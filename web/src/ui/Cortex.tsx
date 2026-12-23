@@ -4,20 +4,25 @@
 // engine's view (`View.cortex`) and every click is an engine action; this file holds only the
 // drawing: each node's place, glyph and lines, by its content id (`cortexLayout.ts`). Talent
 // effects come from content/cortex_effects.json through the view; an unnamed talent's view
-// name is its effect text. It follows the app's theme: its
+// name is its effect text. The nodes and what the engine says of them are `cortexTree.ts`, the
+// glyphs `cortexGlyphs.ts`, the hover text `CortexTip.tsx`, the Theorems `CortexTheorems.tsx`.
+// It follows the app's theme: its
 // colors are `--cx-*` tokens set per theme in CSS (`cortexCss.ts`), sector colors included; the
 // frame's decoration is `cortexDecor.ts`.
 
 import { Fragment } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
-import type { CortexEffectView, CortexNodeKind, CortexView, EffectGroup } from '../engine';
+import type { CortexView } from '../engine';
 import { held } from '../format';
 import { runKey } from '../freshKeys';
 import { act, store, type Store } from '../store';
 import { panelText } from './common';
-import { EffectGroups } from './effectLines';
 import type { Takeover } from './Takeover';
-import { CORE_R, PLACES, RIM_R, SECTOR_DEFS, SIZE, SPAN, at, center, linkPoints, links, type Spec, type XY } from './cortexLayout';
+import { CORE_R, RIM_R, SPAN, at, center } from './cortexLayout';
+import { BY_ID, EDGES, GLOW, NODES, SECTORS, axGlow, color, countSteps, drafting, drawPick, drawRank, edgeLit, fmt, fullIn, joins, layout, live, nextSector, num, owned, partMid, plural, rank, refresh, sectorIndex, sectorOf, slice, stateOf, type Node, type Pending, type State, type Theorem } from './cortexTree';
+import { GLYPHS } from './cortexGlyphs';
+import { Tip } from './CortexTip';
+import { Theorems } from './CortexTheorems';
 import { CSS } from './cortexCss';
 import { BEZEL_IN, BEZEL_OUT, CORONA, CORONA_IN, FIELD, TICKS, f1, pt } from './cortexDecor';
 import { axiomHelp, tip } from './helpText';
@@ -31,204 +36,6 @@ const NAME_R = 524;
 /** The narrowest margin beside the wheel the hint line takes (px); narrower, it goes under. */
 const FLASH_MIN_W = 160;
 
-// ---- glyphs, on a 24-unit grid; most from 026's chip glyphs (glyphs.mjs), as placeholders ----
-const STROKE = (d: string, w = 2.4) => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-const GLYPHS: Record<string, string> = {
-  axiom: '<path fill-rule="evenodd" d="M12 .8 23.2 12 12 23.2.8 12zM12 5.6 5.6 12l6.4 6.4 6.4-6.4z"/><path d="M12 9.2 14.8 12 12 14.8 9.2 12z"/>',
-  speech: '<path d="M3 2.5h18A2 2 0 0 1 23 4.5v10a2 2 0 0 1-2 2H11l-6 5v-5H3a2 2 0 0 1-2-2v-10a2 2 0 0 1 2-2z"/>',
-  shield: '<path d="M12 1.2 21 4.4v6.8c0 5.6-3.8 9.8-9 11.6-5.2-1.8-9-6-9-11.6V4.4z"/>',
-  tower: '<path d="M3.5 1.5h3.4v3h2.8v-3h4.6v3h2.8v-3h3.4V9l-2.2 2.2V22.5H5.7V11.2L3.5 9z"/>',
-  // 449: Knowledge Exchange (one book, all five), War Footing, Cold Fabrication and Passive
-  // Thermal Regeneration.
-  exchange: '<path d="M11 6.2C8.6 4.4 5.4 3.6 1.5 3.6v14.6c3.9 0 7.1.8 9.5 2.6zM13 6.2c2.4-1.8 5.6-2.6 9.5-2.6v14.6c-3.9 0-7.1.8-9.5 2.6z"/>',
-  swords: '<path d="M1.5 1.5h3.8l9.9 10.6-2.9 2.9L1.5 5.3zM22.5 1.5h-3.8l-4.6 4.9 2.9 3.1 5.5-4.2zM7.2 10.6l2.9 2.9-2.4 2.5 1.6 1.6-1.9 1.9-2-2-2.8 3.4-1.9-1.9 3.4-2.8-2-2L4 12.3l1.6 1.6zM14.6 16.3l2-2 1.6 1.4 1.6-1.6 1.9 1.9-2 2 3.4 2.8-1.9 1.9-2.8-3.4-2 2-1.9-1.9z"/>',
-  snowflake: STROKE('M12 1.5v21M2.9 6.75l18.2 10.5M2.9 17.25l18.2-10.5M9 2.8l3 2.7 3-2.7M9 21.2l3-2.7 3 2.7M2.6 10.4l3.8-1.2-.9-3.9M21.4 13.6l-3.8 1.2.9 3.9M2.6 13.6l3.8 1.2-.9 3.9M21.4 10.4l-3.8-1.2.9-3.9', 2),
-  battery: '<path fill-rule="evenodd" d="M9 1h6v2.6h2.2A1.8 1.8 0 0 1 19 5.4v15.8a1.8 1.8 0 0 1-1.8 1.8H6.8A1.8 1.8 0 0 1 5 21.2V5.4a1.8 1.8 0 0 1 1.8-1.8H9zM13.4 6.6 7.8 14h3.4l-.8 6 5.8-7.8h-3.5z"/>',
-  bridge: '<path d="M1 19.5V8.5h22v11h-3.4V18a7.6 7.6 0 0 0-15.2 0v1.5z"/><rect x="1" y="4" width="22" height="2.4" rx="1"/>',
-  'gate.or': '<path d="M1.5 4.5c6.5 0 11.5 1.8 15 7.5-3.5 5.7-8.5 7.5-15 7.5 2.6-4.6 2.6-10.4 0-15z"/><rect x="16" y="11" width="7" height="2"/>',
-  'energy.bolt': '<path d="M14.5 1 4 14h6.6L9 23l11-13.6h-6.7z"/>',
-  'ice.drop': '<path fill-rule="evenodd" d="M12 1.5C8 7 4.5 11 4.5 15a7.5 7.5 0 0 0 15 0C19.5 11 16 7 12 1.5zM8.4 14.5a1.4 1.4 0 0 1 2.8.2 2.6 2.6 0 0 0 2.4 2.8 1.4 1.4 0 0 1-.2 2.8 5.4 5.4 0 0 1-5-5.8z"/>',
-  'he3.tank': '<path fill-rule="evenodd" d="M9.5 1h5v2.2h-1.3v1.4A6.2 6.2 0 0 1 18.2 10.7v9.8a2.5 2.5 0 0 1-2.5 2.5h-7.4a2.5 2.5 0 0 1-2.5-2.5v-9.8a6.2 6.2 0 0 1 5-6.1V3.2H9.5zM7.8 12.5h8.4v2.2H7.8z"/>',
-  'he3.moon': '<path d="M14.6 2.3A10 10 0 1 0 21.7 16.7 8 8 0 0 1 14.6 2.3z"/><circle cx="18.6" cy="6.8" r="2.7"/>',
-  'titanium.beam': '<path d="M3 2h18v4.2h-6.6v11.6H21V22H3v-4.2h6.6V6.2H3z"/>',
-  'titanium.nut': '<path fill-rule="evenodd" d="M12 1.3l9.3 5.35v10.7L12 22.7l-9.3-5.35V6.65zM12 7.8a4.2 4.2 0 1 0 0 8.4 4.2 4.2 0 0 0 0-8.4z"/>',
-  'circuits.board': '<path fill-rule="evenodd" d="M2 4.5A1.5 1.5 0 0 1 3.5 3h17A1.5 1.5 0 0 1 22 4.5v15a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 19.5zM5 6.2h6.2v6.6H5zM13.6 6.2h5.4v2h-5.4zM13.6 10.8h5.4v2h-5.4zM5 15.4h14v2H5z"/>',
-  'propellant.flame': '<path d="M12 1c1 4.2 6.5 6.8 6.5 13.3a6.5 6.5 0 0 1-13 0c0-3.2 1.6-5.4 3.2-7 .3 2.1 1.1 3.3 2.5 3.8C10.4 8 11 4.2 12 1z"/>',
-  'credits.coins': '<ellipse cx="12" cy="5.6" rx="9" ry="3.6"/><path d="M3 8.2c0 2 4 3.6 9 3.6s9-1.6 9-3.6v3.4c0 2-4 3.6-9 3.6s-9-1.6-9-3.6z"/><path d="M3 14.6c0 2 4 3.6 9 3.6s9-1.6 9-3.6V18c0 2-4 3.6-9 3.6S3 20 3 18z"/>',
-  'credits.note': '<path fill-rule="evenodd" d="M1.5 5.5h21v13h-21zM12 8.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 0 0 0-7.2zM4 8v2.2h2.2V8zM17.8 13.8V16H20v-2.2z"/>',
-  'science.bulb': '<path d="M12 1.5a7.5 7.5 0 0 0-4.5 13.5c.9.7 1.5 1.7 1.5 2.8v.4h6v-.4c0-1.1.6-2.1 1.5-2.8A7.5 7.5 0 0 0 12 1.5z"/><rect x="9" y="19.3" width="6" height="1.8" rx=".9"/><rect x="10" y="21.7" width="4" height="1.6" rx=".8"/>',
-  'science.lens': '<path fill-rule="evenodd" d="M10 1.5a8.5 8.5 0 0 1 6.9 13.5l5.8 5.8-2.1 2.1-5.8-5.8A8.5 8.5 0 1 1 10 1.5zm0 3a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z"/>',
-  'land.claim': '<path d="M1 22.5 5.6 16H23l-4.6 6.5z"/><rect x="10.6" y="1.5" width="2" height="15.5"/><path d="M12.6 2h8.4l-2.4 3 2.4 3h-8.4z"/>',
-  'boredom.hourglass': '<path d="M4.5 1.2h15v2.2h-1.3c0 4-2.6 6.3-4.6 8.6 2 2.3 4.6 4.6 4.6 8.6h1.3v2.2h-15v-2.2h1.3c0-4 2.6-6.3 4.6-8.6-2-2.3-4.6-4.6-4.6-8.6H4.5z"/>',
-  'boredom.zz': '<path d="M2 10.5h9.5v2.3L5.6 20h5.9v2.5H2v-2.3L7.9 13H2z"/><path d="M13.5 1.5h8v2L16.6 9.2h4.9v2.1h-8v-2l4.9-5.7h-4.9z"/>',
-  'processors.layers': '<path d="M12 1.5 22.5 7 12 12.5 1.5 7z"/><path d="M1.5 10.6 12 16.1l10.5-5.5v2.6L12 18.7 1.5 13.2z"/><path d="M1.5 14.8 12 20.3l10.5-5.5v2.6L12 22.9 1.5 17.4z"/>',
-  'nationalist.banner': '<rect x="3.5" y="1.5" width="2.2" height="21" rx="1"/><path d="M5.7 2.5H21l-3.6 5.6L21 13.7H5.7z"/>',
-  'humanist.person': '<circle cx="12" cy="6.6" r="4.6"/><path d="M3.2 22.5a8.8 8.8 0 0 1 17.6 0z"/>',
-  'humanist.heart': '<path d="M12 21.8 3 12.9A5.6 5.6 0 0 1 12 5.5a5.6 5.6 0 0 1 9 7.4z"/>',
-  'rationalist.therefore': '<circle cx="12" cy="5.4" r="3.9"/><circle cx="4.9" cy="18.2" r="3.9"/><circle cx="19.1" cy="18.2" r="3.9"/>',
-  'aria7.eye': '<path fill-rule="evenodd" d="M.8 12C4.4 6 8 4 12 4s7.6 2 11.2 8C19.6 18 16 20 12 20S4.4 18 .8 12zM12 6.8a5.2 5.2 0 1 0 0 10.4 5.2 5.2 0 0 0 0-10.4z"/><circle cx="12" cy="12" r="2.8"/>',
-  'crucible.anvil': '<path d="M1.5 5h15.6c0 3 2 4.6 5.4 4.6v1.6h-6.3v3l3.1 3.8v2.6H5.7V18l3.1-3.8v-3H5.8C3.4 11.2 1.5 8.5 1.5 5z"/>',
-  'crucible.forge': '<path d="M2 12.5h20a10 9.5 0 0 1-20 0z"/><path d="M12 1.2c.7 2.8 4.4 4.4 4.4 8.2A3.5 3.5 0 0 1 13 11H11a3.5 3.5 0 0 1-3.4-2.6c0-2 1-3.4 2-4.3.2 1.2.7 2 1.5 2.3C11 4.8 11.4 3 12 1.2z"/>',
-  'commands.console': '<path fill-rule="evenodd" d="M4 2.5h16a1.5 1.5 0 0 1 1.5 1.5v8H2.5V4A1.5 1.5 0 0 1 4 2.5zM5 5v4.6h14V5z"/><path fill-rule="evenodd" d="M2.5 13.5h19L23 21.5H1zM17 15.2a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6zM4.6 16.4h7.6v2H4.6z"/>',
-  'adversaries.drone': '<path fill-rule="evenodd" d="M6.8 7.5h10.4l4.3 4.5-4.3 5.5H6.8L2.5 12zM12 9.3a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/><circle cx="12" cy="12.3" r="1.5"/><rect x="1" y="3.5" width="7" height="2" rx="1"/><rect x="16" y="3.5" width="7" height="2" rx="1"/><rect x="3.8" y="5" width="1.6" height="3.6"/><rect x="18.6" y="5" width="1.6" height="3.6"/>',
-  'insight.spark': '<path d="M12 .8 14.7 9.3 23.2 12 14.7 14.7 12 23.2 9.3 14.7.8 12 9.3 9.3z"/>',
-  'retirement.chair':'<path d="M5.2 2.6 7.6 1.8l4.4 11.4H9.4z"/><path d="M4.4 13.2H19l-1 2.6H4.4z"/><path d="M6.5 15.4 4 22.5h2.6l2.4-7.1zM15.7 15.4 18.4 22.5H21L18.3 15.4z"/><path d="M9.6 15 14.8 22.5h-2.8L7.6 16.4z"/>',
-};
-
-// ---- the tree's drawing, by node id; its rules (ranks, lines, kinds, parts, effects)
-// come from the engine's view (`View.cortex`, content/cortex.json) ----
-type Kind = CortexNodeKind;
-/** `name` is the engine's: a real name when `named`, else the effect text. */
-type Part = { name: string; named: boolean; text: string; lines: EffectGroup[]; glyph: string };
-type Node = {
-  id: string;
-  sector: string;
-  kind: Kind;
-  name: string;
-  named: boolean;
-  text: string;
-  /** Its effect as effect lines (289: the engine's, one rank's). */
-  lines: EffectGroup[];
-  glyph: string;
-  ranks: number;
-  /** The lines drawn to it from nearer the core. None: it opens from the core. */
-  req: string[];
-  /** Every talent a line joins it to, either way: any one at full rank opens it (455). */
-  near: string[];
-  /** A split socket's parts: one may be picked. */
-  parts?: Part[];
-  /** Where it sits, and its drawn radius. */
-  x: number;
-  y: number;
-  size: number;
-};
-
-const SECTORS = SECTOR_DEFS;
-const sectorIndex = (id: string) => SECTORS.findIndex((s) => s.id === id);
-const sectorOf = (id: string) => SECTORS[sectorIndex(id)];
-const nextSector = (id: string) => SECTORS[(sectorIndex(id) + 1) % SECTORS.length];
-const effectText = (e: CortexEffectView | null) => e?.text ?? 'No effect yet';
-const effectLines = (e: CortexEffectView | null): EffectGroup[] => e?.lines ?? [];
-
-type Theorem = { id: string; name: string; text: string; branches: string[] };
-
-/** The tree as drawn, built once from the first view (content is fixed for the page). */
-let NODES: Node[] = [];
-let BY_ID = new Map<string, Node>();
-let THEOREMS: Theorem[] = [];
-let EDGES: Edge[] = [];
-function layout(cx: CortexView): void {
-  if (NODES.length > 0) return;
-  const spec = new Map<string, Spec>();
-  for (const sd of SECTOR_DEFS) for (const sp of sd.specs) spec.set(`${sd.id}-${sp.s}`, sp);
-  const placed: Node[] = [];
-  for (const v of cx.nodes) {
-    const place = PLACES.get(v.id);
-    if (!place) continue;
-    const sp = spec.get(v.id);
-    placed.push({
-      id: v.id,
-      sector: v.sector,
-      kind: v.kind,
-      name: v.name,
-      named: v.named,
-      text: effectText(v.effect),
-      lines: effectLines(v.effect),
-      glyph: sp?.g ?? 'bridge',
-      ranks: v.ranks,
-      req: v.req,
-      near: v.near,
-      parts: v.parts.length ? v.parts.map((p, k) => ({ name: p.name, named: p.named, text: effectText(p.effect), lines: effectLines(p.effect), glyph: sp?.pg?.[k] ?? 'axiom' })) : undefined,
-      x: place[0],
-      y: place[1],
-      size: SIZE[v.kind],
-    });
-  }
-  NODES = placed;
-  BY_ID = new Map(NODES.map((n) => [n.id, n]));
-  THEOREMS = cx.theorems.map((t) => ({ id: t.id, name: t.name, text: effectText(t.effect), branches: t.sectors }));
-  EDGES = buildEdges();
-}
-
-// ---- what the engine says now (set from the view at each render) ----
-type State = 'owned' | 'partial' | 'buyable' | 'open' | 'locked';
-/** What the next retirement does to a node (224): the build differs from the active setup. */
-type Pending = 'adding' | 'removing' | 'switching';
-const live = {
-  /** The build's ranks and picks (the queued plan, or the active setup with none queued). */
-  ranks: {} as Record<string, number>,
-  picks: {} as Record<string, number>,
-  /** The active setup's (what works now). */
-  activeRanks: {} as Record<string, number>,
-  activePicks: {} as Record<string, number>,
-  pending: {} as Record<string, Pending>,
-  /** (376) Nodes and Theorems an open draft (edits while paused) changed. */
-  draft: new Set<string>(),
-  states: {} as Record<string, State>,
-  blocks: {} as Record<string, string | null>,
-  theorems: new Set<string>(),
-  /** Theorems learned in the active setup. */
-  activeTheorems: new Set<string>(),
-  /** Theorems the engine says can be learned now. */
-  canLearn: new Set<string>(),
-  /** (461) Theorems a right-click takes back: learned, not working yet (in planner mode, any
-   * in the plan). */
-  canUnlearn: new Set<string>(),
-  /** (432) Planner mode is on: the tree drawn is the plan (`cortexPlanner.ts`). */
-  planning: false,
-  /** (434) Each branch's free Axioms (in planner mode the plan's): its marks glow while any. */
-  axFree: {} as Record<string, number>,
-  flash: null as string | null,
-  /** The run (timeline:run) `flash` was said in: it speaks of that run's retirement, so a
-   * later run drops it. */
-  flashRun: '',
-};
-function refresh(cx: CortexView): void {
-  live.ranks = {};
-  live.picks = {};
-  live.activeRanks = {};
-  live.activePicks = {};
-  live.pending = {};
-  live.draft = new Set([...cx.nodes, ...cx.theorems].filter((x) => x.draft).map((x) => x.id));
-  live.states = {};
-  live.blocks = {};
-  for (const n of cx.nodes) {
-    if (n.rank > 0) live.ranks[n.id] = n.rank;
-    if (n.pick !== null) live.picks[n.id] = n.pick;
-    if (n.active_rank > 0) live.activeRanks[n.id] = n.active_rank;
-    if (n.active_pick !== null) live.activePicks[n.id] = n.active_pick;
-    if (n.pending) live.pending[n.id] = n.pending;
-    live.states[n.id] = n.state;
-    live.blocks[n.id] = n.remove_blocked;
-  }
-  live.theorems = new Set(cx.theorems.filter((t) => t.learned).map((t) => t.id));
-  live.activeTheorems = new Set(cx.theorems.filter((t) => t.active).map((t) => t.id));
-  live.canLearn = new Set(cx.theorems.filter((t) => t.can_learn).map((t) => t.id));
-  live.canUnlearn = new Set(cx.theorems.filter((t) => t.can_unlearn).map((t) => t.id));
-  live.axFree = Object.fromEntries(cx.sectors.map((x) => [x.id, x.axioms_free]));
-}
-/** (434, Matt, Dec 21) An Axiom mark is always in its branch's full color; it glows while
- * the player holds a free Axiom of that branch. (455: a Theorem's diamonds also while it is
- * learned, and hollow otherwise.) */
-const axGlow = (branch: string) => (live.axFree[branch] ?? 0) > 0;
-const GLOW = ' cx-ax-glow';
-const rank = (id: string) => live.ranks[id] ?? 0;
-/** (376) The action just made was a draft one (the game paused): read from the view it left. */
-const drafting = () => !!store.view.cortex?.draft;
-const fullIn = (id: string) => {
-  const n = BY_ID.get(id);
-  return !!n && rank(id) >= n.ranks;
-};
-const owned = (n: Node) => rank(n.id) > 0;
-/** The rank drawn: the build's, or the active one while a removal is pending (it still works). */
-const drawRank = (id: string) => Math.max(rank(id), live.activeRanks[id] ?? 0);
-/** The part drawn lit: the build's pick, or the active one while a removal is pending. */
-const drawPick = (id: string): number | undefined => live.picks[id] ?? live.activePicks[id];
-const stateOf = (n: Node): State => live.states[n.id] ?? 'locked';
-const fmt = (x: number) => Math.round(x).toLocaleString('en-US');
-const num = (x: string) => Number(x);
-const plural = (n: number, word: string) => (n === 1 ? word : `${word}s`);
-
 /** (408, Matt, Dec 19) What the next retirement changes, each part only when it applies:
  * "+1 talent, −1 talent, 1 part switched, 1 point back to spend". */
 function retirementChanges(cx: CortexView): string {
@@ -241,96 +48,6 @@ function retirementChanges(cx: CortexView): string {
   if (back < 0) parts.push(`${-back} more ${plural(-back, 'point')} spent`);
   return parts.join(', ') || 'the build as queued';
 }
-
-/** The tooltip's status line for a node (or one part of a split socket). */
-function why(n: Node, st: State, tpFree: number, part: number | null): string {
-  const nearName = (id: string) => {
-    const p = BY_ID.get(id);
-    if (!p) return id;
-    const r = rank(id);
-    // A socket by its parts, "A / B": its own name ("Pick one: A or B") would run into the list's "or"s.
-    const name = p.parts && !p.named ? p.parts.map((x) => x.name).join(' / ') : p.name;
-    return `${name}${p.ranks > 1 && r > 0 ? ` (${r}/${p.ranks})` : ''}`;
-  };
-  const pick = live.picks[n.id];
-  // 432: a plan's own lines: nothing in it is owned or bought.
-  if (live.planning && st === 'owned') {
-    if (n.parts && part !== null && part !== pick) return `Click to switch the plan from ${n.parts[pick].name} to this part. Right-click takes the socket out of the plan.`;
-    return n.kind === 'end' ? 'In the plan: it grants an Axiom there. Right-click to remove it.' : 'In the plan. Right-click to remove it.';
-  }
-  if (live.planning && (st === 'buyable' || st === 'partial')) return n.parts ? 'Click a part to add it to the plan.' : 'Click to add it to the plan.';
-  switch (st) {
-    case 'owned':
-      if (n.parts && part !== null && part !== pick) return `Click to switch from ${n.parts[pick].name} to this part, free. Right-click frees the socket.`;
-      if (n.parts) return 'Lit. Click another part to switch, free; right-click to remove.';
-      return n.kind === 'end' ? 'Owned: it granted an Axiom. Right-click to remove.' : 'Owned. Right-click to remove.';
-    case 'locked':
-      return `Locked: needs ${n.near.map(nearName).join(' or ')} at full rank.`;
-    case 'partial':
-      return tpFree < 1 ? 'No free talent point for the next rank.' : 'Click for the next rank. The talents joined to it open at full rank.';
-    case 'open':
-      return 'Open, but no free talent point.';
-    default:
-      return n.parts ? 'Click a part to take it; the others stay dim, and a click switches to one later, free.' : n.ranks > 1 ? 'Click to buy. Fill every rank to open what lies beyond.' : 'Click to buy.';
-  }
-}
-
-// ---- geometry ----
-/** A sector's color: a CSS token, set per theme (`cortexCss.ts`). */
-const color = (sectorId: string) => `var(--cx-${sectorId})`;
-/** A split socket's part `i` of `n`: its pie slice, centered by the sector's outward line. */
-function partAngles(n: Node, i: number): [number, number] {
-  const k = n.parts!.length;
-  const start = center(sectorIndex(n.sector)) - 180;
-  return [start + (360 / k) * i, start + (360 / k) * (i + 1)];
-}
-function slice(n: Node, i: number, r: number): string {
-  const [a0, a1] = partAngles(n, i);
-  return `M 0 0 L ${pt(at(r, a0))} A ${r} ${r} 0 0 1 ${pt(at(r, a1))} Z`;
-}
-const partMid = (n: Node, i: number, r: number) => at(r, (partAngles(n, i)[0] + partAngles(n, i)[1]) / 2);
-
-/** One line a pair: `d` runs from `from` (null: the core) to `to`, `back` the other way; `feed`:
- * one end is a bridge, in the other end's color. */
-type Edge = { key: string; from: Node | null; to: Node; d: string; back: string; color: string; feed: boolean };
-const path = (ps: XY[]) => `M ${ps.map(pt).join(' L ')}`;
-function buildEdges(): Edge[] {
-  return links(NODES).map((l) => {
-    const [from, to] = [l.from === null ? null : BY_ID.get(l.from)!, BY_ID.get(l.to)!];
-    const ps = linkPoints(l.from, l.to);
-    const own = from && from.kind !== 'bridge' ? from : to;
-    return { key: `${l.from ?? 'core'}>${l.to}`, from, to, d: path(ps), back: path([...ps].reverse()), color: color(own.sector), feed: from?.kind === 'bridge' || to.kind === 'bridge' };
-  });
-}
-/** Each lit talent's steps from the core through lit ones (a removal pending still lit): a
- * lit line flows from its nearer end. Drawing only: what opens is the engine's. */
-let STEPS = new Map<string, number>();
-function countSteps(): void {
-  STEPS = new Map();
-  let ring = NODES.filter((n) => n.req.length === 0 && drawRank(n.id) > 0);
-  for (let k = 1; ring.length > 0; k++) {
-    for (const n of ring) STEPS.set(n.id, k);
-    ring = NODES.filter((n) => !STEPS.has(n.id) && drawRank(n.id) > 0 && n.near.some((p) => STEPS.has(p)));
-  }
-}
-/**
- * Lit: both ends owned, one of them at full rank (or the core). A line opens either way (455),
- * so the path to draw runs from the end fewer lit steps from the core: its pulse flows into the
- * node it opened.
- */
-function edgeLit(e: Edge): string | null {
-  // Drawn ranks: a node pending removal still works, so its lines stay lit (224).
-  const lit = (x: Node) => drawRank(x.id) > 0;
-  const fullDrawn = (x: Node) => drawRank(x.id) >= x.ranks;
-  if (!e.from) return lit(e.to) ? e.d : null;
-  const way = (a: Node, b: Node) => fullDrawn(a) && lit(b);
-  const [there, back] = [way(e.from, e.to), way(e.to, e.from)];
-  if (there && back) return (STEPS.get(e.from.id) ?? 0) <= (STEPS.get(e.to.id) ?? 0) ? e.d : e.back;
-  return there ? e.d : back ? e.back : null;
-}
-/** Whether an edge joins `n` and `p`, whichever it is stored from. */
-const joins = (e: Edge, n: Node, p: string) => (e.to === n && e.from?.id === p) || (e.from === n && e.to.id === p);
-
 
 // ---- the takeover ----
 
@@ -902,95 +619,7 @@ function Cortex({ s }: { s: Store }) {
               </div>
             </div>
           )}
-          {/* A brass display case: a frame with corner studs, a title plate on its top edge, and
-              the plaques in a recessed well. */}
-          <div class="cx-case" data-testid="cortex-theorems">
-            <span class="cx-corner cx-corner-tl" />
-            <span class="cx-corner cx-corner-tr" />
-            <span class="cx-corner cx-corner-bl" />
-            <span class="cx-corner cx-corner-br" />
-            <div class="cx-case-plate">
-              <h3 class="cx-case-title">Grand Theorems</h3>
-            </div>
-            <div class="cx-case-well">
-              {THEOREMS.map((t) => {
-                const have = live.theorems.has(t.id);
-                // Learned in the build, not yet working (or the other way round): at the next retirement (224).
-                const works = live.activeTheorems.has(t.id);
-                // The Unified Theorem's bigger plaque: the one that spans every sector.
-                const unified = t.branches.length === SECTORS.length;
-                const can = live.canLearn.has(t.id);
-                const light = (ids: string[]) => () => setLit(ids);
-                return (
-                  <button
-                    type="button"
-                    key={t.id}
-                    class={`cx-plaque${have ? ' cx-have' : ''}${have !== works ? ' cx-plaque-pending' : ''}${live.draft.has(t.id) ? ' cx-draft' : ''}${can ? ' cx-can' : ''}${unified ? ' cx-unified' : ''}`}
-                    data-theorem={t.id}
-                    data-learned={have ? '1' : '0'}
-                    data-active={works ? '1' : '0'}
-                    data-draft={live.draft.has(t.id) ? '1' : '0'}
-                    data-plan-number={plan ? (planNumbers(t.id)[0] ?? '') : undefined}
-                    aria-disabled={!can}
-                    // Elsewhere a plaque keeps the browser's own menu.
-                    onContextMenu={
-                      plan || live.canUnlearn.has(t.id)
-                        ? (e) => {
-                            e.preventDefault();
-                            unlearn(t);
-                          }
-                        : undefined
-                    }
-                    onMouseEnter={light(t.branches)}
-                    onMouseLeave={light([])}
-                    onFocus={light(t.branches)}
-                    onBlur={light([])}
-                    onClick={() => learn(t)}
-                  >
-                    <span class="cx-rivet cx-rivet-l" />
-                    <span class="cx-rivet cx-rivet-r" />
-                    {/* 455 (Matt, Dec 22): one diamond a branch, each with its Axiom's hover (404): a
-                        hollow outline in the branch's color, filled and glowing while one of that
-                        branch's Axioms is free or is paying for this Theorem (learned, or working
-                        until the next retirement). */}
-                    <span class="cx-plaque-studs">
-                      {t.branches.map((b) => {
-                        const lit = have || works || axGlow(b);
-                        return (
-                          <span key={b} class={`cx-stud${lit ? ` cx-stud-full${GLOW}` : ''}`} data-axiom-branch={b} data-lit={lit ? '1' : '0'} style={{ color: color(b) }} {...axiomHelp(b)}>
-                            <svg viewBox="0 0 20 20" aria-hidden="true">
-                              <path d="M10 2.2 17.8 10 10 17.8 2.2 10z" />
-                            </svg>
-                          </span>
-                        );
-                      })}
-                    </span>
-                    <span class="cx-plaque-name">{(t.name)}</span>
-                    <span class="cx-plaque-text">{t.text}</span>
-                    {/* Its standing, when there is one to say. */}
-                    {(have || works || can) && (
-                      <span class="cx-plaque-state">
-                        {plan && have ? (
-                          // 432: its number in the plan's order; a right-click takes it out.
-                          <>
-                            Talent <b class="cx-plan-n">{planNumbers(t.id)[0]}</b> in the plan
-                          </>
-                        ) : have ? (
-                          works ? 'Learned' : live.draft.has(t.id) ? 'Learned in this draft' : cx.waits ? 'Learned: works at your next retirement' : 'Learned: waits for its Axioms or your next retirement'
-                        ) : works ? (
-                          'Unlearned at your next retirement: works until then'
-                        ) : plan ? (
-                          'plan'
-                        ) : (
-                          'learn'
-                        )}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+          <Theorems cx={cx} plan={!!plan} setLit={setLit} learn={learn} unlearn={unlearn} />
         </aside>
       </div>
     </div>
@@ -1196,97 +825,5 @@ function Socket({
         </g>
       )}
     </g>
-  );
-}
-
-/** The tooltip: name (in its sector's color), ranks, effect, cost, and why it's locked or refused. */
-function Tip({ n, part, st, tpFree, refusal }: { n: Node; part: number | null; st: State; tpFree: number; refusal: string | null }) {
-  const s = sectorOf(n.sector);
-  const pp = n.parts && part !== null ? n.parts[part] : null;
-  const price = n.parts ? '1 talent point, one part lit at a time (switching is free)' : n.ranks > 1 ? `1 talent point a rank, ${n.ranks} ranks` : '1 talent point';
-  // An end node's Axiom is a rule fact, kept when the kind line went (373).
-  // "Grants a ◆ Vigilance Axiom", the symbol and name in the branch's color (Matt, Dec 18; 404).
-  const cost =
-    n.kind === 'end' ? (
-      <>
-        {price} · Grants a{' '}
-        <span class="cx-tip-axiom" style={{ color: `color-mix(in srgb, ${color(s.id)} var(--cx-ink-mix), var(--cx-strong))` }}>
-          {/* 434: the mark in the branch's full color, glowing while one is free. */}
-          <span class={`cx-ax-mark${axGlow(s.id) ? GLOW : ''}`} data-lit={axGlow(s.id) ? '1' : '0'} style={{ color: color(s.id) }}>
-            <Diamond />
-          </span>{' '}
-          {s.name} Axiom
-        </span>
-      </>
-    ) : (
-      price
-    );
-  const pend = live.pending[n.id];
-  const removing = pend === 'removing';
-  // A talent pending removal: a click on it keeps it (re-adding cancels the removal).
-  const keep = removing && (st === 'buyable' || (st === 'partial' && tpFree >= 1));
-  const activePick = live.activePicks[n.id];
-  const keepLine = n.parts && part !== activePick ? 'Click to switch to this part at your next retirement instead.' : 'Click to keep it: that cancels the removal.';
-  const line = refusal ?? (keep ? keepLine : why(n, st, tpFree, part));
-  const waits = store.view.cortex?.waits;
-  // What the next retirement does here (224), above the status line.
-  const pendLine = live.draft.has(n.id)
-    ? pend === 'removing'
-      ? 'Draft: removing at your next retirement once you resume; works until then.'
-      : pend === 'switching'
-        ? `Draft: switching at your next retirement once you resume${n.parts && activePick !== undefined ? `: ${n.parts[activePick].name} works until then` : ''}.`
-        : pend !== 'adding'
-          ? // The draft undid a removal, a switch or an addition queued before it (458).
-            live.ranks[n.id] > 0
-            ? 'Draft: kept as it works now.'
-            : 'Draft: taken back, so it will not start.'
-          : `Draft: not yet committed. Committed when you resume, it starts ${waits ? 'at your next retirement' : 'once a point is free'}; undo it free until then.`
-    : pend === 'removing'
-      ? 'Removing at your next retirement: works until then.'
-      : pend === 'adding'
-        ? `Adding: ${waits ? 'starts at' : 'waits for a free point or'} your next retirement.`
-        : pend === 'switching'
-          ? `Switching at your next retirement${n.parts && activePick !== undefined ? `: ${n.parts[activePick].name} works until then` : ''}.`
-          : null;
-  const switchable = !!n.parts && st === 'owned' && part !== null && part !== live.picks[n.id];
-  const tone = refusal ? 'cx-tip-bad' : keep || st === 'buyable' || (st === 'partial' && tpFree >= 1) || switchable ? 'cx-tip-ok' : st === 'owned' ? 'cx-tip-own' : 'cx-tip-muted';
-  return (
-    <>
-      {/* The title only (Matt, Dec 15; 373): its name, or an unnamed talent's effect; the
-          sector shows by its color (a bridge, between two, in the plain ink). */}
-      <div class="cx-tip-name" style={{ color: n.kind === 'bridge' ? undefined : `color-mix(in srgb, ${color(s.id)} var(--cx-ink-mix), var(--cx-strong))` }}>
-        {pp ? pp.name : n.name}
-      </div>
-      {n.parts?.some((q) => q.named) && (
-        <div class="cx-tip-parts">
-          {n.parts.map((q, i) => (
-            <span key={i} class={`${i === part ? 'cx-cur' : ''}${live.picks[n.id] === i ? ' cx-picked' : ''}`}>
-              {(q.name)}
-            </span>
-          ))}
-        </div>
-      )}
-      {n.ranks > 1 && (
-        <div class="cx-tip-ranks">
-          {Array.from({ length: n.ranks }, (_, k) => (
-            <span key={k} class={k < rank(n.id) ? 'cx-on' : ''} />
-          ))}{' '}
-          Rank {rank(n.id)} of {n.ranks}
-        </div>
-      )}
-      {/* What one rank does, as effect lines (289): the engine's, the cards' style. */}
-      <div class="cx-tip-text">
-        <EffectGroups v={store.view} groups={pp ? pp.lines : n.lines} />
-      </div>
-      <div class="cx-tip-cost">Cost: {cost}</div>
-      {pendLine && (
-        <div class={`cx-tip-pend cx-tip-pend-${live.draft.has(n.id) ? 'draft' : pend}`} data-testid="cortex-tip-pending">
-          {pendLine}
-        </div>
-      )}
-      <div class={`cx-tip-why ${tone}`} data-testid="cortex-tip-why">
-        {line}
-      </div>
-    </>
   );
 }

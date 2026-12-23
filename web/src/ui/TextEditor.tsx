@@ -165,6 +165,25 @@ interface Placed {
   line: number;
 }
 
+/** Why the paused auto-apply (391) leaves an edited draft for Apply. */
+type Hold =
+  /** Typed while the game ran: only typing starts the timer. */
+  | 'running'
+  /** A new variable's header no line names yet: it would set a half-typed name. */
+  | 'header'
+  /** (458) A block line half typed over: the program would lose its place in it. */
+  | 'block'
+  /** (461) The number the caret is still at, until the caret leaves it. */
+  | 'number';
+
+/** What holds the parsed draft `r` (its text `text`) back while paused, null when it applies.
+ * `typingNumber`: the caret stands at a number half typed. */
+function autoApplyHold(r: ParsedText | null, text: string, base: Base, typingNumber: () => boolean): Hold | null {
+  if (r && headerWaiting(r, text, base.text)) return 'header';
+  if (r && blockHalfTyped(JSON.parse(base.entries) as Entry[], r.entries)) return 'block';
+  return typingNumber() ? 'number' : null;
+}
+
 /** Sends the draft's lines as the program, unless they are its lines already. The pointer
  * stays on its instruction (`edit_program`, 140): the lines kept are matched by their
  * instruction, counts aside. Returns the program's lines after, or the error. */
@@ -491,25 +510,21 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
   }, []);
 
   // 391: paused, typing applies itself once it stops; a program's own pause does not
-  // apply a draft typed while running (only typing starts the timer). `heldOver`: the
-  // draft has an edit the timer won't take (typed while running, a header waiting for a line
-  // to name its variable, a block line half typed over, or a number being typed), so Apply is
-  // offered even while paused.
+  // apply a draft typed while running (only typing starts the timer). `held`: why the timer
+  // won't take the draft's edit (`Hold`), so Apply is offered even while paused.
   const paused = s.speed === 0;
   const pausedNow = useRef(paused);
   pausedNow.current = paused;
-  const [heldOver, setHeldOver] = useState(false);
-  // 461: the timer waits on a number the caret is still at; `nudge` starts it again once the
-  // caret has left it (`noteCursor`, a blur).
-  const heldNumber = useRef(false);
+  const [held, setHeld] = useState<Hold | null>(null);
+  // 461: held on a number, `nudge` starts the timer again once the caret has left it
+  // (`noteCursor`, a blur).
   const [nudge, setNudge] = useState(0);
   const typingNumber = () => {
     const a = area.current;
     return !!a && document.activeElement === a && numberHalfTyped(a.value, a.selectionStart, latest.current.base.text);
   };
   useEffect(() => {
-    heldNumber.current = false;
-    setHeldOver(!pausedNow.current && draft !== latest.current.base.text);
+    setHeld(!pausedNow.current && draft !== latest.current.base.text ? 'running' : null);
     if (!pausedNow.current) return;
     const fire = () => {
       const l = latest.current;
@@ -519,19 +534,9 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
         t = window.setTimeout(fire, PARSE_DEBOUNCE_MS);
         return;
       }
-      // A new variable's header no line names yet would set a half-typed name: it waits.
-      // 458: nor is a block line half typed over taken: the program would lose its place in it.
-      const now = l.parsed.result;
-      if (now && (headerWaiting(now, l.draft, l.base.text) || blockHalfTyped(JSON.parse(l.base.entries) as Entry[], now.entries))) {
-        setHeldOver(true);
-        return;
-      }
-      if (typingNumber()) {
-        heldNumber.current = true;
-        setHeldOver(true);
-        return;
-      }
-      applyRef.current(true);
+      const hold = autoApplyHold(l.parsed.result, l.draft, l.base, typingNumber);
+      if (hold) setHeld(hold);
+      else applyRef.current(true);
     };
     let t = window.setTimeout(fire, AUTO_APPLY_MS);
     return () => window.clearTimeout(t);
@@ -557,10 +562,7 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
     if (!a) return;
     setCursor(a.value.slice(0, a.selectionStart).split('\n').length - 1);
     setCaret(lineEnd(a));
-    if (heldNumber.current && !typingNumber()) {
-      heldNumber.current = false;
-      setNudge((n) => n + 1);
-    }
+    if (held === 'number' && !typingNumber()) setNudge((n) => n + 1);
   };
 
   // 461: the completion after the caret. Asked for as each letter is typed (never debounced:
@@ -654,11 +656,11 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
   const amber = result?.lines.filter((l) => l.status === 'amber').length ?? 0;
   const outside = currentJson !== base.entries && dirty;
   // 391: paused, the button only reads "Applied" (an auto-apply that failed offers it again).
-  const autoApplied = paused && !applyError && !outside && !(dirty && heldOver);
+  const autoApplied = paused && !applyError && !outside && !(dirty && held !== null);
   // 398: a draft the clock can play past unapplied (typed while running, a failed or held-back
   // auto-apply) is told to the engine, so a program's `load` never replaces the tab under it.
   // Paused typing that applies itself in ~300 ms isn't told (it never meets a tick).
-  const holdsDraft = dirty && (!paused || applyError !== null || heldOver);
+  const holdsDraft = dirty && (!paused || applyError !== null || held !== null);
   // 399: read off a parse of the text as it is: before the debounced parse catches up, any
   // keystroke reads as an edit, so a space typed while running set the flag and cleared it
   // again (two recorded actions and saves a keystroke).
@@ -775,7 +777,7 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
           onBlur={() => {
             setCaret(null);
             // 461: the player has left the number.
-            if (heldNumber.current) setNudge((n) => n + 1);
+            if (held === 'number') setNudge((n) => n + 1);
           }}
           onScroll={sync}
           onKeyDown={(ev) => {

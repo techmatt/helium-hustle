@@ -37,7 +37,7 @@ quest text, scenes, Story cards and quest pictures stay there.
   2026-11-27; 124): every one opens a popup as a quest completion does (never hidden as seen,
   not at a load, not under the autopilot): the project's name ("… complete"), its card's
   description under it (Matt, 2026-11-28, 150), its card picture and its rewards as bullets under one "Now:" (Matt, 357; no Cost line, the
-  card keeps it), in the mechanics style; it lists in Events. A project card before its first
+  card keeps it), in the card's own sentences, one source for both (Matt, Dec 23; 471); it lists in Events. A project card before its first
   completion shows one "When completed:" heading over its effects as bullets (357).
 - **Recent Activity filter (2026-11-25).** Checkboxes under the list show or hide each kind
   of line (shipments, quests, story, research, projects, achievements, adversaries, other),

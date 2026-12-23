@@ -5,6 +5,11 @@ and the functions in them. Paths are under `crates/hh-core/src/` unless named ot
 `hh-sim`'s are under `crates/hh-sim/src/`, the web's under `web/src/`. A rules change
 also follows [rules-changes.md](rules-changes.md) (the golden game, `RULES_REVISION`).
 
+**An unlock, a rule or a name is stated once**, in its home (`docs/rules/`, a content row). A
+page or comment that depends on it links there or names its id, and doesn't say again what
+opens it or how it reads on screen: 452's changed unlock and 461's seven renames each meant
+editing 25 to 40 files of prose.
+
 **A new module** touches its `modules/<id>.rs`, `modules/mod.rs` (`mod`, `REGISTRY`, `Params`), `rules.rs` (`Rules::tick`, its place in
 the day), `configs/baseline.json`, `docs/rules/README.md` (*Modules*), `docs/rules/day.md` and a
 `docs/rules/<id>.md` page whose `<!-- params:<id> -->` block
@@ -90,14 +95,14 @@ list), the web
 the compiler names only some of the sites: start from `git grep "Op::Else"` (blocks) or the
 kind nearest the new one. It touches `state::Op` (`describe`, `variables`),
 `modules/programs.rs` (`check_line`, `locked`, `feature_locked`; `Block` and `settle` if it opens or joins a block, `Block::place_error` if it stands only in one),
-`programs/interpreter.rs` (`pass_free` for a free line, `jump_loop` for one that moves the pointer, 463, `check_block` for one that is checked,
-`run_line` for one that costs a day, `pass_done`; the pointer keeps no record of how it
+`programs/interpreter.rs` (`pass_free` for a free line, `run_line` for one that costs a day), `programs/blocks.rs` (`jump_loop` for
+one that moves the pointer, 463, `check_block` for one that is checked, `pass_done`; the pointer keeps no record of how it
 reached a line, so one that must know saves it, as `Program.else_if` does),
 `program_text.rs` (`op_text`, `parse_op`, `parse_plain`, `unmark`, and the highlighter's and inline
 loads' matches), `program_text/instructions.rs` (the All instructions rows), `view/programs.rs`
 (`condition_view` for one with a condition), the web `Op` (`engine.ts`), `ui/ProgramLogic.tsx`
 (`lineText`, `LogicBody`), `ui/ProgramLines.tsx`'s row (both the right column and
-the Programs view's Blocks mode), `style.css`'s `data-op` lists, `ui/programEdit.ts` (the block
+the Programs view's Blocks mode; `NEVER_FAIL` for one that can't fail), `ui/programEdit.ts` (the block
 shape, a second copy of `programs::Block`'s rules; `tests/block_shapes.json` holds both to one
 table: add the new kind's shapes there), with its
 checks in `web/scripts/unit.mjs` (whose `lines()` helper writes the kinds it knows), the run
@@ -106,7 +111,7 @@ gutter (`ui/Gutter.tsx` `entryStatus`, `freeTitle` for a free line, and its `if`
 through `program_text::Levels` (`crates/hh-sim/src/handsfree/set.rs` `parse_program`,
 `agents/loadout.rs` `line`), `scenario.rs` (a scenario's programs are command lines only:
 `e.indented()`), and `docs/rules/programs.md` (`programs-actions.md` for what `set_program` refuses). A block line (311's `while`) also touches the
-interpreter's block walks (`body_end`, `loops_around` and `land` for a loop like 374's `until
+block walks of `programs/blocks.rs` (`body_end`, `loops_around` and `land` for a loop like 374's `until
 done`, `jump_body`) and the sim's
 hand-walked blocks: `handsfree/hand.rs` (`hand_actions`) and `agents/handsoff.rs`
 (`without_researched`). A kind with its own unlock flag also joins `cheat.rs`

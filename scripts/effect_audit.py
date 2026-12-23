@@ -372,7 +372,7 @@ def table(dump):
             if r["op"] == "base":
                 continue
             left = f"{r['what']}: {change(r)}" if change(r) else r["what"]
-            shown = " / ".join(r.get("shown", []) + [f"popup: {t}" for t in r.get("also", [])])
+            shown = " / ".join(r.get("shown", []) + [f"stats: {t}" for t in r.get("also", [])])
             out.append(f"    {left} | {shown}" if shown and r["op"] != "opens" else f"    {shown or left}")
     return out
 

@@ -1,7 +1,8 @@
 # Cortex view
 
-The Cortex takeover (`web/src/ui/Cortex.tsx`; drawing in `cortexLayout.ts`, `cortexDecor.ts`,
-`cortexCss.ts`), opened by the Cortex nav tile once quest 2.2 Artificial Cognition is done. It
+The Cortex takeover (`web/src/ui/Cortex.tsx`, the wheel and its clicks; `cortexTree.ts`, the nodes and
+what the engine says of them; `CortexTip.tsx`, the hover text; `CortexTheorems.tsx`, the plaques; drawing in
+`cortexLayout.ts`, `cortexDecor.ts`, `cortexGlyphs.ts`, `cortexCss.ts`), opened by the Cortex nav tile once quest 2.2 Artificial Cognition is done. It
 renders `view.cortex` (`crates/hh-core/src/view/cortex.rs`; the rules:
 [rules/cortex.md](../rules/cortex.md); Matt's rulings: [rulings/cortex-view.md](../rulings/cortex-view.md),
 the rest of the Cortex's in [rulings/cortex.md](../rulings/cortex.md))

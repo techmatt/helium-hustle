@@ -1,7 +1,7 @@
 //! (456) Goals an `if` skips hold the `until done:` block around it
 //! (docs/rules/programs-blocks.md, *Until done*).
 
-use super::support::{at, own, put_ok, retire};
+use super::support::{at, own, play_ready, put_ok, retire};
 use super::{logic_open, open_meta, outcomes, rules, set, set_rank};
 use crate::state::{GameState, LineOutcome as O, Op};
 use crate::Rules;
@@ -65,14 +65,8 @@ idle";
 fn matts_block_loops_while_energy_is_short_and_ends_once_all_is_built() {
     let r = rules();
     let mut g = logic_open(&r);
-    g.run.events.insert("research_lab_built".into(), 0);
-    g.run.research.insert("basic_blueprints".into());
-    // Past First Shipment, which holds every pad to titanium.
-    for q in ["qsmelting", "qfirst_shipment"] {
-        g.career.completed_quests.insert(q.into());
-    }
+    play_ready(&mut g);
     own(&mut g, "solar_panel", 6);
-    own(&mut g, "storage_depot", 4);
     write(&r, &mut g, MATTS);
     let last = 10;
     assert!(g.run.programs[0].entries.iter().all(|e| crate::modules::programs::locked(&r, &g, e).is_none()));
@@ -257,8 +251,7 @@ fn which_skipped_lines_have_a_goal() {
 fn a_set_pads_line_short_of_its_count_is_not_done() {
     let r = rules();
     let mut g = game(&r, 2);
-    g.run.research.insert("basic_blueprints".into());
-    own(&mut g, "storage_depot", 4);
+    play_ready(&mut g);
     for _ in 0..2 {
         stock(&r, &mut g, 80);
         r.apply(&mut g, &super::support::buy("launch_pad")).unwrap();

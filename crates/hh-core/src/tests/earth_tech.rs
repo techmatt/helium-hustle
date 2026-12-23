@@ -378,7 +378,7 @@ fn science_institutes_raise_earths_research_and_focus_for_the_timeline() {
     let v = r.view(&g).earth_tech.unwrap();
     assert!(v.own_sources.iter().any(|x| x.source == p.id && x.per_day == f("4")));
     assert_eq!(v.focus_projects.iter().map(|x| (x.name, x.share)).collect::<Vec<_>>(), [(p.name.as_str(), f("0.02"))]);
-    // 458: Stats tells the two completions' worth together; the popup, one's.
+    // 458: Stats tells the two completions' worth together.
     let told: Vec<String> = r.view(&g).live_rewards.iter().filter(|t| t.starts_with(&p.name)).cloned().collect();
     assert_eq!(told.len(), 2, "{told:?}");
     assert!(told[0].ends_with("make 4 more Earth Tech a day") && told[1].ends_with("Focus +2%"), "{told:?}");

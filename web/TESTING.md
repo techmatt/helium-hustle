@@ -90,10 +90,9 @@ A story modal refuses every action and speed until read: `readStory()` reads one
   load with the speculators unseen; He-3 caps at 20 and propellant at 30 without depots): pick
   He-3 on both pads, launch by hand, grant He-3 and propellant as they run low (116's `check.mjs`).
 - **An item's check script** (`experiments/results/<item>/check.mjs`, 116's and 119's are
-  short) uses `cdp.mjs`'s `launch` and `driver`. Start from a scenario's numbers: cheat
-  grants refuse negative amounts, so nothing can be lowered. The Programs view is an
-  overlay, not a `data-panel`: `.nav-tile[data-nav="programs"]`, wait for
-  `[data-testid="mode-text"]`, Escape closes it. One-offs fire only under real play (the
+  short) uses `cdp.mjs`'s `launch` and `driver` (its header lists the helpers: scenarios,
+  programs written and saved, real keys; one a second script needs goes there). Start from a scenario's numbers: cheat
+  grants refuse negative amounts, so nothing can be lowered. One-offs fire only under real play (the
   autopilot plays past popups): 112's `check_prop.mjs` takes two autopilot quest steps, then
   launches by hand with grants and 4-day jumps. What each scenario reaches is its
   `description` in `scenarios/<name>.json` (the Developer section's hover). Cheat grants clamp at

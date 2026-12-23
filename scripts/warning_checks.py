@@ -10,8 +10,8 @@ tripped check and `no warnings` when clean; always exits 0 (warnings never gate)
 Its output can run past a terminal tail (a balance line per missed target): write it to
 a file (`> out/<item>/warnings.txt`) and read that. After a Rust change it rebuilds the
 test lanes' hh-sim (no release build since 320; seconds after `cargo test-fast`) and the
-wasm before parity and balance: a cold wasm build takes minutes. Once built, the balance
-check takes ~20 s on the lanes' build (320, idle box); `--no-parity --no-balance --no-effects`
+wasm before parity and balance: a cold wasm build takes minutes. Once built, it all takes
+~40 s, the balance check ~30 s of it with the others beside it (471); `--no-parity --no-balance --no-effects`
 builds and plays nothing.
 
 Checks:
@@ -71,6 +71,7 @@ import re
 import shutil
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from simbuild import ROOT, build_sim, target_dir
@@ -605,21 +606,27 @@ def main():
         return
     try:
         settings = json.loads((ROOT / "scripts" / "warning_checks.json").read_text(encoding="utf-8"))
-        check_tunables(settings)
-        check_floats()
-        check_docs()
-        check_fmt()
-        check_qa()
-        check_checkpoints()
         changed = touched()
+        # Parity first, alone: it makes both builds. Balance then only plays (most of the
+        # script's time), so the one-thread checks run beside it (471).
         if wanted("--no-parity", PARITY_PATHS, changed):
             check_parity()
-        if wanted("--no-effects", EFFECT_PATHS, changed):
-            check_effects()
-        if wanted("--no-effects", TABLE_PATHS, changed):
-            check_tables()
-        if wanted("--no-balance", BALANCE_PATHS, changed):
-            check_balance()
+        with ThreadPoolExecutor(1) as pool:
+            balance = None
+            if wanted("--no-balance", BALANCE_PATHS, changed) and sim_exe("balance"):
+                balance = pool.submit(check_balance)
+            check_tunables(settings)
+            check_floats()
+            check_docs()
+            check_fmt()
+            check_qa()
+            check_checkpoints()
+            if wanted("--no-effects", EFFECT_PATHS, changed):
+                check_effects()
+            if wanted("--no-effects", TABLE_PATHS, changed):
+                check_tables()
+            if balance:
+                balance.result()
         if "--human" in args:
             check_human()
     except Exception as e:  # a broken check is itself a warning; never gate

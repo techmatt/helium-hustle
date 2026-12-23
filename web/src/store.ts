@@ -1912,7 +1912,7 @@ export function loadCheckpoint(c: Checkpoint): void {
   if (!checkpointLoads(c)) {
     return setNotice(`Checkpoint "${c.name}" is from another rules revision or config: it can't load.`);
   }
-  // The autopilot gives way to a checkpoint's load, as before 396.
+  // The autopilot gives way to a checkpoint's load.
   stopAutoplay(false);
   abortAutopilot();
   void leaveTo({ save: c.save, points: NO_POINTS }, `checkpoint "${c.name}"`);

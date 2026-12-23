@@ -3,8 +3,7 @@
 // retirement, Skip intro), Cheats (the switch; with it on,
 // Set current quest, All speeds, Play scene and the autoplayer's Player and Ideology), the
 // saves set aside when there are any (401: for every player) and Wipe everything, behind a
-// confirmation. A new career and the saved starts (Start from,
-// before 396) are the Saves tab's "New game from…" (Saves.tsx). Cheats
+// confirmation. A new career and the saved starts are the Saves tab's "New game from…" (Saves.tsx). Cheats
 // are engine actions, so replay stays exact; switched on, the Earth Tech and Ideologies
 // views also show what a player sees as "??" (display only, nothing marked cheated). The
 // executors' tools (scenarios, seed, replay check, debug cheats, saved checkpoints) sit in

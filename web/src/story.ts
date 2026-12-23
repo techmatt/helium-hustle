@@ -4,7 +4,7 @@
 // runs it under Node; the store (`store.ts` `tell`) holds the `Told` record and opens the
 // pages.
 
-import type { Amounts, ProjectDoneView, SceneView, SideQuestView, SlideView, Span, StoryView, View } from './engine';
+import type { ProjectDoneView, SceneView, SideQuestView, SlideView, Span, StoryView, View } from './engine';
 
 /** One page of the story modal: one panel of a story or payoff (its paragraphs split by a
  * blank line, `paragraphsOf`). A quest boundary is two modals (Matt, 2026-11-28, 139):
@@ -37,9 +37,9 @@ export interface StoryPage {
   picture: string | null;
   /** The last page's button ("Begin" when absent: a main-story transition). */
   close?: string;
-  /** A project completion's popup (`text` empty): its card picture, what it gives and
-   * what that completion cost. */
-  project?: { id: string; rewards: string[]; costs: Amounts };
+  /** A project completion's popup (`text` empty): the project, whose card's picture,
+   * description and effects it draws. */
+  project?: { id: string };
   /** An act scene's slide (`kind: 'slide'`; `quest` is the scene's id). */
   slide?: SlideView;
   /** A modal beat's or an objective modal's painting (a scene panel's stem, art.tsx
@@ -135,9 +135,9 @@ export function eventPages(e: StoryView, fill: Fill): StoryPage[] {
   return pages;
 }
 
-/** A project completion's popup: one page, its name, what it gives and what it cost. */
+/** A project completion's popup: one page, its name and what it gives. */
 export function projectPages(p: ProjectDoneView): StoryPage[] {
-  return [{ quest: p.id, title: p.name, kind: 'payoff', text: '', picture: null, close: 'OK', project: { id: p.id, rewards: p.reward_text, costs: p.costs } }];
+  return [{ quest: p.id, title: p.name, kind: 'payoff', text: '', picture: null, close: 'OK', project: { id: p.id } }];
 }
 
 /** An act scene (docs/rulings/story-ui.md, *Act scenes*): its slides, one full-screen page

@@ -2,7 +2,8 @@
 //! processors and overclocks (docs/rules/programs.md); the loadout library in
 //! `programs/loadouts.rs`; the interpreter (readings and conditions, `if`/`else`,
 //! the `act`, `build` and `buy land` instructions, command execution with
-//! output-cap skips, full cost or nothing) in `programs/interpreter.rs`.
+//! output-cap skips, full cost or nothing) in `programs/interpreter.rs`, where its blocks send
+//! the pointer in `programs/blocks.rs`.
 
 use std::collections::BTreeMap;
 
@@ -19,6 +20,7 @@ use crate::state::{
 
 use super::economy::{BOREDOM, PROCESSORS};
 
+mod blocks;
 mod interpreter;
 mod loadouts;
 pub mod variables;
@@ -153,6 +155,7 @@ pub fn load_failure(r: &Rules, g: &GameState, program: u32, e: &Entry) -> Option
     }
 }
 
+use blocks::*;
 pub use interpreter::*;
 pub use loadouts::*;
 

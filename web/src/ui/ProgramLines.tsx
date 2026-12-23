@@ -15,6 +15,10 @@ import { editProgram } from './programStore';
 import { tip, buttonTip, cardLockedLine, lineThing, thingHelp } from './helpText';
 import { Grip, passSentence } from './lineResult';
 
+/** Lines that never fail, so in the right column their status slot keeps no width of its own
+ * (style.css, `.can-fail`): the checked blocks, and what the pointer passes over free. */
+const NEVER_FAIL = new Set(['if', 'else_if', 'while', 'else', 'note', 'continue', 'break', 'breakpoint']);
+
 /** The Blocks mode's extras over the right column's list: a selected row (the instruction
  * panel adds below it), the run gutter and a number field for repeat counts. */
 interface BlockMode {
@@ -70,7 +74,7 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
   const setCommand = (i: number, command: string) =>
     editProgram(program, (now) => now.map((x, j) => (j === i && x.op === 'command' ? { ...x, command } : x)));
   return (
-      <ol class={`lines${blocks ? ' block-lines' : ''}`} data-testid={blocks ? 'block-lines' : undefined}>
+      <ol class={`lines ${blocks ? 'block-lines' : 'side-lines'}`} data-testid={blocks ? 'block-lines' : undefined}>
         {entries.map((e, i) => {
           const outcome = span ? (spanOutcomes?.[i] ?? null) : p.outcomes[i];
           // No processor running the program: no line runs next, so none is framed.
@@ -179,7 +183,7 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
             return (
               <li
                 key={`${i}-${e.op}`}
-                class={`${rowClass} logic ${kept}${over !== null ? ' over-cap' : ''}${p.targets_met?.[i] ? ' target-met' : ''}`}
+                class={`${rowClass} logic ${kept}${NEVER_FAIL.has(e.op) ? '' : ' can-fail'}${over !== null ? ' over-cap' : ''}${p.targets_met?.[i] ? ' target-met' : ''}`}
                 data-target-met={p.targets_met?.[i] ? '' : undefined}
                 data-line={i}
                 data-op={e.op}

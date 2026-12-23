@@ -866,8 +866,6 @@ export interface ProjectDoneView {
   completion: number;
   /** What that completion cost in total. */
   costs: Amounts;
-  /** What it gives, one line per reward (the engine's text). */
-  reward_text: string[];
 }
 
 /** A side quest started (its trigger happened) or completed. */

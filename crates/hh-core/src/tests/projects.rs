@@ -143,12 +143,12 @@ fn projects_drain_at_their_rates_and_complete() {
     assert_eq!(crate::modifiers::modifier(&r, &g, "speculator_burst_interval_mult"), f("1.33"));
     let v = r.view(&g);
     assert!(v.live_rewards.iter().any(|t| t.starts_with("Speculator Dossier: ")), "{:?}", v.live_rewards);
-    // Its popup's line: this run's completion, what it gave and what it cost.
+    // Its popup: this run's completion and what it cost (what it gave: the card's effects).
     let done = &v.project_done;
     assert_eq!(done.len(), 1);
     assert_eq!((done[0].id, done[0].completion, done[0].day), (id, 1, g.run.day - 1), "the day it played");
     assert_eq!((done[0].costs["science"], done[0].costs["credits"]), (f("150"), f("100")));
-    assert_eq!(done[0].reward_text.len(), 1);
+    assert_eq!(v.projects.iter().find(|p| p.id == id).unwrap().effects.len(), 1);
     // A timeline's end starts the next run 1 afresh: nothing from before it lists.
     g.note("timeline_end", "fell");
     assert!(r.view(&g).project_done.is_empty());

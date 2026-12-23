@@ -7,16 +7,16 @@
 //   driver(b, opts)  page helpers on it (no `evaluate` or `send`: those are `launch()`'s; `load`
 //                    opens `opts.url` as given, so pass `pageUrl()`'s for `?dev`): waitFor, load, click, panel (a panel or a takeover:
 //                    TAKEOVER_TILES), debugMenu, cheats, setCheats, grant...,
+//                    startScenario, closeTakeover, the Programs view's programTab, writeProgram and
+//                    saveProgram, real keys: press and type,
 //                    and the Act 2 routes: clearModals, checkpoint (a quest id:
 //                    `qpower_boot_sequence`), namedCheckpoint (the id of an index.json row with `named: true`:
 //                    `act2_start`, `act2_timeline4`), toAct2, toAct2Plain (Cheats off), toFirstContact, toArrival
 //   shortCommand     the buy for a building's short resource (both first-shipment loops)
 //   HH_BROWSER       a browser off the usual paths
-// For a check of the Programs view (461; helpers to copy: experiments/results/
-// 461_editor_autocomplete_and_renames/check.mjs): real keys go through `Input.dispatchKeyEvent`, and
-// Ctrl+Z needs `commands: ['undo']` there; a line's shortfall shows only on the day it ran, so
+// For a check of the Programs view (461): a line's shortfall shows only on the day it ran, so
 // jump a day at a time until `programs[i].outcomes[k]` is 'failed'; `load ... into this` is
-// skipped while the tab has unsaved edits, so save it to the Library first.
+// skipped while the tab has unsaved edits, so save it to the Library first (saveProgram).
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -27,6 +27,8 @@ export const q = (s) => JSON.stringify(s);
 /** "Loading…" until the engine has rendered once. */
 // The status bar's year: "Year N" in Act 1, the calendar's "2134" from Act 2 (234; 445: no day).
 export const READY = `/^(Year \\d|\\d{4}$)/.test(document.getElementById('day')?.textContent ?? '') && !!document.querySelector('.nav-tile')`;
+/** `windowsVirtualKeyCode` of the named keys `driver`'s press sends. */
+const KEY_CODES = { Tab: 9, Escape: 27, Enter: 13, Backspace: 8, Delete: 46, End: 35, Home: 36, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40 };
 /** Nav tiles that open a takeover (`[data-takeover]`), not a `data-panel`: Programs (071),
  * Earth Tech (224), Space (225), the Timeline (243) and the Cortex (290). driver's
  * panel(id) opens either kind. The Variables and Library panels live only in the
@@ -483,15 +485,77 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
     await speed(0);
     await waitFor(`!!document.querySelector('[data-testid="calendar-year"]')`, 'the calendar', 10000);
   };
+  /** Starts the Menu's scenario `id` (scenarios/), as its Start button does; Cheats stay as
+   * they are (`setCheats` first). */
+  const startScenario = async (id) => {
+    await debugMenu();
+    await setValue('#scenario', id);
+    await click('#start-scenario', `start the scenario ${id}`);
+    await sleep(settle);
+  };
+  /** Closes takeover `id` by its nav tile, if it is open. */
+  const closeTakeover = async (id) => {
+    if (await exists(`[data-takeover="${id}"]`)) await click(`.nav-tile[data-nav="${id}"]`, `close ${id}`);
+    await waitFor(`!document.querySelector('[data-takeover="${id}"]')`, `the ${id} view closed`, 3000);
+  };
+  /** Program `i`'s tab in the Programs view (open), Text or Blocks. */
+  const programTab = async (i) => {
+    await click(`[data-testid="text-editor-tab-${i}"], [data-testid="blocks-tab-${i}"]`, `program ${i}'s tab`);
+    await sleep(200);
+  };
+  /** Program `i`'s whole text replaced in Text mode, as one edit the browser's undo knows,
+   * then applied: paused it applies itself, else (or held back) by the Apply button. */
+  const writeProgram = async (i, program) => {
+    await panel('programs');
+    await click('[data-testid="mode-text"]', 'Text mode');
+    await waitFor(`!!document.querySelector('[data-testid="text-editor-area"]')`, 'the text area', 3000);
+    await programTab(i);
+    await evaluate(`(() => {
+      const a = document.querySelector('[data-testid="text-editor-area"]');
+      a.focus();
+      a.select();
+      document.execCommand(${program ? `'insertText', false, ${q(program)}` : `'delete'`});
+    })()`);
+    await sleep(700);
+    if (await exists('[data-testid="text-editor-apply"]:not([disabled])')) await click('[data-testid="text-editor-apply"]', 'Apply');
+    await sleep(300);
+  };
+  /** Saves the shown tab to the Library as new program `name` (the Programs view open). */
+  const saveProgram = async (name) => {
+    if ((await evaluate(`document.querySelector('[data-testid="library"]')?.dataset.open`)) !== 'true') await click('[data-testid="library-fold"]', 'the Library');
+    await sleep(150);
+    await setValue('#loadout-name', name);
+    await sleep(150);
+    await click('[data-testid="loadout-save-new"]', `save ${name}`);
+    await sleep(300);
+  };
+  /** One real key (`Input.dispatchKeyEvent`: focus, defaults and the browser's own editing
+   * as for a player's), by its `KeyboardEvent.key`. `modifiers`: 1 Alt, 2 Ctrl, 8 Shift;
+   * `commands`: the editing command a headless page needs beside it (Ctrl+Z: ['undo']; a
+   * caret arrow: ['moveLeft']). */
+  const press = async (key, { modifiers = 0, commands, text: typed } = {}) => {
+    const p = { key, code: /^[a-z]$/i.test(key) ? `Key${key.toUpperCase()}` : key, windowsVirtualKeyCode: KEY_CODES[key] ?? key.toUpperCase().charCodeAt(0), modifiers };
+    await send('Input.dispatchKeyEvent', { type: typed ? 'keyDown' : 'rawKeyDown', ...p, ...(typed ? { text: typed } : {}), ...(commands ? { commands } : {}) });
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', ...p });
+  };
+  /** Types `s` into the focused field, a key a character. */
+  const type = async (s) => {
+    for (const c of s) {
+      if (c === '\n') await press('Enter', { text: '\r' });
+      else {
+        await send('Input.dispatchKeyEvent', { type: 'keyDown', text: c, key: c });
+        await send('Input.dispatchKeyEvent', { type: 'keyUp', key: c });
+      }
+    }
+    await sleep(60);
+  };
   /** Into Act 2 with Cheats off, paused, for a check of what a player has not unlocked yet:
    * every other route turns Cheats on, which grants the programming unlocks for good (457).
    * Starts `scenario`, runs `inAct1` once its first quest is done (Research open), then
    * completes quests through the debug hook until the calendar shows. */
   const toAct2Plain = async ({ scenario = 'rich', inAct1 = async () => {}, on } = {}) => {
     await setCheats(false);
-    await setValue('#scenario', scenario);
-    await click('#start-scenario', 'start the scenario');
-    await sleep(settle);
+    await startScenario(scenario);
     const quest = async () => {
       await cheat({ kind: 'complete_quest' });
       await clearModals({ on });
@@ -577,6 +641,13 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
     namedCheckpoint,
     toAct2,
     toAct2Plain,
+    startScenario,
+    closeTakeover,
+    programTab,
+    writeProgram,
+    saveProgram,
+    press,
+    type,
     atFirstContact,
     toFirstContact,
   };

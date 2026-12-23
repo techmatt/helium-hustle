@@ -2973,19 +2973,19 @@ button.multi-chip.on {
    command row is a flex row whose bar gives way first. Its shrink weight (1000 × 48px)
    dwarfs the name's, so the bar narrows to nothing before the name loses a letter; with
    room to spare the name's slot grows and the bar keeps its 48px at the right. */
-.lines:not(.block-lines) .line:not(.logic) {
+.lines.side-lines .line:not(.logic) {
   display: flex;
 }
-.lines:not(.block-lines) .line:not(.logic) > * {
+.lines.side-lines .line:not(.logic) > * {
   flex: none;
 }
-.lines:not(.block-lines) .line:not(.logic) > .grip {
+.lines.side-lines .line:not(.logic) > .grip {
   width: 14px;
 }
-.lines:not(.block-lines) .line:not(.logic) > .line-main {
+.lines.side-lines .line:not(.logic) > .line-main {
   flex: 1 1 auto;
 }
-.lines:not(.block-lines) .line:not(.logic) > .bar {
+.lines.side-lines .line:not(.logic) > .bar {
   flex: 0 1000 48px;
 }
 .line .grip {
@@ -3764,20 +3764,20 @@ button.go:hover:not(:disabled) {
    basis of its own: it grows into what the editors leave), so "have 1" turning "needs 9" no
    longer wraps the editors (a Build row was 33 px, then 55). A command row's name never
    wraps (its ellipsis), so its reason keeps its own width and cuts the name instead. */
-.lines:not(.block-lines) .line-main > .line-status {
+.lines.side-lines .line-main > .line-status {
   flex: 0 0 auto;
   max-width: 50%;
 }
-.lines:not(.block-lines) .line.logic .line-main > .line-status {
+.lines.side-lines .line.logic .line-main > .line-status {
   flex: 1 1 0;
 }
-.lines:not(.block-lines) .line.logic:not([data-op='if'], [data-op='else_if'], [data-op='while'], [data-op='else'], [data-op='note'], [data-op='continue'], [data-op='break'], [data-op='breakpoint']) .line-main > .line-status {
+.lines.side-lines .line.logic.can-fail .line-main > .line-status {
   min-width: 3.5em;
 }
 /* 461 (Matt, Dec 23): a failing Build or Research line's slot is that narrow below 1600 px: the
    icon and the amount, no "needs" ("need…" said nothing) and no "· cap 10" (its amber says so). */
 @media (max-width: 1599px) {
-  .lines:not(.block-lines) .line.logic .short-word {
+  .lines.side-lines .line.logic .short-word {
     display: none;
   }
 }
@@ -3953,11 +3953,6 @@ button.go:hover:not(:disabled) {
 }
 .project-done .mechanics {
   flex: 1;
-}
-/* 357: the popup's "Now:" over its rewards as bullets. */
-.mech-bullets {
-  margin: 2px 0 0;
-  padding-left: 1.2em;
 }
 
 /* ---- adversaries (adversaries.tsx) ---- */

@@ -45,8 +45,8 @@ struct Row {
     /// The engine's line or sentence for this effect alone.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     shown: Vec<String>,
-    /// The engine's second wording of it, where it has one: a project reward's line on its
-    /// completion popup and Stats (`view::reward_text`).
+    /// The engine's second wording of it, where it has one: a project reward's line in Stats
+    /// (`view::reward_text`).
     #[serde(skip_serializing_if = "Vec::is_empty")]
     also: Vec<String>,
 }
@@ -572,9 +572,9 @@ fn dump(r: &Rules, config: &Value) -> Dump {
         for reward in &p.rewards {
             let one = Project { rewards: vec![reward.clone()], ..p.clone() };
             let shown = lines(&effects::project(&one)).into_iter().filter(|l| !bare.contains(l)).collect();
-            let popup: Vec<String> = hh_core::view::reward_text(&one).into_iter().take(1).collect();
+            let stats: Vec<String> = hh_core::view::reward_text(&one).into_iter().take(1).collect();
             rows.extend(
-                with_shown(project_reward(reward), shown).into_iter().map(|r| Row { also: popup.clone(), ..r }),
+                with_shown(project_reward(reward), shown).into_iter().map(|r| Row { also: stats.clone(), ..r }),
             );
         }
         rows.extend(opens(bare));

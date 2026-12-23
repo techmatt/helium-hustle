@@ -1288,7 +1288,7 @@ async function pass(seed, width, theme, others = []) {
       await sample('.block-lines');
       await capture('new-rows-blocks');
       await key('Escape', 'Escape');
-      await sample('.lines:not(.block-lines)');
+      await sample('.side-lines');
       await capture('new-rows-right');
     });
 

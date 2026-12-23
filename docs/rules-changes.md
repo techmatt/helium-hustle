@@ -74,7 +74,8 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   the fast lane (`crates/hh-core/src/tests/art.rs`).
 - **The sim players' pinned games** live in `crates/hh-sim/tests/cli.rs`. Run `cargo test-all
   -p hh-sim` (failing pins write their games to `out/hh-sim-tests/`), then `python
-  scripts/set_pins.py` copies them in (it prints each games file's time and warns on one older
+  scripts/set_pins.py` copies them in, whatever the build plays, so first say why each game
+  moved: one that shouldn't have is a bug (457) (it prints each games file's time and warns on one older
   than the rest: the ladder's and hands-off files are written only by the slow lane). A red hands-off loadout test needs a new loadout, not a
   patch (a search: `experiments/results/113_handsoff_loadout_research/`): `hh-sim trace --agents handsoff --at T` shows the wall; report it.
   The tiers' guard (`agents::tiers::no_tier_passes_the_one_above_it`: one seed, three

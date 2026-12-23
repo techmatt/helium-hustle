@@ -26,6 +26,7 @@ import { QuestPicture, Sky, scenePanel } from './art';
 import { Buildings } from './Buildings';
 import { Bar, BoredomBar, Mechanics, RateCell, Section, isCapped, navShown } from './common';
 import { projectArt } from './cardArt';
+import { EffectGroups } from './effectLines';
 import type { View } from '../engine';
 import { paragraphsOf, type StoryPage } from '../story';
 import { Chip } from './icons';
@@ -508,10 +509,11 @@ function StoryModal({ s }: { s: Store }) {
 
 /** A project completion's popup body: its card's description (Matt, 150), then its card
  * picture beside what it gives, under one "Now:" as bullets (357, Matt: no Cost line; the card
- * keeps it), in the mechanics style. */
+ * keeps it): the card's own sentences, drawn from the same `effects` (471, Matt). */
 function ProjectDone({ v, p }: { v: View; p: NonNullable<StoryPage['project']> }) {
   const art = projectArt(p.id);
-  const body = v.projects.find((x) => x.id === p.id)?.description ?? '';
+  const card = v.projects.find((x) => x.id === p.id);
+  const body = card?.description ?? '';
   return (
     <>
       {body && (
@@ -522,14 +524,12 @@ function ProjectDone({ v, p }: { v: View; p: NonNullable<StoryPage['project']> }
       <div class="project-done" data-testid="project-done">
         {art && <img class="card-art" src={art} alt="" width={128} height={128} draggable={false} />}
         <span class="mechanics" data-testid="mechanics">
-          {p.rewards.length > 0 && <span class="mech-line mech-key">Now:</span>}
-          <ul class="mech-bullets">
-            {p.rewards.map((r, i) => (
-              <li class="mech-reward" key={i}>
-                {r}
-              </li>
-            ))}
-          </ul>
+          {card && card.effects.length > 0 && (
+            <>
+              <span class="mech-line mech-key">Now:</span>
+              <EffectGroups v={v} groups={card.effects} sentences bullets />
+            </>
+          )}
         </span>
       </div>
     </>

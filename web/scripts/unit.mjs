@@ -852,7 +852,7 @@ edits += 4;
   // Replay (Story): the intro, then the completion; a side quest's popup: its goal only.
   assert.deepEqual(rows(replayPages(done0([]))), [['q0', 'story', 'Was.', 'Did.', undefined], ['q0', 'payoff', '', undefined, '20 propellant.']], 'replay: intro, then completion');
   assert.deepEqual(rows(sideQuestPages({ ...q2, story: [] })), [['q1', 'story', '', 'Do it.', undefined]], 'a side quest popup: its goal, no reward');
-  const pd0 = { id: 'p0', name: 'P0', day: 4, completion: 1, costs: { credits: '100' }, reward_text: [] };
+  const pd0 = { id: 'p0', name: 'P0', day: 4, completion: 1, costs: { credits: '100' } };
   const side = tellPages({ ...view(1, []), story: [{ ...done0([]), id: 's1', chain: false }] }, 'play', newTold(), opts());
   assert.deepEqual(rows(side), [['s1', 'payoff', '', undefined, '20 propellant.']], 'a side completion: no story stand-in');
   // Due together (140): the trigger-based popups first (a side quest, an event, a project),
@@ -868,11 +868,11 @@ edits += 4;
     );
   }
   // A project completion: its own popup each completion, never at a load or under the pilot.
-  const pd = (completion) => ({ id: 'p1', name: 'P1', day: 4, completion, costs: { credits: '100' }, reward_text: ['More.'] });
+  const pd = (completion) => ({ id: 'p1', name: 'P1', day: 4, completion, costs: { credits: '100' } });
   const pt = newTold();
   assert.equal(tellPages(view(1, [], null, [pd(1)]), 'load', pt, opts()).length, 0, 'a load tells no project');
   const done2 = tellPages(view(1, [], null, [pd(1), pd(2)]), 'play', pt, opts());
-  assert.deepEqual(done2.map((p) => [p.title, p.project?.rewards, p.project?.costs.credits]), [['P1', ['More.'], '100']], 'the second completion pops up alone');
+  assert.deepEqual(done2.map((p) => [p.title, p.project?.id]), [['P1', 'p1']], 'the second completion pops up alone');
   assert.equal(tellPages(view(1, [], null, [pd(1), pd(2)]), 'play', pt, opts()).length, 0, 'told once');
   assert.equal(tellPages(view(2, [], null, [pd(1)]), 'play', pt, opts({ pilot: true })).length, 0, 'nothing under the pilot');
   assert.equal(tellPages(view(3, [], null, [pd(1)]), 'play', pt, opts()).length, 1, 'a run project again next run');

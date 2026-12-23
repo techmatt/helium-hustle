@@ -61,7 +61,8 @@ pub struct ProjectView {
     /// while the run's rank is under it. `None` until opened (`unlock_text` names both
     /// ranks) and for other unlocks.
     pub fund_text: Shown<Option<String>>,
-    /// What it gives, as effect lines (289, `effects::project`): the card's.
+    /// What it gives, as effect lines (289, `effects::project`): the card's and, since 471,
+    /// the completion popup's.
     pub effects: Shown<Vec<super::effects::EffectGroup>>,
 }
 
@@ -112,7 +113,8 @@ pub(super) fn projects(r: &Rules, g: &GameState, skip: bool) -> Vec<ProjectView>
         .collect()
 }
 
-/// One project completion this run (its popup and its Events line).
+/// One project completion this run (its popup and its Events line). What it gives is its
+/// card's lines, [`ProjectView::effects`]: the popup draws those (471), no text of its own.
 #[derive(Debug, Clone, Serialize)]
 pub struct ProjectDoneView {
     pub id: Text,
@@ -122,8 +124,6 @@ pub struct ProjectDoneView {
     pub completion: u32,
     /// What that completion cost in total.
     pub costs: Amounts,
-    /// What it gives, one line per reward.
-    pub reward_text: Vec<String>,
 }
 
 /// The project completions this run, oldest first, from the career log. Each one's
@@ -162,7 +162,6 @@ pub(super) fn project_done(r: &Rules, g: &GameState) -> Vec<ProjectDoneView> {
                     .keys()
                     .map(|res| (res.clone(), projects::cost_after(r, g, p, res, completion - 1)))
                     .collect(),
-                reward_text: reward_text(p),
             })
         })
         .collect()
@@ -202,8 +201,8 @@ fn modifier_name(key: &str) -> String {
     crate::modifiers::display_name_or_words(key)
 }
 
-/// What one completion of a project gives: its rewards, then each building that requires it
-/// (the completion popup's text; the card draws `effects`).
+/// What one completion of a project gives in Stats' words: its rewards, then each building that
+/// requires it (the card and the completion popup draw `effects`).
 pub fn reward_text(p: &Project) -> Vec<String> {
     reward_text_of(p, 1)
 }

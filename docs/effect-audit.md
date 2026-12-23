@@ -42,7 +42,8 @@ A row's `before -> after` is filled only when the base is one content number (a 
 boredom, a building's output). A base that lives in a config or a formula is not looked up:
 its row shows the factor or amount alone, and `no-change` and `zero-base` see only the
 factor. The shown text is the engine's own (`hh_core::view`): the card's effect line, its
-sentence, and the completion popup's line (`popup:` in the table).
+sentence (a project's completion popup draws the card's), and a project reward's line in
+Stats (`stats:` in the table).
 
 ## Reading the table
 

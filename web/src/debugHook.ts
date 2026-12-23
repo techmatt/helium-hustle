@@ -42,8 +42,8 @@ export function installDebugHook(): void {
     swarm: () => store.view?.swarm ?? null,
     /** Whether program instructions are open (348: e2e's wait, the panel's Add row gone). */
     logic: () => store.view?.program_logic ?? false,
-    /** Appends a line to program `program` at the top level, as the panel's Add row did
-     * before 348 (e2e's section 6 writes its program so): `if` on the first reading > 0,
+    /** Appends a line to program `program` at the top level (e2e's section 6 writes its
+     * program so): `if` on the first reading > 0,
      * `buy_land`, or the first verb's line. False when it isn't open. */
     addLine: (program: number, kind: 'if' | 'buy_land' | 'verb'): boolean => {
       const v = store.view;

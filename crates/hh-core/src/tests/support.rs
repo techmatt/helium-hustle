@@ -3,7 +3,8 @@
 //! last step. The setup helpers
 //! (`baseline`, `rules`, `revealed`, `logic_open`, ...) live in `tests/mod.rs`.
 //!
-//! What a new game holds shut, and what opens it in a test: the Smelter, Launch Pad and more by
+//! What a new game holds shut, and what opens it in a test ([`play_ready`] opens all of it): the
+//! Smelter, Launch Pad and more by
 //! `g.run.research` `basic_blueprints`; the first research rows by `g.run.events`
 //! `research_lab_built`; a pad's good other than titanium by `g.career.completed_quests`
 //! `qsmelting` and `qfirst_shipment`; a cost over its cap by a few `storage_depot`.
@@ -19,6 +20,18 @@ use crate::{Action, Fx, GameState, Rules};
 pub(crate) fn own(g: &mut GameState, b: &str, n: u32) {
     g.run.buildings.insert(b.into(), Holding { owned: n, active: n, bonus: 0, free: 0, unpaid: 0, fracked: 0 });
     economy::refresh(g);
+}
+
+/// Opens what a new game holds shut that a test of `build`, `set pads` or `research` lines
+/// needs: Basic Blueprints' buildings, the first research rows, a pad's other goods (past First
+/// Shipment), and four Storage Depots, so a common price fits its cap.
+pub(crate) fn play_ready(g: &mut GameState) {
+    g.run.events.insert("research_lab_built".into(), g.run.day);
+    g.run.research.insert("basic_blueprints".into());
+    for q in ["qsmelting", "qfirst_shipment"] {
+        g.career.completed_quests.insert(q.into());
+    }
+    own(g, "storage_depot", 4);
 }
 
 pub(crate) fn program(r: &Rules, g: &mut GameState, cmds: &[(&str, u32)]) {
