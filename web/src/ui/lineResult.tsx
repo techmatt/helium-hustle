@@ -51,6 +51,8 @@ export function resultText(v: View, e: Entry, r: ResultView): string {
   if (runs) return `success: ${runs}`;
   if (r.outcome === 'skipped') return `success: waiting (${skipReason(e)})`;
   if (r.outcome === 'done') {
+    // 470: "funding stopped after the 2nd Picket, so this line sets nothing".
+    if (r.why) return `success: ${r.why}`;
     if ((e.op === 'build' || e.op === 'buy_land') && e.up_to != null) return `success: already at ${e.var ?? e.up_to}`;
     return 'success: nothing to do';
   }

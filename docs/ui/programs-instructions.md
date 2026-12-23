@@ -19,7 +19,7 @@ group never split between them.
   `set pads <good> [up to N]` (shorthand: it inserts `up to 2`, N being required), `run <building> N`, `set mass driver <good>`,
   `focus <track>` (420: it inserts one track; more are typed, `focus industry, society`), `pick <part>`, `send science N%`, `pay atlas [N%]`,
   `research <research>`, `research cheapest`,
-  `fund <project> [N | max] [up to N]` (405: inserts `max`; 466: `up to N` on a project that can be built again), `load "<program>" into <tab | this>` (442: inserts Program A; `this` is typed or picked),
+  `fund <project> [N | max] [up to N]` (405: inserts `max`; 466: `up to N` on a project that can be built again), `fund <project> <resource> <N | max> [up to N]` (470: a choice per project and cost), `load "<program>" into <tab | this>` (442: inserts Program A; `this` is typed or picked),
   `load {<lines>} into <tab | this>` (410: inserts the first plain command inline, `load {idle} into A`),
   `assign processors <tab | this> <N | all>`, `load talents "<setup>"` (360: once the Cortex
   is open), both listed with an empty library too (391: naming its one dropdown entry,

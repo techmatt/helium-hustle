@@ -407,7 +407,9 @@ pub struct Run {
     /// Project funding rates per day: project -> resource -> rate.
     pub project_rates: BTreeMap<String, BTreeMap<String, Fx>>,
     /// (466) The rates a `fund ... up to N` line set: project -> resource -> the N whose
-    /// completion ends the rate. A rate set since any other way has no entry. Absent while empty.
+    /// completion ends the rate, each resource's its own. A rate set since any other way has no
+    /// entry. (470) An entry stays past its rate's end, so a one-resource line starts no funding an
+    /// `up to N` ended, and past a rate of 0. Absent while empty.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub project_until: BTreeMap<String, BTreeMap<String, u32>>,
     /// The last drain's take of each funded resource the stock couldn't fully

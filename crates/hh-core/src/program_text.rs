@@ -108,6 +108,18 @@ pub(crate) fn parts() -> impl Iterator<Item = (&'static String, &'static String)
     content().earth_tech.iter().flat_map(|t| t.parts.iter().flatten()).map(|p| (&p.id, &p.name))
 }
 
+/// "1st", "2nd", "11th".
+pub(crate) fn ordinal(n: u32) -> String {
+    let end = match (n % 10, n % 100) {
+        (_, 11..=13) => "th",
+        (1, _) => "st",
+        (2, _) => "nd",
+        (3, _) => "rd",
+        _ => "th",
+    };
+    format!("{n}{end}")
+}
+
 /// A number as written: no trailing zeros ("20", "0.5", "-3").
 fn number(v: Fx) -> String {
     let s = v.to_string();
@@ -244,7 +256,7 @@ pub fn op_text(op: &Op) -> String {
         Op::ElseIf { when } => format!("else if {}", condition_text(when)),
         Op::While { when } => format!("while {}", condition_text(when)),
         Op::UntilDone {} => "until done:".to_string(),
-        Op::Act { verb, target, tab, amount, up_to } => {
+        Op::Act { verb, target, resource, tab, amount, up_to } => {
             let t = || target.as_deref().map_or("all".to_string(), name_of);
             let n = || amount.map(|a| format!(" {}", amount_text(a))).unwrap_or_default();
             // 442: `this` as written, never a letter.
@@ -274,9 +286,11 @@ pub fn op_text(op: &Op) -> String {
                 // 405: the most a day is `max`.
                 Verb::Fund => {
                     let up_to = up_to.as_ref().map(|k| format!(" up to {}", k.text())).unwrap_or_default();
+                    // 470: the one cost it sets, by its shown name.
+                    let one = resource.as_ref().map(|x| format!(" {}", name_of(x))).unwrap_or_default();
                     match amount {
-                        Some(Amount::All) => format!("fund {} max{up_to}", t()),
-                        _ => format!("fund {}{}{up_to}", t(), n()),
+                        Some(Amount::All) => format!("fund {}{one} max{up_to}", t()),
+                        _ => format!("fund {}{one}{}{up_to}", t(), n()),
                     }
                 }
                 Verb::PayAtlas => match amount {
@@ -1366,9 +1380,27 @@ fn parse_plain(line: &str) -> Result<Op, String> {
             if a == Some(Amount::All) && rest.last() == Some(&"all") {
                 return Err("fund <project> [N | max] [up to N]".to_string());
             }
-            let p = lookup(content().projects.iter().map(|x| (&x.id, &x.name)), &p.join(" "));
-            let target = Some(p.ok_or_else(|| format!("no project {:?}", rest.join(" ")))?);
-            Op::Act { verb: Verb::Fund, target, tab: None, amount: a, up_to }
+            let project = |w: &[String]| lookup(content().projects.iter().map(|x| (&x.id, &x.name)), &w.join(" "));
+            let (target, resource) = match project(&p) {
+                Some(id) => (id, None),
+                // 470: a project's name (the longest that reads), then one of its costs.
+                None => {
+                    let (id, tail) = (1..p.len())
+                        .rev()
+                        .find_map(|k| project(&p[..k]).map(|id| (id, p[k..].join(" "))))
+                        .ok_or_else(|| format!("no project {:?}", rest.join(" ")))?;
+                    let res = lookup(content().resources.iter().map(|x| (&x.id, &x.name)), &tail);
+                    let res = res.ok_or_else(|| {
+                        let p = content().project(&id);
+                        let (name, costs) = p.map_or((id.as_str(), String::new()), |p| {
+                            (p.name.as_str(), crate::modules::programs::costs_words(p))
+                        });
+                        format!("no resource {tail:?} after {name}. {costs}")
+                    })?;
+                    (id, Some(res))
+                }
+            };
+            Op::Act { verb: Verb::Fund, target: Some(target), resource, tab: None, amount: a, up_to }
         }
         [first, ..] => return Err(group_error(&w).unwrap_or_else(|| format!("no command or verb {first:?}"))),
         [] => return Err("an empty line".to_string()),

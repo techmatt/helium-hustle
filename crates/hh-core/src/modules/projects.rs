@@ -299,13 +299,24 @@ pub fn starved<'a>(r: &Rules, g: &GameState, p: &'a Project) -> Option<&'a str> 
 /// draws nothing (its rate is kept for the next completion) and excess production skips it;
 /// the card shows "✓ Funded" on it in place of its rate.
 pub fn funded_lines<'a>(r: &Rules, g: &GameState, p: &'a Project) -> Vec<&'a str> {
-    p.costs.keys().map(String::as_str).filter(|res| paid(g, p, res) >= cost(r, g, p, res)).collect()
+    p.costs.keys().map(String::as_str).filter(|res| funded(r, g, p, res)).collect()
 }
 
-/// (466) A `fund` line's rates, each at most the most a day. The last to set a rate wins: the
-/// line takes over every rate of the project, whoever set it and at the same number too. With
-/// `up_to` they end with that completion ([`complete`]); a plain line's (`None`) have no end.
-/// Whether any rate changed.
+/// One cost is paid in full toward the next completion.
+pub fn funded(r: &Rules, g: &GameState, p: &Project, resource: &str) -> bool {
+    paid(g, p, resource) >= cost(r, g, p, resource)
+}
+
+/// (470) What a project costs, by resource id, in content's resource order.
+pub fn cost_ids(p: &Project) -> Vec<&'static str> {
+    content().resources.iter().map(|x| x.id.as_str()).filter(|id| p.costs.contains_key(*id)).collect()
+}
+
+/// (466) A `fund` line's rates, each at most the most a day. The last to set a rate wins, per
+/// resource: the line takes over every rate it names (`want`: the project's, or 470 the one of a
+/// one-resource `up to N` line), whoever set it and at the same number too. With `up_to` they end
+/// with that completion ([`complete`]); a plain line's (`None`) have no end. Whether any rate
+/// changed.
 pub fn fund_line(
     r: &Rules,
     g: &mut GameState,
@@ -321,11 +332,33 @@ pub fn fund_line(
             changed = true;
         }
         clear_until(g, &p.id, res);
-        if let Some(n) = up_to.filter(|_| *rate > Fx::ZERO) {
+        if let Some(n) = up_to {
             g.run.project_until.entry(p.id.clone()).or_default().insert(res.clone(), n);
         }
     }
     Ok(changed)
+}
+
+/// (470, Matt) The completion at which an `up to N` line's funding of `res` ended, if it did and no
+/// rate has been set on it since: a one-resource `fund` line with no `up to` then sets nothing.
+pub fn ended_at(g: &GameState, p: &Project, res: &str) -> Option<u32> {
+    let end = g.run.project_until.get(&p.id).and_then(|m| m.get(res)).copied();
+    end.filter(|n| completions(g, p) >= *n)
+}
+
+/// (470) A one-resource `fund` line's rate with no `up to`, at most the most a day: that resource's
+/// alone, its present end kept. Whether the rate changed.
+pub fn fund_one(r: &Rules, g: &mut GameState, p: &Project, res: &str, rate: Fx) -> Result<bool, String> {
+    let end = g.run.project_until.get(&p.id).and_then(|m| m.get(res)).copied();
+    let now = g.run.project_rates.get(&p.id).and_then(|m| m.get(res)).copied().unwrap_or(Fx::ZERO);
+    if now == rate {
+        return Ok(false);
+    }
+    set_rate(r, g, &p.id, res, rate)?;
+    if let Some(n) = end {
+        g.run.project_until.entry(p.id.clone()).or_default().insert(res.to_string(), n);
+    }
+    Ok(true)
 }
 
 /// The rate on `res` no longer ends with a completion.
@@ -338,24 +371,41 @@ fn clear_until(g: &mut GameState, id: &str, res: &str) {
     }
 }
 
-/// Ends all funding set on project `id`, whoever set it (a `fund ... up to N` line at N; a
-/// project done for good). Excess production is no rate.
-pub fn end_rates(g: &mut GameState, id: &str) {
+/// Ends all funding set on a project done for good, whoever set it. Excess production is no rate.
+fn end_rates(g: &mut GameState, id: &str) {
     g.run.project_rates.remove(id);
     g.run.project_until.remove(id);
 }
 
-/// Ends the rates a `fund ... up to N` line set on project `id` whose N is at most `n`.
+/// A `fund ... up to N` line run with N complete: ends the funding set on what it names (every
+/// cost, or 470 `only` one), whoever set it, and holds it ended against a one-resource line
+/// ([`ended_at`]).
+pub fn stop(g: &mut GameState, p: &Project, only: Option<&str>) {
+    let done = completions(g, p);
+    for res in p.costs.keys().filter(|res| only.is_none_or(|x| x == *res)) {
+        remove_rate(g, &p.id, res);
+        if ended_at(g, p, res).is_none() {
+            g.run.project_until.entry(p.id.clone()).or_default().insert(res.clone(), done);
+        }
+    }
+}
+
+/// No rate on `res`.
+fn remove_rate(g: &mut GameState, id: &str, res: &str) {
+    if let Some(m) = g.run.project_rates.get_mut(id) {
+        m.remove(res);
+        if m.is_empty() {
+            g.run.project_rates.remove(id);
+        }
+    }
+}
+
+/// Ends the rates a `fund ... up to N` line set on project `id` whose N is at most `n`; their
+/// entries in `project_until` stay (470, [`ended_at`]).
 fn end_until(g: &mut GameState, id: &str, n: u32) {
     let Some(until) = g.run.project_until.get(id).cloned() else { return };
     for (res, _) in until.iter().filter(|(_, end)| **end <= n) {
-        clear_until(g, id, res);
-        if let Some(m) = g.run.project_rates.get_mut(id) {
-            m.remove(res);
-            if m.is_empty() {
-                g.run.project_rates.remove(id);
-            }
-        }
+        remove_rate(g, id, res);
     }
 }
 

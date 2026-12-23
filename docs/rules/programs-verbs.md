@@ -35,33 +35,14 @@ can't act fails.
 | `load talents "<setup>"` (`load_talents`; 360) | Loads the first saved talent setup of that name, as the Cortex's Load button does: a free respec into it, with its auto-spending (`cortex::load_setup`, [cortex.md](cortex.md), *Talents library*); done when `career.cortex_auto` already is that setup (`cortex::following`). Fails with no setup of that name or the Cortex not open; (391) naming `<no saved talents>` with no setup of that name, does nothing, done. |
 | `retire` | Fails unless retiring is allowed (career.md); else the run retires at the day's end, as the Retire action. |
 | `set speed <speed \| pause>` (`set_game_speed`; amount 1, 3, 10, 50 or 200, 0 for `pause`; 359) | Runs (it costs the day), changing no game state: the clock is the client's. The client stops the days played on the day it ran (`programs::speed_asked`, wasm `advance_run`'s `speed`) and plays on at that speed; `pause` pauses, a breakpoint the player resumes by hand, the program going on from its next line. The story's drops to 1x (355) still win on their day; the line speeds up again when it next runs. 50x and 200x are locked until Accelerated Scheduling, as the speed buttons. Sim players ignore it. |
-| `fund <project> [N \| max] [up to N]` (405; JSON `"all"`; 466: `up_to`) | Sets its daily rate on each cost to N, as the Projects panel does, each at most its most a day (`max` or none: the most), every pass. **Done exactly when the project is completed** (a repeatable one: *Fund up to N*, below): until then not done, as an unmet `build ... up to N` ([programs-blocks.md](programs-blocks.md), *Until done*). Completed: done, no rate set. Not open yet: a skip, not done and no trouble (as a `pick` on a row not reached), so a program written ahead of the unlock waits; never a locked line. `fund <project> 0` stops it, done once it runs. |
+| `fund <project> [N \| max] [up to N]` (405; JSON `"all"`; 466: `up_to`) | Sets its daily rate on each cost to N, as the Projects panel does, each at most its most a day (`max` or none: the most), every pass. **Done exactly when the project is completed** (a repeatable one: [programs-fund.md](programs-fund.md), *Fund up to N*): until then not done, as an unmet `build ... up to N` ([programs-blocks.md](programs-blocks.md), *Until done*). Completed: done, no rate set. Not open yet: a skip, not done and no trouble (as a `pick` on a row not reached), so a program written ahead of the unlock waits; never a locked line. `fund <project> 0` stops it, done once it runs. |
+| `fund <project> <resource> <N \| max> [up to N]` (470; `resource`) | The rate on that one cost: [programs-fund.md](programs-fund.md), *Fund one resource*. |
 | `pay atlas [N%]` (`pay_atlas`; amount N only, 0 allowed; 306) | Sets ATLAS's daily Insight rate to N% of today's ask, at most the most allowed; with no amount, matching the ask each day, as `set_atlas_rate` ([attention.md](attention.md), *ATLAS*). Done when the rate already is that; a locked line, its reason the rate's blocker, until he is met and the Cortex is unlocked. |
 | `focus <track>[, <track>...]` (`focus`; 420: several, `target` their ids with `,` between, each once, e.g. `"industry,society"`; one track is its id; a line read from JSON has them put in the tracks' own order) | Ticks exactly the named Earth Tech tracks and unticks every other ([earth_tech.md](earth_tech.md)); done when the ticked set is exactly the named one; fails, nothing changed, with no timeline or any named track locked. |
 | `pick <option>` (`pick`; a "Pick one" part) | Picks it, as EarthTechPick. Its row not reached: outcome `skipped`, nothing done (counted in full for the tab's status light, not named as trouble in its hover). Row already picked, either part: done. |
 | `send science <N>%` (`send_science`; amount N only) | Sets the Earth Tech funnel to N%: a multiple of `funnel_step`, 0 to 100. Done when it already is N; fails with no timeline. |
 
-**Fund up to N** (466, Matt). A repeatable project (a ship class, the Science Institute Grant) never
-counts as finished, so its line has its own end, the one test (`goal_met`) wherever a goal is read:
-- **`fund <project> [N | max] up to N`** is done once the project has completed N times this
-  timeline (`projects::completions`). The last to set a rate wins: the line takes over every rate of
-  the project, set by hand or by another line, at the same number too, and they end the day the N-th
-  completes, whoever paid for it (`Run.project_until`, by project and resource; `projects::complete`).
-  A rate set since, by hand or by a plain `fund` line, replaces it and has no end. Run with N
-  complete, the line is done and ends any funding still set on the project (`projects::end_rates`).
-  A rate the line replaced doesn't come back.
-- **A plain `fund <project>`** is done once one has completed this timeline, and still sets its rate
-  every pass, funding one after another.
-- **Refused:** `up to` on a project built once, on a rate of 0 or on another verb, and `up to 0`. A
-  variable at 0 for N is done; for the amount it stops the funding.
-- **The warning** (`programs::warning`; the view's `warnings`, a parsed line's `warning`): a plain
-  line of a repeatable project anywhere inside an `until done:`, but `fund <project> 0`. The line runs.
-
-**`fund <ideology> up to rank K`** (431; a command line, not a verb: `Op::Command`'s
-`up_to_rank`). A Fund line may carry a rank: it funds as a plain Fund line while that ideology's
-rank is below K and is done at K or above (the day, nothing else), as `build <building> up to
-N`; a day's repeats stop at K, and a count's days end there. Text `fund humanists up to rank 2`; Blocks gives a Fund row an "up to rank" box; the instructions
-panel lists `fund <ideology> [up to rank K]`. K is a whole number; any other command refuses it.
+**Fund lines** (`up to N`, one resource, `up to rank K`): [programs-fund.md](programs-fund.md).
 
 **`this`** (442). A line that takes a tab takes `this` in place of a letter: the tab the line
 is running in (`state::Tab::This`). Those are the three verbs with a tab, `load "<program>"

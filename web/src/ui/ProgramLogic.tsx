@@ -9,7 +9,7 @@ import { useState } from 'preact/hooks';
 import type { Amount, AtlasAction, Clause, Cmp, Condition, ConditionView, Entry, LineOutcome, Reading, ResultView, SetValue, ShortView, Verb, VerbView, View } from '../engine';
 import { ATLAS_ACTIONS } from './adversaries';
 import { held as heldAmount, num, slotLetter, tabText } from '../format';
-import { panelEntries } from './resourceOrder';
+import { inPanelOrder, panelEntries } from './resourceOrder';
 import { Bar, ResChip, ShortNote, commandName, lineCommand, name } from './common';
 import { clauseModulo, clauseValue, otherUnit, readingEntries, readingGroups, sameEntry } from './programEdit';
 import { commandHelp, tip, buttonTip } from './helpText';
@@ -191,7 +191,9 @@ function actText(v: View, e: Extract<Entry, { op: 'act' }>): string {
               : n;
   // 466: a Fund line's `up to N`.
   const upTo = e.up_to != null ? `up to ${e.up_to}` : '';
-  return [verbLabel(v, e.verb), target, tab, amount, upTo].filter((s) => s !== '').join(' ');
+  // 470: the one cost a Fund line sets.
+  const resource = e.resource ? name(v, e.resource) : '';
+  return [verbLabel(v, e.verb), target, resource, tab, amount, upTo].filter((s) => s !== '').join(' ');
 }
 
 /** A reading's value now, floored as Resources shows stocks (held): "energy < 50" failing
@@ -993,6 +995,9 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
     targets && !known && e.target ? [{ value: e.target, label: targetLabel(v, spec, e.verb, e.target) }, ...targets] : targets;
   const verbs = spec ? v.verbs : [{ verb: e.verb, label: verbLabel(v, e.verb), targets: null }, ...v.verbs];
   const amountText = e.amount == null ? '' : e.amount === 'all' ? allWord(e.verb) : String(e.amount.n);
+  // 470: the costs of the Fund line's project; one the project's choice doesn't list stays shown.
+  const costs = inPanelOrder(v.resources, targets?.find((t) => t.value === e.target)?.costs ?? [], (id) => id);
+  const resources = e.resource && !costs.includes(e.resource) ? [e.resource, ...costs] : costs;
   const rest = spec ? '' : actText(v, e).slice(verbLabel(v, e.verb).length).trim();
   return (
     <span class="line-logic" data-verb={e.verb}>
@@ -1020,9 +1025,10 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
             // 410: "code…" shows the text box; the line changes once its code reads.
             if (value === CODE) return setCoding(true);
             setCoding(false);
-            // 466: a project built only once takes no `up to`.
-            const { up_to: upTo, ...line } = e;
-            const kept = upTo != null && targets?.find((t) => t.value === value)?.up_to ? { up_to: upTo } : {};
+            // 466: a project built only once takes no `up to`. 470: a cost the new project lacks goes.
+            const { up_to: upTo, resource, ...line } = e;
+            const to = targets?.find((t) => t.value === value);
+            const kept = { ...(upTo != null && to?.up_to ? { up_to: upTo } : {}), ...(resource && to?.costs?.includes(resource) ? { resource } : {}) };
             set({ ...line, ...kept, verb: inline ? 'load_program' : e.verb, target: value === '' ? null : value });
           }}
         >
@@ -1036,6 +1042,32 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
             )}
           />
           {loadVerb(e.verb) && <option value={CODE}>code…</option>}
+        </select>
+      )}
+      {spec && resources.length > 0 && (
+        // 470: every cost, or one of the project's.
+        <select
+          aria-label="Resource"
+          data-testid="fund-resource"
+          {...tip(
+            e.resource
+              ? 'The line sets how much of this cost the project takes a day and leaves its other costs as they are. It is done once this cost is fully paid, or with a number after "up to" once that many are complete.'
+              : 'The line sets how much of every cost the project takes a day. Pick one resource to set that cost alone.',
+          )}
+          value={e.resource ?? ''}
+          onChange={(ev) => {
+            const value = ev.currentTarget.value;
+            const { resource: _, ...line } = e;
+            // A line for one resource has an amount.
+            set(value === '' ? line : { ...line, resource: value, amount: e.amount ?? 'all' });
+          }}
+        >
+          <option value="">all</option>
+          {resources.map((id) => (
+            <option key={id} value={id}>
+              {name(v, id)}
+            </option>
+          ))}
         </select>
       )}
       {code && spec && <CodeField e={e} set={set} />}
@@ -1085,7 +1117,9 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
                   : e.verb === 'run'
                     ? 'How many run: exactly this many, or all owned when more (0 stops them), or all'
                     : e.verb === 'fund'
-                      ? 'A whole number a day on each cost (0 stops it), or max'
+                      ? e.resource
+                        ? 'A whole number a day of this resource (0 stops it), or max'
+                        : 'A whole number a day on each cost (0 stops it), or max'
                       : 'A whole number, or all'
             }
             value={amountText}
@@ -1113,7 +1147,11 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
             inputMode="numeric"
             placeholder="any"
             aria-label="Up to"
-            title="Stop once this many are complete this timeline (empty: fund one after another)"
+            title={
+              e.resource
+                ? "Stop this resource's funding once this many are complete this timeline (empty: no end of its own)"
+                : 'Stop once this many are complete this timeline (empty: fund one after another)'
+            }
             value={e.up_to == null ? '' : String(e.up_to)}
             commit={(text) => {
               // Empty: no limit. Anything but a whole number from 1 reverts.

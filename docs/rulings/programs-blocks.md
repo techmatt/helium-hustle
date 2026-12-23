@@ -74,6 +74,21 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   `up to` (an error; a variable at 0 stops the funding); a different rate the line replaced doesn't
   come back after the N-th; of two `up to` lines on one project the last to run decides; the amount
   and N may both be variables.
+- **`fund <project> <resource> <N | max> [up to N]` (Matt, Dec 23; 470).** A program sets one
+  resource's rate, as the Projects panel does; the project's other rates stay. 0 stops it; the amount
+  is required and may be a variable. Done, wherever a goal is read, once that cost is fully paid or the
+  project is complete (a repeatable one: one completed this timeline); at 0 no goal. **Each rate has its
+  own end, and the last to set a rate wins per resource** (amendment #17447): a whole-project `up to N`
+  line sets every rate and its end, one without it every rate with no end, a one-resource `up to N` line
+  its own rate and end. A one-resource line without `up to` changes the rate and keeps its present end,
+  the one exception to last to set wins, and only adjusts funding, never restarts it: once an `up to` has
+  ended that resource's funding it is done with nothing set, its hover saying why, until that rate is set
+  by hand, a whole-project `fund` line without a reached N runs, or the run ends (message #17443). With
+  `up to N` it is done once N are completed, not when the cost is paid, and run at N it ends that
+  resource's rate; on a project built once, or at 0, `up to` is an error. 466's warning stays on
+  whole-project lines. A resource the project doesn't cost is an error naming those it does. The one-day
+  jump to the most a day in a loop is accepted: nothing hides it. Excess production still tops a project
+  up past a set rate.
 - **`continue`, a real `break`, and `breakpoint` (Matt, Dec 23; 463).** Loop control reads as in
   C. *The loop a line acts on* is the innermost `while` or `until done:` around it; an `if`, `else
   if` or `else` is not one. `continue` goes round it: a `while` to its condition, checked as its

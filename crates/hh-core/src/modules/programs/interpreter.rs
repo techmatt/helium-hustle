@@ -462,7 +462,8 @@ fn land_held(g: &GameState, most: u32) -> bool {
 /// owned, `buy land up to N` at N land owned in all, or `set pads <good> up to N` with N
 /// pads on the good (the step's own tests, so `until done` and the Blocks tint agree);
 /// (405) `fund <project>` (not `fund P 0`) with the project completed (466: a repeatable one
-/// at least once this timeline, or with `up to N` N times); (431) `fund <axis> up to rank K` with the axis at rank K or
+/// at least once this timeline, or with `up to N` N times; 470: a one-resource line with no `up to` also
+/// once that cost is paid in full, or an `up to N` has ended its funding); (431) `fund <axis> up to rank K` with the axis at rank K or
 /// above; `None` for a line with no target.
 fn held(r: &Rules, g: &GameState, op: &Op) -> Option<bool> {
     match op {
@@ -476,9 +477,14 @@ fn held(r: &Rules, g: &GameState, op: &Op) -> Option<bool> {
         Op::Act { verb: Verb::SetPads, target: Some(good), amount: Some(Amount::N(n)), .. } => {
             Some(crate::modules::shipments::pads_on(g, good) >= *n)
         }
-        Op::Act { verb: Verb::Fund, target: Some(p), amount, up_to, .. } if *amount != Some(Amount::N(0)) => {
+        Op::Act { verb: Verb::Fund, target: Some(p), resource, amount, up_to, .. } if *amount != Some(Amount::N(0)) => {
+            use crate::modules::projects;
             let n = up_to_count(up_to).unwrap_or(1);
-            content().project(p).map(|p| crate::modules::projects::completions(g, p) >= n)
+            let one = resource.as_ref().filter(|_| up_to.is_none());
+            content().project(p).map(|p| {
+                projects::completions(g, p) >= n
+                    || one.is_some_and(|x| projects::funded(r, g, p, x) || projects::ended_at(g, p, x).is_some())
+            })
         }
         _ => None,
     }
@@ -503,9 +509,11 @@ pub const FUND_ONCE: &str =
     "This project can be built more than once. Without 'up to N', this line is done after the first one.";
 
 /// (466) What the editors warn of on line `line`, which still runs: [`FUND_ONCE`] on a `fund` of
-/// a repeatable project (not `fund P 0`) with no `up to`, anywhere inside an `until done:`.
+/// a repeatable project (not `fund P 0`, nor 470's line for one resource) with no `up to`, anywhere
+/// inside an `until done:`.
 pub fn warning(entries: &[Entry], line: usize) -> Option<&'static str> {
-    let Op::Act { verb: Verb::Fund, target: Some(p), amount, up_to: None, .. } = &entries[line].op else {
+    let Op::Act { verb: Verb::Fund, target: Some(p), resource: None, amount, up_to: None, .. } = &entries[line].op
+    else {
         return None;
     };
     let repeats = content().project(p).is_some_and(|p| p.repeat.is_some());
@@ -661,9 +669,10 @@ fn pad_line(r: &Rules, g: &mut GameState, c: &Command, only: Option<&str>, src: 
 
 /// Runs one `act` line (docs/rules/programs-verbs.md). `Done`: nothing was
 /// left to do (the step only, like a finished `build ... up to N`). `why`: a failure's reason
-/// (468; a `load` line's is [`super::load_failure`]'s, read by the step).
+/// (468; a `load` line's is [`super::load_failure`]'s, read by the step), or why a one-resource
+/// `fund` line set nothing (470).
 fn act(r: &Rules, g: &mut GameState, op: &Op, i: usize, short: &str, why: &mut Option<String>) -> LineOutcome {
-    let Op::Act { verb, target, tab, amount, up_to } = op else {
+    let Op::Act { verb, target, resource, tab, amount, up_to } = op else {
         return LineOutcome::Failed;
     };
     // 442: `this` is the tab the line runs in, read now; the line keeps the word.
@@ -835,13 +844,17 @@ fn act(r: &Rules, g: &mut GameState, op: &Op, i: usize, short: &str, why: &mut O
             if projects::finished(g, p) {
                 return LineOutcome::Done;
             }
-            // 466: so is an `up to N` line at N, and it ends any funding still set, whoever set it.
-            if up_to.is_some() && held(r, g, op) == Some(true) {
-                projects::end_rates(g, &p.id);
+            // 466: so is an `up to N` line at N, and it ends any funding still set on what it names,
+            // whoever set it.
+            let up_to = up_to_count(up_to);
+            if up_to.is_some_and(|n| projects::completions(g, p) >= n) {
+                projects::stop(g, p, resource.as_deref());
                 return LineOutcome::Done;
             }
             if !projects::unlocked(r, g, p) {
-                return if amount == Some(Amount::N(0)) { LineOutcome::Done } else { LineOutcome::Skipped };
+                // 470: a one-resource line's goal may be met already, its cost paid earlier.
+                let met = amount == Some(Amount::N(0)) || (resource.is_some() && held(r, g, op) == Some(true));
+                return if met { LineOutcome::Done } else { LineOutcome::Skipped };
             }
             // The Projects panel's rate, on every cost: N a day (at most the
             // resource's most a day), `max` (405: `all` before) or none the most.
@@ -852,8 +865,32 @@ fn act(r: &Rules, g: &mut GameState, op: &Op, i: usize, short: &str, why: &mut O
                     _ => max,
                 }
             };
-            let want: Vec<(String, Fx)> = p.costs.keys().map(|res| (res.clone(), rate(res))).collect();
-            match projects::fund_line(r, g, p, &want, up_to_count(up_to)) {
+            let set = if let (Some(res), None) = (resource, up_to) {
+                // It adjusts funding, never restarts it; the row's hover says why it did nothing.
+                if let Some(n) = projects::ended_at(g, p, res) {
+                    // Named when another of the project's costs still has a rate.
+                    let shown = content().resource(res).map_or(res.as_str(), |x| x.name.as_str());
+                    let what = match g.run.project_rates.contains_key(&p.id) {
+                        true => format!("{shown} funding"),
+                        false => "funding".to_string(),
+                    };
+                    let stopped = match n {
+                        // An `up to N` whose N is a variable at 0.
+                        0 => format!("{what} for {} was stopped by an up to 0 line", p.name),
+                        n => format!("{what} stopped after the {} {}", crate::program_text::ordinal(n), p.name),
+                    };
+                    *why = Some(format!("{stopped}, so this line sets nothing"));
+                    return LineOutcome::Done;
+                }
+                let want = rate(res);
+                projects::fund_one(r, g, p, res, want)
+            } else {
+                let named = |res: &&String| resource.as_ref().is_none_or(|x| x == *res);
+                let want: Vec<(String, Fx)> =
+                    p.costs.keys().filter(named).map(|res| (res.clone(), rate(res))).collect();
+                projects::fund_line(r, g, p, &want, up_to)
+            };
+            match set {
                 Ok(true) => LineOutcome::Ran,
                 Ok(false) => LineOutcome::Done,
                 Err(e) => ok(Err(e)),
@@ -1615,7 +1652,7 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
         let mut day = Runs::default();
         let (mut any_ran, mut any_failed, mut any_skipped) = (false, false, false);
         let mut last = LineOutcome::Done;
-        // 468: the last failed run's reason, for the row's hover.
+        // 468: the last failed run's reason (470: or why a line did nothing), for the row's hover.
         let mut why = None;
         // A run (`assign processors`) may cut this program's processors: the runs stop at
         // the new count.
@@ -1741,14 +1778,14 @@ fn with_var(r: &Rules, g: &GameState, op: Op, v: &str) -> Op {
         Op::Command { command, target, up_to_rank, .. } => Op::Command { command, target, count: n, up_to_rank },
         Op::Build { building, up_to: Some(_) } => Op::Build { building, up_to: Some(n) },
         Op::BuyLand { up_to: Some(_) } => Op::BuyLand { up_to: Some(n) },
-        Op::Act { verb, target, tab, amount: Some(Amount::N(_)), up_to } => {
+        Op::Act { verb, target, resource, tab, amount: Some(Amount::N(_)), up_to } => {
             let n = if verb == Verb::SendScience {
                 let step = r.p.earth_tech.funnel_step.max(1);
                 n.min(100) / step * step
             } else {
                 n
             };
-            Op::Act { verb, target, tab, amount: Some(Amount::N(n)), up_to }
+            Op::Act { verb, target, resource, tab, amount: Some(Amount::N(n)), up_to }
         }
         // `SET X = X + STEP`: the step's value as it is (not rounded).
         Op::Set { var, value: SetValue::Add(_) } => Op::Set { var, value: SetValue::Add(variables::value(g, v)) },

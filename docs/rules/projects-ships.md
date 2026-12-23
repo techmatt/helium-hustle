@@ -28,7 +28,7 @@ timeline, the funding rows). A Ships-group row is checked at load: one `ship` re
   `timeline` project's ([timeline.md](timeline.md)).
 - A program's `fund <project> max` funds them as any project; a ship repeats, so the line
   is done once one of the class has completed this timeline and keeps funding more, while
-  `fund <project> max up to N` stops at N (466; [programs-verbs.md](programs-verbs.md), *Fund up
+  `fund <project> max up to N` stops at N (466; [programs-fund.md](programs-fund.md), *Fund up
   to N*). Completions count, not ships: A Ship of Your Own's bonus ship is none.
 - 2.d A Ship of Your Own completes on the first Ships-group completion of a timeline
   (`ship_built`); its `bonus_ship` sends a second ship of that class, once a career, or

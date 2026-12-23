@@ -314,7 +314,8 @@ export interface VerbView {
   /** Choices for the target slot (null: the verb takes none). */
   /** (376) `unavailable`: unlocked earlier this career, not now (grayed, still choosable). */
   /** (466) `up_to`: a project that can be built again, whose `fund` line takes `up to N`. */
-  targets: { value: string; label: string; unavailable?: boolean; up_to?: boolean }[] | null;
+  /** (470) `costs`: a project's cost resources; its `fund` line may name one. */
+  targets: { value: string; label: string; unavailable?: boolean; up_to?: boolean; costs?: string[] }[] | null;
   /** It takes a program tab. */
   tab: boolean;
   /** `percent`: send science's funnel step (293); `speed`: one of `speeds` (359). */
@@ -353,8 +354,9 @@ export type Op =
    * line was done (an `up to N` line with N owned, any other line run). */
   | { op: 'until_done' }
   /** (466) `up_to`, a Fund line's on a repeatable project: done once that many have completed
-   * this timeline (a string: the program variable standing for it). */
-  | { op: 'act'; verb: Verb; target?: string | null; tab?: Tab | null; amount?: Amount | null; up_to?: number | string | null }
+   * this timeline (a string: the program variable standing for it). (470) `resource`, a Fund
+   * line's: the one cost whose rate it sets (absent: every cost). */
+  | { op: 'act'; verb: Verb; target?: string | null; resource?: string | null; tab?: Tab | null; amount?: Amount | null; up_to?: number | string | null }
   /** (463) `continue`: free; round the innermost loop, or to the program's first line. */
   | { op: 'continue' }
   /** (463) `break`: free; leaves the innermost loop, and stands only in one. */

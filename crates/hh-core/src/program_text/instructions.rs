@@ -334,6 +334,25 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
             })
             .collect();
         rp.push(shape("fund <project> [N | max] [up to N]", Some("fund"), projects));
+        // 470: one line a project and cost.
+        let one = |id: &str, res: &str| match act(Verb::Fund, Some(id), None, Some(Amount::All)) {
+            Op::Act { verb, target, tab, amount, up_to, .. } => {
+                Op::Act { verb, target, resource: Some(res.to_string()), tab, amount, up_to }
+            }
+            op => op,
+        };
+        let costs = targets(Verb::Fund)
+            .into_iter()
+            .flat_map(|(id, name)| {
+                let ids = content().project(&id).map(crate::modules::projects::cost_ids).unwrap_or_default();
+                ids.into_iter().map(move |res| (id.clone(), name.clone(), res)).collect::<Vec<_>>()
+            })
+            .map(|(id, name, res)| {
+                let shown = content().resource(res).map_or(res, |x| x.name.as_str());
+                (format!("{name}: {shown}"), one(&id, res), Some(format!("project:{id}")), true)
+            })
+            .collect();
+        rp.push(shape("fund <project> <resource> <N | max> [up to N]", Some("fund_resource"), costs));
     }
     // 393: the Fund commands, one entry beside it.
     rp.push(family(FUND, "ideology"));

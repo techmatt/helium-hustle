@@ -33,7 +33,7 @@ The readings as implemented: [rules/programs-readings.md](../rules/programs-read
 - **`fund <axis> up to rank K` (Matt, Dec 20; 431).** A Fund line may carry `up to rank K`: it
   funds as now while that axis's rank is below K and is done at K or above (the step, nothing
   else), as `build <building> up to N` is; a day's repeats stop at K. Text, Blocks, the
-  instructions panel and programs-verbs.md all show it.
+  instructions panel and programs-fund.md all show it.
 - **Group titles in the reading list (Matt, Dec 20; 431).** Every surface that lists readings
   shows the same group titles: Blocks' `if` and `while` dropdowns, the instructions panel's
   choices and any Text-mode completion (there is none). A placeholder set for Matt to

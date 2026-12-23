@@ -75,7 +75,7 @@ command short of its energy or past its cap, a `buy` short of credits, an unaffo
 `set pads <good> up to N` short of N, a `pick` on a row not reached), or when it is a `build ... up to N` or `buy land up to N` that ran but still
 leaves less than N owned (388: land owned in all, free plus built on), a `fund <ideology> up to rank K` that ran with the rank still below K (431), or a `fund <project>`
 (not `fund P 0`) whose project is not completed yet, run or not (405; 466: for a repeatable one,
-not once this timeline, or with `up to N` fewer than N times; one not open yet is a skip);
+not once this timeline, or with `up to N` fewer than N times; 470: a line for one resource with no `up to` is done too once that cost is paid; one not open yet is a skip);
 anything else is done: a line with no target (a plain `build`, a command, a verb) once it
 runs, an `up to N` once N are owned, an `up to rank K` once the rank is K, a `fund` once its project is completed (or `up to N` times), an `if` or
 `while` once decided, and (417, Matt) a `buy <resource>` run with that resource at its cap
@@ -110,7 +110,8 @@ line without a goal.
 - **A goal** is a target read without running the line (`goal_met`, the test a line that ran takes
   too): `build`, `buy land` and `set pads ... up to N`, `fund <ideology> up to rank K`,
   `fund <project> [up to N]` (not `fund P 0`; a repeatable project's, a ship or the Science
-  Institute Grant, is met by one completion this timeline, or by N) and `research
+  Institute Grant, is met by one completion this timeline, or by N; 470: with a
+  resource and no `up to`, by that cost paid too) and `research
   <item>` (met once researched, this run or for good). Any other line (a command, a plain `build`, a load, another verb,
   `research cheapest`) counts neither way skipped.
 - **The chain.** One that ran a branch, an `else` included (an empty one too), counts that branch

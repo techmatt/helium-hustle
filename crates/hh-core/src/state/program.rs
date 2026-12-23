@@ -102,10 +102,10 @@ impl From<StoredEntry> for Entry {
         let op = match e.op {
             // 420: a `focus` line's tracks in their own order, each once, however a client
             // or a file listed them (one target for one set of tracks).
-            Op::Act { verb: Verb::Focus, target: Some(t), tab, amount, up_to } => {
+            Op::Act { verb: Verb::Focus, target: Some(t), resource, tab, amount, up_to } => {
                 use crate::modules::earth_tech::{focus_target, focus_tracks};
                 let target = focus_target(focus_tracks(&t)).unwrap_or(t);
-                Op::Act { verb: Verb::Focus, target: Some(target), tab, amount, up_to }
+                Op::Act { verb: Verb::Focus, target: Some(target), resource, tab, amount, up_to }
             }
             op => op,
         };
@@ -128,6 +128,7 @@ fn unread_words(v: &serde_json::Value, out: &mut Vec<String>) {
         "reading",
         "building",
         "target",
+        "resource",
         "tab",
         "amount",
         "modulo",
@@ -307,10 +308,10 @@ impl Entry {
             Op::Breakpoint {} => "breakpoint".to_string(),
             Op::While { when } => format!("while {}", when.describe()),
             Op::UntilDone {} => "until done".to_string(),
-            Op::Act { verb, target, tab, amount, up_to } => {
+            Op::Act { verb, target, resource, tab, amount, up_to } => {
                 let mut t =
                     serde_json::to_value(verb).ok().and_then(|v| v.as_str().map(str::to_string)).unwrap_or_default();
-                if let Some(x) = target {
+                for x in [target, resource].into_iter().flatten() {
                     t = format!("{t} {x}");
                 }
                 if let Some(p) = tab {
@@ -469,11 +470,16 @@ pub enum Op {
         verb: Verb,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         target: Option<String>,
+        /// (470) `fund <project> <resource> <N | max>`: the one cost of the project whose rate the
+        /// line sets, the others left as they are; done once that cost is paid or the project is
+        /// complete, or with `up_to` as any line with one. Its amount is required. Absent: every cost.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        resource: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         tab: Option<Tab>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         amount: Option<Amount>,
-        /// (466) `fund <project> [amount] up to N`, a repeatable project's line only: done once
+        /// (466) `fund <project> [resource] [amount] up to N`, a repeatable project's line only: done once
         /// the project has completed N times this timeline, its rates, which the line takes over,
         /// ending with the N-th (`Run::project_until`). Absent for a line with no count.
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -515,9 +521,9 @@ impl Op {
         Op::Command { command: command.into(), target: target.map(str::to_string), count, up_to_rank: None }
     }
 
-    /// An `act` line with no `up to`: the one place a plain one is spelled out.
+    /// An `act` line with no `up to` and no resource: the one place a plain one is spelled out.
     pub fn act(verb: Verb, target: Option<&str>, tab: Option<Tab>, amount: Option<Amount>) -> Op {
-        Op::Act { verb, target: target.map(str::to_string), tab, amount, up_to: None }
+        Op::Act { verb, target: target.map(str::to_string), resource: None, tab, amount, up_to: None }
     }
 
     /// A note or unparsed line: free, never runs, no outcome.
@@ -589,7 +595,8 @@ pub enum Verb {
     Retire,
     /// `fund <project> [N | max] [up to N]` (`max` is `Amount::All`): sets
     /// the project's daily rate on each of its costs, as the Projects panel does; done once
-    /// the project is completed (466: a repeatable one, once this timeline, or N times).
+    /// the project is completed (466: a repeatable one, once this timeline, or N times). (470)
+    /// `fund <project> <resource> <N | max>` sets that one cost's rate.
     Fund,
     /// (306) `pay atlas [N%]`: ATLAS's daily Insight rate at N% of today's ask (at most the
     /// most allowed); with no amount, matching the ask (the default).
@@ -913,7 +920,8 @@ pub struct LineResult {
     pub short: Option<Short>,
     pub locked: Option<String>,
     /// (468) Why its last failed run failed, as the player reads it, where the engine has a
-    /// reason besides `short`; for a `load` held back (442), the tab whose edits held it.
+    /// reason besides `short`; for a `load` held back (442), the tab whose edits held it; for a
+    /// one-resource `fund` line that is done (470), that an `up to N` had ended the funding.
     pub why: Option<String>,
     /// (430) Its runs this pass ([`Runs`]): a line runs once per processor each day it is lit.
     pub runs: Runs,

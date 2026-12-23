@@ -12,6 +12,7 @@ cap does its item move every row but the newest ten, as they are, to a new part
 
 | Revision | Item | What changed | Why |
 |---|---|---|---|
+| 188 | 470_fund_one_resource | A program line `fund <project> <resource> <N \| max> [up to N]` sets one cost's rate, done once that cost is paid, or with `up to N` at the N-th completion. Each rate has its own end; a line without `up to` keeps it and never restarts funding one stopped. The golden game is unmoved. 187 → 188. | Matt (Dec 23): hold one cost to its own rate. |
 | 187 | 469_numbers_only_lane | AI Consciousness Act costs 7,500 credits (was 2,000). | Matt (Dec 23). |
 | 186 | 468_set_pads_and_last_result_hover | `set pads <good> up to N` switches any pad it needs, not only idle ones: No cargo, empty, returning (its timer kept), then loaded, least cargo first, the cargo back to stock. Short of N it fails, having switched what it can (it ran before, if any switched). The golden game is unmoved. 185 → 186. | Matt (Dec 23): two lines on two pads kept failing. |
 | 185 | 467_foundation_grant_cost | Foundation Grant costs 3,000 credits (was 2,000) and 2,000 energy (was 1,000); its 500 titanium stays. The golden game is unmoved. 184 → 185. | Matt (Dec 23). |

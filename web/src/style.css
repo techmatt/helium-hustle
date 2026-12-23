@@ -3803,6 +3803,12 @@ button.go:hover:not(:disabled) {
 .block-lines .line-logic input {
   max-width: 220px;
 }
+/* 470: a Fund row has a resource dropdown too: room for it on the row's one line. */
+@media (max-width: 1599px) {
+  .block-lines .line-logic[data-verb='fund'] > select[aria-label='Target'] {
+    max-width: 135px;
+  }
+}
 .block-gutter {
   display: flex;
   align-items: center;

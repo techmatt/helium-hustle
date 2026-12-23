@@ -13,7 +13,7 @@ The panel's hovers and the right column: [programs-panels.md](programs-panels.md
   `assign processors`, `set speed`, `retire`; 360: `load talents`; 452: listed once that research is owned); Control flow, in **two columns** (359).
   **Optional parts in brackets** on the one entry (359; labels are terse shorthand, the line
   inserted the full form, Matt, Dec 14: `set pads <good> [up to N]` inserts `up to 2`): `build <building> [up to N]`,
-  `fund <project> [N | max] [up to N]`, `pay atlas [N%]` (Matt, Dec 14; 360: `if` and `while` without
+  `fund <project> [N | max] [up to N]`, `fund <project> <resource> <N | max> [up to N]` (470), `pay atlas [N%]` (Matt, Dec 14; 360: `if` and `while` without
   "[and | or …]"; `load "<program>" into <tab | this>` and `assign processors <tab | this> <N | all>` (442: `this`; 393: no "spare"), no word "program");
   `while ...`, `else` and (438) `else if ...` only where legal at the cursor, `#`, ...), so the list doesn't grow with content;
   commands stay concrete, but for Buy and Promote, one shape each (`buy <resource>`,

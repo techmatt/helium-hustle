@@ -222,7 +222,8 @@ fn ways<'a>(items: impl Iterator<Item = &'a Instruction> + Clone, typed: &str, b
                 out.push(way(&format!("{full}{tail}"), &format!("{full}{tail}1")));
             }
             // 466: a `fund` line's amount may stand between the name and `up to`.
-            for f in whole.iter().filter(|_| i.label.contains("[N | max]")) {
+            // 470: and after a one-resource line's.
+            for f in whole.iter().filter(|_| i.label.contains("N | max")) {
                 let Some((amount, _)) = typed.strip_prefix(&format!("{f} ")).and_then(|t| t.split_once(' ')) else {
                     continue;
                 };

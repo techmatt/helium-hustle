@@ -644,7 +644,9 @@ fn same_instruction(a: &Op, b: &Op) -> bool {
     match (a, b) {
         (Op::Command { command: a, target: ta, .. }, Op::Command { command: b, target: tb, .. }) => a == b && ta == tb,
         (Op::Build { building: a, .. }, Op::Build { building: b, .. }) => a == b,
-        (Op::Act { verb: a, target: ta, .. }, Op::Act { verb: b, target: tb, .. }) => a == b && ta == tb,
+        (Op::Act { verb: a, target: ta, resource: ra, .. }, Op::Act { verb: b, target: tb, resource: rb, .. }) => {
+            a == b && ta == tb && ra == rb
+        }
         _ => std::mem::discriminant(a) == std::mem::discriminant(b),
     }
 }
@@ -820,13 +822,14 @@ pub fn names_exist(op: &Op) -> bool {
         Op::Build { building, .. } => c.building(building).is_some(),
         Op::If { when } | Op::ElseIf { when } | Op::While { when } => clauses(when).all(|cl| reads(&cl.reading)),
         Op::Set { value: SetValue::Reading(reading), .. } => reads(reading),
-        Op::Act { verb, target: Some(t), .. } => match verb {
+        Op::Act { verb, target: Some(t), resource: one, .. } => match verb {
             Verb::SetPads | Verb::SetMassDriver => resource(t),
             Verb::Run => c.building(t).is_some(),
             Verb::Focus => focus_target(focus_tracks(t)).is_some(),
             Verb::Pick => c.earth_tech_any(t).is_some(),
             Verb::Research => t == CHEAPEST || c.research_item(t).is_some(),
-            Verb::Fund => c.project(t).is_some(),
+            // 470: and the one cost it names, which the project may no longer have.
+            Verb::Fund => c.project(t).is_some_and(|p| one.as_ref().is_none_or(|x| p.costs.contains_key(x))),
             Verb::LoadInline => crate::program_text::inline_lines(t).is_ok(),
             // A Library name, or no target of its own.
             Verb::LoadProgram
@@ -1036,10 +1039,13 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
                 return Err(why.to_string());
             }
         }
-        Op::Act { verb, target, tab, amount, up_to } => {
+        Op::Act { verb, target, resource, tab, amount, up_to } => {
             check_act(r, g, *verb, target.as_deref(), *tab, *amount)?;
+            if let Some(res) = resource {
+                check_fund_one(*verb, target.as_deref(), res, *amount)?;
+            }
             if let Some(n) = up_to {
-                check_up_to(*verb, target.as_deref(), *amount, n)?;
+                check_up_to(*verb, target.as_deref(), resource.as_deref(), *amount, n)?;
             }
         }
         Op::Set { value, .. } => {
@@ -1354,11 +1360,39 @@ fn check_act(
     }
 }
 
+/// (470) A one-resource `fund` line on form: a cost of its project, and an amount (its `up to`,
+/// [`check_up_to`]).
+fn check_fund_one(verb: Verb, target: Option<&str>, resource: &str, amount: Option<Amount>) -> Result<(), String> {
+    let Some(p) = target.and_then(|t| content().project(t)).filter(|_| verb == Verb::Fund) else {
+        return Err(format!("{} takes no resource", verb_words(verb)));
+    };
+    let shown = content().resource(resource).map_or(resource, |x| x.name.as_str());
+    if !p.costs.contains_key(resource) {
+        return Err(format!("{} costs no {shown}. {}", p.name, costs_words(p)));
+    }
+    if amount.is_none() {
+        return Err(format!("fund {} {shown} needs an amount: N a day, or max", p.name));
+    }
+    Ok(())
+}
+
+/// What a project costs, as a sentence: "It costs Credits, Circuit Boards and Helium-3."
+pub(crate) fn costs_words(p: &crate::content::Project) -> String {
+    let c = content();
+    let names: Vec<&str> =
+        super::projects::cost_ids(p).into_iter().filter_map(|id| c.resource(id)).map(|x| x.name.as_str()).collect();
+    match names.split_last() {
+        Some((last, rest)) if !rest.is_empty() => format!("It costs {} and {last}.", rest.join(", ")),
+        _ => format!("It costs {}.", names.concat()),
+    }
+}
+
 /// (466) A line's `up to` on form: a `fund` line's, of a project that can be built again, from 1,
 /// and not on a rate of 0 (which funds nothing, so would never get there).
 fn check_up_to(
     verb: Verb,
     target: Option<&str>,
+    resource: Option<&str>,
     amount: Option<Amount>,
     up_to: &crate::state::UpTo,
 ) -> Result<(), String> {
@@ -1368,11 +1402,13 @@ fn check_up_to(
     if p.repeat.is_none() {
         return Err(format!("{} is built once, so it takes no up to N", p.name));
     }
+    // 470: a one-resource line names its resource.
+    let one = resource.and_then(|x| content().resource(x)).map(|x| format!(" {}", x.name)).unwrap_or_default();
     if *up_to == crate::state::UpTo::N(0) {
-        return Err(format!("fund {} up to 0", p.name));
+        return Err(format!("fund {}{one} up to 0", p.name));
     }
     if amount == Some(Amount::N(0)) {
-        return Err(format!("fund {} 0 stops the funding, so it takes no up to N", p.name));
+        return Err(format!("fund {}{one} 0 stops the funding, so it takes no up to N", p.name));
     }
     Ok(())
 }

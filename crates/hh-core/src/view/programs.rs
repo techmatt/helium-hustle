@@ -87,7 +87,7 @@ pub struct ResultView {
     /// A locked line passed over: why (`programs::locked` when it was passed).
     pub locked: Option<String>,
     /// (468) Why it failed, as it did (`LineResult::why`), or (442) the tab whose unsaved edits
-    /// held a `load` back.
+    /// held a `load` back, or (470) why a one-resource `fund` line set nothing.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub why: Option<String>,
     /// A line with several runs this pass (430: a repeated command line's days, or one day's
@@ -627,11 +627,14 @@ pub struct Choice {
     /// (466) A project that can be built again: its `fund` line takes `up to N`.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub up_to: bool,
+    /// (470) A project's costs, by resource id: its `fund` line may name one. Absent on any other.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub costs: Vec<&'static str>,
 }
 
 impl Choice {
     fn new(value: impl Into<String>, label: impl Into<String>) -> Choice {
-        Choice { value: value.into(), label: label.into(), unavailable: false, up_to: false }
+        Choice { value: value.into(), label: label.into(), unavailable: false, up_to: false, costs: Vec::new() }
     }
 
     /// Grayed unless `now`.
@@ -706,6 +709,7 @@ pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec
         .filter(|p| projects::unlocked(r, g, p) || known.projects.contains(&p.id))
         .map(|p| Choice {
             up_to: p.repeat.is_some(),
+            costs: projects::cost_ids(p),
             ..Choice::new(p.id.clone(), p.name.clone()).now(projects::unlocked(r, g, p))
         })
         .collect();

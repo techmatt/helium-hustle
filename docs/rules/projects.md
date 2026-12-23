@@ -101,7 +101,7 @@ before it); the UI pops each up and lists it in Events (rulings/story-popups.md,
 A program's `fund <project> [N | max]` line sets the same rates, one N on every cost (each
 capped at its resource's most), and is done once the project is completed; a repeatable one's
 takes `up to N`, and takes over the rates, which end with the N-th completion (466); one not open yet
-waits ([programs-verbs.md](programs-verbs.md)).
+waits. `fund <project> <resource> <N | max> [up to N]` (470) sets one cost's ([programs-fund.md](programs-fund.md)).
 
 ## Params
 

@@ -13,7 +13,7 @@ counts two spaces), `#` for a note, `else` alone on its line, `else if <conditio
 a command as `[Nx] <name>`, its repeat count first, a Fund command's with an optional `up to rank K` last (431: `5x fund humanists up to rank 3`; red on any other command) (351: Buy and Promote as the group and
 the target, written as the target's row's name, `buy ice`, `promote helium-3`; read also by
 the target resource's name or id, `buy energy`, `promote he3`; bare `buy` is red, and so is a
-target not its own; 393: a pad command as `load pads [good]`, `launch pads [good]`, none or `all` every pad, written without it); `buy land [up to N]` as `build`'s `up to` (388); `fund <project> [N | max] [up to N]`, `up to` last (466; red on a project built once, on a rate of 0, and at 0); a trailing number is always an
+target not its own; 393: a pad command as `load pads [good]`, `launch pads [good]`, none or `all` every pad, written without it); `buy land [up to N]` as `build`'s `up to` (388); `fund <project> [N | max] [up to N]`, `up to` last (466; red on a project built once, on a rate of 0, and at 0); `fund <project> <resource> <N | max> [up to N]` (470: the longest project name that reads, then one of its costs by name or id; no project's name is another's and a resource's, a test); a trailing number is always an
 argument (a verb's), so `sell cloud compute 10` is red:
 
 ```
@@ -46,7 +46,7 @@ red.
 Reading is case-insensitive with any spacing. `20%` is a `percent` reading, `20` an
 `amount`. Each line is checked as `set_program` would: one that doesn't read, or can't stand
 where it is, is **red** and kept as an `unparsed` line (an indent deeper than it can hold
-stays in its text, two spaces a level); one that reads but is locked is **amber**; one that reads and runs may carry a `warning` (466, `programs::warning`: [programs-verbs.md](programs-verbs.md), *Fund up to N*); blank lines are dropped. A `#` after a
+stays in its text, two spaces a level); one that reads but is locked is **amber**; one that reads and runs may carry a `warning` (466, `programs::warning`: [programs-fund.md](programs-fund.md), *Fund up to N*); blank lines are dropped. A `#` after a
 statement is red (a comment goes on its own line). **Shorter forms** read too:
 an id for a name (`solar_panel`); `≥`, `≤` for `>=`, `<=`, `==` for `=` (comparisons are symbols
 only); a count as `NX`, `N×`, `N*` or `N x`; `launch` for `launch pads`, `load pads all` for
@@ -94,7 +94,7 @@ it). For a text line with the caret at its end, the rest of the word being typed
   count the commands alone) from the second letter; a thing after its verb, a reading after
   `if`, `else if`, `while`, `and` or `or`, and a further track after `focus`'s comma, from the
   first; `up to ` (a Fund command's `up to rank `) once a space follows a whole thing on a line
-  that takes it (466: after a repeatable project's name or its amount); a saved program in `load "`, its quote and ` into ` with it, and a talent setup
+  that takes it (466: after a repeatable project's name or its amount); 470: a project's cost resources after its name, from the first letter; a saved program in `load "`, its quote and ` into ` with it, and a talent setup
   in `load talents "`; a variable (the table's or a header's) anywhere the line reads with it.
 - **What:** what All instructions lists now (`instructions`, the pickers' own lists) and the
   player's variables, so nothing unmet; what was bought or done this run stays. The first match

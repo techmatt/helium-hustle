@@ -1,5 +1,5 @@
 //! (466) `fund <repeatable project> up to N` and a plain `fund` of one: when each is done, where
-//! its rate ends, and what the editors say (docs/rules/programs-verbs.md, *Fund up to N*).
+//! its rate ends, and what the editors say (docs/rules/programs-fund.md, *Fund up to N*).
 
 use super::support::{at, put_ok};
 use super::{complete_chain_before, f, open_if, open_meta, outcomes, revealed, rules, set};
@@ -10,10 +10,10 @@ use crate::state::{GameState, LineOutcome as O, Op};
 use crate::{Action, Fx, Rules};
 
 const GRANT: &str = "science_institute_grant";
-const PICKET: &str = "ship_picket";
+pub(super) const PICKET: &str = "ship_picket";
 
 /// Act 2 from Earth's Armada on: the Ships group and the grant are open.
-fn game(r: &Rules) -> GameState {
+pub(super) fn game(r: &Rules) -> GameState {
     let mut g = revealed(r, 3);
     complete_chain_before(&mut g, "qearths_armada");
     events::check(r, &mut g);
@@ -28,14 +28,14 @@ fn game(r: &Rules) -> GameState {
 }
 
 /// Sets program 0 to `text`, every line of which must read.
-fn write(r: &Rules, g: &mut GameState, text: &str) {
+pub(super) fn write(r: &Rules, g: &mut GameState, text: &str) {
     let p = parse(r, g, text);
     assert!(p.lines.iter().all(|l| l.status != "red"), "{:?}", p.lines);
     put_ok(r, g, p.entries);
 }
 
 /// A day with plenty of what the two projects cost.
-fn day(r: &Rules, g: &mut GameState) {
+pub(super) fn day(r: &Rules, g: &mut GameState) {
     for (res, v) in [("credits", "100000"), ("science", "100000"), ("propellant", "500"), ("energy", "100")] {
         set(g, res, v);
     }
@@ -43,7 +43,7 @@ fn day(r: &Rules, g: &mut GameState) {
 }
 
 /// Pays project `id` all but a step of every cost, its rates left as they are.
-fn nearly(r: &Rules, g: &mut GameState, id: &str) {
+pub(super) fn nearly(r: &Rules, g: &mut GameState, id: &str) {
     let p = content().project(id).unwrap();
     for res in p.costs.keys() {
         let c = projects::cost(r, g, p, res);
@@ -51,11 +51,11 @@ fn nearly(r: &Rules, g: &mut GameState, id: &str) {
     }
 }
 
-fn built(g: &GameState, id: &str) -> u32 {
+pub(super) fn built(g: &GameState, id: &str) -> u32 {
     projects::completions(g, content().project(id).unwrap())
 }
 
-fn rated(g: &GameState, id: &str) -> bool {
+pub(super) fn rated(g: &GameState, id: &str) -> bool {
     g.run.project_rates.contains_key(id)
 }
 
@@ -76,7 +76,7 @@ fn up_to_two_ends_the_block_and_the_rate_with_the_second_completion() {
         assert_eq!(built(&g, GRANT), n);
     }
     // That very day: no rate left, nothing paid toward the third.
-    assert!(!rated(&g, GRANT) && g.run.project_until.is_empty());
+    assert!(!rated(&g, GRANT));
     assert_eq!(r.view(&g).programs[0].targets_met[1], Some(true));
     for _ in 0..6 {
         day(&r, &mut g);
@@ -178,7 +178,7 @@ fn excess_production_completing_the_last_ends_the_rate() {
     g.career.projects.progress.get_mut(PICKET).unwrap().insert("credits".into(), credits);
     projects::fund_excess(&r, &mut g, &[("propellant".to_string(), f("5"))].into());
     assert_eq!(built(&g, PICKET), 1);
-    assert!(!rated(&g, PICKET) && g.run.project_until.is_empty());
+    assert!(!rated(&g, PICKET));
 }
 
 /// A line already at its N ends any funding still set: a higher line's (an edit that lowered N),
@@ -197,7 +197,7 @@ fn a_line_already_at_n_ends_the_funding() {
         }
         write(&r, &mut g, "fund picket max up to 2");
         day(&r, &mut g);
-        assert!(!rated(&g, PICKET) && g.run.project_until.is_empty(), "by hand: {by_hand}");
+        assert!(!rated(&g, PICKET), "by hand: {by_hand}");
     }
 }
 

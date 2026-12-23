@@ -3346,9 +3346,9 @@ Build, sell and switch off your buildings.
 
 Write, save and reuse longer programs.
 
-### `panels:programs.until_done_help.text` efe3679a
+### `panels:programs.until_done_help.text` cfd8a26a
 
-This line runs the lines under it again and again, and stops after a pass where every line is done: an up to N line once you own N (for pads, once N carry the good), an up to rank K line once that rank is held, a fund line once its project is complete (for one you can build again, such as a ship, once the first is complete, or once N are with up to N), a buy line once it runs or its resource is full, any other line once it runs. Goals skipped by an if still have to be met. A line that fails moves on to the next. If a line can never be done, the block never ends: that is yours to fix. A break line in the block leaves it early, and a continue line starts a new pass.
+This line runs the lines under it again and again, and stops after a pass where every line is done: an up to N line once you own N (for pads, once N carry the good), an up to rank K line once that rank is held, a fund line once its project is complete (for one you can build again, such as a ship, once the first is complete, or once N are with up to N; for a fund line that names one resource, once that cost is fully paid, or once N are complete with up to N), a buy line once it runs or its resource is full, any other line once it runs. Goals skipped by an if still have to be met. A line that fails moves on to the next. If a line can never be done, the block never ends: that is yours to fix. A break line in the block leaves it early, and a continue line starts a new pass.
 
 ### `panels:programs.continue_help.text` 3a81fa09
 
@@ -3385,6 +3385,10 @@ This line buys a research item, as your click on the item's card on the Research
 ### `panels:programs.fund_help.text` 5f1e74c8
 
 This line sets how much of each cost a project takes a day, as the rate buttons on the project's card do: N a day, or max for the most the project can take. With no number the line funds at max, and the line is done once the project is complete. A project you can build again, such as a ship, also takes up to N: fund picket max up to 5. That line is done once N are complete this timeline, and the project's funding stops with the last one, even funding you set before the line ran. Without up to N, the line is done after the first one but keeps funding more. A rate of 0 stops the funding, and that line is done as soon as it runs.
+
+### `panels:programs.fund_resource_help.text` f045acce
+
+This line sets how much of one cost a project takes a day and leaves the project's other costs as they are: fund ai consciousness act helium-3 2. The amount is N a day, or max for the most the project can take. The line is done once that cost is fully paid or the project is complete. Put the line after one that funds the whole project to hold a single cost to its own rate. If that other line has an up to N, this cost's funding still stops with the last one, and this line does not start it again. A project you can build again also takes up to N here: fund picket propellant 2 up to 2. That line is done once N are complete this timeline, and this cost's funding stops with the last one. A rate of 0 stops that cost's funding, and that line is done as soon as it runs.
 
 ### `panels:programs.fund_ideology_help.text` 59792d1c
 

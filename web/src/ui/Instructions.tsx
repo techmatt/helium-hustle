@@ -132,6 +132,7 @@ const HELP_CARDS: Record<string, { title: string; text: string }> = {
   run: { title: 'Run', text: 'programs.run_help' },
   research: { title: 'Research', text: 'programs.research_help' },
   fund: { title: 'Fund a project', text: 'programs.fund_help' },
+  fund_resource: { title: 'Fund one resource', text: 'programs.fund_resource_help' },
   fund_ideology: { title: 'Fund an ideology', text: 'programs.fund_ideology_help' },
   buy: { title: 'Buy', text: 'programs.buy_help' },
   promote: { title: 'Promote', text: 'programs.promote_help' },
