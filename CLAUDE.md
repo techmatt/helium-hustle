@@ -12,7 +12,7 @@ commands and this machine's traps: the [README](README.md).
 - **Read `docs/rules/README.md`**, then only the `docs/rules/` files your task touches.
 - **Never describe code as doing more than it does**, in docs or reports.
 - **All player-facing text follows the Voice rules** in the Design doc
-  (https://claude.ai/artifact/Kujg6rarYRw9TgWpnLbKda: Storyline tab, Voice list).
+  (https://claude.ai/artifact/Kujg6rarYRw9TgWpnLbKda: Storyline tab, *Voice*).
 - **Matt's standing rulings**, executor defaults included, are indexed by area in
   [docs/rulings.md](docs/rulings.md), [docs/rulings-battle.md](docs/rulings-battle.md),
   [docs/rulings-programs.md](docs/rulings-programs.md) and
@@ -42,7 +42,8 @@ the clock, hash-map and platform-float bans; never `#[allow]` them.
   `RULES_REVISION` (read it from `crates/hh-core/src/lib.rs`, not from the prompt) and updates
   the golden constants ([docs/rules-changes.md](docs/rules-changes.md): the steps, and which
   change moves which constant). Give the new revision in the rules-history row and the report.
-  A moved fingerprint means play changed; a rename or refactor leaves it put.
+  A moved fingerprint means play, or what the state holds, changed; a rename or refactor
+  leaves it put.
 - **Every tunable number lives in a config** under `configs/`, with **no defaults in code**: a
   missing key is a load error, never a silent fallback. A test may build its own config. Sim
   agents' numbers are player strategy, not rules, and exempt (docs/rulings/sim.md).
@@ -85,8 +86,8 @@ test*.
 
 - **Commit to the branch you are on.** Leave nothing uncommitted. Never commit to or push `main`.
 - **Rust builds run at `-j 6` under `nice`**, `-j 3` only while another item runs alongside, and
-  through the aliases (`cargo test-fast`, `test-all`, `build-fast`), which start a fresh worktree
-  from the build cache; a bare `cargo test` or `build` rebuilds cold (docs/build-machine.md).
+  through the aliases (`cargo test-fast`, `test-all`, `build-fast`), which use the build cache; a
+  bare `cargo test` or `build` rebuilds our crates whole (docs/build-machine.md).
 - **Testing is light by default** (docs/rulings/engine.md, *Testing*):
   - After every change: the fast lane, `cargo test-fast`, and the checks for what you touched
     (`npm test` in `web/`).
@@ -96,7 +97,8 @@ test*.
   - No full run for a commit of Markdown or `web/` alone, nor for one that edits only story,
     help or UI text in `content/` (fingerprint and `RULES_REVISION` unmoved): that one runs
     `python scripts/set_golden.py` (it moves only the golden content hash),
-    `python scripts/prose.py export` (the tracked `content/prose.md`), then the fast lane.
+    `python scripts/prose.py export` (the tracked `content/prose.md` and `prose_act1.md`), then
+    the fast lane.
   - An edit to talents, Earth Tech, achievements or ideology (rows, text or params) also runs
     `python scripts/design_tables.py`, which rewrites the lists in [docs/tables/](docs/tables/README.md);
     never edit those by hand or copy a list into another doc.
@@ -116,14 +118,15 @@ test*.
   range. Point it at the `docs/rules/` page once the rule is written there.
 - **A strategy change to a sim player**, found while reworking it for a rule, goes in its own
   commit with its own before/after, so what the rule cost the players stays readable.
-- **Rebuild `hh-sim` before a read after editing `content/`, `scenarios/` or
-  `configs/battle.json`:** `hh-core` embeds them.
+- **Rebuild `hh-sim` before a read after editing `content/`, `scenarios/`,
+  `configs/battle.json` or `configs/sim/`:** all or part of each is compiled in (README, *Build
+  and test*).
 - **Background any step over ~30 seconds** (builds, tests, sims, servers) and wait on the real
   process (the `cargo`, `node` or test binary), never on a launcher that returns before the work
   is done (recipe: README, *Test lanes*). A running `hh-sim.exe` blocks its own rebuild (README,
   *This machine*).
-- **One cargo at a time in a target dir.** A parallel helper gets its own absolute
-  `CARGO_TARGET_DIR` (README, *Build and test*).
+- **One cargo at a time in a target dir.** A parallel helper gets its own (README, *Build and
+  test*, "A second target dir").
 - **A read that must not be tuned on** takes fresh seeds (`python scripts/seeds.py next N
   --take`) and records them in the ledger, [docs/seeds.md](docs/seeds.md).
 - **Deploy to GitHub Pages only when Matt asks:** `npm run deploy` in `web/` (web/README.md).

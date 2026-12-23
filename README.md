@@ -21,7 +21,7 @@ implemented: [docs/rules/](docs/rules/README.md).
 | `crates/hh-sim` | Native CLI: runs seeds, replays records, and plays careers with the sim agents ([docs/simulator.md](docs/simulator.md), [docs/agents.md](docs/agents.md)). |
 | `crates/hh-wasm` | wasm-bindgen bindings for `web/`, JSON in and out (with `hh-sim`'s library, for the debug autopilot, the live autoplayer and the play record every career keeps). |
 | `crates/hh-farm` | The farm's wasm bundle: a read's careers on conductor's remote workers, `hh-sim farm`'s code ([docs/farming.md](docs/farming.md)). |
-| `crates/xtask` | The test runner behind `cargo test-fast`, `test-all` and `test-slow` (*Build and test*). |
+| `crates/xtask` | The runner behind `cargo test-fast`, `test-all`, `test-slow` and `build-fast` (*Build and test*). |
 | `web/` | The browser UI ([web/README.md](web/README.md)). `web/src/engine.ts` mirrors hh-core's `View` by hand, and hh-sim reads view fields the page doesn't: grep both before dropping or renaming one. |
 | `configs/` | Game configs: modules, variants and every tunable number. `configs/sim/`: the simulator's data. |
 | `content/` | Game data, embedded in `hh-core` (`include_str!`: rebuild `hh-sim` after an edit, before a read); `prose.md` is `scripts/prose.py`'s export of every player-facing string: a text pass reads it (`export --nonempty FILE`: no empty entries), tries its fixes with `import --dry-run`, and checks them against what each card already prints with `hh-sim effect-lines`. The Voice rules it follows are the Design doc's (CLAUDE.md); that doc's `read` result overflows a tool result as two JSON values end to end (`json.JSONDecoder().raw_decode`, not `json.loads`). |
@@ -60,7 +60,7 @@ cargo test-fast                              # the fast lane, its binaries side 
 cargo test --workspace                       # the same tests one binary after another (bare `cargo test` too, which also builds the examples), past the build cache: prefer the line above
 cargo test-all                               # the full run, slow lane too: ~34 s built, ~45 s when it rebuilds stale checkpoints
 python scripts/set_golden.py                 # the golden pins, from the lanes' build: ~2 s built, ~10 s after a content edit
-cargo clippy --workspace --all-targets       # must stay clean; ~7 s
+cargo clippy --workspace --all-targets       # must stay clean; ~7 s, a fresh worktree's first ~30 s
 cargo fmt --all                              # rustfmt.toml: 120 wide, "Max" heuristics; `-- --check` to verify; ~1 s
 cargo run -q -p hh-sim -- run --seed 1 --ticks 365 --policy script
 cargo run -q --release -p hh-sim -- ladder   # the agent ladder: ~20 s
@@ -76,7 +76,9 @@ cd web && npm run dev                        # the browser UI (web/README.md)
 Run `hh-sim` from the repo root: its default files (`configs/`, `experiments/`,
 `reference/scenarios/`) resolve from the working directory (docs/experiments.md, *Paths*);
 run elsewhere it prints a load error into its output and stops. `configs/battle.json` is
-compiled into hh-core (`battle::SHIPPED_JSON`): rebuild after editing it, before a read. Its
+compiled into hh-core (`battle::SHIPPED_JSON`), and `strategies.json`, `handsoff_loadout.txt`,
+`plans/econ_arc.json` and (for the `side` layer) `milestones.json` of `configs/sim/` into
+hh-sim: rebuild after editing one, before a read. `battle.json`'s
 blocks map one to one onto `battle/config.rs` structs with `deny_unknown_fields`: removing a
 block means removing its struct and field too.
 
@@ -102,7 +104,8 @@ hunts' checker (`HH_NEW=1` adds ATLAS, `while`, program rows, the battle, variab
 
 **A second target dir** (a parallel helper) is set absolute:
 `CARGO_TARGET_DIR="$(git rev-parse --show-toplevel)/out/target-<name>"`. wasm-pack runs cargo
-in `crates/hh-wasm`, so a relative one lands there. `git apply --3way` wants index = work tree (`git add -A`).
+in `crates/hh-wasm`, so a relative one lands there. To build beside you it also sets
+`HH_BUILD_CACHE=off`: the cache lets one build through at a time. `git apply --3way` wants index = work tree (`git add -A`).
 
 **A private copy of a revision:** `python scripts/baseline.py <rev>` ([docs/experiments-baseline.md](docs/experiments-baseline.md)). A hand-made copy (`git archive`) needs `content/`,
 `configs/` and `scenarios/` to build, and for tests also `docs/rules/README.md`,

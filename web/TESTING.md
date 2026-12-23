@@ -35,7 +35,7 @@ bytes, `await m.default({ module_or_path: readFileSync('src/wasm/hh_wasm_bg.wasm
 protocol (no packages; the harness, shared with qa, is `scripts/cdp.mjs`) against a
 served page: `HH_URL`, required (it exits naming `vite preview` when unset),
 `HH_BROWSER` for a browser off the usual paths, `HH_SHOTS=<dir>` to save PNGs (an item's
-results folder; never copied to the shared screenshots folder unless asked, CLAUDE.md).
+folder; where screenshots go: CLAUDE.md, *Working rules*).
 About 2:30 (148 s in 383, a quiet box; each section prints its time): section 1 ~1:08
 (Act 1's opening at 10x, its fastest, to Full Load, then the Telescope's checkpoint and the
 autopilot into Act 2), 3 and 6 ~19 s each, 10 ~10 s, the rest ~1-6 s each. Game time at the
