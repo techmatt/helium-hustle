@@ -17,6 +17,11 @@ build's "have N" slot becomes "needs <icon> 154", a command's name is followed b
 the name is cut; 398), an unparsed line says "not valid here", a locked one "locked". The full
 message ("needed 154 Credits, had 100", the engine's lock reason) is in the row's hover.
 
+**The last result this pass** (468; `lineResult.tsx` `passSentence`, `passText.ts`) is one sentence
+wherever a line's result shows, at every speed: the row's hover, its ⠿ handle's, the gutter dot's
+and Text's notes' ("Failed this pass: you have 2 pads, and this line needs 3.", "Not run yet this
+pass."). The gutter's dots and the row tints still show the last day, or the redraw's days above 10x.
+
 A Build, Research, Command or Fund row's hover (401; in Text the row's name token, found
 under the pointer in the colored layer, `TextEditor.tsx`) is the card the Buildings /
 Research / Commands / Projects panel draws for that thing (`HelpCard.tsx` `ThingCard`,
@@ -53,8 +58,8 @@ one" in the status slot (a failure or a lock takes its place), the whole text in
 Text the whole text in amber in the notes column. It is not a lock: the row and the dot stay as the line ran.
 
 **A command row's hover is the command's card** (Matt, Dec 12; 344): the help card titled
-with the command's name (× its repeat count), the row's status ("Today: failed.
-Needed …") under the title, then its costs and gains as the Commands panel's card draws them
+with the command's name (× its repeat count), the row's last result ("Failed this
+pass: needed …") under the title, then its costs and gains as the Commands panel's card draws them
 (`Commands.tsx`, `CommandFlows`: each resource's icon, costs red, gains green, boredom with
 its axis), "Each run" then, for a count over 1, the totals of that many days on one processor. The one component for
 every hover naming a command (`helpText.ts`, `commandHelp`): Blocks and right-column rows,
@@ -67,7 +72,7 @@ Below 1600 px that slot shows the icon and the amount alone, without "needs" or 
 **Over the cap.** When the need passes that resource's storage cap (the engine's judgment:
 the shortfall's `ShortView.cap`, set only then, 345), waiting never meets it: the
 slot reads "needs <icon> 30 · cap 20", the row is tinted amber instead of red, and the hover
-adds that the storage holds at most 20, so it needs more storage, not waiting.
+says it needs more of that storage, which holds at most 20.
 
 ## Mode and conditions
 

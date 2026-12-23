@@ -8,12 +8,12 @@ import { daysPerWake } from '../clock';
 import { capitalize, num, thisTabText } from '../format';
 import { breakLine, type Store } from '../store';
 import { ShortNote, capText, shortText } from './common';
-import { RunGutter, freeTitle, skipReason } from './Gutter';
-import { LogicBody, OUTCOME_TEXT, ProgramLine, VariableLine, lineText } from './ProgramLogic';
+import { RunGutter, freeTitle } from './Gutter';
+import { LogicBody, ProgramLine, VariableLine, lineText } from './ProgramLogic';
 import { canIndent, chainLine, depthOf, moveLines, removeLine, setIndent } from './programEdit';
 import { editProgram } from './programStore';
 import { tip, buttonTip, cardLockedLine, lineThing, thingHelp } from './helpText';
-import { Grip } from './lineResult';
+import { Grip, passSentence } from './lineResult';
 
 /** The Blocks mode's extras over the right column's list: a selected row (the instruction
  * panel adds below it), the run gutter and a number field for repeat counts. */
@@ -107,15 +107,11 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
             'data-depth': depth > 0 ? depth : undefined,
             style: depth > 1 ? `--depth: ${depth}` : undefined,
           };
-          // Why it skipped: Gutter's skipReason (a `pick` whose row isn't reached yet, 293).
-          const outText = outcome === 'skipped' ? `skipped (${skipReason(e)})` : outcome ? OUTCOME_TEXT[outcome] : '';
-          const ranText = span
-            ? outcome
-              ? `since the last redraw: ${outText}`
-              : 'not run since the last redraw'
-            : outcome
-              ? `today: ${outText}`
-              : 'not run today';
+          // 468: its last result this pass and why, as its ⠿ handle says, at every speed. A
+          // shortage of the last day the result doesn't hold (after a reload) is added.
+          const why = outcome === 'failed' ? (p.shorts[i] ?? null) : null;
+          const short = why && !p.results?.[i] ? `. On the last day it ${shortText(v, why, true)}${why.cap != null ? `. ${capText(v, why.resource, why.cap)}` : ''}` : '';
+          const ranText = `${passSentence(v, p, i)}${short}`;
           // In or out of the block above (a drag onto a body line does the same; 311: blocks
           // nest, so a line may go one deeper or one out). An `else` stays at its `if`'s depth
           // (438: an `else if` too).
@@ -151,7 +147,6 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
           // a variable).
           const varText = e.op === 'if' || e.op === 'else_if' || e.op === 'while' ? null : (p.texts?.[i] ?? null);
           if (e.op !== 'command' || varText !== null) {
-            const why = outcome === 'failed' ? (p.shorts[i] ?? null) : null;
             // 340: a need over its resource's storage cap (waiting never meets it): amber.
             const over = why?.cap ?? null;
             // A note, an unparsed line (from the text editor) or an else never runs: no outcome.
@@ -172,7 +167,7 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
                   ? ''
                   : free
                     ? free.slice(free.indexOf(':'))
-                    : `: ${ranText}${warning !== null ? `. ${warning.replace(/\.$/, '')}` : ''}${why ? `. ${shortText(v, why)}${over !== null ? `. ${capText(v, why.resource, over)}` : ''}` : have}`;
+                    : `. ${ranText}${warning !== null ? `. ${warning.replace(/\.$/, '')}` : ''}${why || p.results?.[i]?.kind === 'failed' ? '' : have}.`;
             // 401: a Build, Research or Fund row's hover is the card of what it names (its
             // panel's, read-only; 424: a Focus row's tracks' cards, a Pick row's part's, while
             // the view has Earth Tech), the status above it and "Locked: requires X" below; the
@@ -190,7 +185,7 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
                 data-op={e.op}
                 data-load-break={brk?.line === i ? '' : undefined}
                 {...dragProps}
-                {...tip(`${varText ?? lineText(v, e)}${tail}${thisText ? `. ${thisText}` : ''}`)}
+                {...tip(`${varText ?? lineText(v, e)}${tail}${thisText ? `${tail.endsWith('.') ? '' : '.'} ${thisText}` : ''}`)}
                 {...card}
               >
                 {gutter}

@@ -106,7 +106,7 @@ fn pad_lines_with_nothing_to_do_cost_the_step_only() {
 
 /// `free processors` folds a guard into one reading: above 0 exactly when
 /// `assign processors <tab> all` would add some; `idle pads` counts pads with
-/// no cargo aboard, what `set pads` may switch.
+/// no cargo aboard, which `set pads` switches before a loaded one (468).
 #[test]
 fn folded_readings_guard_assign_and_set_pads_exactly() {
     let r = rules();
@@ -135,15 +135,13 @@ fn folded_readings_guard_assign_and_set_pads_exactly() {
     assert_eq!(idle(&g), n(2));
     g.run.pads[0].cargo = f("1");
     assert_eq!(idle(&g), n(1));
-    // `set pads titanium` switches the empty He-3 pad, never the loaded one.
-    let set_ti = act(Verb::SetPads, Some("titanium"), None, Some(Amount::N(2)));
-    assert_eq!(run_one(&r, &mut g, set_ti.clone()), O::Ran);
-    assert_eq!(
-        (g.run.pads[0].good.as_deref(), g.run.pads[1].good.as_deref()),
-        (Some("he3"), Some("titanium")),
-        "the loaded pad stays"
-    );
-    assert_eq!(run_one(&r, &mut g, set_ti), O::Failed, "only the loaded pad could switch");
+    // `set pads titanium` switches the empty He-3 pad first, the loaded one when it needs both.
+    let set_ti = |n| act(Verb::SetPads, Some("titanium"), None, Some(Amount::N(n)));
+    let goods = |g: &GameState| g.run.pads.iter().map(|p| p.good.clone().unwrap_or_default()).collect::<Vec<_>>();
+    assert_eq!(run_one(&r, &mut g, set_ti(1)), O::Ran);
+    assert_eq!(goods(&g), ["he3", "titanium"], "the loaded pad stays");
+    assert_eq!(run_one(&r, &mut g, set_ti(2)), O::Ran);
+    assert_eq!(goods(&g), ["titanium", "titanium"]);
     let v = r.view(&g);
     assert!(v.readings.iter().any(|x| x.reading == Reading::FreeProcessors));
     assert!(v.readings.iter().any(|x| x.reading == Reading::IdlePads));

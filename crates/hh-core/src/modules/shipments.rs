@@ -266,8 +266,7 @@ pub fn launch_full(r: &Rules, g: &mut GameState, only: Option<&str>) {
 
 /// Pad `i` is idle: no cargo aboard and not returning (a No-cargo pad not
 /// returning always is; 403: an empty pad waiting out its return is not idle).
-/// `set pads` switches only idle pads (of another good or No cargo), and the
-/// `idle pads` reading counts them.
+/// The `idle pads` reading counts them.
 pub fn idle(g: &GameState, i: usize) -> bool {
     g.run.pads[i].cargo == Fx::ZERO && !returning(g, i)
 }
@@ -278,22 +277,41 @@ pub fn returning(g: &GameState, i: usize) -> bool {
     g.run.pads[i].cooldown > 0
 }
 
-/// `set pads <good> up to N`: while fewer than `n` pads carry `good`, an idle
-/// pad carrying another good or No cargo switches to it, in pad order. Returns
-/// how many switched.
-pub fn point_idle(r: &Rules, g: &mut GameState, good: &str, n: u32) -> u32 {
-    let mut have = (0..g.run.pads.len()).filter(|&i| on(g, i, Some(good))).count() as u32;
-    let mut moved = 0;
-    for i in 0..g.run.pads.len() {
-        if have >= n {
-            break;
-        }
-        if !on(g, i, Some(good)) && idle(g, i) && set_pad_good(r, g, i as u32, Some(good)).is_ok() {
-            have += 1;
-            moved += 1;
-        }
+/// Pads carrying `good` now.
+pub fn pads_on(g: &GameState, good: &str) -> u32 {
+    (0..g.run.pads.len()).filter(|&i| on(g, i, Some(good))).count() as u32
+}
+
+/// `set pads <good> up to N` (468): while fewer than `n` pads carry `good`, others switch to it
+/// as by hand ([`set_pad_good`]: cargo back to its stockpile, the return timer and the pause
+/// kept), No cargo first, then empty, then returning, then loaded, least cargo first, ties in
+/// pad order. `Err`: still fewer than `n` once every pad that can has switched, and why, as the
+/// player reads it.
+pub fn point_pads(r: &Rules, g: &mut GameState, good: &str, n: u32) -> Result<(), String> {
+    let short = n.saturating_sub(pads_on(g, good)) as usize;
+    if short == 0 {
+        return Ok(());
     }
-    moved
+    if !allowed(g, good) {
+        let name = content().resource(good).map_or(good, |x| x.name.as_str());
+        return Err(format!("the active quest doesn't allow {name} on a pad"));
+    }
+    let mut others: Vec<usize> = (0..g.run.pads.len()).filter(|&i| !on(g, i, Some(good))).collect();
+    // `false` sorts first, and the sort is stable: ties stay in pad order.
+    others.sort_by_key(|&i| {
+        let p = &g.run.pads[i];
+        let set = p.good.is_some();
+        (set, set && !idle(g, i), set && !returning(g, i), p.cargo)
+    });
+    for &i in others.iter().take(short) {
+        set_pad_good(r, g, i as u32, Some(good))?;
+    }
+    match g.run.pads.len() {
+        have if have >= n as usize => Ok(()),
+        0 => Err(format!("you have no pads, and this line needs {n}")),
+        1 => Err(format!("you have 1 pad, and this line needs {n}")),
+        have => Err(format!("you have {have} pads, and this line needs {n}")),
+    }
 }
 
 /// The credits a pad's cargo fetches now.

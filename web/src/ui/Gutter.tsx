@@ -10,8 +10,9 @@
 import { daysPerWake } from '../clock';
 import type { Entry, LineOutcome, ProgramView, Repeat, View } from '../engine';
 import { ifFired, type Store } from '../store';
-import { shortText } from './common';
 import { tip } from './helpText';
+import { passSentence, resultText } from './lineResult';
+import { NOT_YET, skipReason } from './passText';
 
 /** A status dot: ran (green), skipped by its `if` or at its cap (gray), won't parse (red), not unlocked
  * this run (amber), failed (a hollow red ring), not run (an empty ring), a note (none). */
@@ -22,15 +23,14 @@ export interface LineStatus {
   /** The notes column's text: why it is red, amber or failed. */
   note: string | null;
   title: string;
+  /** (468) What this pass did at the line, a sentence: the hover of a line that runs (its
+   * `title` too); null for a line that never does, or is flagged. */
+  pass: string | null;
   /** An `if` line's days true of the last few. */
   fired: { fired: number; of: number } | null;
   /** A repeated command line's pass: its days as dots or a bar. */
   repeat: RepeatState | null;
 }
-
-/** A line done on the last day: nothing left to do (its goal held, no pad ready, or 417 a
- * `buy` with its resource full), so it took the day and did nothing else. */
-export const DONE_TITLE = 'Done on the last day: nothing to do, so it only took the day';
 
 /** A repeated line's pass as the gutter draws it. */
 interface RepeatState {
@@ -59,9 +59,6 @@ const DOT_OF: Record<LineOutcome, Dot> = {
   failed: 'failed',
 };
 
-/** A false `if` or `while` line's gutter title. */
-const FALSE_TITLE = "False on the last day: its check took the day; its block's lines were skipped";
-
 /** An `else` line's gutter title: it never runs, like a note. */
 const ELSE_TITLE = 'Else: free; its if decides which body runs';
 
@@ -84,16 +81,12 @@ export function freeTitle(e: Entry | undefined): string | null {
   }
 }
 
-export const DOT_TITLE: Record<Dot, string> = {
-  green: 'Ran on the last day',
-  gray: 'Skipped on the last day: the program passed over it',
+/** The title of a line that doesn't run (a line that does says what this pass did at it). */
+export const DOT_TITLE = {
   // Unparsed, or refused only for where it stands (a second else).
   red: 'Not valid here',
   amber: 'Valid, but not unlocked yet this run',
-  failed: 'Failed on the last day',
-  none: 'Not run on the last day',
   note: 'A note',
-  blank: '',
 };
 
 /** A repeated line's pass: the one in progress at the pointer, else its last one, whole
@@ -114,7 +107,12 @@ function varCount(v: View, name: string): number {
 
 /** A line that never runs: a note, or a free line (with its `freeTitle`). */
 export function noteStatus(title: string = DOT_TITLE.note): LineStatus {
-  return { dot: 'note', note: null, title, fired: null, repeat: null };
+  return { dot: 'note', note: null, title, pass: null, fired: null, repeat: null };
+}
+
+/** (468) A line that runs and that the program doesn't hold yet (a draft's new line). */
+export function newLineStatus(): LineStatus {
+  return { dot: 'none', note: null, title: `${NOT_YET}.`, pass: `${NOT_YET}.`, fired: null, repeat: null };
 }
 
 /** A red (unparsed) or amber (locked) line, and why: the notes column says the engine's
@@ -122,20 +120,12 @@ export function noteStatus(title: string = DOT_TITLE.note): LineStatus {
  * title adds it to the dot's; no reason, a bare title. */
 export function flaggedStatus(dot: 'red' | 'amber', reason: string | null): LineStatus {
   const note = reason;
-  return { dot, note, title: `${DOT_TITLE[dot]}${reason !== null ? `: ${reason}` : ''}`, fired: null, repeat: null };
+  return { dot, note, title: `${DOT_TITLE[dot]}${reason !== null ? `: ${reason}` : ''}`, pass: null, fired: null, repeat: null };
 }
 
-/** Why a line with outcome `skipped` skipped, for the gutter and the line's hover: a `pick`
- * whose row isn't reached does nothing and moves on (293: gray, not trouble), as (405) a
- * `fund` line whose project isn't open yet; any other line's output would pass its cap. */
-export function skipReason(e: Entry): string {
-  if (e.op === 'act' && e.verb === 'pick') return "its row isn't reached yet";
-  if (e.op === 'act' && e.verb === 'fund') return "its project isn't open yet";
-  return 'its output would pass its cap';
-}
-
-/** Program line `j`'s status in the gutter: locked or unparsed as the view says, else
- * what it did on the last day (or over the redraw's days above 10x). */
+/** Program line `j`'s status in the gutter: locked or unparsed as the view says, else a dot
+ * for what it did on the last day (or over the redraw's days above 10x), its title what this
+ * pass did at it (468: the same at every speed). */
 export function entryStatus(v: View, s: Store, program: number, j: number): LineStatus {
   const p = v.programs[program];
   const e = p.entries[j];
@@ -152,21 +142,22 @@ export function entryStatus(v: View, s: Store, program: number, j: number): Line
   const outcomes = span ? (s.lines?.lines[program] ?? []) : p.outcomes;
   const outcome = outcomes[j] ?? null;
   const dot: Dot = outcome ? DOT_OF[outcome] : 'none';
-  const short = dot === 'failed' ? (p.shorts[j] ?? null) : null;
-  const skipped = `skipped: ${skipReason(e)}`;
-  const note = dot === 'failed' ? (short ? `failed: ${shortText(v, short, true)}` : 'failed') : outcome === 'skipped' ? skipped : null;
+  const result = p.results?.[j] ?? null;
+  // 468: the reason the line's result keeps; none once a later day of the redraw went better,
+  // or after a reload.
+  const failed = result?.kind === 'failed' ? resultText(v, e, result) : 'failed';
+  const note = dot === 'failed' ? failed : outcome === 'skipped' ? `skipped: ${skipReason(e)}` : null;
   // 438: an `else if` not checked (a branch above ran, or the chain wasn't reached) is free,
-  // as an `else` is; checked, it shows as an `if` does.
-  if (e.op === 'else_if' && outcome !== 'true' && outcome !== 'false') return noteStatus(ELSE_IF_TITLE);
+  // as an `else` is; checked, on the last day or (468) this pass, it shows as an `if` does.
+  const checked = (o: LineOutcome | null | undefined) => o === 'true' || o === 'false';
+  if (e.op === 'else_if' && !checked(outcome) && !checked(p.passed?.[j])) return noteStatus(ELSE_IF_TITLE);
   const fired = e.op === 'if' || e.op === 'else_if' || e.op === 'while' ? ifFired(program, j) : null;
   // A count a variable stands for is its value now, whole and at least 0, as the engine
   // resolves it each time the line runs (328, `variables::count`).
   const of = e.op !== 'command' ? 0 : e.var ? varCount(v, e.var) : e.count;
   const repeat = e.op === 'command' && of > 1 ? repeatOf(p, j, of) : null;
-  // Done (293: a verb whose goal already holds) reads apart from ran in its title; a false
-  // if or while took the day (gray, as the lines it skipped, but not skipped itself).
-  const title = note ?? (outcome === 'done' ? DONE_TITLE : outcome === 'false' ? FALSE_TITLE : DOT_TITLE[dot]);
-  return { dot, note, title, fired, repeat };
+  const pass = `${passSentence(v, p, j)}.`;
+  return { dot, note, title: pass, pass, fired, repeat };
 }
 
 /** Most days drawn as dots; past it, a bar. */
@@ -180,7 +171,7 @@ export function GutterMark({ st, line }: { st: LineStatus | null; line: number }
     // Not run on the last day (jumped with its `if`, or not reached): the last pass, muted.
     // A gray with a note (skipped at its cap) was reached today: its pass is current.
     const stale = (st.dot === 'gray' && st.note === null) || st.dot === 'none' ? ' rep-stale' : '';
-    const title = `${r.done}/${r.of} days${r.failed > 0 ? `, ${r.failed} failed` : ''}${r.partial > 0 ? `, ${r.partial} in part` : ''}${r.skipped > 0 ? `, ${r.skipped} skipped at the cap` : ''}${stale ? ' (an earlier pass)' : ''}`;
+    const title = `${r.done}/${r.of} days${r.failed > 0 ? `, ${r.failed} failed` : ''}${r.partial > 0 ? `, ${r.partial} in part` : ''}${r.skipped > 0 ? `, ${r.skipped} skipped at the cap` : ''}${stale ? ' (an earlier pass)' : ''}. ${st.title}`;
     if (r.of <= MAX_DOTS) {
       return (
         <span class={`rep-dots${stale}`} data-line={line} data-line-status={st.dot} data-repeat={`${r.done}/${r.of}`} data-repeat-failed={r.failed} data-repeat-skipped={r.skipped} {...tip(title)}>

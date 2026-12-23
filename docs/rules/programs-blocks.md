@@ -72,9 +72,8 @@ line of the tab like any other.
 **Until done** (374, Matt). `until done:` runs its body in passes and ends after a pass in
 which every line was done. The day's line is *not done* when any of its runs fails or is skipped (a
 command short of its energy or past its cap, a `buy` short of credits, an unaffordable build, a
-`pick` on a row not reached), or when it is a `build ... up to N` or `buy land up to N` that ran but still
-leaves less than N owned (388: land owned in all, free plus built on), a `set pads <good> up to N` that ran with fewer than N
-pads on the good (456), a `fund <ideology> up to rank K` that ran with the rank still below K (431), or a `fund <project>`
+`set pads <good> up to N` short of N, a `pick` on a row not reached), or when it is a `build ... up to N` or `buy land up to N` that ran but still
+leaves less than N owned (388: land owned in all, free plus built on), a `fund <ideology> up to rank K` that ran with the rank still below K (431), or a `fund <project>`
 (not `fund P 0`) whose project is not completed yet, run or not (405; 466: for a repeatable one,
 not once this timeline, or with `up to N` fewer than N times; one not open yet is a skip);
 anything else is done: a line with no target (a plain `build`, a command, a verb) once it

@@ -48,9 +48,13 @@ if energy per day > 2 or energy > 60%
   build launch_pad up to 3
   # One pad carries circuits: Helium-3 launched every few days sits at its demand floor
   # (each launch takes 0.1-0.2 off, 30 days win back 0.15), while a circuit launch at
-  # fresh demand pays ~2,600, which buys the Helium-3 launches' propellant.
-  set pads circuits up to 1
-  set pads he3 up to 2
+  # fresh demand pays ~2,600, which buys the Helium-3 launches' propellant. Each line waits
+  # for its own pad: `set pads` takes any pad it needs, so two lines asking for more than
+  # there are would swap them back and forth, dumping their cargo.
+  if launch_pad owned > 1
+    set pads circuits up to 1
+  if launch_pad owned > 2
+    set pads he3 up to 2
   if ice < 25
     5x buy ice
   build fabricator up to 2

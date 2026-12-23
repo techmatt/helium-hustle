@@ -17,7 +17,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/ho
 import { engine, type CodeToken, type Entry, type ParsedText, type ProgramView, type View } from '../engine';
 import { slotLetter, thisTabText } from '../format';
 import { act, breakLine, gameEpoch, keepBreakNotice, onPlayerSpeed, parseProgramText, programComplete, setNotice, store, type Store } from '../store';
-import { DOT_TITLE, GutterMark, entryStatus, flaggedStatus, freeTitle, noteStatus, type LineStatus } from './Gutter';
+import { DOT_TITLE, GutterMark, entryStatus, flaggedStatus, freeTitle, newLineStatus, noteStatus, type LineStatus } from './Gutter';
 import { InstructionPanel } from './Instructions';
 import { blockHalfTyped, numberHalfTyped, indentText, insertedAt, insertLine, matchOrigins, originsOf } from './programEdit';
 import { ProgramTabs } from './ProgramTabs';
@@ -828,12 +828,14 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
               const at = result?.lines[k]?.entry;
               const e = at != null ? result?.entries[at] : undefined;
               const c = e?.op === 'command' ? lineCommand(v, e) : undefined;
-              const hover = e?.op === 'command' && c ? commandHelp(c.id, e.count, st?.note) : tip(st?.note);
+              // 468: a line that runs says its last result this pass, as its Blocks row does.
+              const said = st?.pass ?? st?.note;
+              const hover = e?.op === 'command' && c ? commandHelp(c.id, e.count, said) : tip(said);
               // 466: a warning on a line that runs takes the note's place, its hover both.
               const warning = lineWarning(result, k);
               if (warning !== null && k !== brkText) {
                 return (
-                  <div key={k} class="te-row te-note te-note-warns" data-line-warning {...tip(st?.note ? `${warning} Last day: ${st.note}.` : warning)}>
+                  <div key={k} class="te-row te-note te-note-warns" data-line-warning {...tip(said ? `${warning} ${said}` : warning)}>
                     ⚠ {warning}
                   </div>
                 );
@@ -948,7 +950,7 @@ function lineStatuses(v: View, s: Store, program: number, p: ProgramView, r: Par
     }
     // The program line it is (the Blocks mode's status for it), or a new line not run yet.
     const j = l.entry === null ? null : map[l.entry];
-    out.push(j === null || j === undefined ? { dot: 'none', note: null, title: DOT_TITLE.none, fired: null, repeat: null } : entryStatus(v, s, program, j));
+    out.push(j === null || j === undefined ? newLineStatus() : entryStatus(v, s, program, j));
   }
   return out;
 }

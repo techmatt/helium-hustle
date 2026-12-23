@@ -15,12 +15,15 @@ from its runs this pass (`state::Runs`: a repeated line's over all its days): su
 every run in full, failed with none that did anything and a failure (a locked line passed
 over too), skipped with none and no failure (runs the tab's light counts neither full nor
 failed), partial with some ("partial: built 2 of 3, needed 30 Regolith"; the view's `ran` of
-`count`); none for an `if`, `else if`, `while` or `until done`. (417) A `buy` with no room for one more
+`count`); none for an `if`, `else if`, `while` or `until done`, whose last check is kept
+apart for the row's hover, as is a line passed over (468; the view's `passed`). (417) A `buy` with no room for one more
 (its output would pass its cap) is success ("already full"; the view's `at_cap`), one that
 filled up partway partial ("bought 1 of 3, at cap"). A move to the top marks the pass over;
 the next day's step clears the results first (one that wraps while passing free lines goes on
 into the new pass and clears them at once, keeping the locked lines it passed itself; an edit
 wrapping the pointer past the end marks the pass over too). A failed `build` or `buy land` notes what it was short of, as a command does (a
-price past its cap: that storage). A repeated line's gutter record (`Program.repeats`) is by
+price past its cap: that storage). (468) Any other failure keeps its reason as it failed, for the rest of the
+pass (`LineResult.why`): `set pads` short of its count ("you have 2 pads, and this line needs 3"), a building at
+its limit, no Mass Driver built, no timeline running, a load's ([programs-verbs.md](programs-verbs.md), *Load failures*). A repeated line's gutter record (`Program.repeats`) is by
 day: a day failed when no run did anything and one failed, skipped when every run was
 skipped at its cap, partial when only some runs did.

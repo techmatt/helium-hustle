@@ -842,22 +842,19 @@ pub fn focus(r: &Rules, g: &mut GameState, tracks: &str) -> Result<bool, String>
 
 /// `pick <part>` (293): its row not reached yet, skipped (nothing, the program moves on);
 /// the row already picked, either part, done (a pick holds for the timeline); else the
-/// pick, as the Earth Tech view makes it.
-pub fn pick_line(r: &Rules, g: &mut GameState, part: &str) -> LineOutcome {
-    let Some((row, Some(_))) = content().earth_tech_any(part) else { return LineOutcome::Failed };
-    if !active(g) {
-        return LineOutcome::Failed;
-    }
+/// pick, as the Earth Tech view makes it. `Err`: it failed, and why.
+pub fn pick_line(r: &Rules, g: &mut GameState, part: &str) -> Result<LineOutcome, String> {
+    let Some((row, Some(_))) = content().earth_tech_any(part) else {
+        return Err(format!("earth tech: no part {part:?}"));
+    };
+    running(g)?;
     if !reached(g, &row.id) {
-        return LineOutcome::Skipped;
+        return Ok(LineOutcome::Skipped);
     }
     if picked(g, row).is_some() {
-        return LineOutcome::Done;
+        return Ok(LineOutcome::Done);
     }
-    match pick(r, g, &row.id, part) {
-        Ok(()) => LineOutcome::Ran,
-        Err(_) => LineOutcome::Failed,
-    }
+    pick(r, g, &row.id, part).map(|()| LineOutcome::Ran)
 }
 
 fn running(g: &GameState) -> Result<(), String> {

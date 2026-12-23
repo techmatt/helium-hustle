@@ -251,8 +251,8 @@ fn which_skipped_lines_have_a_goal() {
     assert!(ends(&r, &mut g, &skipped(fund)));
 }
 
-/// A `set pads ... up to N` line that ran but leaves fewer than N pads isn't done, as the
-/// same line skipped isn't.
+/// A `set pads ... up to N` line that leaves fewer than N pads fails (468), so it isn't done, as
+/// the same line skipped isn't.
 #[test]
 fn a_set_pads_line_short_of_its_count_is_not_done() {
     let r = rules();
@@ -266,7 +266,7 @@ fn a_set_pads_line_short_of_its_count_is_not_done() {
     write(&r, &mut g, "until done:\n  set pads helium-3 up to 3\nidle");
     stock(&r, &mut g, 80);
     r.advance(&mut g, 2);
-    assert_eq!(outcomes(&g)[1], Some(O::Ran), "two pads pointed");
+    assert_eq!(outcomes(&g)[1], Some(O::Failed), "two pads pointed");
     assert_eq!(at(&g), 1, "of three: round again");
     assert!(ends(&r, &mut g, "until done:\n  set pads helium-3 up to 2"));
 }

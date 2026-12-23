@@ -75,7 +75,9 @@ Readings and the basic gauges: [programs-readings.md](programs-readings.md) (345
   `launch pads` with no pad ready, `build X up to N` with N owned) still costs its day, and
   nothing else: no resources, no boredom. An `if` costs its day too, nothing else, and
   can't fail; a false `if` skips its whole body at once, however long. Notes and locked lines
-  are free. *Default (038):* `load pads` is done when no pad of the good would take cargo.
+  are free. *`set pads <good> up to N` switches the pads it needs (Matt, Dec 23; 468)*, loaded and
+  returning ones too: [rules/programs-verbs.md](../rules/programs-verbs.md). Two lines asking for
+  more pads than there are take them from each other, the player's to fix. *Default (038):* `load pads` is done when no pad of the good would take cargo.
 - **Processors repeat, they do not speed up (Matt, Dec 20; 430).** "A program's pointer moves
   at most one costed line a day, whatever its processor count. That line runs once per
   processor running on the program that day. Processors multiply what a line does; they

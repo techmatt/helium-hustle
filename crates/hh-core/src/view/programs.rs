@@ -54,6 +54,9 @@ pub struct ProgramView {
     /// (413) Per line, its last result since the pointer last wrapped to the top (the grip's
     /// tint and hover); `None` not run this pass, and always for a block line.
     pub results: Vec<Option<ResultView>>,
+    /// (468) Per line, what else this pass did at it (`LineResults::passed`): a block line's
+    /// last check, or `jumped` for a line passed over; for the row's hover where `results` has none.
+    pub passed: Vec<Option<LineOutcome>>,
     /// The tab's light, judged on the last day played; `None` with no
     /// processors assigned.
     pub status: Option<ProgramStatus>,
@@ -83,8 +86,8 @@ pub struct ResultView {
     pub short: Option<ShortView>,
     /// A locked line passed over: why (`programs::locked` when it was passed).
     pub locked: Option<String>,
-    /// (416) A failed `load` line (not locked): why it fails now (`programs::load_failure`);
-    /// (442) one held back: the tab with unsaved edits (`programs::load_held_why`).
+    /// (468) Why it failed, as it did (`LineResult::why`), or (442) the tab whose unsaved edits
+    /// held a `load` back.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub why: Option<String>,
     /// A line with several runs this pass (430: a repeated command line's days, or one day's
@@ -113,16 +116,7 @@ fn result_view(r: &Rules, g: &GameState, i: usize, p: &Program, l: usize) -> Opt
         outcome: res.outcome,
         short: res.short.as_ref().map(|s| short_view(r, g, &k, s)),
         locked: res.locked.clone(),
-        why: match (res.kind, &res.locked, p.entries.get(l)) {
-            (ResultKind::Failed, None, Some(e)) => programs::load_failure(r, g, i as u32, e),
-            // 442: a `load` held back names the tab whose edits held it (`this` its own).
-            (ResultKind::Skipped, None, Some(Entry { op: Op::Act { tab: Some(t), .. }, .. }))
-                if res.outcome == LineOutcome::Done =>
-            {
-                Some(programs::load_held_why(t.at(i as u32)))
-            }
-            _ => None,
-        },
+        why: res.why.clone(),
         ran: None,
         done: None,
         count: None,
@@ -259,7 +253,10 @@ fn status(r: &Rules, g: &GameState, i: usize, running: u32) -> Option<ProgramSta
                     "short on {}",
                     names.get(s.resource.as_str()).copied().unwrap_or(&s.resource).to_lowercase()
                 ),
-                (Some(LineOutcome::Failed), None) => "couldn't run".to_string(),
+                (Some(LineOutcome::Failed), None) => {
+                    let why = p.results.get(l).and_then(|x| x.why.clone());
+                    why.unwrap_or_else(|| "couldn't run".to_string())
+                }
                 // 293: a `pick` whose row isn't reached yet is no trouble.
                 // (405) Nor a `fund` line waiting for its project to open.
                 (Some(LineOutcome::Skipped), None) if matches!(e.op, Op::Act { verb: Verb::Pick | Verb::Fund, .. }) => {
@@ -477,6 +474,7 @@ pub(super) fn programs(r: &Rules, g: &GameState, running: &[u32]) -> Vec<Program
                 .collect(),
             repeats: (0..p.entries.len() as u32).map(|l| p.repeats.get(&l).copied()).collect(),
             results: (0..p.entries.len()).map(|l| result_view(r, g, i, p, l)).collect(),
+            passed: (0..p.entries.len()).map(|l| p.results.passed.get(l).copied().flatten()).collect(),
             status: status(r, g, i, running[i]),
             draft: p.draft,
             source: p.source.filter(|_| !p.entries.is_empty()),

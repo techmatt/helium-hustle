@@ -394,8 +394,8 @@ export interface ResultView {
   short: ShortView | null;
   /** A locked line passed over: why. */
   locked: string | null;
-  /** (416) A failed `load` line (not locked): why it fails now; (442) one held back: "Program B has unsaved
-   * edits", the tab holding them. */
+  /** (468) Why it failed, where the engine has a reason besides `short` ("you have 2 pads, and
+   * this line needs 3"); (442) a `load` held back: "Program B has unsaved edits". */
   why?: string;
   /** A line with several runs this pass (430: a repeated command line's days, or one day's
    * runs on several processors): the runs that did something, those had so far, those due. */
@@ -467,8 +467,11 @@ export interface ProgramView {
   /** Per repeated command line, its current or last pass (the run gutter's dots). */
   repeats: (Repeat | null)[];
   /** (413) Per line, its last result since the pointer last wrapped to the top (the grip's
-   * tint and hover); null not run this pass, and always for a block line. Display only. */
+   * tint, the row's hover); null not run this pass, and always for a block line. Display only. */
   results: (ResultView | null)[];
+  /** (468) Per line, what else this pass did at it: a block line's last check, or `jumped` for
+   * a line passed over. The row's hover where `results` has none. */
+  passed: (LineOutcome | null)[];
   /** The tab's status light, judged on the last day played; null with no processors. */
   status: ProgramStatus | null;
   /** (398) The engine holds that this page has a Text draft of the tab not applied yet

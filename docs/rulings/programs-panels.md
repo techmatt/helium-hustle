@@ -60,9 +60,15 @@ and gutter: [programs-editor.md](programs-editor.md); the instructions panel:
   Until done each pass overwrites the results of the lines it re-runs. All clear when the
   pointer wraps to the top (and on a load or reset). Display only: never saved, never
   changing the sim. Shown by tinting the row's existing ⠿ drag handle (green success, amber
-  partial, red failed, its usual grey with none), its hover the reason ("failed: needed 30
-  Regolith, had 12", "partial: sold 1 of 3"); no new elements, borders or columns, so no row
-  changes width; the orange current-line border and pink can't-run background stay.
+  partial, red failed, its usual grey with none), its hover the reason; no new elements, borders
+  or columns, so no row changes width; the orange current-line border and pink can't-run
+  background stay.
+  *The whole row says it (Matt, Dec 23; 468):* the row's own hover, in the right column and in Blocks,
+  gives the same last result this pass and its reason ("Failed this pass: you have 2 pads, and this
+  line needs 3."), at every speed; a line not reached, "Not run yet this pass."; Text's gutter and
+  notes the same. A failure gives its real reason, never "couldn't run". *Matt, Dec 23
+  (468, amendment #17392):* a block line's row says its last check ("Last check this pass: true."), its handle
+  still grey; after a reload every row reads "Not run yet this pass." until its line runs.
   *Matt, Dec 20 (413's design question, both as asked):* the wrap marks the pass over and the next
   day's step clears it, so the finished pass shows whole while the pointer waits at
   the top (cleared at the wrap itself, the last line's result would never show); Restart,

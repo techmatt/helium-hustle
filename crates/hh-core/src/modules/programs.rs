@@ -123,6 +123,7 @@ pub fn load_failure(r: &Rules, g: &GameState, program: u32, e: &Entry) -> Option
             }
             match named {
                 None => Some(format!("no saved talent setup named \"{}\"", target.unwrap_or("").trim())),
+                Some(_) if !crate::modules::cortex::unlocked(g) => Some("the Cortex isn't open yet".into()),
                 Some(at) => crate::modules::cortex::load_blocker(g, at),
             }
         }
@@ -575,6 +576,14 @@ pub fn edit_program(
         if let (Some(r), Some(&j)) = (r, to.get(&(k as u32))) {
             if bare(&p.entries[k]) == bare(&entries[j as usize]) {
                 results.set(j as usize, r);
+            }
+        }
+    }
+    let old = std::mem::take(&mut results.passed);
+    for (k, o) in old.into_iter().enumerate() {
+        if let (Some(o), Some(&j)) = (o, to.get(&(k as u32))) {
+            if bare(&p.entries[k]) == bare(&entries[j as usize]) {
+                results.pass(j as usize, o);
             }
         }
     }

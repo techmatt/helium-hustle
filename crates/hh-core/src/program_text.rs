@@ -126,7 +126,7 @@ fn amount_text(a: Amount) -> String {
     }
 }
 
-fn reading_text(r: &Reading) -> String {
+pub(crate) fn reading_text(r: &Reading) -> String {
     match r {
         Reading::Amount { resource } | Reading::Percent { resource } => name_of(resource),
         Reading::FreeProcessors => "free processors".to_string(),

@@ -3414,9 +3414,9 @@ This line loads the lines in the braces into that tab, a semicolon between them,
 
 This line buys land with your credits, as the Buy Land button on the Buildings panel does. Add up to N and the line buys only while you own less than N land in all, then is done: buy land up to 40.
 
-### `panels:programs.set_pads_help.text` 920f9c47
+### `panels:programs.set_pads_help.text` ccdc4722
 
-This line switches your idle launch pads to one good, as the Cargo choice on a pad does: set pads helium-3 up to 2. The line switches a pad only while fewer than N pads carry that good, then is done.
+This line switches launch pads to one good until N of them carry it, as the Cargo choice on a pad does: set pads helium-3 up to 2. The line takes empty pads first, then returning pads, then loaded ones, whose cargo goes back to your stockpile. It is done once N pads carry the good, and fails while you own fewer than N pads or a quest keeps the good off them.
 
 ### `panels:programs.pay_atlas_help.text` a1cae5f0
 

@@ -8,9 +8,9 @@ import type { ComponentChildren, LiHTMLAttributes } from 'preact';
 import { useState } from 'preact/hooks';
 import type { Amount, AtlasAction, Clause, Cmp, Condition, ConditionView, Entry, LineOutcome, Reading, ResultView, SetValue, ShortView, Verb, VerbView, View } from '../engine';
 import { ATLAS_ACTIONS } from './adversaries';
-import { capitalize, held as heldAmount, num, slotLetter, tabText } from '../format';
+import { held as heldAmount, num, slotLetter, tabText } from '../format';
 import { panelEntries } from './resourceOrder';
-import { Bar, ResChip, ShortNote, capText, commandName, lineCommand, name, shortText } from './common';
+import { Bar, ResChip, ShortNote, commandName, lineCommand, name } from './common';
 import { clauseModulo, clauseValue, otherUnit, readingEntries, readingGroups, sameEntry } from './programEdit';
 import { commandHelp, tip, buttonTip } from './helpText';
 import { Grip } from './lineResult';
@@ -62,17 +62,6 @@ function percentVerb(verb: Verb): boolean {
 function takesModulo(r: Reading): boolean {
   return r.kind === 'run_day' || r.kind === 'run_number' || r.kind === 'timeline';
 }
-
-/** What a line did, in words (tooltips). */
-export const OUTCOME_TEXT: Record<LineOutcome, string> = {
-  ran: 'ran',
-  skipped: 'skipped (its output would pass its cap)',
-  failed: 'failed',
-  true: 'true',
-  false: 'false, its lines skipped',
-  jumped: 'skipped: the program passed over it',
-  done: 'nothing to do (it took the day)',
-};
 
 /** A reading's label: the view's while it is on offer, else built from names (a line can
  * hold a reading not shown yet). */
@@ -556,11 +545,8 @@ export function ProgramLine(props: {
   // nearest). 344: both hovers are the command's card (`commandHelp`), its costs and gains as
   // the Commands panel draws them, each run and for the line's repeat count.
   // 401: the view's reason ("requires X") is the card's last line, "Locked: requires X".
-  const said = why
-    ? `. ${shortText(v, why)}${over !== null ? `. ${capText(v, why.resource, over)}` : ''}`
-    : locked && !lockedWhy
-      ? '. Locked this run.'
-      : '';
+  // 468: the row's and the name's hover say the same: the line's last result this pass.
+  const said = `${ranText}${locked && !lockedWhy ? '. Locked this run' : ''}.`;
   return (
     <li
       class={`${rowClass}${locked && !lockedWhy ? ' is-locked' : ''}${over !== null ? ' over-cap' : ''}${props.targetMet ? ' target-met' : ''}`}
@@ -569,7 +555,7 @@ export function ProgramLine(props: {
       data-command={id}
       {...drag}
       // The name can be cut short at narrow widths: the card's title carries it whole.
-      {...commandHelp(id, e.count, `${capitalize(ranText)}${said}`, props.cardLocked)}
+      {...commandHelp(id, e.count, said, props.cardLocked)}
     >
       {gutter}
       <Grip v={v} e={e} r={props.result} />
@@ -591,7 +577,7 @@ export function ProgramLine(props: {
           text in the name, so no line's text moves as the pointer walks. */}
       {/* Cut short in a narrow right column ("Sell Cloud Compute (x…"): the card has it
           whole, with the command's flows (as the row's). */}
-      <span class="line-main" {...commandHelp(id, e.count, said ? said.slice(2) : null, props.cardLocked)}>
+      <span class="line-main" {...commandHelp(id, e.count, said, props.cardLocked)}>
         <span class="line-name">
           {panelEntries(v.resources, command?.produces ?? {}).map(([res]) => (
             <ResChip key={res} v={v} id={res} />

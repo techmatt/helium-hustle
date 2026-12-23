@@ -74,8 +74,8 @@ is checked, so propellant or energy can run out partway through (a pad left keep
    (cargo shipped today, shipments this run; [achievements.md](achievements.md)).
 
 **Returning** (403, Matt's ruling, Dec 18). A pad is returning while its timer is above 0: Load
-Pads skips it, so it stays empty, and it can't launch; it keeps its good, `set pads` won't switch it
-and the `idle_pads` reading doesn't count it (an empty pad waiting is not a No-cargo pad); the
+Pads skips it, so it stays empty, and it can't launch; it keeps its good (468: `set pads` can switch
+it, the timer kept) and the `idle_pads` reading doesn't count it (an empty pad waiting is not a No-cargo pad); the
 `returning_pads` reading counts it ([programs-readings.md](programs-readings.md)). At the end of
 each day's commands (after projects drain), every pad's timer drops by 1, stopping at 0. A pad
 launched by a program loads again `launch_cooldown` days later. A manual launch between days

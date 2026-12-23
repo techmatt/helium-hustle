@@ -29,7 +29,7 @@ if energy per day > 6
   build excavator up to 8
   build launch_pad up to 2
   build fabricator up to 2
-# circuits only on a second pad: `set pads` takes any empty pad, so with one pad it would
+# circuits only on a second pad: `set pads` takes any pad it needs, so with one pad it would
 # flip the Helium-3 pad back and forth, dumping its cargo, and nothing would ever launch
 if launch_pad owned > 1
   set pads circuits up to 1

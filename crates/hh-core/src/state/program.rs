@@ -559,7 +559,7 @@ impl Verb {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Verb {
-    /// `set pads <good> up to N`: points idle pads at the good.
+    /// `set pads <good> up to N`: switches pads to the good till N carry it.
     SetPads,
     /// `run <building> <N | all>` (293): exactly N of it
     /// running, or all owned when N is more; 0 stops them.
@@ -912,6 +912,9 @@ pub struct LineResult {
     pub outcome: LineOutcome,
     pub short: Option<Short>,
     pub locked: Option<String>,
+    /// (468) Why its last failed run failed, as the player reads it, where the engine has a
+    /// reason besides `short`; for a `load` held back (442), the tab whose edits held it.
+    pub why: Option<String>,
     /// (430) Its runs this pass ([`Runs`]): a line runs once per processor each day it is lit.
     pub runs: Runs,
 }
@@ -962,7 +965,7 @@ impl Runs {
 }
 
 /// (413) Display only: per line, its last result since the pointer last wrapped to the top
-/// (`None`: not run this pass; block lines never have one). The wrap marks them `stale` and
+/// (`None`: not run this pass; block lines never have one, but 468 their last check in `passed`). The wrap marks them `stale` and
 /// the next pass's first day clears them, so a finished pass shows whole while the pointer
 /// waits at the top; setting, loading or restarting the lines clears them at once. Never
 /// saved (`Program`'s `serde(skip)`) and equal to any other, so play, saves and
@@ -970,6 +973,9 @@ impl Runs {
 #[derive(Debug, Clone, Default)]
 pub struct LineResults {
     pub lines: Vec<Option<LineResult>>,
+    /// (468) Per line, what else the pass did at it, for the row's hover: a block line's last
+    /// check, or [`LineOutcome::Jumped`] for a line passed over and not checked.
+    pub passed: Vec<Option<LineOutcome>>,
     pub stale: bool,
 }
 
@@ -992,6 +998,23 @@ impl LineResults {
             self.lines.resize(line + 1, None);
         }
         self.lines[line] = Some(result);
+    }
+
+    /// (468) Notes a block line's check, or a jump over a line (never over a check it had).
+    pub fn pass(&mut self, line: usize, outcome: LineOutcome) {
+        if self.passed.len() <= line {
+            self.passed.resize(line + 1, None);
+        }
+        if outcome != LineOutcome::Jumped || self.passed[line].is_none() {
+            self.passed[line] = Some(outcome);
+        }
+    }
+
+    /// The pass is over: nothing has run in the next one yet.
+    pub fn clear(&mut self) {
+        self.lines.clear();
+        self.passed.clear();
+        self.stale = false;
     }
 }
 

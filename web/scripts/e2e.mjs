@@ -535,11 +535,11 @@ async function programLogic(grant) {
   // The unit toggle: the same entry read as an amount, then back to a percent.
   await click(`${clause(1, 1)} [data-unit-toggle]`);
   await sleep(60);
-  const asAmount = await evaluate(`[document.querySelector(${q(`${clause(1, 1)} [data-unit-toggle]`)}).textContent, document.querySelector(${q(line(1))}).dataset.tip.split(':')[0]]`);
+  const asAmount = await evaluate(`[document.querySelector(${q(`${clause(1, 1)} [data-unit-toggle]`)}).textContent, document.querySelector(${q(line(1))}).dataset.tip.split('. ')[0]]`);
   check(asAmount[0] === 'amt' && asAmount[1] === 'If Energy < 50', `the toggle reads an amount: ${asAmount.join(', ')}`);
   await click(`${clause(1, 1)} [data-unit-toggle]`);
   await sleep(60);
-  const asPercent = await evaluate(`document.querySelector(${q(line(1))}).dataset.tip.split(':')[0]`);
+  const asPercent = await evaluate(`document.querySelector(${q(line(1))}).dataset.tip.split('. ')[0]`);
   check(asPercent === 'If Energy < 50%', `and back to a percent: ${asPercent}`);
   // Cheats on (the default) owns every programming unlock (293, Matt's ruling 6): every
   // reading is offered in Act 1 too. Their locks are checked in hh-core's tests.
@@ -552,7 +552,7 @@ async function programLogic(grant) {
   await pick(`${clause(1, 1)} select[aria-label="Reading"]`, 'Daily rate');
   await sleep(60);
   const things = await evaluate(`[...document.querySelectorAll(${q(`${clause(1, 1)} select[aria-label="Daily rate"] option`)})].map((o) => o.textContent.trim())`);
-  const asRate = await evaluate(`document.querySelector(${q(line(1))}).dataset.tip.split(':')[0]`);
+  const asRate = await evaluate(`document.querySelector(${q(line(1))}).dataset.tip.split('. ')[0]`);
   check(things.includes('Energy') && things.includes('Credits') && /per day/.test(asRate), `the Daily rate entry's dropdown names the resources: ${things.join(', ')}; ${asRate}`);
   await pick(`${clause(1, 1)} select[aria-label="Reading"]`, 'Energy');
   await sleep(60);
@@ -612,10 +612,10 @@ async function programLogic(grant) {
   check(typed === '12', `a number being typed survives the day's redraws: ${typed}`);
   await pick(`${clause(5, 1)} input`, '120');
   const sent = await evaluate(`document.querySelector(${q(line(5))}).dataset.tip`);
-  check(/^If Credits > 120:/.test(sent),`and is sent when the field is left: ${sent.split(':')[0]}`);
+  check(sent.split('. ')[0] === 'If Credits > 120', `and is sent when the field is left: ${sent}`);
   // "Up to" refuses 0 (it would mean no limit) and goes back to what it was.
   await pick(`${line(0)} input[aria-label="Up to"]`, '0');
-  const upTo = await evaluate(`[document.querySelector(${q(line(0))}).dataset.tip.split(':')[0], document.querySelector(${q(`${line(0)} input[aria-label="Up to"]`)}).value]`);
+  const upTo = await evaluate(`[document.querySelector(${q(line(0))}).dataset.tip.split('. ')[0], document.querySelector(${q(`${line(0)} input[aria-label="Up to"]`)}).value]`);
   check(upTo[0] === 'Build Battery up to 1' && upTo[1] === '1', `an up-to of 0 is refused and reverts: ${upTo.join(', field ')}`);
   // Removing an `if` leaves its body at the top level, not in the block above.
   await click(`${line(3)} button[data-tip="Remove"]`);
@@ -648,7 +648,7 @@ async function programLogic(grant) {
   await indent(3);
   const verbShape = await evaluate(`[...document.querySelectorAll('.lines li')].map((l) => l.dataset.op + (l.classList.contains('indented') ? '>' : '')).join(' ')`);
   check(verbShape === 'if act> if act>', `verb lines as written: ${verbShape}`);
-  const verbText = await evaluate(`[...document.querySelectorAll('.lines li')].map((l) => l.dataset.tip.split(':')[0]).join(' | ')`);
+  const verbText = await evaluate(`[...document.querySelectorAll('.lines li')].map((l) => l.dataset.tip.split('. ')[0]).join(' | ')`);
   check(/If Credits > -1/.test(verbText) && /Run Smelter 0/.test(verbText) && /If Free processors > -1/.test(verbText) && /Run Smelter all/.test(verbText), `verb lines read as text: ${verbText}`);
   // One processor: a day runs `run Smelter 0`, a day `run Smelter all` (one line a day).
   const ran = (i) => `/out-(ran|done)/.test(document.querySelector(${q(line(i))})?.className ?? '')`;
@@ -1379,7 +1379,7 @@ async function programsBlocks() {
   await waitFor(`/^[1-9]\\d*\\/12$/.test(${bar}?.dataset.repeat ?? '')`, 'a run of the 12x line', 8000);
   await speed(0);
   const barTitle = await evaluate(`${bar}.dataset.tip`);
-  check(/^\d+\/12 days(, \d+ failed)?$/.test(barTitle) && !(await exists('[data-testid="block-lines"] > li:last-child .rep-dot')), `a 12x line shows a bar, not dots: "${barTitle}"`);
+  check(/^\d+\/12 days(, \d+ failed)?\. .* this pass/.test(barTitle) && !(await exists('[data-testid="block-lines"] > li:last-child .rep-dot')), `a 12x line shows a bar, not dots: "${barTitle}"`);
   await partialDay();
   await click('.nav-tile[data-nav="programs"]');
 }

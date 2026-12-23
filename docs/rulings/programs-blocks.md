@@ -55,8 +55,8 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   a goal counts neither way, nor does a locked line, a false `while`'s body, or what an `if` on the
   run or timeline number skips (joined to another reading: only if the other part alone is false).
   A chain that ran a branch, `else` included, counts that branch only. A block may now loop for
-  good: accepted. *Defaults (456's staging, unanswered):* a `set pads ... up to N` that ran short
-  of N is not done, as when skipped; `run = 1 or <reading>` counts, since the reading may come
+  good: accepted. *Defaults (456's staging, unanswered):* a `set pads ... up to N` short
+  of N is not done, as when skipped (468: it fails); `run = 1 or <reading>` counts, since the reading may come
   true; a nested `while` that holds counts its body's goals; other verbs and `research cheapest`
   have no goal; an `else if` locked on its own leaves the false branches above it counting.
 - **`fund <repeatable project> up to N` (Matt, Dec 23; 466).** Players write `until done:` around a

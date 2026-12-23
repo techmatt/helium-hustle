@@ -330,7 +330,7 @@ pub(super) fn ship_cycle(
         lines.extend((0..super::days(loads, procs)).map(|_| pad_line(false).indent()));
     }
     if pads > 1 {
-        // He-3 keeps a pad: an idle pad points back (done when one carries it).
+        // He-3 keeps a pad: one switches back, an idle one first (done when one carries it).
         lines.push(act(Verb::SetPads, Some("he3"), Some(Amount::N(1))));
         for good in dearest.iter().map(String::as_str).filter(|&g| g != "he3") {
             lines.push(when(pct(good, Cmp::Gt, 99), Some(idle(Cmp::Gt, 1))));

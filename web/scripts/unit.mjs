@@ -1538,6 +1538,23 @@ edits += 4;
   edits += 9;
 }
 
+// 468: a line's last result this pass, as its row, handle, gutter and Text note say it.
+{
+  const { NOT_YET, passedText, thisPass } = await import('../src/ui/passText.ts');
+  assert.equal(
+    thisPass('failed', 'failed: you have 2 pads, and this line needs 3'),
+    'Failed this pass: you have 2 pads, and this line needs 3',
+  );
+  assert.equal(thisPass('success', 'success'), 'Done this pass');
+  assert.equal(thisPass('partial', 'partial: sold 1 of 3'), 'Done in part this pass: sold 1 of 3');
+  const row = { op: 'if' };
+  assert.equal(passedText(row, null), NOT_YET);
+  assert.equal(passedText(row, 'true'), 'Last check this pass: true');
+  assert.equal(passedText({ op: 'until_done' }, 'done'), 'Done this pass');
+  assert.equal(passedText({ op: 'until_done' }, 'false'), 'Left this pass', 'a break');
+  assert.equal(passedText({ op: 'command' }, 'jumped'), 'Skipped this pass: the program passed over it');
+}
+
 // 429: the Adversaries cards keep their places while the pointer is over the panel.
 {
   const { heldOrder } = await import('../src/ui/heldOrder.ts');

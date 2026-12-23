@@ -1,12 +1,13 @@
 // (413) A program row's grip (⠿, the drag handle) tinted by the line's last result this pass:
-// green success, amber partial or skipped, red failed, grey with none. Its hover says why.
+// green success, amber partial or skipped, red failed, grey with none. Its hover says why, as
+// (468) the whole row's, the gutter's and Text's do (`passSentence`).
 // The engine keeps the results (the view's `results`); this only words them.
 
-import type { Entry, ResultView, View } from '../engine';
+import type { Entry, ProgramView, ResultView, View } from '../engine';
 import { num } from '../format';
 import { commandName, name, shortText } from './common';
-import { skipReason } from './Gutter';
 import { tip } from './helpText';
+import { passedText, skipReason, thisPass } from './passText';
 
 /** A line's runs in words (430: one per processor each day it is lit): "sold 1 of 3",
  * "bought 2 of 5", "built 2 of 3", "ran 1 of 3". */
@@ -18,7 +19,7 @@ function runsText(v: View, e: Entry, r: ResultView): string | null {
   return `${did} ${r.ran} of ${r.count}${r.so_far ? ' so far' : ''}`;
 }
 
-/** The grip's hover: the result's kind, then why ("failed: needed 30 Regolith, had 12",
+/** The result's kind, then why ("failed: needed 30 Regolith, had 12",
  * "partial: sold 1 of 3", "partial: built 2 of 3, needed 30 Regolith, had 12"). */
 export function resultText(v: View, e: Entry, r: ResultView): string {
   const runs = runsText(v, e, r);
@@ -27,14 +28,15 @@ export function resultText(v: View, e: Entry, r: ResultView): string {
     if (r.locked) return `failed: locked (${r.locked})`;
     if (s?.cap != null) return `failed: needs more ${name(v, s.resource)} storage (it holds at most ${num(s.cap)})`;
     if (s) return `failed: ${shortText(v, s, true)}`;
-    // 416: a failed `load` line's reason ("no saved program named …").
+    // 468: the reason it failed with ("you have 2 pads, and this line needs 3").
     if (r.why) return `failed: ${r.why.replace(/\.$/, '')}`;
     return runs ? `failed: ${runs}` : "failed: couldn't run";
   }
   // 417: a `buy` that filled its resource partway ("bought 1 of 3, at cap"), or found it full.
   // 430: a partial that ran short says of what ("built 2 of 3, needed 30 Regolith, had 12").
   if (r.kind === 'partial') {
-    const short = !r.short ? '' : r.short.cap != null ? `, needs more ${name(v, r.short.resource)} storage` : `, ${shortText(v, r.short, true)}`;
+    const why = r.why ? `, ${r.why.replace(/\.$/, '')}` : '';
+    const short = !r.short ? why : r.short.cap != null ? `, needs more ${name(v, r.short.resource)} storage` : `, ${shortText(v, r.short, true)}`;
     return `partial: ${runs ?? 'part of its runs'}${r.at_cap ? ', at cap' : short}`;
   }
   if (r.kind === 'success' && r.at_cap && !r.ran) return `success: already full${r.so_far ? ' so far' : ''}`;
@@ -55,6 +57,14 @@ export function resultText(v: View, e: Entry, r: ResultView): string {
   return 'success';
 }
 
+/** (468) What this pass did at line `j` of `p`, for every hover that says it, its full stop left
+ * out: its last result and why ("Failed this pass: needed 30 Regolith, had 12"), a block
+ * line's last check, or that it hasn't run yet. */
+export function passSentence(v: View, p: ProgramView, j: number): string {
+  const r = p.results?.[j];
+  return r ? thisPass(r.kind, resultText(v, p.entries[j], r)) : passedText(p.entries[j], p.passed?.[j]);
+}
+
 /** The row's drag handle, tinted by `r` (none: its usual grey). */
 export function Grip({ v, e, r }: { v: View; e: Entry; r: ResultView | null | undefined }) {
   if (!r) {
@@ -65,7 +75,7 @@ export function Grip({ v, e, r }: { v: View; e: Entry; r: ResultView | null | un
     );
   }
   return (
-    <span class={`grip result-${r.kind}`} data-result={r.kind} {...tip(resultText(v, e, r))}>
+    <span class={`grip result-${r.kind}`} data-result={r.kind} {...tip(`${thisPass(r.kind, resultText(v, e, r))}.`)}>
       ⠿
     </span>
   );

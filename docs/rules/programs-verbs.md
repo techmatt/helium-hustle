@@ -25,7 +25,7 @@ can't act fails.
 
 | Verb | What it does |
 |---|---|
-| `set pads <good> up to N` | While fewer than N pads carry it, an idle pad (empty, another good or No cargo) switches, in pad order. Done at N; fails when none could. |
+| `set pads <good> up to N` | (468) While fewer than N pads carry it, one run switches as many others as it needs: No cargo first, then empty, then returning, then loaded, least cargo first, ties in pad order. Each switches as by hand ([shipments.md](shipments.md)): a loaded pad's cargo goes back to its good's stockpile, a returning pad keeps its timer, a paused one stays paused. Done with N or more on the good, switching none away. Fails only when N can't be reached (fewer than N pads owned, or the active quest doesn't allow the good), having switched what it can. Two lines asking for more pads than there are keep taking them from each other: the player's to fix. |
 | `run <building> <N \| all>` (`run`; amount required, 0 allowed) | Sets exactly N running, or all owned when N is more (`all`: all owned), as Set Active; `run X 0` stops them. Done when already so. Only a building with upkeep (269, [buildings.md](buildings.md)), the line refused otherwise. |
 | `set mass driver <good>` (`set_mass_driver`; a traded good) | The good the Mass Driver carries, as Set Mass Driver Good ([shipments.md](shipments.md)); done when it already carries it; fails where that action is refused (no Mass Driver owned). Locked until the Mass Driver is unlocked. |
 | `research <item>` | Buys it, as Research does; done once researched, this run or for good (458: never locked by it). `research cheapest`: the cheapest on sale ([programs-readings.md](programs-readings.md)). |
