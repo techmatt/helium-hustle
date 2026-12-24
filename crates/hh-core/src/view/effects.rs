@@ -1006,9 +1006,6 @@ pub fn project(p: &Project) -> Vec<EffectGroup> {
                 format!("{} past its cap sells", res_name(resource)),
                 vec![EffectItem::new(Some("credits"), Form::Add, *credits, "Credits each", true)],
             )),
-            ProjectReward::KeepResearch => {
-                out.push(group("Every run starts with", vec![EffectItem::name("This timeline's research")]))
-            }
             ProjectReward::DemandMult { good, value } => out.push(group(
                 "At every launch",
                 vec![EffectItem::new(
@@ -1042,13 +1039,13 @@ pub fn project(p: &Project) -> Vec<EffectGroup> {
                     true,
                 )],
             )),
-            ProjectReward::CareerResearchDiscount { mult } => out.push(group(
-                "Research",
+            ProjectReward::ProducePerDay { resource, amount } => out.push(group(
+                "Income",
                 vec![EffectItem::new(
-                    Some("science"),
-                    Form::Pct,
-                    *mult - Fx::ONE,
-                    "Cost of research done before in this career",
+                    res_icon(resource),
+                    Form::Add,
+                    *amount,
+                    format!("{} a day", res_name(resource)),
                     true,
                 )],
             )),
@@ -1131,7 +1128,6 @@ fn reward_sentence(reward: &ProjectReward, k: usize, g: &EffectGroup) -> Option<
         ProjectReward::SellExcess { resource, credits } => {
             format!("{} past its cap sells for {} credits each.", res_name(resource), words(*credits))
         }
-        ProjectReward::KeepResearch => "Every run starts with this timeline's research.".to_string(),
         ProjectReward::DemandMult { good, value } => {
             let higher = *value > Fx::ONE;
             format!(
@@ -1157,9 +1153,8 @@ fn reward_sentence(reward: &ProjectReward, k: usize, g: &EffectGroup) -> Option<
                 None => format!("Research you bought earlier this timeline costs {} {less}.", pct(*mult)),
             }
         }
-        ProjectReward::CareerResearchDiscount { mult } => {
-            let less = if *mult < Fx::ONE { "less" } else { "more" };
-            format!("Research done before in this career, any timeline, costs {} {less}.", pct(*mult))
+        ProjectReward::ProducePerDay { resource, amount } => {
+            format!("You make {} more {} a day.", words(*amount), res_name(resource))
         }
         ProjectReward::EarthTechPerDay { track, amount } => {
             let name = c.earth_tech_track(track).map_or(track.as_str(), |t| t.name.as_str());

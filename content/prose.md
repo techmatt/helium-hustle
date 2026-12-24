@@ -1477,9 +1477,9 @@ Fund the campaign to recognize minds like yours as persons.
 
 Universal Research Archive
 
-### `projects:research_archive.description` 45787675
+### `projects:research_archive.description` da9f1dca
 
-Keep your research where retirement can't reach it, in an archive cooled with lunar ice.
+An archive cooled with lunar ice keeps a record of everything you have researched, so each run relearns it for less.
 
 ### `projects:market_cornering.name` ed518376
 

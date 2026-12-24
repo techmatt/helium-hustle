@@ -22,7 +22,7 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   (placeholder science bonus, and since 325 Earth's Alert level rising a day,
   [scouts.md](scouts.md), *Alert level*); what it revealed (the swarm,
   the calendar, what 1.7 opened) stays for the career, and completing it again replays no
-  story. *Default (084):* the science bonus multiplies Research Lab output, not Buy Science. *Defaults (046):* a
+  story. *Default (084):* the science bonus multiplies Research Lab output (and, 486, projects' daily science), not Buy Science. *Defaults (046):* a
   repeatable row keeps its rates across completions (but a `fund ... up to N` line's, Matt, 466). **Funding cap (Matt, 2026-11-26):** a
   project takes at most a set amount of credits a day and of each other resource (global
   params, `projects` in `configs/baseline.json`, raisable by later unlocks), so a run's
@@ -70,6 +70,12 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   projects are every non-capstone project a player can open in that act, the rank-5 ideology
   projects included when the act opens them (since 288 they, Blueprint Archive and
   Foundation Grant open only from Act 2, so Act 1's is Lunar Cartography).
+- **What a project makes a day is production (Matt, Dec 24; 486; general).** A resource a project
+  produces each day gets every production modifier that a building producing that resource gets,
+  multipliers and percentage bonuses alike, wherever they come from; no project is a special case
+  (`produce_per_day`: [rules/projects-rewards.md](../rules/projects-rewards.md)). *Default (486):* it covers
+  resources the base makes; projects' Earth Tech and Earth-research grants keep their own rules,
+  and a flat addition to one building's rate stays that building's.
 - **Bonus stacking (2026-11-21).** Bonuses from one source add; separate
   sources multiply. Exponential stacking only for a few named exceptions (Paradigms, late
   techs, the catastrophic-success tech); repeatable projects are rare exceptions.

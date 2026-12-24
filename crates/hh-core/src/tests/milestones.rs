@@ -192,49 +192,85 @@ fn the_power_exchange_sells_energy_past_its_cap_at_the_clamp() {
     projects::mark_completed(&mut g, "power_exchange");
     economy::clamp(&r, &mut g);
     assert_eq!(g.amount("energy"), cap);
-    let paid = f("40") * f("0.1") * crate::modules::income::credit_factor(&r, &g);
+    let paid = f("40") * f("0.25") * crate::modules::income::credit_factor(&r, &g);
     assert_eq!(g.amount("credits"), credits + paid);
     // Under its name in the breakdown (`project:<id>`, view/breakdown.rs `source_label`).
     assert!(g.run.today.flows["credits"].contains_key("project:power_exchange"));
 }
 
+/// 486 (Matt, Dec 24): with the Archive a run starts without the timeline's research, and each
+/// item bought in an earlier run of the timeline shows and charges half, the Blueprint
+/// Archive's cut multiplied in on Blueprints; one never bought, or bought only in an ended
+/// timeline, is full price.
 #[test]
-fn the_research_archive_starts_each_run_with_the_timelines_research() {
-    let r = rules();
-    let mut g = r.new_game(1);
-    g.career.flags.insert(crate::modules::timeline::REVEAL_FLAG.into());
-    g.career.researched.insert("basic_blueprints".into());
-    super::support::retire(&r, &mut g);
-    assert!(!g.run.research.contains("basic_blueprints"), "retirement takes research without the Archive");
-    projects::mark_completed(&mut g, "research_archive");
-    super::support::retire(&r, &mut g);
-    assert!(g.run.research.contains("basic_blueprints"), "the Archive keeps it");
-}
-
-/// 386 (Matt, Dec 16): with the Archive built in a later timeline, research done earlier in the
-/// career shows 25% off on its card; research never done keeps its price.
-#[test]
-fn the_research_archive_takes_a_quarter_off_research_done_earlier_in_the_career() {
+fn the_research_archive_halves_research_bought_earlier_this_timeline() {
     use crate::modules::research;
     let r = rules();
     let mut g = super::logic_open(&r);
     g.career.flags.insert(crate::modules::timeline::REVEAL_FLAG.into());
     g.career.completed_quests.insert("qpower_boot_sequence".into());
-    let c = crate::content();
-    let (done, never) = (c.research_item("regolith_processing").unwrap(), c.research_item("panel_efficiency").unwrap());
-    g.career.researched.insert(done.id.clone());
-    r.advance(&mut g, 1);
-    super::reach_arrival(&r, &mut g);
-    assert_eq!(g.saga.ended, 1, "the fall: a later timeline");
-    assert!(!g.career.researched.contains(&done.id), "this timeline hasn't bought it");
-    let card = |g: &crate::GameState, id: &str| r.view(g).research.iter().find(|x| x.id == id).cloned().unwrap();
-    let full = research::full_price(&r, &g, done);
-    assert_eq!(card(&g, &done.id).cost, full, "no discount without the Archive");
     projects::mark_completed(&mut g, "research_archive");
-    let row = card(&g, &done.id);
-    assert_eq!((row.full_cost, row.cost), (full, full * f("0.75")));
-    assert_eq!(research::price(&r, &g, done), row.cost, "the card's price is what's charged");
-    assert_eq!(row.discounts.iter().map(|d| d.project).collect::<Vec<_>>(), ["Universal Research Archive"]);
-    let other = card(&g, &never.id);
-    assert!(other.discounts.is_empty() && other.cost == other.full_cost, "never done: full price");
+    projects::mark_completed(&mut g, "blueprint_archive");
+    let item = |id: &str| content().research_item(id).unwrap();
+    let blueprint = "proving_grounds_charter";
+    for id in ["regolith_processing", blueprint] {
+        g.career.researched.insert(id.into());
+    }
+    g.saga.researched_before.insert("liquid_cooling".into());
+    super::support::retire(&r, &mut g);
+    assert!(!g.run.research.contains("regolith_processing") && !g.run.research.contains(blueprint), "bought again");
+    let v = r.view(&g);
+    let card = |id: &str| v.research.iter().find(|x| x.id == id).unwrap();
+    let cases: [(&str, &str, &[&str]); 4] = [
+        ("regolith_processing", "0.5", &["Universal Research Archive"]),
+        (blueprint, "0.4", &["Blueprint Archive", "Universal Research Archive"]),
+        ("panel_efficiency", "1", &[]),
+        ("liquid_cooling", "1", &[]),
+    ];
+    for (id, mult, by) in cases {
+        let (row, full) = (card(id), research::full_price(&r, &g, item(id)));
+        assert_eq!((row.full_cost, row.cost), (full, full * f(mult)), "{id}");
+        assert_eq!(research::price(&r, &g, item(id)), row.cost, "{id}: the card's price is what's charged");
+        assert_eq!(row.discounts.iter().map(|d| d.project).collect::<Vec<_>>(), by, "{id}");
+    }
+    // What a purchase takes.
+    g.run.enabled_panels.insert(research::RESEARCH_PANEL.into());
+    g.run.events.insert("research_lab_built".into(), 0);
+    set(&mut g, "science", "1000");
+    research::buy(&r, &mut g, "regolith_processing").unwrap();
+    assert_eq!(g.amount("science"), f("1000") - item("regolith_processing").cost * f("0.5"));
+}
+
+/// 486 (Matt, Dec 24): the Archive's science a day is its own line in the breakdown, from the
+/// day after its completion and in later runs, and a science modifier raises it by the factor it
+/// raises a Research Lab's by.
+#[test]
+fn the_research_archives_daily_science_takes_a_labs_multipliers() {
+    let r = rules();
+    let mut g = r.new_game(1);
+    g.career.flags.insert(crate::modules::timeline::REVEAL_FLAG.into());
+    let made = |g: &crate::GameState, src: &str| {
+        g.run.today.flows.get("science").and_then(|m| m.get(src)).map_or(Fx::ZERO, |x| x.produced)
+    };
+    let a_day = |g: &mut crate::GameState| {
+        for res in ["energy", "circuits"] {
+            set(g, res, "50");
+        }
+        g.run.buildings.insert("research_lab".into(), crate::state::Holding::starting(2));
+        r.advance(g, 1);
+        (made(g, "project:research_archive"), made(g, "building:research_lab"))
+    };
+    assert_eq!(a_day(&mut g), (Fx::ZERO, f("2")), "nothing before it is built");
+    projects::mark_completed(&mut g, "research_archive");
+    assert_eq!(a_day(&mut g), (f("2"), f("2")));
+    let v = r.view(&g);
+    let science = v.breakdown.iter().find(|b| b.resource == "science").unwrap();
+    assert!(science.rows.iter().any(|x| x.label == "Universal Research Archive" && x.produced == f("2")));
+    // The Telescope's ×1.1.
+    projects::mark_completed(&mut g, "deep_space_telescope");
+    assert_eq!(modifier(&r, &g, "science_output_mult"), f("1.1"));
+    assert_eq!(a_day(&mut g), (f("2.2"), f("2.2")));
+    super::support::retire(&r, &mut g);
+    assert_eq!(made(&g, "project:research_archive"), Fx::ZERO, "none in the gap");
+    assert_eq!(a_day(&mut g), (f("2.2"), f("2.2")), "and in the next run");
 }

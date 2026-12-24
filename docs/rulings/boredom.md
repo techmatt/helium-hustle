@@ -81,7 +81,7 @@ tags, boredom tool, per-rank effects and milestones as built, generated from con
   gives Insight" row still applies); the
   lever is the **Abstract Theorems**, research tiers Class D, C, B, A and S only (Matt,
   #13560: S*, S** and S*** and their costs are an Act 3+ question), re-bought each run like
-  all research (the Universal Research Archive's keep applies to them too): Class D shows once
+  all research (at half price from a later run of the timeline with the Universal Research Archive, 486): Class D shows once
   Thought Experiments is bought, each later tier once the one before is bought; each
   scales the yearly escalation's excess over ×1 (Matt, #13567: ×0.8 a tier, the targets
   binding, not the prompt's "roughly halved" illustration), never reaching flat, and since
@@ -127,11 +127,11 @@ tags, boredom tool, per-rank effects and milestones as built, generated from con
   timeline project (opens at best rank 5 this timeline, funds at floor(5/2) = 2; Matt, 288:
   the three open together from Act 2's first run, none in Act 1): Humanist
   the AI Consciousness Act, Nationalist one selling excess power (the Power Export Treaty:
-  energy past the cap at the day's end sells at a modest rate, no boredom, well below Sell
-  Cloud Compute's per energy), Rationalist the Universal Research Archive (each run starts
-  owning the timeline's research, Matt's answer to 283's question 1; Matt, Dec 16, 386: while it stands any research done at
-  any point in the career, any timeline, costs 25% less, for the late-game boredom-reduction
-  talents; the discount shows where research prices do). Rank 10: a strong passive while the current rank is at least 10
+  energy past the cap at the day's end sells at a modest rate, 0.25 credits (Matt, Dec 24; 486), no
+  boredom, well below Sell Cloud Compute's per energy before that command's Act 2 fade), Rationalist the Universal Research Archive (Matt, Dec 24; 486,
+  replacing 283's keep and 386's career discount: research bought in an earlier run of the timeline costs
+  50% less, any category, and it makes 2 science a day; runs buy their research again, and
+  research known only from past timelines gets nothing; the discount shows where research prices do). Rank 10: a strong passive while the current rank is at least 10
   ([tables/ideology.md](../tables/ideology.md)).
   Ranks 15 and 20 have nothing in Act 2 (Matt, 2026-12-08): their slots read "Requires Act 3",
   reached or not (display only; the ranks stay reachable). The rank-5 "major effects" are gone (Humanist's

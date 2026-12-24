@@ -30,7 +30,7 @@ its keys while on (which and how much: [../tables/ideology.md](../tables/ideolog
 | `earth_production_mult` | Earth Tech (Total Mobilization, Industry's track passive), shipments ([production.md](production.md)), Cortex, the Nationalist rank-10 passive ([ideology.md](ideology.md)) | Earth's warship points a year |
 | `earth_concern_growth_mult`, `intel_growth_mult` | Cortex talents; Earth Tech (Society's and Fringe's track passives) | The alert level's and the swarm's intel growth ([scouts.md](scouts.md)) |
 | `warship_strength_mult` | Earth Tech (Aerospace's track passive) | human ships' hull and fire |
-| `science_output_mult` | Deep Space Telescope (global), Cortex, Earth Tech (Creative Frenzy, Fringe R9) | Research Lab output |
+| `science_output_mult` | Deep Space Telescope (global), Cortex, Earth Tech (Creative Frenzy, Fringe R9) | Research Lab output, and so a project's daily science |
 | `nationalist_growth_mult` | Cortex | a Fund Nationalist's push to its own axis |
 | `ideology_half_life_mult` | 2.b Friends Everywhere (Act 2 side quest) | the retirement gap's ideology half-life ([ideology.md](ideology.md)) |
 | `insight_yield_mult` | Humanist ranks; Cortex talents; Artificial Cognition and the AI Consciousness Act (global) | Insight made ([cortex.md](cortex.md)) |
@@ -42,7 +42,10 @@ its keys while on (which and how much: [../tables/ideology.md](../tables/ideolog
 
 A building lists the keys that multiply its output (`output_modifiers`), and may list keys
 that multiply its price (`cost_modifiers`); a resource the keys that multiply every
-building's output of it (its own `output_modifiers`); a command its `scale_modifier` and its
+building's output of it (its own `output_modifiers`). What a completed project makes a day
+(`produce_per_day`) takes the same keys as a building making that resource, both kinds (Matt, Dec 24;
+486; [projects-rewards.md](projects-rewards.md)). A science building's `ideology` tag cuts its price only, so no
+rank multiplies either. A command lists its `scale_modifier` and its
 `factors`. Other keys are read in `modules/`, by name or through a const, so a grep misses some
 readers: the `keys` list of `hh-sim effect-rows` ([effect-audit.md](../effect-audit.md)) has them all. An achievement row's, a wave achievement's and a `forever` project's rewards apply from the moment they are
 earned (a row: once it pays) and in every later run, across timelines; global (`timeline`) ones for the rest of

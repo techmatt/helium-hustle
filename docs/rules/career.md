@@ -88,8 +88,7 @@ retirement brings the AI back online at once, nothing decays and the calendar ho
 7. Each seen event's unlocks are reapplied (panels, buildings, projects, side quest 2.a's 50
    science; [events.md](events.md)).
 8. Live `starting_research` project rewards' items counted as bought
-   (`projects::grant_starting_research`), then the timeline's research while a
-   `keep_research` reward holds ([research.md](research.md)).
+   (`projects::grant_starting_research`; [research.md](research.md)).
 9. Derived resources and pads refreshed (processors from Data Centers, a pad per Launch Pad).
 10. Empty programs, one processor on Program A (`start_processors`) and the rest free
     (436, [programs.md](programs.md)), in every new run: a retirement by hand, forced or by

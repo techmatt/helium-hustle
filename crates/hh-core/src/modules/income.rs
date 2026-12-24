@@ -12,7 +12,7 @@ pub fn credit_factor(r: &Rules, g: &GameState) -> Fx {
     super::timeline::credit_mult(r, g) * crate::modifiers::modifier(r, g, "credit_income_mult")
 }
 
-/// The production path for buildings, commands and launches, into
+/// The production path for buildings, projects, commands and launches, into
 /// [`GameState::produce`] (a one-off grant such as a Cortex talent's is added to the stock,
 /// [`GameState::add`], and is no production). Credits earned also size the speculators' waves
 /// (`speculators::earned`); science first passes Earth Tech's funnel

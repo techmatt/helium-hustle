@@ -59,7 +59,7 @@ export function Research({ s }: { s: Store }) {
 }
 
 /** A discounted price's full price struck through, with each project's cut on hover (386: the
- * Universal Research Archive's 25% off research done before in the career). Nothing when the
+ * Universal Research Archive's cut on research bought earlier this timeline). Nothing when the
  * price has no discount. */
 function DiscountedFrom({ r }: { r: ResearchView }) {
   if (r.discounts.length === 0) return null;

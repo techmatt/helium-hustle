@@ -37,12 +37,10 @@ falls back) can't be bought until it holds again.
 **Price** in science (research's only cost): `cost` × the Cortex's `research_cost_mult`, and × `research_repeat_cost_mult` for an
 item bought in an ended timeline ([cortex.md](cortex.md), *Effects*); an item tagged to an
 `ideology` axis is ÷ that axis's modifier, rounded to whole units (361: the Abstract Theorems, Rationalist). If the item was bought
-in an earlier run, each live `research_discount` project reward whose
+in an earlier run of this timeline (`career.researched`), each live `research_discount` project reward whose
 `category` is null or the item's multiplies the price by its `mult`, in content order
-([projects-rewards.md](projects-rewards.md); the Blueprint Archive's, Blueprints only); if it was bought in
-any run of the career (this timeline's or an ended one's, `saga.researched_before`), each
-live `career_research_discount` (386: the Universal Research Archive's) multiplies it by its
-`mult` too. Each product is floored once (the [rounding rule](numbers.md#rounding)). The
+([projects-rewards.md](projects-rewards.md); the Blueprint Archive's, Blueprints only, and the Universal
+Research Archive's, any category). Research known only from an ended timeline gets neither. Each product is floored once (the [rounding rule](numbers.md#rounding)). The
 Research card shows the price before these discounts struck through, its cut on hover.
 
 **Buying** checks, in order: the `research` panel is enabled this run (quest 1.1 First Light's completion opens
@@ -54,8 +52,6 @@ research count rises by one (folded into the career's lifetime total at retireme
 the career log records it. A new run starts with no research, but for items a live
 `starting_research` project reward names (the Blueprint Archive: both Blueprints and Propellant Synthesis), which
 count as bought from day 0 of every run while the project counts as completed ([projects-rewards.md](projects-rewards.md)).
-While a live `keep_research` reward holds (283: the Universal Research Archive), a run also starts
-owning every item the career bought this timeline (`career.researched`).
 
 **Effects** (`effect` on the row), each live while the item is bought this run:
 

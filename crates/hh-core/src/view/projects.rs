@@ -272,9 +272,6 @@ fn reward_text_of(p: &Project, times: u32) -> Vec<String> {
                 name(resource),
                 two_places(*credits)
             ),
-            ProjectReward::KeepResearch => {
-                "Every run starts owning all the research bought earlier this timeline".to_string()
-            }
             ProjectReward::DemandMult { good, value } => {
                 format!("{} demand ×{} at every launch", name(good), two_places(*value))
             }
@@ -293,8 +290,8 @@ fn reward_text_of(p: &Project, times: u32) -> Vec<String> {
                 Some(cat) => format!("{cat} research bought in an earlier run costs ×{}", two_places(*mult)),
                 None => format!("Research bought in an earlier run costs ×{}", two_places(*mult)),
             },
-            ProjectReward::CareerResearchDiscount { mult } => {
-                format!("Research done before in this career, any timeline, costs ×{}", two_places(*mult))
+            ProjectReward::ProducePerDay { resource, amount } => {
+                format!("+{} {} a day", two_places(all(*amount)), name(resource))
             }
         })
         .collect();

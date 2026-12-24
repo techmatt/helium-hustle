@@ -333,9 +333,8 @@ fn project_reward(r: &ProjectReward) -> Vec<Row> {
                 .span(Fx::ZERO, *credits)
                 .unit("yield")]
         }
-        ProjectReward::KeepResearch => vec![row("run start: this timeline's research", "flag")],
-        ProjectReward::CareerResearchDiscount { mult } => {
-            vec![row("research done before in this career: cost", "mult").value(*mult).unit("cost")]
+        ProjectReward::ProducePerDay { resource, amount } => {
+            vec![row(format!("{} a day", res(resource)), "add").value(*amount).unit("yield")]
         }
     }
 }

@@ -27,7 +27,7 @@ boredom's tagged buildings [boredom.md](boredom.md). The rules: [../rules/buildi
   resource's cap does the rest, as for the Fusion Plant's 200. Their other costs and every
   other building stay as they were; Act 1 included.
 - **Proving Grounds' price growth (Matt, Dec 5; 269).** ×1.1 a copy (was flat); land stays
-  its main cost (Matt, Dec 8; 299: 8 land, was 4 since 277, and 600 credits; land should
+  its main cost (Matt, Dec 24; 486: 6 land, was 8 since 299, and 600 credits; land should
   limit how many you build).
 - **The building growth cut (Matt, Dec 5; 269; research since Dec 13, 350).** Modular
   Construction, research of 1000 science (*Blueprints*, per run as all research; an Act 3 row

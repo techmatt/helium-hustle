@@ -257,7 +257,8 @@ pub fn output_factor(g: &GameState, resource: &str) -> Fx {
 /// Grid disruption's drain of `made`, energy the buildings just made: its share of it, up
 /// to the energy there (307). Called twice a day (377: every energy source, not only Solar
 /// Panels): on the upkeep-free buildings' energy before programs and upkeep, and on the
-/// upkeep-paying buildings' energy once they have run.
+/// upkeep-paying buildings' energy once they have run; also on what a project makes a day
+/// (`projects::day`, 486), should one make energy.
 pub fn drain(g: &mut GameState, made: Fx) {
     let share = effect(g, GRID_DISRUPTION).min(Fx::ONE);
     if share <= Fx::ZERO || made <= Fx::ZERO {

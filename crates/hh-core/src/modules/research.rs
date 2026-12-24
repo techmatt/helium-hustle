@@ -186,28 +186,21 @@ pub fn full_price(r: &Rules, g: &GameState, item: &Research) -> Fx {
     }
 }
 
-/// Bought in some run of this career: this timeline's (`career.researched`) or an ended
-/// one's (`saga.researched_before`).
-pub fn bought_in_career(g: &GameState, item: &Research) -> bool {
-    g.career.researched.contains(&item.id) || g.saga.researched_before.contains(&item.id)
-}
-
 /// The live project rewards that discount `item` now, each with its project and multiplier,
-/// in content order (the order [`price`] applies them in): a `research_discount` (its
-/// category, if it names one, the item's) if bought in an earlier run of this timeline; a
-/// `career_research_discount` (386: the Universal Research Archive) if bought in any run of
-/// the career ([`bought_in_career`]).
+/// in content order (the order [`price`] applies them in): each `research_discount` whose
+/// category, if it names one, is the item's, if the item was bought in an earlier run of this
+/// timeline (`career.researched`).
 pub fn discounts(g: &GameState, item: &Research) -> Vec<(&'static crate::content::Project, Fx)> {
-    let this_timeline = g.career.researched.contains(&item.id);
-    let career = bought_in_career(g, item);
+    if !g.career.researched.contains(&item.id) {
+        return Vec::new();
+    }
     super::projects::live_rewards_of(g)
         .filter_map(|(p, reward)| match reward {
             ProjectReward::ResearchDiscount { mult, category }
-                if this_timeline && category.as_ref().is_none_or(|cat| *cat == item.category) =>
+                if category.as_ref().is_none_or(|cat| *cat == item.category) =>
             {
                 Some((p, *mult))
             }
-            ProjectReward::CareerResearchDiscount { mult } if career => Some((p, *mult)),
             _ => None,
         })
         .collect()

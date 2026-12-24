@@ -210,7 +210,7 @@ fn locked_projects_show_their_condition_and_rewards() {
     assert_eq!(*sd.days_to_done, None, "no rate set");
     assert_eq!(
         crate::view::reward_text(crate::content::content().project("power_exchange").unwrap()),
-        vec!["Energy made past its cap sells at the day's end for 0.1 credits each".to_string()]
+        vec!["Energy made past its cap sells at the day's end for 0.25 credits each".to_string()]
     );
     assert_eq!(
         *find("power_exchange").unlock_text,

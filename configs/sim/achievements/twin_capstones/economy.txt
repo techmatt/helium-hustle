@@ -1,9 +1,9 @@
 # Economy (Program A, one processor): 328's shipped set's power, mining chain and He-3 pad,
 # then Earth Tech first. Proving Grounds (2 Earth Tech a day for 3 energy) are the cheapest
-# Earth Tech there is, so every run builds GROUNDS_MAX of them. Not more: each takes 8 land,
+# Earth Tech there is, so every run builds GROUNDS_MAX of them. Not more: each takes 6 land,
 # and past ~120 land owned ATLAS notices the run; his Grid disruption then takes a share of the
 # panels' energy that grows with land. Read when each made 1 a day (481
-# made it 2), 6 made ~13,500 Earth Tech a run, 7 and 20 less. Past FUNNEL_FROM run days all science goes to Earth too.
+# made it 2) and took 8 land, 6 made ~13,500 Earth Tech a run, 7 and 20 less. Past FUNNEL_FROM run days all science goes to Earth too.
 GROUNDS_MAX = 6
 FUNNEL_FROM = 600
 

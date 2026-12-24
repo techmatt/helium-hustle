@@ -1,6 +1,6 @@
 [
   {"id": "research.intro", "place": "Research panel, header, after the title, while no completed project keeps research", "text": "Spend science on blueprints and methods; research resets each run."},
-  {"id": "research.intro_kept", "place": "Research panel, header, after the title, in place of the line above once a completed project keeps research across runs ({projects}: its name, or both names joined with 'and')", "text": "Spend science on blueprints and methods; {projects} will preserve research between runs this timeline.", "vars": ["projects"]},
+  {"id": "research.intro_kept", "place": "Research panel, header, after the title, in place of the line above once a completed project keeps research across runs ({projects}: its name, or the names joined with 'and')", "text": "Spend science on blueprints and methods; {projects} will preserve research between runs this timeline.", "vars": ["projects"]},
   {"id": "research.empty", "place": "Research panel, with nothing shown", "text": "You have nothing to research yet."},
   {"id": "research.fast_cheat", "place": "Research panel, on the Accelerated Scheduling card while Cheats' All speeds shows 50x and 200x and the card is not bought", "text": "Cheats are showing 50x and 200x for now. You have not researched this yet."},
   {"id": "commands.intro", "place": "Commands panel, header, after the title", "text": "Add steps to Program {program}. A program runs one step a day, once for each processor on it.", "vars": ["program"]},

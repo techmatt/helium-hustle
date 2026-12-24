@@ -1725,7 +1725,7 @@ export interface View {
   markets: MarketView[];
   research: ResearchView[];
   /** (429) The completed projects that keep research across runs, as one phrase ("Blueprint
-   * Archive and Universal Research Archive"), for the Research header; null with none. */
+   * Archive"), for the Research header; null with none. */
   research_kept_by: string | null;
   ideology: AxisView[];
   projects: ProjectView[];

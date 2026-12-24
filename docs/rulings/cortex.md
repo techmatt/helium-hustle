@@ -119,7 +119,7 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
     picks are split sockets; no scrolling.
   - *(defaults, 266)* "Gathering" is buildings' output of Regolith, Ice and
     Helium-3 (449; the talent over all six basic goods went in 455); "Science gain" is Research Lab output's
-    multiplier. A contribution talent divides the project's cost in that resource. Introspect's
+    multiplier (projects' daily science too, 486). A contribution talent divides the project's cost in that resource. Introspect's
     +25% is the Insight yield multiplier; a command's extra output (Deep Sleep's Insight,
     Introspect's Science) is added after it. Ideology decaying slower across a retirement cuts
     the daily loss. Epiphany boosts buildings' production (every resource but Energy and

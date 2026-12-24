@@ -178,7 +178,7 @@ const INDUSTRY_FROM: i64 = 2;
 /// Credits an Insight is worth to the rank-5 project test (strategy, 291): unpriced, as
 /// a resource no command buys is ([`UNPRICED`]).
 const INSIGHT_VALUE: i64 = UNPRICED;
-/// The fewest run days `keep_research`'s worth is spread over (strategy, 291): early in a
+/// The fewest run days a `research_discount`'s worth is spread over (strategy, 291): early in a
 /// run, the research done so far over a few days would read as a fortune a day; about half
 /// an Act 2 run (1,000-1,500 days in the reads).
 const RUN_DAYS_FLOOR: i64 = 600;

@@ -1013,9 +1013,11 @@ pub(super) fn steps_a_day(v: &View, id: &str) -> Fx {
 /// - Insight yield ×m: the Insight made a day × (m − 1), at [`INSIGHT_VALUE`].
 /// - A command's extra costs, and a change to its boredom: its steps a day at buy prices and
 ///   at [`boredom_price`].
-/// - `keep_research`: the science of the research done this run, priced as a cost's science
-///   is (a share of its buy price once a lab makes it), over the
-///   run's days so far (at least [`RUN_DAYS_FLOOR`]): what each later run would re-buy.
+/// - `research_discount`: the science of the research done this run it covers (none kept for
+///   good) × its cut, priced as a cost's science is ([`made_price`]), over the run's days so
+///   far (at least [`RUN_DAYS_FLOOR`]): about what each later run would save (the
+///   Blueprint Archive's three, free in later runs, are counted: 105 science).
+/// - `produce_per_day`: its amount before modifiers, at [`made_price`].
 pub(super) fn reward_gain(v: &View, reward: &ProjectReward) -> Fx {
     let per_day = |res: &str| v.resources.iter().find(|x| x.id == res);
     match reward {
@@ -1035,18 +1037,26 @@ pub(super) fn reward_gain(v: &View, reward: &ProjectReward) -> Fx {
             let price = boredom_price(v);
             command_boredom.iter().fold(Fx::ZERO, |a, (c, x)| a - steps_a_day(v, c) * *x * price)
         }
-        ProjectReward::KeepResearch => {
-            // Science priced as the project's own science cost is ([`Generalist::worth`]'s
-            // way: a share of its buy price once a lab makes it).
-            let science = v.research.iter().filter(|r| r.done).fold(Fx::ZERO, |a, r| a + r.cost);
-            let price = if owns_maker(v, "science") {
-                unit_price("science").mul_int(MADE_SHARE) / Fx::from_int(100)
-            } else {
-                unit_price("science")
-            };
-            science * price / Fx::from_int((v.day as i64).max(RUN_DAYS_FLOOR))
+        ProjectReward::ResearchDiscount { mult, category } => {
+            let science = v
+                .research
+                .iter()
+                .filter(|r| r.done && r.keep.is_none() && category.as_ref().is_none_or(|c| *c == r.category))
+                .fold(Fx::ZERO, |a, r| a + r.cost);
+            science * (Fx::ONE - *mult) * made_price(v, "science") / Fx::from_int((v.day as i64).max(RUN_DAYS_FLOOR))
         }
+        ProjectReward::ProducePerDay { resource, amount } => *amount * made_price(v, resource),
         _ => Fx::ZERO,
+    }
+}
+
+/// `res`'s price as a project's cost of it is counted ([`Generalist::rank_project`]): its buy
+/// price, or [`MADE_SHARE`] of it once a building makes it.
+fn made_price(v: &View, res: &str) -> Fx {
+    if owns_maker(v, res) {
+        unit_price(res).mul_int(MADE_SHARE) / Fx::from_int(100)
+    } else {
+        unit_price(res)
     }
 }
 

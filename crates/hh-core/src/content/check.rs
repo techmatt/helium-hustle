@@ -350,10 +350,21 @@ impl Content {
                             && category.as_ref().is_none_or(|c| self.research.iter().any(|x| x.category == *c)),
                         format!("{w}: research_discount mult outside (0, 1] or unknown category"),
                     ),
-                    ProjectReward::CareerResearchDiscount { mult } => need(
-                        *mult > Fx::ZERO && *mult <= Fx::ONE,
-                        format!("{w}: career_research_discount mult outside (0, 1]"),
-                    ),
+                    ProjectReward::ProducePerDay { resource, amount } => {
+                        // `economy::as_produced` reads the first maker's modifiers, so all
+                        // makers must share them.
+                        let mut makers = self.buildings.iter().filter(|b| b.produces.contains_key(resource));
+                        let first = makers.next();
+                        let alike = first.is_some_and(|a| {
+                            makers.all(|b| b.category == a.category && b.output_modifiers == a.output_modifiers)
+                        });
+                        need(
+                            alike && *amount > Fx::ZERO,
+                            format!(
+                                "{w}: produce_per_day needs a positive amount of a resource buildings make, all with the same category and output_modifiers"
+                            ),
+                        )
+                    }
                     ProjectReward::EarthTechPerDay { track, amount } => need(
                         self.earth_tech_track(track).is_some() && *amount > Fx::ZERO,
                         format!("{w}: earth_tech_per_day needs a known track and a positive amount"),

@@ -1024,14 +1024,12 @@ pub enum ProjectReward {
         resource: String,
         credits: Fx,
     },
-    /// While completed, each run starts owning every research the career bought this
-    /// timeline (283: the Universal Research Archive).
-    KeepResearch,
-    /// While completed, research bought at any point in the career (any run of this timeline
-    /// or of an ended one, `research::bought_in_career`) costs this much of its price (Matt,
-    /// Dec 16; 386: the Universal Research Archive).
-    CareerResearchDiscount {
-        mult: Fx,
+    /// `amount` of `resource` made each day of a run while completed, times every multiplier
+    /// a building making it takes (Matt, Dec 24; 486: the Universal Research Archive's
+    /// science; `economy::as_produced`).
+    ProducePerDay {
+        resource: String,
+        amount: Fx,
     },
 }
 

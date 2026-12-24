@@ -58,7 +58,7 @@ intervals), so a type never overlaps itself; two types can.
 - *Grid disruption* takes its share of every energy building's output, each time up to the
   energy there: after the upkeep-free buildings produce (step 5), before programs and upkeep
   pay; and after the buildings that take upkeep run (Fuel Cells, Fusion Plants), of the energy
-  they made. Only what it takes counts (source `atlas`), never a shortfall.
+  they made (and of any a project makes a day; none does yet). Only what it takes counts (source `atlas`), never a shortfall.
 - *Lunar fracking*: every building's regolith production × (1 − its share), one of the
   resource's output factors ([economy.md](economy.md), *Daily resolution*). Upkeep and bought
   regolith are untouched.

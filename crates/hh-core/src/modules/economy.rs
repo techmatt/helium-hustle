@@ -346,6 +346,18 @@ fn resource_factor_in(m: &mut Memo, resource: &str) -> Fx {
     res.output_modifiers.iter().fold(atlas, |f, k| f * m.get(k))
 }
 
+/// `amount` of `resource` made in a day by something other than a building (a completed
+/// project's `produce_per_day`), times every multiplier a building making it takes: that
+/// building's output factor (its modifiers and overclocks) and the resource's own. Every
+/// building making such a resource has the same ones (`content/check.rs`); flat additions to a
+/// building's rate and `building_scale`s are that building's alone.
+pub fn as_produced(r: &Rules, g: &GameState, resource: &str, amount: Fx) -> Fx {
+    let mut m = Memo::new(r, g);
+    let maker = content().buildings.iter().find(|b| b.produces.contains_key(resource));
+    let f = maker.map_or(Fx::ONE, |b| output_factor_in(&mut m, b));
+    amount * f * resource_factor_in(&mut m, resource)
+}
+
 /// The multiplier on building upkeep of `resource`: `building_upkeep_mult`, and for Energy
 /// the talents' `building_energy_upkeep_mult` too.
 pub fn upkeep_factor(r: &Rules, g: &GameState, resource: &str) -> Fx {

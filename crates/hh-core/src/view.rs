@@ -862,8 +862,8 @@ pub struct View {
     pub markets: Vec<MarketView>,
     pub research: Vec<ResearchView>,
     /// (429) The completed projects that keep research across runs, named in one phrase
-    /// ("Blueprint Archive and Universal Research Archive") for the Research header; `None`
-    /// with none (`projects::research_keepers`).
+    /// ("Blueprint Archive") for the Research header; `None` with none
+    /// (`projects::research_keepers`).
     pub research_kept_by: Option<String>,
     pub ideology: Vec<AxisView>,
     pub projects: Vec<ProjectView>,

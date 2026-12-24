@@ -737,20 +737,30 @@ pub fn sell_excess(g: &GameState) -> Vec<(&'static str, &'static str, Fx)> {
     out
 }
 
-/// A completed project's `keep_research` holds (283): each run starts owning every research
-/// the career bought this timeline.
-pub fn keeps_research(g: &GameState) -> bool {
-    live_rewards(g).any(|r| matches!(r, ProjectReward::KeepResearch))
+/// What completed projects make this day (486, `produce_per_day`), each its amount times its
+/// completions through a building's multipliers (`economy::as_produced`), as production under
+/// the project's name (`project:<id>`). Energy passes ATLAS's Grid disruption as buildings'
+/// does. After the buildings, so from the day after the completion; a retirement's gap plays no
+/// days.
+pub fn day(r: &Rules, g: &mut GameState) {
+    for (p, n) in completed_in_order(g) {
+        for reward in &p.rewards {
+            let ProjectReward::ProducePerDay { resource, amount } = reward else { continue };
+            let made = super::economy::as_produced(r, g, resource, amount.mul_int(i64::from(n)));
+            super::income::produce(r, g, &format!("project:{}", p.id), resource, made);
+            if resource == ENERGY {
+                super::atlas::drain(g, made);
+            }
+        }
+    }
 }
 
-/// The completed projects whose reward keeps research across runs, in content order, each
-/// once (429: the Research header names them): `keep_research` (all of the timeline's) or
-/// `starting_research` (the items it lists).
+/// The completed projects whose reward keeps research across runs (`starting_research`), in
+/// content order, each once (429: the Research header names them).
 pub fn research_keepers(g: &GameState) -> Vec<&'static Project> {
     let mut out: Vec<&'static Project> = Vec::new();
     for (p, r) in live_rewards_of(g) {
-        let keeps = matches!(r, ProjectReward::KeepResearch | ProjectReward::StartingResearch { .. });
-        if keeps && !out.iter().any(|x| x.id == p.id) {
+        if matches!(r, ProjectReward::StartingResearch { .. }) && !out.iter().any(|x| x.id == p.id) {
             out.push(p);
         }
     }

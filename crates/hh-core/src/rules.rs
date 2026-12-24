@@ -110,6 +110,7 @@ impl Rules {
         crate::modules::atlas::drain(g, free_energy);
         programs::run(self, g);
         economy::resolve(self, g, free_energy);
+        projects::day(self, g);
         cortex::day(self, g);
         achievements::day(self, g);
         projects::drain(self, g);

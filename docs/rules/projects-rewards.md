@@ -9,7 +9,7 @@ split from it in 440. What each row gives: [projects-rows.md](projects-rows.md).
 least once in its scope (`timeline`: every later run of the timeline), and only then: a project's effects never outlive its completion, so after a
 timeline's end a global project is offered again and re-funding it brings them back. A repeatable row's numeric rewards stack per completion, adding (the
 bonus-stacking ruling): `n` completions of a ×`v` multiplier give `1 + (v − 1) × n` (floored
-at 0), and `n` times each starting building; the two Earth Tech amounts and `focus_add` `n` times theirs; the others live once:
+at 0), and `n` times each starting building; the two Earth Tech amounts, `focus_add` and `produce_per_day` `n` times theirs; the others live once:
 
 - `starting_buildings`: free bonus buildings at the start of every run, free extras (Matt,
   130): owned and running, so every building count (quest conditions, research shown at a
@@ -36,14 +36,19 @@ at 0), and `n` times each starting building; the two Earth Tech amounts and `foc
 - (283) `command_costs`: each execution of `command` also costs `costs` while completed,
   added before the command's factors ([commands.md](commands.md)); `sell_excess`: at the
   day's clamp, `resource` past its cap sells for `credits` each, paid as income (the credit
-  factors as any credit, and counting toward the speculators' waves, [economy.md](economy.md)); `keep_research`: each run
-  starts owning every research the career bought this timeline (`career.researched`,
-  [research.md](research.md)).
+  factors as any credit, and counting toward the speculators' waves, [economy.md](economy.md)).
 - `research_discount`: research bought in an earlier run of this timeline (`career.researched`) costs `mult` of its
   price, only research of `category` (a research row's) when it names one, any when null
   ([research.md](research.md)).
-- (386) `career_research_discount`: research bought in any run of the career, any timeline
-  (`saga.researched_before` too), costs `mult` of its price ([research.md](research.md)).
+- (486) `produce_per_day`: `amount` × completions of `resource` made each day of a run, after the
+  buildings (so from the day after the completion, and none in a retirement's gap), under the
+  project's name in the breakdown. **What a project makes a day takes every multiplier a building
+  making that resource takes** (Matt, Dec 24): the building's `output_modifiers` and its category's
+  overclock, the resource's own `output_modifiers`, ATLAS's Lunar fracking and Grid disruption, and
+  what all production passes (the credit factors, Earth Tech's funnel); not a flat addition to a
+  building's rate or a `building_scale`, which are that building's alone (`economy::as_produced`).
+  The resource must be one buildings make, every maker with the same category and modifiers (a
+  content check).
 - (271) `demand_mult`: `good`'s demand at launch × `value` ([shipments.md](shipments.md));
   `demand_nudge`: `amount` added to every good's demand level a day, up to 1 ([demand.md](demand.md));
   `starting_resources`: `resources` added at every run's start ([career.md](career.md)).

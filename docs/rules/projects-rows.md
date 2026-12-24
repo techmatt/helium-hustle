@@ -35,8 +35,9 @@ an earlier run cost 20% less while it counts as completed ([research.md](researc
 Foundation Grant gives 3 Solar Panels, 2 Excavators, 1 Smelter and 1 Launch Pad at each run's
 start (Matt, Dec 18; 401: it gets the base started); the
 Universal Research Archive
-keeps the timeline's research (`keep_research`) and takes 25% off research done before in
-the career, any timeline (`career_research_discount`, for the late-game boredom talents).
+(486) makes research bought in an earlier run of the timeline cost half, any category
+(`research_discount` with no category, multiplying with the Blueprint Archive's), and makes 2 science
+a day (`produce_per_day`).
 Some projects cost **energy** (300, Matt's), so making more power than you use is worth
 something. Funded at the caps, a project takes the longest of its costs over their caps, in days.
 

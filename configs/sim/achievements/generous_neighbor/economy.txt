@@ -2,7 +2,7 @@
 # Grounds. ATLAS notices a run once its land owned (free land plus built-on land) passes 120,
 # and his price grows with land from 90 to 300 (477): 1 to 8 Insight a day, asked every six
 # months for the land owned then, so land is what makes Generous Neighbor possible.
-# Proving Grounds would add land too (8 each) but cost 3 energy a day, which is Introspect's.
+# Proving Grounds would add land too (6 each) but cost 3 energy a day, which is Introspect's.
 # Without the SPARE_LAND purchases the run's land stays under 120 and ATLAS never notices it.
 SPARE_LAND = 100
 LAND_FLOOR = 5000

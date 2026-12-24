@@ -10,7 +10,8 @@ rules (docs/rulings/sim.md); each knob in one line: [rulings/sim-knobs.md](rulin
   it pays: the rest of its cost at buy prices (a quarter of that for a resource it makes) over
   its rewards' worth a day (`reward_gain`: energy the cap throws away × the sale price;
   Insight a day × 0.25 at 20 credits, less Introspect's circuits, plus its boredom relief at
-  the boredom price; the science of the run's research over the run's days, at least 600)
+  the boredom price; half the science of the run's research over the run's days, at least 600, and
+  the Archive's science a day)
   within 15 `payback`s (a timeline project outlasts a building about 15 times), and on once
   paid into, whatever it pays that day. Its credits come at no less than `fund_share` of the
   credits earned a day: from leftovers alone growth took them all (seed 4133's Power Export Treaty:

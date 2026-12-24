@@ -39,7 +39,7 @@ Split from [ui.md](ui.md) in 440. The rest of the UI rulings are there.
   header is never replaced whole: it keeps "Spend science on blueprints and methods;" and only
   its second half changes, from "research resets each run." to "<project> will preserve
   research between runs this timeline." once a completed project keeps research, both named
-  when two do (Matt, Dec 20; 429, 431). (Matt, Dec 4; message 8082: research lasts a run
+  when two do (Matt, Dec 20; 429, 431; since 486 only the Blueprint Archive keeps any). (Matt, Dec 4; message 8082: research lasts a run
   or forever; Dec 11, 336: the "∞ Kept research lasts forever" half cut, the chip's own hover
   explains it). It replaces the ◆
   scope icon on research cards (projects and Story keep theirs: default, 140). No kept
