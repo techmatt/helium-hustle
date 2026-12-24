@@ -57,6 +57,8 @@ the clock, hash-map and platform-float bans; never `#[allow]` them.
   reading, version branch or conversion. Edit the repo's own uses once; a player's old line shows
   as invalid and is retyped. Only a trivial fallback that keeps the most recent saves loading is
   allowed; question a prompt that asks for more in the report (docs/rulings/engine.md, *Saves*).
+- **No hidden mechanics (Matt):** anything that changes a number the player gets is shown where
+  that number is shown; think a balance goal needs a hidden factor, ask ([docs/rulings.md](docs/rulings.md)).
 - **One home per rule:** its number in a config or content row, its effect in one place in
   `hh-core`.
 - **Before the diff review, and so the report**, `git grep` each renamed name, changed number and

@@ -24,6 +24,5 @@ arrival's win odds; the battle's points round a circle.
 
 ## Act 2 factors
 
-(310) Two levers read 1 in Act 1, each gated on `career::act1` where it is used (no shared
-helper): launch pay's `act2_pay_mult` (`shipments::pay`) and command credits' fade
-(`programs::interpreter::sales_factor`).
+(310) One lever reads 1 in Act 1, gated on `career::act1` where it is used: launch pay's
+`act2_pay_mult` (`shipments::pay`).

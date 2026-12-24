@@ -112,24 +112,7 @@ pub fn flows(r: &Rules, g: &GameState, c: &Command) -> (BTreeMap<String, Fx>, BT
             }
         }
     }
-    // 310: commands' credits start a run off, they aren't its main earner: they pay
-    // `half / (half + sold)` of themselves, `sold` the credits every command made this run.
-    if let Some(v) = produces.get_mut(crate::modules::economy::CREDITS) {
-        *v = *v * sales_factor(r, g);
-    }
     (costs, produces)
-}
-
-/// (310) What a command's credits pay now: `command_credit_half / (command_credit_half + sold)`,
-/// `sold` the credits every command made this run (`RunStats::command_credits`); 1 in Act 1,
-/// whose one long run lives on commands.
-pub fn sales_factor(r: &Rules, g: &GameState) -> Fx {
-    if crate::modules::career::act1(g) {
-        return Fx::ONE;
-    }
-    let half = r.p.programs.command_credit_half;
-    let sold: Fx = g.run.stats.command_credits.values().copied().sum();
-    half / (half + sold.max(Fx::ZERO))
 }
 
 /// What one execution does to boredom now, signed (negative: it relieves):

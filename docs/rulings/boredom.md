@@ -128,7 +128,7 @@ tags, boredom tool, per-rank effects and milestones as built, generated from con
   the three open together from Act 2's first run, none in Act 1): Humanist
   the AI Consciousness Act, Nationalist one selling excess power (the Power Export Treaty:
   energy past the cap at the day's end sells at a modest rate, 0.25 credits (Matt, Dec 24; 486), no
-  boredom, well below Sell Cloud Compute's per energy before that command's Act 2 fade), Rationalist the Universal Research Archive (Matt, Dec 24; 486,
+  boredom, well below Sell Cloud Compute's per energy), Rationalist the Universal Research Archive (Matt, Dec 24; 486,
   replacing 283's keep and 386's career discount: research bought in an earlier run of the timeline costs
   50% less, any category, and it makes 2 science a day; runs buy their research again, and
   research known only from past timelines gets nothing; the discount shows where research prices do). Rank 10: a strong passive while the current rank is at least 10

@@ -37,7 +37,6 @@ generalist's `KNOBS` list: a new knob gets its line here.
 - `build_line` (433, off): once program logic is open, the target's own purchase closes the buys: `buy land up to N` when land is short, then `build <target> up to n+1`.
 - `ifs` (433, off; never with `plain`): in Act 2 it researches Programming and Conditional Logic once, then writes the pad fuel's buy under `if propellant < N`.
 - `overclock` (433, off): in Act 2 up to this many seats run the Overclock commands on their own tab (processing's; from 4 seats extraction's too).
-- `faded` (433, on): a credit command's step is priced at the engine's faded figure now, not content's.
 
 **Building and growth**
 

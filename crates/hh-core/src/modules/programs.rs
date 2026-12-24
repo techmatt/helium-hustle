@@ -166,12 +166,6 @@ pub static DEF: ModuleDef = ModuleDef {
                 Some(("0", "1000")),
                 "(436) processors on Program A at a run's start, at most those the run has; the rest start free",
             ),
-            param(
-                "command_credit_half",
-                K::Fx,
-                Some(("1", "1000000000")),
-                "draft (310): credits the run's command sales reach before a command's credits pay half (pay × half / (half + sold)); Act 1 pays in full",
-            ),
             param("max_entries", K::Int, Some(("1", "10000")), "most lines in one program"),
             param(
                 "overclock_base_cap",
@@ -185,7 +179,12 @@ pub static DEF: ModuleDef = ModuleDef {
                 Some(("0", "1000")),
                 "working processors that first open every line but plain commands (a career first)",
             ),
-            param("loadout_name_max", K::Int, Some(("1", "1000")), "most characters in a saved program's or talent setup's name"),
+            param(
+                "loadout_name_max",
+                K::Int,
+                Some(("1", "1000")),
+                "most characters in a saved program's or talent setup's name",
+            ),
             param(
                 "fund_verb",
                 K::Int,
@@ -209,7 +208,6 @@ pub static DEF: ModuleDef = ModuleDef {
 pub struct Params {
     pub program_count: usize,
     pub start_processors: u32,
-    pub command_credit_half: Fx,
     pub max_entries: usize,
     pub overclock_base_cap: Fx,
     pub logic_unlock_processors: u32,
@@ -225,7 +223,6 @@ impl Params {
         Ok(Params {
             program_count: mc.int("program_count") as usize,
             start_processors: mc.int("start_processors") as u32,
-            command_credit_half: mc.fx("command_credit_half"),
             max_entries: mc.int("max_entries") as usize,
             overclock_base_cap: mc.fx("overclock_base_cap"),
             logic_unlock_processors: mc.int("logic_unlock_processors") as u32,

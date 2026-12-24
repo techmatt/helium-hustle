@@ -171,9 +171,6 @@ impl Model {
         // (317: the act's factor too, the engine's `shipments::act_pay_mult`: 310's Act 2 launch pay.)
         let pay = hh_core::modifiers::modifier(&s.rules, &s.state, "shipment_credit_mult")
             * hh_core::modules::shipments::act_pay_mult(&s.rules, &s.state);
-        // What a command's credits pay now (317: the engine's `interpreter::sales_factor`, 310's
-        // fade of a run's command credits in Act 2; 1 in Act 1).
-        let sales = hh_core::modules::programs::sales_factor(&s.rules, &s.state);
         for cmd in &c.commands {
             let cv = v.commands.iter().find(|x| x.id == cmd.id.as_str());
             let open = cv.is_some_and(|x| x.unlocked);
@@ -228,10 +225,7 @@ impl Model {
                         kind: Kind::Command,
                         command: cmd.id.clone(),
                         ins,
-                        outs: amounts(&cmd.produces, scale)
-                            .into_iter()
-                            .map(|(i, x)| if i == ix("credits") { (i, x * sales) } else { (i, x) })
-                            .collect(),
+                        outs: amounts(&cmd.produces, scale),
                         grant: Fx::ZERO,
                         land: 0,
                         stores: Vec::new(),

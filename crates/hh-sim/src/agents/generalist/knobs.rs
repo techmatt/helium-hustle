@@ -71,7 +71,6 @@ pub const KNOBS: &[&str] = &[
     "simple_ships",
     "simple_talents",
     "cells",
-    "faded",
     "overclock",
     "rank_line",
     "build_line",
@@ -288,14 +287,6 @@ pub struct Generalist {
     /// ([`cases::cells_pick`]) in place of the table's credits; the array is still bought only
     /// as energy's cheapest maker (its `Skip` row).
     pub(super) cells: bool,
-    /// `faded` (433, on; `faded=0` off): a credit command's step is priced at the engine's
-    /// figure now (310's fade over a run's command sales), not content's
-    /// ([`view::step_credits`]), with the boredom price as 378 set it (`boredom_value` 300).
-    /// 317 read the faded figure worse at the plain boredom price and left the retune open.
-    /// Its read (dev seeds 6597-6620, fleet strength at the arrival over timelines 2-4,
-    /// against content's credits): Humanist +22.6 (SE 4.7), Nationalist +1.7 (SE 5.6);
-    /// experiments/results/433_sim_player_overhaul.
-    pub(super) faded: bool,
     /// `overclock=N` (433; 0 off): in Act 2, once the Overclock commands are open, up to N
     /// seats run them on their own tab (processing's; from 4 seats extraction's too).
     pub(super) overclock: u32,
@@ -497,7 +488,6 @@ impl Generalist {
             talents: None,
             simple_ships: simple,
             cells: k.get("cells", 0) > 0,
-            faded: k.get("faded", 1) > 0,
             overclock: k.get("overclock", 0).clamp(0, 64) as u32,
             rank_line: k.get("rank_line", 1) > 0,
             build_line: k.get("build_line", 0) > 0,

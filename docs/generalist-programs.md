@@ -32,7 +32,7 @@ knob in one line: [rulings/sim-knobs.md](rulings/sim-knobs.md).
   shipped in turn; and Introspect waits while the run is too poor to launch.
 - **Prices:** a pad good's price is what the engine pays for a unit launched now
   (`shipments::pay`), read at every look. A credit command's step is the engine's figure
-  now, faded by the run's sales (`faded`, 433: content's credits read worse on the Humanist).
+  now (its card's).
 - **Buy or make:** an input whose cheapest maker's next copy is worth more than
   `BUY_DAYS` of buying what it makes (the buy's credits plus a step of the credit command) is
   bought, not made: the main program buys its shortfall over the next days (the Ice

@@ -22,6 +22,13 @@ a consequence of the current parameters (a duration, a count, "about N days") or
 illustrative figure is stated as the relation instead. Reports and write-ups
 (`experiments/results/`) are dated history and exempt.
 
+**No hidden mechanics (Matt, Dec 24; 488).** Anything that changes a number the player gets (what
+they are paid, pay, make or are allowed) is shown where that number is shown: its card, its
+breakdown or its hover. An exception needs Matt's explicit reason, recorded beside it. An executor
+that thinks a balance goal needs a hidden factor asks instead of adding it. What prompted it was
+310's fade of a command's credits over a run: "a very bad, hidden mechanic that we don't want
+without explicit reasoning behind it."
+
 **The four design lists as built** (Cortex talents, the Earth Tech grid, achievements, ideology
 milestones) are pages generated from content, [tables/](tables/README.md): the parts below hold the
 decisions and reasons, never a copy of a list (Matt, Dec 22; 451).

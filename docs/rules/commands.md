@@ -15,12 +15,9 @@ The module's params, `overclock_base_cap` among them, are in [programs.md](progr
    and its `produces`; a `scale_modifier` multiplies both (Buy Power uses `buy_power_mult`,
    which includes the career's bonus; [career.md](career.md)); a completed project's
    `command_costs` adds to them (283: the AI Consciousness Act's circuits on Introspect). An `insight` product (Introspect)
-   is also × `insight_yield_mult`, its costs not ([cortex.md](cortex.md)). **A `credits`
-   product fades with the run's command sales (310, Matt: commands are a run's bootstrap,
-   launches its main income):** × `command_credit_half / (command_credit_half + sold)`, `sold`
-   the credits every command made this run (`RunStats::command_credits`, by command), after
-   the command's modifiers (the credit factor every credit takes comes after it); a new run starts it at full pay. Act 1 pays in full (its one long run
-   lives on commands; `career::act1`).
+   is also × `insight_yield_mult`, its costs not ([cortex.md](cortex.md)). A `credits`
+   product pays the same however much the run has sold (Matt, 488); the credit factor every
+   credit takes comes after the command's modifiers (`income::credit_factor`).
 3. **Full cost or nothing** (no partial purchases): unless every cost is held in full, it
    fails: nothing paid, nothing made, no boredom; the line notes the scarcest input
    (programs-results.md). Each processor's run is its own execution, so `buy titanium` on three

@@ -90,8 +90,7 @@ boredom's growth plus what the steps add a day.
 
 **Prices are the engine's (317).** A launch pays its base value × the act's factor
 (`shipments::act_pay_mult`: Act 2's launch pay, 310) × `shipment_credit_mult` × the
-model's demand; a credit command pays its content credits × `programs::sales_factor` at the
-look (310's fade of a run's command credits in Act 2; 1 in Act 1; 317's read:
+model's demand; a credit command pays its content credits (317's read:
 `experiments/results/317_sim_player_update/`). A run's days left grow boredom as the engine
 does, past the last phase by `boredom::escalation` too.
 The author also pays ATLAS as the generalist does (`appease`, `agents::appease_atlas`).

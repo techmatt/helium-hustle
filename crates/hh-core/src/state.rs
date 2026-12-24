@@ -206,8 +206,8 @@ pub struct RunStats {
     pub speculator_take: Fx,
     /// (310) Promote commands run this run (a read: what Promote cost).
     pub promotes: u32,
-    /// (310) Credits each command made this run, by command id: their sum fades every
-    /// command's credits (`programs::interpreter::sales_factor`).
+    /// (310) Credits each command made this run, by command id. A read only (hh-sim's market
+    /// read): no rule reads it.
     pub command_credits: BTreeMap<String, Fx>,
     /// The most cargo one launch carried this run, by good.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]

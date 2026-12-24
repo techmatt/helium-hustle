@@ -33,6 +33,10 @@ so, and handle it as any rules change.
 
 ## Any rules change
 
+**No hidden mechanics (Matt):** whatever changes a number the player gets is shown where that
+number is shown, in the same item; a balance goal that seems to need a hidden factor is asked,
+never added ([rulings.md](rulings.md)).
+
 The `golden_game` test (`crates/hh-core/src/tests/mod.rs`) pins the final
 state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` scenario).
 
@@ -45,7 +49,7 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   player (267's first cap form took it from timeline 2 to 21 to open the Cortex). An Act 2
   economy change (launch pay, command credits, speculators) runs `cargo test-all -p hh-sim`
   with its first candidate, before tuning on it: the tier, autopilot, live and hands-off tests
-  play Act 1's one long run and show tutorial fallout first (310 gated two levers to Act 2).
+  play Act 1's one long run and show tutorial fallout first (310 gated its levers to Act 2).
   A change to how programs run reworks the generalist before any hands-free read: it plays
   every career up to the hand-over, so a set read behind a stalled generalist says nothing
   about the set (430). It also runs `npm run e2e` (~2.5-3.5 min; its program sections

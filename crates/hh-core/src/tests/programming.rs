@@ -81,6 +81,29 @@ fn a_save_with_the_flag_research_key_loads() {
     assert_eq!(GameState::from_json(&v.to_string()).unwrap(), g);
 }
 
+/// (488, Matt: no hidden mechanics) In Act 2 a Sell Cloud Compute late in a run that has sold a
+/// lot pays what its first did: the card's number, which is what reaches the stock.
+#[test]
+fn a_commands_credits_do_not_fade_with_the_runs_sales() {
+    let r = rules();
+    let mut g = super::revealed(&r, 7);
+    assert!(!career::act1(&g), "Act 2");
+    let card = |g: &GameState| r.view(g).commands.iter().find(|c| c.id == "cloud_compute").unwrap().produces["credits"];
+    let sale = |g: &mut GameState| {
+        set(g, "energy", "50");
+        g.run.programs[0].entries = vec![Entry::command("cloud_compute", 1)];
+        g.run.programs[0].processors = 1;
+        let sold = g.run.stats.command_credits.get("cloud_compute").copied().unwrap_or_default();
+        r.advance(g, 1);
+        g.run.stats.command_credits["cloud_compute"] - sold
+    };
+    let (shown, first) = (card(&g), sale(&mut g));
+    assert_eq!(first, shown, "the first sale pays its card");
+    g.run.stats.command_credits.insert("cloud_compute".into(), f("1000000"));
+    assert_eq!(card(&g), shown, "the card after a million credits sold");
+    assert_eq!(sale(&mut g), first, "and the sale");
+}
+
 /// 091: programs work from day 1 without Programming (it gates only the Programs
 /// view): a new game's program earns credits, and its loadout saves and loads.
 #[test]

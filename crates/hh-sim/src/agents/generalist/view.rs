@@ -85,7 +85,7 @@ pub(super) fn export_line(v: &View) -> Option<(String, &'static str)> {
 }
 
 /// Whether the run builds an export line under `aim` ([`cases::Rule::NoExportForRankOrProject`],
-/// Act 1 only: 310's Act 2 fades command credits, so it ships under every aim).
+/// Act 1 only: in Act 2 launches are the main income, so it ships under every aim).
 pub(super) fn shipping(aim: &Aim, act2: bool) -> bool {
     act2 || !(cases::rule(cases::Rule::NoExportForRankOrProject) && matches!(aim, Aim::Rank | Aim::Project(_)))
 }
@@ -1061,17 +1061,10 @@ fn made_price(v: &View, res: &str) -> Fx {
 }
 
 /// The credits one step of command `c` makes: the engine's figure now, read off the view's
-/// command (`faded`, 433, on: 310's Act 2 fade cuts a command's credits as the run sells, but
-/// not its boredom, so late in a run a sale is worth less than its boredom and the pick moves
-/// off it). With `faded=0`, content's unfaded credits, as before 433 (317's read of pricing by
-/// the fade lost at the plain boredom price; 378 tripled that price since).
+/// command (its research and talents in), content's for one the view doesn't hold.
 pub(super) fn step_credits(v: &View, c: &hh_core::content::Command) -> Fx {
-    if FADED.with(std::cell::Cell::get) {
-        if let Some(x) = v.commands.iter().find(|x| x.id == c.id).and_then(|x| x.produces.get("credits")) {
-            return *x;
-        }
-    }
-    c.produces.get("credits").copied().unwrap_or(Fx::ZERO)
+    let now = v.commands.iter().find(|x| x.id == c.id).and_then(|x| x.produces.get("credits"));
+    now.or_else(|| c.produces.get("credits")).copied().unwrap_or(Fx::ZERO)
 }
 
 /// A credit command's step in credits: its credits, less its costs but energy at their buy
@@ -1158,8 +1151,6 @@ thread_local! {
     /// The `boredom_value` knob (378, percent): [`boredom_price`] × it / 100. Set by the player
     /// at each look, as `cases::set_barred`; a career plays on one thread.
     static BOREDOM_VALUE: std::cell::Cell<i64> = const { std::cell::Cell::new(100) };
-    /// The `faded` knob (433): [`step_credits`] reads the engine's figure. Set at each look.
-    static FADED: std::cell::Cell<bool> = const { std::cell::Cell::new(true) };
     /// The processors whose steps [`flows`] counts as eating energy (484). Set at each look.
     static FED: std::cell::Cell<u32> = const { std::cell::Cell::new(u32::MAX) };
     /// `promote=0` (433): Promote's research is not [`researchable`]. Set at each look.
@@ -1177,11 +1168,6 @@ pub(super) fn set_fed_steps(n: u32) {
 /// Sets whether the player leaves Promote's research alone ([`researchable`]).
 pub(super) fn set_no_promote(on: bool) {
     NO_PROMOTE.with(|x| x.set(on));
-}
-
-/// Sets the `faded` knob for [`step_credits`].
-pub(super) fn set_faded(on: bool) {
-    FADED.with(|x| x.set(on));
 }
 
 /// Sets the `boredom_value` knob's percent for [`boredom_price`].

@@ -1,6 +1,6 @@
 # Rules
 
-The rules as implemented, rules revision **197** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
+The rules as implemented, rules revision **198** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
 History: [../rules-history.md](../rules-history.md).
 
 Act 1 is the Godot build's **Arc 1** ported into `hh-core` (revisions 2 and 3; where its
@@ -80,7 +80,7 @@ and `nationalist_growth_mult`'s axis; [timeline.md](timeline.md) the flag `swarm
 ## Numbers
 
 Every quantity is `Fx` with one floor rounding; the deliberate roundings, exact whole powers,
-where floats may be used, and the Act 2 factors: [numbers.md](numbers.md).
+where floats may be used, and the Act 2 factor: [numbers.md](numbers.md).
 
 ## Modifiers
 

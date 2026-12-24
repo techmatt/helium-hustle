@@ -320,7 +320,6 @@ impl Agent for Generalist {
         p.set_seat(self.one_view, self.no_peek);
         cases::set_barred(self.bar);
         set_boredom_value(self.boredom_value);
-        set_faded(self.faded);
         set_no_promote(!self.promote);
         if self.prices.is_empty() {
             // The pad goods, from the config's base values (each priced below).
