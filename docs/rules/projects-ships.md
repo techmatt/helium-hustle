@@ -8,8 +8,8 @@ rewards otherwise follow projects.md and [projects-rewards.md](projects-rewards.
 
 One project row a warship class (`ship_picket` ... `ship_dreadnought`) and AEGIS, each with
 `group: "ships"`: the Projects screen shows them in their own collapsible **Ships** group,
-between Global and Forever, as compact cards (the class, its role, how many built this
-timeline, the funding rows). A Ships-group row is checked at load: one `ship` reward, scope
+between Global and Forever, as compact cards (the class, its ship's picture, its role, how many
+built this timeline, the funding rows). A Ships-group row is checked at load: one `ship` reward, scope
 `timeline`, and no cost growth.
 
 - **Opened** by `all_now` ([events-conditions.md](events-conditions.md)): `quest_active`

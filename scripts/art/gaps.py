@@ -10,8 +10,8 @@ How the web client finds each kind's art (what this mirrors; change both togethe
 
 - building: `web/src/assets/buildings/<id>.webp` (`cardArt.ts` `buildingArt(b.id)`)
 - project: `web/src/assets/projects/<id>.webp` (`cardArt.ts` `projectArt(p.id)`); a
-  warship's project `ship_<ship>` without one shows its ship's `web/src/assets/space/<ship>.webp`
-  (P2, 311), its designed art, so it is no gap
+  Ships-group project (`ship_<ship>`, `aegis`) without one shows its ship's
+  `web/src/assets/space/<ship>.webp` (P2, 311; 480), its designed art, so it is no gap
 - research: `web/src/assets/research/<id>.svg`, the card's chip glyph (`icons.tsx`
   `ResearchChip`)
 - quest (a chain or side quest in `content/events.json`; one-off events carry no picture):
@@ -46,13 +46,7 @@ FILES = {
 
 def by_own_id(rows, have, folder, ext):
     """Gaps for a kind whose art is the file named by the entry's own id."""
-    return [f"{r['id']}: no art ({folder}/{r['id']}{ext}){note(r)}" for r in rows if r["id"] not in have]
-
-
-def note(row):
-    """A gap line's tail: a Ships-group project's card is compact and never shows a
-    picture (`Projects.tsx`, 299), so only its completion popup would."""
-    return "; a Ships card: art would show only in its completion popup" if row.get("group") == "ships" else ""
+    return [f"{r['id']}: no art ({folder}/{r['id']}{ext})" for r in rows if r["id"] not in have]
 
 
 def stem_gaps(entries, have, folder, ext, owner):
@@ -84,7 +78,7 @@ def gaps(content, files):
         out[kind] = by_own_id(content[kind], files[kind], *FILES[kind])
     # A warship's project shows its ship's space art when it has none of its own.
     ships = files.get("space", set())
-    out["projects"] = [g for g in out["projects"] if not (g.startswith("ship_") and g.split(":")[0][len("ship_"):] in ships)]
+    out["projects"] = [g for g in out["projects"] if g.split(":")[0].removeprefix("ship_") not in ships]
     quests = [
         (e["id"], e["id"], e.get("picture"))
         for e in content["events"]

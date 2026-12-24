@@ -170,10 +170,9 @@ function ThingCard({ v, kind, id, note, locked }: { v: View; kind: string; id: s
     if (r) card = <ResearchCard v={v} r={r} fresh={none} readOnly />;
   } else if (kind === 'project') {
     const p = v.projects.find((x) => x.id === id);
-    // The Ships group's cards are compact, as the Projects panel draws them.
     // 437: the card's own ranks line is left out where the note (a milestone's hover, the
     // same sentence) or the Locked line (a program row's) already says them.
-    if (p) card = <Project v={v} p={p} fresh={none} compact={p.group === 'ships'} readOnly noRanks={!!locked || (!!note && note === p.fund_text)} />;
+    if (p) card = <Project v={v} p={p} fresh={none} readOnly noRanks={!!locked || (!!note && note === p.fund_text)} />;
   } else if (kind === 'track') {
     // Called, not mounted: null (the view shows none of them) falls to the tip below.
     card = TrackCards({ v, target: id });

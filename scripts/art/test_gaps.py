@@ -29,8 +29,7 @@ class Gaps(unittest.TestCase):
         )
         found = gaps.gaps(c, files(buildings={"smelter"}, research={"programming"}))
         self.assertEqual(found["buildings"], ["forge: no art (buildings/forge.webp)"])
-        self.assertEqual(len(found["projects"]), 1)
-        self.assertIn("Ships card", found["projects"][0])
+        self.assertEqual(found["projects"], ["ship_ark: no art (projects/ship_ark.webp)"])
         self.assertEqual(found["research"], [])
         # P2 (311): a warship's project lends its ship's space art.
         found = gaps.gaps(c, {**files(), "space": {"ark"}})

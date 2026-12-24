@@ -57,7 +57,7 @@ export function Projects({ s }: { s: Store }) {
             {note && <p class="muted small">{note}</p>}
             <div class={ships ? 'cards' : 'cards wide'}>
               {items.map((p) => (
-                <Project key={p.id} v={v} p={p} fresh={s.fresh} compact={ships} />
+                <Project key={p.id} v={v} p={p} fresh={s.fresh} />
               ))}
             </div>
           </Section>
@@ -117,12 +117,13 @@ function HoldButton({ disabled, step, children }: { disabled: boolean; step: (n:
   );
 }
 
-/** A project's card; `compact` (299, the Ships group): the class, its role, how many built
- * this timeline and the funding rows, with no picture or effect lines.
- * `readOnly` (401, a program row's hover card; 423, an Ideologies milestone's): no funding
+/** A project's card. A Ships-group one is `compact` on every surface (299): the class, its
+ * ship's picture (480), its role, how many built this timeline and the funding rows, with no
+ * effect lines. `readOnly` (401, a program row's hover card; 423, an Ideologies milestone's): no funding
  * buttons, and no Locked line (the hover card adds its own); one not open yet lists its costs. */
-export function Project({ v, p, fresh, compact = false, readOnly = false, noRanks = false }: { v: View; p: ProjectView; fresh: Set<string>; compact?: boolean; readOnly?: boolean; noRanks?: boolean }) {
+export function Project({ v, p, fresh, readOnly = false, noRanks = false }: { v: View; p: ProjectView; fresh: Set<string>; readOnly?: boolean; noRanks?: boolean }) {
   const key = `project:${p.id}`;
+  const compact = p.group === 'ships';
   // Moves the rate by `by` (clamped to 0..max); false once it sits at that bound.
   const step = (res: string, by: number): boolean => {
     // From the engine's rate now, not this render's: quick clicks and held repeats must each count.
@@ -143,7 +144,7 @@ export function Project({ v, p, fresh, compact = false, readOnly = false, noRank
   const fromExcess = Object.values(p.excess_rates).some((r) => Number(r) > 0);
   const funded = p.unlocked && (Object.values(p.rates).some((r) => Number(r) > 0) || fromExcess);
   const state = p.completed && !p.unlocked ? ' done' : locked ? ' locked' : '';
-  const art = compact ? null : projectArt(p.id);
+  const art = projectArt(p.id);
   return (
     <div class={`card project${compact ? ' compact' : ''}${state}${freshClass(fresh, key)}`} data-id={p.id} onMouseEnter={readOnly ? undefined : () => seen(key)}>
       <div class="card-head">

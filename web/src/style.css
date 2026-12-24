@@ -1822,11 +1822,11 @@ div.effect-source {
 .proj-excess {
   font-size: 0.8em;
 }
-/* 299: the Ships group's compact cards (no picture or effect lines; a narrower name column). */
 /* 409: a funded line's unseen button stand-ins, holding the row's columns. */
 .proj-row .proj-gap {
   visibility: hidden;
 }
+/* 299: the Ships group's compact cards (no effect lines; a narrower name column). */
 .card.project.compact .proj-row {
   grid-template-columns: 78px 1fr minmax(48px, auto) auto auto auto;
   gap: 4px;
@@ -1836,8 +1836,9 @@ div.effect-source {
   font-size: 11px;
   white-space: nowrap;
 }
-.card.project.compact .desc {
-  margin: 2px 0;
+/* 480: its text lines sit close, so a short role leaves the picture setting the card's height. */
+.card.project.compact .card-text p {
+  margin: 0;
 }
 /* Ideologies (117): each axis a bold card. The emblem slot on its left edge is 160 px wide
    and the card's full height (at least 190 px), sized for the per-axis emblem art. */

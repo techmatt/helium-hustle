@@ -37,6 +37,13 @@ Split from [ui.md](ui.md) in 289. The rest of the UI rulings are there.
   cards stay within the viewport (flip or shift). *Default (334, staging question
   unanswered):* sentences on every project card (panel, Saga, hover: one component); other
   cards keep the lines above; the Ships group's compact cards keep no effect lines.
+- **Ship cards have pictures (Matt, Dec 23; 480).** Every Ships-group card (the eight classes
+  and AEGIS) shows its ship in the usual place and size (96 px, whole, never cropped), from
+  the Space screen's own art (`web/src/assets/space/<class>.webp`, one file a ship, never
+  copied), so a ship looks the same on both screens. AEGIS's own card cut-out (the same
+  phoenix, smaller in its frame, its flames faint on light) went for the Space one. *Defaults (480, staging questions unanswered):* the card
+  is compact wherever it is drawn, the program instruction list's hover included; long, thin
+  ships (Cutter, Ranger, Ark) stay level, as on the Space screen.
 - **Building card values (Matt, 2026-11-28; 145).** Effect lines show what one copy gives
   this run, every lasting modifier in (research, achievements, projects, quests, Earth Tech,
   its axis's rank): an Excavator's regolith line includes Regolith Processing's bonus once

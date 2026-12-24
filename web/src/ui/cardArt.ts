@@ -17,11 +17,11 @@ export function buildingArt(id: string): string | undefined {
   return BUILDINGS[id];
 }
 
-/** The URL of a project's card picture, if it has one: a player-built warship's project
- * (`ship_<ship>`, 299) with none of its own shows that ship's space art (`space/<ship>.webp`;
- * P2, 311), so its completion popup shows the ship. */
+/** The URL of a project's card picture, if it has one: a Ships-group project
+ * (`ship_<class>`, 299, and `aegis`) shows that ship's space art (`space/<ship>.webp`;
+ * 311), so its card (480) and its completion popup show the ship the Space screen draws. */
 export function projectArt(id: string): string | undefined {
-  return PROJECTS[id] ?? (id.startsWith('ship_') ? SHIPS[id.slice('ship_'.length)] : undefined);
+  return PROJECTS[id] ?? SHIPS[id.replace(/^ship_/, '')];
 }
 
 // Ideology emblems: one painted panel per axis (`src/assets/ideology/<axis>.webp`, 320x400, 2x
