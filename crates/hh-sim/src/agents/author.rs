@@ -233,8 +233,8 @@ pub struct Author {
     /// The run whose strategy the note last named, and that strategy until the note takes it.
     strategy_run: u32,
     strategy_note: String,
-    /// ATLAS's Insight rate (317, copied from the generalist's 307 behavior; `appease=N`,
-    /// percent of his ask, 120 by default, 0 pays nothing: [`super::appease_atlas`]).
+    /// ATLAS's share of new Insight (317, 477; `appease=N`, a percent, 100 by default, 0 pays
+    /// nothing: [`super::appease_atlas`]).
     appease: u32,
 }
 
@@ -300,7 +300,7 @@ impl Author {
             strategies: BTreeMap::new(),
             strategy_run: 0,
             strategy_note: String::new(),
-            appease: k.get("appease", 120).clamp(0, 400) as u32,
+            appease: k.get("appease", 100).clamp(0, 100) as u32,
         }
     }
 

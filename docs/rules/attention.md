@@ -2,26 +2,28 @@
 
 **Draft.** The adversaries: the speculators, Act 1's (who arrive on their own, no quest asks
 for them), a count of entities; and ATLAS, Act 2's rival mining AI, with no count. Every
-number is a placeholder (Matt's rulings: [../rulings/adversaries.md](../rulings/adversaries.md)).
+number is a placeholder but those the params table marks as Matt's (his rulings:
+[../rulings/adversaries.md](../rulings/adversaries.md)).
 
 ## Rules
 
-**State.** Each adversary, `speculators` and `atlas` (fixed ids in code), has its Attention
-(never below 0) and a count (the speculators'; ATLAS's stays 0), kept in the career;
-ATLAS's own state (`career.atlas`, *ATLAS*) is too. A retirement keeps them, the gap decays
-the speculators' Attention ([career.md](career.md)), and a timeline's end clears them all but
-the career flag `atlas_met` (draft, [timeline.md](timeline.md)).
+**State.** The speculators have their Attention (never below 0) and count, kept in the career;
+ATLAS has his own state there (`career.atlas`: noticed, the action announced, his effects, the
+share set; [atlas.md](atlas.md)) and stores no Attention. A retirement keeps both, the gap decays
+the speculators' Attention and runs ATLAS's cycle on ([career.md](career.md)), and a timeline's
+end clears them all but the career flag `atlas_met` (draft, [timeline.md](timeline.md)).
 
 | Adversary | Driver | Attention |
 |---|---|---|
 | speculators | credits earned | rises by each credit produced (a launch's pay, a command's or a building's credits; not grants, rewards, refunds or starting credits) × `speculator_per_credit`, × the talents' growth factor (`attention::growth_mult`, [cortex.md](cortex.md)); each day loses its `speculator_decay` fraction (× `attention_decay_mult`; `p −= p × decay`), and each day of the retirement gap keeps `(1 − decay) ^ (1 / gap_fade_slow)` of it (358: 1.6, so the 8-year gap fades what 5 played years would) |
-| atlas | land owned (307) | set each day from his strength (*ATLAS*): the land owned past a share of his notice mark, once he has noticed the player this timeline (Act 2 only, `attention::ATLAS_FROM_FLAG`), less the calm the player's Insight bought; no decay |
+| atlas | land owned | his strength as a percent, read from the land owned now ([atlas.md](atlas.md), *Strength*), once he has noticed the player this timeline (Act 2 only, `attention::ATLAS_FROM_FLAG`) |
 
-**Timing (306).** Every adversary acts on a countdown, rolled when its last action lands.
-The countdown runs `speed = min(*_gap_cap, 1 + Attention / *_gap_attention)` countdown days a
-day, and its effects fade `slow = min(*_fade_cap, 1 + Attention / *_fade_attention)` times
-more slowly (`*` is `speculator` or `atlas`). The countdown shown is the days left at today's
-speed, `ceil((interval − charge) / speed)` (`attention::days_left`).
+**Timing (306).** The speculators act on a countdown, rolled when their last burst lands. It runs
+`speed = min(speculator_gap_cap, 1 + Attention / speculator_gap_attention)` countdown days a day,
+and their pools fade `slow = min(speculator_fade_cap, 1 + Attention /
+speculator_fade_attention)` times more slowly. The countdown shown is the days left at today's
+speed, `ceil((interval − charge) / speed)` (`attention::days_left`). ATLAS's countdown is a fixed
+interval that nothing speeds up ([atlas.md](atlas.md), *The cycle*).
 
 ### Speculators
 
@@ -54,17 +56,17 @@ Speculators): the count follows the Attention alone.
 
 ### ATLAS
 
-His notice, strength, actions and appeasement (307): [atlas.md](atlas.md). His state, activity, events and view are below; his params are in the table here.
+His notice, cycle, strength, actions, price and timeline: [atlas.md](atlas.md). His activity, events, view and action are below; his params are in the table here.
 
-**Low profile** (a Cortex talent) clears every adversary's Attention and count at a
-retirement's end (`attention::clear`, [cortex.md](cortex.md)); ATLAS's effects, countdown and
-rate stay, and his Attention is set again from the land owned the next day.
+**Low profile** (a Cortex talent) clears the speculators' Attention and count at a
+retirement's end (`attention::clear`, [cortex.md](cortex.md)). It does nothing to ATLAS, whose
+Attention follows the land owned.
 
 **Activity.** Recent Activity lines: `adversary_arrived`, `adversary_left` (the count after);
-`atlas_met` (he noticed the player, each timeline; the land owned); `atlas_land_rush` (the price added, his
-extra in all); `atlas_grid_disruption` (the share added, in all); `atlas_lunar_fracking` (the
-building, its days at the day's slowing, as his card shows them, the copies). An action that
-changes nothing (Attention 0; no copies of its target running) writes no line (322).
+`atlas_met` (he noticed the player, each timeline; the land owned); `atlas_land_rush`,
+`atlas_grid_disruption` and `atlas_lunar_fracking` (the effect's size as it lands, a share, and
+the days it lasts). An action announced under `atlas_stir_land` writes no line, nor does one that
+lands in a retirement gap.
 
 **Events.** The `adversary_present` condition ([events.md](events.md)) is read by two one-off
 events: `speculators_arrive`, the first speculator's arrival, a popup, sets the career flag
@@ -78,20 +80,20 @@ arrival and drift odds, presence, `building` (count above 0 or arrival odds abov
 (present now, or its arrival event seen in the career), `countdown` (days to the next burst),
 and with Threat Forecasting this run (`forecasting`) the `forecast`: the good leading the burst
 draw so far (`demand::burst_leader`). The view's `atlas`, once he is met: his attention,
-`noticed` (this timeline), `notice_land` (the mark, shown to the player), `land_owned`, his
-`strength` (as his day set the Attention and ask: the ask over `atlas_ask_per_attention`) and
-`calm`, `countdown`, with Threat Forecasting his next action and target, `acted`, his effects
-(`land_rush`, `grid_drain`, each fracking's building, copies it holds off now and days left), the ask, the rate
-in force, the set rate, the most allowed, the open account's `paid` and
-`owed`, the last settled account (`settled`: days, asked, paid, the calm it set) and
-`rate_blocked`. Programs read the countdowns, the ask and the forecasts
+`noticed` (this timeline), `notice_land`, `stir_land`, `full_land` and `land_owned`, `countdown`,
+`acted` (his actions landed with an effect this timeline), `effects` (each of the three: its size
+now and days left), the `price` with its `paid`, `owed` and `a_day` (Insight a day that would
+meet it before he acts), `cut` (how much weaker his next action is for what has been paid) and
+`full_cut`, the `share` set and `share_blocked`; with Threat Forecasting this run
+(`forecasting`), `next_action` and the `timeline`'s spikes. Programs read the countdowns, what he
+still wants and the forecasts
 ([programs-readings.md](programs-readings.md)). The UI: [../rulings/ui-adversaries.md](../rulings/ui-adversaries.md).
 
 ## Actions
 
-- **`set_atlas_rate`** `{"type": "set_atlas_rate", "rate": <Fx>?}`: sets ATLAS's daily
-  Insight rate; with no `rate`, it follows the ask. Refused while `rate_blocked`, or for a rate
-  below 0 or over the most allowed.
+- **`set_atlas_share`** `{"type": "set_atlas_share", "percent": 0..100}`: sets the percent of
+  new Insight that goes to ATLAS until his price is met. Refused while `share_blocked`, or over
+  100.
 
 ## Params
 
@@ -108,30 +110,22 @@ in force, the set rate, the most allowed, the open account's `paid` and
 | `speculator_gap_cap` | 2 | 1 to 100 | Draft: the most the speculator Attention speeds the burst countdown. |
 | `speculator_fade_attention` | 5000 | 1 to 100000000 | Draft: speculator Attention that halves how fast pools fade, then a third... (slow = min(fade_cap, 1 + Attention / this)). |
 | `speculator_fade_cap` | 2 | 1 to 100 | Draft: the most the speculator Attention slows the pools' fade. |
-| `gap_fade_slow` | 1.6 | 1 to 100 | How many times more slowly the speculators' Attention and ATLAS's effects fade on a retirement gap's day than on a played day (358: 1.6, so an 8-year gap fades what a 5-year one did). |
+| `gap_fade_slow` | 1.6 | 1 to 100 | How many times more slowly the speculators' Attention fades on a retirement gap's day than on a played day (358: 1.6, so an 8-year gap fades what a 5-year one did). |
 | `atlas_notice_land` | 120 | 1 to 100000000 | Placeholder: land owned past which ATLAS notices the player (the first time each timeline). |
-| `atlas_wake_share` | 0.5 | 0 to 1 | Placeholder: share of the notice land past which ATLAS's strength starts once he has noticed. |
-| `atlas_attention_scale` | 100 | 0 to 1000000 | Placeholder: ATLAS's Attention per notice land's worth of land owned past the wake share of it. |
-| `atlas_gap_attention` | 20 | 1 to 100000000 | Placeholder: ATLAS's Attention per extra day his countdown runs each day (speed = min(gap_cap, 1 + Attention / this)). |
-| `atlas_gap_cap` | 3 | 1 to 100 | Placeholder: the most his Attention speeds his countdown. |
-| `atlas_fade_attention` | 20 | 1 to 100000000 | Placeholder: ATLAS's Attention per step his effects' fade slows (slow = min(fade_cap, 1 + Attention / this)). |
-| `atlas_fade_cap` | 3 | 1 to 100 | Placeholder: the most his Attention slows his effects' fade. |
-| `atlas_interval_min` | 150 | 1 to 100000 | Placeholder: fewest countdown days between ATLAS's actions (at speed 1). |
-| `atlas_interval_max` | 250 | 1 to 100000 | Placeholder: most countdown days between ATLAS's actions (at speed 1). |
-| `atlas_land_rush_per_attention` | 0.06 | 0 to 1000 | Placeholder: Land rush's extra land price per unit of ATLAS's Attention, as a multiple of the last land price paid. |
-| `atlas_land_rush_fade` | 0.2 | 0 to 1 | Placeholder: share of Land rush's extra land price gone per year (at slow 1). |
-| `atlas_grid_drain_per_attention` | 0.03 | 0 to 1 | Placeholder: share of each day's energy output (every energy building's, 377) a Grid disruption adds to the drain, per unit of ATLAS's Attention. |
-| `atlas_grid_drain_max` | 0.8 | 0 to 1 | Placeholder: the most share of each day's energy output his drains take together. |
-| `atlas_grid_fade` | 0.1 | 0 to 1 | Placeholder: share of a Grid disruption's drain gone per year (at slow 1). |
-| `atlas_frack_share_per_attention` | 0.03 | 0 to 1 | Placeholder: share of the target's running copies a Lunar fracking holds off, per unit of ATLAS's Attention (rounded up). |
-| `atlas_frack_share_max` | 0.8 | 0 to 1 | Placeholder: the most share of the target's running copies one Lunar fracking holds off. |
-| `atlas_frack_days` | 3000 | 1 to 100000 | Placeholder: days a Lunar fracking lasts (at slow 1). |
-| `atlas_frack_weights` | excavator 1, ice_extractor 1, launch_pad 1, refinery 1, solar_panel 1 | 0 to 1000 | Placeholder: the buildings Lunar fracking may target, each with its weight in the draw. |
-| `atlas_backlog_days` | 30 | 1 to 1000 | Placeholder: days an appeasement account runs unpaid before it settles (Insight comes in lumps). |
-| `atlas_ask_per_attention` | 0.01 | 0 to 1000 | Placeholder: Insight ATLAS asks each day per unit of his strength (his Attention before the calm bought). |
-| `atlas_calm_per_ask` | 0.9 | 0 to 100 | Placeholder: calm (the share of ATLAS's strength held off) bought per share of his asks paid. |
-| `atlas_calm_max` | 1 | 0 to 1 | Placeholder: the most calm Insight buys. |
-| `atlas_rate_max_mult` | 4 | 1 to 1000 | Placeholder: the most Insight rate the player may set, as a multiple of today's ask. |
+| `atlas_stir_land` | 90 | 0 to 100000000 | Placeholder: land owned at which ATLAS's strength starts (0); an action announced with less has no price and no effect. |
+| `atlas_full_land` | 300 | 1 to 100000000 | Placeholder: land owned from which ATLAS is at full strength (1). |
+| `atlas_interval_days` | 183 | 1 to 100000 | Days between ATLAS's actions (Matt: six months). |
+| `atlas_price_min` | 1 | 0 to 1000000 | Insight ATLAS asks per day of the interval at strength 0 (Matt). |
+| `atlas_price_max` | 8 | 0 to 1000000 | Insight ATLAS asks per day of the interval at strength 1 (Matt). |
+| `atlas_duration_min` | 122 | 1 to 100000 | Placeholder: days an action's effect lasts at strength 0 (four months). |
+| `atlas_duration_max` | 274 | 1 to 100000 | Placeholder: days an action's effect lasts at strength 1 (nine months; at most one round of his cycle). |
+| `atlas_land_rush_min` | 1 | 0 to 1000 | Placeholder: Land rush's peak at strength 0, a share added to the land price. |
+| `atlas_land_rush_max` | 3 | 0 to 1000 | Placeholder: Land rush's peak at strength 1. |
+| `atlas_grid_min` | 0.25 | 0 to 1 | Placeholder: Grid disruption's peak at strength 0, the share of each day's energy output taken (every energy building's, 377). |
+| `atlas_grid_max` | 0.6 | 0 to 1 | Placeholder: Grid disruption's peak at strength 1. |
+| `atlas_frack_min` | 0.5 | 0 to 1 | Placeholder: Lunar fracking's peak at strength 0, the share of regolith production cut. |
+| `atlas_frack_max` | 0.8 | 0 to 1 | Placeholder: Lunar fracking's peak at strength 1. |
+| `atlas_pay_cut` | 0.9 | 0 to 1 | How much weaker an action is once its price is paid in full (Matt; paid in part, in proportion). |
 <!-- /params -->
 
 ## Content

@@ -1,6 +1,6 @@
 # Rules
 
-The rules as implemented, rules revision **190** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
+The rules as implemented, rules revision **191** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
 History: [../rules-history.md](../rules-history.md).
 
 Act 1 is the Godot build's **Arc 1** ported into `hh-core` (revisions 2 and 3; where its
@@ -24,7 +24,7 @@ as are content's base costs of buildings, commands, research and projects ([cost
 | `boredom` | `phased` | [boredom.md](boredom.md) | Growth by phase of the run's day, the cap and forced retirement (none in Act 1). |
 | `economy` | `arc1` | [economy.md](economy.md), [buildings.md](buildings.md) | Resources, caps, buildings and their daily resolution, land; prices, buying, selling, switching off (buildings.md). |
 | `demand` | `arc1` | [demand.md](demand.md) | Demand per tradeable good: noise, speculators, saturation, Promote. |
-| `attention` | `entities` | [attention.md](attention.md) | **Draft** Each adversary's Attention and countdown: the speculators' count (what draws them in and drives them out); ATLAS's notice, strength, actions and appeasement on [atlas.md](atlas.md) (307). |
+| `attention` | `entities` | [attention.md](attention.md) | **Draft** Each adversary's Attention and countdown: the speculators' count (what draws them in and drives them out); ATLAS's notice, cycle, actions, price and timeline on [atlas.md](atlas.md). |
 | `programs` | `arc1` | [programs.md](programs.md), [programs-blocks.md](programs-blocks.md), [programs-library.md](programs-library.md), [programs-verbs.md](programs-verbs.md), [programs-fund.md](programs-fund.md), [programs-readings.md](programs-readings.md), [programs-text.md](programs-text.md), [programs-variables.md](programs-variables.md), [programs-results.md](programs-results.md), [programs-actions.md](programs-actions.md), [commands.md](commands.md) | Programs, processors, instructions (`build`); blocks, `while` loops and `until done` (programs-blocks.md); the library and unsaved edits (programs-library.md); verbs and the startup program (programs-verbs.md); conditions and readings (programs-readings.md); the text form (programs-text.md); variables and `SET` (programs-variables.md); line outcomes and results (programs-results.md); the actions and their refusals (programs-actions.md); running commands, overclocks (commands.md). |
 | `dream` | `flat` | [dream.md](dream.md) | What Dream does to boredom. |
 | `projects` | `drain` | [projects.md](projects.md), [projects-rewards.md](projects-rewards.md), [projects-rows.md](projects-rows.md), [projects-ships.md](projects-ships.md) | Projects scoped to a timeline or forever (none to a run), funded over time; the reward kinds (projects-rewards.md). |

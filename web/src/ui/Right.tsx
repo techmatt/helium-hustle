@@ -351,6 +351,11 @@ function tone(a: Activity): 'good' | 'bad' | 'info' {
   return ACTIVITY_KINDS[a.kind]?.tone ?? 'good';
 }
 
+/** An ATLAS action's size as it landed, a whole percent (477). */
+function atlasSize(a: Activity): string {
+  return `${num(Number(a.amount ?? '0') * 100, 0)}%`;
+}
+
 function describe(v: View, a: Activity): ComponentChildren {
   switch (a.kind) {
     case 'shipment':
@@ -376,13 +381,11 @@ function describe(v: View, a: Activity): ComponentChildren {
     case 'atlas_met':
       return `ATLAS has taken notice of you (${num(a.amount ?? '0', 0)} land owned)`;
     case 'atlas_land_rush':
-      return `ATLAS: Land rush, land costs ${num(a.amount ?? '0')} more (${num(a.quantity ?? '0')} in all)`;
+      return `ATLAS: Land rush, land costs ${atlasSize(a)} more, fading over ${num(a.quantity ?? '0', 0)} days`;
     case 'atlas_grid_disruption':
-      return `ATLAS: Grid disruption, ${num(Number(a.amount ?? '0') * 100, 0)}% more of your energy output drained each day (${num(Number(a.quantity ?? '0') * 100, 0)}% in all)`;
-    case 'atlas_lunar_fracking': {
-      const n = Number(a.quantity ?? '0');
-      return `ATLAS: Lunar fracking, ${n} ${name(v, a.id)} ${n === 1 ? 'copy' : 'copies'} off for ${num(a.amount ?? '0')} days`;
-    }
+      return `ATLAS: Grid disruption, ${atlasSize(a)} of your energy output taken, fading over ${num(a.quantity ?? '0', 0)} days`;
+    case 'atlas_lunar_fracking':
+      return `ATLAS: Lunar fracking, your buildings make ${atlasSize(a)} less regolith, fading over ${num(a.quantity ?? '0', 0)} days`;
     case 'quest':
       return `Quest complete: ${name(v, a.id)}`;
     case 'achievement':

@@ -74,12 +74,8 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
   `payback` days: the run's launch credits a day per good shipped × the demand `engine_days`
   of its drain would give back on that good's pool, over the good's demand, less its upkeep's
   energy; a Promote line per good shipped in the main program, after the launch.
-- **Appeases ATLAS** (not casual, `appease=-1`): once his rate can be set, it pays `appease`% of his ask (0 to 400; by
-  default enough for the most calm, `atlas_calm_max / atlas_calm_per_ask` of the ask at the
-  shipped numbers): at each look it sets his rate to that share of his ask then (100: the
-  engine's match-the-ask setting), and between looks the rate stays put. With no ask (a
-  run's land below his wake share) it leaves the rate matching the ask: a rate fixed at 0
-  between its looks would pay nothing as land grew.
+- **Appeases ATLAS** (not casual, `appease=-1`): once the share of new Insight he gets can be set,
+  it sets it at each look to `appease`% (0 to 100; 100 unless a knob says otherwise).
 - **Idles a glutted maker:** one eating a material into goods all at their cap, with
   no pad or Mass Driver room (406: a pad returning within `max_gap` days counts as room)
   and no building eating them; it eats nothing in the

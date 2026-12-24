@@ -89,9 +89,9 @@ modifier key among them also takes the sources in the table above.
 | `research_cost_mult`, `research_repeat_cost_mult` | every research cost; the latter for an item bought in an ended timeline (`Saga.researched_before`) |
 | `overclock_days_add` | days an overclock lasts |
 | `retirement_years_cut` | whole years off the retirement's `gap_days` (`career::gap_len`) |
-| `attention_clear_at_retirement` | above 0: the retirement clears every adversary's Attention and count |
-| `attention_decay_mult`, `attention_growth_mult` | Attention's daily fade share; every Attention gain |
-| `attention_cut_per_nationalist_rank` | every Attention gain × (1 − it × the positive Nationalist rank) |
+| `attention_clear_at_retirement` | above 0: the retirement clears the speculators' Attention and count (ATLAS's cycle runs on) |
+| `attention_decay_mult`, `attention_growth_mult` | the speculators' Attention's daily fade share; every Attention gain and ATLAS's strength |
+| `attention_cut_per_nationalist_rank` | every Attention gain and ATLAS's strength × (1 − it × the positive Nationalist rank) |
 | `earth_concern_growth_mult`, `gap_concern_growth_mult` | the alert level a day; on a retirement's days too ([scouts.md](scouts.md)) |
 | `intel_growth_mult` | intel a scout adds a day |
 | `society_gain_mult`, `industry_gain_mult`, `fringe_gain_mult`, `space_gain_mult` | every point that track gains ([earth_tech.md](earth_tech.md)) |

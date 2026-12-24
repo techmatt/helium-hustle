@@ -31,9 +31,6 @@ returns, quest, event and timeline grants. Energy and boredom keep a hard cap
 building pass paid. A type run at `frac` in the partial pass leaves `active −
 floor(active × frac)` copies unpaid until a later day's pass pays them, so a Data Center short
 of energy costs its processor from the next day (production is scaled by `frac` the same day).
-Copies ATLAS's Lunar fracking holds off (the holding's `fracked`, at most its active) stay
-switched on but neither run nor count: on this page "active" means the running copies,
-active less fracked (`Holding::running`; [atlas.md](atlas.md)).
 
 **Processors** are derived: after any building change (buy, sell, set active, a new run, a
 pass that changes how many are unpaid) the processors resource is set to the sum of working
@@ -46,11 +43,10 @@ ones' grants, paid or not (programs.md). Launch Pads owned and pads are matched
 switching off, the Lava-Tube Vault): [buildings.md](buildings.md).
 
 **Land.** The next land purchase costs
-`land_base_cost × land_cost_scaling ^ land_bought × land_cost_mult + rush`
+`land_base_cost × land_cost_scaling ^ land_bought × land_cost_mult × (1 + rush)`
 credits and gives `land_per_purchase × land_gain_mult` land, rounded down (the Mining
-Charter's ×1.25, 271; `economy::land_gain`, every land gain), where `rush` is ATLAS's Land rush
-extra, fading ([atlas.md](atlas.md)). Once Act 2 begins (`swarm_revealed`),
-each purchase, by hand or program, records the price paid (Land rush's size). The land owned
+Charter's ×1.25, 271; `economy::land_gain`, every land gain), where `rush` is the share ATLAS's
+Land rush adds now ([atlas.md](atlas.md), *Effects*). The land owned
 (`economy::land_owned`: the free land plus the land under paid copies) is what ATLAS notices
 and grows with (307). `land_bought` counts this run's purchases.
 
@@ -65,7 +61,8 @@ building makes (Fuel Cell) reaches programs the next day, through the stock. Eac
 1. Each type's production is `produces × active × output factor` (`produces` plus any live
    research `building_output_add` naming it and the talents' `talent_rates`, [buildings.md](buildings.md), *Rates a talent changes*; then × any `building_scale`, [research.md](research.md)), where the output factor is
    the overclock factor for its `category` (commands.md) times each of its
-   `output_modifiers` and of its resource's. Its upkeep is `upkeep × active × building_upkeep_mult`
+   `output_modifiers` and of its resource's (for regolith, also 1 less ATLAS's Lunar fracking:
+   [atlas.md](atlas.md), *Effects*). Its upkeep is `upkeep × active × building_upkeep_mult`
    (`upkeep` less the talents' cut, never below 0, × any `building_scale` naming it).
 2. A type whose every product is at or over its cap is marked `output_capped` for the day; it
    still pays and produces.

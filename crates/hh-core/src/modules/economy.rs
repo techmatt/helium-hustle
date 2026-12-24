@@ -333,7 +333,8 @@ fn output_factor_in<'a>(m: &mut Memo<'a>, b: &'a Building) -> Fx {
 }
 
 /// The multiplier on every building's output of `resource`: its content row's
-/// `output_modifiers` (266: the talents' gathering, Energy and Epiphany keys).
+/// `output_modifiers` (266: the talents' gathering, Energy and Epiphany keys), and ATLAS's
+/// Lunar fracking on regolith (477).
 pub fn resource_factor(r: &Rules, g: &GameState, resource: &str) -> Fx {
     resource_factor_in(&mut Memo::new(r, g), resource)
 }
@@ -341,7 +342,8 @@ pub fn resource_factor(r: &Rules, g: &GameState, resource: &str) -> Fx {
 /// [`resource_factor`] through a state's remembered modifiers.
 fn resource_factor_in(m: &mut Memo, resource: &str) -> Fx {
     let Some(res) = content().resource(resource) else { return Fx::ONE };
-    res.output_modifiers.iter().fold(Fx::ONE, |f, k| f * m.get(k))
+    let atlas = super::attention::atlas::output_factor(m.g, resource);
+    res.output_modifiers.iter().fold(atlas, |f, k| f * m.get(k))
 }
 
 /// The multiplier on building upkeep of `resource`: `building_upkeep_mult`, and for Energy
@@ -579,9 +581,8 @@ fn resolve_stage(r: &Rules, g: &mut GameState, free: bool) -> Fx {
         if frac < Fx::ONE {
             // Copies left unpaid: whole copies short of the fraction paid.
             if let Some(h) = g.run.buildings.get_mut(id) {
-                let running = h.running();
-                let paid = frac.mul_int(i64::from(running)).floor_int().clamp(0, i64::from(running));
-                h.unpaid = running - paid as u32;
+                let paid = frac.mul_int(i64::from(h.active)).floor_int().clamp(0, i64::from(h.active));
+                h.unpaid = h.active - paid as u32;
             }
             g.run.today.stalls.insert(id.to_string(), Stall::InputStarved);
         }

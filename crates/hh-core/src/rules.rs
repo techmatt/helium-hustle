@@ -186,7 +186,7 @@ impl Rules {
                 projects::set_excess(&mut h, *on);
                 Ok(())
             }
-            Action::SetAtlasRate { rate } => crate::modules::attention::atlas::set_rate(self, &mut h, *rate),
+            Action::SetAtlasShare { percent } => crate::modules::attention::atlas::set_share(&mut h, *percent),
             Action::Retire => career::retire_action(self, &mut h),
             Action::Cheat { cheat } => crate::cheat::apply(self, &mut h, cheat),
             Action::SetEarthTechFunnel { percent } => earth_tech::set_funnel(self, &mut h, *percent),

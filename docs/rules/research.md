@@ -71,9 +71,9 @@ owning every item the career bought this timeline (`career.researched`).
 - `reveal_demand` (Market Awareness): the view shows each good's exact demand instead of
   a tier (display only, [demand.md](demand.md)).
 - `reveal_forecast` (Threat Forecasting, *Market Analysis*, a run's research like the
-  group's others; 306): each met adversary's next action and its target show beside its
-  countdown (ATLAS's rolled action and Lunar fracking's building; for speculators, the good
-  leading the burst draw so far), and programs' forecast readings answer
+  group's others; 306): each met adversary's next action shows beside its countdown (for
+  speculators, the good leading the burst draw so far; for ATLAS, his next action's name and
+  his timeline, about two and a half years ahead), and programs' forecast readings answer
   ([attention.md](attention.md), [programs-readings.md](programs-readings.md)).
 - `modifier` (`key`, `value`): multiplies the modifier `key` by `value`, one more source in
   the shared modifier framework ([README.md](README.md), *Modifiers*). Regolith Processing

@@ -12,10 +12,7 @@ Split from [ui.md](ui.md) in 362 for room; the adversaries' rules are
   column's Adversaries block under Ideology (icon, name, count, countdown), a row for each
   seen adversary, count 0 included, and for ATLAS (his countdown, no count; 377: his card has
   no Next action line while he isn't counting down, the block a dash); with Threat
-  Forecasting the card shows the next action and target beside it. ATLAS's card adds his
-  effects and the appeasement control, an Insight-rate slider with "Match" (377; until the
-  Cortex is open, the requirement in its place: amendment #10402,
-  [adversaries.md](adversaries.md)). A click on a row opens the view. The speculators' portrait: Matt's pick 4,
+  Forecasting the card shows the next action beside it. ATLAS's card is below. A click on a row opens the view. The speculators' portrait: Matt's pick 4,
   the huddle (`adversary_art_r2`; 160); an adversary without art shows the Adversaries nav
   painting. *Speculators'
   mood (Matt, 2026-11-28; 159):* not evil, day traders on Earth messing with your work (a busy,
@@ -32,10 +29,24 @@ Split from [ui.md](ui.md) in 362 for room; the adversaries' rules are
   within 7 years teleports away." and no longer "A fall resets the intel."; *Counters* reads
   "Build warships earlier in the timeline. Earth's warships hunt them on their own (see
   Space).", Space a link opening the Space view. ATLAS's card: no *Next action* line while
-  he isn't counting down; "Lunar fracking: shuts down part of one of your building types for
-  a while."; "Grid disruption: drains a share of your energy output every day."; "Drawn by
-  Land owned past 60, once he has noticed you."; *Appeasement* reads "He can be placated by
-  providing him <X> Insight a day.", its button "Match", and no "following the ask".
+  he isn't counting down.
+- **ATLAS's card (Matt, Dec 23; 477).** His countdown always shows, with no speed-up. *Appeasement*
+  reads "ATLAS wants 1,290 fresh Insight before his next action. Paid in full, that action is 90%
+  less effective.", then "Paid so far: 640 of 1,290 (45% less effective). About 7 a day would
+  cover it.", then the slider, labeled as the share of new Insight. Paid off, it says so plainly;
+  with no price, he asks nothing for now. No Match button. Until the Cortex is open the
+  requirement stands in the slider's place (amendment #10402, [adversaries.md](adversaries.md)).
+  *What he does* lists his three actions, each with its value now and days left while it is under
+  way. *Drawn by* names the 90 land where his strength starts.
+- **ATLAS's timeline (Matt, Dec 23; 477).** Threat Forecasting adds his next action's name and a
+  small graph on his card: now at the left, about two and a half years ahead, one line with three
+  colors and a legend. Each action is a spike on its landing day falling straight to 0 over its
+  duration; effects under way show what is left. Height is the size as a share of that type's
+  largest, labeled with the real effect ("energy −34%"). A dashed outline is the spike with
+  nothing paid, the fill what it will be: the next spike by what has actually been paid, never
+  the slider; the later ones at today's land and the share of the last price paid, or this one's
+  once higher. Overlapping spikes stay readable in both themes. *Default (477):* three colors of
+  his own (`--atlas-land`, `--atlas-grid`, `--atlas-frack`), told apart by the color-blind too.
 - **Active adversaries first (Matt, Dec 20; 418).** The view lists the cards whose status
   reads Active first (scouts here; ATLAS has noticed you this timeline; an Attention
   adversary's count above 0), then the rest (Gathering, Away); each group keeps the standing

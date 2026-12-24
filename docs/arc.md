@@ -69,7 +69,7 @@ Placeholder choices (049), all for Matt to keep or replace:
   between raise the axis's modifier `m` ([rules/ideology.md](rules/ideology.md), *Milestones*).
 - **Techniques.** Speculators: Arbitrage Engines drain every pool a day, and Promote wins back
   demand, weaker the more speculators are here (Speculator Analysis softens that; 310 removed
-  Disrupt Speculators). ATLAS (Act 2): appeasement, a daily Insight rate;
+  Disrupt Speculators). ATLAS (Act 2): appeasement, an Insight price per action;
   neutralizing him is Act 3+.
 - **Retirement.** None in Act 1 but its end's. A gap of `career.gap_days`, simulated day by
   day, the same in every act and unseen at Act 1's end (no calendar yet): ideology scores

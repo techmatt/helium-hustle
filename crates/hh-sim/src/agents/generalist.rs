@@ -77,9 +77,8 @@
 //!    research in Act 2 once the table's research rows are bought.
 //! 6. **Cortex:** free talent points go along the table's path, each open node to full rank
 //!    (a split's part named after `#`, else its first), after learning the first Grand
-//!    Theorem its free Axioms buy. **ATLAS** (307): once his rate can be set, each look sets
-//!    it to `appease`% of his ask then (100: the engine's follow-the-ask setting); between
-//!    looks the rate stays put (enough for the most calm at the shipped numbers).
+//!    Theorem its free Axioms buy. **ATLAS** (307): once his share can be set, `appease`% of
+//!    new Insight goes to him until his price is met (100, the engine's own default).
 //! 7. **Retirement:** once nothing has moved (buildings, research, project progress,
 //!    ideology scores, science on hand, Earth Tech sent) for `stale_days`. Labs and Fund
 //!    move those most looks, so in practice boredom ends most runs.
@@ -458,9 +457,8 @@ pub struct Generalist {
     /// held energy at 0 for whole runs and a target waited on its energy. Strategy, not a
     /// rule; its read (and the variants dropped): experiments/results/335_skilled_launches_and_fleet_funding.
     energy_hold: bool,
-    /// ATLAS's Insight rate (307; `appease=N`, percent of his ask, 120 by default: over
-    /// `atlas_calm_max / atlas_calm_per_ask` of the ask, so the most calm at the shipped numbers).
-    /// `appease=-1` (433, casual's): `None`, his rate is never set, so it stays as the engine
+    /// ATLAS's share of new Insight (307, 477; `appease=N`, a percent, 100 by default).
+    /// `appease=-1` (433, casual's): `None`, his share is never set, so it stays as the engine
     /// starts it.
     appease: Option<u32>,
     /// `plain=1` (433, casual's; off): plain-line programs only, so no `up to rank K` on the
@@ -671,7 +669,7 @@ impl Generalist {
             proj_payback: k.get("proj_payback", 0).clamp(0, 100_000) as u64,
             scope_first: k.get("scope_first", 0) > 0,
             energy_hold: k.get("energy_hold", 1) > 0,
-            appease: u32::try_from(k.get("appease", 120)).ok().map(|n| n.min(400)),
+            appease: u32::try_from(k.get("appease", 100)).ok().map(|n| n.min(100)),
             plain: k.get("plain", 0) > 0,
             simple_talents: k.get("simple_talents", 0) > 0,
             talents: None,
@@ -2148,11 +2146,7 @@ impl Generalist {
         }
     }
 
-    /// ATLAS's Insight rate (307): at each look, `appease`% of his ask then (100: the
-    /// engine's follow-the-ask setting, which tracks his ask daily); between looks the rate
-    /// stays at the figure set, while his ask follows his strength. With no ask yet (a run's land below his wake
-    /// share) the rate follows the ask instead: a rate fixed at 0 would pay nothing once land
-    /// grew between looks, and an account paying 0 of an ask drops the calm to 0.
+    /// ATLAS's share of new Insight (477): `appease`% goes to him until his price is met.
     fn appease(&mut self, p: &mut Player) {
         if let Some(percent) = self.appease {
             super::appease_atlas(p, percent);

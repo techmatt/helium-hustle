@@ -75,28 +75,23 @@ pub struct GameState {
 /// until a pass pays them.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[allow(clippy::manual_non_exhaustive)] // `fracked` is an old save's key, not a guard
 pub struct Holding {
     pub owned: u32,
     pub active: u32,
     pub bonus: u32,
     pub free: u32,
     pub unpaid: u32,
-    /// (306) Active copies ATLAS's Lunar fracking holds off now (at most `active`): they
-    /// neither run nor count as active. Absent while 0.
-    #[serde(default, skip_serializing_if = "is_default")]
-    pub fracked: u32,
+    /// (477) A key saves held up to rules revision 190, so those still load: read and dropped.
+    #[serde(default, skip_serializing, deserialize_with = "dropped")]
+    pub(crate) fracked: (),
 }
 
 impl Holding {
     /// `n` copies owned and active that took no land: a run's starting buildings
     /// or a scenario's.
     pub fn starting(n: u32) -> Holding {
-        Holding { owned: n, active: n, bonus: 0, free: n, unpaid: 0, fracked: 0 }
-    }
-
-    /// Copies running: switched on, less those ATLAS's Lunar fracking holds off (306).
-    pub fn running(&self) -> u32 {
-        self.active.saturating_sub(self.fracked)
+        Holding { owned: n, active: n, bonus: 0, free: n, unpaid: 0, fracked: () }
     }
 }
 
@@ -344,10 +339,9 @@ pub struct Activity {
     /// `speculator_burst` (id: the good, amount: speculators added, quantity:
     /// speculators splashed onto the other goods in all),
     /// ATLAS's `atlas_met` (he noticed the player, each timeline: amount, the land owned;
-    /// the first in a career brings his story card), `atlas_land_rush`
-    /// (amount: the price added, quantity: his extra in all), `atlas_grid_disruption`
-    /// (amount: the drain's share added, quantity: its share in all), `atlas_lunar_fracking`
-    /// (id: the building, amount: its days, quantity: copies), `adversary_arrived` /
+    /// the first in a career brings his story card), `atlas_land_rush`,
+    /// `atlas_grid_disruption` and `atlas_lunar_fracking` (amount: the effect's size as it
+    /// landed, a share; quantity: its days), `adversary_arrived` /
     /// `adversary_left` (id: the adversary, quantity: its count after), `event` (a one-off event),
     /// and the
     /// career log's kinds but the retirements ([`LogEntry::kind`]; `unlock`: a
@@ -644,8 +638,8 @@ pub struct Career {
     /// reads it.
     #[serde(default, skip_serializing_if = "is_default")]
     pub unlocked: Unlocked,
-    /// ATLAS, Act 2's rival AI (306, attention.md): his countdown, next action, effects and
-    /// the player's Insight rate. Kept across retirements, cleared by a fall. Absent while
+    /// ATLAS, Act 2's rival AI (306, 477, atlas.md): his next action, its price, his effects
+    /// and the player's share of new Insight for him. Kept across retirements, cleared by a fall. Absent while
     /// untouched.
     #[serde(default, skip_serializing_if = "is_default")]
     pub atlas: Atlas,
@@ -671,86 +665,69 @@ pub struct Unlocked {
     pub resources: BTreeSet<String>,
 }
 
-/// ATLAS's state (306, 307, docs/rules/atlas.md).
+/// ATLAS's state (477, docs/rules/atlas.md). Read leniently, unlike the rest of the state: a
+/// save from before 477 keeps its `noticed` and drops its other keys, so his cycle starts
+/// afresh the next day. No key here reuses one of those names with another meaning but
+/// `next`, whose old form [`next_move`] drops.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
+#[serde(default)]
 pub struct Atlas {
-    /// Countdown days run since his last action, and the countdown days his next takes
-    /// (both rolled afresh when an action lands).
-    pub charge: Fx,
-    pub interval: u64,
-    /// His next action, rolled when the last landed; absent before his countdown starts.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub next: Option<AtlasMove>,
-    /// His actions landed this timeline.
-    pub acted: u32,
-    /// Land rush's extra on the land price, in credits (fading).
-    pub land_rush: Fx,
-    /// Grid disruption's drain: the share of each day's energy output taken (307, 377; fading).
-    pub grid_drain: Fx,
-    /// Lunar fracking's holds, each running down.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub fracks: Vec<Frack>,
-    /// The last land price paid in Act 2 (Land rush's size); 0 before any.
-    pub last_land_price: Fx,
-    /// The player's daily Insight rate to him; absent: the ask (the default).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub rate: Option<Fx>,
-    /// Today's ask.
-    pub ask: Fx,
-    /// The open appeasement account (settled once paid up or it has run
-    /// `atlas_backlog_days`): the Insight paid, the asks and the player's rates summed over
-    /// its days, and its days.
-    pub paid: Fx,
-    #[serde(default, skip_serializing_if = "is_default")]
-    pub asked: Fx,
-    #[serde(default, skip_serializing_if = "is_default")]
-    pub due: Fx,
-    #[serde(default, skip_serializing_if = "is_default")]
-    pub days: u32,
-    /// The last settled account with anything asked or paid (display: the card, the trace).
-    pub settled: AtlasDay,
-    /// Every settled account this timeline summed: asked, paid; the calm the last set (display).
-    #[serde(default, skip_serializing_if = "is_default")]
-    pub tally: AtlasDay,
     /// (307) The timeline day he noticed the player (its land owned passed the notice
-    /// mark); absent before. His countdown runs only once he has.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    /// mark); absent before. His cycle runs only once he has.
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub noticed: Option<u64>,
-    /// (307) The share of his strength the player's Insight holds off, set when an
-    /// appeasement account settles.
-    #[serde(default, skip_serializing_if = "is_default")]
-    pub calm: Fx,
+    /// His next action, announced as the last one landed; absent before he has noticed.
+    #[serde(skip_serializing_if = "Option::is_none", deserialize_with = "next_move")]
+    pub next: Option<AtlasMove>,
+    /// His effects under way, by action: one of each at most.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub effects: BTreeMap<String, AtlasEffect>,
+    /// The percent of new Insight the player gives him until his price is met; absent: all
+    /// of it (the default).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub share: Option<u32>,
+    /// The share of the last price that was paid (his timeline's later actions).
+    pub last_share: Fx,
+    /// His actions landed with an effect this timeline, and the Insight he asked and was paid
+    /// (display and reads).
+    pub landed: u32,
+    pub asked_total: Fx,
+    pub paid_total: Fx,
 }
 
-/// ATLAS's next action and its target (Lunar fracking's building type).
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+/// ATLAS's next action, all but `until` and `paid` fixed when it was announced. Price, peak
+/// and days are 0 when it was announced with too little land: his turn will pass.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct AtlasMove {
     pub action: String,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub target: Option<String>,
+    /// Days until it lands.
+    pub until: u64,
+    /// The Insight he wants before it lands, and what he has been paid of it.
+    pub price: Fx,
+    pub paid: Fx,
+    /// Its size with nothing paid, a share, and the days its effect lasts.
+    pub peak: Fx,
+    pub days: u64,
 }
 
-/// One Lunar fracking: `copies` of `building` off for `days` more (fading days).
+/// One effect of ATLAS's under way: `peak × left / days` now.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct Frack {
-    pub building: String,
-    pub copies: u32,
-    pub days: Fx,
+pub struct AtlasEffect {
+    /// Its size as it landed, and what that would have been with nothing paid.
+    pub peak: Fx,
+    pub full: Fx,
+    /// The days it has left, of the days it lasts.
+    pub left: u64,
+    pub days: u64,
 }
 
-/// One settled appeasement account of ATLAS's (or a sum of them): its days, the asks
-/// summed, the Insight paid, and the calm it set (307; a sum: the last one's).
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct AtlasDay {
-    #[serde(default, skip_serializing_if = "is_default")]
-    pub days: u32,
-    pub ask: Fx,
-    pub paid: Fx,
-    pub calm: Fx,
+/// [`Atlas::next`], or nothing from a save of before 477 (whose `next` was a rolled action
+/// and its target).
+fn next_move<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<AtlasMove>, D::Error> {
+    let v = Option::<serde_json::Value>::deserialize(d)?;
+    Ok(v.and_then(|v| serde_json::from_value(v).ok()))
 }
 
 /// A Cortex setup: each node's ranks, each owned split socket's picked part, the Grand
@@ -859,15 +836,15 @@ impl GameState {
         self.run.buildings.get(building).map_or(0, |h| h.owned)
     }
 
-    /// Copies running: switched on, less those ATLAS's Lunar fracking holds off (306).
+    /// Copies switched on.
     pub fn active(&self, building: &str) -> u32 {
-        self.run.buildings.get(building).map_or(0, Holding::running)
+        self.run.buildings.get(building).map_or(0, |h| h.active)
     }
 
     /// Active copies whose upkeep the last building pass paid: the count a
     /// building's effects (not its production, which the pass scales) come from.
     pub fn working(&self, building: &str) -> u32 {
-        self.run.buildings.get(building).map_or(0, |h| h.running().saturating_sub(h.unpaid))
+        self.run.buildings.get(building).map_or(0, |h| h.active.saturating_sub(h.unpaid))
     }
 
     pub fn stream(&mut self, purpose: &str) -> &mut Stream {

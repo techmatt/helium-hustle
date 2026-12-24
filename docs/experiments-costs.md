@@ -97,7 +97,7 @@ next timelines make a smaller fleet, so an arm that helps the player wins more a
 after; read the timelines up to each seed's first win beside all of them. 307's `arms.py` and
 `bars.py`: `experiments/results/307_atlas_notice/`. The balance rule's read
 ([rulings/adversaries.md](rulings/adversaries.md)): arms adversary inert, ignored (pay 0),
-partly and fully paid, on paired seeds; the metric is the player-made fleet up to each seed's
+partly and fully paid (the generalist's `appease` 0, 50, 100), on paired seeds; the metric is the player-made fleet up to each seed's
 first win.
 
 **Ships at a fall** (337): handsfree's fall line reads `fleet N ships ... own P` (P: the

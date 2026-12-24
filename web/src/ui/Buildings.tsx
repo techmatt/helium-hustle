@@ -273,10 +273,8 @@ export function Card({ v, b, tags, fresh, readOnly = false }: { v: View; b: Buil
             <Chip id={b.ideology} title={capitalize(b.ideology)} size={18} />
           </span>
         )}
-        {/* Running: the active copies less those ATLAS's Lunar fracking holds off (−/+ still
-            set the active count). */}
-        <span class="owned" {...tip(b.fracked > 0 ? `running / owned (${b.active} switched on, ${b.fracked} held off by ATLAS)` : 'running / owned')}>
-          ({b.active - b.fracked}/{b.owned})
+        <span class="owned" {...tip('running / owned')}>
+          ({b.active}/{b.owned})
         </span>
         {/* A building with no upkeep always runs (269): no run-fewer/run-more buttons. */}
         {b.pausable && !readOnly && (
@@ -302,12 +300,6 @@ export function Card({ v, b, tags, fresh, readOnly = false }: { v: View; b: Buil
           <EffectGroups v={v} groups={b.effects} />
           {/* The status row's space is always kept, so a card never jumps as a stall comes and goes. */}
           <div class="card-status" data-card-status {...tip(b.starved ? shortText(v, b.starved) : noFuel > 0 ? shortOfFuelText(noFuel) : undefined)}>
-            {b.fracked > 0 && (
-              <span class="stall stall-fracked" data-testid="building-fracked">
-                {b.fracked} held off by ATLAS (Lunar fracking)
-              </span>
-            )}
-            {b.fracked > 0 && (noFuel > 0 || b.starved || b.stall) ? ' · ' : null}
             {noFuel > 0 && !b.starved ? (
               <span class="stall stall-no-fuel" data-testid="pads-no-fuel-status">
                 {shortOfFuelText(noFuel)}

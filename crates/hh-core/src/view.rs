@@ -146,9 +146,6 @@ pub struct BuildingView {
     pub owned: u32,
     /// Switched on (the player's setting).
     pub active: u32,
-    /// Of the active, the copies ATLAS's Lunar fracking holds off (322: the card showed them
-    /// running).
-    pub fracked: u32,
     /// Active copies whose upkeep the last pass paid: the ones giving effects.
     pub working: u32,
     pub bonus: u32,
@@ -589,61 +586,72 @@ pub struct AdversaryView {
 /// ATLAS, Act 2's rival AI (306, attention.md), once met in the career.
 #[derive(Debug, Clone, Serialize)]
 pub struct AtlasView {
+    /// His strength at the land owned now, as a percent (0 until he has noticed the player this
+    /// timeline).
     pub attention: Fx,
-    /// Days until his next action at today's countdown speed.
-    pub countdown: Option<u64>,
-    /// Threat Forecasting is done this run; then his next action (`land_rush`,
-    /// `grid_disruption`, `lunar_fracking`) and its target (a building id).
-    pub forecasting: bool,
-    pub next_action: Option<Text>,
-    pub next_target: Option<String>,
-    /// His actions landed this timeline.
-    pub acted: u32,
-    /// His effects now: Land rush's extra on the land price, Grid disruption's share of
-    /// each day's energy output drained (307, 377), each Lunar fracking's hold.
-    pub land_rush: Fx,
-    pub grid_drain: Fx,
-    pub fracks: Vec<FrackView>,
-    /// Today's ask, the rate in force (the player's, else the ask), the player's set rate
-    /// (absent: matching the ask), the most the player may set; the open account's days
-    /// (before today), what new Insight has paid into it and what it still wants.
-    pub ask: Fx,
-    pub rate: Fx,
-    pub rate_set: Option<Fx>,
-    pub max_rate: Fx,
-    pub paid: Fx,
-    pub owed: Fx,
-    /// The last settled account with anything asked, paid or risen.
-    pub settled: AtlasDayView,
-    /// Why the player can't share Insight now ("Complete Artificial Cognition ..."), if so.
-    pub rate_blocked: Option<Text>,
-    /// (307) He has noticed the player this timeline; the land owned at which he does (shown
-    /// to the player), the land owned past which his strength starts, and the land owned
-    /// now; his strength before the calm, and the calm.
+    /// (307) He has noticed the player this timeline; the land owned at which he does, the
+    /// land where his strength starts and where it is full, and the land owned now.
     pub noticed: bool,
     pub notice_land: Fx,
-    pub wake_land: Fx,
+    pub stir_land: Fx,
+    pub full_land: Fx,
     pub land_owned: Fx,
-    pub strength: Fx,
-    pub calm: Fx,
+    /// Days until his next action.
+    pub countdown: Option<u64>,
+    /// His actions landed with an effect this timeline.
+    pub acted: u32,
+    /// Each of his actions, in his cycle's order, with its effect now.
+    pub effects: Vec<AtlasEffectView>,
+    /// The Insight he wants before his next action (0: he asks nothing), what he has been paid
+    /// of it, what is left, and what a day would cover that in time (none: he acts before
+    /// any more comes in).
+    pub price: Fx,
+    pub paid: Fx,
+    pub owed: Fx,
+    pub a_day: Option<Fx>,
+    /// How much weaker his next action is for what has been paid, and paid in full (shares).
+    pub cut: Fx,
+    pub full_cut: Fx,
+    /// The percent of new Insight that goes to him until his price is met, and why the player
+    /// can't set it now ("Complete Artificial Cognition ..."), if so.
+    pub share: u32,
+    pub share_blocked: Option<Text>,
+    /// Threat Forecasting is done this run; then his next action (`land_rush`,
+    /// `grid_disruption`, `lunar_fracking`) and his timeline.
+    pub forecasting: bool,
+    pub next_action: Option<Text>,
+    pub timeline: Option<AtlasTimelineView>,
 }
 
-/// One Lunar fracking's hold: `copies` of `building` off for about `days` more.
+/// One of ATLAS's actions: the size of its effect now (a share; 0 when none is under way) and
+/// the days until it is gone.
 #[derive(Debug, Clone, Serialize)]
-pub struct FrackView {
-    pub building: String,
-    pub copies: u32,
+pub struct AtlasEffectView {
+    pub action: Text,
+    pub size: Fx,
     pub days: u64,
 }
 
-/// One settled appeasement account of ATLAS's (or their sum): its days, the asks summed,
-/// the Insight paid and the calm it set (307; a sum: the last one's).
+/// (477) ATLAS's effects and actions over the `days` ahead, soonest first
+/// (`attention::atlas::timeline`).
 #[derive(Debug, Clone, Serialize)]
-pub struct AtlasDayView {
-    pub days: u32,
-    pub ask: Fx,
-    pub paid: Fx,
-    pub calm: Fx,
+pub struct AtlasTimelineView {
+    pub days: u64,
+    pub spikes: Vec<AtlasSpikeView>,
+}
+
+/// One spike: it lands `from` days from now (0: under way) at `size` and falls evenly to 0 at
+/// `to`; `full`, its size with nothing paid. The heights are both as a share of the most the
+/// action can be.
+#[derive(Debug, Clone, Serialize)]
+pub struct AtlasSpikeView {
+    pub action: Text,
+    pub from: u64,
+    pub to: u64,
+    pub size: Fx,
+    pub full: Fx,
+    pub height: Fx,
+    pub full_height: Fx,
 }
 
 #[derive(Debug, Clone, Serialize)]

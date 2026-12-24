@@ -18,7 +18,7 @@ serves every whole power in play (cost curves, land, ideology ranks and modifier
 escalation, speculator bursts, talent points, intel rank strength, a repeatable project's cost
 growth). A negative power is `1 / x^|n|`, floored once. Only float factors use floats,
 through `libm` (`crate::math`): the retirement
-gap's daily ideology decay, Epiphany's fade, ATLAS's effects' daily fade and the
+gap's daily ideology decay and speculator Attention decay, Epiphany's fade and the
 speculators' marks (n^`speculator_mark_power`; attention), Earth Tech's row thresholds; the
 arrival's win odds; the battle's points round a circle.
 

@@ -1,108 +1,121 @@
-//! **ATLAS**, Act 2's rival AI (docs/rules/atlas.md; Matt, Dec 9; 306, 307).
+//! **ATLAS**, Act 2's rival AI (docs/rules/atlas.md; Matt, Dec 23; 477).
 //! He notices the player the first time in a timeline its land owned passes
-//! `atlas_notice_land` (307); from then his strength follows how far the land owned is past
-//! a share of that mark, and his Attention is that strength less the calm the player's
-//! Insight has bought. He acts on a countdown that his Attention runs faster, each action
-//! rolled when the last landed and never the same twice in a row: Land rush (the land price
-//! rises by a multiple of the last price paid), Grid disruption (a share of the energy the
-//! buildings make each day drained) and Lunar fracking (a share of one building type's copies off for
-//! a while). His effects stack and
-//! fade, more slowly as his Attention grows. Each day he asks for Insight in proportion to
-//! his strength; the player's rate, sent from new Insight before it reaches the stock,
-//! buys calm in proportion to the share of the asks paid, more when more is paid, up to a
-//! cap. All of it is the career's, cleared by a fall.
+//! `atlas_notice_land`. From then he acts on a fixed cycle, Land rush, Grid disruption, Lunar
+//! fracking, one action every `atlas_interval_days`, through retirements and their gaps.
+//! Each action is announced when the one before it lands: its price in Insight, its peak and
+//! its duration are fixed then, from the land owned at that moment. New Insight pays the
+//! price, at the share the player sets; what is paid weakens the action, by up to
+//! `atlas_pay_cut`. An effect is at its peak the day it lands and falls evenly to 0. All of
+//! it is the career's, cleared by a fall.
 
-use super::{add, attention, slow, speed, Timing, ATLAS, ATLAS_FROM_FLAG};
+use super::{ATLAS, ATLAS_FROM_FLAG};
 use crate::config::ModuleConfig;
-use crate::content::content;
 use crate::fx::Fx;
 use crate::rules::Rules;
-use crate::state::{AtlasDay, AtlasMove, Frack, GameState};
+use crate::state::{AtlasEffect, AtlasMove, GameState};
 
-/// His random stream: the next action, its target and the countdown's length.
-pub const STREAM: &str = "atlas";
 /// The career flag set the first time in a career he notices the player (his story card's
 /// cue, 307).
 pub const MET_FLAG: &str = "atlas_met";
 
-/// His actions, in their draw order.
+/// His actions, in the order of his cycle.
 pub const LAND_RUSH: &str = "land_rush";
 pub const GRID_DISRUPTION: &str = "grid_disruption";
 pub const LUNAR_FRACKING: &str = "lunar_fracking";
 pub const ACTIONS: &[&str] = &[LAND_RUSH, GRID_DISRUPTION, LUNAR_FRACKING];
 
-/// The energy his Grid disruptions drain each day is taken from.
+/// The energy his Grid disruption drains each day is taken from.
 const ENERGY: &str = super::super::economy::ENERGY;
+/// The resource whose production Lunar fracking cuts.
+const REGOLITH: &str = "regolith";
+/// All of new Insight, the share he gets unless the player sets another.
+pub const WHOLE: u32 = 100;
+/// How many actions ahead his timeline shows (five six-month intervals: two and a half
+/// years). Display only.
+const AHEAD: u64 = 5;
+
+/// A number that runs evenly from `lo` at strength 0 to `hi` at strength 1.
+#[derive(Clone, Copy)]
+pub struct Span {
+    pub lo: Fx,
+    pub hi: Fx,
+}
+
+impl Span {
+    fn at(self, strength: Fx) -> Fx {
+        self.lo + (self.hi - self.lo) * strength
+    }
+}
 
 #[derive(Clone)]
 pub struct Params {
     pub notice_land: Fx,
-    pub wake_share: Fx,
-    pub attention_scale: Fx,
-    pub timing: Timing,
-    pub interval_min: u32,
-    pub interval_max: u32,
-    pub backlog_days: u32,
-    pub land_rush_per_attention: Fx,
-    pub land_rush_fade: Fx,
-    pub grid_drain_per_attention: Fx,
-    pub grid_drain_max: Fx,
-    pub grid_fade: Fx,
-    pub frack_share_per_attention: Fx,
-    pub frack_share_max: Fx,
-    pub frack_days: Fx,
-    /// The buildings Lunar fracking may target, by id (content order kept by the map's
-    /// order), each with its weight.
-    pub frack_weights: Vec<(String, u32)>,
-    pub ask_per_attention: Fx,
-    pub calm_per_ask: Fx,
-    pub calm_max: Fx,
-    pub rate_max_mult: Fx,
+    pub stir_land: Fx,
+    pub full_land: Fx,
+    pub interval_days: u32,
+    /// Insight a day of the interval.
+    pub price: Span,
+    /// Days.
+    pub duration: Span,
+    pub land_rush: Span,
+    pub grid: Span,
+    pub frack: Span,
+    pub pay_cut: Fx,
 }
 
 impl Params {
     pub fn new(mc: &ModuleConfig) -> Result<Params, String> {
         let k = |s: &str| mc.fx(&format!("atlas_{s}"));
-        let weights = mc.int_map("atlas_frack_weights");
-        let mut bad: Vec<String> = weights
-            .keys()
-            .filter(|b| content().building(b).is_none())
-            .map(|b| format!("modules.attention.params.atlas_frack_weights.{b}: unknown building"))
-            .collect();
-        let frack_weights: Vec<(String, u32)> =
-            weights.into_iter().map(|(b, w)| (b, u32::try_from(w).expect("range-checked"))).collect();
-        if frack_weights.iter().all(|(_, w)| *w == 0) {
-            bad.push("modules.attention.params.atlas_frack_weights: some weight must be positive".to_string());
-        }
-        let (lo, hi) = (mc.int("atlas_interval_min") as u32, mc.int("atlas_interval_max") as u32);
-        if lo > hi {
-            bad.push("modules.attention.params.atlas_interval_min must not exceed atlas_interval_max".to_string());
-        }
-        if !bad.is_empty() {
-            return Err(format!("config: {}", bad.join("; ")));
-        }
-        Ok(Params {
+        let span = |s: &str| Span { lo: k(&format!("{s}_min")), hi: k(&format!("{s}_max")) };
+        let p = Params {
             notice_land: k("notice_land"),
-            wake_share: k("wake_share"),
-            attention_scale: k("attention_scale"),
-            timing: Timing::new(mc, "atlas"),
-            interval_min: lo,
-            interval_max: hi,
-            backlog_days: mc.int("atlas_backlog_days") as u32,
-            land_rush_per_attention: k("land_rush_per_attention"),
-            land_rush_fade: k("land_rush_fade"),
-            grid_drain_per_attention: k("grid_drain_per_attention"),
-            grid_drain_max: k("grid_drain_max"),
-            grid_fade: k("grid_fade"),
-            frack_share_per_attention: k("frack_share_per_attention"),
-            frack_share_max: k("frack_share_max"),
-            frack_days: k("frack_days"),
-            frack_weights,
-            ask_per_attention: k("ask_per_attention"),
-            calm_per_ask: k("calm_per_ask"),
-            calm_max: k("calm_max"),
-            rate_max_mult: k("rate_max_mult"),
-        })
+            stir_land: k("stir_land"),
+            full_land: k("full_land"),
+            interval_days: mc.int("atlas_interval_days") as u32,
+            price: span("price"),
+            duration: span("duration"),
+            land_rush: span("land_rush"),
+            grid: span("grid"),
+            frack: span("frack"),
+            pay_cut: k("pay_cut"),
+        };
+        let mut bad = Vec::new();
+        if p.stir_land >= p.full_land {
+            bad.push("modules.attention.params.atlas_stir_land must be below atlas_full_land".to_string());
+        }
+        for (name, s) in [
+            ("price", p.price),
+            ("duration", p.duration),
+            ("land_rush", p.land_rush),
+            ("grid", p.grid),
+            ("frack", p.frack),
+        ] {
+            if s.lo > s.hi {
+                bad.push(format!("modules.attention.params.atlas_{name}_min must not exceed atlas_{name}_max"));
+            }
+        }
+        // A type's effect is over before its turn comes round again.
+        let round = Fx::from_int(i64::from(p.interval_days)).mul_int(ACTIONS.len() as i64);
+        if p.duration.hi > round {
+            bad.push(format!(
+                "modules.attention.params.atlas_duration_max must be at most {round}, one round of his cycle"
+            ));
+        }
+        if bad.is_empty() {
+            Ok(p)
+        } else {
+            Err(format!("config: {}", bad.join("; ")))
+        }
+    }
+
+    /// The size span of `action`: a share of the land price added, of energy output taken,
+    /// or of regolith production cut.
+    pub fn size(&self, action: &str) -> Span {
+        match action {
+            LAND_RUSH => self.land_rush,
+            GRID_DISRUPTION => self.grid,
+            _ => self.frack,
+        }
     }
 }
 
@@ -121,69 +134,128 @@ pub fn noticed(g: &GameState) -> bool {
     g.career.atlas.noticed.is_some()
 }
 
-/// The land owned at which he notices the player (307: `atlas_notice_land`).
-pub fn notice_land(r: &Rules) -> Fx {
-    p(r).notice_land
-}
-
-/// The land owned past which his strength starts once he has noticed (307:
-/// `atlas_wake_share ×` the notice mark).
-pub fn wake_land(r: &Rules) -> Fx {
-    p(r).notice_land.max(Fx::ONE) * p(r).wake_share
-}
-
-/// His strength before the calm the player bought (307): 0 until he notices the player,
-/// then `attention_scale ×` the land owned past `wake_share ×` the notice mark, as a share
-/// of the mark, × the talents' growth factor. Land resets each run, so he is weak again
-/// until the land owned nears the mark.
-pub fn strength(r: &Rules, g: &GameState) -> Fx {
-    if !noticed(g) {
-        return Fx::ZERO;
-    }
-    let pr = p(r);
-    let x = pr.notice_land.max(Fx::ONE);
-    let past = (super::super::economy::land_owned(g) - wake_land(r)).max(Fx::ZERO);
-    (past / x).checked_mul(pr.attention_scale).unwrap_or(Fx::MAX) * super::growth_mult(r, g)
-}
-
-/// Act 2 is on: his Attention and countdown run.
+/// Act 2 is on: he can notice the player.
 pub fn active(g: &GameState) -> bool {
     g.career.flags.contains(ATLAS_FROM_FLAG)
 }
 
-/// Days until his countdown runs out at today's speed (`None` before his countdown starts).
-pub fn countdown(r: &Rules, g: &GameState) -> Option<u64> {
-    countdown_at(r, g, attention(g, ATLAS))
+/// His strength at `land` owned, 0 to 1: even from 0 at `atlas_stir_land` to 1 at
+/// `atlas_full_land`, × the talents' growth factor (at most 1). `None` under
+/// `atlas_stir_land`: an action announced then has no price and no effect.
+fn strength_at(r: &Rules, g: &GameState, land: Fx) -> Option<Fx> {
+    let pr = p(r);
+    if land < pr.stir_land {
+        return None;
+    }
+    let ramp = ((land - pr.stir_land) / (pr.full_land - pr.stir_land)).min(Fx::ONE);
+    Some((ramp * super::growth_mult(r, g)).min(Fx::ONE))
 }
 
-/// [`countdown`] at his Attention `a` (329: the card's first day of a run).
-pub fn countdown_at(r: &Rules, g: &GameState, a: Fx) -> Option<u64> {
-    let at = &g.career.atlas;
-    at.next.as_ref()?;
-    let left = Fx::from_int(i64::try_from(at.interval).unwrap_or(i64::MAX)) - at.charge;
-    Some(super::days_left(left, super::speed_at(r, ATLAS, a)))
+/// His strength at the land owned now; 0 until he has noticed the player this timeline.
+/// His Attention is this, as a percent (the view's).
+pub fn strength(r: &Rules, g: &GameState) -> Fx {
+    if !noticed(g) {
+        return Fx::ZERO;
+    }
+    strength_at(r, g, super::super::economy::land_owned(g)).unwrap_or(Fx::ZERO)
 }
 
-/// Today's ask: `ask_per_attention ×` his strength as the day began (before calm).
-pub fn ask(g: &GameState) -> Fx {
-    g.career.atlas.ask
+/// `action` as announced with `land` owned: its price for the whole interval, its peak and
+/// its days, fixed until it lands. All 0 under `atlas_stir_land`.
+fn announce(r: &Rules, g: &GameState, action: &str, land: Fx) -> AtlasMove {
+    let pr = p(r);
+    let mut mv = AtlasMove { action: action.to_string(), until: u64::from(pr.interval_days), ..Default::default() };
+    if let Some(s) = strength_at(r, g, land) {
+        mv.price = pr.price.at(s).mul_int(i64::from(pr.interval_days));
+        mv.peak = pr.size(action).at(s);
+        mv.days = u64::try_from(pr.duration.at(s).round_whole().floor_int()).unwrap_or(0).max(1);
+    }
+    mv
 }
 
-/// The most Insight rate the player may set today: the ask × `rate_max_mult`.
-pub fn max_rate(r: &Rules, g: &GameState) -> Fx {
-    ask(g).checked_mul(p(r).rate_max_mult).unwrap_or(Fx::MAX)
+/// The action after `action` in his cycle.
+fn after(action: &str) -> &'static str {
+    let i = ACTIONS.iter().position(|a| *a == action).unwrap_or(ACTIONS.len() - 1);
+    ACTIONS[(i + 1) % ACTIONS.len()]
 }
 
-/// The Insight rate in force today: the player's (at most [`max_rate`]), else the ask.
-pub fn rate(r: &Rules, g: &GameState) -> Fx {
-    match g.career.atlas.rate {
-        Some(v) => v.min(max_rate(r, g)),
-        None => ask(g),
+/// The share of `mv`'s price paid, 0 to 1 (0 with no price).
+fn paid_share(mv: &AtlasMove) -> Fx {
+    if mv.price > Fx::ZERO {
+        (mv.paid / mv.price).min(Fx::ONE)
+    } else {
+        Fx::ZERO
     }
 }
 
+/// How much weaker an action is with `share` of its price paid: `atlas_pay_cut × share`.
+fn cut(r: &Rules, share: Fx) -> Fx {
+    p(r).pay_cut * share
+}
+
+/// `peak` with `share` of the price paid.
+fn weakened(r: &Rules, peak: Fx, share: Fx) -> Fx {
+    peak * (Fx::ONE - cut(r, share))
+}
+
+/// `size` as it stands with `left` of its `days` to go: an even fall to 0.
+fn fallen(size: Fx, left: u64, days: u64) -> Fx {
+    let n = |d: u64| i64::try_from(d).unwrap_or(i64::MAX);
+    size.mul_ratio(n(left), n(days.max(1)))
+}
+
+/// The size of `action`'s effect now: a share (0 when none is under way).
+pub fn effect(g: &GameState, action: &str) -> Fx {
+    g.career.atlas.effects.get(action).map_or(Fx::ZERO, |e| fallen(e.peak, e.left, e.days))
+}
+
+/// What the land price is multiplied by: 1 + Land rush's share.
+pub fn land_price_factor(g: &GameState) -> Fx {
+    Fx::ONE + effect(g, LAND_RUSH)
+}
+
+/// What every building's output of `resource` is multiplied by: 1 less Lunar fracking's
+/// share for regolith, 1 for the rest. Bought regolith is no building's output.
+pub fn output_factor(g: &GameState, resource: &str) -> Fx {
+    if resource == REGOLITH {
+        (Fx::ONE - effect(g, LUNAR_FRACKING)).max(Fx::ZERO)
+    } else {
+        Fx::ONE
+    }
+}
+
+/// Grid disruption's drain of `made`, energy the buildings just made: its share of it, up
+/// to the energy there (307). Called twice a day (377: every energy source, not only Solar
+/// Panels): on the upkeep-free buildings' energy before programs and upkeep, and on the
+/// upkeep-paying buildings' energy once they have run.
+pub fn drain(g: &mut GameState, made: Fx) {
+    let share = effect(g, GRID_DISRUPTION).min(Fx::ONE);
+    if share <= Fx::ZERO || made <= Fx::ZERO {
+        return;
+    }
+    let take = (made * share).min(g.amount(ENERGY).max(Fx::ZERO));
+    if take > Fx::ZERO {
+        g.consume(ATLAS, ENERGY, take);
+    }
+}
+
+/// Days until his next action lands (`None` before his cycle starts).
+pub fn countdown(g: &GameState) -> Option<u64> {
+    g.career.atlas.next.as_ref().map(|m| m.until)
+}
+
+/// Insight he still wants before his next action (0 with no price, or once it is met).
+pub fn owed(g: &GameState) -> Fx {
+    g.career.atlas.next.as_ref().map_or(Fx::ZERO, |m| (m.price - m.paid).max(Fx::ZERO))
+}
+
+/// The percent of new Insight that goes to him until his price is met.
+pub fn share(g: &GameState) -> u32 {
+    g.career.atlas.share.unwrap_or(WHOLE)
+}
+
 /// Why the player can't share Insight with him now, if so.
-pub fn rate_blocker(g: &GameState) -> Option<&'static str> {
+pub fn share_blocker(g: &GameState) -> Option<&'static str> {
     if !met(g) {
         Some("ATLAS has not shown himself yet")
     } else if !super::super::cortex::unlocked(g) {
@@ -193,37 +265,36 @@ pub fn rate_blocker(g: &GameState) -> Option<&'static str> {
     }
 }
 
-/// The player sets the daily Insight rate (`None`: follow the ask, the default).
-pub fn set_rate(r: &Rules, g: &mut GameState, rate: Option<Fx>) -> Result<(), String> {
-    if let Some(why) = rate_blocker(g) {
+/// The player sets the percent of new Insight that goes to him, 0 to 100.
+pub fn set_share(g: &mut GameState, percent: u32) -> Result<(), String> {
+    if let Some(why) = share_blocker(g) {
         return Err(why.to_string());
     }
-    if let Some(v) = rate {
-        if v < Fx::ZERO || v > max_rate(r, g) {
-            return Err(format!("rate {v} is outside 0..{}", max_rate(r, g)));
-        }
+    if percent > WHOLE {
+        return Err(OVER.to_string());
     }
-    g.career.atlas.rate = rate;
+    g.career.atlas.share = (percent != WHOLE).then_some(percent);
     Ok(())
 }
+
+/// A share past all of new Insight, as an action or a `pay atlas` line.
+pub const OVER: &str = "pay atlas: 0% to 100% of new Insight";
 
 /// The flow source Insight's breakdown shows his share under ("Paid to ATLAS", 398).
 pub const PAID_SOURCE: &str = "atlas_paid";
 
-/// `v` new Insight from `source`: the open account's rate, summed over its days, takes what
-/// it still wants first; returns what reaches the stock. Insight's flows show the share
-/// (398, as the Earth Tech funnel's for Science): made by `source`, then sent under
-/// [`PAID_SOURCE`], so its breakdown nets to the stock's change. Flows are display only.
-pub fn pay(r: &Rules, g: &mut GameState, source: &str, v: Fx) -> Fx {
-    if v <= Fx::ZERO || !noticed(g) {
+/// `v` new Insight from `source`: the player's share of it goes toward his next action's
+/// price until that is met; returns what reaches the stock. Insight's flows show it (398, as
+/// the Earth Tech funnel's for Science): made by `source`, then sent under [`PAID_SOURCE`],
+/// so its breakdown nets to the stock's change. Flows are display only.
+pub fn pay(g: &mut GameState, source: &str, v: Fx) -> Fx {
+    let take = v.mul_ratio(i64::from(share(g)), i64::from(WHOLE)).min(owed(g));
+    if take <= Fx::ZERO {
         return v;
     }
-    let want = owed(r, g);
-    if want <= Fx::ZERO {
-        return v;
-    }
-    let take = want.min(v);
-    g.career.atlas.paid += take;
+    let Some(mv) = g.career.atlas.next.as_mut() else { return v };
+    mv.paid += take;
+    g.career.atlas.paid_total = g.career.atlas.paid_total.saturating_add(take);
     if let Some(t) = g.saga.timeline.as_mut() {
         t.atlas_paid = t.atlas_paid.saturating_add(take);
     }
@@ -234,303 +305,138 @@ pub fn pay(r: &Rules, g: &mut GameState, source: &str, v: Fx) -> Fx {
     v - take
 }
 
-/// Insight the open account still wants: its rates summed through today, less paid.
-pub fn owed(r: &Rules, g: &GameState) -> Fx {
-    let a = &g.career.atlas;
-    (a.due.saturating_add(rate(r, g)) - a.paid).max(Fx::ZERO)
-}
-
-/// The last land price paid (Land rush's size).
-pub fn on_land_price(g: &mut GameState, price: Fx) {
-    if active(g) {
-        g.career.atlas.last_land_price = price;
-    }
-}
-
-/// The open appeasement account settles (the day's first adversary step) once it is paid
-/// up (the player's rates summed over its days) or it has run `backlog_days`: the share of
-/// its asks paid sets his calm, `min(calm_max, calm_per_ask × paid / asked)` (307), which
-/// holds until the next account settles; then a new account opens. An account with nothing
-/// asked leaves the calm as it was. Insight comes in lumps (a program runs Introspect some
-/// days, not all), so the account lets lumps pay the days since it opened.
-pub(super) fn settle(r: &Rules, g: &mut GameState) {
-    // Yesterday joins the account: its ask and its rate.
-    let rate_then = rate(r, g);
-    let at = &mut g.career.atlas;
-    if at.ask > Fx::ZERO || rate_then > Fx::ZERO || at.paid > Fx::ZERO || at.days > 0 {
-        at.asked = at.asked.saturating_add(at.ask);
-        at.due = at.due.saturating_add(rate_then);
-        at.days += 1;
-    }
-    let (ask, paid, days, due) = {
-        let a = &g.career.atlas;
-        (a.asked, a.paid, a.days, a.due)
-    };
-    if days == 0 || (paid < due && days < p(r).backlog_days) {
-        return;
-    }
+/// Moves his cycle on `days` days, none past the next landing: his effects fall and his
+/// countdown runs; at 0 the action lands and the next is announced with `land` owned.
+/// Returns the action that landed with an effect, if one did.
+fn step(r: &Rules, g: &mut GameState, days: u64, land: Fx) -> Option<String> {
     let a = &mut g.career.atlas;
-    if ask > Fx::ZERO {
-        let share = paid / ask;
-        a.calm = share.checked_mul(p(r).calm_per_ask).unwrap_or(Fx::MAX).min(p(r).calm_max).max(Fx::ZERO);
+    a.effects.retain(|_, e| {
+        e.left = e.left.saturating_sub(days);
+        e.left > 0
+    });
+    let mv = a.next.as_mut()?;
+    mv.until = mv.until.saturating_sub(days);
+    if mv.until > 0 {
+        return None;
     }
-    if ask > Fx::ZERO || paid > Fx::ZERO {
-        a.settled = AtlasDay { days, ask, paid, calm: a.calm };
-        let t = &mut a.tally;
-        t.days = t.days.saturating_add(days);
-        t.ask = t.ask.saturating_add(ask);
-        t.paid = t.paid.saturating_add(paid);
-        t.calm = a.calm;
-    }
-    a.paid = Fx::ZERO;
-    a.asked = Fx::ZERO;
-    a.due = Fx::ZERO;
-    a.days = 0;
-}
-
-/// One day of his effects' fade: the land price extra and the drain shrink by their
-/// yearly shares, each fracking's days run down; all `slow` times more slowly.
-fn fade(r: &Rules, g: &mut GameState) {
-    fade_at(r, g, Fx::ONE);
-}
-
-/// [`fade`] `extra` times more slowly again (a retirement gap's day: `gap_fade_slow`).
-fn fade_at(r: &Rules, g: &mut GameState, extra: Fx) {
-    let s = slow(r, g, ATLAS) * extra;
-    let keep_land = super::keep_day(r, p(r).land_rush_fade, s);
-    let keep_grid = super::keep_day(r, p(r).grid_fade, s);
+    let mv = mv.clone();
+    let next = announce(r, g, after(&mv.action), land);
+    let share = paid_share(&mv);
+    let peak = weakened(r, mv.peak, share);
     let a = &mut g.career.atlas;
-    a.land_rush = a.land_rush * keep_land;
-    a.grid_drain = a.grid_drain * keep_grid;
-    let step = Fx::ONE / s;
-    for f in &mut a.fracks {
-        f.days -= step;
+    a.asked_total = a.asked_total.saturating_add(next.price);
+    a.next = Some(next);
+    if mv.price > Fx::ZERO {
+        a.last_share = share;
     }
-    a.fracks.retain(|f| f.days > Fx::ZERO);
-}
-
-/// Rolls his next action (never the last one again) and its target, and the countdown
-/// days to it.
-fn roll(r: &Rules, g: &mut GameState) {
-    let last = g.career.atlas.next.as_ref().map(|m| m.action.clone());
-    let choices: Vec<&str> = ACTIONS.iter().copied().filter(|a| Some(*a) != last.as_deref()).collect();
-    let n = u32::try_from(choices.len()).expect("three actions");
-    let action = choices[g.stream(STREAM).below(n) as usize];
-    let target = (action == LUNAR_FRACKING).then(|| frack_target(r, g));
-    let (lo, hi) = (p(r).interval_min, p(r).interval_max);
-    let days = g.stream(STREAM).int_in(lo, hi);
-    let a = &mut g.career.atlas;
-    a.next = Some(AtlasMove { action: action.to_string(), target });
-    a.interval = u64::from(days);
-    a.charge = Fx::ZERO;
-}
-
-/// Lunar fracking's target: a draw by weight among the targets the player owns a copy of
-/// now, or among all of them when none.
-fn frack_target(r: &Rules, g: &mut GameState) -> String {
-    let all = &p(r).frack_weights;
-    let owned: Vec<&(String, u32)> = all.iter().filter(|(b, w)| *w > 0 && g.owned(b) > 0).collect();
-    let pool: Vec<&(String, u32)> = if owned.is_empty() { all.iter().filter(|(_, w)| *w > 0).collect() } else { owned };
-    let total: u32 = pool.iter().map(|(_, w)| *w).sum();
-    let mut at = g.stream(STREAM).below(total);
-    for (b, w) in &pool {
-        if at < *w {
-            return b.clone();
-        }
-        at -= w;
+    if mv.peak <= Fx::ZERO {
+        // Announced with too little land: his turn passes.
+        return None;
     }
-    unreachable!("a draw below the total weight lands on a target")
+    a.effects.insert(mv.action.clone(), AtlasEffect { full: mv.peak, peak, left: mv.days, days: mv.days });
+    a.landed += 1;
+    Some(mv.action)
 }
 
-/// The share of a building's running copies a Lunar fracking at Attention `a` holds off
-/// (307): `min(frack_share_max, frack_share_per_attention × a)`.
-fn frack_share(r: &Rules, a: Fx) -> Fx {
-    a.checked_mul(p(r).frack_share_per_attention).unwrap_or(Fx::MAX).min(p(r).frack_share_max).max(Fx::ZERO)
-}
-
-/// Copies a Lunar fracking at Attention `a` holds off of `running` copies: the share of
-/// them, rounded up (none of none).
-pub fn frack_copies(r: &Rules, a: Fx, running: u32) -> u32 {
-    let n = Fx::from_int(i64::from(running)) * frack_share(r, a);
-    u32::try_from(n.ceil_int().max(0)).unwrap_or(u32::MAX).min(running)
-}
-
-/// A Land rush's extra at Attention `a` on land price `price`: `price × a ×
-/// land_rush_per_attention` (307).
-pub fn land_rush(r: &Rules, a: Fx, price: Fx) -> Fx {
-    a.checked_mul(p(r).land_rush_per_attention).and_then(|m| price.checked_mul(m)).unwrap_or(Fx::MAX)
-}
-
-/// The share of each day's energy output a Grid disruption at Attention `a` adds to
-/// the drain (307): `grid_drain_per_attention × a`.
-pub fn grid_drain(r: &Rules, a: Fx) -> Fx {
-    a.checked_mul(p(r).grid_drain_per_attention).unwrap_or(Fx::MAX)
-}
-
-/// The land price before his Land rush extra.
-fn base_land_price(r: &Rules, g: &GameState) -> Fx {
-    super::super::economy::land_price(r, g) - g.career.atlas.land_rush
-}
-
-/// His next action lands, with its Recent Activity line. One that would change nothing
-/// (Attention 0: all calmed; a fracking of a building with no copies running) still counts
-/// as acted, with no effect and no line (322: "0 copies off for 3,000 days").
-fn land(r: &Rules, g: &mut GameState) {
-    let Some(mv) = g.career.atlas.next.clone() else { return };
-    let a = attention(g, ATLAS);
-    match mv.action.as_str() {
-        LAND_RUSH => {
-            let last = g.career.atlas.last_land_price;
-            let price = if last > Fx::ZERO { last } else { base_land_price(r, g) };
-            let size = land_rush(r, a, price);
-            if size > Fx::ZERO {
-                let at = &mut g.career.atlas;
-                at.land_rush = at.land_rush.saturating_add(size);
-                let total = at.land_rush;
-                g.activity("atlas_land_rush", ATLAS, Some(size), Some(total));
-            }
-        }
-        GRID_DISRUPTION => {
-            let at = &mut g.career.atlas;
-            let was = at.grid_drain;
-            at.grid_drain = at.grid_drain.saturating_add(grid_drain(r, a)).min(p(r).grid_drain_max);
-            let total = at.grid_drain;
-            if total > was {
-                g.activity("atlas_grid_disruption", ATLAS, Some(total - was), Some(total));
-            }
-        }
-        _ => {
-            let building = mv.target.clone().unwrap_or_default();
-            let copies = frack_copies(r, a, g.active(&building));
-            if copies > 0 {
-                let days = p(r).frack_days;
-                g.career.atlas.fracks.push(Frack { building: building.clone(), copies, days });
-                // The line gives the days the hold lasts at today's slowing, as his card does.
-                let shown = super::days_left(days, Fx::ONE / super::slow(r, g, ATLAS));
-                let shown = Fx::from_int(i64::try_from(shown).unwrap_or(i64::MAX));
-                g.activity("atlas_lunar_fracking", &building, Some(shown), Some(Fx::from_int(i64::from(copies))));
-            }
-        }
-    }
-    g.career.atlas.acted += 1;
-}
-
-/// His strength as today's Attention and ask were set from it (at his day): the card's
-/// "of S" beside the Attention, so the two agree while the player buys land paused (322).
-fn day_strength(r: &Rules, g: &GameState) -> Fx {
-    let k = p(r).ask_per_attention;
-    if k > Fx::ZERO {
-        g.career.atlas.ask / k
-    } else {
-        strength(r, g)
-    }
-}
-
-/// Each building's copies his frackings hold off now, set on its holding (at most its
-/// running copies, read through `GameState::active`); effects refreshed on a change.
-pub fn sync_fracked(g: &mut GameState) {
-    let mut want: std::collections::BTreeMap<String, u32> = std::collections::BTreeMap::new();
-    for f in &g.career.atlas.fracks {
-        let n = want.entry(f.building.clone()).or_default();
-        *n = n.saturating_add(f.copies);
-    }
-    let mut changed = false;
-    for (id, h) in g.run.buildings.iter_mut() {
-        let n = want.get(id).copied().unwrap_or(0).min(h.active);
-        if h.fracked != n {
-            h.fracked = n;
-            changed = true;
-        }
-    }
-    if changed {
-        super::super::economy::refresh(g);
-    }
-}
-
-/// His Attention as his day sets it: his strength less the calm bought.
-fn attention_from(strength: Fx, calm: Fx) -> Fx {
-    (strength - strength * calm).max(Fx::ZERO)
-}
-
-/// Today's ask as his day sets it, from his strength.
-fn ask_from(r: &Rules, strength: Fx) -> Fx {
-    strength.checked_mul(p(r).ask_per_attention).unwrap_or(Fx::MAX)
-}
-
-/// His card's (Attention, ask, strength) (329): as his last day set them, but on a run's
-/// first day, before his day has run, as that day will set them from the new run's land
-/// (322: the new run's first day showed the last run's numbers). Display only: the state
-/// keeps the last day's ask, which that first day settles.
-pub fn card_numbers(r: &Rules, g: &GameState) -> (Fx, Fx, Fx) {
-    if g.run.day == 0 && active(g) {
-        let s = strength(r, g);
-        return (attention_from(s, g.career.atlas.calm), ask_from(r, s), s);
-    }
-    (attention(g, ATLAS), ask(g), day_strength(r, g))
-}
-
-/// His day (307): in Act 2, he notices the player the first time this timeline its land
-/// owned passes the notice mark (the first time in a career he is met: the flag, his story
-/// card) and his first countdown is rolled, so a player paying from the notice has bought
-/// calm before he first acts. His Attention is set from his strength less the calm bought,
-/// and today's ask from his strength. Once he has noticed, his effects fade and his
-/// countdown runs `speed` countdown days; when it runs out his action lands and the next is
-/// rolled.
+/// His day: in Act 2, he notices the player the first time this timeline its land owned
+/// passes the notice mark (the first time in a career he is met: the flag, his story card)
+/// and announces Land rush, a full interval away. From the next day his cycle runs a day.
 pub(super) fn day(r: &Rules, g: &mut GameState) {
-    let fresh = active(g) && !noticed(g) && super::super::economy::land_owned(g) > p(r).notice_land;
-    if fresh {
+    let land = super::super::economy::land_owned(g);
+    if active(g) && !noticed(g) && land > p(r).notice_land {
         g.career.atlas.noticed = Some(g.saga.timeline.as_ref().map_or(0, |t| t.day));
         g.career.flags.insert(MET_FLAG.to_string());
-        let land = super::super::economy::land_owned(g);
         g.activity("atlas_met", ATLAS, Some(land), None);
     }
-    let raw = strength(r, g);
-    let was = attention(g, ATLAS);
-    add(g, ATLAS, attention_from(raw, g.career.atlas.calm) - was);
-    g.career.atlas.ask = ask_from(r, raw);
-    if !active(g) || !noticed(g) {
+    if !noticed(g) {
         return;
     }
-    fade(r, g);
     if g.career.atlas.next.is_none() {
-        roll(r, g);
-    }
-    let sp = speed(r, g, ATLAS);
-    let at = &mut g.career.atlas;
-    at.charge = at.charge.saturating_add(sp);
-    if at.charge >= Fx::from_int(i64::try_from(at.interval).unwrap_or(i64::MAX)) {
-        land(r, g);
-        roll(r, g);
-    }
-    sync_fracked(g);
-}
-
-/// Grid disruption's drain of `made`, energy the buildings just made: its share of it, up
-/// to the energy there (307). Called twice a day (377: every energy source, not only Solar
-/// Panels): on the upkeep-free buildings' energy before programs and upkeep, and on the
-/// upkeep-paying buildings' energy once they have run.
-pub fn drain(g: &mut GameState, made: Fx) {
-    let share = g.career.atlas.grid_drain.min(Fx::ONE);
-    if share <= Fx::ZERO || made <= Fx::ZERO {
+        // The notice; also a save from before 477, whose cycle starts here.
+        let first = announce(r, g, ACTIONS[0], land);
+        let a = &mut g.career.atlas;
+        a.asked_total = a.asked_total.saturating_add(first.price);
+        a.next = Some(first);
         return;
     }
-    let take = (made * share).min(g.amount(ENERGY).max(Fx::ZERO));
-    if take > Fx::ZERO {
-        g.consume(super::ATLAS, ENERGY, take);
+    if let Some(action) = step(r, g, 1, land) {
+        let e = &g.career.atlas.effects[&action];
+        let (size, days) = (e.peak, Fx::from_int(i64::try_from(e.days).unwrap_or(i64::MAX)));
+        g.activity(&format!("atlas_{action}"), ATLAS, Some(size), Some(days));
     }
 }
 
-/// `days` of the retirement gap, day by day as in play (no countdown, no account): his
-/// effects fade a day at a time at his Attention's `slow` × `gap_fade_slow` (358: an
-/// 8-year gap fades what a 5-year one did; his Attention has no decay, 307: the next day
-/// of play sets it from the new run's land).
+/// `days` of the retirement gap: his cycle runs on by the calendar, with no land owned, so
+/// each action that lands announces one with no price and no effect.
 pub(super) fn gap_days(r: &Rules, g: &mut GameState, days: u64) {
-    let gap = r.p.attention.gap_fade_slow;
-    for _ in 0..days {
-        let a = &g.career.atlas;
-        if a.land_rush == Fx::ZERO && a.grid_drain == Fx::ZERO && a.fracks.is_empty() {
-            break;
-        }
-        fade_at(r, g, gap);
+    let mut left = days;
+    while left > 0 {
+        let Some(until) = countdown(g) else { return };
+        let n = until.clamp(1, left);
+        step(r, g, n, Fx::ZERO);
+        left -= n;
     }
+}
+
+/// One spike of his timeline: an effect under way (from today, `days` 0) or an action ahead.
+pub struct Spike {
+    pub action: &'static str,
+    /// Days from today it lands (0: under way), and to where it ends.
+    pub from: u64,
+    pub to: u64,
+    /// Its size at `from`, as it will be and with nothing paid.
+    pub size: Fx,
+    pub full: Fx,
+    /// Both as a share of the most this action can be.
+    pub height: Fx,
+    pub full_height: Fx,
+}
+
+/// The days his timeline covers from today.
+pub fn timeline_days(r: &Rules) -> u64 {
+    u64::from(p(r).interval_days) * AHEAD
+}
+
+/// His timeline from today (Threat Forecasting's graph): what is left of the effects under
+/// way, his next action weakened by what has been paid toward it, then the later ones as they
+/// would be at today's land, weakened by the share of the last price that was paid, or of
+/// this one once that is higher.
+pub fn timeline(r: &Rules, g: &GameState) -> Vec<Spike> {
+    let a = &g.career.atlas;
+    let mut out = Vec::new();
+    let mut add = |action: &str, from: u64, days: u64, size: Fx, full: Fx| {
+        let most = p(r).size(action).hi;
+        let of = |v: Fx| if most > Fx::ZERO { (v / most).min(Fx::ONE) } else { Fx::ZERO };
+        let Some(action) = ACTIONS.iter().copied().find(|x| *x == action) else { return };
+        if full > Fx::ZERO {
+            out.push(Spike { action, from, to: from + days, size, full, height: of(size), full_height: of(full) });
+        }
+    };
+    for (action, e) in &a.effects {
+        add(action, 0, e.left, fallen(e.peak, e.left, e.days), fallen(e.full, e.left, e.days));
+    }
+    let Some(next) = &a.next else { return out };
+    let share = paid_share(next);
+    add(&next.action, next.until, next.days, weakened(r, next.peak, share), next.peak);
+    let later = share.max(a.last_share);
+    let land = super::super::economy::land_owned(g);
+    let (mut action, mut at) = (after(&next.action), next.until + u64::from(p(r).interval_days));
+    while at < timeline_days(r) {
+        let mv = announce(r, g, action, land);
+        add(action, at, mv.days, weakened(r, mv.peak, later), mv.peak);
+        (action, at) = (after(action), at + u64::from(p(r).interval_days));
+    }
+    out
+}
+
+/// How much weaker his next action is for what has been paid (a share).
+pub fn cut_now(r: &Rules, g: &GameState) -> Fx {
+    g.career.atlas.next.as_ref().map_or(Fx::ZERO, |m| cut(r, paid_share(m)))
+}
+
+/// Insight a day that would meet his price before he acts: what is left over the days whose
+/// new Insight still counts (he acts before the landing day's is made); `None` with none left.
+pub fn a_day(g: &GameState) -> Option<Fx> {
+    let days = countdown(g)?.checked_sub(1).filter(|d| *d > 0)?;
+    Some(owed(g).mul_ratio(1, i64::try_from(days).unwrap_or(i64::MAX)))
 }

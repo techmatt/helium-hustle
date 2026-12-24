@@ -5,9 +5,9 @@
 
 import { Fragment, type ComponentChildren } from 'preact';
 import { useRef, useState } from 'preact/hooks';
-import type { AtlasAction, AtlasView, View } from '../engine';
+import type { View } from '../engine';
 import { calendarDateText, mult, num, small } from '../format';
-import { act } from '../store';
+import { AtlasBody } from './AtlasCard';
 import { Bar, PanelHeader, PanelLine, ResChip, Section, name } from './common';
 import { stems } from './assets';
 import { NavIcon } from './icons';
@@ -277,139 +277,12 @@ function SwarmCard({ v }: { v: View }) {
   );
 }
 
-/** ATLAS's actions in words (306): his countdown here, and the `atlas_next` reading's label
- * (ProgramLogic.tsx). */
-export const ATLAS_ACTIONS: Record<AtlasAction, string> = {
-  land_rush: 'Land rush',
-  grid_disruption: 'Grid disruption',
-  lunar_fracking: 'Lunar fracking',
-};
-
-/** ATLAS's card (306), from his meeting in the career: his Attention (no entities, no
- * mark), his countdown, the forecast with Threat Forecasting (nothing without: no hints),
- * his effects now and the appeasement control. */
+/** ATLAS's card (306, 477), from his meeting in the career. */
 function AtlasCard({ v }: { v: View }) {
-  const a = v.atlas!;
-  const next = a.next_action ? `${ATLAS_ACTIONS[a.next_action]}${a.next_target ? `: ${name(v, a.next_target)}` : ''}` : null;
   return (
-    <div class="adv-card adv-tone-atlas" data-testid="adversary-atlas" data-acted={a.acted}>
+    <div class="adv-card adv-tone-atlas" data-testid="adversary-atlas" data-acted={v.atlas!.acted}>
       <Portrait id="atlas" />
-      <div class="adv-body">
-        <div class="adv-head">
-          <span class="adv-name">ATLAS</span>
-          <span class={`adv-status adv-${a.noticed ? 'active' : 'away'}`}>{a.noticed ? 'Active' : 'Away'}</span>
-        </div>
-        <p class="adv-line">
-          A rival mining AI driven purely to maximize returns.{a.noticed ? ' He has judged you a rival big enough to get in the way.' : ''}
-        </p>
-        <div class="adv-attention">
-          <span class="muted">
-            <Term id="attention_atlas" />
-          </span>{' '}
-          <b class="num">{num(a.attention, 0)}</b>
-          {Number(a.calm) > 0 && <span class="muted"> (of {num(a.strength, 0)}, {num(Number(a.calm) * 100, 0)}% held off by your Insight)</span>}
-        </div>
-        <div class="muted" data-testid="atlas-notice">
-          {a.noticed
-            ? `He noticed you this timeline. Land owned: ${num(a.land_owned, 0)}; he grows stronger the further past ${num(a.wake_land, 0)} it goes.`
-            : `He notices you once you own more than ${num(a.notice_land, 0)} land in a timeline (now ${num(a.land_owned, 0)}).`}
-        </div>
-        {/* "Next action in N days" (306), only while he is counting down (377). */}
-        {a.countdown !== null && (
-          <div class="adv-countdown" data-testid="atlas-countdown">
-            Next action in {days(a.countdown)}
-          </div>
-        )}
-        {a.forecasting && (
-          <div class="adv-forecast" data-testid="atlas-forecast">
-            Next: {next ?? <span class="muted">not chosen yet</span>}
-          </div>
-        )}
-        <dl class="adv-facts">
-          <dt>Drawn by</dt>
-          <dd>Land owned past {num(a.wake_land, 0)}, once he has noticed you.</dd>
-          <dt>What he does</dt>
-          <dd data-testid="atlas-effects">
-            <div>
-              {/* Through the long fade a tiny effect reads "<0.1" / "under 1%", never "+0" / "0%". */}
-              Land rush: land costs more{Number(a.land_rush) > 0 ? ` (now +${small(a.land_rush)} credits)` : ''}.
-            </div>
-            <div>
-              Grid disruption: drains a share of your energy output every day
-              {Number(a.grid_drain) > 0 ? ` (now ${Number(a.grid_drain) * 100 < 0.5 ? 'under 1%' : `${num(Number(a.grid_drain) * 100, 0)}%`})` : ''}.
-            </div>
-            <div>Lunar fracking: shuts down part of one of your building types for a while.</div>
-            {a.fracks
-              .filter((f) => f.copies > 0)
-              .map((f, i) => (
-                <div key={i} class="muted">
-                  {/* As the activity line has it: "6 Refinery copies off for 2,318 days". */}
-                  {f.copies} {name(v, f.building)} {f.copies === 1 ? 'copy' : 'copies'} off for {days(f.days)}
-                </div>
-              ))}
-          </dd>
-          <dt>Appeasement</dt>
-          <dd>
-            <AtlasRate v={v} a={a} />
-          </dd>
-        </dl>
-      </div>
-    </div>
-  );
-}
-
-/** ATLAS's daily Insight rate (306): a slider from 0 to the most allowed and "Match" (377)
- * (pay what he asks, the default); until Insight opens, the requirement in its place. */
-function AtlasRate({ v, a }: { v: View; a: AtlasView }) {
-  const [draft, setDraft] = useState<number | null>(null);
-  const max = Number(a.max_rate);
-  const s = a.settled;
-  const settled = Number(s.ask) > 0 || Number(s.paid) > 0;
-  return (
-    <div class="atlas-rate" data-testid="atlas-rate">
-      <div>
-        He can be placated by providing him <ResChip v={v} id="insight" /> <b class="num">{num(a.ask, 2)}</b> {name(v, 'insight')} a day.
-      </div>
-      {a.rate_blocked ? (
-        <div class="muted" data-testid="atlas-rate-blocked">
-          {a.rate_blocked}
-        </div>
-      ) : (
-        <>
-          <div class="atlas-rate-control">
-            <input
-              type="range"
-              aria-label="Insight a day for ATLAS"
-              min={0}
-              max={max}
-              step={max > 0 ? max / 100 : 1}
-              // While dragged, the thumb holds the draft against the daily redraws.
-              value={draft ?? Number(a.rate)}
-              disabled={max <= 0}
-              onInput={(ev) => setDraft(Number(ev.currentTarget.value))}
-              onChange={(ev) => {
-                setDraft(null);
-                // Six places, as the engine reads a number (as the project rates).
-                const next = Math.max(0, Math.min(max, Number(ev.currentTarget.value)));
-                act({ type: 'set_atlas_rate', rate: next.toFixed(6) });
-              }}
-            />
-            <button type="button" disabled={a.rate_set === null} {...tip('Pay what he asks each day')} onClick={() => act({ type: 'set_atlas_rate' })}>
-              Match
-            </button>
-          </div>
-          <div>
-            Paying <b class="num">{num(a.rate, 2)}</b> a day. Owed now:{' '}
-            <span class="num">{num(a.owed, 2)}</span>, taken from your next Insight (paid so far: <span class="num">{num(a.paid, 2)}</span>).
-          </div>
-        </>
-      )}
-      {settled && (
-        <div class="muted" data-testid="atlas-settled">
-          Last settled ({s.days} {s.days === 1 ? 'day' : 'days'}): paid {num(s.paid, 2)} of {num(s.ask, 2)} asked, holding off {num(Number(s.calm) * 100, 0)}% of
-          his strength until the next settles.
-        </div>
-      )}
+      <AtlasBody v={v} />
     </div>
   );
 }

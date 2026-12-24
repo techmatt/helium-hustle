@@ -2,7 +2,7 @@
 //! away), bursts and their splash, and (310) how they weaken Promote.
 
 use super::{f, rules};
-use crate::modules::attention::{attention, count, decay_day, gap_days, mark, ADVERSARIES, ENTITIES, SPECULATORS};
+use crate::modules::attention::{attention, count, decay_day, gap_days, mark, ENTITIES, SPECULATORS};
 use crate::state::Adversary;
 
 /// The gap's Attention decay is its days one by one, each `gap_fade_slow` (1.6) times
@@ -17,7 +17,7 @@ fn the_gap_decays_attention_by_its_days_and_trims_the_count() {
         for played in [0u64, 5, 10, 100, 1825] {
             let days = played * 8 / 5;
             let mut g = r.new_game(1);
-            for &who in ADVERSARIES {
+            for &who in ENTITIES {
                 match start {
                     Some(v) => g.career.adversaries.insert(who.into(), Adversary { attention: f(v), count: 4 }),
                     None => g.career.adversaries.remove(who),
@@ -27,8 +27,8 @@ fn the_gap_decays_attention_by_its_days_and_trims_the_count() {
             for _ in 0..played {
                 decay_day(&r, &mut by_day);
             }
-            gap_days(&r, &mut g, days);
-            for &who in ADVERSARIES {
+            gap_days(&r, &mut g, days, days);
+            for &who in ENTITIES {
                 let (a, b) = (attention(&g, who), attention(&by_day, who));
                 let slack = b * f("0.005") + f("0.001");
                 assert!((a - b).max(b - a) <= slack, "{start:?} for {days} gap days: {a:?} against {b:?} played");
@@ -233,7 +233,7 @@ fn arbitrage_engines_drain_every_pool() {
     }
     let mut plain = g.clone();
     crate::modules::demand::update(&r, &mut plain);
-    let engines = crate::state::Holding { owned: 2, active: 2, bonus: 0, free: 0, unpaid: 0, fracked: 0 };
+    let engines = crate::state::Holding { owned: 2, active: 2, bonus: 0, free: 0, unpaid: 0, ..Default::default() };
     g.run.buildings.insert("arbitrage_engine".into(), engines);
     crate::modules::demand::update(&r, &mut g);
     let working = g.working("arbitrage_engine") as i64;

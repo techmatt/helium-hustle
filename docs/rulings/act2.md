@@ -12,8 +12,8 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
 - **Calendar (Matt, 2026-12-02; 216).** 365 days a year; a day is still a tick. A retirement
   costs 8 years (Matt, 2026-12-14; 358: was 5, his placeholder); Serenity's talent cuts 1 year,
   Fringe ×0.6 and achievement row 2 ×0.9 stay. Per-retirement fading stays as at 5 years:
-  ideology's half-life, the speculators' Attention decay and ATLAS's fade run 1.6× slower in
-  the gap. Act 1 always spans 2100 to 2120 and
+  ideology's half-life and the speculators' Attention decay run 1.6× slower in
+  the gap (ATLAS runs by the calendar: Matt, Dec 23; 477). Act 1 always spans 2100 to 2120 and
   is one run (Matt, 2026-12-07; 288): the calendar is hidden in it, and the retirement at its
   end moves no calendar. Act 2's start sets the date to 2120 on Act 2's first run's first
   day in timeline 1, which runs to the arrival; every later timeline runs from 2100. The

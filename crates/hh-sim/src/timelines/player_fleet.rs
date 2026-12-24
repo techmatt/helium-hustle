@@ -86,10 +86,9 @@ impl Reads {
         self.insight = ins;
         let a = &g.career.atlas;
         self.atlas.noticed = a.noticed;
-        self.atlas.acted = a.acted;
-        self.atlas.asked = a.tally.ask;
-        // The settled accounts and the one still open.
-        self.atlas.paid = a.tally.paid + a.paid;
+        self.atlas.acted = a.landed;
+        self.atlas.asked = a.asked_total;
+        self.atlas.paid = a.paid_total;
     }
 
     /// Each tick up to the arrival's day (its start): the yard points and the fleet now.

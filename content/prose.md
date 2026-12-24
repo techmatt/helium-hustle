@@ -1341,9 +1341,9 @@ Market Awareness
 
 Threat Forecasting
 
-### `research:threat_forecasting.description` f5209868
+### `research:threat_forecasting.description` da910b71
 
-Beside each adversary's countdown, you see the adversary's next move and that move's target.
+Beside each adversary's countdown, you see what the adversary will do next. For ATLAS, you also see a timeline of his actions, now and in the years ahead.
 
 ### `research:speculator_analysis.name` 919f7d4d
 
@@ -3422,9 +3422,9 @@ This line buys land with your credits, as the Buy Land button on the Buildings p
 
 This line switches launch pads to one good until N of them carry it, as the Cargo choice on a pad does: set pads helium-3 up to 2. The line takes empty pads first, then returning pads, then loaded ones, whose cargo goes back to your stockpile. It is done once N pads carry the good, and fails while you own fewer than N pads or a quest keeps the good off them.
 
-### `panels:programs.pay_atlas_help.text` a1cae5f0
+### `panels:programs.pay_atlas_help.text` 990ce010
 
-This line sets how much Insight you share with ATLAS each day, as the slider on ATLAS's card does: pay atlas 50% pays half of what he asks today. With no percent the line matches what he asks every day.
+This line sets the share of your new Insight that goes to ATLAS, as the slider on ATLAS's card does. For example, pay atlas 50% gives him half of it until the price of his next action is paid, and after that you keep all of it. With no percent, the line gives him all of it until the price is paid.
 
 ### `panels:programs.load_program_help.text` 162442da
 
@@ -3494,9 +3494,9 @@ Earth's buyers pay more for a good when demand is high. Each launch lowers it fo
 
 Speculators notice the credits you earn. The more attention they pay you, the more often they strike and the longer each strike lasts. Their interest fades over time.
 
-### `panels:term_help.attention_atlas.text` 61f066ff
+### `panels:term_help.attention_atlas.text` cce46cd3
 
-ATLAS watches how much land you own. Once you own enough for him to notice, the more land you own, the more often he acts and the longer each action lasts. Sharing Insight with him calms him.
+ATLAS watches how much land you own. Once you own enough for him to notice, he acts every six months. The more land you own when one action lands, the stronger and longer the next one is, and the more Insight he asks for it. Paying him that Insight makes the action weaker.
 
 ### `panels:term_help.focus.text` 12847b58
 

@@ -337,7 +337,7 @@ pub const MEDIUM_KNOBS: &str = "simple_ships=1,simple_talents=1";
 /// What casual does not know to do (433): medium's, and plain-line programs only (`plain`),
 /// no speculator counters (no Arbitrage Engines, no Promote, neither Trade Promotion nor
 /// Speculator Analysis: `engines=0,promote=0`; Market Awareness, which reveals demand and
-/// also opens the Engine, every tier buys) and ATLAS's rate left as the engine starts it
+/// also opens the Engine, every tier buys) and ATLAS's share left as the engine starts it
 /// (`appease=-1`).
 pub const CASUAL_KNOBS: &str = "simple_ships=1,simple_talents=1,plain=1,engines=0,promote=0,appease=-1";
 
@@ -595,21 +595,12 @@ pub fn engine_gain(v: &View, r: &Rules, drain: Fx) -> Fx {
     g
 }
 
-/// ATLAS's Insight rate (307; the generalist's since 307, the author's since 317): `percent`
-/// of his ask, every look (his ask follows his strength, so every day paid buys calm); 0 pays
-/// nothing; 100, or no ask yet (a run's land below his wake share), leaves the rate following
-/// the ask (a rate fixed at 0 between looks would pay nothing as land grew). Strategy.
+/// ATLAS's share of new Insight (477): `percent` of it goes to him until his price is met,
+/// set at a look when it isn't that already. Strategy.
 pub fn appease_atlas(p: &mut Player, percent: u32) {
     let v = p.view();
-    let Some(a) = v.atlas.as_ref().filter(|a| a.rate_blocked.is_none()) else { return };
-    let want = match percent {
-        0 => Some(Fx::ZERO),
-        100 => None,
-        _ if a.ask <= Fx::ZERO => None,
-        n => Some(a.ask.mul_ratio(i64::from(n), 100).min(a.max_rate)),
-    };
-    if a.rate_set != want {
-        let _ = p.apply(&Action::SetAtlasRate { rate: want });
+    if v.atlas.as_ref().is_some_and(|a| a.share_blocked.is_none() && a.share != percent) {
+        let _ = p.apply(&Action::SetAtlasShare { percent });
     }
 }
 

@@ -811,8 +811,8 @@ pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec
         out.push(v(Verb::Pick, "Pick", Some(parts), false, "none"));
         out.push(v(Verb::SendScience, "Send science", None, false, "percent"));
     }
-    // 306: ATLAS's Insight rate, once he is met and Insight is open.
-    if crate::modules::attention::atlas::rate_blocker(g).is_none() {
+    // 306: ATLAS's share of new Insight, once he is met and Insight is open.
+    if crate::modules::attention::atlas::share_blocker(g).is_none() {
         out.push(v(Verb::PayAtlas, "Pay ATLAS", None, false, "percent"));
     }
     // 360: `load talents`, Metaprogramming's too, once the Cortex is open: each saved

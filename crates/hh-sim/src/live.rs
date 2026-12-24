@@ -50,7 +50,7 @@ impl Seat {
 /// `agents::CASUAL_KNOBS`, `MEDIUM_KNOBS`); strong (354, the page's default) is skilled itself
 /// since 369 (`agents::strong`).
 pub const PLAYERS: &[(&str, &str)] = &[
-    ("casual", "the generalist as a casual player: a look every 45 days, plain programs, no speculator counters, ATLAS's rate left alone, the simple ship rule (with an ideology: committed to it; with none: to the Nationalist)"),
+    ("casual", "the generalist as a casual player: a look every 45 days, plain programs, no speculator counters, ATLAS's share left alone, the simple ship rule (with an ideology: committed to it; with none: to the Nationalist)"),
     ("medium", "the generalist as a medium player: a look every 15 days, with Promote, Arbitrage Engines and ATLAS paid, the simple ship rule (with an ideology: committed to it; with none: to the Nationalist)"),
     ("skilled", "the generalist: a plain heuristic player, no search, a look every 15 days (with an ideology: committed to it; with none: to the Nationalist)"),
     ("strong", "the generalist as skilled: the default (with an ideology: committed to it; with none: to the Nationalist)"),

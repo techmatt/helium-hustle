@@ -69,7 +69,7 @@ Split from [ui.md](ui.md) in 289. The rest of the UI rulings are there.
     Intel, Fleet strength, wherever the word is a label (not story text). Attention has one
     card per adversary (`attention_speculators`, `attention_atlas`; Matt, 2026-12-09, 309;
     ATLAS's says "the more land you own", not "the further past that you go": his strength
-    counts land past a share of the notice mark).
+    counts land from 90, below the notice mark).
   - *Rows are generated, never typed* (the engine's `View::help`): made by, used for,
     stored in; Boredom's raised by, eased by, cap from. More than three things fold to their
     kinds ("Buildings, Projects"). A row names only what the player has met, so a card never

@@ -254,9 +254,10 @@ fn play_numbers(r: &Rules, g: &mut GameState, days: u64) -> Numbers {
     }
     put(&mut m, "demand (summed over goods and days)", demand);
     put(&mut m, "boredom at the end", g.amount("boredom"));
-    for &a in attention::ADVERSARIES {
-        put(&mut m, format!("Attention: {a}"), g.career.adversaries.get(a).map_or(Fx::ZERO, |x| x.attention));
+    for &a in attention::ENTITIES {
+        put(&mut m, format!("Attention: {a}"), attention::attention(g, a));
     }
+    put(&mut m, "Attention: atlas", attention::atlas::strength(r, g).mul_int(100));
     if let Some(t) = g.saga.timeline.as_ref() {
         put(&mut m, "alert level gained", t.swarm.concern - concern0);
         put(&mut m, "intel gained", t.swarm.intel - intel0);

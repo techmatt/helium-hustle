@@ -604,8 +604,8 @@ pub enum Verb {
     /// the project is completed (466: a repeatable one, once this timeline, or N times). (470)
     /// `fund <project> <resource> <N | max>` sets that one cost's rate.
     Fund,
-    /// (306) `pay atlas [N%]`: ATLAS's daily Insight rate at N% of today's ask (at most the
-    /// most allowed); with no amount, matching the ask (the default).
+    /// (477) `pay atlas [N%]`: N% of new Insight goes to ATLAS until his price is met (at most
+    /// 100); with no amount, all of it (the default).
     PayAtlas,
     /// (359) `set speed <speed | pause>`: the amount is the speed (1, 3, 10, 50, 200;
     /// 0 is `pause`). The clock is the client's: the engine only records that the line ran
@@ -809,10 +809,10 @@ pub enum Reading {
     Demand { good: String },
     /// The speculators present.
     Speculators,
-    /// (306) Days until an adversary's next action (`speculators`: the burst; `atlas`, once
-    /// met), at today's countdown speed.
+    /// (306) Days until an adversary's next action (`speculators`: the burst, at today's
+    /// countdown speed; `atlas`, once he has noticed the player this timeline).
     Countdown { adversary: String },
-    /// (306) ATLAS's Insight ask today (nothing before he is met).
+    /// (477) The Insight ATLAS still wants before his next action (nothing before he is met).
     AtlasAsk,
     /// (306) 1 when ATLAS's next action is `action` (`land_rush`, `grid_disruption`,
     /// `lunar_fracking`), else 0; nothing without Threat Forecasting this run.

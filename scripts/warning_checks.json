@@ -33,6 +33,21 @@
         "why": "a definition, not a tunable: the funnel is a percent of science income, 0 to 100"
       },
       {
+        "file": "crates/hh-core/src/modules/attention/atlas.rs",
+        "literal": "100",
+        "why": "a definition, not a tunable: the share of new Insight ATLAS gets is a percent, 0 to 100 (477)"
+      },
+      {
+        "file": "crates/hh-core/src/modules/attention/atlas.rs",
+        "literal": "5",
+        "why": "display only, no rule: how many of ATLAS's actions ahead his timeline shows (477)"
+      },
+      {
+        "file": "crates/hh-core/src/view/adversaries.rs",
+        "literal": "100",
+        "why": "a definition, not a tunable: ATLAS's strength shown as a percent (477)"
+      },
+      {
         "file": "crates/hh-core/src/view/projects.rs",
         "literal": "100",
         "why": "a definition, not a tunable: 2.3's fleet share shown as a percent (258)"

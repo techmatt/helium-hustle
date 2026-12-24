@@ -12,6 +12,7 @@ cap does its item move every row but the newest ten, as they are, to a new part
 
 | Revision | Item | What changed | Why |
 |---|---|---|---|
+| 191 | 477_atlas_fixed_cycle | ATLAS acts every six months in a fixed order, through retirements. Each action's price, peak and duration are set from land when announced; a share of new Insight pays it, up to 90% weaker. Effects fall evenly to 0; Lunar fracking cuts regolith. 190 → 191. | Matt (Dec 23): predictable, readable, formidable. |
 | 190 | 472_research_project_conditions_and_propellant | The Cortex pick beside Overclock is Propellant output +50% (was +30%). | Matt (Dec 23): cheap power for a base of many Fuel Cells. |
 | 189 | 472_research_project_conditions_and_propellant | Program conditions on research and projects: `<research> [not] researched`, `<project> [not] complete`, `<repeatable project> completed <cmp> N`, with Conditional Logic. The golden game is unmoved. 188 → 189. | Matt (Dec 23): programs couldn't test either. |
 | 188 | 470_fund_one_resource | A program line `fund <project> <resource> <N \| max> [up to N]` sets one cost's rate, done once that cost is paid, or with `up to N` at the N-th completion. Each rate has its own end; a line without `up to` keeps it and never restarts funding one stopped. The golden game is unmoved. 187 → 188. | Matt (Dec 23): hold one cost to its own rate. |

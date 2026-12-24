@@ -57,6 +57,11 @@
   /* Adversary text, one hue each (159's palette; chips: ADVERSARY_COLORS in icons.tsx). */
   --adv-speculators: #8a6200;
   --adv-atlas: #7b2d9e;
+  /* ATLAS's timeline (477), told apart by the color-blind too: Land rush, Grid disruption, Lunar
+     fracking. */
+  --atlas-land: #c77700;
+  --atlas-grid: #2f6bc9;
+  --atlas-frack: #0f8a7e;
   --adv-swarm: #00727a;
   --backdrop: rgb(33 31 27 / 45%);
   --shadow: rgb(0 0 0 / 22%);
@@ -141,6 +146,9 @@
   --axis-rationalist: #8ab4f8;
   --adv-speculators: #f2c14e;
   --adv-atlas: #d29bf0;
+  --atlas-land: #f5a524;
+  --atlas-grid: #5f97f5;
+  --atlas-frack: #4fd6dc;
   --adv-swarm: #4fd6dc;
   --backdrop: rgb(0 0 0 / 60%);
   --shadow: rgb(0 0 0 / 50%);
@@ -4135,20 +4143,96 @@ button.big.popup-pause {
 .adv-forecast {
   font-size: 13px;
 }
-/* ATLAS's appeasement (306): the slider beside "Match" (377). */
-.atlas-rate {
+/* ATLAS's appeasement (477): his price, what is paid, and the share slider under its label. */
+.atlas-pay {
   display: flex;
   flex-direction: column;
   gap: 3px;
 }
-.atlas-rate-control {
+.atlas-share {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
 }
-.atlas-rate-control input[type='range'] {
+.atlas-share input[type='range'] {
   flex: 1;
+  min-width: 120px;
   max-width: 220px;
+}
+/* ATLAS's timeline (477): one color per action, each spike a translucent fill under a solid
+ * line, so two that overlap both read; its unpaid size a dashed outline. */
+.atlas-land_rush {
+  --spike: var(--atlas-land);
+}
+.atlas-grid_disruption {
+  --spike: var(--atlas-grid);
+}
+.atlas-lunar_fracking {
+  --spike: var(--atlas-frack);
+}
+.atlas-timeline {
+  margin: 2px 0;
+  max-width: 760px;
+}
+.atlas-timeline figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  font-size: 12px;
+}
+.atlas-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.atlas-key i {
+  width: 12px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--spike);
+}
+.atlas-unpaid i {
+  background: none;
+  border: 1px dashed var(--muted);
+}
+.atlas-timeline svg {
+  display: block;
+  width: 100%;
+  font-size: 12px;
+}
+.atlas-timeline text {
+  fill: var(--text);
+}
+/* A halo of the card's own color, so a label reads over a neighbor's outline. */
+.atlas-timeline .atlas-size {
+  paint-order: stroke;
+  stroke: var(--card);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.atlas-timeline .atlas-when {
+  fill: var(--muted);
+  font-size: 11px;
+}
+.atlas-base,
+.atlas-tick {
+  stroke: var(--btn-line);
+  stroke-width: 1;
+}
+.atlas-fill {
+  fill: var(--spike);
+  fill-opacity: 0.3;
+  stroke: var(--spike);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+/* A clear fill, so the whole outline takes the pointer. */
+.atlas-full {
+  fill: transparent;
+  stroke: var(--spike);
+  stroke-width: 1.25;
+  stroke-dasharray: 4 3;
 }
 
 /* ---- the Timeline and Earth Tech views (TimelineView.tsx, EarthTechView.tsx). `xv-` is

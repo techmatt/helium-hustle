@@ -131,10 +131,9 @@ pub enum Action {
     SetExcessFunding {
         on: bool,
     },
-    /// (306) The daily Insight rate sent to ATLAS from new Insight; absent: follow his ask.
-    SetAtlasRate {
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        rate: Option<Fx>,
+    /// (477) The percent of new Insight that goes to ATLAS until his price is met, 0 to 100.
+    SetAtlasShare {
+        percent: u32,
     },
     /// Voluntary retirement (once unlocked).
     Retire,

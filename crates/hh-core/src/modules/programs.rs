@@ -787,9 +787,9 @@ pub fn misplaced(entries: &[Entry]) -> bool {
     entries.iter().zip(blocks(entries)).any(|(e, b)| e.depth as usize <= b.deepest() && b.place_error(e).is_some())
 }
 
-/// (464) Whether everything a line names by id is in the content (its inline lines read): a
-/// saved line that fails it is kept as text (`state::stored`). Ids only: what a name may be
-/// used for is [`check_line`]'s.
+/// (464) Whether everything a line names by id is in the content (its inline lines read), and
+/// ATLAS's share is at most 100%: a saved line that fails it is kept as text (`state::stored`).
+/// Ids only otherwise: what a name may be used for is [`check_line`]'s.
 pub fn names_exist(op: &Op) -> bool {
     use super::earth_tech::{focus_target, focus_tracks};
     let c = content();
@@ -847,6 +847,8 @@ pub fn names_exist(op: &Op) -> bool {
             | Verb::PayAtlas
             | Verb::SetGameSpeed => true,
         },
+        // 477: a share over 100% is no line any more.
+        Op::Act { verb: Verb::PayAtlas, amount: Some(Amount::N(n)), .. } => *n <= super::attention::atlas::WHOLE,
         _ => true,
     }
 }
@@ -1173,7 +1175,7 @@ pub fn feature_locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
         // 328: a `SET` from a reading waits as an `if` reading it would.
         Op::Set { value: SetValue::Reading(w), .. } => panel_locked(g, w),
         Op::Act { verb: Verb::Fund, .. } => (!r.p.programs.fund_verb).then(|| "the fund verb is off".to_string()),
-        Op::Act { verb: Verb::PayAtlas, .. } => super::attention::atlas::rate_blocker(g).map(str::to_string),
+        Op::Act { verb: Verb::PayAtlas, .. } => super::attention::atlas::share_blocker(g).map(str::to_string),
         Op::Act { verb: Verb::Research, target: Some(item), .. } if item == CHEAPEST => {
             (!if_unlocked(g)).then(|| IF_LOCKED.to_string())
         }
@@ -1355,6 +1357,11 @@ fn check_act(
     if let (Verb::SendScience, Some(Amount::N(n))) = (verb, amount) {
         if !super::earth_tech::funnel_step_ok(r, n) {
             return Err(format!("{what}: steps of {}%, 0 to 100", r.p.earth_tech.funnel_step));
+        }
+    }
+    if let (Verb::PayAtlas, Some(Amount::N(n))) = (verb, amount) {
+        if n > super::attention::atlas::WHOLE {
+            return Err(super::attention::atlas::OVER.to_string());
         }
     }
     match (wants_tab, tab) {

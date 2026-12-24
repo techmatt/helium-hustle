@@ -111,7 +111,7 @@ generalist's `KNOBS` list: a new knob gets its line here.
 
 **Adversaries**
 
-- `appease` (307): ATLAS's rate as a percent of his ask, set at each look; `appease=-1` (433, casual's) never sets it.
+- `appease` (100): the percent of new Insight that goes to ATLAS, 0 to 100, set at each look; `appease=-1` (433, casual's) never sets it, which leaves the engine's 100.
 - `engines` (310, on): buys Arbitrage Engines when they pay back.
 - `engine_days` (310): days of an engine's drain an engine is valued over.
 - `promote` (310, on): a Promote line for each good shipped; off, it also never buys Trade Promotion or Speculator Analysis (433).

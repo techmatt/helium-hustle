@@ -29,8 +29,8 @@ marked Metaprogramming's (452); a line using one not open yet is locked ([progra
 | `alert_level` | The alert level as a percent of its bar (`scouts::fill` × 100); nothing before the calendar. | |
 | `demand` (`good`) | The good's demand as a percent, as Launch Pads shows it (demand × 100); nothing unless Market Awareness shows demand (`research::reveals_demand`). | a good not traded |
 | `speculators` | Speculators present (`attention::count`). | |
-| `countdown` (`adversary`) | Days until the adversary's next action at today's countdown speed ([attention.md](attention.md)): `speculators` the next burst (`demand::burst_countdown`); `atlas` his next action, nothing before he is met. | an unknown adversary |
-| `atlas_ask` | ATLAS's Insight ask today; nothing before he is met. | |
+| `countdown` (`adversary`) | Days until the adversary's next action ([attention.md](attention.md)): `speculators` the next burst at today's countdown speed (`demand::burst_countdown`); `atlas` his next action, nothing until he has noticed the player this timeline. | an unknown adversary |
+| `atlas_ask` | Insight ATLAS still wants before his next action (0 once his price is met, or with no price); nothing before he is met. | |
 | `atlas_next` (`action`) | 1 when ATLAS's next action is `action` (`land_rush`, `grid_disruption`, `lunar_fracking`), else 0; nothing before he is met or without Threat Forecasting this run (`research::reveals_forecast`). | an unknown action |
 | `burst_target` (`good`) | 1 when the good leads the next burst's draw so far (`demand::burst_leader`), else 0; nothing without Threat Forecasting this run. | a good not traded |
 

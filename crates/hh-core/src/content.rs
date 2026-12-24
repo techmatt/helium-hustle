@@ -412,8 +412,9 @@ pub enum ResearchEffect {
     },
     /// Markets show exact demand (not a tier).
     RevealDemand,
-    /// (306, Threat Forecasting) Each met adversary's next action and target show beside
-    /// its countdown, and programs' forecast readings answer.
+    /// (306, Threat Forecasting) Each met adversary's next action shows beside its countdown
+    /// (the speculators' leading good; ATLAS's next action and his timeline), and programs'
+    /// forecast readings answer.
     RevealForecast,
     /// Buying it sets a career flag that retirements and a timeline's end keep
     /// (Programming, Accelerated Scheduling: research lasts a run or forever, never a

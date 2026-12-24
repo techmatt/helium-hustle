@@ -452,9 +452,9 @@ fn unseen_warnings(g: &GameState) -> Vec<String> {
 /// The retirement gap (draft): `gap_days` days (the result of playing them one by
 /// one, taken faster: below), in which
 /// only the slow systems run: every carried ideology score decays
-/// proportionally toward zero (one half-life for all three axes), and every
-/// adversary's Attention decays and its count drops to what the Attention still
-/// holds (`attention::gap_days`). Unseen in Act 1 (no calendar).
+/// proportionally toward zero (one half-life for all three axes), the speculators'
+/// Attention decays and their count drops to what it still holds, and ATLAS's cycle
+/// runs on (`attention::gap_days`). Unseen in Act 1 (no calendar).
 ///
 /// The scores and Attention decay apart (neither reads the other), so each runs
 /// its own days; and a day is a function of the value alone, so once one leaves it
@@ -474,11 +474,14 @@ fn gap(r: &Rules, g: &mut GameState) {
             *v = next;
         }
     }
-    super::attention::gap_days(r, g, days);
-    // The talents' `attention_clear_at_retirement` (Low profile): every adversary's
-    // Attention clears.
+    // The days the calendar moves (`timeline::on_retire`, after this): none past the arrival's eve.
+    let today = g.saga.timeline.as_ref().map_or(0, |t| t.day);
+    let calendar = super::timeline::gap_end(r, g).map_or(0, |end| (end - today).min(days));
+    super::attention::gap_days(r, g, days, calendar);
+    // The talents' `attention_clear_at_retirement` (Low profile): the speculators'
+    // Attention clears (ATLAS's follows the land owned).
     if super::cortex::bonus(g, "attention_clear_at_retirement") > Fx::ZERO {
-        for &who in super::attention::ADVERSARIES {
+        for &who in super::attention::ENTITIES {
             super::attention::clear(g, who);
         }
     }

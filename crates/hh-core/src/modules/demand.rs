@@ -294,7 +294,7 @@ pub fn update(r: &Rules, g: &mut GameState) {
     }
     let flat = p.arbitrage_decay_per_engine.mul_int(engines);
     // 306: the speculators' effect, their pools, fades more slowly as their Attention grows.
-    let share = p.speculator_decay / super::attention::slow(r, g, super::attention::SPECULATORS);
+    let share = p.speculator_decay / super::attention::slow(r, g);
     // 271: the Broadcast Tower's daily nudge to every market's promote term, after the fade.
     let nudge = super::projects::demand_nudge(g);
     for m in g.run.markets.values_mut() {
@@ -316,7 +316,7 @@ pub fn splash_scale(r: &Rules, count: u32) -> Fx {
 /// Days until the next burst at today's countdown speed (the speculators' countdown, 306).
 pub fn burst_countdown(r: &Rules, g: &GameState) -> u64 {
     let left = Fx::from_int(i64::try_from(g.run.burst_interval).unwrap_or(i64::MAX)) - g.run.burst_charge;
-    super::attention::days_left(left, super::attention::speed(r, g, super::attention::SPECULATORS))
+    super::attention::days_left(left, super::attention::speed(r, g))
 }
 
 /// The good leading the next burst's draw so far: the most shipment revenue since the
@@ -337,7 +337,7 @@ pub fn burst_leader(g: &GameState) -> Option<String> {
 /// next countdown is rolled.
 pub fn bursts(r: &Rules, g: &mut GameState) {
     let p = &r.p.demand;
-    let speed = super::attention::speed(r, g, super::attention::SPECULATORS);
+    let speed = super::attention::speed(r, g);
     g.run.burst_charge = g.run.burst_charge.saturating_add(speed);
     if g.run.burst_charge >= Fx::from_int(i64::try_from(g.run.burst_interval).unwrap_or(i64::MAX)) {
         let total: Fx = g.run.markets.values().map(|m| m.revenue).sum();

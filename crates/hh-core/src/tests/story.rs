@@ -281,10 +281,10 @@ fn burnout_fires_once_a_career_and_atlas_waits_for_act_2() {
     let far = r.p.attention.atlas.notice_land * f("2");
     g.run.resources.insert(crate::modules::economy::LAND.into(), far);
     crate::modules::attention::day(&r, &mut g);
-    assert_eq!(crate::modules::attention::attention(&g, "atlas"), Fx::ZERO);
+    assert_eq!(crate::modules::attention::atlas::strength(&r, &g), Fx::ZERO);
     g.career.flags.insert("swarm_revealed".into());
     crate::modules::attention::day(&r, &mut g);
-    assert!(crate::modules::attention::attention(&g, "atlas") > Fx::ZERO);
+    assert!(crate::modules::attention::atlas::strength(&r, &g) > Fx::ZERO);
 }
 
 /// Boredom's daily growth waits for Burnout, once a career, and then runs from day 0 of

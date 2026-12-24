@@ -13,10 +13,10 @@ counts it. Before each tick `Rules::advance` commits an open Cortex draft (376,
    bought, makes and relieves ([cheats.md](cheats.md); Sandbox freezes boredom and the
    calendar there).
 3. **Overclocks** past their last day expire (programs).
-4. **Adversaries**: ATLAS's appeasement settles yesterday, the speculators' Attention
-   decays, a speculator may arrive or drift away, then ATLAS's day (in Act 2 he may notice
-   the land owned; his Attention and ask set from it; once he has noticed, his effects fade
-   and his countdown runs, an action landing when it runs out) (attention); then
+4. **Adversaries**: the speculators' Attention decays, a speculator may arrive or drift away,
+   then ATLAS's day (in Act 2 he may notice the land owned; once he has noticed, his effects
+   fall a day and his countdown runs, the action landing when it reaches 0 and the next one
+   announced) (attention); then
    **demand** decays its forces and is set for the day (demand).
 5. **Upkeep-free buildings** (Solar Panels; Batteries with Passive Thermal Regeneration) produce (economy); then ATLAS's **Grid
    disruption** drains its share of that energy, up to what is there (atlas).

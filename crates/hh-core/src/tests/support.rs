@@ -18,7 +18,9 @@ use crate::{Action, Fx, GameState, Rules};
 /// `n` copies of `b`, owned and running, none free (a new game's starting copies are free:
 /// `verbs.rs`'s `own_free`).
 pub(crate) fn own(g: &mut GameState, b: &str, n: u32) {
-    g.run.buildings.insert(b.into(), Holding { owned: n, active: n, bonus: 0, free: 0, unpaid: 0, fracked: 0 });
+    g.run
+        .buildings
+        .insert(b.into(), Holding { owned: n, active: n, bonus: 0, free: 0, unpaid: 0, ..Default::default() });
     economy::refresh(g);
 }
 

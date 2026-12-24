@@ -321,13 +321,15 @@ pub fn reading(r: &Rules, g: &GameState, what: &Reading) -> Option<Fx> {
         }
         Reading::Countdown { adversary } => {
             let days = if adversary == crate::modules::attention::ATLAS {
-                crate::modules::attention::atlas::countdown(r, g).filter(|_| crate::modules::attention::atlas::met(g))
+                crate::modules::attention::atlas::countdown(g)
             } else {
                 Some(crate::modules::demand::burst_countdown(r, g))
             };
             days.map(|d| Fx::from_int(i64::try_from(d).unwrap_or(i64::MAX)))
         }
-        Reading::AtlasAsk => crate::modules::attention::atlas::met(g).then(|| crate::modules::attention::atlas::ask(g)),
+        Reading::AtlasAsk => {
+            crate::modules::attention::atlas::met(g).then(|| crate::modules::attention::atlas::owed(g))
+        }
         Reading::AtlasNext { action } => {
             (crate::modules::research::reveals_forecast(g) && crate::modules::attention::atlas::met(g)).then(|| {
                 let next = g.career.atlas.next.as_ref().map(|m| m.action.as_str());
@@ -708,8 +710,7 @@ fn act(r: &Rules, g: &mut GameState, op: &Op, i: usize, short: &str, why: &mut O
                 Some(Amount::N(k)) => k.min(owned),
                 _ => owned,
             };
-            // The copies switched on (ATLAS's fracking holds some off without switching them).
-            if g.run.buildings.get(b).map_or(0, |h| h.active) == want {
+            if g.active(b) == want {
                 return LineOutcome::Done;
             }
             ok(crate::modules::economy::set_active(g, b, want))
@@ -825,20 +826,17 @@ fn act(r: &Rules, g: &mut GameState, op: &Op, i: usize, short: &str, why: &mut O
         // 359: the clock is the client's; the line's running (`speed_asked`) is the ask. A
         // speed not open yet is `locked`, passed over before it gets here.
         Verb::SetGameSpeed => LineOutcome::Ran,
-        // 306: ATLAS's Insight rate, N% of today's ask (at most the most allowed); none: the ask.
+        // 477: the percent of new Insight that goes to ATLAS; none: all of it.
         Verb::PayAtlas => {
             use crate::modules::attention::atlas;
-            if let Some(e) = atlas::rate_blocker(g) {
-                return ok(Err(e.into()));
-            }
             let want = match amount {
-                Some(Amount::N(k)) => Some(atlas::ask(g).mul_ratio(i64::from(k), PERCENT).min(atlas::max_rate(r, g))),
-                _ => None,
+                Some(Amount::N(n)) => n,
+                _ => atlas::WHOLE,
             };
-            if g.career.atlas.rate == want {
+            if atlas::share_blocker(g).is_none() && atlas::share(g) == want {
                 return LineOutcome::Done;
             }
-            ok(atlas::set_rate(r, g, want))
+            ok(atlas::set_share(g, want))
         }
         Verb::Fund => {
             use crate::modules::projects;

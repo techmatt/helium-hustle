@@ -61,7 +61,7 @@ pub struct Start {
     /// (the story beats done).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub events: Vec<String>,
-    /// Adversaries at the start (`speculators`, `atlas`): each one's Attention
+    /// Adversaries at the start (`speculators`; ATLAS goes by land): each one's Attention
     /// and count, kept in the career (give Attention past the count's mark,
     /// or they drift off).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
@@ -113,7 +113,7 @@ impl Scenario {
             }
         }
         for a in self.start.adversaries.keys() {
-            if !crate::modules::attention::ADVERSARIES.contains(&a.as_str()) {
+            if !crate::modules::attention::ENTITIES.contains(&a.as_str()) {
                 errors.push(format!("start.adversaries.{a}: unknown adversary"));
             }
         }

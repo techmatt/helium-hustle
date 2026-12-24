@@ -126,8 +126,6 @@ export interface BuildingView {
   ideology: string | null;
   owned: number;
   active: number;
-  /** Of the active copies, those ATLAS's Lunar fracking holds off (they don't run). */
-  fracked: number;
   /** Active copies whose upkeep the last pass paid: the ones giving effects. */
   working: number;
   bonus: number;
@@ -1540,54 +1538,54 @@ export interface SagaView {
 /** ATLAS's next action (306). */
 export type AtlasAction = 'land_rush' | 'grid_disruption' | 'lunar_fracking';
 
-/** ATLAS (hh-core `view::AtlasView`, 306). */
+/** ATLAS (hh-core `view::AtlasView`, 306, 477). */
 export interface AtlasView {
+  /** His strength at the land owned now, a percent (0 until he has noticed the player). */
   attention: Fx;
-  /** Days until his next action at today's countdown speed. */
-  countdown: number | null;
-  /** Threat Forecasting is done this run; then his next action and its target (a building id). */
-  forecasting: boolean;
-  next_action: AtlasAction | null;
-  next_target: string | null;
-  /** His actions landed this timeline. */
-  acted: number;
-  /** His effects now: Land rush's extra credits on the land price, Grid disruption's share
-   * of each day's energy output drained (307, 377), each Lunar fracking's hold (`copies` of
-   * `building` off for `days` more). */
-  land_rush: Fx;
-  grid_drain: Fx;
-  fracks: { building: string; copies: number; days: number }[];
-  /** Today's ask (Insight a day), the rate in force, the player's set rate (null: matching
-   * the ask), the most the player may set; the open account's days (before today), the
-   * Insight paid into it and what it still wants (it settles once paid up). */
-  ask: Fx;
-  rate: Fx;
-  rate_set: Fx | null;
-  max_rate: Fx;
-  paid: Fx;
-  owed: Fx;
-  /** The last settled account with anything asked or paid. */
-  settled: AtlasAccount;
-  /** Why the player can't share Insight now, if so. */
-  rate_blocked: string | null;
-  /** (307) He has noticed the player this timeline; the land owned at which he does and
-   * the land owned now; his strength before the calm the player's Insight bought, and the
-   * calm (a share). */
+  /** (307) He has noticed the player this timeline; the land owned at which he does, the land
+   * where his strength starts and where it is full, and the land owned now. */
   noticed: boolean;
   notice_land: Fx;
-  /** The land owned past which his strength starts once he has noticed (below the mark). */
-  wake_land: Fx;
+  stir_land: Fx;
+  full_land: Fx;
   land_owned: Fx;
-  strength: Fx;
-  calm: Fx;
+  /** Days until his next action. */
+  countdown: number | null;
+  /** His actions landed with an effect this timeline. */
+  acted: number;
+  /** Each of his actions, in his cycle's order: its effect's size now (a share) and the days
+   * until it is gone (0: none under way). */
+  effects: { action: AtlasAction; size: Fx; days: number }[];
+  /** The Insight he wants before his next action (0: nothing), what is paid of it, what is
+   * left, and what a day would cover that in time (null: he acts before any more comes in). */
+  price: Fx;
+  paid: Fx;
+  owed: Fx;
+  a_day: Fx | null;
+  /** How much weaker his next action is for what is paid, and paid in full (shares). */
+  cut: Fx;
+  full_cut: Fx;
+  /** The percent of new Insight that goes to him until his price is met; why the player can't
+   * set it now, if so. */
+  share: number;
+  share_blocked: string | null;
+  /** Threat Forecasting is done this run; then his next action and his timeline. */
+  forecasting: boolean;
+  next_action: AtlasAction | null;
+  timeline: { days: number; spikes: AtlasSpike[] } | null;
 }
 
-/** One settled appeasement account of ATLAS's (or their sum: the calm is the last one's). */
-export interface AtlasAccount {
-  days: number;
-  ask: Fx;
-  paid: Fx;
-  calm: Fx;
+/** One spike of ATLAS's timeline: it lands `from` days from now (0: under way) at `size` and
+ * falls evenly to 0 at `to`; `full`, its size with nothing paid; the heights, both as a share
+ * of the most that action can be. */
+export interface AtlasSpike {
+  action: AtlasAction;
+  from: number;
+  to: number;
+  size: Fx;
+  full: Fx;
+  height: Fx;
+  full_height: Fx;
 }
 
 /** hh-core's `View` (crates/hh-core/src/view.rs). */

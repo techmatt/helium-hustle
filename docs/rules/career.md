@@ -24,7 +24,7 @@ else a forced one, else a voluntary one a program's `retire` line asked for that
   days, buildings built, research completed, launch pay as `trade_credits`), personal bests (longest run in days, most
   credits earned in a run, most shipments in a run), each axis's best ideology rank and best
   score, the ideology scores carried into the next run, each adversary's Attention and count
-  and ATLAS's state (countdown, effects, Insight rate; [attention.md](attention.md)), the days spent in retirement gaps, peak power, career
+  and ATLAS's state (the action announced, his effects, the share of new Insight set; [atlas.md](atlas.md)), the days spent in retirement gaps, peak power, career
   flags (the program instructions' unlocks and Programming among them), the program loadout library
   and its startup mark ([programs.md](programs.md)), ids researched (this timeline), owned and used, events seen, quests
   (side quests too) and sub-objectives completed, chain quests started (`started_quests`:
@@ -67,10 +67,10 @@ Tech's Fringe R11, 271; achievement row 2), simulated one by one, in which only 
 `0.5^(1 / (half_life_days × ideology_half_life_mult))` each day ([ideology.md](ideology.md):
 what is left is `0.5^(gap_days / half-life)` of each score, more once Act 2 side quest 2.b Friends
 Everywhere lengthens the half-life), and the speculators' Attention decays day by day,
-its count then dropping to what the Attention still holds, and ATLAS's effects fade day by
-day, both `gap_fade_slow` (1.6) times more slowly than on a played day (358: an 8-year gap
-fades what a 5-year one did; [attention.md](attention.md)) (his countdown stands still, his Attention is set from the new run's land the next day:
-[attention.md](attention.md)); with the Cortex's Low profile the Attention then clears whole. The career counts the gap's days. It is
+`gap_fade_slow` (1.6) times more slowly than on a played day (358: an 8-year gap
+fades what a 5-year one did; [attention.md](attention.md)), its count then dropping to what the
+Attention still holds; ATLAS's cycle runs on by the days the calendar moves, his effects falling as on a played
+day and each action he announces there an empty one (no land owned: [atlas.md](atlas.md)); with the Cortex's Low profile the Attention then clears whole. The career counts the gap's days. It is
 the one gap of every act: unseen at Act 1's end (no calendar yet), and from Act 2 on the same days
 move the calendar (a retirement costs eight years, Matt, 358; one less with Serenity's talent). From the swarm's arrival (232, [arrival.md](arrival.md)) the gap is 0 days: a forced
 retirement brings the AI back online at once, nothing decays and the calendar holds.

@@ -306,7 +306,7 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
     }
     if v.verbs.iter().any(|x| x.verb == Verb::PayAtlas) {
         tl.push(
-            plain(act(Verb::PayAtlas, None, None, Some(Amount::N(ASK_PERCENT))), help("pay_atlas"))
+            plain(act(Verb::PayAtlas, None, None, Some(Amount::N(ATLAS_PERCENT))), help("pay_atlas"))
                 .map(|i| Instruction { label: "pay atlas [N%]".into(), ..i }),
         );
     }

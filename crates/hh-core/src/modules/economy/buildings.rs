@@ -314,14 +314,14 @@ pub fn grant_bonus(g: &mut GameState, id: &str, n: u32) {
 }
 
 /// The next land purchase's price in credits: the base × the step per purchase this run ×
-/// `land_cost_mult`, plus ATLAS's Land rush extra (306).
+/// `land_cost_mult` × ATLAS's Land rush (477).
 pub fn land_price(r: &Rules, g: &GameState) -> Fx {
     let p = &r.p.economy;
     let factor =
         land_step(r, g).pow_int(g.run.land_bought as i64).and_then(|f| f.checked_mul(modifier(r, g, "land_cost_mult")));
     factor
         .and_then(|f| p.land_base_cost.checked_mul(f))
-        .map(|v| v.saturating_add(crate::modules::attention::land_price_add(g)))
+        .and_then(|v| v.checked_mul(crate::modules::attention::atlas::land_price_factor(g)))
         .unwrap_or(Fx::MAX)
 }
 
@@ -343,7 +343,6 @@ pub fn buy_land(r: &Rules, g: &mut GameState) -> Result<(), String> {
     g.track("land", CREDITS, Fx::ZERO, price);
     g.track("land", LAND, land, Fx::ZERO);
     g.run.land_bought += 1;
-    crate::modules::attention::atlas::on_land_price(g, price);
     Ok(())
 }
 

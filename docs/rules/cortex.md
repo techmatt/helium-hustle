@@ -22,8 +22,8 @@ Humanist's rank-5 project) adds circuits to its cost and a small boredom relief,
 (on the yield only, never its cost: `programs::flows`), whose sources are the talents' and
 **Humanist**: × (1 + `humanist_yield_per_rank` × the positive Humanist rank).
 
-**Insight** is a resource (uncapped, `insight`). Nothing spends it; once ATLAS is met his
-rate takes new Insight first ([atlas.md](atlas.md), *Appeasement*). **Talent points** are a
+**Insight** is a resource (uncapped, `insight`). Nothing spends it; once ATLAS is met
+his price is paid from new Insight first ([atlas.md](atlas.md), *Appeasement*). **Talent points** are a
 function of the Insight held: point *n* (0-based) costs `point_base` × `point_growth`ⁿ
 (`Fx::pow_int`, exact; the base set from a timeline's played days, 295:
 [../scaffold-cortex.md](../scaffold-cortex.md)), and the points earned are the most whose costs sum to at most the

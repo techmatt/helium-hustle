@@ -64,8 +64,8 @@ Per pass:
   page a pass, ~2.5 min), each from 2.1's checkpoint with cheats on, each sub-step timed out
   into a finding: ATLAS met by land bought (his slides, his Adversaries card Active once
   noticed, ~360 days in 30-day jumps, then his next actions by the card's countdown: no
-  zero-sized Recent Activity line or card row, a fracking line's days as the card's on its
-  day; reads in `<pass>/new-atlas.json`); two `while` programs in Text mode (no red line,
+  zero-sized Recent Activity line, an action's line and the card agreeing on its size and days on
+  its day; reads in `<pass>/new-atlas.json`); two `while` programs in Text mode (no red line,
   unchanged through Blocks and back); the arrival battle with 30 warships (frame gaps over
   ~5 s past its first 500 ms, whose worst is tagged known; a resize to the other width and
   back; its end at 4x); variables (329: ".5" and "1e3" added in the panel, a program with a

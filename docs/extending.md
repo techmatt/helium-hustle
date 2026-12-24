@@ -131,6 +131,13 @@ wording in `ui/Right.tsx`'s `describe` and its group and tone in `ACTIVITY_KINDS
 also joins `ACTIVITY_GROUPS`); nothing checks either, and a kind with neither shows just its
 id's name under Other.
 
+**A change to ATLAS's rules** touches, besides his module and view, the pages that state them in
+prose: `docs/rules/atlas.md`, `attention.md`, `day.md`, `career.md`, `economy.md`, `modifiers.md`,
+`programs-verbs.md` and `programs-readings.md`; `docs/rulings/adversaries.md` and
+`ui-adversaries.md`; the param descriptions; `content/panels.json` (`programs.pay_atlas_help`,
+`term_help.attention_atlas`) and Threat Forecasting's description; `web/scripts/qa.mjs`'s ATLAS
+step, which reads his card and Recent Activity lines as text.
+
 **A new comparison** touches `state::Cmp` (`symbol`), `program_text.rs` (`clause`'s
 `cmp_of`), `programs/interpreter.rs` (`clause_holds`), the comparison loop in `crates/hh-core/src/tests/logic.rs`,
 the web `Cmp` (`engine.ts`) and `CMPS` (`ui/ProgramLogic.tsx`), the form line in

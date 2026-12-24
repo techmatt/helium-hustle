@@ -144,6 +144,11 @@ fn lines(r: &Rules, g: &GameState, b: &'static Building) -> Vec<EffectLine> {
         let res_keys: Vec<&str> =
             content().resource(res).map_or(Vec::new(), |x| x.output_modifiers.iter().map(String::as_str).collect());
         factors.extend(key_factors(r, g, &res_keys));
+        // 477: ATLAS's Lunar fracking, on regolith.
+        let fracked = crate::modules::attention::atlas::output_factor(g, res);
+        if fracked != Fx::ONE {
+            factors.push(Factor { label: "ATLAS: Lunar fracking".into(), value: fracked, divide: false, add: false });
+        }
         let value = economy::base_output(&adds, b, res, base) * output * economy::resource_factor(r, g, res);
         line("produces", res, base, factors, value);
     }
@@ -327,7 +332,6 @@ pub(super) fn buildings(r: &Rules, g: &GameState, skip: bool) -> Vec<BuildingVie
                 ideology: b.ideology.as_deref(),
                 owned: h.owned,
                 active: h.active,
-                fracked: h.fracked.min(h.active),
                 working: g.working(&b.id),
                 bonus: h.bonus,
                 max_count: b.max_count,

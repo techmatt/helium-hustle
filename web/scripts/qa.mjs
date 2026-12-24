@@ -74,7 +74,7 @@
 //   HH_ACT2    only: each pass plays only the Act 2 phase (TESTING.md)
 //   HH_NEW     1: after the Act 2 phase, the 306-321 phase (322): ATLAS met by land (his slides, his
 //              Adversaries card Active once noticed, ~360 days: no zero-sized Recent Activity
-//              line, a fracking line's days as his card's on its day), `while` programs in Text
+//              line, an action's line as his card has it on its day), `while` programs in Text
 //              mode (no red line, unchanged through Blocks and back), the arrival battle (frame
 //              gaps over ~5 s past its first 500 ms, whose worst is tagged known; a resize
 //              mid-fight); 329: program variables (odd numbers in the panel, a header line,
@@ -1085,7 +1085,7 @@ async function pass(seed, width, theme, others = []) {
   /** HH_NEW (322): what 306-321 added, each from 2.1's checkpoint with cheats on, every
    * sub-step bounded by a timeout and its failure a finding: (a) ATLAS met by land bought
    * past his notice, his slides, his Adversaries card (Active once noticed), ~360 days of
-   * his actions (no zero-sized Recent Activity line; a fracking line's days as his card's on
+   * his actions (no zero-sized Recent Activity line; an action's line as his card has it on
    * its day); (b) `while` programs in Text mode (no red line, the text unchanged through
    * Blocks and back); (c) the arrival battle with 30 warships: frame gaps sampled ~5 s past
    * its first 500 ms (that window's worst tagged known), a resize to the other width and back. */
@@ -1125,28 +1125,23 @@ async function pass(seed, width, theme, others = []) {
     /** ATLAS's Recent Activity lines with a zero-sized action (they must write none). */
     const zeroLines = async () => {
       const lines = await evaluate(`[...document.querySelectorAll('[data-testid="activity-list"] li')].map((l) => l.textContent).filter((t) => /ATLAS/.test(t))`);
-      for (const t of lines) if (/\b0 [A-Z][a-z]+.*cop(y|ies) off|costs 0 more|\b0% more/.test(t)) note('text', `a zero-sized ATLAS line in Recent Activity: "${flat(t)}"`);
+      for (const t of lines) if (/(?:^|\D)0%|over 0 days/.test(t)) note('text', `a zero-sized ATLAS line in Recent Activity: "${flat(t)}"`);
     };
-    /** Today's fracking lines against his card's rows (the Adversaries panel open):
-     * the line's days are the row's on the day it fired. Returns whether one was compared. */
-    const frackCheck = async () => {
+    /** His fresh lines against his card (the Adversaries panel open): a line's size and days are
+     * its action's there right after the day it fired, which the page shows as the next day.
+     * Returns whether one was compared. */
+    const actionCheck = async () => {
       const r = await evaluate(`(() => {
         const now = Number(document.getElementById('day')?.dataset.day ?? -1);
-        return { now, lines: [...document.querySelectorAll('[data-testid="activity-list"] li[data-kind="atlas_lunar_fracking"]')].map((l) => [Number(l.dataset.day), l.textContent]),
-          rows: [...document.querySelectorAll('[data-testid="atlas-effects"] .muted')].map((e) => e.textContent.trim()) };
+        return { now, lines: [...document.querySelectorAll('[data-testid="activity-list"] li')].map((l) => [Number(l.dataset.day), l.dataset.kind ?? '', l.textContent]).filter(([, k]) => /^atlas_(land|grid|lunar)/.test(k)),
+          rows: Object.fromEntries([...document.querySelectorAll('[data-testid="atlas-effects"] [data-action]')].map((e) => [e.dataset.action, e.textContent.trim()])) };
       })()`);
-      atlasLog.push({ at: 'frack', ...r });
-      // A held-off row of no copies is a zero-sized action too.
-      for (const row of r.rows) if (/^0 \D+ off for/.test(row)) note('text', `ATLAS's card lists a fracking row of no copies: "${row}"`);
-      // Fired today, or yesterday (its days one fewer by now): the line's days are the row's.
-      const fresh = r.lines.filter(([d]) => d === r.now || d === r.now - 1);
-      for (const [d, t] of fresh) {
-        const m = t.match(/Lunar fracking, (\d+) (.+?) cop(?:y|ies) off for ([\d,]+) days?/);
-        if (!m) continue;
-        const n = Number(m[3].replace(/,/g, ''));
-        // 322: the card's row as the line has it, "6 Refinery copies off for 2,318 days".
-        const want = [n, n - (r.now - d)].map((k) => `${m[1]} ${m[2]} ${m[1] === '1' ? 'copy' : 'copies'} off for ${k.toLocaleString('en-US')} day`);
-        if (!r.rows.some((row) => want.some((w) => row.startsWith(w)))) note('text', `ATLAS's fracking line "${flat(t)}" disagrees with his card ${r.now - d} day(s) later (${JSON.stringify(r.rows)})`);
+      atlasLog.push({ at: 'action', ...r });
+      const fresh = r.lines.filter(([d]) => d === r.now - 1);
+      for (const [, kind, t] of fresh) {
+        const row = r.rows[kind.replace('atlas_', '')] ?? '';
+        const [size, days] = [t.match(/(\d+)%/)?.[1], t.match(/over ([\d,]+) days/)?.[1]];
+        if (!row.includes(`${size}%`) || !row.includes(`gone in ${days} days`)) note('text', `ATLAS's line "${flat(t)}" disagrees with his card ("${row}")`);
       }
       return fresh.length > 0;
     };
@@ -1197,12 +1192,12 @@ async function pass(seed, width, theme, others = []) {
         await clear();
         await adversaries();
         await zeroLines();
-        await frackCheck();
+        await actionCheck();
       }
       await capture('new-atlas-card-360d');
       if (/Away/.test((await atlasStatus()) ?? '')) note('text', 'ATLAS\'s Adversaries card reads Away 360 days after he noticed you');
-      // His next actions, each jumped to its day by the card's countdown: a fracking line
-      // read against the card on the day it fired.
+      // His next actions, each jumped to its day by the card's countdown: its line read
+      // against the card on the day it fired.
       let compared = false;
       for (let i = 0; i < 8 && !compared; i++) {
         const said = (await text('[data-testid="atlas-countdown"]')) ?? '';
@@ -1212,16 +1207,10 @@ async function pass(seed, width, theme, others = []) {
         await jump(n);
         await clear();
         await adversaries();
-        compared = await frackCheck();
-        if (!compared) {
-          await jump(1);
-          await clear();
-          await adversaries();
-          compared = await frackCheck();
-        }
+        compared = await actionCheck();
         await zeroLines();
       }
-      if (compared) await capture('new-atlas-fracking');
+      if (compared) await capture('new-atlas-action');
     });
     writeFileSync(resolve(dir, 'new-atlas.json'), JSON.stringify(atlasLog, null, 1));
 

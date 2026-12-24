@@ -675,7 +675,7 @@ fn economy_trace(
             let trade = p.state().run.stats.trade_credits;
             let tl = p.state().saga.timeline.as_ref().map(|t| format!(" (timeline {})", t.number));
             let now_tl = tl_of(p.state());
-            let tally = p.state().career.atlas.tally.clone();
+            let (asked, paid) = (p.state().career.atlas.asked_total, p.state().career.atlas.paid_total);
             let v = p.watch_view();
             if v.run != self.run || now_tl != self.tl {
                 self.run = v.run;
@@ -730,32 +730,29 @@ fn economy_trace(
                     v.run_stats.credits_earned.floor_int(),
                     if starved.is_empty() { "-".to_string() } else { starved.join(", ") },
                 );
-                // 306, 307: ATLAS once met: noticed, his land mark and the land owned, his
-                // strength, calm and Attention, the ask and the rate, the last settled account
-                // (paid of asked, the calm it set), the timeline's, his countdown.
+                // 306, 477: ATLAS once met: noticed, his land mark and the land owned, his
+                // strength, his next action's price and what is paid of it, the share set, the
+                // timeline's Insight asked and paid, his countdown and his effects now.
                 if let Some(a) = &v.atlas {
-                    let s = &a.settled;
+                    let now: Vec<String> = a
+                        .effects
+                        .iter()
+                        .map(|e| format!("{} {:.0}% {} d", e.action, e.size.to_f64() * 100.0, e.days))
+                        .collect();
                     let _ = writeln!(
                         self.out,
-                        "           atlas: {} (land {} of {}), strength {:.1}, calm {:.2}, Attention {:.1}, ask {:.2}/d, rate {:.2}/d ({}), last account {} d paid {:.2} of {:.2}; timeline so far: paid {:.1} of {:.1} asked; next in {} d; land +{}, drain {:.1}/d, fracks {}",
+                        "           atlas: {} (land {} of {}), strength {:.0}%, paid {:.1} of {:.1} at {}% of new Insight; timeline so far: paid {:.1} of {:.1} asked; next in {} d; {}",
                         if a.noticed { "noticed" } else { "not noticed" },
                         a.land_owned.floor_int(),
                         a.notice_land.floor_int(),
-                        a.strength.to_f64(),
-                        a.calm.to_f64(),
                         a.attention.to_f64(),
-                        a.ask.to_f64(),
-                        a.rate.to_f64(),
-                        if a.rate_set.is_some() { "set" } else { "the ask" },
-                        s.days,
-                        s.paid.to_f64(),
-                        s.ask.to_f64(),
-                        tally.paid.to_f64(),
-                        tally.ask.to_f64(),
+                        a.paid.to_f64(),
+                        a.price.to_f64(),
+                        a.share,
+                        paid.to_f64(),
+                        asked.to_f64(),
                         a.countdown.map_or("-".to_string(), |d| d.to_string()),
-                        a.land_rush.floor_int(),
-                        a.grid_drain.to_f64(),
-                        a.fracks.len(),
+                        now.join(", "),
                     );
                 }
             }

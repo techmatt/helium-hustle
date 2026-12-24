@@ -1,7 +1,7 @@
 //! The adversaries: the speculators (who is around, how many, how close the next is, and
-//! their burst countdown) and ATLAS (his countdown, forecast, effects and appeasement).
+//! their burst countdown) and ATLAS (his countdown, effects, price and timeline).
 
-use super::{AdversaryView, AtlasDayView, AtlasView, FrackView};
+use super::{AdversaryView, AtlasEffectView, AtlasSpikeView, AtlasTimelineView, AtlasView};
 use crate::content::{content, Condition};
 use crate::fx::Fx;
 use crate::modules::attention::{self, atlas};
@@ -42,57 +42,49 @@ pub(super) fn atlas(r: &Rules, g: &GameState) -> Option<AtlasView> {
     }
     let a = &g.career.atlas;
     let forecasting = research::reveals_forecast(g);
-    let next = a.next.as_ref().filter(|_| forecasting);
-    let s = &a.settled;
-    // 329: a run's first day shows the numbers his day will set from its land.
-    let (attention_now, ask_now, strength_now) = atlas::card_numbers(r, g);
+    let next = a.next.as_ref();
     Some(AtlasView {
-        attention: attention_now,
-        countdown: atlas::countdown_at(r, g, attention_now),
-        forecasting,
-        next_action: next.and_then(|m| atlas::ACTIONS.iter().copied().find(|x| *x == m.action)),
-        next_target: next.and_then(|m| m.target.clone()),
-        acted: a.acted,
-        land_rush: a.land_rush,
-        grid_drain: a.grid_drain,
-        fracks: {
-            // The copies each holds off now (322): a building's holding is at most its active
-            // copies (`atlas::sync_fracked`), shared out in the order they landed, so a new run
-            // with fewer copies shows fewer held.
-            let mut left: std::collections::BTreeMap<&str, u32> = std::collections::BTreeMap::new();
-            a.fracks
-                .iter()
-                .map(|f| {
-                    let room = left
-                        .entry(f.building.as_str())
-                        .or_insert_with(|| g.run.buildings.get(&f.building).map_or(0, |h| h.active));
-                    let copies = f.copies.min(*room);
-                    *room -= copies;
-                    FrackView {
-                        building: f.building.clone(),
-                        copies,
-                        days: attention::days_left(
-                            f.days,
-                            Fx::ONE / attention::slow_at(r, attention::ATLAS, attention_now),
-                        ),
-                    }
-                })
-                .collect()
-        },
-        ask: ask_now,
-        rate: atlas::rate(r, g),
-        rate_set: a.rate,
-        max_rate: atlas::max_rate(r, g),
-        paid: a.paid,
-        owed: atlas::owed(r, g),
-        settled: AtlasDayView { days: s.days, ask: s.ask, paid: s.paid, calm: s.calm },
+        attention: atlas::strength(r, g).mul_int(100),
         noticed: atlas::noticed(g),
-        notice_land: atlas::notice_land(r),
-        wake_land: atlas::wake_land(r),
+        notice_land: r.p.attention.atlas.notice_land,
+        stir_land: r.p.attention.atlas.stir_land,
+        full_land: r.p.attention.atlas.full_land,
         land_owned: crate::modules::economy::land_owned(g),
-        strength: strength_now,
-        calm: a.calm,
-        rate_blocked: atlas::rate_blocker(g),
+        countdown: atlas::countdown(g),
+        acted: a.landed,
+        effects: atlas::ACTIONS
+            .iter()
+            .map(|&action| AtlasEffectView {
+                action,
+                size: atlas::effect(g, action),
+                days: a.effects.get(action).map_or(0, |e| e.left),
+            })
+            .collect(),
+        price: next.map_or(Fx::ZERO, |m| m.price),
+        paid: next.map_or(Fx::ZERO, |m| m.paid),
+        owed: atlas::owed(g),
+        a_day: atlas::a_day(g),
+        cut: atlas::cut_now(r, g),
+        full_cut: r.p.attention.atlas.pay_cut,
+        share: atlas::share(g),
+        share_blocked: atlas::share_blocker(g),
+        forecasting,
+        next_action: next.filter(|_| forecasting).and_then(|m| atlas::ACTIONS.iter().copied().find(|x| *x == m.action)),
+        timeline: forecasting.then(|| AtlasTimelineView {
+            days: atlas::timeline_days(r),
+            spikes: atlas::timeline(r, g)
+                .into_iter()
+                .map(|s| AtlasSpikeView {
+                    action: s.action,
+                    from: s.from,
+                    to: s.to,
+                    size: s.size,
+                    full: s.full,
+                    height: s.height,
+                    full_height: s.full_height,
+                })
+                .collect(),
+        }),
     })
 }
 

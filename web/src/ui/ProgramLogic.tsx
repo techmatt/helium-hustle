@@ -7,7 +7,7 @@
 import type { ComponentChildren, LiHTMLAttributes } from 'preact';
 import { useState } from 'preact/hooks';
 import type { Amount, AtlasAction, Clause, Cmp, Condition, ConditionView, Entry, LineOutcome, Reading, ResultView, SetValue, ShortView, Verb, VerbView, View } from '../engine';
-import { ATLAS_ACTIONS } from './adversaries';
+import { ATLAS_ACTIONS } from './AtlasCard';
 import { held as heldAmount, num, slotLetter, tabText } from '../format';
 import { inPanelOrder, panelEntries } from './resourceOrder';
 import { Bar, ResChip, ShortNote, commandName, lineCommand, name } from './common';
@@ -882,7 +882,7 @@ function NoteField({ text, commit }: { text: string; commit: (text: string) => v
 export function newAct(v: View, verb: Verb): Extract<Entry, { op: 'act' }> {
   const spec = v.verbs.find((x) => x.verb === verb);
   const target = spec?.targets?.[0]?.value ?? null;
-  // `pay atlas` starts with no amount: following his ask (306).
+  // `pay atlas` starts with no amount: all of new Insight (477).
   const amount: Amount | null =
     spec?.amount === 'up_to'
       ? { n: 1 }
@@ -1118,12 +1118,12 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
             inputMode="text"
             size={4}
             aria-label="Amount"
-            placeholder={e.verb === 'pay_atlas' ? 'ask' : ''}
+            placeholder={e.verb === 'pay_atlas' ? '100' : ''}
             title={
               spec.amount === 'up_to'
                 ? 'A whole number from 1'
                 : e.verb === 'pay_atlas'
-                  ? 'A percent of his ask today, or empty to match it'
+                  ? 'A percent of your new Insight, 0 to 100, or empty for all of it'
                   : spec.amount === 'percent'
                   ? 'A percent of science income, in the funnel slider\'s steps'
                   : e.verb === 'run'

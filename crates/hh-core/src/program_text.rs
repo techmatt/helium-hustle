@@ -521,8 +521,8 @@ fn tab_words(words: &[&str]) -> Result<(Tab, usize), String> {
 /// (431) Why a line ending `up to rank K` that is no Fund command's doesn't read.
 const RANK_LINE: &str = "only a Fund line takes up to rank: fund <ideology> up to rank K";
 
-/// `pay atlas`'s offered amount: the ask in full (306).
-const ASK_PERCENT: u32 = 100;
+/// `pay atlas`'s offered amount: all of new Insight (477).
+const ATLAS_PERCENT: u32 = crate::modules::attention::atlas::WHOLE;
 
 const COUNTED: [(&str, Reading); 15] = [
     ("free processors", Reading::FreeProcessors),

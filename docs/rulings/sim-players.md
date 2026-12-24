@@ -77,7 +77,7 @@ split from [sim.md](sim.md) (188). What each knob named here is (`table_hold`, `
   2026-12-21; 433;** it replaces 200's "the handicap is sparser looks alone"**).** All three
   are the generalist, each looking at a pace a person could keep. **Casual:** plain-line
   programs only, no speculator counters (no Arbitrage Engines, no Promote, none of their
-  research but Market Awareness, which reveals demand), ATLAS's rate left at the engine's default, the simple ship rule (the best open
+  research but Market Awareness, which reveals demand), ATLAS's share left at the engine's default (all of new Insight until his price is met, 477), the simple ship rule (the best open
   class; no band, roster or rush rules). **Medium:** casual plus Promote, Arbitrage Engines
   and ATLAS appeasement; both take the simple talent order (449: no War Footing). **Skilled:** everything (strong stays skilled). The tiers' measure:
   fleet battle strength held at the arrival, timelines 2-4, paired seeds, casual < medium <
