@@ -4,6 +4,7 @@
 use serde::Serialize;
 use std::collections::BTreeMap;
 
+use super::numbers::capitalize;
 use super::{names, Text};
 use crate::content::content;
 use crate::fx::Fx;
@@ -60,6 +61,10 @@ pub(super) fn source_label(g: &GameState, source: &str) -> String {
                 Some(l) => {
                     let entry = g.run.programs.get(n).and_then(|p| p.entries.get(l));
                     let what = match entry.map(|e| &e.op) {
+                        // 487: a target that is a variable by its name ("Buy GOOD").
+                        Some(_) if entry.is_some_and(crate::modules::programs::variables::names_things) => {
+                            capitalize(&entry.map(crate::program_text::entry_text).unwrap_or_default())
+                        }
                         // 351: a grouped command by its target's row ("Buy Ice").
                         Some(Op::Command { .. }) => {
                             let id = entry.and_then(|e| e.command_id()).unwrap_or_default();

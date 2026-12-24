@@ -216,7 +216,7 @@ fn the_pay_atlas_line_sets_the_share() {
     assert!(put(&r, &mut g, line("pay atlas 101%")).is_err());
     // 483 (Matt): a variable over 100 is capped at 100, as `send science <variable>` is.
     super::open_meta(&mut g);
-    r.apply(&mut g, &Action::SetVariable { name: "SHARE".into(), value: f("400") }).unwrap();
+    r.apply(&mut g, &Action::SetVariable { name: "SHARE".into(), value: f("400").into() }).unwrap();
     let entries = crate::tests::support::lines(&r, &g, "pay atlas 20%\npay atlas SHARE%");
     put_ok(&r, &mut g, entries);
     r.advance(&mut g, 1);

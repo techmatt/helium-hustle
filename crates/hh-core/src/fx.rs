@@ -240,7 +240,7 @@ impl Fx {
         Fx(self.0.saturating_add(o.0))
     }
 
-    /// Saturating subtraction (328: a program variable's `SET X = X - N`).
+    /// Saturating subtraction (328: a program variable's `X = X - N`).
     pub fn saturating_sub(self, o: Fx) -> Fx {
         Fx(self.0.saturating_sub(o.0))
     }

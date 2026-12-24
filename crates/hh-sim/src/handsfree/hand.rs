@@ -20,7 +20,7 @@ pub(super) fn hand_over(
     // refused as the game refuses them (a bad name, a full table).
     for p in &set.programs {
         for (n, v) in &p.variables {
-            prog::variables::set_variable(r, g, n, *v).map_err(|e| format!("{}: {e}", p.name))?;
+            prog::variables::set_variable(r, g, n, v).map_err(|e| format!("{}: {e}", p.name))?;
         }
     }
     for p in &set.programs {

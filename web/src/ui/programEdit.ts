@@ -8,12 +8,54 @@
 // Pure (type imports only), so scripts/unit.mjs runs them under Node; the store call that
 // sends an edit is in programStore.ts.
 
-import type { Clause, Entry, Reading, ReadingView, View } from '../engine';
+import type { Clause, Entry, Reading, ReadingView, VariableKind, VariableView, View } from '../engine';
 
 /** A typed name of one of `names` (the program variables), any case: that name; else null. */
 export function variableNamed(text: string, names: string[]): string | null {
   const up = text.trim().toUpperCase();
   return names.find((n) => n === up) ?? null;
+}
+
+/** (487) Whether `id`, where a line names a thing, is a program variable: the engine takes any name
+ * in capitals there as one (`variables::is_name`), and no thing's id is. */
+export function isVariable(id: string | null | undefined): boolean {
+  return !!id && /^[A-Z][A-Z0-9_]+$/.test(id);
+}
+
+/** (487) Whether a line other than an `if` or `while` names a program variable: Blocks shows it
+ * read-only, as text. */
+export function namesVariable(e: Entry): boolean {
+  if (e.op === 'set' || e.var) return true;
+  if (e.op === 'command') return isVariable(e.target);
+  if (e.op !== 'act' || (e.verb !== 'fund' && e.verb !== 'set_pads' && e.verb !== 'set_mass_driver')) return false;
+  return isVariable(e.target) || isVariable(e.resource) || typeof e.up_to === 'string';
+}
+
+type Held = Pick<VariableView, 'name' | 'kind' | 'start'>;
+
+/** (487) The variable a clause's reading is, alone. */
+export function readingVariable<V extends Held>(r: Reading, variables: V[]): V | undefined {
+  return r.kind === 'variable' ? variables.find((x) => x.name === r.name) : undefined;
+}
+
+/** (487) The type of name a clause compares (`GOOD = titanium`, `AXIS = OTHER`), null when it
+ * compares numbers. A resource variable does either: alone it is also its stock. */
+export function comparesNames(c: Clause, variables: Held[]): VariableKind | null {
+  const kind = readingVariable(c.reading, variables)?.kind;
+  if (!kind || kind === 'number') return null;
+  const right = variables.find((x) => x.name === c.var)?.kind;
+  return kind !== 'resource' || c.name || right === 'resource' ? kind : null;
+}
+
+/** (487) `<variable> = <name>`: `right` an id, or another variable. */
+export function nameClause(reading: Reading, right: string): Clause {
+  const names = isVariable(right) ? { var: right, name: null } : { var: null, name: right };
+  return { reading, cmp: 'eq', value: '0', modulo: null, modulo_var: null, ...names };
+}
+
+/** (487) The id a variable that holds a name starts at. */
+export function startId(x: Held): string {
+  return typeof x.start === 'string' ? '' : Object.values(x.start)[0];
 }
 
 /** A clause's number box: a number (`500`, `-2.5`) or a variable's name (`RESERVE`, the
@@ -42,10 +84,13 @@ export function yesNo(reading: Reading, is: boolean): Clause {
 }
 
 /** A clause given another reading: its comparison, number and `% N` stay where the new one takes
- * them. (472) To and from a yes-or-no reading they start over: it is so, or `> 0`. */
-export function withReading(c: Clause, reading: Reading): Clause {
+ * them. (472) To and from a yes-or-no reading they start over: it is so, or `> 0`; (487) so do they
+ * from a comparison of names, and a variable that holds one starts compared with its start value. */
+export function withReading(c: Clause, reading: Reading, variables: Held[] = []): Clause {
   if (isYesNo(reading)) return yesNo(reading, !isYesNo(c.reading) || Number(c.value) !== 0);
-  if (isYesNo(c.reading)) return { ...yesNo(reading, false), cmp: 'gt' };
+  const held = readingVariable(reading, variables);
+  if (held && (held.kind === 'ideology' || held.kind === 'project')) return nameClause(reading, startId(held));
+  if (isYesNo(c.reading) || comparesNames(c, variables)) return { ...yesNo(reading, false), cmp: 'gt' };
   const keeps = takesModulo(reading);
   return { ...c, reading, modulo: keeps ? c.modulo ?? null : null, modulo_var: keeps ? c.modulo_var ?? null : null };
 }
@@ -294,17 +339,19 @@ function sameReading(a: Reading, b: Reading): boolean {
 }
 
 /** Whether two readings are one entry of the reading list: the same reading, or a
- * resource's percent and amount (the unit toggle switches between them). */
+ * resource's percent and amount (the unit toggle switches between them; (487) a resource
+ * variable's amount is the variable alone). */
 export function sameEntry(a: Reading, b: Reading): boolean {
-  const res = (r: Reading) => (r.kind === 'amount' || r.kind === 'percent' ? r.resource : null);
+  const res = (r: Reading) => (r.kind === 'amount' || r.kind === 'percent' ? r.resource : r.kind === 'variable' ? r.name : null);
   const ra = res(a);
   return ra !== null ? ra === res(b) : sameReading(a, b);
 }
 
 /** A capped reading in the other unit: a percent as an amount, an amount as a percent. */
 export function otherUnit(r: Reading): Reading {
-  if (r.kind === 'percent') return { kind: 'amount', resource: r.resource };
+  if (r.kind === 'percent') return isVariable(r.resource) ? { kind: 'variable', name: r.resource } : { kind: 'amount', resource: r.resource };
   if (r.kind === 'amount') return { kind: 'percent', resource: r.resource };
+  if (r.kind === 'variable') return { kind: 'percent', resource: r.name };
   return r;
 }
 
@@ -317,29 +364,16 @@ export interface ReadingEntry {
   readings: ReadingView[];
 }
 
-/** The title the program variables are listed under (the engine's `VARIABLES_SECTION`). */
-const VARIABLES_SECTION = 'Variables';
-
 /** The Reading list's entries: each reading on offer its own, but a per-thing gauge's
  * things one entry (295: its group, as the view names it), with the clause's reading first
  * when nothing on offer is it (a line can hold a reading not shown yet). 431: each carries
  * the title the engine lists it under. */
-export function readingEntries(v: Pick<View, 'readings' | 'variables'>, r: Reading, labelOf: (r: Reading) => string): ReadingEntry[] {
+export function readingEntries(v: Pick<View, 'readings'>, r: Reading, labelOf: (r: Reading) => string): ReadingEntry[] {
   const out: ReadingEntry[] = [];
   for (const o of v.readings) {
     const g = o.group ? out.find((en) => en.group === o.group) : undefined;
     if (g) g.readings.push(o);
     else out.push({ label: o.group ?? o.label, group: o.group, section: o.section, readings: [o] });
-  }
-  // The program variables after the built-in readings (`if MODE = 2`), each its own entry.
-  for (const x of v.variables ?? []) {
-    const reading: Reading = { kind: 'variable', name: x.name };
-    out.push({
-      label: x.name,
-      group: null,
-      section: VARIABLES_SECTION,
-      readings: [{ reading, label: x.name, value: x.current, group: null, item: null, section: VARIABLES_SECTION }],
-    });
   }
   if (!out.some((en) => en.readings.some((o) => sameEntry(o.reading, r)))) {
     out.unshift({ label: labelOf(r), group: null, section: null, readings: [{ reading: r, label: labelOf(r), value: null, group: null, item: null, section: '' }] });
@@ -374,6 +408,12 @@ export function tagged(es: Entry[]): Entry[] {
   return es.map((e, i) => ({ ...e, [ORIGIN]: i }) as Tagged);
 }
 
+/** (487) `now` with each line kept as text put as `read`, the same lines read again, has it, in its
+ * place; the rest as they are. */
+export function reread(now: Entry[], read: Entry[]): Entry[] {
+  return now.map((e, k) => (e.op === 'unparsed' ? ({ ...read[k], [ORIGIN]: (e as Tagged)[ORIGIN] } as Tagged) : e));
+}
+
 /** (458) `next`, `old` with one line put in at `row`, each other line tagged with the one it was
  * (an insert rebuilds every line through the text form): of two equal lines the new one is known. */
 export function insertedAt(old: Entry[], next: Entry[], row: number): Entry[] {
@@ -405,6 +445,10 @@ export function originsOf(old: Entry[], next: Entry[]): { entries: Entry[]; from
  * `edit_program` has it. */
 function lineKey(e: Entry): string {
   const { depth: _, ...rest } = e;
+  // (487) `fund AXIS` is a verb's line and `3x fund AXIS` a command's: one instruction.
+  if (rest.op === 'act' && rest.verb === 'fund' && rest.target && isVariable(rest.target) && !rest.resource && !rest.amount && !rest.up_to) {
+    return lineKey({ op: 'command', command: 'fund', target: rest.target, count: 1 });
+  }
   return JSON.stringify(rest.op === 'command' ? { ...rest, count: 0, var: undefined, up_to_rank: undefined } : rest);
 }
 

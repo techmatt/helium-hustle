@@ -10,8 +10,8 @@
 # Focus: Industry, shipyard output's track, until its capstone Total Mobilization; then
 # Aerospace (warships fight harder a row, and Hornets). No line reads a track's rows, so the
 # turn is by the calendar: from run SPACE_RUN of timeline SPACE_TIMELINE on.
-SPACE_TIMELINE = 3
-SPACE_RUN = 6
+@var SPACE_TIMELINE = 3
+@var SPACE_RUN = 6
 
 @cortex logic-root, logistics-head, serenity-cap, vigilance-nationalist, rhetoric-income, rhetoric-prices, logistics-steady, vigilance-titanium, vigilance-concern, logistics-gather, logistics-power#0, rhetoric-cloud, rhetoric-fund, rhetoric-ranks#1, logic-research, logic-rational, logic-science, serenity-humanist
 load talents "hypervisor"

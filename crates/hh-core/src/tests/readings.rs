@@ -97,7 +97,7 @@ fn a_metaprogramming_line_names_its_research_before_its_panel() {
     let entries = crate::program_text::parse(&r, &g, text).entries;
     put(&r, &mut g, entries).unwrap();
     // A line written while Metaprogramming was open keeps its variable.
-    g.run.variables.insert("RATE".into(), f("5"));
+    g.run.variables.insert("RATE".into(), f("5").into());
     g.run.programs[0].entries[4].var = Some("RATE".into());
     let locked = r.view(&g).programs[0].locked.clone();
     assert_eq!(locked[0].as_deref(), Some(programs::META_LOCKED));
@@ -192,7 +192,7 @@ fn a_saved_line_that_no_longer_reads_is_kept_as_text() {
         ("wait until 3", 0),
         ("buy land true", 0),
         ("if old_building owned >= 1", 0),
-        ("SET X1 = old_good", 0),
+        ("X1 = old_good", 0),
         ("idle", 0),
     ];
     let reads = [4, 5, 17];

@@ -16,7 +16,7 @@
 # 0: a research run (science stays science, for Pure Research); 1: an Earth Tech run (late
 # science goes to Earth, for Hands Off the Lab). Variables restart from this value at every
 # run start, so only the Earth Tech runs need to set it.
-LAB_RUN = 0
+@var LAB_RUN = 0
 
 @include opening
 load "ship" into 3
@@ -25,5 +25,5 @@ focus industry
 # The funnel setting outlasts a run: start every run at 0, so science buys research first.
 send science 0
 if run number % 2 = 0
-  SET LAB_RUN = 1
+  LAB_RUN = 1
 load "economy" into 1

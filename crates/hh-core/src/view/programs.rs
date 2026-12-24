@@ -12,7 +12,8 @@ use crate::fx::Fx;
 use crate::modules::*;
 use crate::rules::Rules;
 use crate::state::{
-    Clause, Condition as When, Entry, GameState, LineOutcome, Op, Program, Reading, Repeat, ResultKind, Verb,
+    Clause, Condition as When, Entry, GameState, LineOutcome, Op, Program, Reading, Repeat, ResultKind, VarType,
+    VarValue, Verb,
 };
 
 #[derive(Debug, Clone, Serialize)]
@@ -125,12 +126,12 @@ fn result_view(r: &Rules, g: &GameState, i: usize, p: &Program, l: usize) -> Opt
         at_cap: false,
     };
     // 417: a `buy` line's `done` with a count to run is its resource full (a count of 0 is
-    // the other `done`).
-    if let (Some(Entry { op: Op::Command { command, target, count, .. }, var, .. }), LineOutcome::Done) =
-        (p.entries.get(l), res.outcome)
+    // the other `done`). (487) By its group: what a variable in it holds may have changed since.
+    let entry = p.entries.get(l);
+    if let (Some(Entry { op: Op::Command { command, target: Some(_), count, .. }, var, .. }), LineOutcome::Done) =
+        (entry, res.outcome)
     {
-        let buy =
-            crate::content::content().line_command(command, target.as_deref()).is_some_and(programs::full_is_done);
+        let buy = programs::group_full_is_done(command);
         let n = match var {
             Some(v) => programs::variables::count(g, v),
             None => *count,
@@ -142,7 +143,7 @@ fn result_view(r: &Rules, g: &GameState, i: usize, p: &Program, l: usize) -> Opt
     // repeated line's pass goes on, of those it is due at its last day's processors.
     let runs = res.runs;
     if runs.runs > 0 && res.locked.is_none() {
-        let left = match p.entries.get(l) {
+        let left = match entry {
             Some(Entry { op: Op::Command { count, .. }, var, .. }) if p.entry as usize == l && p.step > 0 => {
                 // 328: a count from a variable runs its value now.
                 let count = match var {
@@ -198,6 +199,8 @@ fn line_name(e: &Entry) -> String {
     let names = super::names();
     let name = |id: &str| names.get(id).copied().unwrap_or(id).to_string();
     let t = match &e.op {
+        // 487: a target that is a variable by its name ("Promote GOOD").
+        _ if programs::variables::names_things(e) => crate::program_text::entry_text(e),
         // 351: a grouped command by its target's row ("Buy Ice"). 393: a pad line naming a
         // good by its text ("Load pads helium-3").
         Op::Command { target, .. } if target.is_none() || !programs::pads_line(&e.op) => {
@@ -260,7 +263,9 @@ fn status(r: &Rules, g: &GameState, i: usize, running: u32) -> Option<ProgramSta
                 }
                 // 293: a `pick` whose row isn't reached yet is no trouble.
                 // (405) Nor a `fund` line waiting for its project to open.
-                (Some(LineOutcome::Skipped), None) if matches!(e.op, Op::Act { verb: Verb::Pick | Verb::Fund, .. }) => {
+                (Some(LineOutcome::Skipped), None)
+                    if matches!(programs::variables::named(g, e).op, Op::Act { verb: Verb::Pick | Verb::Fund, .. }) =>
+                {
                     continue
                 }
                 (Some(LineOutcome::Skipped), None) => "output would pass its cap".to_string(),
@@ -335,15 +340,70 @@ pub struct ConditionView {
 pub struct ClauseView {
     pub value: Option<Fx>,
     pub holds: bool,
+    /// (487) In a comparison of names, the name its variable holds now (`value` is then none).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    /// (487) Why a variable's value can't be read there, so the clause is false.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub why: Option<String>,
 }
 
-/// (328) A program variable: its name, initial value (the table's) and current value (the
-/// run's).
+/// (328, 487) A program variable: its name, type, start value (the table's) and current value
+/// (the run's); the names of both where they are not numbers, as the game writes them.
 #[derive(Debug, Clone, Serialize)]
 pub struct VariableView {
     pub name: String,
-    pub initial: Fx,
-    pub current: Fx,
+    pub kind: VarType,
+    pub start: VarValue,
+    pub current: VarValue,
+    pub start_name: Option<String>,
+    pub current_name: Option<String>,
+}
+
+/// (487) A type a variable may have, as the Variables panel offers it, and what one of it can
+/// start at (the names, by id; none for a number).
+#[derive(Debug, Clone, Serialize)]
+pub struct VariableTypeView {
+    pub kind: VarType,
+    pub label: String,
+    pub choices: Vec<Choice>,
+}
+
+/// The program variables, by name.
+pub(super) fn variables(g: &GameState) -> Vec<VariableView> {
+    let name = |v: &VarValue| match v {
+        VarValue::Number(_) => None,
+        VarValue::Named(n) => Some(programs::variables::thing_name(n.id())),
+    };
+    let table = g.career.variables.iter();
+    table
+        .map(|(n, start)| {
+            let current = g.run.variables.get(n).unwrap_or(start);
+            VariableView {
+                name: n.clone(),
+                kind: start.kind(),
+                start: start.clone(),
+                current: current.clone(),
+                start_name: name(start),
+                current_name: name(current),
+            }
+        })
+        .collect()
+}
+
+/// (487) The types a variable may have; none while no variable can be made.
+pub(super) fn variable_types(r: &Rules, g: &GameState) -> Vec<VariableTypeView> {
+    let types = VarType::ALL.iter().copied().filter(|_| programs::meta_open(g));
+    types
+        .map(|kind| VariableTypeView {
+            kind,
+            label: capitalize(kind.word()),
+            choices: programs::variables::choices(r, g, kind)
+                .into_iter()
+                .map(|(id, name)| Choice::new(id, name))
+                .collect(),
+        })
+        .collect()
 }
 
 /// A reading a condition may use now, with its display label.
@@ -403,12 +463,15 @@ pub const READING_SECTIONS: &[&str] = &[
     VARIABLES_SECTION,
 ];
 
-/// (431) The title a program variable is listed under (the editors list variables after the
-/// view's readings).
+/// (431) The title the program variables are listed under, last, (487) with the readings of what
+/// each one holds.
 pub const VARIABLES_SECTION: &str = "Variables";
 
 /// (431) The title a reading is listed under: one of [`READING_SECTIONS`].
 pub fn reading_section(reading: &Reading) -> &'static str {
+    if reading.variable().is_some() {
+        return VARIABLES_SECTION;
+    }
     match reading {
         Reading::Amount { .. } | Reading::Percent { .. } => "Resources",
         Reading::FreeProcessors | Reading::FreeLand => "Capacity",
@@ -428,8 +491,16 @@ pub fn reading_section(reading: &Reading) -> &'static str {
 }
 
 fn condition_view(r: &Rules, g: &GameState, c: &When) -> ConditionView {
-    let clause =
-        |cl: &Clause| ClauseView { value: programs::clause_value(r, g, cl), holds: programs::clause_holds(r, g, cl) };
+    use programs::variables;
+    let clause = |cl: &Clause| {
+        let holds = programs::clause_holds(r, g, cl);
+        if let (Some(_), Reading::Variable { name }) = (variables::names_match(g, cl), &cl.reading) {
+            let name = variables::id(g, name).map(variables::thing_name);
+            return ClauseView { value: None, holds, name, why: None };
+        }
+        let why = variables::reading_now(r, g, &cl.reading).and_then(Result::err);
+        ClauseView { value: programs::clause_value(r, g, cl), holds, name: None, why }
+    };
     ConditionView {
         holds: programs::holds(r, g, c),
         clauses: std::iter::once(&c.first).chain(c.rest.as_ref().map(|j| &j.clause)).map(clause).collect(),
@@ -472,7 +543,7 @@ pub(super) fn programs(r: &Rules, g: &GameState, running: &[u32]) -> Vec<Program
                 .collect(),
             locked: p.entries.iter().map(|e| programs::locked(r, g, e)).collect(),
             requires: p.entries.iter().map(|e| programs::thing_locked(r, g, e)).collect(),
-            warnings: (0..p.entries.len()).map(|l| programs::warning(&p.entries, l)).collect(),
+            warnings: (0..p.entries.len()).map(|l| programs::warning(g, &p.entries, l)).collect(),
             errors: p
                 .entries
                 .iter()
@@ -654,6 +725,38 @@ pub(super) fn readings(r: &Rules, g: &GameState, resources: &[ResourceView], ski
         add_as(Reading::RunNumber, "Run number".to_string(), None);
         if g.saga.timeline.is_some() {
             add_as(Reading::Timeline, "Timeline".to_string(), None);
+        }
+    }
+    // 328, 487: each variable, then what is read of the thing it holds, where that reading is on
+    // offer.
+    let demand = research::reveals_demand(g);
+    let ranks = g.run.enabled_panels.contains(crate::modules::ideology::PANEL);
+    for (name, value) in g.career.variables.iter().filter(|_| programs::meta_open(g)) {
+        let n = || name.clone();
+        let mut of = vec![(Reading::Variable { name: n() }, String::new())];
+        match value.kind() {
+            VarType::Number => {}
+            VarType::Ideology => {
+                of.extend(ranks.then(|| (Reading::IdeologyRank { axis: n() }, " rank".to_string())));
+            }
+            VarType::Resource => {
+                of.push((Reading::PerDay { resource: n() }, " per day".to_string()));
+                of.extend(demand.then(|| (Reading::Demand { good: n() }, " demand".to_string())));
+                if crate::modules::speculators::landed(g) {
+                    of.push((Reading::Speculators { good: n() }, " speculators".to_string()));
+                }
+            }
+            VarType::Project => {
+                of.push((Reading::Complete { project: n() }, " complete".to_string()));
+                of.push((Reading::Completed { project: n() }, " completed".to_string()));
+            }
+        }
+        for (reading, words) in of {
+            add_as(reading, format!("{name}{words}"), None);
+        }
+        if value.kind() == VarType::Resource && super::adversaries::speculators_met(g) && research::reveals_forecast(g)
+        {
+            add_as(Reading::WaveTarget { good: n() }, format!("Wave target {name}"), None);
         }
     }
     // 431: each title's readings together, the titles in their order (a stable sort: within

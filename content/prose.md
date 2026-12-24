@@ -3366,6 +3366,10 @@ Choose which Earth Tech tracks the Earth Tech you direct goes to; every other tr
 
 This line picks one part of a "Pick one" row on the Earth Tech view, as clicking that part does: pick fuel cell array. The line waits until Earth Tech reaches that row, and the pick lasts until the timeline ends.
 
+### `panels:programs.assign_help.text` 8f094a0d
+
+This line gives a variable a new value: RESERVE = 3000, or RESERVE = credits for the credits you hold now. A number can also go up or down by a step: COUNT = COUNT + 1. A variable that holds an ideology, a resource or a project takes a name: GOOD = titanium. Add the variable in the Variables panel first.
+
 ### `panels:programs.build_help.text` 4c1c5bc6
 
 This line buys one more of a building each time a program runs it. Add up to N and the line buys only while you own fewer than N, then is done: build solar panel up to 6.
@@ -3494,9 +3498,9 @@ ATLAS's strength comes from how much land you own. Once you own enough for him t
 
 You steer this share of the Earth Tech that Earth's scientists make on their own toward the tracks you tick.
 
-### `panels:term_help.variables.text` 5556c6fa
+### `panels:term_help.variables.text` bc99132d
 
-Every program tab shares this named number. A SET line changes it, so one program can steer the others.
+Every program tab shares this named value: a number, or the name of an ideology, a resource or a project. A line such as RESERVE = 3000 changes it, so one program can steer the others.
 
 ### `panels:menu.saves_empty.text` e50dc434
 

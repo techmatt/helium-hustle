@@ -1,7 +1,7 @@
 # Programs: actions
 
 Part of the `programs` module ([programs.md](programs.md): lines, processors, *Locked lines*,
-*Running*); split from it in 440. The variables' two actions:
+*Running*); split from it in 440. The variables' three actions:
 [programs-variables.md](programs-variables.md#actions).
 
 ## Actions

@@ -9,9 +9,9 @@
 # Keep this tab short: in a timeline's first runs (one panel, energy 0, no Cortex points)
 # credits barely pass RESERVE, and a loop with more lines (propellant buys tried here)
 # earned a third of the Insight, so the Cortex's run-start goods came runs later.
-RESERVE = 3000
-INSIGHT_GOAL = 20000
-SPARE = 30
+@var RESERVE = 3000
+@var INSIGHT_GOAL = 20000
+@var SPARE = 30
 
 while credits < RESERVE
   sell cloud compute

@@ -6,8 +6,8 @@
 # Not kept: vigilance-intel (the swarm's intel grows 10% slower) taken early, before the
 # Rhetoric line: 2 careers of 4 where this order earns 3. The startup mark reloads this into
 # Program A at every run's start.
-SPACE_TIMELINE = 3
-SPACE_RUN = 6
+@var SPACE_TIMELINE = 3
+@var SPACE_RUN = 6
 
 @cortex logic-root, logistics-head, serenity-cap, vigilance-nationalist, rhetoric-income, rhetoric-prices, logistics-steady, vigilance-titanium, vigilance-concern, logistics-gather, logistics-power#0, rhetoric-cloud, rhetoric-fund, rhetoric-ranks#1, logic-research, logic-rational, logic-science, serenity-humanist
 @include opening

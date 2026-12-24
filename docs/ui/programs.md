@@ -99,10 +99,11 @@ text area's value, so nothing copies, applies or saves it.
 "12x" is never applied; Apply is offered meanwhile, and leaving the number or the field applies.
 
 An `if` or `while` row is edited in Blocks even when it names a variable: its reading
-dropdown (431: under group titles, the view's `section`) lists the program variables (the view's `variables`, e.g. PHASE) after the built-in
-readings, and its value box and `%` box take a variable's name as well as a number
+dropdown (431: under group titles, the view's `section`) lists the program variables (e.g. PHASE; 487: and the readings of what each holds) after the built-in
+readings, and its value box and `%` box take a number variable's name as well as a number
 (`credits < RESERVE`, `run day % CYCLE`; any case, sent as the clause's `var` or
-`modulo_var`), as the Text mode reads them. A name the table lacks is refused and reverts.
+`modulo_var`), as the Text mode reads them. A name the table lacks is refused and reverts. A variable that holds a name compares with one, from a
+dropdown ([programs-variables.md](programs-variables.md), *The modes*).
 
 ## The Library
 

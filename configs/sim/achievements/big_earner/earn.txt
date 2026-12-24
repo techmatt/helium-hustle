@@ -3,8 +3,8 @@
 # FUNDS Fund Humanists. Each Humanist rank makes every Dream stronger and raises
 # Introspect's Insight, so a rank bought early in a long run pays for thousands of days.
 # Introspect and Fund both cost 2 energy, so FUNDS sets how the spare energy is shared.
-RESERVE = 3000
-FUNDS = 3
+@var RESERVE = 3000
+@var FUNDS = 3
 
 while credits < RESERVE
   sell cloud compute

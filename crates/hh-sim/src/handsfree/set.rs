@@ -1,8 +1,10 @@
 //! A hands-free set (split from `handsfree.rs`, 397): its saved programs as files, their
-//! header lines (`@startup`, `@cortex`, `@targets`, variables), the lines sets share
+//! directives (`@startup`, `@cortex`, `@targets`, `@var`), the lines sets share
 //! (`@include`) and reading a set's folder.
 
 use super::*;
+use crate::agents::loadout;
+use hh_core::state::VarValue;
 
 /// One saved program of the set: its name (the file's stem), lines and Cortex setup.
 #[derive(Debug, Clone)]
@@ -13,8 +15,8 @@ pub struct Program {
     /// (440) The achievement entries the set is for (`@targets`), by content id: a career's
     /// report says of each whether it was earned.
     pub targets: Vec<String>,
-    /// (328) Its variable header lines (`RESERVE = 3000`): name and initial value.
-    pub variables: Vec<(String, Fx)>,
+    /// (328) Its variable declarations (`@var RESERVE = 3000`, `loadout::declared`): name and start value.
+    pub variables: Vec<(String, VarValue)>,
     /// Statement lines (no notes, blanks or directives): the length the score reports.
     pub lines: usize,
 }
@@ -26,19 +28,19 @@ pub struct Set {
 }
 
 impl Set {
-    /// (328) `--vars`: each named variable's initial value, wherever the set's header lines
-    /// give one; a name no program gives is an error.
-    pub fn override_vars(&mut self, vars: &[(String, Fx)]) -> Result<(), String> {
+    /// (328) `--vars`: each named variable's start value, as its declaration would write it,
+    /// wherever the set declares it; a name no program declares is an error.
+    pub fn override_vars(&mut self, vars: &[(String, String)]) -> Result<(), String> {
         for (n, v) in vars {
             let mut hit = false;
             for p in &mut self.programs {
                 for x in p.variables.iter_mut().filter(|x| x.0 == *n) {
-                    x.1 = *v;
+                    x.1 = loadout::value(x.1.kind(), v).map_err(|e| format!("--vars: {n}: {e}"))?;
                     hit = true;
                 }
             }
             if !hit {
-                return Err(format!("--vars: no program in the set gives {n} a header line"));
+                return Err(format!("--vars: no program in the set declares {n}"));
             }
         }
         Ok(())
@@ -60,8 +62,8 @@ impl Set {
 /// ...` is a talent setup named after it in the Talents library (360), in order (`node`,
 /// `node#part`, a Theorem id);
 /// `@targets a, b, ...` names the achievement entries the set is for, by id (440);
-/// (328) `NAME = <number>` is a program variable and its initial value (the set's table is
-/// every file's, one value a name).
+/// (328, 487) `@var NAME = <number>` or `@var NAME: <type> = <name>` is a program variable and its
+/// start value (`loadout::declared`; the set's table is every file's, one value a name).
 pub fn parse_program(name: &str, text: &str) -> Result<(Program, bool), String> {
     let mut p = Program {
         name: name.to_string(),
@@ -82,6 +84,10 @@ pub fn parse_program(name: &str, text: &str) -> Result<(Program, bool), String> 
         if t.trim().is_empty() {
             continue;
         }
+        if let Some(var) = loadout::declared(t) {
+            p.variables.push(var.map_err(at)?);
+            continue;
+        }
         if let Some(d) = t.trim().strip_prefix('@') {
             match d.split_once(' ').map_or((d, ""), |(a, b)| (a, b.trim())) {
                 ("startup", "") => startup = true,
@@ -95,10 +101,6 @@ pub fn parse_program(name: &str, text: &str) -> Result<(Program, bool), String> 
                 }
                 _ => return Err(at(format!("unknown directive {t:?}"))),
             }
-            continue;
-        }
-        if let Some(v) = hh_core::program_text::header(t) {
-            p.variables.push(v);
             continue;
         }
         let (op, var) = hh_core::program_text::parse_line(t.trim()).map_err(at)?;
@@ -145,16 +147,16 @@ pub fn read_set(dir: &str) -> Result<Set, String> {
         programs.push(p);
     }
     let i = first.ok_or_else(|| format!("{dir}: no program marked @startup"))?;
-    // 328: one initial value a variable across the set.
-    let mut seen: std::collections::BTreeMap<&str, (Fx, &str)> = Default::default();
+    // 328: one start value a variable across the set.
+    let mut seen: std::collections::BTreeMap<&str, (&VarValue, &str)> = Default::default();
     for p in &programs {
         for (n, v) in &p.variables {
             match seen.get(n.as_str()) {
-                Some((w, other)) if w != v => {
-                    return Err(format!("{dir}: {n} is {w} in {other} but {v} in {}", p.name));
+                Some((w, other)) if *w != v => {
+                    return Err(format!("{dir}: {n} is {w:?} in {other} but {v:?} in {}", p.name));
                 }
                 _ => {
-                    seen.insert(n, (*v, &p.name));
+                    seen.insert(n, (v, &p.name));
                 }
             }
         }

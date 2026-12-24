@@ -502,8 +502,8 @@ fn set_game_speed_is_the_days_ask_and_only_speeds_the_player_has() {
     assert!(put(&r, &mut g, vec![Entry::new(parse_op("set speed 7x").unwrap())]).is_err());
     assert!(parse_op("set speed").is_err());
     // A speed is never a variable.
-    let p = crate::program_text::parse(&r, &g, "SPEED = 200\n\nset speed SPEED");
-    assert_eq!(p.lines[2].status, "red", "{:?}", p.lines[2]);
+    let p = crate::program_text::parse(&r, &g, "set speed SPEED");
+    assert_eq!(p.lines[0].status, "red", "{:?}", p.lines[0]);
     // 50x waits for Accelerated Scheduling.
     let fast = Entry::new(parse_op("set speed 50x").unwrap());
     assert_eq!(run_line(&r, &mut g, fast.clone()), None, "locked: skipped free");
@@ -600,7 +600,8 @@ fn pad_lines_are_one_form_and_repeat() {
     assert!(parse_op("load pads castle").unwrap_err().contains("no good"), "an unknown good says so");
     assert!(parse_op("load pads 3").unwrap_err().contains("3x load pads"), "a trailing count's hint");
     // A count from a variable, as any command's.
-    let p = parse(&r, &g, "BATCH = 2\n\nBATCH x load pads helium-3");
+    r.apply(&mut g, &Action::SetVariable { name: "BATCH".into(), value: f("2").into() }).unwrap();
+    let p = parse(&r, &g, "BATCH x load pads helium-3");
     assert_eq!(p.entries[0].var.as_deref(), Some("BATCH"), "{:?}", p.lines);
     // Nothing to load: done, and the day is the day without the line.
     let mut bare = g.clone();
@@ -626,7 +627,7 @@ fn pad_lines_are_one_form_and_repeat() {
     // A count from a variable at 0: done in full, not the light's "no pad ready".
     let mut zero = g.clone();
     super::open_meta(&mut zero);
-    r.apply(&mut zero, &Action::SetVariable { name: "NONE".into(), value: Fx::ZERO }).unwrap();
+    r.apply(&mut zero, &Action::SetVariable { name: "NONE".into(), value: Fx::ZERO.into() }).unwrap();
     let mut none = Entry::new(line("launch_pads", None, 1));
     none.var = Some("NONE".into());
     put(&r, &mut zero, vec![none]).unwrap();

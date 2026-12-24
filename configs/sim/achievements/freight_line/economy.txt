@@ -6,8 +6,8 @@
 # last's, and a price over titanium's cap is refused), so past LATE, with the base built
 # and the research bought, the labs, the Fabricator and the Smelter stop: 14 energy a day,
 # ~4 more Helium-3 a day.
-LATE = 2500
-PADS = 3
+@var LATE = 2500
+@var PADS = 3
 
 if energy per day < 6
   build solar_panel

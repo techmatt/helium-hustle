@@ -56,6 +56,7 @@ pub fn touches_program(a: &crate::action::Action, day: u64) -> bool {
         | A::SetProcessors { .. }
         | A::LoadLoadout { .. }
         | A::SetVariable { .. }
+        | A::SetVariableType { .. }
         | A::RemoveVariable { .. } => day > 0,
         _ => false,
     }

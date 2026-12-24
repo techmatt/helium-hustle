@@ -1,7 +1,7 @@
 //! The text editor's form (`program_text`): reading, writing, the round trip,
 //! line status, and the note, unparsed and locked lines it keeps.
 
-use super::{logic_open, outcomes, rules};
+use super::{f, logic_open, outcomes, rules};
 use crate::modules::programs;
 use crate::program_text::{parse, parse_op, to_text};
 use crate::state::{Amount, Entry, GameState, Loadout, Op, Verb};
@@ -425,6 +425,8 @@ fn the_instruction_panel_lists_what_is_revealed_and_each_line_reads() {
         .flat_map(|x| &x.items)
         .any(|i| i.label.starts_with("retire") || i.label.starts_with("load {")));
     super::open_meta(&mut g);
+    // 487: with no variable, `<variable> = <value>` is a form to fill in, grayed.
+    r.apply(&mut g, &Action::SetVariable { name: "MODE".into(), value: f("0").into() }).unwrap();
     let groups = instructions(&r, &g, "", 0);
     let names: Vec<_> = groups.iter().map(|x| x.name).collect();
     assert_eq!(names.first(), Some(&"Commands"));
@@ -513,6 +515,7 @@ fn the_instruction_panel_lists_only_the_short_forms() {
     g.career.flags.insert("overclocking".into());
     super::support::own(&mut g, "launch_pad", 1);
     super::open_meta(&mut g);
+    r.apply(&mut g, &Action::SetVariable { name: "MODE".into(), value: f("0").into() }).unwrap();
     r.advance(&mut g, 1);
     let groups = instructions(&r, &g, "", 0);
     let group = |name: &str| groups.iter().find(|x| x.name == name).unwrap_or_else(|| panic!("{name}: {groups:?}"));

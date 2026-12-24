@@ -37,7 +37,7 @@ to do or not:
 | `else` | `else` | **Free**, no outcome: the branches above decide. Reached from one's body (it ran), the pointer passes it and jumps its body. |
 | `while <condition>` | `while` (`when`) | Its day when the pointer reaches it, checked once; it never fails (311). False: the pointer jumps past its whole body. True: into its body, which loops ([programs-blocks.md](programs-blocks.md), *Loops*). An empty body is a wait: while true the pointer stays on the `while`, a day each. |
 | `until done:` | `until_done` | (374) Its day when the pointer reaches it, a fresh pass; it never fails. Into its body, which runs in passes ([programs-blocks.md](programs-blocks.md), *Until done*). An empty body is done at once: past it. |
-| `SET <VAR> = ...` | `set` (`variable`, `value`) | (328) Gives a program variable a number, a reading's value or itself ± N: [programs-variables.md](programs-variables.md). |
+| `<VAR> = ...` | `set` (`variable`, `value`) | (328) Gives a program variable a number, a reading's value, itself ± N or a name: [programs-variables.md](programs-variables.md). |
 | `continue` | `continue` | (463) **Free**, no outcome: round the innermost loop around it, or to the program's first line ([programs-blocks.md](programs-blocks.md), *Continue and break*). |
 | `break` | `break` | (463) **Free**, no outcome: out of the innermost loop around it; an error with none (the same section). |
 | `breakpoint` | `breakpoint` | (416) **Free**, no outcome, open from the start: the page pauses where a pointer passes it ([programs-blocks.md](programs-blocks.md), *Breakpoint*). |
@@ -53,8 +53,8 @@ to do or not:
 panel readings (Ideology rank, Tech level), Metaprogramming's and `research cheapest`:
 [programs-readings.md](programs-readings.md).
 
-**Variables** (328): named numbers every tab shares, standing anywhere a number goes, set by
-`SET` lines, opened by Metaprogramming: [programs-variables.md](programs-variables.md).
+**Variables** (328; 487): named values every tab shares, a number, ideology, resource or project,
+standing where such a value goes, set by `X = value` lines, opened by Metaprogramming: [programs-variables.md](programs-variables.md).
 
 **Startup program** (Metaprogramming): one saved program loaded into the first tab at the start of
 every run: [programs-verbs.md](programs-verbs.md#startup-program).
@@ -85,7 +85,7 @@ from the start, whatever else it waits for:
   Conditional Logic".
 - **Metaprogramming** (`metaprogramming`, `programs::meta_open`): the lines `load "<program>"`,
   `load {...}`, `load talents`, `assign processors`, `set speed`, `retire`, `focus`, `pick`
-  and `send science` (`Verb::meta`), a variable anywhere in a line, `SET`, the readings Run
+  and `send science` (`Verb::meta`), a variable anywhere in a line, the readings Run
   number and Timeline (`Reading::meta`), any `%` on a reading, and the startup program.
   Reason: "requires Metaprogramming".
 
@@ -98,7 +98,7 @@ done on a repeated command line) passes over free lines (notes, `breakpoint` lin
 locked lines; a locked `if` with its chain; a locked `while` with its body; an
 `else` or passed `else if` with its body; a `continue` or `break` sends it on from where it leads) to the first line that costs the day. An `if`, `while` or `until done:`
 (a checked `else if` too) is checked once, whatever the processors. Any other line runs once per processor running on
-the program, one run after another, each paying its own costs: `SET X = X + 1` on three adds
+the program, one run after another, each paying its own costs: `COUNT = COUNT + 1` on three adds
 3, a `build` buys three, each at its own price. The runs end early at one that finds nothing
 left to do (**done**: an `up to N` at its target, a verb's goal held, no pad left; a `buy`
 found full goes on, each run counted), when a run cuts the program's own processors below

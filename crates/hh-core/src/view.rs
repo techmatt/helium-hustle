@@ -65,7 +65,7 @@ pub use self::help::{HelpItem, HelpRow, ResourceHelp};
 pub use self::ideology_effects::{AxisFunding, IdeologyEffect};
 pub use self::programs::{
     reading_section, Choice, ClauseView, ConditionView, Light, LinesRun, ProgramStatus, ProgramView, ReadingView,
-    VariableView, VerbView, READING_SECTIONS, VARIABLES_SECTION,
+    VariableTypeView, VariableView, VerbView, READING_SECTIONS, VARIABLES_SECTION,
 };
 pub use self::projects::{reward_text, ProjectDoneView, ProjectView};
 pub use self::saga::SagaView;
@@ -823,9 +823,11 @@ pub struct View {
     pub if_open: bool,
     /// Most lines in one program (`max_entries`).
     pub max_program_lines: usize,
-    /// (328) The program variables (the Variables panel): each one's name, initial value
+    /// (328) The program variables (the Variables panel): each one's name, type, start value
     /// and current value, by name.
     pub variables: Vec<VariableView>,
+    /// (487) The types a variable may have, and the names one of each can hold.
+    pub variable_types: Shown<Vec<VariableTypeView>>,
     /// (328) Variables are open (Metaprogramming): the panel shows.
     pub variables_open: bool,
     /// (328) Most variables in the table, and the longest name.
@@ -1114,16 +1116,8 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool, peek: bool) -> Vie
         program_logic: program_rules::logic_unlocked(g),
         if_open: program_rules::if_unlocked(g),
         max_program_lines: r.p.programs.max_entries,
-        variables: g
-            .career
-            .variables
-            .iter()
-            .map(|(n, v)| VariableView {
-                name: n.clone(),
-                initial: *v,
-                current: crate::modules::programs::variables::value(g, n),
-            })
-            .collect(),
+        variables: programs::variables(g),
+        variable_types: Shown::new(skip, "variable_types", || programs::variable_types(r, g)),
         variables_open: crate::modules::programs::meta_open(g),
         variable_max: r.p.programs.variable_max,
         variable_name_max: r.p.programs.variable_name_max,

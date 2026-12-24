@@ -5,7 +5,7 @@
 # Insight (the Cortex's points: the retirement node is the sixth). Below the mark it
 # idles, which pays 1 credit and burns nothing. The economy raises ENERGY_KEEP once
 # batteries can hold a Proving Grounds' 100.
-ENERGY_KEEP = 30
+@var ENERGY_KEEP = 30
 
 while energy > ENERGY_KEEP
   sell cloud compute

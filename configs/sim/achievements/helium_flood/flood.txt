@@ -6,14 +6,14 @@
 # load is 7: FILL runs behind the cargo, and full pads wait a few steps for it.) A pad built
 # mid-fill starts behind and misses that launch, waits full through the next fill, then
 # joins the flood.
-FILL = 0
-PAD_FULL = 100
-FUEL = 60
+@var FILL = 0
+@var PAD_FULL = 100
+@var FUEL = 60
 
 # 15 = 5 a pad x 3 pads: never load on a short stock, or the first pads run ahead.
 while he3 >= 15 and FILL < PAD_FULL
   load pads he3
-  SET FILL = FILL + 5
+  FILL = FILL + 5
 if FILL >= PAD_FULL
   # FUEL = 20 a launch x 3: short of it, only the first pads would go. Fuel is bought
   # only here, as the shipped shipper bought it only with a pad: Buy Propellant's energy
@@ -22,4 +22,4 @@ if FILL >= PAD_FULL
   while propellant < FUEL
     buy propellant
   launch pads he3
-  SET FILL = 0
+  FILL = 0

@@ -4,7 +4,7 @@
 # credits the run has earned; the economy's Arbitrage Engines remove some from every market a
 # day. This tab's part is the 20,000: a good launches only at MIN_DEMAND or more, so each
 # launch pays well and leaves its demand time to recover from the last one.
-MIN_DEMAND = 40
+@var MIN_DEMAND = 40
 
 assign processors 3 all
 3x load pads

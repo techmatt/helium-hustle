@@ -7,9 +7,9 @@
 # a Helium-3 costs ~3 energy (refinery 2, excavators ~1), and each panel's titanium is half
 # again the last's, so a panel is bought whenever the day's surplus is under SPARE, its
 # titanium bought once credits pass RICH.
-SPARE = 8
-RICH = 2000
-ENGINES = 2
+@var SPARE = 8
+@var RICH = 2000
+@var ENGINES = 2
 
 if energy per day < SPARE
   # Buy titanium before the first Smelter (a run starts with none), or from spare credits.

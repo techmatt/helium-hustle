@@ -4,11 +4,9 @@
 //! every program (`run`). Split from `programs.rs` (230), which keeps the tabs, edits,
 //! checks, processors and overclocks.
 
-use std::borrow::Cow;
-
 use super::*;
 use crate::content::FactorOn;
-use crate::state::{LineResult, ResultKind, Runs, UpTo};
+use crate::state::{LineResult, Named, ResultKind, Runs, UpTo, VarType, VarValue};
 
 /// The command's unlock holds now.
 pub fn unlocked(g: &GameState, c: &Command) -> bool {
@@ -178,7 +176,12 @@ pub fn flat_boredom(r: &Rules, g: &GameState, c: &Command) -> Fx {
 /// (417) Whether `c`'s group counts a run at its output's cap as done (`buy`): its row's
 /// `full_is_done`.
 pub fn full_is_done(c: &Command) -> bool {
-    c.group.as_deref().and_then(|id| content().command_group(id)).is_some_and(|g| g.full_is_done)
+    c.group.as_deref().is_some_and(group_full_is_done)
+}
+
+/// [`full_is_done`] for a line's command word, a group's id (`buy`).
+pub fn group_full_is_done(group: &str) -> bool {
+    content().command_group(group).is_some_and(|g| g.full_is_done)
 }
 
 /// Runs one execution of a command (docs/rules/commands.md, *Running a
@@ -272,7 +275,11 @@ pub fn if_unlocked(g: &GameState) -> bool {
 }
 
 /// What a reading reads now (`None`: nothing to read, the clause is false).
+/// (487) One of a variable's thing reads that thing's; nothing for a value that doesn't fit.
 pub fn reading(r: &Rules, g: &GameState, what: &Reading) -> Option<Fx> {
+    if let Some(now) = variables::reading_now(r, g, what) {
+        return reading(r, g, &now.ok()?);
+    }
     match what {
         // What the day's clamp would leave, as the panel shows it (programs run before the
         // clamp): today's production at most up to the cap, a stock over it kept (267).
@@ -283,8 +290,13 @@ pub fn reading(r: &Rules, g: &GameState, what: &Reading) -> Option<Fx> {
             Some((crate::modules::economy::kept(r, g, resource) / cap).mul_int(PERCENT))
         }
         Reading::FreeProcessors => Some(Fx::from_int(i64::from(free(g)))),
-        // 328: a variable's current value (nothing for one not in the table).
-        Reading::Variable { name } => variables::known(g, name).then(|| variables::value(g, name)),
+        // 328: a variable's current value (nothing for one not in the table); 487: a resource's
+        // stock, no number for another name.
+        Reading::Variable { name } => match g.run.variables.get(name)? {
+            VarValue::Number(v) => Some(*v),
+            VarValue::Named(Named::Resource(id)) => Some(crate::modules::economy::kept(r, g, id)),
+            VarValue::Named(_) => None,
+        },
         Reading::FreeLand => Some(g.amount(crate::modules::economy::LAND)),
         Reading::IdlePads => {
             let n = (0..g.run.pads.len()).filter(|&i| crate::modules::shipments::idle(g, i)).count();
@@ -380,6 +392,10 @@ pub fn modulus(g: &GameState, c: &Clause) -> Option<u32> {
 }
 
 pub fn clause_holds(r: &Rules, g: &GameState, c: &Clause) -> bool {
+    // 487: a comparison of names.
+    if let Some(same) = variables::names_match(g, c) {
+        return same;
+    }
     let Some(v) = clause_value(r, g, c) else {
         return false;
     };
@@ -519,9 +535,9 @@ pub const FUND_ONCE: &str =
 /// (466) What the editors warn of on line `line`, which still runs: [`FUND_ONCE`] on a `fund` of
 /// a repeatable project (not `fund P 0`, nor 470's line for one resource) with no `up to`, anywhere
 /// inside an `until done:`.
-pub fn warning(entries: &[Entry], line: usize) -> Option<&'static str> {
-    let Op::Act { verb: Verb::Fund, target: Some(p), resource: None, amount, up_to: None, .. } = &entries[line].op
-    else {
+pub fn warning(g: &GameState, entries: &[Entry], line: usize) -> Option<&'static str> {
+    let e = variables::named(g, &entries[line]);
+    let Op::Act { verb: Verb::Fund, target: Some(p), resource: None, amount, up_to: None, .. } = &e.op else {
         return None;
     };
     let repeats = content().project(p).is_some_and(|p| p.repeat.is_some());
@@ -566,7 +582,7 @@ pub fn loadout_named(g: &GameState, name: Option<&str>) -> Option<u32> {
 /// the pointer left alone).
 pub fn holds_loadout(g: &GameState, at: u32, tab: u32) -> bool {
     match (g.career.library.get(at as usize), g.run.programs.get(tab as usize)) {
-        (Some(l), Some(p)) => l.entries == p.entries,
+        (Some(l), Some(p)) => *variables::fitted(g, &l.entries) == p.entries,
         _ => false,
     }
 }
@@ -1147,7 +1163,9 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
         let sent = g.run.programs[i].else_if.take() == Some(g.run.programs[i].entry);
         let p = &g.run.programs[i];
         let line = p.entry as usize;
-        let op = p.entries[line].op.clone();
+        // 328, 487: the line's variables read their values now, once for the day: its number's and
+        // its target's.
+        let op = resolved(r, g, &p.entries[line]).into_owned();
         let depth = p.entries[line].depth;
         // (446) An `else` standing where an `else if` waited (an edit): every branch above it
         // was false, so its body runs.
@@ -1155,7 +1173,6 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
             g.run.programs[i].entry += 1;
             continue;
         }
-        let var = p.entries[line].var.clone();
         let short = format!("{src}:{line}");
         // The line's note is today's last run's.
         g.run.today.shorts.remove(&short);
@@ -1164,11 +1181,11 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
         // counts in full, `load`/`launch pads`
         // with no pad ready, or 395 a `load` into a tab with unsaved edits) or a run that noted a short, neither; anything else in full (a verb with its
         // goal already met is done, like `build ... up to N`).
-        // (393) A pad line whose count is a variable at 0 is done as any command's is: in full.
         // (395) A `load` held back by its tab's unsaved edits likewise: its `Done` is no load.
         let held_by = load_blocked(g, i as u32, &op);
         let blocked = held_by.is_some();
-        let verb = blocked || pads_line(&op) && !var.as_ref().is_some_and(|v| variables::count(g, v) == 0);
+        // (393) A pad line whose count is a variable at 0 is done as any command's is: in full.
+        let verb = blocked || pads_line(&op) && !matches!(op, Op::Command { count: 0, .. });
         // 293: a `pick` on a row not reached yet is skipped, not trouble: in full. (405) So is
         // a `fund` line whose project isn't open yet: a wait.
         let pick = matches!(op, Op::Act { verb: Verb::Pick | Verb::Fund, .. });
@@ -1222,11 +1239,6 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
         if let Some(tab) = held_by {
             g.run.today.held_loads.0.push((i as u32, line as u32, tab));
         }
-        // 328: a variable standing for the line's number reads its value now, once for the day.
-        let op = match resolved(r, g, &g.run.programs[i].entries[line]) {
-            Cow::Owned(op) => op,
-            Cow::Borrowed(_) => op,
-        };
         if let Some((outcome, to, send)) = check_block(r, g, i, (line, depth), &op) {
             mark(g, outcome);
             g.run.today.lines.entry(i as u32).or_default().insert(line as u32, outcome);
@@ -1252,10 +1264,16 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
         let mut last = LineOutcome::Done;
         // 468: the last failed run's reason (470: or why a line did nothing), for the row's hover.
         let mut why = None;
+        // 487: a value of the right type the line can't take: it fails, once a day.
+        let unfit = variables::value_error(r, g, &g.run.programs[i].entries[line]);
         // A run (`assign processors`) may cut this program's processors: the runs stop at
         // the new count.
         while day.runs < k.min(g.run.programs[i].processors) {
-            let Some(outcome) = run_line(r, g, i, (src, &short), &op, blocked, &mut why) else {
+            let ran = match &unfit {
+                Some(reason) => Some(failed(&mut why, reason)),
+                None => run_line(r, g, i, (src, &short), &op, blocked, &mut why),
+            };
+            let Some(outcome) = ran else {
                 // A load into its own tab: the lines are new, the day's runs end here.
                 let tally = g.run.today.steps.entry(i as u32).or_default();
                 tally.taken += 1;
@@ -1266,7 +1284,8 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
             // did what there was). 417: a `buy` found full is counted, each run.
             // 468: a `set pads` short of its count has switched every pad it can: no later run
             // can do more.
-            let spent = outcome == LineOutcome::Failed && matches!(&op, Op::Act { verb: Verb::SetPads, .. });
+            let spent = outcome == LineOutcome::Failed
+                && (unfit.is_some() || matches!(&op, Op::Act { verb: Verb::SetPads, .. }));
             let at_rank = ranked && outcome == LineOutcome::Done && held(r, g, &op) == Some(true);
             let ends = (outcome == LineOutcome::Done && (!buy || at_rank)) || spent;
             if ends && day.runs > 0 {
@@ -1352,13 +1371,17 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
     }
 }
 
-/// (328, 466) The line's instruction with its variables' values now in it: its own number's
-/// ([`with_var`]) and a `fund` line's `up to`.
+/// (328, 466, 487) The line's instruction with its variables' values now in it: its target's
+/// ([`variables::named`]), its own number's ([`with_var`]) and a `fund` line's `up to`. A
+/// condition's and an `X = value` line's readings keep theirs ([`reading`] reads them).
 pub fn resolved<'a>(r: &Rules, g: &GameState, e: &'a Entry) -> Cow<'a, Op> {
-    let mut op = match &e.var {
-        Some(v) => Cow::Owned(with_var(r, g, e.op.clone(), v)),
-        None => Cow::Borrowed(&e.op),
+    let mut op = match variables::named(g, e) {
+        Cow::Borrowed(e) => Cow::Borrowed(&e.op),
+        Cow::Owned(e) => Cow::Owned(e.op),
     };
+    if let Some(v) = &e.var {
+        op = Cow::Owned(with_var(r, g, op.into_owned(), v));
+    }
     if let Op::Act { up_to: Some(UpTo::Var(v)), .. } = &e.op {
         if let Op::Act { up_to, .. } = op.to_mut() {
             *up_to = Some(UpTo::N(variables::count(g, v)));
@@ -1387,16 +1410,24 @@ fn with_var(r: &Rules, g: &GameState, op: Op, v: &str) -> Op {
             };
             Op::Act { verb, target, resource, tab, amount: Some(Amount::N(n)), up_to }
         }
-        // `SET X = X + STEP`: the step's value as it is (not rounded).
+        // `X = X + STEP`: the step's value as it is (not rounded).
         Op::Set { var, value: SetValue::Add(_) } => Op::Set { var, value: SetValue::Add(variables::value(g, v)) },
         Op::Set { var, value: SetValue::Sub(_) } => Op::Set { var, value: SetValue::Sub(variables::value(g, v)) },
         op => op,
     }
 }
 
-/// (328) A `SET` line: the variable takes a number, a reading's value now, or itself plus or
-/// minus a number. A reading that reads nothing leaves it as it was: failed.
+/// (328, 487) An `X = value` line: a number variable takes a number, a reading's value now (a
+/// resource alone: its amount), or itself plus or minus a number; any other takes a name
+/// ([`variables::name_given`]). A reading that reads nothing leaves it as it was: failed.
 fn set_line(r: &Rules, g: &mut GameState, var: &str, value: &SetValue, why: &mut Option<String>) -> LineOutcome {
+    if variables::kind(g, var).is_some_and(|k| k != VarType::Number) {
+        let Some(new) = variables::name_given(g, var, value) else {
+            return LineOutcome::Failed;
+        };
+        g.run.variables.insert(var.to_string(), new);
+        return LineOutcome::Ran;
+    }
     let now = variables::value(g, var);
     let new = match value {
         SetValue::Number(v) => *v,
@@ -1406,8 +1437,10 @@ fn set_line(r: &Rules, g: &mut GameState, var: &str, value: &SetValue, why: &mut
         },
         SetValue::Add(v) => now.saturating_add(*v),
         SetValue::Sub(v) => now.saturating_sub(*v),
+        // A number takes no name (`check_line`).
+        SetValue::Name(_) => return LineOutcome::Failed,
     };
-    g.run.variables.insert(var.to_string(), new);
+    g.run.variables.insert(var.to_string(), VarValue::Number(new));
     LineOutcome::Ran
 }
 

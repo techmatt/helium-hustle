@@ -32,8 +32,7 @@ off in 426). Variables and the right column (Variables, Library, All instruction
   (a speed button or key, pause or resume included); a program's `set speed` never
   applies the draft. *Defaults (391):* a failed auto-apply shows "Not applied" and offers
   Apply again; a program's own pause doesn't apply a draft typed while running (only typing
-  starts the timer), Apply offered for it; a header for a new variable no line names yet
-  waits for Apply (no half-typed variable is made); an auto-apply keeps the text as typed.
+  starts the timer), Apply offered for it; an auto-apply keeps the text as typed.
   *Default (458):* a block line half typed over waits too, so the program keeps its place in it.
   So does a repeat count or other number still being typed (Matt, Dec 23; 461). *Default (461):*
   still being typed is the caret at it; leaving it or the field applies.

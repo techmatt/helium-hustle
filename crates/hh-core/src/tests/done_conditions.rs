@@ -138,8 +138,8 @@ fn what_does_not_read_says_what_to_write() {
         ("if class d theorems completed > 1", "write class d theorems researched"),
         ("if class z theorems researched", "no research"),
         ("if lunar disco complete", "no project"),
-        ("SET DONE = foundation grant complete", "no comparison"),
-        ("SET DONE = class d theorems not researched", "no comparison"),
+        ("DONE = foundation grant complete", "not numbers"),
+        ("DONE = class d theorems not researched", "not numbers"),
     ] {
         let why = crate::program_text::parse_line(text).expect_err(text);
         assert!(why.contains(want), "{text}: {why}");
@@ -156,21 +156,21 @@ fn what_does_not_read_says_what_to_write() {
     assert!(run(Clause::new(grant, Cmp::Gt, Fx::ZERO)).is_err());
 }
 
-/// N may be a variable, and a `SET` may take the count.
+/// N may be a variable, and an `X = value` line may take the count.
 #[test]
 fn completions_are_a_number() {
     let r = rules();
     let mut g = game(&r);
-    r.apply(&mut g, &Action::SetVariable { name: "SHIPS".into(), value: f("2") }).unwrap();
-    write(&r, &mut g, "if picket completed < SHIPS\n  idle\nSET SHIPS = picket completed");
+    r.apply(&mut g, &Action::SetVariable { name: "SHIPS".into(), value: f("2").into() }).unwrap();
+    write(&r, &mut g, "if picket completed < SHIPS\n  idle\nSHIPS = picket completed");
     let text = to_text(&g.run.programs[0].entries);
-    assert!(text.contains("if picket completed < SHIPS") && text.contains("SET SHIPS = picket completed"), "{text}");
+    assert!(text.contains("if picket completed < SHIPS") && text.contains("SHIPS = picket completed"), "{text}");
     r.apply(&mut g, &Action::SetProcessors { program: 0, processors: 1 }).unwrap();
     g.career.projects.completions.insert(PICKET.into(), 5);
     r.advance(&mut g, 1);
     assert_eq!(g.run.programs[0].results.passed[0], Some(O::False));
     r.advance(&mut g, 1);
-    assert_eq!(g.run.variables["SHIPS"], f("5"));
+    assert_eq!(crate::modules::programs::variables::value(&g, "SHIPS"), f("5"));
 }
 
 #[test]

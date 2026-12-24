@@ -33,15 +33,12 @@ reading), `if run day % CYCLE = 0`, `BATCH x sell cloud compute` (a count: the n
 a number goes is red, saying so. A line is read as written first; only one that doesn't
 read so is read again with its capital words as variables: all of them, then fewer, so a
 word the parser knows in capitals (`IF`, `pay ATLAS`) still reads as itself.
-`SET X = <number | reading | Y>`, `SET X = X + N`, `SET X = X - N` (N a number or a
-variable; the name in capitals; a
-lowercase `set x = 1` is red, naming the capital form). **Header lines**, `RESERVE = 3000`
-before the first program line (blank and `#` lines may sit among them), give initial
-values: export writes one for each variable the lines name, then a blank line
-(`to_text_with`); reading them (`parse`'s `variables`, status `header`) counts them as in
-the table for the lines below, and the client sets each before the lines. A name a new
-header line can't take is red. A line naming a variable the table (or a header) lacks is
-red.
+(487) So is one where an ideology, resource or project goes: `promote GOOD`, `fund AXIS up to rank 5`,
+`fund SHIP GOOD 5`, `if GOOD demand > 60%`, `if GOOD = titanium`.
+`X = <number | reading | name | Y>`, `X = X + N`, `X = X - N` (N a number or a
+variable; the name in capitals: a lowercase `x = 1` is red, naming the capital form) is a line like any
+other, at the top of a program too. `SET X = 1` is red, giving `X = 1`. A line naming a variable the
+table lacks is red, saying to add it in the Variables panel; text never adds one.
 
 Reading is case-insensitive with any spacing. `20%` is a `percent` reading, `20` an
 `amount`. Each line is checked as `set_program` would: one that doesn't read, or can't stand
@@ -98,7 +95,8 @@ it). For a text line with the caret at its end, the rest of the word being typed
   `if`, `else if`, `while`, `and` or `or`, and a further track after `focus`'s comma, from the
   first; `up to ` (a Fund command's `up to rank `) once a space follows a whole thing on a line
   that takes it (466: after a repeatable project's name or its amount); 470: a project's cost resources after its name, from the first letter; a saved program in `load "`, its quote and ` into ` with it, and a talent setup
-  in `load talents "`; a variable (the table's or a header's) anywhere the line reads with it.
+  in `load talents "`; a variable anywhere the line reads with it and its type fits; (487) after `X = `, the names X's type
+  takes, or for a number what a reading may be.
 - **What:** what All instructions lists now (`instructions`, the pickers' own lists) and the
   player's variables, so nothing unmet; what was bought or done this run stays. The first match
   in that order that reads where the line stands; any case. A variable or a saved name typed in

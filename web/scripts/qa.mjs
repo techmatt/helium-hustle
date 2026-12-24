@@ -76,7 +76,7 @@
 //              line, an action's line as his card has it on its day), `while` programs in Text
 //              mode (no red line, unchanged through Blocks and back), the arrival battle (frame
 //              gaps over ~5 s past its first 500 ms, whose worst is tagged known; a resize
-//              mid-fight); 329: program variables (odd numbers in the panel, a header line,
+//              mid-fight); 329: program variables (odd numbers in the panel, an `X = value` line,
 //              the first Blocks switch's time, Text to Blocks and back) and a fall with no fleet
 //              (the status bar's year behind it, the summary's wave line); 341: program rows'
 //              height through their statuses (Blocks and the right column), the battle's
@@ -1245,7 +1245,7 @@ async function pass(seed, width, theme, others = []) {
     });
 
     // (329) Program variables (328): numbers typed oddly into the panel take (no raw JSON
-    // notice), a program with a header line and its variables reads with no red line, the
+    // notice), a program with its variables reads with no red line, the
     // first switch to Blocks mode is quick (the font warm-up), the text survives Blocks and back.
     // 341: program rows keep their height through their status (334, 340's ruling), in
     // Blocks and the right column: build lines flip "have N" / "needs …" as credits and
@@ -1288,7 +1288,7 @@ async function pass(seed, width, theme, others = []) {
       await clear();
       await panel('programs');
       if (!(await exists('[data-testid="variables-panel"]'))) return note('input', 'HH_NEW variables: no Variables panel with Cheats on');
-      for (const [name, value] of [['HALF', '.5'], ['KILO', '1e3']]) {
+      for (const [name, value] of [['HALF', '.5'], ['KILO', '1e3'], ['RESERVE', '3000']]) {
         await setValue('.variable-new-name', name);
         await setValue('.variable-new-value', value);
         await click('[data-testid="variable-add"]', 'Add variable');
@@ -1299,7 +1299,7 @@ async function pass(seed, width, theme, others = []) {
       }
       if (!(await exists('[data-testid="text-editor"]'))) await click('[data-testid="mode-text"]', 'Text mode');
       await waitFor(`!!document.querySelector('[data-testid="text-editor-area"]')`, 'the text editor', 3000);
-      const src = ['RESERVE = 3000', '', 'while credits < RESERVE', '  if science > HALF', '    sell cloud compute', 'SET RESERVE = RESERVE + KILO', 'build solar panel'].join('\n') + '\n';
+      const src = ['while credits < RESERVE', '  if science > HALF', '    sell cloud compute', 'RESERVE = RESERVE + KILO', 'build solar panel'].join('\n') + '\n';
       await setValue('[data-testid="text-editor-area"]', src);
       await sleep(500);
       const red = await evaluate(`[...document.querySelectorAll('[data-testid="text-editor"] [data-line-status="red"]')].map((e) => Number(e.dataset.line) + 1)`);
@@ -1314,11 +1314,8 @@ async function pass(seed, width, theme, others = []) {
       await capture('new-variables-blocks');
       await click('[data-testid="mode-text"]', 'Text mode');
       await waitFor(`!!document.querySelector('[data-testid="text-editor-area"]')`, 'the text editor', 3000);
-      // The header is regenerated from the table: it lists every variable the body names (HALF and
-      // KILO, added in the panel, come back in it), so only the body must survive unchanged.
-      const norm = (s) => s.split('\n').map((l) => l.replace(/\s+$/, '')).filter((l) => l && !/^[A-Z][A-Z0-9_]* = /.test(l)).join('\n');
+      const norm = (s) => s.split('\n').map((l) => l.replace(/\s+$/, '')).filter((l) => l).join('\n');
       const back = await evaluate(`document.querySelector('[data-testid="text-editor-area"]').value`);
-      if (!/^RESERVE = 3000$/m.test(back)) note('text', `a program with variables lost its header line "RESERVE = 3000" through Blocks and back`);
       if (norm(back) !== norm(src)) note('text', `a program with variables changed through Blocks and back: ${JSON.stringify(back).slice(0, 200)}`);
       await key('Escape', 'Escape');
     });

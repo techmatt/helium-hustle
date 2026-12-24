@@ -4,7 +4,7 @@ Split from [programs.md](programs.md) (lines, running, `if`; actions: [programs-
 condition as an `if` does (311). Verbs are in
 [programs-verbs.md](programs-verbs.md), the text forms in [programs-text.md](programs-text.md).
 
-**Conditions.** `<reading> <cmp> <number>`, or two such clauses joined by one `and` or `or`
+**Conditions.** `<reading> <cmp> <number>` ((487) or `<variable> = <name>`), or two such clauses joined by one `and` or `or`
 (`state::Condition`: `first`, `rest`). `cmp` is `gt`, `lt`, `ge`, `le` or `eq`, written `>`,
 `<`, `>=`, `<=`, `=` (no words); the right side is a number (`value`, an `Fx`) in the
 reading's unit, or (328) a variable (`var`). A clause whose reading reads nothing (a cap of 0, a
@@ -54,14 +54,17 @@ open with Conditional Logic:
 | `completed` (`project`) | `picket completed < 3` | A repeatable project's completions in its scope, the count `fund ... up to N` reads | a project built once (the error names `complete`) |
 
 A yes-or-no reading takes no comparison, number, variable or `%`: its clause is `eq` 1 (it is)
-or `eq` 0 (it isn't), and any other is refused, as is a `SET` from one; `SET X = picket completed`
+or `eq` 0 (it isn't), and any other is refused, as is an `X = value` line's; `X = picket completed`
 reads. An item or project not shown yet reads as not researched or not complete, and never locks the
 line. *Goals an `if` skips* ([programs-blocks.md](programs-blocks.md)) reads them as any other
 condition. There is no `if not done` (Matt).
 
 **A variable** (328, `variable` (`name`)): its current value; nothing for one not in the
 table. Metaprogramming's, as variables are ([programs-variables.md](programs-variables.md)). A
-clause's right side may be a variable too (`Clause.var`).
+clause's right side may be a variable too (`Clause.var`). (487) A variable may also name the
+resource, good, axis or project of a reading above (`GOOD demand`, `AXIS rank`): it reads as that
+reading of what it holds now, or nothing where that can't be read (the clause false, the view's
+`why`). A variable that holds a name compares with one, by `=` alone (`Clause.name`).
 
 **Metaprogramming's readings** (293; 452): an `if` using one before that research is locked.
 

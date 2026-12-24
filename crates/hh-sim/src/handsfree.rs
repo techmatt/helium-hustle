@@ -71,7 +71,7 @@ pub const USAGE: &str = "\
                                                    --stop-losing MEAN (off by default, a tool's saving, 305): once the
                                                    seeds' best possible mean score is above MEAN, the careers still
                                                    playing stop and those not begun are skipped, each named so;
-                                                   --vars (328): the set's variables at these initial values (a
+                                                   --vars (328): the set's variables at these start values (a
                                                    loadout search's axes); --knobs (345): more of the
                                                    generalist's knobs, for Act 1 and with --reference the
                                                    player that plays on; --json (345): a JSON line a career
@@ -879,7 +879,7 @@ pub fn parse(args: &[String]) -> Result<Option<Read>, Fail> {
     let (mut reference, mut old_start, mut granted) = (false, false, false);
     let mut config_path = BASELINE.to_string();
     let mut without: Vec<String> = Vec::new();
-    let mut vars: Vec<(String, Fx)> = Vec::new();
+    let mut vars: Vec<(String, String)> = Vec::new();
     let mut stop_bar: Option<f64> = None;
     let mut dir = DIR.to_string();
     let mut knobs = String::new();
@@ -911,13 +911,12 @@ pub fn parse(args: &[String]) -> Result<Option<Read>, Fail> {
             "--knobs" => knobs = val()?,
             "--save" => save = Some(val()?),
             "--without" => without = val()?.split(',').map(|s| s.trim().to_string()).collect(),
-            // 328: a loadout search's axes: the set's variables at other initial values.
+            // 328: a loadout search's axes: the set's variables at other start values.
             "--vars" => {
                 for kv in val()?.split(',').filter(|s| !s.trim().is_empty()) {
                     let (k, v) =
                         kv.split_once('=').ok_or_else(|| Fail::Usage(format!("{a}: NAME=VALUE, got {kv:?}")))?;
-                    let v = Fx::parse(v.trim()).map_err(|e| Fail::Usage(format!("{a}: {e}")))?;
-                    vars.push((k.trim().to_string(), v));
+                    vars.push((k.trim().to_string(), v.trim().to_string()));
                 }
             }
             "--stop-losing" => {
@@ -993,13 +992,18 @@ mod tests {
         let (p, _) = parse_program("x", "@targets railgun, iron_wall\nretire\n").unwrap();
         assert_eq!(p.targets, ["railgun", "iron_wall"]);
         assert!(parse_program("x", "@targets Railgun\n").unwrap_err().contains("no achievement"));
-        // 328: header lines are the set's variables; `--vars` overrides them.
-        let (p, _) = parse_program("y", "@startup\nRESERVE = 3000\nwhile credits < RESERVE\n  idle\n").unwrap();
-        assert_eq!(p.variables, vec![("RESERVE".to_string(), Fx::from_int(3000))]);
+        // 328, 487: `@var` lines are the set's variables; `--vars` overrides them. An `X = value`
+        // line is a program's own.
+        let text = "@startup\n@var RESERVE = 3000\n@var GOOD: resource = titanium\nRESERVE = 9\nretire\n";
+        let (p, _) = parse_program("y", text).unwrap();
+        let number = |n| hh_core::state::VarValue::Number(Fx::from_int(n));
+        assert_eq!(p.variables[0], ("RESERVE".to_string(), number(3000)));
+        assert_eq!((p.variables.len(), p.lines), (2, 2));
         let mut set = Set { programs: vec![p] };
-        set.override_vars(&[("RESERVE".into(), Fx::from_int(5))]).unwrap();
-        assert_eq!(set.programs[0].variables[0].1, Fx::from_int(5));
-        assert!(set.override_vars(&[("NOPE".into(), Fx::ONE)]).is_err());
+        set.override_vars(&[("RESERVE".into(), "5".into()), ("GOOD".into(), "he3".into())]).unwrap();
+        assert_eq!(set.programs[0].variables[0].1, number(5));
+        assert!(set.override_vars(&[("NOPE".into(), "1".into())]).is_err());
+        assert!(set.override_vars(&[("GOOD".into(), "1".into())]).is_err());
     }
 
     /// The shipped set reads, its startup program first, and every program it loads is in it.

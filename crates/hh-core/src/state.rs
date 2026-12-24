@@ -390,9 +390,9 @@ pub struct Run {
     pub land_bought: u32,
     pub programs: Vec<Program>,
     /// (328) The program variables' current values, shared by every tab: each run starts
-    /// from the career's initial values (`Career.variables`); a `SET` line changes them.
+    /// from the career's start values (`Career.variables`); an `X = value` line changes them.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
-    pub variables: BTreeMap<String, Fx>,
+    pub variables: BTreeMap<String, VarValue>,
     pub pads: Vec<Pad>,
     /// The Mass Driver's good and cargo (271; a run's, like the pads).
     #[serde(default, skip_serializing_if = "is_default")]
@@ -602,10 +602,10 @@ pub struct Career {
     /// while empty.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub talents: Vec<TalentSetup>,
-    /// (328) The program variables' initial values, by name: one table for every tab,
+    /// (328) The program variables' start values (487: so their types), by name: one table for every tab,
     /// kept across retirements and timelines (the Variables panel's; docs/rules/programs-variables.md).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
-    pub variables: BTreeMap<String, Fx>,
+    pub variables: BTreeMap<String, VarValue>,
     /// The startup program (293; Metaprogramming's): the library slot that loads into the first
     /// tab at every run's start. Kept across retirements and timelines; absent while none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -781,10 +781,10 @@ pub struct Loadout {
     pub name: String,
     #[serde(deserialize_with = "program::stored")]
     pub entries: Vec<Entry>,
-    /// (328) The initial values of the variables its lines name, as they stood when saved:
+    /// (328) The start values of the variables its lines name, as they stood when saved:
     /// loading adds those the table lacks (never overwriting one it has).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
-    pub variables: BTreeMap<String, Fx>,
+    pub variables: BTreeMap<String, VarValue>,
 }
 
 /// A saved Cortex talent setup (360): a display name (duplicates are fine) and the setup,

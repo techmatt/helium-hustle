@@ -6,8 +6,8 @@
 // (closing, Esc, a nav tile, another program's tab, the page closing), so a half-typed
 // line never runs. (391) Paused, it applies itself once typing stops (`AUTO_APPLY_MS`; the
 // button reads "Applied"); running, also on any game-speed change the player makes (a speed
-// button or key, pause or resume; `onPlayerSpeed`), never on a program's `set speed`. (328) Header lines first (`RESERVE = 3000`) carry the program variables
-// its lines name: Apply sets each one's initial value (`set_variable`) before the lines.
+// button or key, pause or resume; `onPlayerSpeed`), never on a program's `set speed`. (487) A
+// variable a red line named, once added in the Variables panel, makes it read (`rereadPrograms`).
 // (387) The text is drawn in colors by kind: a colored copy under the clear text area.
 // (461) At the end of a line the copy also shows the engine's completion of the word being typed
 // (`program_complete`) in gray: Tab types it, Esc hides it; it is never in the text.
@@ -19,7 +19,8 @@ import { slotLetter, thisTabText } from '../format';
 import { act, breakLine, gameEpoch, held as clockHeld, keepBreakNotice, onPlayerSpeed, parseProgramText, programComplete, setNotice, store, type Store } from '../store';
 import { DOT_TITLE, GutterMark, entryStatus, flaggedStatus, freeTitle, newLineStatus, noteStatus, type LineStatus } from './Gutter';
 import { InstructionPanel } from './Instructions';
-import { blockHalfTyped, numberHalfTyped, indentText, insertedAt, insertLine, matchOrigins, originsOf } from './programEdit';
+import { blockHalfTyped, numberHalfTyped, indentText, insertedAt, insertLine, matchOrigins, originsOf, reread } from './programEdit';
+import { editProgram } from './programStore';
 import { ProgramTabs } from './ProgramTabs';
 import { cardLockedLine, commandHelp, lineThing, thingHelp, tip } from './helpText';
 import { helpPointAt } from './HelpCard';
@@ -44,7 +45,7 @@ const unsaved = new Map<number, { text: string; epoch: number }>();
  * (new and a row's, 402: and Ctrl+S) save the lines on screen, so an edited draft is applied first (`flush`:
  * null, or why it would not apply); its Load overwrites the tab without a block (395), a
  * draft included, so the editor then shows the loaded lines (`follow`). */
-const drafts = new Map<number, { flush: () => string | null; follow: () => void; lines: () => number | null }>();
+const drafts = new Map<number, { flush: () => string | null; follow: () => void; lines: () => number | null; reread: () => void }>();
 
 /** Applies program `program`'s edited Text draft, if one is open: null when there is none
  * or it applied, else why not. */
@@ -62,9 +63,23 @@ export function followProgram(program: number): void {
 }
 
 /** The lines program `program`'s open Text draft would save, when it holds edits not
- * applied yet (a header or note alone saves none); null when it holds none. */
+ * applied yet (a note alone saves none); null when it holds none. */
 export function draftLines(program: number): number | null {
   return drafts.get(program)?.lines() ?? null;
+}
+
+/** (487) After a variable was added or changed type: the lines kept as text that now read (they
+ * named it) become instructions, in every tab. An open Text draft keeps its text; edits in it
+ * not applied yet stay so. */
+export function rereadPrograms(): void {
+  store.view.programs.forEach((p, i) => {
+    const open = drafts.get(i);
+    if (open) return open.reread();
+    if (!p.entries.some((e) => e.op === 'unparsed')) return;
+    const read = parse(textOf(p.entries)).result?.entries;
+    // The same lines in place; only those that didn't read change.
+    if (read?.length === p.entries.length) editProgram(i, (now) => reread(now, read));
+  });
 }
 
 /** The Programs view's Text mode on `program` (Programs.tsx); `bar` is drawn in its top bar
@@ -77,25 +92,9 @@ export function TextEditor({ s, program, setProgram, bar, panel }: { s: Store; p
   return <ProgramDraft key={p} s={s} program={p} setProgram={setProgram} bar={bar} panel={panel} />;
 }
 
-/** The program's text as the engine writes it, with its variables' header lines. */
+/** The program's text as the engine writes it. */
 function textOf(entries: Entry[]): string {
-  return engine.programTextWith(entries, store.view.variables);
-}
-
-/** (328) The header lines' variables the player changed: each one's value differs from
- * the header in `baseText` (the text the draft started from) and from the table. A header
- * left as it was never overwrites a value the Variables panel changed since. */
-function changedHeaders(r: ParsedText, baseText: string): [string, string][] {
-  const was = new Map(parse(baseText).result?.variables ?? []);
-  return r.variables.filter(([n, x]) => was.get(n) !== x && store.view.variables.find((t) => t.name === n)?.initial !== x);
-}
-
-/** (391) A changed header the auto-apply leaves for Apply: a variable not in the table that
- * no line of the draft names yet (the player may still be typing it, or the line using it). */
-function headerWaiting(r: ParsedText, text: string, baseText: string): boolean {
-  const lines = text.split('\n').filter((_, k) => r.lines[k]?.entry != null);
-  const named = (n: string) => lines.some((l) => new RegExp(`\\b${n}\\b`).test(l));
-  return changedHeaders(r, baseText).some(([n]) => !store.view.variables.some((t) => t.name === n) && !named(n));
+  return engine.programText(entries);
 }
 
 /** (461) The caret of the focused text area when it stands at the end of a line with nothing
@@ -132,7 +131,7 @@ function parse(text: string): Parse {
 function edited(draft: string, base: Base, parsed: Parse | null): boolean {
   if (draft === base.text) return false;
   if (parsed?.text === draft && parsed.result) {
-    return JSON.stringify(parsed.result.entries) !== base.entries || changedHeaders(parsed.result, base.text).length > 0;
+    return JSON.stringify(parsed.result.entries) !== base.entries;
   }
   return true;
 }
@@ -153,9 +152,9 @@ interface Drop {
   text: string;
 }
 
-/** (443) The text holds no program line: blank, or variables' header lines alone. */
+/** (443) The text holds no program line. */
 function lineless(text: string): boolean {
-  return text.split('\n').every((l) => l.trim() === '' || /^\s*[A-Z][A-Z0-9_]+\s*=/.test(l));
+  return text.trim() === '';
 }
 
 /** (458) The draft the instruction panel made by putting one line into the unedited program, and
@@ -169,17 +168,14 @@ interface Placed {
 type Hold =
   /** Typed while the game ran: only typing starts the timer. */
   | 'running'
-  /** A new variable's header no line names yet: it would set a half-typed name. */
-  | 'header'
   /** (458) A block line half typed over: the program would lose its place in it. */
   | 'block'
   /** (461) The number the caret is still at, until the caret leaves it. */
   | 'number';
 
-/** What holds the parsed draft `r` (its text `text`) back while paused, null when it applies.
+/** What holds the parsed draft `r` back while paused, null when it applies.
  * `typingNumber`: the caret stands at a number half typed. */
-function autoApplyHold(r: ParsedText | null, text: string, base: Base, typingNumber: () => boolean): Hold | null {
-  if (r && headerWaiting(r, text, base.text)) return 'header';
+function autoApplyHold(r: ParsedText | null, base: Base, typingNumber: () => boolean): Hold | null {
   if (r && blockHalfTyped(JSON.parse(base.entries) as Entry[], r.entries)) return 'block';
   return typingNumber() ? 'number' : null;
 }
@@ -187,17 +183,9 @@ function autoApplyHold(r: ParsedText | null, text: string, base: Base, typingNum
 /** Sends the draft's lines as the program, unless they are its lines already. The pointer
  * stays on its instruction (`edit_program`, 140): the lines kept are matched by their
  * instruction, counts aside. Returns the program's lines after, or the error. */
-function applyDraft(program: number, text: string, baseText: string, placed: Placed | null): { entries: Entry[] } | { error: string } {
+function applyDraft(program: number, text: string, placed: Placed | null): { entries: Entry[] } | { error: string } {
   const r = parse(text);
   if (!r.result) return { error: r.error ?? 'the text could not be read' };
-  // 329: a red header line (a name a variable can't take, a full table) stops Apply before
-  // any header is set, so a refusal never leaves the table half changed.
-  const badHead = r.result.lines.find((l) => l.status === 'red' && l.entry === null);
-  if (badHead) return { error: badHead.reason ?? 'a header line is red' };
-  // 328: the header lines' variables first, so the lines naming them read.
-  for (const [name, value] of changedHeaders(r.result, baseText)) {
-    if (!act({ type: 'set_variable', name, value })) return { error: store.notice ?? `${name} not set` };
-  }
   const now = store.view.programs[program]?.entries ?? [];
   const entries = r.result.entries;
   if (JSON.stringify(entries) !== JSON.stringify(now)) {
@@ -298,22 +286,17 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
     if (performance.now() - lastParse.current > REPARSE_MS) reparse(latest.current.draft);
   }, [s.version]);
 
-  // The program changed from outside (a load_program line, a loaded save, 328: a variable's
-  // initial value in the panel): an untouched draft follows it; an edited one is kept, and
-  // Apply replaces the program with it.
+  // The program changed from outside (a load_program line, a loaded save): an untouched draft
+  // follows it; an edited one is kept, and Apply replaces the program with it.
   // 381: only a real change resyncs: an Apply leaves the entries as the base already holds
   // them, and the player's own text (`ELSE`, a spacing) stays until the view reopens.
-  const tableJson = JSON.stringify(v.variables.map((x) => [x.name, x.initial]));
-  const syncedTable = useRef(tableJson);
   useEffect(() => {
-    const tableMoved = tableJson !== syncedTable.current;
-    syncedTable.current = tableJson;
-    if (currentJson === base.entries && !tableMoved) return;
+    if (currentJson === base.entries) return;
     if (edited(draft, base, parsed)) return;
     const text = textOf(p.entries);
     setBase({ entries: currentJson, text });
     if (text !== draft) rewrite(text);
-  }, [currentJson, tableJson]);
+  }, [currentJson]);
 
   // Leaving saves: closing the view (✕, Esc, a nav tile), another program's tab, or the
   // page closing.
@@ -321,7 +304,7 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
     const leave = () => {
       const l = latest.current;
       if (edited(l.draft, l.base, l.parsed)) {
-        const r = applyDraft(program, l.draft, l.base.text, placed.current);
+        const r = applyDraft(program, l.draft, placed.current);
         // Shown in the notice line once the view is gone.
         if ('error' in r) {
           unsaved.set(program, { text: l.draft, epoch: gameEpoch });
@@ -342,13 +325,13 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
     };
   }, []);
 
-  // Reads the latest draft: the auto-apply timer and the speed hook call it after a redraw.
-  // `auto` (391, the paused timer): the typed text stays whenever the engine holds its lines,
-  // its header lines as typed, so a pause in typing never rewrites the text under the caret.
-  const apply = (auto = false): string | null => {
+  // Reads the latest draft: the auto-apply timer and the speed hook call it after a redraw. The
+  // typed text stays whenever the engine holds its lines, so a pause in typing never rewrites the
+  // text under the caret.
+  const apply = (): string | null => {
     const { draft, base, parsed } = latest.current;
     const before = store.view.programs[program]?.entries ?? [];
-    const r = applyDraft(program, draft, base.text, placed.current);
+    const r = applyDraft(program, draft, placed.current);
     if ('error' in r) {
       setApplyError(r.error);
       return r.error;
@@ -360,14 +343,8 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
     }
     const json = JSON.stringify(r.entries);
     // The engine may hold the lines a little differently (an indent it dropped): show its text then.
-    // So may its header lines (381: a value the Variables panel changed since the draft's).
-    const engineText = textOf(r.entries);
-    const same =
-      parsed?.text === draft &&
-      parsed.result &&
-      JSON.stringify(parsed.result.entries) === json &&
-      (auto || JSON.stringify(parsed.result.variables) === JSON.stringify(parse(engineText).result?.variables ?? []));
-    const text = same ? draft : engineText;
+    const same = parsed?.text === draft && parsed.result && JSON.stringify(parsed.result.entries) === json;
+    const text = same ? draft : textOf(r.entries);
     const next = { entries: json, text };
     latest.current.base = next;
     setBase(next);
@@ -401,10 +378,8 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
     if (!act({ type: 'undo_clear', program, at })) return;
     const entries = store.view.programs[program]?.entries ?? [];
     const own = textOf(entries);
-    // The program's own text comes back as it was typed, unless a variable its header lines
-    // give was changed since (328: an untouched header never sets it back).
-    const heads = (t: string) => JSON.stringify(parse(t).result?.variables ?? []);
-    const draft = !undone || (undone.text === undone.was && heads(undone.text) !== heads(own)) ? own : undone.text;
+    // The program's own text comes back as it was typed.
+    const draft = undone?.text ?? own;
     // 446: `was` is the program's text only where it reads as the lines put back; text over
     // other lines stays a draft, applied as any edit.
     const json = JSON.stringify(entries);
@@ -503,6 +478,15 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
         setApplyError(null);
         syncDraft(program, false);
       },
+      // 487: the text was applied, and says more now than it did then: applied again at once.
+      reread: () => {
+        const l = latest.current;
+        const was = edited(l.draft, l.base, l.parsed?.text === l.draft ? l.parsed : parse(l.draft));
+        l.parsed = parse(l.draft);
+        setParsed(l.parsed);
+        const red = (JSON.parse(l.base.entries) as Entry[]).some((e) => e.op === 'unparsed');
+        if (!was && red && JSON.stringify(l.parsed.result?.entries) !== l.base.entries) applyRef.current();
+      },
     });
     return () => {
       drafts.delete(program);
@@ -534,9 +518,9 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
         t = window.setTimeout(fire, PARSE_DEBOUNCE_MS);
         return;
       }
-      const hold = autoApplyHold(l.parsed.result, l.draft, l.base, typingNumber);
+      const hold = autoApplyHold(l.parsed.result, l.base, typingNumber);
       if (hold) setHeld(hold);
-      else applyRef.current(true);
+      else applyRef.current();
     };
     let t = window.setTimeout(fire, AUTO_APPLY_MS);
     return () => window.clearTimeout(t);
@@ -920,9 +904,6 @@ function cardUnder(layer: HTMLElement | null, x: number, y: number): HTMLElement
   return null;
 }
 
-/** A header line's gutter title (328). */
-const HEADER_TITLE = "A variable's initial value: this line never runs.";
-
 /** Each text line's status: red and amber from the parse; an ok line takes the outcome of
  * the program line it matches (the draft's lines may differ from the program's). */
 function lineStatuses(v: View, s: Store, program: number, p: ProgramView, r: ParsedText, count: number): (LineStatus | null)[] {
@@ -938,11 +919,6 @@ function lineStatuses(v: View, s: Store, program: number, p: ProgramView, r: Par
     const free = l.status === 'ok' && l.entry !== null ? freeTitle(r.entries[l.entry]) : null;
     if (l.status === 'note' || free !== null) {
       out.push(noteStatus(free ?? DOT_TITLE.note));
-      continue;
-    }
-    // 328: a variable's header line sets its initial value; it never runs.
-    if (l.status === 'header') {
-      out.push(noteStatus(HEADER_TITLE));
       continue;
     }
     if (l.status === 'red' || l.status === 'amber') {

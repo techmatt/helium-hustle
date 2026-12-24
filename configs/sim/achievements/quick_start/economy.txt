@@ -7,8 +7,8 @@
 # processors). The opening leans on Head start's goods too (100 titanium, circuits, regolith and ice each run: hypervisor.txt); before it is
 # taken (timeline 1's first runs) nothing here is affordable. A run's 30 land holds ~20
 # buildings, so the opening also buys land.
-OPENING = 100
-OPENED = 0
+@var OPENING = 100
+@var OPENED = 0
 
 if run day < OPENING
   # Power first: compute drains energy before any upkeep is paid, and a Smelter costs 25
@@ -53,7 +53,7 @@ if OPENED = 0
   assign processors 2 1
   assign processors 3 1
   assign processors 2 all
-  SET OPENED = 1
+  OPENED = 1
 # The shipped economy from here (configs/sim/handsfree/economy.txt), less what the opening
 # already owns, with research at once rather than from day 250.
 if energy per day < 6

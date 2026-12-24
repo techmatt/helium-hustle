@@ -195,6 +195,7 @@ fn skip_shown(v: &mut crate::view::View) {
     use crate::view::Shown;
     v.next_run = Shown::Skipped("next_run");
     v.verbs = Shown::Skipped("verbs");
+    v.variable_types = Shown::Skipped("variable_types");
     v.story = Shown::Skipped("story");
     v.event_texts = Shown::Skipped("event_texts");
     v.project_done = Shown::Skipped("project_done");

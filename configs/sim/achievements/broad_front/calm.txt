@@ -7,8 +7,8 @@
 # In practice the tab Dreams on nearly every step: timelines end near Humanist 3-6 and
 # Rationalist 0-5, and HUMANIST_KEEP = 3 changed nothing. A tab of its own: a `while` whose body is still locked (Dream before Daydreaming is
 # researched) idles its tab, and in the earner that would stall the credits.
-CALM = 10
-HUMANIST_KEEP = 6
+@var CALM = 10
+@var HUMANIST_KEEP = 6
 
 while boredom > CALM%
   dream

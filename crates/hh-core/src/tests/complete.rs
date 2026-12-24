@@ -28,7 +28,7 @@ fn rich(r: &Rules) -> GameState {
     r.apply(&mut g, &Action::SetProgram { program: 0, entries: idle }).unwrap();
     r.apply(&mut g, &Action::SaveLoadout { program: 0, slot: None, name: "Opening, Run 1".into() }).unwrap();
     for (name, v) in [("RESERVE", "3000"), ("MODE", "1"), ("CYCLE", "7")] {
-        r.apply(&mut g, &Action::SetVariable { name: name.into(), value: f(v) }).unwrap();
+        r.apply(&mut g, &Action::SetVariable { name: name.into(), value: f(v).into() }).unwrap();
     }
     g
 }
@@ -71,9 +71,10 @@ fn each_kind_of_word_completes() {
         ("if MO", "if MODE"),
         ("if run day % CY", "if run day % CYCLE"),
         ("build solar panel up to RES", "build solar panel up to RESERVE"),
-        ("SET MO", "SET MODE"),
-        ("SET MODE = RES", "SET MODE = RESERVE"),
-        ("SET MODE = MODE + RES", "SET MODE = MODE + RESERVE"),
+        ("MO", "MODE"),
+        ("mo", "MODE"),
+        ("MODE = RES", "MODE = RESERVE"),
+        ("MODE = MODE + RES", "MODE = MODE + RESERVE"),
         ("RES", "RESERVE"),
     ] {
         assert_eq!(tab_at(&r, &g, typed, 0).as_deref(), Some(taken), "{typed:?}");
@@ -89,8 +90,7 @@ fn each_kind_of_word_completes() {
     let mut late = g.clone();
     late.career.unlocked.projects.insert("starting_science".into());
     assert_eq!(tab_at(&r, &late, "fund 100 s", 0).as_deref(), Some("fund 100 starting science"));
-    // A header line's variable counts below it; `else` only where one fits.
-    assert_eq!(tab_at(&r, &g, "LOW = 3\n\nif energy < L", 2).as_deref(), Some("if energy < LOW"));
+    // `else` only where one fits.
     assert_eq!(tab_at(&r, &g, "if credits > 5\n  2x sell cl", 1).as_deref(), Some("  2x sell cloud compute"));
     assert_eq!(tab_at(&r, &g, "if credits > 5\n  idle\nel", 2).as_deref(), Some("else"));
     assert_eq!(tab_at(&r, &g, "if credits > 5\n  idle\nelse i", 2).as_deref(), Some("else if"));
@@ -137,7 +137,6 @@ fn nothing_shows_where_nothing_is_plainly_right() {
         "else",
         "el",
         "zz so",
-        "SET MODE = res",
         "RESERVE",
         "until done:",
         "sell cloud compute ",

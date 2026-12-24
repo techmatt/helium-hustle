@@ -4,12 +4,11 @@
 //! player's variables, and only where the line would then read, so it holds no list and no
 //! grammar of its own.
 
-use std::collections::BTreeSet;
-
 use serde::Serialize;
 
 use super::*;
-use crate::modules::programs::variables::well_formed;
+use crate::modules::programs::variables::{self, well_formed};
+use crate::state::VarType;
 
 /// What Tab would take: `show`, the gray text after the caret; `insert` goes in place of the
 /// `back` characters before the caret (UTF-16 units, as the page counts), 0 unless the name's own
@@ -65,7 +64,8 @@ pub fn complete(r: &Rules, g: &GameState, text: &str, line: usize) -> Option<Com
         return quoted(body, open, items(), &reads);
     }
 
-    let set = body.split_whitespace().next() == Some("SET");
+    // 487: past `X = ` (a line's, or a condition's): what a variable of its type is given.
+    let given = given(r, g, body, items());
     // The typed line, lowercase, one space between words, a last space kept.
     let typed = {
         let end = if body.ends_with(char::is_whitespace) { " " } else { "" };
@@ -76,7 +76,11 @@ pub fn complete(r: &Rules, g: &GameState, text: &str, line: usize) -> Option<Com
     let word = last_word(body);
     let caps = word.is_some_and(well_formed);
     let words = || -> Option<Completion> {
-        if set || rest.trim().chars().count() < 2 {
+        if let Some((lead, right, values)) = &given {
+            let full = values.iter().find(|x| starts(x, right) && reads(&format!("{lead}{x}")))?;
+            return shown(full.chars().skip(right.chars().count()).collect());
+        }
+        if rest.trim().chars().count() < 2 {
             return None;
         }
         let all = ways(items(), rest, body, count.is_some());
@@ -93,12 +97,53 @@ pub fn complete(r: &Rules, g: &GameState, text: &str, line: usize) -> Option<Com
             .find(|w| line(w))?;
         shown(way.full.chars().skip(rest.chars().count()).collect())
     };
-    let variable = || variable(g, &lines, line, body, word?, set, &read, items());
+    let variable = || variable(g, line, body, word?, given.is_some(), &read, items());
     if caps {
         variable().or_else(words)
     } else {
         words().or_else(variable)
     }
+}
+
+/// (487) What may follow a variable and an `=`: the body up to there, what is typed past it
+/// (lowercase, single spaces) and, by the variable's type, the names it can hold (as the Variables
+/// panel offers them) or, for a number an `X = value` line sets, the readings (`items`: the `if`
+/// entry's). `None` anywhere else.
+fn given<'a>(
+    r: &Rules,
+    g: &GameState,
+    body: &'a str,
+    items: impl Iterator<Item = &'a Instruction>,
+) -> Option<(&'a str, String, Vec<String>)> {
+    let at = body.rfind('=')?;
+    let var = body[..at].split_whitespace().next_back().filter(|n| well_formed(n))?;
+    let kind = variables::kind(g, var)?;
+    let after = &body[at + 1..];
+    let typed = after.trim_start();
+    if typed.is_empty() {
+        return None;
+    }
+    let lead = &body[..body.len() - typed.len()];
+    let line = body[..at].trim() == var;
+    let values: Vec<String> = match kind {
+        VarType::Number if !line => return None,
+        VarType::Number => items
+            .filter(|i| i.label.starts_with("if "))
+            .flat_map(|i| &i.choices)
+            .filter_map(|c| c.text.strip_prefix("if ")?.split_once(" > "))
+            .map(|(reading, _)| reading.to_string())
+            .filter(|x| typed_as(x, body))
+            .collect(),
+        k => variables::choices(r, g, k).into_iter().map(|(id, _)| name_of(&id)).collect(),
+    };
+    let end = if typed.ends_with(char::is_whitespace) { " " } else { "" };
+    Some((lead, format!("{}{end}", norm(typed)), values))
+}
+
+/// (487) Whether `body` already holds, in its capitals, each variable `words` names: until then the
+/// variable is what completes ([`variable`]).
+fn typed_as(words: &str, body: &str) -> bool {
+    words.split(' ').filter(|w| well_formed(w)).all(|w| body.split_whitespace().any(|b| b == w))
 }
 
 /// A completion that adds `rest` after the caret; none for a space alone, which would not show.
@@ -154,7 +199,9 @@ fn ways<'a>(items: impl Iterator<Item = &'a Instruction> + Clone, typed: &str, b
     // clause of it: a comparison, or (472) nothing for plain words, with their `not` form too.
     let mut readings: Vec<(String, &str)> = Vec::new();
     for c in items.clone().filter(|i| i.label.starts_with("if ")).flat_map(|i| &i.choices) {
-        let Some(clause) = c.text.strip_prefix("if ") else { continue };
+        let Some(clause) = c.text.strip_prefix("if ").filter(|x| typed_as(x, body) && !x.contains(" = ")) else {
+            continue;
+        };
         if let Some((reading, _)) = clause.split_once(" > ") {
             readings.push((reading.to_string(), " > 0"));
         } else if let Some((name, word)) = clause.rsplit_once(' ') {
@@ -267,52 +314,41 @@ fn last_word(body: &str) -> Option<&str> {
     (open && body[at..].starts_with(|c: char| c.is_ascii_alphabetic())).then(|| &body[at..])
 }
 
-/// The first of the player's variables (the table's, and the text's header lines') that
-/// `word` starts, if one can stand there: the line then reads, naming it.
-#[allow(clippy::too_many_arguments)]
+/// The first of the player's variables that `word` starts and that can stand there: the line then
+/// reads, naming it, so its type fits. `given`: past an `X = `.
 fn variable<'a>(
     g: &GameState,
-    lines: &[&str],
     line: usize,
     body: &str,
     word: &str,
-    set: bool,
+    given: bool,
     read: &dyn Fn(&str) -> (Parsed, bool),
     mut items: impl Iterator<Item = &'a Instruction>,
 ) -> Option<Completion> {
     let lead = &body[..body.len() - word.len()];
-    // At a line's start from the second letter; past a `SET X =` a lowercase word is a reading's.
-    if (lead.is_empty() && word.len() < 2)
-        || (set && lead.contains('=') && !word.starts_with(|c: char| c.is_ascii_uppercase()))
-    {
+    // At a line's start from the second letter; past an `X = ` a lowercase word is a value's.
+    if (lead.is_empty() && word.len() < 2) || (given && !word.starts_with(|c: char| c.is_ascii_uppercase())) {
         return None;
     }
-    let mut names: BTreeSet<String> = g.career.variables.keys().cloned().collect();
-    for (_, l) in lines.iter().enumerate().filter(|(k, _)| *k != line) {
-        match header(l) {
-            Some((n, _)) => {
-                names.insert(n);
-            }
-            None if l.trim().is_empty() || l.trim().starts_with('#') => {}
-            None => break,
-        }
-    }
+    let names = &g.career.variables;
     let up = word.to_uppercase();
-    if names.contains(&up) {
+    if names.contains_key(&up) {
         return None;
     }
     let command = items.find(|i| is_command(&i.text)).map_or(String::new(), |i| format!(" x {}", i.text));
-    // The least that makes a whole line of it: nothing (a number's place), a comparison or a
-    // `SET`'s right side, a command to repeat.
-    let tails = ["", " = 1", command.as_str()];
+    // The least that makes a whole line of it: nothing (a number's place, a target), a comparison or
+    // an `=` with itself (its own type), a comparison with a number, plain words, a verb's number, a
+    // command to repeat.
     let stands = |n: &str| {
+        let own = format!(" = {n}");
+        let tails = ["", own.as_str(), " > 0", " complete", " up to 1", " 1", command.as_str()];
         tails.iter().any(|t| {
             let (p, ok) = read(&format!("{lead}{n}{t}"));
             let entry = p.lines.get(line).and_then(|l| l.entry).and_then(|e| p.entries.get(e));
             ok && entry.is_some_and(|e| e.variables().contains(&n))
         })
     };
-    let name = names.iter().find(|n| n.starts_with(&up)).filter(|n| stands(n))?;
+    let name = names.keys().filter(|n| n.starts_with(&up)).find(|n| stands(n))?;
     let show = name[word.len()..].to_string();
     // Typed in small letters, the word is written again in capitals: only those read.
     Some(if word == up {

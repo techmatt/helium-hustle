@@ -391,19 +391,8 @@ pub fn program_text(entries_json: &str) -> Result<String, JsValue> {
     Ok(hh_core::program_text::to_text(&entries))
 }
 
-/// (328) A program's lines as the text editor's text with their variables' header lines
-/// (`RESERVE = 3000`) first, from the table (a JSON object, name to initial value:
-/// `hh_core::program_text::to_text_with`).
-#[wasm_bindgen]
-pub fn program_text_with(entries_json: &str, variables_json: &str) -> Result<String, JsValue> {
-    let entries: Vec<hh_core::state::Entry> = parse(entries_json, "entries")?;
-    let table: std::collections::BTreeMap<String, hh_core::Fx> = parse(variables_json, "variables")?;
-    Ok(hh_core::program_text::to_text_with(&entries, &table))
-}
-
 /// Reads the text editor's text for the state's run: `{"entries": [...],
-/// "lines": [{"entry", "status", "reason", "requires", "warning"}],
-/// "variables": [[name, value]]}`, one `lines` item per text line
+/// "lines": [{"entry", "status", "reason", "requires", "warning"}]}`, one `lines` item per text line
 /// (`hh_core::program_text::parse`).
 #[wasm_bindgen]
 pub fn parse_program_text(state_json: &str, text: &str) -> Result<String, JsValue> {

@@ -5,10 +5,10 @@
 # Helium-3 loads leave DREAM_HE3 for the calmer's Dreams (a quarter unit each). The propellant
 # pad ships bought propellant at a loss (10 credits a unit, paid 14 x demand), so its cargo
 # is bought and loaded only while credits are past RICH, never below a launch's FUEL.
-DREAM_HE3 = 20
-RICH = 4000
-FUEL = 40
-SHIPPERS = 2
+@var DREAM_HE3 = 20
+@var RICH = 4000
+@var FUEL = 40
+@var SHIPPERS = 2
 
 if he3 > DREAM_HE3
   load pads he3

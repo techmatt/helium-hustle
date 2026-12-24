@@ -211,32 +211,41 @@ impl Entry {
         Entry { op, depth, var: None }
     }
 
-    /// (328) Every program variable the line names: its number's, its clauses' (either
-    /// side), a `SET` line's own and (466) a `fund` line's `up to`.
+    /// (328) Every program variable the line names ([`Entry::uses`]).
     pub fn variables(&self) -> Vec<&str> {
-        let mut out: Vec<&str> = self.var.iter().map(String::as_str).collect();
+        self.uses().into_iter().map(|(name, _)| name).collect()
+    }
+
+    /// (328, 487) Every program variable the line names and what goes in its place: its number's,
+    /// a target's ([`Op::things`]), its clauses' (either side), an `X = value` line's own and
+    /// (466) a `fund` line's `up to`.
+    pub fn uses(&self) -> Vec<(&str, Slot)> {
+        let mut out: Vec<(&str, Slot)> = self.var.iter().map(|v| (v.as_str(), Slot::Number)).collect();
         match &self.op {
             Op::If { when } | Op::ElseIf { when } | Op::While { when } => {
                 for c in std::iter::once(&when.first).chain(when.rest.as_ref().map(|j| &j.clause)) {
-                    if let Reading::Variable { name } = &c.reading {
-                        out.push(name);
-                    }
+                    out.extend(c.reading.variable());
                     if let Some(v) = &c.var {
-                        out.push(v);
+                        // Beside a variable, names compare too.
+                        let alone = matches!(c.reading, Reading::Variable { .. });
+                        out.push((v, if alone { Slot::Any } else { Slot::Number }));
                     }
-                    if let Some(v) = &c.modulo_var {
-                        out.push(v);
-                    }
+                    out.extend(c.modulo_var.iter().map(|v| (v.as_str(), Slot::Number)));
                 }
             }
             Op::Set { var, value } => {
-                out.push(var);
-                if let SetValue::Reading(Reading::Variable { name }) = value {
-                    out.push(name);
+                out.push((var, Slot::Any));
+                if let SetValue::Reading(w) = value {
+                    out.extend(w.variable());
                 }
             }
-            Op::Act { up_to: Some(UpTo::Var(v)), .. } => out.push(v),
-            _ => {}
+            op => {
+                let named = op.things().into_iter().filter(|(t, _)| crate::modules::programs::variables::is_name(t));
+                out.extend(named);
+                if let Op::Act { up_to: Some(UpTo::Var(v)), .. } = op {
+                    out.push((v, Slot::Number));
+                }
+            }
         }
         out
     }
@@ -330,7 +339,7 @@ impl Entry {
                 }
                 t
             }
-            Op::Set { var, value } => format!("SET {var} = {}", value.describe(var)),
+            Op::Set { var, value } => format!("{var} = {}", value.describe(var)),
             Op::Note { text } => format!("# {text}"),
             Op::Unparsed { text } => format!("unparsed: {text}"),
         };
@@ -374,14 +383,50 @@ impl Reading {
             Reading::Variable { name } => name.clone(),
         }
     }
+
+    /// (487) The ideology, resource or project the reading is of, and which it is: where a
+    /// variable of that type may stand. `None` for any other reading.
+    pub fn thing(&self) -> Option<(&str, Slot)> {
+        Some(match self {
+            Reading::Amount { resource } | Reading::Percent { resource } | Reading::PerDay { resource } => {
+                (resource, Slot::Resource)
+            }
+            Reading::Demand { good } | Reading::Speculators { good } | Reading::WaveTarget { good } => {
+                (good, Slot::Resource)
+            }
+            Reading::IdeologyRank { axis } => (axis, Slot::Ideology),
+            Reading::Complete { project } | Reading::Completed { project } => (project, Slot::Project),
+            _ => return None,
+        })
+    }
+
+    /// [`Reading::thing`], to put another in its place.
+    pub fn thing_mut(&mut self) -> Option<&mut String> {
+        Some(match self {
+            Reading::Amount { resource } | Reading::Percent { resource } | Reading::PerDay { resource } => resource,
+            Reading::Demand { good } | Reading::Speculators { good } | Reading::WaveTarget { good } => good,
+            Reading::IdeologyRank { axis } => axis,
+            Reading::Complete { project } | Reading::Completed { project } => project,
+            _ => return None,
+        })
+    }
+
+    /// (328, 487) The program variable a reading names: itself, or its thing's.
+    pub fn variable(&self) -> Option<(&str, Slot)> {
+        match self {
+            Reading::Variable { name } => Some((name, Slot::Any)),
+            w => w.thing().filter(|(t, _)| crate::modules::programs::variables::is_name(t)),
+        }
+    }
 }
 
 impl SetValue {
-    /// Terse text of what a `SET` line gives its variable `var`.
+    /// Terse text of what an `X = value` line gives its variable `var`.
     pub fn describe(&self, var: &str) -> String {
         match self {
             SetValue::Number(v) => v.to_string(),
             SetValue::Reading(r) => r.describe(),
+            SetValue::Name(id) => id.clone(),
             SetValue::Add(v) => format!("{var} + {v}"),
             SetValue::Sub(v) => format!("{var} - {v}"),
         }
@@ -394,7 +439,7 @@ impl Condition {
             if let Some(text) = c.yes_no_text(c.reading.describe()) {
                 return text;
             }
-            let v = c.var.clone().unwrap_or_else(|| c.value.to_string());
+            let v = c.name.clone().or_else(|| c.var.clone()).unwrap_or_else(|| c.value.to_string());
             let m = c.modulo_var.clone().or_else(|| c.modulo.map(|m| m.to_string()));
             match m {
                 Some(m) => format!("{} % {m} {} {v}", c.reading.describe(), c.cmp.symbol()),
@@ -420,7 +465,7 @@ pub enum Op {
     /// day). (351) For a parameterized command (Buy, Promote) `command` is its group and `target` the resource,
     /// which picks the row that runs (`content::line_command`); (393) for a pad command
     /// (Load Pads, Launch Pads) `target` is the one good whose pads it works on, absent for
-    /// every pad; absent for the rest.
+    /// every pad; absent for the rest. (487) `fund` ([`FUND`]) on an ideology variable is one too.
     Command {
         command: String,
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -491,8 +536,8 @@ pub enum Op {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         up_to: Option<UpTo>,
     },
-    /// (328) `SET <VAR> = ...` (the day, once per running processor): gives a program variable a number, a
-    /// reading's value, or itself plus or minus a number
+    /// (328, 487) `<VAR> = ...` (the day, once per running processor): gives a program variable a number, a
+    /// reading's value, itself plus or minus a number, or a name, as its type takes
     /// (docs/rules/programs-variables.md). JSON `variable`: a line's own `var` (its
     /// number's variable) shares the object.
     Set {
@@ -530,6 +575,38 @@ impl Op {
     /// An `act` line with no `up to` and no resource: the one place a plain one is spelled out.
     pub fn act(verb: Verb, target: Option<&str>, tab: Option<Tab>, amount: Option<Amount>) -> Op {
         Op::Act { verb, target: target.map(str::to_string), resource: None, tab, amount, up_to: None }
+    }
+
+    /// (487) The ideologies, resources and projects a line's target names, and which each is:
+    /// where a variable of that type may stand.
+    pub fn things(&self) -> Vec<(&str, Slot)> {
+        match self {
+            Op::Command { command, target: Some(t), .. } if command == FUND => vec![(t, Slot::Ideology)],
+            Op::Command { target: Some(t), .. } => vec![(t, Slot::Resource)],
+            Op::Act { verb: Verb::SetPads | Verb::SetMassDriver, target: Some(t), .. } => vec![(t, Slot::Resource)],
+            // Alone, either: what it funds is the name's.
+            Op::Act { verb: Verb::Fund, target: Some(t), resource: None, amount: None, up_to: None, .. } => {
+                vec![(t, Slot::Fund)]
+            }
+            Op::Act { verb: Verb::Fund, target: Some(t), resource, .. } => {
+                let mut out = vec![(t.as_str(), Slot::Project)];
+                out.extend(resource.iter().map(|x| (x.as_str(), Slot::Resource)));
+                out
+            }
+            _ => Vec::new(),
+        }
+    }
+
+    /// [`Op::things`], to put others in their place.
+    pub fn things_mut(&mut self) -> Vec<&mut String> {
+        match self {
+            Op::Command { target: Some(t), .. } => vec![t],
+            Op::Act { verb: Verb::SetPads | Verb::SetMassDriver, target: Some(t), .. } => vec![t],
+            Op::Act { verb: Verb::Fund, target: Some(t), resource, .. } => {
+                std::iter::once(t).chain(resource.as_mut()).collect()
+            }
+            _ => Vec::new(),
+        }
     }
 
     /// A note or unparsed line: free, never runs, no outcome.
@@ -613,9 +690,138 @@ pub enum Verb {
     SetGameSpeed,
 }
 
-/// (328) What a `SET` line gives its variable (no general expressions: Matt, Dec 10).
+/// (487) A [`Op::Command`] line's `command` for `fund <VARIABLE>` with a repeat count or `up to
+/// rank`: its target is an ideology variable, and the row that runs is its ideology's Fund command
+/// (`variables::named`). Without either, the line is [`Verb::Fund`]'s until it runs: the variable
+/// may be a project's.
+pub const FUND: &str = "fund";
+
+/// (487) A program variable's type (docs/rules/programs-variables.md).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum VarType {
+    Number,
+    Ideology,
+    Resource,
+    /// Ships are projects.
+    Project,
+}
+
+impl VarType {
+    /// Every type, in the panel's order.
+    pub const ALL: &'static [VarType] = &[VarType::Number, VarType::Ideology, VarType::Resource, VarType::Project];
+
+    /// As the game writes it.
+    pub fn word(self) -> &'static str {
+        match self {
+            VarType::Number => "number",
+            VarType::Ideology => "ideology",
+            VarType::Resource => "resource",
+            VarType::Project => "project",
+        }
+    }
+
+    /// With its article: `an ideology`.
+    pub fn a(self) -> &'static str {
+        match self {
+            VarType::Number => "a number",
+            VarType::Ideology => "an ideology",
+            VarType::Resource => "a resource",
+            VarType::Project => "a project",
+        }
+    }
+}
+
+/// (487) A program variable's value, and so its type. JSON: a number as its decimal string
+/// (`"3000.000000"`), a name under its type (`{"resource": "titanium"}`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum VarValue {
+    Number(Fx),
+    Named(Named),
+}
+
+/// (487) What a variable that isn't a number holds: a thing's id.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Named {
+    Ideology(String),
+    Resource(String),
+    Project(String),
+}
+
+impl Named {
+    pub fn id(&self) -> &str {
+        match self {
+            Named::Ideology(id) | Named::Resource(id) | Named::Project(id) => id,
+        }
+    }
+}
+
+impl VarValue {
+    pub fn kind(&self) -> VarType {
+        match self {
+            VarValue::Number(_) => VarType::Number,
+            VarValue::Named(Named::Ideology(_)) => VarType::Ideology,
+            VarValue::Named(Named::Resource(_)) => VarType::Resource,
+            VarValue::Named(Named::Project(_)) => VarType::Project,
+        }
+    }
+
+    /// A value of type `kind` holding `id`; `None` for a number.
+    pub fn named(kind: VarType, id: &str) -> Option<VarValue> {
+        let id = id.to_string();
+        Some(VarValue::Named(match kind {
+            VarType::Number => return None,
+            VarType::Ideology => Named::Ideology(id),
+            VarType::Resource => Named::Resource(id),
+            VarType::Project => Named::Project(id),
+        }))
+    }
+}
+
+/// (487) What goes where a line names a variable ([`Entry::uses`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Slot {
+    Number,
+    Ideology,
+    Resource,
+    Project,
+    /// `fund X`, with nothing after it: an ideology or a project.
+    Fund,
+    /// Either side of a comparison of names or of an `=`: the line's own check decides.
+    Any,
+}
+
+impl Slot {
+    pub fn takes(self, kind: VarType) -> bool {
+        match self {
+            Slot::Number => kind == VarType::Number,
+            Slot::Ideology => kind == VarType::Ideology,
+            Slot::Resource => kind == VarType::Resource,
+            Slot::Project => kind == VarType::Project,
+            Slot::Fund => matches!(kind, VarType::Ideology | VarType::Project),
+            Slot::Any => true,
+        }
+    }
+
+    /// With its article, as an error words it.
+    pub fn words(self) -> &'static str {
+        match self {
+            Slot::Number => VarType::Number.a(),
+            Slot::Ideology => VarType::Ideology.a(),
+            Slot::Resource => VarType::Resource.a(),
+            Slot::Project => VarType::Project.a(),
+            Slot::Fund => "an ideology or a project",
+            Slot::Any => "a variable",
+        }
+    }
+}
+
+/// (328) What an `X = value` line gives its variable (no general expressions: Matt, Dec 10).
 /// JSON: `{"number": "3000"}`, `{"reading": {"kind": "amount", "resource": "credits"}}`,
-/// `{"add": "1"}` (`SET X = X + 1`), `{"sub": "1"}`.
+/// `{"add": "1"}` (`X = X + 1`), `{"sub": "1"}`, `{"name": "humanist"}`. (487) The variable's type
+/// decides what a resource's reading alone means: its amount, or the resource itself.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub enum SetValue {
@@ -625,6 +831,8 @@ pub enum SetValue {
     Reading(Reading),
     Add(Fx),
     Sub(Fx),
+    /// (487) An ideology's or project's id.
+    Name(String),
 }
 
 /// An `act` line's amount: `N` (`{"n": 3}`; `up to N` for `set pads`) or `all`.
@@ -696,12 +904,16 @@ pub struct Clause {
     /// when the condition is read.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub modulo_var: Option<String>,
+    /// (487) The ideology, resource or project (its id) a variable alone on the left is compared
+    /// with (`GOOD = titanium`; `value` is then 0), by `=` only.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
 }
 
 impl Clause {
     /// `<reading> <cmp> <value>`, no `%`.
     pub fn new(reading: Reading, cmp: Cmp, value: Fx) -> Clause {
-        Clause { reading, cmp, value, modulo: None, var: None, modulo_var: None }
+        Clause { reading, cmp, value, modulo: None, var: None, modulo_var: None, name: None }
     }
 
     /// (472) A yes-or-no reading ([`Reading::yes_no`]) that must be so (`= 1`) or not (`= 0`):
@@ -850,7 +1062,7 @@ impl Reading {
     }
 
     /// (472) Yes or no: its clause is the word alone (`foundation grant complete`) or with `not`,
-    /// never a comparison ([`Clause::yes_no`]), and a `SET` can't take it.
+    /// never a comparison ([`Clause::yes_no`]), and an `X = value` line can't take it.
     pub fn yes_no(&self) -> bool {
         matches!(self, Reading::Researched { .. } | Reading::Complete { .. })
     }
@@ -928,9 +1140,9 @@ pub struct Cleared {
     pub source: Option<u32>,
     #[serde(default, skip_serializing_if = "is_default")]
     pub inline: bool,
-    /// The initial values of the variables the lines name (one may be removed meanwhile).
+    /// The start values of the variables the lines name (one may be removed meanwhile).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
-    pub variables: BTreeMap<String, Fx>,
+    pub variables: BTreeMap<String, VarValue>,
 }
 
 /// (413) A line's result this pass, in the editor's grip tint.

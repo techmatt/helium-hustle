@@ -2,7 +2,7 @@
 # He-3 in place of one (the flood tab, C, loads and launches them together) and land
 # bought a plot sooner, since a pad takes 4. One Refinery's 1 He-3 a day is enough: the
 # stock sits at its cap most of a run, so the pad count is what limits a flood.
-PADS = 3
+@var PADS = 3
 
 if energy per day < 6
   build solar_panel

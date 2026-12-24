@@ -47,7 +47,7 @@ group never split between them.
   flow, the leading verb or command, named things (a resource in its own color, `--res-<id>`),
   numbers, variables, `#` comments; a shape's `<slot>` colors as a thing (`<comparison>`
   plain, as signs are), its `N` as a number. The Variables panel's names take the variable
-  color, completing the legend (the list has no variable shape).
+  color, as the list's `<variable> = <value>` line filled in does.
   In Text mode the text area's text is clear over a colored copy (`codeColors.tsx`); a line
   the last parse left red stays plain. Colors: `--syn-*` and `--res-*` in `style.css`, both
   themes, held to 4.5:1 by `contrast.mjs`.

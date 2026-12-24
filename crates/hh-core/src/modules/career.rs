@@ -316,7 +316,7 @@ pub fn new_run(r: &Rules, g: &mut GameState) {
     // 436: one processor on Program A (`start_processors`), the rest free.
     let procs = super::programs::start_processors(r, g);
     g.run.programs = super::programs::new_programs(r, procs);
-    // 328: every run starts its variables from their initial values.
+    // 328: every run starts its variables from their start values.
     super::programs::variables::start_run(g);
     super::demand::init(r, g);
     super::speculators::init(r, g);

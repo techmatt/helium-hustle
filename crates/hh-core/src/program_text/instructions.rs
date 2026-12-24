@@ -5,6 +5,7 @@
 use serde::Serialize;
 
 use super::*;
+use crate::state::{Named, VarValue};
 
 /// One entry of the instruction panel (334): one per instruction shape, never one per thing.
 /// `label` is the shape in words, an optional part in brackets (359: `build <building> [up to N]`); `text` the line it inserts,
@@ -46,7 +47,10 @@ pub struct InstructionGroup {
 }
 
 /// (393) The Fund commands' verb (`view::CommandView::verb`): one `fund <ideology>` entry.
-const FUND: &str = "Fund";
+const FUND_VERB: &str = "Fund";
+
+/// (487) The shape of a line that gives a variable a value.
+const ASSIGN: &str = "<variable> = <value>";
 
 /// The number a shape's count or amount slot starts at (334: Matt, "N = 2").
 const DEFAULT_N: u32 = 2;
@@ -173,9 +177,9 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
             slot.to_string()
         };
         // The Fund commands' card is apart from `fund <project>`'s.
-        let help = if verb == FUND { "fund_ideology".to_string() } else { norm(verb).replace(' ', "_") };
+        let help = if verb == FUND_VERB { "fund_ideology".to_string() } else { norm(verb).replace(' ', "_") };
         // 431: a Fund line's optional `up to rank K`.
-        let tail = if verb == FUND { " [up to rank K]" } else { "" };
+        let tail = if verb == FUND_VERB { " [up to rank K]" } else { "" };
         shape(&format!("{} <{slot}>{tail}", norm(verb)), Some(&help), things)
     };
     let is_pads = |id: &str| content().command(id).is_some_and(|c| c.pads());
@@ -185,7 +189,7 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
             .iter()
             .enumerate()
             .filter(|(i, c)| c.group.is_none() || shown.iter().position(|x| x.group == c.group) == Some(*i))
-            .filter(|(_, c)| !is_pads(c.id) && fam(c) != Some(FUND))
+            .filter(|(_, c)| !is_pads(c.id) && fam(c) != Some(FUND_VERB))
             .filter(|(i, c)| fam(c).is_none() || shown.iter().position(|x| fam(x) == fam(c)) == Some(*i))
             .map(|(_, c)| {
                 if let Some(f) = fam(c) {
@@ -355,7 +359,7 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
         rp.push(shape("fund <project> <resource> <N | max> [up to N]", Some("fund_resource"), costs));
     }
     // 393: the Fund commands, one entry beside it.
-    rp.push(family(FUND, "ideology"));
+    rp.push(family(FUND_VERB, "ideology"));
     group("Research and projects", rp);
 
     // 360: a saved talent setup, by name.
@@ -390,9 +394,30 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
             (name, op, None, s == programs::SLOW_SPEED_MAX)
         })
         .collect();
+    // 328, 487: one line a variable, giving it the value it starts at; with none made, a line to fill
+    // in, grayed.
+    let assign = {
+        let line = |name: &str, v: &VarValue| Op::Set {
+            var: name.to_string(),
+            value: match v {
+                VarValue::Number(n) => SetValue::Number(*n),
+                VarValue::Named(Named::Resource(id)) => SetValue::Reading(Reading::Amount { resource: id.clone() }),
+                VarValue::Named(n) => SetValue::Name(n.id().to_string()),
+            },
+        };
+        let things = g.career.variables.iter().map(|(n, v)| (n.clone(), line(n, v), None, true)).collect();
+        shape(ASSIGN, Some("assign"), things).or_else(|| {
+            plain(line("VARIABLE", &VarValue::Number(Fx::ZERO)), help("assign")).map(|i| Instruction {
+                label: ASSIGN.into(),
+                unavailable: true,
+                ..i
+            })
+        })
+    };
     // 452: these lines open with Metaprogramming (the view lists their verbs once it is owned).
     let meta = if programs::meta_open(g) {
         vec![
+            assign,
             shape("load \"<program>\" into <tab | this>", Some("load_program"), library),
             inline,
             plain(act(Verb::AssignProcessors, None, Some(0), n), help("assign_processors"))
@@ -409,8 +434,15 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
     // One `if` and one `while` (311), the reading, comparison and number edited in the row
     // (a per-thing gauge's things among the readings, 295).
     // 472: a yes-or-no reading's: `if` it is so, `while` it isn't (what a loop waits for).
+    // 487: a variable that holds a name is compared with the one it holds.
     let condition = |reading: &Reading, cmp: Cmp, at: Fx| {
-        let first = if reading.yes_no() {
+        let held = match reading {
+            Reading::Variable { name } => programs::variables::id(g, name),
+            _ => None,
+        };
+        let first = if let Some(id) = held {
+            Clause { name: Some(id.to_string()), ..Clause::new(reading.clone(), Cmp::Eq, Fx::ZERO) }
+        } else if reading.yes_no() {
             Clause::yes_no(reading.clone(), cmp != Cmp::Lt)
         } else {
             Clause::new(reading.clone(), cmp, at)

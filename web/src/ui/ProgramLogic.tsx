@@ -6,12 +6,13 @@
 
 import type { ComponentChildren, LiHTMLAttributes } from 'preact';
 import { useState } from 'preact/hooks';
-import type { Amount, AtlasAction, Clause, Cmp, Condition, ConditionView, Entry, LineOutcome, Reading, ResultView, SetValue, ShortView, Verb, VerbView, View } from '../engine';
+import { engine } from '../engine';
+import type { Amount, AtlasAction, Clause, ClauseView, Cmp, Condition, ConditionView, Entry, LineOutcome, Reading, ResultView, ShortView, VariableKind, Verb, VerbView, View } from '../engine';
 import { ATLAS_ACTIONS } from './AtlasCard';
 import { capitalize, held as heldAmount, num, slotLetter, tabText } from '../format';
 import { inPanelOrder, panelEntries } from './resourceOrder';
 import { Bar, ResChip, ShortNote, commandName, lineCommand, name } from './common';
-import { clauseModulo, clauseValue, isYesNo, otherUnit, readingEntries, readingGroups, sameEntry, takesModulo, withReading, yesNo, yesNoText } from './programEdit';
+import { clauseModulo, clauseValue, comparesNames, isVariable, isYesNo, nameClause, namesVariable, otherUnit, readingVariable, startId, readingEntries, readingGroups, sameEntry, takesModulo, withReading, yesNo, yesNoText } from './programEdit';
 import { commandHelp, tip, buttonTip } from './helpText';
 import { Grip } from './lineResult';
 import { groupBuildings, groupTargets, type Grouped } from './pickerGroups';
@@ -122,6 +123,8 @@ function readingLabel(v: View, r: Reading): string {
  * is a percent), read as a percent or an amount. */
 function toggles(v: View, r: Reading): boolean {
   if (r.kind === 'percent') return true;
+  // 487: a resource variable, alone, is its resource's amount.
+  if (r.kind === 'variable') return readingVariable(r, v.variables)?.kind === 'resource';
   return r.kind === 'amount' && v.readings.some((o) => o.reading.kind === 'percent' && sameEntry(o.reading, r));
 }
 
@@ -139,7 +142,7 @@ function verbLabel(v: View, verb: Verb): string {
  * "fringe dividends"): a locked line's track or part. */
 function targetWords(v: View, id: string): string {
   const n = name(v, id);
-  return n === id ? id.replace(/_/g, ' ') : n;
+  return n === id && !isVariable(id) ? id.replace(/_/g, ' ') : n;
 }
 
 /** A verb whose target is a name the player typed: a saved program or a talent setup. */
@@ -204,28 +207,34 @@ function shown(r: Reading, value: string | null): string {
   return unit(r) === '%' ? `${heldAmount(value)}%` : heldAmount(value, 2);
 }
 
+/** (487) An ideology, resource or project by name, as a variable's list has it. */
+function thingLabel(v: View, id: string): string {
+  return v.variable_types.flatMap((t) => t.choices).find((o) => o.value === id)?.label ?? capitalize(targetWords(v, id));
+}
+
 /** A condition as text, display names, never ids: "Energy > 50%". */
 function conditionText(v: View, when: Condition): string {
   const one = (c: Clause) =>
     isYesNo(c.reading)
       ? yesNoText(readingLabel(v, c.reading), Number(c.value) !== 0)
-      : `${readingLabel(v, c.reading)}${c.modulo_var ? ` % ${c.modulo_var}` : c.modulo ? ` % ${c.modulo}` : ''} ${CMPS.find(([k]) => k === c.cmp)?.[1] ?? c.cmp} ${c.var ?? num(c.value, 2)}${unit(c.reading)}`;
+      : `${readingLabel(v, c.reading)}${c.modulo_var ? ` % ${c.modulo_var}` : c.modulo ? ` % ${c.modulo}` : ''} ${CMPS.find(([k]) => k === c.cmp)?.[1] ?? c.cmp} ${c.name ? thingLabel(v, c.name) : (c.var ?? num(c.value, 2))}${unit(c.reading)}`;
   return when.rest ? `${one(when.first)} ${when.rest.join} ${one(when.rest.clause)}` : one(when.first);
 }
 
 /** A line as text (tooltips, the notes key). */
 export function lineText(v: View, e: Entry): string {
+  // 487: a line naming a variable as the Text mode writes it, as Blocks shows it.
+  if (namesVariable(e)) return engine.programText([{ ...e, depth: 0 }]).trim();
   switch (e.op) {
     case 'command': {
       // 431: a Fund line's `up to rank K`.
       const what = `${commandName(v, e)}${e.up_to_rank != null ? ` up to rank ${e.up_to_rank}` : ''}`;
-      if (e.var) return `${e.var} x ${what}`;
       return e.count > 1 ? `${e.count}x ${what}` : what;
     }
     case 'build':
-      return `Build ${name(v, e.building)}${e.up_to != null ? ` up to ${e.var ?? e.up_to}` : ''}`;
+      return `Build ${name(v, e.building)}${e.up_to != null ? ` up to ${e.up_to}` : ''}`;
     case 'buy_land':
-      return `Buy Land${e.up_to != null ? ` up to ${e.var ?? e.up_to}` : ''}`;
+      return `Buy Land${e.up_to != null ? ` up to ${e.up_to}` : ''}`;
     case 'if':
       return `If ${conditionText(v, e.when)}`;
     case 'else_if':
@@ -249,16 +258,8 @@ export function lineText(v: View, e: Entry): string {
     case 'unparsed':
       return e.text;
     case 'set':
-      return `SET ${e.variable} = ${setText(v, e.variable, e.value, e.var)}`;
+      return e.variable; // Never reached: it names a variable.
   }
-}
-
-/** (328) A `SET` line's right side. */
-function setText(v: View, variable: string, x: SetValue, step?: string | null): string {
-  if ('number' in x) return num(x.number, 2);
-  if ('add' in x) return `${variable} + ${step ?? num(x.add, 2)}`;
-  if ('sub' in x) return `${variable} - ${step ?? num(x.sub, 2)}`;
-  return `${readingLabel(v, x.reading)}${x.reading.kind === 'percent' ? '%' : ''}`;
 }
 
 /** A press held in a field: where it went down (a click or a drag) and how it ends. */
@@ -371,16 +372,59 @@ function withUpTo<E extends { up_to?: number | string | null }>(e: E, n: number 
   return (n === null ? rest : { ...e, up_to: n }) as E;
 }
 
+/** (487) The right side of a comparison of names (`GOOD = titanium`): the names its type holds,
+ * then the other variables of that type. */
+function NamePick({ v, c, kind, set }: { v: View; c: Clause; kind: VariableKind; set: (c: Clause) => void }) {
+  const choices = v.variable_types.find((t) => t.kind === kind)?.choices ?? [];
+  const others = v.variables.filter((x) => x.kind === kind && !(c.reading.kind === 'variable' && c.reading.name === x.name));
+  const now = c.name ?? c.var ?? '';
+  const listed = choices.some((o) => o.value === now) || others.some((x) => x.name === now);
+  return (
+    <select aria-label="Name" data-testid="clause-name" value={now} onChange={(ev) => set(nameClause(c.reading, ev.currentTarget.value))}>
+      {!listed && <option value={now}>{thingLabel(v, now)}</option>}
+      {choices.map((o) => (
+        <option key={o.value} value={o.value}>
+          {o.label}
+        </option>
+      ))}
+      {others.length > 0 && (
+        <optgroup label="Variables">
+          {others.map((x) => (
+            <option key={x.name} value={x.name}>
+              {x.name}
+            </option>
+          ))}
+        </optgroup>
+      )}
+    </select>
+  );
+}
+
+/** What a clause's reading is now, for its true or false box's hover. */
+function clauseNow(v: View, c: Clause, now: ClauseView): string {
+  if (now.why) return now.why.replace(/\.$/, '');
+  const label = readingLabel(v, c.reading);
+  if (isYesNo(c.reading)) return yesNoText(label, Number(now.value) !== 0, true);
+  return `${label} now ${now.name ?? shown(c.reading, now.value)}`;
+}
+
+/** The comparison list's entry that puts a resource's name on the right, not a number. */
+const NAMED = 'name';
+
 /** One clause: `<reading> [% N] <op> <number>[%]`, `op` one of `>`, `<`, `>=`, `<=`, `=`;
- * the `% N` field on run day, run number and timeline once Metaprogramming is researched (293; 452). */
-function ClauseEdit({ v, c, now, set }: { v: View; c: Clause; now?: { value: string | null; holds: boolean }; set: (c: Clause) => void }) {
+ * the `% N` field on run day, run number and timeline once Metaprogramming is researched (293; 452).
+ * (487) A variable that holds a name compares with one, by `=`. */
+function ClauseEdit({ v, c, now, set }: { v: View; c: Clause; now?: ClauseView; set: (c: Clause) => void }) {
   const entries = readingEntries(v, c.reading, (r) => readingLabel(v, r));
   const at = entries.findIndex((en) => en.readings.some((o) => sameEntry(o.reading, c.reading)));
   const entry = entries[at];
   const thing = entry?.group ? entry.readings.findIndex((o) => sameEntry(o.reading, c.reading)) : -1;
-  const pick = (reading: Reading) => set(withReading(c, reading));
+  const pick = (reading: Reading) => set(withReading(c, reading, v.variables));
+  // 487: a comparison of names, and the variable alone on its left.
+  const kind = comparesNames(c, v.variables);
+  const held = readingVariable(c.reading, v.variables);
   // The variables a number box takes by name (`credits < RESERVE`, `% CYCLE`).
-  const names = (v.variables ?? []).map((x) => x.name);
+  const names = v.variables.filter((x) => x.kind === 'number').map((x) => x.name);
   // Refused text reverts (NumberField redraws to the value).
   const apply = (next: Clause | null) => next && set(next);
   return (
@@ -439,13 +483,27 @@ function ClauseEdit({ v, c, now, set }: { v: View; c: Clause; now?: { value: str
         </select>
       ) : (
         <>
-          <select aria-label="Comparison" value={c.cmp} onChange={(ev) => set({ ...c, cmp: ev.currentTarget.value as Cmp })}>
-            {CMPS.map(([k, word]) => (
-              <option key={k} value={k}>
-                {word}
-              </option>
-            ))}
+          <select
+            aria-label="Comparison"
+            value={kind ? NAMED : c.cmp}
+            onChange={(ev) => {
+              const to = ev.currentTarget.value;
+              if (to === NAMED) set(nameClause(c.reading, held ? startId(held) : ''));
+              else set({ ...(kind ? withReading(c, c.reading, v.variables) : c), cmp: to as Cmp });
+            }}
+          >
+            {/* 487: names compare by `=` alone; a resource variable by its stock too. */}
+            {(!kind || kind === 'resource') &&
+              CMPS.map(([k, word]) => (
+                <option key={k} value={k}>
+                  {word}
+                </option>
+              ))}
+            {(kind || held?.kind === 'resource') && <option value={NAMED}>{kind && kind !== 'resource' ? '=' : '= name'}</option>}
           </select>
+          {kind ? (
+            <NamePick v={v} c={c} kind={kind} set={set} />
+          ) : (
           <NumberField
             aria-label="Number"
             inputMode="text"
@@ -466,7 +524,8 @@ function ClauseEdit({ v, c, now, set }: { v: View; c: Clause; now?: { value: str
             // The same number written another way ("06", "500.0") is no edit.
             commit={(text) => apply(clauseValue(c, text, names))}
           />
-          {toggles(v, c.reading) ? (
+          )}
+          {kind ? null : toggles(v, c.reading) ? (
             <button
               type="button"
               class="unit unit-toggle"
@@ -493,7 +552,7 @@ function ClauseEdit({ v, c, now, set }: { v: View; c: Clause; now?: { value: str
           data-cond-now={now.holds ? 'true' : 'false'}
           role="img"
           aria-label={now.holds ? 'true' : 'false'}
-          {...tip(`${now.holds ? 'True' : 'False'}: ${isYesNo(c.reading) ? yesNoText(readingLabel(v, c.reading), Number(now.value) !== 0, true) : `${readingLabel(v, c.reading)} now ${shown(c.reading, now.value)}`}`)}
+          {...tip(`${now.holds ? 'True' : 'False'}: ${clauseNow(v, c, now)}`)}
         />
       )}
     </span>

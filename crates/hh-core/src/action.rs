@@ -4,7 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::fx::Fx;
-use crate::state::{Entry, GameState};
+use crate::state::{Entry, GameState, VarType, VarValue};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
@@ -58,10 +58,17 @@ pub enum Action {
         program: u32,
         draft: bool,
     },
-    /// (328) Add a program variable or set its initial value (its current value too).
+    /// (328, 487) Add a program variable, of its value's type, or set its start value (its current
+    /// value too).
     SetVariable {
         name: String,
-        value: Fx,
+        value: VarValue,
+    },
+    /// (487) Change the type of a program variable no program line names: its start value becomes
+    /// that type's default.
+    SetVariableType {
+        name: String,
+        kind: VarType,
     },
     /// (328) Remove a program variable no program line names.
     RemoveVariable {

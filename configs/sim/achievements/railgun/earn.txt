@@ -6,9 +6,9 @@
 # as credits stayed past RESERVE, so Artificial Cognition was never funded. Cutters stop below
 # FLEET so that their 30 credits a day never send the earner back to selling compute, which
 # spends the stored energy the driver launches on.
-RESERVE = 3000
-SPARE = 6000
-FLEET = 4000
+@var RESERVE = 3000
+@var SPARE = 6000
+@var FLEET = 4000
 
 while credits < RESERVE
   sell cloud compute

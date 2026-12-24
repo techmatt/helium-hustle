@@ -93,7 +93,7 @@ list), the web
 
 **A new program line kind** (as `else`). Many `match`es on `Op` end in a wildcard arm, so
 the compiler names only some of the sites: start from `git grep "Op::Else"` (blocks) or the
-kind nearest the new one. It touches `state::Op` (`describe`, `variables`),
+kind nearest the new one. It touches `state::Op` (`describe`, `uses`, and `things` for one whose target may be a variable),
 `modules/programs.rs` (`check_line`, `locked`, `feature_locked`; `Block` and `settle` if it opens or joins a block, `Block::place_error` if it stands only in one),
 `programs/interpreter.rs` (`pass_free` for a free line, `run_line` for one that costs a day), `programs/blocks.rs` (`jump_loop` for
 one that moves the pointer, 463, `check_block` for one that is checked, `pass_done`; the pointer keeps no record of how it

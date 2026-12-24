@@ -6,36 +6,38 @@ Variables panel, and the right column (Variables, Library, All instructions). Th
 and gutter: [programs-editor.md](programs-editor.md); the instructions panel:
 [programs-instructions.md](programs-instructions.md).
 
-- **Variables (Matt, Dec 10; 328).** Named numbers make programs readable and let one program
-  steer the others (a director tab sets high-level parameters; the other tabs react). Kept
-  simple: names in capitals (digits and underscores too); one table shared by all five tabs;
-  a variable stands anywhere a number goes; `SET X = <number | reading>`, `SET X = X + N`,
-  `SET X = X - N`, no general expressions. Initial values are a loadout-level setting: a
-  **Variables** panel in the Programs view (352: atop its right column) lists each variable's name, editable
-  initial value and live current value; every run starts from the initial values. Text shows
-  them as header lines (`RESERVE = 3000`), and copy/paste carries them; Blocks may show
-  variable lines read-only. Saves carry the table. A line naming
-  an unknown variable is red. Unlock: the Metaprogramming research
-  (Matt, Dec 22; 452; before, the Fringe Institute); always open with Cheats. The
-  sim's program readers understand them and loadout searches tune them as axes.
-  *Defaults (328, staging questions unanswered):* the table is one per career, kept across
-  retirements and timelines like the library; a saved program carries the values of the
-  variables it names, and loading it adds the ones the table lacks without overwriting any;
-  a variable may be a command's repeat count (`BATCH x sell cloud compute`), along with
-  conditions, verb amounts and `build up to`; the unlock is a career flag, so it carries
-  into a super timeline; Blocks shows a line naming a variable read-only (edited in Text),
-  except an `if` or `while`, whose reading list, value and `%` boxes take the variables (Matt,
-  Dec 12); a program's mid-run `load` verb still leaves the fixed program challenge alone.
-  *Defaults (328, executor's picks):* a name is at least two characters (one capital is a
-  program tab) and never a game name (`AEGIS`); editing an initial value sets the current
-  value too; a `SET` from a reading that reads nothing fails and leaves the variable; a
-  count or `up to` from a variable at 0 or less is done; the panel shows once variables are
-  open or while any exist, and adds, edits and removes them (a removal refused while a line
-  names it); `set_variable` and `remove_variable` after day 0 break the fixed program
-  challenge as an edit does.
+- **Variables (Matt, Dec 10; 328; types: Dec 24; 487).** Named values make programs readable and let one
+  program steer the others (a director tab). Kept simple: names in capitals (digits and
+  underscores too); one table shared by all tabs; no general expressions. **Types:** number
+  (the default), ideology, resource, project (ships are projects), chosen as it is created; room for
+  more later (building, track, saved program). The **Variables** panel (352: atop the right column) is
+  the only place one is created: name, type, start value; a row shows its type, start and live
+  value, names as the game writes them. A type changes there, refused while any line names the
+  variable, as Remove is; the start value resets. Every run starts from the start values. No
+  header lines: text never makes a variable or changes a start value.
+  **One rule:** a line with a variable in its target does exactly what the same line would with that
+  name typed in, by its value when the line runs; what an earlier pass set stays. `fund X` funds by
+  X's type. Readings of an ideology, resource or project take one; names compare by `=` only. The
+  wrong type is red, naming the type; the right type with the wrong value fails as it runs, the
+  reason beside the line. **`X = value`** (no `SET`, no alias: it reads red with the new form) costs its
+  day and repeats per processor; X's type says what the right side means; `+` and `-` for numbers.
+  A line naming an unknown variable is red, saying to add it in the panel. A saved program carries its
+  variables' types and start values; loading adds what the table lacks, never overwriting; lines another
+  type doesn't fit are red. Blocks shows a line naming a variable read-only, except an `if` or `while`
+  (Dec 12). Unlock: Metaprogramming (Dec 22; 452), always with Cheats. The sim's files declare
+  theirs apart from the program text (`@var`).
+  *Defaults (328):* the table is one per career, kept like the library; the unlock is a career flag, so
+  it carries into a super timeline; a variable may be a repeat count; a `load` line leaves the
+  fixed program challenge alone, a panel edit after day 0 breaks it; a name is at least two characters and
+  never a game name (`AEGIS`); editing a start value sets the current value too; a line whose
+  reading reads nothing fails and leaves the variable; a count or `up to` at 0 or less is done; the panel
+  shows once variables are open or while any exist.
+  *Defaults (487):* a wrong value is one failed run a day, at no cost; the dropdowns list the resources
+  and projects seen this career; a red line reads by itself once its variable is added;
+  a resource variable beside a number is its stock.
 - **The right column (Matt, Dec 13; 352).** The Programs view's right column is, top to
   bottom, **Variables**, **Library**, **All instructions**; the main area holds only the
-  program. Variables is a compact table (name, start as a number-width input, current value
+  program. Variables is a compact table (name, type, start, current value
   as plain text, ×; an add row at the bottom) scrolling on its own past about 6 rows. The
   Library is a list: the "Save Program X as [name] Save" box on top, then each saved
   program as a row with its line count, Load, Save (Matt, Dec 17; 395: beside Load,

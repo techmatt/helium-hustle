@@ -1,7 +1,7 @@
 # Earner (Program B): the shipped earner, its 3000 mark named. Sell compute up to RESERVE; in
 # timeline 1 fund Artificial Cognition (its completion opens the fleet); then Introspect for
 # the Cortex's points, funding Cutters past 10,000 credits.
-RESERVE = 3000
+@var RESERVE = 3000
 
 while credits < RESERVE
   sell cloud compute

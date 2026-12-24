@@ -5,7 +5,7 @@
 # when boredom's growth escalates (x1.25 a year after day 2000).
 # A tab of its own: a `while` whose body is still locked (Dream before Daydreaming is
 # researched) idles on the spot, and in the earner that would stall the credits.
-CALM = 10
+@var CALM = 10
 
 while boredom > CALM%
   dream

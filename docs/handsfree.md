@@ -133,9 +133,10 @@ One file per saved program. The file's stem is its name (`load economy into 1` n
   pick), which `load talents "<name>"` loads.
 - Every other line is a program line in the game's text form (docs/rules/programs-text.md),
   indented under an `if`, `else` or `while` (blocks nest: two spaces a level).
-- `NAME = 3000`, anywhere, is a program variable's header line (328): the hand-over puts
-  the set's variables in the career's table (two files giving one name different values is
-  an error). `--vars NAME=V,...` overrides them for a sweep.
+- `@var NAME = 3000`, anywhere, declares a program variable (328; 487) and its start value; one
+  that holds a name gives its type, `@var GOOD: resource = titanium` (or `ideology`, `project`). The
+  hand-over puts the set's variables in the career's table (two files giving one name different
+  values is an error). `--vars NAME=V,...` overrides them for a sweep.
 
 **What it earns (328).** Each career prints `achievements:`, every entry earned after the
 hand-over (`id t<timeline> r<run> d<day>`; one settled as a timeline ends, as wave 3's are,

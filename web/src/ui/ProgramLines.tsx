@@ -115,6 +115,9 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
           const why = outcome === 'failed' ? (p.shorts[i] ?? null) : null;
           const short = why && !p.results?.[i] ? `. On the last day it ${shortText(v, why, true)}${why.cap != null ? `. ${capText(v, why.resource, why.cap)}` : ''}` : '';
           const ranText = `${passSentence(v, p, i)}${short}`;
+          // 487: a failure that is no shortage says why on its row (`promote GOOD` while GOOD is
+          // energy).
+          const failedWhy = outcome === 'failed' && !why ? (p.results?.[i]?.why ?? null) : null;
           // In or out of the block above (a drag onto a body line does the same; 311: blocks
           // nest, so a line may go one deeper or one out). An `else` stays at its `if`'s depth
           // (438: an `else if` too).
@@ -199,8 +202,8 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
                 <span class="line-main">
                   {varText !== null ? <VariableLine text={varText} /> : <LogicBody v={v} e={e} now={p.conditions[i] ?? null} set={(x) => setLine(i, x)} />}
                   <span
-                    class={`line-status${brk?.line === i && brk.reason || error !== null ? ' why' : locked !== null ? ' locked' : over !== null ? ' over-cap' : why ? ' why' : warning !== null ? ' warns' : ''}`}
-                    data-line-why={(brk?.line === i && brk.reason) || error !== null || locked !== null || why || warning !== null ? '' : undefined}
+                    class={`line-status${brk?.line === i && brk.reason || error !== null ? ' why' : locked !== null ? ' locked' : over !== null ? ' over-cap' : why || failedWhy !== null ? ' why' : warning !== null ? ' warns' : ''}`}
+                    data-line-why={(brk?.line === i && brk.reason) || error !== null || locked !== null || why || failedWhy !== null || warning !== null ? '' : undefined}
                   >
                     {brk?.line === i && brk.reason ? (
                       <span class={`load-break-why${brk.held ? ' held' : ''}`} data-testid="load-break-why" {...tip(`Load ${brk.held ? 'skipped' : 'failed'}: ${brk.reason}`)}>
@@ -212,6 +215,8 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
                       'locked'
                     ) : why ? (
                       <ShortNote v={v} s={why} compact cap={over} />
+                    ) : failedWhy !== null ? (
+                      failedWhy
                     ) : warning !== null ? (
                       <span data-line-warning {...tip(warning)}>
                         ⚠ done after the first one

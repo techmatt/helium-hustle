@@ -6,10 +6,10 @@
 # Data Centers whose processors go to the calmer's Dreams (longer runs). Tried and dropped:
 # Fuel Cell Arrays (Industry's first pick, 15 energy for a bought propellant a day): the
 # earner's two steps a day can't spend the energy, so they cost 10 credits a day for nothing.
-GROUNDS_MAX = 6
-DC_MAX = 3
-DOMES = 5
-FUNNEL_FROM = 600
+@var GROUNDS_MAX = 6
+@var DC_MAX = 3
+@var DOMES = 5
+@var FUNNEL_FROM = 600
 
 # Opening: three panels before anything that burns energy (one runs only the Data Center).
 while solar_panel owned < 3
@@ -37,7 +37,7 @@ if free land < 9
 # Grounds only once two batteries hold 200: the earner then keeps 110 back (a Grounds
 # costs 100 energy to build), and a net not below 0 means the panels cover every upkeep.
 if battery owned > 1
-  SET ENERGY_KEEP = 110
+  ENERGY_KEEP = 110
   if energy >= 100 and energy per day >= 0
     build proving_grounds up to GROUNDS_MAX
 # The calmer's processors (the first Data Center is the base's), once every Grounds

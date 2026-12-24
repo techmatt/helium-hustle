@@ -4,8 +4,8 @@
 # and past ~120 land owned ATLAS notices the run; his Grid disruption then takes a share of the
 # panels' energy that grows with land. Read when each made 1 a day (481
 # made it 2) and took 8 land, 6 made ~13,500 Earth Tech a run, 7 and 20 less. Past FUNNEL_FROM run days all science goes to Earth too.
-GROUNDS_MAX = 6
-FUNNEL_FROM = 600
+@var GROUNDS_MAX = 6
+@var FUNNEL_FROM = 600
 
 # Opening: three panels before anything that burns energy (one runs only the Data Center).
 while solar_panel owned < 3
@@ -34,7 +34,7 @@ if free land < 9
 # costs 100 energy to build), and a net not below 0 means the panels cover every upkeep.
 # A Grounds built sooner took the land and power the opening still needed.
 if battery owned > 1
-  SET ENERGY_KEEP = 110
+  ENERGY_KEEP = 110
   if energy >= 100 and energy per day >= 0
     build proving_grounds up to GROUNDS_MAX
 if run day > FUNNEL_FROM

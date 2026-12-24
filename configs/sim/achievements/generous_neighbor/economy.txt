@@ -4,8 +4,8 @@
 # months for the land owned then, so land is what makes Generous Neighbor possible.
 # Proving Grounds would add land too (6 each) but cost 3 energy a day, which is Introspect's.
 # Without the SPARE_LAND purchases the run's land stays under 120 and ATLAS never notices it.
-SPARE_LAND = 100
-LAND_FLOOR = 5000
+@var SPARE_LAND = 100
+@var LAND_FLOOR = 5000
 
 if energy per day < 6
   build solar_panel

@@ -67,8 +67,8 @@ Per pass:
   its day; reads in `<pass>/new-atlas.json`); two `while` programs in Text mode (no red line,
   unchanged through Blocks and back); the arrival battle with 30 warships (frame gaps over
   ~5 s past its first 500 ms, whose worst is tagged known; a resize to the other width and
-  back; its end at 4x); variables (329: ".5" and "1e3" added in the panel, a program with a
-  header line and the panel's names in Text with no red line, its body unchanged through Blocks
+  back; its end at 4x); variables (329: ".5" and "1e3" added in the panel, a program with
+  the panel's names in Text with no red line, unchanged through Blocks
   and back, the first switch to Blocks over 250 ms a *frame* finding); the fall (329: the
   status bar's year the arrival's, the summary's wave line never "0 waves"); 341: program
   rows (*rows*: each Blocks and right-column row's height sampled as build lines flip "have

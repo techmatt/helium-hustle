@@ -17,7 +17,7 @@
 //! is stale since 431 removed Days since a purchase, so no loadout line does).
 //! docs/agents.md says the same; docs/experiments.md has the measure.
 
-use hh_core::state::Amount;
+use hh_core::state::{Amount, VarType, VarValue};
 use hh_core::{Action, Fx};
 
 use super::author::{self, Author};
@@ -71,8 +71,9 @@ impl HandsOff {
                     .variables
                     .iter_mut()
                     .find(|(n, _)| *n == name)
-                    .ok_or_else(|| format!("{path}: knob {k}: the loadout gives no {name}"))?;
-                x.1 = Fx::from_int(*v);
+                    .filter(|(_, v)| v.kind() == VarType::Number)
+                    .ok_or_else(|| format!("{path}: knob {k}: the loadout gives no number {name}"))?;
+                x.1 = VarValue::Number(Fx::from_int(*v));
             }
         }
         // Its runs before `if` are the expert's at medium's looks, committed to the default
@@ -121,7 +122,7 @@ impl HandsOff {
         // 328: the file's variables, set before the tabs that name them.
         for (name, value) in &self.loadout.variables {
             // A refused variable would only show as its tab refused, below: say why here.
-            if let Err(e) = p.apply(&hh_core::Action::SetVariable { name: name.clone(), value: *value }) {
+            if let Err(e) = p.apply(&hh_core::Action::SetVariable { name: name.clone(), value: value.clone() }) {
                 panic!("loadout variable {name} refused: {e}");
             }
         }

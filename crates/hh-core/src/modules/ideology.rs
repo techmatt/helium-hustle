@@ -209,6 +209,11 @@ pub fn fund_axis(c: &crate::content::Command) -> Option<&str> {
     }
 }
 
+/// (487) The Fund command of an axis, which `fund <axis>` runs.
+pub fn fund_command(axis: &str) -> Option<&'static crate::content::Command> {
+    crate::content::content().commands.iter().find(|c| fund_axis(c) == Some(axis))
+}
+
 /// Days of the retirement gap that halve every score: `half_life_days × ideology_half_life_mult`.
 pub fn half_life(r: &Rules, g: &GameState) -> Fx {
     r.p.ideology.half_life_days * crate::modifiers::modifier(r, g, HALF_LIFE_KEY)

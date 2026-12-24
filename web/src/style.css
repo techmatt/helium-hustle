@@ -749,11 +749,20 @@ ul.plain {
 .variables-table td:last-child {
   width: 1px;
 }
+/* 487: a long name (a project's) is cut, whole in its hover, so × stays in view at 1280. */
 .variable-current {
   font-variant-numeric: tabular-nums;
+  max-width: 6.5em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.variable-initial,
+.variable-start,
 .variable-new-value {
+  width: 7em;
+}
+.variable-type,
+.variable-new-type {
   width: 6em;
 }
 .variable-add {

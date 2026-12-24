@@ -3,7 +3,7 @@
 # second Fabricator to fill it.
 # Credits pile up unspent in a long run, so past RICH they buy the titanium the next Solar
 # Panel waits on (each panel's titanium is half again the last's).
-RICH = 10000
+@var RICH = 10000
 
 if energy per day < 6
   if credits > RICH

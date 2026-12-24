@@ -5,7 +5,7 @@
 # from day FUNNEL_FROM on: 1 science is 1 Earth Tech point. Not sooner: the funnel starves
 # research, and the early research (blueprints, refining, the Dream research) is what makes
 # the run long and its science income high.
-FUNNEL_FROM = 800
+@var FUNNEL_FROM = 800
 
 if energy per day < 6
   build solar_panel

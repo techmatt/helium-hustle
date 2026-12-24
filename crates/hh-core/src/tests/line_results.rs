@@ -130,7 +130,7 @@ fn a_variable_count_is_the_runs_a_partial_counts() {
     let r = rules();
     let mut g = all_lines_open(&r);
     one_processor(&r, &mut g);
-    r.apply(&mut g, &Action::SetVariable { name: "BATCH".into(), value: crate::Fx::from_int(3) }).unwrap();
+    r.apply(&mut g, &Action::SetVariable { name: "BATCH".into(), value: crate::Fx::from_int(3).into() }).unwrap();
     let line = Entry { var: Some("BATCH".into()), ..Entry::command("buy_ice", 1) };
     put(&r, &mut g, vec![line, Entry::command("idle", 1)]).unwrap();
     let price = crate::content::content().command("buy_ice").unwrap().costs["credits"];

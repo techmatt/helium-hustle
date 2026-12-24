@@ -61,7 +61,7 @@ import {
   sorted,
   wipeEverything,
 } from '../src/saves.ts';
-import { withReading, yesNoText, blockHalfTyped, blockLen, canIndent, clauseModulo, clauseValue, variableNamed, indentRow, indentText, insertedAt, insertLine, matchOrigins, moveLines, numberHalfTyped, originsOf, otherUnit, readingEntries, readingGroups, removeLine, sameEntry, setIndent, tagged, tidy } from '../src/ui/programEdit.ts';
+import { comparesNames, nameClause, namesVariable, withReading, yesNoText, blockHalfTyped, blockLen, canIndent, clauseModulo, clauseValue, variableNamed, indentRow, indentText, insertedAt, insertLine, matchOrigins, moveLines, numberHalfTyped, originsOf, otherUnit, readingEntries, reread, readingGroups, removeLine, sameEntry, setIndent, tagged, tidy } from '../src/ui/programEdit.ts';
 
 const cases = [
   [0, '0'],
@@ -255,6 +255,14 @@ edit(setIndent(lines(['if X', '  b', '  c', 'd']), 1, false), ['if X', '  c', 'b
   const fund = [{ op: 'command', command: 'fund_humanists', count: 5 }];
   assert.deepEqual(matchOrigins(fund, [{ ...fund[0], up_to_rank: 3 }]), [0]);
   assert.deepEqual(matchOrigins(fund, [{ ...fund[0], count: 1, var: 'BATCH' }]), [0]);
+  // 487: `fund AXIS` is a verb's line, `3x fund AXIS` a command's.
+  const axis = { op: 'act', verb: 'fund', target: 'AXIS' };
+  assert.deepEqual(matchOrigins([axis], [{ op: 'command', command: 'fund', target: 'AXIS', count: 3 }]), [0]);
+  assert.deepEqual(matchOrigins([axis], [{ op: 'command', command: 'fund', target: 'OTHER', count: 3 }]), [null]);
+  // 487: a red line read again is the new instruction alone, in its place.
+  const red = [...lines(['a']), { op: 'unparsed', text: 'promote GOOD' }];
+  const promote = { op: 'command', command: 'promote', target: 'GOOD', count: 1 };
+  assert.deepEqual(originsOf(red, reread(tagged(red), [...lines(['z']), promote])), { entries: [...lines(['a']), promote], from: [0, 1] });
   const counted = tagged(old).map((x, j) => (j === 1 ? { ...x, count: 4 } : x));
   assert.deepEqual(originsOf(old, counted).from, [0, 1, 2], 'a count change keeps the line');
   assert.deepEqual(originsOf(old, [...tagged(old), ...lines(['d'])]).from, [0, 1, 2, null], 'a line added');
@@ -278,7 +286,7 @@ edit(setIndent(lines(['if X', '  b', '  c', 'd']), 1, false), ['if X', '  c', 'b
 // 461: a number still being typed holds the auto-apply; `|` is the caret.
 {
   const typing = (marked, base = '') => numberHalfTyped(marked.replace('|', ''), marked.indexOf('|'), base);
-  for (const t of ['1|', '1x|', '1|x idle', '|x idle', 'build solar panel up to 6|', 'build solar panel up to |', 'if credits > 5|', 'if credits > |', 'if credits < |3000', 'SET LOW = 3|', 'idle\nrun smelter 2|', 'fund humanists up to rank -|1', 'if run day % 1|0 < 5'])
+  for (const t of ['1|', '1x|', '1|x idle', '|x idle', 'build solar panel up to 6|', 'build solar panel up to |', 'if credits > 5|', 'if credits > |', 'if credits < |3000', 'LOW = 3|', 'idle\nrun smelter 2|', 'fund humanists up to rank -|1', 'if run day % 1|0 < 5'])
     assert.equal(typing(t), true, t);
   for (const t of ['idle|', '12x idle|', '12x |idle', 'build solar panel| up to 6', 'if CAP2| > 5', '# 12|', '1x idle\nidle|', '|', 'set pads helium-3|'])
     assert.equal(typing(t), false, t);
@@ -501,12 +509,14 @@ edits += 9;
       rv({ kind: 'tech_level', track: 'space' }, 'Aerospace Tech level', 'Tech level', 'Tech level', 'Aerospace'),
       rv({ kind: 'demand', good: 'he3' }, 'Helium-3 demand', 'Markets', 'Demand', 'Helium-3'),
       rv({ kind: 'speculators', good: 'he3' }, 'Helium-3 speculators', 'Markets', 'Speculators', 'Helium-3'),
+      rv({ kind: 'variable', name: 'RESERVE' }, 'RESERVE', 'Variables'),
+      rv({ kind: 'variable', name: 'GOOD' }, 'GOOD', 'Variables'),
+      rv({ kind: 'demand', good: 'GOOD' }, 'GOOD demand', 'Variables'),
     ],
-    variables: [{ name: 'RESERVE', initial: '0', current: '0' }],
   };
   const label = () => 'A reading not on offer';
   const entries = readingEntries(view, { kind: 'free_land' }, label);
-  assert.deepEqual(entries.map((e) => e.label), ['Energy', 'Credits', 'Free processors', 'Free land', 'Run day', 'Daily rate', 'Ideology rank', 'Tech level', 'Demand', 'Speculators', 'RESERVE']);
+  assert.deepEqual(entries.map((e) => e.label), ['Energy', 'Credits', 'Free processors', 'Free land', 'Run day', 'Daily rate', 'Ideology rank', 'Tech level', 'Demand', 'Speculators', 'RESERVE', 'GOOD', 'GOOD demand']);
   assert.deepEqual(entries.find((e) => e.label === 'Tech level').readings.map((o) => o.item), ['Industry', 'Aerospace']);
   const groups = readingGroups(entries);
   assert.deepEqual(groups.map((g) => [g.title, g.items.map((x) => x.entry.label)]), [
@@ -517,7 +527,7 @@ edits += 9;
     [null, ['Ideology rank']],
     [null, ['Tech level']],
     ['Markets', ['Demand', 'Speculators']],
-    ['Variables', ['RESERVE']],
+    ['Variables', ['RESERVE', 'GOOD', 'GOOD demand']],
   ]);
   // Each entry keeps its index in the list (the select's value).
   assert.deepEqual(groups.flatMap((g) => g.items.map((x) => x.at)), entries.map((_, i) => i));
@@ -542,6 +552,39 @@ edits += 9;
   assert.equal(yesNoText('Foundation Grant complete', false), 'Foundation Grant not complete');
   assert.equal(yesNoText('Foundation Grant complete', false, true), 'Foundation Grant is not complete');
   assert.equal(yesNoText('Programming researched', true, true), 'Programming is researched');
+}
+
+// 487: a variable that holds a name compares with one, by `=`; a resource variable with its stock too.
+{
+  const none = { modulo: null, modulo_var: null, var: null };
+  const variables = [
+    { name: 'AXIS', kind: 'ideology', start: { ideology: 'humanist' } },
+    { name: 'GOOD', kind: 'resource', start: { resource: 'titanium' } },
+    { name: 'OTHER', kind: 'resource', start: { resource: 'he3' } },
+    { name: 'RESERVE', kind: 'number', start: '0.000000' },
+  ];
+  const v = (name) => ({ kind: 'variable', name });
+  const c = { reading: { kind: 'amount', resource: 'credits' }, cmp: 'lt', value: '500', var: null };
+  const axis = withReading(c, v('AXIS'), variables);
+  assert.deepEqual(axis, { reading: v('AXIS'), cmp: 'eq', value: '0', ...none, name: 'humanist' });
+  assert.equal(comparesNames(axis, variables), 'ideology');
+  assert.deepEqual(withReading(axis, c.reading, variables), { reading: c.reading, cmp: 'gt', value: '0', ...none });
+  const stock = withReading(c, v('GOOD'), variables);
+  assert.deepEqual(stock, { ...c, reading: v('GOOD'), modulo: null, modulo_var: null });
+  assert.equal(comparesNames(stock, variables), null);
+  assert.equal(comparesNames(nameClause(v('GOOD'), 'titanium'), variables), 'resource');
+  assert.deepEqual(nameClause(v('GOOD'), 'OTHER'), { reading: v('GOOD'), cmp: 'eq', value: '0', ...none, var: 'OTHER', name: null });
+  assert.equal(comparesNames(nameClause(v('GOOD'), 'OTHER'), variables), 'resource');
+  assert.equal(comparesNames({ ...stock, var: 'RESERVE' }, variables), null);
+  assert.deepEqual(otherUnit(v('GOOD')), { kind: 'percent', resource: 'GOOD' });
+  assert.deepEqual(otherUnit({ kind: 'percent', resource: 'GOOD' }), v('GOOD'));
+  // The lines Blocks shows as text; a saved program's name in capitals is no variable.
+  const act = (verb, target, more = {}) => ({ op: 'act', verb, target, ...more });
+  for (const e of [{ op: 'command', command: 'promote', target: 'GOOD', count: 1 }, act('fund', 'SHIP'), act('fund', 'ship_picket', { resource: 'GOOD' }), act('fund', 'ship_picket', { up_to: 'N1' }), { op: 'set', variable: 'GOOD', value: { number: '1' } }, { op: 'buy_land', up_to: 1, var: 'ACRES' }])
+    assert.equal(namesVariable(e), true, JSON.stringify(e));
+  for (const e of [{ op: 'command', command: 'promote', target: 'he3', count: 1 }, act('fund', 'ship_picket', { up_to: 3 }), act('load_program', 'MAIN')])
+    assert.equal(namesVariable(e), false, JSON.stringify(e));
+  edits += 19;
 }
 
 // 340: a clause's number and `%` boxes take a variable's name (`credits < RESERVE`, `% CYCLE`).

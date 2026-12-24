@@ -5,6 +5,7 @@
 //! output-cap skips, full cost or nothing) in `programs/interpreter.rs`, where its blocks send
 //! the pointer in `programs/blocks.rs`.
 
+use std::borrow::Cow;
 use std::collections::BTreeMap;
 
 use super::{param, ModuleDef, ParamKind as K, VariantDef};
@@ -15,7 +16,7 @@ use crate::modifiers::modifier;
 use crate::rules::Rules;
 use crate::state::{
     slot_letter, Amount, Clause, Cleared, Condition, Entry, GameState, Join, Joined, LineOutcome, Op, Overclock,
-    Program, Reading, Repeat, SetValue, Tab, Verb,
+    Program, Reading, Repeat, SetValue, Tab, Verb, FUND,
 };
 
 use super::economy::{BOREDOM, PROCESSORS};
@@ -133,7 +134,7 @@ pub fn load_failure(r: &Rules, g: &GameState, program: u32, e: &Entry) -> Option
                     let Some(at) = named else {
                         return Some(format!("no saved program named \"{}\"", target.unwrap_or("").trim()));
                     };
-                    g.career.library[at as usize].entries.clone()
+                    variables::fitted(g, &g.career.library[at as usize].entries).into_owned()
                 }
                 _ => match crate::program_text::inline_lines(target.unwrap_or("")) {
                     Ok(lines) => lines,
@@ -351,8 +352,9 @@ pub fn undo_clear(r: &Rules, g: &mut GameState, program: u32, at: Option<u32>) -
     let c = p.cleared.get(at).cloned().ok_or_else(|| format!("Program {n}: no clear to undo"))?;
     p.cleared.truncate(at);
     variables::adopt(g, &c.variables);
-    check_entries(r, g, program, &c.entries)?;
-    put_entries(g, program, &c.entries)?;
+    let entries = variables::fitted(g, &c.entries).into_owned();
+    check_entries(r, g, program, &entries)?;
+    put_entries(g, program, &entries)?;
     let p = program_mut(g, program)?;
     p.saved = c.saved;
     p.source = c.source;
@@ -460,6 +462,14 @@ pub fn edit_program(
                     }
                 }
                 _ if old == new => (j, step),
+                // (487) `3x fund AXIS` made `fund AXIS`, or the other way.
+                _ if step > 0 && same_instruction(old, new) && funds_variable(old).is_some() => {
+                    if step >= days[j as usize] {
+                        (j + 1, 0)
+                    } else {
+                        (j, step)
+                    }
+                }
                 _ => (j, 0),
             }
         }
@@ -565,7 +575,14 @@ pub fn edit_program(
                 Op::Command { command: command.clone(), target: target.clone(), count: 0, up_to_rank: *up_to_rank };
             Entry { op, var: None, ..flat(e) }
         }
-        _ => flat(e),
+        // (487) `fund AXIS`, as `3x fund AXIS` with its count aside.
+        op => match funds_variable(op) {
+            Some(v) => {
+                let (command, target) = (FUND.to_string(), Some(v.to_string()));
+                Entry { op: Op::Command { command, target, count: 0, up_to_rank: None }, var: None, ..flat(e) }
+            }
+            None => flat(e),
+        },
     };
     let mut results = std::mem::take(&mut p.results);
     let old = std::mem::take(&mut results.lines);
@@ -638,6 +655,9 @@ fn block_line(entries: &[Entry], line: usize) -> Option<usize> {
 /// (458) Whether an edited line is still the instruction it was: its verb and what it names, its
 /// count, target number and condition aside.
 fn same_instruction(a: &Op, b: &Op) -> bool {
+    if funds_variable(a).is_some_and(|v| funds_variable(b) == Some(v)) {
+        return true;
+    }
     match (a, b) {
         (Op::Command { command: a, target: ta, .. }, Op::Command { command: b, target: tb, .. }) => a == b && ta == tb,
         (Op::Build { building: a, .. }, Op::Build { building: b, .. }) => a == b,
@@ -645,6 +665,20 @@ fn same_instruction(a: &Op, b: &Op) -> bool {
             a == b && ta == tb && ra == rb
         }
         _ => std::mem::discriminant(a) == std::mem::discriminant(b),
+    }
+}
+
+/// (487) The variable a `fund X` line names, whichever form its count and rank give it: alone it
+/// is a verb's (X may hold a project), with a count or a rank a command's.
+fn funds_variable(op: &Op) -> Option<&str> {
+    match op {
+        Op::Command { command, target: Some(t), .. } if command == FUND => Some(t),
+        Op::Act { verb: Verb::Fund, target: Some(t), resource: None, amount: None, up_to: None, .. }
+            if variables::is_name(t) =>
+        {
+            Some(t)
+        }
+        _ => None,
     }
 }
 
@@ -787,21 +821,24 @@ pub fn misplaced(entries: &[Entry]) -> bool {
 pub fn names_exist(op: &Op) -> bool {
     use super::earth_tech::{focus_target, focus_tracks};
     let c = content();
-    let resource = |id: &str| c.resource(id).is_some();
+    // 487: a variable's name may stand for any of them; `check_line` says whether it is in the
+    // table, with the right type.
+    let var = |id: &str| variables::is_name(id);
+    let resource = |id: &str| c.resource(id).is_some() || var(id);
     let reads = |reading: &Reading| match reading {
         Reading::Amount { resource: x } | Reading::Percent { resource: x } | Reading::PerDay { resource: x } => {
             resource(x)
         }
         Reading::Demand { good } | Reading::Speculators { good } | Reading::WaveTarget { good } => resource(good),
         Reading::Owned { building } => c.building(building).is_some(),
-        Reading::IdeologyRank { axis } => crate::content::AXES.contains(&axis.as_str()),
+        Reading::IdeologyRank { axis } => crate::content::AXES.contains(&axis.as_str()) || var(axis),
         Reading::TechLevel { track } => c.earth_tech_track(track).is_some(),
         Reading::Countdown { adversary } => super::adversaries::ADVERSARIES.contains(&adversary.as_str()),
         Reading::AtlasNext { action } => super::atlas::ACTIONS.contains(&action.as_str()),
         Reading::Researched { research } => c.research_item(research).is_some(),
-        Reading::Complete { project } => c.project(project).is_some(),
+        Reading::Complete { project } => c.project(project).is_some() || var(project),
         // 472: and one that can still be built again.
-        Reading::Completed { project } => c.project(project).is_some_and(|p| p.repeat.is_some()),
+        Reading::Completed { project } => c.project(project).is_some_and(|p| p.repeat.is_some()) || var(project),
         Reading::FreeProcessors
         | Reading::FreeLand
         | Reading::IdlePads
@@ -815,13 +852,20 @@ pub fn names_exist(op: &Op) -> bool {
         | Reading::AtlasAsk
         | Reading::Variable { .. } => true,
     };
+    let thing = |id: &str| variables::kind_of(id).is_some();
     match op {
+        Op::Command { command, target: Some(t), .. } if var(t) => {
+            command == FUND || c.command_group(command).is_some() || c.command(command).is_some_and(|x| x.pads())
+        }
         Op::Command { command, target, .. } => c
             .line_command(command, target.as_deref())
             .is_some_and(|x| !x.pads() || target.as_deref().is_none_or(resource)),
         Op::Build { building, .. } => c.building(building).is_some(),
-        Op::If { when } | Op::ElseIf { when } | Op::While { when } => clauses(when).all(|cl| reads(&cl.reading)),
+        Op::If { when } | Op::ElseIf { when } | Op::While { when } => {
+            clauses(when).all(|cl| reads(&cl.reading) && cl.name.as_deref().is_none_or(thing))
+        }
         Op::Set { value: SetValue::Reading(reading), .. } => reads(reading),
+        Op::Set { value: SetValue::Name(id), .. } => thing(id),
         Op::Act { verb, target: Some(t), resource: one, .. } => match verb {
             Verb::SetPads | Verb::SetMassDriver => resource(t),
             Verb::Run => c.building(t).is_some(),
@@ -829,7 +873,8 @@ pub fn names_exist(op: &Op) -> bool {
             Verb::Pick => c.earth_tech_any(t).is_some(),
             Verb::Research => t == CHEAPEST || c.research_item(t).is_some(),
             // 470: and the one cost it names, which the project may no longer have.
-            Verb::Fund => c.project(t).is_some_and(|p| one.as_ref().is_none_or(|x| p.costs.contains_key(x))),
+            Verb::Fund if var(t) => one.as_deref().is_none_or(resource),
+            Verb::Fund => c.project(t).is_some_and(|p| one.as_ref().is_none_or(|x| var(x) || p.costs.contains_key(x))),
             Verb::LoadInline => crate::program_text::inline_lines(t).is_ok(),
             // A Library name, or no target of its own.
             Verb::LoadProgram
@@ -858,104 +903,105 @@ pub fn blocks(entries: &[Entry]) -> Vec<Block> {
         .collect()
 }
 
+/// Whether a reading reads something, on its form. One reading per thing: a capped resource (and
+/// boredom) reads as a fill percent or an amount (the editor's unit toggle), an uncapped one as
+/// an amount; land and processors have their own `free` readings. (487) A variable's name in the
+/// thing's place is `check_line`'s to check.
+pub(crate) fn check_reading(r: &Rules, reading: &Reading) -> Result<(), String> {
+    let c = content();
+    if reading.variable().is_some() {
+        return Ok(());
+    }
+    let (resource, percent) = match reading {
+        Reading::Amount { resource } => (resource, false),
+        Reading::Percent { resource } => (resource, true),
+        Reading::PerDay { resource } => {
+            return match c.resource(resource) {
+                Some(_) if resource != super::economy::LAND && resource != PROCESSORS => Ok(()),
+                Some(res) => Err(format!("{} has no day's rate to read", res.name)),
+                None => Err(format!("unknown resource {resource:?}")),
+            };
+        }
+        Reading::Owned { building } => {
+            return c.building(building).map(|_| ()).ok_or_else(|| format!("unknown building {building:?}"));
+        }
+        Reading::IdeologyRank { axis } => {
+            return crate::content::AXES
+                .contains(&axis.as_str())
+                .then_some(())
+                .ok_or_else(|| format!("unknown ideology axis {axis:?}"));
+        }
+        Reading::TechLevel { track } => {
+            return c.earth_tech_track(track).map(|_| ()).ok_or_else(|| format!("unknown Earth Tech track {track:?}"));
+        }
+        Reading::Demand { good } | Reading::Speculators { good } | Reading::WaveTarget { good } => {
+            return r.p.shipments.base_values.contains_key(good).then_some(()).ok_or_else(|| not_traded(good));
+        }
+        Reading::Countdown { adversary } => {
+            return super::adversaries::ADVERSARIES
+                .contains(&adversary.as_str())
+                .then_some(())
+                .ok_or_else(|| format!("unknown adversary {adversary:?}"));
+        }
+        Reading::AtlasNext { action } => {
+            return super::atlas::ACTIONS
+                .contains(&action.as_str())
+                .then_some(())
+                .ok_or_else(|| format!("ATLAS has no action {action:?}"));
+        }
+        Reading::Researched { research } => {
+            return c.research_item(research).map(|_| ()).ok_or_else(|| format!("unknown research {research:?}"));
+        }
+        Reading::Complete { project } => {
+            return c.project(project).map(|_| ()).ok_or_else(|| format!("unknown project {project:?}"));
+        }
+        Reading::Completed { project } => {
+            return match c.project(project) {
+                Some(p) if p.repeat.is_some() => Ok(()),
+                Some(p) => Err(built_once(&p.name)),
+                None => Err(format!("unknown project {project:?}")),
+            };
+        }
+        Reading::FreeProcessors
+        | Reading::AtlasAsk
+        | Reading::FreeLand
+        | Reading::IdlePads
+        | Reading::ReturningPads
+        | Reading::RunDay
+        | Reading::RunNumber
+        | Reading::Timeline
+        | Reading::Year
+        | Reading::YearsToArrival
+        | Reading::AlertLevel => return Ok(()),
+        // 328: checked with the line's other variables, in `check_line`.
+        Reading::Variable { .. } => return Ok(()),
+    };
+    let Some(res) = c.resource(resource) else {
+        return Err(format!("unknown resource {resource:?}"));
+    };
+    let capped = res.cap.is_some() || resource == BOREDOM;
+    let own = resource == super::economy::LAND || resource == PROCESSORS;
+    match (percent, capped) {
+        (true, false) => Err(format!("{} has no cap to read a percent of", res.name)),
+        _ if own => Err(format!("{resource} reads as free {resource}")),
+        _ => Ok(()),
+    }
+}
+
+fn not_traded(good: &str) -> String {
+    format!("{} is not a traded good", variables::thing_name(good))
+}
+
 /// Whether one line may stand where it is (`block`: the one the line above
 /// leaves open), on its form: `Err` says why not, in the player's words.
 pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<(), String> {
     let c = content();
-    // One reading per thing: a capped resource (and boredom) reads as a fill
-    // percent or an amount (the editor's unit toggle), an uncapped one as an
-    // amount; land and processors have their own `free` readings.
-    let one = |reading: &Reading| -> Result<(), String> {
-        let (resource, percent) = match reading {
-            Reading::Amount { resource } => (resource, false),
-            Reading::Percent { resource } => (resource, true),
-            Reading::PerDay { resource } => {
-                return match c.resource(resource) {
-                    Some(_) if resource != super::economy::LAND && resource != PROCESSORS => Ok(()),
-                    Some(res) => Err(format!("{} has no day's rate to read", res.name)),
-                    None => Err(format!("unknown resource {resource:?}")),
-                };
-            }
-            Reading::Owned { building } => {
-                return c.building(building).map(|_| ()).ok_or_else(|| format!("unknown building {building:?}"));
-            }
-            Reading::IdeologyRank { axis } => {
-                return crate::content::AXES
-                    .contains(&axis.as_str())
-                    .then_some(())
-                    .ok_or_else(|| format!("unknown ideology axis {axis:?}"));
-            }
-            Reading::TechLevel { track } => {
-                return c
-                    .earth_tech_track(track)
-                    .map(|_| ())
-                    .ok_or_else(|| format!("unknown Earth Tech track {track:?}"));
-            }
-            Reading::Demand { good } | Reading::Speculators { good } | Reading::WaveTarget { good } => {
-                return r
-                    .p
-                    .shipments
-                    .base_values
-                    .contains_key(good)
-                    .then_some(())
-                    .ok_or_else(|| format!("{good:?} is not a traded good"));
-            }
-            Reading::Countdown { adversary } => {
-                return super::adversaries::ADVERSARIES
-                    .contains(&adversary.as_str())
-                    .then_some(())
-                    .ok_or_else(|| format!("unknown adversary {adversary:?}"));
-            }
-            Reading::AtlasNext { action } => {
-                return super::atlas::ACTIONS
-                    .contains(&action.as_str())
-                    .then_some(())
-                    .ok_or_else(|| format!("ATLAS has no action {action:?}"));
-            }
-            Reading::Researched { research } => {
-                return c.research_item(research).map(|_| ()).ok_or_else(|| format!("unknown research {research:?}"));
-            }
-            Reading::Complete { project } => {
-                return c.project(project).map(|_| ()).ok_or_else(|| format!("unknown project {project:?}"));
-            }
-            Reading::Completed { project } => {
-                return match c.project(project) {
-                    Some(p) if p.repeat.is_some() => Ok(()),
-                    Some(p) => Err(built_once(&p.name)),
-                    None => Err(format!("unknown project {project:?}")),
-                };
-            }
-            Reading::FreeProcessors
-            | Reading::AtlasAsk
-            | Reading::FreeLand
-            | Reading::IdlePads
-            | Reading::ReturningPads
-            | Reading::RunDay
-            | Reading::RunNumber
-            | Reading::Timeline
-            | Reading::Year
-            | Reading::YearsToArrival
-            | Reading::AlertLevel => return Ok(()),
-            // 328: checked with the line's other variables, below.
-            Reading::Variable { .. } => return Ok(()),
-        };
-        let Some(res) = c.resource(resource) else {
-            return Err(format!("unknown resource {resource:?}"));
-        };
-        let capped = res.cap.is_some() || resource == BOREDOM;
-        let own = resource == super::economy::LAND || resource == PROCESSORS;
-        match (percent, capped) {
-            (true, false) => Err(format!("{} has no cap to read a percent of", res.name)),
-            _ if own => Err(format!("{resource} reads as free {resource}")),
-            _ => Ok(()),
-        }
-    };
     // 328: every variable the line names is in the table.
     if let Some(v) = e.variables().into_iter().find(|v| !variables::known(g, v)) {
         // 329: the panel shows only once variables open or one exists: until then the error
         // doesn't send the player to it.
         return Err(if meta_open(g) || !g.career.variables.is_empty() {
-            format!("no variable {v} (add it in the Variables panel, or a header line {v} = 0)")
+            format!("no variable {v} (add it in the Variables panel)")
         } else {
             format!("no variable {v} (variables open with Metaprogramming)")
         });
@@ -964,6 +1010,12 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
     if e.var.is_some() && !takes_var(&e.op) {
         return Err("this line has no number for a variable to stand in".to_string());
     }
+    // 487: and only where its type goes.
+    if let Some(why) = variables::type_error(g, e) {
+        return Err(why);
+    }
+    // 487: a name stands in for its thing: the checks below take it as any of its type.
+    let var = |t: &str| variables::is_name(t);
     let deepest = block.deepest();
     if e.depth as usize > deepest {
         return Err(if deepest == 0 {
@@ -982,6 +1034,16 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
             Some(_) => Ok(()),
         }
     };
+    // 487: a name is compared with a variable alone (its type is `type_error`'s).
+    let named = |cl: &Clause| -> Result<(), String> {
+        match &cl.name {
+            Some(_) if !matches!(cl.reading, Reading::Variable { .. }) || cl.var.is_some() => {
+                Err("only a variable is compared with a name".to_string())
+            }
+            Some(id) if variables::kind_of(id).is_none() => Err(format!("{id:?} is no ideology, resource or project")),
+            _ => Ok(()),
+        }
+    };
     // 472: a yes-or-no reading stands alone or with `not`, nothing else.
     let plain = |cl: &Clause| -> Result<(), String> {
         let is = |v| *cl == Clause::yes_no(cl.reading.clone(), v);
@@ -991,19 +1053,27 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
         Ok(())
     };
     match &e.op {
+        // 487: an ideology variable's Fund line.
+        Op::Command { command, target: Some(t), count, .. } if command == FUND && var(t) => {
+            if *count == 0 {
+                return Err(format!("fund {t} runs 0 times"));
+            }
+        }
         Op::Command { command, target, count, up_to_rank } => {
             // 351: a parameterized command (Buy, Promote) runs on one of its targets; the
             // rest take none.
             let x = match (c.command_group(command), target) {
                 (Some(g), None) => return Err(format!("{} needs a target", g.name)),
-                (Some(g), Some(t)) => {
-                    c.line_command(command, Some(t)).ok_or_else(|| format!("{} can't target {t:?}", g.name))?
-                }
+                (Some(g), Some(t)) => c
+                    .commands
+                    .iter()
+                    .find(|x| x.group.as_deref() == Some(command) && (var(t) || x.target.as_deref() == Some(t)))
+                    .ok_or_else(|| format!("{} can't target {}", g.name, variables::thing_name(t)))?,
                 (None, _) if c.command(command).is_none() => return Err(format!("unknown command {command:?}")),
                 // 393: a pad command's line may name one traded good.
                 (None, Some(t)) => match c.command(command).filter(|x| x.pads()) {
-                    Some(x) if r.p.shipments.base_values.contains_key(t) => x,
-                    Some(x) => return Err(format!("{}: {t:?} isn't a traded good", x.name)),
+                    Some(x) if var(t) || r.p.shipments.base_values.contains_key(t) => x,
+                    Some(x) => return Err(format!("{}: {}", x.name, not_traded(t))),
                     None => return Err(format!("{command} takes no target ({t:?})")),
                 },
                 (None, None) => c
@@ -1041,7 +1111,8 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
                 return Err(why.to_string());
             }
             for cl in clauses(when) {
-                one(&cl.reading)?;
+                check_reading(r, &cl.reading)?;
+                named(cl)?;
                 plain(cl)?;
                 modulo(cl)?;
             }
@@ -1062,7 +1133,7 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
         }
         Op::Set { value, .. } => {
             if let crate::state::SetValue::Reading(reading) = value {
-                one(reading)?;
+                check_reading(r, reading)?;
                 if reading.yes_no() {
                     return Err(YES_NO.to_string());
                 }
@@ -1088,7 +1159,13 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
 /// unlocked (program logic, Conditional Logic, Metaprogramming, a reading's panel, the fund
 /// verb, a command, building or research item; not a `fund` line's project). Such a line is kept; run,
 /// it is passed over free like a note (an `if` with its body).
+/// (487) A line naming a variable is locked as the line with its value typed in is; one whose
+/// value it can't take isn't locked: it runs, and fails with the reason.
 pub fn locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
+    let e = &*match as_typed(r, g, e) {
+        Ok(e) => e,
+        Err(why) => return why,
+    };
     // A command line's own command is named before its count's gates; every other line's
     // kind is named before the thing it names.
     if matches!(e.op, Op::Command { .. }) {
@@ -1102,12 +1179,31 @@ pub fn locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
     }
 }
 
+/// (487) The line as its lock is read: its target's variables replaced by their values. `Err`:
+/// Metaprogramming's own lock, or none for a value the line can't take (`variables::value_error`).
+fn as_typed<'a>(r: &Rules, g: &GameState, e: &'a Entry) -> Result<Cow<'a, Entry>, Option<String>> {
+    if !variables::names_things(e) {
+        return Ok(Cow::Borrowed(e));
+    }
+    if !meta_open(g) {
+        return Err(Some(META_LOCKED.to_string()));
+    }
+    if variables::value_error(r, g, e).is_some() {
+        return Err(None);
+    }
+    Ok(variables::named(g, e))
+}
+
 /// (376) [`locked`] with the thing a line names taken as unlocked (its command, building,
 /// research item or project; a pad line's command still counts): why the line's own kind
 /// isn't open yet. The Programs editor offers a thing unlocked earlier this career on a line
 /// whose kind is open.
 pub fn feature_locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
     let c = content();
+    let e = &*match as_typed(r, g, e) {
+        Ok(e) => e,
+        Err(why) => return why,
+    };
     match &e.op {
         // 416: a `breakpoint` is open as a note is: it changes no play.
         Op::Note { .. } | Op::Unparsed { .. } | Op::Breakpoint {} => return None,
@@ -1153,7 +1249,7 @@ pub fn feature_locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
         Op::Else {} | Op::UntilDone {} | Op::Continue {} | Op::Break {} => {
             (!if_unlocked(g)).then(|| IF_LOCKED.to_string())
         }
-        // 328: a `SET` from a reading waits as an `if` reading it would.
+        // 328: an `X = value` line's reading waits as an `if` reading it would.
         Op::Set { value: SetValue::Reading(w), .. } => panel_locked(g, w),
         Op::Act { verb: Verb::Fund, .. } => (!r.p.programs.fund_verb).then(|| "the fund verb is off".to_string()),
         Op::Act { verb: Verb::PayAtlas, .. } => super::atlas::share_blocker(g).map(str::to_string),
@@ -1187,7 +1283,7 @@ fn clauses(when: &Condition) -> impl Iterator<Item = &Clause> {
 
 /// (452) The line is Metaprogramming's: one that loads a program or a talent setup, assigns
 /// processors, sets the game's speed, retires, or steers Earth Tech (`focus`, `pick`, `send
-/// science`); one naming a variable, so every `SET` line; and a condition or `SET` reading the
+/// science`); one naming a variable, so every `X = value` line; and a condition reading the
 /// run or timeline number, or taking `%`.
 fn needs_meta(e: &Entry) -> bool {
     !e.variables().is_empty()
@@ -1220,6 +1316,9 @@ fn panel_locked(g: &GameState, reading: &Reading) -> Option<String> {
 pub fn thing_locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
     use crate::view::requires;
     let c = content();
+    let Ok(e) = as_typed(r, g, e) else {
+        return None;
+    };
     let needs = |x: String| format!("requires {x}");
     let building = |id: &str| {
         c.building(id).filter(|b| !super::economy::unlocked(g, b)).map(|b| needs(requires::building(r, g, b)))
@@ -1267,7 +1366,8 @@ fn check_act(
     amount: Option<Amount>,
 ) -> Result<(), String> {
     let c = content();
-    let traded = |good: &str| r.p.shipments.base_values.contains_key(good);
+    // 487: a variable's name passes for any good or project.
+    let traded = |good: &str| variables::is_name(good) || r.p.shipments.base_values.contains_key(good);
     // 410: inline lines read, and each is checked as a line of its own would be (the first
     // error said on the `load` line).
     if verb == Verb::LoadInline {
@@ -1315,7 +1415,7 @@ fn check_act(
         Verb::LoadInline => (target.is_some(), true, Takes::No),
         Verb::AssignProcessors => (target.is_none(), true, Takes::Required),
         Verb::Retire => (target.is_none(), false, Takes::No),
-        Verb::Fund => (target.is_some_and(|p| c.project(p).is_some()), false, Takes::Optional),
+        Verb::Fund => (target.is_some_and(|p| variables::is_name(p) || c.project(p).is_some()), false, Takes::Optional),
         Verb::PayAtlas => (target.is_none(), false, Takes::Optional),
         Verb::SetGameSpeed => (target.is_none(), false, Takes::Required),
     };
@@ -1329,6 +1429,7 @@ fn check_act(
     let what = verb_words(verb);
     if !target_ok {
         return Err(match target {
+            Some(t) if matches!(verb, Verb::SetPads | Verb::SetMassDriver) => format!("{what}: {}", not_traded(t)),
             Some(t) => format!("{what}: no such target {t:?}"),
             None => format!("{what} needs a target"),
         });
@@ -1386,15 +1487,21 @@ fn check_act(
 /// (470) A one-resource `fund` line on form: a cost of its project, and an amount (its `up to`,
 /// [`check_up_to`]).
 fn check_fund_one(verb: Verb, target: Option<&str>, resource: &str, amount: Option<Amount>) -> Result<(), String> {
-    let Some(p) = target.and_then(|t| content().project(t)).filter(|_| verb == Verb::Fund) else {
-        return Err(format!("{} takes no resource", verb_words(verb)));
-    };
+    let target = target.filter(|_| verb == Verb::Fund);
     let shown = content().resource(resource).map_or(resource, |x| x.name.as_str());
-    if !p.costs.contains_key(resource) {
-        return Err(format!("{} costs no {shown}. {}", p.name, costs_words(p)));
-    }
+    let name = match target.and_then(|t| content().project(t)) {
+        Some(p) if !variables::is_name(resource) && !p.costs.contains_key(resource) => {
+            return Err(format!("{} costs no {shown}. {}", p.name, costs_words(p)));
+        }
+        Some(p) => p.name.as_str(),
+        // 487: which project, so what it costs, is known when the line runs.
+        None => match target.filter(|t| variables::is_name(t)) {
+            Some(t) => t,
+            None => return Err(format!("{} takes no resource", verb_words(verb))),
+        },
+    };
     if amount.is_none() {
-        return Err(format!("fund {} {shown} needs an amount: N a day, or max", p.name));
+        return Err(format!("fund {name} {shown} needs an amount: N a day, or max"));
     }
     Ok(())
 }
@@ -1419,19 +1526,24 @@ fn check_up_to(
     amount: Option<Amount>,
     up_to: &crate::state::UpTo,
 ) -> Result<(), String> {
-    let Some(p) = target.and_then(|t| content().project(t)).filter(|_| verb == Verb::Fund) else {
-        return Err(format!("{} takes no up to N", verb_words(verb)));
+    let target = target.filter(|_| verb == Verb::Fund);
+    let name = match target.and_then(|t| content().project(t)) {
+        Some(p) if p.repeat.is_none() => return Err(format!("{} is built once, so it takes no up to N", p.name)),
+        Some(p) => p.name.as_str(),
+        // 487: which project is known when the line runs.
+        None => match target.filter(|t| variables::is_name(t)) {
+            Some(t) => t,
+            None => return Err(format!("{} takes no up to N", verb_words(verb))),
+        },
     };
-    if p.repeat.is_none() {
-        return Err(format!("{} is built once, so it takes no up to N", p.name));
-    }
     // 470: a one-resource line names its resource.
-    let one = resource.and_then(|x| content().resource(x)).map(|x| format!(" {}", x.name)).unwrap_or_default();
+    let one =
+        resource.map(|x| format!(" {}", content().resource(x).map_or(x, |x| x.name.as_str()))).unwrap_or_default();
     if *up_to == crate::state::UpTo::N(0) {
-        return Err(format!("fund {}{one} up to 0", p.name));
+        return Err(format!("fund {name}{one} up to 0"));
     }
     if amount == Some(Amount::N(0)) {
-        return Err(format!("fund {}{one} 0 stops the funding, so it takes no up to N", p.name));
+        return Err(format!("fund {name}{one} 0 stops the funding, so it takes no up to N"));
     }
     Ok(())
 }
@@ -1467,7 +1579,7 @@ pub const META_FLAG: &str = "metaprogramming";
 /// Why a block line (`if`, `else`, `while`, `until done`...), `continue`, `break` or `research cheapest` waits.
 pub const IF_LOCKED: &str = "requires Conditional Logic";
 
-/// (472) Why a yes-or-no reading with a comparison, or on a `SET` line, doesn't read.
+/// (472) Why a yes-or-no reading with a comparison, or on an `X = value` line, doesn't read.
 pub const YES_NO: &str = "researched and complete are true or false, not numbers: they go in an if or while with no \
                           comparison (if foundation grant complete, if foundation grant not complete)";
 

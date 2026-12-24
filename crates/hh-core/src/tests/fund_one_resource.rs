@@ -273,7 +273,7 @@ fn each_rate_has_its_own_end() {
 fn a_variable_at_0_on_an_up_to_line() {
     let r = rules();
     let mut g = game(&r);
-    r.apply(&mut g, &Action::SetVariable { name: "ZERO".into(), value: Fx::ZERO }).unwrap();
+    r.apply(&mut g, &Action::SetVariable { name: "ZERO".into(), value: Fx::ZERO.into() }).unwrap();
     write(&r, &mut g, "until done:\n  fund picket max up to ZERO\n  fund picket propellant 2\nidle");
     let mut left = false;
     for _ in 0..6 {
@@ -283,7 +283,7 @@ fn a_variable_at_0_on_an_up_to_line() {
     }
     assert!(left, "past the block");
     let mut g = game(&r);
-    r.apply(&mut g, &Action::SetVariable { name: "ZERO".into(), value: Fx::ZERO }).unwrap();
+    r.apply(&mut g, &Action::SetVariable { name: "ZERO".into(), value: Fx::ZERO.into() }).unwrap();
     g.career.projects.completions.insert(PICKET.into(), 2);
     write(&r, &mut g, "fund picket ZERO up to 2\nfund picket propellant 2");
     for _ in 0..4 {
@@ -296,7 +296,7 @@ fn a_variable_at_0_on_an_up_to_line() {
 fn the_line_reads_writes_and_refuses() {
     let r = rules();
     let mut g = with_act(&r);
-    r.apply(&mut g, &Action::SetVariable { name: "RATE".into(), value: f("3") }).unwrap();
+    r.apply(&mut g, &Action::SetVariable { name: "RATE".into(), value: f("3").into() }).unwrap();
     for text in [
         "fund ai consciousness act helium-3 2",
         "fund ai consciousness act circuit boards max",
@@ -338,7 +338,7 @@ fn the_line_reads_writes_and_refuses() {
     assert_eq!([p.lines[1].warning, p.lines[2].warning], [None, Some(programs::FUND_ONCE)]);
     // The variable's value, and at 0 a stop.
     for (v, want) in [("3", "3"), ("0", "0")] {
-        r.apply(&mut g, &Action::SetVariable { name: "RATE".into(), value: f(v) }).unwrap();
+        r.apply(&mut g, &Action::SetVariable { name: "RATE".into(), value: f(v).into() }).unwrap();
         write(&r, &mut g, "fund picket propellant RATE");
         day(&r, &mut g);
         assert_eq!(rate(&g, PICKET, "propellant"), f(want));
@@ -374,7 +374,7 @@ fn a_project_then_a_resource_is_never_another_project() {
 fn tab_and_all_instructions_offer_a_projects_costs() {
     let r = rules();
     let mut g = with_act(&r);
-    r.apply(&mut g, &Action::SetVariable { name: "RATE".into(), value: f("5") }).unwrap();
+    r.apply(&mut g, &Action::SetVariable { name: "RATE".into(), value: f("5").into() }).unwrap();
     let shown = |text: &str| complete(&r, &g, text, 0).map(|c| c.show);
     for (text, rest) in [
         ("fund ai consciousness act h", "elium-3"),

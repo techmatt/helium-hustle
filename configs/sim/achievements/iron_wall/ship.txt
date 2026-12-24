@@ -2,7 +2,7 @@
 # more (the reading opens with Market Awareness; before it, whenever a pad is full), and keeps
 # propellant for the launches: 25 always, up to 70% of the store above RICH credits.
 # A new Data Center's processor starts unassigned: this tab takes it.
-MIN_DEMAND = 40
+@var MIN_DEMAND = 40
 
 assign processors 3 all
 3x load pads

@@ -1,7 +1,7 @@
 # Earner (Program B, one processor): the shipped earner less its Cutters. Sells compute
 # below 3000 credits, but only above ENERGY_FLOOR: each sale's 2 energy otherwise holds
 # energy at 0, the economy never affords a Smelter's 25, so no titanium and no panels.
-ENERGY_FLOOR = 30
+@var ENERGY_FLOOR = 30
 
 if credits < 3000 and energy > ENERGY_FLOOR
   5x sell cloud compute

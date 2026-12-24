@@ -58,7 +58,7 @@ fn block_lines_and_bad_lines_in_braces_are_errors_on_the_load_line() {
         // The variables' bookkeeping never reads inside braces: none there.
         ("load {build solar panel up to RESERVE} into B", "no variables in braces"),
         ("load {BATCH x idle} into B", "no variables in braces"),
-        ("load {SET RESERVE = 3} into B", "no variables in braces"),
+        ("load {RESERVE = 3} into B", "no variables in braces"),
     ] {
         let err = parse_op(line).expect_err(line);
         assert!(err.contains(says), "{line}: {err}");

@@ -52,7 +52,7 @@ Readings and the basic gauges: [programs-readings.md](programs-readings.md) (345
   player has met and keeps its own source (Market Awareness, Threat Forecasting, an open
   panel). **Metaprogramming** (2,000, needs Conditional Logic, shown from Act 2's start beside
   Accelerated Scheduling): the lines that load a program or talent setup, assign processors, set
-  the speed and retire; variables, `SET` and the Variables panel; the startup program, the run
+  the speed and retire; variables and the Variables panel; the startup program, the run
   and timeline numbers and `%`; `focus`, `pick`, `send science`. A saved program loads
   unchanged, its lines running once their research is owned. *Defaults (452, staging questions
   unanswered):* Metaprogramming stays hidden until Conditional Logic is owned; a `load` only locked never pauses the page; `research
@@ -84,8 +84,8 @@ Readings and the basic gauges: [programs-readings.md](programs-readings.md) (345
   never make a program read faster." Readability is critical: one line is lit a day, a
   condition is checked once a day, a pass can only end at a day's end. A command's count is
   days on the line (`3x mine` on two processors: three days, mining twice each). `build`,
-  `buy land`, verbs (`fund` too) and `SET` repeat N times like anything else: an `up to N`
-  line stops at its target mid-day, `SET X = X + 1` on N processors adds N. `if`, `while`
+  `buy land`, verbs (`fund` too) and `X = value` repeat N times like anything else: an `up to N`
+  line stops at its target mid-day, `X = X + 1` on N processors adds N. `if`, `while`
   and `until done:` are checked once and cost the day. Free lines (notes, `continue`, `break`, `breakpoint`, `else`,
   locked and unparsed lines) stay free. Fewer processors working than assigned: one run per
   processor running that day; none, no step. Some runs succeed and some fail: the line does

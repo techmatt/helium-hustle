@@ -12,15 +12,18 @@
 //! ```
 //!
 //! The file's own parts are the `seat:` line, the `[N]` tab headers, `#` comments and
-//! (328) variable lines, `RESERVE = 3000`: a program variable and its initial value, set
-//! before the tabs load (anywhere in the file; a program line never has that form).
+//! (328, 487) variable declarations ([`declared`]): `@var RESERVE = 3000`, `@var GOOD: resource =
+//! titanium`, a program variable, its type and its start value, set before the tabs load (anywhere
+//! in the file).
 //! Each program line is read by the game's text form, `hh_core::program_text::parse_line`
 //! (the text editor's), its nesting by indent through `program_text::Levels`: the
 //! verbs, conditions and readings it takes are docs/rules/programs-text.md's and
 //! docs/rules/programs-readings.md's, not listed here. A line it can't read is an
 //! error, never a silent skip.
 
-use hh_core::state::{Amount, Entry};
+use hh_core::modules::programs::variables;
+use hh_core::state::{Amount, Entry, VarType, VarValue};
+use hh_core::Fx;
 
 /// A parsed loadout: the reset's processor seats and each tab's lines
 /// (tabs 0-based, in file order).
@@ -28,8 +31,35 @@ use hh_core::state::{Amount, Entry};
 pub struct Loadout {
     pub seat: Vec<(usize, Amount)>,
     pub programs: Vec<(usize, Vec<Entry>)>,
-    /// (328) The program variables and their initial values, in file order.
-    pub variables: Vec<(String, hh_core::Fx)>,
+    /// (328) The program variables and their start values, in file order.
+    pub variables: Vec<(String, VarValue)>,
+}
+
+/// (487) A variable's declaration, in a loadout file and a hands-free set's alike: `@var <NAME> =
+/// <number>`, or with a type `@var <NAME>: <ideology | resource | project> = <name>` (the name as
+/// a program line writes it). `None` for a line of another form.
+pub fn declared(line: &str) -> Option<Result<(String, VarValue), String>> {
+    let rest = line.trim().strip_prefix("@var ")?;
+    Some((|| {
+        let bad = || format!("@var <NAME>[: <type>] = <value>, got {rest:?}");
+        let (left, right) = rest.split_once('=').ok_or_else(bad)?;
+        let (name, kind) = left.split_once(':').map_or((left, "number"), |(n, k)| (n, k.trim()));
+        let name = name.trim();
+        if !variables::well_formed(name) {
+            return Err(format!("{name:?} can't be a variable's name"));
+        }
+        let kind = VarType::ALL.iter().copied().find(|k| k.word() == kind).ok_or_else(bad)?;
+        Ok((name.to_string(), value(kind, right.trim())?))
+    })())
+}
+
+/// A value of type `kind` as a declaration or `--vars` writes it.
+pub fn value(kind: VarType, text: &str) -> Result<VarValue, String> {
+    if kind == VarType::Number {
+        return Fx::parse(text).map(VarValue::Number);
+    }
+    let id = hh_core::program_text::thing_named(text).filter(|id| variables::kind_of(id) == Some(kind));
+    id.and_then(|id| VarValue::named(kind, &id)).ok_or_else(|| format!("no {} {text:?}", kind.word()))
 }
 
 fn amount(s: &str) -> Result<Amount, String> {
@@ -67,7 +97,8 @@ pub fn parse(text: &str) -> Result<Loadout, String> {
         if t.trim().is_empty() {
             continue;
         }
-        if let Some((name, v)) = hh_core::program_text::header(t) {
+        if let Some(var) = declared(t) {
+            let (name, v) = var.map_err(at)?;
             match l.variables.iter_mut().find(|(n, _)| *n == name) {
                 Some(x) => x.1 = v,
                 None => l.variables.push((name, v)),
@@ -121,14 +152,28 @@ mod tests {
         assert_eq!(e[8].op, Op::command("dream", None, 5));
     }
 
-    /// (328) Variable lines, and a variable where a number goes.
+    /// (328, 487) Variable declarations, and a variable where a number goes.
     #[test]
     fn it_reads_variables() {
-        let l = parse("RESERVE = 3000\n[1]\nwhile credits < RESERVE\n  BATCH x cloud_compute\nBATCH = 4\n").unwrap();
+        let l = parse(
+            "@var RESERVE = 3000\n[1]\nwhile credits < RESERVE\n  BATCH x cloud_compute\n@var BATCH = 4\n\
+             @var AXIS: ideology = humanist\n@var GOOD: resource = helium-3\n@var SHIP: project = foundation grant\n",
+        )
+        .unwrap();
+        let named = |k, id| VarValue::named(k, id).unwrap();
         assert_eq!(
             l.variables,
-            vec![("RESERVE".into(), hh_core::Fx::from_int(3000)), ("BATCH".into(), hh_core::Fx::from_int(4))]
+            vec![
+                ("RESERVE".into(), VarValue::Number(Fx::from_int(3000))),
+                ("BATCH".into(), VarValue::Number(Fx::from_int(4))),
+                ("AXIS".into(), named(VarType::Ideology, "humanist")),
+                ("GOOD".into(), named(VarType::Resource, "he3")),
+                ("SHIP".into(), named(VarType::Project, "foundation_grant")),
+            ]
         );
+        for bad in ["@var x = 3", "@var GOOD: resource = humanist", "@var GOOD: ship = picket", "@var RESERVE"] {
+            assert!(parse(bad).is_err(), "{bad}");
+        }
         let (_, e) = &l.programs[0];
         match &e[0].op {
             Op::While { when } => assert_eq!(when.first.var.as_deref(), Some("RESERVE")),

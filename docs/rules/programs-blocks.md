@@ -122,7 +122,7 @@ line without a goal.
   false `while` neither way, and *(default, 456)* one that holds by its body's goals. *(Default,
   463)* a `continue` or `break` it would meet ends the reading there, to its loop's end.
 - **The run and timeline numbers** never turn during a run, so what a condition on them alone skips
-  counts neither way (compared with a variable too, though a `SET` may change that). Joined to another reading by `and`, its lines count only where the number's
+  counts neither way (compared with a variable too, though a line may change that). Joined to another reading by `and`, its lines count only where the number's
   part holds, the other alone being false; by `or` *(default, 456)* they count, as the other
   part may yet come true.
 - **Locked lines** count neither way, a locked block with its body. Reading the goals costs no

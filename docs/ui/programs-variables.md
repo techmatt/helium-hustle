@@ -1,6 +1,6 @@
 # The Variables panel
 
-The Programs view's panel for program variables (328). Rules:
+The Programs view's panel for program variables (328; types: 487). Rules:
 [rules/programs-variables.md](../rules/programs-variables.md); ruling:
 [rulings/programs-panels.md](../rulings/programs-panels.md), *Variables*.
 
@@ -20,28 +20,35 @@ variable. Its title is the `Variables` term, whose help card is `term_help.varia
 One row for each variable, in name order (the view's `variables`):
 
 - the **name**;
-- **start**: the initial value, an editable field. Leaving it or pressing Enter sends
+- **type**: a dropdown of the view's `variable_types` (a type with nothing to hold yet is
+  disabled). A pick sends `set_variable_type`, which resets the start value; the engine refuses it
+  while a line names the variable, and the notice line says which;
+- **start**: for a number, an editable field. Leaving it or pressing Enter sends
   `set_variable`, which sets the current value too. A typed number goes as a decimal
   (`.5` as 0.5, `1e3` as 1000, rounded to 6 places: `decimalOf`, 329); text that isn't
-  a number is ignored;
-- **now**: the current value, live as the programs' `SET` lines change it, in bold while it
-  differs from the initial value;
-- **×**: `remove_variable`. The engine refuses it while a line names the variable, and the
-  notice line says which.
+  a number is ignored. For any other type, a dropdown of that type's `choices`;
+- **now**: the current value, live as the programs' lines change it, in bold while it
+  differs from the start value; a name as the game writes it ("Helium-3");
+- **×**: `remove_variable`, refused as a type change is.
 
-Below the rows, while the table has room (`variable_max`), there is a name field (typed in
-capitals) and a value field with **Add**. The engine refuses a name it can't take, and the
-notice line says why. The panel holds no rules.
+Below the rows, while the table has room (`variable_max`) and variables are open, there is a name
+field (typed in capitals), a type dropdown (Number at first) and the start value, a field or a
+dropdown as in a row, with **Add**. This is the only place a variable is made. The engine refuses a
+name it can't take, and the notice line says why. The panel holds no rules.
+
+After an add or a type change the page reads every program's red lines again
+(`TextEditor.tsx`, `rereadPrograms`): a line that waited for the variable becomes an instruction at
+once, in an open Text draft too, its text and any edits not applied yet left as they were.
 
 ## The modes
 
-- **Text** (`TextEditor.tsx`). The draft opens with a header line for each variable its
-  lines name (`RESERVE = 3000`, from `program_text_with`). On Apply, a header line whose value
-  differs from the table is sent as `set_variable` before the lines. A header line's gutter
-  dot is a note's. An untouched draft follows a changed table.
+- **Text** (`TextEditor.tsx`). A line naming a variable is text like any other. One that fails on
+  its variable's value says why in the notes beside it ("failed: Energy is not a traded good").
 - **Blocks** (`ProgramLines.tsx`). An `if` or `while` row is edited as any: its reading
-  dropdown lists the variables after the built-in readings, and its value and `%` boxes
-  take a variable's name ([programs.md](programs.md), *Mode and conditions*). Any other
-  line that names a variable, including a `SET` line, shows read-only as its text (the
-  view's per-line `texts`) with "(edit in Text)". It can still be dragged, indented or
+  dropdown lists the variables after the built-in readings, with the readings of what each holds, and its value and `%` boxes
+  take a number variable's name ([programs.md](programs.md), *Mode and conditions*). A variable that holds
+  a name compares with one from a dropdown (its type's names, then the other variables of its
+  type), by `=`; a resource variable by its stock too (the comparison list's `= name` switches). Any other
+  line that names a variable, an `X = value` line included, shows read-only as its text (the
+  view's per-line `texts`) with "(edit in Text)", and why it failed after it. It can still be dragged, indented or
   removed like any row.

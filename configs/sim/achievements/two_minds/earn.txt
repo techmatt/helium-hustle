@@ -3,9 +3,9 @@
 # hypervisor's second talent); Insight is kept between a timeline's runs, so this passes at
 # once afterwards. Compute is sold only above ENERGY_FLOOR: at 0 energy nothing can be built.
 # Artificial Cognition (timeline 1) only from spare credits.
-ENERGY_FLOOR = 30
-RICH = 8000
-BOOT = 1500
+@var ENERGY_FLOOR = 30
+@var RICH = 8000
+@var BOOT = 1500
 
 while insight < BOOT
   if credits < 400

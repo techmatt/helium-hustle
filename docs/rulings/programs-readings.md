@@ -42,7 +42,7 @@ The readings as implemented: [rules/programs-readings.md](../rules/programs-read
   error naming `complete`; N may be a variable. They open with Conditional Logic; an item or project
   not shown yet reads as not researched or not complete and doesn't lock the line. Names are the
   shown names. Skipped goals get no new rule, and there is no `if not done` (Matt decided against
-  it). `SET X = <project> completed` works; the yes-or-no two are refused on a `SET` line (amendment
+  it). `X = <project> completed` works; the yes-or-no two are refused on an `X = value` line (amendment
   #17491). *(defaults, 472)* The lists offer what the research and fund pickers do, and what is done;
   Research and Projects are the last titles before Variables; an inserted `while` takes the `not` form.
 - **Group titles in the reading list (Matt, Dec 20; 431).** Every surface that lists readings

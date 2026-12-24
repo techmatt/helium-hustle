@@ -282,7 +282,7 @@ export type Reading =
   /** (328) A program variable's current value. */
   | { kind: 'variable'; name: string };
 
-/** `<reading> <cmp> <value>`: the right side is always a number. */
+/** `<reading> <cmp> <value>`: the right side is a number, or (487) a name. */
 export interface Clause {
   reading: Reading;
   cmp: Cmp;
@@ -291,13 +291,17 @@ export interface Clause {
   modulo?: number | null;
   /** (328) A variable standing for `modulo`. */
   modulo_var?: string | null;
-  /** (328) A program variable standing for `value` (then 0). */
+  /** (328) A program variable standing for `value` (then 0). (487) Beside a variable that holds a
+   * name, one of its type. */
   var?: string | null;
+  /** (487) The id of the ideology, resource or project a variable is compared with, by `eq`
+   * alone (`value` is then 0). */
+  name?: string | null;
 }
 
-/** (328) What a `SET` line gives its variable: a number, a reading's value now, or itself
- * plus or minus a number. */
-export type SetValue = { number: Fx } | { reading: Reading } | { add: Fx } | { sub: Fx };
+/** (328) What an `X = value` line gives its variable: a number, a reading's value now, itself
+ * plus or minus a number, or (487) an ideology's or project's id (a resource is its reading). */
+export type SetValue = { number: Fx } | { reading: Reading } | { add: Fx } | { sub: Fx } | { name: string };
 
 /** The verbs of an `act` line (hh-core `state::Verb`). */
 export type Verb =
@@ -380,7 +384,7 @@ export type Op =
   | { op: 'note'; text: string }
   /** A text-editor line that doesn't parse, kept as typed until fixed: free, never runs. */
   | { op: 'unparsed'; text: string }
-  /** (328) `SET <VARIABLE> = ...`: a step; sets a program variable. */
+  /** (328) `<VARIABLE> = ...`: a step; sets a program variable. */
   | { op: 'set'; variable: string; value: SetValue };
 
 /** The program tab a line names: its slot (0-based) or (442) `this`, the tab the line runs in. */
@@ -391,11 +395,28 @@ export type Tab = number | 'this';
  * variable standing for its own number (a count, `up to`, a verb's amount). */
 export type Entry = Op & { depth?: number; var?: string | null };
 
-/** (328) A program variable (the Variables panel): its initial and current value. */
+/** (487) A program variable's type (hh-core `state::VarType`). */
+export type VariableKind = 'number' | 'ideology' | 'resource' | 'project';
+
+/** (487) A variable's value: a number, or a name's id under its type. */
+export type VariableValue = Fx | { ideology: string } | { resource: string } | { project: string };
+
+/** (328) A program variable (the Variables panel): (487) its type, its start and current value,
+ * and both as the game writes them when they are names. */
 export interface VariableView {
   name: string;
-  initial: Fx;
-  current: Fx;
+  kind: VariableKind;
+  start: VariableValue;
+  current: VariableValue;
+  start_name: string | null;
+  current_name: string | null;
+}
+
+/** (487) A type a variable may have, and the names one of it may hold (none: a number). */
+export interface VariableTypeView {
+  kind: VariableKind;
+  label: string;
+  choices: { value: string; label: string }[];
 }
 
 export type LineOutcome = 'ran' | 'skipped' | 'failed' | 'true' | 'false' | 'jumped' | 'done';
@@ -423,9 +444,19 @@ export interface ResultView {
   at_cap?: boolean;
 }
 
+/** A clause's reading now, and whether the clause holds. */
+export interface ClauseView {
+  value: Fx | null;
+  holds: boolean;
+  name?: string;
+  why?: string;
+}
+
 export interface ConditionView {
   holds: boolean;
-  clauses: { value: Fx | null; holds: boolean }[];
+  /** (487) `name`: what the variable of a comparison of names holds now; `why`: why a variable's
+   * value can't be read there (the demand of a good that isn't traded). */
+  clauses: ClauseView[];
 }
 
 /** A reading a condition may use now, with its display label and value. */
@@ -448,8 +479,8 @@ export interface ReadingView {
 export interface Loadout {
   name: string;
   entries: Entry[];
-  /** (328) The initial values of the variables its lines name. */
-  variables?: Record<string, Fx>;
+  /** (328) The start values of the variables its lines name, (487) and so their types. */
+  variables?: Record<string, VariableValue>;
 }
 
 export interface ProgramView {
@@ -544,7 +575,7 @@ export interface LinesRun {
 }
 
 /** A text line's status from the engine's parse of the text editor's draft. */
-export type TextLineStatus = 'ok' | 'amber' | 'red' | 'note' | 'blank' | 'header';
+export type TextLineStatus = 'ok' | 'amber' | 'red' | 'note' | 'blank';
 
 /** `parse_program_text`: the draft's entries (a red line as `unparsed`, so they are always
  * a valid `set_program`) and one item per text line; `entry` indexes `entries`. */
@@ -553,8 +584,6 @@ export interface ParsedText {
   /** `requires` (401): an amber line's thing's own wait, its name token's card's Locked line.
    * `warning` (466): what to warn of on a line that reads and runs. */
   lines: { entry: number | null; status: TextLineStatus; reason: string | null; requires: string | null; warning: string | null }[];
-  /** (328) The header lines' variables (`RESERVE = 3000`) and their initial values. */
-  variables: [string, Fx][];
 }
 
 /** (387) One colored span of a program text line (`program_highlight::Token`), in the line's
@@ -1694,6 +1723,8 @@ export interface View {
   max_program_lines: number;
   /** (328) The program variables, by name, and whether they are open (the panel shows). */
   variables: VariableView[];
+  /** (487) The types a new variable may have; empty until variables are open. */
+  variable_types: VariableTypeView[];
   variables_open: boolean;
   variable_max: number;
   variable_name_max: number;
@@ -1872,10 +1903,6 @@ export const engine = {
   replay: (record: unknown): Replayed => JSON.parse(wasm.replay(JSON.stringify(record))),
   /** A program's lines as the text editor's text (display names, 2-space indent, `# ` notes). */
   programText: (entries: Entry[]): string => wasm.program_text(JSON.stringify(entries)),
-  /** (328) The same with the header lines of the variables its lines name (`RESERVE = 3000`),
-   * from `variables` (the view's table): the Text mode's and export's form. */
-  programTextWith: (entries: Entry[], variables: VariableView[]): string =>
-    wasm.program_text_with(JSON.stringify(entries), JSON.stringify(Object.fromEntries(variables.map((x) => [x.name, x.initial])))),
   /** (387) The Text mode's colors: each line of `text` as its colored spans. */
   programTokens: (text: string): CodeToken[][] => JSON.parse(wasm.program_tokens(text)),
   /** Parses the text editor's text against the state (for what is unlocked this run).

@@ -13,11 +13,11 @@
 # full rate it takes what the launches need. The Carrier opens with Carrier-class (Society's
 # row 3, reached about 2175 by Society's own growth); one is done about the arrival, some 110
 # more fleet strength.
-RANK = 3
-CLIMBED = 0
-ENERGY_FLOOR = 30
-RICH = 8000
-BOOT = 1500
+@var RANK = 3
+@var CLIMBED = 0
+@var ENERGY_FLOOR = 30
+@var RICH = 8000
+@var BOOT = 1500
 
 while insight < BOOT
   if credits < 400
@@ -30,7 +30,7 @@ while OPENED = 0
 if credits < 3000 and energy > ENERGY_FLOOR
   5x sell cloud compute
 if timeline = 1
-  SET CLIMBED = 1
+  CLIMBED = 1
   if credits > 3000
     fund artificial_cognition max
   else
@@ -38,7 +38,7 @@ if timeline = 1
 else
   research geopolitical_intelligence
   if geopolitical_intelligence researched
-    SET CLIMBED = 1
+    CLIMBED = 1
   if nationalist rank < RANK and credits > 1000
     10x fund nationalists
 if credits > RICH

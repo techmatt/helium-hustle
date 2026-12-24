@@ -8,9 +8,9 @@
 # needs 1000 circuits and 1000 He-3, gets the rest of the run to fill.
 # It gets its processors at the opening's end, from the economy.
 # Below CASH_FLOOR the credits go to the growing base first.
-CASH_FLOOR = 1500
+@var CASH_FLOOR = 1500
 # Days on a Fund line before the next check; each day it funds once per processor here.
-BATCH = 10
+@var BATCH = 10
 # Past rank 6 an axis stops being funded (one rank of margin over the bar's 5), which
 # leaves energy and credits for the projects.
 if credits > CASH_FLOOR

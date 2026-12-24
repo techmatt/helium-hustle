@@ -7,14 +7,14 @@
 # 2150 the entry is closed, so the rest goes toward Twin Capstones (two tracks' last rows,
 # 1,000,000 each): Industry from AFTER_FROM, then Aerospace from SPACE_AGAIN_FROM. The windows suit a later timeline (from 2100; timeline 1
 # starts in 2120 and opens Fringe only in 2140).
-SOCIETY_FROM = 2122
-INDUSTRY_FROM = 2136
-SPACE_FROM = 2141
-AFTER_FROM = 2151
-SPACE_AGAIN_FROM = 2173
-INSTITUTE_FROM = 1000
-INSTITUTE_RATE = 5
-INSTITUTE_FUNNEL = 1800
+@var SOCIETY_FROM = 2122
+@var INDUSTRY_FROM = 2136
+@var SPACE_FROM = 2141
+@var AFTER_FROM = 2151
+@var SPACE_AGAIN_FROM = 2173
+@var INSTITUTE_FROM = 1000
+@var INSTITUTE_RATE = 5
+@var INSTITUTE_FUNNEL = 1800
 
 load pads he3
 launch pads he3
@@ -28,7 +28,7 @@ if launch_pad owned > 0 and propellant < 20
 # Daydreaming needed and the run, without Dreams, ended at ~2,100 days instead of ~4,800.
 pick fringe_institute_charter
 if run number = 2 and timeline > 1
-  SET FUNNEL_FROM = INSTITUTE_FUNNEL
+  FUNNEL_FROM = INSTITUTE_FUNNEL
   if run day > INSTITUTE_FROM
     fund fringe_institute INSTITUTE_RATE
 if year < SOCIETY_FROM

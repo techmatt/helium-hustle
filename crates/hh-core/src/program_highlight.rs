@@ -6,7 +6,7 @@
 //!
 //! Kinds: `control` (`if`, `else`, `while`, `until done:`, `continue`, `break`, `breakpoint`, a condition's `and` / `or`),
 //! `verb` (a line's leading verb or command: `build`, `fund`, `sell cloud compute`),
-//! `thing` (a building, research, project, resource, Earth Tech track or part by name or id,
+//! `thing` (a building, research, project, resource, ideology, Earth Tech track or part by name or id,
 //! a shape's `<slot>`, 442's `this` where a line names a tab; a resource's carries its id for its own color), `number` (`3000`,
 //! `20%`, `4x`, a shape's `N`), `variable` (an ALL-CAPS name a variable may take) and
 //! `comment` (a `#` line). Anything else (`up to`, `>=`, a quoted saved program) is plain.
@@ -30,7 +30,7 @@ pub struct Token {
 }
 
 /// The verbs a line can start with, beside the commands' names (`program_text::parse_plain`).
-const VERBS: [&str; 19] = [
+const VERBS: [&str; 18] = [
     "build",
     "buy land",
     "launch",
@@ -50,7 +50,6 @@ const VERBS: [&str; 19] = [
     "fund",
     // 393: the list's one entry for the Overclock commands, `overclock <mining | factories>`.
     "overclock",
-    "set",
 ];
 
 /// The block lines' words (`until done:` with or without its colon; 438: `else if` as one)
@@ -104,6 +103,9 @@ fn vocab() -> Vocab {
     }
     for x in &c.earth_tech_tracks {
         add(&x.id, &x.name, false);
+    }
+    for x in crate::content::AXES {
+        add(x, &format!("{x}s"), false);
     }
     for (id, name) in crate::program_text::parts() {
         add(id, name, false);

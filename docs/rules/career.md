@@ -93,7 +93,7 @@ retirement brings the AI back online at once, nothing decays and the calendar ho
 10. Empty programs, one processor on Program A (`start_processors`) and the rest free
     (436, [programs.md](programs.md)), in every new run: a retirement by hand, forced or by
     a program's `retire`, a fall, a won timeline, Act 2's first run. The program variables
-    start from their initial values (328).
+    start from their start values (328).
 11. Fresh markets: a new swing each, every demand level at rest ([demand.md](demand.md)), no
     speculators, no credits counted and a full countdown to the first wave
     ([speculators.md](speculators.md)).

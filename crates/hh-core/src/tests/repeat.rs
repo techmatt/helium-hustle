@@ -142,24 +142,25 @@ fn an_up_to_line_stops_at_its_target_mid_day() {
     assert_eq!(result(&r, &g, 0).kind, K::Success);
 }
 
-/// `SET X = X + 1` on three processors adds 3; a `while` is checked once a day.
+/// `X = X + 1` on three processors adds 3; a `while` is checked once a day.
 #[test]
 fn set_repeats_and_a_condition_is_checked_once() {
     let r = rules();
+    use crate::modules::programs::variables;
     let mut g = game(&r, 3);
     super::open_meta(&mut g);
-    r.apply(&mut g, &Action::SetVariable { name: "XX".into(), value: Fx::ZERO }).unwrap();
+    r.apply(&mut g, &Action::SetVariable { name: "XX".into(), value: Fx::ZERO.into() }).unwrap();
     let small =
         Condition { first: Clause::new(Reading::Variable { name: "XX".into() }, Cmp::Lt, f("100")), rest: None };
     let add = Entry::new(Op::Set { var: "XX".into(), value: SetValue::Add(Fx::ONE) });
     put(&r, &mut g, vec![Entry::new(Op::While { when: small }), add.indent()]).unwrap();
     r.advance(&mut g, 1);
     assert_eq!(g.run.today.steps[&0].taken, 1, "the while: one check, the day");
-    assert_eq!(g.run.variables.get("XX").copied().unwrap_or_default(), Fx::ZERO);
+    assert_eq!(variables::value(&g, "XX"), Fx::ZERO);
     r.advance(&mut g, 1);
-    assert_eq!(g.run.variables["XX"], f("3"));
+    assert_eq!(variables::value(&g, "XX"), f("3"));
     r.advance(&mut g, 1);
-    assert_eq!(g.run.variables["XX"], f("6"), "round the body: the SET line again");
+    assert_eq!(variables::value(&g, "XX"), f("6"), "round the body: the line again");
 }
 
 /// A verb with a goal acts once and is then done: the day's runs end there, a success, with

@@ -3,7 +3,7 @@
 One hands-free program set per achievement entry a program can target: saved programs that
 play a career on their own from Act 2 (the benchmark: [docs/handsfree.md](../../../docs/handsfree.md)).
 They are examples to read: each file opens with what it does and why, and program variables
-(`NAME = value` header lines) name the numbers a set shares between tabs or is tuned on.
+(`@var NAME = value` lines) name the numbers a set shares between tabs or is tuned on.
 `full_roster`, `iron_wall`, `lean_fleet` and `two_minds` are built on the benchmark set
 (`configs/sim/handsfree/`), with its opening and three-pad economy; the others on an older,
 one-pad version of it. Each changes what its entry needs.

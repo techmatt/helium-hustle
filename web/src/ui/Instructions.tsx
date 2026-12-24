@@ -122,6 +122,7 @@ export function InstructionPanel({ s, text, cursor, insert }: { s: Store; text: 
  * shape's own card, what its verb does whatever it names; 424: the entries that name no
  * card-bearing thing too). The text is the panels row `programs.<id>_help`. */
 const HELP_CARDS: Record<string, { title: string; text: string }> = {
+  assign: { title: 'Change a variable', text: 'programs.assign_help' },
   until_done: { title: 'Until done', text: 'programs.until_done_help' },
   continue: { title: 'Continue', text: 'programs.continue_help' },
   break: { title: 'Break', text: 'programs.break_help' },

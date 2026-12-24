@@ -131,8 +131,8 @@ Act 1's end wakes any player. Looks are sparse past `hand_gap`, where the author
 
 **The hands-off player** (`handsoff.rs`): its programs are data,
 `configs/sim/handsoff_loadout.txt` (the form: `agents/loadout.rs`; its tabs: the file's
-header; 328: `NAME = 3000` header lines give program variables, set before the tabs, and a
-`var_<name>=N` knob overrides one for a loadout search), replaced when the rules or the best
+header; 328: `@var NAME = 3000` lines declare program variables, set before the tabs, and a
+`var_<name>=N` knob overrides a number for a loadout search), replaced when the rules or the best
 loadout change (then re-pin `HANDSOFF_PIN`).
 Each reset it loads the tabs through the library and seats processors by its `seat` line.
 Until `if` opens it buys Programming and Conditional Logic (the research that opens it) once it

@@ -4,8 +4,8 @@
 # it met wave 1). The benchmark's tabs (configs/sim/handsfree/) but for the earner's ships:
 # the benchmark's Carrier and spare Cutters win sooner with a fleet over the bar. The startup
 # mark reloads this into Program A at every run's start.
-SPACE_TIMELINE = 3
-SPACE_RUN = 6
+@var SPACE_TIMELINE = 3
+@var SPACE_RUN = 6
 
 @cortex logic-root, logistics-head, serenity-cap, vigilance-nationalist, rhetoric-income, rhetoric-prices, logistics-steady, vigilance-titanium, vigilance-concern, logistics-gather, logistics-power#0, rhetoric-cloud, rhetoric-fund, rhetoric-ranks#1, logic-research, logic-rational, logic-science, serenity-humanist
 @include opening

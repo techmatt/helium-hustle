@@ -11,11 +11,11 @@
 # Earth's yards build warships), which Geopolitical Intelligence opens each run. CLIMBED tells
 # the economy its other research may start.
 # A project's rate lasts until it is set again, so every rate has an `else` that stops it.
-RANK = 3
-CLIMBED = 0
-ENERGY_FLOOR = 30
-RICH = 8000
-BOOT = 1500
+@var RANK = 3
+@var CLIMBED = 0
+@var ENERGY_FLOOR = 30
+@var RICH = 8000
+@var BOOT = 1500
 
 while insight < BOOT
   if credits < 400
@@ -28,7 +28,7 @@ while OPENED = 0
 if credits < 3000 and energy > ENERGY_FLOOR
   5x sell cloud compute
 if timeline = 1
-  SET CLIMBED = 1
+  CLIMBED = 1
   if credits > 3000
     fund artificial_cognition max
   else
@@ -36,7 +36,7 @@ if timeline = 1
 else
   research geopolitical_intelligence
   if geopolitical_intelligence researched
-    SET CLIMBED = 1
+    CLIMBED = 1
   if nationalist rank < RANK and credits > 1000
     10x fund nationalists
 if credits > RICH

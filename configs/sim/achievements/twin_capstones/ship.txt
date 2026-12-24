@@ -4,7 +4,7 @@
 # Aerospace. The set is Broad Front's (same economy and earner) with its steering cut to two
 # windows; the capstones land in the timeline's last run, around 2199, so this is a
 # timeline-2-or-later entry (timeline 1 starts in 2120).
-SWITCH_YEAR = 2150
+@var SWITCH_YEAR = 2150
 
 load pads he3
 launch pads he3

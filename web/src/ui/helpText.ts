@@ -4,6 +4,7 @@
 
 import { engine, type Opened } from '../engine';
 import type { PanelTextRow } from '../panelText';
+import { isVariable } from './programEdit';
 
 let rows: Map<string, string> | null = null;
 
@@ -75,6 +76,8 @@ export function cardLockedLine(e: { op: string; verb?: string }, locked: string 
 export function lineThing(e: { op: string; building?: string; verb?: string; target?: string | null }, earthTech: boolean): { kind: ThingKind; id: string } | null {
   if (e.op === 'build' && e.building) return { kind: 'building', id: e.building };
   if (e.op === 'act' && e.verb === 'research' && e.target && e.target !== 'cheapest') return { kind: 'research', id: e.target };
+  // 487: what a variable names is the engine's to say.
+  if (e.op === 'act' && e.verb === 'fund' && isVariable(e.target)) return null;
   if (e.op === 'act' && e.verb === 'fund' && e.target) return { kind: 'project', id: e.target };
   if (earthTech && e.op === 'act' && e.verb === 'focus' && e.target) return { kind: 'track', id: e.target };
   if (earthTech && e.op === 'act' && e.verb === 'pick' && e.target) return { kind: 'part', id: e.target };

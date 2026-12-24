@@ -35,7 +35,7 @@ The lines as implemented: [rules/programs-verbs.md](../rules/programs-verbs.md).
   Otherwise a Library load: the unsaved-work guard (395/398), done when the tab already holds
   those lines; no Library source, labeled "Program B (inline)", Ctrl+S to Save-as (402).
   Blocks: the Load row's program picker gains "code…", a text box. *Defaults (410):* no
-  notes, nested braces or variables (a `SET` too) inside, nor more lines than a program
+  notes, nested braces or variables (an `X = value` line too) inside, nor more lines than a program
   holds; empty braces an error; stored as each line's text joined by `; ` (verb `load_inline`); the mark
   kept through edits ("(inline*)"), cleared by a Library load, Save or Save-as; a line done
   because the tab holds its lines marks the tab inline unless its source holds them; the

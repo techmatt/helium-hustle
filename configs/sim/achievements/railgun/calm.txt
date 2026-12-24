@@ -3,7 +3,7 @@
 # over CALM% of the cap, and fund Humanists (each rank makes every Dream stronger) with the
 # spare steps. A tab of its own, as a `while` with a still-locked body (Dream before its
 # research) idles its tab.
-CALM = 10
+@var CALM = 10
 
 while boredom > CALM%
   dream
