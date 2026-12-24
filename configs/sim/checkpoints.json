@@ -6,13 +6,20 @@
       "id": "act2_start",
       "name": "Act 2 start",
       "when": {"run": 2},
-      "overrides": []
+      "overrides": [
+        {"kind": "kept_research", "research": "programming"},
+        {"kind": "kept_research", "research": "conditional_logic"}
+      ]
     },
     {
       "id": "act2_timeline4",
       "name": "Act 2 Timeline 4",
       "when": {"timeline": 4},
-      "overrides": []
+      "overrides": [
+        {"kind": "kept_research", "research": "programming"},
+        {"kind": "kept_research", "research": "conditional_logic"},
+        {"kind": "kept_research", "research": "metaprogramming"}
+      ]
     },
     {
       "id": "telescope_run",

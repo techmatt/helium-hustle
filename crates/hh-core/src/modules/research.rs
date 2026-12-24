@@ -144,6 +144,21 @@ pub fn grant_flags_due(g: &mut GameState) {
     }
 }
 
+/// Owns a career-flag item free, as one bought in an earlier run stands: its flag, and the
+/// career's knowledge of it, nothing on this run (476, `Cheat::KeptResearch`).
+pub fn grant_kept(g: &mut GameState, id: &str) -> Result<(), String> {
+    let item = content().research_item(id).ok_or_else(|| format!("cheat: unknown research {id:?}"))?;
+    let Some(ResearchEffect::CareerFlag { flag, .. }) = &item.effect else {
+        return Err(format!("cheat: {} is not kept for good", item.name));
+    };
+    if !requires_met(g, item) {
+        return Err(format!("cheat: {} needs the research it builds on first", item.name));
+    }
+    g.career.flags.insert(flag.clone());
+    g.career.researched.insert(item.id.clone());
+    Ok(())
+}
+
 /// The talents' factor on an item's every cost: `research_cost_mult`, and for an item
 /// bought in an ended timeline `research_repeat_cost_mult` too.
 pub fn talent_factor(r: &Rules, g: &GameState, item: &Research) -> Fx {

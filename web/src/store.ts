@@ -769,6 +769,14 @@ function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load
     // library, before the copy below replaces it.
     const own = marked === undefined ? -1 : v.library.findIndex((l) => l.name === marked);
     v = keepStartupMark(v, reset, libraryRefused ? null : stored, libraryRefused, own < 0 ? null : own);
+    // 476: a "New game from…" start opens with the marked program in Program A.
+    if (startupDue) {
+      startupDue = false;
+      if (store.startupMark !== null && applyNow({ type: 'load_loadout', loadout: store.startupMark, program: 0 }, v.run, 'load')) {
+        v = engine.view(game.state);
+        save();
+      }
+    }
     const after = JSON.stringify(v.library);
     if (after !== stored) storageSet(LIBRARY_KEY, after);
     // 360: the Talents library likewise.
@@ -991,6 +999,11 @@ function keepStartupMark(v: View, reset: boolean, library: string | null, refuse
   store.startupMark = mark;
   return v;
 }
+
+/** (476, Matt, Dec 23) The game just put in hand is a "New game from…" start (`Save.loadStartup`):
+ * `refresh` loads the marked program into Program A before its first day, as the Library's
+ * Load does, with Metaprogramming or without. Every other load keeps the Program A it holds. */
+let startupDue = false;
 
 /** (435) Unmarks the startup program while it waits for Metaprogramming (the Library's row): with
  * it the row sends `set_startup` instead. */
@@ -1998,6 +2011,8 @@ export function loadSavedCheckpoint(c: SavedCheckpoint): void {
             record: null,
             humanFrom: f.tick,
             checkpoint: { id: f.id, name: f.name, rules_revision: f.rules_revision, config_hash: f.config_hash, tick: f.tick },
+            // 476: Matt's two starts; not Set current quest's checkpoints, nor a developer's.
+            ...(c.named && !c.dev ? { loadStartup: true as const } : {}),
           },
           points: NO_POINTS,
         },
@@ -2370,6 +2385,7 @@ export async function start(): Promise<void> {
       drafted.forEach((p, program) => {
         if (p.draft) applyNow({ type: 'set_program_draft', program, draft: false }, head().career.run_number, 'load');
       });
+      startupDue = s.loadStartup === true;
       refresh(true);
       // 399: a game just loaded from a Menu save takes its mark now, after the libraries
       // were laid over it (`refresh`), so an unplayed copy is known as one.

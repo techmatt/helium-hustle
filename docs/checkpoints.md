@@ -23,6 +23,7 @@ natively, with a save written:
   developer switch (`?dev` in the page's URL, `web/src/dev.ts`). Matt's two (372):
   - `act2_start` ("Act 2 start", `when: {run: 2}`): right after the Telescope retires Act 1,
     at timeline 1's start (the same moment as 2.1's quest checkpoint).
+    It owns Programming and Conditional Logic; Metaprogramming is left to buy.
   - `act2_timeline4` ("Act 2 Timeline 4", `when: {timeline: 4}`): the first moment of
     timeline 4, the career played on through three timelines by the same player (the strong
     tier committed to the Nationalist is this spec, `agents::strong`); due only if no timeline
@@ -62,7 +63,7 @@ plays seeds in turn and names the first that fits, to set as `seed` in
 **Rebuilt automatically (Matt, 2026-12-03; 221).** One made on another rules revision,
 config, player spec, player code or content is *stale* (`checkpoints::stale`), and so are all when the
 spec's seed moves or a named row is missing from the index or its `dev` flipped (372; another
-`when` alone is not noticed: regenerate by hand). The content (457, `content_code`) is hashed
+`when` alone is not noticed: regenerate by hand; other overrides are, 476). The content (457, `content_code`) is hashed
 less its prose (`checkpoints::PROSE_KEYS`), so a text edit rebuilds nothing. The player code (273,
 `player_code` in each file and the index) is a hash over the sources compiled in that decide
 the generalist's play (`checkpoints::PLAYER_SOURCES`: the generalist and its tables, the
@@ -84,6 +85,10 @@ kind of moment is a field on `When` in `crates/hh-sim/src/checkpoints.rs`; a new
 override is a `Cheat`.
 
 ## Playing from one, and the comparison
+
+**The startup program (Matt, Dec 23; 476).** Matt's two starts open with the player's startup
+program in Program A ([programs-verbs.md](rules/programs-verbs.md), *Startup program*): one
+`load_loadout` action, logged after the checkpoint's own. The files hold none.
 
 Loading a checkpoint reloads the page to it, paused, under a new play log
 ([web/README.md](../web/README.md), *Play logs*). The log's header names the checkpoint

@@ -34,6 +34,34 @@ fn the_programming_unlocks_cheat_owns_every_unlock_without_accelerating() {
     assert!(r.view(&g).programming_unlocks_owned);
 }
 
+/// (476) A debug checkpoint's override owns one kept research at a time, in order, for good;
+/// a startup program loads by the Library's Load with Metaprogramming still to buy, its
+/// line passed over.
+#[test]
+fn a_kept_research_is_owned_for_good_and_metaprogramming_is_left_to_buy() {
+    let r = rules();
+    let mut g = revealed(&r, 7);
+    let kept = |id: &str| Action::Cheat { cheat: Cheat::KeptResearch { research: id.into() } };
+    g.career.flags.remove("programming");
+    assert!(r.apply(&mut g, &kept("conditional_logic")).is_err(), "Programming first");
+    assert!(r.apply(&mut g, &kept("basic_blueprints")).is_err(), "not kept for good");
+    r.apply(&mut g, &kept("programming")).unwrap();
+    r.apply(&mut g, &kept("conditional_logic")).unwrap();
+    let v = r.view(&g);
+    assert!(v.if_open && !v.startup_open && g.cheated && !g.accelerated);
+    let row = |id: &str| v.research.iter().find(|x| x.id == id).map(|x| (x.visible, x.done));
+    assert_eq!(row("metaprogramming"), Some((true, false)), "on sale");
+    let lines = vec![act(Verb::Retire, None, None, None), Entry::command("idle", 1)];
+    g.career.library.push(Loadout { name: "start".into(), entries: lines.clone(), variables: Default::default() });
+    r.apply(&mut g, &Action::LoadLoadout { loadout: 0, program: 0 }).unwrap();
+    assert_eq!(g.run.programs[0].entries, lines);
+    let run = g.career.run_number;
+    r.advance(&mut g, 1);
+    assert_eq!(g.career.run_number, run, "`retire` waits for Metaprogramming");
+    reach_arrival(&r, &mut g);
+    assert!(r.view(&g).if_open, "kept through a fall");
+}
+
 /// The startup program loads into the first tab at every run's start: after a retirement
 /// and after a fall alike; before Metaprogramming none can be marked.
 #[test]

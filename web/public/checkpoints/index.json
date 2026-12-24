@@ -143,7 +143,16 @@
     "id": "act2_start",
     "name": "Act 2 start",
     "named": true,
-    "overrides": [],
+    "overrides": [
+      {
+        "kind": "kept_research",
+        "research": "programming"
+      },
+      {
+        "kind": "kept_research",
+        "research": "conditional_logic"
+      }
+    ],
     "player": "generalist:commit=1",
     "player_code": "24c877751319f0e2",
     "quest": "qexperiments_service",
@@ -189,7 +198,20 @@
     "id": "act2_timeline4",
     "name": "Act 2 Timeline 4",
     "named": true,
-    "overrides": [],
+    "overrides": [
+      {
+        "kind": "kept_research",
+        "research": "programming"
+      },
+      {
+        "kind": "kept_research",
+        "research": "conditional_logic"
+      },
+      {
+        "kind": "kept_research",
+        "research": "metaprogramming"
+      }
+    ],
     "player": "generalist:commit=1",
     "player_code": "24c877751319f0e2",
     "quest": "qsilenced",

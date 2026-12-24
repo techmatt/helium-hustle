@@ -70,6 +70,9 @@ export interface Save {
   /** The saved debug checkpoint this game was started from (src/checkpoints.ts): its log's
    * header names it. `rules_revision`: the revision the checkpoint was made on. */
   checkpoint?: CheckpointRef;
+  /** (476) A "New game from…" start on its way in: the page that opens it loads the startup
+   * program into Program A, and its first save drops this. */
+  loadStartup?: true;
   /** (399) The Menu save this game was loaded from (its row id) and the game's mark once
    * loaded (`mark` empty until the page that loads it sets it): while the game still has
    * that mark it is that save unchanged, and a load leaving it writes no autosave of it

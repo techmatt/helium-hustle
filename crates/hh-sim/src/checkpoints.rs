@@ -411,7 +411,8 @@ pub fn stale(root: &Path) -> Result<Option<String>, String> {
     let player = agents::named(&player).1;
     let code = player_code();
     let made_of = content_code();
-    // The spec's seed and named rows (372): one added, or its `dev` flipped, since they were made.
+    // The spec's seed and named rows (372): one added, or its `dev` or (476) overrides changed,
+    // since they were made.
     let spec: Spec = serde_json::from_str(&crate::files::read(&at(root, SPEC))?).map_err(|e| format!("{SPEC}: {e}"))?;
     let seed = spec.seed.to_string();
     if let Some(c) = index.iter().find(|c| c["seed"].as_str() != Some(seed.as_str())) {
@@ -419,7 +420,8 @@ pub fn stale(root: &Path) -> Result<Option<String>, String> {
     }
     for n in &spec.named {
         let entry = index.iter().find(|c| c["id"].as_str() == Some(n.id.as_str()));
-        if entry.is_none_or(|c| c["dev"].as_bool().unwrap_or(false) != n.dev) {
+        let laid = serde_json::to_value(&n.overrides).expect("overrides serialize");
+        if entry.is_none_or(|c| c["dev"].as_bool().unwrap_or(false) != n.dev || c["overrides"] != laid) {
             return Ok(Some(format!("{}: in {SPEC} but not in the index as written", n.id)));
         }
     }

@@ -110,7 +110,8 @@ So loading a save, a restart point or a "New game from…" start never changes t
 change made in play is copied back at once. The startup mark is the Programs Library's
 too (435): the page keeps the marked slot beside the library and puts it back on every
 game it loads, waiting while the game has no Metaprogramming
-([programs-verbs.md](../rules/programs-verbs.md), *Startup program*).
+([programs-verbs.md](../rules/programs-verbs.md), *Startup program*). A "New game from…"
+start also opens with that program in Program A (476); every other load keeps its own.
 
 ## Speed after retirement
 

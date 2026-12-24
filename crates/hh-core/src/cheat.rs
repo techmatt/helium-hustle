@@ -50,7 +50,8 @@ pub fn accelerates(c: &Cheat) -> bool {
         | Cheat::ProjectCosts { .. }
         | Cheat::EarthTechRow { .. }
         | Cheat::Sandbox { .. }
-        | Cheat::ProgrammingUnlocks => false,
+        | Cheat::ProgrammingUnlocks
+        | Cheat::KeptResearch { .. } => false,
     }
 }
 
@@ -181,6 +182,7 @@ pub fn apply(r: &Rules, g: &mut GameState, c: &Cheat) -> Result<(), String> {
         Cheat::EarthTechRow { upgrade } => crate::modules::earth_tech::grant_row(g, upgrade)?,
         Cheat::Sandbox { on } => g.run.sandbox = *on,
         Cheat::ProgrammingUnlocks => grant_programming(g),
+        Cheat::KeptResearch { research } => crate::modules::research::grant_kept(g, research)?,
     }
     g.cheated = true;
     g.accelerated |= accelerates(c);

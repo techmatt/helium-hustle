@@ -30,7 +30,10 @@ on a redraw whenever Cheats are on and they aren't (a new game, a loaded save, C
 switched on), except while another tab holds the game, a Story replay shows or the autopilot
 plays (then on the next redraw after), so with Cheats on (the browser's default) a game owns them from day 1;
 switching Cheats off takes nothing back.
-Its numbers are debug constants in
+**Kept research** (476, `kept_research {research}`) owns one research kept for good, free, as
+one bought in an earlier run (its career flag, and `researched`; refused on any other research,
+or before the one it builds on): the "New game from…" starts' override, no accelerator.
+The cheats' numbers are debug constants in
 `cheat.rs`, not config. Any cheat sets the
 state's `cheated` mark for good (absent from an honest game's JSON; shown only in the
 debug info); no rule reads it.
