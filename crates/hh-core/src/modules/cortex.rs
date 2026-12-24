@@ -327,17 +327,20 @@ fn talent_of(setup: &CortexSetup, n: &CortexNode) -> Option<String> {
     }
 }
 
-/// Run start (end of `career::new_run`): every active start-of-run talent pays.
-pub fn run_start(g: &mut GameState) {
+/// Run start (end of `career::new_run`): every active start-of-run talent pays; `after` hears
+/// of each held talent.
+pub fn run_start(g: &mut GameState, mut after: impl FnMut(&GameState, &str)) {
     let setup = g.career.cortex.clone();
     for n in &content().cortex.nodes {
         let rank = setup.rank(&n.id);
         if let (true, Some(t)) = (rank > 0, talent_of(&setup, n)) {
             pay(g, &t, rank);
+            after(g, &t);
         }
     }
     for t in &setup.theorems {
         pay(g, t, 1);
+        after(g, t);
     }
 }
 

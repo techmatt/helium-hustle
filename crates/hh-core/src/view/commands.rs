@@ -4,6 +4,7 @@ use std::borrow::Cow;
 
 use super::CommandView;
 use crate::content::{content, CommandEffect};
+use crate::fx::Fx;
 use crate::modules::programs as program_rules;
 use crate::modules::*;
 use crate::rules::Rules;
@@ -25,6 +26,7 @@ pub(super) fn commands(r: &Rules, g: &GameState, skip: bool) -> Vec<CommandView>
                 _ => None,
             };
             let target = verb.and_then(|vb| cmd.name.strip_prefix(vb)).map(str::trim);
+            let pays = super::Shown::new(skip, "pays", || credit_math(r, g, cmd, &produces));
             CommandView {
                 verb,
                 target,
@@ -34,18 +36,92 @@ pub(super) fn commands(r: &Rules, g: &GameState, skip: bool) -> Vec<CommandView>
                 rank_target: crate::modules::ideology::fund_axis(cmd).is_some(),
                 id: &cmd.id,
                 name: &cmd.name,
-                description: command_description(r, g, cmd),
+                description: command_description(r, g, cmd, skip),
                 unlocked: program_rules::unlocked(g, cmd),
                 visible: program_rules::visible(g, cmd),
                 known: program_rules::visible(g, cmd) || g.career.unlocked.commands.contains(&cmd.id),
                 costs,
                 produces,
                 boredom: program_rules::boredom_effect(r, g, cmd),
+                pays,
+                promote_math: super::Shown::new(skip, "promote_math", || promote_math(r, g, cmd)),
                 boredom_math: super::Shown::new(skip, "boredom_math", || dream_math(r, g, cmd)),
                 ideology: cmd.ideology.as_deref(),
             }
         })
         .collect()
+}
+
+/// The credits one run of `cmd` pays, as math (489): its content credits, each factor and
+/// addition `programs::flows` puts on them, then the factor every credit takes.
+fn credit_math(
+    r: &Rules,
+    g: &GameState,
+    cmd: &crate::content::Command,
+    produces: &std::collections::BTreeMap<String, Fx>,
+) -> Option<super::LineMath> {
+    use crate::content::FactorOn;
+    let made = produces.get(economy::CREDITS).copied()?;
+    let mut factors = Vec::new();
+    if let Some(k) = &cmd.scale_modifier {
+        factors.extend(super::stock::key_factors(r, g, &[k]));
+    }
+    let on = |on: FactorOn| {
+        cmd.factors.iter().filter(move |f| f.on == on && f.resource.as_deref() == Some(economy::CREDITS))
+    };
+    for f in on(FactorOn::Output) {
+        factors.extend(super::stock::key_factors(r, g, &[&f.key]));
+    }
+    let mut add = |label: String, value: Fx| {
+        if value > Fx::ZERO {
+            factors.push(super::Factor { label, value, divide: false, add: true });
+        }
+    };
+    for f in on(FactorOn::Extra) {
+        add("Cortex".into(), cortex::bonus(g, &f.key));
+    }
+    add("Earth Tech".into(), earth_tech::command_add(g, &cmd.id, economy::CREDITS));
+    factors.extend(super::stock::credit_factors(r, g));
+    let base = cmd.produces.get(economy::CREDITS).copied().unwrap_or(Fx::ZERO);
+    Some(super::LineMath { base, factors, value: made * income::credit_factor(r, g) })
+}
+
+/// What one Promote of `good` adds to its demand now (489; `demand::promote`): the demand
+/// before and after, on a copy of the market.
+fn promoted(r: &Rules, g: &GameState, good: &str) -> Option<(crate::state::Market, crate::state::Market)> {
+    let was = g.run.markets.get(good)?.clone();
+    Some((was.clone(), demand::promoted(r, g, was)))
+}
+
+/// A Promote's gain in points as math: the level's gain (`promote_gap_share` of its gap to 1),
+/// the talents on it, the market's swing and what the speculators leave, then what the ones it
+/// removes give back or a demand limit takes.
+fn promote_math(r: &Rules, g: &GameState, cmd: &crate::content::Command) -> Option<super::LineMath> {
+    let Some(CommandEffect::Promote { good }) = &cmd.effect else { return None };
+    if !research::reveals_demand(g) {
+        return None;
+    }
+    let (was, now) = promoted(r, g, good)?;
+    let points = |x: Fx| x.mul_int(100);
+    let base = points((Fx::ONE - was.level) * r.p.demand.promote_gap_share);
+    let mut factors = super::stock::key_factors(r, g, &["promote_effectiveness_mult"]);
+    let mut factor = |label: &str, value: Fx, add: bool| {
+        factors.push(super::Factor { label: label.into(), value, divide: false, add });
+    };
+    let kept = speculators::kept(r, was.speculators);
+    factor("market swing", was.swing, false);
+    if kept != Fx::ONE {
+        factor("what the speculators leave", kept, false);
+    }
+    let value = points(now.demand - was.demand);
+    let rest = value - points((now.level - was.level) * was.swing * kept);
+    // A thousandth of a point is the rounding's.
+    if rest > Fx::ONE.mul_ratio(1, 1000) {
+        factor("speculators it removes", rest, true);
+    } else if rest < -Fx::ONE.mul_ratio(1, 1000) {
+        factor("demand's limit", rest, true);
+    }
+    Some(super::LineMath { base, factors, value })
 }
 
 /// Dream's relief as its math (289; `dream::relief`): the base relief, each building adding
@@ -75,19 +151,36 @@ fn dream_math(r: &Rules, g: &GameState, cmd: &crate::content::Command) -> Option
 }
 
 /// A command's description with its numbers filled in: an overclock's `{days}`, its fixed
-/// duration ("4 days", "1 day"); a Fund's `{gain}` and `{loss}` (429, Matt), the config's
-/// `fund_push` and `fund_push × fund_cross_penalty`: what one Fund adds and takes before any
-/// modifier (the Ideologies panel shows each fund's figures as they stand).
-fn command_description(r: &Rules, g: &GameState, cmd: &'static crate::content::Command) -> Cow<'static, str> {
+/// duration ("4 days", "1 day"); a Fund's `{gain}` and `{losses}`, what one run adds and
+/// takes now (489, Matt; the Ideologies panel's figures: `ideology::fund_push`, `fund_taken`);
+/// a Promote's `{gain}`, the points of demand one run adds now. `skip`: the sim players' view
+/// keeps those two templates as they are.
+fn command_description(
+    r: &Rules,
+    g: &GameState,
+    cmd: &'static crate::content::Command,
+    skip: bool,
+) -> Cow<'static, str> {
+    let two = |x: Fx| super::numbers::trimmed(x.round_to(Fx::ONE.mul_ratio(1, 100)));
     match &cmd.effect {
-        Some(CommandEffect::Fund { .. }) => {
-            let p = &r.p.ideology;
-            let (gain, loss) = (p.fund_push, p.fund_push * p.fund_cross_penalty);
-            Cow::Owned(
-                cmd.description
-                    .replace("{gain}", &super::numbers::trimmed(gain))
-                    .replace("{loss}", &super::numbers::trimmed(loss)),
-            )
+        Some(CommandEffect::Fund { axis }) if !skip => {
+            let taken: Vec<(String, String)> = crate::content::AXES
+                .iter()
+                .filter(|a| *a != axis)
+                .map(|a| (super::numbers::capitalize(a), two(ideology::fund_taken(r, g, a))))
+                .collect();
+            let losses = match taken.as_slice() {
+                [(a, x), (b, y)] if x == y => format!("your {a} and {b} scores each fall by {x}"),
+                _ => super::effects::listed(
+                    &taken.iter().map(|(a, x)| format!("your {a} score falls by {x}")).collect::<Vec<_>>(),
+                ),
+            };
+            let gain = two(ideology::fund_push(r, g, axis));
+            Cow::Owned(cmd.description.replace("{gain}", &gain).replace("{losses}", &losses))
+        }
+        Some(CommandEffect::Promote { good }) if !skip => {
+            let gain = promoted(r, g, good).map_or(Fx::ZERO, |(was, now)| (now.demand - was.demand).mul_int(100));
+            Cow::Owned(cmd.description.replace("{gain}", &two(gain)))
         }
         Some(CommandEffect::Overclock { duration, .. }) => {
             let n = program_rules::overclock_days(g, *duration);

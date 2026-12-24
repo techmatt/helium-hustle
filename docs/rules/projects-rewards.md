@@ -36,7 +36,8 @@ at 0), and `n` times each starting building; the two Earth Tech amounts, `focus_
 - (283) `command_costs`: each execution of `command` also costs `costs` while completed,
   added before the command's factors ([commands.md](commands.md)); `sell_excess`: at the
   day's clamp, `resource` past its cap sells for `credits` each, paid as income (the credit
-  factors as any credit, and counting toward the speculators' waves, [economy.md](economy.md)).
+  factors as any credit, in the day's credit rate since 489, and counting toward the speculators' waves,
+  [economy.md](economy.md)); what sold is no overflow.
 - `research_discount`: research bought in an earlier run of this timeline (`career.researched`) costs `mult` of its
   price, only research of `category` (a research row's) when it names one, any when null
   ([research.md](research.md)).

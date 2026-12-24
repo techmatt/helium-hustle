@@ -18,6 +18,16 @@ fn to_projects(run: &Run, resource: &str) -> Fx {
     run.project_excess.values().filter_map(|m| m.get(resource)).fold(Fx::ZERO, |a, &v| a.saturating_add(v))
 }
 
+/// What of `resource`'s excess the completed `sell_excess` projects sold in the run's last day.
+fn sold(g: &GameState, run: &Run, resource: &str) -> Fx {
+    let flows = run.today.flows.get(resource);
+    projects::sell_excess(g)
+        .into_iter()
+        .filter(|(_, res, _)| *res == resource)
+        .filter_map(|(p, _, _)| flows.and_then(|by| by.get(&format!("project:{p}"))))
+        .fold(Fx::ZERO, |a, f| a.saturating_add(f.consumed))
+}
+
 /// Every resource, in content order. `next` is the state a day on (`r.peek(g)`);
 /// its rates read 0 when `same_run` is false (the next day ends this run).
 pub(super) fn resources(r: &Rules, g: &GameState, next: &GameState, same_run: bool) -> Vec<ResourceView> {
@@ -38,6 +48,7 @@ pub(super) fn resources(r: &Rules, g: &GameState, next: &GameState, same_run: bo
             },
             unmet: if same_run { next.run.today.unmet.get(&res.id).copied().unwrap_or(Fx::ZERO) } else { Fx::ZERO },
             to_projects: if same_run { to_projects(&next.run, &res.id) } else { Fx::ZERO },
+            sold: if same_run { sold(next, &next.run, &res.id) } else { Fx::ZERO },
             visible: economy::shown(g, res),
             known: economy::shown(g, res) || g.career.unlocked.resources.contains(&res.id),
         })
@@ -48,9 +59,9 @@ pub(super) fn resources(r: &Rules, g: &GameState, next: &GameState, same_run: bo
 /// the last played day's, as the state holds them. `per_day` is `Run.day_net`, `overflow` and
 /// `unmet` are `Run.today`'s (an action since that day's tick counts in them too) and
 /// `to_projects` is `Run.project_excess`. `change_per_day` is put together from those:
-/// `day_net` plus the unmet demand, less the overflow and the projects' excess. It leaves out
-/// what the day's tick did after the rate was noted other than the cap's cut (an excess
-/// sale's take and credits, an event's grant, a stock below zero lifted to it).
+/// `day_net` plus the unmet demand, less the overflow, the projects' excess and the excess
+/// sold. It leaves out what the day's tick did after the clamp or outside its flows (an
+/// event's grant, a stock below zero lifted to it).
 pub(super) fn resources_played(r: &Rules, g: &GameState) -> Vec<ResourceView> {
     let of = |m: &BTreeMap<String, Fx>, id: &str| m.get(id).copied().unwrap_or(Fx::ZERO);
     content()
@@ -61,6 +72,7 @@ pub(super) fn resources_played(r: &Rules, g: &GameState) -> Vec<ResourceView> {
             let overflow = of(&g.run.today.overflow, &res.id);
             let unmet = of(&g.run.today.unmet, &res.id);
             let to_projects = to_projects(&g.run, &res.id);
+            let sold = sold(g, &g.run, &res.id);
             ResourceView {
                 id: &res.id,
                 name: &res.name,
@@ -68,10 +80,15 @@ pub(super) fn resources_played(r: &Rules, g: &GameState) -> Vec<ResourceView> {
                 cap: economy::cap(r, g, &res.id),
                 per_day,
                 // Saturating: boredom's overflow can sit at `Fx::MAX` (345).
-                change_per_day: per_day.saturating_add(unmet).saturating_sub(overflow).saturating_sub(to_projects),
+                change_per_day: per_day
+                    .saturating_add(unmet)
+                    .saturating_sub(overflow)
+                    .saturating_sub(to_projects)
+                    .saturating_sub(sold),
                 overflow,
                 unmet,
                 to_projects,
+                sold,
                 visible: economy::shown(g, res),
                 known: economy::shown(g, res) || g.career.unlocked.resources.contains(&res.id),
             }
@@ -97,6 +114,17 @@ pub(super) fn key_factors(r: &Rules, g: &GameState, keys: &[&str]) -> Vec<Factor
         .flat_map(|k| crate::modifiers::modifier_sources(r, g, k))
         .map(|(s, value)| Factor { label: s.label(), value, divide: false, add: false })
         .collect()
+}
+
+/// `income::credit_factor` by source: the timeline's credits record, then `credit_income_mult`'s.
+pub(super) fn credit_factors(r: &Rules, g: &GameState) -> Vec<Factor> {
+    let record = timeline::credit_mult(r, g);
+    let mut out = Vec::new();
+    if record != Fx::ONE {
+        out.push(Factor { label: "Credits record".into(), value: record, divide: false, add: false });
+    }
+    out.extend(key_factors(r, g, &["credit_income_mult"]));
+    out
 }
 
 /// A tagged building's axis modifier as a factor, none untagged.
@@ -141,7 +169,12 @@ fn lines(r: &Rules, g: &GameState, b: &'static Building) -> Vec<EffectLine> {
         if fracked != Fx::ONE {
             factors.push(Factor { label: "ATLAS: Lunar fracking".into(), value: fracked, divide: false, add: false });
         }
-        let value = economy::base_output(&adds, b, res, base) * output * economy::resource_factor(r, g, res);
+        let mut value = economy::base_output(&adds, b, res, base) * output * economy::resource_factor(r, g, res);
+        // 489: the credits as paid (`income::produce`).
+        if res == economy::CREDITS {
+            factors.extend(credit_factors(r, g));
+            value = value * income::credit_factor(r, g);
+        }
         line("produces", res, base, factors, value);
     }
     for (res, &base) in &b.upkeep {
@@ -276,6 +309,28 @@ fn lock_reason(g: &GameState, b: &Building) -> Option<String> {
             }
         }
     })
+}
+
+/// The land price's math (`economy::land_price`), as a building's ([`cost_math`]): its base, ×
+/// its step per purchase this run, × `land_cost_mult`, × ATLAS's Land rush.
+pub(super) fn land_math(r: &Rules, g: &GameState) -> LineMath {
+    let bought = g.run.land_bought;
+    let mut factors = Vec::new();
+    if bought > 0 {
+        let step = economy::land_step(r, g);
+        factors.push(Factor {
+            label: format!("×{} per purchase, {bought} bought this run", trimmed(step)),
+            value: step.pow_int(bought as i64).unwrap_or(Fx::MAX),
+            divide: false,
+            add: false,
+        });
+    }
+    factors.extend(key_factors(r, g, &["land_cost_mult"]));
+    let rush = atlas::land_price_factor(g);
+    if rush != Fx::ONE {
+        factors.push(Factor { label: "ATLAS: Land rush".into(), value: rush, divide: false, add: false });
+    }
+    LineMath { base: r.p.economy.land_base_cost, factors, value: economy::land_price(r, g) }
 }
 
 /// Every building, in content order.

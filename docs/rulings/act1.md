@@ -22,8 +22,8 @@ beats, quest line, side quests and unlocks, and its pads.
   1's end the best-run credits record is set to 5,000 (a mediocre run's worth), so timeline
   1's later runs get starting credits from it until it is beaten; later timelines start at
   0. **Moved to Act 2** (from its first run, and later timelines as before): side quests
-  Full Cluster and Friends Everywhere (Act 2 side quests 2.a and 2.b, goals and rewards
-  unchanged), projects Blueprint Archive and Foundation Grant, and the three rank-5
+  Full Cluster and Friends Everywhere (Act 2 side quests 2.a and 2.b; 2.b
+  from timeline 2 since 489), projects Blueprint Archive and Foundation Grant, and the three rank-5
   ideology projects, held together so no axis looks better in Act 1. Act 1 keeps Big
   Launch (1.a), Lunar Cartography, Conditional Logic (a research since 452) and the Telescope; nothing replaces
   what moved. The Telescope's cost is Matt's; he adjusts it from play ([projects.md](projects.md)).
@@ -58,14 +58,15 @@ beats, quest line, side quests and unlocks, and its pads.
   as completions do (goals and rewards' numbers: `content/events.json`). 1.a Big Launch: one
   big launch's pay; launch pads hold more cargo (357, Matt; was a launch-pay bonus). 2.a Full Cluster (Act 2 since 288): research 12
   items in one run (Matt, 2026-11-26); every run starts with some science. 2.b Friends
-  Everywhere (Act 2 since 288): career-best rank 5 on each axis, across runs; ideology
+  Everywhere (Matt, Dec 24; 489): it starts in timeline 2 and asks for rank 5 on each axis in a
+  single timeline, any runs of it; a save that completed it keeps it; ideology
   decays slower in the retirement gap. 1.c Blueprints for Everyone is cut (Matt, 2026-11-27,
   129); its Blueprint Archive stays a global project (placeholder costs, Act 2 since 288):
   while it counts as completed both Blueprints (and Propellant Synthesis, Matt, Dec 20; 417)
   are bought at every run's start (lost at a
   timeline's end, back when re-funded), and every blueprint research ever bought in the
   career is cheaper (its `research_discount`). *Defaults (095, 288):* 2.a counts every item
-  bought this run, the Archive's Blueprints too; 1.a hangs beside 1.5, 2.a and 2.b beside
+  bought this run, the Archive's Blueprints too; 1.a hangs beside 1.5, 2.a beside
   2.1 once Act 2 has begun (flag `act2`).
 - **Staggered unlocks (2026-11-26).** Research groups reveal by this run's triggers, so every
   run unfolds like run 1 (Matt, 117; research.md). Each run's first Research Lab opens

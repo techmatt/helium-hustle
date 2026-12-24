@@ -339,17 +339,62 @@ fn nationalist_rank_adds_concern() {
     let mut g = revealed(&r, 3);
     calendar_to(&r, &mut g, timeline::day_of_year(&r, p.first_year));
     let per_rank = p.concern_per_rank["nationalist"];
-    let base = scouts::concern_per_day(&r, &g, &g.saga.timeline.as_ref().unwrap().swarm);
+    let base = scouts::concern_per_day(&r, &g, &g.saga.timeline.as_ref().unwrap().swarm, false);
     set_rank(&r, &mut g, "nationalist", 3);
-    let ranked = scouts::concern_per_day(&r, &g, &g.saga.timeline.as_ref().unwrap().swarm);
+    let ranked = scouts::concern_per_day(&r, &g, &g.saga.timeline.as_ref().unwrap().swarm, false);
     // × the Society track's lever (270), as every term is.
     assert_eq!(ranked, base + per_rank.mul_int(3) * crate::modifiers::modifier(&r, &g, "earth_concern_growth_mult"));
     set_rank(&r, &mut g, "nationalist", -3);
     assert_eq!(
-        scouts::concern_per_day(&r, &g, &g.saga.timeline.as_ref().unwrap().swarm),
+        scouts::concern_per_day(&r, &g, &g.saga.timeline.as_ref().unwrap().swarm, false),
         base,
         "a negative rank adds none"
     );
+}
+
+/// The relation the param is sized by (docs/rules/scouts.md; Matt, Dec 24, 489): rank 5 alone,
+/// no Telescope, no scouts and no growth bonus, fills the bar in 15 years of runs.
+#[test]
+fn nationalist_rank_5_fills_the_bar_in_15_years_of_runs() {
+    let r = rules();
+    let p = &r.p.scouts;
+    let days = 15 * r.p.economy.days_per_year;
+    let fill = (p.concern_per_rank["nationalist"].mul_int(5 * days) / p.concern_max).to_f64();
+    assert!((0.999..1.001).contains(&fill), "{fill}");
+}
+
+/// Done-when (489): a gap with Nationalist rank held at retirement adds only the Telescope's
+/// and the scouts' part, as the same gap with no rank does; what rank added in the run stays,
+/// and the alert level never drops within a timeline.
+#[test]
+fn a_gap_adds_no_alert_for_rank() {
+    let r = rules();
+    let concern = |g: &GameState| g.saga.timeline.as_ref().unwrap().swarm.concern;
+    let from_rank = |g: &GameState| {
+        g.saga.timeline.as_ref().unwrap().swarm.concern_from.get("rank:nationalist").copied().unwrap_or(Fx::ZERO)
+    };
+    let mut g = revealed(&r, 3);
+    crate::modules::projects::mark_completed(&mut g, TELESCOPE);
+    let first = timeline::day_of_year(&r, r.p.scouts.first_year);
+    calendar_to(&r, &mut g, first + 30);
+    set_rank(&r, &mut g, "nationalist", 5);
+    let to = first + 60;
+    calendar_to(&r, &mut g, to);
+    let (level, ranks) = (concern(&g), from_rank(&g));
+    assert!(ranks > Fx::ZERO, "rank adds while the run is played");
+    let mut plain = g.clone();
+    set_rank(&r, &mut plain, "nationalist", 0);
+    retire(&r, &mut g);
+    retire(&r, &mut plain);
+    assert_eq!(from_rank(&g), ranks, "nothing in the gap, and what it added stays");
+    assert_eq!(concern(&g), concern(&plain), "only the Telescope and the scouts");
+    assert!(concern(&g) > level, "they go on in the gap");
+    let mut last = concern(&g);
+    for _ in 0..400 {
+        timeline::tick(&r, &mut g);
+        assert!(concern(&g) >= last, "it never drops");
+        last = concern(&g);
+    }
 }
 
 #[test]

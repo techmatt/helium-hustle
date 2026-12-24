@@ -12,12 +12,15 @@ visible, stall, description, ideology tag, content rates per copy, the action th
 one), land (price, per purchase, buyable), commands, programs (with each line's outcome
 today and each condition's live value; the readings a condition may use), pads (fuel, whether the shared Propellant covers it, cargo per load, payout, can launch,
 ready: full and can launch) and the goods a pad may be set to now (`pad_goods`), the run's totals, markets (demand
-and the parts that make it once Market Awareness is researched, else a tier), research, ideology (with the scores of
+and the parts that make it once Market Awareness is researched, else a tier; what one unit pays and the
+factors that make it, `PayView`), research, ideology (with the scores of
 this rank and the next), projects, the active quest (with countable progress and its story), quest and
 event texts (a chain quest's with its story and payoff
 for the UI's story modals), achievements, the speculators once a wave has landed in the career (countdown, each market's crowd, what leaves, the forecast), ATLAS once met, whether `if` is open, live overclocks and modifiers, boredom (cap, rate,
 phase), the nav tiles (`content/nav.json`), the career's bests, the next run's bonuses if
-the run retired now (`career::next_run_preview`: the run closed on a copy, without the new run's setup), the last finished run's summary, the
+the run retired now (`career::next_run_preview`: the run closed on a copy, without the new run's setup;
+what the next run starts with, by source, is asked apart, `view::next_start`, only while the
+Retirement panel shows it: it plays the whole retirement on a copy), the last finished run's summary, the
 run's activity feed, each resource's flow breakdown, display names by id and the cheat
 mark. Clients
 compute no rule. Sim players read `Rules::agent_view`: the same builder with a skip flag,

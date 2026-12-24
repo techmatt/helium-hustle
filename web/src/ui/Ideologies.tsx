@@ -82,7 +82,7 @@ function factorsText(fs: FundFactor[]): string {
 }
 
 /** A per-fund figure's formula: "0.5 × 0.76 (record) = 0.38"; none with no factor on it. */
-function fundFormula(base: string, fs: FundFactor[], result: string): string | null {
+export function fundFormula(base: string, fs: FundFactor[], result: string): string | null {
   if (fs.length === 0) return null;
   return `${[exact(base), ...fs.map((f) => `${exact(f.value)} (${f.label})`)].join(' × ')} = ${exact(result)}`;
 }

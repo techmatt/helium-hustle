@@ -8,7 +8,7 @@ import { Bar, PanelHeader, PanelLine, ResChip, Section, name, numBelow } from '.
 import { padState } from './padState';
 import { Term } from './HelpCard';
 import { tip } from './helpText';
-import { demandPercent, demandTip } from './speculatorText';
+import { bonusTip, demandTip, keptTip, sharePercentText, timesText } from './speculatorText';
 
 /** The cargo chip and picker of a pad or the Mass Driver: the goods the engine allows now; a
  * current good outside them stays shown. */
@@ -51,14 +51,18 @@ export function LaunchPads({ s }: { s: Store }) {
     <div class="panel" data-panel="launch_pads">
       <PanelHeader title="Launch Pads" help="launch_pads.intro" />
       <Section title="Markets">
-        <table class="grid-table">
+        {/* 489: what one unit pays, multiplied out: each column but the first and last is a factor. */}
+        <table class="grid-table pay-table">
           <thead>
             <tr>
               <th>Good</th>
+              <th>Base price</th>
               <th>
                 <Term id="demand" />
               </th>
               {specs && <th>Speculators</th>}
+              <th>Bonuses</th>
+              <th>One unit pays</th>
             </tr>
           </thead>
           <tbody>
@@ -67,18 +71,40 @@ export function LaunchPads({ s }: { s: Store }) {
                 <td>
                   <ResChip v={v} id={m.good} /> {m.name}
                 </td>
+                <td data-pay="base">{num(m.pay.base, 2)}</td>
                 {/* 483: with Market Awareness, the parts that make it on hover or focus. */}
-                <td>
-                  {m.demand !== null ? (
+                <td data-pay="demand">
+                  {m.pay.demand !== null ? (
                     <span class="help-term" tabIndex={0} data-demand={m.good} {...tip(demandTip(m, promotes))}>
-                      {demandPercent(m.demand)} ({m.tier})
+                      ×{sharePercentText(m.pay.demand)} ({m.pay.tier})
                     </span>
                   ) : (
-                    m.tier
+                    m.pay.tier
                   )}
                 </td>
-                {/* Under 10, a decimal (and "<0.1", never 0): 0.04 speculators still take some demand. */}
-                {specs && <td>{m.speculators !== null ? small(m.speculators) : '—'}</td>}
+                {specs && (
+                  <td data-pay="kept">
+                    {m.speculators !== null && Number(m.speculators) > 0 ? (
+                      <span class="help-term" tabIndex={0} data-speculators={small(m.speculators)} {...tip(keptTip(m))}>
+                        {timesText(m.pay.kept)}
+                      </span>
+                    ) : (
+                      <span data-speculators={small(m.speculators ?? 0)}>×1</span>
+                    )}
+                  </td>
+                )}
+                <td data-pay="bonus">
+                  {m.pay.bonuses.length > 0 ? (
+                    <span class="help-term" tabIndex={0} {...tip(bonusTip(m))}>
+                      {timesText(m.pay.bonus)}
+                    </span>
+                  ) : (
+                    '×1'
+                  )}
+                </td>
+                <td data-pay="unit" data-exact={m.pay.unit}>
+                  <ResChip v={v} id="credits" /> {num(m.pay.unit, 2)}
+                </td>
               </tr>
             ))}
           </tbody>

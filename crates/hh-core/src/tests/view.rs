@@ -2,6 +2,7 @@
 
 use super::support::{buy, own};
 use super::{f, rules, set};
+use crate::content::content;
 use crate::{Action, Fx, GameState};
 
 #[test]
@@ -81,7 +82,8 @@ fn the_view_shows_nav_tiles_from_content_and_the_next_run() {
     // The next run's starting credits count this run's credits.
     g.run.stats.credits_earned = f("5000");
     let v = r.view(&g);
-    assert_eq!(v.next_run.starting_credits, f("500"), "10% of 5,000 (358)");
+    let start = crate::view::next_start(&r, &g);
+    assert_eq!(start.iter().find(|x| x.id == "credits").unwrap().amount, f("500"), "10% of 5,000 (358)");
     assert_eq!(v.career.starting_credits, Fx::ZERO);
     assert!(v.last_run.is_none());
 }
@@ -193,6 +195,19 @@ fn story_lists_events_by_the_day_they_fired() {
 /// should equal.
 fn skip_shown(v: &mut crate::view::View) {
     use crate::view::Shown;
+    v.land_math = Shown::Skipped("land_math");
+    for m in &mut v.markets {
+        m.pay = Shown::Skipped("pay");
+    }
+    for c in &mut v.commands {
+        c.pays = Shown::Skipped("pays");
+        c.promote_math = Shown::Skipped("promote_math");
+        // Fund's and Promote's figures stay their placeholders in the sim players' view.
+        let text = &content().command(c.id).unwrap().description;
+        if text.contains("{gain}") {
+            c.description = text.as_str().into();
+        }
+    }
     v.next_run = Shown::Skipped("next_run");
     v.verbs = Shown::Skipped("verbs");
     v.variable_types = Shown::Skipped("variable_types");
@@ -218,6 +233,7 @@ fn skip_shown(v: &mut crate::view::View) {
     v.saga.history = Shown::Skipped("saga.history");
     v.saga.pins = Shown::Skipped("saga.pins");
     v.saga.chart_now = Shown::Skipped("saga.chart_now");
+    v.saga.record_hints = Shown::Skipped("saga.record_hints");
     for b in &mut v.buildings {
         b.cost_math = Shown::Skipped("cost_math");
         b.lines = Shown::Skipped("lines");
@@ -280,7 +296,7 @@ fn the_sim_players_view_is_the_full_view_without_what_they_never_read() {
     assert!(v.earth_tech.is_none() && v.cortex.is_none(), "an Act 1 game: no Earth Tech or Cortex lines");
     skip_shown(&mut v);
     assert_eq!(format!("{a:?}"), format!("{v:?}"));
-    let read = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| a.next_run.starting_credits));
+    let read = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| a.next_run.best_run_days));
     assert!(read.is_err(), "reading a left-out field panics");
     let e = serde_json::to_string(&a).unwrap_err().to_string();
     // The first left out in field order.

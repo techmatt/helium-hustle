@@ -108,7 +108,7 @@ pub(super) fn projects(r: &Rules, g: &GameState, skip: bool) -> Vec<ProjectView>
                 }
                 _ => None,
             }),
-            effects: Shown::new(skip, "effects", || super::effects::project(p)),
+            effects: Shown::new(skip, "effects", || super::effects::project_now(r, g, p)),
         })
         .collect()
 }

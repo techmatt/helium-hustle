@@ -1,13 +1,15 @@
 //! The Shipments panel: launch pads, the loading order and the markets.
 
-use super::{DemandParts, DriverView, MarketView, PadView};
-use crate::content::content;
+use super::{DemandParts, DriverView, Factor, MarketView, PadView, PayView, Shown};
+use crate::content::{content, ProjectReward};
+use crate::fx::Fx;
 use crate::modules::*;
 use crate::rules::Rules;
 use crate::state::GameState;
 
 /// Each tradeable good with a market this run, its demand shown only once research reveals it.
-pub(super) fn markets(r: &Rules, g: &GameState) -> Vec<MarketView> {
+/// `skip`: the sim players' view.
+pub(super) fn markets(r: &Rules, g: &GameState, skip: bool) -> Vec<MarketView> {
     let c = content();
     let aware = research::reveals_demand(g);
     shipments::goods(r)
@@ -26,10 +28,36 @@ pub(super) fn markets(r: &Rules, g: &GameState) -> Vec<MarketView> {
                     min: r.p.demand.min_demand,
                     max: r.p.demand.max_demand,
                 }),
+                pay: Shown::new(skip, "pay", || pay(r, g, &good, m, aware)),
                 good,
             })
         })
         .collect()
+}
+
+/// What one unit of `good` launched now pays and its parts (489).
+fn pay(r: &Rules, g: &GameState, good: &str, m: &crate::state::Market, aware: bool) -> PayView {
+    let clean = demand::without_speculators(r, m);
+    let mut bonuses: Vec<Factor> = projects::live_rewards_of(g)
+        .filter_map(|(p, x)| match x {
+            ProjectReward::DemandMult { good: of, value } if of == good => {
+                Some(Factor { label: p.name.clone(), value: *value, divide: false, add: false })
+            }
+            _ => None,
+        })
+        .collect();
+    bonuses.extend(super::stock::key_factors(r, g, &["shipment_credit_mult"]));
+    bonuses.extend(super::stock::credit_factors(r, g));
+    let factor = income::credit_factor(r, g);
+    PayView {
+        base: r.p.shipments.base_values.get(good).copied().unwrap_or(Fx::ZERO),
+        demand: aware.then_some(clean),
+        tier: demand::TIERS[demand::tier(r, clean)],
+        kept: m.demand.checked_div(clean).unwrap_or(Fx::ONE),
+        bonus: projects::demand_mult(g, good) * crate::modifiers::modifier(r, g, "shipment_credit_mult") * factor,
+        bonuses,
+        unit: shipments::pay(r, g, good, Fx::ONE) * factor,
+    }
 }
 
 /// Every launch pad, in pad order.

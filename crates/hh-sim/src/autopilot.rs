@@ -24,11 +24,11 @@ use crate::milestones::{Milestones, Tracker};
 
 /// The default drivers, `|`-separated: the autopilot plays the first and moves
 /// to the next (round the list) once [`STALL`] ticks pass with no step met.
-/// First the expert committed to the Nationalist on its stored strategies (288: Act 1 is
-/// one run, and the side-content driver first starved its energy on Cloud Compute before
-/// 1.5 with nothing to end the run, so no step was met until the stall moved on). Then the
-/// side-content driver (206, `agents/side.rs`): the same expert with the layer that goes
-/// after open side quests and milestones (since 200 nothing else plays side content).
+/// First the side-content driver (206, `agents/side.rs`): the expert committed to the
+/// Nationalist on its stored strategies, with the layer that goes after open side quests and
+/// milestones (since 200 nothing else plays side content). Then the same expert without that
+/// layer (489: it was first until Act 1's launches paid Act 2's prices; under the boost it
+/// then saved for quest 1.6 at one processor and met no step until the stall moved on).
 /// Then the author uncommitted, kept on in a run while it lasts and dreaming from
 /// the first boredom (the boost's slow boredom never reaches its usual threshold),
 /// shipping every good made (`diversify`); then the expert committed to each other
@@ -38,7 +38,7 @@ use crate::milestones::{Milestones, Tracker};
 /// author's removal (200) the author is the planner, whose later-act hand
 /// (`agents/arc.rs`) is off unless `acts` names a later act. They stay the expert's
 /// (221): they chase side content and later acts the generalist does not play.
-pub const DEFAULT_AGENT: &str = "author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,strat=career,acts=9|side:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,strat=career,acts=9|author:stale_days=4000,dream_at=1,diversify=1,acts=9|author:econ=1,cond=0,commit=2,fund_procs=3,plan=econ_arc,strat=career_humanist,acts=9|author:econ=1,cond=0,commit=3,fund_procs=3,plan=econ_arc,strat=career_rationalist,acts=9";
+pub const DEFAULT_AGENT: &str = "side:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,strat=career,acts=9|author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,strat=career,acts=9|author:stale_days=4000,dream_at=1,diversify=1,acts=9|author:econ=1,cond=0,commit=2,fund_procs=3,plan=econ_arc,strat=career_humanist,acts=9|author:econ=1,cond=0,commit=3,fund_procs=3,plan=econ_arc,strat=career_rationalist,acts=9";
 
 /// Ticks with no step met before the autopilot changes driver (4,000 cut
 /// a global project short on one seed in six; 8,000 met every step on six).

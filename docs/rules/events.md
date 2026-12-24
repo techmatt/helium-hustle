@@ -144,12 +144,13 @@ Triggers, conditions and unlocks are content (`content/events.json`).
 - **`side`**, each with a reward: 1.a Big Launch and 2.b Friends Everywhere a
   `modifier`, 2.a Full Cluster a `grant` (50 Science, so every later run starts with it),
   2.c Know Thyself a `talent_points` (one) and 2.d A Ship of Your Own a `bonus_ship`, once.
-  1.a hangs beside 1.5 Supply Line on `speculators_seen`; 2.a and 2.b hang beside 2.1 on
-  `act2` (Act 2's side quests, 288); 2.c opens with 2.2's completion, 2.d beside 2.4 Earth's
+  1.a hangs beside 1.5 Supply Line on `speculators_seen`; 2.a hangs beside 2.1 on
+  `act2` (288), 2.b beside it on `later_timeline`, so it starts in timeline 2 (489); 2.c opens with 2.2's completion, 2.d beside 2.4 Earth's
   Armada on `act2` (299).
-- **`ongoing`:** four silent ones that set flags and open panels and projects
+- **`ongoing`:** five silent ones that set flags and open panels and projects
   (`research_lab_built`; `act2_opened`, setting `act2` once a calendar runs, so never on Act
-  1's last day, as the calendar starts after the events' check; `first_retirement`, which
+  1's last day, as the calendar starts after the events' check; `later_timeline`, setting `later_timeline` once a
+  timeline has fallen; `first_retirement`, which
   Act 1's end fires at once, as it fires every one-off event then holding, 297;
   `a_voice_projects`: Projects with Lunar Cartography); the first meetings with
   the speculators (their first wave of the run; it sets `speculators_seen`) and ATLAS (his, silent, opens the Adversaries panel once

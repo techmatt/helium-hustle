@@ -4,9 +4,10 @@
 
 import { useState } from 'preact/hooks';
 import type { Amounts, CommandView, View } from '../engine';
-import { boredomText, slotLetter } from '../format';
+import { boredomText, capitalize, num, slotLetter } from '../format';
 import { justMoved, seen, type Store } from '../store';
-import { AxisMark, FlowLines, PanelHeader, PanelLine, ResChip, freshClass, mathText, navShown } from './common';
+import { AxisMark, FlowLines, ModMark, PanelHeader, PanelLine, ResChip, freshClass, mathText, navShown } from './common';
+import { fundFormula } from './Ideologies';
 import { editProgram } from './programStore';
 import { grayed } from './ProgramLogic';
 import { commandHelp, tip } from './helpText';
@@ -140,11 +141,34 @@ function dreamHow(c: CommandView): string | undefined {
   return c.boredom_math ? mathText(c.boredom_math, (x) => boredomText(x)) : undefined;
 }
 
+/** What makes the figures in a Fund's or a Promote's description (489), for its hover: the
+ * score gained and what each other faction loses, or the points of demand; none unmodified. */
+function describedHow(v: View, c: CommandView): string | undefined {
+  if (c.promote_math) return mathText(c.promote_math, (x) => `${num(x, 2)} points`);
+  const own = c.rank_target ? v.ideology_funding.find((f) => c.id === `fund_${f.axis}`) : undefined;
+  if (!own) return undefined;
+  const line = (axis: string, formula: string | null) => (formula ? [`${capitalize(axis)}: ${formula}`] : []);
+  const lines = [
+    ...line(own.axis, fundFormula(own.gain_base, own.gain_factors, own.gain)),
+    ...v.ideology_funding.filter((f) => f !== own).flatMap((f) => line(f.axis, fundFormula(f.loss_base, f.loss_factors, f.loss))),
+  ];
+  return lines.length > 0 ? lines.join('\n') : undefined;
+}
+
 /** A command card's description and flows (the Commands panel's, the instruction list's). */
 export function CommandBody({ v, c }: { v: View; c: CommandView }) {
+  const how = describedHow(v, c);
   return (
     <>
-      <p class="desc">{c.description}</p>
+      <p class={`desc${how ? ' modified' : ''}`} {...tip(how)}>
+        {c.description}
+        {how && (
+          <>
+            {' '}
+            <ModMark />
+          </>
+        )}
+      </p>
       <CommandFlows v={v} c={c} />
     </>
   );
@@ -160,20 +184,19 @@ function times(a: Amounts, n: number): Amounts {
 function FlowBlock({ v, c, n }: { v: View; c: CommandView; n: number }) {
   const boredom = Number(c.boredom) * n;
   const how = n === 1 ? dreamHow(c) : undefined;
+  // 489: credits as they are really paid, with every bonus on them.
+  const made = c.pays ? { ...c.produces, credits: c.pays.value } : c.produces;
+  const math = n === 1 && c.pays ? { credits: c.pays } : undefined;
   return (
     <>
       <FlowLines v={v} amounts={times(c.costs, n)} sign={-1} suffix="" />
-      <FlowLines v={v} amounts={times(c.produces, n)} sign={1} suffix="" />
+      <FlowLines v={v} amounts={times(made, n)} sign={1} suffix="" math={math} />
       {/* Signed: a reducer (Dream, Theorize) reads "−2 Boredom", good news, with the icon of
           the axis that scales it. */}
       {boredomText(boredom) && (
         <div class={`flow ${boredom > 0 ? 'neg' : 'pos'}${how ? ' modified' : ''}`} data-testid="command-boredom" {...tip(how)}>
           <ResChip v={v} id="boredom" /> {boredomText(boredom)} Boredom
-          {how && (
-            <span class="mod-mark" aria-label="modified">
-              ▲
-            </span>
-          )}
+          {how && <ModMark />}
           {c.ideology && (
             <>
               {' '}

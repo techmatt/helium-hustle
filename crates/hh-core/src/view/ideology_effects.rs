@@ -143,7 +143,7 @@ pub(super) fn effects(r: &Rules, g: &GameState) -> Vec<IdeologyEffect> {
         let seen = g.career.flags.contains(crate::modules::scouts::SEEN_FLAG);
         let bar = g.saga.timeline.as_ref().map(|t| &t.swarm).filter(|sw| seen && sw.concern_since.is_some());
         let term = bar.filter(|_| per > Fx::ZERO).and_then(|sw| {
-            crate::modules::scouts::concern_terms(r, g, sw).into_iter().find_map(|(t, x)| match t {
+            crate::modules::scouts::concern_terms(r, g, sw, false).into_iter().find_map(|(t, x)| match t {
                 crate::modules::scouts::ConcernTerm::Rank { axis, .. } if axis == a => Some(x),
                 _ => None,
             })

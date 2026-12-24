@@ -47,7 +47,7 @@ fresh, not edited from an export: 136's prose pass).
 Import also reads the planner's form, with no heading and no fingerprint (so it needs
 `--unstamped`), mixed freely with the export's:
 
-    events:qbig_launch.goal: Earn 1,000 credits from a single launch.
+    events:qbig_launch.goal: Earn 3,500 credits from a single launch.
 
     events:qtrade.story
     First paragraph, on one line.

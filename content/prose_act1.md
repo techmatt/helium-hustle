@@ -101,9 +101,9 @@ A full pad of Helium-3 lifts off and, days later, feeds the fusion reactors back
 
 Supply Line
 
-### `events:qtrade.goal` 7112fb9b
+### `events:qtrade.goal` d17b38e8
 
-Earn 1,500 credits from launches this run.
+Earn 5,250 credits from launches this run.
 
 ### `events:qtrade.story` 522468cb
 
@@ -177,9 +177,9 @@ Selene has no objection, as long as the Helium-3 keeps shipping. In the margins,
 
 1.a — Big Launch
 
-### `events:qbig_launch.goal` dc0991e7
+### `events:qbig_launch.goal` b0ef1398
 
-Earn 1,000 credits from a single launch.
+Earn 3,500 credits from a single launch.
 
 ### `events:qbig_launch.reward` 1714241f
 

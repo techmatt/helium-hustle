@@ -29,12 +29,6 @@ pub static DEF: ModuleDef = ModuleDef {
                 Some(("0", "1000000")),
                 "the tradeable goods and each one's credits per unit at demand 1",
             ),
-            param(
-                "act2_pay_mult",
-                K::Fx,
-                Some(("0", "1000")),
-                "draft (310): launch pay's factor from Act 2 (Act 1, the tutorial, pays base values)",
-            ),
             param("pad_cargo_capacity", K::Fx, Some(("1", "1000000")), "cargo a pad holds when full"),
             param("fuel_per_pad", K::Fx, Some(("0", "1000000")), "propellant burned per launch"),
             param("energy_per_pad", K::Fx, Some(("0", "1000000")), "energy one pad launch draws (Matt, Dec 18)"),
@@ -71,7 +65,6 @@ pub static DEF: ModuleDef = ModuleDef {
 #[derive(Clone)]
 pub struct Params {
     pub base_values: BTreeMap<String, Fx>,
-    pub act2_pay_mult: Fx,
     pub pad_cargo_capacity: Fx,
     pub fuel_per_pad: Fx,
     pub energy_per_pad: Fx,
@@ -93,7 +86,6 @@ impl Params {
         }
         Ok(Params {
             base_values,
-            act2_pay_mult: mc.fx("act2_pay_mult"),
             pad_cargo_capacity: mc.fx("pad_cargo_capacity"),
             fuel_per_pad: mc.fx("fuel_per_pad"),
             energy_per_pad: mc.fx("energy_per_pad"),
@@ -328,21 +320,11 @@ pub fn demand_at_launch(g: &GameState, good: &str) -> Fx {
 }
 
 /// What `cargo` of `good` fetches launched now: `base value × demand at launch × cargo ×
-/// shipment_credit_mult`, × `act2_pay_mult` from Act 2 (310) (a pad's launch and the Mass
-/// Driver's alike).
+/// shipment_credit_mult` (a pad's launch and the Mass Driver's alike), the same in every act
+/// (489, Matt). What is paid is this × `income::credit_factor`.
 pub fn pay(r: &Rules, g: &GameState, good: &str, cargo: Fx) -> Fx {
     let base = r.p.shipments.base_values.get(good).copied().unwrap_or(Fx::ZERO);
-    base * act_pay_mult(r, g) * demand_at_launch(g, good) * cargo * modifier(r, g, "shipment_credit_mult")
-}
-
-/// The act's factor on a launch's pay ([`pay`]): 1 in Act 1, `act2_pay_mult` from Act 2 (310).
-/// Public for the sim players' price models (317).
-pub fn act_pay_mult(r: &Rules, g: &GameState) -> Fx {
-    if super::career::act1(g) {
-        Fx::ONE
-    } else {
-        r.p.shipments.act2_pay_mult
-    }
+    base * demand_at_launch(g, good) * cargo * modifier(r, g, "shipment_credit_mult")
 }
 
 /// Launches pad `i` (checked by the caller): burns fuel, draws its energy (405), pays `base

@@ -13,7 +13,8 @@ tags, boredom tool, per-rank effects and milestones as built, generated from con
   "/ 1,000", no bar, nothing that reads as a threat. Running on Fumes doesn't fire in
   Act 1 (it reads the cap). *Default, not Matt's (288):* the yearly escalation is off in Act 1.
 - **No phase popups; Running on Fumes (Matt, 2026-12-09; 309).** The boredom phases raise
-  no popup (Boredom Rising to Cognitive Collapse Imminent are gone; the growth steps are
+  no popup (Boredom Rising to Cognitive Collapse Imminent are gone; the growth steps, not announced ahead
+  on purpose, each showing itself when it happens (Matt, Dec 24; 489), are
   unchanged). One event instead, Running on Fumes: in Act 2, once a run, when boredom
   passes a share of its cap (`fumes_share`, a placeholder 0.8). Its text, Burnout's and the
   forced-retirement line say what retirement is: Selene hands the base to another AI, resets
@@ -111,7 +112,7 @@ tags, boredom tool, per-rank effects and milestones as built, generated from con
   run lasting the whole timeline to the arrival, clamped between; sized for the long arc
   through Act 5, so it doing little in Act 2 is intended; it cuts all daily growth, base and commands', and stacks
   with the Theorems. Shown on the Retirement view ("Longest run: N years, M days · boredom growth
-  −X%") and in Stats' Active modifiers. *For now (Matt):* the first mothership fall may land
+  −X%", its hover saying where it starts, its most and that it covers commands: 489) and in Stats' Active modifiers. *For now (Matt):* the first mothership fall may land
   at timeline 5-6; `swarm_scale` stays (he adjusts it later).
 - **Only Fund moves ideology (Matt, 2026-12-04; 242, replacing 129's axis nudges).** Using an
   axis's boredom tool (a Dome purchase, a Dream or Theorize run) no longer nudges its score;

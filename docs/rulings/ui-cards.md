@@ -54,6 +54,18 @@ Split from [ui.md](ui.md) in 289. The rest of the UI rulings are there.
   copy bought, ÷ its axis, + a research surcharge (Grid Recalibration's, 289). The engine's
   view computes it all (`BuildingView::lines`, `cost_math`, `effects`).
 
+- **Cards show what is really paid (Matt, Dec 24; 489).** A command's credits, the Power Export
+  Treaty's and a building's show every credit bonus and the credits record in, the factors on
+  hover; Fund's card its real gain and losses; Promote's the points of demand one run adds today
+  (its breakdown once Market Awareness is researched); land's price has a building price's hover.
+- **Launch Pads' Markets table (Matt, Dec 24; 489)** has a row a good and multiplies out what one
+  unit pays: base price × demand (its tier until Market Awareness) × what the speculators leave ×
+  bonuses, each factor's parts on hover. *Default:* what one unit pays shows from the start, as a
+  pad's "Would pay" does.
+- **The Retirement panel lists what the next base starts with (Matt, Dec 24; 489),** "Your next base
+  will start with…": every resource, building, research, score and program, each part by its source.
+  The best run Act 1's end counts is no run: Stats reads "none yet" until a run beats it.
+
 ## Help cards
 
 - **No nav tile hovers (Matt, Dec 13; 349).** Hovering a top-left nav tile shows nothing:

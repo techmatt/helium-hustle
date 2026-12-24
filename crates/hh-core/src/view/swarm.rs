@@ -229,7 +229,7 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
         })
         .collect();
     let concern_label = |t: scouts::ConcernTerm| match t {
-        scouts::ConcernTerm::Rank { axis, rank } => format!("{} rank {rank}", capitalize(&axis)),
+        scouts::ConcernTerm::Rank { axis, rank } => format!("{} rank {rank}, only during a run", capitalize(&axis)),
         scouts::ConcernTerm::Scouts(n) => format!("{n} {} here", if n == 1 { "scout" } else { "scouts" }),
         scouts::ConcernTerm::Telescope => "Deep Space Telescope".to_string(),
     };
@@ -239,14 +239,14 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
             format!("{} years' growth since {}", years.floor_int(), r.p.timeline.start_year)
         }
     };
-    let mut concern_parts: Vec<PartView> = scouts::concern_terms(r, g, sw)
+    let mut concern_parts: Vec<PartView> = scouts::concern_terms(r, g, sw, false)
         .into_iter()
         .map(|(t, x)| PartView { label: concern_label(t), amount: x })
         .collect();
     // The growth multiplier's share (the Cortex's, 266; Society's track passive, 270) as its
     // own part, named by its sources, so the parts sum to the total.
     let summed = concern_parts.iter().fold(Fx::ZERO, |s, p| s.saturating_add(p.amount));
-    let talents = scouts::concern_per_day(r, g, sw) - summed;
+    let talents = scouts::concern_per_day(r, g, sw, false) - summed;
     if talents != Fx::ZERO {
         let names: Vec<String> = crate::modifiers::modifier_sources(r, g, "earth_concern_growth_mult")
             .into_iter()
@@ -324,7 +324,7 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
         concern_max: p.concern_max,
         concern_fill: scouts::fill(r, sw),
         concern_per_day: if sw.concern_since.is_some() && sw.concern < p.concern_max {
-            scouts::concern_per_day(r, g, sw)
+            scouts::concern_per_day(r, g, sw, false)
         } else {
             Fx::ZERO
         },

@@ -34,7 +34,8 @@ Split from [ui.md](ui.md) in 362 for room; the adversaries' rules are
   ("Next wave in 41 days") and, with Threat Forecasting, its size and why ("215 speculators, from
   the 43,000 credits you earned in the past 2 years") and its split by good. It lists each market's
   crowd and what it does to that price. Launch Pads' markets show demand, and on hover the parts
-  that make it, in the formula's order: level, swing, speculators. A player should see that
+  that make it: level, then swing. What the speculators leave has its own column
+  (489, [ui-cards.md](ui-cards.md)). A player should see that
   launching lowers the level and Promote raises it. Plain full sentences, "speculators" the only
   noun, no arrivals, departures or count of speculators present.
 - **Adversaries in Recent Activity (Matt, Dec 23; 483).** One line a wave: how many speculators

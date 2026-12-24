@@ -432,17 +432,54 @@ fn trade_counts_the_whole_run() {
     for q in ["qpower_boot_sequence", "qsmelting", "qfirst_shipment", "qfull_load"] {
         g.career.completed_quests.insert(q.into());
     }
-    g.run.stats.trade_credits = f("1400");
+    g.run.stats.trade_credits = f("4900");
     r.advance(&mut g, 1);
     let q = r.view(&g).quest.unwrap();
-    assert_eq!((q.id, q.progress.map(|p| p.now)), ("qtrade", Some(f("1400"))), "pay before its start counts");
+    assert_eq!((q.id, q.progress.map(|p| p.now)), ("qtrade", Some(f("4900"))), "pay before its start counts");
     // An earlier run's pay doesn't.
-    g.career.lifetime.trade_credits = f("5000");
+    g.career.lifetime.trade_credits = f("9000");
     r.advance(&mut g, 1);
     assert_eq!(r.view(&g).quest.unwrap().id, "qtrade");
-    g.run.stats.trade_credits = f("1500");
+    g.run.stats.trade_credits = f("5250");
     r.advance(&mut g, 1);
     assert!(g.career.completed_quests.contains("qtrade"));
+}
+
+/// 2.b Friends Everywhere (489, Matt): it starts in timeline 2 and asks for rank 5 on every
+/// axis within one timeline, over any runs of it; a career that completed it keeps it.
+#[test]
+fn friends_everywhere_starts_in_timeline_2_and_counts_one_timeline() {
+    let r = rules();
+    let mut g = super::revealed(&r, 3);
+    complete_chain_before(&mut g, "qexperiments_service");
+    let ranked = |g: &mut GameState, axes: &[&str]| {
+        for a in axes {
+            g.career.max_ideology_ranks.insert(a.to_string(), 5);
+        }
+        r.advance(g, 1);
+    };
+    let started = |g: &GameState| r.view(g).side_quests.iter().any(|q| q.id == "qthree_voices");
+    let done = |g: &GameState| g.career.completed_quests.contains("qthree_voices");
+    ranked(&mut g, &crate::content::AXES[..2]);
+    assert!(!started(&g), "not in timeline 1");
+    let mut finished = g.clone();
+    finished.career.completed_quests.insert("qthree_voices".into());
+    assert!(started(&finished), "a timeline 1 save that completed it still lists it");
+    super::fall(&r, &mut g);
+    r.advance(&mut g, 1);
+    assert!(started(&g) && !done(&g));
+    ranked(&mut g, &crate::content::AXES[2..]);
+    assert!(!done(&g), "timeline 1's ranks don't count");
+    career_retire(&r, &mut g);
+    ranked(&mut g, &crate::content::AXES[..2]);
+    assert!(done(&g), "over two runs of one timeline");
+    super::fall(&r, &mut g);
+    r.advance(&mut g, 1);
+    assert!(done(&g), "kept");
+}
+
+fn career_retire(r: &crate::rules::Rules, g: &mut GameState) {
+    crate::modules::career::retire(r, g, false);
 }
 
 /// The side quests' permanent rewards: Big Launch's 20% bigger pads (357) and Three
@@ -492,7 +529,7 @@ fn playtest_batch_1_reads_as_ruled() {
     assert!(!g.run.enabled_panels.contains("adversaries"));
     // 1.5 counts this run's launch pay only (trade_counts_the_whole_run).
     r.advance(&mut g, 1);
-    g.run.stats.trade_credits = f("1500");
+    g.run.stats.trade_credits = f("5250");
     r.advance(&mut g, 1);
     assert_eq!(r.view(&g).quest.unwrap().id, "qa_voice");
     // Friends in High Places' start opens Projects and Lunar Cartography at its costs (Matt,
@@ -666,7 +703,7 @@ fn the_telescope_retires_act_1s_run_into_2120() {
         g.run.enabled_projects.contains("blueprint_archive") && g.run.enabled_projects.contains("foundation_grant")
     );
     let started: Vec<&str> = r.view(&g).side_quests.iter().map(|q| q.id).collect();
-    assert!(started.contains(&"qthree_voices"), "{started:?}");
+    assert!(started.contains(&"qfull_cluster") && !started.contains(&"qthree_voices"), "{started:?}");
     let v = r.view(&g);
     let open = |id: &str| v.projects.iter().any(|p| p.id == id && p.unlocked);
     assert!(open("power_exchange") && open("ai_consciousness") && open("research_archive"));

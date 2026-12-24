@@ -168,9 +168,7 @@ impl Model {
         let (base_values, pad_cap, fuel) =
             (sp.fx_map("base_values"), sp.fx("pad_cargo_capacity"), sp.fx("fuel_per_pad"));
         let load = hh_core::modules::shipments::load_amount(&s.rules, &s.state);
-        // (317: the act's factor too, the engine's `shipments::act_pay_mult`: 310's Act 2 launch pay.)
-        let pay = hh_core::modifiers::modifier(&s.rules, &s.state, "shipment_credit_mult")
-            * hh_core::modules::shipments::act_pay_mult(&s.rules, &s.state);
+        let pay = hh_core::modifiers::modifier(&s.rules, &s.state, "shipment_credit_mult");
         for cmd in &c.commands {
             let cv = v.commands.iter().find(|x| x.id == cmd.id.as_str());
             let open = cv.is_some_and(|x| x.unlocked);

@@ -46,7 +46,8 @@ the bottom bar no longer shows years until arrival.
 - **What passes down:** the timeline records in full sentences, each naming its source
   timeline and wave bonus (324), e.g. "Your credits record is Timeline 3's 800K credits,
   boosted ×1.2 by its 2 waves won: every new timeline gets ×1.53 credits", after a line on
-  how waves boost records, and the Earth Tech record's base control (246). Hidden before the
+  how waves boost records, and the Earth Tech record's base control (246); each record's hover says how its bonus levels
+  off (489). Hidden before the
   first end. Under it, what passes back at a timeline's end (357: moved here from the
   timeline summary, which lists only the bonuses that changed and points here;
   [../rules/timeline-records.md](../rules/timeline-records.md)).

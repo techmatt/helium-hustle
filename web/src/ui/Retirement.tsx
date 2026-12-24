@@ -3,11 +3,11 @@
 
 import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
-import type { Fx, View } from '../engine';
-import { andList, capitalize, mult, num, perDay, resistanceText, runDateText, signed, uptimeDays, uptimeText } from '../format';
+import type { Fx, StartRow, View } from '../engine';
+import { andList, capitalize, mult, num, perDay, resistanceText, runDateText, sharePercent, signed, uptimeDays, uptimeText } from '../format';
 import { runKey } from '../freshKeys';
-import { act, type Store } from '../store';
-import { PanelHeader, PanelLine, Rows, Section, navShown, panelText } from './common';
+import { act, nextStart, type Store } from '../store';
+import { PanelHeader, PanelLine, ResChip, Rows, Section, modText, navShown, panelText } from './common';
 import { trackNames } from './earthTechData';
 import { Chip } from './icons';
 import { tip } from './helpText';
@@ -21,10 +21,9 @@ function NextRunRows({ v }: { v: View }) {
   const c = v.career;
   const n = v.next_run;
   const longest = (x: { best_run_days: number; boredom_resistance: Fx }) => (
-    <span {...tip(uptimeDays(x.best_run_days))}>{resistanceText(x.best_run_days, x.boredom_resistance, v.saga.days_per_year)}</span>
+    <span {...tip(`${uptimeDays(x.best_run_days)}\n${n.resistance_hint}`)}>{resistanceText(x.best_run_days, x.boredom_resistance, v.saga.days_per_year)}</span>
   );
   const rows: [ComponentChildren, ComponentChildren][] = [
-    ['Starting credits', changeText(c.starting_credits, n.starting_credits, (x) => num(x))],
     // 371: boredom resistance, from the career's longest run (kept through falls).
     [
       'Longest run',
@@ -40,17 +39,74 @@ function NextRunRows({ v }: { v: View }) {
     ],
   ];
   if (Number(n.buy_power_mult) !== 1) rows.push(['Buy Power scaling', changeText(c.buy_power_mult, n.buy_power_mult, mult)]);
-  // A carried score either way once Ideologies is open: a negative one costs (m below 1;
-  // 134: only scores above 0 were listed, and before the panel opened too).
-  for (const a of navShown(v, 'ideologies') ? n.ideology : []) {
-    if (signed(a.score) !== '0') rows.push([
-      <>
-        <Chip id={a.axis} title={capitalize(a.axis)} /> {capitalize(a.axis)} carried
-      </>,
-      `score ${signed(a.score)} (rank ${signed(a.rank)})`,
-    ]);
+  // 489: the timeline records at work, each with how its bonus levels off on hover.
+  const rec = v.saga.records;
+  const hints = v.saga.record_hints;
+  if (v.saga.ended > 0) {
+    if (rec.credits.timeline > 0) rows.push(['Credits record', <span {...tip(hints.credits)}>{modText(rec.credit_mult)} on all credits</span>]);
+    for (const a of rec.axes)
+      if (a.rank > 0) rows.push([`${capitalize(a.axis)} record`, <span {...tip(hints.axis)}>{modText(a.cross_factor)} on what other funding takes</span>]);
+    if (rec.earth_tech.timeline > 0)
+      rows.push(['Earth Tech record', <span {...tip(hints.earth_tech)}>control starts at {sharePercent(rec.focus_base)}</span>]);
   }
   return <Rows rows={rows} />;
+}
+
+/** A start row's amount: a resource's, a building's copies, a score with its rank. */
+function startAmount(v: View, x: StartRow): string {
+  if (x.kind === 'ideology') {
+    const rank = v.next_run.ideology.find((a) => a.axis === x.id)?.rank;
+    return `score ${signed(x.amount)}${rank === undefined ? '' : ` (rank ${signed(rank)})`}`;
+  }
+  return x.kind === 'research' || x.kind === 'program' ? '' : num(x.amount);
+}
+
+/** "Your next base will start with…" (489, Matt): everything the next run starts with if this
+ * one retired now, each part by where it comes from (the engine's `next_start`, which plays the
+ * retirement on a copy: asked only while this section is open). Research from one source is
+ * one row. */
+function NextStart({ v }: { v: View }) {
+  const rows = nextStart(v).filter((x) => {
+    // A carried score either way once Ideologies is open: a negative one costs (134).
+    if (x.kind === 'ideology') return navShown(v, 'ideologies') && signed(x.amount) !== '0';
+    return x.kind === 'research' || x.kind === 'program' || num(x.amount) !== '0';
+  });
+  const from = (x: StartRow) => x.parts.map((p) => p.label).join('; ');
+  const research = new Map<string, string[]>();
+  for (const x of rows) if (x.kind === 'research') research.set(from(x), [...(research.get(from(x)) ?? []), x.name]);
+  const line = (key: string, label: ComponentChildren, amount: string, parts: ComponentChildren[]) => (
+    <tr key={key} data-start={key} data-amount={amount}>
+      <td>
+        {label}
+        {parts.map((p, i) => (
+          <div class="start-part small" key={i}>
+            {p}
+          </div>
+        ))}
+      </td>
+      <td class="num">{amount}</td>
+    </tr>
+  );
+  return (
+    <table class="grid-table start-table" data-testid="next-start">
+      <tbody>
+        {rows
+          .filter((x) => x.kind !== 'research')
+          .map((x) =>
+            line(
+              `${x.kind}:${x.id}`,
+              <>
+                {x.kind === 'resource' && <ResChip v={v} id={x.id} />}
+                {x.kind === 'ideology' && <Chip id={x.id} title={x.name} />} {x.kind === 'program' ? `The program ${x.name} on Program A` : x.name}
+              </>,
+              startAmount(v, x),
+              x.parts.map((p) => (x.parts.length > 1 ? `${x.kind === 'ideology' ? signed(p.amount) : num(p.amount)}: ${p.label}` : p.label)),
+            ),
+          )}
+        {[...research].map(([label, names]) => line(`research:${label}`, names.join(', '), 'researched', [label]))}
+      </tbody>
+    </table>
+  );
 }
 
 /** What a retirement keeps (357, Matt): `retirement.carries_over`'s items, one bullet each
@@ -115,6 +171,9 @@ export function Retirement({ s }: { s: Store }) {
             ['Uptime', <span {...tip(uptimeDays(v.day))}>{uptimeText(v.day, v.days_per_year)}</span>],
           ]}
         />
+      </Section>
+      <Section title="Your next base will start with…" testid="next-start-section">
+        <NextStart v={v} />
       </Section>
       <Section title="Next run bonuses (if you retire now)">
         <NextRunRows v={v} />

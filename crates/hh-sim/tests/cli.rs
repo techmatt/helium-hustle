@@ -146,16 +146,16 @@ fn set_opt(mut a: Vec<String>, k: &str, v: &str) -> Vec<String> {
 /// The `author` rows are the generalist at medium's looks, not the expert
 /// ([`LADDER_PLAYERS`]): a generalist edit moves them with casual's.
 const PINNED: &[(&str, u64, &str)] = &[
-    ("random", 1, "861d83e128d88d4c"),
+    ("random", 1, "b0f82f6aea13ffd3"),
     ("random", 2, "b93260f6c910ec9b"),
-    ("greedy", 1, "aa84ae01297a84ab"),
-    ("greedy", 2, "020d5dd62715984d"),
-    ("author", 1, "5f1fdb64b5e631e4"),
-    ("author", 2, "85181db8d03b76d6"),
-    ("casual", 1, "392e4c44b0501a0e"),
-    ("casual", 2, "aea89b38ad1d3ac9"),
-    ("handsoff", 1, "b61454d8d06d3ff6"),
-    ("handsoff", 2, "60c25ca005609274"),
+    ("greedy", 1, "1d9d95cafc4eb707"),
+    ("greedy", 2, "34b5a6c6c838b6f7"),
+    ("author", 1, "e4f0a8b4269b5840"),
+    ("author", 2, "8b19441eafe20546"),
+    ("casual", 1, "0063191aa302e791"),
+    ("casual", 2, "1d2250b74a72980e"),
+    ("handsoff", 1, "1a018aa2ff88aaf4"),
+    ("handsoff", 2, "40ac1d3767230fe7"),
 ];
 
 /// The view sim players read (`hh_sim::agents::set_full_view`) is process-wide, and tests run
@@ -313,7 +313,7 @@ fn full_view_child() {
 /// already open (Matt, 203: the golden start), 5 runs on seed 1, and checks the
 /// run after the one `if` was open in, where the loadout file plays, ships and
 /// buys. A new loadout file moves the pin: `python scripts/set_pins.py` copies it.
-const HANDSOFF_PIN: &str = "ed0dd7d3264369cd";
+const HANDSOFF_PIN: &str = "8ba30e561cdf3a88";
 
 #[test]
 #[ignore = "slow lane: a 5-run career (~1-4 s)"]
@@ -389,11 +389,12 @@ fn a_game_is_the_same_whatever_the_thread_count() {
 #[test]
 #[ignore = "slow lane: medium's grid on two configs (~3 s)"]
 fn compare_pairs_two_configs_on_the_same_seeds() {
-    let out = run(&grid("compare", MEDIUM, &["--set", "ideology.rank_base_score=100"])).unwrap();
+    let out = run(&grid("compare", MEDIUM, &["--set", "ideology.rank_base_score=250"])).unwrap();
     assert!(out.contains("## Paired") && out.contains("run 1 ticks") && out.contains("# Side B"), "{out}");
     // Dearer ranks reach rank 5 later, so the Telescope ends Act 1's run later (288). Not
     // cheaper ranks (430): at the shipped price the Telescope's materials, not rank 5, are
-    // what the generalist's run waits on, so a cheaper rank moves the run by noise alone.
+    // what the generalist's run waits on, so a cheaper rank moves the run by noise alone (nor a
+    // rank only 2.6 times as dear, at Act 1's launch pay since 489).
     let line = out.lines().find(|l| l.contains("| run 1 ticks |")).unwrap();
     assert!(line.contains("| +"), "{line}");
 }
@@ -476,7 +477,7 @@ fn the_planner_under_the_author_and_the_reference_opening_play() {
 /// `planner/under.rs` or of the author's hooks keeps it; a change to how it plays, or a
 /// new search of the `career` strategies, moves it: `python scripts/set_pins.py` copies the
 /// new one in.
-const ECON_PIN: &str = "25e279430c9501f8";
+const ECON_PIN: &str = "b9f33aab9395483d";
 
 #[test]
 fn the_planner_under_the_author_is_pinned() {
@@ -496,7 +497,7 @@ fn the_planner_under_the_author_is_pinned() {
 /// The generalist's own play, pinned (221): 1,000 days of run 1 on seed 1. A refactor of
 /// `agents/generalist.rs` or its cases table keeps it; a change to how it plays moves it:
 /// `python scripts/set_pins.py` copies the new one.
-const GENERALIST_PIN: &str = "11312b00d46b400b";
+const GENERALIST_PIN: &str = "f9a82f49831f97de";
 
 #[test]
 fn the_generalist_is_pinned() {

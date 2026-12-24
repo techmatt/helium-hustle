@@ -12,14 +12,15 @@ Rules: [rules/scouts.md](rules/scouts.md). `S.` is `modules.scouts.params.`; the
 
 - **Alert level** (226; 325). The bar's fill `f = min(1, f₀ + ∫g / S.concern_max)` from the
   timeline's first day (timeline 1's: the reveal), `f₀ = S.concern_start` (0), with
-  `g = 365 · (τ · S.telescope_concern_per_day + S.concern_per_rank · rank + S.concern_per_scout_day · n)`
-  a year, `τ` 1 while the Telescope counts as completed, `n` the scouts here (no base rate since 325), × `earth_concern_growth_mult` (the Cortex's and Society's track
+  `g = 365 · (τ · S.telescope_concern_per_day + S.concern_per_rank · rank · ρ + S.concern_per_scout_day · n)`
+  a year, `τ` 1 while the Telescope counts as completed, `ρ` the share of the calendar spent in runs
+  (rank adds nothing on a retirement gap's days, 489: with runs of `D` days, `D / (D + gap)`), `n` the scouts here (no base rate since 325), × `earth_concern_growth_mult` (the Cortex's and Society's track
   passive, `1 + lever.per_node ×` its nodes reached, 270; on a retirement's days also ×
   `gap_concern_growth_mult`); each scout's intel a day × `intel_growth_mult` (Fringe's track
   passive, `1 + lever.per_node ×` its nodes, a negative `per_node`, slows it; the levers:
   `content/earth_tech_tracks.json`). At the first wave (`t = 0`) the fill is
   `f(0) = 365 · S.telescope_concern_per_day · Y_tel / S.concern_max` (+ any Nationalist rank's
-  share), `Y_tel` the years the Telescope stood before it: ≈ 0.6 for a later timeline's day-0
+  share, rank 5 alone filling the bar in 15 years of runs), `Y_tel` the years the Telescope stood before it: ≈ 0.6 for a later timeline's day-0
   Telescope (`Y_tel = S.first_year − start_year` = 60, the param's sizing, 326), ≈ 0.4 for timeline
   1's from the reveal (40), 0 with none. From there with one scout, full after
   `(1 − f(0)) · S.concern_max / g` years (≈ 2.7 at `n = 1`, no Telescope). Once `f` reaches 1 well before the arrival, a faster `g`

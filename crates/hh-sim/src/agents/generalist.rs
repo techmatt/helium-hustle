@@ -336,7 +336,7 @@ impl Agent for Generalist {
         }
         {
             // What a unit of each pad good fetches launched now (317: the engine's figure,
-            // `shipments::pay`: 310's `act2_pay_mult` and the good's demand).
+            // `shipments::pay`, the good's demand in it).
             let (r, g) = (&p.session().rules, &p.session().state);
             for (good, price) in self.prices.iter_mut() {
                 *price = hh_core::modules::shipments::pay(r, g, good, Fx::ONE);

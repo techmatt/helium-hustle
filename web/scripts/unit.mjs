@@ -1057,13 +1057,14 @@ edits += 4;
   // Before any end nothing passes down; after, the records in plain words.
   assert.deepEqual(d.passesDown, []);
   // 324: each record names its source timeline and wave bonus, in full sentences.
-  assert.deepEqual(passesDown(records, 1), [
+  assert.deepEqual(passesDown(records, 1).map((x) => x.text), [
     'Each arrival wave won in a timeline makes its records count 10% more. Each record below is the timeline whose boosted effect is best.',
     "Your credits record is Timeline 2's 33.7K credits, boosted ×1.2 by its 2 waves won: every new timeline gets ×1.02 credits.",
     "Your Earth Tech record is Timeline 1's 500 Earth Tech made (×1: no waves won): Earth Tech control starts at 0.12% in every new timeline.",
   ]);
   // 329: one decimal when the step isn't a whole percent (0.025 read "3% more").
-  assert.match(passesDown({ ...records, wave_step: '0.025' }, 1)[0], /count 2\.5% more/);
+  assert.match(passesDown({ ...records, wave_step: '0.025' }, 1)[0].text, /count 2\.5% more/);
+  assert.deepEqual(passesDown(records, 1, { credits: 'c', axis: 'a', earth_tech: 'e' }).map((x) => x.hint), [undefined, 'c', 'e'], '489: how each levels off');
   assert.equal(waveBonusText(rec('1', 3, 2, '1.2')), '×1.2 (2 waves)');
   assert.equal(waveBonusText(rec('1', 3, 1, '1.1')), '×1.1 (1 wave)');
   assert.equal(recordSource(rec('1', 3, 0, '1')), 'Timeline 3, ×1 (no waves)');
@@ -1635,7 +1636,7 @@ edits += 4;
 
 // 483: the speculators' sentences, a market's demand hover and a wave's Recent Activity line.
 {
-  const { crowdText, demandPercent, demandTip, leaveText, promoteText, speculatorsHere, waveLine, waveText } = await import('../src/ui/speculatorText.ts');
+  const { bonusTip, crowdText, demandPercent, demandTip, keptTip, leaveText, promoteText, speculatorsHere, waveLine, waveText } = await import('../src/ui/speculatorText.ts');
   const wave = { size: '215.000000', lands: true, min: 5, credits: '4300.000000', credit_days: 730, per_speculator: '20.000000', mult: '1.000000', split: [] };
   assert.equal(waveText(wave, 365), 'Today it would bring 215 speculators, from the 4,300 credits you earned in the past 2 years.');
   assert.equal(waveText({ ...wave, size: '151.000000', mult: '0.700000' }, 365), 'Today it would bring 151 speculators, from the 4,300 credits you earned in the past 2 years. Your talents make it 30% smaller.');
@@ -1657,20 +1658,22 @@ edits += 4;
   assert.match(leaveText({ ...all, removed: '10.500000' }), / remove 10\.5 more from each market a day\.$/, '21 engines');
   assert.equal(promoteText({ ...all, promote_removed: '0.200000' }), 'Each time you promote a good, 0.2 speculators leave its market.');
   // The demand hover: the formula's parts in order, the bound only where it binds.
-  const market = { good: 'he3', name: 'Helium-3', demand: '0.318621', tier: 'LOW', speculators: '45.000000', parts: { level: '0.420000', swing: '1.100000', kept: '0.689655', min: '0.050000', max: '1.500000' } };
+  const market = { good: 'he3', name: 'Helium-3', demand: '0.318621', tier: 'LOW', speculators: '45.000000', parts: { level: '0.420000', swing: '1.100000', kept: '0.689655', min: '0.050000', max: '1.500000' }, pay: { base: '35.000000', demand: '0.462000', tier: 'MEDIUM', kept: '0.689655', bonus: '1.670000', bonuses: [], unit: '18.623397' } };
   const lines = (m, promotes = true) => demandTip(m, promotes).split('\n');
   assert.deepEqual(lines(market), [
     'Demand level 42%',
     '× 1.10 (market swing)',
-    '÷ 1.45 (45 speculators)',
-    '= 31%',
+    '= 46.2%',
+    'With the 45 speculators on it, programs read a demand of 31%.',
     'Each launch lowers the level, and each Promote raises it.',
     'Every day the level drifts back toward its usual value.',
   ]);
   assert.equal(lines(market, false)[4], 'Each launch lowers the level.', 'Promote not unlocked: not named');
   assert.ok(!demandTip({ ...market, speculators: null }, true).includes('speculators'), 'before the first wave: no speculators line');
-  assert.equal(lines({ ...market, demand: '0.050000' })[3], '= 5% (demand never falls lower)');
-  assert.equal(lines({ ...market, demand: '1.500000' })[3], '= 150% (demand never rises higher)');
+  assert.equal(lines({ ...market, demand: '0.050000' })[3], 'With the 45 speculators on it, programs read a demand of 5% (demand never falls lower).');
+  assert.equal(lines({ ...market, pay: { ...market.pay, demand: '1.500000' } })[2], '= 150% (demand never rises higher)');
+  assert.equal(keptTip(market), '45 speculators cut what Helium-3 pays by 31%.');
+  assert.equal(bonusTip({ ...market, pay: { ...market.pay, bonuses: [{ label: 'Credits record', value: '1.670000', divide: false, add: false }] } }), '× 1.67 (Credits record)\n= ×1.67');
   assert.equal(demandTip({ ...market, demand: null, parts: null }, true), undefined, 'before Market Awareness: no hover');
   assert.equal(demandPercent('0.596000'), '59%', 'floored');
   assert.equal(waveLine('215.000000', '96.750000'), 'A wave of 215 speculators arrived, 97 of them on');

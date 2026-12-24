@@ -98,9 +98,9 @@ A full pad of Helium-3 lifts off and, days later, feeds the fusion reactors back
 
 Supply Line
 
-### `events:qtrade.goal` 7112fb9b
+### `events:qtrade.goal` d17b38e8
 
-Earn 1,500 credits from launches this run.
+Earn 5,250 credits from launches this run.
 
 ### `events:qtrade.story` 522468cb
 
@@ -398,9 +398,9 @@ There is no next arrival. Selene still wants Helium-3, and you keep mining it, b
 
 1.a — Big Launch
 
-### `events:qbig_launch.goal` dc0991e7
+### `events:qbig_launch.goal` b0ef1398
 
-Earn 1,000 credits from a single launch.
+Earn 3,500 credits from a single launch.
 
 ### `events:qbig_launch.reward` 1714241f
 
@@ -438,9 +438,9 @@ The research market opens a standing account in your name.
 
 2.b — Friends Everywhere
 
-### `events:qthree_voices.goal` dda4a95b
+### `events:qthree_voices.goal` d9072a86
 
-Reach rank 5 on every ideology axis, in any runs.
+Reach rank 5 in each ideology in a single timeline.
 
 ### `events:qthree_voices.reward` 7890fd80
 
@@ -1091,57 +1091,57 @@ Your processing buildings put out 5% more for {days}. Repeat uses multiply toget
 
 Promote Helium-3
 
-### `commands:promote_he3.description` 547a59f8
+### `commands:promote_he3.description` feb9e747
 
-Raise the demand level of Helium-3.
+Raise the demand for Helium-3. One run adds {gain} percentage points today.
 
 ### `commands:promote_titanium.name` 76fd03d6
 
 Promote Titanium
 
-### `commands:promote_titanium.description` 91ab460c
+### `commands:promote_titanium.description` b37fb081
 
-Raise the demand level of titanium.
+Raise the demand for titanium. One run adds {gain} percentage points today.
 
 ### `commands:promote_circuits.name` 17548e85
 
 Promote Circuit Boards
 
-### `commands:promote_circuits.description` 66ec0704
+### `commands:promote_circuits.description` 560a6b11
 
-Raise the demand level of circuit boards.
+Raise the demand for circuit boards. One run adds {gain} percentage points today.
 
 ### `commands:promote_propellant.name` a6438d94
 
 Promote Propellant
 
-### `commands:promote_propellant.description` 59e1ebb1
+### `commands:promote_propellant.description` d405e266
 
-Raise the demand level of propellant.
+Raise the demand for propellant. One run adds {gain} percentage points today.
 
 ### `commands:fund_nationalist.name` cc3de9fa
 
 Fund Nationalists
 
-### `commands:fund_nationalist.description` a2be9314
+### `commands:fund_nationalist.description` 3f7bc717
 
-Each time this command runs, your Nationalist score rises by {gain} and your Humanist and Rationalist scores each fall by {loss}.
+Each time this command runs, your Nationalist score rises by {gain} and {losses}.
 
 ### `commands:fund_humanist.name` 4e5a25a3
 
 Fund Humanists
 
-### `commands:fund_humanist.description` 9815b430
+### `commands:fund_humanist.description` d662e68c
 
-Each time this command runs, your Humanist score rises by {gain} and your Nationalist and Rationalist scores each fall by {loss}.
+Each time this command runs, your Humanist score rises by {gain} and {losses}.
 
 ### `commands:fund_rationalist.name` 9ea746a8
 
 Fund Rationalists
 
-### `commands:fund_rationalist.description` 13ef4487
+### `commands:fund_rationalist.description` 2fd9214c
 
-Each time this command runs, your Rationalist score rises by {gain} and your Nationalist and Humanist scores each fall by {loss}.
+Each time this command runs, your Rationalist score rises by {gain} and {losses}.
 
 ### `commands:buy_power.name` 67033706
 
@@ -3594,9 +3594,9 @@ In the Programs view, brings back the lines of a program you just cleared.
 
 On a Cortex talent, Enter adds a point, Delete takes one back and the arrows pick between its options.
 
-### `panels:term_help.alert.text` e6106f99
+### `panels:term_help.alert.text` 968345a0
 
-Earth's governments build more warships as the alert level rises. The alert level starts each timeline at 0. The Deep Space Telescope raises it every day, and so does each Nationalist rank. Each scout near Earth raises it faster still.
+Earth's governments build more warships as the alert level rises. The alert level starts each timeline at 0. The Deep Space Telescope raises it every day. Each Nationalist rank raises it too, but only while you are playing a run. Each scout near Earth raises it faster still.
 
 ### `panels:term_help.shipyard.text` 41bfb26d
 

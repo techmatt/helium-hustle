@@ -104,7 +104,7 @@ export type TimelineData = {
   /** The ideology axes, in the engine's order. */
   axes: string[];
   /** What passes down, in plain words (empty before the first timeline's end). */
-  passesDown: string[];
+  passesDown: PassLine[];
 };
 
 // ---- the adapter ----
@@ -163,22 +163,25 @@ function sourced(rec: TimelineRecord, what: string): string {
   return `Timeline ${rec.timeline}'s ${what}${boost}`;
 }
 
+/** One line of what passes down, and how its bonus levels off (489, the engine's sentence). */
+export type PassLine = { text: string; hint?: string };
+
 /** The timeline records, in plain words (243, 324: "Your credits record is Timeline 3's 800K
  * credits, boosted ×1.2 by its 2 waves won: every new timeline gets ×1.53 credits."); none
  * before the first end. */
-export function passesDown(rec: RecordsView, ended: number): string[] {
+export function passesDown(rec: RecordsView, ended: number, hints?: View['saga']['record_hints']): PassLine[] {
   if (ended === 0) return [];
-  const out: string[] = [];
+  const out: PassLine[] = [];
   // One decimal when not whole (329): a step of 0.025 read "3% more".
   const rate = +(100 * n(rec.wave_step)).toFixed(1);
-  if (rate > 0) out.push(`Each arrival wave won in a timeline makes its records count ${rate}% more. Each record below is the timeline whose boosted effect is best.`);
-  if (rec.credits.timeline > 0) out.push(`Your credits record is ${sourced(rec.credits, `${whole(n(rec.credits.value))} credits`)}: every new timeline gets ${factor(rec.credit_mult)} credits.`);
+  if (rate > 0) out.push({ text: `Each arrival wave won in a timeline makes its records count ${rate}% more. Each record below is the timeline whose boosted effect is best.` });
+  if (rec.credits.timeline > 0) out.push({ text: `Your credits record is ${sourced(rec.credits, `${whole(n(rec.credits.value))} credits`)}: every new timeline gets ${factor(rec.credit_mult)} credits.`, hint: hints?.credits });
   for (const a of rec.axes) {
     const ax = capitalize(a.axis);
-    if (a.rank > 0) out.push(`Your ${ax} record is ${sourced(a.invested, `rank ${a.rank}`)}: funding another axis takes ${factor(a.cross_factor)} as much from ${ax}.`);
+    if (a.rank > 0) out.push({ text: `Your ${ax} record is ${sourced(a.invested, `rank ${a.rank}`)}: funding another axis takes ${factor(a.cross_factor)} as much from ${ax}.`, hint: hints?.axis });
   }
-  if (rec.insight.timeline > 0) out.push(`Your Insight record is ${sourced(rec.insight, `${whole(n(rec.insight.value))} Insight`)}: every new timeline starts with ${+(100 * n(rec.insight_carry)).toFixed(1)}% of it, ${whole(n(rec.insight_start))}.`);
-  if (rec.earth_tech.timeline > 0) out.push(`Your Earth Tech record is ${sourced(rec.earth_tech, `${whole(n(rec.earth_tech.value))} Earth Tech made`)}: Earth Tech control starts at ${sharePercent(rec.focus_base)} in every new timeline.`);
+  if (rec.insight.timeline > 0) out.push({ text: `Your Insight record is ${sourced(rec.insight, `${whole(n(rec.insight.value))} Insight`)}: every new timeline starts with ${+(100 * n(rec.insight_carry)).toFixed(1)}% of it, ${whole(n(rec.insight_start))}.` });
+  if (rec.earth_tech.timeline > 0) out.push({ text: `Your Earth Tech record is ${sourced(rec.earth_tech, `${whole(n(rec.earth_tech.value))} Earth Tech made`)}: Earth Tech control starts at ${sharePercent(rec.focus_base)} in every new timeline.`, hint: hints?.earth_tech });
   return out;
 }
 
@@ -305,7 +308,7 @@ export function timelineFromView(v: View): TimelineData | null {
     past,
     best,
     axes,
-    passesDown: passesDown(g.records, g.ended),
+    passesDown: passesDown(g.records, g.ended, g.record_hints),
   };
 }
 

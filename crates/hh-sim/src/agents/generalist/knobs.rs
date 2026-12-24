@@ -412,7 +412,7 @@ pub struct Generalist {
     /// The rank-5 project funded this look, if any ("; funding ..."), after the note.
     pub(super) side_note: String,
     /// What the pads sell each good for, a unit: the engine's pay for a unit launched now
-    /// (`shipments::pay`: 310's `act2_pay_mult` and the good's demand), set at every look
+    /// (`shipments::pay`, the good's demand in it), set at every look
     /// (317: against the config's base values, wave-1 ratio +0.10, SE 0.05).
     pub(super) prices: BTreeMap<String, Fx>,
     /// The Mass Driver's numbers (271; the shipments config, read once): cargo a segment

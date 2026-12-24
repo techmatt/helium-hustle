@@ -58,6 +58,8 @@ export interface ResourceView {
   overflow: Fx;
   /** What that day's surplus over the cap gives projects (329: the "to projects" mark). */
   to_projects: Fx;
+  /** (489) What that day's surplus over the cap sold for credits (the Power Export Treaty). */
+  sold: Fx;
   /** Demand left unmet that day (`per_day` reads this far below the change, the cap aside). */
   unmet: Fx;
   visible: boolean;
@@ -220,6 +222,11 @@ export interface CommandView {
   boredom: Fx;
   /** Dream's `boredom` as its math (289: base, the Gardens, the Humanist modifier, upgrades); null for the rest. */
   boredom_math: LineMath | null;
+  /** (489) The credits one run really pays, with their math; null for one that makes none. */
+  pays: LineMath | null;
+  /** (489) What one Promote adds to its good's demand today, in percentage points; null before
+   * Market Awareness and for the rest. */
+  promote_math: LineMath | null;
   /** The axis whose boredom tool it is, if any. */
   ideology: string | null;
   /** A per-target command folded into one card (Buy, Promote, Fund, Overclock) and its target's label. */
@@ -673,6 +680,21 @@ export interface MarketView {
   /** The speculators on it, once a wave has landed this run (null before). */
   speculators: Fx | null;
   parts: DemandParts | null;
+  pay: PayView;
+}
+
+/** (489) What one unit launched now pays: `base × demand × kept × bonus = unit`. */
+export interface PayView {
+  base: Fx;
+  /** Demand without the speculators; null before Market Awareness, `tier` its tier. */
+  demand: Fx | null;
+  tier: string;
+  /** The share of it the speculators leave (1 with none). */
+  kept: Fx;
+  /** Every bonus together, and each by source. */
+  bonus: Fx;
+  bonuses: Factor[];
+  unit: Fx;
 }
 
 /** (483) What makes a market's demand: level × swing × `kept`, the share its speculators leave
@@ -1103,6 +1125,8 @@ export interface CareerView {
   retirements: number;
   best_run_days: number;
   best_run_credits: Fx;
+  /** (489) `best_run_credits` is what Act 1's end set, no run's. */
+  best_from_act1: boolean;
   best_run_shipments: number;
   peak_power: Fx;
   starting_credits: Fx;
@@ -1116,10 +1140,20 @@ export interface CareerView {
   max_ideology_ranks: Record<string, number>;
 }
 
+/** (489) One thing the next run starts with (hh-core `view::StartRow`) and its parts by source. */
+export interface StartRow {
+  kind: 'resource' | 'building' | 'research' | 'ideology' | 'program';
+  id: string;
+  name: string;
+  amount: Fx;
+  parts: { label: string; amount: Fx }[];
+}
+
 export interface NextRunView {
-  starting_credits: Fx;
   best_run_days: number;
   boredom_resistance: Fx;
+  /** Where that resistance starts, its most, and what it covers. */
+  resistance_hint: string;
   buy_power_mult: Fx;
   ideology: AxisView[];
 }
@@ -1584,6 +1618,8 @@ export interface SagaView {
   pins: Record<string, { name: string; opened: string; effects: EffectGroup[] }>;
   /** The chart's figures now: the Timeline view's live point. */
   chart_now: ChartSample | null;
+  /** (489) How each record's bonus levels off, for its hover. */
+  record_hints: { credits: string; axis: string; earth_tech: string };
 }
 
 /** The speculators (hh-core `view::SpeculatorsView`, 483). */
@@ -1707,6 +1743,8 @@ export interface View {
   resources: ResourceView[];
   buildings: BuildingView[];
   land_price: Fx;
+  /** (489) `land_price`'s math, as a building's `cost_math`. */
+  land_math: LineMath;
   /** Each later land purchase's price step (`land_cost_scaling` at its talents' cut; 281). */
   land_step: Fx;
   land_per_purchase: Fx;
@@ -1895,6 +1933,9 @@ export const engine = {
   restoreRecorder: (json: string): wasm.Recorder => wasm.Recorder.restore(json),
   apply: (state: string, action: Action): string => wasm.apply(state, JSON.stringify(action)),
   view: (state: string): View => JSON.parse(wasm.view(state)),
+  /** (489) What the next run starts with if this one retired now: it plays a retirement on a
+   * copy, so ask only while the Retirement panel shows. */
+  nextStart: (state: string): StartRow[] => JSON.parse(wasm.next_start(state)),
   /** (432) One step of the Cortex's planner mode: `plan` after `edit` (null: as it stands)
    * and its view. The plan is the page's, no part of any state. Throws a refusal's reason. */
   cortexPlan: (plan: CortexSetup, edit: CortexPlanEdit | null): { setup: CortexSetup; view: CortexPlanView } =>

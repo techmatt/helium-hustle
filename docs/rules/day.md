@@ -63,7 +63,7 @@ counts it. Before each tick `Rules::advance` commits an open Cortex draft (376,
 `programs::run`; 7 `economy::resolve` (its own `atlas::drain`), `projects::day`, `cortex::day`, `achievements::day`; 8
 `projects::drain`; 9 `shipments::driver_day`, `shipments::tick`; 10 `speculators::waves`,
 `earth_tech::scout_science`; 11 `cheat::sandbox_hold` (Sandbox only), `programs::note_day_net`,
-`economy::clamp` (`projects::fund_excess`, `sell_excess`, the cut); 12
+`economy::clamp` (`projects::fund_excess`, `sell_excess`, whose income is added to the day's rate, the cut); 12
 `events::check`, `achievements::auto_research`; 13 `achievements::check`; 14
 `ideology::track`, `cortex::promote`, `career::note_unlocked`; 16 `career::retire_as` (`earth_tech::send`, `close_run`,
 `timeline::on_retire` for the gap, `new_run`); 17 `timeline::tick`; 18

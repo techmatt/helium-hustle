@@ -48,8 +48,8 @@ is checked, so propellant or energy can run out partway through (a pad left keep
 
 1. Burns its fuel and draws `energy_per_pad` energy (405: the full amount, a partial manual
    launch too).
-2. Pays `base_values[good] × demand × cargo × shipment_credit_mult` credits, × `act2_pay_mult`
-   from Act 2 (310: launches Act 2's main income; Act 1 pays base values), at the good's
+2. Pays `base_values[good] × demand × cargo × shipment_credit_mult` credits, the same in every
+   act (489, Matt), at the good's
    demand now × completed projects' `demand_mult` for the
    good (the Fusion Accord's Helium-3 ×1.5, past the demand ceiling; `demand_at_launch`),
    times the credit factor every credit takes (the timeline's credit record and
@@ -137,8 +137,7 @@ carrying 20 titanium) and 1.4 Full Load (a full pad of He-3) teach.
 <!-- params:shipments -->
 | Param | Baseline | Range | Meaning |
 |---|---|---|---|
-| `base_values` | circuits 15, he3 10, propellant 4, titanium 6 | 0 to 1000000 | The tradeable goods and each one's credits per unit at demand 1. |
-| `act2_pay_mult` | 3.5 | 0 to 1000 | Draft (310): launch pay's factor from Act 2 (Act 1, the tutorial, pays base values). |
+| `base_values` | circuits 52.5, he3 35, propellant 14, titanium 21 | 0 to 1000000 | The tradeable goods and each one's credits per unit at demand 1. |
 | `pad_cargo_capacity` | 100 | 1 to 1000000 | Cargo a pad holds when full. |
 | `fuel_per_pad` | 20 | 0 to 1000000 | Propellant burned per launch. |
 | `energy_per_pad` | 50 | 0 to 1000000 | Energy one pad launch draws (Matt, Dec 18). |

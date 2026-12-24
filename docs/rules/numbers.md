@@ -21,8 +21,3 @@ growth). A negative power is `1 / x^|n|`, floored once. Only float factors use f
 through `libm` (`crate::math`): the retirement
 gap's daily ideology decay, Epiphany's fade, Earth Tech's row thresholds; the
 arrival's win odds; the battle's points round a circle.
-
-## Act 2 factors
-
-(310) One lever reads 1 in Act 1, gated on `career::act1` where it is used: launch pay's
-`act2_pay_mult` (`shipments::pay`).

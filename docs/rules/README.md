@@ -1,6 +1,6 @@
 # Rules
 
-The rules as implemented, rules revision **198** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
+The rules as implemented, rules revision **199** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
 History: [../rules-history.md](../rules-history.md).
 
 Act 1 is the Godot build's **Arc 1** ported into `hh-core` (revisions 2 and 3; where its
@@ -51,7 +51,7 @@ The order of a tick's steps and where each lives in code: [day.md](day.md).
 ## Content
 
 `content/*.json`, embedded in `hh-core`: resources (17), buildings (26), commands (23), their groups (2, `command_groups.json`: Buy and Promote, 351),
-research (35), events (37: 22 the quest chain, 5 side quests), projects (30), 8 of them the Ships group's warship classes,
+research (35), events (38: 22 the quest chain, 5 side quests), projects (30), 8 of them the Ships group's warship classes,
 achievements (30) in 5 rows (`achievement_rows.json`), wave achievements (3, `wave_achievements.json`), Earth Tech upgrades (41, `earth_tech*.json`), the Cortex
 (`cortex*.json`), the UI's nav tiles (`nav.json`, 19: when each panel's tile
 shows; display only) and the acts (`acts.json`, 5: each act's name and opening chain quest,
@@ -80,7 +80,7 @@ and `nationalist_growth_mult`'s axis; [timeline.md](timeline.md) the flag `swarm
 ## Numbers
 
 Every quantity is `Fx` with one floor rounding; the deliberate roundings, exact whole powers,
-where floats may be used, and the Act 2 factor: [numbers.md](numbers.md).
+where floats may be used: [numbers.md](numbers.md).
 
 ## Modifiers
 

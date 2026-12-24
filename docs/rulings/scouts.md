@@ -41,13 +41,15 @@ built: [rules/scouts.md](../rules/scouts.md); the battle at the arrival and Eart
   no base rate (removed); the Deep Space Telescope adds a steady rate a day while it counts as
   completed, sized so one standing from day 0 fills about 60% of the bar by the first
   scout year (326, Matt, Dec 10: was a third; room under the bar keeps Nationalist worthwhile); Nationalist rank adds
-  rank × a placeholder rate a day, at any time; each scout alive adds 10 a day. The
+  rank × a rate a day, only while a run is being played (Matt, Dec 24; 489: nothing on a
+  retirement gap's days; what it added stays); each scout alive adds 10 a day. The
   Telescope's passive keeps science ×1.1 and lost Nationalist gain ×1.1; its card and the
-  Alert help say it raises Earth's alert level. It never falls, ignores retirements, and
-  starts over at 0 at a fall. The first wave is always a single scout in timeline 1. *(defaults, 226)* The single first
+  Alert help say it raises Earth's alert level. **It never drops for any reason within a timeline (Matt, Dec 24; 489, A18141),** retirement
+  included; it starts over at 0 at a fall, which starts a new timeline. The first wave is always a single scout in timeline 1. *(defaults, 226)* The single first
   wave is timeline 1's only (later ones draw theirs); the Nationalist rate is `concern_per_rank` a day per
-  positive rank (Matt, Dec 7; 283: lowered so the Nationalist matters to the fleet without
-  deciding it alone; 327: raised, rank play worthwhile: [battle.md](battle.md)); the bar grows through a retirement's gap like the rest of the calendar.
+  positive rank, sized so rank 5 alone fills the bar in 15 years of runs (Matt, Dec 24; 489,
+  A18141, replacing 327's 10 years beside the Telescope); the Telescope and the scouts go on
+  filling the bar through a retirement's gap, like the rest of the calendar.
 - **The Space view and random points (Matt, 2026-12-04; 241; design doc, Storyline tab;
   replaces 225's named sites).** One fixed, close framing: no camera moves,
   no big empty starfield; Earth fills a large part of the frame, the Moon off to one side, every

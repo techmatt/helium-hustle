@@ -7,7 +7,7 @@ import { createContext, Fragment, type ComponentChildren } from 'preact';
 import { useContext } from 'preact/hooks';
 import type { EffectGroup, EffectItem, Fx, View } from '../engine';
 import { num } from '../format';
-import { mathText, ResChip } from './common';
+import { mathText, ModMark, ResChip } from './common';
 import { openedHelp, tip } from './helpText';
 import { sentenceTone } from './effectTone';
 
@@ -79,6 +79,12 @@ function sourcePct(x: string, digits: number): string {
 /** The same sources (an output group's items share their key's). */
 const sameSources = (a: EffectItem | undefined, b: EffectItem) => JSON.stringify(a?.sources ?? []) === JSON.stringify(b.sources ?? []);
 
+/** The math of a sentence's modified figures, for its hover; none with none. */
+function sentenceMath(g: EffectGroup): string | undefined {
+  const lines = g.items.flatMap((i) => (i.math ? [mathText(i.math, (x: Fx) => num(x, i.digits))] : [])).filter(Boolean);
+  return lines.length > 0 ? lines.join('\n') : undefined;
+}
+
 /** A group in words, one line: "Fabricator upgrade: +50% Circuit Boards" (hovers, tests). */
 export function groupText(g: EffectGroup): string {
   const when = g.when ? ` (${g.when})` : '';
@@ -107,11 +113,25 @@ export function EffectGroups({
     <div class={`effect-groups${bullets ? ' effect-bullets' : ''}`}>
       {groups.map((g) =>
         // 334: a project's card reads each group as the engine's sentence, led by its first icon.
+        // 489: a figure in it that something changed (the Power Export Treaty's price) has its
+        // math on the line's hover.
         sentences && g.sentence ? (
           // A merged group's sentences mixing a gain and a cost (AI Consciousness Act's
           // Introspect: boredom relieved, more Circuit Boards) take neither tone (341).
-          <div class={`effect-group effect-sentence ${sentenceTone(g)}`} key={`${g.target}|${g.when ?? ''}`} data-effect-target={g.target} data-effect-sentence={g.sentence}>
+          <div
+            class={`effect-group effect-sentence ${sentenceTone(g)}`}
+            key={`${g.target}|${g.when ?? ''}`}
+            data-effect-target={g.target}
+            data-effect-sentence={g.sentence}
+            {...tip(sentenceMath(g))}
+          >
             {g.items.find((i) => i.icon)?.icon && <ResChip v={v} id={g.items.find((i) => i.icon)!.icon!} />} <Sentence g={g} />
+            {sentenceMath(g) && (
+              <>
+                {' '}
+                <ModMark />
+              </>
+            )}
           </div>
         ) : (
         <div class="effect-group" key={`${g.target}|${g.when ?? ''}`} data-effect-target={g.target}>
@@ -130,11 +150,7 @@ export function EffectGroups({
               <Fragment key={k}>
                 <div class={`flow effect-item ${tone}${how ? ' modified' : ''}`} {...tip(how ?? i.hover)} data-effect-item={itemText(i)}>
                   {i.icon && <ResChip v={v} id={i.icon} />} {i.opens ? <OpensName i={i} /> : itemText(i, pctDigits)}
-                  {how && (
-                    <span class="mod-mark" aria-label="modified">
-                      ▲
-                    </span>
-                  )}
+                  {how && <ModMark />}
                   {one && <span class="effect-source muted"> · {src[0].label}</span>}
                 </div>
                 {!one &&

@@ -7,7 +7,7 @@ import { speedsOffered } from '../clock';
 import { boredomRate, capitalize, compact, held, num, perDay, signed } from '../format';
 import { fastSpeeds, navHasNews, playerSetSpeed, seen, type Store } from '../store';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { Breakdown, RateCell, Section, isCapped, modText, navShown, risingIsBad } from './common';
+import { Breakdown, RateCell, Section, isCapped, modText, navShown, risingIsBad, surplusUsed } from './common';
 import { AdversaryTracker } from './adversaries';
 import { Chip, NavIcon } from './icons';
 import { navSlots } from './navSlots';
@@ -154,8 +154,8 @@ export function Left({
                 // Energy's surplus is spare power, good news: it shows green. Short, it reads
                 // the demand left unmet, marked.
                 const capped = isCapped(r);
-                // The plain rate's text (null when capped or short), or the text that replaces it.
-                let text: string | null = capped || Number(r.unmet) > 0 ? null : bored ? boredomRate(r.per_day) : perDay(r.per_day);
+                // The plain rate's text (null when capped, its surplus used, or short), or the text that replaces it.
+                let text: string | null = capped || surplusUsed(r) || Number(r.unmet) > 0 ? null : bored ? boredomRate(r.per_day) : perDay(r.per_day);
                 if (r.id === 'processors') {
                   shown = `${v.processors - v.processors_free} / ${v.processors}`;
                   // Data Centers short of upkeep: fewer run than are assigned.

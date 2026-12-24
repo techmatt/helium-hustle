@@ -686,14 +686,25 @@ pub fn flag_live(g: &GameState, flag: &str) -> bool {
 /// Every live `starting_research` reward's items count as bought this run
 /// (and known to the career): at completion and at each run's start.
 pub fn grant_starting_research(g: &mut GameState) {
-    let items: Vec<&'static String> = live_rewards(g)
-        .filter_map(|r| if let ProjectReward::StartingResearch { research } = r { Some(research) } else { None })
-        .flatten()
-        .collect();
-    for id in items {
-        g.run.research.insert(id.clone());
-        g.career.researched.insert(id.clone());
+    for (_, id) in starting_research(g) {
+        grant_research(g, id);
     }
+}
+
+/// The items live `starting_research` rewards give, each with its project, in content order.
+pub fn starting_research(g: &GameState) -> Vec<(&'static Project, &'static str)> {
+    live_rewards_of(g)
+        .filter_map(
+            |(p, r)| if let ProjectReward::StartingResearch { research } = r { Some((p, research)) } else { None },
+        )
+        .flat_map(|(p, research)| research.iter().map(move |id| (p, id.as_str())))
+        .collect()
+}
+
+/// Item `id` counts as bought this run, and is known to the career.
+pub(super) fn grant_research(g: &mut GameState, id: &str) {
+    g.run.research.insert(id.to_string());
+    g.career.researched.insert(id.to_string());
 }
 
 /// Completed projects' `command_costs` on `command` (283), summed by resource: each
@@ -769,11 +780,11 @@ pub fn research_keepers(g: &GameState) -> Vec<&'static Project> {
 
 /// Resources added at the start of every run from completed projects' `starting_resources`
 /// (271), once each (a project done for good has one completion).
-pub fn starting_resources(g: &GameState) -> Vec<(String, Fx)> {
+pub fn starting_resources(g: &GameState) -> Vec<(&'static Project, String, Fx)> {
     let mut out = Vec::new();
-    for r in live_rewards(g) {
+    for (p, r) in live_rewards_of(g) {
         if let ProjectReward::StartingResources { resources } = r {
-            out.extend(resources.iter().map(|(res, &v)| (res.clone(), v)));
+            out.extend(resources.iter().map(|(res, &v)| (p, res.clone(), v)));
         }
     }
     out
@@ -794,12 +805,14 @@ pub fn demand_mult(g: &GameState, good: &str) -> Fx {
 }
 
 /// Free buildings at the start of every run from completed projects.
-pub fn starting_bonus(g: &GameState) -> Vec<(String, u32)> {
+pub fn starting_bonus(g: &GameState) -> Vec<(&'static Project, String, u32)> {
     // Stacked per completion (bonus stacking): n completions give n × each.
     let mut out = Vec::new();
-    for (reward, times) in live_rewards_counted(g) {
-        if let ProjectReward::StartingBuildings { buildings } = reward {
-            out.extend(buildings.iter().map(|(b, &n)| (b.clone(), n.saturating_mul(times))));
+    for (p, times) in completed_in_order(g) {
+        for reward in &p.rewards {
+            if let ProjectReward::StartingBuildings { buildings } = reward {
+                out.extend(buildings.iter().map(|(b, &n)| (p, b.clone(), n.saturating_mul(times))));
+            }
         }
     }
     out

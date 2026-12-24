@@ -438,6 +438,15 @@ pub fn cortex_plan(plan_json: &str, edit_json: &str) -> Result<String, JsValue> 
     Ok(to_json(&hh_core::view::cortex_planned(&plan, edit.as_ref()).map_err(err)?))
 }
 
+/// (489) Everything the next run starts with if this one retired now, by source
+/// (`hh_core::view::next_start`): it plays a retirement on a copy, so the page asks only while
+/// the Retirement panel is open.
+#[wasm_bindgen]
+pub fn next_start(state_json: &str) -> Result<String, JsValue> {
+    let (r, g) = load(state_json)?;
+    Ok(to_json(&hh_core::view::next_start(&r, &g)))
+}
+
 /// Display data (`hh_core::View`, docs/architecture-view.md): everything a
 /// client shows and can do.
 #[wasm_bindgen]

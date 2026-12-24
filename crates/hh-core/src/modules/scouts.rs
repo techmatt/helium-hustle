@@ -85,7 +85,7 @@ pub static DEF: ModuleDef = ModuleDef {
             param("concern_max", K::Fx, Some(("0.000001", "1000000000")), "the alert level's bar when full: warship output is shipyard output times the alert level over this"),
             param("concern_start", K::Fx, Some(("0", "1")), "the fraction of the bar the alert level starts at, on a timeline's first day (timeline 1's: the reveal)"),
             param("telescope_concern_per_day", K::Fx, Some(("0", "1000000")), "alert level the Deep Space Telescope adds a day while it counts as completed: sized so one standing from a later timeline's first day fills about 60% of the bar by first_year"),
-            param("concern_per_rank", K::FxMap, Some(("0", "1000000")), "alert level added a day per positive rank of each named ideology axis"),
+            param("concern_per_rank", K::FxMap, Some(("0", "1000000")), "alert level added a day per positive rank of each named ideology axis, on the days a run is played (a retirement gap's days add none)"),
             param("concern_per_scout_day", K::Fx, Some(("0", "1000000")), "alert level each scout alive adds a day"),
             param("production_base", K::Fx, Some(("0", "1000000000")), "shipyard output's ship points a year at 2100's start, before multipliers (warship output is shipyard output times the alert level's fill)"),
             param("production_growth", K::Fx, Some(("0", "1000000000")), "ship points a year shipyard output gains each calendar year from 2100 (by the calendar: a year's output is the same in every timeline)"),
@@ -257,11 +257,11 @@ pub fn fill(r: &Rules, sw: &Swarm) -> Fx {
 }
 
 /// Earth concern added a day now: `telescope_concern_per_day` while the Telescope stands, each named axis's positive rank
-/// times its `concern_per_rank`, and `concern_per_scout_day` per scout alive, the sum × the
+/// times its `concern_per_rank` (none `in_gap`), and `concern_per_scout_day` per scout alive, the sum × the
 /// `earth_concern_growth_mult` (Cortex talents, Society's track passive; a retirement's days also × `gap_concern_growth_mult`:
 /// [`day`]).
-pub fn concern_per_day(r: &Rules, g: &GameState, sw: &Swarm) -> Fx {
-    concern_terms(r, g, sw).iter().fold(Fx::ZERO, |sum, (_, x)| sum.saturating_add(*x))
+pub fn concern_per_day(r: &Rules, g: &GameState, sw: &Swarm, in_gap: bool) -> Fx {
+    concern_terms(r, g, sw, in_gap).iter().fold(Fx::ZERO, |sum, (_, x)| sum.saturating_add(*x))
         * crate::modifiers::modifier(r, g, "earth_concern_growth_mult")
 }
 
@@ -291,14 +291,15 @@ pub enum ConcernTerm {
 }
 
 /// The terms of `concern_per_day` (325, Matt: no base rate): the Telescope's while it stands,
-/// each axis at a rank above 0, and the scouts here (when some are).
-pub fn concern_terms(r: &Rules, g: &GameState, sw: &Swarm) -> Vec<(ConcernTerm, Fx)> {
+/// each axis at a rank above 0, and the scouts here (when some are). Rank counts only while a
+/// run is played (489, Matt): a retirement gap's day (`in_gap`) has no rank terms.
+pub fn concern_terms(r: &Rules, g: &GameState, sw: &Swarm, in_gap: bool) -> Vec<(ConcernTerm, Fx)> {
     let p = &r.p.scouts;
     let mut out = Vec::new();
     if super::career::flag_set(g, TELESCOPE_FLAG) {
         out.push((ConcernTerm::Telescope, p.telescope_concern_per_day));
     }
-    for (axis, per) in &p.concern_per_rank {
+    for (axis, per) in p.concern_per_rank.iter().filter(|_| !in_gap) {
         let rank = super::ideology::rank(r, g, axis).max(0);
         if rank > 0 {
             out.push((ConcernTerm::Rank { axis: axis.clone(), rank }, per.mul_int(rank)));
@@ -501,7 +502,7 @@ pub fn escape_days(r: &Rules) -> u64 {
 /// production; scouts dart; warships pick targets and move; warships fire on their scout
 /// where they meet it; then intel
 /// rises by each scout alive, and Earth concern by its day's growth (`in_gap`: a
-/// retirement's day, when the talents' `gap_concern_growth_mult` applies too).
+/// retirement's day, when rank adds none and the talents' `gap_concern_growth_mult` applies).
 pub fn day(r: &Rules, g: &mut GameState, in_gap: bool) {
     let Some(t) = g.saga.timeline.as_ref() else { return };
     let (d, arrival, number) = (t.day, t.arrival, t.number);
@@ -627,8 +628,8 @@ pub fn day(r: &Rules, g: &mut GameState, in_gap: bool) {
     if sw.concern_since.is_some() {
         let gap = if in_gap { crate::modifiers::modifier(r, g, "gap_concern_growth_mult") } else { Fx::ONE };
         let before = sw.concern;
-        sw.concern = sw.concern.saturating_add(concern_per_day(r, g, &sw) * gap).min(p.concern_max);
-        let terms = concern_terms(r, g, &sw);
+        sw.concern = sw.concern.saturating_add(concern_per_day(r, g, &sw, in_gap) * gap).min(p.concern_max);
+        let terms = concern_terms(r, g, &sw, in_gap);
         let added = sw.concern - before;
         credit_concern(&mut sw, &terms, added);
     }

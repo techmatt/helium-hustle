@@ -83,7 +83,10 @@ Act 2's calendar, falls and timelines theirs ([act2.md](act2.md)); the adversari
   up to each seed's first win). Reach it by cutting other income (Cloud Compute first: early-run
   bootstrap income, not the main earner; Proving Grounds, the Power Export Treaty's energy sales, other
   command credits) or raising launch pay, demand, pads or shipments, in any mix; improve the
-  generalist's launching before cutting further. *310's mix:* Act 2's launch pay ×3.5 (`act2_pay_mult`; Act 1, the tutorial, as before); Treaty energy
+  generalist's launching before cutting further. **Prices don't differ by act (Matt,
+  Dec 24; 489):** launches pay the same base prices in Act 1 and Act 2, with no act factor (310's
+  ×3.5 from Act 2 is in the base prices now; it "shouldn't even be in the game"). Act 1 is just a
+  tutorial: where its own numbers lose their meaning at a new price, they move (quests 1.5 and 1.a). *310's mix:* Treaty energy
   cut to 0.1 credits (0.25 since 486, Matt); Rhetoric's credits halved; Proving Grounds unchanged.
   Command credits don't fade with what a run has sold (Matt, Dec 24; 488, removing 310's hidden
   half-pay at 3,000): Sell Cloud Compute (0.5 boredom) and Run Simulations (none) pay their card's

@@ -55,17 +55,41 @@ export function demandPercent(demand: Fx): string {
   return `${num(Math.floor(Number(demand) * 100 + 1e-9), 0)}%`;
 }
 
-/** A market's demand hover: the parts that make it, in the formula's order, then what moves the
+/** A factor of a good's pay as the Launch Pads table multiplies it (489): "×0.714". */
+export function timesText(x: Fx): string {
+  return `×${num(x, 3)}`;
+}
+
+/** A demand as a factor of the pay: "84.25%". */
+export function sharePercentText(x: Fx): string {
+  return `${num(Number(x) * 100, 2)}%`;
+}
+
+/** The Speculators column's hover (489): who is on the good and what they take. */
+export function keptTip(m: MarketView): string {
+  return crowdText(m.name, { good: m.good, speculators: m.speculators ?? '0', taken: String(1 - Number(m.pay.kept)) });
+}
+
+/** The Bonuses column's hover (489): each bonus by its source, then all of them together. */
+export function bonusTip(m: MarketView): string {
+  return [...m.pay.bonuses.map((f) => `${f.divide ? '÷' : '×'} ${num(f.value, 3)} (${f.label})`), `= ${timesText(m.pay.bonus)}`].join('\n');
+}
+
+/** A market's demand hover: the parts that make it, in the formula's order, then (with some
+ * speculators on the good) the demand left, which a program's "demand" reads, then what moves the
  * level (`promotes`: Promote is unlocked). Nothing before Market Awareness. */
 export function demandTip(m: MarketView, promotes: boolean): string | undefined {
   const p = m.parts;
-  if (!p || m.demand === null) return undefined;
-  const bound = Number(m.demand) <= Number(p.min) ? ' (demand never falls lower)' : Number(m.demand) >= Number(p.max) ? ' (demand never rises higher)' : '';
+  const clean = m.pay.demand;
+  if (!p || m.demand === null || clean === null) return undefined;
+  const bound = (x: Fx) => (Number(x) <= Number(p.min) ? ' (demand never falls lower)' : Number(x) >= Number(p.max) ? ' (demand never rises higher)' : '');
   return [
     `Demand level ${num(Number(p.level) * 100)}%`,
     `× ${Number(p.swing).toFixed(2)} (market swing)`,
-    ...(m.speculators !== null && Number(m.speculators) > 0 ? [`÷ ${(1 / Number(p.kept)).toFixed(2)} (${speculators(m.speculators)})`] : []),
-    `= ${demandPercent(m.demand)}${bound}`,
+    `= ${sharePercentText(clean)}${bound(clean)}`,
+    ...(m.speculators !== null && Number(m.speculators) > 0
+      ? [`With the ${speculators(m.speculators)} on it, programs read a demand of ${demandPercent(m.demand)}${bound(m.demand)}.`]
+      : []),
     `Each launch lowers the level${promotes ? ', and each Promote raises it' : ''}.`,
     'Every day the level drifts back toward its usual value.',
   ].join('\n');

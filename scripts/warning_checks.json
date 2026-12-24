@@ -202,6 +202,13 @@
         "literal": "3",
         "why": "display only: a source label's count grouped by thousands, \"1,106 launches\" (280, `grouped`, moved here from modifiers.rs in 345)"
       },
+      {"file": "crates/hh-core/src/view/commands.rs", "literal": "100", "why": "display only: demand points as a percent, and Promote's figures to two places (489)"},
+      {"file": "crates/hh-core/src/view/commands.rs", "literal": "1000", "why": "display only: the least remainder (0.001) a card's breakdown names (489)"},
+      {"file": "crates/hh-core/src/view/saga.rs", "literal": "100", "why": "display only: the record hovers' percents, to two places (489)"},
+      {"file": "crates/hh-core/src/view/saga.rs", "literal": "5", "why": "display only: a rank the ideology record's hover quotes as an example (489)"},
+      {"file": "crates/hh-core/src/view/saga.rs", "literal": "10", "why": "display only: a rank the ideology record's hover quotes as an example (489)"},
+      {"file": "crates/hh-core/src/view/stats.rs", "literal": "10", "why": "display only: the resistance hover's years, to a tenth (489)"},
+      {"file": "crates/hh-core/src/view/stats.rs", "literal": "100", "why": "display only: shares shown as percents on the Retirement page (489)"},
       {"file": "crates/hh-core/src/modules/programs.rs", "literal": "3", "why": "359: `set speed`'s speeds, the speed buttons' (GAME_SPEEDS; Matt's ruling, docs/rulings/game.md, Speed), not a tunable"},
       {"file": "crates/hh-core/src/modules/programs.rs", "literal": "6", "why": "359: the length of the speed buttons' list (GAME_SPEEDS)"},
       {"file": "crates/hh-core/src/modules/programs.rs", "literal": "10", "why": "359: the fastest speed before Accelerated Scheduling, and one of the speed buttons' (GAME_SPEEDS)"},

@@ -102,8 +102,7 @@
     "shipments": {
       "variant": "arc1",
       "params": {
-        "base_values": { "he3": "10", "titanium": "6", "circuits": "15", "propellant": "4" },
-        "act2_pay_mult": "3.5",
+        "base_values": { "he3": "35", "titanium": "21", "circuits": "52.5", "propellant": "14" },
         "pad_cargo_capacity": "100",
         "fuel_per_pad": "20",
         "energy_per_pad": "50",
@@ -213,7 +212,7 @@
         "concern_max": "10000",
         "concern_start": "0",
         "telescope_concern_per_day": "0.274",
-        "concern_per_rank": { "nationalist": "0.49" },
+        "concern_per_rank": { "nationalist": "0.3653" },
         "concern_per_scout_day": "10",
         "production_base": "600",
         "production_growth": "24",

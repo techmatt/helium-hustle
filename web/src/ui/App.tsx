@@ -25,7 +25,7 @@ import {
 } from '../store';
 import { QuestPicture, Sky, scenePanel } from './art';
 import { Buildings } from './Buildings';
-import { Bar, BoredomBar, Mechanics, PopupPause, RateCell, Section, isCapped, navShown, onPopupPause } from './common';
+import { Bar, BoredomBar, Mechanics, PopupPause, RateCell, Section, isCapped, navShown, onPopupPause, surplusUsed } from './common';
 import { projectArt } from './cardArt';
 import { EffectGroups } from './effectLines';
 import type { View } from '../engine';
@@ -411,8 +411,8 @@ function StatusBar({ s }: { s: Store }) {
       />
       <span class="status-rate" data-testid="energy-rate">
         {/* Short or plain: Energy at its cap is spare power, not news, so no "capped" here,
-            nor "to projects", which the bar has no room for (Resources still marks both). */}
-        {v.retires_next ? '—' : energy !== undefined && !isCapped(energy) && Number(energy.to_projects) <= 0 ? <RateCell r={energy} /> : perDay(energy?.per_day ?? '0')}
+            nor "to projects" or "sold", which the bar has no room for (Resources marks each). */}
+        {v.retires_next ? '—' : energy !== undefined && !isCapped(energy) && !surplusUsed(energy) ? <RateCell r={energy} /> : perDay(energy?.per_day ?? '0')}
       </span>
       {s.cheatsEnabled && <AutoplayBar s={s} />}
     </footer>
@@ -674,7 +674,7 @@ function Summary({ s }: { s: Store }) {
                 </tr>
               )}
               <tr>
-                <td>Starting credits</td>
+                <td>Credits from your best run</td>
                 <td class="num">
                   {num(v.career.starting_credits)}
                   <Delta now={v.career.starting_credits} was={base?.starting_credits} places={0} show={(d) => num(d)} />

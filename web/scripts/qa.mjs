@@ -1952,7 +1952,7 @@ async function pass(seed, width, theme, others = []) {
           const t = document.querySelector('[data-panel="launch_pads"] .grid-table');
           const heads = [...(t?.querySelectorAll('thead th') ?? [])].map((th) => th.textContent.trim());
           const col = heads.indexOf('Speculators');
-          return col < 0 ? null : Object.fromEntries([...t.querySelectorAll('tbody tr')].map((tr) => [tr.dataset.good, tr.children[col].textContent.trim()]));
+          return col < 0 ? null : Object.fromEntries([...t.querySelectorAll('tbody tr')].map((tr) => [tr.dataset.good, tr.children[col].querySelector('[data-speculators]')?.dataset.speculators]));
         })()`);
         if (!markets) note('text', `${when}: no Speculators column in Markets after a wave`);
         else for (const [good, n] of card.markets) if (markets[good] !== n) note('text', `${when}: ${good} has ${n} speculators on the card, ${markets[good]} in Markets`);

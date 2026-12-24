@@ -117,8 +117,7 @@ impl Econ {
         let dm = s.rules.config.module("demand").expect("demand module");
         let modifier = |k: &str| hh_core::modifiers::modifier(&s.rules, &s.state, k);
         let pad_cap = sp.fx("pad_cargo_capacity") * modifier("cargo_capacity_mult");
-        // (317: with the act's factor, the engine's `shipments::act_pay_mult`: 310's Act 2 pay.)
-        let pay = modifier("shipment_credit_mult") * hh_core::modules::shipments::act_pay_mult(&s.rules, &s.state);
+        let pay = modifier("shipment_credit_mult");
         let d = Fx::ONE.mul_ratio(demand, 100);
         // A promoted good's expected demand, percent: where one Promote a day holds a level no
         // launch lowers (the resting level and 1, weighed by the drift and the Promote's share),

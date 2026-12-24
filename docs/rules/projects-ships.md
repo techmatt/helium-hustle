@@ -77,7 +77,8 @@ setting is turned off):
 the card shows "+N/day from excess" under the bar, and "Done in N days" (`days_to_done`)
 counts the last day's excess beside the actual rate. The resource's own rate, at its cap, is
 marked "(to projects)" (the view's `to_projects`, the next day's takes summed; 329), muted as
-a capped rate is, its tooltip the amount a day.
+a capped rate is, or "(sold)" when the Power Export Treaty sells any of it (the view's `sold`;
+489). Its tooltip gives each amount a day.
 
 ## Actions
 

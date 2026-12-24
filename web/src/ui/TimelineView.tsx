@@ -117,7 +117,7 @@ export function TimelineView({ s }: { s: Store }) {
           <h3>What passes down</h3>
           <ul>
             {d.passesDown.map((t) => (
-              <li key={t}>{t}</li>
+              <li key={t.text}>{t.hint ? <span {...tip(t.hint)}>{t.text}</span> : t.text}</li>
             ))}
           </ul>
           {/* 357: moved here from the timeline-end popup. */}

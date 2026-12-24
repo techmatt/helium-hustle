@@ -55,7 +55,7 @@ fn shipments_load_launch_pay_and_cool_down() {
     set(&mut g, "energy", "70");
     let pay = crate::modules::shipments::payout(&r, &g, 0);
     let demand = g.run.markets["he3"].demand;
-    assert_eq!(pay, f("10") * demand * f("100"));
+    assert_eq!(pay, f("35") * demand * f("100"));
     r.apply(&mut g, &Action::Launch { pad: 0 }).unwrap();
     assert_eq!(g.amount("credits"), pay);
     assert_eq!(g.amount("propellant"), f("5"));

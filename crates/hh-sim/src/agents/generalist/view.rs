@@ -213,7 +213,8 @@ pub(super) fn ship_project(
 
 /// The battle strength the Telescope's Alert adds if it stands from today (326; strategy,
 /// read off the rules, docs/rules/scouts.md): year by year to the arrival, the alert level with
-/// and without its rate (the other terms at today's rate; with no scout alive yet, one
+/// and without its rate (the other terms at today's rate, Nationalist rank's by the share of
+/// the timeline's days spent in runs, as a gap's add none (489); with no scout alive yet, one
 /// scout's from the first scout year's day), each capped at the full bar; the gap in fill ×
 /// Earth's ship points that year (its calendar curve × today's level multipliers) is the
 /// ships it adds, as strength at the mean strength per ship point of the classes Earth's
@@ -229,7 +230,10 @@ pub(super) fn rebuild_strength(r: &Rules, g: &hh_core::GameState) -> Fx {
     }
     let grow = hh_core::modifiers::modifier(r, g, "earth_concern_growth_mult");
     let tel = s.fx("telescope_concern_per_day") * grow;
-    let other = scouts::concern_per_day(r, g, &t.swarm);
+    let (gap, play) = (scouts::concern_per_day(r, g, &t.swarm, true), scouts::concern_per_day(r, g, &t.swarm, false));
+    let played = g.career.lifetime.days + g.run.day;
+    let gaps = g.career.gap_days.max(r.config.module("career").map_or(0, |c| c.int("gap_days").max(0) as u64));
+    let other = gap + (play - gap).mul_ratio(played as i64, (played + gaps).max(1) as i64);
     // (Scouts alive are in `other` already.)
     let scout = if t.swarm.scouts.is_empty() { s.fx("concern_per_scout_day") * grow } else { Fx::ZERO };
     let first = timeline::day_of_year(r, s.int("first_year"));

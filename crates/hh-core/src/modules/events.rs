@@ -81,9 +81,10 @@ pub fn fill_chain(g: &mut GameState) {
     }
 }
 
-/// A side quest has started: its trigger has happened (it may be completed too).
+/// A side quest has started: its trigger has happened (it may be completed too), or the career
+/// completed it before its trigger moved later (489: 2.b's, from timeline 1 to timeline 2).
 pub fn side_started(g: &GameState, e: &Event) -> bool {
-    e.is_side() && triggered(g, e)
+    e.is_side() && (triggered(g, e) || g.career.completed_quests.contains(&e.id))
 }
 
 /// The quest is active now or completed (in any run).
@@ -514,11 +515,12 @@ pub fn trim_activity(r: &Rules, g: &mut GameState) {
     g.run.activity.drain(..over);
 }
 
-/// Run start: every event the career has seen re-applies its unlocks.
-pub fn reapply(g: &mut GameState) {
+/// Run start: every event the career has seen re-applies its unlocks; `after` hears of each.
+pub fn reapply(g: &mut GameState, mut after: impl FnMut(&GameState, &'static Event)) {
     for e in &content().events {
         if g.career.seen_events.contains(&e.id) {
             apply_unlocks(g, e);
+            after(g, e);
         }
     }
 }

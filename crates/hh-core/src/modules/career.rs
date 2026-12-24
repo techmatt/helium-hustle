@@ -11,6 +11,9 @@ use crate::state::{GameState, Run};
 
 use super::economy::CREDITS;
 
+pub mod starts;
+use starts::{Ledger, Origin};
+
 pub const RETIREMENT_PANEL: &str = "retirement";
 
 pub static DEF: ModuleDef = ModuleDef {
@@ -169,6 +172,12 @@ pub fn starting_credits(r: &Rules, g: &GameState) -> Fx {
     (g.career.best_run_credits * r.p.career.credits_bonus_fraction).floor_whole()
 }
 
+/// The best run's credits are still the ones Act 1's end set (`act1_best_run_credits`): no run
+/// of the player's has earned more. A timeline's end clears them.
+pub fn best_from_act1(r: &Rules, g: &GameState) -> bool {
+    g.saga.ended == 0 && !act1(g) && g.career.best_run_credits == r.p.career.act1_best_run_credits
+}
+
 /// Act 1 (288): the career before the Deep Space Telescope's completion, which sets
 /// `swarm_revealed` (once a career). Act 1 is one run: boredom has no cap and no
 /// escalation, and no retirement but the Telescope's ([`Ending::Act1End`]).
@@ -280,6 +289,17 @@ pub fn note_unlocked(r: &Rules, g: &mut GameState) {
 /// the config's starting state, career bonuses, bonus buildings, the seen
 /// events' unlocks, live starting research, empty programs and fresh markets.
 pub fn new_run(r: &Rules, g: &mut GameState) {
+    new_run_noted(r, g, None);
+}
+
+/// [`new_run`], writing what each step gives into `ledger` when there is one (the Retirement
+/// page's preview, [`starts::next`]).
+fn new_run_noted(r: &Rules, g: &mut GameState, mut ledger: Option<&mut Ledger>) {
+    let mut note = |g: &GameState, origin: Origin| {
+        if let Some(l) = ledger.as_deref_mut() {
+            l.note(g, origin);
+        }
+    };
     // The Cortex's queued build takes over at the retirement (before the run's processors
     // are counted: talents add some); its start-of-run talents pay last.
     super::cortex::apply_plan(g);
@@ -291,28 +311,44 @@ pub fn new_run(r: &Rules, g: &mut GameState) {
         ..Run::default()
     };
     for (res, &v) in &r.p.economy.starting_resources {
-        // 271: starting land × `land_gain_mult` (the Mining Charter), as every land gain.
-        let v = if res == super::economy::LAND { super::economy::land_gain(r, g, v) } else { v };
         g.run.resources.insert(res.clone(), v);
     }
+    note(g, Origin::EveryRun);
+    // 271: starting land × `land_gain_mult` (the Mining Charter), as every land gain.
+    let land = super::economy::land_gain(r, g, g.amount(super::economy::LAND));
+    if land != g.amount(super::economy::LAND) {
+        g.run.resources.insert(super::economy::LAND.to_string(), land);
+        note(g, Origin::Modifier("land_gain_mult"));
+    }
     // 271: completed projects' `starting_resources` (Fringe row 9's), on top.
-    for (res, v) in super::projects::starting_resources(g) {
+    for (p, res, v) in super::projects::starting_resources(g) {
         g.add(&res, v);
+        note(g, Origin::Project(&p.id));
     }
     g.run.resources.insert(super::cortex::INSIGHT.to_string(), insight);
     super::ideology::carry_in(g);
+    note(g, Origin::Kept);
     let credits = starting_credits(r, g);
     g.add(CREDITS, credits);
+    note(g, if best_from_act1(r, g) { Origin::Act1End } else { Origin::BestRun });
     // 290: wave 1's achievement, a later timeline's first run (granted, not earned).
     g.add(CREDITS, super::achievements::first_run_credits(g));
-    for (b, n) in super::projects::starting_bonus(g) {
+    note(g, Origin::Wave);
+    for (p, b, n) in super::projects::starting_bonus(g) {
         super::economy::grant_bonus(g, &b, n);
+        note(g, Origin::Project(&p.id));
     }
     let owned: Vec<String> = g.run.buildings.keys().cloned().collect();
     g.career.owned_buildings.extend(owned);
-    super::events::reapply(g);
-    super::projects::grant_starting_research(g);
+    super::events::reapply(g, |g, e| note(g, Origin::Event(&e.id)));
+    for (p, id) in super::projects::starting_research(g) {
+        super::projects::grant_research(g, id);
+        note(g, Origin::Project(&p.id));
+    }
     super::economy::refresh(g);
+    if let Some(l) = ledger.as_deref_mut() {
+        l.note_processors(g);
+    }
     // 436: one processor on Program A (`start_processors`), the rest free.
     let procs = super::programs::start_processors(r, g);
     g.run.programs = super::programs::new_programs(r, procs);
@@ -322,9 +358,23 @@ pub fn new_run(r: &Rules, g: &mut GameState) {
     super::speculators::init(r, g);
     g.run.boredom_phase = super::boredom::phase(r, 0);
     super::timeline::run_start(r, g);
-    super::cortex::run_start(g);
+    if let Some(l) = ledger.as_deref_mut() {
+        l.note(g, Origin::SuperTimeline);
+        let startup = g.career.startup.filter(|_| g.run.programs.first().is_some_and(|p| !p.entries.is_empty()));
+        if let Some(saved) = startup.and_then(|i| g.career.library.get(i as usize)) {
+            l.note_program(&saved.name);
+        }
+    }
+    super::cortex::run_start(g, |g, talent| {
+        if let Some(l) = ledger.as_deref_mut() {
+            l.note(g, Origin::Talent(talent.to_string()));
+        }
+    });
     // 290: a loaded list takes the points the retirement's removals freed.
     super::cortex::promote(r, g);
+    if let Some(l) = ledger {
+        l.note(g, Origin::QueuedTalents);
+    }
     crate::chronicle::run_start(r, g);
 }
 
@@ -336,6 +386,11 @@ pub fn retire(r: &Rules, g: &mut GameState, forced: bool) {
 /// Ends the run: its stats fold into the career (lifetime totals, personal
 /// bests), the retirement is logged, and the next run starts.
 pub fn retire_as(r: &Rules, g: &mut GameState, ending: Ending) {
+    retire_noted(r, g, ending, None);
+}
+
+/// [`retire_as`], the new run's start written into `ledger` when there is one.
+fn retire_noted(r: &Rules, g: &mut GameState, ending: Ending, ledger: Option<&mut Ledger>) {
     // The run's Earth Tech reaches Earth before the gap is measured (271: a row reached by
     // the send, Fringe R11's `gap_days_mult`, then shortens the career's gap and the
     // calendar's alike; its upgrades date from the retirement).
@@ -349,7 +404,7 @@ pub fn retire_as(r: &Rules, g: &mut GameState, ending: Ending) {
     let from = g.run.activity.len();
     super::timeline::on_retire(r, g);
     let mut gap_lines = g.run.activity.split_off(from);
-    new_run(r, g);
+    new_run_noted(r, g, ledger);
     for a in &mut gap_lines {
         a.day = 0;
     }

@@ -14,7 +14,7 @@ params:
 - *Credits:* credits earned in one timeline, `C`. Its term is `record_credit_bonus × C / (C +
   record_credit_half)`, and every credit the rules pay is multiplied by 1 + the term, boosted
   (below), in `income::produce` (buildings, commands, launches; the cheat building's
-  credits skip it). A launch's pay as its activity line and the trade view show it is before
+  credits skip it). A launch's pay as its activity line and the Launch Pads panel show it is after
   the multiplier.
 - *Investment, per axis:* positive investment in the axis in one timeline (each Fund's push
   to it, counted in `Timeline.invested`; what funding another axis takes from it is ignored),
@@ -44,7 +44,8 @@ run".
 timelines. On an equal effect the larger raw measure holds it, then the earlier timeline. A
 record with no effect (rank 0, say) still shows its best raw measure.
 
-**What the player sees.** The Timeline view carries the records and what each does, each
+**What the player sees.** Each record's hover, on the Timeline view and the Retirement panel, says
+how its bonus levels off (489; `view::saga::RecordHints`, from the params). The Timeline view carries the records and what each does, each
 with its source timeline and bonus, e.g. "×1.2 (2 waves)", under a line on how waves boost
 them, and what passes back at a timeline's end. The timeline summary (357: terse) sets the
 last end against the one before it (its rows include the fleet's strength estimate as it

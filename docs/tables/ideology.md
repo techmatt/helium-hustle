@@ -6,7 +6,7 @@ Every positive rank, on any axis, also adds 0.25% to Focus's share. A negative r
 
 ## Nationalist
 
-- **Per rank:** Tagged buildings cost ÷1.1 a rank (never land); The boredom tool works ×1.1 a rank; The alert level rises 0.49 more a day per positive rank.
+- **Per rank:** Tagged buildings cost ÷1.1 a rank (never land); The boredom tool works ×1.1 a rank; The alert level rises 0.3653 more a day per positive rank.
 - **Tagged buildings:** Launch Pad, Arbitrage Engine, Recreation Dome.
 - **Tagged research:** none.
 - **Boredom tool:** Recreation Dome: boredom cap +100, boredom −0.2 a day a copy, each ×1.1 a rank.

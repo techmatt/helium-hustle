@@ -704,8 +704,9 @@ pub fn clamp(r: &Rules, g: &mut GameState) {
 }
 
 /// 283: each completed project's `sell_excess` (the Power Export Treaty) sells what the
-/// clamp is about to cut of its resource at its own price, as income under its name
-/// (`project:<id>`); credits' own clamp follows.
+/// clamp is about to cut of its resource at its own price. Both sides count under its name
+/// (`project:<id>`): the resource it takes, so the clamp cuts none of it (489), and the
+/// credits, which join the day's credits rate (`Run.day_net`, noted before the clamp).
 fn sell_excess(r: &Rules, g: &mut GameState, keeps: impl Fn(&str) -> Option<Fx>) -> bool {
     let sales: Vec<(&'static str, &'static str, Fx)> = super::projects::sell_excess(g);
     let mut sold = false;
@@ -713,7 +714,13 @@ fn sell_excess(r: &Rules, g: &mut GameState, keeps: impl Fn(&str) -> Option<Fx>)
         let keep = keeps(resource).unwrap_or_else(|| kept(r, g, resource));
         let over = g.amount(resource) - keep;
         if over > Fx::ZERO {
-            super::income::produce(r, g, &format!("project:{project}"), CREDITS, over * price);
+            let source = format!("project:{project}");
+            g.consume(&source, resource, over);
+            let had = g.amount(CREDITS);
+            super::income::produce(r, g, &source, CREDITS, over * price);
+            let paid = g.amount(CREDITS) - had;
+            let rate = crate::state::slot(&mut g.run.day_net, CREDITS);
+            *rate = rate.saturating_add(paid);
             sold = true;
         }
     }

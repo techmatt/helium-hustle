@@ -674,7 +674,7 @@ fn scope_icons_show_legacy_until_the_reveal_then_eternal() {
 
 #[test]
 fn a_rank_on_one_axis_shows_its_progress() {
-    // A career-best rank (Friends Everywhere, 2.b) counts up, as `holds` reads them.
+    // The timeline's best rank on an axis counts up, as `holds` reads it.
     let r = rules();
     let mut g = r.new_game(7);
     let c = crate::content::Condition::IdeologyRank { axis: "humanist".into(), rank: 5 };

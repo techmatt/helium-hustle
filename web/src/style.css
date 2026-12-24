@@ -1456,6 +1456,20 @@ ul.plain {
 .land-offer {
   margin-left: auto;
 }
+.land-offer.modified,
+.desc.modified {
+  cursor: help;
+}
+/* Where each thing the next base starts with comes from, under its name (489). */
+.start-part {
+  color: var(--muted);
+  padding-left: 8px;
+}
+.start-table td.num {
+  text-align: right;
+  vertical-align: top;
+  white-space: nowrap;
+}
 .cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));

@@ -72,7 +72,6 @@ Debug only, one bot (`live::Seat`) with its drivers. The **autopilot** (`autopil
 default boost through `window.hhDebug`, [rules](rules/cheats.md)) plays on toward the **next milestone**, the **next
 main-quest step**, **everything** or a main quest made **current** (steps: `configs/sim/milestones.json` and the `story`
 events not `never`); its drivers (`DEFAULT_AGENT`) switch after a long stall. The first is
-the expert on the Nationalist (288: first, it plays Act 1's one run through), the second
 the **side driver** (`side:<author knobs>`, `agents/side.rs`, 206): the expert with a
 layer that, each look, pursues the first open side quest (the view's) or milestone it knows
 (a building owned, research, commands used, a research count, a rank on every axis, one

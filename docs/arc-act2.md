@@ -39,7 +39,7 @@ text is a modal beat in 2199 (timeline 1). Fleet strength is an estimate
 | 2.5 First Encounter `qfirst_encounter` | wave 1 beaten (timeline 1's fall is certain, so a later timeline's goal); met early, it skips Armada silently | | draft |
 | 2.6 Silence the Resonator `qsilenced` | destroy the mothership (`battle_won`: a timeline ended `won`, the Act 2 ending scene) | Act 3, from the next timeline | draft |
 | 2.a Full cluster `qfull_cluster` (side, beside 2.1 on flag `act2`) | 12 research items bought in one run (Matt) | for good: every run starts with some Science | draft |
-| 2.b Friends Everywhere `qthree_voices` (side, beside 2.1 on flag `act2`) | career-best rank 5 on each axis, in any runs | for good: ideology decays slower in the retirement gap (`ideology_half_life_mult`) | draft |
+| 2.b Friends Everywhere `qthree_voices` (side, beside 2.1 on flag `later_timeline`: from timeline 2) | rank 5 on each axis in one timeline, in any of its runs (489) | for good: ideology decays slower in the retirement gap (`ideology_half_life_mult`) | draft |
 | 2.c Know Thyself `qknow_thyself` (side, after 2.2) | 3 talent points spent | for good: one more talent point | draft |
 | 2.d A Ship of Your Own `qship_of_your_own` (side, beside 2.4) | one Ships project completed | once: a second ship of that class | draft |
 
@@ -47,7 +47,7 @@ text is a modal beat in 2199 (timeline 1). Fleet strength is an estimate
 `first_retirement` (flag `retired`): the Retirement panel (voluntary retirement), Blueprint
 Archive and Foundation Grant, and Daydreaming, Thought Experiments (Theorize) and
 Recreation Dome Blueprints (the Dome needs them) once each run's Lab is built; `act2_opened`
-(flag `act2`, once the calendar runs): the side quests 2.a and 2.b; Running on Fumes (309,
+(flag `act2`, once the calendar runs): the side quest 2.a; Running on Fumes (309,
 by the boredom cap Act 2 has); and the three rank-5 ideology projects, together.
 
 The story's beats ([storyline-beats.md](storyline-beats.md#act-2-beats)) as built: Pressure valve, Rules, not orders

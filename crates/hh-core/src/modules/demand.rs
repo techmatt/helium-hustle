@@ -220,14 +220,19 @@ pub fn promote_share(r: &Rules, g: &GameState) -> Fx {
 /// Promote: the good's level closes a share of its gap to 1 ([`promote_share`]). Its
 /// speculators stay, but for what a talent removes (`speculators::promote_removal`).
 pub fn promote(r: &Rules, g: &mut GameState, good: &str) {
-    let share = promote_share(r, g);
-    let removed = super::speculators::promote_removal(g);
     g.run.stats.promotes += 1;
-    if let Some(m) = g.run.markets.get_mut(good) {
-        m.level += (Fx::ONE - m.level) * share;
-        m.speculators = (m.speculators - removed).max(Fx::ZERO);
-        set(r, m);
+    if let Some(m) = g.run.markets.get(good).cloned() {
+        let m = promoted(r, g, m);
+        g.run.markets.insert(good.to_string(), m);
     }
+}
+
+/// Market `m` after one Promote of its good ([`promote`]; the command card's gain).
+pub fn promoted(r: &Rules, g: &GameState, mut m: Market) -> Market {
+    m.level += (Fx::ONE - m.level) * promote_share(r, g);
+    m.speculators = (m.speculators - super::speculators::promote_removal(g)).max(Fx::ZERO);
+    set(r, &mut m);
+    m
 }
 
 /// The demand labels shown before Market Awareness, lowest first; the config's

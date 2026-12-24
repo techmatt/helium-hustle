@@ -147,7 +147,7 @@ fn rule_numbers(r: &Rules, g: &GameState) -> Numbers {
         put(&mut m, format!("{t} gain multiplier"), earth_tech::gain_mult(r, g, t));
     }
     if let Some(t) = g.saga.timeline.as_ref() {
-        put(&mut m, "alert level a day", scouts::concern_per_day(r, g, &t.swarm));
+        put(&mut m, "alert level a day", scouts::concern_per_day(r, g, &t.swarm, false));
     }
     put(&mut m, "intel a scout a day", scouts::intel_per_scout(r, g));
     put(&mut m, "shipyard output a year", scouts::points_per_year(r, g));
@@ -309,7 +309,7 @@ fn read(r: &Rules, base: &GameState, setup: &CortexSetup, days: u64) -> (Numbers
     // played career paid this run before).
     g.run.cortex_paid.clear();
     economy::refresh(&mut g);
-    cortex::run_start(&mut g);
+    cortex::run_start(&mut g, |_, _| {});
     let rules = rule_numbers(r, &g);
     let play = play_numbers(r, &mut g, days);
     let retire = retire_numbers(r, &mut g);

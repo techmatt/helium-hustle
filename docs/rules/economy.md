@@ -82,7 +82,8 @@ Energy produced by buildings in the day (gross) updates the run's peak energy (t
 `economy::kept`) is read first. While excess funding is on, it goes first to open projects
 (299, `projects::fund_excess`: [projects-ships.md](projects-ships.md)); then, while a
 `sell_excess` project counts as completed (283: the Power Export Treaty, energy at its
-reward's `credits` in `content/projects.json`), what is left of its resource's excess sells, paid as income ([projects-rewards.md](projects-rewards.md)). Then a stock over its cap is cut to the cap or to
+reward's `credits` in `content/projects.json`), what is left of its resource's excess sells, paid as income and counted in the day's credit rate
+([projects-rewards.md](projects-rewards.md)): consumed, not lost (489). Then a stock over its cap is cut to the cap or to
 what it held without today's production (`today.produced`), whichever is more; energy and
 boredom to the cap. The cut is the day's overflow; every resource below zero (left by `upkeep_epsilon`) is
 raised to zero.

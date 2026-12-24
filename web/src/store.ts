@@ -32,6 +32,7 @@ import {
   type SceneView,
   type SideQuestView,
   type Stamped,
+  type StartRow,
   type StoryView,
   type SwarmView,
   type View,
@@ -1139,6 +1140,22 @@ export function ifFired(program: number, line: number): { fired: number; of: num
     bits >>>= 1;
   }
   return { fired, of };
+}
+
+/** `nextStart`'s last answer: the run it was for, the state it read and when. */
+let starts: { run: string; state: string; at: number; rows: StartRow[] } | null = null;
+
+/** (489) What the next run starts with if the run in `v` (the live view, or the ended run's
+ * behind its summary) retired now: the Retirement panel. The engine plays a whole retirement for
+ * it, which costs more than a view, so while the clock runs it is asked at most once a second. */
+export function nextStart(v: View): StartRow[] {
+  const ended = v === store.backdrop && backdropState !== null;
+  const state = ended ? backdropState! : game.state;
+  const run = `${ended}:${v.saga.ended}:${v.run}`;
+  const now = performance.now();
+  if (starts?.run === run && (starts.state === state || (store.speed > 0 && now - starts.at < 1000))) return starts.rows;
+  starts = { run, state, at: now, rows: engine.nextStart(state) };
+  return starts.rows;
 }
 
 /** The engine's parse of a text-editor draft, against the game in play (what is

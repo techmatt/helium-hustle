@@ -70,6 +70,7 @@ pub use self::programs::{
 pub use self::projects::{reward_text, ProjectDoneView, ProjectView};
 pub use self::saga::SagaView;
 pub use self::shown::Shown;
+pub use self::stats::{next_start, StartRow};
 pub use self::swarm::{AreaView, ScoutView, SwarmView, WarshipView};
 
 /// Text borrowed from the embedded content.
@@ -94,6 +95,9 @@ pub struct ResourceView {
     /// projects", `projects::fund_excess`): at its cap and not lost (329: it read a plain
     /// "+12/day" while it sat at 500/500).
     pub to_projects: Fx,
+    /// (489) What the day's surplus over the cap sold for credits (`projects::sell_excess`: the
+    /// Power Export Treaty's energy): not lost.
+    pub sold: Fx,
     /// That day's demand left unmet (`per_day` reads this far below the change, the cap aside).
     pub unmet: Fx,
     pub visible: bool,
@@ -211,7 +215,8 @@ pub struct CommandView {
     pub id: Text,
     pub name: Text,
     /// Owned only when a placeholder was filled in: an overclock's `{days}`, a Fund command's
-    /// `{gain}` and `{loss}`.
+    /// `{gain}` and `{losses}`, a Promote's `{gain}` (the last two left as they stand in the sim
+    /// players' view).
     pub description: Cow<'static, str>,
     pub unlocked: bool,
     pub visible: bool,
@@ -227,6 +232,13 @@ pub struct CommandView {
     /// Gardens, the Humanist modifier, `dream_relief_mult`'s sources), = the total. None for
     /// every other command.
     pub boredom_math: Shown<Option<LineMath>>,
+    /// (489) The credits one run pays as the card shows them: `produces`' credits × the factor
+    /// every credit takes (`income::credit_factor`), with the math. None for a command that
+    /// makes no credits.
+    pub pays: Shown<Option<LineMath>>,
+    /// (489) What one Promote adds to its good's demand today, in percentage points, with the
+    /// math; none before Market Awareness and for every other command.
+    pub promote_math: Shown<Option<LineMath>>,
     /// The axis whose boredom tool it is (its relief × that axis), if any.
     pub ideology: Option<Text>,
     /// A per-target command folded into one card (docs/rulings/programs.md, the flat
@@ -314,6 +326,26 @@ pub struct MarketView {
     pub speculators: Option<Fx>,
     /// The parts that make `demand`, shown with it.
     pub parts: Option<DemandParts>,
+    /// (489) What one unit launched now pays, and what makes it.
+    pub pay: Shown<PayView>,
+}
+
+/// (489) What one unit of a good launched now pays, as the Launch Pads table multiplies it out:
+/// `base × demand × kept × bonus = unit` (`shipments::pay` × `income::credit_factor`).
+#[derive(Debug, Clone, Serialize)]
+pub struct PayView {
+    pub base: Fx,
+    /// The good's demand without its speculators, once Market Awareness is researched.
+    pub demand: Option<Fx>,
+    /// That demand's tier, shown until then.
+    pub tier: Text,
+    /// The share of that demand the speculators leave (1 with none).
+    pub kept: Fx,
+    /// Every bonus together, and each by source.
+    pub bonus: Fx,
+    pub bonuses: Vec<Factor>,
+    /// The credits paid.
+    pub unit: Fx,
 }
 
 /// (483) What makes a market's demand: level × swing × the share its speculators leave.
@@ -724,6 +756,8 @@ pub struct CareerView {
     pub retirements: u32,
     pub best_run_days: u64,
     pub best_run_credits: Fx,
+    /// (489) `best_run_credits` is what Act 1's end set, no run's.
+    pub best_from_act1: bool,
     pub best_run_shipments: u32,
     pub peak_power: Fx,
     /// Credits the next run starts with (from the bests so far, this run excluded).
@@ -744,10 +778,11 @@ pub struct CareerView {
 /// What the next run would start with if this one retired now (forced or not).
 #[derive(Debug, Clone, Serialize)]
 pub struct NextRunView {
-    pub starting_credits: Fx,
     /// The career's longest run after this one (371: what boredom resistance reads).
     pub best_run_days: u64,
     pub boredom_resistance: Fx,
+    /// (489) Where that resistance starts, its most, and what it covers, for its hover.
+    pub resistance_hint: String,
     pub buy_power_mult: Fx,
     /// Each axis's starting score and rank (carried through the gap).
     pub ideology: Vec<AxisView>,
@@ -805,6 +840,8 @@ pub struct View {
     pub resources: Vec<ResourceView>,
     pub buildings: Vec<BuildingView>,
     pub land_price: Fx,
+    /// (489) `land_price`'s math, as a building's `cost_math`.
+    pub land_math: Shown<LineMath>,
     /// Each later land purchase's price step: `land_cost_scaling` at its talents'
     /// `land_cost_growth_mult` (281: what sim players price land ahead with).
     pub land_step: Fx,
@@ -1077,7 +1114,7 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool, peek: bool) -> Vie
     };
     let buildings = stock::buildings(r, g, skip);
     let commands = commands::commands(r, g, skip);
-    let markets = trade::markets(r, g);
+    let markets = trade::markets(r, g, skip);
     let quest = quests::quest(r, g);
     let side_quests = quests::side_quests(r, g);
     let acts = quests::acts(g);
@@ -1107,6 +1144,7 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool, peek: bool) -> Vie
         resources,
         buildings,
         land_price: economy::land_price(r, g),
+        land_math: Shown::new(skip, "land_math", || stock::land_math(r, g)),
         land_step: economy::land_step(r, g),
         land_per_purchase: crate::modules::economy::land_per_purchase(r, g),
         can_buy_land: economy::land_blocker(r, g).is_none(),

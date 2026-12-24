@@ -88,8 +88,7 @@ leave of its demand level. While a rank is the goal and the run is paying
 (from run `rank_run`), Fund is seated on as many processors as gain the most score a day. The run's days left are
 boredom's growth plus what the steps add a day.
 
-**Prices are the engine's (317).** A launch pays its base value × the act's factor
-(`shipments::act_pay_mult`: Act 2's launch pay, 310) × `shipment_credit_mult` × the
+**Prices are the engine's (317).** A launch pays its base value × `shipment_credit_mult` × the
 model's demand; a credit command pays its content credits (317's read:
 `experiments/results/317_sim_player_update/`). A run's days left grow boredom as the engine
 does, past the last phase by `boredom::escalation` too.

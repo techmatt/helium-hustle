@@ -45,9 +45,10 @@ draws a dwelling scout drifting slowly round its point (display only).
 (timeline 1's: the reveal; a later one's: 2100), one rule for every timeline (325, Matt), and
 starts at `concern_start` of the bar (0: no head start). Each day, after intel, it gains
 `telescope_concern_per_day` while the Deep Space Telescope counts as completed (its
-`telescope_alert` flag), plus each `concern_per_rank` axis's positive rank (Nationalist) times
-its rate, plus `concern_per_scout_day` for each scout here (there is no base rate), × `earth_concern_growth_mult` (Cortex keys, [cortex.md](cortex.md); Society's track passive, +2% a node reached, [earth_tech.md](earth_tech.md)), up to the full bar. It never falls, a retirement
-leaves it (the gap runs it day by day, with the retired run's ranks), and a fall starts it
+`telescope_alert` flag), plus, on a run's days only, each `concern_per_rank` axis's positive rank (Nationalist) times
+its rate, plus `concern_per_scout_day` for each scout here (there is no base rate), × `earth_concern_growth_mult` (Cortex keys, [cortex.md](cortex.md); Society's track passive, +2% a node reached, [earth_tech.md](earth_tech.md)), up to the full bar. It never falls for any reason within a timeline, a
+retirement included; the gap runs it day by day, the Telescope and the scouts adding as on any
+day and rank nothing (489, Matt: rank counts only while a run is played). A fall starts it
 over with the timeline. The state keeps what built it (`concern_from`: the opening fill, each
 day's rise split over that day's terms by share, a talent's one-off add), for the Space view's
 alert hover; no rule reads it. **The Telescope's rate** is sized so a Telescope standing from a later
@@ -55,9 +56,9 @@ timeline's first day fills about 60% of the bar by the first scout (Matt, 326; r
 the bar keeps Nationalist ranks worth having):
 `telescope_concern_per_day ≈ 0.6 × concern_max / ((first_year − start_year) × days_per_year)`;
 timeline 1's, standing from the reveal (2120), fills two thirds of that. Rebuilt late, it gives less. The screen shows the bar from the first scout on (display only).
-**The Nationalist's rate** (327, Matt: playing for rank must be worthwhile) is sized so rank
-5 held beside the Telescope fills the bar in about 10 years:
-`concern_per_rank ≈ (concern_max / (10 × days_per_year) − telescope_concern_per_day) / 5`.
+**The Nationalist's rate** (489, Matt) is sized so rank 5 alone, with no Telescope or scouts and
+before growth bonuses, fills the whole bar in 15 years of runs:
+`concern_per_rank = concern_max / (15 × days_per_year × 5)`.
 
 **Production, the shipyards and Earth ship tech** (Earth's side of the calendar: what it
 builds, how fast, and how hard its ships hit) are their own page, [production.md](production.md).
@@ -139,7 +140,7 @@ None: scouts, production and targeting run on their own.
 | `concern_max` | 10000 | 0.000001 to 1000000000 | The alert level's bar when full: warship output is shipyard output times the alert level over this. |
 | `concern_start` | 0 | 0 to 1 | The fraction of the bar the alert level starts at, on a timeline's first day (timeline 1's: the reveal). |
 | `telescope_concern_per_day` | 0.274 | 0 to 1000000 | Alert level the Deep Space Telescope adds a day while it counts as completed: sized so one standing from a later timeline's first day fills about 60% of the bar by `first_year`. |
-| `concern_per_rank` | nationalist 0.49 | 0 to 1000000 | Alert level added a day per positive rank of each named ideology axis. |
+| `concern_per_rank` | nationalist 0.3653 | 0 to 1000000 | Alert level added a day per positive rank of each named ideology axis, on the days a run is played (a retirement gap's days add none). |
 | `concern_per_scout_day` | 10 | 0 to 1000000 | Alert level each scout alive adds a day. |
 | `production_base` | 600 | 0 to 1000000000 | Shipyard output's ship points a year at 2100's start, before multipliers (warship output is shipyard output times the alert level's fill). |
 | `production_growth` | 24 | 0 to 1000000000 | Ship points a year shipyard output gains each calendar year from 2100 (by the calendar: a year's output is the same in every timeline). |

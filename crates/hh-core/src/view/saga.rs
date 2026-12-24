@@ -61,6 +61,45 @@ pub struct SagaView {
     pub pins: Shown<BTreeMap<String, PinInfo>>,
     /// The chart's figures now (243): the Timeline view's live point.
     pub chart_now: Shown<Option<crate::state::Sample>>,
+    /// (489) How each record's bonus levels off, a sentence each for its hover.
+    pub record_hints: Shown<RecordHints>,
+}
+
+/// (489) How each timeline record's bonus levels off, from the params
+/// (docs/rules/timeline-records.md). The Insight record's share doesn't.
+#[derive(Debug, Clone, Serialize)]
+pub struct RecordHints {
+    pub credits: String,
+    pub axis: String,
+    pub earth_tech: String,
+}
+
+fn record_hints(r: &Rules) -> RecordHints {
+    use super::numbers::{grouped, trimmed};
+    let p = &r.p.timeline;
+    let two = |x: Fx| trimmed(x.round_to(Fx::ONE.mul_ratio(1, 100)));
+    let percent = |x: Fx| two(x.mul_int(100));
+    let half = Fx::ONE.mul_ratio(1, 2);
+    let cut = |rank: i64| two(Fx::ONE / (Fx::ONE + p.record_cross_per_rank.mul_int(rank)));
+    RecordHints {
+        credits: format!(
+            "This bonus levels off. Before waves won, {} credits earned in a timeline give ×{}, and no amount gives more than ×{}.",
+            grouped(p.record_credit_half.floor_int()),
+            two(Fx::ONE + p.record_credit_bonus * half),
+            two(Fx::ONE + p.record_credit_bonus),
+        ),
+        axis: format!(
+            "This bonus levels off. Before waves won, a rank 5 record gives ×{}, a rank 10 one ×{}, and each further rank helps less.",
+            cut(5),
+            cut(10),
+        ),
+        earth_tech: format!(
+            "This bonus levels off. Before waves won, {} Earth Tech made in a timeline gives {}%, and no amount gives more than {}%.",
+            grouped(p.record_focus_half.floor_int()),
+            percent(p.record_focus_max * half),
+            percent(p.record_focus_max),
+        ),
+    }
 }
 
 /// A milestone pin's display (243): its name and what it opened.
@@ -233,5 +272,6 @@ pub fn build(r: &Rules, g: &GameState, skip: bool) -> SagaView {
                 .collect()
         }),
         chart_now: Shown::new(skip, "saga.chart_now", || crate::chronicle::sample_now(r, g, true)),
+        record_hints: Shown::new(skip, "saga.record_hints", || record_hints(r)),
     }
 }

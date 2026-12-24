@@ -67,6 +67,7 @@ mod scouts;
 mod set_pads;
 mod shipments;
 mod ships;
+mod shown_numbers;
 mod skipped_goals;
 mod speculators;
 mod speculators_read;
@@ -161,6 +162,16 @@ pub(crate) fn reach_arrival(r: &crate::Rules, g: &mut crate::GameState) {
     r.advance(g, 1);
 }
 
+/// Plays the timeline to its fall ([`reach_arrival`], Earth's fleet wiped out first).
+pub(crate) fn fall(r: &crate::Rules, g: &mut crate::GameState) {
+    let ended = g.saga.ended;
+    g.saga.timeline.as_mut().unwrap().swarm.ships.clear();
+    reach_arrival(r, g);
+    while g.saga.ended == ended {
+        r.advance(g, 1);
+    }
+}
+
 /// Sets ideology `axis` to exactly rank `n` this run (negative for a negative rank).
 pub(crate) fn set_rank(r: &crate::Rules, g: &mut crate::GameState, axis: &str, n: i64) {
     let s = crate::modules::ideology::score_for_rank(r, n.abs());
@@ -228,10 +239,10 @@ pub(crate) fn outcomes(g: &crate::GameState) -> Vec<Option<crate::state::LineOut
 // The golden constants: update all four together on a `RULES_REVISION` bump
 // with `python scripts/set_golden.py` (it also sets `GOLDEN_*` in
 // scripts/wasm-smoke.mjs); never type them (docs/rules-changes.md).
-const GOLDEN_REVISION: u32 = 198;
-const GOLDEN_FINGERPRINT: &str = "c638565cc457df5d";
-const GOLDEN_CONTENT_HASH: &str = "16346ae2b5e3b979";
-const GOLDEN_CONFIG_HASH: &str = "eb9021a72fa9614a";
+const GOLDEN_REVISION: u32 = 199;
+const GOLDEN_FINGERPRINT: &str = "2af7c2c4765427fa";
+const GOLDEN_CONTENT_HASH: &str = "f9806ea3df795afd";
+const GOLDEN_CONFIG_HASH: &str = "9a1840bdf1598c57";
 
 /// The golden game, played once per test binary and shared by the tests that read it
 /// (286: each played its own, ~1.5 s apiece), with what its condition program did on the

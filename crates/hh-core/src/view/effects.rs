@@ -950,6 +950,33 @@ fn opened_by(req: &Requirement) -> Vec<EffectGroup> {
     out
 }
 
+/// [`project`] as its card shows it now (489): what its excess sells for is the credits paid,
+/// the factor every credit takes in (`income::credit_factor`), with the math on the item.
+pub(super) fn project_now(r: &Rules, g: &GameState, p: &Project) -> Vec<EffectGroup> {
+    let factors = super::stock::credit_factors(r, g);
+    let sale = p.rewards.iter().find_map(|x| match x {
+        ProjectReward::SellExcess { credits, .. } => Some(*credits),
+        _ => None,
+    });
+    let (Some(base), false) = (sale, factors.is_empty()) else { return project(p) };
+    let paid = base * crate::modules::income::credit_factor(r, g);
+    let mut now = p.clone();
+    for x in &mut now.rewards {
+        if let ProjectReward::SellExcess { credits, .. } = x {
+            // To a thousandth, as the sentence reads it.
+            *credits = paid.round_to(Fx::ONE.mul_ratio(1, 1000));
+        }
+    }
+    let mut groups = project(&now);
+    for i in groups.iter_mut().flat_map(|x| &mut x.items).filter(|i| i.label == SOLD_LABEL) {
+        i.math = Some(LineMath { base, factors: factors.clone(), value: paid });
+    }
+    groups
+}
+
+/// What a `sell_excess` reward's item reads after its number.
+const SOLD_LABEL: &str = "Credits each";
+
 /// A project's rewards and what its completion opens.
 pub fn project(p: &Project) -> Vec<EffectGroup> {
     let c = content();
@@ -1004,7 +1031,7 @@ pub fn project(p: &Project) -> Vec<EffectGroup> {
             )),
             ProjectReward::SellExcess { resource, credits } => out.push(group(
                 format!("{} past its cap sells", res_name(resource)),
-                vec![EffectItem::new(Some("credits"), Form::Add, *credits, "Credits each", true)],
+                vec![EffectItem::new(Some("credits"), Form::Add, *credits, SOLD_LABEL, true)],
             )),
             ProjectReward::DemandMult { good, value } => out.push(group(
                 "At every launch",

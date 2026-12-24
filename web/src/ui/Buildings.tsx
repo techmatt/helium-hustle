@@ -96,6 +96,9 @@ export function Buildings({ s }: { s: Store }) {
     }
     laidCats = new Set(rows.flatMap((r) => r.cats));
   }
+  // 489: the price's breakdown, as a building's (land's price is never rounded).
+  const landMath = mathText(v.land_math, (x) => num(x), 4);
+  const landHow = landMath && `Credits\n${landMath}`;
   return (
     <div class="panel" data-panel="buildings">
       <PanelHeader title="Buildings" help="buildings.intro" />
@@ -116,7 +119,7 @@ export function Buildings({ s }: { s: Store }) {
         <span class="muted" data-testid="land-counts">
           {num(land?.amount ?? '0')} free · {num(v.land_owned)} owned
         </span>
-        <span class="land-offer">
+        <span class={`land-offer${landHow ? ' modified' : ''}`} data-testid="land-offer" {...tip(landHow)}>
           +{num(v.land_per_purchase)} land for {num(v.land_price)} credits
         </span>
         <button type="button" data-testid="buy-land" disabled={!v.can_buy_land} onClick={() => act({ type: 'buy_land' })}>

@@ -131,7 +131,7 @@ fn excess_energy_funds_a_project_up_to_50_and_the_exchange_sells_the_rest() {
     assert_eq!(paid(&g), f("50"), "at most 50 a day");
     assert_eq!(projects::excess_rate(&g, uplink, "energy"), f("50"));
     assert_eq!(g.amount("energy"), cap, "the stock stays at its cap");
-    assert_eq!(g.run.today.overflow.get("energy").copied(), Some(f("70")), "the clamp cuts what the Treaty sold");
+    assert_eq!(g.run.today.overflow.get("energy"), None, "what the Treaty sold is not lost (489)");
     assert_eq!(sold * f("120"), all_sold * f("70"), "the Treaty sold 70 of 120");
     // Less over the cap than the limit: the project takes it all, nothing sells.
     assert_eq!(day(&mut g, "30"), Fx::ZERO);
