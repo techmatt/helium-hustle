@@ -30,7 +30,7 @@ import { rowsFor } from '../src/ui/instructionRows.ts';
 import { multiValues, toggleMulti } from '../src/ui/multiTarget.ts';
 import { isSpeed, offeredSpeed, speedsOffered } from '../src/speeds.ts';
 import { markAfterChange, markAfterImport, markText, newRunSpeedOf, readAfterRetirement, readMark } from '../src/startupMark.ts';
-import { anyScenePages, beatPages, calendarYear, clearTold, completionPages, eventPages, newTold, paragraphsOf, replayPages, scenePages, sideQuestPages, tellPages } from '../src/story.ts';
+import { anyScenePages, beatPages, calendarYear, clearTold, completionPages, endsScene, eventPages, newTold, paragraphsOf, replayPages, scenePages, sideQuestPages, tellPages } from '../src/story.ts';
 import { act1Quests, content } from './content.mjs';
 import { memoryDb } from '../src/savedb.ts';
 import {
@@ -782,6 +782,11 @@ edits += 4;
   assert.deepEqual(tellPages(view(1, 2), 'load', l, cal(2150)), [], 'a load past the year and a fall: nothing');
   assert.deepEqual(tellPages(view(1, 2), 'play', l, cal(2150)), []);
   assert.deepEqual(beatPages(scenes[1]).map((p) => p.slide.id), ['a', 'b']);
+  // 478: Pause stands on a big beat's last slide, never on an act scene's (its modal has it).
+  const two = beatPages(scenes[1]);
+  assert.deepEqual([endsScene(two, scenes), endsScene(two.slice(1), scenes)], [false, true]);
+  assert.equal(endsScene([two[1], { quest: 'q', kind: 'story' }], scenes), true, 'another page due after it');
+  assert.equal(endsScene([{ quest: 'act9', kind: 'slide' }, { quest: 'q', kind: 'story' }], [{ id: 'act9', trigger: null }]), false);
   assert.deepEqual(anyScenePages(scenes[2]).map((p) => p.kind), ['story']);
   // A kill beat (261, Matt): the first scout destroyed in any timeline, once a career; a
   // timeline whose kill passed unplayed (the autopilot) leaves it to the next.
@@ -1562,10 +1567,13 @@ edits += 4;
     'Failed this pass: you have 2 pads, and this line needs 3',
   );
   assert.equal(thisPass('success', 'success'), 'Done this pass');
+  assert.equal(thisPass('success', "success: waiting (its project isn't open yet)"), "Waiting this pass: its project isn't open yet");
   assert.equal(thisPass('partial', 'partial: sold 1 of 3'), 'Done in part this pass: sold 1 of 3');
   const row = { op: 'if' };
   assert.equal(passedText(row, null), NOT_YET);
   assert.equal(passedText(row, 'true'), 'Last check this pass: true');
+  assert.match(passedText({ op: 'if' }, 'false'), /its lines were skipped/);
+  assert.doesNotMatch(passedText({ op: 'while' }, 'false'), /skipped/, 'its body may have run');
   assert.equal(passedText({ op: 'until_done' }, 'done'), 'Done this pass');
   assert.equal(passedText({ op: 'until_done' }, 'false'), 'Left this pass', 'a break');
   assert.equal(passedText({ op: 'command' }, 'jumped'), 'Skipped this pass: the program passed over it');

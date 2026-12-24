@@ -190,6 +190,16 @@ fn lex(line: &str) -> Vec<Word> {
         } else if let Some(j) = slot {
             k = j + 1;
             Lex::Slot
+        } else if c == '+'
+            && ch(k + 1).is_some_and(|x| x.is_ascii_digit())
+            && (k == 0 || ch(k - 1).is_some_and(char::is_whitespace))
+        {
+            // Part of a name: "Ice Extractors +25%".
+            k += 1;
+            while ch(k).is_some_and(|x| x.is_ascii_digit() || x == '.' || x == '%') {
+                k += 1;
+            }
+            Lex::Word
         } else if SIGNS.contains(&c) {
             k += 1;
             if matches!(c, '<' | '>' | '=') && ch(k) == Some('=') {
@@ -215,7 +225,7 @@ fn is_number(raw: &str) -> bool {
     if s == "N" || raw == "%" {
         return true;
     }
-    let s = s.strip_prefix(['-', '\u{2212}']).unwrap_or(s);
+    let s = s.strip_prefix(['-', '\u{2212}', '+']).unwrap_or(s);
     !s.is_empty() && s.chars().all(|c| c.is_ascii_digit() || c == '.') && s.chars().any(|c| c.is_ascii_digit())
 }
 

@@ -854,13 +854,32 @@ fn act(r: &Rules, g: &mut GameState, op: &Op, i: usize, short: &str, why: &mut O
             // 466: so is an `up to N` line at N, and it ends any funding still set on what it names,
             // whoever set it.
             let up_to = up_to_count(up_to);
-            if up_to.is_some_and(|n| projects::completions(g, p) >= n) {
-                projects::stop(g, p, resource.as_deref());
+            if let Some(n) = up_to.filter(|n| projects::completions(g, p) >= *n) {
+                // 478: the row's hover says so on the pass that ended it.
+                if projects::stop(g, p, resource.as_deref()) {
+                    // A one-resource line ends that cost's rate alone.
+                    let shown = resource.as_ref().and_then(|x| content().resource(x)).map(|x| x.name.as_str());
+                    let what = shown.map_or("the funding".to_string(), |x| format!("the {x} funding"));
+                    *why = Some(match n {
+                        0 => format!("it stopped {what} for {}", p.name),
+                        n => format!(
+                            "the {} {} is complete, so it stopped {what}",
+                            crate::program_text::ordinal(n),
+                            p.name
+                        ),
+                    });
+                }
                 return LineOutcome::Done;
             }
             if !projects::unlocked(r, g, p) {
+                // 478: a closed project keeps its rates (a faction project under its rank), so 0
+                // stops them here too.
+                if amount == Some(Amount::N(0)) {
+                    let stopped = projects::stop_closed(g, p, resource.as_deref());
+                    return if stopped { LineOutcome::Ran } else { LineOutcome::Done };
+                }
                 // 470: a one-resource line's goal may be met already, its cost paid earlier.
-                let met = amount == Some(Amount::N(0)) || (resource.is_some() && held(r, g, op) == Some(true));
+                let met = resource.is_some() && held(r, g, op) == Some(true);
                 return if met { LineOutcome::Done } else { LineOutcome::Skipped };
             }
             // The Projects panel's rate, on every cost: N a day (at most the

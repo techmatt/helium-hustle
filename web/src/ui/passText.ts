@@ -13,6 +13,9 @@ const SAID = { success: 'Done', partial: 'Done in part', skipped: 'Skipped', fai
  * hover's sentence, its full stop left to the caller: "Failed this pass: you have 2 pads, …". */
 export function thisPass(kind: keyof typeof SAID, text: string): string {
   const reason = text.startsWith(`${kind}: `) ? text.slice(kind.length) : '';
+  // A `pick` or `fund` line waiting for its row or project is no trouble, but not done either.
+  const waits = /^: waiting \((.*)\)$/.exec(reason);
+  if (waits) return `Waiting this pass: ${waits[1]}`;
   return `${SAID[kind]} this pass${reason}`;
 }
 
@@ -26,6 +29,8 @@ export function passedText(e: Entry, passed: LineOutcome | null | undefined): st
     const said = { done: 'Done', true: 'Going round again', false: 'Left' } as Partial<Record<LineOutcome, string>>;
     return `${said[passed] ?? 'Started'} this pass`;
   }
+  // A `while` turned false may have gone round first: its lines ran.
+  if (passed === 'false' && e.op === 'while') return 'Last check this pass: false, so the program went on past its lines';
   return passed === 'false' ? 'Last check this pass: false, so its lines were skipped' : 'Last check this pass: true';
 }
 

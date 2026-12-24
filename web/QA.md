@@ -120,7 +120,11 @@ Per pass:
   447-456: the Cortex's two-way lines, drafts and old setups (A); the three researches, Cheats
   off (B); `until done` on two tabs, edited and loaded over (C); Earth Tech's grants (D);
   Boomtown (E); every panel and its cut names (F); edits under the pointer in Text, a respec
-  while paused (G). Four fuzz tests run without a browser: `tests/program_fuzz.rs` (random
+  while paused (G). 478's
+  `experiments/results/478_bug_hunt/hunt.mjs` (same settings, `HH_ONLY` A-D, ~3 min) drives
+  461-477: ATLAS's card, price, effects and retirement, and every panel naming them (A); Pause on
+  a scene, two at once, a summary, a fall, a reload (B); "New game from…" with a startup program
+  (C); every new program line in Text and Blocks, its pickers changed (D). Four fuzz tests run without a browser: `tests/program_fuzz.rs` (random
   programs edited as they run), `until_done_fuzz.rs` (blocks against a second reading of the
   rule), `cortex_fuzz.rs` (random talent play keeps a legal tree) and `npm run unit`'s block edits.
 - **At run 1's end and in every debug scenario** (each played, its panels audited): every
@@ -155,5 +159,5 @@ Switch the theme with the page's `setTheme` (`theme.ts`): setting `<html>`'s `da
 alone recolors the page but leaves the saved choice and the Settings toggle behind.
 
 Output (`HH_QA_OUT`, default `out/qa`, wiped): a PNG per moment in
-`<out>/<seed>-<width>-<theme>/`, a contact sheet per seed and width, and `report.json`
+`<out>/<seed>-<width>-<theme>/`, contact sheets per seed and width (100 shots each), and `report.json`
 (a pass's other widths under `also`, its `seconds`).

@@ -159,6 +159,14 @@ export function scenePages(s: SceneView): StoryPage[] {
   return [...slides, objective];
 }
 
+/** Whether the first of `pages`, a slide, ends its scene (475: Pause stands there): a big
+ * beat's last one. An act scene's last slide goes on to its objective modal (its quest's own). */
+export function endsScene(pages: StoryPage[], scenes: SceneView[]): boolean {
+  const [now, next] = pages;
+  if (next?.quest === now.quest) return false;
+  return !scenes.some((s) => s.id === now.quest && !s.trigger);
+}
+
 /** The scene opening the act `quest` belongs to, if this career has not played it. */
 function sceneDue(quest: { act: number | null }, scenes: SceneView[], t: Told): SceneView | undefined {
   return scenes.find((s) => s.act != null && s.act === quest.act && !t.scenes.has(s.id));

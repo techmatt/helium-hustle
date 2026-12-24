@@ -78,6 +78,18 @@ fn a_resource_carries_its_id() {
 #[test]
 fn offsets_are_utf16_units() {
     // `≥` is one UTF-16 unit, an emoji two.
+    // 478: a name holding "+25%" is one name, not the resource it starts with.
+    for (line, name) in [
+        ("research ice extractors +25%", "ice extractors +25%"),
+        ("if dream relief +50% researched", "dream relief +50%"),
+    ] {
+        let t = tokens(line).remove(0);
+        let at = line.find(name).unwrap();
+        assert!(
+            t.iter().any(|t| (t.from, t.to) == (at, at + name.len()) && t.kind == "thing" && t.resource.is_none()),
+            "{line}: {t:?}"
+        );
+    }
     let t = tokens("# 🚀\nif credits ≥ 5");
     assert_eq!((t[0][0].from, t[0][0].to), (0, 4));
     assert_eq!(t[1].iter().map(|x| (x.from, x.to)).collect::<Vec<_>>(), vec![(0, 2), (3, 10), (13, 14)]);

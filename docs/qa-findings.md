@@ -7,7 +7,7 @@ The checker that finds most of these is `web/scripts/qa.mjs` ([web/QA.md](../web
 
 ## Fixed
 
-Rows 1-375 (bug hunts 007 to 446) are fixed, summarized here by kind so a hunt doesn't
+Rows 1-404 (bug hunts 007 to 461) are fixed, summarized here by kind so a hunt doesn't
 re-report them; the full rows are in git history (`git log -p -- docs/qa-findings.md`: each
 prune's commit holds the rows it folded). A new fixed row continues the table below, and a
 later prune folds it here.
@@ -124,6 +124,13 @@ later prune folds it here.
   and a Text draft or undo through an edit, a load or a new career; a load that finds its lines
   there; keys after a checkbox or a list; a loaded save paused; the startup mark by name; MAX;
   Earth Tech's figures; "fired k/10"; "retires tomorrow"; a funded ship's bar; qa's own.
+- **Rows 376-404 (458, 461):** a setup saved under the suggested name; Stats' completion
+  rewards; Earth Tech names, "seen in" and counts at 1280; "Research kept for good";
+  `until done`, loops, copies and counts edited under the pointer (Blocks, Text, a paused
+  rest); a changed line's old marks; `research` for an item kept for good; respecs undone by
+  hand; Cheats off's Editor link; a save with a dropped ATLAS figure; "Can't remove" on an
+  older tree; Enter on a socket; a respelled locked `load`; Cortex, Theorem and research
+  hovers; "Career best rank"; Conditional Logic in Act 1; a half-typed number.
 
 Guards that cover them: `the_view_fills_every_text_placeholder`, `a_play_log_replays_…`,
 `a_partial_pass_building_that_ran_in_full_is_not_starved`, `unpaid_upkeep_withholds_…`,
@@ -137,29 +144,24 @@ Guards that cover them: `the_view_fills_every_text_placeholder`, `a_play_log_rep
 hunt.mjs A-G (qa's *second tab* check, `npm run unit`), 425's hunt.mjs B, C, F,
 `a_project_paid_in_full_with_no_rate_set_completes`, `a_locked_last_line_stays_red_through_the_wrap`.
 
-New fixed rows go in a table here (the next is 401): `| # | Finding | Fix | Guard |`.
+New fixed rows go in a table here (the next is 433): `| # | Finding | Fix | Guard |`.
 
 | # | Finding | Fix | Guard |
 |---|---|---|---|
-| 376 | Saving a second talent setup under the suggested name replaced the first | The name offered is a free one | `npm run unit` (`nextNumbered`) |
-| 377 | Stats told one completion's reward of a project completed several times | All together | `earth_tech.rs` |
-| 378 | At 1280, long Earth Tech names, "seen in" and "Circuit Boards" were cut | Three lines, also broken after a hyphen; two words too wide are left (deferred) | 458's hunt.mjs F |
-| 379 | "What carries over" named Programming alone (454) | "Research kept for good" | `metaprogramming.rs` |
-| 380 | `until done` ended with a goal unmet after an edit mid-pass above the pointer | The block goes round for it | `skipped_goals.rs`, `until_done_fuzz.rs` |
-| 381 | A loop body's last line deleted under the pointer, or its count lowered to the days done, left a loop that should go round | Round to its first line | `skipped_goals.rs` |
-| 382 | Paused, 0.3 s of rest while typing over a block line in Text lost the program's place in its body | Held until the line reads, or Apply | `npm run unit`, hunt.mjs G |
-| 383 | A copy put in below the running line, or a line typed over above its twin, moved the program to the wrong one | The line it was on | `npm run unit` (`insertedAt`, `matchOrigins`) |
-| 384 | A line changed to another command kept the old one's failure and repeat dots; a count changed lost the failed days | Clean; kept | `metaprogramming.rs`, `line_results.rs` |
-| 385 | A `research` line for an item kept for good read "failed: locked" for the rest of the career | Done | `metaprogramming.rs`, hunt.mjs G |
-| 386 | A respec undone by hand still held later talents to the retirement; the header while paused left out what waits | At once; counted | `cortex.rs`, hunt.mjs G |
-| 387 | With Cheats off, the right column's Editor link did nothing before Programming | Drawn once the view opens | none |
+| 405 | An act scene's last slide offered Pause, though no play follows it | None there | `npm run unit` (`endsScene`) |
+| 406 | `fund P 0` on a project that had closed ran as done and left its rates, which resumed when it reopened | It stops them (revision 192) | `zero_stops_a_closed_projects_rates` |
+| 407 | A long condition typed in capitals was red | Reads as its lowercase twin | `a_long_line_in_capitals_reads` |
+| 408 | "New game from…" still loading replaced a career started meanwhile | It stands down | none |
+| 409 | 1280: the status bar's energy rate cut when projects take the surplus; ATLAS's graph labels ~7 px | Plain rate; drawn at its real width | qa's *overflow*; 478's hunt.mjs A |
+| 410 | A number from 4,000,000,000 beside a variable read as the variable | Refused, with the number to write | `a_number_in_the_marks_range_is_no_variable` |
 
-Also fixed, rows 388-400 (458): a save refused over a dropped ATLAS figure in its last run; "Can't remove"
-over talents an older tree cut off; Enter on a Cortex socket; a saved name respelled in a locked `load`;
-a Metaprogramming line's reason; Cortex hints and hovers (Theorems, drafts, splits, respec, permanent
-points); `until done` and `fund` help; "Career best rank" after a fall; Conditional Logic's card in Act 1;
-Earth Tech's rows the day before a `focus` line; hovers of research kept for good; the startup tag's contrast.
-Rows 401-404 (461): the four 458 left deferred (Theorem, half-typed number, two at 1280).
+Also fixed, rows 411-432 (478), rare cases, wording and polish. ATLAS: his first scene's last line (477's fracking);
+"a day would cover it" and the price's cut rounded the wrong way; a turn with too little land; two Attention
+talents' text; a comment. Programs: `fund … up to N` ending says why; a false `while`; a waiting `fund` or `pick`
+no longer "Done"; `+25%` in a name's color; names starting with a number complete; the reason for `AEGIS completed < X`
+and for `not completed`, in capitals too; `load "X"into B`; an `up to` line for one cost names that cost; a Blocks
+Load row left on "code…" after its code went in; a Fund row's empty amount shows "max" (478's hunt.mjs D).
+The Library's source row contrast; qa's contact sheets, which showed only their first ~150 shots.
 
 ## Deferred (Matt's decisions)
 

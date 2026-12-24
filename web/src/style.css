@@ -3417,6 +3417,10 @@ button.go:hover:not(:disabled) {
   color: var(--accent-text);
   font-weight: 700;
 }
+/* Muted reads under 4.5:1 on either tint. */
+.library-list li:is(.source-clean, .source-unsaved) .loadout-lines {
+  color: var(--text);
+}
 /* A save's row flashes where it went (392: saves show no notice; both libraries). */
 /* Two identical animations, alternated per save, so a row saved again restarts its flash. */
 .library-list li.saved-flash-0 {

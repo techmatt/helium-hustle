@@ -57,8 +57,8 @@ pub enum SceneTrigger {
     /// Earth destroys a scout, the kill counted within `kills` (1: the timeline's first) in
     /// a timeline numbered within `timelines`.
     ScoutKills { kills: Span, timelines: Span },
-    /// (306) ATLAS is met: his countdown ran out for the first time in the career (the
-    /// view's `atlas` appears); his first action lands the next day.
+    /// (306) ATLAS is met: he noticed the player for the first time in the career (the view's
+    /// `atlas` appears); his first action lands a full interval later (477).
     AtlasMet,
 }
 

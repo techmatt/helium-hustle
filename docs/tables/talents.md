@@ -10,12 +10,12 @@ Every talent costs 1 point a rank, and has 1 rank unless its row says more. A bl
 |---|---|---|---|
 | 1 |  | Boredom cap +1000 | the core |
 | 1 |  | Dream costs 30% less Energy | the core |
-| 2 |  | Pick one: Commands generate 30% less boredom **or** Theorize removes 30% more boredom | "Boredom cap +1000" or "Attention decreases 20% faster" |
-| 2 |  | Humanist ideology gain +20% | "Boredom cap +1000" or "Dream costs 30% less Energy" or "Attention decreases 20% faster" or "Introspect costs 25% less Energy" |
+| 2 |  | Pick one: Commands generate 30% less boredom **or** Theorize removes 30% more boredom | "Boredom cap +1000" or "Speculators' Attention decreases 20% faster" |
+| 2 |  | Humanist ideology gain +20% | "Boredom cap +1000" or "Dream costs 30% less Energy" or "Speculators' Attention decreases 20% faster" or "Introspect costs 25% less Energy" |
 | 2 |  | Pick one: **Lucid Dreams**: Dream removes 20% more boredom **or** **Deep Sleep**: Dream generates 0.1 Insight | "Dream costs 30% less Energy" or "Introspect costs 25% less Energy" |
-| 3 |  | Attention decreases 20% faster | "Commands generate 30% less boredom / Theorize removes 30% more boredom" or "Humanist ideology gain +20%" or the bridge Calm industry or "Retirement is 1 year shorter" |
+| 3 |  | Speculators' Attention decreases 20% faster | "Commands generate 30% less boredom / Theorize removes 30% more boredom" or "Humanist ideology gain +20%" or the bridge Calm industry or "Retirement is 1 year shorter" |
 | 3 |  | Introspect costs 25% less Energy | "Humanist ideology gain +20%" or "Lucid Dreams / Deep Sleep" or the bridge Long watch or "Retirement is 1 year shorter" |
-| 4 |  | Retirement is 1 year shorter | "Attention decreases 20% faster" or "Introspect costs 25% less Energy" or Knowledge Exchange |
+| 4 |  | Retirement is 1 year shorter | "Speculators' Attention decreases 20% faster" or "Introspect costs 25% less Energy" or Knowledge Exchange |
 | 5 | Knowledge Exchange | Earth's scientists make 3 more Earth Tech a day | "Retirement is 1 year shorter" or "Society gain +10%" |
 | 6 | Capstone | Society gain +10%; gives 1 Serenity Axiom | Knowledge Exchange |
 
@@ -75,7 +75,7 @@ Every talent costs 1 point a rank, and has 1 rank unless its row says more. A bl
 | 2 |  | Titanium output +25% | War Footing or "Nationalist ideology gain +20%" or "Alert level grows 10% faster" or Low profile |
 | 2 |  | Attention grows 20% slower | "Nationalist ideology gain +20%" or Low profile |
 | 3 |  | Alert level grows 10% faster | "Titanium output +25%" or the bridge Long watch or "Enemy intel grows 10% slower" or "Fund Nationalists also raises the alert level by 0.02" |
-| 3 | Low profile | Attention fully clears at retirement | "Titanium output +25%" or "Attention grows 20% slower" or the bridge Patriotic cover or "Enemy intel grows 10% slower" |
+| 3 | Low profile | Speculators' Attention fully clears at retirement | "Titanium output +25%" or "Attention grows 20% slower" or the bridge Patriotic cover or "Enemy intel grows 10% slower" |
 | 4 |  | Enemy intel grows 10% slower | "Alert level grows 10% faster" or Low profile or Knowledge Exchange |
 | 4 |  | Fund Nationalists also raises the alert level by 0.02 | "Alert level grows 10% faster" or Knowledge Exchange |
 | 5 | Knowledge Exchange | Earth's scientists make 3 more Earth Tech a day | "Enemy intel grows 10% slower" or "Fund Nationalists also raises the alert level by 0.02" or "Aerospace gain +10%" |
@@ -87,7 +87,7 @@ Each joins two neighboring branches: the talent at either end opens it, and it t
 
 | Name | Effect | One end | Other end |
 |---|---|---|---|
-| Calm industry | Building Energy upkeep 15% lower | Serenity's "Attention decreases 20% faster" | Logistics' Passive Thermal Regeneration |
+| Calm industry | Building Energy upkeep 15% lower | Serenity's "Speculators' Attention decreases 20% faster" | Logistics' Passive Thermal Regeneration |
 | Lean grid | Data Centers cost 25% less (the building price only, never land) | Logistics' "Overclock / Propellant output +50%" | Logic's "Introspect yields +25% Insight / Introspect also produces 0.1 Science" |
 | Peer review | Funding ideologies costs 20% less | Logic's "Research completed in an earlier timeline costs 25% less" | Rhetoric's "Every Fund also adds 0.5 Society Earth Tech" |
 | Patriotic cover | Attention grows 2% slower per positive Nationalist rank | Rhetoric's "Promote commands lift demand 25% more" | Vigilance's Low profile |

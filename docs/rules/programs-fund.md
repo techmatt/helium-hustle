@@ -24,6 +24,8 @@ helium-3 2`) sets that cost's rate alone (`projects::fund_one`), at most its mos
 - **Done** once that cost is paid in full toward the next completion (`projects::funded`) or the
   project is complete (a repeatable one: once this timeline), wherever a goal is read; until then it
   sets its rate every pass. At 0 it is no goal. A project not open is a skip, unless the goal is met.
+- **0 on a project not open now** (478; a faction project under its rank keeps its rates), with a
+  resource or without: stops them, so none starts again when it reopens.
 - **Each rate has its own end** (`Run.project_until`). This line keeps its rate's present end: one an
   `up to N` line set still ends at the N-th. Once that has ended the resource's funding
   (`projects::ended_at`: the entry stays) the line sets nothing and is done, its result's `why`

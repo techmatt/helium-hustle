@@ -206,7 +206,9 @@ fn ways<'a>(items: impl Iterator<Item = &'a Instruction> + Clone, typed: &str, b
             // The numbers the panel fills in are the player's to type.
             let full = [" up to 2", " 2", " max"].iter().find_map(|t| c.text.strip_suffix(t)).unwrap_or(&c.text);
             let name = full.strip_prefix(head).map_or("", str::trim_start);
-            if named.trim().is_empty() || name.is_empty() || name.starts_with(|x: char| x.is_ascii_digit()) {
+            // So are a speed and a share (`3x`, `40%`), but not a name that starts with a number.
+            let number = name.starts_with(|x: char| x.is_ascii_digit()) && !name.contains(' ');
+            if named.trim().is_empty() || name.is_empty() || number {
                 continue;
             }
             // `focus` names several, a comma between: the last one, not one named already.

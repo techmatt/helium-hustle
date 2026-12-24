@@ -579,6 +579,14 @@ fn named_reading(what: &str) -> Option<Result<Reading, String>> {
     }
     // 472: `<project> completed`; its yes-or-no words are no reading on their own.
     if let Some(p) = what.strip_suffix(" completed") {
+        // 478: `picket not completed` (or `not picket completed`) means the plain words.
+        if let Some(n) = p.strip_suffix(" not").or(p.strip_prefix("not ")) {
+            let word = if project(n).is_none() && research_named(n).is_some() { "researched" } else { "complete" };
+            return Some(Err(match yes_no(&format!("{n} not {word}")) {
+                Some(Err(e)) => e,
+                _ => format!("write {n} not {word}"),
+            }));
+        }
         return Some(match (project(p), research_named(p)) {
             (Some(id), _) => match content().project(&id) {
                 Some(x) if x.repeat.is_none() => Err(crate::modules::programs::built_once(&x.name)),
@@ -883,7 +891,12 @@ fn load_named(line: &str) -> Result<Option<Op>, String> {
             None => Err("load talents \"<setup>\": the setup's name in quotes".to_string()),
         };
     }
-    let Some(at) = lower.rfind(" into ") else {
+    // The last `into` standing as a word, any spacing (478: none needed after the closing quote).
+    let word = |at: usize| {
+        rest[..at].ends_with(|c: char| c.is_whitespace() || matches!(c, '"' | '\u{201d}'))
+            && rest[at + "into".len()..].starts_with(char::is_whitespace)
+    };
+    let Some(at) = lower.rmatch_indices("into").map(|(at, _)| at).find(|at| word(*at)) else {
         return Ok(None);
     };
     let Some(name) = unquote(rest[..at].trim()) else {
@@ -892,7 +905,7 @@ fn load_named(line: &str) -> Result<Option<Op>, String> {
     if name.is_empty() {
         return Err("load which saved program?".to_string());
     }
-    let tail = words_of(&rest[at + " into ".len()..]);
+    let tail = words_of(&rest[at + "into".len()..]);
     let tail: Vec<&str> = tail.iter().map(String::as_str).collect();
     let (t, used) = tab_words(&tail)?;
     if used != tail.len() {
@@ -935,19 +948,36 @@ pub fn parse_line(line: &str) -> Result<(Op, Option<String>), String> {
         }
         _ => e,
     });
-    let candidates = caps_names(line);
+    let mut candidates = caps_names(line);
     if candidates.is_empty() {
         return plain.map(|op| (op, None));
     }
+    // 478: a number typed where the marks count from would come back as a variable.
+    let digits = |c: char| !(c.is_ascii_alphanumeric() || c == '_');
+    let taken = |w: &&str| w.parse::<u32>().is_ok_and(|n| n.checked_sub(MARK).is_some_and(|k| k < 32));
+    if let Some(n) = line.split(digits).find(taken) {
+        return Err(format!("{n} can't be read on a line with a variable: write {} instead", MARK - 1));
+    }
     // Every capital name marked first; failing that, fewer of them, most first, so a word
-    // the parser knows written in capitals (IF, ATLAS) reads as itself (at most 2^6 tries).
+    // the parser knows written in capitals (IF, ATLAS) reads as itself (at most 2^6 tries). A line
+    // with more (478: a whole condition typed in capitals) leaves its keywords out, and past that
+    // tries each name alone and each two.
+    let keyword = |c: &str| KEYWORDS.contains(&c.to_lowercase().as_str());
+    if candidates.len() > 6 {
+        candidates.retain(|c| !keyword(c));
+        candidates.truncate(32);
+    }
     let n = candidates.len();
-    let mut masks: Vec<u32> = if n <= 6 { (1..1u32 << n).collect() } else { vec![u32::MAX] };
+    let mut masks: Vec<u32> = if n <= 6 {
+        (1..1u32 << n).collect()
+    } else {
+        let two = (0..n).flat_map(|i| (i..n).map(move |k| 1u32 << i | 1u32 << k));
+        two.chain([u32::MAX]).collect()
+    };
     masks.sort_by_key(|m| (std::cmp::Reverse(m.count_ones()), std::cmp::Reverse(*m)));
     let mut first_err = None;
     // 446: a mark in a keyword's place (`ELSE IF credts < 5`) says nothing of the mistake: the
     // reason shown is the first reading's that marks no keyword, else the plain one's.
-    let keyword = |c: &str| KEYWORDS.contains(&c.to_lowercase().as_str());
     for mask in masks {
         let only: Vec<&str> =
             candidates.iter().enumerate().filter(|(k, _)| mask >> k & 1 == 1).map(|(_, c)| c.as_str()).collect();
@@ -961,7 +991,7 @@ pub fn parse_line(line: &str) -> Result<(Op, Option<String>), String> {
         }
     }
     match first_err {
-        Some(e) if game_name_in_caps(line).is_none() => Err(e),
+        Some(e) if game_name_in_caps(line).is_none_or(|n| names_a_done_thing(line, &n)) => Err(e),
         _ => plain.map(|op| (op, None)),
     }
 }
@@ -1046,10 +1076,11 @@ fn game_name_in_caps(line: &str) -> Option<String> {
 /// (`if AEGIS completed < 3`): a name written as shown there, not a try at a variable.
 fn names_a_done_thing(line: &str, n: &str) -> bool {
     let words: Vec<&str> = line.split_whitespace().collect();
-    words.split(|w| matches!(*w, "and" | "or")).any(|clause| {
+    let is = |w: &str, of: &[&str]| of.iter().any(|x| w.eq_ignore_ascii_case(x));
+    words.split(|w| is(w, &["and", "or"])).any(|clause| {
         let after = clause.iter().skip_while(|w| **w != n).skip(1);
         let mut name = after.take_while(|w| w.chars().any(char::is_alphanumeric));
-        name.any(|w| matches!(*w, "researched" | "complete" | "completed"))
+        name.any(|w| is(w, &["researched", "complete", "completed"]))
     })
 }
 

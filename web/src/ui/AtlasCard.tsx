@@ -3,9 +3,9 @@
 // Threat Forecasting his next action and his timeline. The engine computes every number and
 // spike here; this file words and draws them.
 
-import { useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { AtlasAction, AtlasSpike, AtlasView, View } from '../engine';
-import { capitalize, num, small } from '../format';
+import { capitalize, num, numDown } from '../format';
 import { act } from '../store';
 import { Bar } from './common';
 import { Term } from './HelpCard';
@@ -112,11 +112,15 @@ function Appeasement({ a }: { a: AtlasView }) {
   // Whole Insight: the price rounded up and the paid part down, so "all of it" is never early.
   const price = num(Math.ceil(Number(a.price)), 0);
   const paidOff = Number(a.price) > 0 && Number(a.owed) <= 0;
-  const cut = (x: string) => `${num(Number(x) * 100, 0)}%`;
+  // So is the part's cut, and what a day would cover it rounds up.
+  const cut = (x: string) => `${numDown(Number(x) * 100, 0)}%`;
   return (
     <div class="atlas-pay" data-testid="atlas-pay">
       {Number(a.price) <= 0 ? (
-        <div data-testid="atlas-price">ATLAS asks nothing for now.</div>
+        <div data-testid="atlas-price">
+          ATLAS asks nothing for now.
+          {a.countdown !== null && ' You owned too little land when he chose his next action, so it will do nothing.'}
+        </div>
       ) : paidOff ? (
         <div data-testid="atlas-price">
           ATLAS is paid off: he has all <b class="num">{price}</b> Insight he wanted, and his next action is {cut(a.full_cut)} less effective. All new Insight is yours until he
@@ -130,7 +134,7 @@ function Appeasement({ a }: { a: AtlasView }) {
           {!a.share_blocked && (
             <div data-testid="atlas-paid">
               Paid so far: <span class="num">{num(Math.floor(Number(a.paid)), 0)}</span> of <span class="num">{price}</span> ({cut(a.cut)} less effective).{' '}
-              {a.a_day === null ? 'He acts before any more Insight comes in.' : `About ${Number(a.a_day) < 1 ? small(a.a_day) : num(a.a_day, 0)} a day would cover it.`}
+              {a.a_day === null ? 'He acts before any more Insight comes in.' : `About ${Number(a.a_day) < 1 ? num(Math.ceil(Number(a.a_day) * 10 - 1e-6) / 10) : num(Math.ceil(Number(a.a_day)), 0)} a day would cover it.`}
             </div>
           )}
         </>
@@ -164,20 +168,20 @@ function Appeasement({ a }: { a: AtlasView }) {
   );
 }
 
-// The graph's drawing box, in its own units (it scales with the card, up to its CSS width).
-const W = 640;
+// The graph's drawing box, in pixels; it is as wide as the card gives it (at 1280 a fixed box
+// scaled down left its labels 7 px high).
 const PLOT = 92;
 const TOP = 32;
 const BASE = TOP + PLOT;
-const LABEL = 84; // About a label's width.
+const LABEL = 80; // About a label's width.
 const LINE = 13; // A label's height.
 
-/** Where each spike's label starts: over its outline's tip, kept inside the right edge, pushed
- * up past any it would touch. */
-export function labelSpots(tips: { x: number; y: number }[]): { x: number; y: number }[] {
+/** Where each spike's label starts: over its outline's tip, kept inside the right edge (`width`),
+ * pushed up past any it would touch. */
+export function labelSpots(tips: { x: number; y: number }[], width: number): { x: number; y: number }[] {
   const out: { x: number; y: number }[] = [];
   for (const t of tips) {
-    const x = Math.min(t.x, W - LABEL);
+    const x = Math.min(t.x, width - LABEL);
     let y = t.y - 5;
     // Each pass clears the lowest label in the way, so there are at most as many as labels.
     for (let i = 0; i < out.length; i++) {
@@ -195,6 +199,14 @@ export function labelSpots(tips: { x: number; y: number }[]): { x: number; y: nu
  * outline is the spike with nothing paid; the fill, as it will be. */
 function AtlasTimeline({ a, daysPerYear }: { a: AtlasView; daysPerYear: number }) {
   const t = a.timeline!;
+  const svg = useRef<SVGSVGElement>(null);
+  const [W, setW] = useState(640);
+  useEffect(() => {
+    const el = svg.current!;
+    const ro = new ResizeObserver(() => setW(Math.max(LABEL, el.clientWidth)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const x = (d: number) => (d / t.days) * W;
   const y = (h: string) => BASE - Number(h) * PLOT;
   // A spike's end may lie past the right edge: the drawing box clips it.
@@ -203,7 +215,7 @@ function AtlasTimeline({ a, daysPerYear }: { a: AtlasView; daysPerYear: number }
     `${ATLAS_ACTIONS[s.action]}, ${s.from === 0 ? 'now' : `in ${days(s.from)}`}: ${atlasEffectText(s.action, s.size)}${
       s.size === s.full ? '' : ` (${atlasEffectText(s.action, s.full)} with nothing paid)`
     }, gone in ${days(s.to)}`;
-  const spots = labelSpots(t.spikes.map((s) => ({ x: x(s.from), y: y(s.full_height) })));
+  const spots = labelSpots(t.spikes.map((s) => ({ x: x(s.from), y: y(s.full_height) })), W);
   const halfYears = Array.from({ length: Math.floor((t.days * 2) / daysPerYear) + 1 }, (_, i) => i);
   const when = (i: number) => (i === 0 ? 'now' : i === 1 ? '6 months' : i === 2 ? '1 year' : `${i / 2} years`);
   return (
@@ -218,7 +230,7 @@ function AtlasTimeline({ a, daysPerYear }: { a: AtlasView; daysPerYear: number }
           <i /> with nothing paid
         </span>
       </figcaption>
-      <svg viewBox={`0 0 ${W} ${BASE + 18}`} role="img" aria-label={capitalize(t.spikes.map(words).join('; ') || 'nothing ahead')}>
+      <svg ref={svg} viewBox={`0 0 ${W} ${BASE + 18}`} height={BASE + 18} role="img" aria-label={capitalize(t.spikes.map(words).join('; ') || 'nothing ahead')}>
         {halfYears.map((i) => {
           const at = x((i * daysPerYear) / 2);
           return (

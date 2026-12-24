@@ -53,7 +53,11 @@ fn every_tab_line_reads_and_writes_this() {
         assert!(json.contains("\"tab\":\"this\""), "{json}");
         assert_eq!(serde_json::from_str::<Entry>(&json).unwrap(), Entry::new(op));
     }
-    assert_eq!(op_text(&parse_op("Load \"X\" INTO This").unwrap()), "load \"X\" into this");
+    // 478: with a tab, or no space after the quote; the name may hold the word itself.
+    for text in ["Load \"X\" INTO This", "load \"X\"\tinto\tthis", "load \"X\"into this"] {
+        assert_eq!(op_text(&parse_op(text).unwrap()), "load \"X\" into this", "{text}");
+    }
+    assert_eq!(op_text(&parse_op("load \"a into b\" into B").unwrap()), "load \"a into b\" into B");
     // A program named "this" is still a program; another word is no tab.
     assert!(matches!(parse_op("load \"this\" into B").unwrap(), Op::Act { tab: Some(Tab::At(1)), .. }));
     assert!(parse_op("load \"X\" into that").is_err());

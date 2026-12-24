@@ -238,4 +238,49 @@ fn a_name_in_capitals_gets_the_plain_reason() {
     }
     let why = crate::program_text::parse_line("if credits > AEGIS and picket complete").unwrap_err();
     assert!(why.contains("can't be a variable"), "{why}");
+    // 478: compared with a variable too.
+    let why = crate::program_text::parse_line("if AEGIS completed < LOW").unwrap_err();
+    assert!(why.contains("built once"), "{why}");
+    let why = crate::program_text::parse_line("IF AEGIS COMPLETED < LOW").unwrap_err();
+    assert!(why.contains("built once") && !why.contains("variable"), "{why}");
+}
+
+/// (478) `not completed` is told the words to write, for a project and for research.
+#[test]
+fn not_completed_says_what_to_write() {
+    for (text, want) in [
+        ("if foundation grant not completed", "write foundation grant not complete"),
+        ("if picket not completed", "write picket not complete"),
+        ("if class d theorems not completed", "write class d theorems not researched"),
+        ("if not picket completed", "write picket not complete"),
+        ("IF PICKET NOT COMPLETED", "write picket not complete"),
+        ("if nonsense not completed", "no project \"nonsense\""),
+    ] {
+        assert_eq!(crate::program_text::parse_line(text).unwrap_err(), want, "{text}");
+    }
+}
+
+/// (478) A number that would read as a variable's mark is refused beside one, and reads alone.
+#[test]
+fn a_number_in_the_marks_range_is_no_variable() {
+    for text in ["if credits > 4000000000 and energy < LOW", "fund picket 4000000000 up to SHIPS"] {
+        let why = crate::program_text::parse_line(text).expect_err(text);
+        assert!(why.contains("write 3999999999 instead"), "{text}: {why}");
+    }
+    assert!(crate::program_text::parse_line("if credits > 4000000000").is_ok());
+    assert!(crate::program_text::parse_line("if credits > 3999999999 and energy < LOW").is_ok());
+}
+
+/// (478) A whole condition in capitals reads as its lowercase twin, however many words it has.
+#[test]
+fn a_long_line_in_capitals_reads() {
+    for text in
+        ["if class d theorems not researched and energy < LOW", "if foundation grant not complete and energy < LOW"]
+    {
+        let twin = crate::program_text::parse_line(text).unwrap();
+        assert_eq!(crate::program_text::parse_line(&text.to_uppercase()), Ok(twin), "{text}");
+    }
+    // More capital words than a mask has bits: an error, not a panic.
+    let many: Vec<String> = (0..40).map(|k| format!("WORD_{k}")).collect();
+    assert!(crate::program_text::parse_line(&many.join(" ")).is_err());
 }

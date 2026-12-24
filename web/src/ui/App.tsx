@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { boredomRate, calendarDateText, capitalize, dateText, delta, held, mult, num, perDay, resistanceCut, resistanceText, runDateText, signed, uptimeDays, uptimeText, yearOf } from '../format';
 import {
+  allScenes,
   arrivalBattleDone,
   clickingThrough,
   continueAfterFall,
@@ -28,7 +29,7 @@ import { Bar, BoredomBar, Mechanics, PopupPause, RateCell, Section, isCapped, na
 import { projectArt } from './cardArt';
 import { EffectGroups } from './effectLines';
 import type { View } from '../engine';
-import { paragraphsOf, type StoryPage } from '../story';
+import { endsScene, paragraphsOf, type StoryPage } from '../story';
 import { Chip } from './icons';
 import { HelpLayer } from './HelpCard';
 import { Left } from './Left';
@@ -285,7 +286,7 @@ export function App() {
           behind a story page that came on its day (338: it holds no clock of its own). */}
       {!s.summary && s.fall?.phase !== 'battle' && s.storyPages.length > 0 && s.storyPages[0].slide && (
         <div class="scene-back" data-testid="scene-back">
-          <Scene slide={s.storyPages[0].slide} scene={s.storyPages[0].quest} ends={s.storyPages[1]?.quest !== s.storyPages[0].quest} />
+          <Scene slide={s.storyPages[0].slide} scene={s.storyPages[0].quest} ends={endsScene(s.storyPages, allScenes())} />
         </div>
       )}
       {!s.summary && s.fall?.phase !== 'battle' && s.storyPages.length > 0 && !s.storyPages[0].slide && <StoryModal s={s} />}
@@ -409,9 +410,9 @@ function StatusBar({ s }: { s: Store }) {
         label={`${held(energy?.amount ?? '0')} / ${num(energy?.cap ?? '0')}`}
       />
       <span class="status-rate" data-testid="energy-rate">
-        {/* Short or plain: Energy at its cap is spare power, not news, so no "capped" here
-            (Resources still marks it). */}
-        {v.retires_next ? '—' : energy !== undefined && !isCapped(energy) ? <RateCell r={energy} /> : perDay(energy?.per_day ?? '0')}
+        {/* Short or plain: Energy at its cap is spare power, not news, so no "capped" here,
+            nor "to projects", which the bar has no room for (Resources still marks both). */}
+        {v.retires_next ? '—' : energy !== undefined && !isCapped(energy) && Number(energy.to_projects) <= 0 ? <RateCell r={energy} /> : perDay(energy?.per_day ?? '0')}
       </span>
       {s.cheatsEnabled && <AutoplayBar s={s} />}
     </footer>

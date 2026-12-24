@@ -57,7 +57,7 @@
 //              while the autopilot's fleets don't reach 2.4's strength (258), the end is 2.4 Earth's Armada,
 //              where the autopilot is stopped (`ended: "wall"`)
 // It writes `<out>/report.json`, one PNG per moment in `<out>/<seed>-<width>-<theme>/`, and
-// `<out>/contact-<seed>-<width>-<theme>.png` (a contact sheet of that pass). Exits 1 on any
+// `<out>/contact-<seed>-<width>-<theme>-<n>.png` (that pass's contact sheets, 100 shots each). Exits 1 on any
 // counted finding.
 //   HH_URL     the page, required: a `vite preview` of a static build (TESTING.md)
 //   HH_SEEDS   comma-separated seeds (default 11,12,13)
@@ -133,6 +133,8 @@ const padGood = (i) =>
 const content = { quests: new Set(STORY) };
 const INPUT_MS = 300;
 const FRAME_MS = 250;
+/** Screenshots on one contact sheet: 25 rows, ~9,800 px, under Chrome's 16,384 px capture. */
+const SHEET_SHOTS = 100;
 const HEAP_GROWTH_MB = 40;
 /** The heap with a finished career in the page (the autopilot's Everything: ~28,000 days,
  * the calendar and its timelines), from the pass's start. */
@@ -2208,13 +2210,17 @@ async function pass(seed, width, theme, others = []) {
   if (grownEnded > HEAP_ENDED_MB) note('memory', `JS heap grew ${grownEnded.toFixed(1)} MB with the finished career`);
   // A pass that never reached the ending is its own kind: 071-082 stalled unnoticed.
   if (!ended) note('ending', `the pass never reached the ending (last moment ${shots.at(-1)?.name ?? 'none'})`);
-  // A contact sheet per width: its screenshots on one page, captured whole.
-  for (const v of [{ dir, tag, shots }, ...views]) {
-    const sheet = resolve(v.dir, 'contact.html');
+  // Contact sheets per width: its screenshots, SHEET_SHOTS to a page, each page captured whole
+  // (Chrome repeats a capture's top past 16,384 px, so one page of 446 showed its first ~150; 478).
+  const pages = [{ dir, tag, shots }, ...views].flatMap((v) =>
+    Array.from({ length: Math.ceil(v.shots.length / SHEET_SHOTS) }, (_, i) => ({ v, n: i + 1, shots: v.shots.slice(i * SHEET_SHOTS, (i + 1) * SHEET_SHOTS) })),
+  );
+  for (const { v, n, shots: some } of pages) {
+    const sheet = resolve(v.dir, `contact-${n}.html`);
     writeFileSync(
       sheet,
       `<!doctype html><style>body{margin:0;font:12px sans-serif;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:2400px}figure{margin:0}img{width:100%;border:1px solid #888}</style>` +
-        v.shots.map((s) => `<figure><img src="${s.file}"><figcaption>${s.file} (day ${s.day})</figcaption></figure>`).join(''),
+        some.map((s) => `<figure><img src="${s.file}"><figcaption>${s.file} (day ${s.day})</figcaption></figure>`).join(''),
       { encoding: 'utf-8' },
     );
     try {
@@ -2222,7 +2228,7 @@ async function pass(seed, width, theme, others = []) {
       await send('Page.navigate', { url: pathToFileURL(sheet).href });
       await sleep(1500);
       const r = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
-      writeFileSync(resolve(outDir, `contact-${v.tag}.png`), Buffer.from(r.result.data, 'base64'));
+      writeFileSync(resolve(outDir, `contact-${v.tag}-${n}.png`), Buffer.from(r.result.data, 'base64'));
     } catch {}
   }
   b.close();

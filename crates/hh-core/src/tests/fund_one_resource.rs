@@ -57,6 +57,29 @@ fn everything_at_the_most_but_helium_3() {
 }
 
 #[test]
+fn zero_stops_a_closed_projects_rates() {
+    // 478: the rank lost, the Act closes and keeps its rates; a line at 0 ends them for good.
+    let r = rules();
+    for (line, left) in [("fund ai consciousness act 0", 0), ("fund ai consciousness act helium-3 0", 2)] {
+        let mut g = with_act(&r);
+        write(&r, &mut g, "fund ai consciousness act 5");
+        act_day(&r, &mut g);
+        assert_eq!(g.run.project_rates[ACT].len(), 3);
+        set_rank(&r, &mut g, "humanist", 0);
+        write(&r, &mut g, line);
+        act_day(&r, &mut g);
+        assert!(!projects::unlocked(&r, &g, content().project(ACT).unwrap()), "closed");
+        assert_eq!(g.run.project_rates.get(ACT).map_or(0, |m| m.len()), left, "{line}");
+        assert_eq!(rate(&g, ACT, "he3"), Fx::ZERO, "{line}");
+        write(&r, &mut g, "idle");
+        set_rank(&r, &mut g, "humanist", 9);
+        act_day(&r, &mut g);
+        act_day(&r, &mut g);
+        assert_eq!(rate(&g, ACT, "he3"), Fx::ZERO, "{line}: open again, still stopped");
+    }
+}
+
+#[test]
 fn until_done_ends_when_that_cost_is_paid() {
     let r = rules();
     let mut g = with_act(&r);
@@ -189,6 +212,26 @@ fn one_resource_lines_with_up_to_build_two() {
     }
     assert!(left, "past the block");
     assert!(projects::progress(&g, picket).is_none(), "the third gets nothing");
+}
+
+/// (478) An `up to N` line that ends funding says what it ended: one cost's, or the project's.
+#[test]
+fn an_up_to_line_says_what_it_stopped() {
+    let r = rules();
+    for (line, want) in [
+        ("fund picket credits 1 up to 1", "the 1st Picket is complete, so it stopped the Credits funding"),
+        ("fund picket max up to 1", "the 1st Picket is complete, so it stopped the funding"),
+    ] {
+        let mut g = game(&r);
+        g.career.projects.completions.insert(PICKET.into(), 1);
+        by_hand(&r, &mut g, "credits");
+        by_hand(&r, &mut g, "propellant");
+        write(&r, &mut g, line);
+        day(&r, &mut g);
+        let why = r.view(&g).programs[0].results[0].as_ref().and_then(|x| x.why.clone());
+        assert_eq!(why.as_deref(), Some(want), "{line}");
+        assert_eq!(rate(&g, PICKET, "propellant") > Fx::ZERO, line.contains("credits"), "{line}");
+    }
 }
 
 /// Each rate has its own end; the last to set it wins; a line without `up to` keeps its present end.

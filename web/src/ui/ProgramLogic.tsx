@@ -1013,7 +1013,10 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
   const rest = spec ? '' : actText(v, e).slice(verbLabel(v, e.verb).length).trim();
   return (
     <span class="line-logic" data-verb={e.verb}>
-      <select aria-label="Verb" value={inline && spec ? 'load_program' : e.verb} onChange={(ev) => set({ ...newAct(v, ev.currentTarget.value as Verb), ...(e.depth ? { depth: e.depth } : {}) })}>
+      <select aria-label="Verb" value={inline && spec ? 'load_program' : e.verb} onChange={(ev) => {
+          setCoding(false);
+          set({ ...newAct(v, ev.currentTarget.value as Verb), ...(e.depth ? { depth: e.depth } : {}) });
+        }}>
         {/* A verb with nothing to name yet (Fund with no open project) would make a line the
             engine refuses: offered, not pickable. (391: Load with an empty library names its
             placeholder, so it is pickable.) */}
@@ -1082,7 +1085,16 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
           ))}
         </select>
       )}
-      {code && spec && <CodeField e={e} set={set} />}
+      {/* 478: once its code is in, the line itself keeps the box; the row may show another line later. */}
+      {code && spec && (
+        <CodeField
+          e={e}
+          set={(x) => {
+            setCoding(false);
+            set(x);
+          }}
+        />
+      )}
       {/* A verb not on offer: the rest of the line as its text says it. */}
       {rest && <span class="muted">{rest}</span>}
       {spec?.tab && (
@@ -1118,7 +1130,7 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
             inputMode="text"
             size={4}
             aria-label="Amount"
-            placeholder={e.verb === 'pay_atlas' ? '100' : ''}
+            placeholder={e.verb === 'pay_atlas' ? '100' : e.verb === 'fund' ? 'max' : ''}
             title={
               spec.amount === 'up_to'
                 ? 'A whole number from 1'

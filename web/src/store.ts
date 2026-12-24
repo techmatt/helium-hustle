@@ -1501,6 +1501,7 @@ export function newGame(seed: string, scenario: Scenario | null, why = 'new game
   // The engine's own reading of the seed ("+5", " 5" -> "5"): the career id (a file
   // name) and the record carry that.
   seed = String((JSON.parse(state) as { seed: number | string }).seed ?? seed);
+  checkpointPick++; // a saved start still loading would replace this game (478)
   abortAutopilot();
   stopAutoplay(false);
   if (game) {

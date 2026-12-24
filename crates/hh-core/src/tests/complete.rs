@@ -85,6 +85,10 @@ fn each_kind_of_word_completes() {
         assert_eq!(tab_at(&r, &act2, typed, 0).as_deref(), Some(taken), "{typed:?}");
     }
     assert_eq!(complete(&r, &act2, "focus industry, ind", 0), None, "named already");
+    // 478: a name that starts with a number.
+    let mut late = g.clone();
+    late.career.unlocked.projects.insert("starting_science".into());
+    assert_eq!(tab_at(&r, &late, "fund 100 s", 0).as_deref(), Some("fund 100 starting science"));
     // A header line's variable counts below it; `else` only where one fits.
     assert_eq!(tab_at(&r, &g, "LOW = 3\n\nif energy < L", 2).as_deref(), Some("if energy < LOW"));
     assert_eq!(tab_at(&r, &g, "if credits > 5\n  2x sell cl", 1).as_deref(), Some("  2x sell cloud compute"));

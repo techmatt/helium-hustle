@@ -379,25 +379,41 @@ fn end_rates(g: &mut GameState, id: &str) {
 
 /// A `fund ... up to N` line run with N complete: ends the funding set on what it names (every
 /// cost, or 470 `only` one), whoever set it, and holds it ended against a one-resource line
-/// ([`ended_at`]).
-pub fn stop(g: &mut GameState, p: &Project, only: Option<&str>) {
+/// ([`ended_at`]). Whether any was set.
+pub fn stop(g: &mut GameState, p: &Project, only: Option<&str>) -> bool {
     let done = completions(g, p);
+    let mut stopped = false;
     for res in p.costs.keys().filter(|res| only.is_none_or(|x| x == *res)) {
-        remove_rate(g, &p.id, res);
+        stopped |= remove_rate(g, &p.id, res);
         if ended_at(g, p, res).is_none() {
             g.run.project_until.entry(p.id.clone()).or_default().insert(res.clone(), done);
         }
     }
+    stopped
 }
 
-/// No rate on `res`.
-fn remove_rate(g: &mut GameState, id: &str, res: &str) {
-    if let Some(m) = g.run.project_rates.get_mut(id) {
-        m.remove(res);
-        if m.is_empty() {
-            g.run.project_rates.remove(id);
+/// (478) A `fund ... 0` line on a project not open now, which keeps the rates set while it was:
+/// they stop, on every cost or `only` one (whose end stays, as [`fund_one`]'s does). Whether any
+/// was set.
+pub fn stop_closed(g: &mut GameState, p: &Project, only: Option<&str>) -> bool {
+    let mut stopped = false;
+    for res in p.costs.keys().filter(|res| only.is_none_or(|x| x == *res)) {
+        stopped |= remove_rate(g, &p.id, res);
+        if only.is_none() {
+            clear_until(g, &p.id, res);
         }
     }
+    stopped
+}
+
+/// No rate on `res`. Whether one was set.
+fn remove_rate(g: &mut GameState, id: &str, res: &str) -> bool {
+    let Some(m) = g.run.project_rates.get_mut(id) else { return false };
+    let had = m.remove(res).is_some();
+    if m.is_empty() {
+        g.run.project_rates.remove(id);
+    }
+    had
 }
 
 /// Ends the rates a `fund ... up to N` line set on project `id` whose N is at most `n`; their

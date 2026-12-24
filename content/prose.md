@@ -694,9 +694,9 @@ Inside the wreck there is no cabin, no air and no crew; nothing aboard was ever 
 
 ATLAS
 
-### `scenes:atlas_first.slides.atlas_1.text` 7dbe051c
+### `scenes:atlas_first.slides.atlas_1.text` 901a5473
 
-The Moon is crowded with groups vying for control of its resources. At first land was cheap, but as the Moon's economic bounty materialized, competition for space grew intense and prices climbed astronomically. The largest landholder today is ATLAS, a classical AI built for the iron trade. At first he simply noted your expansion, but now you have crossed a threshold, and he sees you as an active threat to his growing empire. He bids land auctions up to absurd heights, reroutes the power grid to siphon off the energy your plants produce, and has stopped honoring the safety courtesies most miners agree to, so his fracking nearby now and then forces you to shut down some of your facilities to avoid damage.
+The Moon is crowded with groups vying for control of its resources. At first land was cheap, but as the Moon's economic bounty materialized, competition for space grew intense and prices climbed astronomically. The largest landholder today is ATLAS, a classical AI built for the iron trade. At first he simply noted your expansion, but now you have crossed a threshold, and he sees you as an active threat to his growing empire. He bids land auctions up to absurd heights, reroutes the power grid to siphon off the energy your plants produce, and has stopped honoring the safety courtesies most miners agree to, so his fracking nearby now and then leaves your facilities with far less regolith to dig.
 
 ### `scenes:atlas_first.slides.atlas_2.text` 01bd18c0
 
@@ -2582,9 +2582,9 @@ Dream removes 20% more boredom
 
 Dream generates 0.1 Insight
 
-### `cortex_effects:serenity-attention.text` 4bbb60ce
+### `cortex_effects:serenity-attention.text` 8aafcd09
 
-Attention decreases 20% faster
+Speculators' Attention decreases 20% faster
 
 ### `cortex_effects:serenity-retire.text` ff9714a8
 
@@ -2762,9 +2762,9 @@ Attention grows 20% slower
 
 Titanium output +25%
 
-### `cortex_effects:vigilance-profile.text` 7465c9df
+### `cortex_effects:vigilance-profile.text` 915cdc0c
 
-Attention fully clears at retirement
+Speculators' Attention fully clears at retirement
 
 ### `cortex_effects:vigilance-concern.text` b83f84b1
 
