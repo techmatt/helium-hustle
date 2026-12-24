@@ -14,6 +14,30 @@ function speculatorsSeen(v: View): boolean {
   return v.markets.some((m) => m.speculators !== null);
 }
 
+/** The cargo chip and picker of a pad or the Mass Driver: the goods the engine allows now; a
+ * current good outside them stays shown. */
+function CargoPick({ v, good, pick }: { v: View; good: string | null; pick: (good: string | null) => void }) {
+  return (
+    <>
+      Cargo {good !== null && <ResChip v={v} id={good} />}{' '}
+      <select
+        value={good ?? ''}
+        onChange={(e) => {
+          const g = (e.target as HTMLSelectElement).value;
+          pick(g === '' ? null : g);
+        }}
+      >
+        <option value="">No cargo</option>
+        {(good !== null && !v.pad_goods.includes(good) ? [...v.pad_goods, good] : v.pad_goods).map((g) => (
+          <option key={g} value={g}>
+            {name(v, g)}
+          </option>
+        ))}
+      </select>
+    </>
+  );
+}
+
 export function LaunchPads({ s }: { s: Store }) {
   const v = s.view;
   const goods = v.loading_priority;
@@ -110,22 +134,7 @@ export function LaunchPads({ s }: { s: Store }) {
                     : undefined
                 )}
               >
-                Cargo {p.good !== null && <ResChip v={v} id={p.good} />}{' '}
-                <select
-                  value={p.good ?? ''}
-                  onChange={(e) => {
-                    const good = (e.target as HTMLSelectElement).value;
-                    act({ type: 'set_pad_good', pad: i, good: good === '' ? null : good });
-                  }}
-                >
-                  <option value="">No cargo</option>
-                  {/* The goods the engine allows now; a pad's current good outside them stays shown. */}
-                  {(p.good !== null && !v.pad_goods.includes(p.good) ? [...v.pad_goods, p.good] : v.pad_goods).map((g) => (
-                    <option key={g} value={g}>
-                      {name(v, g)}
-                    </option>
-                  ))}
-                </select>
+                <CargoPick v={v} good={p.good} pick={(good) => act({ type: 'set_pad_good', pad: i, good })} />
               </label>
               {/* Short of full, the cargo is rounded down: 99.96 must not read 100 / 100. */}
               <Bar
@@ -197,21 +206,7 @@ function MassDriver({ v }: { v: View }) {
             <span class={`pad-status${d.good === null || (full && !d.powered) ? ' neg' : ' muted'}`}>{label}</span>
           </div>
           <label>
-            Cargo {d.good !== null && <ResChip v={v} id={d.good} />}{' '}
-            <select
-              value={d.good ?? ''}
-              onChange={(e) => {
-                const good = (e.target as HTMLSelectElement).value;
-                act({ type: 'set_mass_driver_good', good: good === '' ? null : good });
-              }}
-            >
-              <option value="">No cargo</option>
-              {(d.good !== null && !v.pad_goods.includes(d.good) ? [...v.pad_goods, d.good] : v.pad_goods).map((g) => (
-                <option key={g} value={g}>
-                  {name(v, g)}
-                </option>
-              ))}
-            </select>
+            <CargoPick v={v} good={d.good} pick={(good) => act({ type: 'set_mass_driver_good', good })} />
           </label>
           <Bar frac={Number(d.cargo) / Number(d.capacity)} label={`${numBelow(d.cargo, d.capacity)} / ${num(d.capacity)}`} />
           <div class={`pad-fuel ${d.powered ? 'pos' : 'neg'}`}>

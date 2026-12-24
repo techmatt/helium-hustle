@@ -87,7 +87,8 @@ from that day), `CLIMBED` (the earner's flag that frees `research cheapest`) and
   library with the set, and the Talents library with each program's Cortex setup, named
   after the program (360).
 - **The new start (the default, 296)** grants every programming unlock the career lacks:
-  the three researches (`programming`, `program_logic`, `logic_if`, `metaprogramming`) and
+  the three researches' flags and program logic's (`programming`, `program_logic`, `logic_if`,
+  `metaprogramming`) and
   Artificial Cognition's permanent unlock (Introspect, the Cortex and its free point). The timeline project itself is not
   built. The report names what was granted. The hand loads the startup program into
   Program A for that first run, leaves one processor on it and the rest free as the game

@@ -4,21 +4,11 @@
 //! engine must take the same one. A block that ended early, or went round against the rule,
 //! puts the two on different lines.
 
-use super::support::{at, put_ok};
+use super::support::{at, put_ok, Rand};
 use super::{f, logic_open, open_meta, rules, set};
 use crate::modules::programs::locked;
 use crate::state::{Clause, Cmp, Condition, Entry, GameState, Join, Joined, LineOutcome as O, Op, Reading, Verb};
 use crate::Rules;
-
-/// A small generator (the tests' own: no game stream).
-struct Rand(u64);
-
-impl Rand {
-    fn below(&mut self, n: u64) -> u64 {
-        self.0 = self.0.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
-        (self.0 >> 33) % n
-    }
-}
 
 /// A line of the program by its number, and the blocks as a tree over those numbers.
 enum Node {

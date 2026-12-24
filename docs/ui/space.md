@@ -3,7 +3,7 @@
 Act 2's watch on the swarm and Earth's fleet (225; reworked in 241 and 250), and where each
 arrival wave is fought. Split from [battle.md](battle.md) (the battle model, its view and
 its integration). Rules: [rules/scouts.md](../rules/scouts.md),
-[rules/arrival.md](../rules/arrival.md); rulings: [rulings/battle.md](../rulings/battle.md),
+[rules/arrival.md](../rules/arrival.md); rulings: [rulings/ui-views.md](../rulings/ui-views.md),
 *The Space screen*.
 
 ## The field
@@ -40,7 +40,7 @@ day, what built it and its fill); Esc, a click outside or a second click closes 
 
 ## The cards
 
-**The cards** (250, Matt's gravitas ruling, [rulings/battle.md](../rulings/battle.md)): a
+**The cards** (250, Matt's gravitas ruling, [rulings/ui-views.md](../rulings/ui-views.md)): a
 column left of the field, each a big headline, one sentence and a **Breakdown** dropdown;
 Earth's blue, the Swarm's red. Top down (355: the countdown and alert level moved to the
 overlay): **Shipyard output** (output a

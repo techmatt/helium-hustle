@@ -315,10 +315,10 @@ export type Amount = { n: number } | 'all';
 export interface VerbView {
   verb: Verb;
   label: string;
-  /** Choices for the target slot (null: the verb takes none). */
-  /** (376) `unavailable`: unlocked earlier this career, not now (grayed, still choosable). */
-  /** (466) `up_to`: a project that can be built again, whose `fund` line takes `up to N`. */
-  /** (470) `costs`: a project's cost resources; its `fund` line may name one. */
+  /** Choices for the target slot (null: the verb takes none).
+   * (376) `unavailable`: unlocked earlier this career, not now (grayed, still choosable).
+   * (466) `up_to`: a project that can be built again, whose `fund` line takes `up to N`.
+   * (470) `costs`: a project's cost resources; its `fund` line may name one. */
   targets: { value: string; label: string; unavailable?: boolean; up_to?: boolean; costs?: string[] }[] | null;
   /** It takes a program tab. */
   tab: boolean;
@@ -377,8 +377,8 @@ export type Op =
 /** The program tab a line names: its slot (0-based) or (442) `this`, the tab the line runs in. */
 export type Tab = number | 'this';
 
-/** A program line: an instruction and its `depth` (absent: 0), one more than the `if`,
- * `else` or `while` whose body holds it (311: blocks nest); (328) `var`: the program
+/** A program line: an instruction and its `depth` (absent: 0), one more than the block
+ * line (`if`, `else if`, `else`, `while`, `until done`) whose body holds it (311: blocks nest); (328) `var`: the program
  * variable standing for its own number (a count, `up to`, a verb's amount). */
 export type Entry = Op & { depth?: number; var?: string | null };
 

@@ -202,11 +202,11 @@
         "literal": "3",
         "why": "display only: a source label's count grouped by thousands, \"1,106 launches\" (280, `grouped`, moved here from modifiers.rs in 345)"
       },
-      {"file": "crates/hh-core/src/modules/programs.rs", "literal": "3", "why": "359: `set speed`'s speeds, the speed buttons' (web speeds.ts; Matt's ruling, docs/rulings/game.md, Speed), not a tunable"},
+      {"file": "crates/hh-core/src/modules/programs.rs", "literal": "3", "why": "359: `set speed`'s speeds, the speed buttons' (GAME_SPEEDS; Matt's ruling, docs/rulings/game.md, Speed), not a tunable"},
       {"file": "crates/hh-core/src/modules/programs.rs", "literal": "6", "why": "359: the length of the speed buttons' list (GAME_SPEEDS)"},
-      {"file": "crates/hh-core/src/modules/programs.rs", "literal": "10", "why": "359: the fastest speed before Accelerated Scheduling, and one of the speed buttons' (web speeds.ts)"},
-      {"file": "crates/hh-core/src/modules/programs.rs", "literal": "50", "why": "359: one of the speed buttons' speeds (web speeds.ts)"},
-      {"file": "crates/hh-core/src/modules/programs.rs", "literal": "200", "why": "359: one of the speed buttons' speeds (web speeds.ts)"}
+      {"file": "crates/hh-core/src/modules/programs.rs", "literal": "10", "why": "359: the fastest speed before Accelerated Scheduling, and one of the speed buttons' (GAME_SPEEDS)"},
+      {"file": "crates/hh-core/src/modules/programs.rs", "literal": "50", "why": "359: one of the speed buttons' speeds (GAME_SPEEDS)"},
+      {"file": "crates/hh-core/src/modules/programs.rs", "literal": "200", "why": "359: one of the speed buttons' speeds (GAME_SPEEDS)"}
     ]
   }
 }

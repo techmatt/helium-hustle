@@ -88,7 +88,7 @@ open, says "Grows only from Focus, its own project and the Earth Tech you direct
   `description` and `parts`: no action, nothing recorded as seen, not cheated.
 - **Nav dot:** the tile shows the green dot (`dot-ready`) while a branch waits for a pick.
 
-**The Cortex** (268): its Axioms line adds "(N from Earth Tech)" while Earth Tech's Axiom nodes
+**The Cortex** (268): its Available Axioms add "(N held from Earth Tech)" while Earth Tech's Axiom nodes
 give some.
 
 ## Branch points

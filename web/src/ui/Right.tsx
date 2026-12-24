@@ -21,7 +21,7 @@ import {
   type Store,
 } from '../store';
 import { daysPerWake } from '../clock';
-import { PanelLine, ProgressBar, Quest, ResChip, Section, name, navShown } from './common';
+import { PanelLine, ProgressBar, Quest, ResChip, Section, name, navShown, numBelow } from './common';
 import { QuestPicture, questPicture } from './art';
 import { Horizon } from './icons';
 import { openPrograms } from './views';
@@ -85,7 +85,7 @@ function SideQuests({ v }: { v: View }) {
       {!unfolded && closest.progress && (
         <span class="side-fold-peek muted">
           {' '}
-          {closest.title}: {num(closest.progress.now)} / {num(closest.progress.target)}
+          {closest.title}: {numBelow(closest.progress.now, closest.progress.target)} / {num(closest.progress.target)}
         </span>
       )}
     </>

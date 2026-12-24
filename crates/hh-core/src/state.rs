@@ -549,7 +549,8 @@ pub struct Career {
     pub used_commands: BTreeSet<String>,
     pub seen_events: BTreeSet<String>,
     pub completed_quests: BTreeSet<String>,
-    /// Chain quests that have become active (their `on_start` applied once).
+    /// Chain quests that have become active. Nothing reads it (docs/rules-changes.md, *State
+    /// nothing reads*).
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub started_quests: BTreeSet<String>,
     /// (299) Chain quests completed silently by a later quest's skip (`events::skip_to`): their
@@ -594,7 +595,7 @@ pub struct Career {
     /// tab at every run's start. Kept across retirements and timelines; absent while none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub startup: Option<u32>,
-    /// Each adversary's Attention and entity count (attention.md, draft): kept
+    /// The speculators' Attention and count (attention.md, draft; ATLAS's state is `atlas`): kept
     /// across retirements, the Attention decaying through the gap.
     pub adversaries: BTreeMap<String, Adversary>,
     /// Ideology scores carried into the next run: a retirement keeps them,

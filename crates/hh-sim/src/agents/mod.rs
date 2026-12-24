@@ -337,9 +337,8 @@ pub const MEDIUM_KNOBS: &str = "simple_ships=1,simple_talents=1";
 /// What casual does not know to do (433): medium's, and plain-line programs only (`plain`),
 /// no speculator counters (no Arbitrage Engines, no Promote, neither Trade Promotion nor
 /// Speculator Analysis: `engines=0,promote=0`; Market Awareness, which reveals demand and
-/// also opens the Engine, every tier buys) and ATLAS's share left as the engine starts it
-/// (`appease=-1`).
-pub const CASUAL_KNOBS: &str = "simple_ships=1,simple_talents=1,plain=1,engines=0,promote=0,appease=-1";
+/// also opens the Engine, every tier buys).
+pub const CASUAL_KNOBS: &str = "simple_ships=1,simple_talents=1,plain=1,engines=0,promote=0";
 
 /// The medium tier (200, 221; by knowledge since 433): [`skilled`] less [`MEDIUM_KNOBS`], at
 /// skilled's looks.
@@ -347,8 +346,8 @@ pub fn medium(commit: Option<usize>) -> String {
     format!("{},{MEDIUM_KNOBS}", skilled(commit))
 }
 
-/// [`expert`] at medium's looks ([`MEDIUM_GAP`]): the hands-off read's player before
-/// `if` (221).
+/// [`expert`] at medium's looks ([`MEDIUM_GAP`]): the hands-off read's comparison row
+/// (`experiments/handsoff.json`'s `author`, held to it by a test).
 pub fn expert_medium(commit: Option<usize>) -> String {
     format!("{},min_gap={MEDIUM_GAP}", expert(commit))
 }
@@ -434,7 +433,8 @@ pub fn kind(player: &str) -> &str {
 /// Builds an agent from its spec (`[name=]kind[:key=value,...]`) for a game
 /// seed.
 ///
-/// Knob values are integers, but one: `handsoff`'s `loadout=<path>` plays
+/// Knob values are integers but for the author's `plan=` and `strat=`, the generalist's
+/// `talents=` and `handsoff`'s `loadout=<path>`, which plays
 /// another loadout file instead of the built-in one (from disk, or the farm's tree: a loadout
 /// sweep is one ladder of named variants, no rebuild; the path can't hold a
 /// `,`, the knob separator).
@@ -561,38 +561,6 @@ fn read_loadout(path: &str) -> Result<String, String> {
 /// open project wherever a player funds or counts its draw.
 pub fn fundable(p: &hh_core::view::ProjectView) -> bool {
     p.unlocked && (!p.completed || p.repeatable)
-}
-
-/// The goods shipped now: the active pads' and the Mass Driver's (310).
-pub fn shipped(v: &View) -> Vec<&str> {
-    let mut out: Vec<&str> = v.pads.iter().filter(|x| x.active).filter_map(|x| x.good.as_deref()).collect();
-    if let Some(g) = v.mass_driver.as_ref().and_then(|d| d.good.as_deref()) {
-        out.push(g);
-    }
-    out.sort_unstable();
-    out.dedup();
-    out
-}
-
-/// What one more Arbitrage Engine wins back a day, in credits (310, the generalist's;
-/// strategy. 317 tried it on the author: 238 engines over 12 careers read no better): the run's launch credits a day, shared evenly over the goods
-/// shipped, times the demand each good's pool takes that `drain` (an engine's drain over the
-/// days it is valued over) would give back (the suppression curve's drop), over the good's
-/// demand.
-pub fn engine_gain(v: &View, r: &Rules, drain: Fx) -> Fx {
-    let goods = shipped(v);
-    if goods.is_empty() || v.day == 0 {
-        return Fx::ZERO;
-    }
-    let supp = |n: Fx| if n <= Fx::ZERO { Fx::ZERO } else { hh_core::modules::demand::suppression(r, n) };
-    let per_good = v.run_stats.trade_credits / Fx::from_int(v.day as i64) / Fx::from_int(goods.len() as i64);
-    let mut g = Fx::ZERO;
-    for m in v.markets.iter().filter(|m| goods.contains(&m.good.as_str())) {
-        let n = m.speculators.unwrap_or(Fx::ZERO);
-        let d = m.demand.unwrap_or(Fx::ONE / Fx::from_int(2)).max(Fx::ONE / Fx::from_int(20));
-        g += per_good * (supp(n) - supp((n - drain).max(Fx::ZERO))) / d;
-    }
-    g
 }
 
 /// ATLAS's share of new Insight (477): `percent` of it goes to him until his price is met,

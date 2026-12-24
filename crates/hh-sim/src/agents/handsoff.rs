@@ -58,7 +58,7 @@ pub struct HandsOff {
 }
 
 impl HandsOff {
-    /// `file` is another loadout to play, as `(path, text)` (the native-only
+    /// `file` is another loadout to play, as `(path, text)` (the
     /// `loadout=<path>` knob, [`super::build`]); `None` plays [`LOADOUT`].
     pub fn new(k: &Knobs, file: Option<(&str, &str)>) -> Result<Self, String> {
         let (path, text) = file.unwrap_or(("configs/sim/handsoff_loadout.txt", LOADOUT));
@@ -76,8 +76,7 @@ impl HandsOff {
             }
         }
         // Its runs before `if` are the expert's at medium's looks, committed to the default
-        // axis (221: the medium tier is the generalist, but this loadout needs the Blueprint
-        // Archive the expert finishes in run 1). A knob given wins over these.
+        // axis. A knob given wins over these.
         let mut k = k.clone();
         let axis = super::SKILLED_AXIS;
         k.0.entry("min_gap".to_string()).or_insert(i64::from(super::MEDIUM_GAP));

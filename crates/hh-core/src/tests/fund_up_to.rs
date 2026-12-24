@@ -1,7 +1,7 @@
 //! (466) `fund <repeatable project> up to N` and a plain `fund` of one: when each is done, where
 //! its rate ends, and what the editors say (docs/rules/programs-fund.md, *Fund up to N*).
 
-use super::support::{at, put_ok};
+use super::support::{at, write};
 use super::{complete_chain_before, f, open_if, open_meta, outcomes, revealed, rules, set};
 use crate::content::content;
 use crate::modules::{events, programs, projects};
@@ -25,13 +25,6 @@ pub(super) fn game(r: &Rules) -> GameState {
         assert!(projects::unlocked(r, &g, content().project(p).unwrap()), "{p}");
     }
     g
-}
-
-/// Sets program 0 to `text`, every line of which must read.
-pub(super) fn write(r: &Rules, g: &mut GameState, text: &str) {
-    let p = parse(r, g, text);
-    assert!(p.lines.iter().all(|l| l.status != "red"), "{:?}", p.lines);
-    put_ok(r, g, p.entries);
 }
 
 /// A day with plenty of what the two projects cost.

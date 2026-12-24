@@ -1,4 +1,4 @@
-//! hh-core's tests. `golden_game` pins one fixed game (README, *Rules changes*).
+//! hh-core's tests. `golden_game` pins one fixed game (docs/rules-changes.md).
 //! One file per topic, each with a `//!` line saying what it covers. Tests that name
 //! content ids (quests, flags, research) and so move with a content change live
 //! mostly in `story.rs`, `arrival.rs`, `timeline.rs` and `ships.rs` (quests), `view.rs`
@@ -8,12 +8,13 @@
 //! - here: `baseline`, `baseline_with` (a param changed), `rules`, `revealed` (timeline 1
 //!   running), `later` (timeline 2), `with_tech` (Earth Tech upgrades reached), `th` (an
 //!   upgrade's row threshold), `reach_arrival`, `set_rank`, `complete_chain_before`,
-//!   `logic_open`, `open_if`, `f`, `set`, `outcomes`, `golden_session`, `script_game` and
+//!   `logic_open`, `all_lines_open`, `open_if`, `open_meta`, `f`, `set`, `outcomes`, `golden_session`, `script_game` and
 //!   `script_state` (one scripted game's states every 25 ticks, played once);
-//! - `support.rs`: `own` (paid copies), `program`, `put` (its result), `put_ok`, `at` and
+//! - `support.rs`: `own` (paid copies), `program`, `put` (its result), `put_ok`,
+//!   `lines` and `write` (from text that must read), `play_ready`, `at` and
 //!   `at_step` (where program 0 stands), the lines `build`, `when` (an `if`), `until`, `act` and
 //!   `act_this` (naming `this`), `buy`, `cheat`, `retire`, `nearly_paid` (a project one step
-//!   from done).
+//!   from done), `Rand` (the fuzz tests' generator).
 
 mod achievements;
 mod arrival;
@@ -177,11 +178,18 @@ pub(crate) fn baseline_with(edits: &[(&str, &str, serde_json::Value)]) -> Config
 }
 
 /// A new game with program logic open and Conditional Logic researched (its career flag);
-/// `open_meta` adds Metaprogramming.
+/// [`all_lines_open`] adds Metaprogramming.
 pub(crate) fn logic_open(r: &crate::Rules) -> crate::GameState {
     let mut g = r.new_game(1);
     g.career.flags.insert(crate::modules::programs::LOGIC_FLAG.into());
     open_if(&mut g);
+    g
+}
+
+/// [`logic_open`] with Metaprogramming's lines open too.
+pub(crate) fn all_lines_open(r: &crate::Rules) -> crate::GameState {
+    let mut g = logic_open(r);
+    open_meta(&mut g);
     g
 }
 
@@ -217,7 +225,7 @@ pub(crate) fn outcomes(g: &crate::GameState) -> Vec<Option<crate::state::LineOut
 
 // The golden constants: update all four together on a `RULES_REVISION` bump
 // with `python scripts/set_golden.py` (it also sets `GOLDEN_*` in
-// scripts/wasm-smoke.mjs); never type them (README, *Rules changes*).
+// scripts/wasm-smoke.mjs); never type them (docs/rules-changes.md).
 const GOLDEN_REVISION: u32 = 192;
 const GOLDEN_FINGERPRINT: &str = "c5656ba727df1ad8";
 const GOLDEN_CONTENT_HASH: &str = "45e447ce83ea864e";

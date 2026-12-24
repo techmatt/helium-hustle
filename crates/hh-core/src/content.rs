@@ -176,11 +176,6 @@ pub enum Requirement {
         building: String,
         count: u32,
     },
-    /// The quest is active or completed (`"type": "quest"` in content).
-    #[serde(rename = "quest")]
-    QuestReached {
-        quest: String,
-    },
     /// The quest is completed (in any run).
     QuestCompleted {
         quest: String,
@@ -189,7 +184,7 @@ pub enum Requirement {
     Research {
         research: String,
     },
-    /// A career flag is set.
+    /// The flag holds (`career::flag_set`).
     Flag {
         flag: String,
     },
@@ -206,9 +201,7 @@ impl Requirement {
             Requirement::None | Requirement::Flag { .. } => true,
             Requirement::Project { project } => c.project(project).is_some(),
             Requirement::Building { building, .. } => c.building(building).is_some(),
-            Requirement::QuestReached { quest: q } | Requirement::QuestCompleted { quest: q } => {
-                c.event(q).is_some_and(|e| e.is_chain())
-            }
+            Requirement::QuestCompleted { quest: q } => c.event(q).is_some_and(|e| e.is_chain()),
             Requirement::Research { research: x } => c.research_item(x).is_some(),
         }
     }
@@ -501,15 +494,8 @@ pub enum Visibility {
     EventSeen {
         event: String,
     },
-    BoredomAbove {
-        threshold: Fx,
-    },
     ResearchPurchased {
         research: String,
-    },
-    BuildingCount {
-        building: String,
-        count: u32,
     },
     /// Shipments over the career, this run included.
     ShipmentsCompleted {
@@ -526,10 +512,6 @@ pub enum Visibility {
     /// Earth Tech's).
     Flag {
         flag: String,
-    },
-    /// The panel is open this run (an event's `enable_nav_panel`, as the nav's `panel`).
-    PanelOpen {
-        panel: String,
     },
     /// The Earth Tech row (or picked part) `tech` is held this timeline (271: research Earth
     /// Tech opens).
@@ -553,14 +535,11 @@ impl Visibility {
         match self {
             Visibility::Always
             | Visibility::Never
-            | Visibility::BoredomAbove { .. }
             | Visibility::ShipmentsCompleted { .. }
-            | Visibility::Flag { .. }
-            | Visibility::PanelOpen { .. } => true,
+            | Visibility::Flag { .. } => true,
             Visibility::EventCompleted { event } | Visibility::EventSeen { event } => c.event(event).is_some(),
             Visibility::EarthTech { tech } => c.earth_tech_any(tech).is_some(),
             Visibility::ResearchPurchased { research: x } => c.research_item(x).is_some(),
-            Visibility::BuildingCount { building, .. } => c.building(building).is_some(),
             Visibility::QuestCompleted { quest: q } | Visibility::QuestActive { quest: q } => {
                 c.event(q).is_some_and(|e| e.is_chain())
             }
@@ -633,11 +612,6 @@ pub enum Condition {
         building: String,
         count: u32,
     },
-    /// Produced this run (before caps).
-    ResourceCumulative {
-        resource: String,
-        amount: Fx,
-    },
     /// Shipments this run.
     ShipmentCompleted {
         count: u32,
@@ -661,10 +635,6 @@ pub enum Condition {
         axis: String,
         rank: i64,
     },
-    /// Any project of the scope is completed.
-    ProjectCompletedAny {
-        scope: Scope,
-    },
     /// An event's `enable_project` enabled the project this run.
     ProjectEnabled {
         project: String,
@@ -676,17 +646,6 @@ pub enum Condition {
     /// The career flag is set.
     FlagSet {
         flag: String,
-    },
-    /// The one-off event has not fired this run (one earlier in file order
-    /// firing the same day counts: it fires first).
-    EventNotFired {
-        event: String,
-    },
-    DaysSurvived {
-        days: u64,
-    },
-    CreditsEarned {
-        amount: Fx,
     },
     /// The career's retirements (forced or chosen) reach `count`.
     Retirements {
@@ -736,9 +695,6 @@ pub enum Condition {
     /// The Earth tech is held now.
     EarthTech {
         tech: String,
-    },
-    TimelinesEnded {
-        count: u32,
     },
     /// The calendar (Act 2 on) has reached the year.
     CalendarYear {
@@ -852,7 +808,7 @@ pub struct Event {
     /// `story` events are the quest chain, in file order; `side` quests
     /// complete once a career beside it; `ongoing` fire once a run.
     pub category: String,
-    /// A side quest's beat id (`1.a` ... `1.d`); a chain quest's is derived from the
+    /// A side quest's beat id (`1.a`, `2.a` ...); a chain quest's is derived from the
     /// chain at load (`1.1` ..., `Content::number_chain`), never in the data.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub beat: Option<String>,
@@ -897,10 +853,6 @@ pub struct Event {
     /// the web client's `src/assets/quests/` (docs/rules/events-display.md).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub picture: Option<String>,
-    /// Applied once a career, the first time the quest becomes active
-    /// (only `grant` here).
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub on_start: Vec<Unlock>,
     /// Applied once a career, as the quest completes (only `grant` here): unlike
     /// `unlocks`, a new run doesn't re-apply it.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -1038,7 +990,7 @@ pub enum ProjectReward {
         amount: Fx,
     },
     /// One warship of type `ship` (a `configs/battle.json` row) joins the timeline's fleet
-    /// at completion (248, AEGIS): once, not rebuilt if lost.
+    /// at each completion (299; AEGIS, 248, completes once); a lost one isn't rebuilt.
     Ship {
         ship: String,
     },

@@ -206,9 +206,8 @@ impl Brain {
                 }
             }
             // What stands, not what is on hand: a full battery hid an energy shortfall.
-            let none = vec![Fx::ZERO; cx.st.len()];
-            let (rates, _) = cx.m.solve(&n, None);
-            let mut short = cx.m.shortest(&n, &none);
+            let rates = cx.m.solve(&n);
+            let mut short = cx.m.shortest(&n);
             // Energy for the steps too (the filler's, a step).
             let step_energy = cx.e.step_energy(&cx.m, &n).mul_int(cx.m.processors(&n));
             if short.is_none() && rates[cx.e.energy] < step_energy {

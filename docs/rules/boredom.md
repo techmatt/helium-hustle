@@ -48,7 +48,7 @@ Each tier also carries a `boredom_growth_mult` (367), so it slows every phase's 
 the day it is bought, not only the escalation (which most runs reach late or never).
 
 **Rate multiplier.** The product of, in this order (each `Fx` product rounded by the one rule
-in [README.md](README.md)):
+in [numbers.md](numbers.md#rounding)):
 
 1. the `boredom_growth_mult` modifier (the Abstract Theorems' tiers bought this run, the
    Cortex's talents and the Serenity + Logic theorem: [cortex.md](cortex.md));

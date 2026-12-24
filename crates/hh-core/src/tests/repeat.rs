@@ -3,7 +3,7 @@
 //! processor running on the program.
 
 use super::support::{at_step as at, build, own, put};
-use super::{f, logic_open, outcomes, rules, set};
+use super::{all_lines_open, f, outcomes, rules, set};
 use crate::modules::economy;
 use crate::state::{
     Amount, Clause, Cmp, Condition, Entry, GameState, LineOutcome as O, Op, Reading, Repeat, ResultKind as K, SetValue,
@@ -13,8 +13,7 @@ use crate::{Action, Fx, Rules};
 
 /// A game with program logic open and `n` processors, all on program A, with power to spare.
 fn game(r: &Rules, n: u32) -> GameState {
-    let mut g = logic_open(r);
-    super::open_meta(&mut g);
+    let mut g = all_lines_open(r);
     own(&mut g, "data_center", n);
     own(&mut g, "solar_panel", 10);
     set(&mut g, "energy", "100");

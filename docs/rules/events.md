@@ -39,8 +39,7 @@ complete-quest cheat completes the waiting quest). Each check:
 3. **A skip** (299, rare). If the active quest's condition doesn't hold but a later chain
    quest of the same act marked `skips_earlier` is not completed, its condition holds and,
    if its trigger is `fell`, any timeline has ended (its `after` quest aside; any other
-   trigger is not checked), every unfinished chain quest before it completes silently: started (its
-   `on_start`), latched, fired and its `on_complete` applied, so its rewards and unlocks are
+   trigger is not checked), every unfinished chain quest before it completes silently: latched, fired and its `on_complete` applied, so its rewards and unlocks are
    given, but with no log note, so no popup, scene or Events line (career `skipped_quests`;
    the view marks each `skipped`). The later quest then completes in play as in 2. Only
    goals no ordinary earlier play meets carry the mark: 2.5 First Encounter (wave 1 beaten)
@@ -53,9 +52,7 @@ latched (cumulative He-3, shipments, science made) starts over after a retiremen
 scenario may name only its last completed quest: `events::fill_chain`, at its start, completes
 every chain quest before that one.
 
-**Quest start.** The first time a chain quest becomes active in the career (as the check
-reaches it), its `on_start` grants are added to the run's stock, once: a retirement doesn't
-repeat them (career `started_quests`); no quest has one now. **Quest completion:** a
+**Quest completion:** a
 quest's `on_complete` grants are added as it completes, once a career (unlike its `unlocks`,
 a new run doesn't re-apply them; a scenario's starting quests don't: its resources are its
 file's). 1.1 First Light's 20 Propellant, the first launch's, is one; 2.d A Ship of Your
@@ -88,7 +85,7 @@ completed earlier in the same check can fire that same day.
 | `enable_project` | a project whose unlock is `project_enabled` may be funded this run ([projects.md](projects.md)) |
 | `set_flag` | sets a career flag |
 | `grant` (`resource`, `amount`) | adds the amount to this run's stock; re-applied at each run start (below), a starting bonus from then on |
-| `modifier` (`key`, `value`) | nothing when fired: while the quest counts as completed (for good: completions outlive every reset), the modifier key is multiplied by `value` ([README.md](README.md), *Modifiers*). A side quest's permanent reward |
+| `modifier` (`key`, `value`) | nothing when fired: while the quest counts as completed (for good: completions outlive every reset), the modifier key is multiplied by `value` ([modifiers.md](modifiers.md)). A side quest's permanent reward |
 | `talent_points` (`count`) | (299) nothing when fired: while the quest counts as completed (for good), `count` more talent points ([cortex.md](cortex.md)); 2.c Know Thyself's one |
 
 **Run start.** Every event the career has seen (quests and one-offs alike) re-applies its

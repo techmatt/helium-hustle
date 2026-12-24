@@ -680,7 +680,7 @@ fn dump(r: &Rules, config: &Value) -> Dump {
         cards.push(card("commands", &x.id, &x.name, &x.description, command_rows(x), &data));
     }
     for e in &c.events {
-        let mut rows: Vec<Row> = e.on_start.iter().chain(&e.unlocks).chain(&e.on_complete).map(unlock).collect();
+        let mut rows: Vec<Row> = e.unlocks.iter().chain(&e.on_complete).map(unlock).collect();
         if !e.is_one_off() {
             rows.extend(crate::gates::opened(c, &e.id).into_iter().map(|l| row(l, "opens")));
         }
@@ -709,14 +709,7 @@ fn dump(r: &Rules, config: &Value) -> Dump {
         if text.is_empty() && rows.iter().all(|r| r.op == "flag" || r.op == "opens") {
             continue;
         }
-        cards.push(card(
-            "events",
-            &e.id,
-            &e.title,
-            &text.join(" "),
-            rows,
-            &(&e.on_start, &e.unlocks, &e.on_complete, &e.condition),
-        ));
+        cards.push(card("events", &e.id, &e.title, &text.join(" "), rows, &(&e.unlocks, &e.on_complete, &e.condition)));
     }
     for a in &c.achievements {
         cards.push(card("achievements", &a.id, &a.name, &a.description, Vec::new(), &a.condition));

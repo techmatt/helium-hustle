@@ -139,8 +139,8 @@ mod tests {
 
     #[test]
     fn the_loadout_files_parse() {
-        // The hands-off loadout and 060's write-up loadouts (README, *Rules
-        // changes*: a grammar change converts them).
+        // The hands-off loadout and 060's write-up loadouts (docs/rules-changes.md:
+        // a changed line form edits them).
         let root = "../..";
         let mut files = vec![format!("{root}/configs/sim/handsoff_loadout.txt")];
         for f in ["L1_compute_floor", "L2_short_chain", "L3_one_tab", "L4_two_tabs", "L5_dream_tab"] {

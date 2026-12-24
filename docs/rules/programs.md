@@ -11,7 +11,7 @@ line) and a number of assigned processors. A new run gives every program an empt
 and puts `start_processors` on the first (436); the rest start free.
 
 **Processors.** All programs together may hold at most the processors the *active* Data
-Centers grant (1 each, paid or not) plus the Cortex's `processors_add`. When that drops (a Data Center sold or set inactive),
+Centers grant (1 each, a Cryo Data Center 3, paid or not) plus the Cortex's `processors_add`. When that drops (a Data Center sold or set inactive),
 assignments are cut from the last program first. A processor gained mid-run (a new Data
 Center) starts unassigned. Each day at most the processors resource (economy.md: 1 per
 *working*, upkeep-paid Data Center) runs: when fewer work than are assigned, the shortfall
@@ -89,7 +89,7 @@ from the start, whatever else it waits for:
   number and Timeline (`Reading::meta`), any `%` on a reading, and the startup program.
   Reason: "requires Metaprogramming".
 
-The view's `if_open` says whether it is open.
+The view's `if_open` says whether Conditional Logic is open.
 
 **Running** (each day; 430, Matt: processors repeat, they never make a program read
 faster, so one line is lit a day and a pass can only end at a day's end). Programs in order;

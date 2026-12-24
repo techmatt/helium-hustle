@@ -128,17 +128,19 @@ pub fn maker(res: &str) -> &'static str {
     building(|b| b.produces.get(res).is_some_and(|x| *x > Fx::ZERO)).unwrap_or("")
 }
 
+/// The research `r` names, if research is what it asks for.
+fn research_named(r: &'static Requirement) -> Option<&'static str> {
+    match r {
+        Requirement::Research { research } => Some(research.as_str()),
+        _ => None,
+    }
+}
+
 /// The research the Earth Tech maker (the building that makes Earth Tech points, today's
 /// Proving Grounds) requires: its charter (248); "" when it needs none.
 pub fn earth_tech_charter() -> &'static str {
     let maker = maker(hh_core::modules::earth_tech::EARTH_TECH_POINTS);
-    content()
-        .building(maker)
-        .and_then(|b| match &b.requires {
-            Requirement::Research { research } => Some(research.as_str()),
-            _ => None,
-        })
-        .unwrap_or("")
+    content().building(maker).and_then(|b| research_named(&b.requires)).unwrap_or("")
 }
 
 /// The command that is an axis's boredom tool: tagged with the axis, and it dreams or
@@ -176,33 +178,20 @@ pub fn tool_buildings() -> Vec<&'static str> {
 /// The research that opens an axis's boredom tool (its command's, else its building's).
 pub fn tool_research(axis: &str) -> Option<&'static str> {
     let c = content();
-    let of = |r: &'static Requirement| {
-        if let Requirement::Research { research } = r {
-            Some(research.as_str())
-        } else {
-            None
-        }
-    };
     match tool_command(axis).and_then(|id| c.command(id)) {
-        Some(cmd) => of(&cmd.requires),
-        None => tool_building(axis).and_then(|id| c.building(id)).and_then(|b| of(&b.requires)),
+        Some(cmd) => research_named(&cmd.requires),
+        None => tool_building(axis).and_then(|id| c.building(id)).and_then(|b| research_named(&b.requires)),
     }
 }
 
 /// The research a command asks for, if it asks for one.
 pub fn research_of(command_id: &str) -> Option<&'static str> {
-    match content().command(command_id).map(|c| &c.requires) {
-        Some(Requirement::Research { research }) => Some(research.as_str()),
-        _ => None,
-    }
+    content().command(command_id).and_then(|c| research_named(&c.requires))
 }
 
 /// The research a building requires, if it is research (310: the Arbitrage Engine's).
 pub fn research_of_building(building_id: &str) -> Option<&'static str> {
-    match content().building(building_id).map(|b| &b.requires) {
-        Some(Requirement::Research { research }) => Some(research.as_str()),
-        _ => None,
-    }
+    content().building(building_id).and_then(|b| research_named(&b.requires))
 }
 
 /// The research that softens how much speculators weaken Promote (310: Speculator

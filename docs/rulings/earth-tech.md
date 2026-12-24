@@ -91,8 +91,8 @@ Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md); the rows as built: 
   judged by how it feels in play. Shown on the Timeline records and the Focus tile.
 - **Design doc cleanup (Matt, 2026-12-04; 236's audit, unbuilt parts marked).** Earth Tech
   has three sources: **Passive**, Earth's own progress, even across all tracks; **Focus**, a
-  share of passive the player redirects (Earth Tech control; since 246 from the Earth Tech
-  record and 0.25% per positive rank, below), to the checked tracks (nothing checked: nothing
+  share of passive the player redirects (Earth Tech control,
+  above), to the checked tracks (nothing checked: nothing
   redirected, 220's default); **Active**, all the player sends (the
   funnel, the Proving Grounds, Experiment Lab runs (unbuilt)), even across the checked
   tracks, one checkbox a track, and multiplied by Rationalist standing, as Focus is since 448 (220's mock value, 1 + 2.5% per positive rank, a placeholder). The pick holds for the timeline.

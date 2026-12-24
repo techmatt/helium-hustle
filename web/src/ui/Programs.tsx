@@ -12,7 +12,7 @@ import { engine } from '../engine';
 import { storageGet, storageSet } from '../save';
 import { PROGRAMS_MODE_KEY as MODE_KEY } from '../storageKeys';
 import { runKey } from '../freshKeys';
-import { act, parseProgramText, store, type Store } from '../store';
+import { act, held as clockHeld, parseProgramText, store, type Store } from '../store';
 import { navShown } from './common';
 import { HandsOffMarker } from './Story';
 import { InstructionPanel } from './Instructions';
@@ -128,7 +128,7 @@ function BlockEditor({ s, program, setProgram, bar, panel }: { s: Store; program
     // typing field keeps its own undo, and a page over the view takes the key, as Ctrl+S's.
     const onUndo = (ev: KeyboardEvent) => {
       if (!isUndoKey(ev) || ev.defaultPrevented || (ev.target as HTMLElement | null)?.closest?.('input, textarea, select')) return;
-      if (store.summary || store.fall || store.storyPages.length > 0) return;
+      if (clockHeld()) return;
       const { at: prog } = keys.current;
       if (store.view.programs[prog]?.undo_clear == null) return;
       ev.preventDefault();

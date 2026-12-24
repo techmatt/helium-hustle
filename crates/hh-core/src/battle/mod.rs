@@ -212,8 +212,7 @@ pub struct BattleStart {
 }
 
 impl BattleStart {
-    /// A start outside the game (`hh-sim battle`, the odds, tests; the name is from the
-    /// page's space battle mock, gone since 372): every ship whole, the swarm
+    /// A start outside the game (`hh-sim battle`, the odds, tests): every ship whole, the swarm
     /// at strength 1, every wave in turn, no intel extras. The game's own start
     /// (`arrival`) sets every field itself; others override fields with `..`.
     pub fn mock(ships: Vec<String>, combat_strength: Fx, seed: u64) -> Self {

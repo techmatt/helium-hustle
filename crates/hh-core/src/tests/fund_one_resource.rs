@@ -2,8 +2,8 @@
 //! sits beside an `up to N` line, and what the editors say (docs/rules/programs-fund.md, *Fund
 //! one resource*).
 
-use super::fund_up_to::{built, day, game, nearly, rated, write, PICKET};
-use super::support::at;
+use super::fund_up_to::{built, day, game, nearly, rated, PICKET};
+use super::support::{at, write};
 use super::{f, outcomes, rules, set, set_rank};
 use crate::content::content;
 use crate::modules::{programs, projects};

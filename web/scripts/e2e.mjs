@@ -32,8 +32,9 @@
 //      green; the status bar's unmarked), Resources' two groups, an affordable card's tinted
 //      header and the Land row's green, scenario pad_loading's full pad short on fuel
 //      then Ready (green Launch, border, nav dot), a boredom beat that leaves the main
-//      quest pinned and counts unread in a folded Story until it is open and on screen
-//      for a second, and phase 3 superseding it in Story. Shots read-*.png, parked-*.png.
+//      quest pinned and counts unread in a folded Events until it is open and on screen
+//      for a second, and no boredom phase popup (309), Burnout alone. Shots read-*.png,
+//      parked-*.png.
 //   4. The theme: light by default; the Menu's Settings and debug toggles switch it with no
 //      element moving, and a reload keeps it.
 //   7. (Run before 5.) The program text editor, from scenario everything: a pasted
@@ -59,9 +60,9 @@
 //  11. (Run before 5.) Story and Achievements: a new game played by the debug autopilot's
 //      quest steps to Friends in High Places (`qa_voice`; it never buys Programming: the program shows, the Programs tile doesn't); Story shows the Act 1 band, every finished beat
 //      lit, the active one glowing with its task, one "???" below and no achievements; a lit beat's click expands it (Reward line) and its Replay replays its modal; the
-//      Achievements tile shows the rule and no rows in Act 1, and from 2.1's checkpoint row 1
-//      of six and the hands-off marker (321). Shots story-qa_voice.png, achievements.png,
-//      achievements-act2.png.
+//      Achievements tile is absent in Act 1 (337), and from 2.1's checkpoint shows row 1
+//      of six and the hands-off marker (321). Shots story-qa_voice.png, achievements-act2.png,
+//      side-quest-popup.png.
 // Any uncaught page error fails the run.
 //   HH_URL      the page, required: a `vite preview` of a static build (TESTING.md)
 //   HH_BROWSER  a browser off the usual paths
@@ -91,7 +92,7 @@ const SECTIONS = [
   [2, everyPanel],
   [3, speedsAndSaves],
   // ---- 6. program instructions (before 5): if, build, buy land ----
-  [6, () => programLogic(grant)],
+  [6, programLogic],
   // ---- 7. the program text editor (before 5) ----
   [7, textEditor],
   // ---- 8. else (before 5): an if/else from the text editor ----
@@ -123,6 +124,8 @@ const load = async (u = url) => {
   await loadPage(u);
   if (storyAuto) await autoStory();
 };
+/** The text editor's status line. */
+const editorStatus = () => evaluate(`document.querySelector('[data-testid="text-editor-status"]').textContent`);
 const noticeText = () => evaluate(`document.getElementById('notice')?.textContent ?? ''`);
 const enabled = (sel) => evaluate(`(() => { const b = document.querySelector(${q(sel)}); return !!b && !b.disabled; })()`);
 const navVisible = (id) => exists(`.nav-tile[data-nav="${id}"]`);
@@ -462,7 +465,7 @@ async function playOpening() {
  * 297): the instructions unlock after a day, a program of the shape `if` / `build` / `buy land` / `if` is
  * written through the editor, shows live values and builds unattended; verb lines;
  * a done line costs its step and a false `if` takes one and jumps its body. Shot `program-logic.png`. */
-async function programLogic(grant) {
+async function programLogic() {
   await setCheats(false);
   await speed(0);
   // Programming alone; late_unlocks owns Conditional Logic, which opens these lines itself (452).
@@ -573,7 +576,7 @@ async function programLogic(grant) {
   await pick(`${line(6)} select[aria-label="Building"]`, 'Storage Depot');
   await pick(`${line(6)} input[aria-label="Up to"]`, '1');
   await indent(6);
-  const shape = await evaluate(`[...document.querySelectorAll('.lines li')].map((l) => l.dataset.op + (l.classList.contains('indented') ? '>' : '')).join(' ')`);
+  const shape = await shapeOf();
   check(shape === 'build if build> if buy_land> if build>', `the program as written: ${shape}`);
   const ids = await evaluate(`document.querySelector('.lines').textContent`);
   check(!/[a-z]_[a-z]/.test(ids), 'lines show display names, never ids');
@@ -620,7 +623,7 @@ async function programLogic(grant) {
   // Removing an `if` leaves its body at the top level, not in the block above.
   await click(`${line(3)} button[data-tip="Remove"]`);
   await sleep(60);
-  const left = await evaluate(`[...document.querySelectorAll('.lines li')].map((l) => l.dataset.op + (l.classList.contains('indented') ? '>' : '')).join(' ')`);
+  const left = await shapeOf();
   check(left === 'build if build> buy_land if build>',`removing an if un-indents its body: ${left}`);
   await shot('program-logic-built');
 
@@ -646,7 +649,7 @@ async function programLogic(grant) {
   await pick(`${line(3)} select[aria-label="Target"]`, 'Smelter');
   await pick(`${line(3)} input[aria-label="Amount"]`, 'all');
   await indent(3);
-  const verbShape = await evaluate(`[...document.querySelectorAll('.lines li')].map((l) => l.dataset.op + (l.classList.contains('indented') ? '>' : '')).join(' ')`);
+  const verbShape = await shapeOf();
   check(verbShape === 'if act> if act>', `verb lines as written: ${verbShape}`);
   const verbText = await evaluate(`[...document.querySelectorAll('.lines li')].map((l) => l.dataset.tip.split('. ')[0]).join(' | ')`);
   check(/If Credits > -1/.test(verbText) && /Run Smelter 0/.test(verbText) && /If Free processors > -1/.test(verbText) && /Run Smelter all/.test(verbText), `verb lines read as text: ${verbText}`);
@@ -769,12 +772,12 @@ async function textEditor() {
   check(locked?.status === 'amber' && /requires Fuel Cell Array/.test(locked.note), `a locked building is amber with its reason: ${JSON.stringify(locked)}`);
   check(g0.filter((l) => l.status === 'red' || l.status === 'amber').length === 2 && lineOf(g0, "# 060's L4, Program 1: build, and seat processors as Data Centers add them")?.status === 'note',
     `only those two flagged, the # line a note: ${g0.map((l) => l.status).join(' ')}`);
-  check(/1 line unparsed, 1 locked/.test(await evaluate(`document.querySelector('[data-testid="text-editor-status"]').textContent`)), 'the status line counts them');
+  check(/1 line unparsed, 1 locked/.test(await editorStatus()), 'the status line counts them');
   // 391: paused, the draft applies itself once typing stops; the button reads "Applied".
   const applyButton = () => evaluate(`document.querySelector('[data-testid="text-editor-apply"]').textContent`);
   await sleep(300);
   await checkAct(!(await enabled('[data-testid="text-editor-apply"]')) && (await applyButton()) === 'Applied', 'paused, the draft applies itself; the button reads Applied');
-  check(/Saved/.test(await evaluate(`document.querySelector('[data-testid="text-editor-status"]').textContent`)), 'and the status says Saved');
+  check(/Saved/.test(await editorStatus()), 'and the status says Saved');
   const applied = await area();
   // Days run: the gutter lights by each line's outcome, and an if counts its days true.
   await speed(10);
@@ -795,16 +798,16 @@ async function textEditor() {
   await speed(1);
   await paste(`${applied}\n2x idle`);
   await sleep(400);
-  const waiting = await evaluate(`document.querySelector('[data-testid="text-editor-status"]').textContent`);
+  const waiting = await editorStatus();
   check((await enabled('[data-testid="text-editor-apply"]')) && (await applyButton()) === 'Apply' && /Unsaved/.test(waiting), `running, the edit waits: ${waiting}`);
   await speed(3);
   await sleep(200);
-  const after3x = await evaluate(`document.querySelector('[data-testid="text-editor-status"]').textContent`);
+  const after3x = await editorStatus();
   check(!(await enabled('[data-testid="text-editor-apply"]')) && /Saved/.test(after3x), `clicking 3x applies it: ${after3x}`);
   await paste(applied);
   await speed(0);
   await sleep(200);
-  check(/Saved/.test(await evaluate(`document.querySelector('[data-testid="text-editor-status"]').textContent`)) && (await programLines()) > 0, 'pausing applies the restored text');
+  check(/Saved/.test(await editorStatus()) && (await programLines()) > 0, 'pausing applies the restored text');
   await shot('text-editor');
   await click('.nav-tile[data-nav="programs"]');
   await sleep(100);
@@ -847,11 +850,11 @@ async function textEditor() {
   const over = g2.filter((l) => l.status === 'red');
   // 391: paused, the paste auto-applies and is refused: the status says so, Apply offered again.
   await sleep(200);
-  check(over.length === 2 && over.every((l) => /at most 128 lines/.test(l.note)) && /^Not applied/.test(await evaluate(`document.querySelector('[data-testid="text-editor-status"]').textContent`)) && (await enabled('[data-testid="text-editor-apply"]')),
+  check(over.length === 2 && over.every((l) => /at most 128 lines/.test(l.note)) && /^Not applied/.test(await editorStatus()) && (await enabled('[data-testid="text-editor-apply"]')),
     `130 lines: the 2 past the limit are red, "${over[0]?.note}"; the auto-apply refused, Apply offered`);
   await click('[data-testid="text-editor-apply"]');
   await sleep(200);
-  const refused = await evaluate(`document.querySelector('[data-testid="text-editor-status"]').textContent`);
+  const refused = await editorStatus();
   check(/^Not applied/.test(refused), `Apply refuses them: ${refused}`);
   await click('.nav-tile[data-nav="programs"]');
   await sleep(200);
@@ -941,7 +944,7 @@ async function programElse() {
 }
 
 /** Section 9 (before 5): the text editor's All instructions panel. On a new game (a fresh
- * career) it lists only what can be used now: Commands and a `#`, nothing locked. Then in
+ * career) it lists only what can be used now: Commands, `breakpoint` and a `#`, nothing locked. Then in
  * scenario everything (`if` open) clicking `if ... > 0` then a command writes an `if` with
  * its body, the caret on it; `else` is offered only below an `if` or its body; hovering a
  * command or a building shows its card; it Applies cleanly, the block view shows the same
@@ -952,6 +955,10 @@ async function instructionPanel() {
     await evaluate(`document.querySelector(${q(sel)}).dispatchEvent(new MouseEvent('mouseenter'))`);
     await sleep(150);
     return evaluate(`document.querySelector('[data-testid="instruction-card"]')?.dataset.card ?? null`);
+  };
+  const filter = async (s) => {
+    await evaluate(`(() => { const f = document.querySelector('[data-testid="instructions-filter"]'); f.value = ${q(s)}; f.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+    await sleep(200);
   };
   const build = async () => {
     await click('.prog-tabs button[data-program="0"]');
@@ -966,12 +973,10 @@ async function instructionPanel() {
     const builds = await evaluate(`[...document.querySelectorAll('[data-group="Build"] .ins-item')].map((b) => b.dataset.shape + '=' + b.dataset.instruction)`);
     check(builds.length === 2 && /^build <building> \[up to N\]=build .+$/.test(builds[0]), `build shapes: ${builds.join(' | ')}`);
     // The filter finds things by name, filled in.
-    await evaluate(`(() => { const f = document.querySelector('[data-testid="instructions-filter"]'); f.value = 'solar'; f.dispatchEvent(new Event('input', { bubbles: true })); })()`);
-    await sleep(200);
+    await filter('solar');
     const found = (await entries('[data-testid="instructions"] .ins-item')).map((x) => x.text);
     check(found.includes('build solar panel'), `filter "solar": ${found.join(' | ')}`);
-    await evaluate(`(() => { const f = document.querySelector('[data-testid="instructions-filter"]'); f.value = ''; f.dispatchEvent(new Event('input', { bubbles: true })); })()`);
-    await sleep(200);
+    await filter('');
     check(!(await exists('[data-instruction="else"]')), 'no else in an empty program');
     await click('[data-group="Control flow"] [data-instruction^="if "]');
     await sleep(300);
@@ -985,11 +990,9 @@ async function instructionPanel() {
     const cmdCard = await hover(`[data-group="Commands"] [data-instruction=${q(cmd.text)}]`);
     // 420: a shape shows its verb's own card; a filter match, filled in, the building's.
     const shapeCard = await hover('[data-group="Build"] .ins-item');
-    await evaluate(`(() => { const f = document.querySelector('[data-testid="instructions-filter"]'); f.value = 'solar'; f.dispatchEvent(new Event('input', { bubbles: true })); })()`);
-    await sleep(200);
+    await filter('solar');
     const bldCard = await hover('[data-instruction="build solar panel"]');
-    await evaluate(`(() => { const f = document.querySelector('[data-testid="instructions-filter"]'); f.value = ''; f.dispatchEvent(new Event('input', { bubbles: true })); })()`);
-    await sleep(200);
+    await filter('');
     check(/^command:/.test(cmdCard ?? '') && shapeCard === 'help:build' && /^building:/.test(bldCard ?? ''), `hovers show the cards: ${cmdCard}, ${shapeCard}, ${bldCard}`);
     await hover('[data-group="Build"] .ins-item');
     // 334: the note and card sit beside the list, never over it.
@@ -1039,7 +1042,7 @@ async function instructionPanel() {
   await click('[data-testid="text-editor-apply"]');
   await sleep(300);
   const status = await evaluate(`[...document.querySelectorAll('.te-gutter [data-line-status]')].map((d) => d.dataset.lineStatus)`);
-  const saved = await evaluate(`document.querySelector('[data-testid="text-editor-status"]').textContent`);
+  const saved = await editorStatus();
   check(/Saved/.test(saved) && !status.includes('red') && !status.includes('amber'), `it applies cleanly: ${saved} (${status.join(' ')})`);
   await click('.nav-tile[data-nav="programs"]');
   await sleep(100);
@@ -1137,10 +1140,10 @@ async function numberBox(rows) {
  * lit with its picture's thumbnail, the active beat glowing with its task, one "???" below
  * it and no achievements or event texts; a finished beat's click expands it to its story
  * and its Reward line, and its Replay button replays its story modal.
- * The Achievements tile shows the rule and no rows (321: earned from Act 2). Then from 2.1's
+ * No Achievements tile in Act 1 (337). Then from 2.1's
  * checkpoint (Act 2): row 1 of six with the hands-off marker, and 2.a Full Cluster's completion
- * popup shows its picture. Shots story-qa_voice.png, achievements.png, achievements-act2.png,
- * side-quest-banner.png. */
+ * popup shows its picture. Shots story-qa_voice.png, achievements-act2.png,
+ * side-quest-popup.png. */
 async function storyView() {
   await debugMenu();
   await speed(0);
@@ -1209,7 +1212,7 @@ async function storyView() {
   })()`);
   check(st.bands.length === 1 && /Act 1/.test(st.bands[0]) && /First Light/.test(st.bands[0]), `Story opens with the Act 1 band alone: ${JSON.stringify(st.bands)}`);
   check(st.bandArt.every(Boolean), `the act band is painted: ${JSON.stringify(st.bandArt)}`);
-  const chain = content('events.json').filter((e) => e.category === 'story').map((e) => e.id);
+  const chain = storyQuests().map((e) => e.id);
   // Every Act 1 quest has its picture: each finished beat's thumbnail, the active beat's,
   // and the active quest's at the right panel's foot (the horizon only for one without).
   const pictureOf = Object.fromEntries(content('events.json').map((e) => [e.id, e.picture ?? '']));
@@ -1227,15 +1230,15 @@ async function storyView() {
   // A finished beat's click expands it (108: whole story, Goal and Reward lines in the UI
   // font); its Replay button replays its story modal (pages read by hand, not auto-clicked).
   await evaluate(`window.__autoStory?.disconnect(); window.__autoStory = undefined`);
-  await click('[data-testid="story-beat-done"][data-beat="qfirst_shipment"] [data-testid="story-beat-toggle"]', 'expand 1.2');
-  const open12 = await evaluate(`(() => {
+  await click('[data-testid="story-beat-done"][data-beat="qfirst_shipment"] [data-testid="story-beat-toggle"]', 'expand qfirst_shipment');
+  const opened = await evaluate(`(() => {
     const c = document.querySelector('[data-testid="story-beat-done"][data-beat="qfirst_shipment"]');
     const m = c.querySelector('[data-testid="story-card-body"] .mechanics');
     return { reward: m?.querySelector('.mech-reward')?.textContent ?? '', font: m ? getComputedStyle(m).fontFamily : '' };
   })()`);
-  // 1.2 grants nothing, so it has no Reward line (111: rewards list only real grants).
-  check(open12.reward === '' && !!open12.font && !/Mono|monospace/i.test(open12.font), `expanded 1.2 shows no reward line ("${open12.reward}") in ${open12.font.slice(0, 20)}`);
-  await click('[data-testid="story-beat-done"][data-beat="qfirst_shipment"] [data-testid="story-replay"]', 'replay 1.2');
+  // It grants nothing, so it has no Reward line (111: rewards list only real grants).
+  check(opened.reward === '' && !!opened.font && !/Mono|monospace/i.test(opened.font), `expanded qfirst_shipment shows no reward line ("${opened.reward}") in ${opened.font.slice(0, 20)}`);
+  await click('[data-testid="story-beat-done"][data-beat="qfirst_shipment"] [data-testid="story-replay"]', 'replay qfirst_shipment');
   const pages = await readStory();
   // Its intro (story, ending on its goal), then its completion (139).
   check(
@@ -1246,7 +1249,7 @@ async function storyView() {
   // Achievements (337, Matt): no tile in Act 1, where none can be earned; it appears at
   // Act 2's start (checked from 2.1's checkpoint below).
   check(!(await navVisible('achievements')), 'no Achievements nav tile in Act 1');
-  // A side quest has no modal: its completion banner carries its picture. Full Cluster
+  // A side quest's completion popup carries its picture. Full Cluster
   // (2.a, Act 2's since 288) opens with Act 2: from 2.1's checkpoint (toAct2), Complete all
   // research finishes it (12 research in one run).
   await evaluate(`window.__autoStory?.disconnect(); window.__autoStory = undefined`);
@@ -1411,9 +1414,9 @@ async function partialDay() {
   await shot('program-partial-day');
 }
 
-/** Section 5, from scenario at_cap (paused, cheats on; `grant` from section 2). Shots
+/** Section 5, from scenario at_cap (paused, cheats on). Shots
  * `read-*.png`. Leaves a notice up (the replay check's) for section 4. */
-async function readability(grant) {
+async function readability() {
   // Income at cap: Energy at 100 / 100 under 20 Solar Panels still shows its surplus.
   const capped = await evaluate(`document.querySelector('tr[data-res="energy"] [data-capped]')?.textContent ?? ''`);
   check(/^\+[\d.]+ cap$/.test(capped), `a capped resource shows its positive rate: "${capped}"`);
@@ -1673,7 +1676,7 @@ async function freshGame() {
   await shot('run1-launch-pads');
   check(!(await evaluate(`document.getElementById('status')?.textContent ?? document.querySelector('.status').textContent`)).includes('CHEATED'), 'an honest game is not marked');
 
-  // The play log of that career, on disk through the dev server.
+  // The play log of that career, on disk through the page's server.
   await debugMenu();
   const career = await evaluate(`document.querySelector('[data-testid="playlog-status"]').dataset.career`);
   const logDir = await evaluate(`fetch('/__playlog?career=${career}').then((r) => r.json()).then((j) => j.dir)`);
@@ -1820,7 +1823,7 @@ async function everyPanel() {
     await shot(`panel-${id}`);
   }
   // Act 1's tiles: every nav row but those whose panel only a later act opens (story quests
-  // in file order from the one whose completion opens Act 2, 1.6, the quest before
+  // in file order from the one whose completion opens Act 2, the quest before
   // content/acts.json's Act 2 `opens_with`, on: Act 1's last main quest).
   const chain = storyQuests();
   const act2 = act1Quests().length;
@@ -1988,7 +1991,7 @@ async function readabilitySection() {
   await debugMenu();
   await setValue('#scenario', 'at_cap');
   await click('#start-scenario');
-  await readability(grant);
+  await readability();
 }
 
 // ---- 4. the theme: light by default; the Menu's Settings toggle switches it, moving nothing ----

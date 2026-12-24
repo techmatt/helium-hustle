@@ -50,8 +50,8 @@ impl Seat {
 /// `agents::CASUAL_KNOBS`, `MEDIUM_KNOBS`); strong (354, the page's default) is skilled itself
 /// since 369 (`agents::strong`).
 pub const PLAYERS: &[(&str, &str)] = &[
-    ("casual", "the generalist as a casual player: a look every 45 days, plain programs, no speculator counters, ATLAS's share left alone, the simple ship rule (with an ideology: committed to it; with none: to the Nationalist)"),
-    ("medium", "the generalist as a medium player: a look every 15 days, with Promote, Arbitrage Engines and ATLAS paid, the simple ship rule (with an ideology: committed to it; with none: to the Nationalist)"),
+    ("casual", "the generalist as a casual player: a look every 45 days, plain programs, no speculator counters, the simple ship rule (with an ideology: committed to it; with none: to the Nationalist)"),
+    ("medium", "the generalist as a medium player: a look every 15 days, with Promote and Arbitrage Engines, the simple ship rule (with an ideology: committed to it; with none: to the Nationalist)"),
     ("skilled", "the generalist: a plain heuristic player, no search, a look every 15 days (with an ideology: committed to it; with none: to the Nationalist)"),
     ("strong", "the generalist as skilled: the default (with an ideology: committed to it; with none: to the Nationalist)"),
     ("expert", "the expert: the author with the economy planner under it, on its searched strategies, run on request (with an ideology: committed to it; with none: to the Nationalist)"),
@@ -120,7 +120,6 @@ impl Live {
     pub fn set(&mut self, player: &str, ideology: &str) -> Result<(), String> {
         let spec = spec(player, ideology)?;
         let agent = agents::build(&spec, self.s.state.seed)?;
-        // The run it last saw is the game's now: no new-run hook for a run under way.
         self.seat = Seat::new(agent);
         (self.player, self.ideology, self.spec) = (player.into(), ideology.into(), spec);
         Ok(())
@@ -189,7 +188,7 @@ mod tests {
         assert_eq!(spec("skilled", "none").unwrap(), "generalist:commit=1,acts=9");
         assert_eq!(
             spec("casual", "none").unwrap(),
-            "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,plain=1,engines=0,promote=0,appease=-1,acts=9"
+            "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,plain=1,engines=0,promote=0,acts=9"
         );
         assert_eq!(spec("medium", "humanist").unwrap(), "generalist:commit=2,simple_ships=1,simple_talents=1,acts=9");
         assert_eq!(spec("strong", "none").unwrap(), "generalist:commit=1,acts=9");
@@ -205,7 +204,7 @@ mod tests {
         }
     }
 
-    /// 204: from 1.6's checkpoint, the expert plays on past the reveal: an Act 2 quest done
+    /// 204: from 1.7's checkpoint, the expert plays on past the reveal: an Act 2 quest done
     /// within 3,000 days. Without `acts`
     /// (200 to 203) the planner had no goal past Act 1 and its later-act hand was off. (221:
     /// the checkpoint is the generalist's now, run 4, and from it the expert does 2.1 alone in
@@ -220,7 +219,7 @@ mod tests {
     /// trying Act 3's locked buildings. What stands: the seat with acts does an Act 2 quest.
     /// 258: 2.1 is a Proving Grounds now, which the hand builds while 2.1 is active.)
     #[test]
-    #[ignore = "slow lane: a career from 1.6's checkpoint past the reveal (~2 s; it may rebuild stale checkpoints first)"]
+    #[ignore = "slow lane: a career from 1.7's checkpoint past the reveal (~2 s; it may rebuild stale checkpoints first)"]
     fn the_live_players_play_past_act_1() {
         let (r, _) = fresh(5);
         // Current first: the full lane may be rebuilding them beside this test (229).

@@ -118,9 +118,9 @@ export function mergeByName<T extends { name: string }>(have: T[], incoming: T[]
 
 // ---- files ------------------------------------------------------------------------------
 
-export const SAVE_FORMAT = 'hh-save/1';
+const SAVE_FORMAT = 'hh-save/1';
 export const LIBRARIES_FORMAT = 'hh-libraries/1';
-export const BACKUP_FORMAT = 'hh-backup/1';
+const BACKUP_FORMAT = 'hh-backup/1';
 
 /** Export libraries' file: every saved program and talent setup, as the engine holds them. */
 export interface LibrariesFile {

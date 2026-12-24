@@ -53,19 +53,19 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
     breakdown; no Unlocks log or NEXT callouts, a time-to-go under each next node.
     No node card is labeled a placeholder (Matt, Dec 15; 374: Acts 1-2 show no placeholder
     label). Spec and defaults: [ui/earth-tech.md](../ui/earth-tech.md).
-    224 built passive, the funnel and the Proving Grounds ([rulings/act2.md](act2.md));
+    224 built passive, the funnel and the Proving Grounds ([earth-tech.md](earth-tech.md));
     237 built Focus and the Rationalist multiplier ([earth-tech.md](earth-tech.md)); Active's
     Experiment Lab runs are ruled again (Dec 4) and not built yet; the view's shape stands.
 - **Space battle (Matt, 2026-12-02; 208).** Began as a mock takeover to see whether a cheap
   model carries a picture worth watching; spec [ui/battle.md](../ui/battle.md). Waves, the
-  mothership in the last (about wave 5; wave 3 since 232, [act2.md](act2.md)) (destroying it wins); one loss condition, humanity's forces at
+  mothership in the last (about wave 5; wave 3 since 232, [battle.md](battle.md)) (destroying it wins); one loss condition, humanity's forces at
   zero (Earth falls with them); a forced takeover on its own clock (about 10 ticks a second,
   about 5 s between waves) with the base frozen; nothing the player does once it is joined
   matters; the model a graph (each unit attacks a subset of the other side, wider for longer
   range) that maps to a 2D picture round Earth.
   - **Design (Matt, 2026-12-02; 209).** The fleet comes from two factors, industry a day and
     combat strength, over a build-up; humanity builds automatically (each ship drawn from the
-    unlocked types since 236, [act2.md](act2.md)). Eight ship types, 5 small and 3 big, each a fixed armament of abilities
+    unlocked types since 236, [battle.md](battle.md)). Eight ship types, 5 small and 3 big, each a fixed armament of abilities
     (kind, strength, targets, reach); within a size they sum to one budget. The model in
     hh-core, a pure seeded function in `Fx`, run by the view through wasm and by `hh-sim
     battle`. The Moon stays as scenery.

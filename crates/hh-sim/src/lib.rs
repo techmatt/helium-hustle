@@ -189,6 +189,11 @@ pub(crate) fn take_battle_config(args: &[String]) -> Result<Vec<String>, Fail> {
     Ok(out)
 }
 
+/// An option's whole-number value, or the usage error that names the option.
+pub(crate) fn number(flag: &str, v: &str) -> Result<u64, Fail> {
+    v.parse().map_err(|_| Fail::Usage(format!("{flag}: not a number: {v}")))
+}
+
 /// A comma-separated list, empty pieces dropped.
 pub(crate) fn list(s: &str) -> Vec<String> {
     s.split(',').filter(|x| !x.is_empty()).map(String::from).collect()

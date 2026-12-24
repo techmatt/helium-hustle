@@ -18,7 +18,7 @@ function signed(x: number, digits: number): string {
 
 /** An item's number as it reads: "+50%", "−0.4", "7", or nothing for a name. `pctDigits`
  * caps a percent's places (Stats' Active modifiers: one, Matt Dec 14). */
-export function itemNumber(i: EffectItem, pctDigits = 6): string {
+function itemNumber(i: EffectItem, pctDigits = 6): string {
   const x = Number(i.value);
   switch (i.form) {
     case 'pct':
@@ -33,7 +33,7 @@ export function itemNumber(i: EffectItem, pctDigits = 6): string {
 }
 
 /** An item in words: "+50% Circuit Boards", "Buy Power". */
-export function itemText(i: EffectItem, pctDigits = 6): string {
+function itemText(i: EffectItem, pctDigits = 6): string {
   const n = itemNumber(i, pctDigits);
   return [n, i.label].filter(Boolean).join(' ');
 }

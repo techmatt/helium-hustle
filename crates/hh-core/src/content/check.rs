@@ -8,17 +8,13 @@ impl Content {
     pub(super) fn condition_ok(&self, c: &Condition) -> bool {
         match c {
             Condition::BuildingOwned { building, .. } => self.building(building).is_some(),
-            Condition::ResourceCumulative { resource, .. } => self.resource(resource).is_some(),
             Condition::ResearchCompleted { research } => self.research_item(research).is_some(),
             Condition::AllOf { sub_objectives } => sub_objectives.iter().all(|s| self.condition_ok(&s.condition)),
             Condition::ShipmentCompleted { .. }
             | Condition::Immediate
             | Condition::Never
             | Condition::IdeologyRankAny { .. }
-            | Condition::ProjectCompletedAny { .. }
             | Condition::FlagSet { .. }
-            | Condition::DaysSurvived { .. }
-            | Condition::CreditsEarned { .. }
             | Condition::Retirements { .. }
             | Condition::LaunchCredits { .. }
             | Condition::TradeCredits { .. }
@@ -26,7 +22,6 @@ impl Content {
             | Condition::IdeologyRankEach { .. }
             | Condition::QuietDays { .. }
             | Condition::EarthTechPoints { .. }
-            | Condition::TimelinesEnded { .. }
             | Condition::CalendarYear { .. }
             | Condition::BattleWon
             | Condition::SwarmRepelled
@@ -42,7 +37,6 @@ impl Content {
                 self.project(project).is_some()
             }
             Condition::IdeologyRank { axis, .. } => AXES.contains(&axis.as_str()),
-            Condition::EventNotFired { event } => self.event(event).is_some(),
             Condition::AdversaryPresent { adversary } => {
                 crate::modules::attention::ADVERSARIES.contains(&adversary.as_str())
             }
@@ -307,10 +301,6 @@ impl Content {
                 us.iter()
                     .all(|u| matches!(u, Unlock::Grant { resource, amount } if res(resource) && *amount > Fx::ZERO))
             };
-            need(
-                grants(&e.on_start) && (e.on_start.is_empty() || e.is_chain()),
-                format!("{w}: on_start takes grants, on chain quests"),
-            );
             let completes =
                 e.on_complete.iter().all(|u| matches!(u, Unlock::BonusShip) || grants(std::slice::from_ref(u)));
             need(
@@ -498,6 +488,11 @@ impl Content {
             crate::modules::cortex::UNLOCK_FLAG,
             crate::modules::programs::IF_FLAG,
             crate::modules::programs::META_FLAG,
+            crate::modules::timeline::VAULT_FLAG,
+            crate::modules::scouts::JAMMER_FLAG,
+            crate::modules::scouts::TELESCOPE_FLAG,
+            crate::modules::scouts::LAUNCH_BONUS_FLAG,
+            crate::view::FAST_SPEEDS_FLAG,
         ] {
             need(set.contains(flag), format!("engine flag {flag:?}: nothing in content sets it"));
         }

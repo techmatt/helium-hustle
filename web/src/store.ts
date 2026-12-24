@@ -643,11 +643,6 @@ export function justMoved(): boolean {
 /** The right column's sections that count unread items. */
 export type EventSection = 'events' | 'activity';
 
-/** This run's one-off events the Events list shows, oldest first. */
-export function listedEvents(v: View): StoryView[] {
-  return v.event_texts;
-}
-
 /** One Events line: a one-off event or a project completion, with its stable key. */
 export type EventLine = { key: string; day: number } & ({ event: StoryView } | { project: ProjectDoneView });
 
@@ -655,7 +650,7 @@ export type EventLine = { key: string; day: number } & ({ event: StoryView } | {
  * completions (a day's events before its projects). */
 export function eventLines(v: View): EventLine[] {
   const lines: EventLine[] = [
-    ...listedEvents(v).map((e) => ({ key: `${runTag(v)}:${e.id}`, day: e.day ?? 0, event: e })),
+    ...v.event_texts.map((e) => ({ key: `${runTag(v)}:${e.id}`, day: e.day ?? 0, event: e })),
     ...v.project_done.map((p) => ({ key: projectKey(v, p), day: p.day, project: p })),
   ];
   // Stable: each kind keeps its own order within a day.
@@ -1105,8 +1100,7 @@ interface IfHistory {
 }
 const ifHistory: IfHistory[] = [];
 
-/** A program's history key: its lines in this timeline's run (as ProgramLines.tsx's notes
- * key), so a new run or timeline reloading the same lines doesn't count the old one's days. */
+/** A program's history key: its lines in this timeline's run, so a new run or timeline reloading the same lines doesn't count the old one's days. */
 function ifKey(v: View, entries: unknown): string {
   return `${runKey(v)}:${JSON.stringify(entries)}`;
 }
@@ -1367,10 +1361,9 @@ export function keepBreakNotice(f: () => void): void {
  * (0 pauses; the player resumes by hand). The engine offers only speeds the player has. */
 function programSpeed(s: number): void {
   if (!isSpeed(store.view, s)) return;
-  const want = s;
   // The wake in progress has run its days: none more are owed at the old speed.
   clock.forgetTimeAway();
-  setSpeed(want);
+  setSpeed(s);
 }
 
 function save(): void {
@@ -1410,7 +1403,7 @@ function currentSave(): Save {
     fall: store.fall && { phase: store.fall.phase },
     wave: store.wave,
     summaryBase: store.summaryBase,
-    backdrop: ((store.summary || store.fall || store.storyPages.length > 0) && backdropState) || null,
+    backdrop: (held() && backdropState) || null,
     resumeSpeed,
     storyPages: store.storyPages,
     seenPopups: [...told.seenPopups],
@@ -1720,10 +1713,7 @@ export function setSpeed(want: Speed): void {
   if (s !== 0) resumeSpeed = s;
   // 416: playing on ends a break. 425: its "Paused: …" notice goes with it, and one still
   // waiting on a space battle is dropped (Programs never opens on it mid-play, days on).
-  if (s !== 0 && store.programBreak) {
-    if (store.notice === store.programBreak.notice) store.notice = null;
-    store.programBreak = null;
-  }
+  if (s !== 0) dropBreak();
   speedBeforeHold = s;
   save();
   emit();
@@ -1794,7 +1784,7 @@ function heldBy(): string | null {
 }
 
 /** Something holds the clock (`heldBy`). */
-function held(): boolean {
+export function held(): boolean {
   return heldBy() !== null;
 }
 
@@ -1850,8 +1840,9 @@ export function continueAfterFall(pause = false): void {
   playOn(newRunSpeed());
 }
 
-/** (435) A break still standing from the run that ended goes with it: the new run may start
- * paused, and its tab (the startup program again) would frame the old break's line. */
+/** Drops a standing break and its notice: when play goes on (`setSpeed`), and (435) with the
+ * run that ended: the new run may start paused, and its tab (the startup program again) would
+ * frame the old break's line. */
 function dropBreak(): void {
   if (!store.programBreak) return;
   if (store.notice === store.programBreak.notice) store.notice = null;
@@ -1963,7 +1954,7 @@ export function loadCheckpoint(c: Checkpoint): void {
 }
 
 /** A saved debug checkpoint is stale: made on another rules revision or config. */
-export function checkpointStale(c: { rules_revision: number; config_hash: string }): boolean {
+function checkpointStale(c: { rules_revision: number; config_hash: string }): boolean {
   return c.rules_revision !== engine.rulesRevision() || c.config_hash !== configHash;
 }
 
@@ -2408,7 +2399,7 @@ export async function start(): Promise<void> {
       stayPaused = s.stayPaused === true && held();
       store.summaryBase = (store.summary && s.summaryBase) || null;
       // Behind it, the ended run's last day, as before the reload (120).
-      backdropState = ((store.summary || store.fall || store.storyPages.length > 0) && s.backdrop) || null;
+      backdropState = (held() && s.backdrop) || null;
       try {
         if (backdropState && loaded.older) backdropState = engine.rebaseConfig(backdropState, baselineConfig);
         store.backdrop = backdropState ? engine.view(backdropState) : null;

@@ -304,8 +304,7 @@ impl Directives {
         // retirement ended every run that funded it). Not while a side-by-side project
         // comes first (`Author::projects`).
         let open = |p: &&hh_core::view::ProjectView| p.unlocked && !p.completed;
-        let first = v.projects.iter().filter(open).any(|p| self.side(p.id));
-        if !first && v.projects.iter().filter(open).any(|p| super::is_capstone(v, p.id)) {
+        if self.capstone_funded(v) && v.projects.iter().filter(open).any(|p| super::is_capstone(v, p.id)) {
             return false;
         }
         if self.commit.is_some() {

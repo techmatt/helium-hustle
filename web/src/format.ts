@@ -72,6 +72,11 @@ export function uptimeDays(days: number): string {
   return `${WHOLE.format(days)} day${days === 1 ? '' : 's'}`;
 }
 
+/** A count of days: "1 day", "12 days". */
+export function daysText(n: number): string {
+  return `${num(n)} ${n === 1 ? 'day' : 'days'}`;
+}
+
 /** Boredom resistance's cut (371) in percent, from the view's growth multiplier. */
 export function resistanceCut(m: Fx | number): number {
   return (1 - Number(m)) * 100;
@@ -128,6 +133,11 @@ export function perDay(x: Fx | number, digits = 1): string {
   return `${n < 0 ? '−' : '+'}${shown}/day`;
 }
 
+/** A 0-1 share as a percent, at most two places ("3%", "2.5%"). */
+export function sharePercent(x: Fx | number): string {
+  return `${+(Number(x) * 100).toFixed(2)}%`;
+}
+
 /** The alert level's fill as a percent to one place, a trailing .0 dropped ("37.5%",
  * "40%"): the shipyards' output is the exact fill, so a whole-percent figure didn't
  * multiply out (Space view). */
@@ -182,12 +192,17 @@ export function delta(now: Fx | number, was: Fx | number | undefined, places: nu
   return r === 0 ? null : r;
 }
 
+/** A signed amount ("+5", "−2"; blank when it shows as 0), to `digits` places. */
+export function signedAt(x: Fx | number, digits: number): string {
+  const n = Number(x);
+  const shown = num(Math.abs(n), digits);
+  return shown === '0' ? '' : `${n < 0 ? '−' : '+'}${shown}`;
+}
+
 /** A command's signed boredom figure ("+0.1", "−2"); empty for none. The view's value
  * (already × its axis), only formatted. */
 export function boredomText(x: Fx | number): string {
-  const n = Number(x);
-  const shown = num(Math.abs(n), 2);
-  return n === 0 || shown === '0' ? '' : `${n < 0 ? '−' : '+'}${shown}`;
+  return signedAt(x, 2);
 }
 
 /** A calendar date from a day count (stored as days, 0 the first): "Year 4, day 112". */

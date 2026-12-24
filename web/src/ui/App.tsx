@@ -169,12 +169,12 @@ export function App() {
   }, []);
   // The Programs view works on the program tab the right column shows; its nav tile opens it.
   const programs = programsTakeover(program, pickProgram);
-  /** Takeovers a nav tile opens (its tile shows as active while open): Programs, Earth Tech
+  /** The takeovers; a nav tile opens each (its tile shows as active while open): Programs, Earth Tech
    * (the engine's `earth_lab` tile, 224), Space (its `space` tile, 225), the Timeline (its
    * `timeline` tile, 243) and the Cortex (an ordinary tile since 290). */
-  const tileTakeovers = [programs.id, earthTechTakeover.id, spaceTakeover.id, timelineTakeover.id, cortexTakeover.id];
+  const takeovers = [cortexTakeover, programs, earthTechTakeover, spaceTakeover, timelineTakeover];
   // A takeover whose button hides closes with it.
-  const takeover = [cortexTakeover, programs, earthTechTakeover, spaceTakeover, timelineTakeover].find((t) => t.id === takeoverId && t.shown(s)) ?? null;
+  const takeover = takeovers.find((t) => t.id === takeoverId && t.shown(s)) ?? null;
   // ...for good: its button showing again later doesn't reopen it.
   useEffect(() => {
     if (takeoverId !== null && takeover === null) setTakeoverId(null);
@@ -224,12 +224,12 @@ export function App() {
     <div class={`app${takeover ? ' taking-over' : ''}`}>
       <Left
         s={s}
-        panel={takeover ? (tileTakeovers.includes(takeover.id) ? takeover.id : null) : shown}
+        panel={takeover ? takeover.id : shown}
         open={(id) => {
           noteOpened('panel', id);
           // The Programs tile (and Earth Tech's, Space's, the Timeline's and the Cortex's) opens its
           // takeover (again: closes it); the middle panel stays.
-          if (tileTakeovers.includes(id)) {
+          if (takeovers.some((t) => t.id === id)) {
             setTakeoverId((cur) => (cur === id ? null : id));
             return;
           }
@@ -298,7 +298,7 @@ export function App() {
  * but Achievements (`Story.tsx`), Vault and Dyson (`Saga.tsx`) and Adversaries
  * (`adversaries.tsx`). The takeovers' tiles (Programs, Earth Tech, Space, Timeline, Cortex)
  * open a view defined in its own file (`Programs.tsx`, `EarthTechView.tsx`, `SpaceView.tsx`,
- * `TimelineView.tsx`, `Cortex.tsx`), listed in `App`'s `takeover` above. */
+ * `TimelineView.tsx`, `Cortex.tsx`), listed in `App`'s `takeovers` above. */
 function Panel({ id, s, program }: { id: string; s: Store; program: number }) {
   switch (id) {
     case 'commands':

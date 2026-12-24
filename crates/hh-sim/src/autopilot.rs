@@ -61,7 +61,7 @@ pub fn steps(ms: &Milestones) -> Vec<Step> {
         .iter()
         .map(|m| Step { id: format!("milestone:{}", m.id), name: format!("{} {}", m.id, m.name) })
         .collect();
-    // Side quests (1.a ... 1.d) are steps too, in file order.
+    // Side quests (1.a, 2.a ...) are steps too, in file order.
     for e in content().events.iter().filter(|e| !e.is_one_off()) {
         match &e.condition {
             Condition::Never => continue,
@@ -567,7 +567,7 @@ mod tests {
         // Until 260 it played all of a 200,000-tick budget, ~3 min, though nothing it
         // checks moved after the second fall and no step was met after tick ~4,500.
         let mut ap = Autopilot::new(g, ms.clone(), DEFAULT_AGENT, Target::End, boost, 60_000, &[]).unwrap();
-        // The calendar, tick by tick (216): nothing before 1.6; then 2120 to the
+        // The calendar, tick by tick (216): nothing before 1.7 is done; then 2120 to the
         // arrival at 2200 (80 years), each retirement 8 years of it (358); every later
         // timeline's runs from 2100 to the same arrival, Telescope or not.
         use hh_core::modules::projects::completed;
@@ -602,7 +602,7 @@ mod tests {
                 }
             }
             if !g.career.completed_quests.contains("qdeep_space_telescope") && g.saga.ended == 0 {
-                assert!(g.saga.timeline.is_none(), "no calendar before 1.6");
+                assert!(g.saga.timeline.is_none(), "no calendar before 1.7 is done");
             }
             if let Some(b) = &g.saga.timeline {
                 if was.is_none() {

@@ -15,8 +15,6 @@ pub enum Case {
     /// Never buy `building` for the bit of everything (it may still fix a bottleneck or
     /// be a quest's ask).
     Skip { building: &'static str, why: &'static str },
-    /// Never buy `building`, not even as a bottleneck's or an energy maker (248).
-    Never { building: &'static str, why: &'static str },
     /// Research `id` next once the objective's own research is done (or there is none),
     /// ahead of cheaper ones: from science made, bought only when it is cheap. The open rows
     /// are taken in content order, not this table's (222: table order played worse).
@@ -214,10 +212,10 @@ pub fn skipped(building: &str) -> bool {
     never(building) || CASES.iter().any(|c| matches!(c, Case::Skip { building: b, .. } if *b == building))
 }
 
-/// Whether the generalist never buys `building` (a [`Case::Never`] row, or the `bar` knob's).
+/// Whether the generalist never buys `building`, not even as a bottleneck's or an energy maker
+/// (the `bar` knob's).
 pub fn never(building: &str) -> bool {
     BARRED.with(|x| x.get() == Some(building))
-        || CASES.iter().any(|c| matches!(c, Case::Never { building: b, .. } if *b == building))
 }
 
 thread_local! {
@@ -239,7 +237,6 @@ pub fn table() -> String {
             Case::Stock { res, at_least, why } => format!("stock {res} >= {at_least}: {why}"),
             Case::MakeOnceShipping { res, why } => format!("make {res} once shipping: {why}"),
             Case::Skip { building, why } => format!("skip {building}: {why}"),
-            Case::Never { building, why } => format!("never buy {building}: {why}"),
             Case::Research { id, why } => format!("research {id} early: {why}"),
             Case::Project { id, why } => format!("fund {id} first: {why}"),
             Case::Rebuild { id, why } => format!("rebuild {id} in Act 2: {why}"),
@@ -321,9 +318,7 @@ mod tests {
                 super::Case::Stock { res, .. } | super::Case::MakeOnceShipping { res, .. } => {
                     assert!(c.resources.iter().any(|r| r.id == *res), "{res}")
                 }
-                super::Case::Skip { building, .. }
-                | super::Case::Never { building, .. }
-                | super::Case::Build { building, .. } => {
+                super::Case::Skip { building, .. } | super::Case::Build { building, .. } => {
                     assert!(c.building(building).is_some(), "{building}")
                 }
                 super::Case::Research { id, .. } => assert!(c.research.iter().any(|r| r.id == *id), "{id}"),

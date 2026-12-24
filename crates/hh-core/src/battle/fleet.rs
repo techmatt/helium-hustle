@@ -11,8 +11,7 @@
 //!   production builds more ships at once. The game's production (`modules::scouts`) and
 //!   `build_fleet` run this one rule.
 //!
-//! `build_fleet` (for `hh-sim battle`'s fleets and the tests; the page's space battle mock
-//! that also called it is gone, 372): a pure function of industry a day, combat strength,
+//! `build_fleet` (for `hh-sim battle`'s fleets and the tests): a pure function of industry a day, combat strength,
 //! days of build-up, the unlocked ship types and a seed: industry `I` a day goes to the
 //! yards each day from day 1, and each ship joins the fleet the day it is finished.
 
@@ -23,7 +22,7 @@ use crate::fx::Fx;
 use crate::rng::Stream;
 use crate::state::Keel;
 
-/// The stream every production draw comes from (the game's, `build_fleet`'s and the sweeps').
+/// The stream every production draw comes from (the game's and `build_fleet`'s).
 pub const WARSHIPS: &str = "warships";
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -288,9 +287,9 @@ pub fn draw(cfg: &BattleConfig, open: &[String], stream: &mut Stream) -> Option<
 }
 
 /// The first `n` ships drawn from `unlocked` with seed `seed`, points and yards aside: a
-/// fleet of a given size as production builds it (for sweeps and the bars, which count
-/// ships).
-pub fn drawn_ships(cfg: &BattleConfig, unlocked: &[String], n: usize, seed: u64) -> Vec<String> {
+/// fleet of a given size as production builds it, for the tests.
+#[cfg(test)]
+pub(crate) fn drawn_ships(cfg: &BattleConfig, unlocked: &[String], n: usize, seed: u64) -> Vec<String> {
     let mut stream = Stream::new(seed, WARSHIPS);
     (0..n).map_while(|_| draw(cfg, unlocked, &mut stream)).collect()
 }

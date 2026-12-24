@@ -31,7 +31,7 @@ speculator bursts, before the day's rate and clamp, so the funnel takes its shar
 
 ## Rows
 
-**Axiom nodes** (Matt, Dec 5; 268, typed in 270, rows 8-11 since 271). Each held gives the Cortex one Axiom of the
+**Axiom nodes** (Matt, Dec 5; 268, typed in 270; row 8, and Fringe's second in row 10). Each held gives the Cortex one Axiom of the
 branch its `axiom` effect names (`earth_tech::axioms`, added to the tree's:
 [cortex.md](cortex.md)): each track's is the branch whose capstone boosts that track. It goes
 with the timeline (a fall wipes it with the Cortex setup), and carries a placeholder bonus as

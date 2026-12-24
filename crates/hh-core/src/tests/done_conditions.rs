@@ -1,8 +1,8 @@
 //! (472, Matt) Conditions on research and projects: `<research> [not] researched`, `<project>
 //! [not] complete` and `<repeatable project> completed <cmp> N` (docs/rules/programs-readings.md).
 
-use super::fund_up_to::{game, write, PICKET};
-use super::support::put;
+use super::fund_up_to::{game, PICKET};
+use super::support::{put, write};
 use super::{f, logic_open, rules};
 use crate::content::content;
 use crate::modules::programs;

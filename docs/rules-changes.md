@@ -1,6 +1,6 @@
 # Rules changes
 
-How to land a change to how games play out (README, *Rules changes*, links here; the
+How to land a change to how games play out (the
 engine rule is CLAUDE.md's *`RULES_REVISION` and a pinned golden game*).
 
 ## Numbers only
@@ -110,3 +110,6 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   once. A player's saved line that names it loads as red text, to retype. A state field removed
   makes every save holding it unreadable (`deny_unknown_fields`), so its key is read and dropped,
   one line, while the most recent saves hold it (`state.rs` `flag_research`).
+- **State nothing reads,** to remove in the next change that moves the state anyway (alone, it
+  isn't worth a revision that marks every save older): `Career::started_quests`,
+  `Timeline::strength` with `TimelineEnd::strength` (a test and rules/timeline.md name them), `ArrivalBattle::won` (479).

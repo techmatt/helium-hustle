@@ -56,7 +56,7 @@ function Parts({ parts, fmt }: { parts: Part[]; fmt: (x: Fx) => string }) {
 }
 
 /** The ratio and its odds (278): "ahead 1.25× — about 90%". */
-export function oddsText(s: BattleSummary): string {
+function oddsText(s: BattleSummary): string {
   const r = Number(s.ratio);
   // Rounded down to hundredths, so a shown ratio never passes the real one (Overwhelming
   // Force's 2.5 reads 2.50× only once it is earned): the Fx's millionths first, exactly.
@@ -68,7 +68,7 @@ export function oddsText(s: BattleSummary): string {
 }
 
 /** After a loss, what to build (278), from the engine's lever. */
-export function buildText(s: BattleSummary): string {
+function buildText(s: BattleSummary): string {
   const l = s.levers.find((x) => x.key === s.build);
   if (!l) return '';
   switch (l.key) {
@@ -92,7 +92,7 @@ export function buildText(s: BattleSummary): string {
 const est = (x: Fx | number) => num(x, 0);
 
 /** A loss's likely cause, worded from the engine's largest gap. */
-export function causeText(s: BattleSummary): string {
+function causeText(s: BattleSummary): string {
   const g = (k: string) => s.gaps.find((x) => x.key === k);
   switch (s.cause) {
     case 'numbers': {

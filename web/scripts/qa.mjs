@@ -10,7 +10,7 @@
 //   overlap    text drawn over other text (HTML or SVG), each cut to its scrolling ancestors; an
 //              overlay (a modal, scene, key-beat banner, hover card) counts only against its own text
 //   hidden     a visible button or input whose center is covered by something else, card
-//              text under its picture, the story banner or notice covered
+//              text under its picture, the notice covered
 //   text       placeholder or broken text on screen (undefined, NaN, [object ...], {x}), a
 //              forced retirement's summary dated unlike the status bar behind it,
 //              more than one program line framed, a frame on a program with no processor,
@@ -31,7 +31,6 @@
 //              a speed or Autoplay On through, or Stop during it unsaid
 //   text       (also) Act 2's ended arrival wave: no battle summary, its odds not in their form,
 //              a broken figure, a loss without a cause or what to build, a win with a cause;
-//              input (also): a Pause/Resume shown beside the fight (the clock is held);
 //              every check (also) on each Cortex node's hover tip in scenario cortex
 //   text       (also) scenario speculator_crowd played to its first burst: the burst line,
 //              the card's count against the tracker, each pool's figure (never "0" above
@@ -71,8 +70,8 @@
 //   HH_SPEED   run 1's speed (default 10, Act 1's fastest; 3 for a real-speed pass)
 //   HH_SIM     the hh-sim that replays the play log (default target/release/hh-sim)
 //   HH_BROWSER a browser off the usual paths
-//   HH_ACT2    only: each pass plays only the Act 2 phase (TESTING.md)
-//   HH_NEW     1: after the Act 2 phase, the 306-321 phase (322): ATLAS met by land (his slides, his
+//   HH_ACT2    only: each pass plays only the Act 2 phase (QA.md)
+//   HH_NEW     1: after the Act 2 phase, the 306-328 phase (322): ATLAS met by land (his slides, his
 //              Adversaries card Active once noticed, ~360 days: no zero-sized Recent Activity
 //              line, an action's line as his card has it on its day), `while` programs in Text
 //              mode (no red line, unchanged through Blocks and back), the arrival battle (frame
@@ -113,7 +112,7 @@ const FAST = 10;
 const AUTOPLAY = process.env.HH_AUTOPLAY ?? '';
 /** HH_ACT2=only: each pass plays only the Act 2 phase (227). */
 const ACT2_ONLY = process.env.HH_ACT2 === 'only';
-/** HH_NEW=1: the 306-321 phase after Act 2's; HH_NEW=only: that phase alone each pass (322). */
+/** HH_NEW=1: the 306-328 phase after Act 2's; HH_NEW=only: that phase alone each pass (322). */
 const NEW = ['1', 'only'].includes(process.env.HH_NEW ?? '');
 const NEW_ONLY = process.env.HH_NEW === 'only';
 /** Run 1's speed: 10x by default; 3 plays it as a person would (about 3 minutes to a shipment). */
@@ -246,11 +245,13 @@ async function pass(seed, width, theme, others = []) {
   };
   const page = driver(b, { url, poll: 80, readyMs: 30000, click: timedClick });
   const { waitFor, exists, text, year, day, run, click, setValue, speed } = page;
+  /** The worst frame gap (ms) since the last reading, zeroed. */
+  const worstFrame = () => evaluate(`(() => { const g = window.__qaFrames; const w = g ? g.worst : 0; if (g) g.worst = 0; return w; })()`);
   /** A known won't-fix slow moment (docs/qa-wont-fix.md's rows), read at once:
    * the worst frame since the last reading, printed as a finding but not counted in the
    * exit code, then reset so the next capture sees only what follows. */
   const knownFrame = async (what) => {
-    const worst = await evaluate(`(() => { const g = window.__qaFrames; const w = g ? g.worst : 0; if (g) g.worst = 0; return w; })()`);
+    const worst = await worstFrame();
     if (worst > FRAME_MS) note('frame', `a ${Math.round(worst)} ms frame gap at ${what}`, "won't fix");
   };
   let storySeen = false;
@@ -288,7 +289,7 @@ async function pass(seed, width, theme, others = []) {
     // A Recent Activity line ending in a content id (165: "swarm_overloaded", Earth techs).
     for (const t of await evaluate(`[...document.querySelectorAll('[data-testid="events-activity"] li')].map((li) => li.textContent.trim()).filter((t) => /:\\s*[a-z0-9]+(_[a-z0-9]+)+$/.test(t))`)) note('text', `a raw id in Recent Activity: "${t}"`);
     for (const id of await evaluate(`[...document.querySelectorAll('.card.building img.card-art')].filter((i) => i.complete && i.naturalWidth === 192).map((i) => i.closest('.card').dataset.id)`)) artSeen.add(id);
-    const worst = await evaluate(`(() => { const g = window.__qaFrames; const w = g ? g.worst : 0; if (g) g.worst = 0; return w; })()`);
+    const worst = await worstFrame();
     if (worst > FRAME_MS) note('frame', `a ${Math.round(worst)} ms frame gap before "${name}"`);
     while (b.errors.length) note('console', b.errors.shift());
     const h = await send('Runtime.getHeapUsage');
@@ -691,7 +692,6 @@ async function pass(seed, width, theme, others = []) {
     await speed(0);
     // The Saves tab: its "Start a new career…" is the button 122's second click reached.
     await page.menuTab('saves');
-    const at = (sel) => evaluate(`(() => { const e = document.querySelector(${q(sel)}); if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
     const line = await at('[data-event]');
     if (!line) return note('input', `popup probe (${when}): no Events line to click`);
     await speed(3);
@@ -1084,7 +1084,7 @@ async function pass(seed, width, theme, others = []) {
     } catch {}
   };
 
-  /** HH_NEW (322): what 306-321 added, each from 2.1's checkpoint with cheats on, every
+  /** HH_NEW (322): what 306-328 added, each from 2.1's checkpoint with cheats on, every
    * sub-step bounded by a timeout and its failure a finding: (a) ATLAS met by land bought
    * past his notice, his slides, his Adversaries card (Active once noticed), ~360 days of
    * his actions (no zero-sized Recent Activity line; an action's line as his card has it on
@@ -1158,18 +1158,15 @@ async function pass(seed, width, theme, others = []) {
       await toAct2();
       await page.grant('credits', 50000000);
       await panel('buildings');
-      let card = null;
+      let card = false;
       for (let i = 0; i < 120 && !card; i++) {
         await evaluate(`document.querySelector('[data-testid="buy-land"]')?.click()`);
         await sleep(120);
         if (i % 10 !== 9) continue;
         await jump(1);
         for (let k = 0; k < 20; k++) {
-          const t = (await text('[data-testid="scene"]')) ?? '';
-          if (/ATLAS|PRIORITY/.test(t)) {
-            card = t;
-            break;
-          }
+          card = await exists('[data-testid="scene"][data-scene="atlas_first"]');
+          if (card) break;
           if (!(await exists('[data-testid="scene"], [data-testid="story-modal"], [data-testid="summary"]'))) break;
           await clear({ max: 1 });
         }
@@ -1204,7 +1201,7 @@ async function pass(seed, width, theme, others = []) {
       for (let i = 0; i < 8 && !compared; i++) {
         const said = (await text('[data-testid="atlas-countdown"]')) ?? '';
         atlasLog.push({ at: 'countdown', day: await day(), said });
-        const n = Number(said.match(/in (\d+) day/)?.[1] ?? 0);
+        const n = Number(await evaluate(`document.querySelector('[data-testid="atlas-countdown"]')?.dataset.days ?? 0`));
         if (!n) break;
         await jump(n);
         await clear();
@@ -1213,6 +1210,7 @@ async function pass(seed, width, theme, others = []) {
         await zeroLines();
       }
       if (compared) await capture('new-atlas-action');
+      else note('input', 'ATLAS: none of his next actions left a line to read against his card');
     });
     writeFileSync(resolve(dir, 'new-atlas.json'), JSON.stringify(atlasLog, null, 1));
 
@@ -1339,7 +1337,7 @@ async function pass(seed, width, theme, others = []) {
         on: async (kind, d) => {
           if (kind === 'timeline-summary') {
             const line = flat(await text('[data-testid="timeline-summary-wave-bonus"]'));
-            if (/\b0 arrival waves|\(0 waves\)/.test(line)) note('text', `the timeline summary's wave line: "${line.slice(0, 160)}"`);
+            if (/\b0 waves/.test(line)) note('text', `the timeline summary's wave line: "${line.slice(0, 160)}"`);
             await capture('new-fall-summary');
           } else await onModal(kind, d);
         },
@@ -1353,7 +1351,7 @@ async function pass(seed, width, theme, others = []) {
       if (!opened) return note('input', 'HH_NEW battle: the arrival battle never showed (warships, to_arrival, 8 held days)');
       // Its first 500 ms (one ~300 ms frame at the open, 322): read apart, tagged known.
       await sleep(Math.max(0, t0 + 500 - Date.now()));
-      const opening = await evaluate(`(() => { const g = window.__qaFrames; const w = g ? g.worst : 0; if (g) g.worst = 0; return w; })()`);
+      const opening = await worstFrame();
       if (opening > FRAME_MS) note('frame', `a ${Math.round(opening)} ms frame gap as the arrival battle opens`, 'the battle opening, 322');
       // Frame gaps over ~5 s of the fight, from requestAnimationFrame; with them (341) the
       // follow camera's framing every 200 ms (`hhDebug.flock()`: craft outside the canvas).
@@ -1391,7 +1389,7 @@ async function pass(seed, width, theme, others = []) {
       // Skip plays the rest of the wave in one step (338's skip_to: ~0.3 s): its frame is
       // read apart, tagged known (docs/qa-wont-fix.md, 341).
       await sleep(800);
-      const skipped = await evaluate(`(() => { const g = window.__qaFrames; const w = g ? g.worst : 0; if (g) g.worst = 0; return w; })()`);
+      const skipped = await worstFrame();
       if (skipped > FRAME_MS) note('frame', `a ${Math.round(skipped)} ms frame gap as Skip ends the arrival battle`, "Skip's one step, 341");
       await clear({
         arrivalMs: 150000,
@@ -2239,7 +2237,7 @@ async function pass(seed, width, theme, others = []) {
   // Known won't-fix rows print but don't fail the run.
   const counted = findings.filter((f) => !f.known).length;
   failures += counted;
-  console.log(`${tag}${also.map((a) => ` (+${a.width} ${a.theme})`).join('')}: ${elapsed()} (captures ${Math.round(captureMs / 1000)} s${views.length ? `, at the other widths ${Math.round(otherMs / 1000)} s` : ''}), ${ended === 'wall' ? 'reached 2.3 Earth\'s Armada (the fleet short of it)' : ended ? 'reached the ending' : 'NEVER REACHED THE ENDING'}, ${shots.length} moments, heap ${heapMb[0]}..${Math.max(...heapMb)} MB, card art ${art.length}/${artIds.length} seen, ${counted} findings${findings.length > counted ? ` (+${findings.length - counted} known)` : ''}`);
+  console.log(`${tag}${also.map((a) => ` (+${a.width} ${a.theme})`).join('')}: ${elapsed()} (captures ${Math.round(captureMs / 1000)} s${views.length ? `, at the other widths ${Math.round(otherMs / 1000)} s` : ''}), ${ended === 'wall' ? 'reached 2.4 Earth\'s Armada (the fleet short of it)' : ended ? 'reached the ending' : 'NEVER REACHED THE ENDING'}, ${shots.length} moments, heap ${heapMb[0]}..${Math.max(...heapMb)} MB, card art ${art.length}/${artIds.length} seen, ${counted} findings${findings.length > counted ? ` (+${findings.length - counted} known)` : ''}`);
   for (const f of findings) console.log(`  ${f.kind.padEnd(8)} m${f.moment} d${f.day} ${f.what}${f.known ? ` [known: ${f.known}]` : ''}`);
 }
 

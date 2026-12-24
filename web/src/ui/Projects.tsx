@@ -118,8 +118,8 @@ function HoldButton({ disabled, step, children }: { disabled: boolean; step: (n:
 }
 
 /** A project's card; `compact` (299, the Ships group): the class, its role, how many built
- * this timeline and the funding rows, with no picture or effect lines. */
-/** `readOnly` (401, a program row's hover card; 423, an Ideologies milestone's): no funding
+ * this timeline and the funding rows, with no picture or effect lines.
+ * `readOnly` (401, a program row's hover card; 423, an Ideologies milestone's): no funding
  * buttons, and no Locked line (the hover card adds its own); one not open yet lists its costs. */
 export function Project({ v, p, fresh, compact = false, readOnly = false, noRanks = false }: { v: View; p: ProjectView; fresh: Set<string>; compact?: boolean; readOnly?: boolean; noRanks?: boolean }) {
   const key = `project:${p.id}`;

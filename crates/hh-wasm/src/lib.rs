@@ -28,6 +28,11 @@ fn config(json: &str) -> Result<Config, JsValue> {
     Config::from_json(json).map_err(err)
 }
 
+/// `json` read as a `T`, `what` naming it in the error thrown.
+fn parse<T: serde::de::DeserializeOwned>(json: &str, what: &str) -> Result<T, JsValue> {
+    serde_json::from_str(json).map_err(|e| err(format!("bad {what} JSON: {e}")))
+}
+
 // Two caches, so a page wake (advance_run, then view on the state it returned) neither
 // rebuilds the rules nor parses the state twice (094: about a third of a wake's engine
 // time). Neither changes a result: the rules are rebuilt from an equal config, and a
@@ -337,7 +342,7 @@ impl Recorder {
 
     /// A record saved with `to_json`, resumed.
     pub fn restore(json: &str) -> Result<Recorder, JsValue> {
-        let rec = serde_json::from_str(json).map_err(|e| err(format!("bad recorder JSON: {e}")))?;
+        let rec = parse(json, "recorder")?;
         Ok(Recorder { rec, ms: milestones()?, start: Vec::new() })
     }
 
@@ -373,7 +378,7 @@ fn active_quest_id(g: &GameState) -> Option<&'static str> {
 #[wasm_bindgen]
 pub fn apply(state_json: &str, action_json: &str) -> Result<String, JsValue> {
     let (r, mut g) = load(state_json)?;
-    let a: Action = serde_json::from_str(action_json).map_err(|e| err(format!("bad action JSON: {e}")))?;
+    let a: Action = parse(action_json, "action")?;
     r.apply(&mut g, &a).map_err(err)?;
     Ok(hand_out(g))
 }
@@ -382,8 +387,7 @@ pub fn apply(state_json: &str, action_json: &str) -> Result<String, JsValue> {
 /// (`hh_core::program_text::to_text`).
 #[wasm_bindgen]
 pub fn program_text(entries_json: &str) -> Result<String, JsValue> {
-    let entries: Vec<hh_core::state::Entry> =
-        serde_json::from_str(entries_json).map_err(|e| err(format!("bad entries JSON: {e}")))?;
+    let entries: Vec<hh_core::state::Entry> = parse(entries_json, "entries")?;
     Ok(hh_core::program_text::to_text(&entries))
 }
 
@@ -392,16 +396,15 @@ pub fn program_text(entries_json: &str) -> Result<String, JsValue> {
 /// `hh_core::program_text::to_text_with`).
 #[wasm_bindgen]
 pub fn program_text_with(entries_json: &str, variables_json: &str) -> Result<String, JsValue> {
-    let entries: Vec<hh_core::state::Entry> =
-        serde_json::from_str(entries_json).map_err(|e| err(format!("bad entries JSON: {e}")))?;
-    let table: std::collections::BTreeMap<String, hh_core::Fx> =
-        serde_json::from_str(variables_json).map_err(|e| err(format!("bad variables JSON: {e}")))?;
+    let entries: Vec<hh_core::state::Entry> = parse(entries_json, "entries")?;
+    let table: std::collections::BTreeMap<String, hh_core::Fx> = parse(variables_json, "variables")?;
     Ok(hh_core::program_text::to_text_with(&entries, &table))
 }
 
 /// Reads the text editor's text for the state's run: `{"entries": [...],
-/// "lines": [{"entry", "status", "reason"}], "variables": [[name, value]]}`, one `lines` item per text
-/// line (`hh_core::program_text::parse`).
+/// "lines": [{"entry", "status", "reason", "requires", "warning"}],
+/// "variables": [[name, value]]}`, one `lines` item per text line
+/// (`hh_core::program_text::parse`).
 #[wasm_bindgen]
 pub fn parse_program_text(state_json: &str, text: &str) -> Result<String, JsValue> {
     let (r, g) = load(state_json)?;
@@ -438,10 +441,10 @@ pub fn program_complete(state_json: &str, text: &str, line: u32) -> Result<Strin
 /// edit), as `{"setup", "view"}` (`hh_core::view::Planned`). A refused edit throws why.
 #[wasm_bindgen]
 pub fn cortex_plan(plan_json: &str, edit_json: &str) -> Result<String, JsValue> {
-    let plan = serde_json::from_str(plan_json).map_err(|e| err(format!("bad plan JSON: {e}")))?;
+    let plan = parse(plan_json, "plan")?;
     let edit: Option<hh_core::modules::cortex::PlanEdit> = match edit_json {
         "" => None,
-        j => Some(serde_json::from_str(j).map_err(|e| err(format!("bad plan edit JSON: {e}")))?),
+        j => Some(parse(j, "plan edit")?),
     };
     Ok(to_json(&hh_core::view::cortex_planned(&plan, edit.as_ref()).map_err(err)?))
 }
@@ -526,7 +529,7 @@ impl Autopilot {
         let target = a::Target::parse(target).map_err(err)?;
         let agent = if agent.trim().is_empty() { a::DEFAULT_AGENT } else { agent.trim() };
         let boost = if boost.trim().is_empty() { None } else { Some(a::parse_boost(boost.trim()).map_err(err)?) };
-        let met: Vec<String> = serde_json::from_str(met_json).map_err(|e| err(format!("bad met JSON: {e}")))?;
+        let met: Vec<String> = parse(met_json, "met")?;
         let ap = a::Autopilot::new(g, ms, agent, target, boost, budget as u64, &met).map_err(err)?;
         Ok(Autopilot { ap, taken: 0 })
     }
@@ -660,10 +663,6 @@ pub fn replay(record_json: &str) -> Result<String, JsValue> {
 
 fn battle_rules(config_json: &str) -> Result<hh_core::battle::Rules, JsValue> {
     hh_core::battle::Rules::from_json(config_json).map_err(err)
-}
-
-fn parse<T: serde::de::DeserializeOwned>(json: &str, what: &str) -> Result<T, JsValue> {
-    serde_json::from_str(json).map_err(|e| err(format!("bad {what} JSON: {e}")))
 }
 
 /// A battle the page steps a tick at a time, reading a `Frame` after each.

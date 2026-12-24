@@ -1,0 +1,90 @@
+"""What the page carries and nothing uses: fields of `web/src/engine.ts`'s interfaces no code
+reads, and classes in `web/src/style.css` no code names. A list to check by hand, not a
+verdict: always exits 0, builds nothing, ~2 s.
+
+    python scripts/unused_web.py         both lists
+    python scripts/unused_web.py --help  this text
+
+engine.ts mirrors hh-core's `View` by hand (README, *Layout*), so a field that lost its last
+reader stays unseen (450 found ten, one grep at a time). A field counts as read when its name
+stands as a word, comments aside, in web/src (engine.ts itself aside), web/scripts or
+scripts/*.mjs. `(hh-sim)` or `(tests)` marks one that crates/hh-sim or hh-core's tests name
+after a dot or in quotes, so the engine side stays. Names shared by several interfaces hide
+each other: a field is listed only when no code uses the word at all.
+
+A class counts as used when its name stands as a word in web/src's code, web/index.html or
+web/scripts, or when a template builds it: a literal piece ending or starting in `-` beside
+a `${`, as in `chip-${kind}`. Those are left out, so a dead class of such a family is not listed.
+"""
+
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+WEB = ROOT / "web"
+
+
+def read(paths):
+    """The files' text, comments blanked (`//` after a colon is a URL's)."""
+    text = "\n".join(p.read_text(encoding="utf-8") for p in paths)
+    return re.sub(r"/\*(?!\.\w+['\"]).*?\*/|(?<!:)//[^\n]*", "", text, flags=re.S)
+
+
+def code_files():
+    """The page's code and the browser drivers', the generated wasm glue aside."""
+    src = [p for p in (WEB / "src").rglob("*") if p.suffix in (".ts", ".tsx") and "wasm" not in p.parts]
+    return src + sorted((WEB / "scripts").glob("*.mjs")) + [WEB / "index.html"]
+
+
+def unread_fields():
+    engine = WEB / "src" / "engine.ts"
+    code = read([p for p in code_files() if p != engine] + sorted((ROOT / "scripts").glob("*.mjs")))
+    words = set(re.findall(r"\w+", code))
+    # engine.ts's own functions may read a field: after a dot.
+    words |= set(re.findall(r"\.(\w+)", read([engine])))
+    crates = ROOT / "crates"
+    rust = {
+        "(hh-sim)": (crates / "hh-sim").rglob("*.rs"),
+        "(tests)": (crates / "hh-core" / "src" / "tests").rglob("*.rs"),
+    }
+    marks = {k: set(re.findall(r'[."](\w+)', read(v))) for k, v in rust.items()}
+    text = engine.read_text(encoding="utf-8")
+    owner = None
+    for n, line in enumerate(text.split("\n"), 1):
+        m = re.match(r"export (?:interface|type) (\w+)", line)
+        if m:
+            owner = m.group(1)
+        elif line.startswith("}"):
+            owner = None
+        elif owner and (f := re.match(r"  (\w+)\??:", line)) and f.group(1) not in words:
+            yield f"engine.ts:{n} {owner}.{f.group(1)}{''.join(f' {k}' for k, v in marks.items() if f.group(1) in v)}"
+
+
+def unused_classes():
+    css = read([WEB / "src" / "style.css"])
+    selectors = re.findall(r"([^{};]+)\{", css)
+    classes = sorted({c for s in selectors for c in re.findall(r"\.(-?[A-Za-z_][\w-]*)", s)})
+    code = read(code_files())
+    names = set(re.findall(r"[\w-]+", code))
+    starts = set(re.findall(r"([A-Za-z][\w-]*-)\$\{", code)) | set(re.findall(r"['\"`]([A-Za-z][\w-]*-)['\"`] \+", code))
+    ends = set(re.findall(r"\}(-[\w-]+)", code))
+    for c in classes:
+        if c not in names and not any(c.startswith(s) for s in starts) and not any(c.endswith(e) for e in ends):
+            yield f".{c}"
+
+
+def main():
+    sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+    if sys.argv[1:]:
+        print(__doc__)
+        return
+    for title, found in (("View fields no code reads:", unread_fields()), ("Classes no code names:", unused_classes())):
+        rows = list(found)
+        print(title, "none" if not rows else "")
+        for r in rows:
+            print(f"  {r}")
+
+
+if __name__ == "__main__":
+    main()

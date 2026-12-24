@@ -174,7 +174,7 @@ impl Seen {
         for (id, n) in &now.done {
             if *n > self.done.get(id).copied().unwrap_or(0) {
                 out.push(format!("project_done:{id}"));
-                self.run_projects += 1;
+                self.run_projects += u32::from(!new_run);
             }
         }
         out.extend(now.present.difference(&self.present).map(|x| format!("adversary:{x}")));
@@ -253,14 +253,18 @@ impl Recorder {
         let mut out = Vec::new();
         let mut ended = None;
         let new_run = g.career.run_number != self.run;
+        let now = Seen::now(r, g);
         if new_run {
             if let Some(e) = last_retirement(g) {
                 let per_day = if e.day > 0 { self.earned.to_f64() / e.day as f64 } else { 0.0 };
                 let reason = Some(if e.kind == "retired" { "chosen" } else { "forced" }.to_string());
+                // What completed on the run's last day is the ended run's.
+                let last = now.done.iter().filter(|(id, n)| **n > self.seen.done.get(*id).copied().unwrap_or(0));
+                let projects_done = self.seen.run_projects + last.count() as u32;
                 let summary = g.career.last_run.as_ref().map(|l| RunSummary {
                     buildings_built: l.stats.buildings_built,
                     research: l.stats.research_completed,
-                    projects_done: self.seen.run_projects,
+                    projects_done,
                     shipments: l.stats.shipments,
                 });
                 out.push(Line::RunEnd {
@@ -276,7 +280,6 @@ impl Recorder {
             }
             self.run = g.career.run_number;
         }
-        let now = Seen::now(r, g);
         for event in self.seen.diff(now, g, new_run) {
             out.push(Line::Event { tick: g.tick, run: g.career.run_number, day: g.run.day, event });
         }
@@ -538,5 +541,33 @@ mod tests {
         let (reason, summary) = &rec.run_ends[&1];
         assert!(matches!(reason.as_deref(), Some("forced" | "chosen")), "{reason:?}");
         assert!(summary.as_ref().is_some_and(|s| s.buildings_built > 0), "{summary:?}");
+    }
+
+    /// A project that ends its run (the Deep Space Telescope) counts for that run, not the next.
+    #[test]
+    fn a_run_counts_the_project_that_ends_it() {
+        use hh_core::content::content;
+        use hh_core::modules::{events, projects};
+        let ms = Milestones::from_json(include_str!("../../../configs/sim/milestones.json")).unwrap();
+        let mut s = Session::new(&crate::test_config(), 7, None).unwrap();
+        while events::active_quest(&s.state).is_some_and(|e| e.id != "qdeep_space_telescope") {
+            s.apply(&hh_core::Action::Cheat { cheat: hh_core::Cheat::CompleteQuest }).unwrap();
+        }
+        let p = content().project("deep_space_telescope").unwrap();
+        for res in p.costs.keys() {
+            let paid = projects::cost(&s.rules, &s.state, p, res);
+            s.state.career.projects.progress.entry(p.id.clone()).or_default().insert(res.clone(), paid);
+        }
+        s.state.run.project_rates.insert(p.id.clone(), [("credits".to_string(), Fx::ONE)].into());
+        let (mut rec, _) = Recorder::new(&ms, &s.rules, &s.state, false);
+        rec.before(&s.state);
+        s.advance(1);
+        assert_eq!(s.state.career.run_number, 2, "the Telescope retired the run");
+        let lines = rec.observe(&ms, &s.rules, &s.state, true);
+        let done = lines.iter().find_map(|l| match l {
+            Line::RunEnd { summary, .. } => summary.as_ref().map(|x| x.projects_done),
+            _ => None,
+        });
+        assert_eq!((done, rec.seen.run_projects), (Some(1), 0));
     }
 }

@@ -1,5 +1,4 @@
-// Every key the page keeps in localStorage, in one place (397): each was declared where it
-// is used before, across ten files. Read and write them through save.ts (`storageGet`,
+// Every key the page keeps in localStorage, in one place (397). Read and write them through save.ts (`storageGet`,
 // `storageSet`, `storageRemove`). All start `hh` (`STORAGE_PREFIX`): the Menu's Wipe
 // everything removes every such key, and Export everything keeps the ones that are settings,
 // which is every key not in `NOT_SETTINGS`. A new key goes here, and in `NOT_SETTINGS` when a

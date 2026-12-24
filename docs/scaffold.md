@@ -22,10 +22,10 @@ One tick is one day; a year is `modules.economy.params.days_per_year` days. Noth
 | Run day | `run.day` | +1 a tick; 0 at each retirement | 0 | built |
 | Run length `L` | `run.day` at retirement | (boredom sets it from Act 2, below; Act 1's one run ends at the Telescope) | | built |
 | Career days | `career.lifetime.days` | +`L` at each retirement (no gap days) | 0 | built |
-| Gap days | `career.gap_days` | +`C.gap_days` at each retirement | 0 | draft |
+| Gap days | `career.gap_days` | +`G` (below) at each retirement | 0 | draft |
 | Retirements | `career.retirements`, `run_number` | +1 at each retirement | 0, run 1 | built |
 | Longest run | `career.best_run_days` | max with `L` at each retirement but Act 1's end; kept through falls (371) | 0 | built |
-| Timeline day `t` (calendar) | `saga.timeline.day` | +1 a tick, and +`C.gap_days` at each retirement (at most to `A` − 1) | `t0` = 0 | draft |
+| Timeline day `t` (calendar) | `saga.timeline.day` | +1 a tick, and +`G` at each retirement (at most to `A` − 1) | `t0` = 0 | draft |
 | Arrival day `A` | `saga.timeline.arrival` | set at the timeline's start; a repel moves it | set anew | draft |
 
 - **Act 1 is one run** (288): no boredom cap (so no clamp from above, no forced retirement,
@@ -39,7 +39,7 @@ One tick is one day; a year is `modules.economy.params.days_per_year` days. Noth
 - **A retirement** takes no ticks: the next run starts in the same tick. What it costs is the
   **gap**, `G = ⌊(C.gap_days − days_per_year·⌊c⌋) × m⌋` (`c` the Cortex's
   `retirement_years_cut`, `G` ≥ 0; `m` the `gap_days_mult` modifier, from Earth Tech and an
-  achievement row): ideology scores and adversary Attention decay through `G` days
+  achievement row): ideology scores and the speculators' Attention decay through `G` days
   (`career::gap`, at the gap's own slower decay), and `G` is added to the timeline day
   (`timeline::on_retire`). So **the gap of Act 1's end is only a decay interval (no timeline
   exists yet), and every later gap spends calendar time**. No boredom or run day passes in

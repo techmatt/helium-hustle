@@ -13,7 +13,7 @@
 import { Fragment } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { CortexView } from '../engine';
-import { held } from '../format';
+import { held, mult } from '../format';
 import { runKey } from '../freshKeys';
 import { act, store, type Store } from '../store';
 import { panelText } from './common';
@@ -323,7 +323,7 @@ function Cortex({ s }: { s: Store }) {
       <style>{CSS}</style>
       <div class="cx-bar">
         <span {...tip("Insight is kept across retirements and resets when a timeline ends; the next timeline starts with a share of the Insight record (boosted by its timeline's waves won)")}>
-          Insight <b id="cortex-insight">{held(cx.insight)}</b> <span class="cx-dim">×{num(cx.yield_mult).toFixed(3).replace(/\.?0+$/, '')} yield</span>
+          Insight <b id="cortex-insight">{held(cx.insight)}</b> <span class="cx-dim">{mult(cx.yield_mult)} yield</span>
         </span>
         <span {...tip(cx.bonus_points > 0 ? `${cx.bonus_points} of the ${cx.points} permanent (Artificial Cognition, quest and achievement rewards)` : undefined)}>
           Talent points <b id="cortex-tp">{real.free}</b> <span class="cx-dim">free of {cx.points}</span>

@@ -27,9 +27,7 @@ else a forced one, else a voluntary one a program's `retire` line asked for that
   and ATLAS's state (the action announced, his effects, the share of new Insight set; [atlas.md](atlas.md)), the days spent in retirement gaps, peak power, career
   flags (the program instructions' unlocks and Programming among them), the program loadout library
   and its startup mark ([programs.md](programs.md)), ids researched (this timeline), owned and used, events seen, quests
-  (side quests too) and sub-objectives completed, chain quests started (`started_quests`:
-  an `on_start` grant comes once a career; 1.1's 20 propellant is an `on_complete` grant,
-  once as the quest completes), `timeline` (global) and `forever` project
+  (side quests too) and sub-objectives completed, chain quests started (`started_quests`), `timeline` (global) and `forever` project
   progress and completions, the Cortex's setup ([cortex.md](cortex.md)), achievements, the log, and the last finished run's summary
   (display: its number, length, whether forced, whether Act 1's end, stats and final ranks,
   and a forced retirement's unseen Running on Fumes ([boredom.md](boredom.md)), for the UI's

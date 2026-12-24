@@ -10,9 +10,6 @@
 use hh_core::content::{content, BuildingEffect, CommandEffect, Requirement, ResearchEffect};
 use hh_core::{Fx, Session, View};
 
-/// Days a flow resource's stock on hand is spread over as supply in the solve.
-const STOCK_DAYS: i64 = 40;
-
 /// The pads' fuel, a resource: a fixed id in the engine (`shipments.rs`). The pad
 /// building itself is asked of content (`roles::pad`).
 pub const FUEL: &str = "propellant";
@@ -48,9 +45,6 @@ pub struct Recipe {
     pub needs: Option<String>,
     /// Content modifier keys scaling its output.
     pub mods: Vec<String>,
-    /// A `Ship`'s most steps a day (per pad: the pads' cargo over the return timer and a day;
-    /// 403: an upper bound, as a pad loads only once back).
-    pub max: Option<Fx>,
 }
 
 /// What is owned and run: copies of each building recipe, steps a day of each command.
@@ -58,7 +52,7 @@ pub type Counts = Vec<Fx>;
 
 #[derive(Debug, Clone)]
 pub struct Model {
-    /// Resource ids, then the pseudo-resources a goal counts (`CARGO`, `TRADE`, `SCORE`).
+    /// Resource ids, then the pseudo-resource a goal counts (`SCORE`).
     pub res: Vec<String>,
     pub recipes: Vec<Recipe>,
     /// Resources that pile up without a cap and are spent from stock (credits, science).
@@ -69,8 +63,6 @@ pub struct Model {
     pub reveal: std::collections::BTreeMap<String, String>,
 }
 
-pub const CARGO: &str = "~cargo";
-pub const TRADE: &str = "~trade";
 pub const SCORE: &str = "~score";
 
 impl Model {
@@ -83,13 +75,11 @@ impl Model {
     }
 
     /// The model of the game now: recipes from content, open or one research away as the
-    /// view says, pads from the shipments config. `axis`: the Fund command that counts as score.
-    pub fn build(s: &Session, v: &View, axis: Option<&str>, cargo_good: Option<&str>) -> Model {
+    /// view says, pads from the shipments config.
+    pub fn build(s: &Session, v: &View) -> Model {
         let c = content();
         let mut res: Vec<String> = c.resources.iter().map(|r| r.id.clone()).collect();
-        for p in [CARGO, TRADE, SCORE] {
-            res.push(p.to_string());
-        }
+        res.push(SCORE.to_string());
         let ix = |id: &str| res.iter().position(|r| r == id).expect("content resource");
         let cap: Vec<Option<Fx>> =
             res.iter().map(|id| v.resources.iter().find(|r| r.id == id.as_str()).and_then(|r| r.cap)).collect();
@@ -171,13 +161,12 @@ impl Model {
                 gate: None,
                 needs: if open { None } else { research_open(&b.requires) },
                 mods: b.output_modifiers.clone(),
-                max: None,
             });
         }
         // The pad converter's numbers, from the config's shipments module.
         let sp = s.rules.config.module("shipments").expect("shipments module");
-        let (base_values, pad_cap, fuel, cooldown) =
-            (sp.fx_map("base_values"), sp.fx("pad_cargo_capacity"), sp.fx("fuel_per_pad"), sp.int("launch_cooldown"));
+        let (base_values, pad_cap, fuel) =
+            (sp.fx_map("base_values"), sp.fx("pad_cargo_capacity"), sp.fx("fuel_per_pad"));
         let load = hh_core::modules::shipments::load_amount(&s.rules, &s.state);
         // (317: the act's factor too, the engine's `shipments::act_pay_mult`: 310's Act 2 launch pay.)
         let pay = hh_core::modifiers::modifier(&s.rules, &s.state, "shipment_credit_mult")
@@ -202,7 +191,7 @@ impl Model {
             match &cmd.effect {
                 Some(CommandEffect::LoadPads) => {
                     for (good, value) in &base_values {
-                        if !v.pad_goods.iter().any(|g| g == good) || cargo_good.is_some_and(|g| g != good) {
+                        if !v.pad_goods.iter().any(|g| g == good) {
                             continue;
                         }
                         let demand =
@@ -216,7 +205,7 @@ impl Model {
                             kind: Kind::Ship,
                             command: cmd.id.clone(),
                             ins: i,
-                            outs: vec![(ix("credits"), credits), (ix(TRADE), credits), (ix(CARGO), load)],
+                            outs: vec![(ix("credits"), credits)],
                             grant: Fx::ZERO,
                             land: 0,
                             stores: Vec::new(),
@@ -224,25 +213,9 @@ impl Model {
                             gate: gate.clone(),
                             needs: needs.clone(),
                             mods: Vec::new(),
-                            max: Some(pad_cap / load / Fx::from_int(cooldown + 1)),
                         });
                     }
                 }
-                Some(CommandEffect::Fund { axis: a }) if axis == Some(a.as_str()) => recipes.push(Recipe {
-                    id: cmd.id.clone(),
-                    kind: Kind::Command,
-                    command: cmd.id.clone(),
-                    ins,
-                    outs: vec![(ix(SCORE), Fx::ONE)],
-                    grant: Fx::ZERO,
-                    land: 0,
-                    stores: Vec::new(),
-                    open,
-                    gate,
-                    needs,
-                    mods: Vec::new(),
-                    max: None,
-                }),
                 // A plain converter: what it costs to what it makes (other effect commands
                 // move nothing the model counts).
                 None if !cmd.produces.is_empty() => {
@@ -266,7 +239,6 @@ impl Model {
                         gate,
                         needs,
                         mods: Vec::new(),
-                        max: None,
                     })
                 }
                 _ => {}
@@ -348,25 +320,17 @@ impl Model {
         }
     }
 
-    /// The steady state: each recipe's run fraction and each resource's net rate a day.
+    /// The steady state: each resource's net rate a day.
     /// A flow resource short of supply scales its consumers down together (the engine's
     /// partial pass, without its order); stock resources (credits, science) never limit here,
-    /// their rate just goes negative. `stock` on hand counts as supply spread over
-    /// [`STOCK_DAYS`] (the propellant a quest granted feeds a first launch).
-    pub fn solve(&self, n: &Counts, stock: Option<&[Fx]>) -> (Vec<Fx>, Vec<Fx>) {
+    /// their rate just goes negative. Stock on hand is not supply.
+    pub fn solve(&self, n: &Counts) -> Vec<Fx> {
         let k = self.res.len();
         let mut frac = vec![Fx::ONE; self.recipes.len()];
         let mut supply = vec![Fx::ZERO; k];
         let mut demand = vec![Fx::ZERO; k];
-        let held: Vec<Fx> = (0..k)
-            .map(|i| {
-                stock
-                    .filter(|_| !self.stock_only[i] && self.cap[i].is_some())
-                    .map_or(Fx::ZERO, |s| s[i].max(Fx::ZERO).mul_ratio(1, STOCK_DAYS))
-            })
-            .collect();
         for _ in 0..8 {
-            supply.copy_from_slice(&held);
+            supply.iter_mut().for_each(|x| *x = Fx::ZERO);
             demand.iter_mut().for_each(|x| *x = Fx::ZERO);
             for (j, r) in self.recipes.iter().enumerate() {
                 if n[j] <= Fx::ZERO {
@@ -400,24 +364,14 @@ impl Model {
                 break;
             }
         }
-        // Net of what is made and used: the stock that fed the steps isn't a rate.
-        let rates = (0..k).map(|i| supply[i] - held[i] - demand[i]).collect();
-        (rates, frac)
+        (0..k).map(|i| supply[i] - demand[i]).collect()
     }
 
-    /// The flow resource most over-asked by what runs (supply over demand lowest), stock
-    /// on hand counted as in [`Model::solve`]: what a chain's next maker should make.
-    pub fn shortest(&self, n: &Counts, stock: &[Fx]) -> Option<usize> {
+    /// The flow resource most over-asked by what runs (supply over demand lowest): what a
+    /// chain's next maker should make.
+    pub fn shortest(&self, n: &Counts) -> Option<usize> {
         let k = self.res.len();
-        let mut supply: Vec<Fx> = (0..k)
-            .map(|i| {
-                if !self.stock_only[i] && self.cap[i].is_some() {
-                    stock[i].max(Fx::ZERO).mul_ratio(1, STOCK_DAYS)
-                } else {
-                    Fx::ZERO
-                }
-            })
-            .collect();
+        let mut supply = vec![Fx::ZERO; k];
         let mut demand = vec![Fx::ZERO; k];
         for (j, r) in self.recipes.iter().enumerate() {
             if n[j] > Fx::ZERO {

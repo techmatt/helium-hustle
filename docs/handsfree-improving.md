@@ -68,13 +68,13 @@ Lessons from 294's and 296's passes, all still true of the rules:
 - **The Cortex setup's order matters:** moving `vigilance-nationalist` from third, or
   reaching for the branch tips (`logic-x`, `vigilance-x`, `logistics-x`), halved the
   arrival fleet.
-- **Research in order:** no line reads whether a research is done, so a later one waits
-  for a stock its forerunner would have spent.
+- **Research in order:** `if <research> researched` (472) reads whether one is done; without it
+  a later one waits for a stock its forerunner would have spent.
 - **Energy spirals.** A Data Center short of energy stops its processor; gate consumers on
   `energy per day`. 328's sets found more: selling compute and Introspect hold energy at 0
   early in a run, so a Smelter's 25 energy or the next panel never comes (the shipped set
   sits there in timeline 1's runs 2-3); Proving Grounds draw 3 a day each, and their land
-  past ~120 owned brings ATLAS's grid drain; a buy priced over its resource's cap (titanium
+  past ~120 owned brings ATLAS (Land rush, then Grid disruption); a buy priced over its resource's cap (titanium
   20, propellant 30 before Depots) is refused, so a threshold above a cap never fires.
   Programs are paid before building upkeep: a tab that Introspects or Dreams every pass
   leaves refineries and Data Centers unpaid.

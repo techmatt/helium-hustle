@@ -22,7 +22,7 @@ pub enum AchievementCondition {
     PromotesInRun { at_least: u32 },
     /// Run: research completed this run, on or before the run's day `by_day`.
     ResearchByDay { at_least: u32, by_day: u64 },
-    /// Timeline: Insight paid to ATLAS this timeline, across its runs (377; was a run's).
+    /// Timeline: Insight paid to ATLAS this timeline, across its runs (377).
     AtlasPaidInTimeline { at_least: Fx },
     /// Run, at the end of each run-year (days 1-365, 366-730, ...): launches paid at least
     /// `pay_at_least` credits in it and speculators took under `share_under` of what they
@@ -54,7 +54,7 @@ pub enum AchievementCondition {
     /// Timeline: talent points spent in the Cortex build.
     TalentPointsSpent { at_least: u32 },
     /// Timeline: Ships-group ships built of `classes` classes (any Earth's yards build) this
-    /// timeline (327; was every class the yards build, at least `classes`).
+    /// timeline (327).
     ShipClassesBuilt { classes: u32 },
     /// Timeline: `tracks` Earth Tech tracks have reached their last row.
     EarthTechFinal { tracks: u32 },

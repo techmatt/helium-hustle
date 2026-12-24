@@ -52,5 +52,5 @@ The lines as implemented: [rules/programs-verbs.md](../rules/programs-verbs.md).
   name the actual tab. Blocks' tab picker offers it, Text reads and colors it, the line's card
   says in a full sentence what it means; no unlock of its own. A new run's start is unchanged
   (tabs empty, then the startup program). *Defaults (442):* a new line still starts on
-  Program A; Text has no autocomplete, so the All instructions shapes read `<tab | this>` and
+  Program A; Text's completion shows no list, so the All instructions shapes read `<tab | this>` and
   their filter finds "this"; a line whose braces hold `this` says which tab that is.

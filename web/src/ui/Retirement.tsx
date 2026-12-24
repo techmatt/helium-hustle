@@ -17,7 +17,7 @@ function changeText(now: Fx, next: Fx, fmt: (x: Fx) => string): string {
   return Number(now) === Number(next) ? fmt(next) : `${fmt(now)} → ${fmt(next)}`;
 }
 
-export function NextRunRows({ v }: { v: View }) {
+function NextRunRows({ v }: { v: View }) {
   const c = v.career;
   const n = v.next_run;
   const longest = (x: { best_run_days: number; boredom_resistance: Fx }) => (
@@ -138,7 +138,6 @@ export function Retirement({ s }: { s: Store }) {
             {...retireHoverProps}
             onClick={() => {
               setConfirming(false);
-              setRetireHover(false);
               act({ type: 'retire' });
             }}
           >

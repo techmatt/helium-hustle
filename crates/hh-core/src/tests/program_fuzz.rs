@@ -3,21 +3,11 @@
 //! lines back, and a game reloaded from its JSON, or edited to the lines it already has, goes on
 //! as it would have.
 
-use super::support::{own, put};
+use super::support::{own, put, Rand};
 use super::{f, logic_open, rules, set};
 use crate::program_text::{parse, to_text};
 use crate::state::{Clause, Cmp, Condition, Entry, GameState, LineOutcome as O, Op, Reading};
 use crate::{Action, Rules};
-
-/// A small generator (the tests' own: no game stream).
-struct Rand(u64);
-
-impl Rand {
-    fn below(&mut self, n: u64) -> u64 {
-        self.0 = self.0.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
-        (self.0 >> 33) % n
-    }
-}
 
 /// A program as a tree, written flat (`else if`) or nested (`else` / `if`).
 enum Node {

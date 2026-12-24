@@ -24,7 +24,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { View } from '../engine';
 import { slotLetter } from '../format';
-import { act, setNotice, store, unmarkWaitingStartup } from '../store';
+import { act, held as clockHeld, setNotice, store, unmarkWaitingStartup } from '../store';
 import { PanelLine } from './common';
 import { loadoutHelp, tip } from './helpText';
 import { ListRow, useRowMenus } from './ListRow';
@@ -101,7 +101,7 @@ export function Library({ v, program }: { v: View; program: number }) {
       if (e.repeat) return;
       // 425: a story page, run summary or fall over the view takes the key (the browser's
       // dialog still held off): nothing behind it is saved unseen.
-      if (store.summary || store.fall || store.storyPages.length > 0) return;
+      if (clockHeld()) return;
       const l = latest.current;
       const at = document.activeElement;
       // 425: typed in the Save-as box, it saves under that name, as Enter there does.

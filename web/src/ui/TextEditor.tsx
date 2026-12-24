@@ -1,5 +1,5 @@
 // The Programs view's Text mode (Programs.tsx): one program as plain text (one statement a
-// line, `if`, `else` and `while` bodies indented, two spaces a level, `#` notes), which is also its copy and paste import and
+// line, block bodies (`if`, `while`, `until done`...) indented, two spaces a level, `#` notes), which is also its copy and paste import and
 // export. The engine parses the text (`parse_program_text`) and writes it
 // (`program_text`); this file never parses. The draft re-parses as it is typed, with each
 // line's status in the gutter, and is saved (`set_program`) on Apply or on leaving
@@ -16,7 +16,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { engine, type CodeToken, type Entry, type ParsedText, type ProgramView, type View } from '../engine';
 import { slotLetter, thisTabText } from '../format';
-import { act, breakLine, gameEpoch, keepBreakNotice, onPlayerSpeed, parseProgramText, programComplete, setNotice, store, type Store } from '../store';
+import { act, breakLine, gameEpoch, held as clockHeld, keepBreakNotice, onPlayerSpeed, parseProgramText, programComplete, setNotice, store, type Store } from '../store';
 import { DOT_TITLE, GutterMark, entryStatus, flaggedStatus, freeTitle, newLineStatus, noteStatus, type LineStatus } from './Gutter';
 import { InstructionPanel } from './Instructions';
 import { blockHalfTyped, numberHalfTyped, indentText, insertedAt, insertLine, matchOrigins, originsOf } from './programEdit';
@@ -459,7 +459,7 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
   useEffect(() => {
     const onKey = (ev: KeyboardEvent) => {
       const a = area.current;
-      if (!a || !isUndoKey(ev) || a.value !== '' || store.summary || store.fall || store.storyPages.length > 0) return;
+      if (!a || !isUndoKey(ev) || a.value !== '' || clockHeld()) return;
       const t = ev.target as HTMLElement | null;
       if (t !== a && t?.closest?.('input, textarea, select')) return;
       if (drops.current.length === 0) {

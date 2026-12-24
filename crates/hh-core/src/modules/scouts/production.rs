@@ -49,7 +49,7 @@ pub fn output_per_year(r: &Rules, g: &GameState) -> Fx {
 /// Industry's capstone), at once. 0 with no timeline.
 pub fn points_per_year(r: &Rules, g: &GameState) -> Fx {
     let Some(t) = g.saga.timeline.as_ref() else { return Fx::ZERO };
-    production_before_levels(r, &t.swarm, t.day) * crate::modifiers::modifier(r, g, "earth_production_mult")
+    production_before_levels(r, &t.swarm, t.day) * crate::modifiers::modifier(r, g, LAUNCH_KEY)
 }
 
 /// The modifier key the launches' factor joins (270): Earth production's level multipliers.
@@ -83,7 +83,7 @@ pub fn launch_factor(r: &Rules, g: &GameState) -> Fx {
 }
 
 /// Earth ship tech (250): the multiplier on human ships' hull and fire, the product of the
-/// held `warship_strength_mult` sources (Aerospace track rows, its passive), mirroring intel's on the swarm.
+/// held `warship_strength_mult` sources (today the Aerospace track's lever alone), mirroring intel's on the swarm.
 pub fn ship_tech(r: &Rules, g: &GameState) -> Fx {
     crate::modifiers::modifier(r, g, "warship_strength_mult")
 }
@@ -93,7 +93,7 @@ pub fn ship_tech(r: &Rules, g: &GameState) -> Fx {
 /// launches' factor at its most); ship tech and its most. `None` with no timeline.
 pub fn levers(r: &Rules, g: &GameState) -> Option<crate::state::FightLevers> {
     let t = g.saga.timeline.as_ref()?;
-    let shipyard = crate::modifiers::modifier(r, g, "earth_production_mult");
+    let shipyard = crate::modifiers::modifier(r, g, LAUNCH_KEY);
     // Before Feed the Yards (299) launches give nothing, and their headroom isn't shown.
     let launches =
         if launches_count(g) { (Fx::ONE + r.p.scouts.launch_bonus_max) / launch_factor(r, g) } else { Fx::ONE };
@@ -101,9 +101,7 @@ pub fn levers(r: &Rules, g: &GameState) -> Option<crate::state::FightLevers> {
     Some(crate::state::FightLevers {
         alert_fill: fill(r, &t.swarm).min(Fx::ONE),
         shipyard,
-        shipyard_most: shipyard
-            * crate::modules::earth_tech::headroom(g, "earth_production_mult")
-            * launches.max(Fx::ONE),
+        shipyard_most: shipyard * crate::modules::earth_tech::headroom(g, LAUNCH_KEY) * launches.max(Fx::ONE),
         ship_tech,
         ship_tech_most: ship_tech * crate::modules::earth_tech::headroom(g, "warship_strength_mult"),
     })

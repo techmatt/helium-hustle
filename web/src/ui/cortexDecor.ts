@@ -11,8 +11,8 @@ const SECTORS = SECTOR_DEFS;
 export const BEZEL_IN = 512;
 export const BEZEL_OUT = 556;
 export const CORONA_IN = 559;
-export const CORONA_LEN: [number, number] = [10, 36];
-export const CORONA_COUNT = 140;
+const CORONA_LEN: [number, number] = [10, 36];
+const CORONA_COUNT = 140;
 /** Background neurons, their dendrites and traces stay outside this radius. */
 export const DECO_MIN_R = 640;
 

@@ -42,7 +42,6 @@ use hh_core::state::{Amount, Clause, Cmp, Condition, Entry, Join, Joined, Op, Re
 use hh_core::view::PadView;
 use hh_core::{Action, Fx, View};
 
-use super::builder::Builder;
 use super::buy::{buy_land_for, try_buy};
 use super::planner::under::{Advice, Brain};
 use super::roles;
@@ -161,9 +160,9 @@ pub(crate) const BUILD: usize = 4;
 pub struct Author {
     /// The plan phase's and the axis's goals.
     dir: Directives,
-    /// Only its `horizon` is read (sparse looks; the author buys through
-    /// [`try_buy`] and [`buy_land_for`], never its scores).
-    b: Builder,
+    /// Whether looks are sparse (the gap past `hand_gap`): land is bought first
+    /// ([`buy_land_for`]), a full pad launches before building.
+    sparse: bool,
     buys: u32,
     dream_at: i64,
     stale_days: u64,
@@ -241,7 +240,6 @@ pub struct Author {
 impl Author {
     pub fn new(k: &Knobs) -> Self {
         let min_gap = k.get("min_gap", 1).max(1) as u64;
-        let b = Builder::new(k);
         Author {
             // `diversify` (default 0): the directive of that name, for the debug
             // autopilot, whose boosted runs fill no cap with the plain rule's goods.
@@ -257,7 +255,7 @@ impl Author {
                 no_promote: k.get("promote", 1) == 0,
                 ..Directives::default()
             },
-            b,
+            sparse: false,
             buys: k.get("buys", 3).max(1) as u32,
             dream_at: k.get("dream_at", 60).clamp(0, 100),
             stale_days: k.get("stale_days", 300).max(1) as u64,
@@ -586,7 +584,7 @@ impl Author {
         if !self.dir.build.is_empty() && !self.building_out(p.view()) && self.capstone_owes_credits(p.view()) {
             return None;
         }
-        let sparse = self.b.sparse();
+        let sparse = self.sparse;
         for _ in 0..self.buys {
             let v = p.view();
             let found = self.reachable_target(v);
@@ -1236,7 +1234,7 @@ impl Agent for Author {
             self.dir.side_by_side.retain(|id| !a.drop.contains(id));
         }
         // The last gap stands in for the next (it is chosen after building).
-        self.b.horizon = if self.gap > self.hand_gap { self.gap } else { 0 };
+        self.sparse = self.gap > self.hand_gap;
         self.track(p.view());
         if run != self.run || built != self.built {
             self.run = run;
@@ -1265,7 +1263,7 @@ impl Agent for Author {
         }
         // At sparse looks a full pad launches before building, so the look sees
         // it empty (154).
-        if self.b.sparse() {
+        if self.sparse {
             super::hand_launch(p);
         }
         self.research(p);

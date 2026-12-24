@@ -16,6 +16,8 @@ How the engine is put together. The rules are in [rules/](rules/README.md); the 
   autoplayer, one seat: [simulator-measuring.md](simulator-measuring.md#accelerators)) and for the play record
   every career keeps (`playrecord`, `milestones`; `web/src/record.ts`); `hh-sim` code it reaches must not read the
   clock (`Instant` panics in wasm) or the disk.
+- **`hh-farm`**: the farm's wasm bundle, `hh-sim farm`'s code ([farming.md](farming.md)).
+- **`xtask`**: the runner behind the test lanes ([README](../README.md), *Build and test*).
 - **`web/`**: Vite + TypeScript + Preact. Renders the engine's view, sends actions, owns
   the wall clock ([web/README.md](../web/README.md)).
 
@@ -117,7 +119,8 @@ research, project, Earth Tech part, scout wave) goes through `GameState::note`: 
 place to observe them (the chronicle's pins hook there).
 **Adversaries:** Attention, the speculators and every countdown in `modules/attention.rs`
 (the speculators' bursts on demand in `modules/demand.rs`), ATLAS in
-`modules/attention/atlas.rs` ([rules/attention.md](rules/attention.md)); scouts, intel, the
+`modules/attention/atlas.rs` ([rules/attention.md](rules/attention.md),
+[rules/atlas.md](rules/atlas.md)); scouts, intel, the
 alert level and warship output in `modules/scouts.rs` and `scouts/production.rs`
 ([rules/scouts.md](rules/scouts.md)); the arrival's waves in `modules/arrival.rs`, their
 threats and costs in `configs/battle.json` read by `battle/config.rs`

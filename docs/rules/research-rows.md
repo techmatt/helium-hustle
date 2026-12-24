@@ -13,7 +13,7 @@ shown with their Earth Tech row before a Lab):
 
 | Group | Revealed |
 |---|---|
-| Blueprints, Political Influence, Programs, Overclock Algorithms, Program Analysis | always (their `visible_when` gates them) |
+| Blueprints, Political Influence, Programs, Overclock Algorithms | always (their `visible_when` gates them) |
 | Self-Maintenance, Extraction, Abstract Theorems, and Recreation Dome Blueprints | once a Research Lab is built this run (the silent one-off `research_lab_built` fired) |
 | Market Analysis | once speculators are present this run (the one-off `speculators_arrive` fired); Threat Forecasting alone also once ATLAS is met (`atlas_arrives` fired this run) |
 

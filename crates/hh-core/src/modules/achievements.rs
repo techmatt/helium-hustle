@@ -168,8 +168,8 @@ pub fn day(r: &Rules, g: &mut GameState) {
 }
 
 /// Auto-research (step 12, after the events): each flagged item not yet bought this run
-/// whose purchase is allowed now (visible, prerequisites held, science and every other
-/// cost on hand) is bought, in content order. Not a hand purchase.
+/// whose purchase is allowed now (visible, prerequisites held, the
+/// science on hand) is bought, in content order. Not a hand purchase.
 pub fn auto_research(r: &Rules, g: &mut GameState) {
     if g.career.auto_research.is_empty() || !auto_research_open(r, g) {
         return;
@@ -306,7 +306,7 @@ pub fn standing(r: &Rules, g: &GameState, c: &C) -> Option<(Fx, Fx)> {
             (g.saga.timeline.as_ref().map_or(Fx::ZERO, |t| t.credits_earned), *at_least)
         }
         C::TalentPointsSpent { at_least } => (count(super::cortex::spent(&g.career.cortex)), count(*at_least)),
-        // 327: any `classes` classes (was every open one, at least `classes`).
+        // 327: any `classes` classes.
         C::ShipClassesBuilt { classes } => (count(ship_classes(g).0), count(*classes)),
         C::EarthTechFinal { tracks } => (count(tracks_final(g)), count(*tracks)),
         C::EarthTechRowsByYear { rows, .. } => (count(min_rows(g)), count(*rows)),
@@ -361,8 +361,8 @@ fn holds(r: &Rules, g: &GameState, a: &Achievement) -> bool {
         return false;
     }
     let Some((have, need)) = standing(r, g, &a.condition) else { return false };
-    // The check runs before the day's increment, so the day being run counts (as a quest's
-    // `days_survived`): the view's full "365 / 365" bar is earned that day (292).
+    // The check runs before the day's increment, so the day being run counts: the view's
+    // full "365 / 365" bar is earned that day (292).
     let have = if matches!(a.condition, C::RunDays { .. }) { have + Fx::ONE } else { have };
     have >= need
 }

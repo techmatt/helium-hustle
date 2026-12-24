@@ -458,9 +458,7 @@ pub struct Generalist {
     /// rule; its read (and the variants dropped): experiments/results/335_skilled_launches_and_fleet_funding.
     energy_hold: bool,
     /// ATLAS's share of new Insight (307, 477; `appease=N`, a percent, 100 by default).
-    /// `appease=-1` (433, casual's): `None`, his share is never set, so it stays as the engine
-    /// starts it.
-    appease: Option<u32>,
+    appease: u32,
     /// `plain=1` (433, casual's; off): plain-line programs only, so no `up to rank K` on the
     /// Fund line and no `if` or `up to` line whatever `ifs` and `build_line` say. Strategy,
     /// not a rule: what a tier knows to do (Matt, 2026-12-21).
@@ -669,7 +667,7 @@ impl Generalist {
             proj_payback: k.get("proj_payback", 0).clamp(0, 100_000) as u64,
             scope_first: k.get("scope_first", 0) > 0,
             energy_hold: k.get("energy_hold", 1) > 0,
-            appease: u32::try_from(k.get("appease", 100)).ok().map(|n| n.min(100)),
+            appease: k.get("appease", 100).clamp(0, 100) as u32,
             plain: k.get("plain", 0) > 0,
             simple_talents: k.get("simple_talents", 0) > 0,
             talents: None,
@@ -949,7 +947,13 @@ impl Generalist {
 
     /// The goods shipped now: the active pads' and the Mass Driver's.
     fn shipped(v: &View) -> Vec<&str> {
-        super::shipped(v)
+        let mut out: Vec<&str> = v.pads.iter().filter(|x| x.active).filter_map(|x| x.good.as_deref()).collect();
+        if let Some(g) = v.mass_driver.as_ref().and_then(|d| d.good.as_deref()) {
+            out.push(g);
+        }
+        out.sort_unstable();
+        out.dedup();
+        out
     }
 
     /// What one more Arbitrage Engine wins back a day, in credits (310; strategy): the run's
@@ -957,7 +961,20 @@ impl Generalist {
     /// good's pool takes that `engine_days` of one engine's drain would give back (the
     /// suppression curve's drop), over the good's demand.
     fn engine_gain(&self, v: &View, r: &Rules) -> Fx {
-        super::engine_gain(v, r, self.engine_drain.mul_int(self.engine_days))
+        let drain = self.engine_drain.mul_int(self.engine_days);
+        let goods = Self::shipped(v);
+        if goods.is_empty() || v.day == 0 {
+            return Fx::ZERO;
+        }
+        let supp = |n: Fx| if n <= Fx::ZERO { Fx::ZERO } else { hh_core::modules::demand::suppression(r, n) };
+        let per_good = v.run_stats.trade_credits / Fx::from_int(v.day as i64) / Fx::from_int(goods.len() as i64);
+        let mut g = Fx::ZERO;
+        for m in v.markets.iter().filter(|m| goods.contains(&m.good.as_str())) {
+            let n = m.speculators.unwrap_or(Fx::ZERO);
+            let d = m.demand.unwrap_or(Fx::ONE / Fx::from_int(2)).max(Fx::ONE / Fx::from_int(20));
+            g += per_good * (supp(n) - supp((n - drain).max(Fx::ZERO))) / d;
+        }
+        g
     }
 
     /// The speculators' engine to buy now (310): an Arbitrage Engine that pays itself back,
@@ -2148,9 +2165,7 @@ impl Generalist {
 
     /// ATLAS's share of new Insight (477): `appease`% goes to him until his price is met.
     fn appease(&mut self, p: &mut Player) {
-        if let Some(percent) = self.appease {
-            super::appease_atlas(p, percent);
-        }
+        super::appease_atlas(p, self.appease);
     }
 
     /// Free talent points go along the table's path ([`cases::cortex_path`]), then to whatever

@@ -151,18 +151,9 @@ fn modifier_sentence(key: &str, f: Fx) -> Option<String> {
             format!("Speculators wait {p} {} between bursts.", if up { "longer" } else { "less" })
         }
         "science_output_mult" | "excavator_output_mult" | "fabricator_output_mult" | "power_plant_output_mult" => {
-            let c = content();
-            let bs: Vec<&Building> =
-                c.buildings.iter().filter(|b| b.output_modifiers.iter().any(|x| x == key)).collect();
+            let (bs, res) = output_of(key);
             let names: Vec<String> = bs.iter().map(|b| building_name_n(&b.id, 2).to_string()).collect();
-            let mut res: Vec<String> = Vec::new();
-            for b in &bs {
-                for r in b.produces.keys() {
-                    if !res.contains(&res_name(r)) {
-                        res.push(res_name(r));
-                    }
-                }
-            }
+            let res: Vec<String> = res.iter().map(|r| res_name(r)).collect();
             format!("{} make {p} {more} {}.", listed(&names), listed(&res))
         }
         _ => return None,
@@ -262,7 +253,7 @@ impl KeyLine {
 use Target::*;
 
 /// The yearly escalation's modifier (`boredom::escalation_per_year`).
-const ESCALATION_KEY: &str = "escalation_excess_mult";
+pub(super) const ESCALATION_KEY: &str = "escalation_excess_mult";
 
 /// Every modifier key (`content::MODIFIER_KEYS`), in its order.
 const KEYS: &[KeyLine] = &[
@@ -511,6 +502,21 @@ fn resistance_group(r: &Rules, g: &GameState) -> Option<EffectGroup> {
     })
 }
 
+/// The buildings whose output modifier `key` scales, and the resources they make, each once.
+fn output_of(key: &str) -> (Vec<&'static Building>, Vec<&'static str>) {
+    let bs: Vec<&'static Building> =
+        content().buildings.iter().filter(|b| b.output_modifiers.iter().any(|x| x == key)).collect();
+    let mut res: Vec<&'static str> = Vec::new();
+    for b in &bs {
+        for r in b.produces.keys() {
+            if !res.contains(&r.as_str()) {
+                res.push(r);
+            }
+        }
+    }
+    (bs, res)
+}
+
 /// A modifier key at factor `f` (the change `f − 1`), as its group; `None` for a key the
 /// renderer doesn't know.
 pub fn modifier(key: &str, f: Fx) -> Option<EffectGroup> {
@@ -520,17 +526,8 @@ pub fn modifier(key: &str, f: Fx) -> Option<EffectGroup> {
     let c = content();
     Some(match kl.target {
         Output => {
-            let bs: Vec<&Building> =
-                c.buildings.iter().filter(|b| b.output_modifiers.iter().any(|x| x == key)).collect();
+            let (bs, res) = output_of(key);
             let ids: Vec<&str> = bs.iter().map(|b| b.id.as_str()).collect();
-            let mut res: Vec<&str> = Vec::new();
-            for b in &bs {
-                for r in b.produces.keys() {
-                    if !res.contains(&r.as_str()) {
-                        res.push(r);
-                    }
-                }
-            }
             let items =
                 res.iter().map(|r| EffectItem::new(res_icon(r), Form::Pct, change, res_name(r), good)).collect();
             group(upgrade(&buildings_words(&ids, false)), items)
@@ -697,7 +694,7 @@ pub fn tech(effects: &[TechEffect], id: Option<&str>) -> Vec<EffectGroup> {
             )),
             TechEffect::Flag { flag } => out.extend(opened_by_flag(flag)),
             TechEffect::Ship { ship } => {
-                let name = crate::battle::shipped().cfg.ship(ship).map_or(ship.as_str(), |s| s.name.as_str());
+                let name = super::ship_name(ship);
                 out.push(group("Opens warship", vec![EffectItem::name(name)]));
             }
             TechEffect::Axiom { sector } => out.push(group(
@@ -1023,7 +1020,7 @@ pub fn project(p: &Project) -> Vec<EffectGroup> {
                 vec![EffectItem::new(Some("earth_tech_points"), Form::Pct, *amount, "Focus", true)],
             )),
             ProjectReward::Ship { ship } => {
-                let name = crate::battle::shipped().cfg.ship(ship).map_or(ship.as_str(), |s| s.name.as_str());
+                let name = super::ship_name(ship);
                 out.push(group("Joins Earth's fleet", vec![EffectItem::new(None, Form::Num, Fx::ONE, name, true)]))
             }
         }
@@ -1129,7 +1126,7 @@ fn reward_sentence(reward: &ProjectReward, k: usize, g: &EffectGroup) -> Option<
         }
         ProjectReward::FocusAdd { amount } => format!("Focus +{}%.", words(amount.mul_int(100))),
         ProjectReward::Ship { ship } => {
-            let name = crate::battle::shipped().cfg.ship(ship).map_or(ship.as_str(), |s| s.name.as_str());
+            let name = super::ship_name(ship);
             // "An Ark", "An AEGIS" (341: "A Ark").
             let a = if name.starts_with(['A', 'E', 'I', 'O', 'U']) { "An" } else { "A" };
             format!("{a} {name} joins Earth's fleet.")

@@ -71,7 +71,7 @@ fn parse(args: &[String]) -> Result<Opts, Fail> {
     let mut it = args.iter();
     while let Some(a) = it.next() {
         let mut val = || it.next().cloned().ok_or_else(|| Fail::Usage(format!("{a} needs a value")));
-        let num = |v: String| v.parse::<u64>().map_err(|_| Fail::Usage(format!("bad {a} {v:?}")));
+        let num = |v: String| crate::number(a, &v);
         let fx = |v: String| Fx::parse(&v).map_err(|e| Fail::Usage(format!("{a}: {e}")));
         o.given.push(a.clone());
         match a.as_str() {

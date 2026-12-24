@@ -19,7 +19,7 @@ the bottom bar no longer shows years until arrival.
   `back_online_year`), and a **Retire** button with the Retirement panel's two-step confirm.
 - **Retire preview:** hovering (or focusing) any Retire button in the game, the view's or the
   Retirement panel's, draws a ghost hatched gap from now to the year it comes back online and
-  switches the header to the figures after retiring ("2134 → 2139 · … · back online 2139").
+  switches the header to the figures after retiring ("2134 → 2142 · … · back online 2142").
   The bottom bar's calendar shows "retire now: back online <year>" meanwhile, so
   the preview shows with the view closed too (243's default). Closing the view or the panel
   under the pointer (Esc) clears it (252).

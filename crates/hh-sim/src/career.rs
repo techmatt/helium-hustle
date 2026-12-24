@@ -475,7 +475,7 @@ pub trait Watch {
 /// Plays `agent` on `s` look by look until `watch` is done or `max_ticks`
 /// pass: each look the agent acts, then the ticks to its next look play, a
 /// run's end (a forced retirement) waking it early.
-/// The loop the careers share (`play`, `hh-sim trace`, `hh-sim axes`, `checkpoints`);
+/// The loop every career read shares (`play`, `trace`, `timelines`, `handsfree` and the rest);
 /// `strategy`'s single-run plays and `axes --reference` have their own
 /// (`strategize::play_agent`, `axes::reference_run`).
 pub fn drive(

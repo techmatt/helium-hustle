@@ -134,12 +134,11 @@ Readings and the basic gauges: [programs-readings.md](programs-readings.md) (345
 - **Programming (2026-11-25, replacing 2026-11-24's).** **Programming** is a research-view
   item (placeholder price), on sale from quest 1.6 Friends in High Places' start on (Matt, 2026-11-26); not a quest
   task. Buying it is permanent: a career flag (`programming`) that survives retirement and
-  a timeline's end, like `swarm_revealed`; once bought it never shows again. It hides only
-  the Programs nav tile and its view (Text | Blocks, the all-instructions panel); the
-  program rules are unchanged. Saves already past it get the flag on load
-  ([architecture.md](../architecture.md#records-and-saves)). Sim players and the golden script never buy it (nothing they use is
-  gated). The price takes the Archives' discounts like any research (ideology ranks no longer
-  touch research prices, [rules/research.md](../rules/research.md)).
+  a timeline's end, like `swarm_revealed`; once bought it never shows again. It hides
+  the Programs nav tile and its view (Text | Blocks, the all-instructions panel), and Conditional
+  Logic needs it; the other program rules are unchanged. Of the sim players only the hands-off one and the
+  generalist's `ifs` knob buy it; the golden script never does. The price takes the Archives' discounts like any research (it has no
+  ideology tag, so no rank touches its price: [rules/research.md](../rules/research.md)).
 - **The library: loadouts, saving under a held name, quiet saves, programs persisting**
   (2026-11-20; 344; 389; 392): [programs-library.md](programs-library.md) (split in 397).
 - **"Add to Program" (2026-11-22)**, not "Add to Program 1": the active program is implied.

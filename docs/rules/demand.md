@@ -46,8 +46,8 @@ clamped to −1..1, times `noise_amplitude`. All fixed point; no floats.
 **Speculator suppression.** Each good has its own pool `n`:
 `suppression = speculator_max_suppression × n / (n + speculator_half_point)`. Pools have no cap.
 
-**Daily update**, before demand is set. First the adversaries' day (Attention decays, a
-speculator may arrive or drift away, ATLAS's day: [attention.md](attention.md)); then, for every good:
+**Daily update**, before demand is set. First the adversaries' day (the speculators' Attention decays,
+one may arrive or drift away, ATLAS's day: [attention.md](attention.md)); then, for every good:
 
 1. Pool decay: `n −= n × speculator_decay / slow + arbitrage_decay_per_engine × E`, floored
    at 0, where `slow` is the speculators' fade slowing (`min(speculator_fade_cap, 1 +
@@ -145,7 +145,7 @@ None of its own. Promote (`promote_*`, after Trade Promotion) is a command run b
 <!-- /params -->
 
 Load checks: one gain per octave with a positive sum, each `*_min` at most its `*_max`, rising
-`tier_bounds`. Modifiers read ([README.md](README.md)):
+`tier_bounds`. Modifiers read ([modifiers.md](modifiers.md)):
 `promote_effectiveness_mult`, `promote_lift_mult`, `promote_weakening_mult`, `speculator_burst_interval_mult`.
 
 ## Content

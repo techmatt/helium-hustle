@@ -5,7 +5,7 @@
 //! `escape_years`. Earth's warship output is Earth
 //! production (ship points a year by the calendar, 255) times the fill of Earth
 //! concern's bar (226), which runs from every timeline's first day (timeline 1's: the
-//! reveal, 325), starts part full, rises a day (more with scouts here) and never
+//! reveal, 325), starts at `concern_start`, rises a day (more with scouts here) and never
 //! falls; the points are spent on ships, each drawn from the open types (236). Ships go after scouts automatically and
 //! fire only where they are, at their scout's point; with no scout here they go home to
 //! Earth. Every scout alive raises the swarm's intel each day; each intel rank makes the
@@ -28,6 +28,12 @@ use crate::state::{GameState, Point, Scout, ScoutGone, Swarm, Timeline, Warship}
 /// Earth, at the field's origin: where a new warship is built and where one with no scout
 /// to hunt goes home to.
 pub const HOME: Point = Point { x: Fx::ZERO, y: Fx::ZERO };
+
+/// A new warship of type `kind`: at Earth, at full hull, on calendar day `day`.
+pub fn new_ship(kind: String, day: u64) -> Warship {
+    let hull = super::arrival::full_hull(&kind);
+    Warship { kind, from: HOME, at: HOME, depart: day, land: day, target: None, hull }
+}
 
 /// The flag the Swarm Jammer project's completion holds (248, Fringe's capstone): while it
 /// does, intel falls by the param `jammer_intel_per_day` a day (the flag's name is fixed in
@@ -201,7 +207,7 @@ impl Params {
 /// the reveal, 325), at `concern_start`.
 pub fn timeline_start(r: &Rules, t: &mut Timeline) {
     t.swarm = Swarm { next_wave: super::timeline::day_of_year(r, r.p.scouts.first_year), ..Swarm::default() };
-    // Earth production (255) by the calendar: the timeline's first day's, no growth row yet.
+    // Earth production (255) by the calendar: the timeline's first day's.
     let p = &r.p.scouts;
     t.swarm.production = p.production_base.saturating_add(p.production_growth * years(r, t.day));
     t.swarm.production_day = t.day;
@@ -304,18 +310,23 @@ pub fn concern_terms(r: &Rules, g: &GameState, sw: &Swarm) -> Vec<(ConcernTerm, 
     out
 }
 
-/// A timeline's scouts for its record: those gone, then those still here (`here`, on
-/// `day`), by the order they came.
-pub fn record(sw: &Swarm, day: u64) -> Vec<ScoutGone> {
-    let mut all = sw.gone.clone();
-    all.extend(sw.scouts.iter().map(|s| ScoutGone {
+/// Scout `s`'s row in the record, gone (or still here) on `day`.
+fn gone_row(s: &Scout, day: u64, outcome: &str) -> ScoutGone {
+    ScoutGone {
         number: s.number,
         kind: s.kind.clone(),
         wave: s.wave,
         arrived: s.arrived,
         left: day,
-        outcome: "here".into(),
-    }));
+        outcome: outcome.into(),
+    }
+}
+
+/// A timeline's scouts for its record: those gone, then those still here (`here`, on
+/// `day`), by the order they came.
+pub fn record(sw: &Swarm, day: u64) -> Vec<ScoutGone> {
+    let mut all = sw.gone.clone();
+    all.extend(sw.scouts.iter().map(|s| gone_row(s, day, "here")));
     all.sort_by_key(|s| s.number);
     all
 }
@@ -505,14 +516,7 @@ pub fn day(r: &Rules, g: &mut GameState, in_gap: bool) {
         if d >= s.arrived + escape_days {
             sw.escaped += 1;
             g.note("scouts", &format!("escaped_{}", s.number));
-            sw.gone.push(ScoutGone {
-                number: s.number,
-                kind: s.kind,
-                wave: s.wave,
-                arrived: s.arrived,
-                left: d,
-                outcome: "escaped".into(),
-            });
+            sw.gone.push(gone_row(&s, d, "escaped"));
         } else {
             kept.push(s);
         }
@@ -540,8 +544,7 @@ pub fn day(r: &Rules, g: &mut GameState, in_gap: bool) {
             if told {
                 g.note("warships", &format!("launched_{id}"));
             }
-            let hull = super::arrival::full_hull(&id);
-            sw.ships.push(Warship { kind: id, from: HOME, at: HOME, depart: d, land: d, target: None, hull });
+            sw.ships.push(new_ship(id, d));
         }
     }
     // Scouts: one whose dwell is up darts to a new point, away from its last and the
@@ -608,14 +611,7 @@ pub fn day(r: &Rules, g: &mut GameState, in_gap: bool) {
         }
         sw.destroyed += 1;
         g.note("scouts", &format!("destroyed_{}", s.number));
-        sw.gone.push(ScoutGone {
-            number: s.number,
-            kind: s.kind,
-            wave: s.wave,
-            arrived: s.arrived,
-            left: d,
-            outcome: "destroyed".into(),
-        });
+        sw.gone.push(gone_row(&s, d, "destroyed"));
     }
     sw.scouts = kept;
     // A wave whose last scout went today (destroyed or teleported away) closes (250: a beat

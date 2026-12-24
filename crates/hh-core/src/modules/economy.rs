@@ -237,7 +237,7 @@ pub fn over_cap(r: &Rules, g: &GameState, cost: &Amounts) -> Vec<String> {
         .collect()
 }
 
-/// The refusal message's tail for a cost over a cap: "more Titanium than storage holds".
+/// The refusal message's tail for a cost over a cap: "costs more Titanium than storage holds".
 pub fn over_cap_text(resources: &[String]) -> String {
     let names: Vec<&str> =
         resources.iter().map(|id| content().resource(id).map_or(id.as_str(), |x| x.name.as_str())).collect();

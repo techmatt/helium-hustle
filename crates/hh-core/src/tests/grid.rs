@@ -431,6 +431,7 @@ fn every_guarded_command_factor_source_needs_the_guard() {
         }
     }
     let c = content();
+    let mut sources = 0;
     for key in crate::modules::programs::guarded_factor_keys() {
         for row in &c.achievement_rows {
             assert!(
@@ -451,6 +452,7 @@ fn every_guarded_command_factor_source_needs_the_guard() {
             .iter()
             .filter(|p| p.rewards.iter().any(|x| matches!(x, ProjectReward::Modifier { key: k, .. } if k == key)))
         {
+            sources += 1;
             assert!(
                 matches!(p.unlock, Condition::EarthTech { .. }),
                 "{key}: project {} opens outside a timeline",
@@ -464,8 +466,10 @@ fn every_guarded_command_factor_source_needs_the_guard() {
                 _ => false,
             };
             if gives {
+                sources += 1;
                 assert!(needs_tech(&item.visible_when), "{key}: research {} shows outside a timeline", item.id);
             }
         }
     }
+    assert!(sources > 0, "no guarded key has a source");
 }

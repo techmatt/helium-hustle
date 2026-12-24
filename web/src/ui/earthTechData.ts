@@ -11,7 +11,7 @@ import { span } from '../format.ts';
 /** A track a scene opens, not open yet (the engine's `hidden`: Fringe before Dr. Quinn's scene
  * in timeline 1, from day 0 later; 248): the view hides it whole until it opens, nothing hinting
  * at it (Matt, 289: no row, tick box, lever line or text elsewhere). */
-export function hiddenTrack(t: EarthTechTrackView): boolean {
+function hiddenTrack(t: EarthTechTrackView): boolean {
   return t.hidden;
 }
 

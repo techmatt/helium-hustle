@@ -14,10 +14,11 @@ import { tip } from './helpText';
 import { WaveReplay } from './flock/wave';
 import { playerPaused } from '../store';
 import { World } from './flock/world';
+import { fitCanvas } from './battleDraw';
 
 /** Sim seconds a real second: a wave plays at this one watchable speed whatever the game's
  * (Matt, Dec 11), with Skip. */
-export const WATCH_SPEED = 1;
+const WATCH_SPEED = 1;
 
 /** Continue's hover while the wave still plays (398). */
 const EARLY_CONTINUE = 'Skip to the result and go on';
@@ -138,17 +139,8 @@ export function ArrivalBattle({
       const c = canvas.current;
       const ctx = c?.getContext('2d');
       if (c && ctx) {
-        const d = window.devicePixelRatio || 1;
-        const cw = c.clientWidth;
-        const ch = c.clientHeight;
-        if (c.width !== Math.round(cw * d) || c.height !== Math.round(ch * d)) {
-          c.width = Math.round(cw * d);
-          c.height = Math.round(ch * d);
-        }
-        if (cw > 1 && ch > 1) {
-          ctx.setTransform(d, 0, 0, d, 0, 0);
-          w.draw(ctx, cw, ch);
-        }
+        const [cw, ch] = fitCanvas(c, ctx);
+        if (cw > 1 && ch > 1) w.draw(ctx, cw, ch);
       }
     };
     raf = requestAnimationFrame(loop);

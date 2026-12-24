@@ -8,7 +8,7 @@
 export const FIRST_GROUP = ['energy', 'credits', 'land', 'boredom', 'processors'];
 
 /** A rank per resource id, lowest first, from the view's resources in engine order. */
-export function resourceRanks(resources: readonly { id: string }[]): Map<string, number> {
+function resourceRanks(resources: readonly { id: string }[]): Map<string, number> {
   const rank = new Map<string, number>();
   FIRST_GROUP.forEach((id, i) => rank.set(id, i));
   for (const r of resources) if (!rank.has(r.id)) rank.set(r.id, rank.size);

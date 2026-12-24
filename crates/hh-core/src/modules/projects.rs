@@ -190,7 +190,7 @@ pub fn contribution_mult(r: &Rules, g: &GameState, resource: &str) -> Fx {
 fn base_cost(r: &Rules, g: &GameState, p: &Project, resource: &str) -> Fx {
     let row = || {
         let c = p.costs.get(resource).copied().unwrap_or(Fx::ZERO);
-        if p.group.as_deref() == Some(crate::content::SHIPS_GROUP) {
+        if p.is_ship() {
             c * r.p.projects.ship_price_mult
         } else {
             c
@@ -240,10 +240,15 @@ pub fn max_rate(r: &Rules, g: &GameState, p: &Project, resource: &str) -> Fx {
     cap.min(if floor.mul_int(days) < cost { floor.plus_steps(1) } else { floor })
 }
 
+/// The rate set on `resource` of project `p` this run (0 when none).
+fn rate_set(g: &GameState, p: &Project, resource: &str) -> Fx {
+    g.run.project_rates.get(&p.id).and_then(|m| m.get(resource)).copied().unwrap_or(Fx::ZERO)
+}
+
 /// The rate a project actually gets of a resource: the last drain's take
 /// when the stock couldn't cover the set rate, else the set rate.
 pub fn actual_rate(g: &GameState, p: &Project, resource: &str) -> Fx {
-    let set = g.run.project_rates.get(&p.id).and_then(|m| m.get(resource)).copied().unwrap_or(Fx::ZERO);
+    let set = rate_set(g, p, resource);
     let short = g.run.project_short.get(&p.id).and_then(|m| m.get(resource)).copied();
     short.map_or(set, |s| s.min(set))
 }
@@ -290,7 +295,7 @@ pub fn days_to_done(r: &Rules, g: &GameState, p: &Project) -> Option<u64> {
 /// stalled project's card names it, 297); `None` when none.
 pub fn starved<'a>(r: &Rules, g: &GameState, p: &'a Project) -> Option<&'a str> {
     p.costs.keys().map(String::as_str).find(|res| {
-        let set = g.run.project_rates.get(&p.id).and_then(|m| m.get(*res)).copied().unwrap_or(Fx::ZERO);
+        let set = rate_set(g, p, res);
         cost(r, g, p, res) - paid(g, p, res) > Fx::ZERO && set > Fx::ZERO && actual_rate(g, p, res) <= Fx::ZERO
     })
 }
@@ -326,7 +331,7 @@ pub fn fund_line(
 ) -> Result<bool, String> {
     let mut changed = false;
     for (res, rate) in want {
-        let now = g.run.project_rates.get(&p.id).and_then(|m| m.get(res)).copied().unwrap_or(Fx::ZERO);
+        let now = rate_set(g, p, res);
         if now != *rate {
             set_rate(r, g, &p.id, res, *rate)?;
             changed = true;
@@ -350,7 +355,7 @@ pub fn ended_at(g: &GameState, p: &Project, res: &str) -> Option<u32> {
 /// alone, its present end kept. Whether the rate changed.
 pub fn fund_one(r: &Rules, g: &mut GameState, p: &Project, res: &str, rate: Fx) -> Result<bool, String> {
     let end = g.run.project_until.get(&p.id).and_then(|m| m.get(res)).copied();
-    let now = g.run.project_rates.get(&p.id).and_then(|m| m.get(res)).copied().unwrap_or(Fx::ZERO);
+    let now = rate_set(g, p, res);
     if now == rate {
         return Ok(false);
     }
@@ -607,17 +612,8 @@ fn grant_ships(g: &mut GameState, p: &Project) {
 /// One warship of `kind` joins the timeline's fleet at Earth, at full hull, today.
 fn add_ship(g: &mut GameState, kind: &str) {
     let Some(t) = g.saga.timeline.as_mut() else { return };
-    let d = t.day;
-    let home = super::scouts::HOME;
-    t.swarm.ships.push(crate::state::Warship {
-        kind: kind.to_string(),
-        from: home,
-        at: home,
-        depart: d,
-        land: d,
-        target: None,
-        hull: super::arrival::full_hull(kind),
-    });
+    let ship = super::scouts::new_ship(kind.to_string(), t.day);
+    t.swarm.ships.push(ship);
 }
 
 /// Ships-group completions this timeline (299; the `ship_built` condition).

@@ -47,7 +47,7 @@ The readings as implemented: [rules/programs-readings.md](../rules/programs-read
   Research and Projects are the last titles before Variables; an inserted `while` takes the `not` form.
 - **Group titles in the reading list (Matt, Dec 20; 431).** Every surface that lists readings
   shows the same group titles: Blocks' `if` and `while` dropdowns, the instructions panel's
-  choices and any Text-mode completion (there is none). A placeholder set for Matt to
+  choices and any Text-mode completion that lists them (461's inline completion shows no list). A placeholder set for Matt to
   adjust: Resources; Capacity (free processors, free land); Pads; Run (run day, run number);
   Daily rate; Buildings owned; Ideology rank; Tech level; Markets (demand, speculators, burst
   target); Adversaries (countdowns, ATLAS's readings); Calendar (year, years to the arrival,

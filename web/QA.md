@@ -39,8 +39,7 @@ Per pass:
   the start, after First Contact and in timeline 2; each scene, story page, run summary, the
   battle and the timeline summary shot; Earth Tech's funnel stepped up and back; the alert
   level a share 0-100% with the first scout and 0% in 2100 (325's start; 329); the Cortex in timeline 2; the ended wave's
-  battle summary (280: its odds' form, a cause and what to build exactly on a loss, no
-  Pause/Resume beside the fight).
+  battle summary (280: its odds' form, a cause and what to build exactly on a loss).
   `HH_ACT2=only` plays this phase alone (each pass a fresh page, in its theme), ~1:45 a pass.
   What it doesn't reach (no play, only jumps): Earth Tech past its first rows, keels and
   launches, a won wave, picks and capstones. The scripts in

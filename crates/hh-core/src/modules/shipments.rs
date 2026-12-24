@@ -243,7 +243,7 @@ pub fn fuel(r: &Rules, g: &GameState) -> Fx {
     r.p.shipments.fuel_per_pad * modifier(r, g, "launch_fuel_mult")
 }
 
-/// A pad is ready: full and able to launch now. The one rule behind Launch Full
+/// A pad is ready: full and able to launch now. The one rule behind Launch
 /// Pads (unpaused pads: [`launches`]) and the view's Ready badge.
 pub fn ready(r: &Rules, g: &GameState, i: usize) -> bool {
     g.run.pads[i].cargo >= pad_capacity(r, g) && can_launch(r, g, i)

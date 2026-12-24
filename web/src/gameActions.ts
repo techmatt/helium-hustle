@@ -44,7 +44,7 @@ export function isPaged(x: unknown): x is PagedActions {
   );
 }
 
-export function newGameKey(): string {
+function newGameKey(): string {
   return `g${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 }
 

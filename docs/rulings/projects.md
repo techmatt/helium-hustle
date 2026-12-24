@@ -39,7 +39,7 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
 - **Power as a price (Matt, 2026-12-08; 300).** Making more power than you use is worth
   something to projects. A project may take up to 50 energy a day (`energy_per_day`, beside
   `other_per_day`; the credit and other limits unchanged), and energy works like any other
-  project resource: set rates, `fund <project> all`, and excess sending (the 50 a day covers
+  project resource: set rates, `fund <project> max`, and excess sending (the 50 a day covers
   set rates and excess together). Over-cap energy goes to projects first; the Power Export
   Treaty sells what is left (299's default, agreed). He gave the Power Export Treaty an energy
   cost for half its titanium, and the Laser Uplink and the Broadcast Tower one for all of theirs,
@@ -69,8 +69,7 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   other Act 1 project uses circuits." *Default (178), Matt to confirm:* an act's other
   projects are every non-capstone project a player can open in that act, the rank-5 ideology
   projects included when the act opens them (since 288 they, Blueprint Archive and
-  Foundation Grant open only from Act 2, so Act 1's are Lunar Cartography and Conditional
-  Logic).
+  Foundation Grant open only from Act 2, so Act 1's is Lunar Cartography).
 - **Bonus stacking (2026-11-21).** Bonuses from one source add; separate
   sources multiply. Exponential stacking only for a few named exceptions (Paradigms, late
   techs, the catastrophic-success tech); repeatable projects are rare exceptions.
@@ -104,8 +103,8 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   day by day, unseen at Act 1's end (no calendar yet), in which only slow systems run: ideology decays
   proportionally toward zero (one half-life for all three axes, placeholder
   `ideology.half_life_days`),
-  adversary Attention by its daily fraction, each count falling to what the Attention holds. Retirement wipes buildings, resources, research, talent points (not
-  built) and active programs; it keeps loadouts (which exist from the start and are always kept), bests
+  the speculators' Attention by its daily fraction, their count falling to what it holds. Retirement wipes buildings, resources, research
+  and active programs; it keeps loadouts (which exist from the start and are always kept), bests
   and firsts, achievements, storyline progress, global projects, ideology and adversaries.
   Every retirement, in any act, simulates this same gap (2026-11-24): one parameter
   (`career.gap_days`), which from Act 2 on also moves the calendar; no year counter or

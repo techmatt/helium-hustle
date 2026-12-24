@@ -53,9 +53,12 @@ fn every_building_project_research_nav_and_resource_row_has_its_art() {
 fn every_quest_picture_names_a_file_the_page_has() {
     // A dangling stem shows nothing, silently (web/src/ui/art.tsx `questPicture`).
     let have = stems("quests");
+    let mut named = 0;
     for e in rows("events") {
         if let Some(p) = e["picture"].as_str() {
+            named += 1;
             assert!(have.contains(p), "{}: picture {p} has no web/src/assets/quests/{p}.webp", e["id"]);
         }
     }
+    assert!(named > 0, "no event names a picture");
 }

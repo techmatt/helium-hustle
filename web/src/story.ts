@@ -115,7 +115,7 @@ export function completionPages(q: StoryView, close: string): StoryPage[] {
 /** A quest's intro modal: its story panels (the engine's view splits its `story` at `--`
  * lines), its goal on the last page, no reward (none of another quest's, and its own shows
  * on its completion and its Story card). */
-export function introPages(q: { id: string; title: string; goal?: string; story?: string[]; picture?: string | null }): StoryPage[] {
+function introPages(q: { id: string; title: string; goal?: string; story?: string[]; picture?: string | null }): StoryPage[] {
   const pages: StoryPage[] = (q.story ?? []).map((text) => ({ quest: q.id, title: q.title, kind: 'story' as const, text, picture: q.picture ?? null }));
   if (pages.length > 0 && q.goal) pages[pages.length - 1].task = q.goal;
   // The Epilogue has nothing to begin: OK (Matt, 165).
@@ -196,7 +196,7 @@ export function calendarYear(v: Pick<View, 'saga'>): number | null {
 
 /** Earth's falls this career: finished timelines the swarm won (`fell`), the reset's hook
  * for the fall beats (a timeline spent on a super timeline or won is no fall). */
-export function fallCount(v: Pick<View, 'saga'>): number {
+function fallCount(v: Pick<View, 'saga'>): number {
   return v.saga.history.filter((h) => h.outcome === 'fell').length;
 }
 

@@ -8,7 +8,7 @@
 
 import type { ComponentChildren } from 'preact';
 import { useEffect } from 'preact/hooks';
-import { store, type Store } from '../store';
+import { held as clockHeld, type Store } from '../store';
 import { PanelHeader } from './common';
 
 /** One takeover view. `shown` says whether it can show now (its tile is open). */
@@ -54,7 +54,7 @@ export function TakeoverView({
       if (locked) return;
       // Nothing behind the run summary or a story modal acts: closing would try to save a
       // draft to a run that has ended, or that the modal holds (refused).
-      if (store.summary || store.storyPages.length > 0 || store.fall) return;
+      if (clockHeld()) return;
       e.preventDefault();
       // A field being typed in commits as it would on a click away (its change fires on
       // blur): removed while focused, it would drop what was typed.

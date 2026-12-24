@@ -66,4 +66,4 @@ worth fit, the costs it gave and the mixes read at equal strength:
 
 **Production** (236) draws each ship from the open types, cheap ones more often and a
 track's own as it advances ([production.md](production.md)); the warships cheat draws
-from every type. It replaced `warships.mix` and the mock's `fleet.stages`.
+from every type.

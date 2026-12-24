@@ -1,31 +1,15 @@
 //! (328) Program variables (docs/rules/programs-variables.md): the table, `SET`, a variable
 //! where a number goes, the unlock, saved programs and the text form.
 
-use super::support::{own, put};
-use super::{f, logic_open, outcomes, rules, set};
+use super::support::{lines, own, put};
+use super::{all_lines_open, f, logic_open, outcomes, rules, set};
 use crate::modules::programs::variables;
 use crate::program_text::{entry_text, parse, parse_line, to_text_with};
 use crate::state::{Cmp, Entry, LineOutcome as O, Op, Reading, SetValue};
 use crate::{Action, Fx};
 
-/// A game with program logic, `if` and variables open.
-fn open(r: &crate::Rules) -> crate::GameState {
-    let mut g = logic_open(r);
-    super::open_meta(&mut g);
-    g
-}
-
 fn var(r: &crate::Rules, g: &mut crate::GameState, name: &str, v: &str) {
     r.apply(g, &Action::SetVariable { name: name.into(), value: f(v) }).unwrap();
-}
-
-/// A program's lines from text, the table as it stands.
-fn lines(r: &crate::Rules, g: &crate::GameState, text: &str) -> Vec<Entry> {
-    let p = parse(r, g, text);
-    for l in &p.lines {
-        assert!(l.status != "red", "{text}: {:?}", l.reason);
-    }
-    p.entries
 }
 
 #[test]
@@ -73,7 +57,7 @@ fn lines_read_and_write_their_variables() {
 #[test]
 fn an_unknown_variable_is_red_and_refused() {
     let r = rules();
-    let mut g = open(&r);
+    let mut g = all_lines_open(&r);
     let p = parse(&r, &g, "while credits < RESERVE\n  sell cloud compute");
     assert_eq!(p.lines[0].status, "red");
     assert!(p.lines[0].reason.as_deref().is_some_and(|w| w.contains("no variable RESERVE")), "{:?}", p.lines[0]);
@@ -118,7 +102,7 @@ fn an_unknown_variable_is_red_and_refused() {
 #[test]
 fn one_tab_steers_another_through_a_shared_variable() {
     let r = rules();
-    let mut g = open(&r);
+    let mut g = all_lines_open(&r);
     own(&mut g, "data_center", 2);
     var(&r, &mut g, "MODE", "0");
     // Program A, the director: after day 2, MODE is 1. Program B reacts.
@@ -154,7 +138,7 @@ fn one_tab_steers_another_through_a_shared_variable() {
 fn a_variable_stands_after_percent() {
     use crate::modules::programs as prog;
     let r = rules();
-    let mut g = open(&r);
+    let mut g = all_lines_open(&r);
     var(&r, &mut g, "CYCLE", "3");
     let e = lines(&r, &g, "if run day % CYCLE = 0\n  idle");
     assert_eq!(entry_text(&e[0]), "if run day % CYCLE = 0");
@@ -198,7 +182,7 @@ fn capital_words_the_parser_knows_read_as_themselves() {
 #[test]
 fn a_set_step_may_be_a_variable() {
     let r = rules();
-    let mut g = open(&r);
+    let mut g = all_lines_open(&r);
     var(&r, &mut g, "TOTAL", "0");
     var(&r, &mut g, "STEP", "2.5");
     let e = lines(&r, &g, "SET TOTAL = TOTAL + STEP\nSET TOTAL = TOTAL - 1");
@@ -220,7 +204,7 @@ fn a_set_step_may_be_a_variable() {
 #[test]
 fn a_variable_sets_a_count_up_to_and_amount() {
     let r = rules();
-    let mut g = open(&r);
+    let mut g = all_lines_open(&r);
     var(&r, &mut g, "BATCH", "3");
     let e = lines(&r, &g, "BATCH x idle\nSET BATCH = 0\nBATCH x idle\ndream");
     put(&r, &mut g, e).unwrap();
@@ -245,7 +229,7 @@ fn a_variable_sets_a_count_up_to_and_amount() {
 fn a_variable_sets_buy_lands_up_to() {
     // 388: `buy land up to ACRES`, the target from the variable at the step; held: done.
     let r = rules();
-    let mut g = open(&r);
+    let mut g = all_lines_open(&r);
     let owned = crate::modules::economy::land_owned(&g).floor_int();
     var(&r, &mut g, "ACRES", &owned.to_string());
     let e = lines(&r, &g, "buy land up to ACRES");
@@ -283,7 +267,7 @@ fn variables_wait_for_metaprogramming() {
 #[test]
 fn saved_programs_carry_their_variables() {
     let r = rules();
-    let mut g = open(&r);
+    let mut g = all_lines_open(&r);
     var(&r, &mut g, "RESERVE", "3000");
     var(&r, &mut g, "OTHER", "5");
     let e = lines(&r, &g, "while credits < RESERVE\n  sell cloud compute");
@@ -327,7 +311,7 @@ fn set_values_serialize() {
 #[test]
 fn an_edit_keeps_a_variable_counts_repeat_in_progress() {
     let r = rules();
-    let mut g = open(&r);
+    let mut g = all_lines_open(&r);
     var(&r, &mut g, "BATCH", "5");
     let line = Entry { var: Some("BATCH".into()), ..Entry::command("idle", 1) };
     let two = |n| vec![line.clone(), Entry::command("idle", n)];

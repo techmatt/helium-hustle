@@ -283,12 +283,12 @@ fn decay_share(r: &Rules, g: &GameState) -> Fx {
 }
 
 /// One entity leaves (if any is here), with its activity line.
-fn leave(g: &mut GameState, who: &str, kind: &str) {
+fn leave(g: &mut GameState, who: &str) {
     let a = entry(g, who);
     if a.count > 0 {
         a.count -= 1;
         let n = a.count;
-        g.activity(kind, who, None, Some(Fx::from_int(i64::from(n))));
+        g.activity("adversary_left", who, None, Some(Fx::from_int(i64::from(n))));
     }
 }
 
@@ -319,7 +319,7 @@ pub fn day(r: &Rules, g: &mut GameState) {
             let n = a.count;
             g.activity("adversary_arrived", who, None, Some(Fx::from_int(i64::from(n))));
         } else if roll < drift {
-            leave(g, who, "adversary_left");
+            leave(g, who);
         }
     }
     atlas::day(r, g);

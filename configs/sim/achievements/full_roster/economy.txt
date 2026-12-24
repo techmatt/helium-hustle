@@ -3,7 +3,7 @@
 # two Labs, then whatever research is cheapest (the only research line: it is how the set
 # reaches Proving Grounds' charter), and Proving Grounds up to 12 through run 7 (their Earth
 # Tech carries Industry along).
-# Full Roster: the Tender waits on titanium (3,150; a Smelter makes 0.5 a day), so more
+# Full Roster: the Tender waits on titanium (4,500; a Smelter makes 0.5 a day), so more
 # Smelters once the energy allows, with Excavators to feed them (2 regolith a day each; a
 # Smelter eats 2, the Refinery 5). Built early, they starve the run.
 SMELTERS = 4

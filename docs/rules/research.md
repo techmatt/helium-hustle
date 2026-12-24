@@ -22,10 +22,7 @@ empties it, [timeline.md](timeline.md)) and each `research_purchased` or `earth_
 | `never` | never: a row kept in the engine, not placed in the game yet (an earlier run's purchase doesn't show it either, 409) |
 | `event_completed` | that event fired this run ([events.md](events.md)) |
 | `event_seen` | the career has seen that event, this run or an earlier one (401) |
-| `boredom_above` | boredom is strictly above `threshold` (no content row uses it yet) |
 | `research_purchased` | that item was bought this run |
-| `building_count` | at least `count` of the building owned this run (bonus buildings included) |
-| `panel_open` | the panel `panel` is open this run (an event's `enable_nav_panel`, [events.md](events.md)) |
 | `shipments_completed` | career shipments in finished runs plus this run's reach `count` |
 | `quest_completed` | the quest is completed (in any run) |
 | `quest_active` | the quest is active or completed |
@@ -76,7 +73,7 @@ owning every item the career bought this timeline (`career.researched`).
   his timeline, about two and a half years ahead), and programs' forecast readings answer
   ([attention.md](attention.md), [programs-readings.md](programs-readings.md)).
 - `modifier` (`key`, `value`): multiplies the modifier `key` by `value`, one more source in
-  the shared modifier framework ([README.md](README.md), *Modifiers*). Regolith Processing
+  the shared modifier framework ([modifiers.md](modifiers.md)). Regolith Processing
   (*Extraction*, visible once this run's Research Lab is built): `excavator_output_mult`
   ([economy.md](economy.md)). Precision Lithography (*Extraction*, visible once
   `swarm_revealed` is set, so from Act 2, once this run's Research Lab is built; 289):
@@ -107,7 +104,7 @@ owning every item the career bought this timeline (`career.researched`).
   Friends in High Places starts, from then on, category *Programs*) sets
   `programming`. The `programming` flag shows
   the Programs nav tile (`nav.json`, a `flag` condition) and with it the Programs view (the
-  text and block editors, the all-instructions panel); no rule reads it, and the right
+  text and block editors, the all-instructions panel), and Conditional Logic needs it; the right
   column's program, Add to Program and loadouts are open without it.
   Accelerated Scheduling (2,000 science, Matt: about 2,000; category *Self-Maintenance*,
   visible once `swarm_revealed` is set, so from Act 2) sets `fast_speeds`, a career flag a
@@ -131,7 +128,7 @@ weaken Promote half as much ([demand.md](demand.md)); it also opens Speculator D
 
 - **`research`** `{"type": "research", "research": <id>}`: buys an item. Refused for an
   unknown id, before the `research` panel is enabled, for an item already bought this run, one not visible, one whose `requires` isn't
-  bought this run, a cost over its resource's cap (even if the stock covers it, 267; economy.md,
+  met (*Buying*), a cost over its resource's cap (even if the stock covers it, 267; economy.md,
   *Over-cap stock*), or too little science.
 - **`set_auto_research`** `{"type": "set_auto_research", "research": <id>, "on": <bool>}`
   (282): flags an item to be bought on its own each day it can be, every run, once

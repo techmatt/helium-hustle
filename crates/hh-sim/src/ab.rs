@@ -210,7 +210,7 @@ fn parse(args: &[String]) -> Result<Option<Opts>, Fail> {
     }
     let mut take = |k: &str| given.remove(k);
     let num = |k: &str, v: Option<String>, d: u64| match v {
-        Some(v) => v.parse::<u64>().map_err(|_| Fail::Usage(format!("ab: {k}: not a number: {v}"))),
+        Some(v) => crate::number(&format!("ab: {k}"), &v),
         None => Ok(d),
     };
     let real = |k: &str, v: Option<String>| match v {

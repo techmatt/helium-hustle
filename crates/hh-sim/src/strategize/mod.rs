@@ -151,7 +151,7 @@ fn args(rest: &[String], seeds: u64, first: u64) -> Result<Args, Fail> {
     let mut it = rest.iter();
     while let Some(x) = it.next() {
         let mut val = || it.next().cloned().ok_or_else(|| Fail::Usage(format!("{x} needs a value")));
-        let num = |s: String| s.parse::<u64>().map_err(|_| Fail::Usage(format!("{s:?} is not a number")));
+        let num = |v: String| crate::number(x, &v);
         match x.as_str() {
             // Out of range is a usage error (204: 0 seeds read as 1, axis 9 as the
             // Rationalist, run 0 as run 1, silently).

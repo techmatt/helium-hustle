@@ -1,12 +1,11 @@
 //! The builder: a scored build order (roughly the Godot optimizer's greedy
-//! over purchase orderings) and the `greedy` agent that plays it; the author
-//! keeps one only for its look horizon.
+//! over purchase orderings) and the `greedy` agent that plays it.
 //!
 //! **What lives where.** *What* the author buys at a look is the planner's
 //! (`planner/under/`, through `Author::build`); the scores are the `greedy` fixture's.
 //! This file is *how*: the scores ([`Builder::ranked`]), what a
 //! target gives way to ([`Builder::resolve`]); the purchase itself is `buy.rs`'s
-//! ([`try_buy`], [`buy_land_for`](super::buy::buy_land_for)). It also holds the fixtures'
+//! ([`try_buy`]). It also holds the fixtures'
 //! research lists ([`NEVER_BUY`], [`BLUEPRINTS`], [`science_short`]), kept here so
 //! `agents/mod.rs` names no content id (197).
 //!
@@ -24,8 +23,7 @@
 //! asks the planner instead.
 //!
 //! A target priced past a cap gives way to a Storage Depot (a Battery for
-//! energy); one short of land buys land first when credits allow (at sparse
-//! looks, 171: once they cover the land alone, [`buy_land_for`](super::buy::buy_land_for)).
+//! energy); one short of land buys land first when credits allow.
 //!
 //! **`greedy`** buys the best-scored affordable building, up to `buys` a look,
 //! never saving for a dearer one, buys the cheapest affordable research, and
@@ -127,25 +125,14 @@ pub struct Builder {
     pub starved: i64,
     /// Spare energy a day an energy user must leave.
     pub reserve: Fx,
-    /// Ticks to the next look when looks are sparse (the author sets it past
-    /// its `hand_gap`; greedy never does), else 0. Sparse looks
-    /// ([`Builder::sparse`]) switch the author's land-first purchase and launch-first;
-    /// the scores ([`Builder::ranked`]) and `resolve_once` are greedy's alone.
-    pub horizon: u64,
 }
 
 impl Builder {
-    /// Whether looks are sparse (`horizon > 0`).
-    pub fn sparse(&self) -> bool {
-        self.horizon > 0
-    }
-
     pub fn new(k: &Knobs) -> Self {
         Builder {
             decay: k.0.get("decay").map(|d| (*d).clamp(1, 100)),
             starved: k.get("starved", 100).max(0),
             reserve: Fx::from_int(k.get("reserve", 3).max(0)),
-            horizon: 0,
         }
     }
 

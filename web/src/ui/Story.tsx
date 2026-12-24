@@ -11,7 +11,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { AchievementView, SideQuestView, StoryView, View } from '../engine';
-import { num } from '../format';
+import { daysText, num } from '../format';
 import { justMoved, playedBeats, replayScene, replayStory, sceneForAct, type Store } from '../store';
 import { paragraphsOf } from '../story';
 import { QuestPicture, actBand, scenePanel } from './art';
@@ -74,7 +74,7 @@ function firstLine(texts: string[]): string {
   const first = m ? m[0] : t;
   const more = first.length < t.length || texts.length > 1;
   // A period gives way to the "…"; a ? or ! stays.
-  return (more ? `${first.replace(/\.+$/, '')}…` : first);
+  return more ? `${first.replace(/\.+$/, '')}…` : first;
 }
 
 /** A Story card, collapsed by default (Matt, docs/rulings/story-ui.md, *Story cards*): its head
@@ -354,7 +354,7 @@ function AchievementProgress({ a }: { a: AchievementView }) {
 export function HandsOffMarker({ s, short = false }: { s: Store; short?: boolean }) {
   const days = s.view.achievements.hands_off_days;
   if (days == null) return null;
-  const count = `${num(days)} ${days === 1 ? 'day' : 'days'}`;
+  const count = daysText(days);
   const full = `Hands off since day 1 (${count})`;
   const why = 'No program change after day 1 and nothing bought by hand this run: the ★ Fixed programs achievements still count.';
   return (

@@ -2,15 +2,14 @@
 //! (docs/rules/programs-verbs.md; docs/rules/programs.md, *Conditions*).
 
 use super::support::{act, put};
-use super::{f, logic_open, outcomes, rules, set};
+use super::{all_lines_open, f, outcomes, rules, set};
 use crate::modules::{career, economy, programs};
 use crate::state::{Amount, Entry, GameState, Holding, LineOutcome as O, Reading, Verb};
 use crate::{Action, Fx, Rules};
 
 /// A new game with every line open and research too (1.1 First Light's panel).
 fn game(r: &Rules) -> GameState {
-    let mut g = logic_open(r);
-    super::open_meta(&mut g);
+    let mut g = all_lines_open(r);
     g.run.enabled_panels.insert(crate::modules::research::RESEARCH_PANEL.into());
     // Launch Pads opens with 1.4 Full Load.
     g.career.completed_quests.insert("qfull_load".into());

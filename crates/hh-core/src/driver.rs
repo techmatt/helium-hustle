@@ -277,7 +277,7 @@ pub fn script_step(s: &mut Session, allowed: &Allowed) {
 ///
 /// ```text
 /// if free processors > 0
-///     assign processors program 1 all
+///     assign processors A all
 /// if returning pads > 0 and credits > 225
 ///     build launch_pad up to 2
 /// ```
@@ -372,7 +372,7 @@ fn choose_command(v: &View, goal: Option<&str>, allowed: &Allowed) -> &'static s
 
 /// The golden game: baseline config, seed `u64::MAX`, the `golden_start`
 /// scenario (`if` open, so the golden pins the interpreter),
-/// 2000 ticks of the script (README, *Rules changes*).
+/// 2000 ticks of the script (docs/rules-changes.md).
 pub const GOLDEN_SEED: u64 = u64::MAX;
 pub const GOLDEN_TICKS: u64 = 2000;
 pub const GOLDEN_POLICY: Policy = Policy::Script;

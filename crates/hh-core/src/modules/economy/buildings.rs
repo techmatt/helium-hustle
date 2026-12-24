@@ -9,7 +9,6 @@ pub fn requirement_met(g: &GameState, req: &Requirement) -> bool {
     match req {
         Requirement::None => true,
         Requirement::Building { building, count } => g.owned(building) >= *count,
-        Requirement::QuestReached { quest } => crate::modules::events::quest_open_or_done(g, quest),
         Requirement::QuestCompleted { quest } => g.career.completed_quests.contains(quest),
         Requirement::Research { research } => g.run.research.contains(research),
         Requirement::Flag { flag } => crate::modules::career::flag_set(g, flag),

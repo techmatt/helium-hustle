@@ -93,7 +93,7 @@ pub(super) fn source_label(g: &GameState, source: &str) -> String {
             // The Cortex talents' science, credits and Insight a day (`cortex::day`; read raw before 392).
             "cortex" => "Cortex talents",
             // (397) These four read raw until now: the achievements' credits a day, ATLAS's
-            // grid drain, the science from studying scouts, the Mass Driver's cargo and pulse.
+            // Grid disruption, the science from studying scouts, the Mass Driver's cargo and pulse.
             "achievements" => "Achievements",
             crate::modules::attention::ATLAS => "ATLAS",
             crate::modules::earth_tech::SCOUT_STUDY => "Scout study",

@@ -6,9 +6,10 @@ How quantities are held and rounded, and the factors that read differently by ac
 ## Rounding
 
 Every quantity is `Fx` (10^-6, floor rounding: [architecture](../architecture.md#numbers-fx));
-counts (buildings, days, ticks, ranks, pads) are integers. Three rules ask for a deliberate
+counts (buildings, days, ticks, ranks, pads) are integers. Five rules ask for a deliberate
 rounding beside that floor: `Fx::round_to`/`round_sig`, nearest, halves away from zero (a
-building's price to whole units, tagged or not, 136; rank thresholds to `rank_figures`, 131;
+building's price to whole units, tagged or not, 136; an ideology-tagged research's price, 361;
+the days ATLAS's action lasts, 477; rank thresholds to `rank_figures`, 131;
 the arrival's wave gap to whole days, arrival). A count that must cover a value rounds up
 (`Fx::ceil_int`).
 

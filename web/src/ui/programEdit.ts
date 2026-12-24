@@ -1,6 +1,6 @@
 // Edits to a program's line list that keep its shape one the engine accepts (311: blocks
-// nest. A line's `depth` is at most one more than the block line above it (`if`, `else`,
-// `while`), else no deeper than the line above; an `else` stands at its `if`'s depth, after
+// nest. A line's `depth` is at most one more than the block line above it (`if`, `else if`,
+// `else`, `while`, `until done`), else no deeper than the line above; an `else` stands at its `if`'s depth, after
 // that `if` or its body, one per `if`; 438: `else if` lines between them, a chain; 463: a
 // `break` only in a `while` or `until done`). The
 // engine still checks every `set_program`: these
@@ -80,7 +80,7 @@ function atDepth(e: Entry, depth: number): Entry {
 }
 
 /** An `if`, `else if`, `else`, `while` or `until done`: the lines below it one deeper are its body. */
-export function opensBlock(e: Entry | undefined): boolean {
+function opensBlock(e: Entry | undefined): boolean {
   return e?.op === 'if' || e?.op === 'else_if' || e?.op === 'else' || e?.op === 'while' || e?.op === 'until_done';
 }
 
@@ -97,7 +97,7 @@ type Kind = 'plain' | 'if' | 'else_if' | 'else' | 'while' | 'until_done';
 type Chain = Kind[];
 
 function kindOf(e: Entry): Kind {
-  return e.op === 'if' || e.op === 'else_if' || e.op === 'else' || e.op === 'while' || e.op === 'until_done' ? e.op : 'plain';
+  return opensBlock(e) ? (e.op as Kind) : 'plain';
 }
 
 /** The deepest the next line may sit. */
@@ -459,8 +459,7 @@ function matchRun(old: Entry[], next: Entry[]): (number | null)[] {
  * over in `next`: it doesn't read yet, no line added or taken. Applied so, its body would lose
  * the block, and the program its place in it. */
 export function blockHalfTyped(old: Entry[], next: Entry[]): boolean {
-  const block = ['if', 'else_if', 'else', 'while', 'until_done'];
-  return old.length === next.length && old.some((e, k) => block.includes(e.op) && next[k].op === 'unparsed');
+  return old.length === next.length && old.some((e, k) => opensBlock(e) && next[k].op === 'unparsed');
 }
 
 /** (461) Whether a number of `text` is being typed at `caret`: the caret touches one (a repeat
@@ -484,9 +483,8 @@ export function numberHalfTyped(text: string, caret: number, base: string): bool
 }
 
 /** An instruction's line (`line`, as the instruction panel lists it) put into a program's
- * text lines: below line `cursor` with its indent (one deeper under an `if`, `else` or
- * `while` line), or on line `cursor` when that is empty. A block line (`if`, `while`,
- * `else`) gets an empty body line under it; an `else` comes with its own indent (the
+ * text lines: below line `cursor` with its indent (one deeper under a block
+ * line: `opensBlock`), or on line `cursor` when that is empty. A block line gets an empty body line under it; an `else` comes with its own indent (the
  * panel's, hh-core `else_indent`: its `if`'s). Returns the lines and the new cursor line
  * (the body line for a block). Both Programs modes add through it. */
 export function insertLine(lines: string[], cursor: number, line: string): { lines: string[]; last: number } {

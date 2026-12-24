@@ -14,7 +14,7 @@ beats, quest line, side quests and unlocks, and its pads.
   doesn't fire in Act 1, and Burnout keeps its first paragraph and loses the second. **The Telescope ends the run at once:** when its
   quest first completes the run retires with no player choice, and Act 2 always starts on a
   fresh base; the calendar starts at 2120 on that new run's first day (this retirement's gap
-  doesn't push it to 2125). Otherwise it is a normal retirement (gap decay,
+  doesn't push it). Otherwise it is a normal retirement (gap decay,
   `first_retirement` and what it opens); its scene replaces the forced-retirement modal, so
   the player isn't told twice. **Records:** the Act 1 run sets no personal best (longest
   run, credits, shipments, peak power); lifetime totals count it, achievements don't (321:
@@ -80,8 +80,8 @@ beats, quest line, side quests and unlocks, and its pads.
   Analysis softens how much speculators weaken Promote; Disrupt Speculators is gone). Friends in High Places' start opens Geopolitical
   Intelligence (no overclocking in Act 1 since 350: Earth Tech's Overclocking opens it). **Global projects open at Friends in High Places (Matt,
   2026-11-26; 288):** its start opens the Projects panel with Lunar Cartography (its
-  costs: [rules/costs.md](../rules/costs.md)), and Conditional
-  Logic once Programming is owned (Matt, Dec 12, 348: `if` never before the Programs view
+  costs: [rules/costs.md](../rules/costs.md)), and the Conditional
+  Logic research once Programming is owned (Matt, Dec 12, 348: `if` never before the Programs view
   that adds it); the first retirement adds Blueprint Archive and Foundation Grant.
   The Recreation Dome is never ungated (Matt, 2026-11-25): it needs its own Blueprints research,
   Recreation Dome Blueprints, shown from the first retirement; Programming shows from

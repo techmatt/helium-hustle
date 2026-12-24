@@ -8,7 +8,7 @@ import { capitalize } from '../format';
 
 /** Capacity (storage and boredom caps) is the second section, after Core (Matt, 140).
  * Display only: the building rows keep their content order, which the engine resolves in. */
-export function sectionOrder(cats: string[]): string[] {
+function sectionOrder(cats: string[]): string[] {
   const rest = cats.filter((c) => c !== 'core' && c !== 'capacity');
   return [...cats.filter((c) => c === 'core'), ...cats.filter((c) => c === 'capacity'), ...rest];
 }

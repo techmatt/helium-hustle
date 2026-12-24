@@ -1,19 +1,12 @@
 //! (463) `continue`, `break` and `breakpoint` (docs/rules/programs-blocks.md, *Continue and
 //! break*). A program moves one line a day (430), so each `day` below is one costed line.
 
-use super::support::{at, put_ok};
+use super::support::{at, put_ok, write};
 use super::{logic_open, outcomes, rules, set};
 use crate::modules::{earth_tech, programs};
 use crate::program_text::{complete, inline_lines, instructions, parse};
 use crate::state::{Entry, GameState, LineOutcome as O, Op, Program};
 use crate::{Action, Rules};
-
-/// Sets program 0 to `text`, every line of which must read.
-fn write(r: &Rules, g: &mut GameState, text: &str) {
-    let p = parse(r, g, text);
-    assert!(p.lines.iter().all(|l| l.status != "red"), "{text}: {:?}", p.lines);
-    put_ok(r, g, p.entries);
-}
 
 /// A day with `credits` in stock; the line that took it.
 fn day(r: &Rules, g: &mut GameState, credits: &str) -> usize {
@@ -259,10 +252,14 @@ fn an_edit_in_a_loop_leaves_a_legal_pointer() {
         let ok = |p: &Program| (p.entry as usize) < p.entries.len();
         assert!(ok(&g.run.programs[0]), "{what}");
         for _ in 0..4 {
-            day(&r, g, "500");
+            // Not `day`: a `breakpoint` may be all that a day runs.
+            set(g, "credits", "500");
+            r.advance(g, 1);
             assert!(ok(&g.run.programs[0]), "{what}");
         }
     };
+    // The edits the engine took: lines out, jumps in.
+    let mut taken = [0u32; 2];
     for stop in 1..12 {
         let mut g = start.clone();
         for d in 0..stop {
@@ -276,6 +273,7 @@ fn an_edit_in_a_loop_leaves_a_legal_pointer() {
             let from = (0..lines.len() as u32).filter(|&i| i != k as u32).map(Some).collect();
             let mut h = g.clone();
             if r.apply(&mut h, &Action::EditProgram { program: 0, entries: without, from }).is_ok() {
+                taken[0] += 1;
                 legal(&mut h, &format!("day {stop}, line {k} out"));
             }
             // A jump put in above it.
@@ -292,14 +290,11 @@ fn an_edit_in_a_loop_leaves_a_legal_pointer() {
                     .collect();
                 let mut h = g.clone();
                 if r.apply(&mut h, &Action::EditProgram { program: 0, entries: with, from }).is_ok() {
-                    let p = &h.run.programs[0];
-                    assert!((p.entry as usize) < p.entries.len(), "{what}");
-                    for _ in 0..4 {
-                        set(&mut h, "credits", "500");
-                        r.advance(&mut h, 1);
-                    }
+                    taken[1] += 1;
+                    legal(&mut h, &what);
                 }
             }
         }
     }
+    assert!(taken.iter().all(|&n| n > 0), "{taken:?}");
 }

@@ -8,7 +8,7 @@ import type { ComponentChildren, LiHTMLAttributes } from 'preact';
 import { useState } from 'preact/hooks';
 import type { Amount, AtlasAction, Clause, Cmp, Condition, ConditionView, Entry, LineOutcome, Reading, ResultView, SetValue, ShortView, Verb, VerbView, View } from '../engine';
 import { ATLAS_ACTIONS } from './AtlasCard';
-import { held as heldAmount, num, slotLetter, tabText } from '../format';
+import { capitalize, held as heldAmount, num, slotLetter, tabText } from '../format';
 import { inPanelOrder, panelEntries } from './resourceOrder';
 import { Bar, ResChip, ShortNote, commandName, lineCommand, name } from './common';
 import { clauseModulo, clauseValue, isYesNo, otherUnit, readingEntries, readingGroups, sameEntry, takesModulo, withReading, yesNo, yesNoText } from './programEdit';
@@ -92,7 +92,7 @@ function readingLabel(v: View, r: Reading): string {
     case 'alert_level':
       return 'Alert level';
     case 'ideology_rank':
-      return `${r.axis.charAt(0).toUpperCase()}${r.axis.slice(1)} rank`;
+      return `${capitalize(r.axis)} rank`;
     case 'tech_level':
       return `${v.earth_tech?.tracks.find((t) => t.id === r.track && !t.hidden)?.name ?? targetWords(v, r.track)} Tech level`;
     case 'demand':
@@ -342,6 +342,33 @@ function NumberField({ value, commit, ...rest }: { value: string; commit: (text:
       onBlur={() => setDraft(null)}
     />
   );
+}
+
+/** A line's "up to" box: a whole number from 1, or empty (`null`) for no limit; anything
+ * else reverts (a variable's name, set in Text, shows as it is). */
+function UpTo({ value, title, set }: { value: number | string | null | undefined; title: string; set: (n: number | null) => void }) {
+  return (
+    <label class="up-to">
+      up to
+      <NumberField
+        inputMode="numeric"
+        placeholder="any"
+        aria-label="Up to"
+        title={title}
+        value={value == null ? '' : String(value)}
+        commit={(text) => {
+          if (text === '') set(null);
+          else if (/^\d{1,9}$/.test(text) && Number(text) >= 1) set(Number(text));
+        }}
+      />
+    </label>
+  );
+}
+
+/** `e` with its `up_to` set to `n`; null drops it. */
+function withUpTo<E extends { up_to?: number | string | null }>(e: E, n: number | null): E {
+  const { up_to: _, ...rest } = e;
+  return (n === null ? rest : { ...e, up_to: n }) as E;
 }
 
 /** One clause: `<reading> [% N] <op> <number>[%]`, `op` one of `>`, `<`, `>=`, `<=`, `=`;
@@ -720,24 +747,12 @@ export function grayed(off: boolean | undefined): { class?: string; title?: stri
 export function LogicBody({ v, e, now, set }: { v: View; e: Entry; now: ConditionView | null; set: (e: Entry) => void }) {
   switch (e.op) {
     case 'if':
-      return (
-        <span class="line-logic" data-holds={now ? String(now.holds) : undefined}>
-          <b>If</b>
-          <ConditionEdit v={v} when={e.when} now={now} set={(when) => set({ ...e, when })} />
-        </span>
-      );
     case 'else_if':
-      // 438: a chain's next branch, its condition edited as an `if`'s.
-      return (
-        <span class="line-logic" data-holds={now ? String(now.holds) : undefined}>
-          <b>Else if</b>
-          <ConditionEdit v={v} when={e.when} now={now} set={(when) => set({ ...e, when })} />
-        </span>
-      );
     case 'while':
+      // 438: an `else if`'s condition is edited as an `if`'s.
       return (
         <span class="line-logic" data-holds={now ? String(now.holds) : undefined}>
-          <b>While</b>
+          <b>{e.op === 'if' ? 'If' : e.op === 'else_if' ? 'Else if' : 'While'}</b>
           <ConditionEdit v={v} when={e.when} now={now} set={(when) => set({ ...e, when })} />
         </span>
       );
@@ -779,21 +794,11 @@ export function LogicBody({ v, e, now, set }: { v: View; e: Entry; now: Conditio
               )}
             />
           </select>
-          <label class="up-to">
-            up to
-            <NumberField
-              inputMode="numeric"
-              placeholder="any"
-              aria-label="Up to"
-              title="Stop once this many are owned (empty: build one every pass)"
-              value={e.up_to == null ? '' : String(e.up_to)}
-              commit={(text) => {
-                // Empty: no limit. Anything but a whole number from 1 reverts.
-                if (text === '') set({ ...e, up_to: null });
-                else if (/^\d{1,9}$/.test(text) && Number(text) >= 1) set({ ...e, up_to: Number(text) });
-              }}
-            />
-          </label>
+          <UpTo
+            value={e.up_to}
+            title="Stop once this many are owned (empty: build one every pass)"
+            set={(n) => set({ ...e, up_to: n })}
+          />
         </span>
       );
     }
@@ -802,23 +807,11 @@ export function LogicBody({ v, e, now, set }: { v: View; e: Entry; now: Conditio
         <span class="line-logic">
           <b>Buy Land</b>
           {/* 388: as Build's, the land owned in all. */}
-          <label class="up-to">
-            up to
-            <NumberField
-              inputMode="numeric"
-              placeholder="any"
-              aria-label="Up to"
-              title="Stop once this much land is owned in all, free plus built on (empty: buy one every pass)"
-              value={e.up_to == null ? '' : String(e.up_to)}
-              commit={(text) => {
-                // Empty: no limit. Anything but a whole number from 1 reverts.
-                if (text === '') {
-                  const { up_to: _, ...rest } = e;
-                  set(rest);
-                } else if (/^\d{1,9}$/.test(text) && Number(text) >= 1) set({ ...e, up_to: Number(text) });
-              }}
-            />
-          </label>
+          <UpTo
+            value={e.up_to}
+            title="Stop once this much land is owned in all, free plus built on (empty: buy one every pass)"
+            set={(n) => set(withUpTo(e, n))}
+          />
           <span class="muted">
             {num(v.land_price)} {name(v, 'credits')}
           </span>
@@ -1165,27 +1158,15 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
       {spec && (e.up_to != null || targets?.find((t) => t.value === e.target)?.up_to) && amountText !== '0' && (
         // 466: `fund <project> up to N`, on a project that can be built again (one not open yet
         // isn't among the targets, but its line may hold a count).
-        <label class="up-to">
-          up to
-          <NumberField
-            inputMode="numeric"
-            placeholder="any"
-            aria-label="Up to"
-            title={
-              e.resource
-                ? "Stop this resource's funding once this many are complete this timeline (empty: no end of its own)"
-                : 'Stop once this many are complete this timeline (empty: fund one after another)'
-            }
-            value={e.up_to == null ? '' : String(e.up_to)}
-            commit={(text) => {
-              // Empty: no limit. Anything but a whole number from 1 reverts.
-              if (text === '') {
-                const { up_to: _, ...rest } = e;
-                set(rest);
-              } else if (/^\d{1,9}$/.test(text) && Number(text) >= 1) set({ ...e, up_to: Number(text) });
-            }}
-          />
-        </label>
+        <UpTo
+          value={e.up_to}
+          title={
+            e.resource
+              ? "Stop this resource's funding once this many are complete this timeline (empty: no end of its own)"
+              : 'Stop once this many are complete this timeline (empty: fund one after another)'
+          }
+          set={(n) => set(withUpTo(e, n))}
+        />
       )}
     </span>
   );

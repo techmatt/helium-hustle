@@ -538,7 +538,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     let mut it = args.iter();
     while let Some(a) = it.next() {
         let mut val = || it.next().cloned().ok_or_else(|| Fail::Usage(format!("{a} needs a value")));
-        let num = |s: String| s.parse::<u64>().map_err(|_| Fail::Usage(format!("{a}: {s} is not a number")));
+        let num = |v: String| crate::number(a, &v);
         match a.as_str() {
             "--seeds" => seeds = num(val()?)?,
             "--first-seed" => first = num(val()?)?,

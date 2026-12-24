@@ -1,6 +1,5 @@
-//! Debug cheats (Settings' Cheats and Developer section offer the cheat building and Set current quest, the
-//! Developer section Grant Insight buttons; the rest serve tests and the browser scripts'
-//! `window.hhDebug`). They are actions like
+//! Debug cheats (what the page offers of them: docs/rules/cheats.md; the rest serve tests and
+//! the browser scripts' `window.hhDebug`). They are actions like
 //! any other, so a cheated game replays exactly; any cheat marks the game
 //! (`GameState::cheated`) for good. No rule reads the mark. The accelerators
 //! ([`accelerates`]) also mark it `accelerated`; the boost is read through
@@ -154,17 +153,7 @@ pub fn apply(r: &Rules, g: &mut GameState, c: &Cheat) -> Result<(), String> {
             for _ in 0..*count {
                 let kind = crate::battle::fleet::draw(cfg, &every, g.stream(crate::battle::fleet::WARSHIPS))
                     .expect("a start type draws");
-                let hull = crate::modules::arrival::full_hull(&kind);
-                let home = crate::modules::scouts::HOME;
-                ships.push(crate::state::Warship {
-                    kind,
-                    from: home,
-                    at: home,
-                    depart: d,
-                    land: d,
-                    target: None,
-                    hull,
-                });
+                ships.push(crate::modules::scouts::new_ship(kind, d));
             }
             g.saga.timeline.as_mut().expect("checked").swarm.ships.extend(ships);
             // The Space screen (and its tile) shows them, scouts or none yet.

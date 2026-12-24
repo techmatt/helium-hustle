@@ -4,7 +4,7 @@
 // Preact, so the unit checks import it.
 
 import type { Chronicle, EffectGroup, RecordsView, RunMark, TimelineEnd, TimelineRecord, View, When } from '../engine';
-import { capitalize, num } from '../format.ts';
+import { capitalize, num, sharePercent } from '../format.ts';
 
 /** A run: a solid segment on the bar. */
 export type RunSeg = {
@@ -112,7 +112,7 @@ export type TimelineData = {
 const n = (x: string | number | undefined) => Number(x ?? 0);
 
 /** Why a run ended, in plain words. */
-export function endedText(why: string | null): string | null {
+function endedText(why: string | null): string | null {
   if (why === null) return null;
   const t: Record<string, string> = {
     retired: 'Retired',
@@ -178,7 +178,7 @@ export function passesDown(rec: RecordsView, ended: number): string[] {
     if (a.rank > 0) out.push(`Your ${ax} record is ${sourced(a.invested, `rank ${a.rank}`)}: funding another axis takes ${factor(a.cross_factor)} as much from ${ax}.`);
   }
   if (rec.insight.timeline > 0) out.push(`Your Insight record is ${sourced(rec.insight, `${whole(n(rec.insight.value))} Insight`)}: every new timeline starts with ${+(100 * n(rec.insight_carry)).toFixed(1)}% of it, ${whole(n(rec.insight_start))}.`);
-  if (rec.earth_tech.timeline > 0) out.push(`Your Earth Tech record is ${sourced(rec.earth_tech, `${whole(n(rec.earth_tech.value))} Earth Tech made`)}: Earth Tech control starts at ${+(n(rec.focus_base) * 100).toFixed(2)}% in every new timeline.`);
+  if (rec.earth_tech.timeline > 0) out.push(`Your Earth Tech record is ${sourced(rec.earth_tech, `${whole(n(rec.earth_tech.value))} Earth Tech made`)}: Earth Tech control starts at ${sharePercent(rec.focus_base)} in every new timeline.`);
   return out;
 }
 
@@ -192,7 +192,7 @@ function yearOf(w: When, c: Chronicle, k: Clock): number {
 
 /** One timeline's row from its chronicle. `live`: the current run's figures and the
  * chart's point now (the current timeline), else null. */
-export function rowOf(
+function rowOf(
   number: number,
   c: Chronicle,
   k: Clock,

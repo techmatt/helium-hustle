@@ -3,14 +3,13 @@
 //! play.
 
 use super::support::{act, put};
-use super::{logic_open, outcomes, rules, set};
+use super::{all_lines_open, outcomes, rules, set};
 use crate::modules::{economy, programs};
 use crate::state::{Entry, GameState, Holding, LineOutcome as O, Op, ResultKind as K, Verb};
 use crate::{Action, Rules};
 
 fn game(r: &Rules) -> GameState {
-    let mut g = logic_open(r);
-    super::open_meta(&mut g);
+    let mut g = all_lines_open(r);
     g.run.buildings.insert("data_center".into(), Holding::starting(3));
     g.run.buildings.insert("solar_panel".into(), Holding::starting(10));
     economy::refresh(&mut g);
@@ -111,8 +110,7 @@ fn a_breakpoint_line_is_free_and_noted_each_time_it_is_passed() {
     let r = rules();
     let mut g = r.new_game(1);
     assert!(programs::locked(&r, &g, &Entry::new(Op::Breakpoint {})).is_none(), "open before program logic");
-    let mut h = logic_open(&r);
-    super::open_meta(&mut h);
+    let mut h = all_lines_open(&r);
     let brk = Entry::new(Op::Breakpoint {});
     let note = Entry::new(Op::Note { text: "x".into() });
     let idle = Entry::command("idle", 1);
@@ -158,19 +156,19 @@ fn a_tab_loaded_over_the_same_day_keeps_its_speed_failure_and_break() {
     let r = rules();
     let g = loaded_over(&r, vec![Entry::new(parse_op("set speed 3x").unwrap())]);
     assert_eq!(programs::speed_asked(&g), Some(3));
-    assert!(!programs::replaced_today(&g, 0), "no line to frame");
+    assert!(!g.run.today.replaced.0.contains(&0), "no line to frame");
     let g = loaded_over(&r, vec![act(Verb::LoadProgram, Some("missing"), Some(2), None)]);
     assert_eq!(programs::loads_failed_today(&g), [(0, 0)]);
     assert_eq!(programs::load_failed_why(&g, 0, 0).as_deref(), Some("no saved program named \"missing\""));
-    assert!(programs::replaced_today(&g, 0));
+    assert!(g.run.today.replaced.0.contains(&0));
     let mut g = loaded_over(&r, vec![Entry::new(Op::Breakpoint {}), Entry::command("idle", 1)]);
     assert_eq!(g.run.today.breakpoints.0, [(0, 0)]);
-    assert!(programs::replaced_today(&g, 0));
+    assert!(g.run.today.replaced.0.contains(&0));
     // The next day starts afresh, and none of it is ever saved.
     let json = serde_json::to_string(&g).unwrap();
     assert!(!json.contains("\"replaced\"") && !json.contains("\"speeds\"") && !json.contains("\"failed_loads\""));
     r.advance(&mut g, 1);
-    assert!(g.run.today.breakpoints.0.is_empty() && !programs::replaced_today(&g, 0));
+    assert!(g.run.today.breakpoints.0.is_empty() && !g.run.today.replaced.0.contains(&0));
 }
 
 /// (446) A tab holding exactly what a `load` line names is that load's: the line that finds it

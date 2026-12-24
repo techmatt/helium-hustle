@@ -27,7 +27,7 @@ generalist's `KNOBS` list: a new knob gets its line here.
 - `plain` (433; casual's): plain-line programs only: no `up to rank K`, `if` or `up to` line, whatever `rank_line`, `ifs` and `build_line` say.
 - `simple_ships` (433; casual's and medium's): the simple ship rule. The open class of most strength per price is funded, one already paid into finished first (`ship_finish`); `ship_band`, `roster_band`, `ship_day`, `rush_day` and `ship_reach` are off whatever their own knobs say.
 - `simple_talents` (449; casual's and medium's): the simple talent order (`generalist/cases.rs`, `Case::Cortex`) in place of skilled's, which takes War Footing second.
-- Casual also plays `engines=0`, `promote=0` and `appease=-1` (below).
+- Casual also plays `engines=0` and `promote=0` (below).
 
 **Programs** (433; the main program's other lines: [../generalist-programs.md](../generalist-programs.md), *Programs*)
 
@@ -111,7 +111,7 @@ generalist's `KNOBS` list: a new knob gets its line here.
 
 **Adversaries**
 
-- `appease` (100): the percent of new Insight that goes to ATLAS, 0 to 100, set at each look; `appease=-1` (433, casual's) never sets it, which leaves the engine's 100.
+- `appease` (100): the percent of new Insight that goes to ATLAS, 0 to 100, set at each look.
 - `engines` (310, on): buys Arbitrage Engines when they pay back.
 - `engine_days` (310): days of an engine's drain an engine is valued over.
 - `promote` (310, on): a Promote line for each good shipped; off, it also never buys Trade Promotion or Speculator Analysis (433).

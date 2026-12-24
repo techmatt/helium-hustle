@@ -20,13 +20,13 @@ built: [rules/scouts.md](../rules/scouts.md); the battle at the arrival and Eart
   years teleports away. **First contact:** timeline 1's first scout gets story slides (it
   destroys a batch of Earth's cargo and trade ships, story only; humanity calls it hostile
   and starts building warships) and opens the battle screen; every later scout, any
-  timeline, a modal. **Production:** K ship points a year from shipyard output (an Earth Tech
-  track), scaled by the alert level (below, 226, replacing 225's start at the first scout); every ship takes one build time, keels laid as production funds them
-  (250, shipyards.md); the fleet is cumulative. **Calibration:** with production just started the first
+  timeline, a modal. **Production:** K ship points a year from shipyard output (its own
+  curve), scaled by the alert level (below, 226, replacing 225's start at the first scout); each type takes its own build time (255), keels laid as production funds them
+  (250, [shipyards.md](shipyards.md)); the fleet is cumulative. **Calibration:** with production just started the first
   scout most likely escapes, the next falls in about 5 years, later ones faster, closed-form
   (scaffold). A retirement touches none of it: it runs on the calendar through the gap.
   *(defaults, 225)* The Space nav tile (from the first scout ever,
-  kept) opens the screen; one modal a wave, not a scout; K from the Industry track's points.
+  kept) opens the screen; one modal a wave, not a scout.
   **357 (Matt):** "More Scouts" pops up once a career, at the second flight; later flights get
   only an activity line ("Flight 4 has arrived: 3 scouts"); "Scouts Return" at a new
   timeline's first flight stays.

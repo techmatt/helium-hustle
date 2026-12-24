@@ -411,8 +411,7 @@ fn load_talents_and_pick_read_as_a_player_types_them() {
 #[test]
 fn load_talents_loads_the_named_setup_and_is_refused_without_one() {
     let r = rules();
-    let mut g = super::logic_open(&r);
-    super::open_meta(&mut g);
+    let mut g = super::all_lines_open(&r);
     let setup = CortexSetup { order: vec!["serenity-cap".into()], ..CortexSetup::default() };
     g.career.talents = vec![crate::state::TalentSetup { name: "Main".into(), setup }];
     let run = |g: &mut GameState, name: &str| {

@@ -4,7 +4,7 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
 Split from [programs-editor.md](programs-editor.md) (426): what a tab holds besides its
 lines, its unsaved edits (which a program's `load` never replaces) and its source Library
 program. The Library's rows and the tabs' lights: [programs-panels.md](programs-panels.md).
-The `load` line itself: [programs.md](programs.md).
+The `load` line itself: [programs-meta.md](programs-meta.md).
 
 - **A program's `load` never replaces unsaved work (Matt, Dec 17; 395).** If the tab a
   `load "<program>" into <tab>` line names has unsaved edits (its text differs from what was
@@ -25,7 +25,7 @@ The `load` line itself: [programs.md](programs.md).
   (typed while running, a failed or held-back auto-apply; paused typing applies in ~300 ms);
   an empty tab's draft counts; a reload drops drafts (they live in the page), so the flag
   clears on load. *Defaults (399):* the Library's manual Load replaces an open draft too
-  (the editor shows the loaded lines); its Save and Overwrite apply the draft first.
+  (the editor shows the loaded lines); its Save applies the draft first.
 - **A tab's source program (Matt, Dec 18; 402).** Each tab remembers its source Library
   program: a Load (manual, startup or a program's `load` line), Save and Save-as set it;
   deleting that program clears it; it is saved with the game (`Program.source`). The tab

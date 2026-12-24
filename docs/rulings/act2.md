@@ -30,12 +30,12 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   wipes, plus the calendar, ideology, adversaries' Attention, Earth Tech and persistent
   projects. Funding never survives. **Research goes back to its starting state** (Matt,
   2026-12-03; 219): the career forgets every item bought, kept (career-flag) items and their
-  unlocks included, but for the permanent unlocks a ruling makes career-long: Programming
-  ([programs.md](programs.md)) and Accelerated Scheduling (above): research lasts a run or
+  unlocks included, but for the permanent unlocks a ruling makes career-long: the three program
+  researches ([programs.md](programs.md)) and Accelerated Scheduling (above): research lasts a run or
   forever, never a timeline ([game.md](game.md), *Research*; Electrochemistry is an Earth Tech
   row since 248). If later timelines play worse, the sim's timelines play or loadouts
   may be re-tuned. What passes back in phase 1: achievements, programs and
-  loadouts, and two **timeline records**:
+  loadouts, and **timeline records**, the first two:
   - automatic, permanent pass-downs, each leveling off (the credit record by its ceiling; the
     investment record with no rank limit since Matt, Dec 8, 295, its factor leveling off by
     itself), named apart from a run's bests, and shown as their own strip on the Timeline view;

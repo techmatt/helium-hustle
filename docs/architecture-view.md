@@ -33,6 +33,9 @@ An act scene's objective travels `content/scenes.json` -> `Content::scenes_view`
 (`crates/hh-core/src/content/scenes.rs`, out through `hh-wasm`'s `scenes()`) ->
 `web/src/story.ts` `scenePages` -> the story modal (`StoryModal` in `web/src/ui/App.tsx`).
 
+`python scripts/unused_web.py` lists the view fields `web/src/engine.ts` carries that no page code
+reads (and unused CSS classes): run it after dropping a panel or a field's last reader.
+
 ## Its cost
 
 Sim players build a view at every look (about half a ladder's CPU), so it
@@ -44,7 +47,8 @@ left is 130-270 µs natively on mimalloc (it grows with the run; about twice tha
 Windows allocator, four to five times it in wasm): the day on a copy ~25-70 µs, the
 largest part, and the next run's numbers from `career::next_run_preview` (a retirement
 without the new run's setup) ~5-10 µs, both exact by construction (the gap's ideology
-and adversary Attention decay stop once a day changes nothing, 094).
+and speculators' Attention decay stop once a day changes nothing, 094).
 `cargo run --release -p hh-sim --example view_bench` prints a view's cost split into those
 parts and a digest of every view's JSON over the golden game: a refactor that only reshapes
-the view keeps the digest. Where a page wake's time goes: [094's write-up](../experiments/results/094_profiling_pass/README.md).
+the view keeps the digest. Where a page wake's time goes:
+`--example wake_bench` (~10 s by its header) and [094's write-up](../experiments/results/094_profiling_pass/README.md).

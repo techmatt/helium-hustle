@@ -8,6 +8,7 @@
 use serde::Serialize;
 use std::collections::BTreeMap;
 
+use super::effects::ESCALATION_KEY;
 use super::{NavView, Text};
 use crate::content::{content, BuildingEffect, CommandEffect, ResearchEffect};
 use crate::fx::Fx;
@@ -279,7 +280,7 @@ fn boredom_rows(m: &Met) -> Vec<Option<HelpRow>> {
     for x in m.research() {
         if x.effects()
             .iter()
-            .any(|e| matches!(e, ResearchEffect::Modifiers { values } if values.contains_key("escalation_excess_mult")))
+            .any(|e| matches!(e, ResearchEffect::Modifiers { values } if values.contains_key(ESCALATION_KEY)))
         {
             eased.push(item("research", &x.id, &x.name));
         }

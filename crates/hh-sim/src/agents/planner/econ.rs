@@ -259,7 +259,7 @@ impl Econ {
                 nb[j] = Fx::ZERO;
             }
         }
-        let (mut made, _) = m.solve(&nb, None);
+        let mut made = m.solve(&nb);
         // The boredom tool's steps run first: what they spend is gone before a building or
         // a pad sees it, and energy they leave short slows every building alike.
         let tool_energy = self.tool_energy(side);

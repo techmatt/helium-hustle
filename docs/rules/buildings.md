@@ -35,7 +35,7 @@ Battery, as does a second Cryo Data Center (150) or Proving Grounds (110). The e
 the stock; a program's `build` (step 6) pays it before buildings' upkeep (step 7).
 
 A `requires` (on a building or command, [commands.md](commands.md)) is one of: `none`;
-`building` (at least `count` owned); `quest` (the quest active now or completed in any run);
+`building` (at least `count` owned);
 `quest_completed` (the quest completed in any run); `research` (bought this run); `flag`
 (a career flag, a live project `flag` reward's ([projects-rewards.md](projects-rewards.md)) or a held Earth Tech `flag`); `project` (completed, [projects.md](projects.md)).
 

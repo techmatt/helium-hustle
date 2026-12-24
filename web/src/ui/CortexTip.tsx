@@ -101,7 +101,7 @@ export function Tip({ n, part, st, tpFree, refusal }: { n: Node; part: number | 
         <div class="cx-tip-parts">
           {n.parts.map((q, i) => (
             <span key={i} class={`${i === part ? 'cx-cur' : ''}${live.picks[n.id] === i ? ' cx-picked' : ''}`}>
-              {(q.name)}
+              {q.name}
             </span>
           ))}
         </div>

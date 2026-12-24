@@ -17,7 +17,7 @@ it is the Swarm. Humanity may give it a more official name later.
 - **The fight is its own mechanic**, separate from the adversary panel. Most of what the
   player fights are drones, which come at the arrival date (about 2200). The space battle
   runs itself: a forced takeover on its own clock with the base frozen, decided by what
-  humanity has when it starts (Matt, 2026-12-02; mock: [ui/battle.md](ui/battle.md)). The
+  humanity has when it starts (Matt, 2026-12-02; [ui/battle.md](ui/battle.md)). The
   battle at the arrival comes in three waves; Earth falls when its fleet is wiped out, and the
   mothership destroyed in the third ends Act 2 (232, [rules/arrival.md](rules/arrival.md)).
   Before it the swarm sends
@@ -75,18 +75,18 @@ with `waves`, `scout_kills` with `kills`, `atlas_met`): the forum comes in 2140,
 
 | Reset | Arrives | Takes | Wipes | Survives |
 |---|---|---|---|---|
-| Retirement (factory reset) | Act 2 (Act 1 is one run, retired at once when the Telescope completes; Matt, 288) | 8 years (Matt, 358), simulated day by day; talents shorten it | buildings, resources (but Insight), research, active programs | loadouts, the Cortex and all Insight, bests and firsts, achievements, storyline progress, persistent projects, ideology and adversaries (both decaying through the gap); from Act 2 the calendar date and Earth Tech |
+| Retirement (factory reset) | Act 2 (Act 1 is one run, retired at once when the Telescope completes; Matt, 288) | 8 years (Matt, 358), simulated day by day; talents shorten it | buildings, resources (but Insight), research, active programs | loadouts, the Cortex and all Insight, bests and firsts, achievements, storyline progress, persistent projects, ideology and adversaries (ideology and the speculators' Attention decaying through the gap); from Act 2 the calendar date and Earth Tech |
 | Temporal reset (Earth falls, mind sent back) | Act 2, every time Earth is overwhelmed until the final victory | none: back to first consciousness | everything a retirement wipes, plus the calendar, ideology, adversaries' Attention, Earth Tech, persistent projects, the Cortex and Insight | the above, plus what is sent back (the timeline records, a share of the best timeline's Insight among them; open: Earth's head start, compressed resources, scaled by the faction that sends you); from Act 4 the vault in Haven; from Act 5 Dyson segments |
 
 Achievements and storyline progress survive everything. Creativity is the one quantity a
 retirement refills rather than wipes.
 
-**What passes back, phase 1** (Matt, 2026-12-02): achievements, programs and loadouts, and two
+**What passes back, phase 1** (Matt, 2026-12-02): achievements, programs and loadouts, and
 **timeline records**, automatic permanent pass-downs that level off, named apart from run
 bests and shown as their own strip on the Timeline view: the best timeline's total credits
 give a credit multiplier, and each axis's summed positive investment gives a rank that lowers
 the loss that axis takes when another is funded (fund Rationalists, and in the next timeline
-their downranking hurts less). Funding never survives. After each fall a timeline summary
+their downranking hurts less); the rest of the records: [rules/timeline.md](rules/timeline.md). Funding never survives. After each fall a timeline summary
 shows what improved against the prior timeline and what that does, after the first-fall
 scene or the later-falls modal; then the next timeline starts at 2100.
 

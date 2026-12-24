@@ -43,7 +43,7 @@ const ABILITY_WORDS: Record<AbilityKind, (a: Ability) => string> = {
   repair: (a) => `repairs ${a.targets}`,
 };
 
-export const abilityWords = (a: Ability): string => ABILITY_WORDS[a.kind](a);
+const abilityWords = (a: Ability): string => ABILITY_WORDS[a.kind](a);
 
 export const DEFS: Def[] = [
   ...battleConfig.ships.map((s) => ({

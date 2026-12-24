@@ -18,7 +18,7 @@ right panel and popups: [story-popups.md](story-popups.md) (split in 375).
   building, resource or lasting bonus; 1.4: "You get the Launch Pads command.", a sentence since 421), never research
   merely appearing on the market (players find it by the unread dots; Matt, 2026-11-26);
   secondary effects go unlisted; panels aren't rewards (Matt, 2026-11-28, 136: 1.7 opens the
-  Timeline panel and the Experiment Lab with no Reward line; 138: 1.1's line drops the
+  Timeline and Earth Tech views with no Reward line; 138: 1.1's line drops the
   Research panel, naming Buy Science and the propellant, though the panel still opens); a quest that grants nothing shows no reward line at all (no
   "None."). No how-to hints (Matt, 2026-11-26): quests carry no `hints` and nothing shows
   a "How:" line, no handholding until playtests say what's needed. A one-off's Effect states

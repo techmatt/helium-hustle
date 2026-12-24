@@ -1,6 +1,6 @@
 """Copies the golden game's constants from `hh-sim golden` into the two pins
-(crates/hh-core/src/tests/mod.rs and scripts/wasm-smoke.mjs), as the README's
-*Rules changes* asks after an intended play change. Prints what it set. Builds the test
+(crates/hh-core/src/tests/mod.rs and scripts/wasm-smoke.mjs), as
+docs/rules-changes.md asks after an intended play change. Prints what it set. Builds the test
 lanes' hh-sim first (`simbuild.py`, through the build cache), then runs it: seconds after `cargo test-fast`,
 ~10 s after a content edit.
 

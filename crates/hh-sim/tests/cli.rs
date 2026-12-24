@@ -90,7 +90,7 @@ fn root(p: &str) -> String {
 }
 
 /// Medium's spec under the `author` label: the tables' player that ends Act 1's run (288:
-/// the bare `author`, committed to no axis, never funds 1.5's rank and plays on to the cap).
+/// the bare `author`, committed to no axis, never funds 1.6's rank and plays on to the cap).
 const MEDIUM: &str = "author=medium";
 
 /// A small grid: the given players, the mixed human model, 2 seeds, careers
@@ -435,7 +435,7 @@ fn the_planners_model_holds_all_content() {
     let config = hh_core::Config::from_json(&std::fs::read_to_string(baseline()).unwrap()).unwrap();
     let s = hh_core::Session::new(&config, 1, None).unwrap();
     let v = s.rules.view(&s.state);
-    let m = hh_sim::agents::planner::model::Model::build(&s, &v, Some("humanist"), None);
+    let m = hh_sim::agents::planner::model::Model::build(&s, &v);
     let c = hh_core::content();
     for b in &c.buildings {
         assert!(m.recipe(&b.id).is_some(), "no recipe for building {}", b.id);
@@ -443,10 +443,6 @@ fn the_planners_model_holds_all_content() {
     for cmd in c.commands.iter().filter(|x| x.effect.is_none() && !x.produces.is_empty()) {
         assert!(m.recipe(&cmd.id).is_some(), "no recipe for command {}", cmd.id);
     }
-    assert!(
-        m.recipe("fund_humanist").is_some() && m.recipe("fund_nationalist").is_none(),
-        "only its axis's Fund counts as score"
-    );
 }
 
 /// The planner under the author (189) plays an opening on its arc plan and its record

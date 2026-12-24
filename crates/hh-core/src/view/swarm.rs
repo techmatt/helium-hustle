@@ -50,8 +50,8 @@ pub struct SwarmView {
     pub concern_max: Fx,
     pub concern_fill: Fx,
     pub concern_per_day: Fx,
-    /// What concern gains a day, by source (250): the base, each axis's ranks, the scouts
-    /// here (those above zero).
+    /// What concern gains a day, by source (250): the Deep Space Telescope, each axis's
+    /// ranks, the scouts here (those that apply), then the growth multipliers' share.
     pub concern_parts: Vec<PartView>,
     /// The alert level now by what built it (Matt, Dec 14): the opening fill, each source's
     /// rises so far, a talent's one-off adds (`Swarm::concern_from`), largest first.

@@ -72,7 +72,6 @@ pub fn requirement(r: &Rules, req: &Requirement) -> String {
     match req {
         Requirement::None => "nothing".to_string(),
         Requirement::Building { building, count } => buildings(building, *count),
-        Requirement::QuestReached { quest: q } => format!("reaching {}", quest(q)),
         Requirement::QuestCompleted { quest: q } => quest(q),
         Requirement::Research { research } => name(research),
         Requirement::Flag { flag: f } => flag(r, f),
@@ -122,15 +121,12 @@ pub fn condition(r: &Rules, c: &Condition) -> String {
         Condition::IdeologyRankAny { rank } => format!("rank {rank} on any axis"),
         Condition::IdeologyRankEach { rank } => format!("rank {rank} on every axis"),
         Condition::ProjectCompleted { project } => name(project),
-        Condition::ProjectCompletedAny { scope } => format!("any {} project completed", scope.name()),
         Condition::EarthTech { tech } => content().earth_tech_name(tech).to_string(),
         Condition::EarthTechPoints { amount } => {
             format!("{} Earth Tech this timeline", super::projects::two_places(*amount))
         }
         Condition::CalendarYear { year } => format!("the year {year}"),
         Condition::SuperTimeline => "a super timeline".to_string(),
-        Condition::TimelinesEnded { count } => counted(*count, "ended timeline"),
-        Condition::DaysSurvived { days } => format!("{days} days in a run"),
         Condition::Immediate => "nothing".to_string(),
         Condition::Never => "something not in the game yet".to_string(),
         _ => lower_first(&super::projects::condition_text(r, c)),
@@ -234,14 +230,11 @@ pub fn visibility(r: &Rules, g: &GameState, v: &Visibility) -> String {
         Visibility::EventCompleted { event } | Visibility::EventSeen { event } => {
             content().event(event).map_or_else(|| event.clone(), |e| event_gate(r, e))
         }
-        Visibility::BoredomAbove { threshold } => format!("boredom above {}", super::projects::two_places(*threshold)),
         Visibility::ResearchPurchased { research } => name(research),
-        Visibility::BuildingCount { building, count } => buildings(building, *count),
         Visibility::ShipmentsCompleted { count } => counted(*count, "shipment"),
         Visibility::QuestCompleted { quest: q } => quest(q),
         Visibility::QuestActive { quest: q } => format!("reaching {}", quest(q)),
         Visibility::Flag { flag: f } => flag(r, f),
-        Visibility::PanelOpen { panel } => format!("the {} panel", panel.replace('_', " ")),
         Visibility::EarthTech { tech } => {
             content().earth_tech_any(tech).map_or_else(|| tech.clone(), |(t, p)| p.map_or(&t.name, |p| &p.name).clone())
         }

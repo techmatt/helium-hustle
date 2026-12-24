@@ -251,7 +251,7 @@ fn even_split(v: Fx, n: usize) -> Vec<Fx> {
     (1..=n).map(|i| if i == n { v - each.mul_int(n - 1) } else { each }).collect()
 }
 
-/// Earth Tech runs: a timeline is running (Act 2's start in timeline 1, day 1 of every later one).
+/// Earth Tech runs: a timeline is running (Act 2's start in timeline 1, day 0 of every later one).
 pub fn active(g: &GameState) -> bool {
     g.saga.timeline.is_some() && !g.saga.victory
 }
@@ -282,15 +282,11 @@ pub fn track_open(r: &Rules, g: &GameState, t: &EarthTechTrack) -> bool {
 /// The tracks the funnel's and Proving Grounds' Earth Tech goes to: the ticked open
 /// ones, or every open one when none is ticked (content order).
 pub fn targets(r: &Rules, g: &GameState) -> Vec<&'static str> {
-    let open: Vec<&'static EarthTechTrack> =
-        content().earth_tech_tracks.iter().filter(|t| track_open(r, g, t)).collect();
-    let ticked: Vec<&'static str> =
-        open.iter().filter(|t| g.saga.earth_tech.ticked.contains(&t.id)).map(|t| t.id.as_str()).collect();
-    if ticked.is_empty() {
-        open.iter().map(|t| t.id.as_str()).collect()
-    } else {
-        ticked
+    let ticked = checked(r, g);
+    if !ticked.is_empty() {
+        return ticked;
     }
+    content().earth_tech_tracks.iter().filter(|t| track_open(r, g, t)).map(|t| t.id.as_str()).collect()
 }
 
 /// (431) The Earth Tech panel (`nav.json`'s `earth_lab`): open, it opens programs' Tech

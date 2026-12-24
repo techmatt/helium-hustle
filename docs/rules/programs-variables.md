@@ -61,7 +61,7 @@ until that panel opens, as an `if` reading it would be.
 variable on a line with no number of its own is refused too.
 
 **Unlock.** Variables open for the career with the Metaprogramming research ([programs.md](programs.md),
-*Unlock*; 452: before, the Fringe Institute's first completion opened them). Cheats on grant it
+*Unlock*; 452). Cheats on grant it
 with the other programming unlocks (`Cheat::ProgrammingUnlocks`). Until then, a line naming a variable, a
 `SET` line among them, is locked (passed over free: [programs.md](programs.md), *Locked
 lines*), and the Variables panel is hidden while the table is empty. The table itself is

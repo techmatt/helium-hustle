@@ -867,7 +867,7 @@ pub fn parse(args: &[String]) -> Result<Option<Read>, Fail> {
     let mut it = args.iter();
     while let Some(a) = it.next() {
         let mut val = || it.next().cloned().ok_or_else(|| Fail::Usage(format!("{a} needs a value")));
-        let num = |v: String| v.parse::<u64>().map_err(|_| Fail::Usage(format!("{a}: not a number: {v}")));
+        let num = |v: String| crate::number(a, &v);
         match a.as_str() {
             "--seed" => seed = num(val()?)?,
             "--timelines" => want = num(val()?)? as u32,

@@ -51,6 +51,29 @@ pub(crate) fn put_ok(r: &Rules, g: &mut GameState, entries: Vec<Entry>) {
     put(r, g, entries).unwrap();
 }
 
+/// `text`'s lines on the run as it stands, every one of which must read.
+pub(crate) fn lines(r: &Rules, g: &GameState, text: &str) -> Vec<Entry> {
+    let p = crate::program_text::parse(r, g, text);
+    assert!(p.lines.iter().all(|l| l.status != "red"), "{text}: {:?}", p.lines);
+    p.entries
+}
+
+/// Sets program 0 to `text`, every line of which must read.
+pub(crate) fn write(r: &Rules, g: &mut GameState, text: &str) {
+    let entries = lines(r, g, text);
+    put_ok(r, g, entries);
+}
+
+/// The fuzz tests' small generator (no game stream).
+pub(crate) struct Rand(pub(crate) u64);
+
+impl Rand {
+    pub(crate) fn below(&mut self, n: u64) -> u64 {
+        self.0 = self.0.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        (self.0 >> 33) % n
+    }
+}
+
 /// The line program 0 stands on.
 pub(crate) fn at(g: &GameState) -> u32 {
     g.run.programs[0].entry

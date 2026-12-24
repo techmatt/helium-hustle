@@ -53,7 +53,7 @@ into Act 2 (as the driver's `toAct2` does from an Act 1 checkpoint).
 2. Every panel (`late_unlocks`), the cheats and the replay check.
 3. Speeds, click-to-buy, a reload keeping the save, another revision's save loaded as it is (290).
 4. The theme: the toggles move no element's box; a reload keeps it.
-5. Readability: capped rates, Resources' groups, affordable cards, a pad's states, Story.
+5. Readability: capped rates, Resources' groups, affordable cards, a pad's states, Events.
 6. Program instructions (`programLogic`): an `if` / `build` program through the editor,
    verb lines (Pause and Resume a Smelter: Pause names only buildings with upkeep, 269), a
    loadout in the next run.
@@ -85,7 +85,7 @@ A story modal refuses every action and speed until read: `readStory()` reads one
   pressed: a popup opening as a pause lands refuses it, and `autoStory` reading it resumes
   the speed before it.
 - **The late UI for screenshots:** `experiments/results/027_art_in_game/shots.mjs`
-  (`pad_loading`, cheats, ~20 s); grants don't count toward `resource_cumulative`.
+  (`pad_loading`, cheats, ~20 s).
 - **Speculators' first arrival:** scenario `speculators_due` (no other scenario has pads that
   load with the speculators unseen; He-3 caps at 20 and propellant at 30 without depots): pick
   He-3 on both pads, launch by hand, grant He-3 and propellant as they run low (116's `check.mjs`).

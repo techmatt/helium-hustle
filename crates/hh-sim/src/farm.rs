@@ -237,7 +237,7 @@ pub fn cli(args: &[String]) -> Result<String, Fail> {
     while let Some((i, a)) = it.next() {
         let mut val =
             || it.next().map(|(_, v)| v.clone()).ok_or_else(|| Fail::Usage(format!("farm: {a} needs a value")));
-        let num = |v: String| v.parse::<u64>().map_err(|_| Fail::Usage(format!("farm: {a}: not a number: {v}")));
+        let num = |v: String| crate::number(&format!("farm: {a}"), &v);
         // Before the read's name only, so its own options pass through.
         if !rest.is_empty() && !own.contains(&Some(i)) {
             rest.push(a.clone());

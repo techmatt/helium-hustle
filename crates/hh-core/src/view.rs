@@ -29,6 +29,7 @@ use breakdown::breakdown;
 /// `career_flag`, `content/research.json`).
 pub const FAST_SPEEDS_FLAG: &str = "fast_speeds";
 
+mod adversaries;
 mod battle_summary;
 mod breakdown;
 mod commands;
@@ -42,7 +43,6 @@ mod lab;
 mod nav;
 pub(crate) mod numbers;
 // The programs panel; the game's own programs module is `program_rules` here.
-mod adversaries;
 mod programs;
 // The Projects panel; the game's own projects module is `modules::projects`.
 mod projects;
@@ -583,7 +583,7 @@ pub struct AdversaryView {
     pub forecast: Option<String>,
 }
 
-/// ATLAS, Act 2's rival AI (306, attention.md), once met in the career.
+/// ATLAS, Act 2's rival AI (306, 477, atlas.md), once met in the career.
 #[derive(Debug, Clone, Serialize)]
 pub struct AtlasView {
     /// His strength at the land owned now, as a percent (0 until he has noticed the player this
@@ -936,6 +936,11 @@ fn overclock_view(o: &Overclock) -> OverclockView {
 /// A thing's display name, its id when it has none.
 fn name(id: &str) -> String {
     names().get(id).map_or_else(|| id.to_string(), |n| n.to_string())
+}
+
+/// A warship type's display name, its id when it has none.
+fn ship_name(id: &str) -> &str {
+    crate::battle::shipped().cfg.ship(id).map_or(id, |s| s.name.as_str())
 }
 
 /// The view's `names`: later content kinds win an id shared with an earlier one.

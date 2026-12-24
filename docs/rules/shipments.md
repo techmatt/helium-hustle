@@ -87,7 +87,7 @@ per timer plus its filling days, so shipping all a good makes takes several pads
 **Loading priority** is an ordering of every tradeable good, reset to content order each run.
 Load Pads serves pads in this order of their goods (pad order within a good), so a
 short stockpile goes to the higher-priority good's pads first; each pad still loads only its
-own good. It no longer picks a new pad's good (a new pad has No cargo).
+own good. It doesn't pick a new pad's good (a new pad has No cargo).
 
 **The Mass Driver** (Matt's grid, Aerospace R2; 271; numbers placeholders). One launcher,
 built in segments (the `mass_driver` building), carrying one good the player picks
@@ -123,7 +123,7 @@ unpaused, not returning) and the default loading priority.
 - **`set_loading_priority { goods }`**: replaces the loading priority. Illegal unless the list
   holds every tradeable good exactly once.
 
-Pad indices are 0-based. The commands Load Pads and Launch Pads (393; Load Launch Pads and Launch Full Pads before)
+Pad indices are 0-based. The commands Load Pads and Launch Pads (393)
 run through programs, on every pad or one good's (`load pads [good]`,
 [programs-verbs.md](programs-verbs.md), *Pad lines*); they need their full cost to run (Load
 Pads costs energy; Launch Pads has no cost of its own, the propellant is the launch's). The
@@ -149,7 +149,7 @@ carrying 20 titanium) and 1.4 Full Load (a full pad of He-3) teach.
 | `driver_energy` | 200 | 0 to 1000000 | Energy one Mass Driver launch draws, before `driver_energy_mult`. |
 <!-- /params -->
 
-Modifiers read ([README.md](README.md)): `launch_fuel_mult`, `driver_energy_mult` (271),
+Modifiers read ([modifiers.md](modifiers.md)): `launch_fuel_mult`, `driver_energy_mult` (271),
 `cargo_capacity_mult` (Earth Tech's Heavy Lift and the Aerospace Axiom's add-on),
 `shipment_credit_mult` (the Cortex's talents, [cortex.md](cortex.md); Rapid Cycling),
 `pad_capacity_mult` (side quest 1.a Big Launch's ×1.2, 357; the Cortex's).

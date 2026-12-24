@@ -4,14 +4,19 @@ use std::collections::BTreeMap;
 
 use super::breakdown::short_view;
 use super::numbers::{capitalize, trimmed};
-use super::{BuildingView, EffectLine, Factor, LineMath, ResourceView, Shown, Text};
+use super::{name, BuildingView, EffectLine, Factor, LineMath, ResourceView, Shown, Text};
 use crate::action::Action;
 use crate::content::{content, Building, BuildingEffect};
 use crate::fx::Fx;
 use crate::modifiers::modifier;
 use crate::modules::*;
 use crate::rules::Rules;
-use crate::state::GameState;
+use crate::state::{GameState, Run};
+
+/// What of `resource`'s excess the run's projects took (`Run.project_excess`).
+fn to_projects(run: &Run, resource: &str) -> Fx {
+    run.project_excess.values().filter_map(|m| m.get(resource)).fold(Fx::ZERO, |a, &v| a.saturating_add(v))
+}
 
 /// Every resource, in content order. `next` is the state a day on (`r.peek(g)`);
 /// its rates read 0 when `same_run` is false (the next day ends this run).
@@ -32,15 +37,7 @@ pub(super) fn resources(r: &Rules, g: &GameState, next: &GameState, same_run: bo
                 Fx::ZERO
             },
             unmet: if same_run { next.run.today.unmet.get(&res.id).copied().unwrap_or(Fx::ZERO) } else { Fx::ZERO },
-            to_projects: if same_run {
-                next.run
-                    .project_excess
-                    .values()
-                    .filter_map(|m| m.get(&res.id))
-                    .fold(Fx::ZERO, |a, &v| a.saturating_add(v))
-            } else {
-                Fx::ZERO
-            },
+            to_projects: if same_run { to_projects(&next.run, &res.id) } else { Fx::ZERO },
             visible: economy::shown(g, res),
             known: economy::shown(g, res) || g.career.unlocked.resources.contains(&res.id),
         })
@@ -63,12 +60,7 @@ pub(super) fn resources_played(r: &Rules, g: &GameState) -> Vec<ResourceView> {
             let per_day = of(&g.run.day_net, &res.id);
             let overflow = of(&g.run.today.overflow, &res.id);
             let unmet = of(&g.run.today.unmet, &res.id);
-            let to_projects = g
-                .run
-                .project_excess
-                .values()
-                .filter_map(|m| m.get(&res.id))
-                .fold(Fx::ZERO, |a, &v| a.saturating_add(v));
+            let to_projects = to_projects(&g.run, &res.id);
             ResourceView {
                 id: &res.id,
                 name: &res.name,
@@ -253,7 +245,6 @@ fn lock_reason(g: &GameState, b: &Building) -> Option<String> {
         return None;
     }
     let c = content();
-    let name = |id: &str| super::names().get(id).map_or_else(|| id.to_string(), |n| n.to_string());
     if economy::requirement_met(g, &b.requires) {
         let by = c
             .events
@@ -267,7 +258,6 @@ fn lock_reason(g: &GameState, b: &Building) -> Option<String> {
     Some(match &b.requires {
         R::None => return None,
         R::Building { building, count } => format!("Needs {count} {}", name(building)),
-        R::QuestReached { quest } => format!("Opens at the quest {}", name(quest)),
         R::QuestCompleted { quest } => format!("Opens once {} is done", name(quest)),
         R::Research { research } => format!("Needs research: {}", name(research)),
         R::Project { project } => format!("Needs the project {}", name(project)),

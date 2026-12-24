@@ -31,7 +31,7 @@ pub const YIELD_AXIS: &str = crate::content::HUMANIST;
 /// it names (docs/rules/modifiers.md, *Talent keys*). A talent may also name a modifier key
 /// (`content::MODIFIER_KEYS`), which joins `modifier`'s product instead.
 pub const TALENT_KEYS: &[&str] = &[
-    // Boredom (boredom.rs, programs/interpreter.rs).
+    // The boredom cap (boredom.rs).
     "boredom_cap_add",
     // A command's extra output each execution (programs/interpreter.rs, `flows`).
     "dream_insight_add",
@@ -486,7 +486,7 @@ fn can_take(g: Option<&GameState>, setup: &CortexSetup, e: &str, free: u32) -> b
         }
         _ => part.is_none(),
     };
-    free >= 1 && have < n.ranks && part_ok && opens(setup, n)
+    have < n.ranks && part_ok && opens(setup, n)
 }
 
 /// Takes entry `e` in `setup` (unchecked: [`can_take`]), appending it to the order.

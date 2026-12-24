@@ -4,20 +4,11 @@
 //! reloads to the same game.
 
 use super::set;
-use super::support::retire;
+use super::support::{retire, Rand};
 use crate::content::{content, NodeKind};
 use crate::modules::{cortex, timeline};
 use crate::state::CortexSetup;
 use crate::{Action, GameState, Rules};
-
-struct Rand(u64);
-
-impl Rand {
-    fn below(&mut self, n: u64) -> u64 {
-        self.0 = self.0.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
-        (self.0 >> 33) % n
-    }
-}
 
 /// The talents with a rank that the core reaches along lines through full ones.
 fn reached(s: &CortexSetup) -> usize {

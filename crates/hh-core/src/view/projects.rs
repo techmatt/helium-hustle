@@ -5,7 +5,7 @@
 use serde::Serialize;
 use std::collections::BTreeMap;
 
-use super::{name, Shown, Text};
+use super::{name, ship_name, Shown, Text};
 use crate::content::{content, Amounts, Condition, Project, ProjectReward, Requirement};
 use crate::fx::Fx;
 use crate::modules::*;
@@ -238,7 +238,7 @@ fn reward_text_of(p: &Project, times: u32) -> Vec<String> {
             }
             ProjectReward::FocusAdd { amount } => format!("Focus +{}%", two_places(all(amount.mul_int(100)))),
             ProjectReward::Ship { ship } => {
-                let ship = crate::battle::shipped().cfg.ship(ship).map_or(ship.as_str(), |s| s.name.as_str());
+                let ship = ship_name(ship);
                 if times == 1 {
                     format!("One {ship} joins Earth's fleet")
                 } else {
@@ -311,9 +311,6 @@ pub(super) fn condition_text(r: &Rules, c: &Condition) -> String {
     let n = two_places;
     match c {
         Condition::BuildingOwned { building, count } => format!("Own {count} {}", name(building)),
-        Condition::ResourceCumulative { resource, amount } => {
-            format!("Make {} {} this run", n(*amount), name(resource))
-        }
         Condition::ShipmentCompleted { count } => format!("Ship {count} times this run"),
         Condition::ResearchCompleted { research } => format!("Research {}", name(research)),
         Condition::Immediate => "Open from the start".to_string(),
@@ -329,7 +326,6 @@ pub(super) fn condition_text(r: &Rules, c: &Condition) -> String {
                 modifier_name(axis)
             )
         }
-        Condition::ProjectCompletedAny { scope } => format!("Complete any {} project", scope.name()),
         Condition::ProjectEnabled { project } => {
             let by = content().events.iter().find(|e| {
                 e.unlocks
@@ -345,12 +341,6 @@ pub(super) fn condition_text(r: &Rules, c: &Condition) -> String {
         }
         Condition::QuestActive { quest } => format!("Reach the quest {}", name(quest)),
         Condition::FlagSet { flag } => format!("Needs {}", super::requires::flag(r, flag)),
-        Condition::EventNotFired { event } => {
-            let t = content().event(event).map_or(event.as_str(), |e| e.title.as_str());
-            format!("Not in a run where {t} happened")
-        }
-        Condition::DaysSurvived { days } => format!("Last {days} days in a run"),
-        Condition::CreditsEarned { amount } => format!("Earn {} credits this run", n(*amount)),
         Condition::Retirements { count } => format!("Retire {count} times"),
         Condition::AdversaryPresent { adversary } => format!("Draw the {adversary} in"),
         Condition::BoredomNearCap => {
@@ -367,7 +357,6 @@ pub(super) fn condition_text(r: &Rules, c: &Condition) -> String {
         Condition::EarthTech { tech } => {
             format!("Hold {}", content().earth_tech_name(tech))
         }
-        Condition::TimelinesEnded { count } => format!("End {count} timelines"),
         Condition::CalendarYear { year } => format!("Reach {year}"),
         Condition::BattleWon => "Win the battle at the arrival".to_string(),
         Condition::SwarmRepelled => "Repel the swarm".to_string(),
@@ -378,10 +367,7 @@ pub(super) fn condition_text(r: &Rules, c: &Condition) -> String {
         Condition::ProjectCompleted { project } => format!("Complete {}", name(project)),
         Condition::Victory => "Victory".to_string(),
         Condition::AllNow { all } => all.iter().map(|c| condition_text(r, c)).collect::<Vec<_>>().join("; "),
-        Condition::EarthBuilds { ship } => format!(
-            "Earth's yards build the {}",
-            crate::battle::shipped().cfg.ship(ship).map_or(ship.as_str(), |s| s.name.as_str())
-        ),
+        Condition::EarthBuilds { ship } => format!("Earth's yards build the {}", ship_name(ship)),
         Condition::QuestLaunches { count } => format!("Launch {} full pads", n(*count)),
         Condition::TalentsSpent { count } => format!("Spend {count} talent points in the Cortex"),
         Condition::ShipBuilt => "Build a ship in the Ships group".to_string(),

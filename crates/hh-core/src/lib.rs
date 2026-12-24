@@ -49,5 +49,5 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 /// mistaken for each other. The web client tries an autosave from another revision as it
 /// is and sets it aside if the engine refuses it (docs/rulings/engine.md, *Saves*). The `golden_game` test fails on any play change until the golden
 /// constants move; bumping this with them is the executor's rule (CLAUDE.md),
-/// which no test can enforce (README, *Rules changes*).
+/// which no test can enforce (docs/rules-changes.md).
 pub const RULES_REVISION: u32 = 192;

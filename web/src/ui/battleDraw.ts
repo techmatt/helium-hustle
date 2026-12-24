@@ -7,6 +7,20 @@ import { DEFS, LOOK, type Def } from './battleData';
 
 export type Pt = { x: number; y: number };
 
+/** Sizes a canvas to its box at the screen's pixel ratio, so drawing is in CSS pixels;
+ * returns the box's width and height. */
+export function fitCanvas(c: HTMLCanvasElement, ctx: CanvasRenderingContext2D): [number, number] {
+  const d = window.devicePixelRatio || 1;
+  const w = c.clientWidth;
+  const h = c.clientHeight;
+  if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) {
+    c.width = Math.round(w * d);
+    c.height = Math.round(h * d);
+  }
+  ctx.setTransform(d, 0, 0, d, 0, 0);
+  return [w, h];
+}
+
 function hash(n: number): number {
   let t = (n * 0x9e3779b1) | 0;
   t = Math.imul(t ^ (t >>> 16), 0x85ebca6b);

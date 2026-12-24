@@ -49,7 +49,7 @@ const STYLE: Record<string, Style> = {
   drone: 'cloud',
   lancer: 'pack',
 };
-/** A craft's drawn size in screen pixels (before the size slider). */
+/** A craft's drawn size in screen pixels (times `sizeK`). */
 const PX: Record<string, number> = {
   picket: 15,
   cutter: 16,
@@ -219,7 +219,7 @@ type Beam = { a: Craft; b: Craft; life: number; max: number; color: string; widt
 /** Each side at a glance (Matt, Dec 11: one color for a side's trails, shots and rings, the
  * opposite for the other's): Earth's azure, the swarm's orange-red, as the Space cards' blue
  * and red. Explosions burn hot on both; debris keeps each side's art (bronze hulls, crystal). */
-export const SIDE = {
+const SIDE = {
   human: {
     trail: '80,170,255',
     engine: '#8fd0ff',
@@ -266,7 +266,7 @@ const BOX_FREE = 0.8;
 
 /** A place eased into [lo, hi] (357): unchanged in the box's inner `BOX_FREE`, past it
  * squeezed (tanh) into the rest, so a unit far outside sits just inside the edge. */
-export function softIn(v: number, lo: number, hi: number): number {
+function softIn(v: number, lo: number, hi: number): number {
   const mid = (lo + hi) / 2;
   const half = (hi - lo) / 2;
   if (half <= 0) return mid;
@@ -294,8 +294,6 @@ export class World {
   lastDraw = 0;
   /** Blasts still to come (a big ship's chain). */
   later: { at: number; x: number; y: number; vx: number; vy: number; s: number; human: boolean; last: boolean }[] = [];
-  /** Screen pixels a panel covers on the left (none in the game). */
-  inset = 0;
   /** Drawn over the Space field (`space.ts`): no camera, backdrop or Earth of its own, in
    * the caller's transform at `scale`. */
   overlay = false;
@@ -304,8 +302,6 @@ export class World {
   /** The Earth view's box (357, Matt): units' places are eased inside it and craft near its
    * edges steer back in, so the camera never zooms out past it. Null: no box. */
   bounds: Box | null = null;
-  w = 0;
-  h = 0;
 
   reset(): void {
     this.groups.clear();
@@ -510,7 +506,6 @@ export class World {
 
   private step(dt: number): void {
     const u = this.unit;
-    const T = this.t;
     const foes = [...this.groups.values()].filter((g) => !g.human && !g.def.scout);
     for (const g of this.groups.values()) {
       // The flock follows its hull: craft lost or (repaired) back.
@@ -634,7 +629,6 @@ export class World {
       this.parts.push(part(x, y, 0, 0, 0.35, rnd(6, 14) * this.unit, '#ffb35f', 'flash'));
       for (let i = many(2); i > 0; i--) this.parts.push(part(x, y, Math.cos(a) * rnd(10, 30), Math.sin(a) * rnd(10, 30), rnd(0.6, 1.2), rnd(3, 6) * this.unit, '#ff7a3d', 'fire', 1));
     }
-    void T;
   }
 
   /** Carriers launch craft that join small ships within the engine's `carrier_escorts` reach
@@ -921,11 +915,6 @@ export class World {
   }
 
   draw(ctx: CanvasRenderingContext2D, w: number, h: number): void {
-    this.w = w;
-    this.h = h;
-    // The page's panel covers the left: the field centers in what's left of the width.
-    const left = w > 900 ? this.inset : 0;
-    w -= left;
     // 357 (Matt): the Earth view's box, Earth and the Moon with room round them at the
     // canvas's shape; units and craft are kept in it (`bounds`), the camera never past it.
     const bw = BOX_HALF_W;
@@ -971,11 +960,11 @@ export class World {
     const dy = Math.max(y1 - this.camY, this.camY - y0, 1);
     const fit = Math.min((w / 2 - m) / dx, (h / 2 - m) / dy);
     if (fit > 0 && this.scale > fit) this.scale = Math.max(fit, least);
-    drawBackdrop(ctx, w + left, h);
+    drawBackdrop(ctx, w, h);
     const S = this.scale;
     ctx.save();
     const sh = this.shake;
-    ctx.translate(left + w / 2 + rnd(-sh, sh), h / 2 + rnd(-sh, sh));
+    ctx.translate(w / 2 + rnd(-sh, sh), h / 2 + rnd(-sh, sh));
     ctx.scale(S, S);
     ctx.translate(-this.camX, -this.camY);
 
@@ -1012,9 +1001,9 @@ export class World {
     for (const g of this.groups.values())
       for (const c of g.all()) {
         craft++;
-        const sx = left + w / 2 + (c.x - this.camX) * S;
+        const sx = w / 2 + (c.x - this.camX) * S;
         const sy = h / 2 + (c.y - this.camY) * S;
-        if (sx < left || sx > left + w || sy < 0 || sy > h) outside++;
+        if (sx < 0 || sx > w || sy < 0 || sy > h) outside++;
       }
     lastFrame = { craft, outside, scale: S, w, h, t: this.t };
   }

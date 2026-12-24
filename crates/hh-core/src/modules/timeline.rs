@@ -102,10 +102,9 @@ impl Params {
     }
 }
 
-/// The later acts' draft feature is open: its career flag (`vault`), set by its quest
-/// (4.1 The Vault), holds.
-pub fn has_feature(g: &GameState, feature: &str) -> bool {
-    super::career::flag_set(g, feature)
+/// The vault is open: its flag, set by its quest (4.1 The Vault), holds.
+pub fn vault_open(g: &GameState) -> bool {
+    super::career::flag_set(g, VAULT_FLAG)
 }
 
 /// The swarm's strength: 1, or `entangle_mult` once it learned entanglement
@@ -636,7 +635,7 @@ pub fn deposit_blocker(g: &GameState, resource: &str) -> Option<String> {
     if g.saga.timeline.is_none() {
         return Some("deposit: the swarm is not revealed yet".into());
     }
-    if !has_feature(g, VAULT_FLAG) {
+    if !vault_open(g) {
         return Some("deposit: needs 4.1 The Vault".into());
     }
     if resource != TACHYON {
@@ -666,7 +665,7 @@ pub fn super_blocker(r: &Rules, g: &GameState) -> Option<String> {
     if t.super_timeline || g.saga.victory {
         return Some("super timeline: already in one".into());
     }
-    if !has_feature(g, VAULT_FLAG) {
+    if !vault_open(g) {
         return Some("super timeline: needs 4.1 The Vault".into());
     }
     // A quest waiting on the vault's stock completes first (spending it at

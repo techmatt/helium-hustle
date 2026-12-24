@@ -33,9 +33,9 @@ Flag kinds (each a function in KINDS; add one there):
 - key-unread: a modifier or talent key some effect writes that no content row and no rule
   in hh-core's modules reads.
 - key-unwritten: a key the rules read that no effect writes.
-- kind-unused: an effect kind the content types define (a `ProjectReward`, a
-  `ResearchEffect`...) that no content row uses, or one of its fields that no row sets:
-  rule code with nothing behind it.
+- kind-unused: a kind the content types define (an effect: a `ProjectReward`, a
+  `ResearchEffect`...; or a gate: a `Condition`, `Requirement`, `Visibility`...) that no
+  content row uses, or one of its fields that no row sets: rule code with nothing behind it.
 - exception: an exception in scripts/effect_audit.json that matches no flag (a stale one).
 
 Exceptions: scripts/effect_audit.json lists each intentional flag by `kind` and `source`
@@ -245,17 +245,23 @@ def keys(dump):
             yield "key-unwritten", key, f"a {k['kind']} key no effect writes"
 
 
-# The content types' effect enums, and where content names their variants (`type`).
+# The content types' effect and gate enums, and where content names their variants (`type`).
 ENUMS = {
     "ProjectReward": ("content.rs", "projects.json", ["rewards"]),
     "ResearchEffect": ("content.rs", "research.json", ["effect", "effects"]),
     "BuildingEffect": ("content.rs", "buildings.json", ["effects"]),
     "CommandEffect": ("content.rs", "commands.json", ["effect"]),
-    "Unlock": ("content.rs", "events.json", ["on_start", "unlocks", "on_complete"]),
+    "Unlock": ("content.rs", "events.json", ["unlocks", "on_complete"]),
     "TechEffect": ("content/earth_tech.rs", "earth_tech.json", ["effects"]),
     "TechWhen": ("content/earth_tech.rs", "earth_tech.json", ["when", "all"]),
     "AchievementReward": ("content/achievements.rs", "achievement_rows.json", ["reward"]),
     "WaveReward": ("content/achievements.rs", "wave_achievements.json", ["reward"]),
+    "Condition": ("content.rs", {"events.json": ["condition", "all"], "projects.json": ["unlock", "all"]}),
+    "Trigger": ("content.rs", "events.json", ["trigger"]),
+    "Requirement": ("content.rs", {"buildings.json": ["requires"], "commands.json": ["requires"]}),
+    "Visibility": ("content.rs", {"research.json": ["visible_when", "reveal_when", "all", "any"],
+                                  "achievement_rows.json": ["reveal", "all", "any"]}),
+    "AchievementCondition": ("content/achievements.rs", "achievements.json", ["condition"]),
 }
 
 
@@ -290,9 +296,13 @@ def used_types(node, fields, inside=False, out=None):
 
 def kind_unused(dump):
     src = ROOT / "crates" / "hh-core" / "src"
-    for enum, (rs, data, fields) in ENUMS.items():
+    for enum, (rs, *where) in ENUMS.items():
+        files = where[0] if isinstance(where[0], dict) else {where[0]: where[1]}
         names = variants((src / rs).read_text(encoding="utf-8"), enum)
-        used = used_types(json.loads((ROOT / "content" / data).read_text(encoding="utf-8")), fields)
+        used = {}
+        for name, fields in files.items():
+            used_types(json.loads((ROOT / "content" / name).read_text(encoding="utf-8")), fields, out=used)
+        data = " or ".join(files)
         for variant, (tag, parts) in names.items():
             if tag not in used:
                 yield "kind-unused", f"{enum}::{variant}", f"no row of content/{data} uses `{tag}`"

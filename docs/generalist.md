@@ -74,7 +74,7 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
   `payback` days: the run's launch credits a day per good shipped × the demand `engine_days`
   of its drain would give back on that good's pool, over the good's demand, less its upkeep's
   energy; a Promote line per good shipped in the main program, after the launch.
-- **Appeases ATLAS** (not casual, `appease=-1`): once the share of new Insight he gets can be set,
+- **Appeases ATLAS**: once the share of new Insight he gets can be set,
   it sets it at each look to `appease`% (0 to 100; 100 unless a knob says otherwise).
 - **Idles a glutted maker:** one eating a material into goods all at their cap, with
   no pad or Mass Driver room (406: a pad returning within `max_gap` days counts as room)
@@ -112,8 +112,7 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
 **Special cases** (`generalist/cases.rs`; it names no building, command or research
 elsewhere, the Mass Driver's id aside (hh-core's `shipments::MASS_DRIVER`), held so by
 `roles.rs`'s `the_sim_players_name_no_content`; `hh-sim
-agents` prints the table, each row with its why; a `Never` row is not bought even as a maker
-(none left); `Pick` and `TrackFirst` rows steer Earth Tech). Rows copied from the expert
+agents` prints the table, each row with its why; `Pick` and `TrackFirst` rows steer Earth Tech). Rows copied from the expert
 are behaviors, never its counts or days, and frozen: nothing regenerated per rules revision
 (the players as a pair, [rulings/sim-players.md](rulings/sim-players.md)).
 

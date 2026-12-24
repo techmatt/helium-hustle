@@ -265,8 +265,6 @@ struct Watcher {
     without: Vec<String>,
     /// `--stop-losing`: the shared bar, and this career's seed.
     stop: Option<(Arc<StopLosing>, u64)>,
-    /// The bar stopped this career early.
-    stopped: bool,
     /// (328) Each achievement entry earned since the hand-over, as it was earned:
     /// `id t<timeline> r<run> d<day>`.
     earned: Vec<String>,
@@ -755,7 +753,6 @@ pub fn career(config: &hh_core::Config, seed: u64, set: &Set, o: &Opts) -> Resul
         granted_reference: start == Start::Granted,
         without: without.clone(),
         stop: stop_losing.clone().map(|x| (x, seed)),
-        stopped: false,
         earned: Vec::new(),
         best: BTreeMap::new(),
         at: (0, String::new()),
@@ -772,7 +769,7 @@ pub fn career(config: &hh_core::Config, seed: u64, set: &Set, o: &Opts) -> Resul
         w.watch_achievements(&s);
     }
     // Ended by the bar, not by its own end.
-    w.stopped = w.stop.as_ref().is_some_and(|(x, _)| x.stopped()) && !w.chron.done(&s);
+    let stopped = w.stop.as_ref().is_some_and(|(x, _)| x.stopped()) && !w.chron.done(&s);
     #[cfg(not(target_arch = "wasm32"))]
     let wall_s = clock.elapsed().as_secs_f64();
     #[cfg(target_arch = "wasm32")]
@@ -788,7 +785,7 @@ pub fn career(config: &hh_core::Config, seed: u64, set: &Set, o: &Opts) -> Resul
         table,
         ticks: s.state.tick,
         wall_s,
-        stopped: w.stopped,
+        stopped,
         bests: w
             .best
             .iter()
@@ -890,7 +887,7 @@ pub fn parse(args: &[String]) -> Result<Option<Read>, Fail> {
     let mut it = args.iter();
     while let Some(a) = it.next() {
         let mut val = || it.next().cloned().ok_or_else(|| Fail::Usage(format!("{a} needs a value")));
-        let num = |v: &str| v.trim().parse::<u64>().map_err(|_| Fail::Usage(format!("{a}: not a number: {v}")));
+        let num = |v: &str| crate::number(a, v.trim());
         match a.as_str() {
             "--seed" => seeds = vec![num(&val()?)?],
             "--seeds" => seeds = val()?.split(',').map(num).collect::<Result<_, _>>()?,

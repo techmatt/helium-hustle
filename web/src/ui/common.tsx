@@ -3,7 +3,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { engine, type Amounts, type CommandView, type FlowRow, type Fx, type LineMath, type ProgressView, type QuestView, type ResourceView, type ShortView, type View } from '../engine';
-import { boredomAmount, capitalize, num, perDay } from '../format';
+import { boredomAmount, capitalize, num, perDay, signedAt } from '../format';
 import { fillParts, fillText, rowById, type PanelTextRow } from '../panelText';
 import { storageGet, storageSet } from '../save';
 import { justMoved, pauseOffered } from '../store';
@@ -510,12 +510,6 @@ export function shortText(v: View, s: ShortView, own = false): string {
   if (own) return Number(s.ran) > 0 ? `ran at ${ranPercent(s.ran)}: ${need}` : need;
   const ran = Number(s.ran) > 0 ? `ran at ${ranPercent(s.ran)}` : 'did not run';
   return `${s.label} ${ran}: ${need}`;
-}
-
-/** A signed amount for a breakdown cell ("+5", "−2"; blank for none), to `digits` places. */
-function signedAt(x: number, digits: number): string {
-  const shown = num(Math.abs(x), digits);
-  return shown === '0' ? '' : `${x < 0 ? '−' : '+'}${shown}`;
 }
 
 /** A resource's breakdown: each source (+) and sink (−) per day, net per source, the last

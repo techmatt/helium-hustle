@@ -5,8 +5,8 @@ the UI offers them only while Cheats are on (the Menu's Settings).
 
 The cheats are actions (`Action::Cheat`, `cheat.rs`), so a cheated game replays exactly
 (Settings' Cheats offers Set current quest, the Menu's Saves the checkpoint starts; the
-Retirement page's Test modes box, Sandbox; the rest, the cheat building included since 337, are for tests and the browser scripts,
-web/README.md): **grant** adds to a resource up to its cap (not processors or boredom),
+Retirement page's Test modes box, Sandbox; the Developer section, `?dev`, warships, to arrival and
+Insight grants; Programming unlocks and Kept research, below, are sent by the page itself; the rest are for tests and the browser scripts, web/README.md): **grant** adds to a resource up to its cap (not processors or boredom),
 **set boredom** sets it up to its cap (at the cap the run retires on the next tick; Act 1
 has no cap, so any amount), and
 **jump ahead** marks a jump whose days then pass as usual, **complete research** finishes

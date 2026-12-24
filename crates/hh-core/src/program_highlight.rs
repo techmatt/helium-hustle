@@ -249,7 +249,7 @@ fn longest<T>(v: &Vocab, ws: &[Word], i: usize, hit: impl Fn(&str) -> Option<T>)
 }
 
 /// (442) `ws[i]` is `this` where a line names a tab: the last word of a `load ... into this`,
-/// or right after `assign processors` (the parser's `program this` and `tab this` too).
+/// or right after `assign processors` (the parser's `tab this` too).
 fn names_this_tab(ws: &[Word], i: usize) -> bool {
     let low = |k: usize| ws.get(k).filter(|w| w.lex == Lex::Word).map(|w| w.low.as_str());
     if i == 0 || low(i) != Some(crate::state::THIS_TAB) {

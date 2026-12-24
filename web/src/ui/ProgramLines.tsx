@@ -82,7 +82,6 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
           // Valid but not unlocked this run: kept, dimmed, skipped by the engine.
           const locked = p.locked?.[i] ?? null;
           const cardLocked = cardLockedLine(e, locked, p.requires?.[i] ?? null);
-          // Part way through its runs: that share; otherwise full once it ran today.
           const sel = blocks?.selected === i;
           const depth = depthOf(e);
           const rowClass = `line ${outcome ? `out-${outcome}` : ''} ${current ? 'current' : ''} ${depth > 0 ? 'indented' : ''} ${locked ? 'is-locked' : ''}${sel ? ' selected' : ''}`;

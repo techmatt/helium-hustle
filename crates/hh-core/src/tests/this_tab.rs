@@ -1,10 +1,10 @@
 //! (442) `this` as a line's tab: the tab the line is running in, read when it runs, the line
 //! itself never rewritten (docs/rules/programs-verbs.md, *`this`*).
 
-use super::support::{act_this, own, put};
-use super::{f, logic_open, outcomes, rules, set};
+use super::support::{act_this, lines, own, put};
+use super::{all_lines_open, f, outcomes, rules, set};
 use crate::program_highlight::tokens;
-use crate::program_text::{op_text, parse, parse_op, to_text};
+use crate::program_text::{op_text, parse_op, to_text};
 use crate::state::{Amount, Entry, GameState, LineOutcome as O, Op, Tab, Verb};
 use crate::{Action, Rules};
 
@@ -13,8 +13,7 @@ const RANKED: &str = "if humanist rank < 5\n  20x fund humanists\nelse\n  load {
 
 /// A new game with every line open and a processor on each of tabs A to D.
 fn game(r: &Rules) -> GameState {
-    let mut g = logic_open(r);
-    super::open_meta(&mut g);
+    let mut g = all_lines_open(r);
     own(&mut g, "data_center", 6);
     own(&mut g, "solar_panel", 20);
     set(&mut g, "energy", "100");
@@ -23,13 +22,6 @@ fn game(r: &Rules) -> GameState {
         r.apply(&mut g, &Action::SetProcessors { program, processors: 1 }).unwrap();
     }
     g
-}
-
-/// `text`'s lines, all of them reading.
-fn lines(r: &Rules, g: &GameState, text: &str) -> Vec<Entry> {
-    let p = parse(r, g, text);
-    assert!(!p.entries.iter().any(|e| matches!(e.op, Op::Unparsed { .. })), "{:?}", p.lines);
-    p.entries
 }
 
 fn save(r: &Rules, g: &mut GameState, program: u32, text: &str, name: &str) {

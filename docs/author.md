@@ -13,7 +13,7 @@ writes, saved or not, is built in `author/templates.rs`. A target past a cap is 
 **The whole chain at a look** (Matt, 2026-11-28; 154). Every player's main program bridges
 what the target is still short of past what its makers make before the next look (the hand
 plan from credits past the price; the standing cycle from what it earns during the gap). At
-sparse looks (gap past `hand_gap`, the builder's `horizon`): a full pad launches before
+sparse looks (gap past `hand_gap`): a full pad launches before
 building; a building whose every product sits at its cap, with no pad or building taking it,
 pauses while another is short of an input it eats (never a power maker); a target short of
 land buys land once credits cover the land alone (171), then tries the target again.
@@ -48,7 +48,7 @@ each reset and keep their lines while unassigned (`author/templates.rs`). Every 
 tab a day (rev 19; 430) and a bare line that can't act costs the same day, so they guard only what
 a bare line would waste: `ship` (1, its numbers percents of the caps when written; with
 no pad, the filler alone; once one stands, fuel while Propellant is under a launch's worth
-and a pad holds cargo, `launch pads` bare, `ship_loads` loads in `load pads` lines of one
+and a pad holds cargo or is returning, `launch pads` bare, `ship_loads` loads in `load pads` lines of one
 load a processor once Helium-3 holds that many loads; with two pads or more, `set pads he3 up to 1` bare and the same
 `up to 1` for a good `> 99%` while two are idle; then the filler × `fill`; a hand plan
 replaces it while the target waits on a bought input), `dream watch` (2: dream past

@@ -412,7 +412,7 @@ impl Condition {
 }
 
 /// A program instruction. The set grows: a new kind touches every place docs/extending.md,
-/// *A new program line kind*, lists (a variant here and its arm in `programs::step` first).
+/// *A new program line kind*, lists (a variant here and its arm in the interpreter's `run_line` or `pass_free` first).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Op {

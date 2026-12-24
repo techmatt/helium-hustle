@@ -113,8 +113,7 @@ through `program_text::Levels` (`crates/hh-sim/src/handsfree/set.rs` `parse_prog
 `e.indented()`), and `docs/rules/programs.md` (`programs-actions.md` for what `set_program` refuses). A block line (311's `while`) also touches the
 block walks of `programs/blocks.rs` (`body_end`, `loops_around` and `land` for a loop like 374's `until
 done`, `jump_body`) and the sim's
-hand-walked blocks: `handsfree/hand.rs` (`hand_actions`) and `agents/handsoff.rs`
-(`without_researched`). A kind with its own unlock flag also joins `cheat.rs`
+hand-walked blocks: `handsfree/hand.rs` (`hand_actions`). A kind with its own unlock flag also joins `cheat.rs`
 `PROGRAMMING_FLAGS` and the hands-free grant list (`handsfree/hand.rs` `hand_over`); one a saved
 loadout carries besides its lines (328's variables) also touches `modules/programs/loadouts.rs` and
 the handsoff agent's `load` (`agents/handsoff.rs`).

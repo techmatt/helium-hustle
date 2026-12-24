@@ -1,6 +1,6 @@
 """Copies the sim players' pinned fingerprints into crates/hh-sim/tests/cli.rs
-from the games the pinning tests just wrote under out/hh-sim-tests/, as the
-README's *Rules changes* asks after a change that moves play (`set_golden.py`
+from the games the pinning tests just wrote under out/hh-sim-tests/, as
+docs/rules-changes.md asks after a change that moves play (`set_golden.py`
 does the golden game). Run the tests first, failing pins and all:
 
     cargo test-all -p hh-sim

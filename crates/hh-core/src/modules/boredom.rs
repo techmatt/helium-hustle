@@ -127,8 +127,8 @@ pub fn building_relief_of(r: &Rules, g: &GameState, b: &Building) -> Fx {
     per.mul_int(n) * axis_mod(r, g, b)
 }
 
-/// The growth-rate multiplier: the `boredom_growth_mult` modifier (the Cortex's talents, the
-/// Serenity + Logic theorem) and the career's boredom resistance; the debug boost's `boredom`
+/// The growth-rate multiplier: the `boredom_growth_mult` modifier (the Abstract Theorems
+/// research, the Cortex) and the career's boredom resistance; the debug boost's `boredom`
 /// factor when set.
 pub fn multiplier(r: &Rules, g: &GameState) -> Fx {
     let m = crate::modifiers::modifier(r, g, "boredom_growth_mult");

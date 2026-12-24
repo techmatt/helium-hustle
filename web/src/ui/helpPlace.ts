@@ -15,7 +15,7 @@ export interface Placed {
 }
 
 /** The gap between a card and its target, and the least room kept to the window's edge. */
-export const GAP = 6;
+const GAP = 6;
 export const MARGIN = 4;
 
 const clamp = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(x, hi));

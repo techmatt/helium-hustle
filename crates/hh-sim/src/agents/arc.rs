@@ -1,7 +1,7 @@
 //! The later acts (draft, 042) for the author: just enough play to get
 //! through them, not to play them well. It runs only under `acts` > 1
 //! (`Brain::later_acts`), and engages only once the swarm is
-//! revealed (the Deep Space Telescope, 1.6) and the calendar runs, so Act 1
+//! revealed (the Deep Space Telescope, 1.7) and the calendar runs, so Act 1
 //! play, the ladder and the balance reads never meet it. Player strategy: its
 //! numbers are knobs' kind, not rules (docs/rulings/sim.md).
 
@@ -20,8 +20,8 @@ pub fn act(p: &mut Player) {
         return;
     }
     if p.view().saga.victory {
-        // Done: idle the later acts' buildings (the labs eat the science
-        // Act 1's research needs), so play goes on as Act 1's.
+        // Done: idle the later acts' buildings (they eat the energy and
+        // titanium Act 1's play needs), so play goes on as Act 1's.
         let idle: Vec<String> = p
             .view()
             .buildings

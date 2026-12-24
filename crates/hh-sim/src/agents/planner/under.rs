@@ -511,7 +511,7 @@ impl Brain {
     }
 
     fn cx<'a>(&self, s: &'a Session, v: &'a View, dir: &Directives, side: i64) -> Cx<'a> {
-        let m = Model::build(s, v, None, None);
+        let m = Model::build(s, v);
         let mut e = Econ::new(s, v, &m, self.demand, self.promoted, self.strat.earn.as_deref());
         if !self.promote {
             e.promote.clear();

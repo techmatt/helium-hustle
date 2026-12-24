@@ -9,7 +9,7 @@
 
 import { useState } from 'preact/hooks';
 import type { AxisFunding, AxisView, FundFactor, IdeologyEffect, MilestoneView } from '../engine';
-import { andList, capitalize, fadeYears, num, signed } from '../format';
+import { andList, capitalize, fadeYears, num, sharePercent, signed } from '../format';
 import { storageGet, storageSet } from '../save';
 import { IDEOLOGY_BREAKDOWN_KEY as BREAKDOWN_KEY } from '../storageKeys';
 import type { Store } from '../store';
@@ -55,7 +55,7 @@ function effectText(e: IdeologyEffect, daysPerYear: number): string {
     case 'fade_talent':
       return panelText('ideologies.effect_fade_talent', { m });
     case 'focus':
-      return panelText('ideologies.effect_focus', { pct: `${+(Number(e.value) * 100).toFixed(2)}%` });
+      return panelText('ideologies.effect_focus', { pct: sharePercent(e.value) });
     case 'concern':
       return panelText('ideologies.effect_concern', { n: num(e.value) });
     case 'fade':

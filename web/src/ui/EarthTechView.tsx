@@ -9,7 +9,7 @@
 
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { EarthTechTrackView, EarthTechUpgradeView, EarthTechView as ETView, View } from '../engine';
-import { andList, calendarDateText, capitalize, num, numDown, small } from '../format';
+import { andList, calendarDateText, capitalize, mult, num, numDown, sharePercent as pct, small } from '../format';
 import { act, store, type Store } from '../store';
 import { PanelLine, Section, navShown } from './common';
 import { EffectGroups, groupText } from './effectLines';
@@ -31,7 +31,7 @@ import type { Takeover } from './Takeover';
 import { tip } from './helpText';
 import { recordSource } from './timelineData';
 
-/** The takeover the `earth_lab` nav tile opens (its tile shows from quest 1.6, the reveal). */
+/** The takeover the `earth_lab` nav tile opens (its tile shows from quest 1.7, the reveal). */
 export const earthTechTakeover: Takeover = {
   id: 'earth_lab',
   label: 'Earth Tech',
@@ -175,9 +175,6 @@ function Defs({ tracks }: { tracks: EarthTechTrackView[] }) {
   );
 }
 
-/** A percent of a 0-1 share ("3%", "2.5%"). */
-const pct = (x: number) => `${+(x * 100).toFixed(2)}%`;
-
 /** A track's rate by source, for its hover (the engine's parts). */
 function rateParts(t: EarthTechTrackView): string {
   const parts: [string, string][] = [
@@ -191,9 +188,6 @@ function rateParts(t: EarthTechTrackView): string {
   return some.length ? some.map(([k, x]) => `${rate(n(x))} ${k}`).join(' + ') : 'Nothing reaches it now.';
 }
 
-/** A multiplier, at most three places, trailing zeros cut ("1", "1.05"). */
-const times = (x: string) => n(x).toFixed(3).replace(/\.?0+$/, '');
-
 /** The Rationalist multiplier on the Earth Tech you direct (Focus's since 448, the funnel's and
  * the Proving Grounds'; 446: not a track's own project), as a chip beside Focus and the funnel. */
 function ActiveMult({ et, id }: { et: ETView; id: string }) {
@@ -201,9 +195,9 @@ function ActiveMult({ et, id }: { et: ETView; id: string }) {
     <span
       class="et-mult"
       data-testid={id}
-      {...tip(`What you direct (Focus, the funnel and your Proving Grounds) counts ×${times(et.active_mult)}: +${pct(n(et.active_per_rank))} per positive Rationalist rank, and a Cortex Theorem's part per positive rank on any faction. The rates shown here include it; the rest of Earth's own research and a track's own project are not multiplied.`)}
+      {...tip(`What you direct (Focus, the funnel and your Proving Grounds) counts ${mult(et.active_mult)}: +${pct(n(et.active_per_rank))} per positive Rationalist rank, and a Cortex Theorem's part per positive rank on any faction. The rates shown here include it; the rest of Earth's own research and a track's own project are not multiplied.`)}
     >
-      Rationalist ×{times(et.active_mult)}
+      Rationalist {mult(et.active_mult)}
     </span>
   );
 }

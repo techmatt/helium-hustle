@@ -57,7 +57,7 @@ export interface SaveDb {
 
 /** A chunk's key in the `actions` store: the game's key, `#`, its start padded so the keys
  * sort in start order. A game key holds no `#`. */
-export function chunkKey(game: string, start: number): string {
+function chunkKey(game: string, start: number): string {
   return `${game}#${String(start).padStart(10, '0')}`;
 }
 

@@ -49,7 +49,7 @@ export function thingHelp(kind: ThingKind, id: string, note?: string | null, loc
 /** (401) A locked line's hover card line (after "Locked: "): what the thing it names waits on
  * (the view's `requires`), then the line's own reason (`locked`) when its kind is locked too
  * ("requires Basic Blueprints; program logic opens at …"); null when the line isn't locked. */
-export function lockedLine(locked: string | null, requires: string | null): string | null {
+function lockedLine(locked: string | null, requires: string | null): string | null {
   if (locked === null) return null;
   return requires && requires !== locked ? `${requires}; ${locked}` : locked;
 }
@@ -91,7 +91,7 @@ export function resHelp(id: string): HelpAttrs {
   return helpText(`resource_help.${id}`) === undefined ? {} : { 'data-help': `res:${id}` };
 }
 
-/** A term's card (`term_help.<id>`: demand, attention_speculators, attention_atlas, focus, alert, shipyard, intel, fleet). */
+/** A term's card (`term_help.<id>`: demand, attention_speculators, attention_atlas, focus, alert, shipyard, intel, fleet, variables). */
 export function termHelp(id: string): HelpAttrs {
   return { 'data-help': `term:${id}` };
 }

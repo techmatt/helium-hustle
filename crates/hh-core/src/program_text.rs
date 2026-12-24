@@ -501,7 +501,7 @@ fn tab_words(words: &[&str]) -> Result<(Tab, usize), String> {
     let (n, used) = match words {
         ["tab", n, ..] => (*n, 2),
         [n, ..] => (*n, 1),
-        [] => return Err("which program? (program A, B, ...)".to_string()),
+        [] => return Err("which tab? (a letter, A, B, ..., or this)".to_string()),
     };
     if n.eq_ignore_ascii_case(THIS_TAB) {
         return Ok((Tab::This, used));
@@ -863,7 +863,7 @@ fn load_inline(line: &str) -> Result<Option<Op>, String> {
         Some((&"into", tab)) if !tab.is_empty() => {
             let (t, used) = tab_words(tab)?;
             if used != tab.len() {
-                return Err("words after the program number".to_string());
+                return Err("words after the program tab".to_string());
             }
             t
         }
@@ -1445,7 +1445,7 @@ fn parse_plain(line: &str) -> Result<Op, String> {
         }
         ["research", rest @ ..] => {
             let name = rest.join(" ");
-            let item = lookup(content().research.iter().map(|x| (&x.id, &x.name)), &name);
+            let item = research_named(&name);
             act(Verb::Research, Some(item.ok_or_else(|| format!("no research {name:?}"))?), None, None)
         }
         ["load", ..] => {
@@ -1489,7 +1489,7 @@ fn parse_plain(line: &str) -> Result<Op, String> {
             if a == Some(Amount::All) && rest.last() == Some(&"all") {
                 return Err("fund <project> [N | max] [up to N]".to_string());
             }
-            let project = |w: &[String]| lookup(content().projects.iter().map(|x| (&x.id, &x.name)), &w.join(" "));
+            let project = |w: &[String]| project(&w.join(" "));
             let (target, resource) = match project(&p) {
                 Some(id) => (id, None),
                 // 470: a project's name (the longest that reads), then one of its costs.
@@ -1519,10 +1519,11 @@ fn parse_plain(line: &str) -> Result<Op, String> {
 
 /// How a text line stands: `ok`, `amber` (reads, but not unlocked yet this
 /// run: kept, skipped free when run), `red` (doesn't read: kept as
-/// an `unparsed` line), `note` or `blank` (dropped).
+/// an `unparsed` line), `header` (a variable's `NAME = value` line), `note` or `blank`
+/// (dropped).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct TextLine {
-    /// Its line in `entries` (none for a blank line).
+    /// Its line in `entries` (none for a header or blank line).
     pub entry: Option<usize>,
     pub status: &'static str,
     pub reason: Option<String>,

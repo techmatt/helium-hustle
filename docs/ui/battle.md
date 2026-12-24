@@ -149,8 +149,8 @@ production draw's placeholder weights.
 - **What feeds the fleet**: shipyard output's ship points a year (its calendar curve times
   its level multipliers, [rules/production.md](../rules/production.md)) times the alert level's fill (226), from
   every timeline's first day (timeline 1's: the reveal; 325)
-  ([rules/scouts.md](../rules/scouts.md)); each ship drawn from the open types, a track's
-  own ships likelier as it advances.
+  ([rules/scouts.md](../rules/scouts.md)); each ship drawn from the open types, a
+  cheaper one likelier.
 - **What feeds combat strength**: the config's times Earth ship tech
   ([rules/production.md](../rules/production.md)).
 - **What opens the battle**: each arrival wave, on the Space screen, joined

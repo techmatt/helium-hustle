@@ -3,8 +3,8 @@
 //! research bought, a project finished), never a fixed day, so a later act adds phases
 //! and fields, not agent code. The author plays whatever phase is current
 //! ([`Plan::apply`] sets its [`Directives`] at each look): the plan-runner. One plan
-//! is committed, the hand-written arc ([`ECON_ARC`]), played by the expert (hands-off
-//! and the generalist tiers play none).
+//! is committed, the hand-written arc ([`ECON_ARC`]), played by the expert (and so
+//! by hands-off until `if` opens; the generalist tiers play none).
 
 use std::collections::BTreeMap;
 
@@ -153,8 +153,7 @@ impl Plan {
         dir.first_research = ph.research.clone();
         dir.bank_for = ph.bank.clone();
         dir.side_by_side = ph.fund.clone();
-        // `hold` keeps run 1 alone (the expert's arc retires run 2 by a phase's
-        // `retire`); later runs retire by the author's own rule.
+        // `hold` holds run 1 alone; later runs retire by the author's own rule.
         dir.hold = (ph.hold && v.run == 1) || ph.only;
         dir.only = ph.only;
         dir.diversify = ph.diversify.unwrap_or(dir.diversify);

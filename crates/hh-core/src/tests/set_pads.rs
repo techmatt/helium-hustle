@@ -1,10 +1,10 @@
 //! (468) `set pads <good> up to N` switches the pads it needs (docs/rules/programs-verbs.md),
 //! and a failed line keeps its reason for the pass (docs/rules/programs-results.md).
 
-use super::support::{act, at, own, put_ok};
-use super::{f, logic_open, open_meta, outcomes, rules, set};
+use super::support::{act, at, own, put_ok, write};
+use super::{all_lines_open, f, outcomes, rules, set};
 use crate::modules::shipments::point_pads;
-use crate::state::{Amount, Entry, GameState, LineOutcome as O, Op, Pad, ResultKind as K, Verb};
+use crate::state::{Amount, Entry, GameState, LineOutcome as O, Pad, ResultKind as K, Verb};
 use crate::{Fx, Rules};
 
 fn pad(good: Option<&str>, cargo: &str, cooldown: u32) -> Pad {
@@ -13,8 +13,7 @@ fn pad(good: Option<&str>, cargo: &str, cooldown: u32) -> Pad {
 
 /// A game past First Shipment (which holds pads to titanium), its Launch Pads as given.
 fn game(r: &Rules, pads: Vec<Pad>) -> GameState {
-    let mut g = logic_open(r);
-    open_meta(&mut g);
+    let mut g = all_lines_open(r);
     for q in ["qsmelting", "qfirst_shipment", "qfull_load"] {
         g.career.completed_quests.insert(q.into());
     }
@@ -25,12 +24,6 @@ fn game(r: &Rules, pads: Vec<Pad>) -> GameState {
 
 fn set_pads(good: &str, n: u32) -> Entry {
     act(Verb::SetPads, Some(good), None, Some(Amount::N(n)))
-}
-
-fn write(r: &Rules, g: &mut GameState, text: &str) {
-    let p = crate::program_text::parse(r, g, text);
-    assert!(!p.entries.iter().any(|e| matches!(e.op, Op::Unparsed { .. })), "{:?}", p.lines);
-    put_ok(r, g, p.entries);
 }
 
 fn goods(g: &GameState) -> Vec<&str> {

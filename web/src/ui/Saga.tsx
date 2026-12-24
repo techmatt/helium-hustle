@@ -5,9 +5,10 @@
 
 import type { ComponentChildren } from 'preact';
 import type { EndSummary, View } from '../engine';
-import { capitalize, num } from '../format';
+import { capitalize, num, sharePercent as pct } from '../format';
 import { panelEntries } from './resourceOrder';
 import { act, type Store } from '../store';
+import { paragraphsOf } from '../story';
 import { Bar, PanelHeader, PanelLine, ResChip, Section, modText, name } from './common';
 import { Project } from './Projects';
 import { Chip } from './icons';
@@ -78,7 +79,6 @@ export function EndSummaryBody({ v, sum }: { v: View; sum: EndSummary }) {
   const better = (now: string, was: string | undefined) => was !== undefined && Number(now) > Number(was);
   // "was" compares the shown text (329): an exact change too small to show read
   // "×0.33 (was ×0.33)".
-  const pct = (x: string) => `${+(Number(x) * 100).toFixed(2)}%`;
   const changed: { key: string; label: string; now: string; was: string }[] = [];
   const push = (key: string, label: string, now: string, was: string) => {
     if (now !== was) changed.push({ key, label, now, was });
@@ -309,8 +309,5 @@ function endingText(v: View) {
   // The Epilogue is the quest in progress after victory (`story` lists completed ones).
   const ep = v.story.find((e) => e.id === OUTCOME_QUEST) ?? (v.quest?.id === OUTCOME_QUEST ? v.quest : undefined);
   const text = ep?.story?.join('\n\n') || ENDING_FALLBACK;
-  return text
-    .split(/\n\s*\n/)
-    .filter((p) => p.trim())
-    .map((p) => <p key={p}>{p}</p>);
+  return paragraphsOf(text).map((p) => <p key={p}>{p}</p>);
 }

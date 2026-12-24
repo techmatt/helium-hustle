@@ -84,7 +84,7 @@ export function Theorems({
                   );
                 })}
               </span>
-              <span class="cx-plaque-name">{(t.name)}</span>
+              <span class="cx-plaque-name">{t.name}</span>
               <span class="cx-plaque-text">{t.text}</span>
               {/* Its standing, when there is one to say. */}
               {(have || works || can) && (

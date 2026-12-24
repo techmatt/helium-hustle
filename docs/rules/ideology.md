@@ -37,7 +37,7 @@ reaches rank *n* is
 score_for_rank(n) = rank_base_score × (rank_growth^n − 1) / (rank_growth − 1)
 ```
 
-with the power exact (`Fx::pow_int`, [README.md](README.md)), then rounded to `rank_figures`
+with the power exact (`Fx::pow_int`, [numbers.md](numbers.md)), then rounded to `rank_figures`
 significant figures, halves up (`Fx::round_sig`; Matt, 131): ranks 1-5 at 39 / 96 / 180 /
 310 / 510 at baseline (Matt, 245: 30% under the earlier 55 / 140 / 260 / 450 / 730). An axis's rank is the highest whole *n* (at
 most `max_rank`) with `score_for_rank(n) <= |score|`, negated for a negative score. A rank

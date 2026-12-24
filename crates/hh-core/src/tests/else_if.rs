@@ -1,6 +1,6 @@
 //! (438) `else if`: a chain's next branch, flat (docs/rules/programs-blocks.md, *Blocks*).
 
-use super::support::{put, when};
+use super::support::{at as entry, put, when};
 use super::{f, logic_open, outcomes, rules, set};
 use crate::modules::programs;
 use crate::program_text::{parse, to_text};
@@ -69,10 +69,6 @@ fn chain() -> Vec<Entry> {
         idle().indent(),
         idle(),
     ]
-}
-
-fn entry(g: &GameState) -> u32 {
-    g.run.programs[0].entry
 }
 
 #[test]

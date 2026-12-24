@@ -42,8 +42,8 @@ export function Left({
   open,
 }: {
   s: Store;
-  /** The panel shown (a tile's takeover, while open), or null while another takeover covers it. */
-  panel: string | null;
+  /** The panel shown, or the open takeover. */
+  panel: string;
   open: (id: string) => void;
 }) {
   const v = s.view;

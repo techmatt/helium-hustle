@@ -1,8 +1,8 @@
 //! The shared modifier framework (docs/rules/modifiers.md): a
 //! modifier key's value is the product of every live source naming it
-//! (earned achievements, completed quests' `modifier` unlocks, completed
-//! projects, research done this run, held Earth Tech upgrades, career bonuses, Cortex
-//! talents, Humanist ranks, ideology milestone passives), 1 with none.
+//! (earned achievements, the waves' among them, completed quests' `modifier` unlocks, completed
+//! projects, research done this run, held Earth Tech upgrades and track levers, the timeline's
+//! launches, career bonuses, Cortex talents, Humanist ranks, ideology milestone passives), 1 with none.
 //! Derived on demand, never stored, so it can't go stale.
 
 use std::collections::BTreeMap;
@@ -171,9 +171,7 @@ impl Source {
             Source::Cortex(id) => format!("{} (Cortex)", crate::modules::cortex::talent_name(id)),
             Source::Humanist => "Humanist ranks".to_string(),
             Source::Ideology(axis) => {
-                let mut ch = axis.chars();
-                let name: String = ch.next().map_or(String::new(), |f| f.to_uppercase().chain(ch).collect());
-                format!("{name} milestone passive")
+                format!("{} milestone passive", crate::view::numbers::capitalize(axis))
             }
         }
     }
@@ -373,7 +371,5 @@ pub fn display_name_or_words(key: &str) -> String {
     if let Some(name) = display_name(key) {
         return name.to_string();
     }
-    let words = key.trim_end_matches("_mult").replace('_', " ");
-    let mut cs = words.chars();
-    cs.next().map_or_else(String::new, |f| f.to_uppercase().chain(cs).collect())
+    crate::view::numbers::capitalize(&key.trim_end_matches("_mult").replace('_', " "))
 }

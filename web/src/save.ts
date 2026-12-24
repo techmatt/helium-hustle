@@ -3,8 +3,8 @@
 // gameActions.ts); the Menu's named saves, autosaves and restart points are saves.ts's, in
 // IndexedDB (savedb.ts). A save from another revision or config is tried as it is, on this
 // build's config (Matt, 290: docs/rulings/engine.md, *Saves*); one the engine can't load at
-// page load is set aside (`hh.save.aside`, the newest few, each exportable from Settings'
-// Developer section, its whole action list inline), never deleted, and a new game starts.
+// page load is set aside (`hh.save.aside`, the newest few, each exportable from
+// Settings, its whole action list inline), never deleted, and a new game starts.
 // In memory a `Save` always holds the whole list: only `writeSave` and `loadSave` page it.
 
 import type { LastRun, Scenario, Stamped } from './engine';
@@ -43,7 +43,7 @@ export interface Save {
   backdrop?: string | null;
   /** The last speed played, for Continue. */
   resumeSpeed?: Speed;
-  /** The one-off events whose popup this career has shown (Events' "Hide popups for
+  /** The one-off events whose popup this career has shown (Settings' "Hide popups for
    * events you've already seen"). */
   seenPopups?: string[];
   /** The scenes this career has played (an act scene plays once a career; Story replays
@@ -359,7 +359,7 @@ export async function writeLoadedSave(save: Save, retry: () => boolean, mine: ()
 // ---- named checkpoints (debug: the autoplayer's switch-off, 158) ----------------------
 
 /** Checkpoints kept, newest first; older ones drop off (and while storage is full). */
-export const MAX_CHECKPOINTS = 10;
+const MAX_CHECKPOINTS = 10;
 
 export interface Checkpoint {
   name: string;

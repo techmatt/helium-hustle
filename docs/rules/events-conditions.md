@@ -8,7 +8,6 @@ same conditions through `events::holds`.
 | `condition` | Holds when |
 |---|---|
 | `building_owned` | at least `count` owned this run (bonus buildings included) |
-| `resource_cumulative` | this run's production of the resource, before caps, reaches `amount` (unused) |
 | `shipment_completed` | this run's shipments reach `count` |
 | `research_completed` | the item is bought this run |
 | `immediate` | always |
@@ -17,13 +16,9 @@ same conditions through `events::holds`.
 | `all_now` | (299) every condition in `all` holds now, nothing latched (no `all_of` inside): a project unlock needing two things, the Ships group's rows ([projects-ships.md](projects-ships.md)) |
 | `ideology_rank_any` | some axis's current rank this run is at least `rank` |
 | `ideology_rank` | never in Act 1 (288); else this timeline's best rank on `axis` reached `rank` and the run's rank is at least `rank / rank_fund_divisor` (2) rounded down (246; [projects.md](projects.md)) |
-| `project_completed_any` | any project of `scope` (`timeline`, `forever`) is completed (unused) |
 | `project_enabled` | an event's `enable_project` enabled the project this run |
 | `quest_active` | the quest is active now or completed in any run |
 | `flag_set` | the flag holds: a career flag, a live project `flag` reward's ([projects-rewards.md](projects-rewards.md)) or a held Earth Tech `flag` ([earth_tech.md](earth_tech.md)) |
-| `event_not_fired` | the one-off `event` hasn't fired this run (earlier in content order: the same day counts) |
-| `days_survived` | the run's days, today included, reach `days` (unused) |
-| `credits_earned` | credits produced this run reach `amount` (unused) |
 | `retirements` | the career's retirements, forced or chosen, reach `count` |
 | `adversary_present` | the adversary is present now: the speculators' count above 0; ATLAS once met ([attention.md](attention.md)) |
 | `boredom_near_cap` | boredom is at least the boredom module's `fumes_share` of its cap; never in Act 1, which has no cap ([boredom.md](boredom.md); Running on Fumes) |
@@ -38,5 +33,5 @@ same conditions through `events::holds`.
 | `ship_built` | (299) a Ships-group project has completed this timeline (2.d A Ship of Your Own) |
 | `earth_builds` | (299) Earth's yards build the warship class `ship` this timeline: the battle config's starting classes and each held Earth Tech `ship` effect (`earth_tech::open_ships`) |
 | `talents_spent` | (299) at least `count` talent points are spent in the Cortex's active build (2.c Know Thyself; [cortex.md](cortex.md)) |
-| `calendar_year`, `battle_won`, `quiet_days`, `earth_tech_points`, `earth_tech`, `timelines_ended`, `swarm_repelled`, `vault_holds`, `super_timeline`, `victory` | the later acts': [timeline.md](timeline.md), [earth_tech.md](earth_tech.md). `calendar_year` holds once a calendar runs and reads `year` or later (`act2_opened`'s 2100); `quiet_days` is unused; `battle_won`: a timeline ended `won` ([arrival.md](arrival.md)) |
+| `calendar_year`, `battle_won`, `quiet_days`, `earth_tech_points`, `earth_tech`, `swarm_repelled`, `vault_holds`, `super_timeline`, `victory` | the later acts': [timeline.md](timeline.md), [earth_tech.md](earth_tech.md). `calendar_year` holds once a calendar runs and reads `year` or later (`act2_opened`'s 2100); `quiet_days` is unused; `battle_won`: a timeline ended `won` ([arrival.md](arrival.md)) |
 | `fleet_share`, `wave_won` | 258: Earth's fleet strength at least `share` of wave 1's; the arrival's wave `wave` beaten, this timeline or an ended one ([arrival.md](arrival.md)) |

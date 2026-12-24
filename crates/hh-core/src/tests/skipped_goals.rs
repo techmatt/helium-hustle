@@ -1,18 +1,10 @@
 //! (456) Goals an `if` skips hold the `until done:` block around it
 //! (docs/rules/programs-blocks.md, *Until done*).
 
-use super::support::{at, own, play_ready, put_ok, retire};
-use super::{logic_open, open_meta, outcomes, rules, set, set_rank};
-use crate::state::{GameState, LineOutcome as O, Op};
+use super::support::{at, own, play_ready, retire, write};
+use super::{all_lines_open, logic_open, open_meta, outcomes, rules, set, set_rank};
+use crate::state::{GameState, LineOutcome as O};
 use crate::Rules;
-
-/// Sets program 0 to `text`, every line of which must read.
-fn write(r: &Rules, g: &mut GameState, text: &str) {
-    let p = crate::program_text::parse(r, g, text);
-    let unread = p.entries.iter().find(|e| matches!(e.op, Op::Unparsed { .. }));
-    assert!(unread.is_none(), "{unread:?}");
-    put_ok(r, g, p.entries);
-}
 
 /// Plenty of everything but energy, which stands at `percent` of its cap.
 fn stock(r: &Rules, g: &mut GameState, percent: i64) {
@@ -27,8 +19,7 @@ fn stock(r: &Rules, g: &mut GameState, percent: i64) {
 
 /// A game with every block and reading open, on run `run`.
 fn game(r: &Rules, run: u32) -> GameState {
-    let mut g = logic_open(r);
-    open_meta(&mut g);
+    let mut g = all_lines_open(r);
     g.career.run_number = run;
     g
 }

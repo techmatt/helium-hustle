@@ -28,6 +28,7 @@ import { SpaceFleet } from './flock/space';
 import type { Takeover } from './Takeover';
 import { Term } from './HelpCard';
 import { tip } from './helpText';
+import { fitCanvas } from './battleDraw';
 
 /** The takeover the `space` nav tile opens (its tile shows from the career's first scout). */
 export const spaceTakeover: Takeover = {
@@ -75,14 +76,7 @@ function Field({ sw }: { sw: SwarmView }) {
       const c = canvas.current;
       const ctx = c?.getContext('2d');
       if (c && ctx) {
-        const d = window.devicePixelRatio || 1;
-        const w = c.clientWidth;
-        const h = c.clientHeight;
-        if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) {
-          c.width = Math.round(w * d);
-          c.height = Math.round(h * d);
-        }
-        ctx.setTransform(d, 0, 0, d, 0, 0);
+        const [w, h] = fitCanvas(c, ctx);
         const now = performance.now();
         // 357: paused by the player, the tween's day stands still too.
         const paused = playerPaused();

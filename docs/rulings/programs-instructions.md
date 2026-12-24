@@ -15,7 +15,7 @@ The panel's hovers and the right column: [programs-panels.md](programs-panels.md
   inserted the full form, Matt, Dec 14: `set pads <good> [up to N]` inserts `up to 2`): `build <building> [up to N]`,
   `fund <project> [N | max] [up to N]`, `fund <project> <resource> <N | max> [up to N]` (470), `pay atlas [N%]` (Matt, Dec 14; 360: `if` and `while` without
   "[and | or …]"; `load "<program>" into <tab | this>` and `assign processors <tab | this> <N | all>` (442: `this`; 393: no "spare"), no word "program");
-  `while ...`, `else` and (438) `else if ...` only where legal at the cursor, `#`, ...), so the list doesn't grow with content;
+  `while ...`, `continue`, `breakpoint` and `#`, with `else`, (438) `else if ...` and (463) `break` only where legal at the cursor, so the list doesn't grow with content;
   commands stay concrete, but for Buy and Promote, one shape each (`buy <resource>`,
   `promote <good>`, 351). A shape inserts its line filled with defaults, the player picking
   the rest in the row's dropdowns (Blocks) or words (Text). **A filter box** at the top
@@ -57,7 +57,7 @@ The panel's hovers and the right column: [programs-panels.md](programs-panels.md
   career, not just what is available now; in Blocks one not available now is grayed but can
   still be chosen. At run time a line naming one not available now is skipped as the
   interpreter already treats a line it can't carry out (no new failure mode). The career's
-  unlocked set is saved state; the "Start from Act N" starts fill it with what a player
+  unlocked set is saved state; the "New game from…" starts fill it with what a player
   would have unlocked by then. *Defaults (376):* noted at each day's end and (386) each retirement (`Career.unlocked`:
   buildings buyable, commands unlocked, research shown, projects open, Earth Tech tracks
   open, resources shown), kept through falls; the reading lists count a resource shown

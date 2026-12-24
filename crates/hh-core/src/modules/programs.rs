@@ -79,12 +79,6 @@ pub fn loads_failed_today(g: &GameState) -> Vec<(u32, u32)> {
     out
 }
 
-/// (446) Program `program` was loaded over today after one of its lines was noted (a break, a
-/// failed or held back load): the noted line's number names another line now.
-pub fn replaced_today(g: &GameState, program: u32) -> bool {
-    g.run.today.replaced.0.contains(&program)
-}
-
 /// (441) The `load` lines held back on the day just played by the unsaved edits of the tab
 /// they name (`Today.held_loads`), as (program, line, that tab), in program and line order.
 /// Display only: the page's break on load failure reads them too.
@@ -898,7 +892,7 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
                     .map(|_| ())
                     .ok_or_else(|| format!("unknown Earth Tech track {track:?}"));
             }
-            Reading::Demand { good } => {
+            Reading::Demand { good } | Reading::BurstTarget { good } => {
                 return r
                     .p
                     .shipments
@@ -931,15 +925,6 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
                     Some(p) => Err(built_once(&p.name)),
                     None => Err(format!("unknown project {project:?}")),
                 };
-            }
-            Reading::BurstTarget { good } => {
-                return r
-                    .p
-                    .shipments
-                    .base_values
-                    .contains_key(good)
-                    .then_some(())
-                    .ok_or_else(|| format!("{good:?} is not a traded good"));
             }
             Reading::FreeProcessors
             | Reading::AtlasAsk
@@ -1103,7 +1088,7 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
 
 /// Why a line won't run yet this run, if it won't: what it needs isn't
 /// unlocked (program logic, Conditional Logic, Metaprogramming, a reading's panel, the fund
-/// verb, a command, building, research item or project). Such a line is kept; run,
+/// verb, a command, building or research item; not a `fund` line's project). Such a line is kept; run,
 /// it is passed over free like a note (an `if` with its body).
 pub fn locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
     // A command line's own command is named before its count's gates; every other line's
@@ -1136,9 +1121,7 @@ pub fn feature_locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
                 Some(_) if e.var.is_some() && !meta_open(g) => Some(META_LOCKED.to_string()),
                 // 393: a pad line naming a good is program logic's (as the pad verbs were);
                 // the plain command stays open before it.
-                Some(x) if x.pads() && target.is_some() && !logic_unlocked(g) => {
-                    Some(format!("program logic opens at {} working processors", r.p.programs.logic_unlock_processors))
-                }
+                Some(x) if x.pads() && target.is_some() && !logic_unlocked(g) => Some(logic_locked(r)),
                 Some(_) => None,
             };
         }
@@ -1151,7 +1134,7 @@ pub fn feature_locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
         | Op::Continue {}
         | Op::Break {} => {}
         _ if !logic_unlocked(g) && !needs_meta(e) => {
-            return Some(format!("program logic opens at {} working processors", r.p.programs.logic_unlock_processors));
+            return Some(logic_locked(r));
         }
         _ => {}
     }
@@ -1192,6 +1175,11 @@ pub fn feature_locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
         .then(|| FAST_SPEEDS_LOCKED.to_string()),
         _ => None,
     }
+}
+
+/// Why a line waits for program logic ([`logic_unlocked`]).
+fn logic_locked(r: &Rules) -> String {
+    format!("program logic opens at {} working processors", r.p.programs.logic_unlock_processors)
 }
 
 /// A condition's one or two clauses.

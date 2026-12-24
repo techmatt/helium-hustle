@@ -5,7 +5,7 @@
 
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { AtlasAction, AtlasSpike, AtlasView, View } from '../engine';
-import { capitalize, num, numDown } from '../format';
+import { capitalize, daysText as days, num, numDown } from '../format';
 import { act } from '../store';
 import { Bar } from './common';
 import { Term } from './HelpCard';
@@ -26,11 +26,6 @@ const DOES: Record<AtlasAction, string> = {
   lunar_fracking: 'cuts the regolith your buildings make',
 };
 
-/** "1 day", "12 days". */
-function days(n: number): string {
-  return `${num(n)} ${n === 1 ? 'day' : 'days'}`;
-}
-
 /** A share as a whole percent; one under 1% to a tenth, never less than 0.1%. */
 function percent(x: string): string {
   const p = Number(x) * 100;
@@ -38,7 +33,7 @@ function percent(x: string): string {
 }
 
 /** An effect's size as the player meets it: "land +170%", "energy −34%", "regolith −50%". */
-export function atlasEffectText(action: AtlasAction, size: string): string {
+function atlasEffectText(action: AtlasAction, size: string): string {
   return `${{ land_rush: 'land', grid_disruption: 'energy', lunar_fracking: 'regolith' }[action]} ${signed(action, size)}`;
 }
 
@@ -71,7 +66,7 @@ export function AtlasBody({ v }: { v: View }) {
       </div>
       {/* Always shown while he is counting down (306, 377). */}
       {a.countdown !== null && (
-        <div class="adv-countdown" data-testid="atlas-countdown">
+        <div class="adv-countdown" data-testid="atlas-countdown" data-days={a.countdown}>
           Next action in {days(a.countdown)}
         </div>
       )}
@@ -178,7 +173,7 @@ const LINE = 13; // A label's height.
 
 /** Where each spike's label starts: over its outline's tip, kept inside the right edge (`width`),
  * pushed up past any it would touch. */
-export function labelSpots(tips: { x: number; y: number }[], width: number): { x: number; y: number }[] {
+function labelSpots(tips: { x: number; y: number }[], width: number): { x: number; y: number }[] {
   const out: { x: number; y: number }[] = [];
   for (const t of tips) {
     const x = Math.min(t.x, width - LABEL);

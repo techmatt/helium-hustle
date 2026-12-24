@@ -3,7 +3,7 @@
 //! one line a day (430), so each `advance` below is one line.
 
 use super::support::put;
-use super::{logic_open, rules, set};
+use super::{all_lines_open, logic_open, rules, set};
 use crate::state::{Clause, Cmp, Condition, Entry, GameState, Op, Reading, ResultKind as K};
 use crate::{Action, Rules};
 
@@ -128,8 +128,7 @@ fn a_changed_count_keeps_the_passs_result() {
 #[test]
 fn a_variable_count_is_the_runs_a_partial_counts() {
     let r = rules();
-    let mut g = logic_open(&r);
-    super::open_meta(&mut g);
+    let mut g = all_lines_open(&r);
     one_processor(&r, &mut g);
     r.apply(&mut g, &Action::SetVariable { name: "BATCH".into(), value: crate::Fx::from_int(3) }).unwrap();
     let line = Entry { var: Some("BATCH".into()), ..Entry::command("buy_ice", 1) };

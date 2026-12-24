@@ -1,6 +1,6 @@
 //! **research**: items bought with science, gated by visibility; reset each
 //! run (docs/rules/research.md). Their effects are read where they apply
-//! (boredom, programs, shipments); unlocks are the commands' and buildings'
+//! (modifiers, economy, programs, shipments); unlocks are the commands' and buildings'
 //! own `requires`.
 
 use std::collections::BTreeMap;
@@ -107,8 +107,8 @@ pub fn holds_kept(g: &GameState) -> bool {
 
 /// A timeline's end (the temporal reset, 219): research goes back to its starting
 /// state. The career forgets what it bought (`researched`: no item shows or is
-/// discounted as bought before), but for a career-flag item's purchase (Programming,
-/// Accelerated Scheduling), kept with its flag.
+/// discounted as bought before), but for a career-flag item's purchase
+/// (Programming, say), kept with its flag.
 pub fn timeline_reset(g: &mut GameState) {
     let c = &mut g.career;
     c.researched = content()
@@ -393,7 +393,7 @@ pub fn cheapest(r: &Rules, g: &GameState) -> Option<&'static Research> {
     content().research.iter().filter(|it| blocked_before_price(g, it).is_none()).min_by_key(|it| price(r, g, it))
 }
 
-/// Everything it costs now: its science price (the research `also` cost went in 297).
+/// Everything it costs now: its science price.
 pub fn needs(r: &Rules, g: &GameState, item: &Research) -> BTreeMap<String, Fx> {
     needs_at(price(r, g, item))
 }

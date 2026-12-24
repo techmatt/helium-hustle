@@ -13,7 +13,8 @@
 //!
 //! It knows these kinds (any other is left to the drivers' own play): a building owned, a
 //! research bought this run, commands used in the career, research bought this run up to a
-//! count, and a rank on every ideology axis. After a timeline's end it also funds again the
+//! count, a rank on every ideology axis, and one launch's credits. After a timeline's end it
+//! also funds again the
 //! global projects no main quest asks for ([`refund`]).
 
 use std::collections::BTreeSet;
@@ -222,8 +223,8 @@ fn get_requirement(p: &mut Player, r: &Requirement, depth: u32) -> String {
     }
 }
 
-/// A research (shown only once its prerequisite is met), or what reveals it (a research or
-/// building its visibility names).
+/// A research (shown only once its prerequisite is met), or the research its
+/// visibility names, which reveals it.
 fn get_research(p: &mut Player, id: &str, depth: u32) -> String {
     if depth > DEPTH {
         return format!("{id}: too deep");
@@ -245,26 +246,15 @@ fn get_research(p: &mut Player, id: &str, depth: u32) -> String {
     }
     let Some(row) = content().research.iter().find(|x| x.id == id) else { return format!("{id}: no row") };
     match reveal(&row.visible_when, p.state()) {
-        Some(Reveal::Research(q)) => get_research(p, &q, depth + 1),
-        Some(Reveal::Building(b, n)) => get_building(p, &b, n, depth + 1),
+        Some(q) => get_research(p, &q, depth + 1),
         None => format!("{id}: waits on its reveal"),
     }
 }
 
-enum Reveal {
-    Research(String),
-    Building(String, u32),
-}
-
-/// The first research or building a visibility names that does not hold yet.
-fn reveal(vis: &Visibility, g: &GameState) -> Option<Reveal> {
+/// The first research a visibility names that is not bought yet.
+fn reveal(vis: &Visibility, g: &GameState) -> Option<String> {
     match vis {
-        Visibility::ResearchPurchased { research } if !g.run.research.contains(research) => {
-            Some(Reveal::Research(research.clone()))
-        }
-        Visibility::BuildingCount { building, count } if g.owned(building) < *count => {
-            Some(Reveal::Building(building.clone(), *count))
-        }
+        Visibility::ResearchPurchased { research } if !g.run.research.contains(research) => Some(research.clone()),
         Visibility::AllOf { all: xs } | Visibility::AnyOf { any: xs } => xs.iter().find_map(|x| reveal(x, g)),
         _ => None,
     }

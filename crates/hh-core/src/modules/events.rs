@@ -60,7 +60,8 @@ fn wave_won(g: &GameState, wave: u32) -> bool {
 }
 
 /// The active quest: the first quest in file order not yet completed whose
-/// trigger has happened. The last quest never completes, so there always is one.
+/// trigger has happened. None while the next one's `fell` trigger waits for a timeline to
+/// end (2.5 First Encounter in timeline 1).
 pub fn active_quest(g: &GameState) -> Option<&'static Event> {
     content()
         .events
@@ -95,9 +96,6 @@ pub fn quest_open_or_done(g: &GameState, quest: &str) -> bool {
 pub fn holds(r: &Rules, g: &GameState, quest: &str, c: &Condition) -> bool {
     match c {
         Condition::BuildingOwned { building, count } => g.owned(building) >= *count,
-        Condition::ResourceCumulative { resource, amount } => {
-            g.run.stats.produced.get(resource).is_some_and(|v| v >= amount)
-        }
         Condition::ShipmentCompleted { count } => g.run.stats.shipments >= *count,
         Condition::ResearchCompleted { research } => g.run.research.contains(research),
         Condition::Immediate => true,
@@ -115,16 +113,9 @@ pub fn holds(r: &Rules, g: &GameState, quest: &str, c: &Condition) -> bool {
                 && best_rank(g, axis) >= *rank
                 && super::ideology::rank(r, g, axis) >= rank_to_fund(r, *rank)
         }
-        Condition::ProjectCompletedAny { scope } => {
-            content().projects.iter().any(|p| p.scope == *scope && super::projects::completions(g, p) > 0)
-        }
         Condition::ProjectEnabled { project } => g.run.enabled_projects.contains(project),
         Condition::QuestActive { quest } => quest_open_or_done(g, quest),
         Condition::FlagSet { flag } => super::career::flag_set(g, flag),
-        Condition::EventNotFired { event } => !g.run.events.contains_key(event),
-        // Checked before the day count rises: today counts as survived.
-        Condition::DaysSurvived { days } => g.run.day + 1 >= *days,
-        Condition::CreditsEarned { amount } => g.run.stats.credits_earned >= *amount,
         Condition::Retirements { count } => g.career.retirements >= *count,
         Condition::AdversaryPresent { adversary } => super::attention::present(g, adversary),
         Condition::BoredomNearCap => super::boredom::near_cap(r, g),
@@ -137,7 +128,6 @@ pub fn holds(r: &Rules, g: &GameState, quest: &str, c: &Condition) -> bool {
         Condition::QuietDays { days } => g.run.day + 1 >= g.run.last_order.unwrap_or(0) + *days,
         Condition::EarthTechPoints { amount } => g.saga.timeline.as_ref().is_some_and(|t| t.earth_tech_made >= *amount),
         Condition::EarthTech { tech } => super::earth_tech::held(g, tech),
-        Condition::TimelinesEnded { count } => g.saga.ended >= *count,
         Condition::CalendarYear { year } => super::timeline::year(r, g).is_some_and(|y| y >= *year),
         Condition::BattleWon => g.saga.history.iter().any(|h| h.outcome == "won"),
         Condition::SwarmRepelled => g.saga.repelled >= 1,
@@ -165,9 +155,6 @@ pub fn progress(r: &Rules, g: &GameState, c: &Condition) -> Option<(Fx, Fx)> {
     let n = |v: u64| Fx::from_int(i64::try_from(v).unwrap_or(i64::MAX));
     match c {
         Condition::BuildingOwned { building, count } => Some((n(g.owned(building).into()), n((*count).into()))),
-        Condition::ResourceCumulative { resource, amount } => {
-            Some((g.run.stats.produced.get(resource).copied().unwrap_or(Fx::ZERO), *amount))
-        }
         Condition::ShipmentCompleted { count } => Some((n(g.run.stats.shipments.into()), n((*count).into()))),
         Condition::IdeologyRankAny { rank } => {
             let best = crate::content::AXES.iter().map(|a| super::ideology::rank(r, g, a)).max().unwrap_or(0);
@@ -175,11 +162,9 @@ pub fn progress(r: &Rules, g: &GameState, c: &Condition) -> Option<(Fx, Fx)> {
         }
         // The career's best rank on the axis: opening it (the funding rank is the card's text).
         Condition::IdeologyRank { axis, rank } => Some((Fx::from_int(best_rank(g, axis)), Fx::from_int(*rank))),
-        Condition::DaysSurvived { days } => Some((n(g.run.day), n(*days))),
-        Condition::CreditsEarned { amount } => Some((g.run.stats.credits_earned, *amount)),
         Condition::Retirements { count } => Some((n(g.career.retirements.into()), n((*count).into()))),
         Condition::AdversaryPresent { adversary } => {
-            Some((Fx::from_int(i64::from(super::attention::count(g, adversary))), Fx::ONE))
+            Some((Fx::from_int(i64::from(super::attention::present(g, adversary))), Fx::ONE))
         }
         Condition::LaunchCredits { amount } => Some((g.run.stats.best_launch, *amount)),
         Condition::TradeCredits { amount } => Some((g.run.stats.trade_credits, *amount)),
@@ -193,7 +178,6 @@ pub fn progress(r: &Rules, g: &GameState, c: &Condition) -> Option<(Fx, Fx)> {
         Condition::EarthTechPoints { amount } => {
             Some((g.saga.timeline.as_ref().map_or(Fx::ZERO, |t| t.earth_tech_made), *amount))
         }
-        Condition::TimelinesEnded { count } => Some((n(g.saga.ended.into()), n((*count).into()))),
         Condition::CalendarYear { year } => super::timeline::year(r, g).map(|y| (Fx::from_int(y), Fx::from_int(*year))),
         Condition::VaultHolds { resource, amount } => {
             Some((g.saga.vault.get(resource).copied().unwrap_or(Fx::ZERO), *amount))
@@ -220,7 +204,6 @@ pub fn progress(r: &Rules, g: &GameState, c: &Condition) -> Option<(Fx, Fx)> {
 pub fn kind(c: &Condition) -> &'static str {
     match c {
         Condition::BuildingOwned { .. } => "building_owned",
-        Condition::ResourceCumulative { .. } => "resource_cumulative",
         Condition::ShipmentCompleted { .. } => "shipment_completed",
         Condition::ResearchCompleted { .. } => "research_completed",
         Condition::Immediate => "immediate",
@@ -228,13 +211,9 @@ pub fn kind(c: &Condition) -> &'static str {
         Condition::AllOf { .. } => "all_of",
         Condition::IdeologyRankAny { .. } => "ideology_rank_any",
         Condition::IdeologyRank { .. } => "ideology_rank",
-        Condition::ProjectCompletedAny { .. } => "project_completed_any",
         Condition::ProjectEnabled { .. } => "project_enabled",
         Condition::QuestActive { .. } => "quest_active",
         Condition::FlagSet { .. } => "flag_set",
-        Condition::EventNotFired { .. } => "event_not_fired",
-        Condition::DaysSurvived { .. } => "days_survived",
-        Condition::CreditsEarned { .. } => "credits_earned",
         Condition::Retirements { .. } => "retirements",
         Condition::AdversaryPresent { .. } => "adversary_present",
         Condition::BoredomNearCap => "boredom_near_cap",
@@ -247,7 +226,6 @@ pub fn kind(c: &Condition) -> &'static str {
         Condition::QuietDays { .. } => "quiet_days",
         Condition::EarthTechPoints { .. } => "earth_tech_points",
         Condition::EarthTech { .. } => "earth_tech",
-        Condition::TimelinesEnded { .. } => "timelines_ended",
         Condition::CalendarYear { .. } => "calendar_year",
         Condition::BattleWon => "battle_won",
         Condition::SwarmRepelled => "swarm_repelled",
@@ -339,16 +317,10 @@ pub fn apply_unlocks(g: &mut GameState, e: &Event) {
     }
 }
 
-/// A chain quest becoming active for the first time in the career applies
-/// its `on_start` grants (once: a retirement doesn't repeat them).
+/// Notes a chain quest as started. Nothing reads it: it goes with the next change to the
+/// state (docs/rules-changes.md, *State nothing reads*).
 fn start(g: &mut GameState, q: &Event) {
-    if g.career.started_quests.insert(q.id.clone()) {
-        for u in &q.on_start {
-            if let Unlock::Grant { resource, amount } = u {
-                grant(g, resource, *amount);
-            }
-        }
-    }
+    g.career.started_quests.insert(q.id.clone());
 }
 
 /// Marks `e` fired this run and seen in the career, and applies its unlocks (a
@@ -423,8 +395,8 @@ fn skipper(r: &Rules, g: &GameState, q: &Event) -> Option<&'static Event> {
         })
 }
 
-/// Every unfinished chain quest before `s` completes silently (299): started (its `on_start`)
-/// and completed with its rewards and unlocks, but no note, so no popup, scene or Events line;
+/// Every unfinished chain quest before `s` completes silently (299): completed
+/// with its rewards and unlocks, but no note, so no popup, scene or Events line;
 /// each is marked skipped for the view. `s` then completes in play as usual.
 fn skip_to(r: &Rules, g: &mut GameState, s: &Event) {
     for e in content().events.iter().filter(|e| e.is_chain()).take_while(|e| e.id != s.id) {

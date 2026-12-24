@@ -43,7 +43,7 @@ Three columns, a status bar:
   and right columns, under its one-row header (`PanelHeader`: title · help line, a stat
   chip; 415); the game runs on behind it. Esc or a nav tile closes one; a component outside App
   opens one through `ui/views.ts` (`openPrograms`, `openSpace`: the swarm card's Space link). Users: the Cortex
-  (`Cortex.tsx`; layout, decoration, CSS: `cortex*.ts`; its Talents library of saved setups,
+  (`Cortex.tsx`, `CortexTheorems.tsx`, its hover `CortexTip.tsx`; layout, decoration, CSS: `cortex*.ts`; its Talents library of saved setups,
   `TalentsLibrary.tsx`, 360; planner mode, `cortexPlanner.ts`, 432: [docs/ui/cortex.md](../docs/ui/cortex.md); its nav tile, with the green point
   dot, shows once quest 2.2 Artificial Cognition is done), Earth Tech (`EarthTechView.tsx`, its nav tile), the
   Timeline (`TimelineView.tsx`, its nav tile), the Space screen (`SpaceView.tsx`, its nav

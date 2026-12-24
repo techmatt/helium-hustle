@@ -147,10 +147,6 @@ pub(super) fn ship_project(
     reach: &dyn Fn(&hh_core::view::ProjectView) -> bool,
     band: i64,
 ) -> Option<&'static str> {
-    let unit = unit_price;
-    let price = |x: &hh_core::view::ProjectView| {
-        x.costs.iter().fold(Fx::ZERO, |a, (r, n)| a + if r == "credits" { *n } else { *n * unit(r) })
-    };
     let rules = hh_core::battle::shipped();
     let value = |unlocked: bool| -> Vec<(Fx, u32, &'static str)> {
         v.projects
@@ -159,7 +155,7 @@ pub(super) fn ship_project(
             .filter(|x| !unlocked || reach(x))
             .filter_map(|x| {
                 let class = x.id.strip_prefix("ship_")?;
-                let p = price(x);
+                let p = priced(&x.costs);
                 (p > Fx::ZERO).then(|| {
                     (hh_core::battle::unit_strength(rules, class) * Fx::from_int(1000) / p, x.completions, x.id)
                 })
@@ -172,7 +168,7 @@ pub(super) fn ship_project(
         let left = v.projects.iter().find(|x| x.id == id).map_or(Fx::ZERO, |x| {
             x.costs.iter().fold(Fx::ZERO, |a, (r, n)| {
                 let rest = (*n - x.progress.get(r).copied().unwrap_or(Fx::ZERO)).max(Fx::ZERO);
-                a + if r == "credits" { rest } else { rest * unit(r) }
+                a + if r == "credits" { rest } else { rest * unit_price(r) }
             })
         });
         if let Some(best) = open.iter().map(|o| o.0).max().or(best_any) {

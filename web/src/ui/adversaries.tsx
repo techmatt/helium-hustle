@@ -6,7 +6,7 @@
 import { Fragment, type ComponentChildren } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 import type { View } from '../engine';
-import { calendarDateText, mult, num, small } from '../format';
+import { calendarDateText, daysText as days, mult, num, small } from '../format';
 import { AtlasBody } from './AtlasCard';
 import { Bar, PanelHeader, PanelLine, ResChip, Section, name } from './common';
 import { stems } from './assets';
@@ -37,11 +37,6 @@ const ADVERSARY_TEXT: Record<string, { name: string; one: string; many: string; 
   },
 };
 
-/** "1 day", "12 days". */
-function days(n: number): string {
-  return `${num(n)} ${n === 1 ? 'day' : 'days'}`;
-}
-
 const PORTRAITS = stems(import.meta.glob<string>('../assets/adversaries/*.webp', { eager: true, query: '?url', import: 'default' }));
 
 function text(id: string) {
@@ -49,7 +44,7 @@ function text(id: string) {
 }
 
 /** "Speculators: 2", "1 crew", "0 crews". */
-export function countText(a: Adversary): string {
+function countText(a: Adversary): string {
   const t = text(a.id);
   if (t.named) return `${t.name}: ${a.count}`;
   return `${a.count} ${a.count === 1 ? t.one : t.many}`;
@@ -194,7 +189,7 @@ function SpeculatorPools({ v }: { v: View }) {
  * come first (scouts here, ATLAS has noticed you, an adversary's count above 0), then the
  * rest; each group keeps the standing order (the swarm, ATLAS, then the engine's list).
  * 429: while the pointer is over the panel the cards keep their places (a card turning Active
- * or Away would move another under the pointer: ATLAS's buttons at 10x); the order catches up
+ * or Away would move another under the pointer: ATLAS's slider at 10x); the order catches up
  * when the pointer leaves. */
 export function Adversaries({ v }: { v: View }) {
   // The order shown while the pointer is over the panel; null when it is not.

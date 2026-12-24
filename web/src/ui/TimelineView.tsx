@@ -167,8 +167,7 @@ function Header({ d, preview, canRetire, run }: { d: TimelineData; preview: bool
             disabled={!able}
             {...retireHoverProps}
             onClick={() => {
-              setConfirmRun(null);
-              setRetireHover(false);
+              confirm(false);
               act({ type: 'retire' });
             }}
           >
@@ -421,7 +420,7 @@ function Chart({
 }
 
 /** One timeline's runs and gaps as a bar. `labels`: gap years over the gaps; `dashed`:
- * Compare's overlay; `faded`: a past timeline's. */
+ * Compare's overlay. */
 function Bar({
   row,
   X,

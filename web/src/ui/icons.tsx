@@ -97,7 +97,6 @@ const CATEGORY_COLORS: Record<string, string> = {
   'Overclock Algorithms': '#e0582a',
   'Market Analysis': '#2e9e62',
   'Political Influence': '#b8323a',
-  'Program Analysis': '#2a96a6',
   Programs: '#6a58d0',
 };
 
@@ -147,7 +146,7 @@ export function ScopeIcon({ keep, line }: { keep: Keep; line?: string }) {
 
 /** What hovering a kept research item's chip says (Matt, 140; Dec 4: research lasts a run or
  * forever, never a timeline). */
-export const KEPT_LINE = 'Kept forever: bought once for the whole career.';
+const KEPT_LINE = 'Kept forever: bought once for the whole career.';
 
 /** Kept research's gold ∞ chip: alone on a card not bought yet, `✓ ∞ Kept` once bought. */
 export function KeptChip({ done = false }: { done?: boolean }) {

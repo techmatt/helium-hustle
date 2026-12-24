@@ -63,7 +63,7 @@ const DOT_OF: Record<LineOutcome, Dot> = {
 const ELSE_TITLE = 'Else: free; its if decides which body runs';
 
 /** (438) An `else if` line's gutter title on a day it wasn't checked. */
-export const ELSE_IF_TITLE = 'Else if: checked, for the day, only when every branch above it was false; otherwise free';
+const ELSE_IF_TITLE = 'Else if: checked, for the day, only when every branch above it was false; otherwise free';
 
 /** What a line that is always free does, for its gutter title and its hover (416, 463). */
 export function freeTitle(e: Entry | undefined): string | null {
@@ -119,8 +119,7 @@ export function newLineStatus(): LineStatus {
  * reason as it is (a locked one says what it waits on: "requires a Microwave Receiver"), the
  * title adds it to the dot's; no reason, a bare title. */
 export function flaggedStatus(dot: 'red' | 'amber', reason: string | null): LineStatus {
-  const note = reason;
-  return { dot, note, title: `${DOT_TITLE[dot]}${reason !== null ? `: ${reason}` : ''}`, pass: null, fired: null, repeat: null };
+  return { dot, note: reason, title: `${DOT_TITLE[dot]}${reason !== null ? `: ${reason}` : ''}`, pass: null, fired: null, repeat: null };
 }
 
 /** Program line `j`'s status in the gutter: locked or unparsed as the view says, else a dot
