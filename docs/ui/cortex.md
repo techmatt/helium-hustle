@@ -39,7 +39,9 @@ Axioms. The marks:
   hollow outline while its Axiom isn't free, and filled and glowing (`.cx-stud-full`) while it is
   free or is paying for this Theorem (learned, or unlearned and still working until the next
   retirement). Each has its Axiom's hover card. Under the text a plaque says its standing only
-  when it has one: "learn" (it can be), "Learned", its number in a plan.
+  when it has one: "learn" (it can be), "Learned" (alone while it works, else when it starts, or
+  "in this draft"), that it is unlearned but works until the next retirement, or its number in a
+  plan.
 - **The Available Axioms box:** it lists only branches with one free, so its marks all glow.
 - **The core:** five diamonds in ring order, then the count free.
 - **The five capstones:** the diamond glyph, both rings and the corner badge of an owned one

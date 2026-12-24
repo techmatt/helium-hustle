@@ -3,13 +3,15 @@
 //!
 //!     cargo test-all [cargo test args] [-- test binary args]
 //!
-//! builds as `cargo test --no-run [--workspace] --tests <cargo test args>` would
-//! (`--workspace` unless a package is named; `--tests` unless a target flag is given: no
+//! builds as `cargo test --no-run --workspace --tests <cargo test args>` would
+//! (`--tests` unless a target flag is given: no
 //! examples), then runs every test binary at once, each with
 //! `--include-ignored` (`--ignored` for `test-slow`, nothing for `test-fast`: the tests
 //! `cargo test --workspace` runs) and the test binary args. `cargo test` runs its binaries
 //! one after another, so its time is their sum; side by side a lane takes about as long as
-//! its slowest binary. A test-name filter among the cargo args goes to every binary, as with
+//! its slowest binary. `-p <package>` picks which binaries run, never what is built: given to
+//! cargo it resolves features for that package alone and recompiles serde and hh-core whole
+//! (473: 96 s against 3 s). A test-name filter among the cargo args goes to every binary, as with
 //! `cargo test`. Each binary's output prints whole when it finishes; then a line per
 //! binary with its time, and the exit is 1 if any failed.
 //!
@@ -29,8 +31,6 @@ use std::time::{Instant, SystemTime};
 
 /// `cargo test` options that take a value as the next argument (`--opt=v` needs none).
 const TAKES_VALUE: &[&str] = &[
-    "-p",
-    "--package",
     "--exclude",
     "-j",
     "--jobs",
@@ -146,11 +146,20 @@ fn main() {
     let split = rest.iter().position(|a| a == "--").unwrap_or(rest.len());
     let (given, after) = (&rest[..split], rest.get(split + 1..).unwrap_or(&[]));
     // Cargo's own flags stay with cargo; a bare word is a test-name filter for the binaries.
-    let (mut cargo_args, mut filters) = (Vec::new(), Vec::new());
+    let (mut cargo_args, mut filters, mut packages) = (Vec::new(), Vec::new(), Vec::new());
     let mut i = 0;
     while i < given.len() {
         let a = &given[i];
-        if a.starts_with('-') {
+        if a == "-p" || a == "--package" {
+            i += 1;
+            let Some(p) = given.get(i) else {
+                eprintln!("xtask: {a} names no package");
+                exit(2);
+            };
+            packages.push(p.clone());
+        } else if let Some(p) = a.strip_prefix("--package=").or_else(|| a.strip_prefix("-p")) {
+            packages.push(p.trim_start_matches('=').to_string());
+        } else if a.starts_with('-') {
             cargo_args.push(a.clone());
             if TAKES_VALUE.contains(&a.as_str()) {
                 if let Some(v) = given.get(i + 1) {
@@ -163,11 +172,12 @@ fn main() {
         }
         i += 1;
     }
-    let names_package = cargo_args
-        .iter()
-        .any(|a| a.starts_with("-p") || a.starts_with("--package") || a == "--workspace" || a == "--all");
+    if let Some(p) = packages.iter().find(|p| !root().join("crates").join(p).is_dir()) {
+        eprintln!("xtask: no package {p} in crates/");
+        exit(2);
+    }
     let mut build = ["test", "--no-run", "--message-format=json-render-diagnostics"].map(String::from).to_vec();
-    if !names_package {
+    if !cargo_args.iter().any(|a| a == "--workspace" || a == "--all") {
         build.push("--workspace".into());
     }
     // `--tests` (320): the targets with tests (the libs, tests/ and any bin with `test` on),
@@ -187,7 +197,7 @@ fn main() {
         "--doc",
     ];
     let names_target = cargo_args.iter().any(|a| TARGETS.contains(&a.split('=').next().unwrap_or("")));
-    let whole = !names_package && !names_target;
+    let whole = !names_target;
     if !names_target {
         build.push("--tests".into());
     }
@@ -217,6 +227,9 @@ fn main() {
         let real = |p: &str| cache.as_ref().map_or_else(|| PathBuf::from(p), |c| c.real(p));
         let dir = real(&manifest).parent().unwrap().to_path_buf();
         let pkg = dir.file_name().unwrap().to_string_lossy().into_owned();
+        if !packages.is_empty() && !packages.contains(&pkg) {
+            continue;
+        }
         let target = line.split_once("\"target\":{").map_or("", |(_, t)| t);
         let kind = target.split_once("\"kind\":[\"").and_then(|(_, r)| r.split('"').next()).unwrap_or("");
         let name = format!("{pkg} {kind} {}", json_str(target, "name").unwrap_or_default());
@@ -261,7 +274,7 @@ fn main() {
     for t in times {
         println!("  {t}");
     }
-    // A whole build only: a filter on packages or targets leaves units out.
+    // A whole build only: a filter on targets leaves units out.
     if let Some(cache) = cache.filter(|_| !failed && whole) {
         cache.save(began, &String::from_utf8_lossy(&built.stdout));
     }

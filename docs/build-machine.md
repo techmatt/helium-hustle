@@ -19,8 +19,9 @@ faster than the default linker here, and sccache can't cache incremental units o
 - The test profile keeps line tables only, the lanes build no examples, and `set_golden.py` and
   the warning checks run the lanes' `target/debug/hh-sim.exe`: an item's routine needs no
   release build. The test, `--release` and `fast` builds share no artifacts.
-- `-p <crate>` alone resolves features unlike `--workspace`, recompiling proc-macro deps
-  (~1 min): for one test, `cargo test-fast <filter>`.
+- Bare cargo's `-p <crate>` resolves features unlike `--workspace`, recompiling proc-macro deps
+  and hh-core (~1.5 min). The lanes' `-p` only picks whose tests run (473), so it costs nothing;
+  for one test, `cargo test-fast <filter>`.
 
 ## The build cache
 
