@@ -161,11 +161,17 @@ pub(crate) fn reading_text(r: &Reading) -> String {
         Reading::AtlasAsk => "atlas ask".to_string(),
         Reading::AtlasNext { action } => format!("atlas next {}", action.replace('_', " ")),
         Reading::BurstTarget { good } => format!("burst target {}", name_of(good)),
+        Reading::Researched { research } => format!("{} researched", name_of(research)),
+        Reading::Complete { project } => format!("{} complete", name_of(project)),
+        Reading::Completed { project } => format!("{} completed", name_of(project)),
         Reading::Variable { name } => name.clone(),
     }
 }
 
 fn clause_text(c: &Clause) -> String {
+    if let Some(text) = c.yes_no_text(reading_text(&c.reading)) {
+        return text;
+    }
     let pct = if matches!(c.reading, Reading::Percent { .. } | Reading::AlertLevel | Reading::Demand { .. }) {
         "%"
     } else {
@@ -571,11 +577,54 @@ fn named_reading(what: &str) -> Option<Result<Reading, String>> {
     if let Some(good) = what.strip_prefix("burst target ") {
         return Some(resource(good).map(|good| Reading::BurstTarget { good }));
     }
+    // 472: `<project> completed`; its yes-or-no words are no reading on their own.
+    if let Some(p) = what.strip_suffix(" completed") {
+        return Some(match (project(p), research_named(p)) {
+            (Some(id), _) => match content().project(&id) {
+                Some(x) if x.repeat.is_none() => Err(crate::modules::programs::built_once(&x.name)),
+                _ => Ok(Reading::Completed { project: id }),
+            },
+            (None, Some(_)) => Err(format!("{p} is research: write {p} researched")),
+            (None, None) => Err(format!("no project {p:?}")),
+        });
+    }
+    if let Some(y) = yes_no(what) {
+        return Some(Err(y.err().unwrap_or(crate::modules::programs::YES_NO.to_string())));
+    }
     None
 }
 
+/// The project a name or id means.
+fn project(words: &str) -> Option<String> {
+    lookup(content().projects.iter().map(|x| (&x.id, &x.name)), words)
+}
+
+/// The research item a name or id means.
+fn research_named(words: &str) -> Option<String> {
+    lookup(content().research.iter().map(|x| (&x.id, &x.name)), words)
+}
+
+/// (472) A clause of plain words: `<research> [not] researched`, `<project> [not] complete`;
+/// `None` for words that end in neither.
+fn yes_no(what: &str) -> Option<Result<Clause, String>> {
+    let (rest, word) = what.rsplit_once(' ').filter(|(_, w)| matches!(*w, "researched" | "complete"))?;
+    let (name, is) = rest.strip_suffix(" not").map_or((rest, true), |n| (n, false));
+    if let Some(n) = name.strip_prefix("not ") {
+        return Some(Err(format!("not goes after the name: {n} not {word}")));
+    }
+    let not = if is { "" } else { "not " };
+    Some(match (word, research_named(name), project(name)) {
+        ("researched", Some(research), _) => Ok(Clause::yes_no(Reading::Researched { research }, is)),
+        ("complete", _, Some(project)) => Ok(Clause::yes_no(Reading::Complete { project }, is)),
+        ("researched", None, Some(_)) => Err(format!("{name} is a project: write {name} {not}complete")),
+        ("complete", Some(_), None) => Err(format!("{name} is research: write {name} {not}researched")),
+        ("researched", ..) => Err(format!("no research {name:?}")),
+        _ => Err(format!("no project {name:?}")),
+    })
+}
+
 /// One clause: `<reading> [% N] <op> <number>[%]`, `op` one of `>`, `<`, `>=`,
-/// `<=`, `=` (`≥` and `≤` read as `>=` and `<=`, `==` as `=`).
+/// `<=`, `=` (`≥` and `≤` read as `>=` and `<=`, `==` as `=`); or (472) plain words ([`yes_no`]).
 fn clause(words: &[&str]) -> Result<Clause, String> {
     let cmp_of = |w: &str| match w {
         ">" => Some(Cmp::Gt),
@@ -585,9 +634,23 @@ fn clause(words: &[&str]) -> Result<Clause, String> {
         "=" | "==" => Some(Cmp::Eq),
         _ => None,
     };
-    let at = words.iter().position(|w| cmp_of(w).is_some()).ok_or("no comparison (>, <, >=, <= or =)")?;
+    let Some(at) = words.iter().position(|w| cmp_of(w).is_some()) else {
+        // 472: plain words, before any `%` is looked for (`ice extractors +25% researched`).
+        let all = words.join(" ");
+        if let Some(c) = yes_no(&all) {
+            return c;
+        }
+        if all.ends_with(" completed") {
+            named_reading(&all).transpose()?;
+            return Err("completed counts: completed < 3, say (complete asks whether it is built at all)".to_string());
+        }
+        return Err("no comparison (>, <, >=, <= or =)".to_string());
+    };
     let cmp = cmp_of(words[at]).unwrap_or(Cmp::Gt);
     let mut what = words[..at].join(" ");
+    if let Some(y) = yes_no(&what) {
+        return Err(y.err().unwrap_or(crate::modules::programs::YES_NO.to_string()));
+    }
     // `% N` on the reading (293): its remainder by N.
     let mut modulo = None;
     if let Some((left, m)) = what.split_once('%') {
@@ -867,7 +930,7 @@ pub fn parse_line(line: &str) -> Result<(Op, Option<String>), String> {
     // An ALL-CAPS game name (PROVING_GROUNDS) never reads as a variable: say so, rather
     // than the parser's complaint about the word it met there.
     let plain = plain.map_err(|e| match game_name_in_caps(line) {
-        Some(n) if !KEYWORDS.contains(&n.to_lowercase().as_str()) => {
+        Some(n) if !KEYWORDS.contains(&n.to_lowercase().as_str()) && !names_a_done_thing(line, &n) => {
             format!("{e} ({n} is a name in the game, so it can't be a variable)")
         }
         _ => e,
@@ -905,7 +968,11 @@ pub fn parse_line(line: &str) -> Result<(Op, Option<String>), String> {
 
 /// The words the text form itself reads, any case: never what a mistake is about when typed in
 /// capitals (`parse_line`'s reasons).
-const KEYWORDS: [&str; 36] = [
+const KEYWORDS: [&str; 40] = [
+    "not",
+    "researched",
+    "complete",
+    "completed",
     "if",
     "else",
     "while",
@@ -973,6 +1040,17 @@ fn game_name_in_caps(line: &str) -> Option<String> {
     line.split(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
         .find(|w| well_formed(w) && names_content(w))
         .map(str::to_string)
+}
+
+/// (472) Whether the capital word `n` starts the thing a yes-or-no or `completed` clause names
+/// (`if AEGIS completed < 3`): a name written as shown there, not a try at a variable.
+fn names_a_done_thing(line: &str, n: &str) -> bool {
+    let words: Vec<&str> = line.split_whitespace().collect();
+    words.split(|w| matches!(*w, "and" | "or")).any(|clause| {
+        let after = clause.iter().skip_while(|w| **w != n).skip(1);
+        let mut name = after.take_while(|w| w.chars().any(char::is_alphanumeric));
+        name.any(|w| matches!(*w, "researched" | "complete" | "completed"))
+    })
 }
 
 /// Each of the capital names `only` in `line` as its mark, `MARK + k`; `NAMEx` (a repeat

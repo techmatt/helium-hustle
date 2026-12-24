@@ -36,7 +36,7 @@ group never split between them.
 - **Inserting a shape** adds its line filled with defaults: the first thing it can name,
   preferring one usable now (a building or research affordable, a row's part reached and
   unpicked); counts and amounts 2; `send science` at the funnel's share now; an `if` at
-  `> 0`; `while credits < 1000`. In Blocks the row's dropdowns pick the rest; in Text, its
+  `> 0`; `while credits < 1000`; (472) a research item or project `researched` / `complete`, with `not` in a `while`. In Blocks the row's dropdowns pick the rest; in Text, its
   words. A shape with nothing usable to name is left out, as is anything locked this run;
   a locked choice picked in a row is amber as before.
 - **The filter box** at the top matches every word typed against shapes' words and things'

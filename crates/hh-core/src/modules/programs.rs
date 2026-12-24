@@ -804,6 +804,10 @@ pub fn names_exist(op: &Op) -> bool {
         Reading::TechLevel { track } => c.earth_tech_track(track).is_some(),
         Reading::Countdown { adversary } => super::attention::ADVERSARIES.contains(&adversary.as_str()),
         Reading::AtlasNext { action } => super::attention::atlas::ACTIONS.contains(&action.as_str()),
+        Reading::Researched { research } => c.research_item(research).is_some(),
+        Reading::Complete { project } => c.project(project).is_some(),
+        // 472: and one that can still be built again.
+        Reading::Completed { project } => c.project(project).is_some_and(|p| p.repeat.is_some()),
         Reading::FreeProcessors
         | Reading::FreeLand
         | Reading::IdlePads
@@ -913,6 +917,19 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
                     .then_some(())
                     .ok_or_else(|| format!("ATLAS has no action {action:?}"));
             }
+            Reading::Researched { research } => {
+                return c.research_item(research).map(|_| ()).ok_or_else(|| format!("unknown research {research:?}"));
+            }
+            Reading::Complete { project } => {
+                return c.project(project).map(|_| ()).ok_or_else(|| format!("unknown project {project:?}"));
+            }
+            Reading::Completed { project } => {
+                return match c.project(project) {
+                    Some(p) if p.repeat.is_some() => Ok(()),
+                    Some(p) => Err(built_once(&p.name)),
+                    None => Err(format!("unknown project {project:?}")),
+                };
+            }
             Reading::BurstTarget { good } => {
                 return r
                     .p
@@ -980,6 +997,14 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
             Some(_) => Ok(()),
         }
     };
+    // 472: a yes-or-no reading stands alone or with `not`, nothing else.
+    let plain = |cl: &Clause| -> Result<(), String> {
+        let is = |v| *cl == Clause::yes_no(cl.reading.clone(), v);
+        if cl.reading.yes_no() && !is(true) && !is(false) {
+            return Err(YES_NO.to_string());
+        }
+        Ok(())
+    };
     match &e.op {
         Op::Command { command, target, count, up_to_rank } => {
             // 351: a parameterized command (Buy, Promote) runs on one of its targets; the
@@ -1030,11 +1055,10 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
             if let Some(why) = block.place_error(e) {
                 return Err(why.to_string());
             }
-            one(&when.first.reading)?;
-            modulo(&when.first)?;
-            if let Some(j) = &when.rest {
-                one(&j.clause.reading)?;
-                modulo(&j.clause)?;
+            for cl in clauses(when) {
+                one(&cl.reading)?;
+                plain(cl)?;
+                modulo(cl)?;
             }
         }
         Op::Else {} | Op::Break {} => {
@@ -1054,6 +1078,9 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
         Op::Set { value, .. } => {
             if let crate::state::SetValue::Reading(reading) = value {
                 one(reading)?;
+                if reading.yes_no() {
+                    return Err(YES_NO.to_string());
+                }
             }
         }
         Op::Note { text } | Op::Unparsed { text } => {
@@ -1446,6 +1473,15 @@ pub const META_FLAG: &str = "metaprogramming";
 
 /// Why a block line (`if`, `else`, `while`, `until done`...), `continue`, `break` or `research cheapest` waits.
 pub const IF_LOCKED: &str = "requires Conditional Logic";
+
+/// (472) Why a yes-or-no reading with a comparison, or on a `SET` line, doesn't read.
+pub const YES_NO: &str = "researched and complete are true or false, not numbers: they go in an if or while with no \
+                          comparison (if foundation grant complete, if foundation grant not complete)";
+
+/// (472) Why `completed <cmp> N` doesn't read on a project built once.
+pub fn built_once(name: &str) -> String {
+    format!("{name} is built once: write {} complete, with no number", name.to_lowercase())
+}
 
 /// Why a Metaprogramming line ([`needs_meta`]) waits.
 pub const META_LOCKED: &str = "requires Metaprogramming";

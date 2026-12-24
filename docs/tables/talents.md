@@ -26,14 +26,14 @@ Every talent costs 1 point a rank, and has 1 rank unless its row says more. A bl
 | 1 | Head start | Each run starts with +500 Credits and +100 of every other basic good (Regolith, Ice, Helium-3, Titanium, Circuit Boards, Propellant) | the core |
 | 1 | Steady supply | Titanium, Circuit Board and Propellant output +10% | the core |
 | 2 |  | Buy Power gives 25% more Energy | Head start or Passive Thermal Regeneration |
-| 2 |  | Regolith, Ice and Helium-3 gathering +10% | Head start or Steady supply or "Launch pads are 25% bigger" or "Overclock / Propellant output +30%" |
-| 2 | Cold Fabrication | Circuit Board output +20%, and each Fabricator uses 1 less Energy a day | Steady supply or "Overclock / Propellant output +30%" |
+| 2 |  | Regolith, Ice and Helium-3 gathering +10% | Head start or Steady supply or "Launch pads are 25% bigger" or "Overclock / Propellant output +50%" |
+| 2 | Cold Fabrication | Circuit Board output +20%, and each Fabricator uses 1 less Energy a day | Steady supply or "Overclock / Propellant output +50%" |
 | 3 | Passive Thermal Regeneration | Each Battery makes 2 Energy a day | "Buy Power gives 25% more Energy" or the bridge Calm industry or "Overclock Mining and Overclock Factories last 2 days longer" |
 | 3 |  | Launch pads are 25% bigger | "Regolith, Ice and Helium-3 gathering +10%" or "Overclock Mining and Overclock Factories last 2 days longer" or "Every storage cap but Energy's +25% / Ice Extractors produce 50% more Ice" |
-| 3 |  | Pick one: **Overclock**: Energy production +10% **or** Propellant output +30% | "Regolith, Ice and Helium-3 gathering +10%" or Cold Fabrication or the bridge Lean grid or "Every storage cap but Energy's +25% / Ice Extractors produce 50% more Ice" or "Titanium contributions to global projects +25%" |
+| 3 |  | Pick one: **Overclock**: Energy production +10% **or** Propellant output +50% | "Regolith, Ice and Helium-3 gathering +10%" or Cold Fabrication or the bridge Lean grid or "Every storage cap but Energy's +25% / Ice Extractors produce 50% more Ice" or "Titanium contributions to global projects +25%" |
 | 4 |  | Overclock Mining and Overclock Factories last 2 days longer | Passive Thermal Regeneration or "Launch pads are 25% bigger" or Knowledge Exchange |
-| 4 |  | Pick one: Every storage cap but Energy's +25% **or** Ice Extractors produce 50% more Ice | "Launch pads are 25% bigger" or "Overclock / Propellant output +30%" or Knowledge Exchange |
-| 4 |  | Titanium contributions to global projects +25% | "Overclock / Propellant output +30%" or Knowledge Exchange |
+| 4 |  | Pick one: Every storage cap but Energy's +25% **or** Ice Extractors produce 50% more Ice | "Launch pads are 25% bigger" or "Overclock / Propellant output +50%" or Knowledge Exchange |
+| 4 |  | Titanium contributions to global projects +25% | "Overclock / Propellant output +50%" or Knowledge Exchange |
 | 5 | Knowledge Exchange | Earth's scientists make 3 more Earth Tech a day | "Overclock Mining and Overclock Factories last 2 days longer" or "Every storage cap but Energy's +25% / Ice Extractors produce 50% more Ice" or "Titanium contributions to global projects +25%" or "Shipyard output +5% (warships)" |
 | 6 | Capstone | Shipyard output +5% (warships); gives 1 Logistics Axiom | Knowledge Exchange |
 
@@ -88,7 +88,7 @@ Each joins two neighboring branches: the talent at either end opens it, and it t
 | Name | Effect | One end | Other end |
 |---|---|---|---|
 | Calm industry | Building Energy upkeep 15% lower | Serenity's "Attention decreases 20% faster" | Logistics' Passive Thermal Regeneration |
-| Lean grid | Data Centers cost 25% less (the building price only, never land) | Logistics' "Overclock / Propellant output +30%" | Logic's "Introspect yields +25% Insight / Introspect also produces 0.1 Science" |
+| Lean grid | Data Centers cost 25% less (the building price only, never land) | Logistics' "Overclock / Propellant output +50%" | Logic's "Introspect yields +25% Insight / Introspect also produces 0.1 Science" |
 | Peer review | Funding ideologies costs 20% less | Logic's "Research completed in an earlier timeline costs 25% less" | Rhetoric's "Every Fund also adds 0.5 Society Earth Tech" |
 | Patriotic cover | Attention grows 2% slower per positive Nationalist rank | Rhetoric's "Promote commands lift demand 25% more" | Vigilance's Low profile |
 | Long watch | Alert level grows 25% faster during a retirement | Vigilance's "Alert level grows 10% faster" | Serenity's "Introspect costs 25% less Energy" |

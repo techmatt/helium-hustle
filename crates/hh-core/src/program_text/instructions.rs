@@ -408,12 +408,21 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
 
     // One `if` and one `while` (311), the reading, comparison and number edited in the row
     // (a per-thing gauge's things among the readings, 295).
-    let condition =
-        |reading: &Reading, cmp: Cmp, at: Fx| Condition { first: Clause::new(reading.clone(), cmp, at), rest: None };
+    // 472: a yes-or-no reading's: `if` it is so, `while` it isn't (what a loop waits for).
+    let condition = |reading: &Reading, cmp: Cmp, at: Fx| {
+        let first = if reading.yes_no() {
+            Clause::yes_no(reading.clone(), cmp != Cmp::Lt)
+        } else {
+            Clause::new(reading.clone(), cmp, at)
+        };
+        Condition { first, rest: None }
+    };
     // 431: each reading under its list title (the filter finds "markets", "capacity"): a
     // per-thing gauge whose entry is its title once ("Daily rate: Energy").
     let reading_name = |o: &crate::view::ReadingView| match (o.group, (*o.item).clone()) {
         (Some(group), Some(item)) if group == o.section => format!("{group}: {item}"),
+        // 472: not "Projects: Project: Foundation Grant".
+        (Some(_), Some(item)) if matches!(o.reading, Reading::Complete { .. }) => format!("{}: {item}", o.section),
         (Some(group), Some(item)) => format!("{}: {group}: {item}", o.section),
         _ => format!("{}: {}", o.section, *o.label),
     };

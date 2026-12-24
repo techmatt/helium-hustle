@@ -26,6 +26,38 @@ export function clauseValue(c: Clause, text: string, names: string[]): Clause | 
   return { ...c, value: text, var: null };
 }
 
+/** The readings a `% N` may go on (293). */
+export function takesModulo(r: Reading): boolean {
+  return r.kind === 'run_day' || r.kind === 'run_number' || r.kind === 'timeline';
+}
+
+/** (472) A reading that is true or false: its clause has no comparison ([`yesNo`]). */
+export function isYesNo(r: Reading): boolean {
+  return r.kind === 'researched' || r.kind === 'complete';
+}
+
+/** (472) A yes-or-no reading's clause: it is so, or it isn't. */
+export function yesNo(reading: Reading, is: boolean): Clause {
+  return { reading, cmp: 'eq', value: is ? '1' : '0', modulo: null, modulo_var: null, var: null };
+}
+
+/** A clause given another reading: its comparison, number and `% N` stay where the new one takes
+ * them. (472) To and from a yes-or-no reading they start over: it is so, or `> 0`. */
+export function withReading(c: Clause, reading: Reading): Clause {
+  if (isYesNo(reading)) return yesNo(reading, !isYesNo(c.reading) || Number(c.value) !== 0);
+  if (isYesNo(c.reading)) return { ...yesNo(reading, false), cmp: 'gt' };
+  const keeps = takesModulo(reading);
+  return { ...c, reading, modulo: keeps ? c.modulo ?? null : null, modulo_var: keeps ? c.modulo_var ?? null : null };
+}
+
+/** (472) A yes-or-no reading's words with its answer: `label` as it is ("Foundation Grant
+ * complete"), or with `not` before its last word; `now`: as it stands ("Foundation Grant is
+ * not complete"). */
+export function yesNoText(label: string, is: boolean, now = false): string {
+  const at = label.lastIndexOf(' ');
+  return `${label.slice(0, at)}${now ? ' is' : ''}${is ? '' : ' not'}${label.slice(at)}`;
+}
+
 /** A clause's `%` box: a whole number from 1, a variable's name (`CYCLE`, the clause's
  * `modulo_var`, its `modulo` then 1, as the text form writes it) or empty (none). Null: refused. */
 export function clauseModulo(c: Clause, text: string, names: string[]): Clause | null {

@@ -61,7 +61,7 @@ import {
   sorted,
   wipeEverything,
 } from '../src/saves.ts';
-import { blockHalfTyped, blockLen, canIndent, clauseModulo, clauseValue, variableNamed, indentRow, indentText, insertedAt, insertLine, matchOrigins, moveLines, numberHalfTyped, originsOf, otherUnit, readingEntries, readingGroups, removeLine, sameEntry, setIndent, tagged, tidy } from '../src/ui/programEdit.ts';
+import { withReading, yesNoText, blockHalfTyped, blockLen, canIndent, clauseModulo, clauseValue, variableNamed, indentRow, indentText, insertedAt, insertLine, matchOrigins, moveLines, numberHalfTyped, originsOf, otherUnit, readingEntries, readingGroups, removeLine, sameEntry, setIndent, tagged, tidy } from '../src/ui/programEdit.ts';
 
 const cases = [
   [0, '0'],
@@ -526,6 +526,22 @@ edits += 9;
   assert.equal(held[0].label, 'A reading not on offer');
   assert.deepEqual(readingGroups(held)[0], { title: null, items: [{ entry: held[0], at: 0 }] });
   edits += 6;
+}
+
+// 472: a clause given a yes-or-no reading, and back: `= 1` or `= 0` alone, then `> 0`.
+{
+  const none = { modulo: null, modulo_var: null, var: null };
+  const c = { reading: { kind: 'amount', resource: 'credits' }, cmp: 'lt', value: '500', var: 'RESERVE' };
+  const done = { kind: 'complete', project: 'foundation_grant' };
+  const held = { kind: 'researched', research: 'programming' };
+  const yes = withReading(c, done);
+  assert.deepEqual(yes, { reading: done, cmp: 'eq', value: '1', ...none });
+  assert.deepEqual(withReading({ ...yes, value: '0.000000' }, held), { reading: held, cmp: 'eq', value: '0', ...none }, 'a not stays');
+  assert.deepEqual(withReading(yes, c.reading), { reading: c.reading, cmp: 'gt', value: '0', ...none });
+  assert.deepEqual(withReading(c, { kind: 'free_land' }), { ...c, reading: { kind: 'free_land' }, modulo: null, modulo_var: null });
+  assert.equal(yesNoText('Foundation Grant complete', false), 'Foundation Grant not complete');
+  assert.equal(yesNoText('Foundation Grant complete', false, true), 'Foundation Grant is not complete');
+  assert.equal(yesNoText('Programming researched', true, true), 'Programming is researched');
 }
 
 // 340: a clause's number and `%` boxes take a variable's name (`credits < RESERVE`, `% CYCLE`).

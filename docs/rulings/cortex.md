@@ -87,8 +87,10 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
   Why two effects changed: +10% to all gathering covered both early Logistics talents whole, so
   that pick is Ice Extractors +50%; 2 Credits a day per ideology rank covered "Credits +2 a day",
   so that pick is Insight, flat (no yield bonus multiplies it; played days only). With them:
-  Calm industry's upkeep cut is 15%, and Refinery, now unnamed, is Propellant +30%, meant to beat
-  Overclock's +10% Energy for launch-heavy and Fuel Cell builds and lose otherwise.
+  Calm industry's upkeep cut is 15%, and Refinery, now unnamed, is Propellant output alone, meant to
+  beat Overclock's Energy for launch-heavy and Fuel Cell builds and lose otherwise. **Raised to +50%
+  (Matt, Dec 23; 472)** so a base of many Fuel Cells gets a lot of power cheaply, with propellant to
+  spare; Overclock stays.
 - **Matt's tree (Matt, Dec 5; 266).** Five sectors in ring order Serenity, Logistics, Logic,
   Rhetoric, Vigilance, five bridges at mid-radius between neighbors, five pair Theorems (2 Axioms)
   and Epiphany (all 5) listed beside the radial; the talents, numbers and names are his list

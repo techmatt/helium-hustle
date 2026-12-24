@@ -308,7 +308,7 @@ fn low_profile_opens_no_fund_talent() {
     assert!(!node("vigilance-profile").near.contains(&"vigilance-fund".to_string()));
 }
 
-/// 455's Logistics picks: +30% on Propellant alone, and half again an Ice Extractor's Ice.
+/// 455's Logistics picks: +50% (472) on Propellant alone, and half again an Ice Extractor's Ice.
 #[test]
 fn the_logistics_picks_raise_propellant_and_ice_extractors() {
     let r = rules();
@@ -322,7 +322,21 @@ fn the_logistics_picks_raise_propellant_and_ice_extractors() {
     pick(&mut g, "logistics-power");
     let factors =
         |g: &GameState| ["propellant", "circuits", "titanium", "ice"].map(|x| economy::resource_factor(&r, g, x));
-    assert_eq!(factors(&g), [f("1.3"), Fx::ONE, Fx::ONE, Fx::ONE]);
+    assert_eq!(factors(&g), [f("1.5"), Fx::ONE, Fx::ONE, Fx::ONE]);
+    // 472: an Electrolysis Plant makes 1 a day, and half again with it.
+    own(&mut g, "electrolysis", 1);
+    let made = |g: &mut GameState| {
+        for (res, v) in [("energy", "20"), ("ice", "20"), ("propellant", "0")] {
+            set(g, res, v);
+        }
+        r.advance(g, 1);
+        g.run.today.flows["propellant"]["building:electrolysis"].produced
+    };
+    assert_eq!(made(&mut g), f("1.5"));
+    g.career.cortex.picks.insert("logistics-power".into(), 0);
+    assert_eq!(made(&mut g), Fx::ONE);
+    pick(&mut g, "logistics-power");
+    own(&mut g, "electrolysis", 0);
     let ice = |g: &mut GameState| {
         set(g, "energy", "20");
         set(g, "ice", "0");
@@ -332,7 +346,7 @@ fn the_logistics_picks_raise_propellant_and_ice_extractors() {
     assert_eq!(ice(&mut g), f("2"));
     pick(&mut g, "logistics-stock");
     assert_eq!(ice(&mut g), f("3"));
-    assert_eq!(factors(&g), [f("1.3"), Fx::ONE, Fx::ONE, Fx::ONE], "the Extractors' own, not a gathering bonus");
+    assert_eq!(factors(&g), [f("1.5"), Fx::ONE, Fx::ONE, Fx::ONE], "the Extractors' own, not a gathering bonus");
 }
 
 /// 455: 0.1 Insight a day per positive ideology rank: flat (no yield bonus multiplies it), on

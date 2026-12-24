@@ -338,6 +338,15 @@ pub fn reading(r: &Rules, g: &GameState, what: &Reading) -> Option<Fx> {
                 }
             })
         }
+        Reading::Researched { research } => {
+            let item = content().research_item(research)?;
+            Some(Fx::from_int(i64::from(crate::modules::research::owned(g, item))))
+        }
+        Reading::Complete { project } => Some(Fx::from_int(i64::from(crate::modules::projects::completed(g, project)))),
+        Reading::Completed { project } => {
+            let p = content().project(project)?;
+            Some(Fx::from_int(i64::from(crate::modules::projects::completions(g, p))))
+        }
         Reading::BurstTarget { good } => crate::modules::research::reveals_forecast(g).then(|| {
             if crate::modules::demand::burst_leader(g).as_deref() == Some(good.as_str()) {
                 Fx::ONE

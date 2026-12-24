@@ -18,7 +18,7 @@
   {"talent": "logistics-thermal", "text": "Each Battery makes 2 Energy a day", "effects": [{"key": "battery_energy_add", "per_rank": "2"}]},
   {"talent": "logistics-pads", "text": "Launch pads are 25% bigger", "effects": [{"key": "pad_capacity_mult", "per_rank": "0.25"}]},
   {"talent": "logistics-power#0", "text": "Energy production +10%", "effects": [{"key": "energy_output_mult", "per_rank": "0.1"}]},
-  {"talent": "logistics-power#1", "text": "Propellant output +30%", "effects": [{"key": "propellant_output_mult", "per_rank": "0.3"}]},
+  {"talent": "logistics-power#1", "text": "Propellant output +50%", "effects": [{"key": "propellant_output_mult", "per_rank": "0.5"}]},
   {"talent": "logistics-titanium", "text": "Titanium contributions to global projects +25%", "effects": [{"key": "project_titanium_mult", "per_rank": "0.25"}]},
   {"talent": "logistics-stock#0", "text": "Every storage cap but Energy's +25%", "effects": [{"key": "storage_cap_mult", "per_rank": "0.25"}]},
   {"talent": "logistics-stock#1", "text": "Ice Extractors produce 50% more Ice", "effects": [{"key": "ice_extractor_output_mult", "per_rank": "0.5"}]},

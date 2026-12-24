@@ -155,6 +155,8 @@ const GRAMMAR = [
   '  launch pads helium-3',
   'if free land > 1 or idle pads > 0',
   '  run smelter 0',
+  'if programming researched and foundation grant not complete',
+  '  idle',
   'set pads helium-3 up to 2',
   'run smelter 1',
   'run smelter all',

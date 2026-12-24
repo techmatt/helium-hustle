@@ -44,6 +44,21 @@ using one is locked ("its reading opens with Earth Tech").
 | `ideology_rank` (`axis`) | The axis's rank (`ideology::rank`), negative below 0. Panel: Ideologies. | an unknown axis |
 | `tech_level` (`track`) | The track's Tech level, 0 to 12 ([earth_tech.md](earth_tech.md), *Tech level*). Panel: Earth Tech. | an unknown track |
 
+**Research and projects** (472, Matt). Two yes-or-no readings (`Reading::yes_no`) and a count,
+open with Conditional Logic:
+
+| Reading | Written | Reads | Refused for |
+|---|---|---|---|
+| `researched` (`research`) | `class d theorems researched`, `... not researched` | 1 for an item held this run or kept for good (`research::owned`), else 0 | an unknown item |
+| `complete` (`project`) | `foundation grant complete`, `... not complete` | 1 for a project completed in its scope (`projects::completed`: this timeline, or ever for a `forever` one; a repeatable one at least once), else 0 | an unknown project |
+| `completed` (`project`) | `picket completed < 3` | A repeatable project's completions in its scope, the count `fund ... up to N` reads | a project built once (the error names `complete`) |
+
+A yes-or-no reading takes no comparison, number, variable or `%`: its clause is `eq` 1 (it is)
+or `eq` 0 (it isn't), and any other is refused, as is a `SET` from one; `SET X = picket completed`
+reads. An item or project not shown yet reads as not researched or not complete, and never locks the
+line. *Goals an `if` skips* ([programs-blocks.md](programs-blocks.md)) reads them as any other
+condition. There is no `if not done` (Matt).
+
 **A variable** (328, `variable` (`name`)): its current value; nothing for one not in the
 table. Metaprogramming's, as variables are ([programs-variables.md](programs-variables.md)). A
 clause's right side may be a variable too (`Clause.var`).
@@ -71,15 +86,15 @@ earlier this career (`Career.owned_buildings`), the ideology ranks once the Ideo
 is open and a Tech level for each track the Earth Tech screen shows once that panel is open;
 Year, Years to the arrival and Alert level once there is a timeline; demand once it is shown; Speculators and the speculators' countdown once the Adversaries panel
 is open, with Threat Forecasting a burst target per traded good; ATLAS's countdown and ask once
-he is met, with Threat Forecasting his next action per action; with Metaprogramming, Run number, and Timeline with a timeline. **A per-thing
+he is met, with Threat Forecasting his next action per action; with Metaprogramming, Run number, and Timeline with a timeline; (472) each research item and project shown now, done, or shown earlier this career (grayed when neither shown nor done), a repeatable project also by its completions. **A per-thing
 gauge is one entry** (295): each reading carries its group (`view::reading_group`: Daily
-rate, Buildings owned, Ideology rank, Tech level, Demand) and the thing's name; Blocks' reading list
+rate, Buildings owned, Ideology rank, Tech level, Demand, Research, Project, Times completed) and the thing's name; Blocks' reading list
 shows the group once, with a dropdown of its things. **Each reading carries a section** (431;
 `view::reading_section`, in `READING_SECTIONS`' order, the list sorted by it): Resources;
 Capacity (free processors, free land); Pads; Run (run day, run number); Daily rate; Buildings
 owned; Ideology rank; Tech level; Markets (demand, speculators, burst target); Adversaries
 (countdowns, ATLAS's readings); Calendar (year, years to the arrival, alert level, timeline);
-Variables. Blocks' `if` and `while` lists show the sections as titles (a section whose one
+Research; Projects (complete, times completed); Variables. Blocks' `if` and `while` lists show the sections as titles (a section whose one
 entry bears its name, as Daily rate, stands untitled), and the instructions panel's choices
 lead with them. The instructions panel (334) lists one
 `if` and one `while`, every reading among their filter's choices (`program_text::instructions`,

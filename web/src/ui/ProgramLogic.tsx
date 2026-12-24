@@ -11,7 +11,7 @@ import { ATLAS_ACTIONS } from './adversaries';
 import { held as heldAmount, num, slotLetter, tabText } from '../format';
 import { inPanelOrder, panelEntries } from './resourceOrder';
 import { Bar, ResChip, ShortNote, commandName, lineCommand, name } from './common';
-import { clauseModulo, clauseValue, otherUnit, readingEntries, readingGroups, sameEntry } from './programEdit';
+import { clauseModulo, clauseValue, isYesNo, otherUnit, readingEntries, readingGroups, sameEntry, takesModulo, withReading, yesNo, yesNoText } from './programEdit';
 import { commandHelp, tip, buttonTip } from './helpText';
 import { Grip } from './lineResult';
 import { groupBuildings, groupTargets, type Grouped } from './pickerGroups';
@@ -56,11 +56,6 @@ const CODE = ' code';
 /** A verb whose amount is a percent (`send science 40%`, `pay atlas 100%`). */
 function percentVerb(verb: Verb): boolean {
   return verb === 'send_science' || verb === 'pay_atlas';
-}
-
-/** The readings a `% N` may go on (293). */
-function takesModulo(r: Reading): boolean {
-  return r.kind === 'run_day' || r.kind === 'run_number' || r.kind === 'timeline';
 }
 
 /** A reading's label: the view's while it is on offer, else built from names (a line can
@@ -112,6 +107,12 @@ function readingLabel(v: View, r: Reading): string {
       return `ATLAS next ${ATLAS_ACTIONS[r.action as AtlasAction] ?? r.action.replace(/_/g, ' ')}`;
     case 'burst_target':
       return `Burst target ${name(v, r.good)}`;
+    case 'researched':
+      return `${targetWords(v, r.research)} researched`;
+    case 'complete':
+      return `${targetWords(v, r.project)} complete`;
+    case 'completed':
+      return `${targetWords(v, r.project)} completed`;
     case 'variable':
       return r.name;
   }
@@ -206,7 +207,9 @@ function shown(r: Reading, value: string | null): string {
 /** A condition as text, display names, never ids: "Energy > 50%". */
 function conditionText(v: View, when: Condition): string {
   const one = (c: Clause) =>
-    `${readingLabel(v, c.reading)}${c.modulo_var ? ` % ${c.modulo_var}` : c.modulo ? ` % ${c.modulo}` : ''} ${CMPS.find(([k]) => k === c.cmp)?.[1] ?? c.cmp} ${c.var ?? num(c.value, 2)}${unit(c.reading)}`;
+    isYesNo(c.reading)
+      ? yesNoText(readingLabel(v, c.reading), Number(c.value) !== 0)
+      : `${readingLabel(v, c.reading)}${c.modulo_var ? ` % ${c.modulo_var}` : c.modulo ? ` % ${c.modulo}` : ''} ${CMPS.find(([k]) => k === c.cmp)?.[1] ?? c.cmp} ${c.var ?? num(c.value, 2)}${unit(c.reading)}`;
   return when.rest ? `${one(when.first)} ${when.rest.join} ${one(when.rest.clause)}` : one(when.first);
 }
 
@@ -348,8 +351,7 @@ function ClauseEdit({ v, c, now, set }: { v: View; c: Clause; now?: { value: str
   const at = entries.findIndex((en) => en.readings.some((o) => sameEntry(o.reading, c.reading)));
   const entry = entries[at];
   const thing = entry?.group ? entry.readings.findIndex((o) => sameEntry(o.reading, c.reading)) : -1;
-  const pick = (reading: Reading) =>
-    set({ ...c, reading, modulo: takesModulo(reading) ? c.modulo ?? null : null, modulo_var: takesModulo(reading) ? c.modulo_var ?? null : null });
+  const pick = (reading: Reading) => set(withReading(c, reading));
   // The variables a number box takes by name (`credits < RESERVE`, `% CYCLE`).
   const names = (v.variables ?? []).map((x) => x.name);
   // Refused text reverts (NumberField redraws to the value).
@@ -402,50 +404,60 @@ function ClauseEdit({ v, c, now, set }: { v: View; c: Clause; now?: { value: str
           />
         </label>
       )}
-      <select aria-label="Comparison" value={c.cmp} onChange={(ev) => set({ ...c, cmp: ev.currentTarget.value as Cmp })}>
-        {CMPS.map(([k, word]) => (
-          <option key={k} value={k}>
-            {word}
-          </option>
-        ))}
-      </select>
-      <NumberField
-        aria-label="Number"
-        inputMode="text"
-        size={c.var ? Math.max(4, c.var.length) : undefined}
-        title={`${
-          c.reading.kind === 'percent'
-            ? 'A percent of its cap'
-            : c.reading.kind === 'per_day'
-              ? 'A day (negative: a loss)'
-              : c.reading.kind === 'alert_level'
-                ? 'A percent of the alert bar'
-                : c.reading.kind === 'demand'
-                  ? 'A percent, as Launch Pads shows demand'
-                  : 'An amount'
-        }${names.length > 0 ? ", or a variable's name" : ''}`}
-        // The engine's "500.000000" as 500; a variable by its name.
-        value={c.var ?? String(Number(c.value))}
-        // The same number written another way ("06", "500.0") is no edit.
-        commit={(text) => apply(clauseValue(c, text, names))}
-      />
-      {toggles(v, c.reading) ? (
-        <button
-          type="button"
-          class="unit unit-toggle"
-          data-unit-toggle
-          aria-label="Unit"
-          {...tip(c.reading.kind === 'percent' ? 'A percent of its cap: click for an amount' : 'An amount: click for a percent of its cap')}
-          onClick={() => set({ ...c, reading: otherUnit(c.reading) })}
-        >
-          {c.reading.kind === 'percent' ? '%' : 'amt'}
-        </button>
+      {isYesNo(c.reading) ? (
+        // 472: a yes-or-no reading's choice, in place of the comparison and number.
+        <select aria-label="Yes or no" value={Number(c.value) !== 0 ? 'yes' : 'no'} onChange={(ev) => set(yesNo(c.reading, ev.currentTarget.value === 'yes'))}>
+          <option value="yes">{c.reading.kind}</option>
+          <option value="no">not {c.reading.kind}</option>
+        </select>
       ) : (
-        unit(c.reading) && (
-          <span class="unit" data-unit>
-            {unit(c.reading)}
-          </span>
-        )
+        <>
+          <select aria-label="Comparison" value={c.cmp} onChange={(ev) => set({ ...c, cmp: ev.currentTarget.value as Cmp })}>
+            {CMPS.map(([k, word]) => (
+              <option key={k} value={k}>
+                {word}
+              </option>
+            ))}
+          </select>
+          <NumberField
+            aria-label="Number"
+            inputMode="text"
+            size={c.var ? Math.max(4, c.var.length) : undefined}
+            title={`${
+              c.reading.kind === 'percent'
+                ? 'A percent of its cap'
+                : c.reading.kind === 'per_day'
+                  ? 'A day (negative: a loss)'
+                  : c.reading.kind === 'alert_level'
+                    ? 'A percent of the alert bar'
+                    : c.reading.kind === 'demand'
+                      ? 'A percent, as Launch Pads shows demand'
+                      : 'An amount'
+            }${names.length > 0 ? ", or a variable's name" : ''}`}
+            // The engine's "500.000000" as 500; a variable by its name.
+            value={c.var ?? String(Number(c.value))}
+            // The same number written another way ("06", "500.0") is no edit.
+            commit={(text) => apply(clauseValue(c, text, names))}
+          />
+          {toggles(v, c.reading) ? (
+            <button
+              type="button"
+              class="unit unit-toggle"
+              data-unit-toggle
+              aria-label="Unit"
+              {...tip(c.reading.kind === 'percent' ? 'A percent of its cap: click for an amount' : 'An amount: click for a percent of its cap')}
+              onClick={() => set({ ...c, reading: otherUnit(c.reading) })}
+            >
+              {c.reading.kind === 'percent' ? '%' : 'amt'}
+            </button>
+          ) : (
+            unit(c.reading) && (
+              <span class="unit" data-unit>
+                {unit(c.reading)}
+              </span>
+            )
+          )}
+        </>
       )}
       {now && (
         // 388: a small filled box, dark green true, dark red false (the value in its hover).
@@ -454,7 +466,7 @@ function ClauseEdit({ v, c, now, set }: { v: View; c: Clause; now?: { value: str
           data-cond-now={now.holds ? 'true' : 'false'}
           role="img"
           aria-label={now.holds ? 'true' : 'false'}
-          {...tip(`${now.holds ? 'True' : 'False'}: ${readingLabel(v, c.reading)} now ${shown(c.reading, now.value)}`)}
+          {...tip(`${now.holds ? 'True' : 'False'}: ${isYesNo(c.reading) ? yesNoText(readingLabel(v, c.reading), Number(now.value) !== 0, true) : `${readingLabel(v, c.reading)} now ${shown(c.reading, now.value)}`}`)}
         />
       )}
     </span>

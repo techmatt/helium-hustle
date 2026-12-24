@@ -266,6 +266,12 @@ export type Reading =
   | { kind: 'atlas_next'; action: string }
   /** The good leading the speculators' burst draw is this one (306, Threat Forecasting). */
   | { kind: 'burst_target'; good: string }
+  /** (472) Yes or no: a research item held this run or kept for good; a project completed in its
+   * scope. Its clause is `eq` 1 (it is) or `eq` 0 (it isn't) and nothing else. */
+  | { kind: 'researched'; research: string }
+  | { kind: 'complete'; project: string }
+  /** (472) A repeatable project's completions, the count `fund ... up to N` reads. */
+  | { kind: 'completed'; project: string }
   /** (328) A program variable's current value. */
   | { kind: 'variable'; name: string };
 

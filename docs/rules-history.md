@@ -12,6 +12,8 @@ cap does its item move every row but the newest ten, as they are, to a new part
 
 | Revision | Item | What changed | Why |
 |---|---|---|---|
+| 190 | 472_research_project_conditions_and_propellant | The Cortex pick beside Overclock is Propellant output +50% (was +30%). | Matt (Dec 23): cheap power for a base of many Fuel Cells. |
+| 189 | 472_research_project_conditions_and_propellant | Program conditions on research and projects: `<research> [not] researched`, `<project> [not] complete`, `<repeatable project> completed <cmp> N`, with Conditional Logic. The golden game is unmoved. 188 → 189. | Matt (Dec 23): programs couldn't test either. |
 | 188 | 470_fund_one_resource | A program line `fund <project> <resource> <N \| max> [up to N]` sets one cost's rate, done once that cost is paid, or with `up to N` at the N-th completion. Each rate has its own end; a line without `up to` keeps it and never restarts funding one stopped. The golden game is unmoved. 187 → 188. | Matt (Dec 23): hold one cost to its own rate. |
 | 187 | 469_numbers_only_lane | AI Consciousness Act costs 7,500 credits (was 2,000). | Matt (Dec 23). |
 | 186 | 468_set_pads_and_last_result_hover | `set pads <good> up to N` switches any pad it needs, not only idle ones: No cargo, empty, returning (its timer kept), then loaded, least cargo first, the cargo back to stock. Short of N it fails, having switched what it can (it ran before, if any switched). The golden game is unmoved. 185 → 186. | Matt (Dec 23): two lines on two pads kept failing. |

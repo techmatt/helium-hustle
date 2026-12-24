@@ -84,9 +84,12 @@ a percent, `20` an amount), `free processors`, `free land`, `idle pads`, `return
 optional), `<axis> rank` (`humanist rank`), `<track> tech level` (431: `industry tech level`, the track by name or id), `<good> demand` (a percent, its `%` optional), `speculators`,
 `speculators countdown`, `atlas countdown`, `atlas ask`, `atlas next <action>` (`atlas next
 land rush`, `grid disruption`, `lunar fracking`), `burst target <good>`,
-`run number` (or `run`), `timeline` (or `timeline number`). A count with `%` is
+`run number` (or `run`), `timeline` (or `timeline number`), `<project> completed` (472: a repeatable one). A count with `%` is
 red. `<reading> % N` before the comparison is the remainder (`if run day % 7 = 0`); red on
 another reading or with no number. `research cheapest` reads as the cheapest-on-sale target.
+**Plain words** (472): `<research> [not] researched` and `<project> [not] complete` are a whole clause, on
+either side of `and` / `or`; with a comparison they are red, as is `not` before the name, each error
+saying what to write.
 
 **Completion** (461; `program_text::complete`, wasm `program_complete`; display only: no rule reads
 it). For a text line with the caret at its end, the rest of the word being typed, or nothing:

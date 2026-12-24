@@ -7,6 +7,7 @@ use serde::Serialize;
 use super::breakdown::{short_view, ShortView};
 use super::numbers::capitalize;
 use super::{names, BuildingView, ResourceView};
+use crate::content::content;
 use crate::fx::Fx;
 use crate::modules::*;
 use crate::rules::Rules;
@@ -375,6 +376,9 @@ pub fn reading_group(reading: &Reading) -> Option<&'static str> {
         Reading::IdeologyRank { .. } => Some("Ideology rank"),
         Reading::TechLevel { .. } => Some("Tech level"),
         Reading::Demand { .. } => Some("Demand"),
+        Reading::Researched { .. } => Some("Research"),
+        Reading::Complete { .. } => Some("Project"),
+        Reading::Completed { .. } => Some("Times completed"),
         _ => None,
     }
 }
@@ -392,6 +396,8 @@ pub const READING_SECTIONS: &[&str] = &[
     "Markets",
     "Adversaries",
     "Calendar",
+    "Research",
+    "Projects",
     VARIABLES_SECTION,
 ];
 
@@ -413,6 +419,8 @@ pub fn reading_section(reading: &Reading) -> &'static str {
         Reading::Demand { .. } | Reading::Speculators | Reading::BurstTarget { .. } => "Markets",
         Reading::Countdown { .. } | Reading::AtlasAsk | Reading::AtlasNext { .. } => "Adversaries",
         Reading::Year | Reading::YearsToArrival | Reading::AlertLevel | Reading::Timeline => "Calendar",
+        Reading::Researched { .. } => "Research",
+        Reading::Complete { .. } | Reading::Completed { .. } => "Projects",
         Reading::Variable { .. } => VARIABLES_SECTION,
     }
 }
@@ -513,6 +521,13 @@ pub(super) fn readings(r: &Rules, g: &GameState, resources: &[ResourceView], ski
                 hidden.contains(resource.as_str())
             }
             Reading::Demand { good } | Reading::BurstTarget { good } => hidden.contains(good.as_str()),
+            // 472: neither here this run nor done.
+            Reading::Researched { research } => {
+                content().research_item(research).is_some_and(|x| !research::shown(g, x) && !research::owned(g, x))
+            }
+            Reading::Complete { project } | Reading::Completed { project } => content()
+                .project(project)
+                .is_some_and(|p| !projects::unlocked(r, g, p) && !projects::completed(g, &p.id)),
             _ => false,
         };
         let section = reading_section(&reading);
@@ -598,6 +613,29 @@ pub(super) fn readings(r: &Rules, g: &GameState, resources: &[ResourceView], ski
                     add_as(Reading::AtlasNext { action: a.to_string() }, format!("ATLAS next {words}"), None);
                 }
             }
+        }
+    }
+    // 472: every research item and project the pickers list (shown now or earlier this career),
+    // or done; how often, for one that can be built again.
+    if programs::if_unlocked(g) {
+        let known = &g.career.unlocked;
+        let met = |x: &&crate::content::Research| {
+            research::shown(g, x) || research::owned(g, x) || known.research.contains(&x.id)
+        };
+        for x in content().research.iter().filter(met) {
+            let reading = Reading::Researched { research: x.id.clone() };
+            add_as(reading, format!("{} researched", x.name), Some(&x.name));
+        }
+        let met = |p: &&crate::content::Project| {
+            projects::unlocked(r, g, p) || projects::completed(g, &p.id) || known.projects.contains(&p.id)
+        };
+        for p in content().projects.iter().filter(met) {
+            let reading = Reading::Complete { project: p.id.clone() };
+            add_as(reading, format!("{} complete", p.name), Some(&p.name));
+        }
+        for p in content().projects.iter().filter(|p| p.repeat.is_some()).filter(met) {
+            let reading = Reading::Completed { project: p.id.clone() };
+            add_as(reading, format!("{} completed", p.name), Some(&p.name));
         }
     }
     // Metaprogramming's readings (293, 452).

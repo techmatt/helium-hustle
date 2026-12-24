@@ -368,6 +368,9 @@ impl Reading {
             Reading::AtlasAsk => "atlas ask".to_string(),
             Reading::AtlasNext { action } => format!("atlas next {action}"),
             Reading::BurstTarget { good } => format!("burst target {good}"),
+            Reading::Researched { research } => format!("{research} researched"),
+            Reading::Complete { project } => format!("{project} complete"),
+            Reading::Completed { project } => format!("{project} completed"),
             Reading::Variable { name } => name.clone(),
         }
     }
@@ -388,6 +391,9 @@ impl SetValue {
 impl Condition {
     pub fn describe(&self) -> String {
         let clause = |c: &Clause| {
+            if let Some(text) = c.yes_no_text(c.reading.describe()) {
+                return text;
+            }
             let v = c.var.clone().unwrap_or_else(|| c.value.to_string());
             let m = c.modulo_var.clone().or_else(|| c.modulo.map(|m| m.to_string()));
             match m {
@@ -697,6 +703,24 @@ impl Clause {
     pub fn new(reading: Reading, cmp: Cmp, value: Fx) -> Clause {
         Clause { reading, cmp, value, modulo: None, var: None, modulo_var: None }
     }
+
+    /// (472) A yes-or-no reading ([`Reading::yes_no`]) that must be so (`= 1`) or not (`= 0`):
+    /// the only two clauses one stands in.
+    pub fn yes_no(reading: Reading, is: bool) -> Clause {
+        Clause::new(reading, Cmp::Eq, if is { Fx::ONE } else { Fx::ZERO })
+    }
+
+    /// (472) A yes-or-no reading's clause as text, `reading` its reading's: the word alone, or
+    /// `not` before it. `None` for any other reading.
+    pub fn yes_no_text(&self, reading: String) -> Option<String> {
+        if !self.reading.yes_no() {
+            return None;
+        }
+        Some(match reading.rsplit_once(' ') {
+            Some((name, word)) if self.value == Fx::ZERO => format!("{name} not {word}"),
+            _ => reading,
+        })
+    }
 }
 
 /// The five comparators, written `<`, `>`, `<=`, `>=` and `=` (293).
@@ -796,6 +820,14 @@ pub enum Reading {
     /// (306) 1 when `good` leads the next speculator burst's draw so far, else 0; nothing
     /// without Threat Forecasting this run.
     BurstTarget { good: String },
+    /// (472, Matt) 1 when a research item is held this run or kept for good
+    /// (`research::owned`), else 0, one not shown yet included. Yes or no ([`Reading::yes_no`]).
+    Researched { research: String },
+    /// (472) 1 when a project has been completed in its scope (`projects::completed`: this
+    /// timeline, or ever for a `forever` one), else 0. Yes or no.
+    Complete { project: String },
+    /// (472) A repeatable project's completions in its scope: the count `fund ... up to N` reads.
+    Completed { project: String },
     /// (328) A program variable's current value (`Run.variables`), opened with variables.
     Variable { name: String },
 }
@@ -815,6 +847,12 @@ impl Reading {
     /// reading opens with Conditional Logic.
     pub fn meta(&self) -> bool {
         matches!(self, Reading::RunNumber | Reading::Timeline)
+    }
+
+    /// (472) Yes or no: its clause is the word alone (`foundation grant complete`) or with `not`,
+    /// never a comparison ([`Clause::yes_no`]), and a `SET` can't take it.
+    pub fn yes_no(&self) -> bool {
+        matches!(self, Reading::Researched { .. } | Reading::Complete { .. })
     }
 
     /// May take `% N` (293): the three counts a program keeps time by.

@@ -34,11 +34,22 @@ The readings as implemented: [rules/programs-readings.md](../rules/programs-read
   funds as now while that axis's rank is below K and is done at K or above (the step, nothing
   else), as `build <building> up to N` is; a day's repeats stop at K. Text, Blocks, the
   instructions panel and programs-fund.md all show it.
+- **Conditions on research and projects (Matt, Dec 23; 472).** `if <research> [not] researched`
+  (held this run or kept for good), `if <project> [not] complete` (this timeline; a `forever`
+  project ever; a repeatable one at least once) and `if <repeatable project> completed <cmp> N`
+  (the count `fund ... up to N` reads, by the project's scope). The first two are plain words, no
+  comparison and no `= 1`, anywhere a condition stands. `completed` on a project built once is an
+  error naming `complete`; N may be a variable. They open with Conditional Logic; an item or project
+  not shown yet reads as not researched or not complete and doesn't lock the line. Names are the
+  shown names. Skipped goals get no new rule, and there is no `if not done` (Matt decided against
+  it). `SET X = <project> completed` works; the yes-or-no two are refused on a `SET` line (amendment
+  #17491). *(defaults, 472)* The lists offer what the research and fund pickers do, and what is done;
+  Research and Projects are the last titles before Variables; an inserted `while` takes the `not` form.
 - **Group titles in the reading list (Matt, Dec 20; 431).** Every surface that lists readings
   shows the same group titles: Blocks' `if` and `while` dropdowns, the instructions panel's
   choices and any Text-mode completion (there is none). A placeholder set for Matt to
   adjust: Resources; Capacity (free processors, free land); Pads; Run (run day, run number);
   Daily rate; Buildings owned; Ideology rank; Tech level; Markets (demand, speculators, burst
   target); Adversaries (countdowns, ATLAS's readings); Calendar (year, years to the arrival,
-  alert level, timeline). *(defaults, 431)* Variables get a title of their own, last; a
+  alert level, timeline); Research; Projects (472). *(defaults, 431)* Variables get a title of their own, last; a
   title whose one entry bears its name (Daily rate) stands as that entry alone.

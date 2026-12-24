@@ -82,11 +82,13 @@ pub fn complete(r: &Rules, g: &GameState, text: &str, line: usize) -> Option<Com
         let all = ways(items(), rest, body, count.is_some());
         let line = |w: &Way| reads(&format!("{}{}", count.unwrap_or(""), w.sample));
         // A whole one already (`buy`, `build solar panel`) goes on only to its `up to `; (463) a
-        // `break` that doesn't read where it stands goes on to `breakpoint`.
+        // `break` that doesn't read where it stands goes on to `breakpoint`; (472) a repeatable
+        // project's `complete` to its `completed`.
         let whole = all.iter().any(|w| norm(&w.full) == rest.trim_end() && (w.full != "break" || line(w)));
+        let counts = |w: &Way| rest.ends_with(" complete") && norm(&w.full).strip_suffix('d') == Some(rest);
         let way = all
             .iter()
-            .filter(|w| starts(&w.full, rest) && (!whole || w.full.ends_with(' ')))
+            .filter(|w| starts(&w.full, rest) && (!whole || w.full.ends_with(' ') || counts(w)))
             .take(TRIES)
             .find(|w| line(w))?;
         shown(way.full.chars().skip(rest.chars().count()).collect())
@@ -148,13 +150,18 @@ fn split_count<'a>(body: &'a str, typed: &'a str) -> (Option<&'a str>, &'a str) 
 fn ways<'a>(items: impl Iterator<Item = &'a Instruction> + Clone, typed: &str, body: &str, counted: bool) -> Vec<Way> {
     let mut out: Vec<Way> = Vec::new();
     let way = |full: &str, sample: &str| Way { full: full.to_string(), sample: sample.to_string() };
-    // The readings a condition can name, from the `if` entry's choices.
-    let readings: Vec<&str> = items
-        .clone()
-        .filter(|i| i.label.starts_with("if "))
-        .flat_map(|i| &i.choices)
-        .filter_map(|c| c.text.strip_prefix("if ")?.split_once(" > ").map(|(reading, _)| reading))
-        .collect();
+    // The readings a condition can name, from the `if` entry's choices, each with what makes a
+    // clause of it: a comparison, or (472) nothing for plain words, with their `not` form too.
+    let mut readings: Vec<(String, &str)> = Vec::new();
+    for c in items.clone().filter(|i| i.label.starts_with("if ")).flat_map(|i| &i.choices) {
+        let Some(clause) = c.text.strip_prefix("if ") else { continue };
+        if let Some((reading, _)) = clause.split_once(" > ") {
+            readings.push((reading.to_string(), " > 0"));
+        } else if let Some((name, word)) = clause.rsplit_once(' ') {
+            readings.push((clause.to_string(), ""));
+            readings.push((format!("{name} not {word}"), ""));
+        }
+    }
     for i in items {
         let head = phrase(&i.label);
         if head.starts_with('#') || (counted && !is_command(&i.text)) {
@@ -181,7 +188,7 @@ fn ways<'a>(items: impl Iterator<Item = &'a Instruction> + Clone, typed: &str, b
                 let lead = &typed[..h.len() + from];
                 let words: Vec<&str> = body.split_whitespace().take(lead.split_whitespace().count()).collect();
                 let kept = words.join(" ");
-                out.extend(readings.iter().map(|x| way(&format!("{lead}{x}"), &format!("{kept} {x} > 0"))));
+                out.extend(readings.iter().map(|(x, tail)| way(&format!("{lead}{x}"), &format!("{kept} {x}{tail}"))));
             }
         }
         // A thing after its verb: from its first letter.
