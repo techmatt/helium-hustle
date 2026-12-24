@@ -99,12 +99,13 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   lane runs `checkpoints make` first. The expert's stored strategies are re-searched only when Matt asks
   ([docs/strategies.md](strategies.md)).
 - **The checkpoint career may stop fitting** when the sim players' play moves (the rebuild
-  fails with "the career does not fit"; 393): `hh-sim checkpoints make --find FIRST..LAST`
-  names a seed that fits, to set in `configs/sim/checkpoints.json` (docs/checkpoints.md,
-  *Regenerating*), then the full run again.
-- **A param** added, removed or re-ranged: `cargo run -q --release -p hh-sim -- params
-  --write` regenerates the `docs/rules/` param tables, before `cargo test-all` (a test checks
-  the tables).
+  fails with "the career does not fit"; 393): `target/debug/hh-sim.exe checkpoints make --find
+  FIRST..LAST` (the test lanes' build, ~20 s a seed; build no other) names a seed that fits, to
+  set in `configs/sim/checkpoints.json` (docs/checkpoints.md, *Regenerating*), then the full run
+  again.
+- **A param** added, removed or re-ranged: `target/debug/hh-sim.exe params --write` (after a
+  `cargo test-fast`) regenerates the `docs/rules/` param tables, before `cargo test-all` (a test
+  checks the tables).
 - **Names outside `content/`:** content ids appear in `configs/sim/`, the sim agents, tests and
   `web/scripts/e2e.mjs`, and program text in write-ups that tests read: `git grep` before
   removing or renaming. A content change re-checks the scenarios tests assert on

@@ -164,6 +164,12 @@ Before `ab` a content arm was a commit farmed whole (each new commit's first far
 it and its bundle, minutes). Times and the profile:
 [394](../experiments/results/394_ab_eval_profiling_and_speed/README.md).
 
+**An audit of every rule against what the game shows** (488): five readers by area, then five
+checkers, cost about $29 of helpers in 7 minutes; over half of what they read, another of them had
+read too. The checkers refuted none of 63 findings, corrected details in 23 and added 10 new ones,
+one of them major. Likely cheaper (not tried): open the built game first and give each reader its
+panels' text, use three readers, and check only the major findings.
+
 **Two builds play apart:** diff their `hh-sim timelines --json` chronicles run by run
 first; it finds the fork in one step (248).
 

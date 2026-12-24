@@ -65,8 +65,8 @@ the clock, hash-map and platform-float bans; never `#[allow]` them.
   changed UI string (also in `web/src/ui`, `docs/ui`, `docs/rulings`), and reread the
   `docs/rules/` file a changed mechanic touches: a diff doesn't show the prose it left stale.
   For a removed or moved mechanic, also grep its prose names ("Stress Tolerance", "Earth Tech's
-  growth cut"), not only its id, across `docs/`, `content/` text and `crates/` comments and
-  param descriptions.
+  growth cut"), not only its id, by the word's stem ("fad" finds fade, faded and fading), across
+  `docs/`, `content/` text and `crates/` comments and param descriptions.
 
 ## Docs rules
 

@@ -51,10 +51,11 @@ day, the player's spec and code (`player_code`), the overrides, the career's act
 ## Regenerating
 
 ```
-cargo run --release -p hh-sim -- checkpoints make
+target/debug/hh-sim.exe checkpoints make
 ```
 
-About 20 seconds (the career to timeline 4); it rewrites every file and the index, and checks each file's actions replay
+The test lanes' build (`cargo test-fast` or `test-all` makes it); a release or `build-fast`
+one takes minutes to build first (5 in 488). About 20 seconds on it (the career to timeline 4); it rewrites every file and the index, and checks each file's actions replay
 to its state. It reports the career's first rank 5 (run and day). It fails (files still
 written) when the career no longer fits: the arc must complete (the main quest moves past
 Act 1) and every named checkpoint must come due. It names any file an earlier career left
