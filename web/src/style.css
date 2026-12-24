@@ -5186,8 +5186,8 @@ button.big.popup-pause {
   box-sizing: border-box;
   padding: 0 3px;
 }
-/* A name wraps to three lines within the node's slot (368; 461: a branch's two names), cut only past that, the whole in its
-   title and the hover card (252); "seen in" stays one line. The time to go wraps freely.
+/* A name wraps to three lines within the node's slot (368; 461: a branch's two names), cut only past that, the whole in
+   the hover card (252); "seen in" stays one line. The time to go wraps freely.
    Lines break only at spaces (Matt via 398: `break-word` cut "Overclocki / ng" at 1280) and
    after a name's own hyphen (458): each word is its own nowrap box, a word wider than the slot ending in an ellipsis. */
 .et-nname {
@@ -5249,12 +5249,9 @@ button.big.popup-pause {
 }
 /* The hover card: the Cortex's tooltip. */
 .et-card {
-  display: none;
-  position: absolute;
-  bottom: calc(100% - 4px);
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 6;
+  display: flex;
+  position: fixed;
+  z-index: 50;
   width: 260px;
   flex-direction: column;
   gap: 3px;
@@ -5267,26 +5264,25 @@ button.big.popup-pause {
   text-align: left;
   pointer-events: none;
 }
-.et-n.side-l:first-child .et-card,
-.et-lines + .et-n .et-card {
-  left: 0;
-  transform: none;
+/* 482: with the cards of what the node opens in it, at the help card's panel width. */
+.et-card:has(.opened-cards) {
+  width: 342px;
 }
-.et-n.side-r .et-card {
-  left: auto;
-  right: 0;
-  transform: none;
-}
-/* The first track's cards open downward, clear of the view's top edge (268: the row scale
-   sits before it). */
-.et-scale + .et-row .et-card {
-  bottom: auto;
-  top: 54px;
-}
-.et-n:hover .et-card,
-.et-n:focus-within .et-card {
+.opened-cards {
   display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
 }
+.opened-card {
+  overflow: hidden;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  line-height: 1.35;
+}
+.opened-card .effects { display: flex; flex-direction: column; gap: 1px; }
 .et-card-kind {
   font-size: 11px;
 }

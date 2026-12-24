@@ -23,6 +23,7 @@ import { besideList } from './helpPlace';
 import { name, panelText } from './common';
 import { rowsFor, type Row } from './instructionRows';
 import { PartCard, TextCard, TrackCards } from './earthTechCards';
+import { InHoverCard } from './effectLines';
 
 /** Re-ask the engine at most this often as the game plays (what is revealed changes). */
 const REFRESH_MS = 1000;
@@ -169,7 +170,7 @@ function Beside({ v, row, top, bottom, list }: { v: View; row: Row; top: number;
       <p class="ins-hint small" data-testid="instruction-hint">
         Insert below the cursor: <code>{row.text.trim()}</code>
       </p>
-      {body}
+      <InHoverCard.Provider value={true}>{body}</InHoverCard.Provider>
     </div>
   );
 }

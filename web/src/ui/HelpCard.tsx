@@ -14,7 +14,7 @@
 
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import type { HelpItem, View } from '../engine';
+import type { HelpItem, Opened, View } from '../engine';
 import { Card as BuildingCard } from './Buildings';
 import { buildingArt } from './cardArt';
 import { CommandFlows } from './Commands';
@@ -22,6 +22,7 @@ import { name, navShown } from './common';
 import { Project } from './Projects';
 import { ResearchCard } from './Research';
 import { PartCard, TrackCards } from './earthTechCards';
+import { InHoverCard } from './effectLines';
 import { lineText } from './ProgramLogic';
 import { helpText, termHelp } from './helpText';
 import { placeCard } from './helpPlace';
@@ -132,7 +133,7 @@ function TermCard({ id }: { id: string }) {
 
 /** A command's card (344, `commandHelp`): its name in the card's title, the line's status,
  * then its costs and gains as the Commands panel's card draws them (`CommandFlows`). */
-function CommandCard({ v, id, count, note, locked }: { v: View; id: string; count: number; note: string | undefined; locked: string | undefined }) {
+function CommandCard({ v, id, count, note, locked }: { v: View; id: string; count: number; note?: string; locked?: string }) {
   const c = v.commands.find((x) => x.id === id);
   if (!c) return <TipCard text={note ?? id} />;
   return (
@@ -159,7 +160,7 @@ function LockedLine({ locked }: { locked: string | undefined }) {
  * row names, read-only (no buying or funding), then the row's Locked line. 424: a Focus
  * line's tracks' cards (every track it names) and a Pick line's part's card, the text cards
  * the All instructions list shows for them. */
-function ThingCard({ v, kind, id, note, locked }: { v: View; kind: string; id: string; note: string | undefined; locked: string | undefined }) {
+function ThingCard({ v, kind, id, note, locked }: { v: View; kind: string; id: string; note?: string; locked?: string }) {
   const none = new Set<string>();
   let card: ComponentChildren = null;
   if (kind === 'building') {
@@ -197,6 +198,20 @@ function ThingCard({ v, kind, id, note, locked }: { v: View; kind: string; id: s
           <LockedLine locked={locked} />
         </div>
       )}
+    </div>
+  );
+}
+
+/** (482) The own cards of the things a hovered card opens (an Earth Tech node's), stacked, each
+ * as hovering its name elsewhere shows it. Drawn inside a hover card only. */
+export function OpenedCards({ v, things }: { v: View; things: Opened[] }) {
+  return (
+    <div class="opened-cards" data-testid="opened-cards">
+      {things.map((o) => (
+        <div class="opened-card" key={`${o.kind}:${o.id}`} data-opened={`${o.kind}:${o.id}`}>
+          {o.kind === 'command' ? <CommandCard v={v} id={o.id} count={1} /> : <ThingCard v={v} kind={o.kind} id={o.id} />}
+        </div>
+      ))}
     </div>
   );
 }
@@ -297,6 +312,7 @@ export function helpPointAt(t: HTMLElement | null) {
 /** The one card layer, at the app's root. */
 export function HelpLayer({ v }: { v: View }) {
   const [target, setTarget] = useState<HTMLElement | null>(null);
+  const [, redraw] = useState(0);
   const shown = useRef<HTMLElement | null>(null);
   const timer = useRef<number | undefined>(undefined);
   /** The target whose open timer runs (none shown yet). */
@@ -345,9 +361,15 @@ export function HelpLayer({ v }: { v: View }) {
     };
     const hide = () => show(null);
     // Only a scroll that moves the target closes its card (a feed scrolling elsewhere doesn't).
+    // A keyboard-focused target still in sight keeps it, placed again: Tab scrolls the thing it
+    // reaches into view (482: that closed the card the focus had just opened).
     const scroll = (e: Event) => {
       const t = shown.current;
-      if (t && (e.target === document || (e.target instanceof Node && e.target.contains(t)))) show(null);
+      if (!t || !(e.target === document || (e.target instanceof Node && e.target.contains(t)))) return;
+      const r = t.getBoundingClientRect();
+      const box = e.target instanceof Element ? e.target.getBoundingClientRect() : { top: 0, bottom: window.innerHeight };
+      if (t === document.activeElement && t.matches(':focus-visible') && r.bottom > box.top && r.top < box.bottom) redraw((n) => n + 1);
+      else show(null);
     };
     // Escape closes it; Enter or space acts on the focused thing (a row opening its
     // breakdown under it), so the card makes way. Caught in the capture phase: a row's own
@@ -406,7 +428,9 @@ export function HelpLayer({ v }: { v: View }) {
   if (!live || !target) return null;
   return (
     <div ref={card} id="help-card" class="help-card" role="tooltip" data-testid="help-card" style={{ visibility: 'hidden', left: '0px', top: '0px' }}>
-      <Body v={v} t={target} />
+      <InHoverCard.Provider value={true}>
+        <Body v={v} t={target} />
+      </InHoverCard.Provider>
     </div>
   );
 }

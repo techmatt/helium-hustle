@@ -3,12 +3,45 @@
 // (its target, its items' icons, numbers and labels) from content's effect data; this only
 // formats the numbers, so a number changed in content changes everywhere.
 
-import { Fragment } from 'preact';
+import { createContext, Fragment, type ComponentChildren } from 'preact';
+import { useContext } from 'preact/hooks';
 import type { EffectGroup, EffectItem, Fx, View } from '../engine';
 import { num } from '../format';
 import { mathText, ResChip } from './common';
-import { tip } from './helpText';
+import { openedHelp, tip } from './helpText';
 import { sentenceTone } from './effectTone';
+
+/** (482) True inside a hover card, which can't be hovered into: the names of the things a card
+ * opens stay plain text there. */
+export const InHoverCard = createContext(false);
+
+/** (482) The name of a thing the card opens: hovering or focusing it shows that thing's card. */
+function OpensName({ i }: { i: EffectItem }) {
+  if (useContext(InHoverCard) || !i.opens) return <>{i.label}</>;
+  return (
+    <span class="help-term" tabIndex={0} data-opens={`${i.opens.kind}:${i.opens.id}`} {...openedHelp(i.opens)}>
+      {i.label}
+    </span>
+  );
+}
+
+/** (482) A group's sentence with each opened thing's name in it an `OpensName`, in order. */
+function Sentence({ g }: { g: EffectGroup }) {
+  const out: ComponentChildren[] = [];
+  let rest = g.sentence ?? '';
+  for (const i of g.items) {
+    const at = i.opens ? rest.indexOf(i.label) : -1;
+    if (at < 0) continue;
+    out.push(rest.slice(0, at), <OpensName key={i.opens!.id} i={i} />);
+    rest = rest.slice(at + i.label.length);
+  }
+  return (
+    <>
+      {out}
+      {rest}
+    </>
+  );
+}
 
 /** A signed display number: "+50", "−0.4" (the cards' minus sign). */
 function signed(x: number, digits: number): string {
@@ -78,7 +111,7 @@ export function EffectGroups({
           // A merged group's sentences mixing a gain and a cost (AI Consciousness Act's
           // Introspect: boredom relieved, more Circuit Boards) take neither tone (341).
           <div class={`effect-group effect-sentence ${sentenceTone(g)}`} key={`${g.target}|${g.when ?? ''}`} data-effect-target={g.target} data-effect-sentence={g.sentence}>
-            {g.items.find((i) => i.icon)?.icon && <ResChip v={v} id={g.items.find((i) => i.icon)!.icon!} />} {g.sentence}
+            {g.items.find((i) => i.icon)?.icon && <ResChip v={v} id={g.items.find((i) => i.icon)!.icon!} />} <Sentence g={g} />
           </div>
         ) : (
         <div class="effect-group" key={`${g.target}|${g.when ?? ''}`} data-effect-target={g.target}>
@@ -96,7 +129,7 @@ export function EffectGroups({
             return (
               <Fragment key={k}>
                 <div class={`flow effect-item ${tone}${how ? ' modified' : ''}`} {...tip(how ?? i.hover)} data-effect-item={itemText(i)}>
-                  {i.icon && <ResChip v={v} id={i.icon} />} {itemText(i, pctDigits)}
+                  {i.icon && <ResChip v={v} id={i.icon} />} {i.opens ? <OpensName i={i} /> : itemText(i, pctDigits)}
                   {how && (
                     <span class="mod-mark" aria-label="modified">
                       ▲

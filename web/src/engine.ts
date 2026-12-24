@@ -100,6 +100,14 @@ export interface EffectItem {
   /** What the number comes to now, as a sentence, for its hover (462: an Abstract Theorems
    * tier's yearly escalation); absent elsewhere. */
   hover?: string;
+  /** (482) The thing an "Opens ..." item names, whose own card shows for it; absent elsewhere. */
+  opens?: Opened;
+}
+
+/** (482) A thing a card opens: its kind and its id in the view's list of that kind. */
+export interface Opened {
+  kind: 'building' | 'command' | 'research' | 'project';
+  id: string;
 }
 
 /** One target and what changes on it (hh-core `view::effects::EffectGroup`, 289): "Fabricator

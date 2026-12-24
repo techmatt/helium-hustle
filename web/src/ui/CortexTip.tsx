@@ -2,7 +2,7 @@
 // next retirement does to it, and what a click does or why it is refused.
 
 import { store } from '../store';
-import { EffectGroups } from './effectLines';
+import { EffectGroups, InHoverCard } from './effectLines';
 import { Diamond } from './icons';
 import { GLOW, axGlow, color, live, rank, sectorOf, type Node, type State } from './cortexTree';
 
@@ -109,7 +109,9 @@ export function Tip({ n, part, st, tpFree, refusal }: { n: Node; part: number | 
       )}
       {/* What one rank does, as effect lines (289): the engine's, the cards' style. */}
       <div class="cx-tip-text">
-        <EffectGroups v={store.view} groups={pp ? pp.lines : n.lines} />
+        <InHoverCard.Provider value={true}>
+          <EffectGroups v={store.view} groups={pp ? pp.lines : n.lines} />
+        </InHoverCard.Provider>
       </div>
       <div class="cx-tip-cost">Cost: {cost}</div>
       {pendLine && (

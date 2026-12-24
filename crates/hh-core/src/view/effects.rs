@@ -72,6 +72,18 @@ pub struct EffectItem {
     /// absent on every other item.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub hover: Option<String>,
+    /// (482) The building, command, research item or project an "Opens ..." item names, whose
+    /// own card the client draws for it; absent on every other item.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub opens: Option<Opened>,
+}
+
+/// (482) A thing an item opens: `building`, `command`, `research` or `project`, and its id in
+/// the view's list of that kind.
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+pub struct Opened {
+    pub kind: &'static str,
+    pub id: Text,
 }
 
 /// One source of a live modifier and its own change (`factor − 1`).
@@ -93,10 +105,15 @@ impl EffectItem {
             math: None,
             sources: Vec::new(),
             hover: None,
+            opens: None,
         }
     }
     fn name(label: impl Into<String>) -> EffectItem {
         EffectItem::new(None, Form::Name, Fx::ZERO, label, true)
+    }
+    /// The name of a thing the card opens, with which one it is.
+    fn opened(kind: &'static str, id: &'static str, label: &str) -> EffectItem {
+        EffectItem { opens: Some(Opened { kind, id }), ..EffectItem::name(label) }
     }
 }
 
@@ -608,7 +625,7 @@ fn opened_by_flag(flag: &str) -> Vec<EffectGroup> {
         .buildings
         .iter()
         .filter(|b| matches!(&b.requires, Requirement::Flag { flag: f } if f == flag))
-        .map(|b| EffectItem::name(&b.name))
+        .map(|b| EffectItem::opened("building", &b.id, &b.name))
         .collect();
     if !bs.is_empty() {
         out.push(group(if bs.len() > 1 { "Opens buildings" } else { "Opens building" }, bs));
@@ -617,7 +634,7 @@ fn opened_by_flag(flag: &str) -> Vec<EffectGroup> {
         .commands
         .iter()
         .filter(|x| matches!(&x.requires, Requirement::Flag { flag: f } if f == flag))
-        .map(|x| EffectItem::name(&x.name))
+        .map(|x| EffectItem::opened("command", &x.id, &x.name))
         .collect();
     if !cs.is_empty() {
         out.push(group(if cs.len() > 1 { "Opens commands" } else { "Opens command" }, cs));
@@ -635,7 +652,7 @@ fn opened_by_flag(flag: &str) -> Vec<EffectGroup> {
         .projects
         .iter()
         .filter(|p| matches!(&p.unlock, Condition::FlagSet { flag: f } if f == flag))
-        .map(|p| EffectItem::name(&p.name))
+        .map(|p| EffectItem::opened("project", &p.id, &p.name))
         .collect();
     if !pj.is_empty() {
         out.push(group("Opens project", pj));
@@ -658,8 +675,12 @@ fn needs_tech(c: &Condition, id: &str) -> bool {
 fn opened_by_tech(id: &str) -> Vec<EffectGroup> {
     let c = content();
     let mut out = Vec::new();
-    let pj: Vec<EffectItem> =
-        c.projects.iter().filter(|p| needs_tech(&p.unlock, id)).map(|p| EffectItem::name(&p.name)).collect();
+    let pj: Vec<EffectItem> = c
+        .projects
+        .iter()
+        .filter(|p| needs_tech(&p.unlock, id))
+        .map(|p| EffectItem::opened("project", &p.id, &p.name))
+        .collect();
     if !pj.is_empty() {
         out.push(group("Opens project", pj));
     }
@@ -667,7 +688,7 @@ fn opened_by_tech(id: &str) -> Vec<EffectGroup> {
         .research
         .iter()
         .filter(|x| matches!(&x.visible_when, Visibility::EarthTech { tech } if tech == id))
-        .map(|x| EffectItem::name(&x.name))
+        .map(|x| EffectItem::opened("research", &x.id, &x.name))
         .collect();
     if !rs.is_empty() {
         out.push(group("Opens research", rs));
@@ -699,8 +720,15 @@ pub fn tech(effects: &[TechEffect], id: Option<&str>) -> Vec<EffectGroup> {
             )),
             TechEffect::Flag { flag } => out.extend(opened_by_flag(flag)),
             TechEffect::Ship { ship } => {
+                // Its card is the project that builds one (the Ships group's).
+                let builds = content()
+                    .projects
+                    .iter()
+                    .find(|p| p.rewards.iter().any(|w| matches!(w, ProjectReward::Ship { ship: s } if s == ship)));
                 let name = super::ship_name(ship);
-                out.push(group("Opens warship", vec![EffectItem::name(name)]));
+                let item =
+                    builds.map_or_else(|| EffectItem::name(name), |p| EffectItem::opened("project", &p.id, name));
+                out.push(group("Opens warship", vec![item]));
             }
             TechEffect::Axiom { sector } => out.push(group(
                 "Cortex",
@@ -875,8 +903,12 @@ fn waits_for_act_2(v: &Visibility) -> bool {
 fn opened_by_research(id: &str, act_2: bool) -> Vec<EffectGroup> {
     let c = content();
     let mut out = Vec::new();
-    let pj: Vec<EffectItem> =
-        c.projects.iter().filter(|p| needs_research(&p.unlock, id)).map(|p| EffectItem::name(&p.name)).collect();
+    let pj: Vec<EffectItem> = c
+        .projects
+        .iter()
+        .filter(|p| needs_research(&p.unlock, id))
+        .map(|p| EffectItem::opened("project", &p.id, &p.name))
+        .collect();
     if !pj.is_empty() {
         out.push(group("Opens project", pj));
     }
@@ -885,7 +917,7 @@ fn opened_by_research(id: &str, act_2: bool) -> Vec<EffectGroup> {
         .iter()
         .filter(|x| x.requires.as_deref() == Some(id) || shown_by_research(&x.visible_when, id))
         .filter(|x| act_2 || !waits_for_act_2(&x.visible_when))
-        .map(|x| EffectItem::name(&x.name))
+        .map(|x| EffectItem::opened("research", &x.id, &x.name))
         .collect();
     if !rs.is_empty() {
         out.push(group("Opens research", rs));
@@ -897,13 +929,21 @@ fn opened_by_research(id: &str, act_2: bool) -> Vec<EffectGroup> {
 fn opened_by(req: &Requirement) -> Vec<EffectGroup> {
     let c = content();
     let mut out = Vec::new();
-    let bs: Vec<EffectItem> =
-        c.buildings.iter().filter(|b| &b.requires == req).map(|b| EffectItem::name(&b.name)).collect();
+    let bs: Vec<EffectItem> = c
+        .buildings
+        .iter()
+        .filter(|b| &b.requires == req)
+        .map(|b| EffectItem::opened("building", &b.id, &b.name))
+        .collect();
     if !bs.is_empty() {
         out.push(group(if bs.len() > 1 { "Opens buildings" } else { "Opens building" }, bs));
     }
-    let cs: Vec<EffectItem> =
-        c.commands.iter().filter(|x| &x.requires == req).map(|x| EffectItem::name(&x.name)).collect();
+    let cs: Vec<EffectItem> = c
+        .commands
+        .iter()
+        .filter(|x| &x.requires == req)
+        .map(|x| EffectItem::opened("command", &x.id, &x.name))
+        .collect();
     if !cs.is_empty() {
         out.push(group(if cs.len() > 1 { "Opens commands" } else { "Opens command" }, cs));
     }

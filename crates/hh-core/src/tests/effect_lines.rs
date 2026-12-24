@@ -106,6 +106,57 @@ fn the_cards_matt_named_read_as_ruled() {
     assert_eq!((math.base, math.factors.len()), (f("-0.5"), 1));
 }
 
+/// 482: every "Opens building / command / research / project / warship" item says which row it
+/// names, so the client can draw that thing's own card.
+#[test]
+fn every_opened_thing_is_named_by_kind_and_id() {
+    use crate::view::effects;
+    let c = content();
+    let mut groups: Vec<EffectGroup> = Vec::new();
+    for t in &c.earth_tech {
+        groups.extend(effects::tech(&t.effects, Some(&t.id)));
+        t.parts.iter().flatten().for_each(|p| groups.extend(effects::tech(&p.effects, Some(&p.id))));
+    }
+    c.research.iter().for_each(|x| groups.extend(effects::research(x)));
+    c.projects.iter().for_each(|x| groups.extend(effects::project(x)));
+    let g = super::revealed(&rules(), 3);
+    rules().view(&g).buildings.iter().for_each(|b| groups.extend(b.effects.iter().cloned()));
+    let mut seen = 0;
+    for g in &groups {
+        let kind = match g.target.as_str() {
+            "Opens building" | "Opens buildings" => "building",
+            "Opens command" | "Opens commands" => "command",
+            "Opens research" => "research",
+            "Opens project" | "Opens warship" => "project",
+            _ => {
+                assert!(g.items.iter().all(|i| i.opens.is_none()), "{}", g.target);
+                continue;
+            }
+        };
+        for i in &g.items {
+            let o = i.opens.as_ref().unwrap_or_else(|| panic!("{}: {} names no row", g.target, i.label));
+            assert_eq!(o.kind, kind, "{}", i.label);
+            let name = match kind {
+                "building" => c.building(o.id).map(|x| &x.name),
+                "command" => c.command(o.id).map(|x| &x.name),
+                "research" => c.research_item(o.id).map(|x| &x.name),
+                _ => c.project(o.id).map(|x| &x.name),
+            };
+            assert!(name.is_some_and(|n| n.contains(&i.label)), "{}: {}", i.label, o.id);
+            seen += 1;
+        }
+    }
+    assert!(seen > 40, "{seen}");
+    let ids = |id: &str| -> Vec<&str> {
+        let t = c.earth_tech(id).unwrap();
+        let gs = effects::tech(&t.effects, Some(&t.id));
+        gs.into_iter().flat_map(|g| g.items).filter_map(|i| i.opens).map(|o| o.id).collect()
+    };
+    assert_eq!(ids("rapid_cycling_tech"), ["rapid_cycling"]);
+    assert_eq!(ids("overclocking"), ["overclock_mining", "overclock_factories", "overclock_boost"]);
+    assert_eq!(ids("tender_yards"), ["ship_tender"]);
+}
+
 /// The target's own card shows its total with every upgrade in, its sources on hover: Dream's
 /// relief with the Gardens counted.
 #[test]

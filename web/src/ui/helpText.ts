@@ -2,7 +2,7 @@
 // `term_help.<id>` rows (349: the nav tiles have no card), and the attributes that give an element its card.
 // Kept apart from common.tsx so icons.tsx can read it without an import cycle.
 
-import { engine } from '../engine';
+import { engine, type Opened } from '../engine';
 import type { PanelTextRow } from '../panelText';
 
 let rows: Map<string, string> | null = null;
@@ -44,6 +44,11 @@ export function thingHelp(kind: ThingKind, id: string, note?: string | null, loc
     ...(note ? { 'data-help-note': note } : {}),
     ...(locked ? { 'data-help-locked': locked } : {}),
   };
+}
+
+/** (482) The card of a thing another card opens: that thing's own, as its panel draws it. */
+export function openedHelp(o: Opened): HelpAttrs {
+  return o.kind === 'command' ? commandHelp(o.id) : thingHelp(o.kind, o.id);
 }
 
 /** (401) A locked line's hover card line (after "Locked: "): what the thing it names waits on

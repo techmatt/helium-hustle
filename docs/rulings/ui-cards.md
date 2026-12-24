@@ -102,6 +102,18 @@ Split from [ui.md](ui.md) in 289. The rest of the UI rulings are there.
   shipments"), not its title; the first condition that fails ("requires a Research Lab").
   No hovers on other rows (Load, Assign, If/While); 424: a Focus or Pick row hovers to its
   tracks' or part's text card ([programs-panels.md](programs-panels.md), *General hovers*).
+- **What a card opens shows its own card (Matt, Dec 23; 482).** Wherever the game says something
+  opens a building, command, research item or project, the player can see that thing's normal
+  card, read-only; one shared component, no new designs. An Earth Tech node's hover draws the
+  cards in place of its "Opens ..." lines ([ui/earth-tech.md](../ui/earth-tech.md), *Hover
+  card*). On other cards (research, buildings, projects, the project-done and
+  upgrade-reached popups) the name in an
+  "Opens ..." line is dotted, and hovering or focusing it shows the card (the engine's
+  `EffectItem.opens` says which). Inside a hover card names stay plain text: it can't be hovered
+  into. *Defaults (482, staging questions unanswered):* any name the game already prints shows
+  its card, before its panel lists it too (a ship class's before Earth's Armada), and what it
+  withholds ("??" nodes, Act 2 research in Act 1) stays withheld; a "Pick one" with no part
+  hovered, focused or picked keeps its short lines.
 - **Number hovers share the card (302).** The hovers that explain a number (base, a line per
   modifier with its source, the result; prices; rates) and other descriptive hovers open in
   the same card, their content unchanged, buttons' hovers included (disabled ones too); a

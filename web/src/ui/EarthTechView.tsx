@@ -7,13 +7,14 @@
 // Cortex's, not imported. Every number is the engine's (`View.earth_tech`); the funnel, a
 // track's tick and a pick are engine actions. The `earth_lab` nav tile opens it as a takeover.
 
-import { useEffect, useRef, useState } from 'preact/hooks';
-import type { EarthTechTrackView, EarthTechUpgradeView, EarthTechView as ETView, View } from '../engine';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import type { EarthTechTrackView, EarthTechUpgradeView, EarthTechView as ETView, EffectGroup, View } from '../engine';
 import { andList, calendarDateText, capitalize, mult, num, numDown, sharePercent as pct, small } from '../format';
 import { act, store, type Store } from '../store';
 import { PanelLine, Section, navShown } from './common';
-import { EffectGroups, groupText } from './effectLines';
-import { Term } from './HelpCard';
+import { EffectGroups, InHoverCard } from './effectLines';
+import { OpenedCards, Term } from './HelpCard';
+import { placeCard } from './helpPlace';
 import {
   dayTotals,
   etaDays,
@@ -76,7 +77,7 @@ const emblem = (key: string, size: number) => (
 
 const color = (id: string) => `var(--et-${id})`;
 
-type Popup = { key: number; name: string; text: string; track: string };
+type Popup = { key: number; name: string; text: string; effects: EffectGroup[]; track: string };
 
 /** How long an upgrade's popup stays, in ms. */
 const POPUP_MS = 6000;
@@ -84,10 +85,16 @@ const POPUP_MS = 6000;
 /** The calendar the view dates things on. */
 type Cal = { start: number; perYear: number };
 
+/** The node whose card shows (hovered or focused; one at a time), its part under the pointer,
+ * and its element, which the card is placed beside. */
+type Open = { id: string; part: number | null; el: HTMLElement };
+type SetOpen = (f: (o: Open | null) => Open | null) => void;
+
 function EarthTechView({ s }: { s: Store }) {
   const v = s.view;
   const et = v.earth_tech;
   const [popup, setPopup] = useState<Popup | null>(null);
+  const [open, setOpen] = useState<Open | null>(null);
   // Upgrades reached at the last render: one reached since pops up (a new view starts afresh).
   const reached = useRef<Set<string> | null>(null);
   useEffect(() => {
@@ -98,10 +105,13 @@ function EarthTechView({ s }: { s: Store }) {
     const fresh = newlyReached(reached.current, et);
     reached.current = reachedIds(et);
     const last = fresh[fresh.length - 1];
-    // A plain row's popup says what it does: its effect lines in words, then its prose (289
-    // cut the prose to what the lines can't say; 292).
-    const says = (u: EarthTechUpgradeView) => [u.effects.map(groupText).join('; '), u.description].filter(Boolean).join('. ');
-    if (last) setPopup({ key: Date.now(), name: last.u.name, text: last.u.parts.length ? 'Pick one: ' + last.u.parts.map((p) => p.name).join(' or ') : says(last.u), track: last.t.name });
+    // A plain row's popup says what it does: its effect lines (482: drawn as a card's, so the
+    // names of what it opens hover to their cards), then its prose (292).
+    if (last) {
+      const pick = last.u.parts.length > 0;
+      const text = pick ? 'Pick one: ' + last.u.parts.map((p) => p.name).join(' or ') : last.u.description;
+      setPopup({ key: Date.now(), name: last.u.name, text, effects: pick ? [] : last.u.effects, track: last.t.name });
+    }
   }, [et]);
   useEffect(() => {
     if (!popup) return;
@@ -131,9 +141,10 @@ function EarthTechView({ s }: { s: Store }) {
       <div class="et-rows">
         <Scale et={et} />
         {tracks.map((t) => (
-          <TrackRow key={t.id} t={t} slots={slots} cal={cal} reveal={reveal} />
+          <TrackRow key={t.id} t={t} slots={slots} cal={cal} reveal={reveal} open={open} setOpen={setOpen} />
         ))}
       </div>
+      {open && <NodeCard tracks={tracks} open={open} cal={cal} reveal={reveal} />}
       <Breakdown tracks={tracks} />
       {popup && (
         <div class="et-popup card" role="status" data-testid="et-popup" key={popup.key}>
@@ -144,7 +155,8 @@ function EarthTechView({ s }: { s: Store }) {
             </button>
           </div>
           <h3>{popup.name}</h3>
-          <p class="muted small">{popup.text}</p>
+          <EffectGroups v={v} groups={popup.effects} />
+          {popup.text && <p class="muted small">{popup.text}</p>}
         </div>
       )}
     </div>
@@ -319,7 +331,7 @@ function Header({ v, et, tracks }: { v: View; et: ETView; tracks: EarthTechTrack
   );
 }
 
-function TrackRow({ t, slots, cal, reveal }: { t: EarthTechTrackView; slots: number; cal: Cal; reveal: boolean }) {
+function TrackRow({ t, slots, cal, reveal, open, setOpen }: { t: EarthTechTrackView; slots: number; cal: Cal; reveal: boolean; open: Open | null; setOpen: SetOpen }) {
   const next = nextUpgrade(t);
   const toGo = toGoText(t, cal.perYear);
   const pts = n(t.points);
@@ -394,11 +406,11 @@ function TrackRow({ t, slots, cal, reveal }: { t: EarthTechTrackView; slots: num
               t={t}
               u={u}
               left={`${x(u.row)}%`}
-              side={i < slots / 2 ? 'l' : 'r'}
               isNext={u === next}
               toGo={u === next ? toGo : null}
-              cal={cal}
               reveal={reveal}
+              part={open?.id === u.id ? open.part : null}
+              setOpen={setOpen}
             />
           ) : (
             <EmptySlot key={`empty-${i + 1}`} row={i + 1} left={`${x(i + 1)}%`} />
@@ -488,29 +500,37 @@ const words = (name: string) =>
 
 type NodeState = 'reached' | 'waiting' | 'next' | 'seen' | 'unknown' | 'locked';
 
+const stateOf = (t: EarthTechTrackView, u: EarthTechUpgradeView, isNext: boolean): NodeState =>
+  t.locked ? 'locked' : u.waiting ? 'waiting' : u.reached ? 'reached' : isNext ? 'next' : upgradeLabel(u).unknown ? 'unknown' : 'seen';
+
 function Node({
   t,
   u,
   left,
-  side,
   isNext,
   toGo,
-  cal,
   reveal,
+  part,
+  setOpen,
 }: {
   t: EarthTechTrackView;
   u: EarthTechUpgradeView;
   left: string;
-  side: 'l' | 'r';
   isNext: boolean;
   toGo: string | null;
-  cal: Cal;
   reveal: boolean;
+  part: number | null;
+  setOpen: SetOpen;
 }) {
-  const [part, setPart] = useState<number | null>(null);
+  const el = useRef<HTMLDivElement>(null);
+  // No part: only this node's card changes (a blur here can follow another node's hover).
+  const setPart = (p: number | null) => setOpen((o) => (p === null ? (o?.id === u.id ? { ...o, part: null } : o) : el.current && { id: u.id, part: p, el: el.current }));
+  // Entered by the pointer or the keyboard: a part already under it stays.
+  const enter = () => setOpen((o) => (o?.id === u.id ? o : el.current && { id: u.id, part: null, el: el.current }));
+  const leave = () => setOpen((o) => (o?.id === u.id ? null : o));
   const lab = upgradeLabel(u);
   const branch = u.parts.length > 0;
-  const st: NodeState = t.locked ? 'locked' : u.waiting ? 'waiting' : u.reached ? 'reached' : isNext ? 'next' : lab.unknown ? 'unknown' : 'seen';
+  const st = stateOf(t, u, isNext);
   // Cheats' reveal (289): a "??" node shows its name, parts and text as a player sees them once
   // known, unmarked (Matt, Dec 14).
   const known = !lab.unknown || reveal;
@@ -521,19 +541,25 @@ function Node({
   };
   return (
     <div
-      class={`et-n et-${st}${branch ? ' et-branch' : ''}${u.capstone ? ' et-capstone' : ''}${u.waiting ? ' et-click' : ''} side-${side}`}
+      ref={el}
+      class={`et-n et-${st}${branch ? ' et-branch' : ''}${u.capstone ? ' et-capstone' : ''}${u.waiting ? ' et-click' : ''}`}
       style={{ left }}
       data-node={u.id}
       data-state={st}
       data-pick={picked >= 0 ? u.parts[picked].id : ''}
-      onMouseLeave={() => setPart(null)}
+      onMouseEnter={enter}
+      onMouseLeave={leave}
+      // Keyboard focus only, as the help cards: a click leaves the focus here, and the window
+      // coming back would open the card again.
+      onFocusIn={(e: FocusEvent) => (e.target as Element).matches(':focus-visible') && enter()}
+      onFocusOut={(e: FocusEvent) => !el.current?.contains(e.relatedTarget as globalThis.Node | null) && leave()}
     >
       {/* Matt, Dec 15 (374, parked P1): only while the choice waits to be made. */}
       {u.waiting && <span class="et-pick-one">Pick one</span>}
       {u.capstone && <span class="et-pick-one et-capstone-tag">Capstone</span>}
       <Socket t={t} u={u} st={st} known={known} picked={picked} hover={part} onPart={setPart} onPick={pick} />
       <span class="et-nlabel">
-        <span class="et-nname" {...tip(shownName)}>
+        <span class="et-nname">
           {SHORT_NAMES[shownName] ? (
             <>
               <span class="et-long">{words(shownName)}</span>
@@ -543,14 +569,13 @@ function Node({
             words(shownName)
           )}
         </span>
-        {lab.seen && <span class="et-seen-in" {...tip(`seen in timeline ${u.seen_in}`)}>seen in timeline {u.seen_in}</span>}
+        {lab.seen && <span class="et-seen-in">seen in timeline {u.seen_in}</span>}
         {toGo && (
           <span class="et-togo" data-testid="et-togo">
             {toGo}
           </span>
         )}
       </span>
-      <Card t={t} u={u} st={st} known={known} picked={picked} part={part} cal={cal} />
     </div>
   );
 }
@@ -598,9 +623,9 @@ function Socket({
               class={`et-part${taken ? ' taken' : picked >= 0 ? ' other' : ''}${hover === p ? ' hov' : ''}`}
               data-part={pp.id}
               transform={`translate(${p === 0 ? -1.6 : 1.6} 0)`}
-              role={st === 'waiting' ? 'button' : undefined}
-              tabIndex={st === 'waiting' ? 0 : undefined}
-              aria-label={st === 'waiting' ? `Pick ${pp.name}${pp.description ? `: ${pp.description}` : ''}` : undefined}
+              role={st === 'waiting' ? 'button' : 'img'}
+              tabindex={0}
+              aria-label={st === 'waiting' ? `Pick ${pp.name}${pp.description ? `: ${pp.description}` : ''}` : known ? pp.name : '??'}
               onMouseEnter={() => onPart(p)}
               onFocus={() => onPart(p)}
               // Keyboard focus only (292): a hovered part left behind by focus outlived it.
@@ -649,14 +674,72 @@ function Socket({
       height="52"
       style={{ color: color(t.id) }}
       role="img"
-      // A waiting branch's parts take the focus; every other socket takes it whole (its card).
-      tabIndex={u.waiting ? undefined : 0}
+      // A branch's parts take the focus, each with its own card; every other socket takes it
+      // whole. Lowercase (482): on an SVG element Preact writes `tabIndex` as it is, which no
+      // browser reads, so Tab passed the nodes by.
+      tabindex={u.parts.length ? undefined : 0}
       aria-label={`${u.parts.length ? 'Pick one' : 'Upgrade'} at ${num(u.threshold)}: ${known ? u.name : '??'}`}
       onMouseEnter={() => !u.parts.length && onPart(null)}
     >
       {glow && <circle class="et-halo" r="29" style={{ fill: `url(#et-glow-${t.id})` }} />}
       {body}
     </svg>
+  );
+}
+
+/** The open node's card beside it (below where it fits, never over it), kept inside the window:
+ * drawn once at the view's root, so the scrolling takeover can't clip it (482). */
+function NodeCard({ tracks, open, cal, reveal }: { tracks: EarthTechTrackView[]; open: Open; cal: Cal; reveal: boolean }) {
+  const card = useRef<HTMLDivElement>(null);
+  const place = () => {
+    const c = card.current;
+    if (!c || !open.el.isConnected) return;
+    c.style.left = '0px';
+    c.style.top = '0px';
+    const p = placeCard(open.el.getBoundingClientRect(), c.offsetWidth, c.offsetHeight, window.innerWidth, window.innerHeight);
+    c.style.left = `${Math.round(p.left)}px`;
+    c.style.top = `${Math.round(p.top)}px`;
+    c.style.visibility = 'visible';
+  };
+  // After each draw: its size changes with its cards, and the node can move.
+  useLayoutEffect(place);
+  useEffect(() => {
+    window.addEventListener('scroll', place, true);
+    window.addEventListener('resize', place);
+    return () => {
+      window.removeEventListener('scroll', place, true);
+      window.removeEventListener('resize', place);
+    };
+  }, [open.el]);
+  const t = tracks.find((x) => x.upgrades.some((u) => u.id === open.id));
+  const u = t?.upgrades.find((x) => x.id === open.id);
+  if (!t || !u) return null;
+  return (
+    <div ref={card} class="et-card" role="tooltip" data-testid="et-card" data-card={u.id} style={{ visibility: 'hidden', left: '0px', top: '0px' }}>
+      <InHoverCard.Provider value={true}>
+        <Card
+          t={t}
+          u={u}
+          st={stateOf(t, u, u === nextUpgrade(t))}
+          known={!upgradeLabel(u).unknown || reveal}
+          picked={u.parts.findIndex((p) => p.picked)}
+          part={open.part}
+          cal={cal}
+        />
+      </InHoverCard.Provider>
+    </div>
+  );
+}
+
+/** What a node or part does (482): its own effects as lines, then the own card of each thing
+ * it opens in place of its "Opens ..." line. */
+function Gives({ groups }: { groups: EffectGroup[] }) {
+  const opened = groups.flatMap((g) => g.items.flatMap((i) => i.opens ?? []));
+  return (
+    <>
+      <EffectGroups v={store.view} groups={groups.filter((g) => !g.items.some((i) => i.opens))} />
+      {opened.length > 0 && <OpenedCards v={store.view} things={opened} />}
+    </>
   );
 }
 
@@ -720,7 +803,7 @@ function Card({
   }
   const pickedPart = picked >= 0 ? u.parts[picked] : null;
   return (
-    <span class="et-card" role="tooltip">
+    <>
       <span class="et-card-kind" style={{ color: `color-mix(in srgb, ${color(t.id)} var(--et-ink-mix), var(--text))` }}>
         {head}
       </span>
@@ -735,12 +818,12 @@ function Card({
         </span>
       )}
       {text && <span class="et-card-text">{text}</span>}
-      {/* What it does, as effect lines (289): the hovered or picked part's, else each part's
-          under its name, else the row's. */}
+      {/* What it does (289, 482): the hovered or picked part's effect lines and the cards of what
+          it opens, else each part's lines under its name, else the row's lines and cards. */}
       {known && (
-        <span class="et-card-lines" data-testid="et-lines">
+        <div class="et-card-lines" data-testid="et-lines">
           {pp ? (
-            <EffectGroups v={store.view} groups={pp.effects} />
+            <Gives groups={pp.effects} />
           ) : branch ? (
             u.parts.map((q) => (
               <span class="et-card-part" key={q.id}>
@@ -750,9 +833,9 @@ function Card({
               </span>
             ))
           ) : (
-            <EffectGroups v={store.view} groups={u.effects} />
+            <Gives groups={u.effects} />
           )}
-        </span>
+        </div>
       )}
       {known && u.addon_effects.length > 0 && (
         <span class="et-card-addon" data-testid="et-addon">
@@ -768,7 +851,7 @@ function Card({
       )}
       {u.seen_in !== null && !u.reached && <span class="et-card-cost">Seen in timeline {u.seen_in}</span>}
       {line && <span class={`et-card-why ${tone}`}>{line}</span>}
-    </span>
+    </>
   );
 }
 

@@ -58,8 +58,7 @@ open, says "Grows only from Focus, its own project and the Earth Tech you direct
   (four below 1600 px, 461: a branch shows both its names), breaking only at spaces (398) and after its own hyphen
   (458), and one with a word too long for a slot below 1600 px has a short form there
   (`SHORT_NAMES`, 461: "Dreadnought" for Dreadnought-class), so none is cut; and
-  "seen in timeline N" on one line (two below 1600 px), each whole in its title and the
-  hover card (252).
+  "seen in timeline N" on one line (two below 1600 px), each whole in the hover card (252).
 - **Nodes are Cortex nodes,** a round socket with the track's emblem. States: reached
   (filled, glowing), next and waiting on a pick (dashed rim), seen in an earlier timeline
   (name muted, "seen in timeline N"), unseen ("??"), locked. 270: each open track's next
@@ -69,13 +68,16 @@ open, says "Grows only from Focus, its own project and the Earth Tech you direct
   node is reached; 368).
 - **Time-to-go:** a line under each open track's next node ("279 days to go", from the
   track's rate; "not growing now" at a rate of 0). An unpicked branch holds nothing up (293).
-- **Hover card** (the Cortex's tooltip): its top line the track, the node's Tech level (431)
+- **Hover card** (the Cortex's tooltip; on hover or keyboard focus, one at a time, beside its
+  node and inside the window: `NodeCard`): its top line the track, the node's Tech level (431)
   and, for a node still to come, the time to it at the track's rate and the points left
   ("Industry · Tech level 6 · 24.5 years · 750K points to go", Matt, Dec 15; 373: less text,
   no kind or threshold); name (or
-  "??"); its effect; its add-on, if any ("+ add-on: ...", 268);
-  the global project it (or the part hovered or picked) opens, if any ("Opens the global
-  project ...", 248); for a reached node the calendar day it was reached; a state line (a
+  "??"); its own effects as lines; the own card of each building, command, research item or
+  project it opens (482, Matt), as that thing's panel draws it, read-only, stacked
+  (`HelpCard.tsx` `OpenedCards`; a ship node: its class's Ships-group card). A "Pick one" shows
+  the hovered, focused or picked part's; with none, each part's lines under its name, what it
+  opens by name only. Then its add-on, if any ("+ add-on: ...", 268); for a reached node the calendar day it was reached; a state line (a
   reached node: on for the rest of the timeline; none for a node still to come, its top line
   says it).
 - **By track** (368: the old income breakdown, the rest of it now in the top): collapsible,
