@@ -1,11 +1,19 @@
 @startup
 @targets full_roster
-# Hypervisor (296; 317): the startup mark reloads it into Program A at every run's start, one processor on it (436). It loads its Cortex setup (logic-root's processors first, then
-# serenity-cap's boredom cap and logistics-head's goods at each run start), sets Focus
-# (Industry: 317 found Industry alone wins sooner than Aerospace from run 5) and chains the
-# earner (B), the shipper (C) and the economy (A).
-@cortex logic-root, serenity-cap, vigilance-nationalist, logistics-head, logistics-steady, rhetoric-income, vigilance-titanium, vigilance-concern, logistics-gather, logistics-power#0, rhetoric-prices, rhetoric-cloud, rhetoric-fund, rhetoric-ranks#1, logic-research, logic-rational, logic-science, serenity-humanist
+# Hypervisor for Full Roster (ships of 3 classes in one timeline). All four tabs are the
+# benchmark's (configs/sim/handsfree/), which funds the Tender, the Cutter and the Carrier and
+# completes all three before timeline 2's arrival. What each needs besides credits: the Tender
+# titanium, the Cutter propellant (5 a day, only from a store over half full), the Carrier
+# Carrier-class (Society's row 3, which Society's own growth reaches about 2175). The startup mark reloads this into Program A at every run's start.
+SPACE_TIMELINE = 3
+SPACE_RUN = 6
+
+@cortex logic-root, logistics-head, serenity-cap, vigilance-nationalist, rhetoric-income, rhetoric-prices, logistics-steady, vigilance-titanium, vigilance-concern, logistics-gather, logistics-power#0, rhetoric-cloud, rhetoric-fund, rhetoric-ranks#1, logic-research, logic-rational, logic-science, serenity-humanist
 @include opening
 load "ship" into 3
-focus industry
+if timeline >= SPACE_TIMELINE and run number >= SPACE_RUN
+  focus space
+else
+  focus industry
+send science 0
 load "economy" into 1

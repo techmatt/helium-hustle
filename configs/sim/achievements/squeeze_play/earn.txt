@@ -9,7 +9,7 @@
 # Powerhouse (25 energy spent by commands in one day): Dream, 5 energy each until
 # Efficient Dreaming (2, from the economy's `research cheapest`), but only when the store
 # passes BURST (near the 200 cap), so Dreams spend spare energy only. A Dream day on four
-# processors spends 20, under the 25, so it comes close to Powerhouse without earning it.
+# processors falls short of the 25; the fifth, from the fourth Data Center, passes it.
 # (430) The sale and Dream lines are counted in days, each day one run per processor: two
 # days of each keep a pass from draining the store to 0, where nothing sells and the
 # economy can no longer pay for the panels that would refill it.

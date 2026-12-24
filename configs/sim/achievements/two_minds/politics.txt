@@ -6,28 +6,25 @@
 # Even runs fund Nationalist and Rationalist together (Two Minds; it opens their projects).
 # Odd runs fund Humanist alone: its rank 5 comes early, and the AI Consciousness Act, which
 # needs 1000 circuits and 1000 He-3, gets the rest of the run to fill.
-# It runs on the extra Data Centers' processors (the economy hands them over), never the
-# earner's. Below the cash floor it sells compute instead: the floor sits above the earner's
-# 3000 so the earner's Introspect still runs.
-CASH_FLOOR = 3500
+# It gets its processors at the opening's end, from the economy.
+# Below CASH_FLOOR the credits go to the growing base first.
+CASH_FLOOR = 1500
 # Days on a Fund line before the next check; each day it funds once per processor here.
 BATCH = 10
-# Past this rank an axis stops being funded (one rank of margin over the bar's 5), which
+# Past rank 6 an axis stops being funded (one rank of margin over the bar's 5), which
 # leaves energy and credits for the projects.
-GOAL_RANK = 6
-research geopolitical_intelligence
-while credits < CASH_FLOOR
-  5x sell cloud compute
-if run number % 2 = 0
-  if nationalist rank < GOAL_RANK
-    BATCH x fund nationalists
-  if rationalist rank < GOAL_RANK
-    BATCH x fund rationalists
-else
-  if humanist rank < GOAL_RANK
-    BATCH x fund humanists
+if credits > CASH_FLOOR
+  if run number % 2 = 0
+    BATCH x fund nationalists up to rank 6
+    BATCH x fund rationalists up to rank 6
+  else
+    BATCH x fund humanists up to rank 6
 # A rank-5 project opens once its axis has a best rank of 5 this timeline and takes funds
 # only while that axis's rank is 2 or more; until then its line waits (a day, no harm).
 fund power_exchange max
 fund ai_consciousness max
 fund research_archive max
+# The Research Archive's 1000 ice (462) is bought, 5 credits each, while it is open to funds.
+if rationalist rank >= 2 and research_archive not complete
+  if ice < 60%
+    10x buy ice

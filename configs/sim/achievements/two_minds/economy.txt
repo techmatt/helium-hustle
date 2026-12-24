@@ -1,36 +1,74 @@
-# Economy (Program A, one processor): the shipped economy (317) plus what politics needs.
-# Shipped: power, the mining chain, a Launch Pad on He-3 (the shipper, C, loads and launches
-# it), two Labs, whatever research is cheapest (how the set reaches Proving Grounds' charter),
-# and Proving Grounds up to 12 through run 7.
-# Added: Data Centers past the first, each a processor for politics (D), and Fabricators past
-# the first for the circuits the AI Consciousness Act costs (1000; one makes 0.5 a day: with a
-# single Fabricator, Conscience Vote failed on 3 of 3 seeds, when two projects cost circuits).
-# The Research Archive costs 1000 ice since 462, which nothing here makes or buys yet.
-DATA_CENTERS = 3
-FABRICATORS = 3
-if energy per day < 6
+# Economy (Program A, one processor): the benchmark's (configs/sim/handsfree/) without its
+# Proving Grounds and science funnel, and with up to 4 Data Centers for the politics tab.
+# A run opens in four steps, each a `while` so that nothing else takes its energy, titanium or
+# science: three panels; the Cortex's first points (timeline 1 only: the earner's BOOT); the
+# two Blueprints; then one mine, one Refinery, one Smelter and one pad. The opening is over
+# (OPENED) at the first launch or at OPEN_CREDITS; D gets its processors below, later.
+# Geopolitical Intelligence (it opens the ideology Funds) comes before the other research, or
+# cheaper rows take every 400 science first.
+# ICE: the Fabricators cost some and nothing here mines it, so it is bought.
+SPARE = 8
+RICH_TI = 500
+ENGINES = 2
+OPENED = 0
+OPEN_CREDITS = 3000
+
+while solar_panel owned < 3
+  if titanium < 15
+    3x buy titanium
   build solar_panel
-build smelter up to 1
-build launch_pad up to 1
-set pads he3 up to 1
-build fabricator up to 1
-build research_lab up to 2
-if run day > 250
+while insight < BOOT
+  if titanium < 40 and credits > 200
+    3x buy titanium
+  build solar_panel up to 5
+while advanced_blueprints not researched
+  research basic_blueprints
+  research advanced_blueprints
+while OPENED = 0
+  build excavator up to 3
+  build refinery up to 1
+  build smelter up to 1
+  if launch_pad owned = 0 and titanium < 20
+    3x buy titanium
+  build launch_pad up to 1
+  set pads he3 up to 1
+  build solar_panel up to 4
+  if returning pads > 0 or credits > OPEN_CREDITS
+    SET OPENED = 1
+if energy per day < SPARE
+  if titanium < 50% and credits > RICH_TI
+    5x buy titanium
+  build solar_panel
+research geopolitical_intelligence
+if geopolitical_intelligence researched
+  research market_awareness
+  research regolith_processing
+  research panel_efficiency
+  research shipping_efficiency
   research cheapest
 build battery up to 2
-# Each extra building costs upkeep energy (Data Center 4, Fabricator 5): only on spare power.
-if energy per day > 5
-  build data_center up to DATA_CENTERS
-  build fabricator up to FABRICATORS
-# A new Data Center's processor is free until assigned; D is the only tab never given "all".
-if free processors > 0
-  assign processors 4 all
-build refinery up to 1
-if smelter owned > 0
-  build excavator up to 4
-build recreation_dome up to 5
-build storage_depot up to 4
-if energy per day > 3 and run number < 8
-  build proving_grounds up to 12
 if free land < 3
   buy land
+build storage_depot up to 4
+build recreation_dome up to 5
+# Only with power to spare: every row below costs energy to build or to run.
+if energy per day > 2 or energy > 60%
+  if ice < 25
+    5x buy ice
+  build fabricator up to 1
+  build research_lab up to 2
+  build launch_pad up to 3
+  if launch_pad owned > 1
+    set pads circuits up to 1
+  if launch_pad owned > 2
+    set pads he3 up to 2
+  build fabricator up to 2
+  build smelter up to 3
+  build refinery up to 8
+  build excavator up to 14
+  build data_center up to 4
+  # A new Data Center's processor starts unassigned: the politics tab takes it.
+  assign processors 4 all
+  build arbitrage_engine up to ENGINES
+  build storage_depot up to 8
+  build lava_tube_vault up to 1

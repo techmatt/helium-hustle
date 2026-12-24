@@ -1,26 +1,61 @@
-# Earner (Program B, every processor but the economy's and the shipper's). The shipped
-# earner, funding three ship classes for Full Roster (ships of 3 classes in one timeline):
-# Picket and Cutter open with Earth's Armada, the Tender once the timeline holds Industry
-# row 3 (Tender-class; its line fails until then). Projects drain in file order (Picket,
-# Tender, Cutter) and a finished class starts over, so the Picket gets a trickle: at full
-# rate it keeps rebuilding Pickets ahead of the Cutter (no line reads a project's count).
-# (430) At 4 credits a day a seven-run timeline's funded days still pay for one Picket by
-# about its sixth run (a six-run one falls short), and the Cutter, last in line and short of
-# credits on most days, gets the rest.
-SHIP_FLOOR = 10000
-LATE_DAY = 1200
-PICKET_RATE = 4
+# Earner (Program B): every processor but two of those a run opens with.
+# In timeline 1 a run first introspects to BOOT Insight, past the price of Head start (the
+# hypervisor's second talent): nothing else gets a base going from an empty start. Insight is
+# kept between a timeline's runs, so this passes at once afterwards.
+# Compute is sold only above ENERGY_FLOOR: at 0 energy nothing can be built.
+# Timeline 1 pays for Artificial Cognition (it opens Feed the Yards, Earth's Armada, the Ships
+# group and AEGIS); later timelines climb the Nationalists to rank RANK (their Alert makes
+# Earth's yards build warships), which Geopolitical Intelligence opens each run. CLIMBED tells
+# the economy its other research may start.
+# Ships: a project's rate lasts until it is set again, so every rate has an `else` that
+# stops it. Credits go only above RICH; the Tender's titanium only while the base has enough
+# for its panels and pads; the Cutter's propellant 5 a day and only from a store over half full, as at
+# full rate it takes what the launches need. The Carrier opens with Carrier-class (Society's
+# row 3, reached about 2175 by Society's own growth); one is done about the arrival, some 110
+# more fleet strength.
+RANK = 3
+CLIMBED = 0
+ENERGY_FLOOR = 30
+RICH = 8000
+BOOT = 1500
 
-while credits < 3000
-  sell cloud compute
-# Artificial Cognition's completion opens Feed the Yards, Earth's Armada and the Ships group.
+while insight < BOOT
+  if credits < 400
+    5x sell cloud compute
+  else
+    5x introspect
+while OPENED = 0
+  if energy > ENERGY_FLOOR
+    3x sell cloud compute
+if credits < 3000 and energy > ENERGY_FLOOR
+  5x sell cloud compute
 if timeline = 1
-  fund artificial_cognition max
-# Past the floor (lower starves the economy: 317), or late in the run (a retirement throws
-# unspent credits away), set the rates; they last the run.
-if credits > SHIP_FLOOR or run day > LATE_DAY
-  fund ship_picket PICKET_RATE
-  fund ship_tender max
-  fund ship_cutter max
-# Ten days of Insight, each processor introspecting once a day; most of the loop's days.
-10x introspect
+  SET CLIMBED = 1
+  if credits > 3000
+    fund artificial_cognition max
+  else
+    fund artificial_cognition 0
+else
+  research geopolitical_intelligence
+  if geopolitical_intelligence researched
+    SET CLIMBED = 1
+  if nationalist rank < RANK and credits > 1000
+    10x fund nationalists
+if credits > RICH
+  fund ship_carrier max
+  fund ship_cutter credits max
+  fund ship_tender credits max
+else
+  fund ship_carrier 0
+  fund ship_cutter 0
+  fund ship_tender 0
+if titanium > 60%
+  fund ship_tender titanium max
+else
+  fund ship_tender titanium 0
+if propellant > 50%
+  fund ship_cutter propellant 5
+else
+  fund ship_cutter propellant 0
+if energy > ENERGY_FLOOR
+  5x introspect

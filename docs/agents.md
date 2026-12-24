@@ -12,7 +12,8 @@ Each player has one job (131): balance work reads the tiers, the fixtures guard 
 |---|---|---|
 | `random` | **Fixture**: uniform actions; replay, refusal and robustness floor | ladder, `PINNED` |
 | `greedy` | **Fixture**: the builder alone (no programs, projects or retirement) | ladder, `PINNED` |
-| `casual` (`agents::casual(k)`: skilled's spec plus `min_gap=45` and `CASUAL_KNOBS`) | **Casual tier** (200, 221; by knowledge since 433): the generalist with plain programs, no speculator counters, the simple ship rule and the simple talent order (449), a look every 45 days | ladder, the judge (`balance.json`), the live autoplayer, `hh-sim generalist` |
+| `casual` (`agents::casual(k)`: skilled's spec plus `min_gap=45` and `CASUAL_KNOBS`) | **Casual tier** (200, 221; by knowledge since 433): the generalist with plain programs, no speculator counters, one good sold (Helium-3, 484), the simple ship rule and the simple talent order (449), a look every 45 days | ladder, the judge (`balance.json`), the live autoplayer, `hh-sim generalist` |
+| `simple` (`agents::simple(k)`: skilled's spec plus `SIMPLE_KNOBS`) | **A player like Matt's own** (484): two pads on Helium-3, one processor on Promote, no Arbitrage Engines, the rest as casual, at medium's looks; not a tier | `hh-sim timelines --player simple` |
 | `medium` (`agents::medium(k)`: skilled's spec plus `MEDIUM_KNOBS`) | **Medium tier** (200, 221; by knowledge since 433): the generalist with the simple ship rule and the simple talent order (449), at skilled's looks | ladder, the judge, `axes` medium, the live autoplayer, `hh-sim generalist` |
 | `handsoff` | **Measure**: Act 1's exit, automation alone ([rulings/sim.md](rulings/sim.md)); the expert at medium's looks (Nationalist) until `if` opens; its own read starts with `if` open (`experiments/handsoff.json`, 203) | `handsoff.json`'s *Hands-off* (the ladder's reads it against the generalist medium), `HANDSOFF_PIN` |
 | skilled (`agents::skilled(k)`: `generalist:commit=k`) | **Skilled tier** (Matt, 2026-12-03; 221), the generalist at full strength (below), a look every 15 days (433): the default player everywhere | `axes` skilled, `vs-human --skilled`, the live autoplayer's skilled, Set current quest and the checkpoints (Nationalist when no axis is named), `hh-sim generalist` |
@@ -61,7 +62,7 @@ the generalist tiers play none. What a plan is and how the author follows it:
   `loadout=<path>`, docs/experiments.md, the author's `plan=` and `strat=`, and the generalist's `talents=`); a name
   labels a player (`slow=generalist:min_gap=200`); an unknown knob is an error.
 - **Program slots:** the author's five (main, Dream, Fund, market, construction; main and
-  Dream swap by `Directives::program_slots`); the generalist's 0 main, 1 Fund, 2 its axis's tool command, 3 Overclock (the `overclock` knob, off by default); the side
+  Dream swap by `Directives::program_slots`); the generalist's 0 main, 1 Fund, 2 its axis's tool command, 3 Overclock (the `overclock` knob, off by default), 4 Promote in Act 2; the side
   driver's the last; the hands-off player's its loadout's.
 - **Who seats processors, and when** (a run starts with one on A, 436): the generalist and
   the author (`set_seats`) at every look, the run's day 0 included; hands-off by its loadout's

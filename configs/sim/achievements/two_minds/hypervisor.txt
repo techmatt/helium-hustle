@@ -1,15 +1,16 @@
 @startup
 @targets conscience_vote, two_minds
-# Hypervisor: the shipped one (296; 317) plus a politics tab (D) for Two Minds. The startup mark
-# reloads it into Program A at every run's start, one processor on it (436).
-# Cortex: the shipped order with its two late ideology talents moved up behind
-# logistics-steady: logic-rational and serenity-humanist (each Fund on its axis +20%;
-# vigilance-nationalist is already third). Ahead of logistics-head they slowed the
-# economy's start by about a run.
-# D gets no processor here: the economy gives it each Data Center past the first.
-@cortex logic-root, serenity-cap, vigilance-nationalist, logistics-head, logistics-steady, logic-rational, serenity-humanist, rhetoric-income, vigilance-titanium, vigilance-concern, logistics-gather, logistics-power#0, rhetoric-prices, rhetoric-cloud, rhetoric-fund, rhetoric-ranks#1, logic-research, logic-science
+# Hypervisor: the shipped set's (its opening and its three-pad economy) plus a politics tab (D)
+# for Two Minds and Conscience Vote. The startup mark reloads it into Program A at every run's
+# start, one processor on it (436): C takes one, B the rest; past the opening the economy gives
+# D every processor the run gains.
+# Cortex: the shipped order with the two late ideology talents moved up behind
+# rhetoric-prices: logic-rational and serenity-humanist (each Fund on its axis +20%;
+# vigilance-nationalist is already fourth).
+@cortex logic-root, logistics-head, serenity-cap, vigilance-nationalist, rhetoric-income, rhetoric-prices, logic-rational, serenity-humanist, logistics-steady, logistics-gather, logistics-power#0, vigilance-titanium, vigilance-concern, rhetoric-cloud, rhetoric-fund, rhetoric-ranks#1, logic-research, logic-science
 @include opening
 load "ship" into 3
 load "politics" into 4
 focus industry
+send science 0
 load "economy" into 1

@@ -50,7 +50,7 @@ impl Seat {
 /// `agents::CASUAL_KNOBS`, `MEDIUM_KNOBS`); strong (354, the page's default) is skilled itself
 /// since 369 (`agents::strong`).
 pub const PLAYERS: &[(&str, &str)] = &[
-    ("casual", "the generalist as a casual player: a look every 45 days, plain programs, no speculator counters, the simple ship rule (with an ideology: committed to it; with none: to the Nationalist)"),
+    ("casual", "the generalist as a casual player: a look every 45 days, plain programs, one good sold, no speculator counters, the simple ship rule (with an ideology: committed to it; with none: to the Nationalist)"),
     ("medium", "the generalist as a medium player: a look every 15 days, with Promote and Arbitrage Engines, the simple ship rule (with an ideology: committed to it; with none: to the Nationalist)"),
     ("skilled", "the generalist: a plain heuristic player, no search, a look every 15 days (with an ideology: committed to it; with none: to the Nationalist)"),
     ("strong", "the generalist as skilled: the default (with an ideology: committed to it; with none: to the Nationalist)"),
@@ -71,12 +71,12 @@ pub fn ideology_says(id: &str) -> String {
 }
 
 /// The agent spec for a player and an ideology (player strategy, docs/rulings/sim.md):
-/// the player's tier (`agents::{casual, medium, skilled, strong, expert}`) committed to the axis,
+/// the player's tier (`agents::{casual, medium, skilled, strong, expert, simple}`) committed to the axis,
 /// as `hh-sim axes`. With none it commits to the default axis: uncommitted it funds no rank
 /// and stalls at 1.5.
 pub fn spec(player: &str, ideology: &str) -> Result<String, String> {
     let Some(tier) = crate::agents::tier(player) else {
-        return Err(format!("autoplayer: unknown player {player:?} (casual, medium, skilled, strong, expert)"));
+        return Err(format!("autoplayer: unknown player {player:?} (casual, medium, skilled, strong, expert, simple)"));
     };
     let k = if ideology == "none" {
         crate::agents::SKILLED_AXIS
@@ -188,7 +188,7 @@ mod tests {
         assert_eq!(spec("skilled", "none").unwrap(), "generalist:commit=1,acts=9");
         assert_eq!(
             spec("casual", "none").unwrap(),
-            "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,plain=1,engines=0,promote=0,acts=9"
+            "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,plain=1,engines=0,promote=0,steer=0,acts=9"
         );
         assert_eq!(spec("medium", "humanist").unwrap(), "generalist:commit=2,simple_ships=1,simple_talents=1,acts=9");
         assert_eq!(spec("strong", "none").unwrap(), "generalist:commit=1,acts=9");

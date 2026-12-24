@@ -28,6 +28,8 @@ Split from [sim.md](sim.md) in 372: the tools that start or play a game for Matt
   1's start) and **Act 2 Timeline 4** (timeline 4's start, the career played on by the strong
   player as a Nationalist, on a seed where the mothership hasn't fallen yet: a solid
   baseline Matt iterates toward strong and exploiting play from); both rebuild with the rest.
+  *Default (484, open):* the checkpoints' career plays skilled with `grow=0` (Act 2 without
+  [484's growth](../generalist-growth.md)), as skilled itself now destroys the mothership in timeline 2 on every seed read.
   `telescope_run` ("Telescope run"; 255, P1, [sim-players.md](sim-players.md): the first
   moment the Telescope is open in the run that finishes it, its four costs at 20,000 each)
   stays for the tools, listed only behind the developer switch. A play log started

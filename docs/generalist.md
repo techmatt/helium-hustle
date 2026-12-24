@@ -6,7 +6,9 @@ The default sim player ([rulings/sim-players.md](rulings/sim-players.md)); the o
 plays it (strong by default) in wasm (`live::spec`). It looks every 15 days (casual: 45). **Every knob named
 here is defined in one line in [rulings/sim-knobs.md](rulings/sim-knobs.md)**; this page is
 how the player behaves. Its programs and prices:
-[generalist-programs.md](generalist-programs.md); its ships and pad fuel: [generalist-ships.md](generalist-ships.md).
+[generalist-programs.md](generalist-programs.md); its ships and pad fuel: [generalist-ships.md](generalist-ships.md);
+how it grows an Act 2 run, which comes ahead of all of *Builds* below but the quest's building
+and a bottleneck's maker it can pay for: [generalist-growth.md](generalist-growth.md).
 Heuristic: nothing searched or stored. Its **objective** is the main quest's next step read
 from the quest's condition (a building, a cargo, trade credits, a rank, a project). In Act 2,
 while the quest asks for nothing it can work on (2.4 Earth's Armada's fleet share, 2.5's wave),
@@ -28,7 +30,8 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
   the export line (Act 1: not under a rank or a project aim; Act 2: under every aim, as
   commands' credits fade with a run's sales; with `shipper`, in Act 2 right after the
   bottleneck's maker, once the pad's materials are made); in Act 2 the table's `Build` counts
-  up to `pg_run` Proving Grounds every run, a project too; pads and makers that keep goods
+  up to `pg_run` Proving Grounds every run, a project too (0 by default since 484: at 2 Earth Tech
+  a day each they cost the fleet more than they gave it); pads and makers that keep goods
   moving (another pad for a good at its cap with no pad loading it, not while a full pad on
   it waits on a launch's energy or fuel, 406); the table's `Build` counts (none under a project); then *a bit of everything* (a
   Meditation Garden is useful while it dreams, its day its relief on each Dream a day at the
@@ -46,15 +49,17 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
   draw and its pulse spread over a load count as use (starve nothing buys the good's makers
   and energy).
 - **Research:** cheap research first, then the objective's (a rank's Fund research, then
-  its axis's tool's; the quest building's), then the table's, then the cheapest; in Act 2 the
-  Proving Grounds Charter first once a lab is owned (`charter`). Only research whose
+  its axis's tool's; the quest building's), then the table's, then the cheapest; in Act 2
+  growth's rows ([generalist-growth.md](generalist-growth.md)) once the run has launched, then the
+  Proving Grounds Charter once a lab is owned (`charter`). Only research whose
   prerequisite is done this run counts. Never Programming or Grid Recalibration (`NEVER_BUY`: it buys power
   plants by price and would pay the surcharge on each). While a rank is funded, no science is
   bought for research (idle credits still buy science for Earth Tech while the funnel is
   open; with `idle_ships`, not while a ship class is open).
 - **Earth Tech:** each "Pick one" takes the table's part (Credits +5% at Electrochemistry,
-  so no Fuel Cells; the Meditation Garden at its row), at the look it waits; the tracks
-  ticked are the first of the table's rows not yet reached (else the open passive track whose
+  so no Fuel Cells; the Meditation Garden at its row), at the look it waits; from timeline 2
+  only Society is ticked until it opens Carrier-class (skilled alone:
+  [generalist-growth.md](generalist-growth.md)); then the tracks ticked are the first of the table's rows not yet reached (else the open passive track whose
   next row is nearest), but from timeline `industry` on Industry alone (shipyard output's
   track), the table's rows aside; past its capstone the first rule again with `fallback`
   (Aerospace; points a ticked track gets past its capstone buy nothing); or from timeline
@@ -70,11 +75,11 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
 - **Plays the speculators' counters** (Act 2, Promote lines in Act 1 too once Trade
   Promotion is had; `engines`, `promote`; not casual): once a wave has landed this run and a good ships,
   their research first (the `focus`: Market Awareness, Trade Promotion, Speculator Analysis,
-  bought again each run); an Arbitrage Engine, under any aim, while it pays back within
+  bought again each run; past the first, only once the table's research is bought, 484); an Arbitrage Engine, under any aim, while it pays back within
   `payback` days: the run's launch credits a day per good shipped × how much more of its demand
   the good would keep without the speculators the engine removes in `engine_days`, less its
-  upkeep's energy; a Promote line per good shipped in the main program, after the launch, one
-  Promote for each pad carrying it.
+  upkeep's energy; in Act 2 one processor on a tab of its own (once main,
+  Fund and the boredom tool have theirs) promotes the goods shipped, turn by turn. Engines bought ahead of the waves to come read level (484).
 - **Appeases ATLAS**: once the share of new Insight he gets can be set,
   it sets it at each look to `appease`% (0 to 100; 100 unless a knob says otherwise).
 - **Idles a glutted maker:** one eating a material into goods all at their cap, with
@@ -100,9 +105,8 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
   ([rules/day.md](rules/day.md)). A later timeline's first run is a fresh
   base that earns little early on, so a project funded from it takes runs. In Act 2 **its
   axis's rank-5 project** is funded beside the objective's when it pays, and **a ship class**
-  the same way; late in a run the building pick gives way to the ship (`ship_day`), later
-  still it takes its most a day (`rush_day`), and a pad's fuel is always bought
-  (`fuel_line`): [generalist-ships.md](generalist-ships.md). Excess funding stays on (the
+  the same way; late in a run the building pick gives way to the ship (`ship_day`), and a pad's
+  fuel is always bought (`fuel_line`): [generalist-ships.md](generalist-ships.md). Excess funding stays on (the
   default): what its caps would cut funds open projects.
 - **Cortex:** points along the table's path (skilled's, or the simple one: `simple_talents`;
   an A/B names its own, no table row needed: `--knobs "talents=logic-root+logistics-head+..."`,
@@ -120,8 +124,8 @@ are behaviors, never its counts or days, and frozen: nothing regenerated per rul
 **What it buys of Earth Tech's buildings:** Meditation Gardens while it dreams (Society's
 second row: the `TrackFirst` rows take Society only to its first), Mass Driver segments, Regolith Electrolysis, Vaults; the Fusion Plant and Cryo Data Center
 when granted at a timeline's start (`hh-sim late-row`); Proving Grounds (above). AEGIS is
-funded once open (a `Project` row); Earth Tech's other projects are not; Artificial
-Cognition is, as quest 2.2's objective. The table's rows each won a read
+funded once open (a `Project` row), Artificial Cognition as quest 2.2's objective, and Earth
+Tech's other projects once credits pile up (skilled, 484). The table's rows each won a read
 (`experiments/results/297_paged_fixes/` for the first ones).
 
 **Its Act 2 runs.** Late in a run its stocks sit at their caps while it waits on boredom: an

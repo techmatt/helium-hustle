@@ -1,7 +1,7 @@
 //! `hh-sim checkpoints`: debug checkpoints (Matt, 2026-12-01; 193; docs/checkpoints.md).
 //! A checkpoint is a saved game the web Menu loads instead of playing
-//! there: `make` plays one career of the skilled player, the generalist
-//! ([`crate::vs::skilled_player`], Matt 2026-12-03), on one seed and writes a save at the
+//! there: `make` plays one career of the skilled player, the generalist (Matt 2026-12-03),
+//! with its growth in Act 2 off ([`checkpoint_player`]), on one seed and writes a save at the
 //! moment each Act 1 quest becomes current and Act 2's first (2.1, the career's last
 //! moment: 234), and one for each named checkpoint in
 //! `configs/sim/checkpoints.json` (a moment in the same career, with debug overrides: cheat
@@ -299,10 +299,17 @@ struct Played {
     end: u64,
 }
 
-/// One career of the skilled player on `seed`.
+/// The player whose career the checkpoints are: skilled's, with `grow=0`, so its Act 2 is played as
+/// Act 1 is (484). Skilled itself destroys the mothership in timeline 2, and "Act 2 Timeline 4" is
+/// a career that hasn't yet (Matt, 372). Act 1, and so its checkpoints, plays the same either way.
+fn checkpoint_player() -> String {
+    format!("{},grow=0", crate::vs::skilled_player())
+}
+
+/// One career of [`checkpoint_player`] on `seed`.
 fn career(spec: &Spec, seed: u64, root: &Path) -> Result<Played, String> {
     let config = baseline(root)?;
-    let player = crate::vs::skilled_player();
+    let player = checkpoint_player();
     let agent_spec = agents::named(&player).1;
     let mut s = Session::new(&config, seed, None)?;
     let mut agent = agents::build(agent_spec, seed)?;
@@ -342,6 +349,13 @@ fn baseline(root: &Path) -> Result<hh_core::Config, String> {
 const PLAYER_SOURCES: &[&str] = &[
     include_str!("agents/generalist.rs"),
     include_str!("agents/generalist/cases.rs"),
+    include_str!("agents/generalist/counters.rs"),
+    include_str!("agents/generalist/earth.rs"),
+    include_str!("agents/generalist/fund.rs"),
+    include_str!("agents/generalist/growth.rs"),
+    include_str!("agents/generalist/knobs.rs"),
+    include_str!("agents/generalist/pick.rs"),
+    include_str!("agents/generalist/programs.rs"),
     include_str!("agents/generalist/view.rs"),
     include_str!("agents/mod.rs"),
     include_str!("agents/buy.rs"),
@@ -407,7 +421,7 @@ pub fn stale(root: &Path) -> Result<Option<String>, String> {
         serde_json::from_str(&crate::files::read(&at(root, &format!("{DIR}/index.json")))?)
             .map_err(|e| e.to_string())?;
     let hash = baseline(root)?.hash();
-    let player = crate::vs::skilled_player();
+    let player = checkpoint_player();
     let player = agents::named(&player).1;
     let code = player_code();
     let made_of = content_code();
@@ -892,6 +906,17 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// 484: a module added under `agents/generalist/` is in [`PLAYER_SOURCES`] too.
+    #[test]
+    fn every_generalist_module_is_a_player_source() {
+        // From the crate's folder, where cargo runs a test.
+        for e in std::fs::read_dir("src/agents/generalist").unwrap() {
+            let path = e.unwrap().path();
+            let text = std::fs::read_to_string(&path).unwrap();
+            assert!(PLAYER_SOURCES.contains(&text.as_str()), "{} is not in PLAYER_SOURCES", path.display());
+        }
+    }
 
     /// 457: a cost edit moves the content's code, a description edit doesn't.
     #[test]

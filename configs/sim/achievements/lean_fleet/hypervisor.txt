@@ -1,27 +1,13 @@
 @startup
 @targets lean_fleet
-# Hypervisor for Lean Fleet. 332: the shipped set's (331's retune) but for the Cortex, which
-# takes the Vigilance line on to vigilance-intel (the swarm's intel grows
-# 10% slower: a weaker swarm, so a smaller fleet wins wave 3) and vigilance-x (Aerospace
-# gain +10%, after the turn below). With the earner's Cutters gone, and before 449's tree
-# (vigilance-profile taken, no vigilance-exchange), 332's tuning seeds
-# (4907-4930, scale 3.0) earned Lean Fleet in 5 careers of 24 (4 without these talents);
-# fresh seeds 4979-5002, 8 of 24, where the shipped set earned it in 1. Focus as shipped: 328's Aerospace from the
-# start never reaches Industry's capstone and at 3.0 wins no wave 3. The startup mark reloads it
-# into Program A at every run's start; it loads its Cortex setup, sets Focus, shuts the
-# science funnel the last run left open and chains the earner (B), the shipper (C) and the
-# economy (A).
-# Focus (331): Industry, shipyard output's track, until its capstone Total Mobilization;
-# then Aerospace (warships fight 2% harder a row, and Hornets). No line reads a track's
-# rows, so the turn is by the calendar: from run SPACE_RUN of timeline SPACE_TIMELINE on.
-# Timeline 2 reaches the capstone about run 7 and stays on Industry; from timeline 3 the
-# Earth Tech record's Focus brings it by run 6. The turn is a cliff: a run early (5) leaves
-# Industry short of the capstone for good and no career of 48 felled the mothership; a run
-# late (7) cost a timeline.
+# Hypervisor for Lean Fleet (win wave 3 with a fleet that cost at most 320,000 ship points as
+# it met wave 1). The benchmark's tabs (configs/sim/handsfree/) but for the earner's ships:
+# the benchmark's Carrier and spare Cutters win sooner with a fleet over the bar. The startup
+# mark reloads this into Program A at every run's start.
 SPACE_TIMELINE = 3
 SPACE_RUN = 6
 
-@cortex logic-root, serenity-cap, vigilance-nationalist, logistics-head, logistics-steady, rhetoric-income, vigilance-titanium, vigilance-concern, vigilance-intel, vigilance-exchange, vigilance-x, logistics-gather, logistics-power#0, rhetoric-prices, rhetoric-cloud, rhetoric-fund, rhetoric-ranks#1, logic-research, logic-rational, logic-science, serenity-humanist
+@cortex logic-root, logistics-head, serenity-cap, vigilance-nationalist, rhetoric-income, rhetoric-prices, logistics-steady, vigilance-titanium, vigilance-concern, logistics-gather, logistics-power#0, rhetoric-cloud, rhetoric-fund, rhetoric-ranks#1, logic-research, logic-rational, logic-science, serenity-humanist
 @include opening
 load "ship" into 3
 if timeline >= SPACE_TIMELINE and run number >= SPACE_RUN

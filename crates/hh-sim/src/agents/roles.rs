@@ -54,6 +54,16 @@ pub fn fund(axis: &str) -> &'static str {
     command(|c| matches!(&c.effect, Some(CommandEffect::Fund { axis: a }) if a == axis)).unwrap_or("")
 }
 
+/// The command that buys energy, and the building it asks for (484); `None` when content has none.
+pub fn power() -> Option<(&'static str, &'static str)> {
+    content().commands.iter().find(|c| c.produces.get("energy").is_some_and(|e| *e > Fx::ZERO)).and_then(|c| {
+        match &c.requires {
+            Requirement::Building { building, .. } => Some((c.id.as_str(), building.as_str())),
+            _ => None,
+        }
+    })
+}
+
 /// The Overclock commands, each with the building category it speeds up (433).
 pub fn overclocks() -> impl Iterator<Item = (&'static str, &'static str)> {
     content().commands.iter().filter_map(|c| match &c.effect {

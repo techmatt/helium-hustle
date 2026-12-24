@@ -4,10 +4,9 @@ One hands-free program set per achievement entry a program can target: saved pro
 play a career on their own from Act 2 (the benchmark: [docs/handsfree.md](../../../docs/handsfree.md)).
 They are examples to read: each file opens with what it does and why, and program variables
 (`NAME = value` header lines) name the numbers a set shares between tabs or is tuned on.
-Most start from the shipped set as 328 left it (`configs/sim/handsfree/` before 331's
-retune), `iron_wall` and `lean_fleet` from 331's (332), and change what their entry needs.
-Since 406 their Excavators wait for the Smelter, as the shipped set's do (`broad_front`,
-`twin_capstones` and `quick_start` open with panels or their own order and keep theirs).
+`full_roster`, `iron_wall`, `lean_fleet` and `two_minds` are built on the benchmark set
+(`configs/sim/handsfree/`), with its opening and three-pad economy; the others on an older,
+one-pad version of it. Each changes what its entry needs.
 
 ```
 S=target/release/hh-sim.exe
@@ -29,7 +28,7 @@ entries no set reaches are out of reach:
 |---|---|
 | Set in Stone, Autopilot Fortune, Hands Off the Lab, Year of Rails, Pure Research (fixed) | `fixed` (the shipped set earns all but Hands Off the Lab; every set here plays fixed programs too) |
 | First Profit, Big Earner, Timeline Tycoon | `big_earner` |
-| Powerhouse, Squeeze Play | `squeeze_play` |
+| Powerhouse, Squeeze Play | `squeeze_play` (Powerhouse in timeline 2, on four Data Centers) |
 | Boomtown, Quick Study | `quick_start` |
 | Helium Flood | `helium_flood` |
 | Long Haul, Sweet Dreams, Endless Run | `endless_run` |
@@ -38,9 +37,9 @@ entries no set reaches are out of reach:
 | Full Mind | `endless_run` (most sets reach it in timeline 2) |
 | Deep Thought, Generous Neighbor | `generous_neighbor` |
 | Arbitrageur | `arbitrageur` |
-| Broad Front (not reached at its old 5 rows: 3 of 5; not read at 4, 330) | `broad_front` |
-| Twin Capstones | `twin_capstones` (`broad_front` too, steering after 2150) |
-| Full Roster | `full_roster` (339, tuning seeds 5003-5026: 24 careers of 24) |
+| Broad Front (not reached: 1 track of 4) | `broad_front` |
+| Twin Capstones (not reached: a track's rows are 83,333 points apart) | `twin_capstones` |
+| Full Roster | `full_roster` (the benchmark's own tabs: Tender, Cutter and Carrier; 24 careers of 24, development seeds 1-24) |
 | Railgun | `railgun` |
-| Iron Wall, Overwhelming Force | `iron_wall` (332: the shipped set with vigilance-intel (and, until 449's tree, vigilance-profile); at scale 3.0, fresh seeds 4979-5002: Iron Wall in 10 careers of 24, Overwhelming Force in 7, where the shipped set earns 7 and 5; 339, wave 2 won losing no ship, tuning seeds 5003-5026: Iron Wall in 12 of 24, the shipped set 9) |
-| Lean Fleet | `lean_fleet` (332: the shipped set without Cutters, the Vigilance line to vigilance-x; before 449's tree, 8 careers of 24 on the same seeds, the shipped set 1) |
+| Iron Wall, Overwhelming Force | `iron_wall` (the benchmark's own tabs; 20 and 22 careers of 24, development seeds 1-24) |
+| Lean Fleet | `lean_fleet` (the benchmark without its Carrier and with one Cutter; timelines 2-5, 23 careers of 24, seeds 6945-6968) |

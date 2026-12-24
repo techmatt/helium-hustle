@@ -19,6 +19,9 @@ pub enum Case {
     /// ahead of cheaper ones: from science made, bought only when it is cheap. The open rows
     /// are taken in content order, not this table's (222: table order played worse).
     Research { id: &'static str, why: &'static str },
+    /// Act 2 (the `grow` rule, 484): once a run has launched, research `id` next, in table order,
+    /// its science bought.
+    Grow { id: &'static str, why: &'static str },
     /// Fund project `id` from what is past the target's needs whenever it is open, ahead of
     /// the main objective (its credits ahead of any building's); a rank's Fund waits for it.
     Project { id: &'static str, why: &'static str },
@@ -44,6 +47,9 @@ pub enum Case {
     /// Earth Tech: tick the track of row `upgrade` until it is reached, rows in table order,
     /// ahead of the nearest next row (272).
     TrackFirst { upgrade: &'static str, why: &'static str },
+    /// Earth Tech: from timeline 2 only the track of row `upgrade` is ticked until it is
+    /// reached (484; not a player with the simple ship rule).
+    YardsFirst { upgrade: &'static str, why: &'static str },
     /// Own `upto` of `building` once it is open, ahead of the bit of everything (not under a
     /// project, 297).
     Build { building: &'static str, upto: u32, why: &'static str },
@@ -60,10 +66,17 @@ pub enum Rule {
 pub const CASES: &[Case] = &[
     Case::MakeOnceShipping { res: "propellant", why: "every launch burns propellant, which no building's upkeep shows: get it made early" },
     Case::Stock { res: "ice", at_least: 16, why: "a Fabricator or an Electrolysis asks for ice before anything makes it: buy 16 early" },
-    Case::Skip { building: "microwave_receiver", why: "dear and only useful with its Buy Power command, which the generalist never runs" },
+    Case::Skip { building: "microwave_receiver", why: "dear and only useful with its Buy Power command: not for the bit of everything, bought by the growth rule when goods wait on energy (484)" },
     Case::Skip { building: "arbitrage_engine", why: "not for the bit of everything: bought by its own rule, when what it wins back from the speculators pays it back (310)" },
     Case::Skip { building: "fuel_cell", why: "eats propellant, every launch's fuel: not for the bit of everything (248: bought for its energy it starved shipping), only as energy's maker when cheapest per unit with its propellant priced (277)" },
     Case::Research { id: "recreation_dome_blueprints", why: "the Recreation Dome raises the boredom cap, so a run lasts long enough for a rank" },
+    Case::Grow { id: "panel_efficiency", why: "every Solar Panel owned makes 7 energy, not 6, and energy is what an Act 2 run is short of: its science costs two panels' price" },
+    Case::Grow { id: "regolith_processing", why: "half as much regolith again from the Excavators owned, whose sixth copy costs more than the science" },
+    Case::Grow { id: "dream_protocols", why: "a Dream a day holds a run's boredom level for its last thousand days, where a retirement costs 8 years with nobody playing" },
+    Case::Grow { id: "precision_lithography", why: "half as many Circuit Boards again, the good that pays most" },
+    Case::Grow { id: "shipping_efficiency", why: "7 cargo a Load, not 5: a launch's loading takes 14 less energy, and energy is what launches wait on" },
+    Case::Grow { id: "rapid_cycling", why: "launches pay 20% more, once Aerospace opens it" },
+    Case::Grow { id: "momentum_tether", why: "half the propellant a launch, once Aerospace opens it" },
     Case::Project { id: "blueprint_archive", why: "the expert's run 1: blueprints kept across retirements, so a rank run opens on labs and Fund at once" },
     Case::Rebuild { id: "deep_space_telescope", why: "325: while it stands Earth's alert level rises every day, so each year earlier it stands is more warships at the arrival; with the `telescope` knob (326; `telescope=6`; off by default since 366, whose rush puts the credits in ships) it takes a ship's place once its worth a credit (its Alert as Earth's warships by the arrival, its science ×1.1 as credits) is at least the best class's: at 326's rate that is every timeline, early" },
     Case::Earner { command: "run_simulations", why: "the expert's credits: no boredom a step where Sell Cloud Compute adds some, so a run lasts and earns far longer; its ice from extractors" },
@@ -71,7 +84,7 @@ pub const CASES: &[Case] = &[
     Case::Research { id: "liquid_cooling", why: "opens Run Simulations, the table's earner" },
     Case::Rule { rule: Rule::NoExportForRankOrProject, why: "Act 1's rank and Telescope runs sell compute and never ship: a pad, its goods' makers, fuel and land cost more than they pay back in one run (310: Act 2 ships under every aim, its command credits fading with the run's)" },
     Case::Introspect { command: "introspect", share: 33, why: "Insight is kept across retirements and earns talent points: about a third of the earning steps (4 beside the earner's 10), the rest still earn. 326's read (seeds 4819-4842, 8 timelines): a third against a quarter brought the first mothership fall a timeline sooner and Deep Thought in 21 careers of 24 (was 1)" },
-    Case::Cortex { simple: false, path: &["logic-root", "vigilance-footing", "logistics-head", "serenity-cap", "rhetoric-income", "rhetoric-prices", "rhetoric-fund", "rhetoric-ranks#1", "rhetoric-exchange", "rhetoric-x"], why: "skilled's (449): processors, then War Footing, as a warship's price waits on what a project takes a day; the run-start goods and the boredom cap, then the credits line through Rhetoric to its capstone. About ten points a timeline are ever spent. 449's read (seeds 6657-6680, 4 timelines, 24 careers): against the simple order the same fleet at the arrival and 18 timelines won, not 5; orders through Vigilance, Logistics or Logic, which took the boredom cap or sale prices late, held 26-41% less fleet" },
+    Case::Cortex { simple: false, path: &["logic-root", "vigilance-footing", "serenity-cap", "rhetoric-income", "rhetoric-prices", "logistics-steady", "logistics-cold", "logistics-power#0", "logistics-stock#0", "logistics-exchange", "logistics-x"], why: "skilled's (449, 484): processors, then War Footing, as a warship's price waits on what a project takes a day; the boredom cap, the two credits talents, then what makers give and eat through Logistics to its capstone: a grown run is short of energy and goods, not of ranks" },
     Case::Cortex { simple: true, path: &["logic-root", "logistics-head", "serenity-cap", "rhetoric-income", "rhetoric-prices", "rhetoric-fund", "rhetoric-ranks#1", "rhetoric-exchange", "rhetoric-x", "rhetoric-cloud"], why: "medium's and casual's (449, `simple_talents`): what a player sees at once: processors, starting goods, a longer run, then credits, one branch to its end; without War Footing, whose worth shows only once ships are being paid for" },
     Case::Pick { upgrade: "electrochemistry", part: "electrochemistry_credits", why: "credits +5% at once, where the Fuel Cell Array eats propellant the generalist keeps for launches (its Skip row)" },
     Case::Pick { upgrade: "meditation_garden_tech", part: "meditation_garden_build", why: "the Garden adds to every Dream's relief, the generalist's Act 2 boredom tool, where Fund −10% saves little on a rank's few Funds" },
@@ -83,6 +96,8 @@ pub const CASES: &[Case] = &[
     Case::TrackFirst { upgrade: "mass_driver_tech", why: "opens the Mass Driver, an outlet for goods with no pad, propellant or Load" },
     Case::TrackFirst { upgrade: "total_mobilization", why: "Industry to its capstone, then Aerospace to AEGIS: 296's winning set focuses those two, and every timeline that completed AEGIS won (timeline 1 only since 330: from `INDUSTRY_FROM` on Industry alone is ticked)" },
     Case::TrackFirst { upgrade: "aegis_program", why: "see the row above" },
+    Case::YardsFirst { upgrade: "carrier_yards", why: "484: for its full price a Carrier is worth twice a Cutter to the fleet; with Industry ticked first a timeline built fewer than one, and the fleet held 110 less (SE 9, 24 careers)" },
+    Case::Project { id: "foundation_grant", why: "484: every later run of the timeline opens with a pad, a smelter, three panels and two excavators, about 200 days of a poor run's work, for 3,000 credits and energy and titanium that stand at their caps" },
     Case::Project { id: "aegis", why: "the supership AEGIS, Aerospace's last row's project: in 296's read every timeline that completed it won its battle" },
     Case::Build { building: "proving_grounds", upto: 12, why: "Earth Tech's own maker in Act 2 (2 a day each): 296's winning set made 10-15x the generalist's Earth Tech from them, where the bit of everything, judging by credits, never buys one" },
 ];
@@ -113,6 +128,14 @@ pub fn make_once_shipping() -> impl Iterator<Item = &'static str> {
 pub fn research() -> impl Iterator<Item = &'static str> {
     CASES.iter().filter_map(|c| match c {
         Case::Research { id, .. } => Some(*id),
+        _ => None,
+    })
+}
+
+/// The research the growth rule buys, in table order (484).
+pub fn grow_research() -> impl Iterator<Item = &'static str> {
+    CASES.iter().filter_map(|c| match c {
+        Case::Grow { id, .. } => Some(*id),
         _ => None,
     })
 }
@@ -199,6 +222,14 @@ pub fn track_first() -> impl Iterator<Item = &'static str> {
     })
 }
 
+/// The Earth Tech rows ticked alone first from timeline 2, in order.
+pub fn yards_first() -> impl Iterator<Item = &'static str> {
+    CASES.iter().filter_map(|c| match c {
+        Case::YardsFirst { upgrade, .. } => Some(*upgrade),
+        _ => None,
+    })
+}
+
 /// The buildings the table owns a count of: (building, up to).
 pub fn builds() -> impl Iterator<Item = (&'static str, u32)> {
     CASES.iter().filter_map(|c| match c {
@@ -238,6 +269,7 @@ pub fn table() -> String {
             Case::MakeOnceShipping { res, why } => format!("make {res} once shipping: {why}"),
             Case::Skip { building, why } => format!("skip {building}: {why}"),
             Case::Research { id, why } => format!("research {id} early: {why}"),
+            Case::Grow { id, why } => format!("research {id} once an Act 2 run ships: {why}"),
             Case::Project { id, why } => format!("fund {id} first: {why}"),
             Case::Rebuild { id, why } => format!("rebuild {id} in Act 2: {why}"),
             Case::Earner { command, why } => format!("earn by {command}: {why}"),
@@ -251,6 +283,7 @@ pub fn table() -> String {
             }
             Case::Pick { upgrade, part, why } => format!("pick {part} at {upgrade}: {why}"),
             Case::TrackFirst { upgrade, why } => format!("reach {upgrade} first: {why}"),
+            Case::YardsFirst { upgrade, why } => format!("reach {upgrade} alone first from timeline 2: {why}"),
             Case::Build { building, upto, why } => format!("own {upto} {building}: {why}"),
         })
         .collect::<Vec<_>>()
@@ -321,7 +354,9 @@ mod tests {
                 super::Case::Skip { building, .. } | super::Case::Build { building, .. } => {
                     assert!(c.building(building).is_some(), "{building}")
                 }
-                super::Case::Research { id, .. } => assert!(c.research.iter().any(|r| r.id == *id), "{id}"),
+                super::Case::Research { id, .. } | super::Case::Grow { id, .. } => {
+                    assert!(c.research.iter().any(|r| r.id == *id), "{id}")
+                }
                 super::Case::Project { id, .. } | super::Case::Rebuild { id, .. } => {
                     assert!(c.projects.iter().any(|p| p.id == *id), "{id}")
                 }
@@ -335,7 +370,7 @@ mod tests {
                     c.earth_tech.iter().any(|t| t.id == *upgrade && t.parts.iter().flatten().any(|p| p.id == *part)),
                     "{upgrade}/{part}"
                 ),
-                super::Case::TrackFirst { upgrade, .. } => {
+                super::Case::TrackFirst { upgrade, .. } | super::Case::YardsFirst { upgrade, .. } => {
                     assert!(c.earth_tech.iter().any(|t| t.id == *upgrade), "{upgrade}")
                 }
             }

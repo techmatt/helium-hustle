@@ -80,7 +80,7 @@ each commit (a doc-only one too) waits for the bundle's build, ~100 s cold, ~36 
 **A tier's fleet** (433): `timelines --timelines 4 --player TIER --ideology AXIS --json --lean`,
 the fleet that met each arrival in `falls[].end.fleet_strength` (its timeline `end.number`),
 paired by `python scripts/tiers.py BASE.jsonl ARM.jsonl ...`: 24 seeds farmed ~45-60 s,
-48 seeds ~90 s (a commit's first farm job 3-5 min).
+48 seeds ~90 s (a commit's first farm job 3-7 min; 484's grown careers: 24 seeds 75-210 s).
 
 **An adversary's cost to the player's fleet** (307): `hh-sim timelines --json` gives each
 timeline's `fleet` (`player_made`: the fleet less Earth's own yards, [simulator-measuring.md](simulator-measuring.md)),

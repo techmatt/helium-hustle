@@ -33,9 +33,9 @@ build recreation_dome up to 5
 build storage_depot up to 4
 if free land < 3
   buy land
-# A Data Center is a processor for 4 energy a day: only with power to spare. Three
-# give the earner four processors (Powerhouse's Dream day). A new one's processor
+# A Data Center is a processor for 4 energy a day: only with power to spare. Four
+# give the earner the fifth processor Powerhouse's Dream day needs. A new one's processor
 # starts unassigned: the earner takes it.
 if energy per day > 6
-  build data_center up to 3
+  build data_center up to 4
   assign processors 2 all

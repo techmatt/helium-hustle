@@ -96,6 +96,20 @@ pub(super) fn table_project(v: &View) -> Option<&'static str> {
     cases::projects().find(|id| v.projects.iter().any(|x| x.id == *id && x.unlocked && !x.completed))
 }
 
+/// Each open class within reach with its strength per 1,000 of its whole price (484).
+pub(super) fn ships_worth(v: &View, reach: &dyn Fn(&hh_core::view::ProjectView) -> bool) -> Vec<(Fx, &'static str)> {
+    let rules = hh_core::battle::shipped();
+    v.projects
+        .iter()
+        .filter(|x| x.group == Some("ships") && x.repeatable && x.unlocked && reach(x))
+        .filter_map(|x| {
+            let class = x.id.strip_prefix("ship_")?;
+            let p = priced(&x.costs);
+            (p > Fx::ZERO).then(|| (hh_core::battle::unit_strength(rules, class) * Fx::from_int(1000) / p, x.id))
+        })
+        .collect()
+}
+
 /// The open ship class most paid into (its costs paid at buy prices over its price), if any
 /// is part paid and what it still owes can be had: each cost on hand, made, or bought by a
 /// command open now (335's `ship_finish`; circuits have no buy, so a Carrier short of them
@@ -531,7 +545,7 @@ pub(super) fn flows(v: &View) -> BTreeMap<&str, (Fx, Fx)> {
         }
     }
     let e = f.entry("energy").or_default();
-    e.1 += step_energy(v).mul_int(i64::from(v.processors));
+    e.1 += step_energy(v).mul_int(i64::from(v.processors.min(FED.with(std::cell::Cell::get))));
     // The Mass Driver (272): its good a day, and its pulse spread over the days a launch
     // takes to load.
     if let Some(d) = &v.mass_driver {
@@ -646,7 +660,8 @@ pub(super) fn resolve<'a>(v: &'a View, id: &'a str) -> &'a str {
     let Some(b) = v.building(id) else { return id };
     let uses = b.upkeep.get("energy").copied().unwrap_or(Fx::ZERO);
     // (Energy sitting at its cap is spare enough, whatever the content rates say.)
-    if uses > Fx::ZERO && spare_energy(v) < uses && !at_cap(v, "energy") {
+    let grows = FED.with(std::cell::Cell::get) != u32::MAX;
+    if !grows && uses > Fx::ZERO && spare_energy(v) < uses && !at_cap(v, "energy") {
         if let Some(m) = v
             .buildings
             .iter()
@@ -1135,11 +1150,18 @@ thread_local! {
     static BOREDOM_VALUE: std::cell::Cell<i64> = const { std::cell::Cell::new(100) };
     /// The `faded` knob (433): [`step_credits`] reads the engine's figure. Set at each look.
     static FADED: std::cell::Cell<bool> = const { std::cell::Cell::new(true) };
+    /// The processors whose steps [`flows`] counts as eating energy (484). Set at each look.
+    static FED: std::cell::Cell<u32> = const { std::cell::Cell::new(u32::MAX) };
     /// `promote=0` (433): Promote's research is not [`researchable`]. Set at each look.
     static NO_PROMOTE: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     /// The boredom module's phases from the config (430: each phase's first run day and base
     /// rate), for [`end_growth`]. Set by the player at each look.
     static BOREDOM_PHASES: std::cell::RefCell<Vec<(u64, Fx)>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// Sets how many processors' steps [`flows`] counts as eating energy (484).
+pub(super) fn set_fed_steps(n: u32) {
+    FED.with(|x| x.set(n));
 }
 
 /// Sets whether the player leaves Promote's research alone ([`researchable`]).

@@ -6,8 +6,9 @@ takes over at Act 2's first run and plays the career on its own. A startup progr
 mothership. Players never get these programs: they measure what the language can say, and
 whatever a good program can't say is a finding. Code: `crates/hh-sim/src/handsfree.rs` (the set, the hand and the report in `handsfree/`).
 Programs: `configs/sim/handsfree/`. Its catch-up to rules 401-405 and the trial of the newer
-instructions on it: `experiments/results/406_players_catch_up_and_instruction_trial/`. The current set's retune:
-`experiments/results/331_handsfree_retune_and_skilled_fallback/` (317's:
+instructions on it: `experiments/results/406_players_catch_up_and_instruction_trial/`. The current set's
+rebuild: `experiments/results/484_overnight_sim_players_and_balance/` (331's retune:
+`experiments/results/331_handsfree_retune_and_skilled_fallback/`; 317's:
 `experiments/results/317_sim_player_update/`); the programs' earlier history and the ablation
 of what made them win: `experiments/results/296_hands_free_programs_2/` (294's first pass:
 `experiments/results/294_hands_free_benchmark/`).
@@ -68,16 +69,16 @@ blanks not counted) beside it: a slightly worse set that is 20% shorter is proba
 better one. When nothing wins, the measure is the fleet against the waves: the mean wave-1
 ratio (1.0 is an even fight), waves won and how far the arrival got.
 
-**Where it stands (436, rules 167):** the shipped set (four programs) destroys the mothership
-in 5 of 24 careers within 8 timelines at `swarm_scale` 3.25 (fresh seeds 6705-6728; mean score
-8.08, wave-1 ratio 1.61). 448 lowered the scale, sized against skilled, and this
-set has not been read since. Before that the scale was sized against this set, then the strongest sim
-player (Matt, Dec 11: median first fall about timeline 4, none in 2;
-[rulings/battle.md](rulings/battle.md)) and won 43 of 48 (342, rules 129), so 436's read is far
-short of that; whether the set is re-tuned is open. Its variables: `FUNNEL_DAY` (all science to Earth
-from that day), `CLIMBED` (the earner's flag that frees `research cheapest`) and
-`SPACE_TIMELINE` / `SPACE_RUN` (Focus turns from Industry to Aerospace); `RANK` is 328's. Reads:
-`experiments/results/331_handsfree_retune_and_skilled_fallback/` and `339_…/`.
+**Where it stands (484, rules 194):** the shipped set (four programs, 123 lines) destroys the
+mothership in 24 of 24 careers within 3 timelines at `swarm_scale` 2.2 (fresh seeds
+6945-6968: timeline 2 in 20, timeline 3 in four; mean score 2.17). That is sooner than the
+ruling's median first fall about timeline 4, none in 2
+([rulings/battle.md](rulings/battle.md)). Its variables: `BOOT` (Insight that timeline 1's
+first runs gather for Head start), `OPENED` (the opening is over), `CLIMBED` (the earner's
+flag that frees the economy's research), `PG_WAIT` (how long timeline 1 waits for a Proving
+Grounds), `FUNNEL_DAY` (all science to Earth from that day), `RICH` (ships are funded only
+above it), `MIN_DEMAND` (the shipper's) and `SPACE_TIMELINE` / `SPACE_RUN` (Focus turns from
+Industry to Aerospace).
 
 ## The player
 

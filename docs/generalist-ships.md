@@ -15,6 +15,11 @@ rules (docs/rulings/sim.md); each knob in one line: [rulings/sim-knobs.md](rulin
   paid into, whatever it pays that day. Its credits come at no less than `fund_share` of the
   credits earned a day: from leftovers alone growth took them all (seed 4133's Power Export Treaty:
   never a quarter paid in a timeline).
+- **Skilled's order in Act 2** (484; not with `simple_ships`): the class of most strength for its
+  price within `ship_reach` leads, and while credits pile up the timeline's own projects (the
+  Telescope's rebuild and the rank-5 one too) and the next classes are funded beside it, as each
+  takes at most 30 credits a day ([generalist-growth.md](generalist-growth.md)). The rules below
+  choose those next classes, and are the whole rule for medium and casual.
 - **Ships** (299): once the Ships group is open and the table's project is not, an open
   repeatable class is funded (319, `view::ship_project`: of the classes within `ship_band`
   of the best strength per whole price at buy prices, the one completed least, so the fleet
@@ -30,32 +35,22 @@ rules (docs/rulings/sim.md); each knob in one line: [rulings/sim-knobs.md](rulin
   far over its calendar days, gaps counted) plus the credits on hand. Before it, the pick
   moved on to the class least built (a Dreadnought) late in a timeline, and it sat part paid
   at the arrival: 28% of the ship credits in 378's baseline. With every open class out of
-  reach, no ship is funded, but `idle_ships`, `ship_day` and `rush_day` still hold credits
+  reach, no ship is funded, but `idle_ships` and `ship_day` still hold credits
   as for one; those credits count toward the reach, so the cheapest class comes back in.
 - **`grant`** (448; 100 by default, 0 off): a Science Institute Grant takes the ship's place when its worth
   to the fleet beats the best class's strength at its price. Its worth is the points a day it adds
   (its own and what its Focus moves, unticked tracks at half) × the days left, in rows, at
   `ROW_STRENGTH` a row × the share of the calendar left. At today's numbers the first grant is worth
-  a quarter to a half of what its price buys in ships at best, so none is bought.
-- **`ship_day`** (340; 1200 by default, 0 off): in Act 2, from run day 1200 with a class
-  open, the building pick skips a bottleneck's maker and stops after the boredom cap's
+  a quarter to a half of what its price buys in ships at best, so none takes a ship's place. One
+  is bought beside the ships while credits pile up in a timeline's first half
+  ([generalist-growth.md](generalist-growth.md), *Ships while it grows*).
+- **`ship_day`** (340; on, 0 off): in Act 2, once boredom is at 85% of its cap (`LATE_AT`, 484)
+  with a class open, the building pick skips a bottleneck's maker and stops after the boredom cap's
   building, `pg_run`'s Proving Grounds excepted (they are Earth Tech's, not the run's), and
   the idle credits go to Earth Tech again past the reserve (`idle_ships` holds them before).
   The credits then gather and the ship takes its funding cap from them. Before, each look
   saved for the next building and the ship got what was left: on 339's fresh-read seeds about
   a sixth of the cap.
-- **`rush_day`** (366; 1400 by default, 0 off): in Act 2, from run day 1400 with a class
-  open, the ship is funded at its most a day of each cost on hand that the objective's
-  project doesn't still need (as the hands-free set's
-  earner funds its Cutters `all` once its economy is built), holding nothing back for the
-  look's target (a Dome waits on what the drain leaves) or the next research, and the idle
-  credits stop buying science for Earth Tech: they wait for the ship. It sits after
-  `ship_day`, so the building pick has already stopped growing the run (a `rush_day` below
-  `ship_day` drains beside the full pick: unread). Before, past `ship_day` those credits went
-  back to Earth Tech and the ship got only the excess over a gap: about 35% of a timeline's
-  credits reached ships, against the set's ~65%, so it built about one Cutter a timeline to
-  the set's three. Earlier is worse: from day 600 the drain starved the run (launches a
-  timeline 97 to 34). The tuning arms: [366's write-up](../experiments/results/366_winning_generalist/README.md).
 - **`fuel_line`** (340, on): in Act 2 the first active pad's fuel (one launch's) is wanted
   even before it holds cargo, and its buy line is written whatever the look's credits, as
   the hands-free set's shipper keeps fuel on a built pad. Skilled was short of credits at

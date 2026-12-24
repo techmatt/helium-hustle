@@ -25,6 +25,11 @@ knob in one line: [rulings/sim-knobs.md](rulings/sim-knobs.md).
   cap on seats past main's and Fund's: Theorize for the Rationalist, Dream for the
   Humanist (`dream_tool`: seats for the day's growth, a buyable Meditation Garden instead of
   a Dome). With `theorems` the Abstract Theorems to Class A are Act 2's first focus research.
+- **Under `grow` (Act 2, 484):** the loads name their goods while the next building waits on one a
+  pad would take; every active pad's fuel is kept (and the Fuel Cells' burn), once the run has
+  launched or a pad is half full; with the Microwave Receiver, Buy Power fills the store whenever
+  credits pass what is held; one processor on its own tab (slot 4) runs a Promote for each good
+  shipped in turn; and Introspect waits while the run is too poor to launch.
 - **Prices:** a pad good's price is what the engine pays for a unit launched now
   (`shipments::pay`), read at every look. A credit command's step is the engine's figure
   now, faded by the run's sales (`faded`, 433: content's credits read worse on the Humanist).

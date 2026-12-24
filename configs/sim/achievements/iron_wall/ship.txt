@@ -1,6 +1,16 @@
-# Shipper (Program C, one processor; 317): loads and launches the He-3 pad, keeping a launch's
-# propellant once a pad is built.
-load pads he3
-launch pads he3
-if launch_pad owned > 0 and propellant < 20
-  20x buy propellant
+# Shipper (Program C): loads every pad and launches a good while its demand is MIN_DEMAND% or
+# more (the reading opens with Market Awareness; before it, whenever a pad is full), and keeps
+# propellant for the launches: 25 always, up to 70% of the store above RICH credits.
+# A new Data Center's processor starts unassigned: this tab takes it.
+MIN_DEMAND = 40
+
+assign processors 3 all
+3x load pads
+if market awareness not researched or helium-3 demand >= MIN_DEMAND
+  launch pads he3
+if market awareness not researched or circuit boards demand >= MIN_DEMAND
+  launch pads circuits
+if launch_pad owned > 0 and propellant < 25
+  5x buy propellant
+if credits > RICH and propellant < 70%
+  5x buy propellant

@@ -172,5 +172,9 @@ main 2f9f9578 and on 449's tree).
 4031-4042 again (483's development read of the generalist, revision 194: `timelines --timelines 4
 --json`, main 06b7de3f and 483's tree). 6873-6896 (483's fresh paired read: the same command and
 sides, after its last change to a player).
+6657-6680 a fifth time and 6681-6704 again (484's tuning reads, revision 194: `timelines --timelines 4 --player <tier>
+--ideology <axis> --json`, about 150 player, knob and number arms). 6897-6944 (484's fresh tier
+read: the same command, every tier and axis, main 6ebb4c4c and 484's players). 6945-6968 (484's
+fresh hands-free read: `handsfree --timelines 8 --json`; the sets were tuned on seeds 1-24).
 
-Next free: 6897
+Next free: 6969

@@ -1,0 +1,81 @@
+# The generalist's growth in Act 2
+
+How the generalist ([generalist.md](generalist.md)) grows an Act 2 run (`grow`, 60 by default;
+0 plays Act 2 as Act 1). Before 484 its Act 2 runs kept one Helium-3 pad and earned 20-30
+thousand credits; with these rules a run earns 200-400 thousand. The code:
+`agents/generalist/growth.rs`. Numbers are strategy, not rules; the knobs:
+[rulings/sim-knobs.md](rulings/sim-knobs.md).
+
+**What a launch sells for** (`Markets`): read off the rules at each look, each pad good's
+credits a unit at full demand with the speculators' cut now, and what moves its demand: the
+drift to rest, a launch's dip, a Promote's push. `sale` is the credits a day that many units a
+day of a good settle at, so a second maker of the same good is worth less than the first and a
+second good is worth a pad.
+
+**What to buy** (`growth`): every purchase is priced with what it needs beside it (its missing
+inputs' makers, energy from the cheapest power maker or from what earns least now, land, the
+share of a pad it fills) and compared on the days its sales take to pay that back.
+
+- A purchase within `grow` days comes before everything but the quest's building when it can
+  be paid for, a bottleneck's maker when it can be paid for, and the first lab (most research
+  is hidden before one).
+- A slower one, within `payback` days (400 with credits piled up), comes after the rank's and
+  the tool's processors, the boredom cap and the engines. It also grows beside a project, which
+  takes at most 30 credits a day.
+- A run opens on its export line alone: before the first launch every program step earns, and
+  no project is paid (unless credits are piled up).
+- The quest's building (its credits) and a bottleneck's maker (all it costs) wait until they can be
+  paid for, or nothing pays back soon. Saved for from a run's first days, either held up the first launch.
+- Late in a run, boredom at 85% of its cap (`LATE_AT`), it buys nothing more for itself.
+- A Recreation Dome or a Meditation Garden is bought only while the days it adds to the run,
+  at the run's credits a day, are worth its price. The Humanist's Gardens without this took
+  two credits in five.
+- While it grows, past the first three processors (`rank_procs`), none is bought that the run
+  has no energy for: one run stood at 0 energy for two thousand days with a Data Center to every
+  Solar Panel. A grown run buys on, as a rank's Fund research is paid for in processors.
+- With `pads=N` (the simple player) it stops at N Launch Pads and buys no maker of more than
+  they carry, and no Mass Driver.
+
+**What the pads carry** (`steer`, on; off for casual and the simple player, who sell the loading
+order's first good alone): each empty pad takes the good that pays most for the days it waits
+on it, its return and the filling, each pad already on a good counted as one more dip in its
+demand. A good a program buys ships only from a pile past what is saved for, and one the next
+building is short of is left alone, unless a pad has begun to load it: a half-full pad launches
+nothing.
+
+**What runs** (`energy_plan`): energy is what a grown run is short of (a Solar Panel's titanium
+price passes the store at about the seventeenth). While the makers eat more than there is, those
+that earn least for it are switched off. A maker of an input rests while its stock covers
+`STOCKED_DAYS` of its use, unless the next building is short of it; a lab rests with no research
+left for it when the circuits it eats would sell for more. Pads, processors and engines stay on.
+
+**Its research** (the table's `Grow` rows): once the run ships, Solar Panel, Excavator and
+Fabricator output, Dream Protocols, the Load's size, and Aerospace's two launch rows. Then the
+table's other rows, the Dome's blueprints among them, before Promote's research and Speculator
+Analysis: with Promote's first, timeline 2's runs had 0.2 Domes, not 3.2, and the fleet read 65
+less (SE 9). The table's rows last out a run, so from timeline 2 on skilled in fact never Promotes;
+medium and the simple player, with fewer rows, do.
+
+**Ships while it grows** (not with `simple_ships`): the class worth most for its whole price (the
+Carrier once Earth builds it) comes first and is paid even while the run grows, from what the next
+purchase and the launches' propellant leave, once three launches have paid. As a class takes at most
+30 credits a day (60 with War Footing), each further pile of credits (`SHIP_PILE`) funds one more
+project beside it, the timeline's own first (cheapest first; a
+Science Institute Grant only in the timeline's first half), then the next classes; none worth less than a third of the best at its price
+(`BESIDE_BAND`: the Tender and the Hornet sat part paid at the arrival and ate the Carrier's
+titanium and circuits). The two rules together read +81 (SE 12) on seeds 6657-6680.
+Each project takes its goods from what those before it in the line leave: promised the same
+circuits, several of them took what the pads and the next building needed (+36, SE 12).
+
+**The Carrier's yards first** (the table's `YardsFirst` row; not with `simple_ships`): from
+timeline 2 only Society is ticked until Carrier-class is reached. A Carrier holds about twice the
+fighting strength of any smaller ship for its whole price: on seeds 6657-6680 the fleet at the
+arrival read +110 (SE 9), from 444 to 554.
+
+**Tried and dropped** (seeds 6657-6680, timelines 2-4; arms:
+[484's write-up](../experiments/results/484_overnight_sim_players_and_balance/README.md)): engines
+bought ahead of the waves to come, credits paced over the days left, resting a good with cargoes
+to spare, holding every buy while a full pad waits on energy, a reserve for a run's first days,
+goods saved for the best class, the Dome's blueprints as a `Grow` row, growing on purchases of
+up to 100 or 150 days, Dreams priced at a launch's energy, switching a pad that has begun to load,
+the best class at its most a day whatever the run needs.

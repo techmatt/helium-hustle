@@ -337,8 +337,13 @@ pub const MEDIUM_KNOBS: &str = "simple_ships=1,simple_talents=1";
 /// What casual does not know to do (433): medium's, and plain-line programs only (`plain`),
 /// no speculator counters (no Arbitrage Engines, no Promote, neither Trade Promotion nor
 /// Speculator Analysis: `engines=0,promote=0`; Market Awareness, which reveals demand and
-/// also opens the Engine, every tier buys).
-pub const CASUAL_KNOBS: &str = "simple_ships=1,simple_talents=1,plain=1,engines=0,promote=0";
+/// also opens the Engine, every tier buys); and (484) selling more than one good (`steer=0`:
+/// every pad carries the loading order's first).
+pub const CASUAL_KNOBS: &str = "simple_ships=1,simple_talents=1,plain=1,engines=0,promote=0,steer=0";
+/// The deliberately simple player like Matt's own (484): two pads on the loading order's first
+/// good (Helium-3), one processor on Promote, no Arbitrage Engines; the rest as casual, at
+/// medium's looks.
+pub const SIMPLE_KNOBS: &str = "simple_ships=1,simple_talents=1,plain=1,engines=0,steer=0,pads=2";
 
 /// The medium tier (200, 221; by knowledge since 433): [`skilled`] less [`MEDIUM_KNOBS`], at
 /// skilled's looks.
@@ -358,6 +363,12 @@ pub fn casual(commit: Option<usize>) -> String {
     format!("{},min_gap={CASUAL_GAP},{CASUAL_KNOBS}", skilled(commit))
 }
 
+/// The simple player (484; [`SIMPLE_KNOBS`]): a measuring player for `hh-sim`, not a tier and not
+/// among the live autoplayer's (`live::PLAYERS`).
+pub fn simple(commit: Option<usize>) -> String {
+    format!("{},{SIMPLE_KNOBS}", skilled(commit))
+}
+
 /// The strong tier (354): the live autoplayer's default, [`skilled`] itself since 369 (its one
 /// knob, `table_hold`, is every tier's default now). The name stays so the toolbar's default
 /// and a browser's kept choice still mean a player.
@@ -365,11 +376,17 @@ pub fn strong(commit: Option<usize>) -> String {
     skilled(commit)
 }
 
-/// The tiers by name, each a spec for an axis (`None`: the first): what `casual`, `medium`,
+/// The players by name, each a spec for an axis (`None`: the first): what `simple`, `casual`, `medium`,
 /// `skilled`, `strong` and `expert` mean wherever a player is named (the autoplayer, `hh-sim
 /// generalist --tiers`, and a bare tier name as an `--agents` spec, [`build`]).
-pub const TIERS: &[(&str, Tier)] =
-    &[("casual", casual), ("medium", medium), ("skilled", skilled), ("strong", strong), ("expert", expert)];
+pub const TIERS: &[(&str, Tier)] = &[
+    ("simple", simple),
+    ("casual", casual),
+    ("medium", medium),
+    ("skilled", skilled),
+    ("strong", strong),
+    ("expert", expert),
+];
 
 /// A tier: its spec for an axis (`None`: the first).
 pub type Tier = fn(Option<usize>) -> String;

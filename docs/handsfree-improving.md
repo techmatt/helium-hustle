@@ -43,13 +43,22 @@ Lessons from 294's and 296's passes, all still true of the rules:
   project's unlocks but does not complete it, and only its completion opens Feed the Yards,
   Earth's Armada, the Ships group and AEGIS: from 299 to 317 the set never reached them.
   `fund artificial_cognition max` in timeline 1 opens them for the career.
-- **Warships from spare credits (317):** Cutters (wave 2's counter) funded past a reserve
-  of credits; with no reserve, or a low one, the economy starves (no propellant, no launches).
-- **Ship from the start (317):** since 310 a He-3 pad, loaded and launched by its own
-  one-processor tab, out-earns the fading compute.
+- **Warships from spare credits (317):** funded past a reserve of credits; with no reserve, or
+  a low one, the economy starves. A funding rate lasts until it is set again, so give each an
+  `else` that sets it to 0. A Cutter's propellant at full rate takes what the launches need:
+  fund that resource alone, 5 a day, from a store over half full.
+- **One Proving Grounds in timeline 1 (484):** The Lunar Frontier asks for it, and the quests
+  that open the ships come after. A timeline 1 with none leaves them shut through timeline 2
+  too, as Artificial Cognition is a project of its timeline and the set pays for it only in the
+  first. Its 100 energy is rarely in store by chance: a `while` holds the economy tab for it.
+- **Open in steps (484):** a run without Head start (`logistics-head`) sits at 0 energy on one
+  panel. Take it second, after `logic-root`, and open with `while` loops, each holding the tab
+  until its step is done: panels, the Blueprints, then one mine, Refinery, Smelter and pad.
+- **Three pads, not one (484):** two on He-3 and one on circuits, launched only at 40% demand
+  or more, with Arbitrage Engines: 155-216k credits a run where the one-pad set made 21-23k.
 - **Earth Tech is the fleet (331).** Research is wiped at every retirement, and past the
   Dome's blueprints `research cheapest` buys rows a set never uses: `send science 100%` from
-  run day 800, with 5-7 Proving Grounds a run, made three times the Earth Tech, and
+  late in a run, with 5-7 Proving Grounds, made three times the Earth Tech, and
   Industry's capstone (shipyard output ×1.5) came about 2160 where it never had.
 - **Focus:** Industry to its capstone, then Aerospace (331). No line reads a track's rows,
   so the turn is by run number, and it is a cliff: a run early and Industry never finishes
@@ -62,12 +71,11 @@ Lessons from 294's and 296's passes, all still true of the rules:
   timeline 1 the Insight record whose 0.2 carry pays timeline 2's points. A separate
   Introspect tab works as well if it gets 4 processors in timeline 1; the same turn in
   timeline 2 pushed the win to timeline 3.
-- **Less is more:** 294's extras (separate AEGIS and Introspect tabs, the opening titanium
-  and ice buys) cost nothing to drop; its Funds and science funnel came back (328: rank 3
+- **Less is more:** 294's extras (separate AEGIS and Introspect tabs) cost nothing to drop; its Funds and science funnel came back (328: rank 3
   fills Alert; 331). Removals are not additive, so confirm a combination on six seeds.
-- **The Cortex setup's order matters:** moving `vigilance-nationalist` from third, or
-  reaching for the branch tips (`logic-x`, `vigilance-x`, `logistics-x`), halved the
-  arrival fleet.
+- **The Cortex setup's order matters:** on the one-pad set, moving `vigilance-nationalist` from
+  third, or reaching for the branch tips (`logic-x`, `vigilance-x`, `logistics-x`), halved the
+  arrival fleet. Since 484 it is fourth, behind Head start.
 - **Research in order:** `if <research> researched` (472) reads whether one is done; without it
   a later one waits for a stock its forerunner would have spent.
 - **Energy spirals.** A Data Center short of energy stops its processor; gate consumers on

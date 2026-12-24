@@ -1,42 +1,83 @@
-# Economy (Program A, one processor): the two blueprint researches by name (331: 30 science,
-# so the buildings start at once, not at the first `research cheapest`), power, the mining
-# chain, a Launch Pad on He-3 (317: 310's Act 2 launches pay far more than the fading
-# compute; the shipper, C, loads and launches it), two Labs, then whatever research is
-# cheapest once the earner's climb is done (CLIMBED, set in the earner; it is how the set
-# reaches Proving Grounds' charter and the Recreation Dome), and Proving Grounds up to 12
-# (331: in every run; the late runs' feed Aerospace once Focus turns to it).
-# From run day FUNNEL_DAY all science goes to Earth (331): research is wiped at every
-# retirement, and past the Dome's blueprints `research cheapest` only bought rows the set
-# never uses (~4,000 science a run). Sent to Industry instead, with the Proving Grounds',
-# it is about three times the Earth Tech a timeline, and Industry reaches Total
-# Mobilization (shipyard output x1.5) around 2160. 600 loses the Dome in some runs; 1000
-# sends less.
-# The Excavators wait for the Smelter (406): built first, their upkeep and the earner's steps
-# kept energy under the Smelter's 25 to build, so a run sat on one panel with no titanium, no
-# pad and no launch (timeline 1 launched nothing). On 48 paired seeds: waves won 7.8 -> 11.1
-# a career, wave-1 ratio x1.32 -> x1.66.
-FUNNEL_DAY = 800
+# Economy (Program A, one processor). A run opens in four steps, each a `while` so that
+# nothing else takes its energy, titanium or science: three panels; the Cortex's first points
+# (timeline 1 only: the earner's BOOT); the two Blueprints; then one mine, one Refinery, one
+# Smelter and one pad. The opening is over (OPENED) at the first launch or at OPEN_CREDITS.
+# Then a panel whenever the day's surplus is under SPARE, the research list, and a base of
+# three pads (two on He-3, one on circuits).
+# Research waits for the earner's CLIMBED (its Geopolitical Intelligence is done), or cheaper
+# rows take every 400 science first. From run day FUNNEL_DAY all science goes to Earth, to
+# Focus's track: research is lost at a retirement.
+# ICE: the Fabricators cost some and nothing here mines it, so it is bought.
+SPARE = 8
+RICH_TI = 500
+ENGINES = 2
+FUNNEL_DAY = 1000
+PG_WAIT = 900
+OPENED = 0
+OPEN_CREDITS = 3000
 
-research basic_blueprints
-research advanced_blueprints
-if energy per day < 6
+while solar_panel owned < 3
+  if titanium < 15
+    3x buy titanium
   build solar_panel
-build smelter up to 1
-build launch_pad up to 1
-set pads he3 up to 1
-build fabricator up to 1
-build research_lab up to 2
+while insight < BOOT
+  if titanium < 40 and credits > 200
+    3x buy titanium
+  build solar_panel up to 5
+while advanced_blueprints not researched
+  research basic_blueprints
+  research advanced_blueprints
+while OPENED = 0
+  build excavator up to 3
+  build refinery up to 1
+  build smelter up to 1
+  if launch_pad owned = 0 and titanium < 20
+    3x buy titanium
+  build launch_pad up to 1
+  set pads he3 up to 1
+  build solar_panel up to 4
+  if returning pads > 0 or credits > OPEN_CREDITS
+    SET OPENED = 1
+if energy per day < SPARE
+  if titanium < 50% and credits > RICH_TI
+    5x buy titanium
+  build solar_panel
 if CLIMBED = 1 and run day < FUNNEL_DAY
+  research market_awareness
+  research regolith_processing
+  research panel_efficiency
+  research shipping_efficiency
   research cheapest
 if run day >= FUNNEL_DAY
   send science 100
 build battery up to 2
-build refinery up to 1
-if smelter owned > 0
-  build excavator up to 4
-build recreation_dome up to 5
-build storage_depot up to 4
-if energy per day > 3
-  build proving_grounds up to 12
+# Timeline 1 needs one Proving Grounds (The Lunar Frontier), or the quests that open the ships
+# stay shut through timeline 2. Its 100 energy is rarely in store unless this waits.
+if timeline = 1 and proving_grounds_charter researched
+  while proving_grounds owned = 0 and run day < PG_WAIT
+    build proving_grounds up to 1
 if free land < 3
   buy land
+build storage_depot up to 4
+build recreation_dome up to 5
+# Only with power to spare: every row below costs energy to build or to run.
+if energy per day > 2 or energy > 60%
+  if ice < 25
+    5x buy ice
+  build fabricator up to 1
+  build research_lab up to 2
+  build launch_pad up to 3
+  if launch_pad owned > 1
+    set pads circuits up to 1
+  if launch_pad owned > 2
+    set pads he3 up to 2
+  build fabricator up to 2
+  build smelter up to 3
+  build refinery up to 8
+  build excavator up to 14
+  build data_center up to 2
+  build arbitrage_engine up to ENGINES
+  build storage_depot up to 8
+  build lava_tube_vault up to 1
+  if run day > 600
+    build proving_grounds up to 6

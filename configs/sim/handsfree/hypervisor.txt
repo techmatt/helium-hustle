@@ -1,22 +1,19 @@
 @startup
-# Hypervisor (296; 317): the startup mark reloads it into Program A at every run's start, one processor on it (436). It loads its Cortex setup (logic-root's processors first, then
-# serenity-cap's boredom cap and logistics-head's goods at each run start), sets Focus,
-# shuts the science funnel the last run left open (331: the economy opens it again at
-# FUNNEL_DAY, once the run's research is bought) and chains the earner (B), the shipper (C)
-# and the economy (A). A run starts with one processor on A and the rest free (436): C takes one, B the rest.
-# Focus (331): Industry, shipyard output's track, until its capstone Total Mobilization;
-# then Aerospace (warships fight 2% harder a row, and Hornets). No line reads a track's
-# rows, so the turn is by the calendar: from run SPACE_RUN of timeline SPACE_TIMELINE on.
-# Timeline 2 reaches the capstone about run 7 and stays on Industry; from timeline 3 the
-# Earth Tech record's Focus brings it by run 6. The turn is a cliff: a run early (5) leaves
-# Industry short of the capstone for good and no career of 48 felled the mothership; a run
-# late (7) cost a timeline.
-# (430) A program moves one line a day, so the order is by what waits longest: the seats,
-# then the tab that takes every spare processor, then the other tabs and the one-off lines.
+# Hypervisor: the startup mark reloads it into Program A at every run's start, one processor on
+# it. It loads its Cortex setup, sets Focus, shuts the science funnel the last run left open
+# (the economy opens it again at FUNNEL_DAY) and chains the earner (B), the shipper (C) and
+# the economy (A). A program moves one line a day, so the seats come first, then the tab that
+# takes every spare processor. C takes one processor, B the rest of those the run opens with; C
+# then takes every one the run gains.
+# Cortex: logic-root's processors, then logistics-head: its 500 credits and 100 of each good at
+# every run's start are what a run opens on (without them a run sits at 0 energy on one panel).
+# Focus: Industry, shipyard output's track, until its capstone Total Mobilization; then
+# Aerospace (warships fight harder a row, and Hornets). No line reads a track's rows, so the
+# turn is by the calendar: from run SPACE_RUN of timeline SPACE_TIMELINE on.
 SPACE_TIMELINE = 3
 SPACE_RUN = 6
 
-@cortex logic-root, serenity-cap, vigilance-nationalist, logistics-head, logistics-steady, rhetoric-income, vigilance-titanium, vigilance-concern, logistics-gather, logistics-power#0, rhetoric-prices, rhetoric-cloud, rhetoric-fund, rhetoric-ranks#1, logic-research, logic-rational, logic-science, serenity-humanist
+@cortex logic-root, logistics-head, serenity-cap, vigilance-nationalist, rhetoric-income, rhetoric-prices, logistics-steady, vigilance-titanium, vigilance-concern, logistics-gather, logistics-power#0, rhetoric-cloud, rhetoric-fund, rhetoric-ranks#1, logic-research, logic-rational, logic-science, serenity-humanist
 load talents "hypervisor"
 assign processors 3 1
 load "earn" into 2

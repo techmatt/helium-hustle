@@ -1,7 +1,7 @@
 # Rulings: sim players
 
 Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean),
-split from [sim.md](sim.md) (188). What each knob named here is (`table_hold`, `rush_day`,
+split from [sim.md](sim.md) (188). What each knob named here is (`table_hold`, `ship_day`,
 `cap_at`, ...): [sim-knobs.md](sim-knobs.md).
 
 - **Two players (Matt, 2026-12-03; 221).** The **generalist** is the default everywhere a
@@ -44,9 +44,7 @@ split from [sim.md](sim.md) (188). What each knob named here is (`table_hold`, `
   (`ship_reach`). *(default, 326)* Once the career has felled the mothership and until it
   holds Full Roster, a class within a third (`roster_band`) of the best not yet built this timeline comes first; in Act 2 the Telescope's rebuild
   takes a ship's place while its worth (its Alert's Earth warships plus its extra science, as
-  credits) a credit is at least the best class's (off by default since 366). *(default, 366)*
-  From run day 1400 of an Act 2 run the ship takes its most a day and idle credits wait for
-  it (`rush_day`), as the hands-free set funds its Cutters once its economy is built.
+  credits) a credit is at least the best class's (off by default since 366).
   **Special cases** for this game are allowed, kept in one short, readable table
   (*default, 221:* Rust, `agents/generalist/cases.rs`). The no-content-names rule binds the
   expert only.
@@ -78,7 +76,7 @@ split from [sim.md](sim.md) (188). What each knob named here is (`table_hold`, `
   are the generalist, each looking at a pace a person could keep. **Casual:** plain-line
   programs only, no speculator counters (no Arbitrage Engines, no Promote, none of their
   research but Market Awareness, which reveals demand), the simple ship rule (the best open
-  class; no band, roster or rush rules). **Medium:** casual plus Promote, Arbitrage Engines
+  class; no band, roster or late-run rules). **Medium:** casual plus Promote, Arbitrage Engines
   and ATLAS appeasement (since 477 every tier pays him: 100% is the engine's default); both take the simple talent order (449: no War Footing). **Skilled:** everything (strong stays skilled). The tiers' measure:
   fleet battle strength held at the arrival, timelines 2-4, paired seeds, casual < medium <
   skilled, each step clear of one SE. *Defaults (433):* the knobs are
@@ -88,6 +86,12 @@ split from [sim.md](sim.md) (188). What each knob named here is (`table_hold`, `
   stronger), casual every 45 (`CASUAL_GAP`). *Open (433, put to Matt):* at medium's looks
   casual's missing knowledge alone read within one SE of medium, so casual's place under
   medium also rests on its looks.
+  *Defaults (484):* skilled and medium sell several goods by price at every look, casual one
+  (`steer=0`). Skilled alone opens the Carrier's yards first, pays the best class first and funds
+  several projects at once; medium and casual play the simple ship rule, one ship at a time. Buying engines ahead of waves and resting a good, which 484's
+  prompt expected of skilled, read level or worse, so no tier does either. The **simple** player
+  (`agents::SIMPLE_KNOBS`: two Helium-3 pads, one processor on Promote, no engines) is a measuring
+  player for `hh-sim`, not a tier and not in the live autoplayer.
 - **Programs in the current language (Matt, 2026-12-21; 433).** The players write programs
   with what the language now has where a line earns its place (processors repeat, `until
   done:`, `fund <x> up to rank K`, `buy land up to N`; `if` and `while` for medium and skilled

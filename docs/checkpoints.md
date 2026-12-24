@@ -8,7 +8,9 @@ tool: no rule or content reads one.
 
 One career of the skilled player, the generalist (`agents::skilled`, committed to the
 Nationalist: `vs::skilled_player`; Matt, 2026-12-03; 221), on one fixed seed, played
-natively, with a save written:
+natively, with `grow=0` (484, `checkpoint_player`: its Act 2 without
+[the growth rules](generalist-growth.md), with which it destroys the mothership in timeline 2),
+with a save written:
 
 - **as each Act 1 quest becomes current, and Act 2's first** (2.1 The Lunar Frontier, 234;
   no later quest's, 372; file `<quest id>.json`): Cheats' *Set current quest* loads it,

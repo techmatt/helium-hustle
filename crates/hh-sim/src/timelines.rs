@@ -37,7 +37,7 @@ const TRACKED_PROJECTS: [&str; 6] =
 const GRANT: &str = "science_institute_grant";
 
 pub const USAGE: &str = "\
-  hh-sim timelines [--seed S] [--timelines N] [--player casual|medium|skilled|strong|expert] [--ideology AXIS|none] [--spec SPEC]
+  hh-sim timelines [--seed S] [--timelines N] [--player casual|medium|skilled|strong|expert|simple] [--ideology AXIS|none] [--spec SPEC]
                    [--max-ticks T] [--config F] [--set module.key=value]... [--json] [--earth-tech PERCENT,PG[,TRACK+TRACK]] [--knobs k=v,...]
                    [--from STATE] [--save STATE] [--lean]
                                                    a career from a new game through N timelines (default 3): each fall's
