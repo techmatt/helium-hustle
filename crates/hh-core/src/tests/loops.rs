@@ -82,7 +82,7 @@ fn a_while_checked_again_in_its_body_shows_that_check_today() {
 
 #[test]
 fn the_loop_mark_follows_its_while_through_an_edit() {
-    // 322: the tab's ↻ kept a pre-edit line index.
+    // 322: the loop mark kept a pre-edit line index.
     let r = rules();
     let mut g = logic_open(&r);
     put(&r, &mut g, vec![wh(rich()), idle(1).indent(), idle(1).indent()]);

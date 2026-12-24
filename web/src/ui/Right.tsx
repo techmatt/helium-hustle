@@ -140,15 +140,10 @@ function Programs({
             {...tip(q.status?.tip ?? `Program ${slotLetter(i)}: no processors`)}
             onClick={() => setProgram(i)}
           >
-            {/* The light: how yesterday's runs went (the engine's judgment and hover). A
+            {/* The light: how yesterday's runs went (the engine's judgment and hover, which
+                also names a loop that went round; no icon for it, Matt, 474). A
                 slot with no processors shows its letter alone, so the active ones stand out. */}
             {q.status && <span class={`prog-light ${q.status.light}`} data-light={q.status.light} />}
-            {/* 311: a while went round yesterday (the hover names it). */}
-            {q.status?.looping != null && (
-              <span class="prog-looping" data-looping={q.status.looping} aria-label="looping">
-                ↻
-              </span>
-            )}
             {slotLetter(i)}
             <ProcBadge n={q.processors} />
           </button>

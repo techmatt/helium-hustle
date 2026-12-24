@@ -2736,12 +2736,6 @@ div.effect-source {
 .prog-light.red {
   background: var(--neg);
 }
-/* 311: a while went round yesterday: beside the light, never instead of it. */
-.prog-looping {
-  margin-right: 3px;
-  font-size: 11px;
-  color: var(--muted);
-}
 /* The buttons keep one line; the processors text (", N running" comes and goes) wraps
    within its own room, so Save and Load never drop to a second line. */
 .prog-procs {

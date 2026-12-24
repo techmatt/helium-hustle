@@ -289,7 +289,7 @@ pub struct StepTally {
     pub full: u32,
     pub failed: u32,
     /// (311) The last `while` line whose body went round again today (display: the
-    /// tab's light shows it is looping).
+    /// hover of the tab's light says it is looping).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub looped: Option<u32>,
 }

@@ -32,13 +32,14 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   goes to the line after the block; still true at the body's end, back to the body's first
   line. An `Nx` line inside checks after each repetition (each day's runs, 430), not after all N;
   a line that fails or is done still costs its day. A loop that never ends is the player's to fix; the
-  program's status light shows it is looping. Opens with Conditional Logic, like `if`/`else`.
+  hover of the program's status light says it is looping. Opens with Conditional Logic, like `if`/`else`.
   *Defaults (311's staging, unanswered):* blocks nest in any body (`if` in `if`, `while` in
   `while`) to any depth, the line count the only bound; the `while` line costs the day when
   the pointer reaches it, like `if`, and going round to the body's first line is free; an
   empty body waits (true: the pointer stays on the `while`, a day each); no `else` after a
-  `while`; the light keeps judging runs by its color, with a ↻ and `looping: while <cond>
-  (line N)` in its hover on any day a body went round or waited; lines store `"depth": N`. A program's pointer moves one line a day however
+  `while`; the light keeps judging runs by its color, with `looping: while <cond>
+  (line N)` in its hover on any day a body went round or waited, and no icon on the tab
+  (Matt, Dec 23; 474: 311's ↻ flickered and conveyed little); lines store `"depth": N`. A program's pointer moves one line a day however
   many processors run it (430), so a `while` reads the same on one processor or several.
 - **`until done:` (Matt, Dec 15; 374).** A block that runs its lines in passes and ends
   after a pass in which every line is done: `up to N` once N are owned; a line with no target

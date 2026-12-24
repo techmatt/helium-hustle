@@ -610,7 +610,7 @@ pub fn edit_program(
             g.run.today.lines.insert(program, moved);
         }
     }
-    // Today's loop mark (the tab's ↻) follows its `while` line, or goes with it (322).
+    // Today's loop mark (the tab's hover) follows its `while` line, or goes with it (322).
     if let Some(t) = g.run.today.steps.get_mut(&program) {
         t.looped = t.looped.and_then(|w| to.get(&w).copied());
     }

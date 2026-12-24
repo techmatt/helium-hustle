@@ -506,7 +506,7 @@ export interface ProgramStatus {
   steps: number;
   full: number;
   tip: string;
-  /** (311) The `while` line whose body went round again that day (the light's ↻), if one did. */
+  /** (311) The `while` line whose body went round again that day (the hover names it), if one did. */
   looping: number | null;
 }
 

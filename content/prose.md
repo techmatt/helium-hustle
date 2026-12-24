@@ -1445,9 +1445,9 @@ Earth's archives keep a copy of Selene's blueprints for you.
 
 Foundation Grant
 
-### `projects:foundation_grant.description` 4fd3d941
+### `projects:foundation_grant.description` d77610e7
 
-You endow a trust that builds for whichever version of you boots next.
+You endow a trust that helps new mining operations get started on the Moon. Each one it backs begins with its first panels, excavators, smelter and launch pad already paid for.
 
 ### `projects:lunar_cartography.name` b10ab68f
 

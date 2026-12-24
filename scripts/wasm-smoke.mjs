@@ -12,7 +12,7 @@ import path from 'node:path';
 // Must equal GOLDEN_* in crates/hh-core/src/tests/mod.rs (a fast-lane test checks it).
 const GOLDEN_REVISION = 190;
 const GOLDEN_FINGERPRINT = 'b7cc8b731b2ad2c9';
-const GOLDEN_CONTENT_HASH = 'ddb13891bd62b618';
+const GOLDEN_CONTENT_HASH = 'f5c434a9f7c0babe';
 const GOLDEN_CONFIG_HASH = '7039802c55a533a7';
 // The golden game (crates/hh-core/src/driver.rs): baseline, seed u64::MAX, from the
 // `golden_start` scenario (GOLDEN_SCENARIO), 2000 ticks of the scripted policy.

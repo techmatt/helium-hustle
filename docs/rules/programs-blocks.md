@@ -33,8 +33,8 @@ again, outermost first: the first false one sends the pointer to the line after 
 pointer goes back to the body's first line, not to the `while` line (free: no day). Free lines
 check nothing until one would go round, which checks the `while`s too, so a body of free lines
 (locked or notes) idles while its `while` holds and ends when it turns false. A loop that never
-ends is the player's to fix: the tab's status light shows a ↻ and its hover `looping: while
-<condition> (line N)` on any day a body went round or an empty body waited
+ends is the player's to fix: the hover of the tab's status light says `looping: while
+<condition> (line N)`, with no icon on the tab (Matt, 474), on any day a body went round or an empty body waited
 (`StepTally.looped`, the view's `looping`).
 
 **Continue and break** (463, Matt). Each stands alone on its line, is free as `else` is (no day,
@@ -44,7 +44,7 @@ no outcome) and acts on *its loop*, the innermost `while` or `until done` around
 lines that only goes round idles the day.
 - **`continue`** goes round its loop, at the go-round point of *Loops*: each `while` around the line
   is checked, outermost first, and a false one is left; else the pointer goes to its loop's first
-  body line (the light's ↻). An `until done` starts a fresh pass whatever its lines did, so the
+  body line (the hover's `looping`). An `until done` starts a fresh pass whatever its lines did, so the
   block ends only on a pass that never reaches a `continue`. With no loop around it, it is the wrap
   from the last line: the pointer goes to the program's first line, and nothing else changes.
 - **`break`** ends its loop, whatever its condition or marks: the pointer goes to the line after its
@@ -90,8 +90,8 @@ every `until done` around it (`Program.unfinished`). A goal an `if` skips counts
 jumped any other way don't; free lines (a locked one too) check nothing; a verb with nothing to do (no pad ready)
 is done. Inside the body a failure moves on to the next line at the day's end, an `Nx` line's too, so cheaper
 lines still go ahead. At the body's end (the move leaving it, *Loops*'
-go-round point): a marked pass goes back to the body's first line (free; the light's ↻,
-`looping: until done (line N)`), a fresh pass; an unmarked one ends the block (its line's
+go-round point): a marked pass goes back to the body's first line (free; the light's hover
+says `looping: until done (line N)`), a fresh pass; an unmarked one ends the block (its line's
 outcome `done`) and the move goes on, through any loop around it. Reaching the `until done`
 line starts a fresh pass. An edit mid-pass (458): a body line above the pointer that is new,
 changed, or moved up from below it or under another block line, hasn't been done this pass, so the block goes round for it (so

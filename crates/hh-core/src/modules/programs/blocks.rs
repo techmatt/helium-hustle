@@ -415,7 +415,7 @@ pub(super) fn check_block(
         Op::While { when } => Some(if !holds(r, g, when) {
             (LineOutcome::False, jump_body(g, i, line), None)
         } else if body_end(&g.run.programs[i], line) == line + 1 {
-            // A wait is a loop too: the light's ↻.
+            // A wait is a loop too: the light's hover says so.
             g.run.today.steps.entry(i as u32).or_default().looped = Some(line as u32);
             (LineOutcome::True, line, None)
         } else {

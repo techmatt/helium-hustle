@@ -66,7 +66,7 @@ fn a_restart_is_the_wrap() {
         day(&r, &mut h, "0");
         assert_eq!(outcomes(&g)[0], Some(O::Ran));
         assert_eq!(g.run.resources, h.run.resources);
-        assert!(g.run.today.steps[&0].looped.is_none(), "no loop: no ↻");
+        assert!(g.run.today.steps[&0].looped.is_none(), "no loop: no mark");
     }
     // Nothing but free lines: the days idle, and nothing hangs.
     write(&r, &mut g, "# note\ncontinue\nidle");
@@ -89,7 +89,7 @@ fn a_continue_holds_an_until_done() {
     assert_eq!(g.run.today.steps[&0].looped, None);
     assert_eq!(at(&g), 3, "on the continue: free, tomorrow's step passes it");
     assert_eq!(day(&r, &mut g, "500"), 1);
-    assert_eq!(g.run.today.steps[&0].looped, Some(0), "went round: the ↻");
+    assert_eq!(g.run.today.steps[&0].looped, Some(0), "went round: marked");
     assert_eq!(outcomes(&g)[4], Some(O::Jumped));
     assert_eq!(days(&r, &mut g, &["500"; 4]), [2, 4, 4, 5], "the block ended");
 }

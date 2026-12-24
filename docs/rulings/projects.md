@@ -80,7 +80,8 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   ([rules/projects-rewards.md](../rules/projects-rewards.md), *Rewards*).
 - **Foundation Grant starts the base (Matt, Dec 18; 401).** A "get the base started" purchase
   worth the investment: its starting buildings are 3 Solar Panels, 2 Excavators, a Smelter
-  and a Launch Pad.
+  and a Launch Pad. Its text (Matt, Dec 23; 474): the trust is for newcomers to the Moon in
+  general, not a gift to the player's next self.
 - **Player-built ships (Matt, Dec 8; 299).** One repeatable project per warship class in a
   collapsible Ships group: a flat price (no growth), each completion one ship of that class in
   the timeline's fleet, offered while Earth can build the class this timeline. Built on the

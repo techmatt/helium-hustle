@@ -21,7 +21,7 @@ import { App } from './ui/App';
  * first switch to Blocks mode, ⇤; 257's Projects, ◆), every later one ~0 ms. */
 function warmFallbackFonts(): void {
   const s = document.createElement('span');
-  s.textContent = '⇤↻';
+  s.textContent = '⇤';
   s.setAttribute('aria-hidden', 'true');
   s.style.cssText = 'position:absolute;visibility:hidden;font-family:var(--font-body)';
   document.body.appendChild(s);

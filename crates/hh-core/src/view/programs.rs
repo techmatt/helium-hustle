@@ -187,8 +187,8 @@ pub struct ProgramStatus {
     pub full: u32,
     /// The hover: processors, runs, and the first line in trouble.
     pub tip: String,
-    /// (311) The last `while` line whose body went round again that day (the light's
-    /// looping mark), if one did.
+    /// (311) The last `while` line whose body went round again that day (`tip`
+    /// names it), if one did.
     pub looping: Option<u32>,
 }
 
