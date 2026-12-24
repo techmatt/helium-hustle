@@ -64,7 +64,8 @@ as built: [rules/cheats.md](../rules/cheats.md); the Menu as built: [ui/menu.md]
   117); under Pause, Resume goes back to the last speed played; Keep previous after a
   pause stays paused; with the autoplayer on, a Continue by hand resumes the speed before,
   as Click through does; a chosen speed no longer offered stays listed in the row; the
-  browser lanes store 1x. As built: [ui/menu.md](../ui/menu.md).
+  browser lanes store 1x. A summary's **Pause** button starts that one run paused whatever the
+  setting (Matt, Dec 23; 475: [story-popups.md](story-popups.md)). As built: [ui/menu.md](../ui/menu.md).
 - **Cheats (2026-11-23).** No CHEATED tag in the bottom bar; a cheated career stays marked
   in its save and files (and the debug info). The Cheat Fountain makes +1000 credits a day;
   its other +10/day incomes and −10/day boredom are unchanged. **No card** (Matt, Dec 11;

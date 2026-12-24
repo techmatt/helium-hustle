@@ -127,6 +127,8 @@ startup program loaded and no line run.
 - **A chosen speed not offered now** (50x or 200x without Accelerated Scheduling) plays at
   the fastest that is, and stays listed in the row.
 - **Under Pause**, Resume goes back to the last speed played.
+- **A Pause button beside those Continues** (475; not shown when the new run would start paused
+  anyway) starts that run paused, the setting unchanged; Resume as above.
 - **The live autoplayer on:** the setting is skipped; Continue resumes the speed before,
   by hand or by Click through.
 - A program's `set speed` line and the story's drops to 1x (355) work as before. A break

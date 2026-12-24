@@ -72,7 +72,8 @@ right panel and popups [story-popups.md](story-popups.md); art direction and ref
 - **A run's length is its uptime (Matt, Dec 21; 445):** years and days in one format
   (`uptimeText`), days only in a first year, the days in its hover; the count is the one a
   program's `run day` reads (the days finished, so a run's first day is 0). On the bar, the
-  Retirement view (Uptime, Longest run), the retirement summary, Stats and the Timeline view's
+  Retirement view (Uptime, Longest run), the retirement summary (Longest run and, its run's
+  first row, Uptime, the two alike after a record run: Matt, Dec 23; 475), Stats and the Timeline view's
   runs. Calendar dates and program readings keep theirs; *defaults:* so do "Hands off" and the
   achievements' progress (days), and Stats' "Years played" (a career's total).
 - **Program slots are letters (2026-11-27; 129).** Slots are A to E everywhere: tabs, hovers,

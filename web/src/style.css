@@ -3631,7 +3631,29 @@ button.go:hover:not(:disabled) {
   color: rgba(241, 235, 226, 0.45);
 }
 
+/* A big beat's Pause (475), over "Esc skips". */
+.scene .popup-pause {
+  position: absolute;
+  right: 1.4vw;
+  bottom: calc(1.2vh + 1.8rem);
+  z-index: 1;
+  background: rgba(5, 4, 6, 0.6);
+  border-color: rgba(241, 235, 226, 0.35);
+  color: #f1ebe2;
+}
+
 /* ---- modal ---- */
+/* Pause (475), beside the popup's main button and quieter than it. */
+.modal .popup-pause {
+  margin-left: 8px;
+}
+button.big.popup-pause {
+  font-weight: 400;
+}
+.modal .popup-pause:not(:hover) {
+  background: transparent;
+  color: var(--muted);
+}
 .modal-back {
   position: fixed;
   inset: 0;

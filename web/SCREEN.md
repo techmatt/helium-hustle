@@ -61,7 +61,8 @@ Three columns, a status bar:
   after a summary, once closed). The fall (its battle, story and timeline summary) holds it
   too; an arrival wave's battle (`store.wave`) holds none (338), only waiting behind a story
   page. `held()` in `store.ts` is the one test (`runTicks`, `act`, `setSpeed`, Click
-  through), and `heldBy()` names the screen in a refusal.
+  through), and `heldBy()` names the screen in a refusal. A new screen that holds the clock ends
+  through `playOn` and draws `PopupPause` (`common.tsx`) beside its main button (475).
 - **UI text the web builds around figures** (the timeline records in `timelineData.ts`
   `passesDown`, the timeline summary in `Saga.tsx`) is TS, not content: `content/prose.md`
   doesn't carry it.

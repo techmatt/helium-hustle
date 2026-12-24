@@ -257,6 +257,9 @@ let configHash = '';
 let speedBeforeStory: Speed = 1;
 /** The speed last set while nothing held the clock, pause included (Click through resumes it). */
 let speedBeforeHold: Speed = 1;
+/** (475) A popup's Pause was pressed: once nothing holds the clock the game stays paused,
+ * whichever button closes the last screen (`playOn`). */
+let stayPaused = false;
 /** Click through's next press, pending, and the screens held when it was set. */
 let clickTimer: number | null = null;
 let clickKey = '';
@@ -373,11 +376,13 @@ function clickThrough(): void {
   if (stoodDown || !clickingThrough() || !held()) return;
   // A Continue's own setSpeed records its speed: the speed to resume is read first.
   const resume = speedBeforeHold;
+  // 475: Pause pressed on an earlier screen stands.
+  const paused = stayPaused;
   if (store.summary) continueAfterRetirement();
   else if (store.fall?.phase === 'battle') return;
   else if (store.storyPages.length > 0) nextStoryPage();
   else if (store.fall) continueAfterFall();
-  if (!held()) setSpeed(resume);
+  if (!held() && !paused) setSpeed(resume);
 }
 
 // ---- "new" markers -------------------------------------------------------------
@@ -580,10 +585,28 @@ export function setDevSkip(id: DevSkip, on: boolean): void {
   emit();
 }
 
+/** (475, Matt) Whether a popup's button would, once every screen due is closed, play the game
+ * on: only then does the popup offer Pause beside it. */
+export function pauseOffered(): boolean {
+  if (stayPaused || !held()) return false;
+  // A summary's or a fall's last button starts a new run.
+  return (store.summary || store.fall ? newRunSpeed() : speedBeforeStory) !== 0;
+}
+
+/** The last screen holding the clock closed: play on at `sp`, or stay paused if Pause was
+ * pressed on it or one before it (475). `resumeSpeed` is left alone, so playing on by hand
+ * goes back to the speed held before the popup. */
+function playOn(sp: Speed): void {
+  const paused = stayPaused;
+  stayPaused = false;
+  setSpeed(paused ? 0 : sp);
+}
+
 /** The story modal's button: the next page, or after the last, play on at the speed
- * before it. */
-export function nextStoryPage(): void {
+ * before it. `pause` (475): its Pause, the same but the game stays paused. */
+export function nextStoryPage(pause = false): void {
   if (stoodDown) return;
+  if (pause) stayPaused = true;
   movedAt = performance.now();
   const p = store.storyPages.shift();
   if (p && store.storyPages.length === 0) {
@@ -592,6 +615,8 @@ export function nextStoryPage(): void {
     storyEnded(p.quest);
     return;
   }
+  // Kept at once: a reload under the next popup still ends paused.
+  if (pause) save();
   emit();
 }
 
@@ -1379,6 +1404,7 @@ function currentSave(): Save {
     seenScenes: [...told.scenes],
     speedBeforeStory,
     speedBeforeHold,
+    ...(stayPaused ? { stayPaused } : {}),
     record: recorderJson(),
     page: playlog.pageId,
     ...(startedFrom ? { checkpoint: startedFrom } : {}),
@@ -1485,6 +1511,7 @@ export function newGame(seed: string, scenario: Scenario | null, why = 'new game
   if (sessionOpen) playlog.log('session_start', sessionFields('new'));
   clearSummary();
   store.storyPages = [];
+  stayPaused = false;
   replaying = false;
   // The old game's fall (its battle, story or summary) goes with it (216's review), and a
   // wave's replay.
@@ -1771,7 +1798,7 @@ function storyDone(): void {
     store.backdrop = null;
     backdropState = null;
   }
-  setSpeed(speedBeforeStory);
+  playOn(speedBeforeStory);
 }
 
 /** The battle at the arrival is over (its Continue): the fall's story pages next, then the
@@ -1796,16 +1823,17 @@ export function waveBattleDone(): void {
 }
 
 /** Closes the timeline summary: the new timeline's first run starts at Settings' "Speed
- * after retirement" (435: `newRunSpeed`). */
-export function continueAfterFall(): void {
+ * after retirement" (435: `newRunSpeed`), or paused by its Pause (`pause`, 475). */
+export function continueAfterFall(pause = false): void {
   if (stoodDown || !store.fall) return;
+  if (pause) stayPaused = true;
   movedAt = performance.now();
   store.fall = null;
   store.backdrop = null;
   backdropState = null;
   playlog.log('continue_after_fall');
   dropBreak();
-  setSpeed(newRunSpeed());
+  playOn(newRunSpeed());
 }
 
 /** (435) A break still standing from the run that ended goes with it: the new run may start
@@ -1818,9 +1846,10 @@ function dropBreak(): void {
 
 /** Closes the retirement summary: the new run starts at Settings' "Speed after retirement"
  * (435: paused by default, on its first day, the startup program loaded and no line run;
- * `newRunSpeed`. 1x before: Matt, 117). */
-export function continueAfterRetirement(): void {
+ * `newRunSpeed`. 1x before: Matt, 117), or paused by its Pause (`pause`, 475). */
+export function continueAfterRetirement(pause = false): void {
   if (stoodDown) return;
+  if (pause) stayPaused = true;
   movedAt = performance.now();
   // A run retired on the fall's tick: the fall comes next, over the same last day (252).
   const backdrop = store.fall ? [store.backdrop, backdropState] as const : null;
@@ -1829,14 +1858,15 @@ export function continueAfterRetirement(): void {
   playlog.log('continue');
   dropBreak();
   // A story chain that came with the retirement shows next, the clock still stopped; its
-  // last page starts the new run at that speed.
+  // last page starts the new run at that speed. A fall's screens likewise.
   const sp = newRunSpeed();
-  if (store.storyPages.length > 0) {
+  if (held()) {
     speedBeforeStory = sp;
+    if (pause) save();
     emit();
     return;
   }
-  setSpeed(sp);
+  playOn(sp);
 }
 
 /** 50x and 200x are offered: Accelerated Scheduling researched (the view's `fast_speeds`,
@@ -2358,6 +2388,7 @@ export async function start(): Promise<void> {
         clock.speed = 0;
         store.speed = 0;
       }
+      stayPaused = s.stayPaused === true && held();
       store.summaryBase = (store.summary && s.summaryBase) || null;
       // Behind it, the ended run's last day, as before the reload (120).
       backdropState = ((store.summary || store.fall || store.storyPages.length > 0) && s.backdrop) || null;

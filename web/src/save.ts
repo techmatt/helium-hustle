@@ -55,6 +55,9 @@ export interface Save {
   speedBeforeStory?: Speed;
   /** The speed set before the screen holding the clock (the autoplayer's Click through resumes it, 219). */
   speedBeforeHold?: Speed;
+  /** (475) Pause was pressed on a popup before the ones still open: the game stays paused
+   * after the last. Absent otherwise. */
+  stayPaused?: boolean;
   /** The play record's recorder (`hh_sim::playrecord::Recorder`), so a reload keeps the
    * log's record whole. */
   record?: string | null;

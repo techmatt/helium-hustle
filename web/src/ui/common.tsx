@@ -6,7 +6,7 @@ import { engine, type Amounts, type CommandView, type FlowRow, type Fx, type Lin
 import { boredomAmount, capitalize, num, perDay } from '../format';
 import { fillParts, fillText, rowById, type PanelTextRow } from '../panelText';
 import { storageGet, storageSet } from '../save';
-import { justMoved } from '../store';
+import { justMoved, pauseOffered } from '../store';
 import { Chip } from './icons';
 import { inPanelOrder, panelEntries } from './resourceOrder';
 import { tip } from './helpText';
@@ -655,6 +655,36 @@ export function CostLine({
       })}
     </span>
   );
+}
+
+/** (475, Matt) Pause, beside a popup's button that plays on: closes the popup as that button
+ * does (`onPause`) and leaves the game paused. Drawn only where that button would play on
+ * (`pauseOffered`); the same guards against a click or Enter not meant for it. */
+export function PopupPause({ onPause }: { onPause: () => void }) {
+  if (!pauseOffered()) return null;
+  return (
+    <button
+      type="button"
+      class="big popup-pause"
+      data-testid="popup-pause"
+      onClick={(e) => {
+        // A scene's slide reads on at a click anywhere else on it.
+        e.stopPropagation();
+        if (e.detail > 0 && justMoved()) return;
+        onPause();
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' && (e.repeat || justMoved())) e.preventDefault();
+      }}
+    >
+      Pause
+    </button>
+  );
+}
+
+/** Whether a key press is the popup's Pause button's own (reached with Tab). */
+export function onPopupPause(e: Event): boolean {
+  return !!(e.target as Element | null)?.closest?.('.popup-pause');
 }
 
 /** The card's own controls, which keep their jobs inside a clickable card. */

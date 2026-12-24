@@ -39,6 +39,20 @@ quest text, scenes, Story cards and quest pictures stay there.
   description under it (Matt, 2026-11-28, 150), its card picture and its rewards as bullets under one "Now:" (Matt, 357; no Cost line, the
   card keeps it), in the card's own sentences, one source for both (Matt, Dec 23; 471); it lists in Events. A project card before its first
   completion shows one "When completed:" heading over its effects as bullets (357).
+- **Pause on popups (Matt, Dec 23; 475).** At 50x or 200x the next popup can come before the
+  player can pause, so a **Pause** button stands beside the button that resumes play, at every
+  speed: it closes the popup as that button does and leaves the game paused; playing on by hand
+  returns to the speed held before the popup. Popups due together still all show, and the game
+  stays paused after the last, whichever button closes it, a reload between included. On every
+  popup and screen that holds the clock and then resumes it: the story modal (on a popup's last
+  page; an act scene's is its objective modal), the run summary (the next run starts paused, over
+  *Speed after retirement* for that run only: [ui-options.md](ui-options.md)) and the timeline
+  summary. None where the main button would leave the game paused anyway. The main button keeps its
+  place, the focus and its keys; Pause ignores clicks for the same moment after a popup opens;
+  Click through presses the main button. *Defaults (475):* once Pause is pressed the popups left
+  show no Pause; a big beat's scene, which ends on a slide, has it in its last slide's corner; a
+  fall's battle has none (its Continue leads to the timeline summary), nor an arrival wave's (it
+  holds no clock).
 - **Recent Activity filter (2026-11-25).** Checkboxes under the list show or hide each kind
   of line (shipments, quests, story, research, projects, achievements, adversaries, other),
   one only for a kind already in the feed. *Default (096):* remembered per browser

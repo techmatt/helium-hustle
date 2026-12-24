@@ -24,7 +24,7 @@ import {
 } from '../store';
 import { QuestPicture, Sky, scenePanel } from './art';
 import { Buildings } from './Buildings';
-import { Bar, BoredomBar, Mechanics, RateCell, Section, isCapped, navShown } from './common';
+import { Bar, BoredomBar, Mechanics, PopupPause, RateCell, Section, isCapped, navShown, onPopupPause } from './common';
 import { projectArt } from './cardArt';
 import { EffectGroups } from './effectLines';
 import type { View } from '../engine';
@@ -285,7 +285,7 @@ export function App() {
           behind a story page that came on its day (338: it holds no clock of its own). */}
       {!s.summary && s.fall?.phase !== 'battle' && s.storyPages.length > 0 && s.storyPages[0].slide && (
         <div class="scene-back" data-testid="scene-back">
-          <Scene slide={s.storyPages[0].slide} scene={s.storyPages[0].quest} />
+          <Scene slide={s.storyPages[0].slide} scene={s.storyPages[0].quest} ends={s.storyPages[1]?.quest !== s.storyPages[0].quest} />
         </div>
       )}
       {!s.summary && s.fall?.phase !== 'battle' && s.storyPages.length > 0 && !s.storyPages[0].slide && <StoryModal s={s} />}
@@ -435,7 +435,7 @@ function StoryModal({ s }: { s: Store }) {
   // taking it): the modal holds the game, so the key is its.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Enter' || e.ctrlKey || e.altKey || e.metaKey || document.activeElement === button.current) return;
+      if (e.key !== 'Enter' || e.ctrlKey || e.altKey || e.metaKey || document.activeElement === button.current || onPopupPause(e)) return;
       e.preventDefault();
       if (!e.repeat && !justMoved()) nextStoryPage();
     };
@@ -502,6 +502,7 @@ function StoryModal({ s }: { s: Store }) {
         >
           {ends ? (p.close ?? (last ? 'Begin' : 'Continue')) : 'Continue'}
         </button>
+        {ends && <PopupPause onPause={() => nextStoryPage(true)} />}
       </div>
     </div>
   );
@@ -586,6 +587,7 @@ function TimelineSummary({ s }: { s: Store }) {
         <button type="button" class="big" data-testid="continue-timeline" onClick={(e) => (e.detail > 0 && justMoved() ? undefined : continueAfterFall())}>
           Continue
         </button>
+        <PopupPause onPause={() => continueAfterFall(true)} />
       </div>
     </div>
   );
@@ -628,6 +630,13 @@ function Summary({ s }: { s: Store }) {
         <Section title={`Run ${r.run}`}>
           <table class="grid-table kv">
             <tbody>
+              {/* 475 (Matt): the count Longest run below records (`best_run_days`). */}
+              <tr data-testid="summary-uptime">
+                <td>Uptime</td>
+                <td class="num">
+                  <span {...tip(uptimeDays(r.days))}>{uptimeText(r.days, v.saga.days_per_year)}</span>
+                </td>
+              </tr>
               <tr>
                 <td>Credits earned</td>
                 <td class="num">{num(r.stats.credits_earned)}</td>
@@ -671,7 +680,7 @@ function Summary({ s }: { s: Store }) {
                 </td>
               </tr>
               <tr>
-                <td>Longest run</td>
+                <td data-testid="summary-longest">Longest run</td>
                 {/* May wrap: years, days, the cut and its change are wider than the box (445). */}
                 <td class="num" style={{ whiteSpace: 'normal' }}>
                   <span {...tip(uptimeDays(v.career.best_run_days))}>
@@ -714,6 +723,7 @@ function Summary({ s }: { s: Store }) {
         <button type="button" class="big" data-testid="continue" onClick={(e) => (e.detail > 0 && justMoved() ? undefined : continueAfterRetirement())}>
           Continue
         </button>
+        <PopupPause onPause={() => continueAfterRetirement(true)} />
       </div>
     </div>
   );
