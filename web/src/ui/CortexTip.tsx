@@ -1,21 +1,14 @@
 // The Cortex's node tooltip (Cortex.tsx places it): its name, ranks, effect and cost, what the
-// next retirement does to it, and why it is locked or refused.
+// next retirement does to it, and what a click does or why it is refused.
 
 import { store } from '../store';
 import { EffectGroups } from './effectLines';
 import { Diamond } from './icons';
-import { BY_ID, GLOW, axGlow, color, live, rank, sectorOf, type Node, type State } from './cortexTree';
+import { GLOW, axGlow, color, live, rank, sectorOf, type Node, type State } from './cortexTree';
 
-/** The tooltip's status line for a node (or one part of a split socket). */
-function why(n: Node, st: State, tpFree: number, part: number | null): string {
-  const nearName = (id: string) => {
-    const p = BY_ID.get(id);
-    if (!p) return id;
-    const r = rank(id);
-    // A socket by its parts, "A / B": its own name ("Pick one: A or B") would run into the list's "or"s.
-    const name = p.parts && !p.named ? p.parts.map((x) => x.name).join(' / ') : p.name;
-    return `${name}${p.ranks > 1 && r > 0 ? ` (${r}/${p.ranks})` : ''}`;
-  };
+/** The tooltip's status line for a node (or one part of a split socket); none for a locked one
+ * (481: the tree outlines what would open it). */
+function why(n: Node, st: State, tpFree: number, part: number | null): string | null {
   const pick = live.picks[n.id];
   // 432: a plan's own lines: nothing in it is owned or bought.
   if (live.planning && st === 'owned') {
@@ -29,7 +22,7 @@ function why(n: Node, st: State, tpFree: number, part: number | null): string {
       if (n.parts) return 'Lit. Click another part to switch, free; right-click to remove.';
       return n.kind === 'end' ? 'Owned: it granted an Axiom. Right-click to remove.' : 'Owned. Right-click to remove.';
     case 'locked':
-      return `Locked: needs ${n.near.map(nearName).join(' or ')} at full rank.`;
+      return null;
     case 'partial':
       return tpFree < 1 ? 'No free talent point for the next rank.' : 'Click for the next rank. The talents joined to it open at full rank.';
     case 'open':
@@ -39,7 +32,7 @@ function why(n: Node, st: State, tpFree: number, part: number | null): string {
   }
 }
 
-/** The tooltip: name (in its sector's color), ranks, effect, cost, and why it's locked or refused. */
+/** The tooltip: name (in its sector's color), ranks, effect, cost, and its status line or refusal. */
 export function Tip({ n, part, st, tpFree, refusal }: { n: Node; part: number | null; st: State; tpFree: number; refusal: string | null }) {
   const s = sectorOf(n.sector);
   const pp = n.parts && part !== null ? n.parts[part] : null;
@@ -124,9 +117,11 @@ export function Tip({ n, part, st, tpFree, refusal }: { n: Node; part: number | 
           {pendLine}
         </div>
       )}
-      <div class={`cx-tip-why ${tone}`} data-testid="cortex-tip-why">
-        {line}
-      </div>
+      {line && (
+        <div class={`cx-tip-why ${tone}`} data-testid="cortex-tip-why">
+          {line}
+        </div>
+      )}
     </>
   );
 }

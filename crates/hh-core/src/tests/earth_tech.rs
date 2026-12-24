@@ -198,6 +198,36 @@ fn proving_grounds_after_their_research_add_earth_tech_and_credits() {
     assert!(g.amount("science") <= science, "it makes no science");
 }
 
+/// 481: a Proving Grounds makes 2 Earth Tech a day, 2.5 with the Vigilance talent, for the same
+/// energy: on its card, in the breakdown and in Earth Tech made, which the Rationalist
+/// multiplier raises.
+#[test]
+fn a_vigilance_talent_adds_half_an_earth_tech_to_each_proving_grounds() {
+    let r = rules();
+    let mut g = act2(&r);
+    super::set_rank(&r, &mut g, "rationalist", 4);
+    super::support::own(&mut g, "proving_grounds", 2);
+    let day = |g: &mut GameState| {
+        set(g, "energy", "90");
+        let v = r.view(g);
+        let card = v.buildings.iter().find(|b| b.id == "proving_grounds").unwrap();
+        let line = card.lines.iter().find(|l| l.kind == "produces" && l.resource == "earth_tech_points").unwrap();
+        let shown = (line.math.value, v.earth_tech.as_ref().unwrap().from_proving_grounds);
+        let made = g.saga.timeline.as_ref().unwrap().earth_tech_made;
+        r.advance(g, 1);
+        let mult = earth_tech::active_mult(&r, g);
+        assert!(mult > Fx::ONE);
+        let made = g.saga.timeline.as_ref().unwrap().earth_tech_made - made;
+        let of = |res: &str| g.run.today.flows[res]["building:proving_grounds"];
+        let two = of("earth_tech_points").produced;
+        assert_eq!(made, two * mult, "all of it is sent, multiplied");
+        (shown, two, of("energy").consumed)
+    };
+    assert_eq!(day(&mut g), ((f("2"), f("4")), f("4"), f("6")));
+    g.career.cortex.ranks.insert("vigilance-profile".into(), 1);
+    assert_eq!(day(&mut g), ((f("2.5"), f("5")), f("5"), f("6")));
+}
+
 /// The done-when's third bar: a retirement keeps Earth Tech, a fall wipes it (Matt, standing).
 #[test]
 fn a_retirement_keeps_earth_tech_and_a_fall_wipes_it_but_not_the_settings() {

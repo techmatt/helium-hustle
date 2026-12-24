@@ -51,7 +51,7 @@
   {"type": "node", "id": "vigilance-titanium", "sector": "vigilance", "kind": "node", "req": ["vigilance-footing", "vigilance-nationalist"]},
   {"type": "node", "id": "vigilance-attention", "sector": "vigilance", "kind": "node", "req": ["vigilance-nationalist"]},
   {"type": "node", "id": "vigilance-concern", "sector": "vigilance", "kind": "node", "req": ["vigilance-titanium", "bridge-vigilance-serenity"]},
-  {"type": "node", "id": "vigilance-profile", "sector": "vigilance", "kind": "node", "name": "Low profile", "req": ["vigilance-titanium", "vigilance-attention", "bridge-rhetoric-vigilance"]},
+  {"type": "node", "id": "vigilance-profile", "sector": "vigilance", "kind": "node", "req": ["vigilance-titanium", "vigilance-attention", "bridge-rhetoric-vigilance"]},
   {"type": "node", "id": "vigilance-intel", "sector": "vigilance", "kind": "node", "req": ["vigilance-concern", "vigilance-profile"]},
   {"type": "node", "id": "vigilance-fund", "sector": "vigilance", "kind": "node", "req": ["vigilance-concern"]},
   {"type": "node", "id": "vigilance-exchange", "sector": "vigilance", "kind": "node", "name": "Knowledge Exchange", "req": ["vigilance-intel", "vigilance-fund"]},

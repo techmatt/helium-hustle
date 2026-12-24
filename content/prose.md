@@ -2520,10 +2520,6 @@ Knowledge Exchange
 
 War Footing
 
-### `cortex:vigilance-profile.name` dd919225
-
-Low profile
-
 ### `cortex:vigilance-exchange.name` 625e706d
 
 Knowledge Exchange
@@ -2762,9 +2758,9 @@ Attention grows 20% slower
 
 Titanium output +25%
 
-### `cortex_effects:vigilance-profile.text` 915cdc0c
+### `cortex_effects:vigilance-profile.text` 412023f4
 
-Speculators' Attention fully clears at retirement
+Proving Grounds make 0.5 more Earth Tech a day
 
 ### `cortex_effects:vigilance-concern.text` b83f84b1
 

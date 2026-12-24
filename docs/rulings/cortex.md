@@ -79,10 +79,16 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
   with is owned at full rank, whichever is farther from the core, bridges included; the
   entrances still open from the core. A removal is refused while it would leave an owned talent
   with no path of owned talents back to the core. The same everywhere: the tree, drafts, planner
-  mode, a loaded setup, `load talents`, the sim players; a locked talent's hover names and
-  outlines every talent that would open it. The capstone costs above stand, and no single talent
-  got cheaper (both tested). The long curved line in Vigilance, Low profile to the Fund
+  mode, a loaded setup, `load talents`, the sim players; a locked talent's hover
+  outlines every talent that would open it, and lists none (481, below). The capstone costs above stand, and no single talent
+  got cheaper (both tested). The long curved line in Vigilance, to the Fund
   Nationalists talent, is gone from the rule and the view.
+- **The Proving Grounds talent replaces Low profile (Matt, Dec 23; 481).** In place (the same
+  node, place, cost and lines), unnamed: each Proving Grounds makes 0.5 more Earth Tech a day,
+  energy unchanged. No talent clears Attention at a retirement.
+- **No "Locked: needs" on a talent (Matt, Dec 23; 481).** A locked talent's or bridge's tooltip
+  says nothing about being locked, planner mode too: players know how talent trees work, and the
+  hover highlights the connections. Other screens' "Locked: requires X" lines stay.
 - **No talent may plainly eclipse another (Matt, Dec 22; 455);** Axioms and Theorems are exempt.
   Why two effects changed: +10% to all gathering covered both early Logistics talents whole, so
   that pick is Ice Extractors +50%; 2 Credits a day per ideology rank covered "Credits +2 a day",

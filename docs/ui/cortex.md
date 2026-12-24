@@ -20,7 +20,7 @@ strand and what a Theorem costs all come from the engine.
   straight and works both ways: a talent at either end opens the other. None crosses another or
   runs under a talent it doesn't join (`scripts/unit.mjs` checks both against content). Every
   talent is always drawn. Nothing is hidden for not being reached yet: a talent out of reach is
-  dim (locked), and its hover names and outlines every talent that would open it (`near`). Left-click adds a rank, right-click takes one back (461: a Theorem too, until it works: learned while paused, or waiting). The core shows
+  dim (locked), and its hover outlines every talent that would open it (`near`), with no line saying it is locked (481). Left-click adds a rank, right-click takes one back (461: a Theorem too, until it works: learned while paused, or waiting). The core shows
   the free points and, above them, a diamond a branch and the count of free Axioms.
 - **The hint box** (`content/panels.json`, `cortex.help`; in planner mode
   `cortex.help_planner`) sits beside the wheel until a click says something else.

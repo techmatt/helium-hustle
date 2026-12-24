@@ -58,10 +58,6 @@ Speculators): the count follows the Attention alone.
 
 His notice, cycle, strength, actions, price and timeline: [atlas.md](atlas.md). His activity, events, view and action are below; his params are in the table here.
 
-**Low profile** (a Cortex talent) clears the speculators' Attention and count at a
-retirement's end (`attention::clear`, [cortex.md](cortex.md)). It does nothing to ATLAS, whose
-Attention follows the land owned.
-
 **Activity.** Recent Activity lines: `adversary_arrived`, `adversary_left` (the count after);
 `atlas_met` (he noticed the player, each timeline; the land owned); `atlas_land_rush`,
 `atlas_grid_disruption` and `atlas_lunar_fracking` (the effect's size as it lands, a share, and

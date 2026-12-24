@@ -77,8 +77,8 @@ Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md); the rows as built: 
   ship tech, Electrochemistry, capstones, each ×2 in 258; since 268 the row grid's, from the
   track's end), passive (10 a day a track; so Earth alone
   still reaches about a third of each track by the arrival) and Fringe's daily project at
-  about passive's rate. **The Proving Grounds make 1 a day** (Matt, Dec 8; 299: too strong
-  in 296's read; 258 had 2, was 4). Unmoved: the funnel (1:1), the record's control
+  about passive's rate. **The Proving Grounds make 2 a day** (Matt, Dec 23; 481; 299 had
+  1), 2.5 with the Vigilance talent ([cortex.md](cortex.md)). Unmoved: the funnel (1:1), the record's control
   half-point and quests 3.1, 3.2 and 4.1. Shipyard output no longer comes from track points
   ([shipyards.md](shipyards.md), *Shipyard output*), so the fleet moves only through the growth
   rows' timing.
@@ -143,4 +143,5 @@ Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md); the rows as built: 
 - **Earth Tech in the retirement gap (Matt, 2026-12-03; 232, parked P1, replacing 224's
   default).** At each retirement the tracks get Earth's own research for the gap's days, split by the
   player's ticks and Focus share as on a normal day (444; no funnel, no Proving Grounds); thresholds crossed reach upgrades as
-  usual.
+  usual. **Proving Grounds stay out of the gap (Matt, Dec 23; 481):** he considered it and dropped it,
+  because it rewards a rush to build them in a run's last seconds.

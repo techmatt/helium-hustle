@@ -1,5 +1,5 @@
 # Economy (Program A, one processor): 328's shipped set's power, mining chain and He-3 pad,
-# then Earth Tech: GROUNDS_MAX Proving Grounds (1 Earth Tech a day for 3 energy, the
+# then Earth Tech: GROUNDS_MAX Proving Grounds (2 Earth Tech a day for 3 energy, the
 # cheapest there is) and, past FUNNEL_FROM run days, all science to Earth. Not more
 # Grounds: each takes 8 land, and past 120 land owned ATLAS notices the timeline, takes
 # new Insight and drains the panels. Then, with the power the earner's steps can't use,

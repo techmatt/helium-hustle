@@ -37,9 +37,8 @@ pub const TALENT_KEYS: &[&str] = &[
     "dream_insight_add",
     "introspect_science_add",
     "run_simulations_insight_add",
-    // Retirement (career.rs): years off its gap; Attention cleared at it (any value above 0).
+    // Retirement (career.rs): years off its gap.
     "retirement_years_cut",
-    "attention_clear_at_retirement",
     // Processors added (economy.rs, programs.rs).
     "processors_add",
     // Income a day (rules.rs, `cortex::day`); the last per positive ideology rank.
@@ -59,9 +58,11 @@ pub const TALENT_KEYS: &[&str] = &[
     // Earth's own research added a day, in all (448; earth_tech.rs, `research_added`).
     "earth_research_add",
     // One copy's own rates, named by the building's `talent_rates` (449; economy.rs,
-    // `base_changes`): Energy a Battery makes, Energy off a Fabricator's upkeep.
+    // `base_changes`): Energy a Battery makes, Energy off a Fabricator's upkeep, Earth Tech
+    // added to what a Proving Grounds makes (481).
     "battery_energy_add",
     "fabricator_energy_cut",
+    "proving_grounds_earth_tech_add",
 ];
 
 pub static DEF: ModuleDef = ModuleDef {

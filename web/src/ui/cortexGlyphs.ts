@@ -4,7 +4,8 @@ const STROKE = (d: string, w = 2.4) => `<path d="${d}" fill="none" stroke="curre
 export const GLYPHS: Record<string, string> = {
   axiom: '<path fill-rule="evenodd" d="M12 .8 23.2 12 12 23.2.8 12zM12 5.6 5.6 12l6.4 6.4 6.4-6.4z"/><path d="M12 9.2 14.8 12 12 14.8 9.2 12z"/>',
   speech: '<path d="M3 2.5h18A2 2 0 0 1 23 4.5v10a2 2 0 0 1-2 2H11l-6 5v-5H3a2 2 0 0 1-2-2v-10a2 2 0 0 1 2-2z"/>',
-  shield: '<path d="M12 1.2 21 4.4v6.8c0 5.6-3.8 9.8-9 11.6-5.2-1.8-9-6-9-11.6V4.4z"/>',
+  // 481: Proving Grounds' tests.
+  flask: '<path fill-rule="evenodd" d="M7.4 1h9.2v2.6H15v5.2l6.6 10.6a2.4 2.4 0 0 1-2 3.6H4.4a2.4 2.4 0 0 1-2-3.6L9 8.8V3.6H7.4zM11.2 3.6v5.8l-3.2 5.2h8l-3.2-5.2V3.6z"/>',
   tower: '<path d="M3.5 1.5h3.4v3h2.8v-3h4.6v3h2.8v-3h3.4V9l-2.2 2.2V22.5H5.7V11.2L3.5 9z"/>',
   // 449: Knowledge Exchange (one book, all five), War Footing, Cold Fabrication and Passive
   // Thermal Regeneration.

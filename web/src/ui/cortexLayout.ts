@@ -112,7 +112,7 @@ export const SECTOR_DEFS: SectorDef[] = [
       { s: 'footing', g: 'swords', at: [15, 1] },
       { s: 'attention', g: 'aria7.eye', at: [-17, 2] },
       { s: 'titanium', g: 'titanium.nut', at: [13, 2] },
-      { s: 'profile', g: 'shield', at: [-20, 3] },
+      { s: 'profile', g: 'flask', at: [-20, 3] },
       { s: 'concern', g: 'tower', at: [20, 3] },
       { s: 'intel', g: 'adversaries.drone', at: [-13, 4] },
       { s: 'fund', g: 'credits.note', at: [13, 4] },

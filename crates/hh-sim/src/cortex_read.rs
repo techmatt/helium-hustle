@@ -87,7 +87,7 @@ fn rule_numbers(r: &Rules, g: &GameState) -> Numbers {
     put(&mut m, "land price", economy::land_price(r, g));
     put(&mut m, "storage cap (regolith)", economy::cap(r, g, "regolith").unwrap_or(Fx::ZERO));
     let ch = economy::base_changes(g);
-    if let Some(b) = c.building("battery") {
+    for b in ["battery", "proving_grounds"].into_iter().filter_map(|id| c.building(id)) {
         for (res, x) in ch.made(b) {
             put(&mut m, format!("made a day: {} {res}", b.name), economy::base_output(&ch, b, res, x));
         }

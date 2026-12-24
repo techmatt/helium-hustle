@@ -24,7 +24,7 @@ pub const ATLAS: &str = "atlas";
 /// Every adversary.
 pub const ADVERSARIES: &[&str] = &[SPECULATORS, ATLAS];
 /// The adversaries that are counts of entities with a stored Attention: arrivals, drifts,
-/// decay, the gap and Low profile walk this.
+/// decay and the gap walk this.
 pub const ENTITIES: &[&str] = &[SPECULATORS];
 
 /// The random stream for arrivals and departures.
@@ -349,9 +349,4 @@ pub fn gap_days(r: &Rules, g: &mut GameState, days: u64, calendar: u64) {
         }
     }
     atlas::gap_days(r, g, calendar);
-}
-
-/// Clears an adversary's Attention and count (both to zero).
-pub fn clear(g: &mut GameState, who: &str) {
-    g.career.adversaries.insert(who.to_string(), Adversary::default());
 }

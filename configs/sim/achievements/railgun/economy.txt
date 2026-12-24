@@ -1,7 +1,7 @@
 # Economy (Program A, one processor): the Endless Run economy (long runs: no Proving Grounds
 # once the driver is up, extra Data Centers for the calmer), plus the Mass Driver.
 # Before the driver: SHARE% of science goes to Earth Tech (Focus is on Aerospace) and up to
-# GROUNDS Proving Grounds add a point a day each, pushing Aerospace to row 2.
+# GROUNDS Proving Grounds add 2 points a day each, pushing Aerospace to row 2.
 # With the driver: the funnel closes, the Grounds stop (3 energy a day each), up to SEGMENTS
 # segments are built, and four Batteries hold 300 energy, room for a launch's 200.
 # Energy is what bounds the driver: commands and Dreams spend whatever is stored, so a full

@@ -301,9 +301,9 @@ fn a_line_opens_the_talent_at_either_end() {
     assert_eq!(g.career.cortex.order, plan.order);
 }
 
-/// 455: Low profile and the alert level a Fund adds share no line any more.
+/// 455: the Proving Grounds talent and the alert level a Fund adds share no line.
 #[test]
-fn low_profile_opens_no_fund_talent() {
+fn the_proving_grounds_talent_opens_no_fund_talent() {
     assert_eq!(node("vigilance-fund").near, ["vigilance-concern", "vigilance-exchange"]);
     assert!(!node("vigilance-profile").near.contains(&"vigilance-fund".to_string()));
 }

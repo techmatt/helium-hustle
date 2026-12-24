@@ -344,8 +344,6 @@ const TALENT_KEYS: &[KeyLine] = &[
     f("introspect_science_add", "Science", true),
     f("run_simulations_insight_add", "Insight", true),
     k("retirement_years_cut", Plain("Retirement"), None, "Years shorter", true),
-    // A yes/no (`career`: held when above 0).
-    k("attention_clear_at_retirement", Plain("Retirement"), None, "Clears Attention", true).reads(Form::Name),
     k("processors_add", Plain("Processors"), Some("processors"), "Processors", true),
     k("science_per_day", Plain("Income"), Some("science"), "Science a day", true),
     k("credits_per_day", Plain("Income"), Some("credits"), "Credits a day", true),
@@ -373,6 +371,13 @@ const TALENT_KEYS: &[KeyLine] = &[
     k("earth_research_add", Plain("Earth's own research"), Some("earth_tech_points"), "Earth Tech a day", true),
     k("battery_energy_add", Building("battery"), Some("energy"), "Energy a day", true),
     k("fabricator_energy_cut", Building("fabricator"), Some("energy"), "Energy upkeep a day", false),
+    k(
+        "proving_grounds_earth_tech_add",
+        Building("proving_grounds"),
+        Some("earth_tech_points"),
+        "Earth Tech a day",
+        true,
+    ),
 ];
 
 /// Career flags whose effect is said in prose (the item's description), not lines: what they

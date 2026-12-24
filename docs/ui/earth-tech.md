@@ -40,7 +40,7 @@ open, says "Grows only from Focus, its own project and the Earth Tech you direct
   for one", what it sends a day, and the "Rationalist ×m" chip, the engine's `active_mult`,
   whose hover says it multiplies Focus and the Proving Grounds too (446: not a track's own project); the funnel's and Other income's rates have
   it in, summed from the tracks' engine parts); **Other income** (one line per source:
-  "Proving Grounds ×6: +6.0/day" or "none built", each track's project grant, more sources to
+  "Proving Grounds ×6: +12.0/day" or "none built", each track's project grant, more sources to
   come; and "Sent this timeline", what the goals count); and one line for where it goes ("The
   Earth Tech you direct is split evenly between Industry and Fringe": the ticked tracks, or
   every open one with none ticked).

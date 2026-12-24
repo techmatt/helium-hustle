@@ -51,7 +51,7 @@
   {"talent": "vigilance-nationalist", "text": "Nationalist ideology gain +20%", "effects": [{"key": "nationalist_growth_mult", "per_rank": "0.2"}]},
   {"talent": "vigilance-attention", "text": "Attention grows 20% slower", "effects": [{"key": "attention_growth_mult", "per_rank": "-0.2"}]},
   {"talent": "vigilance-titanium", "text": "Titanium output +25%", "effects": [{"key": "titanium_output_mult", "per_rank": "0.25"}]},
-  {"talent": "vigilance-profile", "text": "Speculators' Attention fully clears at retirement", "effects": [{"key": "attention_clear_at_retirement", "per_rank": "1"}]},
+  {"talent": "vigilance-profile", "text": "Proving Grounds make 0.5 more Earth Tech a day", "effects": [{"key": "proving_grounds_earth_tech_add", "per_rank": "0.5"}]},
   {"talent": "vigilance-concern", "text": "Alert level grows 10% faster", "effects": [{"key": "earth_concern_growth_mult", "per_rank": "0.1"}]},
   {"talent": "vigilance-intel", "text": "Enemy intel grows 10% slower", "effects": [{"key": "intel_growth_mult", "per_rank": "-0.1"}]},
   {"talent": "vigilance-fund", "text": "Fund Nationalists also raises the alert level by 0.02", "effects": [{"key": "fund_nationalist_concern_add", "per_rank": "0.02"}]},

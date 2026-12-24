@@ -77,7 +77,7 @@ modifier key among them also takes the sources in the table above.
 | `ice_extractor_output_mult` (455) | the Ice Extractor's output (its `output_modifiers` in `buildings.json`) |
 | `raw_gathering_mult`, `processed_output_mult` (449: Titanium, Circuit Boards and Propellant), `titanium_output_mult`, `propellant_output_mult` (455), `energy_output_mult`, `epiphany_output_mult` | buildings' output of a resource whose row lists the key (`output_modifiers` in `resources.json`; `economy::resource_factor`) |
 | `building_energy_upkeep_mult` | buildings' Energy upkeep |
-| `battery_energy_add`, `fabricator_energy_cut` (449) | a copy's own rate (`talent_rates` in `buildings.json`; [buildings.md](buildings.md), *Rates a talent changes*) |
+| `battery_energy_add`, `fabricator_energy_cut` (449), `proving_grounds_earth_tech_add` (481) | a copy's own rate (`talent_rates` in `buildings.json`; [buildings.md](buildings.md), *Rates a talent changes*) |
 | `project_rate_mult` (449) | the most a project takes of every resource a day ([projects.md](projects.md), *Cost and the most a day*) |
 | `data_center_cost_mult` | the Data Center's price (its `cost_modifiers`; land untouched) |
 | `building_cost_growth_mult`, `land_cost_growth_mult` | a growth cut on each building's `cost_scaling` (after research's flat cuts, [buildings.md](buildings.md)); on `land_cost_scaling` |
@@ -89,7 +89,6 @@ modifier key among them also takes the sources in the table above.
 | `research_cost_mult`, `research_repeat_cost_mult` | every research cost; the latter for an item bought in an ended timeline (`Saga.researched_before`) |
 | `overclock_days_add` | days an overclock lasts |
 | `retirement_years_cut` | whole years off the retirement's `gap_days` (`career::gap_len`) |
-| `attention_clear_at_retirement` | above 0: the retirement clears the speculators' Attention and count (ATLAS's cycle runs on) |
 | `attention_decay_mult`, `attention_growth_mult` | the speculators' Attention's daily fade share; every Attention gain and ATLAS's strength |
 | `attention_cut_per_nationalist_rank` | every Attention gain and ATLAS's strength × (1 − it × the positive Nationalist rank) |
 | `earth_concern_growth_mult`, `gap_concern_growth_mult` | the alert level a day; on a retirement's days too ([scouts.md](scouts.md)) |

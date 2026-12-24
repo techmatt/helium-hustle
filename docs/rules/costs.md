@@ -30,7 +30,7 @@ and a run for commands (a line runs once per processor each day it is lit: [prog
 | `microwave_receiver` | credits 500, regolith 100, titanium 200 | 1 | 15 | - | - |
 | `recreation_dome` | circuits 30, credits 300 | 1.5 | 3 | - | - |
 | `lava_tube_vault` | credits 3000, titanium 200 | 2.2 | 0 | - | - |
-| `proving_grounds` | credits 600, energy 100 | 1.1 | 8 | credits 0.5, earth_tech_points 1 | energy 3 |
+| `proving_grounds` | credits 600, energy 100 | 1.1 | 8 | credits 0.5, earth_tech_points 2 | energy 3 |
 | `tachyon_condenser` | credits 2000, titanium 10 | 1.3 | 2 | tachyon 0.1 | energy 8 |
 | `neodymium_mine` | credits 800, titanium 5 | 1.3 | 2 | neodymium 1 | energy 4, regolith 2 |
 | `dyson_foundry` | circuits 4, credits 1500 | 1.3 | 2 | dyson_material 0.5 | energy 6, neodymium 1, titanium 0.5 |
