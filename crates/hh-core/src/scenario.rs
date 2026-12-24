@@ -10,7 +10,7 @@
 //! ```
 //!
 //! `tick`, `resources`, `buildings`, `panels` and `programs` are required (any
-//! may be empty); `flags`, `projects`, `events` and `adversaries` are optional. A listed
+//! may be empty); `flags`, `projects`, `events` and `speculators` are optional. A listed
 //! resource or building replaces the new game's value, the rest stay (a starting event's
 //! `grant` unlocks then add to it, `events::fire`); panels
 //! and flags add to the run's and career's; programs replace from the first.
@@ -21,7 +21,7 @@ use std::sync::OnceLock;
 
 use crate::content::{content, NavCondition};
 use crate::fx::Fx;
-use crate::state::{Adversary, Entry, GameState, Holding};
+use crate::state::{Entry, GameState, Holding};
 
 const FILES: &[(&str, &str)] = &[
     // First: the Developer section's default pick.
@@ -61,11 +61,9 @@ pub struct Start {
     /// (the story beats done).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub events: Vec<String>,
-    /// Adversaries at the start (`speculators`; ATLAS goes by land): each one's Attention
-    /// and count, kept in the career (give Attention past the count's mark,
-    /// or they drift off).
+    /// The speculators on each market at the start, as if a wave had landed.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
-    pub adversaries: BTreeMap<String, Adversary>,
+    pub speculators: BTreeMap<String, Fx>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -112,9 +110,9 @@ impl Scenario {
                 errors.push(format!("start.projects: {p:?} is no project"));
             }
         }
-        for a in self.start.adversaries.keys() {
-            if !crate::modules::attention::ENTITIES.contains(&a.as_str()) {
-                errors.push(format!("start.adversaries.{a}: unknown adversary"));
+        for good in self.start.speculators.keys() {
+            if c.resource(good).is_none() {
+                errors.push(format!("start.speculators.{good}: unknown resource"));
             }
         }
         for (i, entries) in self.start.programs.iter().enumerate() {
@@ -136,7 +134,7 @@ impl Scenario {
     /// and buildings (owned and active), completed projects, panels, flags and
     /// events (fired with their unlocks), career flags now due, and programs;
     /// processors gained go to the first program.
-    pub(crate) fn apply_to(&self, g: &mut GameState) {
+    pub(crate) fn apply_to(&self, r: &crate::rules::Rules, g: &mut GameState) {
         g.tick = self.start.tick;
         g.run.day = self.start.tick;
         for (r, &v) in &self.start.resources {
@@ -165,8 +163,12 @@ impl Scenario {
         }
         g.run.enabled_panels.extend(self.start.panels.iter().cloned());
         g.career.flags.extend(self.start.flags.iter().cloned());
-        for (who, a) in &self.start.adversaries {
-            g.career.adversaries.insert(who.clone(), a.clone());
+        for (good, &n) in &self.start.speculators {
+            if let Some(m) = g.run.markets.get_mut(good) {
+                m.speculators = n;
+                crate::modules::demand::set(r, m);
+                g.run.waves.landed = 1;
+            }
         }
         for id in &self.start.events {
             let e = content().event(id).expect("checked");

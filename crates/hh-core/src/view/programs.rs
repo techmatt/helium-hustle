@@ -376,6 +376,8 @@ pub fn reading_group(reading: &Reading) -> Option<&'static str> {
         Reading::IdeologyRank { .. } => Some("Ideology rank"),
         Reading::TechLevel { .. } => Some("Tech level"),
         Reading::Demand { .. } => Some("Demand"),
+        Reading::Speculators { .. } => Some("Speculators"),
+        Reading::WaveTarget { .. } => Some("Wave target"),
         Reading::Researched { .. } => Some("Research"),
         Reading::Complete { .. } => Some("Project"),
         Reading::Completed { .. } => Some("Times completed"),
@@ -416,7 +418,7 @@ pub fn reading_section(reading: &Reading) -> &'static str {
         Reading::Owned { .. } => "Buildings owned",
         Reading::IdeologyRank { .. } => "Ideology rank",
         Reading::TechLevel { .. } => "Tech level",
-        Reading::Demand { .. } | Reading::Speculators | Reading::BurstTarget { .. } => "Markets",
+        Reading::Demand { .. } | Reading::Speculators { .. } | Reading::WaveTarget { .. } => "Markets",
         Reading::Countdown { .. } | Reading::AtlasAsk | Reading::AtlasNext { .. } => "Adversaries",
         Reading::Year | Reading::YearsToArrival | Reading::AlertLevel | Reading::Timeline => "Calendar",
         Reading::Researched { .. } => "Research",
@@ -520,7 +522,9 @@ pub(super) fn readings(r: &Rules, g: &GameState, resources: &[ResourceView], ski
             Reading::Percent { resource } | Reading::Amount { resource } | Reading::PerDay { resource } => {
                 hidden.contains(resource.as_str())
             }
-            Reading::Demand { good } | Reading::BurstTarget { good } => hidden.contains(good.as_str()),
+            Reading::Demand { good } | Reading::Speculators { good } | Reading::WaveTarget { good } => {
+                hidden.contains(good.as_str())
+            }
             // 472: neither here this run nor done.
             Reading::Researched { research } => {
                 content().research_item(research).is_some_and(|x| !research::shown(g, x) && !research::owned(g, x))
@@ -589,8 +593,15 @@ pub(super) fn readings(r: &Rules, g: &GameState, resources: &[ResourceView], ski
                 add_as(reading, format!("{} demand", res.name), Some(res.name));
             }
         }
-        if g.run.enabled_panels.contains("adversaries") {
-            add_as(Reading::Speculators, "Speculators".to_string(), None);
+        // 483: once a wave has landed this run, as the Launch Pads panel shows the crowds.
+        if crate::modules::speculators::landed(g) {
+            for res in shown().filter(|x| r.p.shipments.base_values.contains_key(x.id)) {
+                let reading = Reading::Speculators { good: res.id.to_string() };
+                add_as(reading, format!("{} speculators", res.name), Some(res.name));
+            }
+        }
+        // The countdown and the forecast as their card shows them.
+        if super::adversaries::speculators_met(g) {
             add_as(
                 Reading::Countdown { adversary: "speculators".to_string() },
                 "Speculators countdown".to_string(),
@@ -598,17 +609,17 @@ pub(super) fn readings(r: &Rules, g: &GameState, resources: &[ResourceView], ski
             );
             if research::reveals_forecast(g) {
                 for res in shown().filter(|x| r.p.shipments.base_values.contains_key(x.id)) {
-                    let reading = Reading::BurstTarget { good: res.id.to_string() };
-                    add_as(reading, format!("Burst target {}", res.name), Some(res.name));
+                    let reading = Reading::WaveTarget { good: res.id.to_string() };
+                    add_as(reading, format!("Wave target {}", res.name), Some(res.name));
                 }
             }
         }
         // 306: ATLAS's, once he is met.
-        if crate::modules::attention::atlas::met(g) {
+        if crate::modules::atlas::met(g) {
             add_as(Reading::Countdown { adversary: "atlas".to_string() }, "ATLAS countdown".to_string(), None);
             add_as(Reading::AtlasAsk, "ATLAS ask".to_string(), None);
             if research::reveals_forecast(g) {
-                for a in crate::modules::attention::atlas::ACTIONS {
+                for a in crate::modules::atlas::ACTIONS {
                     let words = capitalize(&a.replace('_', " "));
                     add_as(Reading::AtlasNext { action: a.to_string() }, format!("ATLAS next {words}"), None);
                 }
@@ -812,7 +823,7 @@ pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec
         out.push(v(Verb::SendScience, "Send science", None, false, "percent"));
     }
     // 306: ATLAS's share of new Insight, once he is met and Insight is open.
-    if crate::modules::attention::atlas::share_blocker(g).is_none() {
+    if crate::modules::atlas::share_blocker(g).is_none() {
         out.push(v(Verb::PayAtlas, "Pay ATLAS", None, false, "percent"));
     }
     // 360: `load talents`, Metaprogramming's too, once the Cortex is open: each saved

@@ -194,13 +194,13 @@ pub fn research_of_building(building_id: &str) -> Option<&'static str> {
     content().building(building_id).and_then(|b| research_named(&b.requires))
 }
 
-/// The research that softens how much speculators weaken Promote (310: Speculator
-/// Analysis, its `promote_weakening_mult` modifier).
-pub fn promote_softener() -> Option<&'static str> {
+/// The research that makes Arbitrage Engines remove more speculators (Speculator Analysis,
+/// its `engine_removal_mult` modifier).
+pub fn engine_booster() -> Option<&'static str> {
     content()
         .research
         .iter()
-        .find(|r| matches!(&r.effect, Some(hh_core::content::ResearchEffect::Modifier { key, .. }) if key == "promote_weakening_mult"))
+        .find(|r| matches!(&r.effect, Some(hh_core::content::ResearchEffect::Modifier { key, .. }) if key == "engine_removal_mult"))
         .map(|r| r.id.as_str())
 }
 

@@ -215,7 +215,7 @@ pub fn execute(r: &Rules, g: &mut GameState, c: &Command, src: &str, short: &str
     }
     let earned = g.run.stats.credits_earned;
     for (res, &v) in &produces {
-        crate::modules::attention::produce(r, g, src, res, v);
+        crate::modules::income::produce(r, g, src, res, v);
     }
     // 310's read: the credits each command made this run.
     let made = g.run.stats.credits_earned - earned;
@@ -316,22 +316,18 @@ pub fn reading(r: &Rules, g: &GameState, what: &Reading) -> Option<Fx> {
         Reading::Demand { good } => crate::modules::research::reveals_demand(g)
             .then(|| g.run.markets.get(good).map(|m| m.demand.mul_int(PERCENT)))
             .flatten(),
-        Reading::Speculators => {
-            Some(Fx::from_int(i64::from(crate::modules::attention::count(g, crate::modules::attention::SPECULATORS))))
-        }
+        Reading::Speculators { good } => g.run.markets.get(good).map(|m| m.speculators),
         Reading::Countdown { adversary } => {
-            let days = if adversary == crate::modules::attention::ATLAS {
-                crate::modules::attention::atlas::countdown(g)
+            let days = if adversary == crate::modules::adversaries::ATLAS {
+                crate::modules::atlas::countdown(g)
             } else {
-                Some(crate::modules::demand::burst_countdown(r, g))
+                Some(g.run.waves.left)
             };
             days.map(|d| Fx::from_int(i64::try_from(d).unwrap_or(i64::MAX)))
         }
-        Reading::AtlasAsk => {
-            crate::modules::attention::atlas::met(g).then(|| crate::modules::attention::atlas::owed(g))
-        }
+        Reading::AtlasAsk => crate::modules::atlas::met(g).then(|| crate::modules::atlas::owed(g)),
         Reading::AtlasNext { action } => {
-            (crate::modules::research::reveals_forecast(g) && crate::modules::attention::atlas::met(g)).then(|| {
+            (crate::modules::research::reveals_forecast(g) && crate::modules::atlas::met(g)).then(|| {
                 let next = g.career.atlas.next.as_ref().map(|m| m.action.as_str());
                 if next == Some(action.as_str()) {
                     Fx::ONE
@@ -349,8 +345,9 @@ pub fn reading(r: &Rules, g: &GameState, what: &Reading) -> Option<Fx> {
             let p = content().project(project)?;
             Some(Fx::from_int(i64::from(crate::modules::projects::completions(g, p))))
         }
-        Reading::BurstTarget { good } => crate::modules::research::reveals_forecast(g).then(|| {
-            if crate::modules::demand::burst_leader(g).as_deref() == Some(good.as_str()) {
+        Reading::WaveTarget { good } => crate::modules::research::reveals_forecast(g).then(|| {
+            let wave = crate::modules::speculators::wave(r, g);
+            if wave.target().is_some_and(|(x, _)| x == good) {
                 Fx::ONE
             } else {
                 Fx::ZERO
@@ -828,7 +825,7 @@ fn act(r: &Rules, g: &mut GameState, op: &Op, i: usize, short: &str, why: &mut O
         Verb::SetGameSpeed => LineOutcome::Ran,
         // 477: the percent of new Insight that goes to ATLAS; none: all of it.
         Verb::PayAtlas => {
-            use crate::modules::attention::atlas;
+            use crate::modules::atlas;
             let want = match amount {
                 Some(Amount::N(n)) => n,
                 _ => atlas::WHOLE,
@@ -1372,7 +1369,7 @@ pub fn resolved<'a>(r: &Rules, g: &GameState, e: &'a Entry) -> Cow<'a, Op> {
 
 /// (328) The line's own number from variable `v`'s value now, whole and at least 0: a
 /// command's count, `build`'s and `buy land`'s `up to`, a verb's amount (`send science`'s down to the
-/// funnel's step, at most 100).
+/// funnel's step, at most 100; `pay atlas`'s at most 100).
 fn with_var(r: &Rules, g: &GameState, op: Op, v: &str) -> Op {
     let n = variables::count(g, v);
     match op {
@@ -1383,6 +1380,8 @@ fn with_var(r: &Rules, g: &GameState, op: Op, v: &str) -> Op {
             let n = if verb == Verb::SendScience {
                 let step = r.p.earth_tech.funnel_step.max(1);
                 n.min(100) / step * step
+            } else if verb == Verb::PayAtlas {
+                n.min(crate::modules::atlas::WHOLE)
             } else {
                 n
             };

@@ -12,10 +12,10 @@ visible, stall, description, ideology tag, content rates per copy, the action th
 one), land (price, per purchase, buyable), commands, programs (with each line's outcome
 today and each condition's live value; the readings a condition may use), pads (fuel, whether the shared Propellant covers it, cargo per load, payout, can launch,
 ready: full and can launch) and the goods a pad may be set to now (`pad_goods`), the run's totals, markets (demand
-once Market Awareness is researched, else a tier), research, ideology (with the scores of
+and the parts that make it once Market Awareness is researched, else a tier), research, ideology (with the scores of
 this rank and the next), projects, the active quest (with countable progress and its story), quest and
 event texts (a chain quest's with its story and payoff
-for the UI's story modals), achievements, adversaries (count, attention, next mark, arrival and drift odds, present, building, seen, countdown, forecast), ATLAS once met, whether `if` is open, live overclocks and modifiers, boredom (cap, rate,
+for the UI's story modals), achievements, the speculators once a wave has landed in the career (countdown, each market's crowd, what leaves, the forecast), ATLAS once met, whether `if` is open, live overclocks and modifiers, boredom (cap, rate,
 phase), the nav tiles (`content/nav.json`), the career's bests, the next run's bonuses if
 the run retired now (`career::next_run_preview`: the run closed on a copy, without the new run's setup), the last finished run's summary, the
 run's activity feed, each resource's flow breakdown, display names by id and the cheat
@@ -47,7 +47,7 @@ left is 130-270 µs natively on mimalloc (it grows with the run; about twice tha
 Windows allocator, four to five times it in wasm): the day on a copy ~25-70 µs, the
 largest part, and the next run's numbers from `career::next_run_preview` (a retirement
 without the new run's setup) ~5-10 µs, both exact by construction (the gap's ideology
-and speculators' Attention decay stop once a day changes nothing, 094).
+decay stops once a day changes nothing, 094).
 `cargo run --release -p hh-sim --example view_bench` prints a view's cost split into those
 parts and a digest of every view's JSON over the golden game: a refactor that only reshapes
 the view keeps the digest. Where a page wake's time goes:

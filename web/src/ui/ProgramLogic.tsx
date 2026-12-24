@@ -98,15 +98,15 @@ function readingLabel(v: View, r: Reading): string {
     case 'demand':
       return `${name(v, r.good)} demand`;
     case 'speculators':
-      return 'Speculators';
+      return `${name(v, r.good)} speculators`;
     case 'countdown':
       return r.adversary === 'atlas' ? 'ATLAS countdown' : 'Speculators countdown';
     case 'atlas_ask':
       return 'ATLAS ask';
     case 'atlas_next':
       return `ATLAS next ${ATLAS_ACTIONS[r.action as AtlasAction] ?? r.action.replace(/_/g, ' ')}`;
-    case 'burst_target':
-      return `Burst target ${name(v, r.good)}`;
+    case 'wave_target':
+      return `Wave target ${name(v, r.good)}`;
     case 'researched':
       return `${targetWords(v, r.research)} researched`;
     case 'complete':

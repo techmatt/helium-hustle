@@ -26,7 +26,7 @@ if fabricator owned < 1 and ice < 10
 build fabricator up to 1
 build research_lab up to 2
 if run day > 250
-  # In order: no line reads whether one is done, so a later one waits for its science.
+  # In order: a later one waits for the science of those before it.
   # Market Awareness (100 science) shows demand, which the shipper reads; then freight's
   # (excavators x1.5, panels +1, Load 7, half propellant).
   research market_awareness
@@ -46,9 +46,9 @@ if free land < 3
 # Freight: past the opening, grow while power allows (a full store counts as room).
 if energy per day > 2 or energy > 60%
   build launch_pad up to 3
-  # One pad carries circuits: Helium-3 launched every few days sits at its demand floor
-  # (each launch takes 0.1-0.2 off, 30 days win back 0.15), while a circuit launch at
-  # fresh demand pays ~2,600, which buys the Helium-3 launches' propellant. Each line waits
+  # One pad carries circuits: Helium-3 launched every few days keeps its demand low (each
+  # launch lowers its level, which drifts back slowly), while a circuit launch at rested
+  # demand pays well, which buys the Helium-3 launches' propellant. Each line waits
   # for its own pad: `set pads` takes any pad it needs, so two lines asking for more than
   # there are would swap them back and forth, dumping their cargo.
   if launch_pad owned > 1
@@ -64,8 +64,8 @@ if energy per day > 2 or energy > 60%
   build refinery up to 8
   build excavator up to 14
   build data_center up to 2
-  # Each Arbitrage Engine drains every good's speculator pool 5 a day (2 energy; Market
-  # Awareness opens it). A burst adds 20-50 x 1.1^bursts x the speculators here.
+  # Each Arbitrage Engine removes speculators from every good's market a day (2 energy;
+  # Market Awareness opens it).
   build arbitrage_engine up to ENGINES
   # A price must fit under its resource's cap: the 10th panel's titanium (231) passes 5
   # Depots' (220), and five hold a Lava-Tube Vault's 200 titanium (Aerospace row 1; a locked line is free

@@ -162,10 +162,10 @@ fn modifier_sentence(key: &str, f: Fx) -> Option<String> {
         "land_cost_mult" => format!("Land costs {p} {more}."),
         // Every land gain (`economy::land_gain`): a purchase's and a run's starting land.
         "land_gain_mult" => format!("You gain {p} {more} land from each purchase and at each run's start."),
-        // What each Promote adds (`demand::promote`); how far it may lift is `promote_lift_mult`.
-        "promote_effectiveness_mult" => format!("Each Promote adds {p} {more} demand."),
-        "speculator_burst_interval_mult" => {
-            format!("Speculators wait {p} {} between bursts.", if up { "longer" } else { "less" })
+        // The share of its gap to full demand each Promote closes (`demand::promote_share`).
+        "promote_effectiveness_mult" => format!("Each Promote raises demand {p} {more}."),
+        "speculator_wave_interval_mult" => {
+            format!("Speculator waves come {p} {} apart.", if up { "further" } else { "less far" })
         }
         "science_output_mult" | "excavator_output_mult" | "fabricator_output_mult" | "power_plant_output_mult" => {
             let (bs, res) = output_of(key);
@@ -278,9 +278,10 @@ const KEYS: &[KeyLine] = &[
     k("fabricator_output_mult", Output, None, "", true),
     k("power_plant_output_mult", Output, None, "", true),
     k("building_upkeep_mult", Plain("Every building"), None, "Upkeep", false),
-    k("promote_effectiveness_mult", Plain("Promote commands"), None, "Demand a Promote adds", true),
-    k("speculator_burst_interval_mult", Plain("Speculators"), None, "Days between bursts", true),
-    k("promote_weakening_mult", Plain("Promote commands"), None, "Weakening by speculators", false),
+    k("promote_effectiveness_mult", Plain("Promote commands"), None, "Demand level gained", true),
+    k("speculator_wave_interval_mult", Plain("Speculators"), None, "Days between waves", true),
+    k("speculator_wave_mult", Plain("Speculators"), None, "Size of each wave", false),
+    k("engine_removal_mult", Building("arbitrage_engine"), None, "Speculators removed", true),
     k("land_cost_mult", Plain("Land"), Some("land"), "Land price", false),
     k("storage_cap_mult", Plain("Storage"), None, "Every cap but Energy's", true),
     k("shipment_credit_mult", Plain("Launches"), Some("credits"), "Credits a launch pays", true),
@@ -308,8 +309,7 @@ const KEYS: &[KeyLine] = &[
     f("buy_power_energy_mult", "Energy bought", true),
     f("cloud_compute_credit_mult", "Credits", true),
     f("cloud_compute_boredom_mult", "Boredom made", false),
-    k("attention_decay_mult", Plain("Adversaries"), None, "Attention decay", true),
-    k("attention_growth_mult", Plain("Adversaries"), None, "Attention growth", false),
+    k("atlas_price_mult", Plain("ATLAS"), Some("insight"), "Insight he asks", false),
     k("society_gain_mult", Plain("Society track"), Some("earth_tech_points"), "Earth Tech gain", true),
     k("industry_gain_mult", Plain("Industry track"), Some("earth_tech_points"), "Earth Tech gain", true),
     k("fringe_gain_mult", Plain("Fringe track"), Some("earth_tech_points"), "Earth Tech gain", true),
@@ -333,7 +333,6 @@ const KEYS: &[KeyLine] = &[
         false,
     ),
     k("ideology_gap_decay_mult", Plain("Retirement"), None, "Ideology fade", false),
-    k("promote_lift_mult", Plain("Promote commands"), None, "Lift limit", true),
     k("earth_concern_growth_mult", Plain("Alert level"), None, "Growth", true),
     k("gap_concern_growth_mult", Plain("Retirement"), None, "Alert level growth", true),
     k("intel_growth_mult", Plain("Swarm"), None, "Intel growth", false),
@@ -368,12 +367,12 @@ const TALENT_KEYS: &[KeyLine] = &[
     k("fund_society_add", Plain("Fund commands"), Some("earth_tech_points"), "Society Earth Tech each", true),
     k("fund_nationalist_concern_add", Command("fund_nationalist"), None, "Alert level each", true),
     k("overclock_days_add", Plain("Overclock commands"), None, "Days", true),
-    // Shares of a multiplier (`attention::growth_mult`, `earth_tech::active_mult`).
+    // Shares of a multiplier (`speculators::wave_mult`, `earth_tech::active_mult`).
     k(
-        "attention_cut_per_nationalist_rank",
-        Plain("Adversaries"),
+        "speculator_wave_cut_per_nationalist_rank",
+        Plain("Speculators"),
         None,
-        "Slower Attention growth per Nationalist rank",
+        "Smaller waves per positive Nationalist rank",
         true,
     )
     .reads(Form::Pct),
@@ -1141,10 +1140,9 @@ fn reward_sentence(reward: &ProjectReward, k: usize, g: &EffectGroup) -> Option<
                 if higher { "higher" } else { "lower" }
             )
         }
-        // 344 (Matt): in the demand panel's percentage points, and its effect stops at
-        // Promote's limit (`demand::compute`'s `taken + lift`).
+        // 344 (Matt): in the demand panel's percentage points.
         ProjectReward::DemandNudge { amount } => {
-            format!("Every market's demand rises {} points a day, up to Promote's limit.", words(amount.mul_int(100)))
+            format!("Every market's demand level rises {} points a day.", words(amount.mul_int(100)))
         }
         ProjectReward::StartingResources { resources } => {
             let things: Vec<String> =
@@ -1244,12 +1242,12 @@ pub fn building(r: &Rules, g: &GameState, b: &Building) -> Vec<EffectGroup> {
                 item.math = Some(LineMath { base: -*amount, factors, value: -value });
                 out.push(group(format!("{} (per {})", res_name("boredom"), short_name(b)), vec![item]));
             }
-            BuildingEffect::SpeculatorDecay => out.push(group(
+            BuildingEffect::RemoveSpeculators => out.push(group(
                 format!("Speculators (per {})", short_name(b)),
                 vec![EffectItem::new(
                     None,
                     Form::Add,
-                    -r.p.demand.arbitrage_decay_per_engine,
+                    -crate::modules::speculators::engine_removal(r, g),
                     "From every market a day",
                     true,
                 )],

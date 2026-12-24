@@ -228,7 +228,7 @@ impl Tracker {
     }
 
     /// Reads markets and pads before a tick: a launch shows as its good's
-    /// revenue rising, or (on a speculator burst's day, which zeroes revenue)
+    /// revenue rising, or (on the day a speculator wave lands, which zeroes revenue)
     /// as a ready pad returning after the tick.
     pub fn before(&mut self, s: &Session) {
         self.before_state(&s.state);

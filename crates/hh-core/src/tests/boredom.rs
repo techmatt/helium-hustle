@@ -171,7 +171,6 @@ fn the_view_lists_each_ideology_effect_in_force_and_only_what_was_seen() {
 fn every_rule_reading_an_ideology_rank_is_accounted_for_in_details() {
     const READERS: &[(&str, &str)] = &[
         ("achievements.rs", "none: the rank entries' conditions (their cards say the rank, 282)"),
-        ("attention.rs", "none: a Cortex talent's (Patriotic cover), told on its Cortex node (266)"),
         ("boredom.rs", "cap and relief: the Dome's boredom cap and daily cut"),
         ("career.rs", "none: records the best ranks"),
         ("cortex.rs", "insight; credits a rank: a Cortex talent's, told on its node (266)"),
@@ -183,6 +182,7 @@ fn every_rule_reading_an_ideology_rank_is_accounted_for_in_details() {
         ("programs/interpreter.rs", "relief: Theorize"),
         ("research.rs", "price: tagged research (the Abstract Theorems, 361)"),
         ("scouts.rs", "concern"),
+        ("speculators.rs", "none: a Cortex talent's (Patriotic cover), told on its Cortex node (266)"),
         ("timeline.rs", "none: the records' cross penalty, on the Timeline view's records strip (242)"),
     ];
     let root = std::path::PathBuf::from("src").join("modules");

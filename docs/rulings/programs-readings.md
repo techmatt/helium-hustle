@@ -11,7 +11,7 @@ The readings as implemented: [rules/programs-readings.md](../rules/programs-read
   [programs.md](programs.md), *Three researches*; before, a second research held most of
   them).** The set (Matt, Dec 7 and 8; 290; 295): every resource's day's rate, building
   counts, run day, year, years to the arrival, alert level, demand (once shown) and
-  speculators, plus `research cheapest`
+  each market's speculators (Matt, Dec 23; 483: no count of them all), plus `research cheapest`
   ([rules/programs-readings.md](../rules/programs-readings.md)). Only what the player has met:
   rates for visible resources, counts for buildings owned this career; in Blocks the rates are
   one entry and the buildings owned one entry, each with a dropdown of the thing, ideology
@@ -49,7 +49,7 @@ The readings as implemented: [rules/programs-readings.md](../rules/programs-read
   shows the same group titles: Blocks' `if` and `while` dropdowns, the instructions panel's
   choices and any Text-mode completion that lists them (461's inline completion shows no list). A placeholder set for Matt to
   adjust: Resources; Capacity (free processors, free land); Pads; Run (run day, run number);
-  Daily rate; Buildings owned; Ideology rank; Tech level; Markets (demand, speculators, burst
+  Daily rate; Buildings owned; Ideology rank; Tech level; Markets (demand, speculators, wave
   target); Adversaries (countdowns, ATLAS's readings); Calendar (year, years to the arrival,
   alert level, timeline); Research; Projects (472). *(defaults, 431)* Variables get a title of their own, last; a
   title whose one entry bears its name (Daily rate) stands as that entry alone.

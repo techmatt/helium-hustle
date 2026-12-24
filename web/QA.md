@@ -130,7 +130,7 @@ Per pass:
   breakdown opened; scenario-specific probes (`late_unlocks`: a pad's good switched, Recent
   Activity's unread count, an Events popup; `everything`: the takeovers, a program in every
   text-grammar form, project funding steps under a held +; `speculator_crowd`: one good a
-  pad, 10-day jumps to the first burst, its line, the card, tracker and pools against
+  pad, 10-day jumps to the next speculator wave, its line, the card against the tracker and
   Launch Pads' Markets, ~15 s). A career short of Friends in High Places is played
   on by the autopilot's quest step; after the scenarios its *end* (`window.hhDebug`) plays
   on until 2.4 Earth's Armada (~30 s; the autopilot's fleets don't reach its strength, so it

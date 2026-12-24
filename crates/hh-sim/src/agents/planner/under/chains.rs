@@ -219,7 +219,7 @@ impl Brain {
                     cx.e.goods
                         .iter()
                         .filter(|g| g.0 != cx.e.fuel)
-                        .map(|g| rates[g.0].max(Fx::ZERO).min(cx.e.sat_rate))
+                        .map(|g| rates[g.0].max(Fx::ZERO).min(cx.e.sell_rate))
                         .sum();
                 if rates[cx.e.fuel] < sold * cx.e.fuel_per_pad / cx.e.pad_cap {
                     short = Some(cx.e.fuel);

@@ -573,15 +573,15 @@ pub struct Generalist {
     /// `no_peek=1` (394, off): a speed knob. Its views are built with no day played on a copy
     /// (`Rules::agent_view_no_peek`): the rates are the last played day's. Changes play.
     no_peek: bool,
-    /// The speculators' counters (310; each on by default, `engines=0` / `promote=0` off, the
-    /// arms of 310's read): Arbitrage Engines bought when they pay back
-    /// ([`Self::engine_gain`]), and a Promote line for each good shipped.
+    /// The speculators' counters (310; each on by default, `engines=0` / `promote=0` off):
+    /// Arbitrage Engines bought when they pay back ([`Self::engine_gain`]), and a Promote line
+    /// for each good shipped, a Promote for each pad carrying it.
     engines: bool,
     promote: bool,
-    /// Days of an engine's drain an engine is valued over ([`Self::engine_gain`], 310).
+    /// Days of an engine's work an engine is valued over ([`Self::engine_gain`], 310).
     engine_days: i64,
-    /// What one Arbitrage Engine drains from each pool a day (the demand config's; read once, 310).
-    engine_drain: Fx,
+    /// What one Arbitrage Engine removes from each good's speculators a day, set at every look.
+    engine_removal: Fx,
     income: Income,
     run: u32,
     /// The run day the progress signature last changed, and the signature.
@@ -712,8 +712,8 @@ impl Generalist {
             no_peek: k.get("no_peek", 0) > 0,
             engines: k.get("engines", 1) > 0,
             promote: k.get("promote", 1) > 0,
-            engine_days: k.get("engine_days", 300).clamp(1, 10_000),
-            engine_drain: Fx::ZERO,
+            engine_days: k.get("engine_days", 90).clamp(1, 10_000),
+            engine_removal: Fx::ZERO,
             income: Income::default(),
             run: 0,
             moved: (0, Vec::new()),
@@ -728,10 +728,10 @@ impl Generalist {
     }
 
     /// The next research its speculator counters need (310), open now: the engine's
-    /// (Market Awareness) with `engines`; with `promote`, Promote's (Trade Promotion, after
-    /// Market Awareness shows it) and Speculator Analysis (which softens how much they weaken
-    /// Promote). Only while the speculators have been met (a market's pool has shown) and a good
-    /// ships: each run buys them again.
+    /// (Market Awareness) with `engines`; Promote's (Trade Promotion, after Market Awareness
+    /// shows it) with `promote`; then, with `engines`, Speculator Analysis (its engines remove
+    /// more). Only once a wave has landed this run (the markets show their speculators) and a
+    /// good ships: each run buys them again.
     fn counter_research(&self, v: &View) -> Option<&'static str> {
         let met = v.markets.iter().any(|m| m.speculators.is_some());
         if !Self::act2(v) || !met || Self::shipped(v).is_empty() {
@@ -740,7 +740,7 @@ impl Generalist {
         let engine = content()
             .buildings
             .iter()
-            .find(|b| b.effects.iter().any(|e| matches!(e, BuildingEffect::SpeculatorDecay)))
+            .find(|b| b.effects.iter().any(|e| matches!(e, BuildingEffect::RemoveSpeculators)))
             .and_then(|b| roles::research_of_building(&b.id));
         let promote = roles::research_of(roles::promote(Self::shipped(v)[0]));
         let mut want: Vec<&'static str> = Vec::new();
@@ -749,7 +749,9 @@ impl Generalist {
         }
         if self.promote {
             want.extend(promote);
-            want.extend(roles::promote_softener());
+        }
+        if self.engines {
+            want.extend(roles::engine_booster());
         }
         want.into_iter().find(|id| v.research.iter().any(|r| r.id == *id && researchable(r)))
     }
@@ -956,25 +958,33 @@ impl Generalist {
         out
     }
 
-    /// What one more Arbitrage Engine wins back a day, in credits (310; strategy): the run's
-    /// launch credits a day, shared evenly over the goods shipped, times the demand each
-    /// good's pool takes that `engine_days` of one engine's drain would give back (the
-    /// suppression curve's drop), over the good's demand.
-    fn engine_gain(&self, v: &View, r: &Rules) -> Fx {
-        let drain = self.engine_drain.mul_int(self.engine_days);
+    /// What one more Arbitrage Engine than the `owned` wins back a day, in credits (310;
+    /// strategy): the run's launch credits a day, shared evenly over the goods shipped, times
+    /// how much more of its demand each good would keep, on average over the next
+    /// `engine_days` with no new wave.
+    fn engine_gain(&self, v: &View, r: &Rules, owned: u32) -> Fx {
+        use hh_core::modules::speculators;
+        // The mean share of demand kept as `engines` clear a market of `n`.
+        let mean_kept = |mut n: Fx, engines: u32| {
+            let mut sum = Fx::ZERO;
+            for _ in 0..self.engine_days {
+                n = speculators::after_a_day(r, n, self.engine_removal.mul_int(engines.into()));
+                sum += speculators::kept(r, n);
+            }
+            sum / Fx::from_int(self.engine_days)
+        };
         let goods = Self::shipped(v);
         if goods.is_empty() || v.day == 0 {
             return Fx::ZERO;
         }
-        let supp = |n: Fx| if n <= Fx::ZERO { Fx::ZERO } else { hh_core::modules::demand::suppression(r, n) };
         let per_good = v.run_stats.trade_credits / Fx::from_int(v.day as i64) / Fx::from_int(goods.len() as i64);
-        let mut g = Fx::ZERO;
+        let mut gain = Fx::ZERO;
         for m in v.markets.iter().filter(|m| goods.contains(&m.good.as_str())) {
             let n = m.speculators.unwrap_or(Fx::ZERO);
-            let d = m.demand.unwrap_or(Fx::ONE / Fx::from_int(2)).max(Fx::ONE / Fx::from_int(20));
-            g += per_good * (supp(n) - supp((n - drain).max(Fx::ZERO))) / d;
+            let now = mean_kept(n, owned);
+            gain += per_good * ((mean_kept(n, owned + 1) - now) / now);
         }
-        g
+        gain
     }
 
     /// The speculators' engine to buy now (310): an Arbitrage Engine that pays itself back,
@@ -988,11 +998,11 @@ impl Generalist {
                 && !b.at_limit
                 && reachable(v, b)
                 && content().building(b.id).is_some_and(|c| {
-                    c.effects.iter().any(|e| matches!(e, hh_core::content::BuildingEffect::SpeculatorDecay))
+                    c.effects.iter().any(|e| matches!(e, hh_core::content::BuildingEffect::RemoveSpeculators))
                 })
         })?;
         let upkeep = b.upkeep.get("energy").copied().unwrap_or(Fx::ZERO).mul_int(ENERGY_VALUE);
-        let net = self.engine_gain(v, r) - upkeep;
+        let net = self.engine_gain(v, r, b.active) - upkeep;
         if net <= Fx::ZERO || Self::worth(v, b) / net > Fx::from_int(self.payback as i64) {
             return None;
         }
@@ -1711,14 +1721,16 @@ impl Generalist {
         if launch {
             lines.push(Entry::command(roles::launch(), 1));
         }
-        // Promote each good shipped once a cycle (310): it wins back what speculators take,
-        // and lifts a little past that. Act 1 too, once Trade Promotion is had (its research
-        // and the engines wait for Act 2). (Not under `energy_hold`: 2 energy a step.)
+        // Promote each good shipped every cycle (310), once for each pad carrying it: every
+        // launch lowers its good's demand level, so more pads need more Promotes. Act 1 too,
+        // once Trade Promotion is had (its research and the engines wait for Act 2). (Not under
+        // `energy_hold`: 2 energy a step.)
         if self.promote && !hold {
             for good in Self::shipped(v) {
                 let cmd = roles::promote(good);
+                let pads = v.pads.iter().filter(|x| x.active && x.good.as_deref() == Some(good)).count();
                 if !cmd.is_empty() && command_unlocked(v, cmd) {
-                    lines.push(Entry::command(cmd, 1));
+                    lines.push(Entry::command(cmd, u32::try_from(pads.max(1)).unwrap_or(1)));
                 }
             }
         }
@@ -2271,9 +2283,6 @@ impl Agent for Generalist {
             if let Some(m) = p.session().rules.config.module("shipments") {
                 self.driver = Driver { per_segment: m.fx("driver_cargo_per_segment") };
             }
-            if let Some(m) = p.session().rules.config.module("demand") {
-                self.engine_drain = m.fx("arbitrage_decay_per_engine");
-            }
         }
         // The boredom phases (430: the boredom price forecasts the growth at the run's end).
         if let Some(m) = p.session().rules.config.module("boredom") {
@@ -2287,6 +2296,7 @@ impl Agent for Generalist {
             for (good, price) in self.prices.iter_mut() {
                 *price = hh_core::modules::shipments::pay(r, g, good, Fx::ONE);
             }
+            self.engine_removal = hh_core::modules::speculators::engine_removal(r, g);
         }
         let v = p.view();
         self.income.read(v);

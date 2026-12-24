@@ -65,15 +65,15 @@ arrival day is divided by its strength, `entangle_mult`; a super timeline's is
    from its record; `hh-sim timelines` reports them.
 
 **A timeline ends** (the temporal reset; or a super timeline begins). The timeline goes to
-the history (`TimelineEnd`): number, calendar day and year, Earth Tech made, strength,
+the history (`TimelineEnd`): number, calendar day and year, Earth Tech made,
 outcome, its credits earned and each axis's investment (both counted from its start in
 `Timeline`: timeline 1's from the reveal, so Act 1's runs are not in them; 234),
 the arrival's waves fought (`battles`), and its warships (those that met the arrival), intel
 rank, swarm strength and scouts. Then:
 
 - *Wiped:* everything a retirement wipes, and the career hard-resets to run 1: retirements,
-  lifetime totals, bests but the longest run, ideology (bests and carried scores), the adversaries' Attention
-  (Attention and count) and ATLAS's state (not his `atlas_met` flag), gap days, peak power, and `timeline`
+  lifetime totals, bests but the longest run, ideology (bests and carried scores),
+  ATLAS's state (not his `atlas_met` flag), gap days, peak power, and `timeline`
   (persistent, global) projects with every reward and building they give, `if` and the
   Archive's Blueprints included (a super timeline keeps `timeline` projects). Research goes
   back to its start (`research::timeline_reset`, 219): the career's `researched` empties

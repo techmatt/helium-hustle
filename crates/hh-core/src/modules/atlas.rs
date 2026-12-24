@@ -8,11 +8,41 @@
 //! `atlas_pay_cut`. An effect is at its peak the day it lands and falls evenly to 0. All of
 //! it is the career's, cleared by a fall.
 
-use super::{ATLAS, ATLAS_FROM_FLAG};
+use super::adversaries::ATLAS;
+use super::{param, ModuleDef, ParamKind as K, VariantDef};
 use crate::config::ModuleConfig;
 use crate::fx::Fx;
 use crate::rules::Rules;
 use crate::state::{AtlasEffect, AtlasMove, GameState};
+
+pub static DEF: ModuleDef = ModuleDef {
+    id: "atlas",
+    variants: &[VariantDef {
+        name: "cycle",
+        params: &[
+            param("atlas_notice_land", K::Fx, Some(("1", "100000000")), "placeholder: land owned past which ATLAS notices the player (the first time each timeline)"),
+            param("atlas_stir_land", K::Fx, Some(("0", "100000000")), "placeholder: land owned at which ATLAS's strength starts (0); an action announced with less has no price and no effect"),
+            param("atlas_full_land", K::Fx, Some(("1", "100000000")), "placeholder: land owned from which ATLAS is at full strength (1)"),
+            param("atlas_interval_days", K::Int, Some(("1", "100000")), "days between ATLAS's actions (Matt: six months)"),
+            param("atlas_price_min", K::Fx, Some(("0", "1000000")), "Insight ATLAS asks per day of the interval at strength 0 (Matt)"),
+            param("atlas_price_max", K::Fx, Some(("0", "1000000")), "Insight ATLAS asks per day of the interval at strength 1 (Matt)"),
+            param("atlas_duration_min", K::Fx, Some(("1", "100000")), "placeholder: days an action's effect lasts at strength 0 (four months)"),
+            param("atlas_duration_max", K::Fx, Some(("1", "100000")), "placeholder: days an action's effect lasts at strength 1 (nine months; at most one round of his cycle)"),
+            param("atlas_land_rush_min", K::Fx, Some(("0", "1000")), "placeholder: Land rush's peak at strength 0, a share added to the land price"),
+            param("atlas_land_rush_max", K::Fx, Some(("0", "1000")), "placeholder: Land rush's peak at strength 1"),
+            param("atlas_grid_min", K::Fx, Some(("0", "1")), "placeholder: Grid disruption's peak at strength 0, the share of each day's energy output taken (every energy building's, 377)"),
+            param("atlas_grid_max", K::Fx, Some(("0", "1")), "placeholder: Grid disruption's peak at strength 1"),
+            param("atlas_frack_min", K::Fx, Some(("0", "1")), "placeholder: Lunar fracking's peak at strength 0, the share of regolith production cut"),
+            param("atlas_frack_max", K::Fx, Some(("0", "1")), "placeholder: Lunar fracking's peak at strength 1"),
+            param("atlas_pay_cut", K::Fx, Some(("0", "1")), "how much weaker an action is once its price is paid in full (Matt; paid in part, in proportion)"),
+        ],
+        rng: &[],
+    }],
+};
+
+/// The career flag that opens Act 2, where he comes in: before it, land owned draws no
+/// notice.
+pub const FROM_FLAG: &str = super::timeline::REVEAL_FLAG;
 
 /// The career flag set the first time in a career he notices the player (his story card's
 /// cue, 307).
@@ -25,7 +55,7 @@ pub const LUNAR_FRACKING: &str = "lunar_fracking";
 pub const ACTIONS: &[&str] = &[LAND_RUSH, GRID_DISRUPTION, LUNAR_FRACKING];
 
 /// The energy his Grid disruption drains each day is taken from.
-const ENERGY: &str = super::super::economy::ENERGY;
+const ENERGY: &str = super::economy::ENERGY;
 /// The resource whose production Lunar fracking cuts.
 const REGOLITH: &str = "regolith";
 /// All of new Insight, the share he gets unless the player sets another.
@@ -81,7 +111,7 @@ impl Params {
         };
         let mut bad = Vec::new();
         if p.stir_land >= p.full_land {
-            bad.push("modules.attention.params.atlas_stir_land must be below atlas_full_land".to_string());
+            bad.push("modules.atlas.params.atlas_stir_land must be below atlas_full_land".to_string());
         }
         for (name, s) in [
             ("price", p.price),
@@ -91,14 +121,14 @@ impl Params {
             ("frack", p.frack),
         ] {
             if s.lo > s.hi {
-                bad.push(format!("modules.attention.params.atlas_{name}_min must not exceed atlas_{name}_max"));
+                bad.push(format!("modules.atlas.params.atlas_{name}_min must not exceed atlas_{name}_max"));
             }
         }
         // A type's effect is over before its turn comes round again.
         let round = Fx::from_int(i64::from(p.interval_days)).mul_int(ACTIONS.len() as i64);
         if p.duration.hi > round {
             bad.push(format!(
-                "modules.attention.params.atlas_duration_max must be at most {round}, one round of his cycle"
+                "modules.atlas.params.atlas_duration_max must be at most {round}, one round of his cycle"
             ));
         }
         if bad.is_empty() {
@@ -120,7 +150,7 @@ impl Params {
 }
 
 fn p(r: &Rules) -> &Params {
-    &r.p.attention.atlas
+    &r.p.atlas
 }
 
 /// He has been met in the career: he noticed the player once (his story card shown).
@@ -136,37 +166,37 @@ pub fn noticed(g: &GameState) -> bool {
 
 /// Act 2 is on: he can notice the player.
 pub fn active(g: &GameState) -> bool {
-    g.career.flags.contains(ATLAS_FROM_FLAG)
+    g.career.flags.contains(FROM_FLAG)
 }
 
 /// His strength at `land` owned, 0 to 1: even from 0 at `atlas_stir_land` to 1 at
-/// `atlas_full_land`, × the talents' growth factor (at most 1). `None` under
+/// `atlas_full_land`. `None` under
 /// `atlas_stir_land`: an action announced then has no price and no effect.
-fn strength_at(r: &Rules, g: &GameState, land: Fx) -> Option<Fx> {
+fn strength_at(r: &Rules, land: Fx) -> Option<Fx> {
     let pr = p(r);
     if land < pr.stir_land {
         return None;
     }
-    let ramp = ((land - pr.stir_land) / (pr.full_land - pr.stir_land)).min(Fx::ONE);
-    Some((ramp * super::growth_mult(r, g)).min(Fx::ONE))
+    Some(((land - pr.stir_land) / (pr.full_land - pr.stir_land)).min(Fx::ONE))
 }
 
 /// His strength at the land owned now; 0 until he has noticed the player this timeline.
-/// His Attention is this, as a percent (the view's).
 pub fn strength(r: &Rules, g: &GameState) -> Fx {
     if !noticed(g) {
         return Fx::ZERO;
     }
-    strength_at(r, g, super::super::economy::land_owned(g)).unwrap_or(Fx::ZERO)
+    strength_at(r, super::economy::land_owned(g)).unwrap_or(Fx::ZERO)
 }
 
-/// `action` as announced with `land` owned: its price for the whole interval, its peak and
-/// its days, fixed until it lands. All 0 under `atlas_stir_land`.
+/// `action` as announced with `land` owned: its price for the whole interval (× the talents'
+/// `atlas_price_mult`), its peak and its days, fixed until it lands. All 0 under `atlas_stir_land`.
 fn announce(r: &Rules, g: &GameState, action: &str, land: Fx) -> AtlasMove {
     let pr = p(r);
     let mut mv = AtlasMove { action: action.to_string(), until: u64::from(pr.interval_days), ..Default::default() };
-    if let Some(s) = strength_at(r, g, land) {
-        mv.price = pr.price.at(s).mul_int(i64::from(pr.interval_days));
+    if let Some(s) = strength_at(r, land) {
+        // The talents' cut on what he asks (483).
+        let price = pr.price.at(s) * crate::modifiers::modifier(r, g, "atlas_price_mult");
+        mv.price = price.mul_int(i64::from(pr.interval_days));
         mv.peak = pr.size(action).at(s);
         mv.days = u64::try_from(pr.duration.at(s).round_whole().floor_int()).unwrap_or(0).max(1);
     }
@@ -258,7 +288,7 @@ pub fn share(g: &GameState) -> u32 {
 pub fn share_blocker(g: &GameState) -> Option<&'static str> {
     if !met(g) {
         Some("ATLAS has not shown himself yet")
-    } else if !super::super::cortex::unlocked(g) {
+    } else if !super::cortex::unlocked(g) {
         Some("Complete Artificial Cognition to share Insight with ATLAS")
     } else {
         None
@@ -341,8 +371,8 @@ fn step(r: &Rules, g: &mut GameState, days: u64, land: Fx) -> Option<String> {
 /// His day: in Act 2, he notices the player the first time this timeline its land owned
 /// passes the notice mark (the first time in a career he is met: the flag, his story card)
 /// and announces Land rush, a full interval away. From the next day his cycle runs a day.
-pub(super) fn day(r: &Rules, g: &mut GameState) {
-    let land = super::super::economy::land_owned(g);
+pub fn day(r: &Rules, g: &mut GameState) {
+    let land = super::economy::land_owned(g);
     if active(g) && !noticed(g) && land > p(r).notice_land {
         g.career.atlas.noticed = Some(g.saga.timeline.as_ref().map_or(0, |t| t.day));
         g.career.flags.insert(MET_FLAG.to_string());
@@ -368,7 +398,7 @@ pub(super) fn day(r: &Rules, g: &mut GameState) {
 
 /// `days` of the retirement gap: his cycle runs on by the calendar, with no land owned, so
 /// each action that lands announces one with no price and no effect.
-pub(super) fn gap_days(r: &Rules, g: &mut GameState, days: u64) {
+pub fn gap_days(r: &Rules, g: &mut GameState, days: u64) {
     let mut left = days;
     while left > 0 {
         let Some(until) = countdown(g) else { return };
@@ -419,7 +449,7 @@ pub fn timeline(r: &Rules, g: &GameState) -> Vec<Spike> {
     let share = paid_share(next);
     add(&next.action, next.until, next.days, weakened(r, next.peak, share), next.peak);
     let later = share.max(a.last_share);
-    let land = super::super::economy::land_owned(g);
+    let land = super::economy::land_owned(g);
     let (mut action, mut at) = (after(&next.action), next.until + u64::from(p(r).interval_days));
     while at < timeline_days(r) {
         let mv = announce(r, g, action, land);

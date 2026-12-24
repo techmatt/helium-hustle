@@ -66,7 +66,7 @@ impl Rules {
     pub fn start(&self, seed: u64, scenario: Option<&Scenario>) -> GameState {
         let mut g = self.new_game(seed);
         if let Some(s) = scenario {
-            s.apply_to(&mut g);
+            s.apply_to(self, &mut g);
         }
         g
     }
@@ -100,12 +100,14 @@ impl Rules {
         // Debug only: a no-op unless the cheat building was bought.
         crate::cheat::tick(g);
         programs::expire_overclocks(g);
+        crate::modules::atlas::day(self, g);
+        speculators::day(self, g);
         demand::update(self, g);
         // Programs are paid before buildings that take upkeep, from the stock
         // and what the upkeep-free buildings made today.
         let free_energy = economy::produce_free(self, g);
         // 306: ATLAS's Grid disruption drains energy before programs and upkeep pay.
-        crate::modules::attention::atlas::drain(g, free_energy);
+        crate::modules::atlas::drain(g, free_energy);
         programs::run(self, g);
         economy::resolve(self, g, free_energy);
         cortex::day(self, g);
@@ -113,7 +115,7 @@ impl Rules {
         projects::drain(self, g);
         shipments::driver_day(self, g);
         shipments::tick(g);
-        demand::bursts(self, g);
+        speculators::waves(self, g);
         // 271: Scout Study's science from the scouts alive, in the run's day (its rate, the
         // clamp) and before Earth Tech's day takes the funnel's share.
         if !g.saga.victory {
@@ -186,7 +188,7 @@ impl Rules {
                 projects::set_excess(&mut h, *on);
                 Ok(())
             }
-            Action::SetAtlasShare { percent } => crate::modules::attention::atlas::set_share(&mut h, *percent),
+            Action::SetAtlasShare { percent } => crate::modules::atlas::set_share(&mut h, *percent),
             Action::Retire => career::retire_action(self, &mut h),
             Action::Cheat { cheat } => crate::cheat::apply(self, &mut h, cheat),
             Action::SetEarthTechFunnel { percent } => earth_tech::set_funnel(self, &mut h, *percent),
@@ -270,6 +272,15 @@ impl Rules {
         }
         self.tick(&mut h);
         h
+    }
+
+    /// A save from before the demand level (483) loads with no markets: this starts them, and
+    /// the waves, as a new run's. A state with markets is left alone.
+    pub fn start_missing_markets(&self, g: &mut GameState) {
+        if g.run.markets.is_empty() {
+            demand::init(self, g);
+            speculators::init(self, g);
+        }
     }
 
     /// A state fits these rules: its config is this one and it holds every

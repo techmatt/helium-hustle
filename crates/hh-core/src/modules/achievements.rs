@@ -163,7 +163,7 @@ pub fn credits_per_day(r: &Rules, g: &GameState) -> Fx {
 pub fn day(r: &Rules, g: &mut GameState) {
     let v = credits_per_day(r, g);
     if v > Fx::ZERO {
-        super::attention::produce(r, g, "achievements", super::economy::CREDITS, v);
+        super::income::produce(r, g, "achievements", super::economy::CREDITS, v);
     }
 }
 

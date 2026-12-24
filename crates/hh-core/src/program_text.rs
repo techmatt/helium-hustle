@@ -156,11 +156,11 @@ pub(crate) fn reading_text(r: &Reading) -> String {
         Reading::IdeologyRank { axis } => format!("{axis} rank"),
         Reading::TechLevel { track } => format!("{} tech level", name_of(track)),
         Reading::Demand { good } => format!("{} demand", name_of(good)),
-        Reading::Speculators => "speculators".to_string(),
+        Reading::Speculators { good } => format!("{} speculators", name_of(good)),
         Reading::Countdown { adversary } => format!("{adversary} countdown"),
         Reading::AtlasAsk => "atlas ask".to_string(),
         Reading::AtlasNext { action } => format!("atlas next {}", action.replace('_', " ")),
-        Reading::BurstTarget { good } => format!("burst target {}", name_of(good)),
+        Reading::WaveTarget { good } => format!("wave target {}", name_of(good)),
         Reading::Researched { research } => format!("{} researched", name_of(research)),
         Reading::Complete { project } => format!("{} complete", name_of(project)),
         Reading::Completed { project } => format!("{} completed", name_of(project)),
@@ -522,9 +522,9 @@ fn tab_words(words: &[&str]) -> Result<(Tab, usize), String> {
 const RANK_LINE: &str = "only a Fund line takes up to rank: fund <ideology> up to rank K";
 
 /// `pay atlas`'s offered amount: all of new Insight (477).
-const ATLAS_PERCENT: u32 = crate::modules::attention::atlas::WHOLE;
+const ATLAS_PERCENT: u32 = crate::modules::atlas::WHOLE;
 
-const COUNTED: [(&str, Reading); 15] = [
+const COUNTED: [(&str, Reading); 14] = [
     ("free processors", Reading::FreeProcessors),
     ("free land", Reading::FreeLand),
     ("idle pads", Reading::IdlePads),
@@ -538,12 +538,12 @@ const COUNTED: [(&str, Reading); 15] = [
     ("year", Reading::Year),
     ("years to the arrival", Reading::YearsToArrival),
     ("years to arrival", Reading::YearsToArrival),
-    ("speculators", Reading::Speculators),
     ("atlas ask", Reading::AtlasAsk),
 ];
 
 /// A reading named by a suffix or prefix (290): `<resource> per day`, `<building> owned`
-/// (or `owned <building>`), `<axis> rank`, `<good> demand`; `None` for none of these forms.
+/// (or `owned <building>`), `<axis> rank`, `<good> demand`,
+/// `<good> speculators`; `None` for none of these forms.
 fn named_reading(what: &str) -> Option<Result<Reading, String>> {
     if let Some(res) = what.strip_suffix(" per day") {
         return Some(resource(res).map(|resource| Reading::PerDay { resource }));
@@ -563,19 +563,22 @@ fn named_reading(what: &str) -> Option<Result<Reading, String>> {
     if let Some(good) = what.strip_suffix(" demand") {
         return Some(resource(good).map(|good| Reading::Demand { good }));
     }
-    // 306: `<adversary> countdown`, `atlas next <action>`, `burst target <good>`.
+    if let Some(good) = what.strip_suffix(" speculators") {
+        return Some(resource(good).map(|good| Reading::Speculators { good }));
+    }
+    // 306: `<adversary> countdown`, `atlas next <action>`, `wave target <good>`.
     if let Some(a) = what.strip_suffix(" countdown") {
-        let id = crate::modules::attention::ADVERSARIES.iter().find(|x| **x == norm(a));
+        let id = crate::modules::adversaries::ADVERSARIES.iter().find(|x| **x == norm(a));
         return Some(id.map(|x| Reading::Countdown { adversary: x.to_string() }).ok_or(format!("no adversary {a:?}")));
     }
     if let Some(a) = what.strip_prefix("atlas next ") {
-        let id = crate::modules::attention::atlas::ACTIONS.iter().find(|x| x.replace('_', " ") == norm(a));
+        let id = crate::modules::atlas::ACTIONS.iter().find(|x| x.replace('_', " ") == norm(a));
         return Some(
             id.map(|x| Reading::AtlasNext { action: x.to_string() }).ok_or(format!("ATLAS has no action {a:?}")),
         );
     }
-    if let Some(good) = what.strip_prefix("burst target ") {
-        return Some(resource(good).map(|good| Reading::BurstTarget { good }));
+    if let Some(good) = what.strip_prefix("wave target ") {
+        return Some(resource(good).map(|good| Reading::WaveTarget { good }));
     }
     // 472: `<project> completed`; its yes-or-no words are no reading on their own.
     if let Some(p) = what.strip_suffix(" completed") {

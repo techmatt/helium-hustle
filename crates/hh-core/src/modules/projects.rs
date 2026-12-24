@@ -769,8 +769,8 @@ pub fn starting_resources(g: &GameState) -> Vec<(String, Fx)> {
     out
 }
 
-/// Every completed project's `demand_nudge` (271), summed: each market's promote term rises
-/// by it a day.
+/// Every completed project's `demand_nudge` (271), summed: each market's demand level
+/// rises by it a day.
 pub fn demand_nudge(g: &GameState) -> Fx {
     live_rewards(g).fold(Fx::ZERO, |s, r| if let ProjectReward::DemandNudge { amount } = r { s + *amount } else { s })
 }

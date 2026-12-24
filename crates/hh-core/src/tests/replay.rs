@@ -13,9 +13,8 @@ fn a_late_scenario_schedules_from_its_own_day() {
     )
     .unwrap();
     let g = r.start(1, Some(&s));
-    // 306: the burst countdown starts afresh with the run, whatever the scenario's day.
-    assert_eq!(g.run.burst_charge, crate::fx::Fx::ZERO);
-    assert!(g.run.burst_interval > 0);
+    // The countdown to a wave starts afresh with the run, whatever the scenario's day.
+    assert_eq!(g.run.waves.left, u64::from(r.p.speculators.wave_days));
 }
 
 #[test]

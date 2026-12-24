@@ -13,7 +13,7 @@ params:
 
 - *Credits:* credits earned in one timeline, `C`. Its term is `record_credit_bonus × C / (C +
   record_credit_half)`, and every credit the rules pay is multiplied by 1 + the term, boosted
-  (below), in `attention::produce` (buildings, commands, launches; the cheat building's
+  (below), in `income::produce` (buildings, commands, launches; the cheat building's
   credits skip it). A launch's pay as its activity line and the trade view show it is before
   the multiplier.
 - *Investment, per axis:* positive investment in the axis in one timeline (each Fund's push

@@ -4070,32 +4070,34 @@ button.big.popup-pause {
   font-style: italic;
   color: var(--muted);
 }
-.adv-attention {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-/* The swarm's Intel row: laid out as an Attention row, but the swarm has no Attention. */
+/* ATLAS's Strength row (a bar) and the swarm's Intel row. */
+.adv-strength,
 .adv-intel {
   display: flex;
   align-items: center;
   gap: 8px;
 }
-.adv-attention .bar {
+.adv-strength .bar {
   flex: 1;
 }
-/* The Attention fill: the adversary's text color softened into the track, the way the
+/* The Strength fill: the adversary's text color softened into the track, the way the
  * theme's own fills sit (pastel in light, deep in dark) under the bar's label. */
-.adv-attention .bar .fill {
+.adv-strength .bar .fill {
   background: color-mix(in srgb, var(--tone) 50%, var(--track));
 }
 /* Dark's tones are light: at 50% the label read 3.5-4.2:1 on the fill (165); 35% keeps
- * every adversary at 5:1 or better. */
-:root[data-theme='dark'] .adv-attention .bar .fill {
+ * it at 5:1 or better. */
+:root[data-theme='dark'] .adv-strength .bar .fill {
   background: color-mix(in srgb, var(--tone) 35%, var(--track));
 }
-.adv-odds {
-  font-size: 13px;
+/* The next wave's split by good (483): wraps between goods, never inside one. */
+.adv-split {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+}
+.adv-split span {
+  white-space: nowrap;
 }
 .adv-facts {
   display: grid;
@@ -4138,11 +4140,6 @@ button.big.popup-pause {
 .adv-row-count {
   margin-left: auto;
   color: var(--tone);
-}
-/* The countdown after a count (306: always shown once seen). */
-.adv-row-when {
-  font-size: 12px;
-  white-space: nowrap;
 }
 .adv-countdown,
 .adv-forecast {

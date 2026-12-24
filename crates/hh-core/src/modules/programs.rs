@@ -792,12 +792,12 @@ pub fn names_exist(op: &Op) -> bool {
         Reading::Amount { resource: x } | Reading::Percent { resource: x } | Reading::PerDay { resource: x } => {
             resource(x)
         }
-        Reading::Demand { good } | Reading::BurstTarget { good } => resource(good),
+        Reading::Demand { good } | Reading::Speculators { good } | Reading::WaveTarget { good } => resource(good),
         Reading::Owned { building } => c.building(building).is_some(),
         Reading::IdeologyRank { axis } => crate::content::AXES.contains(&axis.as_str()),
         Reading::TechLevel { track } => c.earth_tech_track(track).is_some(),
-        Reading::Countdown { adversary } => super::attention::ADVERSARIES.contains(&adversary.as_str()),
-        Reading::AtlasNext { action } => super::attention::atlas::ACTIONS.contains(&action.as_str()),
+        Reading::Countdown { adversary } => super::adversaries::ADVERSARIES.contains(&adversary.as_str()),
+        Reading::AtlasNext { action } => super::atlas::ACTIONS.contains(&action.as_str()),
         Reading::Researched { research } => c.research_item(research).is_some(),
         Reading::Complete { project } => c.project(project).is_some(),
         // 472: and one that can still be built again.
@@ -812,7 +812,6 @@ pub fn names_exist(op: &Op) -> bool {
         | Reading::Year
         | Reading::YearsToArrival
         | Reading::AlertLevel
-        | Reading::Speculators
         | Reading::AtlasAsk
         | Reading::Variable { .. } => true,
     };
@@ -842,7 +841,7 @@ pub fn names_exist(op: &Op) -> bool {
             | Verb::SetGameSpeed => true,
         },
         // 477: a share over 100% is no line any more.
-        Op::Act { verb: Verb::PayAtlas, amount: Some(Amount::N(n)), .. } => *n <= super::attention::atlas::WHOLE,
+        Op::Act { verb: Verb::PayAtlas, amount: Some(Amount::N(n)), .. } => *n <= super::atlas::WHOLE,
         _ => true,
     }
 }
@@ -892,7 +891,7 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
                     .map(|_| ())
                     .ok_or_else(|| format!("unknown Earth Tech track {track:?}"));
             }
-            Reading::Demand { good } | Reading::BurstTarget { good } => {
+            Reading::Demand { good } | Reading::Speculators { good } | Reading::WaveTarget { good } => {
                 return r
                     .p
                     .shipments
@@ -902,13 +901,13 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
                     .ok_or_else(|| format!("{good:?} is not a traded good"));
             }
             Reading::Countdown { adversary } => {
-                return super::attention::ADVERSARIES
+                return super::adversaries::ADVERSARIES
                     .contains(&adversary.as_str())
                     .then_some(())
                     .ok_or_else(|| format!("unknown adversary {adversary:?}"));
             }
             Reading::AtlasNext { action } => {
-                return super::attention::atlas::ACTIONS
+                return super::atlas::ACTIONS
                     .contains(&action.as_str())
                     .then_some(())
                     .ok_or_else(|| format!("ATLAS has no action {action:?}"));
@@ -936,8 +935,7 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
             | Reading::Timeline
             | Reading::Year
             | Reading::YearsToArrival
-            | Reading::AlertLevel
-            | Reading::Speculators => return Ok(()),
+            | Reading::AlertLevel => return Ok(()),
             // 328: checked with the line's other variables, below.
             Reading::Variable { .. } => return Ok(()),
         };
@@ -1158,7 +1156,7 @@ pub fn feature_locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
         // 328: a `SET` from a reading waits as an `if` reading it would.
         Op::Set { value: SetValue::Reading(w), .. } => panel_locked(g, w),
         Op::Act { verb: Verb::Fund, .. } => (!r.p.programs.fund_verb).then(|| "the fund verb is off".to_string()),
-        Op::Act { verb: Verb::PayAtlas, .. } => super::attention::atlas::share_blocker(g).map(str::to_string),
+        Op::Act { verb: Verb::PayAtlas, .. } => super::atlas::share_blocker(g).map(str::to_string),
         Op::Act { verb: Verb::Research, target: Some(item), .. } if item == CHEAPEST => {
             (!if_unlocked(g)).then(|| IF_LOCKED.to_string())
         }
@@ -1348,8 +1346,8 @@ fn check_act(
         }
     }
     if let (Verb::PayAtlas, Some(Amount::N(n))) = (verb, amount) {
-        if n > super::attention::atlas::WHOLE {
-            return Err(super::attention::atlas::OVER.to_string());
+        if n > super::atlas::WHOLE {
+            return Err(super::atlas::OVER.to_string());
         }
     }
     match (wants_tab, tab) {

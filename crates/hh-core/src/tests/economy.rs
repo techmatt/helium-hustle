@@ -589,10 +589,11 @@ fn a_promote_line_promotes_its_target_good_only() {
     r.advance(&mut g, 1);
     assert_eq!(super::outcomes(&g)[0], Some(crate::state::LineOutcome::Ran));
     assert_eq!(g.run.stats.promotes, 1);
-    assert!(g.run.markets["titanium"].promote > Fx::ZERO);
+    let rest = r.p.demand.rest_level;
+    assert!(g.run.markets["titanium"].level > rest);
     for (good, m) in &g.run.markets {
         if good != "titanium" {
-            assert_eq!(m.promote, Fx::ZERO, "{good} not promoted");
+            assert_eq!(m.level, rest, "{good} not promoted");
         }
     }
     assert!(put(&r, &mut g, vec![Entry::command("promote", 1)]).unwrap_err().contains("needs a target"));

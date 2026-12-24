@@ -1,38 +1,57 @@
-//! The adversaries: the speculators (who is around, how many, how close the next is, and
-//! their burst countdown) and ATLAS (his countdown, effects, price and timeline).
+//! The adversaries: the speculators (their countdown, crowds and next wave) and ATLAS (his
+//! countdown, effects, price and timeline).
 
-use super::{AdversaryView, AtlasEffectView, AtlasSpikeView, AtlasTimelineView, AtlasView};
+use super::{
+    AtlasEffectView, AtlasSpikeView, AtlasTimelineView, AtlasView, CrowdView, SpeculatorsView, WaveShareView, WaveView,
+};
 use crate::content::{content, Condition};
 use crate::fx::Fx;
-use crate::modules::attention::{self, atlas};
-use crate::modules::{demand, research};
+use crate::modules::adversaries::SPECULATORS;
+use crate::modules::{atlas, research, shipments, speculators as waves};
 use crate::rules::Rules;
 use crate::state::GameState;
 
-/// Every entity adversary (the speculators), in `ENTITIES` order.
-pub(super) fn adversaries(r: &Rules, g: &GameState) -> Vec<AdversaryView> {
-    let forecasting = research::reveals_forecast(g);
-    attention::ENTITIES
-        .iter()
-        .map(|&id| {
-            let count = attention::count(g, id);
-            let arrival_odds = attention::arrival_odds(r, g, id);
-            AdversaryView {
-                id,
-                count,
-                attention: attention::attention(g, id),
-                next_mark: attention::mark(r, count.saturating_add(1)),
-                arrival_odds,
-                drift_odds: attention::drift_odds(r, g, id),
-                present: count > 0,
-                building: count > 0 || arrival_odds > Fx::ZERO,
-                seen: adversary_seen(g, id),
-                countdown: demand::burst_countdown(r, g),
-                forecasting,
-                forecast: if forecasting { demand::burst_leader(g) } else { None },
-            }
-        })
-        .collect()
+/// The speculators, once a wave has landed in the career: this run, or its event seen.
+pub(super) fn speculators(r: &Rules, g: &GameState) -> Option<SpeculatorsView> {
+    if !speculators_met(g) {
+        return None;
+    }
+    let p = &r.p.speculators;
+    let goods = shipments::goods(r);
+    let forecast = research::reveals_forecast(g).then(|| {
+        let w = waves::wave(r, g);
+        WaveView {
+            size: w.size,
+            lands: w.lands,
+            min: p.wave_min,
+            credits: waves::recent_credits(g),
+            credit_days: p.credit_days as u64,
+            per_speculator: p.credits_per_speculator,
+            mult: waves::wave_mult(r, g),
+            split: goods
+                .iter()
+                .filter_map(|good| w.split.iter().find(|(x, _)| x == good))
+                .map(|(good, n)| WaveShareView { good: good.clone(), speculators: *n })
+                .collect(),
+        }
+    });
+    Some(SpeculatorsView {
+        landed: waves::landed(g),
+        countdown: g.run.waves.left,
+        every: waves::interval(r, g),
+        markets: goods
+            .iter()
+            .filter_map(|good| {
+                let m = g.run.markets.get(good)?;
+                let free = crate::modules::demand::without_speculators(r, m);
+                let taken = if m.demand < free { Fx::ONE - m.demand / free } else { Fx::ZERO };
+                Some(CrowdView { good: good.clone(), speculators: m.speculators, taken })
+            })
+            .collect(),
+        leave: p.daily_leave,
+        removed: waves::removed_a_day(r, g),
+        forecast,
+    })
 }
 
 /// ATLAS once met in the career (306).
@@ -44,11 +63,11 @@ pub(super) fn atlas(r: &Rules, g: &GameState) -> Option<AtlasView> {
     let forecasting = research::reveals_forecast(g);
     let next = a.next.as_ref();
     Some(AtlasView {
-        attention: atlas::strength(r, g).mul_int(100),
+        strength: atlas::strength(r, g).mul_int(100),
         noticed: atlas::noticed(g),
-        notice_land: r.p.attention.atlas.notice_land,
-        stir_land: r.p.attention.atlas.stir_land,
-        full_land: r.p.attention.atlas.full_land,
+        notice_land: r.p.atlas.notice_land,
+        stir_land: r.p.atlas.stir_land,
+        full_land: r.p.atlas.full_land,
         land_owned: crate::modules::economy::land_owned(g),
         countdown: atlas::countdown(g),
         acted: a.landed,
@@ -65,7 +84,7 @@ pub(super) fn atlas(r: &Rules, g: &GameState) -> Option<AtlasView> {
         owed: atlas::owed(g),
         a_day: atlas::a_day(g),
         cut: atlas::cut_now(r, g),
-        full_cut: r.p.attention.atlas.pay_cut,
+        full_cut: r.p.atlas.pay_cut,
         share: atlas::share(g),
         share_blocked: atlas::share_blocker(g),
         forecasting,
@@ -88,11 +107,13 @@ pub(super) fn atlas(r: &Rules, g: &GameState) -> Option<AtlasView> {
     })
 }
 
-/// Present now, or a seen event's condition was its presence.
-fn adversary_seen(g: &GameState, id: &str) -> bool {
-    attention::present(g, id)
-        || content().events.iter().any(|e| {
-            matches!(&e.condition, Condition::AdversaryPresent { adversary } if adversary == id)
-                && (g.career.seen_events.contains(&e.id) || g.career.completed_quests.contains(&e.id))
-        })
+/// A wave has landed this run, or an event that waits on one has happened in the career.
+pub(super) fn speculators_met(g: &GameState) -> bool {
+    if waves::landed(g) {
+        return true;
+    }
+    content().events.iter().any(|e| {
+        matches!(&e.condition, Condition::AdversaryPresent { adversary } if adversary == SPECULATORS)
+            && (g.career.seen_events.contains(&e.id) || g.career.completed_quests.contains(&e.id))
+    })
 }

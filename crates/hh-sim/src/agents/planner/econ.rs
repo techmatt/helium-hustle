@@ -1,7 +1,7 @@
 //! The planner's income model (docs/planner.md): what a set of buildings earns a day as
 //! the author's programs spend the processor steps ([`Econ::flow`]). [`Econ::new`] reads
 //! the config and the open commands once a look: each credit command as an earner (its
-//! pay, energy and boredom a step), Promote and launch saturation, Fund's seats, the
+//! pay, energy and boredom a step), Promote and what launches do to demand, Fund's seats, the
 //! boredom tool's step. [`Econ::flow_seated`] is the model's steady-state solve plus the
 //! steps as they are spent. The decisions on top of it are `under.rs`'s.
 //!
@@ -61,7 +61,7 @@ pub(super) struct Econ {
     pub(super) goods: Vec<(usize, Fx)>,
     /// Goods a Promote command names (content): the research still to buy before the
     /// author's market program can run it (none: open now). A promoted good sells at
-    /// `promoted` demand; launch saturation caps it as it does any good (191).
+    /// `promoted` demand, and no faster than any good ([`Self::sell_rate`]).
     pub(super) promote: BTreeMap<usize, Vec<String>>,
     /// A promoted unit's credits over a plain one's, in hundredths.
     pub(super) lift: i64,
@@ -69,8 +69,15 @@ pub(super) struct Econ {
     pub(super) market_cost: (Fx, Fx),
     /// Goods the goal's basket still asks for: not sold while it does.
     pub(super) reserved: Vec<usize>,
-    /// The most of one good a day launch saturation lets through.
-    pub(super) sat_rate: Fx,
+    /// The most of one good sold a day: past it, its launches hold its demand level under half
+    /// its resting level.
+    pub(super) sell_rate: Fx,
+    /// What moves a demand level (the demand config): its daily drift, a Promote's share of the
+    /// gap to 1, and what a launch takes off it. `demand` and `promoted` are levels no launch
+    /// lowers; [`Econ::flow_seated`] takes off what the launches do.
+    pub(super) drift: Fx,
+    pub(super) promote_share: Fx,
+    pub(super) launch_drop: Fx,
     /// Open buy commands by resource: credits and energy a unit.
     pub(super) buy: BTreeMap<usize, (Fx, Fx)>,
     /// Every credit command of content the strategy allows (197), most credits a step
@@ -113,18 +120,21 @@ impl Econ {
         // (317: with the act's factor, the engine's `shipments::act_pay_mult`: 310's Act 2 pay.)
         let pay = modifier("shipment_credit_mult") * hh_core::modules::shipments::act_pay_mult(&s.rules, &s.state);
         let d = Fx::ONE.mul_ratio(demand, 100);
-        // A promoted good's expected demand, percent: the config's background with its
-        // whole lift (`base_demand × (1 + promote_lift)`: what Promote reaches with the
-        // speculators countered), unless the `promoted` knob names one.
+        // A promoted good's expected demand, percent: where one Promote a day holds a level no
+        // launch lowers (the resting level and 1, weighed by the drift and the Promote's share),
+        // unless the `promoted` knob names one.
+        let (drift, share) = (dm.fx("level_drift"), dm.fx("promote_gap_share"));
         let promoted = promoted
-            .unwrap_or_else(|| (dm.fx("base_demand") * (Fx::ONE + dm.fx("promote_lift"))).mul_int(100).floor_int())
+            .unwrap_or_else(|| {
+                let held = (drift * dm.fx("rest_level") + share).checked_div(drift + share).unwrap_or(Fx::ONE);
+                held.mul_int(100).floor_int()
+            })
             .max(demand);
         let values = sp.fx_map("base_values");
         let goods =
             v.pad_goods.iter().filter_map(|g| values.get(g.as_str()).map(|x| (m.idx(g), *x * d * pay))).collect();
-        let sat_mid = (dm.fx("saturation_min") + dm.fx("saturation_max")).mul_ratio(1, 2);
-        let sat_rate =
-            if sat_mid > Fx::ZERO { pad_cap * dm.fx("saturation_decay") / sat_mid } else { Fx::from_int(NEVER) };
+        let drop = Fx::ONE - dm.fx("launch_level_mult");
+        let sell_rate = if drop > Fx::ZERO { pad_cap * drift / drop } else { Fx::from_int(NEVER) };
         let credits = m.idx("credits");
         let energy = m.idx("energy");
         let mut buy = BTreeMap::new();
@@ -210,7 +220,10 @@ impl Econ {
             reserved: Vec::new(),
             lift: promoted * 100 / demand.max(1),
             market_cost,
-            sat_rate,
+            sell_rate,
+            drift,
+            promote_share: share,
+            launch_drop: drop,
             buy,
             earners,
             fund: None,
@@ -319,7 +332,7 @@ impl Econ {
             .filter(|g| g.0 != self.fuel && !self.reserved.contains(&g.0))
             .map(|g| {
                 let value = if market && promoted(g.0) { g.1.mul_ratio(self.lift, 100) } else { g.1 };
-                (g.0, value, self.sat_rate.min(through))
+                (g.0, value, self.sell_rate.min(through))
             })
             .collect();
         if goods.len() > 1 {
@@ -350,7 +363,12 @@ impl Econ {
             if all_energy > Fx::ZERO {
                 f = f.min(energy / all_energy);
             }
-            launch += q * part * value * f;
+            // What this many launches a day leave of the level (docs/rules/demand.md, *Closed
+            // forms*: the level's pulls, launches' toward 0).
+            let pull = self.drift + if market && promoted(g) { self.promote_share } else { Fx::ZERO };
+            let push = launches * f * self.launch_drop;
+            let left = if pull + push > Fx::ZERO { pull / (pull + push) } else { Fx::ONE };
+            launch += q * part * value * left * f;
             spent += bought * price * f;
             steps -= all_steps * f;
             energy -= all_energy * f;

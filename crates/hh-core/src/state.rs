@@ -7,7 +7,7 @@
 //! every quantity is an `Fx`.
 
 use serde::{Deserialize, Serialize};
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::sync::Arc;
 
 use crate::config::Config;
@@ -122,22 +122,40 @@ pub struct Driver {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Market {
-    /// This day's demand (set by the demand update each tick).
+    /// Demand now: the level × the swing ÷ the crowd's share (`demand::set`).
     pub demand: Fx,
     /// Noise frequency and lattice key, re-rolled each run.
     pub noise_freq: Fx,
     #[serde(with = "as_string")]
     pub noise_key: u64,
+    /// The day's market swing, a factor around 1.
+    pub swing: Fx,
+    /// The demand level, 0 to 1: launches lower it, Promote raises it, and it drifts back to
+    /// `rest_level`.
+    pub level: Fx,
+    /// The speculators on this market.
     pub speculators: Fx,
-    /// The pool has been above zero this run (display).
-    pub speculators_seen: bool,
-    pub saturation: Fx,
-    pub promote: Fx,
-    /// Shipment revenue since the last speculator burst (burst targeting).
+    /// Credits its launches paid since the last speculator wave (how the next one splits).
     pub revenue: Fx,
-    /// (310) This day's demand with no speculators: no take, Promote unweakened and within
-    /// its lift alone. A read (what speculators cost a launch), never a rule's input.
-    pub clean: Fx,
+}
+
+/// The run's speculator waves (speculators.md).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Waves {
+    /// Waves landed this run.
+    pub landed: u32,
+    /// Days until the next.
+    pub left: u64,
+    /// Credits earned each day of the last `credit_days`, oldest first, today last.
+    pub credits: VecDeque<Fx>,
+}
+
+/// The markets of a save, or none if they are from before the demand level (483): the next day
+/// starts them fresh (`demand::update`).
+fn markets<'de, D: serde::Deserializer<'de>>(d: D) -> Result<BTreeMap<String, Market>, D::Error> {
+    let v = serde_json::Value::deserialize(d)?;
+    Ok(serde_json::from_value(v).unwrap_or_default())
 }
 
 /// An Overclock command's boost, live until `until_day`.
@@ -183,7 +201,8 @@ pub struct RunStats {
     /// Credits every launch paid this run, in all (trade).
     pub trade_credits: Fx,
     /// (310) Credits speculators took from this run's launches: each launch's pay at its
-    /// good's demand with no speculators (`Market::clean`) less what it paid. A read only.
+    /// good's demand with no speculators (`demand::without_speculators`) less what it paid. A
+    /// read only.
     pub speculator_take: Fx,
     /// (310) Promote commands run this run (a read: what Promote cost).
     pub promotes: u32,
@@ -336,13 +355,12 @@ pub enum LineOutcome {
 pub struct Activity {
     pub day: u64,
     /// `shipment` (id: the good, quantity: cargo, amount: credits),
-    /// `speculator_burst` (id: the good, amount: speculators added, quantity:
-    /// speculators splashed onto the other goods in all),
+    /// `speculator_wave` (id: the good hit most, amount: the wave's speculators, quantity: how
+    /// many of them went to that good),
     /// ATLAS's `atlas_met` (he noticed the player, each timeline: amount, the land owned;
     /// the first in a career brings his story card), `atlas_land_rush`,
     /// `atlas_grid_disruption` and `atlas_lunar_fracking` (amount: the effect's size as it
-    /// landed, a share; quantity: its days), `adversary_arrived` /
-    /// `adversary_left` (id: the adversary, quantity: its count after), `event` (a one-off event),
+    /// landed, a share; quantity: its days), `event` (a one-off event),
     /// and the
     /// career log's kinds but the retirements ([`LogEntry::kind`]; `unlock`: a
     /// career first, id the flag it set).
@@ -381,13 +399,18 @@ pub struct Run {
     pub driver: Driver,
     /// The tradeable goods in loading priority.
     pub loading_priority: Vec<String>,
+    #[serde(deserialize_with = "markets")]
     pub markets: BTreeMap<String, Market>,
-    /// Speculator bursts so far this run.
-    pub bursts: u32,
-    /// The burst countdown (306): countdown days run since the last burst (or the run's
-    /// start), and the countdown days the next takes.
-    pub burst_charge: Fx,
-    pub burst_interval: u64,
+    /// The speculators' waves.
+    #[serde(default)]
+    pub waves: Waves,
+    /// (483) Keys saves held up to rules revision 193, so those still load: read and dropped.
+    #[serde(default, skip_serializing, deserialize_with = "dropped")]
+    pub(crate) bursts: (),
+    #[serde(default, skip_serializing, deserialize_with = "dropped")]
+    pub(crate) burst_charge: (),
+    #[serde(default, skip_serializing, deserialize_with = "dropped")]
+    pub(crate) burst_interval: (),
     pub overclocks: Vec<Overclock>,
     pub research: BTreeSet<String>,
     /// Ideology scores by axis.
@@ -514,15 +537,6 @@ pub struct LogEntry {
     pub id: String,
 }
 
-/// One adversary's state (attention.md): its Attention and how many of
-/// its entities (speculators) are here (ATLAS: none, his own state is [`Atlas`]).
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Adversary {
-    pub attention: Fx,
-    pub count: u32,
-}
-
 fn dropped<'de, D: serde::Deserializer<'de>>(d: D) -> Result<(), D::Error> {
     serde::de::IgnoredAny::deserialize(d).map(|_| ())
 }
@@ -549,10 +563,11 @@ pub struct Career {
     pub used_commands: BTreeSet<String>,
     pub seen_events: BTreeSet<String>,
     pub completed_quests: BTreeSet<String>,
-    /// Chain quests that have become active. Nothing reads it (docs/rules-changes.md, *State
-    /// nothing reads*).
-    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
-    pub started_quests: BTreeSet<String>,
+    /// (483) Keys saves held up to rules revision 193, so those still load: read and dropped.
+    #[serde(default, skip_serializing, deserialize_with = "dropped")]
+    pub(crate) started_quests: (),
+    #[serde(default, skip_serializing, deserialize_with = "dropped")]
+    pub(crate) adversaries: (),
     /// (299) Chain quests completed silently by a later quest's skip (`events::skip_to`): their
     /// rewards given, no popup or scene. Display only.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
@@ -595,9 +610,6 @@ pub struct Career {
     /// tab at every run's start. Kept across retirements and timelines; absent while none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub startup: Option<u32>,
-    /// The speculators' Attention and count (attention.md, draft; ATLAS's state is `atlas`): kept
-    /// across retirements, the Attention decaying through the gap.
-    pub adversaries: BTreeMap<String, Adversary>,
     /// Ideology scores carried into the next run: a retirement keeps them,
     /// decayed through the gap (career.md).
     pub ideology: BTreeMap<String, Fx>,
@@ -906,8 +918,8 @@ impl GameState {
 
     /// Adds production: the resource, today's flow (by source) and the run's total.
     /// Every resource made passes here, so the debug boost applies here alone.
-    /// Call `attention::produce`, not this: credits made here directly skip the
-    /// speculators' Attention (162).
+    /// Call `income::produce`, not this: credits made here directly don't count toward the
+    /// speculators' waves.
     /// Production may pass a cap within the day; the day's clamp takes it back to the cap
     /// (`economy::clamp`, 267: never below what the stock held without it).
     pub(crate) fn produce(&mut self, source: &str, resource: &str, v: Fx) {

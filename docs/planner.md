@@ -78,12 +78,13 @@ and its next building that is open already is bought ahead.
 program spends them. A step is one run of a line: a tab of P processors runs its lit line P
 times a day (430), and the author sizes its counts in days to match, so the main program's
 runs a day are its processors and each load, fuel unit or earner run is one of them; a
-launch holds the whole tab for its day, all P runs. Spent so: loads for what the pads sell (at `demand`, no faster than launch
-saturation fades), fuel bought when none is made, then **the credit commands the strategy
+launch holds the whole tab for its day, all P runs. Spent so: loads for what the pads sell (at `demand`, no faster than
+the rate at which launches lower a demand level as hard as its drift lifts it), fuel bought when none is made, then **the credit commands the strategy
 allows** (`earn`), most credits a step first, each as far as the energy and what the
 buildings make of its inputs go (a bought input costs a step and most of the pay, so
 inputs are made). A good whose Promote command is open sells at `promoted` demand with one
-processor on the author's market program. While a rank is the goal and the run is paying
+processor on the author's market program. Each good's price is then scaled by what its launches
+leave of its demand level. While a rank is the goal and the run is paying
 (from run `rank_run`), Fund is seated on as many processors as gain the most score a day. The run's days left are
 boredom's growth plus what the steps add a day.
 
@@ -167,8 +168,8 @@ beside the expert.
 Not built. What the player would need for Act 2 and later:
 
 - **Adversaries.** Land owned past his mark in Act 2 draws ATLAS, whose Land rush raises its price; the
-  model prices land at today's price and knows no Attention. It would need each adversary's
-  Attention as a state it forecasts, and Promote's weakening and ATLAS's Insight price as recipes.
+  model prices land at today's price and knows no adversary. It would need ATLAS's Strength and
+  the speculators' waves as states it forecasts, and ATLAS's Insight price as a recipe.
 - **Timing.** Demand is one expected number. The calendar, the swarm's clock and a hard
   reset's date need the run's days left to come from the timeline, not from boredom alone.
 - **Cross-run value.** The search's career stage (200) scores a run by the career it leaves

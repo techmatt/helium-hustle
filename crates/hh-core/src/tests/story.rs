@@ -260,7 +260,7 @@ fn research_groups_reveal_by_this_runs_triggers() {
 
 /// Burnout is a story event, once a career: boredom's phase 2 fires it in the
 /// first run it is reached, never again, and a later run's phase 2 raises nothing (309);
-/// ATLAS draws no Attention in Act 1.
+/// ATLAS has no Strength in Act 1.
 #[test]
 fn burnout_fires_once_a_career_and_atlas_waits_for_act_2() {
     let r = rules();
@@ -278,13 +278,13 @@ fn burnout_fires_once_a_career_and_atlas_waits_for_act_2() {
     assert!(!g.run.events.contains_key("boredom_bites"), "once a career");
     assert!(g.run.events.is_empty(), "a later run's phase 2 raises nothing (309): {:?}", g.run.events);
     // 307: land owned past the notice mark draws him only in Act 2.
-    let far = r.p.attention.atlas.notice_land * f("2");
+    let far = r.p.atlas.notice_land * f("2");
     g.run.resources.insert(crate::modules::economy::LAND.into(), far);
-    crate::modules::attention::day(&r, &mut g);
-    assert_eq!(crate::modules::attention::atlas::strength(&r, &g), Fx::ZERO);
+    crate::modules::atlas::day(&r, &mut g);
+    assert_eq!(crate::modules::atlas::strength(&r, &g), Fx::ZERO);
     g.career.flags.insert("swarm_revealed".into());
-    crate::modules::attention::day(&r, &mut g);
-    assert!(crate::modules::attention::atlas::strength(&r, &g) > Fx::ZERO);
+    crate::modules::atlas::day(&r, &mut g);
+    assert!(crate::modules::atlas::strength(&r, &g) > Fx::ZERO);
 }
 
 /// Boredom's daily growth waits for Burnout, once a career, and then runs from day 0 of
@@ -814,14 +814,14 @@ fn quinn_beats_are_triggered_scenes() {
     }
 }
 
-/// Speculators' arrival is a popup event (it reaches the view's one-off events),
+/// Speculators' first wave is a popup event (it reaches the view's one-off events),
 /// the Arbitrage Engine waits for Market Awareness, and Full Cluster (2.a, Act 2's
 /// since 288) takes 12 research items in one run.
 #[test]
 fn speculators_arrive_with_a_popup_and_the_engine_waits_for_market_awareness() {
     let r = rules();
     let mut g = r.new_game(1);
-    g.career.adversaries.insert("speculators".into(), crate::state::Adversary { attention: f("600"), count: 1 });
+    g.run.waves.landed = 1;
     r.advance(&mut g, 1);
     assert!(g.run.events.contains_key("speculators_arrive"));
     let arrival = r.view(&g).event_texts.into_iter().find(|e| e.id == "speculators_arrive").map(|e| e.title);

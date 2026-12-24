@@ -118,23 +118,24 @@ hand-walked blocks: `handsfree/hand.rs` (`hand_actions`). A kind with its own un
 loadout carries besides its lines (328's variables) also touches `modules/programs/loadouts.rs` and
 the handsoff agent's `load` (`agents/handsoff.rs`).
 
-**A new adversary** touches `modules/attention.rs` (its id const, `ADVERSARIES`, and
-`ENTITIES` if it is a count of entities, its params), its state on `Career` (an entry in
-`adversaries`, or its own struct as ATLAS's `atlas` and `modules/attention/atlas.rs`),
+**A new adversary** touches `modules/adversaries.rs` (its id const, `ADVERSARIES` and `present`), a
+module of its own with its params (as `speculators.rs` and `atlas.rs`), its state on `Run` (as the
+speculators' `waves`) or `Career` (as ATLAS's `atlas`), its `countdown` reading
+(`programs/interpreter.rs`),
 `view/adversaries.rs`, the web's `ui/adversaries.tsx`, `ui/Right.tsx` (its activity kinds,
 below), `ui/icons.tsx` (`ADVERSARY_COLORS`), its
 `--adv-<id>` colors in `style.css` with an `adv-<id>` row in `web/scripts/contrast.mjs`, its
-`content/panels.json` rows (`term_help.attention_<id>`), `docs/rules/attention.md` and
+`content/panels.json` rows (a `term_help` for each labeled term), a page under `docs/rules/` and
 `docs/rulings/adversaries.md`. **A new activity kind** (`GameState::activity`) gets its
 wording in `ui/Right.tsx`'s `describe` and its group and tone in `ACTIVITY_KINDS` (a new group
 also joins `ACTIVITY_GROUPS`); nothing checks either, and a kind with neither shows just its
 id's name under Other.
 
 **A change to ATLAS's rules** touches, besides his module and view, the pages that state them in
-prose: `docs/rules/atlas.md`, `attention.md`, `day.md`, `career.md`, `economy.md`, `modifiers.md`,
+prose: `docs/rules/atlas.md`, `day.md`, `career.md`, `economy.md`, `modifiers.md`,
 `programs-verbs.md` and `programs-readings.md`; `docs/rulings/adversaries.md` and
 `ui-adversaries.md`; the param descriptions; `content/panels.json` (`programs.pay_atlas_help`,
-`term_help.attention_atlas`) and Threat Forecasting's description; `web/scripts/qa.mjs`'s ATLAS
+his Strength's `term_help` row) and Threat Forecasting's description; `web/scripts/qa.mjs`'s ATLAS
 step, which reads his card and Recent Activity lines as text.
 
 **A new comparison** touches `state::Cmp` (`symbol`), `program_text.rs` (`clause`'s

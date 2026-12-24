@@ -459,7 +459,7 @@ fn building_rows(b: &Building) -> Vec<Row> {
             BuildingEffect::StoreAs { building, times } => {
                 row(format!("stores as {}", bld(building)), "mult").value(*times)
             }
-            BuildingEffect::SpeculatorDecay => row("speculators leave every market faster", "flag"),
+            BuildingEffect::RemoveSpeculators => row("removes speculators from every market", "flag"),
             BuildingEffect::DreamRelief { amount } => row("Dream relief, each", "add").value(*amount).unit("relief"),
             BuildingEffect::BoredomRelief { amount } => row("boredom a day", "add").value(-*amount).unit("boredom"),
         });

@@ -19,8 +19,8 @@ if fabricator owned < 1 and ice < 10
 build fabricator up to 1
 build research_lab up to 2
 # Market Awareness (100 science) opens Trade Promotion (600): both before anything else.
-# Both are hidden (locked lines, free) until the run's first speculator arrives, which
-# takes credits earned: in run 2, not yet by day 600.
+# Both are hidden (locked lines, free) until the run's first wave of speculators lands,
+# which takes credits earned.
 research market_awareness
 research trade_promotion
 if run day > 250

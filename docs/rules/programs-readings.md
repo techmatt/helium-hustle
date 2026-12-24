@@ -28,11 +28,11 @@ marked Metaprogramming's (452); a line using one not open yet is locked ([progra
 | `years_to_arrival` | Calendar years to the swarm's arrival, a fraction (days ÷ `days_per_year`), 0 once it has come; nothing before the calendar. | |
 | `alert_level` | The alert level as a percent of its bar (`scouts::fill` × 100); nothing before the calendar. | |
 | `demand` (`good`) | The good's demand as a percent, as Launch Pads shows it (demand × 100); nothing unless Market Awareness shows demand (`research::reveals_demand`). | a good not traded |
-| `speculators` | Speculators present (`attention::count`). | |
-| `countdown` (`adversary`) | Days until the adversary's next action ([attention.md](attention.md)): `speculators` the next burst at today's countdown speed (`demand::burst_countdown`); `atlas` his next action, nothing until he has noticed the player this timeline. | an unknown adversary |
+| `speculators` (`good`) | The speculators on the good's market ([speculators.md](speculators.md)), 0 before a wave. | a good not traded |
+| `countdown` (`adversary`) | Days until the adversary's next action: `speculators` their next wave ([speculators.md](speculators.md)); `atlas` his next action ([atlas.md](atlas.md)), nothing until he has noticed the player this timeline. | an unknown adversary |
 | `atlas_ask` | Insight ATLAS still wants before his next action (0 once his price is met, or with no price); nothing before he is met. | |
 | `atlas_next` (`action`) | 1 when ATLAS's next action is `action` (`land_rush`, `grid_disruption`, `lunar_fracking`), else 0; nothing before he is met or without Threat Forecasting this run (`research::reveals_forecast`). | an unknown action |
-| `burst_target` (`good`) | 1 when the good leads the next burst's draw so far (`demand::burst_leader`), else 0; nothing without Threat Forecasting this run. | a good not traded |
+| `wave_target` (`good`) | 1 when the good would get the most of the next speculator wave as it stands today (`speculators::wave`), else 0; 0 for every good while the wave is too small to land; nothing without Threat Forecasting this run. | a good not traded |
 
 **Panel readings** (431; `Reading::panel`): open once `if` is and their panel is open this run
 (`programs::panel_open`; the nav ids `ideologies` and `earth_lab`, fixed in code as
@@ -84,15 +84,15 @@ resources only, idle and returning pads once there is a pad; with `if` (295), Ru
 each visible resource but land and processors, and the count of each building owned now or
 earlier this career (`Career.owned_buildings`), the ideology ranks once the Ideologies panel
 is open and a Tech level for each track the Earth Tech screen shows once that panel is open;
-Year, Years to the arrival and Alert level once there is a timeline; demand once it is shown; Speculators and the speculators' countdown once the Adversaries panel
-is open, with Threat Forecasting a burst target per traded good; ATLAS's countdown and ask once
+Year, Years to the arrival and Alert level once there is a timeline; demand once it is shown; each traded good's speculators once a wave has landed this run; the speculators' countdown once
+one has landed in the career, with Threat Forecasting a wave target per traded good; ATLAS's countdown and ask once
 he is met, with Threat Forecasting his next action per action; with Metaprogramming, Run number, and Timeline with a timeline; (472) each research item and project shown now, done, or shown earlier this career (grayed when neither shown nor done), a repeatable project also by its completions. **A per-thing
 gauge is one entry** (295): each reading carries its group (`view::reading_group`: Daily
-rate, Buildings owned, Ideology rank, Tech level, Demand, Research, Project, Times completed) and the thing's name; Blocks' reading list
+rate, Buildings owned, Ideology rank, Tech level, Demand, Speculators, Wave target, Research, Project, Times completed) and the thing's name; Blocks' reading list
 shows the group once, with a dropdown of its things. **Each reading carries a section** (431;
 `view::reading_section`, in `READING_SECTIONS`' order, the list sorted by it): Resources;
 Capacity (free processors, free land); Pads; Run (run day, run number); Daily rate; Buildings
-owned; Ideology rank; Tech level; Markets (demand, speculators, burst target); Adversaries
+owned; Ideology rank; Tech level; Markets (demand, speculators, wave target); Adversaries
 (countdowns, ATLAS's readings); Calendar (year, years to the arrival, alert level, timeline);
 Research; Projects (complete, times completed); Variables. Blocks' `if` and `while` lists show the sections as titles (a section whose one
 entry bears its name, as Daily rate, stands untitled), and the instructions panel's choices

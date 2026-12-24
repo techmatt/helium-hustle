@@ -26,7 +26,7 @@ Fringe R9's once-done rule; 293: `all {all}`, every one of a list, no shipped ro
 295); `command_output_add {command, resource,
 value}`, more output on each execution (Theorize's Insight, `programs::flows`); `science_per_scout {value}`, science a
 run day per swarm scout alive, under the source `scout_study` (in the run's day after the
-speculator bursts, before the day's rate and clamp, so the funnel takes its share;
+speculators' countdown, before the day's rate and clamp, so the funnel takes its share;
 `earth_tech::scout_science`).
 
 ## Rows
@@ -56,7 +56,7 @@ every day while completed, never below 0 ([scouts.md](scouts.md), *Intel*). Soci
 **Fringe's first branch** (248): First Results, "Pick one" at Fringe's row 1. **Fringe
 Institute** opens the Fringe Institute global project ([earth_tech.md](earth_tech.md), *Project
 grants*); **Fringe Dividends** gives `credit_income_mult` on every credit the rules pay
-(`attention::produce`, with the credit record's multiplier).
+(`income::produce`, with the credit record's multiplier).
 
 **The building picks** (289): Electrochemistry (Industry R1) and Meditation Garden (Society
 R2) are each a "Pick one" that keeps the row's name: the part that opens the building (by its flag,

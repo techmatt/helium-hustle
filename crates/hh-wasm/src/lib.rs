@@ -472,6 +472,7 @@ pub fn rebase_config(state_json: &str, config_json: &str) -> Result<String, JsVa
     g.config = std::sync::Arc::new(config(config_json)?);
     let r = rules_for(&g)?;
     r.check_state(&g).map_err(err)?;
+    r.start_missing_markets(&mut g);
     Ok(hand_out(g))
 }
 

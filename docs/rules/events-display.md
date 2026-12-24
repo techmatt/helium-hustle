@@ -16,7 +16,7 @@ stem and their own text or a quest story's paragraph, then an objective from a c
 A big beat in the same file has a `trigger` (a calendar year, or a wave of scouts
 ([scouts.md](scouts.md)), within a span of timelines, Earth's falls within a span, a scout
 kill, or ATLAS met, `atlas_met` (his first notice of the land owned), once a career: his story card, `atlas_first`, two painted slides;
-[attention.md](attention.md)) instead of an act and an objective, and may be one normal
+[atlas.md](atlas.md)) instead of an act and an objective, and may be one normal
 modal (`modal`). When they play: rulings/story-ui.md.
 Act 2's scene (`act2`, 288): `a1_end1` to `a1_end4`, `a1_retire` (its own image, 304),
 the Act 2 card, `a2_wake` (image `a1_3`, kept by Matt's pick in 304), then the Countdown objective; the web
@@ -26,8 +26,9 @@ objective's path from content to the modal: [architecture-view.md](../architectu
 **Activity feed** (display: no rule reads it). The run keeps a feed of what happened, by
 day: each completed quest, earned achievement, completed project and bought research (the
 career log's lines), each fired non-silent one-off event, each shipment (good, cargo,
-credits), speculator burst (good, speculators added, speculators splashed onto the others), adversary arrival and drift, ATLAS's
+credits), speculator wave (`speculator_wave`: the good hit most, the wave's size, how many went to
+that good; [speculators.md](speculators.md)), ATLAS's
 meeting (`atlas_met`) and actions (`atlas_land_rush`, `atlas_grid_disruption`,
-`atlas_lunar_fracking`) ([attention.md](attention.md)). At the end of each day
+`atlas_lunar_fracking`) ([atlas.md](atlas.md)). At the end of each day
 and after each action the oldest lines beyond `activity_kept` are dropped; a new run starts
 it empty. The view also gives each quest's countable progress beside its condition.

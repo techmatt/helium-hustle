@@ -53,8 +53,9 @@ pub struct Timeline {
     pub day: u64,
     /// The calendar day the swarm arrives.
     pub arrival: u64,
-    /// The swarm's strength this timeline.
-    pub strength: Fx,
+    /// (483) A key saves held up to rules revision 193, so those still load: read and dropped.
+    #[serde(default, skip_serializing, deserialize_with = "super::dropped")]
+    pub strength: (),
     /// Earth Tech made this timeline: what was sent (funnel, Proving Grounds), not the
     /// tracks' passive growth.
     pub earth_tech_made: Fx,
@@ -105,8 +106,9 @@ pub struct ArrivalBattle {
     pub begun: bool,
     /// The calendar day the next wave comes (none before the arrival, and once it's over).
     pub next: Option<u64>,
-    /// Its last wave was won: the mothership destroyed (the timeline ends `won`).
-    pub won: bool,
+    /// (483) A key saves held up to rules revision 193, so those still load: read and dropped.
+    #[serde(default, skip_serializing, deserialize_with = "super::dropped")]
+    pub won: (),
     /// Each wave fought, in order: what it started with and how it went (the view replays
     /// each from its start).
     pub fights: Vec<WaveFight>,
@@ -303,7 +305,9 @@ pub struct TimelineEnd {
     pub year: i64,
     /// Earth Tech made in it.
     pub earth_tech_made: Fx,
-    pub strength: Fx,
+    /// (483) As [`Timeline::strength`]: read and dropped.
+    #[serde(default, skip_serializing, deserialize_with = "super::dropped")]
+    pub strength: (),
     /// `fell` (the swarm won), `won` (232: the arrival's last wave beaten, the mothership
     /// destroyed), `super` (spent the vault), `victory`.
     pub outcome: String,

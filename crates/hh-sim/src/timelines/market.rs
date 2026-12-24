@@ -5,7 +5,7 @@
 //!   commands, the credits programs made (flow sources `program:*`); the rest (buildings,
 //!   projects' sales) is every credit earned less those two.
 //! - **The take** (`RunStats::speculator_take`): each launch's pay at its good's demand with
-//!   no speculators (`Market::clean`) less what it paid.
+//!   no speculators (`demand::without_speculators`) less what it paid.
 //! - **Counter costs.** The engines' energy upkeep (flow source `building:arbitrage_engine`)
 //!   and the Promote commands run (`RunStats::promotes`); the engines' purchases are in the
 //!   fall's `spent`.
@@ -39,7 +39,7 @@ pub struct MarketRead {
     /// Promote commands run, and the engines' energy upkeep.
     pub promotes: u32,
     pub engine_energy: Fx,
-    /// Days, the speculators here summed over them (their mean is this over `days`), the most
+    /// Days, the speculators on every market summed over them (their mean is this over `days`), the most
     /// at once, and the most engines working at once.
     pub days: u32,
     pub speculator_days: u64,
@@ -131,7 +131,8 @@ impl Tracker {
         if let Some(f) = g.run.today.flows.get("energy").and_then(|by| by.get(ENGINE_SRC)) {
             r.engine_energy += f.consumed;
         }
-        let n = hh_core::modules::attention::count(g, hh_core::modules::attention::SPECULATORS);
+        let crowds = g.run.markets.values().fold(Fx::ZERO, |a, m| a.saturating_add(m.speculators));
+        let n = u32::try_from(crowds.floor_int()).unwrap_or(u32::MAX);
         r.days += 1;
         r.speculator_days += u64::from(n);
         r.speculators_peak = r.speculators_peak.max(n);

@@ -28,12 +28,12 @@ pub(super) fn researchable(r: &hh_core::view::ResearchView) -> bool {
 }
 
 /// Whether the player does not know this research (433, `promote=0`): Promote's own (Trade
-/// Promotion) and the one that softens the speculators' hold on it (Speculator Analysis).
+/// Promotion) and the one that makes engines remove more speculators (Speculator Analysis).
 /// Market Awareness, which also opens the Arbitrage Engine, reveals demand and is bought by
 /// every tier.
 fn unknown(id: &str) -> bool {
     NO_PROMOTE.with(std::cell::Cell::get)
-        && (roles::promote_softener() == Some(id)
+        && (roles::engine_booster() == Some(id)
             || content().commands.iter().any(|c| {
                 matches!(c.effect, Some(hh_core::content::CommandEffect::Promote { .. }))
                     && roles::research_of(&c.id) == Some(id)

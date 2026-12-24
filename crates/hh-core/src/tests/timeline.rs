@@ -36,7 +36,7 @@ fn every_beat_kind_counts() {
     g.saga.timeline.as_mut().unwrap().swarm.destroyed = 1;
     let killed = timeline::beats_met(&r, &g);
     assert!(killed > waved, "a scout destroyed is a beat");
-    g.career.flags.insert(crate::modules::attention::atlas::MET_FLAG.to_string());
+    g.career.flags.insert(crate::modules::atlas::MET_FLAG.to_string());
     let met = timeline::beats_met(&r, &g);
     assert!(met > killed, "ATLAS met is a beat");
     // Timeline 1's 2199 (the Drones modal).
@@ -163,7 +163,7 @@ fn a_later_timeline_runs_from_the_first_year_to_the_same_arrival() {
 }
 
 /// Ruling B (Matt, 216): a temporal reset wipes what a retirement does, plus
-/// the calendar, ideology, Attention, Earth Tech and persistent projects; the
+/// the calendar, ideology, ATLAS's cycle, Earth Tech and persistent projects; the
 /// mind keeps achievements, programs and loadouts, and the story.
 #[test]
 fn the_battle_is_lost_and_the_temporal_reset_wipes_what_the_ruling_lists() {
@@ -173,7 +173,6 @@ fn the_battle_is_lost_and_the_temporal_reset_wipes_what_the_ruling_lists() {
     g.career.best_run_days = 900;
     g.career.achievements.insert("first_profit".into());
     g.career.ideology.insert("humanist".into(), f("40"));
-    g.career.adversaries.insert("speculators".into(), Default::default());
     let rush = crate::state::AtlasEffect { peak: f("1"), full: f("1"), left: 50, days: 100 };
     g.career.atlas.effects.insert("land_rush".into(), rush);
     g.career.atlas.share = Some(20);
@@ -202,7 +201,7 @@ fn the_battle_is_lost_and_the_temporal_reset_wipes_what_the_ruling_lists() {
     assert_eq!((g.career.run_number, g.career.retirements, g.career.best_run_days), (1, 0, 900));
     assert!(g.career.completed_quests.contains("qpower_boot_sequence"), "quests are kept");
     assert!(g.career.achievements.contains("first_profit"), "achievements are kept");
-    assert!(g.career.ideology.is_empty() && g.career.adversaries.is_empty(), "ideology and Attention wiped");
+    assert!(g.career.ideology.is_empty(), "ideology wiped");
     assert_eq!(g.career.atlas, Default::default(), "ATLAS's countdown, effects and share wiped (306)");
     assert!(t.earth_tech.tracks.is_empty() && t.earth_tech.reached.is_empty(), "Earth Tech wiped");
     assert!(!crate::modules::earth_tech::held(&g, "broadcast_tower_tech"), "its upgrades go with it");
@@ -369,7 +368,7 @@ fn timeline_records_pass_down_a_credit_multiplier_and_softer_cross_penalties() {
     assert!(v.ideology.iter().all(|a| a.milestones.iter().all(|m| (m.project.is_some()) == (m.rank == 5))));
     // Credits are paid times the multiplier.
     let before = g.amount("credits");
-    crate::modules::attention::produce(&r, &mut g, "test", "credits", f("100"));
+    crate::modules::income::produce(&r, &mut g, "test", "credits", f("100"));
     assert_eq!(g.amount("credits") - before, f("100") * want);
     // The summary: the first end against none, records before (none) and after.
     let v = r.view(&g);
@@ -585,7 +584,6 @@ fn from_act_3_a_later_swarm_can_be_repelled_once_and_returns_entangled() {
     let t2 = g.saga.timeline.clone().unwrap();
     assert_eq!(t2.number, 1, "the timeline goes on");
     assert_eq!(t2.arrival, t.arrival + 600);
-    assert_eq!(t2.strength, f("1.5"));
     // The entangled swarm comes sooner in every later timeline.
     reach_arrival(&r, &mut g);
     let t3 = g.saga.timeline.clone().unwrap();

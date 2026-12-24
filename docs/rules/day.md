@@ -13,11 +13,11 @@ counts it. Before each tick `Rules::advance` commits an open Cortex draft (376,
    bought, makes and relieves ([cheats.md](cheats.md); Sandbox freezes boredom and the
    calendar there).
 3. **Overclocks** past their last day expire (programs).
-4. **Adversaries**: the speculators' Attention decays, a speculator may arrive or drift away,
-   then ATLAS's day (in Act 2 he may notice the land owned; once he has noticed, his effects
-   fall a day and his countdown runs, the action landing when it reaches 0 and the next one
-   announced) (attention); then
-   **demand** decays its forces and is set for the day (demand).
+4. **Adversaries**: ATLAS's day (in Act 2 he may notice the land owned; once he has noticed, his
+   effects fall a day and his countdown runs, the action landing when it reaches 0 and the next
+   one announced) (atlas); then some **speculators** leave every market, on their own and by
+   Arbitrage Engines (speculators); then each market's **demand** level drifts, its swing moves on
+   and its demand is set (demand).
 5. **Upkeep-free buildings** (Solar Panels; Batteries with Passive Thermal Regeneration) produce (economy); then ATLAS's **Grid
    disruption** drains its share of that energy, up to what is there (atlas).
 6. **Programs** run, paid first: each program with a processor running takes one line, run
@@ -29,8 +29,8 @@ counts it. Before each tick `Rules::advance` commits an open Cortex draft (376,
    paid achievement row's daily credits (achievements).
 8. **Projects** drain their funding (projects).
 9. The **Mass Driver** loads and may launch, then returning **pads**' timers run down (shipments).
-10. The **burst countdown** runs; a **speculator burst** when it runs out, landing only while
-    a speculator is here (demand); then Scout Study's science (earth_tech_rows).
+10. The speculators' **countdown** runs a day, and a **wave** lands when it reaches 0
+    (speculators); then Scout Study's science (earth_tech_rows).
 11. The day's **rate** per resource is kept for the Resources panel's per-day number (programs),
     then the **clamp**: what is over a cap first funds open projects
    ([projects-ships.md](projects-ships.md#excess-production)), then a completed Power Export Treaty
@@ -58,10 +58,10 @@ counts it. Before each tick `Rules::advance` commits an open Cortex draft (376,
 
 **Where each step lives** (`Rules::tick`'s calls; put a new rule beside its step's): 1
 `economy::fold_flow_average`, then `run.today` cleared; 2 `boredom::grow`, `cheat::tick`;
-3 `programs::expire_overclocks`; 4 `demand::update` (`attention::day` first); 5
-`economy::produce_free`, `attention::atlas::drain`; 6
-`programs::run`; 7 `economy::resolve` (its own `attention::atlas::drain`), `cortex::day`, `achievements::day`; 8
-`projects::drain`; 9 `shipments::driver_day`, `shipments::tick`; 10 `demand::bursts`,
+3 `programs::expire_overclocks`; 4 `atlas::day`, `speculators::day`, `demand::update`; 5
+`economy::produce_free`, `atlas::drain`; 6
+`programs::run`; 7 `economy::resolve` (its own `atlas::drain`), `cortex::day`, `achievements::day`; 8
+`projects::drain`; 9 `shipments::driver_day`, `shipments::tick`; 10 `speculators::waves`,
 `earth_tech::scout_science`; 11 `cheat::sandbox_hold` (Sandbox only), `programs::note_day_net`,
 `economy::clamp` (`projects::fund_excess`, `sell_excess`, the cut); 12
 `events::check`, `achievements::auto_research`; 13 `achievements::check`; 14

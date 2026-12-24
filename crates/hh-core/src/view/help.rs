@@ -237,7 +237,7 @@ fn resource_rows(m: &Met, id: &'static str) -> Vec<Option<HelpRow>> {
         // ATLAS's appeasement takes new Insight too, once he is met (322).
         crate::modules::cortex::INSIGHT => {
             used.extend(m.tile("cortex"));
-            if crate::modules::attention::atlas::met(m.g) {
+            if crate::modules::atlas::met(m.g) {
                 used.extend(m.tile("adversaries"));
             }
         }

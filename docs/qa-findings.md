@@ -144,7 +144,7 @@ Guards that cover them: `the_view_fills_every_text_placeholder`, `a_play_log_rep
 hunt.mjs A-G (qa's *second tab* check, `npm run unit`), 425's hunt.mjs B, C, F,
 `a_project_paid_in_full_with_no_rate_set_completes`, `a_locked_last_line_stays_red_through_the_wrap`.
 
-New fixed rows go in a table here (the next is 433): `| # | Finding | Fix | Guard |`.
+New fixed rows go in a table here (the next is 434): `| # | Finding | Fix | Guard |`.
 
 | # | Finding | Fix | Guard |
 |---|---|---|---|
@@ -154,9 +154,10 @@ New fixed rows go in a table here (the next is 433): `| # | Finding | Fix | Guar
 | 408 | "New game from…" still loading replaced a career started meanwhile | It stands down | none |
 | 409 | 1280: the status bar's energy rate cut when projects take the surplus; ATLAS's graph labels ~7 px | Plain rate; drawn at its real width | qa's *overflow*; 478's hunt.mjs A |
 | 410 | A number from 4,000,000,000 beside a variable read as the variable | Refused, with the number to write | `a_number_in_the_marks_range_is_no_variable` |
+| 433 | "ATLAS has taken notice of you" was green in Recent Activity (478) | Red (Matt; 483) | none |
 
 Also fixed, rows 411-432 (478), rare cases, wording and polish. ATLAS: his first scene's last line (477's fracking);
-"a day would cover it" and the price's cut rounded the wrong way; a turn with too little land; two Attention
+"a day would cover it" and the price's cut rounded the wrong way; a turn with too little land; two adversary
 talents' text; a comment. Programs: `fund … up to N` ending says why; a false `while`; a waiting `fund` or `pick`
 no longer "Done"; `+25%` in a name's color; names starting with a number complete; the reason for `AEGIS completed < X`
 and for `not completed`, in capitals too; `load "X"into B`; an `up to` line for one cost names that cost; a Blocks

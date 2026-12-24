@@ -32,9 +32,9 @@
 //   text       (also) Act 2's ended arrival wave: no battle summary, its odds not in their form,
 //              a broken figure, a loss without a cause or what to build, a win with a cause;
 //              every check (also) on each Cortex node's hover tip in scenario cortex
-//   text       (also) scenario speculator_crowd played to its first burst: the burst line,
-//              the card's count against the tracker, each pool's figure (never "0" above
-//              0) on the card against Launch Pads' Markets
+//   text       (also) scenario speculator_crowd played to its next speculator wave: the wave's
+//              line, the card's countdown against the tracker, each market's speculators on
+//              the card against Launch Pads' Markets
 //   assets     an image that failed to load; a building card picture missing, not 96 px (76 on a narrow card) or
 //              never shown; text in a bundled font at a weight or style it doesn't ship
 //   console    any page error or console.error, a failed replay check, a play log that
@@ -1914,54 +1914,51 @@ async function pass(seed, width, theme, others = []) {
         await page.setCheats(false);
       } catch {}
     };
-    /** Scenario speculator_crowd (162): five speculators, played on to their first burst
-     * (10-day jumps): the Recent Activity line names the target and the splash, the card's
-     * count, the tracker's and the burst's pools agree, each market's pool reads the same
-     * on the card and in Launch Pads' Markets (with Market Awareness), and no pool reads 0
-     * while above 0 (165: "<0.1"). */
+    /** Scenario speculator_crowd (162, 483), played on to the run's next speculator wave
+     * (10-day jumps): the Recent Activity line's form, the card's and the tracker's countdowns
+     * agree, and each market's speculators read the same on the card and in Launch Pads'
+     * Markets, in the sentence's form. */
     const speculatorProbe = async (when) => {
-      const burst = `!!document.querySelector('[data-testid="events-activity"] li[data-kind="speculator_burst"]')`;
+      const LINE = '[data-testid="events-activity"] li[data-kind="speculator_wave"]';
       try {
-        // Recent Activity unfolded: a folded section renders no lines to find the burst in.
+        // Recent Activity unfolded: a folded section renders no lines to find the wave in.
         if (await evaluate(`document.querySelector('[data-testid="events-activity"] .fold-head')?.getAttribute('aria-expanded') === 'false'`)) await click('[data-testid="events-activity"] .fold-head', 'activity fold');
         // One good a pad, as the scenario says: four pads on Helium-3 never fill from its stock,
-        // so nothing launches and no burst comes.
+        // so nothing launches, no credits come in and no wave lands.
         await panel('launch_pads');
         const goods = ['he3', 'titanium', 'circuits', 'propellant'];
         for (let i = 0; i < goods.length; i++) if (await exists(`.card.pad[data-pad="${i}"] select`)) await setValue(`.card.pad[data-pad="${i}"] select`, goods[i]);
-        for (let i = 0; i < 45 && !(await evaluate(burst)); i++) {
+        for (let i = 0; i < 45 && !(await exists(LINE)); i++) {
           await page.jump(10);
           await sleep(150);
           await page.readStory();
           if (await exists('[data-testid="summary"]')) break;
         }
-        if (!(await evaluate(burst))) return note('input', `${when}: no speculator burst by day ${await day()}`);
-        const line = await evaluate(`document.querySelector('[data-testid="events-activity"] li[data-kind="speculator_burst"]').textContent`);
+        if (!(await exists(LINE))) return note('input', `${when}: no speculator wave by day ${await day()}`);
+        const line = await evaluate(`document.querySelector('${LINE}').textContent`);
         // After its date; the chip's SVG title repeats the good's name in the text, unseen.
-        if (!/^Year \d+, day \d+: Speculator burst: [\d.,KM]+ speculators target .+, [\d.,KM]+ more spill onto the other markets$/.test(line.trim())) note('text', `${when}: the burst line reads "${line}"`);
+        if (!/^Year \d+, day \d+: A wave of [\d.,KM]+ speculators arrived, [\d.,KM]+ of them on .+$/.test(line.trim())) note('text', `${when}: the wave line reads "${line}"`);
         // Paused, so the card and Markets are read on one day (446).
         await speed(0);
         await panel('adversaries');
-        await capture(`scenario-${when}-burst`);
-        const card = await evaluate(`(() => {
-          const c = document.querySelector('[data-testid="adversary-speculators"]');
-          const pools = Object.fromEntries([...document.querySelectorAll('[data-testid="speculator-pools"] tr')].map((tr) => [tr.children[0].textContent.trim(), tr.children[1].textContent.trim()]));
-          return { count: c?.dataset.count ?? null, name: c?.querySelector('[data-testid="adversary-count-speculators"]')?.textContent ?? '',
-            tracker: document.querySelector('[data-testid="adversary-tracker"] [data-adversary="speculators"] .adv-row-count')?.textContent ?? null, pools };
-        })()`);
-        if (card.name !== `Speculators: ${card.count}`) note('text', `${when}: the card reads "${card.name}" with ${card.count} speculators`);
-        if (card.tracker !== null && card.tracker !== card.count) note('text', `${when}: the tracker reads ${card.tracker}, the card ${card.count}`);
-        const pools = Object.entries(card.pools);
-        if (!pools.length) note('text', `${when}: no speculator pools on the card after a burst`);
-        for (const [good, t] of pools) if (!/^Speculators: (<0\.1|[\d.,KM]+)$/.test(t) || t === 'Speculators: 0') note('text', `${when}: ${good}'s pool reads "${t}"`);
+        await capture(`scenario-${when}-wave`);
+        const card = await evaluate(`({
+          days: document.querySelector('[data-testid="speculators-countdown"]')?.dataset.days ?? null,
+          tracker: document.querySelector('[data-testid="adversary-tracker"] [data-adversary="speculators"] .adv-row-count')?.textContent.trim() ?? null,
+          markets: [...document.querySelectorAll('[data-testid="speculators-markets"] > [data-good]')].map((d) => [d.dataset.good, d.dataset.speculators, d.textContent.trim()]),
+        })`);
+        if (card.tracker !== `${card.days} d`) note('text', `${when}: the tracker reads ${card.tracker}, the card ${card.days} days`);
+        if (!card.markets.length) note('text', `${when}: no markets on the speculators' card after a wave`);
+        for (const [good, , t] of card.markets) if (!/((<0\.1|[\d.,KM]+) speculators? cuts? what .+ pays by (<0\.1|[\d.]+)%\.|No speculators are on .+\.)$/.test(t)) note('text', `${when}: ${good}'s line on the speculators' card reads "${t}"`);
         await panel('launch_pads');
         const markets = await evaluate(`(() => {
           const t = document.querySelector('[data-panel="launch_pads"] .grid-table');
           const heads = [...(t?.querySelectorAll('thead th') ?? [])].map((th) => th.textContent.trim());
           const col = heads.indexOf('Speculators');
-          return col < 0 ? null : Object.fromEntries([...t.querySelectorAll('tbody tr')].map((tr) => [tr.children[0].textContent.trim(), tr.children[col].textContent.trim()]));
+          return col < 0 ? null : Object.fromEntries([...t.querySelectorAll('tbody tr')].map((tr) => [tr.dataset.good, tr.children[col].textContent.trim()]));
         })()`);
-        if (markets) for (const [good, t] of pools) if (markets[good] !== undefined && `Speculators: ${markets[good]}` !== t) note('text', `${when}: ${good}'s pool reads "${t}" on the card, "${markets[good]}" in Markets`);
+        if (!markets) note('text', `${when}: no Speculators column in Markets after a wave`);
+        else for (const [good, n] of card.markets) if (markets[good] !== n) note('text', `${when}: ${good} has ${n} speculators on the card, ${markets[good]} in Markets`);
         await capture(`scenario-${when}-markets`);
       } catch (e) {
         note('input', `${when}: speculator probe: ${String(e).slice(0, 160)}`);

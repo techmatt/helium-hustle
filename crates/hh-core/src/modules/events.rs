@@ -117,7 +117,7 @@ pub fn holds(r: &Rules, g: &GameState, quest: &str, c: &Condition) -> bool {
         Condition::QuestActive { quest } => quest_open_or_done(g, quest),
         Condition::FlagSet { flag } => super::career::flag_set(g, flag),
         Condition::Retirements { count } => g.career.retirements >= *count,
-        Condition::AdversaryPresent { adversary } => super::attention::present(g, adversary),
+        Condition::AdversaryPresent { adversary } => super::adversaries::present(g, adversary),
         Condition::BoredomNearCap => super::boredom::near_cap(r, g),
         Condition::LaunchCredits { amount } => g.run.stats.best_launch >= *amount,
         Condition::TradeCredits { amount } => g.run.stats.trade_credits >= *amount,
@@ -164,7 +164,7 @@ pub fn progress(r: &Rules, g: &GameState, c: &Condition) -> Option<(Fx, Fx)> {
         Condition::IdeologyRank { axis, rank } => Some((Fx::from_int(best_rank(g, axis)), Fx::from_int(*rank))),
         Condition::Retirements { count } => Some((n(g.career.retirements.into()), n((*count).into()))),
         Condition::AdversaryPresent { adversary } => {
-            Some((Fx::from_int(i64::from(super::attention::present(g, adversary))), Fx::ONE))
+            Some((Fx::from_int(i64::from(super::adversaries::present(g, adversary))), Fx::ONE))
         }
         Condition::LaunchCredits { amount } => Some((g.run.stats.best_launch, *amount)),
         Condition::TradeCredits { amount } => Some((g.run.stats.trade_credits, *amount)),
@@ -317,12 +317,6 @@ pub fn apply_unlocks(g: &mut GameState, e: &Event) {
     }
 }
 
-/// Notes a chain quest as started. Nothing reads it: it goes with the next change to the
-/// state (docs/rules-changes.md, *State nothing reads*).
-fn start(g: &mut GameState, q: &Event) {
-    g.career.started_quests.insert(q.id.clone());
-}
-
 /// Marks `e` fired this run and seen in the career, and applies its unlocks (a
 /// scenario's starting events too).
 pub(crate) fn fire(g: &mut GameState, e: &Event) {
@@ -403,7 +397,6 @@ fn skip_to(r: &Rules, g: &mut GameState, s: &Event) {
         if g.career.completed_quests.contains(&e.id) {
             continue;
         }
-        start(g, e);
         latch(r, g, e);
         g.career.skipped_quests.insert(e.id.clone());
         complete_quietly(g, e);
@@ -428,7 +421,6 @@ pub(crate) fn force_complete(r: &Rules, g: &mut GameState) -> Result<(), String>
     if matches!(q.condition, Condition::Never) {
         return Err(format!("cheat: {} never completes", q.id));
     }
-    start(g, q);
     latch(r, g, q);
     if let Condition::AllOf { sub_objectives } = &q.condition {
         for s in sub_objectives {
@@ -452,7 +444,6 @@ pub(crate) fn force_complete(r: &Rules, g: &mut GameState) -> Result<(), String>
 /// yet completed completes if triggered and its condition holds.
 pub fn check(r: &Rules, g: &mut GameState) {
     while let Some(q) = active_quest(g) {
-        start(g, q);
         latch(r, g, q);
         if holds(r, g, &q.id, &q.condition) {
             complete(g, q);

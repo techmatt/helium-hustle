@@ -5,16 +5,15 @@
 use super::{f, rules};
 use crate::action::Action;
 use crate::fx::Fx;
-use crate::modules::attention::{self, atlas};
 use crate::modules::cortex::INSIGHT;
-use crate::modules::economy;
+use crate::modules::{atlas, economy, income};
 use crate::state::{GameState, Holding};
 use crate::Rules;
 
 /// A new game in Act 2 (the reveal's flag set), owning `land` land (all of it free).
 fn act2(r: &Rules, land: Fx) -> GameState {
     let mut g = r.new_game(1);
-    g.career.flags.insert(attention::ATLAS_FROM_FLAG.into());
+    g.career.flags.insert(atlas::FROM_FLAG.into());
     g.run.buildings.clear();
     set_land(&mut g, land);
     g
@@ -24,15 +23,15 @@ fn set_land(g: &mut GameState, land: Fx) {
     g.run.resources.insert(economy::LAND.into(), land);
 }
 
-/// `n` adversaries' days.
+/// `n` of his days.
 fn days(r: &Rules, g: &mut GameState, n: u64) {
     for _ in 0..n {
-        attention::day(r, g);
+        atlas::day(r, g);
     }
 }
 
 fn interval(r: &Rules) -> u64 {
-    u64::from(r.p.attention.atlas.interval_days)
+    u64::from(r.p.atlas.interval_days)
 }
 
 /// He noticed the player (at 121 land) and the first Land rush, announced then, has landed
@@ -58,10 +57,10 @@ fn he_notices_past_the_mark_and_announces_land_rush_an_interval_away() {
     set_land(&mut g, f("1000"));
     days(&r, &mut g, 400);
     assert!(!atlas::met(&g) && g.career.atlas == Default::default(), "nothing before Act 2");
-    let mut g = act2(&r, r.p.attention.atlas.notice_land);
+    let mut g = act2(&r, r.p.atlas.notice_land);
     days(&r, &mut g, 400);
     assert!(!atlas::noticed(&g), "at the mark, not past it: nothing");
-    set_land(&mut g, r.p.attention.atlas.notice_land + Fx::ONE);
+    set_land(&mut g, r.p.atlas.notice_land + Fx::ONE);
     days(&r, &mut g, 1);
     assert!(atlas::met(&g) && atlas::noticed(&g));
     assert!(g.run.activity.iter().any(|a| a.kind == "atlas_met"));
@@ -158,11 +157,11 @@ fn paying_weakens_the_action_by_the_share_of_the_price_paid() {
         let price = g.career.atlas.next.as_ref().unwrap().price;
         assert_eq!(atlas::share(&g), 100, "all of it by default");
         g.run.resources.insert(INSIGHT.into(), f("5000"));
-        attention::produce(&r, &mut g, "test", INSIGHT, price * f(paid));
+        income::produce(&r, &mut g, "test", INSIGHT, price * f(paid));
         assert_eq!(g.amount(INSIGHT), f("5000"), "from new Insight, not the stock");
         assert_eq!(g.career.atlas.next.as_ref().unwrap().paid, price * f(paid));
         if paid == "1" {
-            attention::produce(&r, &mut g, "test", INSIGHT, f("10"));
+            income::produce(&r, &mut g, "test", INSIGHT, f("10"));
             assert_eq!(g.amount(INSIGHT), f("5010"), "paid off: the stock grows again");
             assert_eq!(atlas::share(&g), 100, "the setting doesn't move");
         }
@@ -180,10 +179,10 @@ fn the_share_is_set_from_0_to_100_and_waits_for_insight() {
     let mut g = cycling(&r, "300");
     let set = |g: &mut GameState, percent| r.apply(g, &Action::SetAtlasShare { percent });
     set(&mut g, 25).unwrap();
-    attention::produce(&r, &mut g, "test", INSIGHT, f("40"));
+    income::produce(&r, &mut g, "test", INSIGHT, f("40"));
     assert_eq!((g.amount(INSIGHT), g.career.atlas.next.as_ref().unwrap().paid), (f("30"), f("10")));
     set(&mut g, 0).unwrap();
-    attention::produce(&r, &mut g, "test", INSIGHT, f("40"));
+    income::produce(&r, &mut g, "test", INSIGHT, f("40"));
     assert_eq!(g.amount(INSIGHT), f("70"));
     assert!(set(&mut g, 101).is_err());
     set(&mut g, 100).unwrap();
@@ -215,6 +214,16 @@ fn the_pay_atlas_line_sets_the_share() {
     r.advance(&mut g, 2);
     assert_eq!(atlas::share(&g), 100);
     assert!(put(&r, &mut g, line("pay atlas 101%")).is_err());
+    // 483 (Matt): a variable over 100 is capped at 100, as `send science <variable>` is.
+    super::open_meta(&mut g);
+    r.apply(&mut g, &Action::SetVariable { name: "SHARE".into(), value: f("400") }).unwrap();
+    let entries = crate::tests::support::lines(&r, &g, "pay atlas 20%\npay atlas SHARE%");
+    put_ok(&r, &mut g, entries);
+    r.advance(&mut g, 1);
+    assert_eq!(atlas::share(&g), 20);
+    r.advance(&mut g, 1);
+    assert_eq!(super::outcomes(&g)[1], Some(crate::state::LineOutcome::Ran));
+    assert_eq!(atlas::share(&g), 100, "capped");
     // A line saved before 477 may ask for more: kept as text with its error, its program whole.
     put_ok(&r, &mut g, line("pay atlas 90%"));
     let mut v = serde_json::to_value(&g).unwrap();
@@ -251,7 +260,7 @@ fn the_cycle_runs_through_the_gap_with_no_land() {
     let i = interval(&r);
     // A gap ending inside the Grid disruption's effect: it lands as announced, then falls.
     let mut short = g.clone();
-    attention::gap_days(&r, &mut short, i + 100, i + 100);
+    atlas::gap_days(&r, &mut short, i + 100);
     assert_eq!(atlas::effect(&short, atlas::GRID_DISRUPTION), f("0.6").mul_ratio(174, 274));
     assert_eq!(atlas::countdown(&short), Some(i - 100));
     assert_eq!(short.career.atlas.next.as_ref().unwrap().price, Fx::ZERO, "no land in the gap");
@@ -259,9 +268,9 @@ fn the_cycle_runs_through_the_gap_with_no_land() {
     let gap = r.p.career.gap_days;
     let mut by_day = g.clone();
     for _ in 0..gap {
-        attention::gap_days(&r, &mut by_day, 1, 1);
+        atlas::gap_days(&r, &mut by_day, 1);
     }
-    attention::gap_days(&r, &mut g, gap, gap);
+    atlas::gap_days(&r, &mut g, gap);
     assert_eq!(g.career.atlas, by_day.career.atlas);
     assert_eq!(atlas::countdown(&g), Some(i - gap % i), "never shifted");
     assert!(g.career.atlas.effects.is_empty());
@@ -296,7 +305,7 @@ fn each_effect_bites_its_part_of_the_economy() {
     economy::resolve(&r, &mut g, Fx::ZERO);
     assert!(near(g.amount("regolith"), before * f("0.8")), "4 Excavators at a fifth");
     let had = g.amount("regolith");
-    attention::produce(&r, &mut g, "buy_regolith", "regolith", Fx::ONE);
+    income::produce(&r, &mut g, "buy_regolith", "regolith", Fx::ONE);
     assert_eq!(g.amount("regolith"), had + Fx::ONE, "bought regolith is untouched");
 
     g.career.atlas.effects.insert(atlas::GRID_DISRUPTION.into(), effect("0.4"));
@@ -308,15 +317,27 @@ fn each_effect_bites_its_part_of_the_economy() {
     assert_eq!(g.amount(economy::ENERGY), Fx::ZERO, "up to the energy there");
 }
 
-/// The talents' growth factor scales his strength, past full land too.
+/// No talent weakens him; Serenity's cuts the Insight he asks for by a quarter, set when an
+/// action is announced (483, Matt).
 #[test]
-fn the_growth_factor_applies_to_his_strength() {
+fn a_talent_cuts_his_price_when_an_action_is_announced() {
     let r = rules();
-    let mut g = cycling(&r, "900");
-    assert_eq!(atlas::strength(&r, &g), Fx::ONE);
-    g.career.cortex.ranks.insert("vigilance-attention".into(), 1);
-    assert_eq!(atlas::strength(&r, &g), attention::growth_mult(&r, &g));
-    assert!(atlas::strength(&r, &g) < Fx::ONE);
+    let mut g = cycling(&r, "300");
+    let plain = g.career.atlas.next.as_ref().unwrap().price;
+    let strength = atlas::strength(&r, &g);
+    for talent in ["serenity-attention", "vigilance-attention", "bridge-rhetoric-vigilance"] {
+        g.career.cortex.ranks.insert(talent.into(), 1);
+    }
+    g.run.ideology.insert("nationalist".into(), f("100000"));
+    assert_eq!(atlas::strength(&r, &g), strength);
+    assert_eq!(g.career.atlas.next.as_ref().unwrap().price, plain, "the announced price stands");
+    let mut without = g.clone();
+    without.career.cortex.ranks.clear();
+    days(&r, &mut g, interval(&r));
+    days(&r, &mut without, interval(&r));
+    let next = |g: &GameState| g.career.atlas.next.clone().unwrap();
+    assert!(near(next(&g).price, next(&without).price * f("0.75")));
+    assert_eq!(next(&g).peak, next(&without).peak);
 }
 
 /// His timeline: the next spike follows what is paid, not the share set; the later ones the
@@ -346,7 +367,7 @@ fn his_timeline_follows_what_is_paid() {
     r.apply(&mut g, &Action::SetAtlasShare { percent: 10 }).unwrap();
     assert_eq!(ahead(&g)[0].size, f("0.6"), "never the slider");
     let half = atlas::owed(&g) * f("5");
-    attention::produce(&r, &mut g, "test", INSIGHT, half);
+    income::produce(&r, &mut g, "test", INSIGHT, half);
     let s = ahead(&g);
     assert!(near(s[0].size, f("0.33")) && s[0].full == f("0.6"));
     assert!(near(s[1].size, f("0.44")), "the later ones at this price's share, once higher");
@@ -362,7 +383,7 @@ fn his_timeline_follows_what_is_paid() {
 fn the_card_says_what_would_cover_the_price() {
     let r = rules();
     let mut g = cycling(&r, "300");
-    attention::produce(&r, &mut g, "test", INSIGHT, f("732"));
+    income::produce(&r, &mut g, "test", INSIGHT, f("732"));
     let v = r.view(&g).atlas.unwrap();
     assert_eq!((v.price, v.paid, v.owed), (f("1464"), f("732"), f("732")));
     assert_eq!((v.cut, v.full_cut), (f("0.45"), f("0.9")));
@@ -415,7 +436,7 @@ fn land_owned_counts_land_under_paid_copies() {
 fn grid_disruption_drains_every_source_and_the_timeline_counts_insight() {
     let r = rules();
     let mut g = super::revealed(&r, 3);
-    g.career.flags.insert(attention::ATLAS_FROM_FLAG.into());
+    g.career.flags.insert(atlas::FROM_FLAG.into());
     g.run.buildings.clear();
     g.run.buildings.insert("fuel_cell".into(), Holding::starting(4));
     g.run.resources.insert("propellant".into(), f("100"));
@@ -435,7 +456,7 @@ fn grid_disruption_drains_every_source_and_the_timeline_counts_insight() {
     days(&r, &mut g, 1);
     let owed = atlas::owed(&g);
     assert!(owed > Fx::ZERO);
-    attention::produce(&r, &mut g, "test", INSIGHT, owed * f("2"));
+    income::produce(&r, &mut g, "test", INSIGHT, owed * f("2"));
     assert_eq!(g.saga.timeline.as_ref().unwrap().atlas_paid, owed);
     // 398: Insight's flows show his share, made by the source and sent to him, netting to
     // what reached the stock; its breakdown row reads "Paid to ATLAS".

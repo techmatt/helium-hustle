@@ -521,14 +521,9 @@ fn state_at(s: &Session, note: &str) -> String {
         v.ideology.iter().map(|a| format!("{} score {} rank {} x{}", a.axis, a.score, a.rank, a.modifier)).collect();
     let _ = writeln!(t, "ideology: {}", axes.join("; "));
     let _ = writeln!(t, "boredom by source: {:?}", s.state.run.boredom_sources);
+    let waves = &s.state.run.waves;
+    let _ = writeln!(t, "speculators: {} waves landed this run, the next in {} days", waves.landed, waves.left);
     let c = &s.state.career;
-    for (who, a) in &c.adversaries {
-        let _ = writeln!(
-            t,
-            "adversary {who}: count {} Attention {} (bursts this run {})",
-            a.count, a.attention, s.state.run.bursts
-        );
-    }
     let _ = writeln!(
         t,
         "career: retirements {} best run days {} best run credits {}",
@@ -745,7 +740,7 @@ fn economy_trace(
                         if a.noticed { "noticed" } else { "not noticed" },
                         a.land_owned.floor_int(),
                         a.notice_land.floor_int(),
-                        a.attention.to_f64(),
+                        a.strength.to_f64(),
                         a.paid.to_f64(),
                         a.price.to_f64(),
                         a.share,

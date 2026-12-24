@@ -314,13 +314,13 @@ fn the_grids_projects_open_with_their_rows_and_do_what_they_say() {
     let accord = done("fusion_accord");
     assert_eq!(shipments::pay(&r, &accord, "he3", f("100")), shipments::pay(&r, &base, "he3", f("100")) * f("1.5"));
     assert_eq!(shipments::pay(&r, &accord, "titanium", f("100")), shipments::pay(&r, &base, "titanium", f("100")));
-    // The Broadcast Tower: every market's promote term rises a little each day.
+    // The Broadcast Tower: every market's demand level rises a little each day.
     let mut a = base.clone();
     let mut b = done("broadcast_tower");
     r.advance(&mut a, 1);
     r.advance(&mut b, 1);
     for (good, mk) in &b.run.markets {
-        assert_eq!(mk.promote, a.run.markets[good].promote + f("0.002"), "{good}");
+        assert_eq!(mk.level, a.run.markets[good].level + f("0.002"), "{good}");
     }
     // The Mining Charter: a purchase's land and a run's starting land, +25% (whole land).
     let mut grant = done("lunar_land_grant");

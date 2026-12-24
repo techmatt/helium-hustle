@@ -113,8 +113,8 @@ generalist's `KNOBS` list: a new knob gets its line here.
 
 - `appease` (100): the percent of new Insight that goes to ATLAS, 0 to 100, set at each look.
 - `engines` (310, on): buys Arbitrage Engines when they pay back.
-- `engine_days` (310): days of an engine's drain an engine is valued over.
-- `promote` (310, on): a Promote line for each good shipped; off, it also never buys Trade Promotion or Speculator Analysis (433).
+- `engine_days` (310): days of an engine's work an engine is valued over.
+- `promote` (310, on): a Promote line for each good shipped, one Promote for each pad on it (483); off, it also never buys Trade Promotion or Speculator Analysis (433).
 
 ## The expert (author and planner)
 

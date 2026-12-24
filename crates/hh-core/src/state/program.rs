@@ -363,11 +363,11 @@ impl Reading {
             Reading::IdeologyRank { axis } => format!("{axis} rank"),
             Reading::TechLevel { track } => format!("{track} tech level"),
             Reading::Demand { good } => format!("{good} demand"),
-            Reading::Speculators => "speculators".to_string(),
+            Reading::Speculators { good } => format!("{good} speculators"),
             Reading::Countdown { adversary } => format!("{adversary} countdown"),
             Reading::AtlasAsk => "atlas ask".to_string(),
             Reading::AtlasNext { action } => format!("atlas next {action}"),
-            Reading::BurstTarget { good } => format!("burst target {good}"),
+            Reading::WaveTarget { good } => format!("wave target {good}"),
             Reading::Researched { research } => format!("{research} researched"),
             Reading::Complete { project } => format!("{project} complete"),
             Reading::Completed { project } => format!("{project} completed"),
@@ -807,19 +807,19 @@ pub enum Reading {
     TechLevel { track: String },
     /// A traded good's demand (nothing unless Market Awareness shows it).
     Demand { good: String },
-    /// The speculators present.
-    Speculators,
-    /// (306) Days until an adversary's next action (`speculators`: the burst, at today's
-    /// countdown speed; `atlas`, once he has noticed the player this timeline).
+    /// (483) The speculators on a traded good's market.
+    Speculators { good: String },
+    /// (306) Days until an adversary's next action (`speculators`: their next wave; `atlas`, once he has noticed the player this timeline).
     Countdown { adversary: String },
     /// (477) The Insight ATLAS still wants before his next action (nothing before he is met).
     AtlasAsk,
     /// (306) 1 when ATLAS's next action is `action` (`land_rush`, `grid_disruption`,
     /// `lunar_fracking`), else 0; nothing without Threat Forecasting this run.
     AtlasNext { action: String },
-    /// (306) 1 when `good` leads the next speculator burst's draw so far, else 0; nothing
-    /// without Threat Forecasting this run.
-    BurstTarget { good: String },
+    /// (306, 483) 1 when `good` would get the most of the next speculator wave as it stands,
+    /// else 0 (a wave too small to land: 0 for every good); nothing without Threat
+    /// Forecasting this run.
+    WaveTarget { good: String },
     /// (472, Matt) 1 when a research item is held this run or kept for good
     /// (`research::owned`), else 0, one not shown yet included. Yes or no ([`Reading::yes_no`]).
     Researched { research: String },

@@ -249,7 +249,7 @@ fn the_reading_list_is_grouped_under_its_titles_in_order() {
     let r = rules();
     let mut g = act2(&r);
     super::open_meta(&mut g);
-    g.run.enabled_panels.insert("adversaries".into());
+    g.run.waves.landed = 1;
     own(&mut g, "launch_pad", 1);
     g.run.research.insert("market_awareness".into());
     let v = r.view(&g);
@@ -268,7 +268,7 @@ fn the_reading_list_is_grouped_under_its_titles_in_order() {
     assert_eq!(under("Capacity"), ["Free processors", "Free land"]);
     assert_eq!(under("Run"), ["Run day", "Run number"]);
     assert_eq!(under("Calendar"), ["Year", "Years to the arrival", "Alert level", "Timeline"]);
-    assert!(under("Markets").iter().any(|l| l == "Speculators"));
+    assert!(under("Markets").iter().any(|l| l.ends_with(" speculators")));
     assert!(under("Adversaries").iter().any(|l| l == "Speculators countdown"));
 }
 

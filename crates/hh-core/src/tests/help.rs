@@ -68,7 +68,7 @@ fn every_listed_resource_and_term_has_its_help_text() {
     }
     // No tile has a card (349): each view's intro line says what it does.
     assert!(!panel_texts().iter().any(|p| p.id.starts_with("nav_help.")), "a nav_help row is left");
-    for term in ["demand", "attention_speculators", "attention_atlas", "focus", "alert", "shipyard", "intel", "fleet"] {
+    for term in ["demand", "strength_atlas", "focus", "alert", "shipyard", "intel", "fleet"] {
         has(format!("term_help.{term}"));
     }
 }

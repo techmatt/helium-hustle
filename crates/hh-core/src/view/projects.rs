@@ -280,9 +280,9 @@ fn reward_text_of(p: &Project, times: u32) -> Vec<String> {
             }
             ProjectReward::DemandNudge { amount } => {
                 // 344 (Matt), as the card's sentence: in the demand panel's percentage points
-                // (0.002 reads 0.2), and its effect stops at Promote's limit.
+                // (0.002 reads 0.2).
                 let s = super::numbers::trimmed(amount.mul_int(100));
-                format!("Every market's demand rises {s} points a day, up to Promote's limit")
+                format!("Every market's demand level rises {s} points a day")
             }
             ProjectReward::StartingResources { resources } => {
                 let list: Vec<String> =
@@ -342,7 +342,7 @@ pub(super) fn condition_text(r: &Rules, c: &Condition) -> String {
         Condition::QuestActive { quest } => format!("Reach the quest {}", name(quest)),
         Condition::FlagSet { flag } => format!("Needs {}", super::requires::flag(r, flag)),
         Condition::Retirements { count } => format!("Retire {count} times"),
-        Condition::AdversaryPresent { adversary } => format!("Draw the {adversary} in"),
+        Condition::AdversaryPresent { adversary } => format!("Meet the {adversary}"),
         Condition::BoredomNearCap => {
             format!("Bring boredom to {}% of its cap", n(r.p.boredom.fumes_share * Fx::from_int(100)))
         }

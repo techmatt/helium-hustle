@@ -20,7 +20,7 @@
 
 use std::collections::BTreeMap;
 
-use hh_core::modules::{attention, economy, events, ideology, projects};
+use hh_core::modules::{adversaries, economy, events, ideology, projects};
 use hh_core::{content, Fx, GameState, Rules};
 use serde::{Deserialize, Serialize};
 
@@ -106,8 +106,8 @@ fn whole(x: Fx) -> i64 {
 ///   run began: a run's starting buildings don't count);
 /// - `fund_start:<project>` and `fund_end:<project>` (its funding rates go from all zero
 ///   to any nonzero, and back), `project_done:<project>` (each completion);
-/// - `adversary:<id>` and `adversary_gone:<id>` (speculators: present while
-///   their count of entities is above 0; ATLAS: once met);
+/// - `adversary:<id>` and `adversary_gone:<id>` (speculators: once a wave has landed this run;
+///   ATLAS: once met);
 /// - `fired:<event>`, a one-off event firing this run (`speculators_arrive`,
 ///   `running_on_fumes`; quests are `quest_*`);
 /// - `rank:<axis>:<n>`, an axis's ideology rank changing;
@@ -139,9 +139,9 @@ impl Seen {
             built: g.run.buildings.iter().filter(|(_, h)| h.owned > 0).map(|(k, _)| k.clone()).collect(),
             funded: funded(g),
             done: c.projects.iter().map(|p| (p.id.clone(), projects::completions(g, p))).collect(),
-            present: attention::ADVERSARIES
+            present: adversaries::ADVERSARIES
                 .iter()
-                .filter(|a| attention::present(g, a))
+                .filter(|a| adversaries::present(g, a))
                 .map(|a| a.to_string())
                 .collect(),
             fired: g.run.events.keys().filter(|id| c.event(id).is_none_or(|e| e.is_one_off())).cloned().collect(),

@@ -29,6 +29,7 @@ import { editProgram } from './programStore';
 import { ProgramLines } from './ProgramLines';
 import { ProcBadge, ProcControl } from './Processors';
 import { typeName } from './spaceDraw';
+import { waveLine } from './speculatorText';
 import { tip } from './helpText';
 
 export function Right({
@@ -205,10 +206,8 @@ const ACTIVITY_KINDS: Record<string, { group: string; tone?: 'bad' | 'info' }> =
   achievement: { group: 'achievements' },
   achievement_row: { group: 'achievements' },
   wave_achievement: { group: 'achievements' },
-  speculator_burst: { group: 'adversaries', tone: 'bad' },
-  adversary_arrived: { group: 'adversaries', tone: 'bad' },
-  adversary_left: { group: 'adversaries' },
-  atlas_met: { group: 'adversaries' },
+  speculator_wave: { group: 'adversaries', tone: 'bad' },
+  atlas_met: { group: 'adversaries', tone: 'bad' },
   atlas_land_rush: { group: 'adversaries', tone: 'bad' },
   atlas_grid_disruption: { group: 'adversaries', tone: 'bad' },
   atlas_lunar_fracking: { group: 'adversaries', tone: 'bad' },
@@ -364,19 +363,12 @@ function describe(v: View, a: Activity): ComponentChildren {
           <ResChip v={v} id={a.id} /> {name(v, a.id)} × {num(a.quantity ?? '0')} → <ResChip v={v} id="credits" /> {num(a.amount ?? '0')} credits
         </>
       );
-    case 'speculator_burst':
+    case 'speculator_wave':
       return (
         <>
-          Speculator burst: {num(a.amount ?? '0')} speculators target <ResChip v={v} id={a.id} /> {name(v, a.id)}
-          {Number(a.quantity ?? '0') > 0 && <>, {num(a.quantity ?? '0')} more spill onto the other markets</>}
+          {waveLine(a.amount ?? '0', a.quantity ?? '0')} <ResChip v={v} id={a.id} /> {name(v, a.id)}
         </>
       );
-    case 'adversary_arrived':
-    case 'adversary_left': {
-      const now = `Speculators: ${Number(a.quantity ?? '0')}`;
-      if (a.kind === 'adversary_arrived') return `A speculator has arrived (${now})`;
-      return `A speculator drifted away (${now})`;
-    }
     // ATLAS (306): met, then his three actions.
     case 'atlas_met':
       return `ATLAS has taken notice of you (${num(a.amount ?? '0', 0)} land owned)`;

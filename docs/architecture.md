@@ -117,14 +117,18 @@ Shared derived values: `modifiers.rs` (the modifier framework, and each modifier
 display name), `visibility.rs` (a content `Visibility` condition on a state). Every milestone (quest,
 research, project, Earth Tech part, scout wave) goes through `GameState::note`: the one
 place to observe them (the chronicle's pins hook there).
-**Adversaries:** Attention, the speculators and every countdown in `modules/attention.rs`
-(the speculators' bursts on demand in `modules/demand.rs`), ATLAS in
-`modules/attention/atlas.rs` ([rules/attention.md](rules/attention.md),
-[rules/atlas.md](rules/atlas.md)); scouts, intel, the
+**Adversaries:** their ids and whether each has shown itself in `modules/adversaries.rs`; the
+speculators' waves and crowds in `modules/speculators.rs`, what a crowd takes off demand in
+`modules/demand.rs` ([rules/speculators.md](rules/speculators.md),
+[rules/demand.md](rules/demand.md)); ATLAS in `modules/atlas.rs`
+([rules/atlas.md](rules/atlas.md)); scouts, intel, the
 alert level and warship output in `modules/scouts.rs` and `scouts/production.rs`
 ([rules/scouts.md](rules/scouts.md)); the arrival's waves in `modules/arrival.rs`, their
 threats and costs in `configs/battle.json` read by `battle/config.rs`
 ([rules/arrival.md](rules/arrival.md)).
+**Income:** everything the rules produce goes through `income::produce` (`modules/income.rs`: no
+module of its own, no params): the credit multipliers, Earth Tech's funnel, ATLAS's share and the
+credits counted toward the speculators' waves.
 **Who plays the tick battle** (`battle/`): the game, one battle per arrival wave
 (`modules::arrival`); the page replays it (hh-wasm `BattleSession`);
 `hh-sim battle arrival` (the game's rules). From

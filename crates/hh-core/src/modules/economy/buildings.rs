@@ -320,7 +320,7 @@ pub fn land_price(r: &Rules, g: &GameState) -> Fx {
         land_step(r, g).pow_int(g.run.land_bought as i64).and_then(|f| f.checked_mul(modifier(r, g, "land_cost_mult")));
     factor
         .and_then(|f| p.land_base_cost.checked_mul(f))
-        .and_then(|v| v.checked_mul(crate::modules::attention::atlas::land_price_factor(g)))
+        .and_then(|v| v.checked_mul(crate::modules::atlas::land_price_factor(g)))
         .unwrap_or(Fx::MAX)
 }
 

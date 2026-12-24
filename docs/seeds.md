@@ -169,5 +169,8 @@ fresh read: the same command at 2371394c and as shipped; medium and casual as sh
 6657-6680 a fourth time (449's tuning read, revision 174: five talent orders of skilled's).
 6825-6872 (449's fresh tier read: the same command with `--lean`, skilled, medium and casual, at
 main 2f9f9578 and on 449's tree).
+4031-4042 again (483's development read of the generalist, revision 194: `timelines --timelines 4
+--json`, main 06b7de3f and 483's tree). 6873-6896 (483's fresh paired read: the same command and
+sides, after its last change to a player).
 
-Next free: 6873
+Next free: 6897

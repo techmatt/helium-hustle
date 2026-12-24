@@ -860,26 +860,27 @@ fn a_capped_amount_reads_what_the_days_clamp_leaves() {
 fn every_reading_but_the_run_and_timeline_numbers_opens_with_conditional_logic() {
     let r = rules();
     let mut g = r.new_game(1);
-    g.run.enabled_panels.insert("adversaries".into());
+    g.run.waves.landed = 1;
+    set(&mut g, "he3", "1");
     let offered = |g: &GameState| r.view(g).readings.iter().map(|x| (*x.label).clone()).collect::<Vec<_>>();
     let has = |g: &GameState, want: &str| offered(g).iter().any(|l| l == want);
     let rate = one(clause(Reading::PerDay { resource: "energy".into() }, Cmp::Lt, "0"));
-    let crowd = one(clause(Reading::Speculators, Cmp::Gt, "5"));
+    let crowd = one(clause(Reading::Speculators { good: "he3".into() }, Cmp::Gt, "5"));
     let run = one(clause(Reading::RunNumber, Cmp::Gt, "0"));
     let lines = vec![when(rate), when(crowd), when(run)];
     put(&r, &mut g, lines).unwrap();
-    assert!(!has(&g, "Energy per day") && !has(&g, "Speculators") && !has(&g, "Run number"));
+    assert!(!has(&g, "Energy per day") && !has(&g, "Helium-3 speculators") && !has(&g, "Run number"));
     let why = Some(programs::IF_LOCKED.to_string());
     assert_eq!(r.view(&g).programs[0].locked, [why.clone(), why.clone(), why]);
     open_if(&mut g);
-    assert!(has(&g, "Energy per day") && has(&g, "Speculators") && !has(&g, "Run number"));
+    assert!(has(&g, "Energy per day") && has(&g, "Helium-3 speculators") && !has(&g, "Run number"));
     assert_eq!(r.view(&g).programs[0].locked, [None, None, Some(programs::META_LOCKED.to_string())]);
     super::open_meta(&mut g);
     assert!(has(&g, "Run number") && !has(&g, "Timeline"), "no timeline before the calendar");
     assert_eq!(r.view(&g).programs[0].locked, [None, None, None]);
-    // Before the panel that shows it, a reading isn't offered.
-    g.run.enabled_panels.remove("adversaries");
-    assert!(!has(&g, "Speculators"));
+    // Before this run's first wave, the markets' speculators aren't offered.
+    g.run.waves.landed = 0;
+    assert!(!has(&g, "Helium-3 speculators"));
 }
 
 #[test]
@@ -971,7 +972,7 @@ fn telemetry_reads_the_new_gauges() {
     let read = |g: &GameState, what: Reading| programs::reading(&r, g, &what);
     let labels = r.view(&g).readings.iter().map(|x| (*x.label).clone()).collect::<Vec<_>>();
     assert!(labels.iter().any(|l| l == "Solar Panel owned") && labels.iter().any(|l| l == "Run day"));
-    assert!(!labels.iter().any(|l| l == "Year" || l == "Speculators"), "Act 1: no calendar; no adversaries panel");
+    assert!(!labels.iter().any(|l| l == "Year" || l.ends_with("speculators")), "Act 1: no calendar; no wave yet");
     assert_eq!(
         read(&g, Reading::Owned { building: "solar_panel".into() }),
         Some(Fx::from_int(g.owned("solar_panel").into()))
@@ -991,7 +992,9 @@ fn telemetry_reads_the_new_gauges() {
         "if alert level > 50%",
         "if humanist rank >= 2",
         "if helium-3 demand > 50%",
-        "if speculators > 1",
+        "if helium-3 speculators > 1",
+        "if wave target helium-3 = 1",
+        "if speculators countdown < 5",
         "research cheapest",
     ] {
         let op = parse_op(line).unwrap_or_else(|e| panic!("{line}: {e}"));

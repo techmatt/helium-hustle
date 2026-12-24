@@ -346,7 +346,7 @@ pub fn act_pay_mult(r: &Rules, g: &GameState) -> Fx {
 }
 
 /// Launches pad `i` (checked by the caller): burns fuel, draws its energy (405), pays `base
-/// value × demand × cargo × shipment_credit_mult`, saturates the good's demand and starts its
+/// value × demand × cargo × shipment_credit_mult`, lowers the good's demand level and starts its
 /// return timer (403).
 pub fn launch(r: &Rules, g: &mut GameState, i: usize) {
     let fuel = fuel(r, g);
@@ -364,14 +364,14 @@ pub fn launch(r: &Rules, g: &mut GameState, i: usize) {
 /// A launch's pay and its marks, a pad's or the Mass Driver's (`src`, the credits' flow
 /// source): pays [`pay`] (into `produce`, which applies the credit factor), counts a shipment for the run and (270) the timeline, weighted by
 /// how full it was against `cap` (at most 1; not in Sandbox, which counts nothing toward the
-/// timeline: cheats.md, *Sandbox*), raises the run's bests, saturates the good's demand and
+/// timeline: cheats.md, *Sandbox*), raises the run's bests, lowers the good's demand level and
 /// checks the shipment achievements. Every mark reads the credits paid: the pay times the
 /// credit factor (the credit record, Fringe Dividends; 297), taken before they land.
 fn record_launch(r: &Rules, g: &mut GameState, src: &str, good: &str, cargo: Fx, cap: Fx) {
     let pay = pay(r, g, good, cargo);
-    let paid = pay * super::attention::credit_factor(r, g);
+    let paid = pay * super::income::credit_factor(r, g);
     let demand = g.run.markets.get(good).map_or(Fx::ZERO, |m| m.demand);
-    super::attention::produce(r, g, src, CREDITS, pay);
+    super::income::produce(r, g, src, CREDITS, pay);
     g.run.stats.shipments += 1;
     let full = if cap > Fx::ZERO { (cargo / cap).min(Fx::ONE) } else { Fx::ONE };
     // 363: a `quest_launches` quest (Feed the Yards) counts only the launches made while open.
@@ -386,9 +386,9 @@ fn record_launch(r: &Rules, g: &mut GameState, src: &str, good: &str, cargo: Fx,
     g.run.stats.best_launch = g.run.stats.best_launch.max(paid);
     g.run.stats.trade_credits = g.run.stats.trade_credits.saturating_add(paid);
     g.run.stats.year_pay = g.run.stats.year_pay.saturating_add(paid);
-    // 310's read: what the speculators took off this launch (its pay at the clean demand,
+    // 310's read: what the speculators took off this launch (its pay with none on the market,
     // less what it paid; the demand multipliers cancel).
-    let clean = g.run.markets.get(good).map_or(Fx::ZERO, |m| m.clean);
+    let clean = g.run.markets.get(good).map_or(Fx::ZERO, |m| super::demand::without_speculators(r, m));
     if demand > Fx::ZERO && clean > demand {
         let take = (paid * clean / demand - paid).max(Fx::ZERO);
         g.run.stats.speculator_take = g.run.stats.speculator_take.saturating_add(take);

@@ -20,7 +20,7 @@ same conditions through `events::holds`.
 | `quest_active` | the quest is active now or completed in any run |
 | `flag_set` | the flag holds: a career flag, a live project `flag` reward's ([projects-rewards.md](projects-rewards.md)) or a held Earth Tech `flag` ([earth_tech.md](earth_tech.md)) |
 | `retirements` | the career's retirements, forced or chosen, reach `count` |
-| `adversary_present` | the adversary is present now: the speculators' count above 0; ATLAS once met ([attention.md](attention.md)) |
+| `adversary_present` | the adversary has shown itself (`adversaries::present`): a speculator wave has landed this run ([speculators.md](speculators.md)); ATLAS has been met in the career ([atlas.md](atlas.md)) |
 | `boredom_near_cap` | boredom is at least the boredom module's `fumes_share` of its cap; never in Act 1, which has no cap ([boredom.md](boredom.md); Running on Fumes) |
 | `trade_credits` | this run's launches paid at least `amount` credits in all (`stats.trade_credits`, [shipments.md](shipments.md)), from before the quest's start too |
 | `launch_credits` | one launch this run paid at least `amount` credits ([shipments.md](shipments.md)) |

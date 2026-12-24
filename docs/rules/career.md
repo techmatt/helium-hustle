@@ -16,18 +16,17 @@ else a forced one, else a voluntary one a program's `retire` line asked for that
 
 - *Run (resets):* the run's day, every resource (boredom included) but Insight, which a
   retirement carries whole ([cortex.md](cortex.md)), buildings, land bought,
-  programs, launch pads, loading priority, markets and speculator pools, the burst
-  countdown, overclocks, research bought, every project's funding rates (every
+  programs, launch pads, loading priority, markets and their speculators, the wave
+  countdown and the credits it counts, overclocks, research bought, every project's funding rates (every
   scope's), events fired and the buildings, panels and projects they enabled, the
   boredom phase, run stats (best launch and best cargo per good among them). The run's ideology scores are replaced by the carried ones.
 - *Career (persists):* run number, retirements, lifetime totals (credits earned, shipments,
   days, buildings built, research completed, launch pay as `trade_credits`), personal bests (longest run in days, most
   credits earned in a run, most shipments in a run), each axis's best ideology rank and best
-  score, the ideology scores carried into the next run, each adversary's Attention and count
-  and ATLAS's state (the action announced, his effects, the share of new Insight set; [atlas.md](atlas.md)), the days spent in retirement gaps, peak power, career
+  score, the ideology scores carried into the next run, ATLAS's state (the action announced, his effects, the share of new Insight set; [atlas.md](atlas.md)), the days spent in retirement gaps, peak power, career
   flags (the program instructions' unlocks and Programming among them), the program loadout library
   and its startup mark ([programs.md](programs.md)), ids researched (this timeline), owned and used, events seen, quests
-  (side quests too) and sub-objectives completed, chain quests started (`started_quests`), `timeline` (global) and `forever` project
+  (side quests too) and sub-objectives completed, `timeline` (global) and `forever` project
   progress and completions, the Cortex's setup ([cortex.md](cortex.md)), achievements, the log, and the last finished run's summary
   (display: its number, length, whether forced, whether Act 1's end, stats and final ranks,
   and a forced retirement's unseen Running on Fumes ([boredom.md](boredom.md)), for the UI's
@@ -45,8 +44,8 @@ count at retirement is its length (a forced retirement counts the tick it happen
 Telescope quest completed at step 12), the run retires as `act1_end`
 (`career::Ending::Act1End`), Sandbox or not, before the forced and voluntary checks; the
 player has no choice, and Act 2 always starts on a fresh base. It is a normal retirement
-(lifetime totals, retirements and run number count; the gap's ideology decay and Attention
-run) except: the one-off events whose conditions now hold fire at once
+(lifetime totals, retirements and run number count; the gap's ideology decay
+runs) except: the one-off events whose conditions now hold fire at once
 (`events::fire_one_offs`, 297), so `first_retirement`'s Retirement and Projects are there on
 Act 2's day 0; `LastRun.act1_end` (and `forced`)
 is true, the message row is `act1_end` (`content/messages.json`), and it sets no best-run
@@ -64,10 +63,7 @@ least 0; [cortex.md](cortex.md), *Effects*), then × `gap_days_mult` rounded dow
 Tech's Fringe R11, 271; achievement row 2), simulated one by one, in which only the slow systems run: each carried ideology score is multiplied by
 `0.5^(1 / (half_life_days × ideology_half_life_mult))` each day ([ideology.md](ideology.md):
 what is left is `0.5^(gap_days / half-life)` of each score, more once Act 2 side quest 2.b Friends
-Everywhere lengthens the half-life), and the speculators' Attention decays day by day,
-`gap_fade_slow` (1.6) times more slowly than on a played day (358: an 8-year gap
-fades what a 5-year one did; [attention.md](attention.md)), its count then dropping to what the
-Attention still holds; ATLAS's cycle runs on by the days the calendar moves, his effects falling as on a played
+Everywhere lengthens the half-life), and ATLAS's cycle runs on by the days the calendar moves, his effects falling as on a played
 day and each action he announces there an empty one (no land owned: [atlas.md](atlas.md)). The career counts the gap's days. It is
 the one gap of every act: unseen at Act 1's end (no calendar yet), and from Act 2 on the same days
 move the calendar (a retirement costs eight years, Matt, 358; one less with Serenity's talent). From the swarm's arrival (232, [arrival.md](arrival.md)) the gap is 0 days: a forced
@@ -99,8 +95,9 @@ retirement brings the AI back online at once, nothing decays and the calendar ho
     (436, [programs.md](programs.md)), in every new run: a retirement by hand, forced or by
     a program's `retire`, a fall, a won timeline, Act 2's first run. The program variables
     start from their initial values (328).
-11. Fresh markets: new noise, empty speculator pools, the first burst's countdown rolled
-    ([demand.md](demand.md)).
+11. Fresh markets: a new swing each, every demand level at rest ([demand.md](demand.md)), no
+    speculators, no credits counted and a full countdown to the first wave
+    ([speculators.md](speculators.md)).
 12. Boredom phase 1.
 13. The later acts' run start (`timeline::run_start`, [timeline.md](timeline.md)): a super
     timeline's carried resources (draft), then, once Metaprogramming is researched, the startup program

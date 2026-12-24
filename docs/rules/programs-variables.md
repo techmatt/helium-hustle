@@ -40,7 +40,8 @@ building's, resource's, research's, project's or Earth Tech track's id or name i
 A line's own number is read once a day, when the line takes the day, for all its runs: whole,
 rounded down, at least 0 (a `SET`'s step as it is). A count or `up to` of 0 is **done** (the
 day, nothing else). `send
-science`'s amount is also rounded down to the funnel's step, at most 100.
+science`'s amount is also rounded down to the funnel's step, at most 100; `pay atlas`'s is at
+most 100.
 
 **`SET`** (`Op::Set`, JSON `{"op": "set", "variable": ..., "value": ...}`): costs the day
 and runs once per processor running, as any line (`SET X = X + 1` on three adds 3). It gives its

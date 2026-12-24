@@ -96,7 +96,7 @@ export function resHelp(id: string): HelpAttrs {
   return helpText(`resource_help.${id}`) === undefined ? {} : { 'data-help': `res:${id}` };
 }
 
-/** A term's card (`term_help.<id>`: demand, attention_speculators, attention_atlas, focus, alert, shipyard, intel, fleet, variables). */
+/** A term's card (`term_help.<id>`: demand, strength_atlas, focus, alert, shipyard, intel, fleet, variables). */
 export function termHelp(id: string): HelpAttrs {
   return { 'data-help': `term:${id}` };
 }

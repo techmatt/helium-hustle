@@ -81,9 +81,9 @@ this: one that doesn't read refuses the action.
 a percent, `20` an amount), `free processors`, `free land`, `idle pads`, `returning pads`, `<resource> per day`,
 `<building> owned` (or `owned <building>`), `run day` (or `day`),
 `year`, `years to the arrival` (or `years to arrival`), `alert level` (a percent, its `%`
-optional), `<axis> rank` (`humanist rank`), `<track> tech level` (431: `industry tech level`, the track by name or id), `<good> demand` (a percent, its `%` optional), `speculators`,
+optional), `<axis> rank` (`humanist rank`), `<track> tech level` (431: `industry tech level`, the track by name or id), `<good> demand` (a percent, its `%` optional), `<good> speculators`,
 `speculators countdown`, `atlas countdown`, `atlas ask`, `atlas next <action>` (`atlas next
-land rush`, `grid disruption`, `lunar fracking`), `burst target <good>`,
+land rush`, `grid disruption`, `lunar fracking`), `wave target <good>`,
 `run number` (or `run`), `timeline` (or `timeline number`), `<project> completed` (472: a repeatable one). A count with `%` is
 red. `<reading> % N` before the comparison is the remainder (`if run day % 7 = 0`); red on
 another reading or with no number. `research cheapest` reads as the cheapest-on-sale target.

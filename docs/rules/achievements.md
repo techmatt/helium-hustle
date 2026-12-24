@@ -39,7 +39,7 @@ days counts toward the day just played), this run's totals, or this timeline's.
 | `dream_relief_in_run` | boredom Dream relieved this run reaches `at_least` |
 | `driver_cargo_in_run` | cargo the Mass Driver launched this run reaches `at_least` |
 | `atlas_paid_in_timeline` | Insight paid to ATLAS this timeline, across its runs (`Timeline.atlas_paid`, taken from new Insight: [atlas.md](atlas.md)) reaches `at_least` (377; was a run's) |
-| `speculator_share_in_year` | at a run-year's end (its days 1 to `days_per_year`, then the next `days_per_year`): launches paid at least `pay_at_least` credits in it, and speculators took under `share_under` of what they would have paid with none (take ÷ (pay + take), the take as 310's `speculator_take` reckons it) |
+| `speculator_share_in_year` | at a run-year's end (its days 1 to `days_per_year`, then the next `days_per_year`): launches paid at least `pay_at_least` credits in it, and speculators took under `share_under` of what they would have paid with none (take ÷ (pay + take), the take read against the same launch with no speculators on its market: [demand.md](demand.md), *Without speculators*) |
 | `ideology_rank` | at least `axes` axes are at rank `rank` or more on what this run gained (the score now less the one carried in, ranked by the ideology's thresholds) |
 | `projects_completed` | every one of `projects` is completed in this timeline (the rank-5 ideology projects are `timeline`-scoped: all three in one timeline; Matt, Dec 10); in a super timeline, not one carried in from the timeline before (`Timeline.projects_carried`; Matt, Dec 11; 330) |
 | `credits_in_timeline` | this timeline's credits made (its record's count) reach `at_least` |

@@ -1,6 +1,6 @@
 //! The Shipments panel: launch pads, the loading order and the markets.
 
-use super::{DriverView, MarketView, PadView};
+use super::{DemandParts, DriverView, MarketView, PadView};
 use crate::content::content;
 use crate::modules::*;
 use crate::rules::Rules;
@@ -18,7 +18,14 @@ pub(super) fn markets(r: &Rules, g: &GameState) -> Vec<MarketView> {
                 name: c.resource(&good).map_or(good.clone(), |x| x.name.clone()),
                 demand: aware.then_some(m.demand),
                 tier: demand::TIERS[demand::tier(r, m.demand)],
-                speculators: m.speculators_seen.then_some(m.speculators),
+                speculators: speculators::landed(g).then_some(m.speculators),
+                parts: aware.then(|| DemandParts {
+                    level: m.level,
+                    swing: m.swing,
+                    kept: speculators::kept(r, m.speculators),
+                    min: r.p.demand.min_demand,
+                    max: r.p.demand.max_demand,
+                }),
                 good,
             })
         })
@@ -40,7 +47,7 @@ pub(super) fn pads(r: &Rules, g: &GameState) -> Vec<PadView> {
                 cooldown: p.cooldown,
                 fuel: shipments::fuel(r, g),
                 load: shipments::load_amount(r, g),
-                pays: shipments::payout(r, g, i) * crate::modules::attention::credit_factor(r, g),
+                pays: shipments::payout(r, g, i) * crate::modules::income::credit_factor(r, g),
                 can_launch: shipments::can_launch(r, g, i),
                 fueled: g.amount(shipments::PROPELLANT) >= shipments::fuel(r, g),
                 energy: shipments::launch_energy(r),
@@ -62,7 +69,7 @@ pub(super) fn driver(r: &Rules, g: &GameState) -> Option<DriverView> {
     let capacity = r.p.shipments.driver_capacity;
     let energy = shipments::driver_energy(r, g);
     let pays = d.good.as_deref().map_or(crate::fx::Fx::ZERO, |good| {
-        shipments::pay(r, g, good, capacity) * crate::modules::attention::credit_factor(r, g)
+        shipments::pay(r, g, good, capacity) * crate::modules::income::credit_factor(r, g)
     });
     Some(DriverView {
         good: d.good.clone(),

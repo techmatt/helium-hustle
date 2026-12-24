@@ -64,12 +64,9 @@ tags, boredom tool, per-rank effects and milestones as built, generated from con
   numbers are placeholders Matt adjusts from play. His intent for Act 1: launching your
   surplus is the credit engine; Promote and the boredom tools are optional extras a player
   uses to do even better, never needed to finish.
-- **Promote is a counter that can also lift a little (Matt, 2026-12-01; 191).** Its term
-  (the good's own and the coupling share) counts only up to what speculators are
-  taking off that good, plus a share of the background (`base_demand + noise`;
-  `demand.promote_lift`, a placeholder). It never offsets the player's own launch
-  saturation, still fades daily and still dampens the pool. Undoing saturation is a later
-  upgrade and abilities will raise the lift later: neither is built.
+- **Promote raises a good's demand level (Matt, Dec 23; 483, replacing 191's counter with a small
+  lift).** It wins back what launches took as well as thinning the speculators:
+  [adversaries.md](adversaries.md), *Speculators and demand are one mechanic*.
 - **Boredom tools (Matt, 2026-12-14; 361, replacing 129's and 191's; numbers placeholders, in
   `content/`).** Three tools attack boredom differently, each with its own main cost and
   axis, and boredom is never solved. Distract, Novelty Simulation and Stress Tolerance are

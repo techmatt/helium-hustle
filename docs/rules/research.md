@@ -69,9 +69,10 @@ owning every item the career bought this timeline (`career.researched`).
   a tier (display only, [demand.md](demand.md)).
 - `reveal_forecast` (Threat Forecasting, *Market Analysis*, a run's research like the
   group's others; 306): each met adversary's next action shows beside its countdown (for
-  speculators, the good leading the burst draw so far; for ATLAS, his next action's name and
-  his timeline, about two and a half years ahead), and programs' forecast readings answer
-  ([attention.md](attention.md), [programs-readings.md](programs-readings.md)).
+  speculators, the next wave's size as it stands today and its split across the goods; for
+  ATLAS, his next action's name and his timeline, about two and a half years ahead), and
+  programs' forecast readings answer ([speculators.md](speculators.md), [atlas.md](atlas.md),
+  [programs-readings.md](programs-readings.md)).
 - `modifier` (`key`, `value`): multiplies the modifier `key` by `value`, one more source in
   the shared modifier framework ([modifiers.md](modifiers.md)). Regolith Processing
   (*Extraction*, visible once this run's Research Lab is built): `excavator_output_mult`
@@ -120,8 +121,8 @@ owning every item the career bought this timeline (`career.researched`).
 Items with no effect unlock things: a command or building whose `requires` is
 `{"type": "research", ...}` is available only while that item is bought this run, and a
 project or quest can name it ([projects.md](projects.md), [events.md](events.md)).
-Speculator Analysis (310) multiplies `promote_weakening_mult` by 0.5: the speculators here
-weaken Promote half as much ([demand.md](demand.md)); it also opens Speculator Dossier
+Speculator Analysis raises `engine_removal_mult`, so each Arbitrage Engine removes more
+speculators a day ([speculators.md](speculators.md)); it also opens Speculator Dossier
 ([projects.md](projects.md)).
 
 ## Actions

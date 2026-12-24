@@ -2,11 +2,6 @@
   "_doc": "Exceptions for scripts/effect_audit.py (docs/effect-audit.md): each intentional flag by kind and source (and `match`, a piece of the flag's text, when one source has several of a kind), with why, citing the ruling or item. A flag listed here is silent; an exception that matches no flag is itself reported. A why that starts \"Matt's call\" is not a ruling: the flag waits for his answer (the item's report lists it) and the exception goes when he gives it.",
   "exceptions": [
     {
-      "kind": "direction",
-      "source": "research:speculator_analysis",
-      "why": "the text names the inverse quantity: speculators weaken Promote half as much (`promote_weakening_mult` x0.5, 310), so promotions win back more"
-    },
-    {
       "kind": "number",
       "source": "research:accelerated_scheduling",
       "match": "says 50,",

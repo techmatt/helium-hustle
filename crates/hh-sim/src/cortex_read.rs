@@ -11,8 +11,8 @@ use std::collections::BTreeMap;
 
 use hh_core::content::{content, NodeKind};
 use hh_core::modules::{
-    attention, boredom, career, cortex, dream, earth_tech, economy, ideology, programs, projects, research, scouts,
-    shipments,
+    atlas, boredom, career, cortex, dream, earth_tech, economy, ideology, programs, projects, research, scouts,
+    shipments, speculators,
 };
 use hh_core::state::CortexSetup;
 use hh_core::{Action, Fx, GameState, Rules, Session};
@@ -140,7 +140,7 @@ fn rule_numbers(r: &Rules, g: &GameState) -> Numbers {
     put(&mut m, "overclock days", Fx::from_int(programs::overclock_days(g, 5) as i64));
     put(&mut m, "retirement days", Fx::from_int(career::gap_len(r, g) as i64));
     put(&mut m, "ideology gap decay factor", ideology::gap_decay_factor(r, g));
-    put(&mut m, "Attention growth factor", attention::growth_mult(r, g));
+    put(&mut m, "speculator wave factor", speculators::wave_mult(r, g));
     put(&mut m, "Active Earth Tech multiplier", earth_tech::active_mult(r, g));
     for t in ["society", "industry", "fringe", "space"] {
         put(&mut m, format!("{t} gain multiplier"), earth_tech::gain_mult(r, g, t));
@@ -155,10 +155,10 @@ fn rule_numbers(r: &Rules, g: &GameState) -> Numbers {
         "rationalist_growth_mult",
         "nationalist_growth_mult",
         "ideology_cross_mult",
-        "attention_decay_mult",
+        "atlas_price_mult",
         "shipment_credit_mult",
         "credit_income_mult",
-        "promote_lift_mult",
+        "promote_effectiveness_mult",
         "gap_concern_growth_mult",
         "insight_yield_mult",
         "science_output_mult",
@@ -177,7 +177,7 @@ fn probes(r: &Rules, g: &GameState, m: &mut Numbers) {
     for a in hh_core::content::AXES {
         ranked.run.ideology.insert(a.to_string(), ideology::score_for_rank(r, 2));
     }
-    put(m, "probe, every axis rank 2: Attention growth factor", attention::growth_mult(r, &ranked));
+    put(m, "probe, every axis rank 2: speculator wave factor", speculators::wave_mult(r, &ranked));
     put(m, "probe, every axis rank 2: Active Earth Tech multiplier", earth_tech::active_mult(r, &ranked));
     let had = ["credits", "insight"].map(|x| ranked.amount(x));
     cortex::day(r, &mut ranked);
@@ -229,7 +229,7 @@ fn play_numbers(r: &Rules, g: &mut GameState, days: u64) -> Numbers {
             // stays what reached the stock (the share counts in earth_tech_points). 398: so
             // does Insight's ATLAS share, made then paid to him (`atlas::PAID_SOURCE`).
             let sent = by.get(hh_core::modules::earth_tech::FUNNEL_SOURCE).map_or(Fx::ZERO, |f| f.consumed);
-            let paid = by.get(hh_core::modules::attention::atlas::PAID_SOURCE).map_or(Fx::ZERO, |f| f.consumed);
+            let paid = by.get(hh_core::modules::atlas::PAID_SOURCE).map_or(Fx::ZERO, |f| f.consumed);
             let v = by
                 .values()
                 .fold(Fx::ZERO, |a, f| a.saturating_add(f.produced))
@@ -254,10 +254,9 @@ fn play_numbers(r: &Rules, g: &mut GameState, days: u64) -> Numbers {
     }
     put(&mut m, "demand (summed over goods and days)", demand);
     put(&mut m, "boredom at the end", g.amount("boredom"));
-    for &a in attention::ENTITIES {
-        put(&mut m, format!("Attention: {a}"), attention::attention(g, a));
-    }
-    put(&mut m, "Attention: atlas", attention::atlas::strength(r, g).mul_int(100));
+    let crowds = g.run.markets.values().fold(Fx::ZERO, |a, x| a.saturating_add(x.speculators));
+    put(&mut m, "speculators on every market", crowds);
+    put(&mut m, "ATLAS's Strength", atlas::strength(r, g).mul_int(100));
     if let Some(t) = g.saga.timeline.as_ref() {
         put(&mut m, "alert level gained", t.swarm.concern - concern0);
         put(&mut m, "intel gained", t.swarm.intel - intel0);
@@ -268,8 +267,7 @@ fn play_numbers(r: &Rules, g: &mut GameState, days: u64) -> Numbers {
     m
 }
 
-/// A retirement: the calendar days it took, what was left of the ideology scores and the
-/// Attention, the concern it added, and the new run's start (its grants and processors).
+/// A retirement: the calendar days it took, what was left of the ideology scores, the concern it added, and the new run's start (its grants and processors).
 fn retire_numbers(r: &Rules, g: &mut GameState) -> Numbers {
     let mut m = Numbers::new();
     let day0 = g.saga.timeline.as_ref().map_or(0, |t| t.day);
@@ -285,8 +283,6 @@ fn retire_numbers(r: &Rules, g: &mut GameState) -> Numbers {
     }
     let kept = g.career.ideology.values().fold(Fx::ZERO, |a, x| a.saturating_add((*x).max(Fx::ZERO)));
     put(&mut m, "retirement: ideology kept", kept);
-    let att = g.career.adversaries.values().fold(Fx::ZERO, |a, x| a.saturating_add(x.attention));
-    put(&mut m, "retirement: Attention left", att);
     const HELD: [&str; 8] = ["credits", "regolith", "ice", "he3", "titanium", "circuits", "propellant", "processors"];
     for res in HELD {
         put(&mut m, format!("new run starts with: {res}"), g.amount(res));

@@ -310,7 +310,22 @@ pub struct MarketView {
     pub demand: Option<Fx>,
     /// LOW, MEDIUM, HIGH or VERY HIGH.
     pub tier: &'static str,
+    /// The speculators on it, once a wave has landed this run.
     pub speculators: Option<Fx>,
+    /// The parts that make `demand`, shown with it.
+    pub parts: Option<DemandParts>,
+}
+
+/// (483) What makes a market's demand: level × swing × the share its speculators leave.
+#[derive(Debug, Clone, Serialize)]
+pub struct DemandParts {
+    pub level: Fx,
+    pub swing: Fx,
+    /// 1 with no speculators.
+    pub kept: Fx,
+    /// Demand never leaves these.
+    pub min: Fx,
+    pub max: Fx,
 }
 
 /// A project's discount on a research price: the project's name and the price's multiplier.
@@ -554,33 +569,54 @@ pub struct WaveAchievementView {
     pub lines: Vec<self::effects::EffectGroup>,
 }
 
+/// The speculators (483, speculators.md), once a wave has landed in the career.
 #[derive(Debug, Clone, Serialize)]
-pub struct AdversaryView {
-    /// `speculators` (ATLAS has his own [`AtlasView`]).
-    pub id: Text,
-    /// How many of its entities (speculators) are here.
-    pub count: u32,
-    /// Its Attention, and the mark the next entity needs.
-    pub attention: Fx,
-    pub next_mark: Fx,
-    /// Today's odds that one more entity arrives, and that one drifts away.
-    pub arrival_odds: Fx,
-    pub drift_odds: Fx,
-    /// Its count is above zero.
-    pub present: bool,
-    /// Attention is building: its count is above zero, or a new entity may arrive
-    /// (the left panel's tracker shows it then, once `seen`).
-    pub building: bool,
-    /// It has arrived at some point in the career: present now, or an event
-    /// waiting on its presence has happened (display only: the UI hides what
-    /// hasn't come yet).
-    pub seen: bool,
-    /// (306) Days until its next action (the speculators' burst) at today's countdown speed.
+pub struct SpeculatorsView {
+    /// A wave has landed this run.
+    pub landed: bool,
+    /// Days until the next wave, and from one to the next.
     pub countdown: u64,
-    /// Threat Forecasting is done this run, and what it forecasts: the good leading the
-    /// next burst's draw so far (none without shipment revenue since the last burst).
-    pub forecasting: bool,
-    pub forecast: Option<String>,
+    pub every: u64,
+    /// Each tradeable good's crowd and the share of its demand they take now, in the markets'
+    /// order.
+    pub markets: Vec<CrowdView>,
+    /// The share of every crowd that leaves each day, and what the working Arbitrage Engines
+    /// remove from each.
+    pub leave: Fx,
+    pub removed: Fx,
+    /// The next wave as it stands today, with Threat Forecasting this run.
+    pub forecast: Option<WaveView>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct CrowdView {
+    pub good: String,
+    pub speculators: Fx,
+    /// Share of the good's demand they take (0 with none).
+    pub taken: Fx,
+}
+
+/// (483) The next wave as it would land today.
+#[derive(Debug, Clone, Serialize)]
+pub struct WaveView {
+    pub size: Fx,
+    /// Big enough to land, and the fewest that are.
+    pub lands: bool,
+    pub min: u32,
+    /// The credits earned that size it, over how many days, and how many bring one speculator.
+    pub credits: Fx,
+    pub credit_days: u64,
+    pub per_speculator: Fx,
+    /// What the talents leave of it (1: all).
+    pub mult: Fx,
+    /// How many go to each good, in the markets' order.
+    pub split: Vec<WaveShareView>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct WaveShareView {
+    pub good: String,
+    pub speculators: Fx,
 }
 
 /// ATLAS, Act 2's rival AI (306, 477, atlas.md), once met in the career.
@@ -588,7 +624,7 @@ pub struct AdversaryView {
 pub struct AtlasView {
     /// His strength at the land owned now, as a percent (0 until he has noticed the player this
     /// timeline).
-    pub attention: Fx,
+    pub strength: Fx,
     /// (307) He has noticed the player this timeline; the land owned at which he does, the
     /// land where his strength starts and where it is full, and the land owned now.
     pub noticed: bool,
@@ -633,7 +669,7 @@ pub struct AtlasEffectView {
 }
 
 /// (477) ATLAS's effects and actions over the `days` ahead, soonest first
-/// (`attention::atlas::timeline`).
+/// (`atlas::timeline`).
 #[derive(Debug, Clone, Serialize)]
 pub struct AtlasTimelineView {
     pub days: u64,
@@ -846,8 +882,8 @@ pub struct View {
     pub project_done: Shown<Vec<ProjectDoneView>>,
     /// The achievements grid (282): every row, shown or not, with its entries.
     pub achievements: Shown<AchievementsView>,
-    /// Each entity adversary's count, attention, odds, presence and countdown (attention.md).
-    pub adversaries: Shown<Vec<AdversaryView>>,
+    /// The speculators, once a wave has landed in the career.
+    pub speculators: Shown<Option<SpeculatorsView>>,
     /// ATLAS (306), once met in the career.
     pub atlas: Option<AtlasView>,
     /// Live overclocks, each named by its command (297: Stats showed the category's key).
@@ -1123,7 +1159,7 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool, peek: bool) -> Vie
         event_texts: Shown::new(skip, "event_texts", || quests::event_texts(r, g)),
         project_done: Shown::new(skip, "project_done", || self::projects::project_done(r, g)),
         achievements: Shown::new(skip, "achievements", || stats::achievements(r, g)),
-        adversaries: Shown::new(skip, "adversaries", || adversaries::adversaries(r, g)),
+        speculators: Shown::new(skip, "speculators", || adversaries::speculators(r, g)),
         atlas: adversaries::atlas(r, g),
         // Only those the next day still applies: one whose last day has passed lingers in
         // state until the next tick drops it.

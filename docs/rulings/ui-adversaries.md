@@ -2,24 +2,24 @@
 
 Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean).
 Split from [ui.md](ui.md) in 362 for room; the adversaries' rules are
-[adversaries.md](adversaries.md) and [rules/attention.md](../rules/attention.md).
+[adversaries.md](adversaries.md), [rules/speculators.md](../rules/speculators.md) and
+[rules/atlas.md](../rules/atlas.md).
 
 - **Adversaries view and tracker (Matt, 2026-11-28; 155).** One card per adversary seen in the
-  career, kept (count 0) once seen: art, name, a one-line description in the story voice,
-  status and count, an Attention bar with arrival and drift odds, what draws them ("every credit
-  you earn" since 162), what they do, and only the counters unlocked, never hints. Every
+  career, kept once seen: art, name, a one-line description in the story voice,
+  status, what draws them, what they do, and only the counters unlocked, never hints. Every
   adversary's countdown is always shown (Matt, Dec 9; 306): on its card and in the left
-  column's Adversaries block under Ideology (icon, name, count, countdown), a row for each
-  seen adversary, count 0 included, and for ATLAS (his countdown, no count; 377: his card has
+  column's Adversaries block under Ideology (icon, name, countdown; no count: Matt, Dec 23; 483), a
+  row for each seen adversary (377: ATLAS's card has
   no Next action line while he isn't counting down, the block a dash); with Threat
-  Forecasting the card shows the next action beside it. ATLAS's card is below. A click on a row opens the view. The speculators' portrait: Matt's pick 4,
+  Forecasting the card shows the next action beside it. The two cards are below. A click on a row opens the view. The speculators' portrait: Matt's pick 4,
   the huddle (`adversary_art_r2`; 160); an adversary without art shows the Adversaries nav
   painting. *Speculators'
   mood (Matt, 2026-11-28; 159):* not evil, day traders on Earth messing with your work (a busy,
   energetic trading floor, never sinister), leaning yellow/gold. *Adversary colors (Matt,
   2026-11-28):* never an ideology's (red, green, cobalt blue); 159's palette (160):
   speculators gold, ATLAS violet (the rivals' before him, 306), swarm cyan, a chip and a text token per theme
-  (`--adv-<id>`) on the card's name, Active status, Attention fill and the tracker's count.
+  (`--adv-<id>`) on the card's name, Active status, ATLAS's Strength fill and the tracker.
   *Near colors (Matt, 2026-11-28):* 10+ adversaries will come, so close to another use
   (speculators' gold, kept research's ∞ gold) is fine, never identical: where two match
   exactly, nudge one slightly (none did at 160).
@@ -30,7 +30,18 @@ Split from [ui.md](ui.md) in 362 for room; the adversaries' rules are
   "Build warships earlier in the timeline. Earth's warships hunt them on their own (see
   Space).", Space a link opening the Space view. ATLAS's card: no *Next action* line while
   he isn't counting down.
-- **ATLAS's card (Matt, Dec 23; 477).** His countdown always shows, with no speed-up. *Appeasement*
+- **The speculators' card and markets (Matt, Dec 23; 483).** The card says when the next wave comes
+  ("Next wave in 41 days") and, with Threat Forecasting, its size and why ("215 speculators, from
+  the 43,000 credits you earned in the past 2 years") and its split by good. It lists each market's
+  crowd and what it does to that price. Launch Pads' markets show demand, and on hover the parts
+  that make it, in the formula's order: level, swing, speculators. A player should see that
+  launching lowers the level and Promote raises it. Plain full sentences, "speculators" the only
+  noun, no arrivals, departures or count of speculators present.
+- **Adversaries in Recent Activity (Matt, Dec 23; 483).** One line a wave: how many speculators
+  came, and how many went to the good hit most. No arrived or drifted-away lines. "ATLAS has taken
+  notice of you" is red, as his actions are.
+- **ATLAS's card (Matt, Dec 23; 477).** His countdown always shows, with no speed-up. A bar shows his
+  **Strength** (Matt, Dec 23; 483; Attention before). *Appeasement*
   reads "ATLAS wants 1,290 fresh Insight before his next action. Paid in full, that action is 90%
   less effective.", then "Paid so far: 640 of 1,290 (45% less effective). About 7 a day would
   cover it.", then the slider, labeled as the share of new Insight. Paid off, it says so plainly;
@@ -48,8 +59,8 @@ Split from [ui.md](ui.md) in 362 for room; the adversaries' rules are
   once higher. Overlapping spikes stay readable in both themes. *Default (477):* three colors of
   his own (`--atlas-land`, `--atlas-grid`, `--atlas-frack`), told apart by the color-blind too.
 - **Active adversaries first (Matt, Dec 20; 418).** The view lists the cards whose status
-  reads Active first (scouts here; ATLAS has noticed you this timeline; an Attention
-  adversary's count above 0), then the rest (Gathering, Away); each group keeps the standing
+  reads Active first (scouts here; ATLAS has noticed you this timeline;
+  speculators are on some market), then the rest (Gathering, Away); each group keeps the standing
   order: the swarm, ATLAS, then the others. The left column's tracker keeps its own order
   (amendment #15873). While the pointer is over the view the cards keep their places (Matt,
   Dec 20; 429): a card turning Active or Away moves none under the pointer, and the order

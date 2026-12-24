@@ -76,7 +76,7 @@ paused (*The judge*), so nothing reads them until the judge is rebased.
 - **M9**'s threshold is set well above what one idle Cloud Compute processor earns in a
   forced-length run, so idling can't meet it.
 - **M10** counts use in the career, not both in the same run.
-- **M12** reads "speculators managed" as owning the building that decays them; Speculator
+- **M12** reads "speculators managed" as owning the building that removes them; Speculator
   Dossier (a global project since 246) is the other candidate.
 
 ## Players and human models
@@ -137,8 +137,9 @@ a balance item starts here:
   it.
 - **Demand stopped binding under Promote.** One processor promoting what ships held He-3 and
   circuits at the demand ceiling; the oracle researched Trade Promotion first in most
-  runs. Since 191 promote's term is limited to what is taken plus `promote_lift` of the
-  background ([rules/demand.md](rules/demand.md)).
+  runs. No longer so: each Promote closes only a share of a good's gap to full demand, each launch
+  lowers it, and speculators divide what is left ([rules/demand.md](rules/demand.md), *Closed
+  forms*).
 - **Dream stretches a run but no longer holds it:** flat relief is strong in the early
   phases and is outgrown by the escalation ([scaffold.md](scaffold.md), *Flat relief*), so
   even a strong run ends by force.

@@ -140,7 +140,7 @@ fn projects_drain_at_their_rates_and_complete() {
     r.advance(&mut g, 1);
     assert_eq!(g.career.projects.completions.get(id), Some(&1), "a timeline project (246)");
     assert!(g.run.project_rates.is_empty(), "done for good: its rates clear");
-    assert_eq!(crate::modifiers::modifier(&r, &g, "speculator_burst_interval_mult"), f("1.33"));
+    assert_eq!(crate::modifiers::modifier(&r, &g, "speculator_wave_interval_mult"), f("1.33"));
     let v = r.view(&g);
     assert!(v.live_rewards.iter().any(|t| t.starts_with("Speculator Dossier: ")), "{:?}", v.live_rewards);
     // Its popup: this run's completion and what it cost (what it gave: the card's effects).

@@ -219,7 +219,6 @@ fn fight(r: &Rules, g: &mut GameState, wave: u32) -> Day {
     });
     let last = wave as usize >= rules.cfg.waves.list.len();
     t.battle.next = (won && !last).then(|| t.day + gap_days(r));
-    t.battle.won = won && last;
     g.note("battle", &format!("{}_{wave}", if won { "won" } else { "lost" }));
     if won {
         super::achievements::on_wave_won(g, wave);

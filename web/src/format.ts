@@ -91,8 +91,8 @@ export function resistanceText(days: number, m: Fx | number, daysPerYear: number
 }
 
 /** `num`, but a positive figure too small to show reads "<0.1" (at 1 digit), never "0":
- * a speculator pool of 0.04 still takes some demand, and an arrival odds of
- * 0.03% still says one may come (165). Under 10, `digits` places; from 10 up, whole. */
+ * 0.04 speculators on a market still take some of its demand (165). Under 10, `digits`
+ * places; from 10 up, whole. */
 export function small(x: Fx | number, digits = 1): string {
   const n = typeof x === 'number' ? x : Number(x);
   const s = num(n, n < 10 ? digits : 0);

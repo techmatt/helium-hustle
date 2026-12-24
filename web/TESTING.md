@@ -33,7 +33,8 @@ bytes, `await m.default({ module_or_path: readFileSync('src/wasm/hh_wasm_bg.wasm
 
 `npm run e2e` (`scripts/e2e.mjs`) drives headless Edge or Chrome over the DevTools
 protocol (no packages; the harness, shared with qa, is `scripts/cdp.mjs`) against a
-served page: `HH_URL`, required (it exits naming `vite preview` when unset),
+served page: `HH_URL`, required (it exits naming `vite preview` when unset; after a rules change
+build once `cargo test-all` has rewritten the checkpoints: `dist/` holds its own copies),
 `HH_BROWSER` for a browser off the usual paths, `HH_SHOTS=<dir>` to save PNGs (an item's
 folder; where screenshots go: CLAUDE.md, *Working rules*).
 About 2:30 (148 s in 383, a quiet box; each section prints its time): section 1 ~1:08
@@ -86,7 +87,7 @@ A story modal refuses every action and speed until read: `readStory()` reads one
   the speed before it.
 - **The late UI for screenshots:** `experiments/results/027_art_in_game/shots.mjs`
   (`pad_loading`, cheats, ~20 s).
-- **Speculators' first arrival:** scenario `speculators_due` (no other scenario has pads that
+- **The first speculator wave:** scenario `speculators_due` (no other scenario has pads that
   load with the speculators unseen; He-3 caps at 20 and propellant at 30 without depots): pick
   He-3 on both pads, launch by hand, grant He-3 and propellant as they run low (116's `check.mjs`).
 - **An item's check script** (`experiments/results/<item>/check.mjs`, 116's and 119's are

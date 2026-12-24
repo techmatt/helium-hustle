@@ -23,5 +23,4 @@ fixed, to qa-findings.md's; declined, to [qa-wont-fix.md](qa-wont-fix.md).
 | The super timeline has no AEGIS (draft, 252) | Matt's design |
 | The `cortex` debug scenario starts at land 200, past ATLAS's mark (120): his scene opens over it (322) | (Matt's call) land under 120 |
 | qa: from a hand-played run 1 the debug autopilot's quest step at the Telescope didn't finish in 90 s on 2 of 3 passes (seeds 12, 13: Programs A and C held all 5 processors, credits −15/day); a rerun of seed 12 finished at once (381) | qa's note now carries the pilot's line: read it when it recurs before touching the generalist |
-| "ATLAS has taken notice of you" is green in Recent Activity, as good news is; a speculator arriving is red (478) | (Matt's call) Red, as his actions are |
 | A break on the day a run retires: the summary's Continue starts the new run at Settings' Speed after retirement and drops the break (435) | Leave: the new run's rule wins |

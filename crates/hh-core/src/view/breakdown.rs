@@ -95,11 +95,11 @@ pub(super) fn source_label(g: &GameState, source: &str) -> String {
             // (397) These four read raw until now: the achievements' credits a day, ATLAS's
             // Grid disruption, the science from studying scouts, the Mass Driver's cargo and pulse.
             "achievements" => "Achievements",
-            crate::modules::attention::ATLAS => "ATLAS",
+            crate::modules::adversaries::ATLAS => "ATLAS",
             crate::modules::earth_tech::SCOUT_STUDY => "Scout study",
             crate::modules::shipments::MASS_DRIVER => "Mass Driver",
             // (398) ATLAS's share of new Insight (`atlas::pay`), as the funnel's for Science.
-            crate::modules::attention::atlas::PAID_SOURCE => "Paid to ATLAS",
+            crate::modules::atlas::PAID_SOURCE => "Paid to ATLAS",
             crate::cheat::CHEAT_SOURCE => "Cheat Fountain",
             other => other,
         }
@@ -192,10 +192,10 @@ mod tests {
             "cortex",
             "achievements",
             crate::modules::earth_tech::FUNNEL_SOURCE,
-            crate::modules::attention::ATLAS,
+            crate::modules::adversaries::ATLAS,
             crate::modules::earth_tech::SCOUT_STUDY,
             crate::modules::shipments::MASS_DRIVER,
-            crate::modules::attention::atlas::PAID_SOURCE,
+            crate::modules::atlas::PAID_SOURCE,
             crate::cheat::CHEAT_SOURCE,
         ];
         for key in bare {

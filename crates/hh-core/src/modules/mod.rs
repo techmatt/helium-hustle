@@ -26,8 +26,9 @@
 use crate::config::ModuleConfig;
 
 pub mod achievements;
+pub mod adversaries;
 pub mod arrival;
-pub mod attention;
+pub mod atlas;
 pub mod boredom;
 pub mod career;
 pub mod cortex;
@@ -37,11 +38,13 @@ pub mod earth_tech;
 pub mod economy;
 pub mod events;
 pub mod ideology;
+pub mod income;
 pub mod programs;
 pub mod projects;
 pub mod research;
 pub mod scouts;
 pub mod shipments;
+pub mod speculators;
 pub mod timeline;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -97,7 +100,8 @@ pub static REGISTRY: &[&ModuleDef] = &[
     &boredom::DEF,
     &economy::DEF,
     &demand::DEF,
-    &attention::DEF,
+    &speculators::DEF,
+    &atlas::DEF,
     &programs::DEF,
     &dream::DEF,
     &projects::DEF,
@@ -120,7 +124,8 @@ pub struct Params {
     pub boredom: boredom::Params,
     pub economy: economy::Params,
     pub demand: demand::Params,
-    pub attention: attention::Params,
+    pub speculators: speculators::Params,
+    pub atlas: atlas::Params,
     pub programs: programs::Params,
     pub dream: dream::Params,
     pub projects: projects::Params,
@@ -149,7 +154,8 @@ impl Params {
             boredom: boredom::Params::new(&m("boredom"))?,
             economy: economy::Params::new(&m("economy"))?,
             demand: demand::Params::new(&m("demand"))?,
-            attention: attention::Params::new(&m("attention"))?,
+            speculators: speculators::Params::new(&m("speculators"))?,
+            atlas: atlas::Params::new(&m("atlas"))?,
             programs: programs::Params::new(&m("programs"))?,
             dream: dream::Params::new(&m("dream"))?,
             projects: projects::Params::new(&m("projects"))?,

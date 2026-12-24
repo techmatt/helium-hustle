@@ -53,11 +53,11 @@ export function AtlasBody({ v }: { v: View }) {
       <p class="adv-line">
         A rival mining AI driven purely to maximize returns.{a.noticed ? ' He has judged you a rival big enough to get in the way.' : ''}
       </p>
-      <div class="adv-attention">
+      <div class="adv-strength">
         <span class="muted">
-          <Term id="attention_atlas" />
+          <Term id="strength_atlas" />
         </span>{' '}
-        <Bar frac={Number(a.attention) / 100} tone="adv" label={`${num(a.attention, 0)}%`} />
+        <Bar frac={Number(a.strength) / 100} tone="adv" label={`${num(a.strength, 0)}%`} />
       </div>
       <div class="muted" data-testid="atlas-notice">
         {a.noticed

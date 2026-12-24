@@ -36,7 +36,7 @@ at 0), and `n` times each starting building; the two Earth Tech amounts and `foc
 - (283) `command_costs`: each execution of `command` also costs `costs` while completed,
   added before the command's factors ([commands.md](commands.md)); `sell_excess`: at the
   day's clamp, `resource` past its cap sells for `credits` each, paid as income (the credit
-  factors and Attention as any credit, [economy.md](economy.md)); `keep_research`: each run
+  factors as any credit, and counting toward the speculators' waves, [economy.md](economy.md)); `keep_research`: each run
   starts owning every research the career bought this timeline (`career.researched`,
   [research.md](research.md)).
 - `research_discount`: research bought in an earlier run of this timeline (`career.researched`) costs `mult` of its
@@ -45,5 +45,5 @@ at 0), and `n` times each starting building; the two Earth Tech amounts and `foc
 - (386) `career_research_discount`: research bought in any run of the career, any timeline
   (`saga.researched_before` too), costs `mult` of its price ([research.md](research.md)).
 - (271) `demand_mult`: `good`'s demand at launch × `value` ([shipments.md](shipments.md));
-  `demand_nudge`: `amount` added to every good's promote a day ([demand.md](demand.md));
+  `demand_nudge`: `amount` added to every good's demand level a day, up to 1 ([demand.md](demand.md));
   `starting_resources`: `resources` added at every run's start ([career.md](career.md)).

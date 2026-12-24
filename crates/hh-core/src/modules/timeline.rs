@@ -161,7 +161,7 @@ pub fn beats_met(r: &Rules, g: &GameState) -> usize {
         .filter_map(|s| s.trigger.as_ref())
         .map(|tr| match (tr, t) {
             (SceneTrigger::Fall { falls: span }, _) => count(falls, span),
-            (SceneTrigger::AtlasMet, _) => usize::from(super::attention::atlas::met(g)),
+            (SceneTrigger::AtlasMet, _) => usize::from(super::atlas::met(g)),
             (_, None) => 0,
             (SceneTrigger::Year { year, timelines }, Some(t)) => {
                 usize::from(within(t.number, timelines) && year_of(r, t.day) >= i64::from(*year))
@@ -202,8 +202,7 @@ fn start_timeline(r: &Rules, g: &mut GameState, number: u32, super_timeline: boo
         (base / strength).floor_int().max(0) as u64
     };
     let arrival = arrival.max(day + 1);
-    let mut t =
-        Timeline { number, day, arrival, strength, earth_tech_made: Fx::ZERO, super_timeline, ..Default::default() };
+    let mut t = Timeline { number, day, arrival, earth_tech_made: Fx::ZERO, super_timeline, ..Default::default() };
     super::scouts::timeline_start(r, &mut t);
     if number == 1 {
         t.chronicle = crate::chronicle::act1_handover(g, day + 1);
@@ -297,7 +296,6 @@ fn arrive(r: &Rules, g: &mut GameState) -> bool {
         g.saga.entangled = true;
         let tl = g.saga.timeline.as_mut().expect("a timeline");
         tl.arrival = tl.day + p.return_days;
-        tl.strength = p.entangle_mult;
         g.note("swarm_repelled", "false_victory");
         return false;
     }
@@ -314,7 +312,7 @@ fn timeline_end(r: &Rules, g: &GameState, outcome: &str) -> TimelineEnd {
         days: t.day,
         year: year_of(r, t.day),
         earth_tech_made: t.earth_tech_made,
-        strength: t.strength,
+        strength: (),
         outcome: outcome.into(),
         credits_earned: t.credits_earned,
         invested: t.invested.clone(),
@@ -339,7 +337,7 @@ fn timeline_end(r: &Rules, g: &GameState, outcome: &str) -> TimelineEnd {
 
 /// The mind goes back to its first moment (the temporal reset): the career
 /// hard-resets to run 1 of a new timeline. What a retirement wipes goes, and
-/// with it the calendar, ideology, the adversaries' Attention, Earth Tech and
+/// with it the calendar, ideology, ATLAS's cycle, Earth Tech and
 /// `timeline`-scope projects, and research back to its start (219:
 /// only career-flag items' purchases and flags stay). The mind keeps
 /// quests and flags, the library (programs and loadouts), achievements and what
@@ -369,7 +367,7 @@ fn end_timeline(r: &Rules, g: &mut GameState, outcome: &str) {
         used_commands: c.used_commands,
         seen_events: c.seen_events,
         completed_quests: c.completed_quests,
-        started_quests: c.started_quests,
+        started_quests: (),
         skipped_quests: c.skipped_quests,
         // 299: a setting, kept through falls.
         excess_off: c.excess_off,
@@ -402,7 +400,7 @@ fn end_timeline(r: &Rules, g: &mut GameState, outcome: &str) {
         max_ideology_ranks: Default::default(),
         max_ideology_scores: Default::default(),
         peak_power: Fx::ZERO,
-        adversaries: Default::default(),
+        adversaries: (),
         atlas: Default::default(),
         ideology: Default::default(),
         gap_days: 0,

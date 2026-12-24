@@ -51,7 +51,7 @@ beats, quest line, side quests and unlocks, and its pads.
   a modal story event (*default (095):* boredom's phase 2, once a career, `boredom_bites`);
   every forced retirement (Act 2 on) is a modal saying why the AI retired and that years
   passed. Act 1 never mentions timelines. The rival AI, ATLAS since 306, is Act 2's: he never
-  appears in Act 1 (*default (095):* land draws his Attention only once the swarm is
+  appears in Act 1 (*default (095):* land draws his notice only once the swarm is
   revealed). Contest Claims was removed, not an approved feature (Matt, 266); ATLAS's counter
   is appeasement ([adversaries.md](adversaries.md)). Speculators are Act 1's adversary.
 - **Side quests give permanent rewards (2026-11-25, placeholders).** They outlive every reset,
@@ -76,8 +76,8 @@ beats, quest line, side quests and unlocks, and its pads.
   [programs.md](programs.md), *Three researches*. The first retirement (Act 1's
   end, so Act 2's first run) opens the Retirement panel, and from then on Daydreaming, Thought
   Experiments and Recreation Dome Blueprints
-  with each run's Lab. Each run's speculators' arrival opens the Market Analysis group (310: Speculator
-  Analysis softens how much speculators weaken Promote; Disrupt Speculators is gone). Friends in High Places' start opens Geopolitical
+  with each run's Lab. Each run's first speculator wave opens the Market Analysis group (483: Speculator
+  Analysis makes Arbitrage Engines remove more). Friends in High Places' start opens Geopolitical
   Intelligence (no overclocking in Act 1 since 350: Earth Tech's Overclocking opens it). **Global projects open at Friends in High Places (Matt,
   2026-11-26; 288):** its start opens the Projects panel with Lunar Cartography (its
   costs: [rules/costs.md](../rules/costs.md)), and the Conditional

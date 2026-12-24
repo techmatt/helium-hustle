@@ -8,11 +8,7 @@ import { Bar, PanelHeader, PanelLine, ResChip, Section, name, numBelow } from '.
 import { padState } from './padState';
 import { Term } from './HelpCard';
 import { tip } from './helpText';
-
-/** Speculators have been in some market this run (the view sends `null` until then). */
-function speculatorsSeen(v: View): boolean {
-  return v.markets.some((m) => m.speculators !== null);
-}
+import { demandPercent, demandTip } from './speculatorText';
 
 /** The cargo chip and picker of a pad or the Mass Driver: the goods the engine allows now; a
  * current good outside them stays shown. */
@@ -41,8 +37,10 @@ function CargoPick({ v, good, pick }: { v: View; good: string | null; pick: (goo
 export function LaunchPads({ s }: { s: Store }) {
   const v = s.view;
   const goods = v.loading_priority;
-  // Nothing upcoming is telegraphed: the column waits for speculators' first arrival this run.
-  const specs = speculatorsSeen(v);
+  // Nothing upcoming is telegraphed: the column waits for this run's first wave of speculators,
+  // and the demand hover names Promote once it is unlocked.
+  const specs = v.markets.some((m) => m.speculators !== null);
+  const promotes = v.commands.some((c) => c.id.startsWith('promote_') && c.unlocked);
   const propellant = v.resources.find((r) => r.id === 'propellant')?.amount ?? '0';
   const swap = (i: number, j: number) => {
     const next = [...store.view.loading_priority];
@@ -65,13 +63,21 @@ export function LaunchPads({ s }: { s: Store }) {
           </thead>
           <tbody>
             {v.markets.map((m) => (
-              <tr key={m.good}>
+              <tr key={m.good} data-good={m.good}>
                 <td>
                   <ResChip v={v} id={m.good} /> {m.name}
                 </td>
-                {/* Floored: a program's "demand > N%" reads this, so 59.6% never shows 60%. */}
-                <td>{m.demand !== null ? `${num(Math.floor(Number(m.demand) * 100 + 1e-9), 0)}% (${m.tier})` : m.tier}</td>
-                {/* Under 10, a decimal (and "<0.1", never 0): a pool of 0.04 still takes some demand. */}
+                {/* 483: with Market Awareness, the parts that make it on hover or focus. */}
+                <td>
+                  {m.demand !== null ? (
+                    <span class="help-term" tabIndex={0} data-demand={m.good} {...tip(demandTip(m, promotes))}>
+                      {demandPercent(m.demand)} ({m.tier})
+                    </span>
+                  ) : (
+                    m.tier
+                  )}
+                </td>
+                {/* Under 10, a decimal (and "<0.1", never 0): 0.04 speculators still take some demand. */}
                 {specs && <td>{m.speculators !== null ? small(m.speculators) : '—'}</td>}
               </tr>
             ))}

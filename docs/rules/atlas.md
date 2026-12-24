@@ -1,10 +1,9 @@
-# ATLAS (module `attention`): DRAFT
+# ATLAS (module `atlas`, variant `cycle`): DRAFT
 
-**Draft.** Act 2's rival mining AI, an adversary with no count (the adversaries' state,
-activity, view and the params table: [attention.md](attention.md)). Matt set the price a day
-(1 to 8 Insight), the six months, the order and the shape; every other number is a placeholder
-([../rulings/adversaries.md](../rulings/adversaries.md), *ATLAS*). The code:
-`crates/hh-core/src/modules/attention/atlas.rs`.
+**Draft.** Act 2's rival mining AI (the other adversary: [speculators.md](speculators.md)). Matt
+set the price a day (1 to 8 Insight), the six months, the order and the shape; every other number
+is a placeholder ([../rulings/adversaries.md](../rulings/adversaries.md), *ATLAS*). His state is the
+career's, `career.atlas`.
 
 ## Rules
 
@@ -17,16 +16,15 @@ a career he is also met: the career flag `atlas_met` is set (his story card, the
 `adversary_present` condition) once met. He stays noticed until the timeline ends.
 
 **The cycle.** Land rush, Grid disruption, Lunar fracking, then round again, one action every
-`atlas_interval_days` (183: six months). Nothing in it is random, and neither land nor
-Attention changes how often he acts. It runs by the calendar, a day at a time on played days
+`atlas_interval_days` (183: six months). Nothing in it is random, and land never changes how
+often he acts. It runs by the calendar, a day at a time on played days
 and through every day a retirement moves the calendar ([career.md](career.md); fewer than a whole gap
 when the arrival cuts it short), so a retirement never shifts it. A fall clears it with the rest of his state.
 
 **Strength.** At `land` owned: `min(1, (land − atlas_stir_land) / (atlas_full_land −
-atlas_stir_land))` × the talents' growth factor (`attention::growth_mult`), at most 1: from 0
-at 90 land to 1 at 300. His Attention, which the card shows, is his strength at today's land
-as a percent, 0 before he has noticed the player this timeline. It is read, not stored, and has
-no decay.
+atlas_stir_land))`: from 0 at 90 land to 1 at 300. No talent changes it. His card shows it, as
+**Strength**, at today's land as a percent, 0 before he has noticed the player this timeline. It is
+read, not stored.
 
 **Announced.** As an action lands (and at the notice) the next is announced: its price, peak
 and duration are set from the land owned at that moment and stay fixed until it lands
@@ -40,7 +38,8 @@ and duration are set from the land owned at that moment and stay fixed until it 
 | Grid disruption: energy output taken | 25% | 60% | `atlas_grid_*` |
 | Lunar fracking: regolith production cut | 50% | 80% | `atlas_frack_*` |
 
-The price is one total: the daily figure × `atlas_interval_days`. The duration is rounded to
+The price is one total: the daily figure × `atlas_price_mult` (a Serenity talent asks 25% less) ×
+`atlas_interval_days`, so a talent gained later counts from the next one announced. The duration is rounded to
 whole days. **Under `atlas_stir_land`** the action has no price, no effect and no Recent
 Activity line: his turn passes and the cycle goes on. No land is owned in a retirement gap, so
 an action announced there is always one of these. The action announced before the gap keeps
@@ -80,3 +79,56 @@ neither.
 what is left of the effects under way; the next action, weakened by what has been paid toward
 it (never by the share set); then the later ones, announced as if at today's land and weakened
 by the share of the last price that was paid, or of this one's once that is higher.
+
+**Activity.** Recent Activity lines: `atlas_met` (he noticed the player, each timeline; the land
+owned); `atlas_land_rush`, `atlas_grid_disruption` and `atlas_lunar_fracking` (the effect's size as
+it lands, a share, and the days it lasts). An action announced under `atlas_stir_land` writes no
+line, nor does one that lands in a retirement gap.
+
+**Events.** `atlas_arrives`, a silent one-off waiting on `adversary_present`
+([events-conditions.md](events-conditions.md)), opens the `adversaries` panel once he is met and
+reveals Threat Forecasting that run ([research-rows.md](research-rows.md)).
+
+**Display.** The view's `atlas`, once he is met: his `strength`, `noticed` (this timeline),
+`notice_land`, `stir_land`, `full_land` and `land_owned`, `countdown`, `acted` (his actions landed
+with an effect this timeline), `effects` (each of the three: its size now and days left), the
+`price` with its `paid`, `owed` and `a_day` (Insight a day that would meet it before he acts), `cut`
+(how much weaker his next action is for what has been paid) and `full_cut`, the `share` set and
+`share_blocked`; with Threat Forecasting this run (`forecasting`), `next_action` and the
+`timeline`'s spikes. Programs read his countdown, what he still wants and, with Threat Forecasting,
+his next action ([programs-readings.md](programs-readings.md)). The UI:
+[../rulings/ui-adversaries.md](../rulings/ui-adversaries.md).
+
+## Actions
+
+- **`set_atlas_share`** `{"type": "set_atlas_share", "percent": 0..100}`: sets the percent of
+  new Insight that goes to ATLAS until his price is met. Refused while `share_blocked`, or over
+  100. A program's `pay atlas <variable>` over 100 sets 100
+  ([programs-verbs.md](programs-verbs.md)).
+
+## Params
+
+<!-- params:atlas -->
+| Param | Baseline | Range | Meaning |
+|---|---|---|---|
+| `atlas_notice_land` | 120 | 1 to 100000000 | Placeholder: land owned past which ATLAS notices the player (the first time each timeline). |
+| `atlas_stir_land` | 90 | 0 to 100000000 | Placeholder: land owned at which ATLAS's strength starts (0); an action announced with less has no price and no effect. |
+| `atlas_full_land` | 300 | 1 to 100000000 | Placeholder: land owned from which ATLAS is at full strength (1). |
+| `atlas_interval_days` | 183 | 1 to 100000 | Days between ATLAS's actions (Matt: six months). |
+| `atlas_price_min` | 1 | 0 to 1000000 | Insight ATLAS asks per day of the interval at strength 0 (Matt). |
+| `atlas_price_max` | 8 | 0 to 1000000 | Insight ATLAS asks per day of the interval at strength 1 (Matt). |
+| `atlas_duration_min` | 122 | 1 to 100000 | Placeholder: days an action's effect lasts at strength 0 (four months). |
+| `atlas_duration_max` | 274 | 1 to 100000 | Placeholder: days an action's effect lasts at strength 1 (nine months; at most one round of his cycle). |
+| `atlas_land_rush_min` | 1 | 0 to 1000 | Placeholder: Land rush's peak at strength 0, a share added to the land price. |
+| `atlas_land_rush_max` | 3 | 0 to 1000 | Placeholder: Land rush's peak at strength 1. |
+| `atlas_grid_min` | 0.25 | 0 to 1 | Placeholder: Grid disruption's peak at strength 0, the share of each day's energy output taken (every energy building's, 377). |
+| `atlas_grid_max` | 0.6 | 0 to 1 | Placeholder: Grid disruption's peak at strength 1. |
+| `atlas_frack_min` | 0.5 | 0 to 1 | Placeholder: Lunar fracking's peak at strength 0, the share of regolith production cut. |
+| `atlas_frack_max` | 0.8 | 0 to 1 | Placeholder: Lunar fracking's peak at strength 1. |
+| `atlas_pay_cut` | 0.9 | 0 to 1 | How much weaker an action is once its price is paid in full (Matt; paid in part, in proportion). |
+<!-- /params -->
+
+## Content
+
+`content/events.json`: `atlas_arrives`. `content/scenes.json`: `atlas_first` (trigger `atlas_met`,
+two painted slides). `content/research.json`: Threat Forecasting.

@@ -12,6 +12,7 @@ cap does its item move every row but the newest ten, as they are, to a new part
 
 | Revision | Item | What changed | Why |
 |---|---|---|---|
+| 194 | 483_speculators_and_demand_rework | Launches lower a good's demand level, Promote raises it. Speculators come in waves every 90 days, sized by 2 years' credits, a crowd per market; some leave daily, engines remove more. No Attention, count or bursts; their talents and Speculator Analysis re-aimed. `pay atlas <variable>` caps at 100. State nothing read is gone. 193 → 194. | Matt (Dec 23): simpler, and a one-good seller can't ignore it. |
 | 193 | 481_proving_grounds_talent_and_locked_line | Proving Grounds make 2 Earth Tech a day (was 1). Vigilance's Low profile (Attention cleared at a retirement) is now an unnamed talent: each Proving Grounds makes 0.5 more Earth Tech a day, its energy unchanged. The golden game is unmoved. 192 → 193. | Matt (Dec 23). |
 | 192 | 478_bug_hunt | A `fund <project> 0` line, or one for a resource, stops the rates kept by a project that has closed (a faction project under its rank): it ran as done and left them, and they started again when it reopened. The golden game is unmoved. 191 → 192. | 0 stops funding. |
 | 191 | 477_atlas_fixed_cycle | ATLAS acts every six months in a fixed order, through retirements. Each action's price, peak and duration are set from land when announced; a share of new Insight pays it, up to 90% weaker. Effects fall evenly to 0; Lunar fracking cuts regolith. 190 → 191. | Matt (Dec 23): predictable, readable, formidable. |

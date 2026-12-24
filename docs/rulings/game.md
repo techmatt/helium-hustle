@@ -76,7 +76,7 @@ Act 2's calendar, falls and timelines theirs ([act2.md](act2.md)); the adversari
   never see them (UI only). Placeholder story for every Act 1 beat lives only in content
   (`story` and `payoff` on the quest rows); docs point at it, never copy it. Matt's story
   pass comes much later.
-- **Adversaries** (their Attention, the speculators, adversaries by act, the countdown, Threat Forecasting, ATLAS): [adversaries.md](adversaries.md) (split in 306).
+- **Adversaries** (the speculators and demand, adversaries by act, the countdown, Threat Forecasting, ATLAS): [adversaries.md](adversaries.md) (split in 306).
 - **Achievements** (real time only to check automation, the achievements grid): [achievements.md](achievements.md) (split in 375).
 - **Launches are the main income (Matt, Dec 9; 310, #10636, #10639).** Launches are 60%+ of a
   skilled player's credits (the Act 2 generalist's, speculators on and both counters played,
@@ -108,7 +108,7 @@ Act 2's calendar, falls and timelines theirs ([act2.md](act2.md)); the adversari
   re-tune for the 8-year retirement gap set it (executor's tuning). Ideology ranks are geometric
   ([rules/ideology.md](../rules/ideology.md)), not the data's `rank_thresholds`. Lunar
   Cartography opens at Friends in High Places ([act1.md](act1.md)). The boredom cap
-  grows per Recreation Dome. Invented numbers (demand base, noise, coupling, cooldowns)
+  grows per Recreation Dome. Invented numbers (demand's resting level, its swing, cooldowns)
   are config candidates.
 - **No benefit tied to the last timeline alone (Matt, Dec 4; 248; game-wide).** No node, talent,
   project or action gives a benefit that depends only on the immediately preceding timeline

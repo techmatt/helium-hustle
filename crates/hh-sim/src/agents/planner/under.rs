@@ -30,15 +30,15 @@
 //! The income of a set of buildings ([`Econ::flow`], `econ.rs`) is the model's steady-state solve plus
 //! the steps as the author's programs spend them: Fund's seats while a rank is the goal,
 //! the market program's processor once a Promote is open, loads for what the pads sell
-//! (each good at `demand`, a promoted good at `promoted`, neither faster than launch
-//! saturation fades: Promote never offsets it, 191), fuel bought when none is made, the
+//! (each good at `demand`, a promoted good at `promoted`, neither faster than
+//! [`Econ::sell_rate`]), fuel bought when none is made, the
 //! rest on the credit commands the strategy allows, best first, as far as the energy and
 //! what the buildings make of their inputs go.
 //!
 //! **Where each rule is modeled** (this file holds the look's decision: the strategy,
 //! the run's days left, growth, the offer; `under/goal.rs` the goal walk and the critical
 //! path; `under/chains.rs` chain building and its evaluation; `econ.rs` the income):
-//! - a command's pay, energy and boredom a step, Promote and launch saturation: in
+//! - a command's pay, energy and boredom a step, Promote and the sell rate: in
 //!   `econ.rs`, [`Econ::new`] (the earners) and [`Econ::flow_seated`] (how the steps
 //!   are spent);
 //! - Fund's seats and what a rank costs: [`Brain::fund`], [`Brain::fund_seats`];

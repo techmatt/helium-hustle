@@ -6,8 +6,8 @@ place in the chain) and their status. It records the current state
 only. Status: **aligned** (matches the design), **draft** (the beat's trigger and opens are
 in, every mechanic in its simplest form, placeholder numbers and text), **unaligned** (the 042
 scaffolding, not yet aligned with the design doc). The rules are in [rules/](rules/README.md):
-[events.md](rules/events.md) for quests, [attention.md](rules/attention.md) for the
-adversaries, [career.md](rules/career.md) for retirement, [timeline.md](rules/timeline.md) for
+[events.md](rules/events.md) for quests, [speculators.md](rules/speculators.md) and
+[atlas.md](rules/atlas.md) for the adversaries, [career.md](rules/career.md) for retirement, [timeline.md](rules/timeline.md) for
 Acts 2-5. A chain quest's number (`act.k`, the `k`th quest of its act) is derived at load
 (`Content::number_chain`), so a reorder or deletion touches only the chain; numbers are still
 written out in docs, code comments, tests and web/scripts: a renumbering greps each moved
@@ -39,7 +39,7 @@ conditions' and rewards' numbers are content's (`content/events.json`).
 | 1.2 Smelting | `qsmelting` | 1.1 | a Smelter owned | (pads carry Titanium only while it is active; no reward) | draft |
 | 1.3 First shipment | `qfirst_shipment` | 1.2 | one launch carrying titanium | while it is active pads carry Titanium only, and a partial pad launches by hand from its card; done, Advanced Blueprints (Battery, Refinery, Fabricator, Research Lab) goes on sale | aligned |
 | 1.4 Full load | `qfull_load` | 1.3 | one launch carrying a full pad of He-3 | (teaches He-3, the claim's real export); the Launch Pads command | aligned |
-| 1.5 Supply Line | `qtrade` | 1.4 | credits from launches this run (from before the quest's start too) | nothing. Speculators arrive on their own (drawn by credits earned, [attention.md](rules/attention.md)) | draft |
+| 1.5 Supply Line | `qtrade` | 1.4 | credits from launches this run (from before the quest's start too) | nothing. Speculators come on their own (in waves sized by credits earned, [speculators.md](rules/speculators.md)) | draft |
 | 1.6 Friends in High Places | `qa_voice` | 1.5 | rank 5 on any ideology axis this run | on start, Geopolitical Intelligence (Fund, the Ideologies panel) and Programming (research, bought once for the career: the Programs view, the full editor; programs, Add to Program and loadouts are open from day 1) | draft |
 | 1.7 Deep Space Telescope | `qdeep_space_telescope` | 1.6 | the Deep Space Telescope global project (Act 1's capstone, four costs: Matt's numbers) | the run retires at once (`act1_end`); Act 2 on a fresh base: the `swarm_revealed` flag, the calendar (2120 in timeline 1), the Timeline view, Earth Tech, ATLAS | draft |
 | 1.a Big launch | `qbig_launch` (side) | the `speculators_seen` flag (beside 1.5) | one launch's pay past a threshold | permanent: launch pads hold 20% more cargo (`pad_capacity_mult`, 357) | draft |
@@ -52,7 +52,7 @@ research they reveal waits for each run's own firing):
 | the first Research Lab | `research_lab_built` (flag `research_lab`) | each run: the Self-Maintenance and Extraction research (Regolith Processing, Panel Efficiency, Liquid Cooling: opens Run Simulations) |
 | Friends in High Places' start (1.6) | `a_voice_projects` (flag `a_voice`) | the Projects panel and Lunar Cartography |
 | Programming owned | none (its flag) | the Conditional Logic research (opens `if`; 348: never before the Programs view) |
-| speculators' arrival | `speculators_arrive` (flag `speculators_seen`) | the Adversaries panel; each run: the Market Analysis research group (Speculator Analysis softens how much speculators weaken Promote, and opens Speculator Dossier) |
+| the first speculator wave | `speculators_arrive` (flag `speculators_seen`) | the Adversaries panel; each run: the Market Analysis research group (Speculator Analysis makes each Arbitrage Engine remove more speculators, and opens Speculator Dossier) |
 | ATLAS met (Act 2, flag `atlas_met`) | `atlas_arrives` | the Adversaries panel; each run: Threat Forecasting |
 
 **Burnout** is no quest: the first time boredom bites (its phase 2, once a career) the story
@@ -67,16 +67,16 @@ Placeholder choices (049), all for Matt to keep or replace:
 - **Milestones (Matt, Dec 7; 283, replacing the rank-5 major ranks).** 5 / 10 / 15 / 20 per
   axis, one thing each: a rank-5 project, a rank-10 passive, 15 and 20 undesigned. The ranks
   between raise the axis's modifier `m` ([rules/ideology.md](rules/ideology.md), *Milestones*).
-- **Techniques.** Speculators: Arbitrage Engines drain every pool a day, and Promote wins back
-  demand, weaker the more speculators are here (Speculator Analysis softens that; 310 removed
-  Disrupt Speculators). ATLAS (Act 2): appeasement, an Insight price per action;
+- **Techniques.** Speculators: Arbitrage Engines remove some from every market a day (more with
+  Speculator Analysis), Speculator Dossier spaces their waves out, and Promote raises a good's
+  demand level and removes one from its market. ATLAS (Act 2): appeasement, an Insight price per action;
   neutralizing him is Act 3+.
 - **Retirement.** None in Act 1 but its end's. A gap of `career.gap_days`, simulated day by
   day, the same in every act and unseen at Act 1's end (no calendar yet): ideology scores
   decay by a half-life (`ideology.half_life_days`, longer with 2.b) far shorter than the gap, so a run starts with a small share of the last
-  one's scores; the speculators' Attention decays and their count falls with it. Retirement
+  one's scores; ATLAS's cycle runs on. Retirement
   keeps loadouts, bests and firsts, achievements, quests, global projects, ideology and
-  adversaries.
+  ATLAS; the markets and their speculators start fresh.
 - **Mapped onto what existed.** Self-Maintenance is a research category (Daydreaming, the
   renamed Dream Protocols, and Thought Experiments among it; its lesser boredom measure,
   Stress Tolerance, went in 361). Market Awareness is a research item, not a quest.

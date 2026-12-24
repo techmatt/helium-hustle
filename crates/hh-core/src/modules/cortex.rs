@@ -50,8 +50,8 @@ pub const TALENT_KEYS: &[&str] = &[
     "fund_nationalist_concern_add",
     // Days added to an overclock (programs.rs).
     "overclock_days_add",
-    // Attention growth cut a positive Nationalist rank (attention.rs).
-    "attention_cut_per_nationalist_rank",
+    // A speculator wave's size cut a positive Nationalist rank (speculators.rs).
+    "speculator_wave_cut_per_nationalist_rank",
     // Added a positive ideology rank to the multiplier on what is sent and on Focus's points
     // (earth_tech.rs, `active_mult`).
     "active_per_rank_add",
@@ -1349,13 +1349,13 @@ pub fn day(r: &Rules, g: &mut GameState) {
     let credits = bonus(g, "credits_per_day");
     let insight = bonus(g, "insight_per_day_per_rank").mul_int(super::ideology::positive_ranks(r, g));
     if science > Fx::ZERO {
-        super::attention::produce(r, g, "cortex", "science", science);
+        super::income::produce(r, g, "cortex", "science", science);
     }
     if credits > Fx::ZERO {
-        super::attention::produce(r, g, "cortex", "credits", credits);
+        super::income::produce(r, g, "cortex", "credits", credits);
     }
     if insight > Fx::ZERO {
-        super::attention::produce(r, g, "cortex", INSIGHT, insight);
+        super::income::produce(r, g, "cortex", INSIGHT, insight);
     }
 }
 

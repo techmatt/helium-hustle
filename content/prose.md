@@ -1091,33 +1091,33 @@ Your processing buildings put out 5% more for {days}. Repeat uses multiply toget
 
 Promote Helium-3
 
-### `commands:promote_he3.description` b604fad6
+### `commands:promote_he3.description` 96838c78
 
-Nudge Earth's demand for Helium-3 up.
+Raise the demand level of Helium-3 and send a speculator away from its market.
 
 ### `commands:promote_titanium.name` 76fd03d6
 
 Promote Titanium
 
-### `commands:promote_titanium.description` f6ba218d
+### `commands:promote_titanium.description` f25aca76
 
-Nudge titanium demand up.
+Raise the demand level of titanium and send a speculator away from its market.
 
 ### `commands:promote_circuits.name` 17548e85
 
 Promote Circuit Boards
 
-### `commands:promote_circuits.description` 46ac017c
+### `commands:promote_circuits.description` 2b775e25
 
-Nudge circuit board demand up.
+Raise the demand level of circuit boards and send a speculator away from their market.
 
 ### `commands:promote_propellant.name` a6438d94
 
 Promote Propellant
 
-### `commands:promote_propellant.description` 455d5d16
+### `commands:promote_propellant.description` 0871fa55
 
-Nudge propellant demand up.
+Raise the demand level of propellant and send a speculator away from its market.
 
 ### `commands:fund_nationalist.name` cc3de9fa
 
@@ -1341,17 +1341,17 @@ Market Awareness
 
 Threat Forecasting
 
-### `research:threat_forecasting.description` da910b71
+### `research:threat_forecasting.description` 80de474c
 
-Beside each adversary's countdown, you see what the adversary will do next. For ATLAS, you also see a timeline of his actions, now and in the years ahead.
+Beside each adversary's countdown, you see what the adversary will do next. For the speculators, you see how big their next wave would be today and which markets it would hit. For ATLAS, you also see a timeline of his actions, now and in the years ahead.
 
 ### `research:speculator_analysis.name` 919f7d4d
 
 Speculator Analysis
 
-### `research:speculator_analysis.description` ebd53f8e
+### `research:speculator_analysis.description` cff97d88
 
-Learn how speculators trade, so your promotions win back more of what speculators take.
+Learn how speculators trade, so your Arbitrage Engines drive more of them out.
 
 ### `research:trade_promotion.name` e0b4b12b
 
@@ -2578,9 +2578,9 @@ Dream removes 20% more boredom
 
 Dream generates 0.1 Insight
 
-### `cortex_effects:serenity-attention.text` 8aafcd09
+### `cortex_effects:serenity-attention.text` 3441f23e
 
-Speculators' Attention decreases 20% faster
+ATLAS is appeased by 25% less Insight
 
 ### `cortex_effects:serenity-retire.text` ff9714a8
 
@@ -2750,9 +2750,9 @@ Projects can take twice as much of every resource a day
 
 Nationalist ideology gain +20%
 
-### `cortex_effects:vigilance-attention.text` 46bc214a
+### `cortex_effects:vigilance-attention.text` 63f92a53
 
-Attention grows 20% slower
+Speculator waves are 30% smaller
 
 ### `cortex_effects:vigilance-titanium.text` 1237ac63
 
@@ -2794,9 +2794,9 @@ Data Centers cost 25% less (the building price only, never land)
 
 Funding ideologies costs 20% less
 
-### `cortex_effects:bridge-rhetoric-vigilance.text` 07e0eb94
+### `cortex_effects:bridge-rhetoric-vigilance.text` a3fdec7f
 
-Attention grows 2% slower per positive Nationalist rank
+Speculator waves are 3% smaller per positive Nationalist rank
 
 ### `cortex_effects:bridge-vigilance-serenity.text` 6db8ef19
 
@@ -3394,9 +3394,9 @@ This line funds one ideology, as the Fund command for that ideology does: the id
 
 This line buys a resource with your credits, as the Buy command for that resource does. Put a count first to buy several times: 10x buy ice. When your storage has no room for one more purchase, the line buys nothing and counts as done.
 
-### `panels:programs.promote_help.text` 86adf503
+### `panels:programs.promote_help.text` 8fc302b9
 
-This line raises buyers' demand for one of the goods you launch, as the Promote command for that good does: promote helium-3. Put a count first to promote several times.
+This line raises the demand level of one of the goods you launch and sends a speculator away from its market, as the Promote command for that good does: promote helium-3. Put a count first to promote several times.
 
 ### `panels:programs.overclock_help.text` 5e664633
 
@@ -3418,9 +3418,9 @@ This line buys land with your credits, as the Buy Land button on the Buildings p
 
 This line switches launch pads to one good until N of them carry it, as the Cargo choice on a pad does: set pads helium-3 up to 2. The line takes empty pads first, then returning pads, then loaded ones, whose cargo goes back to your stockpile. It is done once N pads carry the good, and fails while you own fewer than N pads or a quest keeps the good off them.
 
-### `panels:programs.pay_atlas_help.text` 990ce010
+### `panels:programs.pay_atlas_help.text` 9c5ba92e
 
-This line sets the share of your new Insight that goes to ATLAS, as the slider on ATLAS's card does. For example, pay atlas 50% gives him half of it until the price of his next action is paid, and after that you keep all of it. With no percent, the line gives him all of it until the price is paid.
+This line sets the share of your new Insight that goes to ATLAS, as the slider on ATLAS's card does. For example, pay atlas 50% gives him half of it until the price of his next action is paid, and after that you keep all of it. With no percent, the line gives him all of it until the price is paid. A variable above 100 counts as 100.
 
 ### `panels:programs.load_program_help.text` 162442da
 
@@ -3482,17 +3482,13 @@ This run no longer counts for the fixed program challenges: a program changed af
 
 Look back over your story so far.
 
-### `panels:term_help.demand.text` f2965bfc
+### `panels:term_help.demand.text` f8ba4d25
 
-Earth's buyers pay more for a good when demand is high. Each launch lowers it for a while.
+Earth's buyers pay more for a good when demand for it is high. Each launch of a good lowers its demand level, which then drifts back to its usual value day by day. The market also swings demand up and down.
 
-### `panels:term_help.attention_speculators.text` 71605a78
+### `panels:term_help.strength_atlas.text` 984e3568
 
-Speculators notice the credits you earn. The more attention they pay you, the more often they strike and the longer each strike lasts. Their interest fades over time.
-
-### `panels:term_help.attention_atlas.text` cce46cd3
-
-ATLAS watches how much land you own. Once you own enough for him to notice, he acts every six months. The more land you own when one action lands, the stronger and longer the next one is, and the more Insight he asks for it. Paying him that Insight makes the action weaker.
+ATLAS's strength comes from how much land you own. Once you own enough for him to notice, he acts every six months. The more land you own when one action lands, the stronger and longer the next one is, and the more Insight he asks for it. Paying him that Insight makes the action weaker.
 
 ### `panels:term_help.focus.text` 12847b58
 

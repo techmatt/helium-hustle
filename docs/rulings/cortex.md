@@ -85,7 +85,7 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
   Nationalists talent, is gone from the rule and the view.
 - **The Proving Grounds talent replaces Low profile (Matt, Dec 23; 481).** In place (the same
   node, place, cost and lines), unnamed: each Proving Grounds makes 0.5 more Earth Tech a day,
-  energy unchanged. No talent clears Attention at a retirement.
+  energy unchanged.
 - **No "Locked: needs" on a talent (Matt, Dec 23; 481).** A locked talent's or bridge's tooltip
   says nothing about being locked, planner mode too: players know how talent trees work, and the
   hover highlights the connections. Other screens' "Locked: requires X" lines stay.

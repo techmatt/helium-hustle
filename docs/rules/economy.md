@@ -3,7 +3,7 @@
 Resources, storage caps, buildings (buy, sell, set active), land, the daily building
 production and the end-of-day clamp. In [the day](day.md), demand is set first;
 then upkeep-free buildings produce, programs run, and the buildings that take upkeep resolve
-on what is left; the clamp runs late in the day, after shipments and bursts. Prices and amounts are `Fx`; counts
+on what is left; the clamp runs late in the day, after shipments and any speculator wave. Prices and amounts are `Fx`; counts
 (owned, active, land bought) are integers.
 
 ## Rules
@@ -27,7 +27,7 @@ returns, quest, event and timeline grants. Energy and boredom keep a hard cap
 (`economy::hard_capped`; energy, Matt's message 8643).
 
 **Working copies.** A building's effects (`grant`, `store`, a Launch Pad's pad,
-`speculator_decay`) come from its *working* copies: the active ones whose upkeep the last
+`remove_speculators`) come from its *working* copies: the active ones whose upkeep the last
 building pass paid. A type run at `frac` in the partial pass leaves `active −
 floor(active × frac)` copies unpaid until a later day's pass pays them, so a Data Center short
 of energy costs its processor from the next day (production is scaled by `frac` the same day).
@@ -144,7 +144,7 @@ bar, Recent Activity, Stats, Retirement, the run summary) is the calendar's inst
 
 `content/resources.json`: each resource's `cap` (null for none). `content/buildings.json`:
 `category`, `ideology`, `requires`, `land`, `cost`, `cost_scaling`, `max_count`, `min_count` (the sell floor), `produces`,
-`upkeep`, `effects` (`grant`, `store`, `store_as` resolved at load, buildings.md; `speculator_decay` for demand.md) and
+`upkeep`, `effects` (`grant`, `store`, `store_as` resolved at load, buildings.md; `remove_speculators` for speculators.md) and
 `output_modifiers`, and a `description` no rule reads: empty (the card shows no line) except
 for flavor no stat or effect line carries (now only the Mass Driver's;
 docs/rulings/ui-cards.md, *Building lines*). A run opens with only the Solar Panel and Data Center buildable: the
@@ -173,10 +173,9 @@ Six resource ids are fixed in code (`economy.rs` constants), named by content ro
   project's completion, `requires: {"type": "project"}`, so it follows the project's scope
   ([projects.md](projects.md)): Earth Grid Expansion's since 283. Handoffs say it produces energy; the data
   has no production (it enables Buy Power, commands.md). The engine takes the data.
-- Conflict: Arbitrage Engine's `spec_decay`: see [demand.md](demand.md#port-notes).
 - Changed: the data's Arbitrage Engine requires research `market_analysis` (not a research id);
   the engine requires research Market Awareness (Matt, 2026-11-26), so it isn't buildable the
-  moment speculators arrive.
+  moment the first speculator wave lands.
 - Candidate: starting buildings take no land and selling one refunds none; they still count
   toward the price (the second Solar Panel costs 30 credits, as in Godot's opening).
 - Candidate: a new Data Center's processor starts unassigned; losing processors unassigns

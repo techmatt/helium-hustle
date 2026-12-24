@@ -50,26 +50,26 @@ is checked, so propellant or energy can run out partway through (a pad left keep
    launch too).
 2. Pays `base_values[good] × demand × cargo × shipment_credit_mult` credits, × `act2_pay_mult`
    from Act 2 (310: launches Act 2's main income; Act 1 pays base values), at the good's
-   demand for today (set earlier in the day) × completed projects' `demand_mult` for the
+   demand now × completed projects' `demand_mult` for the
    good (the Fusion Accord's Helium-3 ×1.5, past the demand ceiling; `demand_at_launch`),
    times the credit factor every credit takes (the timeline's credit record and
-   `credit_income_mult`, Fringe Dividends' among them; [attention.md](attention.md)). Each
+   `credit_income_mult`, Fringe Dividends' among them; `income::credit_factor`). Each
    mark below reads those credits paid (297).
 3. Counts a shipment for the run, raises the run's best launch (the most credits one launch
    paid, which the `launch_credits` condition reads, [events.md](events.md)), adds the pay
    to the run's `trade_credits` (every launch's pay this run, which the `trade_credits`
    condition reads) and raises the good's
    best cargo (the most of it one launch carried this run, `best_cargo`, which the
-   `launch_cargo` and `launch_full` conditions read; the pay, as credits earned, raises the
-   speculators' Attention, [attention.md](attention.md)), empties the pad and sets it returning for `launch_cooldown` days (it keeps its good).
+   `launch_cargo` and `launch_full` conditions read; the pay, as credits earned, counts toward
+   the speculators' next waves, [speculators.md](speculators.md)), empties the pad and sets it returning for `launch_cooldown` days (it keeps its good).
    While a timeline runs (and Sandbox is off) it also adds the launch to the timeline's launches, weighted by how
    full the pad was (cargo over a full pad's, at most 1): shipments raise shipyard output
    (270, [production.md](production.md)). While the active quest is a `quest_launches` one
    (Feed the Yards), the same weight goes to the timeline's quest launches too (363,
    [events-conditions.md](events-conditions.md)).
-4. Raises the good's launch saturation and adds the pay to its burst-target revenue
-   ([demand.md](demand.md)). Demand moves at the next day's update, so every launch of a good
-   in one day pays the same demand.
+4. Lowers the good's demand level ([demand.md](demand.md)) and adds the pay to its launch pay
+   since the last wave, which splits the next one ([speculators.md](speculators.md)). Demand moves
+   at once, so each launch of a good on one day pays less than the one before.
 5. Checks the achievements: this launch's pay and demand, then every other condition
    (cargo shipped today, shipments this run; [achievements.md](achievements.md)).
 

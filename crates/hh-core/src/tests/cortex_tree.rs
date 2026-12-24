@@ -266,7 +266,7 @@ fn a_line_opens_the_talent_at_either_end() {
         v.nodes.iter().find(|n| n.id == id).map(|n| (n.state, n.near.to_vec())).unwrap()
     };
     let (st, near) = state(&g, "serenity-attention");
-    assert_eq!(st, cortex::NodeState::Buyable, "Retirement opens Attention");
+    assert_eq!(st, cortex::NodeState::Buyable, "Retirement opens it");
     assert_eq!(near, ["serenity-calm", "serenity-humanist", "bridge-serenity-logistics", "serenity-retire"]);
     // On inward, down to an entrance's neighbor.
     for n in ["serenity-attention", "serenity-calm"] {
@@ -283,7 +283,7 @@ fn a_line_opens_the_talent_at_either_end() {
     for n in path {
         remove(&r, &mut g, n).unwrap();
     }
-    assert!(remove(&r, &mut g, "serenity-cap").is_err(), "Calm and Attention can't hold each other up");
+    assert!(remove(&r, &mut g, "serenity-cap").is_err(), "Calm and its neighbor can't hold each other up");
 
     // The same in a plan, and a saved setup reads as one in its order.
     let step = |p: &CortexSetup, node: &str| {

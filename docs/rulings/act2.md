@@ -12,7 +12,7 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
 - **Calendar (Matt, 2026-12-02; 216).** 365 days a year; a day is still a tick. A retirement
   costs 8 years (Matt, 2026-12-14; 358: was 5, his placeholder); Serenity's talent cuts 1 year,
   Fringe ×0.6 and achievement row 2 ×0.9 stay. Per-retirement fading stays as at 5 years:
-  ideology's half-life and the speculators' Attention decay run 1.6× slower in
+  ideology's half-life runs 1.6× slower in
   the gap (ATLAS runs by the calendar: Matt, Dec 23; 477). Act 1 always spans 2100 to 2120 and
   is one run (Matt, 2026-12-07; 288): the calendar is hidden in it, and the retirement at its
   end moves no calendar. Act 2's start sets the date to 2120 on Act 2's first run's first
@@ -27,7 +27,7 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   enables them for Matt's debugging ([game.md](game.md), *Speed*).
 - **Fall and temporal reset (Matt, 2026-12-02; 216).** When Earth falls the mind is sent back.
   The temporal reset wipes what the design doc's reset table says: everything a retirement
-  wipes, plus the calendar, ideology, adversaries' Attention, Earth Tech and persistent
+  wipes, plus the calendar, ideology, ATLAS's cycle, Earth Tech and persistent
   projects. Funding never survives. **Research goes back to its starting state** (Matt,
   2026-12-03; 219): the career forgets every item bought, kept (career-flag) items and their
   unlocks included, but for the permanent unlocks a ruling makes career-long: the three program

@@ -81,7 +81,7 @@ completed earlier in the same check can fire that same day.
 | Unlock | Effect |
 |---|---|
 | `enable_building` | the building may be bought this run. A building named by any event's `enable_building` is locked until one enables it ([economy.md](economy.md)). |
-| `enable_nav_panel` | the panel is shown this run. Two gate a rule: `retirement` (the Retire action, [career.md](career.md)) and `research` (buying research, [research.md](research.md)); others (`adversaries` once speculators first arrive, `projects` from Friends in High Places' start, `ideologies`, ...) are display, and the view shows such a tile at once when its event would fire at the tick's end (`events::pending_panels`: a purchase while paused). |
+| `enable_nav_panel` | the panel is shown this run. Two gate a rule: `retirement` (the Retire action, [career.md](career.md)) and `research` (buying research, [research.md](research.md)); others (`adversaries` once the first speculator wave lands, `projects` from Friends in High Places' start, `ideologies`, ...) are display, and the view shows such a tile at once when its event would fire at the tick's end (`events::pending_panels`: a purchase while paused). |
 | `enable_project` | a project whose unlock is `project_enabled` may be funded this run ([projects.md](projects.md)) |
 | `set_flag` | sets a career flag |
 | `grant` (`resource`, `amount`) | adds the amount to this run's stock; re-applied at each run start (below), a starting bonus from then on |
@@ -151,8 +151,8 @@ Triggers, conditions and unlocks are content (`content/events.json`).
   (`research_lab_built`; `act2_opened`, setting `act2` once a calendar runs, so never on Act
   1's last day, as the calendar starts after the events' check; `first_retirement`, which
   Act 1's end fires at once, as it fires every one-off event then holding, 297;
-  `a_voice_projects`: Projects with Lunar Cartography); the Speculators and ATLAS
-  arrivals (the first sets `speculators_seen`; ATLAS's, silent, opens the Adversaries panel once
+  `a_voice_projects`: Projects with Lunar Cartography); the first meetings with
+  the speculators (their first wave of the run; it sets `speculators_seen`) and ATLAS (his, silent, opens the Adversaries panel once
   he is met); Burnout (`boredom_bites`: boredom phase 2, `once`, setting the `burnout` flag
   that starts boredom, [boredom.md](boredom.md)); Political Currents; propellant discovery (`once`,
   401: Propellant Synthesis's `event_seen`, [research-rows.md](research-rows.md));

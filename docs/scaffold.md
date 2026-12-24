@@ -27,6 +27,7 @@ One tick is one day; a year is `modules.economy.params.days_per_year` days. Noth
 | Longest run | `career.best_run_days` | max with `L` at each retirement but Act 1's end; kept through falls (371) | 0 | built |
 | Timeline day `t` (calendar) | `saga.timeline.day` | +1 a tick, and +`G` at each retirement (at most to `A` − 1) | `t0` = 0 | draft |
 | Arrival day `A` | `saga.timeline.arrival` | set at the timeline's start; a repel moves it | set anew | draft |
+| Days to the next speculator wave | `run.waves.left` | −1 a tick; at 0 and at each retirement, back to the interval (`modules.speculators.params.wave_days` × its modifier) | full | built |
 
 - **Act 1 is one run** (288): no boredom cap (so no clamp from above, no forced retirement,
   and `L` unbounded by boredom), no escalation (`e^Y` is 1) and no chosen retirement. The run
@@ -36,11 +37,16 @@ One tick is one day; a year is `modules.economy.params.days_per_year` days. Noth
 - **A run** (from Act 2) starts at day 0 and ends at a retirement: forced on the day boredom
   reaches its cap, or chosen (legal once the game's first retirement, Act 1's end, has
   happened). **Built.**
+- **Speculator waves in a run:** `floor(L / interval)`, less those too small to land. A wave's size
+  at steady income climbs in step with the run's day until day `credit_days`, then holds, so a run
+  shorter than that never meets a full-size wave. Crowds and demand levels restart with the run.
+  Their steady sizes: [rules/speculators.md](rules/speculators.md) and
+  [rules/demand.md](rules/demand.md), *Closed forms*. **Built.**
 - **A retirement** takes no ticks: the next run starts in the same tick. What it costs is the
   **gap**, `G = ⌊(C.gap_days − days_per_year·⌊c⌋) × m⌋` (`c` the Cortex's
   `retirement_years_cut`, `G` ≥ 0; `m` the `gap_days_mult` modifier, from Earth Tech and an
-  achievement row): ideology scores and the speculators' Attention decay through `G` days
-  (`career::gap`, at the gap's own slower decay), and `G` is added to the timeline day
+  achievement row): ideology scores decay through `G` days
+  (`career::gap`), and `G` is added to the timeline day
   (`timeline::on_retire`). So **the gap of Act 1's end is only a decay interval (no timeline
   exists yet), and every later gap spends calendar time**. No boredom or run day passes in
   it; Earth Tech's tracks gain `G` days of Earth's own research, split by the ticks, Focus

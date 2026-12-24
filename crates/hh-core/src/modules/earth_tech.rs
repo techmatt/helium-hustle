@@ -340,7 +340,7 @@ pub fn funnel_share(g: &GameState) -> Fx {
     Fx::ONE.mul_ratio(i64::from(g.saga.earth_tech.funnel), 100)
 }
 
-/// Science income `v` from `source` passes here (`attention::produce`): while Earth
+/// Science income `v` from `source` passes here (`income::produce`): while Earth
 /// Tech runs, the funnel's share of it goes to Earth Tech instead, 1:1; the rest, returned,
 /// is the player's. The share takes science's debug boost, as the science it replaces would.
 /// Science's own flows show the share too (392: at 100% a Research Lab read "Nothing
@@ -739,7 +739,7 @@ pub fn scout_science(r: &Rules, g: &mut GameState) {
     let alive = g.saga.timeline.as_ref().map_or(0, |t| t.swarm.scouts.len());
     if per > Fx::ZERO && alive > 0 {
         let v = per.mul_int(alive as i64);
-        super::attention::produce(r, g, SCOUT_STUDY, super::economy::SCIENCE, v);
+        super::income::produce(r, g, SCOUT_STUDY, super::economy::SCIENCE, v);
     }
 }
 

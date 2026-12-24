@@ -68,12 +68,13 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
   target's and a reserve buy science, which goes to Earth too. (`telescope=6`, off: the
   Telescope's rebuild weighed as a ship.)
 - **Plays the speculators' counters** (Act 2, Promote lines in Act 1 too once Trade
-  Promotion is had; `engines`, `promote`; not casual): once a market's pool has shown and a good ships,
+  Promotion is had; `engines`, `promote`; not casual): once a wave has landed this run and a good ships,
   their research first (the `focus`: Market Awareness, Trade Promotion, Speculator Analysis,
   bought again each run); an Arbitrage Engine, under any aim, while it pays back within
-  `payback` days: the run's launch credits a day per good shipped × the demand `engine_days`
-  of its drain would give back on that good's pool, over the good's demand, less its upkeep's
-  energy; a Promote line per good shipped in the main program, after the launch.
+  `payback` days: the run's launch credits a day per good shipped × how much more of its demand
+  the good would keep without the speculators the engine removes in `engine_days`, less its
+  upkeep's energy; a Promote line per good shipped in the main program, after the launch, one
+  Promote for each pad carrying it.
 - **Appeases ATLAS**: once the share of new Insight he gets can be set,
   it sets it at each look to `appease`% (0 to 100; 100 unless a knob says otherwise).
 - **Idles a glutted maker:** one eating a material into goods all at their cap, with

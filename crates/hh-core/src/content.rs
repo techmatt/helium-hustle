@@ -60,9 +60,11 @@ pub const MODIFIER_KEYS: &[&str] = &[
     "power_plant_output_mult",
     "building_upkeep_mult",
     "promote_effectiveness_mult",
-    "speculator_burst_interval_mult",
-    // 310: Speculator Analysis softens how much the speculators here weaken Promote.
-    "promote_weakening_mult",
+    // 483: days between the speculators' waves, a wave's size and what an Arbitrage Engine
+    // removes.
+    "speculator_wave_interval_mult",
+    "speculator_wave_mult",
+    "engine_removal_mult",
     "land_cost_mult",
     "storage_cap_mult",
     "shipment_credit_mult",
@@ -96,8 +98,8 @@ pub const MODIFIER_KEYS: &[&str] = &[
     "cloud_compute_credit_mult",
     // 373: the Rhetoric fork's Cloud Compute arm, Sell Cloud Compute's boredom.
     "cloud_compute_boredom_mult",
-    "attention_decay_mult",
-    "attention_growth_mult",
+    // 483: the Insight ATLAS asks for an action, as it is announced.
+    "atlas_price_mult",
     "society_gain_mult",
     "industry_gain_mult",
     "fringe_gain_mult",
@@ -117,7 +119,6 @@ pub const MODIFIER_KEYS: &[&str] = &[
     "research_cost_mult",
     "research_repeat_cost_mult",
     "ideology_gap_decay_mult",
-    "promote_lift_mult",
     "earth_concern_growth_mult",
     "gap_concern_growth_mult",
     "intel_growth_mult",
@@ -219,8 +220,8 @@ pub enum BuildingEffect {
     /// building's amount (269: the Lava-Tube Vault, 2.5 Storage Depots' worth). Resolved at load
     /// into plain `store` effects (`Content::resolve_stores`), so no rule sees this one.
     StoreAs { building: String, times: Fx },
-    /// Each working one speeds speculator decay (demand config).
-    SpeculatorDecay,
+    /// Each working one removes speculators from every market a day (speculators.md).
+    RemoveSpeculators,
     /// Each working one adds `amount` to every Dream's relief, before its factors (271: the
     /// Meditation Garden, `dream::relief`).
     DreamRelief { amount: Fx },
@@ -406,7 +407,7 @@ pub enum ResearchEffect {
     /// Markets show exact demand (not a tier).
     RevealDemand,
     /// (306, Threat Forecasting) Each met adversary's next action shows beside its countdown
-    /// (the speculators' leading good; ATLAS's next action and his timeline), and programs'
+    /// (the speculators' next wave and its split; ATLAS's next action and his timeline), and programs'
     /// forecast readings answer.
     RevealForecast,
     /// Buying it sets a career flag that retirements and a timeline's end keep
@@ -651,7 +652,8 @@ pub enum Condition {
     Retirements {
         count: u32,
     },
-    /// The adversary is present now (at least one of its entities here, attention.md).
+    /// The adversary has shown itself (`adversaries::present`): a speculator wave has landed this
+    /// run, or ATLAS has been met.
     AdversaryPresent {
         adversary: String,
     },
@@ -1000,8 +1002,8 @@ pub enum ProjectReward {
         good: String,
         value: Fx,
     },
-    /// Every market's promote term rises by `amount` a day while completed, as a small
-    /// Promote would (271: the Broadcast Tower, `demand::update`).
+    /// Every market's demand level rises by `amount` a day while completed, up to 1 (271: the
+    /// Broadcast Tower, `demand::update`).
     DemandNudge {
         amount: Fx,
     },

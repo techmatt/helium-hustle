@@ -102,10 +102,9 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
 - **Retirement gap (2026-11-21).** Retirement opens a gap (placeholder length) simulated
   day by day, unseen at Act 1's end (no calendar yet), in which only slow systems run: ideology decays
   proportionally toward zero (one half-life for all three axes, placeholder
-  `ideology.half_life_days`),
-  the speculators' Attention by its daily fraction, their count falling to what it holds. Retirement wipes buildings, resources, research
-  and active programs; it keeps loadouts (which exist from the start and are always kept), bests
-  and firsts, achievements, storyline progress, global projects, ideology and adversaries.
+  `ideology.half_life_days`) and ATLAS's cycle goes on. Retirement wipes buildings, resources, research,
+  active programs and the markets with their speculators (Matt, Dec 23; 483); it keeps loadouts (which exist from the start and are always kept), bests
+  and firsts, achievements, storyline progress, global projects, ideology and ATLAS.
   Every retirement, in any act, simulates this same gap (2026-11-24): one parameter
   (`career.gap_days`), which from Act 2 on also moves the calendar; no year counter or
   calendar in Act 1. *(default, 232, overriding this for one case)* From the swarm's arrival

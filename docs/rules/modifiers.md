@@ -14,9 +14,9 @@ its keys while on (which and how much: [../tables/ideology.md](../tables/ideolog
 | `fabricator_output_mult` | Precision Lithography (research), Cortex (449: Cold Fabrication) | Fabricator output |
 | `power_plant_output_mult` | Grid Recalibration (research, from Earth Tech) | Solar Panel, Fuel Cell Array and Fusion Plant output |
 | `building_upkeep_mult` | Earth Tech (the Industry Axiom's add-on) | every building's upkeep |
-| `promote_effectiveness_mult` | Market Cornering (global), Earth Tech (the Broadcast Tower's add-on) | Promote's demand effect |
-| `speculator_burst_interval_mult` | Speculator Dossier (global) | days between speculator bursts |
-| `promote_weakening_mult` | Speculator Analysis (research, 310) | how much each speculator here weakens Promote ([demand.md](demand.md)) |
+| `promote_effectiveness_mult` | Market Cornering (global), Earth Tech (the Broadcast Tower's add-on), Cortex | the share of its gap to 1 a demand level closes with each Promote ([demand.md](demand.md)) |
+| `speculator_wave_interval_mult` | Speculator Dossier (global) | days between speculator waves ([speculators.md](speculators.md)) |
+| `engine_removal_mult` | Speculator Analysis (research) | speculators each Arbitrage Engine removes a day |
 | `land_cost_mult` | Lunar Cartography (global, from Friends in High Places) | land price |
 | `storage_cap_mult` | Cortex | every cap but energy's (and boredom's) |
 | `shipment_credit_mult` | Cortex, Rapid Cycling (research, from Earth Tech) | shipment payouts |
@@ -84,13 +84,14 @@ modifier key among them also takes the sources in the table above.
 | `storage_cap_mult` | every cap but Energy's and boredom's ([economy.md](economy.md)) |
 | `pad_capacity_mult` | a pad's cargo when full (`shipments::pad_capacity`) |
 | `shipment_credit_mult`, `credit_income_mult` | launch pay; every credit the rules pay |
-| `promote_lift_mult` | how far Promote lifts demand (`promote_lift`) |
+| `promote_effectiveness_mult` | the share of its gap to 1 a demand level closes with each Promote ([demand.md](demand.md)) |
 | `project_titanium_mult`, `project_science_mult` | what a unit contributes to a project: its titanium or science cost ÷ the key |
 | `research_cost_mult`, `research_repeat_cost_mult` | every research cost; the latter for an item bought in an ended timeline (`Saga.researched_before`) |
 | `overclock_days_add` | days an overclock lasts |
 | `retirement_years_cut` | whole years off the retirement's `gap_days` (`career::gap_len`) |
-| `attention_decay_mult`, `attention_growth_mult` | the speculators' Attention's daily fade share; every Attention gain and ATLAS's strength |
-| `attention_cut_per_nationalist_rank` | every Attention gain and ATLAS's strength × (1 − it × the positive Nationalist rank) |
+| `speculator_wave_mult` | a speculator wave's size (`speculators::wave_mult`) |
+| `speculator_wave_cut_per_nationalist_rank` | a wave's size again × (1 − it × the positive Nationalist rank), never below 0 |
+| `atlas_price_mult` | the Insight ATLAS asks for an action, as it is announced ([atlas.md](atlas.md), *Announced*) |
 | `earth_concern_growth_mult`, `gap_concern_growth_mult` | the alert level a day; on a retirement's days too ([scouts.md](scouts.md)) |
 | `intel_growth_mult` | intel a scout adds a day |
 | `society_gain_mult`, `industry_gain_mult`, `fringe_gain_mult`, `space_gain_mult` | every point that track gains ([earth_tech.md](earth_tech.md)) |

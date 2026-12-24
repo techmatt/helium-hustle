@@ -263,15 +263,16 @@ export type Reading =
         | 'year'
         | 'years_to_arrival'
         | 'alert_level'
-        | 'speculators'
         | 'atlas_ask';
     }
+  /** (483) The speculators on a good's market. */
+  | { kind: 'speculators'; good: string }
   /** Days to an adversary's next action (306). */
   | { kind: 'countdown'; adversary: 'speculators' | 'atlas' }
   /** ATLAS's next action is this one (306, Threat Forecasting). */
   | { kind: 'atlas_next'; action: string }
-  /** The good leading the speculators' burst draw is this one (306, Threat Forecasting). */
-  | { kind: 'burst_target'; good: string }
+  /** (483) This good would get the most of the next speculator wave (Threat Forecasting). */
+  | { kind: 'wave_target'; good: string }
   /** (472) Yes or no: a research item held this run or kept for good; a project completed in its
    * scope. Its clause is `eq` 1 (it is) or `eq` 0 (it isn't) and nothing else. */
   | { kind: 'researched'; research: string }
@@ -637,9 +638,22 @@ export interface PadView {
 export interface MarketView {
   good: string;
   name: string;
+  /** Null before Market Awareness, as `parts` is. */
   demand: Fx | null;
   tier: string;
+  /** The speculators on it, once a wave has landed this run (null before). */
   speculators: Fx | null;
+  parts: DemandParts | null;
+}
+
+/** (483) What makes a market's demand: level × swing × `kept`, the share its speculators leave
+ * (1 with none); demand never leaves `min` and `max`. */
+export interface DemandParts {
+  level: Fx;
+  swing: Fx;
+  kept: Fx;
+  min: Fx;
+  max: Fx;
 }
 
 /** A project's discount on a research price: the project's name and the price's multiplier. */
@@ -1543,13 +1557,53 @@ export interface SagaView {
   chart_now: ChartSample | null;
 }
 
+/** The speculators (hh-core `view::SpeculatorsView`, 483). */
+export interface SpeculatorsView {
+  /** A wave has landed this run. */
+  landed: boolean;
+  /** Days until the next wave, and from one to the next. */
+  countdown: number;
+  every: number;
+  /** Each tradeable good's speculators and the share of its demand they take, in the markets' order. */
+  markets: CrowdView[];
+  /** The share of each market's speculators that leaves a day, and how many the working Arbitrage
+   * Engines remove from each. */
+  leave: Fx;
+  removed: Fx;
+  /** The next wave as it stands today, with Threat Forecasting this run. */
+  forecast: WaveView | null;
+}
+
+export interface CrowdView {
+  good: string;
+  speculators: Fx;
+  /** Share of what the good would pay that they take, after demand's floor and ceiling. */
+  taken: Fx;
+}
+
+/** (483) The next wave as it would land today. */
+export interface WaveView {
+  size: Fx;
+  /** Big enough to land (at least `min`). */
+  lands: boolean;
+  min: number;
+  /** The credits that size it, over how many days they were earned, and how many bring one speculator. */
+  credits: Fx;
+  credit_days: number;
+  per_speculator: Fx;
+  /** What the talents leave of it (1: all). */
+  mult: Fx;
+  /** How many go to each good, in the markets' order. */
+  split: { good: string; speculators: Fx }[];
+}
+
 /** ATLAS's next action (306). */
 export type AtlasAction = 'land_rush' | 'grid_disruption' | 'lunar_fracking';
 
 /** ATLAS (hh-core `view::AtlasView`, 306, 477). */
 export interface AtlasView {
   /** His strength at the land owned now, a percent (0 until he has noticed the player). */
-  attention: Fx;
+  strength: Fx;
   /** (307) He has noticed the player this timeline; the land owned at which he does, the land
    * where his strength starts and where it is full, and the land owned now. */
   noticed: boolean;
@@ -1685,24 +1739,8 @@ export interface View {
   project_done: ProjectDoneView[];
   /** The achievements grid (282). */
   achievements: AchievementsView;
-  /** Each entity adversary (docs/rules/attention.md; the speculators): its count of entities, its Attention, the mark
-   * the next entity needs, today's arrival and drift odds; `building`: the count is above 0 or one may arrive; `seen`:
-   * it has arrived at some point in the career. `countdown`: days to its next action (306, the burst); `forecast`:
-   * with Threat Forecasting, the good leading the burst draw so far (null without shipments since the last burst). */
-  adversaries: {
-    id: string;
-    count: number;
-    attention: Fx;
-    next_mark: Fx;
-    arrival_odds: Fx;
-    drift_odds: Fx;
-    present: boolean;
-    building: boolean;
-    seen: boolean;
-    countdown: number;
-    forecasting: boolean;
-    forecast: string | null;
-  }[];
+  /** The speculators (483), once a wave has landed in the career (null before). */
+  speculators: SpeculatorsView | null;
   /** ATLAS, Act 2's rival AI (306), once met in the career (null before). */
   atlas: AtlasView | null;
   /** Live overclocks, each named by its command (297). */

@@ -38,7 +38,7 @@ impl Content {
             }
             Condition::IdeologyRank { axis, .. } => AXES.contains(&axis.as_str()),
             Condition::AdversaryPresent { adversary } => {
-                crate::modules::attention::ADVERSARIES.contains(&adversary.as_str())
+                crate::modules::adversaries::ADVERSARIES.contains(&adversary.as_str())
             }
             Condition::QuestActive { quest } => self.event(quest).is_some_and(|e| e.is_chain()),
             Condition::WaveWon { wave } => {

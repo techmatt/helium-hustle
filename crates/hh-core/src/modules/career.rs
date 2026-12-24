@@ -325,6 +325,7 @@ pub fn new_run(r: &Rules, g: &mut GameState) {
     // 328: every run starts its variables from their initial values.
     super::programs::variables::start_run(g);
     super::demand::init(r, g);
+    super::speculators::init(r, g);
     g.run.boredom_phase = super::boredom::phase(r, 0);
     super::timeline::run_start(r, g);
     super::cortex::run_start(g);
@@ -452,13 +453,11 @@ fn unseen_warnings(g: &GameState) -> Vec<String> {
 /// The retirement gap (draft): `gap_days` days (the result of playing them one by
 /// one, taken faster: below), in which
 /// only the slow systems run: every carried ideology score decays
-/// proportionally toward zero (one half-life for all three axes), the speculators'
-/// Attention decays and their count drops to what it still holds, and ATLAS's cycle
-/// runs on (`attention::gap_days`). Unseen in Act 1 (no calendar).
+/// proportionally toward zero (one half-life for all three axes) and ATLAS's cycle
+/// runs on (`atlas::gap_days`). Unseen in Act 1 (no calendar).
 ///
-/// The scores and Attention decay apart (neither reads the other), so each runs
-/// its own days; and a day is a function of the value alone, so once one leaves it
-/// as it was, so would every later one: the loop stops there. The same numbers as
+/// A day is a function of the score alone, so once one leaves it as it was, so would
+/// every later one: the loop stops there. The same numbers as
 /// day by day, much faster: the view previews a retirement on every look.
 fn gap(r: &Rules, g: &mut GameState) {
     // From the swarm's arrival a retirement (only a forced one) brings the AI back online
@@ -477,7 +476,7 @@ fn gap(r: &Rules, g: &mut GameState) {
     // The days the calendar moves (`timeline::on_retire`, after this): none past the arrival's eve.
     let today = g.saga.timeline.as_ref().map_or(0, |t| t.day);
     let calendar = super::timeline::gap_end(r, g).map_or(0, |end| (end - today).min(days));
-    super::attention::gap_days(r, g, days, calendar);
+    super::atlas::gap_days(r, g, calendar);
     g.career.gap_days += days;
 }
 

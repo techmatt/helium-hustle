@@ -342,7 +342,7 @@ pub fn resource_factor(r: &Rules, g: &GameState, resource: &str) -> Fx {
 /// [`resource_factor`] through a state's remembered modifiers.
 fn resource_factor_in(m: &mut Memo, resource: &str) -> Fx {
     let Some(res) = content().resource(resource) else { return Fx::ONE };
-    let atlas = super::attention::atlas::output_factor(m.g, resource);
+    let atlas = super::atlas::output_factor(m.g, resource);
     res.output_modifiers.iter().fold(atlas, |f, k| f * m.get(k))
 }
 
@@ -481,7 +481,7 @@ pub fn resolve(r: &Rules, g: &mut GameState, free_energy: Fx) {
     }
     let paid_energy = resolve_stage(r, g, false);
     // 377: Grid disruption drains every energy source's output, the paid ones' too.
-    super::attention::atlas::drain(g, paid_energy);
+    super::atlas::drain(g, paid_energy);
     let energy_made = free_energy + paid_energy;
     // Effects follow the copies paid for (processors, pads, caps, decay): from
     // the next day on, as the effects are read after this pass.
@@ -555,7 +555,7 @@ fn resolve_stage(r: &Rules, g: &mut GameState, free: bool) -> Fx {
                     g.consume(src, res, v);
                 }
                 for &(res, v) in &prod {
-                    super::attention::produce(r, g, src, res, v);
+                    super::income::produce(r, g, src, res, v);
                     if res == ENERGY {
                         energy_made += v;
                     }
@@ -594,7 +594,7 @@ fn resolve_stage(r: &Rules, g: &mut GameState, free: bool) -> Fx {
             g.consume(src, res, v * frac);
         }
         for &(res, v) in &prod {
-            super::attention::produce(r, g, src, res, v * frac);
+            super::income::produce(r, g, src, res, v * frac);
             if res == ENERGY {
                 energy_made += v * frac;
             }
@@ -701,7 +701,7 @@ fn sell_excess(r: &Rules, g: &mut GameState, keeps: impl Fn(&str) -> Option<Fx>)
         let keep = keeps(resource).unwrap_or_else(|| kept(r, g, resource));
         let over = g.amount(resource) - keep;
         if over > Fx::ZERO {
-            super::attention::produce(r, g, &format!("project:{project}"), CREDITS, over * price);
+            super::income::produce(r, g, &format!("project:{project}"), CREDITS, over * price);
             sold = true;
         }
     }
