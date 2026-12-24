@@ -48,12 +48,11 @@
       "params": {
         "wave_days": 90,
         "credit_days": 730,
-        "credits_per_speculator": "300",
+        "credits_per_speculator": "600",
         "wave_min": 5,
         "wave_pay_share": "0.6",
         "daily_leave": "0.01",
-        "engine_removal": "2",
-        "promote_removal": "1",
+        "engine_removal": "0.5",
         "crowd_half": "100"
       }
     },

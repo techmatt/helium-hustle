@@ -1570,6 +1570,8 @@ export interface SpeculatorsView {
    * Engines remove from each. */
   leave: Fx;
   removed: Fx;
+  /** How many each Promote removes from its good (0 without the talent). */
+  promote_removed: Fx;
   /** The next wave as it stands today, with Threat Forecasting this run. */
   forecast: WaveView | null;
 }

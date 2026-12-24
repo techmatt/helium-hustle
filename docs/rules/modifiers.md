@@ -14,7 +14,7 @@ its keys while on (which and how much: [../tables/ideology.md](../tables/ideolog
 | `fabricator_output_mult` | Precision Lithography (research), Cortex (449: Cold Fabrication) | Fabricator output |
 | `power_plant_output_mult` | Grid Recalibration (research, from Earth Tech) | Solar Panel, Fuel Cell Array and Fusion Plant output |
 | `building_upkeep_mult` | Earth Tech (the Industry Axiom's add-on) | every building's upkeep |
-| `promote_effectiveness_mult` | Market Cornering (global), Earth Tech (the Broadcast Tower's add-on), Cortex | the share of its gap to 1 a demand level closes with each Promote ([demand.md](demand.md)) |
+| `promote_effectiveness_mult` | Market Cornering (global), Earth Tech (the Broadcast Tower's add-on) | the share of its gap to 1 a demand level closes with each Promote ([demand.md](demand.md)) |
 | `speculator_wave_interval_mult` | Speculator Dossier (global) | days between speculator waves ([speculators.md](speculators.md)) |
 | `engine_removal_mult` | Speculator Analysis (research) | speculators each Arbitrage Engine removes a day |
 | `land_cost_mult` | Lunar Cartography (global, from Friends in High Places) | land price |
@@ -84,7 +84,7 @@ modifier key among them also takes the sources in the table above.
 | `storage_cap_mult` | every cap but Energy's and boredom's ([economy.md](economy.md)) |
 | `pad_capacity_mult` | a pad's cargo when full (`shipments::pad_capacity`) |
 | `shipment_credit_mult`, `credit_income_mult` | launch pay; every credit the rules pay |
-| `promote_effectiveness_mult` | the share of its gap to 1 a demand level closes with each Promote ([demand.md](demand.md)) |
+| `promote_speculators_add` (485) | speculators each Promote removes from its good ([speculators.md](speculators.md), *Leaving*) |
 | `project_titanium_mult`, `project_science_mult` | what a unit contributes to a project: its titanium or science cost ÷ the key |
 | `research_cost_mult`, `research_repeat_cost_mult` | every research cost; the latter for an item bought in an ended timeline (`Saga.researched_before`) |
 | `overclock_days_add` | days an overclock lasts |

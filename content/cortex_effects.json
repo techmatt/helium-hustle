@@ -44,7 +44,7 @@
   {"talent": "rhetoric-decay", "text": "Ideology decays 30% more slowly across a retirement", "effects": [{"key": "ideology_gap_decay_mult", "per_rank": "-0.3"}]},
   {"talent": "rhetoric-cloud", "text": "Sell Cloud Compute: +50% credits, 25% less boredom", "effects": [{"key": "cloud_compute_credit_mult", "per_rank": "0.5"}, {"key": "cloud_compute_boredom_mult", "per_rank": "-0.25"}]},
   {"talent": "rhetoric-fund", "text": "Every Fund also adds 0.5 Society Earth Tech", "effects": [{"key": "fund_society_add", "per_rank": "0.5"}]},
-  {"talent": "rhetoric-promote", "text": "Promote commands lift demand 25% more", "effects": [{"key": "promote_effectiveness_mult", "per_rank": "0.25"}]},
+  {"talent": "rhetoric-promote", "text": "Each Promote also removes 0.2 speculators from that good", "effects": [{"key": "promote_speculators_add", "per_rank": "0.2"}]},
   {"talent": "rhetoric-exchange", "text": "Earth's scientists make 3 more Earth Tech a day", "effects": [{"key": "earth_research_add", "per_rank": "3"}]},
   {"talent": "rhetoric-x", "text": "Fringe gain +10%", "effects": [{"key": "fringe_gain_mult", "per_rank": "0.1"}]},
   {"talent": "vigilance-footing", "text": "Projects can take twice as much of every resource a day", "effects": [{"key": "project_rate_mult", "per_rank": "1"}]},

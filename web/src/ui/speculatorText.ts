@@ -40,8 +40,13 @@ export function waveText(w: WaveView, daysPerYear: number): string {
 
 /** How the speculators on every market leave: their daily share and the working engines'. */
 export function leaveText(s: SpeculatorsView): string {
-  const engines = Number(s.removed) > 0 ? ` Your working Arbitrage Engines remove ${small(s.removed)} more from each market a day.` : '';
+  const engines = Number(s.removed) > 0 ? ` Your working Arbitrage Engines remove ${num(s.removed, 3)} more from each market a day.` : '';
   return `${percent(s.leave)} of the speculators on each market leave every day.${engines}`;
+}
+
+/** What a Promote removes with the Rhetoric talent, as a counter. */
+export function promoteText(s: SpeculatorsView): string {
+  return `Each time you promote a good, ${num(s.promote_removed, 3)} speculators leave its market.`;
 }
 
 /** A market's demand as its row shows it: floored, since a program's "demand > N%" reads this,

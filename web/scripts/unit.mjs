@@ -1592,7 +1592,7 @@ edits += 4;
 
 // 483: the speculators' sentences, a market's demand hover and a wave's Recent Activity line.
 {
-  const { crowdText, demandPercent, demandTip, leaveText, speculatorsHere, waveLine, waveText } = await import('../src/ui/speculatorText.ts');
+  const { crowdText, demandPercent, demandTip, leaveText, promoteText, speculatorsHere, waveLine, waveText } = await import('../src/ui/speculatorText.ts');
   const wave = { size: '215.000000', lands: true, min: 5, credits: '4300.000000', credit_days: 730, per_speculator: '20.000000', mult: '1.000000', split: [] };
   assert.equal(waveText(wave, 365), 'Today it would bring 215 speculators, from the 4,300 credits you earned in the past 2 years.');
   assert.equal(waveText({ ...wave, size: '151.000000', mult: '0.700000' }, 365), 'Today it would bring 151 speculators, from the 4,300 credits you earned in the past 2 years. Your talents make it 30% smaller.');
@@ -1604,11 +1604,15 @@ edits += 4;
   assert.equal(crowdText('Titanium', crowd('0.040000', '0.000400')), '<0.1 speculators cut what Titanium pays by <0.1%.');
   assert.equal(crowdText('Titanium', crowd('0.000000', '0.000000')), 'No speculators are on Titanium.');
   assert.equal(crowdText('Titanium', crowd('15.000000', '0.000000')), '15 speculators are on Titanium, without lowering what it pays today.');
-  const all = { landed: true, countdown: 41, every: 90, markets: [crowd('0.000000', '0.000000')], leave: '0.010000', removed: '0.000000', forecast: null };
+  const all = { landed: true, countdown: 41, every: 90, markets: [crowd('0.000000', '0.000000')], leave: '0.010000', removed: '0.000000', promote_removed: '0.000000', forecast: null };
   assert.equal(speculatorsHere(all), false);
   assert.equal(speculatorsHere({ ...all, markets: [crowd('0.5', '0.005')] }), true);
   assert.equal(leaveText(all), '1% of the speculators on each market leave every day.');
   assert.equal(leaveText({ ...all, removed: '8.000000' }), '1% of the speculators on each market leave every day. Your working Arbitrage Engines remove 8 more from each market a day.');
+  assert.match(leaveText({ ...all, removed: '0.500000' }), / remove 0\.5 more from each market a day\.$/);
+  assert.match(leaveText({ ...all, removed: '0.625000' }), / remove 0\.625 more from each market a day\.$/, 'one engine with Speculator Analysis');
+  assert.match(leaveText({ ...all, removed: '10.500000' }), / remove 10\.5 more from each market a day\.$/, '21 engines');
+  assert.equal(promoteText({ ...all, promote_removed: '0.200000' }), 'Each time you promote a good, 0.2 speculators leave its market.');
   // The demand hover: the formula's parts in order, the bound only where it binds.
   const market = { good: 'he3', name: 'Helium-3', demand: '0.318621', tier: 'LOW', speculators: '45.000000', parts: { level: '0.420000', swing: '1.100000', kept: '0.689655', min: '0.050000', max: '1.500000' } };
   const lines = (m, promotes = true) => demandTip(m, promotes).split('\n');

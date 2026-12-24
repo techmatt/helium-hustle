@@ -23,7 +23,6 @@ pub static DEF: ModuleDef = ModuleDef {
             param("wave_pay_share", K::Fx, Some(("0", "1")), "share of a wave split by what each good's launches paid since the last one; the rest is split evenly"),
             param("daily_leave", K::Fx, Some(("0", "1")), "share of each crowd that leaves every day"),
             param("engine_removal", K::Fx, Some(("0", "1000")), "speculators each working (active, upkeep paid) Arbitrage Engine removes from every crowd a day, before engine_removal_mult"),
-            param("promote_removal", K::Fx, Some(("0", "1000")), "speculators each Promote removes from its good's crowd"),
             param("crowd_half", K::Fx, Some(("0.000001", "1000000")), "the crowd that halves its good's demand (demand ÷ (1 + crowd ÷ this))"),
         ],
         rng: &[],
@@ -39,7 +38,6 @@ pub struct Params {
     pub wave_pay_share: Fx,
     pub daily_leave: Fx,
     pub engine_removal: Fx,
-    pub promote_removal: Fx,
     pub crowd_half: Fx,
 }
 
@@ -53,7 +51,6 @@ impl Params {
             wave_pay_share: mc.fx("wave_pay_share"),
             daily_leave: mc.fx("daily_leave"),
             engine_removal: mc.fx("engine_removal"),
-            promote_removal: mc.fx("promote_removal"),
             crowd_half: mc.fx("crowd_half"),
         })
     }
@@ -170,6 +167,12 @@ pub fn removed_a_day(r: &Rules, g: &GameState) -> Fx {
 /// What one Arbitrage Engine removes from every crowd a day.
 pub fn engine_removal(r: &Rules, g: &GameState) -> Fx {
     r.p.speculators.engine_removal * modifier(r, g, "engine_removal_mult")
+}
+
+/// What one Promote removes from its good's crowd: nothing but a talent's
+/// `promote_speculators_add`, which nothing scales.
+pub fn promote_removal(g: &GameState) -> Fx {
+    super::cortex::bonus(g, "promote_speculators_add")
 }
 
 /// A crowd a day on: `daily_leave` of it has left and the engines have removed `engines`.

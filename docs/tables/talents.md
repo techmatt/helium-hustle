@@ -59,10 +59,10 @@ Every talent costs 1 point a rank, and has 1 rank unless its row says more. A bl
 | 1 |  | Credits +2 a day | the core |
 | 1 |  | Sell Cloud Compute: +50% credits, 25% less boredom | the core |
 | 2 |  | Ideology decays 30% more slowly across a retirement | "Credits +2 a day" or "Every Fund also adds 0.5 Society Earth Tech" |
-| 2 |  | +20% sale prices | "Credits +2 a day" or "Sell Cloud Compute: +50% credits, 25% less boredom" or "Every Fund also adds 0.5 Society Earth Tech" or "Promote commands lift demand 25% more" |
+| 2 |  | +20% sale prices | "Credits +2 a day" or "Sell Cloud Compute: +50% credits, 25% less boredom" or "Every Fund also adds 0.5 Society Earth Tech" or "Each Promote also removes 0.2 speculators from that good" |
 | 3 |  | Every Fund also adds 0.5 Society Earth Tech | "Ideology decays 30% more slowly across a retirement" or "+20% sale prices" or the bridge Peer review or "0.1 Insight a day per positive ideology rank / +10% credit gain" |
-| 3 |  | Promote commands lift demand 25% more | "+20% sale prices" or the bridge Patriotic cover or "0.1 Insight a day per positive ideology rank / +10% credit gain" |
-| 4 |  | Pick one: 0.1 Insight a day per positive ideology rank **or** +10% credit gain | "Every Fund also adds 0.5 Society Earth Tech" or "Promote commands lift demand 25% more" or Knowledge Exchange |
+| 3 |  | Each Promote also removes 0.2 speculators from that good | "+20% sale prices" or the bridge Patriotic cover or "0.1 Insight a day per positive ideology rank / +10% credit gain" |
+| 4 |  | Pick one: 0.1 Insight a day per positive ideology rank **or** +10% credit gain | "Every Fund also adds 0.5 Society Earth Tech" or "Each Promote also removes 0.2 speculators from that good" or Knowledge Exchange |
 | 5 | Knowledge Exchange | Earth's scientists make 3 more Earth Tech a day | "0.1 Insight a day per positive ideology rank / +10% credit gain" or "Fringe gain +10%" |
 | 6 | Capstone | Fringe gain +10%; gives 1 Rhetoric Axiom | Knowledge Exchange |
 
@@ -90,7 +90,7 @@ Each joins two neighboring branches: the talent at either end opens it, and it t
 | Calm industry | Building Energy upkeep 15% lower | Serenity's "ATLAS is appeased by 25% less Insight" | Logistics' Passive Thermal Regeneration |
 | Lean grid | Data Centers cost 25% less (the building price only, never land) | Logistics' "Overclock / Propellant output +50%" | Logic's "Introspect yields +25% Insight / Introspect also produces 0.1 Science" |
 | Peer review | Funding ideologies costs 20% less | Logic's "Research completed in an earlier timeline costs 25% less" | Rhetoric's "Every Fund also adds 0.5 Society Earth Tech" |
-| Patriotic cover | Speculator waves are 3% smaller per positive Nationalist rank | Rhetoric's "Promote commands lift demand 25% more" | Vigilance's "Proving Grounds make 0.5 more Earth Tech a day" |
+| Patriotic cover | Speculator waves are 3% smaller per positive Nationalist rank | Rhetoric's "Each Promote also removes 0.2 speculators from that good" | Vigilance's "Proving Grounds make 0.5 more Earth Tech a day" |
 | Long watch | Alert level grows 25% faster during a retirement | Vigilance's "Alert level grows 10% faster" | Serenity's "Introspect costs 25% less Energy" |
 
 ## Grand Theorems

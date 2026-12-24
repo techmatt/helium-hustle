@@ -52,7 +52,7 @@ fn demand_is_level_times_swing_over_the_crowd_between_its_bounds() {
 }
 
 /// A launch lowers its good's level after paying, a Promote closes part of its gap to 1 and
-/// sends speculators away, a day drifts it toward the resting level; no other good moves.
+/// leaves its crowd alone, a day drifts it toward the resting level; no other good moves.
 #[test]
 fn a_launch_lowers_the_level_and_a_promote_raises_it() {
     let r = rules();
@@ -68,21 +68,45 @@ fn a_launch_lowers_the_level_and_a_promote_raises_it() {
     let m = &g.run.markets["he3"];
     let raised = low + (Fx::ONE - low) * p.promote_gap_share;
     assert_eq!(m.level, raised);
-    assert_eq!(m.speculators, f("10") - r.p.speculators.promote_removal);
+    assert_eq!(m.speculators, f("10"), "a Promote removes none");
     demand::update(&r, &mut g);
     assert_eq!(g.run.markets["he3"].level, raised + (p.rest_level - raised) * p.level_drift);
     assert_eq!(g.run.markets["titanium"].level, other.level, "at rest, untouched");
     // Its bonuses multiply the share it closes.
     g.run.research.clear();
     let plain = demand::promote_share(&r, &g);
-    g.career.cortex.ranks.insert("rhetoric-promote".into(), 1);
-    assert_eq!(demand::promote_share(&r, &g), plain * f("1.25"));
+    g.career.projects.completions.insert("market_cornering".into(), 1);
+    assert!(demand::promote_share(&r, &g) > plain);
     // However many Promotes, the level never passes 1.
     for _ in 0..5000 {
         demand::promote(&r, &mut g, "he3");
     }
     let level = g.run.markets["he3"].level;
     assert!(level <= Fx::ONE && level > f("0.99"), "{level}");
+}
+
+/// The Rhetoric talent has each Promote remove 0.2 speculators from its good alone, never below
+/// none; it leaves the lift as it was, and what raises the lift leaves the 0.2.
+#[test]
+fn only_the_talent_has_a_promote_remove_speculators() {
+    let r = rules();
+    let mut g = r.new_game(1);
+    for m in g.run.markets.values_mut() {
+        m.speculators = f("10");
+    }
+    let lift = demand::promote_share(&r, &g);
+    g.career.cortex.ranks.insert("rhetoric-promote".into(), 1);
+    assert_eq!(demand::promote_share(&r, &g), lift);
+    demand::promote(&r, &mut g, "he3");
+    assert_eq!(g.run.markets["he3"].speculators, f("9.8"));
+    assert_eq!(g.run.markets["titanium"].speculators, f("10"));
+    g.career.projects.completions.insert("market_cornering".into(), 1);
+    assert!(demand::promote_share(&r, &g) > lift);
+    demand::promote(&r, &mut g, "he3");
+    assert_eq!(g.run.markets["he3"].speculators, f("9.6"), "Market Cornering raises the lift alone");
+    g.run.markets.get_mut("he3").unwrap().speculators = f("0.1");
+    demand::promote(&r, &mut g, "he3");
+    assert_eq!(g.run.markets["he3"].speculators, Fx::ZERO);
 }
 
 /// Every `wave_days` a wave lands: one speculator for `credits_per_speculator` credits of the

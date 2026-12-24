@@ -68,8 +68,9 @@ Placeholder choices (049), all for Matt to keep or replace:
   axis, one thing each: a rank-5 project, a rank-10 passive, 15 and 20 undesigned. The ranks
   between raise the axis's modifier `m` ([rules/ideology.md](rules/ideology.md), *Milestones*).
 - **Techniques.** Speculators: Arbitrage Engines remove some from every market a day (more with
-  Speculator Analysis), Speculator Dossier spaces their waves out, and Promote raises a good's
-  demand level and removes one from its market. ATLAS (Act 2): appeasement, an Insight price per action;
+  Speculator Analysis), Speculator Dossier spaces their waves out, and Promote answers
+  your own launches: it raises a good's demand level and leaves its speculators. ATLAS (Act 2):
+  appeasement, an Insight price per action;
   neutralizing him is Act 3+.
 - **Retirement.** None in Act 1 but its end's. A gap of `career.gap_days`, simulated day by
   day, the same in every act and unseen at Act 1's end (no calendar yet): ideology scores

@@ -279,9 +279,9 @@ Traders on Earth have started betting on your goods.
 
 The Adversaries panel opens, and you can research Market Analysis.
 
-### `events:speculators_arrive.body` 552ed4f9
+### `events:speculators_arrive.body` 56fba69a
 
-Your shipments are now big enough to move Earth's markets. Speculators trade ahead of your launches, and the price your buyers pay drops.
+You now earn enough to move Earth's markets. Speculators trade ahead of your launches, and the price your buyers pay drops.
 
 ### `events:ideology_unlock.title` bcdc8c01
 

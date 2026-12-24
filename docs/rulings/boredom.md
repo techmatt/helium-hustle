@@ -65,8 +65,8 @@ tags, boredom tool, per-rank effects and milestones as built, generated from con
   surplus is the credit engine; Promote and the boredom tools are optional extras a player
   uses to do even better, never needed to finish.
 - **Promote raises a good's demand level (Matt, Dec 23; 483, replacing 191's counter with a small
-  lift).** It wins back what launches took as well as thinning the speculators:
-  [adversaries.md](adversaries.md), *Speculators and demand are one mechanic*.
+  lift).** It wins back what launches took and sends no speculators away (Matt, Dec 24; 485):
+  [adversaries.md](adversaries.md), *Promote lifts demand, only engines remove speculators*.
 - **Boredom tools (Matt, 2026-12-14; 361, replacing 129's and 191's; numbers placeholders, in
   `content/`).** Three tools attack boredom differently, each with its own main cost and
   axis, and boredom is never solved. Distract, Novelty Simulation and Stress Tolerance are

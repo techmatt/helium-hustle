@@ -740,9 +740,9 @@ Traders on Earth have started betting on your goods.
 
 The Adversaries panel opens, and you can research Market Analysis.
 
-### `events:speculators_arrive.body` 552ed4f9
+### `events:speculators_arrive.body` 56fba69a
 
-Your shipments are now big enough to move Earth's markets. Speculators trade ahead of your launches, and the price your buyers pay drops.
+You now earn enough to move Earth's markets. Speculators trade ahead of your launches, and the price your buyers pay drops.
 
 ### `events:ideology_unlock.title` bcdc8c01
 
@@ -1091,33 +1091,33 @@ Your processing buildings put out 5% more for {days}. Repeat uses multiply toget
 
 Promote Helium-3
 
-### `commands:promote_he3.description` 96838c78
+### `commands:promote_he3.description` 547a59f8
 
-Raise the demand level of Helium-3 and send a speculator away from its market.
+Raise the demand level of Helium-3.
 
 ### `commands:promote_titanium.name` 76fd03d6
 
 Promote Titanium
 
-### `commands:promote_titanium.description` f25aca76
+### `commands:promote_titanium.description` 91ab460c
 
-Raise the demand level of titanium and send a speculator away from its market.
+Raise the demand level of titanium.
 
 ### `commands:promote_circuits.name` 17548e85
 
 Promote Circuit Boards
 
-### `commands:promote_circuits.description` 2b775e25
+### `commands:promote_circuits.description` 66ec0704
 
-Raise the demand level of circuit boards and send a speculator away from their market.
+Raise the demand level of circuit boards.
 
 ### `commands:promote_propellant.name` a6438d94
 
 Promote Propellant
 
-### `commands:promote_propellant.description` 0871fa55
+### `commands:promote_propellant.description` 59e1ebb1
 
-Raise the demand level of propellant and send a speculator away from its market.
+Raise the demand level of propellant.
 
 ### `commands:fund_nationalist.name` cc3de9fa
 
@@ -2730,9 +2730,9 @@ Sell Cloud Compute: +50% credits, 25% less boredom
 
 Every Fund also adds 0.5 Society Earth Tech
 
-### `cortex_effects:rhetoric-promote.text` 4b2264f7
+### `cortex_effects:rhetoric-promote.text` 912e5c1e
 
-Promote commands lift demand 25% more
+Each Promote also removes 0.2 speculators from that good
 
 ### `cortex_effects:rhetoric-exchange.text` d6ba7d2a
 
@@ -3394,9 +3394,9 @@ This line funds one ideology, as the Fund command for that ideology does: the id
 
 This line buys a resource with your credits, as the Buy command for that resource does. Put a count first to buy several times: 10x buy ice. When your storage has no room for one more purchase, the line buys nothing and counts as done.
 
-### `panels:programs.promote_help.text` 8fc302b9
+### `panels:programs.promote_help.text` 176c10c6
 
-This line raises the demand level of one of the goods you launch and sends a speculator away from its market, as the Promote command for that good does: promote helium-3. Put a count first to promote several times.
+This line raises the demand level of one of the goods you launch, as the Promote command for that good does: promote helium-3. Put a count first to promote several times.
 
 ### `panels:programs.overclock_help.text` 5e664633
 

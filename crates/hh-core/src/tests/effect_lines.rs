@@ -77,9 +77,7 @@ fn the_cards_matt_named_read_as_ruled() {
     // 361: the Dome's daily cut, its own line beside the cap.
     assert_eq!(card(&v, "recreation_dome"), ["Boredom (per dome): -0.2 A day"]);
     assert_eq!(card(&v, "microwave_receiver"), ["Opens command: Buy Power"]);
-    let engine =
-        format!("Speculators (per engine): -{} From every market a day", r.p.speculators.engine_removal.floor_int());
-    assert_eq!(card(&v, "arbitrage_engine")[0], engine);
+    assert_eq!(card(&v, "arbitrage_engine")[0], "Speculators (per engine): -0.5 From every market a day");
     let research = |id: &str| all(&crate::view::effects::research(content().research_item(id).unwrap()));
     assert_eq!(research("precision_lithography"), ["Fabricator upgrade: 50% Circuit Boards"]);
     assert_eq!(

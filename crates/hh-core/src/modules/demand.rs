@@ -217,14 +217,15 @@ pub fn promote_share(r: &Rules, g: &GameState) -> Fx {
     (r.p.demand.promote_gap_share * modifier(r, g, "promote_effectiveness_mult")).min(Fx::ONE)
 }
 
-/// Promote: the good's level closes a share of its gap to 1 ([`promote_share`]), and some of
-/// its speculators leave (`speculators::promote_removal`).
+/// Promote: the good's level closes a share of its gap to 1 ([`promote_share`]). Its
+/// speculators stay, but for what a talent removes (`speculators::promote_removal`).
 pub fn promote(r: &Rules, g: &mut GameState, good: &str) {
     let share = promote_share(r, g);
+    let removed = super::speculators::promote_removal(g);
     g.run.stats.promotes += 1;
     if let Some(m) = g.run.markets.get_mut(good) {
         m.level += (Fx::ONE - m.level) * share;
-        m.speculators = (m.speculators - r.p.speculators.promote_removal).max(Fx::ZERO);
+        m.speculators = (m.speculators - removed).max(Fx::ZERO);
         set(r, m);
     }
 }

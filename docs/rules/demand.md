@@ -27,8 +27,9 @@ wave lands. So a second launch of a good the same day pays less than the first.
   launches count as any other. The pay also adds to the good's launch pay since the last wave,
   which splits the next one ([speculators.md](speculators.md)).
 - **A Promote** (a command naming a good): `level += (1 − level) × min(1, promote_gap_share ×
-  promote_effectiveness_mult)`, and `promote_removal` speculators leave that market. The other
-  goods don't move. `promotes` counts the Promotes run.
+  promote_effectiveness_mult)`. Its speculators stay, unless a talent has each Promote remove some
+  ([speculators.md](speculators.md), *Leaving*). The other goods don't move. `promotes` counts the
+  Promotes run.
 
 **The market swing** is a factor around 1, `1 + noise(d) × swing_amplitude`, on run day `d`. At
 each run start each good draws (stream `demand_noise`, in content order) a frequency uniform in

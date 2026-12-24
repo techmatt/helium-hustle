@@ -1,7 +1,7 @@
 # Economy (Program A, two processors), Freight Line's with two changes for Arbitrageur:
 # Market Awareness is the first research (the shipper reads demand), and ENGINES Arbitrage
 # Engines are built with the growth. The engines are what keeps the speculators' take
-# under 6%: with none the entry was never earned in 3 careers; with one, in 4 of 4.
+# under 6%: with these two the entry is earned in 4 careers of 4 (485).
 # The rest is Freight Line's: the opening (power, the mining chain, labs, research), then
 # the biggest Helium-3 chain power allows and three pads to ship it. Power is the ceiling:
 # a Helium-3 costs ~3 energy (refinery 2, excavators ~1), and each panel's titanium is half

@@ -16,7 +16,7 @@ import { Term } from './HelpCard';
 import { tip } from './helpText';
 import { openSpace } from './views';
 import { heldOrder } from './heldOrder';
-import { crowdText, leaveText, speculatorsHere, waveText } from './speculatorText';
+import { crowdText, leaveText, promoteText, speculatorsHere, waveText } from './speculatorText';
 
 const PORTRAITS = stems(import.meta.glob<string>('../assets/adversaries/*.webp', { eager: true, query: '?url', import: 'default' }));
 
@@ -36,7 +36,8 @@ function Portrait({ id }: { id: string }) {
 function counters(v: View): string[] {
   const out: string[] = [];
   if (v.buildings.some((b) => b.id === 'arbitrage_engine' && b.visible)) out.push('Each working Arbitrage Engine removes speculators from every market each day.');
-  if (v.commands.some((c) => c.id.startsWith('promote_') && c.unlocked)) out.push('Promoting a good raises its demand level and sends a speculator away from its market.');
+  // 485: a Promote answers the player's own launches; only the Rhetoric talent makes it a counter.
+  if (Number(v.speculators!.promote_removed) > 0 && v.commands.some((c) => c.id.startsWith('promote_') && c.unlocked)) out.push(promoteText(v.speculators!));
   if (v.research.some((r) => r.id === 'speculator_analysis' && r.done)) out.push('Speculator Analysis makes each Arbitrage Engine remove more speculators.');
   return out;
 }

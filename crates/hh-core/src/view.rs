@@ -584,6 +584,8 @@ pub struct SpeculatorsView {
     /// remove from each.
     pub leave: Fx,
     pub removed: Fx,
+    /// What each Promote removes from its good's (0 without the talent).
+    pub promote_removed: Fx,
     /// The next wave as it stands today, with Threat Forecasting this run.
     pub forecast: Option<WaveView>,
 }

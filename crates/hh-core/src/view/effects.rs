@@ -376,6 +376,7 @@ const TALENT_KEYS: &[KeyLine] = &[
         true,
     )
     .reads(Form::Pct),
+    k("promote_speculators_add", Plain("Promote commands"), None, "Speculators removed from that good each", true),
     k(
         "active_per_rank_add",
         Plain("Earth Tech"),

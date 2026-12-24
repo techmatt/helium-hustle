@@ -141,6 +141,7 @@ fn rule_numbers(r: &Rules, g: &GameState) -> Numbers {
     put(&mut m, "retirement days", Fx::from_int(career::gap_len(r, g) as i64));
     put(&mut m, "ideology gap decay factor", ideology::gap_decay_factor(r, g));
     put(&mut m, "speculator wave factor", speculators::wave_mult(r, g));
+    put(&mut m, "speculators a Promote removes", speculators::promote_removal(g));
     put(&mut m, "Active Earth Tech multiplier", earth_tech::active_mult(r, g));
     for t in ["society", "industry", "fringe", "space"] {
         put(&mut m, format!("{t} gain multiplier"), earth_tech::gain_mult(r, g, t));

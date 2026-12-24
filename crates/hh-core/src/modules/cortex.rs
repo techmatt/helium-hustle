@@ -52,6 +52,8 @@ pub const TALENT_KEYS: &[&str] = &[
     "overclock_days_add",
     // A speculator wave's size cut a positive Nationalist rank (speculators.rs).
     "speculator_wave_cut_per_nationalist_rank",
+    // Speculators each Promote removes from its good (speculators.rs).
+    "promote_speculators_add",
     // Added a positive ideology rank to the multiplier on what is sent and on Focus's points
     // (earth_tech.rs, `active_mult`).
     "active_per_rank_add",

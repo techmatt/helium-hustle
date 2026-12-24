@@ -23,24 +23,36 @@ Split from [game.md](game.md) in 306. The Adversaries view and tracker are
     evenly over every good; all evenly with no launches.
   - **They leave** by a small share a day, always. Each working Arbitrage Engine removes a fixed
     number a day from every good's crowd, each worth the same.
-  - **One demand level a good:** a launch lowers it, a Promote closes part of its gap to the maximum
-    and removes a speculator from that good, and it drifts back to the middle. Demand is the level × the
+  - **One demand level a good:** a launch lowers it, a Promote closes part of its gap to the maximum,
+    and it drifts back to the middle. Demand is the level × the
     market swing, divided by the crowd. Goods don't affect one another.
   - **Each run starts fresh:** the level at rest, no crowds, no credits counted.
   - **What hangs off it:** the Vigilance talent and Patriotic cover make waves smaller, the
     Serenity one has ATLAS ask for less Insight, and none weakens ATLAS. Speculator Analysis makes engines remove more, Speculator Dossier
     spaces waves further apart, Threat Forecasting shows the next wave and its split.
-  - *Bars:* a player with two Helium-3 pads, one Promote a day and no engines keeps about 90% of
-    launch income in year 1 and about 65% in year 2, settling near 60% and never below 45%; with 4
-    engines, at least 80% every year; a seller about ten times richer, its counters in proportion,
-    at least 65%; ten pads of a good need about five times two pads' Promotes to hold one level.
-    The first wins a conflict. The numbers are params to tune against these
-    ([rules/speculators.md](../rules/speculators.md), [rules/demand.md](../rules/demand.md)).
   - *Defaults (483):* demand moves at once after each launch and each Promote, so launches of a good
     on one day pay less each; the reading `wave target <good>` replaces `burst target`; the
     Broadcast Tower's nudge is a flat rise in every level each day, the level at most 1; a Speculator
     Dossier finished mid-countdown doesn't move the wave already coming; the talents' ids keep the
     word `attention` (a talent setup names them), which no player sees.
+- **Promote lifts demand, only engines remove speculators (Matt, Dec 24; 485).** *Why:* a Promote that
+  removed a speculator let a one-good seller aim every Promote at the only crowd that matters, so
+  selling several goods was barely rewarded, and engines were cheap for what they did. Each tool gets
+  one job: **Promote answers your own launches, Arbitrage Engines answer speculators.** Selling
+  several goods should clearly pay.
+  - *Matt's numbers:* a Promote removes none; a wave is one speculator per 600 credits of the past 2
+    years, in step with credits, no baseline or cap; each working engine removes 0.5 a day from
+    every good's crowd, 25% more with Speculator Analysis, its cost and upkeep as they were.
+  - *The one exception:* a Rhetoric talent has each Promote remove 0.2 from its good. What raises a
+    Promote's lift (Market Cornering, the Broadcast Tower's add-on) never raises that.
+  - *Expected (the planner's rough model, in place of 483's bars):* launch pay kept once settled, years
+    4 to 6, within about 7 points: two Helium-3 pads with one Promote a day about 54%, 83% with four
+    engines; eight pads with 4 Promotes a day and no engines about 33% on one good, 48% across four.
+    What the rules give: [485's write-up](../../experiments/results/485_promote_engines_split/README.md).
+  - *Kept from 483's bars:* ten pads of a good need about five times two pads' Promotes to hold one
+    demand level.
+  - *Default (485):* the speculators' card lists Promote among its counters only while the talent is
+    held, with what each removes.
 - **Speculators in Act 2 (Matt, Dec 9; 310).** Speculators stay a real, scaling problem in
   Act 2 that counters help with but never solve, and launches stay the main income. They follow
   all credits earned (met early), so a richer run needs more engines. Disrupt Speculators is

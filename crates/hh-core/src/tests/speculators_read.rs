@@ -1,8 +1,8 @@
 //! What speculators take from a steady seller's launch pay, year by year, against the same play
-//! with none (483's bars). A read, on request only: it plays nothing unless
+//! with none (485's expectations: docs/rulings/adversaries.md). A read, on request only: it plays nothing unless
 //! `HH_SPECULATORS_READ` is set, so the full lane's `--include-ignored` passes over it.
 //! `HH_SPECULATORS_READ=1 cargo test -p hh-core speculators_read -- --ignored --nocapture`
-//! (`CREDITS=200,400`: other `credits_per_speculator`; `ENGINE=2,3`: other `engine_removal`;
+//! (`CREDITS=400,800`: other `credits_per_speculator`; `ENGINE=0.5,1`: other `engine_removal`;
 //! `SEEDS=20`).
 //!
 //! It plays the market's own rules a day at a time, as the tick orders them (a day's leavers,
@@ -31,6 +31,8 @@ struct Seller {
     engines: u32,
     /// Credits earned a day besides launches.
     side: i64,
+    /// The Rhetoric talent: each Promote removes speculators too.
+    talent: bool,
 }
 
 const GOODS: [&str; 4] = ["he3", "circuits", "titanium", "propellant"];
@@ -46,6 +48,9 @@ fn play(r: &Rules, s: &Seller, seeds: u64) -> (Vec<Fx>, Fx, Fx) {
         g.career.flags.insert("swarm_revealed".into());
         g.career.flags.insert("act2".into());
         g.run.buildings.insert("arbitrage_engine".into(), Holding::starting(s.engines));
+        if s.talent {
+            g.career.cortex.ranks.insert("rhetoric-promote".into(), 1);
+        }
         for day in 1..=days {
             g.run.day = day;
             speculators::day(r, &mut g);
@@ -94,7 +99,9 @@ fn speculators_read() {
         promotes,
         engines,
         side,
+        talent: false,
     };
+    let talented = |s: Seller| Seller { talent: true, ..s };
     // Launches are the main income, not the only one (docs/rulings/game.md: 60% or more), so the
     // sellers earn something besides: 35 credits a day beside two pads, about 30%.
     let sellers = [
@@ -103,6 +110,11 @@ fn speculators_read() {
         seller("  no Promote", 2, 1, 0, 0, 35),
         seller("  2 engines", 2, 1, 1, 2, 35),
         seller("  4 engines", 2, 1, 1, 4, 35),
+        talented(seller("  the talent", 2, 1, 1, 0, 35)),
+        seller("8 He-3 pads, 4 Promotes, no engines", 8, 1, 4, 0, 140),
+        talented(seller("  the talent", 8, 1, 4, 0, 140)),
+        seller("2 pads on each good, 1 Promote each, no engines", 2, 4, 1, 0, 140),
+        talented(seller("  the talent", 2, 4, 1, 0, 140)),
         seller("20 He-3 pads, 10 Promotes, 40 engines", 20, 1, 10, 40, 350),
         seller("  20 engines", 20, 1, 10, 20, 350),
         seller("5 pads on each good, 3 Promotes each, 40 engines", 5, 4, 3, 40, 350),

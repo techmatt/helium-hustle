@@ -12,6 +12,7 @@ cap does its item move every row but the newest ten, as they are, to a new part
 
 | Revision | Item | What changed | Why |
 |---|---|---|---|
+| 195 | 485_promote_engines_split | A Promote removes no speculators (was 1); the Rhetoric talent, in place of its 25% lift, has each remove 0.2. Waves are one speculator per 600 credits (was 300); an Arbitrage Engine removes 0.5 a day from each good (was 2). 194 → 195. | Matt (Dec 24): one job a tool, and selling several goods pays. |
 | 194 | 483_speculators_and_demand_rework | Launches lower a good's demand level, Promote raises it. Speculators come in waves every 90 days, sized by 2 years' credits, a crowd per market; some leave daily, engines remove more. No Attention, count or bursts; their talents and Speculator Analysis re-aimed. `pay atlas <variable>` caps at 100. State nothing read is gone. 193 → 194. | Matt (Dec 23): simpler, and a one-good seller can't ignore it. |
 | 193 | 481_proving_grounds_talent_and_locked_line | Proving Grounds make 2 Earth Tech a day (was 1). Vigilance's Low profile (Attention cleared at a retirement) is now an unnamed talent: each Proving Grounds makes 0.5 more Earth Tech a day, its energy unchanged. The golden game is unmoved. 192 → 193. | Matt (Dec 23). |
 | 192 | 478_bug_hunt | A `fund <project> 0` line, or one for a resource, stops the rates kept by a project that has closed (a faction project under its rank): it ran as done and left them, and they started again when it reopened. The golden game is unmoved. 191 → 192. | 0 stops funding. |
