@@ -144,7 +144,7 @@ fn tech_level_counts_positions_empty_slots_too() {
     // Text, both ways.
     let op = parse_op("if industry tech level >= 3").unwrap();
     assert_eq!(op, when(level_of("industry"), Cmp::Ge, "3").op);
-    assert_eq!(op_text(&op), "if industry tech level >= 3");
+    assert_eq!(op_text(&op), "if industry tech level >= 3:");
     assert!(parse_op("if mining tech level >= 3").is_err());
 }
 
@@ -178,9 +178,9 @@ fn a_saved_line_that_no_longer_reads_is_kept_as_text() {
     let want = [
         ("if days since x > 300 N or amount credits < 5", 0),
         ("  retire", 0),
-        ("else", 0),
+        ("else:", 0),
         ("  2x idle", 0),
-        ("if run day > 5", 0),
+        ("if run day > 5:", 0),
         ("idle", 1),
         ("halt all data center 1", 0),
         ("fund old_project max", 0),
@@ -191,7 +191,7 @@ fn a_saved_line_that_no_longer_reads_is_kept_as_text() {
         ("load {idle; fund old project max} into B", 0),
         ("wait until 3", 0),
         ("buy land true", 0),
-        ("if old_building owned >= 1", 0),
+        ("if old_building owned >= 1:", 0),
         ("X1 = old_good", 0),
         ("idle", 0),
     ];

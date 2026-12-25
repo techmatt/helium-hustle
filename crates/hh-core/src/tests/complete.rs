@@ -92,7 +92,7 @@ fn each_kind_of_word_completes() {
     assert_eq!(tab_at(&r, &late, "fund 100 s", 0).as_deref(), Some("fund 100 starting science"));
     // `else` only where one fits.
     assert_eq!(tab_at(&r, &g, "if credits > 5\n  2x sell cl", 1).as_deref(), Some("  2x sell cloud compute"));
-    assert_eq!(tab_at(&r, &g, "if credits > 5\n  idle\nel", 2).as_deref(), Some("else"));
+    assert_eq!(tab_at(&r, &g, "if credits > 5\n  idle\nel", 2).as_deref(), Some("else:"));
     assert_eq!(tab_at(&r, &g, "if credits > 5\n  idle\nelse i", 2).as_deref(), Some("else if"));
     assert_eq!(tab_at(&r, &g, "if credits > 5\n  idle\nelse if fr", 2).as_deref(), Some("else if free processors"));
 }
@@ -167,7 +167,7 @@ fn offers_only_the_panels(r: &Rules, g: &GameState, probes: &[String]) -> usize 
             lines.push(t);
         }
     }
-    lines.push("else".into());
+    lines.push("else:".into());
     let mut shown = 0;
     let mut seen = std::collections::BTreeSet::new();
     for p in probes {

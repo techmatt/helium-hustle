@@ -1,7 +1,7 @@
 //! (442) `this` as a line's tab: the tab the line is running in, read when it runs, the line
 //! itself never rewritten (docs/rules/programs-verbs.md, *`this`*).
 
-use super::support::{act_this, lines, own, put};
+use super::support::{act_this, coloned, lines, own, put};
 use super::{all_lines_open, f, outcomes, rules, set};
 use crate::program_highlight::tokens;
 use crate::program_text::{op_text, parse_op, to_text};
@@ -103,7 +103,7 @@ fn a_saved_program_replaces_whichever_tab_it_runs_in() {
     r.advance(&mut g, 2);
     assert_eq!(g.run.programs[2].entries, promote, "in C it replaces C");
     assert_eq!((&g.run.programs[0].entries, &g.run.programs[1].entries), (&idle, &idle), "and no other tab");
-    assert_eq!(to_text(&g.career.library[0].entries), RANKED, "the Library keeps `this`");
+    assert_eq!(to_text(&g.career.library[0].entries), coloned(RANKED), "the Library keeps `this`");
 }
 
 /// Humanist rank well past 5.

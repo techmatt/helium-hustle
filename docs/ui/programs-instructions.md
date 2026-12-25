@@ -24,8 +24,8 @@ group never split between them.
   `assign processors <tab | this> <N | all>`, `load talents "<setup>"` (360: once the Cortex
   is open), both listed with an empty library too (391: naming its one dropdown entry,
   `<no saved programs>` / `<no saved talents>`), `set speed <speed | pause>` (its
-  choices the speeds the player has), `retire`, `if <reading> <comparison> N`,
-  `while <reading> <comparison> N` (360: no "[and | or …]"), `else` and (438) `else if <reading> <comparison> N` (each only where it fits at the caret),
+  choices the speeds the player has), `retire`, `if <reading> <comparison> N:`,
+  `while <reading> <comparison> N:` (360: no "[and | or …]"; 492: block lines with their colon), `else:` and (438) `else if <reading> <comparison> N:` (each only where it fits at the caret),
   `continue`, `break` (463: only where it fits, in a loop), `breakpoint`, `#`. Commands stay concrete, one entry each (a short fixed list), but (393) the pad
   commands, which are the Pads group's two entries, and a family's: `overclock <mining |
   factories>` in Commands and `fund <ideology> [up to rank K]` beside `fund <project>`, each inserting its
@@ -36,7 +36,7 @@ group never split between them.
 - **Inserting a shape** adds its line filled with defaults: the first thing it can name,
   preferring one usable now (a building or research affordable, a row's part reached and
   unpicked); counts and amounts 2; `send science` at the funnel's share now; an `if` at
-  `> 0`; `while credits < 1000`; (472) a research item or project `researched` / `complete`, with `not` in a `while`. In Blocks the row's dropdowns pick the rest; in Text, its
+  `> 0`; `while credits < 1000:`; (472) a research item or project `researched` / `complete`, with `not` in a `while`. In Blocks the row's dropdowns pick the rest; in Text, its
   words. A shape with nothing usable to name is left out, as is anything locked this run;
   a locked choice picked in a row is amber as before.
 - **The filter box** at the top matches every word typed against shapes' words and things'

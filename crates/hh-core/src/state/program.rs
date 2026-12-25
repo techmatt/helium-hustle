@@ -84,6 +84,16 @@ pub struct Entry {
     /// condition's variables sit in its clauses).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub var: Option<String>,
+    /// (492) The blank lines above it in the text, the player's formatting: no rule reads them, and
+    /// they go wherever the line goes. Blank lines at a program's end belong to no line and are
+    /// dropped. Two programs that differ only here are the same lines ([`same_lines`]).
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub gap: u16,
+}
+
+/// (492) The same program lines, blank lines aside.
+pub fn same_lines(a: &[Entry], b: &[Entry]) -> bool {
+    a.len() == b.len() && a.iter().zip(b).all(|(x, y)| x.op == y.op && x.depth == y.depth && x.var == y.var)
 }
 
 /// The form an `Entry` is stored in.
@@ -95,6 +105,8 @@ struct StoredEntry {
     depth: u8,
     #[serde(default)]
     var: Option<String>,
+    #[serde(default)]
+    gap: u16,
 }
 
 impl From<StoredEntry> for Entry {
@@ -109,7 +121,7 @@ impl From<StoredEntry> for Entry {
             }
             op => op,
         };
-        Entry { op, depth: e.depth, var: e.var }
+        Entry { op, depth: e.depth, var: e.var, gap: e.gap }
     }
 }
 
@@ -139,7 +151,7 @@ fn unread_words(v: &serde_json::Value, out: &mut Vec<String>) {
     ];
     match v {
         Value::Object(o) => {
-            let mut keys: Vec<&String> = o.keys().filter(|k| *k != "depth").collect();
+            let mut keys: Vec<&String> = o.keys().filter(|k| *k != "depth" && *k != "gap").collect();
             keys.sort_by_key(|k| FIRST.iter().position(|f| f == k).unwrap_or(FIRST.len()));
             for k in keys {
                 match &o[k] {
@@ -163,17 +175,18 @@ fn unread_words(v: &serde_json::Value, out: &mut Vec<String>) {
 /// One saved line, and whether it is kept as text because this build can't read it: a kind of
 /// line, verb or reading it doesn't have, or (`programs::names_exist`) a name.
 fn stored_line(v: &serde_json::Value) -> Result<(Entry, bool), serde_json::Error> {
-    let unread = |text: String, depth: u8| (Entry { op: Op::Unparsed { text }, depth, var: None }, true);
+    let unread = |text: String, depth: u8, gap: u16| (Entry { op: Op::Unparsed { text }, depth, var: None, gap }, true);
     match Entry::deserialize(v) {
         Ok(e) if crate::modules::programs::names_exist(&e.op) => Ok((e, false)),
-        Ok(e) => Ok(unread(crate::program_text::entry_text(&e), e.depth)),
+        Ok(e) => Ok(unread(crate::program_text::entry_text(&e), e.depth, e.gap)),
         Err(_) if v.get("op").is_some_and(|op| op.is_string()) => {
             let mut words = Vec::new();
             unread_words(v, &mut words);
             // One line of text, whatever the words held.
             let text = words.join(" ").split_whitespace().collect::<Vec<_>>().join(" ");
             let depth = v.get("depth").and_then(|x| x.as_u64()).map_or(0, |d| d.min(u8::MAX as u64) as u8);
-            Ok(unread(text, depth))
+            let gap = v.get("gap").and_then(|x| x.as_u64()).map_or(0, |d| d.min(u16::MAX as u64) as u16);
+            Ok(unread(text, depth, gap))
         }
         Err(e) => Err(e),
     }
@@ -203,12 +216,12 @@ pub fn stored<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Vec<Entry>, D::E
 impl Entry {
     /// A top-level line.
     pub fn new(op: Op) -> Entry {
-        Entry { op, depth: 0, var: None }
+        Entry::at(op, 0)
     }
 
     /// A line at `depth` (no variable for its number).
     pub fn at(op: Op, depth: u8) -> Entry {
-        Entry { op, depth, var: None }
+        Entry { op, depth, var: None, gap: 0 }
     }
 
     /// (328) Every program variable the line names ([`Entry::uses`]).

@@ -1,7 +1,7 @@
 //! Program instructions beyond commands: `if` blocks, `build` and `buy land`
 //! (docs/rules/programs.md).
 
-use super::support::{build, own, put, when};
+use super::support::{build, coloned, own, put, when};
 use super::{f, logic_open, open_if, outcomes, rules, set};
 use crate::modules::{economy, programs};
 use crate::state::{Clause, Cmp, Condition, Entry, GameState, Holding, Join, Joined, LineOutcome as O, Op, Reading};
@@ -459,11 +459,11 @@ fn conditional_logic_opens_the_basic_gauges_grouped() {
     // per-thing gauge's things named with their kind.
     let panel = crate::program_text::instructions(&r, &g, "", 0);
     let flow = panel.iter().find(|x| x.name == "Control flow").unwrap();
-    let ifs = flow.items.iter().find(|i| i.label == "if <reading> <comparison> N").unwrap();
+    let ifs = flow.items.iter().find(|i| i.label == "if <reading> <comparison> N:").unwrap();
     assert_eq!(flow.items.iter().filter(|i| i.text.starts_with("if ")).count(), 1, "{flow:?}");
-    let rate = ifs.choices.iter().find(|o| o.text == "if energy per day > 0").unwrap();
+    let rate = ifs.choices.iter().find(|o| o.text == "if energy per day > 0:").unwrap();
     assert!(rate.name.starts_with("Daily rate: "), "{rate:?}");
-    assert!(ifs.choices.iter().any(|i| i.text == "if run day > 0"));
+    assert!(ifs.choices.iter().any(|i| i.text == "if run day > 0:"));
     assert!(!ifs.choices.iter().any(|i| i.text.contains("since") || i.text.contains("year")));
     // Before Conditional Logic: none of them.
     let mut g = r.new_game(1);
@@ -998,10 +998,10 @@ fn telemetry_reads_the_new_gauges() {
         "research cheapest",
     ] {
         let op = parse_op(line).unwrap_or_else(|e| panic!("{line}: {e}"));
-        assert_eq!(op_text(&op), line, "reads back as written");
+        assert_eq!(op_text(&op), coloned(line), "reads back as written");
     }
     // Demand is a percent, as Launch Pads shows it, its `%` optional (292).
-    assert_eq!(op_text(&parse_op("if helium-3 demand > 50").unwrap()), "if helium-3 demand > 50%");
+    assert_eq!(op_text(&parse_op("if helium-3 demand > 50").unwrap()), "if helium-3 demand > 50%:");
     g.run.research.insert("market_awareness".into());
     let demand = g.run.markets.get("he3").expect("helium-3 is traded").demand;
     assert_eq!(read(&g, Reading::Demand { good: "he3".into() }), Some(demand.mul_int(100)), "the panel's percent");

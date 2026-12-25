@@ -9,15 +9,16 @@ characters) and its lines. Saving copies a program's lines into a new slot or ov
 save under a name already held replaces the first loadout of that name in place (389: no
 duplicate; duplicates already held, from an import, stay until deleted); loading replaces a program's lines with a slot's, as `set_program` does,
 processors unchanged. It keeps its variables' types and start values
-([programs-variables.md](programs-variables.md), *Saved programs*). A saved program keeps every line, locked, note and unparsed ones too.
+([programs-variables.md](programs-variables.md), *Saved programs*). A saved program keeps every line, locked, note and unparsed ones too, and its blank lines (492; not in its count of lines).
 
 **Unsaved edits (395).** Each tab keeps how its lines stand against the library
 (`Program.saved`): `never` loaded or saved, the `same` lines as last loaded into it or saved
 from it, or edited since (`was`, with those lines). A tab has unsaved edits when it holds
 lines and they are not the ones last loaded or saved (never-saved lines count, an empty tab
-never, an edit undone doesn't). `save_loadout` from the tab and `load_loadout` into it (the
+never, an edit undone doesn't; 492: a change of blank lines alone does). `save_loadout` from the tab and `load_loadout` into it (the
 Library's Load, the startup program) make its lines the saved ones, and so does a `load`
-line that finds them there already (446); `set_program` and
+line that finds them there already (446; 492: if their blank lines differ the line is done all the same and the
+tab stays unsaved); `set_program` and
 `edit_program` are edits. (398) A tab also has unsaved edits, empty or not, while
 `Program.draft` is set: the page's Text editor holds a draft of it not applied yet
 (`set_program_draft`, sent when that changes; no program edit). The `load` verb never replaces unsaved edits

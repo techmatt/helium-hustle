@@ -4,7 +4,7 @@
 
 use std::collections::BTreeSet;
 
-use super::support::{own, put, put_ok};
+use super::support::{coloned, own, put, put_ok};
 use super::{f, outcomes, rules, set};
 use crate::content::{content, AXES};
 use crate::modules::programs::{self, variables};
@@ -108,8 +108,8 @@ fn lines_with_names_read_and_write() {
         "COUNT = GOOD%",
     ] {
         let (op, var) = parse_line(line).unwrap_or_else(|e| panic!("{line}: {e}"));
-        let e = Entry { op, depth: 0, var };
-        assert_eq!(entry_text(&e), line);
+        let e = Entry { var, ..Entry::new(op) };
+        assert_eq!(entry_text(&e), coloned(line));
         let json = serde_json::to_string(&e).unwrap();
         assert_eq!(serde_json::from_str::<Entry>(&json).unwrap(), e, "{line}: {json}");
         assert!(programs::names_exist(&e.op), "{line}: kept in a save");
@@ -122,10 +122,10 @@ fn lines_with_names_read_and_write() {
         ("GOOD=he3", "GOOD = helium-3"),
         ("1x fund AXIS", "fund AXIS"),
         ("AXIS = HUMANISTS", "AXIS = humanist"),
-        ("IF GOOD DEMAND > 60%", "if GOOD demand > 60%"),
+        ("IF GOOD DEMAND > 60%", "if GOOD demand > 60%:"),
     ] {
         let (op, var) = parse_line(typed).unwrap_or_else(|e| panic!("{typed}: {e}"));
-        assert_eq!(entry_text(&Entry { op, depth: 0, var }), line, "{typed}");
+        assert_eq!(entry_text(&Entry { var, ..Entry::new(op) }), line, "{typed}");
     }
 }
 
@@ -161,7 +161,7 @@ fn the_wrong_type_is_red_and_says_the_type() {
         assert!(why.contains(says), "{line}: {why}");
         // The program refuses it too, whatever the client.
         let (op, var) = parse_line(line).unwrap();
-        assert!(put(&r, &mut g, vec![Entry { op, depth: 0, var }]).is_err(), "{line}");
+        assert!(put(&r, &mut g, vec![Entry { var, ..Entry::new(op) }]).is_err(), "{line}");
     }
 }
 

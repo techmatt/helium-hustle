@@ -46,7 +46,8 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
     if (from === to) return;
     editProgram(program, (now) => moveLines(now, from, to));
   };
-  const setLine = (i: number, e: Entry) => editProgram(program, (now) => now.map((x, j) => (j === i ? e : x)));
+  // 492: the line's blank lines stay above it, whatever it becomes.
+  const setLine = (i: number, e: Entry) => editProgram(program, (now) => now.map((x, j) => (j === i ? { ...e, gap: x.gap } : x)));
   const remove = (i: number) => editProgram(program, (now) => removeLine(now, i));
   const bump = (i: number, by: number) =>
     editProgram(program, (now) => now.map((x, j) => (j === i && x.op === 'command' ? { ...x, count: Math.max(1, x.count + by) } : x)));

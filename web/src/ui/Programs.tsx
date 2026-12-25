@@ -17,7 +17,7 @@ import { navShown } from './common';
 import { HandsOffMarker } from './Story';
 import { InstructionPanel } from './Instructions';
 import { Library } from './Library';
-import { indentRow, insertedAt, insertLine } from './programEdit';
+import { indentRow, insertedAt, insertLine, withGaps } from './programEdit';
 import { editProgram } from './programStore';
 import { ProgramLines } from './ProgramLines';
 import { ProgramTabs } from './ProgramTabs';
@@ -148,8 +148,9 @@ function BlockEditor({ s, program, setProgram, bar, panel }: { s: Store; program
   const at = Math.min(program, n - 1);
   const entries = p.entries;
   const selected = picked && picked.program === at ? Math.min(picked.row, entries.length - 1) : entries.length - 1;
-  // The program as text, one line per block (the engine's form), for the panel and inserts.
-  const text = engine.programText(entries).replace(/\n$/, '');
+  // The program as text, one line per block (the engine's form), for the panel and inserts: 492,
+  // without its blank lines, so a row is its text line.
+  const text = engine.programText(entries.map((e) => ({ ...e, gap: 0 }))).replace(/\n$/, '');
   const insert = (line: string) => {
     // 311: a block line goes in at the row's indent (blocks nest); the lines below stay
     // its siblings, so it takes none into its body.
@@ -158,7 +159,7 @@ function BlockEditor({ s, program, setProgram, bar, panel }: { s: Store; program
     // The new row: the inserted line's block (an `if`'s empty body line is dropped: the `if`).
     let row = parsed.lines[last]?.entry ?? null;
     for (let k = last; row === null && k >= 0; k--) row = parsed.lines[k]?.entry ?? null;
-    editProgram(at, (es) => (row === null ? parsed.entries : insertedAt(es, parsed.entries, row)));
+    editProgram(at, (es) => (row === null ? parsed.entries : withGaps(es, insertedAt(es, parsed.entries, row))));
     setPicked({ program: at, row: row ?? parsed.entries.length - 1 });
   };
   keys.current = { at, selected };

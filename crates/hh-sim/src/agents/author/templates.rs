@@ -352,6 +352,10 @@ pub(super) fn dream_watch(dream_at: i64, filler: &str, fill: u32) -> Vec<Entry> 
     vec![when(at, None), Entry::command(roles::dream(), 1).indent(), Entry::command(filler, fill)]
 }
 
+/// The most lines the author writes in one build order program: its own number, whatever a
+/// program may hold (492).
+const ORDER_LINES: usize = 128;
+
 /// The build order program from a run's purchases (`order`, in the order
 /// seen): land while free land is under the most a listed building needs,
 /// then each building in the order first bought as `build X up to N` (every
@@ -364,12 +368,10 @@ pub(super) fn dream_watch(dream_at: i64, filler: &str, fill: u32) -> Vec<Entry> 
 /// nothing made then (bought with `buy_*` in that run) is led by `if` the
 /// input is under what that price asked `and` the credits cover that price
 /// and the buy: buy one (as the hand plan buys inputs only from credits past
-/// the target's price). At most `max_entries` lines: the author buys the
+/// the target's price). At most [`ORDER_LINES`] lines: the author buys the
 /// rest at its looks.
 /// Returns the lines and how many of `order`'s purchases they cover.
 pub(super) fn build_order_program(v: &View, order: &[(String, u32, Vec<Bridge>)], filler: &str) -> (Vec<Entry>, usize) {
-    // The config's `max_entries`.
-    let max_lines = v.max_program_lines;
     let mut lines = Vec::new();
     let land = order.iter().filter_map(|(id, _, _)| v.building(id).map(|b| b.land)).max().unwrap_or(0);
     if land > 0 {
@@ -405,7 +407,7 @@ pub(super) fn build_order_program(v: &View, order: &[(String, u32, Vec<Bridge>)]
     for (id, c, bridged, merged) in steps {
         let lines_needed = 2 * bridged.len() + 1;
         // Room for the step and the filler line.
-        if lines.len() + lines_needed + 1 > max_lines {
+        if lines.len() + lines_needed + 1 > ORDER_LINES {
             break;
         }
         // Its inputs first: one bought a loop while the stock is under what

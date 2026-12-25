@@ -1,6 +1,7 @@
 //! The text editor's form (`program_text`): reading, writing, the round trip,
 //! line status, and the note, unparsed and locked lines it keeps.
 
+use super::support::coloned;
 use super::{f, logic_open, outcomes, rules};
 use crate::modules::programs;
 use crate::program_text::{parse, parse_op, to_text};
@@ -69,7 +70,7 @@ fn text_reads_every_form_and_round_trips() {
     assert_eq!(again.entries, p.entries);
     assert_eq!(to_text(&again.entries), text);
     assert!(text.contains("  10x sell cloud compute\n"), "{text}");
-    assert!(text.contains("if energy < 60% and credits > 20\n"), "{text}");
+    assert!(text.contains("if energy < 60% and credits > 20:\n"), "{text}");
     // And `set_program` takes it whole.
     let mut g = g;
     r.apply(&mut g, &Action::SetProgram { program: 0, entries: p.entries }).unwrap();
@@ -288,6 +289,39 @@ fn over_long_text_and_too_many_lines_are_red() {
     assert_eq!(p.lines.iter().filter(|l| l.status == "red").count(), 2);
 }
 
+/// (492) A colon ends a line that opens a block, written always and read with or without, and
+/// no other line.
+#[test]
+fn a_colon_ends_only_a_line_that_opens_a_block() {
+    let r = rules();
+    let g = logic_open(&r);
+    let text = "if credits > 1000\n  idle\nelse if energy < 20% and credits > 5\n  idle\nelse\n  while credits < 5\n    idle\nuntil done\n  idle\n";
+    let plain = parse(&r, &g, text);
+    assert!(plain.lines.iter().all(|l| l.status != "red"), "{:?}", plain.lines);
+    let written = to_text(&plain.entries);
+    assert_eq!(written, coloned(text).replace("until done", "until done:"));
+    assert_eq!(parse(&r, &g, &written).entries, plain.entries);
+    assert_eq!(parse(&r, &g, &written.replace(':', " : ")).entries, plain.entries);
+    let red = |line: &str| {
+        let p = parse(&r, &g, line);
+        assert_eq!(p.lines[0].status, "red", "{line}");
+        assert_eq!(p.entries[0].op, Op::Unparsed { text: line.into() });
+        p.lines[0].reason.clone().unwrap()
+    };
+    for line in ["idle:", ":", "build solar panel up to 2:", "continue:", "load {idle; dream} into B:", "BATCH x idle:"]
+    {
+        assert!(red(line).starts_with("only a line that opens a block"), "{line}: {}", red(line));
+    }
+    assert!(red("load {idle:} into B").contains("only a line that opens a block"));
+    // One that doesn't read says that first.
+    assert!(red("if:").starts_with("no comparison"), "{}", red("if:"));
+    red("else::");
+    // A name in quotes keeps its own, a note any.
+    for line in ["load \"a:\" into B", "# later:"] {
+        assert_ne!(parse(&r, &g, line).lines[0].status, "red", "{line}");
+    }
+}
+
 #[test]
 fn else_reads_writes_and_says_why_where_it_cant_stand() {
     let r = rules();
@@ -299,7 +333,7 @@ fn else_reads_writes_and_says_why_where_it_cant_stand() {
     assert!(!p.entries[2].indented() && p.entries[3].indented() && p.entries[4].indented() && !p.entries[5].indented());
     assert_eq!(p.entries[7].op, Op::Else {});
     let written = to_text(&p.entries);
-    assert_eq!(written, text.replace("ELSE", "else"));
+    assert_eq!(written, coloned(&text.replace("ELSE", "else")));
     assert_eq!(parse(&r, &g, &written).entries, p.entries);
     let red = |t: &str| {
         let p = parse(&r, &g, t);
@@ -439,9 +473,9 @@ fn the_instruction_panel_lists_what_is_revealed_and_each_line_reads() {
         }
     }
     let flow = &groups.last().unwrap().items;
-    let ifs = flow.iter().find(|i| i.label == "if <reading> <comparison> N").unwrap();
-    assert!(ifs.choices.iter().any(|i| i.text == "if energy > 0%"), "{ifs:?}");
-    assert!(ifs.choices.iter().any(|i| i.text == "if credits > 0"), "{ifs:?}");
+    let ifs = flow.iter().find(|i| i.label == "if <reading> <comparison> N:").unwrap();
+    assert!(ifs.choices.iter().any(|i| i.text == "if energy > 0%:"), "{ifs:?}");
+    assert!(ifs.choices.iter().any(|i| i.text == "if credits > 0:"), "{ifs:?}");
     assert!(flow.iter().all(|i| !i.text.starts_with("else")), "no else at the top of an empty program");
     // 334: one entry per shape, filled with a valid thing; 359: an optional part in
     // brackets on the one entry.
@@ -478,19 +512,19 @@ fn the_instruction_panel_lists_what_is_revealed_and_each_line_reads() {
     let tabs = "if credits > 0\n\tif energy > 50%\n\t\tidle";
     assert_eq!(crate::program_text::else_indent(&r, &g, tabs, 2).as_deref(), Some("\t"));
     let flow = instructions(&r, &g, nested, 2).pop().unwrap().items;
-    assert!(flow.iter().any(|i| i.text == "  else"), "{flow:?}");
+    assert!(flow.iter().any(|i| i.text == "  else:"), "{flow:?}");
     // 438: `else if` where an `else` fits, its choices indented alike; and between a body
     // and its `else`, where a second `else` doesn't fit.
-    let else_ifs = flow.iter().find(|i| i.label == "else if <reading> <comparison> N").expect("else if");
+    let else_ifs = flow.iter().find(|i| i.label == "else if <reading> <comparison> N:").expect("else if");
     assert!(else_ifs.text.starts_with("  else if "), "{else_ifs:?}");
-    assert!(else_ifs.choices.iter().any(|c| c.text == "  else if credits > 0"), "{else_ifs:?}");
+    assert!(else_ifs.choices.iter().any(|c| c.text == "  else if credits > 0:"), "{else_ifs:?}");
     let chain = "if credits > 0\n  idle\nelse\n  idle";
     let flow = instructions(&r, &g, chain, 1).pop().unwrap().items;
-    assert!(flow.iter().any(|i| i.text.starts_with("else if ")) && flow.iter().all(|i| i.text != "else"));
+    assert!(flow.iter().any(|i| i.text.starts_with("else if ")) && flow.iter().all(|i| i.text != "else:"));
     let flow = instructions(&r, &g, chain, 3).pop().unwrap().items;
     assert!(flow.iter().all(|i| !i.text.starts_with("else")), "nothing follows an else: {flow:?}");
     assert_eq!(flow.iter().filter(|i| i.text.starts_with("while ")).count(), 1, "{flow:?}");
-    assert!(flow.iter().any(|i| i.text == "while credits < 1000"), "{flow:?}");
+    assert!(flow.iter().any(|i| i.text == "while credits < 1000:"), "{flow:?}");
     // Only what can be used now: before program logic, nothing locked (amber) is listed.
     let fresh = r.new_game(1);
     let groups = instructions(&r, &fresh, "", 0);

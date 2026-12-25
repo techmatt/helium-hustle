@@ -52,10 +52,9 @@ const VERBS: [&str; 18] = [
     "overclock",
 ];
 
-/// The block lines' words (`until done:` with or without its colon; 438: `else if` as one)
+/// The block lines' words (438: `else if` as one; 492: their colon apart, [`line_tokens`])
 /// and (416, 463) `continue`, `break` and `breakpoint`.
-const CONTROL: [&str; 10] =
-    ["if", "else if", "else", "while", "until done", "until done:", "until done :", "continue", "break", "breakpoint"];
+const CONTROL: [&str; 8] = ["if", "else if", "else", "while", "until done", "continue", "break", "breakpoint"];
 
 /// A named phrase (lowercase, one space apart): its kind and, for a resource, its id.
 struct Name {
@@ -274,6 +273,16 @@ fn line_tokens(v: &Vocab, line: &str) -> Vec<Token> {
     }
     if let Some(t) = inline_tokens(v, line) {
         return t;
+    }
+    // (492) A block line's colon, as its first word.
+    if let Some(body) = line.trim_end().strip_suffix(':') {
+        let first = body.split_whitespace().next().unwrap_or("").to_lowercase();
+        if matches!(first.as_str(), "if" | "else" | "while" | "until") {
+            let mut out = line_tokens(v, body);
+            let at: usize = body.chars().map(char::len_utf16).sum();
+            out.push(tok(at, at + 1, "control", None));
+            return out;
+        }
     }
     let ws = lex(line);
     let mut out = Vec::new();

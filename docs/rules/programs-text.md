@@ -7,8 +7,8 @@ Programs view's Text mode and copy/paste import and export, read by the sim's lo
 too. One line a program line in the Blocks mode's words (display names, lowercase when
 written), an indent for a body line (written two spaces a level; read: a line indented more
 than the one above is a level deeper, one back at a width seen above is at that level, a tab
-counts two spaces), `#` for a note, `else` alone on its line, `else if <condition>` on its own line (438: written back as typed, never as the nested form, nor the nested form as it; colored and indented as an `if`), `while <condition>` as `if`'s,
-`until done:` alone on its line (374; read without the colon too),
+counts two spaces), `#` for a note, `else:` alone on its line, `else if <condition>:` on its own line (438: written back as typed, never as the nested form, nor the nested form as it; colored and indented as an `if`), `while <condition>:` as `if`'s,
+`until done:` alone on its line (374),
 `continue`, `break` and `breakpoint` each alone on theirs (463),
 a command as `[Nx] <name>`, its repeat count first, a Fund command's with an optional `up to rank K` last (431: `5x fund humanists up to rank 3`; red on any other command) (351: Buy and Promote as the group and
 the target, written as the target's row's name, `buy ice`, `promote helium-3`; read also by
@@ -17,13 +17,30 @@ target not its own; 393: a pad command as `load pads [good]`, `launch pads [good
 argument (a verb's), so `sell cloud compute 10` is red:
 
 ```
-if propellant < 20%
+if propellant < 20%:
   10x buy propellant
-else
-  while credits < 3000
+else:
+  while credits < 3000:
     sell cloud compute
+
 2x launch pads
 ```
+
+**Colons** (492). Every line that opens a block (`if`, `else if`, `else`, `while`, `until done`)
+is written with a colon at its end, "the indented lines below belong to this"; read with or
+without one, spaces before it or not. At the end of any other line that reads, in braces too, it is red
+(`COLON`: only a line that opens a block ends in one). An `unparsed` line and a note keep theirs as text. The
+colon is of the text alone: no part of the stored line, and Blocks and messages show none.
+
+**Blank lines** (492) are kept, several in a row too, and belong to the line below them: its
+`Entry.gap`, their number (none stored at 0), so they go wherever the line goes. Those after the last
+line are dropped, and any spaces on one. A blank line is no program line: free to pass, no day, no result or
+breakpoint mark, never the pointer's, and in no count of lines ("line 3" of a message or the light's hover counts program lines only; the
+Text mode numbers none). It ends no block: only the indent does. Two programs that differ in blank lines
+alone are the same lines (`state::same_lines`) but for the tab's unsaved edits
+([programs-library.md](programs-library.md)), and an edit that changes only them moves nothing
+else: no restart, no program edit ([achievements.md](achievements.md)), no order
+([timeline.md](timeline.md)). Code in braces has none.
 
 **Variables** (328, [programs-variables.md](programs-variables.md)). A word in capitals,
 digits and underscores (two characters or more, no game name) where a number goes is a
@@ -43,7 +60,7 @@ table lacks is red, saying to add it in the Variables panel; text never adds one
 Reading is case-insensitive with any spacing. `20%` is a `percent` reading, `20` an
 `amount`. Each line is checked as `set_program` would: one that doesn't read, or can't stand
 where it is, is **red** and kept as an `unparsed` line (an indent deeper than it can hold
-stays in its text, two spaces a level); one that reads but is locked is **amber**; one that reads and runs may carry a `warning` (466, `programs::warning`: [programs-fund.md](programs-fund.md), *Fund up to N*); blank lines are dropped. A `#` after a
+stays in its text, two spaces a level); one that reads but is locked is **amber**; one that reads and runs may carry a `warning` (466, `programs::warning`: [programs-fund.md](programs-fund.md), *Fund up to N*). A `#` after a
 statement is red (a comment goes on its own line). **Shorter forms** read too:
 an id for a name (`solar_panel`); `≥`, `≤` for `>=`, `<=`, `==` for `=` (comparisons are symbols
 only); a count as `NX`, `N×`, `N*` or `N x`; `launch` for `launch pads`, `load pads all` for
@@ -103,4 +120,4 @@ it). For a text line with the caret at its end, the rest of the word being typed
   in that order that reads where the line stands; any case. A variable or a saved name typed in
   other letters is written over in its own.
 - **Never:** a number, comparison, count, note or code in braces, or a line that wouldn't read.
-  `else` comes before `else if`.
+  `else:` comes before `else if`; it and `until done:` bring their colon, where a condition may go on.

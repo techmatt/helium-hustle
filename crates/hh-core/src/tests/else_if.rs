@@ -1,6 +1,6 @@
 //! (438) `else if`: a chain's next branch, flat (docs/rules/programs-blocks.md, *Blocks*).
 
-use super::support::{at as entry, put, when};
+use super::support::{at as entry, coloned, put, when};
 use super::{f, logic_open, outcomes, rules, set};
 use crate::modules::programs;
 use crate::program_text::{parse, to_text};
@@ -257,10 +257,10 @@ fn else_if_reads_and_writes_as_typed_and_saves() {
     assert_eq!(p.entries.iter().map(|e| e.depth).collect::<Vec<_>>(), [0, 1, 0, 1, 0, 0, 1]);
     // Written back flat, never as the nested form; the nested form stays nested.
     let written = to_text(&p.entries);
-    assert_eq!(written, text.replace("ELSE IF", "else if"));
+    assert_eq!(written, coloned(&text.replace("ELSE IF", "else if")));
     assert_eq!(parse(&r, &g, &written).entries, p.entries);
     let nested = "if credits > 100\n  idle\nelse\n  if credits > 50\n    idle\n";
-    assert_eq!(to_text(&parse(&r, &g, nested).entries), nested);
+    assert_eq!(to_text(&parse(&r, &g, nested).entries), coloned(nested));
     // Saved as its own op; an old program (no such line) is untouched by the new field.
     let json = serde_json::to_string(&p.entries[4]).unwrap();
     assert!(json.starts_with(r#"{"op":"else_if","when":{"#), "{json}");
@@ -312,7 +312,7 @@ fn the_prompts_program_reads_as_three_branches() {
         })
         .collect();
     assert_eq!(kinds, ["if", "line", "else if", "line", "else", "line"]);
-    assert_eq!(to_text(&p.entries), text);
+    assert_eq!(to_text(&p.entries), coloned(text));
 }
 
 #[test]

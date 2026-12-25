@@ -561,11 +561,11 @@ pub fn loadout_named(g: &GameState, name: Option<&str>) -> Option<u32> {
     g.career.library.iter().position(|l| l.name == name).map(|i| i as u32)
 }
 
-/// Tab `tab` already holds exactly saved program `at`'s lines (293: `load` is then done,
-/// the pointer left alone).
+/// Tab `tab` already holds saved program `at`'s lines (293: `load` is then done, the pointer
+/// left alone), whatever their blank lines (492).
 pub fn holds_loadout(g: &GameState, at: u32, tab: u32) -> bool {
     match (g.career.library.get(at as usize), g.run.programs.get(tab as usize)) {
-        (Some(l), Some(p)) => *variables::fitted(g, &l.entries) == p.entries,
+        (Some(l), Some(p)) => same_lines(&variables::fitted(g, &l.entries), &p.entries),
         _ => false,
     }
 }
@@ -603,14 +603,14 @@ pub fn loading(g: &GameState, verb: Verb, target: Option<&str>) -> Option<Loadin
     }
 }
 
-/// Tab `tab` already holds exactly those lines (293: `load` is then done, the pointer left
-/// alone). (491) No lines, `load {}`: the tab is empty and holds no processors.
+/// Tab `tab` already holds those lines (293: `load` is then done, the pointer left alone),
+/// whatever its blank lines (492). (491) No lines, `load {}`: the tab is empty and holds no processors.
 pub fn holds_lines(g: &GameState, what: &Loading, tab: u32) -> bool {
     match what {
         Loading::Library(at) => holds_loadout(g, *at, tab),
         Loading::Inline(lines) => {
             let p = g.run.programs.get(tab as usize);
-            p.is_some_and(|p| p.entries == *lines && (!lines.is_empty() || p.processors == 0))
+            p.is_some_and(|p| same_lines(&p.entries, lines) && (!lines.is_empty() || p.processors == 0))
         }
     }
 }
@@ -628,15 +628,23 @@ fn load_lines(r: &Rules, g: &mut GameState, what: &Loading, tab: u32) -> Result<
 /// (402) A `load` line found its tab already holding its lines: a Library program becomes
 /// the tab's source unless the source holds those lines too (a copy saved under another
 /// name); (410) inline lines likewise mark it inline, with no source. (446) They are that
-/// load's lines, so the tab is saved, as if loaded. (491) `load {}` changes nothing: a cleared
+/// load's lines, so the tab is saved, as if loaded, (492) but where its blank lines differ: those
+/// are edits of the loaded lines, unsaved. (491) `load {}` changes nothing: a cleared
 /// tab has no source, no mark and nothing saved.
 fn held_source(g: &mut GameState, what: &Loading, t: u32) {
     if matches!(what, Loading::Inline(lines) if lines.is_empty()) {
         return;
     }
     let kept = g.run.programs[t as usize].source.is_some_and(|s| holds_loadout(g, s, t));
+    // The Library copy the tab stands against: its source's, if that holds the lines too.
+    let at = if let Loading::Library(at) = what { Some(*at) } else { None };
+    let copy = match (g.run.programs[t as usize].source.filter(|_| kept).or(at), what) {
+        (Some(s), _) => variables::fitted(g, &g.career.library[s as usize].entries).into_owned(),
+        (None, Loading::Inline(lines)) => lines.clone(),
+        (None, Loading::Library(_)) => return,
+    };
     let p = &mut g.run.programs[t as usize];
-    p.mark_saved();
+    p.saved = if p.entries == copy { Saved::Same } else { Saved::Was(copy) };
     match what {
         _ if kept => {}
         Loading::Library(at) => {

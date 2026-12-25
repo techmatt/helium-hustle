@@ -199,7 +199,8 @@ fn ways<'a>(items: impl Iterator<Item = &'a Instruction> + Clone, typed: &str, b
     // clause of it: a comparison, or (472) nothing for plain words, with their `not` form too.
     let mut readings: Vec<(String, &str)> = Vec::new();
     for c in items.clone().filter(|i| i.label.starts_with("if ")).flat_map(|i| &i.choices) {
-        let Some(clause) = c.text.strip_prefix("if ").filter(|x| typed_as(x, body) && !x.contains(" = ")) else {
+        let clause = c.text.strip_prefix("if ").map(|x| x.trim_end_matches(':'));
+        let Some(clause) = clause.filter(|x| typed_as(x, body) && !x.contains(" = ")) else {
             continue;
         };
         if let Some((reading, _)) = clause.split_once(" > ") {
@@ -215,8 +216,8 @@ fn ways<'a>(items: impl Iterator<Item = &'a Instruction> + Clone, typed: &str, b
             continue;
         }
         if head == "if" {
-            // The panel lists these three only where they fit; here the line itself says where.
-            out.push(way("else", "else"));
+            // The panel lists these three (492: an `else` with its colon) only where they fit; here the line itself says where.
+            out.push(way("else:", "else:"));
             out.push(way("else if", &format!("else {}", i.text)));
             out.push(way("break", "break"));
         }

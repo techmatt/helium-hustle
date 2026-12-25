@@ -1,7 +1,8 @@
 //! A program as text, the text editor's form and its copy/paste import and
 //! export (docs/rules/programs-text.md): one line a program line,
 //! the words the block editor shows, an indented line in the body of the `if`,
-//! `else` or `while` above (311: two spaces a level, blocks nest), `#` a note line. Reading is case-insensitive with flexible spacing,
+//! `else` or `while` above (311: two spaces a level, blocks nest), `#` a note line. A line that
+//! opens a block ends in a colon (492: always written, read with or without it). Reading is case-insensitive with flexible spacing,
 //! and takes the shorter forms listed there; writing gives one canonical form, so
 //! text read from `to_text` reads back to the same lines.
 
@@ -12,8 +13,8 @@ use crate::fx::Fx;
 use crate::modules::programs;
 use crate::rules::Rules;
 use crate::state::{
-    Amount, Clause, Cmp, Condition, Entry, GameState, Join, Joined, Op, Reading, SetValue, Tab, UpTo, Verb, FUND,
-    THIS_TAB,
+    same_lines, Amount, Clause, Cmp, Condition, Entry, GameState, Join, Joined, Op, Reading, SetValue, Tab, UpTo, Verb,
+    FUND, THIS_TAB,
 };
 
 mod complete;
@@ -21,9 +22,14 @@ mod instructions;
 pub use complete::{complete, Completion};
 pub use instructions::{instructions, Instruction, InstructionChoice, InstructionGroup};
 
-/// A program's lines as text, one a line, ending with a newline when not empty.
+/// A program's lines as text, one a line, each under its blank lines (492: `Entry::gap`),
+/// ending with a newline when not empty.
 pub fn to_text(entries: &[Entry]) -> String {
-    entries.iter().map(|e| format!("{}{}\n", "  ".repeat(e.depth as usize), entry_text(e))).collect()
+    let line = |e: &Entry| {
+        let (blanks, indent) = ("\n".repeat(e.gap as usize), "  ".repeat(e.depth as usize));
+        format!("{blanks}{indent}{}\n", entry_text(e))
+    };
+    entries.iter().map(line).collect()
 }
 
 /// (328) A variable's stand-in while a line naming some is read: the k-th name
@@ -238,13 +244,13 @@ pub fn op_text(op: &Op) -> String {
         Op::Build { building, up_to: Some(n) } => format!("build {} up to {n}", name_of(building)),
         Op::BuyLand { up_to: None } => "buy land".to_string(),
         Op::BuyLand { up_to: Some(n) } => format!("buy land up to {n}"),
-        Op::Else {} => "else".to_string(),
+        Op::Else {} => "else:".to_string(),
         Op::Continue {} => "continue".to_string(),
         Op::Break {} => "break".to_string(),
         Op::Breakpoint {} => "breakpoint".to_string(),
-        Op::If { when } => format!("if {}", condition_text(when)),
-        Op::ElseIf { when } => format!("else if {}", condition_text(when)),
-        Op::While { when } => format!("while {}", condition_text(when)),
+        Op::If { when } => format!("if {}:", condition_text(when)),
+        Op::ElseIf { when } => format!("else if {}:", condition_text(when)),
+        Op::While { when } => format!("while {}:", condition_text(when)),
         Op::UntilDone {} => "until done:".to_string(),
         Op::Act { verb, target, resource, tab, amount, up_to } => {
             let t = || target.as_deref().map_or("all".to_string(), name_of);
@@ -836,7 +842,7 @@ pub fn inline_lines(code: &str) -> Result<Vec<Entry>, String> {
             if matches!(op, Op::Continue {} | Op::Break {}) {
                 return Err(at(k, "plain lines only: no continue or break (breakpoint pauses the game)"));
             }
-            let e = Entry { op, depth: 0, var };
+            let e = Entry { var, ..Entry::new(op) };
             // The variables' bookkeeping (a save's table, a removal, a type's change)
             // reads a line's own variables, never the ones inside braces: none there.
             if !e.variables().is_empty() {
@@ -938,8 +944,28 @@ pub fn parse_op(line: &str) -> Result<Op, String> {
 /// does (`Entry.var`). A name in ALL CAPS (`variables::well_formed`, not a game name) reads
 /// as a variable where a number goes, where an ideology, resource or project does, or as a
 /// condition's reading; `<NAME> = ...` sets one. Whether the table holds the name, and with a
-/// type that fits there, is `programs::check_line`'s to say.
+/// type that fits there, is `programs::check_line`'s to say. (492) A line that opens a block may
+/// end in a colon, no other line.
 pub fn parse_line(line: &str) -> Result<(Op, Option<String>), String> {
+    let Some(body) = line.trim_end().strip_suffix(':') else {
+        return read_line(line);
+    };
+    if body.trim().is_empty() {
+        return Err(COLON.to_string());
+    }
+    let read = read_line(body)?;
+    if read.0.opens_block() {
+        Ok(read)
+    } else {
+        Err(COLON.to_string())
+    }
+}
+
+/// (492) Why a colon ends no other line.
+const COLON: &str = "only a line that opens a block (if, else if, else, while, until done) ends in a colon";
+
+/// [`parse_line`], but for a block line's colon.
+fn read_line(line: &str) -> Result<(Op, Option<String>), String> {
     // 410: inline code first, its own lines read (and their variables marked) one by one.
     if let Some(op) = load_inline(line)? {
         return Ok((op, None));
@@ -1346,10 +1372,10 @@ fn parse_plain(line: &str) -> Result<Op, String> {
             _ => Err(format!("{head} stands alone")),
         };
     }
-    // 374: `until done:` (the colon optional).
+    // 374: `until done`.
     if w.first() == Some(&"until") {
         return match w.as_slice() {
-            ["until", "done"] | ["until", "done:"] | ["until", "done", ":"] => Ok(Op::UntilDone {}),
+            ["until", "done"] => Ok(Op::UntilDone {}),
             _ => Err("until done stands alone: its lines go indented under it".to_string()),
         };
     }
@@ -1598,7 +1624,7 @@ fn parse_plain(line: &str) -> Result<Op, String> {
 
 /// How a text line stands: `ok`, `amber` (reads, but not unlocked yet this
 /// run: kept, skipped free when run), `red` (doesn't read: kept as
-/// an `unparsed` line), `note` or `blank` (dropped).
+/// an `unparsed` line), `note` or `blank` (492: no entry, counted on the next line's).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct TextLine {
     /// Its line in `entries` (none for a blank line).
@@ -1635,9 +1661,12 @@ pub fn parse(r: &Rules, g: &GameState, text: &str) -> Parsed {
     // The block the last line leaves open.
     let mut block = programs::Block::default();
     let mut levels = Levels::default();
+    // (492) The blank lines above the next line.
+    let mut gap: u16 = 0;
     for raw in text.split('\n') {
         let body = raw.trim();
         if body.is_empty() {
+            gap = gap.saturating_add(1);
             lines.push(TextLine { entry: None, status: "blank", reason: None, requires: None, warning: None });
             continue;
         }
@@ -1648,12 +1677,12 @@ pub fn parse(r: &Rules, g: &GameState, text: &str) -> Parsed {
             (Op::Note { text: clip(note.trim(), max) }, None, "note", None)
         } else {
             let read = parse_line(body).and_then(|(op, var)| {
-                let e = Entry { op, depth: written.min(u8::MAX as usize) as u8, var };
+                let e = Entry { var, ..Entry::at(op, written.min(u8::MAX as usize) as u8) };
                 programs::check_line(r, g, &e, &block).map(|_| (e.op, e.var))
             });
             match read {
                 Ok((op, var)) => {
-                    let why = programs::locked(r, g, &Entry { op: op.clone(), depth, var: var.clone() });
+                    let why = programs::locked(r, g, &Entry { var: var.clone(), ..Entry::at(op.clone(), depth) });
                     let status = if why.is_some() { "amber" } else { "ok" };
                     (op, var, status, why)
                 }
@@ -1676,7 +1705,7 @@ pub fn parse(r: &Rules, g: &GameState, text: &str) -> Parsed {
         } else {
             (status, reason)
         };
-        let e = Entry { op, depth, var };
+        let e = Entry { op, depth, var, gap: std::mem::take(&mut gap) };
         // 437: a `fund` line too, which its project never turns amber (405: it waits).
         let fund = matches!(e.op, Op::Act { verb: Verb::Fund, .. });
         let requires = (status == "amber" || fund).then(|| programs::thing_locked(r, g, &e)).flatten();
@@ -1729,7 +1758,8 @@ pub fn chain_indent(r: &Rules, g: &GameState, text: &str, cursor: usize, what: &
             if let Some(k) = new.entry.filter(|_| new.status != "red") {
                 let mut rest = after.entries.clone();
                 rest.remove(k);
-                if rest == before {
+                // (492) Blank lines aside: one above the cursor is now above the new line.
+                if same_lines(&rest, &before) {
                     return Some(indent);
                 }
             }
@@ -1762,7 +1792,9 @@ pub fn unparsed_reason(r: &Rules, g: &GameState, text: &str, depth: u8, block: &
     // A kept indent (one the line couldn't hold) is the reason: two spaces a level.
     let kept = text.len() - text.trim_start().len();
     let depth = (depth as usize + kept.div_ceil(2)).min(u8::MAX as usize) as u8;
-    match parse_line(text.trim()).and_then(|(op, var)| programs::check_line(r, g, &Entry { op, depth, var }, block)) {
+    match parse_line(text.trim())
+        .and_then(|(op, var)| programs::check_line(r, g, &Entry { var, ..Entry::at(op, depth) }, block))
+    {
         Err(why) => why,
         Ok(()) => "reads now, where it stands: edit it to keep it".to_string(),
     }

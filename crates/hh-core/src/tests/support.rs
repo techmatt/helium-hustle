@@ -94,6 +94,12 @@ pub(crate) fn when(c: Condition) -> Entry {
     Entry::new(Op::If { when: c })
 }
 
+/// (492) `text` as the game writes it: a colon at the end of every line that opens a block.
+pub(crate) fn coloned(text: &str) -> String {
+    let opens = |l: &str| ["if ", "else", "while "].iter().any(|w| l.trim_start().starts_with(w)) && !l.ends_with(':');
+    text.split('\n').map(|l| if opens(l) { format!("{l}:") } else { l.to_string() }).collect::<Vec<_>>().join("\n")
+}
+
 /// An `until done:` line.
 pub(crate) fn until() -> Entry {
     Entry::new(Op::UntilDone {})

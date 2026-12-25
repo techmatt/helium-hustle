@@ -84,7 +84,7 @@ fn tab(s: &str) -> Result<usize, String> {
 fn line(levels: &mut hh_core::program_text::Levels, text: &str) -> Result<Entry, String> {
     let (op, var) = hh_core::program_text::parse_line(text.trim())?;
     let depth = levels.depth(text).min(u8::MAX as usize) as u8;
-    Ok(Entry { op, depth, var })
+    Ok(Entry { var, ..Entry::at(op, depth) })
 }
 
 /// Reads a loadout file; an error names the line.

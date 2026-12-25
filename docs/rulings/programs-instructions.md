@@ -28,7 +28,7 @@ The panel's hovers and the right column: [programs-panels.md](programs-panels.md
   [docs/ui/programs-instructions.md](../ui/programs-instructions.md). *Defaults (334):* a shape names its first thing,
   preferring one usable now (a building or research affordable, a part reached and
   unpicked); counts and amounts 2; `send science` at the funnel now; `if` at `> 0`;
-  `while credits < 1000`; the filter matches every typed word, a thing by its name; Enter
+  `while credits < 1000:`; the filter matches every typed word, a thing by its name; Enter
   inserts the first match. *Defaults (070, 311):* `if` and `while` go in at the cursor
   line's indent (one deeper under a block line; blocks nest since 311), `else` and (438) `else if` at their
   `if`'s (the deepest that reads), and each gets a body line too; an empty cursor line is

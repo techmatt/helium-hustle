@@ -12,8 +12,8 @@ use crate::fx::Fx;
 use crate::modules::*;
 use crate::rules::Rules;
 use crate::state::{
-    Clause, Condition as When, Entry, GameState, LineOutcome, Op, Program, Reading, Repeat, ResultKind, VarType,
-    VarValue, Verb,
+    same_lines, Clause, Condition as When, Entry, GameState, LineOutcome, Op, Program, Reading, Repeat, ResultKind,
+    VarType, VarValue, Verb,
 };
 
 #[derive(Debug, Clone, Serialize)]
@@ -210,7 +210,8 @@ fn line_name(e: &Entry) -> String {
         // 328: a variable standing for the line's number by its name.
         _ => crate::program_text::entry_text(e),
     };
-    capitalize(&t)
+    // 492: a block line's colon belongs to the text.
+    capitalize(if e.op.opens_block() { t.trim_end_matches(':') } else { &t })
 }
 
 /// Program `i`'s light from the day just played (`state::StepTally`, each
@@ -1000,7 +1001,7 @@ impl LinesRun {
         let known = std::mem::replace(&mut self.known, true);
         for (i, p) in programs.iter().enumerate() {
             let ran = g.run.today.lines.get(&(i as u32)).is_some_and(|l| !l.is_empty());
-            if new_run || known && self.seen[i] != p.entries {
+            if new_run || known && !same_lines(&self.seen[i], &p.entries) {
                 self.lines[i].clear();
                 self.if_true[i].clear();
                 // Loaded today: the day counts if the new lines ran in it already.

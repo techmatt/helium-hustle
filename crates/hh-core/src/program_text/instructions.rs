@@ -486,15 +486,15 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
         })
         .collect();
     let mut flow = vec![
-        shape("if <reading> <comparison> N", Some("if"), ifs),
-        shape("while <reading> <comparison> N", Some("while"), whiles),
+        shape("if <reading> <comparison> N:", Some("if"), ifs),
+        shape("while <reading> <comparison> N:", Some("while"), whiles),
         // 374: `until done:`, its lines indented under it.
         plain(Op::UntilDone {}, Some("help:until_done".to_string())),
     ];
     // 311: an `if` may sit in a body, so the `else` entry's text carries its indent
     // (the web's `insertLine` keeps an `else`'s own).
     // 438: an `else if` likewise, wherever its line reads (after an `else` it doesn't).
-    if let Some(i) = shape("else if <reading> <comparison> N", Some("if"), else_ifs) {
+    if let Some(i) = shape("else if <reading> <comparison> N:", Some("if"), else_ifs) {
         if let Some(indent) = chain_indent(r, g, text, cursor, &i.text) {
             let choices =
                 i.choices.into_iter().map(|c| InstructionChoice { text: format!("{indent}{}", c.text), ..c }).collect();
@@ -502,7 +502,7 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
         }
     }
     if let Some(indent) = else_indent(r, g, text, cursor) {
-        flow.push(plain(Op::Else {}, None).map(|i| Instruction { text: format!("{indent}else"), ..i }));
+        flow.push(plain(Op::Else {}, None).map(|i| Instruction { text: format!("{indent}{}", i.text), ..i }));
     }
     // 463: `continue`, and `break` where one reads.
     flow.push(plain(Op::Continue {}, Some("help:continue".to_string())));

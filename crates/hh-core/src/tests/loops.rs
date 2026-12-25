@@ -2,7 +2,7 @@
 //! A program moves one line a day whatever its processors (430), so each `advance` below is one
 //! line.
 
-use super::support::{at_step as at, put_ok as put};
+use super::support::{at_step as at, coloned, put_ok as put};
 use super::{f, logic_open, outcomes, rules, set};
 use crate::state::{Clause, Cmp, Condition, Entry, GameState, LineOutcome as O, Op, Reading};
 use crate::{Action, Rules};
@@ -283,7 +283,7 @@ fn a_while_reads_and_writes_as_text_nested() {
     let p = crate::program_text::parse(&r, &g, text);
     assert!(p.lines.iter().all(|l| l.status != "red"), "{:?}", p.lines);
     assert_eq!(p.entries.iter().map(|e| e.depth).collect::<Vec<_>>(), [0, 1, 2, 1, 2, 0]);
-    assert_eq!(crate::program_text::to_text(&p.entries), text);
+    assert_eq!(crate::program_text::to_text(&p.entries), coloned(text));
     // Four-space indents read the same.
     let wide = text.replace("    ", "        ").replace("\n  ", "\n    ");
     assert_eq!(crate::program_text::parse(&r, &g, &wide).entries, p.entries);

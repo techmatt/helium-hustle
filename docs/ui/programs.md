@@ -87,6 +87,16 @@ or a control elsewhere reached by keyboard, keeps its Tab. In Text, over selecte
 gains or loses two spaces (`indentText`; Shift+Tab also un-indents the caret's line); with
 no lines selected Tab types two spaces.
 
+**Enter and Backspace in Text** (492; `programEdit.ts`, `enterKey`, `backspaceKey`): Enter keeps the
+line's indent, a level deeper at the end of a line that opens a block; Backspace at the start of an indented
+line's text goes a level back; both undo as typing. **Colons**: the line last typed in gets its
+missing colon once the caret leaves it (`leaveLine`: a key, a press anywhere), if the engine reads it, as
+an undo step of its own; after an undo no line is due one until typed in. Lines put in
+at once (a paste) get theirs on Apply, in one step, but the caret's line, on leaving it.
+
+**Blank lines** (492) show in Text and never in Blocks or the right column. An entry carries the ones above it (`gap`), so a
+drag, delete or indent there needs nothing more; an insert puts them back by origin (`withGaps`). What compares lines leaves them out (`linesKey`).
+
 **Completion** (461). In Text, with the caret at a line's end and nothing selected, gray text
 after it shows the rest of the word (`programComplete`, the engine's: [programs-text.md](../rules/programs-text.md),
 *Completion*), asked for on every keystroke. Tab takes it, typed in as any edit, so Ctrl+Z takes

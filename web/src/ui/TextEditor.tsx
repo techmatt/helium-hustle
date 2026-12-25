@@ -11,6 +11,9 @@
 // (387) The text is drawn in colors by kind: a colored copy under the clear text area.
 // (461) At the end of a line the copy also shows the engine's completion of the word being typed
 // (`program_complete`) in gray: Tab types it, Esc hides it; it is never in the text.
+// (492) A line that opens a block gets its colon as the caret leaves it (`leaveLine`), pasted ones
+// on Apply; Enter keeps the indent, a level deeper after such a line, and Backspace at a line's
+// first word goes a level back.
 
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
@@ -19,7 +22,7 @@ import { slotLetter, thisTabText } from '../format';
 import { act, breakLine, gameEpoch, held as clockHeld, keepBreakNotice, onPlayerSpeed, parseProgramText, programComplete, setNotice, store, type Store } from '../store';
 import { DOT_TITLE, GutterMark, entryStatus, flaggedStatus, freeTitle, newLineStatus, noteStatus, type LineStatus } from './Gutter';
 import { InstructionPanel } from './Instructions';
-import { blockHalfTyped, numberHalfTyped, indentText, insertedAt, insertLine, matchOrigins, originsOf, reread } from './programEdit';
+import { backspaceKey, blockHalfTyped, blockWord, enterKey, numberHalfTyped, indentText, insertedAt, insertLine, linesKey, linesPutIn, matchOrigins, MOST_PAIRS, originsOf, reread, withColons } from './programEdit';
 import { editProgram } from './programStore';
 import { ProgramTabs } from './ProgramTabs';
 import { cardLockedLine, commandHelp, lineThing, thingHelp, tip } from './helpText';
@@ -124,6 +127,26 @@ function parse(text: string): Parse {
   } catch (e) {
     return { text, result: null, error: String(e) };
   }
+}
+
+/** (492) Whether Enter after `line` starts a block's body: it ends in the colon, or the engine reads
+ * it, alone, as a line that opens one (an `else if` by its condition). */
+function opensBlock(line: string): boolean {
+  const text = line.trim();
+  if (!blockWord(text)) return false;
+  if (/(^else|:)$/i.test(text)) return true;
+  const status = parse(text.replace(/^else\s+(?=if\b)/i, '')).result?.lines[0]?.status;
+  return status === 'ok' || status === 'amber';
+}
+
+/** (492) `text` with the colon of each of its lines `due` one that the engine reads as a block line. */
+function colons(text: string, due: (line: number) => boolean): string {
+  let read: ParsedText | null | undefined;
+  return withColons(text, (k) => {
+    if (!due(k)) return false;
+    read ??= parse(text).result;
+    return !!read && read.lines[k]?.status !== 'red';
+  });
 }
 
 /** Whether the draft holds work not in `base`: its text changed, and (once parsed) to
@@ -325,6 +348,74 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
     };
   }, []);
 
+  // 492: the text line the player last typed in, whose colon goes in once the caret leaves it (null:
+  // none, or its colon was undone); `pasted`: the lines that came in at once, their colons due on Apply;
+  // `typing`: the editor's own typing, no edit of the player's.
+  const colonDue = useRef<number | null>(null);
+  const pasted = useRef(new Set<string>());
+  const typing = useRef(false);
+  // Types `insert` over `from`..`to` as a step of the browser's own undo; the caret goes after it.
+  const typeOver = (a: HTMLTextAreaElement, from: number, to: number, insert: string) => {
+    typing.current = true;
+    a.setSelectionRange(from, to);
+    const done = insert === '' ? document.execCommand('delete') : document.execCommand('insertText', false, insert);
+    if (!done) {
+      a.setRangeText(insert, from, to, 'end');
+      setDraft(a.value);
+    }
+    typing.current = false;
+  };
+  // The caret left the line it was typed in: its colon goes in, the caret where the player put it.
+  const leaveLine = (a: HTMLTextAreaElement) => {
+    const line = colonDue.current;
+    colonDue.current = null;
+    if (line === null) return;
+    const was = a.value;
+    const lines = colons(was, (k) => k === line).split('\n');
+    if (lines.join('\n') === was) return;
+    const at = lines.slice(0, line + 1).join('\n').length - 1;
+    const old = was.split('\n').slice(0, line + 1).join('\n').length;
+    const [start, end, dir] = [a.selectionStart, a.selectionEnd, a.selectionDirection];
+    // The colon takes the place of the line's last spaces, if it had any.
+    const moved = (c: number) => (c >= old ? c + at + 1 - old : Math.min(c, at));
+    typeOver(a, at, old, ':');
+    a.setSelectionRange(moved(start), moved(end), dir);
+  };
+  const leaveRef = useRef(leaveLine);
+  leaveRef.current = leaveLine;
+  // A press anywhere else leaves the line too, while the text area still has the focus to type with.
+  useEffect(() => {
+    const away = (ev: PointerEvent) => {
+      const a = area.current;
+      if (a && ev.target !== a && document.activeElement === a) leaveRef.current(a);
+    };
+    document.addEventListener('pointerdown', away, true);
+    return () => document.removeEventListener('pointerdown', away, true);
+  }, []);
+  const lineAt = (a: HTMLTextAreaElement) => a.value.slice(0, a.selectionStart).split('\n').length - 1;
+  // `text` with its pasted lines' colons, but for the line the caret is in, due its own on leaving.
+  const pastedColons = (text: string): string => {
+    const [a, lines] = [area.current, text.split('\n')];
+    const here = a && document.activeElement === a ? lineAt(a) : null;
+    if (here !== null && pasted.current.has(lines[here])) colonDue.current = here;
+    return colons(text, (k) => k !== here && pasted.current.has(lines[k]));
+  };
+  // Those colons over the text as applied, in one undo step: the caret and the focus stay.
+  const colonPasted = (text: string) => {
+    const a = area.current;
+    if (!a || a.value === text) return;
+    const focused = document.activeElement;
+    const left = a.value.slice(0, a.selectionStart).split('\n');
+    const above = text.split('\n').slice(0, left.length);
+    const caret = above.join('\n').length - above[left.length - 1].length + Math.min(left[left.length - 1].length, above[left.length - 1].length);
+    a.focus();
+    typeOver(a, 0, a.value.length, text);
+    a.setSelectionRange(caret, caret);
+    // With nothing focused before, the keys go back to the page (the speed keys).
+    if (focused !== a) a.blur();
+    if (focused !== a && focused instanceof HTMLElement) focused.focus();
+  };
+
   // Reads the latest draft: the auto-apply timer and the speed hook call it after a redraw. The
   // typed text stays whenever the engine holds its lines, so a pause in typing never rewrites the
   // text under the caret.
@@ -344,11 +435,13 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
     const json = JSON.stringify(r.entries);
     // The engine may hold the lines a little differently (an indent it dropped): show its text then.
     const same = parsed?.text === draft && parsed.result && JSON.stringify(parsed.result.entries) === json;
-    const text = same ? draft : textOf(r.entries);
+    const text = same ? pastedColons(draft) : textOf(r.entries);
     const next = { entries: json, text };
     latest.current.base = next;
     setBase(next);
-    if (text !== draft) rewrite(text);
+    if (same) colonPasted(text);
+    else if (text !== draft) rewrite(text);
+    pasted.current.clear();
     return null;
   };
   const applyRef = useRef(apply);
@@ -543,8 +636,10 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
 
   const noteCursor = () => {
     const a = area.current;
-    if (!a) return;
-    setCursor(a.value.slice(0, a.selectionStart).split('\n').length - 1);
+    if (!a || typing.current) return;
+    const line = lineAt(a);
+    if (colonDue.current !== null && colonDue.current !== line) leaveLine(a);
+    setCursor(line);
     setCaret(lineEnd(a));
     if (held === 'number' && !typingNumber()) setNudge((n) => n + 1);
   };
@@ -586,10 +681,14 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
     setApplyError(null);
     // 443: put in as typing would, so the browser's undo reaches past it.
     const text = lines.join('\n');
-    placed.current = was === latest.current.base.text ? { text, line: last } : null;
+    // 492: the program's lines as they stand, or with a colon the engine doesn't store.
+    const base = latest.current.base;
+    placed.current = was === base.text || JSON.stringify(parse(was).result?.entries) === base.entries ? { text, line: last } : null;
     a?.focus();
     a?.select();
     if (!a || !document.execCommand('insertText', false, text)) rewrite(text);
+    // 492: the lines came with their colons.
+    colonDue.current = null;
     setCursor(last);
   };
   useLayoutEffect(() => {
@@ -746,9 +845,22 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
           autocomplete="off"
           value={draft}
           onInput={(ev) => {
+            const [a, kind] = [ev.currentTarget, (ev as InputEvent).inputType ?? ''];
             setApplyError(null);
-            setDraft(ev.currentTarget.value);
-            noteDrop(ev.currentTarget.value, (ev as InputEvent).inputType ?? '');
+            // 492: which line is due a colon: the one typed in. An undo or redo makes none due;
+            // lines that came in at once wait for Apply.
+            if (!typing.current) {
+              const [due, now, was] = [colonDue.current, lineAt(a), seen.current];
+              if (kind.startsWith('history')) colonDue.current = null;
+              else {
+                for (const l of linesPutIn(was, a.value)) pasted.current.add(l);
+                // Typed on before the key that left the line came up: that line's colon first.
+                if (due !== null && due !== now && was.split('\n').length === a.value.split('\n').length) leaveLine(a);
+                colonDue.current = now;
+              }
+            }
+            setDraft(a.value);
+            noteDrop(a.value, kind);
             noteCursor();
           }}
           onKeyUp={noteCursor}
@@ -773,6 +885,25 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
               return;
             }
             if (noGhost && !['Shift', 'Control', 'Alt', 'Meta'].includes(ev.key)) setNoGhost(false);
+            // 492: Enter keeps the line's indent, a level deeper after a line that opens a block
+            // (whose colon goes in as a step of its own, so one undo takes it out); Backspace at
+            // the start of an indented line's text goes a level back.
+            if ((ev.key === 'Enter' || ev.key === 'Backspace') && !ev.isComposing && !ev.ctrlKey && !ev.altKey && !ev.metaKey) {
+              const a = ev.currentTarget;
+              const [start, end] = [a.selectionStart, a.selectionEnd];
+              const back = ev.key === 'Backspace';
+              if (back && start !== end) return;
+              const k = back ? backspaceKey(a.value, start) : enterKey(a.value, start, end, opensBlock);
+              if (!k) return;
+              ev.preventDefault();
+              const line = lineAt(a);
+              const due = colonDue.current === line;
+              typeOver(a, k.from, k.to, k.insert);
+              if (back) colonDue.current = line;
+              else if (due) leaveLine(a);
+              noteCursor();
+              return;
+            }
             // Tab indents (two spaces) rather than leaving the field; Esc still closes the view.
             // 390: over selected lines, Tab indents each and Shift+Tab un-indents them (the
             // caret's line too), as in a code editor.
@@ -939,16 +1070,33 @@ function lineWarning(r: ParsedText | null, k: number): string | null {
   return l?.status === 'ok' ? l.warning : null;
 }
 
-/** For each draft entry, the program line it is (null: new or changed): by index when the
- * lists are equal, else a longest common subsequence over the entries' JSON. */
+/** For each draft entry, the program line it is (null: new or changed), blank lines aside (492):
+ * by index when the lists are equal, else those the same at the start and the end, and a longest
+ * common subsequence over the JSON of the ones between. */
 function matchLines(draft: Entry[], prog: Entry[]): (number | null)[] {
-  const a = draft.map((e) => JSON.stringify(e));
-  const b = prog.map((e) => JSON.stringify(e));
-  if (a.length === b.length && a.every((x, i) => x === b[i])) return a.map((_, i) => i);
+  if (linesKey(draft) === linesKey(prog)) return draft.map((_, i) => i);
+  const [x, y] = [draft, prog].map((es) => es.map((e) => linesKey([e])));
+  const least = Math.min(x.length, y.length);
+  let start = 0;
+  while (start < least && x[start] === y[start]) start++;
+  let end = 0;
+  while (end < least - start && x[x.length - 1 - end] === y[y.length - 1 - end]) end++;
+  const middle = commonRun(x.slice(start, x.length - end), y.slice(start, y.length - end));
+  return x.map((_, i) => {
+    if (i < start) return i;
+    if (i >= x.length - end) return i - x.length + y.length;
+    const j = middle[i - start];
+    return j === null ? null : j + start;
+  });
+}
+
+/** Per string of `a`, its place in `b` along a longest common subsequence (none if too long to find). */
+function commonRun(a: string[], b: string[]): (number | null)[] {
   const n = a.length;
   const m = b.length;
+  if (n * m > MOST_PAIRS) return a.map(() => null);
   // len[i][j]: the LCS of a[i..] and b[j..].
-  const len: number[][] = Array.from({ length: n + 1 }, () => new Array<number>(m + 1).fill(0));
+  const len = Array.from({ length: n + 1 }, () => new Uint32Array(m + 1));
   for (let i = n - 1; i >= 0; i--) {
     for (let j = m - 1; j >= 0; j--) {
       len[i][j] = a[i] === b[j] ? len[i + 1][j + 1] + 1 : Math.max(len[i + 1][j], len[i][j + 1]);

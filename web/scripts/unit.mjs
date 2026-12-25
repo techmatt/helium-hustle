@@ -61,7 +61,7 @@ import {
   sorted,
   wipeEverything,
 } from '../src/saves.ts';
-import { comparesNames, nameClause, namesVariable, withReading, yesNoText, blockHalfTyped, blockLen, canIndent, clauseModulo, clauseValue, variableNamed, indentRow, indentText, insertedAt, insertLine, matchOrigins, moveLines, numberHalfTyped, originsOf, otherUnit, readingEntries, reread, readingGroups, removeLine, sameEntry, setIndent, tagged, tidy } from '../src/ui/programEdit.ts';
+import { backspaceKey, enterKey, linesPutIn, withColons, comparesNames, nameClause, namesVariable, withReading, yesNoText, blockHalfTyped, blockLen, canIndent, clauseModulo, clauseValue, variableNamed, indentRow, indentText, insertedAt, insertLine, linesKey, matchOrigins, moveLines, numberHalfTyped, originsOf, otherUnit, readingEntries, reread, readingGroups, removeLine, sameEntry, setIndent, tagged, tidy, withGaps } from '../src/ui/programEdit.ts';
 
 const cases = [
   [0, '0'],
@@ -283,10 +283,70 @@ edit(setIndent(lines(['if X', '  b', '  c', 'd']), 1, false), ['if X', '  c', 'b
   assert.deepEqual(matchOrigins([lines(['c'])[0], x3], [lines(['c'])[0], { ...x3, count: 1 }, x3]), [0, null, 1], 'an exact match beats one by instruction');
   assert.deepEqual(matchOrigins(lines(['if X', 'b']), lines(['if X', '  b'])), [0, 1], 'indent aside');
 }
+// 492: a line's blank lines (`gap`) go with it, and matching lines never looks at them.
+{
+  const spaced = (ls, gaps) => lines(ls).map((e, i) => (gaps[i] ? { ...e, gap: gaps[i] } : e));
+  const gaps = (es) => es.map((e) => e.gap ?? 0);
+  const es = spaced(['a', 'if X', '  b', '  c', 'd'], [0, 1, 0, 2, 1]);
+  assert.deepEqual(gaps(moveLines(es, 1, 4)), [0, 1, 1, 0, 2], 'a block dragged down takes its blank lines');
+  assert.deepEqual(gaps(moveLines(es, 4, 0)), [1, 0, 1, 0, 2], 'a line dragged up too');
+  assert.deepEqual(gaps(removeLine(es, 3)), [0, 1, 0, 1], 'a line removed takes its own');
+  assert.deepEqual(gaps(removeLine(es, 1)), [0, 0, 2, 1], "a block line removed takes its own, not its body's");
+  assert.deepEqual(gaps(setIndent(es, 4, true)), [0, 1, 0, 2, 1], 'an indent leaves them');
+  // Blocks' insert reads the text without them: the new line has none, the rest keep theirs.
+  const put = withGaps(es, insertedAt(es, lines(['a', 'if X', '  b', '  new', '  c', 'd']), 3));
+  assert.deepEqual(gaps(put), [0, 1, 0, 0, 2, 1]);
+  assert.deepEqual(originsOf(es, put).from, [0, 1, 2, null, 3, 4]);
+  assert.equal(linesKey(es), linesKey(lines(['a', 'if X', '  b', '  c', 'd'])));
+  // Of twins with other blank lines, each still pairs with itself.
+  assert.deepEqual(matchOrigins(lines(['a', 'a']), spaced(['a', 'a'], [0, 3])), [0, 1]);
+  assert.deepEqual(matchOrigins(spaced(['a', 'b'], [0, 1]), spaced(['a', 'x', 'b'], [2, 0, 0])), [0, null, 1]);
+  // Past the most weighed at once (4 million pairs), a long program still pairs all but the change.
+  const long = Array.from({ length: 3000 }, (_, i) => ({ op: 'command', command: `c${i}`, count: 1 }));
+  const at = matchOrigins(long, [...long.slice(0, 1500), ...lines(['new']), ...long.slice(1500)]);
+  assert.deepEqual([at[1499], at[1500], at[1501], at[3000]], [1499, null, 1500, 2999]);
+}
+// 492: colons on block lines, and what Enter and Backspace do; `|` is the caret, `[..]` a selection.
+{
+  const opens = (l) => /^\s*(if .*\d|else|while .*\d|until done):?\s*$/.test(l);
+  const key = (f, marked) => {
+    const text = marked.replace(/[|[\]]/g, '');
+    const start = marked.search(/[|[]/);
+    const end = marked.includes(']') ? marked.indexOf(']') - 1 : start;
+    const k = f(text, start, end, opens);
+    return k && `${text.slice(0, k.from)}${k.insert}|${text.slice(k.to)}`;
+  };
+  const enter = (m) => key(enterKey, m);
+  assert.equal(enter('if a > 1|'), 'if a > 1\n  |', 'a block line, no colon typed');
+  assert.equal(enter('  else:|'), '  else:\n    |');
+  assert.equal(enter('if a > 1:  |'), 'if a > 1:  \n  |');
+  assert.equal(enter('if a > 1|  \nx'), 'if a > 1\n  |\nx', 'spaces after the caret go');
+  assert.equal(enter('  idle|\nx'), '  idle\n  |\nx', 'any other line keeps its indent');
+  assert.equal(enter('  if|'), '  if\n  |', 'half typed');
+  assert.equal(enter('  if a| > 1'), '  if a\n  |> 1', 'split: no deeper');
+  assert.equal(enter('|  idle'), '\n|  idle', "at a line's start it goes down as it is");
+  assert.equal(enter('  |idle'), '  \n  |idle');
+  assert.equal(enter('  id[le\n  bu]ild'), '  id\n  |ild', 'over a selection');
+  const back = (m) => key((t, at) => backspaceKey(t, at), m);
+  assert.equal(back('if a > 1:\n  idle\n  |'), 'if a > 1:\n  idle\n|');
+  assert.equal(back('if a > 1:\n  |idle'), 'if a > 1:\n|idle');
+  assert.equal(back('if a > 1:\n    if b > 1:\n      idle\n\n      |x'), 'if a > 1:\n    if b > 1:\n      idle\n\n    |x', 'the block around it, whatever its width');
+  assert.equal(back('    |x'), '  |x');
+  assert.equal(back('\t|x'), '|x');
+  for (const m of ['|x', 'a|', '  a|', ' | x', 'a\n|x']) assert.equal(back(m), null, m);
+  assert.equal(withColons('if a > 1\nif\n  else  \nuntil done:\nidle', (k) => k !== 1), 'if a > 1:\nif\n  else:\nuntil done:\nidle');
+}
+// 492: the lines a paste put in, over as many or fewer too; typing puts in none.
+{
+  assert.deepEqual(linesPutIn('a\nb\nc', 'a\nif x\nd\nc'), ['if x', 'd']);
+  assert.deepEqual(linesPutIn('a\nb\nc', 'x\ny'), ['x', 'y']);
+  assert.deepEqual(linesPutIn('a\nb\nc', 'a\nbx\nc'), []);
+  assert.deepEqual(linesPutIn('a\nb\nc', 'a\nc'), []);
+}
 // 461: a number still being typed holds the auto-apply; `|` is the caret.
 {
   const typing = (marked, base = '') => numberHalfTyped(marked.replace('|', ''), marked.indexOf('|'), base);
-  for (const t of ['1|', '1x|', '1|x idle', '|x idle', 'build solar panel up to 6|', 'build solar panel up to |', 'if credits > 5|', 'if credits > |', 'if credits < |3000', 'LOW = 3|', 'idle\nrun smelter 2|', 'fund humanists up to rank -|1', 'if run day % 1|0 < 5'])
+  for (const t of ['1|', '1x|', '1|x idle', '|x idle', 'build solar panel up to 6|', 'build solar panel up to |', 'if credits > 5|', 'if credits > |', 'if credits < |3000', 'if credits > |:', 'if credits > 5|:', 'LOW = 3|', 'idle\nrun smelter 2|', 'fund humanists up to rank -|1', 'if run day % 1|0 < 5'])
     assert.equal(typing(t), true, t);
   for (const t of ['idle|', '12x idle|', '12x |idle', 'build solar panel| up to 6', 'if CAP2| > 5', '# 12|', '1x idle\nidle|', '|', 'set pads helium-3|'])
     assert.equal(typing(t), false, t);
@@ -614,6 +674,8 @@ assert.deepEqual(insertLine(['idle'], 0, 'if credits > 0'), { lines: ['idle', 'i
 assert.deepEqual(insertLine(['if credits > 0', '  '], 1, 'idle'), { lines: ['if credits > 0', '  idle'], last: 1 });
 assert.deepEqual(insertLine(['if credits > 0', '  idle'], 0, '4x idle'), { lines: ['if credits > 0', '  4x idle', '  idle'], last: 1 });
 assert.deepEqual(insertLine(['else'], 0, 'idle'), { lines: ['else', '  idle'], last: 1 });
+assert.deepEqual(insertLine(['else:'], 0, 'idle'), { lines: ['else:', '  idle'], last: 1 });
+assert.deepEqual(insertLine(['  idle'], 0, 'else:'), { lines: ['  idle', 'else:', '  '], last: 2 });
 assert.deepEqual(insertLine(['  idle'], 0, 'else'), { lines: ['  idle', 'else', '  '], last: 2 });
 // 438: an `else if` comes with its own indent and an empty body line, as an `else`; a line
 // added on one goes into its body.

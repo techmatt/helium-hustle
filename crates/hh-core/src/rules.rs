@@ -213,12 +213,14 @@ impl Rules {
             Action::SetAutoResearch { research, on } => achievements::set_auto(self, &mut h, research, *on),
         }?;
         // 282: the fixed program challenge (achievements.md).
-        if achievements::touches_program(a, h.run.day) {
+        // 492: blank lines alone are neither an edit nor an order.
+        let blanks = programs::blanks_only(g, a);
+        if !blanks && achievements::touches_program(a, h.run.day) {
             h.run.program_touched = true;
         }
         // 376: opening a Cortex draft is the client's bookkeeping, not an order; so is 398's
         // Text draft flag.
-        if !matches!(a, Action::Cheat { .. } | Action::CortexDraft | Action::SetProgramDraft { .. }) {
+        if !blanks && !matches!(a, Action::Cheat { .. } | Action::CortexDraft | Action::SetProgramDraft { .. }) {
             h.run.last_order = Some(h.run.day);
         }
         events::trim_activity(self, &mut h);

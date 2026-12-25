@@ -63,6 +63,11 @@
 //      Achievements tile is absent in Act 1 (337), and from 2.1's checkpoint shows row 1
 //      of six and the hands-off marker (321). Shots story-qa_voice.png, achievements-act2.png,
 //      side-quest-popup.png.
+//  12. (Run before 5.) Blank lines, colons and indents (492), from scenario everything, with real
+//      keys: single and double blank lines through Apply, the Library and a reload, none shown in
+//      Blocks, a dragged line taking its own along; an if/else typed with Enter and Backspace
+//      alone; the colon as the caret leaves a line, its undo, `idle:` red; a program of 600
+//      lines applied, run and typed in.
 // Any uncaught page error fails the run.
 //   HH_URL      the page, required: a `vite preview` of a static build (TESTING.md)
 //   HH_BROWSER  a browser off the usual paths
@@ -103,6 +108,8 @@ const SECTIONS = [
   [10, programsBlocks],
   // ---- 11. Story's quest timeline at qa_voice and the Achievements tile (before 5) ----
   [11, storyView],
+  // ---- 12. blank lines, colons and indents in Text (before 5) ----
+  [12, textLayout],
   [5, readabilitySection],
   [4, themeSection],
 ];
@@ -158,6 +165,8 @@ const checkAct = async (ok, what) => {
   if (n) console.log(`     #notice: ${n}`);
 };
 
+/** (492) Program text as the game writes it: a colon ends each line that opens a block. */
+const coloned = (text) => text.replace(/^( *(?:if|else|while)\b[^\n]*[^:\n]|else)$/gim, '$1:');
 /** The Programs view's Text mode text area, and its text. */
 const AREA = '[data-testid="text-editor-area"]';
 const area = () => evaluate(`document.querySelector(${q(AREA)}).value`);
@@ -758,7 +767,7 @@ async function textEditor() {
   // reopened text to match it.)
   const file = (name) => readFileSync(resolve(results, name), 'utf8').replace(/\r/g, '').trimEnd();
   const p1 = file('L4_program1.txt') + '\nfrobnicate 3\nbuild fuel cell array';
-  const p2 = file('L4_program2.txt');
+  const p2 = coloned(file('L4_program2.txt'));
   const entries = (text) => text.split('\n').filter((l) => l.trim() !== '').length;
 
   await openText();
@@ -779,6 +788,7 @@ async function textEditor() {
   await checkAct(!(await enabled('[data-testid="text-editor-apply"]')) && (await applyButton()) === 'Applied', 'paused, the draft applies itself; the button reads Applied');
   check(/Saved/.test(await editorStatus()), 'and the status says Saved');
   const applied = await area();
+  check(applied === coloned(p1), 'pasted lines that open a block got their colons on Apply');
   // Days run: the gutter lights by each line's outcome, and an if counts its days true.
   await speed(10);
   // (430) One costed line a day: a day lights the line that ran, or a false `if` and its
@@ -842,16 +852,17 @@ async function textEditor() {
   check(!(await exists('[data-testid="text-editor"]')) && (await block()).length === entries(p2), `Esc closes onto Program B's ${entries(p2)} lines`);
   // Too many lines: the ones past the limit are red, Apply refuses, and a leave that
   // couldn't save keeps the draft for the next open.
-  const tooMany = Array.from({ length: 130 }, () => 'idle').join('\n');
+  const tooMany = Array.from({ length: 10_002 }, () => 'idle').join('\n');
   await openText();
   await sleep(200);
   await paste(tooMany);
+  await waitFor(`document.querySelectorAll('.te-gutter [data-line-status="red"]').length > 0`, 'the lines past the limit', 10000);
   const g2 = await gutter();
   const over = g2.filter((l) => l.status === 'red');
   // 391: paused, the paste auto-applies and is refused: the status says so, Apply offered again.
-  await sleep(200);
-  check(over.length === 2 && over.every((l) => /at most 128 lines/.test(l.note)) && /^Not applied/.test(await editorStatus()) && (await enabled('[data-testid="text-editor-apply"]')),
-    `130 lines: the 2 past the limit are red, "${over[0]?.note}"; the auto-apply refused, Apply offered`);
+  await waitFor(`/^Not applied/.test(document.querySelector('[data-testid="text-editor-status"]').textContent)`, 'the refusal', 10000);
+  check(over.length === 2 && over.every((l) => /at most 10,?000 lines/.test(l.note)) && /^Not applied/.test(await editorStatus()) && (await enabled('[data-testid="text-editor-apply"]')),
+    `10,002 lines: the 2 past the limit are red, "${over[0]?.note}"; the auto-apply refused, Apply offered`);
   await click('[data-testid="text-editor-apply"]');
   await sleep(200);
   const refused = await editorStatus();
@@ -861,7 +872,7 @@ async function textEditor() {
   check((await block()).length === entries(p2) && /not saved/.test(await noticeText()), `closing can't save them either, and says so: ${await noticeText()}`);
   await openText();
   await sleep(200);
-  check((await area()) === tooMany, 'reopened, the unsaved 130-line draft is still there');
+  check((await area()) === tooMany, 'reopened, the unsaved draft is still there');
   await paste(p2);
   await click('[data-testid="text-editor-apply"]');
   await sleep(200);
@@ -929,7 +940,7 @@ async function programElse() {
   await sleep(200);
   // The engine writes the canonical form: `ELSE` as `else`.
   const back = (await area()).trimEnd();
-  check(back === typed.replace('ELSE', 'else') && applied.trimEnd() === typed, `and back: the text reads the same (${JSON.stringify(back)})`);
+  check(back === coloned(typed.replace('ELSE', 'else')) && applied.trimEnd() === coloned(typed), `and back: the text reads the same (${JSON.stringify(back)})`);
   await click('.nav-tile[data-nav="programs"]');
   await sleep(100);
   // At 1x: each day's outcomes. (430) One costed line a day, so a pass is four days (each
@@ -967,7 +978,7 @@ async function instructionPanel() {
     const groups = await evaluate(`[...document.querySelectorAll('.ins-group')].map((g) => g.dataset.group)`);
     check(groups[0] === 'Commands' && groups.at(-1) === 'Control flow', `instruction groups: ${groups.join(', ')}`);
     const ifs = await entries('[data-group="Control flow"] [data-instruction^="if "]');
-    check(ifs.length === 1 && / > 0%?$/.test(ifs[0].text), `one if entry (334), > 0: ${ifs.map((x) => x.text).join(' | ')}`);
+    check(ifs.length === 1 && / > 0%?:$/.test(ifs[0].text), `one if entry (334), > 0: ${ifs.map((x) => x.text).join(' | ')}`);
     // 334: one entry per shape; 359: its optional part in brackets (`build <building> [up to
     // N]`, filling a building).
     const builds = await evaluate(`[...document.querySelectorAll('[data-group="Build"] .ins-item')].map((b) => b.dataset.shape + '=' + b.dataset.instruction)`);
@@ -977,7 +988,7 @@ async function instructionPanel() {
     const found = (await entries('[data-testid="instructions"] .ins-item')).map((x) => x.text);
     check(found.includes('build solar panel'), `filter "solar": ${found.join(' | ')}`);
     await filter('');
-    check(!(await exists('[data-instruction="else"]')), 'no else in an empty program');
+    check(!(await exists('[data-instruction="else:"]')), 'no else in an empty program');
     await click('[data-group="Control flow"] [data-instruction^="if "]');
     await sleep(300);
     const [cmd] = await entries('[data-group="Commands"] .ins-item');
@@ -986,7 +997,7 @@ async function instructionPanel() {
     const text = await area();
     const caret = await evaluate(`(() => { const a = document.querySelector(${q(AREA)}); return a.value.slice(0, a.selectionStart).split('\\n').length - 1; })()`);
     check(new RegExp(`^${ifs[0].text}\\n  ${cmd.text}$`).test(text) && caret === 1, `the clicks write an if and its body, the caret on it: ${JSON.stringify(text)} (line ${caret})`);
-    check(await exists('[data-instruction="else"]'), 'else offered below an if body');
+    check(await exists('[data-instruction="else:"]'), 'else offered below an if body');
     const cmdCard = await hover(`[data-group="Commands"] [data-instruction=${q(cmd.text)}]`);
     // 420: a shape shows its verb's own card; a filter match, filled in, the building's.
     const shapeCard = await hover('[data-group="Build"] .ins-item');
@@ -1001,7 +1012,7 @@ async function instructionPanel() {
     // With the caret on the `if` line, a line goes into its body; no else there (it would take the body).
     await evaluate(`(() => { const a = document.querySelector(${q(AREA)}); a.focus(); a.setSelectionRange(0, 0); a.dispatchEvent(new KeyboardEvent('keyup')); })()`);
     await sleep(300);
-    check(!(await exists('[data-instruction="else"]')), 'no else on an if line with a body');
+    check(!(await exists('[data-instruction="else:"]')), 'no else on an if line with a body');
     await click(`[data-group="Commands"] [data-instruction=${q(cmd.text)}]`);
     await sleep(300);
     const under = await area();
@@ -1323,7 +1334,7 @@ async function programsBlocks() {
   };
   await add('[data-group="Control flow"] [data-instruction^="if "]');
   await add(`[data-group="Commands"] [data-instruction=${q(cmd.text)}]`);
-  await add('[data-instruction="else"]');
+  await add('[data-instruction="else:"]');
   await add(`[data-group="Commands"] [data-instruction=${q(cmd.text)}]`);
   await add(`[data-group="Commands"] [data-instruction=${q(cmd.text)}]`);
   // The last one out of the else's body, then 4 runs in its number field.
@@ -1346,7 +1357,7 @@ async function programsBlocks() {
   await waitFor(`!!document.querySelector('[data-testid="text-editor-area"]')`, 'the Text mode', 3000);
   const text = await evaluate(`document.querySelector('[data-testid="text-editor-area"]').value`);
   const ifText = (await ins('[data-group="Control flow"] [data-instruction^="if "]'))[0]?.text;
-  const want = `${ifText}\n  ${cmd.text}\nelse\n  ${cmd.text}\n4x ${cmd.text}\n`;
+  const want = `${ifText}\n  ${cmd.text}\nelse:\n  ${cmd.text}\n4x ${cmd.text}\n`;
   check(text === want, `Text shows the same lines: ${JSON.stringify(text)}`);
   await shot('programs-text');
   await click('[data-testid="mode-blocks"]');
@@ -1384,6 +1395,206 @@ async function programsBlocks() {
   const barTitle = await evaluate(`${bar}.dataset.tip`);
   check(/^\d+\/12 days(, \d+ failed)?\. .* this pass/.test(barTitle) && !(await exists('[data-testid="block-lines"] > li:last-child .rep-dot')), `a 12x line shows a bar, not dots: "${barTitle}"`);
   await partialDay();
+  await click('.nav-tile[data-nav="programs"]');
+}
+
+/** Section 12 (492): blank lines, colons and indents in the text editor, from scenario
+ * everything, typed with real keys. */
+async function textLayout() {
+  await freshLogicGame();
+  await click('.prog-tabs button[data-program="0"]');
+  await maxProcs();
+  await openText();
+  const KEYS = { Enter: 13, Backspace: 8, ArrowUp: 38, ArrowDown: 40, Home: 36, End: 35 };
+  const key = async (k, { ctrl = false } = {}) => {
+    const code = KEYS[k] ?? k.toUpperCase().charCodeAt(0);
+    const base = { key: k, code: KEYS[k] ? k : `Key${k.toUpperCase()}`, windowsVirtualKeyCode: code, modifiers: ctrl ? 2 : 0 };
+    await send('Input.dispatchKeyEvent', { ...base, type: k === 'Enter' ? 'keyDown' : 'rawKeyDown', ...(k === 'Enter' ? { text: '\r' } : {}), ...(ctrl && k === 'z' ? { commands: ['undo'] } : {}) });
+    await send('Input.dispatchKeyEvent', { ...base, type: 'keyUp' });
+    await sleep(40);
+  };
+  const type = async (text) => {
+    for (const c of text) await send('Input.insertText', { text: c });
+    await sleep(40);
+  };
+  const caret = () => evaluate(`(() => { const a = document.querySelector(${q(AREA)}); const l = a.value.slice(0, a.selectionStart).split('\\n'); return [l.length - 1, l.at(-1).length].join(':'); })()`);
+  /** An empty text area, the focus in it. */
+  const clear = async () => {
+    await setValue(AREA, '');
+    await evaluate(`document.querySelector(${q(AREA)}).focus()`);
+    await sleep(300);
+  };
+  const statuses = () => evaluate(`[...document.querySelectorAll('.te-gutter .te-row, .te-gutter [data-line-status]')].map((d) => d.dataset.lineStatus ?? '-').join(' ')`);
+  const notes = () => evaluate(`[...document.querySelectorAll('.te-notes .te-row')].map((d) => d.textContent)`);
+
+  // Colons and indents, no space typed by hand.
+  await clear();
+  await type('if credits > 1000');
+  await key('Enter');
+  await type('idle');
+  await key('Enter');
+  await key('Backspace');
+  await type('else');
+  await key('Enter');
+  const typed = await area();
+  check(typed === 'if credits > 1000:\n  idle\nelse:\n  ' && (await caret()) === '3:2', `an if/else typed with Enter and Backspace alone: ${JSON.stringify(typed)}, caret ${await caret()}`);
+  // A half-typed `if` gets none, by Enter or an arrow.
+  await clear();
+  await type('if');
+  await key('Enter');
+  await type('if credits');
+  await key('ArrowUp');
+  const half = await area();
+  check(!half.includes(':'), `a half-typed if gets no colon: ${JSON.stringify(half)}`);
+  // An arrow off the line puts it in, the caret where the player went; one undo takes it out and
+  // moving about doesn't put it back until the line is edited.
+  await clear();
+  await type('idle');
+  await key('Enter');
+  await type('while credits < 5');
+  check((await area()) === 'idle\nwhile credits < 5', 'no colon while the caret is on the line');
+  await key('ArrowUp');
+  const up = [await area(), await caret()];
+  check(up[0] === 'idle\nwhile credits < 5:' && up[1] === '0:4', `an arrow off the line adds the colon, the caret stays: ${JSON.stringify(up)}`);
+  await key('z', { ctrl: true });
+  const undone = await area();
+  await key('ArrowDown');
+  await key('ArrowUp');
+  await sleep(500);
+  const still = await area();
+  check(undone === 'idle\nwhile credits < 5' && still === undone, `one undo takes it out, and it stays out: ${JSON.stringify([undone, still])}`);
+  await key('ArrowDown');
+  await key('End');
+  await type('0');
+  await key('ArrowUp');
+  check((await area()) === 'idle\nwhile credits < 50:', `edited, the line gets it again: ${JSON.stringify(await area())}`);
+  // A click elsewhere.
+  await clear();
+  await type('if credits > 7');
+  const at = await evaluate(`(() => { const r = document.querySelector('[data-testid="text-editor-status"]').getBoundingClientRect(); return { x: r.left + 4, y: r.top + r.height / 2 }; })()`);
+  for (const t of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type: t, x: at.x, y: at.y, button: 'left', clickCount: 1 });
+  await sleep(100);
+  check((await area()) === 'if credits > 7:', `a click elsewhere adds it: ${JSON.stringify(await area())}`);
+  // Pasted over as many lines: theirs on Apply, but the caret's own only once it leaves; an
+  // undone one stays out through the next paste's Apply.
+  await setValue(AREA, 'idle\n2x idle\n3x idle');
+  await sleep(500);
+  await evaluate(`(() => { const a = document.querySelector(${q(AREA)}); a.focus(); a.select(); })()`);
+  await send('Input.insertText', { text: 'if credits > 1\n  idle\nwhile foundation grant not complete' });
+  await sleep(700);
+  const pasted = [await area(), await caret()];
+  check(pasted[0] === 'if credits > 1:\n  idle\nwhile foundation grant not complete' && pasted[1] === '2:35', `pasted over as many lines, their colons on Apply, the caret's line none yet: ${JSON.stringify(pasted)}`);
+  await key('ArrowUp');
+  check((await area()).endsWith('complete:'), 'and its own once the caret leaves');
+  await key('z', { ctrl: true });
+  await sleep(500);
+  await evaluate(`(() => { const a = document.querySelector(${q(AREA)}); a.setSelectionRange(0, 0); })()`);
+  await send('Input.insertText', { text: '# one\n# two\n' });
+  await sleep(700);
+  check((await area()).endsWith('not complete'), `an undone colon stays out through another paste: ${JSON.stringify(await area())}`);
+  // Running, pasted with the focus then elsewhere: the speed key that applies it types nothing.
+  await speed(1);
+  await setValue(AREA, 'if credits > 2\n  idle\nidle');
+  await sleep(300);
+  await evaluate('document.activeElement?.blur()');
+  await send('Input.dispatchKeyEvent', { type: 'keyDown', key: '2', code: 'Digit2', text: '2', windowsVirtualKeyCode: 50 });
+  await send('Input.dispatchKeyEvent', { type: 'keyUp', key: '2', code: 'Digit2', windowsVirtualKeyCode: 50 });
+  await sleep(300);
+  const keyed = [await area(), await evaluate('document.activeElement === document.body')];
+  await speed(0);
+  check(keyed[0] === 'if credits > 2:\n  idle\nidle' && keyed[1], `a speed key applies a paste and types nothing: ${JSON.stringify(keyed)}`);
+  // Any other line's colon is an error.
+  await clear();
+  await type('idle:');
+  await sleep(300);
+  const [st, why] = [await statuses(), (await notes())[0]];
+  check(/red/.test(st) && /only a line that opens a block/.test(why), `idle: is red: ${st}, "${why}"`);
+
+  // Blank lines: kept through Apply, the Library and a reload.
+  const spaced = '# top\n\nif credits > 5:\n\n  idle\n\n\n  2x idle\nelse:\n  3x idle\n\n\n4x idle';
+  await setValue(AREA, `${spaced}\n\n`);
+  await sleep(300);
+  if (await enabled('[data-testid="text-editor-apply"]')) await click('[data-testid="text-editor-apply"]');
+  await sleep(200);
+  const reopen = async () => {
+    await click('.nav-tile[data-nav="programs"]');
+    await sleep(100);
+    await openText();
+    await sleep(200);
+    return (await area()).trimEnd();
+  };
+  const spacedBack = await reopen();
+  check(spacedBack === spaced, `blank lines stay after Apply: ${JSON.stringify(spacedBack)}`);
+  await setValue('[data-testid="loadout-name"]', 'Spaced');
+  await click('[data-testid="loadout-save-new"]');
+  await sleep(150);
+  const slot = await evaluate(`[...document.querySelectorAll('[data-loadout]')].find((l) => l.querySelector('.loadout-name')?.textContent === 'Spaced')?.dataset.loadout ?? null`);
+  const count = await evaluate(`document.querySelector('[data-loadout="${slot}"] .loadout-lines').textContent`);
+  check(/^\s*7\b/.test(count), `the Library counts its lines without them: "${count}"`);
+  await setValue(AREA, 'idle');
+  await sleep(400);
+  await click(`[data-testid="loadout-load-${slot}"]`);
+  await sleep(200);
+  const loaded = await reopen();
+  check(loaded === spaced, `and after the Library: ${JSON.stringify(loaded)}`);
+  await speed(1);
+  await sleep(1200);
+  await speed(0);
+  await sleep(300);
+  await load(url);
+  await speed(0);
+  await openText();
+  await sleep(200);
+  const reloaded = (await area()).trimEnd();
+  check(reloaded === spaced, `and after a reload: ${JSON.stringify(reloaded)}`);
+  await shot('blank-lines-text');
+  // Blocks shows none, nor a colon; a dragged line takes its own along.
+  await click('[data-testid="mode-blocks"]');
+  await waitFor(`!!document.querySelector('[data-testid="block-editor"]')`, 'the Blocks mode', 3000);
+  const blocks = await evaluate(`(() => { const r = [...document.querySelectorAll('[data-testid="block-lines"] > li')]; const b = r.map((l) => l.getBoundingClientRect()); return { n: r.length, gaps: b.slice(1).map((x, i) => Math.round(x.top - b[i].bottom)), text: r.map((l) => l.querySelector('.line-name')?.textContent ?? l.textContent) }; })()`);
+  check(blocks.n === 7 && Math.max(...blocks.gaps) === Math.min(...blocks.gaps) && !blocks.text.some((t) => t.trim().endsWith(':')), `Blocks shows the 7 lines with no gap or colon: ${JSON.stringify(blocks)}`);
+  await shot('blank-lines-blocks');
+  await evaluate(`(() => {
+    const rows = document.querySelectorAll('[data-testid="block-lines"] > li');
+    const dt = new DataTransfer();
+    window.__fire = (n, t) => document.querySelectorAll('[data-testid="block-lines"] > li')[n].dispatchEvent(new DragEvent(t, { bubbles: true, cancelable: true, dataTransfer: dt }));
+    window.__fire(rows.length - 1, 'dragstart');
+  })()`);
+  await sleep(100);
+  await evaluate(`(() => { window.__fire(0, 'dragover'); window.__fire(0, 'drop'); })()`);
+  await sleep(300);
+  await click('[data-testid="mode-text"]');
+  await waitFor(`!!document.querySelector(${q(AREA)})`, 'the Text mode', 3000);
+  await sleep(200);
+  const moved = (await area()).trimEnd();
+  const wantMoved = '\n\n4x idle\n# top\n\nif credits > 5:\n\n  idle\n\n\n  2x idle\nelse:\n  3x idle';
+  check(moved === wantMoved, `dragged to the top, its two blank lines go along: ${JSON.stringify(moved)}`);
+
+  // Several hundred lines: applied, run, and typed in.
+  const long = Array.from({ length: 100 }, (_, i) => `if credits > ${i}:\n  idle\n\nelse:\n  2x idle\n# part ${i}\nrun data center all`).join('\n');
+  await setValue(AREA, long);
+  await waitFor(`/Saved/.test(document.querySelector('[data-testid="text-editor-status"]').textContent)`, 'the 600 lines applied', 10000);
+  const first = await overDays(async () => evaluate(`document.querySelectorAll('.te-gutter [data-line-status="green"]').length`), 6);
+  check(first.some((n) => n > 0) && (await area()) === long, `600 lines apply and run: ${first.join(' ')} green over the days`);
+  await evaluate(`(() => { const a = document.querySelector(${q(AREA)}); a.focus(); const at = a.value.indexOf('idle', a.value.length / 2) + 4; a.setSelectionRange(at, at); })()`);
+  // The page's own time per keystroke: the key to the frame after it.
+  const cost = [];
+  const slow = async (c) => {
+    await evaluate(`(() => { window.__done = null; const a = document.querySelector(${q(AREA)}); a.addEventListener('input', () => { const t = performance.now(); requestAnimationFrame(() => setTimeout(() => { window.__done = performance.now() - t; })); }, { once: true, capture: true }); })()`);
+    await send('Input.insertText', { text: c });
+    await waitFor('window.__done !== null', 'the key', 5000);
+    cost.push(Math.round(await evaluate('window.__done')));
+    await sleep(30);
+  };
+  await key('Enter');
+  for (const c of 'if credits > 5 and energy < 20') await slow(c);
+  const sorted = [...cost].sort((x, y) => x - y);
+  console.log(`     ms per key in 600 lines: ${cost.join(' ')}`);
+  check(sorted[Math.floor(sorted.length / 2)] < 100, `typing in it stays smooth: ${sorted[Math.floor(sorted.length / 2)]} ms a key, worst ${sorted.at(-1)}`);
+  await clear();
+  await click(`[data-testid="loadout-menu-${slot}"]`);
+  await click(`[data-testid="loadout-delete-${slot}"]`);
+  await sleep(100);
   await click('.nav-tile[data-nav="programs"]');
 }
 

@@ -15,8 +15,8 @@ use crate::fx::Fx;
 use crate::modifiers::modifier;
 use crate::rules::Rules;
 use crate::state::{
-    slot_letter, Amount, Clause, Cleared, Condition, Entry, GameState, Join, Joined, LineOutcome, Op, Overclock,
-    Program, Reading, Repeat, SetValue, Tab, Verb, FUND,
+    same_lines, slot_letter, Amount, Clause, Cleared, Condition, Entry, GameState, Join, Joined, LineOutcome, Op,
+    Overclock, Program, Reading, Repeat, Saved, SetValue, Tab, Verb, FUND,
 };
 
 use super::economy::{BOREDOM, PROCESSORS};
@@ -166,7 +166,12 @@ pub static DEF: ModuleDef = ModuleDef {
                 Some(("0", "1000")),
                 "(436) processors on Program A at a run's start, at most those the run has; the rest start free",
             ),
-            param("max_entries", K::Int, Some(("1", "10000")), "most lines in one program"),
+            param(
+                "max_entries",
+                K::Int,
+                Some(("1", "10000")),
+                "most lines in one program (492: a failsafe, not a rule of play)",
+            ),
             param(
                 "overclock_base_cap",
                 K::Fx,
@@ -314,12 +319,43 @@ fn program_mut(g: &mut GameState, program: u32) -> Result<&mut Program, String> 
 /// ([`locked`] says why).
 pub fn set_program(r: &Rules, g: &mut GameState, program: u32, entries: &[Entry]) -> Result<(), String> {
     check_entries(r, g, program, entries)?;
+    if respace(program_mut(g, program)?, entries) {
+        return Ok(());
+    }
     // (395) An edit, not a load: the lines last loaded or saved are kept to compare with.
     let cleared = clearing(g, program, entries);
     program_mut(g, program)?.editing();
     put_entries(g, program, entries)?;
     program_mut(g, program)?.clear(cleared);
     Ok(())
+}
+
+/// (492) `entries` are the program's lines with other blank lines between them.
+fn only_blanks(p: &Program, entries: &[Entry]) -> bool {
+    p.entries != entries && same_lines(&p.entries, entries)
+}
+
+/// (492) Whether action `a` changes nothing but a program's blank lines: no program edit for the
+/// fixed program challenge, and no order given (`Run::last_order`).
+pub fn blanks_only(g: &GameState, a: &crate::action::Action) -> bool {
+    use crate::action::Action as A;
+    match a {
+        A::SetProgram { program, entries } | A::EditProgram { program, entries, .. } => {
+            g.run.programs.get(*program as usize).is_some_and(|p| only_blanks(p, entries))
+        }
+        _ => false,
+    }
+}
+
+/// (492) An edit of blank lines alone: the lines take them and nothing else moves, the pointer,
+/// its days and this pass's results included; the tab counts as edited (395). False for any other.
+fn respace(p: &mut Program, entries: &[Entry]) -> bool {
+    let only = only_blanks(p, entries);
+    if only {
+        p.editing();
+        p.entries = entries.to_vec();
+    }
+    only
 }
 
 /// (443) What an edit to `entries` clears, for [`Program::clear`]: the tab as it stands when
@@ -417,6 +453,9 @@ pub fn edit_program(
     from: &[Option<u32>],
 ) -> Result<(), String> {
     check_entries(r, g, program, entries)?;
+    if respace(program_mut(g, program)?, entries) {
+        return Ok(());
+    }
     let n = slot_letter(program);
     let cleared = clearing(g, program, entries);
     let old_len = g.run.programs[program as usize].entries.len();
@@ -525,10 +564,10 @@ pub fn edit_program(
                 }
         })
     });
-    // (458) The lines this pass hasn't run: new or changed in this edit (its indent aside), or moved
+    // (458) The lines this pass hasn't run: new or changed in this edit (its indent and blank lines aside), or moved
     // up from below the pointer. A note, `continue`, `break` or `breakpoint` has nothing to do; the line the pointer was on
     // has its own rule above.
-    let flat = |e: &Entry| Entry { depth: 0, ..e.clone() };
+    let flat = |e: &Entry| Entry { depth: 0, gap: 0, ..e.clone() };
     let runs = |e: &Entry| !e.op.is_text() && !e.op.is_free_control();
     let fresh: Vec<bool> = from
         .iter()
@@ -800,7 +839,7 @@ pub fn settle(entries: &mut [Entry]) {
         if depth > deepest || block.place_error(e).is_some() {
             let lead = "  ".repeat(depth.saturating_sub(deepest));
             let text = format!("{lead}{}", crate::program_text::entry_text(e));
-            *e = Entry { op: Op::Unparsed { text }, depth: depth.min(deepest) as u8, var: None };
+            *e = Entry { op: Op::Unparsed { text }, depth: depth.min(deepest) as u8, var: None, gap: e.gap };
         }
         block = block.after(e);
     }

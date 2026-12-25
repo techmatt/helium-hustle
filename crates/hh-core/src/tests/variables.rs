@@ -1,7 +1,7 @@
 //! (328) Program variables (docs/rules/programs-variables.md): the table, `X = value`, a variable
 //! where a number goes, the unlock, saved programs and the text form.
 
-use super::support::{lines, own, put};
+use super::support::{coloned, lines, own, put};
 use super::{all_lines_open, f, logic_open, outcomes, rules, set};
 use crate::modules::programs::variables;
 use crate::program_text::{entry_text, parse, parse_line, to_text};
@@ -33,8 +33,8 @@ fn lines_read_and_write_their_variables() {
         "fund aegis RATE",
     ] {
         let (op, v) = parse_line(line).unwrap_or_else(|e| panic!("{line}: {e}"));
-        let e = Entry { op, depth: 0, var: v };
-        assert_eq!(entry_text(&e), line, "reads back as written");
+        let e = Entry { var: v, ..Entry::new(op) };
+        assert_eq!(entry_text(&e), coloned(line), "reads back as written");
     }
     // A game name in capitals is the name, not a variable.
     assert_eq!(parse_line("fund AEGIS").unwrap().1, None);
@@ -76,9 +76,9 @@ fn an_unknown_variable_is_red_and_refused() {
     assert!(p.lines.iter().all(|l| l.status != "red") && matches!(p.entries[0].op, Op::Set { .. }), "{:?}", p.lines);
     // set_program refuses a line naming one the table lacks.
     let (op, v) = parse_line("BATCH x idle").unwrap();
-    assert!(put(&r, &mut g, vec![Entry { op: op.clone(), depth: 0, var: v.clone() }]).is_err());
+    assert!(put(&r, &mut g, vec![Entry { var: v.clone(), ..Entry::new(op.clone()) }]).is_err());
     var(&r, &mut g, "BATCH", "3");
-    put(&r, &mut g, vec![Entry { op, depth: 0, var: v }]).unwrap();
+    put(&r, &mut g, vec![Entry { var: v, ..Entry::new(op) }]).unwrap();
     // Removing it is refused while a line names it.
     assert!(r.apply(&mut g, &Action::RemoveVariable { name: "BATCH".into() }).is_err());
     put(&r, &mut g, vec![Entry::command("idle", 1)]).unwrap();
@@ -132,7 +132,7 @@ fn a_variable_stands_after_percent() {
     let mut g = all_lines_open(&r);
     var(&r, &mut g, "CYCLE", "3");
     let e = lines(&r, &g, "if run day % CYCLE = 0\n  idle");
-    assert_eq!(entry_text(&e[0]), "if run day % CYCLE = 0");
+    assert_eq!(entry_text(&e[0]), "if run day % CYCLE = 0:");
     assert_eq!(e[0].variables(), vec!["CYCLE"]);
     let Op::If { when } = &e[0].op else { panic!("an if") };
     g.run.day = 6;
@@ -149,7 +149,7 @@ fn capital_words_the_parser_knows_read_as_themselves() {
     // A keyword or verb in capitals beside a variable reads as written.
     let (op, var) = parse_line("IF credits < RESERVE").unwrap();
     assert!(matches!(op, Op::If { .. }) && var.is_none());
-    assert_eq!(entry_text(&Entry::at(op, 0)), "if credits < RESERVE");
+    assert_eq!(entry_text(&Entry::at(op, 0)), "if credits < RESERVE:");
     assert_eq!(parse_line("pay ATLAS BATCH").unwrap().1.as_deref(), Some("BATCH"));
     // A reading's word is no variable's name: `DAY` is the run day either way.
     let r = rules();
@@ -268,7 +268,7 @@ fn saved_programs_carry_their_variables() {
     let saved = &g.career.library[0];
     assert_eq!(saved.variables.len(), 1, "only the variables its lines name");
     // Its text is its lines alone (487).
-    assert_eq!(to_text(&g.run.programs[0].entries), "while credits < RESERVE\n  sell cloud compute\n");
+    assert_eq!(to_text(&g.run.programs[0].entries), "while credits < RESERVE:\n  sell cloud compute\n");
     // Loading adds the ones the table lacks, never overwriting one it has.
     put(&r, &mut g, vec![]).unwrap();
     r.apply(&mut g, &Action::RemoveVariable { name: "RESERVE".into() }).unwrap();

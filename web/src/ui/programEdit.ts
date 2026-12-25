@@ -113,6 +113,22 @@ export function clauseModulo(c: Clause, text: string, names: string[]): Clause |
   return null;
 }
 
+/** (492) A line without the blank lines above it: what it does. */
+function ungapped(e: Entry): Entry {
+  const { gap: _, ...rest } = e;
+  return rest as Entry;
+}
+
+const lineKeys = new WeakMap<Entry[], string>();
+
+/** (492) A program's lines as one string, their blank lines aside: two that match play alike.
+ * Kept per list, as a view's lines are asked for many times a draw. */
+export function linesKey(es: Entry[]): string {
+  let key = lineKeys.get(es);
+  if (key === undefined) lineKeys.set(es, (key = JSON.stringify(es.map(ungapped))));
+  return key;
+}
+
 /** A line's depth: 0 at the top level. */
 export function depthOf(e: Entry | undefined): number {
   return e?.depth ?? 0;
@@ -334,6 +350,67 @@ export function indentText(
   return { from, to, insert, start: from, end: end > to ? span + 1 : span };
 }
 
+// ---- colons and indents in Text (492) ---------------------------------------------------
+
+/** Whether a text line starts with a word that opens a block (an `if`, `else`, `while` or `until`). */
+export function blockWord(line: string): boolean {
+  return /^\s*(if|else|while|until)\b/i.test(line);
+}
+
+/** `text` with a colon at the end of each of its lines `at` that starts with a block word and has
+ * none yet; `reads`: the engine takes that line as it stands. */
+export function withColons(text: string, reads: (line: number) => boolean): string {
+  return text
+    .split('\n')
+    .map((l, k) => (blockWord(l) && !/:\s*$/.test(l) && reads(k) ? l.replace(/\s*$/, ':') : l))
+    .join('\n');
+}
+
+/** The lines an edit from `was` to `now` put in at once (a paste, a drop): those between what stayed
+ * at the start and at the end, when they are several; else none (typing). */
+export function linesPutIn(was: string, now: string): string[] {
+  const [a, b] = [was, now].map((t) => t.split('\n'));
+  const least = Math.min(a.length, b.length);
+  let start = 0;
+  while (start < least && a[start] === b[start]) start++;
+  let end = 0;
+  while (end < least - start && a[a.length - 1 - end] === b[b.length - 1 - end]) end++;
+  const put = b.slice(start, b.length - end);
+  return put.length > 1 ? put : [];
+}
+
+/** The Text mode's Enter over the selection `start`..`end`: the span it replaces and what goes in.
+ * The new line keeps the indent of the one it ends, one level deeper at the end of a line that
+ * `opens` a block; text split off goes on at that indent. */
+export function enterKey(text: string, start: number, end: number, opens: (line: string) => boolean): { from: number; to: number; insert: string } {
+  const from = text.lastIndexOf('\n', start - 1) + 1;
+  const left = text.slice(from, start);
+  const lead = /^[ \t]*/.exec(left)?.[0] ?? '';
+  // At the line's start or in its indent: the whole line goes down as it is.
+  if (lead === left) return { from: start, to: end, insert: `\n${lead}` };
+  const nl = text.indexOf('\n', end);
+  const right = text.slice(end, nl < 0 ? text.length : nl);
+  const last = right.trim() === '';
+  const to = end + (right.length - right.trimStart().length);
+  return { from: start, to, insert: `\n${lead}${last && opens(left) ? '  ' : ''}` };
+}
+
+/** The Text mode's Backspace at `at`, the start of an indented line's text: that indent, and the
+ * one a level back to put in its place (the block's around it: the nearest line above less
+ * indented); null anywhere else. */
+export function backspaceKey(text: string, at: number): { from: number; to: number; insert: string } | null {
+  const from = text.lastIndexOf('\n', at - 1) + 1;
+  const lead = text.slice(from, at);
+  const next = text[at];
+  if (lead === '' || /[^ \t]/.test(lead) || next === ' ' || next === '\t') return null;
+  // A tab counts two spaces, as the engine reads an indent.
+  const width = (l: string) => [...(/^[ \t]*/.exec(l)?.[0] ?? '')].reduce((n, c) => n + (c === '\t' ? 2 : 1), 0);
+  const now = width(lead);
+  const above = text.slice(0, Math.max(0, from - 1)).split('\n').reverse();
+  const outer = from === 0 ? undefined : above.find((l) => l.trim() !== '' && width(l) < now);
+  return { from, to: at, insert: ' '.repeat(outer === undefined ? Math.max(0, now - 2) : width(outer)) };
+}
+
 function sameReading(a: Reading, b: Reading): boolean {
   return JSON.stringify(Object.entries(a).sort()) === JSON.stringify(Object.entries(b).sort());
 }
@@ -421,6 +498,15 @@ export function insertedAt(old: Entry[], next: Entry[], row: number): Entry[] {
   return next.map((e, j) => (j === row ? e : ({ ...e, [ORIGIN]: j < row ? j : j - 1 } as Tagged)));
 }
 
+/** (492) `next`, tagged with where its lines came from in `old`, each with that line's blank lines
+ * (none on a new one): an insert in Blocks, which shows none, leaves them where they are. */
+export function withGaps(old: Entry[], next: Entry[]): Entry[] {
+  return next.map((e) => {
+    const k = (e as Tagged)[ORIGIN];
+    return { ...e, gap: k === undefined ? undefined : old[k].gap };
+  });
+}
+
 /** Per line of an edit's result, the old line it came from (`null`: new), each old line at
  * most once; the tags stripped. An edit that rebuilt every line (an insert through the
  * text form) carries none: then the lines are matched ([`matchOrigins`]). */
@@ -440,11 +526,11 @@ export function originsOf(old: Entry[], next: Entry[]): { entries: Entry[]; from
   return { entries, from };
 }
 
-/** A line's instruction, its count (446: a number or a variable), its `up to rank` and its
- * depth aside: one of those changed, or a line moved in or out of a body, is the same line, as
+/** A line's instruction, its count (446: a number or a variable), its `up to rank`, its blank
+ * lines and its depth aside: one of those changed, or a line moved in or out of a body, is the same line, as
  * `edit_program` has it. */
 function lineKey(e: Entry): string {
-  const { depth: _, ...rest } = e;
+  const { depth: _, gap: _gap, ...rest } = e;
   // (487) `fund AXIS` is a verb's line and `3x fund AXIS` a command's: one instruction.
   if (rest.op === 'act' && rest.verb === 'fund' && rest.target && isVariable(rest.target) && !rest.resource && !rest.amount && !rest.up_to) {
     return lineKey({ op: 'command', command: 'fund', target: rest.target, count: 1 });
@@ -460,8 +546,9 @@ function lineKey(e: Entry): string {
  * before, a line was typed over, not put in: those unchanged at the end and the start pair in
  * place first, so typing over a line never hands its twin's place to another. */
 export function matchOrigins(old: Entry[], next: Entry[]): (number | null)[] {
+  const [was, now] = [old, next].map((es) => es.map((e) => JSON.stringify(ungapped(e))));
   if (old.length === next.length) {
-    const same = (i: number) => JSON.stringify(old[i]) === JSON.stringify(next[i]);
+    const same = (i: number) => was[i] === now[i];
     let end = old.length;
     while (end > 0 && same(end - 1)) end--;
     let start = 0;
@@ -473,16 +560,36 @@ export function matchOrigins(old: Entry[], next: Entry[]): (number | null)[] {
       return k === null ? null : k + start;
     });
   }
-  return matchRun(old, next);
+  if (was.length * now.length <= MOST_PAIRS) return matchRun(old, next);
+  // (492) Too long to weigh whole: the lines unchanged at the end and the start pair first (there a
+  // twin may take the other's place).
+  let end = 0;
+  while (end < was.length && end < now.length && was[was.length - 1 - end] === now[now.length - 1 - end]) end++;
+  const [m, n] = [was.length - end, now.length - end];
+  let start = 0;
+  while (start < m && start < n && was[start] === now[start]) start++;
+  const middle = matchRun(old.slice(start, m), next.slice(start, n));
+  return next.map((_, j) => {
+    if (j < start) return j;
+    if (j >= n) return j - n + m;
+    const k = middle[j - start];
+    return k === null ? null : k + start;
+  });
 }
+
+/** (492) The most pairs of lines weighed at once (2,000 lines against 2,000): past it a rewrite's
+ * lines are new. */
+export const MOST_PAIRS = 4_000_000;
 
 /** The heaviest run of [`matchOrigins`]. */
 function matchRun(old: Entry[], next: Entry[]): (number | null)[] {
+  if (old.length * next.length > MOST_PAIRS) return next.map(() => null);
   const a = old.map(lineKey);
   const b = next.map(lineKey);
-  const w = (i: number, j: number) => (a[i] !== b[j] ? 0 : JSON.stringify(old[i]) === JSON.stringify(next[j]) ? 2 : 1);
+  const [was, now] = [old, next].map((es) => es.map((e) => JSON.stringify(ungapped(e))));
+  const w = (i: number, j: number) => (a[i] !== b[j] ? 0 : was[i] === now[j] ? 2 : 1);
   // best[i][j]: the heaviest common run of old[i..] and next[j..].
-  const best = Array.from({ length: a.length + 1 }, () => new Array<number>(b.length + 1).fill(0));
+  const best = Array.from({ length: a.length + 1 }, () => new Uint32Array(b.length + 1));
   for (let i = a.length - 1; i >= 0; i--) {
     for (let j = b.length - 1; j >= 0; j--) {
       const pair = w(i, j) > 0 ? best[i + 1][j + 1] + w(i, j) : 0;
@@ -523,7 +630,7 @@ export function numberHalfTyped(text: string, caret: number, base: string): bool
   if (/^\s*\d+ ?[x×*]$/i.test(left)) return true;
   // The place of a number deleted, or not typed yet: a count's, an `up to`'s, a comparison's.
   if (/^\s*$/.test(left) && /^ ?[x×*] /i.test(right)) return true;
-  return /(\bup to( rank)?|[<>=≤≥]) ?$/i.test(left) && /^ ?(%|and\b|or\b|$)/i.test(right);
+  return /(\bup to( rank)?|[<>=≤≥]) ?$/i.test(left) && /^ ?(%|:|and\b|or\b|$)/i.test(right);
 }
 
 /** An instruction's line (`line`, as the instruction panel lists it) put into a program's
@@ -537,8 +644,8 @@ export function insertLine(lines: string[], cursor: number, line: string): { lin
   const here = out[at] ?? '';
   const lead = (s: string) => /^[ \t]*/.exec(s)?.[0] ?? '';
   // 438: an `else if` comes with its indent too, and opens a body as an `else` does.
-  const isElse = /^\s*else(\s+if\s.*)?\s*$/i.test(line);
-  const opens = /^\s*(if\s|while\s|else\s+if\s|else\s*$|until\s+done\s*:?\s*$)/i.test(here);
+  const isElse = /^\s*else(\s+if\s.*)?\s*:?\s*$/i.test(line);
+  const opens = /^\s*(if\s|while\s|else\s+if\s|else\s*:?\s*$|until\s+done\s*:?\s*$)/i.test(here);
   const indent = isElse ? lead(line) : opens ? `${lead(here)}  ` : lead(here);
   const text = line.trim();
   const block = /^(if|while)\s/i.test(text) || /^until\s+done\s*:?$/i.test(text) || isElse;

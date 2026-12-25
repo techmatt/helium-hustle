@@ -2,7 +2,7 @@
 //! [not] complete` and `<repeatable project> completed <cmp> N` (docs/rules/programs-readings.md).
 
 use super::fund_up_to::{game, PICKET};
-use super::support::{put, write};
+use super::support::{coloned, put, write};
 use super::{f, logic_open, rules};
 use crate::content::content;
 use crate::modules::programs;
@@ -31,7 +31,7 @@ fn a_program_restarts_until_its_research_is_bought() {
     let mut g = game(&r);
     let text = "idle\nif class d theorems not researched\n  continue\n2x sell cloud compute\n";
     write(&r, &mut g, text);
-    assert_eq!(to_text(&g.run.programs[0].entries).trim_end(), text.trim_end());
+    assert_eq!(to_text(&g.run.programs[0].entries), coloned(text));
     r.apply(&mut g, &Action::SetProcessors { program: 0, processors: 1 }).unwrap();
     for _ in 0..10 {
         r.advance(&mut g, 1);
@@ -51,10 +51,10 @@ fn the_lines_read_and_write_and_hold() {
     let r = rules();
     let mut g = game(&r);
     for text in ["if foundation grant complete", "if picket completed < 3"] {
-        assert_eq!(op_text(&parse_op(text).unwrap()), text);
+        assert_eq!(op_text(&parse_op(text).unwrap()), coloned(text));
     }
     let both = "while class d theorems not researched and credits > 1000";
-    assert_eq!(op_text(&parse_op(both).unwrap()), both);
+    assert_eq!(op_text(&parse_op(both).unwrap()), coloned(both));
 
     assert!(!holds(&r, &g, "if foundation grant complete"));
     assert!(holds(&r, &g, "if foundation grant not complete"));
@@ -81,7 +81,7 @@ fn the_lines_read_and_write_and_hold() {
 /// Every research item and project reads by its shown name, `%`, `+` and digits in it too.
 #[test]
 fn every_name_reads_and_writes_both_ways() {
-    let check = |text: String| assert_eq!(op_text(&parse_op(&text).unwrap()), text);
+    let check = |text: String| assert_eq!(op_text(&parse_op(&text).unwrap()), coloned(&text));
     for x in &content().research {
         let name = x.name.to_lowercase();
         check(format!("if {name} researched"));
@@ -192,10 +192,10 @@ fn the_lists_and_completion_offer_them() {
         let i = flow.items.iter().find(|i| i.label.starts_with(shape)).unwrap();
         i.choices.iter().find(|c| c.name == name).map(|c| c.text.clone())
     };
-    assert_eq!(text("if ", "Research: Class D Theorems").as_deref(), Some("if class d theorems researched"));
-    assert_eq!(text("while ", "Research: Class D Theorems").as_deref(), Some("while class d theorems not researched"));
-    assert_eq!(text("if ", "Projects: Foundation Grant").as_deref(), Some("if foundation grant complete"));
-    assert_eq!(text("if ", "Projects: Times completed: Picket").as_deref(), Some("if picket completed > 0"));
+    assert_eq!(text("if ", "Research: Class D Theorems").as_deref(), Some("if class d theorems researched:"));
+    assert_eq!(text("while ", "Research: Class D Theorems").as_deref(), Some("while class d theorems not researched:"));
+    assert_eq!(text("if ", "Projects: Foundation Grant").as_deref(), Some("if foundation grant complete:"));
+    assert_eq!(text("if ", "Projects: Times completed: Picket").as_deref(), Some("if picket completed > 0:"));
     for (typed, rest) in [
         ("if class d th", "eorems researched"),
         ("if class d theorems n", "ot researched"),

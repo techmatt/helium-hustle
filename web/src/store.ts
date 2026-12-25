@@ -26,6 +26,7 @@ import {
   type LinesRun,
   type Loadout,
   type EndSummary,
+  type Entry,
   type ParsedText,
   type ProjectDoneView,
   type Scenario,
@@ -94,6 +95,7 @@ import {
   refusedKey,
   skipKey,
 } from './storageKeys';
+import { linesKey } from './ui/programEdit';
 import { markAfterChange, markAfterImport, markText, newRunSpeedOf, readAfterRetirement, readMark, type AfterRetirement } from './startupMark';
 import {
   AUTOSAVE_MS,
@@ -1096,14 +1098,16 @@ function whenText(v: View): string {
  * saved: a reload starts it again. */
 interface IfHistory {
   key: string;
+  /** (492) The view's lines last found to match `key`, so a draw compares them once, not once a line. */
+  held?: Entry[];
   bits: number[];
   observed: number;
 }
 const ifHistory: IfHistory[] = [];
 
 /** A program's history key: its lines in this timeline's run, so a new run or timeline reloading the same lines doesn't count the old one's days. */
-function ifKey(v: View, entries: unknown): string {
-  return `${runKey(v)}:${JSON.stringify(entries)}`;
+function ifKey(v: View, entries: Entry[]): string {
+  return `${runKey(v)}:${linesKey(entries)}`;
 }
 
 /** Folds a span's `if_true` bits into each program's history; a program whose lines
@@ -1131,7 +1135,9 @@ function noteIfTrue(v: View, ran: LinesRun): void {
 export function ifFired(program: number, line: number): { fired: number; of: number } | null {
   const h = ifHistory[program];
   const p = store.view.programs[program];
-  if (!h || !p || h.observed === 0 || h.key !== ifKey(store.view, p.entries)) return null;
+  if (!h || !p || h.observed === 0 || !h.key.startsWith(`${runKey(store.view)}:`)) return null;
+  if (h.held !== p.entries && h.key !== ifKey(store.view, p.entries)) return null;
+  h.held = p.entries;
   const of = Math.min(10, h.observed);
   let bits = (h.bits[line] ?? 0) & ((1 << of) - 1);
   let fired = 0;
@@ -1283,11 +1289,11 @@ let breaks = 0;
 
 /** A run and its tab `program`'s lines, as `broken` keeps them: the run number and falls,
  * then the lines as JSON (the state's and the view's `entries` serialize alike). */
-function brokenKey(run: number, ended: number, entries: unknown): string {
-  return `${run}:${ended}|${JSON.stringify(entries ?? null)}`;
+function brokenKey(run: number, ended: number, entries: Entry[] | undefined): string {
+  return `${run}:${ended}|${linesKey(entries ?? [])}`;
 }
 
-type ProgramsHead = StateHead & { run: { programs: { entries: unknown }[] } };
+type ProgramsHead = StateHead & { run: { programs: { entries: Entry[] }[] } };
 
 /** `heldBy`: the tab whose unsaved edits held the load back (none: it failed). */
 function noteBroken(state: string, [program, line]: [number, number], heldBy?: number): void {
@@ -1344,7 +1350,7 @@ function breakAt([program, line]: [number, number], reason: string | null, heldB
   }
   const p = store.view.programs[program];
   const notice = reason === null ? 'Paused: breakpoint' : `Paused: load ${heldBack ? 'skipped' : 'failed'} — ${reason.replace(/\.$/, '')}.`;
-  store.programBreak = { id: ++breaks, program, line, reason, held: heldBack, entries: gone ? '' : JSON.stringify(p?.entries ?? []), notice, opened: false };
+  store.programBreak = { id: ++breaks, program, line, reason, held: heldBack, entries: gone ? '' : linesKey(p?.entries ?? []), notice, opened: false };
   playlog.log('program_break', { program, line, reason, ...(heldBack ? { held: true } : {}) });
   setNotice(notice);
   emit();
@@ -1356,7 +1362,7 @@ export function breakLine(s: Store, program: number): { line: number; reason: st
   const b = s.programBreak;
   if (!b || b.program !== program || s.speed !== 0) return null;
   const p = s.view.programs[program];
-  if (!p || JSON.stringify(p.entries) !== b.entries) return null;
+  if (!p || linesKey(p.entries) !== b.entries) return null;
   return { line: b.line, reason: b.reason, held: b.held };
 }
 

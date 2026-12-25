@@ -47,7 +47,13 @@ fn every_kind_has_its_color() {
         pairs(&[("fund", "verb"), ("foundation grant", "thing"), ("2", "number")])
     );
     assert_eq!(kinds("research Basic Blueprints"), pairs(&[("research", "verb"), ("Basic Blueprints", "thing")]));
-    assert_eq!(kinds("until done:"), pairs(&[("until done:", "control")]));
+    // 492: a block line's colon with it.
+    assert_eq!(kinds("until done:"), pairs(&[("until done", "control"), (":", "control")]));
+    assert_eq!(
+        kinds("  while credits < 5: "),
+        pairs(&[("while", "control"), ("credits", "thing"), ("5", "number"), (":", "control")])
+    );
+    assert_eq!(kinds("idle:"), pairs(&[]));
     assert_eq!(kinds("else"), pairs(&[("else", "control")]));
     // 438: `else if`, its condition colored as an `if`'s.
     assert_eq!(kinds("else if credits > 5")[0], pairs(&[("else if", "control")])[0]);

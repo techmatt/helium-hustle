@@ -105,7 +105,7 @@ pub fn parse_program(name: &str, text: &str) -> Result<(Program, bool), String> 
         }
         let (op, var) = hh_core::program_text::parse_line(t.trim()).map_err(at)?;
         let depth = levels.depth(t).min(u8::MAX as usize) as u8;
-        p.entries.push(Entry { op, depth, var });
+        p.entries.push(Entry { var, ..Entry::at(op, depth) });
         p.lines += 1;
     }
     Ok((p, startup))

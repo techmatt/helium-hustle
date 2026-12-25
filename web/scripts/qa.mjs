@@ -148,15 +148,15 @@ const GRAMMAR = [
   'build solar panel',
   'build data center up to 5',
   'buy land',
-  'if credits > 100',
+  'if credits > 100:',
   '  buy regolith',
-  'if helium-3 < 50% and free processors > 0',
+  'if helium-3 < 50% and free processors > 0:',
   '  load pads',
-  'if energy per day < -5 or run day > 30',
+  'if energy per day < -5 or run day > 30:',
   '  launch pads helium-3',
-  'if free land > 1 or idle pads > 0',
+  'if free land > 1 or idle pads > 0:',
   '  run smelter 0',
-  'if programming researched and foundation grant not complete',
+  'if programming researched and foundation grant not complete:',
   '  idle',
   'set pads helium-3 up to 2',
   'run smelter 1',
@@ -1218,8 +1218,8 @@ async function pass(seed, width, theme, others = []) {
       if (!(await exists('[data-testid="calendar-year"]'))) await toAct2();
       await clear();
       const PROGRAMS = [
-        ['nested3', ['while credits < 1000000', '  if energy < 1%', '    while science < 5', '      sell cloud compute', '  else', '    sell cloud compute', 'build solar panel']],
-        ['two-whiles', ['while credits < 50', '  sell cloud compute', 'while energy < 10', '  buy power']],
+        ['nested3', ['while credits < 1000000:', '  if energy < 1%:', '    while science < 5:', '      sell cloud compute', '  else:', '    sell cloud compute', 'build solar panel']],
+        ['two-whiles', ['while credits < 50:', '  sell cloud compute', 'while energy < 10:', '  buy power']],
       ];
       const norm = (s) => s.split('\n').map((l) => l.replace(/\s+$/, '')).filter(Boolean).join('\n');
       for (const [name, body] of PROGRAMS) {
@@ -1299,7 +1299,7 @@ async function pass(seed, width, theme, others = []) {
       }
       if (!(await exists('[data-testid="text-editor"]'))) await click('[data-testid="mode-text"]', 'Text mode');
       await waitFor(`!!document.querySelector('[data-testid="text-editor-area"]')`, 'the text editor', 3000);
-      const src = ['while credits < RESERVE', '  if science > HALF', '    sell cloud compute', 'RESERVE = RESERVE + KILO', 'build solar panel'].join('\n') + '\n';
+      const src = ['while credits < RESERVE:', '  if science > HALF:', '    sell cloud compute', 'RESERVE = RESERVE + KILO', 'build solar panel'].join('\n') + '\n';
       await setValue('[data-testid="text-editor-area"]', src);
       await sleep(500);
       const red = await evaluate(`[...document.querySelectorAll('[data-testid="text-editor"] [data-line-status="red"]')].map((e) => Number(e.dataset.line) + 1)`);

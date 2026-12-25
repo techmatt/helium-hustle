@@ -19,7 +19,8 @@ Part of the `programs` module ([programs.md](programs.md): lines, processors, *L
 | `set_startup {loadout}` (null: none) | before Metaprogramming; no such loadout |
 | `import_library {library}` (344: the whole library replaced, the web client's copy kept outside the save; the startup mark kept while its slot is held) | a blank or overlong name |
 
-`set_program` (the UI's Reset and Clear) and a load restart the pointer at the top. `restart_program`
+`set_program` (the UI's Reset and Clear) and a load restart the pointer at the top; (492) a
+`set_program` or `edit_program` that changes blank lines alone keeps the pointer, its days and the pass's results. `restart_program`
 does so with the lines unchanged: the pointer to line 1 with no days done, every repeat
 line's pass, `until done` mark and this pass's results (413) cleared, so each line runs fresh from the next step
 (paused, the next tick); it is no program edit, so the hands-off marker stands

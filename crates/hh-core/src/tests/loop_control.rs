@@ -280,7 +280,7 @@ fn an_edit_in_a_loop_leaves_a_legal_pointer() {
             for op in [Op::Continue {}, Op::Break {}, Op::Breakpoint {}] {
                 let what = format!("day {stop}, {op:?} at {k}");
                 let mut with = lines.clone();
-                with.insert(k, Entry { op, depth: lines[k].depth, var: None });
+                with.insert(k, Entry::at(op, lines[k].depth));
                 let from = (0..lines.len() as u32 + 1)
                     .map(|i| match i.cmp(&(k as u32)) {
                         std::cmp::Ordering::Less => Some(i),

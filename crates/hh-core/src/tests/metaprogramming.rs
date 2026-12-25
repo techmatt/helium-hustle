@@ -128,7 +128,7 @@ fn a_program_of_its_verbs_does_each_job_once_then_is_done_while_it_loops() {
     ];
     // It reads back from its text, every line open.
     let text = crate::program_text::to_text(&lines);
-    assert!(text.starts_with("if timeline % 2 = 1\n"), "{text}");
+    assert!(text.starts_with("if timeline % 2 = 1:\n"), "{text}");
     let parsed = crate::program_text::parse(&r, &g, &text);
     assert_eq!(parsed.entries, lines, "{text}");
     assert!(parsed.lines.iter().all(|l| l.status == "ok" || l.status == "blank"), "{:?}", parsed.lines);
@@ -544,8 +544,8 @@ fn a_shape_shows_its_verbs_card_and_each_choice_its_own() {
         ("load \"<program>\" into <tab | this>", "help:load_program"),
         ("assign processors <tab | this> <N | all>", "help:assign_processors"),
         ("set speed <speed | pause>", "help:set_speed"),
-        ("if <reading> <comparison> N", "help:if"),
-        ("while <reading> <comparison> N", "help:while"),
+        ("if <reading> <comparison> N:", "help:if"),
+        ("while <reading> <comparison> N:", "help:while"),
     ] {
         // An entry the game hasn't opened here is not listed.
         let Some(i) = items.iter().find(|i| i.label == label) else {

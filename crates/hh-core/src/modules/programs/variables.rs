@@ -270,7 +270,8 @@ pub fn fitted<'a>(g: &GameState, entries: &'a [Entry]) -> Cow<'a, [Entry]> {
     let mut out = entries.to_vec();
     for e in &mut out {
         if type_error(g, e).is_some() {
-            *e = Entry::at(Op::Unparsed { text: crate::program_text::entry_text(e) }, e.depth);
+            let op = Op::Unparsed { text: crate::program_text::entry_text(e) };
+            *e = Entry { gap: e.gap, ..Entry::at(op, e.depth) };
         }
     }
     super::settle(&mut out);

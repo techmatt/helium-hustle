@@ -32,10 +32,10 @@ to do or not:
 | `buy land` | `buy_land` | Each run buys land, as the Buy Land action would; unaffordable, it fails. |
 | `buy land up to N` | `buy_land` (`up_to` N) | The same while less than N land is owned in all (free plus built on, `economy::land_owned`); at N or more it is **done**: the day, nothing else (388). One purchase adds `land_per_purchase`, so it may pass N. |
 | a verb | `act` (`verb`, `target`, `tab`, `amount`; a `fund` line's `up_to`, `resource`) | [programs-verbs.md](programs-verbs.md). |
-| `if <condition>` | `if` (`when`) | Its day, nothing else; it never fails. Checked once, when the pointer reaches it, whatever the processors. True: the pointer moves into its body, which then runs whole, whatever the condition does meanwhile. False: the pointer jumps past the whole body at once, however long, on to its chain's next branch when one follows. |
-| `else if <condition>` | `else_if` (`when`) | 438: its chain's next branch ([programs-blocks.md](programs-blocks.md), *Else if*): checked as an `if` (its day) when the branch above was false, else **free**, passed with its body. |
-| `else` | `else` | **Free**, no outcome: the branches above decide. Reached from one's body (it ran), the pointer passes it and jumps its body. |
-| `while <condition>` | `while` (`when`) | Its day when the pointer reaches it, checked once; it never fails (311). False: the pointer jumps past its whole body. True: into its body, which loops ([programs-blocks.md](programs-blocks.md), *Loops*). An empty body is a wait: while true the pointer stays on the `while`, a day each. |
+| `if <condition>:` | `if` (`when`) | Its day, nothing else; it never fails. Checked once, when the pointer reaches it, whatever the processors. True: the pointer moves into its body, which then runs whole, whatever the condition does meanwhile. False: the pointer jumps past the whole body at once, however long, on to its chain's next branch when one follows. |
+| `else if <condition>:` | `else_if` (`when`) | 438: its chain's next branch ([programs-blocks.md](programs-blocks.md), *Else if*): checked as an `if` (its day) when the branch above was false, else **free**, passed with its body. |
+| `else:` | `else` | **Free**, no outcome: the branches above decide. Reached from one's body (it ran), the pointer passes it and jumps its body. |
+| `while <condition>:` | `while` (`when`) | Its day when the pointer reaches it, checked once; it never fails (311). False: the pointer jumps past its whole body. True: into its body, which loops ([programs-blocks.md](programs-blocks.md), *Loops*). An empty body is a wait: while true the pointer stays on the `while`, a day each. |
 | `until done:` | `until_done` | (374) Its day when the pointer reaches it, a fresh pass; it never fails. Into its body, which runs in passes ([programs-blocks.md](programs-blocks.md), *Until done*). An empty body is done at once: past it. |
 | `<VAR> = ...` | `set` (`variable`, `value`) | (328) Gives a program variable a number, a reading's value, itself ± N or a name: [programs-variables.md](programs-variables.md). |
 | `continue` | `continue` | (463) **Free**, no outcome: round the innermost loop around it, or to the program's first line ([programs-blocks.md](programs-blocks.md), *Continue and break*). |
@@ -131,7 +131,7 @@ A program as text (`program_text`: export, parse, the Text view): [programs-text
 |---|---|---|---|
 | `program_count` | 5 | 1 to 100 | Program tabs. |
 | `start_processors` | 1 | 0 to 1000 | (436) processors on Program A at a run's start, at most those the run has; the rest start free. |
-| `max_entries` | 128 | 1 to 10000 | Most lines in one program. |
+| `max_entries` | 10000 | 1 to 10000 | Most lines in one program (492: a failsafe, not a rule of play). |
 | `overclock_base_cap` | 1.5 | 1 to 100 | The most an overclock multiplies output, before research. |
 | `logic_unlock_processors` | 2 | 0 to 1000 | Working processors that first open every line but plain commands (a career first). |
 | `loadout_name_max` | 40 | 1 to 1000 | Most characters in a saved program's or talent setup's name. |

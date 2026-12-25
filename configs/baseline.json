@@ -81,7 +81,7 @@
       "params": {
         "program_count": 5,
         "start_processors": 1,
-        "max_entries": 128,
+        "max_entries": 10000,
         "overclock_base_cap": "1.5",
         "logic_unlock_processors": 2,
         "loadout_name_max": 40,

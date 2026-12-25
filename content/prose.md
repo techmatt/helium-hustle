@@ -3438,13 +3438,13 @@ This line sets how many processors a program tab has, as the − and + buttons o
 
 This line changes the game's speed, as the speed buttons do: set speed 3x. A set speed pause line pauses the game until you resume it, and the program carries on from its next line.
 
-### `panels:programs.if_help.text` b546cde1
+### `panels:programs.if_help.text` 2655c8be
 
-This line runs the lines indented under it only when its comparison is true: if credits > 1000. It can also ask whether research is bought or a project is built: if class d theorems not researched, if foundation grant complete. Put an else if line after the block to check another comparison when this one is false, and an else line last for the lines that run when none is true.
+This line runs the lines indented under it only when its comparison is true: if credits > 1000. The line ends in a colon, which the game adds for you. It can also ask whether research is bought or a project is built: if class d theorems not researched, if foundation grant complete. Put an else if line after the block to check another comparison when this one is false, and an else line last for the lines that run when none is true.
 
-### `panels:programs.while_help.text` 6783cead
+### `panels:programs.while_help.text` 6a76cba9
 
-This line runs the lines indented under it again and again while its comparison is true: while credits < 1000. It can also wait for research or a project: while foundation grant not complete. The program moves on to the lines after the block once the comparison is false. A break line in the block leaves it early, and a continue line goes back to its top.
+This line runs the lines indented under it again and again while its comparison is true: while credits < 1000. The line ends in a colon, which the game adds for you. It can also wait for research or a project: while foundation grant not complete. The program moves on to the lines after the block once the comparison is false. A break line in the block leaves it early, and a continue line goes back to its top.
 
 ### `panels:launch_pads.intro.text` 24b5adcf
 

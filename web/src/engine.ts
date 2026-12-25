@@ -399,8 +399,9 @@ export type Tab = number | 'this';
 
 /** A program line: an instruction and its `depth` (absent: 0), one more than the block
  * line (`if`, `else if`, `else`, `while`, `until done`) whose body holds it (311: blocks nest); (328) `var`: the program
- * variable standing for its own number (a count, `up to`, a verb's amount). */
-export type Entry = Op & { depth?: number; var?: string | null };
+ * variable standing for its own number (a count, `up to`, a verb's amount); (492) `gap`: the blank
+ * lines above it in the text (absent: none), which do nothing. */
+export type Entry = Op & { depth?: number; var?: string | null; gap?: number };
 
 /** (487) A program variable's type (hh-core `state::VarType`). */
 export type VariableKind = 'number' | 'ideology' | 'resource' | 'project';

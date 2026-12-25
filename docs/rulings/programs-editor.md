@@ -36,7 +36,7 @@ off in 426). Variables and the right column (Variables, Library, All instruction
   *Default (458):* a block line half typed over waits too, so the program keeps its place in it.
   So does a repeat count or other number still being typed (Matt, Dec 23; 461). *Default (461):*
   still being typed is the caret at it; leaving it or the field applies.
-  *Defaults (063):* blanks dropped. **Colors** (Matt, Dec 16, 387): control flow, verbs,
+  **Colors** (Matt, Dec 16, 387): control flow, verbs,
   named things (a resource its own), numbers, variables, comments; a red line plain; All
   instructions alike, as the legend.
 - **Tab completes in Text (Matt, Dec 23; 461).** Gray text ahead of the cursor shows the rest of
@@ -49,6 +49,27 @@ off in 426). Variables and the right column (Variables, Library, All instruction
   [rules/programs-text.md](../rules/programs-text.md), *Completion*. *Defaults (461):* `else` before
   `else if`; a word in capitals tries the player's variables first; further readings after `and` or
   `or`, and tracks after a comma, complete too.
+- **Blank lines are kept (Matt, Dec 24; 492).** They format a program, so they stay through Apply,
+  the Library, `load` lines, game saves, copy, export and import, several in a row too; only those at a
+  program's end are dropped, and spaces on one. They do nothing (free, no mark, never the pointer's, in no
+  line count, ending no block), and Blocks shows none: each belongs to the line below, moves and goes with it. Changing
+  them alone makes a tab unsaved, so they can be saved, but is no program edit (the fixed
+  program challenge) and restarts nothing. A program's `load` of another program is held back by them as by any
+  unsaved edit; a `load` of the same program is done (Matt). *Defaults (492):* that `load`
+  leaves the tab unsaved; no order either (a `quiet_days` count goes on). Spec: [rules/programs-text.md](../rules/programs-text.md), *Blank lines*.
+- **The line limit is a failsafe (Matt, Dec 24; 492).** `max_entries` is 10,000 (was 128), in braces
+  too: nobody should reach it, and nothing sizes itself by it (the sim's author keeps its own 128).
+- **A colon ends each line that opens a block (Matt, Dec 24; 492):** `if`, `else if`, `else`,
+  `while`, `until done`, and no other (red, saying so). Typing it is optional; the game always
+  writes it (Text, copy, export, All instructions, completion), Blocks never shows it. The editor
+  adds a missing one when the cursor leaves the line (Enter, an arrow, a click elsewhere), only on a line that reads,
+  the cursor staying where it went; one undo takes it out, and it stays out until the
+  line is edited; pasted text gets its colons on Apply. *Default (492):* completion adds one to
+  `else` and `until done`, where the line is sure to be over, not after a condition.
+- **Text indents itself (Matt, Dec 24; 492).** Enter at the end of a block line starts the next a level
+  deeper, colon typed or not; after any other line it keeps the indent. Backspace at the start
+  of an indented line's text goes back a level. *Defaults (492):* a half-typed block line counts as any other; a level back
+  is the indent of the nearest line above that has less.
 - **One gutter (2026-11-23).** Both modes show run state the same way: green ran, gray
   skipped, red unparsed, amber locked, fired k/10 on `if`s, the reasons. A repeated line
   shows one small dot per day of its pass up to 8 (430: a day is a run per processor; green
