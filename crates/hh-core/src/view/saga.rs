@@ -113,7 +113,7 @@ pub struct PinInfo {
 }
 
 /// A pin's name and what it opened, from its log kind and id.
-fn pin_info(kind: &str, id: &str) -> PinInfo {
+fn pin_info(r: &Rules, g: &GameState, kind: &str, id: &str) -> PinInfo {
     use super::effects as fx_lines;
     let c = crate::content::content();
     let none = || (id.to_string(), String::new(), Vec::new());
@@ -131,7 +131,9 @@ fn pin_info(kind: &str, id: &str) -> PinInfo {
         "research" => {
             c.research_item(id).map_or_else(none, |x| (x.name.clone(), x.description.clone(), fx_lines::research(x)))
         }
-        "project" => c.project(id).map_or_else(none, |x| (x.name.clone(), x.description.clone(), fx_lines::project(x))),
+        "project" => {
+            c.project(id).map_or_else(none, |x| (x.name.clone(), x.description.clone(), fx_lines::project_now(r, g, x)))
+        }
         "scouts" => {
             // `wave_W_N`: flight W brought N scouts (355: "flight" in the text, the id unchanged).
             let mut it = id.trim_start_matches("wave_").split('_');
@@ -268,7 +270,7 @@ pub fn build(r: &Rules, g: &GameState, skip: bool) -> SagaView {
                 .map(|t| &t.chronicle)
                 .chain(s.history.iter().map(|h| &h.chronicle))
                 .flat_map(|c| c.pins.iter())
-                .map(|p| (format!("{}:{}", p.kind, p.id), pin_info(&p.kind, &p.id)))
+                .map(|p| (format!("{}:{}", p.kind, p.id), pin_info(r, g, &p.kind, &p.id)))
                 .collect()
         }),
         chart_now: Shown::new(skip, "saga.chart_now", || crate::chronicle::sample_now(r, g, true)),

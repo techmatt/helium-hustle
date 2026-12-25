@@ -15,8 +15,15 @@ function runsText(v: View, e: Entry, r: ResultView): string | null {
   if (r.ran == null || r.count == null) return null;
   // The command's own name says what a run does: "Buy Ice", "Sell Cloud Compute".
   const word = e.op === 'command' ? commandName(v, e).split(' ')[0] : '';
-  const did = e.op === 'build' ? 'built' : e.op === 'buy_land' || word === 'Buy' ? 'bought' : word === 'Sell' ? 'sold' : 'ran';
+  // 493: `buy GOOD` has no row of its own, so no name: its command says it.
+  const buys = e.op === 'buy_land' || word === 'Buy' || (e.op === 'command' && e.command === 'buy');
+  const did = e.op === 'build' ? 'built' : buys ? 'bought' : word === 'Sell' ? 'sold' : 'ran';
   return `${did} ${r.ran} of ${r.count}${r.so_far ? ' so far' : ''}`;
+}
+
+/** (493) A pads command: its days skip for want of a ready pad, any other line's at its cap. */
+export function padsLine(e: Entry): boolean {
+  return e.op === 'command' && (e.command === 'load_pads' || e.command === 'launch_pads');
 }
 
 /** The result's kind, then why ("failed: needed 30 Regolith, had 12",
@@ -41,7 +48,7 @@ export function resultText(v: View, e: Entry, r: ResultView): string {
   }
   if (r.kind === 'success' && r.at_cap && !r.ran) return `success: already full${r.so_far ? ' so far' : ''}`;
   if (r.kind === 'skipped') {
-    if (runs) return `skipped: ${runs}`;
+    if (runs) return `skipped: ${runs}${padsLine(e) ? ', no pad ready' : ''}`;
     if (r.short) return `skipped: ${shortText(v, r.short, true)}`;
     if (r.outcome === 'skipped') return `skipped: ${skipReason(e)}`;
     // 395: a `load` held back, by the tab the engine names (442: `this` its own).

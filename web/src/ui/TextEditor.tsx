@@ -313,13 +313,15 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
   // follows it; an edited one is kept, and Apply replaces the program with it.
   // 381: only a real change resyncs: an Apply leaves the entries as the base already holds
   // them, and the player's own text (`ELSE`, a spacing) stays until the view reopens.
+  // 493: also once the parse finds the draft no edit (a blank line typed just before the change).
+  const changed = edited(draft, base, parsed);
   useEffect(() => {
     if (currentJson === base.entries) return;
-    if (edited(draft, base, parsed)) return;
+    if (changed) return;
     const text = textOf(p.entries);
     setBase({ entries: currentJson, text });
     if (text !== draft) rewrite(text);
-  }, [currentJson]);
+  }, [currentJson, changed]);
 
   // Leaving saves: closing the view (✕, Esc, a nav tile), another program's tab, or the
   // page closing.
@@ -420,6 +422,8 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
   // typed text stays whenever the engine holds its lines, so a pause in typing never rewrites the
   // text under the caret.
   const apply = (): string | null => {
+    // 493: a press on Apply leaves the line first, which may just have given it its colon.
+    if (latest.current.parsed?.text !== latest.current.draft) latest.current.parsed = parse(latest.current.draft);
     const { draft, base, parsed } = latest.current;
     const before = store.view.programs[program]?.entries ?? [];
     const r = applyDraft(program, draft, placed.current);
@@ -726,7 +730,7 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
   };
   useLayoutEffect(sync);
 
-  const dirty = edited(draft, base, parsed);
+  const dirty = changed;
   const textLines = draft.split('\n');
   const result = parsed?.result ?? null;
   const statuses = result ? lineStatuses(v, s, program, p, result, textLines.length) : [];

@@ -47,8 +47,8 @@ starts at `concern_start` of the bar (0: no head start). Each day, after intel, 
 `telescope_concern_per_day` while the Deep Space Telescope counts as completed (its
 `telescope_alert` flag), plus, on a run's days only, each `concern_per_rank` axis's positive rank (Nationalist) times
 its rate, plus `concern_per_scout_day` for each scout here (there is no base rate), × `earth_concern_growth_mult` (Cortex keys, [cortex.md](cortex.md); Society's track passive, +2% a node reached, [earth_tech.md](earth_tech.md)), up to the full bar. It never falls for any reason within a timeline, a
-retirement included; the gap runs it day by day, the Telescope and the scouts adding as on any
-day and rank nothing (489, Matt: rank counts only while a run is played). A fall starts it
+retirement included; the gap runs it day by day, the Telescope and the scouts adding (×
+`gap_concern_growth_mult`, a Cortex talent's) and rank nothing (489, Matt: rank counts only while a run is played). A fall starts it
 over with the timeline. The state keeps what built it (`concern_from`: the opening fill, each
 day's rise split over that day's terms by share, a talent's one-off add), for the Space view's
 alert hover; no rule reads it. **The Telescope's rate** is sized so a Telescope standing from a later

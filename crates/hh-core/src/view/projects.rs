@@ -8,6 +8,7 @@ use std::collections::BTreeMap;
 use super::{name, ship_name, Shown, Text};
 use crate::content::{content, Amounts, Condition, Project, ProjectReward, Requirement};
 use crate::fx::Fx;
+use crate::modules::career::Ending;
 use crate::modules::*;
 use crate::rules::Rules;
 use crate::state::GameState;
@@ -135,13 +136,14 @@ pub(super) fn project_done(r: &Rules, g: &GameState) -> Vec<ProjectDoneView> {
     // entry or a timeline's end (a new timeline starts again at run 1).
     let start = g.career.log.iter().rposition(|e| e.run != run || e.kind == "timeline_end").map_or(0, |i| i + 1);
     // Act 1's end (288): the Telescope completes on the tick that retires the run, so on the
-    // new run's day 0 the completions of that tick are still told (the Telescope's card).
-    // Not after a fall (299): a timeline 1 that falls in Act 2's first run starts timeline 2
-    // on day 0 with that same last run, which told the Telescope again.
-    let act1_end = (g.run.day == 0 && g.saga.ended == 0 && g.career.last_run.as_ref().is_some_and(|l| l.act1_end))
-        .then(|| g.career.log.iter().rev().find(|e| e.kind == crate::modules::career::Ending::Act1End.kind()))
-        .flatten();
-    let ended = act1_end.into_iter().flat_map(|end| {
+    // new run's day 0 the completions of that tick are still told (the Telescope's card); (493) so
+    // are those of the day boredom or a program's `retire` line retires a run. Not a retirement
+    // chosen by hand: it shares its tick with completions already told. Not after a fall (299), which starts a timeline on day 0
+    // with that same last run.
+    let untold = g.run.day == 0 && g.career.last_run.as_ref().is_some_and(|l| l.forced || l.by_program);
+    let log = g.career.log.iter().rev().take_while(|e| untold && e.kind != "timeline_end");
+    let end = log.into_iter().find(|e| Ending::is_retirement(&e.kind));
+    let ended = end.into_iter().flat_map(|end| {
         g.career.log[..start].iter().filter(move |e| e.kind == "project" && e.run == end.run && e.tick == end.tick)
     });
     let notes: Vec<_> = ended.chain(g.career.log[start..].iter().filter(|e| e.kind == "project")).collect();
@@ -168,14 +170,16 @@ pub(super) fn project_done(r: &Rules, g: &GameState) -> Vec<ProjectDoneView> {
 }
 
 /// Every live project reward, as `Project: what it gives` (content order), all its completions
-/// together (458).
-pub(super) fn live_rewards(g: &GameState) -> Vec<String> {
+/// together (458), at the price the Power Export Treaty pays now (493).
+pub(super) fn live_rewards(r: &Rules, g: &GameState) -> Vec<String> {
     content()
         .projects
         .iter()
         .map(|p| (p, projects::completions(g, p)))
         .filter(|(_, n)| *n > 0)
-        .flat_map(|(p, n)| reward_text_of(p, n).into_iter().map(move |t| format!("{}: {t}", p.name)))
+        .flat_map(|(p, n)| {
+            reward_text_of(&super::effects::as_paid(r, g, p), n).into_iter().map(move |t| format!("{}: {t}", p.name))
+        })
         .collect()
 }
 
@@ -270,10 +274,10 @@ fn reward_text_of(p: &Project, times: u32) -> Vec<String> {
             ProjectReward::SellExcess { resource, credits } => format!(
                 "{} made past its cap sells at the day's end for {} credits each",
                 name(resource),
-                two_places(*credits)
+                super::numbers::trimmed(*credits)
             ),
             ProjectReward::DemandMult { good, value } => {
-                format!("{} demand ×{} at every launch", name(good), two_places(*value))
+                format!("{} launches pay ×{}", name(good), two_places(*value))
             }
             ProjectReward::DemandNudge { amount } => {
                 // 344 (Matt), as the card's sentence: in the demand panel's percentage points

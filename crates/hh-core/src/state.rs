@@ -807,6 +807,10 @@ pub struct LastRun {
     /// (`forced` is set too). The act scene tells it, not a run summary.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub act1_end: bool,
+    /// (493) A program's `retire` line ended it, inside the day: what that day completed is
+    /// still to be told.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub by_program: bool,
     /// (363) A forced retirement's warnings the player never saw: the one-off events with
     /// condition `boredom_near_cap` (Running on Fumes) fired on the run's last day, the
     /// day the cap retired it, so the run summary shows them. Absent while empty.

@@ -134,7 +134,7 @@ pub(super) fn hand_action(r: &Rules, g: &hh_core::GameState, tab: u32, op: &Op) 
         Verb::LoadProgram => {
             let at = prog::loadout_named(g, target)?;
             let program = to.map_or(tab, |t| t.at(tab));
-            (!prog::holds_loadout(g, at, program)).then_some(Action::LoadLoadout { loadout: at, program })
+            (!prog::holds_loadout(r, g, at, program)).then_some(Action::LoadLoadout { loadout: at, program })
         }
         Verb::LoadTalents => {
             let at = hh_core::modules::cortex::setup_named(g, target)?;

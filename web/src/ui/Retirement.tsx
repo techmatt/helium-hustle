@@ -4,7 +4,7 @@
 import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import type { Fx, StartRow, View } from '../engine';
-import { andList, capitalize, mult, num, perDay, resistanceText, runDateText, sharePercent, signed, uptimeDays, uptimeText } from '../format';
+import { andList, capitalize, held, mult, num, perDay, resistanceText, runDateText, sharePercent, signed, uptimeDays, uptimeText } from '../format';
 import { runKey } from '../freshKeys';
 import { act, nextStart, type Store } from '../store';
 import { PanelHeader, PanelLine, ResChip, Rows, Section, modText, navShown, panelText } from './common';
@@ -52,12 +52,13 @@ function NextRunRows({ v }: { v: View }) {
   return <Rows rows={rows} />;
 }
 
-/** A start row's amount: a resource's, a building's copies, a score with its rank. */
+/** A start row's amount: a resource's (493: floored, as Resources shows a stock), a building's copies, a score with its rank. */
 function startAmount(v: View, x: StartRow): string {
   if (x.kind === 'ideology') {
     const rank = v.next_run.ideology.find((a) => a.axis === x.id)?.rank;
     return `score ${signed(x.amount)}${rank === undefined ? '' : ` (rank ${signed(rank)})`}`;
   }
+  if (x.kind === 'resource') return held(x.amount);
   return x.kind === 'research' || x.kind === 'program' ? '' : num(x.amount);
 }
 
@@ -100,7 +101,7 @@ function NextStart({ v }: { v: View }) {
                 {x.kind === 'ideology' && <Chip id={x.id} title={x.name} />} {x.kind === 'program' ? `The program ${x.name} on Program A` : x.name}
               </>,
               startAmount(v, x),
-              x.parts.map((p) => (x.parts.length > 1 ? `${x.kind === 'ideology' ? signed(p.amount) : num(p.amount)}: ${p.label}` : p.label)),
+              x.parts.map((p) => (x.parts.length > 1 ? `${x.kind === 'ideology' ? signed(p.amount) : x.kind === 'resource' ? held(p.amount) : num(p.amount)}: ${p.label}` : p.label)),
             ),
           )}
         {[...research].map(([label, names]) => line(`research:${label}`, names.join(', '), 'researched', [label]))}
@@ -111,12 +112,16 @@ function NextStart({ v }: { v: View }) {
 
 /** What a retirement keeps (357, Matt): `retirement.carries_over`'s items, one bullet each
  * (split at "; "); 458 (Matt): the research bought for good is one, once any is owned; 429 (Matt): the Cortex's and Earth
- * Tech's bullets, each once its view is open. */
+ * Tech's bullets, each once its view is open; 493: the variables' once there is one, ATLAS's and the swarm's each once met. */
 function CarriesOver({ v }: { v: View }) {
   const items = panelText('retirement.carries_over', {
+    variables: v.variables.length > 0 ? panelText('retirement.carries_variables') : '',
     research: v.kept_research ? panelText('retirement.carries_research') : '',
     cortex: navShown(v, 'cortex') ? panelText('retirement.carries_cortex') : '',
     earth_tech: navShown(v, 'earth_lab') ? panelText('retirement.carries_earth_tech') : '',
+    ideology: panelText(v.swarm?.battle.begun ? 'retirement.carries_ideology_whole' : 'retirement.carries_ideology'),
+    atlas: v.atlas ? panelText('retirement.carries_atlas') : '',
+    swarm: v.swarm ? panelText('retirement.carries_swarm') : '',
   })
     .split('; ')
     .map((x) => x.trim())

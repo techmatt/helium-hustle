@@ -1946,7 +1946,7 @@ async function pass(seed, width, theme, others = []) {
         })`);
         if (card.tracker !== `${card.days} d`) note('text', `${when}: the tracker reads ${card.tracker}, the card ${card.days} days`);
         if (!card.markets.length) note('text', `${when}: no markets on the speculators' card after a wave`);
-        for (const [good, , t] of card.markets) if (!/((<0\.1|[\d.,KM]+) speculators? cuts? what .+ pays by (<0\.1|[\d.]+)%\.|No speculators are on .+\.)$/.test(t)) note('text', `${when}: ${good}'s line on the speculators' card reads "${t}"`);
+        for (const [good, , t] of card.markets) if (!/((<0\.1|[\d.,KM]+) speculators? cuts? the price of .+ by (<0\.1|[\d.]+)%\.|No speculators are on .+\.)$/.test(t)) note('text', `${when}: ${good}'s line on the speculators' card reads "${t}"`);
         await panel('launch_pads');
         const markets = await evaluate(`(() => {
           const t = document.querySelector('[data-panel="launch_pads"] .grid-table');

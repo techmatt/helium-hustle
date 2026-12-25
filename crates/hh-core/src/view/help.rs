@@ -10,7 +10,7 @@ use std::collections::BTreeMap;
 
 use super::effects::ESCALATION_KEY;
 use super::{NavView, Text};
-use crate::content::{content, BuildingEffect, CommandEffect, ResearchEffect};
+use crate::content::{content, BuildingEffect, CommandEffect, ProjectReward, ResearchEffect};
 use crate::fx::Fx;
 use crate::modules::economy::{self, BOREDOM};
 use crate::modules::programs as program_rules;
@@ -192,6 +192,18 @@ fn resource_rows(m: &Met, id: &'static str) -> Vec<Option<HelpRow>> {
     }
     for x in m.commands().filter(|x| has(&x.produces, id)) {
         made.push(x.item());
+    }
+    // (493) A completed project makes some each day (the Universal Research Archive) or sells its
+    // excess for it (the Power Export Treaty).
+    for p in m.projects().into_iter().filter(|p| projects::completed(m.g, &p.id)) {
+        let gives = |x: &ProjectReward| match x {
+            ProjectReward::ProducePerDay { resource, .. } => resource == id,
+            ProjectReward::SellExcess { .. } => id == economy::CREDITS,
+            _ => false,
+        };
+        if p.rewards.iter().any(gives) {
+            made.push(item("project", &p.id, &p.name));
+        }
     }
     // Land comes from Buy Land; credits from launches (every traded good sells for them).
     if id == economy::LAND {

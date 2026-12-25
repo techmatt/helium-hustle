@@ -75,7 +75,7 @@ export function LaunchPads({ s }: { s: Store }) {
                 {/* 483: with Market Awareness, the parts that make it on hover or focus. */}
                 <td data-pay="demand">
                   {m.pay.demand !== null ? (
-                    <span class="help-term" tabIndex={0} data-demand={m.good} {...tip(demandTip(m, promotes))}>
+                    <span class="help-term" tabIndex={0} data-demand={m.good} {...tip(demandTip(m, promotes, v.if_open))}>
                       ×{sharePercentText(m.pay.demand)} ({m.pay.tier})
                     </span>
                   ) : (

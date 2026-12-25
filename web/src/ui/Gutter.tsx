@@ -11,7 +11,7 @@ import { daysPerWake } from '../clock';
 import type { Entry, LineOutcome, ProgramView, Repeat, View } from '../engine';
 import { ifFired, type Store } from '../store';
 import { tip } from './helpText';
-import { passSentence, resultText } from './lineResult';
+import { padsLine, passSentence, resultText } from './lineResult';
 import { NOT_YET, skipReason } from './passText';
 
 /** A status dot: ran (green), skipped by its `if` or at its cap (gray), won't parse (red), not unlocked
@@ -40,7 +40,9 @@ interface RepeatState {
   failed: number;
   /** Bit k: day k (of the first 8) failed. */
   bits: number;
-  /** Days skipped at their cap, and bit k: day k (of the first 8) skipped (gray). */
+  /** (493) A pads line: a skipped day had no pad ready. */
+  pads?: boolean;
+  /** Days skipped (at their cap, or no pad ready), and bit k: day k (of the first 8) skipped (gray). */
   skipped: number;
   skips: number;
   /** (430) Days only some of whose runs went through, and bit k: day k was one (amber). */
@@ -154,7 +156,7 @@ export function entryStatus(v: View, s: Store, program: number, j: number): Line
   // A count a variable stands for is its value now, whole and at least 0, as the engine
   // resolves it each time the line runs (328, `variables::count`).
   const of = e.op !== 'command' ? 0 : e.var ? varCount(v, e.var) : e.count;
-  const repeat = e.op === 'command' && of > 1 ? repeatOf(p, j, of) : null;
+  const repeat = e.op === 'command' && of > 1 ? { ...repeatOf(p, j, of), pads: padsLine(e) } : null;
   const pass = `${passSentence(v, p, j)}.`;
   return { dot, note, title: pass, pass, fired, repeat };
 }
@@ -170,7 +172,7 @@ export function GutterMark({ st, line }: { st: LineStatus | null; line: number }
     // Not run on the last day (jumped with its `if`, or not reached): the last pass, muted.
     // A gray with a note (skipped at its cap) was reached today: its pass is current.
     const stale = (st.dot === 'gray' && st.note === null) || st.dot === 'none' ? ' rep-stale' : '';
-    const title = `${r.done}/${r.of} days${r.failed > 0 ? `, ${r.failed} failed` : ''}${r.partial > 0 ? `, ${r.partial} in part` : ''}${r.skipped > 0 ? `, ${r.skipped} skipped at the cap` : ''}${stale ? ' (an earlier pass)' : ''}. ${st.title}`;
+    const title = `${r.done}/${r.of} days${r.failed > 0 ? `, ${r.failed} failed` : ''}${r.partial > 0 ? `, ${r.partial} in part` : ''}${r.skipped > 0 ? `, ${r.skipped} skipped${r.pads ? ', no pad ready' : ' at the cap'}` : ''}${stale ? ' (an earlier pass)' : ''}. ${st.title}`;
     if (r.of <= MAX_DOTS) {
       return (
         <span class={`rep-dots${stale}`} data-line={line} data-line-status={st.dot} data-repeat={`${r.done}/${r.of}`} data-repeat-failed={r.failed} data-repeat-skipped={r.skipped} {...tip(title)}>

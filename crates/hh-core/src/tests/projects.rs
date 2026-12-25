@@ -154,6 +154,46 @@ fn projects_drain_at_their_rates_and_complete() {
     assert!(r.view(&g).project_done.is_empty());
 }
 
+/// (493) A project completed on the day boredom retires the run is told on the next run's day 0, as
+/// the Telescope is at Act 1's end, and only then; one done on an earlier day isn't told again.
+#[test]
+fn a_project_done_on_the_day_boredom_ends_the_run_is_told() {
+    let r = rules();
+    let mut g = r.new_game(1);
+    g.career.flags.insert(crate::modules::timeline::REVEAL_FLAG.into());
+    r.advance(&mut g, 1);
+    g.run.research.insert("speculator_analysis".into());
+    let costs = [("credits".to_string(), f("100")), ("science".to_string(), f("150"))];
+    g.career.projects.progress.insert("speculator_dossier".into(), costs.into_iter().collect());
+    let cap = r.view(&g).boredom.cap.expect("Act 2 has a boredom cap");
+    set(&mut g, "boredom", &cap.to_string());
+    r.advance(&mut g, 1);
+    assert_eq!((g.career.run_number, g.run.day), (2, 0), "retired by boredom");
+    let told = |g: &GameState| r.view(g).project_done.iter().map(|p| p.id.to_string()).collect::<Vec<_>>();
+    assert_eq!(told(&g), ["speculator_dossier"]);
+    r.advance(&mut g, 1);
+    assert!(told(&g).is_empty(), "day 0 only");
+    set(&mut g, "boredom", &cap.to_string());
+    r.advance(&mut g, 1);
+    assert_eq!((g.career.run_number, told(&g).len()), (3, 0), "done in an earlier run");
+    // A program's `retire` line ends the run inside the day too; the Retire button doesn't.
+    for by_program in [true, false] {
+        let run = g.career.run_number;
+        g.run.research.insert("speculator_analysis".into());
+        g.career.projects.completions.clear();
+        let costs = [("credits".to_string(), f("100")), ("science".to_string(), f("150"))];
+        g.career.projects.progress.insert("speculator_dossier".into(), costs.into_iter().collect());
+        g.run.retire_asked = by_program;
+        r.advance(&mut g, 1);
+        if !by_program {
+            assert_eq!(told(&g), ["speculator_dossier"]);
+            r.apply(&mut g, &crate::Action::Retire).unwrap();
+        }
+        assert_eq!((g.career.run_number, g.run.day), (run + 1, 0));
+        assert_eq!(told(&g).len(), usize::from(by_program));
+    }
+}
+
 /// (425) Every cost paid with no rate set (a new run forgets the rates; a talent's
 /// contribution factor can drop a cost under what is paid): the card shows only "✓ Funded"
 /// lines, with nothing to press, so the day's drain completes it; one still short waits.

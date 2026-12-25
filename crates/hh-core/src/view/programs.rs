@@ -7,7 +7,7 @@ use serde::Serialize;
 use super::breakdown::{short_view, ShortView};
 use super::numbers::capitalize;
 use super::{names, BuildingView, ResourceView};
-use crate::content::content;
+use crate::content::{content, ResearchEffect};
 use crate::fx::Fx;
 use crate::modules::*;
 use crate::rules::Rules;
@@ -245,7 +245,9 @@ fn status(r: &Rules, g: &GameState, i: usize, running: u32) -> Option<ProgramSta
     if problem.is_none() {
         for (l, e) in p.entries.iter().enumerate() {
             let short = g.run.today.shorts.get(&format!("program:{i}:{l}"));
-            let held_back = programs::load_blocked(g, i as u32, &e.op);
+            // (395) A `load` held back: the reason noted as the line ran, not the target tab as it is
+            // now (493).
+            let held_back = p.results.get(l).and_then(|x| x.why.clone()).filter(|_| programs::is_load_line(e));
             let why = match (today.and_then(|t| t.get(&(l as u32))), short) {
                 // A `build` whose price passes its cap (267) needs storage, not stock.
                 (_, Some(s)) if crate::modules::economy::cap(r, g, &s.resource).is_some_and(|c| s.need > c) => {
@@ -270,10 +272,7 @@ fn status(r: &Rules, g: &GameState, i: usize, running: u32) -> Option<ProgramSta
                     continue
                 }
                 (Some(LineOutcome::Skipped), None) => "output would pass its cap".to_string(),
-                // (395) A `load` held back: the tab it names has unsaved edits.
-                (Some(LineOutcome::Done), None) if held_back.is_some() => {
-                    programs::load_held_why(held_back.unwrap_or_default())
-                }
+                (Some(LineOutcome::Done), None) if held_back.is_some() => held_back.unwrap_or_default(),
                 // (393) Not a pad line whose count is a variable at 0: done as any command's.
                 (Some(LineOutcome::Done), None)
                     if programs::pads_line(&e.op)
@@ -344,7 +343,8 @@ pub struct ClauseView {
     /// (487) In a comparison of names, the name its variable holds now (`value` is then none).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
-    /// (487) Why a variable's value can't be read there, so the clause is false.
+    /// (487) Why a variable's value can't be read there, or (493) a reading before its research,
+    /// so the clause is false.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub why: Option<String>,
 }
@@ -491,6 +491,19 @@ pub fn reading_section(reading: &Reading) -> &'static str {
     }
 }
 
+/// (493) Why a reading has no value now: the research that shows it isn't done this run.
+fn unread(g: &GameState, reading: &Reading) -> Option<String> {
+    let (what, shows) = match reading {
+        Reading::Demand { .. } => ("demand", ResearchEffect::RevealDemand),
+        _ if research::reveals_forecast(g) => return None,
+        Reading::WaveTarget { .. } => ("the next wave's target", ResearchEffect::RevealForecast),
+        Reading::AtlasNext { .. } => ("ATLAS's next action", ResearchEffect::RevealForecast),
+        _ => return None,
+    };
+    let item = content().research.iter().find(|x| x.effect.as_ref() == Some(&shows))?;
+    Some(format!("a program can't read {what} until {} is researched this run", item.name))
+}
+
 fn condition_view(r: &Rules, g: &GameState, c: &When) -> ConditionView {
     use programs::variables;
     let clause = |cl: &Clause| {
@@ -499,8 +512,10 @@ fn condition_view(r: &Rules, g: &GameState, c: &When) -> ConditionView {
             let name = variables::id(g, name).map(variables::thing_name);
             return ClauseView { value: None, holds, name, why: None };
         }
+        let value = programs::clause_value(r, g, cl);
         let why = variables::reading_now(r, g, &cl.reading).and_then(Result::err);
-        ClauseView { value: programs::clause_value(r, g, cl), holds, name: None, why }
+        let why = why.or_else(|| if value.is_none() { unread(g, &cl.reading) } else { None });
+        ClauseView { value, holds, name: None, why }
     };
     ConditionView {
         holds: programs::holds(r, g, c),

@@ -38,7 +38,8 @@ name it can't take, and the notice line says why. The panel holds no rules.
 
 After an add or a type change the page reads every program's red lines again
 (`TextEditor.tsx`, `rereadPrograms`): a line that waited for the variable becomes an instruction at
-once, in an open Text draft too, its text and any edits not applied yet left as they were.
+once, in an open Text draft too, its text and any edits not applied yet left as they were. For a variable a load brings, the engine does it
+([../rules/programs-variables.md](../rules/programs-variables.md), *Saved programs*).
 
 ## The modes
 

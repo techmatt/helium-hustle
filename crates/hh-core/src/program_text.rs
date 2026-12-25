@@ -389,6 +389,12 @@ fn group_error(w: &[&str]) -> Option<String> {
     })
 }
 
+/// (493) Whether `name` is a word a grouped command's line takes after its name (`buy power`).
+pub fn group_target(name: &str) -> bool {
+    let word = norm(name);
+    content().command_groups.iter().any(|g| target_names(&g.id).contains(&word))
+}
+
 /// (351) A group's targets as a line names them, lowercase: each row's name past the
 /// group's (`ice`, `power`).
 fn target_names(group: &str) -> Vec<String> {
@@ -631,6 +637,10 @@ fn yes_no(what: &str) -> Option<Result<Clause, String>> {
     Some(match (word, research_named(name), project(name)) {
         ("researched", Some(research), _) => Ok(Clause::yes_no(Reading::Researched { research }, is)),
         ("complete", _, Some(project)) => Ok(Clause::yes_no(Reading::Complete { project }, is)),
+        // 493: whether there is such a variable isn't known here.
+        ("researched", None, _) if mark_word(name).is_some() => Err(format!(
+            "no research {name}, and no variable holds one: name the research, or for a project write {name} {not}complete"
+        )),
         ("researched", None, Some(_)) => Err(format!("{name} is a project: write {name} {not}complete")),
         ("complete", Some(_), None) => Err(format!("{name} is research: write {name} {not}researched")),
         ("researched", ..) => Err(format!("no research {name:?}")),
@@ -1329,9 +1339,11 @@ fn assigned(right: &str) -> Result<SetValue, String> {
         Ok(reading) => return Ok(SetValue::Reading(reading)),
         Err(why) => why,
     };
+    // 493: every capital word marked, then each alone (`GOOD DEMAND`): these name one thing.
     let caps = caps_names(right);
-    let (text, names) = mark_names(right, &caps.iter().map(String::as_str).collect::<Vec<_>>());
-    if !names.is_empty() {
+    let caps: Vec<&str> = caps.iter().map(String::as_str).collect();
+    for only in std::iter::once(&caps[..]).chain(caps.chunks(1)).filter(|m| !m.is_empty()) {
+        let (text, names) = mark_names(right, only);
         if let Ok(mut reading) = read(&text) {
             unmark_reading(&mut reading, &names);
             return Ok(SetValue::Reading(reading));
@@ -1609,7 +1621,8 @@ fn parse_plain(line: &str) -> Result<Op, String> {
                         let (name, costs) = p.map_or((id.as_str(), String::new()), |p| {
                             (p.name.as_str(), crate::modules::programs::costs_words(p))
                         });
-                        format!("no resource {tail:?} after {name}. {costs}")
+                        // 493: a project variable's costs aren't known here.
+                        format!("no resource {tail:?} after {name}. {costs}").trim_end_matches(". ").to_string()
                     })?;
                     (id, Some(res))
                 }
@@ -1725,6 +1738,31 @@ pub fn parse(r: &Rules, g: &GameState, text: &str) -> Parsed {
     Parsed { entries, lines }
 }
 
+/// (493) The indent a line put in at text line `cursor` starts from, as the web's `insertLine` takes
+/// it: the line's own, but on a blank one never less than the body around it, which the next
+/// line with words shows (one level deeper than an `else`, which ends that body), or the block line
+/// just above it, whose body it is.
+fn indent_at(lines: &[&str], cursor: usize) -> String {
+    let lead = |l: &str| l[..l.len() - l.trim_start().len()].to_string();
+    let own = lead(lines[cursor]);
+    if !lines[cursor].trim().is_empty() {
+        return own;
+    }
+    let words = |l: &&&str| !l.trim().is_empty();
+    let above = lines[..cursor].iter().rev().find(words);
+    let opened = above.filter(|l| parse_line(l.trim()).is_ok_and(|(op, _)| op.opens_block())).map(|l| lead(l) + "  ");
+    let body = lines[cursor + 1..].iter().find(words).map(|next| {
+        let word = next.trim_start().split(|c: char| !c.is_alphabetic()).next().unwrap_or("");
+        lead(next) + if word.eq_ignore_ascii_case("else") { "  " } else { "" }
+    });
+    [opened, body].into_iter().flatten().fold(own, |most, l| if width(&l) > width(&most) { l } else { most })
+}
+
+/// A line's indent by width, as `Levels` reads it (a tab is 2), not by bytes (322).
+fn width(l: &str) -> usize {
+    l.chars().take_while(|c| c.is_whitespace()).map(|c| if c == '\t' { 2 } else { 1 }).sum()
+}
+
 /// (311) The indent an `else` inserted below text line `cursor` takes (an `if` may sit in a
 /// body), if one fits: the deepest that reads, from the cursor line's. An `else` fits when it
 /// reads where it stands and leaves every other line as it read: at the end of an `if`'s body
@@ -1738,14 +1776,10 @@ pub fn else_indent(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Optio
 /// branch too).
 pub fn chain_indent(r: &Rules, g: &GameState, text: &str, cursor: usize, what: &str) -> Option<String> {
     let lines: Vec<&str> = text.split('\n').collect();
-    let at = *lines.get(cursor)?;
-    let lead = |l: &str| l.len() - l.trim_start().len();
-    // Indents compare by width as `Levels` reads them (a tab is 2), not by bytes (322).
-    let width =
-        |l: &str| -> usize { l.chars().take_while(|c| c.is_whitespace()).map(|c| if c == '\t' { 2 } else { 1 }).sum() };
+    lines.get(cursor)?;
     let next = lines[cursor + 1..].iter().find(|l| !l.trim().is_empty());
     let before = parse(r, g, text).entries;
-    let mut indent = at[..lead(at)].to_string();
+    let mut indent = indent_at(&lines, cursor);
     loop {
         // An else never takes body lines below the cursor into its own.
         if next.is_none_or(|l| width(l) <= width(&indent)) {
@@ -1779,7 +1813,7 @@ pub fn break_fits(r: &Rules, g: &GameState, text: &str, cursor: usize) -> bool {
     let Some(at) = lines.get(cursor).copied() else {
         return false;
     };
-    let lead = &at[..at.len() - at.trim_start().len()];
+    let lead = indent_at(&lines, cursor);
     let deeper = if parse_line(at.trim()).is_ok_and(|(op, _)| op.opens_block()) { "  " } else { "" };
     let line = format!("{lead}{deeper}break");
     lines.insert(cursor + 1, &line);

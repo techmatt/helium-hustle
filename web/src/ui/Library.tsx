@@ -241,7 +241,9 @@ export function Library({ v, program }: { v: View; program: number }) {
                     class="tiny"
                     data-testid={`loadout-load-${i}`}
                     {...tip(`Replace Program ${letter}'s lines with these`)}
-                    onClick={() => act({ type: 'load_loadout', loadout: i, program }) && followProgram(program)}
+                    onClick={() => {
+                      if (act({ type: 'load_loadout', loadout: i, program })) followProgram(program);
+                    }}
                   >
                     Load
                   </button>

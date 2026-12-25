@@ -211,6 +211,10 @@ fn lex(line: &str) -> Vec<Word> {
             while ch(k).is_some_and(|x| !x.is_whitespace() && !SIGNS.contains(&x) && x != '"') {
                 k += 1;
             }
+            // (493) A name's own percent sign apart (`LOW%`, `energy%`), but not a shape's `N%`.
+            if c.is_ascii_alphabetic() && k > start + 1 && ch(k - 1) == Some('%') && (c != 'N' || k > start + 2) {
+                k -= 1;
+            }
             Lex::Word
         };
         let raw: String = cs[start..k].iter().map(|x| x.1).collect();
@@ -220,9 +224,12 @@ fn lex(line: &str) -> Vec<Word> {
 }
 
 /// A number as a line writes one: `3000`, `0.5`, `-3`, `20%`, a repeat count `4x`, or a
-/// shape's `N` (`N%`, `Nx`).
+/// shape's `N` (`N%`, `Nx`; `NX` is a variable's name).
 fn is_number(raw: &str) -> bool {
-    let s = raw.strip_suffix(['%', 'x', '×', '*']).unwrap_or(raw);
+    if raw == "NX" {
+        return false;
+    }
+    let s = raw.strip_suffix(['%', 'x', 'X', '×', '*']).unwrap_or(raw);
     if s == "N" || raw == "%" {
         return true;
     }
@@ -289,8 +296,9 @@ fn line_tokens(v: &Vocab, line: &str) -> Vec<Token> {
     // A repeat count before a command (`4x`, `4 x`, `BATCH x`, `BATCHx`): the verb after it.
     let mut start = 0;
     if let Some(w) = ws.first().filter(|w| w.lex == Lex::Word && (is_number(&w.raw) || is_variable(&w.raw))) {
-        let spaced = ws.get(1).is_some_and(|x| x.lex == Lex::Word && matches!(x.raw.as_str(), "x" | "×" | "*"));
-        let counted = w.raw.ends_with(['x', '×', '*']) && w.raw.len() > 1;
+        let spaced = ws.get(1).is_some_and(|x| x.lex == Lex::Word && matches!(x.raw.as_str(), "x" | "X" | "×" | "*"));
+        let counted =
+            w.raw.len() > 1 && (w.raw.ends_with(['x', '×', '*']) || w.raw.ends_with('X') && is_number(&w.raw));
         if spaced {
             start = 2;
         } else if counted {

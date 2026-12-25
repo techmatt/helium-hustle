@@ -15,7 +15,7 @@ use crate::content::{content, AXES};
 use crate::fx::Fx;
 use crate::modules::{economy, ideology, projects};
 use crate::rules::Rules;
-use crate::state::{Clause, Cmp, Entry, GameState, Op, Reading, SetValue, Slot, VarType, VarValue, Verb, FUND};
+use crate::state::{Clause, Cmp, Entry, GameState, Op, Reading, Saved, SetValue, Slot, VarType, VarValue, Verb, FUND};
 
 impl From<Fx> for VarValue {
     fn from(v: Fx) -> VarValue {
@@ -38,7 +38,8 @@ pub fn name_ok(r: &Rules, name: &str) -> Result<(), String> {
     }
     // 446: `max` ends a `fund` line. Refused here alone, so a table that already holds one
     // still reads its lines.
-    if !not_a_game_word(name) || name == "MAX" {
+    // 493: so is a grouped command's target word (`buy power`).
+    if !not_a_game_word(name) || name == "MAX" || crate::program_text::group_target(name) {
         return Err(format!("{name:?} is already a name in the game"));
     }
     Ok(())
@@ -253,21 +254,42 @@ pub fn named_in(g: &GameState, entries: &[Entry]) -> BTreeMap<String, VarValue> 
 
 /// A saved program's variables that the table lacks join it (never overwriting one it
 /// has), past the table's size limit too: a loaded program's lines must name known ones.
-pub fn adopt(g: &mut GameState, variables: &BTreeMap<String, VarValue>) {
+/// (493) With one added, every tab's red lines are read again, a saved tab staying saved: a line
+/// that waited for the variable runs.
+pub fn adopt(r: &Rules, g: &mut GameState, variables: &BTreeMap<String, VarValue>) {
+    let mut added = false;
     for (n, v) in variables {
         if !known(g, n) {
             put(g, n, v.clone());
+            added = true;
         }
+    }
+    for i in (0..g.run.programs.len()).filter(|_| added) {
+        let Cow::Owned(read) = fitted(r, g, &g.run.programs[i].entries) else { continue };
+        let p = &mut g.run.programs[i];
+        if matches!(&p.saved, Saved::Was(base) if *base == p.entries) {
+            p.mark_saved();
+        }
+        p.entries = read;
     }
 }
 
 /// (487) Saved lines as they load here: one naming a variable the table holds with a type that
-/// doesn't fit it is kept as text, red with its reason, as a line typed so would be.
-pub fn fitted<'a>(g: &GameState, entries: &'a [Entry]) -> Cow<'a, [Entry]> {
-    if entries.iter().all(|e| type_error(g, e).is_none()) {
-        return Cow::Borrowed(entries);
+/// doesn't fit it is kept as text, red with its reason, as a line typed so would be. (493) One
+/// saved as text, its variable not in the table then, is read again.
+pub fn fitted<'a>(r: &Rules, g: &GameState, entries: &'a [Entry]) -> Cow<'a, [Entry]> {
+    let read = entries.iter().any(|e| matches!(e.op, Op::Unparsed { .. })).then(|| {
+        let text = crate::program_text::to_text(entries);
+        crate::program_text::parse(r, g, &text).entries
+    });
+    let lines = match read.filter(|now| now.len() == entries.len()) {
+        Some(now) => Cow::Owned(now),
+        None => Cow::Borrowed(entries),
+    };
+    if lines.iter().all(|e| type_error(g, e).is_none()) {
+        return lines;
     }
-    let mut out = entries.to_vec();
+    let mut out = lines.into_owned();
     for e in &mut out {
         if type_error(g, e).is_some() {
             let op = Op::Unparsed { text: crate::program_text::entry_text(e) };
@@ -448,5 +470,17 @@ pub fn value_error(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
         return None;
     };
     now.depth = 0;
-    super::check_line(r, g, &now, &super::Block::default()).err()
+    // 493: without the verb's or command's name before the reason, which the note gives too.
+    let own = match &now.op {
+        Op::Act { verb, .. } => super::verb_words(*verb),
+        Op::Command { command, target, .. } => {
+            content().line_command(command, target.as_deref()).map_or(String::new(), |c| c.name.clone())
+        }
+        _ => String::new(),
+    };
+    let why = super::check_line(r, g, &now, &super::Block::default()).err()?;
+    match why.split_once(": ") {
+        Some((lead, reason)) if lead.eq_ignore_ascii_case(&own) => Some(reason.to_string()),
+        _ => Some(why),
+    }
 }

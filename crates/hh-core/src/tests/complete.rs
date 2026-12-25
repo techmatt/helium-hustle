@@ -209,6 +209,19 @@ fn a_new_game_is_offered_nothing_the_pickers_do_not_show() {
 }
 
 #[test]
+fn a_clause_after_a_compared_name_completes() {
+    // 493: past `and` or `or`, a reading, as after a compared number.
+    use crate::state::{Named, VarValue};
+    let r = rules();
+    let mut g = rich(&r);
+    let axis = Named::Ideology("humanist".into());
+    r.apply(&mut g, &Action::SetVariable { name: "AXIS".into(), value: VarValue::Named(axis) }).unwrap();
+    let tab = |t: &str| tab_at(&r, &g, t, 0);
+    assert_eq!(tab("if AXIS = hum").as_deref(), Some("if AXIS = humanist"));
+    assert_eq!(tab("if AXIS = humanist and cre").as_deref(), Some("if AXIS = humanist and credits"));
+}
+
+#[test]
 fn a_thing_bought_or_done_this_run_is_still_offered() {
     let r = rules();
     let mut g = logic_open(&r);

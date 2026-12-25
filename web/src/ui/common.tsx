@@ -483,7 +483,7 @@ export function FlowLines({
         const how = m && mathText(m, (x) => num(x, 2));
         return (
           <div class={`flow ${sign < 0 ? 'neg' : 'pos'}${how ? ' modified' : ''}`} key={res} data-flow={res} {...tip(how)}>
-            <ResChip v={v} id={res} /> {`${sign < 0 ? '−' : '+'}${num(amt)} ${name(v, res)}${suffix}`}
+            <ResChip v={v} id={res} /> {`${sign < 0 ? '−' : '+'}${num(amt, 2)} ${name(v, res)}${suffix}`}
             {how && <ModMark />}
           </div>
         );

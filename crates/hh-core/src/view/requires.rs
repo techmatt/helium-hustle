@@ -99,6 +99,17 @@ pub fn event_gate(r: &Rules, e: &Event) -> String {
     }
 }
 
+/// (493) What a closed project waits on now: of several conditions, the first that fails.
+pub fn closed(r: &Rules, g: &GameState, c: &Condition) -> String {
+    match c {
+        Condition::AllNow { all } => {
+            let fails = all.iter().find(|c| !crate::modules::events::holds(r, g, "", c));
+            fails.or(all.first()).map_or_else(|| "nothing".to_string(), |c| closed(r, g, c))
+        }
+        c => condition(r, c),
+    }
+}
+
 /// A condition's words: the common ones short, the rest as a project card says them.
 pub fn condition(r: &Rules, c: &Condition) -> String {
     match c {
@@ -127,6 +138,17 @@ pub fn condition(r: &Rules, c: &Condition) -> String {
         }
         Condition::CalendarYear { year } => format!("the year {year}"),
         Condition::SuperTimeline => "a super timeline".to_string(),
+        // 493: speculators each run, once a wave has landed in it; ATLAS once in the career.
+        Condition::AdversaryPresent { adversary } if adversary == crate::modules::adversaries::SPECULATORS => {
+            "a wave of speculators this run".to_string()
+        }
+        Condition::AdversaryPresent { .. } => "ATLAS noticing you".to_string(),
+        // 493: a ship by the Earth Tech row that opens it.
+        Condition::EarthBuilds { ship } => {
+            let opens = |e: &TechEffect| matches!(e, TechEffect::Ship { ship: s } if s == ship);
+            let row = content().earth_tech.iter().find(|t| t.effects.iter().any(opens));
+            row.map_or_else(|| name(ship), |t| t.name.clone())
+        }
         Condition::Immediate => "nothing".to_string(),
         Condition::Never => "something not in the game yet".to_string(),
         _ => lower_first(&super::projects::condition_text(r, c)),

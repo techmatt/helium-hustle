@@ -27,7 +27,7 @@ marked Metaprogramming's (452); a line using one not open yet is locked ([progra
 | `year` | The calendar year (`timeline::year`); nothing before Act 2's calendar. | |
 | `years_to_arrival` | Calendar years to the swarm's arrival, a fraction (days ÷ `days_per_year`), 0 once it has come; nothing before the calendar. | |
 | `alert_level` | The alert level as a percent of its bar (`scouts::fill` × 100); nothing before the calendar. | |
-| `demand` (`good`) | The good's demand as a percent, as Launch Pads shows it (demand × 100); nothing unless Market Awareness shows demand (`research::reveals_demand`). | a good not traded |
+| `demand` (`good`) | The good's demand as a percent (demand × 100), the speculators on the good counted (Launch Pads shows it without them, its hover both); nothing unless Market Awareness shows demand (`research::reveals_demand`). | a good not traded |
 | `speculators` (`good`) | The speculators on the good's market ([speculators.md](speculators.md)), 0 before a wave. | a good not traded |
 | `countdown` (`adversary`) | Days until the adversary's next action: `speculators` their next wave ([speculators.md](speculators.md)); `atlas` his next action ([atlas.md](atlas.md)), nothing until he has noticed the player this timeline. | an unknown adversary |
 | `atlas_ask` | Insight ATLAS still wants before his next action (0 once his price is met, or with no price); nothing before he is met. | |

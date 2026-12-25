@@ -123,6 +123,11 @@ fn lines_with_names_read_and_write() {
         ("1x fund AXIS", "fund AXIS"),
         ("AXIS = HUMANISTS", "AXIS = humanist"),
         ("IF GOOD DEMAND > 60%", "if GOOD demand > 60%:"),
+        // 493: on an `X = value` line too.
+        ("COUNT = GOOD DEMAND", "COUNT = GOOD demand"),
+        ("COUNT = GOOD PER DAY", "COUNT = GOOD per day"),
+        ("COUNT = WAVE TARGET GOOD", "COUNT = wave target GOOD"),
+        ("COUNT = SHIP COMPLETED", "COUNT = SHIP completed"),
     ] {
         let (op, var) = parse_line(typed).unwrap_or_else(|e| panic!("{typed}: {e}"));
         assert_eq!(entry_text(&Entry { var, ..Entry::new(op) }), line, "{typed}");
@@ -131,6 +136,10 @@ fn lines_with_names_read_and_write() {
 
 #[test]
 fn the_wrong_type_is_red_and_says_the_type() {
+    let why = parse_line("if COUNT researched").unwrap_err();
+    assert!(why.starts_with("no research COUNT, and no variable holds one"), "{why}");
+    // 493: a variable's costs aren't known, so none are listed.
+    assert_eq!(parse_line("fund SHIP cheese 5").unwrap_err(), "no resource \"cheese\" after SHIP");
     let r = rules();
     let mut g = game(&r);
     four(&r, &mut g);
@@ -347,6 +356,7 @@ fn a_value_the_line_cant_take_fails_as_it_runs() {
         ("promote BAD", "Promote can't target Energy"),
         ("set pads BAD up to 2", "Energy is not a traded good"),
         ("launch pads BAD", "Energy is not a traded good"),
+        ("set mass driver BAD", "Energy is not a traded good"),
         ("fund SHIP up to 2", "Foundation Grant is built once"),
         ("fund SHIP ORE 5", "Foundation Grant costs no Regolith"),
         ("COUNT = BAD demand", "Energy is not a traded good"),
@@ -362,6 +372,9 @@ fn a_value_the_line_cant_take_fails_as_it_runs() {
         let v = r.view(&g);
         let res = v.programs[0].results[0].as_ref().unwrap();
         assert!(res.why.as_deref().is_some_and(|w| w.contains(says)), "{line}: {:?}", res.why);
+        // 493: the reason alone, not the line's verb again.
+        let lead = res.why.as_deref().and_then(|w| w.split_once(": ")).map(|(lead, _)| lead);
+        assert!(lead.is_none_or(|l| l.ends_with("is built once")), "{line}: {lead:?}");
         assert!(g.amount("credits") >= credits, "{line} cost nothing");
         assert_eq!(g.run.today.steps[&0].taken, 1, "{line}: once a day, whatever the processors");
     }
@@ -428,7 +441,7 @@ fn saved_programs_bring_their_types_back() {
     assert!(errors[0].as_deref().is_some_and(|w| w.contains("GOOD is a number")), "{errors:?}");
     assert!(errors[1].is_none() && errors[2].is_some() && errors[3].is_some() && errors[4].is_none(), "{errors:?}");
     // A program's `load` of it is then done: the tab holds it as it loads here.
-    assert!(programs::holds_loadout(&g, 0, 0));
+    assert!(programs::holds_loadout(&r, &g, 0, 0));
     // The library as the page exports it.
     let json = serde_json::to_string(&g.career.library).unwrap();
     assert!(json.contains(r#""GOOD":{"resource":"titanium"}"#), "{json}");
@@ -570,4 +583,47 @@ fn the_instructions_list_the_line() {
             assert_eq!(red(&r, &g, &c.text), None, "{}", c.text);
         }
     }
+}
+
+/// (493) A program saved while a variable it names wasn't in the table loads as its instructions
+/// once it is, blocks and their bodies too, and a repeated `load` finds it there.
+#[test]
+fn a_program_saved_before_its_variable_loads_as_instructions_after() {
+    let r = rules();
+    let mut g = game(&r);
+    let text = "if COUNT > 5:\n  COUNT = COUNT + 1\nidle\n";
+    let e = parse(&r, &g, text).entries;
+    put_ok(&r, &mut g, e);
+    r.apply(&mut g, &Action::SaveLoadout { program: 0, slot: None, name: "L".into() }).unwrap();
+    var(&r, &mut g, "COUNT", VarType::Number, "0");
+    r.apply(&mut g, &Action::LoadLoadout { loadout: 0, program: 1 }).unwrap();
+    let p = &g.run.programs[1];
+    assert!(p.entries.iter().all(|e| !matches!(e.op, Op::Unparsed { .. })), "{:?}", p.entries);
+    assert_eq!(crate::program_text::to_text(&p.entries), text);
+    assert!(!p.unsaved() && programs::holds_loadout(&r, &g, 0, 1));
+}
+
+/// (493) A variable a program's own `load` brings makes another tab's red line read, with no
+/// program edit (a hands-off run stays one) and the tab still saved.
+#[test]
+fn a_loaded_variable_makes_other_tabs_red_lines_read() {
+    let r = rules();
+    let mut g = game(&r);
+    var(&r, &mut g, "COUNT", VarType::Number, "3");
+    let e = parse(&r, &g, "COUNT = COUNT + 1\nidle\n").entries;
+    put_ok(&r, &mut g, e);
+    r.apply(&mut g, &Action::SaveLoadout { program: 0, slot: None, name: "L".into() }).unwrap();
+    put_ok(&r, &mut g, vec![]);
+    r.apply(&mut g, &Action::RemoveVariable { name: "COUNT".into() }).unwrap();
+    let waits = parse(&r, &g, "if COUNT > 1:\n  idle\n").entries;
+    r.apply(&mut g, &Action::SetProgram { program: 1, entries: waits }).unwrap();
+    r.apply(&mut g, &Action::SaveLoadout { program: 1, slot: None, name: "B".into() }).unwrap();
+    let load = parse(&r, &g, "load \"L\" into C\n").entries;
+    put_ok(&r, &mut g, load);
+    g.run.program_touched = false;
+    r.advance(&mut g, 1);
+    let p = &g.run.programs[1];
+    assert_eq!(crate::program_text::to_text(&p.entries), "if COUNT > 1:\n  idle\n");
+    assert!(p.entries.iter().all(|e| !matches!(e.op, Op::Unparsed { .. })), "{:?}", p.entries);
+    assert!(!p.unsaved() && !g.run.program_touched);
 }

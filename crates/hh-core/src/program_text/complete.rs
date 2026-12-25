@@ -125,6 +125,10 @@ fn given<'a>(
     }
     let lead = &body[..body.len() - typed.len()];
     let line = body[..at].trim() == var;
+    // (493) Past an `and` or `or` the condition goes on with another clause.
+    if !line && after.split_whitespace().any(|w| w.eq_ignore_ascii_case("and") || w.eq_ignore_ascii_case("or")) {
+        return None;
+    }
     let values: Vec<String> = match kind {
         VarType::Number if !line => return None,
         VarType::Number => items

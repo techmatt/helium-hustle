@@ -58,10 +58,14 @@ pub fn next_start(r: &Rules, g: &GameState) -> Vec<StartRow> {
     let share = super::numbers::trimmed(r.p.career.credits_bonus_fraction.mul_int(100));
     let label = |p: &Part| match &p.origin {
         Origin::EveryRun => "Every run".to_string(),
-        Origin::Kept if p.kind == Kind::Ideology => "Carried over, faded by the years between runs".to_string(),
+        // 493: from the arrival on no years pass between runs, so nothing fades.
+        Origin::Kept if p.kind == Kind::Ideology && !arrival::arrived(g) => {
+            "Carried over, faded by the years between runs".to_string()
+        }
         Origin::Kept => "Carried over from this run".to_string(),
         Origin::BestRun => {
-            format!("{share}% of your best run's {} credits", super::numbers::grouped(best.floor_int()))
+            let best = super::numbers::grouped(best.round_whole().floor_int());
+            format!("{share}% of your best run's {best} credits")
         }
         Origin::Act1End => format!(
             "From the end of Act 1, until one of your runs earns more than {} credits",

@@ -15,7 +15,7 @@ The grid and the tracks' levers: [earth-tech.md](earth-tech.md). A cost is a pro
 | 3 | Carrier-class | ship | Earth's yards build Carriers (big: missiles and flak). |  |
 | 4 | — | empty |  |  |
 | 5 | Broadcast Tower | project | Project Broadcast Tower (40,000 Credits, 2,000 Circuit Boards, 10,000 Energy): Every market's demand level rises 0.2 points a day. | Promote commands: +10% Demand level gained. |
-| 6 | Fusion Accord | project | Project Fusion Accord (25,000 Credits, 1,500 Helium-3, 1,000 Science): Helium-3 demand is 50% higher at every launch. |  |
+| 6 | Fusion Accord | project | Project Fusion Accord (25,000 Credits, 1,500 Helium-3, 1,000 Science): Helium-3 launches pay 50% more. |  |
 | 7 | — | empty |  |  |
 | 8 | Society Axiom | Axiom | The Axiom lasts until the timeline ends. Cortex: +1 Serenity Axiom. | Income: +10% Every credit earned. |
 | 9 | Ark-class | ship | Earth's yards build Arks (big: repair and flak). |  |

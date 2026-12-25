@@ -195,7 +195,7 @@ function formula(e: IdeologyEffect): string {
     case 'active':
       return `1 + ${exact(e.step)} × rank ${e.rank} = ${exact(e.value)}`;
     case 'focus':
-      return `${exact(e.step)} × ${e.rank} positive ranks over all three factions = ${exact(e.value)} (at most 1)`;
+      return `${sharePercent(e.step)} × ${e.rank} positive ${e.rank === 1 ? 'rank' : 'ranks'} over all three factions = ${sharePercent(e.value)} (at most 100%)`;
     case 'concern':
       return `${exact(e.step)} a day × rank ${e.rank}${Number(e.factor) === 1 ? '' : ` × ${exact(e.factor)} (alert level growth: Cortex talents, Society's track passive)`} = ${exact(e.value)}: a higher alert level runs the shipyards nearer their full output`;
     case 'fade':

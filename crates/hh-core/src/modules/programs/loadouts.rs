@@ -66,9 +66,9 @@ pub fn save_loadout(r: &Rules, g: &mut GameState, program: u32, slot: Option<u32
 /// replace whatever the tab holds; a program's `load` line asks [`super::load_blocked`] first.
 pub fn load_loadout(r: &Rules, g: &mut GameState, loadout: u32, program: u32) -> Result<(), String> {
     let l = loadout_mut(g, loadout)?.clone();
-    super::variables::adopt(g, &l.variables);
+    super::variables::adopt(r, g, &l.variables);
     // (487) A line whose variable has another type here loads as text, red.
-    let entries = super::variables::fitted(g, &l.entries);
+    let entries = super::variables::fitted(r, g, &l.entries);
     super::check_entries(r, g, program, &entries)?;
     super::put_entries(g, program, &entries)?;
     // (395) Loaded lines are saved ones. (402) The loadout is the tab's source.

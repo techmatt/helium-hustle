@@ -198,6 +198,24 @@ fn the_power_exchange_sells_energy_past_its_cap_at_the_clamp() {
     assert!(g.run.today.flows["credits"].contains_key("project:power_exchange"));
 }
 
+/// 493: Stats and the Timeline's pin name the credits an energy sells for now, as the card does.
+#[test]
+fn stats_and_the_pin_show_the_power_export_treatys_price_as_paid() {
+    let r = rules();
+    let mut g = super::with_tech(&r, &["fringe_dividends"]);
+    projects::mark_completed(&mut g, "power_exchange");
+    let price = "0.275 credits each";
+    let v = r.view(&g);
+    assert!(v.live_rewards.iter().any(|t| t.ends_with(price)), "{:?}", v.live_rewards);
+    let t = g.saga.timeline.as_mut().unwrap();
+    let at = crate::state::When { day: t.day, act1: false };
+    let mark = crate::state::PinMark { at, kind: "project".into(), id: "power_exchange".into() };
+    std::sync::Arc::make_mut(&mut t.chronicle.pins).push(mark);
+    let pin = r.view(&g).saga.pins["project:power_exchange"].clone();
+    let card = r.view(&g).projects.into_iter().find(|p| p.id == "power_exchange").unwrap();
+    assert_eq!(format!("{:?}", pin.effects), format!("{:?}", *card.effects));
+}
+
 /// 486 (Matt, Dec 24): with the Archive a run starts without the timeline's research, and each
 /// item bought in an earlier run of the timeline shows and charges half, the Blueprint
 /// Archive's cut multiplied in on Blueprints; one never bought, or bought only in an ended

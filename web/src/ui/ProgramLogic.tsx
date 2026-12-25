@@ -516,7 +516,7 @@ function ClauseEdit({ v, c, now, set }: { v: View; c: Clause; now?: ClauseView; 
                   : c.reading.kind === 'alert_level'
                     ? 'A percent of the alert bar'
                     : c.reading.kind === 'demand'
-                      ? 'A percent, as Launch Pads shows demand'
+                      ? 'A percent, with the speculators on the good counted'
                       : 'An amount'
             }${names.length > 0 ? ", or a variable's name" : ''}`}
             // The engine's "500.000000" as 500; a variable by its name.
@@ -968,25 +968,23 @@ function GroupedOptions<T>({ list, option }: { list: Grouped<T>; option: (item: 
  * (491) An empty box is `load {}`, which clears the tab: just picked, only Enter applies it. */
 function CodeField({ e, set }: { e: Extract<Entry, { op: 'act' }>; set: (e: Entry) => void }) {
   const now = e.verb === 'load_inline' ? (e.target ?? '') : '';
-  const [draft, setDraft] = useState<string | null>(null);
-  const [why, setWhy] = useState<string | null>(null);
+  // 493: typed over one line's code: gone once another line takes the row.
+  const of = `${e.verb}:${e.target ?? ''}`;
+  const [typed, setTyped] = useState<{ of: string; text: string; why: string | null } | null>(null);
+  const draft = typed?.of === of ? typed.text : null;
+  const why = typed?.of === of ? typed.why : null;
   const applied = e.verb === 'load_inline';
   const commit = (raw: string, enter = false) => {
     const text = raw.trim();
-    if (text === now && (applied || !enter)) {
-      setDraft(null);
-      setWhy(null);
-      return;
-    }
+    if (text === now && (applied || !enter)) return setTyped(null);
     const parsed = parseProgramText(`load {${text}} into ${tabText(e.tab ?? 0)}`);
     const line = parsed.lines[0];
     const entry = line?.entry != null ? parsed.entries[line.entry] : undefined;
     if (!entry || line.status === 'red' || entry.op !== 'act') {
-      setWhy(line?.reason ?? "doesn't read");
+      setTyped({ of, text: raw, why: line?.reason ?? "doesn't read" });
       return;
     }
-    setDraft(null);
-    setWhy(null);
+    setTyped(null);
     set({ ...entry, ...(e.depth ? { depth: e.depth } : {}) });
   };
   const text = draft ?? now;
@@ -1003,7 +1001,7 @@ function CodeField({ e, set }: { e: Extract<Entry, { op: 'act' }>; set: (e: Entr
         size={Math.max(14, text.length + 1)}
         value={text}
         {...tip('Plain lines, a semicolon between them; Enter to apply. Left empty, it clears the tab and frees its processors.')}
-        onInput={(ev) => setDraft(ev.currentTarget.value)}
+        onInput={(ev) => setTyped({ of, text: ev.currentTarget.value, why })}
         onKeyDown={(ev) => {
           // A just-picked empty box has no change event to apply it.
           if (!applied && ev.key === 'Enter' && ev.currentTarget.value.trim() === '') commit('', true);
@@ -1055,8 +1053,9 @@ function MultiTarget({ v, e, targets, set }: { v: View; e: Extract<Entry, { op: 
 function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set: (e: Entry) => void }) {
   // 410: an inline load edits as the Load row, its picker on "code…" with a text box.
   const inline = e.verb === 'load_inline';
-  const [coding, setCoding] = useState(false);
-  const code = inline || (coding && e.verb === 'load_program');
+  // 493: kept as what the line named then, so the box never shows over another line taking the row.
+  const [coding, setCoding] = useState<string | null>(null);
+  const code = inline || (coding === (e.target ?? '') && e.verb === 'load_program');
   const spec = v.verbs.find((x) => x.verb === (inline ? 'load_program' : e.verb));
   const targets = spec?.targets ?? null;
   const known = inline || !e.target || targets?.some((t) => t.value === e.target);
@@ -1072,7 +1071,7 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
   return (
     <span class="line-logic" data-verb={e.verb}>
       <select aria-label="Verb" value={inline && spec ? 'load_program' : e.verb} onChange={(ev) => {
-          setCoding(false);
+          setCoding(null);
           set({ ...newAct(v, ev.currentTarget.value as Verb), ...(e.depth ? { depth: e.depth } : {}) });
         }}>
         {/* A verb with nothing to name yet (Fund with no open project) would make a line the
@@ -1096,8 +1095,8 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
           onChange={(ev) => {
             const value = ev.currentTarget.value;
             // 410: "code…" shows the text box; the line changes once its code reads.
-            if (value === CODE) return setCoding(true);
-            setCoding(false);
+            if (value === CODE) return setCoding(e.target ?? '');
+            setCoding(null);
             // 466: a project built only once takes no `up to`. 470: a cost the new project lacks goes.
             const { up_to: upTo, resource, ...line } = e;
             const to = targets?.find((t) => t.value === value);
@@ -1148,7 +1147,7 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
         <CodeField
           e={e}
           set={(x) => {
-            setCoding(false);
+            setCoding(null);
             set(x);
           }}
         />

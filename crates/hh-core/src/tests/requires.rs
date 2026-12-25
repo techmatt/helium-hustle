@@ -106,6 +106,13 @@ fn quest_and_rank_gates_read_as_names_and_ranks() {
     let fund = act(Verb::Fund, Some("power_exchange"), None, None);
     let why = programs::thing_locked(&r, &g, &fund).unwrap();
     assert_eq!(why, "requires Nationalist rank 5 this timeline, then rank 2 to fund it");
+    // (493) A ship: the first of its conditions that fails, the quest, then its Earth Tech row.
+    let hornet = act(Verb::Fund, Some("ship_hornet"), None, None);
+    let why = programs::thing_locked(&r, &g, &hornet).unwrap();
+    assert!(why.starts_with("requires reaching ") && !why.contains(';'), "{why}");
+    let mut h = g.clone();
+    h.career.completed_quests.insert("qearths_armada".into());
+    assert_eq!(programs::thing_locked(&r, &h, &hornet), Some("requires Hornet-class".to_string()));
     // A career-flag item bought for good isn't locked: the line is done (458).
     let mut g = g;
     let item = content()

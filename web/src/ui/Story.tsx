@@ -356,7 +356,7 @@ export function HandsOffMarker({ s, short = false }: { s: Store; short?: boolean
   if (days == null) return null;
   const count = daysText(days);
   const full = `Hands off since day 1 (${count})`;
-  const why = 'No program change after day 1 and nothing bought by hand this run: the ★ Fixed programs achievements still count.';
+  const why = 'No program, processor or variable changed after day 1 and nothing bought by hand this run: the ★ Fixed programs achievements still count.';
   return (
     <span class="hands-off" data-testid="hands-off" {...tip(short ? `${full}. ${why}` : why)}>
       {short ? `Hands off: ${count}` : full}

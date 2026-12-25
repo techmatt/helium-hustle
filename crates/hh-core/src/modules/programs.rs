@@ -134,7 +134,7 @@ pub fn load_failure(r: &Rules, g: &GameState, program: u32, e: &Entry) -> Option
                     let Some(at) = named else {
                         return Some(format!("no saved program named \"{}\"", target.unwrap_or("").trim()));
                     };
-                    variables::fitted(g, &g.career.library[at as usize].entries).into_owned()
+                    variables::fitted(r, g, &g.career.library[at as usize].entries).into_owned()
                 }
                 _ => match crate::program_text::inline_lines(target.unwrap_or("")) {
                     Ok(lines) => lines,
@@ -384,8 +384,8 @@ pub fn undo_clear(r: &Rules, g: &mut GameState, program: u32, at: Option<u32>) -
     let at = at.map(|a| a as usize).or(p.cleared.len().checked_sub(1)).unwrap_or(0);
     let c = p.cleared.get(at).cloned().ok_or_else(|| format!("Program {n}: no clear to undo"))?;
     p.cleared.truncate(at);
-    variables::adopt(g, &c.variables);
-    let entries = variables::fitted(g, &c.entries).into_owned();
+    variables::adopt(r, g, &c.variables);
+    let entries = variables::fitted(r, g, &c.entries).into_owned();
     check_entries(r, g, program, &entries)?;
     put_entries(g, program, &entries)?;
     let p = program_mut(g, program)?;
@@ -1376,7 +1376,7 @@ pub fn thing_locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
                         crate::content::Condition::IdeologyRank { axis, rank } => {
                             needs(requires::rank_gate(r, g, axis, *rank).requires())
                         }
-                        c => needs(requires::condition(r, c)),
+                        c => needs(requires::closed(r, g, c)),
                     }
                 }
             })

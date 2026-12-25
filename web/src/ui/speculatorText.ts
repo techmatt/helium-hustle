@@ -25,14 +25,16 @@ export function speculatorsHere(s: SpeculatorsView): boolean {
 export function crowdText(good: string, c: CrowdView): string {
   if (Number(c.speculators) <= 0) return `No speculators are on ${good}.`;
   const who = speculators(c.speculators);
-  if (Number(c.taken) <= 0) return `${who} ${who.endsWith('s') ? 'are' : 'is'} on ${good}, without lowering what it pays today.`;
-  return `${who} ${who.endsWith('s') ? 'cut' : 'cuts'} what ${good} pays by ${percent(c.taken)}.`;
+  if (Number(c.taken) <= 0) return `${who} ${who.endsWith('s') ? 'are' : 'is'} on ${good}, without lowering its price today.`;
+  return `${who} ${who.endsWith('s') ? 'cut' : 'cuts'} the price of ${good} by ${percent(c.taken)}.`;
 }
 
-/** The next wave's size as it stands today and what it comes from (Threat Forecasting). */
-export function waveText(w: WaveView, daysPerYear: number): string {
+/** The next wave's size as it stands today and what it comes from (Threat Forecasting): only this
+ * run's credits count, so a run of `day` days younger than that says so (493). */
+export function waveText(w: WaveView, daysPerYear: number, day: number): string {
   const years = num(w.credit_days / daysPerYear);
-  const from = `from the ${num(w.credits)} credits you earned in the past ${years === '1' ? 'year' : `${years} years`}`;
+  const since = day < w.credit_days ? 'so far this run' : `in the past ${years === '1' ? 'year' : `${years} years`}`;
+  const from = `from the ${num(w.credits)} credits you earned ${since}`;
   const talents = Number(w.mult) < 1 ? ` Your talents make it ${percent(1 - Number(w.mult))} smaller.` : '';
   if (w.lands) return `Today it would bring ${speculators(w.size)}, ${from}.${talents}`;
   return `Today it would be too small to land: ${speculators(w.size)}, ${from}. A wave needs at least ${w.min}.${talents}`;
@@ -49,10 +51,10 @@ export function promoteText(s: SpeculatorsView): string {
   return `Each time you promote a good, ${num(s.promote_removed, 3)} speculators leave its market.`;
 }
 
-/** A market's demand as its row shows it: floored, since a program's "demand > N%" reads this,
- * so 59.6% never shows 60%. */
+/** A market's demand as a program reads it: floored, so 59.96% never shows 60%, to one decimal
+ * as an `if` line's hover shows it (493). */
 export function demandPercent(demand: Fx): string {
-  return `${num(Math.floor(Number(demand) * 100 + 1e-9), 0)}%`;
+  return `${num(Math.floor(Number(demand) * 1000 + 1e-6) / 10, 1)}%`;
 }
 
 /** A factor of a good's pay as the Launch Pads table multiplies it (489): "×0.714". */
@@ -76,9 +78,9 @@ export function bonusTip(m: MarketView): string {
 }
 
 /** A market's demand hover: the parts that make it, in the formula's order, then (with some
- * speculators on the good) the demand left, which a program's "demand" reads, then what moves the
- * level (`promotes`: Promote is unlocked). Nothing before Market Awareness. */
-export function demandTip(m: MarketView, promotes: boolean): string | undefined {
+ * speculators on the good) the demand left, which a program's "demand" reads (`reads`: Conditional
+ * Logic is owned), then what moves the level (`promotes`: Promote is unlocked). Nothing before Market Awareness. */
+export function demandTip(m: MarketView, promotes: boolean, reads: boolean): string | undefined {
   const p = m.parts;
   const clean = m.pay.demand;
   if (!p || m.demand === null || clean === null) return undefined;
@@ -88,7 +90,7 @@ export function demandTip(m: MarketView, promotes: boolean): string | undefined 
     `× ${Number(p.swing).toFixed(2)} (market swing)`,
     `= ${sharePercentText(clean)}${bound(clean)}`,
     ...(m.speculators !== null && Number(m.speculators) > 0
-      ? [`With the ${speculators(m.speculators)} on it, programs read a demand of ${demandPercent(m.demand)}${bound(m.demand)}.`]
+      ? [`With the ${speculators(m.speculators)} on it, ${reads ? 'programs read a demand of' : 'demand is'} ${demandPercent(m.demand)}${bound(m.demand)}.`]
       : []),
     `Each launch lowers the level${promotes ? ', and each Promote raises it' : ''}.`,
     'Every day the level drifts back toward its usual value.',

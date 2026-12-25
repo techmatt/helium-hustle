@@ -56,7 +56,7 @@ off in 426). Variables and the right column (Variables, Library, All instruction
   them alone makes a tab unsaved, so they can be saved, but is no program edit (the fixed
   program challenge) and restarts nothing. A program's `load` of another program is held back by them as by any
   unsaved edit; a `load` of the same program is done (Matt). *Defaults (492):* that `load`
-  leaves the tab unsaved; no order either (a `quiet_days` count goes on). Spec: [rules/programs-text.md](../rules/programs-text.md), *Blank lines*.
+  leaves a tab with unsaved edits unsaved ((493) any other takes the load's blank lines and stays saved); no order either (a `quiet_days` count goes on). Spec: [rules/programs-text.md](../rules/programs-text.md), *Blank lines*.
 - **The line limit is a failsafe (Matt, Dec 24; 492).** `max_entries` is 10,000 (was 128), in braces
   too: nobody should reach it, and nothing sizes itself by it (the sim's author keeps its own 128).
 - **A colon ends each line that opens a block (Matt, Dec 24; 492):** `if`, `else if`, `else`,
@@ -73,7 +73,7 @@ off in 426). Variables and the right column (Variables, Library, All instruction
 - **One gutter (2026-11-23).** Both modes show run state the same way: green ran, gray
   skipped, red unparsed, amber locked, fired k/10 on `if`s, the reasons. A repeated line
   shows one small dot per day of its pass up to 8 (430: a day is a run per processor; green
-  done, red failed, gray skipped at its cap as a single line's dot is (124), amber a day
+  done, red failed, gray skipped (at its cap, or no pad ready) as a single line's dot is (124), amber a day
   only some of whose runs went through, hollow pending, filling left to right); above 8, a
   short bar of the same colors with "done/total days, N failed" on hover; a single-run line
   keeps its one dot. *Default (071):* a repeated line shows its current pass, else its last

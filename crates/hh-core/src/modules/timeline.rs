@@ -242,6 +242,7 @@ pub fn tick(r: &Rules, g: &mut GameState) {
         return;
     }
     g.saga.timeline.as_mut().expect("started above").day += 1;
+    crate::chronicle::fresh_run(g);
     crate::chronicle::day(r, g, false);
     super::scouts::day(r, g, false);
     let t = g.saga.timeline.as_ref().expect("started above");

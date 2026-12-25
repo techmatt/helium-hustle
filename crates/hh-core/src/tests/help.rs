@@ -123,3 +123,22 @@ fn boredoms_cap_row_lists_recreation_domes_once_met() {
     assert_eq!(names(card(&v, "boredom"), "Cap from"), ["Recreation Dome"]);
     assert!(names(card(&v, "energy"), "Stored in").iter().all(|n| n != "Recreation Dome"));
 }
+
+/// (493) A completed project that makes a resource, or sells its excess for it, is among its makers.
+#[test]
+fn a_completed_projects_product_names_it() {
+    use crate::modules::projects::mark_completed;
+    let r = rules();
+    let mut g = r.start(9, Some(crate::scenario::scenario("everything").unwrap()));
+    g.career.projects.completions.remove("research_archive");
+    let made = |g: &GameState, id: &str| {
+        let v = r.view(g);
+        card(&v, id).rows.iter().filter(|x| x.label == "Made by").flat_map(|x| x.items.clone()).collect::<Vec<_>>()
+    };
+    let before = made(&g, "science");
+    mark_completed(&mut g, "research_archive");
+    let after = made(&g, "science");
+    // Four or more read as their kinds.
+    assert_ne!(before, after);
+    assert!(after.iter().any(|i| i.name == "Universal Research Archive" || i.name == "Projects"), "{after:?}");
+}

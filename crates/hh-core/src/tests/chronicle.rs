@@ -58,6 +58,16 @@ fn act_1_runs_pass_to_timeline_1_and_a_fall_archives_the_chronicle() {
     assert!(in_gap.iter().all(|s| s.ideology.is_empty() && s.day % dpy == 0));
     assert!(c.samples.windows(2).all(|w| w[0].day < w[1].day), "one a day at most, in order");
 
+    // 493: a run begun inside a day (boredom) starts on the date its day 0 reads.
+    set(&mut g, "boredom", "1000");
+    let run = g.career.run_number;
+    r.advance(&mut g, 1);
+    assert_eq!((g.career.run_number, g.run.day), (run + 1, 0), "retired by boredom");
+    let t = g.saga.timeline.as_ref().unwrap();
+    assert_eq!(t.chronicle.runs.last().unwrap().start, When { day: t.day, act1: false });
+    let first = t.chronicle.samples.last().unwrap();
+    assert_eq!((first.day, first.ideology.is_empty()), (t.day, false), "its first sample on that day too");
+
     // The fall: the open run ends with the outcome, and the history keeps the chronicle.
     super::reach_arrival(&r, &mut g);
     assert_eq!(g.saga.ended, 1);

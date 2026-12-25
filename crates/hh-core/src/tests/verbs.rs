@@ -201,6 +201,9 @@ fn load_program_and_assign_processors_reach_other_tabs() {
         O::Done,
         "all spare already"
     );
+    // 493: its hover says why it gave none.
+    let why = r.view(&g).programs[0].results[0].as_ref().and_then(|x| x.why.clone());
+    assert!(why.is_some_and(|w| w.starts_with("no other processor is free, so Program C keeps ")));
     assert_eq!(programs::assigned(&g) - g.run.programs[2].processors, others, "none taken from the others");
     assert_eq!(run_one(&r, &mut g, act(Verb::AssignProcessors, None, Some(2), Some(Amount::N(1)))), O::Ran);
     assert_eq!(g.run.programs[2].processors, 1);

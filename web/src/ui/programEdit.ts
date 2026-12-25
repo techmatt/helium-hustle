@@ -315,8 +315,13 @@ export function setIndent(es: Entry[], i: number, indent: boolean): Entry[] {
  * the nesting rules refuse leaves both as they were. */
 export function indentRow(es: Entry[], i: number, indent: boolean): { entries: Entry[]; row: number } {
   const entries = setIndent(tagged(es), i, indent);
-  const row = entries.findIndex((e) => (e as Tagged)[ORIGIN] === i);
-  return { entries, row: row < 0 ? i : row };
+  return { entries, row: rowOf(entries, i) };
+}
+
+/** (493) The row old line `i` is on in `next`, an edit of tagged lines (gone: `i`). */
+export function rowOf(next: Entry[], i: number): number {
+  const row = next.findIndex((e) => (e as Tagged)[ORIGIN] === i);
+  return row < 0 ? i : row;
 }
 
 /** (390) The Text mode's Tab and Shift+Tab over the selection `start`..`end` of `text`:
@@ -367,7 +372,7 @@ export function withColons(text: string, reads: (line: number) => boolean): stri
 }
 
 /** The lines an edit from `was` to `now` put in at once (a paste, a drop): those between what stayed
- * at the start and at the end, when they are several; else none (typing). */
+ * at the start and at the end, when they are several or (493) one whole line more; else none (typing). */
 export function linesPutIn(was: string, now: string): string[] {
   const [a, b] = [was, now].map((t) => t.split('\n'));
   const least = Math.min(a.length, b.length);
@@ -376,7 +381,7 @@ export function linesPutIn(was: string, now: string): string[] {
   let end = 0;
   while (end < least - start && a[a.length - 1 - end] === b[b.length - 1 - end]) end++;
   const put = b.slice(start, b.length - end);
-  return put.length > 1 ? put : [];
+  return put.length > 1 || (put.length === 1 && b.length > a.length) ? put : [];
 }
 
 /** The Text mode's Enter over the selection `start`..`end`: the span it replaces and what goes in.
@@ -635,7 +640,9 @@ export function numberHalfTyped(text: string, caret: number, base: string): bool
 
 /** An instruction's line (`line`, as the instruction panel lists it) put into a program's
  * text lines: below line `cursor` with its indent (one deeper under a block
- * line: `opensBlock`), or on line `cursor` when that is empty. A block line gets an empty body line under it; an `else` comes with its own indent (the
+ * line: `opensBlock`), or on line `cursor` when that is empty, (493) there never less indented than
+ * the body around it (hh-core's `indent_at`): the next line with words, one deeper than an `else`, or the
+ * block line just above. A block line gets an empty body line under it; an `else` comes with its own indent (the
  * panel's, hh-core `else_indent`: its `if`'s). Returns the lines and the new cursor line
  * (the body line for a block). Both Programs modes add through it. */
 export function insertLine(lines: string[], cursor: number, line: string): { lines: string[]; last: number } {
@@ -645,8 +652,15 @@ export function insertLine(lines: string[], cursor: number, line: string): { lin
   const lead = (s: string) => /^[ \t]*/.exec(s)?.[0] ?? '';
   // 438: an `else if` comes with its indent too, and opens a body as an `else` does.
   const isElse = /^\s*else(\s+if\s.*)?\s*:?\s*$/i.test(line);
-  const opens = /^\s*(if\s|while\s|else\s+if\s|else\s*:?\s*$|until\s+done\s*:?\s*$)/i.test(here);
-  const indent = isElse ? lead(line) : opens ? `${lead(here)}  ` : lead(here);
+  const opensBody = (s: string) => /^\s*(if\s|while\s|else\s+if\s|else\s*:?\s*$|until\s+done\s*:?\s*$)/i.test(s);
+  const opens = opensBody(here);
+  const above = here.trim() === '' ? out.slice(0, at).filter((l) => l.trim() !== '').pop() : undefined;
+  const below = here.trim() === '' ? out.slice(at + 1).find((l) => l.trim() !== '') : undefined;
+  const body = below === undefined ? '' : lead(below) + (/^\s*else\b/i.test(below) ? '  ' : '');
+  const wide = (s: string) => s.replace(/\t/g, '  ').length;
+  const opened = above !== undefined && opensBody(above) ? `${lead(above)}  ` : '';
+  const around = [opened, body].reduce((most, s) => (wide(s) > wide(most) ? s : most), lead(here));
+  const indent = isElse ? lead(line) : opens ? `${lead(here)}  ` : around;
   const text = line.trim();
   const block = /^(if|while)\s/i.test(text) || /^until\s+done\s*:?$/i.test(text) || isElse;
   const added = block ? [indent + text, `${indent}  `] : [indent + text];

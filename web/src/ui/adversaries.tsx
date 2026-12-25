@@ -64,7 +64,7 @@ function SpeculatorsCard({ v }: { v: View }) {
         </div>
         {w && (
           <div class="adv-forecast" data-testid="speculators-forecast" data-lands={w.lands}>
-            {waveText(w, v.saga.days_per_year)}
+            {waveText(w, v.saga.days_per_year, v.day)}
             {w.lands && (
               <div class="adv-split" data-testid="speculators-split">
                 {w.split.map((x) => (

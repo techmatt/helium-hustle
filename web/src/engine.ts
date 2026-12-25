@@ -561,7 +561,7 @@ export interface Repeat {
   done: number;
   failed: number;
   first_fails: number;
-  /** Days skipped at their cap, and which of the first eight (bit k: day k); absent: none. */
+  /** Days skipped (at their cap, or no pad ready), and which of the first eight (bit k: day k); absent: none. */
   skipped?: number;
   first_skips?: number;
   /** (430) Days only some of whose runs went through (several processors), and which of the

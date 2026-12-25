@@ -118,6 +118,17 @@ fn shapes_color_as_their_lines() {
     );
 }
 
+/// (493) A name written against its percent sign, and a capital repeat count.
+#[test]
+fn a_names_percent_sign_stands_apart() {
+    let want = pairs(&[("if", "control"), ("energy", "thing"), ("LOW", "variable"), ("%", "number")]);
+    assert_eq!(kinds("if energy < LOW%"), want);
+    assert_eq!(kinds("LOW = energy%"), pairs(&[("LOW", "variable"), ("energy", "thing"), ("%", "number")]));
+    assert_eq!(kinds("2X idle"), pairs(&[("2X", "number"), ("idle", "verb")]));
+    assert_eq!(kinds("BOX = 5"), pairs(&[("BOX", "variable"), ("5", "number")]));
+    assert_eq!(kinds("NX = 5"), pairs(&[("NX", "variable"), ("5", "number")]));
+}
+
 /// (420) `focus` names several tracks, a comma or `+` between: each colors as a thing.
 #[test]
 fn a_focus_lines_tracks_each_color() {

@@ -527,6 +527,20 @@ fn a_failed_command_and_a_short_project_count_as_demand() {
     assert_eq!(g.run.today.unmet["energy"], f("6"), "Cloud Compute's 2 and the Data Center's 4");
 }
 
+/// (493) A verb's line has its text in the breakdown's list of who went short.
+#[test]
+fn a_research_line_short_of_science_is_named() {
+    let r = rules();
+    let mut g = logic_open(&r);
+    set(&mut g, "science", "5");
+    let read = crate::program_text::parse(&r, &g, "research basic blueprints").entries;
+    put(&r, &mut g, read).unwrap();
+    r.advance(&mut g, 1);
+    let v = r.view(&g);
+    let science = v.breakdown.iter().find(|b| b.resource == "science").expect("a short line");
+    assert_eq!(science.shorts[0].label, "Program A, line 1: Research basic blueprints");
+}
+
 #[test]
 fn a_loadout_saved_in_one_run_loads_and_runs_in_the_next() {
     let r = rules();
@@ -1000,8 +1014,17 @@ fn telemetry_reads_the_new_gauges() {
         let op = parse_op(line).unwrap_or_else(|e| panic!("{line}: {e}"));
         assert_eq!(op_text(&op), coloned(line), "reads back as written");
     }
-    // Demand is a percent, as Launch Pads shows it, its `%` optional (292).
+    // Demand is a percent, its `%` optional (292).
     assert_eq!(op_text(&parse_op("if helium-3 demand > 50").unwrap()), "if helium-3 demand > 50%:");
+    // 493: before the research that shows demand the line is false, and says why.
+    let mut unread = g.clone();
+    open_if(&mut unread);
+    put(&r, &mut unread, vec![Entry::new(parse_op("if helium-3 demand > 50").unwrap())]).unwrap();
+    let now = r.view(&unread).programs[0].conditions[0].clone().unwrap();
+    assert!(!now.holds && now.clauses[0].why.as_deref().unwrap().contains("Market Awareness"), "{now:?}");
+    put(&r, &mut unread, vec![Entry::new(parse_op("if wave target helium-3 = 1").unwrap())]).unwrap();
+    let now = r.view(&unread).programs[0].conditions[0].clone().unwrap();
+    assert!(!now.holds && now.clauses[0].why.as_deref().unwrap().contains("Threat Forecasting"), "{now:?}");
     g.run.research.insert("market_awareness".into());
     let demand = g.run.markets.get("he3").expect("helium-3 is traded").demand;
     assert_eq!(read(&g, Reading::Demand { good: "he3".into() }), Some(demand.mul_int(100)), "the panel's percent");

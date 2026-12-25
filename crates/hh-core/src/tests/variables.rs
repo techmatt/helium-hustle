@@ -156,6 +156,8 @@ fn capital_words_the_parser_knows_read_as_themselves() {
     assert!(variables::name_ok(&r, "DAY").is_err() && variables::name_ok(&r, "ALL").is_err());
     // 446: `fund <project> MAX` reads as the most a day.
     assert!(variables::name_ok(&r, "MAX").is_err());
+    // 493: `buy POWER` would read as Buy Power.
+    assert!(variables::name_ok(&r, "POWER").is_err());
     let Op::If { when } = parse_line("if DAY > LIMIT").unwrap().0 else { panic!("an if") };
     assert_eq!((when.first.reading, when.first.var.as_deref()), (Reading::RunDay, Some("LIMIT")));
     // Errors name the variable, never its stand-in number.

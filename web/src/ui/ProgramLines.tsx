@@ -10,7 +10,7 @@ import { breakLine, type Store } from '../store';
 import { ShortNote, capText, shortText } from './common';
 import { RunGutter, freeTitle } from './Gutter';
 import { LogicBody, ProgramLine, VariableLine, lineText } from './ProgramLogic';
-import { canIndent, chainLine, depthOf, moveLines, removeLine, setIndent } from './programEdit';
+import { canIndent, chainLine, depthOf, moveLines, removeLine, rowOf, setIndent } from './programEdit';
 import { editProgram } from './programStore';
 import { tip, buttonTip, cardLockedLine, lineThing, thingHelp } from './helpText';
 import { Grip, passSentence } from './lineResult';
@@ -23,6 +23,8 @@ const NEVER_FAIL = new Set(['if', 'else_if', 'while', 'else', 'note', 'continue'
  * panel adds below it), the run gutter and a number field for repeat counts. */
 interface BlockMode {
   selected: number;
+  /** A row was clicked (else `selected` is the last): a drag moves it along (493). */
+  picked: boolean;
   select: (i: number) => void;
 }
 
@@ -44,7 +46,22 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
   const brk = breakLine(s, program);
   const move = (from: number, to: number) => {
     if (from === to) return;
-    editProgram(program, (now) => moveLines(now, from, to));
+    follow(blocks?.picked ? blocks.selected : -1, (now) => moveLines(now, from, to));
+  };
+  // 493: an edit that moves lines, the selection following line `i` (Blocks; none: -1).
+  const follow = (i: number, edit: (now: Entry[]) => Entry[]) => {
+    let row = i;
+    editProgram(program, (now) => {
+      const next = edit(now);
+      row = rowOf(next, i);
+      return next;
+    });
+    if (i >= 0) blocks?.select(row);
+  };
+  // The click stops here: the row's own would select the row number the line left.
+  const indentLine = (ev: Event, i: number, indent: boolean) => {
+    ev.stopPropagation();
+    follow(i, (now) => setIndent(now, i, indent));
   };
   // 492: the line's blank lines stay above it, whatever it becomes.
   const setLine = (i: number, e: Entry) => editProgram(program, (now) => now.map((x, j) => (j === i ? { ...e, gap: x.gap } : x)));
@@ -131,7 +148,7 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
                   class="tiny"
                   data-testid="line-outdent"
                   {...buttonTip('Move out of the block')}
-                  onClick={() => editProgram(program, (now) => setIndent(now, i, false))}
+                  onClick={(ev) => indentLine(ev, i, false)}
                 >
                   ⇤
                 </button>
@@ -142,7 +159,7 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
                   class="tiny"
                   data-testid="line-indent"
                   {...buttonTip('Move into the block before it')}
-                  onClick={() => editProgram(program, (now) => setIndent(now, i, true))}
+                  onClick={(ev) => indentLine(ev, i, true)}
                 >
                   ⇥
                 </button>
@@ -181,6 +198,9 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
             // line's text and status stay in `data-tip` for the scripts (the card wins).
             // 442: what `this` means on this line, said on its hover.
             const thisText = thisTabText(e, program);
+            // 493: a red line's text without its indent and closing colon, before the reason's.
+            const typed = varText ?? lineText(v, e);
+            const said = error !== null ? typed.trim().replace(/:$/, '') : typed;
             const thing = varText === null && error === null ? lineThing(e, !!v.earth_tech) : null;
             const card = thing && thingHelp(thing.kind, thing.id, locked ? null : capitalize(tail.slice(2)), cardLocked);
             return (
@@ -192,7 +212,7 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
                 data-op={e.op}
                 data-load-break={brk?.line === i ? '' : undefined}
                 {...dragProps}
-                {...tip(`${varText ?? lineText(v, e)}${tail}${thisText ? `${tail.endsWith('.') ? '' : '.'} ${thisText}` : ''}`)}
+                {...tip(`${said}${tail}${thisText ? `${tail.endsWith('.') ? '' : '.'} ${thisText}` : ''}`)}
                 {...card}
               >
                 {gutter}

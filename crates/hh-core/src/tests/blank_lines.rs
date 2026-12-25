@@ -2,7 +2,7 @@
 
 use super::support::{act, put};
 use super::{all_lines_open, rules};
-use crate::program_text::{chain_indent, parse, to_text};
+use crate::program_text::{break_fits, chain_indent, parse, to_text};
 use crate::state::{GameState, Holding, Op, Program, Saved, Tab, Verb};
 use crate::{Action, Rules};
 
@@ -146,6 +146,47 @@ fn a_load_finds_its_lines_there_whatever_the_blank_lines() {
     r.advance(&mut g, 1);
     assert_eq!(to_text(&g.run.programs[1].entries), "3x idle\n\n5x idle\n");
     assert!(!g.run.today.held_loads.0.is_empty());
+}
+
+#[test]
+fn a_saved_tab_takes_a_loads_blank_lines_and_stays_saved() {
+    // 493: the saved program gained a blank line since: the tab held no unsaved edits, so it still
+    // holds none, and the next program loads.
+    let r = rules();
+    let mut g = game(&r);
+    write(&r, &mut g, 1, "3x idle\n5x idle\n");
+    r.apply(&mut g, &Action::SaveLoadout { program: 1, slot: None, name: "A".into() }).unwrap();
+    write(&r, &mut g, 2, "3x idle\n\n5x idle\n");
+    r.apply(&mut g, &Action::SaveLoadout { program: 2, slot: Some(0), name: "A".into() }).unwrap();
+    let load = |target: &str| act(Verb::LoadProgram, Some(target), Some(1), None);
+    put(&r, &mut g, vec![load("A")]).unwrap();
+    r.advance(&mut g, 1);
+    let p = &g.run.programs[1];
+    assert_eq!(to_text(&p.entries), "3x idle\n\n5x idle\n");
+    assert!(!p.unsaved());
+    write(&r, &mut g, 2, "idle\n");
+    r.apply(&mut g, &Action::SaveLoadout { program: 2, slot: None, name: "B".into() }).unwrap();
+    put(&r, &mut g, vec![load("B")]).unwrap();
+    r.advance(&mut g, 1);
+    assert_eq!(to_text(&g.run.programs[1].entries), "idle\n");
+}
+
+#[test]
+fn a_line_put_in_at_a_blank_line_stands_in_the_body_around_it() {
+    // 493: as the web's `insertLine` puts it, the indent the game leaves off a blank line given back.
+    let r = rules();
+    let g = game(&r);
+    let text = "while credits > 5:\n  if energy > 1:\n    idle\n\n  idle\n";
+    assert!(break_fits(&r, &g, text, 3));
+    assert_eq!(chain_indent(&r, &g, text, 3, "else").as_deref(), Some("  "));
+    // Above an `else`: in the body it ends.
+    let inner = "if credits > 5:\n  while energy > 1:\n    idle\n\n  else:\n    idle\n";
+    assert!(break_fits(&r, &g, &inner.replace("  else:", "  idle\n  else:"), 2));
+    let text = "while credits > 5:\n  if energy > 1:\n    idle\n\n  else:\n    idle\n";
+    assert!(break_fits(&r, &g, text, 3));
+    assert!(!break_fits(&r, &g, "while credits > 5:\n  idle\n\nidle\n", 2));
+    // The body line of a block with no body yet.
+    assert!(break_fits(&r, &g, "while credits > 5:\n\nidle\n", 1));
 }
 
 #[test]

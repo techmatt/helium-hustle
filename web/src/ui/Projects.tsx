@@ -4,7 +4,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import type { ProjectView, View } from '../engine';
-import { num } from '../format';
+import { daysText, num } from '../format';
 import { act, justMoved, seen, store, type Store } from '../store';
 import { HIDE_COMPLETED_PROJECTS_KEY } from '../storageKeys';
 import { Bar, PanelHeader, PanelLine, ResChip, Section, freshClass, name, numBelow, panelText, useHideCompleted } from './common';
@@ -195,7 +195,7 @@ export function Project({ v, p, fresh, readOnly = false, noRanks = false }: { v:
               {!funded
                 ? 'Not funded'
                 : p.days_to_done !== null
-                ? `Done in ${p.days_to_done} ${p.days_to_done === 1 ? 'day' : 'days'}`
+                ? `Done in ${daysText(p.days_to_done)}`
                 : p.starved
                   ? (
                       // 297: the resource the stock supplies none of, by name.

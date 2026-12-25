@@ -674,7 +674,7 @@ function Summary({ s }: { s: Store }) {
                 </tr>
               )}
               <tr>
-                <td>Credits from your best run</td>
+                <td>{v.career.best_from_act1 ? 'Credits from the end of Act 1' : 'Credits from your best run'}</td>
                 <td class="num">
                   {num(v.career.starting_credits)}
                   <Delta now={v.career.starting_credits} was={base?.starting_credits} places={0} show={(d) => num(d)} />

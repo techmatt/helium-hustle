@@ -456,6 +456,7 @@ fn close_run(r: &Rules, g: &mut GameState, ending: Ending) {
         days: day,
         forced: ending != Ending::Chosen,
         act1_end,
+        by_program: ending == Ending::Chosen && g.run.retire_asked,
         unseen,
         stats: s.clone(),
         ideology_ranks,

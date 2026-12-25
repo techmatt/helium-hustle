@@ -80,6 +80,21 @@ pub fn run_start(r: &Rules, g: &mut GameState) {
     sample(r, g, true);
 }
 
+/// (493) The calendar has moved on a run begun inside this day (boredom, a program's
+/// `retire`): its day 0 reads today, as after a retirement by hand, and its first sample with it.
+pub fn fresh_run(g: &mut GameState) {
+    if g.run.day > 0 {
+        return;
+    }
+    let start = now(g);
+    let book = book(g);
+    let Some(m) = std::sync::Arc::make_mut(&mut book.runs).last_mut().filter(|m| m.end.is_none()) else { return };
+    let was = std::mem::replace(&mut m.start, start);
+    if let Some(s) = std::sync::Arc::make_mut(&mut book.samples).last_mut().filter(|s| s.day == was.day) {
+        s.day = start.day;
+    }
+}
+
 /// The run ends (a retirement, before its gap, or a timeline's end): its mark closes with
 /// its figures and `why`, and a sample shows the scores it ended with.
 pub fn run_end(r: &Rules, g: &mut GameState, why: &str) {

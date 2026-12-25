@@ -29,7 +29,7 @@ least two characters (a single capital letter is a program tab's) and at most
 `variable_name_max` characters (`variables::name_ok`). A name may not be a command's,
 building's, resource's, research's, project's or Earth Tech track's id or name in any case
 (`AEGIS`), an ideology's (`HUMANIST`, `HUMANISTS`), nor a word the text form reads where a number goes: a reading (`DAY`, `YEAR`),
-`ALL` or (446) `MAX`, so a line naming one never reads two ways. No id is in capitals, so a
+`ALL`, (446) `MAX` or (493) a Buy's word (`POWER`), so a line naming one never reads two ways. No id is in capitals, so a
 line's JSON holds a variable where the id would go (`"target": "GOOD"`).
 
 **Where a number goes**, a number variable may:
@@ -68,7 +68,7 @@ running. `fund X` alone funds an ideology or a project, by X's type.
   (`variables::value_error`). In a condition the clause is false, and the view says why.
 
 **Comparing names:** `if GOOD = titanium` (the clause's `name`), `if AXIS = OTHER` (its `var`), by
-`=` alone. A resource variable beside a number is its stock.
+`=` alone. A resource variable left of a number (or a number variable) is its stock.
 
 **`X = value`** (`Op::Set`, JSON `{"op": "set", "variable": ..., "value": ...}`): costs the day
 and runs once per processor running, as any line (`COUNT = COUNT + 1` on three adds 3). X's type says
@@ -106,6 +106,9 @@ them). Loading one, by hand, by
 the startup program or by the `load` verb, first adds the variables that the table
 lacks, with those values; it never changes a variable the table already holds. Where the table's has
 another type, the lines it doesn't fit load as `unparsed`, red with the reason (`variables::fitted`).
+(493) A line saved red for want of its variable is read again as it loads, and a load (or an undone
+clear) that adds a variable reads every tab's red lines again (`variables::adopt`): no program edit, a
+saved tab stays saved.
 
 ## Actions
 

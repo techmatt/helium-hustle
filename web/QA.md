@@ -123,7 +123,10 @@ Per pass:
   `experiments/results/478_bug_hunt/hunt.mjs` (same settings, `HH_ONLY` A-D, ~3 min) drives
   461-477: ATLAS's card, price, effects and retirement, and every panel naming them (A); Pause on
   a scene, two at once, a summary, a fall, a reload (B); "New game from…" with a startup program
-  (C); every new program line in Text and Blocks, its pickers changed (D). Four fuzz tests run without a browser: `tests/program_fuzz.rs` (random
+  (C); every new program line in Text and Blocks, its pickers changed (D). 493's
+  `experiments/results/493_bug_hunt/hunt.mjs` (`HH_ONLY` A-G, ~2.5 min) drives 480-492: typed
+  variables and blank lines (A), programs changing each other (B), Act 1's market (C), the shown
+  numbers against what they give (D), Earth Tech's hovers (E), random typing (F), "code…" (G). Four fuzz tests run without a browser: `tests/program_fuzz.rs` (random
   programs edited as they run), `until_done_fuzz.rs` (blocks against a second reading of the
   rule), `cortex_fuzz.rs` (random talent play keeps a legal tree) and `npm run unit`'s block edits.
 - **At run 1's end and in every debug scenario** (each played, its panels audited): every

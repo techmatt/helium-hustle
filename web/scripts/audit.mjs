@@ -90,7 +90,9 @@ export const AUDIT = `(() => {
     const range = document.createRange();
     range.selectNodeContents(el);
     const rs = [...range.getClientRects()].filter((x) => x.width > 0);
-    return rs.length ? { left: Math.min(...rs.map((x) => x.left)), right: Math.max(...rs.map((x) => x.right)), top: Math.min(...rs.map((x) => x.top)), bottom: Math.max(...rs.map((x) => x.bottom)) } : null;
+    // 493: a cell that cuts its text ends the text at its own edge.
+    const edge = getComputedStyle(el).overflowX === 'visible' ? Infinity : el.getBoundingClientRect().right - parseFloat(getComputedStyle(el).paddingRight);
+    return rs.length ? { left: Math.min(...rs.map((x) => x.left)), right: Math.min(edge, Math.max(...rs.map((x) => x.right))), top: Math.min(...rs.map((x) => x.top)), bottom: Math.max(...rs.map((x) => x.bottom)) } : null;
   };
   for (const tr of document.querySelectorAll('tr')) {
     if (!shown(tr)) continue;

@@ -17,8 +17,8 @@ from it, or edited since (`was`, with those lines). A tab has unsaved edits when
 lines and they are not the ones last loaded or saved (never-saved lines count, an empty tab
 never, an edit undone doesn't; 492: a change of blank lines alone does). `save_loadout` from the tab and `load_loadout` into it (the
 Library's Load, the startup program) make its lines the saved ones, and so does a `load`
-line that finds them there already (446; 492: if their blank lines differ the line is done all the same and the
-tab stays unsaved); `set_program` and
+line that finds them there already (446; 492: if only blank lines differ, a tab with unsaved edits keeps its
+own and stays unsaved, 493: any other takes the load's); `set_program` and
 `edit_program` are edits. (398) A tab also has unsaved edits, empty or not, while
 `Program.draft` is set: the page's Text editor holds a draft of it not applied yet
 (`set_program_draft`, sent when that changes; no program edit). The `load` verb never replaces unsaved edits

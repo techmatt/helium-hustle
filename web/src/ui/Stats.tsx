@@ -63,6 +63,7 @@ function BoredomStats({ v }: { v: View }) {
 export function Stats({ s }: { s: Store }) {
   const v = s.view;
   const c = v.career;
+  const years = num(Number(c.lifetime_days) / v.saga.days_per_year);
   return (
     <div class="panel" data-panel="stats">
       <PanelHeader title="Stats" help="stats.intro" />
@@ -97,7 +98,7 @@ export function Stats({ s }: { s: Store }) {
           rows={[
             ['Retirements', c.retirements],
             // Finished runs' totals; no qualifiers on the labels (Matt, Dec 14).
-            ['Years played', `${num(Number(c.lifetime_days) / v.saga.days_per_year)} years`],
+            ['Years played', `${years} ${years === '1' ? 'year' : 'years'}`],
             ['Credits earned', num(c.lifetime_credits_earned)],
             ['Shipments', c.lifetime_shipments],
             ['Buildings built', c.lifetime_buildings_built],

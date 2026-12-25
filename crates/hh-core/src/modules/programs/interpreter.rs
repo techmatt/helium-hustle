@@ -307,7 +307,7 @@ pub fn reading(r: &Rules, g: &GameState, what: &Reading) -> Option<Fx> {
         Reading::TechLevel { track } => {
             Some(Fx::from_int(i64::from(crate::modules::earth_tech::tech_level(r, g, track))))
         }
-        // A percent, as Launch Pads shows demand (292).
+        // A percent (292), the speculators on the good counted.
         Reading::Demand { good } => crate::modules::research::reveals_demand(g)
             .then(|| g.run.markets.get(good).map(|m| m.demand.mul_int(PERCENT)))
             .flatten(),
@@ -563,9 +563,9 @@ pub fn loadout_named(g: &GameState, name: Option<&str>) -> Option<u32> {
 
 /// Tab `tab` already holds saved program `at`'s lines (293: `load` is then done, the pointer
 /// left alone), whatever their blank lines (492).
-pub fn holds_loadout(g: &GameState, at: u32, tab: u32) -> bool {
+pub fn holds_loadout(r: &Rules, g: &GameState, at: u32, tab: u32) -> bool {
     match (g.career.library.get(at as usize), g.run.programs.get(tab as usize)) {
-        (Some(l), Some(p)) => same_lines(&variables::fitted(g, &l.entries), &p.entries),
+        (Some(l), Some(p)) => same_lines(&variables::fitted(r, g, &l.entries), &p.entries),
         _ => false,
     }
 }
@@ -576,13 +576,13 @@ pub fn holds_loadout(g: &GameState, at: u32, tab: u32) -> bool {
 /// tab's light, as a pad line with no pad ready). The tab it names, if so.
 /// (410) An inline `load {...}` line likewise, its lines read. `program`: the line's own tab,
 /// which `this` means (442).
-pub fn load_blocked(g: &GameState, program: u32, op: &Op) -> Option<u32> {
+pub fn load_blocked(r: &Rules, g: &GameState, program: u32, op: &Op) -> Option<u32> {
     let Op::Act { verb, target, tab: Some(t), .. } = op else {
         return None;
     };
     let t = t.at(program);
     let what = loading(g, *verb, target.as_deref())?;
-    (!holds_lines(g, &what, t) && g.run.programs.get(t as usize).is_some_and(Program::unsaved)).then_some(t)
+    (!holds_lines(r, g, &what, t) && g.run.programs.get(t as usize).is_some_and(Program::unsaved)).then_some(t)
 }
 
 /// What a `load` line would put in a tab: a saved program (its slot) or (410) inline lines.
@@ -605,9 +605,9 @@ pub fn loading(g: &GameState, verb: Verb, target: Option<&str>) -> Option<Loadin
 
 /// Tab `tab` already holds those lines (293: `load` is then done, the pointer left alone),
 /// whatever its blank lines (492). (491) No lines, `load {}`: the tab is empty and holds no processors.
-pub fn holds_lines(g: &GameState, what: &Loading, tab: u32) -> bool {
+pub fn holds_lines(r: &Rules, g: &GameState, what: &Loading, tab: u32) -> bool {
     match what {
-        Loading::Library(at) => holds_loadout(g, *at, tab),
+        Loading::Library(at) => holds_loadout(r, g, *at, tab),
         Loading::Inline(lines) => {
             let p = g.run.programs.get(tab as usize);
             p.is_some_and(|p| same_lines(&p.entries, lines) && (!lines.is_empty() || p.processors == 0))
@@ -628,22 +628,25 @@ fn load_lines(r: &Rules, g: &mut GameState, what: &Loading, tab: u32) -> Result<
 /// (402) A `load` line found its tab already holding its lines: a Library program becomes
 /// the tab's source unless the source holds those lines too (a copy saved under another
 /// name); (410) inline lines likewise mark it inline, with no source. (446) They are that
-/// load's lines, so the tab is saved, as if loaded, (492) but where its blank lines differ: those
-/// are edits of the loaded lines, unsaved. (491) `load {}` changes nothing: a cleared
-/// tab has no source, no mark and nothing saved.
-fn held_source(g: &mut GameState, what: &Loading, t: u32) {
+/// load's lines, so the tab is saved, as if loaded. (492) Where only the blank lines differ, a tab with
+/// unsaved edits keeps them, still unsaved; (493) one without takes the load's, and stays saved.
+/// (491) `load {}` changes nothing: a cleared tab has no source, no mark and nothing saved.
+fn held_source(r: &Rules, g: &mut GameState, what: &Loading, t: u32) {
     if matches!(what, Loading::Inline(lines) if lines.is_empty()) {
         return;
     }
-    let kept = g.run.programs[t as usize].source.is_some_and(|s| holds_loadout(g, s, t));
+    let kept = g.run.programs[t as usize].source.is_some_and(|s| holds_loadout(r, g, s, t));
     // The Library copy the tab stands against: its source's, if that holds the lines too.
     let at = if let Loading::Library(at) = what { Some(*at) } else { None };
     let copy = match (g.run.programs[t as usize].source.filter(|_| kept).or(at), what) {
-        (Some(s), _) => variables::fitted(g, &g.career.library[s as usize].entries).into_owned(),
+        (Some(s), _) => variables::fitted(r, g, &g.career.library[s as usize].entries).into_owned(),
         (None, Loading::Inline(lines)) => lines.clone(),
         (None, Loading::Library(_)) => return,
     };
     let p = &mut g.run.programs[t as usize];
+    if !p.unsaved() {
+        p.entries.clone_from(&copy);
+    }
     p.saved = if p.entries == copy { Saved::Same } else { Saved::Was(copy) };
     match what {
         _ if kept => {}
@@ -802,8 +805,8 @@ fn act(r: &Rules, g: &mut GameState, op: &Op, i: usize, short: &str, why: &mut O
             (None, _) if verb == Verb::LoadProgram && empty_library_line(target, NO_SAVED_PROGRAMS, None) => {
                 LineOutcome::Done
             }
-            (Some(what), Some(t)) if holds_lines(g, &what, t) => {
-                held_source(g, &what, t);
+            (Some(what), Some(t)) if holds_lines(r, g, &what, t) => {
+                held_source(r, g, &what, t);
                 LineOutcome::Done
             }
             // 395: never over unsaved edits; done, the step only ([`load_blocked`]).
@@ -824,6 +827,10 @@ fn act(r: &Rules, g: &mut GameState, op: &Op, i: usize, short: &str, why: &mut O
                 _ => spare,
             };
             if n == now {
+                // 493: short of its count, the line's hover says so.
+                if matches!(amount, Some(Amount::N(k)) if now < k) {
+                    *why = Some(format!("no other processor is free, so Program {} keeps {now}", slot_letter(t)));
+                }
                 return LineOutcome::Done;
             }
             ok(set_processors(g, t, n))
@@ -970,7 +977,7 @@ fn run_line(
         Op::Act { verb: verb @ (Verb::LoadProgram | Verb::LoadInline), target, tab: Some(t), .. }
             if t.at(i as u32) as usize == i
                 && !blocked
-                && !loading(g, *verb, target.as_deref()).is_some_and(|what| holds_lines(g, &what, i as u32))
+                && !loading(g, *verb, target.as_deref()).is_some_and(|what| holds_lines(r, g, &what, i as u32))
                 && !(*verb == Verb::LoadProgram
                     && empty_library_line(
                         target.as_deref(),
@@ -1181,7 +1188,7 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
         // with no pad ready, or 395 a `load` into a tab with unsaved edits) or a run that noted a short, neither; anything else in full (a verb with its
         // goal already met is done, like `build ... up to N`).
         // (395) A `load` held back by its tab's unsaved edits likewise: its `Done` is no load.
-        let held_by = load_blocked(g, i as u32, &op);
+        let held_by = load_blocked(r, g, i as u32, &op);
         let blocked = held_by.is_some();
         // (393) A pad line whose count is a variable at 0 is done as any command's is: in full.
         let verb = blocked || pads_line(&op) && !matches!(op, Op::Command { count: 0, .. });

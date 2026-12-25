@@ -74,6 +74,10 @@ pub(super) fn source_label(g: &GameState, source: &str) -> String {
                             format!("Build {}", names.get(building.as_str()).copied().unwrap_or(building))
                         }
                         Some(Op::BuyLand { .. }) => "Buy Land".to_string(),
+                        // 493: a verb's line as written ("Research basic blueprints").
+                        Some(Op::Act { .. }) => {
+                            capitalize(&entry.map(crate::program_text::entry_text).unwrap_or_default())
+                        }
                         _ => String::new(),
                     };
                     format!("Program {}, line {}: {}", crate::state::slot_letter(n as u32), l + 1, what)

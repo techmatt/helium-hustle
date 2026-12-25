@@ -180,7 +180,9 @@ fn command_description(
         }
         Some(CommandEffect::Promote { good }) if !skip => {
             let gain = promoted(r, g, good).map_or(Fx::ZERO, |(was, now)| (now.demand - was.demand).mul_int(100));
-            Cow::Owned(cmd.description.replace("{gain}", &two(gain)))
+            let gain = two(gain);
+            let text = cmd.description.replace("{gain}", &gain);
+            Cow::Owned(if gain == "1" { text.replace("percentage points", "percentage point") } else { text })
         }
         Some(CommandEffect::Overclock { duration, .. }) => {
             let n = program_rules::overclock_days(g, *duration);

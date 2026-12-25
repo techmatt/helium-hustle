@@ -61,7 +61,7 @@ import {
   sorted,
   wipeEverything,
 } from '../src/saves.ts';
-import { backspaceKey, enterKey, linesPutIn, withColons, comparesNames, nameClause, namesVariable, withReading, yesNoText, blockHalfTyped, blockLen, canIndent, clauseModulo, clauseValue, variableNamed, indentRow, indentText, insertedAt, insertLine, linesKey, matchOrigins, moveLines, numberHalfTyped, originsOf, otherUnit, readingEntries, reread, readingGroups, removeLine, sameEntry, setIndent, tagged, tidy, withGaps } from '../src/ui/programEdit.ts';
+import { backspaceKey, enterKey, linesPutIn, withColons, comparesNames, nameClause, namesVariable, withReading, yesNoText, blockHalfTyped, blockLen, canIndent, clauseModulo, clauseValue, variableNamed, indentRow, indentText, insertedAt, insertLine, linesKey, matchOrigins, moveLines, numberHalfTyped, originsOf, otherUnit, readingEntries, reread, readingGroups, removeLine, rowOf, sameEntry, setIndent, tagged, tidy, withGaps } from '../src/ui/programEdit.ts';
 
 const cases = [
   [0, '0'],
@@ -342,6 +342,9 @@ edit(setIndent(lines(['if X', '  b', '  c', 'd']), 1, false), ['if X', '  c', 'b
   assert.deepEqual(linesPutIn('a\nb\nc', 'x\ny'), ['x', 'y']);
   assert.deepEqual(linesPutIn('a\nb\nc', 'a\nbx\nc'), []);
   assert.deepEqual(linesPutIn('a\nb\nc', 'a\nc'), []);
+  // 493: one whole line pasted with its line break.
+  assert.deepEqual(linesPutIn('', 'if x\n'), ['if x']);
+  assert.deepEqual(linesPutIn('a\nb', 'a\nif x\nb'), ['if x']);
 }
 // 461: a number still being typed holds the auto-apply; `|` is the caret.
 {
@@ -673,6 +676,13 @@ assert.deepEqual(insertLine([], 0, 'idle'), { lines: ['idle'], last: 0 });
 assert.deepEqual(insertLine(['idle'], 0, 'if credits > 0'), { lines: ['idle', 'if credits > 0', '  '], last: 2 });
 assert.deepEqual(insertLine(['if credits > 0', '  '], 1, 'idle'), { lines: ['if credits > 0', '  idle'], last: 1 });
 assert.deepEqual(insertLine(['if credits > 0', '  idle'], 0, '4x idle'), { lines: ['if credits > 0', '  4x idle', '  idle'], last: 1 });
+// 493: a blank line the game wrote with no indent stands in the body around it.
+assert.deepEqual(insertLine(['while a > 0:', '  idle', '', '  dream'], 2, 'idle'), { lines: ['while a > 0:', '  idle', '  idle', '  dream'], last: 2 });
+assert.deepEqual(insertLine(['if a > 0:', '  idle', '', '', 'else:', '  dream'], 2, 'if b > 0:'), { lines: ['if a > 0:', '  idle', '  if b > 0:', '    ', '', 'else:', '  dream'], last: 3 });
+assert.deepEqual(insertLine(['if a > 0:', '  idle', '', 'dream'], 2, 'idle'), { lines: ['if a > 0:', '  idle', 'idle', 'dream'], last: 2 });
+assert.deepEqual(insertLine(['if a > 0:', '  idle', '  ', 'dream'], 2, 'idle'), { lines: ['if a > 0:', '  idle', '  idle', 'dream'], last: 2 });
+// 493: the body line of a block with no body yet, its indent gone.
+assert.deepEqual(insertLine(['if a > 0:', '', 'dream'], 1, 'idle'), { lines: ['if a > 0:', '  idle', 'dream'], last: 1 });
 assert.deepEqual(insertLine(['else'], 0, 'idle'), { lines: ['else', '  idle'], last: 1 });
 assert.deepEqual(insertLine(['else:'], 0, 'idle'), { lines: ['else:', '  idle'], last: 1 });
 assert.deepEqual(insertLine(['  idle'], 0, 'else:'), { lines: ['  idle', 'else:', '  '], last: 2 });
@@ -727,6 +737,9 @@ edits += 8;
     const moved = indentRow(lines(['if X', '  a', '  b']), 1, false);
     edit(moved.entries, ['if X', '  b', 'a'], 'an un-indent moves the line below its block');
     assert.equal(moved.row, 2, 'and the selection with it');
+    // 493: a drag's selection too, whether its line moves or another passes over it.
+    const dragged = moveLines(tagged(lines(['a', 'b', 'c'])), 0, 2);
+    assert.deepEqual([0, 1, 2, -1].map((i) => rowOf(dragged, i)), [2, 0, 1, -1]);
     const refused = indentRow(lines(['a', 'b']), 1, true);
     edit(refused.entries, ['a', 'b'], 'a refused indent does nothing');
     assert.equal(refused.row, 1);
@@ -1700,16 +1713,17 @@ edits += 4;
 {
   const { bonusTip, crowdText, demandPercent, demandTip, keptTip, leaveText, promoteText, speculatorsHere, waveLine, waveText } = await import('../src/ui/speculatorText.ts');
   const wave = { size: '215.000000', lands: true, min: 5, credits: '4300.000000', credit_days: 730, per_speculator: '20.000000', mult: '1.000000', split: [] };
-  assert.equal(waveText(wave, 365), 'Today it would bring 215 speculators, from the 4,300 credits you earned in the past 2 years.');
-  assert.equal(waveText({ ...wave, size: '151.000000', mult: '0.700000' }, 365), 'Today it would bring 151 speculators, from the 4,300 credits you earned in the past 2 years. Your talents make it 30% smaller.');
-  assert.equal(waveText({ ...wave, size: '1.000000', lands: false, credits: '20.000000' }, 365), 'Today it would be too small to land: 1 speculator, from the 20 credits you earned in the past 2 years. A wave needs at least 5.');
-  assert.equal(waveText({ ...wave, credit_days: 365 }, 365), 'Today it would bring 215 speculators, from the 4,300 credits you earned in the past year.');
+  assert.equal(waveText(wave, 365, 730), 'Today it would bring 215 speculators, from the 4,300 credits you earned in the past 2 years.');
+  assert.equal(waveText({ ...wave, size: '151.000000', mult: '0.700000' }, 365, 900), 'Today it would bring 151 speculators, from the 4,300 credits you earned in the past 2 years. Your talents make it 30% smaller.');
+  assert.equal(waveText({ ...wave, size: '1.000000', lands: false, credits: '20.000000' }, 365, 730), 'Today it would be too small to land: 1 speculator, from the 20 credits you earned in the past 2 years. A wave needs at least 5.');
+  assert.equal(waveText({ ...wave, credit_days: 365 }, 365, 365), 'Today it would bring 215 speculators, from the 4,300 credits you earned in the past year.');
+  assert.equal(waveText(wave, 365, 729), 'Today it would bring 215 speculators, from the 4,300 credits you earned so far this run.', 'only the run counts');
   const crowd = (speculators, taken) => ({ good: 'titanium', speculators, taken });
-  assert.equal(crowdText('Titanium', crowd('47.000000', '0.319728')), '47 speculators cut what Titanium pays by 32%.');
-  assert.equal(crowdText('Titanium', crowd('1.000000', '0.009901')), '1 speculator cuts what Titanium pays by 1%.');
-  assert.equal(crowdText('Titanium', crowd('0.040000', '0.000400')), '<0.1 speculators cut what Titanium pays by <0.1%.');
+  assert.equal(crowdText('Titanium', crowd('47.000000', '0.319728')), '47 speculators cut the price of Titanium by 32%.');
+  assert.equal(crowdText('Titanium', crowd('1.000000', '0.009901')), '1 speculator cuts the price of Titanium by 1%.');
+  assert.equal(crowdText('Titanium', crowd('0.040000', '0.000400')), '<0.1 speculators cut the price of Titanium by <0.1%.');
   assert.equal(crowdText('Titanium', crowd('0.000000', '0.000000')), 'No speculators are on Titanium.');
-  assert.equal(crowdText('Titanium', crowd('15.000000', '0.000000')), '15 speculators are on Titanium, without lowering what it pays today.');
+  assert.equal(crowdText('Titanium', crowd('15.000000', '0.000000')), '15 speculators are on Titanium, without lowering its price today.');
   const all = { landed: true, countdown: 41, every: 90, markets: [crowd('0.000000', '0.000000')], leave: '0.010000', removed: '0.000000', promote_removed: '0.000000', forecast: null };
   assert.equal(speculatorsHere(all), false);
   assert.equal(speculatorsHere({ ...all, markets: [crowd('0.5', '0.005')] }), true);
@@ -1721,23 +1735,24 @@ edits += 4;
   assert.equal(promoteText({ ...all, promote_removed: '0.200000' }), 'Each time you promote a good, 0.2 speculators leave its market.');
   // The demand hover: the formula's parts in order, the bound only where it binds.
   const market = { good: 'he3', name: 'Helium-3', demand: '0.318621', tier: 'LOW', speculators: '45.000000', parts: { level: '0.420000', swing: '1.100000', kept: '0.689655', min: '0.050000', max: '1.500000' }, pay: { base: '35.000000', demand: '0.462000', tier: 'MEDIUM', kept: '0.689655', bonus: '1.670000', bonuses: [], unit: '18.623397' } };
-  const lines = (m, promotes = true) => demandTip(m, promotes).split('\n');
+  const lines = (m, promotes = true, reads = true) => demandTip(m, promotes, reads).split('\n');
   assert.deepEqual(lines(market), [
     'Demand level 42%',
     '× 1.10 (market swing)',
     '= 46.2%',
-    'With the 45 speculators on it, programs read a demand of 31%.',
+    'With the 45 speculators on it, programs read a demand of 31.8%.',
     'Each launch lowers the level, and each Promote raises it.',
     'Every day the level drifts back toward its usual value.',
   ]);
   assert.equal(lines(market, false)[4], 'Each launch lowers the level.', 'Promote not unlocked: not named');
-  assert.ok(!demandTip({ ...market, speculators: null }, true).includes('speculators'), 'before the first wave: no speculators line');
+  assert.equal(lines(market, true, false)[3], 'With the 45 speculators on it, demand is 31.8%.', '493: before programs can read it');
+  assert.ok(!demandTip({ ...market, speculators: null }, true, true).includes('speculators'), 'before the first wave: no speculators line');
   assert.equal(lines({ ...market, demand: '0.050000' })[3], 'With the 45 speculators on it, programs read a demand of 5% (demand never falls lower).');
   assert.equal(lines({ ...market, pay: { ...market.pay, demand: '1.500000' } })[2], '= 150% (demand never rises higher)');
-  assert.equal(keptTip(market), '45 speculators cut what Helium-3 pays by 31%.');
+  assert.equal(keptTip(market), '45 speculators cut the price of Helium-3 by 31%.');
   assert.equal(bonusTip({ ...market, pay: { ...market.pay, bonuses: [{ label: 'Credits record', value: '1.670000', divide: false, add: false }] } }), '× 1.67 (Credits record)\n= ×1.67');
-  assert.equal(demandTip({ ...market, demand: null, parts: null }, true), undefined, 'before Market Awareness: no hover');
-  assert.equal(demandPercent('0.596000'), '59%', 'floored');
+  assert.equal(demandTip({ ...market, demand: null, parts: null }, true, true), undefined, 'before Market Awareness: no hover');
+  assert.equal(demandPercent('0.599600'), '59.9%', 'floored');
   assert.equal(waveLine('215.000000', '96.750000'), 'A wave of 215 speculators arrived, 97 of them on');
   edits += 20;
 }

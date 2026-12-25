@@ -10,6 +10,7 @@
 //! doesn't, and a test holds it empty.
 
 use serde::Serialize;
+use std::borrow::Cow;
 
 use super::{LineMath, Text};
 use crate::content::{
@@ -475,6 +476,8 @@ pub fn active_modifiers(r: &Rules, g: &GameState) -> Vec<EffectGroup> {
     merged(
         crate::content::MODIFIER_KEYS
             .iter()
+            // 493: Introspect's Insight only once the Cortex is open, as on Ideologies.
+            .filter(|&&k| k != crate::modules::cortex::YIELD_KEY || crate::modules::cortex::unlocked(g))
             .filter_map(|&k| {
                 let f = crate::modifiers::modifier(r, g, k);
                 (f != Fx::ONE).then(|| {
@@ -950,24 +953,35 @@ fn opened_by(req: &Requirement) -> Vec<EffectGroup> {
     out
 }
 
-/// [`project`] as its card shows it now (489): what its excess sells for is the credits paid,
-/// the factor every credit takes in (`income::credit_factor`), with the math on the item.
-pub(super) fn project_now(r: &Rules, g: &GameState, p: &Project) -> Vec<EffectGroup> {
-    let factors = super::stock::credit_factors(r, g);
-    let sale = p.rewards.iter().find_map(|x| match x {
+/// What a project's excess sells for before the credit factor, if it sells any.
+fn sale(p: &Project) -> Option<Fx> {
+    p.rewards.iter().find_map(|x| match x {
         ProjectReward::SellExcess { credits, .. } => Some(*credits),
         _ => None,
-    });
-    let (Some(base), false) = (sale, factors.is_empty()) else { return project(p) };
-    let paid = base * crate::modules::income::credit_factor(r, g);
+    })
+}
+
+/// `p` with what its excess sells for as the credits paid now (489): the factor every credit
+/// takes in (`income::credit_factor`), to a thousandth, as the sentences read it.
+pub(super) fn as_paid<'a>(r: &Rules, g: &GameState, p: &'a Project) -> Cow<'a, Project> {
+    if sale(p).is_none() {
+        return Cow::Borrowed(p);
+    }
     let mut now = p.clone();
     for x in &mut now.rewards {
         if let ProjectReward::SellExcess { credits, .. } = x {
-            // To a thousandth, as the sentence reads it.
-            *credits = paid.round_to(Fx::ONE.mul_ratio(1, 1000));
+            *credits = (*credits * crate::modules::income::credit_factor(r, g)).round_to(Fx::ONE.mul_ratio(1, 1000));
         }
     }
-    let mut groups = project(&now);
+    Cow::Owned(now)
+}
+
+/// [`project`] as its card shows it now (489): [`as_paid`], with the math on the item.
+pub(super) fn project_now(r: &Rules, g: &GameState, p: &Project) -> Vec<EffectGroup> {
+    let factors = super::stock::credit_factors(r, g);
+    let (Some(base), false) = (sale(p), factors.is_empty()) else { return project(p) };
+    let paid = base * crate::modules::income::credit_factor(r, g);
+    let mut groups = project(&as_paid(r, g, p));
     for i in groups.iter_mut().flat_map(|x| &mut x.items).filter(|i| i.label == SOLD_LABEL) {
         i.math = Some(LineMath { base, factors: factors.clone(), value: paid });
     }
@@ -1039,7 +1053,7 @@ pub fn project(p: &Project) -> Vec<EffectGroup> {
                     res_icon(good),
                     Form::Pct,
                     *value - Fx::ONE,
-                    format!("{} demand", res_name(good)),
+                    format!("{} launch pay", res_name(good)),
                     true,
                 )],
             )),
@@ -1157,12 +1171,7 @@ fn reward_sentence(reward: &ProjectReward, k: usize, g: &EffectGroup) -> Option<
         }
         ProjectReward::DemandMult { good, value } => {
             let higher = *value > Fx::ONE;
-            format!(
-                "{} demand is {} {} at every launch.",
-                res_name(good),
-                pct(*value),
-                if higher { "higher" } else { "lower" }
-            )
+            format!("{} launches pay {} {}.", res_name(good), pct(*value), if higher { "more" } else { "less" })
         }
         // 344 (Matt): in the demand panel's percentage points.
         ProjectReward::DemandNudge { amount } => {

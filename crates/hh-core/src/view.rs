@@ -1183,7 +1183,7 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool, peek: bool) -> Vie
         },
         ideology: axes(r, g),
         projects: self::projects::projects(r, g, skip),
-        live_rewards: Shown::new(skip, "live_rewards", || self::projects::live_rewards(g)),
+        live_rewards: Shown::new(skip, "live_rewards", || self::projects::live_rewards(r, g)),
         excess_to_projects: !g.career.excess_off,
         quest,
         completed_quests: quests::completed_quests(g),

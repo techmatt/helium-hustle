@@ -176,7 +176,7 @@ function BlockEditor({ s, program, setProgram, bar, panel }: { s: Store; program
       </div>
       <div class="te-main">
         <div class="block-main">
-          <ProgramLines key={at} s={s} program={at} blocks={{ selected, select: (row) => setPicked({ program: at, row }) }} />
+          <ProgramLines key={at} s={s} program={at} blocks={{ selected, picked: picked?.program === at, select: (row) => setPicked({ program: at, row }) }} />
         </div>
         <div class="te-side">
           {panel}

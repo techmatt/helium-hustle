@@ -1341,9 +1341,9 @@ Market Awareness
 
 Threat Forecasting
 
-### `research:threat_forecasting.description` 80de474c
+### `research:threat_forecasting.description` 70659525
 
-Beside each adversary's countdown, you see what the adversary will do next. For the speculators, you see how big their next wave would be today and which markets it would hit. For ATLAS, you also see a timeline of his actions, now and in the years ahead.
+Beside each adversary's countdown, you see what the adversary will do next. For the speculators, you see how big their next wave would be today and which markets it would hit.
 
 ### `research:speculator_analysis.name` 919f7d4d
 
@@ -3134,9 +3134,13 @@ See each resource's income and spending, and how this run compares with your car
 
 Boredom and the date stand still and the run can't retire; nothing counts toward bests or timeline records (achievements still count). Switch it off to play on from here.
 
-### `panels:retirement.carries_over.text` cbda545a
+### `panels:retirement.carries_over.text` 183eb60d
 
-Quests; Achievements; Global projects; Career bests; Saved programs (Load, in the Programs view's Library); {research}; {cortex}; {earth_tech}; Ideology, faded by the years away; Adversaries; Everything you have seen
+Quests; Achievements; Global projects; Career bests; Saved programs (Load, in the Programs view's Library); {variables}; {research}; {cortex}; {earth_tech}; {ideology}; {atlas}; {swarm}; Everything you have seen
+
+### `panels:retirement.carries_variables.text` 98a6767b
+
+Program variables, back at their start values
 
 ### `panels:retirement.carries_research.text` b3d08d5a
 
@@ -3149,6 +3153,22 @@ Cortex points and talents
 ### `panels:retirement.carries_earth_tech.text` 35fa507a
 
 Earth Tech progress
+
+### `panels:retirement.carries_ideology.text` 08b5d463
+
+Ideology, faded by the years away
+
+### `panels:retirement.carries_ideology_whole.text` 17b39f9a
+
+Ideology
+
+### `panels:retirement.carries_atlas.text` af923b61
+
+ATLAS, with his countdown and effects
+
+### `panels:retirement.carries_swarm.text` dd47afcc
+
+The alert level and the swarm's intel
 
 ### `panels:retirement.gap_focused.text` 9a7d7646
 
@@ -3166,9 +3186,9 @@ Each retirement puts you back online {years} later, but the swarm still arrives 
 
 No record improved this timeline: what passes down is as it was.
 
-### `panels:timeline.fall_passes_back.text` 548826b7
+### `panels:timeline.fall_passes_back.text` 392c63db
 
-Achievements, saved programs and loadouts, saved talent setups, forever projects, the story so far and the timeline records pass back with you. So does kept research. Everything else, the calendar, the rest of research and Earth Tech, ideology, adversaries and global projects included, starts again.
+Achievements, saved programs and loadouts, program variables, saved talent setups, forever projects, the story so far and the timeline records pass back with you. So does kept research. Everything else, the calendar, the rest of research and Earth Tech, ideology, adversaries and global projects included, starts again.
 
 ### `panels:vault.intro.text` f0c13f72
 
@@ -3478,9 +3498,9 @@ A row pays its reward with at most {missing} missing; one achievement alone give
 
 This run still counts for the fixed program challenges (★ Fixed programs).
 
-### `panels:achievements.rule_fixed_lost.text` e0418ad7
+### `panels:achievements.rule_fixed_lost.text` 56e79bf0
 
-This run no longer counts for the fixed program challenges: a program changed after day 1, or something was bought by hand.
+This run no longer counts for the fixed program challenges: a program, its processors or a variable changed after day 1, or something was bought by hand.
 
 ### `panels:story.intro.text` 1f2b7a1e
 
