@@ -116,7 +116,7 @@ type Craft = {
   trail: number[];
   slot: number;
   seed: number;
-  /** 0 in formation, 1 strafing in, 2 strafing out (wings). */
+  /** 0 in formation, 1 strafing in, 2 coming back round, 3 a run ahead while advancing (wings). */
   mode: number;
   t: number;
   jx: number;

@@ -1,5 +1,5 @@
 //! (431, Matt) Readings and the Fund line's target (docs/rules/programs-readings.md,
-//! programs-verbs.md): Tech level, the readings a panel opens, the removed Days since a
+//! programs-fund.md): Tech level, the readings a panel opens, the removed Days since a
 //! purchase, the reading list's titles and `fund <axis> up to rank K`.
 
 use super::support::{own, put};
@@ -406,9 +406,11 @@ fn fund_up_to_rank_reads_and_writes_as_text() {
     assert_eq!(why("fund humanits up to rank 2"), "no ideology \"humanits\"");
     assert_eq!(why("fund humanists up to 2"), "an ideology is funded up to a rank: fund <ideology> up to rank K");
     assert!(why("idle up to rank 2").contains("only a Fund line"));
-    for (caps, plain) in
-        [("ELSE IF credts < 5", "else if credts < 5"), ("ASSIGN PROCESSORS THIS", "assign processors this")]
-    {
+    for (caps, plain) in [
+        ("ELSE IF credts < 5", "else if credts < 5"),
+        ("ASSIGN PROCESSORS THIS", "assign processors this"),
+        ("SET MASS DRIVER lead", "set mass driver lead"),
+    ] {
         assert_eq!(why(caps), why(plain), "{caps}");
     }
 }

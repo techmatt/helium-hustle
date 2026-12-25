@@ -79,8 +79,8 @@ pub struct Entry {
     #[serde(default, skip_serializing_if = "is_default")]
     pub depth: u8,
     /// (328) The program variable standing for the line's own number, read when the line
-    /// runs: a command's repeat count, `build`'s `up to`, a verb's amount
-    /// (docs/rules/programs-variables.md). Absent for a line with no variable there (a
+    /// runs: a command's repeat count, `build`'s and `buy land`'s `up to`, a verb's amount, the
+    /// step of `X = X + STEP` (docs/rules/programs-variables.md). Absent for a line with no variable there (a
     /// condition's variables sit in its clauses).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub var: Option<String>,
@@ -236,7 +236,7 @@ impl Entry {
         let mut out: Vec<(&str, Slot)> = self.var.iter().map(|v| (v.as_str(), Slot::Number)).collect();
         match &self.op {
             Op::If { when } | Op::ElseIf { when } | Op::While { when } => {
-                for c in std::iter::once(&when.first).chain(when.rest.as_ref().map(|j| &j.clause)) {
+                for c in when.clauses() {
                     out.extend(c.reading.variable());
                     if let Some(v) = &c.var {
                         // Beside a variable, names compare too.
@@ -447,6 +447,11 @@ impl SetValue {
 }
 
 impl Condition {
+    /// Its one or two clauses, in order.
+    pub fn clauses(&self) -> impl Iterator<Item = &Clause> {
+        std::iter::once(&self.first).chain(self.rest.as_ref().map(|j| &j.clause))
+    }
+
     pub fn describe(&self) -> String {
         let clause = |c: &Clause| {
             if let Some(text) = c.yes_no_text(c.reading.describe()) {

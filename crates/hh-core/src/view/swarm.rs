@@ -91,8 +91,7 @@ pub struct SwarmView {
     pub fleet_strength: Fx,
     pub next_wave: u32,
     pub next_wave_strength: Fx,
-    /// Intel by source (250): what the scouts here add a day and what the Swarm Jammer
-    /// takes (0 unless complete).
+    /// Intel the Swarm Jammer takes a day (250; 0 unless complete).
     pub jammer_per_day: Fx,
     /// What intel will change by in a day as things stand (252): the scouts' gain less the
     /// Jammer's take, which stops at 0 (`scouts::intel_after_day`).

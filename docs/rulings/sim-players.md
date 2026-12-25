@@ -97,9 +97,9 @@ split from [sim.md](sim.md) (188). What each knob named here is (`table_hold`, `
   done:`, `fund <x> up to rank K`, `buy land up to N`; `if` and `while` for medium and skilled
   once Conditional Logic is had), under the simplicity prior; casual stays plain. *Defaults
   (433; each read is in its write-up):* a Fund line for a rank the run plays to carries `up
-  to rank K`. Read no better and off: the target's `buy land up to N` and `build ... up to N`
-  lines (`build_line`), and an `if` on the pad fuel's buy with Programming and Conditional
-  Logic bought in Act 2 (`ifs`). No use found for `until done:` or `while`.
+  to rank K`. Read no better, so not written: the target's `buy land up to N` and `build ... up to N`
+  lines, an `if` on the pad fuel's buy with Programming and Conditional Logic bought in Act 2,
+  and Overclock on a tab of its own. No use found for `until done:` or `while`.
 - **Tiers keep their order (Matt, 2026-12-01; 200).** Casual slower than medium, medium
   slower than skilled. Hands-off is the expert at
   medium's looks (Nationalist) until `if` opens, and starts with it open (203: [sim.md](sim.md),

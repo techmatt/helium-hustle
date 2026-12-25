@@ -222,7 +222,7 @@ export interface Store {
   startupMark: number | null;
   /** (416) The line the game last broke on (a failed `load`, a `breakpoint`): Programs opens on
    * its tab (`id` new: App opens it once, after a space battle if one holds the screen) and,
-   * while paused and the tab holds `entries` (its lines as the break found them, JSON),
+   * while paused and the tab holds `entries` (the `linesKey` of its lines as the break found them),
    * frames it as the current line, a load's `reason` beside it. Cleared when the game plays
    * on once Programs has opened on it. */
   programBreak: ProgramBreak | null;
@@ -1288,7 +1288,7 @@ const heldBroken = new Map<string, { was: string; tab: number }>();
 let breaks = 0;
 
 /** A run and its tab `program`'s lines, as `broken` keeps them: the run number and falls,
- * then the lines as JSON (the state's and the view's `entries` serialize alike). */
+ * then the lines' `linesKey` (blank lines aside). */
 function brokenKey(run: number, ended: number, entries: Entry[] | undefined): string {
   return `${run}:${ended}|${linesKey(entries ?? [])}`;
 }
@@ -2434,7 +2434,7 @@ export async function start(): Promise<void> {
         store.backdrop = null;
       }
     } catch (e) {
-      // 290: never deleted: set aside to study (Settings' Developer section lists and exports it).
+      // 290: never deleted: set aside to study (the Settings tab lists and exports it).
       // 398: as stored, its whole action list inline (none of it left only in IndexedDB).
       const raw = loaded.text();
       const kept = setAside(raw, `${loaded.older ?? 'this build'}: ${e}`);

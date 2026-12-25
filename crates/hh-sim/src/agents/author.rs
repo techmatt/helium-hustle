@@ -120,18 +120,9 @@ pub(crate) fn is_capstone(v: &View, id: &str) -> bool {
 /// Days a capstone's take of what is on hand is spread over (strategy, 177).
 const CAPSTONE_DAYS: i64 = 10;
 
-/// What a capstone still takes during a plan's build-out (178): what the build-out's
-/// buildings don't cost much of (science), and circuits, which the labs would otherwise
-/// eat (strategy).
-const BUILD_OUT_TAKES: &[&str] = &["science", "circuits"];
-
 /// Dream's fuel (what a Dream step spends beside energy: content): its maker is bought
 /// first while the fuel on hand is under `DREAM_FUEL_LOW` and nothing makes it (strategy, 180).
 const DREAM_FUEL_LOW: i64 = 5;
-
-/// Days without build-out progress after which a plan's build-out stops holding a
-/// capstone back (strategy, 178; the author's own stale-run days).
-const BUILD_STALL_DAYS: u64 = 300;
 
 /// Ideology axes in funding order (strategy; each axis's rank project is
 /// [`roles::rank_project`]'s). Not the `commit` knob's numbering: that is
@@ -206,22 +197,14 @@ pub struct Author {
     /// or that were short at the last look ([`Bridge`]).
     unmade: BTreeMap<String, Vec<Bridge>>,
     /// The build order program, from the last run that bought past what it
-    /// covers, and how many of that run's purchases its lines cover (64
-    /// lines may stop short of them all).
+    /// covers, and how many of that run's purchases its lines cover
+    /// (`templates::ORDER_LINES` may stop short of them all).
     plan: Vec<Entry>,
     plan_from: usize,
     /// The plan it runs (`plan.rs`): its phase's choices set on `dir` each look.
     run_plan: Option<super::plan::Plan>,
     /// The stale-run days without a plan's (the `stale_days` knob).
     own_stale: u64,
-    /// The run and plan phase seen at the last look and the build-out's best progress in
-    /// them (a new high, not any change).
-    out_seen: (u32, Option<usize>),
-    out_best: u32,
-    /// The capstone's stall clock (`BUILD_STALL_DAYS` count from it; 178: a build-out
-    /// that stops progressing stops holding a capstone back): the day the build-out last
-    /// grew or its phase began.
-    grew_day: u64,
     /// The planner under the author (189; always, 200): what to build and research
     /// ([`Author::consult`]).
     brain: Brain,
@@ -287,9 +270,6 @@ impl Author {
             plan_from: 0,
             run_plan: None,
             own_stale: k.get("stale_days", 300).max(1) as u64,
-            out_seen: (0, None),
-            out_best: 0,
-            grew_day: 0,
             // One player (200): the planner always plays under the author, whatever the
             // `econ` knob says (the plain author, its builder weights and research lists,
             // is gone; `agents::build` refuses `econ=0`).
@@ -406,14 +386,6 @@ impl Author {
             .collect();
     }
 
-    /// Whether a plan's build-out holds an open capstone back (178). One that hasn't moved
-    /// for `BUILD_STALL_DAYS` no longer does (a build order short of a building it couldn't
-    /// reach, a Fabricator without ice or land, kept the Telescope at its science alone for
-    /// 15 runs).
-    fn building_out(&self, v: &View) -> bool {
-        self.dir.building_out(v) && v.day.saturating_sub(self.grew_day) < BUILD_STALL_DAYS
-    }
-
     /// Whether an open capstone this player funds still owes credits (180).
     fn capstone_owes_credits(&self, v: &View) -> bool {
         self.dir.capstone_funded(v)
@@ -459,11 +431,9 @@ impl Author {
             })
             .unwrap_or_default();
         // An open capstone's unpaid costs (178): a building eating one the capstone is
-        // taking now ([`BUILD_OUT_TAKES`] alone during a build-out) whose every product the
-        // capstone no longer needs pauses, so its input goes to the capstone (Research Labs
+        // taking now whose every product the capstone no longer needs pauses, so its input goes to the capstone (Research Labs
         // ate the circuits the Telescope waited on for runs; gated also on no research
         // wanting science, they never paused: some research always waits).
-        let building_out = self.building_out(v);
         let unpaid: Vec<&str> = v
             .projects
             .iter()
@@ -478,12 +448,10 @@ impl Author {
         let feeds_capstone = |b: &hh_core::view::BuildingView| {
             !unpaid.is_empty()
                 && !b.produces.is_empty()
-                && b.upkeep
-                    .keys()
-                    .any(|r| unpaid.contains(&r.as_str()) && (!building_out || BUILD_OUT_TAKES.contains(&r.as_str())))
+                && b.upkeep.keys().any(|r| unpaid.contains(&r.as_str()))
                 && b.produces.keys().all(|r| !unpaid.contains(&r.as_str()))
         };
-        // Once the capstone owes no credits (outside a build-out), a building eating an input
+        // Once the capstone owes no credits, a building eating an input
         // that a maker of one of its unpaid costs needs, where every owned copy running would
         // eat more of it than the owned buildings make, pauses, when none of what it makes is
         // an unpaid cost, any input of those makers, or a power maker's input: credits have no use left, so the input goes to the
@@ -500,7 +468,7 @@ impl Author {
         // an owned power maker: a building making one of these never pauses here (a Smelter
         // making a Foundry's titanium, a Refinery fueling a Fusion Plant), or the pause, held by
         // owned counts, would starve what it means to feed.
-        let feeder_needs: Vec<&str> = if owes_credits || building_out || unpaid.is_empty() {
+        let feeder_needs: Vec<&str> = if owes_credits || unpaid.is_empty() {
             Vec::new()
         } else {
             v.buildings
@@ -576,13 +544,6 @@ impl Author {
                     try_buy(p, roles::maker(&fuel));
                 }
             }
-        }
-        // An open capstone's credits come before the builder's own picks (180): once the
-        // phase's build order is done (or stalled), nothing more is bought while the capstone
-        // it funds still owes credits. The fallback builder spent run 3's credits on
-        // ever-dearer depots and panels: a Rationalist run 3 earned 8,846 and paid 552.
-        if !self.dir.build.is_empty() && !self.building_out(p.view()) && self.capstone_owes_credits(p.view()) {
-            return None;
         }
         let sparse = self.sparse;
         for _ in 0..self.buys {
@@ -736,12 +697,9 @@ impl Author {
         }
         let advice = self.advice();
         let plan_research_waits = self.science_wanted(v);
-        // The planner's pending purchase (189) is a build-out too: a project takes nothing
-        // its price asks for.
+        // The planner's pending purchase (189): a project takes nothing its price asks for.
         let growing = advice.growing;
-        let held = |res: &str| advice.growing && advice.hold.contains_key(res);
-        let out_takes = |res: &str| !held(res);
-        let building_out = self.building_out(v) || growing;
+        let held = |res: &str| growing && advice.hold.contains_key(res);
         let mut want = Vec::new();
         // Every chosen project is side by side or the capstone (the filter on `open`), so
         // each funds whether or not its every cost can move (147 found the rates flapping
@@ -771,19 +729,13 @@ impl Author {
                         // share run 3 never bought Propellant Synthesis, so never an Ice
                         // Extractor, and its Fabricators starved of ice).
                         "science" if share.is_some() && plan_research_waits => Fx::ZERO,
-                        // A plan's `share` (183): its percent of the surplus, in place of
-                        // the rules below; during the build-out still only what it spares
-                        // (`BUILD_OUT_TAKES`: taking credits from a run's first day starved
-                        // its Blueprints and buildings, a humanist run 3 funding credits alone).
-                        r if share.is_some() && building_out && !out_takes(r) => Fx::ZERO,
+                        // What the planner's pending purchase asks for is left to it.
+                        r if held(r) => Fx::ZERO,
+                        // A plan's `share` (183): its percent of the surplus.
                         _ if share.is_some() => spare.mul_ratio(share.unwrap_or(0), 100).min(max),
-                        // A plan's build-out first (178): while its phase's labs or build
-                        // order are short, the capstone takes only spare science and
-                        // circuits (`BUILD_OUT_TAKES`), and the run grows the economy it
-                        // is then funded from.
-                        r if building_out && out_takes(r) => spare.min(max),
-                        _ if building_out => Fx::ZERO,
-                        "credits" => max,
+                        // Every credit of the day, but only what is spare while a purchase is
+                        // pending: the run then grows the economy the capstone is funded from.
+                        "credits" if !growing => max,
                         _ => spare.min(max),
                     }
                 } else {

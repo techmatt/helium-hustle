@@ -77,7 +77,7 @@ layer that, each look, pursues the first open side quest (the view's) or milesto
 (a building owned, research, commands used, a research count, a rank on every axis, one
 launch's credits), following each row's requirements; it pauses the pads that ship a wanted
 command's missing input, and fills the last pad with the good worth most a unit until its
-payout reaches a wanted launch (207). After a timeline's end funds again the global
+payout reaches a wanted launch (207). After a timeline's end it funds again the global
 projects no main quest asks for; the autopilot's alone, never a tier or a read
 (`SIDE_DEBUG=1` prints its note). `accelerate` prints each step with its driver (`d2`) and
 `side` for a side step, to stdout either way, exiting 1 when a step is missed. A boost or

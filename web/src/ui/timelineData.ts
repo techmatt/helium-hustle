@@ -10,7 +10,7 @@ import { capitalize, num, sharePercent } from '../format.ts';
 export type RunSeg = {
   kind: 'run';
   id: string;
-  /** The career's run number (from 1 in each timeline). */
+  /** The run's number in its timeline (from 1). */
   number: number;
   start: number;
   /** The current run's end is now. */

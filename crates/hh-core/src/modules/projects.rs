@@ -496,7 +496,7 @@ pub fn drain(r: &Rules, g: &mut GameState) {
 
 /// A project whose progress meets every cost completes.
 fn finish_if_paid(r: &Rules, g: &mut GameState, p: &Project) {
-    if p.costs.keys().all(|res| paid(g, p, res) >= cost(r, g, p, res)) {
+    if p.costs.keys().all(|res| funded(r, g, p, res)) {
         complete(g, p);
     }
 }
@@ -684,7 +684,8 @@ pub fn flag_live(g: &GameState, flag: &str) -> bool {
 }
 
 /// Every live `starting_research` reward's items count as bought this run
-/// (and known to the career): at completion and at each run's start.
+/// (and known to the career): at completion and at a scenario's start (a run's start grants
+/// them itself, `career::new_run`).
 pub fn grant_starting_research(g: &mut GameState) {
     for (_, id) in starting_research(g) {
         grant_research(g, id);

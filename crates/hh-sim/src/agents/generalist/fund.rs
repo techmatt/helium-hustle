@@ -39,11 +39,7 @@ impl Generalist {
         }
         let left = x.costs.iter().fold(Fx::ZERO, |a, (r, n)| {
             let rest = (*n - x.progress.get(r).copied().unwrap_or(Fx::ZERO)).max(Fx::ZERO);
-            a + match r.as_str() {
-                "credits" => rest,
-                _ if owns_maker(v, r) => (rest * unit_price(r)).mul_int(MADE_SHARE) / Fx::from_int(100),
-                _ => rest * unit_price(r),
-            }
+            a + credit_worth(v, r, rest)
         });
         let days = (left / gain).ceil_int();
         (started || days <= self.payback as i64 * LASTING_PAYBACK).then_some((p.id.as_str(), days))
@@ -132,8 +128,7 @@ impl Generalist {
         let mut want: BTreeMap<String, Fx> =
             target.and_then(|t| v.building(t)).map(|b| b.cost.clone()).unwrap_or_default();
         // The table's project, while open, comes first: the objective's waits for it.
-        // (`scope_first`, 358: then the Telescope's rebuild row, when open.)
-        let first = table_project(v).or_else(|| worth.filter(|_| self.scope_first).map(|w| w.0));
+        let first = table_project(v);
         // 299: once the Ships group is open, a class (319: by strength per price,
         // `ship_project`) is funded beside the rest, from what the objective's project
         // doesn't still need (none while the table's runs).
@@ -209,10 +204,9 @@ impl Generalist {
             fleet.insert(0, id);
         }
         // (While the run grows, a ship takes only what is piled up past the next purchase.)
-        let piled = amount(v, "credits") - held_credits(v, target) - self.fuel_due(v) > Fx::from_int(SHIP_PILE);
+        let piled = self.idle_credits(v, target) > Fx::from_int(SHIP_PILE);
         if lone && (!self.growing || piled) {
-            let hold = held_credits(v, target) + self.fuel_due(v);
-            let mut spare = amount(v, "credits") - hold - Fx::from_int(SHIP_PILE);
+            let mut spare = self.idle_credits(v, target) - Fx::from_int(SHIP_PILE);
             // The timeline's own projects first, cheapest first: they pay for longest. (The grant
             // only in the timeline's first half: later its points come too late to pay for the
             // Carrier its credits would build.)
@@ -226,7 +220,7 @@ impl Generalist {
                         x.progress.get(r).is_some_and(|p| p >= n)
                             || amount(v, r) >= *n
                             || owns_maker(v, r)
-                            || (!roles::buy(r).is_empty() && command_unlocked(v, roles::buy(r)))
+                            || buyable(v, r)
                     })
                 })
                 .map(|x| (priced(&x.costs), x.id))
@@ -251,8 +245,7 @@ impl Generalist {
         }
         // (484: the best class is paid even while the run grows, from what the next purchase and the
         // launches leave, once a few launches have paid.)
-        let early = v.run_stats.shipments >= EARLY_LAUNCHES
-            && amount(v, "credits") - held_credits(v, target) - self.fuel_due(v) > Fx::from_int(EARLY_PILE);
+        let early = v.run_stats.shipments >= EARLY_LAUNCHES && self.idle_credits(v, target) > Fx::from_int(EARLY_PILE);
         let lead = best.map(|o| o.1);
         let mut acts = Vec::new();
         // A repeatable row (the Ships group's classes, 299; the grant, 448) stays open after a completion.

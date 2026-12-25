@@ -704,8 +704,7 @@ pub fn holds(r: &Rules, g: &GameState, w: &TechWhen) -> bool {
     }
 }
 
-/// The held rows' extra output of `command`'s `resource` each execution, summed (271), each
-/// while its condition holds (295).
+/// The held rows' extra output of `command`'s `resource` each execution, summed (271).
 pub fn command_add(g: &GameState, command: &str, resource: &str) -> Fx {
     if none_held(g) {
         return Fx::ZERO;

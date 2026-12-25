@@ -64,6 +64,6 @@ worth fit, the costs it gave and the mixes read at equal strength:
 [342's results](../../experiments/results/342_counter_refit_for_swarm_headroom/README.md) (earlier fits: `337_fewer_stronger_ships_and_counters/`, `319_battle_overhaul/`,
 `239_fewer_stronger_ships/`, `238_mixed_fleets/`, `236_fleet_production/`).
 
-**Production** (236) draws each ship from the open types, cheap ones more often and a
-track's own as it advances ([production.md](production.md)); the warships cheat draws
+**Production** (236) draws each ship from the open types, cheap ones more often; a type a
+track opens joins the pool ([production.md](production.md)); the warships cheat draws
 from every type.

@@ -1699,8 +1699,7 @@ export interface AtlasView {
    * set it now, if so. */
   share: number;
   share_blocked: string | null;
-  /** Threat Forecasting is done this run; then his next action and his timeline. */
-  forecasting: boolean;
+  /** With Threat Forecasting done this run, his next action and his timeline. */
   next_action: AtlasAction | null;
   timeline: { days: number; spikes: AtlasSpike[] } | null;
 }

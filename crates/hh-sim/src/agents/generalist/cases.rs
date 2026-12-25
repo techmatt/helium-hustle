@@ -51,7 +51,7 @@ pub enum Case {
     /// reached (484; not a player with the simple ship rule).
     YardsFirst { upgrade: &'static str, why: &'static str },
     /// Own `upto` of `building` once it is open, ahead of the bit of everything (not under a
-    /// project, 297).
+    /// project, 297; under the growth rule at most `pg_run`, 484).
     Build { building: &'static str, upto: u32, why: &'static str },
 }
 
@@ -78,7 +78,7 @@ pub const CASES: &[Case] = &[
     Case::Grow { id: "rapid_cycling", why: "launches pay 20% more, once Aerospace opens it" },
     Case::Grow { id: "momentum_tether", why: "half the propellant a launch, once Aerospace opens it" },
     Case::Project { id: "blueprint_archive", why: "the expert's run 1: blueprints kept across retirements, so a rank run opens on labs and Fund at once" },
-    Case::Rebuild { id: "deep_space_telescope", why: "325: while it stands Earth's alert level rises every day, so each year earlier it stands is more warships at the arrival; with the `telescope` knob (326; `telescope=6`; off by default since 366, whose rush puts the credits in ships) it takes a ship's place once its worth a credit (its Alert as Earth's warships by the arrival, its science ×1.1 as credits) is at least the best class's: at 326's rate that is every timeline, early" },
+    Case::Rebuild { id: "deep_space_telescope", why: "325: while it stands Earth's alert level rises every day, so each year earlier it stands is more warships at the arrival; with the `telescope` knob (326; `telescope=6`; off by default since 366: its credits do more in ships) it takes a ship's place once its worth a credit (its Alert as Earth's warships by the arrival, its science ×1.1 as credits) is at least the best class's: at 326's rate that is every timeline, early" },
     Case::Earner { command: "run_simulations", why: "the expert's credits: no boredom a step where Sell Cloud Compute adds some, so a run lasts and earns far longer; its ice from extractors" },
     Case::Research { id: "propellant_synthesis", why: "opens the Ice Extractor, Run Simulations' ice; shown from the start of every run once the career has seen the propellant discovery (401), bought each run" },
     Case::Research { id: "liquid_cooling", why: "opens Run Simulations, the table's earner" },

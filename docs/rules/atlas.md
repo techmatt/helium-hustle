@@ -94,7 +94,7 @@ reveals Threat Forecasting that run ([research-rows.md](research-rows.md)).
 with an effect this timeline), `effects` (each of the three: its size now and days left), the
 `price` with its `paid`, `owed` and `a_day` (Insight a day that would meet it before he acts), `cut`
 (how much weaker his next action is for what has been paid) and `full_cut`, the `share` set and
-`share_blocked`; with Threat Forecasting this run (`forecasting`), `next_action` and the
+`share_blocked`; with Threat Forecasting this run, `next_action` and the
 `timeline`'s spikes. Programs read his countdown, what he still wants and, with Threat Forecasting,
 his next action ([programs-readings.md](programs-readings.md)). The UI:
 [../rulings/ui-adversaries.md](../rulings/ui-adversaries.md).

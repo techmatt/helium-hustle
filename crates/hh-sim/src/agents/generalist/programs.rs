@@ -7,7 +7,7 @@ use super::*;
 const OPENING_SCIENCE: i64 = 200;
 /// Days a buy line runs at most before the program comes round to the pads again, and the
 /// science line's (484; strategy). A line of 155 days once kept a pad empty for half a year.
-const BUY_DAYS: u32 = 8;
+const LINE_DAYS: u32 = 8;
 const SCIENCE_DAYS: u32 = 3;
 
 impl Generalist {
@@ -99,45 +99,6 @@ impl Generalist {
         Entry::new(Op::Command { command: fund.to_string(), target: None, count, up_to_rank: self.rank_goal })
     }
 
-    /// `overclock` (433): the Overclock tab's lines, one per Overclock command open whose
-    /// category has a working building, a category making a good the pads carry first; one
-    /// line below 4 seats, each line a day. None with the knob off, outside Act 2, under
-    /// `hold` (6 energy a step) or with under a day's science on hand for the seats.
-    pub(super) fn clock_lines(&self, v: &View, hold: bool) -> Vec<Entry> {
-        if self.overclock == 0 || !Self::act2(v) || hold {
-            return Vec::new();
-        }
-        let makes_good = |cat: &str| {
-            v.buildings.iter().any(|b| {
-                b.active > 0
-                    && content().building(b.id).is_some_and(|c| c.category == cat)
-                    && b.produces.keys().any(|r| v.pad_goods.iter().any(|g| g == r))
-            })
-        };
-        let works = |cat: &str| {
-            v.buildings.iter().any(|b| b.active > 0 && content().building(b.id).is_some_and(|c| c.category == cat))
-        };
-        let mut cmds: Vec<(&str, &str)> =
-            roles::overclocks().filter(|(c, cat)| command_unlocked(v, c) && works(cat)).collect();
-        cmds.sort_by_key(|(_, cat)| !makes_good(cat));
-        cmds.truncate(if self.overclock >= 4 { 2 } else { 1 });
-        let affordable = cmds
-            .iter()
-            .all(|(c, _)| tool_inputs(v, c).all(|(r, q)| amount(v, r) >= q.mul_int(i64::from(self.overclock))));
-        if !affordable {
-            return Vec::new();
-        }
-        cmds.into_iter().map(|(c, _)| Entry::command(c, 1)).collect()
-    }
-
-    /// `ifs` (433): in Act 2, Programming and Conditional Logic ([`crate::agents::builder::learn_if`]).
-    pub(super) fn learn_if(&self, p: &mut Player) {
-        let v = p.view();
-        if self.ifs && !self.plain && Self::act2(v) && !v.if_open {
-            crate::agents::builder::learn_if(p);
-        }
-    }
-
     /// Of a pass's `full` days of the credit command on `seats` processors, those the energy
     /// left by the buildings, the loads and the launches feeds (484); all of them while the
     /// store is over three quarters full.
@@ -154,13 +115,6 @@ impl Generalist {
 
     /// Writes the main program and, for a rank, the Fund program; seats processors.
     pub(super) fn programs(&self, p: &mut Player, aim: &Aim, target: Option<&str>) {
-        // (433) What the language offers this run: program logic (`build`, `buy land`), and
-        // the land owned in all, which `buy land up to N` counts.
-        let (logic_open, land_owned) = {
-            let (_, r, g) = p.view_rules_state();
-            let open = hh_core::modules::programs::feature_locked(r, g, &Entry::new(Op::BuyLand { up_to: None }));
-            (open.is_none(), hh_core::modules::economy::land_owned(g))
-        };
         let v = p.view();
         let mut lines: Vec<Entry> = Vec::new();
         let hold = (self.energy_hold && Self::act2(v) && energy_short(v, target))
@@ -204,15 +158,8 @@ impl Generalist {
             Vec::new()
         };
         let on_market = u32::from(!promoted.is_empty());
-        // `overclock` (433): its tab's lines and seats, at most half of what main would keep.
-        let clock_lines = self.clock_lines(v, hold);
-        let on_clock = if clock_lines.is_empty() {
-            0
-        } else {
-            self.overclock.min(total.saturating_sub(on_fund + on_tool + on_market) / 2)
-        };
         // Main's processors (at least one: a line's days are counted as if it had one).
-        let per_day = i64::from(total.saturating_sub(on_fund + on_tool + on_clock + on_market).max(1));
+        let per_day = i64::from(total.saturating_sub(on_fund + on_tool + on_market).max(1));
         // A count in units (loads, a buy's units) as days on `per_day` processors, rounded up
         // (so a buy line can run up to one day's runs past its units; science is cut to whole
         // days first, below).
@@ -406,18 +353,6 @@ impl Generalist {
         if hold {
             short.retain(|(r, _)| *r == fuel || first(r));
         }
-        // `ifs` (433): the pads' fuel behind an `if`, a standing line: bought when a launch
-        // has burned it, at this look or between looks (the plain line is written only when
-        // the look finds it short).
-        let guard = self.ifs && !self.plain && v.if_open && self.fuel_line && Self::act2(v);
-        if let Some(x) = waiting.filter(|x| guard && x.fuel > Fx::ZERO && command_unlocked(v, roles::buy(fuel))) {
-            let n = if self.grows(v) { self.fuel_stock(v) } else { x.fuel }.ceil_int();
-            if let Ok(op) = hh_core::program_text::parse_op(&format!("if {fuel} < {n}")) {
-                lines.push(Entry::new(op));
-                lines.push(Entry::command(roles::buy(fuel), days(n)).indent());
-                short.retain(|(r, _)| *r != fuel);
-            }
-        }
         for (res, gap) in short {
             let cmd = roles::buy(res);
             if cmd.is_empty() || !command_unlocked(v, cmd) {
@@ -438,20 +373,10 @@ impl Generalist {
                 let most = match res {
                     _ if !self.grows(v) => u32::MAX,
                     "science" => SCIENCE_DAYS,
-                    _ => BUY_DAYS,
+                    _ => LINE_DAYS,
                 };
                 lines.push(Entry::command(cmd, days(n).min(most)));
             }
-        }
-        // `build_line` (433): the target's own purchase, once program logic is open: land
-        // first when it is short (`up to` what is owned and one purchase more, so a second
-        // pass buys none), then one more copy. Between looks the program buys it.
-        if let Some(b) = target.and_then(|t| v.building(t)).filter(|_| self.build_line && !self.plain && logic_open) {
-            if amount(v, "land") < Fx::from_int(i64::from(b.land)) {
-                let upto = u32::try_from(land_owned.floor_int() + 1).unwrap_or(u32::MAX);
-                lines.push(Entry::new(Op::BuyLand { up_to: Some(upto) }));
-            }
-            lines.push(Entry::new(Op::Build { building: b.id.to_string(), up_to: Some(b.owned + 1) }));
         }
         // The credit command's days (430): `EARN_COUNT` runs' worth on main's processors, so a
         // pass lasts about as many days whatever the processors.
@@ -502,10 +427,7 @@ impl Generalist {
                     p.put_program(MAIN, lines, None);
                 }
             } else {
-                // (433: a line that is no command, a `build` or an `if`, by its words.)
-                let cmds = |e: &[Entry]| {
-                    e.iter().map(|x| x.command_id().map_or_else(|| x.describe(), str::to_string)).collect::<Vec<_>>()
-                };
+                let cmds = |e: &[Entry]| e.iter().map(|x| x.command_id().map(str::to_string)).collect::<Vec<_>>();
                 if cmds(&x.entries) != cmds(&lines) || x.entry as usize + 1 >= x.entries.len() {
                     p.put_program(MAIN, lines, None);
                 }
@@ -529,10 +451,6 @@ impl Generalist {
         if v.programs.get(TOOL as usize).is_some_and(|x| x.entries != tool_lines) {
             p.put_program(TOOL, tool_lines, None);
         }
-        let clock_lines = if on_clock > 0 { clock_lines } else { Vec::new() };
-        if p.view().programs.get(CLOCK as usize).is_some_and(|x| x.entries != clock_lines) {
-            p.put_program(CLOCK, clock_lines, None);
-        }
         if p.view().programs.get(MARKET as usize).is_some_and(|x| x.entries != promoted) {
             p.put_program(MARKET, promoted, None);
         }
@@ -552,17 +470,13 @@ impl Generalist {
         if tool_now > on_tool {
             seats(p, TOOL, on_tool);
         }
-        if now(p, CLOCK).unwrap_or(0) > on_clock {
-            seats(p, CLOCK, on_clock);
-        }
         if now(p, MARKET).unwrap_or(0) > on_market {
             seats(p, MARKET, on_market);
         }
-        seats(p, MAIN, total - on_fund - on_tool - on_clock - on_market);
+        seats(p, MAIN, total - on_fund - on_tool - on_market);
         seats(p, MARKET, on_market);
         seats(p, FUND, on_fund);
         seats(p, TOOL, on_tool);
-        seats(p, CLOCK, on_clock);
         // Any other program's seats come back to main.
         let others: Vec<u32> = p
             .state()
@@ -570,7 +484,7 @@ impl Generalist {
             .programs
             .iter()
             .enumerate()
-            .filter(|(i, x)| ![MAIN, FUND, TOOL, CLOCK, MARKET].contains(&(*i as u32)) && x.processors > 0)
+            .filter(|(i, x)| ![MAIN, FUND, TOOL, MARKET].contains(&(*i as u32)) && x.processors > 0)
             .map(|(i, _)| i as u32)
             .collect();
         for i in others {

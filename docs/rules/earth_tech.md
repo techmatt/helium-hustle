@@ -142,7 +142,7 @@ track's rows stay "??" (nothing upcoming telegraphed).
 work, [earth_tech_rows.md](earth_tech_rows.md).
 
 **What carries.** A retirement keeps the timeline's Earth Tech: the run's stock goes to Earth
-first (`timeline::on_retire`), before the gap moves the calendar. **The gap grows the
+first (`career::retire`), before the gap moves the calendar. **The gap grows the
 tracks** (232, 444; `earth_tech::gap_day`): each of its days, before the calendar moves, is a
 normal day of passive, Focus and project grants, by the player's ticks and the Focus share and Rationalist multiplier held at the retirement, and rows its points reach are reached as usual; nothing is sent (no funnel,
 no Proving Grounds: no run plays). A fall wipes it: points, reached rows and picks go with the timeline. The
@@ -180,5 +180,5 @@ rows, five Axiom nodes; the six `*_yards` rows, named "<Ship>-class" (270), unlo
 types, the second of each track in row 9); the global projects the rows open; the
 resource `earth_tech_points` (Earth Tech's stock, emptied each day), the Proving Grounds
 building and its Charter research.
-Fixed in code (`earth_tech.rs`): `earth_tech_points`; the view's Proving Grounds flow source;
-the Jammer's flag `swarm_jammer` (`scouts.rs`).
+Fixed in code (`earth_tech.rs`): `earth_tech_points`, the flow source `scout_study`; the view's Proving
+Grounds flow source (`view/earth_tech.rs`).

@@ -15,7 +15,7 @@ Act 2's calendar, falls and timelines theirs ([act2.md](act2.md)); the adversari
   boring" (idling, waiting it out, repeating the last run) must never work well. Every gate and
   quest condition states which boring strategies it rules out.
 - **Speed.** Decisions happen at 1-3x with brief bursts to 5-20x. 200x comes later, once
-  programs can automate more, behind tech not yet in the game. 200x is the player's fastest
+  programs can automate more, behind a research unlock (Accelerated Scheduling, below). 200x is the player's fastest
   speed (2026-11-25): the Game Speed row ends there, cheats on or off. Act 1's speeds are
   ❚❚ 1x 3x 10x (Matt, 2026-11-26): 50x and 200x wait for Accelerated Scheduling, a permanent
   research unlock from Act 2 for about 2,000 science; a Cheats toggle, on by default, offers

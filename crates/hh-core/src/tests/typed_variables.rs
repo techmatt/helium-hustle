@@ -603,6 +603,21 @@ fn a_program_saved_before_its_variable_loads_as_instructions_after() {
     assert!(!p.unsaved() && programs::holds_loadout(&r, &g, 0, 1));
 }
 
+/// (494) A line kept as text, longer than a typed one may be, keeps all of it through a load.
+#[test]
+fn a_long_line_kept_as_text_loads_whole() {
+    let r = rules();
+    let mut g = game(&r);
+    let long = format!("nothing reads this {}", "x".repeat(r.p.programs.line_text_max));
+    g.career.library.push(crate::state::Loadout {
+        name: "L".into(),
+        entries: vec![Entry::new(Op::Unparsed { text: long.clone() }), Entry::command("idle", 1)],
+        variables: Default::default(),
+    });
+    r.apply(&mut g, &Action::LoadLoadout { loadout: 0, program: 1 }).unwrap();
+    assert_eq!(g.run.programs[1].entries[0].op, Op::Unparsed { text: long });
+}
+
 /// (493) A variable a program's own `load` brings makes another tab's red line read, with no
 /// program edit (a hands-off run stays one) and the tab still saved.
 #[test]

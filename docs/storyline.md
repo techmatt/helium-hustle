@@ -105,8 +105,8 @@ scene or the later-falls modal; then the next timeline starts at 2100.
   date, about 2200, shown clearly from Act 2's start in timeline 1 and from day 1 in every
   later timeline, Telescope or not; nothing pushes it, and it does not move between timelines
   in Act 2. From Act 4 it comes earlier at progress thresholds, up to a limit.
-- **Ideology decays proportionally toward zero**, one half-life for all three (placeholder: 1
-  year). Adversaries can push an ideology down, below zero included.
+- **Ideology decays proportionally toward zero**, one half-life for all three (a
+  placeholder, `ideology.half_life_days`). Adversaries can push an ideology down, below zero included.
 - **Earth Tech never decays.** It only grows, and is hard to get very high.
 - **Simplicity prior:** the same rule for every resource or ideology unless there is a
   specific reason for the imbalance.

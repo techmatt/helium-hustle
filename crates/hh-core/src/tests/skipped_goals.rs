@@ -1,5 +1,5 @@
 //! (456) Goals an `if` skips hold the `until done:` block around it
-//! (docs/rules/programs-blocks.md, *Until done*).
+//! (docs/rules/programs-blocks.md, *Skipped goals*).
 
 use super::support::{at, own, play_ready, retire, write};
 use super::{all_lines_open, logic_open, open_meta, outcomes, rules, set, set_rank};

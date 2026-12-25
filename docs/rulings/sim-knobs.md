@@ -24,8 +24,8 @@ generalist's `KNOBS` list: a new knob gets its line here.
 
 **Tiers** (433; `agents::CASUAL_KNOBS`, `MEDIUM_KNOBS`, `SIMPLE_KNOBS`: what a tier does not know to do)
 
-- `plain` (433; casual's): plain-line programs only: no `up to rank K`, `if` or `up to` line, whatever `rank_line`, `ifs` and `build_line` say.
-- `simple_ships` (433; casual's and medium's): the simple ship rule. The open class of most strength per price is funded, one already paid into finished first (`ship_finish`); `ship_band`, `roster_band`, `ship_day`, `rush_day` and `ship_reach` are off whatever their own knobs say; one project at a time, and no `YardsFirst` row (484).
+- `plain` (433; casual's): plain-line programs only: no `up to rank K`, whatever `rank_line` says.
+- `simple_ships` (433; casual's and medium's): the simple ship rule. The open class of most strength per price is funded, one already paid into finished first (`ship_finish`); `ship_band`, `roster_band`, `ship_day` and `ship_reach` are off whatever their own knobs say; one project at a time, and no `YardsFirst` row (484).
 - `simple_talents` (449; casual's and medium's): the simple talent order (`generalist/cases.rs`, `Case::Cortex`) in place of skilled's, which takes War Footing second.
 - `steer` (484, on; casual and the simple player `steer=0`): each empty pad takes the good that pays most for the days it waits on it; off, every pad carries the loading order's first (Helium-3).
 - `pads` (484, off; the simple player's `pads=2`): under `grow`, no more than this many Launch Pads, no Mass Driver and no maker of more than they carry.
@@ -34,9 +34,6 @@ generalist's `KNOBS` list: a new knob gets its line here.
 **Programs** (433; the main program's other lines: [../generalist-programs.md](../generalist-programs.md), *Programs*)
 
 - `rank_line` (433, on): a Fund line for a rank the run itself plays to (`act2_rank`) is `fund <axis> up to rank K`.
-- `build_line` (433, off): once program logic is open, the target's own purchase closes the buys: `buy land up to N` when land is short, then `build <target> up to n+1`.
-- `ifs` (433, off; never with `plain`): in Act 2 it researches Programming and Conditional Logic once, then writes the pad fuel's buy under `if propellant < N`.
-- `overclock` (433, off): in Act 2 up to this many seats run the Overclock commands on their own tab (processing's; from 4 seats extraction's too).
 
 **Building and growth**
 
@@ -75,7 +72,6 @@ generalist's `KNOBS` list: a new knob gets its line here.
 **Earth Tech**
 
 - `fringe` (447, 1): Fringe is ticked until this many of its rows are reached; 0 only when no other track is worth ticking.
-- `fringe_alone` (447, off): nothing else is ticked while Fringe is ticked for its rows.
 - `fringe_years` (447, 20): Fringe is ticked for its rows only while the next one is within this many years at half of what is directed now (Focus's pool and what is sent); 0 always. At 444's numbers it never is, so Fringe stays unticked; shorter tracks or more Focus bring it back.
 - `charter` (248; on since 272): saves science for the Proving Grounds Charter first in Act 2, once the run has launched and the `Grow` research is done (484).
 - `charter_wait` (335, on): from timeline 2 the funnel stays shut while the run's Charter shows undone.
@@ -108,7 +104,6 @@ generalist's `KNOBS` list: a new knob gets its line here.
 - `telescope` (326; off since 366): `telescope=6` funds the Telescope's rebuild in a ship's place while it is worth as much a credit. Off, piled-up credits still pay it as one of the timeline's own projects (484).
 - `research_projects` (447): the projects that raise Earth's own research (444) take a ship's place in Act 2 while at least this many calendar years are left; 0 off.
 - `grant` (448, 100): a Science Institute Grant takes a ship's place while this percent of its worth to the fleet (the points it and its Focus add over the years left, as rows) is at least the best class's strength at its price; 0 off. At 100 it never does; with credits piled up (484) the grant is funded beside the ships anyway, in a timeline's first half (0 stops that too).
-- `scope_first` (358, off): with `telescope=6`, the rebuild is funded right after the table's project.
 
 **Adversaries**
 

@@ -1,8 +1,8 @@
 //! The interpreter (docs/rules/programs.md): which commands are open and what one costs,
 //! command execution (full cost or nothing, output-cap skips), readings and conditions,
 //! the `build`, `buy land` and `act` instructions, `if`/`else`, `while` (311), and the day's pass over
-//! every program (`run`). Split from `programs.rs` (230), which keeps the tabs, edits,
-//! checks, processors and overclocks.
+//! every program (`run`). Split from `programs.rs` (230), which keeps the tabs, processors and
+//! overclocks (edits: `edit.rs`; checks: `checks.rs`).
 
 use super::*;
 use crate::content::FactorOn;

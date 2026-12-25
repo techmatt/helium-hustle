@@ -70,7 +70,7 @@ is checked, so propellant or energy can run out partway through (a pad left keep
 4. Lowers the good's demand level ([demand.md](demand.md)) and adds the pay to its launch pay
    since the last wave, which splits the next one ([speculators.md](speculators.md)). Demand moves
    at once, so each launch of a good on one day pays less than the one before.
-5. Checks the achievements: this launch's pay and demand, then every other condition
+5. Checks the achievements: this launch's pay and good, then every other condition
    (cargo shipped today, shipments this run; [achievements.md](achievements.md)).
 
 **Returning** (403, Matt's ruling, Dec 18). A pad is returning while its timer is above 0: Load
@@ -158,8 +158,8 @@ Modifiers read ([modifiers.md](modifiers.md)): `launch_fuel_mult`, `driver_energ
 - `content/buildings.json`: `launch_pad` (one pad each). `content/commands.json`: `load_pads`
   (effect `load_pads`), `launch_pads` (effect `launch_full_pads`).
 - `content/research.json`: rows with a `load_per_execution` effect (`shipping_efficiency`).
-- Fixed ids in code (`shipments.rs` constants): building `launch_pad` (one pad per copy)
-  and resource `propellant` (the fuel a launch burns).
+- Fixed ids in code (`shipments.rs` constants): buildings `launch_pad` (one pad per copy)
+  and `mass_driver`, and resource `propellant` (the fuel a launch burns).
 
 ## Port notes
 

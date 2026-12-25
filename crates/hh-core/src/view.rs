@@ -166,9 +166,11 @@ pub struct BuildingView {
     /// resources, and `land`.
     pub short: Vec<String>,
     /// What one active copy makes and uses per day (content rates, before
-    /// modifiers and overclocks), and the caps it raises.
+    /// modifiers and overclocks).
     pub produces: &'static Amounts,
     pub upkeep: &'static Amounts,
+    /// The caps it raises: content amounts, before `storage_cap_mult`; boredom's alone has
+    /// its axis's modifier in. `lines` has each as it counts.
     pub stores: BTreeMap<Text, Fx>,
     /// Resources one active copy grants (processors).
     pub grants: BTreeMap<Text, Fx>,
@@ -686,9 +688,8 @@ pub struct AtlasView {
     /// can't set it now ("Complete Artificial Cognition ..."), if so.
     pub share: u32,
     pub share_blocked: Option<Text>,
-    /// Threat Forecasting is done this run; then his next action (`land_rush`,
+    /// With Threat Forecasting done this run, his next action (`land_rush`,
     /// `grid_disruption`, `lunar_fracking`) and his timeline.
-    pub forecasting: bool,
     pub next_action: Option<Text>,
     pub timeline: Option<AtlasTimelineView>,
 }

@@ -149,7 +149,8 @@ pub fn advance(state_json: &str, ticks: u32) -> Result<String, JsValue> {
 /// Returns `{"state": <the new state's
 /// JSON, as a string>, "lines": <the program lines run over the ticks,
 /// hh_core::view::LinesRun>, "stopped": <it stopped early>, "ran": <the ticks
-/// run>}`: a client
+/// run>}`, with, when there is one, `beat` (it stopped at a big beat), the four named above
+/// and `replaced` (446: the programs loaded over that day): a client
 /// drawing once per several days colors each line by the whole span, not by
 /// its last day. The ticks run are the state's `tick` minus the old one.
 #[wasm_bindgen]

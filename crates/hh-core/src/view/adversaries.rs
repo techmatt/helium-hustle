@@ -88,7 +88,6 @@ pub(super) fn atlas(r: &Rules, g: &GameState) -> Option<AtlasView> {
         full_cut: r.p.atlas.pay_cut,
         share: atlas::share(g),
         share_blocked: atlas::share_blocker(g),
-        forecasting,
         next_action: next.filter(|_| forecasting).and_then(|m| atlas::ACTIONS.iter().copied().find(|x| *x == m.action)),
         timeline: forecasting.then(|| AtlasTimelineView {
             days: atlas::timeline_days(r),

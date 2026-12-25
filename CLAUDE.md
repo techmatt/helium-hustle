@@ -125,8 +125,9 @@ test*.
   batch of reads after one commit ([docs/farming.md](docs/farming.md)).
 - **A helper is bound by the prompt's read limits:** its brief quotes the line, with a seed
   range. Point it at the `docs/rules/` page once the rule is written there.
-- **A strategy change to a sim player**, found while reworking it for a rule, goes in its own
-  commit with its own before/after, so what the rule cost the players stays readable.
+- **A strategy change to a sim player**, made in the same item as a rule, gets its own
+  before/after in the report, read apart from the rule's (the rule with the old player, then
+  with the new): an item lands as one commit, so git can't show what the rule alone cost.
 - **Rebuild `hh-sim` before a read after editing `content/`, `scenarios/`,
   `configs/battle.json` or `configs/sim/`:** all or part of each is compiled in (README, *Build
   and test*).

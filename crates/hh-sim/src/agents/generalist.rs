@@ -5,7 +5,8 @@
 //!
 //! 0. **Objective:** the main quest's ask ([`aim`]); in Act 2, with a free one, rank
 //!    `ACT2_RANK` on the committed axis (272: a Nationalist rank adds Earth concern a day).
-//! 1. **Hands:** the pads' shared hand (`pick_cargo`, `hand_launch`); **Earth Tech**
+//! 1. **Hands:** the pads' shared hand (`pick_cargo`, `hand_launch`; under `grow` with
+//!    `steer`, `steer_pads` picks each empty pad's good, 484); **Earth Tech**
 //!    ([`Generalist::earth_tech`], 272): the table's picks, the tracks ticked and the funnel.
 //! 2. **Research** ([`next_research`]): cheap research first (its science worth at most
 //!    `RESEARCH_FIRST` credits), then the objective's (a rank's Fund research; the quest
@@ -36,8 +37,9 @@
 //!      project aim too); an unlocked credit command's missing input maker; a
 //!      project objective's cost makers; the table's make-once-shipping rows; an outlet
 //!      pad for a good at its cap; a pad's good's maker;
-//!    - the table's `Build` counts (297: up to 12 Proving Grounds once open; none under a
-//!      project);
+//!    - the table's `Build` counts (297: up to 12 Proving Grounds once open, under `grow` at
+//!      most `pg_run`; none under a project);
+//!    - under `grow`, a slower purchase (`slow_payback`) and nothing after it; else
 //!    - **a bit of everything:** the useful building of fastest payback (its worth over
 //!      a day's gain; a Mass Driver segment's day is its cargo at the pads' price, 272),
 //!      waiting while cheap research is bought; under a rank only within `payback` days;
@@ -81,6 +83,7 @@
 //!    nothing step). The Nationalist's other tool is the Dome, a building (step 3). With
 //!    `theorems` (on since 367) the Abstract Theorems' tiers up to `THEOREM_MAX` are the focus
 //!    research in Act 2 once the table's research rows are bought.
+//!    Another (slot 4) promotes the goods shipped in Act 2 (`promote`, 484).
 //! 6. **Cortex:** free talent points go along the table's path, each open node to full rank
 //!    (a split's part named after `#`, else its first), after learning the first Grand
 //!    Theorem its free Axioms buy. **ATLAS** (307): once his share can be set, `appease`% of
@@ -104,6 +107,7 @@ use hh_core::{Action, Fx, Rules, View};
 use super::buy::try_buy;
 use super::{amount, at_cap, axis_knob, cap, command_unlocked, credits_price, roles, Agent, Income, Knobs, Player};
 
+mod boredom;
 pub mod cases;
 mod counters;
 mod earth;
@@ -112,13 +116,17 @@ mod growth;
 mod knobs;
 mod pick;
 mod programs;
+mod ships;
 mod view;
+pub(crate) use boredom::daily_relief;
+use boredom::*;
 use fund::*;
 use knobs::Driver;
 pub use knobs::{Generalist, KNOBS};
-pub(crate) use view::daily_relief;
+pub use ships::priced;
+use ships::*;
+pub use view::unit_price;
 use view::*;
-pub use view::{priced, unit_price};
 
 /// The tracks a ship-focused timeline ticks (`ships`, 278): shipyard output's and ship tech's.
 const SHIP_TRACKS: [&str; 2] = ["industry", "space"];
@@ -127,8 +135,6 @@ const SHIP_TRACKS: [&str; 2] = ["industry", "space"];
 const MAIN: u32 = 0;
 const FUND: u32 = 1;
 const TOOL: u32 = 2;
-/// The Overclock program's slot (`overclock`, 433).
-const CLOCK: u32 = 3;
 /// Percent of boredom's cap past which a growing run buys nothing more for itself (484; strategy).
 const LATE_AT: i64 = 85;
 /// The Promote program's slot (484).
@@ -374,7 +380,6 @@ impl Agent for Generalist {
         }
         let aim = self.aim.clone();
         self.earth_tech(p, &aim);
-        self.learn_if(p);
         let focus = self.focus(p.view());
         // (484: the Charter waits for growth's research, and for the first launch.)
         let charter = self.charter && !self.opening(p.view()) && self.grow_focus(p.view()).is_none();

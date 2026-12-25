@@ -21,14 +21,15 @@ can't change an old record. `everything` (first, the menu's default) is Matt's t
 start: Act 1's beats 1.1-1.6 and 1.a done, Act 2's side quests 2.a and 2.b too, every Act 1 view open, a rich working base;
 the rest serve tests and e2e (`golden_start` the golden; `story_acts`, every chain quest
 before Act 5's done, shows Story's five act bands; `cortex`, Act 2 with the `introspect` flag and
-1,500 Insight, the Cortex view; these two copy `everything`'s resources (`cortex` adds Insight)
-and buildings, with no link between the files: edit the three together). Their contents are asserted on: hh-core's
+1,500 Insight, the Cortex view; these two and `fumes_jump` copy `everything`'s resources and
+buildings, each with its own changes and no link between the files: edit the four together). Their contents are asserted on: hh-core's
 `tests/economy.rs` reads `late_unlocks`' one-energy shortage and its programs,
 `tests/replay.rs` `everything`'s nav tiles, flags, active quest and processors, and replays
-`rich` (as hh-sim's `tests/cli.rs` does); e2e plays `late_unlocks` (sections 2, 6), `everything` (3, 7-10),
+`rich` (as hh-sim's `tests/cli.rs` does); other tests start from them too (`git grep` the name);
+e2e plays `late_unlocks` (sections 2, 6), `everything` (3, 7-10, 12),
 `rich` (3, 6, 9), `at_cap` (3, 5) and `pad_loading` (5); `speculators_due` is for hand checks (the first
 speculator wave's popup: 116's `check.mjs`), `speculator_crowd` (speculators already on every market, most on
-He-3's, and the next wave a full countdown away) for
-hand checks; `fumes_jump` (four Domes, boredom short of
+He-3's, and the next wave a full countdown away) for `tests/speculators.rs` and the qa bot's
+wave check (`qa.mjs`, `text`); `fumes_jump` (four Domes, boredom short of
 Running on Fumes: sell the Domes and play a day) for Running on Fumes in the run summary (363),
 played by `tests/boredom.rs`. An edit to a scenario, or to the content it leans on, reruns both.

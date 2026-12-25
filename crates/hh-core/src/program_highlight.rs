@@ -56,14 +56,13 @@ const VERBS: [&str; 18] = [
 /// and (416, 463) `continue`, `break` and `breakpoint`.
 const CONTROL: [&str; 8] = ["if", "else if", "else", "while", "until done", "continue", "break", "breakpoint"];
 
-/// A named phrase (lowercase, one space apart): its kind and, for a resource, its id.
+/// A thing's name or id (lowercase, one space apart) and, for a resource, its id.
 struct Name {
     words: String,
-    kind: &'static str,
     resource: Option<String>,
 }
 
-/// Every phrase matched by look, verbs and control first.
+/// Every phrase matched by look but the control words ([`CONTROL`]), verbs first.
 struct Vocab {
     verbs: Vec<String>,
     things: Vec<Name>,
@@ -85,7 +84,7 @@ fn vocab() -> Vocab {
     let mut things: Vec<Name> = Vec::new();
     let mut add = |id: &str, name: &str, resource: bool| {
         for w in [norm(name), norm(id)] {
-            things.push(Name { words: w, kind: "thing", resource: resource.then(|| id.to_string()) });
+            things.push(Name { words: w, resource: resource.then(|| id.to_string()) });
         }
     };
     for x in &c.resources {
@@ -354,7 +353,7 @@ fn line_tokens(v: &Vocab, line: &str) -> Vec<Token> {
             continue;
         }
         if let Some((n, name)) = longest(v, &ws, i, |p| v.things.iter().find(|t| t.words == p)) {
-            out.push(tok(w.from, ws[i + n - 1].to, name.kind, name.resource.clone()));
+            out.push(tok(w.from, ws[i + n - 1].to, "thing", name.resource.clone()));
             i += n;
             continue;
         }

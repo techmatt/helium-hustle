@@ -135,6 +135,9 @@ tick in that timeline, or `trace --economy --timeline T --max-ticks M` for its r
 launches, ship credits) and pairs it against a base; its first fall is any ending but `fell`
 (`super` and `victory` too), `scripts/falls.py`'s only `won`.
 
+**A timeline's income by source:** the `ship funding` line of `hh-sim timelines --timelines 2`
+(`earned X commands Y`; the rest is launches). Credits have not been a strong player's limit since 484.
+
 **Which build reads configs when:** `configs/baseline.json` is read at run time (an edit
 needs no rebuild); `content/` and `configs/battle.json` are compiled in (rebuild first).
 **Run lengths per timeline** (361): `timelines --json` holds them at

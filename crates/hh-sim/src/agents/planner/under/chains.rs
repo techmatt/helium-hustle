@@ -401,6 +401,7 @@ impl Brain {
                         Some(
                             hh_core::content::ResearchEffect::Modifier { .. }
                                 | hh_core::content::ResearchEffect::BuildingOutputAdd { .. }
+                                | hh_core::content::ResearchEffect::BuildingScale { .. }
                         )
                     )
             });

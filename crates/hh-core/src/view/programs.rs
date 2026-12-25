@@ -128,32 +128,17 @@ fn result_view(r: &Rules, g: &GameState, i: usize, p: &Program, l: usize) -> Opt
     // 417: a `buy` line's `done` with a count to run is its resource full (a count of 0 is
     // the other `done`). (487) By its group: what a variable in it holds may have changed since.
     let entry = p.entries.get(l);
-    if let (Some(Entry { op: Op::Command { command, target: Some(_), count, .. }, var, .. }), LineOutcome::Done) =
-        (entry, res.outcome)
+    let days = entry.map_or(1, |e| programs::line_days(g, e));
+    if let (Some(Op::Command { command, target: Some(_), .. }), LineOutcome::Done) = (entry.map(|e| &e.op), res.outcome)
     {
-        let buy = programs::group_full_is_done(command);
-        let n = match var {
-            Some(v) => programs::variables::count(g, v),
-            None => *count,
-        };
-        v.at_cap = buy && n > 0;
+        v.at_cap = programs::group_full_is_done(command) && days > 0;
     }
     // (430) A line with several runs this pass (a repeated command line's days, or one
     // day's runs on several processors): how many did something, of those it had; while a
     // repeated line's pass goes on, of those it is due at its last day's processors.
     let runs = res.runs;
     if runs.runs > 0 && res.locked.is_none() {
-        let left = match entry {
-            Some(Entry { op: Op::Command { count, .. }, var, .. }) if p.entry as usize == l && p.step > 0 => {
-                // 328: a count from a variable runs its value now.
-                let count = match var {
-                    Some(v) => programs::variables::count(g, v),
-                    None => *count,
-                };
-                count.saturating_sub(p.step)
-            }
-            _ => 0,
-        };
+        let left = if p.entry as usize == l && p.step > 0 { days.saturating_sub(p.step) } else { 0 };
         if runs.runs > 1 || left > 0 {
             v.at_cap = runs.full > 0;
             v.ran = Some(runs.did());
@@ -188,7 +173,7 @@ pub struct ProgramStatus {
     pub full: u32,
     /// The hover: processors, runs, and the first line in trouble.
     pub tip: String,
-    /// (311) The last `while` line whose body went round again that day (`tip`
+    /// (311) The last loop line (`while`, `until done`) that went round again that day (`tip`
     /// names it), if one did.
     pub looping: Option<u32>,
 }
@@ -517,10 +502,7 @@ fn condition_view(r: &Rules, g: &GameState, c: &When) -> ConditionView {
         let why = why.or_else(|| if value.is_none() { unread(g, &cl.reading) } else { None });
         ClauseView { value, holds, name: None, why }
     };
-    ConditionView {
-        holds: programs::holds(r, g, c),
-        clauses: std::iter::once(&c.first).chain(c.rest.as_ref().map(|j| &j.clause)).map(clause).collect(),
-    }
+    ConditionView { holds: programs::holds(r, g, c), clauses: c.clauses().map(clause).collect() }
 }
 
 /// Every program as it runs now (`running`: `programs::running(g)`).

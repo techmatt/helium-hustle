@@ -296,8 +296,8 @@ pub struct BattleConfig {
     pub pairs: Pairs,
 }
 
-/// Earth's warships in the game (225; 232): what its production builds from the first
-/// scout on (the `scouts` module) and fights the arrival's waves with (the `arrival`
+/// Earth's warships in the game (225; 232): what its production builds from a
+/// timeline's first day on (the `scouts` module; timeline 1's: the reveal) and fights the arrival's waves with (the `arrival`
 /// module). Production builds by unlocks: the `start` types, and each type an Earth Tech
 /// upgrade opens (a `ship` effect), each new ship drawn by `draw`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

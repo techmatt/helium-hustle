@@ -348,6 +348,7 @@ fn baseline(root: &Path) -> Result<hh_core::Config, String> {
 /// change to any of them, a comment too, makes the checkpoints stale.
 const PLAYER_SOURCES: &[&str] = &[
     include_str!("agents/generalist.rs"),
+    include_str!("agents/generalist/boredom.rs"),
     include_str!("agents/generalist/cases.rs"),
     include_str!("agents/generalist/counters.rs"),
     include_str!("agents/generalist/earth.rs"),
@@ -356,6 +357,7 @@ const PLAYER_SOURCES: &[&str] = &[
     include_str!("agents/generalist/knobs.rs"),
     include_str!("agents/generalist/pick.rs"),
     include_str!("agents/generalist/programs.rs"),
+    include_str!("agents/generalist/ships.rs"),
     include_str!("agents/generalist/view.rs"),
     include_str!("agents/mod.rs"),
     include_str!("agents/buy.rs"),
@@ -572,7 +574,10 @@ fn make(args: &[String]) -> Result<String, Fail> {
     let missing: Vec<&str> =
         spec.named.iter().filter(|n| !cps.iter().any(|c| c.id == n.id)).map(|n| n.id.as_str()).collect();
     if !missing.is_empty() || !complete {
-        return Err(Fail::Check(format!("{t}the career does not fit: named checkpoints never due {missing:?}, arc complete {complete} (try --find FIRST..LAST)")));
+        let (first, last) = (spec.seed + 1, spec.seed + 30);
+        return Err(Fail::Check(format!(
+            "{t}the career does not fit: named checkpoints never due {missing:?}, arc complete {complete}. Find a seed that fits: target/debug/hh-sim.exe checkpoints make --find {first}..{last}"
+        )));
     }
     Ok(t)
 }

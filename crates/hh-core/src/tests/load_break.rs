@@ -1,5 +1,5 @@
 //! (416) The page's break on load failure reads which `load` lines failed (441: or were held
-//! back) on the day just played, and why (docs/rules/programs.md, *Running*). Display only: nothing here changes
+//! back) on the day just played, and why (docs/rules/programs-verbs.md, *Load failures*). Display only: nothing here changes
 //! play.
 
 use super::support::{act, put};

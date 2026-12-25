@@ -64,14 +64,6 @@ pub fn power() -> Option<(&'static str, &'static str)> {
     })
 }
 
-/// The Overclock commands, each with the building category it speeds up (433).
-pub fn overclocks() -> impl Iterator<Item = (&'static str, &'static str)> {
-    content().commands.iter().filter_map(|c| match &c.effect {
-        Some(CommandEffect::Overclock { target, .. }) => Some((c.id.as_str(), target.as_str())),
-        _ => None,
-    })
-}
-
 /// The Promote command of a good.
 pub fn promote(good: &str) -> &'static str {
     command(|c| matches!(&c.effect, Some(CommandEffect::Promote { good: g }) if g == good)).unwrap_or("")

@@ -1,5 +1,5 @@
 //! `act` lines (`<verb> <target> [amount]`) and the readings that guard them
-//! (docs/rules/programs-verbs.md; docs/rules/programs.md, *Conditions*).
+//! (docs/rules/programs-verbs.md; docs/rules/programs-readings.md).
 
 use super::support::{act, put};
 use super::{all_lines_open, f, outcomes, rules, set};

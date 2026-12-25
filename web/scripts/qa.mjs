@@ -68,7 +68,8 @@
 //   HH_QA_OUT  output folder (default ../out/qa, wiped first)
 //   HH_RUN2    days to play of the run after Act 2's retirement, run 3 (default 150)
 //   HH_SPEED   run 1's speed (default 10, Act 1's fastest; 3 for a real-speed pass)
-//   HH_SIM     the hh-sim that replays the play log (default target/release/hh-sim)
+//   HH_SIM     the hh-sim that replays the play log (default target/release/hh-sim, else the test
+//              lanes' target/debug one)
 //   HH_BROWSER a browser off the usual paths
 //   HH_ACT2    only: each pass plays only the Act 2 phase (QA.md)
 //   HH_NEW     1: after the Act 2 phase, the 306-328 phase (322): ATLAS met by land (his slides, his
@@ -90,12 +91,12 @@
 //              save size and the worst frame each minute (`<out>/long/`)
 // The DevTools harness (launch, waitFor, load, panel...) is scripts/cdp.mjs.
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { READY, TAKEOVER_TILES, driver, launch as launchBrowser, pageUrl, q, shortCommand, sleep } from './cdp.mjs';
 import { AUDIT, FRAMES, artIds } from './audit.mjs';
-import { storyQuests } from './content.mjs';
+import { content, storyQuests } from './content.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const url = pageUrl('qa');
@@ -128,8 +129,6 @@ const BEFORE_PROGRAMMING = STORY.slice(0, STORY.indexOf('qa_voice'));
  * (Titanium while First Shipment allows only that). An expression to evaluate. */
 const padGood = (i) =>
   `(() => { const o = [...document.querySelectorAll('.card.pad[data-pad="${i}"] select option')].map((x) => x.value).filter(Boolean); return o.includes('he3') ? 'he3' : o[0] ?? ''; })()`;
-/** The content the checks read: the main quests' ids. */
-const content = { quests: new Set(STORY) };
 const INPUT_MS = 300;
 const FRAME_MS = 250;
 /** Screenshots on one contact sheet: 25 rows, ~9,800 px, under Chrome's 16,384 px capture. */
@@ -244,9 +243,18 @@ async function pass(seed, width, theme, others = []) {
     if (ms > INPUT_MS) note('input', `${what} took ${Math.round(ms)} ms to show`);
   };
   const page = driver(b, { url, poll: 80, readyMs: 30000, click: timedClick });
-  const { waitFor, exists, text, year, day, run, click, setValue, speed } = page;
+  const { waitFor, exists, text, year, day, run, click, setValue, speed, openText, clickAt } = page;
   /** The worst frame gap (ms) since the last reading, zeroed. */
   const worstFrame = () => evaluate(`(() => { const g = window.__qaFrames; const w = g ? g.worst : 0; if (g) g.worst = 0; return w; })()`);
+  const resetFrames = () => evaluate('window.__qaFrames && (window.__qaFrames.worst = 0)');
+  /** A jump with boredom held at 0. Its own compute is no frame gap a player sees at speed
+   * (qa-findings, input and clock). */
+  const jump = async (days) => {
+    await evaluate(`window.hhDebug.cheat({ kind: 'set_boredom', amount: '0' })`);
+    await evaluate(`window.hhDebug.jump(${Number(days)})`);
+    await sleep(300);
+    await resetFrames();
+  };
   /** A known won't-fix slow moment (docs/qa-wont-fix.md's rows), read at once:
    * the worst frame since the last reading, printed as a finding but not counted in the
    * exit code, then reset so the next capture sees only what follows. */
@@ -261,7 +269,7 @@ async function pass(seed, width, theme, others = []) {
   const panel = async (id) => {
     if (storySeen === 'pending' && id !== 'story' && id !== 'programs') {
       storySeen = true;
-      await evaluate(`window.__qaFrames && (window.__qaFrames.worst = 0)`);
+      await resetFrames();
       await page.panel(id);
       await sleep(200);
       return knownFrame('the first panel after Story');
@@ -325,23 +333,13 @@ async function pass(seed, width, theme, others = []) {
     } finally {
       await send('Emulation.setDeviceMetricsOverride', { width, height: HEIGHT, deviceScaleFactor: 1, mobile: false });
       await evaluate(frames2);
-      await evaluate(`window.__qaFrames && (window.__qaFrames.worst = 0)`);
+      await resetFrames();
     }
   };
 
-  /** Real mouse input at a point (modifiers: 8 Shift), clickCount clicks in a row. */
-  const mouse = async (x, y, { modifiers = 0, clicks = 1 } = {}) => {
-    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, modifiers });
-    for (let n = 1; n <= clicks; n++) {
-      await send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', clickCount: n, modifiers });
-      await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', clickCount: n, modifiers });
-    }
-    await sleep(120);
-  };
-  const key = async (k, code, modifiers = 0) => {
-    const text = k === 'Enter' ? '\r' : k;
-    await send('Input.dispatchKeyEvent', { type: 'keyDown', key: k, code, modifiers, text, windowsVirtualKeyCode: k === 'Enter' ? 13 : k.charCodeAt(0) });
-    await send('Input.dispatchKeyEvent', { type: 'keyUp', key: k, code, modifiers, windowsVirtualKeyCode: k === 'Enter' ? 13 : k.charCodeAt(0) });
+  /** One real key, then a moment for the page. */
+  const key = async (k) => {
+    await page.press(k, k === 'Enter' ? { text: '\r' } : k === ' ' ? { text: ' ' } : {});
     await sleep(120);
   };
   /** Where an element is, scrolled into view: its center, or null. */
@@ -377,11 +375,11 @@ async function pass(seed, width, theme, others = []) {
     const desc = `.card.building[data-id="${id}"] .card-text`;
     let n0 = await ownedOf(id);
     let p = await at(desc);
-    await mouse(p.x, p.y);
+    await clickAt(p.x, p.y);
     if ((await ownedOf(id)) !== n0 + 1) note('input', `card probe (${when}): a click on ${id} bought ${(await ownedOf(id)) - n0}`);
     // Space after a click on a card is the pause key, not a second buy.
     const n1 = await ownedOf(id);
-    await key(' ', 'Space');
+    await key(' ');
     const resumed = await evaluate(`document.querySelector('#speeds button[aria-pressed="true"]')?.dataset.speed`);
     if ((await ownedOf(id)) !== n1 || resumed === '0') note('input', `card probe (${when}): space after a click on ${id} bought ${(await ownedOf(id)) - n1} and left the speed at ${resumed}`);
     await speed(0);
@@ -391,7 +389,7 @@ async function pass(seed, width, theme, others = []) {
     if (id) {
       n0 = await ownedOf(id);
       p = await at(`.card.building[data-id="${id}"] .card-text`);
-      await mouse(p.x, p.y, { modifiers: 8 });
+      await clickAt(p.x, p.y, { modifiers: 8 });
       const got = (await ownedOf(id)) - n0;
       if (got < 1 || got > 10) note('input', `card probe (${when}): a Shift-click on ${id} bought ${got}`);
       if (await selection()) note('input', `card probe (${when}): a Shift-click on a card selected text "${(await selection()).slice(0, 40)}"`);
@@ -400,7 +398,7 @@ async function pass(seed, width, theme, others = []) {
     if (id) {
       n0 = await ownedOf(id);
       p = await at(`.card.building[data-id="${id}"] h3`);
-      await mouse(p.x, p.y, { clicks: 2 });
+      await clickAt(p.x, p.y, { clicks: 2 });
       const got = (await ownedOf(id)) - n0;
       if (got < 1 || got > 2) note('input', `card probe (${when}): a double-click on ${id} bought ${got}`);
       if (await selection()) note('input', `card probe (${when}): a double-click on a card selected text "${(await selection()).slice(0, 40)}"`);
@@ -411,7 +409,7 @@ async function pass(seed, width, theme, others = []) {
     if (dis) {
       n0 = await ownedOf(id);
       p = await at(`.card.building[data-id="${id}"] button:disabled`);
-      await mouse(p.x, p.y);
+      await clickAt(p.x, p.y);
       if ((await ownedOf(id)) !== n0) note('input', `card probe (${when}): a click on ${id}'s disabled control bought ${(await ownedOf(id)) - n0}`);
     }
     // Keyboard: Enter and space on the focused card buy one each; space leaves the clock.
@@ -419,12 +417,12 @@ async function pass(seed, width, theme, others = []) {
     if (id) {
       n0 = await ownedOf(id);
       await evaluate(`document.querySelector('.card.building[data-id="${id}"]').focus()`);
-      await key('Enter', 'Enter');
+      await key('Enter');
       const afterEnter = await ownedOf(id);
       if (afterEnter !== n0 + 1) note('input', `card probe (${when}): Enter on ${id} bought ${afterEnter - n0}`);
       const now = await ownedOf(id);
       const buyable = await evaluate(`document.querySelector('.card.building[data-id="${id}"]').classList.contains('can-buy')`);
-      await key(' ', 'Space');
+      await key(' ');
       const paused = await evaluate(`document.querySelector('#speeds button[aria-pressed="true"]')?.dataset.speed`);
       if (paused !== '0') note('input', `card probe (${when}): space on a focused card also started the clock (speed ${paused})`);
       if (buyable && (await ownedOf(id)) !== now + 1) note('input', `card probe (${when}): space on ${id} bought ${(await ownedOf(id)) - now}`);
@@ -435,7 +433,7 @@ async function pass(seed, width, theme, others = []) {
     if (gray) {
       n0 = await ownedOf(gray);
       p = await at(`.card.building[data-id="${gray}"] .card-text`);
-      await mouse(p.x, p.y);
+      await clickAt(p.x, p.y);
       const hint = await evaluate(`document.querySelector('.card.building[data-id="${gray}"] .buy-hint').textContent`);
       if ((await ownedOf(gray)) !== n0 || !hint) note('input', `card probe (${when}): gray ${gray}: bought ${(await ownedOf(gray)) - n0}, hint "${hint}"`);
       await capture(`cards-gray-hint-${when}`);
@@ -553,12 +551,6 @@ async function pass(seed, width, theme, others = []) {
     await setValue(`.card.pad[data-pad="${p.pad}"] select`, p.good);
   };
 
-  /** Opens the Programs view from its nav tile in Text mode (the view remembers the mode). */
-  const openText = async () => {
-    await click('.nav-tile[data-nav="programs"]', 'open Programs');
-    await waitFor(`!!document.querySelector('[data-testid="mode-text"]')`, 'the Programs view', 3000);
-    if (!(await exists('[data-testid="text-editor"]'))) await click('[data-testid="mode-text"]', 'Text mode');
-  };
   /** The takeover views (scenario everything): the Programs view's Text mode given a
    * program in every form the grammar writes (each line must read, or say why in its gutter
    * note), applied, the block view holding every line, the text reading back as written;
@@ -609,11 +601,11 @@ async function pass(seed, width, theme, others = []) {
     }
     // The panel loop may have left it open (a takeover since 290): close it, so the click opens.
     if (await exists('[data-takeover="cortex"]')) {
-      await key('Escape', 'Escape');
+      await key('Escape');
       await sleep(300);
     }
     // Opening it takes one slow frame (a won't-fix row): read at once, not counted (090).
-    await evaluate(`window.__qaFrames && (window.__qaFrames.worst = 0)`);
+    await resetFrames();
     await click('[data-nav="cortex"]', 'open the Cortex');
     await sleep(400);
     await knownFrame('opening the Cortex');
@@ -632,7 +624,7 @@ async function pass(seed, width, theme, others = []) {
       }
     }
     await b.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 1, y: 1 });
-    await evaluate(`window.__qaFrames && (window.__qaFrames.worst = 0)`);
+    await resetFrames();
     await evaluate(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`);
     // Closing it takes one slow frame too (the whole page drawn back; 122 found it, earlier
     // counted in rich's known start): read at once, not counted, as the open.
@@ -695,13 +687,13 @@ async function pass(seed, width, theme, others = []) {
     const line = await at('[data-event]');
     if (!line) return note('input', `popup probe (${when}): no Events line to click`);
     await speed(3);
-    await mouse(line.x, line.y);
+    await clickAt(line.x, line.y);
     if (!(await exists('[data-testid="story-modal"]'))) return note('input', `popup probe (${when}): an Events line's click opened no popup`);
     if ((await evaluate(`document.querySelector('#speeds button[aria-pressed="true"]')?.dataset.speed`)) !== '0') note('input', `popup probe (${when}): an Events popup didn't hold the clock`);
     await capture(`popup-${when}`);
     await sleep(600);
     const ok = await at('[data-testid="story-next"]');
-    await mouse(ok.x, ok.y, { clicks: 2 });
+    await clickAt(ok.x, ok.y, { clicks: 2 });
     await sleep(200);
     if (await exists('[data-testid="story-modal"]')) note('input', `popup probe (${when}): a double-click on an Events popup's OK left it open`);
     if (await exists('.confirm')) {
@@ -882,7 +874,7 @@ async function pass(seed, width, theme, others = []) {
     await sleep(600);
     const at = await evaluate(`(() => { const r = document.querySelector('[data-testid="story-next"]').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
     if (p0.button === 'Continue') {
-      await mouse(at.x, at.y, { clicks: 2 });
+      await clickAt(at.x, at.y, { clicks: 2 });
       const p2 = await storyPage();
       if (!p2) note('input', `story modal: a double-click on Continue (${p0.id}) read past the last page unseen`);
       else if (p2.id === p0.id) note('input', `story modal: a double-click on Continue (${p0.id}) turned no page`);
@@ -936,7 +928,7 @@ async function pass(seed, width, theme, others = []) {
         try {
           await panel(id);
           await capture(`act2-${when}-${id}`);
-          if (TAKEOVER_TILES.includes(id)) await key('Escape', 'Escape');
+          if (TAKEOVER_TILES.includes(id)) await key('Escape');
         } catch (e) {
           note('input', `Act 2 ${when}: the ${id} tile: ${String(e).slice(0, 120)}`);
         }
@@ -984,13 +976,6 @@ async function pass(seed, width, theme, others = []) {
       if (!lost && r.cause) note('text', `the battle summary: a won wave names a cause: ${r.cause.slice(0, 120)}`);
     };
     const clear = (until) => page.clearModals({ until, on: onModal });
-    const jump = async (days) => {
-      await evaluate(`window.hhDebug.cheat({ kind: 'set_boredom', amount: '0' })`);
-      await evaluate(`window.hhDebug.jump(${days})`);
-      await sleep(300);
-      // A jump's own compute is no frame gap a player sees at speed (qa-findings, input and clock).
-      await evaluate('window.__qaFrames && (window.__qaFrames.worst = 0)');
-    };
     const concern = async () => {
       // 250: the alert level, "N%" (322: to one place, "10.4%"; 355: the overlay's bar).
       const t = (await text('[data-testid="space-alert"]')) ?? '';
@@ -1031,7 +1016,7 @@ async function pass(seed, width, theme, others = []) {
           const income = /\/day/.test(science) && !/^[+]?0(\.0+)?\/day/.test(science);
           if (income && (r1 === r0 || r2 !== r0)) note('input', `Earth Tech's funnel: ${r0} -> up ${r1} -> down ${r2}`);
         }
-        await key('Escape', 'Escape');
+        await key('Escape');
       }
       // The years to First Contact (2160), one hand retirement on the way.
       const met = await page.toFirstContact({ onRetire: () => looks('run-2'), on: onModal, jump });
@@ -1045,7 +1030,7 @@ async function pass(seed, width, theme, others = []) {
         // 325: from `concern_start` (0) with no base rate, so only a sane share (329: the 10% here was 226's).
         if (!(c.pct >= 0 && c.pct <= 100)) note('text', `The alert level at the first scout reads "${c.text}" (0-100% expected)`);
         await capture('act2-space-first-scout');
-        await key('Escape', 'Escape');
+        await key('Escape');
       }
       seen.clear();
       await looks('contact');
@@ -1066,7 +1051,7 @@ async function pass(seed, width, theme, others = []) {
         await waitFor(`!!document.querySelector('[data-takeover="cortex"]')`, 'the Cortex', 5000);
         await knownFrame('opening the Cortex');
         await capture('act2-t2-cortex');
-        await key('Escape', 'Escape');
+        await key('Escape');
         await knownFrame('closing the Cortex');
       }
       await click('.nav-tile[data-nav="space"]', 'open Space');
@@ -1074,7 +1059,7 @@ async function pass(seed, width, theme, others = []) {
       const c2 = await concern();
       // 325: every timeline starts at `concern_start`, 0 in the shipped config.
       if (Math.round(c2.pct) !== 0) note('text', `timeline 2's alert level reads "${c2.text}" in 2100 (0% expected)`);
-      await key('Escape', 'Escape');
+      await key('Escape');
     } catch (e) {
       note('input', `the Act 2 probe: ${String(e).slice(0, 200)}`);
       await capture('act2-failure').catch(() => {});
@@ -1094,14 +1079,8 @@ async function pass(seed, width, theme, others = []) {
   const newProbe = async () => {
     phase('306-328 (HH_NEW)');
     const flat = (s) => (s ?? '').replace(/\s+/g, ' ').trim();
-    const resetFrames = () => evaluate('window.__qaFrames && (window.__qaFrames.worst = 0)');
-    // A held jump whose own compute is no frame gap a player sees (as act2Probe's).
-    const jump = async (days) => {
-      await evaluate(`window.hhDebug.cheat({ kind: 'set_boredom', amount: '0' })`);
-      await evaluate(`window.hhDebug.jump(${Number(days)})`);
-      await sleep(300);
-      await resetFrames();
-    };
+    /** Program text without trailing spaces or blank lines. */
+    const norm = (s) => s.split('\n').map((l) => l.replace(/\s+$/, '')).filter(Boolean).join('\n');
     const seenScene = new Set();
     const onModal = async (kind, d) => {
       const k = kind === 'scene' ? d.text.slice(0, 40) : kind === 'story' ? d.quest : null;
@@ -1221,11 +1200,9 @@ async function pass(seed, width, theme, others = []) {
         ['nested3', ['while credits < 1000000:', '  if energy < 1%:', '    while science < 5:', '      sell cloud compute', '  else:', '    sell cloud compute', 'build solar panel']],
         ['two-whiles', ['while credits < 50:', '  sell cloud compute', 'while energy < 10:', '  buy power']],
       ];
-      const norm = (s) => s.split('\n').map((l) => l.replace(/\s+$/, '')).filter(Boolean).join('\n');
       for (const [name, body] of PROGRAMS) {
         await panel('programs');
-        if (!(await exists('[data-testid="text-editor"]'))) await click('[data-testid="mode-text"]', 'Text mode');
-        await waitFor(`!!document.querySelector('[data-testid="text-editor-area"]')`, 'the text editor', 3000);
+        await openText();
         const src = body.join('\n') + '\n';
         await setValue('[data-testid="text-editor-area"]', src);
         await sleep(500);
@@ -1236,17 +1213,13 @@ async function pass(seed, width, theme, others = []) {
         await click('[data-testid="mode-blocks"]', 'Blocks mode');
         await sleep(400);
         await capture(`new-while-${name}-blocks`);
-        await click('[data-testid="mode-text"]', 'Text mode');
-        await waitFor(`!!document.querySelector('[data-testid="text-editor-area"]')`, 'the text editor', 3000);
+        await openText();
         const back = await evaluate(`document.querySelector('[data-testid="text-editor-area"]').value`);
         if (norm(back) !== norm(src)) note('text', `\`while\` program ${name} changed through Blocks and back: ${JSON.stringify(back).slice(0, 200)}`);
-        await key('Escape', 'Escape');
+        await key('Escape');
       }
     });
 
-    // (329) Program variables (328): numbers typed oddly into the panel take (no raw JSON
-    // notice), a program with its variables reads with no red line, the
-    // first switch to Blocks mode is quick (the font warm-up), the text survives Blocks and back.
     // 341: program rows keep their height through their status (334, 340's ruling), in
     // Blocks and the right column: build lines flip "have N" / "needs …" as credits and
     // circuits come and go, each row's height sampled every 250 ms for 8 s at 3x.
@@ -1254,8 +1227,7 @@ async function pass(seed, width, theme, others = []) {
       if (!(await exists('[data-testid="calendar-year"]'))) await toAct2();
       await clear();
       await panel('programs');
-      if (!(await exists('[data-testid="text-editor"]'))) await click('[data-testid="mode-text"]', 'Text mode');
-      await waitFor(`!!document.querySelector('[data-testid="text-editor-area"]')`, 'the text editor', 3000);
+      await openText();
       await setValue('[data-testid="text-editor-area"]', ['build solar panel', 'buy power', 'load pads', 'launch pads', 'build data center', 'nonsense line', 'sell cloud compute'].join('\n') + '\n');
       await sleep(400);
       if (await evaluate(`!document.querySelector('[data-testid="text-editor-apply"]')?.disabled`)) await click('[data-testid="text-editor-apply"]', 'Apply');
@@ -1278,11 +1250,14 @@ async function pass(seed, width, theme, others = []) {
       };
       await sample('.block-lines');
       await capture('new-rows-blocks');
-      await key('Escape', 'Escape');
+      await key('Escape');
       await sample('.side-lines');
       await capture('new-rows-right');
     });
 
+    // (329) Program variables (328): numbers typed oddly into the panel take (no raw JSON
+    // notice), a program with its variables reads with no red line, the
+    // first switch to Blocks mode is quick (the font warm-up), the text survives Blocks and back.
     await step('variables', 90_000, async () => {
       if (!(await exists('[data-testid="calendar-year"]'))) await toAct2();
       await clear();
@@ -1297,8 +1272,7 @@ async function pass(seed, width, theme, others = []) {
         if (/JSON|not a decimal/.test(notice)) note('text', `the Variables panel: "${value}" typed gave the notice "${notice.slice(0, 120)}"`);
         if (!(await exists(`[data-variable="${name}"]`))) note('input', `the Variables panel: ${name} = ${value} wasn't added`);
       }
-      if (!(await exists('[data-testid="text-editor"]'))) await click('[data-testid="mode-text"]', 'Text mode');
-      await waitFor(`!!document.querySelector('[data-testid="text-editor-area"]')`, 'the text editor', 3000);
+      await openText();
       const src = ['while credits < RESERVE:', '  if science > HALF:', '    sell cloud compute', 'RESERVE = RESERVE + KILO', 'build solar panel'].join('\n') + '\n';
       await setValue('[data-testid="text-editor-area"]', src);
       await sleep(500);
@@ -1312,12 +1286,10 @@ async function pass(seed, width, theme, others = []) {
       if (ms > 250) note('frame', `the first switch to Blocks mode took ${ms} ms`);
       await resetFrames();
       await capture('new-variables-blocks');
-      await click('[data-testid="mode-text"]', 'Text mode');
-      await waitFor(`!!document.querySelector('[data-testid="text-editor-area"]')`, 'the text editor', 3000);
-      const norm = (s) => s.split('\n').map((l) => l.replace(/\s+$/, '')).filter((l) => l).join('\n');
+      await openText();
       const back = await evaluate(`document.querySelector('[data-testid="text-editor-area"]').value`);
       if (norm(back) !== norm(src)) note('text', `a program with variables changed through Blocks and back: ${JSON.stringify(back).slice(0, 200)}`);
-      await key('Escape', 'Escape');
+      await key('Escape');
     });
 
     // (329) A fall with no fleet: the status bar behind the battle reads the arrival's year
@@ -1488,7 +1460,7 @@ async function pass(seed, width, theme, others = []) {
         if (id !== story) {
           story = id;
           // A main-story transition only: a one-off event's popup (112) comes on its own day.
-          if (i === 0 && content.quests.has(id)) await transitionDayProbe();
+          if (i === 0 && STORY.includes(id)) await transitionDayProbe();
           await capture(`story-${story}`);
           if (i === 0 && !heldEnterDone) {
             await heldEnterProbe();
@@ -1806,7 +1778,7 @@ async function pass(seed, width, theme, others = []) {
       const owned = `window.hhDebug.actionCount()`;
       const o0 = await evaluate(owned);
       const p = await evaluate(`(() => { const r = document.querySelector('[data-testid="continue"]').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
-      await mouse(p.x, p.y, { clicks: 2 });
+      await clickAt(p.x, p.y, { clicks: 2 });
       const under = await evaluate(`(() => { const e = document.elementFromPoint(${p.x}, ${p.y}); return e ? (e.closest('.card, button')?.className ?? e.tagName) : ''; })()`);
       const hint = await evaluate(`[...document.querySelectorAll('.buy-hint.short')].map((h) => h.textContent).join(' ')`);
       if ((await evaluate(owned)) !== o0 || hint) note('input', `a double-click on Continue: its second click landed on ${under} (actions ${o0} -> ${await evaluate(owned)}${hint ? `, hint "${hint}"` : ''})`);
@@ -1833,7 +1805,9 @@ async function pass(seed, width, theme, others = []) {
     // HH_SIM may name the binary without Windows' .exe (as the default path does not).
     // Absolute: it runs from the repo root (204: a relative HH_SIM failed to spawn there and
     // the null output stopped the pass).
-    const sim = resolve(given ? (existsSync(given) || !existsSync(given + exe) ? given : given + exe) : resolve(here, '../../target/release/hh-sim' + exe));
+    const [release, debug] = ['release', 'debug'].map((b) => resolve(here, `../../target/${b}/hh-sim${exe}`));
+    const built = existsSync(release) || !existsSync(debug) ? release : debug;
+    const sim = resolve(given ? (existsSync(given) || !existsSync(given + exe) ? given : given + exe) : built);
     if (career && logDir && existsSync(sim)) {
       await sleep(3000); // the page sends its log every 2 s
       const file = resolve(logDir, `${career}.jsonl`);
@@ -1933,7 +1907,7 @@ async function pass(seed, width, theme, others = []) {
         }
         if (!(await exists(LINE))) return note('input', `${when}: no speculator wave by day ${await day()}`);
         const line = await evaluate(`document.querySelector('${LINE}').textContent`);
-        // After its date; the chip's SVG title repeats the good's name in the text, unseen.
+        // After its date.
         if (!/^Year \d+, day \d+: A wave of [\d.,KM]+ speculators arrived, [\d.,KM]+ of them on .+$/.test(line.trim())) note('text', `${when}: the wave line reads "${line}"`);
         // Paused, so the card and Markets are read on one day (446).
         await speed(0);
@@ -1946,7 +1920,7 @@ async function pass(seed, width, theme, others = []) {
         })`);
         if (card.tracker !== `${card.days} d`) note('text', `${when}: the tracker reads ${card.tracker}, the card ${card.days} days`);
         if (!card.markets.length) note('text', `${when}: no markets on the speculators' card after a wave`);
-        for (const [good, , t] of card.markets) if (!/((<0\.1|[\d.,KM]+) speculators? cuts? the price of .+ by (<0\.1|[\d.]+)%\.|No speculators are on .+\.)$/.test(t)) note('text', `${when}: ${good}'s line on the speculators' card reads "${t}"`);
+        for (const [good, , t] of card.markets) if (!/((<0\.1|[\d.,KM]+) speculators? cuts? the price of .+ by (<0\.1|[\d.]+)%\.|(<0\.1|[\d.,KM]+) speculators? (are|is) on .+, without lowering its price today\.|No speculators are on .+\.)$/.test(t)) note('text', `${when}: ${good}'s line on the speculators' card reads "${t}"`);
         await panel('launch_pads');
         const markets = await evaluate(`(() => {
           const t = document.querySelector('[data-panel="launch_pads"] .grid-table');
@@ -2110,7 +2084,7 @@ async function pass(seed, width, theme, others = []) {
       await knownFrame("the debug autopilot's ending");
       // The outcome is the Epilogue's story, not Saga.tsx's stand-in (165: Overload's setup, then the stand-in).
       const endText = await evaluate(`document.querySelector('[data-testid="ending"]')?.textContent ?? ''`);
-      const epilogue = JSON.parse(readFileSync(resolve(here, '../../content/events.json'), 'utf-8')).find((e) => e.id === 'qepilogue')?.story ?? '';
+      const epilogue = content('events.json').find((e) => e.id === 'qepilogue')?.story ?? '';
       if (ended === true && !endText.startsWith(epilogue.split('\n')[0].trim())) note('text', `the Ending reads "${endText.slice(0, 80)}", not the Epilogue's outcome`);
       await capture('ending');
       await sleep(300);
@@ -2137,7 +2111,7 @@ async function pass(seed, width, theme, others = []) {
       await send('Target.closeTarget', { targetId: t.result?.targetId });
       await sleep(500);
       // It sat behind the other tab meanwhile (headless keeps it "visible"): no frames is no gap.
-      await evaluate(`window.__qaFrames && (window.__qaFrames.worst = 0)`);
+      await resetFrames();
       await capture('second-tab');
     }
     // Site data blocked (every localStorage touch throws): the game still loads and plays,

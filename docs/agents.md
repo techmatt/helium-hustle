@@ -62,7 +62,7 @@ the generalist tiers play none. What a plan is and how the author follows it:
   `loadout=<path>`, docs/experiments.md, the author's `plan=` and `strat=`, and the generalist's `talents=`); a name
   labels a player (`slow=generalist:min_gap=200`); an unknown knob is an error.
 - **Program slots:** the author's five (main, Dream, Fund, market, construction; main and
-  Dream swap by `Directives::program_slots`); the generalist's 0 main, 1 Fund, 2 its axis's tool command, 3 Overclock (the `overclock` knob, off by default), 4 Promote in Act 2; the side
+  Dream swap by `Directives::program_slots`); the generalist's 0 main, 1 Fund, 2 its axis's tool command, 4 Promote in Act 2; the side
   driver's the last; the hands-off player's its loadout's.
 - **Who seats processors, and when** (a run starts with one on A, 436): the generalist and
   the author (`set_seats`) at every look, the run's day 0 included; hands-off by its loadout's

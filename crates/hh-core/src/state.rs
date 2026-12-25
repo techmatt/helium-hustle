@@ -302,7 +302,7 @@ pub struct StepTally {
     pub taken: u32,
     pub full: u32,
     pub failed: u32,
-    /// (311) The last `while` line whose body went round again today (display: the
+    /// (311) The last loop line (`while`, `until done`) that went round again today (display: the
     /// hover of the tab's light says it is looping).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub looped: Option<u32>,
@@ -327,20 +327,21 @@ pub struct Short {
     pub ran: Fx,
 }
 
-/// What a command did when a processor ran it.
+/// What a program line did when a processor reached it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum LineOutcome {
     Ran,
-    /// An output would pass its cap (held + output > cap): nothing paid, nothing made.
+    /// An output would pass its cap (held + output > cap): nothing paid, nothing made. Also a
+    /// `pick` whose row isn't reached (293) and a `fund` whose project isn't open (405).
     Skipped,
     /// Locked, or short of its costs.
     Failed,
-    /// An `if` whose condition held.
+    /// An `if`, `else if` or `while` whose condition held.
     True,
-    /// An `if` whose condition didn't hold: its body was jumped.
+    /// One whose condition didn't hold: its body was jumped.
     False,
-    /// A body line jumped with its false `if` (and not run earlier today).
+    /// A line the pointer jumped over with its block (and not run earlier today).
     Jumped,
     /// Nothing to do (a `build ... up to N` with N owned, a verb with nothing
     /// to act on): the day taken, nothing else (later runs that day stop; 417: a `buy`
@@ -468,8 +469,9 @@ pub struct Run {
     pub activity: Vec<Activity>,
     /// A program's `retire` ran today: the run retires at the day's end.
     pub retire_asked: bool,
-    /// The run's day of the player's last order (any action but a cheat; the
-    /// `quiet_days` condition, draft). Absent until the first.
+    /// The run's day of the player's last order (any action but a cheat, a Cortex or Text
+    /// draft's marker and an edit of blank lines alone: `Rules::apply`; the `quiet_days`
+    /// condition, draft). Absent until the first.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub last_order: Option<u64>,
     /// Cheat buildings bought this run (`Cheat::CheatBuilding`, `cheat.rs`);
@@ -640,8 +642,8 @@ pub struct Career {
     /// cleared by a fall or a respec; absent while the player places points.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cortex_auto: Option<Vec<String>>,
-    /// (376) A Cortex draft is open: Cortex edits made while the game is paused (an action's
-    /// `draft`) change only the build and work nothing until the next day played commits
+    /// (376) A Cortex draft is open: Cortex edits made while the game is paused (the
+    /// `cortex_draft` action opens it) change only the build and work nothing until the next day played commits
     /// them (`cortex::commit_draft`). Holds the build as it stood when the draft opened, so
     /// the view can mark the draft's changes. Absent while no draft is open.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -744,7 +746,7 @@ fn next_move<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<AtlasMove>
 }
 
 /// A Cortex setup: each node's ranks, each owned split socket's picked part, the Grand
-/// Theorems learned. The career's, and a loadout's saved one.
+/// Theorems learned. The career's, and a saved talent setup's ([`TalentSetup`]).
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CortexSetup {

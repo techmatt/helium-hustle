@@ -15,7 +15,7 @@ Space Telescope global project first does ([events.md](events.md)). It sets the 
 ([career.md](career.md), *Act 1's end*), and Act 2 begins; all of that stays for the career. The Telescope itself is a `timeline` project: a timeline's end
 takes it, and re-funding it brings back its passive and its Alert ([projects-rows.md](projects-rows.md)). The
 draft `quiet_days` condition counts days this run since the player's last order (`Run.last_order`:
-the run's day of the last applied action other than a cheat or an edit of a program's blank lines alone (492); programs don't count).
+the run's day of the last applied action other than a cheat, a Cortex or Text draft's marker (`cortex_draft`, `set_program_draft`) or an edit of a program's blank lines alone (492); programs don't count).
 
 **The calendar.** From the reveal a **timeline** runs: its number, its Earth Tech
 ([earth_tech.md](earth_tech.md)) and its
@@ -126,7 +126,7 @@ days out of the timeline's credits and investment records ([cheats.md](cheats.md
 
 ## Actions
 
-`deposit {resource}`, `begin_super_timeline`. Any non-cheat action also stamps `Run.last_order` (but 492's blank lines).
+`deposit {resource}`, `begin_super_timeline`. Which actions stamp `Run.last_order`: *The reveal*, above.
 
 ## Params
 

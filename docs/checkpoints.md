@@ -78,7 +78,9 @@ starts with the lane, 383) rebuilds stale ones into the tree, to commit with
 the change that moved them, under a file lock (`checkpoints::current`) that a test reading
 them takes too, so one running beside the rebuild waits for it (229). `python
 scripts/checkpoint_diff.py` says whether the rebuilt files hold the same games as HEAD's. `make` plays the
-player built into the binary: rebuild `hh-sim` after editing it. As a backstop New game from… and Set current quest mark one from another revision,
+player built into the binary: rebuild `hh-sim` after editing it. A second engine edit under a revision
+already bumped reads fresh here, so run `make` again after the item's last one (493's date fixes left
+`act2_timeline4` a day off). As a backstop New game from… and Set current quest mark one from another revision,
 and still load it when the engine can read its state (it plays on under today's rules but
 keeps the config in its state, and its log no longer replays from the seed); `python
 scripts/warning_checks.py` reports ones made on another rules revision (kind

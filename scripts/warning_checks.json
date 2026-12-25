@@ -8,6 +8,8 @@
       "crates/hh-core/src/rng.rs": "ChaCha seed widths and hex parsing",
       "crates/hh-core/src/driver.rs": "the golden game's fixed seed, length and policy, and the script's build order",
       "crates/hh-core/src/program_text.rs": "a text form, no rules: word counts and a table's length",
+      "crates/hh-core/src/program_text/names.rs": "a text form, no rules: word counts and a table's length",
+      "crates/hh-core/src/program_text/write.rs": "a text form, no rules: word counts",
       "crates/hh-core/src/program_text/instructions.rs": "display only, no rules: the instruction panel's default N and a filled-in example (split from program_text.rs, 397)",
       "crates/hh-core/src/program_text/complete.rs": "display only, no rules: how many letters a completion waits for, how many matches it tries and a count's words (461)",
       "crates/hh-core/src/program_highlight.rs":"display only, no rules: the Text mode's colors (387), word positions and word lists' lengths",
@@ -111,6 +113,11 @@
         "file": "crates/hh-core/src/modules/programs/interpreter.rs",
         "literal": "100",
         "why": "a unit, not a tunable: the percent reading of a program condition is amount / cap x 100"
+      },
+      {
+        "file": "crates/hh-core/src/view/numbers.rs",
+        "literal": "100",
+        "why": "display only: `hundredths` shows a number to two decimal places"
       },
       {
         "file": "crates/hh-core/src/view/projects.rs",

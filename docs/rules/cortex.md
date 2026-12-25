@@ -174,7 +174,7 @@ Insight record, [timeline-records.md](timeline-records.md)).
 `content/cortex.json` (sectors, nodes, Theorems), `content/cortex_effects.json`; the
 `insight` resource, the Introspect command, the Artificial Cognition project and quest 2.2. Fixed in code
 (`cortex.rs`): `insight`, the `introspect` flag, `insight_yield_mult`, the Humanist axis and the
-talent keys; in `programs::flows`, which commands the command keys name; in
+talent keys; in
 `earth_tech::gain_mult`, the four track keys.
 The web view draws each node from `web/src/ui/cortexLayout.ts` by id (a check in
 `npm test`, not the Rust lanes, holds its ids and lines to content's: run it after a tree edit).

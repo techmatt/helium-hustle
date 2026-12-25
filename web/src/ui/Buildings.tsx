@@ -9,7 +9,7 @@ import { capitalize, num } from '../format';
 import { runKey } from '../freshKeys';
 import { act, actAll, gameEpoch, seen, store, type Store } from '../store';
 import { buildingArt } from './cardArt';
-import { AxisMark, CostLine, PanelHeader, ResChip, Section, cardButton, freshClass, mathText, name, navShown, needsStorage, ranPercent, shortText, useHint } from './common';
+import { AxisMark, CostLine, ModMark, PanelHeader, ResChip, Section, cardButton, freshClass, mathText, name, navShown, needsStorage, ranPercent, shortText, useHint } from './common';
 import { EffectGroups } from './effectLines';
 import { Chip } from './icons';
 import { padsShortOfFuel, shortOfFuelText } from './padState';
@@ -188,11 +188,7 @@ function EffectLines({ v, b }: { v: View; b: BuildingView }) {
               {...tip(how)}
             >
               <ResChip v={v} id={l.resource} /> {`${show(l.value)} ${name(v, l.resource)}${k.suffix}`}
-              {how && (
-                <span class="mod-mark" aria-label="modified">
-                  ▲
-                </span>
-              )}
+              {how && <ModMark />}
               {axis && (
                 <>
                   {' '}

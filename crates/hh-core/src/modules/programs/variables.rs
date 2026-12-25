@@ -276,14 +276,24 @@ pub fn adopt(r: &Rules, g: &mut GameState, variables: &BTreeMap<String, VarValue
 
 /// (487) Saved lines as they load here: one naming a variable the table holds with a type that
 /// doesn't fit it is kept as text, red with its reason, as a line typed so would be. (493) One
-/// saved as text, its variable not in the table then, is read again.
+/// saved as text, its variable not in the table then, is read again. (494) One still text keeps all
+/// its words: only a typed line is cut to `line_text_max`.
 pub fn fitted<'a>(r: &Rules, g: &GameState, entries: &'a [Entry]) -> Cow<'a, [Entry]> {
     let read = entries.iter().any(|e| matches!(e.op, Op::Unparsed { .. })).then(|| {
         let text = crate::program_text::to_text(entries);
         crate::program_text::parse(r, g, &text).entries
     });
     let lines = match read.filter(|now| now.len() == entries.len()) {
-        Some(now) => Cow::Owned(now),
+        Some(mut now) => {
+            for (e, was) in now.iter_mut().zip(entries) {
+                if let (Op::Unparsed { text }, Op::Unparsed { text: whole }) = (&mut e.op, &was.op) {
+                    if e.depth == was.depth && whole.starts_with(text.as_str()) {
+                        text.clone_from(whole);
+                    }
+                }
+            }
+            Cow::Owned(now)
+        }
         None => Cow::Borrowed(entries),
     };
     if lines.iter().all(|e| type_error(g, e).is_none()) {
@@ -311,9 +321,7 @@ pub fn type_error(g: &GameState, e: &Entry) -> Option<String> {
         return Some(format!("{n} is {}: {} goes there", k.a(), slot.words()));
     }
     match &e.op {
-        Op::If { when } | Op::ElseIf { when } | Op::While { when } => {
-            super::clauses(when).find_map(|c| compare_error(g, c))
-        }
+        Op::If { when } | Op::ElseIf { when } | Op::While { when } => when.clauses().find_map(|c| compare_error(g, c)),
         Op::Set { var, value } => assign_error(g, var, value),
         _ => None,
     }

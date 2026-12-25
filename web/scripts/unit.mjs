@@ -772,7 +772,7 @@ for (const e of act1) assert.ok(e.picture, `${e.beat ?? e.title} ${e.id} carries
   const ids = (tiles) => navSlots(tiles).map((c) => c.id);
   assert.deepEqual(ids([t('a', true), t('b', false), t('c', true), t('d', false)]), ['a', 'c']);
   assert.deepEqual(ids([t('a', false)]), []);
-  const nav = JSON.parse(readFileSync(new URL('../../content/nav.json', import.meta.url), 'utf8'));
+  const nav = content('nav.json');
   // Read row by row in two columns (Matt, 124): Buildings, Research / Commands, Programs /
   // Launch Pads, Projects / ... / Achievements, Story / Stats, Menu.
   const head = ['buildings', 'research', 'commands', 'programs', 'launch_pads', 'projects'];
@@ -1231,7 +1231,7 @@ edits += 4;
 // The Cortex's drawing places exactly content's nodes (223): a node added to or renamed in
 // content/cortex.json needs its place in cortexLayout.ts.
 {
-  const tree = JSON.parse(readFileSync(new URL('../../content/cortex.json', import.meta.url), 'utf8'));
+  const tree = content('cortex.json');
   const nodes = tree.filter((r) => r.type === 'node').map((n) => ({ ...n, req: n.req ?? [] }));
   assert.deepEqual([...PLACES.keys()].sort(), nodes.map((n) => n.id).sort());
   // Its grammar (449, 455): a line a joined pair, no two crossing or touching but at a talent they
@@ -1292,7 +1292,7 @@ edits += 4;
   assert.deepEqual(fillParts('{x}', { x: 2 }), [2]);
   assert.throws(() => fillText('a {x}', {}), /no value for \{x\}/);
   assert.throws(() => rowById([{ id: 'a.b', place: 'p', text: 't' }], 'a.c'), /no row a\.c/);
-  const rows = JSON.parse(readFileSync(new URL('../../content/panels.json', import.meta.url), 'utf8'));
+  const rows = content('panels.json');
   const ui = new URL('../src/ui/', import.meta.url);
   const src = readdirSync(ui)
     .filter((f) => f.endsWith('.tsx') || f.endsWith('.ts'))

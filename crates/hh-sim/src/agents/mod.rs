@@ -119,13 +119,6 @@ impl<'a> Player<'a> {
         self.watch.as_ref().expect("just built")
     }
 
-    /// The view and the rules it was built by, together (a player pricing with an engine
-    /// formula while it reads the view: the generalist's engines).
-    pub fn view_and_rules(&mut self) -> (&View, &Rules) {
-        self.view();
-        (self.view.as_ref().expect("just built"), &self.s.rules)
-    }
-
     /// The view with the rules and state (326: the generalist's Telescope worth reads the
     /// alert level and the calendar's production off the state, as its prices do).
     pub fn view_rules_state(&mut self) -> (&View, &Rules, &hh_core::GameState) {
@@ -270,8 +263,8 @@ impl Knobs {
 ///   `Author::pads` points extra pads; `Author::programs` writes the program
 ///   lines from `author/templates.rs` (`hand_plan`, `standing_cycle`,
 ///   `ship_cycle`, `build_order_program`, `market_program`).
-/// - `generalist`: `generalist.rs` `Generalist::act`: [`pick_cargo`], [`hand_launch`],
-///   then its programs (`Generalist::programs`).
+/// - `generalist`: `generalist.rs` `Generalist::act`: [`pick_cargo`] (in Act 2
+///   `Generalist::steer_pads`, 484), [`hand_launch`], then its programs (`Generalist::programs`).
 /// - `handsoff`: `handsoff.rs` `HandsOff::act`: the expert at medium's looks until `if` opens,
 ///   then `HandsOff::load` at each reset puts in the loadout file's lines
 ///   (`configs/sim/handsoff_loadout.txt`, or its `loadout=<path>`): its pads

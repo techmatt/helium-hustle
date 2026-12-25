@@ -1,0 +1,344 @@
+//! Quests' and events' content types (split from `content.rs`, 494): triggers, conditions (a
+//! project's unlock takes one too) and unlocks, from `events.json`.
+
+use super::*;
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
+pub enum Trigger {
+    /// From the start of a run (only run `run_number`, if given; a quest ignores it).
+    GameStart {
+        run_number: Option<u32>,
+    },
+    QuestComplete {
+        quest: String,
+    },
+    BoredomPhase {
+        phase: u32,
+    },
+    /// Once the career flag is set and the chain quest `beside` is active or
+    /// done (a side quest hangs beside it in the Story view).
+    Flag {
+        flag: String,
+        beside: String,
+    },
+    /// Once the quest `after` is completed and a timeline has ended (Earth fell, or the
+    /// arrival was won outright) in the career (258: First Encounter, timeline 2's goal).
+    Fell {
+        after: String,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SubObjective {
+    pub id: String,
+    pub label: String,
+    pub condition: Condition,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
+pub enum Condition {
+    BuildingOwned {
+        building: String,
+        count: u32,
+    },
+    /// Shipments this run.
+    ShipmentCompleted {
+        count: u32,
+    },
+    ResearchCompleted {
+        research: String,
+    },
+    Immediate,
+    Never,
+    /// Every sub-objective, each latched in the career once met.
+    AllOf {
+        sub_objectives: Vec<SubObjective>,
+    },
+    IdeologyRankAny {
+        rank: i64,
+    },
+    /// Opened and held (246): this timeline's best rank on `axis` (the career's best, which
+    /// a timeline's end clears; recorded at the day's end, so from the next day) reached
+    /// `rank`, and the run's rank on it now is at least `rank / 2`, rounded down.
+    IdeologyRank {
+        axis: String,
+        rank: i64,
+    },
+    /// An event's `enable_project` enabled the project this run.
+    ProjectEnabled {
+        project: String,
+    },
+    /// The quest is active now or completed in any run.
+    QuestActive {
+        quest: String,
+    },
+    /// The flag holds (`career::flag_set`: a career flag, a live project reward's or a held
+    /// Earth Tech's).
+    FlagSet {
+        flag: String,
+    },
+    /// The career's retirements (forced or chosen) reach `count`.
+    Retirements {
+        count: u32,
+    },
+    /// The adversary has shown itself (`adversaries::present`): a speculator wave has landed this
+    /// run, or ATLAS has been met.
+    AdversaryPresent {
+        adversary: String,
+    },
+    /// Boredom is at least the config's `fumes_share` of its cap (Running on Fumes, 309).
+    /// Never in Act 1, which has no cap.
+    BoredomNearCap,
+    /// Launches paid at least `amount` credits in all this run.
+    TradeCredits {
+        amount: Fx,
+    },
+    /// One launch this run paid at least `amount` credits.
+    LaunchCredits {
+        amount: Fx,
+    },
+    /// One launch this run carried at least `amount` of the good.
+    LaunchCargo {
+        resource: String,
+        amount: Fx,
+    },
+    /// One launch this run carried a full pad (`pad_cargo_capacity`) of the good.
+    LaunchFull {
+        resource: String,
+    },
+    /// At least `count` research items are bought this run.
+    ResearchCount {
+        count: u32,
+    },
+    /// This timeline's best rank on every axis (as `IdeologyRank` reads it) reached `rank`.
+    IdeologyRankEach {
+        rank: i64,
+    },
+    // Draft (042), the later acts (docs/rules/timeline.md):
+    /// Days this run since the player's last order (programs don't count).
+    QuietDays {
+        days: u64,
+    },
+    /// Earth Tech made this timeline.
+    EarthTechPoints {
+        amount: Fx,
+    },
+    /// The Earth tech is held now.
+    EarthTech {
+        tech: String,
+    },
+    /// The calendar (Act 2 on) has reached the year.
+    CalendarYear {
+        year: i64,
+    },
+    /// An arrival's last wave was won: the mothership destroyed (232: a timeline ended `won`).
+    BattleWon,
+    /// Earth's fleet strength estimate is at least `share` of the first arrival wave's
+    /// (258, docs/rules/arrival.md, *Fleet strength*).
+    FleetShare {
+        share: Fx,
+    },
+    /// The arrival's wave `wave` was beaten, in this timeline or an earlier one.
+    WaveWon {
+        wave: u32,
+    },
+    SwarmRepelled,
+    /// The vault holds at least `amount` of the resource.
+    VaultHolds {
+        resource: String,
+        amount: Fx,
+    },
+    SuperTimeline,
+    /// The project (any scope) is completed (its completion still counts in its scope).
+    ProjectCompleted {
+        project: String,
+    },
+    Victory,
+    /// (299) Every condition holds now (nothing latched, unlike `all_of`): a project unlock
+    /// that needs two things (a Ships-group row: Earth's Armada started and the class open).
+    AllNow {
+        all: Vec<Condition>,
+    },
+    /// (299) Earth's yards build the warship class this timeline (`earth_tech::open_ships`:
+    /// the starting classes and each held "-class" row's).
+    EarthBuilds {
+        ship: String,
+    },
+    /// (363) The launches made while a quest with this condition was the active quest, this
+    /// timeline, each weighted by how full it was, the Mass Driver's included
+    /// (`Timeline::quest_launches`), reach `count`. Launches before it opened don't count.
+    QuestLaunches {
+        count: Fx,
+    },
+    /// (299) At least `count` talent points spent in the Cortex's build now.
+    TalentsSpent {
+        count: u32,
+    },
+    /// (299) A project of the Ships group (`group: "ships"`) has completed this timeline.
+    ShipBuilt,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
+pub enum Unlock {
+    EnableBuilding {
+        building: String,
+    },
+    EnableNavPanel {
+        panel: String,
+    },
+    EnableProject {
+        project: String,
+    },
+    SetFlag {
+        flag: String,
+    },
+    /// Adds `amount` of `resource` to this run's stock (re-applied at each
+    /// later run's start, like every unlock: docs/rules/events.md).
+    Grant {
+        resource: String,
+        amount: Fx,
+    },
+    /// A permanent modifier while the quest counts as completed (a side
+    /// quest's reward: completions outlive every reset; modifiers.rs).
+    Modifier {
+        key: String,
+        value: Fx,
+    },
+    /// (299) `count` more talent points while the quest counts as completed (Know Thyself;
+    /// read live, `cortex::points`).
+    TalentPoints {
+        count: u32,
+    },
+    /// (299, an `on_complete` only: once) A second warship of the class of the first Ships-group
+    /// project completed this timeline joins the fleet; if that was a class no Earth Tech row
+    /// or starting list names (AEGIS), the strongest open class instead.
+    BonusShip,
+}
+
+impl Unlock {
+    /// Every id it names is in the content, and a grant is positive
+    /// (`Content::check`).
+    pub(super) fn ids_ok(&self, c: &Content) -> bool {
+        match self {
+            Unlock::EnableNavPanel { .. } | Unlock::SetFlag { .. } => true,
+            Unlock::EnableBuilding { building } => c.building(building).is_some(),
+            Unlock::EnableProject { project } => c.project(project).is_some(),
+            Unlock::Grant { resource, amount } => c.resource(resource).is_some() && *amount > Fx::ZERO,
+            Unlock::Modifier { key, value } => MODIFIER_KEYS.contains(&key.as_str()) && *value > Fx::ZERO,
+            Unlock::TalentPoints { count } => *count > 0,
+            Unlock::BonusShip => true,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Event {
+    pub id: String,
+    /// `story` events are the quest chain, in file order; `side` quests
+    /// complete once a career beside it; `ongoing` fire once a run.
+    pub category: String,
+    /// A side quest's beat id (`1.a`, `2.a` ...); a chain quest's is derived from the
+    /// chain at load (`1.1` ..., `Content::number_chain`), never in the data.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub beat: Option<String>,
+    pub silent: bool,
+    pub title: String,
+    /// A one-off event's one line, the feed's beside its title (a quest has `goal` instead);
+    /// optional: without one the feed shows the title alone.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub summary: String,
+    /// A quest's mechanics text (docs/rulings/story-ui.md, *Quest mechanics text*): what to do,
+    /// and what completing it does (no how-to steps: Matt, 2026-11-26). Display only, never
+    /// read by a rule; the narrative (`body`, `story`, `payoff`) carries no instructions or
+    /// numbers.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub goal: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub reward: String,
+    /// (357) Its reward lasts the whole career: the UI labels it "Reward (permanent):"
+    /// (display only, never read by a rule; the reward text itself says no "for good").
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub reward_permanent: bool,
+    /// A one-off event's mechanics text: what it does (may hold `{rate}`, filled for a
+    /// boredom-phase event: Burnout).
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub effect: String,
+    /// A one-off event's text, its popup's (a quest has `story` instead; a `once` one-off
+    /// with a `story` has no body: one text per purpose).
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub body: String,
+    /// A quest's story (every quest has one), shown when it becomes active (a side quest's
+    /// in its popup); a `once` one-off's, shown when it fires (UI only;
+    /// docs/rules/events-display.md). One text: panels split by a line holding only `--` ([`panels`]),
+    /// paragraphs inside a panel kept.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub story: String,
+    /// A quest's payoff (chain or side), shown when it completes (same format as `story`): its
+    /// completion modal's text, above its reward. Without one, that modal shows its title
+    /// and reward alone.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub payoff: String,
+    /// A quest's picture (display only, never read by a rule): the stem of a file in
+    /// the web client's `src/assets/quests/` (docs/rules/events-display.md).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub picture: Option<String>,
+    /// Applied once a career, as the quest completes (`grant` and `bonus_ship` only): unlike
+    /// `unlocks`, a new run doesn't re-apply it.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub on_complete: Vec<Unlock>,
+    /// While the quest is active, the only goods a pad may be set to.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pad_goods: Option<Vec<String>>,
+    /// A one-off that fires at most once a career, not once a run.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub once: bool,
+    /// (299) A chain quest whose goal no ordinary earlier play meets (a wave beaten): met while
+    /// an earlier quest of its act is still open, it completes every unfinished chain quest
+    /// before it silently (`events::skip_to`), then completes itself.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub skips_earlier: bool,
+    pub trigger: Trigger,
+    pub condition: Condition,
+    pub unlocks: Vec<Unlock>,
+}
+
+impl Event {
+    /// A main-story quest: one of the chain (category `story`), not a side quest.
+    pub fn is_chain(&self) -> bool {
+        self.category == "story"
+    }
+
+    /// A side quest: completes once a career, beside the chain.
+    pub fn is_side(&self) -> bool {
+        self.category == "side"
+    }
+
+    /// A one-off event: neither a chain quest nor a side quest.
+    pub fn is_one_off(&self) -> bool {
+        !self.is_chain() && !self.is_side()
+    }
+}
+
+/// A story or payoff text's panels, in order: split at each line holding only `--`, each
+/// trimmed, an empty one dropped (paragraphs inside a panel, split by a blank line, kept).
+/// Display only: one modal page or Story page each.
+pub fn panels(text: &str) -> Vec<&str> {
+    let mut out = Vec::new();
+    let mut start = 0;
+    let mut at = 0;
+    for line in text.split_inclusive('\n') {
+        if line.trim() == "--" {
+            out.push(text[start..at].trim());
+            start = at + line.len();
+        }
+        at += line.len();
+    }
+    out.push(text[start..].trim());
+    out.retain(|p| !p.is_empty());
+    out
+}

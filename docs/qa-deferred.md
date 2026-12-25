@@ -7,7 +7,6 @@ fixed, to qa-findings.md's; declined, to [qa-wont-fix.md](qa-wont-fix.md).
 
 | Finding | Recommendation |
 |---|---|
-| Adversaries' dumps counted from the 50 kept lines | A per-run counter (a state change) |
 | At 10x a late wake runs two days per redraw and the frame skips a line (an e2e flake under load) | Frame from the days actually run |
 | "Output at cap" beside its resource at 0: the stall is judged before production | A rules item for the balance work (Matt) |
 | After a timeline ends, Blueprint Archive (and the Telescope) is offered again; funding it gives nothing new | Hide a project whose effects are all spent, or say so on its card |

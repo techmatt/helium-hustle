@@ -7,14 +7,7 @@ impl Generalist {
     /// Credits a building's next copy is worth: credits, plus each other cost at its buy
     /// command's price a unit ([`MADE_SHARE`] of it when a building it owns makes it).
     pub(super) fn worth(v: &View, b: &BuildingView) -> Fx {
-        b.cost
-            .iter()
-            .map(|(r, n)| match r.as_str() {
-                "credits" => *n,
-                _ if owns_maker(v, r) => (*n * unit_price(r)).mul_int(MADE_SHARE) / Fx::from_int(100),
-                _ => *n * unit_price(r),
-            })
-            .fold(Fx::ZERO, |a, x| a + x)
+        b.cost.iter().fold(Fx::ZERO, |a, (r, n)| a + credit_worth(v, r, *n))
     }
 
     /// What a day of one more `b` makes, in credits: each product at the pads' price
@@ -64,7 +57,7 @@ impl Generalist {
         let goods = if self.grows(v) { self.goods(v) } else { v.pad_goods.as_slice() };
         goods
             .iter()
-            .map(|g| (g, makes_a_day(v, g) * self.prices.get(g).copied().unwrap_or(Fx::ZERO)))
+            .map(|g| (g, could_make_a_day(v, g) * self.prices.get(g).copied().unwrap_or(Fx::ZERO)))
             .filter(|(_, x)| *x > Fx::ZERO)
             .max_by_key(|(_, x)| *x)
             .map(|(g, _)| g.clone())
@@ -77,7 +70,7 @@ impl Generalist {
         let Some(d) = &v.mass_driver else { return };
         let Some(best) = self.driver_good(v) else { return };
         let keep =
-            d.good.as_deref().is_some_and(|g| v.pad_goods.iter().any(|x| x == g) && makes_a_day(v, g) > Fx::ZERO);
+            d.good.as_deref().is_some_and(|g| v.pad_goods.iter().any(|x| x == g) && could_make_a_day(v, g) > Fx::ZERO);
         if !keep {
             let _ = p.apply(&Action::SetMassDriverGood { good: Some(best) });
         }
@@ -269,7 +262,7 @@ impl Generalist {
             }
             // A rank: a second processor first (the objective's engine), then its Fund
             // command's research (science made, more makers while one is earned within
-            // patience), then processors up to `RANK_PROCESSORS` and on within patience.
+            // patience), then processors up to `rank_procs` and on within patience.
             Aim::Rank => {
                 if let Some(x) = self.rank_processors(v, 2) {
                     return Some(x);

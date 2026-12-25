@@ -45,7 +45,8 @@ of `crowd_half` halves it.
 holds for the speculators once a wave has landed this run. The one-off event
 `speculators_arrive`, a popup, waits on it: it sets the career flag `speculators_seen` (side quest
 1.a's trigger), opens the `adversaries` panel, and reveals the Market Analysis research group
-([research-rows.md](research-rows.md)).
+([research-rows.md](research-rows.md)). So Trade Promotion, in that group, is never on sale before
+a run's first wave.
 
 **Activity.** One Recent Activity line a wave, `speculator_wave`: the good that got the most, the
 wave's size and how many went to that good.

@@ -1,0 +1,36 @@
+# The hunts' browser scripts
+
+Each bug hunt left the script that drove the page over what was new then. They are kept to run
+again when the same area changes. What `npm run qa` itself plays: [QA.md](QA.md).
+
+Run one from the repo root against a `vite preview` of a static build:
+`HH_URL=http://localhost:<port>/ node experiments/results/<item>/<script>`. Unless a row says
+otherwise it takes `HH_WIDTH`, `HH_THEME` and `HH_ONLY` (the steps' letters; without it 399's runs
+A-E and 381's A-D, so give `HH_ONLY=ABCDEFG` for all of either). A script's header says what its
+steps check; 399's leaves out F and G.
+
+| Script (under `experiments/results/`) | Steps, time | What it drives |
+|---|---|---|
+| `493_bug_hunt/hunt.mjs` | A-G, ~2.5 min | 480-492: typed variables and blank lines (A), programs changing each other (B), Act 1's market (C), the shown numbers against what they give (D), Earth Tech's hovers (E), random typing (F), "code…" (G) |
+| `478_bug_hunt/hunt.mjs` | A-D, ~3 min | 461-477: ATLAS's card, price, effects and retirement, every panel naming them (A); Pause on a scene, two at once, a summary, a fall, a reload (B); "New game from…" with a startup program (C); every new program line in Text and Blocks, its pickers changed (D) |
+| `458_bug_hunt/hunt.mjs` | A-G, ~2.5 min | 447-456: the Cortex's two-way lines, drafts and old setups (A); the three researches, Cheats off (B); `until done` on two tabs, edited and loaded over (C); Earth Tech's grants (D); Boomtown (E); every panel and its cut names (F); edits under the pointer in Text, a respec while paused (G) |
+| `446_bug_hunt/hunt.mjs` | A-H, ~4 min | 426-445 against each other: a save from before 444, loaded and restarted (A; the engine refuses it since 464); Clear and its undo against the Library, loads, a reload and a retirement (B); held back and failed loads in `else if` and at 200x (C); several processors (D); Earth Tech's figures against the tracks' day and gap (E); the planner, Ideologies' breakdown, Uptime (F); every panel at both widths (G); keys after a checkbox or a list, a half-typed count, `set speed` (H) |
+| `425_bug_hunt/hunt.mjs` | A-F, ~4 min | 401-424 from Act 2's timeline-4 checkpoint: line results (each kind's grip and hover against the view, an edit, no processors, Restart, a reload), breaks (at 10x, under the Menu, alone, in a `while`, two tabs, a jump, a Text draft, a failed load once per line, the notice gone on resume), the tab row with long names, Ctrl+S in the Save-as box and a count box, every All instructions hover card inside the window, Ideologies' tally against the scores, every panel's header row, odd input (− / + and Space mashed, a resize under a card, a break beside a retirement) |
+| `399_bug_hunt/hunt.mjs` | A-G, ~3 min | The Menu and storage (381-398): the three tabs with many saves, odd input on loads, reloads at 10x and a second tab against the action count and fingerprint, a `hh.save` whose stored actions are gone, Wipe everything, the Library against a Text draft, the three files' imports twice over (A-E); Text mode's colors and gutter against the text scrolled four ways, Tab, Shift+Tab and Ctrl+Z over selected lines, a keystroke's draw time, every pad form, Blocks and back (F); two tabs opened at once on a playing game (G) |
+| `381_bug_hunt/hunt.mjs` | A-G, ~2 min a width | 342-378: the Cortex draft (ranks taken and taken back while paused, a reload, Resume, a retirement and a jump with one open; reads `hhDebug.view()`), the career-wide pickers, Restart (Text and Blocks, dirty, mashed, an empty program), every tile audited, Space's overlay, the page without `?dev`, Text Apply against the Variables panel |
+| `341_bug_hunt/hunt.mjs` | A-D, ~2.5 min | 330-340: a fall's wave as flocks (the camera's framing, frames, a resize and a reload mid-wave, Skip mashed), timeline 2's waves 1 and 2 won and the hull carried between them, Programs' rows through their statuses in both lists and the instruction filter, the project cards with the Ships group |
+| `329_bug_hunt/hunt.mjs` | | The fall, the Alert card, variables, 322's deferred rows, shots per width and theme |
+| `329_bug_hunt/frames.mjs` | `HH_ONLY` alone (`G` times each glyph's first draw) | A slow frame's long-animation-frame breakdown |
+| `322_bug_hunt/hunt.mjs` | A-E, ~4 min | 299-321: ATLAS from his notice through a retirement, `while` programs (Text, Blocks and back), the arrival battle's frame times through a resize and a reload, Act 2's panels after 60 days, the Achievements grid in both acts; logs page errors and the heap a step |
+| `292_bug_hunt/hunt.mjs` | A-E, ~2 min | 288-290: Act 1's end from the Telescope's checkpoint and the Timeline view's run 2, Earth Tech's popup on a row reached by cheat, the Cortex (talents, a saved setup, respec, load, a retirement, a reload, every tip), Ideologies and Achievements with cheats on and off, the then new program readings in Text mode |
+| `280_bug_hunt/drive.mjs` | ~12 min; `HH_WIDTH` | The live autoplayer at 200x through three timelines (`toAct2` its route into Act 2) |
+| `280_bug_hunt/odd.mjs` | ~1 min; `HH_WIDTH` | Reloads mid-fight and mid-fall, the summary in the fight's takeover |
+| `280_bug_hunt/paths.mjs` | ~1 min a width; no `HH_ONLY` | Earth Tech maxed by a grant |
+| `280_bug_hunt/battle.mjs` | ~2 min; no `HH_ONLY` | A lost wave and a near-even one, the summary read, a reload |
+| `280_bug_hunt/round2.mjs` | ~1 min | Sandbox, over-cap cards, every Cortex tip |
+
+252's own copies of 280's scripts no longer reach Act 2.
+
+**Fuzz tests, no browser:** hh-core's `tests/program_fuzz.rs` (random programs edited as they run),
+`until_done_fuzz.rs` (blocks against a second reading of the rule), `cortex_fuzz.rs` (random talent
+play keeps a legal tree) and `npm run unit`'s block edits.

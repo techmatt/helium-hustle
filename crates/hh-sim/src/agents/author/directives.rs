@@ -37,8 +37,8 @@ pub struct Directives {
     /// Committed to one ideology axis (130): its boredom tool is the only
     /// one used (Dream for Humanist, Theorize for Rationalist, held as
     /// `sustain` holds Dream; Recreation Domes for Nationalist, bought from
-    /// half the boredom cap; a plan's `sustain` makes it Dream on any axis, 180), its tool's research comes first, its tagged
-    /// buildings score ×3/2, and while 1.6 Friends in High Places is under way no run
+    /// half the boredom cap; a plan's `sustain` makes it Dream on any axis, 180), its tool's research comes first,
+    /// and while 1.6 Friends in High Places is under way no run
     /// retires for being stale (boredom ends it: `retires_stale`).
     /// It is also the axis funded, on `fund_procs` processors.
     pub commit: Option<String>,
@@ -69,8 +69,8 @@ pub struct Directives {
     /// labs, the bank during 1.4, [`PARALLEL`] side by side) gives way to the plan's phases.
     pub planned: bool,
     /// A plan's `share` (183): an open capstone takes this percent of each resource's
-    /// surplus (what is on hand, spread over the capstone days) from the first day,
-    /// build-out or not; unset, the author's own capstone rule.
+    /// surplus (what is on hand, spread over the capstone days) from the first day; unset, the
+    /// author's own capstone rule.
     pub capstone_share: BTreeMap<String, u32>,
     /// A plan's `only` (189): a fixed script. Nothing is bought past the build order and
     /// the plan's research, and no project is funded.
@@ -137,18 +137,11 @@ impl Directives {
             .is_some_and(|axis| BLUEPRINTS.contains(&id) || roles::research_of(roles::fund(axis)) == Some(id))
     }
 
-    /// The builder's ranking with the target, while unlocked, first; for a
-    /// committed player its tagged buildings scored up, and a Recreation
-    /// Dome first from half the boredom cap (Nationalist).
+    /// The planner's pick with what the directives put ahead of it: for a committed player a
+    /// Recreation Dome from half the boredom cap (Nationalist), then a lab while it banks for
+    /// the projects, then a plan's labs and build order.
     pub(super) fn rank_target(&self, v: &View, ranked: &mut Vec<(String, i64)>) {
         if let Some(axis) = self.commit.as_deref() {
-            let tagged = |id: &str| v.buildings.iter().any(|b| b.id == id && b.ideology == Some(axis));
-            for (id, s) in ranked.iter_mut() {
-                if tagged(id) {
-                    *s = s.saturating_mul(3) / 2;
-                }
-            }
-            ranked.sort_by_key(|x| std::cmp::Reverse(x.1));
             // The axis's boredom tool when it is a building (content: the Nationalist's
             // Recreation Dome).
             if self.no_tool {
@@ -200,17 +193,11 @@ impl Directives {
     }
 
     /// Whether a plan's phase still wants buildings (178): its lab count or a build-order
-    /// entry short, of a building unlocked now. An act's capstone waits on it.
+    /// entry short, of a building unlocked now. A phase that buys only its
+    /// own list (`only`) stops once it doesn't.
     pub(super) fn building_out(&self, v: &View) -> bool {
         let short = |id: &str, n: u32| v.buildings.iter().any(|b| b.id == id && b.unlocked && b.owned < n);
         short(roles::maker("science"), self.labs) || self.build.iter().any(|(id, n)| short(id, *n))
-    }
-
-    /// How far a plan's build-out has come (178): the labs and build-order counts owned,
-    /// each up to its count.
-    pub(super) fn build_progress(&self, v: &View) -> u32 {
-        let owned = |id: &str, n: u32| v.buildings.iter().find(|b| b.id == id).map_or(0, |b| b.owned.min(n));
-        owned(roles::maker("science"), self.labs) + self.build.iter().map(|(id, n)| owned(id, *n)).sum::<u32>()
     }
 
     /// The program slots of the main program and Dream, of `len`: main last

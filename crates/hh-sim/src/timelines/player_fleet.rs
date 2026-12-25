@@ -142,6 +142,13 @@ impl Reads {
         self.run.clear();
     }
 
+    /// At the reveal, where timeline 1 starts: Act 1's run is no part of its reads.
+    pub fn clear(&mut self, g: &GameState) {
+        *self = Reads::default();
+        self.retirements = g.career.retirements;
+        self.insight = g.amount(hh_core::modules::cortex::INSIGHT);
+    }
+
     /// At a fall: the timeline's reads, cleared for the next.
     pub fn take(&mut self, g: &GameState) -> (FleetRead, Vec<RunLand>, AtlasRead) {
         self.close_run();

@@ -164,11 +164,11 @@ pub enum Action {
         upgrade: String,
         part: String,
     },
-    // Draft (042), the later acts (docs/rules/timeline.md):
     /// Marks a saved program as the startup program (293, Metaprogramming's; `loadout` null: none).
     SetStartup {
         loadout: Option<u32>,
     },
+    // Draft (042), the later acts (docs/rules/timeline.md):
     /// Move the run's whole stock of a resource into the vault.
     Deposit {
         resource: String,
@@ -273,9 +273,9 @@ pub enum Cheat {
     /// above zero. A debug checkpoint's override (a very large Telescope); the content
     /// row is untouched.
     ProjectCosts { project: String, costs: std::collections::BTreeMap<String, Fx> },
-    /// Earth builds `count` warships at once, free, whole, at the first site (232, a debug
-    /// timeline's strong fleet): each drawn by production's draw over every ship type
-    /// (multiplier 1), unlocks aside. Needs a timeline. Sets `scouts_seen`, so the Space screen shows them.
+    /// Earth builds `count` warships at once, free, at full hull, home at Earth (232, a debug
+    /// timeline's strong fleet): each drawn by production's draw over every ship type,
+    /// unlocks aside. Needs a timeline. Sets `scouts_seen`, so the Space screen shows them.
     /// Marks the game accelerated.
     Warships { count: u32 },
     /// Moves the calendar to the arrival's eve (232, a debug timeline), nothing played in

@@ -2,16 +2,17 @@
 // text, assets...), and the frame-gap recorder. Shared with item scripts (252's drive.mjs):
 // `evaluate(AUDIT)` returns `[{ kind, what }]`; `evaluate(FRAMES)` once, then read
 // `window.__qaFrames.worst` (ms) and zero it.
-import { readFileSync, readdirSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { content } from './content.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 /** The building cards' pictures (`src/assets/buildings/<id>.webp`). */
 export const artIds = readdirSync(resolve(here, '../src/assets/buildings')).filter((f) => f.endsWith('.webp')).map((f) => f.slice(0, -5));
 /** Cards with no picture drawn yet (placeholder art, not a finding): content buildings with
  * no WebP. A card whose picture exists but isn't shown still is. */
-const NO_ART = JSON.parse(readFileSync(resolve(here, '../../content/buildings.json'), 'utf-8')).map((b) => b.id).filter((id) => !artIds.includes(id));
+const NO_ART = content('buildings.json').map((b) => b.id).filter((id) => !artIds.includes(id));
 /** Each finding on screen now: `{ kind, what }`. */
 export const AUDIT = `(() => {
   const out = [];

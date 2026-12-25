@@ -45,7 +45,8 @@ pub enum AchievementCondition {
     DreamReliefInRun { at_least: Fx },
     /// Run: cargo the Mass Driver launched this run.
     DriverCargoInRun { at_least: Fx },
-    /// Run: at least `axes` ideology axes at rank `rank` or more now.
+    /// Run: at least `axes` ideology axes at rank `rank` or more on what this run gained (the
+    /// score now less the one carried in).
     IdeologyRank { rank: i64, axes: u32 },
     /// Every one of `projects` completed in its scope (a `timeline` project's, this timeline).
     ProjectsCompleted { projects: Vec<String> },

@@ -217,9 +217,6 @@ pub struct Brain {
     /// Fund's seats as the model counts them at its last look, while a rank is its goal
     /// ([`Brain::fund_seats`]).
     seats: Option<i64>,
-    /// Each land purchase's price step (the view's `land_step`: `land_cost_scaling` at the
-    /// talents' `land_cost_growth_mult`, 281), read at each look ([`Brain::settle`]'s land hold).
-    land_scale: Fx,
     left: Fx,
     dropped: Vec<String>,
     idle: Vec<String>,
@@ -334,7 +331,6 @@ impl Brain {
             income: Fx::ZERO,
             made: BTreeMap::new(),
             seats: None,
-            land_scale: Fx::ONE,
             left: Fx::ZERO,
             dropped: Vec::new(),
             idle: Vec::new(),

@@ -545,7 +545,7 @@ fn state_at(s: &Session, note: &str) -> String {
 
 /// The record replayed a day at a time: for each day a program line ran, the
 /// tick and `lines p<program>: <line> <command> <outcome>, ...`, lines in queue
-/// order (`trace --lines`).
+/// order (`trace --lines`), programs and lines numbered from 1 as `--at` numbers them.
 pub fn day_lines(rec: &hh_core::Record) -> Result<Vec<(u64, String)>, String> {
     let rules = hh_core::Rules::new(&rec.config)?;
     let mut g = rules.start(rec.seed, rec.scenario.as_ref());
@@ -569,11 +569,11 @@ pub fn day_lines(rec: &hh_core::Record) -> Result<Vec<(u64, String)>, String> {
                     let o = (*o)?;
                     let e = &g.run.programs[p].entries[i];
                     let cmd = e.command_id().map_or_else(|| e.describe(), str::to_string);
-                    Some(format!("{i} {cmd} {}", serde_json::to_value(o).expect("json").as_str().unwrap_or("?")))
+                    Some(format!("{} {cmd} {}", i + 1, serde_json::to_value(o).expect("json").as_str().unwrap_or("?")))
                 })
                 .collect();
             if !lines.is_empty() {
-                parts.push(format!("p{p}: {}", lines.join(", ")));
+                parts.push(format!("p{}: {}", p + 1, lines.join(", ")));
             }
         }
         if !parts.is_empty() {
@@ -801,9 +801,10 @@ pub fn action_label(a: &hh_core::Action) -> String {
     out
 }
 
-/// `trace --refusals` (273): one career's refused actions, counted per run by kind
+/// `trace --refusals` (273): one career's refused actions, counted per timeline and run by kind
 /// (`hh_core::action::Refusal`) and action, with the days of the first and last and apply's
-/// text for the first. A pure read: the player plays as it would untraced. `run`: only that run.
+/// text for the first. A pure read: the player plays as it would untraced. `run`: only that run
+/// of each timeline.
 fn refusals_trace(
     config: &Config,
     scenario: Option<&hh_core::Scenario>,
@@ -820,21 +821,22 @@ fn refusals_trace(
     type Tally = (u64, u64, u64, String);
     struct Refused {
         retirements: u32,
-        /// By run, kind and action label.
-        seen: BTreeMap<(u32, Refusal, String), Tally>,
-        /// The run and day the look began on: a look that retires moves both before
+        /// By timeline (0: Act 1; run numbers restart in each), run, kind and action label.
+        seen: BTreeMap<(u32, u32, Refusal, String), Tally>,
+        /// The timeline, run and day the look began on: a look that retires moves them before
         /// `acted`, and its refusals belong to the run it began in.
-        at: (u32, u64),
+        at: (u32, u32, u64),
     }
     impl crate::career::Watch for Refused {
         fn before(&mut self, p: &mut Player) {
             p.record_refusals();
-            self.at = (p.state().career.run_number, p.state().run.day);
+            let timeline = p.state().saga.timeline.as_ref().map_or(0, |t| t.number);
+            self.at = (timeline, p.state().career.run_number, p.state().run.day);
         }
         fn acted(&mut self, p: &mut Player, _agent: &dyn agents::Agent) {
-            let (run, day) = self.at;
+            let (timeline, run, day) = self.at;
             for (a, kind, text) in p.take_refusals() {
-                let t = self.seen.entry((run, kind, action_label(&a))).or_insert((0, day, day, text));
+                let t = self.seen.entry((timeline, run, kind, action_label(&a))).or_insert((0, day, day, text));
                 t.0 += 1;
                 t.2 = day;
             }
@@ -845,21 +847,21 @@ fn refusals_trace(
     }
     let mut s = Session::new(config, seed, scenario).map_err(Fail::Usage)?;
     let mut a = agents::build(agents::named(agent).1, seed).map_err(Fail::Usage)?;
-    let mut w = Refused { retirements, seen: BTreeMap::new(), at: (0, 0) };
+    let mut w = Refused { retirements, seen: BTreeMap::new(), at: (0, 0, 0) };
     crate::career::drive(&mut s, a.as_mut(), max_ticks, &mut w).map_err(Fail::Usage)?;
     let mut out = format!("{agent}, seed {seed}: refused actions per run, by kind and action\n");
     let mut totals: BTreeMap<Refusal, u64> = BTreeMap::new();
     let mut last_run = None;
-    for ((r, kind, label), (n, first, last, text)) in &w.seen {
+    for ((tl, r, kind, label), (n, first, last, text)) in &w.seen {
         if run.is_some_and(|x| x != *r) {
             continue;
         }
         *totals.entry(*kind).or_default() += n;
-        if last_run != Some(*r) {
-            last_run = Some(*r);
+        if last_run != Some((*tl, *r)) {
+            last_run = Some((*tl, *r));
             let _ = writeln!(
                 out,
-                "\n## Run {r}\n  count  days         kind                      action  (first refusal's text)"
+                "\n## Timeline {tl}, run {r}\n  count  days         kind                      action  (first refusal's text)"
             );
         }
         let _ = writeln!(out, "{n:>7}  {:<11}  {:<24}  {label}  ({text})", format!("{first}-{last}"), kind.name());

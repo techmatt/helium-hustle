@@ -1,4 +1,4 @@
-//! (438) `else if`: a chain's next branch, flat (docs/rules/programs-blocks.md, *Blocks*).
+//! (438) `else if`: a chain's next branch, flat (docs/rules/programs-blocks.md, *Else if*).
 
 use super::support::{at as entry, coloned, put, when};
 use super::{f, logic_open, outcomes, rules, set};

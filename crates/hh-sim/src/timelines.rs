@@ -540,6 +540,7 @@ impl Watch for Falls {
                 self.spent.clear();
                 self.market.clear();
                 self.programs = (0, 0);
+                self.reads.clear(g);
             }
         }
         if let Some(a) = self.achievements.as_mut() {

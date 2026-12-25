@@ -75,9 +75,8 @@ pub struct RecordHints {
 }
 
 fn record_hints(r: &Rules) -> RecordHints {
-    use super::numbers::{grouped, trimmed};
+    use super::numbers::{grouped, hundredths as two};
     let p = &r.p.timeline;
-    let two = |x: Fx| trimmed(x.round_to(Fx::ONE.mul_ratio(1, 100)));
     let percent = |x: Fx| two(x.mul_int(100));
     let half = Fx::ONE.mul_ratio(1, 2);
     let cut = |rank: i64| two(Fx::ONE / (Fx::ONE + p.record_cross_per_rank.mul_int(rank)));

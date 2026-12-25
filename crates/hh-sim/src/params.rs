@@ -16,8 +16,9 @@ use std::path::Path;
 
 use crate::{usage, Fail, BASELINE};
 
-/// The command that regenerates the docs tables, named by the test that checks them.
-pub const REGENERATE: &str = "cargo run -q --release -p hh-sim -- params --write";
+/// The command that regenerates the docs tables, named by the test that checks them: run from the
+/// repo root, on the test lanes' build.
+pub const REGENERATE: &str = "target/debug/hh-sim.exe params --write";
 
 const CLOSE: &str = "<!-- /params -->";
 
@@ -27,9 +28,7 @@ fn open(id: &str) -> String {
 
 /// An `Fx` as the configs write it: no trailing zeros (`1.5`, `100`).
 fn fx(v: &Fx) -> String {
-    let s = v.to_string();
-    let s = s.trim_end_matches('0');
-    s.strip_suffix('.').unwrap_or(s).to_string()
+    crate::effect_lines::num(*v)
 }
 
 fn value(p: &Param) -> String {

@@ -1,20 +1,13 @@
 //! (410) Inline code in `load`: `load {introspect; fund nationalists} into B`
 //! (docs/rules/programs-verbs.md, its `load {...}` row).
 
+use super::blank_lines::game;
 use super::support::{act, put, write};
-use super::{all_lines_open, outcomes, rules};
+use super::{outcomes, rules};
 use crate::modules::programs;
 use crate::program_text::{inline_lines, op_text, parse, parse_op};
-use crate::state::{Entry, GameState, Holding, LineOutcome as O, Op, Saved, Verb};
+use crate::state::{Entry, GameState, LineOutcome as O, Op, Saved, Verb};
 use crate::{Action, Rules};
-
-/// A new game with every line open, data centers and power to run three tabs.
-fn game(r: &Rules) -> GameState {
-    let mut g = all_lines_open(r);
-    g.run.buildings.insert("data_center".into(), Holding::starting(3));
-    g.run.buildings.insert("solar_panel".into(), Holding::starting(10));
-    g
-}
 
 const CODE: &str = "introspect; fund nationalists";
 

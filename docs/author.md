@@ -81,18 +81,16 @@ phase's `reserve`), else the act's capstone (below), all under the funding caps
 drain (docs/rules/README.md, steps 6 and 8), so a credits rate gets nothing on a day a
 program line spent the credits first. An act's capstone (`CAPSTONES`, 177:
 the Deep Space Telescope, until its quest completes) takes each cost at a tenth of what is on hand a day (credits at their most a day, so each day's
-income goes to it before the next look's purchases; no Fund line meanwhile), but only
-spare science and circuits while a plan phase's labs or build order are short and still
-reaching new counts (`BUILD_OUT_TAKES`, `BUILD_STALL_DAYS`; 178: the build-out first); a
-building eating a cost it is taking pauses once the capstone needs none of what it makes
+income goes to it before the next look's purchases; no Fund line meanwhile); while the
+planner's purchase is pending it takes nothing that purchase costs, and of the credits only
+the tenth; a building eating a cost it is taking pauses once the capstone needs none of what it makes
 (labs, once its science is paid, leave it their circuits, research or not); once it owes no
-credits (outside a build-out), a building eating an input its unpaid costs' makers need,
+credits, a building eating an input its unpaid costs' makers need,
 where the owned buildings would eat more of it than they make, pauses when it makes none of
 those costs, nothing those makers eat and nothing an owned power maker eats (430: Refineries
 leave the regolith to Smelters and the Fabricator);
 it takes no science while the planner's research is a `must` step; and while
-it is the one funded the run never retires as stale. Once a phase's build order is done,
-nothing else is bought while the capstone owes credits (180). A plan phase's `sustain` sets
+it is the one funded the run never retires as stale. A plan phase's `sustain` sets
 Dream as a committed player's tool too, and then it buys a Refinery when nothing makes He-3
 (`DREAM_FUEL_LOW`, 180); a phase's `retire` retires the run as soon as it can (180). It retires
 once the run has bought nothing for `stale_days` days.
@@ -122,8 +120,8 @@ never a day; the current phase is the last whose landmark is met, so a phase wit
 one's landmark never plays (a test asserts `econ_arc` has none); `quest:` and `project:` are
 career-wide, so the last such phase met opens every later run until a this-run or `run:<n>`
 landmark is met (quest, research and project ids, and what each quest opens: `hh-sim
-gates`). A plan may name an `axis` (148): the player then funds it, uses its boredom tool and
-scores its tagged buildings up, as the `commit` knob does. A phase's fields (`plan::Phase`'s
+gates`). A plan may name an `axis` (148): the player then funds it and uses its boredom tool,
+as the `commit` knob does. A phase's fields (`plan::Phase`'s
 doc comments say each), all optional (unset: the author's own rule): `labs`, `build`,
 `research` and `science` (set aside each look but under `only`: the planner picks what to
 build, research and buy science for), `bank`, `fund`, `reserve`,

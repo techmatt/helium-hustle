@@ -5,7 +5,8 @@
 
 use super::name;
 use crate::content::{
-    content, Condition, Event, ProjectReward, Requirement, ResearchEffect, TechEffect, Trigger, Unlock, Visibility,
+    content, Condition, EarthTech, Event, ProjectReward, Requirement, ResearchEffect, TechEffect, TechPart, Trigger,
+    Unlock, Visibility,
 };
 use crate::rules::Rules;
 use crate::state::GameState;
@@ -35,6 +36,18 @@ fn lower_first(s: &str) -> String {
     ch.next().map_or_else(String::new, |f| f.to_lowercase().chain(ch).collect())
 }
 
+/// The Earth Tech row that grants flag `f` (by its effects or its add-on's), and its part when a
+/// part does.
+pub(super) fn tech_granting(f: &str) -> Option<(&'static EarthTech, Option<&'static TechPart>)> {
+    let gives = |effects: &[TechEffect]| effects.iter().any(|e| matches!(e, TechEffect::Flag { flag } if flag == f));
+    content().earth_tech.iter().find_map(|t| {
+        if gives(&t.effects) || t.addon.as_ref().is_some_and(|a| gives(&a.effects)) {
+            return Some((t, None));
+        }
+        t.parts.iter().flatten().find(|p| gives(&p.effects)).map(|p| (t, Some(p)))
+    })
+}
+
 /// A flag by the content row that grants it (a project, Earth Tech row or part, research
 /// item or titled event), else its own words.
 pub fn flag(r: &Rules, f: &str) -> String {
@@ -46,14 +59,8 @@ pub fn flag(r: &Rules, f: &str) -> String {
     if let Some(p) = project {
         return p.name.clone();
     }
-    let gives = |effects: &[TechEffect]| effects.iter().any(|e| matches!(e, TechEffect::Flag { flag } if flag == f));
-    for t in &c.earth_tech {
-        if gives(&t.effects) || t.addon.as_ref().is_some_and(|a| gives(&a.effects)) {
-            return t.name.clone();
-        }
-        if let Some(p) = t.parts.iter().flatten().find(|p| gives(&p.effects)) {
-            return p.name.clone();
-        }
+    if let Some((t, part)) = tech_granting(f) {
+        return part.map_or(&t.name, |p| &p.name).clone();
     }
     let research =
         c.research.iter().find(|x| matches!(&x.effect, Some(ResearchEffect::CareerFlag { flag, .. }) if flag == f));
@@ -77,6 +84,18 @@ pub fn requirement(r: &Rules, req: &Requirement) -> String {
         Requirement::Flag { flag: f } => flag(r, f),
         Requirement::Project { project } => name(project),
     }
+}
+
+/// The event whose unlocks open `building`.
+pub(super) fn opens_building(building: &str) -> Option<&'static Event> {
+    let opens = |u: &Unlock| matches!(u, Unlock::EnableBuilding { building: x } if x == building);
+    content().events.iter().find(|e| e.unlocks.iter().any(opens))
+}
+
+/// The event whose unlocks open `project`.
+pub(super) fn opens_project(project: &str) -> Option<&'static Event> {
+    let opens = |u: &Unlock| matches!(u, Unlock::EnableProject { project: x } if x == project);
+    content().events.iter().find(|e| e.unlocks.iter().any(opens))
 }
 
 /// An event's gate: a quest's title; a one-off event's condition, or its trigger when the
@@ -120,10 +139,7 @@ pub fn condition(r: &Rules, c: &Condition) -> String {
         Condition::FlagSet { flag: f } => flag(r, f),
         Condition::Retirements { count } => counted(*count, "retirement"),
         Condition::ProjectEnabled { project } => {
-            let by = content()
-                .events
-                .iter()
-                .find(|e| e.unlocks.iter().any(|u| matches!(u, Unlock::EnableProject { project: x } if x == project)));
+            let by = opens_project(project);
             by.map_or_else(|| "an event not in the game yet".to_string(), |e| event_gate(r, e))
         }
         Condition::IdeologyRank { axis, rank } => {
@@ -226,10 +242,7 @@ pub fn building(r: &Rules, g: &GameState, b: &crate::content::Building) -> Strin
     if !crate::modules::economy::requirement_met(g, &b.requires) {
         return requirement(r, &b.requires);
     }
-    let by = content()
-        .events
-        .iter()
-        .find(|e| e.unlocks.iter().any(|u| matches!(u, Unlock::EnableBuilding { building } if *building == b.id)));
+    let by = opens_building(&b.id);
     by.map_or_else(|| requirement(r, &b.requires), |e| event_gate(r, e))
 }
 

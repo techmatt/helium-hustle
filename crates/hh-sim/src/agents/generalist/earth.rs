@@ -90,7 +90,7 @@ impl Generalist {
         // ticked always, it took half of what was sent from the table's Industry and
         // Aerospace; stopping at the first row won seeds 1-6 a timeline or two sooner, where
         // 272, with no Proving Grounds, saw seed 6 lose a wave-1 win).
-        // (`fringe`, 447: until that many of its rows; `fringe_alone`: nothing else meanwhile.)
+        // (`fringe`, 447: until that many of its rows.)
         // (`fringe_years`: and only while the next of them is near enough.)
         let short = |t: &hh_core::view::TrackView| {
             let near = fringe_reach.is_none_or(|reach| {
@@ -104,12 +104,7 @@ impl Generalist {
             near && (t.upgrades.iter().filter(|u| u.reached).count() as u32) < self.fringe.min(t.upgrades.len() as u32)
         };
         let idle = want.is_empty();
-        let fringe: Vec<&str> =
-            et.tracks.iter().filter(|t| t.locked.is_none() && !t.passive && (idle || short(t))).map(|t| t.id).collect();
-        if self.fringe_alone && !fringe.is_empty() {
-            want.clear();
-        }
-        want.extend(fringe);
+        want.extend(et.tracks.iter().filter(|t| t.locked.is_none() && !t.passive && (idle || short(t))).map(|t| t.id));
         let ticks: Vec<Action> = et
             .tracks
             .iter()

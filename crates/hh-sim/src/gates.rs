@@ -1,9 +1,8 @@
 //! `hh-sim gates`: what each quest opens, read from the content in one place.
 //! A quest gates content four ways (docs/rules/economy.md, events.md): its own
 //! unlocks (on start and on completion: buildings, nav panels, projects, flags,
-//! grants, research), a building's or command's `requires` (`quest`: active or
-//! done; `quest_completed`), research `visible_when` (`quest_completed`) and a
-//! project's `quest_active` unlock. One-off
+//! grants, research), a building's or command's `requires` (`quest_completed`),
+//! research `visible_when` (`quest_completed`) and a project's `quest_active` unlock. One-off
 //! events follow, with the research their firing reveals this run (`reveal_when`)
 //! and what the career flags they set open. docs/arc.md
 //! keeps the design's hand-written "Opens" column; this is what is built.
@@ -18,13 +17,7 @@ fn unlock(u: &Unlock) -> String {
         Unlock::EnableNavPanel { panel } => format!("panel {panel}"),
         Unlock::EnableProject { project } => format!("project {project}"),
         Unlock::SetFlag { flag } => format!("flag {flag}"),
-        Unlock::Grant { resource, amount } => {
-            let a = amount.to_string();
-            format!(
-                "grant {} {resource}",
-                if a.contains('.') { a.trim_end_matches('0').trim_end_matches('.') } else { &a }
-            )
-        }
+        Unlock::Grant { resource, amount } => format!("grant {} {resource}", crate::effect_lines::num(*amount)),
         Unlock::Modifier { key, value } => format!("modifier {key} x{value}"),
         Unlock::TalentPoints { count } => format!("talent points +{count}"),
         Unlock::BonusShip => "bonus ship".to_string(),

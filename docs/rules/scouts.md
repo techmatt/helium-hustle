@@ -88,7 +88,7 @@ multiplies the swarm's hull and every ability's strength.
 battle rows, and production and the calendar's repair go on between them
 ([arrival.md](arrival.md)). Intel's strength scales the waves' hull and fire, and its rank adds
 units. The timeline's record keeps its waves, the warships that met the arrival, intel rank,
-swarm strength and scouts (each one's outcome, `here` for those left). Arrival wave 2 carries a
+swarm strength and scouts (each one's outcome, `here` for those left). Arrival waves 1 and 2 carry a
 Scout and wave 3 a Surveyor (`configs/battle.json`).
 
 **What carries.** A retirement changes nothing here: the gap runs it day by day (Earth Tech's
@@ -156,5 +156,5 @@ None: scouts, production and targeting run on their own.
 strength, each type's build days, the start's types, the production draw's placeholder
 weights);
 `content/scenes.json`: `scouts_first`, `scouts_return`, `scouts_wave`, `scout_first_kill`; `content/nav.json`: the
-`space` tile. Fixed in code (`scouts.rs`): the `scouts_seen` flag, home at the origin, and a
-point's 64 draws (a search bound).
+`space` tile. Fixed in code (`scouts.rs`): the flags `scouts_seen`, `swarm_jammer`, `telescope_alert`
+and `yards_fed` ([production.md](production.md)), home at the origin, and a point's 64 draws (a search bound).

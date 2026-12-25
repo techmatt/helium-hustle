@@ -63,7 +63,7 @@ The panel's hovers and the right column: [programs-panels.md](programs-panels.md
   open, resources shown), kept through falls; the reading lists count a resource shown
   earlier; a line's own kind still has to be open (program logic, Conditional Logic,
   Metaprogramming), only its named thing may be from earlier; "skipped" is the
-  existing *Locked lines* pass-over (a building, command, research item or project not
-  unlocked, shown or open this run);
+  existing *Locked lines* pass-over (a building, command or research item not
+  unlocked or shown this run; 405: a `fund` line whose project isn't open waits);
   the Act N starts are the debug checkpoints, whose careers are played, so their set is the
   player's own.

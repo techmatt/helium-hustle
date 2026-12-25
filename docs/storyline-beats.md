@@ -22,7 +22,7 @@ only where a mechanic needs scaffolding. Ends when the Telescope sees the Swarm 
 | 1.6 | A voice | Reach rank 5 in any ideology. Teaches that milestone ranks (5, 10, 15, 20) each bring one thing (a project at 5, a passive at 10); the ranks between are just more scaling. | ideologies, milestones | ideology view |
 | 1.7 | Deep Space Telescope | A persistent project, Act 1's capstone. Finishing it ends the run at once (the AI retires; Act 2 starts on a fresh base) and shows something incoming, with an arrival date; almost no one believes it. | persistent projects | Act 2 |
 | 1.a | Big launch (supports 1.5) | One launch earns 3,500+ credits (placeholder). | launches | permanent: launch pads hold 20% more cargo (357) |
-| 1.b | Full cluster (supports 1.4; in the game Act 2's side quest 2.a since 288) | Research 5 items in one run (placeholder). | research | permanent: every run starts with 50 science |
+| 1.b | Full cluster (supports 1.4; in the game Act 2's side quest 2.a since 288) | Research 12 items in one run (placeholder). | research | permanent: every run starts with 50 science |
 | 1.c | Three voices (supports 1.6; in the game Act 2's side quest 2.b since 288) | Reach rank 5 in each ideology in a single timeline (it starts in timeline 2). | ideologies | permanent: ideology decays half as fast in the retirement gap |
 
 Not quests, but expected (untelegraphed beats): buying the Blueprints; building the first

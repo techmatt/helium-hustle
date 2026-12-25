@@ -90,7 +90,7 @@ pub const USAGE: &str = "usage:
                                                    --economy: stocks, rates and buildings every D days (default 50), each purchase with the player's note;
                                                    --timeline T: only timeline T's runs (0: Act 1; a run number restarts in each timeline), played past
                                                    the retirements until T ends: raise --max-ticks to reach it; --player P, --knobs K, --seed S: as timelines';
-                                                   --refusals: the player's refused actions per run, counted by kind (locked, prerequisite_earlier_run, unaffordable, ...) and action;
+                                                   --refusals: the player's refused actions per timeline (0: Act 1) and run, counted by kind (locked, prerequisite_earlier_run, unaffordable, ...) and action;
                                                    --seeds S[,S...]: trace each seed named (not a count; not with --first-seed))
   hh-sim summarize GAMES.jsonl [--milestones F]    a read's games: each run, the milestones, the career at the end
   hh-sim agents                                    the ladder's rungs
@@ -102,7 +102,7 @@ pub const USAGE: &str = "usage:
   hh-sim vs-human LOG.jsonl [--agents a,b] [--humans a,b] [--ticks N] [--json] [--threads T] [--milestones F] [--human-models F] [--include-accelerated] [--include-autoplayer] [--skilled [--agent SPEC]: the log's record beside the skilled player (or SPEC) alone, no replay]
                                                    the sim players on the log's game, beside the human
   hh-sim checkpoints make [--seed S | --find FIRST..LAST] [--dir D] [--root R]
-                                                   debug checkpoints (docs/checkpoints.md): the skilled player's (the generalist's) career on one seed, a save as each Act 1 quest starts
+                                                   debug checkpoints (docs/checkpoints.md): the skilled player's career, with grow=0, on one seed, a save as each Act 1 quest starts
                                                    and each named one (act2_start, act2_timeline4, telescope_run), written to D (default web/public/checkpoints under R, default .); --find: the first seed whose arc completes with every named one due
   hh-sim checkpoints vs ID [LOG.jsonl] [--days N] [--every D] [--project P] [--dir D] [--agent SPEC] [--dump FILE]
                                                    the skilled player from checkpoint ID, beside a play log started from it: what each paid of the project's costs, and credits earned, by day
@@ -116,7 +116,7 @@ pub const USAGE: &str = "usage:
   hh-sim strategy show [FILE] | hh-sim strategy stale | hh-sim strategy regenerate [KEY ...] [--threads T] [--cold]
                                                    the stored strategies as play advice with what the search tried; the starts searched on another rules revision;
                                                    every stored start (or KEY) searched again and written where the held-out guard lets it (the expert's, on request only; each career with its learn branch about 17 minutes on 6 threads)
-  hh-sim generalist [--seeds N] [--first-seed S] [--runs N] [--max-ticks N] [--threads T] [--tiers skilled,medium,casual,expert] [--agent SPEC]
+  hh-sim generalist [--seeds N] [--first-seed S] [--runs N] [--max-ticks N] [--threads T] [--tiers skilled,strong,medium,casual,simple,expert] [--agent SPEC]
                                                    the generalist's readouts (221): per seed, the run and day of each Act 1 main quest; per tier, the seeds with the Telescope by run 5
   hh-sim accelerate [--seed S] [--config F] [--agent SPEC] [--boost P,R,B | --no-boost] [--target milestone|quest|end|current:QUEST]
                     [--budget TICKS] [--save RECORD]   debug: a fresh career on the autopilot (docs/simulator-measuring.md, Accelerators)

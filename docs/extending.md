@@ -14,7 +14,7 @@ editing 25 to 40 files of prose.
 the day), `configs/baseline.json`, `docs/rules/README.md` (*Modules*), `docs/rules/day.md` and a
 `docs/rules/<id>.md` page whose `<!-- params:<id> -->` block
 `hh-sim params --write` fills; a new event condition (quests and project unlocks share
-them), `content.rs` (`Condition`), `content/check.rs` (`condition_ok`), `modules/events.rs` (`holds`, `progress`, `kind`),
+them), `content/events.rs` (`Condition`), `content/check.rs` (`condition_ok`), `modules/events.rs` (`holds`, `progress`, `kind`),
 `view/projects.rs` (`condition_text`) and `hh-sim`'s `agents/planner/under/goal.rs`.
 
 **A new content file** is a top-level array, one row per line (`parse`; `python
@@ -75,7 +75,7 @@ gets a row in `modifiers::DISPLAY_NAMES`. **A new `Visibility` kind** is evaluat
 `hh-sim`'s `roles::input_bridges` (`agents/roles.rs`, derived from content; its test lists
 them, e.g. the Fusion Plant's energy).
 
-**A new content field** goes on its row struct in `content.rs` (checks in `content/check.rs`).
+**A new content field** goes on its row struct in `content.rs` or its kind's file in `content/` (checks in `content/check.rs`).
 An optional one is an `Option` with `#[serde(default, skip_serializing_if = "Option::is_none")]`
 (as a command's `ideology`): rows without it omit the key, no `null` on every row. A config key has no such
 default (CLAUDE.md: a missing key is a load error).
@@ -85,21 +85,21 @@ default (CLAUDE.md: a missing key is a load error).
 the value is a rule and not a number to print.
 
 **A new program reading** touches `state::Reading` (`describe`, and `researched` for a
-research-gated one), `modules/programs.rs` (`check_line`; `locked` for a gated one) and
-`programs/interpreter.rs` (`reading`), `program_text.rs` (its text both ways), `view/programs.rs` (`readings`, the editor's
+research-gated one), `programs/checks.rs` (`check_line`; `locked` for a gated one) and
+`programs/interpreter.rs` (`reading`), `program_text.rs` and `program_text/write.rs` (its text both ways), `view/programs.rs` (`readings`, the editor's
 list), the web
 `Reading` type (`engine.ts`) and `readingLabel` (`ui/ProgramLogic.tsx`), and
 `docs/rules/programs-readings.md`; `npm run check` is the only check on the web two.
 
 **A new program line kind** (as `else`). Many `match`es on `Op` end in a wildcard arm, so
 the compiler names only some of the sites: start from `git grep "Op::Else"` (blocks) or the
-kind nearest the new one. It touches `state::Op` (`describe`, `uses`, and `things` for one whose target may be a variable),
-`modules/programs.rs` (`check_line`, `locked`, `feature_locked`; `Block` and `settle` if it opens or joins a block, `Block::place_error` if it stands only in one),
+kind nearest the new one. It touches `state::Op` (`describe`, `uses`, `opens_block`, `is_free_control`, and `things` for one whose target may be a variable),
+`programs/checks.rs` (`check_line`, `names_exist`, `locked`, `feature_locked`; `Block` and `settle` if it opens or joins a block, `Block::place_error` if it stands only in one),
 `programs/interpreter.rs` (`pass_free` for a free line, `run_line` for one that costs a day), `programs/blocks.rs` (`jump_loop` for
 one that moves the pointer, 463, `check_block` for one that is checked, `pass_done`; the pointer keeps no record of how it
 reached a line, so one that must know saves it, as `Program.else_if` does),
-`program_text.rs` (`op_text`, `parse_op`, `parse_plain`, `unmark`, and the highlighter's and inline
-loads' matches), `program_text/instructions.rs` (the All instructions rows), `view/programs.rs`
+`program_text.rs` (`read_line`, `parse_plain`, and the inline loads' matches), `program_text/write.rs` (`op_text`),
+`program_text/names.rs` (`unmark`), `program_highlight.rs` (`CONTROL` or `VERBS`), `program_text/instructions.rs` (the All instructions rows), `view/programs.rs`
 (`condition_view` for one with a condition), the web `Op` (`engine.ts`), `ui/ProgramLogic.tsx`
 (`lineText`, `LogicBody`), `ui/ProgramLines.tsx`'s row (both the right column and
 the Programs view's Blocks mode; `NEVER_FAIL` for one that can't fail), `ui/programEdit.ts` (the block
@@ -122,8 +122,8 @@ the handsoff agent's `load` (`agents/handsoff.rs`).
 module of its own with its params (as `speculators.rs` and `atlas.rs`), its state on `Run` (as the
 speculators' `waves`) or `Career` (as ATLAS's `atlas`), its `countdown` reading
 (`programs/interpreter.rs`),
-`view/adversaries.rs`, the web's `ui/adversaries.tsx`, `ui/Right.tsx` (its activity kinds,
-below), `ui/icons.tsx` (`ADVERSARY_COLORS`), its
+`view/adversaries.rs`, the web's `ui/adversaries.tsx` (its card's body in a file of its own, as
+`SpeculatorsCard.tsx` and `AtlasCard.tsx`), `ui/Right.tsx` (its activity kinds, below), `ui/icons.tsx` (`ADVERSARY_COLORS`), its
 `--adv-<id>` colors in `style.css` with an `adv-<id>` row in `web/scripts/contrast.mjs`, its
 `content/panels.json` rows (a `term_help` for each labeled term), a page under `docs/rules/` and
 `docs/rulings/adversaries.md`. **A new activity kind** (`GameState::activity`) gets its
@@ -139,6 +139,6 @@ his Strength's `term_help` row) and Threat Forecasting's description; `web/scrip
 step, which reads his card and Recent Activity lines as text.
 
 **A new comparison** touches `state::Cmp` (`symbol`), `program_text.rs` (`clause`'s
-`cmp_of`), `programs/interpreter.rs` (`clause_holds`), the comparison loop in `crates/hh-core/src/tests/logic.rs`,
+`cmp_of`), `Cmp::test`, the comparison loop in `crates/hh-core/src/tests/logic.rs`,
 the web `Cmp` (`engine.ts`) and `CMPS` (`ui/ProgramLogic.tsx`), the form line in
 `agents/loadout.rs`'s doc, and `docs/rules/programs-readings.md`.

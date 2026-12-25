@@ -89,7 +89,7 @@ doesn't have, or a name not in the content: `programs::names_exist`), or one tha
 where it is (463), is kept as an `unparsed` line of its words, so its program loads whole; the
 lines in its block, and an `else` or `else if` left without its `if`, are kept as text with it,
 their indent in their words, so no body runs without its condition (`programs::settle`). It may be
-longer than `line_text_max`. The lines of an action (`set_program`, `edit_program`) get none of
+longer than `line_text_max`, and a load keeps it whole. The lines of an action (`set_program`, `edit_program`) get none of
 this: one that doesn't read refuses the action.
 
 **Readings** ([programs-readings.md](programs-readings.md)), written: a resource's name (`20%`

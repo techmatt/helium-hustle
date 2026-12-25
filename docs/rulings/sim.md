@@ -14,10 +14,8 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   Full Load, the Telescope paid from every surplus from Friends in High Places on; no
   retire phase and no `run:` phases. *Defaults (180):* a phase's
   `sustain` means Dream for a committed player too, who then buys a Refinery when nothing
-  makes He-3; once a phase's build order is done, nothing else is bought while the capstone
-  owes credits; (the oracle is removed, 199). While a phase's build order is short and still progressing, an act
-  capstone takes only spare science and circuits, and a building eating a cost it is taking
-  pauses once the capstone needs none of what it makes (*defaults, 178*). *Arc plans (Matt,
+  makes He-3 (the oracle is removed, 199). A building eating a cost an act capstone is taking
+  pauses once the capstone needs none of what it makes (*default, 178*). *Arc plans (Matt,
   2026-11-30; 183 to 186; removed, 199):* the skilled axis players ran searched integer
   vectors for the whole arc, farmed on remote workers; 185 re-sized the Telescope from them.
   *Since 221* the skilled tier is the generalist ([sim-players.md](sim-players.md)); the

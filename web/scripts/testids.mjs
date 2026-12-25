@@ -29,6 +29,9 @@ const files = (dir) =>
 /** The page's ids: exact names, and templates as anchored regexes. */
 const exact = new Set();
 const templates = [];
+/** The `testid="x"` props' values, and the templates that start with that prop (`${testid}-count`). */
+const props = new Set();
+const onProp = [];
 /** `${...}` holes become `.+`; the rest is matched literally. */
 const templateRe = (t) => new RegExp(`^${t.split(/\$\{[^}]*\}/).map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.+')}$`);
 for (const f of files(resolve(here, '../src'))) {
@@ -37,20 +40,23 @@ for (const f of files(resolve(here, '../src'))) {
   const ID = String.raw`(?:data-testid|(?<![-\w])[a-z]+Testid)`;
   for (const m of src.matchAll(new RegExp(`${ID}="([^"]+)"`, 'g'))) exact.add(m[1]);
   // A template with no fixed text (`${testid}${i}`) says nothing: its props are read below.
-  for (const m of src.matchAll(new RegExp(`${ID}=\\{\`([^\`]+)\`\\}`, 'g'))) if (m[1].replace(/\$\{[^}]*\}/g, '')) templates.push(templateRe(m[1]));
+  for (const m of src.matchAll(new RegExp(`${ID}=\\{\`([^\`]+)\`\\}`, 'g'))) if (m[1].replace(/\$\{[^}]*\}/g, '')) (m[1].startsWith('${testid}') ? onProp.push(m[1]) : templates.push(templateRe(m[1])));
   for (const m of src.matchAll(new RegExp(`${ID}=\\{([^\`}][^}]*)\\}`, 'g'))) for (const s of m[1].matchAll(/'([^']+)'|"([^"]+)"/g)) exact.add(s[1] ?? s[2]);
   for (const m of src.matchAll(/(?<![-\w])testid="([^"]+)"/g)) {
     exact.add(m[1]);
+    props.add(m[1]);
     templates.push(templateRe(`${m[1]}\${i}`));
   }
 }
+for (const t of onProp) for (const p of props) t.indexOf('${', 1) < 0 ? exact.add(t.replace('${testid}', p)) : templates.push(templateRe(t.replace('${testid}', p)));
 const pageHas = (id) => exact.has(id) || templates.some((r) => r.test(id));
 /** A fixed start some page id can begin with. */
 const pageStarts = (start) =>
   [...exact].some((id) => id.startsWith(start)) ||
   templates.some((r) => {
     const fixed = r.source.slice(1).split('.+')[0].replace(/\\(.)/g, '$1');
-    return fixed.startsWith(start) || start.startsWith(fixed);
+    // A template that starts with a hole (`${testid}-count`) could begin with anything: no evidence.
+    return fixed !== '' && (fixed.startsWith(start) || start.startsWith(fixed));
   });
 
 const stale = [];

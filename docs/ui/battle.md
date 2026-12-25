@@ -120,7 +120,7 @@ the **Surveyor** (hull 800, speed 180, bigger, orange, a second ring). Waves 1 a
   (`fleet::yard_day`, [rules/production.md](../rules/production.md)): each type takes
   its own `warships.build_days` (255), drawing its cost over that a day; a keel is laid while the unspent
   points cover the next ship's day's draw. More industry, more ships at once; no yard count.
-- **Ships**: each drawn by production's draw (every multiplier 1 here), from `seed`'s
+- **Ships**: each drawn by production's draw, from `seed`'s
   `warships` stream; each joins the day it is paid in full. Ships are listed as they join, so
   a day's fleet is a prefix of the next day's: no ship's place, id or slot moves.
 - **Closed form**: `N(D) ≈ I · (D − t) / c̄` ships by day `D`, `t` the build time and `c̄`

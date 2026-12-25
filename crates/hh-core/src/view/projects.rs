@@ -291,8 +291,8 @@ fn reward_text_of(p: &Project, times: u32) -> Vec<String> {
                 format!("Every run starts with {} more", super::effects::listed(&list))
             }
             ProjectReward::ResearchDiscount { mult, category } => match category {
-                Some(cat) => format!("{cat} research bought in an earlier run costs ×{}", two_places(*mult)),
-                None => format!("Research bought in an earlier run costs ×{}", two_places(*mult)),
+                Some(cat) => format!("{cat} research bought earlier this timeline costs ×{}", two_places(*mult)),
+                None => format!("Research bought earlier this timeline costs ×{}", two_places(*mult)),
             },
             ProjectReward::ProducePerDay { resource, amount } => {
                 format!("+{} {} a day", two_places(all(*amount)), name(resource))
@@ -328,12 +328,7 @@ pub(super) fn condition_text(r: &Rules, c: &Condition) -> String {
             )
         }
         Condition::ProjectEnabled { project } => {
-            let by = content().events.iter().find(|e| {
-                e.unlocks
-                    .iter()
-                    .any(|u| matches!(u, crate::content::Unlock::EnableProject { project: x } if x == project))
-            });
-            match by {
+            match super::requires::opens_project(project) {
                 Some(e) if !e.title.is_empty() => format!("Opened by {}", e.title),
                 // A silent event has no title: what makes it fire (428: "1 retirement").
                 Some(e) => format!("Requires {}", super::requires::event_gate(r, e)),

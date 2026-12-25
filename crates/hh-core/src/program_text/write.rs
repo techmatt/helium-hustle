@@ -1,0 +1,241 @@
+//! A program's lines written as text, in the one canonical form (docs/rules/programs-text.md).
+//! Split from `program_text.rs` (494), which reads them.
+
+use super::*;
+
+/// A program's lines as text, one a line, each under its blank lines (492: `Entry::gap`),
+/// ending with a newline when not empty.
+pub fn to_text(entries: &[Entry]) -> String {
+    let line = |e: &Entry| {
+        let (blanks, indent) = ("\n".repeat(e.gap as usize), "  ".repeat(e.depth as usize));
+        format!("{blanks}{indent}{}\n", entry_text(e))
+    };
+    entries.iter().map(line).collect()
+}
+
+/// (487) `words` are one variable's mark, which stands as the id of the thing it names.
+pub(super) fn mark_word(words: &str) -> Option<String> {
+    let w = words.trim();
+    w.parse::<u32>().is_ok_and(|n| n >= MARK).then(|| w.to_string())
+}
+
+/// A marked number's variable: `Some(k)` for `MARK + k` within `names`.
+pub(super) fn marked(n: u32, names: &[String]) -> Option<String> {
+    n.checked_sub(MARK).and_then(|k| names.get(k as usize)).cloned()
+}
+
+/// (328) One line's text, without its indent: the instruction's, a variable standing in its
+/// number written by name.
+pub fn entry_text(e: &Entry) -> String {
+    let Some(v) = &e.var else {
+        return op_text(&e.op);
+    };
+    let mut op = e.op.clone();
+    match &mut op {
+        // `BATCH x sell cloud compute`: the name, a spaced `x`, the command.
+        Op::Command { command, target, up_to_rank, .. } => {
+            return format!("{v} x {}{}", command_name(command, target.as_deref()), rank_text(*up_to_rank))
+        }
+        Op::Build { up_to: Some(n), .. } | Op::BuyLand { up_to: Some(n) } => *n = MARK,
+        Op::Act { amount: Some(Amount::N(n)), .. } => *n = MARK,
+        // `X = X + STEP`: the line's number is the step.
+        Op::Set { var: x, value: SetValue::Add(_) } => return format!("{x} = {x} + {v}"),
+        Op::Set { var: x, value: SetValue::Sub(_) } => return format!("{x} = {x} - {v}"),
+        _ => return op_text(&e.op),
+    }
+    op_text(&op).replace(&MARK.to_string(), v)
+}
+
+/// A content row's name as text: its display name, lowercase; (487) a variable's as it is.
+pub(super) fn name_of(id: &str) -> String {
+    if programs::variables::is_name(id) {
+        return id.to_string();
+    }
+    let c = content();
+    let name = c
+        .commands
+        .iter()
+        .map(|x| (&x.id, &x.name))
+        .chain(c.buildings.iter().map(|x| (&x.id, &x.name)))
+        .chain(c.resources.iter().map(|x| (&x.id, &x.name)))
+        .chain(c.research.iter().map(|x| (&x.id, &x.name)))
+        .chain(c.projects.iter().map(|x| (&x.id, &x.name)))
+        .chain(c.earth_tech_tracks.iter().map(|x| (&x.id, &x.name)))
+        .chain(parts())
+        .find(|(i, _)| i.as_str() == id)
+        .map_or(id, |(_, n)| n.as_str());
+    name.to_lowercase()
+}
+
+/// A number as written: no trailing zeros ("20", "0.5", "-3").
+pub(super) fn number(v: Fx) -> String {
+    let s = v.to_string();
+    let s = s.trim_end_matches('0').trim_end_matches('.');
+    if s.is_empty() || s == "-" {
+        "0".to_string()
+    } else {
+        s.to_string()
+    }
+}
+
+fn amount_text(a: Amount) -> String {
+    match a {
+        Amount::N(n) => n.to_string(),
+        Amount::All => "all".to_string(),
+    }
+}
+
+pub(crate) fn reading_text(r: &Reading) -> String {
+    match r {
+        Reading::Amount { resource } | Reading::Percent { resource } => name_of(resource),
+        Reading::FreeProcessors => "free processors".to_string(),
+        Reading::FreeLand => "free land".to_string(),
+        Reading::IdlePads => "idle pads".to_string(),
+        Reading::ReturningPads => "returning pads".to_string(),
+        Reading::PerDay { resource } => format!("{} per day", name_of(resource)),
+        Reading::Owned { building } => format!("{} owned", name_of(building)),
+        Reading::RunDay => "run day".to_string(),
+        Reading::RunNumber => "run number".to_string(),
+        Reading::Timeline => "timeline".to_string(),
+        Reading::Year => "year".to_string(),
+        Reading::YearsToArrival => "years to the arrival".to_string(),
+        Reading::AlertLevel => "alert level".to_string(),
+        Reading::IdeologyRank { axis } => format!("{axis} rank"),
+        Reading::TechLevel { track } => format!("{} tech level", name_of(track)),
+        Reading::Demand { good } => format!("{} demand", name_of(good)),
+        Reading::Speculators { good } => format!("{} speculators", name_of(good)),
+        Reading::Countdown { adversary } => format!("{adversary} countdown"),
+        Reading::AtlasAsk => "atlas ask".to_string(),
+        Reading::AtlasNext { action } => format!("atlas next {}", action.replace('_', " ")),
+        Reading::WaveTarget { good } => format!("wave target {}", name_of(good)),
+        Reading::Researched { research } => format!("{} researched", name_of(research)),
+        Reading::Complete { project } => format!("{} complete", name_of(project)),
+        Reading::Completed { project } => format!("{} completed", name_of(project)),
+        Reading::Variable { name } => name.clone(),
+    }
+}
+
+fn clause_text(c: &Clause) -> String {
+    if let Some(text) = c.yes_no_text(reading_text(&c.reading)) {
+        return text;
+    }
+    let pct = if matches!(c.reading, Reading::Percent { .. } | Reading::AlertLevel | Reading::Demand { .. }) {
+        "%"
+    } else {
+        ""
+    };
+    let m =
+        c.modulo_var.clone().or_else(|| c.modulo.map(|m| m.to_string())).map(|m| format!(" % {m}")).unwrap_or_default();
+    let name = c.name.as_deref().map(name_of);
+    let v = name.or_else(|| c.var.clone()).unwrap_or_else(|| number(c.value));
+    format!("{}{m} {} {v}{pct}", reading_text(&c.reading), c.cmp.symbol())
+}
+
+/// (328) An `X = value` line's right side.
+fn set_text(var: &str, value: &SetValue) -> String {
+    match value {
+        SetValue::Number(v) => number(*v),
+        SetValue::Reading(r @ Reading::Percent { .. }) => format!("{}%", reading_text(r)),
+        SetValue::Reading(r) => reading_text(r),
+        SetValue::Add(v) => format!("{var} + {}", number(*v)),
+        SetValue::Sub(v) => format!("{var} - {}", number(*v)),
+        SetValue::Name(id) => name_of(id),
+    }
+}
+
+/// A condition as text: `credits < 3000`, one `and` / `or` at most.
+fn condition_text(when: &Condition) -> String {
+    match &when.rest {
+        None => clause_text(&when.first),
+        Some(j) => {
+            let join = if j.join == Join::And { "and" } else { "or" };
+            format!("{} {join} {}", clause_text(&when.first), clause_text(&j.clause))
+        }
+    }
+}
+
+/// (431) A Fund line's ` up to rank K`, empty for a line with none.
+fn rank_text(up_to_rank: Option<i32>) -> String {
+    up_to_rank.map(|k| format!(" up to rank {k}")).unwrap_or_default()
+}
+
+/// One line's text, without its indent.
+pub fn op_text(op: &Op) -> String {
+    match op {
+        Op::Command { command, target, count: 1, up_to_rank } => {
+            format!("{}{}", command_name(command, target.as_deref()), rank_text(*up_to_rank))
+        }
+        Op::Command { command, target, count, up_to_rank } => {
+            format!("{count}x {}{}", command_name(command, target.as_deref()), rank_text(*up_to_rank))
+        }
+        Op::Build { building, up_to: None } => format!("build {}", name_of(building)),
+        Op::Build { building, up_to: Some(n) } => format!("build {} up to {n}", name_of(building)),
+        Op::BuyLand { up_to: None } => "buy land".to_string(),
+        Op::BuyLand { up_to: Some(n) } => format!("buy land up to {n}"),
+        Op::Else {} => "else:".to_string(),
+        Op::Continue {} => "continue".to_string(),
+        Op::Break {} => "break".to_string(),
+        Op::Breakpoint {} => "breakpoint".to_string(),
+        Op::If { when } => format!("if {}:", condition_text(when)),
+        Op::ElseIf { when } => format!("else if {}:", condition_text(when)),
+        Op::While { when } => format!("while {}:", condition_text(when)),
+        Op::UntilDone {} => "until done:".to_string(),
+        Op::Act { verb, target, resource, tab, amount, up_to } => {
+            let t = || target.as_deref().map_or("all".to_string(), name_of);
+            let n = || amount.map(|a| format!(" {}", amount_text(a))).unwrap_or_default();
+            // 442: `this` as written, never a letter.
+            let p = || tab.unwrap_or(Tab::At(0)).text();
+            match verb {
+                Verb::SetPads => format!("set pads {} up to{}", t(), n()),
+                Verb::Run => format!("run {}{}", t(), n()),
+                Verb::SetMassDriver => format!("set mass driver {}", t()),
+                // 420: each track's name, a comma between.
+                Verb::Focus => format!(
+                    "focus {}",
+                    target.as_deref().map_or(String::new(), |t| {
+                        crate::modules::earth_tech::focus_tracks(t).map(name_of).collect::<Vec<_>>().join(", ")
+                    })
+                ),
+                Verb::Pick => format!("pick {}", t()),
+                Verb::SendScience => format!("send science {}%", amount.map_or(String::new(), amount_text)),
+                Verb::LoadTalents => format!("load talents \"{}\"", target.as_deref().unwrap_or("")),
+                Verb::Research => format!("research {}", t()),
+                // 359: a saved program's name quoted, as it is (names keep their case).
+                // 360: the tab by its letter alone.
+                Verb::LoadProgram => format!("load \"{}\" into {}", target.as_deref().unwrap_or(""), p()),
+                // 410: the inline lines as stored, `; ` between.
+                Verb::LoadInline => format!("load {{{}}} into {}", target.as_deref().unwrap_or(""), p()),
+                Verb::AssignProcessors => format!("assign processors {}{}", p(), n()),
+                Verb::Retire => "retire".to_string(),
+                // 405: the most a day is `max`.
+                Verb::Fund => {
+                    let up_to = up_to.as_ref().map(|k| format!(" up to {}", k.text())).unwrap_or_default();
+                    // 470: the one cost it sets, by its shown name.
+                    let one = resource.as_ref().map(|x| format!(" {}", name_of(x))).unwrap_or_default();
+                    match amount {
+                        Some(Amount::All) => format!("fund {}{one} max{up_to}", t()),
+                        _ => format!("fund {}{one}{}{up_to}", t(), n()),
+                    }
+                }
+                Verb::PayAtlas => match amount {
+                    Some(a) => format!("pay atlas {}%", amount_text(*a)),
+                    None => "pay atlas".to_string(),
+                },
+                Verb::SetGameSpeed => match amount {
+                    Some(Amount::N(0)) => "set speed pause".to_string(),
+                    Some(a) => format!("set speed {}x", amount_text(*a)),
+                    None => "set speed".to_string(),
+                },
+            }
+        }
+        Op::Set { var, value } => format!("{var} = {}", set_text(var, value)),
+        Op::Note { text } => {
+            if text.is_empty() {
+                "#".to_string()
+            } else {
+                format!("# {text}")
+            }
+        }
+        Op::Unparsed { text } => text.clone(),
+    }
+}

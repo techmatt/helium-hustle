@@ -131,8 +131,8 @@ takes.
 Found by the oracle, a rollout player since removed (rev 3, [011's findings](../experiments/results/011_oracle_planner/README.md#findings-for-the-balance-work));
 a balance item starts here:
 
-- **Energy is the late wall.** Every source but Solar Panel sits behind a global project
-  or a rank-5 project, and Solar Panel's titanium price soon passes the titanium cap. With
+- **Energy is the late wall.** Every source but Solar Panel opens in Act 2, by an Earth Tech
+  row (Fuel Cell Array, Fusion Plant) or a global project (the Microwave Receiver), and Solar Panel's titanium price soon passes the titanium cap. With
   energy at 0, income topped out short of M6's rate. Programs, Dream and Promote all draw on
   it.
 - **Demand stopped binding under Promote.** One processor promoting what ships held He-3 and

@@ -17,6 +17,11 @@ pub(crate) fn trimmed(x: Fx) -> String {
     s.trim_end_matches('0').trim_end_matches('.').to_string()
 }
 
+/// `x` rounded to at most two decimals ("1.5", "0.33").
+pub(crate) fn hundredths(x: Fx) -> String {
+    trimmed(x.round_to(Fx::ONE.mul_ratio(1, 100)))
+}
+
 /// A whole number with thousands separators, "1,106" (a label's count).
 pub(crate) fn grouped(n: i64) -> String {
     let digits = n.unsigned_abs().to_string();

@@ -247,17 +247,17 @@ def keys(dump):
 
 # The content types' effect and gate enums, and where content names their variants (`type`).
 ENUMS = {
-    "ProjectReward": ("content.rs", "projects.json", ["rewards"]),
+    "ProjectReward": ("content/projects.rs", "projects.json", ["rewards"]),
     "ResearchEffect": ("content.rs", "research.json", ["effect", "effects"]),
     "BuildingEffect": ("content.rs", "buildings.json", ["effects"]),
     "CommandEffect": ("content.rs", "commands.json", ["effect"]),
-    "Unlock": ("content.rs", "events.json", ["unlocks", "on_complete"]),
+    "Unlock": ("content/events.rs", "events.json", ["unlocks", "on_complete"]),
     "TechEffect": ("content/earth_tech.rs", "earth_tech.json", ["effects"]),
     "TechWhen": ("content/earth_tech.rs", "earth_tech.json", ["when", "all"]),
     "AchievementReward": ("content/achievements.rs", "achievement_rows.json", ["reward"]),
     "WaveReward": ("content/achievements.rs", "wave_achievements.json", ["reward"]),
-    "Condition": ("content.rs", {"events.json": ["condition", "all"], "projects.json": ["unlock", "all"]}),
-    "Trigger": ("content.rs", "events.json", ["trigger"]),
+    "Condition": ("content/events.rs", {"events.json": ["condition", "all"], "projects.json": ["unlock", "all"]}),
+    "Trigger": ("content/events.rs", "events.json", ["trigger"]),
     "Requirement": ("content.rs", {"buildings.json": ["requires"], "commands.json": ["requires"]}),
     "Visibility": ("content.rs", {"research.json": ["visible_when", "reveal_when", "all", "any"],
                                   "achievement_rows.json": ["reveal", "all", "any"]}),

@@ -14,7 +14,7 @@
     "deploy": "node ../scripts/deploy_pages.mjs",
     "e2e": "node scripts/e2e.mjs",
     "qa": "node scripts/qa.mjs",
-    "unit": "node scripts/unit.mjs && node scripts/contrast.mjs && node scripts/css.mjs && node scripts/testids.mjs",
+    "unit": "node scripts/unit.mjs && node scripts/contrast.mjs && node scripts/css.mjs && node scripts/testids.mjs && node scripts/names.mjs",
     "test": "npm run check && npm run unit"
   },
   "devDependencies": {

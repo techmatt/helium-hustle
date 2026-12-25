@@ -63,7 +63,8 @@ building makes (Fuel Cell) reaches programs the next day, through the stock. Eac
    research `building_output_add` naming it and the talents' `talent_rates`, [buildings.md](buildings.md), *Rates a talent changes*; then × any `building_scale`, [research.md](research.md)), where the output factor is
    the overclock factor for its `category` (commands.md) times each of its
    `output_modifiers` and of its resource's (for regolith, also 1 less ATLAS's Lunar fracking:
-   [atlas.md](atlas.md), *Effects*). Its upkeep is `upkeep × active × building_upkeep_mult`
+   [atlas.md](atlas.md), *Effects*). Its upkeep is `upkeep × active × building_upkeep_mult`,
+   Energy's also × `building_energy_upkeep_mult`
    (`upkeep` less the talents' cut, never below 0, × any `building_scale` naming it).
 2. A type whose every product is at or over its cap is marked `output_capped` for the day; it
    still pays and produces.

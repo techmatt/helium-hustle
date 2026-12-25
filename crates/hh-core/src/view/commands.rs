@@ -161,7 +161,7 @@ fn command_description(
     cmd: &'static crate::content::Command,
     skip: bool,
 ) -> Cow<'static, str> {
-    let two = |x: Fx| super::numbers::trimmed(x.round_to(Fx::ONE.mul_ratio(1, 100)));
+    use super::numbers::hundredths as two;
     match &cmd.effect {
         Some(CommandEffect::Fund { axis }) if !skip => {
             let taken: Vec<(String, String)> = crate::content::AXES

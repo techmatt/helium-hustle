@@ -45,7 +45,7 @@ const BUYERS: i64 = 3;
 /// moves its demand level.
 #[derive(Debug, Clone, Default)]
 pub(super) struct Markets {
-    /// Credits a unit at a demand of 1, the crowd's cut now taken off.
+    /// Credits a unit at a demand level of 1, less the cut the speculators on it take now.
     pub price: BTreeMap<String, Fx>,
     pub rest: Fx,
     pub drift: Fx,
@@ -188,14 +188,14 @@ impl Generalist {
         self.markets.fuel.mul_int(pads) + burnt.mul_int(self.gap.max(1) as i64 + 5)
     }
 
-    /// Credits on hand past the target's and the launches' propellant.
-    pub(super) fn idle_credits(&self, v: &View) -> Fx {
-        amount(v, "credits") - held_credits(v, self.target.as_deref()) - self.fuel_due(v)
+    /// Credits on hand past `target`'s and the launches' propellant.
+    pub(super) fn idle_credits(&self, v: &View, target: Option<&str>) -> Fx {
+        amount(v, "credits") - held_credits(v, target) - self.fuel_due(v)
     }
 
     /// Credits pile up (with the growth rule): slower purchases and every project are paid for.
     pub(super) fn rich(&self, v: &View) -> bool {
-        self.grows(v) && self.idle_credits(v) > Fx::from_int(RICH)
+        self.grows(v) && self.idle_credits(v, self.target.as_deref()) > Fx::from_int(RICH)
     }
 
     /// The days a purchase past the growing may take to pay back.
@@ -282,11 +282,7 @@ impl Generalist {
                     && !cases::never(b.id)
                     && reachable(v, b)
                     && b.produces.get("energy").is_some_and(|e| *e > Fx::ZERO)
-                    && b.upkeep.keys().all(|r| {
-                        r == "energy"
-                            || owns_maker(v, r)
-                            || (!roles::buy(r).is_empty() && command_unlocked(v, roles::buy(r)))
-                    })
+                    && b.upkeep.keys().all(|r| r == "energy" || owns_maker(v, r) || buyable(v, r))
             })
             .min_by_key(|b| per_unit(v, b, "energy"));
         // What a unit of its energy costs to run, its input bought.

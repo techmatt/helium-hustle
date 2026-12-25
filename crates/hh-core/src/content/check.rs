@@ -83,10 +83,32 @@ impl Content {
                 errors.push(what);
             }
         };
+        self.check_buildings(&mut need);
+        self.check_commands(&mut need);
+        self.check_research(&mut need);
+        self.check_events(&mut need);
+        self.check_projects(&mut need);
+        self.check_achievements(&mut need);
+        self.check_flags(&mut need);
+        self.check_nav(&mut need);
+        self.check_acts(&mut need);
+        self.check_engine_ids(&mut need);
+        self.check_earth_tech(&mut need);
+        self.check_scenes(&mut need);
+        self.check_cortex(&mut need);
+        for r in [crate::modules::earth_tech::EARTH_TECH_POINTS, crate::modules::timeline::TACHYON] {
+            need(self.resource(r).is_some(), format!("engine resource {r:?} missing from content"));
+        }
+        if errors.is_empty() {
+            Ok(())
+        } else {
+            Err(format!("content: {}", errors.join("; ")))
+        }
+    }
+
+    /// Resources and buildings.
+    fn check_buildings(&self, need: &mut impl FnMut(bool, String)) {
         let res = |r: &str| self.resource(r).is_some();
-        let bld = |b: &str| self.building(b).is_some();
-        let quest = |q: &str| self.event(q).is_some_and(|e| e.is_chain());
-        let research = |r: &str| self.research_item(r).is_some();
         let modifier = |k: &str| MODIFIER_KEYS.contains(&k);
         let axis = |a: &str| AXES.contains(&a);
         let req = |r: &Requirement| r.ids_ok(self);
@@ -124,6 +146,14 @@ impl Content {
                 }
             }
         }
+    }
+
+    /// Commands and their groups.
+    fn check_commands(&self, need: &mut impl FnMut(bool, String)) {
+        let res = |r: &str| self.resource(r).is_some();
+        let modifier = |k: &str| MODIFIER_KEYS.contains(&k);
+        let axis = |a: &str| AXES.contains(&a);
+        let req = |r: &Requirement| r.ids_ok(self);
         for c in &self.commands {
             let w = format!("command {:?}", c.id);
             need(c.ideology.as_deref().is_none_or(axis), format!("{w}: unknown ideology"));
@@ -179,6 +209,14 @@ impl Content {
             let rows = self.commands.iter().filter(|x| x.group.as_deref() == Some(g.id.as_str())).count();
             need(rows > 0, format!("command group {:?} has no row", g.id));
         }
+    }
+
+    /// Research.
+    fn check_research(&self, need: &mut impl FnMut(bool, String)) {
+        let res = |r: &str| self.resource(r).is_some();
+        let research = |r: &str| self.research_item(r).is_some();
+        let modifier = |k: &str| MODIFIER_KEYS.contains(&k);
+        let axis = |a: &str| AXES.contains(&a);
         for r in &self.research {
             let w = format!("research {:?}", r.id);
             need(r.requires.as_deref().is_none_or(research), format!("{w}: bad requires"));
@@ -231,6 +269,12 @@ impl Content {
                 }
             }
         }
+    }
+
+    /// Quests and events.
+    fn check_events(&self, need: &mut impl FnMut(bool, String)) {
+        let res = |r: &str| self.resource(r).is_some();
+        let quest = |q: &str| self.event(q).is_some_and(|e| e.is_chain());
         for e in &self.events {
             let w = format!("event {:?}", e.id);
             match &e.trigger {
@@ -311,6 +355,13 @@ impl Content {
                 need(e.is_chain() && !goods.is_empty() && goods.iter().all(|g| res(g)), format!("{w}: bad pad_goods"));
             }
         }
+    }
+
+    /// Projects.
+    fn check_projects(&self, need: &mut impl FnMut(bool, String)) {
+        let res = |r: &str| self.resource(r).is_some();
+        let bld = |b: &str| self.building(b).is_some();
+        let modifier = |k: &str| MODIFIER_KEYS.contains(&k);
         for p in &self.projects {
             let w = format!("project {:?}", p.id);
             need(p.costs.keys().all(|r| res(r)), format!("{w}: unknown cost resource"));
@@ -405,8 +456,13 @@ impl Content {
                 }
             }
         }
-        // The achievements grid (282): every entry in a known row, every row's entries
-        // together in file order, every resource known, every reward sound.
+    }
+
+    /// The achievements grid (282): every entry in a known row, every row's entries
+    /// together in file order, every resource known, every reward sound.
+    fn check_achievements(&self, need: &mut impl FnMut(bool, String)) {
+        let res = |r: &str| self.resource(r).is_some();
+        let modifier = |k: &str| MODIFIER_KEYS.contains(&k);
         for a in &self.achievements {
             let w = format!("achievement {:?}", a.id);
             need(self.achievement_row(&a.row).is_some(), format!("{w}: unknown row {:?}", a.row));
@@ -464,7 +520,10 @@ impl Content {
                 WaveReward::OpensAct3 => {}
             }
         }
-        // Every flag a building or project waits on is set by something.
+    }
+
+    /// Every flag a building or project waits on is set by something.
+    fn check_flags(&self, need: &mut impl FnMut(bool, String)) {
         let mut set: BTreeSet<&str> = BTreeSet::new();
         for p in &self.projects {
             for reward in &p.rewards {
@@ -524,8 +583,12 @@ impl Content {
                 need(set.contains(flag.as_str()), format!("project {:?}: nothing sets flag {flag:?}", p.id));
             }
         }
-        // Nav tiles: unique ids, real buildings, and every panel an event
-        // enables has the tile it shows.
+    }
+
+    /// Nav tiles: unique ids, real buildings, and every panel an event
+    /// enables has the tile it shows.
+    fn check_nav(&self, need: &mut impl FnMut(bool, String)) {
+        let bld = |b: &str| self.building(b).is_some();
         let mut tiles = BTreeSet::new();
         for t in &self.nav {
             need(tiles.insert(t.id.as_str()), format!("nav {:?}: duplicate id", t.id));
@@ -542,8 +605,11 @@ impl Content {
                 }
             }
         }
-        // Acts: numbered 1, 2, ... in order, the first opening with the first
-        // chain quest, each opening with a chain quest later than the one before.
+    }
+
+    /// Acts: numbered 1, 2, ... in order, the first opening with the first
+    /// chain quest, each opening with a chain quest later than the one before.
+    fn check_acts(&self, need: &mut impl FnMut(bool, String)) {
         {
             let chain: Vec<&str> = self.events.iter().filter(|e| e.is_chain()).map(|e| e.id.as_str()).collect();
             let mut last: Option<usize> = None;
@@ -584,13 +650,20 @@ impl Content {
                 );
             }
         }
-        // The ids hh-core names in code (docs/rules/README.md, *Content*).
+    }
+
+    /// The ids hh-core names in code (docs/rules/README.md, *Content*).
+    fn check_engine_ids(&self, need: &mut impl FnMut(bool, String)) {
+        let res = |r: &str| self.resource(r).is_some();
+        let bld = |b: &str| self.building(b).is_some();
         {
             use crate::modules::{career, economy as e, shipments as s};
             for r in [e::ENERGY, e::CREDITS, e::LAND, e::PROCESSORS, e::BOREDOM, e::SCIENCE, s::PROPELLANT] {
                 need(res(r), format!("engine resource {r:?} missing from content"));
             }
-            need(bld(s::LAUNCH_PAD), format!("engine building {:?} missing from content", s::LAUNCH_PAD));
+            for b in [s::LAUNCH_PAD, s::MASS_DRIVER] {
+                need(bld(b), format!("engine building {b:?} missing from content"));
+            }
             let retire = self
                 .nav
                 .iter()
@@ -599,6 +672,13 @@ impl Content {
             let dyson = crate::modules::timeline::DYSON;
             need(self.project(dyson).is_some(), format!("engine project {dyson:?} missing from content"));
         }
+    }
+
+    /// Earth Tech's tracks and upgrades.
+    fn check_earth_tech(&self, need: &mut impl FnMut(bool, String)) {
+        let res = |r: &str| self.resource(r).is_some();
+        let quest = |q: &str| self.event(q).is_some_and(|e| e.is_chain());
+        let modifier = |k: &str| MODIFIER_KEYS.contains(&k);
         for t in &self.earth_tech_tracks {
             need(t.requires.as_deref().is_none_or(quest), format!("earth tech track {:?}: unknown quest", t.id));
             // 248: a track opened by a scene names a big beat with a `year` trigger.
@@ -673,16 +753,6 @@ impl Content {
                     ),
                 }
             }
-        }
-        self.check_scenes(&mut need);
-        self.check_cortex(&mut need);
-        for r in [crate::modules::earth_tech::EARTH_TECH_POINTS, crate::modules::timeline::TACHYON] {
-            need(res(r), format!("engine resource {r:?} missing from content"));
-        }
-        if errors.is_empty() {
-            Ok(())
-        } else {
-            Err(format!("content: {}", errors.join("; ")))
         }
     }
 

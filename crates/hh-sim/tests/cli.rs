@@ -142,7 +142,8 @@ fn set_opt(mut a: Vec<String>, k: &str, v: &str) -> Vec<String> {
 /// (a refactor) keeps these, as the core's `golden_game` does for the rules.
 /// One that changes play updates them and says so; a rules change moves them
 /// all. `python scripts/set_pins.py` copies them from the test's `games.jsonl`.
-/// (The handsoff rows play only the author's runs: [`HANDSOFF_PIN`] pins its loadout.)
+/// (The handsoff rows play only its runs before the loadout, the expert's at medium's looks:
+/// [`HANDSOFF_PIN`] pins its loadout.)
 /// The `author` rows are the generalist at medium's looks, not the expert
 /// ([`LADDER_PLAYERS`]): a generalist edit moves them with casual's.
 const PINNED: &[(&str, u64, &str)] = &[
@@ -307,9 +308,9 @@ fn full_view_child() {
     run(&grid("experiment", LADDER_PLAYERS, &["--out", &dir, "--threads", "5"])).unwrap();
 }
 
-/// The hands-off player's own play, pinned: the one player funds only its
-/// goal's projects, so from a new game `if` never opens and PINNED's handsoff
-/// games are medium's. This one plays `experiments/handsoff.json`'s start, `if`
+/// The hands-off player's own play, pinned: PINNED's handsoff games are too short
+/// for its loadout to play (they are the expert's at medium's looks).
+/// This one plays `experiments/handsoff.json`'s start, `if`
 /// already open (Matt, 203: the golden start), 5 runs on seed 1, and checks the
 /// run after the one `if` was open in, where the loadout file plays, ships and
 /// buys. A new loadout file moves the pin: `python scripts/set_pins.py` copies it.
@@ -326,7 +327,7 @@ fn the_handsoff_loadout_ships_and_buys_after_if_opens() {
     let v: serde_json::Value = serde_json::from_str(games.lines().next().unwrap()).unwrap();
     let runs = v["runs"].as_array().unwrap();
     // `if` is open from the start (Conditional Logic completed by the scenario): run 1
-    // is medium's, the loadout plays from run 2.
+    // is the expert's at medium's looks, the loadout plays from run 2.
     let loaded = runs.get(1).expect("run 2 finished");
     assert!(loaded["shipments"].as_u64().unwrap() > 0 && loaded["buildings_built"].as_u64().unwrap() > 0, "{loaded}");
     assert_eq!(v["replay_ok"], true);
@@ -863,13 +864,13 @@ fn trace_lines_show_the_queue_in_order() {
     let days = hh_sim::lab::day_lines(&s.record()).unwrap();
     let got: Vec<String> = days.iter().map(|(t, d)| format!("{t} {d}")).collect();
     let want = [
-        "1 lines p0: 0 idle ran",
-        "2 lines p0: 0 idle ran",
-        "3 lines p0: 1 cloud_compute ran",
-        "4 lines p0: 2 idle ran",
-        "5 lines p0: 2 idle ran",
-        "6 lines p0: 2 idle ran",
-        "7 lines p0: 0 idle ran",
+        "1 lines p1: 1 idle ran",
+        "2 lines p1: 1 idle ran",
+        "3 lines p1: 2 cloud_compute ran",
+        "4 lines p1: 3 idle ran",
+        "5 lines p1: 3 idle ran",
+        "6 lines p1: 3 idle ran",
+        "7 lines p1: 1 idle ran",
     ];
     assert_eq!(got, want);
 }

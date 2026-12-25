@@ -43,7 +43,7 @@ autopilot into Act 2), 3 and 6 ~19 s each, 10 ~10 s, the rest ~1-6 s each. Game 
 page's speeds is most of it: what is left to cut is in 383's write-up.
 `HH_ONLY=<n>[,<n>...]` runs only those sections (what a skipped one leaves behind is set up
 directly). **What each section checks is `scripts/e2e.mjs`'s header**; in short, run in the
-order 1, 2, 3, 6 to 11, 5, 4. Quests are named by id in content's order, never by number.
+order 1, 2, 3, 6 to 12, 5, 4. Quests are named by id in content's order, never by number.
 Act 1 is one run (288): where a section needs a new run from an Act 1 scenario, `endRun()`
 completes the main quest by cheat through the Telescope, whose completion retires the run
 into Act 2 (as the driver's `toAct2` does from an Act 1 checkpoint).
@@ -63,6 +63,7 @@ into Act 2 (as the driver's `toAct2` does from an Act 1 checkpoint).
 9. The All instructions panel (`instructionPanel`).
 10. The Programs view's Blocks mode (`programsBlocks`).
 11. Story and Achievements (`storyView`), played by the autopilot to Friends in High Places (`qa_voice`).
+12. Blank lines, colons and indents in Text mode (`textLayout`).
 
 Any uncaught page error fails the run. Run it against `vite preview` (CLAUDE.md).
 `panel()` closes the Developer section; `grant()` and the other cheats go through `window.hhDebug`
@@ -78,6 +79,13 @@ earn nothing: screenshots that need real figures play on with the live autoplaye
 A story modal refuses every action and speed until read: `readStory()` reads one through
 (the driver's), `autoStory()` clicks every later one away until the page is left.
 
+- **What the game tells the player, as text:** `HH_URL=… node web/scripts/panels.mjs [START]` (~25 s)
+  writes each open panel's text and every hover card in it to `out/panels/<START>/<panel>.txt`
+  (START a named checkpoint, a quest id or a scenario; `act2_timeline4` by default). An audit or a
+  text pass starts from these, not from the sources.
+- **The page's handles:** a nav tile is `.nav-tile[data-nav="<panel id>"]` (`panel(id)`); `runOnly`
+  and `pickCommand` take a content command id (`cloud_compute`); a building is bought by clicking
+  its card, `.card.building[data-id="<id>"]`.
 - **A line's outcomes** are read over days with `overDays(read, days, until)`: a program lights
   one costed line a day (430), and a redraw can cover two days, so a check never counts redraws.
 - **Under load it flakes:** section 6's "guarded line built" outcome check fails beside a cargo
@@ -136,25 +144,16 @@ A story modal refuses every action and speed until read: `readStory()` reads one
   page: it stands down as if another tab took the career and writes nothing more, so the
   reload reads the patch (155's `check.mjs`).
 
-`npm run unit` (Node, no page) runs `scripts/unit.mjs` over the client's pure helpers:
-`src/format.ts` (numbers, held stock, dates, `delta`, `fillRate`: an event
-effect's `{rate}`), `resourceOrder.ts` (the Resources panel's order), `programEdit.ts`'s line
-edits, `padState.ts` (pads short of propellant; the tiles' help card "Now" rows), the help
-card's placement (`helpPlace.ts`: beside its target, never over it, inside the window), `story.ts`'s act scenes, big beats and popups (told
-once a run, a seen one hidden, nothing seen under the autopilot or at a load), the nav
-slots, the offered speeds, `sectionPack.ts` (the Buildings view's rows), the Timeline's
-and Earth Tech's data shaping (`timelineData.ts`, `earthTechData.ts`), the instruction
-rows (`instructionRows.ts`), effect lines' tone (`effectTone.ts`), that Act 1's eight
-quests (seven on the chain, side quest 1.a) each carry a `picture` (that each picture and
-each content row's art has its file is hh-core's `tests/art.rs`, 362), that the Cortex's drawing
-(`cortexLayout.ts`) places exactly content's nodes, that `panelText.ts` matches
-`content/panels.json`, and battleReplay's `asRecorded`; then `scripts/contrast.mjs`
+`npm run unit` (Node, no page) runs `scripts/unit.mjs` over the client's pure helpers (each group's
+comment says what it holds: `grep -n '^// ' web/scripts/unit.mjs`; that each picture and content row's
+art has its file is hh-core's `tests/art.rs`); then `scripts/contrast.mjs`
 the text-on-background pairs in its hand-kept `PAIRS` list, in both themes, at
 4.5:1 (7:1 for `pos-text`, the Resources rates' green): a new token needs its pairs there;
 then `scripts/css.mjs`: no two top-level rules for one lone selector set the same property
 (124's second global `.card-body` restyled every card; a selector list or `@media` passes);
 then `scripts/testids.mjs`: every `data-testid` that qa.mjs, e2e.mjs, cdp.mjs and audit.mjs query is
-in `web/src` (literal or template; 250's `space-concern` went stale unseen).
+in `web/src` (literal or template; 250's `space-concern` went stale unseen); then `scripts/names.mjs`:
+no unused or undefined name in `web/scripts/*.mjs`, which `tsc`'s own run leaves out.
 
 ## Driving Act 2 by hand (a one-off script)
 

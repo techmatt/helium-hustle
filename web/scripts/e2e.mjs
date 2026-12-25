@@ -90,7 +90,7 @@ const url = (() => {
   u.searchParams.set('seed', '0');
   return u.href;
 })();
-/** The sections in the order they run: 6 to 11 before 5, which leaves a notice for 4. (Up
+/** The sections in the order they run: 6 to 12 before 5, which leaves a notice for 4. (Up
  * here so HH_ONLY is checked against it before a browser starts; the functions are hoisted.) */
 const SECTIONS = [
   [1, freshGame],
@@ -124,7 +124,7 @@ const b = await launch({ width: 1600, height: 900, profileRoot: process.env.HH_P
 const { send, evaluate } = b;
 const pageErrors = b.errors;
 // settle: a dev server just after an edit may reload the page once more.
-const { waitFor, exists, click, setValue, load: loadPage, day, run, speed, panel, debugMenu, cheats, setCheats, grant, setBoredom, completeResearch, jump, autopilot, runOnly, readStory, autoStory, buildings, checkpoint, clearModals, cheat, toAct2 } = driver(b, { url, settle: 700 });
+const { waitFor, exists, click, setValue, load: loadPage, day, run, speed, panel, debugMenu, cheats, setCheats, grant, setBoredom, completeResearch, jump, autopilot, runOnly, readStory, autoStory, buildings, checkpoint, clearModals, cheat, toAct2, openText, clickAt, press } = driver(b, { url, settle: 700 });
 /** Past section 1's opening, story modals are clicked through as they open, after every load too. */
 let storyAuto = false;
 const load = async (u = url) => {
@@ -136,14 +136,6 @@ const editorStatus = () => evaluate(`document.querySelector('[data-testid="text-
 const noticeText = () => evaluate(`document.getElementById('notice')?.textContent ?? ''`);
 const enabled = (sel) => evaluate(`(() => { const b = document.querySelector(${q(sel)}); return !!b && !b.disabled; })()`);
 const navVisible = (id) => exists(`.nav-tile[data-nav="${id}"]`);
-/** Opens the Programs view from its nav tile, in Text mode (the view remembers the mode). */
-const openText = async () => {
-  await click('.nav-tile[data-nav="programs"]');
-  await waitFor(`!!document.querySelector('[data-testid="mode-text"]')`, 'the Programs view', 3000);
-  if (!(await exists('[data-testid="text-editor"]'))) await click('[data-testid="mode-text"]');
-  await waitFor(`!!document.querySelector('[data-testid="text-editor"]')`, 'its Text mode', 3000);
-};
-
 /** With HH_SHOTS=<dir>, saves a PNG of the page at each named moment. */
 const shot = async (name) => {
   if (!process.env.HH_SHOTS) return;
@@ -868,6 +860,7 @@ async function textEditor() {
   const refused = await editorStatus();
   check(/^Not applied/.test(refused), `Apply refuses them: ${refused}`);
   await click('.nav-tile[data-nav="programs"]');
+  await waitFor(`!document.querySelector('[data-takeover="programs"]')`, 'the Programs view closed');
   await sleep(200);
   check((await block()).length === entries(p2) && /not saved/.test(await noticeText()), `closing can't save them either, and says so: ${await noticeText()}`);
   await openText();
@@ -1017,7 +1010,6 @@ async function instructionPanel() {
     await sleep(300);
     const under = await area();
     check(under === `${ifs[0].text}\n  ${cmd.text}\n  ${cmd.text}`, `below an if line, into its body: ${JSON.stringify(under)}`);
-    return { ifs, cmd, text };
   };
 
   // Cheats off (297): on, they own every programming unlock, so nothing would be fresh.
@@ -1048,7 +1040,7 @@ async function instructionPanel() {
   await click('.prog-tabs button[data-program="0"]');
   await click('.prog-procs button[data-tip="Clear this program"]');
   await maxProcs();
-  const open = await build();
+  await build();
   await shot('instructions');
   await click('[data-testid="text-editor-apply"]');
   await sleep(300);
@@ -1132,8 +1124,7 @@ async function numberBox(rows) {
   // (082: the box was removed while focused and its typed count dropped).
   await clickBox();
   await send('Input.insertText', { text: '6' });
-  await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
-  await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+  await press('Escape');
   await sleep(150);
   const closed = !(await exists('[data-takeover="programs"]'));
   await click('.nav-tile[data-nav="programs"]');
@@ -1222,7 +1213,7 @@ async function storyView() {
     };
   })()`);
   check(st.bands.length === 1 && /Act 1/.test(st.bands[0]) && /First Light/.test(st.bands[0]), `Story opens with the Act 1 band alone: ${JSON.stringify(st.bands)}`);
-  check(st.bandArt.every(Boolean), `the act band is painted: ${JSON.stringify(st.bandArt)}`);
+  check(st.bandArt.length > 0 && st.bandArt.every(Boolean), `the act band is painted: ${JSON.stringify(st.bandArt)}`);
   const chain = storyQuests().map((e) => e.id);
   // Every Act 1 quest has its picture: each finished beat's thumbnail, the active beat's,
   // and the active quest's at the right panel's foot (the horizon only for one without).
@@ -1353,8 +1344,7 @@ async function programsBlocks() {
   await numberBox(rows);
   await shot('programs-blocks');
   // Text: the same lines, the count first.
-  await click('[data-testid="mode-text"]');
-  await waitFor(`!!document.querySelector('[data-testid="text-editor-area"]')`, 'the Text mode', 3000);
+  await openText();
   const text = await evaluate(`document.querySelector('[data-testid="text-editor-area"]').value`);
   const ifText = (await ins('[data-group="Control flow"] [data-instruction^="if "]'))[0]?.text;
   const want = `${ifText}\n  ${cmd.text}\nelse:\n  ${cmd.text}\n4x ${cmd.text}\n`;
@@ -1405,12 +1395,8 @@ async function textLayout() {
   await click('.prog-tabs button[data-program="0"]');
   await maxProcs();
   await openText();
-  const KEYS = { Enter: 13, Backspace: 8, ArrowUp: 38, ArrowDown: 40, Home: 36, End: 35 };
   const key = async (k, { ctrl = false } = {}) => {
-    const code = KEYS[k] ?? k.toUpperCase().charCodeAt(0);
-    const base = { key: k, code: KEYS[k] ? k : `Key${k.toUpperCase()}`, windowsVirtualKeyCode: code, modifiers: ctrl ? 2 : 0 };
-    await send('Input.dispatchKeyEvent', { ...base, type: k === 'Enter' ? 'keyDown' : 'rawKeyDown', ...(k === 'Enter' ? { text: '\r' } : {}), ...(ctrl && k === 'z' ? { commands: ['undo'] } : {}) });
-    await send('Input.dispatchKeyEvent', { ...base, type: 'keyUp' });
+    await press(k, { modifiers: ctrl ? 2 : 0, ...(k === 'Enter' ? { text: '\r' } : {}), ...(ctrl && k === 'z' ? { commands: ['undo'] } : {}) });
     await sleep(40);
   };
   const type = async (text) => {
@@ -1472,7 +1458,7 @@ async function textLayout() {
   await clear();
   await type('if credits > 7');
   const at = await evaluate(`(() => { const r = document.querySelector('[data-testid="text-editor-status"]').getBoundingClientRect(); return { x: r.left + 4, y: r.top + r.height / 2 }; })()`);
-  for (const t of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type: t, x: at.x, y: at.y, button: 'left', clickCount: 1 });
+  await clickAt(at.x, at.y);
   await sleep(100);
   check((await area()) === 'if credits > 7:', `a click elsewhere adds it: ${JSON.stringify(await area())}`);
   // Pasted over as many lines: theirs on Apply, but the caret's own only once it leaves; an
@@ -1497,8 +1483,7 @@ async function textLayout() {
   await setValue(AREA, 'if credits > 2\n  idle\nidle');
   await sleep(300);
   await evaluate('document.activeElement?.blur()');
-  await send('Input.dispatchKeyEvent', { type: 'keyDown', key: '2', code: 'Digit2', text: '2', windowsVirtualKeyCode: 50 });
-  await send('Input.dispatchKeyEvent', { type: 'keyUp', key: '2', code: 'Digit2', windowsVirtualKeyCode: 50 });
+  await press('2', { text: '2' });
   await sleep(300);
   const keyed = [await area(), await evaluate('document.activeElement === document.body')];
   await speed(0);
@@ -1518,7 +1503,7 @@ async function textLayout() {
   await sleep(200);
   const reopen = async () => {
     await click('.nav-tile[data-nav="programs"]');
-    await sleep(100);
+    await waitFor(`!document.querySelector('[data-takeover="programs"]')`, 'the Programs view closed');
     await openText();
     await sleep(200);
     return (await area()).trimEnd();
@@ -1563,8 +1548,7 @@ async function textLayout() {
   await sleep(100);
   await evaluate(`(() => { window.__fire(0, 'dragover'); window.__fire(0, 'drop'); })()`);
   await sleep(300);
-  await click('[data-testid="mode-text"]');
-  await waitFor(`!!document.querySelector(${q(AREA)})`, 'the Text mode', 3000);
+  await openText();
   await sleep(200);
   const moved = (await area()).trimEnd();
   const wantMoved = '\n\n4x idle\n# top\n\nif credits > 5:\n\n  idle\n\n\n  2x idle\nelse:\n  3x idle';
@@ -1718,7 +1702,6 @@ async function readability() {
       status: p.querySelector('.pad-status').textContent, ready: p.classList.contains('ready'),
       go: p.querySelector('[data-testid="launch-0"]').classList.contains('go'), dot: !!document.querySelector('[data-testid="pads-ready"]') };
   })()`);
-  // The chip's <title> ("Propellant") leads the line's text.
   check(short.fuel.endsWith('Fuel 19.4 / 20 Propellant') &&short.fueled === 'false' && short.status !== 'Ready' && !short.ready && !short.go && !short.dot,
     `a full pad short on fuel: red fuel line, not Ready: ${JSON.stringify(short)}`);
   // The pads are the panel's last section: scroll only the middle column to them.
@@ -1977,8 +1960,7 @@ async function freshGame() {
     const owned = `window.hhDebug.actionCount()`;
     const o0 = await evaluate(owned);
     const p = await evaluate(`(() => { const r = document.querySelector('[data-testid="continue"]').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
-    for (const clickCount of [1, 2])
-      for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x: p.x, y: p.y, button: 'left', clickCount });
+    await clickAt(p.x, p.y, { clicks: 2 });
     await sleep(200);
     const hint = await evaluate(`[...document.querySelectorAll('.buy-hint.short')].map((h) => h.textContent).join(' ')`);
     check((await evaluate(owned)) === o0 && !hint, `a double-click on Continue buys nothing under it (${o0} -> ${await evaluate(owned)} actions${hint ? `, "${hint}"` : ''})`);
@@ -2138,10 +2120,10 @@ async function speedsAndSaves() {
     const p = await evaluate(`(() => { const e = document.querySelector('.card.building[data-id="solar_panel"] .card-text'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
     const n0 = Number(await owned());
     const buyable = await exists('.card.building[data-id="solar_panel"].can-buy');
-    for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x: p.x, y: p.y, button: 'left', clickCount: 1 });
+    await clickAt(p.x, p.y);
     await sleep(150);
     const n1 = Number(await owned());
-    for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', { type, key: ' ', code: 'Space', text: type === 'keyDown' ? ' ' : undefined, windowsVirtualKeyCode: 32 });
+    await press(' ', { text: ' ' });
     await sleep(150);
     const sp = await evaluate(`document.querySelector('#speeds button[aria-pressed="true"]')?.dataset.speed`);
     check((!buyable || n1 === n0 + 1) && Number(await owned()) === n1 && sp !== '0', `space after a click on a card resumes the clock and buys nothing (${n0} -> ${n1} -> ${await owned()}, speed ${sp})`);
@@ -2274,7 +2256,7 @@ async function skipped(n) {
     storyAuto = true;
     await load(url);
   }
-  // 2: the debug menu open with its cheats on (3 starts a scenario from it; 5 to 11 cheat).
+  // 2: the debug menu open with its cheats on (3 starts a scenario from it; 5 to 12 cheat).
   if (n === 2) await cheats();
   // 5: a notice up (the replay check's), which 4 dismisses.
   if (n === 5) {

@@ -115,8 +115,8 @@ Readings and the basic gauges: [programs-readings.md](programs-readings.md) (345
   tick. It does not reset "Hands off since" (no program edit). Engine: `restart_program`.
 - **Locked lines (2026-11-22, 064; replaces 063's "fails and advances").** A line for
   something not unlocked this run (program logic, one of the *Three researches*, a reading's panel, a command,
-  building, research item or project) is kept (loaded, pasted or set) and skipped for free,
-  like a note; a locked `if` skips its body free too. The amber status stays (both modes).
+  building or research item) is kept (loaded, pasted or set) and skipped for free,
+  like a note (405: a `fund` line whose project isn't open waits instead); a locked `if` skips its body free too. The amber status stays (both modes).
 - **Commands run only as program lines (2026-11-25).** No command is runnable by clicking:
   there is no Run button and no by-hand action. From day 1 the right column's program, every
   "Add to Program" button and the loadout Save/Load buttons are there, as are processors
@@ -136,8 +136,8 @@ Readings and the basic gauges: [programs-readings.md](programs-readings.md) (345
   task. Buying it is permanent: a career flag (`programming`) that survives retirement and
   a timeline's end, like `swarm_revealed`; once bought it never shows again. It hides
   the Programs nav tile and its view (Text | Blocks, the all-instructions panel), and Conditional
-  Logic needs it; the other program rules are unchanged. Of the sim players only the hands-off one and the
-  generalist's `ifs` knob buy it; the golden script never does. The price takes the Archives' discounts like any research (it has no
+  Logic needs it; the other program rules are unchanged. Of the sim players only the hands-off one
+  buys it; the golden script never does. The price takes the Archives' discounts like any research (it has no
   ideology tag, so no rank touches its price: [rules/research.md](../rules/research.md)).
 - **The library: loadouts, saving under a held name, quiet saves, programs persisting**
   (2026-11-20; 344; 389; 392): [programs-library.md](programs-library.md) (split in 397).

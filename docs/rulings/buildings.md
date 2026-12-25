@@ -47,8 +47,7 @@ boredom's tagged buildings [boredom.md](boredom.md). The rules: [../rules/buildi
   regolith 80 (was 75); its other four stores stay. Why: solar panels were too restrictive to
   build otherwise. The Vault's share moves with it.
 - **The Lava-Tube Vault (Matt, Dec 5; 269).** A sealed stretch of lava tube, opened by an
-  Earth Tech node at Space (Aerospace since 270) row 2 (Mass Driver to row 1, replacing its Placeholder; Hornet Yards
-  stays at row 3). Each adds to every cap the Storage Depot raises 10 × the Depot's own gain
+  Earth Tech node, Aerospace row 1 since 271 ([earth-tech-grid.md](earth-tech-grid.md)). Each adds to every cap the Storage Depot raises 10 × the Depot's own gain
   for that cap; it costs 3,000 credits and 200 titanium, ×2.2 a copy (277's reprice of 269's
   placeholders 2.5×, 20,000 and 150, ×1.3, whose Vault took half a timeline's credits),
   takes no land (it's underground) and has no upkeep (so no switching off). Why: Storage Depots

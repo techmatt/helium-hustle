@@ -79,8 +79,8 @@ const MAKERS: &[(&str, &str)] = &[
 /// every one.
 pub const NEVER_BUY: &[&str] = &["programming", "conditional_logic", "metaprogramming", "grid_recalibration"];
 
-/// The research that opens `if`, in the order it is bought (452): the hands-off player's and
-/// the generalist's `ifs` knob's, the one exception to [`NEVER_BUY`].
+/// The research that opens `if`, in the order it is bought (452): the hands-off player's,
+/// the one exception to [`NEVER_BUY`].
 const IF_RESEARCH: &[&str] = &["programming", "conditional_logic"];
 
 /// Buys [`IF_RESEARCH`], each once it shows and the science is there.

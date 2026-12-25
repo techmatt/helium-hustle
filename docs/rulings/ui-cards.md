@@ -85,7 +85,7 @@ Split from [ui.md](ui.md) in 289. The rest of the UI rulings are there.
   - *Text is content:* `content/panels.json`'s `resource_help.<id>` (Boredom's
     `boredom_capped` once it has a cap) and `term_help.<id>` rows, which
     `scripts/prose.py` exports. Terms: Demand, ATLAS's Strength, Focus, Alert level, Shipyard output,
-    Intel, Fleet strength, wherever the word is a label (not story text). Strength's card
+    Intel, Fleet strength, Variables, wherever the word is a label (not story text). Strength's card
     says "the more land you own", not "the further past that you go": it
     counts land from 90, below the notice mark (Matt, 2026-12-09, 309; Attention until 483).
   - *Rows are generated, never typed* (the engine's `View::help`): made by, used for,

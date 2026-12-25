@@ -160,7 +160,7 @@ Triggers, conditions and unlocks are content (`content/events.json`).
   Running on Fumes (`running_on_fumes`, 309: once a run, the day boredom reaches the
   boredom module's `fumes_share` of its cap, condition `boredom_near_cap`, so never in Act 1,
   which has no cap; it unlocks nothing). The boredom phases raise no event of their own
-  (309). All but Burnout trigger at `game_start` in any run, so once seen they re-apply their
+  (309). All but Burnout and `later_timeline` (a `fell` trigger) trigger at `game_start` in any run; once seen, each re-applies its
   unlocks from each run's day 0 (*Run start*).
 
 ## Port notes

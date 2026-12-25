@@ -10,7 +10,8 @@ use crate::{Action, Rules};
 const TEXT: &str =
     "# top\n\nidle\n\n\nif credits > 5:\n\n  idle\n\n\n  2x idle\n\nelse:\n  idle\nuntil done:\n\n  idle\n\nidle\n";
 
-fn game(r: &Rules) -> GameState {
+/// A new game with every line open, data centers and power to run three tabs.
+pub(super) fn game(r: &Rules) -> GameState {
     let mut g = all_lines_open(r);
     g.run.buildings.insert("data_center".into(), Holding::starting(3));
     g.run.buildings.insert("solar_panel".into(), Holding::starting(10));

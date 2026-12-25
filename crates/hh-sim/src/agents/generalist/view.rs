@@ -96,324 +96,6 @@ pub(super) fn table_project(v: &View) -> Option<&'static str> {
     cases::projects().find(|id| v.projects.iter().any(|x| x.id == *id && x.unlocked && !x.completed))
 }
 
-/// Each open class within reach with its strength per 1,000 of its whole price (484).
-pub(super) fn ships_worth(v: &View, reach: &dyn Fn(&hh_core::view::ProjectView) -> bool) -> Vec<(Fx, &'static str)> {
-    let rules = hh_core::battle::shipped();
-    v.projects
-        .iter()
-        .filter(|x| x.group == Some("ships") && x.repeatable && x.unlocked && reach(x))
-        .filter_map(|x| {
-            let class = x.id.strip_prefix("ship_")?;
-            let p = priced(&x.costs);
-            (p > Fx::ZERO).then(|| (hh_core::battle::unit_strength(rules, class) * Fx::from_int(1000) / p, x.id))
-        })
-        .collect()
-}
-
-/// The open ship class most paid into (its costs paid at buy prices over its price), if any
-/// is part paid and what it still owes can be had: each cost on hand, made, or bought by a
-/// command open now (335's `ship_finish`; circuits have no buy, so a Carrier short of them
-/// with no Fabricator would hold the ship's place for good).
-pub(super) fn started_ship(v: &View, reach: &dyn Fn(&hh_core::view::ProjectView) -> bool) -> Option<&'static str> {
-    let had = |x: &hh_core::view::ProjectView| {
-        x.costs.iter().all(|(r, n)| {
-            let owed = *n - x.progress.get(r).copied().unwrap_or(Fx::ZERO);
-            r == "credits"
-                || owed <= amount(v, r)
-                || owns_maker(v, r)
-                || (!roles::buy(r).is_empty() && command_unlocked(v, roles::buy(r)))
-        })
-    };
-    v.projects
-        .iter()
-        .filter(|x| x.group == Some("ships") && x.repeatable && x.unlocked && super::super::fundable(x))
-        .filter(|x| x.progress.values().any(|n| *n > Fx::ZERO) && had(x) && reach(x))
-        .map(|x| (priced(&x.progress) * Fx::from_int(1000) / priced(&x.costs).max(Fx::ONE), x.id))
-        .max_by_key(|o| o.0)
-        .map(|o| o.1)
-}
-
-/// The Ships group's class to buy (299; 319): of the open repeatable ones (AEGIS aside, the
-/// table's), the most battle strength (the estimate's, its class's measured worth in it) per
-/// whole price at buy prices; among those within `band`% of the best (`ship_band`, 4/5 since 319), the one
-/// built least this timeline, since a mix beats one type (238's counters). The first in
-/// screen order on a tie. Strategy, not a rule.
-///
-/// `rebuild` (326, the `telescope` knob): a rebuild row's id with what it is worth, as
-/// battle strength (its Alert's Earth ships, [`rebuild_strength`]) plus credits (its science
-/// ×1.1, [`rebuild_credits`]), the credits at the best class's strength per price. Its value
-/// per price of what it still needs, at least the best class's, takes the ship's place, also
-/// before any class is open, against the best class's figure then (the Ships group's rows
-/// show, locked).
-///
-/// `roster` (326): a class not built this timeline within that percent (`roster_band`, a
-/// third since 326; 33 since 378) of the best
-/// comes first (the best of those), so every class Earth builds gets one (Full Roster, 321)
-/// and the fleet mixes. (Pricing a cost the run makes at [`MADE_SHARE`], as a building's
-/// is, fell the mothership in 2 careers of 24 against 22: 326's read.)
-///
-/// `reach` (378, the `ship_reach` knob): only a class it can still finish by the arrival
-/// counts as open ([`Generalist::ship_reachable`]).
-pub(super) fn ship_project(
-    v: &View,
-    rebuild: Option<(&'static str, Fx, Fx)>,
-    roster: Option<i64>,
-    reach: &dyn Fn(&hh_core::view::ProjectView) -> bool,
-    band: i64,
-) -> Option<&'static str> {
-    let rules = hh_core::battle::shipped();
-    let value = |unlocked: bool| -> Vec<(Fx, u32, &'static str)> {
-        v.projects
-            .iter()
-            .filter(|x| x.group == Some("ships") && x.repeatable && (x.unlocked || !unlocked))
-            .filter(|x| !unlocked || reach(x))
-            .filter_map(|x| {
-                let class = x.id.strip_prefix("ship_")?;
-                let p = priced(&x.costs);
-                (p > Fx::ZERO).then(|| {
-                    (hh_core::battle::unit_strength(rules, class) * Fx::from_int(1000) / p, x.completions, x.id)
-                })
-            })
-            .collect()
-    };
-    let open = value(true);
-    let best_any = if open.is_empty() { value(false).iter().map(|o| o.0).max() } else { None };
-    if let Some((id, strength, credits)) = rebuild {
-        let left = v.projects.iter().find(|x| x.id == id).map_or(Fx::ZERO, |x| {
-            x.costs.iter().fold(Fx::ZERO, |a, (r, n)| {
-                let rest = (*n - x.progress.get(r).copied().unwrap_or(Fx::ZERO)).max(Fx::ZERO);
-                a + if r == "credits" { rest } else { rest * unit_price(r) }
-            })
-        });
-        if let Some(best) = open.iter().map(|o| o.0).max().or(best_any) {
-            // Strength a credit at the best class's rate (`best` is strength per 1,000).
-            let worth = strength + credits * best / Fx::from_int(1000);
-            if left > Fx::ZERO && worth * Fx::from_int(1000) / left >= best {
-                return Some(id);
-            }
-        }
-    }
-    let best = open.iter().map(|o| o.0).max()?;
-    if let Some(band) = roster {
-        let floor = best.mul_ratio(band, 100);
-        let unbuilt = open.iter().filter(|o| o.1 == 0 && o.0 >= floor).max_by_key(|o| o.0);
-        if let Some(o) = unbuilt {
-            return Some(o.2);
-        }
-    }
-    let floor = best.mul_ratio(band, 100);
-    let mut pick: Option<&(Fx, u32, &'static str)> = None;
-    for o in open.iter().filter(|o| o.0 >= floor) {
-        if pick.is_none_or(|p| (o.1, std::cmp::Reverse(o.0)) < (p.1, std::cmp::Reverse(p.0))) {
-            pick = Some(o);
-        }
-    }
-    pick.map(|p| p.2)
-}
-
-/// The battle strength the Telescope's Alert adds if it stands from today (326; strategy,
-/// read off the rules, docs/rules/scouts.md): year by year to the arrival, the alert level with
-/// and without its rate (the other terms at today's rate, Nationalist rank's by the share of
-/// the timeline's days spent in runs, as a gap's add none (489); with no scout alive yet, one
-/// scout's from the first scout year's day), each capped at the full bar; the gap in fill ×
-/// Earth's ship points that year (its calendar curve × today's level multipliers) is the
-/// ships it adds, as strength at the mean strength per ship point of the classes Earth's
-/// yards build now (`earth_tech::open_ships`). 0 with no timeline, or with the Telescope
-/// standing.
-pub(super) fn rebuild_strength(r: &Rules, g: &hh_core::GameState) -> Fx {
-    use hh_core::modules::{career, earth_tech, scouts, timeline};
-    let Some(t) = g.saga.timeline.as_ref() else { return Fx::ZERO };
-    let Some(s) = r.config.module("scouts") else { return Fx::ZERO };
-    let max = s.fx("concern_max");
-    if max <= Fx::ZERO || career::flag_set(g, scouts::TELESCOPE_FLAG) {
-        return Fx::ZERO;
-    }
-    let grow = hh_core::modifiers::modifier(r, g, "earth_concern_growth_mult");
-    let tel = s.fx("telescope_concern_per_day") * grow;
-    let (gap, play) = (scouts::concern_per_day(r, g, &t.swarm, true), scouts::concern_per_day(r, g, &t.swarm, false));
-    let played = g.career.lifetime.days + g.run.day;
-    let gaps = g.career.gap_days.max(r.config.module("career").map_or(0, |c| c.int("gap_days").max(0) as u64));
-    let other = gap + (play - gap).mul_ratio(played as i64, (played + gaps).max(1) as i64);
-    // (Scouts alive are in `other` already.)
-    let scout = if t.swarm.scouts.is_empty() { s.fx("concern_per_scout_day") * grow } else { Fx::ZERO };
-    let first = timeline::day_of_year(r, s.int("first_year"));
-    let levels = hh_core::modifiers::modifier(r, g, "earth_production_mult");
-    let year = r.config.module("economy").map_or(365, |e| e.int("days_per_year")).max(1) as u64;
-    let (mut lo, mut lt, mut points) = (t.swarm.concern, t.swarm.concern, Fx::ZERO);
-    let mut d = t.day;
-    while d < t.arrival {
-        // A step ends at the first scout year's day, so the scout's term starts on it.
-        let n = year.min(t.arrival - d).min(if d < first { first - d } else { u64::MAX });
-        let add = other + if d >= first { scout } else { Fx::ZERO };
-        lo = (lo + add.mul_int(n as i64)).min(max);
-        lt = (lt + (add + tel).mul_int(n as i64)).min(max);
-        // Earth production a year then (docs/rules/production.md), × today's level multipliers.
-        let k = scouts::production_before_levels(r, &t.swarm, d) * levels;
-        points += k * ((lt - lo) / max) * timeline::years(r, n);
-        d += n;
-    }
-    // Strength per ship point: the mean over the classes Earth's yards build now.
-    let rules = hh_core::battle::shipped();
-    let per: Vec<Fx> = earth_tech::open_ships(g)
-        .iter()
-        .filter_map(|c| {
-            rules.cfg.ship(c).filter(|s| s.cost > Fx::ZERO).map(|s| hh_core::battle::unit_strength(rules, c) / s.cost)
-        })
-        .collect();
-    if per.is_empty() {
-        return Fx::ZERO;
-    }
-    let mean = per.iter().fold(Fx::ZERO, |a, x| a + *x).mul_ratio(1, per.len() as i64);
-    points * mean
-}
-
-/// The credits the Telescope's science reward adds if it stands from today (326; strategy):
-/// the labs' science a day (content rates × today's `science_output_mult`) × the reward's
-/// `science_output_mult` − 1, to the arrival, at [`MADE_SHARE`] of science's buy price (a
-/// cost's science is priced so once a lab makes it).
-pub(super) fn rebuild_credits(r: &Rules, g: &hh_core::GameState, v: &View, id: &str) -> Fx {
-    let Some(t) = g.saga.timeline.as_ref() else { return Fx::ZERO };
-    let extra = content().project(id).map_or(Fx::ZERO, |p| {
-        p.rewards.iter().fold(Fx::ZERO, |a, r| match r {
-            ProjectReward::Modifier { key, value } if key == "science_output_mult" => a + (*value - Fx::ONE),
-            _ => a,
-        })
-    });
-    let days = t.arrival.saturating_sub(t.day) as i64;
-    let now = hh_core::modifiers::modifier(r, g, "science_output_mult");
-    made_a_day(v, "science") * now * extra * unit_price("science").mul_int(MADE_SHARE).mul_int(days) / Fx::from_int(100)
-}
-
-/// The Earth Tech a day the player's ticks direct (447, the `fringe_years` knob): Focus's pool now
-/// (its share of all Earth makes on its own), plus what was sent a day, this timeline's so far
-/// or the last one's, whichever is more (a timeline's first days have sent nothing yet). Both
-/// are over days from 2100, so what timeline 1 sent, from the reveal on, reads a fifth low.
-pub(super) fn directed_a_day(r: &Rules, g: &hh_core::GameState) -> Fx {
-    use hh_core::modules::earth_tech as et;
-    let Some(t) = g.saga.timeline.as_ref() else { return Fx::ZERO };
-    let focus = et::focus_now(r, g);
-    let earth = et::passive_split(r, g, et::Focus::NONE).iter().fold(Fx::ZERO, |a, x| a + x.1);
-    let a_day = |made: Fx, days: u64| made.mul_ratio(1, days.max(1) as i64);
-    // (Over at least a tenth of the calendar, so one early burst doesn't read as a pace.)
-    let now = a_day(t.earth_tech_made, t.day.max(t.arrival / 10));
-    let last = g.saga.history.last().map_or(Fx::ZERO, |h| a_day(h.earth_tech_made, t.arrival));
-    earth * focus.share * focus.mult + now.max(last)
-}
-
-/// The open project not yet done that raises Earth's own research a day (444's reward; 447,
-/// the `research_projects` knob): one already paid into, else the cheapest at buy prices.
-pub(super) fn research_project(v: &View) -> Option<&'static str> {
-    v.projects
-        .iter()
-        .filter(|x| x.unlocked && !x.completed && !x.repeatable)
-        .filter_map(|x| content().project(x.id).map(|p| (x, p)))
-        .filter(|(_, p)| p.rewards.iter().any(|r| matches!(r, ProjectReward::EarthResearchPerDay { .. })))
-        .min_by_key(|(x, _)| {
-            let paid = x.progress.values().any(|n| *n > Fx::ZERO);
-            let price = x
-                .costs
-                .iter()
-                .fold(Fx::ZERO, |a, (r, n)| a.saturating_add(if r == "credits" { *n } else { *n * unit_price(r) }));
-            (!paid, price)
-        })
-        .map(|(_, p)| p.id.as_str())
-}
-
-/// The open repeatable project that raises Earth's own research (448: the Science Institute
-/// Grant; the `grant` knob).
-pub(super) fn grant_project(v: &View) -> Option<&'static str> {
-    v.projects.iter().filter(|x| x.unlocked && x.repeatable).map(|x| x.id).find(|id| {
-        content()
-            .project(id)
-            .is_some_and(|p| p.rewards.iter().any(|r| matches!(r, ProjectReward::EarthResearchPerDay { .. })))
-    })
-}
-
-/// Battle strength (before the display scale, `waves.strength_scale`: √(hull × fire)) a row on a
-/// ticked track is worth to the fleet when it comes at a
-/// timeline's start (448; strategy): 444 took about 13 rows from the two tracks skilled ticks
-/// and about 1,950 from its fleet (447's fresh read).
-const ROW_STRENGTH: i64 = 150;
-
-/// What one more completion of grant `id` is worth to the fleet, as battle strength (448;
-/// strategy): its [`grant_points`] in rows, at [`ROW_STRENGTH`] × the share of the calendar left
-/// (a row late in a timeline has few years to build ships in). 0 with no timeline.
-pub(super) fn grant_strength(r: &Rules, g: &hh_core::GameState, id: &str) -> Fx {
-    let row = hh_core::modules::earth_tech::threshold(r, 1);
-    let Some(t) = g.saga.timeline.as_ref().filter(|_| row > Fx::ZERO) else { return Fx::ZERO };
-    let left = t.arrival.saturating_sub(t.day) as i64;
-    let a_row = hh_core::battle::shipped().cfg.waves.strength_scale.mul_int(ROW_STRENGTH);
-    (grant_points(r, g, id) / row * a_row).mul_ratio(left, t.arrival.max(1) as i64)
-}
-
-/// The points one more completion of grant `id` adds to the tracks by the arrival (448;
-/// strategy): a day's on the ticked tracks, those on the others at half (both its own research
-/// and what its Focus moves over, × the Rationalist multiplier), over the days left. 0 with no
-/// timeline.
-fn grant_points(r: &Rules, g: &hh_core::GameState, id: &str) -> Fx {
-    use hh_core::modules::earth_tech as et;
-    let (Some(t), Some(p)) = (g.saga.timeline.as_ref(), content().project(id)) else { return Fx::ZERO };
-    let (mut own, mut share) = (Fx::ZERO, Fx::ZERO);
-    for reward in &p.rewards {
-        match reward {
-            ProjectReward::EarthResearchPerDay { amount } => own += *amount,
-            ProjectReward::FocusAdd { amount } => share += *amount,
-            _ => {}
-        }
-    }
-    let focus = et::focus_now(r, g);
-    let (grow, ticked) = (et::passive_tracks(r, g), et::checked(r, g));
-    let n = (grow.len() as i64).max(1);
-    let k = grow.iter().filter(|t| ticked.contains(t)).count() as i64;
-    // Points a day, the unticked tracks' at half, with Earth making `e` and Focus's share `s`.
-    let day = |e: Fx, s: Fx| {
-        if ticked.is_empty() {
-            return e;
-        }
-        let s = s.min(Fx::ONE);
-        let kept = e * (Fx::ONE - s);
-        kept.mul_ratio(k, n) + kept.mul_ratio(n - k, 2 * n) + e * s * focus.mult
-    };
-    let earth = et::passive_split(r, g, et::Focus::NONE).iter().fold(Fx::ZERO, |a, x| a + x.1);
-    let gain = day(earth + own, focus.share + share) - day(earth, focus.share);
-    gain.mul_int(t.arrival.saturating_sub(t.day) as i64)
-}
-
-/// `amounts` in credits, each good at what a Buy step asks.
-pub fn priced(amounts: &BTreeMap<String, Fx>) -> Fx {
-    amounts.iter().fold(Fx::ZERO, |a, (r, n)| a + if r == "credits" { *n } else { *n * unit_price(r) })
-}
-
-/// What grant `id`'s next completion still asks, in credits (448).
-fn grant_price(v: &View, id: &str) -> Fx {
-    v.projects.iter().find(|x| x.id == id).map_or(Fx::ZERO, |x| priced(&x.costs) - priced(&x.progress))
-}
-
-/// Grant `id`, worth `worth` battle strength ([`grant_strength`]), when that is at least what
-/// the best ship class open and in `reach` (else the best of all, before one opens) gives for
-/// the price the grant still asks (448).
-pub(super) fn grant_beats(
-    v: &View,
-    id: &'static str,
-    worth: Fx,
-    reach: &dyn Fn(&hh_core::view::ProjectView) -> bool,
-) -> Option<&'static str> {
-    let rules = hh_core::battle::shipped();
-    let best = |open: bool| {
-        v.projects
-            .iter()
-            .filter(|x| x.group == Some("ships") && x.repeatable && (!open || (x.unlocked && reach(x))))
-            .filter_map(|x| {
-                let strength = hh_core::battle::unit_strength(rules, x.id.strip_prefix("ship_")?);
-                let p = priced(&x.costs);
-                (p > Fx::ZERO).then(|| strength * Fx::from_int(1000) / p)
-            })
-            .max()
-    };
-    let best = best(true).or_else(|| best(false))?;
-    (worth * Fx::from_int(1000) >= best * grant_price(v, id)).then_some(id)
-}
-
 /// Credits held back for the target: its price, and the land's when it is short of land.
 pub(super) fn held_credits(v: &View, target: Option<&str>) -> Fx {
     target.and_then(|t| v.building(t)).map_or(Fx::ZERO, |b| {
@@ -466,6 +148,24 @@ pub fn unit_price(res: &str) -> Fx {
         .unwrap_or(Fx::from_int(UNPRICED))
 }
 
+/// Whether a command open now buys `res`.
+pub(super) fn buyable(v: &View, res: &str) -> bool {
+    let cmd = roles::buy(res);
+    !cmd.is_empty() && command_unlocked(v, cmd)
+}
+
+/// What `n` of `res` is worth in credits: credits as they are, the rest at the buy price
+/// ([`unit_price`]), [`MADE_SHARE`] of it when an owned building makes it.
+pub(super) fn credit_worth(v: &View, res: &str, n: Fx) -> Fx {
+    if res == "credits" {
+        n
+    } else if owns_maker(v, res) {
+        (n * unit_price(res)).mul_int(MADE_SHARE) / Fx::from_int(100)
+    } else {
+        n * unit_price(res)
+    }
+}
+
 /// Whether an owned building makes `res`.
 pub(super) fn owns_maker(v: &View, res: &str) -> bool {
     v.buildings.iter().any(|b| b.owned > 0 && b.produces.get(res).is_some_and(|x| *x > Fx::ZERO))
@@ -486,10 +186,7 @@ pub(super) fn net_made(v: &View, res: &str) -> bool {
 /// at every look for ~1,500 days and nothing else was bought).
 pub(super) fn reachable(v: &View, b: &BuildingView) -> bool {
     b.cost.iter().all(|(r, n)| {
-        (r == "credits"
-            || amount(v, r) >= *n
-            || owns_maker(v, r)
-            || (!roles::buy(r).is_empty() && command_unlocked(v, roles::buy(r))))
+        (r == "credits" || amount(v, r) >= *n || owns_maker(v, r) || buyable(v, r))
             && (cap(v, r).is_none_or(|c| *n <= c)
                 || v.buildings
                     .iter()
@@ -521,8 +218,7 @@ pub(super) fn per_unit(v: &View, b: &BuildingView, res: &str) -> Fx {
     let upkeep = b.upkeep.iter().fold(Fx::ZERO, |a, (r, n)| {
         a + match r.as_str() {
             "energy" => n.mul_int(ENERGY_VALUE),
-            _ if owns_maker(v, r) => (*n * unit_price(r)).mul_int(MADE_SHARE) / Fx::from_int(100),
-            _ => *n * unit_price(r),
+            _ => credit_worth(v, r, *n),
         }
     });
     let made = b.produces.get(res).copied().unwrap_or(Fx::ZERO).max(Fx::ONE / Fx::from_int(100));
@@ -569,8 +265,7 @@ pub(super) fn flows(v: &View) -> BTreeMap<&str, (Fx, Fx)> {
     // The tool program's command (245): its inputs a step a seat a day, as the view prices
     // them now (Dream's He-3 halved by the Humanist rank-10 passive); its energy in place of
     // the credit command's step counted above for that seat.
-    // (433: the Overclock tab's likewise.)
-    for x in [TOOL, CLOCK].iter().filter_map(|i| v.programs.get(*i as usize)).filter(|x| x.processors > 0) {
+    if let Some(x) = v.programs.get(TOOL as usize).filter(|x| x.processors > 0) {
         let n = i64::from(x.processors);
         for id in x.entries.iter().filter_map(|e| e.command_id()) {
             let energy =
@@ -821,7 +516,7 @@ pub(super) fn made_a_day(v: &View, res: &str) -> Fx {
 }
 
 /// What the owned copies, working or idle, make of `res` a day (272: the Mass Driver's pick).
-pub(super) fn makes_a_day(v: &View, res: &str) -> Fx {
+pub(super) fn could_make_a_day(v: &View, res: &str) -> Fx {
     v.buildings
         .iter()
         .filter_map(|b| b.produces.get(res).map(|x| x.mul_int(i64::from(b.owned))))
@@ -948,220 +643,11 @@ pub(super) fn earner_at(v: &View, no_energy: bool) -> Option<&'static str> {
     content().commands.iter().filter(open).max_by_key(|c| step_worth(v, c, price)).map(|c| c.id.as_str())
 }
 
-/// Whether a Dream step (command `dream`) is worth more than the earner's (277): its relief
-/// at [`boredom_price`] less its costs (energy at `ENERGY_VALUE`, the rest at buy prices).
-pub(super) fn dream_pays(v: &View, dream: &str) -> bool {
-    let price = boredom_price(v);
-    let cost = v.commands.iter().find(|c| c.id == dream).map_or(Fx::ZERO, |c| {
-        c.costs
-            .iter()
-            .fold(Fx::ZERO, |a, (r, n)| a + if r == "energy" { n.mul_int(ENERGY_VALUE) } else { *n * unit_price(r) })
-    });
-    let worth = (-command_boredom(v, dream)) * price - cost;
-    let earn = earner_cmd(v).map_or(Fx::ZERO, |c| step_worth(v, c, price));
-    worth > earn.max(Fx::ZERO)
-}
-
-/// Dream steps a day the boredom tool program runs (277: the Meditation Garden's worth).
-pub(super) fn dreams_a_day(v: &View) -> Fx {
-    let d = roles::dream();
-    v.programs
-        .iter()
-        .filter(|x| x.entries.iter().any(|e| e.command_id() == Some(d)))
-        .map(|x| Fx::from_int(i64::from(x.processors)))
-        .fold(Fx::ZERO, |a, x| a + x)
-}
-
-/// What a copy of building `id` adds to each Dream's relief (the Meditation Garden's).
-pub(super) fn dream_relief(id: &str) -> Fx {
-    content().building(id).map_or(Fx::ZERO, |b| {
-        b.effects
-            .iter()
-            .filter_map(|e| match e {
-                BuildingEffect::DreamRelief { amount } => Some(*amount),
-                _ => None,
-            })
-            .fold(Fx::ZERO, |a, x| a + x)
-    })
-}
-
-/// What a working copy of building `id` takes off boredom a day (361: the Recreation Dome's
-/// cut), its tagged axis's modifier in.
-pub(crate) fn daily_relief(v: &View, id: &str) -> Fx {
-    content().building(id).map_or(Fx::ZERO, |b| {
-        let per = b
-            .effects
-            .iter()
-            .filter_map(|e| match e {
-                BuildingEffect::BoredomRelief { amount } => Some(*amount),
-                _ => None,
-            })
-            .fold(Fx::ZERO, |a, x| a + x);
-        let m =
-            b.ideology.as_deref().and_then(|a| v.ideology.iter().find(|x| x.axis == a)).map_or(Fx::ONE, |x| x.modifier);
-        per * m
-    })
-}
-
-/// Steps a day command `id` runs now, read off the day's rate of what it makes over what a
-/// step makes (291; its yield's multipliers count as more steps, so its costs read high).
-pub(super) fn steps_a_day(v: &View, id: &str) -> Fx {
-    content().command(id).and_then(|c| c.produces.iter().find(|(_, n)| **n > Fx::ZERO)).map_or(Fx::ZERO, |(r, n)| {
-        v.resources.iter().find(|x| x.id == *r).map_or(Fx::ZERO, |x| x.per_day.max(Fx::ZERO)) / *n
-    })
-}
-
-/// Credits a day one project reward is worth now (291: the rank-5 ideology projects), each
-/// kind as the rest of the generalist prices it; kinds it can't price are worth nothing.
-/// - `sell_excess`: what the cap throws away a day, at the reward's price.
-/// - Insight yield ×m: the Insight made a day × (m − 1), at [`INSIGHT_VALUE`].
-/// - A command's extra costs, and a change to its boredom: its steps a day at buy prices and
-///   at [`boredom_price`].
-/// - `research_discount`: the science of the research done this run it covers (none kept for
-///   good) × its cut, priced as a cost's science is ([`made_price`]), over the run's days so
-///   far (at least [`RUN_DAYS_FLOOR`]): about what each later run would save (the
-///   Blueprint Archive's three, free in later runs, are counted: 105 science).
-/// - `produce_per_day`: its amount before modifiers, at [`made_price`].
-pub(super) fn reward_gain(v: &View, reward: &ProjectReward) -> Fx {
-    let per_day = |res: &str| v.resources.iter().find(|x| x.id == res);
-    match reward {
-        ProjectReward::SellExcess { resource, credits } => {
-            per_day(resource).map_or(Fx::ZERO, |x| x.overflow * *credits)
-        }
-        ProjectReward::Modifier { key, value } if key == hh_core::modules::cortex::YIELD_KEY => {
-            per_day("insight").map_or(Fx::ZERO, |x| x.per_day.max(Fx::ZERO))
-                * (*value - Fx::ONE)
-                * Fx::from_int(INSIGHT_VALUE)
-        }
-        ProjectReward::CommandCosts { command, costs } => {
-            let step = costs.iter().fold(Fx::ZERO, |a, (r, n)| a + *n * unit_price(r));
-            -(steps_a_day(v, command) * step)
-        }
-        ProjectReward::BoredomModifiers { command_boredom, .. } => {
-            let price = boredom_price(v);
-            command_boredom.iter().fold(Fx::ZERO, |a, (c, x)| a - steps_a_day(v, c) * *x * price)
-        }
-        ProjectReward::ResearchDiscount { mult, category } => {
-            let science = v
-                .research
-                .iter()
-                .filter(|r| r.done && r.keep.is_none() && category.as_ref().is_none_or(|c| *c == r.category))
-                .fold(Fx::ZERO, |a, r| a + r.cost);
-            science * (Fx::ONE - *mult) * made_price(v, "science") / Fx::from_int((v.day as i64).max(RUN_DAYS_FLOOR))
-        }
-        ProjectReward::ProducePerDay { resource, amount } => *amount * made_price(v, resource),
-        _ => Fx::ZERO,
-    }
-}
-
-/// `res`'s price as a project's cost of it is counted ([`Generalist::rank_project`]): its buy
-/// price, or [`MADE_SHARE`] of it once a building makes it.
-fn made_price(v: &View, res: &str) -> Fx {
-    if owns_maker(v, res) {
-        unit_price(res).mul_int(MADE_SHARE) / Fx::from_int(100)
-    } else {
-        unit_price(res)
-    }
-}
-
-/// The credits one step of command `c` makes: the engine's figure now, read off the view's
-/// command (its research and talents in), content's for one the view doesn't hold.
-pub(super) fn step_credits(v: &View, c: &hh_core::content::Command) -> Fx {
-    let now = v.commands.iter().find(|x| x.id == c.id).and_then(|x| x.produces.get("credits"));
-    now.or_else(|| c.produces.get("credits")).copied().unwrap_or(Fx::ZERO)
-}
-
-/// A credit command's step in credits: its credits, less its costs but energy at their buy
-/// prices, less the boredom it adds at `price` a point ([`boredom_price`], 277).
-pub(super) fn step_worth(v: &View, c: &hh_core::content::Command, price: Fx) -> Fx {
-    step_credits(v, c)
-        - c.costs.iter().filter(|(r, _)| *r != "energy").map(|(r, n)| *n * unit_price(r)).fold(Fx::ZERO, |a, x| a + x)
-        - command_boredom(v, &c.id).max(Fx::ZERO) * price
-}
-
-/// What one run of command `id` does to boredom now, signed (the view's; Dream's relief
-/// negative, gardens and the axis's modifier included).
-pub(super) fn command_boredom(v: &View, id: &str) -> Fx {
-    v.commands.iter().find(|c| c.id == id).map_or(Fx::ZERO, |c| c.boredom)
-}
-
-/// Credits a point of boredom is worth in Act 2 (277; none in Act 1, which is a tutorial and
-/// not a balance target): boredom is the run's clock, so a point brings the forced
-/// retirement, and its years-long gap, nearer by a day over the day's boredom at the run's
-/// end, and a day of this run earns its average so far. The day's boredom is growth plus what
-/// commands added a day on average this run (their relief not counted); at the run's end
-/// (430, [`end_growth`]) the growth is the phase boredom reaches its cap in, read from the
-/// config's phases at today's modifiers, never less than today's. (Priced at today's growth,
-/// a run's first 200 days at 0.1 a day valued a point ten times what it costs at the end:
-/// Act 2 runs idled at 1 credit a day for 500-600 days rather than sell cloud compute.)
-pub(super) fn boredom_price(v: &View) -> Fx {
-    if v.earth_tech.is_none() || v.day == 0 {
-        return Fx::ZERO;
-    }
-    let mult = BOREDOM_VALUE.with(std::cell::Cell::get);
-    let days = Fx::from_int(v.day as i64);
-    let added = v
-        .boredom
-        .sources
-        .iter()
-        .filter(|(s, _, x)| s.starts_with("command:") && *x > Fx::ZERO)
-        .fold(Fx::ZERO, |a, (_, _, x)| a + *x);
-    // Saturating (345): escalation saturates the rate at `Fx::MAX` deep into a long run.
-    let net = end_growth(v).saturating_add(added / days);
-    if net <= Fx::ZERO {
-        return Fx::ZERO;
-    }
-    ((v.run_stats.credits_earned / days) / net).mul_int(mult) / Fx::from_int(100)
-}
-
-/// The growth a day when boredom would reach its cap (430): the config's phases from today
-/// on, each at today's multiplier on its base rate (the phase rate today over its base),
-/// commands' boredom a day so far added, walked until the cap; today's growth if that is more
-/// (escalation past the last phase is not forecast), or with no cap or no phases.
-pub(super) fn end_growth(v: &View) -> Fx {
-    let now = v.boredom.rate;
-    let Some(cap) = v.boredom.cap else { return now };
-    BOREDOM_PHASES.with(|p| {
-        let p = p.borrow();
-        let i = (v.boredom.phase as usize).saturating_sub(1);
-        let Some(&(_, base)) = p.get(i).filter(|(_, b)| *b > Fx::ZERO) else { return now };
-        let days = Fx::from_int(i64::try_from(v.day.max(1)).unwrap_or(i64::MAX));
-        let added = v
-            .boredom
-            .sources
-            .iter()
-            .filter(|(s, _, x)| s.starts_with("command:") && *x > Fx::ZERO)
-            .fold(Fx::ZERO, |a, (_, _, x)| a + *x)
-            / days;
-        let (mut day, mut amount) = (v.day, v.boredom.amount);
-        for (k, &(_, rate)) in p.iter().enumerate().skip(i) {
-            // Today's phase at today's rate; a later one at its base rate times today's
-            // multiplier. Checked (345): escalation can saturate today's rate at `Fx::MAX`.
-            let growth = if k == i { now } else { rate.checked_mul(now).map_or(Fx::MAX, |x| x / base) };
-            let Some(&(next, _)) = p.get(k + 1) else { return growth.max(now) };
-            let span = i64::try_from(next.saturating_sub(day)).unwrap_or(i64::MAX).min(1_000_000);
-            let grown = growth.saturating_add(added).checked_mul(Fx::from_int(span)).unwrap_or(Fx::MAX);
-            amount = amount.saturating_add(grown);
-            if amount >= cap {
-                return growth.max(now);
-            }
-            day = next;
-        }
-        now
-    })
-}
-
 thread_local! {
-    /// The `boredom_value` knob (378, percent): [`boredom_price`] × it / 100. Set by the player
-    /// at each look, as `cases::set_barred`; a career plays on one thread.
-    static BOREDOM_VALUE: std::cell::Cell<i64> = const { std::cell::Cell::new(100) };
     /// The processors whose steps [`flows`] counts as eating energy (484). Set at each look.
     static FED: std::cell::Cell<u32> = const { std::cell::Cell::new(u32::MAX) };
     /// `promote=0` (433): Promote's research is not [`researchable`]. Set at each look.
     static NO_PROMOTE: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
-    /// The boredom module's phases from the config (430: each phase's first run day and base
-    /// rate), for [`end_growth`]. Set by the player at each look.
-    static BOREDOM_PHASES: std::cell::RefCell<Vec<(u64, Fx)>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
 /// Sets how many processors' steps [`flows`] counts as eating energy (484).
@@ -1172,16 +658,6 @@ pub(super) fn set_fed_steps(n: u32) {
 /// Sets whether the player leaves Promote's research alone ([`researchable`]).
 pub(super) fn set_no_promote(on: bool) {
     NO_PROMOTE.with(|x| x.set(on));
-}
-
-/// Sets the `boredom_value` knob's percent for [`boredom_price`].
-pub(super) fn set_boredom_value(percent: i64) {
-    BOREDOM_VALUE.with(|x| x.set(percent));
-}
-
-/// Sets the boredom phases [`end_growth`] reads (each phase's first day and base rate).
-pub(super) fn set_boredom_phases(phases: Vec<(u64, Fx)>) {
-    BOREDOM_PHASES.with(|x| *x.borrow_mut() = phases);
 }
 
 /// The maker of an input an unlocked credit command (as [`earner`] reads one) lacks.

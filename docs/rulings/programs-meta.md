@@ -11,7 +11,7 @@ The lines as implemented: [rules/programs-verbs.md](../rules/programs-verbs.md).
   that set talents may use it, their play otherwise unchanged), **`assign processors <tab> N`**
   (360, parked P1: up to N using spare processors, never taking from other programs; was
   refused when fewer were free),
-  `assign processors`, `retire` and **`set speed <speed | pause>`** (393: was `set game speed`): only the speeds the
+  `retire` and **`set speed <speed | pause>`** (393: was `set game speed`): only the speeds the
   player has (50x and 200x with Accelerated Scheduling, as the buttons); `pause` is a
   breakpoint (the game pauses on the line's day, the player resumes by hand, the program
   going on from its next step; amendment #13469). The story's drops to 1x (355) still win;

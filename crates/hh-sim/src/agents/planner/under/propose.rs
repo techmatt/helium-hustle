@@ -80,7 +80,18 @@ impl Brain {
             .map(|(chain, ev)| (shares(&ev.goal, ev.days, ev.left, &ev.st), chain, ev.days))
             .filter(|(s, _, _)| s.0 >= now.0 + step)
             .max_by(|a, b| a.0.cmp(&b.0).then(b.1.len().cmp(&a.1.len())))?;
-        let sooner = growth
+        let sooner = Self::growth_first(cx, growth, chain, alone).map(|g| Proposal {
+            chain: g.chain.clone(),
+            recoup: Fx::ZERO,
+            why: "least, growth first",
+        });
+        Some(sooner.unwrap_or(Proposal { chain: chain.clone(), recoup: Fx::ZERO, why: "least" }))
+    }
+
+    /// The growth chain, of the best five a building leads, that gets `chain` soonest when it is
+    /// bought first, where that is sooner than `alone` (the days `chain` takes by itself).
+    fn growth_first<'g>(cx: &Cx, growth: &'g [Proposal], chain: &[Item], alone: Fx) -> Option<&'g Proposal> {
+        growth
             .iter()
             .filter(|g| matches!(g.chain.first(), Some(Item::Build(_))))
             .take(5)
@@ -99,15 +110,12 @@ impl Brain {
             })
             .filter(|(days, _)| *days + Fx::ONE < alone)
             .min_by_key(|(days, _)| *days)
-            .map(|(_, g)| Proposal { chain: g.chain.clone(), recoup: Fx::ZERO, why: "least, growth first" });
-        Some(sooner.unwrap_or(Proposal { chain: chain.clone(), recoup: Fx::ZERO, why: "least" }))
+            .map(|(_, g)| g)
     }
 
     /// Sets what the goal changes in the model: goods its basket asks for are not sold,
     /// and a lab is counted (and advised) as paused when no research on the critical path,
-    /// no Promote's research and no basket asks for science. (The rule is written for any
-    /// maker at its cap with no pad to carry it and nothing eating it, running again
-    /// under half its cap, but only the labs are considered: see the loop.)
+    /// no Promote's research and no basket asks for science.
     pub(super) fn refine(&mut self, cx: &mut Cx, needs: &[Need]) {
         let v = cx.v;
         let mut science = false;
@@ -129,38 +137,12 @@ impl Brain {
         }
         self.science_spoken = science;
         science |= cx.e.promote.values().any(|n| !n.is_empty());
-        let held = |res: &str| self.advice.hold.contains_key(res);
+        // Only the labs: a capped maker counted as absent had the chains buy another of it
+        // (nine Excavators in one read), so a rule for the others waits on a model that wakes
+        // an idle maker when a chain needs it.
         let mut idle: Vec<String> = Vec::new();
-        // Science makers first: what only an idle lab eats is unwanted too.
-        let mut makers: Vec<&hh_core::view::BuildingView> = v
-            .buildings
-            .iter()
-            .filter(|b| b.owned > 0 && !b.produces.is_empty() && !b.produces.contains_key("energy"))
-            .collect();
-        makers.sort_by_key(|b| !b.produces.contains_key("science"));
-        // Only the labs for now: a capped maker counted as absent had the chains buy
-        // another of it (nine Excavators in one read), so the rule for the others waits
-        // on a model that wakes an idle maker when a chain needs it.
-        for b in makers.into_iter().filter(|b| b.produces.contains_key("science")) {
-            let eaten = |res: &str| {
-                v.buildings
-                    .iter()
-                    .any(|x| x.owned > 0 && x.upkeep.contains_key(res) && !idle.iter().any(|id| id == x.id))
-            };
-            let paused = b.active < b.owned;
-            let unwanted = b.produces.keys().all(|res| {
-                if res == "science" {
-                    return !science;
-                }
-                let Some(cap) = crate::agents::cap(v, res) else { return false };
-                let full = if paused { amount(v, res).mul_int(2) >= cap } else { amount(v, res) >= cap };
-                // A good a pad carries is wanted whatever its pile (a full pad waiting on
-                // its cooldown is no reason to stop the Refinery); so is any good while a
-                // second pad stands, which takes what piles up.
-                let shipped = v.pads.len() > 1 || v.pads.iter().any(|p| p.good.as_deref() == Some(res.as_str()));
-                full && !shipped && !eaten(res) && !held(res) && !reserved.contains(&cx.m.idx(res))
-            });
-            if unwanted && self.pause_idle {
+        if self.pause_idle && !science {
+            for b in v.buildings.iter().filter(|b| b.owned > 0 && b.produces.contains_key("science")) {
                 idle.push(b.id.to_string());
                 if let Some(j) = cx.m.recipe(b.id) {
                     cx.n0[j] = Fx::ZERO;
@@ -235,7 +217,6 @@ impl Brain {
                 .map(|(id, x)| (id.clone(), *x))
                 .collect();
         self.seats = cx.e.fund.as_ref().map(|_| cx.goal0.seats);
-        self.land_scale = v.land_step;
         let evals = Self::candidates(&cx);
         let Critical { must, better, waiting } = self.critical(&cx, &needs, &evals);
         let note = format!(
@@ -320,26 +301,7 @@ impl Brain {
         // processor's income opened Fund on day 380 and ended short of its rank).
         let sooner = must.as_ref().filter(|_| !(bought && next_ok)).and_then(|m| {
             let alone = Self::eval(&cx, m)?.days;
-            growth
-                .iter()
-                .filter(|g| head_build(g))
-                .take(5)
-                .filter_map(|g| {
-                    // What both chains name is bought once.
-                    let mut spare = g.chain.clone();
-                    let rest = m.iter().filter(|it| match spare.iter().position(|x| x == *it) {
-                        Some(i) => {
-                            spare.remove(i);
-                            false
-                        }
-                        None => true,
-                    });
-                    let both: Vec<Item> = g.chain.iter().chain(rest).cloned().collect();
-                    Self::eval(&cx, &both).map(|ev| (ev.days, g))
-                })
-                .filter(|(days, _)| *days + Fx::ONE < alone)
-                .min_by_key(|(days, _)| *days)
-                .map(|(_, g)| g.chain.clone())
+            Self::growth_first(&cx, &growth, m, alone).map(|g| g.chain.clone())
         });
         let main = if bought && next_ok {
             Some(Proposal { chain: kept, recoup: Fx::ZERO, why: "chain" })
@@ -495,7 +457,7 @@ impl Brain {
             if short > 0 {
                 let per = v.land_per_purchase.floor_int().max(1);
                 let land: Fx = (0..(short + per - 1) / per)
-                    .map(|q| v.land_price * self.land_scale.pow_int(q).unwrap_or(Fx::MAX))
+                    .map(|q| v.land_price * v.land_step.pow_int(q).unwrap_or(Fx::MAX))
                     .sum();
                 *a.hold.entry("credits".to_string()).or_insert(Fx::ZERO) += land;
             }

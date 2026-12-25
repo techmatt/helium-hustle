@@ -7,11 +7,12 @@
 //! Shared helpers, before writing a local one:
 //! - here: `baseline`, `baseline_with` (a param changed), `rules`, `revealed` (timeline 1
 //!   running), `later` (timeline 2), `with_tech` (Earth Tech upgrades reached), `th` (an
-//!   upgrade's row threshold), `reach_arrival`, `set_rank`, `complete_chain_before`,
+//!   upgrade's row threshold), `reach_arrival`, `fall`, `set_rank`, `complete_chain_before`,
 //!   `logic_open`, `all_lines_open`, `open_if`, `open_meta`, `f`, `set`, `outcomes`, `golden_session`, `script_game` and
 //!   `script_state` (one scripted game's states every 25 ticks, played once);
 //! - `support.rs`: `own` (paid copies), `program`, `put` (its result), `put_ok`,
-//!   `lines` and `write` (from text that must read), `play_ready`, `at` and
+//!   `lines` and `write` (from text that must read), `coloned` (its block lines given their
+//!   colons), `play_ready`, `at` and
 //!   `at_step` (where program 0 stands), the lines `build`, `when` (an `if`), `until`, `act` and
 //!   `act_this` (naming `this`), `buy`, `cheat`, `retire`, `nearly_paid` (a project one step
 //!   from done), `Rand` (the fuzz tests' generator).
@@ -240,7 +241,7 @@ pub(crate) fn outcomes(g: &crate::GameState) -> Vec<Option<crate::state::LineOut
 // The golden constants: update all four together on a `RULES_REVISION` bump
 // with `python scripts/set_golden.py` (it also sets `GOLDEN_*` in
 // scripts/wasm-smoke.mjs); never type them (docs/rules-changes.md).
-const GOLDEN_REVISION: u32 = 202;
+const GOLDEN_REVISION: u32 = 203;
 const GOLDEN_FINGERPRINT: &str = "2af7c2c4765427fa";
 const GOLDEN_CONTENT_HASH: &str = "ecaa1439c4b35b2a";
 const GOLDEN_CONFIG_HASH: &str = "17727be7d0c59285";

@@ -45,8 +45,8 @@ pub fn output_per_year(r: &Rules, g: &GameState) -> Fx {
 }
 
 /// Earth production's ship points a year now, before concern (255): its calendar curve
-/// (`production_before_levels`) times the level multipliers, `earth_production_mult` (248:
-/// Industry's capstone), at once. 0 with no timeline.
+/// (`production_before_levels`) times the level multipliers, `earth_production_mult`
+/// (its sources: docs/rules/production.md), at once. 0 with no timeline.
 pub fn points_per_year(r: &Rules, g: &GameState) -> Fx {
     let Some(t) = g.saga.timeline.as_ref() else { return Fx::ZERO };
     production_before_levels(r, &t.swarm, t.day) * crate::modifiers::modifier(r, g, LAUNCH_KEY)

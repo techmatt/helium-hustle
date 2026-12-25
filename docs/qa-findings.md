@@ -131,7 +131,7 @@ Guards that cover them: `the_view_fills_every_text_placeholder`, `a_play_log_rep
 `every_project_effect_reads_as_a_sentence`, `a_paused_draft_grants_nothing_…`,
 `a_retirement_notes_what_the_run_unlocked_since_its_last_day`, qa's `HH_NEW` *battle* and
 *rows*, e2e section 8 (Text's Apply), 398's `storage_check.mjs`, the hunts' `hunt.mjs` scripts
-([web/QA.md](../web/QA.md)),
+([web/QA-HUNTS.md](../web/QA-HUNTS.md)),
 `a_project_paid_in_full_with_no_rate_set_completes`, `a_locked_last_line_stays_red_through_the_wrap`.
 
 New fixed rows go in a table here (the next is 496): `| # | Finding | Fix | Guard |`.

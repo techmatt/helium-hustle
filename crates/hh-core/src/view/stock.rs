@@ -273,17 +273,12 @@ fn cost_math(r: &Rules, g: &GameState, b: &Building, cost: &BTreeMap<String, Fx>
 /// named by the upgrade (or its part) that sets it; an event-gated building by the event
 /// that opens it this run.
 fn lock_reason(g: &GameState, b: &Building) -> Option<String> {
-    use crate::content::{Requirement as R, TechEffect, Unlock};
+    use crate::content::Requirement as R;
     if economy::unlocked(g, b) {
         return None;
     }
-    let c = content();
     if economy::requirement_met(g, &b.requires) {
-        let by = c
-            .events
-            .iter()
-            .find(|e| e.unlocks.iter().any(|u| matches!(u, Unlock::EnableBuilding { building } if building == &b.id)));
-        return Some(match by {
+        return Some(match super::requires::opens_building(&b.id) {
             Some(e) if !e.title.is_empty() => format!("Opened by {} this run", e.title),
             _ => "Opened by an event this run".to_string(),
         });
@@ -294,20 +289,11 @@ fn lock_reason(g: &GameState, b: &Building) -> Option<String> {
         R::QuestCompleted { quest } => format!("Opens once {} is done", name(quest)),
         R::Research { research } => format!("Needs research: {}", name(research)),
         R::Project { project } => format!("Needs the project {}", name(project)),
-        R::Flag { flag } => {
-            let sets =
-                |effects: &[TechEffect]| effects.iter().any(|e| matches!(e, TechEffect::Flag { flag: f } if f == flag));
-            let by = c.earth_tech.iter().find_map(|t| {
-                if sets(&t.effects) {
-                    return Some(t.name.clone());
-                }
-                t.parts.iter().flatten().find(|p| sets(&p.effects)).map(|p| format!("{} ({})", t.name, p.name))
-            });
-            match by {
-                Some(n) => format!("Needs Earth Tech: {n}"),
-                None => format!("Needs {}", name(flag)),
-            }
-        }
+        R::Flag { flag } => match super::requires::tech_granting(flag) {
+            Some((t, Some(p))) => format!("Needs Earth Tech: {} ({})", t.name, p.name),
+            Some((t, None)) => format!("Needs Earth Tech: {}", t.name),
+            None => format!("Needs {}", name(flag)),
+        },
     })
 }
 

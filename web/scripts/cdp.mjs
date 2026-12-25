@@ -1,5 +1,5 @@
 // The DevTools-protocol harness shared by e2e.mjs, qa.mjs and
-// experiments/results/027_art_in_game/shots.mjs: headless Edge or Chrome, no packages.
+// the items' own scripts under experiments/results/: headless Edge or Chrome, no packages.
 //   pageUrl(script)  HH_URL, required (a `vite preview` of a static build; exits if unset)
 //   launch(opts)     a browser with one page: { send, evaluate, errors, close }; `opts.profileRoot`
 //                    (a scratch folder under out/) is required
@@ -7,8 +7,8 @@
 //   driver(b, opts)  page helpers on it (no `evaluate` or `send`: those are `launch()`'s; `load`
 //                    opens `opts.url` as given, so pass `pageUrl()`'s for `?dev`): waitFor, load, click, panel (a panel or a takeover:
 //                    TAKEOVER_TILES), debugMenu, cheats, setCheats, grant...,
-//                    startScenario, closeTakeover, the Programs view's programTab, writeProgram and
-//                    saveProgram, real keys: press and type,
+//                    startScenario, closeTakeover, the Programs view's openText, programTab, writeProgram and
+//                    saveProgram, a real click and keys: clickAt, press and type,
 //                    and the Act 2 routes: clearModals, checkpoint (a quest id:
 //                    `qpower_boot_sequence`), namedCheckpoint (the id of an index.json row with `named: true`:
 //                    `act2_start`, `act2_timeline4`), toAct2, toAct2Plain (Cheats off), toFirstContact, toArrival
@@ -503,12 +503,17 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
     await click(`[data-testid="text-editor-tab-${i}"], [data-testid="blocks-tab-${i}"]`, `program ${i}'s tab`);
     await sleep(200);
   };
+  /** The Programs view (its nav tile, unless it is open) in Text mode, its text area up. The view
+   * remembers its mode. */
+  const openText = async () => {
+    await panel('programs');
+    if (!(await exists('[data-testid="text-editor"]'))) await click('[data-testid="mode-text"]', 'Text mode');
+    await waitFor(`!!document.querySelector('[data-testid="text-editor-area"]')`, 'the text area', 3000);
+  };
   /** Program `i`'s whole text replaced in Text mode, as one edit the browser's undo knows,
    * then applied: paused it applies itself, else (or held back) by the Apply button. */
   const writeProgram = async (i, program) => {
-    await panel('programs');
-    await click('[data-testid="mode-text"]', 'Text mode');
-    await waitFor(`!!document.querySelector('[data-testid="text-editor-area"]')`, 'the text area', 3000);
+    await openText();
     await programTab(i);
     await evaluate(`(() => {
       const a = document.querySelector('[data-testid="text-editor-area"]');
@@ -529,12 +534,19 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
     await click('[data-testid="loadout-save-new"]', `save ${name}`);
     await sleep(300);
   };
+  /** Real mouse input at a point of the page: `clicks` clicks in a row. `modifiers`: as `press`'s. */
+  const clickAt = async (x, y, { modifiers = 0, clicks = 1 } = {}) => {
+    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, modifiers });
+    for (let n = 1; n <= clicks; n++)
+      for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: n, modifiers });
+    await sleep(120);
+  };
   /** One real key (`Input.dispatchKeyEvent`: focus, defaults and the browser's own editing
-   * as for a player's), by its `KeyboardEvent.key`. `modifiers`: 1 Alt, 2 Ctrl, 8 Shift;
+   * as for a player's), by its `KeyboardEvent.key`. `text`: what it types ('\r' for Enter). `modifiers`: 1 Alt, 2 Ctrl, 8 Shift;
    * `commands`: the editing command a headless page needs beside it (Ctrl+Z: ['undo']; a
    * caret arrow: ['moveLeft']). */
   const press = async (key, { modifiers = 0, commands, text: typed } = {}) => {
-    const p = { key, code: /^[a-z]$/i.test(key) ? `Key${key.toUpperCase()}` : key, windowsVirtualKeyCode: KEY_CODES[key] ?? key.toUpperCase().charCodeAt(0), modifiers };
+    const p = { key, code: /^[a-z]$/i.test(key) ? `Key${key.toUpperCase()}` : /^\d$/.test(key) ? `Digit${key}` : key === ' ' ? 'Space' : key, windowsVirtualKeyCode: KEY_CODES[key] ?? key.toUpperCase().charCodeAt(0), modifiers };
     await send('Input.dispatchKeyEvent', { type: typed ? 'keyDown' : 'rawKeyDown', ...p, ...(typed ? { text: typed } : {}), ...(commands ? { commands } : {}) });
     await send('Input.dispatchKeyEvent', { type: 'keyUp', ...p });
   };
@@ -644,8 +656,10 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
     startScenario,
     closeTakeover,
     programTab,
+    openText,
     writeProgram,
     saveProgram,
+    clickAt,
     press,
     type,
     atFirstContact,

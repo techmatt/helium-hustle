@@ -559,7 +559,8 @@ fn row_label(c: &Cell, multi: bool) -> String {
 /// How far automation alone carries a run (docs/experiments.md, *Measures*, Hands-off):
 /// each `handsoff` row against the `author` row of its config and variant,
 /// on the same seeds: credits a finished run from run 2 on, and milestones
-/// first met from run 2 on (run 1 is the author's in both).
+/// first met from run 2 on (its run 1 is the expert's at medium's looks, as the `author` row is
+/// in `experiments/handsoff.json`; the ladder's `author` is the generalist at medium).
 fn hands_off(t: &mut String, sums: &[Summary], multi: bool) {
     let pairs: Vec<(&Summary, &Summary)> = sums
         .iter()

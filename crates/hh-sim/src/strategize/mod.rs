@@ -362,9 +362,9 @@ fn show(rest: &[String]) -> Result<String, Fail> {
 }
 
 /// `hh-sim strategy regenerate [KEY ...] [--threads T]`: every start stored in the game's
-/// file (or those named) searched again, the career first, each on the seeds and for the
-/// runs it was searched on before, and written where the held-out guard lets it (206): a
-/// refusal keeps the stored entry and the next start goes on. The one command after a rules
+/// file (or those named) searched again, the career first, each on the seeds and the
+/// axis it was searched on before (a career for three runs with `--extend`, a checkpoint for
+/// one), and written where the held-out guard lets it (206): a refusal keeps the stored entry and the next start goes on. The one command after a rules
 /// change (the checkpoint starts search from the saved checkpoints as they stand:
 /// `checkpoints make` first when those are stale too). Of the search's options only
 /// `--threads` (205: another would silently win over the stored seeds, runs or axis), and

@@ -41,7 +41,6 @@ pub const KNOBS: &[&str] = &[
     "ship_day",
     "fuel_line",
     "proj_payback",
-    "scope_first",
     "cap_at",
     "dream_tool",
     "theorems",
@@ -71,12 +70,8 @@ pub const KNOBS: &[&str] = &[
     "simple_ships",
     "simple_talents",
     "cells",
-    "overclock",
     "rank_line",
-    "build_line",
-    "ifs",
     "fringe",
-    "fringe_alone",
     "fringe_years",
     "research_projects",
     "grant",
@@ -142,9 +137,6 @@ pub struct Generalist {
     /// row, before and by default; 0 only when no other track is worth ticking). Strategy,
     /// not a rule.
     pub(super) fringe: u32,
-    /// While Fringe is ticked for its rows, no other track is (`fringe_alone`, 447, off): the
-    /// first row, credits +10%, comes in half the time. Strategy, not a rule.
-    pub(super) fringe_alone: bool,
     /// Fringe is ticked for its rows only while the next one is within this many calendar years
     /// at half of what is directed now, Focus's pool and what is sent ([`directed_a_day`])
     /// (`fringe_years=N`, 447; 20 by default, 0 always): since 444 its first row is ten times
@@ -183,7 +175,7 @@ pub struct Generalist {
     /// The table's `Build` rows (Proving Grounds) up to N in every Act 2 run, after the export
     /// line's rows in [`Self::pick`]'s order, under every aim that reaches them (not the
     /// quest's building, a bottleneck, the boredom cap or a rank's or project's processors,
-    /// which come first) (`pg_run=N`, 332; none by default since 484, 8 from 335, 0 none): the hands-free
+    /// which come first) (`pg_run=N`, 332; 0, none, by default since 484): the hands-free
     /// set's few a run, where the table's own row, behind the project aim, bought about one
     /// and a half a run. Growth goes first. Strategy, not a rule; its reads:
     /// experiments/results/332_skilled_earth_tech_and_set_rebase, 335_skilled_launches_and_fleet_funding.
@@ -253,11 +245,6 @@ pub struct Generalist {
     /// basics). Strategy, not a rule; in no tier (358's reads: Feed the Yards earlier,
     /// Artificial Cognition unmoved).
     pub(super) proj_payback: u64,
-    /// `scope_first` (358; 0 off; only with `telescope=6`, off by default since 366, which
-    /// weighs the rebuild): in Act 2 the Telescope's rebuild row, once open, is
-    /// funded like the table's project, right after it (ahead of the objective's and the
-    /// ships'): its Alert runs from the day it stands, so every year earlier counts.
-    pub(super) scope_first: bool,
     /// In Act 2, while the target costs more energy than is on hand ([`energy_short`]), the
     /// lines that eat energy pause: loads, Promote, Introspect, Fund, buys but the pads' fuel
     /// and the target's own materials, and an energy-eating credit command; the boredom
@@ -268,8 +255,7 @@ pub struct Generalist {
     /// ATLAS's share of new Insight (307, 477; `appease=N`, a percent, 100 by default).
     pub(super) appease: u32,
     /// `plain=1` (433, casual's; off): plain-line programs only, so no `up to rank K` on the
-    /// Fund line and no `if` or `up to` line whatever `ifs` and `build_line` say. Strategy,
-    /// not a rule: what a tier knows to do (Matt, 2026-12-21).
+    /// Fund line whatever `rank_line` says. Strategy, not a rule: what a tier knows to do (Matt, 2026-12-21).
     pub(super) plain: bool,
     /// `simple_ships=1` (433, casual's and medium's; off): the simple ship rule. The open
     /// class of most strength per price is funded (one already paid into is still finished
@@ -287,19 +273,9 @@ pub struct Generalist {
     /// ([`cases::cells_pick`]) in place of the table's credits; the array is still bought only
     /// as energy's cheapest maker (its `Skip` row).
     pub(super) cells: bool,
-    /// `overclock=N` (433; 0 off): in Act 2, once the Overclock commands are open, up to N
-    /// seats run them on their own tab (processing's; from 4 seats extraction's too).
-    pub(super) overclock: u32,
     /// `rank_line` (433, on): a Fund line written for a rank the run plays to carries `up to
     /// rank K`, so Fund stops at the rank between looks.
     pub(super) rank_line: bool,
-    /// `build_line` (433; off): once program logic is open, the main program ends its buys
-    /// with the target's own purchase (`buy land up to N` when land is short, then `build
-    /// <target> up to n+1`), so a sparse-look player's target is bought between looks.
-    pub(super) build_line: bool,
-    /// `ifs=1` (433; off): in Act 2 it buys Programming and Conditional Logic once,
-    /// then guards the pad fuel's buy line with an `if` (never with `plain`).
-    pub(super) ifs: bool,
     /// The rank this look's Fund line plays to, when it is the run's own goal (`rank_line`).
     pub(super) rank_goal: Option<i32>,
     /// `ship_reach=N` (378; percent, 0 off): a Ships-group class is funded, and a part-paid
@@ -480,7 +456,6 @@ impl Generalist {
             both: k.get("both", 0) > 0,
             fuel_line: k.get("fuel_line", 1) > 0,
             proj_payback: k.get("proj_payback", 0).clamp(0, 100_000) as u64,
-            scope_first: k.get("scope_first", 0) > 0,
             energy_hold: k.get("energy_hold", 1) > 0,
             appease: k.get("appease", 100).clamp(0, 100) as u32,
             plain: k.get("plain", 0) > 0,
@@ -488,12 +463,8 @@ impl Generalist {
             talents: None,
             simple_ships: simple,
             cells: k.get("cells", 0) > 0,
-            overclock: k.get("overclock", 0).clamp(0, 64) as u32,
             rank_line: k.get("rank_line", 1) > 0,
-            build_line: k.get("build_line", 0) > 0,
-            ifs: k.get("ifs", 0) > 0,
             fringe: k.get("fringe", 1).clamp(0, 1000) as u32,
-            fringe_alone: k.get("fringe_alone", 0) > 0,
             fringe_years: k.get("fringe_years", 20).clamp(0, 1000) as u64,
             research_projects: k.get("research_projects", 0).clamp(0, 1000) as u64,
             grant: k.get("grant", 100).clamp(0, 100_000),
