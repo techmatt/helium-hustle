@@ -159,7 +159,7 @@ pub fn choices(r: &Rules, g: &GameState, kind: VarType) -> Vec<(String, String)>
         VarType::Project => c
             .projects
             .iter()
-            .filter(|p| projects::unlocked(r, g, p) || projects::completed(g, &p.id) || seen.projects.contains(&p.id))
+            .filter(|p| projects::completed(g, &p.id) || crate::modules::career::project_known(r, g, p))
             .map(|p| (p.id.clone(), p.name.clone()))
             .collect(),
     }

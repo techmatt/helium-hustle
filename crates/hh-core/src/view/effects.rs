@@ -24,14 +24,15 @@ use crate::state::GameState;
 /// One target and what changes on it.
 #[derive(Debug, Clone, Serialize)]
 pub struct EffectGroup {
-    /// "Fabricator upgrade", "New power plants", "Opens command".
+    /// "Fabricator upgrade", "New power plants", "Opens command". Empty (495): no heading, its
+    /// items alone, as a building's production line (a project's daily production).
     pub target: String,
     /// A condition lines can't say, as prose ("while boredom is above 75% of its cap").
     pub when: Option<String>,
     pub items: Vec<EffectItem>,
     /// (334) The group as a full sentence ("Blueprints research you bought earlier this timeline costs 20%
     /// less."), which a project's card shows in place of its target and items. Written for
-    /// every project reward ([`project`]); none on other cards' groups.
+    /// every project reward ([`project`]) but what it makes a day (495); none on other cards' groups.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sentence: Option<String>,
 }
@@ -146,7 +147,7 @@ pub(super) fn listed(names: &[String]) -> String {
 }
 
 /// (334) A modifier key at factor `f` as a project card's sentence: `None` for a key no
-/// project reward uses yet (the check `every_project_effect_reads_as_a_sentence` names it).
+/// project reward uses yet (the check `every_project_effect_but_production_reads_as_a_sentence` names it).
 fn modifier_sentence(key: &str, f: Fx) -> Option<String> {
     let up = f > Fx::ONE;
     let more = if up { "more" } else { "less" };
@@ -1081,12 +1082,12 @@ pub fn project(p: &Project) -> Vec<EffectGroup> {
                 )],
             )),
             ProjectReward::ProducePerDay { resource, amount } => out.push(group(
-                "Income",
+                "",
                 vec![EffectItem::new(
                     res_icon(resource),
                     Form::Add,
                     *amount,
-                    format!("{} a day", res_name(resource)),
+                    format!("{}/day", res_name(resource)),
                     true,
                 )],
             )),
@@ -1120,7 +1121,8 @@ pub fn project(p: &Project) -> Vec<EffectGroup> {
 }
 
 /// (334) The sentence for the `k`th group `g` reward `reward` made on a project's card;
-/// `None` for one the renderer can't say yet (the check holds every project's to one).
+/// `None` for what it makes a day (its line says it) and for one the renderer can't say yet
+/// (the check holds every other project's to one).
 fn reward_sentence(reward: &ProjectReward, k: usize, g: &EffectGroup) -> Option<String> {
     let c = content();
     Some(match reward {
@@ -1189,9 +1191,8 @@ fn reward_sentence(reward: &ProjectReward, k: usize, g: &EffectGroup) -> Option<
                 None => format!("Research you bought earlier this timeline costs {} {less}.", pct(*mult)),
             }
         }
-        ProjectReward::ProducePerDay { resource, amount } => {
-            format!("You make {} more {} a day.", words(*amount), res_name(resource))
-        }
+        // 495 (Matt): a production line, as a building's ("+2 Science/day").
+        ProjectReward::ProducePerDay { .. } => return None,
         ProjectReward::EarthTechPerDay { track, amount } => {
             let name = c.earth_tech_track(track).map_or(track.as_str(), |t| t.name.as_str());
             format!("The {name} track gains {} Earth Tech a day.", words(*amount))

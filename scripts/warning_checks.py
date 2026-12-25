@@ -55,8 +55,9 @@ Checks:
   the synced `C:\\Code\\gdrive-sync\\helium-hustle\\playlogs`, else `out/playlogs`) that has a
   play record and no accelerator, and surfaces its `warning: human floor:` lines. Each log
   plays a skilled career as long as the human's: minutes, so on request only.
-- checkpoints: a saved debug checkpoint (web/public/checkpoints/index.json) made on a rules
-  revision other than `RULES_REVISION`: stale, the debug menu marks it (docs/checkpoints.md;
+- checkpoints: a saved debug checkpoint (web/public/checkpoints/index.json) made on another rules
+  revision, config, content, sim player or engine code than this tree's (`hh-sim checkpoints
+  stale`, on the test lanes' build after a change to any of them; docs/checkpoints.md;
   the full lane rebuilds them, so this is a backstop). The expert's stored strategies are
   not checked: they leave routine work (Matt, 2026-12-03; docs/strategies.md).
 - checks: one of the checks above crashed (its exception); the rest may not have run.
@@ -511,6 +512,8 @@ TABLE_PATHS = (*EFFECT_PATHS, "scripts/design_tables.py", "docs/tables/")
 BALANCE_PATHS = ("crates/hh-core/", "crates/hh-sim/", "content/", "scenarios/", "configs/",
                  "experiments/balance.json", "Cargo.")
 
+CHECKPOINT_PATHS = (*BALANCE_PATHS, "web/public/checkpoints/")
+
 
 def touched():
     """Paths changed since the branch left main, committed or not; None when git
@@ -582,15 +585,16 @@ def check_fmt():
 
 
 def check_checkpoints():
-    """Saved debug checkpoints made on another rules revision (docs/checkpoints.md)."""
-    index = ROOT / "web" / "public" / "checkpoints" / "index.json"
-    if not index.exists():
+    """Saved debug checkpoints not made on this tree's rules, content and player, by their hashes
+    and not the revision alone (495; docs/checkpoints.md), on the test lanes' hh-sim."""
+    exe = sim_exe("checkpoints")
+    if exe is None:
         return
-    now = int(re.search(r"pub const RULES_REVISION: u32 = (\d+);", (SRC / "lib.rs").read_text(encoding="utf-8")).group(1))
-    made = sorted({c["rules_revision"] for c in json.loads(index.read_text(encoding="utf-8"))})
-    if made and made != [now]:
-        warn("checkpoints", f"the saved debug checkpoints were made on rules revision {', '.join(map(str, made))} "
-                            f"(this is {now}): stale; the full lane (`cargo test-all`) rebuilds them")
+    r = run([str(exe), "checkpoints", "stale"])
+    said = r.stdout.strip()
+    if r.returncode != 0 or said != "current":
+        warn("checkpoints", f"the saved debug checkpoints: {said or r.stderr.strip()[:300]}; "
+                            "the full lane (`cargo test-all`) rebuilds them, to commit")
 
 
 def main():
@@ -620,7 +624,8 @@ def main():
             check_docs()
             check_fmt()
             check_qa()
-            check_checkpoints()
+            if wanted("--no-balance", CHECKPOINT_PATHS, changed):
+                check_checkpoints()
             if wanted("--no-effects", EFFECT_PATHS, changed):
                 check_effects()
             if wanted("--no-effects", TABLE_PATHS, changed):

@@ -33,7 +33,9 @@ Split from [ui.md](ui.md) in 289. The rest of the UI rulings are there.
   below, then the funding rows full width, every button inside the card. Its effect lines
   read as full sentences ("Blueprints research you bought earlier this timeline costs 20% less.", not
   "−20% Cost of Blueprints research bought earlier this timeline"), still generated from content's effect
-  data (`EffectGroup.sentence`; the test `every_project_effect_reads_as_a_sentence`). Hover
+  data (`EffectGroup.sentence`; the test `every_project_effect_but_production_reads_as_a_sentence`);
+  what a project makes a day (`produce_per_day`) reads instead as a building's production line, icon and
+  "+2 Science/day" (Matt, Dec 24; 495). Hover
   cards stay within the viewport (flip or shift). *Default (334, staging question
   unanswered):* sentences on every project card (panel, Saga, hover: one component); other
   cards keep the lines above; the Ships group's compact cards keep no effect lines.
@@ -60,7 +62,8 @@ Split from [ui.md](ui.md) in 289. The rest of the UI rulings are there.
   (its breakdown once Market Awareness is researched); land's price has a building price's hover.
 - **Launch Pads' Markets table (Matt, Dec 24; 489)** has a row a good and multiplies out what one
   unit pays: base price × demand (its tier until Market Awareness) × what the speculators leave ×
-  bonuses, each factor's parts on hover. *Default:* what one unit pays shows from the start, as a
+  bonuses, each factor's parts on hover. Few digits (Matt, Dec 24; 495): demand and what one unit pays to
+  one decimal, the two factors to two places; the hovers keep theirs. *Default:* what one unit pays shows from the start, as a
   pad's "Would pay" does.
 - **The Retirement panel lists what the next base starts with (Matt, Dec 24; 489),** "Your next base
   will start with…": every resource, building, research, score and program, each part by its source.

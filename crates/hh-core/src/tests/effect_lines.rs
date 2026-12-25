@@ -40,11 +40,20 @@ fn every_effect_in_content_renders() {
 }
 
 /// 334: a project's card reads its effects as full sentences (Matt's example, Blueprint
-/// Archive's discount); every group of every project has one.
+/// Archive's discount); every group of every project has one, but (495, Matt) what it makes a
+/// day, which is a building's production line: no heading, "+2 Science/day".
 #[test]
-fn every_project_effect_reads_as_a_sentence() {
+fn every_project_effect_but_production_reads_as_a_sentence() {
     for p in &content().projects {
         for g in crate::view::effects::project(p) {
+            if g.target.is_empty() {
+                let made = |x: &crate::content::ProjectReward| {
+                    matches!(x, crate::content::ProjectReward::ProducePerDay { .. })
+                };
+                assert!(p.rewards.iter().any(made) && g.sentence.is_none(), "{}: {:?}", p.id, g.items);
+                assert!(g.items.iter().all(|i| i.icon.is_some() && i.label.ends_with("/day")), "{}", p.id);
+                continue;
+            }
             let s = g.sentence.as_deref().unwrap_or_else(|| panic!("{}: no sentence for {:?}", p.id, g.target));
             assert!(s.ends_with('.') && s.chars().next().is_some_and(char::is_uppercase), "{}: {s}", p.id);
         }
@@ -60,6 +69,10 @@ fn every_project_effect_reads_as_a_sentence() {
         said("blueprint_archive")
     );
     assert_eq!(said("earth_grid_expansion"), ["Buy Power costs 50% less.", "Opens the Microwave Receiver building."]);
+    // 495: the Archive's other reward stays a sentence, its Science a production line.
+    assert_eq!(said("research_archive"), ["Research you bought earlier this timeline costs 50% less."]);
+    let archive = all(&crate::view::effects::project(content().project("research_archive").unwrap()));
+    assert_eq!(archive[1], ": 2 Science/day");
     // 341: "A Ark" and "A AEGIS" read with their article.
     assert_eq!(said("ship_ark"), ["An Ark joins Earth's fleet."]);
     assert_eq!(said("ship_picket"), ["A Picket joins Earth's fleet."]);

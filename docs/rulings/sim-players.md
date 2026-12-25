@@ -67,7 +67,7 @@ split from [sim.md](sim.md) (188). What each knob named here is (`table_hold`, `
   273; [act2.md](act2.md), *Act 2's yardsticks*).
 - **Checkpoints (Matt, 2026-12-03; 221).** Made by the generalist and rebuilt automatically
   when the rules change. *Default (221, open):* a full-lane test rebuilds stale ones (another
-  rules revision, config or player) into the tree; the stale-checkpoint warning stays as a
+  rules revision, config, content, player or, since 495, engine code) into the tree; the stale-checkpoint warning stays as a
   backstop ([checkpoints.md](../checkpoints.md)).
 - **The expert, the planner, the reference opening and players run plans:**
   [sim-expert.md](sim-expert.md) (split in 440).

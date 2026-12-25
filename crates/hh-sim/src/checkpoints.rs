@@ -415,9 +415,17 @@ fn code_of<'a>(files: impl Iterator<Item = (&'a str, &'a str)>) -> String {
     hh_core::hash::hex(hh_core::hash::fnv1a64(&bytes))
 }
 
+/// (495) The engine's code version: a hash over `hh-core`'s sources but its tests, whole-line
+/// comments left out, taken as this binary was built (`build.rs`). A rule edited again under a
+/// revision already bumped moves it (493's date fixes left a checkpoint a day off, unseen). Only
+/// the index holds it: where play didn't move, a rebuild leaves the game files as they were.
+pub fn rules_code() -> &'static str {
+    env!("HH_RULES_CODE")
+}
+
 /// Why the checkpoints under `root` are stale, if they are: an index entry made on another
-/// rules revision, config, player spec, player code ([`player_code`]) or content
-/// ([`content_code`]) than today's (none: current).
+/// rules revision, config, player spec, player code ([`player_code`]), content
+/// ([`content_code`]) or engine code ([`rules_code`]) than today's (none: current).
 pub fn stale(root: &Path) -> Result<Option<String>, String> {
     let index: Vec<serde_json::Value> =
         serde_json::from_str(&crate::files::read(&at(root, &format!("{DIR}/index.json")))?)
@@ -453,6 +461,10 @@ pub fn stale(root: &Path) -> Result<Option<String>, String> {
         let k = c["content_code"].as_str();
         if k != Some(&made_of) {
             return Ok(Some(format!("{}: made on content {k:?}; today {made_of}", c["id"])));
+        }
+        let k = c["rules_code"].as_str();
+        if k != Some(rules_code()) {
+            return Ok(Some(format!("{}: made on engine code {k:?}; today {}", c["id"], rules_code())));
         }
     }
     Ok(None)
@@ -555,6 +567,7 @@ fn make(args: &[String]) -> Result<String, Fail> {
         if let Some(m) = entry.as_object_mut() {
             m.remove("actions");
             m.remove("state");
+            m.insert("rules_code".into(), rules_code().into());
         }
         index.push(entry);
     }
@@ -899,12 +912,23 @@ fn vs(args: &[String]) -> Result<String, Fail> {
     Ok(t)
 }
 
-/// `hh-sim checkpoints make|vs ...`.
+/// `hh-sim checkpoints stale`: why the checkpoints are stale, or `current`
+/// (`scripts/warning_checks.py`).
+fn stale_line(args: &[String]) -> Result<String, Fail> {
+    if !args.is_empty() {
+        return usage("checkpoints stale takes no arguments");
+    }
+    let why = stale(Path::new(".")).map_err(Fail::Check)?;
+    Ok(why.map_or("current".to_string(), |w| format!("stale: {w}")) + "\n")
+}
+
+/// `hh-sim checkpoints make|stale|vs ...`.
 pub fn run(args: &[String]) -> Result<String, Fail> {
     match args.split_first() {
         Some((c, rest)) if c == "make" => make(rest),
+        Some((c, rest)) if c == "stale" => stale_line(rest),
         Some((c, rest)) if c == "vs" => vs(rest),
-        _ => usage("checkpoints: make or vs"),
+        _ => usage("checkpoints: make, stale or vs"),
     }
 }
 

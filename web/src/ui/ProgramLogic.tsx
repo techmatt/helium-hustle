@@ -796,10 +796,10 @@ export function ProgramLine(props: {
   );
 }
 
-/** (376) An option unlocked earlier this career but not available now: grayed, still
+/** (376) An option known this career (495: or named by a panel) but not available now: grayed, still
  * choosable (a line naming it is passed over or fails as any line it can't carry out). */
 export function grayed(off: boolean | undefined): { class?: string; title?: string } {
-  return off ? { class: 'unavailable', title: 'Not available right now: unlocked earlier this career' } : {};
+  return off ? { class: 'unavailable', title: 'Not available right now' } : {};
 }
 
 /** The editor of one non-command line (the row's grip and buttons are the caller's). */
@@ -1037,7 +1037,7 @@ function MultiTarget({ v, e, targets, set }: { v: View; e: Extract<Entry, { op: 
             class={`multi-chip${on ? ' on' : ''}${t.unavailable ? ' unavailable' : ''}`}
             aria-pressed={on}
             data-value={t.value}
-            {...buttonTip(next === null ? 'The line names at least one' : t.unavailable ? 'Not available right now: unlocked earlier this career' : on ? `Leave ${t.label} out` : `Add ${t.label}`)}
+            {...buttonTip(next === null ? 'The line names at least one' : t.unavailable ? 'Not available right now' : on ? `Leave ${t.label} out` : `Add ${t.label}`)}
             onClick={() => next !== null && set({ ...e, target: next })}
           >
             {t.label}

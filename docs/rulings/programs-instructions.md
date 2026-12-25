@@ -58,7 +58,10 @@ The panel's hovers and the right column: [programs-panels.md](programs-panels.md
   still be chosen. At run time a line naming one not available now is skipped as the
   interpreter already treats a line it can't carry out (no new failure mode). The career's
   unlocked set is saved state; the "New game from…" starts fill it with what a player
-  would have unlocked by then. *Defaults (376):* noted at each day's end and (386) each retirement (`Career.unlocked`:
+  would have unlocked by then. **What a panel names ahead counts as known too (Matt, Dec 24; 495),** grayed
+  though never open: a rank-5 milestone's project once the milestone is revealed (one still "??" adds nothing), an
+  Earth Tech track its screen shows, a "Pick one" row's options once its name shows; a track the
+  screen hides stays out. A `focus` line on a track not open is passed over as any locked line. *Defaults (376):* noted at each day's end and (386) each retirement (`Career.unlocked`:
   buildings buyable, commands unlocked, research shown, projects open, Earth Tech tracks
   open, resources shown), kept through falls; the reading lists count a resource shown
   earlier; a line's own kind still has to be open (program logic, Conditional Logic,

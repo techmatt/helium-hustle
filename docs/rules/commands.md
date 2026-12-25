@@ -90,8 +90,8 @@ then pads launch by hand ([shipments.md](shipments.md)). Run Simulations (3 ener
 for 6 credits, no boredom) needs research Liquid Cooling. Theorize (Rationalist's boredom
 tool: mostly science, energy for science with a small boredom cut × m; Matt, 361) needs research Thought Experiments ([research.md](research.md)); it has no page of its own:
 its relief is step 6 above, its modifier [ideology.md](ideology.md), its place among
-boredom's sources [boredom.md](boredom.md), *Other sources*. The Buy commands for goods cost 1 energy and credits: Ice 5,
-Regolith and Propellant 10, Science 10, Titanium 15.
+boredom's sources [boredom.md](boredom.md), *Other sources*. The Buy commands for goods cost 1 energy and credits
+([costs.md](costs.md), *Commands*).
 
 ## Content
 

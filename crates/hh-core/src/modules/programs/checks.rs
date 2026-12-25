@@ -462,7 +462,7 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
 
 /// Why a line won't run yet this run, if it won't: what it needs isn't
 /// unlocked (program logic, Conditional Logic, Metaprogramming, a reading's panel, the fund
-/// verb, a command, building or research item; not a `fund` line's project). Such a line is kept; run,
+/// verb, a command, building, research item or Earth Tech track; not a `fund` line's project). Such a line is kept; run,
 /// it is passed over free like a note (an `if` with its body).
 /// (487) A line naming a variable is locked as the line with its value typed in is; one whose
 /// value it can't take isn't locked: it runs, and fails with the reason.
@@ -610,7 +610,7 @@ fn panel_locked(g: &GameState, reading: &Reading) -> Option<String> {
 }
 
 /// (376) Why the thing a line names isn't unlocked this run, if it isn't: its command,
-/// building (a `run` or `set mass driver` line's too), research item or project, as
+/// building (a `run` or `set mass driver` line's too), research item, project or (495) Earth Tech track, as
 /// "requires X" (401: `view::requires`, the hover card's last line). The rest of
 /// [`locked`] is [`feature_locked`].
 pub fn thing_locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
@@ -653,6 +653,11 @@ pub fn thing_locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
                 .filter(|it| !crate::modules::research::visible(g, it) && !crate::modules::research::flag_held(g, it))
                 .map(|it| needs(requires::research(r, g, it)))
         }
+        // 495: a `focus` line naming a track not open yet waits for it, as a locked line does.
+        Op::Act { verb: Verb::Focus, target: Some(tracks), .. } => crate::modules::earth_tech::focus_tracks(tracks)
+            .filter_map(|t| c.earth_tech_track(t))
+            .find_map(|t| crate::modules::earth_tech::track_closed(r, g, t))
+            .map(|x| x.map_or_else(|name| format!("{name} is not open yet"), |quest| needs(requires::quest(quest)))),
         _ => None,
     }
 }

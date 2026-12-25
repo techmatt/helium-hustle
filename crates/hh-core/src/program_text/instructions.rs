@@ -74,7 +74,7 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
     // 376: a line kept: usable now, or its kind open and the thing it names unlocked at any
     // point this career (the view's lists).
     let kept_op = |op: &Op| {
-        usable(op) || (known_thing(&v, g, op) && programs::feature_locked(r, g, &Entry::new(op.clone())).is_none())
+        usable(op) || (known_thing(r, &v, g, op) && programs::feature_locked(r, g, &Entry::new(op.clone())).is_none())
     };
     // 376: usable now and not grayed in Blocks: the view's choice for an `act` line's target
     // and its reading for an `if` or `while` (`unavailable`), so both editors gray alike.
@@ -516,10 +516,10 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
     groups
 }
 
-/// (376) The thing `op` names was unlocked at any point this career (the view's lists and
-/// `Career.unlocked`): a building, command, research item, project or Earth Tech track. A
+/// (376) The thing `op` names was unlocked at any point this career, or a panel names it (495)
+/// (the view's lists, `Career.unlocked`, `career::project_known` and `track_known`): a building, command, research item, project or Earth Tech track. A
 /// line naming none is not kept by this.
-fn known_thing(v: &crate::view::View, g: &GameState, op: &Op) -> bool {
+fn known_thing(r: &Rules, v: &crate::view::View, g: &GameState, op: &Op) -> bool {
     let u = &g.career.unlocked;
     let building = |id: &str| v.buildings.iter().any(|b| b.id == id && b.known);
     match op {
@@ -531,8 +531,9 @@ fn known_thing(v: &crate::view::View, g: &GameState, op: &Op) -> bool {
             Verb::Run => building(t),
             Verb::SetMassDriver => building(crate::modules::shipments::MASS_DRIVER),
             Verb::Research => u.research.contains(t),
-            Verb::Fund => u.projects.contains(t),
-            Verb::Focus => crate::modules::earth_tech::focus_tracks(t).all(|x| u.tracks.contains(x)),
+            Verb::Fund => content().project(t).is_some_and(|p| crate::modules::career::project_known(r, g, p)),
+            Verb::Focus => crate::modules::earth_tech::focus_tracks(t)
+                .all(|x| content().earth_tech_track(x).is_some_and(|t| crate::modules::career::track_known(r, g, t))),
             _ => false,
         },
         _ => false,

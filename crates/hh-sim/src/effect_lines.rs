@@ -4,7 +4,7 @@
 //! instead of reading `view::effects`). Projects, research, Earth Tech rows with their
 //! parts and add-ons, Cortex talents and wave achievements; a building's lines depend on
 //! the game (its count and bonuses) and are left out. A line is the engine's sentence when
-//! it writes one (project rewards), else "Target: items" without the page's number
+//! it writes one (project rewards but daily production), else "Target: items" without the page's number
 //! formatting. Display only.
 
 use std::fmt::Write as _;
@@ -22,12 +22,18 @@ pub(crate) fn num(x: hh_core::fx::Fx) -> String {
     }
 }
 
-/// A group as its card prints it: the engine's sentence, else "Target: items".
+/// A group as its card prints it: the engine's sentence, else "Target: items" (the items alone
+/// with no target).
 pub(crate) fn line(g: &EffectGroup) -> String {
     if let Some(s) = &g.sentence {
         return s.clone();
     }
     let t = num;
+    // 495: no target, a production line ("+2 Science/day").
+    if g.target.is_empty() {
+        let signed = |x: hh_core::fx::Fx| if x.is_negative() { t(x) } else { format!("+{}", t(x)) };
+        return g.items.iter().map(|i| format!("{} {}", signed(i.value), i.label)).collect::<Vec<_>>().join(", ");
+    }
     let items: Vec<String> = g
         .items
         .iter()

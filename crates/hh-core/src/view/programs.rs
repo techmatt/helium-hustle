@@ -706,9 +706,7 @@ pub(super) fn readings(r: &Rules, g: &GameState, resources: &[ResourceView], ski
             let reading = Reading::Researched { research: x.id.clone() };
             add_as(reading, format!("{} researched", x.name), Some(&x.name));
         }
-        let met = |p: &&crate::content::Project| {
-            projects::unlocked(r, g, p) || projects::completed(g, &p.id) || known.projects.contains(&p.id)
-        };
+        let met = |p: &&crate::content::Project| projects::completed(g, &p.id) || career::project_known(r, g, p);
         for p in content().projects.iter().filter(met) {
             let reading = Reading::Complete { project: p.id.clone() };
             add_as(reading, format!("{} complete", p.name), Some(&p.name));
@@ -765,7 +763,7 @@ pub(super) fn readings(r: &Rules, g: &GameState, resources: &[ResourceView], ski
 }
 
 /// One choice for a verb's slot: the value a line holds and its display label. (376) A
-/// choice unlocked earlier this career but not available now is `unavailable` (absent when
+/// choice known this career (unlocked earlier, or 495: named by a panel) but not available now is `unavailable` (absent when
 /// false): the editor grays it, still choosable; a line naming it is passed over or fails
 /// as the interpreter treats any line it can't carry out.
 #[derive(Debug, Clone, Serialize)]
@@ -815,7 +813,7 @@ pub struct VerbView {
 
 /// Every verb of an `act` line, with its slots' choices (visible buildings, the traded
 /// goods, visible research, the library's names; 376: and every building, research item,
-/// project and track unlocked earlier this career, `unavailable` while not now).
+/// project and track known this career, `unavailable` while not now).
 pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec<VerbView> {
     let names = names();
     let goods: Vec<Choice> =
@@ -852,11 +850,11 @@ pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec
         saved.push(Choice::new(programs::NO_SAVED_PROGRAMS, programs::NO_SAVED_PROGRAMS));
     }
     // Projects open to funding now (unlocked, not completed); 376: and those open earlier
-    // this career, grayed.
+    // this career, and (495) those a revealed milestone names, grayed.
     let open: Vec<Choice> = crate::content::content()
         .projects
         .iter()
-        .filter(|p| projects::unlocked(r, g, p) || known.projects.contains(&p.id))
+        .filter(|p| career::project_known(r, g, p))
         .map(|p| Choice {
             up_to: p.repeat.is_some(),
             costs: projects::cost_ids(p),
@@ -907,14 +905,15 @@ pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec
         let tracks: Vec<Choice> = c
             .earth_tech_tracks
             .iter()
-            .filter(|t| earth_tech::track_open(r, g, t) || known.tracks.contains(&t.id))
+            .filter(|t| career::track_known(r, g, t))
             .map(|t| Choice::new(t.id.clone(), t.name.clone()).now(earth_tech::track_open(r, g, t)))
             .collect();
-        // Every part of a row the mind has seen: a pick may wait for its row.
+        // Every part of a row whose name the Earth Tech screen shows (495) or the mind has
+        // seen: a pick may wait for its row.
         let parts: Vec<Choice> = c
             .earth_tech
             .iter()
-            .filter(|t| g.saga.earth_tech.seen.contains_key(&t.id))
+            .filter(|t| g.saga.earth_tech.seen.contains_key(&t.id) || earth_tech::row_shown(r, g, t))
             .flat_map(|t| t.parts.iter().flatten())
             .map(|p| Choice::new(p.id.clone(), p.name.clone()))
             .collect();

@@ -295,7 +295,7 @@ fn reward_text_of(p: &Project, times: u32) -> Vec<String> {
                 None => format!("Research bought earlier this timeline costs ×{}", two_places(*mult)),
             },
             ProjectReward::ProducePerDay { resource, amount } => {
-                format!("+{} {} a day", two_places(all(*amount)), name(resource))
+                format!("+{} {}/day", two_places(all(*amount)), name(resource))
             }
         })
         .collect();

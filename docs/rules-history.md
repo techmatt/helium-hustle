@@ -12,6 +12,7 @@ cap does its item move every row but the newest ten, as they are, to a new part
 
 | Revision | Item | What changed | Why |
 |---|---|---|---|
+| 204 | 495_parked_edits_titanium_and_pickers | Buy Titanium costs 20 credits (was 15). A `focus` line naming a track not open yet is passed over free until it opens, as any locked line (it cost its day and failed). 203 → 204. | Matt (Dec 24): buying titanium to ship isn't an efficient trade; a line written ahead waits. |
 | 203 | 494_general_cleanup | A saved program line kept as text, longer than a typed one may be (200 characters), keeps all its words when its program is loaded; the end was cut off. The golden game is unmoved. 202 → 203. | A plain bug: a load lost part of the player's line. |
 | 202 | 493_bug_hunt | A `load` finding its lines in a saved tab, blank lines apart, takes the load's and leaves the tab saved. Red lines are read again when a load brings their variable. No variable named `POWER`. A run begun inside a day (boredom, `retire`) is dated that day. Golden game unmoved. 201 → 202. | Bug hunt: formatting a program could stop a player's own `load` lines. |
 | 201 | 492_keep_blank_lines | A program keeps its blank lines (all but those at its end): they cost and count nothing. Changing only them is no program edit. `max_entries` is 10,000, a failsafe (was 128). `if`, `else if`, `else`, `while` and `until done` lines end in a colon, optional to type; any other line's is an error. The golden game is unmoved. 200 → 201. | Matt (Dec 24): he formats his programs with blank lines. |

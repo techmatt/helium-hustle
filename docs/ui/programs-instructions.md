@@ -71,7 +71,8 @@ group never split between them.
 list's hover: the building card's layout. The picture under the title beside the effect
 lines and the status; the description full width below them; then the funding rows, full
 width. Each effect reads as a full sentence the engine writes (`EffectGroup.sentence`,
-`view::effects::project`): "Blueprints research you bought earlier this timeline costs 20% less." The
+`view::effects::project`): "Blueprints research you bought earlier this timeline costs 20% less." What a
+project makes a day is a production line, as a building's ("+2 Science/day"; 495). The
 Ships group's compact cards keep their short form, the same on every surface: the ship's
 picture in the same place (its Space screen art; 480), its role and how many built, no effect
 lines.

@@ -92,6 +92,8 @@ Act 2's calendar, falls and timelines theirs ([act2.md](act2.md)); the adversari
   half-pay at 3,000): Sell Cloud Compute (0.5 boredom) and Run Simulations (none) pay their card's
   number, times the credit factor all credits take, the whole run; both are weak beside normal play
   as they are. No hidden factor holds the share up ([../rulings.md](../rulings.md)).
+- **Buying titanium to ship to Earth isn't an efficient trade (Matt, Dec 24; 495),** hence Buy Titanium's
+  price; buying propellant to ship may pay for very skilled players, accepted for now.
 - **Launch pads return (Matt, Dec 18; 403).** After a launch a pad is returning for
   `launch_cooldown` days: it neither loads nor launches (one timer, both effects), keeps its good,
   and is not idle. Intent: shipping all a good makes takes several pads of it (pads ≈ 1 + rate ×

@@ -259,8 +259,6 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>, skip: bool) -> 
             // The track's rows in content order (305: found once, not filtered per track).
             let rows = et::track_rows(&tr.id);
             let last = rows.last().map(|u| u.id.as_str());
-            // 270: the track's next row not reached always shows its name.
-            let next = rows.iter().find(|u| day_of(&u.id).is_none()).map(|u| u.id.as_str());
             let upgrades = rows
                 .iter()
                 .map(|&u| {
@@ -299,10 +297,7 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>, skip: bool) -> 
                             }
                             _ => None,
                         }),
-                        known: reached
-                            || s.seen.contains_key(&u.id)
-                            || u.shown
-                            || (is_open && next == Some(u.id.as_str())),
+                        known: et::row_known(r, g, u),
                         parts,
                         effects: Shown::new(skip, "effects", || fx_lines::tech(&u.effects, Some(&u.id))),
                         addon_effects: Shown::new(skip, "addon_effects", || {

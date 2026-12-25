@@ -41,7 +41,7 @@ Every positive rank, on any axis, also adds 0.25% to Focus's share. A negative r
 
 | Rank | Kind | Milestone |
 |---|---|---|
-| 5 | project | Universal Research Archive (10,000 Credits, 1,000 Science, 1,000 Ice; funding it needs rank 2): Research you bought earlier this timeline costs 50% less. You make 2 more Science a day. |
+| 5 | project | Universal Research Archive (10,000 Credits, 1,000 Science, 1,000 Ice; funding it needs rank 2): Research you bought earlier this timeline costs 50% less. +2 Science/day. |
 | 10 | passive | Earth Tech: Every gain ×1.2, while the rank is at least 10 |
 | 15 |  | Requires Act 3 |
 | 20 |  | Requires Act 3 |

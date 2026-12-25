@@ -228,11 +228,10 @@ pub struct MilestoneView {
 pub(super) fn milestones(r: &Rules, g: &GameState, axis: &str) -> Vec<MilestoneView> {
     let p = &r.p.ideology;
     let rank = ideology::rank(r, g, axis);
-    let record = ideology::record(g, axis);
     p.milestone_ranks
         .iter()
         .map(|&m| {
-            let revealed = record >= m;
+            let revealed = ideology::revealed(g, axis, m);
             let project = content().projects.iter().find(|x| {
                 matches!(&x.unlock, crate::content::Condition::IdeologyRank { axis: a, rank: n } if a == axis && *n == m)
             });

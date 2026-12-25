@@ -200,7 +200,7 @@ fn programs_are_paid_before_upkeep_and_the_breakdown_shows_who_went_short() {
     // Buy Titanium on 10 credits fails on its day (no partial purchase) and says why.
     assert_eq!(v.programs[0].outcomes[1], Some(crate::state::LineOutcome::Failed));
     let why = v.programs[0].shorts[1].as_ref().unwrap();
-    assert_eq!((why.resource.as_str(), why.need, why.had, why.ran), ("credits", f("15"), f("10"), Fx::ZERO));
+    assert_eq!((why.resource.as_str(), why.need, why.had, why.ran), ("credits", f("20"), f("10"), Fx::ZERO));
     let energy_before = g.amount("energy");
     r.advance(&mut g, 1);
     let v = r.view(&g);
@@ -376,9 +376,9 @@ fn commands_convert_in_full_or_not_at_all_and_never_past_a_cap() {
     assert_eq!(super::outcomes(&g)[0], Some(crate::state::LineOutcome::Failed));
     assert_eq!((g.amount("titanium"), g.amount("credits")), (Fx::ZERO, f("10")));
     let why = r.view(&g).programs[0].shorts[0].clone().unwrap();
-    assert_eq!((why.resource.as_str(), why.need, why.had, why.ran), ("credits", f("15"), f("10"), Fx::ZERO));
-    // Its full price (15, 288's P1): one unit.
-    set(&mut g, "credits", "15");
+    assert_eq!((why.resource.as_str(), why.need, why.had, why.ran), ("credits", f("20"), f("10"), Fx::ZERO));
+    // Its full price (20, Matt, 495): one unit.
+    set(&mut g, "credits", "20");
     r.advance(&mut g, 1);
     assert_eq!((g.amount("titanium"), g.amount("credits")), (Fx::ONE, Fx::ZERO));
     // A run that would pass the titanium cap (20) is done (417: a `buy` at its cap): nothing
@@ -392,12 +392,12 @@ fn commands_convert_in_full_or_not_at_all_and_never_past_a_cap() {
     assert_eq!((g.amount("titanium"), g.amount("credits")), (f("19.5"), f("100")));
     set(&mut g, "titanium", "19");
     r.advance(&mut g, 1);
-    assert_eq!((g.amount("titanium"), g.amount("credits")), (cap, f("85")));
+    assert_eq!((g.amount("titanium"), g.amount("credits")), (cap, f("80")));
     // A repeat count is per execution: 3x from 18 runs twice, then is at the cap.
     set(&mut g, "titanium", "18");
     program(&r, &mut g, &[("buy_titanium", 3)]);
     r.advance(&mut g, 3);
-    assert_eq!((g.amount("titanium"), g.amount("credits")), (cap, f("55")));
+    assert_eq!((g.amount("titanium"), g.amount("credits")), (cap, f("40")));
     assert_eq!(super::outcomes(&g)[0], Some(crate::state::LineOutcome::Done));
     // The pass records the run at the cap as the cap's skip (the gutter draws it gray): run 3 of 3.
     let rep = r.view(&g).programs[0].repeats[0].unwrap();

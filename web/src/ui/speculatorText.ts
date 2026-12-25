@@ -57,7 +57,7 @@ export function demandPercent(demand: Fx): string {
   return `${num(Math.floor(Number(demand) * 1000 + 1e-6) / 10, 1)}%`;
 }
 
-/** A factor of a good's pay as the Launch Pads table multiplies it (489): "×0.714". */
+/** A factor of a good's pay in the Launch Pads table's hovers (489): "×0.714". */
 export function timesText(x: Fx): string {
   return `×${num(x, 3)}`;
 }
@@ -65,6 +65,15 @@ export function timesText(x: Fx): string {
 /** A demand as a factor of the pay: "84.25%". */
 export function sharePercentText(x: Fx): string {
   return `${num(Number(x) * 100, 2)}%`;
+}
+
+/** The Markets table's cells (495, Matt: fewer digits than the hovers): a demand to one decimal,
+ * "×47.5%"; the speculators' and bonuses' factors to two places, "×1.40". */
+export function demandCell(x: Fx): string {
+  return `×${num(Number(x) * 100, 1)}%`;
+}
+export function timesCell(x: Fx): string {
+  return `×${Number(x).toFixed(2)}`;
 }
 
 /** The Speculators column's hover (489): who is on the good and what they take. */

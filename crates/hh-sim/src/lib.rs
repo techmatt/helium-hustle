@@ -102,6 +102,7 @@ pub const USAGE: &str = "usage:
   hh-sim vs-human LOG.jsonl [--agents a,b] [--humans a,b] [--ticks N] [--json] [--threads T] [--milestones F] [--human-models F] [--include-accelerated] [--include-autoplayer] [--skilled [--agent SPEC]: the log's record beside the skilled player (or SPEC) alone, no replay]
                                                    the sim players on the log's game, beside the human
   hh-sim checkpoints make [--seed S | --find FIRST..LAST] [--dir D] [--root R]
+  hh-sim checkpoints stale
                                                    debug checkpoints (docs/checkpoints.md): the skilled player's career, with grow=0, on one seed, a save as each Act 1 quest starts
                                                    and each named one (act2_start, act2_timeline4, telescope_run), written to D (default web/public/checkpoints under R, default .); --find: the first seed whose arc completes with every named one due
   hh-sim checkpoints vs ID [LOG.jsonl] [--days N] [--every D] [--project P] [--dir D] [--agent SPEC] [--dump FILE]

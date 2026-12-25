@@ -37,3 +37,6 @@ each day's end and each retirement (386) by `career::note_unlocked`, kept throug
 what this run has; one not available now is `unavailable` (grayed, still choosable) and its
 line is locked ([programs.md](programs.md), *Locked lines*). The instructions panel keeps a line whose only lock is its thing
 from earlier this career (`programs::feature_locked` none).
+Three kinds are listed before they were ever open (495), read from the state, not noted: a project a revealed
+ideology milestone opens (`career::project_known`), a track the Earth Tech screen shows
+(`career::track_known`) and the parts of a row it names (`earth_tech::row_shown`).

@@ -8,7 +8,7 @@ import { Bar, PanelHeader, PanelLine, ResChip, Section, name, numBelow } from '.
 import { padState } from './padState';
 import { Term } from './HelpCard';
 import { tip } from './helpText';
-import { bonusTip, demandTip, keptTip, sharePercentText, timesText } from './speculatorText';
+import { bonusTip, demandCell, demandTip, keptTip, timesCell } from './speculatorText';
 
 /** The cargo chip and picker of a pad or the Mass Driver: the goods the engine allows now; a
  * current good outside them stays shown. */
@@ -76,7 +76,7 @@ export function LaunchPads({ s }: { s: Store }) {
                 <td data-pay="demand">
                   {m.pay.demand !== null ? (
                     <span class="help-term" tabIndex={0} data-demand={m.good} {...tip(demandTip(m, promotes, v.if_open))}>
-                      ×{sharePercentText(m.pay.demand)} ({m.pay.tier})
+                      {demandCell(m.pay.demand)} ({m.pay.tier})
                     </span>
                   ) : (
                     m.pay.tier
@@ -86,7 +86,7 @@ export function LaunchPads({ s }: { s: Store }) {
                   <td data-pay="kept">
                     {m.speculators !== null && Number(m.speculators) > 0 ? (
                       <span class="help-term" tabIndex={0} data-speculators={small(m.speculators)} {...tip(keptTip(m))}>
-                        {timesText(m.pay.kept)}
+                        {timesCell(m.pay.kept)}
                       </span>
                     ) : (
                       <span data-speculators={small(m.speculators ?? 0)}>×1</span>
@@ -96,14 +96,14 @@ export function LaunchPads({ s }: { s: Store }) {
                 <td data-pay="bonus">
                   {m.pay.bonuses.length > 0 ? (
                     <span class="help-term" tabIndex={0} {...tip(bonusTip(m))}>
-                      {timesText(m.pay.bonus)}
+                      {timesCell(m.pay.bonus)}
                     </span>
                   ) : (
                     '×1'
                   )}
                 </td>
                 <td data-pay="unit" data-exact={m.pay.unit}>
-                  <ResChip v={v} id="credits" /> {num(m.pay.unit, 2)}
+                  <ResChip v={v} id="credits" /> {num(m.pay.unit, 1)}
                 </td>
               </tr>
             ))}

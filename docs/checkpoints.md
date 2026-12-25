@@ -64,7 +64,7 @@ plays seeds in turn and names the first that fits, to set as `seed` in
 `configs/sim/checkpoints.json`.
 
 **Rebuilt automatically (Matt, 2026-12-03; 221).** One made on another rules revision,
-config, player spec, player code or content is *stale* (`checkpoints::stale`), and so are all when the
+config, player spec, player code, content or engine code is *stale* (`checkpoints::stale`), and so are all when the
 spec's seed moves or a named row is missing from the index or its `dev` flipped (372; another
 `when` alone is not noticed: regenerate by hand; other overrides are, 476). The content (457, `content_code`) is hashed
 less its prose (`checkpoints::PROSE_KEYS`), so a text edit rebuilds nothing. The player code (273,
@@ -72,18 +72,19 @@ less its prose (`checkpoints::PROSE_KEYS`), so a text edit rebuilds nothing. The
 the generalist's play (`checkpoints::PLAYER_SOURCES`: the generalist and its tables, the
 agents' seat and helpers, `agents/buy.rs`, the builder's research list, the planner's
 `model.rs`, the look loop), so a change there under the same spec, a comment
-too, reads stale. The full lane (`cargo test-all`, the
+too, reads stale. The engine code (495, `rules_code`, in the index alone) is a hash over all of `hh-core`'s
+sources but its tests, comment lines left out (`crates/hh-sim/build.rs`), so a second engine edit under a
+revision already bumped reads stale (493's left `act2_timeline4` a day off, unseen); where play didn't
+move, the rebuild changes the index only. The full lane (`cargo test-all`, the
 slow test `stale_checkpoints_are_rebuilt`, in its own binary `tests/checkpoints.rs` so it
 starts with the lane, 383) rebuilds stale ones into the tree, to commit with
 the change that moved them, under a file lock (`checkpoints::current`) that a test reading
 them takes too, so one running beside the rebuild waits for it (229). `python
 scripts/checkpoint_diff.py` says whether the rebuilt files hold the same games as HEAD's. `make` plays the
-player built into the binary: rebuild `hh-sim` after editing it. A second engine edit under a revision
-already bumped reads fresh here, so run `make` again after the item's last one (493's date fixes left
-`act2_timeline4` a day off). As a backstop New game from… and Set current quest mark one from another revision,
+player built into the binary: rebuild `hh-sim` after editing it. As a backstop New game from… and Set current quest mark one from another revision,
 and still load it when the engine can read its state (it plays on under today's rules but
 keeps the config in its state, and its log no longer replays from the seed); `python
-scripts/warning_checks.py` reports ones made on another rules revision (kind
+scripts/warning_checks.py` reports stale ones by the same test (`hh-sim checkpoints stale`; kind
 `checkpoints`).
 
 **Adding one.** A row in `named` (id, name, `when`, `overrides`, optional `dev`), then regenerate. A new

@@ -18,7 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DIR = "web/public/checkpoints"
 # What a file was made with, not what happened in it.
-STAMPS = {"player_code", "content_code", "config_hash", "rules_revision"}
+STAMPS = {"player_code", "content_code", "rules_code", "config_hash", "rules_revision"}
 
 
 def diff(a, b, path=""):

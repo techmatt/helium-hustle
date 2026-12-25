@@ -118,7 +118,8 @@ export interface EffectGroup {
   target: string;
   when: string | null;
   items: EffectItem[];
-  /** (334) The group as a full sentence, which a project's card shows; absent elsewhere. */
+  /** (334) The group as a full sentence, which a project's card shows; absent elsewhere, and
+   * (495) on what a project makes a day, whose `target` is empty: its items alone. */
   sentence?: string;
 }
 
@@ -336,7 +337,8 @@ export interface VerbView {
   verb: Verb;
   label: string;
   /** Choices for the target slot (null: the verb takes none).
-   * (376) `unavailable`: unlocked earlier this career, not now (grayed, still choosable).
+   * (376) `unavailable`: known this career (unlocked earlier, or 495: named by a panel), not available now
+   * (grayed, still choosable).
    * (466) `up_to`: a project that can be built again, whose `fund` line takes `up to N`.
    * (470) `costs`: a project's cost resources; its `fund` line may name one. */
   targets: { value: string; label: string; unavailable?: boolean; up_to?: boolean; costs?: string[] }[] | null;

@@ -51,7 +51,7 @@ and a run for commands (a line runs once per processor each day it is lit: [prog
 | `run_simulations` | energy 3, ice 1 | credits 6 | 0 |
 | `buy_regolith` | credits 10, energy 1 | regolith 1 | 0 |
 | `buy_ice` | credits 5, energy 1 | ice 1 | 0 |
-| `buy_titanium` | credits 15, energy 1 | titanium 1 | 0 |
+| `buy_titanium` | credits 20, energy 1 | titanium 1 | 0 |
 | `buy_propellant` | credits 10, energy 1 | propellant 1 | 0 |
 | `buy_science` | credits 10, energy 1 | science 1 | 0 |
 | `load_pads` | energy 2 | - | 0 |

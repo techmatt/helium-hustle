@@ -184,6 +184,18 @@ pub fn record(g: &GameState, axis: &str) -> i64 {
     g.saga.ideology_record.get(axis).copied().unwrap_or(0)
 }
 
+/// (283) A milestone at `rank` on `axis` shows what it gives, for the rest of the career: the
+/// axis has reached it in some timeline. Before that the Ideologies panel reads "??".
+pub fn revealed(g: &GameState, axis: &str, rank: i64) -> bool {
+    record(g, axis) >= rank
+}
+
+/// (495) Project `p` is one an axis's milestone opens, and that milestone is [`revealed`].
+pub fn milestone_shown(r: &Rules, g: &GameState, p: &crate::content::Project) -> bool {
+    matches!(&p.unlock, crate::content::Condition::IdeologyRank { axis, rank }
+        if r.p.ideology.milestone_ranks.contains(rank) && revealed(g, axis, *rank))
+}
+
 /// The retirement gap's daily decay factor on every score:
 /// `f = 0.5 ^ (1 / (half_life_days × ideology_half_life_mult))` (fractional, through `libm`;
 /// the modifier is Friends Everywhere's reward), its daily loss `1 − f` then × the talents'

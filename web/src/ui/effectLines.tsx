@@ -88,7 +88,7 @@ function sentenceMath(g: EffectGroup): string | undefined {
 /** A group in words, one line: "Fabricator upgrade: +50% Circuit Boards" (hovers, tests). */
 export function groupText(g: EffectGroup): string {
   const when = g.when ? ` (${g.when})` : '';
-  return `${g.target}${when}: ${g.items.map((i) => itemText(i)).join(', ')}`;
+  return `${g.target ? `${g.target}${when}: ` : ''}${g.items.map((i) => itemText(i)).join(', ')}`;
 }
 
 /** Every group of a card, each its target line then its items in the cards' icon-and-number
@@ -135,10 +135,13 @@ export function EffectGroups({
           </div>
         ) : (
         <div class="effect-group" key={`${g.target}|${g.when ?? ''}`} data-effect-target={g.target}>
-          <div class="effect-target">
-            {g.target}
-            {g.when && <span class="effect-when"> ({g.when})</span>}:
-          </div>
+          {/* 495: no target, a production line as a building's ("+2 Science/day"). */}
+          {g.target && (
+            <div class="effect-target">
+              {g.target}
+              {g.when && <span class="effect-when"> ({g.when})</span>}:
+            </div>
+          )}
           {g.items.map((i, k) => {
             const how = i.math ? mathText(i.math, (x: Fx) => itemNumber({ ...i, value: x })) : undefined;
             const tone = i.form === 'name' ? 'name' : i.good ? 'pos' : 'neg';

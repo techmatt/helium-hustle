@@ -27,7 +27,8 @@ fn counted(count: u32, what: &str) -> String {
     format!("{count} {what}{}", if count == 1 { "" } else { "s" })
 }
 
-fn quest(id: &str) -> String {
+/// A quest by its title.
+pub fn quest(id: &str) -> String {
     content().event(id).map_or_else(|| id.to_string(), |e| e.title.clone())
 }
 

@@ -68,7 +68,7 @@ locked `if` with its whole chain, a locked `while` or `until done` with its body
 logic (every line but a command), Conditional Logic (the blocks, their readings, `research
 cheapest`), Metaprogramming (*Unlock*, below), a panel reading's panel (431), the fund
 verb's switch, and the line's command, building (`build`, `run`; the Mass
-Driver for `set mass driver`) or research item (shown); not a `fund` line's project (405: it
+Driver for `set mass driver`), research item (shown) or Earth Tech track (`focus`, 495: every one named open); not a `fund` line's project (405: it
 runs, a wait until the project opens; [programs-verbs.md](programs-verbs.md)). A locked
 thing reads "requires X" (401, `programs::thing_locked`, the view's per-line `requires`): a
 quest, research item, building or project by name, a flag by the row that grants it, an

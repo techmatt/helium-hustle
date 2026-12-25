@@ -98,6 +98,7 @@ const CATEGORY_COLORS: Record<string, string> = {
   'Market Analysis': '#2e9e62',
   'Political Influence': '#b8323a',
   Programs: '#6a58d0',
+  'Abstract Theorems': '#1593a5',
 };
 
 /** Each research item's glyph (`src/assets/research/<id>.svg`, written by
