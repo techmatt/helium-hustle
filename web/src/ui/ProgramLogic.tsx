@@ -964,14 +964,16 @@ function GroupedOptions<T>({ list, option }: { list: Grouped<T>; option: (item: 
 
 /** (410) Inline code's text box (`introspect; fund nationalists`): Enter or leaving it reads
  * the code as the engine reads `load {<code>} into <tab>`. Code that reads becomes the row;
- * code that doesn't stays in the box, "doesn't read" beside it, the engine's reason its hover. */
+ * code that doesn't stays in the box, "doesn't read" beside it, the engine's reason its hover.
+ * (491) An empty box is `load {}`, which clears the tab: just picked, only Enter applies it. */
 function CodeField({ e, set }: { e: Extract<Entry, { op: 'act' }>; set: (e: Entry) => void }) {
   const now = e.verb === 'load_inline' ? (e.target ?? '') : '';
   const [draft, setDraft] = useState<string | null>(null);
   const [why, setWhy] = useState<string | null>(null);
-  const commit = (raw: string) => {
+  const applied = e.verb === 'load_inline';
+  const commit = (raw: string, enter = false) => {
     const text = raw.trim();
-    if (text === now) {
+    if (text === now && (applied || !enter)) {
       setDraft(null);
       setWhy(null);
       return;
@@ -995,13 +997,17 @@ function CodeField({ e, set }: { e: Extract<Entry, { op: 'act' }>; set: (e: Entr
         class="inline-code"
         data-inline-code
         aria-label="Code"
-        placeholder="line; line"
+        placeholder={applied ? 'clears the tab' : 'line; line'}
         autoComplete="off"
         spellcheck={false}
         size={Math.max(14, text.length + 1)}
         value={text}
-        {...tip('Plain lines, a semicolon between them; Enter to apply')}
+        {...tip('Plain lines, a semicolon between them; Enter to apply. Left empty, it clears the tab and frees its processors.')}
         onInput={(ev) => setDraft(ev.currentTarget.value)}
+        onKeyDown={(ev) => {
+          // A just-picked empty box has no change event to apply it.
+          if (!applied && ev.key === 'Enter' && ev.currentTarget.value.trim() === '') commit('', true);
+        }}
         onChange={(ev) => commit(ev.currentTarget.value)}
       />
       {/* 334: rows keep their height: a compact note on the row's line, the reason in its hover. */}

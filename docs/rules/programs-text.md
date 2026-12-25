@@ -54,7 +54,8 @@ or by number `p2`, `2`, or (442) as `this`, the tab the line runs in, any case, 
 <N | all>`, `load "<saved program>" into B` (360: the tab by its letter; 359: the name in quotes,
 required, keeping its case, so a name with a comma reads; curly quotes read as straight); (410) `load {introspect; fund nationalists} into B`,
 inline lines in braces, `;` between (outside quotes), written back as each line's own text
-joined by `; `; a block line, note or nested brace inside is red on the `load` line.
+joined by `; `; a block line, note or nested brace inside is red on the `load` line; (491) empty
+braces, spaces inside or not, read and are written `load {} into B` (a `;` alone in them is red).
 
 **Verbs** ([programs-verbs.md](programs-verbs.md)), written: `run <building> <N | all>` (the
 count required), `set mass driver <good>`, `focus <track>[, <track>...]` (420: a comma between tracks,

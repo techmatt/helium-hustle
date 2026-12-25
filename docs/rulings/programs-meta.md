@@ -36,12 +36,21 @@ The lines as implemented: [rules/programs-verbs.md](../rules/programs-verbs.md).
   those lines; no Library source, labeled "Program B (inline)", Ctrl+S to Save-as (402).
   Blocks: the Load row's program picker gains "code…", a text box. *Defaults (410):* no
   notes, nested braces or variables (an `X = value` line too) inside, nor more lines than a program
-  holds; empty braces an error; stored as each line's text joined by `; ` (verb `load_inline`); the mark
+  holds; stored as each line's text joined by `; ` (verb `load_inline`); the mark
   kept through edits ("(inline*)"), cleared by a Library load, Save or Save-as; a line done
   because the tab holds its lines marks the tab inline unless its source holds them; the
   instruction list's entry inserts the first plain command (`load {idle} into A`); Blocks'
   box applies on Enter or leaving it, code that doesn't read kept there ("doesn't read",
   the reason in its hover, the row one line high).
+- **Empty braces clear a tab (Matt, Dec 24; 491).** `load {} into B` (or `this`) clears the tab, as
+  an emptied tab is a cleared one (443, [programs-tabs.md](programs-tabs.md)), and sets its
+  processors to 0, free for other programs; `this` ends the program's runs for that day. Done when
+  the tab is empty with 0 processors; an empty tab that still holds some has them set to 0. A tab
+  with unsaved edits is left alone, processors included, as with any `load`. A later `load` into
+  the tab still assigns none, and the Clear button still leaves them. Same unlock as the other
+  `load` lines. *Defaults (491):* `{;}` stays an error; in Blocks' "code…" box, just picked,
+  Enter applies an empty box and leaving it doesn't, so opening the box never makes a clearing
+  line; an inline load's empty box reads "clears the tab".
 - **`this`, the tab a line runs in (Matt, Dec 21; 442).** "Where a program line names a tab,
   `this` means the tab the line is running in": `load {promote helium-3} into this`, `load
   "<program>" into this`, `assign processors this <N | all>` (every line that takes a tab), so

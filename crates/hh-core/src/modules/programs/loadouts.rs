@@ -82,7 +82,13 @@ pub fn load_loadout(r: &Rules, g: &mut GameState, loadout: u32, program: u32) ->
 
 /// (410) Replaces a program's lines with inline lines (an inline `load {...} into` line),
 /// checked as a Library load's are: saved lines (395), with no source, marked inline.
+/// (491) No lines (`load {}`) clear the tab as an edit that empties it does (443, its undo
+/// included) and free its processors.
 pub fn load_inline(r: &Rules, g: &mut GameState, lines: &[Entry], program: u32) -> Result<(), String> {
+    if lines.is_empty() {
+        super::set_program(r, g, program, &[])?;
+        return super::set_processors(g, program, 0);
+    }
     super::check_entries(r, g, program, lines)?;
     super::put_entries(g, program, lines)?;
     let p = &mut g.run.programs[program as usize];

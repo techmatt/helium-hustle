@@ -604,16 +604,20 @@ pub fn loading(g: &GameState, verb: Verb, target: Option<&str>) -> Option<Loadin
 }
 
 /// Tab `tab` already holds exactly those lines (293: `load` is then done, the pointer left
-/// alone).
+/// alone). (491) No lines, `load {}`: the tab is empty and holds no processors.
 pub fn holds_lines(g: &GameState, what: &Loading, tab: u32) -> bool {
     match what {
         Loading::Library(at) => holds_loadout(g, *at, tab),
-        Loading::Inline(lines) => g.run.programs.get(tab as usize).is_some_and(|p| p.entries == *lines),
+        Loading::Inline(lines) => {
+            let p = g.run.programs.get(tab as usize);
+            p.is_some_and(|p| p.entries == *lines && (!lines.is_empty() || p.processors == 0))
+        }
     }
 }
 
 /// Loads those lines into tab `tab`, from the top, as saved lines: a Library program as
-/// `load_loadout` (its source), inline lines with no source (410: `Program.inline`).
+/// `load_loadout` (its source), inline lines with no source (410: `Program.inline`); (491) no
+/// lines clear it.
 fn load_lines(r: &Rules, g: &mut GameState, what: &Loading, tab: u32) -> Result<(), String> {
     match what {
         Loading::Library(at) => load_loadout(r, g, *at, tab),
@@ -624,8 +628,12 @@ fn load_lines(r: &Rules, g: &mut GameState, what: &Loading, tab: u32) -> Result<
 /// (402) A `load` line found its tab already holding its lines: a Library program becomes
 /// the tab's source unless the source holds those lines too (a copy saved under another
 /// name); (410) inline lines likewise mark it inline, with no source. (446) They are that
-/// load's lines, so the tab is saved, as if loaded.
+/// load's lines, so the tab is saved, as if loaded. (491) `load {}` changes nothing: a cleared
+/// tab has no source, no mark and nothing saved.
 fn held_source(g: &mut GameState, what: &Loading, t: u32) {
+    if matches!(what, Loading::Inline(lines) if lines.is_empty()) {
+        return;
+    }
     let kept = g.run.programs[t as usize].source.is_some_and(|s| holds_loadout(g, s, t));
     let p = &mut g.run.programs[t as usize];
     p.mark_saved();

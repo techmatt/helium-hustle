@@ -24,10 +24,10 @@ line that finds them there already (446); `set_program` and
 ([programs-verbs.md](programs-verbs.md)), its inline form (410) and a load into `this` (442, the line's own tab) included; `load_loadout` always replaces. A new run's tabs
 start empty, `never`.
 
-**An emptied tab is a cleared tab (443).** An edit (`set_program`, `edit_program`) that takes a
-tab's last lines leaves it as if nothing was ever loaded: `never`, no source, no inline mark;
-its processors and draft flag stay. What it took (`Cleared`: the lines, how they stood, their
-source or mark, their variables' start values) joins the tab's `Program.cleared` until a load into the tab drops the list; a source in it follows the Library's
+**An emptied tab is a cleared tab (443).** An edit (`set_program`, `edit_program`), or a program's
+`load {} into` line (491, which also sets its processors to 0), that takes a tab's last lines leaves it as if nothing was ever loaded: `never`, no source, no inline mark;
+after an edit its processors and draft flag stay. What it took (`Cleared`: the lines, how they stood, their
+source or mark, their variables' start values) joins the tab's `Program.cleared` until a load that puts lines in the tab drops the list; a source in it follows the Library's
 slots as the tab's own does. `undo_clear` puts one back ([programs-actions.md](programs-actions.md)).
 
 **The editor's lists** (376, display only): every command, building, research item, project,

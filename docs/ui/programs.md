@@ -123,7 +123,8 @@ inside the brackets while it has unsaved edits (the engine's `unsaved`), the nam
 engine's `inline`; no source, so Ctrl+S goes to Save-as). In Blocks the Load row's program
 picker ends with **code…**: it shows a text box for the inline lines (`;` between), read on
 Enter or leaving the box as the engine reads `load {...} into <tab>`; code that reads becomes
-the row, code that doesn't stays in the box, "doesn't read" beside it and the engine's reason its hover. Only that row is tinted (light green clean, yellow unsaved), and its Save
+the row, code that doesn't stays in the box, "doesn't read" beside it and the engine's reason its hover. An
+empty box is `load {}` (491), its placeholder "clears the tab" in an inline load's row; just picked, Enter applies it, leaving it doesn't. Only that row is tinted (light green clean, yellow unsaved), and its Save
 saves at once; another row's Save reads "Overwrite?" on a first press and saves on a second
 (~3 s or a press elsewhere disarms). **Ctrl+S** (Cmd+S; the letter S on any layout, 429) saves the open tab over its source,
 holding off the browser's dialog; with none, it focuses (unfolding) the Save-as name box.

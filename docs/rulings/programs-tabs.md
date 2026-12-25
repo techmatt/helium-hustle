@@ -55,5 +55,5 @@ The `load` line itself: [programs-meta.md](programs-meta.md).
   Blocks, Ctrl+Z reverses only an emptied tab (no full undo history: Matt, Dec 21). Undoing
   an applied clear while the game runs puts the lines and source back in the engine at once;
   only text never applied stays a draft (Matt, Dec 21). *Defaults (443):* the restored
-  program starts at line 1; a load into the tab ends its undo; the right column's Reset
+  program starts at line 1; a load that puts lines in the tab ends its undo; the right column's Reset
   clears the same way.

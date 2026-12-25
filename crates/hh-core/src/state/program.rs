@@ -670,7 +670,8 @@ pub enum Verb {
     /// `load "<program>" into <tab>`.
     LoadProgram,
     /// (410) `load {<line>; <line>} into <tab>`: inline lines, plain ones only (no block
-    /// lines); `target` their text, `; ` between (`program_text::inline_lines` reads it).
+    /// lines); `target` their text, `; ` between (`program_text::inline_lines` reads it). (491)
+    /// Empty: clears the tab and sets its processors to 0.
     LoadInline,
     /// `assign processors <tab> N` (360: up to N, with spare processors only).
     AssignProcessors,
@@ -1119,7 +1120,7 @@ pub struct Program {
     #[serde(default, skip_serializing_if = "is_default")]
     pub inline: bool,
     /// (443) The tab's clears that can still be undone (`UndoClear`), oldest first; a load
-    /// into the tab drops them.
+    /// that puts lines in the tab drops them.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub cleared: Vec<Cleared>,
     /// (413) Display only, never saved and never compared: each line's last result this
