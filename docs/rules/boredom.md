@@ -63,13 +63,14 @@ below zero: the Recreation Dome's small cut × m(Nationalist), well under a Drea
 **Other sources.** Each command execution adds its flat `boredom` (or the replacement a
 completed project gives it: the AI Consciousness Act's small relief on Introspect, 283), and Dream and Theorize
 take boredom away, never
-below zero; see [commands.md](commands.md) and [dream.md](dream.md). Boredom is never a
+below zero; see [commands.md](commands.md) and [dream.md](dream.md). With its Serenity talent (497)
+each full pad's launch does too, a flat amount ([shipments.md](shipments.md), *A launch*). Boredom is never a
 command product, so it never causes the output-cap skip (Theorize's science can: a
 Theorize that would pass the science cap is skipped and relieves nothing).
 
 **Sources.** Every boredom flow is tracked by source, signed, and summed over the run
 (`boredom_sources`, the Stats view's Boredom section): `growth`, `command:<id>` per
-command (Dream's included) and `building:<id>` for a daily cut.
+command (Dream's included), `building:<id>` for a daily cut and `full_launch` for full pads' launches.
 
 **Cap** (from Act 2 on; `boredom::cap_value`). `cap = base_cap + Σ store(boredom) × m + c` over *working* buildings (active, upkeep
 paid), `c` the Cortex's `boredom_cap_add` ([cortex.md](cortex.md), *Effects*), `m` each building's tagged axis's modifier (1 untagged): each working Recreation Dome

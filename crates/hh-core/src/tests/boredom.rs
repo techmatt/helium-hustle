@@ -284,9 +284,9 @@ fn abstract_theorems_tame_the_escalation_tier_by_tier() {
     let mut growth = Fx::ONE;
     let excess = r.p.boredom.escalation_per_year - Fx::ONE;
     assert_eq!(boredom::escalation_per_year(&r, &g), f("1.25"));
-    // 462 (Matt): the prices, and the line's hover: a tier's own change from the tiers held.
+    // 497 (Matt): the prices; 462: the line's hover: a tier's own change from the tiers held.
     let prices: Vec<Fx> = tiers.iter().map(|id| content().research_item(id).unwrap().cost).collect();
-    assert_eq!(prices, ["500", "1000", "2500", "6000", "30000"].map(f));
+    assert_eq!(prices, ["1000", "2500", "6000", "15000", "40000"].map(f));
     let line = |groups: &[crate::view::effects::EffectGroup]| {
         let x = groups.iter().find(|x| x.target == "Yearly boredom escalation").expect("the escalation's line");
         assert_eq!((x.items.len(), x.items[0].label.as_str()), (1, ""));

@@ -81,6 +81,7 @@ pub(super) fn pads(r: &Rules, g: &GameState) -> Vec<PadView> {
                 energy: shipments::launch_energy(r),
                 powered: shipments::powered(r, g),
                 ready: shipments::ready(r, g, i),
+                boredom_cut: cortex::bonus(g, "pad_launch_boredom_cut"),
                 switch_returns: shipments::switch_returns(g, i),
             }
         })

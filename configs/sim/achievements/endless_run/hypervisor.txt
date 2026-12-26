@@ -5,9 +5,9 @@
 # year after run day 2000, so the set spends its spare power, Helium-3 and processors on Dream.
 # Hypervisor: reloaded into Program A at every run's start; chains the earner (B), shipper
 # (C), calmer (D) and economy (A). Its Cortex setup takes Serenity right after the processors
-# and the run-start goods: +1000 boredom cap, Dream energy -30%, Dream relief +20%, and Humanist
+# and the run-start goods: +1000 boredom cap, Dream energy -40%, Dream relief +20%, and Humanist
 # gain +20% last (with 328's shipped setup, timeline 1's run 4 lasted ~2,060 days, not ~5,700).
-@cortex logic-root, logistics-head, serenity-cap, serenity-dream, serenity-sleep#0, logistics-steady, rhetoric-income, serenity-calm#0, logistics-gather, logistics-power#0, rhetoric-prices, rhetoric-cloud, logic-research, logic-science, serenity-humanist
+@cortex logic-root, logistics-head, serenity-cap, serenity-dream, serenity-sleep#0, logistics-steady, rhetoric-income, serenity-calm#0, logistics-gather, logistics-power#0, rhetoric-prices, rhetoric-cloud, logic-research, logic-science#0, serenity-humanist
 @include opening
 load "ship" into 3
 load "calm" into 4

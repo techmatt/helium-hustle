@@ -134,8 +134,9 @@ year, and the cap for a run of `k × L0` is `Bor(k × L0)`: geometric in `k`.
 
 **Flat relief `ρ` a day** (Dream's
 `(relief + gardens) × m(Humanist)` an execution; Theorize's negative `boredom` × m(Rationalist)
-an execution; each working Dome's `boredom_relief` × m(Nationalist) a day; so `ρ` = executions a day ×
-relief + the domes' cut): boredom floors at zero, so nothing accrues while `rate(d) ≤ ρ`. With `d*` the first
+an execution; each working Dome's `boredom_relief` × m(Nationalist) a day; with its talent (497), each full
+pad launch's `pad_launch_boredom_cut`, at most once a pad every `launch_cooldown` days; so `ρ` = executions a day ×
+relief + the domes' cut + the launches'): boredom floors at zero, so nothing accrues while `rate(d) ≤ ρ`. With `d*` the first
 day `rate(d*) > ρ`, `L` solves
 
 ```

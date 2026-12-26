@@ -329,7 +329,7 @@ pub fn pay(r: &Rules, g: &GameState, good: &str, cargo: Fx) -> Fx {
 
 /// Launches pad `i` (checked by the caller): burns fuel, draws its energy (405), pays `base
 /// value × demand × cargo × shipment_credit_mult`, lowers the good's demand level and starts its
-/// return timer (403).
+/// return timer (403). A full pad's also eases boredom ([`ease_boredom`]).
 pub fn launch(r: &Rules, g: &mut GameState, i: usize) {
     let fuel = fuel(r, g);
     g.consume("launch", PROPELLANT, fuel);
@@ -341,6 +341,27 @@ pub fn launch(r: &Rules, g: &mut GameState, i: usize) {
     p.cargo = Fx::ZERO;
     p.cooldown = r.p.shipments.launch_cooldown;
     record_launch(r, g, "launch", &good, cargo, cap);
+    if cargo >= cap {
+        ease_boredom(g);
+    }
+}
+
+/// The boredom source of [`ease_boredom`].
+pub const FULL_LAUNCH_SOURCE: &str = "full_launch";
+
+/// (497) A full pad's launch, a program's or by hand, takes the talents'
+/// `pad_launch_boredom_cut` off boredom: flat, no ideology or Dream multiplier, never below
+/// zero. Nothing in Sandbox, where boredom is frozen (a launch by hand falls between days,
+/// past `cheat::sandbox_hold`).
+fn ease_boredom(g: &mut GameState) {
+    if g.run.sandbox {
+        return;
+    }
+    let cut = super::cortex::bonus(g, "pad_launch_boredom_cut").min(g.amount(super::economy::BOREDOM));
+    if cut > Fx::ZERO {
+        g.add(super::economy::BOREDOM, -cut);
+        g.track(FULL_LAUNCH_SOURCE, super::economy::BOREDOM, Fx::ZERO, cut);
+    }
 }
 
 /// A launch's pay and its marks, a pad's or the Mass Driver's (`src`, the credits' flow

@@ -1526,7 +1526,7 @@ async function pass(seed, width, theme, others = []) {
         } else if (r.can) {
           await click(`[data-testid="research-${want}"]`, `research ${want}`);
           continue;
-        } else if (credits >= 10 && !(goal && bs[goal[0]].buyable)) {
+        } else if (credits >= 20 && !(goal && bs[goal[0]].buyable)) {
           await page.runOnly('buy_science', s.lines, { skipDisabled: true });
           await sleep(60);
           continue;

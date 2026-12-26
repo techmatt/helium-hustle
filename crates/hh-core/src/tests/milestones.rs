@@ -218,8 +218,7 @@ fn stats_and_the_pin_show_the_power_export_treatys_price_as_paid() {
 
 /// 486 (Matt, Dec 24): with the Archive a run starts without the timeline's research, and each
 /// item bought in an earlier run of the timeline shows and charges half, the Blueprint
-/// Archive's cut multiplied in on Blueprints; one never bought, or bought only in an ended
-/// timeline, is full price.
+/// Archive's cut multiplied in on Blueprints; one never bought is full price.
 #[test]
 fn the_research_archive_halves_research_bought_earlier_this_timeline() {
     use crate::modules::research;
@@ -234,16 +233,14 @@ fn the_research_archive_halves_research_bought_earlier_this_timeline() {
     for id in ["regolith_processing", blueprint] {
         g.career.researched.insert(id.into());
     }
-    g.saga.researched_before.insert("liquid_cooling".into());
     super::support::retire(&r, &mut g);
     assert!(!g.run.research.contains("regolith_processing") && !g.run.research.contains(blueprint), "bought again");
     let v = r.view(&g);
     let card = |id: &str| v.research.iter().find(|x| x.id == id).unwrap();
-    let cases: [(&str, &str, &[&str]); 4] = [
+    let cases: [(&str, &str, &[&str]); 3] = [
         ("regolith_processing", "0.5", &["Universal Research Archive"]),
         (blueprint, "0.4", &["Blueprint Archive", "Universal Research Archive"]),
         ("panel_efficiency", "1", &[]),
-        ("liquid_cooling", "1", &[]),
     ];
     for (id, mult, by) in cases {
         let (row, full) = (card(id), research::full_price(&r, &g, item(id)));

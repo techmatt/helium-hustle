@@ -93,12 +93,12 @@ pub const MODIFIER_KEYS: &[&str] = &[
     "dream_energy_mult",
     "dream_relief_mult",
     "introspect_energy_mult",
-    "command_boredom_mult",
     "theorize_relief_mult",
     // 361: the Abstract Theorems' tiers, each × the yearly escalation's excess over 1.
     "escalation_excess_mult",
     "fund_cost_mult",
     "buy_power_energy_mult",
+    "buy_science_cost_mult",
     "cloud_compute_credit_mult",
     // 373: the Rhetoric fork's Cloud Compute arm, Sell Cloud Compute's boredom.
     "cloud_compute_boredom_mult",
@@ -118,10 +118,10 @@ pub const MODIFIER_KEYS: &[&str] = &[
     "pad_capacity_mult",
     "project_titanium_mult",
     "project_science_mult",
+    "project_circuits_mult",
     // 449: War Footing, the most a project takes a day (`projects::max_rate`).
     "project_rate_mult",
     "research_cost_mult",
-    "research_repeat_cost_mult",
     "ideology_gap_decay_mult",
     "earth_concern_growth_mult",
     "gap_concern_growth_mult",

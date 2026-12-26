@@ -175,12 +175,13 @@ pub fn cost(r: &Rules, g: &GameState, p: &Project, resource: &str) -> Fx {
 }
 
 /// The talents' factor on what each unit of `resource` contributes to a project
-/// (`project_titanium_mult`, `project_science_mult`; 1 for the rest): a cost is ÷ it, so a
-/// unit pays for that many units of the row's cost.
+/// (`project_titanium_mult`, `project_science_mult`, `project_circuits_mult`; 1 for the rest):
+/// a cost is ÷ it, so a unit pays for that many units of the row's cost.
 pub fn contribution_mult(r: &Rules, g: &GameState, resource: &str) -> Fx {
     match resource {
         "titanium" => crate::modifiers::modifier(r, g, "project_titanium_mult"),
         SCIENCE => crate::modifiers::modifier(r, g, "project_science_mult"),
+        "circuits" => crate::modifiers::modifier(r, g, "project_circuits_mult"),
         _ => Fx::ONE,
     }
 }

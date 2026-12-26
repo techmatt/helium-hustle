@@ -34,13 +34,13 @@ empties it, [timeline.md](timeline.md)) and each `research_purchased` or `earth_
 Visibility is checked only at purchase: an item that was shown and stops being so (boredom
 falls back) can't be bought until it holds again.
 
-**Price** in science (research's only cost): `cost` × the Cortex's `research_cost_mult`, and × `research_repeat_cost_mult` for an
-item bought in an ended timeline ([cortex.md](cortex.md), *Effects*); an item tagged to an
+**Price** in science (research's only cost): `cost` × the Cortex's `research_cost_mult`
+([cortex.md](cortex.md), *Effects*); an item tagged to an
 `ideology` axis is ÷ that axis's modifier, rounded to whole units (361: the Abstract Theorems, Rationalist). If the item was bought
 in an earlier run of this timeline (`career.researched`), each live `research_discount` project reward whose
 `category` is null or the item's multiplies the price by its `mult`, in content order
 ([projects-rewards.md](projects-rewards.md); the Blueprint Archive's, Blueprints only, and the Universal
-Research Archive's, any category). Research known only from an ended timeline gets neither. Each product is floored once (the [rounding rule](numbers.md#rounding)). The
+Research Archive's, any category). Research known only from an ended timeline gets no discount. Each product is floored once (the [rounding rule](numbers.md#rounding)). The
 Research card shows the price before these discounts struck through, its cut on hover.
 
 **Buying** checks, in order: the `research` panel is enabled this run (quest 1.1 First Light's completion opens

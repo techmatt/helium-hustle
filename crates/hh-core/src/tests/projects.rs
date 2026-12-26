@@ -56,7 +56,7 @@ fn the_dome_needs_its_blueprints_which_the_archive_discounts_once_bought() {
     let res = Action::Research { research: item.id.clone() };
     g.run.enabled_panels.insert(research::RESEARCH_PANEL.into());
     assert!(r.apply(&mut g, &res).unwrap_err().contains("not available"), "hidden before the first retirement");
-    // Run 2 (a retirement is Act 2's: 288): the blueprint shows at 300 science; the Dome
+    // Run 2 (a retirement is Act 2's: 288): the blueprint shows at 800 science; the Dome
     // waits for it.
     g.career.flags.insert(crate::modules::timeline::REVEAL_FLAG.into());
     retire(&r, &mut g);
@@ -70,15 +70,15 @@ fn the_dome_needs_its_blueprints_which_the_archive_discounts_once_bought() {
     super::support::own(&mut g, "research_lab", 1);
     r.advance(&mut g, 1);
     assert!(shown(&g).visible);
-    assert_eq!(shown(&g).cost, f("300"));
-    set(&mut g, "science", "300");
+    assert_eq!(shown(&g).cost, f("800"));
+    set(&mut g, "science", "800");
     r.apply(&mut g, &res).unwrap();
     assert!(economy::unlocked(&g, dome()));
-    // Run 3 with the Archive done: its opening Blueprints, and this one at 240.
+    // Run 3 with the Archive done: its opening Blueprints, and this one at 640.
     r.apply(&mut g, &Action::Retire).unwrap();
     r.advance(&mut g, 1);
     assert!(!economy::unlocked(&g, dome()), "a new run needs it again");
-    assert_eq!(shown(&g).cost, f("300"), "full price without the Archive");
+    assert_eq!(shown(&g).cost, f("800"), "full price without the Archive");
     let p = c.project("blueprint_archive").unwrap();
     for (rs, cost) in &p.costs {
         g.career.projects.progress.entry(p.id.clone()).or_default().insert(rs.clone(), *cost - f("1"));
@@ -88,8 +88,8 @@ fn the_dome_needs_its_blueprints_which_the_archive_discounts_once_bought() {
     r.advance(&mut g, 1);
     assert!(projects::completed(&g, "blueprint_archive"));
     assert!(g.run.research.contains("basic_blueprints") && g.run.research.contains("advanced_blueprints"));
-    assert_eq!(research::price(&r, &g, item), f("240"));
-    assert_eq!(shown(&g).cost, f("240"));
+    assert_eq!(research::price(&r, &g, item), f("640"));
+    assert_eq!(shown(&g).cost, f("640"));
     // Only Blueprints: other research bought before keeps its price.
     let other = c.research_item("regolith_processing").unwrap();
     g.career.researched.insert(other.id.clone());

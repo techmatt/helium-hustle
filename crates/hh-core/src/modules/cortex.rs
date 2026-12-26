@@ -38,6 +38,8 @@ pub const YIELD_AXIS: &str = crate::content::HUMANIST;
 pub const TALENT_KEYS: &[&str] = &[
     // The boredom cap (boredom.rs).
     "boredom_cap_add",
+    // Boredom a full launch from a pad removes (497; shipments.rs, `launch`).
+    "pad_launch_boredom_cut",
     // A command's extra output each execution (programs/interpreter.rs, `flows`).
     "dream_insight_add",
     "introspect_science_add",

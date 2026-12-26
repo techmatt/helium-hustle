@@ -674,6 +674,8 @@ export interface PadView {
   powered: boolean;
   /** Full and able to launch now. */
   ready: boolean;
+  /** (497) Boredom a full launch removes, by the talent; 0 without. */
+  boredom_cut: Fx;
   /** Cargo a switch to another good would return (the rest is lost over its cap). */
   switch_returns: Fx;
 }

@@ -53,7 +53,7 @@ and a run for commands (a line runs once per processor each day it is lit: [prog
 | `buy_ice` | credits 5, energy 1 | ice 1 | 0 |
 | `buy_titanium` | credits 20, energy 1 | titanium 1 | 0 |
 | `buy_propellant` | credits 10, energy 1 | propellant 1 | 0 |
-| `buy_science` | credits 10, energy 1 | science 1 | 0 |
+| `buy_science` | credits 20, energy 1 | science 1 | 0 |
 | `load_pads` | energy 2 | - | 0 |
 | `launch_pads` | - | - | 0 |
 | `dream` | energy 5, he3 0.25 | - | 0 |
@@ -81,27 +81,27 @@ and a run for commands (a line runs once per processor each day it is lit: [prog
 | `accelerated_scheduling` | 2000 | - |
 | `proving_grounds_charter` | 250 | - |
 | `modular_construction` | 1000 | - |
-| `recreation_dome_blueprints` | 300 | - |
+| `recreation_dome_blueprints` | 800 | - |
 | `regolith_processing` | 100 | - |
 | `panel_efficiency` | 150 | - |
 | `liquid_cooling` | 200 | - |
 | `propellant_synthesis` | 75 | - |
-| `dream_protocols` | 300 | - |
-| `thought_experiments` | 300 | - |
-| `precision_lithography` | 250 | - |
-| `grid_recalibration` | 800 | - |
-| `rich_fuel_mix` | 1500 | - |
+| `dream_protocols` | 800 | - |
+| `thought_experiments` | 800 | - |
+| `precision_lithography` | 1500 | - |
+| `grid_recalibration` | 2500 | - |
+| `rich_fuel_mix` | 3500 | - |
 | `efficient_dreaming` | 5000 | - |
-| `abstract_theorems_d` | 500 | - |
-| `abstract_theorems_c` | 1000 | - |
-| `abstract_theorems_b` | 2500 | - |
-| `abstract_theorems_a` | 6000 | - |
-| `abstract_theorems_s` | 30000 | - |
-| `overclock_boost` | 480 | - |
+| `abstract_theorems_d` | 1000 | - |
+| `abstract_theorems_c` | 2500 | - |
+| `abstract_theorems_b` | 6000 | - |
+| `abstract_theorems_a` | 15000 | - |
+| `abstract_theorems_s` | 40000 | - |
+| `overclock_boost` | 1000 | - |
 | `market_awareness` | 100 | - |
-| `threat_forecasting` | 300 | - |
+| `threat_forecasting` | 500 | - |
 | `speculator_analysis` | 540 | `market_awareness` |
-| `trade_promotion` | 600 | - |
+| `trade_promotion` | 1500 | - |
 | `shipping_efficiency` | 360 | - |
 | `geopolitical_intelligence` | 400 | - |
 | `programming` | 200 | - |
@@ -109,8 +109,8 @@ and a run for commands (a line runs once per processor each day it is lit: [prog
 | `metaprogramming` | 2000 | `conditional_logic` |
 | `ice_extractor_tuning` | 800 | - |
 | `momentum_tether` | 1000 | - |
-| `rapid_cycling` | 2000 | - |
-| `dream_amplifier` | 1500 | - |
+| `rapid_cycling` | 5000 | - |
+| `dream_amplifier` | 3000 | - |
 <!-- /params -->
 
 ## Projects
@@ -118,7 +118,7 @@ and a run for commands (a line runs once per processor each day it is lit: [prog
 The whole cost of a first completion, warships included. A step is what every cost is
 multiplied by after each completion (1: a flat price; `-`: the project doesn't repeat). A
 Ships-group row (`ship_*` and `aegis`) is charged times `ship_price_mult`, and the Cortex cuts
-titanium and science costs ([projects.md](projects.md), *Cost and the most a day* and *Params*).
+titanium, science and circuit costs ([projects.md](projects.md), *Cost and the most a day* and *Params*).
 
 <!-- params:costs-projects -->
 | Project | Costs | Step |

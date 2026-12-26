@@ -349,7 +349,7 @@ fn the_logistics_picks_raise_propellant_and_ice_extractors() {
     assert_eq!(factors(&g), [f("1.5"), Fx::ONE, Fx::ONE, Fx::ONE], "the Extractors' own, not a gathering bonus");
 }
 
-/// 455: 0.1 Insight a day per positive ideology rank: flat (no yield bonus multiplies it), on
+/// 455: 0.2 (497) Insight a day per positive ideology rank: flat (no yield bonus multiplies it), on
 /// played days and not in a retirement's gap, in Insight's daily rate and its breakdown.
 #[test]
 fn insight_a_day_per_positive_rank_is_flat_and_pays_played_days() {
@@ -368,15 +368,12 @@ fn insight_a_day_per_positive_rank_is_flat_and_pays_played_days() {
     assert!(crate::modifiers::modifier(&r, &g, cortex::YIELD_KEY) > f("1.25"));
     let v = r.view(&g);
     let rate = v.resources.iter().find(|x| x.id == cortex::INSIGHT).unwrap().per_day;
-    assert_eq!(rate, f("0.5"), "the daily rate");
+    assert_eq!(rate, f("1"), "the daily rate");
     r.advance(&mut g, 1);
-    assert_eq!(g.amount(cortex::INSIGHT), f("0.5"));
+    assert_eq!(g.amount(cortex::INSIGHT), f("1"));
     let v = r.view(&g);
     let b = v.breakdown.iter().find(|b| b.resource == cortex::INSIGHT).unwrap();
-    assert_eq!(
-        b.rows.iter().map(|x| (x.label.as_str(), x.produced)).collect::<Vec<_>>(),
-        [("Cortex talents", f("0.5"))]
-    );
+    assert_eq!(b.rows.iter().map(|x| (x.label.as_str(), x.produced)).collect::<Vec<_>>(), [("Cortex talents", f("1"))]);
     let credits = |g: &GameState| g.run.today.flows.get("credits").and_then(|m| m.get("cortex")).copied();
     assert!(credits(&g).is_none(), "and no Credits");
     let held = g.amount(cortex::INSIGHT);

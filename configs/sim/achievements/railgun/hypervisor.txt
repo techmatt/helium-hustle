@@ -9,7 +9,7 @@
 # driver is built the economy sends science and builds Proving Grounds toward it.
 # Hypervisor: reloaded into Program A at every run's start; chains the earner (B), shipper
 # (C), calmer (D) and economy (A). Its Cortex setup is Endless Run's (Serenity early).
-@cortex logic-root, logistics-head, serenity-cap, serenity-dream, serenity-sleep#0, logistics-steady, rhetoric-income, serenity-calm#0, logistics-gather, logistics-power#0, rhetoric-prices, rhetoric-cloud, logic-research, logic-science, serenity-humanist
+@cortex logic-root, logistics-head, serenity-cap, serenity-dream, serenity-sleep#0, logistics-steady, rhetoric-income, serenity-calm#0, logistics-gather, logistics-power#0, rhetoric-prices, rhetoric-cloud, logic-research, logic-science#0, serenity-humanist
 @include opening
 load "ship" into 3
 load "calm" into 4

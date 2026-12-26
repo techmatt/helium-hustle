@@ -60,7 +60,7 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   sensible retirement), read by `hh-sim axes`. *Since 221* each is the generalist committed
   to the axis (medium less what it does not know, 433; *since 245* it runs its axis's tool command,
   Dream or Theorize, as the Nationalist buys Domes; *since 367*, executor default, every
-  axis buys the Abstract Theorems to Class A first in Act 2, and the Humanist buys a
+  axis buys the Abstract Theorems its `theorem_max` allows (497: to Class B) first in Act 2, and the Humanist buys a
   Meditation Garden instead of a Dome while one is buyable); `axes` reports each axis's
   result against the bars below, so a weak or broken axis shows as a number. The bars were
   set on the expert (the planner under the author, 191) when Act 1 was three runs: skilled

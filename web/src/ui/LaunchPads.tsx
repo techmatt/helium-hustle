@@ -189,6 +189,8 @@ export function LaunchPads({ s }: { s: Store }) {
                   ? 'No cargo: pick a good for Load Pads to load'
                   : `Each Load Pads run loads up to ${num(p.load)} ${name(v, p.good)}`}{' '}
                 · a launch burns the fuel from the shared pool and draws {num(p.energy)} energy
+                {/* 497: the Serenity talent. */}
+                {Number(p.boredom_cut) > 0 ? ` · a full launch removes ${num(p.boredom_cut)} boredom` : ''}
                 {p.cooldown > 0 ? ` · returning: no loading or launch for ${p.cooldown} day${p.cooldown === 1 ? '' : 's'}` : ''}
               </div>
               <div>

@@ -83,8 +83,8 @@ after the command (`load pads helium-3`; JSON `{"command": "load_pads", "target"
 it works on that good's pads alone, and runs the same row. Their lines are done, the day
 only, with no pad to work on ([programs-verbs.md](programs-verbs.md), *Pad lines*).
 
-**Act 1 gates** (`requires`, kinds in [buildings.md](buildings.md)): Buy Science (10 credits and
-1 energy for 1 science, the only science before a Research Lab) opens with quest 1.1
+**Act 1 gates** (`requires`, kinds in [buildings.md](buildings.md)): Buy Science (credits and a
+little energy for 1 science, the only science before a Research Lab) opens with quest 1.1
 First Light's completion, and Launch Pads with 1.4 Full Load's (`quest_completed`); before
 then pads launch by hand ([shipments.md](shipments.md)). Run Simulations (3 energy and 1 ice
 for 6 credits, no boredom) needs research Liquid Cooling. Theorize (Rationalist's boredom

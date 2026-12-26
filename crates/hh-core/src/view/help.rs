@@ -288,6 +288,10 @@ fn boredom_rows(m: &Met) -> Vec<Option<HelpRow>> {
             eased.push(item("building", &b.id, &b.name));
         }
     }
+    // 497: full pads' launches, with their talent.
+    if cortex::bonus(m.g, "pad_launch_boredom_cut") > Fx::ZERO {
+        eased.extend(m.tile("launch_pads"));
+    }
     // 361: the Abstract Theorems' tiers, which tame the yearly escalation.
     for x in m.research() {
         if x.effects()

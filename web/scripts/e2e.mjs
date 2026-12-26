@@ -420,7 +420,7 @@ async function playOpening() {
     }
     const credits = s.res.credits ?? 0;
     let cmd = 'cloud_compute';
-    if (science) cmd = credits >= 10 ? 'buy_science' : 'cloud_compute';
+    if (science) cmd = credits >= 20 ? 'buy_science' : 'cloud_compute';
     else if ((b.launch_pad?.owned ?? 0) > 0) {
       await panel('launch_pads');
       const pad = await evaluate(`(() => { const p = document.querySelector('[data-pad="0"]'); return p && { good: p.querySelector('select').value,

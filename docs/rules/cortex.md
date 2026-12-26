@@ -67,7 +67,7 @@ product; a **talent key** (`cortex::TALENT_KEYS`) adds `per_rank` × rank to a s
 naming it reads (`cortex::bonus`). A term with `decay_per_year` (Epiphany) adds its part
 × `decay_per_year`^(run days ÷ `days_per_year`) in every run once the career has retired,
 nothing before its first retirement. **Income a day** (`cortex::day`) is produced on played days,
-none in a retirement's gap; its Insight (0.1 per positive ideology rank) is flat, multiplied by no
+none in a retirement's gap; its Insight (per positive ideology rank) is flat, multiplied by no
 `insight_yield_mult` source. A **growth cut** scales only a curve's step above ×1: a step `s`
 becomes 1 + (`s` − 1) × the key (`economy::cut_step`). A row may add a
 `grant` a rank (a **start-of-run talent**: Head start): paid at each run's start and when

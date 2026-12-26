@@ -90,13 +90,19 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
   says nothing about being locked, planner mode too: players know how talent trees work, and the
   hover highlights the connections. Other screens' "Locked: requires X" lines stay.
 - **No talent may plainly eclipse another (Matt, Dec 22; 455);** Axioms and Theorems are exempt.
-  Why two effects changed: +10% to all gathering covered both early Logistics talents whole, so
-  that pick is Ice Extractors +50%; 2 Credits a day per ideology rank covered "Credits +2 a day",
-  so that pick is Insight, flat (no yield bonus multiplies it; played days only). With them:
+  Two effects changed for it: gathering of every good became Ice Extractors +50%, and Credits per
+  ideology rank became Insight, flat (no yield bonus multiplies it; played days only). With them:
   Calm industry's upkeep cut is 15%, and Refinery, now unnamed, is Propellant output alone, meant to
   beat Overclock's Energy for launch-heavy and Fuel Cell builds and lose otherwise. **Raised to +50%
   (Matt, Dec 23; 472)** so a base of many Fuel Cells gets a lot of power cheaply, with propellant to
   spare; Overclock stays.
+- **Weak talents get stronger (Matt, Dec 25; 497).** With science scarcer
+  ([game.md](game.md), *Research is potent but costly*), rows of Logic, Rhetoric, Serenity and
+  Vigilance changed in place, no line, cost or capstone moved. Two picks are new: Science gain **or** a cheaper Buy
+  Science, and boredom off each full launch **or** a stronger Theorize. A **full launch** is a pad
+  leaving with a full pad's cargo, by a program or by hand, never the Mass Driver's (the text says
+  "pad"); its relief is flat, no ideology or Dream multiplier. The cut on
+  research bought in an earlier timeline is gone, for one on all research. Rhetoric's Insight a rank may be toned down later (Matt).
 - **Matt's tree (Matt, Dec 5; 266).** Five sectors in ring order Serenity, Logistics, Logic,
   Rhetoric, Vigilance, five bridges at mid-radius between neighbors, five pair Theorems (2 Axioms)
   and Epiphany (all 5) listed beside the radial; the talents, numbers and names are his list
@@ -111,8 +117,8 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
   - An "OR block" is an exclusive pick (a split socket).
   - A growth cut scales only the growth above ×1 (a ×1.15 step at −10% becomes ×1.135); "grows
     X% slower" does the same for a daily rate.
-  - **No longer placeholders (Matt, Dec 15; 373):** the talents and their numbers are final,
-    unmarked (no `"placeholder"` on the rows, no tooltip line). Only Matt's names are used; an
+  - **No longer placeholders (Matt, Dec 15; 373):** the talents and their numbers are Matt's (some
+    since 497), unmarked. Only Matt's names are used; an
     unnamed node stays unnamed. No story gates (Matt, 2026-12-08): the three never opened and
     were removed; a later act's beats can grant Axioms directly, with no node in the tree.
   - One grammar: every drawn line opens a talent and every line that does is drawn;

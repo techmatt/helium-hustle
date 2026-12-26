@@ -380,13 +380,17 @@ mod tests {
     #[test]
     fn the_ideology_changes_what_it_plays() {
         let (r, g0) = fresh(7);
-        let mut fps = Vec::new();
-        for i in ["rationalist", "nationalist", "humanist"] {
+        // 497: far enough to fund an axis (Act 1's science is dearer, and medium slow to buy it).
+        // Side by side: three independent games.
+        let one = |i: &str| {
             let mut g = g0.clone();
             let mut live = Live::new(g.clone(), "medium", i).unwrap();
-            play(&r, &mut live, &mut g, 2500);
-            fps.push(g.fingerprint());
-        }
+            play(&r, &mut live, &mut g, 5000);
+            g.fingerprint()
+        };
+        let fps = std::thread::scope(|s| {
+            ["rationalist", "nationalist", "humanist"].map(|i| s.spawn(move || one(i))).map(|t| t.join().unwrap())
+        });
         assert!(fps[0] != fps[1] && fps[1] != fps[2], "{fps:?}");
         // Switching mid-game takes a fresh seat and goes on.
         let mut g = g0.clone();

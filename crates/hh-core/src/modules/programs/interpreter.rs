@@ -126,8 +126,8 @@ pub fn boredom_effect(r: &Rules, g: &GameState, c: &Command) -> Fx {
 
 /// The flat boredom one execution adds: the content's, unless a completed
 /// project's boredom modifiers replace it, from day 0 of every run (Burnout
-/// starts only the daily growth), × the talents' `command_boredom_mult` (and the command's own
-/// `boredom` factor in content, 373, 398) and the career's boredom resistance (371); a relief
+/// starts only the daily growth), × the command's own `boredom` factor in content (373, 398)
+/// and the career's boredom resistance (371); a relief
 /// (negative) is × its tagged axis's modifier when it has one (Theorize, the Rationalist
 /// relief, also × `theorize_relief_mult`).
 pub fn flat_boredom(r: &Rules, g: &GameState, c: &Command) -> Fx {
@@ -140,7 +140,6 @@ pub fn flat_boredom(r: &Rules, g: &GameState, c: &Command) -> Fx {
         }
     }
     if b > Fx::ZERO {
-        let mut b = b * modifier(r, g, "command_boredom_mult");
         if let Some(f) = c.factors.iter().find(|f| f.on == FactorOn::Boredom) {
             b = b * modifier(r, g, &f.key);
         }

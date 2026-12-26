@@ -11,7 +11,7 @@
 #   Momentum Tether (row 3, half a launch's propellant).
 # (430) A program moves one line a day, so the order is by what waits longest: the seats,
 # then the tab that takes every spare processor, then the other tabs and the one-off lines.
-@cortex logic-root, logistics-head, serenity-cap, rhetoric-income, rhetoric-prices, logistics-steady, vigilance-nationalist, vigilance-titanium, vigilance-concern, logistics-gather, logistics-power#0, rhetoric-cloud, rhetoric-fund, rhetoric-ranks#1, logic-research, logic-rational, logic-science, serenity-humanist
+@cortex logic-root, logistics-head, serenity-cap, rhetoric-income, rhetoric-prices, logistics-steady, vigilance-nationalist, vigilance-titanium, vigilance-concern, logistics-gather, logistics-power#0, rhetoric-cloud, rhetoric-fund, rhetoric-ranks#1, logic-research, logic-rational, logic-science#0, serenity-humanist
 load talents "hypervisor"
 assign processors 1 2
 assign processors 2 1

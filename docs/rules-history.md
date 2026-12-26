@@ -12,6 +12,7 @@ cap does its item move every row but the newest ten, as they are, to a new part
 
 | Revision | Item | What changed | Why |
 |---|---|---|---|
+| 206 | 497_science_costs_and_cortex_changes | Buy Science costs 20 credits (was 10); 16 research prices up. Cortex talents changed in Logic, Rhetoric, Serenity and Vigilance, among them two new picks: Buy Science at 15 credits, and each full pad launch removing 5 boredom. All research −20% replaces the discount on research from an earlier timeline. 205 → 206. | Matt (Dec 25): research is potent but costly; weak talents get stronger. |
 | 205 | 496_program_lists | Programs write lists, `NAME = [a, b, c]` (free, the program's own), and read them with `X = NAME[key]`, counted from 1; no such entry fails and leaves X. Metaprogramming opens both. The golden game is unmoved. 204 → 205. | Matt (Dec 25): two lines in place of an `else if` chain with two lines a run. |
 | 204 | 495_parked_edits_titanium_and_pickers | Buy Titanium costs 20 credits (was 15). A `focus` line naming a track not open yet is passed over free until it opens, as any locked line (it cost its day and failed). 203 → 204. | Matt (Dec 24): buying titanium to ship isn't an efficient trade; a line written ahead waits. |
 | 203 | 494_general_cleanup | A saved program line kept as text, longer than a typed one may be (200 characters), keeps all its words when its program is loaded; the end was cut off. The golden game is unmoved. 202 → 203. | A plain bug: a load lost part of the player's line. |

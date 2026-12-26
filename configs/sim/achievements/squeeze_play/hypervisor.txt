@@ -3,7 +3,7 @@
 # Hypervisor for Squeeze Play (650 Promotes in one run) and Powerhouse (25 energy spent by
 # commands in one day). The shipped hypervisor unchanged: its Cortex setup and Focus, then
 # the earner (B, which here Promotes and Dreams too), the shipper (C) and the economy (A).
-@cortex logic-root, serenity-cap, vigilance-nationalist, logistics-head, logistics-steady, rhetoric-income, vigilance-titanium, vigilance-concern, logistics-gather, logistics-power#0, rhetoric-prices, rhetoric-cloud, rhetoric-fund, rhetoric-ranks#1, logic-research, logic-rational, logic-science, serenity-humanist
+@cortex logic-root, serenity-cap, vigilance-nationalist, logistics-head, logistics-steady, rhetoric-income, vigilance-titanium, vigilance-concern, logistics-gather, logistics-power#0, rhetoric-prices, rhetoric-cloud, rhetoric-fund, rhetoric-ranks#1, logic-research, logic-rational, logic-science#0, serenity-humanist
 @include opening
 load "ship" into 3
 focus industry

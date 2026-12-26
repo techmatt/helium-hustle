@@ -29,10 +29,9 @@ pub struct Saga {
     /// Every finished timeline, oldest first (display: the Timeline view). Shared, copied
     /// only when changed (305: the view's day-on copy and an action's trial copy share it).
     pub history: Arc<Vec<TimelineEnd>>,
-    /// Research bought in any ended timeline (266: the talents'
-    /// `research_repeat_cost_mult` discounts it).
-    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
-    pub researched_before: BTreeSet<String>,
+    /// (497) A key saves held up to rules revision 205, so those still load: read and dropped.
+    #[serde(default, skip_serializing, deserialize_with = "super::dropped")]
+    pub researched_before: (),
     /// The arrival waves beaten in any timeline (290: the wave achievements), never cleared.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub waves_beaten: BTreeSet<u32>,

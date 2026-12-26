@@ -12,7 +12,7 @@
 # processors, the boredom cap, the run-start goods (500 credits, 100 of each other good: the
 # opening stalls without them), then Serenity's path to "Retirement is 1 year shorter" (Calm,
 # Attention, Retire: the sixth point) and its Knowledge Exchange, then income.
-@cortex logic-root, serenity-cap, logistics-head, serenity-calm#0, serenity-attention, serenity-retire, serenity-exchange, logistics-steady, rhetoric-income, serenity-dream, serenity-sleep#0, logistics-gather, logistics-power#0, rhetoric-prices, rhetoric-cloud, logic-research, logic-rational, logic-science
+@cortex logic-root, serenity-cap, logistics-head, serenity-calm#0, serenity-attention, serenity-retire, serenity-exchange, logistics-steady, rhetoric-income, serenity-dream, serenity-sleep#0, logistics-gather, logistics-power#0, rhetoric-prices, rhetoric-cloud, logic-research, logic-rational, logic-science#0
 @include opening
 load "ship" into 3
 load "calm" into 4

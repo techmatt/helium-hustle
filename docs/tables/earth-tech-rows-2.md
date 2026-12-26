@@ -34,7 +34,7 @@ The grid and the tracks' levers: [earth-tech.md](earth-tech.md). A cost is a pro
 | 3 | — | empty |  |  |
 | 4 | Theorize gives Insight | passive | Theorize upgrade: +0.05 Insight. |  |
 | 5 | — | empty |  |  |
-| 6 | Dream relief +50% | research | Dream relieves 50% more boredom and costs twice the Helium-3. Research Dream relief +50% (1,500 Science): Dream upgrade: +100% Helium-3 cost, +50% Boredom relief. |  |
+| 6 | Dream relief +50% | research | Dream relieves 50% more boredom and costs twice the Helium-3. Research Dream relief +50% (3,000 Science): Dream upgrade: +100% Helium-3 cost, +50% Boredom relief. |  |
 | 7 | Creative Frenzy | passive | Research Lab upgrade: +25% Science (while boredom is above 75% of its cap). |  |
 | 8 | Fringe Axiom I | Axiom | The Axiom lasts until the timeline ends. Cortex: +1 Rhetoric Axiom. | Production: +10% Energy. |
 | 9 | 100 starting science | project, passive | Project 100 starting science (50,000 Credits, 5,000 Science, 2,000 Circuit Boards, kept forever): Every run starts with 100 Science. Research Lab upgrade: +10% Science (once 100 starting science is built). |  |

@@ -303,12 +303,12 @@ const KEYS: &[KeyLine] = &[
     f("dream_energy_mult", "Energy cost", false),
     k("dream_relief_mult", Command("dream"), Some("boredom"), "Boredom relief", true),
     f("introspect_energy_mult", "Energy cost", false),
-    k("command_boredom_mult", Plain("Every command"), Some("boredom"), "Boredom made", false),
     k("theorize_relief_mult", Command("theorize"), Some("boredom"), "Boredom relief", true),
     // Its number alone, after its target: "Yearly boredom escalation: −20%" (462, Matt).
     k(ESCALATION_KEY, Plain("Yearly boredom escalation"), Some("boredom"), "", false),
     k("fund_cost_mult", Plain("Fund commands"), Some("credits"), "Cost", false),
     f("buy_power_energy_mult", "Energy bought", true),
+    f("buy_science_cost_mult", "Cost", false),
     f("cloud_compute_credit_mult", "Credits", true),
     f("cloud_compute_boredom_mult", "Boredom made", false),
     k("atlas_price_mult", Plain("ATLAS"), Some("insight"), "Insight he asks", false),
@@ -325,15 +325,9 @@ const KEYS: &[KeyLine] = &[
     k("pad_capacity_mult", Building("launch_pad"), None, "Pad capacity", true),
     k("project_titanium_mult", Plain("Projects"), Some("titanium"), "Titanium contributions", true),
     k("project_science_mult", Plain("Projects"), Some("science"), "Science contributions", true),
+    k("project_circuits_mult", Plain("Projects"), Some("circuits"), "Circuit Board contributions", true),
     k("project_rate_mult", Plain("Projects"), None, "Most a project takes a day", true),
     k("research_cost_mult", Plain("Research"), Some("science"), "Cost", false),
-    k(
-        "research_repeat_cost_mult",
-        Plain("Research"),
-        Some("science"),
-        "Cost of research bought in an earlier timeline",
-        false,
-    ),
     k("ideology_gap_decay_mult", Plain("Retirement"), None, "Ideology fade", false),
     k("earth_concern_growth_mult", Plain("Alert level"), None, "Growth", true),
     k("gap_concern_growth_mult", Plain("Retirement"), None, "Alert level growth", true),
@@ -358,6 +352,7 @@ const KEYS: &[KeyLine] = &[
 /// helps, and how it reads (an amount unless marked: a share or a yes/no).
 const TALENT_KEYS: &[KeyLine] = &[
     k("boredom_cap_add", Plain("Boredom"), Some("boredom"), "Cap", true),
+    k("pad_launch_boredom_cut", Building("launch_pad"), Some("boredom"), "Boredom removed by each full launch", true),
     f("dream_insight_add", "Insight", true),
     f("introspect_science_add", "Science", true),
     f("run_simulations_insight_add", "Insight", true),

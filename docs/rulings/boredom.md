@@ -87,7 +87,7 @@ tags, boredom tool, per-rank effects and milestones as built, generated from con
   scales the yearly escalation's excess over ×1 (Matt, #13567: ×0.8 a tier, the targets
   binding, not the prompt's "roughly halved" illustration), never reaching flat, and since
   367 also slows boredom's growth (×0.85 a tier since 371, ×0.7 in 367: runs end before the escalation counts); science
-  prices Matt's (Dec 23; 462: D 500, C 1,000, B 2,500, A 6,000, S 30,000), ÷ the Rationalist
+  prices Matt's (497: D 1,000, C 2,500, B 6,000, A 15,000, S 40,000), ÷ the Rationalist
   modifier; no item tunes them from sims. Class S is phenomenally hard to get, and it is fine if
   someone manages it in Act 2. A tier's line reads "Yearly boredom escalation: −20%", its hover
   what a year adds now and with the tier (462). Unchanged: the Serenity + Logic theorem (×0.8). **Targets

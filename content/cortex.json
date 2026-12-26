@@ -30,7 +30,7 @@
   {"type": "node", "id": "logic-root", "sector": "logic", "kind": "node"},
   {"type": "node", "id": "logic-research", "sector": "logic", "kind": "node"},
   {"type": "node", "id": "logic-rational", "sector": "logic", "kind": "node", "req": ["logic-root"]},
-  {"type": "node", "id": "logic-science", "sector": "logic", "kind": "node", "req": ["logic-root", "logic-research"]},
+  {"type": "node", "id": "logic-science", "sector": "logic", "kind": "split", "req": ["logic-root", "logic-research"], "parts": [null, null]},
   {"type": "node", "id": "logic-introspect", "sector": "logic", "kind": "split", "req": ["logic-rational", "logic-science", "bridge-logistics-logic"], "parts": [null, null]},
   {"type": "node", "id": "logic-memory", "sector": "logic", "kind": "node", "req": ["logic-science", "bridge-logic-rhetoric"]},
   {"type": "node", "id": "logic-simulate", "sector": "logic", "kind": "node", "req": ["logic-introspect"]},

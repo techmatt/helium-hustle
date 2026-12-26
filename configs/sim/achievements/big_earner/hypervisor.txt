@@ -10,7 +10,7 @@
 # the pick was #0, then 2 credits a day per ideology rank, and the ranks paid credits too.)
 # Hypervisor: reloaded into Program A at every run's start; chains the earner (B), shipper
 # (C), calmer (D) and economy (A).
-@cortex logic-root, logistics-head, serenity-cap, rhetoric-income, rhetoric-prices, rhetoric-fund, rhetoric-ranks#1, serenity-humanist, serenity-dream, serenity-sleep#0, logistics-steady, logistics-gather, logistics-power#0, logic-research, logic-science
+@cortex logic-root, logistics-head, serenity-cap, rhetoric-income, rhetoric-prices, rhetoric-fund, rhetoric-ranks#1, serenity-humanist, serenity-dream, serenity-sleep#0, logistics-steady, logistics-gather, logistics-power#0, logic-research, logic-science#0
 @include opening
 load "ship" into 3
 load "calm" into 4

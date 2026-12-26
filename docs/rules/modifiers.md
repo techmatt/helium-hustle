@@ -61,14 +61,14 @@ modifier key among them also takes the sources in the table above.
 |---|---|
 | `boredom_cap_add` | added to boredom's cap (`boredom::cap`) |
 | `boredom_growth_mult` | boredom's daily growth ([boredom.md](boredom.md)) |
-| `command_boredom_mult` | a command's boredom when it adds some (`flat_boredom`) |
-| `cloud_compute_boredom_mult` | Sell Cloud Compute's own boredom, after `command_boredom_mult` (`flat_boredom`) |
+| `pad_launch_boredom_cut` (497) | boredom each full pad's launch removes, flat ([shipments.md](shipments.md), *A launch*) |
+| `cloud_compute_boredom_mult` | Sell Cloud Compute's own boredom (`flat_boredom`) |
 | `theorize_relief_mult` | the Rationalist relief's (Theorize's) boredom removed |
 | `dream_relief_mult`, `dream_energy_mult` | Dream's relief; its Energy cost |
 | `introspect_energy_mult` | Introspect's Energy cost |
 | `insight_yield_mult` | Insight a command makes (Introspect's) |
 | `dream_insight_add`, `introspect_science_add`, `run_simulations_insight_add` | an extra output of that command each execution (`programs::flows`), after the yield |
-| `cloud_compute_credit_mult`, `buy_power_energy_mult` | Sell Cloud Compute's credits; Buy Power's Energy (after its `scale_modifier`) |
+| `cloud_compute_credit_mult`, `buy_power_energy_mult`, `buy_science_cost_mult` | Sell Cloud Compute's credits; Buy Power's Energy (after its `scale_modifier`); Buy Science's credits |
 | `fund_cost_mult` | every Fund command's costs |
 | `humanist_growth_mult`, `rationalist_growth_mult`, `nationalist_growth_mult` | a Fund's push to its own axis ([ideology.md](ideology.md)) |
 | `ideology_cross_mult` | Fund's loss on the other axes |
@@ -88,8 +88,8 @@ modifier key among them also takes the sources in the table above.
 | `pad_capacity_mult` | a pad's cargo when full (`shipments::pad_capacity`) |
 | `shipment_credit_mult`, `credit_income_mult` | launch pay; every credit the rules pay |
 | `promote_speculators_add` (485) | speculators each Promote removes from its good ([speculators.md](speculators.md), *Leaving*) |
-| `project_titanium_mult`, `project_science_mult` | what a unit contributes to a project: its titanium or science cost ÷ the key |
-| `research_cost_mult`, `research_repeat_cost_mult` | every research cost; the latter for an item bought in an ended timeline (`Saga.researched_before`) |
+| `project_titanium_mult`, `project_science_mult`, `project_circuits_mult` | what a unit contributes to a project: its titanium, science or circuits cost ÷ the key |
+| `research_cost_mult` | every research cost |
 | `overclock_days_add` | days an overclock lasts |
 | `retirement_years_cut` | whole years off the retirement's `gap_days` (`career::gap_len`) |
 | `speculator_wave_mult` | a speculator wave's size (`speculators::wave_mult`) |

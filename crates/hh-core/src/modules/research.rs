@@ -159,15 +159,9 @@ pub fn grant_kept(g: &mut GameState, id: &str) -> Result<(), String> {
     Ok(())
 }
 
-/// The talents' factor on an item's every cost: `research_cost_mult`, and for an item
-/// bought in an ended timeline `research_repeat_cost_mult` too.
-pub fn talent_factor(r: &Rules, g: &GameState, item: &Research) -> Fx {
-    let m = crate::modifiers::modifier(r, g, "research_cost_mult");
-    if g.saga.researched_before.contains(&item.id) {
-        m * crate::modifiers::modifier(r, g, "research_repeat_cost_mult")
-    } else {
-        m
-    }
+/// The talents' factor on every item's cost.
+fn talent_factor(r: &Rules, g: &GameState) -> Fx {
+    crate::modifiers::modifier(r, g, "research_cost_mult")
 }
 
 /// Its price in science: [`full_price`] times each of its [`discounts`].
@@ -178,7 +172,7 @@ pub fn price(r: &Rules, g: &GameState, item: &Research) -> Fx {
 /// Its price before the project discounts: `cost` × [`talent_factor`], ÷ its tagged axis's
 /// modifier and rounded to whole units (361: the Abstract Theorems' Rationalist rank).
 pub fn full_price(r: &Rules, g: &GameState, item: &Research) -> Fx {
-    let c = item.cost * talent_factor(r, g, item);
+    let c = item.cost * talent_factor(r, g);
     match item.ideology.as_deref() {
         // Whole units after ÷m, as a tagged building's price (131: what's shown is charged).
         Some(axis) => (c / super::ideology::modifier(r, g, axis)).round_whole(),

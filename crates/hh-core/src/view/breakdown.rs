@@ -88,6 +88,7 @@ pub(super) fn source_label(g: &GameState, source: &str) -> String {
         (Some(k), _, _) => match k {
             "pads" => "Pad loading",
             "launch" => "Launches",
+            crate::modules::shipments::FULL_LAUNCH_SOURCE => "Full pad launches",
             "buy" => "Buildings bought",
             "sell" => "Buildings sold",
             "land" => "Land bought",
@@ -190,6 +191,7 @@ mod tests {
         let bare = [
             "pads",
             "launch",
+            crate::modules::shipments::FULL_LAUNCH_SOURCE,
             "buy",
             "sell",
             "land",

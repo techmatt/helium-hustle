@@ -122,6 +122,9 @@ Act 2's calendar, falls and timelines theirs ([act2.md](act2.md)); the adversari
   project or action gives a benefit that depends only on the immediately preceding timeline
   without carrying into later ones as well; any exception is deliberate
   ([principles.md](../principles.md), *Design principles*).
+- **Research is potent but costly (Matt, Dec 25; 497).** A player who hasn't invested in science
+  chooses what to buy each timeline. So Buy Science costs twice what it did and 16 prices rose;
+  goods' base prices stay (a ×0.8 cut left for later). The numbers are Matt's ([costs.md](../rules/costs.md)).
 - **Research costs (Matt, Dec 4; 248, parked P1).** Research rarely costs energy; when it does
   it is a large amount (about 400) that needs batteries to reach, and often isn't needed.
   Otherwise research costs science and the standard physical resources, within base storage

@@ -9,13 +9,13 @@ Every talent costs 1 point a rank, and has 1 rank unless its row says more. A bl
 | Tier | Name | Effect | Opened by any one of |
 |---|---|---|---|
 | 1 |  | Boredom cap +1000 | the core |
-| 1 |  | Dream costs 30% less Energy | the core |
-| 2 |  | Pick one: Commands generate 30% less boredom **or** Theorize removes 30% more boredom | "Boredom cap +1000" or "ATLAS is appeased by 25% less Insight" |
-| 2 |  | Humanist ideology gain +20% | "Boredom cap +1000" or "Dream costs 30% less Energy" or "ATLAS is appeased by 25% less Insight" or "Introspect costs 25% less Energy" |
-| 2 |  | Pick one: **Lucid Dreams**: Dream removes 20% more boredom **or** **Deep Sleep**: Dream generates 0.1 Insight | "Dream costs 30% less Energy" or "Introspect costs 25% less Energy" |
-| 3 |  | ATLAS is appeased by 25% less Insight | "Commands generate 30% less boredom / Theorize removes 30% more boredom" or "Humanist ideology gain +20%" or the bridge Calm industry or "Retirement is 1 year shorter" |
-| 3 |  | Introspect costs 25% less Energy | "Humanist ideology gain +20%" or "Lucid Dreams / Deep Sleep" or the bridge Long watch or "Retirement is 1 year shorter" |
-| 4 |  | Retirement is 1 year shorter | "ATLAS is appeased by 25% less Insight" or "Introspect costs 25% less Energy" or Knowledge Exchange |
+| 1 |  | Dream costs 40% less Energy | the core |
+| 2 |  | Pick one: Each full pad launch removes 5 boredom **or** Theorize removes twice as much boredom | "Boredom cap +1000" or "ATLAS is appeased by 25% less Insight" |
+| 2 |  | Humanist ideology gain +20% | "Boredom cap +1000" or "Dream costs 40% less Energy" or "ATLAS is appeased by 25% less Insight" or "Introspect costs 50% less Energy" |
+| 2 |  | Pick one: **Lucid Dreams**: Dream removes 20% more boredom **or** **Deep Sleep**: Dream generates 0.1 Insight | "Dream costs 40% less Energy" or "Introspect costs 50% less Energy" |
+| 3 |  | ATLAS is appeased by 25% less Insight | "Each full pad launch removes 5 boredom / Theorize removes twice as much boredom" or "Humanist ideology gain +20%" or the bridge Calm industry or "Retirement is 1 year shorter" |
+| 3 |  | Introspect costs 50% less Energy | "Humanist ideology gain +20%" or "Lucid Dreams / Deep Sleep" or the bridge Long watch or "Retirement is 1 year shorter" |
+| 4 |  | Retirement is 1 year shorter | "ATLAS is appeased by 25% less Insight" or "Introspect costs 50% less Energy" or Knowledge Exchange |
 | 5 | Knowledge Exchange | Earth's scientists make 3 more Earth Tech a day | "Retirement is 1 year shorter" or "Society gain +10%" |
 | 6 | Capstone | Society gain +10%; gives 1 Serenity Axiom | Knowledge Exchange |
 
@@ -41,29 +41,29 @@ Every talent costs 1 point a rank, and has 1 rank unless its row says more. A bl
 
 | Tier | Name | Effect | Opened by any one of |
 |---|---|---|---|
-| 1 |  | +3 processors, +2 Science a day | the core |
-| 1 |  | All research costs 10% less | the core |
-| 2 |  | Rationalist ideology gain +20% | "+3 processors, +2 Science a day" or "Introspect yields +25% Insight / Introspect also produces 0.1 Science" |
-| 2 |  | Science gain +10% | "+3 processors, +2 Science a day" or "All research costs 10% less" or "Introspect yields +25% Insight / Introspect also produces 0.1 Science" or "Research completed in an earlier timeline costs 25% less" |
-| 3 |  | Pick one: Introspect yields +25% Insight **or** Introspect also produces 0.1 Science | "Rationalist ideology gain +20%" or "Science gain +10%" or the bridge Lean grid or "Run Simulations also yields 0.1 Insight" or "Science contributions to global projects +25%" |
-| 3 |  | Research completed in an earlier timeline costs 25% less | "Science gain +10%" or the bridge Peer review or "Science contributions to global projects +25%" |
-| 4 |  | Run Simulations also yields 0.1 Insight | "Introspect yields +25% Insight / Introspect also produces 0.1 Science" or Knowledge Exchange |
-| 4 |  | Science contributions to global projects +25% | "Introspect yields +25% Insight / Introspect also produces 0.1 Science" or "Research completed in an earlier timeline costs 25% less" or Knowledge Exchange |
-| 5 | Knowledge Exchange | Earth's scientists make 3 more Earth Tech a day | "Run Simulations also yields 0.1 Insight" or "Science contributions to global projects +25%" or "Industry gain +10%" |
+| 1 |  | +3 processors | the core |
+| 1 |  | +2 Science a day | the core |
+| 2 |  | Rationalist ideology gain +20% | "+3 processors" or "Introspect yields +25% Insight / Introspect also produces 0.1 Science" |
+| 2 |  | Pick one: Science gain +20% **or** Buy Science costs 15 credits | "+3 processors" or "+2 Science a day" or "Introspect yields +25% Insight / Introspect also produces 0.1 Science" or "All research costs 20% less" |
+| 3 |  | Pick one: Introspect yields +25% Insight **or** Introspect also produces 0.1 Science | "Rationalist ideology gain +20%" or "Science gain +20% / Buy Science costs 15 credits" or the bridge Lean grid or "Run Simulations also yields 0.25 Insight" or "Science and Circuit Board contributions to global projects +25%" |
+| 3 |  | All research costs 20% less | "Science gain +20% / Buy Science costs 15 credits" or the bridge Peer review or "Science and Circuit Board contributions to global projects +25%" |
+| 4 |  | Run Simulations also yields 0.25 Insight | "Introspect yields +25% Insight / Introspect also produces 0.1 Science" or Knowledge Exchange |
+| 4 |  | Science and Circuit Board contributions to global projects +25% | "Introspect yields +25% Insight / Introspect also produces 0.1 Science" or "All research costs 20% less" or Knowledge Exchange |
+| 5 | Knowledge Exchange | Earth's scientists make 3 more Earth Tech a day | "Run Simulations also yields 0.25 Insight" or "Science and Circuit Board contributions to global projects +25%" or "Industry gain +10%" |
 | 6 | Capstone | Industry gain +10%; gives 1 Logic Axiom | Knowledge Exchange |
 
 ## Rhetoric
 
 | Tier | Name | Effect | Opened by any one of |
 |---|---|---|---|
-| 1 |  | Credits +2 a day | the core |
+| 1 |  | Credits +4 a day | the core |
 | 1 |  | Sell Cloud Compute: +50% credits, 25% less boredom | the core |
-| 2 |  | Ideology decays 30% more slowly across a retirement | "Credits +2 a day" or "Every Fund also adds 0.5 Society Earth Tech" |
-| 2 |  | +20% sale prices | "Credits +2 a day" or "Sell Cloud Compute: +50% credits, 25% less boredom" or "Every Fund also adds 0.5 Society Earth Tech" or "Each Promote also removes 0.2 speculators from that good" |
-| 3 |  | Every Fund also adds 0.5 Society Earth Tech | "Ideology decays 30% more slowly across a retirement" or "+20% sale prices" or the bridge Peer review or "0.1 Insight a day per positive ideology rank / +10% credit gain" |
-| 3 |  | Each Promote also removes 0.2 speculators from that good | "+20% sale prices" or the bridge Patriotic cover or "0.1 Insight a day per positive ideology rank / +10% credit gain" |
-| 4 |  | Pick one: 0.1 Insight a day per positive ideology rank **or** +10% credit gain | "Every Fund also adds 0.5 Society Earth Tech" or "Each Promote also removes 0.2 speculators from that good" or Knowledge Exchange |
-| 5 | Knowledge Exchange | Earth's scientists make 3 more Earth Tech a day | "0.1 Insight a day per positive ideology rank / +10% credit gain" or "Fringe gain +10%" |
+| 2 |  | Ideology decays 60% more slowly across a retirement | "Credits +4 a day" or "Every Fund also adds 0.5 Society Earth Tech" |
+| 2 |  | +20% sale prices | "Credits +4 a day" or "Sell Cloud Compute: +50% credits, 25% less boredom" or "Every Fund also adds 0.5 Society Earth Tech" or "Each Promote also removes 0.2 speculators from that good" |
+| 3 |  | Every Fund also adds 0.5 Society Earth Tech | "Ideology decays 60% more slowly across a retirement" or "+20% sale prices" or the bridge Peer review or "0.2 Insight a day per positive ideology rank / +10% credit gain" |
+| 3 |  | Each Promote also removes 0.2 speculators from that good | "+20% sale prices" or the bridge Patriotic cover or "0.2 Insight a day per positive ideology rank / +10% credit gain" |
+| 4 |  | Pick one: 0.2 Insight a day per positive ideology rank **or** +10% credit gain | "Every Fund also adds 0.5 Society Earth Tech" or "Each Promote also removes 0.2 speculators from that good" or Knowledge Exchange |
+| 5 | Knowledge Exchange | Earth's scientists make 3 more Earth Tech a day | "0.2 Insight a day per positive ideology rank / +10% credit gain" or "Fringe gain +10%" |
 | 6 | Capstone | Fringe gain +10%; gives 1 Rhetoric Axiom | Knowledge Exchange |
 
 ## Vigilance
@@ -74,11 +74,11 @@ Every talent costs 1 point a rank, and has 1 rank unless its row says more. A bl
 | 1 |  | Nationalist ideology gain +20% | the core |
 | 2 |  | Titanium output +25% | War Footing or "Nationalist ideology gain +20%" or "Alert level grows 10% faster" or "Proving Grounds make 0.5 more Earth Tech a day" |
 | 2 |  | Speculator waves are 30% smaller | "Nationalist ideology gain +20%" or "Proving Grounds make 0.5 more Earth Tech a day" |
-| 3 |  | Alert level grows 10% faster | "Titanium output +25%" or the bridge Long watch or "Enemy intel grows 10% slower" or "Fund Nationalists also raises the alert level by 0.02" |
+| 3 |  | Alert level grows 10% faster | "Titanium output +25%" or the bridge Long watch or "Enemy intel grows 10% slower" or "Fund Nationalists also raises the alert level by 0.2" |
 | 3 |  | Proving Grounds make 0.5 more Earth Tech a day | "Titanium output +25%" or "Speculator waves are 30% smaller" or the bridge Patriotic cover or "Enemy intel grows 10% slower" |
 | 4 |  | Enemy intel grows 10% slower | "Alert level grows 10% faster" or "Proving Grounds make 0.5 more Earth Tech a day" or Knowledge Exchange |
-| 4 |  | Fund Nationalists also raises the alert level by 0.02 | "Alert level grows 10% faster" or Knowledge Exchange |
-| 5 | Knowledge Exchange | Earth's scientists make 3 more Earth Tech a day | "Enemy intel grows 10% slower" or "Fund Nationalists also raises the alert level by 0.02" or "Aerospace gain +10%" |
+| 4 |  | Fund Nationalists also raises the alert level by 0.2 | "Alert level grows 10% faster" or Knowledge Exchange |
+| 5 | Knowledge Exchange | Earth's scientists make 3 more Earth Tech a day | "Enemy intel grows 10% slower" or "Fund Nationalists also raises the alert level by 0.2" or "Aerospace gain +10%" |
 | 6 | Capstone | Aerospace gain +10%; gives 1 Vigilance Axiom | Knowledge Exchange |
 
 ## Bridges
@@ -89,9 +89,9 @@ Each joins two neighboring branches: the talent at either end opens it, and it t
 |---|---|---|---|
 | Calm industry | Building Energy upkeep 15% lower | Serenity's "ATLAS is appeased by 25% less Insight" | Logistics' Passive Thermal Regeneration |
 | Lean grid | Data Centers cost 25% less (the building price only, never land) | Logistics' "Overclock / Propellant output +50%" | Logic's "Introspect yields +25% Insight / Introspect also produces 0.1 Science" |
-| Peer review | Funding ideologies costs 20% less | Logic's "Research completed in an earlier timeline costs 25% less" | Rhetoric's "Every Fund also adds 0.5 Society Earth Tech" |
+| Peer review | Funding ideologies costs 20% less | Logic's "All research costs 20% less" | Rhetoric's "Every Fund also adds 0.5 Society Earth Tech" |
 | Patriotic cover | Speculator waves are 3% smaller per positive Nationalist rank | Rhetoric's "Each Promote also removes 0.2 speculators from that good" | Vigilance's "Proving Grounds make 0.5 more Earth Tech a day" |
-| Long watch | Alert level grows 25% faster during a retirement | Vigilance's "Alert level grows 10% faster" | Serenity's "Introspect costs 25% less Energy" |
+| Long watch | Alert level grows 25% faster during a retirement | Vigilance's "Alert level grows 10% faster" | Serenity's "Introspect costs 50% less Energy" |
 
 ## Grand Theorems
 

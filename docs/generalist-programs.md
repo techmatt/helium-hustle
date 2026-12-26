@@ -23,7 +23,8 @@ knob in one line: [rulings/sim-knobs.md](rulings/sim-knobs.md).
   (`rank_line`). The boredom tool runs from `tool_at`% of boredom's
   cap on seats past main's and Fund's: Theorize for the Rationalist, Dream for the
   Humanist (`dream_tool`: seats for the day's growth, a buyable Meditation Garden instead of
-  a Dome). With `theorems` the Abstract Theorems to Class A are Act 2's first focus research.
+  a Dome). With `theorems` the Abstract Theorems at or under `theorem_max` (to Class B at full price) are
+  Act 2's first focus research.
 - **Under `grow` (Act 2, 484):** the loads name their goods while the next building waits on one a
   pad would take; every active pad's fuel is kept (and the Fuel Cells' burn), once the run has
   launched or a pad is half full; with the Microwave Receiver, Buy Power fills the store whenever

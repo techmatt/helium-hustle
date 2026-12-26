@@ -70,7 +70,11 @@ is checked, so propellant or energy can run out partway through (a pad left keep
 4. Lowers the good's demand level ([demand.md](demand.md)) and adds the pay to its launch pay
    since the last wave, which splits the next one ([speculators.md](speculators.md)). Demand moves
    at once, so each launch of a good on one day pays less than the one before.
-5. Checks the achievements: this launch's pay and good, then every other condition
+5. If the pad was full (cargo at least `pad_cargo_capacity` × `pad_capacity_mult`), by a
+   program or by hand, takes the Cortex's `pad_launch_boredom_cut` (497) off boredom: flat, no
+   multiplier, never below zero, tracked as `full_launch`. Not the Mass Driver's launches, and
+   nothing in Sandbox. The pad's card says so while the talent works.
+6. Checks the achievements: this launch's pay and good, then every other condition
    (cargo shipped today, shipments this run; [achievements.md](achievements.md)).
 
 **Returning** (403, Matt's ruling, Dec 18). A pad is returning while its timer is above 0: Load
@@ -97,7 +101,7 @@ buildings' day it loads `driver_cargo_per_segment` × working segments from the 
 stockpile, up to `driver_capacity`; once full it launches when the energy on hand, counted at most to the energy cap (so
 Batteries hold the pulse; `energy_on_hand`), covers `driver_energy ×
 driver_energy_mult` (Aerospace R5's pick, ×0.5), drawing that energy. No
-pad, Load or propellant; the launch pays and counts as a pad's (steps 2-5, a full launch for
+pad, Load or propellant; the launch pays and counts as a pad's (steps 2-4 and 6, a full launch for
 the timeline). The view's `mass_driver` and the Launch Pads panel show it. Selling the last
 segment returns the cargo aboard to its good's stockpile, which may pass the cap
 (`shipments::driver_sold`, 290). A new run empties it and clears its good.

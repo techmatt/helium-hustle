@@ -38,8 +38,8 @@ is refused), so one set of conditions serves quests and projects. Today's rows u
 
 **Cost and the most a day.** The first completion costs `costs`. A repeatable row
 (`repeat: {cost_growth}`) multiplies every cost by `cost_growth` once per completion so
-far (`Fx::pow_int`, no float). A titanium or science cost is ÷ the Cortex's
-`project_titanium_mult` or `project_science_mult` ([cortex.md](cortex.md), *Effects*). **The funding cap:** a project takes at most
+far (`Fx::pow_int`, no float). A titanium, science or circuits cost is ÷ the Cortex's
+`project_titanium_mult`, `project_science_mult` or `project_circuits_mult` ([cortex.md](cortex.md), *Effects*). **The funding cap:** a project takes at most
 `credits_per_day` credits a day, `energy_per_day` energy (300) and `other_per_day` of each
 other resource (params), each × the Cortex's `project_rate_mult` (449: War Footing's ×2, on ships too; the
 view's sliders, Max and `fund ... max` read the same `projects::max_rate`). A row with a deliberate `min_days` (none today) also caps each

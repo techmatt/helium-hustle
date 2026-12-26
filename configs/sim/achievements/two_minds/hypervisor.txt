@@ -7,7 +7,7 @@
 # Cortex: the shipped order with the two late ideology talents moved up behind
 # rhetoric-prices: logic-rational and serenity-humanist (each Fund on its axis +20%;
 # vigilance-nationalist is already fourth).
-@cortex logic-root, logistics-head, serenity-cap, vigilance-nationalist, rhetoric-income, rhetoric-prices, logic-rational, serenity-humanist, logistics-steady, logistics-gather, logistics-power#0, vigilance-titanium, vigilance-concern, rhetoric-cloud, rhetoric-fund, rhetoric-ranks#1, logic-research, logic-science
+@cortex logic-root, logistics-head, serenity-cap, vigilance-nationalist, rhetoric-income, rhetoric-prices, logic-rational, serenity-humanist, logistics-steady, logistics-gather, logistics-power#0, vigilance-titanium, vigilance-concern, rhetoric-cloud, rhetoric-fund, rhetoric-ranks#1, logic-research, logic-science#0
 @include opening
 load "ship" into 3
 load "politics" into 4

@@ -289,6 +289,8 @@ pub struct PadView {
     pub powered: bool,
     /// Full and able to launch now.
     pub ready: bool,
+    /// (497) Boredom a full launch removes (the talents' `pad_launch_boredom_cut`; 0: none).
+    pub boredom_cut: Fx,
     /// Cargo a switch to another good would return to the stockpile (the
     /// rest is lost over its cap).
     pub switch_returns: Fx,

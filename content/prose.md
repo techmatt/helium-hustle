@@ -2558,17 +2558,17 @@ Boredom cap +1000
 
 Humanist ideology gain +20%
 
-### `cortex_effects:serenity-dream.text` 31d82408
+### `cortex_effects:serenity-dream.text` 16f34883
 
-Dream costs 30% less Energy
+Dream costs 40% less Energy
 
-### `cortex_effects:serenity-calm#0.text` bbcb8435
+### `cortex_effects:serenity-calm#0.text` 263eb8f1
 
-Commands generate 30% less boredom
+Each full pad launch removes 5 boredom
 
-### `cortex_effects:serenity-calm#1.text` 327fba4f
+### `cortex_effects:serenity-calm#1.text` e5042ac5
 
-Theorize removes 30% more boredom
+Theorize removes twice as much boredom
 
 ### `cortex_effects:serenity-sleep#0.text` 5f2ea501
 
@@ -2586,9 +2586,9 @@ ATLAS is appeased by 25% less Insight
 
 Retirement is 1 year shorter
 
-### `cortex_effects:serenity-introspect.text` 9d8483d8
+### `cortex_effects:serenity-introspect.text` 03fece14
 
-Introspect costs 25% less Energy
+Introspect costs 50% less Energy
 
 ### `cortex_effects:serenity-exchange.text` d6ba7d2a
 
@@ -2658,9 +2658,9 @@ Earth's scientists make 3 more Earth Tech a day
 
 Shipyard output +5% (warships)
 
-### `cortex_effects:logic-root.text` c767d283
+### `cortex_effects:logic-root.text` 02a76fc5
 
-+3 processors, +2 Science a day
++3 processors
 
 ### `cortex_effects:logic-rational.text` d47f4721
 
@@ -2674,25 +2674,29 @@ Introspect yields +25% Insight
 
 Introspect also produces 0.1 Science
 
-### `cortex_effects:logic-research.text` 758dfb7c
+### `cortex_effects:logic-research.text` a8536502
 
-All research costs 10% less
++2 Science a day
 
-### `cortex_effects:logic-science.text` 0b07c3d4
+### `cortex_effects:logic-science#0.text` 23f1d7bb
 
-Science gain +10%
+Science gain +20%
 
-### `cortex_effects:logic-contrib.text` 18c900bf
+### `cortex_effects:logic-science#1.text` 2ed919ea
 
-Science contributions to global projects +25%
+Buy Science costs 15 credits
 
-### `cortex_effects:logic-memory.text` 0308b0e3
+### `cortex_effects:logic-contrib.text` 3eb660b5
 
-Research completed in an earlier timeline costs 25% less
+Science and Circuit Board contributions to global projects +25%
 
-### `cortex_effects:logic-simulate.text` 99d5b0e6
+### `cortex_effects:logic-memory.text` fe4a533b
 
-Run Simulations also yields 0.1 Insight
+All research costs 20% less
+
+### `cortex_effects:logic-simulate.text` 4a8e9a4c
+
+Run Simulations also yields 0.25 Insight
 
 ### `cortex_effects:logic-exchange.text` d6ba7d2a
 
@@ -2702,25 +2706,25 @@ Earth's scientists make 3 more Earth Tech a day
 
 Industry gain +10%
 
-### `cortex_effects:rhetoric-income.text` 0fd3814d
+### `cortex_effects:rhetoric-income.text` 1509b634
 
-Credits +2 a day
+Credits +4 a day
 
 ### `cortex_effects:rhetoric-prices.text` 7004db04
 
 +20% sale prices
 
-### `cortex_effects:rhetoric-ranks#0.text` 7a24b6e7
+### `cortex_effects:rhetoric-ranks#0.text` 35732a8f
 
-0.1 Insight a day per positive ideology rank
+0.2 Insight a day per positive ideology rank
 
 ### `cortex_effects:rhetoric-ranks#1.text` 0f2ed50a
 
 +10% credit gain
 
-### `cortex_effects:rhetoric-decay.text` 5729e4e3
+### `cortex_effects:rhetoric-decay.text` 87826a9c
 
-Ideology decays 30% more slowly across a retirement
+Ideology decays 60% more slowly across a retirement
 
 ### `cortex_effects:rhetoric-cloud.text` e5a3817a
 
@@ -2770,9 +2774,9 @@ Alert level grows 10% faster
 
 Enemy intel grows 10% slower
 
-### `cortex_effects:vigilance-fund.text` 28e0b93d
+### `cortex_effects:vigilance-fund.text` eb9dda60
 
-Fund Nationalists also raises the alert level by 0.02
+Fund Nationalists also raises the alert level by 0.2
 
 ### `cortex_effects:vigilance-exchange.text` d6ba7d2a
 

@@ -351,8 +351,6 @@ fn end_timeline(r: &Rules, g: &mut GameState, outcome: &str) {
     g.saga.ended += 1;
     g.saga.carry.clear();
     g.note("timeline_end", outcome);
-    let bought = g.career.researched.iter().cloned();
-    g.saga.researched_before.extend(bought);
     // 371: the run the timeline's end cuts short (one lasting to the arrival) counts toward the
     // career's longest run as a retirement's does, Sandbox runs excepted (`career::close_run`).
     if !crate::cheat::sandboxed(g) {

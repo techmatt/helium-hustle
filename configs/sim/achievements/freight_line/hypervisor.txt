@@ -9,7 +9,7 @@
 # Endless Run's: Serenity right after the processors and the run-start goods.
 # (430) A program moves one line a day, so the order is by what waits longest: the seats,
 # then the tab that takes every spare processor, then the other tabs and the one-off lines.
-@cortex logic-root, logistics-head, serenity-cap, serenity-dream, serenity-sleep#0, logistics-steady, rhetoric-income, serenity-calm#0, logistics-gather, logistics-power#0, rhetoric-prices, rhetoric-cloud, logic-research, logic-science, serenity-humanist
+@cortex logic-root, logistics-head, serenity-cap, serenity-dream, serenity-sleep#0, logistics-steady, rhetoric-income, serenity-calm#0, logistics-gather, logistics-power#0, rhetoric-prices, rhetoric-cloud, logic-research, logic-science#0, serenity-humanist
 load talents "hypervisor"
 # a run starts with one processor on A, the rest free (436): B takes one, C the rest; the Data
 # Centers the economy builds later go to D, but for one to B (the economy's lines)

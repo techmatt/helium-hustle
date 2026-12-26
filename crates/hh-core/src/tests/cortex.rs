@@ -86,7 +86,7 @@ fn introspect_yields_insight_scaled_by_talents_not_its_cost() {
     // Serenity's Introspect talent, checked through flows.
     g.career.cortex.ranks.insert("serenity-introspect".into(), 1);
     let (costs, _) = crate::modules::programs::flows(&r, &g, c);
-    assert_eq!(costs["energy"], f("1.5"), "Introspect costs 25% less Energy");
+    assert_eq!(costs["energy"], f("1"), "Introspect costs 50% less Energy");
 }
 
 #[test]
@@ -742,7 +742,7 @@ const TWELVE: [(&str, Option<u32>); 12] = [
     ("logic-rational", None),
     ("logic-research", None),
     ("logic-introspect", Some(1)),
-    ("logic-science", None),
+    ("logic-science", Some(0)),
     ("logic-contrib", None),
     ("logic-memory", None),
     ("logic-simulate", None),
@@ -826,7 +826,7 @@ fn a_plan_is_always_a_legal_tree() {
     assert!(plan_step(&p, cortex::PlanEdit::Remove { node: "logic-exchange".into() }).is_err());
     // An entrance may go while another holds what it opened, a line inward counting (455).
     let q = plan_step(&p, cortex::PlanEdit::Remove { node: "logic-root".into() }).unwrap();
-    assert_eq!(q.order[..4], ["logic-research", "logic-science", "logic-introspect#1", "logic-rational"]);
+    assert_eq!(q.order[..4], ["logic-research", "logic-science#0", "logic-introspect#1", "logic-rational"]);
     assert!(plan_step(&p, cortex::PlanEdit::Remove { node: "logic-memory".into() }).is_ok());
     // A Theorem takes one Axiom of each of its branches, from the plan's own capstones.
     let learn = |p: &CortexSetup, t: &str| plan_step(p, cortex::PlanEdit::Learn { theorem: t.into() });
