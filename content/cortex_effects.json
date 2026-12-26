@@ -32,7 +32,7 @@
   {"talent": "logic-introspect#1", "text": "Introspect also produces 0.1 Science", "effects": [{"key": "introspect_science_add", "per_rank": "0.1"}]},
   {"talent": "logic-research", "text": "+2 Science a day", "effects": [{"key": "science_per_day", "per_rank": "2"}]},
   {"talent": "logic-science#0", "text": "Science gain +20%", "effects": [{"key": "science_output_mult", "per_rank": "0.2"}]},
-  {"talent": "logic-science#1", "text": "Buy Science costs 15 credits", "effects": [{"key": "buy_science_cost_mult", "per_rank": "-0.25"}]},
+  {"talent": "logic-science#1", "text": "Buy Science costs 10 credits", "effects": [{"key": "buy_science_cost_cut", "per_rank": "5"}]},
   {"talent": "logic-contrib", "text": "Science and Circuit Board contributions to global projects +25%", "effects": [{"key": "project_science_mult", "per_rank": "0.25"}, {"key": "project_circuits_mult", "per_rank": "0.25"}]},
   {"talent": "logic-memory", "text": "All research costs 20% less", "effects": [{"key": "research_cost_mult", "per_rank": "-0.2"}]},
   {"talent": "logic-simulate", "text": "Run Simulations also yields 0.25 Insight", "effects": [{"key": "run_simulations_insight_add", "per_rank": "0.25"}]},

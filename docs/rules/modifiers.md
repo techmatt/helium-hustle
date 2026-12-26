@@ -69,7 +69,8 @@ modifier key among them also takes the sources in the table above.
 | `introspect_energy_mult` | Introspect's Energy cost |
 | `insight_yield_mult` | Insight a command makes (Introspect's) |
 | `dream_insight_add`, `introspect_science_add`, `run_simulations_insight_add` | an extra output of that command each execution (`programs::flows`), after the yield; the science × every science bonus (499) |
-| `cloud_compute_credit_mult`, `buy_power_energy_mult`, `buy_science_cost_mult` | Sell Cloud Compute's credits; Buy Power's Energy (after its `scale_modifier`); Buy Science's credits |
+| `cloud_compute_credit_mult`, `buy_power_energy_mult` | Sell Cloud Compute's credits; Buy Power's Energy (after its `scale_modifier`) |
+| `buy_science_cost_cut` (500) | credits taken off Buy Science's price, flat (`programs::flows`) |
 | `fund_cost_mult` | every Fund command's costs |
 | `humanist_growth_mult`, `rationalist_growth_mult`, `nationalist_growth_mult` | a Fund's push to its own axis ([ideology.md](ideology.md)) |
 | `ideology_cross_mult` | Fund's loss on the other axes |

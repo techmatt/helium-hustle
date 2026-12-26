@@ -162,12 +162,12 @@ impl Content {
             }
             need(req(&c.requires), format!("{w}: bad requires"));
             need(c.scale_modifier.as_deref().is_none_or(modifier), format!("{w}: unknown modifier"));
-            // 398: each factor names a key its kind reads (a talent's sum for `extra`, a
-            // modifier otherwise), a resource unless it is on boredom, and one kind and
+            // 398: each factor names a key its kind reads (a talent's sum for `extra` and
+            // `cut`, a modifier otherwise), a resource unless it is on boredom, and one kind and
             // resource once (each is applied once, so their order never matters).
             for (i, f) in c.factors.iter().enumerate() {
                 let key_ok = match f.on {
-                    FactorOn::Extra => crate::modules::cortex::TALENT_KEYS.contains(&f.key.as_str()),
+                    FactorOn::Extra | FactorOn::Cut => crate::modules::cortex::TALENT_KEYS.contains(&f.key.as_str()),
                     _ => modifier(&f.key),
                 };
                 need(key_ok, format!("{w}: factor key {:?} is unknown for {:?}", f.key, f.on));

@@ -14,7 +14,7 @@ use std::borrow::Cow;
 
 use super::{LineMath, Text};
 use crate::content::{
-    content, Building, BuildingEffect, Condition, Project, ProjectReward, RateOn, Requirement, Research,
+    content, Building, BuildingEffect, Condition, FactorOn, Project, ProjectReward, RateOn, Requirement, Research,
     ResearchEffect, TalentEffect, TechEffect, TechWhen, Visibility,
 };
 use crate::fx::Fx;
@@ -310,7 +310,6 @@ const KEYS: &[KeyLine] = &[
     k(ESCALATION_KEY, Plain("Yearly boredom escalation"), Some("boredom"), "", false),
     k("fund_cost_mult", Plain("Fund commands"), Some("credits"), "Cost", false),
     f("buy_power_energy_mult", "Energy bought", true),
-    f("buy_science_cost_mult", "Cost", false),
     f("cloud_compute_credit_mult", "Credits", true),
     f("cloud_compute_boredom_mult", "Boredom made", false),
     k("atlas_price_mult", Plain("ATLAS"), Some("insight"), "Insight he asks", false),
@@ -358,6 +357,7 @@ const TALENT_KEYS: &[KeyLine] = &[
     f("dream_insight_add", "Insight", true),
     f("introspect_science_add", "Science", true),
     f("run_simulations_insight_add", "Insight", true),
+    f("buy_science_cost_cut", "Cost", false),
     k("retirement_years_cut", Plain("Retirement"), None, "Years shorter", true),
     k("processors_add", Plain("Processors"), Some("processors"), "Processors", true),
     k("science_per_day", Plain("Income"), Some("science"), "Science a day", true),
@@ -581,9 +581,12 @@ pub fn modifier(key: &str, f: Fx) -> Option<EffectGroup> {
 /// A talent sum's change `x` as its group.
 fn talent_sum(key: &str, x: Fx) -> Option<EffectGroup> {
     let kl = TALENT_KEYS.iter().find(|t| t.key == key)?;
-    // (449) A building's upkeep cut is held as what it takes off: shown as the change.
+    // (449) A building's upkeep cut, and a command's cost cut (500), is held as what it takes
+    // off: shown as the change.
     let rates = content().buildings.iter().flat_map(|b| &b.talent_rates);
-    let cut = rates.into_iter().any(|t| t.key == key && t.on == RateOn::Upkeep);
+    let mut factors = content().commands.iter().flat_map(|c| &c.factors);
+    let cut = rates.into_iter().any(|t| t.key == key && t.on == RateOn::Upkeep)
+        || factors.any(|f| f.key == key && f.on == FactorOn::Cut);
     let x = if cut { Fx::ZERO - x } else { x };
     let good = (x > Fx::ZERO) == kl.higher_good;
     let (target, icon) = match kl.target {

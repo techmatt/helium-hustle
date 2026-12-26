@@ -52,8 +52,8 @@ fn objectives_play_the_reference_scenario_to_its_end_condition() {
     let sc = "../../reference/scenarios/run1_fresh.json".to_string();
     let out = run(&args(&["objectives", &sc, "--config", &c, "--seed", "1"])).unwrap();
     // 288: Act 1 has no forced retirement; the scenario's own end (boredom 100) ends the read.
-    // 497: with Buy Science at 20 credits it ends before the first shipment.
-    for want in ["first_ship", "quest qpower_boot_sequence", "quest qsmelting", "end condition (boredom >= 100): tick"]
+    for want in
+        ["first_ship", "quest qpower_boot_sequence", "quest qfirst_shipment", "end condition (boredom >= 100): tick"]
     {
         assert!(out.contains(want), "{want}: {out}");
     }
@@ -147,16 +147,16 @@ fn set_opt(mut a: Vec<String>, k: &str, v: &str) -> Vec<String> {
 /// The `author` rows are the generalist at medium's looks, not the expert
 /// ([`LADDER_PLAYERS`]): a generalist edit moves them with casual's.
 const PINNED: &[(&str, u64, &str)] = &[
-    ("random", 1, "2ecfd4dd466cc327"),
-    ("random", 2, "d7f7652b0167ff32"),
-    ("greedy", 1, "319c871575742230"),
-    ("greedy", 2, "c8fcd9e078e712f6"),
-    ("author", 1, "ec7d3b1f8789fef6"),
-    ("author", 2, "79db7ad1f39f4e51"),
-    ("casual", 1, "510eadf87695c7e6"),
-    ("casual", 2, "fdea1c1609bac5b7"),
-    ("handsoff", 1, "09b9328d20885cb6"),
-    ("handsoff", 2, "3dfe7bae1dc883c2"),
+    ("random", 1, "90188d4d26bee3e1"),
+    ("random", 2, "e6d0027c1c4559ca"),
+    ("greedy", 1, "aba9f1ce0fc3975c"),
+    ("greedy", 2, "4bebf79208ba6f30"),
+    ("author", 1, "b7b6b74e8bf17fb8"),
+    ("author", 2, "c05d6b4cf6ed0ebf"),
+    ("casual", 1, "1e5f0317cfdfd740"),
+    ("casual", 2, "7b3aeb4478829fd7"),
+    ("handsoff", 1, "f83c98e77cd08f4b"),
+    ("handsoff", 2, "a483435458d5c578"),
 ];
 
 /// The view sim players read (`hh_sim::agents::set_full_view`) is process-wide, and tests run
@@ -314,7 +314,7 @@ fn full_view_child() {
 /// already open (Matt, 203: the golden start), 5 runs on seed 1, and checks the
 /// run after the one `if` was open in, where the loadout file plays, ships and
 /// buys. A new loadout file moves the pin: `python scripts/set_pins.py` copies it.
-const HANDSOFF_PIN: &str = "829551a2efad611a";
+const HANDSOFF_PIN: &str = "09b52400541daf07";
 
 #[test]
 #[ignore = "slow lane: a 5-run career (~1-4 s)"]
@@ -480,7 +480,7 @@ fn the_planner_under_the_author_and_the_reference_opening_play() {
 /// `planner/under.rs` or of the author's hooks keeps it; a change to how it plays, or a
 /// new search of the `career` strategies, moves it: `python scripts/set_pins.py` copies the
 /// new one in.
-const ECON_PIN: &str = "3ef56b100c1f4e0e";
+const ECON_PIN: &str = "3f755a3e3c00f8d6";
 
 #[test]
 fn the_planner_under_the_author_is_pinned() {
@@ -500,7 +500,7 @@ fn the_planner_under_the_author_is_pinned() {
 /// The generalist's own play, pinned (221): 1,000 days of run 1 on seed 1. A refactor of
 /// `agents/generalist.rs` or its cases table keeps it; a change to how it plays moves it:
 /// `python scripts/set_pins.py` copies the new one.
-const GENERALIST_PIN: &str = "9f54e3ae84bf5042";
+const GENERALIST_PIN: &str = "6206d2f20c07a52b";
 
 #[test]
 fn the_generalist_is_pinned() {

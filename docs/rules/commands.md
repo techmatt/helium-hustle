@@ -103,7 +103,7 @@ boredom's sources [boredom.md](boredom.md), *Other sources*. The Buy commands fo
 overclock's `target`, `bonus`, `duration`), `scale_modifier`, and optional `ideology` (the
 axis whose boredom tool it is), `group` with `target` (351) and `factors` (398: the talents'
 and Earth Tech's factors on its flows, each `{on, resource, key}`: a modifier's product on a
-`cost` or an `output`, a talent's sum added as an `extra` output, or a modifier on its own
+`cost` or an `output`, a talent's sum added as an `extra` output or taken off a cost (`cut`, 500), or a modifier on its own
 `boredom`, no resource; [cortex.md](cortex.md), *Effects*). `content/command_groups.json`:
 each parameterized command's `id`, `name` and `slot` (what a target is, for the instruction
 panel's `buy <resource>`). `content/research.json`:

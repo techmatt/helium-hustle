@@ -203,7 +203,9 @@ fn bases(key: &str) -> (Vec<Base>, Vec<String>) {
             let of = |m: &BTreeMap<String, Fx>| f.resource.as_ref().and_then(|r| m.get(r)).copied().unwrap_or(Fx::ZERO);
             let r = f.resource.as_deref().map_or("", res);
             v.push(match f.on {
-                FactorOn::Cost => Base { what: format!("{} {r} cost", x.name), value: of(&x.costs), unit: "cost" },
+                FactorOn::Cost | FactorOn::Cut => {
+                    Base { what: format!("{} {r} cost", x.name), value: of(&x.costs), unit: "cost" }
+                }
                 FactorOn::Output => Base { what: format!("{} {r}", x.name), value: of(&x.produces), unit: "yield" },
                 FactorOn::Extra => Base { what: format!("{} {r}", x.name), value: of(&x.produces), unit: "extra" },
                 FactorOn::Boredom => Base { what: format!("{} boredom", x.name), value: x.boredom, unit: "boredom" },

@@ -113,12 +113,12 @@ fn buy_science_costs_what_its_talents_text_says() {
     let mut g = r.new_game(7);
     let c = content().command("buy_science").unwrap();
     let price = |g: &GameState| programs::flows(&r, g, c).0["credits"];
-    assert_eq!(price(&g), f("20"));
-    hold(&mut g, "logic-science", Some(0));
-    assert_eq!(price(&g), f("20"));
-    hold(&mut g, "logic-science", Some(1));
     assert_eq!(price(&g), f("15"));
-    assert_eq!(crate::modules::cortex::talent_name("logic-science#1"), "Buy Science costs 15 credits");
+    hold(&mut g, "logic-science", Some(0));
+    assert_eq!(price(&g), f("15"));
+    hold(&mut g, "logic-science", Some(1));
+    assert_eq!(price(&g), f("10"));
+    assert_eq!(crate::modules::cortex::talent_name("logic-science#1"), "Buy Science costs 10 credits");
 }
 
 #[test]

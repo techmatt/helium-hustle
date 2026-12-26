@@ -2682,9 +2682,9 @@ Introspect also produces 0.1 Science
 
 Science gain +20%
 
-### `cortex_effects:logic-science#1.text` 2ed919ea
+### `cortex_effects:logic-science#1.text` 58d9f42b
 
-Buy Science costs 15 credits
+Buy Science costs 10 credits
 
 ### `cortex_effects:logic-contrib.text` 3eb660b5
 

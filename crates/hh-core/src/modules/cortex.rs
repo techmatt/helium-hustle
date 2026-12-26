@@ -44,6 +44,8 @@ pub const TALENT_KEYS: &[&str] = &[
     "dream_insight_add",
     "introspect_science_add",
     "run_simulations_insight_add",
+    // Credits off Buy Science's price (500; the same `flows`).
+    "buy_science_cost_cut",
     // Retirement (career.rs): years off its gap.
     "retirement_years_cut",
     // Processors added (economy.rs, programs.rs).

@@ -44,9 +44,9 @@ Every talent costs 1 point a rank, and has 1 rank unless its row says more. A bl
 | 1 |  | +3 processors | the core |
 | 1 |  | +2 Science a day | the core |
 | 2 |  | Rationalist ideology gain +20% | "+3 processors" or "Introspect yields +25% Insight / Introspect also produces 0.1 Science" |
-| 2 |  | Pick one: Science gain +20% **or** Buy Science costs 15 credits | "+3 processors" or "+2 Science a day" or "Introspect yields +25% Insight / Introspect also produces 0.1 Science" or "All research costs 20% less" |
-| 3 |  | Pick one: Introspect yields +25% Insight **or** Introspect also produces 0.1 Science | "Rationalist ideology gain +20%" or "Science gain +20% / Buy Science costs 15 credits" or the bridge Lean grid or "Run Simulations also yields 0.25 Insight" or "Science and Circuit Board contributions to global projects +25%" |
-| 3 |  | All research costs 20% less | "Science gain +20% / Buy Science costs 15 credits" or the bridge Peer review or "Science and Circuit Board contributions to global projects +25%" |
+| 2 |  | Pick one: Science gain +20% **or** Buy Science costs 10 credits | "+3 processors" or "+2 Science a day" or "Introspect yields +25% Insight / Introspect also produces 0.1 Science" or "All research costs 20% less" |
+| 3 |  | Pick one: Introspect yields +25% Insight **or** Introspect also produces 0.1 Science | "Rationalist ideology gain +20%" or "Science gain +20% / Buy Science costs 10 credits" or the bridge Lean grid or "Run Simulations also yields 0.25 Insight" or "Science and Circuit Board contributions to global projects +25%" |
+| 3 |  | All research costs 20% less | "Science gain +20% / Buy Science costs 10 credits" or the bridge Peer review or "Science and Circuit Board contributions to global projects +25%" |
 | 4 |  | Run Simulations also yields 0.25 Insight | "Introspect yields +25% Insight / Introspect also produces 0.1 Science" or Knowledge Exchange |
 | 4 |  | Science and Circuit Board contributions to global projects +25% | "Introspect yields +25% Insight / Introspect also produces 0.1 Science" or "All research costs 20% less" or Knowledge Exchange |
 | 5 | Knowledge Exchange | Earth's scientists make 3 more Earth Tech a day | "Run Simulations also yields 0.25 Insight" or "Science and Circuit Board contributions to global projects +25%" or "Industry gain +10%" |

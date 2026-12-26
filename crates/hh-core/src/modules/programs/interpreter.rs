@@ -101,6 +101,12 @@ pub fn flows(r: &Rules, g: &GameState, c: &Command) -> (BTreeMap<String, Fx>, BT
                 *v = *v * modifier(r, g, &f.key);
             }
         }
+        // 500: a talent's flat cut, off the factored cost, never below 0.
+        for f in factors(FactorOn::Cut) {
+            if let Some(v) = f.resource.as_deref().and_then(|res| costs.get_mut(res)) {
+                *v = (*v - crate::modules::cortex::bonus(g, &f.key)).max(Fx::ZERO);
+            }
+        }
         for f in factors(FactorOn::Output) {
             if let Some(v) = f.resource.as_deref().and_then(|res| produces.get_mut(res)) {
                 *v = *v * modifier(r, g, &f.key);

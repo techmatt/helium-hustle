@@ -12,6 +12,7 @@ cap does its item move every row but the newest ten, as they are, to a new part
 
 | Revision | Item | What changed | Why |
 |---|---|---|---|
+| 208 | 500_buy_science_and_full_cluster_numbers | Buy Science costs 15 credits (was 20), 10 with its Logic pick (was 15; now a flat 5 off, not ×0.75). | Matt (Dec 26). |
 | 207 | 499_theorize_labs_and_war_footing | Theorize makes 0.5 science (was 1) and removes 0.2 boredom (was 0.1), both × Rationalist. Science bonuses apply to all science made, never bought. Research Lab 250 credits (was 120); the three boredom tools' research 1,500 (was 800). Projects take 40 credits, 40 / 3 of another good a day (was 30, 10); War Footing +50% (was +100%). | Matt (Dec 26): Theorize is the Rationalist's tool; bonuses reward making. |
 | 206 | 497_science_costs_and_cortex_changes | Buy Science costs 20 credits (was 10); 16 research prices up. Cortex talents changed in Logic, Rhetoric, Serenity and Vigilance, among them two new picks: Buy Science at 15 credits, and each full pad launch removing 5 boredom. All research −20% replaces the discount on research from an earlier timeline. 205 → 206. | Matt (Dec 25): research is potent but costly; weak talents get stronger. |
 | 205 | 496_program_lists | Programs write lists, `NAME = [a, b, c]` (free, the program's own), and read them with `X = NAME[key]`, counted from 1; no such entry fails and leaves X. Metaprogramming opens both. The golden game is unmoved. 204 → 205. | Matt (Dec 25): two lines in place of an `else if` chain with two lines a run. |

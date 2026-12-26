@@ -98,7 +98,6 @@ pub const MODIFIER_KEYS: &[&str] = &[
     "escalation_excess_mult",
     "fund_cost_mult",
     "buy_power_energy_mult",
-    "buy_science_cost_mult",
     "cloud_compute_credit_mult",
     // 373: the Rhetoric fork's Cloud Compute arm, Sell Cloud Compute's boredom.
     "cloud_compute_boredom_mult",
@@ -364,8 +363,9 @@ pub struct Command {
 }
 
 /// (398) One factor on a command's flows: a modifier key's product on one cost (`cost`), one
-/// output (`output`) or its own boredom (`boredom`, no resource), or a talent's sum added to
-/// one output each execution (`extra`, `cortex::bonus`). Costs and outputs are scaled only
+/// output (`output`) or its own boredom (`boredom`, no resource), or a talent's sum
+/// (`cortex::bonus`) added to one output each execution (`extra`) or taken off one cost (`cut`,
+/// 500: a price a multiplier can't hit exactly). Costs and outputs are scaled only
 /// while `programs::command_factors_may_be_live`; boredom always.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -381,6 +381,7 @@ pub struct CommandFactor {
 #[serde(rename_all = "snake_case")]
 pub enum FactorOn {
     Cost,
+    Cut,
     Output,
     Extra,
     Boredom,
