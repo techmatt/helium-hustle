@@ -64,7 +64,9 @@ Act 1) and every named checkpoint must come due. It names any file an earlier ca
 that the index no longer lists (delete it). Then `checkpoints make --find FIRST..LAST`
 plays seeds in turn and names the first that fits, to set as `seed` in
 `configs/sim/checkpoints.json`; its line a seed says which timelines won which waves, the side
-quests done and why a timeline checkpoint didn't fit (501).
+quests done and why a timeline checkpoint didn't fit (501). A seed that fits can still fail the full
+lane's `the_live_players_play_past_act_1`, which plays the expert on from its 1.7 file: on 1 of 36
+(193001) the expert never makes science, so take the next seed (506).
 
 **Rebuilt automatically (Matt, 2026-12-03; 221).** One made on another rules revision,
 config, player spec, player code, content or engine code is *stale* (`checkpoints::stale`), and so are all when the

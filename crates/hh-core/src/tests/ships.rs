@@ -111,7 +111,7 @@ fn excess_production_at_a_cap_funds_an_open_project_and_the_stock_stays_at_its_c
         |g: &GameState| projects::progress(g, cutter).and_then(|m| m.get("propellant")).copied().unwrap_or(Fx::ZERO);
     day(&mut g, "5");
     assert_eq!(g.amount("propellant"), cap, "the stock stays at its cap");
-    // 504: the two open ships may each take as much, so they share it evenly.
+    // Neither is funded and each may take as much, so they share it evenly (504).
     assert_eq!(g.run.project_excess.keys().collect::<Vec<_>>(), ["ship_cutter", "ship_picket"]);
     assert_eq!((paid(&g), cutter_paid(&g)), (f("2.5"), f("2.5")), "the bars fill with what the cap would cut");
     assert_eq!(projects::excess_rate(&g, picket, "propellant"), f("2.5"));
@@ -119,28 +119,40 @@ fn excess_production_at_a_cap_funds_an_open_project_and_the_stock_stays_at_its_c
     let pv = v.projects.iter().find(|p| p.id == "ship_picket").unwrap();
     assert_eq!(pv.excess_rates.get("propellant").copied(), Some(f("2.5")), "the card shows it");
     // The daily limit covers the set rate and the excess together: a rate 2 under it leaves
-    // room for 2, beside the Cutter's whole limit.
+    // room for 2, which the funded Picket gets before the Cutter gets any (506).
     let most = projects::max_rate(&r, &g, picket, "propellant");
     let fund = |g: &mut GameState, project: &str, resource: &str, rate: Fx| {
         r.apply(g, &Action::SetProjectRate { project: project.into(), resource: resource.into(), rate }).unwrap();
     };
     fund(&mut g, "ship_picket", "propellant", most - f("2"));
-    let half = (most + f("2")).mul_ratio(1, 2);
-    day(&mut g, &half.to_string());
-    assert!((paid(&g) - f("3.5")).max(f("3.5") - paid(&g)) <= Fx::EPSILON, "half of the 2 it may take");
-    assert_eq!(paid(&g) + cutter_paid(&g), f("5") + half, "and half of the Cutter's most");
+    let got = |g: &GameState| [picket, cutter].map(|p| projects::excess_rate(g, p, "propellant"));
+    day(&mut g, "1.5");
+    assert_eq!(got(&g), [f("1.5"), Fx::ZERO], "all of it to the funded one while it can take it");
+    day(&mut g, "2");
+    assert_eq!(got(&g), [f("2"), Fx::ZERO]);
+    day(&mut g, "5");
+    assert_eq!(got(&g), [f("2"), f("3")], "only the rest reaches the other");
     assert_eq!(g.amount("propellant"), cap);
     // Enough for both: each its whole room, and the clamp cuts the rest.
     day(&mut g, "100");
     assert_eq!(projects::excess_rate(&g, picket, "propellant"), f("2"));
     assert_eq!(projects::excess_rate(&g, cutter, "propellant"), most);
-    // A project with a rate set doesn't come before one without: the funded Cutter (on credits
-    // only) and the Picket share as before.
+    // Both funded: the same percentage of what each may take, half here.
+    fund(&mut g, "ship_cutter", "propellant", most - f("6"));
+    day(&mut g, "4");
+    assert_eq!(got(&g), [f("1"), f("3")]);
+    // A rate on any cost makes a project funded: the Cutter, on credits only, comes first.
     fund(&mut g, "ship_picket", "propellant", Fx::ZERO);
+    fund(&mut g, "ship_cutter", "propellant", Fx::ZERO);
     fund(&mut g, "ship_cutter", "credits", f("1"));
     day(&mut g, "6");
-    assert_eq!(projects::excess_rate(&g, picket, "propellant"), f("3"));
-    assert_eq!(projects::excess_rate(&g, cutter, "propellant"), f("3"));
+    assert_eq!(got(&g), [Fx::ZERO, f("6")]);
+    day(&mut g, &(most + f("1")).to_string());
+    assert_eq!(got(&g), [f("1"), most]);
+    // Its last rate gone, it is funded no more, and they share evenly again.
+    fund(&mut g, "ship_cutter", "credits", Fx::ZERO);
+    day(&mut g, "6");
+    assert_eq!(got(&g), [f("3"), f("3")]);
     let before = paid(&g);
     g.run.today.overflow.clear();
     // Off: the cap cuts it, as before.
@@ -149,6 +161,31 @@ fn excess_production_at_a_cap_funds_an_open_project_and_the_stock_stays_at_its_c
     day(&mut g, "5");
     assert_eq!(paid(&g), before);
     assert_eq!(g.run.today.overflow.get("propellant").copied(), Some(f("5")));
+}
+
+/// 506: two funded projects sharing a short excess can leave a step of it to rounding, which the
+/// clamp cuts: an unfunded project gets none while a funded one could take more.
+#[test]
+fn rounding_in_the_funded_projects_share_passes_nothing_to_the_others() {
+    let r = rules();
+    let mut g = armada(&r);
+    let ids = ["ship_cutter", "ship_picket"];
+    for id in ids {
+        let a = Action::SetProjectRate { project: id.into(), resource: "credits".into(), rate: f("1") };
+        r.apply(&mut g, &a).unwrap();
+        // Three steps owed each: a third step of three would leave one of them a step short.
+        let p = content().project(id).unwrap();
+        let paid = projects::cost(&r, &g, p, "propellant") - f("0.000003");
+        g.career.projects.progress.entry(id.into()).or_default().insert("propellant".into(), paid);
+    }
+    let cartography = content().project("lunar_cartography").unwrap();
+    g.run.enabled_projects.insert(cartography.id.clone());
+    assert!(projects::unlocked(&r, &g, cartography) && cartography.costs.contains_key("propellant"));
+    for (over, unfunded) in [("0.000001", "0"), ("0.000003", "0"), ("0.000007", "0.000001")] {
+        let mut g = g.clone();
+        projects::fund_excess(&r, &mut g, &[("propellant".to_string(), f(over))].into());
+        assert_eq!(projects::excess_rate(&g, cartography, "propellant"), f(unfunded), "{over}");
+    }
 }
 
 /// 363: Feed the Yards counts only the launches made while it is open (299 counted the

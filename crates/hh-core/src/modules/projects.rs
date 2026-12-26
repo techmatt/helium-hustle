@@ -585,12 +585,13 @@ fn pay_in(g: &mut GameState, p: &Project, res: &str, take: Fx) {
 
 /// (299) At the day's clamp, with "Send excess production to projects" on: what the clamp
 /// would cut of each resource (`over`: the stock past `keep`, `economy::kept` read before
-/// any take) goes to every open project that still owes it, funded or not, each asking for
-/// what it may still take today: its most a day less what its set rate took (the actual
-/// rate), at most what it owes. Too little for all is shared as the drain shares a short
-/// stock ([`share`]; 504: it went to funded projects first, then down the screen). Never below
-/// `keep`, so never below the cap; credits and science have no cap and get none. A project
-/// paid in full completes here. Returns what was taken of each resource.
+/// any take) goes to open projects that still owe it, each asking for what it may still take
+/// today: its most a day less what its set rate took (the actual rate), at most what it owes.
+/// The funded ones (any rate set, on whatever resource) come first, and only what is past all
+/// they ask for goes on to the rest (506, Matt); too little for either group is shared in it as
+/// the drain shares a short stock ([`share`]). Never below `keep`, so never below the cap;
+/// credits and science have no cap and get none. A project paid in full completes here.
+/// Returns what was taken of each resource.
 pub fn fund_excess(r: &Rules, g: &mut GameState, over: &BTreeMap<String, Fx>) -> BTreeMap<String, Fx> {
     g.run.project_excess.clear();
     let mut taken: BTreeMap<String, Fx> = BTreeMap::new();
@@ -616,11 +617,17 @@ pub fn fund_excess(r: &Rules, g: &mut GameState, over: &BTreeMap<String, Fx>) ->
         }
     }
     for (res, asks) in asks {
-        for (a, take) in asks.iter().zip(share(&asks, excess(res))) {
-            if take > Fx::ZERO {
-                pay_in(g, a.project, res, take);
-                g.run.project_excess.entry(a.project.id.clone()).or_default().insert(res.to_string(), take);
-                *taken.entry(res.to_string()).or_insert(Fx::ZERO) += take;
+        let (funded, rest): (Vec<Ask>, Vec<Ask>) =
+            asks.into_iter().partition(|a| g.run.project_rates.contains_key(&a.project.id));
+        // Less all they ask for, not all they took: a step `share` leaves over isn't passed on.
+        let left = excess(res) - funded.iter().fold(Fx::ZERO, |s, a| s.saturating_add(a.ask));
+        for (group, stock) in [(funded, excess(res)), (rest, left)] {
+            for (a, take) in group.iter().zip(share(&group, stock)) {
+                if take > Fx::ZERO {
+                    pay_in(g, a.project, res, take);
+                    g.run.project_excess.entry(a.project.id.clone()).or_default().insert(res.to_string(), take);
+                    *taken.entry(res.to_string()).or_insert(Fx::ZERO) += take;
+                }
             }
         }
     }

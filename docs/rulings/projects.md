@@ -109,13 +109,14 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   the funded projects ask for in a day, every one gets the same percentage of what it asked for,
   ships included, each resource on its own; the rates set the priorities and no project comes before
   another. It replaced draining in the content file's order, a hidden mechanic: the actual rate's
-  hover now says why it is short and by how much. Excess production follows it. A sim player that
+  hover now says why it is short and by how much. Excess production is shared by the same percentage too, funded projects before the rest (next). A sim player that
   wants one project first funds that one alone. *Default (504):* a rounding remainder never leaves a line
   one step short of paid, and goes by project id otherwise.
 - **Excess production funds projects (Matt, Dec 8; 299).** One global checkbox, "Send excess
   production to projects", on by default and kept through retirements and falls. What the cap
-  would cut goes to open projects needing it, shared by the same percentage of what each may still
-  take that day (Matt, Dec 26; 504; *default:* unfunded projects share alike, where 299 fed the funded first);
+  would cut goes to the projects the player is funding first (a rate set on any cost), and only what
+  they can't take that day to the other open ones, ships included; each group shares it by the same
+  percentage of what each may still take (Matt, Dec 26; 506, overruling 504's default of one group);
   never below the cap; the daily limit covers set rates and excess together; credits and
   science (no cap) only by set rates. The card shows it and counts it in "Done in N days".
   *(default, 299)* Projects take the excess before the Power Export Treaty sells it.

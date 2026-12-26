@@ -80,8 +80,8 @@ Energy produced by buildings in the day (gross) updates the run's peak energy (t
 `peak_power` takes it at retirement, [career.md](career.md)).
 
 **Clamp** (end of the day, `economy::clamp`): what the cut would take of each stock (over
-`economy::kept`) is read first. While excess funding is on, it goes first to open projects
-(299, `projects::fund_excess`: [projects-ships.md](projects-ships.md)); then, while a
+`economy::kept`) is read first. While excess funding is on, it goes first to open projects,
+funded ones before the rest (299, `projects::fund_excess`: [projects-ships.md](projects-ships.md)); then, while a
 `sell_excess` project counts as completed (283: the Power Export Treaty, energy at its
 reward's `credits` in `content/projects.json`), what is left of its resource's excess sells, paid as income and counted in the day's credit rate
 ([projects-rewards.md](projects-rewards.md)): consumed, not lost (489). Then a stock over its cap is cut to the cap or to

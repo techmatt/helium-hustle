@@ -61,12 +61,15 @@ the day's clamp ([day.md](day.md), step 11), before anything is cut:
    today's production when over it; energy its cap), and what it would lose, `over = stock
    − keep`: production past a cap and a hard cap's cut. Credits and science have no cap, so
    nothing of them is ever over.
-2. That goes to every open project (`unlocked`) still owing the resource, with a rate set or
-   not (`projects::fund_excess`). Each may take what it still owes (a funded line nothing), at
-   most its most a day (`projects::max_rate`) less what its set rate took today (its actual
-   rate): the limit covers both. Too little for all of them is shared by the drain's rule, the
-   same percentage of what each may take ([projects.md](projects.md), *Drain*; 504, Matt). Never
-   more than `over`, so no stock falls below `keep`, and none below its cap.
+2. That goes to open projects (`unlocked`) still owing the resource (`projects::fund_excess`).
+   Each may take what it still owes (a paid-up line nothing), at most its most a day
+   (`projects::max_rate`) less what its set rate took today (its actual rate): the limit covers
+   both. **The projects the player is funding come first** (506, Matt): those with a rate set on
+   any of their costs, whichever resource is over. Only what is past all they may take goes on to
+   the other open projects, ships included. Within each of the two groups, too little for all is
+   shared by the drain's rule, the same percentage of what each may take
+   ([projects.md](projects.md), *Drain*). Never more than `over`, so no stock falls below `keep`,
+   and none below its cap.
 3. A project the excess pays in full completes there.
 4. What is left goes to the Power Export Treaty's `sell_excess`, then the clamp cuts the
    rest (counted as overflow).
