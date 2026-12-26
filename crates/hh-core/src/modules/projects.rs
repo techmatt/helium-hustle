@@ -20,10 +20,10 @@ pub static DEF: ModuleDef = ModuleDef {
         params: &[
             param("credits_per_day", K::Fx, Some(("0.000001", "1000000")), "the most credits a project takes a day"),
             param(
-                "other_per_day",
-                K::Fx,
-                Some(("0.000001", "1000000")),
-                "the most of each other resource (not credits or energy) a project takes a day",
+                "other_divisor",
+                K::Int,
+                Some(("1", "1000")),
+                "the most of each other resource (not credits or energy) a project takes a day is the most credits (War Footing's in it) over this",
             ),
             param("energy_per_day", K::Fx, Some(("0.000001", "1000000")), "the most energy a project takes a day"),
             param(
@@ -46,7 +46,7 @@ pub static DEF: ModuleDef = ModuleDef {
 #[derive(Clone)]
 pub struct Params {
     pub credits_per_day: Fx,
-    pub other_per_day: Fx,
+    pub other_divisor: i64,
     pub energy_per_day: Fx,
     pub rank_fund_divisor: i64,
     pub ship_price_mult: Fx,
@@ -56,7 +56,7 @@ impl Params {
     pub fn new(mc: &ModuleConfig) -> Result<Params, String> {
         Ok(Params {
             credits_per_day: mc.fx("credits_per_day"),
-            other_per_day: mc.fx("other_per_day"),
+            other_divisor: mc.int("other_divisor"),
             energy_per_day: mc.fx("energy_per_day"),
             rank_fund_divisor: mc.int("rank_fund_divisor"),
             ship_price_mult: mc.fx("ship_price_mult"),
@@ -223,17 +223,26 @@ pub fn costs(r: &Rules, g: &GameState, p: &Project) -> Amounts {
     p.costs.keys().map(|res| (res.clone(), cost(r, g, p, res))).collect()
 }
 
+/// The modifier key on the most a project takes a day (War Footing's).
+pub const RATE_KEY: &str = "project_rate_mult";
+
+/// The funding cap at multiplier `mult`: `credits_per_day` for credits, `energy_per_day` for
+/// energy (300), and for every other resource the credits' most over `other_divisor`. Divided
+/// last (499), so 40 / 3 a day at +50% is 20 exactly, not a step under.
+pub fn funding_cap(r: &Rules, resource: &str, mult: Fx) -> Fx {
+    match resource {
+        CREDITS => r.p.projects.credits_per_day * mult,
+        ENERGY => r.p.projects.energy_per_day * mult,
+        _ => (r.p.projects.credits_per_day * mult).mul_ratio(1, r.p.projects.other_divisor),
+    }
+}
+
 /// The most of a resource the project may take a day: the funding cap
-/// (`credits_per_day` for credits, `energy_per_day` for energy (300), `other_per_day`
-/// for every other resource, × `project_rate_mult`: War Footing), and on a row with `min_days` at most its cost over those
+/// ([`funding_cap`] × `project_rate_mult`: War Footing), and on a row with `min_days` at most its cost over those
 /// days, rounded up a step when inexact, so funding at the most takes no fewer than
 /// `min_days`.
 pub fn max_rate(r: &Rules, g: &GameState, p: &Project, resource: &str) -> Fx {
-    let cap = match resource {
-        CREDITS => r.p.projects.credits_per_day,
-        ENERGY => r.p.projects.energy_per_day,
-        _ => r.p.projects.other_per_day,
-    } * crate::modifiers::modifier(r, g, "project_rate_mult");
+    let cap = funding_cap(r, resource, crate::modifiers::modifier(r, g, RATE_KEY));
     let Some(min_days) = p.min_days else { return cap };
     let cost = cost(r, g, p, resource);
     let days = i64::from(min_days);

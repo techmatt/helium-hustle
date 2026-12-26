@@ -30,7 +30,7 @@ its keys while on (which and how much: [../tables/ideology.md](../tables/ideolog
 | `earth_production_mult` | Earth Tech (Total Mobilization, Industry's track passive), shipments ([production.md](production.md)), Cortex, the Nationalist rank-10 passive ([ideology.md](ideology.md)) | Earth's warship points a year |
 | `earth_concern_growth_mult`, `intel_growth_mult` | Cortex talents; Earth Tech (Society's and Fringe's track passives) | The alert level's and the swarm's intel growth ([scouts.md](scouts.md)) |
 | `warship_strength_mult` | Earth Tech (Aerospace's track passive) | human ships' hull and fire |
-| `science_output_mult` | Deep Space Telescope (global), Cortex, Earth Tech (Creative Frenzy, Fringe R9) | Research Lab output, and so a project's daily science |
+| `science_output_mult` | Deep Space Telescope (global), Cortex, Earth Tech (Creative Frenzy, Fringe R9) | all the science made (499): Research Labs, projects, Theorize, Introspect's, the Cortex's and Scout Study's; never Buy Science's |
 | `nationalist_growth_mult` | Cortex | a Fund Nationalist's push to its own axis |
 | `ideology_half_life_mult` | 2.b Friends Everywhere (Act 2 side quest) | the retirement gap's ideology half-life ([ideology.md](ideology.md)) |
 | `insight_yield_mult` | Humanist ranks; Cortex talents; Artificial Cognition and the AI Consciousness Act (global) | Insight made ([cortex.md](cortex.md)) |
@@ -44,8 +44,9 @@ A building lists the keys that multiply its output (`output_modifiers`), and may
 that multiply its price (`cost_modifiers`); a resource the keys that multiply every
 building's output of it (its own `output_modifiers`). What a completed project makes a day
 (`produce_per_day`) takes the same keys as a building making that resource, both kinds (Matt, Dec 24;
-486; [projects-rewards.md](projects-rewards.md)). A science building's `ideology` tag cuts its price only, so no
-rank multiplies either. A command lists its `scale_modifier` and its
+486; [projects-rewards.md](projects-rewards.md)), and so does science from any other source but Buy
+Science (499; `economy::as_produced`). A science building's `ideology` tag cuts its price only; of
+science's makers a rank multiplies only Theorize ([commands.md](commands.md)). A command lists its `scale_modifier` and its
 `factors`. Other keys are read in `modules/`, by name or through a const, so a grep misses some
 readers: the `keys` list of `hh-sim effect-rows` ([effect-audit.md](../effect-audit.md)) has them all. An achievement row's, a wave achievement's and a `forever` project's rewards apply from the moment they are
 earned (a row: once it pays) and in every later run, across timelines; global (`timeline`) ones for the rest of
@@ -67,7 +68,7 @@ modifier key among them also takes the sources in the table above.
 | `dream_relief_mult`, `dream_energy_mult` | Dream's relief; its Energy cost |
 | `introspect_energy_mult` | Introspect's Energy cost |
 | `insight_yield_mult` | Insight a command makes (Introspect's) |
-| `dream_insight_add`, `introspect_science_add`, `run_simulations_insight_add` | an extra output of that command each execution (`programs::flows`), after the yield |
+| `dream_insight_add`, `introspect_science_add`, `run_simulations_insight_add` | an extra output of that command each execution (`programs::flows`), after the yield; the science × every science bonus (499) |
 | `cloud_compute_credit_mult`, `buy_power_energy_mult`, `buy_science_cost_mult` | Sell Cloud Compute's credits; Buy Power's Energy (after its `scale_modifier`); Buy Science's credits |
 | `fund_cost_mult` | every Fund command's costs |
 | `humanist_growth_mult`, `rationalist_growth_mult`, `nationalist_growth_mult` | a Fund's push to its own axis ([ideology.md](ideology.md)) |
@@ -75,10 +76,10 @@ modifier key among them also takes the sources in the table above.
 | `ideology_gap_decay_mult` | the retirement's daily ideology loss, 1 − the half-life factor |
 | `fund_society_add` | Society Earth Tech each Fund adds (an open track; not counted as made) |
 | `fund_nationalist_concern_add` | alert level each Fund Nationalists adds (once its bar runs) |
-| `credits_per_day`, `science_per_day`, `insight_per_day_per_rank` | produced each day after the buildings (`cortex::day`), the last × the positive ideology ranks summed, no Insight yield on it (455) |
+| `credits_per_day`, `science_per_day`, `insight_per_day_per_rank` | produced each day after the buildings (`cortex::day`), the science × every science bonus (499), the last × the positive ideology ranks summed, no Insight yield on it (455) |
 | `processors_add` | processors beside the buildings' grants (`programs::capacity`, `economy::refresh`) |
 | `ice_extractor_output_mult` (455) | the Ice Extractor's output (its `output_modifiers` in `buildings.json`) |
-| `raw_gathering_mult`, `processed_output_mult` (449: Titanium, Circuit Boards and Propellant), `titanium_output_mult`, `propellant_output_mult` (455), `energy_output_mult`, `epiphany_output_mult` | buildings' output of a resource whose row lists the key (`output_modifiers` in `resources.json`; `economy::resource_factor`) |
+| `raw_gathering_mult`, `processed_output_mult` (449: Titanium, Circuit Boards and Propellant), `titanium_output_mult`, `propellant_output_mult` (455), `energy_output_mult`, `epiphany_output_mult` | buildings' output of a resource whose row lists the key (`output_modifiers` in `resources.json`; `economy::resource_factor`); for science, all that is made (499) |
 | `building_energy_upkeep_mult` | buildings' Energy upkeep |
 | `battery_energy_add`, `fabricator_energy_cut` (449), `proving_grounds_earth_tech_add` (481) | a copy's own rate (`talent_rates` in `buildings.json`; [buildings.md](buildings.md), *Rates a talent changes*) |
 | `project_rate_mult` (449) | the most a project takes of every resource a day ([projects.md](projects.md), *Cost and the most a day*) |

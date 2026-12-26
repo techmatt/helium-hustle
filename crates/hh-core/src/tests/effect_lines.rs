@@ -183,5 +183,5 @@ fn dreams_card_counts_the_gardens() {
     assert_eq!(math.value, dream.boredom);
     assert_eq!(dream.boredom, -crate::modules::dream::relief(&r, &g));
     assert!(math.factors.iter().any(|x| x.add && x.label == "2 Meditation Gardens" && x.value == f("-1")));
-    assert!(v.commands.iter().filter(|c| c.id != "dream").all(|c| c.boredom_math.is_none()));
+    assert!(v.commands.iter().filter(|c| c.ideology.is_none()).all(|c| c.boredom_math.is_none()));
 }

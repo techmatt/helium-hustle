@@ -225,6 +225,9 @@ export interface CommandView {
   boredom_math: LineMath | null;
   /** (489) The credits one run really pays, with their math; null for one that makes none. */
   pays: LineMath | null;
+  /** (499) The science one run makes as its math (its axis's rank, a talent's extra, every
+   * production bonus); null for Buy Science and a command that makes none. */
+  science_math: LineMath | null;
   /** (489) What one Promote adds to its good's demand today, in percentage points; null before
    * Market Awareness and for the rest. */
   promote_math: LineMath | null;
@@ -828,7 +831,7 @@ export interface AxisFunding {
  * how each `kind` reads `value`, `rank`, `step` and `factor`). */
 export interface IdeologyEffect {
   axis: string | null;
-  kind: 'price' | 'cap' | 'relief' | 'passive' | 'insight' | 'focus' | 'active' | 'concern' | 'fade' | 'fade_talent';
+  kind: 'price' | 'cap' | 'relief' | 'output' | 'passive' | 'insight' | 'focus' | 'active' | 'concern' | 'fade' | 'fade_talent';
   subject: string | null;
   value: Fx;
   rank: number;
@@ -857,6 +860,8 @@ export interface ProjectView {
   rates: Amounts;
   /** The most each rate may be, per resource, per day. */
   max_rates: Amounts;
+  /** (499) What multiplies the most it takes a day (War Footing), for the Max button's hover. */
+  max_factors: Factor[];
   /** What each set rate actually gets: the last day's take where the stock fell short, else the rate (keys as `rates`). */
   actual_rates: Amounts;
   /** What excess production gave it of each resource on the last day (299); only those it gave some of. */

@@ -71,8 +71,8 @@ fn a_project_takes_at_most_50_energy_a_day() {
     let p = content().project("lunar_laser_uplink").unwrap();
     assert!(projects::unlocked(&r, &g, p));
     assert_eq!(projects::max_rate(&r, &g, p, "energy"), f("50"));
-    assert_eq!(projects::max_rate(&r, &g, p, "circuits"), f("10"), "other resources keep theirs");
-    assert_eq!(projects::max_rate(&r, &g, p, "credits"), f("30"));
+    assert_eq!(projects::max_rate(&r, &g, p, "circuits"), f("13.333333"), "other resources keep theirs");
+    assert_eq!(projects::max_rate(&r, &g, p, "credits"), f("40"));
     let set_rate = |g: &mut GameState, rate: Fx| {
         r.apply(g, &Action::SetProjectRate { project: p.id.clone(), resource: "energy".into(), rate })
     };

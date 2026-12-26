@@ -1103,7 +1103,8 @@ pub fn day(r: &Rules, g: &mut GameState) {
     let credits = bonus(g, "credits_per_day");
     let insight = bonus(g, "insight_per_day_per_rank").mul_int(super::ideology::positive_ranks(r, g));
     if science > Fx::ZERO {
-        super::income::produce(r, g, "cortex", "science", science);
+        let science = super::economy::as_produced(r, g, super::economy::SCIENCE, science);
+        super::income::produce(r, g, "cortex", super::economy::SCIENCE, science);
     }
     if credits > Fx::ZERO {
         super::income::produce(r, g, "cortex", "credits", credits);

@@ -179,7 +179,7 @@ fn every_rule_reading_an_ideology_rank_is_accounted_for_in_details() {
         ("economy/buildings.rs", "price: tagged buildings"),
         ("events.rs", "none: quest and project conditions (their cards say the rank)"),
         ("ideology.rs", "the rules themselves"),
-        ("programs/interpreter.rs", "relief: Theorize"),
+        ("programs/interpreter.rs", "relief and output: Theorize (its science, 499)"),
         ("research.rs", "price: tagged research (the Abstract Theorems, 361)"),
         ("scouts.rs", "concern"),
         ("speculators.rs", "none: a Cortex talent's (Patriotic cover), told on its Cortex node (266)"),
@@ -235,16 +235,16 @@ fn dream_and_theorize_relieve_by_their_axis() {
     assert_eq!(ideology::score(&g, "humanist"), f("50"));
     g.run.ideology.insert("rationalist".into(), f("120"));
     run(&r, &mut g, "theorize");
-    assert_eq!(g.amount("boredom"), f("98.779"), "0.1 × 1.21");
-    assert_eq!(g.amount("science"), f("1"), "Theorize makes science (361)");
+    assert_eq!(g.amount("boredom"), f("98.658"), "0.2 × 1.21");
+    assert_eq!(g.amount("science"), f("0.605"), "Theorize makes science (361): 0.5 × 1.21 (499)");
     assert_eq!(ideology::score(&g, "rationalist"), f("120"));
     assert_eq!(g.run.boredom_sources.get("command:dream"), Some(&f("-1.1")));
-    assert_eq!(g.run.boredom_sources.get("command:theorize"), Some(&f("-0.121")));
+    assert_eq!(g.run.boredom_sources.get("command:theorize"), Some(&f("-0.242")));
     // The cards' signed figures.
     let v = r.view(&g);
     let cmd = |id: &str| v.commands.iter().find(|c| c.id == id).unwrap().boredom;
     assert_eq!(cmd("dream"), f("-1.1"));
-    assert_eq!(cmd("theorize"), f("-0.121"));
+    assert_eq!(cmd("theorize"), f("-0.242"));
     // Sell Cloud Compute's card shows its +0.5 (Matt, 191).
     assert_eq!(cmd("cloud_compute"), f("0.5"));
 }

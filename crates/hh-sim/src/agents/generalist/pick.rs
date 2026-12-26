@@ -397,7 +397,7 @@ impl Generalist {
             return Some(x);
         }
         let project = matches!(aim, Aim::Project(_));
-        // (484: a project takes 30 credits a day at most, so the run grows beside it.)
+        // (484: a project takes only its funding cap a day, so the run grows beside it.)
         if project && grows {
             let slow = growth.filter(|x| x.days <= Fx::from_int(self.slow_payback(v)));
             return slow.map(|x| (x.id, "slow growth beside the project"));

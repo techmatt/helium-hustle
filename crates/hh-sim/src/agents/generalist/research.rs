@@ -77,6 +77,12 @@ pub(super) fn science_command(v: &View) -> Option<&'static str> {
     science_row().filter(|c| command_unlocked(v, &c.id)).map(|c| c.id.as_str())
 }
 
+/// The science one run of command `id` makes now, every bonus in (499), or the row's 1 if none.
+pub(super) fn science_made(v: &View, id: &str) -> Fx {
+    let made = v.commands.iter().find(|c| c.id == id).and_then(|c| c.produces.get("science").copied());
+    made.filter(|x| *x > Fx::ZERO).unwrap_or(Fx::ONE)
+}
+
 fn science_row() -> Option<&'static hh_core::content::Command> {
     content()
         .commands
@@ -275,7 +281,7 @@ impl Generalist {
     fn theorize_worth(&self, v: &View, wanted: Fx, days: Fx) -> Fx {
         let Some(row) = science_row() else { return Fx::ZERO };
         let price = boredom_price(v);
-        let made = row.produces["science"];
+        let made = science_made(v, &row.id);
         let energy = row.costs.get("energy").copied().unwrap_or(Fx::ZERO);
         // (The seats it could have: half the processors.)
         let steps = (Fx::from_int(i64::from(v.processors)) * days / Fx::from_int(2)).min(wanted / made);

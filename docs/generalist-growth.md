@@ -22,7 +22,7 @@ share of a pad it fills) and compared on the days its sales take to pay that bac
 - A slower one, within `payback` days (400 with credits piled up) or a quarter of the run's days left if
   that is more (`returns`, 498), comes after the rank's and
   the tool's processors, the boredom cap and the engines. It also grows beside a project, which
-  takes at most 30 credits a day.
+  takes at most its funding cap a day.
 - A run opens on its export line alone: before the first launch every program step earns, and
   no project is paid (unless credits are piled up).
 - The quest's building (its credits) and a bottleneck's maker (all it costs) wait until they can be
@@ -54,8 +54,8 @@ left for it when the circuits it eats would sell for more. Pads, processors and 
 
 **Ships while it grows** (not with `simple_ships`): the class worth most for its whole price (the
 Carrier once Earth builds it) comes first and is paid even while the run grows, from what the next
-purchase and the launches' propellant leave, once three launches have paid. As a class takes at most
-30 credits a day (60 with War Footing), each further pile of credits (`SHIP_PILE`) funds one more
+purchase and the launches' propellant leave, once three launches have paid. As a class takes no more credits a
+day than its funding cap, each further pile of credits (`SHIP_PILE`) funds one more
 project beside it, the timeline's own first (cheapest first; a
 Science Institute Grant only in the timeline's first half), then the next classes; none worth less than a third of the best at its price
 (`BESIDE_BAND`: the Tender and the Hornet sat part paid at the arrival and ate the Carrier's

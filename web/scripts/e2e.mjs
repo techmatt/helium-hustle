@@ -2001,10 +2001,10 @@ async function everyPanel() {
   // Before the swarm's reveal no player-facing text names a timeline (096).
   const said = await evaluate(`document.body.innerText`);
   check(!/timeline/i.test(said), 'nothing on the page names a timeline before the reveal');
-  await evaluate(`[...document.querySelectorAll('.card.project[data-id="market_cornering"] button[data-tip^="Fund at the most"]')].forEach((b) => b.click())`);
+  await evaluate(`[...document.querySelectorAll('.card.project[data-id="market_cornering"] button[data-tip^="Maximum project funding"]')].forEach((b) => b.click())`);
   await waitFor(`/Done in \\d+ days/.test(document.querySelector('.card.project[data-id="market_cornering"]')?.textContent ?? '')`, 'days to done', 5000);
   const fundedText = await evaluate(`document.querySelector('.card.project[data-id="market_cornering"]').textContent`);
-  check(/Done in 167 days/.test(fundedText), `a funded project shows its days to done: ${(fundedText.match(/Done in \d+ days?/) ?? ['none'])[0]}`);
+  check(/Done in 125 days/.test(fundedText), `a funded project shows its days to done: ${(fundedText.match(/Done in \d+ days?/) ?? ['none'])[0]}`);
   await shot('projects-funded');
   const tiles = await evaluate(`[...document.querySelectorAll('.nav-tile')].map((t) => t.dataset.nav)`);
   // The tiles that open a takeover (cdp.mjs's TAKEOVER_TILES: Programs, section 10, and

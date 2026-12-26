@@ -79,8 +79,10 @@ impl Tracker {
         if let Some(c) = content().command("theorize") {
             let each = -programs::boredom_effect(r, g, c);
             let relieved = g.run.today.flows.get("boredom").and_then(|by| by.get("command:theorize"));
-            if let (Some(f), Some(n)) = (relieved.filter(|_| each > Fx::ZERO), c.produces.get("science")) {
-                let made = (f.consumed / each * *n).min(today);
+            // (499: a run's science with its bonuses, as the day ends.)
+            let a_run = programs::flows(r, g, c).1.get("science").copied();
+            if let (Some(f), Some(n)) = (relieved.filter(|_| each > Fx::ZERO), a_run) {
+                let made = (f.consumed / each * n).min(today);
                 s.bought -= made;
                 s.theorized += made;
             }

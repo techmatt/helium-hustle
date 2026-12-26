@@ -48,6 +48,8 @@ function effectText(e: IdeologyEffect, daysPerYear: number): string {
       return panelText('ideologies.effect_cap', { building: plural(e.subject ?? ''), m });
     case 'relief':
       return panelText('ideologies.effect_relief', { command: e.subject ?? '', m });
+    case 'output':
+      return panelText('ideologies.effect_output', { command: e.subject ?? '', m });
     case 'insight':
       return panelText('ideologies.effect_insight', { m });
     case 'active':
@@ -188,6 +190,7 @@ function formula(e: IdeologyEffect): string {
       return `Price ÷ m (a building's next copy, a research's science), m = ${m} = ${exact(e.factor)}: × ${exact(e.value)}, rounded to whole units`;
     case 'cap':
     case 'relief':
+    case 'output':
       return `m = ${m} = ${exact(e.value)}`;
     case 'passive':
       return `Milestone passive: on while this faction's rank is ${e.rank} or more`;

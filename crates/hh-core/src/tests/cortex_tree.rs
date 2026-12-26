@@ -381,10 +381,10 @@ fn insight_a_day_per_positive_rank_is_flat_and_pays_played_days() {
     assert_eq!(g.amount(cortex::INSIGHT), held, "the gap pays none");
 }
 
-/// War Footing: a project takes twice as much of every resource a day, by the slider's most, a
+/// War Footing: a project takes half as much again of every resource a day (499), by the slider's most, a
 /// set rate and a `fund ... max` line alike.
 #[test]
-fn war_footing_doubles_what_a_project_takes_a_day() {
+fn war_footing_raises_what_a_project_takes_a_day() {
     let r = rules();
     let id = "science_institute_grant";
     let p = content().project(id).unwrap();
@@ -395,12 +395,15 @@ fn war_footing_doubles_what_a_project_takes_a_day() {
     let rate =
         |credits: &str| Action::SetProjectRate { project: id.into(), resource: "credits".into(), rate: f(credits) };
     let old = projects::max_rate(&r, &g, p, "credits");
-    assert_eq!(old, f("30"));
+    assert_eq!(old, f("40"));
     assert!(r.apply(&mut g, &rate("60")).is_err());
     let energy = projects::max_rate(&r, &g, p, "energy");
+    assert_eq!(projects::max_rate(&r, &g, p, "science"), f("13.333333"));
     add(&r, &mut g, "vigilance-footing").unwrap();
-    for (res, was) in [("credits", old), ("energy", energy), ("science", f("10")), ("titanium", f("10"))] {
-        assert_eq!(projects::max_rate(&r, &g, p, res), was.mul_int(2), "{res}");
+    for (res, most) in
+        [("credits", f("60")), ("energy", energy * f("1.5")), ("science", f("20")), ("titanium", f("20"))]
+    {
+        assert_eq!(projects::max_rate(&r, &g, p, res), most, "{res}");
     }
     let most = |g: &GameState| r.view(g).projects.iter().find(|x| x.id == id).unwrap().max_rates["credits"];
     assert_eq!(most(&g), f("60"), "the slider's most");
@@ -409,7 +412,7 @@ fn war_footing_doubles_what_a_project_takes_a_day() {
     r.apply(&mut g, &rate("60")).unwrap();
     let before = paid(&g);
     r.advance(&mut g, 1);
-    assert_eq!(paid(&g) - before, f("60"), "a day at twice the old most");
+    assert_eq!(paid(&g) - before, f("60"), "a day at the raised most");
     // The program line's `max`.
     r.apply(&mut g, &rate("0")).unwrap();
     put(&r, &mut g, vec![act(Verb::Fund, Some(id), None, Some(Amount::All))]).unwrap();

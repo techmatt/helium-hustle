@@ -343,7 +343,7 @@ pub struct Command {
     /// axis's modifier when it has one).
     pub boredom: Fx,
     /// The ideology axis whose boredom tool it is, if any (Dream, Theorize):
-    /// its relief is × that axis's modifier. Using it never moves the axis's score
+    /// its relief and (499) what `produces` makes are × that axis's modifier. Using it never moves the axis's score
     /// (Matt, 242: only Fund does).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ideology: Option<String>,
@@ -391,6 +391,12 @@ impl Command {
     /// and is done, the step only, with no pad to work on.
     pub fn pads(&self) -> bool {
         matches!(self.effect, Some(CommandEffect::LoadPads | CommandEffect::LaunchFullPads))
+    }
+
+    /// (499) A Buy command: it gives exactly its amount, whatever the production bonuses
+    /// (docs/rulings/projects.md; Buy Power's own `scale_modifier` and talent are its own terms).
+    pub fn buys(&self) -> bool {
+        self.group.as_deref() == Some("buy")
     }
 }
 

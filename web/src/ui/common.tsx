@@ -462,19 +462,22 @@ export function ModMark() {
 }
 
 /** Lines like "+5 Energy/day" (`sign` 1) or "−2 Energy/day" (`sign` −1), in the Resources
- * panel's order; an amount something changed (`math`) with its ▲ and breakdown on hover. */
+ * panel's order; an amount something changed (`math`) with its ▲ and breakdown on hover, one an
+ * ideology scales (`axes`) with that axis's icon. */
 export function FlowLines({
   v,
   amounts,
   sign,
   suffix = '/day',
   math,
+  axes,
 }: {
   v: View;
   amounts: Amounts;
   sign: 1 | -1;
   suffix?: string;
   math?: Record<string, LineMath>;
+  axes?: Record<string, string>;
 }) {
   return (
     <>
@@ -485,6 +488,12 @@ export function FlowLines({
           <div class={`flow ${sign < 0 ? 'neg' : 'pos'}${how ? ' modified' : ''}`} key={res} data-flow={res} {...tip(how)}>
             <ResChip v={v} id={res} /> {`${sign < 0 ? '−' : '+'}${num(amt, 2)} ${name(v, res)}${suffix}`}
             {how && <ModMark />}
+            {axes?.[res] && (
+              <>
+                {' '}
+                <AxisMark v={v} axis={axes[res]} />
+              </>
+            )}
           </div>
         );
       })}

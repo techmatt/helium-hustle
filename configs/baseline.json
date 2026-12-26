@@ -97,7 +97,7 @@
     },
     "projects": {
       "variant": "drain",
-      "params": { "credits_per_day": "30", "other_per_day": "10", "energy_per_day": "50", "rank_fund_divisor": 2, "ship_price_mult": "0.7" }
+      "params": { "credits_per_day": "40", "other_divisor": 3, "energy_per_day": "50", "rank_fund_divisor": 2, "ship_price_mult": "0.7" }
     },
     "shipments": {
       "variant": "arc1",

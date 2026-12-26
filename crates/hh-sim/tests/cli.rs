@@ -151,12 +151,12 @@ const PINNED: &[(&str, u64, &str)] = &[
     ("random", 2, "d7f7652b0167ff32"),
     ("greedy", 1, "319c871575742230"),
     ("greedy", 2, "c8fcd9e078e712f6"),
-    ("author", 1, "52fd1d45c74eb9dc"),
-    ("author", 2, "2d5ddc20f61cdc98"),
-    ("casual", 1, "e01171cc8d1004af"),
-    ("casual", 2, "6bf717f50872559d"),
-    ("handsoff", 1, "e015a00c0ee46d3a"),
-    ("handsoff", 2, "b5fc3f2136e8e657"),
+    ("author", 1, "ec7d3b1f8789fef6"),
+    ("author", 2, "79db7ad1f39f4e51"),
+    ("casual", 1, "510eadf87695c7e6"),
+    ("casual", 2, "fdea1c1609bac5b7"),
+    ("handsoff", 1, "09b9328d20885cb6"),
+    ("handsoff", 2, "3dfe7bae1dc883c2"),
 ];
 
 /// The view sim players read (`hh_sim::agents::set_full_view`) is process-wide, and tests run
@@ -314,7 +314,7 @@ fn full_view_child() {
 /// already open (Matt, 203: the golden start), 5 runs on seed 1, and checks the
 /// run after the one `if` was open in, where the loadout file plays, ships and
 /// buys. A new loadout file moves the pin: `python scripts/set_pins.py` copies it.
-const HANDSOFF_PIN: &str = "12a4798f86e54981";
+const HANDSOFF_PIN: &str = "829551a2efad611a";
 
 #[test]
 #[ignore = "slow lane: a 5-run career (~1-4 s)"]
@@ -390,13 +390,14 @@ fn a_game_is_the_same_whatever_the_thread_count() {
 #[test]
 #[ignore = "slow lane: medium's grid on two configs (~3 s)"]
 fn compare_pairs_two_configs_on_the_same_seeds() {
-    let out = run(&grid("compare", MEDIUM, &["--set", "ideology.rank_base_score=700"])).unwrap();
+    let out = run(&grid("compare", MEDIUM, &["--set", "ideology.rank_base_score=500"])).unwrap();
     assert!(out.contains("## Paired") && out.contains("run 1 ticks") && out.contains("# Side B"), "{out}");
     // Dearer ranks reach rank 5 later, so the Telescope ends Act 1's run later (288). Not
     // cheaper ranks (430): at the shipped price the Telescope's materials, not rank 5, are
     // what the generalist's run waits on, so a cheaper rank moves the run by noise alone (nor a
     // rank only 2.6 times as dear, at Act 1's launch pay since 489; nor one of 400, with Buy
-    // Science at 20 credits since 497).
+    // Science at 20 credits since 497). At 600 and up one of the two seeds doesn't end run 1 within
+    // the grid's ticks, so there is no pair of both (499).
     let line = out.lines().find(|l| l.contains("| run 1 ticks |")).unwrap();
     assert!(line.contains("| +"), "{line}");
 }
@@ -499,7 +500,7 @@ fn the_planner_under_the_author_is_pinned() {
 /// The generalist's own play, pinned (221): 1,000 days of run 1 on seed 1. A refactor of
 /// `agents/generalist.rs` or its cases table keeps it; a change to how it plays moves it:
 /// `python scripts/set_pins.py` copies the new one.
-const GENERALIST_PIN: &str = "f44e0812601764f5";
+const GENERALIST_PIN: &str = "9f54e3ae84bf5042";
 
 #[test]
 fn the_generalist_is_pinned() {

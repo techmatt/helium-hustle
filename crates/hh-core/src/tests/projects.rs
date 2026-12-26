@@ -56,7 +56,7 @@ fn the_dome_needs_its_blueprints_which_the_archive_discounts_once_bought() {
     let res = Action::Research { research: item.id.clone() };
     g.run.enabled_panels.insert(research::RESEARCH_PANEL.into());
     assert!(r.apply(&mut g, &res).unwrap_err().contains("not available"), "hidden before the first retirement");
-    // Run 2 (a retirement is Act 2's: 288): the blueprint shows at 800 science; the Dome
+    // Run 2 (a retirement is Act 2's: 288): the blueprint shows at 1,500 science; the Dome
     // waits for it.
     g.career.flags.insert(crate::modules::timeline::REVEAL_FLAG.into());
     retire(&r, &mut g);
@@ -70,15 +70,15 @@ fn the_dome_needs_its_blueprints_which_the_archive_discounts_once_bought() {
     super::support::own(&mut g, "research_lab", 1);
     r.advance(&mut g, 1);
     assert!(shown(&g).visible);
-    assert_eq!(shown(&g).cost, f("800"));
-    set(&mut g, "science", "800");
+    assert_eq!(shown(&g).cost, f("1500"));
+    set(&mut g, "science", "1500");
     r.apply(&mut g, &res).unwrap();
     assert!(economy::unlocked(&g, dome()));
-    // Run 3 with the Archive done: its opening Blueprints, and this one at 640.
+    // Run 3 with the Archive done: its opening Blueprints, and this one at 1,200.
     r.apply(&mut g, &Action::Retire).unwrap();
     r.advance(&mut g, 1);
     assert!(!economy::unlocked(&g, dome()), "a new run needs it again");
-    assert_eq!(shown(&g).cost, f("800"), "full price without the Archive");
+    assert_eq!(shown(&g).cost, f("1500"), "full price without the Archive");
     let p = c.project("blueprint_archive").unwrap();
     for (rs, cost) in &p.costs {
         g.career.projects.progress.entry(p.id.clone()).or_default().insert(rs.clone(), *cost - f("1"));
@@ -88,8 +88,8 @@ fn the_dome_needs_its_blueprints_which_the_archive_discounts_once_bought() {
     r.advance(&mut g, 1);
     assert!(projects::completed(&g, "blueprint_archive"));
     assert!(g.run.research.contains("basic_blueprints") && g.run.research.contains("advanced_blueprints"));
-    assert_eq!(research::price(&r, &g, item), f("640"));
-    assert_eq!(shown(&g).cost, f("640"));
+    assert_eq!(research::price(&r, &g, item), f("1200"));
+    assert_eq!(shown(&g).cost, f("1200"));
     // Only Blueprints: other research bought before keeps its price.
     let other = c.research_item("regolith_processing").unwrap();
     g.career.researched.insert(other.id.clone());
@@ -115,11 +115,11 @@ fn projects_drain_at_their_rates_and_complete() {
     g.run.research.insert("speculator_analysis".into());
     let id = "speculator_dossier";
     let rate = |res: &str, v: &str| Action::SetProjectRate { project: id.into(), resource: res.into(), rate: f(v) };
-    // The funding cap: science at most 10 a day, credits 30.
-    assert!(r.apply(&mut g, &rate("science", "11")).is_err(), "over the most a day");
+    // The funding cap: science at most 40 / 3 a day, credits 40.
+    assert!(r.apply(&mut g, &rate("science", "14")).is_err(), "over the most a day");
     r.apply(&mut g, &rate("science", "10")).unwrap();
-    r.apply(&mut g, &rate("credits", "30")).unwrap();
-    assert!(r.apply(&mut g, &rate("credits", "31")).is_err(), "over the most a day");
+    r.apply(&mut g, &rate("credits", "40")).unwrap();
+    assert!(r.apply(&mut g, &rate("credits", "41")).is_err(), "over the most a day");
     r.apply(&mut g, &rate("credits", "20")).unwrap();
     set(&mut g, "science", "1000");
     set(&mut g, "credits", "1000");
@@ -228,7 +228,7 @@ fn a_repeatable_project_grows_its_costs_and_keeps_its_rates() {
     assert_eq!(crate::modules::projects::cost(&r, &g, &p, "credits"), f("100"));
     g.career.forever_projects.completions.insert(p.id.clone(), 2);
     assert_eq!(crate::modules::projects::cost(&r, &g, &p, "credits"), f("400"), "100 × 2²");
-    assert_eq!(crate::modules::projects::max_rate(&r, &g, &p, "credits"), f("30"), "the cap, whatever the cost");
+    assert_eq!(crate::modules::projects::max_rate(&r, &g, &p, "credits"), f("40"), "the cap, whatever the cost");
     // A deliberate minimum (no row has one today; the telescope's 3,000 days until 177)
     // lowers the cap further.
     let mut costs = std::collections::BTreeMap::new();

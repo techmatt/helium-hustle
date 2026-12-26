@@ -40,8 +40,9 @@ is refused), so one set of conditions serves quests and projects. Today's rows u
 (`repeat: {cost_growth}`) multiplies every cost by `cost_growth` once per completion so
 far (`Fx::pow_int`, no float). A titanium, science or circuits cost is ÷ the Cortex's
 `project_titanium_mult`, `project_science_mult` or `project_circuits_mult` ([cortex.md](cortex.md), *Effects*). **The funding cap:** a project takes at most
-`credits_per_day` credits a day, `energy_per_day` energy (300) and `other_per_day` of each
-other resource (params), each × the Cortex's `project_rate_mult` (449: War Footing's ×2, on ships too; the
+`credits_per_day` credits a day, `energy_per_day` energy (300) and, of each other resource, the
+credits' most ÷ `other_divisor` (params), each × the Cortex's `project_rate_mult` (449: War Footing, on
+ships too; divided last, so 60 and exactly 20 with it, 499). The player reads it as **maximum project funding** (the
 view's sliders, Max and `fund ... max` read the same `projects::max_rate`). A row with a deliberate `min_days` (none today) also caps each
 rate at its current cost over those days, rounded up a step.
 So a run's stockpile can't be dumped into a project on its last day.
@@ -108,8 +109,8 @@ waits. `fund <project> <resource> <N | max> [up to N]` (470) sets one cost's ([p
 <!-- params:projects -->
 | Param | Baseline | Range | Meaning |
 |---|---|---|---|
-| `credits_per_day` | 30 | 0.000001 to 1000000 | The most credits a project takes a day. |
-| `other_per_day` | 10 | 0.000001 to 1000000 | The most of each other resource (not credits or energy) a project takes a day. |
+| `credits_per_day` | 40 | 0.000001 to 1000000 | The most credits a project takes a day. |
+| `other_divisor` | 3 | 1 to 1000 | The most of each other resource (not credits or energy) a project takes a day is the most credits (War Footing's in it) over this. |
 | `energy_per_day` | 50 | 0.000001 to 1000000 | The most energy a project takes a day. |
 | `rank_fund_divisor` | 2 | 1 to 100 | A project opened at ideology rank N funds at rank N over this, rounded down. |
 | `ship_price_mult` | 0.7 | 0.000001 to 1000 | Every Ships-group project's every cost is its row's times this (327: one price per strength for the player's ships). |

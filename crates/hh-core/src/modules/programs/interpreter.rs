@@ -42,7 +42,8 @@ fn command_factors_may_be_live(r: &Rules, g: &GameState) -> bool {
 
 /// A command's costs and production now: research cost overrides, then its
 /// scale modifier on both, then the talents' factors and extras (a Fund's costs ×
-/// `fund_cost_mult`).
+/// `fund_cost_mult`), and last the production bonuses on the science it makes (499; a Buy
+/// command's output takes none).
 pub fn flows(r: &Rules, g: &GameState, c: &Command) -> (BTreeMap<String, Fx>, BTreeMap<String, Fx>) {
     let mut costs = c.costs.clone();
     // Each command's research cost overrides (research, resource, value) in content order,
@@ -74,6 +75,12 @@ pub fn flows(r: &Rules, g: &GameState, c: &Command) -> (BTreeMap<String, Fx>, BT
     // Insight yield (cortex.md): on what it makes only, not its costs.
     if let Some(v) = produces.get_mut(crate::modules::cortex::INSIGHT) {
         *v = *v * modifier(r, g, crate::modules::cortex::YIELD_KEY);
+    }
+    // (499) What a boredom tool's row makes (Theorize's science) is × its axis's modifier, as
+    // its relief is; an extra output below isn't.
+    if let Some(axis) = c.ideology.as_deref().filter(|_| !produces.is_empty()) {
+        let m = crate::modules::ideology::modifier(r, g, axis);
+        produces.values_mut().for_each(|v| *v = *v * m);
     }
     if let Some(k) = &c.scale_modifier {
         let m = modifier(r, g, k);
@@ -110,6 +117,12 @@ pub fn flows(r: &Rules, g: &GameState, c: &Command) -> (BTreeMap<String, Fx>, BT
             if add > Fx::ZERO {
                 *crate::state::slot(&mut produces, res) += add;
             }
+        }
+    }
+    // (499, Matt) Bonuses apply to what the player makes, never to what is bought.
+    if !c.buys() {
+        if let Some(v) = produces.get_mut(crate::modules::economy::SCIENCE) {
+            *v = crate::modules::economy::as_produced(r, g, crate::modules::economy::SCIENCE, *v);
         }
     }
     (costs, produces)

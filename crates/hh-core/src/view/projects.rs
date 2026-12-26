@@ -39,6 +39,8 @@ pub struct ProjectView {
     pub rates: BTreeMap<String, Fx>,
     /// The most each rate may be (per resource, per day).
     pub max_rates: BTreeMap<String, Fx>,
+    /// (499) What multiplies the most a day (War Footing, `projects::RATE_KEY`'s sources).
+    pub max_factors: Shown<Vec<super::Factor>>,
     /// What each set rate actually gets: the last day's take where the stock
     /// fell short of it, else the set rate (keys as `rates`).
     pub actual_rates: Shown<BTreeMap<String, Fx>>,
@@ -88,6 +90,7 @@ pub(super) fn projects(r: &Rules, g: &GameState, skip: bool) -> Vec<ProjectView>
             progress: projects::progress(g, p).cloned().unwrap_or_default(),
             rates: g.run.project_rates.get(&p.id).cloned().unwrap_or_default(),
             max_rates: p.costs.keys().map(|res| (res.clone(), projects::max_rate(r, g, p, res))).collect(),
+            max_factors: Shown::new(skip, "max_factors", || super::stock::key_factors(r, g, &[projects::RATE_KEY])),
             actual_rates: Shown::new(skip, "actual_rates", || {
                 g.run
                     .project_rates

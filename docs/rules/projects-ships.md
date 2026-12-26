@@ -48,7 +48,7 @@ These prices are independent of Earth's yard `cost` (production points, `configs
 Earth's.
 
 At the funding cap a class takes the longest of its costs over their caps, in days (its credits
-÷ `credits_per_day`, its largest material ÷ `other_per_day`), times `ship_price_mult`: years for
+÷ `credits_per_day`, its largest material over a third of that, `other_divisor`), times `ship_price_mult`: years for
 most, over several runs.
 
 ## Excess production
@@ -64,8 +64,7 @@ the day's clamp ([day.md](day.md), step 11), before anything is cut:
 2. That goes to open projects (`unlocked`) still owing the resource
    (`projects::fund_excess`): those with any rate set first, then the rest, each part in
    the screen's order (Global, Ships, Forever; content order within each). Each takes at
-   most what it still owes (a funded line nothing), and at most its most a day (`credits_per_day`, `energy_per_day`,
-   `other_per_day`)
+   most what it still owes (a funded line nothing), and at most its most a day (`projects::max_rate`)
    less what its set rate took today (its actual rate): the limit covers both. Never more
    than `over`, so no stock falls below `keep`, and none below its cap.
 3. A project the excess pays in full completes there.

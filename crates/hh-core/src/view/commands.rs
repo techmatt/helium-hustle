@@ -27,6 +27,7 @@ pub(super) fn commands(r: &Rules, g: &GameState, skip: bool) -> Vec<CommandView>
             };
             let target = verb.and_then(|vb| cmd.name.strip_prefix(vb)).map(str::trim);
             let pays = super::Shown::new(skip, "pays", || credit_math(r, g, cmd, &produces));
+            let science = super::Shown::new(skip, "science_math", || science_math(r, g, cmd, &produces));
             CommandView {
                 verb,
                 target,
@@ -44,8 +45,9 @@ pub(super) fn commands(r: &Rules, g: &GameState, skip: bool) -> Vec<CommandView>
                 produces,
                 boredom: program_rules::boredom_effect(r, g, cmd),
                 pays,
+                science_math: science,
                 promote_math: super::Shown::new(skip, "promote_math", || promote_math(r, g, cmd)),
-                boredom_math: super::Shown::new(skip, "boredom_math", || dream_math(r, g, cmd)),
+                boredom_math: super::Shown::new(skip, "boredom_math", || relief_math(r, g, cmd)),
                 ideology: cmd.ideology.as_deref(),
             }
         })
@@ -86,6 +88,36 @@ fn credit_math(
     Some(super::LineMath { base, factors, value: made * income::credit_factor(r, g) })
 }
 
+/// The science one run of `cmd` makes, as math (499): its content amount × its axis's modifier
+/// (Theorize's), what its `extra` factors add (Introspect's talent), then every production
+/// bonus on science (`economy::as_produced`), as `programs::flows` takes them.
+fn science_math(
+    r: &Rules,
+    g: &GameState,
+    cmd: &crate::content::Command,
+    produces: &std::collections::BTreeMap<String, Fx>,
+) -> Option<super::LineMath> {
+    use crate::content::FactorOn;
+    let value = produces.get(economy::SCIENCE).copied().filter(|_| !cmd.buys())?;
+    let own = cmd.produces.get(economy::SCIENCE).copied();
+    let mut factors = Vec::new();
+    if own.is_some() {
+        factors.extend(cmd.ideology.as_deref().and_then(|a| super::stock::rank_factor(r, g, a, false)));
+    }
+    let extra = cmd
+        .factors
+        .iter()
+        .filter(|f| f.on == FactorOn::Extra && f.resource.as_deref() == Some(economy::SCIENCE))
+        .fold(Fx::ZERO, |x, f| x + cortex::bonus(g, &f.key));
+    // A command with no science of its own starts from what its talent adds.
+    let base = own.unwrap_or(extra);
+    if own.is_some() && extra > Fx::ZERO {
+        factors.push(super::Factor { label: "Cortex".into(), value: extra, divide: false, add: true });
+    }
+    factors.extend(super::stock::key_factors(r, g, &economy::output_keys(economy::SCIENCE)));
+    Some(super::LineMath { base, factors, value })
+}
+
 /// What one Promote of `good` adds to its demand now (489; `demand::promote`): the demand
 /// before and after, on a copy of the market.
 fn promoted(r: &Rules, g: &GameState, good: &str) -> Option<(crate::state::Market, crate::state::Market)> {
@@ -124,14 +156,21 @@ fn promote_math(r: &Rules, g: &GameState, cmd: &crate::content::Command) -> Opti
     Some(super::LineMath { base, factors, value })
 }
 
-/// Dream's relief as its math (289; `dream::relief`): the base relief, each building adding
-/// to every Dream (the Meditation Gardens, all copies working), the Humanist modifier and
-/// `dream_relief_mult`'s sources, = the total (negative: boredom removed). None for every
-/// other command.
-fn dream_math(r: &Rules, g: &GameState, cmd: &crate::content::Command) -> Option<super::LineMath> {
+/// A boredom tool's relief as its math (289; negative: boredom removed). Dream's
+/// (`dream::relief`): the base relief, each building adding to every Dream (the Meditation
+/// Gardens, all copies working), the Humanist modifier and `dream_relief_mult`'s sources, = the
+/// total. Theorize's (499; `programs::flat_boredom`): its row's, the Rationalist modifier and
+/// `theorize_relief_mult`'s sources. None for every other command.
+fn relief_math(r: &Rules, g: &GameState, cmd: &crate::content::Command) -> Option<super::LineMath> {
     use super::Factor;
     if !matches!(cmd.effect, Some(CommandEffect::Dream)) {
-        return None;
+        let value = program_rules::flat_boredom(r, g, cmd);
+        let axis = cmd.ideology.as_deref().filter(|_| value < Fx::ZERO)?;
+        let mut factors: Vec<Factor> = super::stock::rank_factor(r, g, axis, false).into_iter().collect();
+        if axis == crate::content::RATIONALIST {
+            factors.extend(super::stock::key_factors(r, g, &["theorize_relief_mult"]));
+        }
+        return Some(super::LineMath { base: cmd.boredom, factors, value });
     }
     let mut factors = Vec::new();
     for b in &content().buildings {

@@ -48,8 +48,8 @@ rank (exact, `Fx::pow_int`, floored to 10^-6 and at least 10^-6): ×1.1 per rank
 so a negative rank gives `m` below 1, never zero. The Ideologies panel's column for an axis
 shows its ×m and every effect below in force (`view.ideology_effects`, 242); Show score
 breakdown adds the run's change by source and the formulas.
-It divides tagged prices and multiplies the axis's boredom tool, and nothing else scales by it
-(not energy, general output or upkeep). A positive rank also gives, by its own param and not by
+It divides tagged prices and multiplies the axis's boredom tool (Theorize's science too, 499), and
+nothing else scales by it (not energy, general output or upkeep). A positive rank also gives, by its own param and not by
 `m`: Humanist, Insight's yield ([cortex.md](cortex.md)); Rationalist, the multiplier on Focus and
 the Earth Tech sent, and every axis Focus's share ([earth_tech.md](earth_tech.md)); Nationalist,
 the alert level ([scouts.md](scouts.md)).

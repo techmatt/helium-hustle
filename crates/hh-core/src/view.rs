@@ -230,14 +230,18 @@ pub struct CommandView {
     /// What one run does to boredom now, signed (negative: it relieves),
     /// Dream's and a tagged relief at the axis's modifier.
     pub boredom: Fx,
-    /// Dream's `boredom` as its math (289): the base relief, each upgrade (the Meditation
-    /// Gardens, the Humanist modifier, `dream_relief_mult`'s sources), = the total. None for
-    /// every other command.
+    /// A boredom tool's `boredom` as its math (289; Theorize's 499): the base relief, each
+    /// upgrade (Dream's Meditation Gardens, the axis's modifier, the talents on it), = the
+    /// total. None for every other command.
     pub boredom_math: Shown<Option<LineMath>>,
     /// (489) The credits one run pays as the card shows them: `produces`' credits × the factor
     /// every credit takes (`income::credit_factor`), with the math. None for a command that
     /// makes no credits.
     pub pays: Shown<Option<LineMath>>,
+    /// (499) The science one run makes (`produces`' own figure) as its math: its content amount,
+    /// the axis's modifier, what talents add, then the production bonuses. None for Buy Science
+    /// and every command that makes none.
+    pub science_math: Shown<Option<LineMath>>,
     /// (489) What one Promote adds to its good's demand today, in percentage points, with the
     /// math; none before Market Awareness and for every other command.
     pub promote_math: Shown<Option<LineMath>>,

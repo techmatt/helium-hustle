@@ -124,11 +124,11 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
   - One grammar: every drawn line opens a talent and every line that does is drawn;
     picks are split sockets; no scrolling.
   - *(defaults, 266)* "Gathering" is buildings' output of Regolith, Ice and
-    Helium-3 (449; the talent over all six basic goods went in 455); "Science gain" is Research Lab output's
-    multiplier (projects' daily science too, 486). A contribution talent divides the project's cost in that resource. Introspect's
+    Helium-3 (449; the talent over all six basic goods went in 455); "Science gain" is on all science
+    made ([projects.md](projects.md), *Made, never bought*). A contribution talent divides the project's cost in that resource. Introspect's
     +25% is the Insight yield multiplier; a command's extra output (Deep Sleep's Insight,
     Introspect's Science) is added after it. Ideology decaying slower across a retirement cuts
-    the daily loss. Epiphany boosts buildings' production (every resource but Energy and
+    the daily loss. Epiphany boosts production (every resource but Energy and
     Credits) in each run once the career has retired, decaying smoothly by the run's days
     (×0.75 a year). Head start is a start-of-run grant. Lean grid's cut is the Data
     Center's price only.

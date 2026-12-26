@@ -19,6 +19,7 @@ use crate::state::GameState;
 /// - `cap`: a boredom tool building's boredom cap × `value` (= m = `step ^ rank`).
 /// - `relief`: a boredom tool command's relief, or a building's daily cut (the Dome, 361),
 ///   × `value` (= m = `step ^ rank`).
+/// - `output`: what a boredom tool command makes (Theorize's science, 499) × `value` (= m).
 /// - `passive`: an axis's milestone passive (283), on while its rank is at least `rank`
 ///   (`passive_rank`): `subject` × `value`.
 /// - `insight`: Insight yield × `value` = 1 + `step` × `rank` (positive Humanist ranks).
@@ -107,6 +108,10 @@ pub(super) fn effects(r: &Rules, g: &GameState) -> Vec<IdeologyEffect> {
                 let dream = matches!(cmd.effect, Some(CommandEffect::Dream));
                 if dream || programs::flat_boredom(r, g, cmd) < Fx::ZERO {
                     v.push(row(Some(a), "relief", Some(&cmd.name), m, rank, p.rank_multiplier));
+                }
+                // 499: what its row makes too (interpreter.rs `flows`).
+                if !cmd.produces.is_empty() {
+                    v.push(row(Some(a), "output", Some(&cmd.name), m, rank, p.rank_multiplier));
                 }
             }
         }

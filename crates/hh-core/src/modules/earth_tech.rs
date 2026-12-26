@@ -760,7 +760,7 @@ pub fn scout_science(r: &Rules, g: &mut GameState) {
     let per = effects().scout_science.iter().filter(|(id, _)| reached(g, id)).fold(Fx::ZERO, |s, (_, v)| s + *v);
     let alive = g.saga.timeline.as_ref().map_or(0, |t| t.swarm.scouts.len());
     if per > Fx::ZERO && alive > 0 {
-        let v = per.mul_int(alive as i64);
+        let v = super::economy::as_produced(r, g, super::economy::SCIENCE, per.mul_int(alive as i64));
         super::income::produce(r, g, SCOUT_STUDY, super::economy::SCIENCE, v);
     }
 }

@@ -117,6 +117,11 @@ function HoldButton({ disabled, step, children }: { disabled: boolean; step: (n:
   );
 }
 
+/** The Max button's hover: the most a day the project takes of a cost, and what raises it (499). */
+function maxHow(p: ProjectView, max: string): string {
+  return [`Maximum project funding: ${num(max)}/day`, ...p.max_factors.map((f) => `+${num((Number(f.value) - 1) * 100)}%: ${f.label}`)].join('\n');
+}
+
 /** A project's card. A Ships-group one is `compact` on every surface (299): the class, its
  * ship's picture (480), its role, how many built this timeline and the funding rows, with no
  * effect lines. `readOnly` (401, a program row's hover card; 423, an Ideologies milestone's): no funding
@@ -281,7 +286,7 @@ export function Project({ v, p, fresh, readOnly = false, noRanks = false }: { v:
                   <HoldButton disabled={Number(rate) >= Number(max)} step={(n) => step(res, n)}>
                     +
                   </HoldButton>
-                  <button type="button" class="tiny" {...tip(`Fund at the most (${num(max)}/day)`)} onClick={() => step(res, Number(max))}>
+                  <button type="button" class="tiny" {...tip(maxHow(p, max))} onClick={() => step(res, Number(max))}>
                     Max
                   </button>
                 </>

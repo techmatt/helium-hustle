@@ -22,10 +22,11 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   (placeholder science bonus, and since 325 Earth's Alert level rising a day,
   [scouts.md](scouts.md), *Alert level*); what it revealed (the swarm,
   the calendar, what 1.7 opened) stays for the career, and completing it again replays no
-  story. *Default (084):* the science bonus multiplies Research Lab output (and, 486, projects' daily science), not Buy Science. *Defaults (046):* a
+  story. Its science bonus multiplies all the science made (499, *Made, never bought* below). *Defaults (046):* a
   repeatable row keeps its rates across completions (but a `fund ... up to N` line's, Matt, 466). **Funding cap (Matt, 2026-11-26):** a
   project takes at most a set amount of credits a day and of each other resource (global
-  params, `projects` in `configs/baseline.json`, raisable by later unlocks), so a run's
+  params, `projects` in `configs/baseline.json`; Matt, Dec 26, 499: another resource's is a third of the
+  credits', and War Footing's +50% raises both), so a run's
   stockpile can't be dumped in on the last day; a row may still carry a deliberate minimum
   (`min_days`; none does since 177, when the Telescope's was dropped).
 - **A funded cost line (Matt, Dec 19; 409).** A cost line paid in full shows a plain green
@@ -37,8 +38,7 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   except act-ending capstones such as the Deep Space Telescope, which may take four or five.
   *Matt, 2026-12-08 (300):* energy doesn't count toward the three.
 - **Power as a price (Matt, 2026-12-08; 300).** Making more power than you use is worth
-  something to projects. A project may take up to 50 energy a day (`energy_per_day`, beside
-  `other_per_day`; the credit and other limits unchanged), and energy works like any other
+  something to projects. A project may take up to 50 energy a day (`energy_per_day`; the credit and other limits unchanged), and energy works like any other
   project resource: set rates, `fund <project> max`, and excess sending (the 50 a day covers
   set rates and excess together). Over-cap energy goes to projects first; the Power Export
   Treaty sells what is left (299's default, agreed). He gave the Power Export Treaty an energy
@@ -76,6 +76,12 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   (`produce_per_day`: [rules/projects-rewards.md](../rules/projects-rewards.md)). *Default (486):* it covers
   resources the base makes; projects' Earth Tech and Earth-research grants keep their own rules,
   and a flat addition to one building's rate stays that building's.
+- **Made, never bought (Matt, Dec 26; 499; standing).** A production or output bonus applies to
+  everything the player **makes**; a **Buy** command gives exactly its amount, whatever the bonuses.
+  So every "Science gain" bonus is on all the science made, from Research Labs, projects, Theorize,
+  Introspect's talent and the Cortex's daily science, and never on Buy Science. Buy Power's own
+  scaling and its talent are its own terms and stay. *Defaults (499):* Scout Study's science is made
+  too; Epiphany, on all production, follows the same rule on science.
 - **Bonus stacking (2026-11-21).** Bonuses from one source add; separate
   sources multiply. Exponential stacking only for a few named exceptions (Paradigms, late
   techs, the catastrophic-success tech); repeatable projects are rare exceptions.

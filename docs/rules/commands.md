@@ -15,7 +15,11 @@ The module's params, `overclock_base_cap` among them, are in [programs.md](progr
    and its `produces`; a `scale_modifier` multiplies both (Buy Power uses `buy_power_mult`,
    which includes the career's bonus; [career.md](career.md)); a completed project's
    `command_costs` adds to them (283: the AI Consciousness Act's circuits on Introspect). An `insight` product (Introspect)
-   is also × `insight_yield_mult`, its costs not ([cortex.md](cortex.md)). A `credits`
+   is also × `insight_yield_mult`, its costs not ([cortex.md](cortex.md)). What a command with
+   an `ideology` makes by its row (Theorize's science) is × that axis's `m` (499), an extra
+   output not. **Science a command makes takes every production bonus on science** (499;
+   `economy::as_produced`), a talent's extra included; **a Buy command gives exactly its amount**
+   (`Command::buys`; Buy Power's scaling and talent are its own). A `credits`
    product pays the same however much the run has sold (Matt, 488); the credit factor every
    credit takes comes after the command's modifiers (`income::credit_factor`).
 3. **Full cost or nothing** (no partial purchases): unless every cost is held in full, it
@@ -41,7 +45,7 @@ The module's params, `overclock_base_cap` among them, are in [programs.md](progr
 7. The command is marked used in the career (it stays visible in later runs), and its effect
    applies: Load Pads (shipments.md), Launch Pads (shipments.md), Dream (dream.md), Promote
    (demand.md; it counts in the run's `promotes`), Fund (ideology.md), Overclock (below).
-   A command's `ideology` (its boredom tool's axis) scales its relief only: running it moves
+   A command's `ideology` (its boredom tool's axis) scales its relief and what its row makes: running it moves
    no ideology score (Matt, 242; ideology.md).
 
 **Only as program lines.** No action runs a command directly: a Commands card's Add to
@@ -88,8 +92,8 @@ little energy for 1 science, the only science before a Research Lab) opens with 
 First Light's completion, and Launch Pads with 1.4 Full Load's (`quest_completed`); before
 then pads launch by hand ([shipments.md](shipments.md)). Run Simulations (3 energy and 1 ice
 for 6 credits, no boredom) needs research Liquid Cooling. Theorize (Rationalist's boredom
-tool: mostly science, energy for science with a small boredom cut × m; Matt, 361) needs research Thought Experiments ([research.md](research.md)); it has no page of its own:
-its relief is step 6 above, its modifier [ideology.md](ideology.md), its place among
+tool: science and a boredom cut for energy, both × m; Matt, 361, 499) needs research Thought Experiments ([research.md](research.md)); it has no page of its own:
+its science is step 2 above, its relief step 6, its modifier [ideology.md](ideology.md), its place among
 boredom's sources [boredom.md](boredom.md), *Other sources*. The Buy commands for goods cost 1 energy and credits
 ([costs.md](costs.md), *Commands*).
 

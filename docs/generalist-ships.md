@@ -19,7 +19,7 @@ rules (docs/rulings/sim.md); each knob in one line: [rulings/sim-knobs.md](rulin
 - **Skilled's order in Act 2** (484; not with `simple_ships`): the class of most strength for its
   price within `ship_reach` leads, and while credits pile up the timeline's own projects (the
   Telescope's rebuild and the rank-5 one too) and the next classes are funded beside it, as each
-  takes at most 30 credits a day ([generalist-growth.md](generalist-growth.md)). The rules below
+  takes at most its funding cap a day ([generalist-growth.md](generalist-growth.md)). The rules below
   choose those next classes, and are the whole rule for medium and casual.
 - **Ships** (299): once the Ships group is open and the table's project is not, an open
   repeatable class is funded (319, `view::ship_project`: of the classes within `ship_band`

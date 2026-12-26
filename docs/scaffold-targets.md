@@ -17,7 +17,7 @@ updates.
   a building everyone gets a few of, and scale badly without Nationalist help.
 - (Matt, 361; wins over any measure) Boredom is never solved. Each tool has its own main
   cost: Domes credits and land, Dream energy and Helium-3, the Rationalist's science
-  (Theorize mostly a science command with a small cut; the Abstract Theorems the lever).
+  (Theorize makes science and cuts boredom, both × its rank; the Abstract Theorems the lever).
   Act 2's longest possible run, every Act 2 tool strong and the tiers Act 2 affords, is
   around **30 years**; every tier (D to S) not near 100 years, which is Act 3+'s (#13560).
   The table reading this: `experiments/results/361_boredom_tools_redesign/`. 367 put it

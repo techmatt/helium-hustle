@@ -114,7 +114,7 @@ fn excess_production_at_a_cap_funds_an_open_project_and_the_stock_stays_at_its_c
     let v = r.view(&g);
     let pv = v.projects.iter().find(|p| p.id == "ship_picket").unwrap();
     assert_eq!(pv.excess_rates.get("propellant").copied(), Some(f("5")), "the card shows it");
-    // The daily limit covers the set rate and the excess together: a rate of 8 (of 10) leaves
+    // The daily limit covers the set rate and the excess together: a rate 2 under it leaves
     // room for 2.
     let most = projects::max_rate(&r, &g, picket, "propellant");
     let rate = most - f("2");
@@ -139,7 +139,7 @@ fn excess_production_at_a_cap_funds_an_open_project_and_the_stock_stays_at_its_c
         &Action::SetProjectRate { project: "ship_cutter".into(), resource: "credits".into(), rate: f("1") },
     )
     .unwrap();
-    day(&mut g, "12");
+    day(&mut g, "15.333333");
     assert_eq!(cutter_paid(&g), f("3") + most, "the funded Cutter first, up to its most a day");
     assert_eq!(paid(&g), f("9"), "then the Picket from the top: what is left");
     // Off: the cap cuts it, as before.
@@ -244,7 +244,7 @@ fn a_full_cost_line_draws_nothing_keeps_its_rate_and_the_next_ship_fills_at_it()
     let set = g.run.project_rates[&picket.id].clone();
     let pv = |g: &GameState| r.view(g).projects.into_iter().find(|p| p.id == "ship_picket").unwrap();
     assert_eq!(*pv(&g).funded, vec!["propellant"], "only the full line shows Funded");
-    assert_eq!(*pv(&g).days_to_done, Some(4), "100 credits at 30 a day; the full line counts no rate");
+    assert_eq!(*pv(&g).days_to_done, Some(3), "100 credits at 40 a day; the full line counts no rate");
     g.run.resources.insert("credits".into(), f("100000"));
     // Excess propellant skips the full line: it goes on to the Cutter.
     let cap = economy::cap(&r, &g, "propellant").unwrap();
@@ -257,9 +257,9 @@ fn a_full_cost_line_draws_nothing_keeps_its_rate_and_the_next_ship_fills_at_it()
     assert_eq!(projects::excess_rate(&g, cutter, "propellant"), f("5"));
     r.advance(&mut g, 1);
     assert_eq!(paid(&g, "propellant"), pr, "a full line draws nothing");
-    assert_eq!(paid(&g, "credits"), cr - f("70"));
+    assert_eq!(paid(&g, "credits"), cr - f("60"));
     assert_eq!(g.run.project_rates[&picket.id], set, "its rate is kept");
-    r.advance(&mut g, 3);
+    r.advance(&mut g, 2);
     assert_eq!(projects::completions(&g, picket), 1);
     assert!(pv(&g).funded.is_empty(), "the next ship's lines start empty");
     // The next ship fills at the kept rates, nobody re-funding it.

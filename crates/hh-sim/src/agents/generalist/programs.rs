@@ -335,9 +335,9 @@ impl Generalist {
         // (The line's steps crowd the earner's while it runs; capping it at 20 read worse,
         // 272: Earth Tech's rows pay more than the credits lost.)
         // (`idle_ships`, 330: not while a Ships-group class is open. The credits stay on hand,
-        // feeding the ship's capped 30 a day between looks and the next run's growth. Sending
+        // feeding the ship's capped credits a day between looks and the next run's growth. Sending
         // only past a funded ship's cap, the diff review's reading, never held any: a funded
-        // ship sits at its cap whenever a look's excess tops a gap's 30 a day, and 330's
+        // ship sits at its cap whenever a look's excess tops a gap's cap a day, and 330's
         // fresh read then played as main to the byte.)
         // (`ship_day`, 340: late in a run the sends resume past the reserve, which holds the
         // ship's cap for the gap and more.)
@@ -378,7 +378,8 @@ impl Generalist {
             // (498: made by the science command while it is open; bought too only once credits pile up.)
             if res == "science" && self.by_return(v) {
                 if let Some(make) = science_command(v) {
-                    lines.push(Entry::command(make, days(room.ceil_int()).min(THEORIZE_DAYS)));
+                    let runs = (room / science_made(v, make)).ceil_int();
+                    lines.push(Entry::command(make, days(runs).min(THEORIZE_DAYS)));
                     if !self.rich(v) {
                         continue;
                     }

@@ -201,6 +201,7 @@ fn skip_shown(v: &mut crate::view::View) {
     }
     for c in &mut v.commands {
         c.pays = Shown::Skipped("pays");
+        c.science_math = Shown::Skipped("science_math");
         c.promote_math = Shown::Skipped("promote_math");
         // Fund's and Promote's figures stay their placeholders in the sim players' view.
         let text = &content().command(c.id).unwrap().description;
@@ -244,6 +245,7 @@ fn skip_shown(v: &mut crate::view::View) {
         p.unlock_text = Shown::Skipped("unlock_text");
         p.fund_text = Shown::Skipped("fund_text");
         p.effects = Shown::Skipped("effects");
+        p.max_factors = Shown::Skipped("max_factors");
         p.actual_rates = Shown::Skipped("actual_rates");
         p.excess_rates = Shown::Skipped("excess_rates");
         p.days_to_done = Shown::Skipped("days_to_done");

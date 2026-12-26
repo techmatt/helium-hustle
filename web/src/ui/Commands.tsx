@@ -135,9 +135,10 @@ function BuildCard({ v, program }: { v: View; program: number }) {
   );
 }
 
-/** Dream's relief as its math for the hover (289): every upgrade in, each source named (the
- * Gardens, the Humanist rank, research and talents); none for another command or unmodified. */
-function dreamHow(c: CommandView): string | undefined {
+/** A boredom tool's relief as its math for the hover (289; Theorize's 499): every upgrade in, each
+ * source named (Dream's Gardens, the axis's rank, research and talents); none for another command
+ * or unmodified. */
+function reliefHow(c: CommandView): string | undefined {
   return c.boredom_math ? mathText(c.boredom_math, (x) => boredomText(x)) : undefined;
 }
 
@@ -183,14 +184,16 @@ function times(a: Amounts, n: number): Amounts {
  * gain, then the boredom line. */
 function FlowBlock({ v, c, n }: { v: View; c: CommandView; n: number }) {
   const boredom = Number(c.boredom) * n;
-  const how = n === 1 ? dreamHow(c) : undefined;
+  const how = n === 1 ? reliefHow(c) : undefined;
   // 489: credits as they are really paid, with every bonus on them.
   const made = c.pays ? { ...c.produces, credits: c.pays.value } : c.produces;
-  const math = n === 1 && c.pays ? { credits: c.pays } : undefined;
+  const math = n === 1 ? { ...(c.pays && { credits: c.pays }), ...(c.science_math && { science: c.science_math }) } : undefined;
+  // 499: a boredom tool's own Science (Theorize's) is scaled by its axis, as its relief is.
+  const axes = c.ideology && c.science_math ? { science: c.ideology } : undefined;
   return (
     <>
       <FlowLines v={v} amounts={times(c.costs, n)} sign={-1} suffix="" />
-      <FlowLines v={v} amounts={times(made, n)} sign={1} suffix="" math={math} />
+      <FlowLines v={v} amounts={times(made, n)} sign={1} suffix="" math={math} axes={axes} />
       {/* Signed: a reducer (Dream, Theorize) reads "−2 Boredom", good news, with the icon of
           the axis that scales it. */}
       {boredomText(boredom) && (

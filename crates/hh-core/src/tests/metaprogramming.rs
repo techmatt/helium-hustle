@@ -205,13 +205,13 @@ fn fringe_row_4_gives_theorize_insight_as_soon_as_it_is_reached() {
     assert_eq!(row(&g), ("Theorize gives Insight".to_string(), true));
     assert_eq!(insight(&g), Some(f("0.05")));
     // 361 (Matt, #13556): Theorize makes science now, and still the row's Insight beside it.
-    assert_eq!(programs::flows(&r, &g, theorize).1.get("science").copied(), Some(f("1")));
+    assert_eq!(programs::flows(&r, &g, theorize).1.get("science").copied(), Some(f("0.5")));
     g.run.research.insert("thought_experiments".into());
     g.run.resources.insert("energy".into(), f("10"));
     g.run.resources.insert("science".into(), crate::fx::Fx::ZERO);
     let had = g.amount("insight");
     programs::execute(&r, &mut g, theorize, "program:0", "program:0:0", None);
-    assert_eq!((g.amount("science"), g.amount("insight") - had), (f("1"), f("0.05")));
+    assert_eq!((g.amount("science"), g.amount("insight") - had), (f("0.5"), f("0.05")));
 }
 
 /// 452's done-when path: `if` right after buying Conditional Logic in Act 1; `load` and

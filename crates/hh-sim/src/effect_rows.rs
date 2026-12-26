@@ -192,6 +192,12 @@ fn bases(key: &str) -> (Vec<Base>, Vec<String>) {
         }
     }
     for x in &c.commands {
+        // 499: science a command makes (never a Buy's) takes the keys a lab's does (`as_produced`).
+        let made = !x.buys() && hh_core::modules::economy::output_keys("science").contains(&key);
+        if let Some(a) = x.produces.get("science").filter(|_| made) {
+            readers.push(format!("commands:{}.produces", x.id));
+            v.push(Base { what: format!("{} {}", x.name, res("science")), value: *a, unit: "yield" });
+        }
         for f in x.factors.iter().filter(|f| f.key == key) {
             readers.push(format!("commands:{}.factors", x.id));
             let of = |m: &BTreeMap<String, Fx>| f.resource.as_ref().and_then(|r| m.get(r)).copied().unwrap_or(Fx::ZERO);

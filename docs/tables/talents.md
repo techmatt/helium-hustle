@@ -70,7 +70,7 @@ Every talent costs 1 point a rank, and has 1 rank unless its row says more. A bl
 
 | Tier | Name | Effect | Opened by any one of |
 |---|---|---|---|
-| 1 | War Footing | Projects can take twice as much of every resource a day | the core |
+| 1 | War Footing | Projects can be funded up to 50% faster | the core |
 | 1 |  | Nationalist ideology gain +20% | the core |
 | 2 |  | Titanium output +25% | War Footing or "Nationalist ideology gain +20%" or "Alert level grows 10% faster" or "Proving Grounds make 0.5 more Earth Tech a day" |
 | 2 |  | Speculator waves are 30% smaller | "Nationalist ideology gain +20%" or "Proving Grounds make 0.5 more Earth Tech a day" |

@@ -22,7 +22,7 @@ and a run for commands (a line runs once per processor each day it is lit: [prog
 | `fabricator` | credits 100, ice 10, titanium 20 | 1.5 | 2 | circuits 0.5 | energy 5, regolith 1 |
 | `electrolysis` | credits 50, ice 16 | 1.5 | 1 | propellant 1 | energy 3, ice 2 |
 | `launch_pad` | credits 150, titanium 20 | 1.5 | 4 | - | energy 4 |
-| `research_lab` | circuits 5, credits 120 | 1.5 | 2 | science 1 | circuits 0.2, energy 3 |
+| `research_lab` | circuits 5, credits 250 | 1.5 | 2 | science 1 | circuits 0.2, energy 3 |
 | `battery` | credits 60, titanium 6 | 1.5 | 1 | - | - |
 | `storage_depot` | credits 60, regolith 30 | 1.5 | 3 | - | - |
 | `arbitrage_engine` | circuits 6, credits 120, titanium 16 | 1.25 | 1 | - | energy 2 |
@@ -57,7 +57,7 @@ and a run for commands (a line runs once per processor each day it is lit: [prog
 | `load_pads` | energy 2 | - | 0 |
 | `launch_pads` | - | - | 0 |
 | `dream` | energy 5, he3 0.25 | - | 0 |
-| `theorize` | energy 2 | science 1 | -0.1 |
+| `theorize` | energy 2 | science 0.5 | -0.2 |
 | `overclock_mining` | energy 6, science 1 | - | 0 |
 | `overclock_factories` | energy 6, science 1 | - | 0 |
 | `promote_he3` | credits 3, energy 2 | - | 0 |
@@ -81,13 +81,13 @@ and a run for commands (a line runs once per processor each day it is lit: [prog
 | `accelerated_scheduling` | 2000 | - |
 | `proving_grounds_charter` | 250 | - |
 | `modular_construction` | 1000 | - |
-| `recreation_dome_blueprints` | 800 | - |
+| `recreation_dome_blueprints` | 1500 | - |
 | `regolith_processing` | 100 | - |
 | `panel_efficiency` | 150 | - |
 | `liquid_cooling` | 200 | - |
 | `propellant_synthesis` | 75 | - |
-| `dream_protocols` | 800 | - |
-| `thought_experiments` | 800 | - |
+| `dream_protocols` | 1500 | - |
+| `thought_experiments` | 1500 | - |
 | `precision_lithography` | 1500 | - |
 | `grid_recalibration` | 2500 | - |
 | `rich_fuel_mix` | 3500 | - |

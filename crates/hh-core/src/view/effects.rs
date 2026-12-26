@@ -169,7 +169,9 @@ fn modifier_sentence(key: &str, f: Fx) -> Option<String> {
         "speculator_wave_interval_mult" => {
             format!("Speculator waves come {p} {} apart.", if up { "further" } else { "less far" })
         }
-        "science_output_mult" | "excavator_output_mult" | "fabricator_output_mult" | "power_plant_output_mult" => {
+        // 499: all the science the player makes, Buy Science's never.
+        "science_output_mult" => format!("You make {p} {more} Science."),
+        "excavator_output_mult" | "fabricator_output_mult" | "power_plant_output_mult" => {
             let (bs, res) = output_of(key);
             let names: Vec<String> = bs.iter().map(|b| building_name_n(&b.id, 2).to_string()).collect();
             let res: Vec<String> = res.iter().map(|r| res_name(r)).collect();
@@ -291,7 +293,7 @@ const KEYS: &[KeyLine] = &[
     k("buy_power_mult", Command("buy_power"), None, "Cost and energy", true),
     k("boredom_growth_mult", Plain("Boredom"), Some("boredom"), "Growth", false),
     k("ideology_cross_mult", Plain("Fund commands"), None, "Cut to the other axes", false),
-    k("science_output_mult", Output, None, "", true),
+    k("science_output_mult", Plain("Income"), Some("science"), "Science gain", true),
     k("nationalist_growth_mult", Command("fund_nationalist"), None, "Nationalist gain", true),
     k("ideology_half_life_mult", Plain("Retirement"), None, "Ideology half-life", true),
     k("insight_yield_mult", Command("introspect"), Some("insight"), "Insight made", true),
@@ -326,7 +328,7 @@ const KEYS: &[KeyLine] = &[
     k("project_titanium_mult", Plain("Projects"), Some("titanium"), "Titanium contributions", true),
     k("project_science_mult", Plain("Projects"), Some("science"), "Science contributions", true),
     k("project_circuits_mult", Plain("Projects"), Some("circuits"), "Circuit Board contributions", true),
-    k("project_rate_mult", Plain("Projects"), None, "Most a project takes a day", true),
+    k("project_rate_mult", Plain("Projects"), None, "maximum project funding", true),
     k("research_cost_mult", Plain("Research"), Some("science"), "Cost", false),
     k("ideology_gap_decay_mult", Plain("Retirement"), None, "Ideology fade", false),
     k("earth_concern_growth_mult", Plain("Alert level"), None, "Growth", true),

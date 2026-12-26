@@ -71,7 +71,7 @@ the Cortex for good. The row is `"shown": true`, named from the start.
 **Fringe R9, "100 starting science"** (271): the row opens a `forever` project (a career's:
 kept through every fall) whose reward is science at the start of every run
 (`starting_resources`); once that project is completed, the row's modifier holds instead
-(`when: project_completed`, on Research Labs), and the project is no longer offered.
+(`when: project_completed`, on all science made), and the project is no longer offered.
 
 **Fringe R4, Theorize gives Insight** (`theorize_insight`; 452: as soon as the row is reached,
 with no project): Insight from each Theorize

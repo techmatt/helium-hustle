@@ -37,7 +37,7 @@ Every positive rank, on any axis, also adds 0.25% to Focus's share. A negative r
 - **Per rank:** Tagged buildings and research cost ÷1.1 a rank (never land); The boredom tool works ×1.1 a rank; Focus and the Earth Tech you send are 2.5% stronger per positive rank.
 - **Tagged buildings:** Fabricator, Research Lab.
 - **Tagged research:** Class D Theorems, Class C Theorems, Class B Theorems, Class A Theorems, Class S Theorems.
-- **Boredom tool:** Theorize: relieves 0.1 boredom each time it runs, ×1.1 a rank; costs 2 Energy, makes 1 Science.
+- **Boredom tool:** Theorize: relieves 0.2 boredom each time it runs, ×1.1 a rank; costs 2 Energy, makes 0.5 Science.
 
 | Rank | Kind | Milestone |
 |---|---|---|

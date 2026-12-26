@@ -2746,9 +2746,9 @@ Earth's scientists make 3 more Earth Tech a day
 
 Fringe gain +10%
 
-### `cortex_effects:vigilance-footing.text` 53eab534
+### `cortex_effects:vigilance-footing.text` 8ef6e02d
 
-Projects can take twice as much of every resource a day
+Projects can be funded up to 50% faster
 
 ### `cortex_effects:vigilance-nationalist.text` e9a8df68
 
@@ -3126,6 +3126,10 @@ Your {building} raise your boredom cap {m}.
 
 {command} eases {m} as much boredom.
 
+### `panels:ideologies.effect_output.text` 7a2f9700
+
+{command} makes {m} Science.
+
 ### `panels:retirement.intro.text` 4423d81f
 
 Retire to start a new run, which resets most of your research and buildings.
@@ -3346,9 +3350,9 @@ Your labs and more advanced buildings need circuit boards. Earth's buyers want t
 
 Every launch from a pad burns propellant. You can also ship it to Earth.
 
-### `panels:resource_help.science.text` 0619f68f
+### `panels:resource_help.science.text` 91be0860
 
-Your Research Labs produce science, and you spend it on research.
+Your Research Labs produce science, and you spend it on research. A bonus to your science gain applies to all the science you make, but never to science you buy.
 
 ### `panels:resource_help.earth_tech_points.text` 72b6b230
 

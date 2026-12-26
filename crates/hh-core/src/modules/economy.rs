@@ -346,8 +346,9 @@ fn resource_factor_in(m: &mut Memo, resource: &str) -> Fx {
     res.output_modifiers.iter().fold(atlas, |f, k| f * m.get(k))
 }
 
-/// `amount` of `resource` made in a day by something other than a building (a completed
-/// project's `produce_per_day`), times every multiplier a building making it takes: that
+/// `amount` of `resource` made by something other than a building (a completed project's
+/// `produce_per_day`; 499, Matt: science made by a command, a talent or Scout Study, never what
+/// a Buy command buys), times every multiplier a building making it takes: that
 /// building's output factor (its modifiers and overclocks) and the resource's own. Every
 /// building making such a resource has the same ones (`content/check.rs`); flat additions to a
 /// building's rate and `building_scale`s are that building's alone.
@@ -356,6 +357,15 @@ pub fn as_produced(r: &Rules, g: &GameState, resource: &str, amount: Fx) -> Fx {
     let maker = content().buildings.iter().find(|b| b.produces.contains_key(resource));
     let f = maker.map_or(Fx::ONE, |b| output_factor_in(&mut m, b));
     amount * f * resource_factor_in(&mut m, resource)
+}
+
+/// The modifier keys [`as_produced`] takes on `resource`, in its order: the maker's
+/// `output_modifiers`, then the resource's own (for a view's math).
+pub fn output_keys(resource: &str) -> Vec<&'static str> {
+    let c = content();
+    let maker = c.buildings.iter().find(|b| b.produces.contains_key(resource));
+    let own = c.resource(resource).map(|x| &x.output_modifiers);
+    maker.map(|b| &b.output_modifiers).into_iter().chain(own).flatten().map(String::as_str).collect()
 }
 
 /// The multiplier on building upkeep of `resource`: `building_upkeep_mult`, and for Energy
