@@ -357,6 +357,7 @@ const PLAYER_SOURCES: &[&str] = &[
     include_str!("agents/generalist/knobs.rs"),
     include_str!("agents/generalist/pick.rs"),
     include_str!("agents/generalist/programs.rs"),
+    include_str!("agents/generalist/research.rs"),
     include_str!("agents/generalist/ships.rs"),
     include_str!("agents/generalist/view.rs"),
     include_str!("agents/mod.rs"),

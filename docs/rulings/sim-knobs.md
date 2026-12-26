@@ -29,7 +29,7 @@ generalist's `KNOBS` list: a new knob gets its line here.
 - `simple_talents` (449; casual's and medium's): the simple talent order (`generalist/cases.rs`, `Case::Cortex`) in place of skilled's, which takes War Footing second.
 - `steer` (484, on; casual and the simple player `steer=0`): each empty pad takes the good that pays most for the days it waits on it; off, every pad carries the loading order's first (Helium-3).
 - `pads` (484, off; the simple player's `pads=2`): under `grow`, no more than this many Launch Pads, no Mass Driver and no maker of more than they carry.
-- Casual also plays `engines=0` and `promote=0` (below), the simple player `engines=0`.
+- Casual also plays `engines=0` and `promote=0` (below), the simple player `engines=0` and `cheap=100` (498).
 
 **Programs** (433; the main program's other lines: [../generalist-programs.md](../generalist-programs.md), *Programs*)
 
@@ -42,7 +42,7 @@ generalist's `KNOBS` list: a new knob gets its line here.
 - `patience`: days of income it counts on when deciding a rank's processors are still within reach.
 - `stale_days`: retires once nothing has moved (buildings, research, projects, scores, science, Earth Tech sent) for this many days.
 - `cap_at` (365): boredom at this percent of its cap or past buys a building that raises the cap (the Dome).
-- `pg_run` (332; 0 since 484): up to this many Proving Grounds in every Act 2 run. Off, one is built only when the quest asks.
+- `pg_run` (332; 0 since 484): up to this many Proving Grounds in every Act 2 run. Off, one is built only when the quest asks; more than that needs `by_return=0`, which buys their Charter.
 - `shipper` (335, on): in Act 2 the export line (a pad, then its good's maker) right after the bottleneck's maker, and pad fuel bought whenever a pad holds cargo.
 - `energy_hold` (335, on): in Act 2, while the target costs more energy than is on hand, the lines that eat energy pause.
 - `proj_payback` (358, off): in Act 2, under a project, still buys buildings paying back within this many days.
@@ -53,30 +53,40 @@ generalist's `KNOBS` list: a new knob gets its line here.
 - `fund_share`: the share of processors Fund takes under a rank, and the least share of a day's credits a rank-5 project gets (a ship class's: `ship_share`, which defaults to it).
 - `rank_force` (385, off): its axis's rank-5 project is funded beside the objective once open (Act 2, no table project), whatever its payback; it opens only on a run playing for rank 5 (`act2_rank=5`); `rank_force=-1` never funds it so (piled-up credits still pay it as one of the timeline's own projects, 484).
 - `rank_procs` (378): the processors a rank objective buys whatever they cost; past them, only within `patience`.
-- `act2_rank` (326): the rank an Act 2 run plays for on its axis while the quest asks nothing it can work on.
+- `act2_rank` (326; 0 since 498): the rank an Act 2 run plays for on its axis while the quest asks nothing it can work on.
 - `introspect_share` (326): Introspect's share of the main program's steps (0: the table's `Introspect` row decides).
+
+**Research and science in Act 2** (498; [../generalist-research.md](../generalist-research.md))
+
+- `by_return` (498, on): research is chosen by what it returns over the run's days left; 0, the table's order.
+- `return_at` (498, 50): the percent of its science's price an item must return to be bought.
+- `cheap` (498, 30): science an item may cost to be bought before any more growth.
+- `opening` (498, 20): science an item may cost to be bought before a run's first launch.
+- `returns` (498, 4): a slower purchase may pay back over the run's days left divided by this, when that is more than `payback`; 0 off.
+- `ship_goods` (498, on): the goods of a funded ship whose credits are all paid are bought.
+- `goal_goods` (498, on): once the objective project's credits are paid, a maker of its slowest good comes first.
 
 **Boredom tools**
 
 - `tool_at`: boredom, in percent of its cap, from which the axis's tool command runs.
 - `tool_procs`: the most processors the tool command takes.
-- `dream_tool` (366; on for the Humanist since 367): Dream is the tool for any axis, on enough seats to meet the day's growth, and a buyable Meditation Garden replaces the Dome.
+- `dream_tool` (366; on for the Humanist, 367, and the Rationalist, 498): Dream is the tool for any axis, on enough seats to meet the day's growth, and a buyable Meditation Garden replaces the Dome.
 - `dream_any` (370, on): Dream as another axis's tool while it pays; off, a Nationalist or Rationalist without `dream_tool` never Dreams.
 - `dream_extra` (370, off): Dream seats past those meeting the day's growth, so boredom falls.
 - `boredom_value` (378, 300): the boredom price (the run's credits a day over the day's boredom) in percent, wherever a point is priced (Dream as another axis's tool, the credit command, a Dome's cut, a Garden).
 - `dream_procs` (378, 8): in Act 2, with the boredom tool running, processors up to this many whatever they cost, so the tool's seats come on top of main's and Fund's; 0 off.
 - `both` (370, off): with `dream_tool`, the tool program also runs the axis's own tool (Theorize) beside Dream.
-- `theorems` (366; on since 367): the Abstract Theorems' tiers are Act 2's first focus research once the table's research rows are bought.
+- `theorems` (366; on since 367): with `by_return=0`, the Abstract Theorems' tiers are Act 2's first focus research once the table's rows are bought.
 - `theorem_max` (378): the dearest tier, in science, `theorems` makes the focus (its price now: Class A and S only with a high Rationalist rank, 462, 497).
 
 **Earth Tech**
 
 - `fringe` (447, 1): Fringe is ticked until this many of its rows are reached; 0 only when no other track is worth ticking.
 - `fringe_years` (447, 20): Fringe is ticked for its rows only while the next one is within this many years at half of what is directed now (Focus's pool and what is sent); 0 always. At 444's numbers it never is, so Fringe stays unticked; shorter tracks or more Focus bring it back.
-- `charter` (248; on since 272): saves science for the Proving Grounds Charter first in Act 2, once the run has launched and the `Grow` research is done (484).
-- `charter_wait` (335, on): from timeline 2 the funnel stays shut while the run's Charter shows undone.
+- `charter` (248; on since 272; since 498 with `by_return=0` alone, as the Charter is otherwise the quest's): saves science for the Proving Grounds Charter first in Act 2, once the run has launched and the `Grow` research is done (484).
+- `charter_wait` (335, on; with `by_return=0` alone): from timeline 2 the funnel stays shut while the run's Charter shows undone.
 - `et` (272, on): sets the funnel and ticks itself; `et=0` only takes the picks (`timelines --earth-tech` sets the rest).
-- `funnel_day` (331): from timeline 2, the run day past which waiting research no longer shuts the funnel.
+- `funnel_day` (331): from timeline 2, the run day past which waiting research no longer shuts the funnel, but for research that returns its price (498).
 - `industry` (330): the first timeline whose ticks go to Industry alone (0: none).
 - `fallback` (331; on since 332): past Industry's capstone, the ticks go to the table's next row (Aerospace).
 - `cells` (433, off): Electrochemistry's pick takes the Fuel Cell Array, not the table's credits.

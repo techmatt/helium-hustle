@@ -27,6 +27,12 @@ the rows and points and `made` what the player sent. Side by side over farmed ar
 year each row was reached: `python experiments/results/447_earth_x10_consequences/read.py
 BASE.jsonl ARM.jsonl ... [--years] [--by-timeline]`.
 
+**Where the science goes** (498, `timelines --json` without `--lean`): each timeline's
+`falls[].science`: what the labs, Theorize and Buy Science (`bought`) made, what went to Earth Tech and
+was paid for research, each item's runs and run days, and the full pad launches that eased boredom with
+what they took off. As Markdown tables, with where the credits went:
+`python experiments/results/498_sim_players_adapt_to_science/tables.py science,items,credits,launches FILE...`.
+
 ```sh
 $S ladder                                     # the ladder: experiments/ladder.json (times: experiments-costs.md)
 $S ladder --agents $SK --humans mixed --seeds 8 --retirements 5   # any slice of it

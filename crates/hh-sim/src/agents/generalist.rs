@@ -3,13 +3,14 @@
 //! the rules move, with no search and nothing to regenerate. The rules it plays by, at
 //! each look (one every 15 days since 433, `agents::LOOK_GAP`), in order (docs/generalist.md):
 //!
-//! 0. **Objective:** the main quest's ask ([`aim`]); in Act 2, with a free one, rank
-//!    `ACT2_RANK` on the committed axis (272: a Nationalist rank adds Earth concern a day).
+//! 0. **Objective:** the main quest's ask ([`aim`]); in Act 2, with a free one, rank `ACT2_RANK`
+//!    on the committed axis (none since 498).
 //! 1. **Hands:** the pads' shared hand (`pick_cargo`, `hand_launch`; under `grow` with
 //!    `steer`, `steer_pads` picks each empty pad's good, 484); **Earth Tech**
 //!    ([`Generalist::earth_tech`], 272): the table's picks, the tracks ticked and the funnel.
-//! 2. **Research** ([`next_research`]): cheap research first (its science worth at most
-//!    `RESEARCH_FIRST` credits), then the objective's (a rank's Fund research; the quest
+//! 2. **Research** ([`next_research`]): cheap research first (at most `RESEARCH_FIRST` science);
+//!    in Act 2 then what returns most for its price over the run's days left, nothing that returns
+//!    too little (498, `research.rs`); in Act 1 the objective's (a rank's Fund research; the quest
 //!    building's, 272), then the table's rows, then the cheapest; it saves for that one
 //!    rather than buying another. With `charter` (on by default), the Proving Grounds
 //!    Charter first once a lab is owned.
@@ -68,14 +69,14 @@
 //!    Act 2 no energy-eating line while the target's energy gathers), then
 //!    runs the best credit command (the table's earner first under a project), then the
 //!    table's Introspect once it is open (its share against the earner's days, rounded
-//!    down: 4 beside 10 at 33%). A line runs once per processor on its tab a day and its
+//!    down: 20 beside 10 at 67%). A line runs once per processor on its tab a day and its
 //!    count is days (430): unit counts and the earner's 10 runs are divided by main's
 //!    processors, rounded up (science down, so it never dips into the target's credits);
 //!    while looks come sooner than a pass ends, each look edits the
 //!    lines in place. A second runs Fund while a rank is the objective (433: for Act 2's
 //!    own rank its line is `fund <axis> up to rank K`, `rank_line`); a third
-//!    runs the boredom tool when it is a command (Theorize for the Rationalist, 245; Dream
-//!    for the Humanist, and with `dream_tool`, on for the Humanist since 367, on enough seats
+//!    runs the boredom tool when it is a command (`dream_tool`, on for the Humanist since 367
+//!    and the Rationalist since 498: Dream, on enough seats
 //!    to meet the day's growth, a buyable Meditation Garden instead of the Dome), from `tool_at`% of boredom's cap, on
 //!    up to `tool_procs` processors (one for a tool whose step relieves at least a day's
 //!    growth), never the last main or Fund seat, and not under a project. Its research
@@ -116,6 +117,7 @@ mod growth;
 mod knobs;
 mod pick;
 mod programs;
+mod research;
 mod ships;
 mod view;
 pub(crate) use boredom::daily_relief;
@@ -123,6 +125,7 @@ use boredom::*;
 use fund::*;
 use knobs::Driver;
 pub use knobs::{Generalist, KNOBS};
+use research::*;
 pub use ships::priced;
 use ships::*;
 pub use view::unit_price;
@@ -148,9 +151,10 @@ const ENERGY_VALUE: i64 = 1;
 const RANK_PROCESSORS: u32 = 3;
 /// The most load steps a program line asks for at once.
 const MAX_LOADS: i64 = 40;
-/// Research whose missing science costs at most this many credits is bought before any
-/// more growth (strategy).
-const RESEARCH_FIRST: i64 = 300;
+/// Research at most this much science dear, or short, is bought before any more growth (strategy;
+/// the `cheap` knob's default). In science since 498: as 300 credits it covered half as much once
+/// Buy Science doubled, and Advanced Blueprints (20) waited for years.
+const RESEARCH_FIRST: i64 = 30;
 /// The dearest Abstract Theorems tier `theorems` makes the focus (367), by its price now:
 /// Class A and S only once Rationalist rank and discounts bring them under this (462, 497).
 const THEOREM_MAX: i64 = 10_000; // the `theorem_max` knob's default since 378
@@ -172,10 +176,10 @@ const BUY_COVER_DAYS: i64 = 10;
 const IDLE_RESERVE: i64 = 1000; // the `idle_reserve` knob's default since 378
 const MAX_SEND: i64 = 200;
 /// The rank on the committed axis an Act 2 run plays for when the main quest asks nothing
-/// it can work on (strategy, 272: a Nationalist rank raises Earth concern a day). 3 since
-/// 327 (5 before): at its prices, Alert and wave scale, 3 and 5 tie on the first fall, both
-/// well ahead of 0, and 3 still builds ships of its own (327's write-up).
-const ACT2_RANK: i64 = 3;
+/// it can work on (strategy, 272: a Nationalist rank raises Earth concern a day). None since 498:
+/// at 497's prices the credits and processors a rank takes do more as ships and Insight (3 read 63
+/// less fleet, SE 20; its write-up).
+const ACT2_RANK: i64 = 0;
 /// The first timeline whose Earth Tech ticks Industry alone (strategy, 330: the hands-free
 /// set's focus then; since 331 it turns to Aerospace past the capstone): shipyard output's track, where every track's rows split what is sent. 330's
 /// read (seeds 4907-4930, scale 2.0): the first mothership fall −1.46 (SE 0.53) timelines
@@ -215,85 +219,6 @@ enum Aim {
 }
 
 impl Generalist {
-    /// The research the objective needs: a rank's Fund command's, then (once that is done)
-    /// its axis's tool command's (245).
-    fn focus(&self, v: &View) -> Option<&'static str> {
-        // The quest's building behind research (272: 2.1's Proving Grounds behind its
-        // Charter): that research.
-        if let Aim::Build(id) = &self.aim {
-            return building_research(v, id);
-        }
-        // `lean` (385): the lean building's research, once it can be bought.
-        if let Some(r) = self
-            .lean
-            .and_then(|b| building_research(v, b))
-            .filter(|id| v.research.iter().any(|r| r.id == *id && researchable(r)))
-        {
-            return Some(r);
-        }
-        // `grow` (484): once the run ships, the table's growth research.
-        if let Some(r) = self.grow_focus(v) {
-            return Some(r);
-        }
-        // `theorems` (366; on since 367): the escalation research first, once open and once the
-        // table's rows (the Dome's blueprints among them) are bought: ahead of those, the
-        // Rationalist's runs lost the Dome and ran ~300 days shorter. No tier past `THEOREM_MAX`.
-        let table_open = || cases::research().any(|x| v.research.iter().any(|r| r.id == x && researchable(r)));
-        if self.theorems && Self::act2(v) && !table_open() {
-            let tier = |id: &str| {
-                v.research.iter().any(|r| r.id == id && researchable(r) && r.cost <= Fx::from_int(self.theorem_max))
-            };
-            if let Some(r) = roles::escalation_research().find(|id| tier(id)) {
-                return Some(r);
-            }
-        }
-        // The speculators' counters' research (310), once they are met and a good ships. (484: past
-        // the engine's own, only once the table's rows are bought: Promote's, twice the price of the
-        // Dome's blueprints, left most runs of timeline 2 without a Dome.)
-        let engine = |r: &&'static str| Self::engine_research() == Some(*r);
-        if let Some(r) = self.counter_research(v).filter(|r| engine(r) || !table_open()) {
-            return Some(r);
-        }
-        if self.aim != Aim::Rank {
-            return None;
-        }
-        let done = |id: &str| v.research.iter().any(|r| r.id == id && r.done);
-        let fund = roles::research_of(roles::fund(self.axis));
-        match fund {
-            Some(f) if !done(f) => Some(f),
-            _ => self.tool().and_then(roles::research_of).filter(|t| !done(t)).or(fund),
-        }
-    }
-
-    /// Buys the next research ([`next_research`]) while it can; with `charter` (248: `hh-sim
-    /// timelines --earth-tech`'s player; on by default since 272; strategy, not a rule),
-    /// the Earth Tech maker's charter first while it shows and a science maker is owned,
-    /// saving for it (before one, saving starves the science that pays for it).
-    fn research(p: &mut Player, focus: Option<&str>, charter: bool) -> bool {
-        let mut any = false;
-        let (lab, wanted) = (roles::maker("science"), roles::earth_tech_charter());
-        loop {
-            let v = p.view();
-            let labs = v.building(lab).is_some_and(|b| b.owned > 0);
-            let first = if charter && labs {
-                v.research.iter().find(|r| r.id == wanted && r.visible && !r.done).map(|r| (r.id, r.cost))
-            } else {
-                None
-            };
-            let pick = first
-                .or_else(|| next_research(v, focus))
-                .filter(|(_, c)| amount(v, "science") >= *c)
-                .map(|(id, _)| id.to_string());
-            let Some(research) = pick else { return any };
-            if p.apply(&Action::Research { research }).is_err() {
-                return any;
-            }
-            // `one_view`: the next pick reads what this one bought.
-            p.refresh();
-            any = true;
-        }
-    }
-
     /// Act 2 (Earth Tech open): the counters play only there (310; Act 1 is a tutorial with no
     /// balance target, and their research held seed 1's Telescope past Act 1's end).
     fn act2(v: &View) -> bool {
@@ -379,11 +304,13 @@ impl Agent for Generalist {
             }
         }
         let aim = self.aim.clone();
+        self.weigh_research(p.view());
         self.earth_tech(p, &aim);
-        let focus = self.focus(p.view());
         // (484: the Charter waits for growth's research, and for the first launch.)
-        let charter = self.charter && !self.opening(p.view()) && self.grow_focus(p.view()).is_none();
-        Self::research(p, focus, charter);
+        // (By return (498) the Charter is the quest's alone: no Proving Grounds are built otherwise.)
+        let charter =
+            self.charter && !self.by_return(p.view()) && !self.opening(p.view()) && self.grow_focus(p.view()).is_none();
+        self.research(p, charter);
         self.late = {
             let v = p.view();
             // (484: under the growth rule by the boredom left, not the day.)

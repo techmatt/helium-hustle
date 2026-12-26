@@ -2,7 +2,7 @@
 
 How the generalist ([generalist.md](generalist.md)) grows an Act 2 run (`grow`, 60 by default;
 0 plays Act 2 as Act 1). Before 484 its Act 2 runs kept one Helium-3 pad and earned 20-30
-thousand credits; with these rules a run earns 200-400 thousand. The code:
+thousand credits; with these rules and [498's research](generalist-research.md) a skilled run earns about a million. The code:
 `agents/generalist/growth.rs`. Numbers are strategy, not rules; the knobs:
 [rulings/sim-knobs.md](rulings/sim-knobs.md).
 
@@ -19,7 +19,8 @@ share of a pad it fills) and compared on the days its sales take to pay that bac
 - A purchase within `grow` days comes before everything but the quest's building when it can
   be paid for, a bottleneck's maker when it can be paid for, and the first lab (most research
   is hidden before one).
-- A slower one, within `payback` days (400 with credits piled up), comes after the rank's and
+- A slower one, within `payback` days (400 with credits piled up) or a quarter of the run's days left if
+  that is more (`returns`, 498), comes after the rank's and
   the tool's processors, the boredom cap and the engines. It also grows beside a project, which
   takes at most 30 credits a day.
 - A run opens on its export line alone: before the first launch every program step earns, and
@@ -49,12 +50,7 @@ that earn least for it are switched off. A maker of an input rests while its sto
 `STOCKED_DAYS` of its use, unless the next building is short of it; a lab rests with no research
 left for it when the circuits it eats would sell for more. Pads, processors and engines stay on.
 
-**Its research** (the table's `Grow` rows): once the run ships, Solar Panel, Excavator and
-Fabricator output, Dream Protocols, the Load's size, and Aerospace's two launch rows. Then the
-table's other rows, the Dome's blueprints among them, before Promote's research and Speculator
-Analysis: with Promote's first, timeline 2's runs had 0.2 Domes, not 3.2, and the fleet read 65
-less (SE 9). The table's rows last out a run, so from timeline 2 on skilled in fact never Promotes;
-medium and the simple player, with fewer rows, do.
+**Its research:** [generalist-research.md](generalist-research.md).
 
 **Ships while it grows** (not with `simple_ships`): the class worth most for its whole price (the
 Carrier once Earth builds it) comes first and is paid even while the run grows, from what the next

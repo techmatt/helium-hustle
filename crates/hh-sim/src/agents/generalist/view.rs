@@ -29,8 +29,8 @@ pub(super) fn researchable(r: &hh_core::view::ResearchView) -> bool {
 
 /// Whether the player does not know this research (433, `promote=0`): Promote's own (Trade
 /// Promotion) and the one that makes engines remove more speculators (Speculator Analysis).
-/// Market Awareness, which also opens the Arbitrage Engine, reveals demand and is bought by
-/// every tier.
+/// Market Awareness, which also opens the Arbitrage Engine, reveals demand; in Act 2 it is bought
+/// for what it opens (498).
 fn unknown(id: &str) -> bool {
     NO_PROMOTE.with(std::cell::Cell::get)
         && (roles::engine_booster() == Some(id)
@@ -38,22 +38,6 @@ fn unknown(id: &str) -> bool {
                 matches!(c.effect, Some(hh_core::content::CommandEffect::Promote { .. }))
                     && roles::research_of(&c.id) == Some(id)
             }))
-}
-
-/// The research to buy next, with its science: the one the objective needs (`focus`)
-/// while it is open, then the table's ([`cases::research`]), else the cheapest.
-pub(super) fn next_research<'v>(v: &'v View, focus: Option<&str>) -> Option<(&'v str, Fx)> {
-    let open = || v.research.iter().filter(|r| researchable(r));
-    let cheapest = open().min_by_key(|r| r.cost)?;
-    // Cheap research (its science worth at most `RESEARCH_FIRST` credits) still comes first.
-    if cheapest.cost * unit_price("science") <= Fx::from_int(RESEARCH_FIRST) {
-        return Some((cheapest.id, cheapest.cost));
-    }
-    open()
-        .find(|r| Some(r.id) == focus)
-        .or_else(|| open().find(|r| cases::research().any(|x| x == r.id)))
-        .or(Some(cheapest))
-        .map(|r| (r.id, r.cost))
 }
 
 /// Whether the target costs more energy than is on hand, within the energy cap (335's
@@ -101,21 +85,6 @@ pub(super) fn held_credits(v: &View, target: Option<&str>) -> Fx {
     target.and_then(|t| v.building(t)).map_or(Fx::ZERO, |b| {
         credits_price(b) + if amount(v, "land") < Fx::from_int(i64::from(b.land)) { v.land_price } else { Fx::ZERO }
     })
-}
-
-/// The science the next research costs.
-pub(super) fn cheapest_research(v: &View, focus: Option<&str>) -> Option<Fx> {
-    next_research(v, focus).map(|x| x.1)
-}
-
-/// Credits the science short of the next research costs, when that is at most
-/// [`RESEARCH_FIRST`] and a command buys science.
-pub(super) fn research_first(v: &View, focus: Option<&str>) -> Option<Fx> {
-    let c = cheapest_research(v, focus)?;
-    let cmd = roles::buy("science");
-    let price = (c - amount(v, "science")) * unit_price("science");
-    (price > Fx::ZERO && price <= Fx::from_int(RESEARCH_FIRST) && !cmd.is_empty() && command_unlocked(v, cmd))
-        .then_some(price)
 }
 
 /// A command's inputs other than energy and credits, as the view prices it now (Dream's

@@ -121,7 +121,7 @@ impl Generalist {
         let reach = amount(v, "science") + made_a_day(v, "science").mul_int(RESEARCH_REACH_DAYS);
         let focus = self.focus(v);
         let fits = |cost: Fx| cap(v, "science").is_none_or(|c| cost <= c);
-        let research_waits = next_research(v, focus).is_some_and(|(id, cost)| {
+        let research_waits = self.next_research(v).is_some_and(|(id, cost)| {
             fits(cost) && (cost <= reach || Some(id) == focus || self.buys_science_for(v, aim, cost))
         });
         let owes_science = |id: &str| {
@@ -140,9 +140,11 @@ impl Generalist {
         // 100%`), unless (`charter_wait`, 335) the run's Proving Grounds Charter still shows
         // undone: a run that reached the day without it sent its science to Earth and built
         // no Proving Grounds (332's seed 4908).
-        let charter_due =
-            self.charter_wait && v.research.iter().any(|r| r.id == roles::earth_tech_charter() && r.visible && !r.done);
-        let late = self.funnel_day > 0 && number >= 2 && v.day >= self.funnel_day && !charter_due;
+        let charter_due = self.charter_wait
+            && !self.by_return(v)
+            && v.research.iter().any(|r| r.id == roles::earth_tech_charter() && r.visible && !r.done);
+        let late =
+            self.funnel_day > 0 && number >= 2 && v.day >= self.funnel_day && !charter_due && self.choices.is_empty();
         // (And from timeline 2 the Charter undone shuts the funnel whatever research waits:
         // with no lab, or with Fund open, nothing else held it shut.)
         let percent =

@@ -329,14 +329,14 @@ pub const CASUAL_GAP: u32 = 45;
 pub const MEDIUM_KNOBS: &str = "simple_ships=1,simple_talents=1";
 /// What casual does not know to do (433): medium's, and plain-line programs only (`plain`),
 /// no speculator counters (no Arbitrage Engines, no Promote, neither Trade Promotion nor
-/// Speculator Analysis: `engines=0,promote=0`; Market Awareness, which reveals demand and
-/// also opens the Engine, every tier buys); and (484) selling more than one good (`steer=0`:
+/// Speculator Analysis: `engines=0,promote=0`; since 498 nor Market Awareness, which in Act 2 has
+/// nothing left to return without them); and (484) selling more than one good (`steer=0`:
 /// every pad carries the loading order's first).
 pub const CASUAL_KNOBS: &str = "simple_ships=1,simple_talents=1,plain=1,engines=0,promote=0,steer=0";
 /// The deliberately simple player like Matt's own (484): two pads on the loading order's first
 /// good (Helium-3), one processor on Promote, no Arbitrage Engines; the rest as casual, at
-/// medium's looks.
-pub const SIMPLE_KNOBS: &str = "simple_ships=1,simple_talents=1,plain=1,engines=0,steer=0,pads=2";
+/// medium's looks. (`cheap=100`: Market Awareness, behind which Promote's research shows.)
+pub const SIMPLE_KNOBS: &str = "simple_ships=1,simple_talents=1,plain=1,engines=0,steer=0,pads=2,cheap=100";
 
 /// The medium tier (200, 221; by knowledge since 433): [`skilled`] less [`MEDIUM_KNOBS`], at
 /// skilled's looks.

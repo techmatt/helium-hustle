@@ -22,6 +22,8 @@ use achievements::AchievementRead;
 pub use achievements::Earned;
 mod market;
 pub use market::MarketRead;
+mod science;
+pub use science::ScienceRead;
 mod player_fleet;
 mod ship_funding;
 pub use player_fleet::{AtlasRead, FleetRead, RunLand};
@@ -54,7 +56,7 @@ pub const USAGE: &str = "\
                                                    config or, with --config, that one (375); `{seed}` in STATE or --save's
                                                    path is the seed, so a farm plays one state a seed (states under a farm/);
                                                    --lean (with --json only): the watch skips its ship-funding, achievement,
-                                                   Earth Tech and market reads (429: `ab` passes it for its arms): the same
+                                                   Earth Tech, market and science reads (429: `ab` passes it for its arms): the same
                                                    career, its record marked `lean` with those parts left empty
 ";
 
@@ -101,6 +103,8 @@ pub struct Fall {
     pub atlas: AtlasRead,
     /// 310: credits by source, the speculators' take and the counters' costs.
     pub market: MarketRead,
+    /// 498: science by source and use, research bought by item, full launches' relief.
+    pub science: ScienceRead,
     /// 317: the program entries the player holds in its tabs (every tab, notes not
     /// counted), the mean over the timeline's ticks: the simplicity prior's length.
     pub program_len: Fx,
@@ -231,7 +235,7 @@ pub struct Career {
     pub achievements: Vec<Earned>,
     /// 282: each entry's best standing in each timeline (0: Act 1), for calibration.
     pub bests: Vec<(String, u32, Fx)>,
-    /// `--lean` (429): the ship-funding, achievement, Earth Tech and market parts of this
+    /// `--lean` (429): the ship-funding, achievement, Earth Tech, market and science parts of this
     /// record were not read and hold their empty values. Written only when true.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub lean: bool,
@@ -285,12 +289,14 @@ struct Falls {
     reads: player_fleet::Reads,
     /// 310's read ([`market`]).
     market: market::Tracker,
+    /// 498's read ([`science`]).
+    science: science::Tracker,
     /// 317: this timeline's program entries summed over its ticks, and its ticks
     /// ([`Fall::program_len`]).
     programs: (u64, u64),
     /// 340's read ([`ShipFunding`]).
     ship_funding: ShipFunding,
-    /// `--lean` (429): the ship-funding, achievement, Earth Tech and market reads are not
+    /// `--lean` (429): the ship-funding, achievement, Earth Tech, market and science reads are not
     /// taken (their parts of each [`Fall`] and of the [`Career`] stay empty). Play is the
     /// same: no read acts, and `--earth-tech`'s sending still does.
     lean: bool,
@@ -488,7 +494,9 @@ impl Watch for Falls {
         let g = &s.state;
         // A timeline's day (timeline 1 from the reveal), not Sandbox's.
         if !self.lean {
-            self.market.day(g, g.saga.timeline.is_some() && !g.run.sandbox);
+            let counted = g.saga.timeline.is_some() && !g.run.sandbox;
+            self.market.day(g, counted);
+            self.science.day(r, g, counted);
         }
         if g.saga.timeline.is_some() && !g.run.sandbox {
             self.programs.0 += program_entries(g);
@@ -539,6 +547,7 @@ impl Watch for Falls {
                 (self.from_year, self.started_tick, self.retirements) = (y, g.tick, g.career.retirements);
                 self.spent.clear();
                 self.market.clear();
+                self.science.clear();
                 self.programs = (0, 0);
                 self.reads.clear(g);
             }
@@ -621,6 +630,7 @@ impl Watch for Falls {
                 runs_land,
                 atlas,
                 market: self.market.take(),
+                science: self.science.take(),
                 program_len: {
                     let (sum, ticks) = std::mem::take(&mut self.programs);
                     Fx::from_int(sum as i64).mul_ratio(1, ticks.max(1) as i64)
@@ -726,6 +736,7 @@ fn falls(s: &Session, want: u32, send: Option<Send>) -> Falls {
         achievements: Some(AchievementRead::default()),
         reads: Default::default(),
         market: Default::default(),
+        science: Default::default(),
         programs: (0, 0),
         ship_funding: ShipFunding::default(),
         lean: false,
@@ -749,7 +760,7 @@ pub struct Frozen {
     /// `--config` given beside `--from` (375): the state plays on under the read's config in
     /// place of the one it was saved with. Without it, the state's own config.
     pub config_given: bool,
-    /// `--lean` (429): the watch without its ship-funding, achievement, Earth Tech and market
+    /// `--lean` (429): the watch without its ship-funding, achievement, Earth Tech, market and science
     /// reads: the same career, those parts of its record left empty.
     pub lean: bool,
 }

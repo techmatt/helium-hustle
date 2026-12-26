@@ -169,15 +169,22 @@ impl Generalist {
         let first_takes_all = first.is_some() && !self.table_hold;
         want.insert(
             "credits".to_string(),
-            if first_takes_all { Fx::ZERO } else { held_credits(v, target) } + self.fuel_due(v),
+            if first_takes_all { Fx::ZERO } else { held_credits(v, target) }
+                + self.fuel_due(v)
+                + self.research_credits(v),
         );
-        let science_hold = if first_takes_all {
+        let science_hold = if first_takes_all || self.starved(v, aim).is_some() {
             Fx::ZERO
         } else {
             // (484: under the growth rule, what its next research costs.)
             let grown = self.grow_focus(v).and_then(|id| v.research.iter().find(|r| r.id == id)).map(|r| r.cost);
             let least = v.research.iter().filter(|r| researchable(r)).map(|r| r.cost).min();
-            grown.or(least).unwrap_or(Fx::ZERO)
+            if self.by_return(v) {
+                // (498: what its next research costs.)
+                self.next_research(v).map_or(Fx::ZERO, |x| x.1)
+            } else {
+                grown.or(least).unwrap_or(Fx::ZERO)
+            }
         };
         // (484) The pads' own fuel is not the ship's: a launch for each active pad stays.
         if self.grows(v) {
@@ -262,6 +269,8 @@ impl Generalist {
             }
         });
         let mut given: BTreeMap<&str, Fx> = BTreeMap::new();
+        // (498: none of the credits' share while research worth more is saved for.)
+        let saving = self.research_credits(v) > Fx::ZERO;
         for x in line {
             let ours = match first {
                 Some(id) => id == x.id,
@@ -296,7 +305,13 @@ impl Generalist {
                 // the credits earned a day, as Fund takes its share of the steps (from what is
                 // left over alone, growth spent every credit first: 4133's Power Export Treaty never
                 // got a quarter of its credits in a timeline; a ship, one a timeline).
-                if (side || shipping) && ours && res == "credits" && paid < *need && amount(v, res) > Fx::ZERO {
+                if (side || shipping)
+                    && ours
+                    && res == "credits"
+                    && paid < *need
+                    && !saving
+                    && amount(v, res) > Fx::ZERO
+                {
                     let pct = if shipping { self.ship_share } else { self.fund_share };
                     let share = (self.income.rate * Fx::from_int(pct) / Fx::from_int(100)).max(Fx::ZERO);
                     rate = rate.max(share).min(most);
@@ -318,7 +333,11 @@ impl Generalist {
                 }
             }
         }
+        let ships = |id: &&&str| v.projects.iter().any(|x| x.id == **id && x.group == Some("ships"));
+        let fleet: Vec<&'static str> =
+            fleet.iter().filter(ships).filter_map(|id| content().project(id)).map(|p| p.id.as_str()).collect();
         drop(reach);
+        self.fleet = fleet;
         self.granting = grant;
         self.side_note = match side_days {
             // i64::MAX days: paid into, worth nothing today (no excess energy to sell).

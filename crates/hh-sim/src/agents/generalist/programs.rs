@@ -3,12 +3,14 @@
 
 use super::*;
 
-/// Credits of science bought at most before a run's first launch (484; strategy).
-const OPENING_SCIENCE: i64 = 200;
+/// Days of the science command a line runs at most (498; strategy).
+const THEORIZE_DAYS: u32 = 6;
 /// Days a buy line runs at most before the program comes round to the pads again, and the
 /// science line's (484; strategy). A line of 155 days once kept a pad empty for half a year.
 const LINE_DAYS: u32 = 8;
 const SCIENCE_DAYS: u32 = 3;
+/// The science line's days while the run saves for research (498; strategy).
+const SAVED_DAYS: u32 = 15;
 
 impl Generalist {
     /// The committed axis's boredom tool when it is a command (Dream, Theorize; the
@@ -79,17 +81,17 @@ impl Generalist {
     /// objective's, when it is cheap ([`research_first`]), or when what is short costs at most
     /// a quarter of the credits on hand.
     pub(super) fn buys_science_for(&self, v: &View, aim: &Aim, cost: Fx) -> bool {
-        if *aim == Aim::Rank && command_unlocked(v, roles::fund(self.axis)) && self.grow_focus(v).is_none() {
+        if *aim == Aim::Rank && command_unlocked(v, roles::fund(self.axis)) && !self.wants_research(v) {
             return false;
         }
         // (484: before the first launch only what costs next to nothing, a blueprint's.)
-        if self.opening(v) && cost * unit_price("science") > Fx::from_int(OPENING_SCIENCE) {
+        if self.opening(v) && cost > Fx::from_int(self.opening_science) {
             return false;
         }
         let focus = self.focus(v);
-        next_research(v, focus).is_some_and(|(id, _)| Some(id) == focus)
-            || research_first(v, focus).is_some()
-            || (cost - amount(v, "science")).mul_int(4) * unit_price("science") <= amount(v, "credits")
+        self.next_research(v).is_some_and(|(id, _)| Some(id) == focus)
+            || self.research_first(v).is_some()
+            || (cost - amount(v, "science")).mul_int(4) * science_price(v) <= amount(v, "credits")
     }
 
     /// A Fund line of `count` days; with `rank_line` (433), for a rank the run itself plays to
@@ -298,8 +300,16 @@ impl Generalist {
         }
         // (484) While credits pile up, what the funded projects take of what can be bought,
         // for the days to the next look.
-        if self.rich(v) {
-            for x in v.projects.iter().filter(|x| x.rates.get("credits").is_some_and(|r| *r > Fx::ZERO)) {
+        // (498: and those of a ship whose credits are all paid, while any are spare: it waits on nothing
+        // else. Bought only while its credits were still being paid, a Cutter's propellant came at one a
+        // day for years with 100,000 credits on hand.)
+        let (rich, spare) = (self.rich(v), self.idle_credits(v, target) > Fx::ZERO);
+        let paid = |x: &hh_core::view::ProjectView| {
+            self.ship_goods && self.fleet.contains(&x.id) && spare && owed(x, "credits") <= Fx::ZERO
+        };
+        let paying = |x: &hh_core::view::ProjectView| x.rates.get("credits").is_some_and(|r| *r > Fx::ZERO);
+        if rich || self.ship_goods {
+            for x in v.projects.iter().filter(|x| (rich && paying(x)) || paid(x)) {
                 for (res, need) in x.costs.iter().filter(|(r, _)| r.as_str() != "credits") {
                     let owed = (*need - x.progress.get(res).copied().unwrap_or(Fx::ZERO)).max(Fx::ZERO);
                     let most = x.max_rates.get(res).copied().unwrap_or(Fx::ZERO).mul_int(self.gap.max(1) as i64);
@@ -314,7 +324,7 @@ impl Generalist {
         // the credits on hand.)
         // (None bought for research while a rank is being funded: Fund's credits come first.
         // The idle-credits send below is not research's and still runs.)
-        if let Some(c) = cheapest_research(v, self.focus(v)).filter(|c| self.buys_science_for(v, aim, *c)) {
+        if let Some(c) = self.next_research(v).map(|x| x.1).filter(|c| self.buys_science_for(v, aim, *c)) {
             want("science", c);
         }
         // Bought while credits cover the shortfall, within the store's cap.
@@ -335,7 +345,7 @@ impl Generalist {
         let sending = self.et && !held_back && v.earth_tech.as_ref().is_some_and(|e| e.funnel == 100);
         let idle = amount(v, "credits") - held.mul_int(2) - Fx::from_int(self.idle_reserve);
         if sending && idle > Fx::ZERO {
-            let n = (idle / Fx::from_int(2)).floor_int() / unit_price("science").floor_int().max(1);
+            let n = (idle / Fx::from_int(2)).floor_int() / science_price(v).floor_int().max(1);
             if n > 0 {
                 want("science", amount(v, "science") + Fx::from_int(n.min(MAX_SEND)));
             }
@@ -364,14 +374,25 @@ impl Generalist {
             // (`fuel_line`, 340: the pads' fuel line whatever the look's credits: the line
             // buys as credits come in, ahead of the day's project drain.)
             let budget = if self.fuel_line && Self::act2(v) && res == fuel { room * unit_price(res) } else { budget };
-            let n = room.ceil_int().min(budget.floor_int() / unit_price(res).floor_int().max(1));
+            let unit = if res == "science" { science_price(v) } else { unit_price(res) };
+            // (498: made by the science command while it is open; bought too only once credits pile up.)
+            if res == "science" && self.by_return(v) {
+                if let Some(make) = science_command(v) {
+                    lines.push(Entry::command(make, days(room.ceil_int()).min(THEORIZE_DAYS)));
+                    if !self.rich(v) {
+                        continue;
+                    }
+                }
+            }
+            let n = room.ceil_int().min(budget.floor_int() / unit.floor_int().max(1));
             // (430) Science in whole days only, rounded down: a day's runs are one per
             // processor, and a day rounded up would buy the rest from the target's credits.
             let n = if res == "science" { n / per_day * per_day } else { n };
             if n > 0 {
-                credits -= unit_price(res).mul_int(n);
+                credits -= unit.mul_int(n);
                 let most = match res {
                     _ if !self.grows(v) => u32::MAX,
+                    "science" if self.research_credits(v) > Fx::ZERO => SAVED_DAYS,
                     "science" => SCIENCE_DAYS,
                     _ => LINE_DAYS,
                 };
@@ -381,7 +402,13 @@ impl Generalist {
         // The credit command's days (430): `EARN_COUNT` runs' worth on main's processors, so a
         // pass lasts about as many days whatever the processors.
         let full = days(i64::from(EARN_COUNT));
-        let pick = if hold { earner_at(v, true) } else { earner(v) };
+        // (498: the science command in the credit command's place while research worth buying lacks
+        // science: a step of it saves what the science would cost.)
+        let makes =
+            science_command(v).filter(|_| self.by_return(v) && !self.broke(v) && self.science_wanted(v) > Fx::ZERO);
+        // (498: with the energy out and the project's credits paid, a step that eats energy waits.)
+        let out = self.starved(v, aim).is_some();
+        let pick = if hold || out { earner_at(v, true) } else { makes.or_else(|| earner(v)) };
         // `grow` (484): the steps the buildings' energy can't feed rest, so the makers run.
         let earn = if self.grows(v) && !hold { self.fed_days(v, full, per_day) } else { full };
         if let Some(e) = pick.filter(|_| earn > 0) {

@@ -75,7 +75,7 @@ split from [sim.md](sim.md) (188). What each knob named here is (`table_hold`, `
   2026-12-21; 433;** it replaces 200's "the handicap is sparser looks alone"**).** All three
   are the generalist, each looking at a pace a person could keep. **Casual:** plain-line
   programs only, no speculator counters (no Arbitrage Engines, no Promote, none of their
-  research but Market Awareness, which reveals demand), the simple ship rule (the best open
+  research; Market Awareness only outside Act 2, *default, 498*), the simple ship rule (the best open
   class; no band, roster or late-run rules). **Medium:** casual plus Promote, Arbitrage Engines
   and ATLAS appeasement (since 477 every tier pays him: 100% is the engine's default); both take the simple talent order (449: no War Footing). **Skilled:** everything (strong stays skilled). The tiers' measure:
   fleet battle strength held at the arrival, timelines 2-4, paired seeds, casual < medium <
@@ -86,6 +86,9 @@ split from [sim.md](sim.md) (188). What each knob named here is (`table_hold`, `
   stronger), casual every 45 (`CASUAL_GAP`). *Open (433, put to Matt):* at medium's looks
   casual's missing knowledge alone read within one SE of medium, so casual's place under
   medium also rests on its looks.
+  *Defaults (498; [../generalist-research.md](../generalist-research.md)):* every tier prices Act 2's
+  research by what it returns (a fixed order left casual at an untouched player's fleet), so research
+  is not what sets the tiers apart; skilled and medium keep paying ATLAS.
   *Defaults (484):* skilled and medium sell several goods by price at every look, casual one
   (`steer=0`). Skilled alone opens the Carrier's yards first, pays the best class first and funds
   several projects at once; medium and casual play the simple ship rule, one ship at a time. Buying engines ahead of waves and resting a good, which 484's

@@ -118,10 +118,10 @@ the set's hypervisor each run: set `career.startup` to null before a generalist 
 with the states under `experiments/results/<item>/farm/` ([farming.md](farming.md)). 366's boredom-tools read played
 each tool hard with the generalist's measuring knobs: Domes `cap_at=0`; Dream (any axis, its
 Gardens bought as the Dome is, once Dream is open) `dream_tool=1,tool_at=0,tool_procs=8`;
-Theorize (the Rationalist's tool) `tool_at=0,tool_procs=8`; the Abstract Theorems as focus
+Theorize (Rationalist) `dream_tool=0,tool_at=0,tool_procs=8`; the Abstract Theorems as focus
 research once the table's rows are bought `theorems=1`; its table:
 `experiments/results/366_winning_generalist/tools_tab.py`. Since 367 `theorems` is on by
-default and `dream_tool` for the Humanist, and Dream takes seats for the day's growth;
+default and `dream_tool` for the Humanist (498: and the Rationalist), and Dream takes seats for the day's growth;
 367's arms turn them off for the base (`experiments/results/367_dream_and_theorems_boost/`).
 370 added `dream_any=0` (no off-axis Dream; with `theorems=0,dream_tool=0,cap_at=100,tool_at=100`
 a player with no tool at all: the Humanist needs `tool_at=100`, Dream being its own tool),

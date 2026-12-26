@@ -168,8 +168,27 @@ impl Generalist {
         if let Some(id) = self.power_line(v).filter(|_| !self.late) {
             return Some((id.to_string(), "energy to buy"));
         }
+        // (498: a project whose credits are all paid waits on goods alone: a maker of the slowest.)
+        if let Aim::Project(id) = aim {
+            let paid = |x: &hh_core::view::ProjectView| x.id == id && owed(x, "credits") <= Fx::ZERO;
+            if self.goal_goods && self.by_return(v) && !self.late && v.projects.iter().any(paid) {
+                if let Some(m) = self.slowest_cost_maker(v, id).filter(|m| payable(m)) {
+                    return Some((m, "the project's slowest cost"));
+                }
+            }
+        }
         // `grow` (484): what pays back soonest, while that is soon.
         let growth = if grows && !self.late { self.growth(v) } else { None };
+        // `by_return` (498): research that pays its science back sooner goes first: its credits gather.
+        if self.research_credits(v) > Fx::ZERO {
+            let sooner = |c: Choice| growth.as_ref().is_none_or(|x| c.days < x.days);
+            // (A purchase the credits past the research's cover goes ahead.)
+            let spare = amount(v, "credits") - self.research_credits(v);
+            let covered = growth.as_ref().and_then(|x| v.building(&x.id)).is_some_and(|b| credits_price(b) <= spare);
+            if !covered && (self.cheap_first(v).is_some() || self.saving_for(v).is_some_and(sooner)) {
+                return None;
+            }
+        }
         if let Some(x) = growth.as_ref().filter(|x| self.opening(v) || self.pays_soon(x)) {
             return Some((x.id.clone(), "growth"));
         }
@@ -267,7 +286,7 @@ impl Generalist {
                 if let Some(x) = self.rank_processors(v, 2) {
                     return Some(x);
                 }
-                if !command_unlocked(v, roles::fund(self.axis)) {
+                if !self.by_return(v) && !command_unlocked(v, roles::fund(self.axis)) {
                     if let Some(m) = chain_maker(v, "science") {
                         let reach = self.income.rate.mul_int(self.patience as i64) + amount(v, "credits");
                         let enough = grows && v.building(&m).is_some_and(|b| b.owned >= growth::LABS);
@@ -410,7 +429,7 @@ impl Generalist {
         // Cheap research comes first: growth waits while its science is being bought (not
         // while a rank is funded: then no science is bought, [`Self::programs`]).
         let funded_rank = *aim == Aim::Rank && command_unlocked(v, roles::fund(self.axis));
-        if research_first(v, self.focus(v)).is_some() && !funded_rank {
+        if self.research_first(v).is_some() && !funded_rank {
             return None;
         }
         if project {
@@ -430,13 +449,15 @@ impl Generalist {
     /// it, while that is past [`SLOW_COST_DAYS`]. (With one Fabricator, the Telescope's last
     /// circuits came at a tenth a day for ~1,500 days while credits piled up past 30,000; a
     /// second was bought, or not, by chance before the project opened.) The maker's price may
-    /// still dip into the credits the project owes. Not in Act 2: 272's maker of a project's
-    /// slowest material brought Artificial Cognition later.
+    /// still dip into the credits the project owes. In Act 2 once the project's credits are all paid
+    /// (498: casual's Artificial Cognition waited three timelines on one Fabricator's circuits) or
+    /// credits pile up.
     pub(super) fn slowest_cost_maker(&self, v: &View, id: &str) -> Option<String> {
-        if Self::act2(v) && !self.rich(v) {
+        let x = v.projects.iter().find(|x| x.id == id)?;
+        let paid = self.goal_goods && self.by_return(v) && owed(x, "credits") <= Fx::ZERO;
+        if Self::act2(v) && !self.rich(v) && !paid {
             return None;
         }
-        let x = v.projects.iter().find(|x| x.id == id)?;
         if owed(x, "credits") > amount(v, "credits") {
             return None;
         }
@@ -470,6 +491,20 @@ impl Generalist {
         None
     }
 
+    /// The goods the objective project still lacks, while the energy is out and its credits are paid
+    /// (498; not under the growth rule, which plans energy). Then only their makers get the energy: some
+    /// careers never left Act 1, the Telescope owed its last science for good, as Run Simulations or
+    /// makers of goods at their caps ate what its labs needed, every store too small for the next panel.
+    pub(super) fn starved(&self, v: &View, aim: &Aim) -> Option<Vec<String>> {
+        let Aim::Project(id) = aim else { return None };
+        if self.grows(v) || amount(v, "energy") >= Fx::from_int(i64::from(v.processors)) {
+            return None;
+        }
+        let x = v.projects.iter().find(|x| x.id == *id && !x.completed && owed(x, "credits") <= Fx::ZERO)?;
+        let lacks = x.costs.keys().filter(|r| owed(x, r) > amount(v, r)).cloned().collect();
+        Some(lacks)
+    }
+
     /// Idles a [`glutted`] maker, and runs it again once it isn't. (249: in seed 0's Act 2
     /// runs refineries and the smelter ate the regolith a Storage Depot needed as fast as it
     /// came, into capped He-3 and titanium, until the run went stale.)
@@ -483,6 +518,10 @@ impl Generalist {
         let horizon = if self.return_room { u32::try_from(self.max_gap).unwrap_or(u32::MAX) } else { 0 };
         let v = p.view();
         let waits = crate::agents::launch_waits_on_energy(v) || self.launch_due(v);
+        let starved = self.starved(v, &self.aim);
+        let spared = |b: &hh_core::view::BuildingView| {
+            starved.as_ref().is_some_and(|lacks| !lacks.iter().any(|r| b.produces.contains_key(r)))
+        };
         let eats_energy = |b: &hh_core::view::BuildingView| {
             !b.produces.is_empty() && !b.produces.contains_key("energy") && b.upkeep.contains_key("energy")
         };
@@ -493,7 +532,7 @@ impl Generalist {
             .iter()
             .filter(|b| b.owned > 0)
             .filter_map(|b| {
-                let want = if glutted(v, b, horizon) || (waits && eats_energy(b)) {
+                let want = if glutted(v, b, horizon) || ((waits || spared(b)) && eats_energy(b)) {
                     0
                 } else {
                     b.owned - off.get(b.id).copied().unwrap_or(0).min(b.owned)

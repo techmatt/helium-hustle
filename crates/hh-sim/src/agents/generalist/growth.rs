@@ -57,6 +57,8 @@ pub(super) struct Markets {
     pub cargo: Fx,
     pub fuel: Fx,
     pub energy: Fx,
+    /// What multiplies a Load's size (Heavy Lift's; a research's new size is before it).
+    pub load_mult: Fx,
 }
 
 impl Markets {
@@ -81,6 +83,7 @@ impl Markets {
             cargo: shipments::pad_capacity(r, g).max(Fx::ONE),
             fuel: shipments::fuel(r, g),
             energy: shipments::launch_energy(r),
+            load_mult: hh_core::modifiers::modifier(r, g, "cargo_capacity_mult"),
         }
     }
 
@@ -188,9 +191,9 @@ impl Generalist {
         self.markets.fuel.mul_int(pads) + burnt.mul_int(self.gap.max(1) as i64 + 5)
     }
 
-    /// Credits on hand past `target`'s and the launches' propellant.
+    /// Credits on hand past `target`'s, the launches' propellant and the research saved for.
     pub(super) fn idle_credits(&self, v: &View, target: Option<&str>) -> Fx {
-        amount(v, "credits") - held_credits(v, target) - self.fuel_due(v)
+        amount(v, "credits") - held_credits(v, target) - self.fuel_due(v) - self.research_credits(v)
     }
 
     /// Credits pile up (with the growth rule): slower purchases and every project are paid for.
@@ -201,9 +204,19 @@ impl Generalist {
     /// The days a purchase past the growing may take to pay back.
     pub(super) fn slow_payback(&self, v: &View) -> i64 {
         if self.rich(v) {
-            RICH_PAYBACK
+            RICH_PAYBACK.max(self.run_payback(v))
         } else {
-            self.payback as i64
+            (self.payback as i64).max(self.run_payback(v))
+        }
+    }
+
+    /// The days a purchase may take to pay back so that it earns its price `returns` times over the
+    /// days the run has left (498); 0 with the knob off.
+    fn run_payback(&self, v: &View) -> i64 {
+        if self.returns > 0 && self.by_return(v) {
+            days_left(v).floor_int() / self.returns
+        } else {
+            0
         }
     }
 
@@ -260,6 +273,19 @@ impl Generalist {
 
     /// The purchase whose sales pay back soonest.
     pub(super) fn growth(&self, v: &View) -> Option<Growth> {
+        // (The first of equals.)
+        let mut best: Option<Growth> = None;
+        for x in self.growths(v) {
+            if best.as_ref().is_none_or(|b| x.days < b.days) {
+                best = Some(x);
+            }
+        }
+        best
+    }
+
+    /// Every purchase with the days its sales take to pay it back, a power maker in its place where
+    /// it needs one first.
+    fn growths(&self, v: &View) -> Vec<Growth> {
         let bal = balance(v);
         let have = |r: &str| bal.get(r).copied().unwrap_or(Fx::ZERO);
         let m = &self.markets;
@@ -313,7 +339,7 @@ impl Generalist {
             }
         };
         let full = self.pads > 0 && pads >= self.pads;
-        let mut best: Option<Growth> = None;
+        let mut all: Vec<Growth> = Vec::new();
         // (Its energy past what is spare from a new power maker, or from what earns least now,
         // whichever pays back sooner.)
         let mut offer = |id: &str, capital: Fx, energy: Fx, gain: Fx| {
@@ -322,8 +348,8 @@ impl Generalist {
             let built = days(capital.saturating_add(energy_cost(energy)), gain - short * burn);
             let taken = days(capital, gain - short.mul_int(DISPLACED));
             let d = built.min(taken);
-            if d < Fx::MAX && best.as_ref().is_none_or(|b| d < b.days) {
-                best = Some(Growth { id: id.to_string(), days: d, power: short > Fx::ZERO && built <= taken });
+            if d < Fx::MAX {
+                all.push(Growth { id: id.to_string(), days: d, power: short > Fx::ZERO && built <= taken });
             }
         };
         for b in v.buildings.iter().filter(|b| b.unlocked && !b.at_limit && !cases::never(b.id) && reachable(v, b)) {
@@ -376,9 +402,9 @@ impl Generalist {
                     capital += Self::worth(v, p) * share;
                     energy += p.upkeep.get("energy").copied().unwrap_or(Fx::ZERO) * share;
                 }
-            } else if b.produces.contains_key("science") && self.grow_focus(v).is_some() {
-                // A lab, while growth's research is left: the science it saves buying.
-                gain = b.produces["science"] * unit_price("science");
+            } else if b.produces.contains_key("science") && self.lab_wanted(v) {
+                // A lab, while research worth buying is left: the science it saves buying.
+                gain = b.produces["science"] * science_price(v);
                 gain -= b
                     .upkeep
                     .iter()
@@ -437,13 +463,14 @@ impl Generalist {
             offer(d.id, Self::worth(v, d) + land_unit.mul_int(i64::from(d.land)), short.mul_int(2), short * price);
         }
         // Energy first when what is picked would eat more than is spare.
-        let mut out = best?;
-        if let (Some(b), Some(p)) = (v.building(&out.id), power) {
-            if out.power && p.id != b.id && !at_cap(v, "energy") {
-                out.id = p.id.to_string();
+        for out in &mut all {
+            if let (Some(b), Some(p)) = (v.building(&out.id), power) {
+                if out.power && p.id != b.id && !at_cap(v, "energy") {
+                    out.id = p.id.to_string();
+                }
             }
         }
-        Some(out)
+        all
     }
 
     /// The copies to switch off now (484): a maker whose stock covers [`STOCKED_DAYS`] of what
@@ -458,7 +485,9 @@ impl Generalist {
             }
         }
         let sells = |g: &str| self.goods(v).iter().any(|x| x == g);
-        let science = next_research(v, self.focus(v)).is_some();
+        // (498: a project's science too, the labs' alone to make: switched off, Artificial Cognition
+        // waited for its 2,000 all timeline.)
+        let science = self.next_research(v).is_some() || (self.by_return(v) && self.science_wanted(v) > Fx::ZERO);
         let next = self.target.as_deref().and_then(|t| v.building(t));
         let stocked = |r: &str| {
             // (Not a good, nor what the next building is short of.)
@@ -557,7 +586,7 @@ impl Generalist {
     /// run's credits a day.
     pub(super) fn dome_worth(&self, v: &View, b: &BuildingView) -> Fx {
         let cap = b.stores.iter().filter(|(r, _)| **r == "boredom").fold(Fx::ZERO, |a, (_, x)| a + *x);
-        let a_day = v.run_stats.credits_earned / Fx::from_int((v.day as i64).max(1));
+        let a_day = Pace::read(v).credits;
         let growth = end_growth(v).max(Fx::ONE);
         let left = (v.boredom.cap.unwrap_or(Fx::ZERO) - v.boredom.amount).max(Fx::ZERO) / growth;
         let relief = daily_relief(v, b.id) + dream_relief(b.id) * dreams_a_day(v);

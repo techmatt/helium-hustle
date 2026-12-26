@@ -12,7 +12,7 @@ and a bottleneck's maker it can pay for: [generalist-growth.md](generalist-growt
 Heuristic: nothing searched or stored. Its **objective** is the main quest's next step read
 from the quest's condition (a building, a cargo, trade credits, a rank, a project). In Act 2,
 while the quest asks for nothing it can work on (2.4 Earth's Armada's fleet share, 2.5's wave),
-a run plays for rank `ACT2_RANK` on its committed axis instead (below). A look reads one view
+a run is free: it grows, ships and funds (no rank since 498; `act2_rank`, below). A look reads one view
 of the game, built again only after a purchase, launch, pick, Cortex point or retirement
 (`one_view`), so its other choices read the game as the look found it (the check a change
 to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). At each look:
@@ -48,10 +48,9 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
   owned buildings make most of in credits (re-pointed when its good stops being made); its
   draw and its pulse spread over a load count as use (starve nothing buys the good's makers
   and energy).
-- **Research:** cheap research first, then the objective's (a rank's Fund research, then
-  its axis's tool's; the quest building's), then the table's, then the cheapest; in Act 2
-  growth's rows ([generalist-growth.md](generalist-growth.md)) once the run has launched, then the
-  Proving Grounds Charter once a lab is owned (`charter`). Only research whose
+- **Research:** in Act 2 what returns most for its science
+  ([generalist-research.md](generalist-research.md)). In Act 1 cheap research first, then the objective's (a rank's Fund research, then
+  its axis's tool's; the quest building's), then the table's, then the cheapest. Only research whose
   prerequisite is done this run counts. Never Programming or Grid Recalibration (`NEVER_BUY`: it buys power
   plants by price and would pay the surcharge on each). While a rank is funded, no science is
   bought for research (idle credits still buy science for Earth Tech while the funnel is
@@ -67,15 +66,14 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
   grows only while ticked), while half of what is directed a day would bring it within
   `fringe_years` calendar years (never, at 444's numbers).
   The funnel sends all science income to Earth while no research waits (the labs reach it in `RESEARCH_REACH_DAYS`, the program would buy its science, or it
-  is the objective's; and it fits the science cap; from timeline 2 not past run day
-  `funnel_day`) and no project objective owes science, and from timeline 2 none while the
-  run's Proving Grounds Charter shows undone (`charter_wait`); then credits past twice the
+  is the objective's; and it fits the science cap; from timeline 2 only the research
+  worth buying counts past run day `funnel_day`) and no project objective owes science; then credits past twice the
   target's and a reserve buy science, which goes to Earth too. (`telescope=6`, off: the
   Telescope's rebuild weighed as a ship.)
 - **Plays the speculators' counters** (Act 2, Promote lines in Act 1 too once Trade
   Promotion is had; `engines`, `promote`; not casual): once a wave has landed this run and a good ships,
-  their research first (the `focus`: Market Awareness, Trade Promotion, Speculator Analysis,
-  bought again each run; past the first, only once the table's research is bought, 484); an Arbitrage Engine, under any aim, while it pays back within
+  their research (Market Awareness, Trade Promotion, Speculator Analysis, bought again each run)
+  when it returns its price, as any other in Act 2 (498); an Arbitrage Engine, under any aim, while it pays back within
   `payback` days: the run's launch credits a day per good shipped × how much more of its demand
   the good would keep without the speculators the engine removes in `engine_days`, less its
   upkeep's energy; in Act 2 one processor on a tab of its own (once main,
@@ -87,19 +85,22 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
   and no building eating them; it eats nothing in the
   starve-nothing count. (405) Before Launch Pads opens, while a pad holding its launch (full,
   or the quest's ask) waits on a launch's energy, every maker with energy upkeep idles too.
+  (498) Where energy isn't planned (Act 1, `starved`), with none left and the objective project's credits paid, only the
+  makers of what it still lacks run, the steps that eat energy rest, and science goes to it before research:
+  else its last science could wait for good on unpowered labs.
 - **Programs, prices, buy or make, and boredom's price in Act 2:**
   [generalist-programs.md](generalist-programs.md).
-- **Act 2's rank:** with a free objective in Act 2, a run plays as for a rank until its
-  committed axis reaches `ACT2_RANK` (`act2_rank` overrides it). A Nationalist rank adds to the alert level a day
-  ([rules/scouts.md](rules/scouts.md)); any axis's rank adds Earth Tech control. At the
-  default rank (3) its axis's rank-5 project never opens; with `act2_rank=5` its payback rule
+- **Act 2's rank:** none by default (`ACT2_RANK` 0 since 498: at 3 the fleet read 63 less, SE 20).
+  With `act2_rank=N`, a free objective in Act 2 is played as for that rank on the committed axis. A Nationalist rank adds to the alert level a day
+  ([rules/scouts.md](rules/scouts.md)); any axis's rank adds Earth Tech control. Its
+  axis's rank-5 project never opens under rank 5; with `act2_rank=5` its payback rule
   funds it every timeline (385); `rank_force=1` (whatever the payback) needs `act2_rank=5` too.
 - **Projects:** the table's project while open (Fund waits) takes the excess, its credits
   ahead of every building's (past the target's price, as any project, with `table_hold`;
   with `table_hold=0` Act 2's first run, one processor, builds next to nothing while it
-  funds); else the objective's, past what its target needs. In Act 1, while the credits on
-  hand cover what it owes, a maker of its material slowest to finish at what is spared of it (past
-  100 days: the Telescope's circuits from one Fabricator). A look holds
+  funds); else the objective's, past what its target needs. While the credits on
+  hand cover what it owes (Act 2: once they are paid, `goal_goods`), a maker of its material slowest to
+  finish at what is spared of it (past 100 days: the Telescope's circuits from one Fabricator). A look holds
   the target building's price and sets project rates from what is past it; in the day the
   programs' buys and commands spend first and the projects drain from what they leave
   ([rules/day.md](rules/day.md)). A later timeline's first run is a fresh

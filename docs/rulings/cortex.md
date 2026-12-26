@@ -158,9 +158,9 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
   it, however it is played (Resume, a step, a jump); a retirement while paused takes the
   draft's build with the rest. The view's rates count nothing of a draft.
 - **The generalist (Matt: a plain rule with its reason).** *(default, 223)* Two rows in its
-  table: Introspect (once open) on about a third of the earning steps (4 beside the earner's
-  10; 326), and points along one path, then whatever opens in the tree's order, with a Grand Theorem
-  whenever its Axioms are free. *(defaults, 449, 484)* Skilled's path: `logic-root`, War Footing,
-  `serenity-cap`, Rhetoric's credits and sale price talents, then Logistics to its capstone. Medium's
+  table: Introspect (once open) on two thirds of the earning steps (498; a third before), and points along one path, then whatever opens in the tree's order, with a Grand Theorem
+  whenever its Axioms are free. *(defaults, 449, 484, 498)* Skilled's path: `logic-root`, War Footing,
+  `serenity-cap`, Rhetoric's credits and sale price talents, then Logistics to its capstone, the
+  propellant pick on the way. Medium's
   and casual's (`simple_talents`): `logic-root`, Head start, `serenity-cap`, then Rhetoric to its
   capstone, without War Footing: which talent pays for ships is something to know.

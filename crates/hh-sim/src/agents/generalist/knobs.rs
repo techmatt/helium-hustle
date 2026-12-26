@@ -51,6 +51,13 @@ pub const KNOBS: &[&str] = &[
     "ship_share",
     "ship_band",
     "theorem_max",
+    "by_return",
+    "ship_goods",
+    "goal_goods",
+    "returns",
+    "return_at",
+    "cheap",
+    "opening",
     "rank_procs",
     "idle_reserve",
     "dream_procs",
@@ -101,7 +108,7 @@ pub struct Generalist {
     /// The most processors the tool command takes.
     pub(super) tool_procs: u32,
     /// Saves science for the Proving Grounds Charter first (`charter=1`, 248; on by default
-    /// since 272, `charter=0` off).
+    /// since 272, `charter=0` off); since 498 with `by_return=0` alone.
     pub(super) charter: bool,
     /// Sets the Earth Tech funnel and ticks itself (`et=1`, the default, 272); `et=0` only
     /// takes the picks and leaves the funnel and ticks to the caller (`timelines --earth-tech`).
@@ -213,15 +220,15 @@ pub struct Generalist {
     pub(super) ship_day: u64,
     /// This look is late in the run (`ship_day`) with a class open.
     pub(super) late: bool,
-    /// `dream_tool` (366; on for the Humanist since 367): Dream is the tool command for any
+    /// `dream_tool` (366; on for the Humanist since 367, the Rationalist since 498): Dream is the tool command for any
     /// axis, from `tool_at`% on enough seats to meet the day's growth (at most `tool_procs`),
     /// and a buyable Meditation Garden is bought instead of the Dome. Off for the Nationalist
-    /// (its base already Dreams, 277) and the Rationalist (its tool stays Theorize); its read:
-    /// experiments/results/367_dream_and_theorems_boost.
+    /// (its base already Dreams, 277). The Rationalist on Theorize held a third less than on Dream
+    /// (498), which still Theorizes for science. Its read: experiments/results/367_dream_and_theorems_boost.
     pub(super) dream: bool,
     /// `theorems` (366; on since 367): the escalation research (the Abstract Theorems'
-    /// tiers to `THEOREM_MAX`) is the focus research ahead of every other, science bought
-    /// for it. Its read: experiments/results/367_dream_and_theorems_boost.
+    /// tiers to `THEOREM_MAX`) is, with `by_return=0`, the focus research once the table's rows are
+    /// bought, science bought for it. Its read: experiments/results/367_dream_and_theorems_boost.
     pub(super) theorems: bool,
     /// `dream_any` (370, on): Dream as another axis's tool while it pays (277); off, a
     /// Nationalist or Rationalist without `dream_tool` never Dreams (370's no-tool base). The
@@ -294,6 +301,28 @@ pub struct Generalist {
     /// `theorem_max=N` (378; [`THEOREM_MAX`] by default): the dearest Abstract Theorems tier
     /// `theorems` makes the focus research, in science.
     pub(super) theorem_max: i64,
+    /// `by_return=1` (498, on): in Act 2 research is chosen by what it returns over the days the run
+    /// has left ([`super::research`]), in place of the table's order.
+    pub(super) by_return: bool,
+    /// `return_at=N` (498; 50): the percent of its price an item must return to be bought.
+    pub(super) return_at: i64,
+    /// `returns=N` (498): a purchase must earn its price this many times over the days the run has left; 0
+    /// off (`payback` days alone).
+    pub(super) returns: i64,
+    /// `ship_goods=1` (498): the goods of a funded ship whose credits are all paid are bought.
+    pub(super) ship_goods: bool,
+    /// `goal_goods=1` (498): in Act 2 a maker of the objective project's slowest good comes first once its
+    /// credits are paid.
+    pub(super) goal_goods: bool,
+    /// The ship classes funded at this look.
+    pub(super) fleet: Vec<&'static str>,
+    /// `cheap=N` (498; [`RESEARCH_FIRST`]): science a research may cost, or lack, to be bought before
+    /// any more growth.
+    pub(super) cheap: i64,
+    /// `opening=N` (498; 20): science a research may cost to have it bought before a run's first launch.
+    pub(super) opening_science: i64,
+    /// The items worth their science at this look, best first (`by_return`).
+    pub(super) choices: Vec<super::research::Choice>,
     /// `rank_procs=N` (378; [`RANK_PROCESSORS`] by default): the processors a rank objective
     /// buys toward whatever they cost; past them, only within `patience`.
     pub(super) rank_procs: u32,
@@ -449,7 +478,10 @@ impl Generalist {
             ship_finish: k.get("ship_finish", 1) > 0,
             ship_day: ship_knob("ship_day", 1200, 0).clamp(0, 1_000_000) as u64,
             late: false,
-            dream: k.get("dream_tool", i64::from(axis_knob(k.get("commit", 1)) == Some("humanist"))) > 0,
+            dream: k.get(
+                "dream_tool",
+                i64::from(matches!(axis_knob(k.get("commit", 1)), Some("humanist" | "rationalist"))),
+            ) > 0,
             theorems: k.get("theorems", 1) > 0,
             dream_any: k.get("dream_any", 1) > 0,
             dream_extra: k.get("dream_extra", 0).clamp(0, 64) as u32,
@@ -474,6 +506,15 @@ impl Generalist {
             ship_share: k.get("ship_share", k.get("fund_share", 50)).clamp(0, 100),
             ship_band: ship_knob("ship_band", 80, 100).clamp(0, 100),
             theorem_max: k.get("theorem_max", THEOREM_MAX).clamp(0, 1_000_000_000),
+            by_return: k.get("by_return", 1) > 0,
+            returns: k.get("returns", 4).clamp(0, 100),
+            ship_goods: k.get("ship_goods", 1) != 0,
+            goal_goods: k.get("goal_goods", 1) != 0,
+            fleet: Vec::new(),
+            return_at: k.get("return_at", 50).clamp(0, 100_000),
+            cheap: k.get("cheap", RESEARCH_FIRST).clamp(0, 1_000_000),
+            opening_science: k.get("opening", 20).clamp(0, 1_000_000),
+            choices: Vec::new(),
             rank_procs: k.get("rank_procs", i64::from(RANK_PROCESSORS)).clamp(0, 64) as u32,
             idle_reserve: k.get("idle_reserve", IDLE_RESERVE).clamp(0, 1_000_000_000),
             dream_procs: k.get("dream_procs", 8).clamp(0, 64) as u32,

@@ -10,7 +10,8 @@ knob in one line: [rulings/sim-knobs.md](rulings/sim-knobs.md).
   with no loads, one launch); buys of what the target is short
   (a waiting pad's fuel first; with `shipper` in Act 2 a launch's fuel whenever a pad
   holds cargo; science last); the best credit command, then Introspect at the table's
-  `Introspect` row's share of the steps (a third). A line runs once per processor on its tab
+  `Introspect` row's share of the steps (two thirds since 498: twice the talent points of a third,
+  +163 fleet, SE 17). A line runs once per processor on its tab
   a day and its count is days (430), so a count in units (loads, a buy's units) and the
   earner's 10 runs are divided by main's processors, rounded up (science down). While looks come sooner
   than a pass ends, each look edits the lines in place (the pointer stays on its line);
@@ -21,10 +22,10 @@ knob in one line: [rulings/sim-knobs.md](rulings/sim-knobs.md).
   Launch Pads opens while a pad's launch waits on its energy. For a rank, Fund takes `fund_share` percent of the processors, paused while it
   saves for a processor; for Act 2's own rank its line is `fund <axis> up to rank K`
   (`rank_line`). The boredom tool runs from `tool_at`% of boredom's
-  cap on seats past main's and Fund's: Theorize for the Rationalist, Dream for the
-  Humanist (`dream_tool`: seats for the day's growth, a buyable Meditation Garden instead of
-  a Dome). With `theorems` the Abstract Theorems at or under `theorem_max` (to Class B at full price) are
-  Act 2's first focus research.
+  cap on seats past main's and Fund's: Dream for the Humanist and
+  the Rationalist (`dream_tool`: seats for the day's growth, a buyable Meditation Garden instead of
+  a Dome). The Rationalist's own Theorize runs for its science: as the boredom tool it eased too little
+  (runs half as long, a third less fleet, 498).
 - **Under `grow` (Act 2, 484):** the loads name their goods while the next building waits on one a
   pad would take; every active pad's fuel is kept (and the Fuel Cells' burn), once the run has
   launched or a pad is half full; with the Microwave Receiver, Buy Power fills the store whenever
