@@ -71,24 +71,29 @@ fn capacity_math(r: &Rules, g: &GameState) -> LineMath {
 
 /// Every launch pad, in pad order.
 pub(super) fn pads(r: &Rules, g: &GameState) -> Vec<PadView> {
+    let credit = crate::modules::income::credit_factor(r, g);
+    let capacity = shipments::pad_capacity(r, g);
     (0..g.run.pads.len())
         .map(|i| {
             let p = &g.run.pads[i];
+            let full = p.good.as_deref().map_or(crate::fx::Fx::ZERO, |x| shipments::pay(r, g, x, capacity));
             PadView {
                 good: p.good.clone(),
                 paused: p.paused,
                 active: shipments::pad_active(g, i),
                 unpaid: i < g.active(shipments::LAUNCH_PAD) as usize && !shipments::pad_active(g, i),
                 cargo: p.cargo,
-                capacity: shipments::pad_capacity(r, g),
+                capacity,
                 capacity_math: capacity_math(r, g),
                 cooldown: p.cooldown,
                 fuel: shipments::fuel(r, g),
                 load: shipments::load_amount(r, g),
-                pays: shipments::payout(r, g, i) * crate::modules::income::credit_factor(r, g),
+                pays: shipments::payout(r, g, i) * credit,
+                pays_full: full * credit,
                 can_launch: shipments::can_launch(r, g, i),
                 fueled: g.amount(shipments::PROPELLANT) >= shipments::fuel(r, g),
                 energy: shipments::launch_energy(r),
+                energy_on_hand: shipments::energy_on_hand(r, g),
                 powered: shipments::powered(r, g),
                 ready: shipments::ready(r, g, i),
                 boredom_cut: cortex::bonus(g, "pad_launch_boredom_cut"),

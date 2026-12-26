@@ -670,11 +670,15 @@ export interface PadView {
   load: Fx;
   /** The credits a launch now pays (252). */
   pays: Fx;
+  /** (503) What a full launch of its good would pay at today's price; 0 with no cargo picked. */
+  pays_full: Fx;
   can_launch: boolean;
   /** The shared Propellant pool holds a launch's `fuel`. */
   fueled: boolean;
   /** (405) Energy one launch draws. */
   energy: Fx;
+  /** (503) The energy a launch could draw now. */
+  energy_on_hand: Fx;
   /** (405) The energy on hand covers a launch's `energy`. */
   powered: boolean;
   /** Full and able to launch now. */

@@ -95,6 +95,12 @@ doesn't fit, is refused by `set_program`. In the Text mode that line is red and 
 `unparsed`, and the page reads it again once the variable is added. A
 variable on a line with no number of its own is refused too.
 
+**In a `load {…}` line's braces** (503, Matt) a line names or sets a variable as it would in a
+program: the tab gets the line with the name in it, and the value is read whenever the line runs
+there, never at the load. The `load` line counts as naming each of them (`Entry::variables_within`):
+for removing one or changing its type, for what a saved program keeps, and for an unknown name or a
+wrong type, said on the `load` line ("in the braces, line 2: …").
+
 **Unlock.** Variables open for the career with the Metaprogramming research ([programs.md](programs.md),
 *Unlock*; 452). Cheats on grant it
 with the other programming unlocks (`Cheat::ProgrammingUnlocks`). Until then, a line naming a variable

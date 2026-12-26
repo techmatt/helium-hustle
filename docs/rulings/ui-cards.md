@@ -55,6 +55,13 @@ Split from [ui.md](ui.md) in 289. The rest of the UI rulings are there.
   Treaty's and a building's show every credit bonus and the credits record in, the factors on
   hover; Fund's card its real gain and losses; Promote's the points of demand one run adds today
   (its breakdown once Market Awareness is researched); land's price has a building price's hover.
+- **Launch Pads' layout (Matt, Dec 26; 503).** Pads first (the Mass Driver right after them),
+  then Markets, then Loading priority, the goods in order on one row with a button each way. A
+  pad's card says what a launch uses in one gray line; once the pad is full, what is short turns
+  red, on hand against needed. A part-loaded pad also says what it would pay full at today's
+  price. What a Load Pads run loads is in the cargo bar's hover. Every status label starts with a
+  capital. *Default (503):* its cards give up a few pixels of the shared width (290, down to 275)
+  only where that keeps two side by side, as at 1280 wide with a scrollbar.
 - **Launch Pads' Markets table (Matt, Dec 24; 489)** has a row a good and multiplies out what one
   unit pays: base price × demand (its tier until Market Awareness) × what the speculators leave ×
   bonuses, each factor's parts on hover. Few digits (Matt, Dec 24; 495): demand and what one unit pays to

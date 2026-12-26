@@ -586,9 +586,20 @@ fn inline_pieces(code: &str) -> Vec<&str> {
     out
 }
 
+/// (410) What is wrong with line `k` (from 0) of the `n` in a `load {...}` line's braces, as the
+/// `load` line says it: the line named when there are several.
+pub(crate) fn in_braces(k: usize, n: usize, why: &str) -> String {
+    if n == 1 {
+        format!("in the braces: {why}")
+    } else {
+        format!("in the braces, line {}: {why}", k + 1)
+    }
+}
+
 /// (410) Inline code's lines (`introspect; fund nationalists`), each read as a program line
-/// at depth 0 ([`parse_line`]): plain lines only, never a block line (`if`, `while`, `else`,
-/// `until done`), a `continue` or `break` (463: they act on one), a note, a line naming a variable (`X = value` too), (496) a list or another inline load.
+/// at depth 0 ([`parse_line`]), its variables too (503): plain lines only, never a block line
+/// (`if`, `while`, `else`, `until done`), a `continue` or `break` (463: they act on one), a note,
+/// (496) a list or a line reading one, or another inline load.
 /// `Err` says why not, naming the line when there are several. (491) Empty or all spaces: no
 /// lines, which clears the tab; a `;` alone is an error.
 pub fn inline_lines(code: &str) -> Result<Vec<Entry>, String> {
@@ -596,13 +607,7 @@ pub fn inline_lines(code: &str) -> Result<Vec<Entry>, String> {
     if pieces.is_empty() && !code.trim().is_empty() {
         return Err("no lines in the braces".to_string());
     }
-    let at = |k: usize, e: &str| {
-        if pieces.len() == 1 {
-            format!("in the braces: {e}")
-        } else {
-            format!("in the braces, line {}: {e}", k + 1)
-        }
-    };
+    let at = |k: usize, e: &str| in_braces(k, pieces.len(), e);
     pieces
         .iter()
         .enumerate()
@@ -623,11 +628,6 @@ pub fn inline_lines(code: &str) -> Result<Vec<Entry>, String> {
             let e = Entry { var, ..Entry::new(op) };
             if matches!(e.op, Op::List { .. } | Op::Lookup { .. }) {
                 return Err(at(k, "no lists in braces: save the lines as a Library program"));
-            }
-            // The variables' bookkeeping (a save's table, a removal, a type's change)
-            // reads a line's own variables, never the ones inside braces: none there.
-            if !e.variables().is_empty() {
-                return Err(at(k, "no variables in braces: save the lines as a Library program"));
             }
             Ok(e)
         })
@@ -747,7 +747,7 @@ const COLON: &str = "only a line that opens a block (if, else if, else, while, u
 
 /// [`parse_line`], but for a block line's colon.
 fn read_line(line: &str) -> Result<(Op, Option<String>), String> {
-    // 410: inline code first, its own lines read (and their variables marked) one by one.
+    // 410: inline code first, its own lines read, and their variables marked, one by one.
     if let Some(op) = load_inline(line)? {
         return Ok((op, None));
     }

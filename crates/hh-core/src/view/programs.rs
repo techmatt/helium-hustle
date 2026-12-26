@@ -539,7 +539,8 @@ pub(super) fn programs(r: &Rules, g: &GameState, running: &[u32]) -> Vec<Program
                 .entries
                 .iter()
                 .map(|e| {
-                    // 496: a list too, read-only in Blocks as a line naming a variable is.
+                    // 496: a list too, read-only in Blocks as a line naming a variable is (503:
+                    // not a `load {...}` line whose braces do: its box takes any text).
                     let text = !e.variables().is_empty() || matches!(e.op, Op::List { .. });
                     text.then(|| crate::program_text::entry_text(e))
                 })

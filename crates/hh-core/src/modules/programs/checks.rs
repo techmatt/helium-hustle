@@ -697,13 +697,8 @@ fn check_act(
             return Err(format!("in the braces: at most {} lines", r.p.programs.max_entries));
         }
         for (k, e) in lines.iter().enumerate() {
-            check_line(r, g, e, &Block::default()).map_err(|why| {
-                if lines.len() == 1 {
-                    format!("in the braces: {why}")
-                } else {
-                    format!("in the braces, line {}: {why}", k + 1)
-                }
-            })?;
+            check_line(r, g, e, &Block::default())
+                .map_err(|why| crate::program_text::in_braces(k, lines.len(), &why))?;
         }
     }
     #[derive(PartialEq)]

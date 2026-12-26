@@ -3498,9 +3498,9 @@ This line boosts one kind of building for a few days, as the Overclock command o
 
 This line loads one of your saved talent setups by name, as the Cortex's Load button does: a free respec into that setup. The setup's list becomes your plan, and each new talent point goes to the first entry your build can take. The line is done while that setup is already your plan.
 
-### `panels:programs.load_inline_help.text` 24b48127
+### `panels:programs.load_inline_help.text` 7954bf4d
 
-This line loads the lines in the braces into that tab, a semicolon between them, as loading a saved program does: commands, verbs and breakpoint only, no if, while, until done, continue or break. The tab keeps no Library program, so it reads (inline). Like any load, it never replaces a tab's unsaved edits, and a tab already holding those lines is left as it is. Empty braces clear the tab and free its processors. In place of a letter you can write "this", which means the tab the line runs in.
+This line loads the lines in the braces into that tab, a semicolon between them, as loading a saved program does: commands, verbs and breakpoint only, no if, while, until done, continue, break or list. A line there can name a variable, whose value is read each time the line runs in its tab. The tab keeps no Library program, so it reads (inline). Like any load, it never replaces a tab's unsaved edits, and a tab already holding those lines is left as it is. Empty braces clear the tab and free its processors. In place of a letter you can write "this", which means the tab the line runs in.
 
 ### `panels:programs.buy_land_help.text` 282efb64
 
@@ -4842,9 +4842,9 @@ Loads this saved talent setup, as the Cortex's Load button does: a free respec i
 
 One unit pays
 
-### `panels:launch_pads.idle.text` f777ed2a
+### `panels:launch_pads.idle.text` 5a6965f7
 
-idle: upkeep unpaid
+Idle: upkeep unpaid
 
 ### `panels:launch_pads.no_cargo.text` eac83886
 
@@ -4874,13 +4874,9 @@ Switching cargo returns {back} of the {cargo} {good} loaded to the stockpile{res
 
 (the rest is lost)
 
-### `panels:launch_pads.launch_draws.text` 0431f746
+### `panels:launch_pads.launch_uses.text` aadf6c40
 
-{load} · a launch burns the fuel from the shared pool and draws {energy} energy
-
-### `panels:launch_pads.pick_good.text` ebd66ba4
-
-No cargo: pick a good for Load Pads to load
+Launch uses {propellant} · {energy}
 
 ### `panels:launch_pads.load_run.text` b9dfbdc0
 
@@ -4890,13 +4886,21 @@ Each Load Pads run loads up to {load} {good}
 
 · a full launch removes {boredom} boredom
 
-### `panels:launch_pads.returning.text` 0f7d964e
-
-· returning: no loading or launch for {days} day{s}
-
 ### `panels:launch_pads.would_pay.text` 32ed165d
 
 Would pay {icon} {credits} credits now
+
+### `panels:launch_pads.full_pays.text` 42d989ee
+
+· {credits} full
+
+### `panels:launch_pads.load_earlier.text` 12bc38f0
+
+Load {good} earlier
+
+### `panels:launch_pads.load_later.text` 0a97d5aa
+
+Load {good} later
 
 ### `panels:launch_pads.paused.text` 74d25c37
 

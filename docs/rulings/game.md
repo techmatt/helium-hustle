@@ -99,8 +99,8 @@ Act 2's calendar, falls and timelines theirs ([act2.md](act2.md)); the adversari
 - **A pad launch costs energy (Matt, Dec 18; 405).** Each pad launch draws `energy_per_pad`
   (50, Matt's number) besides its propellant, the full amount however little cargo is aboard
   (manual launches too); a pad can launch only with that much energy on hand, and Launch Pads
-  checks pad by pad, so energy can run out partway (the pad keeps its cargo). The panel says
-  "needs N energy" where it shows the propellant shortfall. The Mass Driver unchanged for now.
+  checks pad by pad, so energy can run out partway (the pad keeps its cargo). A full
+  pad's card shows an energy shortfall as it does a propellant one. The Mass Driver unchanged for now.
 - **The day's rate is production less demand (2026-11-20).** What buildings and programs
   wanted counts, met or not, so Energy reads negative all through a brownout; a capped
   resource's rate is its uncapped rate. It is the Resources panel's per-day number (for the

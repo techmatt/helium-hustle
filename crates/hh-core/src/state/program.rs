@@ -226,9 +226,32 @@ impl Entry {
         Entry { op, depth, var: None, gap: 0 }
     }
 
-    /// (328) Every program variable the line names ([`Entry::uses`]).
+    /// (328) Every program variable the line itself names ([`Entry::uses`]), not one a line in its
+    /// braces does ([`Entry::variables_within`]).
     pub fn variables(&self) -> Vec<&str> {
         self.uses().into_iter().map(|(name, _)| name).collect()
+    }
+
+    /// (503) Every program variable the line names, in the braces of a `load {...}` line too: what
+    /// holds a variable in the table, and what a saved program keeps.
+    pub fn variables_within(&self) -> Vec<String> {
+        let braced = self.braced();
+        let inner = braced.iter().flat_map(Entry::variables);
+        self.variables().into_iter().chain(inner).map(str::to_string).collect()
+    }
+
+    /// (503) The lines in a `load {...}` line's braces, where one may name a variable: none for any
+    /// other line, for braces that don't read, or for text with no name in capitals (not read
+    /// then, a saving).
+    pub fn braced(&self) -> Vec<Entry> {
+        let Op::Act { verb: Verb::LoadInline, target: Some(code), .. } = &self.op else {
+            return Vec::new();
+        };
+        let capital = |b: u8| b.is_ascii_uppercase() || b.is_ascii_digit() || b == b'_';
+        if !code.bytes().zip(code.bytes().skip(1)).any(|(a, b)| a.is_ascii_uppercase() && capital(b)) {
+            return Vec::new();
+        }
+        crate::program_text::inline_lines(code).unwrap_or_default()
     }
 
     /// (328, 487) Every program variable the line names and what goes in its place: its number's,

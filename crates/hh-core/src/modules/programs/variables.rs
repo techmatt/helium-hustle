@@ -225,7 +225,7 @@ fn unused(g: &GameState, name: &str) -> Result<(), String> {
         return Err(format!("no variable {name}"));
     }
     for (i, p) in g.run.programs.iter().enumerate() {
-        if let Some(n) = p.entries.iter().position(|e| e.variables().contains(&name)) {
+        if let Some(n) = p.entries.iter().position(|e| e.variables_within().iter().any(|v| v == name)) {
             return Err(format!("{name} is used by Program {}, line {}", crate::state::slot_letter(i as u32), n + 1));
         }
     }
@@ -262,8 +262,8 @@ pub fn start_run(g: &mut GameState) {
 pub fn named_in(g: &GameState, entries: &[Entry]) -> BTreeMap<String, VarValue> {
     entries
         .iter()
-        .flat_map(|e| e.variables())
-        .filter_map(|n| g.career.variables.get(n).map(|v| (n.to_string(), v.clone())))
+        .flat_map(Entry::variables_within)
+        .filter_map(|n| g.career.variables.get(&n).cloned().map(|v| (n, v)))
         .collect()
 }
 
@@ -332,8 +332,14 @@ pub fn fitted<'a>(r: &Rules, g: &GameState, entries: &'a [Entry]) -> Cow<'a, [En
 }
 
 /// (487) Why the type of a variable a line names doesn't fit where the line names it, naming the
-/// type (`promote AXIS`, `AXIS = 5`); `None` when each fits, or isn't in the table.
+/// type (`promote AXIS`, `AXIS = 5`); `None` when each fits, or isn't in the table. (503) A line
+/// in a `load {...}` line's braces likewise, named.
 pub fn type_error(g: &GameState, e: &Entry) -> Option<String> {
+    let braced = e.braced();
+    let inner = braced.iter().enumerate().find_map(|(k, x)| Some((k, type_error(g, x)?)));
+    if let Some((k, why)) = inner {
+        return Some(crate::program_text::in_braces(k, braced.len(), &why));
+    }
     for (n, slot) in e.uses() {
         let Some(k) = kind(g, n).filter(|k| !slot.takes(*k)) else { continue };
         if let (VarType::Ideology, Op::Act { verb: Verb::Fund, up_to: Some(_), .. }, Slot::Project) = (k, &e.op, slot) {

@@ -286,11 +286,15 @@ pub struct PadView {
     /// what is paid);
     /// what a best launch and the one-launch quests count (297, `run.stats.best_launch`).
     pub pays: Fx,
+    /// (503) The credits it would pay full, at the same price; 0 with No cargo.
+    pub pays_full: Fx,
     pub can_launch: bool,
     /// The shared Propellant pool holds a launch's `fuel`.
     pub fueled: bool,
     /// (405) Energy one launch draws (`shipments::launch_energy`).
     pub energy: Fx,
+    /// (503) The energy a launch could draw now (`shipments::energy_on_hand`).
+    pub energy_on_hand: Fx,
     /// (405) The energy on hand covers a launch's `energy` (`shipments::powered`).
     pub powered: bool,
     /// Full and able to launch now.

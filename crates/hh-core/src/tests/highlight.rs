@@ -72,6 +72,11 @@ fn every_kind_has_its_color() {
             ("6", "number")
         ])
     );
+    // 503: a variable there too.
+    assert_eq!(
+        kinds("load {BATCH x idle; MODE = 2} into B"),
+        pairs(&[("load", "verb"), ("BATCH", "variable"), ("idle", "verb"), ("MODE", "variable"), ("2", "number")])
+    );
 }
 
 #[test]

@@ -36,7 +36,7 @@ load is fine: the pad takes what there is.
 propellant on hand is at least its fuel: `fuel_per_pad × launch_fuel_mult` (Momentum
 Tether research, ×0.5; 271), and (405, Matt) the energy on hand, counted at most to the
 energy cap (`energy_on_hand`), is at least `energy_per_pad` (no modifier). The view's pad
-`powered` says so; the panel shows "needs N energy" under the fuel line, and a full pad short of
+`powered` says so; a full pad's card shows what is on hand against it in red, as for propellant, and one short of
 it reads "Full: needs N energy" (a blocked pad, as one short of propellant).
 
 **The Launch Pads command** launches, in pad order, every unpaused pad that can launch and holds a

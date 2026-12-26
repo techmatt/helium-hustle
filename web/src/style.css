@@ -1778,19 +1778,27 @@ div.effect-source {
   /* One value column for every table on a page (Stats, Retirement, the summary). */
   width: 60%;
 }
-/* One grid for every row (swatch, name, ▲, ▼), so the arrows line up in columns
-   whatever each good's name length. */
+/* The goods in order on one row, wrapping when narrow. */
 .priority {
   margin: 0;
-  padding-left: 20px;
-  display: grid;
-  grid-template-columns: auto auto auto auto;
-  justify-content: start;
-  align-items: center;
-  gap: 4px 6px;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
 }
 .priority li {
-  display: contents;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+}
+.priority li > .chip {
+  margin-right: 2px;
+}
+.priority button.tiny {
+  min-width: 18px;
+  padding: 0 3px;
 }
 /* Buildings (144): sections packed into rows by fit, each row one short header. The probe
    is an empty cards grid at the rows' width (a fold body's side padding), whose resolved
@@ -3222,7 +3230,19 @@ button.multi-chip.on {
 .event-title {
   font-weight: 600;
 }
-/* Launch readiness. */
+/* Launch readiness. The cargo bar fills the card inside its hover's box. */
+.pad-cargo .bar {
+  display: block;
+}
+/* The shared width, but a little less where that keeps two pads side by side (1280 wide with a
+   scrollbar). */
+[data-panel='launch_pads'] .cards {
+  grid-template-columns: repeat(auto-fill, minmax(clamp(275px, 50% - 4px, 290px), 1fr));
+}
+/* What a launch uses: a shortage may wrap the line, between the two resources only. */
+.pad-uses span {
+  white-space: nowrap;
+}
 .pad-fuel {
   font-family: var(--font-mono);
   font-size: 13px;

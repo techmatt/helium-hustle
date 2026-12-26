@@ -63,6 +63,12 @@ impl Lists {
                 if let Some(n) = e.variables().into_iter().find(|n| self.0.get(*n).is_some_and(|d| d.kind.is_some())) {
                     return Some(format!("{n} is a list: only a line VARIABLE = {n}[key] reads one"));
                 }
+                // 503: in a `load {...}` line's braces too.
+                let braced = e.braced();
+                let inner = braced.iter().enumerate().find_map(|(k, x)| Some((k, self.form_error(line, x)?)));
+                if let Some((k, why)) = inner {
+                    return Some(crate::program_text::in_braces(k, braced.len(), &why));
+                }
                 let Op::Lookup { list, .. } = &e.op else {
                     return None;
                 };

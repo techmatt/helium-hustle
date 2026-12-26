@@ -49,6 +49,7 @@ mod grid;
 mod help;
 mod highlight;
 mod inline_load;
+mod inline_variables;
 mod lasting_quests;
 mod line_results;
 mod lists;
@@ -245,7 +246,7 @@ pub(crate) fn outcomes(g: &crate::GameState) -> Vec<Option<crate::state::LineOut
 // The golden constants: update all four together on a `RULES_REVISION` bump
 // with `python scripts/set_golden.py` (it also sets `GOLDEN_*` in
 // scripts/wasm-smoke.mjs); never type them (docs/rules-changes.md).
-const GOLDEN_REVISION: u32 = 210;
+const GOLDEN_REVISION: u32 = 211;
 const GOLDEN_FINGERPRINT: &str = "2b8a7e2a6175d381";
 const GOLDEN_CONTENT_HASH: &str = "c6e2897b6b9ef8c4";
 const GOLDEN_CONFIG_HASH: &str = "134066472e537384";

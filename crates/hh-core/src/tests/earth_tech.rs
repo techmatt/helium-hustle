@@ -754,6 +754,16 @@ fn a_pads_pays_is_what_its_launch_pays_with_fringe_dividends() {
     set(&mut g, "energy", "100");
     let (payout, pays) = (crate::modules::shipments::payout(&r, &g, 0), r.view(&g).pads[0].pays);
     assert!(pays > payout, "{pays} > {payout}");
+    // 503: what it would pay full, from an empty pad on.
+    let mut part = g.clone();
+    for cargo in ["0", "50"] {
+        part.run.pads[0].cargo = f(cargo);
+        let p = r.view(&part).pads.remove(0);
+        assert_eq!(p.pays_full, pays, "at {cargo}");
+        assert!(p.pays < pays, "at {cargo}");
+    }
+    part.run.pads[0].good = None;
+    assert_eq!(r.view(&part).pads[0].pays_full, crate::Fx::ZERO);
     let before = g.amount("credits");
     let trade = g.run.stats.trade_credits;
     r.apply(&mut g, &Action::Launch { pad: 0 }).unwrap();

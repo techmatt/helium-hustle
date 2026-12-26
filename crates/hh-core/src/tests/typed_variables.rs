@@ -175,13 +175,6 @@ fn the_wrong_type_is_red_and_says_the_type() {
 }
 
 #[test]
-fn code_in_braces_takes_no_variable() {
-    for line in ["load {promote GOOD} into B", "load {GOOD = titanium} into B", "load {fund SHIP 5} into B"] {
-        assert!(parse_line(line).unwrap_err().contains("no variables in braces"), "{line}");
-    }
-}
-
-#[test]
 fn a_type_changes_only_while_no_line_names_it() {
     let r = rules();
     let mut g = game(&r);

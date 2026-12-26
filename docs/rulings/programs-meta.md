@@ -35,13 +35,21 @@ The lines as implemented: [rules/programs-verbs.md](../rules/programs-verbs.md).
   Otherwise a Library load: the unsaved-work guard (395/398), done when the tab already holds
   those lines; no Library source, labeled "Program B (inline)", Ctrl+S to Save-as (402).
   Blocks: the Load row's program picker gains "code…", a text box. *Defaults (410):* no
-  notes, nested braces or variables (an `X = value` line too) inside, nor more lines than a program
+  notes or nested braces inside, nor more lines than a program
   holds; stored as each line's text joined by `; ` (verb `load_inline`); the mark
   kept through edits ("(inline*)"), cleared by a Library load, Save or Save-as; a line done
   because the tab holds its lines marks the tab inline unless its source holds them; the
   instruction list's entry inserts the first plain command (`load {idle} into A`); Blocks'
   box applies on Enter or leaving it, code that doesn't read kept there ("doesn't read",
   the reason in its hover, the row one line high).
+- **Variables in a `load` line's braces (Matt, Dec 26; 503).** An inline line may name or set a
+  variable anywhere the same line could in a program (`load {fund AXIS up to rank 5} into B`, `load
+  {MODE = 2} into this`). The loaded line keeps the name, and the variable is read each time that
+  line runs, never frozen at the load. Whatever finds a line's variables looks in the braces too
+  (removing one, its type, saving and loading, errors on the `load` line, highlighting). Done when
+  the tab holds those lines as written, names and all. Lists stay out, an `X = LIST[key]` line too,
+  as do block lines, notes, `continue`, `break` and nested braces. *Default (503):* in Blocks such a
+  line stays editable in its code box.
 - **Empty braces clear a tab (Matt, Dec 24; 491).** `load {} into B` (or `this`) clears the tab, as
   an emptied tab is a cleared one (443, [programs-tabs.md](programs-tabs.md)), and sets its
   processors to 0, free for other programs; `this` ends the program's runs for that day. Done when
