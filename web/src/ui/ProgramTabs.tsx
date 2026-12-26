@@ -10,6 +10,7 @@ import { act, store } from '../store';
 import { slotLetter } from '../format';
 import { tip } from './helpText';
 import { ProcBadge, ProcControl } from './Processors';
+import { panelText } from '../panelText';
 
 /** `at`: the program open; `testid`: each tab's test id prefix (its index appended; the
  * Restart and Clear buttons' are the prefix and `restart`, `clear`); `title`: the other tabs'
@@ -38,13 +39,13 @@ export function ProgramTabs({ programs, at, testid, title, pick, drafted, clear 
             {...tip(
               i === at
                 ? named !== undefined
-                  ? `From the Library's ${named}${q.unsaved ? ', with unsaved edits' : ''}`
+                  ? panelText('tabs.from_library', { program: named, unsaved: q.unsaved ? panelText('tabs.unsaved') : '' })
                   : source !== undefined
-                    ? `Loaded by an inline load line${q.unsaved ? ', with unsaved edits' : ''}`
+                    ? panelText('tabs.from_inline', { unsaved: q.unsaved ? panelText('tabs.unsaved') : '' })
                     : undefined
                 : // 425: another tab's source name is cut at 12em: its hover carries it whole.
                   named !== undefined
-                  ? `${title ? `${title}. ` : ''}From the Library's ${named}`
+                  ? `${title ? `${title}. ` : ''}${panelText('tabs.from_library', { program: named, unsaved: '' })}`
                   : title,
             )}
             onClick={() => i !== at && pick(i)}
@@ -70,7 +71,7 @@ export function ProgramTabs({ programs, at, testid, title, pick, drafted, clear 
         class="te-restart"
         data-testid={`${testid}restart`}
         disabled={lines === 0}
-        {...tip(lines === 0 ? 'Nothing to restart' : `Run Program ${slotLetter(at)} again from line 1, every line fresh`)}
+        {...tip(lines === 0 ? panelText('tabs.nothing_to_restart') : panelText('tabs.restart', { program: slotLetter(at) }))}
         onClick={() => act({ type: 'restart_program', program: at })}
       >
         Restart
@@ -83,10 +84,10 @@ export function ProgramTabs({ programs, at, testid, title, pick, drafted, clear 
         disabled={lines === 0 && !drafted}
         {...tip(
           lines > 0 || drafted
-            ? `Empty Program ${slotLetter(at)} (Ctrl+Z brings it back)`
+            ? panelText('tabs.empty', { program: slotLetter(at) })
             : programs[at]?.undo_clear != null
-              ? 'Nothing to clear (Ctrl+Z brings back what was cleared)'
-              : 'Nothing to clear',
+              ? panelText('tabs.nothing_to_clear_undo')
+              : panelText('tabs.nothing_to_clear'),
         )}
         onClick={clear}
       >

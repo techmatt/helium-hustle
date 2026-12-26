@@ -59,7 +59,7 @@ through it), a pin (name, year, what it opened), a chart point (the value that y
 compared timeline's then).
 
 **Panel text** follows 242's rule ([rulings/ui.md](../rulings/ui.md)): no intro paragraph,
-nothing the player can see for themselves; labels and hovers stay in the component.
+nothing the player can see for themselves; hovers are `panels.json` rows too (502).
 
 ## States
 

@@ -4,16 +4,17 @@
 
 import type { View } from '../engine';
 import { daysText as days, num, small } from '../format';
-import { ResChip, name } from './common';
+import { ResChip, name, PanelLine } from './common';
 import { crowdText, leaveText, promoteText, speculatorsHere, waveText } from './speculatorText';
+import { panelText } from '../panelText';
 
 /** The counters the player has unlocked against the speculators: only those, never hints. */
 function counters(v: View): string[] {
   const out: string[] = [];
-  if (v.buildings.some((b) => b.id === 'arbitrage_engine' && b.visible)) out.push('Each working Arbitrage Engine removes speculators from every market each day.');
+  if (v.buildings.some((b) => b.id === 'arbitrage_engine' && b.visible)) out.push(panelText('speculators.engines'));
   // 485: a Promote answers the player's own launches; only the Rhetoric talent makes it a counter.
   if (Number(v.speculators!.promote_removed) > 0 && v.commands.some((c) => c.id.startsWith('promote_') && c.unlocked)) out.push(promoteText(v.speculators!));
-  if (v.research.some((r) => r.id === 'speculator_analysis' && r.done)) out.push('Speculator Analysis makes each Arbitrage Engine remove more speculators.');
+  if (v.research.some((r) => r.id === 'speculator_analysis' && r.done)) out.push(panelText('speculators.analysis'));
   return out;
 }
 
@@ -32,9 +33,8 @@ export function SpeculatorsBody({ v }: { v: View }) {
         <span class="adv-name">Speculators</span>
         <span class={`adv-status adv-${here ? 'active' : 'away'}`}>{here ? 'Active' : 'Away'}</span>
       </div>
-      <p class="adv-line">Earth's speculators have learned that your money moves markets, and they want a piece of all of it.</p>
-      <div class="adv-countdown" data-testid="speculators-countdown" data-days={s.countdown}>
-        Next wave in <b>{days(s.countdown)}</b>
+      <p class="adv-line"><PanelLine id="speculators.who" /></p>
+      <div class="adv-countdown" data-testid="speculators-countdown" data-days={s.countdown}><PanelLine id="speculators.next_wave" vars={{ time: <b>{days(s.countdown)}</b> }} />
       </div>
       {w && (
         <div class="adv-forecast" data-testid="speculators-forecast" data-lands={w.lands}>
@@ -61,15 +61,15 @@ export function SpeculatorsBody({ v }: { v: View }) {
       )}
       <dl class="adv-facts">
         <dt>Drawn by</dt>
-        <dd>The credits you earn.{w ? ` One speculator comes for every ${num(w.per_speculator)} of them${Number(w.mult) < 1 ? ', before your talents make the wave smaller' : ''}.` : ' The more you earn, the bigger the next wave.'}</dd>
-        <dt>What they do</dt>
+        <dd><PanelLine id="speculators.from_credits" />{w ? ` ${panelText('speculators.per_credits', { credits: num(w.per_speculator), talents: Number(w.mult) < 1 ? panelText('speculators.before_talents') : '' })}` : ` ${panelText('speculators.more_you_earn')}`}</dd>
+        <dt><PanelLine id="speculators.what_they_do" /></dt>
         <dd>
-          <div>A wave comes every {days(s.every)}. Some of it goes to every market, and more goes to the goods whose launches have paid you most since the last wave.</div>
-          <div>The more speculators are on a market, the less its good pays.</div>
+          <div><PanelLine id="speculators.wave_every" vars={{ time: days(s.every) }} /></div>
+          <div><PanelLine id="speculators.crowd_effect" /></div>
         </dd>
         {s.landed && (
           <>
-            <dt>How they leave</dt>
+            <dt><PanelLine id="speculators.how_they_leave" /></dt>
             <dd data-testid="speculators-leave">{leaveText(s)}</dd>
           </>
         )}

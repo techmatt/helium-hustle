@@ -32,6 +32,7 @@ import {
   type TimelineRow,
 } from './timelineData';
 import { tip } from './helpText';
+import { panelText } from '../panelText';
 
 export const timelineTakeover: Takeover = {
   id: 'timeline',
@@ -103,7 +104,7 @@ export function TimelineView({ s }: { s: Store }) {
             <input type="checkbox" data-testid="tl-details" checked={details} onChange={(e) => setDetails((e.target as HTMLInputElement).checked)} /> Details
           </label>
           {d.best && (
-            <label class="tl-check" {...tip(`Timeline ${d.best.number}, the most credits earned`)}>
+            <label class="tl-check" {...tip(panelText('timeline.best', { number: d.best.number }))}>
               <input type="checkbox" data-testid="tl-compare" checked={compare} onChange={(e) => setCompare((e.target as HTMLInputElement).checked)} /> Compare
             </label>
           )}
@@ -114,7 +115,7 @@ export function TimelineView({ s }: { s: Store }) {
       <RunTable row={d.current} perYear={s.view.saga.days_per_year} lit={lit} setLit={setLit} />
       {d.passesDown.length > 0 && (
         <div class="card tl-passes" data-testid="tl-passes">
-          <h3>What passes down</h3>
+          <h3><PanelLine id="timeline.passes_title" /></h3>
           <ul>
             {d.passesDown.map((t) => (
               <li key={t.text}>{t.hint ? <span {...tip(t.hint)}>{t.text}</span> : t.text}</li>
@@ -292,7 +293,7 @@ function Chart({
   return (
     <div ref={ref} class="tl-chart-body">
       {width > 0 && (
-        <svg width={W} height={H} class="tl-svg" role="img" aria-label="The timeline: runs, retirement gaps, a chart and milestones from the calendar's start to the arrival">
+        <svg width={W} height={H} class="tl-svg" role="img" aria-label={panelText('timeline.chart_name')}>
           <defs>
             <pattern id="tl-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
               <rect width="6" height="6" class="tl-hatch-bg" />
@@ -309,9 +310,7 @@ function Chart({
               <text x={(X(cur.act1.from) + X(cur.act1.to)) / 2} y={chartY + CHART_H / 2 - 4} class="tl-band-title">
                 Act 1
               </text>
-              <text x={(X(cur.act1.from) + X(cur.act1.to)) / 2} y={chartY + CHART_H / 2 + 10} class="tl-band-sub">
-                before the calendar
-              </text>
+              <text x={(X(cur.act1.from) + X(cur.act1.to)) / 2} y={chartY + CHART_H / 2 + 10} class="tl-band-sub"><PanelLine id="timeline.before_calendar" /></text>
             </g>
           )}
           {litSeg && <rect x={X(litSeg.start)} y={TOP} width={Math.max(2, X(litSeg.end) - X(litSeg.start))} height={bottom - TOP} class="tl-run-hl" data-testid="tl-run-hl" />}
@@ -559,7 +558,7 @@ const runYears = (g: RunSeg) => {
   if (g.act1) return end === null ? 'Act 1' : `Act 1–${end}`;
   return `${Math.floor(g.start)}–${end}`;
 };
-const best = (g: RunSeg) => (g.shipments === 0 ? 'no launches' : `best launch ${num(g.bestLaunch)} · ${g.shipments} launch${g.shipments === 1 ? '' : 'es'}`);
+const best = (g: RunSeg) => (g.shipments === 0 ? 'no launches' : panelText('timeline.best_launch', { credits: num(g.bestLaunch), launches: g.shipments, es: g.shipments === 1 ? '' : 'es' }));
 /** A figure for a card: whole below 100 to one decimal, never "-0". */
 const fig = (x: number) => num(Math.abs(x) < 0.05 ? 0 : x);
 
@@ -570,7 +569,7 @@ function HoverCard({ h, d, mode, perYear }: { h: Hover; d: TimelineData; mode: C
     const g = c.seg;
     body = (
       <>
-        <CardHead kicker={`Timeline ${c.row.number}`} title={g.current ? `Run ${g.number}: this run` : `Run ${g.number}`} />
+        <CardHead kicker={`Timeline ${c.row.number}`} title={g.current ? panelText('timeline.this_run', { number: g.number }) : `Run ${g.number}`} />
         <dl class="xv-dl">
           <dt>Years</dt>
           <dd>{runYears(g)}</dd>
@@ -591,7 +590,7 @@ function HoverCard({ h, d, mode, perYear }: { h: Hover; d: TimelineData; mode: C
     const g = c.seg;
     body = (
       <>
-        <CardHead kicker={`Timeline ${c.row.number}`} title={g.years !== null ? `Retired ${Math.floor(g.start)}–${Math.floor(g.end)}` : 'Retired, before the calendar'} />
+        <CardHead kicker={`Timeline ${c.row.number}`} title={g.years !== null ? `Retired ${Math.floor(g.start)}–${Math.floor(g.end)}` : panelText('timeline.retired_before')} />
         {g.held.length > 0 && (
           <dl class="xv-dl">
             {g.held.map((k) => (

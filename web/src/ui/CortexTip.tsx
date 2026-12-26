@@ -5,6 +5,7 @@ import { store } from '../store';
 import { EffectGroups, InHoverCard } from './effectLines';
 import { Diamond } from './icons';
 import { GLOW, axGlow, color, live, rank, sectorOf, type Node, type State } from './cortexTree';
+import { panelText } from '../panelText';
 
 /** The tooltip's status line for a node (or one part of a split socket); none for a locked one
  * (481: the tree outlines what would open it). */
@@ -12,23 +13,23 @@ function why(n: Node, st: State, tpFree: number, part: number | null): string | 
   const pick = live.picks[n.id];
   // 432: a plan's own lines: nothing in it is owned or bought.
   if (live.planning && st === 'owned') {
-    if (n.parts && part !== null && part !== pick) return `Click to switch the plan from ${n.parts[pick].name} to this part. Right-click takes the socket out of the plan.`;
-    return n.kind === 'end' ? 'In the plan: it grants an Axiom there. Right-click to remove it.' : 'In the plan. Right-click to remove it.';
+    if (n.parts && part !== null && part !== pick) return panelText('cortex_tip.plan_switch', { name: n.parts[pick].name });
+    return n.kind === 'end' ? panelText('cortex_tip.plan_axiom') : panelText('cortex_tip.plan_held');
   }
-  if (live.planning && (st === 'buyable' || st === 'partial')) return n.parts ? 'Click a part to add it to the plan.' : 'Click to add it to the plan.';
+  if (live.planning && (st === 'buyable' || st === 'partial')) return n.parts ? panelText('cortex_tip.plan_part') : panelText('cortex_tip.plan_add');
   switch (st) {
     case 'owned':
-      if (n.parts && part !== null && part !== pick) return `Click to switch from ${n.parts[pick].name} to this part, free. Right-click frees the socket.`;
-      if (n.parts) return 'Lit. Click another part to switch, free; right-click to remove.';
-      return n.kind === 'end' ? 'Owned: it granted an Axiom. Right-click to remove.' : 'Owned. Right-click to remove.';
+      if (n.parts && part !== null && part !== pick) return panelText('cortex_tip.switch', { name: n.parts[pick].name });
+      if (n.parts) return panelText('cortex_tip.lit');
+      return n.kind === 'end' ? panelText('cortex_tip.owned_axiom') : panelText('cortex_tip.owned');
     case 'locked':
       return null;
     case 'partial':
-      return tpFree < 1 ? 'No free talent point for the next rank.' : 'Click for the next rank. The talents joined to it open at full rank.';
+      return tpFree < 1 ? panelText('cortex_tip.no_point_rank') : panelText('cortex_tip.next_rank');
     case 'open':
-      return 'Open, but no free talent point.';
+      return panelText('cortex_tip.no_point');
     default:
-      return n.parts ? 'Click a part to take it; the others stay dim, and a click switches to one later, free.' : n.ranks > 1 ? 'Click to buy. Fill every rank to open what lies beyond.' : 'Click to buy.';
+      return n.parts ? panelText('cortex_tip.take_part') : n.ranks > 1 ? panelText('cortex_tip.buy_ranks') : panelText('cortex_tip.buy');
   }
 }
 
@@ -36,7 +37,7 @@ function why(n: Node, st: State, tpFree: number, part: number | null): string | 
 export function Tip({ n, part, st, tpFree, refusal }: { n: Node; part: number | null; st: State; tpFree: number; refusal: string | null }) {
   const s = sectorOf(n.sector);
   const pp = n.parts && part !== null ? n.parts[part] : null;
-  const price = n.parts ? '1 talent point, one part lit at a time (switching is free)' : n.ranks > 1 ? `1 talent point a rank, ${n.ranks} ranks` : '1 talent point';
+  const price = n.parts ? panelText('cortex_tip.cost_split') : n.ranks > 1 ? panelText('cortex_tip.cost_ranks', { ranks: n.ranks }) : '1 talent point';
   // An end node's Axiom is a rule fact, kept when the kind line went (373).
   // "Grants a ◆ Vigilance Axiom", the symbol and name in the branch's color (Matt, Dec 18; 404).
   const cost =
@@ -59,27 +60,27 @@ export function Tip({ n, part, st, tpFree, refusal }: { n: Node; part: number | 
   // A talent pending removal: a click on it keeps it (re-adding cancels the removal).
   const keep = removing && (st === 'buyable' || (st === 'partial' && tpFree >= 1));
   const activePick = live.activePicks[n.id];
-  const keepLine = n.parts && part !== activePick ? 'Click to switch to this part at your next retirement instead.' : 'Click to keep it: that cancels the removal.';
+  const keepLine = n.parts && part !== activePick ? panelText('cortex_tip.switch_next') : panelText('cortex_tip.keep');
   const line = refusal ?? (keep ? keepLine : why(n, st, tpFree, part));
   const waits = store.view.cortex?.waits;
   // What the next retirement does here (224), above the status line.
   const pendLine = live.draft.has(n.id)
     ? pend === 'removing'
-      ? 'Draft: removing at your next retirement once you resume; works until then.'
+      ? panelText('cortex_tip.draft_removing')
       : pend === 'switching'
-        ? `Draft: switching at your next retirement once you resume${n.parts && activePick !== undefined ? `: ${n.parts[activePick].name} works until then` : ''}.`
+        ? panelText('cortex_tip.draft_switching', { until: n.parts && activePick !== undefined ? panelText('cortex_tip.works_until', { name: n.parts[activePick].name }) : '' })
         : pend !== 'adding'
           ? // The draft undid a removal, a switch or an addition queued before it (458).
             live.ranks[n.id] > 0
-            ? 'Draft: kept as it works now.'
-            : 'Draft: taken back, so it will not start.'
-          : `Draft: not yet committed. Committed when you resume, it starts ${waits ? 'at your next retirement' : 'once a point is free'}; undo it free until then.`
+            ? panelText('cortex_tip.draft_kept')
+            : panelText('cortex_tip.draft_back')
+          : panelText('cortex_tip.draft_new', { when: waits ? panelText('cortex.when_retirement') : panelText('cortex.when_point') })
     : pend === 'removing'
-      ? 'Removing at your next retirement: works until then.'
+      ? panelText('cortex_tip.removing')
       : pend === 'adding'
-        ? `Adding: ${waits ? 'starts at' : 'waits for a free point or'} your next retirement.`
+        ? panelText('cortex_tip.adding', { when: waits ? 'starts at' : panelText('cortex.waits_point') })
         : pend === 'switching'
-          ? `Switching at your next retirement${n.parts && activePick !== undefined ? `: ${n.parts[activePick].name} works until then` : ''}.`
+          ? panelText('cortex_tip.switching', { until: n.parts && activePick !== undefined ? panelText('cortex_tip.works_until', { name: n.parts[activePick].name }) : '' })
           : null;
   const switchable = !!n.parts && st === 'owned' && part !== null && part !== live.picks[n.id];
   const tone = refusal ? 'cx-tip-bad' : keep || st === 'buyable' || (st === 'partial' && tpFree >= 1) || switchable ? 'cx-tip-ok' : st === 'owned' ? 'cx-tip-own' : 'cx-tip-muted';

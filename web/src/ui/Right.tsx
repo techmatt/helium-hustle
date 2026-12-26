@@ -31,6 +31,7 @@ import { ProcBadge, ProcControl } from './Processors';
 import { typeName } from './spaceDraw';
 import { waveLine } from './speculatorText';
 import { tip } from './helpText';
+import { panelText } from '../panelText';
 
 export function Right({
   s,
@@ -138,7 +139,7 @@ function Programs({
             data-program={i}
             aria-selected={i === program}
             class={q.processors > 0 ? 'running' : 'idle'}
-            {...tip(q.status?.tip ?? `Program ${slotLetter(i)}: no processors`)}
+            {...tip(q.status?.tip ?? panelText('programs.no_processors', { program: slotLetter(i) }))}
             onClick={() => setProgram(i)}
           >
             {/* The light: how yesterday's runs went (the engine's judgment and hover, which
@@ -154,13 +155,13 @@ function Programs({
         {/* 348 (Matt): −/+ sit with the count they change (Processors.tsx); Reset and Editor,
             the program's own actions, stay on the right. */}
         <ProcControl v={v} program={program} testid="proc" />
-        <button type="button" class="tiny prog-reset" {...tip('Clear this program')} disabled={entries.length === 0} onClick={() => editProgram(program, () => [])}>
+        <button type="button" class="tiny prog-reset" {...tip(panelText('programs.clear'))} disabled={entries.length === 0} onClick={() => editProgram(program, () => [])}>
           Reset
         </button>
         {/* 344 (Matt): saving and loading live in the Programs view's Library panel; this
             opens the view on this program's tab. 458: not before Programming opens it. */}
         {navShown(v, 'programs') && (
-          <button type="button" class="link small prog-editor-link" data-testid="open-editor" {...tip(`Edit Program ${slotLetter(program)} in the Programs view, with the library`)} onClick={openPrograms}>
+          <button type="button" class="link small prog-editor-link" data-testid="open-editor" {...tip(panelText('programs.edit', { program: slotLetter(program) }))} onClick={openPrograms}>
             Editor
           </button>
         )}
@@ -290,7 +291,7 @@ function Events({ s }: { s: Store }) {
               key={l.key}
               class={`event-item${events.includes(l.key) ? ' is-unread' : ''}`}
               data-event={l.event.id}
-              {...tip('Show this event')}
+              {...tip(panelText('activity.show_event'))}
               onClick={() => replayEvent(l.event)}
             >
               <span class="event-title">{l.event.title}</span>
@@ -302,7 +303,7 @@ function Events({ s }: { s: Store }) {
               key={l.key}
               class={`event-item${events.includes(l.key) ? ' is-unread' : ''}`}
               data-project-done={l.project.id}
-              {...tip('Show this project')}
+              {...tip(panelText('activity.show_project'))}
               onClick={() => replayProject(l.project)}
             >
               <span class="event-title">{l.project.name}</span>
@@ -371,19 +372,19 @@ function describe(v: View, a: Activity): ComponentChildren {
       );
     // ATLAS (306): met, then his three actions.
     case 'atlas_met':
-      return `ATLAS has taken notice of you (${num(a.amount ?? '0', 0)} land owned)`;
+      return panelText('activity.atlas_notices', { land: num(a.amount ?? '0', 0) });
     case 'atlas_land_rush':
-      return `ATLAS: Land rush, land costs ${atlasSize(a)} more, fading over ${num(a.quantity ?? '0', 0)} days`;
+      return panelText('activity.atlas_land_rush', { share: atlasSize(a), days: num(a.quantity ?? '0', 0) });
     case 'atlas_grid_disruption':
-      return `ATLAS: Grid disruption, ${atlasSize(a)} of your energy output taken, fading over ${num(a.quantity ?? '0', 0)} days`;
+      return panelText('activity.atlas_grid', { share: atlasSize(a), days: num(a.quantity ?? '0', 0) });
     case 'atlas_lunar_fracking':
-      return `ATLAS: Lunar fracking, your buildings make ${atlasSize(a)} less regolith, fading over ${num(a.quantity ?? '0', 0)} days`;
+      return panelText('activity.atlas_fracking', { share: atlasSize(a), days: num(a.quantity ?? '0', 0) });
     case 'quest':
       return `Quest complete: ${name(v, a.id)}`;
     case 'achievement':
       return `Achievement: ${name(v, a.id)}`;
     case 'achievement_row':
-      return `Achievement row complete: ${name(v, a.id)}`;
+      return panelText('activity.achievement_row', { row: name(v, a.id) });
     case 'wave_achievement':
       return `Wave achievement: ${name(v, a.id)}`;
     case 'research':
@@ -393,24 +394,24 @@ function describe(v: View, a: Activity): ComponentChildren {
     case 'unlock':
       // The program instructions (`program_logic`).
       // 348: Build from its Commands card; the rest from the Programs view.
-      return 'Programs can now use Build (a card on Commands), Buy Land and verb lines';
+      return panelText('activity.verbs');
     // The timeline's lines (165: their ids showed, "swarm_overloaded").
     case 'timeline':
       return `Timeline ${a.id.replace(/^timeline_/, '')} began`;
     case 'victory':
-      return 'Victory: the swarm overloaded';
+      return panelText('activity.victory');
     case 'swarm_repelled':
-      return 'The swarm was driven back';
+      return panelText('activity.driven_back');
     case 'earth_tech':
       return `Earth Tech: ${name(v, a.id)}`;
     // The swarm's scouts (225): `wave_<n>_<count>`, `destroyed_<number>`, `escaped_<number>`,
     // `cleared_<wave>`.
     case 'scouts': {
       const [what, x, y] = a.id.split('_');
-      if (what === 'wave') return `Flight ${x} has arrived: ${y} ${y === '1' ? 'scout' : 'scouts'}`;
-      if (what === 'destroyed') return `Scout #${x} destroyed by Earth's warships`;
-      if (what === 'cleared') return `Scouts: flight ${x} closed, its last scout gone`;
-      return `Scout #${x} teleported away`;
+      if (what === 'wave') return panelText('activity.flight_arrived', { flight: x, count: y, scouts: y === '1' ? 'scout' : 'scouts' });
+      if (what === 'destroyed') return panelText('activity.scout_destroyed', { number: x });
+      if (what === 'cleared') return panelText('activity.scouts_closed', { flight: x });
+      return panelText('activity.scout_escaped', { number: x });
     }
     // Earth's yards (250): `launched_<type>`.
     case 'warships':
@@ -418,9 +419,9 @@ function describe(v: View, a: Activity): ComponentChildren {
     // The arrival's battle (232): `arrived`, `won_<wave>`, `lost_<wave>` (a wave unfinished
     // at the battle's tick limit is a loss too).
     case 'battle': {
-      if (a.id === 'arrived') return 'The swarm has arrived: the battle begins';
+      if (a.id === 'arrived') return panelText('activity.battle_begins');
       const [what, w] = a.id.split('_');
-      return what === 'won' ? `Wave ${w} beaten` : `Wave ${w} lost: Earth falls`;
+      return what === 'won' ? `Wave ${w} beaten` : panelText('activity.wave_lost', { wave: w });
     }
     default:
       return name(v, a.id);

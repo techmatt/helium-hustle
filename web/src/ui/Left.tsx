@@ -7,13 +7,14 @@ import { speedsOffered } from '../clock';
 import { boredomRate, capitalize, compact, held, num, perDay, signed } from '../format';
 import { fastSpeeds, navHasNews, playerSetSpeed, seen, type Store } from '../store';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { Breakdown, RateCell, Section, isCapped, modText, navShown, risingIsBad, surplusUsed } from './common';
+import { Breakdown, RateCell, Section, isCapped, modText, navShown, risingIsBad, surplusUsed, PanelLine } from './common';
 import { AdversaryTracker } from './adversaries';
 import { Chip, NavIcon } from './icons';
 import { navSlots } from './navSlots';
 import { DOT_TEXT, shortOfFuelText, tileFlags } from './padState';
 import { resHelp, tip, buttonTip } from './helpText';
 import { FIRST_GROUP } from './resourceOrder';
+import { panelText } from '../panelText';
 
 /** The Resources panel's two groups: `FIRST_GROUP` (resourceOrder.ts, the order every card's
  * resource list follows), then every other resource in the engine's order. */
@@ -184,7 +185,7 @@ export function Left({
                     class={`res-row${opens ? '' : ' no-breakdown'}${isOpen ? ' open' : ''}${s.fresh.has(`resource:${r.id}`) ? ' is-new' : ''}`}
                     // The name whole, should the column cut it (329): a resource's card
                     // (data-help) names it and wins; a row without one shows this tooltip.
-                    {...tip(opens ? `${r.name}: click for where it comes from and goes` : r.name)}
+                    {...tip(opens ? panelText('resources.row', { name: r.name }) : r.name)}
                     {...resHelp(r.id)}
                     tabIndex={0}
                     aria-expanded={opens ? isOpen : undefined}
@@ -256,9 +257,9 @@ function InsightMeter({ cx }: { cx: CortexView }) {
   const cost = Number(cx.next_cost);
   const pct = cost > 0 ? Math.min(100, (100 * Number(cx.next_progress)) / cost) : 0;
   return (
-    <tr class="res-meter" data-res-meter="insight" {...tip(`Talent points: ${cx.free} free of ${cx.points}. The next comes at ${held(cx.next_cost)} more Insight than the last; spending a point costs no Insight.`)}>
+    <tr class="res-meter" data-res-meter="insight" {...tip(panelText('resources.talent_points', { free: cx.free, points: cx.points, more: held(cx.next_cost) }))}>
       <td colSpan={3}>
-        <span class="muted small">Insight to next talent point</span> <b data-testid="insight-to-next">{held(cx.to_next)}</b>
+        <span class="muted small"><PanelLine id="resources.next_talent" /></span> <b data-testid="insight-to-next">{held(cx.to_next)}</b>
         <span class="res-meter-track">
           <span class="res-meter-fill" style={{ width: `${pct}%` }} />
         </span>

@@ -13,6 +13,7 @@ import { ifFired, type Store } from '../store';
 import { tip } from './helpText';
 import { padsLine, passSentence, resultText } from './lineResult';
 import { NOT_YET, skipReason } from './passText';
+import { panelText } from '../panelText';
 
 /** A status dot: ran (green), skipped by its `if` or at its cap (gray), won't parse (red), not unlocked
  * this run (amber), failed (a hollow red ring), not run (an empty ring), a note (none). */
@@ -62,24 +63,24 @@ const DOT_OF: Record<LineOutcome, Dot> = {
 };
 
 /** An `else` line's gutter title: it never runs, like a note. */
-const ELSE_TITLE = 'Else: free; its if decides which body runs';
+const ELSE_TITLE = () => panelText('gutter.else');
 
 /** (438) An `else if` line's gutter title on a day it wasn't checked. */
-const ELSE_IF_TITLE = 'Else if: checked, for the day, only when every branch above it was false; otherwise free';
+const ELSE_IF_TITLE = () => panelText('gutter.else_if');
 
 /** What a line that is always free does, for its gutter title and its hover (416, 463). */
 export function freeTitle(e: Entry | undefined): string | null {
   switch (e?.op) {
     case 'else':
-      return ELSE_TITLE;
+      return ELSE_TITLE();
     case 'continue':
-      return 'Continue: free; the program goes back to the top of the loop around it, or to its first line';
+      return panelText('gutter.continue');
     case 'break':
-      return 'Break: free; the program leaves the loop around it and goes on after it';
+      return panelText('gutter.break');
     case 'breakpoint':
-      return 'Breakpoint: free; the game pauses at the end of any day a program passes it';
+      return panelText('gutter.breakpoint');
     case 'list':
-      return 'List: free; the program passes it, and its other lines can read it';
+      return panelText('gutter.list');
     default:
       return null;
   }
@@ -88,8 +89,12 @@ export function freeTitle(e: Entry | undefined): string | null {
 /** The title of a line that doesn't run (a line that does says what this pass did at it). */
 export const DOT_TITLE = {
   // Unparsed, or refused only for where it stands (a second else).
-  red: 'Not valid here',
-  amber: 'Valid, but not unlocked yet this run',
+  get red() {
+    return panelText('gutter.invalid');
+  },
+  get amber() {
+    return panelText('gutter.locked');
+  },
   note: 'A note',
 };
 
@@ -116,7 +121,7 @@ export function noteStatus(title: string = DOT_TITLE.note): LineStatus {
 
 /** (468) A line that runs and that the program doesn't hold yet (a draft's new line). */
 export function newLineStatus(): LineStatus {
-  return { dot: 'none', note: null, title: `${NOT_YET}.`, pass: `${NOT_YET}.`, fired: null, repeat: null };
+  return { dot: 'none', note: null, title: `${NOT_YET()}.`, pass: `${NOT_YET()}.`, fired: null, repeat: null };
 }
 
 /** A red (unparsed) or amber (locked) line, and why: the notes column says the engine's
@@ -133,7 +138,7 @@ export function entryStatus(v: View, s: Store, program: number, j: number): Line
   const p = v.programs[program];
   const e = p.entries[j];
   if (e.op === 'note') return noteStatus();
-  const error = e.op === 'unparsed' ? (p.errors?.[j] ?? 'not valid here') : null;
+  const error = e.op === 'unparsed' ? (p.errors?.[j] ?? panelText('gutter.invalid_note')) : null;
   if (error !== null) return flaggedStatus('red', error);
   // Amber as the Text mode's parse says it (an `else` under a locked `if` too).
   const locked = p.locked?.[j] ?? null;
@@ -153,7 +158,7 @@ export function entryStatus(v: View, s: Store, program: number, j: number): Line
   // 438: an `else if` not checked (a branch above ran, or the chain wasn't reached) is free,
   // as an `else` is; checked, on the last day or (468) this pass, it shows as an `if` does.
   const checked = (o: LineOutcome | null | undefined) => o === 'true' || o === 'false';
-  if (e.op === 'else_if' && !checked(outcome) && !checked(p.passed?.[j])) return noteStatus(ELSE_IF_TITLE);
+  if (e.op === 'else_if' && !checked(outcome) && !checked(p.passed?.[j])) return noteStatus(ELSE_IF_TITLE());
   const fired = e.op === 'if' || e.op === 'else_if' || e.op === 'while' ? ifFired(program, j) : null;
   // A count a variable stands for is its value now, whole and at least 0, as the engine
   // resolves it each time the line runs (328, `variables::count`).
@@ -174,7 +179,7 @@ export function GutterMark({ st, line }: { st: LineStatus | null; line: number }
     // Not run on the last day (jumped with its `if`, or not reached): the last pass, muted.
     // A gray with a note (skipped at its cap) was reached today: its pass is current.
     const stale = (st.dot === 'gray' && st.note === null) || st.dot === 'none' ? ' rep-stale' : '';
-    const title = `${r.done}/${r.of} days${r.failed > 0 ? `, ${r.failed} failed` : ''}${r.partial > 0 ? `, ${r.partial} in part` : ''}${r.skipped > 0 ? `, ${r.skipped} skipped${r.pads ? ', no pad ready' : ' at the cap'}` : ''}${stale ? ' (an earlier pass)' : ''}. ${st.title}`;
+    const title = `${r.done}/${r.of} days${r.failed > 0 ? `, ${r.failed} failed` : ''}${r.partial > 0 ? `, ${r.partial} in part` : ''}${r.skipped > 0 ? `, ${r.skipped} skipped${r.pads ? panelText('gutter.no_pad') : ` ${panelText('gutter.at_cap')}`}` : ''}${stale ? ` ${panelText('gutter.earlier')}` : ''}. ${st.title}`;
     if (r.of <= MAX_DOTS) {
       return (
         <span class={`rep-dots${stale}`} data-line={line} data-line-status={st.dot} data-repeat={`${r.done}/${r.of}`} data-repeat-failed={r.failed} data-repeat-skipped={r.skipped} {...tip(title)}>

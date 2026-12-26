@@ -7,9 +7,10 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { AtlasAction, AtlasSpike, AtlasView, View } from '../engine';
 import { capitalize, daysText as days, num, numDown } from '../format';
 import { act } from '../store';
-import { Bar } from './common';
+import { Bar, PanelLine } from './common';
 import { Term } from './HelpCard';
 import { tip } from './helpText';
+import { panelText } from '../panelText';
 
 /** ATLAS's actions in words (306): his card here, and the `atlas_next` reading's label
  * (ProgramLogic.tsx). */
@@ -21,9 +22,15 @@ export const ATLAS_ACTIONS: Record<AtlasAction, string> = {
 
 /** What each does, for *What he does*. */
 const DOES: Record<AtlasAction, string> = {
-  land_rush: 'land costs more',
-  grid_disruption: 'takes a share of your energy output every day',
-  lunar_fracking: 'cuts the regolith your buildings make',
+  get land_rush() {
+    return panelText('atlas.does_land_rush');
+  },
+  get grid_disruption() {
+    return panelText('atlas.does_grid');
+  },
+  get lunar_fracking() {
+    return panelText('atlas.does_fracking');
+  },
 };
 
 /** A share as a whole percent; one under 1% to a tenth, never less than 0.1%. */
@@ -50,8 +57,7 @@ export function AtlasBody({ v }: { v: View }) {
         <span class="adv-name">ATLAS</span>
         <span class={`adv-status adv-${a.noticed ? 'active' : 'away'}`}>{a.noticed ? 'Active' : 'Away'}</span>
       </div>
-      <p class="adv-line">
-        A rival mining AI driven purely to maximize returns.{a.noticed ? ' He has judged you a rival big enough to get in the way.' : ''}
+      <p class="adv-line"><PanelLine id="atlas.who" />{a.noticed ? ` ${panelText('atlas.who_noticed')}` : ''}
       </p>
       <div class="adv-strength">
         <span class="muted">
@@ -61,13 +67,12 @@ export function AtlasBody({ v }: { v: View }) {
       </div>
       <div class="muted" data-testid="atlas-notice">
         {a.noticed
-          ? `He noticed you this timeline. You own ${num(a.land_owned, 0)} land.`
-          : `He notices you once you own more than ${num(a.notice_land, 0)} land in a timeline (now ${num(a.land_owned, 0)}).`}
+          ? panelText('atlas.noticed', { land: num(a.land_owned, 0) })
+          : panelText('atlas.notices', { notice: num(a.notice_land, 0), land: num(a.land_owned, 0) })}
       </div>
       {/* Always shown while he is counting down (306, 377). */}
       {a.countdown !== null && (
-        <div class="adv-countdown" data-testid="atlas-countdown" data-days={a.countdown}>
-          Next action in {days(a.countdown)}
+        <div class="adv-countdown" data-testid="atlas-countdown" data-days={a.countdown}><PanelLine id="atlas.next_action" vars={{ time: days(a.countdown) }} />
         </div>
       )}
       {a.next_action && (
@@ -78,15 +83,13 @@ export function AtlasBody({ v }: { v: View }) {
       {a.timeline && a.noticed && <AtlasTimeline a={a} daysPerYear={v.saga.days_per_year} />}
       <dl class="adv-facts">
         <dt>Drawn by</dt>
-        <dd>
-          Land you own past {num(a.stir_land, 0)}, once he has noticed you. Land past {num(a.full_land, 0)} makes him no stronger.
-        </dd>
-        <dt>What he does</dt>
+        <dd><PanelLine id="atlas.strength" vars={{ from: num(a.stir_land, 0), to: num(a.full_land, 0) }} /></dd>
+        <dt><PanelLine id="atlas.what_he_does" /></dt>
         <dd data-testid="atlas-effects">
           {a.effects.map((e) => (
             <div key={e.action} data-action={e.action} data-size={e.size}>
               {ATLAS_ACTIONS[e.action]}: {DOES[e.action]}
-              {e.days > 0 ? ` (now ${signed(e.action, e.size)}, gone in ${days(e.days)})` : ''}.
+              {e.days > 0 ? ` ${panelText('atlas.effect_now', { size: signed(e.action, e.size), days: days(e.days) })}` : ''}.
             </div>
           ))}
         </dd>
@@ -112,24 +115,15 @@ function Appeasement({ a }: { a: AtlasView }) {
   return (
     <div class="atlas-pay" data-testid="atlas-pay">
       {Number(a.price) <= 0 ? (
-        <div data-testid="atlas-price">
-          ATLAS asks nothing for now.
-          {a.countdown !== null && ' You owned too little land when he chose his next action, so it will do nothing.'}
+        <div data-testid="atlas-price"><PanelLine id="atlas.asks_nothing" />{a.countdown !== null && ` ${panelText('atlas.asks_nothing_land')}`}
         </div>
       ) : paidOff ? (
-        <div data-testid="atlas-price">
-          ATLAS is paid off: he has all <b class="num">{price}</b> Insight he wanted, and his next action is {cut(a.full_cut)} less effective. All new Insight is yours until he
-          names his next price.
-        </div>
+        <div data-testid="atlas-price"><PanelLine id="atlas.paid_off" vars={{ price: <b class="num">{price}</b>, cut: cut(a.full_cut) }} /></div>
       ) : (
         <>
-          <div data-testid="atlas-price">
-            ATLAS wants <b class="num">{price}</b> fresh Insight before his next action. Paid in full, that action is {cut(a.full_cut)} less effective.
-          </div>
+          <div data-testid="atlas-price"><PanelLine id="atlas.wants" vars={{ price: <b class="num">{price}</b>, cut: cut(a.full_cut) }} /></div>
           {!a.share_blocked && (
-            <div data-testid="atlas-paid">
-              Paid so far: <span class="num">{num(Math.floor(Number(a.paid)), 0)}</span> of <span class="num">{price}</span> ({cut(a.cut)} less effective).{' '}
-              {a.a_day === null ? 'He acts before any more Insight comes in.' : `About ${Number(a.a_day) < 1 ? num(Math.ceil(Number(a.a_day) * 10 - 1e-6) / 10) : num(Math.ceil(Number(a.a_day)), 0)} a day would cover it.`}
+            <div data-testid="atlas-paid"><PanelLine id="atlas.paid_so_far" vars={{ paid: <span class="num">{num(Math.floor(Number(a.paid)), 0)}</span>, price: <span class="num">{price}</span>, cut: cut(a.cut), pace: a.a_day === null ? panelText('atlas.pace_none') : panelText('atlas.pace', { per_day: Number(a.a_day) < 1 ? num(Math.ceil(Number(a.a_day) * 10 - 1e-6) / 10) : num(Math.ceil(Number(a.a_day)), 0) }) }} />
             </div>
           )}
         </>
@@ -140,12 +134,11 @@ function Appeasement({ a }: { a: AtlasView }) {
         </div>
       ) : (
         <label class="atlas-share">
-          <span>
-            Share of new Insight for ATLAS: <b class="num">{share}%</b>
+          <span><PanelLine id="atlas.share" vars={{ share: <b class="num">{share}%</b> }} />
           </span>
           <input
             type="range"
-            aria-label="Share of new Insight for ATLAS"
+            aria-label={panelText('atlas.share_label')}
             min={0}
             max={100}
             step={1}
@@ -208,7 +201,7 @@ function AtlasTimeline({ a, daysPerYear }: { a: AtlasView; daysPerYear: number }
   const shape = (s: AtlasSpike, h: string) => `${x(s.from)},${BASE} ${x(s.from)},${y(h)} ${x(s.to)},${BASE}`;
   const words = (s: AtlasSpike) =>
     `${ATLAS_ACTIONS[s.action]}, ${s.from === 0 ? 'now' : `in ${days(s.from)}`}: ${atlasEffectText(s.action, s.size)}${
-      s.size === s.full ? '' : ` (${atlasEffectText(s.action, s.full)} with nothing paid)`
+      s.size === s.full ? '' : ` ${panelText('atlas.nothing_paid', { full: atlasEffectText(s.action, s.full) })}`
     }, gone in ${days(s.to)}`;
   const spots = labelSpots(t.spikes.map((s) => ({ x: x(s.from), y: y(s.full_height) })), W);
   const halfYears = Array.from({ length: Math.floor((t.days * 2) / daysPerYear) + 1 }, (_, i) => i);
@@ -222,8 +215,7 @@ function AtlasTimeline({ a, daysPerYear }: { a: AtlasView; daysPerYear: number }
           </span>
         ))}
         <span class="atlas-key atlas-unpaid">
-          <i /> with nothing paid
-        </span>
+          <PanelLine id="atlas.unpaid" vars={{ icon: <i /> }} /></span>
       </figcaption>
       <svg ref={svg} viewBox={`0 0 ${W} ${BASE + 18}`} height={BASE + 18} role="img" aria-label={capitalize(t.spikes.map(words).join('; ') || 'nothing ahead')}>
         {halfYears.map((i) => {

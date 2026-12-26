@@ -1,0 +1,5 @@
+[
+  {"id": "earth_tech:artificial_cognition_tech.description", "rule": 13, "why": "Matt's own example of an effect sentence that stays (421): the card prints only Opens project."},
+  {"id": "panels:earth_tech.directed_mult.text", "rule": 15, "why": "A full sentence: What you direct is its subject, counts its verb."},
+  {"id": "panels:projects.excess_hint.text", "rule": 15, "why": "A full sentence: What a day would lose is its subject, goes its verb."}
+]

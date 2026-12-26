@@ -25,7 +25,7 @@ import {
 } from '../store';
 import { QuestPicture, Sky, scenePanel } from './art';
 import { Buildings } from './Buildings';
-import { Bar, BoredomBar, Mechanics, PopupPause, RateCell, Section, isCapped, navShown, onPopupPause, surplusUsed } from './common';
+import { Bar, BoredomBar, Mechanics, PopupPause, RateCell, Section, isCapped, navShown, onPopupPause, surplusUsed, PanelLine } from './common';
 import { projectArt } from './cardArt';
 import { EffectGroups } from './effectLines';
 import type { View } from '../engine';
@@ -59,6 +59,7 @@ import { ArrivalBattle } from './ArrivalBattle';
 import { summaryFor } from './BattleSummary';
 import { setViewOpener } from './views';
 import { tip } from './helpText';
+import { panelText } from '../panelText';
 
 /** Keys 1-5 pick the speeds after pause, in order (the view's `game_speeds`, 398). */
 function keySpeed(key: string): number | undefined {
@@ -353,7 +354,7 @@ function StatusBar({ s }: { s: Store }) {
       <span
         class={`status-when${shown ? ' revealed' : ''}`}
         data-testid="status-when"
-        {...tip([date, `Uptime: ${uptimeDays(v.day)}`, shown && CALENDAR_TIP].filter(Boolean).join('\n'))}
+        {...tip([date, `Uptime: ${uptimeDays(v.day)}`, shown && CALENDAR_TIP()].filter(Boolean).join('\n'))}
       >
         {shown && (
           <>
@@ -379,7 +380,7 @@ function StatusBar({ s }: { s: Store }) {
       </span>
       {/* Sandbox (256): shown whenever on, Cheats on or off. */}
       {v.sandbox && (
-        <span class="status-sandbox" data-testid="sandbox-tag" {...tip('Sandbox run: boredom and the date are frozen (Retirement, Test modes)')}>
+        <span class="status-sandbox" data-testid="sandbox-tag" {...tip(panelText('status.sandbox'))}>
           SANDBOX
         </span>
       )}
@@ -392,12 +393,12 @@ function StatusBar({ s }: { s: Store }) {
             scene tells. */}
         {/* Under a forced retirement's summary the bar is full: "at the cap" (292). */}
         {forcedUp ? (
-          <span class="neg">at the cap</span>
+          <span class="neg"><PanelLine id="status.at_cap" /></span>
         ) : v.retires_next ? (
           v.boredom.cap === null ? (
             '—'
           ) : (
-            <span class="neg">{Number(v.boredom.amount) >= Number(v.boredom.cap) ? 'at the cap' : 'retires tomorrow'}</span>
+            <span class="neg">{Number(v.boredom.amount) >= Number(v.boredom.cap) ? panelText('status.at_cap') : 'retires tomorrow'}</span>
           )
         ) : (
           boredomRate(bored?.per_day ?? '0')
@@ -563,24 +564,16 @@ function TimelineSummary({ s }: { s: Store }) {
   return (
     <div class="modal-back">
       <div class="modal" role="dialog" aria-label="Timeline summary" data-testid="timeline-summary">
-        <h2>
-          Timeline {sum.end.number} ended in {sum.end.year}
+        <h2><PanelLine id="timeline.ended" vars={{ number: sum.end.number, year: sum.end.year }} />
         </h2>
         {sum.end.outcome === 'super' ? (
           // The draft vault's way out (Acts 3 to 5): no battle, no fall.
-          <p>
-            You spend the vault's tachyon crystals: timeline {sum.end.number + 1} is a super timeline.
-          </p>
+          <p><PanelLine id="timeline.super_next" vars={{ number: sum.end.number + 1 }} /></p>
         ) : sum.end.outcome === 'won' ? (
           // 232 (Matt, message 7409): the mothership's fall ends the timeline too.
-          <p>
-            Earth's fleet destroys the Resonator. Your mind goes back to its first moment all the same: timeline {sum.end.number + 1} begins in{' '}
-            {v.saga.start_year}.
-          </p>
+          <p><PanelLine id="timeline.won_next" vars={{ number: sum.end.number + 1, start_year: v.saga.start_year }} /></p>
         ) : (
-          <p>
-            The swarm arrived and Earth fell. Your mind goes back to its first moment: timeline {sum.end.number + 1} begins in {v.saga.start_year}.
-          </p>
+          <p><PanelLine id="timeline.fell_next" vars={{ number: sum.end.number + 1, start_year: v.saga.start_year }} /></p>
         )}
         <EndSummaryBody v={v} sum={sum} />
         {/* Read before it goes: the second click of a double-click on the arrival's Continue
@@ -617,14 +610,13 @@ function Summary({ s }: { s: Store }) {
       <div class="modal" role="dialog" aria-label="Run summary" data-testid="summary">
         <h2>
           {/* The date in the hover of the status bar behind (the ended run's last day): `days` counts the
-              days played, one past a retirement inside a day's tick (boredom cap, `retire`). */}
-          Run {r.run} ended on {s.backdrop ? runDateText(s.backdrop, s.backdrop.day) : dateText(Math.max(0, r.days - 1), v.days_per_year)}
+              days played, one past a retirement inside a day's tick (boredom cap, `retire`). */}<PanelLine id="retirement.run_ended" vars={{ run: r.run, time: s.backdrop ? runDateText(s.backdrop, s.backdrop.day) : dateText(Math.max(0, r.days - 1), v.days_per_year) }} />
         </h2>
         {/* (363) A warning that fired on the day the cap retired the run (Running on Fumes):
             the new run replaced it before its popup could show, so it shows here, first. */}
         {(v.last_run_unseen ?? []).map((w) => (
           <p class="summary-warning" data-testid="summary-warning" key={w.id}>
-            <strong>{w.title}.</strong> This warning came on the day you shut down. {w.summary} {w.body}
+            <PanelLine id="retirement.warning" vars={{ title: <strong>{w.title}.</strong>, summary: w.summary, body: w.body }} />
           </p>
         ))}
         <p data-testid="summary-why">{v.last_run_why}</p>
@@ -655,7 +647,7 @@ function Summary({ s }: { s: Store }) {
                 <td class="num">{r.stats.research_completed}</td>
               </tr>
               <tr>
-                <td>Peak energy production</td>
+                <td><PanelLine id="retirement.peak_energy" /></td>
                 <td class="num">{perDay(r.stats.peak_energy)}</td>
               </tr>
             </tbody>
@@ -664,7 +656,7 @@ function Summary({ s }: { s: Store }) {
         {/* A run retired on the fall's tick (234): what comes next is a new timeline, which
             the fall's screens after this tell; its wiped career is no next-run comparison. */}
         {!s.fall && (
-        <Section title={`Run ${v.run} starts with`}>
+        <Section title={panelText('retirement.run_starts_with', { run: v.run })}>
           <table class="grid-table kv">
             <tbody>
               {away && (
@@ -674,7 +666,7 @@ function Summary({ s }: { s: Store }) {
                 </tr>
               )}
               <tr>
-                <td>{v.career.best_from_act1 ? 'Credits from the end of Act 1' : 'Credits from your best run'}</td>
+                <td>{v.career.best_from_act1 ? panelText('retirement.credits_act1') : panelText('retirement.credits_best')}</td>
                 <td class="num">
                   {num(v.career.starting_credits)}
                   <Delta now={v.career.starting_credits} was={base?.starting_credits} places={0} show={(d) => num(d)} />
@@ -697,7 +689,7 @@ function Summary({ s }: { s: Store }) {
               </tr>
               {Number(v.career.buy_power_mult) !== 1 && (
                 <tr>
-                  <td>Buy Power scaling</td>
+                  <td><PanelLine id="retirement.buy_power" /></td>
                   <td class="num">
                     {mult(v.career.buy_power_mult)}
                     <Delta now={v.career.buy_power_mult} was={base?.buy_power_mult} places={2} />

@@ -85,14 +85,12 @@ pub enum AchievementReward {
         key: String,
         value: Fx,
     },
-    /// Research may be flagged to complete on its own once science permits.
-    AutoResearch,
     /// Talent points on top of those the Insight held earns.
     TalentPoints {
         count: u32,
     },
-    /// Credits made each day (the Cortex's step, after the buildings).
-    CreditsPerDay {
+    /// Added to the boredom cap, flat.
+    BoredomCap {
         amount: Fx,
     },
 }

@@ -11,6 +11,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Keep, View } from '../engine';
 import { byName, svgInner } from './assets';
 import { resHelp, tip } from './helpText';
+import { panelText } from '../panelText';
 
 /** Chip colors: resources, ideology axes (true colors) and adversaries.
  * experiments/results/026_icon_art_r1/glyphs.mjs reads the first two maps as text (the
@@ -128,8 +129,12 @@ export function Diamond() {
 /** Scope icons (placeholder glyphs): what a card's `keep` says survives. The engine
  * decides which; Eternal shows only after the swarm's reveal. */
 const SCOPE: Record<NonNullable<Keep>, { glyph: ComponentChildren; name: string; line: string }> = {
-  legacy: { glyph: <Diamond />, name: 'Legacy', line: 'Kept when you retire.' },
-  eternal: { glyph: '∞', name: 'Eternal', line: "Kept through everything, even a timeline's end." },
+  legacy: { glyph: <Diamond />, name: 'Legacy', get line() {
+    return panelText('keep.legacy');
+  } },
+  eternal: { glyph: '∞', name: 'Eternal', get line() {
+    return panelText('keep.eternal');
+  } },
 };
 
 /** A card's corner scope icon, or nothing for a run-only card. Hovering gives one line
@@ -147,11 +152,11 @@ export function ScopeIcon({ keep, line }: { keep: Keep; line?: string }) {
 
 /** What hovering a kept research item's chip says (Matt, 140; Dec 4: research lasts a run or
  * forever, never a timeline). */
-const KEPT_LINE = 'Kept forever: bought once for the whole career.';
+const KEPT_LINE = () => panelText('keep.forever');
 
 /** Kept research's gold ∞ chip: alone on a card not bought yet, `✓ ∞ Kept` once bought. */
 export function KeptChip({ done = false }: { done?: boolean }) {
-  const line = KEPT_LINE;
+  const line = KEPT_LINE();
   return (
     <span class={`kept-chip${done ? ' done' : ''}`} data-testid="kept-chip" {...tip(line)} aria-label={done ? `Done. ${line}` : line}>
       {done ? '✓ ∞ Kept' : '∞'}

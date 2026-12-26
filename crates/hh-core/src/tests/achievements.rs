@@ -6,7 +6,7 @@ use super::support::cheat;
 use super::{f, rules};
 use crate::action::{Action, Cheat};
 use crate::content::{content, AchievementCondition as C};
-use crate::modules::{achievements, cortex, research};
+use crate::modules::{achievements, boredom, cortex};
 use crate::{Fx, GameState, Rules};
 
 fn earn_row(g: &mut GameState, row: &str, n: usize) {
@@ -437,42 +437,62 @@ fn a_won_wave_settles_the_battle_entries() {
 }
 
 #[test]
-fn auto_research_buys_a_flagged_item_once_affordable() {
-    let r = rules();
-    let mut g = act2(&r);
-    g.run.enabled_panels.insert("research".into());
-    g.run.resources.insert("science".into(), Fx::from_int(1_000_000));
-    let item = content()
-        .research
-        .iter()
-        .find(|i| research::blocker(&r, &g, i).is_none())
-        .expect("an item buyable at the start with science")
-        .id
-        .clone();
-    let set = Action::SetAutoResearch { research: item.clone(), on: true };
-    assert!(r.apply(&mut g, &set).is_err(), "refused before row 3 pays");
-    earn_row(&mut g, "row3", 5);
-    r.apply(&mut g, &set).unwrap();
-    assert!(achievements::program_fixed(&g), "flagging is no hand purchase");
-    r.advance(&mut g, 1);
-    assert!(g.run.research.contains(&item), "bought on its own");
-    assert!(achievements::program_fixed(&g), "nor is the auto purchase");
-}
-
-#[test]
-fn row_4_adds_a_talent_point_and_row_5_a_credit_a_day() {
+fn row_3_adds_a_talent_point() {
     let r = rules();
     let mut g = new_game(&r);
     g.career.flags.insert(cortex::UNLOCK_FLAG.into());
     let before = cortex::points(&r, &g).earned;
     let kept = |g: &GameState| r.view(g).cortex.unwrap().bonus_points;
     let kept_before = kept(&g);
-    earn_row(&mut g, "row4", 5);
+    earn_row(&mut g, "row3", 5);
     assert_eq!(cortex::points(&r, &g).earned, before + 1);
     assert_eq!(kept(&g), kept_before + 1, "told as permanent (458)");
-    assert_eq!(achievements::credits_per_day(&r, &g), Fx::ZERO);
+}
+
+/// Row 4 raises the boredom cap by 200 at once, in later runs and in later timelines, and
+/// Boredom's card names Achievements among the cap's sources (502).
+#[test]
+fn row_4_raises_the_boredom_cap_for_good() {
+    let r = rules();
+    let mut g = act2(&r);
+    g.run.enabled_panels.insert("retirement".into());
+    g.career.flags.insert("act2".into()); // the Achievements tile shows
+    let named = |g: &GameState| serde_json::to_string(&r.view(g).help).unwrap().contains("\"achievements\"");
+    let base = r.p.boredom.base_cap;
+    assert_eq!(boredom::cap(&r, &g), Some(base));
+    assert!(!named(&g));
+    earn_row(&mut g, "row4", 5);
+    let raised = Some(base + Fx::from_int(200));
+    assert_eq!(boredom::cap(&r, &g), raised, "at once");
+    assert_eq!(r.view(&g).boredom.cap, raised);
+    assert!(named(&g), "a source on Boredom's card");
+    let run = g.career.run_number;
+    r.apply(&mut g, &Action::Retire).unwrap();
+    assert!(g.career.run_number > run);
+    assert_eq!(boredom::cap(&r, &g), raised, "in a later run");
+    let ended = g.saga.ended;
+    cheat(&r, &mut g, Cheat::ToArrival);
+    for _ in 0..3000 {
+        if g.saga.ended > ended {
+            break;
+        }
+        r.advance(&mut g, 1);
+    }
+    assert!(g.saga.ended > ended, "the timeline ended");
+    assert_eq!(boredom::cap(&r, &g), raised, "in a later timeline");
+}
+
+/// Row 5 multiplies shipyard output, its row named among the sources (502).
+#[test]
+fn row_5_raises_shipyard_output() {
+    let r = rules();
+    let mut g = act2(&r);
+    let key = "earth_production_mult";
+    let before = crate::modifiers::modifier(&r, &g, key);
     earn_row(&mut g, "row5", 5);
-    assert_eq!(achievements::credits_per_day(&r, &g), Fx::ONE);
+    assert_eq!(crate::modifiers::modifier(&r, &g, key), before * f("1.1"));
+    let parts = crate::modifiers::modifier_sources(&r, &g, key);
+    assert!(parts.iter().any(|(s, x)| s.label() == "Achievements: Row 5" && *x == f("1.1")), "{parts:?}");
 }
 
 #[test]

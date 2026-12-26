@@ -49,11 +49,12 @@ import { PanelLine } from './common';
 import { tip } from './helpText';
 import { ListRow, useRowMenus } from './ListRow';
 import { useSavedFlash } from './savedFlash';
+import { panelText } from '../panelText';
 
 /** The longest name a save takes. */
 const NAME_MAX = 40;
 
-const LOAD_TIP = 'Load this game, paused. The game in play is kept as an autosave first.';
+const LOAD_TIP = () => panelText('menu.load');
 const said = (e: unknown) => setNotice(e instanceof Error ? e.message : String(e));
 
 export function Saves({ s }: { s: Store }) {
@@ -102,7 +103,7 @@ export function Saves({ s }: { s: Store }) {
               Rename
             </button>
           )}
-          <button type="button" role="menuitem" class="tiny" data-testid="save-export" {...tip('Download this save as a file')} onClick={() => void exportOne(m.id)}>
+          <button type="button" role="menuitem" class="tiny" data-testid="save-export" {...tip(panelText('menu.download'))} onClick={() => void exportOne(m.id)}>
             Export
           </button>
           <button type="button" role="menuitem" class="tiny" data-testid="save-delete" onClick={() => setDeleting(m.id)}>
@@ -133,18 +134,18 @@ export function Saves({ s }: { s: Store }) {
       }
     >
       {older(m) && (
-        <span class="save-older" data-testid="save-older" {...tip(`This build cannot read it (${older(m)}), so it cannot be loaded.`)}>
+        <span class="save-older" data-testid="save-older" {...tip(panelText('menu.cannot_load', { why: older(m) ?? '' }))}>
           older version
         </span>
       )}
       <span class="loadout-lines muted small" data-size={m.size} {...tip(`${m.kind === 'named' ? `Saved ${new Date(m.at).toLocaleString()}, ` : ''}${(m.size / 1e6).toFixed(1)} MB`)}>
         {m.when}
       </span>
-      <button type="button" class="tiny" data-testid="save-load" disabled={!!older(m)} {...tip(older(m) ? undefined : LOAD_TIP)} onClick={() => void load(m.id)}>
+      <button type="button" class="tiny" data-testid="save-load" disabled={!!older(m)} {...tip(older(m) ? undefined : LOAD_TIP())} onClick={() => void load(m.id)}>
         Load
       </button>
       {m.kind === 'named' && (
-        <button type="button" class="tiny" data-testid="save-overwrite" {...tip('Save the game in play over this one, keeping its name')} onClick={() => save(overwrite(m.id))}>
+        <button type="button" class="tiny" data-testid="save-overwrite" {...tip(panelText('menu.save_over'))} onClick={() => save(overwrite(m.id))}>
           Overwrite
         </button>
       )}
@@ -160,7 +161,7 @@ export function Saves({ s }: { s: Store }) {
       <section class="library" data-testid="saves">
         <h3>Saves</h3>
         <div class="library-save">
-          <label for="save-name">Save game as</label>
+          <label for="save-name"><PanelLine id="menu.save_as" /></label>
           <input
             id="save-name"
             type="text"
@@ -171,7 +172,7 @@ export function Saves({ s }: { s: Store }) {
             onInput={(e) => setName((e.target as HTMLInputElement).value)}
             onKeyDown={(e) => e.key === 'Enter' && okName && save(saveAs(name))}
           />
-          <button type="button" class="tiny" data-testid="save-new" disabled={!okName} {...tip('Save the game in play under this name. A save of that name is replaced.')} onClick={() => save(saveAs(name))}>
+          <button type="button" class="tiny" data-testid="save-new" disabled={!okName} {...tip(panelText('menu.save_new'))} onClick={() => save(saveAs(name))}>
             Save
           </button>
         </div>
@@ -205,8 +206,8 @@ export function Saves({ s }: { s: Store }) {
 function Restart({ timelines }: { timelines: boolean }) {
   const p = restartPoints();
   const rows = [
-    { which: 'run', label: 'Restart this run', point: p.run, missing: 'menu.restart_no_run' },
-    { which: 'timeline', label: 'Restart this timeline', point: p.timeline, missing: 'menu.restart_no_timeline' },
+    { which: 'run', label: panelText('menu.restart_run'), point: p.run, missing: 'menu.restart_no_run' },
+    { which: 'timeline', label: panelText('menu.restart_timeline'), point: p.timeline, missing: 'menu.restart_no_timeline' },
   ] as const;
   return (
     <section class="menu-restart" data-testid="restart">
@@ -235,12 +236,10 @@ function NewGameFrom({ s }: { s: Store }) {
   const starts = s.cheatsEnabled ? savedCheckpoints().filter((c) => c.named && (DEV || !c.dev)) : [];
   return (
     <section class="menu-new" data-testid="new-game-from">
-      <h3>New game from…</h3>
+      <h3><PanelLine id="menu.new_from" /></h3>
       <p data-testid="saved-checkpoints">
         {!confirm ? (
-          <button type="button" data-testid="new-career" onClick={() => setConfirm(true)}>
-            Start a new career…
-          </button>
+          <button type="button" data-testid="new-career" onClick={() => setConfirm(true)}><PanelLine id="menu.new_career" /></button>
         ) : (
           <span class="confirm">
             <span>
@@ -254,9 +253,7 @@ function NewGameFrom({ s }: { s: Store }) {
                 setConfirm(false);
                 newCareer();
               }}
-            >
-              Start a new career
-            </button>
+            ><PanelLine id="menu.new_career_yes" /></button>
             <button type="button" onClick={() => setConfirm(false)}>
               Cancel
             </button>
@@ -330,15 +327,15 @@ function Files() {
         }}
       />
       <p>
-        <button type="button" data-testid="import-save" {...tip('Add a save file to the saves above')} onClick={choose((t) => void importOne(t))}>
+        <button type="button" data-testid="import-save" {...tip(panelText('menu.add_file'))} onClick={choose((t) => void importOne(t))}>
           Import save…
         </button>
       </p>
       <p>
-        <button type="button" data-testid="export-libraries" {...tip('Download every saved program and talent setup as one file')} onClick={exportLibraries}>
+        <button type="button" data-testid="export-libraries" {...tip(panelText('menu.libraries_download'))} onClick={exportLibraries}>
           Export libraries
         </button>{' '}
-        <button type="button" data-testid="import-libraries" {...tip('Add the programs and talent setups of a libraries file to yours')} onClick={choose(onLibraries)}>
+        <button type="button" data-testid="import-libraries" {...tip(panelText('menu.libraries_add'))} onClick={choose(onLibraries)}>
           Import libraries…
         </button>
       </p>
@@ -366,17 +363,17 @@ function Files() {
         </div>
       )}
       <p>
-        <button type="button" data-testid="export-everything" {...tip('Download every save, both libraries and the settings as one backup file')} onClick={() => void exportEverything()}>
+        <button type="button" data-testid="export-everything" {...tip(panelText('menu.backup_download'))} onClick={() => void exportEverything()}>
           Export everything
         </button>{' '}
-        <button type="button" data-testid="import-everything" {...tip('Bring a backup file back: its saves, libraries and settings replace what this browser holds')} onClick={choose(onBackup)}>
+        <button type="button" data-testid="import-everything" {...tip(panelText('menu.backup_restore'))} onClick={choose(onBackup)}>
           Import everything…
         </button>
       </p>
       {backup && (
         <div class="confirm menu-clash" data-testid="backup-confirm">
           <span>
-            <PanelLine id={backupGameReads(backup) ? 'menu.backup_confirm' : 'menu.backup_confirm_older'} vars={{ saves: String(backup.saves.length), date: backup.at ? new Date(backup.at).toLocaleString() : 'an unknown day' }} />
+            <PanelLine id={backupGameReads(backup) ? 'menu.backup_confirm' : 'menu.backup_confirm_older'} vars={{ saves: String(backup.saves.length), date: backup.at ? new Date(backup.at).toLocaleString() : panelText('menu.unknown_day') }} />
           </span>
           <button
             type="button"

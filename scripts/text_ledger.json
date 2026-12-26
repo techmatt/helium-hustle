@@ -1,0 +1,5 @@
+{
+  "events:qcharged_start.payoff": ["90c08bff", 1],
+  "events:qearly_warning.payoff": ["cdd107c0", 1],
+  "events:qknown_on_earth.payoff": ["308ed051", 1]
+}

@@ -45,24 +45,20 @@ Act 2's calendar, falls and timelines theirs ([act2.md](act2.md)); the adversari
   whose id is gone or fingerprint stale, unread (2026-11-27). Text Matt writes fresh comes
   unstamped and is applied by id (`import --unstamped`; 2026-11-28, 136). UI
   prose the engine's view carries (the run summary's line on why the run ended) is content
-  too, in `content/messages.json`. **One text per purpose (Matt, 2026-11-28, 141):** no field
-  repeats or near-repeats another's; a pair collapses to one source the UI reads in both
+  too, in `content/messages.json`, and the client's sentences are in `content/panels.json` (Matt,
+  Dec 12, Dec 26; 502). **Reviewed strings (Matt, Dec 26; 502):** `scripts/text_ledger.json` records each
+  text Matt has judged, so a later pass reads only what is new, changed or touched by a new rule
+  (`prose.py export --unreviewed`). **One text per purpose (Matt, 2026-11-28, 141;
+  text-rules.md, rule 22):** a pair that repeats collapses to one source the UI reads in both
   places (an event with a `story` has no `body`: its popup shows the story). Fields with a distinct purpose stay (a
   feed `summary`, mechanics `effect`/`reward`/`goal`), but a one-off's `summary` that
   near-repeats its own popup text is dropped and the feed shows the title alone (Matt, 142).
   Side quests may have a `payoff` too (amendment #4248), shown above the Reward on their
   completion.
-- **Name who acts on Earth (Matt, Dec 8; 299).** Prose never writes Earth as "it" doing things
-  ("It hails them anyway"): name who acts (governments, admirals, militaries, the yards).
-  Earth as a place or a possession ("Earth's fleet", "its power grids") stays.
-- **State only conditions that can vary (Matt, Dec 11).** For all new text: never state a
-  condition the player can't change ("while the telescope stands" for something that stands
-  the whole timeline); a condition goes in only when it can come and go.
-- **Terse card text (Matt, Dec 13; 353).** A card says what its thing does in one plain
-  sentence: no caps, floors, exception lists or design notes. Helper text (a group note) is
-  for special behavior only, never what every member does. **Card text never repeats what the
-  card already states (Matt, Dec 22; 448):** an effect listed on the card is not said again in
-  its description.
+- **Name who acts on Earth (Matt, Dec 8; 299), State only conditions that can vary (Matt, Dec 11),
+  Terse card text (Matt, Dec 13; 353; Dec 22; 448).** Wording: [text-rules.md](../text-rules.md),
+  rules 8, 20, 19 and 13. Helper text (a group note) is for special behavior only, never what every
+  member does (rule 18).
 - **Story modals (2026-11-23).** Each chain quest's transition pauses the game with two
   modals (Matt, 2026-11-28, 139): the finished quest's completion (its payoff, its reward
   under it), then the next quest's intro (its story, its goal under it, no reward; at an act's start its

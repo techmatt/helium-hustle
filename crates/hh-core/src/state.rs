@@ -587,10 +587,6 @@ pub struct Career {
     pub forever_projects: ProjectBook,
     /// Achievement entries earned (282's grid; an id not in the content counts for nothing).
     pub achievements: BTreeSet<String>,
-    /// Research flagged to complete on its own once science permits (282: the grid's
-    /// auto-research reward). Absent while empty.
-    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
-    pub auto_research: BTreeSet<String>,
     /// Shared, copied only when changed (305).
     pub log: Arc<Vec<LogEntry>>,
     /// The last finished run, as it stood when it retired (display: the UI's

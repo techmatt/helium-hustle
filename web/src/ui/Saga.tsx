@@ -16,11 +16,12 @@ import { Term } from './HelpCard';
 import { tip } from './helpText';
 import { useRetireHover } from './retireHover';
 import { bonusText } from './timelineData';
+import { panelText } from '../panelText';
 
 /** The tag on every draft panel's header. */
 function Draft() {
   return (
-    <span class="draft-tag" {...tip('A draft: rough mechanics and placeholder numbers')}>
+    <span class="draft-tag" {...tip(panelText('vault.draft'))}>
       DRAFT
     </span>
   );
@@ -29,7 +30,7 @@ function Draft() {
 // ---- The bottom bar's calendar (249) ------------------------------------------------
 
 /** In the hover of the bar's whole line (445), under the date and the uptime. */
-export const CALENDAR_TIP = 'The calendar: a day is a day; a retirement costs years';
+export const CALENDAR_TIP = () => panelText('status.calendar');
 
 /** Whether the bottom bar's calendar shows (216: from Act 2's start in timeline 1 and from
  * the first day of every later one). */
@@ -59,8 +60,7 @@ export function CalendarRetire({ v }: { v: View }) {
   return (
     <span class="status-arrival">
       <span class="status-sep"> · </span>
-      <span class="calendar-retire" data-testid="calendar-retire">
-        retire now: back online {g.back_online_year}
+      <span class="calendar-retire" data-testid="calendar-retire"><PanelLine id="status.retire_now" vars={{ year: g.back_online_year }} />
       </span>
     </span>
   );
@@ -87,9 +87,9 @@ export function EndSummaryBody({ v, sum }: { v: View; sum: EndSummary }) {
   sum.after.axes.forEach((a, i) => {
     const b = sum.before.axes[i];
     const cross = modText(a.cross_factor);
-    push(`axis-${a.axis}`, `${capitalize(a.axis)} taken when funding another axis`, cross, b ? modText(b.cross_factor) : cross);
+    push(`axis-${a.axis}`, panelText('timeline.summary_axis', { axis: capitalize(a.axis) }), cross, b ? modText(b.cross_factor) : cross);
   });
-  push('focus', 'Earth Tech control', pct(sum.after.focus_base), pct(sum.before.focus_base));
+  push('focus', panelText('timeline.summary_control'), pct(sum.after.focus_base), pct(sum.before.focus_base));
   push('insight', 'Starting Insight', num(sum.after.insight_start), num(sum.before.insight_start));
   const nonZero = (x: string | undefined) => x !== undefined && Number(x) !== 0;
   // A row: this timeline's figure, the one before's ("–" without one), green when better.
@@ -116,12 +116,11 @@ export function EndSummaryBody({ v, sum }: { v: View; sum: EndSummary }) {
         )}
         <tbody>
           {row('credits', 'Credits earned', e.credits_earned, prior?.credits_earned, (x) => num(x))}
-          {row('tech', 'Earth Tech made', e.earth_tech_made, prior?.earth_tech_made, (x) => num(x), false)}
+          {row('tech', panelText('timeline.summary_tech'), e.earth_tech_made, prior?.earth_tech_made, (x) => num(x), false)}
           {row(
             'fleet',
-            <span {...tip("An estimate (258): each warship's hull and fire, times its type's measured worth")}>
-              <Term id="fleet" /> at the arrival
-            </span>,
+            <span {...tip(panelText('timeline.summary_fleet_help'))}>
+              <PanelLine id="timeline.summary_fleet" vars={{ fleet: <Term id="fleet" /> }} /></span>,
             e.fleet_strength,
             prior?.fleet_strength,
             (x) => num(x, 0),
@@ -154,14 +153,12 @@ export function EndSummaryBody({ v, sum }: { v: View; sum: EndSummary }) {
         </tbody>
       </table>
       {(e.wave_achievements ?? []).length > 0 && (
-        <p data-testid="timeline-summary-waves">
-          Wave achievements earned:{' '}
-          {(e.wave_achievements ?? []).map((n) => v.achievements.waves.find((w) => w.wave === n)?.name ?? `Wave ${n}`).join(', ')}
+        <p data-testid="timeline-summary-waves"><PanelLine id="timeline.summary_achievements" vars={{ names: (e.wave_achievements ?? []).map((n) => v.achievements.waves.find((w) => w.wave === n)?.name ?? `Wave ${n}`).join(', ') }} />
         </p>
       )}
       {changed.length > 0 ? (
         <>
-          <h3>Next timeline starts with</h3>
+          <h3><PanelLine id="timeline.summary_next" /></h3>
           <ul class="summary-changes" data-testid="timeline-summary-records">
             {changed.map((c) => (
               <li key={c.key}>
@@ -176,9 +173,7 @@ export function EndSummaryBody({ v, sum }: { v: View; sum: EndSummary }) {
         </p>
       )}
       <p class="muted small" data-testid="timeline-summary-wave-bonus">
-        {sum.waves === 0 ? 'No waves won' : sum.waves === 1 ? '1 wave won' : `${sum.waves} waves won`}, so records count {bonusText(sum.wave_bonus)}. Details on the Timeline
-        page.
-      </p>
+        <PanelLine id="timeline.summary_records" vars={{ waves: sum.waves === 0 ? panelText('timeline.summary_no_waves') : sum.waves === 1 ? '1 wave won' : `${sum.waves} waves won`, bonus: bonusText(sum.wave_bonus) }} /></p>
     </>
   );
 }
@@ -206,7 +201,7 @@ export function Vault({ s }: { s: Store }) {
           <PanelLine id="vault.locked" />
         </p>
       )}
-      <Section title="In the vault">
+      <Section title={panelText('vault.section')}>
         {Object.keys(g.vault).length === 0 ? (
           <p class="muted">
             <PanelLine id="vault.empty" />
@@ -254,9 +249,7 @@ export function Vault({ s }: { s: Store }) {
           disabled={g.super_blocker !== null}
           {...tip(g.super_blocker ?? undefined)}
           onClick={() => act({ type: 'begin_super_timeline' })}
-        >
-          Begin Super Timeline
-        </button>
+        ><PanelLine id="vault.begin" /></button>
       </Section>
     </div>
   );
@@ -302,12 +295,12 @@ export function Dyson({ s }: { s: Store }) {
 /** The quest whose story tells the outcome: the Epilogue's since 150 moved it there
  * (Overload's story is its setup; 165: the ending showed the setup). */
 const OUTCOME_QUEST = 'qepilogue';
-const ENDING_FALLBACK = 'The swarm overloads everywhere it has ever been. The calendar stops. The Moon is quiet.';
+const ENDING_FALLBACK = () => panelText('dyson.ending_fallback');
 
 /** The outcome's paragraphs (a blank line apart in the text; one panel's). */
 function endingText(v: View) {
   // The Epilogue is the quest in progress after victory (`story` lists completed ones).
   const ep = v.story.find((e) => e.id === OUTCOME_QUEST) ?? (v.quest?.id === OUTCOME_QUEST ? v.quest : undefined);
-  const text = ep?.story?.join('\n\n') || ENDING_FALLBACK;
+  const text = ep?.story?.join('\n\n') || ENDING_FALLBACK();
   return paragraphsOf(text).map((p) => <p key={p}>{p}</p>);
 }

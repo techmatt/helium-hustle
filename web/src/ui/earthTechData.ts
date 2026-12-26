@@ -7,6 +7,7 @@
 
 import type { EarthTechTrackView, EarthTechUpgradeView, EarthTechView } from '../engine';
 import { span } from '../format.ts';
+import { panelText } from '../panelText.ts';
 
 /** A track a scene opens, not open yet (the engine's `hidden`: Fringe before Dr. Quinn's scene
  * in timeline 1, from day 0 later; 248): the view hides it whole until it opens, nothing hinting
@@ -43,7 +44,7 @@ export function etaDays(t: EarthTechTrackView, u: EarthTechUpgradeView, rate: nu
 
 /** "140 days", "2.3 years", "never at this rate", "now". */
 export function etaText(days: number | null, daysPerYear: number): string {
-  if (days === null) return 'never at this rate';
+  if (days === null) return panelText('earth_tech.eta_never');
   if (days === 0) return 'now';
   return span(days, daysPerYear);
 }
@@ -55,7 +56,7 @@ export function toGoText(t: EarthTechTrackView, daysPerYear: number): string | n
   if (!n || t.locked) return null;
   const days = etaDays(t, n, Number(t.rate));
   // Not "never at this rate to go" (252): a track gaining nothing (Fringe unticked) says so.
-  return days === null ? 'not growing now' : `${etaText(days, daysPerYear)} to go`;
+  return days === null ? panelText('earth_tech.eta_not_growing') : `${etaText(days, daysPerYear)} to go`;
 }
 
 /** How an upgrade shows: by name once reached, muted with "seen in timeline N" when seen

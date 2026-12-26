@@ -15,8 +15,9 @@ import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { CortexView } from '../engine';
 import { held, mult } from '../format';
 import { runKey } from '../freshKeys';
+import { panelText } from '../panelText';
 import { act, store, type Store } from '../store';
-import { panelText } from './common';
+import { PanelLine } from './common';
 import type { Takeover } from './Takeover';
 import { CORE_R, RIM_R, SPAN, at, center } from './cortexLayout';
 import { BY_ID, EDGES, GLOW, NODES, SECTORS, axGlow, color, countSteps, drafting, drawPick, drawRank, edgeLit, fmt, fullIn, joins, layout, live, nextSector, num, owned, partMid, plural, rank, refresh, sectorIndex, sectorOf, slice, stateOf, type Node, type Pending, type State, type Theorem } from './cortexTree';
@@ -44,9 +45,9 @@ function retirementChanges(cx: CortexView): string {
   if (cx.talents_removed > 0) parts.push(`−${cx.talents_removed} ${plural(cx.talents_removed, 'talent')}`);
   if (cx.switches > 0) parts.push(`${cx.switches} ${plural(cx.switches, 'part')} switched`);
   const back = cx.points_back;
-  if (back > 0) parts.push(`${back} ${plural(back, 'point')} back to spend`);
+  if (back > 0) parts.push(panelText('cortex.points_back', { count: back, points: plural(back, 'point') }));
   if (back < 0) parts.push(`${-back} more ${plural(-back, 'point')} spent`);
-  return parts.join(', ') || 'the build as queued';
+  return parts.join(', ') || panelText('cortex.as_queued');
 }
 
 // ---- the takeover ----
@@ -134,12 +135,12 @@ function Cortex({ s }: { s: Store }) {
       if (n.parts && part === null) return;
       if (n.parts && owned(n)) {
         if (live.picks[n.id] === part) return;
-        return planDo({ type: 'add', node: n.id, part }, () => `Switched the plan to ${n.parts![part!].name}`);
+        return planDo({ type: 'add', node: n.id, part }, () => panelText('cortex.did_plan_switch', { name: n.parts![part!].name }));
       }
       const st = stateOf(n);
       if (st !== 'buyable' && st !== 'partial') return;
       const nm = n.parts ? n.parts[part!].name : n.name;
-      return planDo({ type: 'add', node: n.id, part: n.parts ? part : null }, () => `Planned ${nm} as talent ${numberOf(n.id)}`);
+      return planDo({ type: 'add', node: n.id, part: n.parts ? part : null }, () => panelText('cortex.did_plan', { name: nm, number: numberOf(n.id) }));
     }
     // An owned split socket switches to a dim part in one click, free: it
     // stays owned whichever part is lit, so nothing beyond it is stranded.
@@ -151,12 +152,12 @@ function Cortex({ s }: { s: Store }) {
           drafting()
             ? `Drafted ${n.parts[part].name}: ${
                 pendingAfter(n.id) === 'switching'
-                  ? 'the switch applies at your next retirement'
+                  ? panelText('cortex.did_switch_later')
                   : pendingAfter(n.id) === 'adding'
-                    ? 'committed when you resume'
+                    ? panelText('cortex.did_draft')
                     : 'nothing changes'
               }`
-            : pendingAfter(n.id) === 'switching' ? `Switching ${from} to ${n.parts[part].name} at your next retirement` : `Switched to ${n.parts[part].name}`,
+            : pendingAfter(n.id) === 'switching' ? panelText('cortex.did_switching', { from, name: n.parts[part].name }) : `Switched to ${n.parts[part].name}`,
         );
       return;
     }
@@ -171,18 +172,18 @@ function Cortex({ s }: { s: Store }) {
     if (wasRemoving) {
       // Re-adding a rank of a talent being removed: a rank may still go, or a split re-added
       // on another part switches at the retirement.
-      if (after === 'removing') return say(`Kept a rank of ${n.name}: a rank still goes at your next retirement`);
+      if (after === 'removing') return say(panelText('cortex.did_keep_rank', { name: n.name }));
       if (after === 'switching' && n.parts) {
         const v = store.view.cortex?.nodes.find((x) => x.id === n.id);
         const from = v?.active_pick != null ? n.parts[v.active_pick].name : '?';
         const to = v?.pick != null ? n.parts[v.pick].name : nm;
-        return say(`Kept ${n.name}: ${from} works now and it switches to ${to} at your next retirement`);
+        return say(panelText('cortex.did_keep_switch', { name: n.name, from, to }));
       }
-      return say(`Kept ${nm}: its removal is canceled`);
+      return say(panelText('cortex.did_keep', { name: nm }));
     }
     const waits = store.view.cortex?.waits;
-    if (drafting()) return say(`Drafted ${nm}: committed when you resume, then it starts ${waits ? 'at your next retirement' : 'once a point is free'} (undo it free until then)`);
-    if (after === 'adding') return say(`Queued ${nm}: it ${waits ? 'starts at' : 'waits for a free point or'} your next retirement`);
+    if (drafting()) return say(panelText('cortex.did_drafted', { name: nm, when: waits ? panelText('cortex.when_retirement') : panelText('cortex.when_point') }));
+    if (after === 'adding') return say(panelText('cortex.did_queued', { name: nm, when: waits ? 'starts at' : panelText('cortex.waits_point') }));
     say(n.kind === 'end' && r >= n.ranks ? `+1 Axiom from ${sectorOf(n.sector).name}` : n.parts ? `Took ${nm}` : `Bought ${nm}${n.ranks > 1 ? ` (${r}/${n.ranks})` : ''}`);
   };
   const remove = (n: Node) => {
@@ -194,40 +195,40 @@ function Cortex({ s }: { s: Store }) {
     }
     setRefusal(null);
     const nm = n.parts ? n.parts[live.picks[n.id]].name : n.name;
-    if (plan) return planDo({ type: 'remove', node: n.id }, () => `Removed ${nm} from the plan: the rest are renumbered`);
+    if (plan) return planDo({ type: 'remove', node: n.id }, () => panelText('cortex.did_plan_remove', { name: nm }));
     const freeBefore = store.view.cortex?.free ?? 0;
     if (!act({ type: 'cortex_remove', node: n.id })) return;
     if (drafting() && pendingAfter(n.id) !== 'removing') {
       // A loaded setup still filling takes its next talent with the point (458).
       const free = store.view.cortex?.free ?? 0;
-      return say(free > freeBefore ? `Took back ${nm}: its point is free again` : `Took back ${nm}: its point went to the plan's next talent`);
+      return say(free > freeBefore ? panelText('cortex.did_back', { name: nm }) : panelText('cortex.did_back_next', { name: nm }));
     }
     // The part that works till then is the active one, whatever a switch had queued (458).
     const was = live.activePicks[n.id];
     const works = n.parts && was !== undefined ? n.parts[was].name : nm;
-    say(pendingAfter(n.id) === 'removing' ? `Removing ${works} at your next retirement: it works until then` : `Took back the queued ${nm}`);
+    say(pendingAfter(n.id) === 'removing' ? panelText('cortex.did_removing', { name: works }) : panelText('cortex.did_back_queued', { name: nm }));
   };
   const learn = (t: Theorem) => {
     if (!live.canLearn.has(t.id)) return;
-    if (plan) return planDo({ type: 'learn', theorem: t.id }, () => `Planned ${t.name} as talent ${numberOf(t.id)}`);
+    if (plan) return planDo({ type: 'learn', theorem: t.id }, () => panelText('cortex.did_plan', { name: t.name, number: numberOf(t.id) }));
     if (!act({ type: 'cortex_learn', theorem: t.id })) return;
     const now = store.view.cortex?.theorems.find((x) => x.id === t.id)?.active;
-    if (drafting()) return say(`Drafted ${t.name}: committed when you resume (right-click takes it back)`);
-    say(now ? `Learned ${t.name}` : store.view.cortex?.waits ? `Learning ${t.name} at your next retirement` : `Queued ${t.name}: it waits for its Axioms or your next retirement`);
+    if (drafting()) return say(panelText('cortex.did_draft_theorem', { name: t.name }));
+    say(now ? `Learned ${t.name}` : store.view.cortex?.waits ? panelText('cortex.did_learning', { name: t.name }) : panelText('cortex.did_queue_theorem', { name: t.name }));
   };
   // 432: a planned Theorem is taken out by a right-click, so it can be placed again later in
   // the order. 461: so is one learned but not working yet (learned while paused), as a talent
   // in the draft; one that works takes a respec.
   const unlearn = (t: Theorem) => {
     if (!live.canUnlearn.has(t.id)) return;
-    if (plan) return planDo({ type: 'unlearn', theorem: t.id }, () => `Removed ${t.name} from the plan`);
-    if (act({ type: 'cortex_unlearn', theorem: t.id })) say(`Took back ${t.name}: its Axioms are free again`);
+    if (plan) return planDo({ type: 'unlearn', theorem: t.id }, () => panelText('cortex.did_plan_remove_theorem', { name: t.name }));
+    if (act({ type: 'cortex_unlearn', theorem: t.id })) say(panelText('cortex.did_back_theorem', { name: t.name }));
   };
   const respec = () => {
-    if (plan) return planDo({ type: 'clear' }, () => 'Plan cleared: your real talents are unchanged');
+    if (plan) return planDo({ type: 'clear' }, () => panelText('cortex.did_clear'));
     if (!act({ type: 'cortex_respec' })) return;
     // Nothing working to take back: the queued ones are gone at once (458).
-    say(store.view.cortex?.pending ? 'Respec queued: every talent point and Axiom comes back at your next retirement, free' : 'Respec: every talent point is free');
+    say(store.view.cortex?.pending ? panelText('cortex.did_respec_queued') : panelText('cortex.did_respec'));
   };
   const setPlanning = (on: boolean) => {
     planner.on = on;
@@ -322,10 +323,10 @@ function Cortex({ s }: { s: Store }) {
     <div class="cx-root" data-testid="cortex" data-planner={plan ? '1' : '0'}>
       <style>{CSS}</style>
       <div class="cx-bar">
-        <span {...tip("Insight is kept across retirements and resets when a timeline ends; the next timeline starts with a share of the Insight record (boosted by its timeline's waves won)")}>
+        <span {...tip(panelText('cortex.insight'))}>
           Insight <b id="cortex-insight">{held(cx.insight)}</b> <span class="cx-dim">{mult(cx.yield_mult)} yield</span>
         </span>
-        <span {...tip(cx.bonus_points > 0 ? `${cx.bonus_points} of the ${cx.points} permanent (Artificial Cognition, quest and achievement rewards)` : undefined)}>
+        <span {...tip(cx.bonus_points > 0 ? panelText('cortex.points_permanent', { permanent: cx.bonus_points, points: cx.points }) : undefined)}>
           Talent points <b id="cortex-tp">{real.free}</b> <span class="cx-dim">free of {cx.points}</span>
         </span>
         {/* Nothing left to take: no "Plan: 0 to take" chip (292). */}
@@ -333,7 +334,7 @@ function Cortex({ s }: { s: Store }) {
           <span
             class="cx-queued"
             data-testid="cortex-plan"
-            {...tip('A loaded talent setup is the plan: each new talent point goes to its next talent that can be taken, in its saved order. Respec ends it.')}
+            {...tip(panelText('cortex.plan_loaded'))}
           >
             Plan: <b>{cx.auto.waiting}</b> <span class="cx-dim">to take</span>
             {cx.auto.next ? (
@@ -348,10 +349,10 @@ function Cortex({ s }: { s: Store }) {
             class="cx-queued cx-draft-chip"
             data-testid="cortex-draft"
             {...tip(
-              "The game is paused: Cortex changes are a draft. Try and undo them freely; nothing takes effect and nothing is granted until you resume. Removing a talent you had before this pause still waits for your next retirement.",
+              panelText('cortex.draft'),
             )}
           >
-            Draft: <b>{cx.draft_changes}</b> {cx.draft_changes === 1 ? 'change' : 'changes'}<span class="cx-dim">, applied when you resume</span>
+            Draft: <b>{cx.draft_changes}</b> {cx.draft_changes === 1 ? 'change' : 'changes'}<span class="cx-dim"><PanelLine id="cortex.draft_applied" /></span>
           </span>
         )}
         {cx.pending && (
@@ -359,14 +360,14 @@ function Cortex({ s }: { s: Store }) {
             class="cx-queued"
             data-testid="cortex-queued"
             {...tip(
-              `Removals keep working until your next retirement and their points return only then; ${cx.waits ? 'after a respec, additions start then too' : 'an addition waits for a free point or your next retirement, and starts the first day it can'}. Re-adding a talent being removed cancels its removal.`,
+              panelText('cortex.removals', { when: cx.waits ? panelText('cortex.additions_respec') : panelText('cortex.additions') }),
             )}
           >
             <span class="cx-dim">Active now:</span> <b>{cx.active_talents}</b> {plural(cx.active_talents, 'talent')}{' '}
-            <span class="cx-dim">· At next retirement:</span> {retirementChanges(cx)}
+            <span class="cx-dim"><PanelLine id="cortex.at_next_retirement" /></span> {retirementChanges(cx)}
           </span>
         )}
-        <span {...tip(`The next talent point comes at ${fmt(nextCost)} more Insight than the last: points come from Insight held, so spending one costs no Insight`)}>
+        <span {...tip(panelText('cortex.next_point', { more: fmt(nextCost) }))}>
           Next <b id="cortex-next">{held(cx.to_next)}</b>{' '}
           <span class="cx-track">
             <span class="cx-fill" style={{ width: `${nextCost > 0 ? (100 * num(cx.next_progress)) / nextCost : 0}%` }} />
@@ -376,7 +377,7 @@ function Cortex({ s }: { s: Store }) {
           {/* 432 (Matt, Dec 20): planner mode, up by Respec. */}
           <label
             class="cx-planner"
-            {...tip('Lay out a talent build of any size and save it for later. The tree shows a scratch plan with no point limit; your real talents do not change.')}
+            {...tip(panelText('cortex.planner'))}
           >
             <input type="checkbox" id="cortex-planner" data-testid="cortex-planner" checked={!!plan} onChange={(e) => setPlanning((e.target as HTMLInputElement).checked)} /> Planner mode
           </label>
@@ -384,7 +385,7 @@ function Cortex({ s }: { s: Store }) {
             type="button"
             id="cortex-respec"
             class="cx-btn cx-danger"
-            {...tip(plan ? 'Empty the plan. Your real talents do not change.' : undefined)}
+            {...tip(plan ? panelText('cortex.planner_clear') : undefined)}
             onClick={respec}
           >
             {plan ? 'Clear plan' : 'Respec'}
@@ -404,7 +405,7 @@ function Cortex({ s }: { s: Store }) {
             <path class="cx-field-soma" d={FIELD.somas} />
             <path class="cx-field-bouton" d={FIELD.boutons} />
           </svg>
-          <svg class="cx-svg" viewBox={`${-VIEW} ${-VIEW} ${2 * VIEW} ${2 * VIEW}`} role="group" aria-label="The Cortex tree">
+          <svg class="cx-svg" viewBox={`${-VIEW} ${-VIEW} ${2 * VIEW} ${2 * VIEW}`} role="group" aria-label={panelText('cortex.tree')}>
             <defs>
               <radialGradient id="cx-bezel-fill" gradientUnits="userSpaceOnUse" cx="0" cy="0" r={BEZEL_OUT}>
                 <stop offset={BEZEL_IN / BEZEL_OUT} style={{ stopColor: 'var(--cx-bezel-edge)' }} />
@@ -591,7 +592,7 @@ function Cortex({ s }: { s: Store }) {
                 load: (name, setup, size) =>
                   planDo({ type: 'load', setup }, () => {
                     const left = size - (planner.view?.talents ?? size);
-                    return `Loaded ${name} into the plan${left > 0 ? `, without ${left} of its talents that a plan cannot take` : ''}: your real talents are unchanged`;
+                    return panelText('cortex.did_load', { name, left_out: left > 0 ? panelText('cortex.did_load_left_out', { count: left }) : '' });
                   }),
               }
             }
@@ -612,9 +613,7 @@ function Cortex({ s }: { s: Store }) {
                   </span>
                 ))}
                 {cx.axioms_earth_tech > 0 && (
-                  <span class="cx-dim" data-testid="cortex-axioms-earth-tech" {...tip("Earth Tech's Axiom nodes give these while held; they go with the timeline.")}>
-                    ({cx.axioms_earth_tech} held from Earth Tech)
-                  </span>
+                  <span class="cx-dim" data-testid="cortex-axioms-earth-tech" {...tip(panelText('cortex.axioms_earth_tech_help'))}><PanelLine id="cortex.axioms_earth_tech" vars={{ count: cx.axioms_earth_tech }} /></span>
                 )}
               </div>
             </div>

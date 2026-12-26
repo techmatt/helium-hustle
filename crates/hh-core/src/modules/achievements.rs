@@ -142,64 +142,16 @@ fn paid_rewards<'a>(r: &'a Rules, g: &'a GameState) -> impl Iterator<Item = &'st
     content().achievement_rows.iter().filter(|row| row_paid(r, g, &row.id)).map(|row| &row.reward)
 }
 
-/// Research may be flagged to complete on its own (a paid row's `auto_research`).
-pub fn auto_research_open(r: &Rules, g: &GameState) -> bool {
-    paid_rewards(r, g).any(|x| matches!(x, AchievementReward::AutoResearch))
-}
-
 /// Talent points the paid rows add to those the Insight held earns.
 pub fn talent_points(r: &Rules, g: &GameState) -> u32 {
     paid_rewards(r, g).map(|x| if let AchievementReward::TalentPoints { count } = x { *count } else { 0 }).sum()
 }
 
-/// Credits the paid rows make a day.
-pub fn credits_per_day(r: &Rules, g: &GameState) -> Fx {
+/// What the paid rows add to the boredom cap (`boredom::cap_value`).
+pub fn boredom_cap_add(r: &Rules, g: &GameState) -> Fx {
     paid_rewards(r, g)
-        .map(|x| if let AchievementReward::CreditsPerDay { amount } = x { *amount } else { Fx::ZERO })
+        .map(|x| if let AchievementReward::BoredomCap { amount } = x { *amount } else { Fx::ZERO })
         .fold(Fx::ZERO, |a, b| a + b)
-}
-
-/// The day's credits from paid rows (the Cortex's step, after the buildings): made as
-/// buildings' output is, so the credit multipliers apply and it counts as earned.
-pub fn day(r: &Rules, g: &mut GameState) {
-    let v = credits_per_day(r, g);
-    if v > Fx::ZERO {
-        super::income::produce(r, g, "achievements", super::economy::CREDITS, v);
-    }
-}
-
-/// Auto-research (step 12, after the events): each flagged item not yet bought this run
-/// whose purchase is allowed now (visible, prerequisites held, the
-/// science on hand) is bought, in content order. Not a hand purchase.
-pub fn auto_research(r: &Rules, g: &mut GameState) {
-    if g.career.auto_research.is_empty() || !auto_research_open(r, g) {
-        return;
-    }
-    for item in &content().research {
-        if g.career.auto_research.contains(&item.id)
-            && !g.run.research.contains(&item.id)
-            && super::research::buyable(r, g, item)
-        {
-            let _ = super::research::buy(r, g, &item.id);
-        }
-    }
-}
-
-/// The `SetAutoResearch` action: flag (or unflag) a research item. Refused before a row
-/// pays auto-research, and for an unknown item.
-pub fn set_auto(r: &Rules, g: &mut GameState, research: &str, on: bool) -> Result<(), String> {
-    if content().research_item(research).is_none() {
-        return Err(format!("unknown research {research:?}"));
-    }
-    if !auto_research_open(r, g) {
-        return Err("auto-research isn't unlocked".into());
-    }
-    if on {
-        g.career.auto_research.insert(research.to_string());
-    } else {
-        g.career.auto_research.remove(research);
-    }
-    Ok(())
 }
 
 fn flow(map: &std::collections::BTreeMap<String, Fx>, r: &str) -> Fx {

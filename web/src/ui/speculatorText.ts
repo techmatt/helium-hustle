@@ -4,6 +4,7 @@
 
 import type { CrowdView, Fx, MarketView, SpeculatorsView, WaveView } from '../engine';
 import { num, small } from '../format.ts';
+import { panelText } from '../panelText.ts';
 
 /** A share as a percent, never "0%" for one above 0. */
 function percent(share: Fx | number): string {
@@ -23,32 +24,32 @@ export function speculatorsHere(s: SpeculatorsView): boolean {
 
 /** A market's speculators and what they do to its price; `good` is its name. */
 export function crowdText(good: string, c: CrowdView): string {
-  if (Number(c.speculators) <= 0) return `No speculators are on ${good}.`;
+  if (Number(c.speculators) <= 0) return panelText('speculators.none_on', { good });
   const who = speculators(c.speculators);
-  if (Number(c.taken) <= 0) return `${who} ${who.endsWith('s') ? 'are' : 'is'} on ${good}, without lowering its price today.`;
-  return `${who} ${who.endsWith('s') ? 'cut' : 'cuts'} the price of ${good} by ${percent(c.taken)}.`;
+  if (Number(c.taken) <= 0) return panelText('speculators.no_cut', { speculators: who, are: who.endsWith('s') ? 'are' : 'is', good });
+  return panelText('speculators.cut', { speculators: who, cut: who.endsWith('s') ? 'cut' : 'cuts', good, share: percent(c.taken) });
 }
 
 /** The next wave's size as it stands today and what it comes from (Threat Forecasting): only this
  * run's credits count, so a run of `day` days younger than that says so (493). */
 export function waveText(w: WaveView, daysPerYear: number, day: number): string {
   const years = num(w.credit_days / daysPerYear);
-  const since = day < w.credit_days ? 'so far this run' : `in the past ${years === '1' ? 'year' : `${years} years`}`;
-  const from = `from the ${num(w.credits)} credits you earned ${since}`;
-  const talents = Number(w.mult) < 1 ? ` Your talents make it ${percent(1 - Number(w.mult))} smaller.` : '';
-  if (w.lands) return `Today it would bring ${speculators(w.size)}, ${from}.${talents}`;
-  return `Today it would be too small to land: ${speculators(w.size)}, ${from}. A wave needs at least ${w.min}.${talents}`;
+  const since = day < w.credit_days ? panelText('speculators.so_far') : panelText('speculators.past_years', { years: years === '1' ? 'year' : `${years} years` });
+  const from = panelText('speculators.wave_from', { credits: num(w.credits), since });
+  const talents = Number(w.mult) < 1 ? ` ${panelText('speculators.wave_talents', { share: percent(1 - Number(w.mult)) })}` : '';
+  if (w.lands) return panelText('speculators.wave_today', { size: speculators(w.size), from, talents });
+  return panelText('speculators.wave_small', { size: speculators(w.size), from, min: w.min, talents });
 }
 
 /** How the speculators on every market leave: their daily share and the working engines'. */
 export function leaveText(s: SpeculatorsView): string {
-  const engines = Number(s.removed) > 0 ? ` Your working Arbitrage Engines remove ${num(s.removed, 3)} more from each market a day.` : '';
-  return `${percent(s.leave)} of the speculators on each market leave every day.${engines}`;
+  const engines = Number(s.removed) > 0 ? ` ${panelText('speculators.engines_remove', { amount: num(s.removed, 3) })}` : '';
+  return panelText('speculators.leave', { share: percent(s.leave), engines });
 }
 
 /** What a Promote removes with the Rhetoric talent, as a counter. */
 export function promoteText(s: SpeculatorsView): string {
-  return `Each time you promote a good, ${num(s.promote_removed, 3)} speculators leave its market.`;
+  return panelText('speculators.promote', { amount: num(s.promote_removed, 3) });
 }
 
 /** A market's demand as a program reads it: floored, so 59.96% never shows 60%, to one decimal
@@ -93,20 +94,20 @@ export function demandTip(m: MarketView, promotes: boolean, reads: boolean): str
   const p = m.parts;
   const clean = m.pay.demand;
   if (!p || m.demand === null || clean === null) return undefined;
-  const bound = (x: Fx) => (Number(x) <= Number(p.min) ? ' (demand never falls lower)' : Number(x) >= Number(p.max) ? ' (demand never rises higher)' : '');
+  const bound = (x: Fx) => (Number(x) <= Number(p.min) ? ` ${panelText('demand.lowest')}` : Number(x) >= Number(p.max) ? ` ${panelText('demand.highest')}` : '');
   return [
     `Demand level ${num(Number(p.level) * 100)}%`,
     `× ${Number(p.swing).toFixed(2)} (market swing)`,
     `= ${sharePercentText(clean)}${bound(clean)}`,
     ...(m.speculators !== null && Number(m.speculators) > 0
-      ? [`With the ${speculators(m.speculators)} on it, ${reads ? 'programs read a demand of' : 'demand is'} ${demandPercent(m.demand)}${bound(m.demand)}.`]
+      ? [panelText('demand.with_speculators', { speculators: speculators(m.speculators), reads: reads ? panelText('demand.programs_read') : 'demand is', demand: demandPercent(m.demand), bound: bound(m.demand) })]
       : []),
-    `Each launch lowers the level${promotes ? ', and each Promote raises it' : ''}.`,
-    'Every day the level drifts back toward its usual value.',
+    panelText('demand.launch', { promote: promotes ? panelText('demand.promote') : '' }),
+    panelText('demand.drifts'),
   ].join('\n');
 }
 
 /** Recent Activity's line for a wave, up to the name of the good hit most. */
 export function waveLine(size: Fx, most: Fx): string {
-  return `A wave of ${num(size, 0)} speculators arrived, ${num(most, 0)} of them on`;
+  return panelText('speculators.arrived', { size: num(size, 0), most: num(most, 0) });
 }

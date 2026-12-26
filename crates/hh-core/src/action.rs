@@ -225,12 +225,6 @@ pub enum Action {
     ImportTalents {
         talents: Vec<crate::state::TalentSetup>,
     },
-    /// Flags a research item to complete on its own once science permits, or unflags it
-    /// (282: the achievements grid's auto-research reward).
-    SetAutoResearch {
-        research: String,
-        on: bool,
-    },
 }
 
 /// The debug cheats (`cheat.rs`). JSON: `{"type": "cheat", "cheat": {"kind": "grant",

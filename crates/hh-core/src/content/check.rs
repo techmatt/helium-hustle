@@ -521,8 +521,7 @@ impl Content {
                     need(modifier(key) && *value > Fx::ZERO, format!("{w}: unknown modifier or a value not above 0"))
                 }
                 AchievementReward::TalentPoints { count } => need(*count > 0, format!("{w}: no talent points")),
-                AchievementReward::CreditsPerDay { amount } => need(*amount > Fx::ZERO, format!("{w}: no credits")),
-                AchievementReward::AutoResearch => {}
+                AchievementReward::BoredomCap { amount } => need(*amount > Fx::ZERO, format!("{w}: no boredom cap")),
             }
         }
         // 290: one wave achievement a wave, 1 up, in order.

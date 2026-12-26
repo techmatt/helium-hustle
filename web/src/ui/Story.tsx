@@ -19,6 +19,7 @@ import { ScopeIcon } from './icons';
 import { Mechanics, PanelHeader, PanelLine, ProgressBar, QuestProgress, QuestTitle, numBelow } from './common';
 import { EffectGroups } from './effectLines';
 import { tip } from './helpText';
+import { panelText } from '../panelText';
 
 /** An act's painted band: its scene's card image, else its own side band (art.tsx
  * `actBand`). When the act has a scene (the one that opens it: Act 1's is the
@@ -39,7 +40,7 @@ function ActBand({ act, name }: { act: number; name: string }) {
       style={art ? { backgroundImage: `url(${art})` } : undefined}
       role={play ? 'button' : undefined}
       tabIndex={play ? 0 : undefined}
-      {...tip(scene ? `Play the scene: ${scene.name}` : undefined)}
+      {...tip(scene ? panelText('story.play_scene', { name: scene.name }) : undefined)}
       // Not the second click of a double-click on a modal's last button.
       onClick={play && ((e) => (e.detail > 0 && justMoved() ? undefined : play()))}
       onKeyDown={
@@ -106,7 +107,7 @@ function Card({
         class="card-toggle"
         data-testid={testid}
         aria-expanded={open}
-        {...tip(open ? 'Collapse' : 'Show the whole story')}
+        {...tip(open ? 'Collapse' : panelText('story.show_whole'))}
         // The second click of a double-click on a modal's last button lands here once the
         // modal is gone: not a toggle (pointer clicks only).
         onClick={(e) => (e.detail > 0 && justMoved() ? undefined : setOpen(!open))}
@@ -236,9 +237,7 @@ export function Story({ s }: { s: Store }) {
                         <button type="button" class="link replay" data-testid="story-replay"
                           // Not the second click of a double-click on a modal's last button.
                           onClick={(e) => (e.detail > 0 && justMoved() ? undefined : replayStory(q))}
-                        >
-                          Replay its story
-                        </button>
+                        ><PanelLine id="story.replay" /></button>
                       </Card>
                     </div>
                   </div>
@@ -308,7 +307,7 @@ function Scenes() {
               class="scene-line"
               data-testid="scene-line"
               data-scene={b.id}
-              {...tip(`Play the scene: ${b.name}`)}
+              {...tip(panelText('story.play_scene', { name: b.name }))}
               // Not the second click of a double-click on a modal's last button.
               onClick={(e) => (e.detail > 0 && justMoved() ? undefined : replayScene(b.id))}
             >
@@ -355,8 +354,8 @@ export function HandsOffMarker({ s, short = false }: { s: Store; short?: boolean
   const days = s.view.achievements.hands_off_days;
   if (days == null) return null;
   const count = daysText(days);
-  const full = `Hands off since day 1 (${count})`;
-  const why = 'No program, processor or variable changed after day 1 and nothing bought by hand this run: the ★ Fixed programs achievements still count.';
+  const full = panelText('achievements.hands_off', { days: count });
+  const why = panelText('achievements.hands_off_help');
   return (
     <span class="hands-off" data-testid="hands-off" {...tip(short ? `${full}. ${why}` : why)}>
       {short ? `Hands off: ${count}` : full}
@@ -380,7 +379,7 @@ export function Achievements({ s }: { s: Store }) {
             {all.filter((a) => a.earned).length}/{all.length}
           </span>
         }
-        chipTip="Achievements earned, of all"
+        chipTip={panelText('achievements.earned')}
       />
       {/* The rules (415: a body paragraph, panels.json rows). */}
       <p class="muted intro" data-testid="achievements-rule">
@@ -411,7 +410,7 @@ export function Achievements({ s }: { s: Store }) {
             {row.name} <span class="muted">· {row.stage}</span>{' '}
             <span class={row.paid ? 'ok' : 'muted'}>
               {row.earned}/{row.entries.length}
-              {row.paid ? ' · reward earned' : ` · ${row.needed} pay the reward`}
+              {row.paid ? ' · reward earned' : ` ${panelText('achievements.needed', { count: row.needed })}`}
             </span>
           </h3>
           <div class={`row-reward${row.paid ? ' is-paid' : ''}`}>
@@ -425,7 +424,7 @@ export function Achievements({ s }: { s: Store }) {
                 data-achievement={a.id}
                 data-testid="badge"
               >
-                <span class="badge-medal" role="img" aria-label={a.earned ? 'Earned' : 'Not earned yet'}>
+                <span class="badge-medal" role="img" aria-label={a.earned ? 'Earned' : panelText('achievements.not_earned')}>
                   {a.earned ? '★' : '☆'}
                 </span>
                 <div class="badge-name">{a.name}</div>
@@ -440,8 +439,8 @@ export function Achievements({ s }: { s: Store }) {
       {hidden > 0 && (
         <p class="muted" data-testid="achievements-hidden">
           {shown.length === 0
-            ? `${hidden} ${hidden === 1 ? 'row of achievements opens' : 'rows of achievements open'} from Act 2, as the story goes on.`
-            : `${hidden} more ${hidden === 1 ? 'row opens' : 'rows open'} as the story goes on, or once you earn ${g.reveal_after} of the row above.`}
+            ? panelText('achievements.hidden_act2', { count: hidden, rows_open: hidden === 1 ? panelText('achievements.hidden_one') : panelText('achievements.hidden_many') })
+            : panelText('achievements.hidden_more', { count: hidden, rows_open: hidden === 1 ? 'row opens' : 'rows open', needed: g.reveal_after })}
         </p>
       )}
       <WaveAchievements s={s} />
@@ -459,9 +458,7 @@ function WaveAchievements({ s }: { s: Store }) {
     <section class="badge-group achievement-row" data-testid="wave-achievements">
       <h3>
         Arrival waves{' '}
-        <span class="muted">
-          · {g.waves.filter((w) => w.earned).length}/{g.waves.length} · each beaten wave's reward is permanent
-        </span>
+        <span class="muted"><PanelLine id="achievements.waves" vars={{ earned: g.waves.filter((w) => w.earned).length, total: g.waves.length }} /></span>
       </h3>
       <div class="badges badges-row">
         {g.waves.map((w) => (
@@ -470,7 +467,7 @@ function WaveAchievements({ s }: { s: Store }) {
             class={`badge ${w.earned ? 'is-earned' : 'is-unearned'}`}
             data-wave-achievement={w.id}
           >
-            <span class="badge-medal" role="img" aria-label={w.earned ? 'Earned' : 'Not earned yet'}>
+            <span class="badge-medal" role="img" aria-label={w.earned ? 'Earned' : panelText('achievements.not_earned')}>
               {w.earned ? '★' : '☆'}
             </span>
             <div class="badge-name">{known ? w.name : '??'}</div>

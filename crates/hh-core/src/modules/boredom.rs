@@ -1,6 +1,6 @@
 //! **boredom**: once Burnout has fired in the career, boredom grows each day by
 //! the phase of the run's day count, times the stacked rate modifiers (a command's flat boredom
-//! counts from the first day); its cap is a base plus Recreation Domes;
+//! counts from the first day); its cap is a base plus a talent, an achievement row and Recreation Domes;
 //! reaching the cap forces retirement (`career`). Act 1 has no cap and no escalation (288)
 //! (docs/rules/boredom.md).
 
@@ -79,10 +79,15 @@ pub fn cap(r: &Rules, g: &GameState) -> Option<Fx> {
 }
 
 /// The boredom cap as Act 2 on has it: the base, plus the talents' `boredom_cap_add`, plus
+/// the achievement rows' (502), plus
 /// every working (active, upkeep-paid) building's `store` on boredom, each × its tagged
 /// axis's modifier (the Recreation Dome).
 pub fn cap_value(r: &Rules, g: &GameState) -> Fx {
-    let mut cap = r.p.boredom.base_cap.saturating_add(super::cortex::bonus(g, "boredom_cap_add"));
+    let mut cap =
+        r.p.boredom
+            .base_cap
+            .saturating_add(super::cortex::bonus(g, "boredom_cap_add"))
+            .saturating_add(super::achievements::boredom_cap_add(r, g));
     for b in &content().buildings {
         let n = g.working(&b.id) as i64;
         if n == 0 {

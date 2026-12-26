@@ -9,6 +9,7 @@ import { padState } from './padState';
 import { Term } from './HelpCard';
 import { tip } from './helpText';
 import { bonusTip, demandCell, demandTip, keptTip, timesCell } from './speculatorText';
+import { panelText } from '../panelText';
 
 /** The cargo chip and picker of a pad or the Mass Driver: the goods the engine allows now; a
  * current good outside them stays shown. */
@@ -62,7 +63,7 @@ export function LaunchPads({ s }: { s: Store }) {
               </th>
               {specs && <th>Speculators</th>}
               <th>Bonuses</th>
-              <th>One unit pays</th>
+              <th><PanelLine id="launch_pads.one_unit" /></th>
             </tr>
           </thead>
           <tbody>
@@ -143,7 +144,7 @@ export function LaunchPads({ s }: { s: Store }) {
             // returning (403: after a launch it neither loads nor launches for its cooldown days).
             const state = padState(p);
             const ready = state === 'ready';
-            const label = { idle: p.unpaid ? 'idle: upkeep unpaid' : 'inactive', paused: 'Paused', nocargo: 'No cargo: pick one', ready: 'Ready', blocked: !p.fueled ? (Number(propellant) > 0 ? 'Full: insufficient fuel' : 'Full: no fuel') : `Full: needs ${num(p.energy)} energy`, returning: `Returning (${p.cooldown} day${p.cooldown === 1 ? '' : 's'})`, loading: 'loading' }[state];
+            const label = { idle: p.unpaid ? panelText('launch_pads.idle') : 'inactive', paused: 'Paused', nocargo: panelText('launch_pads.no_cargo'), ready: 'Ready', blocked: !p.fueled ? (Number(propellant) > 0 ? panelText('launch_pads.no_fuel_or_energy') : panelText('launch_pads.no_fuel')) : panelText('launch_pads.needs_energy', { energy: num(p.energy) }), returning: `Returning (${p.cooldown} day${p.cooldown === 1 ? '' : 's'})`, loading: 'loading' }[state];
             return (
             <div
               class={`card pad pad-${state}${p.active ? '' : ' idle'}${ready ? ' ready' : ''}`}
@@ -160,9 +161,7 @@ export function LaunchPads({ s }: { s: Store }) {
               <label
                 {...tip(
                   Number(p.cargo) > 0 && p.good !== null
-                    ? `Switching cargo returns ${num(p.switch_returns)} of the ${num(p.cargo)} ${name(v, p.good)} loaded to the stockpile${
-                        Number(p.switch_returns) < Number(p.cargo) ? ' (the rest is lost)' : ''
-                      }`
+                    ? panelText('launch_pads.switch', { back: num(p.switch_returns), cargo: num(p.cargo), good: name(v, p.good), rest: Number(p.switch_returns) < Number(p.cargo) ? ` ${panelText('launch_pads.switch_lost')}` : '' })
                     : undefined
                 )}
               >
@@ -188,17 +187,13 @@ export function LaunchPads({ s }: { s: Store }) {
                 </div>
               )}
               <div class="muted small">
-                {p.good === null
-                  ? 'No cargo: pick a good for Load Pads to load'
-                  : `Each Load Pads run loads up to ${num(p.load)} ${name(v, p.good)}`}{' '}
-                · a launch burns the fuel from the shared pool and draws {num(p.energy)} energy
-                {/* 497: the Serenity talent. */}
-                {Number(p.boredom_cut) > 0 ? ` · a full launch removes ${num(p.boredom_cut)} boredom` : ''}
-                {p.cooldown > 0 ? ` · returning: no loading or launch for ${p.cooldown} day${p.cooldown === 1 ? '' : 's'}` : ''}
+                <PanelLine id="launch_pads.launch_draws" vars={{ load: p.good === null
+                  ? panelText('launch_pads.pick_good')
+                  : panelText('launch_pads.load_run', { load: num(p.load), good: name(v, p.good) }), energy: num(p.energy) }} />{/* 497: the Serenity talent. */}
+                {Number(p.boredom_cut) > 0 ? ` ${panelText('launch_pads.full_launch_boredom', { boredom: num(p.boredom_cut) })}` : ''}
+                {p.cooldown > 0 ? ` ${panelText('launch_pads.returning', { days: p.cooldown, s: p.cooldown === 1 ? '' : 's' })}` : ''}
               </div>
-              <div>
-                Would pay <ResChip v={v} id="credits" /> {num(p.pays)} credits now
-              </div>
+              <div><PanelLine id="launch_pads.would_pay" vars={{ icon: <ResChip v={v} id="credits" />, credits: num(p.pays) }} /></div>
               <div class="card-actions">
                 <button
                   type="button"
@@ -211,7 +206,7 @@ export function LaunchPads({ s }: { s: Store }) {
                 <button
                   type="button"
                   class="tiny"
-                  {...tip(p.paused ? undefined : 'A paused pad neither loads nor launches through Launch Pads; Launch still works')}
+                  {...tip(p.paused ? undefined : panelText('launch_pads.paused'))}
                   onClick={() => act({ type: 'set_pad_paused', pad: i, paused: !p.paused })}
                 >
                   {p.paused ? 'Resume loading' : 'Pause loading'}
@@ -233,9 +228,9 @@ function MassDriver({ v }: { v: View }) {
   const d = v.mass_driver!;
   // Full: the engine's `ready` (398), never the page's own comparison.
   const full = d.ready;
-  const label = d.good === null ? 'No cargo: pick one' : full ? (d.powered ? 'Launches today' : 'Full: needs energy') : 'loading';
+  const label = d.good === null ? panelText('launch_pads.no_cargo') : full ? (d.powered ? 'Launches today' : panelText('launch_pads.needs_energy_driver')) : 'loading';
   return (
-    <Section title={`Mass Driver (${d.segments} segment${d.segments === 1 ? '' : 's'})`}>
+    <Section title={panelText('launch_pads.driver', { segments: d.segments, s: d.segments === 1 ? '' : 's' })}>
       <div class="cards">
         <div class="card pad" data-driver data-cargo={d.cargo}>
           <div class="card-head">
@@ -247,15 +242,10 @@ function MassDriver({ v }: { v: View }) {
           </label>
           <Bar frac={Number(d.cargo) / Number(d.capacity)} label={`${numBelow(d.cargo, d.capacity)} / ${num(d.capacity)}`} />
           <div class={`pad-fuel ${d.powered ? 'pos' : 'neg'}`}>
-            <ResChip v={v} id="energy" /> Each launch draws {num(d.energy)} energy
-          </div>
-          <div class="muted small">
-            Loads {num(d.per_day)} a day by itself; launches when full and the energy is on hand
-          </div>
+            <PanelLine id="launch_pads.driver_draws" vars={{ icon: <ResChip v={v} id="energy" />, energy: num(d.energy) }} /></div>
+          <div class="muted small"><PanelLine id="launch_pads.driver_loads" vars={{ per_day: num(d.per_day) }} /></div>
           {d.good !== null && (
-            <div>
-              A full launch would pay <ResChip v={v} id="credits" /> {num(d.pays)} credits now
-            </div>
+            <div><PanelLine id="launch_pads.driver_pays" vars={{ icon: <ResChip v={v} id="credits" />, credits: num(d.pays) }} /></div>
           )}
         </div>
       </div>

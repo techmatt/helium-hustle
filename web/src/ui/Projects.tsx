@@ -7,13 +7,14 @@ import type { ProjectView, View } from '../engine';
 import { daysText, num } from '../format';
 import { act, justMoved, seen, store, type Store } from '../store';
 import { HIDE_COMPLETED_PROJECTS_KEY } from '../storageKeys';
-import { Bar, PanelHeader, PanelLine, ResChip, Section, freshClass, name, numBelow, panelText, useHideCompleted } from './common';
+import { Bar, PanelHeader, PanelLine, ResChip, Section, freshClass, name, numBelow, useHideCompleted } from './common';
 import { EffectGroups } from './effectLines';
 import { panelEntries } from './resourceOrder';
 import { projectArt } from './cardArt';
 import { ScopeIcon } from './icons';
 import { tip } from './helpText';
 import { projectGroups } from './pickerGroups';
+import { panelText } from '../panelText';
 
 export function Projects({ s }: { s: Store }) {
   const v = s.view;
@@ -119,7 +120,7 @@ function HoldButton({ disabled, step, children }: { disabled: boolean; step: (n:
 
 /** The Max button's hover: the most a day the project takes of a cost, and what raises it (499). */
 function maxHow(p: ProjectView, max: string): string {
-  return [`Maximum project funding: ${num(max)}/day`, ...p.max_factors.map((f) => `+${num((Number(f.value) - 1) * 100)}%: ${f.label}`)].join('\n');
+  return [panelText('projects.max_rate', { max: num(max) }), ...p.max_factors.map((f) => `+${num((Number(f.value) - 1) * 100)}%: ${f.label}`)].join('\n');
 }
 
 /** A project's card. A Ships-group one is `compact` on every surface (299): the class, its
@@ -156,7 +157,7 @@ export function Project({ v, p, fresh, readOnly = false, noRanks = false }: { v:
         <h3>{p.name}</h3>
         {p.completed && !p.repeatable && <span class="ok">✓ Complete</span>}
         {/* 352: only a project kept past a timeline's end is tagged (the engine's `keep`). */}
-        {!compact && <ScopeIcon keep={p.keep} line="Kept across timelines." />}
+        {!compact && <ScopeIcon keep={p.keep} line={panelText('projects.kept')} />}
       </div>
       {/* 334: the building card's layout. The picture sits under the title beside the
           effect lines (full sentences) and the status; the description runs the card's full
@@ -182,8 +183,7 @@ export function Project({ v, p, fresh, readOnly = false, noRanks = false }: { v:
             </p>
           )}
           {compact ? (
-            <p class={`small${p.completions > 0 ? ' ok' : ' muted'}`} data-testid="ship-built">
-              Built this timeline: {p.completions}
+            <p class={`small${p.completions > 0 ? ' ok' : ' muted'}`} data-testid="ship-built"><PanelLine id="projects.built" vars={{ count: p.completions }} />
             </p>
           ) : (
             p.repeatable &&
@@ -204,11 +204,9 @@ export function Project({ v, p, fresh, readOnly = false, noRanks = false }: { v:
                 : p.starved
                   ? (
                       // 297: the resource the stock supplies none of, by name.
-                      <>
-                        Stalled: no <ResChip v={v} id={p.starved} /> {name(v, p.starved)} coming in
-                      </>
+                      <><PanelLine id="projects.stalled" vars={{ resource: <ResChip v={v} id={p.starved} />, is_not: name(v, p.starved) }} /></>
                     )
-                  : 'Not every cost is funded'}
+                  : panelText('projects.not_all_funded')}
             </p>
           )}
         </div>
@@ -249,9 +247,7 @@ export function Project({ v, p, fresh, readOnly = false, noRanks = false }: { v:
               <div class="proj-bar">
                 <Bar frac={Number(got) / Number(cost)} label={`${numBelow(got, cost)} / ${num(cost)}`} />
                 {!full && !held && excess && Number(excess) > 0 && (
-                  <span class="proj-excess ok small" data-testid="project-excess" {...tip('Excess production that would have been lost at the cap, added on the last day')}>
-                    +{num(excess)}/day from excess
-                  </span>
+                  <span class="proj-excess ok small" data-testid="project-excess" {...tip(panelText('projects.from_excess_help'))}><PanelLine id="projects.from_excess" vars={{ excess: num(excess) }} /></span>
                 )}
               </div>
               {held ? (
@@ -261,7 +257,7 @@ export function Project({ v, p, fresh, readOnly = false, noRanks = false }: { v:
                   ✓ Funded
                 </span>
               ) : short ? (
-                <span class="proj-rate" data-short {...tip(`The stock covered only ${num(actual)} of the ${num(rate)} a day set`)}>
+                <span class="proj-rate" data-short {...tip(panelText('projects.stock_covered', { actual: num(actual), rate: num(rate) }))}>
                   <span class="neg">{num(actual)}</span> / {num(rate)} per day
                 </span>
               ) : (

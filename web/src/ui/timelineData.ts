@@ -5,6 +5,7 @@
 
 import type { Chronicle, EffectGroup, RecordsView, RunMark, TimelineEnd, TimelineRecord, View, When } from '../engine';
 import { capitalize, num, sharePercent } from '../format.ts';
+import { panelText } from '../panelText.ts';
 
 /** A run: a solid segment on the bar. */
 export type RunSeg = {
@@ -129,9 +130,9 @@ function endedText(why: string | null): string | null {
 /** A past timeline's outcome: "fell to wave 1, 2201". */
 export function outcomeText(e: TimelineEnd): string {
   const wave = e.battles.length ? e.battles[e.battles.length - 1].wave : null;
-  if (e.outcome === 'fell') return wave !== null ? `fell to wave ${wave}, ${e.year}` : `fell, ${e.year}`;
-  if (e.outcome === 'won') return wave !== null ? `won at wave ${wave}, ${e.year}` : `won, ${e.year}`;
-  if (e.outcome === 'super') return `spent the vault, ${e.year}`;
+  if (e.outcome === 'fell') return wave !== null ? panelText('timeline.fell_to_wave', { wave, year: e.year }) : `fell, ${e.year}`;
+  if (e.outcome === 'won') return wave !== null ? panelText('timeline.won_at_wave', { wave, year: e.year }) : `won, ${e.year}`;
+  if (e.outcome === 'super') return panelText('timeline.spent_vault', { year: e.year });
   if (e.outcome === 'victory') return `victory, ${e.year}`;
   return `${e.outcome}, ${e.year}`;
 }
@@ -159,7 +160,7 @@ export function recordSource(rec: TimelineRecord): string {
 /** A record's source and bonus inside a sentence: "Timeline 3's 800K credits, boosted ×1.2 by
  * its 2 waves won" or "Timeline 1's 1M credits (×1: no waves won)". */
 function sourced(rec: TimelineRecord, what: string): string {
-  const boost = rec.waves > 0 ? `, boosted ${bonusText(rec.bonus)} by its ${wavesText(rec.waves)} won` : ` (${bonusText(rec.bonus)}: no waves won)`;
+  const boost = rec.waves > 0 ? panelText('timeline.record_boost', { bonus: bonusText(rec.bonus), waves: wavesText(rec.waves) }) : ` ${panelText('timeline.record_no_boost', { bonus: bonusText(rec.bonus) })}`;
   return `Timeline ${rec.timeline}'s ${what}${boost}`;
 }
 
@@ -174,14 +175,14 @@ export function passesDown(rec: RecordsView, ended: number, hints?: View['saga']
   const out: PassLine[] = [];
   // One decimal when not whole (329): a step of 0.025 read "3% more".
   const rate = +(100 * n(rec.wave_step)).toFixed(1);
-  if (rate > 0) out.push({ text: `Each arrival wave won in a timeline makes its records count ${rate}% more. Each record below is the timeline whose boosted effect is best.` });
-  if (rec.credits.timeline > 0) out.push({ text: `Your credits record is ${sourced(rec.credits, `${whole(n(rec.credits.value))} credits`)}: every new timeline gets ${factor(rec.credit_mult)} credits.`, hint: hints?.credits });
+  if (rate > 0) out.push({ text: panelText('timeline.passes_waves', { share: rate }) });
+  if (rec.credits.timeline > 0) out.push({ text: panelText('timeline.passes_credits', { record: sourced(rec.credits, `${whole(n(rec.credits.value))} credits`), mult: factor(rec.credit_mult) }), hint: hints?.credits });
   for (const a of rec.axes) {
     const ax = capitalize(a.axis);
-    if (a.rank > 0) out.push({ text: `Your ${ax} record is ${sourced(a.invested, `rank ${a.rank}`)}: funding another axis takes ${factor(a.cross_factor)} as much from ${ax}.`, hint: hints?.axis });
+    if (a.rank > 0) out.push({ text: panelText('timeline.passes_axis', { axis: ax, record: sourced(a.invested, `rank ${a.rank}`), factor: factor(a.cross_factor), axis_again: ax }), hint: hints?.axis });
   }
-  if (rec.insight.timeline > 0) out.push({ text: `Your Insight record is ${sourced(rec.insight, `${whole(n(rec.insight.value))} Insight`)}: every new timeline starts with ${+(100 * n(rec.insight_carry)).toFixed(1)}% of it, ${whole(n(rec.insight_start))}.` });
-  if (rec.earth_tech.timeline > 0) out.push({ text: `Your Earth Tech record is ${sourced(rec.earth_tech, `${whole(n(rec.earth_tech.value))} Earth Tech made`)}: Earth Tech control starts at ${sharePercent(rec.focus_base)} in every new timeline.`, hint: hints?.earth_tech });
+  if (rec.insight.timeline > 0) out.push({ text: panelText('timeline.passes_insight', { record: sourced(rec.insight, `${whole(n(rec.insight.value))} Insight`), share: +(100 * n(rec.insight_carry)).toFixed(1), insight: whole(n(rec.insight_start)) }) });
+  if (rec.earth_tech.timeline > 0) out.push({ text: panelText('timeline.passes_earth_tech', { record: sourced(rec.earth_tech, panelText('timeline.earth_tech_made', { amount: whole(n(rec.earth_tech.value)) })), share: sharePercent(rec.focus_base) }), hint: hints?.earth_tech });
   return out;
 }
 
@@ -325,11 +326,11 @@ const plural = (k: number, w: string) => `${k} ${w}${k === 1 ? '' : 's'}`;
  * 2139"; with `preview` (Retire hovered), the figures as they would be after retiring now. */
 export function headerParts(d: TimelineData, preview: boolean): string[] {
   const now = Math.floor(d.now);
-  if (now >= d.arrival) return [`${now}`, `the swarm arrived in ${d.arrival}`, plural(d.retirements, 'retirement'), 'no retirement now'];
-  if (d.backOnline === null) return [`${now}`, `${plural(d.arrival - now, 'year')} to arrival (${d.arrivalBasis})`, plural(d.retirements, 'retirement'), 'no retirement now'];
+  if (now >= d.arrival) return [`${now}`, panelText('timeline.swarm_arrived', { year: d.arrival }), plural(d.retirements, 'retirement'), panelText('timeline.no_retirement')];
+  if (d.backOnline === null) return [`${now}`, `${plural(d.arrival - now, 'year')} to arrival (${d.arrivalBasis})`, plural(d.retirements, 'retirement'), panelText('timeline.no_retirement')];
   const back = d.backOnline;
   if (preview) return [`${now} → ${back}`, `${plural(d.arrival - back, 'year')} to arrival (${d.arrivalBasis})`, plural(d.retirements + 1, 'retirement'), `back online ${back}`];
-  return [`${now}`, `${plural(d.arrival - now, 'year')} to arrival (${d.arrivalBasis})`, plural(d.retirements, 'retirement'), `retire now: back online ${back}`];
+  return [`${now}`, `${plural(d.arrival - now, 'year')} to arrival (${d.arrivalBasis})`, plural(d.retirements, 'retirement'), panelText('timeline.retire_now', { year: back })];
 }
 
 /** Pins (or merged pins) as drawn: a cluster holds two or more. */

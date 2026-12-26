@@ -136,9 +136,8 @@ and gutter: [programs-editor.md](programs-editor.md); the instructions panel:
   describes the verb, not a default choice: `focus <track>`, `pick <part>`, `buy <resource>`,
   `promote <good>`, `overclock <mining | factories>`, `fund <ideology>`, `build <building>`,
   `run <building> N`, `research <research>`, `fund <project>` and `load talents "<setup>"`
-  each show a short text card (content/panels.json, `programs.<id>_help`), written under the
-  Design doc's Voice list (its Storyline tab; amendment #15921): full sentences, someone or
-  something named doing it ("This line buys…"). The specific card
+  each show a short text card (content/panels.json, `programs.<id>_help`), worded by
+  [text-rules.md](../text-rules.md) (rule 15, "This line buys…"; amendment #15921). The specific card
   (Focus: Industry) still shows on a line that names one: a filter match in the list.
   *Default (420):* `load pads [good]`, `launch pads [good]` and `set mass driver <good>` keep
   their card (the command's, the Mass Driver's), which is the same for every good.

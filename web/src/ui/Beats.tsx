@@ -10,6 +10,7 @@ import type { Activity } from '../engine';
 import type { Store } from '../store';
 import { battleNow } from './SpaceView';
 import { typeName } from './spaceDraw';
+import { panelText } from '../panelText';
 
 type Beat = { key: string; side: 'earth' | 'swarm'; head: string; text: string };
 
@@ -21,10 +22,10 @@ const MAX_SHOWN = 3;
 function beatOf(a: Activity): Omit<Beat, 'key'> | null {
   const [what, x, y] = a.id.split('_');
   if (a.kind === 'scouts' && what === 'wave')
-    return { side: 'swarm', head: 'Scouts sighted', text: `Flight ${x} of the swarm's scouts: ${y} ${y === '1' ? 'scout' : 'scouts'} near Earth` };
-  if (a.kind === 'scouts' && what === 'cleared') return { side: 'earth', head: 'Scout flight closed', text: `Flight ${x}'s last scout is gone` };
+    return { side: 'swarm', head: 'Scouts sighted', text: panelText('activity.flight_here', { flight: x, count: y, scouts: y === '1' ? 'scout' : 'scouts' }) };
+  if (a.kind === 'scouts' && what === 'cleared') return { side: 'earth', head: panelText('activity.flight_closed'), text: panelText('activity.flight_gone', { flight: x }) };
   if (a.kind === 'warships' && what === 'launched')
-    return { side: 'earth', head: 'Warship launched', text: `A ${typeName(a.id.slice('launched_'.length))} joins Earth's fleet` };
+    return { side: 'earth', head: 'Warship launched', text: panelText('activity.ship_joins', { ship: typeName(a.id.slice('launched_'.length)) }) };
   return null;
 }
 
@@ -64,7 +65,7 @@ export function Beats({ s }: { s: Store }) {
     if (fought.current === key) return;
     fought.current = key;
     setBeats((bs) =>
-      [...bs, { key, side: 'swarm' as const, head: 'Battle', text: fight.wave === 1 ? 'The swarm arrives: wave 1 attacks' : `Wave ${fight.wave} attacks` }].slice(-MAX_SHOWN),
+      [...bs, { key, side: 'swarm' as const, head: 'Battle', text: fight.wave === 1 ? panelText('activity.swarm_arrives') : `Wave ${fight.wave} attacks` }].slice(-MAX_SHOWN),
     );
   }, [battle, fight]);
   // A scene, story page, run summary or the fall's story and summary tells the moment itself:

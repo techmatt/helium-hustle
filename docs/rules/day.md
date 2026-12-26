@@ -37,8 +37,7 @@ counts it. Before each tick `Rules::advance` commits an open Cortex draft (376,
     sells what is left over its cap, then today's production past a cap is cut (a stock over its cap keeps what it
     held without it), energy and boredom cut to their caps (boredom has none in Act 1), the cut counted as overflow, and
     every resource lifted to zero (economy, *Over-cap stock*).
-12. **Quests, side quests and events** check their conditions (events); then
-    **auto-research** buys the flagged items it can (achievements).
+12. **Quests, side quests and events** check their conditions (events).
 13. **Achievements** check the day's flows, the run's and the timeline's totals (achievements).
 14. **Ideology** bests are recorded in the career (ideology); a queued **Cortex** addition
     starts once a point is free for it (cortex); what is unlocked now joins the career's
@@ -60,11 +59,11 @@ counts it. Before each tick `Rules::advance` commits an open Cortex draft (376,
 `economy::fold_flow_average`, then `run.today` cleared; 2 `boredom::grow`, `cheat::tick`;
 3 `programs::expire_overclocks`; 4 `atlas::day`, `speculators::day`, `demand::update`; 5
 `economy::produce_free`, `atlas::drain`; 6
-`programs::run`; 7 `economy::resolve` (its own `atlas::drain`), `projects::day`, `cortex::day`, `achievements::day`; 8
+`programs::run`; 7 `economy::resolve` (its own `atlas::drain`), `projects::day`, `cortex::day`; 8
 `projects::drain`; 9 `shipments::driver_day`, `shipments::tick`; 10 `speculators::waves`,
 `earth_tech::scout_science`; 11 `cheat::sandbox_hold` (Sandbox only), `programs::note_day_net`,
 `economy::clamp` (`projects::fund_excess`, `sell_excess`, whose income is added to the day's rate, the cut); 12
-`events::check`, `achievements::auto_research`; 13 `achievements::check`; 14
+`events::check`; 13 `achievements::check`; 14
 `ideology::track`, `cortex::promote`, `career::note_unlocked`; 16 `career::retire_as` (`earth_tech::send`, `close_run`,
 `timeline::on_retire` for the gap, `new_run`); 17 `timeline::tick`; 18
 `events::trim_activity`. A run's income must land by step 10 for the day's rate to count it

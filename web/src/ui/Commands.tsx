@@ -11,6 +11,7 @@ import { fundFormula } from './Ideologies';
 import { editProgram } from './programStore';
 import { grayed } from './ProgramLogic';
 import { commandHelp, tip } from './helpText';
+import { panelText } from '../panelText';
 
 export function Commands({ s, program }: { s: Store; program: number }) {
   const v = s.view;
@@ -80,7 +81,7 @@ export function Commands({ s, program }: { s: Store; program: number }) {
                     // here is not an add (as a card's buy, #31).
                     onClick={(e) => (e.detail > 0 && justMoved() ? undefined : add(c))}
                   >
-                    {c.unlocked ? 'Add to Program' : 'Locked'}
+                    {c.unlocked ? panelText('commands.add_group') : 'Locked'}
                   </button>
                 </div>
               </div>
@@ -123,13 +124,11 @@ function BuildCard({ v, program }: { v: View; program: number }) {
           type="button"
           data-testid="add-build"
           disabled={!building}
-          {...tip(`Add a Build line to Program ${slotLetter(program)}`)}
+          {...tip(panelText('commands.add_build', { program: slotLetter(program) }))}
           onClick={(e) =>
             e.detail > 0 && justMoved() ? undefined : building && editProgram(program, (now) => [...now, { op: 'build', building, up_to: null }])
           }
-        >
-          Add to Program
-        </button>
+        ><PanelLine id="commands.add" /></button>
       </div>
     </div>
   );
@@ -226,7 +225,7 @@ export function CommandFlows({ v, c, count = 1 }: { v: View; c: CommandView; cou
     <div class="effects">
       <div class="effects-head">Each run</div>
       <FlowBlock v={v} c={c} n={1} />
-      <div class="effects-head">{count} days on one processor</div>
+      <div class="effects-head"><PanelLine id="commands.days_on_one" vars={{ days: count }} /></div>
       <FlowBlock v={v} c={c} n={count} />
     </div>
   );

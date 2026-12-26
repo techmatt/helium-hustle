@@ -12,6 +12,8 @@ import type { Store } from '../store';
 import { DEFS } from './battleData';
 import { Term } from './HelpCard';
 import type { ComponentChildren } from 'preact';
+import { panelText } from '../panelText';
+import { PanelLine } from './common';
 
 const same = (x: BattleSummary, f: WaveFight) => x.wave === f.wave && x.day === f.day;
 
@@ -76,13 +78,13 @@ function buildText(s: BattleSummary): string {
       // 329: a sliver of a level read "up to ×12195.1 as fast"; past ×100, "over ×100".
       const times = Number(l.most) / Number(l.now);
       return Number(l.now) > 0
-        ? `Raise the alert level: it stood at ${alertPercent(l.now)} on the battle's day, and a full alert runs the shipyards ${times > 100 ? `over ${mult(100)}` : `up to ${mult(Math.round(times * 10) / 10)}`} as fast.`
-        : 'Raise the alert level: the shipyards stood idle (alert level 0%), so no ship was built for this wave.';
+        ? panelText('battle.help_alert', { alert: alertPercent(l.now), times: times > 100 ? `over ${mult(100)}` : `up to ${mult(Math.round(times * 10) / 10)}` })
+        : panelText('battle.help_alert_none');
     }
     case 'shipyard_output':
-      return `Build up shipyard output (Industry track, Total Mobilization, shipments): its multiplier was ${mult(l.now)}, and this timeline could reach ${mult(l.most)}.`;
+      return panelText('battle.help_output', { now: mult(l.now), most: mult(l.most) });
     case 'ship_tech':
-      return `Raise ship tech (the Aerospace track): ${mult(l.now)} now, and this timeline could reach ${mult(l.most)}.`;
+      return panelText('battle.help_tech', { now: mult(l.now), most: mult(l.most) });
     default:
       return '';
   }
@@ -97,16 +99,16 @@ function causeText(s: BattleSummary): string {
   switch (s.cause) {
     case 'numbers': {
       const x = g('numbers');
-      return `Too few ships: before ship tech and intel the fleet counted ${est(x?.ours ?? 0)} against the wave's ${est(x?.theirs ?? 0)}.`;
+      return panelText('battle.lost_few', { ours: est(x?.ours ?? 0), theirs: est(x?.theirs ?? 0) });
     }
     case 'hull':
-      return `Ships came in hurt: the fleet began with ${hullPct(s.earth.hull_share)} of its full strength after the last wave.`;
+      return panelText('battle.lost_hurt', { hull: hullPct(s.earth.hull_share) });
     case 'strength':
-      return `Outmatched ship for ship: our combat strength ${mult(s.earth.combat_strength)} against the swarm's ${mult(s.swarm.swarm_strength)} from intel.`;
+      return panelText('battle.lost_strength', { ours: mult(s.earth.combat_strength), theirs: mult(s.swarm.swarm_strength) });
     case 'intel_units':
-      return `Intel's reinforcements: ${s.swarm.extra_units} extra ${s.swarm.extra_units === 1 ? 'unit' : 'units'} the scouts' intel brought.`;
+      return panelText('battle.lost_intel', { count: s.swarm.extra_units, units: s.swarm.extra_units === 1 ? 'unit' : 'units' });
     case 'estimate':
-      return "Ahead on the estimate, yet lost: the odds left that chance, and a mix's counters and reach can swing a fight past the average worth the estimate gives each type.";
+      return panelText('battle.lost_odds');
     default:
       return '';
   }
@@ -123,17 +125,17 @@ export function BattleSummaryPanel({ s, behind }: { s: BattleSummary; behind: Sw
           <div class="bsum-title">Earth</div>
           <div class="bsum-big">{est(e.strength)}</div>
           <Types by={e.by_type} />
-          <Line label={`${e.ships} ${e.ships === 1 ? 'ship' : 'ships'}, at full hull`} value={est(e.base)} />
-          {Number(e.hull_share) < 1 && <Line label="Hull carried in" value={hullPct(e.hull_share)} />}
+          <Line label={panelText('battle.fleet_ships', { count: e.ships, ships: e.ships === 1 ? 'ship' : 'ships' })} value={est(e.base)} />
+          {Number(e.hull_share) < 1 && <Line label={panelText('battle.hull_carried')} value={hullPct(e.hull_share)} />}
           <Line label="Combat strength" value={mult(e.combat_strength)} />
           {Number(e.config_strength) !== 1 && <Line label="Base" value={mult(e.config_strength)} sub />}
           <Line label="Ship tech" value={mult(e.ship_tech)} sub />
           {behind && <Parts parts={behind.ship_tech_parts} fmt={mult} />}
           {behind && (
             <>
-              <div class="bsum-head">What built the fleet</div>
+              <div class="bsum-head"><PanelLine id="battle.built_by" /></div>
               {/* Full output (280): Space's Shipyard output card headlines it after the alert level. */}
-              <Line label="Full shipyard output a year" value={num(behind.points_per_year, 0)} />
+              <Line label={panelText('battle.full_output')} value={num(behind.points_per_year, 0)} />
               <Parts parts={behind.production_mult_parts} fmt={mult} />
               {/* Its parts are in the bar's own units (280: "+10 a day" read as points of the %). */}
               <Line label={<Term id="alert" />} value={`${alertPercent(behind.concern_fill)} · ${num(behind.concern, 0)} of ${num(behind.concern_max, 0)}`} />
@@ -147,8 +149,8 @@ export function BattleSummaryPanel({ s, behind }: { s: BattleSummary; behind: Sw
           <div class="bsum-big">{est(w.strength)}</div>
           <Types by={w.by_type} />
           <Line label={`Wave ${s.wave}'s ${w.units - w.extra_units} ${w.units - w.extra_units === 1 ? 'unit' : 'units'}`} value={est(w.base)} />
-          {Number(w.threat) !== 1 && <Line label="Wave strength (threat)" value={mult(w.threat)} sub />}
-          {Number(w.scale) !== 1 && <Line label="The swarm's own strength" value={mult(w.scale)} sub />}
+          {Number(w.threat) !== 1 && <Line label={panelText('battle.wave_strength')} value={mult(w.threat)} sub />}
+          {Number(w.scale) !== 1 && <Line label={panelText('battle.swarm_strength')} value={mult(w.scale)} sub />}
           {w.extra_units > 0 && <Line label={`Intel's ${w.extra_units} extra ${w.extra_units === 1 ? 'unit' : 'units'}`} value={`+${est(w.extra)}`} />}
           <Line label={w.intel_rank == null ? 'Intel strength' : `Intel rank ${w.intel_rank}`} value={mult(w.swarm_strength)} />
         </div>

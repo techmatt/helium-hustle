@@ -9,6 +9,7 @@
 import type { Save } from './save';
 // `.ts`: Node runs this file as it is for the unit checks.
 import { dropDatabase, memoryDb, type SaveDb, type SaveMeta } from './savedb.ts';
+import { panelText } from './panelText.ts';
 
 /** A restart point: a game's state on the first day of a run, with what a save keeps beside
  * the state. Its actions are the first `actions` of its game's list (a point is always
@@ -394,7 +395,7 @@ async function checkOlder(): Promise<void> {
         host.emit();
       }
     } catch {
-      savesView.unreadable.set(m.id, 'it could not be read');
+      savesView.unreadable.set(m.id, panelText('saves.reason_unread'));
       host.emit();
     }
   }
@@ -480,7 +481,7 @@ export function rename(id: string, name: string): Promise<void> {
   name = name.trim();
   if (!name) return Promise.resolve();
   return queued(async () => {
-    if (savesView.list.some((m) => m.kind === 'named' && m.name === name && m.id !== id)) return host.notice(`Another save is already named "${name}".`);
+    if (savesView.list.some((m) => m.kind === 'named' && m.name === name && m.id !== id)) return host.notice(panelText('saves.name_taken', { name }));
     await db.rename(id, name);
     await relist();
   }).catch((e) => failed('Rename', e));
@@ -523,7 +524,7 @@ export function leaveTo(body: SaveBody, name: string, from?: string): Promise<vo
   }
   const unread = host.unreadable(body.save);
   if (unread) {
-    host.notice(`"${name}" is from an older version this build cannot read (${unread}).`);
+    host.notice(panelText('saves.too_old', { name, why: unread }));
     return Promise.resolve();
   }
   leaving = true;
@@ -576,11 +577,11 @@ export function restart(which: keyof Points): Promise<void> {
   const points = host.points();
   const p = points[which];
   if (!p) {
-    host.notice(which === 'run' ? "The game did not keep this run's first day." : "The game did not keep this timeline's first day.");
+    host.notice(which === 'run' ? panelText('saves.no_run_start') : panelText('saves.no_timeline_start'));
     return Promise.resolve();
   }
   const save = saveOfPoint(p, game);
-  return leaveTo({ save, points: which === 'run' ? points : { run: p, timeline: p } }, which === 'run' ? 'the start of this run' : 'the start of this timeline');
+  return leaveTo({ save, points: which === 'run' ? points : { run: p, timeline: p } }, which === 'run' ? panelText('saves.run_start') : panelText('saves.timeline_start'));
 }
 
 const stamp = () => new Date().toISOString().slice(0, 10);
@@ -690,7 +691,7 @@ export function importEverything(f: BackupFile): Promise<void> {
       // this page's game still holds the old libraries, and its next change would copy them
       // over the backup's. Written again first, in case anything did while `leave` waited.
       host.restore(f.settings, f.libraries);
-      host.reload('a backup restored, its game not loaded', "The backup's saves, libraries and settings were restored; the game in play goes on, paused.");
+      host.reload('a backup restored, its game not loaded', panelText('saves.backup_no_game'));
     }
   });
 }

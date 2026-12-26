@@ -401,8 +401,6 @@ pub struct ResearchView {
     pub over_cap: Vec<String>,
     /// Its scope icon: `legacy`, `eternal` or none (run-only; `keep.rs`).
     pub keep: Option<Text>,
-    /// Flagged to complete on its own once science permits (282, `SetAutoResearch`).
-    pub auto: bool,
     /// (431) It is the research that opens the 50x and 200x game speeds (its effect sets
     /// [`FAST_SPEEDS_FLAG`]): the page's Cheats can show those speeds unbought, and its card
     /// says so.
@@ -592,8 +590,6 @@ pub struct AchievementsView {
     pub missing_allowed: u32,
     /// Entries earned in a row that reveal the next.
     pub reveal_after: u32,
-    /// Auto-research is unlocked (research cards show its flag).
-    pub auto_research: bool,
     /// The wave achievements (290), apart from the grid; `waves_known` once the arrival
     /// has been seen (before it the client shows "??", Cheats on shows them).
     pub waves: Vec<WaveAchievementView>,

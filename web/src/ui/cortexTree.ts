@@ -6,6 +6,7 @@ import type { CortexEffectView, CortexNodeKind, CortexView, EffectGroup } from '
 import { store } from '../store';
 import { PLACES, SECTOR_DEFS, SIZE, at, center, linkPoints, links, type Spec, type XY } from './cortexLayout';
 import { pt } from './cortexDecor';
+import { panelText } from '../panelText.ts';
 
 // ---- the tree's drawing, by node id; its rules (ranks, lines, kinds, parts, effects)
 // come from the engine's view (`View.cortex`, content/cortex.json) ----
@@ -39,7 +40,7 @@ export const SECTORS = SECTOR_DEFS;
 export const sectorIndex = (id: string) => SECTORS.findIndex((s) => s.id === id);
 export const sectorOf = (id: string) => SECTORS[sectorIndex(id)];
 export const nextSector = (id: string) => SECTORS[(sectorIndex(id) + 1) % SECTORS.length];
-const effectText = (e: CortexEffectView | null) => e?.text ?? 'No effect yet';
+const effectText = (e: CortexEffectView | null) => e?.text ?? panelText('cortex_tip.no_effect');
 const effectLines = (e: CortexEffectView | null): EffectGroup[] => e?.lines ?? [];
 
 export type Theorem = { id: string; name: string; text: string; branches: string[] };

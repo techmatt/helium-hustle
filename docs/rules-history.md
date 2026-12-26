@@ -12,6 +12,7 @@ cap does its item move every row but the newest ten, as they are, to a new part
 
 | Revision | Item | What changed | Why |
 |---|---|---|---|
+| 210 | 502_text_overhaul_prep | Achievement rows: row 3 pays +1 talent point (was auto-research), row 4 boredom cap +200 (was the talent point), row 5 shipyard output +10% (was 1 credit a day). Auto-research is gone: its flags, action and day step. | Matt (Dec 26): no rewards that need more UI. |
 | 209 | 501_pads_80_side_quests_mid_act2_start | A launch pad holds 80 (was 100) and returns in 20 days (was 25). 1.a Big Launch: 2,800 credits (was 3,500), +20 cargo (was ×1.2). Three side quests: Known on Earth and Early Warning keep Geopolitical Intelligence and Threat Forecasting for good, Charged Start starts runs with 100 Energy. | Matt (Dec 26): pads mostly hold 100 in Act 2, not 120; small conveniences for good. |
 | 208 | 500_buy_science_and_full_cluster_numbers | Buy Science costs 15 credits (was 20), 10 with its Logic pick (was 15; now a flat 5 off, not ×0.75). | Matt (Dec 26). |
 | 207 | 499_theorize_labs_and_war_footing | Theorize makes 0.5 science (was 1) and removes 0.2 boredom (was 0.1), both × Rationalist. Science bonuses apply to all science made, never bought. Research Lab 250 credits (was 120); the three boredom tools' research 1,500 (was 800). Projects take 40 credits, 40 / 3 of another good a day (was 30, 10); War Footing +50% (was +100%). | Matt (Dec 26): Theorize is the Rationalist's tool; bonuses reward making. |

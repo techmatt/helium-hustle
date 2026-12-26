@@ -7,6 +7,8 @@ import type { ComponentChildren } from 'preact';
 import type { View } from '../engine';
 import { andList } from '../format';
 import { multiValues } from './multiTarget';
+import { panelText } from '../panelText';
+import { PanelLine } from './common';
 
 /** A plain card: a title and its text. */
 export function TextCard({ title, children }: { title: string; children: ComponentChildren }) {
@@ -33,7 +35,7 @@ export function TrackCards({ v, target }: { v: View; target: string }) {
     return (
       <TextCard title={`Focus: ${t.name}`}>
         <p>{t.description}</p>
-        <p class="muted">Ticks {t.name} and unticks every other track: all the Earth Tech you direct goes to it.</p>
+        <p class="muted"><PanelLine id="earth_tech.focus_card" vars={{ name: t.name }} /></p>
       </TextCard>
     );
   }
@@ -45,7 +47,7 @@ export function TrackCards({ v, target }: { v: View; target: string }) {
         </TextCard>
       ))}
       <div class="card focus-all" data-focus-all>
-        <p class="muted">This line ticks {andList(tracks.map((t) => t.name))} and unticks every other track.</p>
+        <p class="muted"><PanelLine id="earth_tech.focus_line" vars={{ name: andList(tracks.map((t) => t.name)) }} /></p>
       </div>
     </>
   );
@@ -66,7 +68,7 @@ export function PartCard({ v, id }: { v: View; id: string }) {
               {t.name} Tech level {u.row}, {u.name}
               {part.description ? `: ${part.description}` : '.'}
             </p>
-            <p class="muted">{u.reached ? (u.held ? 'Picked already this timeline: the line is done.' : 'Reached: waits for a pick.') : 'Not reached yet: the line does nothing until it is.'}</p>
+            <p class="muted">{u.reached ? (u.held ? panelText('earth_tech.pick_done') : panelText('earth_tech.pick_waits')) : panelText('earth_tech.pick_not_reached')}</p>
           </TextCard>
         );
     }

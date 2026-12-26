@@ -374,8 +374,6 @@ fn end_timeline(r: &Rules, g: &mut GameState, outcome: &str) {
         best_run_days: c.best_run_days,
         completed_sub_objectives: c.completed_sub_objectives,
         achievements: c.achievements,
-        // 282: the flags are the player's standing orders, kept with the achievements.
-        auto_research: c.auto_research,
         log: c.log,
         // Display only: a run retired the same tick (a forced retirement whose gap stopped
         // on the arrival's eve) keeps its record, so its summary shows before the fall (234).

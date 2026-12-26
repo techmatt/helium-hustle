@@ -15,13 +15,14 @@ import { WaveReplay } from './flock/wave';
 import { playerPaused } from '../store';
 import { World } from './flock/world';
 import { fitCanvas } from './battleDraw';
+import { panelText } from '../panelText';
 
 /** Sim seconds a real second: a wave plays at this one watchable speed whatever the game's
  * (Matt, Dec 11), with Skip. */
 const WATCH_SPEED = 1;
 
 /** Continue's hover while the wave still plays (398). */
-const EARLY_CONTINUE = 'Skip to the result and go on';
+const EARLY_CONTINUE = () => panelText('arrival.skip');
 
 /** The battle's Skip button and its "fights alone" line, in both layouts: a timeline's last
  * wave (the fall's fight) holds the clock, so its line says the base waits (341). */
@@ -165,7 +166,7 @@ export function ArrivalBattle({
   if (failed !== null) {
     // No replay (`replayFailed`): the wave is the rules' all the same, so Continue goes on.
     return (
-      <div class={embedded ? 'space space-battle' : 'takeover arrival-battle'} role={embedded ? undefined : 'dialog'} aria-label="The battle at the arrival" data-testid="arrival-battle">
+      <div class={embedded ? 'space space-battle' : 'takeover arrival-battle'} role={embedded ? undefined : 'dialog'} aria-label={panelText('arrival.title')} data-testid="arrival-battle">
         <div class={embedded ? 'space-strip' : 'takeover-head'}>
           <span class="muted small" data-testid="battle-failed">
             {year} · wave {fight.wave}: {failed}
@@ -260,33 +261,27 @@ export function ArrivalBattle({
                   <span class="space-vs"> vs </span>
                   <span class="space-swarm-text">{num(summary.swarm.strength, 0)}</span>
                 </div>
-                <div class="space-card-sentence">Our fleet's combined strength against the wave's, as it began: an estimate.</div>
+                <div class="space-card-sentence"><PanelLine id="arrival.strength" /></div>
               </>
             )}
           </div>
           <div class="space-card space-card-swarm space-card-slim" data-testid="battle-waves">
-            <div class="space-card-title">Waves to come</div>
+            <div class="space-card-title"><PanelLine id="arrival.waves_to_come" /></div>
             {/* Before the first frame the wave count isn't known yet. */}
             <div class="space-card-big">{lost ? 0 : waves > 0 ? Math.max(0, waves - fight.wave) : '…'}</div>
             <div class="space-card-sentence">
               {lost ? (
-                <>
-                  Earth fell on wave {fight.wave}
-                  {waves > 0 ? ` of ${waves}` : ''}.
-                </>
+                <><PanelLine id="arrival.fell_on" vars={{ wave: fight.wave, of: waves > 0 ? ` of ${waves}` : '' }} /></>
               ) : waves > 0 ? (
-                <>
-                  This is wave {fight.wave} of {waves}
-                  {fight.wave === waves ? ': the Resonator' : ''}.
-                </>
+                <><PanelLine id="arrival.this_wave_of" vars={{ wave: fight.wave, waves, resonator: fight.wave === waves ? ': the Resonator' : '' }} /></>
               ) : (
-                <>This is wave {fight.wave}.</>
+                <><PanelLine id="arrival.this_wave" vars={{ wave: fight.wave }} /></>
               )}
             </div>
           </div>
           <WatchControls skip={f?.outcome ? null : skip} ending={ending} />
           {!f?.outcome && (
-            <button type="button" class="primary" data-testid="arrival-continue" {...tip(EARLY_CONTINUE)} onClick={goOn}>
+            <button type="button" class="primary" data-testid="arrival-continue" {...tip(EARLY_CONTINUE())} onClick={goOn}>
               Continue
             </button>
           )}
@@ -301,9 +296,9 @@ export function ArrivalBattle({
                 {year} ·{' '}
                 {lost
                   ? fight.outcome === 'unfinished'
-                    ? `wave ${fight.wave} of ${waves}: still undecided at the battle's time limit, and Earth falls`
-                    : `wave ${fight.wave} of ${waves}: the fleet is gone`
-                  : `${shipsLeft} of ${start.ships.length} ships left${last ? '' : ` · wave ${fight.wave + 1} comes on the calendar`}`}
+                    ? panelText('arrival.undecided', { wave: fight.wave, waves })
+                    : panelText('arrival.fleet_gone', { wave: fight.wave, waves })
+                  : panelText('arrival.ships_left', { left: shipsLeft, ships: start.ships.length, next: last ? '' : ` ${panelText('arrival.next_wave', { wave: fight.wave + 1 })}` })}
               </div>
               {result && (
                 <div class="battle-ending-note" data-testid="battle-fingerprint">
@@ -321,13 +316,13 @@ export function ArrivalBattle({
     );
   }
   return (
-    <div class="takeover arrival-battle" role="dialog" aria-label="The battle at the arrival" data-testid="arrival-battle">
+    <div class="takeover arrival-battle" role="dialog" aria-label={panelText('arrival.title')} data-testid="arrival-battle">
       <div class="takeover-head">
         <h2>
-          {year}: {fight.wave === 1 ? 'the swarm arrives' : `wave ${fight.wave}`}
+          {year}: {fight.wave === 1 ? panelText('arrival.arrives') : `wave ${fight.wave}`}
         </h2>
         <WatchControls skip={f?.outcome ? null : skip} ending={ending} />
-        <button type="button" class="primary" data-testid="arrival-continue" {...(f?.outcome ? {} : tip(EARLY_CONTINUE))} onClick={goOn}>
+        <button type="button" class="primary" data-testid="arrival-continue" {...(f?.outcome ? {} : tip(EARLY_CONTINUE()))} onClick={goOn}>
           Continue
         </button>
       </div>

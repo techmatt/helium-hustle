@@ -17,6 +17,8 @@ import { act, store } from '../store';
 import { tip } from './helpText';
 import { ListRow, useRowMenus } from './ListRow';
 import { nextNumbered, savedIndex, useSavedFlash } from './savedFlash';
+import { panelText } from '../panelText';
+import { PanelLine } from './common';
 
 /** (432) Planner mode: Save writes the plan (`setup`, of any size) instead of the build,
  * and Load hands the saved setup to `load` (into the plan) instead of the engine. */
@@ -51,15 +53,15 @@ export function TalentsLibrary({ cx, nameMax, say, plan }: { cx: CortexView; nam
     if (act(t.load))
       say(
         store.view.cortex?.draft
-          ? `Drafted ${t.name}: committed when you resume, then its talents are taken in order as points come (a swap waits for your next retirement)`
-          : `Loaded ${t.name}: its talents are taken in order as points come (a swap waits for your next retirement)`,
+          ? panelText('talents.drafted', { name: t.name })
+          : panelText('talents.loaded', { name: t.name }),
       );
   };
   return (
     <section class="cx-talents" data-testid="cortex-talents">
       <h3 class="cx-talents-title">Talents</h3>
       <div class="library-save">
-        <label for="talents-name">{plan ? 'Save plan as' : 'Save talents as'}</label>
+        <label for="talents-name">{plan ? panelText('talents.save_plan_as') : panelText('talents.save_as')}</label>
         <input
           id="talents-name"
           type="text"
@@ -75,14 +77,14 @@ export function TalentsLibrary({ cx, nameMax, say, plan }: { cx: CortexView; nam
         />
         <button type="button" class="cx-btn" data-testid="talents-save-new" disabled={!okName} {...tip(
             plan
-              ? 'Save this plan, in the order placed, as a new entry, or over the first one of that name. A plan may be larger than your talent points: loaded later, it fills in order as far as your points go.'
-              : 'Save this talent setup, in the order taken, as a new entry, or over the first one of that name (kept across retirements and timelines)',
+              ? panelText('talents.save_plan')
+              : panelText('talents.save'),
           )} onClick={() => save(null)}>
           Save
         </button>
       </div>
       {lib.length === 0 ? (
-        <p class="cx-dim cx-talents-empty">No talent setups saved yet.</p>
+        <p class="cx-dim cx-talents-empty"><PanelLine id="talents.empty" /></p>
       ) : (
         <ul class="library-list cx-talents-list" ref={list}>
           {lib.map((t, i) => (
@@ -122,15 +124,15 @@ export function TalentsLibrary({ cx, nameMax, say, plan }: { cx: CortexView; nam
                 aria-disabled={!plan && !!t.blocked}
                 {...tip(
                   plan
-                    ? 'Pull this setup into the plan to edit it. Your real talents do not change.'
+                    ? panelText('talents.load_plan')
                     : (t.blocked ??
-                        'A free respec into this setup: its talents are taken in their saved order with the points you have, then each new point goes to the next it can take; a removal waits for your next retirement'),
+                        panelText('talents.load')),
                 )}
                 onClick={() => load(i)}
               >
                 Load
               </button>
-              <button type="button" class="cx-btn" data-testid={`talents-overwrite-${i}`} {...tip(plan ? 'Save this plan over this one, keeping its name' : 'Save this talent setup over this one, keeping its name')} onClick={() => save(i)}>
+              <button type="button" class="cx-btn" data-testid={`talents-overwrite-${i}`} {...tip(plan ? panelText('talents.save_plan_over') : panelText('talents.save_over'))} onClick={() => save(i)}>
                 Overwrite
               </button>
             </ListRow>

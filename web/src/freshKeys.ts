@@ -11,7 +11,7 @@ type Marked = Pick<View, 'nav' | 'buildings' | 'commands' | 'research' | 'projec
 /** Every revealed thing a marker can sit on, as `kind:id`.
  *
  * A research already bought or a project already completed is no news (431): a card a
- * program line, auto-research or the autoplayer bought before it was looked at sits behind
+ * program line or the autoplayer bought before it was looked at sits behind
  * "Hide completed", where no hover could clear its marker, so its tab's dot stayed on. */
 export function revealedKeys(v: Marked): string[] {
   return [

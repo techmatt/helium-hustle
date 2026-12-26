@@ -37,7 +37,8 @@ per rank aside: every axis's ranks sum into it). `kind-unused` also covers the g
 requirement, visibility or trigger kind no row uses.
 
 Not covered, and read by hand when their text changes: text with no effect data beside it
-(`content/panels.json`, story pages, help), and text the web client builds itself.
+(`content/panels.json`, story pages, help). A description that repeats its card's lines is the
+text check's (`scripts/text_check.py`, rule 13).
 
 A row's `before -> after` is filled only when the base is one content number (a command's
 boredom, a building's output). A base that lives in a config or a formula is not looked up:

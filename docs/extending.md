@@ -34,12 +34,15 @@ fast lane. A placeholder glyph is fine until a draw replaces it.
 scripts/design_tables.py` ([tables/](tables/README.md)); a new reveal, unlock condition or per-rank
 effect there may need its words in that script, which fails on one it doesn't know.
 
-**A panel intro or help line** is a row of `content/panels.json` (242: `id` `<panel>.<line>`,
-`place`, `text`, `vars` for its `{name}` placeholders), shown with `PanelLine` or `panelText`
-(`web/src/ui/common.tsx`), never written in a component; `npm run unit` checks that every
-row is used and every id used is a row. The file is display only: outside `FILES` and the
+**A sentence the page shows** (a help line, hover, notice, status line; since 502) is a row of
+`content/panels.json` (242: `id` `<panel>.<line>`, `place`, `text`, `vars` for its `{name}`
+placeholders), read with `panelText` (`web/src/panelText.ts`) or, with nodes in it, drawn by
+`PanelLine` (`ui/common.tsx`), never written in a component; its wording is [text-rules.md](text-rules.md).
+`npm run unit` checks that every row is used, every id used is a row and none is read as a module
+loads (the rows come with the engine, after it: a module-level object uses a getter). `node
+scripts/ui-text.mjs list` in `web/` shows what is still written in `web/src`, `move` moves it. The file is display only: outside `FILES` and the
 content hash, read by the web once through the wasm's `panel_texts()` (as `scenes()`), not
-a view field. A label, heading, hover or status line stays in the component. A help card's
+a view field. A one- or two-word label and developer text stay in the component. A help card's
 text (302) is a row there too: `resource_help.<id>` or `term_help.<id>` (349: nav tiles have
 none; a view's `<view>.intro` row says what it does); its icon rows are the engine's
 (`view/help.rs`), the card `web/src/ui/HelpCard.tsx`, and an element gets one by the

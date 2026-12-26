@@ -30,8 +30,10 @@ generated from content: [tables/achievements.md](../tables/achievements.md).
   (Matt, Dec 15; 377; was 750 in one run). Boomtown is 15 buildings owned by day 100, each
   counted once, granted ones included (Matt, Dec 22; 453: as hard as before with the
   Foundation Grant).
-  *Defaults (282):* row 4's +1 talent point is a flat point in every timeline; row 2's gap
-  cut 10%; auto-research flags kept in the career; "fleet cost" in ship points.
+  **Row rewards (Matt, Dec 26; 502):** row 3 +1 talent point in every timeline, row 4 boredom
+  cap +200, row 5 shipyard output +10%, all for good; auto-research is gone (no rewards that
+  need more UI).
+  *Defaults (282):* the talent point is flat; row 2's gap cut 10%; "fleet cost" in ship points.
   *Defaults (321):* Powerhouse counts program commands' energy only; Arbitrageur reads
   run-years with a launch-pay floor; "field every class" is a Ships-group ship of each class
   Earth builds (AEGIS no class; 327: any 3 classes, at its ship prices); the battle entries

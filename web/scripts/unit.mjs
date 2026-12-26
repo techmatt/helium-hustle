@@ -2,10 +2,11 @@
 //   node scripts/unit.mjs   (npm run unit)
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
+import { parseSync } from 'vite';
 import { andList, boredomText, calendarDateText, compact, dateText, decimalOf, delta, fadeYears, fillRate, held, num, numDown, perDay, signed, slotLetter, small, span, tabText, thisTabText, resistanceText, uptimeDays, uptimeText } from '../src/format.ts';
 import { inPanelOrder, panelEntries } from '../src/ui/resourceOrder.ts';
 import { navSlots } from '../src/ui/navSlots.ts';
-import { fillParts, fillText, rowById } from '../src/panelText.ts';
+import { fillParts, fillText, rowById, setPanelSource } from '../src/panelText.ts';
 import { PLACES, RIM_R, SECTOR_DEFS, SIZE, linkPoints, links } from '../src/ui/cortexLayout.ts';
 import { clusterPins, headerParts, outcomeText, passesDown, pointAt, recordSource, timelineFromView, valuesOf, waveBonusText } from '../src/ui/timelineData.ts';
 import {
@@ -62,6 +63,9 @@ import {
   wipeEverything,
 } from '../src/saves.ts';
 import { backspaceKey, enterKey, linesPutIn, withColons, comparesNames, nameClause, namesVariable, withReading, yesNoText, blockHalfTyped, blockLen, canIndent, clauseModulo, clauseValue, variableNamed, indentRow, indentText, insertedAt, insertLine, linesKey, matchOrigins, moveLines, numberHalfTyped, originsOf, otherUnit, readingEntries, reread, readingGroups, removeLine, rowOf, sameEntry, setIndent, tagged, tidy, withGaps } from '../src/ui/programEdit.ts';
+
+// The page's sentences come from the file here, from the engine in the page.
+setPanelSource(() => content('panels.json'));
 
 const cases = [
   [0, '0'],
@@ -1293,10 +1297,9 @@ edits += 4;
   assert.throws(() => fillText('a {x}', {}), /no value for \{x\}/);
   assert.throws(() => rowById([{ id: 'a.b', place: 'p', text: 't' }], 'a.c'), /no row a\.c/);
   const rows = content('panels.json');
-  const ui = new URL('../src/ui/', import.meta.url);
-  const src = readdirSync(ui)
-    .filter((f) => f.endsWith('.tsx') || f.endsWith('.ts'))
-    .map((f) => readFileSync(new URL(f, ui), 'utf8'))
+  const src = ['../src/', '../src/ui/']
+    .map((d) => new URL(d, import.meta.url))
+    .flatMap((d) => readdirSync(d).filter((f) => /\.tsx?$/.test(f)).map((f) => readFileSync(new URL(f, d), 'utf8')))
     .join('\n');
   // The help cards' rows (302) are named by their kind's prefix and the thing's id
   // (`resource_help.${id}`, helpText.ts and HelpCard.tsx).
@@ -1312,7 +1315,29 @@ edits += 4;
   assert.ok(named.size > 40, `only ${named.size} panel text uses found`);
   const ids = new Set(rows.map((r) => r.id));
   for (const id of named) assert.ok(ids.has(id), `${id}: not a row of content/panels.json`);
-  edits += 5 + rows.length;
+  // 502: no text is read as a module loads (the rows come with the engine, after it): the
+  // page would never open. A callback handed to a call counts as run; a getter doesn't.
+  const loadReads = (file, text) => {
+    const found = [];
+    const walk = (n, live, parent) => {
+      if (!n || typeof n !== 'object') return;
+      if (Array.isArray(n)) return n.forEach((c) => walk(c, live, parent));
+      const body = /^(FunctionDeclaration|FunctionExpression|ArrowFunctionExpression|MethodDefinition)$/.test(n.type);
+      const runs = live && !(body && parent?.type !== 'CallExpression');
+      if (runs && n.type === 'CallExpression' && n.callee.name === 'panelText') found.push(text.slice(n.start, n.end));
+      for (const [k, c] of Object.entries(n)) if (c && typeof c === 'object' && k !== 'type') walk(c, runs, n);
+    };
+    walk(parseSync(file, text).program.body, true, null);
+    return found;
+  };
+  assert.equal(loadReads('a.ts', "const a = [1].map(() => ({ x: panelText('a.b') }));").length, 1);
+  assert.equal(loadReads('a.ts', "const a = { get x() { return panelText('a.b'); } }; const f = () => panelText('a.b');").length, 0);
+  for (const d of ['../src/', '../src/ui/'].map((x) => new URL(x, import.meta.url))) {
+    for (const f of readdirSync(d).filter((x) => /\.tsx?$/.test(x))) {
+      assert.deepEqual(loadReads(f, readFileSync(new URL(f, d), 'utf8')), [], `${f}: text read before the engine loads`);
+    }
+  }
+  edits += 8 + rows.length;
 }
 
 // 252: an arrival wave the engine's fight left unfinished at its tick limit ends in the replay
@@ -1689,7 +1714,7 @@ edits += 4;
   assert.equal(thisPass('success', "success: waiting (its project isn't open yet)"), "Waiting this pass: its project isn't open yet");
   assert.equal(thisPass('partial', 'partial: sold 1 of 3'), 'Done in part this pass: sold 1 of 3');
   const row = { op: 'if' };
-  assert.equal(passedText(row, null), NOT_YET);
+  assert.equal(passedText(row, null), NOT_YET());
   assert.equal(passedText(row, 'true'), 'Last check this pass: true');
   assert.match(passedText({ op: 'if' }, 'false'), /its lines were skipped/);
   assert.doesNotMatch(passedText({ op: 'while' }, 'false'), /skipped/, 'its body may have run');

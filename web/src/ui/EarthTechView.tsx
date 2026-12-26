@@ -31,6 +31,7 @@ import {
 import type { Takeover } from './Takeover';
 import { tip } from './helpText';
 import { recordSource } from './timelineData';
+import { panelText } from '../panelText';
 
 /** The takeover the `earth_lab` nav tile opens (its tile shows from quest 1.7, the reveal). */
 export const earthTechTakeover: Takeover = {
@@ -52,7 +53,7 @@ export const earthTechTakeover: Takeover = {
     const et = s.view.earth_tech;
     if (!et) return undefined;
     const tot = dayTotals(shownTracks(et, s.cheatsEnabled));
-    return `${rate(tot.own)} Earth's own + ${rate(tot.directed)} directed by you`;
+    return panelText('earth_tech.total', { own: rate(tot.own), directed: rate(tot.directed) });
   },
   shown: (s) => navShown(s.view, 'earth_lab'),
   render: (s) => <EarthTechView s={s} />,
@@ -197,7 +198,7 @@ function rateParts(t: EarthTechTrackView): string {
     ['project', t.from_project],
   ];
   const some = parts.filter(([, x]) => n(x) > 0);
-  return some.length ? some.map(([k, x]) => `${rate(n(x))} ${k}`).join(' + ') : 'Nothing reaches it now.';
+  return some.length ? some.map(([k, x]) => `${rate(n(x))} ${k}`).join(' + ') : panelText('earth_tech.nothing_reaches');
 }
 
 /** The Rationalist multiplier on the Earth Tech you direct (Focus's since 448, the funnel's and
@@ -207,7 +208,7 @@ function ActiveMult({ et, id }: { et: ETView; id: string }) {
     <span
       class="et-mult"
       data-testid={id}
-      {...tip(`What you direct (Focus, the funnel and your Proving Grounds) counts ${mult(et.active_mult)}: +${pct(n(et.active_per_rank))} per positive Rationalist rank, and a Cortex Theorem's part per positive rank on any faction. The rates shown here include it; the rest of Earth's own research and a track's own project are not multiplied.`)}
+      {...tip(panelText('earth_tech.directed_mult', { mult: mult(et.active_mult), per_rank: pct(n(et.active_per_rank)) }))}
     >
       Rationalist {mult(et.active_mult)}
     </span>
@@ -230,13 +231,8 @@ function Header({ v, et, tracks }: { v: View; et: ETView; tracks: EarthTechTrack
   return (
     <div class="et-head" data-testid="et-head">
       <div class="et-group" data-group="own">
-        <h3 class="xv-kicker">
-          Earth's own research
-        </h3>
-        <p data-testid="et-own">
-          Earth's scientists make {rate(tot.own)}
-          {own && `, distributing their research between ${own}`}.
-        </p>
+        <h3 class="xv-kicker"><PanelLine id="earth_tech.own_title" /></h3>
+        <p data-testid="et-own"><PanelLine id="earth_tech.own" vars={{ amount: rate(tot.own), between: own && panelText('earth_tech.own_between', { tracks: own }) }} /></p>
         {et.own_sources.length > 1 && (
           <ul class="et-sources muted small" data-testid="et-own-sources">
             {et.own_sources.map((x) => (
@@ -248,9 +244,7 @@ function Header({ v, et, tracks }: { v: View; et: ETView; tracks: EarthTechTrack
         )}
       </div>
       <div class="et-group et-directed" data-group="directed">
-        <h3 class="xv-kicker">
-          Directed by you
-        </h3>
+        <h3 class="xv-kicker"><PanelLine id="earth_tech.directed_title" /></h3>
         <div class="et-parts">
           <div class="et-part" data-part="focus">
             <span class="et-part-head">
@@ -263,14 +257,11 @@ function Header({ v, et, tracks }: { v: View; et: ETView; tracks: EarthTechTrack
               </span>{' '}
               {n(et.active_mult) !== 1 && <ActiveMult et={et} id="et-focus-mult" />}
             </span>
-            <span class="small">{et.checked.length ? 'of Earth’s own research goes to the tracks you tick.' : 'You tick no track, so it goes nowhere.'}</span>
+            <span class="small">{et.checked.length ? panelText('earth_tech.focus_share') : panelText('earth_tech.focus_none')}</span>
             <ul class="et-sources muted small" data-testid="et-focus-sources">
-              <li {...tip(et.focus_record.timeline > 0 ? `${num(n(et.focus_record.value))} made: ${recordSource(et.focus_record)}` : 'No record yet.')}>
-                Your Earth Tech record: {pct(n(et.focus_base))}
+              <li {...tip(et.focus_record.timeline > 0 ? `${num(n(et.focus_record.value))} made: ${recordSource(et.focus_record)}` : panelText('earth_tech.focus_no_record'))}><PanelLine id="earth_tech.focus_record" vars={{ share: pct(n(et.focus_base)) }} />
               </li>
-              <li>
-                +{pct(n(et.focus_per_rank))} per positive ideology rank
-                {positive.length > 0 && `: +${pct(fromRanks)} (${positive.map((r) => `${capitalize(r.axis)} ${r.rank}`).join(', ')})`}
+              <li><PanelLine id="earth_tech.focus_per_rank" vars={{ per_rank: pct(n(et.focus_per_rank)) }} />{positive.length > 0 && `: +${pct(fromRanks)} (${positive.map((r) => `${capitalize(r.axis)} ${r.rank}`).join(', ')})`}
               </li>
               {et.focus_projects.map((p) => (
                 <li key={p.project} data-source={p.project}>
@@ -294,7 +285,7 @@ function Header({ v, et, tracks }: { v: View; et: ETView; tracks: EarthTechTrack
               type="range"
               class="et-funnel-slider"
               data-testid="et-funnel-slider"
-              aria-label="Share of your science sent to Earth"
+              aria-label={panelText('earth_tech.funnel_label')}
               min={0}
               max={100}
               step={et.funnel_step}
@@ -304,13 +295,13 @@ function Header({ v, et, tracks }: { v: View; et: ETView; tracks: EarthTechTrack
                 if (p !== et.funnel) setFunnel(p);
               }}
             />
-            <span class="small">of your science becomes Earth Tech, one for one.</span>
+            <span class="small"><PanelLine id="earth_tech.funnel" /></span>
           </div>
           <div class="et-part" data-part="other">
             <span class="et-part-head">Other income</span>
             <ul class="et-sources small" data-testid="et-other">
               <li data-source="proving-grounds">
-                {pg && pg.owned > 0 ? `Proving Grounds ×${pg.owned}: +${rate(tot.provingGrounds)}` : 'Proving Grounds: none built'}
+                {pg && pg.owned > 0 ? `Proving Grounds ×${pg.owned}: +${rate(tot.provingGrounds)}` : panelText('earth_tech.no_proving_grounds')}
               </li>
               {projects.map((t) => (
                 <li key={t.id} data-source={`project-${t.id}`}>
@@ -318,13 +309,12 @@ function Header({ v, et, tracks }: { v: View; et: ETView; tracks: EarthTechTrack
                 </li>
               ))}
             </ul>
-            <span class="muted small">
-              Sent this timeline: <span data-testid="et-made">{num(et.made)}</span>
+            <span class="muted small"><PanelLine id="earth_tech.sent" vars={{ made: <span data-testid="et-made">{num(et.made)}</span> }} />
             </span>
           </div>
         </div>
         <p class="et-where small" data-testid="et-targets">
-          <PanelLine id={targets.length === 1 ? 'earth_tech.target_one' : 'earth_tech.targets'} vars={{ tracks: andList(targets) || 'no open track' }} />
+          <PanelLine id={targets.length === 1 ? 'earth_tech.target_one' : 'earth_tech.targets'} vars={{ tracks: andList(targets) || panelText('earth_tech.no_open_track') }} />
         </p>
       </div>
     </div>
@@ -371,15 +361,12 @@ function TrackRow({ t, slots, cal, reveal, open, setOpen }: { t: EarthTechTrackV
             {ptsText} pts
           </span>
           {!t.locked && (
-            <span class="muted small et-lever" data-testid={`et-lever-${t.id}`}>
-              Each node reached: {t.lever_text}
+            <span class="muted small et-lever" data-testid={`et-lever-${t.id}`}><PanelLine id="earth_tech.each_node" vars={{ effect: t.lever_text }} />
               {t.lever_rows > 0 && ` (now ×${n(t.lever).toFixed(2)})`}
             </span>
           )}
           {!t.passive && !t.locked && (
-            <span class="muted small et-no-passive" data-testid={`et-no-passive-${t.id}`}>
-              Grows only from Focus, its own project and the Earth Tech you direct.
-            </span>
+            <span class="muted small et-no-passive" data-testid={`et-no-passive-${t.id}`}><PanelLine id="earth_tech.fringe_grows" /></span>
           )}
         </div>
       </div>
@@ -428,19 +415,19 @@ function Scale({ et }: { et: ETView }) {
   const slots = Math.max(1, et.thresholds.length);
   const left = (i: number) => `${((i + 0.5) * 100) / slots}%`;
   return (
-    <div class="et-scale" data-testid="et-scale" aria-label="Each Tech level and the points a track reaches it at, the same on every track">
+    <div class="et-scale" data-testid="et-scale" aria-label={panelText('earth_tech.levels')}>
       <span class="et-scale-label muted small">Tech level</span>
       <div class="et-scale-marks et-scale-levels" data-testid="et-levels" style={{ '--slots': slots }}>
         {et.thresholds.map((th, i) => (
-          <span key={i} class="et-scale-mark" style={{ left: left(i) }} data-level={i + 1} {...tip(`Tech level ${i + 1}: ${num(th)} points`)}>
+          <span key={i} class="et-scale-mark" style={{ left: left(i) }} data-level={i + 1} {...tip(panelText('earth_tech.level', { level: i + 1, points: num(th) }))}>
             {i + 1}
           </span>
         ))}
       </div>
-      <span class="et-scale-label muted small">Points to reach</span>
+      <span class="et-scale-label muted small"><PanelLine id="earth_tech.points_to_reach" /></span>
       <div class="et-scale-marks" style={{ '--slots': slots }}>
         {et.thresholds.map((th, i) => (
-          <span key={i} class="et-scale-mark" style={{ left: left(i) }} data-row={i + 1} {...tip(`Tech level ${i + 1}: ${num(th)} points`)}>
+          <span key={i} class="et-scale-mark" style={{ left: left(i) }} data-row={i + 1} {...tip(panelText('earth_tech.level', { level: i + 1, points: num(th) }))}>
             {num(th)}
           </span>
         ))}
@@ -452,7 +439,7 @@ function Scale({ et }: { et: ETView }) {
 /** A row the track leaves empty (268): a dim, dashed socket holding its place in the grid. */
 function EmptySlot({ row, left }: { row: number; left: string }) {
   return (
-    <div class="et-slot-empty" style={{ left }} data-slot={row} data-testid="et-slot-empty" role="img" aria-label={`Tech level ${row}: empty`} {...tip(`Tech level ${row}: empty`)}>
+    <div class="et-slot-empty" style={{ left }} data-slot={row} data-testid="et-slot-empty" role="img" aria-label={panelText('earth_tech.level_empty', { level: row })} {...tip(panelText('earth_tech.level_empty', { level: row }))}>
       <svg viewBox="-30 -30 60 60" width="52" height="52" aria-hidden="true">
         <circle r="19.5" />
       </svg>
@@ -465,7 +452,7 @@ function Emblem({ t }: { t: EarthTechTrackView }) {
   const toggle = () => {
     if (!t.locked) act({ type: 'set_earth_tech_track', track: t.id, on: !t.ticked });
   };
-  const hint = t.locked ?? (t.ticked ? 'Ticked: it gets the Earth Tech you direct and Focus. Click to untick.' : 'Click to tick: the Earth Tech you direct and Focus go to the ticked tracks.');
+  const hint = t.locked ?? (t.ticked ? panelText('earth_tech.ticked') : panelText('earth_tech.unticked'));
   return (
     <button
       type="button"
@@ -569,7 +556,7 @@ function Node({
             words(shownName)
           )}
         </span>
-        {lab.seen && <span class="et-seen-in">seen in timeline {u.seen_in}</span>}
+        {lab.seen && <span class="et-seen-in"><PanelLine id="earth_tech.seen_in_note" vars={{ timeline: u.seen_in }} /></span>}
         {toGo && (
           <span class="et-togo" data-testid="et-togo">
             {toGo}
@@ -765,7 +752,7 @@ function Card({
 }) {
   const pp = part !== null ? u.parts[part] : picked >= 0 ? u.parts[picked] : null;
   const branch = u.parts.length > 0;
-  const name = !known ? `?? (${branch ? 'a pick of two' : 'an upgrade'})` : pp ? pp.name : u.name;
+  const name = !known ? `?? (${branch ? panelText('earth_tech.a_pick') : 'an upgrade'})` : pp ? pp.name : u.name;
   // The prose lines can't say (289: a condition, story text); the effect lines below say the rest.
   const text = !known ? null : pp ? pp.description : branch ? null : u.description;
   const when = (day: number) => calendarDateText(day, cal.start, cal.perYear);
@@ -776,29 +763,29 @@ function Card({
   let head = `${t.name} · ${level}`;
   switch (st) {
     case 'locked':
-      line = `${t.locked}: its points start when it opens.`;
+      line = panelText('earth_tech.track_locked', { why: t.locked ?? '' });
       break;
     case 'waiting':
       line =
         part === null
-          ? `Reached: pick one. The choice holds for this timeline; until you pick, this row gives nothing (${t.name}'s later upgrades go on).`
-          : `Click to pick ${u.parts[part].name}. It holds for this timeline.`;
+          ? panelText('earth_tech.pick_one', { track: t.name })
+          : panelText('earth_tech.pick_click', { name: u.parts[part].name });
       tone = 'ok';
       break;
     case 'reached':
       // Not "always on" (252): every row goes with a fall.
       line =
         branch && part !== null && part !== picked
-          ? 'Not picked: the choice holds for this timeline.'
-          : 'Reached: on for the rest of this timeline.';
+          ? panelText('earth_tech.pick_not_taken')
+          : panelText('earth_tech.reached');
       tone = 'own';
       break;
     default: {
       // The time at the track's rate now (as its row's "to go"), then the points left; a
       // positive remainder never reads "0 points to go" (small: "<0.1").
       const days = etaDays(t, u, n(t.rate));
-      const time = days === null ? 'not growing now' : etaText(days, cal.perYear);
-      head = `${t.name} · ${level} · ${time} · ${small(Math.max(0, n(u.threshold) - n(t.points)))} points to go`;
+      const time = days === null ? panelText('earth_tech.eta_not_growing') : etaText(days, cal.perYear);
+      head = panelText('earth_tech.to_go', { track: t.name, level, time, points: small(Math.max(0, n(u.threshold) - n(t.points))) });
     }
   }
   const pickedPart = picked >= 0 ? u.parts[picked] : null;
@@ -849,7 +836,7 @@ function Card({
           {pickedPart && pickedPart.picked_day !== null && ` · picked ${pickedPart.name} ${when(pickedPart.picked_day)}`}
         </span>
       )}
-      {u.seen_in !== null && !u.reached && <span class="et-card-cost">Seen in timeline {u.seen_in}</span>}
+      {u.seen_in !== null && !u.reached && <span class="et-card-cost"><PanelLine id="earth_tech.seen_in" vars={{ timeline: u.seen_in }} /></span>}
       {line && <span class={`et-card-why ${tone}`}>{line}</span>}
     </>
   );

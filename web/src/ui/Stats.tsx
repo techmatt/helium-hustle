@@ -4,9 +4,10 @@
 import type { View } from '../engine';
 import { mult, num, perDay, runDateText, uptimeDays, uptimeText } from '../format';
 import type { Store } from '../store';
-import { Breakdown, PanelHeader, PanelLine, ResChip, Rows, Section, name, panelText } from './common';
+import { Breakdown, PanelHeader, PanelLine, ResChip, Rows, Section, name } from './common';
 import { EffectGroups } from './effectLines';
 import { tip } from './helpText';
+import { panelText } from '../panelText';
 
 /** Stats' Boredom section: this run's boredom by source (the view's, signed, totaling the
  * current boredom), then the per-day sources, last day and rolling average. */
@@ -42,7 +43,7 @@ function BoredomStats({ v }: { v: View }) {
               </tbody>
               <tfoot>
                 <tr class="total" data-source="total">
-                  <td>Total (current boredom)</td>
+                  <td><PanelLine id="stats.boredom_total" /></td>
                   <td class="num">{num(b.amount, 2)}</td>
                 </tr>
               </tfoot>
@@ -67,15 +68,15 @@ export function Stats({ s }: { s: Store }) {
   return (
     <div class="panel" data-panel="stats">
       <PanelHeader title="Stats" help="stats.intro" />
-      <Section title={`This run (run ${v.run}, ${runDateText(v, v.day)})`}>
+      <Section title={panelText('stats.this_run', { run: v.run, time: runDateText(v, v.day) })}>
         <Rows
           rows={[
             ['Credits earned', num(v.run_stats.credits_earned)],
             ['Shipments', v.run_stats.shipments],
             ['Buildings built', v.run_stats.buildings_built],
             ['Research completed', v.run_stats.research_completed],
-            ['Peak energy production', perDay(v.run_stats.peak_energy)],
-            ['Base boredom growth (before commands)', `${perDay(v.boredom.rate, 2)} (phase ${v.boredom.phase} of ${v.boredom.phases})`],
+            [panelText('retirement.peak_energy'), perDay(v.run_stats.peak_energy)],
+            [panelText('stats.boredom_base'), `${perDay(v.boredom.rate, 2)} (phase ${v.boredom.phase} of ${v.boredom.phases})`],
           ]}
         />
       </Section>
@@ -109,13 +110,13 @@ export function Stats({ s }: { s: Store }) {
       {/* Act 1's run sets no record (288): the bests are Act 2's runs (297), said once in the
           heading, the labels plain (Matt, Dec 14; 398). The best run credits Act 1's end sets
           (`act1_best_run_credits`) are no run's (489): the Retirement page says what they give. */}
-      <Section title="Career bests (Act 2 runs)" testid="stats-bests">
+      <Section title={panelText('stats.career_bests')} testid="stats-bests">
         <Rows
           rows={[
             ['Longest run', <span {...tip(uptimeDays(c.best_run_days))}>{uptimeText(c.best_run_days, v.saga.days_per_year)}</span>],
-            ['Best run credits', c.best_from_act1 ? 'none yet' : num(c.best_run_credits)],
-            ['Best run shipments', c.best_run_shipments],
-            ['Peak energy production', perDay(c.peak_power)],
+            [panelText('stats.best_credits'), c.best_from_act1 ? 'none yet' : num(c.best_run_credits)],
+            [panelText('stats.best_shipments'), c.best_run_shipments],
+            [panelText('retirement.peak_energy'), perDay(c.peak_power)],
           ]}
         />
       </Section>

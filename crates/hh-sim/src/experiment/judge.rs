@@ -42,7 +42,7 @@ pub fn compare_table(
             ("run 1 decisions".into(), Box::new(|g: &GameResult| g.runs.first().map(|r| r.decisions as f64))),
             (
                 "idle share".into(),
-                Box::new(|g: &GameResult| (g.ticks > 0).then(|| g.idle_ticks as f64 / g.ticks as f64)),
+                Box::new(|g: &GameResult| (g.ticks > 0).then_some(g.idle_ticks as f64 / g.ticks as f64)),
             ),
             ("milestones reached".into(), Box::new(|g: &GameResult| Some(g.milestones.len() as f64))),
         ];

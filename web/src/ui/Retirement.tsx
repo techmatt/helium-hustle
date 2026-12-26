@@ -7,11 +7,12 @@ import type { Fx, StartRow, View } from '../engine';
 import { andList, capitalize, held, mult, num, perDay, resistanceText, runDateText, sharePercent, signed, uptimeDays, uptimeText } from '../format';
 import { runKey } from '../freshKeys';
 import { act, nextStart, type Store } from '../store';
-import { PanelHeader, PanelLine, ResChip, Rows, Section, modText, navShown, panelText } from './common';
+import { PanelHeader, PanelLine, ResChip, Rows, Section, modText, navShown } from './common';
 import { trackNames } from './earthTechData';
 import { Chip } from './icons';
 import { tip } from './helpText';
 import { retireHoverProps, setRetireHover, useRetireHoverCleared } from './retireHover';
+import { panelText } from '../panelText';
 
 function changeText(now: Fx, next: Fx, fmt: (x: Fx) => string): string {
   return Number(now) === Number(next) ? fmt(next) : `${fmt(now)} → ${fmt(next)}`;
@@ -38,16 +39,16 @@ function NextRunRows({ v }: { v: View }) {
       ),
     ],
   ];
-  if (Number(n.buy_power_mult) !== 1) rows.push(['Buy Power scaling', changeText(c.buy_power_mult, n.buy_power_mult, mult)]);
+  if (Number(n.buy_power_mult) !== 1) rows.push([panelText('retirement.buy_power'), changeText(c.buy_power_mult, n.buy_power_mult, mult)]);
   // 489: the timeline records at work, each with how its bonus levels off on hover.
   const rec = v.saga.records;
   const hints = v.saga.record_hints;
   if (v.saga.ended > 0) {
-    if (rec.credits.timeline > 0) rows.push(['Credits record', <span {...tip(hints.credits)}>{modText(rec.credit_mult)} on all credits</span>]);
+    if (rec.credits.timeline > 0) rows.push(['Credits record', <span {...tip(hints.credits)}><PanelLine id="retirement.credit_mult" vars={{ mult: modText(rec.credit_mult) }} /></span>]);
     for (const a of rec.axes)
-      if (a.rank > 0) rows.push([`${capitalize(a.axis)} record`, <span {...tip(hints.axis)}>{modText(a.cross_factor)} on what other funding takes</span>]);
+      if (a.rank > 0) rows.push([`${capitalize(a.axis)} record`, <span {...tip(hints.axis)}><PanelLine id="retirement.cross_factor" vars={{ factor: modText(a.cross_factor) }} /></span>]);
     if (rec.earth_tech.timeline > 0)
-      rows.push(['Earth Tech record', <span {...tip(hints.earth_tech)}>control starts at {sharePercent(rec.focus_base)}</span>]);
+      rows.push([panelText('retirement.earth_tech_record'), <span {...tip(hints.earth_tech)}><PanelLine id="retirement.focus_starts" vars={{ share: sharePercent(rec.focus_base) }} /></span>]);
   }
   return <Rows rows={rows} />;
 }
@@ -98,7 +99,7 @@ function NextStart({ v }: { v: View }) {
               `${x.kind}:${x.id}`,
               <>
                 {x.kind === 'resource' && <ResChip v={v} id={x.id} />}
-                {x.kind === 'ideology' && <Chip id={x.id} title={x.name} />} {x.kind === 'program' ? `The program ${x.name} on Program A` : x.name}
+                {x.kind === 'ideology' && <Chip id={x.id} title={x.name} />} {x.kind === 'program' ? panelText('retirement.startup_program', { name: x.name }) : x.name}
               </>,
               startAmount(v, x),
               x.parts.map((p) => (x.parts.length > 1 ? `${x.kind === 'ideology' ? signed(p.amount) : x.kind === 'resource' ? held(p.amount) : num(p.amount)}: ${p.label}` : p.label)),
@@ -169,7 +170,7 @@ export function Retirement({ s }: { s: Store }) {
             ['Credits earned', num(v.run_stats.credits_earned)],
             ['Shipments completed', v.run_stats.shipments],
             ['Buildings built', v.run_stats.buildings_built],
-            ['Peak energy production', perDay(v.run_stats.peak_energy)],
+            [panelText('retirement.peak_energy'), perDay(v.run_stats.peak_energy)],
             ['Research completed', v.run_stats.research_completed],
             // 445: the bottom bar's number, a program's `run day` (the days finished: the day
             // being run is not in it).
@@ -177,13 +178,13 @@ export function Retirement({ s }: { s: Store }) {
           ]}
         />
       </Section>
-      <Section title="Your next base will start with…" testid="next-start-section">
+      <Section title={panelText('retirement.next_base')} testid="next-start-section">
         <NextStart v={v} />
       </Section>
-      <Section title="Next run bonuses (if you retire now)">
+      <Section title={panelText('retirement.next_bonuses')}>
         <NextRunRows v={v} />
       </Section>
-      <Section title="What carries over">
+      <Section title={panelText('retirement.what_carries')}>
         <CarriesOver v={v} />
         <GapResearch v={v} />
       </Section>
@@ -193,7 +194,7 @@ export function Retirement({ s }: { s: Store }) {
         </button>
       ) : (
         <div class="confirm">
-          <span>Retire and start run {v.run + 1}?</span>
+          <span><PanelLine id="retirement.confirm" vars={{ run: v.run + 1 }} /></span>
           <button
             type="button"
             class="big danger"

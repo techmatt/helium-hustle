@@ -11,13 +11,14 @@ import type { Amount, AtlasAction, Clause, ClauseView, Cmp, Condition, Condition
 import { ATLAS_ACTIONS } from './AtlasCard';
 import { capitalize, held as heldAmount, num, slotLetter, tabText } from '../format';
 import { inPanelOrder, panelEntries } from './resourceOrder';
-import { Bar, ResChip, ShortNote, commandName, lineCommand, name } from './common';
+import { Bar, ResChip, ShortNote, commandName, lineCommand, name, PanelLine } from './common';
 import { clauseModulo, clauseValue, comparesNames, isVariable, isYesNo, nameClause, namesVariable, otherUnit, readingVariable, startId, readingEntries, readingGroups, sameEntry, takesModulo, withReading, yesNo, yesNoText } from './programEdit';
 import { commandHelp, tip, buttonTip } from './helpText';
 import { Grip } from './lineResult';
 import { groupBuildings, groupTargets, type Grouped } from './pickerGroups';
 import { parseProgramText } from '../store';
 import { multiValues, toggleMulti } from './multiTarget';
+import { panelText } from '../panelText';
 
 const CMPS: [Cmp, string][] = [
   ['gt', '>'],
@@ -89,7 +90,7 @@ function readingLabel(v: View, r: Reading): string {
     case 'year':
       return 'Year';
     case 'years_to_arrival':
-      return 'Years to the arrival';
+      return panelText('programs.years_to_arrival');
     case 'alert_level':
       return 'Alert level';
     case 'ideology_rank':
@@ -228,7 +229,7 @@ export function lineText(v: View, e: Entry): string {
   switch (e.op) {
     case 'command': {
       // 431: a Fund line's `up to rank K`.
-      const what = `${commandName(v, e)}${e.up_to_rank != null ? ` up to rank ${e.up_to_rank}` : ''}`;
+      const what = `${commandName(v, e)}${e.up_to_rank != null ? ` ${panelText('programs.up_to_rank', { rank: e.up_to_rank })}` : ''}`;
       return e.count > 1 ? `${e.count}x ${what}` : what;
     }
     case 'build':
@@ -466,7 +467,7 @@ function ClauseEdit({ v, c, now, set }: { v: View; c: Clause; now?: ClauseView; 
         </select>
       )}
       {takesModulo(c.reading) && (v.startup_open || c.modulo || c.modulo_var) && (
-        <label class="modulo" {...tip('Its remainder by this number or variable (empty: none): timeline % 4 = 1 is every fourth timeline')}>
+        <label class="modulo" {...tip(panelText('programs.remainder'))}>
           %
           <NumberField
             inputMode="text"
@@ -480,7 +481,7 @@ function ClauseEdit({ v, c, now, set }: { v: View; c: Clause; now?: ClauseView; 
       )}
       {isYesNo(c.reading) ? (
         // 472: a yes-or-no reading's choice, in place of the comparison and number.
-        <select aria-label="Yes or no" value={Number(c.value) !== 0 ? 'yes' : 'no'} onChange={(ev) => set(yesNo(c.reading, ev.currentTarget.value === 'yes'))}>
+        <select aria-label={panelText('programs.yes_or_no')} value={Number(c.value) !== 0 ? 'yes' : 'no'} onChange={(ev) => set(yesNo(c.reading, ev.currentTarget.value === 'yes'))}>
           <option value="yes">{c.reading.kind}</option>
           <option value="no">not {c.reading.kind}</option>
         </select>
@@ -513,15 +514,15 @@ function ClauseEdit({ v, c, now, set }: { v: View; c: Clause; now?: ClauseView; 
             size={c.var ? Math.max(4, c.var.length) : undefined}
             title={`${
               c.reading.kind === 'percent'
-                ? 'A percent of its cap'
+                ? panelText('programs.percent_of_cap')
                 : c.reading.kind === 'per_day'
-                  ? 'A day (negative: a loss)'
+                  ? panelText('programs.per_day')
                   : c.reading.kind === 'alert_level'
-                    ? 'A percent of the alert bar'
+                    ? panelText('programs.percent_of_alert')
                     : c.reading.kind === 'demand'
-                      ? 'A percent, with the speculators on the good counted'
+                      ? panelText('programs.percent_demand')
                       : 'An amount'
-            }${names.length > 0 ? ", or a variable's name" : ''}`}
+            }${names.length > 0 ? panelText('programs.or_variable') : ''}`}
             // The engine's "500.000000" as 500; a variable by its name.
             value={c.var ?? String(Number(c.value))}
             // The same number written another way ("06", "500.0") is no edit.
@@ -534,7 +535,7 @@ function ClauseEdit({ v, c, now, set }: { v: View; c: Clause; now?: ClauseView; 
               class="unit unit-toggle"
               data-unit-toggle
               aria-label="Unit"
-              {...tip(c.reading.kind === 'percent' ? 'A percent of its cap: click for an amount' : 'An amount: click for a percent of its cap')}
+              {...tip(c.reading.kind === 'percent' ? panelText('programs.unit_to_amount') : panelText('programs.unit_to_percent'))}
               onClick={() => set({ ...c, reading: otherUnit(c.reading) })}
             >
               {c.reading.kind === 'percent' ? '%' : 'amt'}
@@ -649,7 +650,7 @@ export function ProgramLine(props: {
   // the Commands panel draws them, each run and for the line's repeat count.
   // 401: the view's reason ("requires X") is the card's last line, "Locked: requires X".
   // 468: the row's and the name's hover say the same: the line's last result this pass.
-  const said = `${ranText}${locked && !lockedWhy ? '. Locked this run' : ''}.`;
+  const said = `${ranText}${locked && !lockedWhy ? panelText('programs.locked_run') : ''}.`;
   return (
     <li
       class={`${rowClass}${locked && !lockedWhy ? ' is-locked' : ''}${over !== null ? ' over-cap' : ''}${props.targetMet ? ' target-met' : ''}`}
@@ -663,7 +664,7 @@ export function ProgramLine(props: {
       {gutter}
       <Grip v={v} e={e} r={props.result} />
       {setCount && (
-        <label class="repeat-count" {...tip('Days this line runs in a row (its repeat count); each day it runs once per processor')}>
+        <label class="repeat-count" {...tip(panelText('programs.repeat'))}>
           <NumberField
             inputMode="numeric"
             aria-label="Repeat count"
@@ -746,17 +747,15 @@ export function ProgramLine(props: {
           ) : setCount ? (
             commandName(v, e)
           ) : (
-            `${commandName(v, e)}${e.up_to_rank != null ? ` up to rank ${e.up_to_rank}` : ''} (x${e.count})`
+            `${commandName(v, e)}${e.up_to_rank != null ? ` ${panelText('programs.up_to_rank', { rank: e.up_to_rank })}` : ''} (x${e.count})`
           )}
           {setRank && command?.rank_target && (
             // 431: `fund <axis> up to rank K`: empty funds every time.
-            <label class="up-to" {...tip('Funds while this rank is below the number, and is done at it or above (empty: it funds every time)')}>
-              up to rank
-              <NumberField
+            <label class="up-to" {...tip(panelText('programs.up_to_rank_help'))}><PanelLine id="programs.up_to_rank_label" /><NumberField
                 inputMode="text"
                 size={3}
                 placeholder="–"
-                aria-label="Up to rank"
+                aria-label={panelText('programs.up_to_rank_name')}
                 data-testid="up-to-rank"
                 value={e.up_to_rank == null ? '' : String(e.up_to_rank)}
                 commit={(text) => {
@@ -802,7 +801,7 @@ export function ProgramLine(props: {
 /** (376) An option known this career (495: or named by a panel) but not available now: grayed, still
  * choosable (a line naming it is passed over or fails as any line it can't carry out). */
 export function grayed(off: boolean | undefined): { class?: string; title?: string } {
-  return off ? { class: 'unavailable', title: 'Not available right now' } : {};
+  return off ? { class: 'unavailable', title: panelText('programs.not_available') } : {};
 }
 
 /** The editor of one non-command line (the row's grip and buttons are the caller's). */
@@ -858,7 +857,7 @@ export function LogicBody({ v, e, now, set }: { v: View; e: Entry; now: Conditio
           </select>
           <UpTo
             value={e.up_to}
-            title="Stop once this many are owned (empty: build one every pass)"
+            title={panelText('programs.build_up_to')}
             set={(n) => set({ ...e, up_to: n })}
           />
         </span>
@@ -871,7 +870,7 @@ export function LogicBody({ v, e, now, set }: { v: View; e: Entry; now: Conditio
           {/* 388: as Build's, the land owned in all. */}
           <UpTo
             value={e.up_to}
-            title="Stop once this much land is owned in all, free plus built on (empty: buy one every pass)"
+            title={panelText('programs.land_up_to')}
             set={(n) => set(withUpTo(e, n))}
           />
           <span class="muted">
@@ -911,7 +910,7 @@ export function VariableLine({ text }: { text: string }) {
   return (
     <span class="line-logic line-variable" data-variable-line>
       <code>{text}</code>
-      <span class="muted"> (edit in Text)</span>
+      <span class="muted">{' '}<PanelLine id="programs.edit_in_text" /></span>
     </span>
   );
 }
@@ -1000,12 +999,12 @@ function CodeField({ e, set }: { e: Extract<Entry, { op: 'act' }>; set: (e: Entr
         class="inline-code"
         data-inline-code
         aria-label="Code"
-        placeholder={applied ? 'clears the tab' : 'line; line'}
+        placeholder={applied ? panelText('programs.clears_tab') : 'line; line'}
         autoComplete="off"
         spellcheck={false}
         size={Math.max(14, text.length + 1)}
         value={text}
-        {...tip('Plain lines, a semicolon between them; Enter to apply. Left empty, it clears the tab and frees its processors.')}
+        {...tip(panelText('programs.inline_lines'))}
         onInput={(ev) => setTyped({ of, text: ev.currentTarget.value, why })}
         onKeyDown={(ev) => {
           // A just-picked empty box has no change event to apply it.
@@ -1042,7 +1041,7 @@ function MultiTarget({ v, e, targets, set }: { v: View; e: Extract<Entry, { op: 
             class={`multi-chip${on ? ' on' : ''}${t.unavailable ? ' unavailable' : ''}`}
             aria-pressed={on}
             data-value={t.value}
-            {...buttonTip(next === null ? 'The line names at least one' : t.unavailable ? 'Not available right now' : on ? `Leave ${t.label} out` : `Add ${t.label}`)}
+            {...buttonTip(next === null ? panelText('programs.names_one') : t.unavailable ? panelText('programs.not_available') : on ? `Leave ${t.label} out` : `Add ${t.label}`)}
             onClick={() => next !== null && set({ ...e, target: next })}
           >
             {t.label}
@@ -1087,7 +1086,7 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
           return (
             <option key={x.verb} value={x.verb} disabled={none}>
               {x.label}
-              {none ? ' (nothing to name yet)' : ''}
+              {none ? ` ${panelText('programs.nothing_to_name')}` : ''}
             </option>
           );
         })}
@@ -1128,8 +1127,8 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
           data-testid="fund-resource"
           {...tip(
             e.resource
-              ? 'The line sets how much of this cost the project takes a day and leaves its other costs as they are. It is done once this cost is fully paid, or with a number after "up to" once that many are complete.'
-              : 'The line sets how much of every cost the project takes a day. Pick one resource to set that cost alone.',
+              ? panelText('programs.fund_one_cost')
+              : panelText('programs.fund_every_cost'),
           )}
           value={e.resource ?? ''}
           onChange={(ev) => {
@@ -1195,18 +1194,18 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
             placeholder={e.verb === 'pay_atlas' ? '100' : e.verb === 'fund' ? 'max' : ''}
             title={
               spec.amount === 'up_to'
-                ? 'A whole number from 1'
+                ? panelText('programs.whole_from_1')
                 : e.verb === 'pay_atlas'
-                  ? 'A percent of your new Insight, 0 to 100, or empty for all of it'
+                  ? panelText('programs.atlas_percent')
                   : spec.amount === 'percent'
-                  ? 'A percent of science income, in the funnel slider\'s steps'
+                  ? panelText('programs.funnel_percent')
                   : e.verb === 'run'
-                    ? 'How many run: exactly this many, or all owned when more (0 stops them), or all'
+                    ? panelText('programs.run_count')
                     : e.verb === 'fund'
                       ? e.resource
-                        ? 'A whole number a day of this resource (0 stops it), or max'
-                        : 'A whole number a day on each cost (0 stops it), or max'
-                      : 'A whole number, or all'
+                        ? panelText('programs.fund_a_day')
+                        : panelText('programs.fund_each_a_day')
+                      : panelText('programs.whole_or_all')
             }
             value={amountText}
             commit={(raw) => {
@@ -1231,8 +1230,8 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
           value={e.up_to}
           title={
             e.resource
-              ? "Stop this resource's funding once this many are complete this timeline (empty: no end of its own)"
-              : 'Stop once this many are complete this timeline (empty: fund one after another)'
+              ? panelText('programs.fund_until_resource')
+              : panelText('programs.fund_until')
           }
           set={(n) => set(withUpTo(e, n))}
         />

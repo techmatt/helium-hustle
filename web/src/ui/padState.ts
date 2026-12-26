@@ -2,6 +2,7 @@
 // engine's pad view (no rule here: `ready` and `fueled` are the engine's). Pure, for Node.
 
 import type { PadView, View } from '../engine';
+import { panelText } from '../panelText.ts';
 
 export type PadState = 'idle' | 'returning' | 'paused' | 'nocargo' | 'ready' | 'blocked' | 'loading';
 
@@ -27,7 +28,7 @@ export function padsShortOfFuel(pads: PadView[]): number {
 
 /** The hover for that yellow state. */
 export function shortOfFuelText(n: number): string {
-  return `${n} pad${n === 1 ? '' : 's'} full, need propellant or energy to launch`;
+  return panelText('dots.pads_short', { pads: n, s: n === 1 ? '' : 's' });
 }
 
 /** What the nav tiles' dots say now (the engine's pad, Earth Tech and Cortex views). */
@@ -55,8 +56,16 @@ export function tileFlags(v: TileView): TileFlags {
 
 /** Each dot's words, its hover and accessible name (349: on the dot itself). */
 export const DOT_TEXT = {
-  padReady: 'A pad is ready to launch',
-  padNoCargo: 'A pad has No cargo: pick one',
-  etWaiting: 'An Earth Tech upgrade waits for your pick',
-  cortexPoint: 'A talent point to spend: an open talent could take it',
+  get padReady() {
+    return panelText('dots.pad_ready');
+  },
+  get padNoCargo() {
+    return panelText('dots.pad_no_cargo');
+  },
+  get etWaiting() {
+    return panelText('dots.pick');
+  },
+  get cortexPoint() {
+    return panelText('dots.talent');
+  },
 };

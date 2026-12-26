@@ -47,6 +47,9 @@ Checks:
 - tables: a page of docs/tables/ (`scripts/design_tables.py`: talents, Earth Tech, achievements,
   ideology) out of date with its content; rerun that script. It reads the effect audit's rows,
   so `--no-effects` skips it too.
+- text: a flag of docs/text-rules.md's rules on a string new or changed since the branch left
+  main (`scripts/text_check.py`; one line a flag, ten at most, then the count), or its ledger or
+  allow list unreadable. A flag Matt accepts goes in scripts/text_check.json, with why.
 - qa: the last `npm run qa` in this tree (`out/qa/report.json`, if any) had a pass that
   never reached the ending (its `ended` false): qa stalled unnoticed from 071 to 082.
 - human (off unless `--human`): the human floor (Matt, 147): the skilled player behind a
@@ -571,6 +574,25 @@ def check_tables():
         warn("tables", line)
 
 
+TEXT_PATHS = ("content/", "docs/text-rules.md", "scripts/text_", "scripts/prose.py")
+TEXT_LINES = 10
+
+
+def check_text(effects):
+    """The text check's flags on strings new or changed since main; rule 13, which needs the
+    cards' effect lines, only with `effects` (their hh-sim build is made then anyway)."""
+    import text_check
+    try:
+        found, _, _ = text_check.check(sim_exe("text") if effects else None)
+    except Exception as e:  # the checks after this one still run
+        warn("text", f"scripts/text_check.py failed: {type(e).__name__}: {e}")
+        return
+    for key, n, what in found[:TEXT_LINES]:
+        warn("text", f"{key}: rule {n}: {what}")
+    if len(found) > TEXT_LINES:
+        warn("text", f"{len(found) - TEXT_LINES} more flags on new or changed strings (python scripts/text_check.py)")
+
+
 def check_fmt():
     """Rust files `cargo fmt --check` would change (CLAUDE.md: leave it clean)."""
     r = subprocess.run(["cargo", "fmt", "--all", "--", "--check", "-l"], cwd=ROOT, capture_output=True,
@@ -623,6 +645,8 @@ def main():
             check_floats()
             check_docs()
             check_fmt()
+            if wanted("", TEXT_PATHS, changed):
+                check_text("--no-effects" not in args)
             check_qa()
             if wanted("--no-balance", CHECKPOINT_PATHS, changed):
                 check_checkpoints()

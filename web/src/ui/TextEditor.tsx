@@ -27,9 +27,10 @@ import { editProgram } from './programStore';
 import { ProgramTabs } from './ProgramTabs';
 import { cardLockedLine, commandHelp, lineThing, thingHelp, tip } from './helpText';
 import { helpPointAt } from './HelpCard';
-import { lineCommand } from './common';
+import { lineCommand, PanelLine } from './common';
 import { codeSpans } from './codeColors';
 import { isUndoKey } from './saveKey';
+import { panelText } from '../panelText';
 
 /** Wait this long after the last keystroke before re-parsing. */
 const PARSE_DEBOUNCE_MS = 80;
@@ -208,7 +209,7 @@ function autoApplyHold(r: ParsedText | null, base: Base, typingNumber: () => boo
  * instruction, counts aside. Returns the program's lines after, or the error. */
 function applyDraft(program: number, text: string, placed: Placed | null): { entries: Entry[] } | { error: string } {
   const r = parse(text);
-  if (!r.result) return { error: r.error ?? 'the text could not be read' };
+  if (!r.result) return { error: r.error ?? panelText('editor.unreadable') };
   const now = store.view.programs[program]?.entries ?? [];
   const entries = r.result.entries;
   if (JSON.stringify(entries) !== JSON.stringify(now)) {
@@ -219,7 +220,7 @@ function applyDraft(program: number, text: string, placed: Placed | null): { ent
         ? act({ type: 'set_program', program, entries })
         : act({ type: 'edit_program', program, entries, from });
     if (!sent) {
-      return { error: store.summary ? 'the run ended' : (store.notice ?? 'not applied') };
+      return { error: store.summary ? panelText('editor.run_ended') : (store.notice ?? 'not applied') };
     }
   }
   return { entries: store.view.programs[program]?.entries ?? [] };
@@ -336,7 +337,7 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
           // 398: the kept text is still a draft the engine must count. 399: told before the
           // notice, since an accepted action clears the notice line.
           syncDraft(program, true);
-          setNotice(`Programs: Program ${slotLetter(program)} not saved (${r.error}); the text is kept there.`);
+          setNotice(panelText('editor.not_saved', { program: slotLetter(program), why: r.error }));
           return;
         }
         latest.current.base = { entries: JSON.stringify(r.entries), text: l.draft };
@@ -769,7 +770,7 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
     <div class="text-editor" data-testid="text-editor" data-program={program}>
       <div class="te-bar">
         {bar}
-        <ProgramTabs programs={v.programs} at={program} testid="text-editor-tab-" title="Switch program (saves this one first)" pick={setProgram} drafted={draft !== ''} clear={clear} />
+        <ProgramTabs programs={v.programs} at={program} testid="text-editor-tab-" title={panelText('editor.switch')} pick={setProgram} drafted={draft !== ''} clear={clear} />
         <button
           type="button"
           class="te-apply"
@@ -777,9 +778,9 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
           disabled={autoApplied || !dirty}
           {...tip(
             autoApplied
-              ? 'Paused: edits apply as you type'
+              ? panelText('editor.paused')
               : dirty
-                ? 'Save the text as this program (leaving the view or changing the game speed saves too)'
+                ? panelText('editor.save')
                 : 'Nothing changed',
           )}
           onClick={() => apply()}
@@ -796,15 +797,15 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
           <>
             {red > 0 && <span class="neg">{red} {red === 1 ? 'line' : 'lines'} unparsed</span>}
             {red > 0 && amber > 0 && ', '}
-            {amber > 0 && <span class="te-amber-text">{amber} locked this run</span>}
+            {amber > 0 && <span class="te-amber-text"><PanelLine id="editor.locked_run" vars={{ locked: amber }} /></span>}
             {(red > 0 || amber > 0) && ' · '}
             <span class="muted">
               {outside
-                ? 'The program changed outside the editor: Apply replaces it with this text.'
+                ? panelText('editor.changed_outside')
                 : dirty
                   ? autoApplied
-                    ? 'Applying when you stop typing.'
-                    : 'Unsaved: Apply, change the game speed, or leave the view, to save.'
+                    ? panelText('editor.applying')
+                    : panelText('editor.unsaved')
                   : 'Saved.'}
             </span>
           </>
@@ -843,7 +844,7 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
           ref={area}
           class="te-area"
           data-testid="text-editor-area"
-          aria-label={`Program ${slotLetter(program)} as text`}
+          aria-label={panelText('editor.name', { program: slotLetter(program) })}
           wrap="off"
           spellcheck={false}
           autocomplete="off"

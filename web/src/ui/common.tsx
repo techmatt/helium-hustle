@@ -2,29 +2,19 @@
 
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { engine, type Amounts, type CommandView, type FlowRow, type Fx, type LineMath, type ProgressView, type QuestView, type ResourceView, type ShortView, type View } from '../engine';
+import { type Amounts, type CommandView, type FlowRow, type Fx, type LineMath, type ProgressView, type QuestView, type ResourceView, type ShortView, type View } from '../engine';
 import { boredomAmount, capitalize, num, perDay, signedAt } from '../format';
-import { fillParts, fillText, rowById, type PanelTextRow } from '../panelText';
+import { fillParts, panelRow, panelText } from '../panelText';
 import { storageGet, storageSet } from '../save';
 import { justMoved, pauseOffered } from '../store';
 import { Chip } from './icons';
 import { inPanelOrder, panelEntries } from './resourceOrder';
 import { tip } from './helpText';
 
-/** content/panels.json, read from the engine once. */
-let panelRows: PanelTextRow[] | null = null;
-
-/** A panel's intro or help line (content/panels.json) as text, placeholders filled. */
-export function panelText(id: string, vars?: Record<string, string>): string {
-  panelRows ??= engine.panelTexts();
-  return fillText(rowById(panelRows, id).text, vars);
-}
-
 /** A panel's intro or help line (content/panels.json), placeholders filled by text or nodes
  * (a chip). Renders the bare text: the caller's element gives it its class. */
 export function PanelLine({ id, vars }: { id: string; vars?: Record<string, ComponentChildren> }) {
-  panelRows ??= engine.panelTexts();
-  return <>{fillParts<ComponentChildren>(rowById(panelRows, id).text, vars)}</>;
+  return <>{fillParts<ComponentChildren>(panelRow(id).text, vars)}</>;
 }
 
 /** Every panel's and takeover's header (Matt, Dec 20; 415): one row, **Title** · its help
@@ -352,8 +342,8 @@ export function Section({
  * day is sold for credits". */
 function surplusUse(toProjects: Fx, sold: Fx): string[] {
   return [
-    ...(Number(toProjects) > 0 ? [`${num(toProjects)} a day goes to projects`] : []),
-    ...(Number(sold) > 0 ? [`${num(sold)} a day is sold for credits`] : []),
+    ...(Number(toProjects) > 0 ? [panelText('resources.to_projects', { amount: num(toProjects) })] : []),
+    ...(Number(sold) > 0 ? [panelText('resources.sold', { amount: num(sold) })] : []),
   ];
 }
 
@@ -363,7 +353,7 @@ function surplusUse(toProjects: Fx, sold: Fx): string[] {
 function CappedRate({ net, lost, toProjects, sold, compact = false, spare = false }: { net: Fx; lost: Fx; toProjects: Fx; sold: Fx; compact?: boolean; spare?: boolean }) {
   const rate = perDay(net);
   const amt = num(lost);
-  const title = [spare ? `At its cap: ${amt} a day of spare power goes unused` : `At its cap: ${amt} a day is lost`, ...surplusUse(toProjects, sold)].join('; ');
+  const title = [spare ? panelText('resources.cap_power', { amount: amt }) : panelText('resources.cap_lost', { amount: amt }), ...surplusUse(toProjects, sold)].join('; ');
   // (`lost` is the engine's overflow, also when the cap is reached within the day.)
   return (
     <span class={`capped-rate${compact ? ' compact' : ''}${spare ? ' spare' : ''}`} {...tip(title)} data-capped>
@@ -382,7 +372,7 @@ function UsedRate({ net, toProjects, sold, compact = false }: { net: Fx; toProje
   return (
     <span
       class={`capped-rate${compact ? ' compact' : ''}${selling ? ' spare' : ''}`}
-      {...tip(`At its cap: ${surplusUse(toProjects, sold).join('; ')}`)}
+      {...tip(panelText('resources.at_cap', { where: surplusUse(toProjects, sold).join('; ') }))}
       data-to-projects={Number(toProjects) > 0 ? '' : undefined}
       data-sold={selling ? '' : undefined}
     >
@@ -395,7 +385,7 @@ function UsedRate({ net, toProjects, sold, compact = false }: { net: Fx; toProje
  * shortfall, not 0). The actual change is in the tooltip. */
 function ShortRate({ rate, unmet, change, compact = false }: { rate: Fx; unmet: Fx; change: Fx; compact?: boolean }) {
   const shown = perDay(rate);
-  const title = `Short: ${num(unmet)} a day of demand goes unmet; the stock changes ${perDay(change)}`;
+  const title = panelText('resources.short', { unmet: num(unmet), change: perDay(change) });
   return (
     <span class={`short-rate${compact ? ' compact' : ''}`} {...tip(title)} data-short>
       {compact ? shown.replace('/day', '') : shown} <span class="cap-mark">{compact ? 'short' : '(short)'}</span>
@@ -450,7 +440,7 @@ export function commandName(v: View, e: { command: string; target?: string | nul
 
 /** A price past its resource's cap is refused even when the stock covers it (267). */
 export const needsStorage = (v: View, ids: string[]): string =>
-  `Needs more ${ids.map((r) => name(v, r)).join(' and ')} storage`;
+  panelText('resources.needs_storage', { resources: ids.map((r) => name(v, r)).join(' and ') });
 
 /** The small ▲ on a figure something changed, its math on the hover beside it. */
 export function ModMark() {
@@ -537,7 +527,7 @@ export function ShortNote({ v, s, compact = false, cap = null }: { v: View; s: S
 /** (340) A need over its resource's storage cap, in words for a hover: waiting never meets
  * it, more storage does. */
 export function capText(v: View, resource: string, cap: Fx): string {
-  return `Over the cap: ${name(v, resource)} storage holds at most ${num(cap)}, so it needs more storage, not waiting`;
+  return panelText('resources.over_cap', { resource: name(v, resource), cap: num(cap) });
 }
 
 /** The share a short building or line ran at, floored (99.6% must not read 100%), the
@@ -553,7 +543,7 @@ export function ranPercent(ran: Fx): string {
 export function shortText(v: View, s: ShortView, own = false): string {
   const need = `needed ${num(s.need)} ${name(v, s.resource)}, had ${hadText(s)}`;
   if (own) return Number(s.ran) > 0 ? `ran at ${ranPercent(s.ran)}: ${need}` : need;
-  const ran = Number(s.ran) > 0 ? `ran at ${ranPercent(s.ran)}` : 'did not run';
+  const ran = Number(s.ran) > 0 ? `ran at ${ranPercent(s.ran)}` : panelText('resources.did_not_run');
   return `${s.label} ${ran}: ${need}`;
 }
 
@@ -703,7 +693,7 @@ export function CostLine({
             key={res}
             class={`cost-item${short.includes(res) ? ' short' : ''}${how ? ' modified' : ''}`}
             data-res={res}
-            {...tip(how ? `${name(v, res)}\n${how}${rounded(m) ? ' (rounded to whole units)' : ''}` : name(v, res))}
+            {...tip(how ? `${name(v, res)}\n${how}${rounded(m) ? ` ${panelText('resources.rounded')}` : ''}` : name(v, res))}
           >
             <ResChip v={v} id={res} /> {amt}
           </span>

@@ -117,13 +117,14 @@ import {
 } from './saves';
 import { checkpointsRead, fetchCheckpoint, loadIndex, savedCheckpoints, type SavedCheckpoint } from './checkpoints';
 import { anyScenePages, beatPages, clearTold, eventPages, newTold, projectKey, projectPages, runTag, replayPages, sideQuestPages, tellPages, type StoryPage } from './story';
+import { panelText } from './panelText.ts';
 /** wasm's `advance_run` takes a u32 tick count; larger catch-ups go in chunks. */
 const MAX_CHUNK = 1_000_000;
 /** What a tab that stood down (another tab plays the career) says when used. */
-const ANOTHER_TAB = 'This game is playing in another tab. Reload this tab to play here.';
+const ANOTHER_TAB = () => panelText('notice.another_tab');
 /** (399) The Menu's refusal while the saved game waits for IndexedDB (`saveHeld`): the game
  * shown is a stand-in, so nothing is saved, exported or replaced from it. */
-const SAVE_HELD = 'The saved game did not load on this visit (its action list is in IndexedDB, which did not open). Reload the page to play it.';
+const SAVE_HELD = () => panelText('notice.save_held');
 /** Autosave at most this often while ticking (and always on an action or leaving). */
 const SAVE_EVERY_MS = 1000;
 
@@ -1245,7 +1246,7 @@ function runTicks(ticks: number, toQuest = true): void {
     // wins a day with both, then a held back load: they break once, a `breakpoint` every time.
     const failed = r.load_failed;
     if (failed) {
-      broke = { at: [failed.program, failed.line], reason: failed.why ?? "it couldn't run", gone: gone(failed.program) };
+      broke = { at: [failed.program, failed.line], reason: failed.why ?? panelText('programs.could_not_run'), gone: gone(failed.program) };
       if (!broke.gone) noteBroken(r.state, broke.at);
       break;
     }
@@ -1399,7 +1400,7 @@ function save(): void {
   while (failed && dropOldestCheckpoint()) failed = writeSave(s);
   // Said until a save lands again (an action's success clears the notice line, so a save
   // that fails again says it again): the game is no longer being kept.
-  if (failed && (!saveFailed || store.notice === null)) store.notice = `Autosave failed (${failed}): progress since is not kept in this browser.`;
+  if (failed && (!saveFailed || store.notice === null)) store.notice = panelText('notice.autosave_failed', { why: failed });
   saveFailed = failed !== null;
   // 396: the Menu's rolling autosaves, one every while the game is played (never while the
   // autopilot plays a career to a quest: its game is not the player's yet).
@@ -1510,7 +1511,7 @@ function pacing(): { gap_min: number | null; look_min: number | null } {
 
 /** A new career (`why`: what started it). The career before, if any, closes its log. */
 export function newGame(seed: string, scenario: Scenario | null, why = 'new game'): void {
-  if (stoodDown) throw new Error(ANOTHER_TAB);
+  if (stoodDown) throw new Error(ANOTHER_TAB());
   // The new state first: a seed or scenario the engine refuses throws here, and the
   // career in play goes on untouched (its log not closed).
   const state = engine.newGame(baselineConfig, seed, scenario?.name ?? '');
@@ -1573,7 +1574,7 @@ export function newGame(seed: string, scenario: Scenario | null, why = 'new game
  * past pops nothing up; every act scene up to the quest's act counts as seen, so their
  * bands in Story replay them. The game is left paused. */
 export function setCurrentQuest(quest: string): void {
-  if (stoodDown) return setNotice(ANOTHER_TAB);
+  if (stoodDown) return setNotice(ANOTHER_TAB());
   if (pilotRunning()) return setNotice('The autopilot is playing: Stop it first.');
   // A saved checkpoint for the quest (193) loads instead: no play in the page.
   if (!checkpointsRead()) return setNotice('Set current quest: the saved checkpoints are still being read; pick again.');
@@ -1604,7 +1605,7 @@ export function setCurrentQuest(quest: string): void {
 /** A fresh career on a random seed. */
 export function newCareer(): void {
   if (stoodDown) {
-    setNotice(ANOTHER_TAB);
+    setNotice(ANOTHER_TAB());
     return;
   }
   newGame(randomSeed(), null, 'new career');
@@ -1642,7 +1643,7 @@ const CORTEX_EDITS = new Set(['cortex_add', 'cortex_remove', 'cortex_learn', 'co
 /** Applies an engine action between ticks; returns whether it applied. */
 export function act(action: Action): boolean {
   if (stoodDown) {
-    setNotice(ANOTHER_TAB);
+    setNotice(ANOTHER_TAB());
     return false;
   }
   // The run summary covers the screen: a key on a card still focused behind it must not
@@ -1659,7 +1660,7 @@ export function act(action: Action): boolean {
   if (store.view.run !== run) {
     // Those ticks ended the run: the click was meant for the run that is gone.
     playlog.log('refused', { action, reason: 'the run ended first' });
-    setNotice('The run ended just before that: nothing was done.');
+    setNotice(panelText('notice.run_ended'));
     return false;
   }
   // 376: a Cortex edit while the player has paused is a draft: the engine opens one first,
@@ -1966,7 +1967,7 @@ export function checkpointLoads(c: Checkpoint): boolean {
  * plays on under a new log (its actions so far as the header's prior actions, the human's
  * play read from where the autoplayer handed it back). The page reloads to it. */
 export function loadCheckpoint(c: Checkpoint): void {
-  if (stoodDown) return setNotice(ANOTHER_TAB);
+  if (stoodDown) return setNotice(ANOTHER_TAB());
   if (!checkpointLoads(c)) {
     return setNotice(`Checkpoint "${c.name}" is from another rules revision or config: it can't load.`);
   }
@@ -1997,7 +1998,7 @@ let checkpointPick = 0;
  * (another rules revision or config) loads if the engine reads its state, as this build's
  * save; its log then does not replay. Every scene of its quest's act counts as seen. */
 export function loadSavedCheckpoint(c: SavedCheckpoint): void {
-  if (stoodDown) return setNotice(ANOTHER_TAB);
+  if (stoodDown) return setNotice(ANOTHER_TAB());
   if (pilotRunning()) return setNotice('The autopilot is playing: Stop it first.');
   setNotice(`Loading checkpoint "${c.name}"…`);
   // The last pick wins (204: two picks in a row loaded whichever file came first).
@@ -2129,7 +2130,7 @@ const savesHost = {
   when: (state: string): string => whenText(engine.view(state)),
   points: (): Points => points,
   blocked: (): string | null =>
-    saveHeld ? SAVE_HELD : stoodDown ? ANOTHER_TAB : pilotRunning() ? 'The autopilot is playing: Stop it first.' : null,
+    saveHeld ? SAVE_HELD() : stoodDown ? ANOTHER_TAB() : pilotRunning() ? 'The autopilot is playing: Stop it first.' : null,
   unreadable: saveUnreadable,
   settle: (): void => {
     stopAutoplay(false);
@@ -2229,9 +2230,9 @@ function engineTakes(action: Action): boolean {
  * name. The engine keeps a line it can't read as an `unparsed` one (hh-core `state::stored`). A new name is added; a name already held is replaced (`overwrite`) or left. Says
  * what it did in the notice line. */
 export function importLibraries(f: LibrariesFile, overwrite: boolean): void {
-  if (stoodDown) return setNotice(ANOTHER_TAB);
+  if (stoodDown) return setNotice(ANOTHER_TAB());
   const why = heldBy();
-  if (why || pilotBusy()) return setNotice(`Import libraries: close the ${why ?? 'autopilot'} first.`);
+  if (why || pilotBusy()) return setNotice(panelText('notice.libraries_close', { why: why ?? 'autopilot' }));
   const readPrograms = (f.programs as Loadout[]).filter((p) => engineTakes({ type: 'import_library', library: [p] }));
   const talents = f.talents.filter((t) => engineTakes({ type: 'import_talents', talents: [t] } as Action));
   const before = store.view;
@@ -2257,9 +2258,9 @@ export function importLibraries(f: LibrariesFile, overwrite: boolean): void {
   const clashed = held.programs.length + held.talents.length;
   const added = new Set(readPrograms.map((p) => p.name)).size + new Set(talents.map((t) => t.name)).size - clashed;
   setNotice(
-    `Libraries imported: ${count(added, 'new entry').replace('entrys', 'entries')} added` +
+    panelText('notice.libraries_added', { added: count(added, 'new entry').replace('entrys', 'entries') }) +
       (clashed > 0 ? `, ${clashed} already held ${overwrite ? 'overwritten' : 'skipped'}` : '') +
-      (refused > 0 ? `, ${refused} this build could not read left out` : '') +
+      (refused > 0 ? panelText('notice.libraries_left_out', { refused }) : '') +
       '.',
   );
 }
@@ -2280,7 +2281,7 @@ function standDown(): void {
   store.speed = 0;
   playlog.log('session_end', { reason: 'another tab took over' });
   playlog.close();
-  setNotice('This game is now playing in another tab. Reload this tab to play here instead.');
+  setNotice(panelText('notice.tab_lost'));
 }
 
 /** (399) A claim as `hh.claim` holds it: the page and when it opened the game. */
@@ -2444,7 +2445,7 @@ export async function start(): Promise<void> {
       if (loaded.save.careerId) playlog.log('career_end', { reason: `save unreadable: ${e}`, offline: true }, loaded.save.careerId);
       newGame(firstSeed(), null, 'save unreadable');
       const where = asideWhere(kept);
-      setNotice(`The saved game${loaded.older ? `, from ${loaded.older},` : ''} could not be loaded, so it was ${where} and a new game started.`);
+      setNotice(panelText('notice.load_failed', { older: loaded.older ? `, from ${loaded.older},` : '', where }));
       how = 'save unreadable';
     }
   } else if (loaded && 'unavailable' in loaded) {

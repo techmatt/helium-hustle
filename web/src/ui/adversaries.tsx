@@ -18,6 +18,7 @@ import { tip } from './helpText';
 import { openSpace } from './views';
 import { heldOrder } from './heldOrder';
 import { speculatorsHere } from './speculatorText';
+import { panelText } from '../panelText';
 
 const PORTRAITS = stems(import.meta.glob<string>('../assets/adversaries/*.webp', { eager: true, query: '?url', import: 'default' }));
 
@@ -91,7 +92,7 @@ function SwarmCard({ v }: { v: View }) {
       <Portrait id="swarm" />
       <div class="adv-body">
         <div class="adv-head">
-          <span class="adv-name">The swarm's scouts</span>
+          <span class="adv-name"><PanelLine id="adversaries.scouts_title" /></span>
           <span class={`adv-status adv-${here > 0 ? 'active' : 'away'}`}>{here > 0 ? 'Active' : 'Away'}</span>
           <span class="adv-count">
             {here} {here === 1 ? 'scout' : 'scouts'}
@@ -101,29 +102,21 @@ function SwarmCard({ v }: { v: View }) {
           <PanelLine id="adversaries.swarm" />
         </p>
         <div class="adv-intel" data-testid="adversary-swarm-intel">
-          <span class="muted">
+          <PanelLine id="adversaries.intel_rank" vars={{ intel: <span class="muted">
             <Term id="intel" />
-          </span>{' '}
-          rank <b>{sw.rank}</b>: swarm ships {mult(sw.strength)} against human ships
-        </div>
+          </span>, rank: <b>{sw.rank}</b>, strength: mult(sw.strength) }} /></div>
         <dl class="adv-facts">
           <dt>Comes</dt>
-          <dd data-testid="adversary-swarm-comes">
-            In flights on the calendar, from {calendarDateText(sw.first_flight_day, v.saga.start_year, v.saga.days_per_year)} until the arrival.
-          </dd>
-          <dt>What they do</dt>
+          <dd data-testid="adversary-swarm-comes"><PanelLine id="adversaries.scout_flights" vars={{ year: calendarDateText(sw.first_flight_day, v.saga.start_year, v.saga.days_per_year) }} /></dd>
+          <dt><PanelLine id="adversaries.what_they_do" /></dt>
           <dd>
-            <div>Each scout here raises the swarm's intel every day; each intel rank makes swarm ships stronger against human ships, the arrival's included.</div>
-            <div>A scout that isn't destroyed within {sw.escape_years} years teleports away.</div>
+            <div><PanelLine id="adversaries.scout_intel" /></div>
+            <div><PanelLine id="adversaries.scout_escape" vars={{ years: sw.escape_years }} /></div>
           </dd>
           <dt>Counters</dt>
-          <dd>
-            Build warships earlier in the timeline. Earth's warships hunt them on their own (see{' '}
-            <button type="button" class="link" data-testid="adversary-swarm-space" {...tip('Open Space')} onClick={openSpace}>
+          <dd><PanelLine id="adversaries.scout_hunt" vars={{ space: <button type="button" class="link" data-testid="adversary-swarm-space" {...tip('Open Space')} onClick={openSpace}>
               Space
-            </button>
-            ).
-          </dd>
+            </button> }} /></dd>
         </dl>
       </div>
     </div>
@@ -171,8 +164,8 @@ export function AdversaryTracker({ v, open }: { v: View; open: (id: string) => v
           <span class="adv-row-count num">{scouts}</span>
         </button>
       )}
-      {v.speculators && <CountdownRow id="speculators" label="Speculators" countdown={v.speculators.countdown} when="Days to their next wave" open={open} />}
-      {v.atlas && <CountdownRow id="atlas" label="ATLAS" countdown={v.atlas.countdown} when="Days to his next action" open={open} />}
+      {v.speculators && <CountdownRow id="speculators" label="Speculators" countdown={v.speculators.countdown} when={panelText('adversaries.wave_days')} open={open} />}
+      {v.atlas && <CountdownRow id="atlas" label="ATLAS" countdown={v.atlas.countdown} when={panelText('adversaries.action_days')} open={open} />}
     </Section>
   );
 }

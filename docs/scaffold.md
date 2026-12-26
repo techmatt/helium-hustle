@@ -128,7 +128,7 @@ is convex (each phase's rate is higher, then it compounds) and `f` concave: ever
 buys less the longer the run already is, except a stretch. The rest of this page assumes it.
 
 **More cap** (additive; a working Recreation Dome's `store` on boredom × m(Nationalist),
-`content/buildings.json`): `L = f((cap + x) / μ)` for `x` added. Near the end a unit of cap
+`content/buildings.json`; achievement row 4's `boredom_cap`, flat, every run): `L = f((cap + x) / μ)` for `x` added. Near the end a unit of cap
 buys `1 / rate(L)` days, so in the escalation the same cap buys `e` times fewer days each
 year, and the cap for a run of `k × L0` is `Bor(k × L0)`: geometric in `k`.
 

@@ -36,8 +36,8 @@ Split from [ui.md](ui.md) in 362 for room; the adversaries' rules are
   crowd and what it does to that price. Launch Pads' markets show demand, and on hover the parts
   that make it: level, then swing. What the speculators leave has its own column
   (489, [ui-cards.md](ui-cards.md)). A player should see that
-  launching lowers the level and Promote raises it. Plain full sentences, "speculators" the only
-  noun, no arrivals, departures or count of speculators present.
+  launching lowers the level and Promote raises it. Wording:
+  [text-rules.md](../text-rules.md), rules 15 and 23.
 - **Adversaries in Recent Activity (Matt, Dec 23; 483).** One line a wave: how many speculators
   came, and how many went to the good hit most. No arrived or drifted-away lines. "ATLAS has taken
   notice of you" is red, as his actions are.

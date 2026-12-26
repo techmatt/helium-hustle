@@ -4,6 +4,8 @@ import type { CortexView } from '../engine';
 import { axiomHelp } from './helpText';
 import { planNumbers } from './cortexPlanner';
 import { GLOW, SECTORS, THEOREMS, axGlow, color, live, type Theorem } from './cortexTree';
+import { panelText } from '../panelText';
+import { PanelLine } from './common';
 
 /** The Grand Theorems' case. A brass display case: a frame with corner studs, a title plate on its top edge, and
  * the plaques in a recessed well. */
@@ -91,13 +93,11 @@ export function Theorems({
                 <span class="cx-plaque-state">
                   {plan && have ? (
                     // 432: its number in the plan's order; a right-click takes it out.
-                    <>
-                      Talent <b class="cx-plan-n">{planNumbers(t.id)[0]}</b> in the plan
-                    </>
+                    <><PanelLine id="cortex.theorem_talent" vars={{ number: <b class="cx-plan-n">{planNumbers(t.id)[0]}</b> }} /></>
                   ) : have ? (
-                    works ? 'Learned' : live.draft.has(t.id) ? 'Learned in this draft' : cx.waits ? 'Learned: works at your next retirement' : 'Learned: waits for its Axioms or your next retirement'
+                    works ? 'Learned' : live.draft.has(t.id) ? panelText('cortex.theorem_drafted') : cx.waits ? panelText('cortex.theorem_next') : panelText('cortex.theorem_waits')
                   ) : works ? (
-                    'Unlearned at your next retirement: works until then'
+                    panelText('cortex.theorem_unlearned')
                   ) : plan ? (
                     'plan'
                   ) : (

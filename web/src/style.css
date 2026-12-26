@@ -2637,12 +2637,6 @@ div.effect-source {
   height: 100%;
   background: var(--accent-text);
 }
-.research .auto-flag {
-  font-size: 12px;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
 /* The Retirement page's Test modes box (256, cheats only). */
 .test-modes {
   margin-top: 16px;

@@ -1,6 +1,6 @@
 # Rules
 
-The rules as implemented, rules revision **209** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
+The rules as implemented, rules revision **210** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
 History: [../rules-history.md](../rules-history.md).
 
 Act 1 is the Godot build's **Arc 1** ported into `hh-core` (revisions 2 and 3; where its
@@ -60,7 +60,7 @@ shows; display only) and the acts (`acts.json`, 5: each act's name and opening c
 don't repeat them. Ids are unique across all files but `nav.json`, whose ids are panel names.
 `messages.json` holds UI prose the view carries (display only; ids in `content::MESSAGES`);
 `scenes.json` (14) act scenes (display, but for `EarthTechTrack::opens_with`); `panels.json`
-panel intros and help lines (display only, outside the content hash: [../rules-changes.md](../rules-changes.md)).
+the page's help lines, hovers and notices (display only, outside the content hash: [../rules-changes.md](../rules-changes.md)).
 Buildings resolve and quests chain in file order. `content/prose.md` is not
 content: every player-facing string, from `scripts/prose.py` (forms: its `--help`).
 

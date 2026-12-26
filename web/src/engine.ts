@@ -5,7 +5,7 @@
 // decimal strings ("12.500000"); `Number()` on one is for display only.
 
 import init, * as wasm from './wasm/hh_wasm.js';
-import type { PanelTextRow } from './panelText';
+import { setPanelSource, type PanelTextRow } from './panelText';
 
 export type Fx = string;
 export type Amounts = Record<string, Fx>;
@@ -746,8 +746,6 @@ export interface ResearchView {
   /** Resources whose cost exceeds their cap: refused until storage grows (267). */
   over_cap: string[];
   keep: Keep;
-  /** Flagged to complete on its own once science permits (282: auto-research). */
-  auto: boolean;
   /** (431) It opens the 50x and 200x game speeds: Cheats can show them unbought, and its card says so. */
   opens_fast_speeds: boolean;
   /** What it does, as effect lines (289). */
@@ -1089,8 +1087,6 @@ export interface AchievementsView {
   missing_allowed: number;
   /** Entries earned in a row that reveal the next. */
   reveal_after: number;
-  /** Auto-research is unlocked: research cards show its flag. */
-  auto_research: boolean;
   /** The wave achievements (290), apart from the grid; known once the arrival was seen. */
   waves: WaveAchievementView[];
   waves_known: boolean;
@@ -1919,6 +1915,7 @@ export interface Replayed {
 
 export async function loadEngine(): Promise<void> {
   await init();
+  setPanelSource(engine.panelTexts);
 }
 
 export const engine = {

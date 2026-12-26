@@ -7,13 +7,14 @@ import type { Entry } from '../engine';
 import { daysPerWake } from '../clock';
 import { capitalize, num, thisTabText } from '../format';
 import { breakLine, type Store } from '../store';
-import { ShortNote, capText, shortText } from './common';
+import { ShortNote, capText, shortText, PanelLine } from './common';
 import { RunGutter, freeTitle } from './Gutter';
 import { LogicBody, ProgramLine, VariableLine, lineText } from './ProgramLogic';
 import { canIndent, chainLine, depthOf, moveLines, removeLine, rowOf, setIndent } from './programEdit';
 import { editProgram } from './programStore';
 import { tip, buttonTip, cardLockedLine, lineThing, thingHelp } from './helpText';
 import { Grip, passSentence } from './lineResult';
+import { panelText } from '../panelText';
 
 /** Lines that never fail, so in the right column their status slot keeps no width of its own
  * (style.css, `.can-fail`): the checked blocks, and what the pointer passes over free. */
@@ -131,7 +132,7 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
           // 468: its last result this pass and why, as its ⠿ handle says, at every speed. A
           // shortage of the last day the result doesn't hold (after a reload) is added.
           const why = outcome === 'failed' ? (p.shorts[i] ?? null) : null;
-          const short = why && !p.results?.[i] ? `. On the last day it ${shortText(v, why, true)}${why.cap != null ? `. ${capText(v, why.resource, why.cap)}` : ''}` : '';
+          const short = why && !p.results?.[i] ? panelText('line.last_day', { why: shortText(v, why, true), cap: why.cap != null ? `. ${capText(v, why.resource, why.cap)}` : '' }) : '';
           const ranText = `${passSentence(v, p, i)}${short}`;
           // 487: a failure that is no shortage says why on its row (`promote GOOD` while GOOD is
           // energy).
@@ -147,7 +148,7 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
                   type="button"
                   class="tiny"
                   data-testid="line-outdent"
-                  {...buttonTip('Move out of the block')}
+                  {...buttonTip(panelText('programs.move_out'))}
                   onClick={(ev) => indentLine(ev, i, false)}
                 >
                   ⇤
@@ -158,7 +159,7 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
                   type="button"
                   class="tiny"
                   data-testid="line-indent"
-                  {...buttonTip('Move into the block before it')}
+                  {...buttonTip(panelText('programs.move_in'))}
                   onClick={(ev) => indentLine(ev, i, true)}
                 >
                   ⇥
@@ -184,7 +185,7 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
             // 466: what the engine warns of on a line that still runs (a locked one says that).
             const warning = locked === null ? (p.warnings?.[i] ?? null) : null;
             const tail = error
-              ? `: not valid here: ${error}`
+              ? panelText('line.invalid_why', { why: error })
               : locked
                 ? `: ${locked}`
                 : kept
@@ -231,7 +232,7 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
                         {brk.reason}
                       </span>
                     ) : error !== null ? (
-                      'not valid here'
+                      panelText('line.invalid')
                     ) : locked !== null ? (
                       'locked'
                     ) : why ? (
@@ -239,9 +240,7 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
                     ) : failedWhy !== null ? (
                       failedWhy
                     ) : warning !== null ? (
-                      <span data-line-warning {...tip(warning)}>
-                        ⚠ done after the first one
-                      </span>
+                      <span data-line-warning {...tip(warning)}><PanelLine id="line.done_after_first" /></span>
                     ) : e.op === 'build' ? (
                       <span class="muted" data-owned>
                         have {v.buildings.find((b) => b.id === e.building)?.owned ?? 0}

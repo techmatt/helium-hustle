@@ -8,6 +8,8 @@ import { setNotice } from '../store';
 import type { BattleFrame, BattleResult } from '../engine';
 import { DEFS, SHIP_IDS, TICKS_PER_SECOND, defIndex } from './battleData';
 import { drawIcon } from './battleDraw';
+import { PanelLine } from './common';
+import { panelText } from '../panelText';
 
 /** Ticks the view keeps playing after the end (the fall, or the scatter). */
 export const AFTER_END_TICKS = 70;
@@ -51,22 +53,18 @@ export function Ending({ f, result }: { f: BattleFrame; result: BattleResult | n
       {f.outcome === 'lost' ? (
         <>
           <div class="battle-ending-head">Earth falls</div>
-          <div>{f.wave === 0 && f.ships_start === 0 ? 'No fleet: nothing met the first wave' : `Wave ${Math.max(f.wave, 1)} of ${f.waves} · ${pct}% of it destroyed · ${s} s`}</div>
+          <div>{f.wave === 0 && f.ships_start === 0 ? panelText('arrival.no_fleet') : panelText('arrival.wave_destroyed', { wave: Math.max(f.wave, 1), waves: f.waves, percent: pct, seconds: s })}</div>
         </>
       ) : f.wave < f.waves ? (
         // 232: one arrival wave beaten; the calendar plays on to the next.
         <>
           <div class="battle-ending-head">Wave {f.wave} beaten</div>
-          <div>
-            Earth holds · {s} s · {f.units.filter((u) => DEFS[u[1]].human).length} of {f.ships_start} ships left
-          </div>
+          <div><PanelLine id="arrival.holds" vars={{ seconds: s, left: f.units.filter((u) => DEFS[u[1]].human).length, ships: f.ships_start }} /></div>
         </>
       ) : (
         <>
           <div class="battle-ending-head">Resonator destroyed</div>
-          <div>
-            Earth holds · {s} s · {f.units.filter((u) => DEFS[u[1]].human).length} of {f.ships_start} ships left
-          </div>
+          <div><PanelLine id="arrival.holds" vars={{ seconds: s, left: f.units.filter((u) => DEFS[u[1]].human).length, ships: f.ships_start }} /></div>
         </>
       )}
       {result && (
@@ -109,13 +107,13 @@ export function Readouts({ f, start }: { f: BattleFrame; start: string[] }) {
         ) : f.next_wave_at !== null ? (
           <>
             <span class="battle-count">{Math.max(0, (f.next_wave_at - f.tick) / tps).toFixed(1)} s</span>
-            {!f.cleared && f.wave > 0 && <span class="muted small"> sooner if this wave is cleared</span>}
+            {!f.cleared && f.wave > 0 && <span class="muted small">{' '}<PanelLine id="arrival.sooner" /></span>}
           </>
         ) : f.wave < f.waves ? (
           // An arrival wave (232) is a battle of its own: the next comes on the calendar.
-          <span class="muted">wave {f.wave + 1}, on the calendar once this one is beaten</span>
+          <span class="muted"><PanelLine id="arrival.next_on_calendar" vars={{ wave: f.wave + 1 }} /></span>
         ) : (
-          <span class="muted">none: this is the last</span>
+          <span class="muted"><PanelLine id="arrival.last_wave" /></span>
         )}
       </div>
       <table class="battle-forces">
@@ -145,7 +143,7 @@ export function Readouts({ f, start }: { f: BattleFrame; start: string[] }) {
         </tbody>
         <thead>
           <tr>
-            <th colSpan={2}>Enemy on the field</th>
+            <th colSpan={2}><PanelLine id="arrival.enemy_field" /></th>
             <th class="num">now</th>
             <th>does</th>
           </tr>
@@ -165,8 +163,8 @@ export function Readouts({ f, start }: { f: BattleFrame; start: string[] }) {
       </table>
       <div class="battle-fire muted small" data-testid="battle-fire">
         {f.outcome
-          ? `Battle over at ${((f.ended_at ?? f.tick) / tps).toFixed(1)} s`
-          : `Humanity dealing ${(Number(f.dealt_human) * tps).toFixed(0)}/s, repairing ${(Number(f.repaired) * tps).toFixed(0)}/s · taking ${(Number(f.dealt_enemy) * tps).toFixed(0)}/s · ${(f.tick / tps).toFixed(1)} s`}
+          ? panelText('arrival.over_at', { seconds: ((f.ended_at ?? f.tick) / tps).toFixed(1) })
+          : panelText('arrival.fire', { dealt: (Number(f.dealt_human) * tps).toFixed(0), repaired: (Number(f.repaired) * tps).toFixed(0), taken: (Number(f.dealt_enemy) * tps).toFixed(0), seconds: (f.tick / tps).toFixed(1) })}
       </div>
     </div>
   );

@@ -16,7 +16,7 @@ a check, once a career; it is logged (`achievement`), and the first time its row
 is logged too (`achievement_row`). An entry id not in the content counts for nothing.
 
 **Checks.** Every condition a standing settles is checked at the day's step 13 ([the
-day](day.md)), after the clamp, the events and auto-research, and again after
+day](day.md)), after the clamp and the events, and again after
 every launch (by a program's Launch command or the Launch action). A launch's own pay is read
 at the launch; a run-year's speculator share at the run-year's last day's step 13; an arrival
 wave's conditions when the wave is fought.
@@ -32,7 +32,7 @@ days counts toward the day just played), this run's totals, or this timeline's.
 | `shipment_revenue` | at a launch (of `good`, if given): it paid at least `at_least` credits |
 | `shipments_this_run` | this run's shipments reach `at_least` |
 | `promotes_in_run` | Promote commands run this run reach `at_least` |
-| `research_by_day` | research completed this run reaches `at_least` on or before the run's day `by_day`, the first day being day 1 (the run's `day` + 1; 322) (auto-research counts) |
+| `research_by_day` | research completed this run reaches `at_least` on or before the run's day `by_day`, the first day being day 1 (the run's `day` + 1; 322) |
 | `run_days` | this run has lasted `days` days, the day being run counted (the check comes before the day's increment) |
 | `buildings_by_day` | buildings owned, each counted once and the granted copies (the Foundation Grant's) included, reach `at_least` on or before the run's day `by_day` |
 | `produced_in_run` | `resource` made this run (before caps, as the run's `produced` counts it) reaches `at_least` (on or before `by_day`, if given): credits, science (less the funnel's share), Insight (less what ATLAS takes), Earth Tech (the funnel's points and Proving Grounds', before the track multipliers) |
@@ -60,7 +60,7 @@ entry holds only in a run whose programs stayed fixed. The run loses it, for the
 run, on a program edit (`SetProgram`, `EditProgram`, 443's `UndoClear`, 328's `SetVariable`, `SetVariableType` and `RemoveVariable`), a loadout load or a processor change
 after the run's first day (day 0), or on any hand purchase of a building, research or land.
 A program edit of blank lines alone (492), project funding, Earth Tech and Cortex choices, launches, pad and Mass Driver settings,
-selling and switching buildings, auto-research and a program's Restart (`RestartProgram`,
+selling and switching buildings and a program's Restart (`RestartProgram`,
 377) leave it.
 
 **The hands-off marker** (321): while a run still counts for the challenge, from Act 2 on,
@@ -85,16 +85,12 @@ timeline:
 - `modifier`: the modifier `key` is multiplied by `value` ([modifiers.md](modifiers.md)).
   Row 1's `ideology_gain_mult` multiplies every Fund's push to its own axis
   ([ideology.md](ideology.md)); row 2's `gap_days_mult` shortens the retirement gap
-  ([career.md](career.md)).
-- `auto_research`: research may be flagged to complete on its own. Each day at step 12,
-  after the events, each flagged item not yet bought this run whose purchase is allowed
-  (visible, its prerequisite bought, its costs on hand and under their caps) is bought, in
-  content order. The flags are kept in the career (every run, every timeline) and set by
-  `SetAutoResearch`, refused until the reward is live; an auto purchase is no hand purchase.
+  ([career.md](career.md)); row 5's `earth_production_mult` multiplies shipyard output
+  ([production.md](production.md)).
 - `talent_points`: `count` talent points on top of those the Insight held earns
   ([cortex.md](cortex.md)), in every timeline.
-- `credits_per_day`: `amount` credits made each day at the Cortex's step (step 7, after the
-  buildings), as buildings' output is: the credit multipliers apply and it counts as earned.
+- `boredom_cap` (row 4): `amount` added to the boredom cap, flat ([boredom.md](boredom.md),
+  *Cap*); Boredom's help card names Achievements among the cap's sources.
 
 **Wave achievements** (Matt, Dec 7; 290; `content/wave_achievements.json`, every row
 `placeholder`), apart from the grid: one per arrival wave, earned on that wave's first win in
@@ -115,8 +111,7 @@ seen this career (the `swarm_arrived` flag) or while cheats are on.
 
 ## Actions
 
-`SetAutoResearch { research, on }`: flags or unflags an item (above). Everything else is
-checked by the engine.
+None: the engine checks everything.
 
 ## Params
 

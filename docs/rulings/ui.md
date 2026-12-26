@@ -52,8 +52,8 @@ right panel and popups [story-popups.md](story-popups.md); art direction and ref
   and help line lives in `content/panels.json` (one row each, `place` says where). Every
   panel's and takeover's header is one row (`PanelHeader`, common.tsx): **Title** · its help
   line, then an optional stat chip, then optional right-side controls. The help line is one
-  short full sentence at most (the Menu has none): what the panel is for; nothing the player
-  can see for themselves; no formulas or rule jargon (×m, axis, boredom tool). No header
+  short full sentence at most (the Menu has none), worded by [text-rules.md](../text-rules.md)
+  (rules 15 and 18). Since 502 the page's hovers, notices and status sentences are rows there too. No header
   repeats what the left resource panel or bottom bar shows: the takeovers have no status
   strip, Pause or Close (Esc and the nav tile close them). Stat chips only on Research
   (Science held and rate), Earth Tech (the day's total), the Cortex (free talent points) and

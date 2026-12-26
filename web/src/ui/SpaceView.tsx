@@ -29,6 +29,7 @@ import type { Takeover } from './Takeover';
 import { Term } from './HelpCard';
 import { tip } from './helpText';
 import { fitCanvas } from './battleDraw';
+import { panelText } from '../panelText';
 
 /** The takeover the `space` nav tile opens (its tile shows from the career's first scout). */
 export const spaceTakeover: Takeover = {
@@ -171,16 +172,11 @@ function CountdownMore({ sw, v }: { sw: SwarmView; v: View }) {
     <>
       {b.begun && (
         <div>
-          {last ? `Wave ${last.wave} of ${b.waves} ${last.outcome === 'won' ? 'beaten' : 'lost'} in ${year(sw, v, last.day)}.` : 'The swarm is here.'}
+          {last ? panelText('space.wave_result', { wave: last.wave, waves: b.waves, outcome: last.outcome === 'won' ? 'beaten' : 'lost', time: year(sw, v, last.day) }) : panelText('space.swarm_here')}
         </div>
       )}
-      <div>
-        The swarm arrives in {v.saga.arrival_year} in {b.waves} waves; the Resonator comes in the last. Earth falls if its fleet is wiped out, or if a wave is still undecided at the battle's time limit.
-      </div>
-      <div class="muted">
-        This timeline: {sw.arrived} scouts came in {sw.waves} {sw.waves === 1 ? 'flight' : 'flights'}, {sw.destroyed} destroyed, {sw.escaped}{' '}
-        teleported away.
-      </div>
+      <div><PanelLine id="space.arrives" vars={{ year: v.saga.arrival_year, waves: b.waves }} /></div>
+      <div class="muted"><PanelLine id="space.scouts_so_far" vars={{ arrived: sw.arrived, waves: sw.waves, flights: sw.waves === 1 ? 'flight' : 'flights', destroyed: sw.destroyed, escaped: sw.escaped }} /></div>
       {b.begun && (
         <div class="muted">
           <PanelLine
@@ -195,25 +191,22 @@ function CountdownMore({ sw, v }: { sw: SwarmView; v: View }) {
 
 /** The alert level's breakdown (355: the panel its overlay bar opens). */
 function ConcernMore({ sw }: { sw: SwarmView }) {
-  if (sw.concern_since === null) return <div>Earth isn't worried yet: its alert level hasn't started.</div>;
+  if (sw.concern_since === null) return <div><PanelLine id="space.alert_none" /></div>;
   const full = Number(sw.concern) >= Number(sw.concern_max);
   return (
     <>
-      <div>
-        The shipyards run at <b>{alertPercent(sw.concern_fill)}</b> of their output.
-      </div>
+      <div><PanelLine id="space.alert_runs" vars={{ share: <b>{alertPercent(sw.concern_fill)}</b> }} /></div>
       {/* 329: each part and the total at two places (the Telescope's 0.274 read "+0.3"
           and a scout's 10 "+10" over a total "+10"). */}
       <Parts parts={sw.concern_parts} fmt={(x) => `+${num(x, 2)}`} total={['A day', full ? 'full' : `+${num(sw.concern_per_day, 2)}`]} />
       {sw.concern_built.length > 0 && (
         <>
-          <div class="muted">What built it so far:</div>
+          <div class="muted"><PanelLine id="space.alert_built_by" /></div>
           <Parts parts={sw.concern_built} fmt={(x) => num(x, 0)} total={['Now', num(sw.concern, 0)]} />
         </>
       )}
       <div class="muted">
-        {num(sw.concern, 0)} of {num(sw.concern_max, 0)}. It never falls, and it starts over when a timeline ends.
-      </div>
+        <PanelLine id="space.alert_total" vars={{ alert: num(sw.concern, 0), max: num(sw.concern_max, 0) }} /></div>
     </>
   );
 }
@@ -221,15 +214,15 @@ function ConcernMore({ sw }: { sw: SwarmView }) {
 /** The alert bar's hover (Matt, Dec 14): each source's rate a day now, then what each built
  * of the level so far. */
 function alertHover(sw: SwarmView): string {
-  if (sw.concern_since === null) return "Earth isn't worried yet: its alert level hasn't started.";
+  if (sw.concern_since === null) return panelText('space.alert_none');
   const full = Number(sw.concern) >= Number(sw.concern_max);
   const day = sw.concern_parts.map((p) => `${p.label}: +${num(p.amount, 2)} a day`);
   const built = sw.concern_built.map((p) => `${p.label}: ${num(p.amount, 0)}`);
   return [
-    full ? 'Full: it rises no further.' : `It rises +${num(sw.concern_per_day, 2)} a day:`,
+    full ? panelText('space.alert_full') : panelText('space.alert_rises', { per_day: num(sw.concern_per_day, 2) }),
     ...(full ? [] : day),
     '',
-    `What built the ${num(sw.concern, 0)} so far:`,
+    panelText('space.alert_built_total', { alert: num(sw.concern, 0) }),
     ...built,
   ].join('\n');
 }
@@ -277,7 +270,7 @@ function Overlay({ sw, v }: { sw: SwarmView; v: View }) {
   const clock = b.begun
     ? b.next !== null
       ? `${span(b.next - sw.day, sw.days_per_year)} to wave ${b.fights.length + 1} · ${now}`
-      : `The swarm is here · ${now}`
+      : panelText('space.swarm_here_now', { days: now })
     : v.saga.days_left != null
       ? `${span(v.saga.days_left, sw.days_per_year)} until arrival · ${v.saga.arrival_year}`
       : `${now}`;
@@ -323,7 +316,7 @@ function Overlay({ sw, v }: { sw: SwarmView; v: View }) {
         {...tip(alertHover(sw))}
       >
         <span class="space-ov-alert-fill" style={{ width: `${Math.max(0, Math.min(1, Number(sw.concern_fill))) * 100}%` }} />
-        <span class="space-ov-alert-label">{started ? `Alert ${pct} · shipyards at ${pct} output` : "Alert not started: Earth isn't worried yet"}</span>
+        <span class="space-ov-alert-label">{started ? panelText('space.alert_bar', { alert: pct, output: pct }) : panelText('space.alert_bar_none')}</span>
       </button>
     </div>
   );
@@ -338,24 +331,17 @@ function Production({ sw }: { sw: SwarmView }) {
       title="Shipyard output"
       term="shipyard"
       big={<span data-testid="space-output">{num(sw.output_per_year, 0)}</span>}
-      unit="ship points a year"
+      unit={panelText('space.points_a_year')}
       sentence={
-        <>
-          Full output of <b data-testid="space-production">{num(sw.points_per_year, 0)}</b> a year, times the alert level.
-        </>
+        <><PanelLine id="space.full_output" vars={{ points: <b data-testid="space-production">{num(sw.points_per_year, 0)}</b> }} /></>
       }
       more={
         <>
           <Parts parts={sw.production_parts} fmt={(x) => num(x, 0)} />
           {sw.production_mult_parts.length > 0 && <Parts parts={sw.production_mult_parts} fmt={mult} />}
-          <Parts parts={[]} fmt={mult} total={['Full output a year',num(sw.points_per_year, 0)]} />
-          <div class="muted" data-testid="space-production-growth">
-            It grows <b>{num(sw.production_growth_per_year, 1)}</b> a year by the calendar.
-          </div>
-          <div class="muted">
-            Times the alert level ({alertPercent(sw.concern_fill)}): {num(sw.output_per_year, 0)} a year go to the shipyards. Industry's track
-            passive, Total Mobilization, the launches and a Cortex talent multiply it at once.
-          </div>
+          <Parts parts={[]} fmt={mult} total={[panelText('space.full_output_total'),num(sw.points_per_year, 0)]} />
+          <div class="muted" data-testid="space-production-growth"><PanelLine id="space.output_grows" vars={{ production_growth_per_year: <b>{num(sw.production_growth_per_year, 1)}</b> }} /></div>
+          <div class="muted"><PanelLine id="space.output_now" vars={{ alert: alertPercent(sw.concern_fill), output: num(sw.output_per_year, 0) }} /></div>
         </>
       }
     />
@@ -376,21 +362,15 @@ function Shipyards({ sw }: { sw: SwarmView }) {
       title="Shipyards"
       big={<span data-testid="space-building-count">{sw.building.length}</span>}
       unit={sw.building.length === 1 ? 'ship building' : 'ships building'}
-      sentence={`Each type has its own build time (${times} years); a new keel is laid whenever production can fund another.`}
+      sentence={panelText('space.build_times', { times })}
       more={
         <>
-          <div data-testid="space-open-types">
-            Earth builds: {sw.open.map(typeName).join(', ')} (Earth Tech opens more types); each new ship is drawn from them, cheap ones more
-            often.
-          </div>
+          <div data-testid="space-open-types"><PanelLine id="space.earth_builds" vars={{ ships: sw.open.map(typeName).join(', ') }} /></div>
           {sw.next_ship && (
-            <div class="muted">
-              Next keel: {typeName(sw.next_ship)}, laid once the unspent points (now {num(sw.points, 0)}) cover its first day's draw of{' '}
-              {num(sw.next_ship_per_day, 1)}, after the ships already building take theirs.
-            </div>
+            <div class="muted"><PanelLine id="space.next_keel" vars={{ ship: typeName(sw.next_ship), points: num(sw.points, 0), per_day: num(sw.next_ship_per_day, 1) }} /></div>
           )}
-          {hurt > 0 && <div class="muted">{hurt} {hurt === 1 ? 'ship' : 'ships'} mending after the last wave.</div>}
-          <div class="muted">The ships pick their targets themselves and fight only where they are.</div>
+          {hurt > 0 && <div class="muted"><PanelLine id="space.mending" vars={{ ships: hurt, are: hurt === 1 ? 'ship' : 'ships' }} /></div>}
+          <div class="muted"><PanelLine id="space.ships_fight" /></div>
         </>
       }
     >
@@ -420,7 +400,7 @@ function Shipyards({ sw }: { sw: SwarmView }) {
             ))}
           </div>
         ) : (
-          <div class="muted small">None launched yet.</div>
+          <div class="muted small"><PanelLine id="space.none_launched" /></div>
         )}
       </div>
     </Card>
@@ -442,7 +422,7 @@ function Matchup({ sw }: { sw: SwarmView }) {
       big={
         // 258: the fleet strength estimate (each ship's √(hull × fire) times its type's fitted
         // worth, 319; at the hull it has now, 344) against the next wave at today's intel.
-        <span {...tip("An estimate: each ship's hull and fire, at the hull it has now, times its type's measured worth")}>
+        <span {...tip(panelText('space.strength_help'))}>
           <span class="space-earth-text" data-testid="space-fleet-strength">
             Our fleet {num(sw.fleet_strength, 0)}
           </span>
@@ -457,29 +437,19 @@ function Matchup({ sw }: { sw: SwarmView }) {
         </span>
       }
       sentence={
-        <>
-          Swarm intel rank <b data-testid="space-intel-rank">{sw.rank}</b>: {net >= 0 ? '+' : ''}
-          {small(net, 1)} a day from {n} {n === 1 ? 'scout' : 'scouts'}
-          {Number(sw.jammer_per_day) > 0 ? ' and the Swarm Jammer' : ''}.
-        </>
+        <><PanelLine id="space.intel_rank" vars={{ rank: <b data-testid="space-intel-rank">{sw.rank}</b>, sign: net >= 0 ? '+' : '', net: small(net, 1), count: n, scouts: n === 1 ? 'scout' : 'scouts', jammer: Number(sw.jammer_per_day) > 0 ? ` ${panelText('space.intel_jammer')}` : '' }} /></>
       }
       more={
         <>
-          <div class="muted">
-            Strength is an estimate: each ship's √(hull × fire) times its type's measured worth (which folds in
-            counters, reach and pairs), summed at its side's multiplier; a wave's is times its threat. Our ships
-            count at the hull they have now (damage carries between waves); the next wave's grows with intel.
+          <div class="muted"><PanelLine id="space.strength_estimate" /></div>
+          <div class="space-earth-text" data-testid="space-ship-tech"><PanelLine id="space.our_strength" vars={{ strength: mult(sw.combat_strength), tech: mult(sw.ship_tech) }} />
           </div>
-          <div class="space-earth-text" data-testid="space-ship-tech">
-            Our ships: combat strength {mult(sw.combat_strength)}, Earth's base times ship tech (Aerospace track) {mult(sw.ship_tech)}
-          </div>
-          <div class="space-swarm-text">
-            Swarm ships: {mult(sw.arrival_strength)} at the arrival, its own strength times intel rank {sw.rank}'s {mult(sw.strength)}
+          <div class="space-swarm-text"><PanelLine id="space.swarm_strength" vars={{ arrival: mult(sw.arrival_strength), rank: sw.rank, strength: mult(sw.strength) }} />
           </div>
           {sw.ship_tech_parts.length > 0 ? (
-            <Parts parts={sw.ship_tech_parts} fmt={mult} total={['Ship tech, on hull and fire', mult(sw.ship_tech)]} />
+            <Parts parts={sw.ship_tech_parts} fmt={mult} total={[panelText('space.ship_tech'), mult(sw.ship_tech)]} />
           ) : (
-            <div class="muted">No ship tech yet: each row the Aerospace track reaches raises it.</div>
+            <div class="muted"><PanelLine id="space.no_ship_tech" /></div>
           )}
           <div class="space-swarm-text">Swarm: intel</div>
           <Parts
@@ -490,23 +460,21 @@ function Matchup({ sw }: { sw: SwarmView }) {
             fmt={(x) => `${Number(x) >= 0 ? '+' : ''}${small(x, 1)} a day`}
           />
           <div class="muted">
-            <PanelLine id="space.intel" vars={{ amount: small(sw.intel_per_scout, 2) }} /> Each intel rank multiplies the swarm's hull and fire
-            against our ships; ship tech multiplies ours.
-          </div>
+            <PanelLine id="space.intel_more" vars={{ intel: <PanelLine id="space.intel" vars={{ amount: small(sw.intel_per_scout, 2) }} /> }} /></div>
         </>
       }
     >
-      <Bar frac={intelFrac} tone="red" label={`intel ${num(sw.intel, 0)} / ${num(sw.next_rank_at, 0)} to rank ${sw.rank + 1}`} />
+      <Bar frac={intelFrac} tone="red" label={panelText('space.intel_bar', { intel: num(sw.intel, 0), next_rank_at: num(sw.next_rank_at, 0), rank: sw.rank + 1 })} />
     </Card>
   );
 }
 
 function ScoutRow({ sw, s }: { sw: SwarmView; s: ScoutView }) {
   const darting = s.land > sw.day;
-  const status = darting ? 'darting' : s.ships_here > 0 ? `${s.ships_here} fighting` : s.hunters > 0 ? `${s.hunters} on the way` : 'unopposed';
+  const status = darting ? 'darting' : s.ships_here > 0 ? `${s.ships_here} fighting` : s.hunters > 0 ? panelText('space.on_the_way', { count: s.hunters }) : 'unopposed';
   const hover = [
     `Flight ${s.wave}.`,
-    s.ships_here > 0 ? `${s.ships_here} ${s.ships_here === 1 ? 'warship' : 'warships'} fighting it: ${small(s.damage_per_day, 2)} hull a day.` : 'No warship fighting it now.',
+    s.ships_here > 0 ? panelText('space.fighting', { count: s.ships_here, warships: s.ships_here === 1 ? 'warship' : 'warships', damage: small(s.damage_per_day, 2) }) : panelText('space.nobody_fighting'),
   ].join(' ');
   return (
     <div class="space-scout" data-testid={`space-scout-${s.number}`} {...tip(hover)}>
@@ -519,7 +487,7 @@ function ScoutRow({ sw, s }: { sw: SwarmView; s: ScoutView }) {
           <span class="space-where">{status}</span>
         </div>
         <Bar frac={Number(s.hull) / Number(s.max_hull)} tone="red" label={`hull ${num(s.hull, 0)} / ${num(s.max_hull, 0)}`} />
-        <div class="space-scout-leaves">teleports away in {span(Math.max(0, s.escapes - sw.day), sw.days_per_year)}</div>
+        <div class="space-scout-leaves"><PanelLine id="space.teleports" vars={{ time: span(Math.max(0, s.escapes - sw.day), sw.days_per_year) }} /></div>
       </div>
     </div>
   );
@@ -533,7 +501,7 @@ function Scouts({ sw, v }: { sw: SwarmView; v: View }) {
       side="swarm"
       title="Scouts here"
       big={n}
-      sentence={n === 0 ? 'None now. Each scout here feeds the swarm intel every day.' : 'Each one feeds the swarm intel every day until destroyed or gone.'}
+      sentence={n === 0 ? panelText('space.scouts_none') : panelText('space.scouts_some')}
       more={
         sw.gone.length > 0 && (
           <div data-testid="space-gone">

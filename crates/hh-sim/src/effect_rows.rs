@@ -735,13 +735,10 @@ fn dump(r: &Rules, config: &Value) -> Dump {
                 let shown = lines(&effects::modifier(key, *value).into_iter().collect::<Vec<_>>());
                 with_shown(vec![modifier_row(key, *value)], shown)
             }
-            AchievementReward::AutoResearch => vec![row("auto-research", "flag")],
             AchievementReward::TalentPoints { count } => {
                 vec![row("talent points", "add").value(Fx::from_int(i64::from(*count)))]
             }
-            AchievementReward::CreditsPerDay { amount } => {
-                vec![row("Credits a day", "add").value(*amount).unit("yield")]
-            }
+            AchievementReward::BoredomCap { amount } => vec![row("Boredom cap", "add").value(*amount)],
         };
         cards.push(card("achievement_rows", &a.id, &a.name, &a.reward_description, rows, &a.reward));
     }

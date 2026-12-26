@@ -32,7 +32,7 @@ A row pays its reward once at most 1 of its entries is missing. A row also shows
 
 ## Row 3 (Act 2)
 
-**Reward:** Auto-research: flag a research item to complete on its own once science permits. **Shown when:** the quest Feed the Yards starts.
+**Reward:** +1 talent point in every timeline. **Shown when:** the quest Feed the Yards starts.
 
 | Name | Goal |
 |---|---|
@@ -45,7 +45,7 @@ A row pays its reward once at most 1 of its entries is missing. A row also shows
 
 ## Row 4 (Act 2)
 
-**Reward:** +1 talent point in every timeline. **Shown when:** the quest Earth's Armada starts.
+**Reward:** Boredom cap +200. **Shown when:** the quest Earth's Armada starts.
 
 | Name | Goal |
 |---|---|
@@ -58,7 +58,7 @@ A row pays its reward once at most 1 of its entries is missing. A row also shows
 
 ## Row 5 (Late Act 2)
 
-**Reward:** +1 credit a day. **Shown when:** the quest Silence the Resonator starts.
+**Reward:** Shipyard output +10%. **Shown when:** the quest Silence the Resonator starts.
 
 | Name | Goal |
 |---|---|

@@ -7,6 +7,14 @@
                                             # (repeatable; needs FILE; below)
         [--nonempty]                        # leave out strings that are empty (needs FILE:
                                             # a survey's read without ~75 bare headings)
+        [--unreviewed]                      # only strings changed or new since their review
+        [--rules N[,N...]]                  # also those reviewed before the current rule sheet,
+                                            # of the kinds these rules cover, and no others
+        [--compact]                         # the form for a model to read (below)
+        [--names] [--all-acts]              # with these three: names in; Act 3 and later in
+    python scripts/prose.py reviewed FILE   # mark FILE's strings reviewed: those whose text there
+                                            # is the content's (import it first)
+    python scripts/prose.py reviewed --only ID[,ID...]  # the same for strings by id or id prefix
     python scripts/prose.py import FILE     # write FILE's edited strings back into content/
         [--unstamped]                       # also apply entries with no fingerprint, by id
         [--dry-run]                         # report what import would do, write nothing
@@ -31,6 +39,26 @@ A value matching no entry (in the act's slice, with `--act`) is an error naming 
 is written. It needs FILE, and refuses `content/prose.md` or an act slice as FILE, so it never
 cuts one of those down. The entries
 are in the same format, so the file imports back like any partial file.
+
+**A text pass (502)** reads `export --unreviewed --compact FILE`, writes the lines it changes, and
+only those, to a file of the same form (no fingerprint guards it: an unchanged line of an old
+export would put its old text back), brings that in with `import --unstamped` and, once Matt has judged the lines, marks them with `reviewed`. The ledger
+of reviewed strings, scripts/text_ledger.json, holds each one's fingerprint and the version of
+docs/text-rules.md it was reviewed under; a string absent from it or changed since is
+unreviewed. When a rule is added, or changed so that reviewed text could break it, the sheet's
+version goes up and `--unreviewed --rules N` gives the strings that rule covers which were
+reviewed under an older version, with the unreviewed ones it covers. These exports, and any
+`--compact` one, hold Acts 1 and 2 only unless `--all-acts` (what is later: scripts/text_sheet.py).
+
+The compact form holds no empty string, fingerprint or screen heading, and no names unless
+`--names`. A `[<file> .<field>]` line opens each file's strings, the field left off its ids when
+most of them share it; each string is one line, `<id>: <text>`, a paragraph break written ` ¶ `
+and a panel break ` ¶ -- ¶ `:
+
+    [panels .text]
+    buildings.intro: Your buildings work by themselves, every day.
+    [events]
+    qtrade.story: First paragraph. ¶ Second paragraph. ¶ -- ¶ A new panel's paragraph.
 
 The file is grouped by screen; each string is a `### \\`<file>:<id>.<field>\\` <fp>` heading
 with its text under it, as many lines as it holds (a quest's `story` and `payoff` are one text
@@ -74,9 +102,10 @@ a big beat is in no act's slice). One
 text per purpose (Matt, 141): no field repeats another's text, so each is here once.
 Silent events have no text and are left out. Every panel's intro and help line is here too
 (`panels.json`, 242: `{name}` placeholders the client fills, each row's `vars`), and the help
-cards' texts there (302: `resource_help.` and `term_help.` rows). Other UI
-chrome written in `web/src` (labels, headings, hovers, status lines) is not content and is
-not here.
+cards' texts there (302: `resource_help.` and `term_help.` rows), and since 502 every hover,
+notice and status sentence of the client. What is not here: one- and two-word labels and
+developer text in `web/src` (`node scripts/ui-text.mjs list` in `web/`), and the sentences the
+engine's view builds (`crates/hh-core/src/view`).
 """
 
 import hashlib
@@ -85,6 +114,8 @@ import re
 import sys
 import textwrap
 from pathlib import Path
+
+import text_sheet
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ROOT / 'content'
@@ -118,7 +149,7 @@ SCREENS = [
     ('resources', 'Resources'),
     ('nav', 'Navigation'),
     ('messages', 'Messages (lines the view carries: run summary, boredom, Sell)'),
-    ('panels', 'Panels: intros and help lines (where each shows: its row\'s `place` in content/panels.json)'),
+    ('panels', 'Panels: intros, help lines, hovers and notices (where each shows: its row\'s `place` in content/panels.json)'),
 ]
 # The content files read and written: SCREENS' stems, each once, in its order.
 FILES = list(dict.fromkeys(stem.split(':')[0] for stem, _ in SCREENS))
@@ -297,16 +328,16 @@ def only_matches(only, key):
     return any(key.startswith(o) for o in only)
 
 
-def export(texts, act=None, only=None, nonempty=False):
+def export(texts, act=None, only=None, nonempty=False, picked=None):
     """The whole file, or with `act` that act's slice (the module docstring); with `only`
     (ids or id prefixes) just the entries matching one of them; with `nonempty`, no entry
-    whose string is empty."""
+    whose string is empty; with `picked`, only the ids in it."""
     keep = in_act(texts, act) if act is not None else None
     by_screen = {s: [] for s, _ in SCREENS}
     for stem in FILES:
         for key, screen, _, _, value, row, draft in scan(stem, texts[stem]):
             if (keep is None or keep(stem, key, row)) and (not only or only_matches(only, key)) \
-                    and (value or not nonempty):
+                    and (value or not nonempty) and (picked is None or key in picked):
                 by_screen[screen].append((key, value, draft))
     flags = ''.join(f' --only {o}' for o in only or []) + (' --nonempty' if nonempty else '')
     if act is None:
@@ -335,8 +366,103 @@ def export(texts, act=None, only=None, nonempty=False):
     return '\n'.join(lines) + '\n'
 
 
+PARAGRAPH, PANEL = ' ¶ ', ' ¶ -- ¶ '
+
+
+def rows_of(texts, keep=None):
+    """(key, value, row) for each string `keep(key, value, row)` takes, in the export's order."""
+    out = {s: [] for s, _ in SCREENS}
+    for stem in FILES:
+        for key, screen, _, _, value, row, _ in scan(stem, texts[stem]):
+            if keep is None or keep(key, value, row):
+                out[screen].append((key, value, row))
+    return [r for s, _ in SCREENS for r in out[s]]
+
+
+def picker(texts, unreviewed=False, rules=None, names=True, all_acts=False, only=None, act=None):
+    """What rows_of keeps for `export`'s flags: Acts 1-2 unless `all_acts`; `unreviewed` the
+    strings the ledger doesn't hold as they read now, or, with `rules` (numbers), those rules'
+    strings that are unreviewed or were reviewed under an older sheet."""
+    later = text_sheet.later_acts(texts)
+    in_slice = in_act(texts, act) if act is not None else None
+    version, sheet_rules = text_sheet.sheet()
+    ledger = text_sheet.read_ledger() if unreviewed else {}
+    kinds = [sheet_rules[n] for n in rules or []]
+
+    def keep(key, value, row):
+        if not value or (not all_acts and later(key, row)) or (not names and text_sheet.kind(key) == 'names'):
+            return False
+        if in_slice is not None and not in_slice(key.split(':')[0], key, row):
+            return False
+        if only and not only_matches(only, key):
+            return False
+        if not unreviewed:
+            return True
+        seen = ledger.get(key)
+        fresh = seen is None or seen[0] != fingerprint(value)
+        if rules:
+            return any(text_sheet.covers(k, key) for k in kinds) and (fresh or seen[1] < version)
+        return fresh
+    return keep
+
+
+def compact(rows):
+    """The compact form (the module docstring) of (key, value, row)s."""
+    lines = []
+    i = 0
+    while i < len(rows):
+        stem = rows[i][0].split(':', 1)[0]
+        block = []
+        while i < len(rows) and rows[i][0].split(':', 1)[0] == stem:
+            block.append((rows[i][0].split(':', 1)[1], rows[i][1]))
+            i += 1
+        fields = [k.rsplit('.', 1)[1] for k, _ in block]
+        field = max(dict.fromkeys(fields), key=fields.count)
+        # Left off only where every id shares it: a short id is never ambiguous.
+        shared = len(block) > 1 and fields.count(field) == len(fields)
+        lines.append(f'[{stem} .{field}]' if shared else f'[{stem}]')
+        for k, v in block:
+            text = v.replace('\n\n--\n\n', PANEL).replace('\n\n', PARAGRAPH)
+            assert '\n' not in text, f'{stem}:{k}: a line break the compact form has no mark for'
+            lines.append(f'{k.rsplit(".", 1)[0] if shared else k}: {text}')
+    return '\n'.join(lines) + '\n'
+
+
+# A compact section's opening line, and a string's.
+COMPACT_HEAD = re.compile(r'\[(' + '|'.join(FILES) + r')(?: \.(\w+))?\]')
+COMPACT_ID = re.compile(r'([A-Za-z0-9_#\-]+(?:\.[A-Za-z0-9_#\-]+)*): (.*\S)')
+
+
+def parse_compact(md):
+    """{key: (None, text)} from the compact form; a line that is no string of it raises, so an
+    edit that broke a line, or another form's lines in the file, is never swallowed."""
+    out = {}
+    stem = field = None
+    for n, line in enumerate(md.lstrip('\ufeff').splitlines(), 1):
+        line = line.strip()
+        if not line:
+            continue
+        head = COMPACT_HEAD.fullmatch(line)
+        if head:
+            stem, field = head.groups()
+            continue
+        m = COMPACT_ID.fullmatch(line)
+        if not m or stem is None:
+            raise ValueError(f'line {n} is no `<id>: <text>` of the compact form: {line[:80]}')
+        key = f'{stem}:{m.group(1)}' + (f'.{field}' if field else '')
+        if key in out:
+            raise ValueError(f'line {n}: {key} a second time')
+        out[key] = (None, '\n\n'.join(p.strip() for p in m.group(2).split('¶')))
+    return out
+
+
+def is_compact(md):
+    """Does the file hold a compact section's opening line? Then all of it must be that form."""
+    return any(COMPACT_HEAD.fullmatch(x.strip()) for x in md.lstrip('\ufeff').splitlines())
+
+
 # A planner-form id line: `<file>:<id>.<field>` at the start of a line, then the rest.
-PLAIN_ID = re.compile(r'(' + '|'.join(FILES) + r'):([A-Za-z0-9_\-]+(?:\.[A-Za-z0-9_\-]+)+)(.*)')
+PLAIN_ID = re.compile(r'(' + '|'.join(FILES) + r'):([A-Za-z0-9_#\-]+(?:\.[A-Za-z0-9_#\-]+)+)(.*)')
 
 
 def plain_text(lines):
@@ -355,8 +481,10 @@ def parse(md, notes=None):
     """{key: (fingerprint or None, text)} from an exported (and edited) file, or the planner's.
 
     An id line followed by anything but `: text` is a note, not text: it is listed in `notes`
-    (when given) with its id, and the entry is left out.
+    (when given) with its id, and the entry is left out. A compact file goes to parse_compact.
     """
+    if is_compact(md):
+        return parse_compact(md)
     out = {}
     key = None
     fp = None
@@ -459,11 +587,49 @@ def show(label, keys):
                         subsequent_indent='  ', break_on_hyphens=False))
 
 
+def reviewed(texts, args):
+    """Marks strings reviewed in the ledger: a FILE's whose text is the content's, or `--only`
+    ids. Entries whose id left the content are dropped."""
+    now = {key: value for stem in FILES for key, _, _, _, value, _, _ in scan(stem, texts[stem])}
+    if len(args) == 2 and args[0] == '--only':
+        ids = [i.strip() for i in args[1].split(',') if i.strip()]
+        unmatched = [i for i in ids if not any(k.startswith(i) for k in now)]
+        if unmatched or not ids:
+            print(f'matches no string: {" ".join(unmatched) or "nothing given"}; nothing marked')
+            return 1
+        marked = [k for k, v in now.items() if v and only_matches(ids, k)]
+    elif len(args) == 1 and not args[0].startswith('--'):
+        try:
+            entries = parse(Path(args[0]).read_text(encoding='utf-8'))
+        except ValueError as e:
+            print(f'{args[0]}: {e}; nothing marked')
+            return 1
+        marked = [k for k, (_, text) in entries.items() if text and now.get(k) == text]
+        show("not marked, the content reads otherwise (import the file, or export again)",
+             [k for k, (_, text) in entries.items() if text and now.get(k) != text])
+    else:
+        print('reviewed needs a FILE, or --only and ids')
+        return 2
+    ledger = text_sheet.read_ledger()
+    gone = [k for k in ledger if k not in now]
+    for k in gone:
+        del ledger[k]
+    version, _ = text_sheet.sheet()
+    for k in marked:
+        ledger[k] = [fingerprint(now[k]), version]
+    text_sheet.write_ledger(ledger)
+    print(f'{len(marked)} strings marked reviewed under rule sheet {version}; {len(ledger)} in the ledger'
+          + (f'; {len(gone)} gone from content dropped' if gone else ''))
+    return 0
+
+
 def main(argv):
-    if not argv or argv[0] not in ('export', 'import', 'check'):
+    if not argv or argv[0] not in ('export', 'import', 'reviewed', 'check'):
         print(__doc__)
         return 2
     texts = read_all()
+    if argv[0] == 'reviewed':
+        return reviewed(texts, argv[1:])
     if argv[0] == 'export':
         args = argv[1:]
         act = None
@@ -484,13 +650,31 @@ def main(argv):
                 return 2
             only += values
             del args[i:i + 2]
-        nonempty = '--nonempty' in args
-        args = [a for a in args if a != '--nonempty']
+        rules = []
+        if '--rules' in args:
+            i = args.index('--rules')
+            known = text_sheet.sheet()[1]
+            rules = [int(n) for n in args[i + 1].split(',') if n.isdigit()] if i + 1 < len(args) else []
+            if not rules or any(n not in known for n in rules):
+                print(f'--rules needs rule numbers of docs/text-rules.md (1-{len(known)})')
+                return 2
+            del args[i:i + 2]
+        flags = {f: f in args for f in ('--nonempty', '--unreviewed', '--compact', '--names', '--all-acts')}
+        args = [a for a in args if a not in flags]
+        unknown = [a for a in args if a.startswith('--')]
+        if unknown:
+            print(f'export has no {" ".join(unknown)}')
+            return 2
+        nonempty = flags['--nonempty']
+        picking = flags['--unreviewed'] or flags['--compact']
+        if (rules and not flags['--unreviewed']) or ((flags['--names'] or flags['--all-acts']) and not picking):
+            print('--rules goes with --unreviewed; --names and --all-acts with --unreviewed or --compact')
+            return 2
         if len(args) > 1:
             print('export takes one FILE at most')
             return 2
-        if only or nonempty:
-            flag = '--only' if only else '--nonempty'
+        if only or nonempty or picking:
+            flag = '--only' if only else '--nonempty' if nonempty else '--unreviewed' if flags['--unreviewed'] else '--compact'
             if not args:
                 print(f'{flag} needs a FILE (it would cut content/prose.md down to its scope)')
                 return 2
@@ -508,6 +692,13 @@ def main(argv):
                     print(f'--only {o} matches no entry{scope}')
                 return 1
             path = Path(args[0])
+            if picking:
+                rows = rows_of(texts, picker(texts, flags['--unreviewed'], rules, flags['--names'] or not flags['--compact'],
+                                             flags['--all-acts'], only, act))
+                body = compact(rows) if flags['--compact'] else export(texts, picked={k for k, _, _ in rows})
+                path.write_text(body, encoding='utf-8', newline='\n')
+                print(f'wrote {path}: {len(rows)} strings, about {text_sheet.tokens(body):,} tokens')
+                return 0
             path.write_text(export(texts, act, only, nonempty), encoding='utf-8', newline='\n')
             print(f'wrote {path}')
             return 0
@@ -529,17 +720,31 @@ def main(argv):
             print('import needs the edited file')
             return 2
         notes = []
-        entries = parse(Path(files[0]).read_text(encoding='utf-8'), notes)
+        try:
+            entries = parse(Path(files[0]).read_text(encoding='utf-8'), notes)
+        except ValueError as e:
+            print(f'{files[0]}: {e}; nothing imported')
+            return 1
+        new, gone, unstamped, stale, absent = apply(texts, entries, unstamped_ok)
+        # A compact line's wrapped tail reads as an id of its own ("word: rest"): an id content
+        # doesn't have refuses the whole file, before the first half is written.
+        if not entries or (gone and is_compact(Path(files[0]).read_text(encoding='utf-8'))):
+            print(f'{files[0]}: ' + (f'no such string in content: {" ".join(gone)} (a line broken in two?)' if gone
+                                     else 'no strings read (is it an export, or the planner\'s form?)') + '; nothing imported')
+            return 1
         for k, note in notes:
             print(f'skipped, a note after the id, not text (edit it by hand): {k} {note}')
-        new, gone, unstamped, stale, absent = apply(texts, entries, unstamped_ok)
         for k in gone:
             print(f'skipped, id gone from content: {k}')
-        for k in unstamped:
-            if unstamped_ok:
-                print(f'applied by id, no fingerprint (--unstamped): {k}')
-            else:
-                print(f'skipped, no fingerprint beside the id (re-export and edit that, or pass --unstamped): {k}')
+        if unstamped_ok:
+            was = {key: value for stem in FILES for key, _, _, _, value, _, _ in scan(stem, texts[stem])}
+            moved = [k for k in unstamped if entries[k][1] != was[k]]
+            show('changed by id, no fingerprint (--unstamped)', moved)
+            ledger = text_sheet.read_ledger()
+            show('of these, reviewed as they read until now (is the file older than the review?)',
+                 [k for k in moved if ledger.get(k, [None])[0] == fingerprint(was[k])])
+        else:
+            show('skipped, no fingerprint beside the id (re-export and edit that, or pass --unstamped)', unstamped)
         for k in stale:
             print(f'skipped, fingerprint no longer matches (the string changed since that export): {k}')
         # New since the export: ids in content now that the exported content/prose.md
@@ -563,6 +768,17 @@ def main(argv):
     missing = uncovered()
     if missing:
         print(f'content files with player-facing text not in SCREENS (add each): {missing}')
+        return 1
+    keys = [key for stem in FILES for key, *_ in scan(stem, texts[stem])]
+    empty = [p for p in text_sheet.LATER if not any(k.startswith(p) for k in keys)]
+    if empty:
+        print(f'scripts/text_sheet.py LATER names no string: {empty}')
+        return 1
+    small = compact(rows_of(texts, picker(texts, all_acts=True)))
+    new, gone, _, _, _ = apply(texts, parse(small), unstamped_ok=True)
+    bad = [s for s in FILES if new[s] != texts[s]] + gone
+    if bad:
+        print(f'compact round trip changed: {bad}')
         return 1
     md = export(texts)
     new, gone, unstamped, stale, absent = apply(texts, parse(md))

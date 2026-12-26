@@ -13,10 +13,11 @@ import { andList, capitalize, fadeYears, num, sharePercent, signed } from '../fo
 import { storageGet, storageSet } from '../save';
 import { IDEOLOGY_BREAKDOWN_KEY as BREAKDOWN_KEY } from '../storageKeys';
 import type { Store } from '../store';
-import { Bar, PanelHeader, PanelLine, modText, panelText } from './common';
+import { Bar, PanelHeader, PanelLine, modText } from './common';
 import { emblemArt } from './cardArt';
 import { Chip } from './icons';
 import { thingHelp, tip } from './helpText';
+import { panelText } from '../panelText';
 
 /** A price factor (1 ÷ m) as "25% cheaper" or "21% more expensive", whole percents. */
 function priceText(factor: number): string {
@@ -123,7 +124,7 @@ function Column({ a, f, effects, details, daysPerYear }: { a: AxisView; f: AxisF
       </div>
       {f && (
         <>
-          <div class="ideo-col-head" data-testid={`ideology-change-${a.axis}`} {...tip(`This faction's score started this run at ${signed(f.start)} and stands at ${signed(a.score)}`)}>
+          <div class="ideo-col-head" data-testid={`ideology-change-${a.axis}`} {...tip(panelText('ideologies.score_change', { start: signed(f.start), score: signed(a.score) }))}>
             This run: <span class={`ideo-amt${tone(f.change)}`}>{change(f.change)}</span>
           </div>
           {details && (
@@ -187,24 +188,24 @@ function formula(e: IdeologyEffect): string {
   const m = `${exact(e.step)}^${e.rank}`;
   switch (e.kind) {
     case 'price':
-      return `Price ÷ m (a building's next copy, a research's science), m = ${m} = ${exact(e.factor)}: × ${exact(e.value)}, rounded to whole units`;
+      return panelText('ideologies.math_price', { m, factor: exact(e.factor), value: exact(e.value) });
     case 'cap':
     case 'relief':
     case 'output':
       return `m = ${m} = ${exact(e.value)}`;
     case 'passive':
-      return `Milestone passive: on while this faction's rank is ${e.rank} or more`;
+      return panelText('ideologies.math_passive', { rank: e.rank });
     case 'insight':
     case 'active':
       return `1 + ${exact(e.step)} × rank ${e.rank} = ${exact(e.value)}`;
     case 'focus':
-      return `${sharePercent(e.step)} × ${e.rank} positive ${e.rank === 1 ? 'rank' : 'ranks'} over all three factions = ${sharePercent(e.value)} (at most 100%)`;
+      return panelText('ideologies.math_focus', { step: sharePercent(e.step), rank: e.rank, ranks: e.rank === 1 ? 'rank' : 'ranks', value: sharePercent(e.value) });
     case 'concern':
-      return `${exact(e.step)} a day × rank ${e.rank}${Number(e.factor) === 1 ? '' : ` × ${exact(e.factor)} (alert level growth: Cortex talents, Society's track passive)`} = ${exact(e.value)}: a higher alert level runs the shipyards nearer their full output`;
+      return panelText('ideologies.math_alert', { step: exact(e.step), rank: e.rank, growth: Number(e.factor) === 1 ? '' : ` ${panelText('ideologies.math_alert_growth', { factor: exact(e.factor) })}`, value: exact(e.value) });
     case 'fade':
-      return `Half-life ${num(e.step)} days × ${exact(e.factor)} = ${num(e.value)} days: each day away, every score × 0.5^(1 ÷ ${num(e.value)})`;
+      return panelText('ideologies.math_half_life', { step: num(e.step), factor: exact(e.factor), days: num(e.value), days_again: num(e.value) });
     case 'fade_talent':
-      return `Each day away, the score lost (1 − 0.5^(1 ÷ half-life)) × ${exact(e.value)}`;
+      return panelText('ideologies.math_loss', { value: exact(e.value) });
   }
 }
 
@@ -343,17 +344,17 @@ export function Ideologies({ s }: { s: Store }) {
                 <span class="axis-rank-label">Rank</span>
                 <span class={`axis-rank-num axis-${a.axis}`}>{signed(a.rank)}</span>
                 {/* Each card shows its ×m (Matt, 129; ui.md). */}
-                <span class="axis-mod" data-testid={`axis-mod-${a.axis}`} {...tip("This is the faction's modifier now: its tagged buildings cost \u00f7 this, and its boredom tool works \u00d7 this.")}>
+                <span class="axis-mod" data-testid={`axis-mod-${a.axis}`} {...tip(panelText('ideologies.modifier'))}>
                   {modText(a.modifier)}
                 </span>
               </div>
               <Bar
                 frac={(sc - lo) / (hi - lo)}
                 tone={down ? 'red' : 'green'}
-                label={`score ${signed(a.score)} · next rank at ${down ? '−' : ''}${num(a.next_rank_score)}`}
+                label={panelText('ideologies.next_rank', { score: signed(a.score), sign: down ? '−' : '', next: num(a.next_rank_score) })}
               />
               <MilestoneTrack s={s} rank={a.rank} axis={a.axis} milestones={a.milestones} />
-              <div class="axis-best muted">Career best rank: {v.career.max_ideology_ranks[a.axis] ?? 0}</div>
+              <div class="axis-best muted"><PanelLine id="ideologies.career_best" vars={{ rank: v.career.max_ideology_ranks[a.axis] ?? 0 }} /></div>
             </div>
           </div>
         );

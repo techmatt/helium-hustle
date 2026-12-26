@@ -10,6 +10,7 @@ import { EffectGroups } from './effectLines';
 import { KeptChip, ResearchChip } from './icons';
 import { tip } from './helpText';
 import { researchSections } from './pickerGroups';
+import { panelText } from '../panelText';
 
 export function Research({ s }: { s: Store }) {
   const v = s.view;
@@ -90,7 +91,7 @@ export function ResearchCard({ v, r, fresh, readOnly = false }: { v: View; r: Re
       const up = more >= 100 ? Math.ceil(more) : Math.ceil(more * 10) / 10;
       const short = more > 0 ? ` (${more < 0.1 ? 'under 0.1' : num(up)} more)` : '';
       const over = now.over_cap.length > 0 ? `${needsStorage(store.view, now.over_cap)}.` : null;
-      showHint(over ? over : `Short of Science${short}.`);
+      showHint(over ? over : panelText('research.short', { why: short }));
       return;
     }
     act({ type: 'research', research: r.id });
@@ -103,7 +104,7 @@ export function ResearchCard({ v, r, fresh, readOnly = false }: { v: View; r: Re
       aria-disabled={!r.affordable}
       {...(readOnly
         ? {}
-        : { ...tip(r.affordable ? 'Click to research' : undefined), onMouseEnter: () => seen(key), ...(r.done ? {} : cardButton(research)) })}
+        : { ...tip(r.affordable ? panelText('research.click') : undefined), onMouseEnter: () => seen(key), ...(r.done ? {} : cardButton(research)) })}
     >
       <div class="card-head">
         <ResearchChip id={r.id} category={r.category} title={r.category} />
@@ -137,25 +138,6 @@ export function ResearchCard({ v, r, fresh, readOnly = false }: { v: View; r: Re
             </span>
           )}
         </div>
-      )}
-      {/* Auto-research (282, the achievements grid's row 3): bought on its own once affordable. */}
-      {v.achievements.auto_research && (r.auto || !r.done) && !readOnly && (
-        <label
-          class="auto-flag"
-          data-testid={`auto-${r.id}`}
-          {...tip('Completes on its own, every run, once science permits')}
-          onClick={(e) => e.stopPropagation()}
-          onKeyDown={(e) => e.stopPropagation()}
-        >
-          <input
-            type="checkbox"
-            checked={r.auto}
-            onChange={(e) =>
-              act({ type: 'set_auto_research', research: r.id, on: (e.target as HTMLInputElement).checked })
-            }
-          />
-          Auto
-        </label>
       )}
     </div>
   );

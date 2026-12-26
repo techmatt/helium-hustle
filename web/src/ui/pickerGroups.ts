@@ -5,6 +5,7 @@
 
 import type { ProjectView, View } from '../engine';
 import { capitalize } from '../format';
+import { panelText } from '../panelText.ts';
 
 /** Capacity (storage and boredom caps) is the second section, after Core (Matt, 140).
  * Display only: the building rows keep their content order, which the engine resolves in. */
@@ -29,7 +30,7 @@ export function researchSections(v: View): string[] {
 export function projectGroups(v: View): [string, (p: ProjectView) => boolean, string][] {
   const revealed = v.saga.timeline !== null;
   return [
-    ['timeline', (p) => p.scope === 'timeline' && !p.group, revealed ? 'Global (this timeline)' : 'Global'],
+    ['timeline', (p) => p.scope === 'timeline' && !p.group, revealed ? panelText('projects.group_global') : 'Global'],
     ['ships', (p) => p.group === 'ships', 'Ships'],
     ['forever', (p) => p.scope === 'forever' && !p.group, 'Forever'],
   ];

@@ -13,6 +13,7 @@ import type { StoryPage } from './story';
 import type { SummaryBase } from './store';
 import { gather, isPaged, type GameActions, type PackedActions, type PagedActions } from './gameActions';
 import { ASIDE_KEY, CHECKPOINTS_KEY, SAVE_KEY, STORAGE_PREFIX } from './storageKeys';
+import { panelText } from './panelText.ts';
 
 export { SAVE_KEY };
 
@@ -166,13 +167,13 @@ export async function loadSave(revision: number, configHash: string): Promise<Lo
   } catch {}
   if (stored === null || typeof stored !== 'object' || typeof stored.state !== 'string' || (!Array.isArray((stored as { actions?: unknown }).actions) && !isPaged(stored))) {
     const kept = setAside(raw, 'unreadable');
-    return { discarded: `The saved game could not be read; it was ${asideWhere(kept)} and a new game started.`, lost: kept ? undefined : raw };
+    return { discarded: panelText('saves.unreadable', { where: asideWhere(kept) }), lost: kept ? undefined : raw };
   }
   // 398: its actions are in IndexedDB, which this visit has no connection to (a passing
   // failure, a private window): the save stays as it is, never set aside (its stored actions
   // would be swept later), and the page plays nothing (store.ts `start`).
   if (isPaged(stored) && (!paged || !paged.durable)) {
-    return { unavailable: "The saved game's action list is kept in the browser's IndexedDB, which did not open on this visit. The save is kept as it is: reload the page to play it." };
+    return { unavailable: panelText('saves.held') };
   }
   let actions: Stamped[];
   try {
@@ -181,7 +182,7 @@ export async function loadSave(revision: number, configHash: string): Promise<Lo
   } catch (e) {
     const kept = setAside(raw, `its action list could not be read: ${e}`);
     return {
-      discarded: `The saved game's action list could not be read back from the browser's IndexedDB (${e instanceof Error ? e.message : e}); the save was ${kept ? asideWhere(kept) : 'downloaded as a file without those actions (storage is full)'} and a new game started.`,
+      discarded: panelText('saves.actions_unreadable', { error: e instanceof Error ? e.message : String(e), where: kept ? asideWhere(kept) : panelText('saves.aside_downloaded_partial') }),
       careerId: stored.careerId,
       lost: kept ? undefined : raw,
     };
@@ -189,8 +190,8 @@ export async function loadSave(revision: number, configHash: string): Promise<Lo
   // Its own copy: the load path rebases `state` in place, and the set-aside copy is as stored.
   const save = inline(stored as unknown as Record<string, unknown>, actions);
   const text = isPaged(stored) ? () => JSON.stringify(inline(stored as unknown as Record<string, unknown>, actions)) : () => raw;
-  if (save.revision !== revision) return { save, text, older: `rules revision ${save.revision} (this is ${revision})` };
-  if (save.configHash !== configHash) return { save, text, older: `another config (${save.configHash}, this is ${configHash})` };
+  if (save.revision !== revision) return { save, text, older: panelText('saves.why_revision', { saved: save.revision, now: revision }) };
+  if (save.configHash !== configHash) return { save, text, older: panelText('saves.why_config', { saved: save.configHash, now: configHash }) };
   return { save, text };
 }
 
@@ -198,7 +199,7 @@ export async function loadSave(revision: number, configHash: string): Promise<Lo
 
 /** Where a save `setAside` returned `kept` for went, as the notice says it. */
 export function asideWhere(kept: boolean): string {
-  return kept ? 'set aside (Menu, Settings)' : 'downloaded as a file (storage is full)';
+  return kept ? panelText('saves.aside_menu') : panelText('saves.aside_downloaded');
 }
 
 /** Saves set aside, newest first; older ones drop off. */
@@ -243,7 +244,7 @@ export async function asideFile(a: Aside): Promise<{ text: string; name: string;
     if (!paged || !paged.durable) throw new Error('the browser did not give the page IndexedDB on this visit');
     chunks = await paged.chunks(stored.actionsKey);
   } catch (e) {
-    return { text: a.raw, name: name(true), note: `Exported as stored: its ${stored.actionsStored} stored actions could not be read (${e instanceof Error ? e.message : e}).` };
+    return { text: a.raw, name: name(true), note: panelText('saves.exported_as_stored', { actions: stored.actionsStored, error: e instanceof Error ? e.message : String(e) }) };
   }
   const { actions, missing } = gather(chunks, stored.actionsStored, stored.actionsTail);
   const save = inline(stored as unknown as Record<string, unknown>, actions);
@@ -252,7 +253,7 @@ export async function asideFile(a: Aside): Promise<{ text: string; name: string;
   return {
     text: JSON.stringify({ ...save, actionsMissing: missing }),
     name: name(true),
-    note: `Exported without stored actions ${ranges} (of ${stored.actionsStored}, counted from 0): they are missing from IndexedDB.`,
+    note: panelText('saves.exported_without', { missing: ranges, actions: stored.actionsStored }),
   };
 }
 
@@ -339,7 +340,7 @@ export async function writeLoadedSave(save: Save, retry: () => boolean, mine: ()
   }
   if (!mine()) {
     paged?.discard(packed);
-    return 'another tab took the game over';
+    return panelText('saves.reason_tab');
   }
   const text = storedText(save, packed);
   for (;;) {

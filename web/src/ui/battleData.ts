@@ -4,6 +4,7 @@
 // Spec: docs/ui/battle.md.
 
 import battleConfigText from '../../../configs/battle.json?raw';
+import { panelText } from '../panelText.ts';
 
 export const BATTLE_CONFIG: string = battleConfigText;
 
@@ -64,7 +65,10 @@ export const DEFS: Def[] = [
     boss: e.boss,
     scout: e.scout,
     abilities: e.abilities,
-    does: e.scout ? 'no weapons: it watches' : e.abilities.map(abilityWords).join(' + '),
+    // Read when shown: this list is built before the engine (and so the text) loads.
+    get does() {
+      return e.scout ? panelText('battle.no_weapons') : e.abilities.map(abilityWords).join(' + ');
+    },
   })),
 ];
 

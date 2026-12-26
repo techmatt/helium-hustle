@@ -112,7 +112,6 @@ impl Rules {
         economy::resolve(self, g, free_energy);
         projects::day(self, g);
         cortex::day(self, g);
-        achievements::day(self, g);
         projects::drain(self, g);
         shipments::driver_day(self, g);
         shipments::tick(g);
@@ -128,7 +127,6 @@ impl Rules {
         programs::note_day_net(g, &start);
         economy::clamp(self, g);
         events::check(self, g);
-        achievements::auto_research(self, g);
         achievements::check(self, g);
         if !sandbox {
             ideology::track(self, g);
@@ -210,7 +208,6 @@ impl Rules {
             Action::RenameTalents { setup, name } => cortex::rename_setup(self, &mut h, *setup, name),
             Action::DeleteTalents { setup } => cortex::delete_setup(&mut h, *setup),
             Action::ImportTalents { talents } => cortex::import_setups(self, &mut h, talents),
-            Action::SetAutoResearch { research, on } => achievements::set_auto(self, &mut h, research, *on),
         }?;
         // 282: the fixed program challenge (achievements.md).
         // 492: blank lines alone are neither an edit nor an order.

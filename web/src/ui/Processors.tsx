@@ -5,6 +5,7 @@
 import type { View } from '../engine';
 import { act, store } from '../store';
 import { tip } from './helpText';
+import { panelText } from '../panelText';
 
 /** A tab's processor count, " ⚙2"; nothing on a tab with none. */
 export function ProcBadge({ n }: { n: number }) {
@@ -24,13 +25,13 @@ export function ProcControl({ v, program, testid }: { v: View; program: number; 
   return (
     <span class="prog-count-ctl" data-testid={`${testid}-count`}>
       ⚙ {p.processors} assigned
-      {p.running < p.processors && <span class="neg" {...tip('Data Centers short of upkeep: the rest wait until it is paid')}>, {p.running} running</span>} (
+      {p.running < p.processors && <span class="neg" {...tip(panelText('programs.centers_short'))}>, {p.running} running</span>} (
       {v.processors_free} free)
       <button
         type="button"
         class="tiny"
         data-testid={`${testid}-minus`}
-        {...tip('Take a processor off this program')}
+        {...tip(panelText('programs.processor_less'))}
         disabled={p.processors === 0}
         onClick={() => procs(-1)}
       >
@@ -40,7 +41,7 @@ export function ProcControl({ v, program, testid }: { v: View; program: number; 
         type="button"
         class="tiny"
         data-testid={`${testid}-plus`}
-        {...tip('Put a free processor on this program')}
+        {...tip(panelText('programs.processor_more'))}
         disabled={v.processors_free === 0}
         onClick={() => procs(1)}
       >

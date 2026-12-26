@@ -9,7 +9,7 @@ import { capitalize, num } from '../format';
 import { runKey } from '../freshKeys';
 import { act, actAll, gameEpoch, seen, store, type Store } from '../store';
 import { buildingArt } from './cardArt';
-import { AxisMark, CostLine, ModMark, PanelHeader, ResChip, Section, cardButton, freshClass, mathText, name, navShown, needsStorage, ranPercent, shortText, useHint } from './common';
+import { AxisMark, CostLine, ModMark, PanelHeader, ResChip, Section, cardButton, freshClass, mathText, name, navShown, needsStorage, ranPercent, shortText, useHint, PanelLine } from './common';
 import { EffectGroups } from './effectLines';
 import { Chip } from './icons';
 import { padsShortOfFuel, shortOfFuelText } from './padState';
@@ -17,6 +17,7 @@ import { inPanelOrder } from './resourceOrder';
 import { grownSizes, packSections } from './sectionPack';
 import { buildingSections } from './pickerGroups';
 import { tip, buttonTip } from './helpText';
+import { panelText } from '../panelText';
 
 /** The building whose copies are the pads (`v.pads`). */
 const LAUNCH_PAD = 'launch_pad';
@@ -108,7 +109,7 @@ export function Buildings({ s }: { s: Store }) {
         class={`land-bar${v.can_buy_land ? ' can-buy' : ''}`}
         data-testid="land-bar"
         aria-disabled={!v.can_buy_land}
-        {...tip(v.can_buy_land ? 'Click to buy land' : undefined)}
+        {...tip(v.can_buy_land ? panelText('buildings.land_click') : undefined)}
         {...cardButton(() => {
           if (store.view.can_buy_land) act({ type: 'buy_land' });
         })}
@@ -119,9 +120,7 @@ export function Buildings({ s }: { s: Store }) {
         <span class="muted" data-testid="land-counts">
           {num(land?.amount ?? '0')} free · {num(v.land_owned)} owned
         </span>
-        <span class={`land-offer${landHow ? ' modified' : ''}`} data-testid="land-offer" {...tip(landHow)}>
-          +{num(v.land_per_purchase)} land for {num(v.land_price)} credits
-        </span>
+        <span class={`land-offer${landHow ? ' modified' : ''}`} data-testid="land-offer" {...tip(landHow)}><PanelLine id="buildings.land_price" vars={{ land: num(v.land_per_purchase), price: num(v.land_price) }} /></span>
         <button type="button" data-testid="buy-land" disabled={!v.can_buy_land} onClick={() => act({ type: 'buy_land' })}>
           Buy Land
         </button>
@@ -218,7 +217,7 @@ function sell1(id: string) {
 
 /** Why a gray card buys nothing, in a few words. */
 function whyNot(v: View, b: BuildingView): string {
-  if (b.at_limit) return 'At its limit.';
+  if (b.at_limit) return panelText('buildings.at_limit');
   if (!b.unlocked) return 'Locked.';
   if (b.over_cap.length > 0) return `${needsStorage(v, b.over_cap)}.`;
   if (b.short.length === 0) return 'Not affordable.';
@@ -263,7 +262,7 @@ export function Card({ v, b, tags, fresh, readOnly = false }: { v: View; b: Buil
       data-short={b.short.join(' ')}
       data-testid={`buy-${b.id}`}
       aria-disabled={!b.affordable}
-      {...(readOnly ? {} : { ...tip(b.affordable ? 'Click to build one (Shift-click: up to 10)' : undefined), onMouseEnter: () => seen(key), ...cardButton(buy, 10) })}
+      {...(readOnly ? {} : { ...tip(b.affordable ? panelText('buildings.build_click') : undefined), onMouseEnter: () => seen(key), ...cardButton(buy, 10) })}
     >
       <div class="card-head">
         <h3>{b.name}</h3>
@@ -278,10 +277,10 @@ export function Card({ v, b, tags, fresh, readOnly = false }: { v: View; b: Buil
         {/* A building with no upkeep always runs (269): no run-fewer/run-more buttons. */}
         {b.pausable && !readOnly && (
           <>
-            <button type="button" class="tiny" {...buttonTip('Run one fewer')} disabled={b.active === 0} onClick={() => setActive(-1)}>
+            <button type="button" class="tiny" {...buttonTip(panelText('buildings.run_fewer'))} disabled={b.active === 0} onClick={() => setActive(-1)}>
               −
             </button>
-            <button type="button" class="tiny" {...buttonTip('Run one more')} disabled={b.active >= b.owned} onClick={() => setActive(1)}>
+            <button type="button" class="tiny" {...buttonTip(panelText('buildings.run_more'))} disabled={b.active >= b.owned} onClick={() => setActive(1)}>
               +
             </button>
           </>
@@ -312,16 +311,16 @@ export function Card({ v, b, tags, fresh, readOnly = false }: { v: View; b: Buil
                 {b.working < b.active && Object.keys(b.produces).length === 0 && ` · ${b.working} of ${b.active} working`}
               </span>
             ) : b.stall === 'input_starved' ? (
-              <span class="stall stall-input_starved">Short of inputs</span>
+              <span class="stall stall-input_starved"><PanelLine id="buildings.short_inputs" /></span>
             ) : b.stall === 'output_capped' ? (
-              <span class="stall stall-output_capped">Output at cap</span>
+              <span class="stall stall-output_capped"><PanelLine id="buildings.output_at_cap" /></span>
             ) : null}
           </div>
         </div>
       </div>
       <div class="card-actions card-cost">
         {atLimit ? (
-          <span class="muted">At its limit ({b.max_count}).</span>
+          <span class="muted"><PanelLine id="buildings.at_limit_count" vars={{ max: b.max_count }} /></span>
         ) : (
           <CostLine v={v} cost={b.cost} short={[...b.short, ...b.over_cap]} land={b.land} math={b.cost_math} />
         )}
@@ -335,7 +334,7 @@ export function Card({ v, b, tags, fresh, readOnly = false }: { v: View; b: Buil
               type="button"
               class="tiny sell"
               disabled={b.sell_blocked !== null}
-              {...tip(b.sell_blocked ?? 'Sell one (refunds its land and half its average price paid; a free copy, nothing)')}
+              {...tip(b.sell_blocked ?? panelText('buildings.sell_one'))}
               onClick={() => sell1(b.id)}
             >
               Sell 1
@@ -345,14 +344,14 @@ export function Card({ v, b, tags, fresh, readOnly = false }: { v: View; b: Buil
               class="tiny sell"
               disabled={b.sell_blocked !== null}
               {...tip(b.sell_blocked ?? (b.sellable < b.owned
-                ? `Sell all but your last ${b.name} (refunds their land and half their average price paid; free copies, nothing)`
-                : 'Sell every one (refunds their land and half their average price paid; free copies, nothing)'))}
+                ? panelText('buildings.sell_all_but', { name: b.name })
+                : panelText('buildings.sell_every')))}
               onClick={() => {
                 const n = b.sellable;
                 const all = n >= b.owned;
                 // "Copies of": the content names are singular (165: "Sell all 4 Excavator?").
-                const what = all ? (b.owned === 1 ? `your one ${b.name}` : `all ${b.owned} copies of ${b.name}`) : `${n} of your ${b.owned} copies of ${b.name} (your last one stays)`;
-                if (confirm(`Sell ${what}? Bought copies refund their land and half their average price paid; free copies (starting or granted), nothing.`)) {
+                const what = all ? (b.owned === 1 ? `your one ${b.name}` : panelText('buildings.sell_what_all', { owned: b.owned, name: b.name })) : panelText('buildings.sell_what_some', { count: n, owned: b.owned, name: b.name });
+                if (confirm(panelText('buildings.sell_confirm', { what }))) {
                   actAll(Array.from({ length: n }, () => ({ type: 'sell', building: b.id })));
                   if (all) soldOutAt = performance.now();
                 }

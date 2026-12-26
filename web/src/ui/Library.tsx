@@ -32,6 +32,7 @@ import { isSaveKey } from './saveKey';
 import { savedIndex, useSavedFlash } from './savedFlash';
 import { FoldHead, useFold } from './SidePanel';
 import { draftLines, flushDraft, followProgram } from './TextEditor';
+import { panelText } from '../panelText';
 
 /** (402) How long a row's "Overwrite?" stays armed. */
 const ARM_MS = 3000;
@@ -83,7 +84,7 @@ export function Library({ v, program }: { v: View; program: number }) {
     const as = slot === null ? name.trim() : (lib[slot]?.name ?? name);
     // 399: the lines on screen: an open Text draft is applied first (it may be refused).
     const why = flushDraft(program);
-    if (why) return setNotice(`Program ${letter} not saved to the Library (${why}).`);
+    if (why) return setNotice(panelText('library.not_saved', { letter, why }));
     if (!act({ type: 'save_loadout', program, slot, name: as })) return;
     // 392: no notice; the row it wrote flashes. 389: a new save under a name already held
     // replaced that program in place (the engine's call; the list not growing shows it).
@@ -117,7 +118,7 @@ export function Library({ v, program }: { v: View; program: number }) {
       }
       if (l.source !== null && store.view.library[l.source]) {
         if (!l.empty) l.save(l.source);
-        else setNotice(`Program ${slotLetter(program)} has no lines to save`);
+        else setNotice(panelText('library.no_lines', { program: slotLetter(program) }));
       } else if (l.open) {
         nameBox.current?.focus();
         nameBox.current?.select();
@@ -148,7 +149,7 @@ export function Library({ v, program }: { v: View; program: number }) {
       {open && (
         <>
           <div class="library-save">
-            <label for="loadout-name">Save Program {letter} as</label>
+            <label for="loadout-name"><PanelLine id="library.save_as" vars={{ letter }} /></label>
             <input
               id="loadout-name"
               ref={nameBox}
@@ -164,7 +165,7 @@ export function Library({ v, program }: { v: View; program: number }) {
               class="tiny"
               data-testid="loadout-save-new"
               disabled={!okName || empty}
-              {...tip(empty ? `Program ${letter} has no lines to save` : `Save Program ${letter} to the library (kept across retirements)`)}
+              {...tip(empty ? panelText('library.no_lines', { program: letter }) : panelText('library.save', { program: letter }))}
               onClick={() => save(null)}
             >
               Save
@@ -202,8 +203,8 @@ export function Library({ v, program }: { v: View; program: number }) {
                           data-testid={`loadout-startup-${i}`}
                           {...tip(
                             startup === i
-                              ? 'The startup program: click to unmark it'
-                              : 'Make it the startup program: it loads into Program A at the start of every run'
+                              ? panelText('library.startup_unmark')
+                              : panelText('library.startup_mark')
                           )}
                           onClick={() => (waiting ? unmarkWaitingStartup() : act({ type: 'set_startup', loadout: startup === i ? null : i }))}
                         >
@@ -226,8 +227,8 @@ export function Library({ v, program }: { v: View; program: number }) {
                       data-waiting={waiting ? '1' : undefined}
                       {...tip(
                         waiting
-                          ? 'The startup program: it loads into Program A at the start of every run once you research Metaprogramming'
-                          : 'The startup program: it loads into Program A at the start of every run'
+                          ? panelText('library.startup_later')
+                          : panelText('library.startup')
                       )}
                     >
                       startup
@@ -240,7 +241,7 @@ export function Library({ v, program }: { v: View; program: number }) {
                     type="button"
                     class="tiny"
                     data-testid={`loadout-load-${i}`}
-                    {...tip(`Replace Program ${letter}'s lines with these`)}
+                    {...tip(panelText('library.replace', { program: letter }))}
                     onClick={() => {
                       if (act({ type: 'load_loadout', loadout: i, program })) followProgram(program);
                     }}
@@ -254,10 +255,10 @@ export function Library({ v, program }: { v: View; program: number }) {
                     class={armed === i ? 'tiny armed' : 'tiny'}
                     {...tip(
                       i === source
-                        ? `Save Program ${letter}'s lines over this one, its source (Ctrl+S)`
+                        ? panelText('library.save_source', { program: letter })
                         : armed === i
-                          ? `Press again to save Program ${letter}'s lines over this one`
-                          : `Save Program ${letter}'s lines over this one, keeping its name (asks first)`
+                          ? panelText('library.save_again', { program: letter })
+                          : panelText('library.save_over', { program: letter })
                     )}
                     onClick={() => rowSave(i)}
                   >

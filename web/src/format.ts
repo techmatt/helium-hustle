@@ -1,6 +1,7 @@
 // Number display. Every number shown is an engine value; these only format it.
 
 import type { Fx } from './engine';
+import { panelText } from './panelText.ts';
 
 const SUFFIXES: [number, string][] = [
   [1e12, 'T'],
@@ -87,7 +88,7 @@ export function resistanceCut(m: Fx | number): number {
  * than an idle one (the view's multiplier, only formatted). */
 export function resistanceText(days: number, m: Fx | number, daysPerYear: number): string {
   const cut = num(resistanceCut(m));
-  return `${uptimeText(days, daysPerYear)} · ${cut === '0' ? 'no boredom growth cut yet' : `boredom growth −${cut}%`}`;
+  return `${uptimeText(days, daysPerYear)} · ${cut === '0' ? panelText('stats.no_growth_cut') : `boredom growth −${cut}%`}`;
 }
 
 /** `num`, but a positive figure too small to show reads "<0.1" (at 1 digit), never "0":
@@ -278,11 +279,11 @@ export function tabText(tab: number | 'this'): string {
  * null when the line has none. Inside an inline load's braces it is the tab they load into. */
 export function thisTabText(e: { op: string; verb?: string; target?: string | null; tab?: number | 'this' | null }, program: number): string | null {
   if (e.op !== 'act' || e.tab == null) return null;
-  if (e.tab === 'this') return `"this" means the tab the line runs in: here, Program ${slotLetter(program)}.`;
+  if (e.tab === 'this') return panelText('programs.this_tab', { program: slotLetter(program) });
   // The braces' lines as the engine writes them, quoted program names aside.
   const inner = e.verb === 'load_inline' ? (e.target ?? '').replace(/"[^"]*"/g, '""') : '';
   if (!/ (into|processors) this\b/.test(inner)) return null;
-  return `In the braces, "this" means the tab those lines run in: here, Program ${slotLetter(e.tab)}.`;
+  return panelText('programs.this_tab_inline', { program: slotLetter(e.tab) });
 }
 
 /** A span of days as years at one decimal, by the game's days per year (423, the Ideologies

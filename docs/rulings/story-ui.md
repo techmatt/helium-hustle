@@ -5,7 +5,7 @@ Split from [ui.md](ui.md) (views, panels, bars) at 124; the nav: [ui-nav.md](ui-
 right panel and popups: [story-popups.md](story-popups.md) (split in 375).
 
 - **Quest mechanics text (Matt, 2026-11-25; locked).** Mechanics never live in narrative
-  text. A quest's `story` and `payoff` (and a one-off event's `summary`, `body` and
+  text (text-rules.md, rule 17). A quest's `story` and `payoff` (and a one-off event's `summary`, `body` and
   `story`, amendment #3171) are narrative only: no instructions, no numbers. Goals, rewards
   and unlocks are their own content fields (a quest's `goal` and `reward`; a one-off's
   `effect`, where `{rate}` now lives) and always show apart, in the
@@ -29,15 +29,10 @@ right panel and popups: [story-popups.md](story-popups.md) (split in 375).
   #3203: its title, its goal as one plain line in the UI font, and its progress), the
   side-quest lines and the Events lines carry no mechanics text. A content test
   keeps digits, `{rate}` and UI instructions out of narrative; new quests are written so.
-- **Story voice and page breaks (Matt, 2026-11-28; 150).** Story text reads like Act 1's
-  opening: you are HELIOS-1, and things happen to you. Second person (you, or an actor near
-  you, is the subject); pressure comes from someone wanting something, never a general truth;
-  each fact causes the next, plain and concrete with a little dry wit; no maxims or closing
-  morals; a payoff reports an event and who reacted. A page break (`--`) marks a real
-  narrative break only: a jump in time or place, or a reveal that lands on its own (1.7's
-  payoff closing "You know this is no random event…"), never a sentence or two put on their
-  own page; a short story or payoff is one page. No content text (quests, events, cards,
-  names) carries a "DRAFT" marker: later acts' text is a plain, short working draft until
+- **Story voice and page breaks (Matt, 2026-11-28; 150).** Wording and page breaks:
+  [text-rules.md](../text-rules.md) (rules 1-11, 14, 16, 17, 24, 25). 1.7's payoff closing "You know this
+  is no random event…" is the model of a reveal that takes its own page. No content text (quests,
+  events, cards, names) carries a "DRAFT" marker: later acts' text is a plain, short working draft until
   they are designed. The later-act panels' DRAFT header badge stays (their mechanics are
   still rough; amendment #4496).
 - **Act scenes (Matt, 2026-11-29, design doc's Storyline tab; 172).** "The start of Act 1

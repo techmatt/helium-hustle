@@ -44,13 +44,14 @@ import { savedCheckpoints } from '../checkpoints';
 import { tip } from './helpText';
 import { DEV } from '../dev';
 import { speedsOffered } from '../speeds';
+import { panelText } from '../panelText';
 
 const CHEATS_TIP =
-  'Cheats: a cheat marks the game as cheated permanently. While on, Earth Tech and Ideologies show what is hidden (that marks nothing).';
+  () => panelText('menu.cheats_help');
 const BREAK_TIP =
-  "When a program's load line fails, or a tab's unsaved edits hold it back, pause the game and open Programs on that line.";
+  () => panelText('menu.break_help');
 const AFTER_RETIREMENT_TIP =
-  'Choose the speed every new run starts at. Pause stops the game on the first day, before your programs run a line. Keep previous keeps the speed the last run ended at.';
+  () => panelText('menu.speed_help');
 const FAST_TIP = '50x and 200x without Accelerated Scheduling (a display switch, nothing in the replay).';
 
 export function Settings({ s }: { s: Store }) {
@@ -61,25 +62,21 @@ export function Settings({ s }: { s: Store }) {
         <ThemePick />
         <p>
           <label>
-            <input
+            <PanelLine id="menu.hide_popups" vars={{ box: <input
               type="checkbox"
               data-testid="hide-seen-popups"
               checked={s.hideSeenPopups}
               onChange={(ev) => setHideSeenPopups((ev.target as HTMLInputElement).checked)}
-            />{' '}
-            Hide popups for events you've already seen
-          </label>
+            /> }} /></label>
         </p>
         <p>
-          <label {...tip(BREAK_TIP)}>
-            <input
+          <label {...tip(BREAK_TIP())}>
+            <PanelLine id="menu.break" vars={{ box: <input
               type="checkbox"
               data-testid="break-on-load"
               checked={s.breakOnLoad}
               onChange={(ev) => setBreakOnLoad((ev.target as HTMLInputElement).checked)}
-            />{' '}
-            Break on load failure
-          </label>
+            /> }} /></label>
         </p>
         <AfterRetirementPick s={s} />
         {DEV_SKIPS.map((k) => (
@@ -97,7 +94,7 @@ export function Settings({ s }: { s: Store }) {
         ))}
       </div>
       <Section title="Cheats" testid="cheats-section">
-        <label class="opt-row" {...tip(CHEATS_TIP)}>
+        <label class="opt-row" {...tip(CHEATS_TIP())}>
           <input
             type="checkbox"
             id="cheats-toggle"
@@ -165,9 +162,7 @@ function AfterRetirementPick({ s }: { s: Store }) {
   const speeds = typeof now === 'number' && !offered.includes(now) ? [...offered, now] : offered;
   return (
     <p>
-      <label {...tip(AFTER_RETIREMENT_TIP)}>
-        Speed after retirement{' '}
-        <select
+      <label {...tip(AFTER_RETIREMENT_TIP())}><PanelLine id="menu.speed" vars={{ picker: <select
           data-testid="speed-after-retirement"
           value={String(now)}
           onChange={(ev) => {
@@ -182,7 +177,7 @@ function AfterRetirementPick({ s }: { s: Store }) {
               {x}x
             </option>
           ))}
-        </select>
+        </select> }} />
       </label>
     </p>
   );
@@ -313,9 +308,7 @@ function AsideSaves() {
       });
     });
   return (
-    <div class="muted small" data-testid="aside-saves">
-      Saves set aside (the newest {MAX_ASIDE}):
-      <ul>
+    <div class="muted small" data-testid="aside-saves"><PanelLine id="menu.aside" vars={{ max: MAX_ASIDE }} /><ul>
         {list.map((a) => (
           <li key={a.at}>
             {new Date(a.at).toLocaleString()}: {a.why}{' '}

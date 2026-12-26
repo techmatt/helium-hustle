@@ -14,6 +14,8 @@ import { Term } from './HelpCard';
 import { buttonTip, tip } from './helpText';
 import { FoldHead, useFold } from './SidePanel';
 import { rereadPrograms } from './TextEditor';
+import { panelText } from '../panelText';
+import { PanelLine } from './common';
 
 /** Shown once variables are open (Metaprogramming, or Cheats), or while any exist. */
 export function VariablesPanel({ v }: { v: View }) {
@@ -25,7 +27,7 @@ export function VariablesPanel({ v }: { v: View }) {
       {open && (
         <>
           {v.variables.length === 0 ? (
-            <p class="muted hint">None yet. Add one here, then change it in a program: RESERVE = 3000.</p>
+            <p class="muted hint"><PanelLine id="variables.empty" /></p>
           ) : (
             <div class="variables-scroll">
               <table class="variables-table">
@@ -132,7 +134,7 @@ function VariableRow({ x, types }: { x: VariableView; types: VariableTypeView[] 
         {/* 387: in the Text mode's variable color, the legend's sixth kind. */}
         <code class="variable-name syn-variable">{x.name}</code>
       </td>
-      <td {...tip(`What ${x.name} holds. It can change only while no program line uses ${x.name}, and the start value is then reset.`)}>
+      <td {...tip(panelText('variables.type', { name: x.name, name_again: x.name }))}>
         {types.length === 0 ? (
           capitalize(x.kind)
         ) : (
@@ -147,7 +149,7 @@ function VariableRow({ x, types }: { x: VariableView; types: VariableTypeView[] 
           />
         )}
       </td>
-      <td {...tip(`Changing ${x.name}'s start value sets its current value too.`)}>
+      <td {...tip(panelText('variables.start', { name: x.name }))}>
         {number ? (
           <span onFocusOut={() => draft !== null && commit(draft)}>
             <NumberStart value={draft ?? String(Number(x.start))} label={`${x.name} start value`} cls="variable-start" input={setDraft} enter={commit} />
@@ -163,11 +165,11 @@ function VariableRow({ x, types }: { x: VariableView; types: VariableTypeView[] 
           />
         )}
       </td>
-      <td class={`variable-current${changed ? ' changed' : ''}`} data-current={number ? String(x.current) : idOf(x.current)} {...tip(`${x.name} now, as this run's programs have set it${number ? '' : `: ${x.current_name}`}.`)}>
+      <td class={`variable-current${changed ? ' changed' : ''}`} data-current={number ? String(x.current) : idOf(x.current)} {...tip(panelText('variables.now', { name: x.name, type: number ? '' : `: ${x.current_name}` }))}>
         {number ? num(x.current as string, 2) : x.current_name}
       </td>
       <td>
-        <button type="button" class="tiny" {...buttonTip(`Remove ${x.name} (only while no program line uses it)`)} onClick={() => act({ type: 'remove_variable', name: x.name }) && rereadPrograms()}>
+        <button type="button" class="tiny" {...buttonTip(panelText('variables.remove', { name: x.name }))} onClick={() => act({ type: 'remove_variable', name: x.name }) && rereadPrograms()}>
           ×
         </button>
       </td>
@@ -198,20 +200,20 @@ function AddVariable({ max, types }: { max: number; types: VariableTypeView[] })
       <input
         type="text"
         class="variable-new-name"
-        aria-label="New variable's name"
+        aria-label={panelText('variables.new_name')}
         placeholder="NAME"
         maxLength={max}
         value={name}
         onInput={(ev) => setName(ev.currentTarget.value.toUpperCase())}
         onKeyDown={(ev) => ev.key === 'Enter' && add()}
       />
-      <TypePick types={types} now={kind} label="New variable's type" cls="variable-new-type" pick={setKind} />
+      <TypePick types={types} now={kind} label={panelText('variables.new_type')} cls="variable-new-type" pick={setKind} />
       {kind === 'number' ? (
-        <NumberStart value={number} label="New variable's start value" cls="variable-new-value" input={setNumber} enter={add} />
+        <NumberStart value={number} label={panelText('variables.new_start')} cls="variable-new-value" input={setNumber} enter={add} />
       ) : (
-        <NameStart type={type} now={id} label="New variable's start value" cls="variable-new-value" pick={setPicked} />
+        <NameStart type={type} now={id} label={panelText('variables.new_start')} cls="variable-new-value" pick={setPicked} />
       )}
-      <button type="button" class="tiny" data-testid="variable-add" {...buttonTip('Add the variable (capital letters, digits and underscores, starting with a letter, at least two characters)')} onClick={add}>
+      <button type="button" class="tiny" data-testid="variable-add" {...buttonTip(panelText('variables.add'))} onClick={add}>
         Add
       </button>
     </div>

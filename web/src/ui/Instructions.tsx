@@ -20,10 +20,11 @@ import { CommandBody } from './Commands';
 import { ResearchCard } from './Research';
 import { Project } from './Projects';
 import { besideList } from './helpPlace';
-import { name, panelText } from './common';
+import { name, PanelLine } from './common';
 import { rowsFor, type Row } from './instructionRows';
 import { PartCard, TextCard, TrackCards } from './earthTechCards';
 import { InHoverCard } from './effectLines';
+import { panelText } from '../panelText';
 
 /** Re-ask the engine at most this often as the game plays (what is revealed changes). */
 const REFRESH_MS = 1000;
@@ -170,8 +171,7 @@ function Beside({ v, row, top, bottom, list }: { v: View; row: Row; top: number;
   const body = row.card ? cardBody(v, row.card) : null;
   return (
     <div ref={el} class="ins-card" data-testid="instruction-card" data-card={row.card ?? ''} style={{ visibility: 'hidden', left: '0px', top: '0px' }}>
-      <p class="ins-hint small" data-testid="instruction-hint">
-        Insert below the cursor: <code>{row.text.trim()}</code>
+      <p class="ins-hint small" data-testid="instruction-hint"><PanelLine id="programs.insert_below" vars={{ code: <code>{row.text.trim()}</code> }} />
       </p>
       <InHoverCard.Provider value={true}>{body}</InHoverCard.Provider>
     </div>
@@ -201,7 +201,7 @@ function cardBody(v: View, card: string) {
     // 458: one kept for good has left the Research panel.
     return (
       <TextCard title={name(v, id)}>
-        <p>Researched for good</p>
+        <p><PanelLine id="programs.researched_for_good" /></p>
       </TextCard>
     );
   } else if (kind === 'project') {
@@ -216,7 +216,7 @@ function cardBody(v: View, card: string) {
   } else if (kind === 'funnel' && v.earth_tech) {
     return (
       <TextCard title="Send science">
-        <p>The Earth Tech funnel: this share of science income goes to Earth, 1:1, in steps of {v.earth_tech.funnel_step}%.</p>
+        <p><PanelLine id="programs.funnel_help" vars={{ step: v.earth_tech.funnel_step }} /></p>
         <p class="muted">Now: {v.earth_tech.funnel}%.</p>
       </TextCard>
     );
@@ -232,7 +232,7 @@ function cardBody(v: View, card: string) {
     if (t)
       return (
         <TextCard title={`Load talents: ${t.name}`}>
-          <p>Loads this saved talent setup, as the Cortex's Load button does: a free respec into it. Its list becomes the plan, and each new point goes to its first entry the build can take.</p>
+          <p><PanelLine id="programs.load_setup_help" /></p>
           <p class="muted">{t.points} talent{t.points === 1 ? '' : 's'}.</p>
         </TextCard>
       );
