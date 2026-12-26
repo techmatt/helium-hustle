@@ -247,6 +247,7 @@ fn skip_shown(v: &mut crate::view::View) {
         p.effects = Shown::Skipped("effects");
         p.max_factors = Shown::Skipped("max_factors");
         p.actual_rates = Shown::Skipped("actual_rates");
+        p.short_percents = Shown::Skipped("short_percents");
         p.excess_rates = Shown::Skipped("excess_rates");
         p.days_to_done = Shown::Skipped("days_to_done");
         p.starved = Shown::Skipped("starved");

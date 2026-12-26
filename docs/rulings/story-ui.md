@@ -30,7 +30,9 @@ right panel and popups: [story-popups.md](story-popups.md) (split in 375).
   side-quest lines and the Events lines carry no mechanics text. A content test
   keeps digits, `{rate}` and UI instructions out of narrative; new quests are written so.
 - **Story voice and page breaks (Matt, 2026-11-28; 150).** Wording and page breaks:
-  [text-rules.md](../text-rules.md) (rules 1-11, 14, 16, 17, 24, 25). 1.7's payoff closing "You know this
+  [text-rules.md](../text-rules.md) (rules 1-11, 14, 16, 17, 24, 25). *Matt, Dec 26 (504):* the
+  company may act in a sentence HELIOS tells (rule 7), and a quest's story never states an effect: its
+  reward line does (rule 12). 1.7's payoff closing "You know this
   is no random event…" is the model of a reveal that takes its own page. No content text (quests,
   events, cards, names) carries a "DRAFT" marker: later acts' text is a plain, short working draft until
   they are designed. The later-act panels' DRAFT header badge stays (their mechanics are

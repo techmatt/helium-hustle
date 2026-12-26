@@ -154,6 +154,164 @@ fn projects_drain_at_their_rates_and_complete() {
     assert!(r.view(&g).project_done.is_empty());
 }
 
+/// Three projects an event opens, all of which cost credits.
+const THREE: [&str; 3] = ["lunar_cartography", "foundation_grant", "blueprint_archive"];
+
+/// A game with [`THREE`] open and `credits` on hand, each funded at its rate in the order given.
+fn funding(credits: &str, rates: &[(&str, &str)]) -> GameState {
+    let r = rules();
+    let mut g = r.new_game(1);
+    g.run.enabled_projects.extend(THREE.map(String::from));
+    set(&mut g, "credits", credits);
+    for (id, rate) in rates {
+        let a = Action::SetProjectRate { project: (*id).into(), resource: "credits".into(), rate: f(rate) };
+        r.apply(&mut g, &a).unwrap();
+    }
+    g
+}
+
+/// All but `owed` of a project's credits are paid.
+fn owe(g: &mut GameState, id: &str, owed: &str) {
+    let p = crate::content::content().project(id).unwrap();
+    let paid = crate::modules::projects::cost(&rules(), g, p, "credits") - f(owed);
+    g.career.projects.progress.entry(id.into()).or_default().insert("credits".into(), paid);
+}
+
+/// What each of [`THREE`] still owes in credits.
+fn owed(g: &GameState) -> [Fx; 3] {
+    use crate::modules::projects::{cost, progress};
+    THREE.map(|id| {
+        let p = crate::content::content().project(id).unwrap();
+        let paid = progress(g, p).and_then(|m| m.get("credits")).copied().unwrap_or(Fx::ZERO);
+        cost(&rules(), g, p, "credits") - paid
+    })
+}
+
+/// Drains `g` and gives what each of [`THREE`] took.
+fn drained(g: &mut GameState) -> [Fx; 3] {
+    let before = owed(g);
+    crate::modules::projects::drain(&rules(), g);
+    let after = owed(g);
+    [0, 1, 2].map(|i| before[i] - after[i])
+}
+
+/// 504 (Matt): a short stock pays every project the same share of what it asked for.
+#[test]
+fn projects_share_a_short_stock_by_the_same_percentage() {
+    let r = rules();
+    let [a, b, c] = THREE;
+    let mut g = funding("60", &[(a, "40"), (b, "40"), (c, "40")]);
+    assert_eq!(drained(&mut g), ["20", "20", "20"].map(f), "60 on hand for three at 40");
+    assert_eq!(g.amount("credits"), Fx::ZERO);
+    assert_eq!(g.run.today.unmet["credits"], f("60"));
+    for p in r.view(&g).projects.iter().filter(|p| THREE.contains(&p.id)) {
+        assert_eq!((p.actual_rates["credits"], p.short_percents["credits"]), (f("20"), f("50")), "{}", p.id);
+    }
+    let percent = |credits: &str| {
+        let mut g = funding(credits, &[(a, "40"), (b, "40"), (c, "40")]);
+        crate::modules::projects::drain(&r, &mut g);
+        r.view(&g).projects.iter().find(|p| p.id == a).unwrap().short_percents.get("credits").copied()
+    };
+    assert_eq!(["20", "119.999999", "0"].map(percent), ["16.7", "99.9", "0"].map(|x| Some(f(x))));
+    assert_eq!(percent("120"), None);
+    let mut g = funding("25", &[(a, "40"), (b, "10")]);
+    assert_eq!(drained(&mut g), ["20", "5", "0"].map(f), "25 on hand for 40 and 10");
+    // One that owes 4 asks for 4.
+    let mut g = funding("22", &[(a, "40"), (b, "40")]);
+    owe(&mut g, b, "4");
+    assert_eq!(drained(&mut g), ["20", "2", "0"].map(f));
+    // Enough for all: each gets what it asked for, and nothing reads short.
+    let mut g = funding("44", &[(a, "40"), (b, "40")]);
+    owe(&mut g, b, "4");
+    assert_eq!(drained(&mut g), ["40", "4", "0"].map(f));
+    assert!(g.run.project_short.is_empty() && g.run.project_share.is_empty());
+    // Below zero (an upkeep tolerance) there is nothing to share.
+    let mut g = funding("0", &[(a, "40"), (b, "10")]);
+    g.run.resources.insert("credits".into(), Fx::ZERO - Fx::EPSILON);
+    assert_eq!(drained(&mut g), [Fx::ZERO; 3]);
+}
+
+/// The order they were funded in changes nothing, down to the last step of the stock.
+#[test]
+fn the_order_projects_are_funded_in_changes_nothing() {
+    let [a, b, c] = THREE;
+    let game = |order: [&str; 3]| {
+        let mut g = funding("50", &order.map(|id| (id, "40")));
+        let took = drained(&mut g);
+        assert_eq!(took.iter().fold(Fx::ZERO, |s, x| s + *x), f("50"), "all of the stock, and no more");
+        assert!(took.iter().all(|x| *x >= f("16.666666") && *x <= f("16.666667")), "{took:?}");
+        g.fingerprint()
+    };
+    assert_eq!(game([a, b, c]), game([c, b, a]));
+    assert_eq!(game([a, b, c]), game([b, a, c]));
+}
+
+/// Nor does the content file's: the day's funding goes through every project by its id.
+#[test]
+fn the_days_funding_goes_by_id_not_by_the_content_files_order() {
+    let ids: Vec<&str> = crate::modules::projects::by_id().iter().map(|p| p.id.as_str()).collect();
+    assert!(ids.is_sorted());
+    assert_eq!(ids.len(), crate::content::content().projects.len());
+}
+
+/// Each resource is shared alone: a project short of one takes its whole rate of the others.
+#[test]
+fn a_project_short_of_one_resource_takes_its_others_in_full() {
+    let r = rules();
+    let mut g = funding("40", &[("lunar_cartography", "40"), ("foundation_grant", "40")]);
+    let other = "titanium";
+    let p = crate::content::content().project("foundation_grant").unwrap();
+    let a = Action::SetProjectRate { project: p.id.clone(), resource: other.into(), rate: f("5") };
+    r.apply(&mut g, &a).unwrap();
+    set(&mut g, other, "100");
+    crate::modules::projects::drain(&r, &mut g);
+    let paid = crate::modules::projects::progress(&g, p).unwrap();
+    assert_eq!((paid["credits"], paid[other]), (f("20"), f("5")));
+}
+
+/// Rounding never leaves a line one step short of paid, nor takes more than the stock.
+#[test]
+fn a_short_stock_never_leaves_a_project_one_step_from_done() {
+    let [a, b, c] = THREE;
+    let step = Fx::EPSILON;
+    let mut cases = 0;
+    for owing in ["0.000001", "0.000002", "0.000003", "4", "39.999999"] {
+        for other in ["0.000001", "0.000002", "7", "40"] {
+            for stock in ["0.000001", "0.000002", "0.000005", "3.999999", "10", "46.999998", "50"] {
+                let mut g = funding(stock, &[(a, "40"), (b, "40"), (c, "40")]);
+                owe(&mut g, a, owing);
+                owe(&mut g, b, other);
+                let took = drained(&mut g);
+                let sum = took.iter().fold(Fx::ZERO, |s, x| s + *x);
+                assert!(sum <= f(stock) && g.amount("credits") >= Fx::ZERO, "{owing} {other} {stock}: {took:?}");
+                let short = !g.run.project_share.is_empty();
+                assert!(!short || f(stock) - sum <= step.mul_int(3), "{owing} {other} {stock}: {took:?}");
+                // (A stock of a few steps may not hold one for each such line.)
+                if f(stock) >= f("1") {
+                    assert!(owed(&g).iter().all(|o| *o != step), "{owing} {other} {stock}: {took:?}");
+                }
+                cases += 1;
+            }
+        }
+    }
+    assert_eq!(cases, 140);
+}
+
+/// Two projects paid up on the same day both complete that day.
+#[test]
+fn two_projects_paid_up_the_same_day_both_complete() {
+    let mut g = funding("80", &[("foundation_grant", "40"), ("blueprint_archive", "40")]);
+    for id in ["foundation_grant", "blueprint_archive"] {
+        let p = crate::content::content().project(id).unwrap();
+        let costs = crate::modules::projects::costs(&rules(), &g, p);
+        g.career.projects.progress.insert(id.into(), costs);
+        owe(&mut g, id, "4");
+    }
+    crate::modules::projects::drain(&rules(), &mut g);
+    assert!(["foundation_grant", "blueprint_archive"].iter().all(|id| crate::modules::projects::completed(&g, id)));
+    assert_eq!(g.amount("credits"), f("72"));
+}
+
 /// (493) A project completed on the day boredom retires the run is told on the next run's day 0, as
 /// the Telescope is at Act 1's end, and only then; one done on an earlier day isn't told again.
 #[test]

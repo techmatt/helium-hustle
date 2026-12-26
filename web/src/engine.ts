@@ -868,6 +868,8 @@ export interface ProjectView {
   max_factors: Factor[];
   /** What each set rate actually gets: the last day's take where the stock fell short, else the rate (keys as `rates`). */
   actual_rates: Amounts;
+  /** (504) For each set rate the last day's stock fell short of: the percentage every project got of what it asked for. */
+  short_percents: Amounts;
   /** What excess production gave it of each resource on the last day (299); only those it gave some of. */
   excess_rates: Amounts;
   /** Days to the next completion at the actual rates plus the last day's excess; null while a cost still owed gets nothing. */

@@ -1,6 +1,6 @@
 # Text rules
 
-Sheet version: 1
+Sheet version: 2
 
 Every sentence the player reads follows this page: how it is worded, and only that. Where text
 sits, how it looks and what each field is for stay in `docs/rulings/`. The rules are Matt's
@@ -27,8 +27,9 @@ story, card and help; *terse* and *names* only where they are written.
 
 ## The rules
 
-**1. You, or an actor near you, are the subject** (story, card). Second person. Never "the claim" or
-"the operation".
+**1. You, or an actor near you, are the subject** (story). Second person. Never "the claim" or
+"the operation". Story text only: a program line's hover keeps the line as its subject ("This line
+buys…", rule 15).
 - Bad: The operation has drawn its first rivals.
 - Good: Three factions want a say in what you ship.
 
@@ -55,7 +56,8 @@ then stop.
 - Bad: You sell to every market on Earth, "whether or not they asked"*.
 - Good: You sell to every market on Earth.
 
-**7. HELIOS's view, not a company's** (story, card). What HELIOS notices, wants or finds out.
+**7. HELIOS's view, not a company's** (story, card). What HELIOS notices, wants or finds out. The
+company may act in a sentence ("The company has given you…"*), as long as HELIOS is the one telling it.
 - Bad: Margins improve across the portfolio.
 - Good: You notice that the same three buyers always bid first.
 
@@ -65,8 +67,8 @@ decides. Name governments, admirals, scientists, buyers. Earth as a place or an 
 - Bad: "Earth starts to ask…"*, "It hails them anyway"*
 - Good: Admirals hail the ships anyway.
 
-**9. A pronoun has one obvious owner** (all). No "its" for Earth or an abstract noun, and none the
-reader could take for HELIOS.
+**9. A pronoun has one obvious owner** (all). Never "its" for Earth, possessives included: write
+"Earth's power grids"*. None for an abstract noun, and none the reader could take for HELIOS.
 - Bad: Earth studies "its AIs"*.
 - Good: Scientists study the AIs that run Earth's grids.
 
@@ -81,7 +83,8 @@ verb; no stack of soft verbs.
 
 **12. Story first, then the effect, apart** (card). One sentence for what happens in the fiction;
 the effect, if stated, in its own plain sentence, naming the right thing (a tech node opens a
-project, the project opens the Cortex).
+project, the project opens the Cortex). Descriptions only: a quest's story never states an effect,
+its reward line does (rule 17).
 - Bad: Scientists investigate AI minds, unlocking the Cortex.
 - Good: Scientists investigate AI minds. "The Artificial Cognition project unlocks the Cortex."*
 
@@ -97,7 +100,7 @@ typed where the engine can draw it. No building description by default.
 
 **15. Help, interface and card text is full sentences** (help, card). Someone does something. Never
 a fragment opening "What…", "How much…" or "The share of…". Say where a thing comes from or what it
-does, then why you want it. A button's or navigation tile's text starts with a verb.
+does, then why you want it when that isn't obvious (rule 18). A button's or navigation tile's text starts with a verb.
 - Bad: "What Earth's networks and buyers pay you"*
 - Good: "Earth's networks and buyers pay you in credits"*; a tile: "See where you stand…"*; an
   instruction's hover: "This line buys…"
@@ -151,6 +154,7 @@ framing stays in text shown once a career (the act scenes).
 - Bad, on a quest: For the first time, you see a scout.
 - Good: A scout crosses the Moon's shadow.
 
-*Rules 1-15 are the Voice list, 16-21 Matt's of Dec 26, 22-25 older rulings (game.md, *Prose
+*Rules 1-15 are the Voice list (1, 7, 9, 12 and 15 as Matt settled them against other rules, Dec 26;
+504), 16-21 Matt's of Dec 26, 22-25 older rulings (game.md, *Prose
 round-trip*; ui-adversaries.md; story-ui.md, *Story voice and page breaks* and *Act 1's faint
 transits*).*

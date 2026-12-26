@@ -47,21 +47,31 @@ view's sliders, Max and `fund ... max` read the same `projects::max_rate`). A ro
 rate at its current cost over those days, rounded up a step.
 So a run's stockpile can't be dumped into a project on its last day.
 
-**Drain** (each day, projects in file order). For each project with any rate set that is
-unlocked, for each resource it has a rate on (in id order):
+**Drain** (each day; 504, Matt). Every unlocked project with a rate set asks, for each resource it
+has a rate on, for the smaller of the rate and what it still owes. Each resource is shared on its own:
 
-`take = max(0, min(rate, cost − progress, stock))`
+- The stock covers all that is asked: each gets what it asked for.
+- It doesn't: **each gets the same percentage of what it asked for**, stock ÷ total asked, so
+  the stock is used up (but for a step or two, below). No project comes before another: the rates set the priorities, and neither
+  the order of funding nor of the content file matters. A player who wants one project first funds it alone.
+- *Rounding* (`projects::share`): each take rounds down. The steps of 10^-6 left over go first to a
+  line that would end one step short of paid (from the largest take if none are left), then one
+  each in order of project id, but to none that would leave one step short (such a step stays in
+  stock); never more than the stock.
 
-where `stock` is the resource on hand at that moment (a hair below zero counts as zero).
-The take is removed from stock (counted as the day's use, which [achievements.md](achievements.md)
-reads) and added to progress. A short resource is taken partially. A met cost (a *funded
+The stock is what is on hand after programs and buildings (a hair below zero counts as zero).
+A take is removed from it (counted as the day's use, which [achievements.md](achievements.md)
+reads) and added to progress. A met cost (a *funded
 line*, 409) takes nothing, and excess production skips it; its rate stays set (a `fund`
 line or Max on it still stores one), so when a repeatable project completes and its lines
 start over, they fill at the kept rates. A project that is locked keeps its rates but takes nothing. A take short of its
-want is kept until the next drain (`project_short`): the **actual rate** the Projects panel
-shows beside the set one, and the rate `days_to_done` ("Done in N days") counts.
+ask is kept until the next drain (`project_short`): the **actual rate** the Projects panel
+shows beside the set one, and the rate `days_to_done` ("Done in N days") counts. Its hover gives
+the percentage (`project_share`, one for each short resource): "You are short of Credits, so every
+project gets 50% of its rate."
 
-**Completion.** After its drain, a project whose progress meets every cost completes (an
+**Completion.** After the drain, every project whose progress meets every cost completes (which
+do is settled before the first completes, so one can't change another's day; an
 unlocked one with progress and no rate set is checked too: a new run forgets the rates, and a
 talent can drop a cost under what is paid): its
 completion count in its scope rises by one, its progress starts over at zero, its

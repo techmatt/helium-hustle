@@ -17,7 +17,7 @@ Split from [ui.md](ui.md) in 289. The rest of the UI rulings are there.
   in, with the math on hover; the target's own card shows its total with every upgrade in,
   each source on hover (Dream's relief counts the Gardens built).
 - **No duplicate effect sentences (Matt, Dec 20; 421).** Wording:
-  [text-rules.md](../text-rules.md), rules 12 and 13. *Default (421):* where part of a sentence is
+  [text-rules.md](../text-rules.md), rules 12 (descriptions only: Matt, Dec 26; 504) and 13. *Default (421):* where part of a sentence is
   unprinted, that part stays (an Axiom node keeps "The Axiom lasts until the timeline ends.").
 - **Building lines (2026-11-25; 289).** No building description by default: the stat and
   effect lines say it. *Since 289* prose stays only for flavor no line carries (the Mass
@@ -138,7 +138,8 @@ Split from [ui.md](ui.md) in 289. The rest of the UI rulings are there.
   keep the browser's tooltip, as do the gray news dot inside a tile and a Cortex node's
   sector stud; the Cortex keeps its own node card. Inside a card's target, such a
   tooltip wins: hovering it shows that, not the outer card.
-- **Interface text (Matt, 2026-12-08; 302).** Wording: [text-rules.md](../text-rules.md), rule 15.
+- **Interface text (Matt, 2026-12-08; 302).** Wording: [text-rules.md](../text-rules.md), rule 15:
+  why the player wants a thing is said only when it isn't obvious (Matt, Dec 26; 504).
   *Since 421 (Matt, Dec 20; 422's survey)* quest `reward` lines are sentences too ("You
   get the Launch Pads command."; the placeholder rewards "Victory." and "None until Act 3 is
   designed." were not in its list). Staying terse: the Menu's keyboard-shortcut lines (verb first), the

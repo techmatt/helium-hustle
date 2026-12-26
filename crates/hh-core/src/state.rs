@@ -434,6 +434,10 @@ pub struct Run {
     /// cover (project -> resource -> take): the actual rate the Projects view
     /// and `days_to_done` show. A resource met in full has no entry.
     pub project_short: BTreeMap<String, BTreeMap<String, Fx>>,
+    /// (504) The share of what projects asked for that the last drain paid of each resource
+    /// it ran short of (resource -> share, under 1; the same for every project).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub project_share: BTreeMap<String, Fx>,
     /// (299) The last day's excess production each project took (project -> resource ->
     /// take; `projects::fund_excess`): the card's "from excess" line and part of its rate.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]

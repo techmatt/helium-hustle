@@ -44,6 +44,9 @@ pub struct ProjectView {
     /// What each set rate actually gets: the last day's take where the stock
     /// fell short of it, else the set rate (keys as `rates`).
     pub actual_rates: Shown<BTreeMap<String, Fx>>,
+    /// (504) For each set rate the last day's stock fell short of: the percentage of what it
+    /// asked for that every project got ([`short_percent`]).
+    pub short_percents: Shown<BTreeMap<String, Fx>>,
     /// (299) What excess production gave it of each resource on the last day (only those it
     /// gave something of).
     pub excess_rates: Shown<BTreeMap<String, Fx>>,
@@ -67,6 +70,15 @@ pub struct ProjectView {
     /// What it gives, as effect lines (289, `effects::project`): the card's and, since 471,
     /// the completion popup's.
     pub effects: Shown<Vec<super::effects::EffectGroup>>,
+}
+
+/// The share of what projects asked for that `resource`'s short stock paid at the last drain
+/// (`Run.project_share`), as a percentage to the nearest tenth, at most 99.9 (a short day never
+/// reads 100).
+fn short_percent(g: &GameState, resource: &str) -> Option<Fx> {
+    let share = g.run.project_share.get(resource)?;
+    let tenth = Fx::ONE.mul_ratio(1, 10);
+    Some(share.mul_int(100).round_to(tenth).min(Fx::from_int(100) - tenth))
 }
 
 /// `skip`: the sim players' view (`view::Shown`), without the texts no sim player reads
@@ -97,6 +109,10 @@ pub(super) fn projects(r: &Rules, g: &GameState, skip: bool) -> Vec<ProjectView>
                     .get(&p.id)
                     .map(|m| m.keys().map(|res| (res.clone(), projects::actual_rate(g, p, res))).collect())
                     .unwrap_or_default()
+            }),
+            short_percents: Shown::new(skip, "short_percents", || {
+                let short = g.run.project_short.get(&p.id).into_iter().flat_map(|m| m.keys());
+                short.filter_map(|res| Some((res.clone(), short_percent(g, res)?))).collect()
             }),
             excess_rates: Shown::new(skip, "excess_rates", || {
                 g.run.project_excess.get(&p.id).cloned().unwrap_or_default()

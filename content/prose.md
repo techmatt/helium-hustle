@@ -3130,9 +3130,9 @@ You build these warships on the Moon. Each one you finish joins Earth's fleet, a
 
 Send excess production to projects
 
-### `panels:projects.excess_hint.text` ca62b354
+### `panels:projects.excess_hint.text` c62e472e
 
-What a day would lose to a full store goes to open projects that need it: funded ones first, then the rest from the top. A project still takes no more a day than its limit, and no stock drops below its cap. Credits and science have no cap, so they come only from the rates you set.
+Production that a full store would lose goes to open projects that need it. When there is too little for all of them, each gets the same percentage of what it can still take. A project still takes no more a day than its limit, and no stock drops below its cap. Credits and science have no cap, so they come only from the rates you set.
 
 ### `panels:ideologies.intro.text` 22c145f2
 
@@ -5322,9 +5322,9 @@ Not every cost is funded
 
 Excess production that would have been lost at the cap, added on the last day
 
-### `panels:projects.stock_covered.text` fbd01987
+### `panels:projects.stock_short.text` 917f89b9
 
-The stock covered only {actual} of the {rate} a day set
+You are short of {resource}, so every project gets {percent}% of its rate.
 
 ### `panels:research.short.text` 83301616
 

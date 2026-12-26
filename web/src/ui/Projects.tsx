@@ -257,7 +257,7 @@ export function Project({ v, p, fresh, readOnly = false, noRanks = false }: { v:
                   ✓ Funded
                 </span>
               ) : short ? (
-                <span class="proj-rate" data-short {...tip(panelText('projects.stock_covered', { actual: num(actual), rate: num(rate) }))}>
+                <span class="proj-rate" data-short {...(p.short_percents[res] !== undefined ? tip(panelText('projects.stock_short', { resource: name(v, res), percent: num(p.short_percents[res]) })) : {})}>
                   <span class="neg">{num(actual)}</span> / {num(rate)} per day
                 </span>
               ) : (

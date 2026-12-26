@@ -94,7 +94,7 @@ fn a_ship_of_your_own_after_an_aegis_sends_the_strongest_other_open_class() {
 fn excess_production_at_a_cap_funds_an_open_project_and_the_stock_stays_at_its_cap() {
     let r = rules();
     let mut g = armada(&r);
-    // Lunar Cartography (Global, so above the Ships group) would take it first (462).
+    // Lunar Cartography costs propellant too (462): done, so the ships share it alone.
     projects::mark_completed(&mut g, "lunar_cartography");
     let picket = content().project("ship_picket").unwrap();
     let cap = economy::cap(&r, &g, "propellant").unwrap();
@@ -106,47 +106,48 @@ fn excess_production_at_a_cap_funds_an_open_project_and_the_stock_stays_at_its_c
     };
     let paid =
         |g: &GameState| projects::progress(g, picket).and_then(|m| m.get("propellant")).copied().unwrap_or(Fx::ZERO);
-    day(&mut g, "5");
-    assert_eq!(g.amount("propellant"), cap, "the stock stays at its cap");
-    assert_eq!(g.run.project_excess.keys().collect::<Vec<_>>(), ["ship_picket"], "the first open project needing it");
-    assert_eq!(paid(&g), f("5"), "the bar fills with what the cap would cut");
-    assert_eq!(projects::excess_rate(&g, picket, "propellant"), f("5"));
-    let v = r.view(&g);
-    let pv = v.projects.iter().find(|p| p.id == "ship_picket").unwrap();
-    assert_eq!(pv.excess_rates.get("propellant").copied(), Some(f("5")), "the card shows it");
-    // The daily limit covers the set rate and the excess together: a rate 2 under it leaves
-    // room for 2.
-    let most = projects::max_rate(&r, &g, picket, "propellant");
-    let rate = most - f("2");
-    r.apply(&mut g, &Action::SetProjectRate { project: "ship_picket".into(), resource: "propellant".into(), rate })
-        .unwrap();
     let cutter = content().project("ship_cutter").unwrap();
     let cutter_paid =
         |g: &GameState| projects::progress(g, cutter).and_then(|m| m.get("propellant")).copied().unwrap_or(Fx::ZERO);
     day(&mut g, "5");
-    assert_eq!(paid(&g), f("7"));
-    assert_eq!(cutter_paid(&g), f("3"), "the rest goes on down the list");
+    assert_eq!(g.amount("propellant"), cap, "the stock stays at its cap");
+    // 504: the two open ships may each take as much, so they share it evenly.
+    assert_eq!(g.run.project_excess.keys().collect::<Vec<_>>(), ["ship_cutter", "ship_picket"]);
+    assert_eq!((paid(&g), cutter_paid(&g)), (f("2.5"), f("2.5")), "the bars fill with what the cap would cut");
+    assert_eq!(projects::excess_rate(&g, picket, "propellant"), f("2.5"));
+    let v = r.view(&g);
+    let pv = v.projects.iter().find(|p| p.id == "ship_picket").unwrap();
+    assert_eq!(pv.excess_rates.get("propellant").copied(), Some(f("2.5")), "the card shows it");
+    // The daily limit covers the set rate and the excess together: a rate 2 under it leaves
+    // room for 2, beside the Cutter's whole limit.
+    let most = projects::max_rate(&r, &g, picket, "propellant");
+    let fund = |g: &mut GameState, project: &str, resource: &str, rate: Fx| {
+        r.apply(g, &Action::SetProjectRate { project: project.into(), resource: resource.into(), rate }).unwrap();
+    };
+    fund(&mut g, "ship_picket", "propellant", most - f("2"));
+    let half = (most + f("2")).mul_ratio(1, 2);
+    day(&mut g, &half.to_string());
+    assert!((paid(&g) - f("3.5")).max(f("3.5") - paid(&g)) <= Fx::EPSILON, "half of the 2 it may take");
+    assert_eq!(paid(&g) + cutter_paid(&g), f("5") + half, "and half of the Cutter's most");
     assert_eq!(g.amount("propellant"), cap);
-    // Funded projects first: the Picket (funded, on credits only) before the Cutter, though
-    // the Cutter is open too.
-    r.apply(
-        &mut g,
-        &Action::SetProjectRate { project: "ship_picket".into(), resource: "propellant".into(), rate: Fx::ZERO },
-    )
-    .unwrap();
-    r.apply(
-        &mut g,
-        &Action::SetProjectRate { project: "ship_cutter".into(), resource: "credits".into(), rate: f("1") },
-    )
-    .unwrap();
-    day(&mut g, "15.333333");
-    assert_eq!(cutter_paid(&g), f("3") + most, "the funded Cutter first, up to its most a day");
-    assert_eq!(paid(&g), f("9"), "then the Picket from the top: what is left");
+    // Enough for both: each its whole room, and the clamp cuts the rest.
+    day(&mut g, "100");
+    assert_eq!(projects::excess_rate(&g, picket, "propellant"), f("2"));
+    assert_eq!(projects::excess_rate(&g, cutter, "propellant"), most);
+    // A project with a rate set doesn't come before one without: the funded Cutter (on credits
+    // only) and the Picket share as before.
+    fund(&mut g, "ship_picket", "propellant", Fx::ZERO);
+    fund(&mut g, "ship_cutter", "credits", f("1"));
+    day(&mut g, "6");
+    assert_eq!(projects::excess_rate(&g, picket, "propellant"), f("3"));
+    assert_eq!(projects::excess_rate(&g, cutter, "propellant"), f("3"));
+    let before = paid(&g);
+    g.run.today.overflow.clear();
     // Off: the cap cuts it, as before.
     r.apply(&mut g, &Action::SetExcessFunding { on: false }).unwrap();
     assert!(!r.view(&g).excess_to_projects);
     day(&mut g, "5");
-    assert_eq!(paid(&g), f("9"));
+    assert_eq!(paid(&g), before);
     assert_eq!(g.run.today.overflow.get("propellant").copied(), Some(f("5")));
 }
 

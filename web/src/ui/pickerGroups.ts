@@ -24,8 +24,7 @@ export function researchSections(v: View): string[] {
   return [...new Set(v.research.map((r) => r.category))];
 }
 
-/** The Projects panel's groups in the engine's order (299, `projects::shown_order`, which
- * excess funding follows): Global, Ships (the player-built warships), Forever. Timelines go
+/** The Projects panel's groups in order (299): Global, Ships (the player-built warships), Forever. Timelines go
  * unnamed until the swarm's reveal (1.11 starts the calendar). */
 export function projectGroups(v: View): [string, (p: ProjectView) => boolean, string][] {
   const revealed = v.saga.timeline !== null;

@@ -468,65 +468,112 @@ pub fn set_rate(r: &Rules, g: &mut GameState, id: &str, resource: &str, rate: Fx
     Ok(())
 }
 
-/// Each day (after programs): every funded, unlocked project takes up to its
-/// rate of each resource it still needs (as much as is in stock); one whose
-/// every cost is met completes. (425) So does an unlocked one with progress and no rate
-/// set: a new run (rates are the run's) or a cost that fell under what is paid (a talent's
-/// contribution factor) can leave every line paid with nothing to drain.
+/// One project's claim on a resource: what it asks for today, and all it still owes.
+struct Ask {
+    project: &'static Project,
+    ask: Fx,
+    owed: Fx,
+}
+
+/// (504, Matt) What each of `asks` gets of `stock`: all it asked for when the stock covers
+/// them all, else the same share of what it asked for, so no project comes before another.
+/// Shares round down; the steps that leaves go first to lines otherwise one step short of
+/// paid (from the largest take once they run out), then one each in the order given, which
+/// callers make the projects' ids. Never over `stock`, and under it only by steps that would
+/// leave a line one short.
+fn share(asks: &[Ask], stock: Fx) -> Vec<Fx> {
+    let stock = stock.max(Fx::ZERO);
+    let total = asks.iter().fold(Fx::ZERO, |s, a| s.saturating_add(a.ask));
+    if total <= stock {
+        return asks.iter().map(|a| a.ask).collect();
+    }
+    let mut out: Vec<Fx> = asks.iter().map(|a| a.ask.mul_ratio(stock.steps(), total.steps())).collect();
+    let mut left = out.iter().fold(stock, |s, x| s - *x);
+    for i in 0..asks.len() {
+        if asks[i].owed - out[i] != Fx::EPSILON {
+            continue;
+        }
+        if left > Fx::ZERO {
+            left -= Fx::EPSILON;
+        } else {
+            let spare = |j: &usize| out[*j] > Fx::ZERO && asks[*j].owed - out[*j] > Fx::EPSILON;
+            let Some(j) = (0..asks.len()).filter(spare).max_by_key(|j| out[*j]) else { break };
+            out[j] -= Fx::EPSILON;
+        }
+        out[i] += Fx::EPSILON;
+    }
+    let two = Fx::EPSILON + Fx::EPSILON;
+    for (a, x) in asks.iter().zip(&mut out) {
+        if left > Fx::ZERO && *x < a.ask && a.owed - *x > two {
+            *x += Fx::EPSILON;
+            left -= Fx::EPSILON;
+        }
+    }
+    out
+}
+
+/// Every project by id: the order the day's funding goes through them in, so where a row
+/// stands in the content file changes nothing (504).
+pub(crate) fn by_id() -> &'static [&'static Project] {
+    static SORTED: std::sync::OnceLock<Vec<&'static Project>> = std::sync::OnceLock::new();
+    SORTED.get_or_init(|| {
+        let mut all: Vec<&'static Project> = content().projects.iter().collect();
+        all.sort_by(|a, b| a.id.cmp(&b.id));
+        all
+    })
+}
+
+/// Each day (after programs): every funded, unlocked project asks for its rate of each
+/// resource, at most what it still owes; a stock that can't cover all it is asked for is
+/// shared ([`share`]). Then each whose every cost is met completes. (425) So does an unlocked
+/// one with progress and no rate set: a new run (rates are the run's) or a cost that fell
+/// under what is paid (a talent's contribution factor) can leave every line paid with nothing
+/// to drain. What is open and owed is read before anything is taken, and what is paid up
+/// before anything completes (504).
 pub fn drain(r: &Rules, g: &mut GameState) {
     g.run.project_short.clear();
-    for p in &content().projects {
-        let Some(rates) = g.run.project_rates.get(&p.id).cloned() else {
-            if progress(g, p).is_some_and(|m| !m.is_empty()) && unlocked(r, g, p) {
-                finish_if_paid(r, g, p);
+    g.run.project_share.clear();
+    let begun = |p: &Project| g.run.project_rates.contains_key(&p.id) || progress(g, p).is_some_and(|m| !m.is_empty());
+    let open: Vec<&'static Project> = by_id().iter().copied().filter(|p| begun(p) && unlocked(r, g, p)).collect();
+    let mut asks: BTreeMap<String, Vec<Ask>> = BTreeMap::new();
+    for &project in &open {
+        for (res, &rate) in g.run.project_rates.get(&project.id).into_iter().flatten() {
+            let owed = cost(r, g, project, res) - paid(g, project, res);
+            let ask = rate.min(owed);
+            if ask > Fx::ZERO {
+                asks.entry(res.clone()).or_default().push(Ask { project, ask, owed });
             }
-            continue;
-        };
-        if !unlocked(r, g, p) {
-            continue;
         }
-        for (res, rate) in rates {
-            let need = cost(r, g, p, &res) - paid(g, p, &res);
-            let want = rate.min(need).max(Fx::ZERO);
-            let take = want.min(g.amount(&res)).max(Fx::ZERO);
-            if take < want {
-                // Funding the stock couldn't cover counts as unmet demand (the day's rate).
-                let u = g.run.today.unmet.entry(res.clone()).or_insert(Fx::ZERO);
-                *u = u.saturating_add(want - take);
-                g.run.project_short.entry(p.id.clone()).or_default().insert(res.clone(), take);
-            }
-            if take == Fx::ZERO {
-                continue;
-            }
-            pay_in(g, p, &res, take);
-        }
-        finish_if_paid(r, g, p);
     }
+    for (res, asks) in asks {
+        let stock = g.amount(&res).max(Fx::ZERO);
+        let total = asks.iter().fold(Fx::ZERO, |s, a| s.saturating_add(a.ask));
+        if stock < total {
+            // Funding the stock couldn't cover counts as unmet demand (the day's rate).
+            let u = g.run.today.unmet.entry(res.clone()).or_insert(Fx::ZERO);
+            *u = u.saturating_add(total - stock);
+            g.run.project_share.insert(res.clone(), stock / total);
+        }
+        for (a, take) in asks.iter().zip(share(&asks, stock)) {
+            if take < a.ask {
+                g.run.project_short.entry(a.project.id.clone()).or_default().insert(res.clone(), take);
+            }
+            if take > Fx::ZERO {
+                pay_in(g, a.project, &res, take);
+            }
+        }
+    }
+    finish_paid(r, g, &open);
 }
 
-/// A project whose progress meets every cost completes.
-fn finish_if_paid(r: &Rules, g: &mut GameState, p: &Project) {
-    if p.costs.keys().all(|res| funded(r, g, p, res)) {
+/// Each of `projects` whose progress meets every cost completes: which do is read before the
+/// first one completes, so none changes another's.
+fn finish_paid(r: &Rules, g: &mut GameState, projects: &[&'static Project]) {
+    let done: Vec<&'static Project> =
+        projects.iter().copied().filter(|p| p.costs.keys().all(|res| funded(r, g, p, res))).collect();
+    for p in done {
         complete(g, p);
     }
-}
-
-/// The order excess production goes to projects (299): those with any rate set first, then
-/// the rest, each part top to bottom as the Projects screen shows them ([`shown_order`]).
-fn excess_order(g: &GameState) -> Vec<&'static Project> {
-    let funded = |p: &Project| g.run.project_rates.contains_key(&p.id);
-    let all = shown_order();
-    all.iter().filter(|p| funded(p)).chain(all.iter().filter(|p| !funded(p))).copied().collect()
-}
-
-/// Every project in the Projects screen's order (299): the timeline (Global) group, the
-/// Ships group, then Forever, each in content order.
-pub fn shown_order() -> Vec<&'static Project> {
-    let c = content();
-    let global = c.projects.iter().filter(|p| p.scope == Scope::Timeline && !p.is_ship());
-    let ships = c.projects.iter().filter(|p| p.is_ship());
-    let forever = c.projects.iter().filter(|p| p.scope == Scope::Forever && !p.is_ship());
-    global.chain(ships).chain(forever).collect()
 }
 
 /// `take` of `res` paid into `p`: consumed under `projects` and added to its progress.
@@ -536,50 +583,49 @@ fn pay_in(g: &mut GameState, p: &Project, res: &str, take: Fx) {
     *book.progress.entry(p.id.clone()).or_default().entry(res.to_string()).or_insert(Fx::ZERO) += take;
 }
 
-/// Today's excess of `res` not yet taken by an earlier project ([`fund_excess`]).
-fn left(over: &BTreeMap<String, Fx>, taken: &BTreeMap<String, Fx>, res: &str) -> Fx {
-    over.get(res).copied().unwrap_or(Fx::ZERO) - taken.get(res).copied().unwrap_or(Fx::ZERO)
-}
-
 /// (299) At the day's clamp, with "Send excess production to projects" on: what the clamp
 /// would cut of each resource (`over`: the stock past `keep`, `economy::kept` read before
-/// any take) goes to open projects that still owe it, in [`excess_order`], each up to its
-/// most a day less what its set rate took today (the actual rate). Never below `keep`, so
-/// never below the cap; credits and science have no cap and get none. A project paid in
-/// full completes here. Returns what was taken of each resource.
+/// any take) goes to every open project that still owes it, funded or not, each asking for
+/// what it may still take today: its most a day less what its set rate took (the actual
+/// rate), at most what it owes. Too little for all is shared as the drain shares a short
+/// stock ([`share`]; 504: it went to funded projects first, then down the screen). Never below
+/// `keep`, so never below the cap; credits and science have no cap and get none. A project
+/// paid in full completes here. Returns what was taken of each resource.
 pub fn fund_excess(r: &Rules, g: &mut GameState, over: &BTreeMap<String, Fx>) -> BTreeMap<String, Fx> {
     g.run.project_excess.clear();
     let mut taken: BTreeMap<String, Fx> = BTreeMap::new();
     if g.career.excess_off || over.values().all(|v| *v <= Fx::ZERO) {
         return taken;
     }
-    for p in excess_order(g) {
-        // A project none of today's excess is left for takes nothing: its unlock (a
-        // condition, the dear part) is read only for one that might (305).
-        if !p.costs.keys().any(|res| left(over, &taken, res) > Fx::ZERO) || !unlocked(r, g, p) {
-            continue;
-        }
-        let mut got = false;
-        for res in p.costs.keys() {
-            let left = left(over, &taken, res);
-            if left <= Fx::ZERO {
-                continue;
+    let excess = |res: &str| over.get(res).copied().unwrap_or(Fx::ZERO);
+    // A project that costs none of today's excess is passed over before its unlock (a
+    // condition, the dear part) is read (305).
+    let open: Vec<&'static Project> = by_id()
+        .iter()
+        .copied()
+        .filter(|p| p.costs.keys().any(|res| excess(res) > Fx::ZERO) && unlocked(r, g, p))
+        .collect();
+    let mut asks: BTreeMap<&'static str, Vec<Ask>> = BTreeMap::new();
+    for &project in &open {
+        for res in project.costs.keys().filter(|res| excess(res) > Fx::ZERO) {
+            let owed = cost(r, g, project, res) - paid(g, project, res);
+            let ask = owed.min(max_rate(r, g, project, res) - actual_rate(g, project, res));
+            if ask > Fx::ZERO {
+                asks.entry(res).or_default().push(Ask { project, ask, owed });
             }
-            let need = cost(r, g, p, res) - paid(g, p, res);
-            let room = max_rate(r, g, p, res) - actual_rate(g, p, res);
-            let take = left.min(need).min(room);
-            if take <= Fx::ZERO {
-                continue;
-            }
-            pay_in(g, p, res, take);
-            g.run.project_excess.entry(p.id.clone()).or_default().insert(res.clone(), take);
-            *taken.entry(res.clone()).or_insert(Fx::ZERO) += take;
-            got = true;
-        }
-        if got {
-            finish_if_paid(r, g, p);
         }
     }
+    for (res, asks) in asks {
+        for (a, take) in asks.iter().zip(share(&asks, excess(res))) {
+            if take > Fx::ZERO {
+                pay_in(g, a.project, res, take);
+                g.run.project_excess.entry(a.project.id.clone()).or_default().insert(res.to_string(), take);
+                *taken.entry(res.to_string()).or_insert(Fx::ZERO) += take;
+            }
+        }
+    }
+    let fed: Vec<&'static Project> = open.into_iter().filter(|p| g.run.project_excess.contains_key(&p.id)).collect();
+    finish_paid(r, g, &fed);
     taken
 }
 

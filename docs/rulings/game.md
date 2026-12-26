@@ -57,7 +57,8 @@ Act 2's calendar, falls and timelines theirs ([act2.md](act2.md)); the adversari
   completion.
 - **Name who acts on Earth (Matt, Dec 8; 299), State only conditions that can vary (Matt, Dec 11),
   Terse card text (Matt, Dec 13; 353; Dec 22; 448).** Wording: [text-rules.md](../text-rules.md),
-  rules 8, 20, 19 and 13. Helper text (a group note) is for special behavior only, never what every
+  rules 8, 20, 19 and 13; never "its" for Earth, possessives too (rule 9; Matt, Dec 26; 504, ending
+  299's exception for possessives). Helper text (a group note) is for special behavior only, never what every
   member does (rule 18).
 - **Story modals (2026-11-23).** Each chain quest's transition pauses the game with two
   modals (Matt, 2026-11-28, 139): the finished quest's completion (its payoff, its reward

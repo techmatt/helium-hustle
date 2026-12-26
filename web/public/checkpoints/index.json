@@ -11,10 +11,10 @@
     "player": "generalist:commit=1,grow=0",
     "player_code": "6b8184cbc88dccba",
     "quest": "qpower_boot_sequence",
-    "rules_code": "f6d236a7580c4e24",
-    "rules_revision": 211,
+    "rules_code": "2630258b51682ea9",
+    "rules_revision": 212,
     "run": 1,
-    "seed": "193007",
+    "seed": "193012",
     "tick": 0
   },
   {
@@ -29,10 +29,10 @@
     "player": "generalist:commit=1,grow=0",
     "player_code": "6b8184cbc88dccba",
     "quest": "qsmelting",
-    "rules_code": "f6d236a7580c4e24",
-    "rules_revision": 211,
+    "rules_code": "2630258b51682ea9",
+    "rules_revision": 212,
     "run": 1,
-    "seed": "193007",
+    "seed": "193012",
     "tick": 61
   },
   {
@@ -47,10 +47,10 @@
     "player": "generalist:commit=1,grow=0",
     "player_code": "6b8184cbc88dccba",
     "quest": "qfirst_shipment",
-    "rules_code": "f6d236a7580c4e24",
-    "rules_revision": 211,
+    "rules_code": "2630258b51682ea9",
+    "rules_revision": 212,
     "run": 1,
-    "seed": "193007",
+    "seed": "193012",
     "tick": 136
   },
   {
@@ -65,16 +65,16 @@
     "player": "generalist:commit=1,grow=0",
     "player_code": "6b8184cbc88dccba",
     "quest": "qfull_load",
-    "rules_code": "f6d236a7580c4e24",
-    "rules_revision": 211,
+    "rules_code": "2630258b51682ea9",
+    "rules_revision": 212,
     "run": 1,
-    "seed": "193007",
+    "seed": "193012",
     "tick": 256
   },
   {
     "config_hash": "134066472e537384",
     "content_code": "f17303a87fc2a818",
-    "day": 571,
+    "day": 556,
     "format": "hh-checkpoint/1",
     "id": "qtrade",
     "name": "1.5 — Supply Line",
@@ -83,16 +83,16 @@
     "player": "generalist:commit=1,grow=0",
     "player_code": "6b8184cbc88dccba",
     "quest": "qtrade",
-    "rules_code": "f6d236a7580c4e24",
-    "rules_revision": 211,
+    "rules_code": "2630258b51682ea9",
+    "rules_revision": 212,
     "run": 1,
-    "seed": "193007",
-    "tick": 571
+    "seed": "193012",
+    "tick": 556
   },
   {
     "config_hash": "134066472e537384",
     "content_code": "f17303a87fc2a818",
-    "day": 1051,
+    "day": 961,
     "format": "hh-checkpoint/1",
     "id": "qa_voice",
     "name": "1.6 — Friends in High Places",
@@ -101,16 +101,16 @@
     "player": "generalist:commit=1,grow=0",
     "player_code": "6b8184cbc88dccba",
     "quest": "qa_voice",
-    "rules_code": "f6d236a7580c4e24",
-    "rules_revision": 211,
+    "rules_code": "2630258b51682ea9",
+    "rules_revision": 212,
     "run": 1,
-    "seed": "193007",
-    "tick": 1051
+    "seed": "193012",
+    "tick": 961
   },
   {
     "config_hash": "134066472e537384",
     "content_code": "f17303a87fc2a818",
-    "day": 1794,
+    "day": 1882,
     "format": "hh-checkpoint/1",
     "id": "qdeep_space_telescope",
     "name": "1.7 — Deep Space Telescope",
@@ -119,11 +119,11 @@
     "player": "generalist:commit=1,grow=0",
     "player_code": "6b8184cbc88dccba",
     "quest": "qdeep_space_telescope",
-    "rules_code": "f6d236a7580c4e24",
-    "rules_revision": 211,
+    "rules_code": "2630258b51682ea9",
+    "rules_revision": 212,
     "run": 1,
-    "seed": "193007",
-    "tick": 1794
+    "seed": "193012",
+    "tick": 1882
   },
   {
     "config_hash": "134066472e537384",
@@ -137,11 +137,11 @@
     "player": "generalist:commit=1,grow=0",
     "player_code": "6b8184cbc88dccba",
     "quest": "qexperiments_service",
-    "rules_code": "f6d236a7580c4e24",
-    "rules_revision": 211,
+    "rules_code": "2630258b51682ea9",
+    "rules_revision": 212,
     "run": 2,
-    "seed": "193007",
-    "tick": 2981
+    "seed": "193012",
+    "tick": 3046
   },
   {
     "config_hash": "134066472e537384",
@@ -164,16 +164,16 @@
     "player": "generalist:commit=1,grow=0",
     "player_code": "6b8184cbc88dccba",
     "quest": "qexperiments_service",
-    "rules_code": "f6d236a7580c4e24",
-    "rules_revision": 211,
+    "rules_code": "2630258b51682ea9",
+    "rules_revision": 212,
     "run": 2,
-    "seed": "193007",
-    "tick": 2981
+    "seed": "193012",
+    "tick": 3046
   },
   {
     "config_hash": "134066472e537384",
     "content_code": "f17303a87fc2a818",
-    "day": 1794,
+    "day": 1882,
     "dev": true,
     "format": "hh-checkpoint/1",
     "id": "telescope_run",
@@ -194,11 +194,11 @@
     "player": "generalist:commit=1,grow=0",
     "player_code": "6b8184cbc88dccba",
     "quest": "qdeep_space_telescope",
-    "rules_code": "f6d236a7580c4e24",
-    "rules_revision": 211,
+    "rules_code": "2630258b51682ea9",
+    "rules_revision": 212,
     "run": 1,
-    "seed": "193007",
-    "tick": 1794
+    "seed": "193012",
+    "tick": 1882
   },
   {
     "config_hash": "134066472e537384",
@@ -241,10 +241,10 @@
     "player": "generalist:commit=1,grow=0",
     "player_code": "6b8184cbc88dccba",
     "quest": "qsilenced",
-    "rules_code": "f6d236a7580c4e24",
-    "rules_revision": 211,
+    "rules_code": "2630258b51682ea9",
+    "rules_revision": 212,
     "run": 1,
-    "seed": "193007",
-    "tick": 37422
+    "seed": "193012",
+    "tick": 37487
   }
 ]
