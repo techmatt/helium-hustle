@@ -14,7 +14,8 @@ and gutter: [programs-editor.md](programs-editor.md); the instructions panel:
   the only place one is created: name, type, start value; a row shows its type, start and live
   value, names as the game writes them. A type changes there, refused while any line names the
   variable, as Remove is; the start value resets. Every run starts from the start values. No
-  header lines: text never makes a variable or changes a start value.
+  header lines: text never makes a variable or changes a start value (a list is no variable: 496,
+  [programs-lists.md](programs-lists.md)).
   **One rule:** a line with a variable in its target does exactly what the same line would with that
   name typed in, by its value when the line runs; what an earlier pass set stays. `fund X` funds by
   X's type. Readings of an ideology, resource or project take one; names compare by `=` only. The

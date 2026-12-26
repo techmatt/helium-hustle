@@ -36,7 +36,7 @@ field (typed in capitals), a type dropdown (Number at first) and the start value
 dropdown as in a row, with **Add**. This is the only place a variable is made. The engine refuses a
 name it can't take, and the notice line says why. The panel holds no rules.
 
-After an add or a type change the page reads every program's red lines again
+After an add, a removal (496: a list of that name reads again) or a type change the page reads every program's red lines again
 (`TextEditor.tsx`, `rereadPrograms`): a line that waited for the variable becomes an instruction at
 once, in an open Text draft too, its text and any edits not applied yet left as they were. For a variable a load brings, the engine does it
 ([../rules/programs-variables.md](../rules/programs-variables.md), *Saved programs*).
@@ -50,6 +50,6 @@ once, in an open Text draft too, its text and any edits not applied yet left as 
   take a number variable's name ([programs.md](programs.md), *Mode and conditions*). A variable that holds
   a name compares with one from a dropdown (its type's names, then the other variables of its
   type), by `=`; a resource variable by its stock too (the comparison list's `= name` switches). Any other
-  line that names a variable, an `X = value` line included, shows read-only as its text (the
+  line that names a variable, an `X = value` line included, and (496) a list's line, shows read-only as its text (the
   view's per-line `texts`) with "(edit in Text)", and why it failed after it. It can still be dragged, indented or
   removed like any row.

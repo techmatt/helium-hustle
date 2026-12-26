@@ -68,7 +68,7 @@ pub(super) fn name_of(id: &str) -> String {
 }
 
 /// A number as written: no trailing zeros ("20", "0.5", "-3").
-pub(super) fn number(v: Fx) -> String {
+pub(crate) fn number(v: Fx) -> String {
     let s = v.to_string();
     let s = s.trim_end_matches('0').trim_end_matches('.');
     if s.is_empty() || s == "-" {
@@ -131,12 +131,25 @@ fn clause_text(c: &Clause) -> String {
     format!("{}{m} {} {v}{pct}", reading_text(&c.reading), c.cmp.symbol())
 }
 
+/// A reading on its own, a fill with its `%`.
+pub(crate) fn given_text(r: &Reading) -> String {
+    let pct = if matches!(r, Reading::Percent { .. }) { "%" } else { "" };
+    format!("{}{pct}", reading_text(r))
+}
+
+/// (496) What stands in a lookup's brackets.
+fn key_text(key: &ListKey) -> String {
+    match key {
+        ListKey::Number(v) => number(*v),
+        ListKey::Reading(r) => given_text(r),
+    }
+}
+
 /// (328) An `X = value` line's right side.
 fn set_text(var: &str, value: &SetValue) -> String {
     match value {
         SetValue::Number(v) => number(*v),
-        SetValue::Reading(r @ Reading::Percent { .. }) => format!("{}%", reading_text(r)),
-        SetValue::Reading(r) => reading_text(r),
+        SetValue::Reading(r) => given_text(r),
         SetValue::Add(v) => format!("{var} + {}", number(*v)),
         SetValue::Sub(v) => format!("{var} - {}", number(*v)),
         SetValue::Name(id) => name_of(id),
@@ -229,6 +242,14 @@ pub fn op_text(op: &Op) -> String {
             }
         }
         Op::Set { var, value } => format!("{var} = {}", set_text(var, value)),
+        Op::List { name, entries } => {
+            let one = |v: &VarValue| match v {
+                VarValue::Number(n) => number(*n),
+                VarValue::Named(n) => name_of(n.id()),
+            };
+            format!("{name} = [{}]", entries.iter().map(one).collect::<Vec<_>>().join(", "))
+        }
+        Op::Lookup { var, list, key } => format!("{var} = {list}[{}]", key_text(key)),
         Op::Note { text } => {
             if text.is_empty() {
                 "#".to_string()

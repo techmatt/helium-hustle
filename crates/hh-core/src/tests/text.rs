@@ -465,8 +465,10 @@ fn the_instruction_panel_lists_what_is_revealed_and_each_line_reads() {
     let names: Vec<_> = groups.iter().map(|x| x.name).collect();
     assert_eq!(names.first(), Some(&"Commands"));
     assert_eq!(names.last(), Some(&"Control flow"));
-    // Every entry and every filled choice reads back as a line, none red at the top level.
-    for item in groups.iter().flat_map(|x| &x.items) {
+    // Every entry and every filled choice reads back as a line, none red at the top level (496: but
+    // a list's lookup, grayed while the program has no list to read).
+    let forms = |i: &&crate::program_text::Instruction| i.card.as_deref() != Some("help:lookup") || !i.unavailable;
+    for item in groups.iter().flat_map(|x| &x.items).filter(forms) {
         for text in std::iter::once(&item.text).chain(item.choices.iter().map(|c| &c.text)) {
             let p = parse(&r, &g, text);
             assert_ne!(p.lines[0].status, "red", "{text}: {:?}", p.lines[0]);
@@ -580,6 +582,10 @@ fn the_instruction_panel_lists_only_the_short_forms() {
             for old in ["launch full", "load launch", "game speed", "spare", "pads all"] {
                 assert!(!text.contains(old), "{text}");
             }
+        }
+        // 496: a list's lookup is grayed while the program has no list to read.
+        if item.card.as_deref() == Some("help:lookup") && item.unavailable {
+            continue;
         }
         for text in std::iter::once(&item.text).chain(item.choices.iter().map(|c| &c.text)) {
             assert_ne!(parse(&r, &g, text).lines[0].status, "red", "{text}");

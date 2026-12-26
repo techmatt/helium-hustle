@@ -15,7 +15,9 @@ use crate::content::{content, AXES};
 use crate::fx::Fx;
 use crate::modules::{economy, ideology, projects};
 use crate::rules::Rules;
-use crate::state::{Clause, Cmp, Entry, GameState, Op, Reading, Saved, SetValue, Slot, VarType, VarValue, Verb, FUND};
+use crate::state::{
+    Clause, Cmp, Entry, GameState, ListKey, Op, Reading, Saved, SetValue, Slot, VarType, VarValue, Verb, FUND,
+};
 
 impl From<Fx> for VarValue {
     fn from(v: Fx) -> VarValue {
@@ -26,15 +28,20 @@ impl From<Fx> for VarValue {
 /// A name a variable may take: ALL CAPS, digits and underscores, a capital first, at least
 /// two characters (one capital letter is a program tab's), at most `variable_name_max`.
 pub fn name_ok(r: &Rules, name: &str) -> Result<(), String> {
+    name_allowed(r, name, "variable")
+}
+
+/// [`name_ok`] for a `what` ("variable", 496 "list"): one rule for both.
+pub(super) fn name_allowed(r: &Rules, name: &str, what: &str) -> Result<(), String> {
     let max = r.p.programs.variable_name_max;
     if !well_formed(name) {
         return Err(format!(
-            "{name:?}: a variable's name is capital letters, digits and underscores, starting with a letter, \
+            "{name:?}: a {what}'s name is capital letters, digits and underscores, starting with a letter, \
              at least two characters"
         ));
     }
     if name.chars().count() > max {
-        return Err(format!("{name:?}: a variable's name is at most {max} characters"));
+        return Err(format!("{name:?}: a {what}'s name is at most {max} characters"));
     }
     // 446: `max` ends a `fund` line. Refused here alone, so a table that already holds one
     // still reads its lines.
@@ -192,6 +199,14 @@ pub fn set_variable(r: &Rules, g: &mut GameState, name: &str, value: &VarValue) 
             if g.career.variables.len() >= most {
                 return Err(format!("at most {most} variables"));
             }
+            // 496: a name is a list's or a variable's, never both.
+            for (i, p) in g.run.programs.iter().enumerate() {
+                let list = |e: &Entry| matches!(&e.op, Op::List { name: n, .. } if n == name);
+                if let Some(l) = p.entries.iter().position(list) {
+                    let tab = crate::state::slot_letter(i as u32);
+                    return Err(format!("{name} is a list in Program {tab}, line {}", l + 1));
+                }
+            }
         }
     }
     put(g, name, value.clone());
@@ -296,18 +311,24 @@ pub fn fitted<'a>(r: &Rules, g: &GameState, entries: &'a [Entry]) -> Cow<'a, [En
         }
         None => Cow::Borrowed(entries),
     };
-    if lines.iter().all(|e| type_error(g, e).is_none()) {
-        return lines;
-    }
-    let mut out = lines.into_owned();
-    for e in &mut out {
-        if type_error(g, e).is_some() {
-            let op = Op::Unparsed { text: crate::program_text::entry_text(e) };
-            *e = Entry { gap: e.gap, ..Entry::at(op, e.depth) };
+    let lines = if lines.iter().all(|e| type_error(g, e).is_none()) {
+        lines
+    } else {
+        let mut out = lines.into_owned();
+        for e in &mut out {
+            if type_error(g, e).is_some() {
+                let op = Op::Unparsed { text: crate::program_text::entry_text(e) };
+                *e = Entry { gap: e.gap, ..Entry::at(op, e.depth) };
+            }
         }
+        super::settle(&mut out);
+        Cow::Owned(out)
+    };
+    // 496: then what its lists refuse, a list whose name is a variable's here among them.
+    match super::lists::settled(r, g, &lines) {
+        Cow::Owned(out) => Cow::Owned(out),
+        Cow::Borrowed(_) => lines,
     }
-    super::settle(&mut out);
-    Cow::Owned(out)
 }
 
 /// (487) Why the type of a variable a line names doesn't fit where the line names it, naming the
@@ -323,6 +344,8 @@ pub fn type_error(g: &GameState, e: &Entry) -> Option<String> {
     match &e.op {
         Op::If { when } | Op::ElseIf { when } | Op::While { when } => when.clauses().find_map(|c| compare_error(g, c)),
         Op::Set { var, value } => assign_error(g, var, value),
+        // 496: a name is a list's or a variable's, never both.
+        Op::List { name, .. } if known(g, name) => Some(format!("{name} is a variable: give the list another name")),
         _ => None,
     }
 }
@@ -471,7 +494,7 @@ pub fn name_given(g: &GameState, var: &str, value: &SetValue) -> Option<VarValue
 /// The line fails with it. `None` for a line that can, and for a condition: its clause is false
 /// ([`reading_now`]).
 pub fn value_error(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
-    if let Op::Set { value: SetValue::Reading(w), .. } = &e.op {
+    if let Op::Set { value: SetValue::Reading(w), .. } | Op::Lookup { key: ListKey::Reading(w), .. } = &e.op {
         return reading_now(r, g, w)?.err();
     }
     let Cow::Owned(mut now) = named(g, e) else {

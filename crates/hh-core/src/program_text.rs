@@ -13,8 +13,8 @@ use crate::fx::Fx;
 use crate::modules::programs;
 use crate::rules::Rules;
 use crate::state::{
-    same_lines, Amount, Clause, Cmp, Condition, Entry, GameState, Join, Joined, Op, Reading, SetValue, Tab, UpTo, Verb,
-    FUND, THIS_TAB,
+    same_lines, Amount, Clause, Cmp, Condition, Entry, GameState, Join, Joined, ListKey, Op, Reading, SetValue, Tab,
+    UpTo, VarValue, Verb, FUND, THIS_TAB,
 };
 
 mod complete;
@@ -23,6 +23,7 @@ mod names;
 mod write;
 pub use complete::{complete, Completion};
 pub use instructions::{instructions, Instruction, InstructionChoice, InstructionGroup};
+pub(crate) use names::list_name;
 use names::*;
 pub use write::*;
 
@@ -587,7 +588,7 @@ fn inline_pieces(code: &str) -> Vec<&str> {
 
 /// (410) Inline code's lines (`introspect; fund nationalists`), each read as a program line
 /// at depth 0 ([`parse_line`]): plain lines only, never a block line (`if`, `while`, `else`,
-/// `until done`), a `continue` or `break` (463: they act on one), a note, a line naming a variable (`X = value` too) or another inline load.
+/// `until done`), a `continue` or `break` (463: they act on one), a note, a line naming a variable (`X = value` too), (496) a list or another inline load.
 /// `Err` says why not, naming the line when there are several. (491) Empty or all spaces: no
 /// lines, which clears the tab; a `;` alone is an error.
 pub fn inline_lines(code: &str) -> Result<Vec<Entry>, String> {
@@ -620,6 +621,9 @@ pub fn inline_lines(code: &str) -> Result<Vec<Entry>, String> {
                 return Err(at(k, "plain lines only: no continue or break (breakpoint pauses the game)"));
             }
             let e = Entry { var, ..Entry::new(op) };
+            if matches!(e.op, Op::List { .. } | Op::Lookup { .. }) {
+                return Err(at(k, "no lists in braces: save the lines as a Library program"));
+            }
             // The variables' bookkeeping (a save's table, a removal, a type's change)
             // reads a line's own variables, never the ones inside braces: none there.
             if !e.variables().is_empty() {
@@ -720,7 +724,7 @@ pub fn parse_op(line: &str) -> Result<Op, String> {
 /// (328, 487) One line as an instruction and the variable standing in its own number, if one
 /// does (`Entry.var`). A name in ALL CAPS (`variables::well_formed`, not a game name) reads
 /// as a variable where a number goes, where an ideology, resource or project does, or as a
-/// condition's reading; `<NAME> = ...` sets one. Whether the table holds the name, and with a
+/// condition's reading; `<NAME> = ...` sets one, (496) or writes a list. Whether the table holds the name, and with a
 /// type that fits there, is `programs::check_line`'s to say. (492) A line that opens a block may
 /// end in a colon, no other line.
 pub fn parse_line(line: &str) -> Result<(Op, Option<String>), String> {
@@ -753,6 +757,10 @@ fn read_line(line: &str) -> Result<(Op, Option<String>), String> {
     let plain = parse_plain(line);
     if plain.is_ok() {
         return plain.map(|op| (op, None));
+    }
+    // 496: a list anywhere else (`fund LIST[1]`, `if X = [a, b]`).
+    if names_a_list(line) {
+        return Err(LIST_LINES.to_string());
     }
     // An ALL-CAPS game name (PROVING_GROUNDS) never reads as a variable: say so, rather
     // than the parser's complaint about the word it met there.
@@ -1124,6 +1132,8 @@ fn clip(s: &str, max: usize) -> String {
 /// for what this run has unlocked.
 pub fn parse(r: &Rules, g: &GameState, text: &str) -> Parsed {
     let max = r.p.programs.line_text_max;
+    // 496: a list may be any length, so one in error keeps all its words.
+    let kept = |s: &str| if list_name(s).is_some() { s.to_string() } else { clip(s, max) };
     let mut entries: Vec<Entry> = Vec::new();
     let mut lines = Vec::new();
     // The block the last line leaves open.
@@ -1158,7 +1168,7 @@ pub fn parse(r: &Rules, g: &GameState, text: &str) -> Parsed {
                 // reads back as it was written.
                 Err(why) => {
                     let lead = "  ".repeat(written - depth as usize);
-                    (Op::Unparsed { text: clip(&format!("{lead}{body}"), max) }, None, "red", Some(why))
+                    (Op::Unparsed { text: kept(&format!("{lead}{body}")) }, None, "red", Some(why))
                 }
             }
         };
@@ -1182,6 +1192,22 @@ pub fn parse(r: &Rules, g: &GameState, text: &str) -> Parsed {
         entries.push(e);
         if let Some(l) = lines.last_mut() {
             l.warning = programs::warning(g, &entries, entries.len() - 1);
+        }
+    }
+    // 496: then what the program's lists say of each line, wherever the list stands.
+    let lists = programs::lists::Lists::of(&entries);
+    let texts: Vec<&str> = text.split('\n').collect();
+    for (raw, l) in texts.into_iter().zip(&mut lines) {
+        let Some(e) = l.entry else { continue };
+        if l.status == "red" {
+            // The better reason: the variable it lacks is a list.
+            if let Some(why) = programs::lists::text_error(g, &lists, e, raw) {
+                l.reason = Some(why);
+            }
+        } else if let Some(why) = lists.error(g, e, &entries[e]) {
+            let op = Op::Unparsed { text: kept(raw.trim()) };
+            entries[e] = Entry { gap: entries[e].gap, ..Entry::at(op, entries[e].depth) };
+            *l = TextLine { entry: Some(e), status: "red", reason: Some(why), requires: None, warning: None };
         }
     }
     // Lines past the most a program holds: red (set_program refuses the whole).
@@ -1276,8 +1302,18 @@ pub fn break_fits(r: &Rules, g: &GameState, text: &str, cursor: usize) -> bool {
 }
 
 /// Why an `unparsed` line doesn't read now: `depth` as it is held, `block`
-/// the one the line above leaves open.
-pub fn unparsed_reason(r: &Rules, g: &GameState, text: &str, depth: u8, block: &programs::Block) -> String {
+/// the one the line above leaves open; (496) `lists` its program's, and its line there.
+pub fn unparsed_reason(
+    r: &Rules,
+    g: &GameState,
+    text: &str,
+    depth: u8,
+    block: &programs::Block,
+    lists: (&programs::lists::Lists, usize),
+) -> String {
+    if let Some(why) = programs::lists::text_error(g, lists.0, lists.1, text) {
+        return why;
+    }
     // A kept indent (one the line couldn't hold) is the reason: two spaces a level.
     let kept = text.len() - text.trim_start().len();
     let depth = (depth as usize + kept.div_ceil(2)).min(u8::MAX as usize) as u8;

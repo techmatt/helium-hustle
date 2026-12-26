@@ -64,6 +64,11 @@ pub fn complete(r: &Rules, g: &GameState, text: &str, line: usize) -> Option<Com
         return quoted(body, open, items(), &reads);
     }
 
+    // 496: inside a list's brackets, or a lookup's.
+    if let Some(at) = body.find('[') {
+        return in_brackets(r, g, body, at, items(), &reads);
+    }
+
     // 487: past `X = ` (a line's, or a condition's): what a variable of its type is given.
     let given = given(r, g, body, items());
     // The typed line, lowercase, one space between words, a last space kept.
@@ -99,7 +104,7 @@ pub fn complete(r: &Rules, g: &GameState, text: &str, line: usize) -> Option<Com
     };
     let variable = || variable(g, line, body, word?, given.is_some(), &read, items());
     if caps {
-        variable().or_else(words)
+        variable().or_else(words).or_else(|| list(g, &lines, body, word?, &reads))
     } else {
         words().or_else(variable)
     }
@@ -131,13 +136,7 @@ fn given<'a>(
     }
     let values: Vec<String> = match kind {
         VarType::Number if !line => return None,
-        VarType::Number => items
-            .filter(|i| i.label.starts_with("if "))
-            .flat_map(|i| &i.choices)
-            .filter_map(|c| c.text.strip_prefix("if ")?.split_once(" > "))
-            .map(|(reading, _)| reading.to_string())
-            .filter(|x| typed_as(x, body))
-            .collect(),
+        VarType::Number => readings(items, body),
         k => variables::choices(r, g, k).into_iter().map(|(id, _)| name_of(&id)).collect(),
     };
     let end = if typed.ends_with(char::is_whitespace) { " " } else { "" };
@@ -148,6 +147,81 @@ fn given<'a>(
 /// variable is what completes ([`variable`]).
 fn typed_as(words: &str, body: &str) -> bool {
     words.split(' ').filter(|w| well_formed(w)).all(|w| body.split_whitespace().any(|b| b == w))
+}
+
+/// (496) Past a bracket at byte `at` of `body`, not closed yet: in `NAME = [` a list's entry, of
+/// the type its first one has (any a variable may name, before it), one it holds already last; in
+/// `X = LIST[` a reading or a number variable, with the closing bracket.
+fn in_brackets<'a>(
+    r: &Rules,
+    g: &GameState,
+    body: &str,
+    at: usize,
+    items: impl Iterator<Item = &'a Instruction>,
+    reads: &dyn Fn(&str) -> bool,
+) -> Option<Completion> {
+    let inner = &body[at + 1..];
+    let entry = list_name(body).is_some();
+    if inner.contains(']') || !body[..at].contains('=') {
+        return None;
+    }
+    let raw = if entry { inner.rsplit(',').next()? } else { inner }.trim_start();
+    // Names are ASCII; other letters may change their length in capitals.
+    if raw.is_empty() || !raw.is_ascii() {
+        return None;
+    }
+    let lead = &body[..body.len() - raw.len()];
+    let end = if raw.ends_with(char::is_whitespace) { " " } else { "" };
+    let typed = format!("{}{end}", norm(raw));
+    let of = |k: VarType| variables::choices(r, g, k).into_iter().map(|(id, _)| name_of(&id));
+    let names: Vec<String> = if entry {
+        let had: Vec<String> =
+            inner[..inner.len() - raw.len()].split(',').map(norm).filter(|x| !x.is_empty()).collect();
+        let kind = had.first().and_then(|x| thing_named(x)).and_then(|id| variables::kind_of(&id));
+        let all = VarType::ALL.iter().filter(|k| kind.is_none_or(|x| x == **k)).flat_map(|k| of(*k));
+        let (old, new): (Vec<String>, Vec<String>) = all.partition(|n| had.contains(n));
+        new.into_iter().chain(old).collect()
+    } else {
+        // A variable is typed in capitals, or is written over in its own.
+        let up = raw.to_uppercase();
+        let named = |n: &&String| n.starts_with(&up) && variables::kind(g, n) == Some(VarType::Number);
+        if let Some(n) = g.career.variables.keys().find(named).filter(|n| reads(&format!("{lead}{n}]"))) {
+            let whole = format!("{n}]");
+            let show = whole[raw.len()..].to_string();
+            return Some(if raw == up {
+                Completion { insert: show.clone(), show, back: 0 }
+            } else {
+                Completion { show, back: raw.len(), insert: whole }
+            });
+        }
+        readings(items, body).into_iter().map(|x| format!("{x}]")).collect()
+    };
+    let close = if entry { "]" } else { "" };
+    let full = names.iter().find(|x| starts(x, &typed) && reads(&format!("{lead}{x}{close}")))?;
+    shown(full.chars().skip(typed.chars().count()).collect())
+}
+
+/// (496) Past `X = `, the first of the program's lists that `word` starts and that X can take an
+/// entry of, with its opening bracket.
+fn list(g: &GameState, lines: &[&str], body: &str, word: &str, reads: &dyn Fn(&str) -> bool) -> Option<Completion> {
+    let lead = &body[..body.len() - word.len()];
+    let var = lead.trim_end().strip_suffix('=')?.trim();
+    variables::kind(g, var)?;
+    let names = lines.iter().filter_map(|l| list_name(l));
+    let name = names.filter(|n| n.starts_with(word)).find(|n| reads(&format!("{lead}{n}[1]")))?;
+    shown(format!("{}[", &name[word.len()..]))
+}
+
+/// The readings a condition or an `X = value` line can name, from the `if` entry's choices, but
+/// those of a variable `body` doesn't name yet.
+fn readings<'a>(items: impl Iterator<Item = &'a Instruction>, body: &str) -> Vec<String> {
+    items
+        .filter(|i| i.label.starts_with("if "))
+        .flat_map(|i| &i.choices)
+        .filter_map(|c| c.text.strip_prefix("if ")?.split_once(" > "))
+        .map(|(reading, _)| reading.to_string())
+        .filter(|x| typed_as(x, body))
+        .collect()
 }
 
 /// A completion that adds `rest` after the caret; none for a space alone, which would not show.

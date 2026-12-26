@@ -27,6 +27,11 @@ pub(super) fn hand_over(
         if p.name.chars().count() > pr.loadout_name_max {
             return Err(format!("{}: a program name is at most {} characters", p.name, pr.loadout_name_max));
         }
+        // 496: a line its lists refuse would be kept as text, never run: refused here as any other.
+        let lists = prog::lists::Lists::of(&p.entries);
+        if let Some(e) = p.entries.iter().enumerate().find_map(|(i, e)| lists.error(g, i, e)) {
+            return Err(format!("{}: {e}", p.name));
+        }
         prog::set_program(r, &mut g.clone(), 0, &p.entries).map_err(|e| format!("{}: {e}", p.name))?;
     }
     g.career.library = set

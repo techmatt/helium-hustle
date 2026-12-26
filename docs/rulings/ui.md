@@ -84,7 +84,7 @@ right panel and popups [story-popups.md](story-popups.md); art direction and ref
   or the cap. A rate fully met shows green; one the stock can't supply reads actual / set
   ("9.2 / 15.9 per day", the actual in red), and "Done in N days" counts the actual rate.
 - **Bottom bar and modals (Matt, 2026-11-25).** The status bar's slots have fixed widths
-  (Act 1's plain boredom number too, 289), so no value changing width moves the row, and Energy never reads "capped" there. Behind the run
+  (Act 1's plain boredom number too, 289), so no value changing width moves the row; Energy at its cap reads "+7 CAP" there, with Resources' hover (Matt, Dec 24; 496). Behind the run
   summary the ended run's last day stays on screen until Continue, a reload included (its state
   is saved with the open summary; 124); the summary's sections read
   "Run N" and "Run N+1 starts with", each start value with its change from the ended run's
@@ -117,7 +117,8 @@ right panel and popups [story-popups.md](story-popups.md); art direction and ref
   [Earth Tech](../ui/earth-tech.md); the battle's: [battle](../ui/battle.md).
 - **The Menu (Options before 396) and cheats**: [ui-options.md](ui-options.md) (split in 375).
 - **Stats (Matt, Dec 14; 368).** Each resource's breakdown opens with a bold, ruled-off Net
-  row (its sources summed, last day and average); Career labels carry no qualifiers, "Years
+  row (its sources summed, last day and average; Matt, Dec 24, 496: before the cap cuts it, as the
+  Resources list's rate; what the cap threw away is a gray, unsigned "At cap, lost" row under it); Career labels carry no qualifiers, "Years
   played" in years; the four bests sit in their own section, "Career bests (Act 2 runs)",
   the qualifier in the heading only (Matt via 398's prompt: Act 1's run sets no record); Active modifiers list each source and its own share under the total (one
   source on the same line), percents to at most one place.

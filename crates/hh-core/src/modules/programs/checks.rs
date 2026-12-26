@@ -2,6 +2,7 @@
 //! still locks ([`locked`]): docs/rules/programs.md.
 
 use super::*;
+use crate::state::VarValue;
 
 /// (463) Why a `break` with no `while` or `until done` around it can't stand there.
 const NO_LOOP: &str = "a break needs a while or until done around it (breakpoint pauses the game)";
@@ -171,6 +172,11 @@ pub fn names_exist(op: &Op) -> bool {
         }
         Op::Set { value: SetValue::Reading(reading), .. } => reads(reading),
         Op::Set { value: SetValue::Name(id), .. } => thing(id),
+        Op::Lookup { key: ListKey::Reading(reading), .. } => reads(reading),
+        Op::List { entries, .. } => entries.iter().all(|v| match v {
+            VarValue::Number(_) => true,
+            VarValue::Named(n) => thing(n.id()),
+        }),
         Op::Act { verb, target: Some(t), resource: one, .. } => match verb {
             Verb::SetPads | Verb::SetMassDriver => resource(t),
             Verb::Run => c.building(t).is_some(),
@@ -298,7 +304,8 @@ fn not_traded(good: &str) -> String {
 }
 
 /// Whether one line may stand where it is (`block`: the one the line above
-/// leaves open), on its form: `Err` says why not, in the player's words.
+/// leaves open), on its form: `Err` says why not, in the player's words. What its program's lists
+/// say of it (496) is [`lists::Lists::error`]'s.
 pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<(), String> {
     let c = content();
     // 328: every variable the line names is in the table.
@@ -436,14 +443,19 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
                 check_up_to(*verb, target.as_deref(), resource.as_deref(), *amount, n)?;
             }
         }
-        Op::Set { value, .. } => {
-            if let crate::state::SetValue::Reading(reading) = value {
-                check_reading(r, reading)?;
-                if reading.yes_no() {
-                    return Err(YES_NO.to_string());
-                }
+        Op::Set { value: SetValue::Reading(reading), .. } | Op::Lookup { key: ListKey::Reading(reading), .. } => {
+            check_reading(r, reading)?;
+            if reading.yes_no() {
+                return Err(YES_NO.to_string());
             }
         }
+        Op::Set { .. } => {}
+        Op::Lookup { key: ListKey::Number(n), .. } => {
+            if *n != Fx::from_int(n.floor_int()) {
+                return Err(WHOLE_KEY.to_string());
+            }
+        }
+        Op::List { name, entries } => lists::check_list(r, name, entries)?,
         Op::Note { text } | Op::Unparsed { text } => {
             if text.contains('\n') {
                 return Err("a line's text is one line".to_string());
@@ -555,7 +567,7 @@ pub fn feature_locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
             (!if_unlocked(g)).then(|| IF_LOCKED.to_string())
         }
         // 328: an `X = value` line's reading waits as an `if` reading it would.
-        Op::Set { value: SetValue::Reading(w), .. } => panel_locked(g, w),
+        Op::Set { value: SetValue::Reading(w), .. } | Op::Lookup { key: ListKey::Reading(w), .. } => panel_locked(g, w),
         Op::Act { verb: Verb::Fund, .. } => (!r.p.programs.fund_verb).then(|| "the fund verb is off".to_string()),
         Op::Act { verb: Verb::PayAtlas, .. } => crate::modules::atlas::share_blocker(g).map(str::to_string),
         Op::Act { verb: Verb::Research, target: Some(item), .. } if item == CHEAPEST => {
@@ -583,12 +595,13 @@ fn logic_locked(r: &Rules) -> String {
 
 /// (452) The line is Metaprogramming's: one that loads a program or a talent setup, assigns
 /// processors, sets the game's speed, retires, or steers Earth Tech (`focus`, `pick`, `send
-/// science`); one naming a variable, so every `X = value` line; and a condition reading the
+/// science`); one naming a variable, so every `X = value` line; (496) a list; and a condition reading the
 /// run or timeline number, or taking `%`.
 fn needs_meta(e: &Entry) -> bool {
     !e.variables().is_empty()
         || match &e.op {
             Op::Act { verb, .. } => verb.meta(),
+            Op::List { .. } => true,
             Op::If { when } | Op::ElseIf { when } | Op::While { when } => {
                 when.clauses().any(|cl| cl.reading.meta() || cl.modulo.is_some())
             }
@@ -893,6 +906,9 @@ pub const IF_LOCKED: &str = "requires Conditional Logic";
 /// (472) Why a yes-or-no reading with a comparison, or on an `X = value` line, doesn't read.
 pub const YES_NO: &str = "researched and complete are true or false, not numbers: they go in an if or while with no \
                           comparison (if foundation grant complete, if foundation grant not complete)";
+
+/// (496) Why a written key with a fraction doesn't read.
+pub const WHOLE_KEY: &str = "the number in a list's brackets is a whole one, counted from 1";
 
 /// (472) Why `completed <cmp> N` doesn't read on a project built once.
 pub fn built_once(name: &str) -> String {

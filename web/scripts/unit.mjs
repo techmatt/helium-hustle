@@ -643,11 +643,11 @@ edits += 9;
   assert.deepEqual(otherUnit({ kind: 'percent', resource: 'GOOD' }), v('GOOD'));
   // The lines Blocks shows as text; a saved program's name in capitals is no variable.
   const act = (verb, target, more = {}) => ({ op: 'act', verb, target, ...more });
-  for (const e of [{ op: 'command', command: 'promote', target: 'GOOD', count: 1 }, act('fund', 'SHIP'), act('fund', 'ship_picket', { resource: 'GOOD' }), act('fund', 'ship_picket', { up_to: 'N1' }), { op: 'set', variable: 'GOOD', value: { number: '1' } }, { op: 'buy_land', up_to: 1, var: 'ACRES' }])
+  for (const e of [{ op: 'command', command: 'promote', target: 'GOOD', count: 1 }, act('fund', 'SHIP'), act('fund', 'ship_picket', { resource: 'GOOD' }), act('fund', 'ship_picket', { up_to: 'N1' }), { op: 'set', variable: 'GOOD', value: { number: '1' } }, { op: 'list', name: 'NUMS', entries: ['1.000000'] }, { op: 'lookup', variable: 'GOOD', list: 'GOODS', key: { number: '1.000000' } }, { op: 'buy_land', up_to: 1, var: 'ACRES' }])
     assert.equal(namesVariable(e), true, JSON.stringify(e));
   for (const e of [{ op: 'command', command: 'promote', target: 'he3', count: 1 }, act('fund', 'ship_picket', { up_to: 3 }), act('load_program', 'MAIN')])
     assert.equal(namesVariable(e), false, JSON.stringify(e));
-  edits += 19;
+  edits += 21;
 }
 
 // 340: a clause's number and `%` boxes take a variable's name (`credits < RESERVE`, `% CYCLE`).

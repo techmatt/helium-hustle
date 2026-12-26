@@ -1666,8 +1666,9 @@ div.effect-source {
   text-align: right;
   white-space: nowrap;
 }
-.breakdown-table tr.lost td:first-child {
-  font-style: italic;
+/* What the cap threw away (496): beside the point, so grayed. */
+.breakdown-table tr.lost td {
+  color: var(--muted);
 }
 /* Stats' Net row (Matt, Dec 14): bold, ruled off from the sources under it. */
 .breakdown-table tr.breakdown-net td {

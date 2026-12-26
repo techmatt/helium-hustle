@@ -428,7 +428,7 @@ fn outcome_of(res: Result<(), String>, why: &mut Option<String>) -> LineOutcome 
 }
 
 /// (468) A failure and its reason.
-fn failed(why: &mut Option<String>, reason: &str) -> LineOutcome {
+pub(super) fn failed(why: &mut Option<String>, reason: &str) -> LineOutcome {
     *why = Some(reason.to_string());
     LineOutcome::Failed
 }
@@ -963,7 +963,13 @@ fn run_line(
     why: &mut Option<String>,
 ) -> Option<LineOutcome> {
     Some(match op {
-        Op::Note { .. } | Op::Unparsed { .. } | Op::Else {} | Op::Continue {} | Op::Break {} | Op::Breakpoint {} => {
+        Op::Note { .. }
+        | Op::Unparsed { .. }
+        | Op::Else {}
+        | Op::Continue {}
+        | Op::Break {}
+        | Op::Breakpoint {}
+        | Op::List { .. } => {
             unreachable!("passed over, free")
         }
         Op::If { .. } | Op::ElseIf { .. } | Op::While { .. } | Op::UntilDone {} => {
@@ -996,6 +1002,7 @@ fn run_line(
         }
         Op::Act { .. } => act(r, g, op, i, short, why),
         Op::Set { var, value } => set_line(r, g, var, value, why),
+        Op::Lookup { var, list, key } => lists::lookup(r, g, i, (var, list, key), why),
         // 328: a count from a variable at 0 or less: done, the day only.
         Op::Command { count: 0, .. } => LineOutcome::Done,
         // 431: `fund <axis> up to rank K` with the axis at K or above: done, the day only.
@@ -1023,7 +1030,7 @@ struct FreeLine {
 }
 
 /// Passes line `line` (at `depth`) of program `i` without running it (a note, an unparsed
-/// line, a `breakpoint`, a decided `else`, a locked line; 463: a `continue` or `break`, which
+/// line, a `breakpoint`, a list, a decided `else`, a locked line; 463: a `continue` or `break`, which
 /// says where) and moves the pointer on.
 fn pass_free(
     r: &Rules,

@@ -258,7 +258,10 @@ export function lineText(v: View, e: Entry): string {
     case 'unparsed':
       return e.text;
     case 'set':
+    case 'lookup':
       return e.variable; // Never reached: it names a variable.
+    case 'list':
+      return e.name; // Never reached, as above.
   }
 }
 
@@ -894,13 +897,15 @@ export function LogicBody({ v, e, now, set }: { v: View; e: Entry; now: Conditio
         </span>
       );
     case 'set':
+    case 'list':
+    case 'lookup':
       return <VariableLine text={lineText(v, e)} />;
     case 'command':
       return null;
   }
 }
 
-/** (328) A line naming a program variable, shown read-only in Blocks: its text as the Text
+/** (328) A line naming a program variable, or (496) a list, shown read-only in Blocks: its text as the Text
  * mode writes it; it is edited there. */
 export function VariableLine({ text }: { text: string }) {
   return (

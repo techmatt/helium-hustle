@@ -1616,8 +1616,8 @@ async function readability() {
   const capped = await evaluate(`document.querySelector('tr[data-res="energy"] [data-capped]')?.textContent ?? ''`);
   check(/^\+[\d.]+ cap$/.test(capped), `a capped resource shows its positive rate: "${capped}"`);
   const bar = await evaluate(`document.querySelector('[data-testid="energy-rate"]').textContent`);
-  // The status bar never says "capped" for Energy (Matt, 2026-11-25): its plain rate.
-  check(/^\+[\d.]+\/day$/.test(bar), `the status bar's Energy rate, unmarked: "${bar}"`);
+  // The status bar marks Energy at its cap as Resources does (496, Matt).
+  check(bar === capped, `the status bar's Energy rate, marked as Resources': "${bar}"`);
   // Capped Energy's surplus is spare power: green (the text token), not muted.
   const spare = await evaluate(`(() => {
     const el = document.querySelector('tr[data-res="energy"] [data-capped]');

@@ -12,6 +12,7 @@ cap does its item move every row but the newest ten, as they are, to a new part
 
 | Revision | Item | What changed | Why |
 |---|---|---|---|
+| 205 | 496_program_lists | Programs write lists, `NAME = [a, b, c]` (free, the program's own), and read them with `X = NAME[key]`, counted from 1; no such entry fails and leaves X. Metaprogramming opens both. The golden game is unmoved. 204 → 205. | Matt (Dec 25): two lines in place of an `else if` chain with two lines a run. |
 | 204 | 495_parked_edits_titanium_and_pickers | Buy Titanium costs 20 credits (was 15). A `focus` line naming a track not open yet is passed over free until it opens, as any locked line (it cost its day and failed). 203 → 204. | Matt (Dec 24): buying titanium to ship isn't an efficient trade; a line written ahead waits. |
 | 203 | 494_general_cleanup | A saved program line kept as text, longer than a typed one may be (200 characters), keeps all its words when its program is loaded; the end was cut off. The golden game is unmoved. 202 → 203. | A plain bug: a load lost part of the player's line. |
 | 202 | 493_bug_hunt | A `load` finding its lines in a saved tab, blank lines apart, takes the load's and leaves the tab saved. Red lines are read again when a load brings their variable. No variable named `POWER`. A run begun inside a day (boredom, `retire`) is dated that day. Golden game unmoved. 201 → 202. | Bug hunt: formatting a program could stop a player's own `load` lines. |

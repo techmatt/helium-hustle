@@ -10,8 +10,9 @@ pub(super) fn program_mut(g: &mut GameState, program: u32) -> Result<&mut Progra
 
 /// Replaces a program's queue; its pointer restarts at the top. What this run
 /// hasn't unlocked yet is accepted: run, such a line is passed over free
-/// ([`locked`] says why).
+/// ([`locked`] says why). (496) A line the program's lists refuse is kept as text ([`lists::settled`]).
 pub fn set_program(r: &Rules, g: &mut GameState, program: u32, entries: &[Entry]) -> Result<(), String> {
+    let entries = &*lists::settled(r, g, entries);
     check_entries(r, g, program, entries)?;
     if respace(program_mut(g, program)?, entries) {
         return Ok(());
@@ -148,7 +149,8 @@ pub fn line_days(g: &GameState, e: &Entry) -> u32 {
 /// instruction changed in place keeps the pointer, with no runs done. The
 /// current line deleted, the pointer goes to the line now in its place (the
 /// one after the last kept line above it), fresh. Each line's repeat record and
-/// today's outcome go with it.
+/// today's outcome go with it. (496) A line the program's lists refuse is kept as text
+/// ([`lists::settled`]).
 pub fn edit_program(
     r: &Rules,
     g: &mut GameState,
@@ -156,6 +158,7 @@ pub fn edit_program(
     entries: &[Entry],
     from: &[Option<u32>],
 ) -> Result<(), String> {
+    let entries = &*lists::settled(r, g, entries);
     check_entries(r, g, program, entries)?;
     if respace(program_mut(g, program)?, entries) {
         return Ok(());
@@ -426,8 +429,10 @@ pub(super) fn check_entries(r: &Rules, g: &GameState, program: u32, entries: &[E
     if program as usize >= g.run.programs.len() {
         return Err(format!("Program {n}: there are {}", g.run.programs.len()));
     }
+    let lists = lists::Lists::of(entries);
     for ((i, e), block) in entries.iter().enumerate().zip(blocks(entries)) {
-        check_line(r, g, e, &block).map_err(|why| format!("Program {n}, line {}: {why}", i + 1))?;
+        let fits = lists.error(g, i, e).map_or(Ok(()), Err).and_then(|()| check_line(r, g, e, &block));
+        fits.map_err(|why| format!("Program {n}, line {}: {why}", i + 1))?;
     }
     Ok(())
 }

@@ -78,6 +78,8 @@ export function freeTitle(e: Entry | undefined): string | null {
       return 'Break: free; the program leaves the loop around it and goes on after it';
     case 'breakpoint':
       return 'Breakpoint: free; the game pauses at the end of any day a program passes it';
+    case 'list':
+      return 'List: free; the program passes it, and its other lines can read it';
     default:
       return null;
   }

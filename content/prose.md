@@ -3438,6 +3438,14 @@ This line loads the lines in the braces into that tab, a semicolon between them,
 
 This line buys land with your credits, as the Buy Land button on the Buildings panel does. Add up to N and the line buys only while you own less than N land in all, then is done: buy land up to 40.
 
+### `panels:programs.list_help.text` 11a2e086
+
+This line writes a list that the program's other lines can read: PROJECT_LIST = [foundation grant, lunar cartography]. The entries are all numbers, or all names of projects, resources or ideologies. The line takes no day, and it works from anywhere in the program. Only this program can read the list.
+
+### `panels:programs.lookup_help.text` 847cf150
+
+This line gives a variable one entry of a list in this program: ACTIVE_PROJECT = PROJECT_LIST[run number] takes the first project on run 1 and the second on run 2. The counting starts at 1, and a number with a fraction is rounded down. When the list has no such entry, the line fails and the variable keeps the value it had. The variable must hold the same type as the list's entries.
+
 ### `panels:programs.set_pads_help.text` ccdc4722
 
 This line switches launch pads to one good until N of them carry it, as the Cargo choice on a pad does: set pads helium-3 up to 2. The line takes empty pads first, then returning pads, then loaded ones, whose cargo goes back to your stockpile. It is done once N pads carry the good, and fails while you own fewer than N pads or a quest keeps the good off them.

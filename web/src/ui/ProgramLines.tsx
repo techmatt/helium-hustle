@@ -17,7 +17,7 @@ import { Grip, passSentence } from './lineResult';
 
 /** Lines that never fail, so in the right column their status slot keeps no width of its own
  * (style.css, `.can-fail`): the checked blocks, and what the pointer passes over free. */
-const NEVER_FAIL = new Set(['if', 'else_if', 'while', 'else', 'note', 'continue', 'break', 'breakpoint']);
+const NEVER_FAIL = new Set(['if', 'else_if', 'while', 'else', 'note', 'continue', 'break', 'breakpoint', 'list']);
 
 /** The Blocks mode's extras over the right column's list: a selected row (the instruction
  * panel adds below it), the run gutter and a number field for repeat counts. */

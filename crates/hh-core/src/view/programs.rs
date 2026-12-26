@@ -219,9 +219,10 @@ fn status(r: &Rules, g: &GameState, i: usize, running: u32) -> Option<ProgramSta
     // The first line in trouble, in line order: a line that doesn't read,
     // then one short of an input, failed or skipped.
     let mut problem = None;
+    let lists = programs::lists::Lists::of(&p.entries);
     for ((l, e), block) in p.entries.iter().enumerate().zip(programs::blocks(&p.entries)) {
         if let Op::Unparsed { text } = &e.op {
-            let why = crate::program_text::unparsed_reason(r, g, text, e.depth, &block);
+            let why = crate::program_text::unparsed_reason(r, g, text, e.depth, &block, (&lists, l));
             problem = Some(format!("line {} doesn't read: {why}", l + 1));
             break;
         }
@@ -537,20 +538,27 @@ pub(super) fn programs(r: &Rules, g: &GameState, running: &[u32]) -> Vec<Program
             texts: p
                 .entries
                 .iter()
-                .map(|e| (!e.variables().is_empty()).then(|| crate::program_text::entry_text(e)))
+                .map(|e| {
+                    // 496: a list too, read-only in Blocks as a line naming a variable is.
+                    let text = !e.variables().is_empty() || matches!(e.op, Op::List { .. });
+                    text.then(|| crate::program_text::entry_text(e))
+                })
                 .collect(),
             locked: p.entries.iter().map(|e| programs::locked(r, g, e)).collect(),
             requires: p.entries.iter().map(|e| programs::thing_locked(r, g, e)).collect(),
             warnings: (0..p.entries.len()).map(|l| programs::warning(g, &p.entries, l)).collect(),
-            errors: p
-                .entries
-                .iter()
-                .zip(programs::blocks(&p.entries))
-                .map(|(e, block)| match &e.op {
-                    Op::Unparsed { text } => Some(crate::program_text::unparsed_reason(r, g, text, e.depth, &block)),
-                    _ => None,
-                })
-                .collect(),
+            errors: {
+                let lists = programs::lists::Lists::of(&p.entries);
+                let lines = p.entries.iter().zip(programs::blocks(&p.entries)).enumerate();
+                lines
+                    .map(|(l, (e, block))| match &e.op {
+                        Op::Unparsed { text } => {
+                            Some(crate::program_text::unparsed_reason(r, g, text, e.depth, &block, (&lists, l)))
+                        }
+                        _ => None,
+                    })
+                    .collect()
+            },
             repeats: (0..p.entries.len() as u32).map(|l| p.repeats.get(&l).copied()).collect(),
             results: (0..p.entries.len()).map(|l| result_view(r, g, i, p, l)).collect(),
             passed: (0..p.entries.len()).map(|l| p.results.passed.get(l).copied().flatten()).collect(),

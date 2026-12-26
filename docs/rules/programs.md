@@ -38,6 +38,8 @@ to do or not:
 | `while <condition>:` | `while` (`when`) | Its day when the pointer reaches it, checked once; it never fails (311). False: the pointer jumps past its whole body. True: into its body, which loops ([programs-blocks.md](programs-blocks.md), *Loops*). An empty body is a wait: while true the pointer stays on the `while`, a day each. |
 | `until done:` | `until_done` | (374) Its day when the pointer reaches it, a fresh pass; it never fails. Into its body, which runs in passes ([programs-blocks.md](programs-blocks.md), *Until done*). An empty body is done at once: past it. |
 | `<VAR> = ...` | `set` (`variable`, `value`) | (328) Gives a program variable a number, a reading's value, itself ± N or a name: [programs-variables.md](programs-variables.md). |
+| `<LIST> = [a, b, ...]` | `list` (`name`, `entries`) | (496) Free: a list only this program reads: [programs-lists.md](programs-lists.md). |
+| `<VAR> = <LIST>[key]` | `lookup` (`variable`, `list`, `key`) | (496) Gives a variable one entry of the list, counted from 1. |
 | `continue` | `continue` | (463) **Free**, no outcome: round the innermost loop around it, or to the program's first line ([programs-blocks.md](programs-blocks.md), *Continue and break*). |
 | `break` | `break` | (463) **Free**, no outcome: out of the innermost loop around it; an error with none (the same section). |
 | `breakpoint` | `breakpoint` | (416) **Free**, no outcome, open from the start: the page pauses where a pointer passes it ([programs-blocks.md](programs-blocks.md), *Breakpoint*). |

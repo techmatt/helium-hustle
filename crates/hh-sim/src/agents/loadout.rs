@@ -21,6 +21,7 @@
 //! docs/rules/programs-readings.md's, not listed here. A line it can't read is an
 //! error, never a silent skip.
 
+use hh_core::modules::programs::lists::Lists;
 use hh_core::modules::programs::variables;
 use hh_core::state::{Amount, Entry, VarType, VarValue};
 use hh_core::Fx;
@@ -90,6 +91,8 @@ fn line(levels: &mut hh_core::program_text::Levels, text: &str) -> Result<Entry,
 /// Reads a loadout file; an error names the line.
 pub fn parse(text: &str) -> Result<Loadout, String> {
     let mut l = Loadout { seat: Vec::new(), programs: Vec::new(), variables: Vec::new() };
+    // The file line of each tab's entries, for an error found once the tab is whole.
+    let mut from: Vec<Vec<usize>> = Vec::new();
     let mut levels = hh_core::program_text::Levels::default();
     for (n, raw) in text.lines().enumerate() {
         let at = |e: String| format!("line {}: {e}", n + 1);
@@ -109,6 +112,7 @@ pub fn parse(text: &str) -> Result<Loadout, String> {
                 l.seat.push((tab(k).map_err(at)?, amount(v).map_err(at)?));
             }
         } else if t.starts_with('[') {
+            from.push(Vec::new());
             let t = tab(t.trim_matches(|c| c == '[' || c == ']')).map_err(at)?;
             if l.programs.iter().any(|(x, _)| *x == t) {
                 return Err(at(format!("tab {} twice", t + 1)));
@@ -118,6 +122,13 @@ pub fn parse(text: &str) -> Result<Loadout, String> {
         } else {
             let p = l.programs.last_mut().ok_or_else(|| at("a line before any [tab]".to_string()))?;
             p.1.push(line(&mut levels, t).map_err(at)?);
+            from.last_mut().expect("a tab's lines").push(n + 1);
+        }
+    }
+    // 496: a list is checked against its whole tab.
+    for ((_, entries), from) in l.programs.iter().zip(&from) {
+        if let Some((i, why)) = Lists::of(entries).first_error(entries) {
+            return Err(format!("line {}: {why}", from[i]));
         }
     }
     Ok(l)
@@ -127,6 +138,18 @@ pub fn parse(text: &str) -> Result<Loadout, String> {
 mod tests {
     use super::*;
     use hh_core::state::{Cmp, Join, Op, Reading};
+
+    #[test]
+    fn a_list_is_read_in_its_own_tab_only() {
+        let list = "[1]\n@var GOAL = 0\nGOAL = NUMS[run number]\n\nNUMS = [1, 2]\n";
+        assert_eq!(parse(list).unwrap().programs[0].1.len(), 2);
+        let other = parse(&format!("{list}[2]\n# a note\nGOAL = NUMS[1]\n")).unwrap_err();
+        assert!(other.starts_with("line 8: ") && other.contains("NUMS"), "{other}");
+        let file = |text: &str| crate::handsfree::parse_program("p", text);
+        assert!(file("NUMS = [1, 2]\nGOAL = NUMS[1]\n").is_ok());
+        let other = file("# a note\nidle\nGOAL = NUMS[1]\n").err().unwrap();
+        assert!(other.starts_with("p line 3: "), "{other}");
+    }
 
     #[test]
     fn it_reads_every_form() {

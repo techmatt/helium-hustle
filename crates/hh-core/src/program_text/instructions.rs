@@ -52,6 +52,10 @@ const FUND_VERB: &str = "Fund";
 /// (487) The shape of a line that gives a variable a value.
 const ASSIGN: &str = "<variable> = <value>";
 
+/// (496) The shapes of a list and of the line that reads one.
+const LIST: &str = "<list> = [<entry>, <entry>, ...]";
+const LOOKUP: &str = "<variable> = <list>[<number>]";
+
 /// The number a shape's count or amount slot starts at (334: Matt, "N = 2").
 const DEFAULT_N: u32 = 2;
 
@@ -414,10 +418,41 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
             })
         })
     };
+    // 496: a list to fill in, under a name nothing has yet; and a line a variable and a list of this
+    // program its type takes, reading the entry of the run's number, or a line to fill in, grayed.
+    let entries = parse(r, g, text).entries;
+    let lists = programs::lists::Lists::of(&entries);
+    let free = |n: &String| !g.career.variables.contains_key(n) && lists.named().all(|(x, _)| x != n);
+    let name = std::iter::once("LIST".to_string()).chain((2..).map(|k| format!("LIST_{k}"))).find(free);
+    let list = name.and_then(|name| {
+        let entries = (1..=3).map(|n| VarValue::Number(Fx::from_int(n))).collect();
+        plain(Op::List { name, entries }, help("list")).map(|i| Instruction { label: LIST.into(), ..i })
+    });
+    let lookup = {
+        let line = |var: &str, list: &str| Op::Lookup {
+            var: var.to_string(),
+            list: list.to_string(),
+            key: ListKey::Reading(Reading::RunNumber),
+        };
+        let fits = |k| g.career.variables.iter().filter(move |(_, v)| v.kind() == k);
+        let things = lists
+            .named()
+            .flat_map(|(l, k)| fits(k).map(move |(v, _)| (format!("{v}: {l}"), line(v, l), None, true)))
+            .collect();
+        shape(LOOKUP, Some("lookup"), things).or_else(|| {
+            plain(line("VARIABLE", "LIST"), help("lookup")).map(|i| Instruction {
+                label: LOOKUP.into(),
+                unavailable: true,
+                ..i
+            })
+        })
+    };
     // 452: these lines open with Metaprogramming (the view lists their verbs once it is owned).
     let meta = if programs::meta_open(g) {
         vec![
             assign,
+            list,
+            lookup,
             shape("load \"<program>\" into <tab | this>", Some("load_program"), library),
             inline,
             plain(act(Verb::AssignProcessors, None, Some(0), n), help("assign_processors"))

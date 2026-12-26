@@ -1,6 +1,7 @@
 //! **programs**: program tabs, processors and overclocks (docs/rules/programs.md); a program's
 //! edits in `programs/edit.rs`; what a line may say and what is locked in `programs/checks.rs`; the
-//! loadout library in `programs/loadouts.rs`; program variables in `programs/variables.rs`; the
+//! loadout library in `programs/loadouts.rs`; program variables in `programs/variables.rs`, a
+//! program's lists in `programs/lists.rs`; the
 //! interpreter (readings and conditions, `if`/`else`,
 //! the `act`, `build` and `buy land` instructions, command execution with
 //! output-cap skips, full cost or nothing) in `programs/interpreter.rs`, where its blocks send
@@ -16,8 +17,8 @@ use crate::fx::Fx;
 use crate::modifiers::modifier;
 use crate::rules::Rules;
 use crate::state::{
-    same_lines, slot_letter, Amount, Clause, Cleared, Condition, Entry, GameState, Join, Joined, LineOutcome, Op,
-    Overclock, Program, Reading, Repeat, Saved, SetValue, Tab, Verb, FUND,
+    same_lines, slot_letter, Amount, Clause, Cleared, Condition, Entry, GameState, Join, Joined, LineOutcome, ListKey,
+    Op, Overclock, Program, Reading, Repeat, Saved, SetValue, Tab, Verb, FUND,
 };
 
 use super::economy::{BOREDOM, PROCESSORS};
@@ -26,6 +27,7 @@ mod blocks;
 mod checks;
 mod edit;
 mod interpreter;
+pub mod lists;
 mod loadouts;
 pub mod variables;
 /// The research verb's target that buys the cheapest research on sale (290, `research

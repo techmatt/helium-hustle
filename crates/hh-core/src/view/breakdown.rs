@@ -94,7 +94,7 @@ pub(super) fn source_label(g: &GameState, source: &str) -> String {
             "research" => "Research",
             "projects" => "Projects",
             "growth" => "Daily growth",
-            "cap" => "Lost to cap",
+            "cap" => "At cap, lost",
             // An event's grant (292: it showed as a raw "event").
             "event" => "Events",
             // 392: Earth Tech's funnel share, out of the science that made it.

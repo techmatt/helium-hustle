@@ -24,7 +24,8 @@ group never split between them.
   `assign processors <tab | this> <N | all>`, `load talents "<setup>"` (360: once the Cortex
   is open), both listed with an empty library too (391: naming its one dropdown entry,
   `<no saved programs>` / `<no saved talents>`), `set speed <speed | pause>` (its
-  choices the speeds the player has), `retire`, `if <reading> <comparison> N:`,
+  choices the speeds the player has), `retire`, (496) `<list> = [<entry>, <entry>, ...]` (inserts `LIST = [1, 2, 3]`,
+  `LIST_2` when that is taken) and `<variable> = <list>[<number>]` (a choice per variable and list of one type, by `run number`; grayed with none), `if <reading> <comparison> N:`,
   `while <reading> <comparison> N:` (360: no "[and | or …]"; 492: block lines with their colon), `else:` and (438) `else if <reading> <comparison> N:` (each only where it fits at the caret),
   `continue`, `break` (463: only where it fits, in a loop), `breakpoint`, `#`. Commands stay concrete, one entry each (a short fixed list), but (393) the pad
   commands, which are the Pads group's two entries, and a family's: `overclock <mining |

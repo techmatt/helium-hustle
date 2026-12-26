@@ -7,7 +7,8 @@ design, and 487 (types). The text forms are in [programs-text.md](programs-text.
 
 A program variable is a named value that all `program_count` tabs share: a number, or the name
 of an ideology, a resource or a project. One program can set a variable that the others read, so a
-"director" tab can steer the rest. There are no general expressions.
+"director" tab can steer the rest. There are no general expressions. A list a program writes and the line
+that sets a variable from it (`X = LIST[key]`, 496): [programs-lists.md](programs-lists.md).
 
 ## Rules
 
@@ -29,7 +30,8 @@ least two characters (a single capital letter is a program tab's) and at most
 `variable_name_max` characters (`variables::name_ok`). A name may not be a command's,
 building's, resource's, research's, project's or Earth Tech track's id or name in any case
 (`AEGIS`), an ideology's (`HUMANIST`, `HUMANISTS`), nor a word the text form reads where a number goes: a reading (`DAY`, `YEAR`),
-`ALL`, (446) `MAX` or (493) a Buy's word (`POWER`), so a line naming one never reads two ways. No id is in capitals, so a
+`ALL`, (446) `MAX` or (493) a Buy's word (`POWER`), so a line naming one never reads two ways. A new
+variable may not take the name of a list in any tab (496). No id is in capitals, so a
 line's JSON holds a variable where the id would go (`"target": "GOOD"`).
 
 **Where a number goes**, a number variable may:
@@ -82,6 +84,7 @@ what the right side means:
 | `X = titanium` | `reading` | a number: titanium's amount; a resource: titanium itself |
 | `X = humanist`, `X = picket` | `name` | the ideology or project |
 | `X = Y` | `reading` | what Y, of the same type, holds now |
+| `X = LIST[key]` | its own `Op::Lookup` | that entry of the program's list ([programs-lists.md](programs-lists.md)) |
 
 A reading that reads nothing now (no calendar yet, say) leaves the variable as it was, and
 the line **fails**. A line reading a panel's gauge is locked
@@ -114,7 +117,7 @@ saved tab stays saved.
 
 | Action | Refused when |
 |---|---|
-| `set_variable {name, value}` | a new name that isn't allowed (above), a table already full, a value of another type than the variable's, or an id its type can't hold. It adds the variable or sets its start value, and its current value takes the new start value at once. |
+| `set_variable {name, value}` | a new name that isn't allowed (above) or is a list's in some tab, a table already full, a value of another type than the variable's, or an id its type can't hold. It adds the variable or sets its start value, and its current value takes the new start value at once. |
 | `set_variable_type {name, kind}` | no such variable; a line of any program names it; no name of that type seen yet. Its start and current values become the type's default: 0, or its first name. |
 | `remove_variable {name}` | no such variable; a line of any program names it |
 

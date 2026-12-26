@@ -167,7 +167,7 @@ function VariableRow({ x, types }: { x: VariableView; types: VariableTypeView[] 
         {number ? num(x.current as string, 2) : x.current_name}
       </td>
       <td>
-        <button type="button" class="tiny" {...buttonTip(`Remove ${x.name} (only while no program line uses it)`)} onClick={() => act({ type: 'remove_variable', name: x.name })}>
+        <button type="button" class="tiny" {...buttonTip(`Remove ${x.name} (only while no program line uses it)`)} onClick={() => act({ type: 'remove_variable', name: x.name }) && rereadPrograms()}>
           ×
         </button>
       </td>

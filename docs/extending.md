@@ -106,7 +106,7 @@ the Programs view's Blocks mode; `NEVER_FAIL` for one that can't fail), `ui/prog
 shape, a second copy of `programs::Block`'s rules; `tests/block_shapes.json` holds both to one
 table: add the new kind's shapes there), with its
 checks in `web/scripts/unit.mjs` (whose `lines()` helper writes the kinds it knows), the run
-gutter (`ui/Gutter.tsx` `entryStatus`, `freeTitle` for a free line, and its `if`/`while` test before `store.ts`'s
+gutter (`ui/Gutter.tsx` `entryStatus`, `freeTitle` for a free line, its card in `ui/Instructions.tsx` `HELP_CARDS` and `content/panels.json`, and its `if`/`while` test before `store.ts`'s
 `ifFired` for a line reading a condition), the sim's text readers, both reading indentation
 through `program_text::Levels` (`crates/hh-sim/src/handsfree/set.rs` `parse_program`,
 `agents/loadout.rs` `line`), `scenario.rs` (a scenario's programs are command lines only:

@@ -4,6 +4,7 @@
 
 use super::*;
 use crate::agents::loadout;
+use hh_core::modules::programs::lists::Lists;
 use hh_core::state::VarValue;
 
 /// One saved program of the set: its name (the file's stem), lines and Cortex setup.
@@ -75,6 +76,8 @@ pub fn parse_program(name: &str, text: &str) -> Result<(Program, bool), String> 
     };
     let list = |s: &str| s.split(',').map(|e| e.trim().to_string()).filter(|e| !e.is_empty()).collect::<Vec<String>>();
     let mut startup = false;
+    // The file line of each entry, for an error found once the program is whole.
+    let mut from = Vec::new();
     let mut levels = hh_core::program_text::Levels::default();
     for (n, raw) in text.lines().enumerate() {
         let at = |e: String| format!("{name} line {}: {e}", n + 1);
@@ -107,6 +110,11 @@ pub fn parse_program(name: &str, text: &str) -> Result<(Program, bool), String> 
         let depth = levels.depth(t).min(u8::MAX as usize) as u8;
         p.entries.push(Entry { var, ..Entry::at(op, depth) });
         p.lines += 1;
+        from.push(n + 1);
+    }
+    // 496: a list is checked against the whole program.
+    if let Some((i, why)) = Lists::of(&p.entries).first_error(&p.entries) {
+        return Err(format!("{name} line {}: {why}", from[i]));
     }
     Ok((p, startup))
 }

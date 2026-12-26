@@ -57,6 +57,12 @@ variable; the name in capitals: a lowercase `x = 1` is red, naming the capital f
 other, at the top of a program too. `SET X = 1` is red, giving `X = 1`. A line naming a variable the
 table lacks is red, saying to add it in the Variables panel; text never adds one.
 
+**Lists** (496, [programs-lists.md](programs-lists.md)). `PROJECT_LIST = [foundation grant, picket]`
+and `X = PROJECT_LIST[run number]`, entries by name or id, any spacing, written back so: names as the
+game writes them, `, ` between entries, no space inside the brackets or before the key's. The name is in capitals. Not in braces.
+A list's name anywhere else is red, saying which line reads one. A red list line is kept whole,
+however long.
+
 Reading is case-insensitive with any spacing. `20%` is a `percent` reading, `20` an
 `amount`. Each line is checked as `set_program` would: one that doesn't read, or can't stand
 where it is, is **red** and kept as an `unparsed` line (an indent deeper than it can hold
@@ -114,7 +120,9 @@ it). For a text line with the caret at its end, the rest of the word being typed
   first; `up to ` (a Fund command's `up to rank `) once a space follows a whole thing on a line
   that takes it (466: after a repeatable project's name or its amount); 470: a project's cost resources after its name, from the first letter; a saved program in `load "`, its quote and ` into ` with it, and a talent setup
   in `load talents "`; a variable anywhere the line reads with it and its type fits; (487) after `X = `, the names X's type
-  takes, or for a number what a reading may be.
+  takes, or for a number what a reading may be, then the program's lists of X's type; (496) inside a
+  list's brackets the things its other entries' type has (any type for the first), ones not in it yet
+  first, and inside a lookup's the number variables and readings.
 - **What:** what All instructions lists now (`instructions`, the pickers' own lists) and the
   player's variables, so nothing unmet; what was bought or done this run stays. The first match
   in that order that reads where the line stands; any case. A variable or a saved name typed in

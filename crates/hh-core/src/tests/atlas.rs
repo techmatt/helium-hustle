@@ -232,7 +232,9 @@ fn the_pay_atlas_line_sets_the_share() {
     let kept = &old.run.programs[0].entries;
     assert_eq!(kept[0].op, crate::state::Op::Unparsed { text: "pay atlas 400%".into() });
     let block = crate::modules::programs::Block::default();
-    assert_eq!(crate::program_text::unparsed_reason(&r, &old, "pay atlas 400%", 0, &block), atlas::OVER);
+    let lists = crate::modules::programs::lists::Lists::of(kept);
+    let why = crate::program_text::unparsed_reason(&r, &old, "pay atlas 400%", 0, &block, (&lists, 0));
+    assert_eq!(why, atlas::OVER);
 }
 
 /// A retirement near the arrival moves the calendar less than a whole gap, and his cycle with it.

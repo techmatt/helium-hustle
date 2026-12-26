@@ -135,6 +135,7 @@ fn unread_words(v: &serde_json::Value, out: &mut Vec<String>) {
         "verb",
         "command",
         "variable",
+        "list",
         "first",
         "kind",
         "reading",
@@ -148,6 +149,7 @@ fn unread_words(v: &serde_json::Value, out: &mut Vec<String>) {
         "cmp",
         "value",
         "join",
+        "name",
     ];
     match v {
         Value::Object(o) => {
@@ -230,8 +232,8 @@ impl Entry {
     }
 
     /// (328, 487) Every program variable the line names and what goes in its place: its number's,
-    /// a target's ([`Op::things`]), its clauses' (either side), an `X = value` line's own and
-    /// (466) a `fund` line's `up to`.
+    /// a target's ([`Op::things`]), its clauses' (either side), an `X = value` line's own (496: an
+    /// `X = LIST[key]` line's, and its key's) and (466) a `fund` line's `up to`.
     pub fn uses(&self) -> Vec<(&str, Slot)> {
         let mut out: Vec<(&str, Slot)> = self.var.iter().map(|v| (v.as_str(), Slot::Number)).collect();
         match &self.op {
@@ -250,6 +252,15 @@ impl Entry {
                 out.push((var, Slot::Any));
                 if let SetValue::Reading(w) = value {
                     out.extend(w.variable());
+                }
+            }
+            // 496: the list itself is no variable (`programs::lists`); its key counts, so a
+            // variable alone there is a number's.
+            Op::Lookup { var, key, .. } => {
+                out.push((var, Slot::Any));
+                if let ListKey::Reading(w) = key {
+                    let alone = matches!(w, Reading::Variable { .. });
+                    out.extend(w.variable().map(|(n, slot)| (n, if alone { Slot::Number } else { slot })));
                 }
             }
             op => {
@@ -353,6 +364,17 @@ impl Entry {
                 t
             }
             Op::Set { var, value } => format!("{var} = {}", value.describe(var)),
+            Op::List { name, entries } => {
+                let one = |v: &VarValue| match v {
+                    VarValue::Number(n) => n.to_string(),
+                    VarValue::Named(n) => n.id().to_string(),
+                };
+                format!("{name} = [{}]", entries.iter().map(one).collect::<Vec<_>>().join(", "))
+            }
+            Op::Lookup { var, list, key } => match key {
+                ListKey::Number(n) => format!("{var} = {list}[{n}]"),
+                ListKey::Reading(r) => format!("{var} = {list}[{}]", r.describe()),
+            },
             Op::Note { text } => format!("# {text}"),
             Op::Unparsed { text } => format!("unparsed: {text}"),
         };
@@ -563,6 +585,19 @@ pub enum Op {
         var: String,
         value: SetValue,
     },
+    /// (496) `<NAME> = [<entry>, <entry>, ...]`: free, as a note is (no step, no outcome): a list,
+    /// numbers or names all of one type, at least one, that belongs to the program it is written
+    /// in, wherever it stands there. Only [`Op::Lookup`] reads it (`programs::lists`).
+    List { name: String, entries: Vec<VarValue> },
+    /// (496) `<VAR> = <LIST>[<key>]` (the day, once per running processor): gives a program
+    /// variable the entry of its own program's list that the key counts to, from 1. No such entry
+    /// leaves the variable as it was: failed.
+    Lookup {
+        #[serde(rename = "variable")]
+        var: String,
+        list: String,
+        key: ListKey,
+    },
     /// (463) `continue`: free, no outcome. Sends the pointer round the innermost `while` or
     /// `until done` around it (a `while` by its condition, an `until done` always on a fresh
     /// pass), or with none to the program's first line. A struct variant, so a stray key is
@@ -632,10 +667,10 @@ impl Op {
         matches!(self, Op::Note { .. } | Op::Unparsed { .. })
     }
 
-    /// `continue`, `break` or `breakpoint`: a free line with nothing to run, no goal and no
-    /// outcome of its own.
+    /// `continue`, `break`, `breakpoint` or (496) a list: a free line with nothing to run, no goal
+    /// and no outcome of its own.
     pub fn is_free_control(&self) -> bool {
-        matches!(self, Op::Continue {} | Op::Break {} | Op::Breakpoint {})
+        matches!(self, Op::Continue {} | Op::Break {} | Op::Breakpoint {} | Op::List { .. })
     }
 
     /// A block line: the lines one deeper under it are its body.
@@ -852,6 +887,16 @@ pub enum SetValue {
     Sub(Fx),
     /// (487) An ideology's or project's id.
     Name(String),
+}
+
+/// (496) Which entry an `X = LIST[key]` line takes, counted from 1: a whole number, or a reading's
+/// value now (a number variable's too), rounded down. JSON as [`SetValue`]'s: `{"number": "2"}`,
+/// `{"reading": {"kind": "run_number"}}`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
+pub enum ListKey {
+    Number(Fx),
+    Reading(Reading),
 }
 
 /// An `act` line's amount: `N` (`{"n": 3}`; `up to N` for `set pads`) or `all`.

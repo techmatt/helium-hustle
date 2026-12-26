@@ -410,9 +410,9 @@ function StatusBar({ s }: { s: Store }) {
         label={`${held(energy?.amount ?? '0')} / ${num(energy?.cap ?? '0')}`}
       />
       <span class="status-rate" data-testid="energy-rate">
-        {/* Short or plain: Energy at its cap is spare power, not news, so no "capped" here,
-            nor "to projects" or "sold", which the bar has no room for (Resources marks each). */}
-        {v.retires_next ? '—' : energy !== undefined && !isCapped(energy) && !surplusUsed(energy) ? <RateCell r={energy} /> : perDay(energy?.per_day ?? '0')}
+        {/* At its cap, Resources' own "+7 CAP" and hover (496, Matt); a surplus that all goes to
+            projects or is sold reads as a plain rate (Resources marks each). */}
+        {v.retires_next ? '—' : energy !== undefined && (isCapped(energy) || !surplusUsed(energy)) ? <RateCell r={energy} compact={isCapped(energy)} /> : perDay(energy?.per_day ?? '0')}
       </span>
       {s.cheatsEnabled && <AutoplayBar s={s} />}
     </footer>

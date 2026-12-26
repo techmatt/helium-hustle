@@ -226,7 +226,101 @@ pub(super) fn unmark(mut op: Op, names: &[String]) -> Result<(Op, Option<String>
     Ok((op, var))
 }
 
-/// (328, 487) `<NAME> = <number | reading | name | NAME + N | NAME - N>`; `None` for a line of
+/// (496) The name of the list `text` writes or tries to (`NAME = [`...), whatever follows.
+pub(crate) fn list_name(text: &str) -> Option<&str> {
+    let (name, right) = text.split_once('=')?;
+    let name = name.trim();
+    (programs::variables::well_formed(name) && right.trim_start().starts_with('[')).then_some(name)
+}
+
+/// (496) Why a list anywhere but on its own two lines doesn't read.
+pub(super) const LIST_LINES: &str =
+    "a list is written on a line of its own, NAME = [a, b, c], and read by one, VARIABLE = NAME[key]";
+
+/// (496) Whether a line that doesn't read has a list in it: a bracket, outside any saved name.
+pub(super) fn names_a_list(line: &str) -> bool {
+    line.contains('[') && !line.contains(['"', '\u{201c}', '{'])
+}
+
+/// (496) `[<entry>, <entry>, ...]`: each a number, or an ideology's, a resource's or a project's
+/// name, written out. Whether they are all of one type is `programs::check_line`'s to say.
+fn list_line(name: &str, right: &str) -> Result<Op, String> {
+    let inner = right
+        .strip_prefix('[')
+        .and_then(|x| x.strip_suffix(']'))
+        .ok_or_else(|| format!("a list ends in its closing bracket: {name} = [a, b, c]"))?;
+    if inner.contains(['[', ']']) {
+        return Err("a list holds no lists".to_string());
+    }
+    if inner.trim().is_empty() {
+        return Err(format!("{name} needs at least one entry"));
+    }
+    let entry = |text: &str| -> Result<VarValue, String> {
+        let text = text.trim();
+        if text.is_empty() {
+            return Err("an empty entry: one comma between two entries".to_string());
+        }
+        if let Ok(v) = Fx::parse(text) {
+            return Ok(VarValue::Number(v));
+        }
+        match thing_named(text) {
+            Some(id) => programs::variables::kind_of(&id)
+                .and_then(|k| VarValue::named(k, &id))
+                .ok_or_else(|| format!("a list can't hold {}", programs::variables::thing_name(&id))),
+            None => {
+                Err(format!("{text:?} isn't a number, or an ideology, resource or project: entries are written out"))
+            }
+        }
+    };
+    let entries = inner.split(',').map(entry).collect::<Result<_, _>>()?;
+    Ok(Op::List { name: name.to_string(), entries })
+}
+
+/// (496) `LIST[key]`: the entry variable `var` takes.
+fn lookup_line(var: &str, right: &str) -> Result<Op, String> {
+    let (list, rest) = right.split_once('[').ok_or(LIST_LINES)?;
+    let list = list.trim();
+    if !programs::variables::well_formed(list) {
+        let word = !list.is_empty() && list.chars().all(|c| c.is_ascii_alphanumeric() || c == '_');
+        let upper = list.to_uppercase();
+        return Err(if word && programs::variables::well_formed(&upper) {
+            format!("{list:?}: a list's name is in capitals ({upper})")
+        } else {
+            LIST_LINES.to_string()
+        });
+    }
+    let key = match rest.split_once(']') {
+        Some((key, "")) => key.trim(),
+        Some((key, _)) if key.contains('[') => return Err("one list's entry can't pick another's".to_string()),
+        Some(_) => return Err(format!("nothing goes after the closing bracket: {var} = {list}[key]")),
+        None => return Err(format!("no closing bracket: {var} = {list}[key]")),
+    };
+    if key.is_empty() {
+        return Err(format!("{list}[which entry?]: a number from 1, a number variable or a reading"));
+    }
+    let key = if let Ok(v) = Fx::parse(key) {
+        ListKey::Number(v)
+    } else if programs::variables::well_formed(key) && programs::variables::not_a_game_word(key) {
+        ListKey::Reading(Reading::Variable { name: key.to_string() })
+    } else {
+        ListKey::Reading(reading_given(key).map_err(|why| {
+            if is_sum(key) {
+                "a list's brackets take a number, a number variable or a reading: no sums".to_string()
+            } else {
+                why
+            }
+        })?)
+    };
+    Ok(Op::Lookup { var: var.to_string(), list: list.to_string(), key })
+}
+
+/// A sum (or product) in a place that takes none.
+fn is_sum(text: &str) -> bool {
+    text.contains(['+', '*', '/']) || text.contains(" - ")
+}
+
+/// (328, 487) `<NAME> = <number | reading | name | NAME + N | NAME - N>`, (496) `<NAME> = [a, b, c]`
+/// or `<NAME> = <LIST>[key]`; `None` for a line of
 /// another form (no `=`, or more than a word before it: `if day = 3`).
 pub(super) fn assign_line(line: &str) -> Result<Option<(Op, Option<String>)>, String> {
     use programs::variables::{not_a_game_word, well_formed};
@@ -234,7 +328,18 @@ pub(super) fn assign_line(line: &str) -> Result<Option<(Op, Option<String>)>, St
         return Ok(None);
     };
     let (var, right) = (left.trim(), right.trim());
-    let game_name = |n: &str| format!("{n} is a name in the game, so it can't be a variable");
+    let what = if right.starts_with('[') { "list" } else { "variable" };
+    let game_name = |n: &str| format!("{n} is a name in the game, so it can't be a {what}");
+    // 496: a list's line, or one that reads one, under a name in capitals that isn't one (`L`, `MY LIST`).
+    let caps = |c: char| c.is_ascii_uppercase() || c.is_ascii_digit() || c == '_' || c == ' ';
+    let word = var.split(' ').next().unwrap_or("").to_lowercase();
+    let named = !var.is_empty() && var.chars().all(caps) && word != "set" && !KEYWORDS.contains(&word.as_str());
+    if named && names_a_list(right) && !well_formed(var) {
+        return Err(format!(
+            "{var:?}: a {what}'s name is capital letters, digits and underscores, starting with a letter, \
+             at least two characters"
+        ));
+    }
     if let Some((first, name)) = var.split_once(char::is_whitespace) {
         let name = name.trim();
         // No `SET` any more: the line without it.
@@ -254,13 +359,13 @@ pub(super) fn assign_line(line: &str) -> Result<Option<(Op, Option<String>)>, St
         // (329) Suggest the capitals only where they make a name (`x` to `X` doesn't).
         return Err(if !well_formed(&upper) {
             format!(
-                "{var:?}: a variable's name is capital letters, digits and underscores, starting with a letter, \
+                "{var:?}: a {what}'s name is capital letters, digits and underscores, starting with a letter, \
                  at least two characters"
             )
         } else if !not_a_game_word(&upper) {
             game_name(var)
         } else {
-            format!("{var:?}: a variable's name is in capitals ({upper})")
+            format!("{var:?}: a {what}'s name is in capitals ({upper})")
         });
     }
     if !not_a_game_word(var) {
@@ -271,6 +376,12 @@ pub(super) fn assign_line(line: &str) -> Result<Option<(Op, Option<String>)>, St
     };
     if right.is_empty() {
         return Err(format!("{var} = what? (a number, a reading, a name, or {var} + N)"));
+    }
+    if right.starts_with('[') {
+        return list_line(var, right).map(|op| Some((op, None)));
+    }
+    if right.contains(['[', ']']) {
+        return lookup_line(var, right).map(|op| Some((op, None)));
     }
     if let Ok(v) = Fx::parse(right) {
         return set(SetValue::Number(v), None);
@@ -295,8 +406,7 @@ pub(super) fn assign_line(line: &str) -> Result<Option<(Op, Option<String>)>, St
     }
     assigned(right).map_or_else(
         |why| {
-            let sum = right.contains(['+', '*', '/']) || right.contains(" - ");
-            Err(if sum {
+            Err(if is_sum(right) {
                 format!("{var} takes a number, a reading, a name, or {var} + N / {var} - N: no other sums")
             } else {
                 why
@@ -310,6 +420,21 @@ pub(super) fn assign_line(line: &str) -> Result<Option<(Op, Option<String>)>, St
 /// resource alone its amount: the variable's type says what it means), one of a variable's thing
 /// (`GOOD demand`), or an ideology's or project's name.
 fn assigned(right: &str) -> Result<SetValue, String> {
+    let plain = match reading_given(right) {
+        Ok(reading) => return Ok(SetValue::Reading(reading)),
+        Err(why) => why,
+    };
+    if let Some(id) = axis_named(right).or_else(|| project(right)) {
+        return Ok(SetValue::Name(id));
+    }
+    let words = words_of(right).join(" ");
+    let kind = words.ends_with('%') || named_reading(&words).is_some();
+    Err(if kind { plain } else { format!("no reading or name {right:?}") })
+}
+
+/// A reading standing alone (an `X = value` line's right side, 496 a list's key), in small letters
+/// or (487) with a variable's name for its thing.
+fn reading_given(right: &str) -> Result<Reading, String> {
     let read = |text: &str| {
         let words = words_of(text).join(" ");
         match words.strip_suffix('%') {
@@ -318,7 +443,7 @@ fn assigned(right: &str) -> Result<SetValue, String> {
         }
     };
     let plain = match read(right) {
-        Ok(reading) => return Ok(SetValue::Reading(reading)),
+        Ok(reading) => return Ok(reading),
         Err(why) => why,
     };
     // 493: every capital word marked, then each alone (`GOOD DEMAND`): these name one thing.
@@ -328,13 +453,8 @@ fn assigned(right: &str) -> Result<SetValue, String> {
         let (text, names) = mark_names(right, only);
         if let Ok(mut reading) = read(&text) {
             unmark_reading(&mut reading, &names);
-            return Ok(SetValue::Reading(reading));
+            return Ok(reading);
         }
     }
-    if let Some(id) = axis_named(right).or_else(|| project(right)) {
-        return Ok(SetValue::Name(id));
-    }
-    let words = words_of(right).join(" ");
-    let kind = words.ends_with('%') || named_reading(&words).is_some();
-    Err(if kind { plain } else { format!("no reading or name {right:?}") })
+    Err(plain)
 }

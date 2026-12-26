@@ -394,7 +394,11 @@ export type Op =
   /** A text-editor line that doesn't parse, kept as typed until fixed: free, never runs. */
   | { op: 'unparsed'; text: string }
   /** (328) `<VARIABLE> = ...`: a step; sets a program variable. */
-  | { op: 'set'; variable: string; value: SetValue };
+  | { op: 'set'; variable: string; value: SetValue }
+  /** (496) `<LIST> = [a, b, c]`: free; the program's own list. */
+  | { op: 'list'; name: string; entries: VariableValue[] }
+  /** (496) `<VARIABLE> = <LIST>[key]`: a step; sets a variable to one of the list's entries. */
+  | { op: 'lookup'; variable: string; list: string; key: { number: Fx } | { reading: Reading } };
 
 /** The program tab a line names: its slot (0-based) or (442) `this`, the tab the line runs in. */
 export type Tab = number | 'this';

@@ -22,10 +22,10 @@ export function isVariable(id: string | null | undefined): boolean {
   return !!id && /^[A-Z][A-Z0-9_]+$/.test(id);
 }
 
-/** (487) Whether a line other than an `if` or `while` names a program variable: Blocks shows it
- * read-only, as text. */
+/** (487) Whether a line other than an `if` or `while` names a program variable, or (496) writes a
+ * list: Blocks shows it read-only, as text. */
 export function namesVariable(e: Entry): boolean {
-  if (e.op === 'set' || e.var) return true;
+  if (e.op === 'set' || e.op === 'list' || e.op === 'lookup' || e.var) return true;
   if (e.op === 'command') return isVariable(e.target);
   if (e.op !== 'act' || (e.verb !== 'fund' && e.verb !== 'set_pads' && e.verb !== 'set_mass_driver')) return false;
   return isVariable(e.target) || isVariable(e.resource) || typeof e.up_to === 'string';
