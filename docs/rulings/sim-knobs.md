@@ -28,6 +28,7 @@ generalist's `KNOBS` list: a new knob gets its line here.
 - `simple_ships` (433; casual's and medium's): the simple ship rule. The open class of most strength per price is funded, one already paid into finished first (`ship_finish`); `ship_band`, `roster_band`, `ship_day` and `ship_reach` are off whatever their own knobs say; one project at a time, and no `YardsFirst` row (484).
 - `simple_talents` (449; casual's and medium's): the simple talent order (`generalist/cases.rs`, `Case::Cortex`) in place of skilled's, which takes War Footing second.
 - `steer` (484, on; casual and the simple player `steer=0`): each empty pad takes the good that pays most for the days it waits on it; off, every pad carries the loading order's first (Helium-3).
+- `resteer` (501, on): with `steer`, a pad whose good is hardly made picks again, its cargo back in the store.
 - `pads` (484, off; the simple player's `pads=2`): under `grow`, no more than this many Launch Pads, no Mass Driver and no maker of more than they carry.
 - Casual also plays `engines=0` and `promote=0` (below), the simple player `engines=0` and `cheap=100` (498).
 

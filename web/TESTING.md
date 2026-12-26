@@ -81,7 +81,7 @@ A story modal refuses every action and speed until read: `readStory()` reads one
 
 - **What the game tells the player, as text:** `HH_URL=… node web/scripts/panels.mjs [START]` (~25 s)
   writes each open panel's text and every hover card in it to `out/panels/<START>/<panel>.txt`
-  (START a named checkpoint, a quest id or a scenario; `act2_timeline4` by default). An audit or a
+  (START a named checkpoint, a quest id or a scenario; `mid_act2` by default). An audit or a
   text pass starts from these, not from the sources.
 - **The page's handles:** a nav tile is `.nav-tile[data-nav="<panel id>"]` (`panel(id)`); `runOnly`
   and `pickCommand` take a content command id (`cloud_compute`); a building is bought by clicking
@@ -123,7 +123,7 @@ A story modal refuses every action and speed until read: `readStory()` reads one
   a run has retired, as in every state `toAct2()` reaches.
 - **Act 2 with ideology ranks** (no cheat sets them): `toAct2`, then patch `run.ideology`
   scores in the save (below) and reload (237's `check.mjs`).
-- **A program on Tech levels** (438's `check.mjs`): the `act2_timeline4` checkpoint, then the
+- **A program on Tech levels** (438's `check.mjs`): the `mid_act2` checkpoint, then the
   cheats `{ kind: 'programming_unlocks' }` (Conditional Logic, Metaprogramming's `focus`) and
   `{ kind: 'earth_tech_row', upgrade: '<row id>' }`, which puts a track's Tech level at that
   row with no points; `hhDebug.program(0)` reads the pointer, outcomes and conditions per day.

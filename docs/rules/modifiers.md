@@ -21,7 +21,7 @@ its keys while on (which and how much: [../tables/ideology.md](../tables/ideolog
 | `storage_cap_mult` | Cortex | every cap but energy's (and boredom's) |
 | `shipment_credit_mult` | Cortex, Rapid Cycling (research, from Earth Tech) | shipment payouts |
 | `cargo_capacity_mult` | Earth Tech (Heavy Lift, the Aerospace Axiom's add-on) | cargo loaded per Load |
-| `pad_capacity_mult` | 1.a Big Launch (side quest, 357), Cortex | a pad's cargo when full |
+| `pad_capacity_mult` | Cortex | a pad's cargo when full, 1.a Big Launch's flat addition included ([shipments.md](shipments.md)) |
 | `ideology_gain_mult` | Achievements row 1 (282) | every Fund's push to its own axis ([ideology.md](ideology.md)) |
 | `buy_power_mult` | career peak power ([career.md](career.md)) | Buy Power's cost and output |
 | `boredom_growth_mult` | the Abstract Theorems research (each tier, for its run, 367), Cortex | boredom growth |

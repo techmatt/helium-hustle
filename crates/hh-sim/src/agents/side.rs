@@ -158,8 +158,8 @@ impl Side {
     /// The pads the open wants hold (207), paused; those held before and no longer wanted
     /// let go. A command wanted whose input is a pad's good, short of one execution: the
     /// pads carrying it stop loading until the command has run (a base that ships all its
-    /// stock never runs it). A launch wanted: the last pad, once full, waits for a payout
-    /// that reaches it ([`big_launch`] launches it then).
+    /// stock never runs it). A launch wanted: the last pad of two or more, once full, waits
+    /// for a payout that reaches it ([`big_launch`] launches it then).
     fn hold(&mut self, p: &mut Player, open: &[(String, Want)]) -> Option<String> {
         let v = p.view();
         let mut hold = BTreeSet::new();
@@ -180,7 +180,8 @@ impl Side {
                         }
                     }
                 }
-                Want::Launch(want) => {
+                // Never the only pad: a price that doesn't come would stop all trade (501).
+                Want::Launch(want) if v.pads.len() > 1 => {
                     if let Some((i, pad)) = v.pads.iter().enumerate().next_back() {
                         if pad.cargo >= pad.capacity && pad.pays < *want {
                             hold.insert(i as u32);
@@ -304,8 +305,8 @@ fn use_command(p: &mut Player, group: &[String]) -> String {
 
 /// One launch paying `want` credits (207): any pad whose pay reaches it now is launched;
 /// else the last pad carries the good worth most a unit at demand 1 (the config's base
-/// values) of those the base has or makes, and [`Side::hold`] keeps it full until its
-/// pay reaches `want` (`pays`: the credits paid, as a best launch counts them, 297).
+/// values) of those the base has or makes, and [`Side::hold`] keeps it full (with another pad
+/// to sell from) until its pay reaches `want` (`pays`: the credits paid, as a best launch counts them, 297).
 fn big_launch(p: &mut Player, want: hh_core::Fx) -> String {
     let v = p.view();
     if let Some(i) = v.pads.iter().position(|x| x.can_launch && x.pays >= want) {

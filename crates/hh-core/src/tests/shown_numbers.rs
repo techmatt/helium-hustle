@@ -74,7 +74,8 @@ fn the_pads_table_multiplies_to_a_launchs_pay() {
         m.speculators = f(crowd);
         demand::set(&r, &mut m);
         g.run.markets.insert(good.to_string(), m);
-        g.run.pads[i] = Pad { good: Some(good.to_string()), paused: false, cargo: f("100"), cooldown: 0 };
+        g.run.pads[i] =
+            Pad { good: Some(good.to_string()), paused: false, cargo: r.p.shipments.pad_cargo_capacity, cooldown: 0 };
     }
     for i in 0..4 {
         let good = g.run.pads[i].good.clone().unwrap();
@@ -86,7 +87,7 @@ fn the_pads_table_multiplies_to_a_launchs_pay() {
         assert_eq!(accord, good == "he3", "a project's bonus on one good");
         let had = g.amount("credits");
         shipments::launch(&r, &mut g, i);
-        assert!(near(g.amount("credits") - had, p.unit * f("100")), "{good}");
+        assert!(near(g.amount("credits") - had, p.unit * r.p.shipments.pad_cargo_capacity), "{good}");
     }
     // The exact demand waits for Market Awareness.
     g.run.research.remove("market_awareness");

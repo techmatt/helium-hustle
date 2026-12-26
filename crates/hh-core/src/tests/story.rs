@@ -112,8 +112,8 @@ fn act_1_reads_1_1_to_1_7() {
     let side: Vec<&str> = c.events.iter().filter(|e| e.is_side()).filter_map(|e| e.beat.as_deref()).collect();
     assert_eq!(
         side,
-        ["1.a", "2.a", "2.b", "2.c", "2.d"],
-        "1.c is gone (P1, 129); 1.b and 1.d moved to Act 2 (288); 2.c and 2.d new (299)"
+        ["1.a", "2.a", "2.b", "2.c", "2.d", "2.e", "2.f", "2.g"],
+        "1.c is gone (P1, 129); 1.b and 1.d moved to Act 2 (288); 2.c and 2.d new (299); 2.e to 2.g new (501)"
     );
 }
 
@@ -482,19 +482,17 @@ fn career_retire(r: &crate::rules::Rules, g: &mut GameState) {
     crate::modules::career::retire(r, g, false);
 }
 
-/// The side quests' permanent rewards: Big Launch's 20% bigger pads (357) and Three
+/// The side quests' permanent rewards: Big Launch's 20 more cargo a pad (501) and Three
 /// Voices' slower ideology decay in the gap, live while completed.
 #[test]
 fn side_quest_rewards_are_permanent_modifiers() {
     let r = rules();
     let mut g = r.new_game(1);
-    assert_eq!(crate::modifiers::modifier(&r, &g, "pad_capacity_mult"), Fx::ONE);
     let pad = crate::modules::shipments::pad_capacity(&r, &g);
     let plain = crate::modules::ideology::gap_decay_factor(&r, &g);
     g.career.completed_quests.insert("qbig_launch".into());
     g.career.completed_quests.insert("qthree_voices".into());
-    assert_eq!(crate::modifiers::modifier(&r, &g, "pad_capacity_mult"), f("1.2"));
-    assert_eq!(crate::modules::shipments::pad_capacity(&r, &g), pad * f("1.2"));
+    assert_eq!(crate::modules::shipments::pad_capacity(&r, &g), pad + f("20"));
     assert_eq!(crate::modifiers::modifier(&r, &g, "shipment_credit_mult"), Fx::ONE, "no launch-pay bonus");
     assert_eq!(crate::modifiers::modifier(&r, &g, "ideology_half_life_mult"), f("2"));
     assert!(crate::modules::ideology::gap_decay_factor(&r, &g) > plain, "decays slower");

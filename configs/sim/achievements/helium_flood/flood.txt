@@ -5,7 +5,8 @@
 # the first pads first), so FILL is the cargo on each pad. (After Shipping Efficiency a
 # load is 7: FILL runs behind the cargo, and full pads wait a few steps for it.) A pad built
 # mid-fill starts behind and misses that launch, waits full through the next fill, then
-# joins the flood.
+# joins the flood. A pad holds 100 only once side quest 1.a Big Launch is done (80 before
+# it): FILL then runs past a full pad, and three pads ship 240, short of the goal.
 @var FILL = 0
 @var PAD_FULL = 100
 @var FUEL = 60

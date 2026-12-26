@@ -147,16 +147,16 @@ fn set_opt(mut a: Vec<String>, k: &str, v: &str) -> Vec<String> {
 /// The `author` rows are the generalist at medium's looks, not the expert
 /// ([`LADDER_PLAYERS`]): a generalist edit moves them with casual's.
 const PINNED: &[(&str, u64, &str)] = &[
-    ("random", 1, "90188d4d26bee3e1"),
+    ("random", 1, "604ea7360dd710d5"),
     ("random", 2, "e6d0027c1c4559ca"),
-    ("greedy", 1, "aba9f1ce0fc3975c"),
-    ("greedy", 2, "4bebf79208ba6f30"),
-    ("author", 1, "b7b6b74e8bf17fb8"),
-    ("author", 2, "c05d6b4cf6ed0ebf"),
-    ("casual", 1, "1e5f0317cfdfd740"),
-    ("casual", 2, "7b3aeb4478829fd7"),
-    ("handsoff", 1, "f83c98e77cd08f4b"),
-    ("handsoff", 2, "a483435458d5c578"),
+    ("greedy", 1, "a5713059e7d3bb46"),
+    ("greedy", 2, "ee25fa34bcf5ba6f"),
+    ("author", 1, "1131b4b09e773dea"),
+    ("author", 2, "0209a2c587bb027e"),
+    ("casual", 1, "020a2477a699a6f6"),
+    ("casual", 2, "0275ff4083236b6c"),
+    ("handsoff", 1, "863fdeb1a09b3d18"),
+    ("handsoff", 2, "dc13eee43baf0601"),
 ];
 
 /// The view sim players read (`hh_sim::agents::set_full_view`) is process-wide, and tests run
@@ -314,7 +314,7 @@ fn full_view_child() {
 /// already open (Matt, 203: the golden start), 5 runs on seed 1, and checks the
 /// run after the one `if` was open in, where the loadout file plays, ships and
 /// buys. A new loadout file moves the pin: `python scripts/set_pins.py` copies it.
-const HANDSOFF_PIN: &str = "09b52400541daf07";
+const HANDSOFF_PIN: &str = "80f50d461b1204a1";
 
 #[test]
 #[ignore = "slow lane: a 5-run career (~1-4 s)"]
@@ -480,7 +480,7 @@ fn the_planner_under_the_author_and_the_reference_opening_play() {
 /// `planner/under.rs` or of the author's hooks keeps it; a change to how it plays, or a
 /// new search of the `career` strategies, moves it: `python scripts/set_pins.py` copies the
 /// new one in.
-const ECON_PIN: &str = "3f755a3e3c00f8d6";
+const ECON_PIN: &str = "6930e6fcbe573562";
 
 #[test]
 fn the_planner_under_the_author_is_pinned() {
@@ -500,7 +500,7 @@ fn the_planner_under_the_author_is_pinned() {
 /// The generalist's own play, pinned (221): 1,000 days of run 1 on seed 1. A refactor of
 /// `agents/generalist.rs` or its cases table keeps it; a change to how it plays moves it:
 /// `python scripts/set_pins.py` copies the new one.
-const GENERALIST_PIN: &str = "6206d2f20c07a52b";
+const GENERALIST_PIN: &str = "76c5a740b347325d";
 
 #[test]
 fn the_generalist_is_pinned() {

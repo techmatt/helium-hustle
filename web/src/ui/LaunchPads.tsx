@@ -4,7 +4,7 @@
 import type { View } from '../engine';
 import { num, small } from '../format';
 import { act, store, type Store } from '../store';
-import { Bar, PanelHeader, PanelLine, ResChip, Section, name, numBelow } from './common';
+import { Bar, PanelHeader, PanelLine, ResChip, Section, mathText, name, numBelow } from './common';
 import { padState } from './padState';
 import { Term } from './HelpCard';
 import { tip } from './helpText';
@@ -168,11 +168,14 @@ export function LaunchPads({ s }: { s: Store }) {
               >
                 <CargoPick v={v} good={p.good} pick={(good) => act({ type: 'set_pad_good', pad: i, good })} />
               </label>
-              {/* Short of full, the cargo is rounded down: 99.96 must not read 100 / 100. */}
-              <Bar
-                frac={Number(p.cargo) / Number(p.capacity)}
-                label={`${numBelow(p.cargo, p.capacity)} / ${num(p.capacity)}`}
-              />
+              {/* Short of full, the cargo is rounded down: 79.96 must not read 80 / 80. The hover
+                  breaks a capacity something adds to down by source (501). */}
+              <div data-testid={`capacity-${i}`} {...tip(mathText(p.capacity_math, (x) => `${num(x)} cargo`))}>
+                <Bar
+                  frac={Number(p.cargo) / Number(p.capacity)}
+                  label={`${numBelow(p.cargo, p.capacity)} / ${num(p.capacity)}`}
+                />
+              </div>
               {/* The shared Propellant pool against one launch's burn. */}
               <div class={`pad-fuel ${p.fueled ? 'pos' : 'neg'}`} data-testid={`fuel-${i}`} data-fueled={p.fueled}>
                 {/* Short, the pool is rounded down: 19.96 must not read as 20 / 20. */}

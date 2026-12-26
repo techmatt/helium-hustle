@@ -1,6 +1,6 @@
 //! The Shipments panel: launch pads, the loading order and the markets.
 
-use super::{DemandParts, DriverView, Factor, MarketView, PadView, PayView, Shown};
+use super::{DemandParts, DriverView, Factor, LineMath, MarketView, PadView, PayView, Shown};
 use crate::content::{content, ProjectReward};
 use crate::fx::Fx;
 use crate::modules::*;
@@ -60,6 +60,15 @@ fn pay(r: &Rules, g: &GameState, good: &str, m: &crate::state::Market, aware: bo
     }
 }
 
+/// A pad's capacity and what makes it up (`shipments::pad_capacity`).
+fn capacity_math(r: &Rules, g: &GameState) -> LineMath {
+    let mut factors: Vec<Factor> = crate::modules::events::pad_capacity_adds(g)
+        .map(|(e, value)| Factor { label: e.title.clone(), value, divide: false, add: true })
+        .collect();
+    factors.extend(super::stock::key_factors(r, g, &["pad_capacity_mult"]));
+    LineMath { base: r.p.shipments.pad_cargo_capacity, factors, value: shipments::pad_capacity(r, g) }
+}
+
 /// Every launch pad, in pad order.
 pub(super) fn pads(r: &Rules, g: &GameState) -> Vec<PadView> {
     (0..g.run.pads.len())
@@ -71,7 +80,8 @@ pub(super) fn pads(r: &Rules, g: &GameState) -> Vec<PadView> {
                 active: shipments::pad_active(g, i),
                 unpaid: i < g.active(shipments::LAUNCH_PAD) as usize && !shipments::pad_active(g, i),
                 cargo: p.cargo,
-                capacity: crate::modules::shipments::pad_capacity(r, g),
+                capacity: shipments::pad_capacity(r, g),
+                capacity_math: capacity_math(r, g),
                 cooldown: p.cooldown,
                 fuel: shipments::fuel(r, g),
                 load: shipments::load_amount(r, g),

@@ -839,11 +839,10 @@ pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec
             crate::content::content()
                 .research
                 .iter()
-                .filter(|it| research::shown(g, it) || known.research.contains(&it.id))
+                .filter(|it| research::shown(g, it) || research::kept(g, it) || known.research.contains(&it.id))
                 // 458: one kept for good is not locked, only done.
                 .map(|it| {
-                    Choice::new(it.id.clone(), it.name.clone())
-                        .now(research::shown(g, it) || research::flag_held(g, it))
+                    Choice::new(it.id.clone(), it.name.clone()).now(research::shown(g, it) || research::kept(g, it))
                 }),
         )
         .collect();

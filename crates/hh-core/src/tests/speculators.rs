@@ -168,7 +168,7 @@ fn launch_pay_and_command_credits_count_toward_a_wave() {
     let mut g = r.start(9, Some(crate::scenario::scenario("speculator_crowd").unwrap()));
     assert!(sum_crowds(&g) > Fx::ZERO, "the scenario starts with speculators on its markets");
     r.apply(&mut g, &crate::Action::SetPadGood { pad: 0, good: Some("he3".into()) }).unwrap();
-    g.run.pads[0].cargo = f("100");
+    g.run.pads[0].cargo = r.p.shipments.pad_cargo_capacity;
     let (counted, earned) = (speculators::recent_credits(&g), g.run.stats.credits_earned);
     r.apply(&mut g, &crate::Action::Launch { pad: 0 }).unwrap();
     let pay = g.run.stats.credits_earned - earned;

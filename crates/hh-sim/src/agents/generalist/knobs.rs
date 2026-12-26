@@ -84,6 +84,7 @@ pub const KNOBS: &[&str] = &[
     "grant",
     "grow",
     "steer",
+    "resteer",
     "pads",
 ];
 
@@ -397,6 +398,9 @@ pub struct Generalist {
     /// it ([`Generalist::steer_pads`]); off, every pad carries the first good. Strategy, not a
     /// rule: what a tier knows to do.
     pub(super) steer: bool,
+    /// `resteer` (501, on): with `steer`, a pad filling too slowly ([`growth::SLOW_FILL`]) picks its
+    /// good again as an empty one does, its cargo back in the store. Strategy, not a rule.
+    pub(super) resteer: bool,
     /// `pads=N` (484, the simple player's; 0 off): under the growth rule no more than N Launch
     /// Pads, no Mass Driver, and no maker of more than they carry. Strategy, not a rule.
     pub(super) pads: i64,
@@ -542,6 +546,7 @@ impl Generalist {
             engine_removal: Fx::ZERO,
             grow: k.get("grow", 60).clamp(0, 100_000),
             steer: k.get("steer", 1) > 0,
+            resteer: k.get("resteer", 1) > 0,
             pads: k.get("pads", 0).clamp(0, 1000),
             markets: growth::Markets::default(),
             growing: false,

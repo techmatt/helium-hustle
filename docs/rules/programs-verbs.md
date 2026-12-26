@@ -93,8 +93,7 @@ engine's rule above unchanged). The page keeps the marked slot beside its librar
 save, an autosave, a restart point, "New game from…", an imported save, a backup's game),
 sends one `set_startup` when that game's mark differs. So the program chosen last stays
 the startup program, none included; what the loaded run's Program A holds stays until the
-next run's start loads it, but for a **"New game from…" start** (476: Act 2 start, Act 2
-Timeline 4): as it opens, before its first day, the page loads the marked program into Program A
+next run's start loads it, but for a **"New game from…" start** (476: Act 2 start, Mid-Act 2): as it opens, before its first day, the page loads the marked program into Program A
 by one `load_loadout`, the Library's Load (its variables join, the tab counts as saved), also
 with no Metaprogramming (its Metaprogramming lines locked and skipped); with none marked,
 Program A stays as the start has it. A loaded game with no Metaprogramming takes no mark (the action is

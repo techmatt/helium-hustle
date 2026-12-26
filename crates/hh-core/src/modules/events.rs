@@ -126,6 +126,9 @@ pub fn holds(r: &Rules, g: &GameState, quest: &str, c: &Condition) -> bool {
         Condition::LaunchFull { resource } => best_cargo(g, resource) >= super::shipments::pad_capacity(r, g),
         Condition::ResearchCount { count } => g.run.research.len() >= *count as usize,
         Condition::IdeologyRankEach { rank } => each_axis_best(g) >= *rank,
+        Condition::IdeologyRanksNow { rank } => lowest_rank(r, g) >= *rank,
+        Condition::LandOwned { amount } => super::economy::land_owned(g) >= *amount,
+        Condition::ResourceHeld { resource, amount } => g.amount(resource) >= *amount,
         Condition::QuietDays { days } => g.run.day + 1 >= g.run.last_order.unwrap_or(0) + *days,
         Condition::EarthTechPoints { amount } => g.saga.timeline.as_ref().is_some_and(|t| t.earth_tech_made >= *amount),
         Condition::EarthTech { tech } => super::earth_tech::held(g, tech),
@@ -171,6 +174,9 @@ pub fn progress(r: &Rules, g: &GameState, c: &Condition) -> Option<(Fx, Fx)> {
         Condition::TradeCredits { amount } => Some((g.run.stats.trade_credits, *amount)),
         Condition::ResearchCount { count } => Some((n(g.run.research.len() as u64), n((*count).into()))),
         Condition::IdeologyRankEach { rank } => Some((Fx::from_int(each_axis_best(g)), Fx::from_int(*rank))),
+        Condition::IdeologyRanksNow { rank } => Some((Fx::from_int(lowest_rank(r, g)), Fx::from_int(*rank))),
+        Condition::LandOwned { amount } => Some((super::economy::land_owned(g), *amount)),
+        Condition::ResourceHeld { resource, amount } => Some((g.amount(resource), *amount)),
         Condition::LaunchCargo { resource, amount } => Some((best_cargo(g, resource), *amount)),
         Condition::LaunchFull { resource } => Some((best_cargo(g, resource), super::shipments::pad_capacity(r, g))),
         Condition::QuietDays { days } => {
@@ -224,6 +230,9 @@ pub fn kind(c: &Condition) -> &'static str {
         Condition::LaunchFull { .. } => "launch_full",
         Condition::ResearchCount { .. } => "research_count",
         Condition::IdeologyRankEach { .. } => "ideology_rank_each",
+        Condition::IdeologyRanksNow { .. } => "ideology_ranks_now",
+        Condition::LandOwned { .. } => "land_owned",
+        Condition::ResourceHeld { .. } => "resource_held",
         Condition::QuietDays { .. } => "quiet_days",
         Condition::EarthTechPoints { .. } => "earth_tech_points",
         Condition::EarthTech { .. } => "earth_tech",
@@ -276,6 +285,11 @@ fn each_axis_best(g: &GameState) -> i64 {
     crate::content::AXES.iter().map(|a| best_rank(g, a)).min().unwrap_or(0)
 }
 
+/// The lowest of the run's ranks now over the axes.
+fn lowest_rank(r: &Rules, g: &GameState) -> i64 {
+    crate::content::AXES.iter().map(|a| super::ideology::rank(r, g, a)).min().unwrap_or(0)
+}
+
 pub fn sub_key(quest: &str, sub: &str) -> String {
     format!("{quest}:{sub}")
 }
@@ -310,8 +324,12 @@ pub fn apply_unlocks(g: &mut GameState, e: &Event) {
             Unlock::Grant { resource, amount } => {
                 grant(g, resource, *amount);
             }
-            // Read live while the quest is completed (modifiers.rs; `talent_points`).
-            Unlock::Modifier { .. } | Unlock::TalentPoints { .. } => {}
+            Unlock::KeepResearch { research } => super::projects::grant_research(g, research),
+            // Read live while the quest is completed (modifiers.rs; `talent_points`,
+            // `pad_capacity_add`).
+            Unlock::Modifier { .. } | Unlock::TalentPoints { .. } | Unlock::PadCapacity { .. } => {}
+            // A run's start's alone ([`reapply`]).
+            Unlock::StartWith { .. } => {}
             // An `on_complete`'s, once ([`complete`]).
             Unlock::BonusShip => {}
         }
@@ -366,6 +384,51 @@ pub fn talent_points(g: &GameState) -> u32 {
             .collect()
     });
     give.iter().filter(|(id, _)| g.career.completed_quests.contains(*id)).map(|&(_, n)| n).sum()
+}
+
+/// Each completed quest's `pad_capacity` unlock (501: Big Launch), with the quest.
+pub fn pad_capacity_adds(g: &GameState) -> impl Iterator<Item = (&'static Event, Fx)> + '_ {
+    // The quests that give any, found once (a pad's capacity is read many times a day).
+    static GIVE: std::sync::OnceLock<Vec<(&'static Event, Fx)>> = std::sync::OnceLock::new();
+    let give = GIVE.get_or_init(|| {
+        let of = |e: &'static Event| {
+            e.unlocks.iter().filter_map(move |u| match u {
+                Unlock::PadCapacity { amount } => Some((e, *amount)),
+                _ => None,
+            })
+        };
+        content().events.iter().flat_map(of).collect()
+    });
+    give.iter().copied().filter(|(e, _)| g.career.completed_quests.contains(&e.id))
+}
+
+/// A completed quest keeps research `id` for good (501, `keep_research`).
+pub fn keeps_research(g: &GameState, id: &str) -> bool {
+    static KEEP: std::sync::OnceLock<Vec<(&'static str, &'static str)>> = std::sync::OnceLock::new();
+    let keep = KEEP.get_or_init(|| {
+        let of = |e: &'static Event| {
+            e.unlocks.iter().filter_map(move |u| match u {
+                Unlock::KeepResearch { research } => Some((e.id.as_str(), research.as_str())),
+                _ => None,
+            })
+        };
+        content().events.iter().flat_map(of).collect()
+    });
+    keep.iter().any(|(quest, research)| *research == id && g.career.completed_quests.contains(*quest))
+}
+
+/// (501, `Cheat::SideQuest`) Side quest `id` counts as completed in an earlier run: its lasting
+/// `unlocks` hold from now, as at a run's start; its `on_complete` (a ship) is not given, and
+/// nothing is noted. One already completed is left as it is.
+pub(crate) fn grant_side_quest(g: &mut GameState, id: &str) -> Result<(), String> {
+    let Some(e) = content().event(id).filter(|e| e.is_side()) else {
+        return Err(format!("cheat: {id:?} is no side quest"));
+    };
+    if g.career.completed_quests.insert(e.id.clone()) {
+        g.career.seen_events.insert(e.id.clone());
+        apply_unlocks(g, e);
+    }
+    Ok(())
 }
 
 /// A later chain quest of `q`'s act that skips the quests before it (299, `skips_earlier`):
@@ -515,11 +578,18 @@ pub fn trim_activity(r: &Rules, g: &mut GameState) {
     g.run.activity.drain(..over);
 }
 
-/// Run start: every event the career has seen re-applies its unlocks; `after` hears of each.
-pub fn reapply(g: &mut GameState, mut after: impl FnMut(&GameState, &'static Event)) {
+/// Run start: every event the career has seen re-applies its unlocks, a `start_with` too (the
+/// rest of its amount over the config's); `after` hears of each.
+pub fn reapply(r: &Rules, g: &mut GameState, mut after: impl FnMut(&GameState, &'static Event)) {
     for e in &content().events {
         if g.career.seen_events.contains(&e.id) {
             apply_unlocks(g, e);
+            for u in &e.unlocks {
+                if let Unlock::StartWith { resource, amount } = u {
+                    let has = r.p.economy.starting_resources.get(resource).copied().unwrap_or(Fx::ZERO);
+                    g.add(resource, (*amount - has).max(Fx::ZERO));
+                }
+            }
             after(g, e);
         }
     }

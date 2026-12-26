@@ -42,7 +42,8 @@ order's first good alone): each empty pad takes the good that pays most for the 
 on it, its return and the filling, each pad already on a good counted as one more dip in its
 demand. A good a program buys ships only from a pile past what is saved for, and one the next
 building is short of is left alone, unless a pad has begun to load it: a half-full pad launches
-nothing.
+nothing. A loading pad over `SLOW_FILL` days from full at what the run makes of its good picks
+again as an empty one does (`resteer`, 501).
 
 **What runs** (`energy_plan`): energy is what a grown run is short of (a Solar Panel's titanium
 price passes the store at about the seventeenth). While the makers eat more than there is, those
@@ -73,5 +74,5 @@ arrival read +110 (SE 9), from 444 to 554.
 bought ahead of the waves to come, credits paced over the days left, resting a good with cargoes
 to spare, holding every buy while a full pad waits on energy, a reserve for a run's first days,
 goods saved for the best class, the Dome's blueprints as a `Grow` row, growing on purchases of
-up to 100 or 150 days, Dreams priced at a launch's energy, switching a pad that has begun to load,
+up to 100 or 150 days, Dreams priced at a launch's energy, switching any pad that has begun to load (`resteer` does it only for one filling too slowly),
 the best class at its most a day whatever the run needs.

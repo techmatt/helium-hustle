@@ -122,7 +122,7 @@ keep its box.
   Skip intro, the saves set aside (when there are
   any, 401), Wipe everything; then **Cheats** (on
   by default for now, 289; `hh.cheats` '0' switches them off): with it on, the Saves tab's
-  **New game from…** starts (Act 2 start, Act 2 Timeline 4: docs/checkpoints.md; a new career
+  **New game from…** starts (Act 2 start, Mid-Act 2 (Timeline 4): docs/checkpoints.md; a new career
   is offered always), **Set current quest** (docs/rulings/sim-debug.md), All
   speeds, Play scene and the autoplayer's Player and Ideology, plus the Earth Tech and
   Ideologies views' reveal of what's hidden (display only).

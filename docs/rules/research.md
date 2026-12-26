@@ -2,15 +2,20 @@
 
 Research items are one-time upgrades bought with science between days. Each is hidden
 until a visibility condition holds, is lost at retirement (bought again each run, but for
-the project rewards under *Buying* and the `career_flag` items, kept for good), and
+the project rewards under *Buying* and the items *Kept for good*), and
 either unlocks commands or buildings (through their own `requires`) or changes a number
 elsewhere. Buying is a player action; research has no step of its own in
 [the day](day.md), and its effects are read where they apply.
 
 ## Rules
 
-**Visibility.** An item with a `career_flag` effect is never shown once its flag is set.
-Otherwise an item is shown, and so buyable, if its `reveal_when` holds now (its group's trigger
+**Kept for good** (`research::kept`): an item with a `career_flag` effect once its flag is set
+(bought once), and (501) one a completed side quest keeps (`keep_research`, [events.md](events.md):
+2.e Known on Earth's Geopolitical Intelligence, 2.f Early Warning's Threat Forecasting), which
+each run also counts as bought from day 0. *(default, 501)* So it counts toward 2.a Full Cluster's
+items, as the Blueprint Archive's do.
+
+**Visibility.** An item kept for good is never shown. Otherwise an item is shown, and so buyable, if its `reveal_when` holds now (its group's trigger
 this run, binding even for an item bought before, so every run's research unfolds in run 1's
 order) and it was bought in any run of the timeline (`career.researched`; a timeline's end
 empties it, [timeline.md](timeline.md)) and each `research_purchased` or `earth_tech` in its

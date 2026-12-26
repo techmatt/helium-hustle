@@ -2,7 +2,7 @@
 // one file a panel, for an audit, a text pass or a "does the game say this" question. The two
 // side columns, the same beside every panel, go in one file of their own. Against a `vite preview`:
 //   HH_URL=http://localhost:<port>/ node web/scripts/panels.mjs [START] [--cheats-off] [--out DIR]
-// START: a named checkpoint (act2_timeline4, the default; act2_start), a quest id with a saved
+// START: a named checkpoint (mid_act2, the default; act2_start), a quest id with a saved
 // checkpoint (qpower_boot_sequence) or a scenario (late_unlocks). --cheats-off switches Cheats
 // off once there (what Cheats already granted stays). Out: out/panels/<START>/<panel>.txt, a
 // hover as "[its target] card text", each text once a file. Exits 1 when a panel had no text.
@@ -16,7 +16,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const args = process.argv.slice(2);
 const cheatsOff = args.includes('--cheats-off');
 const outAt = args.indexOf('--out');
-const start = args.find((a, i) => !a.startsWith('--') && (outAt < 0 || i !== outAt + 1)) ?? 'act2_timeline4';
+const start = args.find((a, i) => !a.startsWith('--') && (outAt < 0 || i !== outAt + 1)) ?? 'mid_act2';
 const out = outAt >= 0 ? resolve(args[outAt + 1]) : resolve(root, 'out/panels', start);
 mkdirSync(out, { recursive: true });
 

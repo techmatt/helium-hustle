@@ -512,7 +512,7 @@ impl Generalist {
     /// maker with energy upkeep idles too, so the launch's energy gathers (Act 1's first launch
     /// on two Solar Panels otherwise waited for a third: ~60 days on seed 1).
     /// (406) A pad returning within `max_gap` days counts as taking its good (`glutted`'s
-    /// horizon): idled for its 25-day return (403), the makers stayed off until the next look,
+    /// horizon): idled while it returns (403), the makers stayed off until the next look,
     /// up to `max_gap` days, and the pad came back to a store too small to fill it.
     pub(super) fn idle_makers(&self, p: &mut Player) {
         let horizon = if self.return_room { u32::try_from(self.max_gap).unwrap_or(u32::MAX) } else { 0 };

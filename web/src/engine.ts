@@ -663,6 +663,8 @@ export interface PadView {
   unpaid: boolean;
   cargo: Fx;
   capacity: Fx;
+  /** (501) The capacity's math, for its hover. */
+  capacity_math: LineMath;
   cooldown: number;
   fuel: Fx;
   load: Fx;

@@ -74,7 +74,7 @@ export async function fetchCheckpoint(id: string): Promise<SavedCheckpointFile> 
 /** What an override does, in a few words (a tooltip); `names`: the view's display names
  * (204: the project and its resources showed by id). */
 export function overrideText(o: unknown, names: Record<string, string> = {}): string {
-  const c = o as { kind?: string; project?: string; costs?: Record<string, string>; research?: string };
+  const c = o as { kind?: string; project?: string; costs?: Record<string, string>; research?: string; quest?: string };
   const nm = (id: string) => names[id] ?? id;
   if (c.kind === 'project_costs' && c.costs) {
     return `${nm(c.project ?? '')} costs ${Object.entries(c.costs)
@@ -82,5 +82,6 @@ export function overrideText(o: unknown, names: Record<string, string> = {}): st
       .join(', ')}`;
   }
   if (c.kind === 'kept_research') return `${nm(c.research ?? '')} researched`;
+  if (c.kind === 'side_quest') return `${nm(c.quest ?? '')} done`;
   return JSON.stringify(o);
 }

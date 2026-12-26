@@ -25,9 +25,11 @@ Split from [sim.md](sim.md) in 372: the tools that start or play a game for Matt
   debug overrides that apply only to games started from it (cheats on), with no rules or
   content change for any override. *Start from (Matt, 2026-12-15; 372):* two, replacing
   Telescope run there: **Act 2 start** (right after the Telescope retires Act 1, at timeline
-  1's start) and **Act 2 Timeline 4** (timeline 4's start, the career played on by the strong
-  player as a Nationalist, on a seed where the mothership hasn't fallen yet: a solid
-  baseline Matt iterates toward strong and exploiting play from); both rebuild with the rest.
+  1's start) and **Mid-Act 2 (Timeline 4)** (Matt, Dec 26; 501: timeline 4's start as a good
+  player would have it, a baseline Matt iterates toward strong and exploiting play from). Wave 1
+  is truly beaten in an earlier timeline, the mothership never; 2.6 is the main quest; side
+  quests 1.a, 2.a, 2.c and 2.d are done (granted where the career didn't, 2.d with no ship), 2.b
+  and 2.e to 2.g are not; achievements are the career's own. Both rebuild with the rest.
   *Default (484, open):* the checkpoints' career plays skilled with `grow=0` (Act 2 without
   [484's growth](../generalist-growth.md)), as skilled itself now destroys the mothership in timeline 2 on every seed read.
   `telescope_run` ("Telescope run"; 255, P1, [sim-players.md](sim-players.md): the first

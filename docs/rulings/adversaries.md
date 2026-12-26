@@ -69,8 +69,8 @@ Split from [game.md](game.md) in 306. The Adversaries view and tracker are
   [experiments-costs.md](../experiments-costs.md), *An adversary's cost*). What an adversary does
   grows with your success: credits for the speculators, land for ATLAS. Act 1 is a
   tutorial with no balance target, so its numbers may change freely, each change recorded.
-- **Threat Forecasting (Matt, Dec 9; 306).** Research bought each run (a run's research, not
-  kept), opened when the first adversary is met (beside the Market Analysis group's reveal),
+- **Threat Forecasting (Matt, Dec 9; 306).** Research bought each run (a run's research, kept
+  only by side quest 2.f Early Warning; Matt, Dec 26; 501), opened when the first adversary is met (beside the Market Analysis group's reveal),
   priced like that group's cheaper items. It shows each met adversary's next action
   beside the countdown; for speculators, the next wave's size as it stands today and its split
   across the goods (Matt, Dec 23; 483; it may change before the wave). Programs can read it once Conditional Logic is owned (452).

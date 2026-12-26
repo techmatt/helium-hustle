@@ -103,7 +103,7 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   Artificial Cognition: 3 talent points spent; +1 talent point for good) and **A Ship of Your
   Own** (beside Earth's Armada: one Ships project completed; once, a second ship of that class,
   or after an AEGIS the strongest other open class). Side rewards like these happen once: no
-  small standing bonuses filling hover text. **Skipping a main quest:** when a later main
+  small standing bonuses filling hover text (but 501's three conveniences, below). **Skipping a main quest:** when a later main
   quest's goal is met, every unfinished main quest before it in the same act completes too,
   silently (no modal or scene; rewards and unlocks given), then the later one completes as
   usual; only goals ordinary earlier play can't meet skip, and a fall alone skips nothing.
@@ -111,6 +111,13 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   Armada's fleet share does not, since ordinary fleet growth can meet it early.
   **Timeline 1's loss is certain:** in timeline 1 only, wave 1 keeps spawning until Earth's
   fleet is gone; the repeats stay out of the displayed strength, the odds and Armada's goal.
+- **Three side quests give small conveniences for good (Matt, Dec 26; 501).** **Known on Earth**
+  (rank 5 in all three ideologies on one day, its text plain about how 2.b differs) keeps
+  Geopolitical Intelligence; **Early Warning** (250 land, free and built on, ATLAS's measure)
+  keeps Threat Forecasting; **Charged Start** (600 Energy at once) starts every run with 100
+  Energy. All hold through falls. *(default, 501)* They appear in timeline 2, once ATLAS is met
+  and from Act 2's start; Charged Start pays nothing on the day it completes; a kept item leaves
+  the Research panel and counts as researched, 2.a's count too.
 - **Act 2's yardsticks (Matt, Dec 6; 273).** Timeline 1 is a tutorial; **timeline 2 is the
   barometer** for Act 2: sim bars and pacing reads are judged on timeline 2. A reasonably
   skilled player beats the first mothership in **about 4 timelines** (a few pushing the

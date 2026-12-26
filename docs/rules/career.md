@@ -86,7 +86,7 @@ retirement brings the AI back online at once, nothing decays and the calendar ho
    ([buildings.md](buildings.md)), taking no land.
 6. Every building now held is recorded as owned in the career.
 7. Each seen event's unlocks are reapplied (panels, buildings, projects, side quest 2.a's 50
-   science; [events.md](events.md)).
+   science, 2.e's and 2.f's kept research, 2.g's Energy; [events.md](events.md)).
 8. Live `starting_research` project rewards' items counted as bought
    (`projects::starting_research`; [research.md](research.md)).
 9. Derived resources and pads refreshed (processors from Data Centers, a pad per Launch Pad).

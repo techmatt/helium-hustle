@@ -165,8 +165,8 @@ impl Model {
         }
         // The pad converter's numbers, from the config's shipments module.
         let sp = s.rules.config.module("shipments").expect("shipments module");
-        let (base_values, pad_cap, fuel) =
-            (sp.fx_map("base_values"), sp.fx("pad_cargo_capacity"), sp.fx("fuel_per_pad"));
+        let (base_values, fuel) = (sp.fx_map("base_values"), sp.fx("fuel_per_pad"));
+        let pad_cap = hh_core::modules::shipments::pad_capacity(&s.rules, &s.state);
         let load = hh_core::modules::shipments::load_amount(&s.rules, &s.state);
         let pay = hh_core::modifiers::modifier(&s.rules, &s.state, "shipment_credit_mult");
         for cmd in &c.commands {

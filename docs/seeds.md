@@ -179,5 +179,7 @@ fresh hands-free read: `handsfree --timelines 8 --json`; the sets were tuned on 
 6657-6680 a sixth time (498's tuning reads and talent pairs, revision 206: the same `timelines` command, about
 100 player arms). 6969-7016 (498's fresh tier read: the same command, every tier on the Nationalist and
 skilled on the other two axes, main 8562f564 and 498's players; and every good's base price ×0.8 on them).
+7017-7040 (501's fresh paired read, revision 209: the same command, every tier on the Nationalist, and
+medium and skilled again with 501's player changes). 193001-193300 (501: `checkpoints make --find`, the debug checkpoints' career).
 
-Next free: 7017
+Next free: 7041

@@ -5,7 +5,7 @@ Events are the quest chain ("Breadcrumbs", the `story` rows, in file order), sid
 and unlock effects that open buildings, panels, projects or flags. A chain quest's number
 is derived at load from its place in the chain (`act.k`: the `k`th quest of an act, `acts.json`),
 its `beat` and the head of its title (`1.3 — First Shipment`), never written in the data; a side
-quest carries its own `beat` (`1.a`, `2.a`, `2.b`; [../arc.md](../arc.md) maps beats to quests). No
+quest carries its own `beat` (`1.a`, `2.a`, `2.g`; [../arc.md](../arc.md) maps beats to quests). No
 rule reads them. Events are checked at step 12 of
 [the day](day.md), after the clamp; their unlocks are re-applied at the start
 of every run.
@@ -87,6 +87,11 @@ completed earlier in the same check can fire that same day.
 | `grant` (`resource`, `amount`) | adds the amount to this run's stock; re-applied at each run start (below), a starting bonus from then on |
 | `modifier` (`key`, `value`) | nothing when fired: while the quest counts as completed (for good: completions outlive every reset), the modifier key is multiplied by `value` ([modifiers.md](modifiers.md)). A side quest's permanent reward |
 | `talent_points` (`count`) | (299) nothing when fired: while the quest counts as completed (for good), `count` more talent points ([cortex.md](cortex.md)); 2.c Know Thyself's one |
+| `pad_capacity` (`amount`) | (501) nothing when fired: while the quest counts as completed (for good), each pad holds `amount` more cargo, before `pad_capacity_mult` ([shipments.md](shipments.md)); 1.a Big Launch's |
+| `keep_research` (`research`) | (501) the item is owned from now and from day 0 of every later run, through falls, and never on sale again ([research.md](research.md), *Kept for good*); 2.e's and 2.f's. Refused at load on an item with a `career_flag` |
+| `start_with` (`resource`, `amount`) | (501) nothing when fired: each later run starts with `amount` in place of `starting_resources`' (the difference added, never below it); 2.g Charged Start's |
+
+The last five are a quest's only (a load error on a one-off).
 
 **Run start.** Every event the career has seen (quests and one-offs alike) re-applies its
 unlocks at the start of each run, so an unlocked building, panel or project stays unlocked
@@ -141,12 +146,15 @@ Triggers, conditions and unlocks are content (`content/events.json`).
   [../arc.md](../arc.md)), Act 2's 2.1 to 2.6 ([../arc-act2.md](../arc-act2.md); 2.3 Feed the Yards' `set_flag` `yards_fed`
   turns launches into shipyard output, [production.md](production.md)), then the draft 3.1
   to 5.2 and the Epilogue.
-- **`side`**, each with a reward: 1.a Big Launch and 2.b Friends Everywhere a
+- **`side`**, each with a reward: 1.a Big Launch a `pad_capacity`, 2.b Friends Everywhere a
   `modifier`, 2.a Full Cluster a `grant` (50 Science, so every later run starts with it),
-  2.c Know Thyself a `talent_points` (one) and 2.d A Ship of Your Own a `bonus_ship`, once.
+  2.c Know Thyself a `talent_points` (one), 2.d A Ship of Your Own a `bonus_ship`, once, 2.e
+  Known on Earth and 2.f Early Warning a `keep_research` (Geopolitical Intelligence, Threat
+  Forecasting) and 2.g Charged Start a `start_with` (Energy).
   1.a hangs beside 1.5 Supply Line on `speculators_seen`; 2.a hangs beside 2.1 on
   `act2` (288), 2.b beside it on `later_timeline`, so it starts in timeline 2 (489); 2.c opens with 2.2's completion, 2.d beside 2.4 Earth's
-  Armada on `act2` (299).
+  Armada on `act2` (299). 2.e, 2.f and 2.g hang beside 2.1 on `later_timeline`, `atlas_met` and
+  `act2` (501).
 - **`ongoing`:** five silent ones that set flags and open panels and projects
   (`research_lab_built`; `act2_opened`, setting `act2` once a calendar runs, so never on Act
   1's last day, as the calendar starts after the events' check; `later_timeline`, setting `later_timeline` once a

@@ -274,6 +274,8 @@ pub struct PadView {
     pub unpaid: bool,
     pub cargo: Fx,
     pub capacity: Fx,
+    /// (501) `capacity`'s math: the config's, each quest's addition, the talents'.
+    pub capacity_math: LineMath,
     pub cooldown: u32,
     /// Propellant a launch burns.
     pub fuel: Fx,
@@ -884,7 +886,7 @@ pub struct View {
     /// The startup program's slot (293), and whether Metaprogramming lets the player mark one.
     pub startup: Option<u32>,
     pub startup_open: bool,
-    /// (458) The career holds a research bought once for good ([`research::holds_kept`]).
+    /// (458) The career holds a research kept for good ([`research::holds_kept`]).
     pub kept_research: bool,
     /// The longest name a saved program or talent setup takes (360: the libraries have no cap).
     pub loadout_name_max: usize,

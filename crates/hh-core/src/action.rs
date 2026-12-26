@@ -293,6 +293,10 @@ pub enum Cheat {
     /// bought in an earlier run is (476, a debug checkpoint's override). Refused on any other
     /// research, or before the one it builds on. Not an accelerator.
     KeptResearch { research: String },
+    /// One side quest counted as completed in an earlier run (501, a debug checkpoint's
+    /// override): its lasting reward holds from now, nothing given once (a ship) is. Nothing
+    /// for one already completed. Not an accelerator.
+    SideQuest { quest: String },
     /// Switches Sandbox on or off for the current run, at once (256, `cheat::sandbox_hold`):
     /// while on, boredom and the calendar are frozen, the run can't retire, and nothing
     /// counts toward career bests or timeline records (achievements still count, 282).

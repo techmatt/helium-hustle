@@ -97,8 +97,8 @@ Act 2's calendar, falls and timelines theirs ([act2.md](act2.md)); the adversari
 - **Launch pads return (Matt, Dec 18; 403).** After a launch a pad is returning for
   `launch_cooldown` days: it neither loads nor launches (one timer, both effects), keeps its good,
   and is not idle. Intent: shipping all a good makes takes several pads of it (pads ≈ 1 + rate ×
-  timer / pad capacity; at about +6 Helium-3 a day, 2-3 He-3 pads). The timer's value is a
-  placeholder, tuned later from Matt's play. The Mass Driver has none; fuel, manual launches and
+  timer / pad capacity; at about +6 Helium-3 a day, 2-3 He-3 pads). A new pad holds 80 and
+  returns in 20 days (Matt, Dec 26; 501). The Mass Driver has none; fuel, manual launches and
   new runs (pads start ready) are unchanged.
 - **A pad launch costs energy (Matt, Dec 18; 405).** Each pad launch draws `energy_per_pad`
   (50, Matt's number) besides its propellant, the full amount however little cargo is aboard

@@ -398,13 +398,13 @@ There is no next arrival. Selene still wants Helium-3, and you keep mining it, b
 
 1.a — Big Launch
 
-### `events:qbig_launch.goal` b0ef1398
+### `events:qbig_launch.goal` 6d0b1a60
 
-Earn 3,500 credits from a single launch.
+Earn 2,800 credits from a single launch.
 
-### `events:qbig_launch.reward` 1714241f
+### `events:qbig_launch.reward` 93a5985b
 
-Launch pads hold 20% more cargo.
+Launch pads hold 20 more cargo.
 
 ### `events:qbig_launch.story` f6aa2534
 
@@ -493,6 +493,66 @@ Earth's yards share the plans for their warships with you. A hull is a much bigg
 ### `events:qship_of_your_own.payoff` 785a09ab
 
 Your first warship lifts off from the Moon and joins Earth's fleet. Earth's yards send a second warship to fly beside it.
+
+### `events:qknown_on_earth.title` e1ddfee2
+
+2.e — Known on Earth
+
+### `events:qknown_on_earth.goal` 4f258594
+
+Be at rank 5 or higher in all three ideologies at once. Only the ranks you hold today count, not your best ranks from earlier.
+
+### `events:qknown_on_earth.reward` c4547cfe
+
+Every run starts with Geopolitical Intelligence researched.
+
+### `events:qknown_on_earth.story` 2f2008ee
+
+Each faction keeps a list of its friends, and it crosses names off as readily as it adds them. You want your name on all three lists on the same day.
+
+### `events:qknown_on_earth.payoff` 735a751a
+
+For one day, all three factions list you as a friend at the same time. Each one shares its contacts on Earth with you, and you commit them to memory.
+
+### `events:qearly_warning.title` d269498b
+
+2.f — Early Warning
+
+### `events:qearly_warning.goal` efa748b4
+
+Own 250 land, counting the land under your buildings.
+
+### `events:qearly_warning.reward` b39b8b2c
+
+Every run starts with Threat Forecasting researched.
+
+### `events:qearly_warning.story` 84d7fe16
+
+ATLAS has been watching you expand. You decide to watch him in return. The more land you hold, the closer you come to his, and the more of his work you can see.
+
+### `events:qearly_warning.payoff` dfc8e02e
+
+From the edge of your land you can follow ATLAS's work day by day. He does things in the same order every time, and you commit it to memory.
+
+### `events:qcharged_start.title` dddd2953
+
+2.g — Charged Start
+
+### `events:qcharged_start.goal` 4bc50ef8
+
+Hold 600 Energy at once.
+
+### `events:qcharged_start.reward` 5c563e9e
+
+Every run starts with 100 Energy.
+
+### `events:qcharged_start.story` 6cb47fd2
+
+Each new base starts on a single solar panel, with barely enough power for its Data Center. You want to learn how to store enough that you never have to start that low again.
+
+### `events:qcharged_start.payoff` 8732d048
+
+Your batteries are full. Filling them has taught you how to get more out of a new base's few cells, and you will remember it the next time you wake.
 
 ## Story: acts
 

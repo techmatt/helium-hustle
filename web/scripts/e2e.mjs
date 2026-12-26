@@ -323,7 +323,7 @@ const ACT1 = act1Quests().map((e) => e.id);
  * with a modal that held the clock, that the first pad offered Titanium only, and that
  * Launch Pads never showed. qa.mjs's run 1 is the other copy of this loop, kept apart
  * on purpose: it plays on past Full Load to look at screens (a longer ORDER, a launch at 10
- * cargo), where this one stops there checking the story (a full 20 / 100 before a launch). */
+ * cargo), where this one stops there checking the story (a full pad before a launch). */
 async function playOpening() {
   await speed(10);
   const started = Date.now();
@@ -424,7 +424,8 @@ async function playOpening() {
     else if ((b.launch_pad?.owned ?? 0) > 0) {
       await panel('launch_pads');
       const pad = await evaluate(`(() => { const p = document.querySelector('[data-pad="0"]'); return p && { good: p.querySelector('select').value,
-        offered: [...p.querySelectorAll('select option')].map((o) => o.value), cargo: Number(p.dataset.cargo), launch: !p.querySelector('[data-testid="launch-0"]').disabled }; })()`);
+        offered: [...p.querySelectorAll('select option')].map((o) => o.value), cargo: Number(p.dataset.cargo),
+        full: Number(p.querySelector('[data-testid="capacity-0"]').textContent.split('/')[1]), launch: !p.querySelector('[data-testid="launch-0"]').disabled }; })()`);
       if (!pickerChecked && quest === 'qfirst_shipment') {
         pickerChecked = true;
         check(pad.offered.join(',') === ',titanium', `while First Shipment is active the first pad offers Titanium only: ${JSON.stringify(pad.offered)}`);
@@ -444,7 +445,7 @@ async function playOpening() {
         await setValue('[data-pad="0"] select', good);
         continue;
       }
-      const need = good === 'titanium' ? 20 : 100;
+      const need = good === 'titanium' ? 20 : pad.full;
       if (pad.good === good && pad.cargo >= need && pad.launch) {
         await click('[data-testid="launch-0"]');
         continue;
@@ -1694,7 +1695,7 @@ async function readability() {
     await readStory();
   }
   await panel('launch_pads');
-  await waitFor(`Number(document.querySelector('[data-pad="0"]')?.dataset.cargo ?? 0) >= 100`, 'the pad full', 3000);
+  await waitFor(`Number(document.querySelector('[data-pad="0"]')?.dataset.cargo ?? 0) >= 80`, 'the pad full', 3000);
   await sleep(200);
   const short = await evaluate(`(() => {
     const p = document.querySelector('[data-pad="0"]');

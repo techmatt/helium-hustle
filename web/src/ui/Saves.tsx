@@ -4,7 +4,7 @@
 // flashes; Delete confirms; the row's menu and rename are ListRow.tsx's, the Library's). Autosaves are a short list of their own, rolled by the game and
 // never a named save. Then the two restart points ("Restart this run", "Restart this
 // timeline": free, each loads its point paused), "New game from…" (a new career; with Cheats
-// on, the saved starts: Act 2 start, Act 2 Timeline 4), and the files (one save, the two
+// on, the saved starts: Act 2 start, Mid-Act 2 (Timeline 4)), and the files (one save, the two
 // libraries together, everything). Loading anything reloads the page to it, paused, after the
 // game in play is autosaved. All of it is saves.ts's and store.ts's; nothing here holds a rule.
 
@@ -229,7 +229,7 @@ function Restart({ timelines }: { timelines: boolean }) {
 }
 
 /** New game from…: a new career ("Start a new career…"), and with Cheats on the saved starts (372: Act 2 start,
- * Act 2 Timeline 4; a developer's one only behind `?dev`). */
+ * Mid-Act 2 (Timeline 4); a developer's one only behind `?dev`). */
 function NewGameFrom({ s }: { s: Store }) {
   const [confirm, setConfirm] = useState(false);
   const starts = s.cheatsEnabled ? savedCheckpoints().filter((c) => c.named && (DEV || !c.dev)) : [];

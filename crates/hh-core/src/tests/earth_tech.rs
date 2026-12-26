@@ -749,7 +749,7 @@ fn a_pads_pays_is_what_its_launch_pays_with_fringe_dividends() {
     own(&mut g, "launch_pad", 1);
     // Set directly: this game's quest holds the pads' goods.
     g.run.pads[0].good = Some("he3".into());
-    g.run.pads[0].cargo = f("100");
+    g.run.pads[0].cargo = r.p.shipments.pad_cargo_capacity;
     set(&mut g, "propellant", "25");
     set(&mut g, "energy", "100");
     let (payout, pays) = (crate::modules::shipments::payout(&r, &g, 0), r.view(&g).pads[0].pays);

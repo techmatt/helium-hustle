@@ -4,9 +4,11 @@
 
 use super::*;
 
-/// Days a pad is away or being filled for each launch, at least: its return and the looks'
-/// lag (strategy).
-const PAD_DAYS: i64 = 32;
+/// Days a pad waits past its return for each launch, at least: the looks' lag (strategy).
+const PAD_LAG: i64 = 7;
+/// (501) A loading pad this many days or more from full, at what the run makes of its good,
+/// picks its good again (`resteer`).
+pub(super) const SLOW_FILL: i64 = 100;
 /// Program steps' energy counted as needed while growing: the steps past these run on what the
 /// buildings leave (strategy).
 pub(super) const FED_STEPS: u32 = 2;
@@ -57,6 +59,8 @@ pub(super) struct Markets {
     pub cargo: Fx,
     pub fuel: Fx,
     pub energy: Fx,
+    /// Days a pad is away or being filled for each launch, at least: its return and [`PAD_LAG`].
+    pub pad_days: Fx,
     /// What multiplies a Load's size (Heavy Lift's; a research's new size is before it).
     pub load_mult: Fx,
 }
@@ -83,6 +87,7 @@ impl Markets {
             cargo: shipments::pad_capacity(r, g).max(Fx::ONE),
             fuel: shipments::fuel(r, g),
             energy: shipments::launch_energy(r),
+            pad_days: Fx::from_int(r.config.module("shipments").map_or(0, |x| x.int("launch_cooldown")) + PAD_LAG),
             load_mult: hh_core::modifiers::modifier(r, g, "cargo_capacity_mult"),
         }
     }
@@ -324,7 +329,7 @@ impl Generalist {
             .goods(v)
             .iter()
             .fold(Fx::ZERO, |a, g| a + (amount(v, g) - m.cargo).max(Fx::ZERO) / Fx::from_int(CLEAR_DAYS));
-        let room = (m.cargo.mul_int(pads) / Fx::from_int(PAD_DAYS)) - sold - piled;
+        let room = (m.cargo.mul_int(pads) / m.pad_days) - sold - piled;
         let fuel_short = sold / m.cargo * m.fuel - have(fuel);
         let land_unit = v.land_price / v.land_per_purchase.max(Fx::ONE);
         // What `e` more energy a day costs past what is spare.
@@ -397,7 +402,7 @@ impl Generalist {
                     let share = if pads == 0 {
                         Fx::ONE
                     } else {
-                        ((carried - room.max(Fx::ZERO)).mul_int(PAD_DAYS) / m.cargo).min(Fx::ONE)
+                        ((carried - room.max(Fx::ZERO)) * m.pad_days / m.cargo).min(Fx::ONE)
                     };
                     capital += Self::worth(v, p) * share;
                     energy += p.upkeep.get("energy").copied().unwrap_or(Fx::ZERO) * share;
@@ -448,7 +453,7 @@ impl Generalist {
         }
         // A pad for what the pads owned can't carry, once a good is made.
         if let Some(p) = pad.filter(|p| !full && p.unlocked && !p.at_limit && reachable(v, p) && sold > Fx::ZERO) {
-            let short = (-room).max(Fx::ZERO).min(m.cargo / Fx::from_int(PAD_DAYS));
+            let short = (-room).max(Fx::ZERO).min(m.cargo / m.pad_days);
             let value =
                 self.goods(v).iter().map(|g| m.sale(g, have(g).max(Fx::ZERO), promotes)).fold(Fx::ZERO, |a, x| a + x)
                     / sold;
@@ -599,7 +604,8 @@ impl Generalist {
     }
 
     /// Each empty pad's good (`steer`): the one that pays most now for the days the pad would
-    /// wait on it, its own return and the filling. A good a target costs more of than is on
+    /// wait on it, its own return and the filling. So does a pad loading a good hardly made
+    /// (`resteer`): switching puts its cargo back in the store. A good a target costs more of than is on
     /// hand is left alone.
     pub(super) fn steer_pads(&self, p: &mut Player) {
         let v = p.view();
@@ -610,10 +616,18 @@ impl Generalist {
         let need = |g: &str| {
             self.target.as_deref().and_then(|t| v.building(t)).and_then(|b| b.cost.get(g).copied()).unwrap_or(Fx::ZERO)
         };
+        let free = |x: &hh_core::view::PadView| {
+            let slow = |g: &str| {
+                let short = x.capacity - x.cargo - amount(v, g);
+                let made = bal.get(g).copied().unwrap_or(Fx::ZERO);
+                short > made.max(Fx::ZERO).mul_int(SLOW_FILL)
+            };
+            x.active && (x.cargo == Fx::ZERO || (self.resteer && x.good.as_deref().is_some_and(slow)))
+        };
         // What is on hand of each good past what the pads loading it still take.
         let mut left: BTreeMap<&str, Fx> = v.pad_goods.iter().map(|g| (g.as_str(), amount(v, g))).collect();
         let mut taken: BTreeMap<&str, i64> = BTreeMap::new();
-        for x in v.pads.iter().filter(|x| x.active && x.cargo > Fx::ZERO) {
+        for x in v.pads.iter().filter(|x| x.active && !free(x)) {
             if let Some(g) = x.good.as_deref() {
                 if let Some(l) = left.get_mut(g) {
                     *l -= x.capacity - x.cargo;
@@ -622,9 +636,10 @@ impl Generalist {
             }
         }
         let mut acts = Vec::new();
-        for (i, x) in v.pads.iter().enumerate().filter(|(_, x)| x.active && x.cargo == Fx::ZERO) {
+        for (i, x) in v.pads.iter().enumerate().filter(|(_, x)| free(x)) {
             let score = |g: &str| {
-                let on = left.get(g).copied().unwrap_or(Fx::ZERO);
+                let aboard = if x.good.as_deref() == Some(g) { x.cargo } else { Fx::ZERO };
+                let on = left.get(g).copied().unwrap_or(Fx::ZERO) + aboard;
                 let made = bal.get(g).copied().unwrap_or(Fx::ZERO);
                 // (A good the programs buy ships only from a pile past what is saved for:
                 // half loaded, the pad took every unit bought for a building.)
@@ -646,7 +661,7 @@ impl Generalist {
                 for _ in 0..taken.get(g).copied().unwrap_or(0) {
                     pay = pay * (Fx::ONE - self.markets.dip);
                 }
-                let days = fill.max(Fx::from_int(i64::from(x.cooldown))) + Fx::from_int(PAD_DAYS);
+                let days = fill.max(Fx::from_int(i64::from(x.cooldown))) + self.markets.pad_days;
                 Some(pay / days)
             };
             let best = v.pad_goods.iter().filter_map(|g| score(g).map(|s| (s, g))).max_by_key(|(s, _)| *s);
@@ -657,7 +672,7 @@ impl Generalist {
                 continue;
             };
             if let Some(l) = left.get_mut(g.as_str()) {
-                *l -= x.capacity;
+                *l -= x.capacity - if x.good.as_deref() == Some(g.as_str()) { x.cargo } else { Fx::ZERO };
             }
             *taken.entry(intern(g)).or_default() += 1;
             if x.good.as_deref() != Some(g.as_str()) {

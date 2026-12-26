@@ -117,6 +117,21 @@ pub enum Condition {
     IdeologyRankEach {
         rank: i64,
     },
+    /// (501) The run's rank on every axis is at least `rank` now, all on the same day (unlike
+    /// `IdeologyRankEach`'s bests).
+    IdeologyRanksNow {
+        rank: i64,
+    },
+    /// (501) At least `amount` land owned now, free and built on (`economy::land_owned`, what
+    /// ATLAS reads).
+    LandOwned {
+        amount: Fx,
+    },
+    /// (501) At least `amount` of the resource in stock now.
+    ResourceHeld {
+        resource: String,
+        amount: Fx,
+    },
     // Draft (042), the later acts (docs/rules/timeline.md):
     /// Days this run since the player's last order (programs don't count).
     QuietDays {
@@ -213,6 +228,22 @@ pub enum Unlock {
     TalentPoints {
         count: u32,
     },
+    /// (501) A pad holds `amount` more cargo while the quest counts as completed, added before
+    /// `pad_capacity_mult` (Big Launch; read live, `shipments::pad_capacity`).
+    PadCapacity {
+        amount: Fx,
+    },
+    /// (501) The research item is owned at once and from day 0 of every later run, through
+    /// falls (`research::kept`).
+    KeepResearch {
+        research: String,
+    },
+    /// (501) Each later run starts with `amount` of `resource` in place of the config's
+    /// `starting_resources` amount. Nothing as the quest completes.
+    StartWith {
+        resource: String,
+        amount: Fx,
+    },
     /// (299, an `on_complete` only: once) A second warship of the class of the first Ships-group
     /// project completed this timeline joins the fleet; if that was a class no Earth Tech row
     /// or starting list names (AEGIS), the strongest open class instead.
@@ -230,6 +261,12 @@ impl Unlock {
             Unlock::Grant { resource, amount } => c.resource(resource).is_some() && *amount > Fx::ZERO,
             Unlock::Modifier { key, value } => MODIFIER_KEYS.contains(&key.as_str()) && *value > Fx::ZERO,
             Unlock::TalentPoints { count } => *count > 0,
+            Unlock::PadCapacity { amount } => *amount > Fx::ZERO,
+            // A career-flag item is already kept once bought: nothing here gives its flag.
+            Unlock::KeepResearch { research } => c
+                .research_item(research)
+                .is_some_and(|x| !x.effects().iter().any(|e| matches!(e, ResearchEffect::CareerFlag { .. }))),
+            Unlock::StartWith { resource, amount } => c.resource(resource).is_some() && *amount > Fx::ZERO,
             Unlock::BonusShip => true,
         }
     }

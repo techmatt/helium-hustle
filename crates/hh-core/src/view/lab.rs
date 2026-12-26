@@ -11,9 +11,9 @@ pub(super) fn research(r: &Rules, g: &GameState, skip: bool) -> Vec<ResearchView
     content()
         .research
         .iter()
-        // A career-flag item once its flag is set (Programming bought) is gone for
-        // good, the run it was bought in included.
-        .filter(|item| !research::flag_held(g, item))
+        // An item kept for good (Programming once bought, one a quest keeps) is gone from
+        // the list, the run that brought it included.
+        .filter(|item| !research::kept(g, item))
         .map(|item| {
             let full_cost = research::full_price(r, g, item);
             let discounts: Vec<ResearchDiscountView> = research::discounts(g, item)

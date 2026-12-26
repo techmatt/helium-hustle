@@ -1417,7 +1417,7 @@ async function pass(seed, width, theme, others = []) {
     // buildings in a fixed order, a program that sells compute or buys what the next
     // building lacks, loads and launches. e2e.mjs's playOpening is the other copy, kept apart
     // on purpose: it stops at Full Load and checks the story on the way (its own ORDER, a
-    // full 20 / 100 cargo before a launch), where this one plays on to look at screens (a
+    // full pad before a launch), where this one plays on to look at screens (a
     // longer ORDER, a launch at 10 cargo, but a full pad during Full Load; Programming goes
     // on sale only as Friends in High Places starts, bought then, which ends the played part).
     const ORDER = [

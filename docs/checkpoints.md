@@ -26,11 +26,13 @@ with a save written:
   - `act2_start` ("Act 2 start", `when: {run: 2}`): right after the Telescope retires Act 1,
     at timeline 1's start (the same moment as 2.1's quest checkpoint).
     It owns Programming and Conditional Logic; Metaprogramming is left to buy.
-  - `act2_timeline4` ("Act 2 Timeline 4", `when: {timeline: 4}`): the first moment of
-    timeline 4, the career played on through three timelines by the same player (the strong
-    tier committed to the Nationalist is this spec, `agents::strong`); due only if no timeline
-    was won before it (the mothership never destroyed), so a seed where it was doesn't fit.
-    The career then runs ~55,000 ticks, and `make` ~20 s; this file is the big one (~1.5 MB).
+  - `mid_act2` ("Mid-Act 2 (Timeline 4)", `when: {timeline: 4, quest, open}`; 501): the first
+    moment of timeline 4, the career played on through three timelines by the same player; due
+    only if no timeline was won before it (the mothership never destroyed), the main quest then
+    is `quest` (2.6 Silence the Resonator, so wave 1 was beaten) and no quest of `open` (2.b, 2.e,
+    2.f, 2.g) is done: a seed where any fails doesn't fit. It owns the three program researches;
+    side quests 1.a, 2.a, 2.c and 2.d the career didn't finish are granted (`side_quest`).
+    The career then runs on to its third fall, and `make` takes ~20 s; this file is the big one (~1 MB).
   - `telescope_run` ("Telescope run", dev only; Matt's P1 ruling,
     [rulings/sim-players.md](rulings/sim-players.md); kept for `strategy read telescope_run`):
     the first moment the Telescope is open in the run that finishes it (run 1), with its four
@@ -61,7 +63,8 @@ written) when the career no longer fits: the arc must complete (the main quest m
 Act 1) and every named checkpoint must come due. It names any file an earlier career left
 that the index no longer lists (delete it). Then `checkpoints make --find FIRST..LAST`
 plays seeds in turn and names the first that fits, to set as `seed` in
-`configs/sim/checkpoints.json`.
+`configs/sim/checkpoints.json`; its line a seed says which timelines won which waves, the side
+quests done and why a timeline checkpoint didn't fit (501).
 
 **Rebuilt automatically (Matt, 2026-12-03; 221).** One made on another rules revision,
 config, player spec, player code, content or engine code is *stale* (`checkpoints::stale`), and so are all when the
@@ -74,7 +77,7 @@ agents' seat and helpers, `agents/buy.rs`, the builder's research list, the plan
 `model.rs`, the look loop), so a change there under the same spec, a comment
 too, reads stale. The engine code (495, `rules_code`, in the index alone) is a hash over all of `hh-core`'s
 sources but its tests, comment lines left out (`crates/hh-sim/build.rs`), so a second engine edit under a
-revision already bumped reads stale (493's left `act2_timeline4` a day off, unseen); where play didn't
+revision already bumped reads stale (493's left the timeline 4 one a day off, unseen); where play didn't
 move, the rebuild changes the index only. The full lane (`cargo test-all`, the
 slow test `stale_checkpoints_are_rebuilt`, in its own binary `tests/checkpoints.rs` so it
 starts with the lane, 383) rebuilds stale ones into the tree, to commit with

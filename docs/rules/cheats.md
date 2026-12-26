@@ -33,6 +33,10 @@ switching Cheats off takes nothing back.
 **Kept research** (476, `kept_research {research}`) owns one research kept for good, free, as
 one bought in an earlier run (its career flag, and `researched`; refused on any other research,
 or before the one it builds on): the "New game from…" starts' override, no accelerator.
+**Side quest** (501, `side_quest {quest}`) counts one side quest as completed in an earlier run:
+its lasting reward holds from now, as on a run's day 0; what a completion gives once (2.d's ship)
+is not given; nothing for one already completed, refused on any other event. The "Mid-Act 2"
+start's override, no accelerator.
 The cheats' numbers are debug constants in
 `cheat.rs`, not config. Any cheat sets the
 state's `cheated` mark for good (absent from an honest game's JSON; shown only in the

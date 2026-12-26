@@ -56,7 +56,8 @@ beats, quest line, side quests and unlocks, and its pads.
   is appeasement ([adversaries.md](adversaries.md)). Speculators are Act 1's adversary.
 - **Side quests give permanent rewards (2026-11-25, placeholders).** They outlive every reset,
   as completions do (goals and rewards' numbers: `content/events.json`). 1.a Big Launch: one
-  big launch's pay; launch pads hold more cargo (357, Matt; was a launch-pay bonus). 2.a Full Cluster (Act 2 since 288): research 12
+  big launch's pay, at most what a new pad's Helium-3 pays; launch pads hold more cargo, a flat
+  amount the Cortex's percentage applies after (Matt, Dec 26; 501). 2.a Full Cluster (Act 2 since 288): research 12
   items in one run (Matt, 2026-11-26); every run starts with some science. 2.b Friends
   Everywhere (Matt, Dec 24; 489): it starts in timeline 2 and asks for rank 5 on each axis in a
   single timeline, any runs of it; a save that completed it keeps it; ideology

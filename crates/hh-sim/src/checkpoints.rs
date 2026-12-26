@@ -68,7 +68,9 @@ struct Named {
 /// moment that project is open, not yet done, in the run that completes it, whichever run
 /// that is (the career's earlier runs that open it and don't finish it don't count). With
 /// `timeline` (372), the first moment of that timeline, due only if the career has not yet
-/// destroyed the mothership (no timeline won before it): a seed where it has doesn't fit.
+/// destroyed the mothership (no timeline won before it), and (501) the main quest then is
+/// `quest` and no quest of `open` is done, where those are given: a seed where any of that
+/// fails doesn't fit.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct When {
@@ -80,6 +82,26 @@ struct When {
     finishes: Option<String>,
     #[serde(default)]
     timeline: Option<u32>,
+    #[serde(default)]
+    quest: Option<String>,
+    #[serde(default)]
+    open: Vec<String>,
+}
+
+impl When {
+    /// Why the career at this timeline's start is not what a `timeline` checkpoint asks for.
+    fn misfit(&self, g: &GameState) -> Option<String> {
+        if g.saga.history.iter().any(|h| h.outcome == "won") {
+            return Some("the mothership is destroyed already".into());
+        }
+        let now = events::active_quest(g).map(|q| q.id.as_str());
+        if self.quest.is_some() && self.quest.as_deref() != now {
+            return Some(format!("the main quest is {}", now.unwrap_or("none")));
+        }
+        let done: Vec<&str> =
+            self.open.iter().filter(|q| g.career.completed_quests.contains(*q)).map(String::as_str).collect();
+        (!done.is_empty()).then(|| format!("done already: {}", done.join(", ")))
+    }
 }
 
 /// A checkpoint file. `state` is the engine's state JSON, as a string.
@@ -136,6 +158,8 @@ struct Maker<'a> {
     rank5: Option<(String, u32, u64)>,
     /// A quest checkpoint taken for Act 2's first quest (the only Act 2 one).
     act2_quest: bool,
+    /// Why each `timeline` checkpoint passed over didn't fit, by id.
+    misfits: BTreeMap<String, String>,
     failed: Option<String>,
 }
 
@@ -169,8 +193,12 @@ impl Maker<'_> {
             }
             if let Some(want) = n.when.timeline {
                 let now = g.saga.timeline.as_ref().map(|t| t.number);
-                // Never due once the mothership has fallen (a timeline won) before it.
-                if now == Some(want) && !g.saga.history.iter().any(|h| h.outcome == "won") {
+                // Its timeline's first moment alone: a misfit then is never due.
+                if now == Some(want) && !self.misfits.contains_key(&n.id) {
+                    if let Some(why) = n.when.misfit(g) {
+                        self.misfits.insert(n.id.clone(), why);
+                        continue;
+                    }
                     self.taken.insert(n.id.clone());
                     if let Some(c) = self.take(s, &n.id, &n.name, true, n.dev, &n.overrides) {
                         self.out.push(c);
@@ -283,7 +311,10 @@ impl Watch for Maker<'_> {
         let g = &s.state;
         let now = g.saga.timeline.as_ref().map_or(0, |t| t.number);
         let won = g.saga.history.iter().any(|h| h.outcome == "won");
-        let settled = |n: &Named| n.when.timeline.is_none_or(|want| self.taken.contains(&n.id) || won || now > want);
+        let settled = |n: &Named| {
+            let over = self.taken.contains(&n.id) || self.misfits.contains_key(&n.id);
+            n.when.timeline.is_none_or(|want| over || won || now > want)
+        };
         self.failed.is_some() || (past_act_1(g) && self.spec.named.iter().all(settled))
     }
 }
@@ -297,10 +328,13 @@ struct Played {
     complete: bool,
     /// The career day it stopped.
     end: u64,
+    /// The career's end in a line: why a `timeline` checkpoint didn't fit, each timeline's
+    /// outcome with the waves it beat, and the side quests done.
+    story: String,
 }
 
 /// The player whose career the checkpoints are: skilled's, with `grow=0`, so its Act 2 is played as
-/// Act 1 is (484). Skilled itself destroys the mothership in timeline 2, and "Act 2 Timeline 4" is
+/// Act 1 is (484). Skilled itself destroys the mothership in timeline 2, and "Mid-Act 2 (Timeline 4)" is
 /// a career that hasn't yet (Matt, 372). Act 1, and so its checkpoints, plays the same either way.
 fn checkpoint_player() -> String {
     format!("{},grow=0", crate::vs::skilled_player())
@@ -321,6 +355,7 @@ fn career(spec: &Spec, seed: u64, root: &Path) -> Result<Played, String> {
         pending: BTreeMap::new(),
         rank5: None,
         act2_quest: false,
+        misfits: BTreeMap::new(),
         failed: None,
     };
     w.see(&s);
@@ -328,8 +363,14 @@ fn career(spec: &Spec, seed: u64, root: &Path) -> Result<Played, String> {
     if let Some(e) = w.failed {
         return Err(e);
     }
-    let complete = past_act_1(&s.state);
-    Ok(Played { checkpoints: w.out, rank5: w.rank5, complete, end: s.state.tick })
+    let g = &s.state;
+    let waves = |h: &hh_core::state::TimelineEnd| h.battles.iter().filter(|f| f.won()).count();
+    let past: Vec<String> = g.saga.history.iter().map(|h| format!("{} {}", h.outcome, waves(h))).collect();
+    let side = content().events.iter().filter(|e| e.is_side() && g.career.completed_quests.contains(&e.id));
+    let side: Vec<&str> = side.map(|e| e.beat.as_deref().unwrap_or(&e.id)).collect();
+    let story = format!("timelines (waves won) {past:?}, side quests {side:?}, misfits {:?}", w.misfits);
+    let complete = past_act_1(g);
+    Ok(Played { checkpoints: w.out, rank5: w.rank5, complete, end: g.tick, story })
 }
 
 /// `rel` under `root`, as a string.
@@ -516,10 +557,11 @@ fn make(args: &[String]) -> Result<String, Fail> {
     if let Some((first, last)) = find {
         // A seed search writes nothing: the seed found goes in the spec file by hand.
         for seed in first..=last {
-            let Played { checkpoints: cps, rank5, complete, end } = career(&spec, seed, &root).map_err(Fail::Check)?;
+            let Played { checkpoints: cps, rank5, complete, end, story } =
+                career(&spec, seed, &root).map_err(Fail::Check)?;
             let ok = complete && spec.named.iter().all(|n| cps.iter().any(|c| c.id == n.id));
             eprintln!(
-                "seed {seed}: first rank 5 {rank5:?}, arc complete {complete} (day {end}), {} checkpoints{}",
+                "seed {seed}: first rank 5 {rank5:?}, arc complete {complete} (day {end}), {} checkpoints, {story}{}",
                 cps.len(),
                 if ok { ": fits" } else { "" }
             );
@@ -531,7 +573,7 @@ fn make(args: &[String]) -> Result<String, Fail> {
         return Err(Fail::Check(format!("no seed in {first}..{last} fits")));
     }
     let seed = seed.unwrap_or(spec.seed);
-    let Played { checkpoints: cps, rank5, complete, end } = career(&spec, seed, &root).map_err(Fail::Check)?;
+    let Played { checkpoints: cps, rank5, complete, end, story } = career(&spec, seed, &root).map_err(Fail::Check)?;
     let _ = writeln!(
         t,
         "seed {seed}, rules revision {RULES_REVISION}: first rank 5 {}, arc {} (career day {end})",
@@ -590,7 +632,7 @@ fn make(args: &[String]) -> Result<String, Fail> {
     if !missing.is_empty() || !complete {
         let (first, last) = (spec.seed + 1, spec.seed + 30);
         return Err(Fail::Check(format!(
-            "{t}the career does not fit: named checkpoints never due {missing:?}, arc complete {complete}. Find a seed that fits: target/debug/hh-sim.exe checkpoints make --find {first}..{last}"
+            "{t}{story}\nthe career does not fit: named checkpoints never due {missing:?}, arc complete {complete}. Find a seed that fits: target/debug/hh-sim.exe checkpoints make --find {first}..{last}"
         )));
     }
     Ok(t)

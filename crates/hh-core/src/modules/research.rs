@@ -32,12 +32,12 @@ impl Params {
 }
 
 /// Shown (and so buyable): its `reveal_when` (this run's trigger for its group)
-/// holds, and it was bought in any run or its `visible_when` holds; never a
-/// career-flag item once its flag is set (Programming: bought once, for good). An earlier
+/// holds, and it was bought in any run or its `visible_when` holds; never one
+/// [`kept`] for good (Programming once bought). An earlier
 /// run's purchase never stands in for a `research_purchased` or `earth_tech` in its
 /// `visible_when`: research resets each run, so those gates are read now (350).
 pub fn visible(g: &GameState, item: &Research) -> bool {
-    !flag_held(g, item) && shows(g, &item.reveal_when) && opened(g, item)
+    !kept(g, item) && shows(g, &item.reveal_when) && opened(g, item)
 }
 
 /// Its `visible_when` holds, or an earlier run bought it and its `research_purchased` gates
@@ -80,7 +80,7 @@ pub fn shown(g: &GameState, item: &Research) -> bool {
 /// and that is an event whose condition is owning one of a building. None when it is
 /// shown already, or hidden for another reason.
 pub fn revealed_by<'a>(g: &GameState, item: &'a Research) -> Option<&'a str> {
-    if flag_held(g, item) || shows(g, &item.reveal_when) || !opened(g, item) {
+    if kept(g, item) || shows(g, &item.reveal_when) || !opened(g, item) {
         return None;
     }
     let Visibility::EventCompleted { event } = &item.reveal_when else { return None };
@@ -95,14 +95,21 @@ pub fn flag_held(g: &GameState, item: &Research) -> bool {
     matches!(&item.effect, Some(ResearchEffect::CareerFlag { flag, .. }) if g.career.flags.contains(flag))
 }
 
-/// Researched: this run, or for good ([`flag_held`]).
+/// Owned for good, through retirements and falls, so never on sale again: a career-flag item
+/// whose flag is set, or (501) one a completed quest keeps (`keep_research`: 2.e Known on Earth's
+/// and 2.f Early Warning's), which each run also starts with in its own research.
+pub fn kept(g: &GameState, item: &Research) -> bool {
+    flag_held(g, item) || super::events::keeps_research(g, &item.id)
+}
+
+/// Researched: this run, or for good ([`flag_held`]; [`kept`]'s others are in the run's too).
 pub fn owned(g: &GameState, item: &Research) -> bool {
     g.run.research.contains(&item.id) || flag_held(g, item)
 }
 
-/// (458) Whether the career holds any item bought for good (the Retirement panel names them).
+/// (458) Whether the career holds any item for good ([`kept`]; the Retirement panel says so).
 pub fn holds_kept(g: &GameState) -> bool {
-    content().research.iter().any(|item| flag_held(g, item))
+    content().research.iter().any(|item| kept(g, item))
 }
 
 /// A timeline's end (the temporal reset, 219): research goes back to its starting

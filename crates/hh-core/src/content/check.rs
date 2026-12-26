@@ -20,6 +20,8 @@ impl Content {
             | Condition::TradeCredits { .. }
             | Condition::ResearchCount { .. }
             | Condition::IdeologyRankEach { .. }
+            | Condition::IdeologyRanksNow { .. }
+            | Condition::LandOwned { .. }
             | Condition::QuietDays { .. }
             | Condition::EarthTechPoints { .. }
             | Condition::CalendarYear { .. }
@@ -31,6 +33,7 @@ impl Content {
             | Condition::Victory => true,
             Condition::EarthTech { tech } => self.earth_tech_any(tech).is_some(),
             Condition::VaultHolds { resource, .. }
+            | Condition::ResourceHeld { resource, .. }
             | Condition::LaunchCargo { resource, .. }
             | Condition::LaunchFull { resource } => self.resource(resource).is_some(),
             Condition::ProjectCompleted { project } | Condition::ProjectEnabled { project } => {
@@ -329,8 +332,22 @@ impl Content {
             need(panels_ok, format!("{w}: an empty story or payoff panel"));
             need(!e.once || e.is_one_off(), format!("{w}: once is for one-off events"));
             let modifier_ok = !e.is_one_off()
-                || !e.unlocks.iter().any(|u| matches!(u, Unlock::Modifier { .. } | Unlock::TalentPoints { .. }));
-            need(modifier_ok, format!("{w}: a modifier or talent_points unlock is a quest's (read while completed)"));
+                || !e.unlocks.iter().any(|u| {
+                    matches!(
+                        u,
+                        Unlock::Modifier { .. }
+                            | Unlock::TalentPoints { .. }
+                            | Unlock::PadCapacity { .. }
+                            | Unlock::KeepResearch { .. }
+                            | Unlock::StartWith { .. }
+                    )
+                });
+            need(
+                modifier_ok,
+                format!(
+                    "{w}: modifier, talent_points, pad_capacity, keep_research and start_with unlocks are a quest's (read while completed)"
+                ),
+            );
             need(
                 !e.unlocks.iter().any(|u| matches!(u, Unlock::BonusShip)),
                 format!("{w}: bonus_ship is an on_complete (once)"),

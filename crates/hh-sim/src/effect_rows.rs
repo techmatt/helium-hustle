@@ -445,6 +445,14 @@ fn unlock(u: &Unlock) -> Row {
         }
         Unlock::Modifier { key, value } => modifier_row(key, *value),
         Unlock::TalentPoints { count } => row("talent points", "add").value(Fx::from_int(i64::from(*count))),
+        Unlock::PadCapacity { amount } => row("pad capacity", "add").value(*amount).unit("yield"),
+        Unlock::KeepResearch { research } => {
+            let name = content().research_item(research).map_or(research.as_str(), |x| x.name.as_str());
+            row(format!("every run starts with {name} researched"), "flag")
+        }
+        Unlock::StartWith { resource, amount } => {
+            row(format!("every run starts with: {}", res(resource)), "set").value(*amount).unit("yield")
+        }
         Unlock::BonusShip => row("a second ship of the first class built", "flag"),
     }
 }

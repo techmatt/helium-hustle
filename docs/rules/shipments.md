@@ -24,7 +24,7 @@ the last pads, which keep their cargo.
 **Loading** (the Load Pads command). Every active, unpaused pad with a good that is not returning, in loading-priority order of its
 good (then pad order), takes from its good's stockpile:
 
-`take = min(load amount, pad_cargo_capacity − cargo, stockpile)` (never below 0)
+`take = min(load amount, pad capacity − cargo, stockpile)` (never below 0)
 
 where `load amount = load_per_execution × cargo_capacity_mult`. Bought research with a
 `load_per_execution` effect replaces the config value (Shipping Efficiency: 7). Pads load
@@ -40,8 +40,9 @@ energy cap (`energy_on_hand`), is at least `energy_per_pad` (no modifier). The v
 it reads "Full: needs N energy" (a blocked pad, as one short of propellant).
 
 **The Launch Pads command** launches, in pad order, every unpaused pad that can launch and holds a
-full `pad_cargo_capacity` (× `pad_capacity_mult` everywhere it is read: side quest 1.a Big Launch's ×1.2, live
-while it is completed (357), and the Cortex's). Each launch burns its fuel and draws its energy before the next pad
+full **pad capacity**: (`pad_cargo_capacity` + the `pad_capacity` of each completed quest, 1.a Big
+Launch's flat 20, 501) × `pad_capacity_mult` (the Cortex's), everywhere it is read
+(`shipments::pad_capacity`); the pad card's hover breaks it down once something adds to it. Each launch burns its fuel and draws its energy before the next pad
 is checked, so propellant or energy can run out partway through (a pad left keeps its cargo).
 
 **A launch:**
@@ -70,7 +71,7 @@ is checked, so propellant or energy can run out partway through (a pad left keep
 4. Lowers the good's demand level ([demand.md](demand.md)) and adds the pay to its launch pay
    since the last wave, which splits the next one ([speculators.md](speculators.md)). Demand moves
    at once, so each launch of a good on one day pays less than the one before.
-5. If the pad was full (cargo at least `pad_cargo_capacity` × `pad_capacity_mult`), by a
+5. If the pad was full (cargo at least the pad capacity), by a
    program or by hand, takes the Cortex's `pad_launch_boredom_cut` (497) off boredom: flat, no
    multiplier, never below zero, tracked as `full_launch`. Not the Mass Driver's launches, and
    nothing in Sandbox. The pad's card says so while the talent works.
@@ -86,7 +87,7 @@ launched by a program loads again `launch_cooldown` days later. A manual launch 
 loses no day: the next tick's commands still see the full timer, so a program loads that pad
 again only on the `launch_cooldown + 1`th tick. The intent: one pad ships at most a pad's cargo
 per timer plus its filling days, so shipping all a good makes takes several pads of it, about
-`1 + rate × launch_cooldown / pad_cargo_capacity`.
+`1 + rate × launch_cooldown / pad capacity`.
 
 **Loading priority** is an ordering of every tradeable good, reset to content order each run.
 Load Pads serves pads in this order of their goods (pad order within a good), so a
@@ -142,11 +143,11 @@ carrying 20 titanium) and 1.4 Full Load (a full pad of He-3) teach.
 | Param | Baseline | Range | Meaning |
 |---|---|---|---|
 | `base_values` | circuits 52.5, he3 35, propellant 14, titanium 21 | 0 to 1000000 | The tradeable goods and each one's credits per unit at demand 1. |
-| `pad_cargo_capacity` | 100 | 1 to 1000000 | Cargo a pad holds when full. |
+| `pad_cargo_capacity` | 80 | 1 to 1000000 | Cargo a pad holds when full. |
 | `fuel_per_pad` | 20 | 0 to 1000000 | Propellant burned per launch. |
 | `energy_per_pad` | 50 | 0 to 1000000 | Energy one pad launch draws (Matt, Dec 18). |
 | `load_per_execution` | 5 | 0 to 1000000 | Units Load Pads puts on each pad, before research. |
-| `launch_cooldown` | 25 | 0 to 100000 | Days a pad is returning after a launch: it neither loads nor launches. |
+| `launch_cooldown` | 20 | 0 to 100000 | Days a pad is returning after a launch: it neither loads nor launches. |
 | `driver_cargo_per_segment` | 2 | 0 to 1000000 | Cargo each Mass Driver segment loads a day from its good's stockpile. |
 | `driver_capacity` | 100 | 1 to 1000000 | Cargo the Mass Driver launches at once. |
 | `driver_energy` | 200 | 0 to 1000000 | Energy one Mass Driver launch draws, before `driver_energy_mult`. |
@@ -155,7 +156,7 @@ carrying 20 titanium) and 1.4 Full Load (a full pad of He-3) teach.
 Modifiers read ([modifiers.md](modifiers.md)): `launch_fuel_mult`, `driver_energy_mult` (271),
 `cargo_capacity_mult` (Earth Tech's Heavy Lift and the Aerospace Axiom's add-on),
 `shipment_credit_mult` (the Cortex's talents, [cortex.md](cortex.md); Rapid Cycling),
-`pad_capacity_mult` (side quest 1.a Big Launch's ×1.2, 357; the Cortex's).
+`pad_capacity_mult` (the Cortex's).
 
 ## Content
 
@@ -170,8 +171,8 @@ Modifiers read ([modifiers.md](modifiers.md)): `launch_fuel_mult`, `driver_energ
 - Conflict: load per execution was 5 in both the command effect and `game_config`; the engine
   keeps one home, the config's `load_per_execution`.
 - Ruling (Matt, Dec 18; revision 155): the launch cooldown is a return timer, blocking loading
-  as well as launching; 25 days is a placeholder, to be tuned from Matt's play (the handoff's
-  10-day launch-only cooldown before).
+  as well as launching (the handoff's 10-day launch-only cooldown before); its days and the
+  pad's capacity are Matt's numbers (Dec 26; revision 209).
 - Candidate: a manual launch needs only some cargo (not a full pad) and fuel, and works on a
   paused pad.
 - Ruling (revision 4; 267): a loaded pad may switch goods; its cargo returns to the stockpile,

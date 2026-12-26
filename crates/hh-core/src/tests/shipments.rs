@@ -50,12 +50,12 @@ fn shipments_load_launch_pay_and_cool_down() {
     assert_eq!(g.run.pads[0].cargo, f("5"));
     assert_eq!(g.amount("he3"), f("15"));
     // A full pad with fuel launches for base value × demand × cargo.
-    g.run.pads[0].cargo = f("100");
+    g.run.pads[0].cargo = r.p.shipments.pad_cargo_capacity;
     set(&mut g, "propellant", "25");
     set(&mut g, "energy", "70");
     let pay = crate::modules::shipments::payout(&r, &g, 0);
     let demand = g.run.markets["he3"].demand;
-    assert_eq!(pay, f("35") * demand * f("100"));
+    assert_eq!(pay, f("35") * demand * r.p.shipments.pad_cargo_capacity);
     r.apply(&mut g, &Action::Launch { pad: 0 }).unwrap();
     assert_eq!(g.amount("credits"), pay);
     assert_eq!(g.amount("propellant"), f("5"));
@@ -66,7 +66,7 @@ fn shipments_load_launch_pay_and_cool_down() {
     let m = &g.run.markets["he3"];
     assert_eq!(m.level, r.p.demand.rest_level * r.p.demand.launch_level_mult, "the launch lowered its level");
     assert!(m.demand < demand, "at once");
-    g.run.pads[0].cargo = f("100");
+    g.run.pads[0].cargo = r.p.shipments.pad_cargo_capacity;
     set(&mut g, "propellant", "25");
     assert!(r.apply(&mut g, &Action::Launch { pad: 0 }).is_err(), "returning");
 }
@@ -83,7 +83,7 @@ fn a_returning_pad_neither_loads_nor_counts_idle_until_back() {
     own(&mut g, "launch_pad", 1);
     own(&mut g, "solar_panel", 3);
     r.apply(&mut g, &Action::SetPadGood { pad: 0, good: Some("he3".into()) }).unwrap();
-    g.run.pads[0].cargo = f("100");
+    g.run.pads[0].cargo = r.p.shipments.pad_cargo_capacity;
     set(&mut g, "propellant", "25");
     set(&mut g, "energy", "100");
     r.apply(&mut g, &Action::Launch { pad: 0 }).unwrap();

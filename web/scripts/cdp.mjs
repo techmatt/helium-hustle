@@ -11,7 +11,7 @@
 //                    saveProgram, a real click and keys: clickAt, press and type,
 //                    and the Act 2 routes: clearModals, checkpoint (a quest id:
 //                    `qpower_boot_sequence`), namedCheckpoint (the id of an index.json row with `named: true`:
-//                    `act2_start`, `act2_timeline4`), toAct2, toAct2Plain (Cheats off), toFirstContact, toArrival
+//                    `act2_start`, `mid_act2`), toAct2, toAct2Plain (Cheats off), toFirstContact, toArrival
 //   shortCommand     the buy for a building's short resource (both first-shipment loops)
 //   HH_BROWSER       a browser off the usual paths
 // For a check of the Programs view (461): a line's shortfall shows only on the day it ran, so
@@ -433,7 +433,7 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
   /** Loads `quest`'s saved debug checkpoint through Set current quest (cheats on; the page
    * reloads to it) and waits for the page there. `quest` is a quest id
    * (`qpower_boot_sequence`, `qexperiments_service`), never a named checkpoint's id such as
-   * `act2_timeline4` (those are `namedCheckpoint`'s). Throws when the quest has none (its pick
+   * `mid_act2` (those are `namedCheckpoint`'s). Throws when the quest has none (its pick
    * would start a skilled player's scout instead) and on a failed load's `#notice`. */
   const checkpoint = async (quest, { ms = 30000 } = {}) => {
     await cheats();
@@ -442,8 +442,8 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
     await reloadTo(() => setValue('#set-quest', quest), `${quest}'s checkpoint`, ms);
   };
   /** Loads the named checkpoint `id` (checkpoints/index.json's `named` rows: Act 2 start,
-   * Act 2 Timeline 4, ...) through the Menu's New game from… (Saves tab, `[data-checkpoint=id]`) and waits for
-   * the page there, as `checkpoint`. A `dev` one draws only behind `?dev` (pageUrl adds it). */
+   * Mid-Act 2 (Timeline 4), ...) through the Menu's New game from… (Saves tab,
+   * `[data-checkpoint=id]`) and waits for the page there, as `checkpoint`. A `dev` one draws only behind `?dev` (pageUrl adds it). */
   const namedCheckpoint = async (id, { ms = 30000 } = {}) => {
     await menuTab('saves');
     await reloadTo(() => click(`.saved-checkpoint[data-checkpoint=${q(id)}]`, `start from ${id}`), `checkpoint ${id}`, ms);

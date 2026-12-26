@@ -358,7 +358,7 @@ fn new_run_noted(r: &Rules, g: &mut GameState, mut ledger: Option<&mut Ledger>) 
     }
     let owned: Vec<String> = g.run.buildings.keys().cloned().collect();
     g.career.owned_buildings.extend(owned);
-    super::events::reapply(g, |g, e| note(g, Origin::Event(&e.id)));
+    super::events::reapply(r, g, |g, e| note(g, Origin::Event(&e.id)));
     for (p, id) in super::projects::starting_research(g) {
         super::projects::grant_research(g, id);
         note(g, Origin::Project(&p.id));

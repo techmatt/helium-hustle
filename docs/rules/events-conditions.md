@@ -25,10 +25,13 @@ same conditions through `events::holds`.
 | `trade_credits` | this run's launches paid at least `amount` credits in all (`stats.trade_credits`, [shipments.md](shipments.md)), from before the quest's start too |
 | `launch_credits` | one launch this run paid at least `amount` credits ([shipments.md](shipments.md)) |
 | `launch_cargo` | one launch this run carried at least `amount` of `resource` |
-| `launch_full` | one launch this run carried a full pad (`pad_cargo_capacity`) of `resource` |
+| `launch_full` | one launch this run carried a full pad (the pad capacity, [shipments.md](shipments.md)) of `resource` |
 | `quest_launches` | (363; 299's `timeline_launches`) the launches made this timeline while the active quest's condition is this one, each weighted by how full it was and the Mass Driver's included (`Timeline::quest_launches`, [shipments.md](shipments.md)), reach `count`; launches before the quest opened don't count, and a fall starts the count again (2.3 Feed the Yards) |
 | `research_count` | at least `count` research items are bought this run (any, the Blueprint Archive's included) |
 | `ideology_rank_each` | this timeline's best rank on every axis is at least `rank` (a timeline's end clears the bests) |
+| `ideology_ranks_now` | (501) the run's rank on every axis is at least `rank` now, on one day; bests don't count (2.e Known on Earth) |
+| `land_owned` | (501) at least `amount` land owned now, free and built on (`economy::land_owned`, what ATLAS reads; 2.f Early Warning) |
+| `resource_held` | (501) at least `amount` of `resource` in stock now (2.g Charged Start) |
 | `project_completed` | the project is completed ([projects.md](projects.md)) |
 | `ship_built` | (299) a Ships-group project has completed this timeline (2.d A Ship of Your Own) |
 | `earth_builds` | (299) Earth's yards build the warship class `ship` this timeline: the battle config's starting classes and each held Earth Tech `ship` effect (`earth_tech::open_ships`) |

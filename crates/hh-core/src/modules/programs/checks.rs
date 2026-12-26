@@ -661,9 +661,9 @@ pub fn thing_locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
             )
         }
         Op::Act { verb: Verb::Research, target: Some(item), .. } if item != CHEAPEST => {
-            // 458: one bought for good (Programming) is done, as any researched item is.
+            // 458: one kept for good (Programming, one a quest keeps) is done, as any researched item is.
             c.research_item(item)
-                .filter(|it| !crate::modules::research::visible(g, it) && !crate::modules::research::flag_held(g, it))
+                .filter(|it| !crate::modules::research::visible(g, it) && !crate::modules::research::kept(g, it))
                 .map(|it| needs(requires::research(r, g, it)))
         }
         // 495: a `focus` line naming a track not open yet waits for it, as a locked line does.
