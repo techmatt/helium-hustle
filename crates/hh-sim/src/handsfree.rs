@@ -1083,4 +1083,22 @@ mod tests {
         assert_eq!(hh_core::modules::cortex::bonus_points(&s.rules, &s.state), 1);
         assert!(grant(&mut s.state, false).is_empty(), "nothing is granted twice");
     }
+
+    /// (509) The hand plays a several-tab `assign processors` line whole in one look, though the
+    /// line takes its own tab's last processor.
+    #[test]
+    fn the_hand_plays_a_several_tab_line_whole() {
+        let config = load_config(&format!("../../{BASELINE}")).unwrap();
+        let mut s = Session::new(&config, 1, None).unwrap();
+        grant(&mut s.state, true);
+        for (k, n) in [3, 0, 0, 1, 0].into_iter().enumerate() {
+            s.state.run.programs[k].processors = n;
+        }
+        let read = hh_core::program_text::parse(&s.rules, &s.state, "assign processors A 0, C all, D 0");
+        s.state.run.programs[0].entries = read.entries;
+        let todo = hand_actions(&s.rules, &s.state);
+        let set = |program, processors| Action::SetProcessors { program, processors };
+        assert!(todo.len() == 3 && todo[2] == set(2, 4 + prog::free(&s.state)), "{todo:?}");
+        assert!(todo.contains(&set(0, 0)) && todo.contains(&set(3, 0)), "{todo:?}");
+    }
 }

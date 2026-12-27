@@ -158,7 +158,7 @@ fn nothing_shows_where_nothing_is_plainly_right() {
 fn offers_only_the_panels(r: &Rules, g: &GameState, probes: &[String]) -> usize {
     let groups = instructions(r, g, "", 0);
     let mut lines: Vec<String> = Vec::new();
-    for i in groups.iter().flat_map(|x| &x.items) {
+    for i in groups.iter().flat_map(|x| x.all()) {
         for t in std::iter::once(&i.text).chain(i.choices.iter().map(|c| &c.text)) {
             let t = t.to_lowercase();
             if let Some(c) = t.strip_prefix("if ") {
@@ -190,7 +190,7 @@ fn a_new_game_is_offered_nothing_the_pickers_do_not_show() {
     let r = rules();
     // Every line the rich game can write, typed into a new game (with and without program lines).
     let mut probes: Vec<String> = Vec::new();
-    for i in instructions(&r, &rich(&r), "", 0).iter().flat_map(|x| &x.items) {
+    for i in instructions(&r, &rich(&r), "", 0).iter().flat_map(|x| x.all()) {
         probes.extend(std::iter::once(&i.text).chain(i.choices.iter().map(|c| &c.text)).cloned());
     }
     for (_, name) in crate::program_text::parts() {

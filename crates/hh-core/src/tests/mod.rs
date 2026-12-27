@@ -21,6 +21,7 @@ mod achievements;
 mod arrival;
 mod arrival_read;
 mod art;
+mod assign_several;
 mod atlas;
 mod battle;
 mod blank_lines;
@@ -246,7 +247,7 @@ pub(crate) fn outcomes(g: &crate::GameState) -> Vec<Option<crate::state::LineOut
 // The golden constants: update all four together on a `RULES_REVISION` bump
 // with `python scripts/set_golden.py` (it also sets `GOLDEN_*` in
 // scripts/wasm-smoke.mjs); never type them (docs/rules-changes.md).
-const GOLDEN_REVISION: u32 = 213;
+const GOLDEN_REVISION: u32 = 214;
 const GOLDEN_FINGERPRINT: &str = "2b8a7e2a6175d381";
 const GOLDEN_CONTENT_HASH: &str = "0c72b06866ae180e";
 const GOLDEN_CONFIG_HASH: &str = "134066472e537384";

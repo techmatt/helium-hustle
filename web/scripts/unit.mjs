@@ -167,6 +167,11 @@ assert.deepEqual([0, 'this'].map(tabText), ['A', 'this']);
   assert.equal(thisTabText(act('load_inline', 'load "go into this" into B', 3), 0), null);
   assert.equal(thisTabText(act('load_program', 'this', 1), 0), null);
   assert.equal(thisTabText({ op: 'until_done' }, 0), null);
+  // 509: on a line of several tabs, and on one in braces.
+  const shares = (...tabs) => ({ op: 'assign', shares: tabs.map((tab) => ({ tab, amount: 'all' })) });
+  assert.equal(thisTabText(shares(1, 'this'), 0), '"this" means the tab the line runs in: here, Program A.');
+  assert.equal(thisTabText(shares(1, 2), 0), null);
+  assert.equal(thisTabText(act('load_inline', 'assign processors C 1, this all', 3), 0), 'In the braces, "this" means the tab those lines run in: here, Program D.');
 }
 // A calendar stretch: days under a year, never "0.0 years" or "1 years" (227).
 assert.deepEqual([0, 1, 17, 364, 365, 730, 1825, -3].map((d) => span(d, 365)), ['0 days', '1 day', '17 days', '364 days', '1.0 years', '2.0 years', '5.0 years', '0 days']);
@@ -401,6 +406,26 @@ edit(setIndent(lines(['if X', '  b', '  c', 'd']), 1, false), ['if X', '  c', 'b
   // A gauge's kind is in its thing's name, not its line: "daily rate" finds the rates.
   const flow = [{ name: 'Control flow', items: [{ label: 'if <reading> <comparison> N', text: 'if credits > 0', card: null, choices: [{ name: 'Daily rate: Energy', text: 'if energy per day > 0', card: null }, { name: 'Credits', text: 'if credits > 0', card: null }] }] }];
   assert.deepEqual(rowsFor(flow, 'daily rate').flatMap((g) => g.rows.map((r) => r.shown)), ['if energy per day > 0']);
+}
+// 509: an entry's longer forms: under it with "Show all forms", in the filter always.
+{
+  const item = (label, more = {}) => ({ label, text: label, card: null, ...more });
+  const groups = [{ name: 'Metaprogramming', items: [
+    item('assign processors <tab> <N | all>', { forms: [item('assign processors <tab> N, <tab> all')] }),
+    item('fund <project>', { choices: [{ name: 'Picket', text: 'fund picket', card: null }], forms: [item('fund <project> <N | max>', { choices: [{ name: 'Picket', text: 'fund picket max', card: null }] })] }),
+    item('retire'),
+  ] }];
+  const shown = (q, all) => rowsFor(groups, q, all).flatMap((g) => g.rows.map((r) => (r.form ? '> ' : '') + r.shown));
+  assert.deepEqual(shown(''), ['assign processors <tab> <N | all>', 'fund <project>', 'retire']);
+  assert.deepEqual(shown('', true), ['assign processors <tab> <N | all>', '> assign processors <tab> N, <tab> all', 'fund <project>', '> fund <project> <N | max>', 'retire']);
+  for (const all of [false, true]) {
+    assert.deepEqual(shown('processors', all), ['assign processors <tab> <N | all>', '> assign processors <tab> N, <tab> all']);
+    assert.deepEqual(shown('picket', all), ['fund picket', 'fund picket max']);
+    // Found without its instruction: nothing above it to stand under.
+    assert.deepEqual(shown('| max', all), ['fund <project> <N | max>']);
+    // Still long, so the columns make room for it.
+    assert.equal(rowsFor(groups, '| max', all)[0].rows[0].long, true);
+  }
 }
 // 420: a multi target (`focus industry, society`): toggles keep the choices' order, the last
 // one named stays, a value the list lacks is kept.

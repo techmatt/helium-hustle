@@ -61,6 +61,8 @@ export const THEME_KEY = 'hh.theme';
 export const IDEOLOGY_BREAKDOWN_KEY = 'hh.ideologyBreakdown';
 /** The Programs view's last mode, Text or Blocks. */
 export const PROGRAMS_MODE_KEY = 'hh-programs-mode';
+/** (509) All instructions' "Show all forms" ('1': on; off by default). */
+export const ALL_FORMS_KEY = 'hh-programs-all-forms';
 /** Recent Activity's hidden groups. */
 export const ACTIVITY_HIDDEN_KEY = 'hh-activity-hidden';
 /** A folded panel of the Programs view's right column (ui/SidePanel.tsx): `hh-fold-<panel>`. */

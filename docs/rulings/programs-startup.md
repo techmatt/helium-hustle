@@ -30,7 +30,7 @@ The lines as implemented: [rules/programs-verbs.md](../rules/programs-verbs.md).
   Renaming and deleting slots treat the mark as before; retirements, falls and timeline
   ends keep it. The client keeps the mark beside its library copy and re-applies it with
   `set_startup` after a load; the engine's rule is untouched
-  ([rules/programs-verbs.md](../rules/programs-verbs.md), *Startup program*). *Defaults
+  ([rules/programs-startup.md](../rules/programs-startup.md)). *Defaults
   (435):* the mark travels with the Export libraries file, as its program's name, and on
   Import moves only onto a program the import added or overwrote; a backup carries it; a
   waiting mark shows on its Library row (the tag muted, its tooltip naming Metaprogramming) and

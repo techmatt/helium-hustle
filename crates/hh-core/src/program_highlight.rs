@@ -256,7 +256,7 @@ fn longest<T>(v: &Vocab, ws: &[Word], i: usize, hit: impl Fn(&str) -> Option<T>)
 }
 
 /// (442) `ws[i]` is `this` where a line names a tab: the last word of a `load ... into this`,
-/// or right after `assign processors` (the parser's `tab this` too).
+/// or right after `assign processors` or (509) a comma on its line (the parser's `tab this` too).
 fn names_this_tab(ws: &[Word], i: usize) -> bool {
     let low = |k: usize| ws.get(k).filter(|w| w.lex == Lex::Word).map(|w| w.low.as_str());
     if i == 0 || low(i) != Some(crate::state::THIS_TAB) {
@@ -266,6 +266,7 @@ fn names_this_tab(ws: &[Word], i: usize) -> bool {
     match (low(0), low(before)) {
         (Some("load"), Some("into")) => i + 1 == ws.len(),
         (Some("assign"), Some("processors")) => true,
+        (Some("assign"), None) => low(1) == Some("processors") && ws[before].raw == ",",
         _ => false,
     }
 }
@@ -404,7 +405,7 @@ fn inline_tokens(v: &Vocab, line: &str) -> Option<Vec<Token>> {
     let tail = lex(line.get(close + 1..).unwrap_or(""));
     if let [into, .., this] = tail.as_slice() {
         let word = tail.len() == 2 || (tail.len() == 3 && tail[1].low == "tab");
-        // The list's shape too: its `<tab | this>` slot.
+        // The list's shape too: its `<tab>` slot.
         if into.low == "into" && word && (this.low == crate::state::THIS_TAB || this.lex == Lex::Slot) {
             let shift = at(close + 1);
             out.push(Token { from: this.from + shift, to: this.to + shift, kind: "thing", resource: None });

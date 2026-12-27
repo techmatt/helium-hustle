@@ -348,7 +348,7 @@ fn the_instruction_list_has_an_entry_for_each() {
     let mut g = game(&r);
     let items = |g: &GameState, text: &str| {
         let meta = instructions(&r, g, text, 0).into_iter().find(|x| x.name == "Metaprogramming");
-        let items = meta.map(|x| x.items).unwrap_or_default();
+        let items: Vec<_> = meta.iter().flat_map(|x| x.all().cloned()).collect();
         let find = |l: &str| items.iter().find(|i| i.label == l).cloned();
         (find("<list> = [<entry>, <entry>, ...]"), find("<variable> = <list>[<number>]"))
     };

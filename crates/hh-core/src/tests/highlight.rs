@@ -113,8 +113,12 @@ fn shapes_color_as_their_lines() {
         pairs(&[("build", "verb"), ("<building>", "thing"), ("N", "number")])
     );
     assert_eq!(
-        kinds("assign processors <tab | this> <N | all>"),
-        pairs(&[("assign processors", "verb"), ("<tab | this>", "thing"), ("<N | all>", "number")])
+        kinds("assign processors <tab> <N | all>"),
+        pairs(&[("assign processors", "verb"), ("<tab>", "thing"), ("<N | all>", "number")])
+    );
+    assert_eq!(
+        kinds("assign processors <tab> N, <tab> all"),
+        pairs(&[("assign processors", "verb"), ("<tab>", "thing"), ("N", "number"), ("<tab>", "thing")])
     );
     assert_eq!(kinds("send science N%"), pairs(&[("send science", "verb"), ("N%", "number")]));
     assert_eq!(

@@ -44,6 +44,7 @@ line's JSON holds a variable where the id would go (`"target": "GOOD"`).
 - for a line's own number (`Entry.var`): a command's repeat count (its days), `build`'s and `buy land`'s `up to`, a
   verb's amount (`assign processors`, `run`, `set pads ... up to`, `fund`, `send science`,
   `pay atlas`), but not `all`, or the step of `X = X + STEP`;
+- for each tab's number on an `assign processors` line of several tabs (509; the share's `var`);
 - for a `fund` line's `up to` (466; the line's `up_to`), beside its amount: `fund picket RATE up to
   SHIPS`.
 

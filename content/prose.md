@@ -3450,6 +3450,10 @@ A breakpoint pauses the game at the end of any day a program passes this line, a
 
 Choose which Earth Tech tracks the Earth Tech you direct goes to; every other track is unticked. The ticked tracks also take the Focus share of the Earth Tech that Earth's scientists make on their own. Name several with commas: focus industry, society.
 
+### `panels:programs.focus_several_help.text` 1165fb6b
+
+This line ticks several Earth Tech tracks at once and unticks the rest, a comma between them: focus industry, society. The ticked tracks share what one track alone would take.
+
 ### `panels:programs.pick_help.text` 7cae6fcc
 
 This line picks one part of a "Pick one" row on the Earth Tech view, as clicking that part does: pick fuel cell array. The line waits until Earth Tech reaches that row, and the pick lasts until the timeline ends.
@@ -3470,17 +3474,29 @@ This line sets how many of a building are switched on: run smelter 2 leaves two 
 
 This line buys a research item, as your click on the item's card on the Research panel does: research basic blueprints. The line fails while you can't pay for the item, and the line is done once you have researched the item.
 
-### `panels:programs.fund_help.text` 5f1e74c8
+### `panels:programs.research_cheapest_help.text` cc6ad767
 
-This line sets how much of each cost a project takes a day, as the rate buttons on the project's card do: N a day, or max for the most the project can take. With no number the line funds at max, and the line is done once the project is complete. A project you can build again, such as a ship, also takes up to N: fund picket max up to 5. That line is done once N are complete this timeline, and the project's funding stops with the last one, even funding you set before the line ran. Without up to N, the line is done after the first one but keeps funding more. A rate of 0 stops the funding, and that line is done as soon as it runs.
+This line buys the cheapest research item on the Research panel, whichever that is when the line runs. The line fails while you can't pay for that item, and it is done when nothing is left to buy.
+
+### `panels:programs.fund_help.text` 9a1a2d83
+
+This line funds a project at the most it can take each day: fund foundation grant. The line is done once the project is complete. For a project you can build again, such as a ship, the line is done after the first one but keeps funding more.
+
+### `panels:programs.fund_amount_help.text` 1385d628
+
+This line sets how much of each cost a project takes a day, as the rate buttons on the project's card do: N a day, or max for the most the project can take. The line is done once the project is complete. A project you can build again, such as a ship, also takes up to N: fund picket max up to 5. That line is done once N are complete this timeline, and the project's funding stops with the last one, even funding you set before the line ran. Without up to N, the line is done after the first one but keeps funding more. A rate of 0 stops the funding, and that line is done as soon as it runs.
 
 ### `panels:programs.fund_resource_help.text` f045acce
 
 This line sets how much of one cost a project takes a day and leaves the project's other costs as they are: fund ai consciousness act helium-3 2. The amount is N a day, or max for the most the project can take. The line is done once that cost is fully paid or the project is complete. Put the line after one that funds the whole project to hold a single cost to its own rate. If that other line has an up to N, this cost's funding still stops with the last one, and this line does not start it again. A project you can build again also takes up to N here: fund picket propellant 2 up to 2. That line is done once N are complete this timeline, and this cost's funding stops with the last one. A rate of 0 stops that cost's funding, and that line is done as soon as it runs.
 
-### `panels:programs.fund_ideology_help.text` 59792d1c
+### `panels:programs.fund_ideology_help.text` 68c1b67f
 
-This line funds one ideology, as the Fund command for that ideology does: the ideology you name gains, and the other two lose a little. Put a count first to fund several times: 5x fund humanists. Add a rank to stop there: fund humanists up to rank 2.
+This line funds one ideology, as the Fund command for that ideology does: the ideology you name gains, and the other two lose a little. Put a count first to fund several times: 5x fund humanists.
+
+### `panels:programs.fund_ideology_rank_help.text` 3e38d7d8
+
+This line funds one ideology until it reaches the rank you give: fund humanists up to rank 2. While the ideology holds that rank, the line is done and changes nothing. If the rank falls again, the line funds again.
 
 ### `panels:programs.buy_help.text` 60cccdc9
 
@@ -3498,9 +3514,13 @@ This line boosts one kind of building for a few days, as the Overclock command o
 
 This line loads one of your saved talent setups by name, as the Cortex's Load button does: a free respec into that setup. The setup's list becomes your plan, and each new talent point goes to the first entry your build can take. The line is done while that setup is already your plan.
 
-### `panels:programs.load_inline_help.text` 7954bf4d
+### `panels:programs.load_inline_help.text` 60adbb6e
 
-This line loads the lines in the braces into that tab, a semicolon between them, as loading a saved program does: commands, verbs and breakpoint only, no if, while, until done, continue, break or list. A line there can name a variable, whose value is read each time the line runs in its tab. The tab keeps no Library program, so it reads (inline). Like any load, it never replaces a tab's unsaved edits, and a tab already holding those lines is left as it is. Empty braces clear the tab and free its processors. In place of a letter you can write "this", which means the tab the line runs in.
+This line loads the lines in the braces into that tab, a semicolon between them, as loading a saved program does: commands, verbs and breakpoint only, no if, while, until done, continue, break or list. A line there can name a variable, whose value is read each time the line runs in its tab. The tab keeps no Library program, so it reads (inline). Like any load, it never replaces a tab's unsaved edits, and a tab already holding those lines is left as it is. In place of a letter you can write "this", which means the tab the line runs in.
+
+### `panels:programs.load_clear_help.text` 783d0848
+
+With nothing in the braces, this line clears a program tab and frees its processors. It never clears a tab with unsaved edits. In place of a letter you can write "this", which means the tab the line runs in.
 
 ### `panels:programs.buy_land_help.text` 282efb64
 
@@ -3530,6 +3550,10 @@ This line loads one of your saved programs into a program tab, as the Library's 
 
 This line sets how many processors a program tab has, as the − and + buttons on that tab do: assign processors B 2. Write all to give the tab every processor no other program uses. The line never takes a processor from another program. A tab runs its line of the day once for each processor it has. In place of a letter you can write "this", which means the tab the line runs in: assign processors this 2.
 
+### `panels:programs.assign_several_help.text` 92cec016
+
+This line shares processors among several program tabs: assign processors E 1, C all. The tabs you name put their processors together with the free ones. Each tab with a number takes that many, in the order you name them, and the tab with all takes the rest. Tabs you leave out keep theirs. In place of a letter you can write "this", which means the tab the line runs in.
+
 ### `panels:programs.set_speed_help.text` f34d11b2
 
 This line changes the game's speed, as the speed buttons do: set speed 3x. A set speed pause line pauses the game until you resume it, and the program carries on from its next line.
@@ -3537,6 +3561,10 @@ This line changes the game's speed, as the speed buttons do: set speed 3x. A set
 ### `panels:programs.if_help.text` 2655c8be
 
 This line runs the lines indented under it only when its comparison is true: if credits > 1000. The line ends in a colon, which the game adds for you. It can also ask whether research is bought or a project is built: if class d theorems not researched, if foundation grant complete. Put an else if line after the block to check another comparison when this one is false, and an else line last for the lines that run when none is true.
+
+### `panels:programs.else_if_help.text` 48595547
+
+This line follows an if block and checks another comparison when the ones above it are false: else if credits > 500. The lines indented under it run only when its own comparison is true. You can put several of them in a row, and an else line last.
 
 ### `panels:programs.while_help.text` 6a76cba9
 
@@ -5253,6 +5281,14 @@ A whole number a day on each cost (0 stops it), or max
 ### `panels:programs.whole_or_all.text` a9b38916
 
 A whole number, or all
+
+### `panels:programs.assign_tabs.text` 44152372
+
+Each tab and its processors, a comma between them; Enter to apply. One tab can take all, which gives it the rest.
+
+### `panels:programs.show_all_forms.text` 6b3c0236
+
+Show all forms
 
 ### `panels:programs.fund_until_resource.text` 33340a2c
 

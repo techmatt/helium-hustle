@@ -1062,9 +1062,16 @@ ul.plain {
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
-/* 359: the groups in two columns, a group never split between them. */
+/* 359: the groups in two columns, a group never split between them; 509: one column where two
+   would wrap an entry (270px holds `assign processors <tab> <N | all>`, the longest), and by
+   the longest form while any shows (`fund <project> <resource> <N | max> [up to N]`). The
+   margin gives that form its line at 1280 wide. */
+.ins-cols.forms {
+  columns: 2 370px;
+}
 .ins-cols {
-  column-count: 2;
+  margin-right: -8px;
+  columns: 2 270px;
   column-gap: 12px;
 }
 .ins-group {
@@ -1101,12 +1108,25 @@ ul.plain {
   font-family: var(--font-mono);
   font-size: 13px;
 }
-/* 334: the filter box at the list's top. */
-.ins-filter {
-  width: 100%;
-  box-sizing: border-box;
+/* 509: a longer form, set in under its instruction. */
+.ins-cols .ins-item.form {
+  padding-left: calc(14px + 1em);
+}
+/* 334: the filter box at the list's top; 509: "Show all forms" beside it. */
+.ins-find {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 0 0 4px;
+}
+.ins-filter {
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
   font-size: 12px;
+}
+.ins-all-forms {
+  white-space: nowrap;
 }
 /* The hovered entry's note and card, beside the list (334: never over it, inside the
    window, placed by helpPlace.ts's besideList); looked at, never clicked. A project's card

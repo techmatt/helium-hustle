@@ -17,6 +17,21 @@ The lines as implemented: [rules/programs-verbs.md](../rules/programs-verbs.md).
   going on from its next step; amendment #13469). The story's drops to 1x (355) still win;
   the line speeds up again when it next runs. Sim players ignore it (no play effect). Program
   names are **quoted** in text (a name with a comma reads).
+- **Several tabs in one `assign processors` line (Matt, Dec 26; 509).** `assign processors E 1, C
+  all`, a comma between tabs. It pools the listed tabs' processors with the free ones, gives the
+  numbers first, then `all` gets the rest of the pool; tabs not listed are never touched, the running
+  tab included. At most one `all`, in any position; without one the rest stays free. A pool too
+  small serves the tabs listed first. The same result on every pass and in any order; done when every
+  listed tab holds its share. One day. N may be 0 or a number variable, a tab `this`; a tab named
+  twice is red; works in `load {…}`. The one-tab line keeps its meaning. **`all - 1` is not added:**
+  its error gives the comma form. Blocks shows the line whole in a text box. `this`
+  beside the running tab's own letter fails that day, moving nothing, its hover saying why.
+- **`all` and `max` (Matt, Dec 26; 509).** **`all`** is for things you have and could count
+  (processors, copies of a building, pads); **`max`** is the highest setting the game allows
+  (funding rates). Each line is written with its one right word, and a line typed with the other
+  reads and is written back right (`fund picket all` → `fund picket max`, `run smelter max` → `run
+  smelter all`). `up to N`, `send science N%` and `pay atlas N%` stay. A new line that takes
+  everything picks its word by this.
 - **Processors at a run's start (Matt, Dec 21; 436).** "At the start of every new run, one
   processor is on Program A and the rest are free." Every new run: after a retirement (by
   hand, forced or by a program's `retire`), a fall, a won timeline, and Act 2's first run. A
@@ -69,5 +84,4 @@ The lines as implemented: [rules/programs-verbs.md](../rules/programs-verbs.md).
   name the actual tab. Blocks' tab picker offers it, Text reads and colors it, the line's card
   says in a full sentence what it means; no unlock of its own. A new run's start is unchanged
   (tabs empty, then the startup program). *Defaults (442):* a new line still starts on
-  Program A; Text's completion shows no list, so the All instructions shapes read `<tab | this>` and
-  their filter finds "this"; a line whose braces hold `this` says which tab that is.
+  Program A; a line whose braces hold `this` says which tab that is.

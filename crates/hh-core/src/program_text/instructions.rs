@@ -18,6 +18,8 @@ use crate::state::{Named, VarValue};
 /// them (typing "solar" finds `build solar panel`); the list itself shows only the shape.
 /// (376) `unavailable`: a line naming a thing unlocked earlier this career but locked this
 /// run (absent when false): the panel grays it, still insertable.
+/// (509) An entry is the instruction's simplest useful form; `forms` are its longer ones, listed
+/// under it with the panel's "Show all forms" and always found by its filter.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Instruction {
     pub label: String,
@@ -27,6 +29,8 @@ pub struct Instruction {
     pub choices: Vec<InstructionChoice>,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub unavailable: bool,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub forms: Vec<Instruction>,
 }
 
 /// One thing a shape can name: its name, the line filled with it and its card (376: grayed
@@ -46,6 +50,21 @@ pub struct InstructionGroup {
     pub items: Vec<Instruction>,
 }
 
+impl InstructionGroup {
+    /// (509) Every form, each entry's longer ones after it.
+    pub fn all(&self) -> impl Iterator<Item = &Instruction> {
+        self.items.iter().flat_map(|i| std::iter::once(i).chain(&i.forms))
+    }
+}
+
+/// (509) An entry with its longer forms under it; with no entry to stand under, each form is one.
+fn with_forms(entry: Option<Instruction>, forms: Vec<Option<Instruction>>) -> Vec<Option<Instruction>> {
+    match entry {
+        Some(i) => vec![Some(Instruction { forms: forms.into_iter().flatten().collect(), ..i })],
+        None => forms,
+    }
+}
+
 /// (393) The Fund commands' verb (`view::CommandView::verb`): one `fund <ideology>` entry.
 const FUND_VERB: &str = "Fund";
 
@@ -59,7 +78,7 @@ const LOOKUP: &str = "<variable> = <list>[<number>]";
 /// The number a shape's count or amount slot starts at (334: Matt, "N = 2").
 const DEFAULT_N: u32 = 2;
 
-/// The instruction panel's groups (334): one entry per instruction shape, so the list's
+/// The instruction panel's groups (334): one entry per instruction, (509) its longer forms under it, so the list's
 /// length doesn't grow with content. Only what the game has revealed (the editor's lists:
 /// visible commands, buildings and research, open projects, the library, the readings on
 /// offer; 376: each unlocked at any point this career) and the player can use: a line
@@ -106,6 +125,7 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
             card,
             choices: Vec::new(),
             unavailable: !now(&op),
+            forms: Vec::new(),
         })
     };
     // A shape with a thing slot: each thing's line (name, op, card, preferred), the kept ones
@@ -132,7 +152,7 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
                 unavailable: !now(op),
             })
             .collect();
-        Some(Instruction { label: label.to_string(), text, card, choices, unavailable: false })
+        Some(Instruction { label: label.to_string(), text, card, choices, unavailable: false, forms: Vec::new() })
     };
     let act = |verb, target: Option<&str>, tab: Option<u32>, amount: Option<Amount>| {
         Op::act(verb, target, tab.map(Tab::At), amount)
@@ -182,9 +202,7 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
         };
         // The Fund commands' card is apart from `fund <project>`'s.
         let help = if verb == FUND_VERB { "fund_ideology".to_string() } else { norm(verb).replace(' ', "_") };
-        // 431: a Fund line's optional `up to rank K`.
-        let tail = if verb == FUND_VERB { " [up to rank K]" } else { "" };
-        shape(&format!("{} <{slot}>{tail}", norm(verb)), Some(&help), things)
+        shape(&format!("{} <{slot}>", norm(verb)), Some(&help), things)
     };
     let is_pads = |id: &str| content().command(id).is_some_and(|c| c.pads());
     group(
@@ -271,7 +289,7 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
             (b.name.to_string(), op, Some(format!("building:{}", b.id)), b.owned > 0)
         })
         .collect();
-    group("Buildings on/off", vec![shape("run <building> N", Some("run"), run_things)]);
+    group("Buildings on/off", vec![shape("run <building> <N | all>", Some("run"), run_things)]);
 
     // 293: the Mass Driver's good; Metaprogramming's Earth Tech lines.
     let mut tl = Vec::new();
@@ -284,10 +302,17 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
             .collect();
         tl.push(shape("set mass driver <good>", None, things));
     }
-    let tracks = targets(Verb::Focus)
+    let named = targets(Verb::Focus);
+    let two = crate::modules::earth_tech::focus_target(named.iter().take(2).map(|(id, _)| id.as_str()));
+    let two = two.filter(|_| named.len() > 1);
+    let tracks = named
         .into_iter()
         .map(|(id, name)| (name, act(Verb::Focus, Some(&id), None, None), Some(format!("track:{id}")), true));
-    tl.push(shape("focus <track>", Some("focus"), tracks.collect()));
+    let several = two.and_then(|t| {
+        plain(act(Verb::Focus, Some(&t), None, None), help("focus_several"))
+            .map(|i| Instruction { label: "focus <track>, <track>".into(), ..i })
+    });
+    tl.extend(with_forms(shape("focus <track>", Some("focus"), tracks.collect()), vec![several]));
     // A part waiting for its pick is preferred (reached, its row unpicked).
     let waiting = |part: &str| {
         v.earth_tech.as_ref().is_some_and(|et| {
@@ -329,19 +354,17 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
             (name, act(Verb::Research, Some(&id), None, None), Some(format!("research:{id}")), now)
         })
         .collect();
-    let mut rp = vec![shape("research <research>", Some("research"), research)];
-    if targets(Verb::Research).iter().any(|(id, _)| id == cheapest) {
-        rp.push(plain(act(Verb::Research, Some(cheapest), None, None), None));
-    }
+    let on_offer = targets(Verb::Research).iter().any(|(id, _)| id == cheapest);
+    let any = on_offer.then(|| plain(act(Verb::Research, Some(cheapest), None, None), help("research_cheapest")));
+    let mut rp = with_forms(shape("research <research>", Some("research"), research), vec![any.flatten()]);
     if v.verbs.iter().any(|x| x.verb == Verb::Fund) {
-        let projects = targets(Verb::Fund)
-            .into_iter()
-            // 405: a new line funds at `max`, as Blocks' new Fund row.
-            .map(|(id, name)| {
-                (name, act(Verb::Fund, Some(&id), None, Some(Amount::All)), Some(format!("project:{id}")), true)
-            })
-            .collect();
-        rp.push(shape("fund <project> [N | max] [up to N]", Some("fund"), projects));
+        // 509: a plain line funds at `max` (405); the longer form writes it.
+        let projects = |amount: Option<Amount>| {
+            targets(Verb::Fund)
+                .into_iter()
+                .map(|(id, name)| (name, act(Verb::Fund, Some(&id), None, amount), Some(format!("project:{id}")), true))
+                .collect()
+        };
         // 470: one line a project and cost.
         let one = |id: &str, res: &str| match act(Verb::Fund, Some(id), None, Some(Amount::All)) {
             Op::Act { verb, target, tab, amount, up_to, .. } => {
@@ -360,10 +383,26 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
                 (format!("{name}: {shown}"), one(&id, res), Some(format!("project:{id}")), true)
             })
             .collect();
-        rp.push(shape("fund <project> <resource> <N | max> [up to N]", Some("fund_resource"), costs));
+        rp.extend(with_forms(
+            shape("fund <project>", Some("fund"), projects(None)),
+            vec![
+                shape("fund <project> <N | max> [up to N]", Some("fund_amount"), projects(Some(Amount::All))),
+                shape("fund <project> <resource> <N | max> [up to N]", Some("fund_resource"), costs),
+            ],
+        ));
     }
-    // 393: the Fund commands, one entry beside it.
-    rp.push(family(FUND_VERB, "ideology"));
+    // 393: the Fund commands, one entry beside it; 431: with a rank to stop at.
+    let ranked = shown
+        .iter()
+        .filter(|x| fam(x) == Some(FUND_VERB))
+        .map(|x| {
+            let rank = i32::try_from(DEFAULT_N).ok();
+            let op = Op::Command { command: x.id.to_string(), target: None, count: 1, up_to_rank: rank };
+            (x.target.unwrap_or(x.name).to_string(), op, card(x.id), true)
+        })
+        .collect();
+    let ranked = shape("fund <ideology> up to rank K", Some("fund_ideology_rank"), ranked);
+    rp.extend(with_forms(family(FUND_VERB, "ideology"), vec![ranked]));
     group("Research and projects", rp);
 
     // 360: a saved talent setup, by name.
@@ -387,8 +426,18 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
         .map(|c| command_name(c.id, None));
     let inline = inline_code.and_then(|code| {
         plain(act(Verb::LoadInline, Some(&code), Some(0), None), Some("help:load_inline".to_string()))
-            .map(|i| Instruction { label: "load {<lines>} into <tab | this>".into(), ..i })
+            .map(|i| Instruction { label: "load {<lines>} into <tab>".into(), ..i })
     });
+    // 491: empty braces.
+    let clear = plain(act(Verb::LoadInline, Some(""), Some(0), None), help("load_clear"))
+        .map(|i| Instruction { label: "load {} into <tab>".into(), ..i });
+    // 509: several tabs, one of them taking the rest.
+    let several = {
+        let share = |tab, amount| Share { tab: Tab::At(tab), amount };
+        let shares = vec![share(0, ShareAmount::N(DEFAULT_N)), share(1, ShareAmount::All)];
+        plain(Op::Assign { shares }, help("assign_several"))
+            .map(|i| Instruction { label: "assign processors <tab> N, <tab> all".into(), ..i })
+    };
     // 359: the game speed, each one the player has; `pause` a breakpoint.
     let speeds = programs::GAME_SPEEDS
         .iter()
@@ -449,18 +498,18 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
     };
     // 452: these lines open with Metaprogramming (the view lists their verbs once it is owned).
     let meta = if programs::meta_open(g) {
-        vec![
-            assign,
-            list,
-            lookup,
-            shape("load \"<program>\" into <tab | this>", Some("load_program"), library),
-            inline,
-            plain(act(Verb::AssignProcessors, None, Some(0), n), help("assign_processors"))
-                .map(|i| Instruction { label: "assign processors <tab | this> <N | all>".into(), ..i }),
+        let load = shape("load \"<program>\" into <tab>", Some("load_program"), library);
+        let one_tab = plain(act(Verb::AssignProcessors, None, Some(0), n), help("assign_processors"))
+            .map(|i| Instruction { label: "assign processors <tab> <N | all>".into(), ..i });
+        let mut out = with_forms(assign, vec![list, lookup]);
+        out.extend(with_forms(load, vec![inline, clear]));
+        out.extend(with_forms(one_tab, vec![several]));
+        out.extend([
             shape("load talents \"<setup>\"", Some("load_talents"), setups),
             shape("set speed <speed | pause>", Some("set_speed"), speeds),
             plain(act(Verb::Retire, None, None, None), None),
-        ]
+        ]);
+        out
     } else {
         Vec::new()
     };
@@ -520,22 +569,19 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
             )
         })
         .collect();
-    let mut flow = vec![
-        shape("if <reading> <comparison> N:", Some("if"), ifs),
-        shape("while <reading> <comparison> N:", Some("while"), whiles),
-        // 374: `until done:`, its lines indented under it.
-        plain(Op::UntilDone {}, Some("help:until_done".to_string())),
-    ];
     // 311: an `if` may sit in a body, so the `else` entry's text carries its indent
     // (the web's `insertLine` keeps an `else`'s own).
     // 438: an `else if` likewise, wherever its line reads (after an `else` it doesn't).
-    if let Some(i) = shape("else if <reading> <comparison> N:", Some("if"), else_ifs) {
-        if let Some(indent) = chain_indent(r, g, text, cursor, &i.text) {
-            let choices =
-                i.choices.into_iter().map(|c| InstructionChoice { text: format!("{indent}{}", c.text), ..c }).collect();
-            flow.push(Some(Instruction { text: format!("{indent}{}", i.text), choices, ..i }));
-        }
-    }
+    let else_if = shape("else if <reading> <comparison> N:", Some("else_if"), else_ifs).and_then(|i| {
+        let indent = chain_indent(r, g, text, cursor, &i.text)?;
+        let choices =
+            i.choices.into_iter().map(|c| InstructionChoice { text: format!("{indent}{}", c.text), ..c }).collect();
+        Some(Instruction { text: format!("{indent}{}", i.text), choices, ..i })
+    });
+    let mut flow = with_forms(shape("if <reading> <comparison> N:", Some("if"), ifs), vec![else_if]);
+    flow.push(shape("while <reading> <comparison> N:", Some("while"), whiles));
+    // 374: `until done:`, its lines indented under it.
+    flow.push(plain(Op::UntilDone {}, Some("help:until_done".to_string())));
     if let Some(indent) = else_indent(r, g, text, cursor) {
         flow.push(plain(Op::Else {}, None).map(|i| Instruction { text: format!("{indent}{}", i.text), ..i }));
     }

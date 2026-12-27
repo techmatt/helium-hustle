@@ -138,7 +138,8 @@ fn a_fund_lines_most_a_day_is_max() {
     let max = parse_op("fund foundation grant max").unwrap();
     assert_eq!(max, Op::act(Verb::Fund, Some("foundation_grant"), None, Some(Amount::All)));
     assert_eq!(crate::program_text::op_text(&max), "fund foundation grant max");
-    assert_eq!(parse_op("fund foundation grant all"), Err("fund <project> [N | max] [up to N]".into()));
+    // 509: `all` reads as it.
+    assert_eq!(parse_op("fund foundation grant all"), Ok(max));
 }
 
 #[test]
@@ -456,7 +457,7 @@ fn the_instruction_panel_lists_what_is_revealed_and_each_line_reads() {
     assert!(!early.iter().any(|x| x.name == "Metaprogramming"));
     assert!(!early
         .iter()
-        .flat_map(|x| &x.items)
+        .flat_map(|x| x.all())
         .any(|i| i.label.starts_with("retire") || i.label.starts_with("load {")));
     super::open_meta(&mut g);
     // 487: with no variable, `<variable> = <value>` is a form to fill in, grayed.
@@ -468,7 +469,7 @@ fn the_instruction_panel_lists_what_is_revealed_and_each_line_reads() {
     // Every entry and every filled choice reads back as a line, none red at the top level (496: but
     // a list's lookup, grayed while the program has no list to read).
     let forms = |i: &&crate::program_text::Instruction| i.card.as_deref() != Some("help:lookup") || !i.unavailable;
-    for item in groups.iter().flat_map(|x| &x.items).filter(forms) {
+    for item in groups.iter().flat_map(|x| x.all()).filter(forms) {
         for text in std::iter::once(&item.text).chain(item.choices.iter().map(|c| &c.text)) {
             let p = parse(&r, &g, text);
             assert_ne!(p.lines[0].status, "red", "{text}: {:?}", p.lines[0]);
@@ -497,7 +498,7 @@ fn the_instruction_panel_lists_what_is_revealed_and_each_line_reads() {
     );
     assert_eq!(speed.text, "set speed 10x");
     // 360: `assign processors A 2`, the tab by its letter; 393: the label as the line.
-    let assign = meta.items.iter().find(|i| i.label == "assign processors <tab | this> <N | all>").expect("assign");
+    let assign = meta.items.iter().find(|i| i.label == "assign processors <tab> <N | all>").expect("assign");
     assert!(assign.text.starts_with("assign processors A "), "{meta:?}");
     // `else` fits below an `if` or its body, never below a plain line or a second time.
     let text = "if credits > 0\n  idle\nidle\nif energy > 0%\nelse\n  idle";
@@ -517,21 +518,26 @@ fn the_instruction_panel_lists_what_is_revealed_and_each_line_reads() {
     assert!(flow.iter().any(|i| i.text == "  else:"), "{flow:?}");
     // 438: `else if` where an `else` fits, its choices indented alike; and between a body
     // and its `else`, where a second `else` doesn't fit.
-    let else_ifs = flow.iter().find(|i| i.label == "else if <reading> <comparison> N:").expect("else if");
+    let forms = |f: &[crate::program_text::Instruction]| f.iter().flat_map(|i| i.forms.clone()).collect::<Vec<_>>();
+    let under = forms(&flow);
+    let else_ifs = under.iter().find(|i| i.label == "else if <reading> <comparison> N:").expect("else if");
     assert!(else_ifs.text.starts_with("  else if "), "{else_ifs:?}");
     assert!(else_ifs.choices.iter().any(|c| c.text == "  else if credits > 0:"), "{else_ifs:?}");
     let chain = "if credits > 0\n  idle\nelse\n  idle";
     let flow = instructions(&r, &g, chain, 1).pop().unwrap().items;
-    assert!(flow.iter().any(|i| i.text.starts_with("else if ")) && flow.iter().all(|i| i.text != "else:"));
+    assert!(forms(&flow).iter().any(|i| i.text.starts_with("else if ")) && flow.iter().all(|i| i.text != "else:"));
     let flow = instructions(&r, &g, chain, 3).pop().unwrap().items;
-    assert!(flow.iter().all(|i| !i.text.starts_with("else")), "nothing follows an else: {flow:?}");
+    assert!(
+        forms(&flow).is_empty() && flow.iter().all(|i| !i.text.starts_with("else")),
+        "nothing follows an else: {flow:?}"
+    );
     assert_eq!(flow.iter().filter(|i| i.text.starts_with("while ")).count(), 1, "{flow:?}");
     assert!(flow.iter().any(|i| i.text == "while credits < 1000:"), "{flow:?}");
     // Only what can be used now: before program logic, nothing locked (amber) is listed.
     let fresh = r.new_game(1);
     let groups = instructions(&r, &fresh, "", 0);
     assert!(groups.iter().all(|x| x.name != "Build"), "{groups:?}");
-    for item in groups.iter().flat_map(|x| &x.items) {
+    for item in groups.iter().flat_map(|x| x.all()) {
         let p = parse(&r, &fresh, &item.text);
         assert!(["ok", "note"].contains(&p.lines[0].status), "{}: {:?}", item.text, p.lines[0]);
     }
@@ -570,14 +576,17 @@ fn the_instruction_panel_lists_only_the_short_forms() {
     assert_eq!(texts, ["overclock mining", "overclock factories"]);
     let rp = labels("Research and projects");
     // 431: a Fund line's optional `up to rank K`.
-    assert!(rp.contains(&"fund <ideology> [up to rank K]"), "{rp:?}");
+    assert!(rp.contains(&"fund <ideology>"), "{rp:?}");
     let fund = group("Research and projects").items.iter().find(|i| i.label.starts_with("fund <ideology>")).unwrap();
+    let ranked = &fund.forms[0];
+    assert_eq!(ranked.label, "fund <ideology> up to rank K");
+    assert_eq!(ranked.choices[0].text, "fund nationalists up to rank 2");
     let texts: Vec<&str> = fund.choices.iter().map(|c| c.text.as_str()).collect();
     assert_eq!(texts, ["fund nationalists", "fund humanists", "fund rationalists"]);
     let meta = labels("Metaprogramming");
-    assert!(meta.contains(&"set speed <speed | pause>") && meta.contains(&"assign processors <tab | this> <N | all>"));
+    assert!(meta.contains(&"set speed <speed | pause>") && meta.contains(&"assign processors <tab> <N | all>"));
     // No old form anywhere in the list, and every line reads.
-    for item in groups.iter().flat_map(|x| &x.items) {
+    for item in groups.iter().flat_map(|x| x.all()) {
         for text in [&item.label, &item.text].into_iter().chain(item.choices.iter().map(|c| &c.text)) {
             for old in ["launch full", "load launch", "game speed", "spare", "pads all"] {
                 assert!(!text.contains(old), "{text}");

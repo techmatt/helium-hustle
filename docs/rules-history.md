@@ -13,6 +13,7 @@ cap does its item move every row but the newest ten, as they are, to a new part
 
 | Revision | Item | What changed | Why |
 |---|---|---|---|
+| 214 | 509_assign_many_tabs_all_max_show_all_forms | One `assign processors` line may list several tabs, `assign processors E 1, C all`: it pools their processors with the free ones, serves the numbers first and gives `all` the rest. `all` and `max` each read for the other. The golden game is unmoved. 213 → 214. | Matt (Dec 26): one line, one day, the same result every pass. |
 | 213 | 506_excess_to_funded_projects_first | Excess production goes to the projects with a rate set first, and only what they can't take that day to the other open ones; each group shares it by the same percentage (212 shared it among all open projects alike). | Matt (Dec 26): 299's order stands. |
 | 212 | 504_even_project_funding | When a resource can't cover what the funded projects ask for in a day, each gets the same percentage of what it asked for (they drained in the content file's order, each taking all it could). Excess production is shared the same way among all open projects (funded ones came first). | Matt (Dec 26): the file's order was a hidden mechanic. |
 | 211 | 503_launch_pads_page_layout | A line in a `load {…}` line's braces may name or set a variable: the loaded line keeps the name, read each time it runs, and the `load` line counts as naming it. Lists stay out. The golden game is unmoved. 210 → 211. | Matt (Dec 26): inline lines do what the same lines do in a program. |

@@ -386,6 +386,8 @@ export type Op =
    * this timeline (a string: the program variable standing for it). (470) `resource`, a Fund
    * line's: the one cost whose rate it sets (absent: every cost). */
   | { op: 'act'; verb: Verb; target?: string | null; resource?: string | null; tab?: Tab | null; amount?: Amount | null; up_to?: number | string | null }
+  /** (509) `assign processors <tab> <N | all>, <tab> <N | all>...`: two tabs or more. */
+  | { op: 'assign'; shares: Share[] }
   /** (463) `continue`: free; round the innermost loop, or to the program's first line. */
   | { op: 'continue' }
   /** (463) `break`: free; leaves the innermost loop, and stands only in one. */
@@ -405,6 +407,12 @@ export type Op =
 
 /** The program tab a line names: its slot (0-based) or (442) `this`, the tab the line runs in. */
 export type Tab = number | 'this';
+
+/** (509) One tab's processors on an `assign` line: a number, a number variable, or the rest. */
+export interface Share {
+  tab: Tab;
+  amount: { n: number } | { var: string } | 'all';
+}
 
 /** A program line: an instruction and its `depth` (absent: 0), one more than the block
  * line (`if`, `else if`, `else`, `while`, `until done`) whose body holds it (311: blocks nest); (328) `var`: the program
@@ -624,6 +632,8 @@ export interface Instruction {
   choices?: { name: string; text: string; card: string | null; unavailable?: boolean }[];
   /** (376) Names a thing unlocked earlier this career but locked this run: grayed. */
   unavailable?: boolean;
+  /** (509) Its longer forms: under it with "Show all forms", always in the filter. */
+  forms?: Instruction[];
 }
 
 /** (461) What Tab would take in the Text mode: `show`, the gray text after the caret; `insert`

@@ -163,6 +163,7 @@ const GRAMMAR = [
   'research metaprogramming',
   // Program slots read back as bare letters (360: a number reads too).
   'assign processors B all',
+  'assign processors C 1, B all',
   'fund foundation grant 100',
   'load "qa program" into B',
   '#',

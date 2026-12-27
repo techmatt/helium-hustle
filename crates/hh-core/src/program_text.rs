@@ -13,8 +13,8 @@ use crate::fx::Fx;
 use crate::modules::programs;
 use crate::rules::Rules;
 use crate::state::{
-    same_lines, Amount, Clause, Cmp, Condition, Entry, GameState, Join, Joined, ListKey, Op, Reading, SetValue, Tab,
-    UpTo, VarValue, Verb, FUND, THIS_TAB,
+    same_lines, Amount, Clause, Cmp, Condition, Entry, GameState, Join, Joined, ListKey, Op, Reading, SetValue, Share,
+    ShareAmount, Tab, UpTo, VarValue, Verb, FUND, THIS_TAB,
 };
 
 mod complete;
@@ -222,7 +222,7 @@ pub fn thing_named(words: &str) -> Option<String> {
 
 /// A good of a pad line (`all`: none named).
 fn good(words: &str) -> Result<Option<String>, String> {
-    if norm(words) == "all" || words.trim().is_empty() {
+    if ALL_WORDS.contains(&norm(words).as_str()) || words.trim().is_empty() {
         return Ok(None);
     }
     resource_named(words).map(Some).ok_or_else(|| format!("no good {:?}", words.trim()))
@@ -262,10 +262,17 @@ fn trailing_count(w: &[&str]) -> Option<String> {
     Some(command_name(&c, target.as_deref()))
 }
 
-/// Splits a trailing amount (`N` or `all`) off `words`.
+/// (509) The words for "as many as there are": `all` for what the player has and could count,
+/// `max` for the highest setting the game allows. A line is written with its one right word
+/// (`op_text`) and reads with either.
+const ALL_WORDS: [&str; 2] = ["all", "max"];
+
+/// Splits a trailing amount (`N`, `all` or `max`) off `words`.
 fn tail_amount(words: &[&str]) -> (Vec<String>, Option<Amount>) {
     match words.split_last() {
-        Some((last, rest)) if *last == "all" => (rest.iter().map(|s| s.to_string()).collect(), Some(Amount::All)),
+        Some((last, rest)) if ALL_WORDS.contains(last) => {
+            (rest.iter().map(|s| s.to_string()).collect(), Some(Amount::All))
+        }
         Some((last, rest)) if last.parse::<u32>().is_ok() => {
             (rest.iter().map(|s| s.to_string()).collect(), Some(Amount::N(last.parse().unwrap_or(0))))
         }
@@ -294,6 +301,48 @@ fn tab_words(words: &[&str]) -> Result<(Tab, usize), String> {
         Ok(t) if t >= 1 => Ok((Tab::At(t - 1), used)),
         _ => Err(format!("{n:?} isn't a program letter or this")),
     }
+}
+
+/// (509) What a line that assigns processors looks like, one tab or several.
+const ASSIGN_FORM: &str =
+    "assign processors <tab letter | this> <count | all>, or several tabs with a comma between: assign processors E 1, C all";
+
+/// `assign processors`' words after it: one tab and its count, or (509) several, a comma between.
+fn assign_processors(rest: &[&str]) -> Result<Op, String> {
+    let list = rest.join(" ");
+    let one = |piece: &str| -> Result<(Tab, Amount), String> {
+        let words: Vec<&str> = piece.split_whitespace().collect();
+        if words.is_empty() {
+            return Err(ASSIGN_FORM.to_string());
+        }
+        let (t, used) = tab_words(&words)?;
+        // `all - 1`: the comma form leaves a processor for another tab.
+        let amount = words[used..].join(" ");
+        let less =
+            |w: &&str| amount.strip_prefix(*w).is_some_and(|x| x.trim_start().starts_with(['-', '\u{2212}', '+']));
+        if ALL_WORDS.iter().any(less) {
+            return Err(format!(
+                "{amount:?} doesn't read: to leave some for another tab, name both: assign processors E 1, C all"
+            ));
+        }
+        match tail_amount(&words[used..]) {
+            (left, Some(a)) if left.is_empty() => Ok((t, a)),
+            _ => Err(ASSIGN_FORM.to_string()),
+        }
+    };
+    let mut read = list.split(',').map(one).collect::<Result<Vec<_>, _>>()?;
+    if read.len() == 1 {
+        let (t, a) = read.remove(0);
+        return Ok(Op::act(Verb::AssignProcessors, None, Some(t), Some(a)));
+    }
+    let share = |(tab, a)| Share {
+        tab,
+        amount: match a {
+            Amount::N(n) => ShareAmount::N(n),
+            Amount::All => ShareAmount::All,
+        },
+    };
+    Ok(Op::Assign { shares: read.into_iter().map(share).collect() })
 }
 
 /// (431) Why a line ending `up to rank K` that is no Fund command's doesn't read.
@@ -1031,14 +1080,7 @@ fn parse_plain(line: &str) -> Result<Op, String> {
             return Err("load \"<program>\" into <tab letter | this> (or load pads, load talents)".to_string())
         }
         ["launch", ..] => return Err("launch pads [good]".to_string()),
-        ["assign", "processors", rest @ ..] => {
-            let (t, used) = tab_words(rest)?;
-            let (left, a) = tail_amount(&rest[used..]);
-            if !left.is_empty() || a.is_none() {
-                return Err("assign processors <tab letter | this> <count | all>".to_string());
-            }
-            act(Verb::AssignProcessors, None, Some(t), a)
-        }
+        ["assign", "processors", rest @ ..] => assign_processors(rest)?,
         ["retire"] => act(Verb::Retire, None, None, None),
         // 359: `set speed 10x` (or `10`), `set speed pause`.
         ["set", "speed", rest @ ..] => {
@@ -1062,14 +1104,10 @@ fn parse_plain(line: &str) -> Result<Op, String> {
             };
             // 405: `max` the most a day.
             let (p, a) = match rest.split_last() {
-                Some((&"max", head)) => (head.iter().map(|s| s.to_string()).collect(), Some(Amount::All)),
                 // 487: a variable alone is what it funds.
                 Some((v, [])) if mark_word(v).is_some() => (vec![v.to_string()], None),
                 _ => tail_amount(rest),
             };
-            if a == Some(Amount::All) && rest.last() == Some(&"all") {
-                return Err("fund <project> [N | max] [up to N]".to_string());
-            }
             let project = |w: &[String]| project(&w.join(" "));
             let (target, resource) = match project(&p) {
                 Some(id) => (id, None),

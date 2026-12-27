@@ -72,9 +72,11 @@ an id for a name (`solar_panel`); `≥`, `≤` for `>=`, `<=`, `==` for `=` (com
 only); a count as `NX`, `N×`, `N*` or `N x`; `launch` for `launch pads`, `load pads all` for
 `load pads`; `set pads <good> N` for `up to N`; a program tab (lettered A to E) as `tab b`, `b`,
 or by number `p2`, `2`, or (442) as `this`, the tab the line runs in, any case, written back as
-`this`. A form the game once wrote and has since changed does not read (464:
+`this`; (509) `max` for `all` and `all` for `max`, each written back as the line's own word:
+`all` on `assign processors` and `run`, `max` on `fund`; a pad line reads both and writes neither. A form the game once wrote and has since changed does not read (464:
 [rulings/engine.md](../rulings/engine.md#saves)). Written: `assign processors B
-<N | all>`, `load "<saved program>" into B` (360: the tab by its letter; 359: the name in quotes,
+<N | all>`, or several tabs with `, ` between (509: `assign processors E 1, C all`; `all - 1` is red, its error
+giving that form), `load "<saved program>" into B` (360: the tab by its letter; 359: the name in quotes,
 required, keeping its case, so a name with a comma reads; curly quotes read as straight); (410) `load {introspect; fund nationalists} into B`,
 inline lines in braces, `;` between (outside quotes), written back as each line's own text
 joined by `; `, a variable's name kept; a block line, note, list or nested brace inside is red on the `load` line; (491) empty

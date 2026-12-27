@@ -98,7 +98,7 @@ fn a_revealed_milestones_project_is_known_before_it_ever_opens() {
     let c = crate::program_text::complete(&r, &g, "fund uni", 0).expect("completes");
     assert_eq!(c.insert, "versal research archive");
     let groups = instructions(&r, &g, "", 0);
-    let mut funds = groups.iter().flat_map(|x| &x.items).filter(|x| x.label.starts_with("fund <project>"));
+    let mut funds = groups.iter().flat_map(|x| x.all()).filter(|x| x.label.starts_with("fund <project>"));
     assert!(funds.all(|x| x.choices.iter().any(|c| c.name.starts_with("Universal Research Archive") && c.unavailable)));
     // The line reads, and waits.
     let parsed = crate::program_text::parse(&r, &g, "fund universal research archive");

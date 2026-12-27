@@ -99,7 +99,7 @@ override is a `Cheat`.
 ## Playing from one, and the comparison
 
 **The startup program (Matt, Dec 23; 476).** Matt's two starts open with the player's startup
-program in Program A ([programs-verbs.md](rules/programs-verbs.md), *Startup program*): one
+program in Program A ([programs-startup.md](rules/programs-startup.md)): one
 `load_loadout` action, logged after the checkpoint's own. The files hold none.
 
 Loading a checkpoint reloads the page to it, paused, under a new play log

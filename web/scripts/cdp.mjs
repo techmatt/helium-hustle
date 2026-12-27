@@ -14,7 +14,8 @@
 //                    `act2_start`, `mid_act2`), toAct2, toAct2Plain (Cheats off), toFirstContact, toArrival
 //   shortCommand     the buy for a building's short resource (both first-shipment loops)
 //   HH_BROWSER       a browser off the usual paths
-// For a check of the Programs view (461): a line's shortfall shows only on the day it ran, so
+// A program's rows are drawn twice, the game screen's right column behind the Programs view: select
+// the view's own inside `.block-lines`. For a check of the Programs view (461): a line's shortfall shows only on the day it ran, so
 // jump a day at a time until `programs[i].outcomes[k]` is 'failed'; `load ... into this` is
 // skipped while the tab has unsaved edits, so save it to the Library first (saveProgram). A new run
 // starts with empty tabs but for the startup program: over several runs, save it and mark it

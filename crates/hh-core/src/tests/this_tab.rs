@@ -69,7 +69,7 @@ fn this_colors_only_where_a_tab_goes() {
     // The longer form the parser takes for a letter.
     assert_eq!(things("load {introspect} into tab this"), ["this"]);
     assert_eq!(things("assign processors tab this 2"), ["this"]);
-    assert_eq!(things("load {<lines>} into <tab | this>"), ["<lines>", "<tab | this>"]);
+    assert_eq!(things("load {<lines>} into <tab>"), ["<lines>", "<tab>"]);
     assert!(things("load \"X\" into B").is_empty());
     assert!(things("build this").is_empty());
 }

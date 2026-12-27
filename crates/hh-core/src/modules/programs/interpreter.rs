@@ -1019,6 +1019,7 @@ fn run_line(
             LineOutcome::Failed
         }
         Op::Act { .. } => act(r, g, op, i, short, why),
+        Op::Assign { shares } => super::share_processors(g, shares, i as u32, why),
         Op::Set { var, value } => set_line(r, g, var, value, why),
         Op::Lookup { var, list, key } => lists::lookup(r, g, i, (var, list, key), why),
         // 328: a count from a variable at 0 or less: done, the day only.

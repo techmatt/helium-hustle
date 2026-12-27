@@ -571,7 +571,7 @@ fn the_instructions_list_the_line() {
         assert_eq!(red(&r, &g, &c.text), None, "{}", c.text);
     }
     // Each reading of a variable the `if` entry lists reads.
-    for i in crate::program_text::instructions(&r, &g, "", 0).iter().flat_map(|x| &x.items) {
+    for i in crate::program_text::instructions(&r, &g, "", 0).iter().flat_map(|x| x.all()) {
         for c in i.choices.iter().filter(|c| c.text.starts_with("if ") || c.text.starts_with("while ")) {
             assert_eq!(red(&r, &g, &c.text), None, "{}", c.text);
         }

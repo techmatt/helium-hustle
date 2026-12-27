@@ -18,7 +18,7 @@ use crate::modifiers::modifier;
 use crate::rules::Rules;
 use crate::state::{
     same_lines, slot_letter, Amount, Clause, Cleared, Condition, Entry, GameState, Join, Joined, LineOutcome, ListKey,
-    Op, Overclock, Program, Reading, Repeat, Saved, SetValue, Tab, Verb, FUND,
+    Op, Overclock, Program, Reading, Repeat, Saved, SetValue, Share, ShareAmount, Tab, Verb, FUND,
 };
 
 use super::economy::{BOREDOM, PROCESSORS};
@@ -354,6 +354,62 @@ pub fn set_processors(g: &mut GameState, program: u32, n: u32) -> Result<(), Str
     }
     program_mut(g, program)?.processors = n;
     Ok(())
+}
+
+/// (509) What a several-tab `assign processors` line running in tab `running` gives each tab it
+/// names, in its order, and whether that is less than its numbers ask for. The pool is the free
+/// processors and those the named tabs hold: the numbers come out of it in order, then `all` takes
+/// the rest. `Err`: the line names one tab twice, once as `this`.
+pub fn shared_out(g: &GameState, shares: &[Share], running: u32) -> Result<(Vec<(u32, u32)>, bool), String> {
+    let mut out: Vec<(u32, u32)> = Vec::with_capacity(shares.len());
+    let mut pool = free(g);
+    for s in shares {
+        let t = s.tab.at(running);
+        if out.iter().any(|&(x, _)| x == t) {
+            return Err(format!("this is Program {0} here, so the line names Program {0} twice", slot_letter(t)));
+        }
+        let p = g.run.programs.get(t as usize).ok_or_else(|| format!("no Program {}", slot_letter(t)))?;
+        pool += p.processors;
+        out.push((t, 0));
+    }
+    let mut short = false;
+    for (s, given) in shares.iter().zip(&mut out) {
+        let want = match &s.amount {
+            ShareAmount::N(n) => *n,
+            ShareAmount::Var(v) => variables::count(g, v),
+            ShareAmount::All => continue,
+        };
+        given.1 = want.min(pool);
+        pool -= given.1;
+        short |= given.1 < want;
+    }
+    if let Some(k) = shares.iter().position(|s| s.amount == ShareAmount::All) {
+        out[k].1 = pool;
+    }
+    Ok((out, short))
+}
+
+/// (509) Runs such a line in tab `running`: done when each named tab already holds its share.
+fn share_processors(g: &mut GameState, shares: &[Share], running: u32, why: &mut Option<String>) -> LineOutcome {
+    let (out, short) = match shared_out(g, shares, running) {
+        Ok(x) => x,
+        Err(e) => return interpreter::failed(why, &e),
+    };
+    if short {
+        *why =
+            Some("the free processors and those on its tabs are fewer than its numbers, so the first tabs it names come first".into());
+    }
+    let mut moved = false;
+    for (t, n) in out {
+        let p = &mut g.run.programs[t as usize].processors;
+        moved |= *p != n;
+        *p = n;
+    }
+    if moved {
+        LineOutcome::Ran
+    } else {
+        LineOutcome::Done
+    }
 }
 
 /// The overclock cap: the base, or a research item's raised cap.

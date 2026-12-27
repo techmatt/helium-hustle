@@ -277,12 +277,13 @@ export function tabText(tab: number | 'this'): string {
 
 /** (442) What `this` means in a line of tab `program`, a full sentence for the line's card, or
  * null when the line has none. Inside an inline load's braces it is the tab they load into. */
-export function thisTabText(e: { op: string; verb?: string; target?: string | null; tab?: number | 'this' | null }, program: number): string | null {
+export function thisTabText(e: { op: string; verb?: string; target?: string | null; tab?: number | 'this' | null; shares?: { tab: number | 'this' }[] }, program: number): string | null {
+  if (e.shares?.some((x) => x.tab === 'this')) return panelText('programs.this_tab', { program: slotLetter(program) });
   if (e.op !== 'act' || e.tab == null) return null;
   if (e.tab === 'this') return panelText('programs.this_tab', { program: slotLetter(program) });
   // The braces' lines as the engine writes them, quoted program names aside.
   const inner = e.verb === 'load_inline' ? (e.target ?? '').replace(/"[^"]*"/g, '""') : '';
-  if (!/ (into|processors) this\b/.test(inner)) return null;
+  if (!/ (into|processors) this\b|processors [^;]*, this\b/.test(inner)) return null;
   return panelText('programs.this_tab_inline', { program: slotLetter(e.tab) });
 }
 

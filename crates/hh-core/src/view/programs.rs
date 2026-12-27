@@ -540,8 +540,13 @@ pub(super) fn programs(r: &Rules, g: &GameState, running: &[u32]) -> Vec<Program
                 .iter()
                 .map(|e| {
                     // 496: a list too, read-only in Blocks as a line naming a variable is (503:
-                    // not a `load {...}` line whose braces do: its box takes any text).
-                    let text = !e.variables().is_empty() || matches!(e.op, Op::List { .. });
+                    // not a `load {...}` line whose braces do, nor 509 an `assign processors` line
+                    // of several tabs: their boxes take any text).
+                    let text = match e.op {
+                        Op::List { .. } => true,
+                        Op::Assign { .. } => false,
+                        _ => !e.variables().is_empty(),
+                    };
                     text.then(|| crate::program_text::entry_text(e))
                 })
                 .collect(),

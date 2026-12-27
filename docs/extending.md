@@ -36,7 +36,7 @@ effect there may need its words in that script, which fails on one it doesn't kn
 
 **A sentence the page shows** (a help line, hover, notice, status line; since 502) is a row of
 `content/panels.json` (242: `id` `<panel>.<line>`, `place`, `text`, `vars` for its `{name}`
-placeholders), read with `panelText` (`web/src/panelText.ts`) or, with nodes in it, drawn by
+placeholders; any other `{` in a text fails the content load), read with `panelText` (`web/src/panelText.ts`) or, with nodes in it, drawn by
 `PanelLine` (`ui/common.tsx`), never written in a component; its wording is [text-rules.md](text-rules.md).
 `npm run unit` checks that every row is used, every id used is a row and none is read as a module
 loads (the rows come with the engine, after it: a module-level object uses a getter). `node
@@ -93,6 +93,10 @@ research-gated one), `programs/checks.rs` (`check_line`; `locked` for a gated on
 list), the web
 `Reading` type (`engine.ts`) and `readingLabel` (`ui/ProgramLogic.tsx`), and
 `docs/rules/programs-readings.md`; `npm run check` is the only check on the web two.
+
+**A new program line's words.** `all` for what the player has and could count, `max` for the
+highest setting allowed ([rulings/programs-meta.md](rulings/programs-meta.md)); a longer form of a listed
+instruction goes in its entry's `forms` (`with_forms`), not beside it.
 
 **A new program line kind** (as `else`). Many `match`es on `Op` end in a wildcard arm, so
 the compiler names only some of the sites: start from `git grep "Op::Else"` (blocks) or the

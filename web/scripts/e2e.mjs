@@ -981,7 +981,20 @@ async function instructionPanel() {
     await filter('solar');
     const found = (await entries('[data-testid="instructions"] .ins-item')).map((x) => x.text);
     check(found.includes('build solar panel'), `filter "solar": ${found.join(' | ')}`);
+    // 509: the longer forms show with the box on, in the filter always; no entry wraps either way.
+    const forms = () => evaluate(`document.querySelectorAll('.ins-item.form').length`);
+    const wrapped = () =>
+      evaluate(`[...document.querySelectorAll('.ins-item code')].filter((c) => { const r = document.createRange(); r.selectNodeContents(c); return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size > 1; }).map((c) => c.textContent)`);
+    await filter('research cheapest');
+    const cheapest = (await entries('[data-testid="instructions"] .ins-item')).map((x) => x.text).join(',');
     await filter('');
+    const off = [await forms(), await wrapped()];
+    await click('[data-testid="all-forms"]');
+    await sleep(200);
+    const on = [await forms(), await wrapped()];
+    await click('[data-testid="all-forms"]');
+    await sleep(200);
+    check(cheapest === 'research cheapest' && off[0] === 0 && on[0] > 1 && !off[1].length && !on[1].length, `Show all forms: ${cheapest} found by the filter, ${JSON.stringify(off)} off, ${JSON.stringify(on)} on`);
     check(!(await exists('[data-instruction="else:"]')), 'no else in an empty program');
     await click('[data-group="Control flow"] [data-instruction^="if "]');
     await sleep(300);

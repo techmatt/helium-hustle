@@ -215,6 +215,16 @@ pub(super) fn unmark(mut op: Op, names: &[String]) -> Result<(Op, Option<String>
                 }
             }
         }
+        // 509: each tab's number names its own.
+        Op::Assign { shares } => {
+            for s in shares {
+                if let ShareAmount::N(n) = s.amount {
+                    if let Some(v) = marked(n, names) {
+                        s.amount = ShareAmount::Var(v);
+                    }
+                }
+            }
+        }
         _ => {}
     }
     // A mark left anywhere else: the name stood where no number goes.

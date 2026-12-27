@@ -7,7 +7,7 @@
 import type { ComponentChildren, LiHTMLAttributes } from 'preact';
 import { useState } from 'preact/hooks';
 import { engine } from '../engine';
-import type { Amount, AtlasAction, Clause, ClauseView, Cmp, Condition, ConditionView, Entry, LineOutcome, Reading, ResultView, ShortView, VariableKind, Verb, VerbView, View } from '../engine';
+import type { Amount, AtlasAction, Clause, ClauseView, Cmp, Condition, ConditionView, Entry, LineOutcome, Reading, ResultView, Share, ShortView, VariableKind, Verb, VerbView, View } from '../engine';
 import { ATLAS_ACTIONS } from './AtlasCard';
 import { capitalize, held as heldAmount, num, slotLetter, tabText } from '../format';
 import { inPanelOrder, panelEntries } from './resourceOrder';
@@ -151,6 +151,9 @@ function namesSaved(verb: Verb): boolean {
   return verb === 'load_program' || verb === 'load_talents';
 }
 
+/** (509) The words for "as many as there are"; a line shows its one right word ([`allWord`]). */
+const ALL_WORDS = ['all', 'max'];
+
 /** The word for an `all` amount: (405) a Fund line's is `max`, its most a day. */
 function allWord(verb: Verb): string {
   return verb === 'fund' ? 'max' : 'all';
@@ -169,6 +172,12 @@ function targetLabel(v: View, spec: VerbView | undefined, verb: Verb, target: st
   // 458: a saved program's or setup's name is the player's own words, never an id.
   const one = (id: string) => spec?.targets?.find((t) => t.value === id)?.label ?? track(id) ?? (namesSaved(verb) ? id : targetWords(v, id));
   return multiVerb(spec, verb) ? multiValues(target).map(one).join(', ') : one(target);
+}
+
+/** (509) What follows `assign processors` on a line of several tabs: `E 1, C all`. */
+function sharesText(e: Extract<Entry, { op: 'assign' }>): string {
+  const amount = (a: Share['amount']) => (a === 'all' ? a : 'n' in a ? String(a.n) : a.var);
+  return e.shares.map((x) => `${tabText(x.tab)} ${amount(x.amount)}`).join(', ');
 }
 
 /** An `act` line as text: `<verb> <target> [amount]`, display names. */
@@ -254,6 +263,8 @@ export function lineText(v: View, e: Entry): string {
       return 'Breakpoint';
     case 'act':
       return actText(v, e);
+    case 'assign':
+      return `${VERB_LABELS.assign_processors} ${sharesText(e)}`;
     case 'note':
       return `# ${e.text}`;
     case 'unparsed':
@@ -880,6 +891,23 @@ export function LogicBody({ v, e, now, set }: { v: View; e: Entry; now: Conditio
       );
     case 'act':
       return <ActEdit v={v} e={e} set={set} />;
+    case 'assign':
+      return (
+        <span class="line-logic">
+          <b>{VERB_LABELS.assign_processors}</b>
+          <ReadField
+            data-assign-tabs
+            label="Tabs and processors"
+            placeholder="E 1, C all"
+            hint={panelText('programs.assign_tabs')}
+            now={sharesText(e)}
+            of={sharesText(e)}
+            line={(text) => `assign processors ${text}`}
+            depth={e.depth}
+            set={set}
+          />
+        </span>
+      );
     case 'note':
       // A `#` comment: shown, never run; its text edited in place.
       return (
@@ -971,25 +999,55 @@ function GroupedOptions<T>({ list, option }: { list: Grouped<T>; option: (item: 
  * code that doesn't stays in the box, "doesn't read" beside it, the engine's reason its hover.
  * (491) An empty box is `load {}`, which clears the tab: just picked, only Enter applies it. */
 function CodeField({ e, set }: { e: Extract<Entry, { op: 'act' }>; set: (e: Entry) => void }) {
-  const now = e.verb === 'load_inline' ? (e.target ?? '') : '';
-  // 493: typed over one line's code: gone once another line takes the row.
-  const of = `${e.verb}:${e.target ?? ''}`;
+  const applied = e.verb === 'load_inline';
+  return (
+    <ReadField
+      data-inline-code
+      label="Code"
+      placeholder={applied ? panelText('programs.clears_tab') : 'line; line'}
+      hint={panelText('programs.inline_lines')}
+      now={applied ? (e.target ?? '') : ''}
+      of={`${e.verb}:${e.target ?? ''}`}
+      line={(text) => `load {${text}} into ${tabText(e.tab ?? 0)}`}
+      picked={!applied}
+      depth={e.depth}
+      set={set}
+    />
+  );
+}
+
+/** A part of a line typed as text and read by the engine (410 a `load` line's code, 509 an `assign
+ * processors` line's tabs): `line` makes the whole line of it, `now` is what the line holds.
+ * `picked`: just picked and not yet the line's, so an empty box applies on Enter alone. */
+function ReadField({ label, placeholder, hint, now, of, line: lineOf, picked, depth, set, ...data }: {
+  label: string;
+  placeholder: string;
+  hint: string;
+  now: string;
+  /** 493: names the line typed over: the draft is gone once another line takes the row. */
+  of: string;
+  line: (text: string) => string;
+  picked?: boolean;
+  depth?: number;
+  set: (e: Entry) => void;
+  'data-inline-code'?: boolean;
+  'data-assign-tabs'?: boolean;
+}) {
   const [typed, setTyped] = useState<{ of: string; text: string; why: string | null } | null>(null);
   const draft = typed?.of === of ? typed.text : null;
   const why = typed?.of === of ? typed.why : null;
-  const applied = e.verb === 'load_inline';
   const commit = (raw: string, enter = false) => {
     const text = raw.trim();
-    if (text === now && (applied || !enter)) return setTyped(null);
-    const parsed = parseProgramText(`load {${text}} into ${tabText(e.tab ?? 0)}`);
+    if (text === now && (!picked || !enter)) return setTyped(null);
+    const parsed = parseProgramText(lineOf(text));
     const line = parsed.lines[0];
     const entry = line?.entry != null ? parsed.entries[line.entry] : undefined;
-    if (!entry || line.status === 'red' || entry.op !== 'act') {
+    if (!entry || line.status === 'red' || (entry.op !== 'act' && entry.op !== 'assign')) {
       setTyped({ of, text: raw, why: line?.reason ?? "doesn't read" });
       return;
     }
     setTyped(null);
-    set({ ...entry, ...(e.depth ? { depth: e.depth } : {}) });
+    set({ ...entry, ...(depth ? { depth } : {}) });
   };
   const text = draft ?? now;
   return (
@@ -997,18 +1055,18 @@ function CodeField({ e, set }: { e: Extract<Entry, { op: 'act' }>; set: (e: Entr
       <input
         type="text"
         class="inline-code"
-        data-inline-code
-        aria-label="Code"
-        placeholder={applied ? panelText('programs.clears_tab') : 'line; line'}
+        {...data}
+        aria-label={label}
+        placeholder={placeholder}
         autoComplete="off"
         spellcheck={false}
         size={Math.max(14, text.length + 1)}
         value={text}
-        {...tip(panelText('programs.inline_lines'))}
+        {...tip(hint)}
         onInput={(ev) => setTyped({ of, text: ev.currentTarget.value, why })}
         onKeyDown={(ev) => {
           // A just-picked empty box has no change event to apply it.
-          if (!applied && ev.key === 'Enter' && ev.currentTarget.value.trim() === '') commit('', true);
+          if (picked && ev.key === 'Enter' && ev.currentTarget.value.trim() === '') commit('', true);
         }}
         onChange={(ev) => commit(ev.currentTarget.value)}
       />
@@ -1212,7 +1270,7 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
               const text = raw.toLowerCase().replace(/%$/, '');
               const least = e.verb === 'assign_processors' || e.verb === 'fund' || e.verb === 'run' || percentVerb(e.verb) ? 0 : 1;
               if (text === '' && e.verb === 'pay_atlas') set({ ...e, amount: null });
-              else if ((text === 'all' || (text === 'max' && e.verb === 'fund')) && spec.amount !== 'up_to' && spec.amount !== 'percent') set({ ...e, amount: 'all' });
+              else if (ALL_WORDS.includes(text) && spec.amount !== 'up_to' && spec.amount !== 'percent') set({ ...e, amount: 'all' });
               else if (/^\d{1,9}$/.test(text) && Number(text) >= least) {
                 // 466: a Fund rate of 0 stops the funding: no `up to` on it.
                 const { up_to: upTo, ...line } = e;

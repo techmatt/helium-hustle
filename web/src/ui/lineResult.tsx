@@ -64,7 +64,8 @@ export function resultText(v: View, e: Entry, r: ResultView): string {
     if ((e.op === 'build' || e.op === 'buy_land') && e.up_to != null) return panelText('line.already_at', { target: e.var ?? e.up_to });
     return panelText('line.nothing');
   }
-  return 'success';
+  // 509: an `assign processors` line that moved some, with too few for all its numbers.
+  return r.why ? `success: ${r.why}` : 'success';
 }
 
 /** (468) What this pass did at line `j` of `p`, for every hover that says it, its full stop left

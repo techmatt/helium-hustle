@@ -59,7 +59,8 @@ pub fn complete(r: &Rules, g: &GameState, text: &str, line: usize) -> Option<Com
     };
     let reads = |sample: &str| read(sample).1;
     let groups = instructions(r, g, "", 0);
-    let items = || groups.iter().flat_map(|x| &x.items);
+    let all: Vec<&Instruction> = groups.iter().flat_map(InstructionGroup::all).collect();
+    let items = || all.iter().copied();
     if let Some(open) = body.find(['"', '\u{201c}']) {
         return quoted(body, open, items(), &reads);
     }
@@ -322,15 +323,18 @@ fn ways<'a>(items: impl Iterator<Item = &'a Instruction> + Clone, typed: &str, b
         if !heads.is_empty() || head == "load" || head == "load talents" {
             continue;
         }
-        let up_to = ["[up to rank K]", "[up to N]"].into_iter().find(|t| i.label.contains(t));
-        let tail = up_to.map(|t| format!(" {} ", t.trim_matches(['[', ']']).trim_end_matches([' ', 'N', 'K'])));
+        let up_to = ["up to rank K", "up to N"].into_iter().find(|t| i.label.contains(t));
+        let tail = up_to.map(|t| format!(" {} ", t.trim_end_matches([' ', 'N', 'K'])));
         let mut whole: Vec<String> = Vec::new();
         if i.choices.is_empty() {
             whole.push(head.to_string());
         }
         for c in &i.choices {
             // The numbers the panel fills in are the player's to type.
-            let full = [" up to 2", " 2", " max"].iter().find_map(|t| c.text.strip_suffix(t)).unwrap_or(&c.text);
+            let full = [" up to rank 2", " up to 2", " 2", " max"]
+                .iter()
+                .find_map(|t| c.text.strip_suffix(t))
+                .unwrap_or(&c.text);
             let name = full.strip_prefix(head).map_or("", str::trim_start);
             // So are a speed and a share (`3x`, `40%`), but not a name that starts with a number.
             let number = name.starts_with(|x: char| x.is_ascii_digit()) && !name.contains(' ');
@@ -362,7 +366,10 @@ fn ways<'a>(items: impl Iterator<Item = &'a Instruction> + Clone, typed: &str, b
                 let Some((amount, _)) = typed.strip_prefix(&format!("{f} ")).and_then(|t| t.split_once(' ')) else {
                     continue;
                 };
-                if amount == "max" || amount.parse::<u32>().is_ok() || last_amount(body, f).is_some_and(well_formed) {
+                if super::ALL_WORDS.contains(&amount)
+                    || amount.parse::<u32>().is_ok()
+                    || last_amount(body, f).is_some_and(well_formed)
+                {
                     let words: Vec<&str> = body.split_whitespace().take(f.split(' ').count() + 1).collect();
                     out.push(way(&format!("{f} {amount}{tail}"), &format!("{}{tail}1", words.join(" "))));
                 }

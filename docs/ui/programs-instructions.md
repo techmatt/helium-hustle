@@ -10,26 +10,30 @@ view's rows, modes and Library: [programs.md](programs.md). Ruling:
 place to add a line there: Blocks has no Add bar, nor the right column's at-a-glance program
 (348: Build is also a Commands card). The engine lists it (`program_text::instructions`, wasm
 `program_instructions`), grouped: Commands, Build, Pads, Buildings on/off, Timeline,
-Research and projects, Metaprogramming (once researched, 452), Control flow; the groups flow in two columns (359), a
+Research and projects, Metaprogramming (once researched, 452), Control flow; the groups flow in two columns (359), or one where two would wrap an entry (509: below about 1800px, or 2450px with longer forms shown), a
 group never split between them.
 
+- **"Show all forms"** (509), a checkbox beside the filter (`hh-programs-all-forms`, a browser
+  preference, off): off, each instruction shows its simplest useful form alone; on, its longer
+  forms (the engine's `Instruction.forms`) stand indented under it, an `else if` at the cursor under
+  `if`. The filter searches every form either way (`instructionRows.ts` `rowsFor`).
 - **One entry per instruction shape**, so the list's length doesn't grow with buildings,
   research or projects, an optional part in brackets on its one entry (359):
   `build <building> [up to N]`, `buy land [up to N]` (388: inserts plain `buy land`), `load pads [good]`, `launch pads [good]` (393: each inserts the plain line, every pad),
-  `set pads <good> [up to N]` (shorthand: it inserts `up to 2`, N being required), `run <building> N`, `set mass driver <good>`,
-  `focus <track>` (420: it inserts one track; more are typed, `focus industry, society`), `pick <part>`, `send science N%`, `pay atlas [N%]`,
-  `research <research>`, `research cheapest`,
-  `fund <project> [N | max] [up to N]` (405: inserts `max`; 466: `up to N` on a project that can be built again), `fund <project> <resource> <N | max> [up to N]` (470: a choice per project and cost), `load "<program>" into <tab | this>` (442: inserts Program A; `this` is typed or picked),
-  `load {<lines>} into <tab | this>` (410: inserts the first plain command inline, `load {idle} into A`),
-  `assign processors <tab | this> <N | all>`, `load talents "<setup>"` (360: once the Cortex
+  `set pads <good> [up to N]` (shorthand: it inserts `up to 2`, N being required), `run <building> <N | all>`, `set mass driver <good>`,
+  `focus <track>` (form: `focus <track>, <track>`), `pick <part>`, `send science N%`, `pay atlas [N%]`,
+  `research <research>` (form: `research cheapest`),
+  `fund <project>` (inserts the plain line; forms: `fund <project> <N | max> [up to N]`, which inserts `max`, 466: `up to N` on a project that can be built again, and `fund <project> <resource> <N | max> [up to N]`, 470: a choice per project and cost), `load "<program>" into <tab>` (inserts Program A; `this` is typed or picked;
+  forms: `load {<lines>} into <tab>`, 410: inserts the first plain command inline, `load {idle} into A`, and `load {} into <tab>`),
+  `assign processors <tab> <N | all>` (form: `assign processors <tab> N, <tab> all`), `load talents "<setup>"` (360: once the Cortex
   is open), both listed with an empty library too (391: naming its one dropdown entry,
   `<no saved programs>` / `<no saved talents>`), `set speed <speed | pause>` (its
-  choices the speeds the player has), `retire`, (496) `<list> = [<entry>, <entry>, ...]` (inserts `LIST = [1, 2, 3]`,
+  choices the speeds the player has), `retire`, `<variable> = <value>` and its forms (496) `<list> = [<entry>, <entry>, ...]` (inserts `LIST = [1, 2, 3]`,
   `LIST_2` when that is taken) and `<variable> = <list>[<number>]` (a choice per variable and list of one type, by `run number`; grayed with none), `if <reading> <comparison> N:`,
-  `while <reading> <comparison> N:` (360: no "[and | or …]"; 492: block lines with their colon), `else:` and (438) `else if <reading> <comparison> N:` (each only where it fits at the caret),
+  `while <reading> <comparison> N:` (360: no "[and | or …]"; 492: block lines with their colon), `else:` and (438; a form of `if`) `else if <reading> <comparison> N:` (each only where it fits at the caret),
   `continue`, `break` (463: only where it fits, in a loop), `breakpoint`, `#`. Commands stay concrete, one entry each (a short fixed list), but (393) the pad
   commands, which are the Pads group's two entries, and a family's: `overclock <mining |
-  factories>` in Commands and `fund <ideology> [up to rank K]` beside `fund <project>`, each inserting its
+  factories>` in Commands and `fund <ideology>` (form: `fund <ideology> up to rank K`) beside `fund <project>`, each inserting its
   first command's line (`fund nationalists`). In Blocks a pad row has a good dropdown
   (all, or one good, once program logic is open) and a Fund or Overclock row a dropdown
   of its family's commands. The shorter forms Text reads are not listed

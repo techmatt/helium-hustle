@@ -514,7 +514,7 @@ fn a_shape_shows_its_verbs_card_and_each_choice_its_own() {
     g.career.flags.insert(cortex::UNLOCK_FLAG.into());
     cheat(&r, &mut g, Cheat::EarthTechRow { upgrade: "fringe_first".into() });
     let groups = crate::program_text::instructions(&r, &g, "", 0);
-    let items: Vec<_> = groups.iter().flat_map(|g| &g.items).collect();
+    let items: Vec<_> = groups.iter().flat_map(|g| g.all()).collect();
     let card = |label: &str| {
         let i = items.iter().find(|i| i.label == label).unwrap_or_else(|| panic!("no entry {label}"));
         (i.card.clone().unwrap_or_default(), i.choices.iter().filter_map(|c| c.card.clone()).collect::<Vec<_>>())
@@ -527,7 +527,7 @@ fn a_shape_shows_its_verbs_card_and_each_choice_its_own() {
     assert!(parts.iter().all(|c| c.starts_with("part:")) && !parts.is_empty());
     for (label, help, own) in [
         ("build <building> [up to N]", "help:build", "building:"),
-        ("run <building> N", "help:run", "building:"),
+        ("run <building> <N | all>", "help:run", "building:"),
         ("research <research>", "help:research", "research:"),
         ("buy <resource>", "help:buy", "command:"),
     ] {
@@ -541,8 +541,8 @@ fn a_shape_shows_its_verbs_card_and_each_choice_its_own() {
         ("buy land [up to N]", "help:buy_land"),
         ("set pads <good> [up to N]", "help:set_pads"),
         ("pay atlas [N%]", "help:pay_atlas"),
-        ("load \"<program>\" into <tab | this>", "help:load_program"),
-        ("assign processors <tab | this> <N | all>", "help:assign_processors"),
+        ("load \"<program>\" into <tab>", "help:load_program"),
+        ("assign processors <tab> <N | all>", "help:assign_processors"),
         ("set speed <speed | pause>", "help:set_speed"),
         ("if <reading> <comparison> N:", "help:if"),
         ("while <reading> <comparison> N:", "help:while"),

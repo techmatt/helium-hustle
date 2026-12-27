@@ -95,6 +95,16 @@ fn lifted(lock: &Option<String>) -> bool {
     lock.as_deref() == Some(prog::META_LOCKED)
 }
 
+/// (509) A several-tab `assign processors` line's changes, all in one look as the game makes them
+/// in one day: the cuts first, so each raise finds its processors free.
+fn share_actions(g: &hh_core::GameState, shares: &[hh_core::state::Share], tab: u32) -> Vec<Action> {
+    let Ok((out, _)) = prog::shared_out(g, shares, tab) else { return Vec::new() };
+    let have = |t: u32| g.run.programs[t as usize].processors;
+    let (cuts, raises): (Vec<_>, Vec<_>) =
+        out.into_iter().filter(|&(t, n)| n != have(t)).partition(|&(t, n)| n < have(t));
+    cuts.into_iter().chain(raises).map(|(program, processors)| Action::SetProcessors { program, processors }).collect()
+}
+
 /// The action a line would take now, as Metaprogramming's program would run it (none: done, or
 /// nothing the hand does).
 pub(super) fn hand_action(r: &Rules, g: &hh_core::GameState, tab: u32, op: &Op) -> Option<Action> {
@@ -260,7 +270,10 @@ pub(super) fn hand_actions(r: &Rules, g: &hh_core::GameState) -> Vec<Action> {
             if runs && (lifted(&own) || (locked && own.is_none())) {
                 // 328: a variable standing for the line's number, at its value now.
                 let op = prog::resolved(r, g, e);
-                out.extend(hand_action(r, g, tab, &op));
+                match &*op {
+                    Op::Assign { shares } => out.extend(share_actions(g, shares, tab)),
+                    op => out.extend(hand_action(r, g, tab, op)),
+                }
             }
         }
     }

@@ -241,6 +241,10 @@ pub fn op_text(op: &Op) -> String {
                 },
             }
         }
+        Op::Assign { shares } => {
+            let one = |s: &Share| format!("{} {}", s.tab.text(), s.amount.text());
+            format!("assign processors {}", shares.iter().map(one).collect::<Vec<_>>().join(", "))
+        }
         Op::Set { var, value } => format!("{var} = {}", set_text(var, value)),
         Op::List { name, entries } => {
             let one = |v: &VarValue| match v {

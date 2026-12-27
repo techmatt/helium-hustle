@@ -277,6 +277,13 @@ impl Entry {
                     out.extend(w.variable());
                 }
             }
+            Op::Assign { shares } => {
+                for s in shares {
+                    if let ShareAmount::Var(v) = &s.amount {
+                        out.push((v, Slot::Number));
+                    }
+                }
+            }
             // 496: the list itself is no variable (`programs::lists`); its key counts, so a
             // variable alone there is a number's.
             Op::Lookup { var, key, .. } => {
@@ -385,6 +392,13 @@ impl Entry {
                     t = format!("{t} up to {}", n.text());
                 }
                 t
+            }
+            Op::Assign { shares } => {
+                let one = |s: &Share| match s.tab {
+                    Tab::At(_) => format!("program {} {}", s.tab.text(), s.amount.text()),
+                    Tab::This => format!("{} {}", s.tab.text(), s.amount.text()),
+                };
+                format!("assign_processors {}", shares.iter().map(one).collect::<Vec<_>>().join(", "))
             }
             Op::Set { var, value } => format!("{var} = {}", value.describe(var)),
             Op::List { name, entries } => {
@@ -599,6 +613,10 @@ pub enum Op {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         up_to: Option<UpTo>,
     },
+    /// (509) `assign processors <tab> <N | all>, <tab> <N | all>...` (the day), two tabs or more:
+    /// pools the listed tabs' processors with the free ones and gives each its share
+    /// (`programs::shared_out`). One tab alone is [`Verb::AssignProcessors`].
+    Assign { shares: Vec<Share> },
     /// (328, 487) `<VAR> = ...` (the day, once per running processor): gives a program variable a number, a
     /// reading's value, itself plus or minus a number, or a name, as its type takes
     /// (docs/rules/programs-variables.md). JSON `variable`: a line's own `var` (its
@@ -920,6 +938,35 @@ pub enum SetValue {
 pub enum ListKey {
     Number(Fx),
     Reading(Reading),
+}
+
+/// (509) One tab's share on an [`Op::Assign`] line. JSON: `{"tab": 4, "amount": {"n": 1}}`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Share {
+    pub tab: Tab,
+    pub amount: ShareAmount,
+}
+
+/// (509) How many processors a [`Share`] gives: a number (`{"n": 1}`), the number variable standing
+/// for it (`{"var": "CREW"}`), or everything the line's numbers leave (`"all"`, one share at most).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ShareAmount {
+    N(u32),
+    Var(String),
+    All,
+}
+
+impl ShareAmount {
+    /// As a line writes it.
+    pub fn text(&self) -> String {
+        match self {
+            ShareAmount::N(n) => n.to_string(),
+            ShareAmount::Var(v) => v.clone(),
+            ShareAmount::All => "all".to_string(),
+        }
+    }
 }
 
 /// An `act` line's amount: `N` (`{"n": 3}`; `up to N` for `set pads`) or `all`.

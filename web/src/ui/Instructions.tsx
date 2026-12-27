@@ -2,7 +2,8 @@
 // group, as the engine lists them (`program_instructions`: revealed and not locked this run,
 // `else` only where it fits at the caret), in two columns (359). The list doesn't grow with
 // content: a shape (`build <building> [up to N]`, an optional part in brackets, 359) inserts
-// its line filled with defaults, and the row's dropdowns
+// its line filled with defaults (one column where two would wrap an entry, 509), an instruction's longer forms stand under it with "Show all
+// forms" (509), and the row's dropdowns
 // (Blocks) or its words (Text) pick the rest. The filter box at the top matches shapes and
 // the things they name ("solar" lists `build solar panel`),
 // filled in. Clicking an entry inserts it below the caret's line (TextEditor.tsx) or the
@@ -25,6 +26,8 @@ import { rowsFor, type Row } from './instructionRows';
 import { PartCard, TextCard, TrackCards } from './earthTechCards';
 import { InHoverCard } from './effectLines';
 import { panelText } from '../panelText';
+import { storageGet, storageSet } from '../save';
+import { ALL_FORMS_KEY } from '../storageKeys';
 
 /** Re-ask the engine at most this often as the game plays (what is revealed changes). */
 const REFRESH_MS = 1000;
@@ -42,7 +45,9 @@ export function InstructionPanel({ s, text, cursor, insert }: { s: Store; text: 
     }
   }, [text, cursor, tick]);
   const [q, setQ] = useState('');
-  const shown = rowsFor(groups, q);
+  // 509: off by default; the filter searches every form either way.
+  const [allForms, setAllForms] = useState(() => storageGet(ALL_FORMS_KEY) === '1');
+  const shown = rowsFor(groups, q, allForms);
   // 387: each entry in the Text mode's colors, so the list doubles as their legend.
   const lines = shown.flatMap((g) => g.rows.map((r) => r.shown)).join('\n');
   const colors = useMemo(() => {
@@ -72,6 +77,7 @@ export function InstructionPanel({ s, text, cursor, insert }: { s: Store; text: 
   return (
     <div class="te-instructions" data-testid="instructions" ref={panel} onMouseLeave={() => setHover(null)}>
       <h3>All instructions</h3>
+      <div class="ins-find">
       <input
         type="search"
         class="ins-filter"
@@ -86,7 +92,20 @@ export function InstructionPanel({ s, text, cursor, insert }: { s: Store; text: 
           if (ev.key === 'Escape') setQ('');
         }}
       />
-      <div class="ins-cols">
+      <label class="ins-all-forms small">
+        <input
+          type="checkbox"
+          data-testid="all-forms"
+          checked={allForms}
+          onChange={(ev) => {
+            setAllForms(ev.currentTarget.checked);
+            storageSet(ALL_FORMS_KEY, ev.currentTarget.checked ? '1' : '0');
+          }}
+        />{' '}
+        <PanelLine id="programs.show_all_forms" />
+      </label>
+      </div>
+      <div class={shown.some((g) => g.rows.some((r) => r.long)) ? 'ins-cols forms' : 'ins-cols'}>
       {shown.map((g) => (
         <div key={g.name} class="ins-group" data-group={g.name}>
           <h4>{g.name}</h4>
@@ -95,7 +114,7 @@ export function InstructionPanel({ s, text, cursor, insert }: { s: Store; text: 
               <li key={row.key}>
                 <button
                   type="button"
-                  class={`ins-item${row.unavailable ? ' unavailable' : ''}`}
+                  class={`ins-item${row.unavailable ? ' unavailable' : ''}${row.form ? ' form' : ''}`}
                   data-instruction={row.text.trim()}
                   data-shape={row.shown}
                   // Keep the caret in the text area.
@@ -131,14 +150,19 @@ const HELP_CARDS: Record<string, { title: string; text: string }> = {
   break: { title: 'Break', text: 'programs.break_help' },
   breakpoint: { title: 'Breakpoint', text: 'programs.breakpoint_help' },
   load_inline: { title: 'Load inline lines', text: 'programs.load_inline_help' },
+  load_clear: { title: 'Clear a tab', text: 'programs.load_clear_help' },
   focus: { title: 'Focus', text: 'programs.focus_help' },
+  focus_several: { title: 'Focus several tracks', text: 'programs.focus_several_help' },
   pick: { title: 'Pick', text: 'programs.pick_help' },
   build: { title: 'Build', text: 'programs.build_help' },
   run: { title: 'Run', text: 'programs.run_help' },
   research: { title: 'Research', text: 'programs.research_help' },
+  research_cheapest: { title: 'Research the cheapest', text: 'programs.research_cheapest_help' },
   fund: { title: 'Fund a project', text: 'programs.fund_help' },
+  fund_amount: { title: 'Fund by the day', text: 'programs.fund_amount_help' },
   fund_resource: { title: 'Fund one resource', text: 'programs.fund_resource_help' },
   fund_ideology: { title: 'Fund an ideology', text: 'programs.fund_ideology_help' },
+  fund_ideology_rank: { title: 'Fund up to a rank', text: 'programs.fund_ideology_rank_help' },
   buy: { title: 'Buy', text: 'programs.buy_help' },
   promote: { title: 'Promote', text: 'programs.promote_help' },
   overclock: { title: 'Overclock', text: 'programs.overclock_help' },
@@ -148,8 +172,10 @@ const HELP_CARDS: Record<string, { title: string; text: string }> = {
   pay_atlas: { title: 'Pay ATLAS', text: 'programs.pay_atlas_help' },
   load_program: { title: 'Load a program', text: 'programs.load_program_help' },
   assign_processors: { title: 'Assign processors', text: 'programs.assign_processors_help' },
+  assign_several: { title: 'Assign processors to several tabs', text: 'programs.assign_several_help' },
   set_speed: { title: 'Set speed', text: 'programs.set_speed_help' },
   if: { title: 'If', text: 'programs.if_help' },
+  else_if: { title: 'Else if', text: 'programs.else_if_help' },
   while: { title: 'While', text: 'programs.while_help' },
 };
 

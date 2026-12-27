@@ -44,4 +44,4 @@ helium-3 2`) sets that cost's rate alone (`projects::fund_one`), at most its mos
 `up_to_rank`). A Fund line may carry a rank: it funds as a plain Fund line while that ideology's
 rank is below K and is done at K or above (the day, nothing else), as `build <building> up to
 N`; a day's repeats stop at K, and a count's days end there. Text `fund humanists up to rank 2`; Blocks gives a Fund row an "up to rank" box; the instructions
-panel lists `fund <ideology> [up to rank K]`. K is a whole number; any other command refuses it.
+panel lists it with "Show all forms". K is a whole number; any other command refuses it.

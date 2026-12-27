@@ -443,6 +443,7 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
                 check_up_to(*verb, target.as_deref(), resource.as_deref(), *amount, n)?;
             }
         }
+        Op::Assign { shares } => check_shares(g, shares)?,
         Op::Set { value: SetValue::Reading(reading), .. } | Op::Lookup { key: ListKey::Reading(reading), .. } => {
             check_reading(r, reading)?;
             if reading.yes_no() {
@@ -601,7 +602,7 @@ fn needs_meta(e: &Entry) -> bool {
     !e.variables().is_empty()
         || match &e.op {
             Op::Act { verb, .. } => verb.meta(),
-            Op::List { .. } => true,
+            Op::List { .. } | Op::Assign { .. } => true,
             Op::If { when } | Op::ElseIf { when } | Op::While { when } => {
                 when.clauses().any(|cl| cl.reading.meta() || cl.modulo.is_some())
             }
@@ -797,6 +798,33 @@ fn check_act(
         }
         _ => Ok(()),
     }
+}
+
+/// (509) A several-tab `assign processors` line on form: two tabs or more, each there and named
+/// once, `all` on one at most. (`this` beside its own tab's letter shows only as the line runs:
+/// [`shared_out`].)
+fn check_shares(g: &GameState, shares: &[Share]) -> Result<(), String> {
+    let what = verb_words(Verb::AssignProcessors);
+    if matches!(shares, [] | [_]) {
+        return Err(format!("{what}: a list of tabs names two or more"));
+    }
+    for (k, s) in shares.iter().enumerate() {
+        if let Tab::At(t) = s.tab {
+            if t as usize >= g.run.programs.len() {
+                return Err(format!("{what}: Program {}: there are {}", slot_letter(t), g.run.programs.len()));
+            }
+        }
+        if shares[..k].iter().any(|x| x.tab == s.tab) {
+            return Err(match s.tab {
+                Tab::At(t) => format!("{what}: Program {} is named twice", slot_letter(t)),
+                Tab::This => format!("{what}: this is named twice"),
+            });
+        }
+    }
+    if shares.iter().filter(|s| s.amount == ShareAmount::All).count() > 1 {
+        return Err(format!("{what}: only one tab can take all"));
+    }
+    Ok(())
 }
 
 /// (470) A one-resource `fund` line on form: a cost of its project, and an amount (its `up to`,

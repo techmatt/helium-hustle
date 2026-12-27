@@ -36,7 +36,9 @@ has no Earth Tech (`lineThing`), the plain hover. Other rows keep their plain ho
 **`this` as a line's tab** (442): the tab dropdown of a Load or Assign processors row ends with
 `this`, and the row's hover ends with what it means now (`format.ts` `thisTabText`: "this"
 means the tab the line runs in: here, Program B.), as does the hover of the colored word in
-Text. A line whose braces hold `this` says which tab that is. The ⠿ handle's hover on a load
+Text. A line whose braces hold `this` says which tab that is.
+An `assign processors` line of several tabs (509) is one text box after the verb (`E 1, C all`), read on
+Enter or leaving it; what doesn't read stays there, as in the `load` row's "code…" box. A single tab left in it makes the one-tab row. The ⠿ handle's hover on a load
 held back names the tab with the unsaved edits.
 
 A Focus row's target in Blocks (420; the view's `multi`) is one toggle per track on the row's

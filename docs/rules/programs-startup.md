@@ -1,0 +1,37 @@
+# Programs: the startup program
+
+The saved program every run starts on. Split from [programs-verbs.md](programs-verbs.md).
+Rulings: [rulings/programs-startup.md](../rulings/programs-startup.md).
+
+## Startup program
+
+With Metaprogramming researched, the player may mark one saved program as **startup**
+(`Career.startup`, a library slot; absent while none; action `set_startup {loadout}`, null
+clears; refused before Metaprogramming or for no such slot). The mark is kept through retirements
+and a timeline's end; renaming its slot keeps it, deleting its slot clears it, deleting an
+earlier slot moves it up with its slot.
+
+At the start of every run (`timeline::run_start`, a new run's step 13 in
+[career.md](career.md): after a retirement, a fall or a won timeline alike) with Metaprogramming, the startup program loads
+into the first tab (Program A), as `load_loadout` does (a load the tab can't take leaves it
+empty). Processors are as in any new run (436: one on Program A, the rest free,
+[programs.md](programs.md)), so a startup program that wants more takes them with its own
+`assign processors A <N>` line, its first, say; its lines take their days like any program's. The view's `startup` and `startup_open`; the Library's Load/Save list shows a
+Startup button per saved program once Metaprogramming is researched and a "startup" tag on the marked
+one.
+
+**The mark is the Program library's, not a save's** (435; the web client's doing, the
+engine's rule above unchanged). The page keeps the marked slot beside its library copy
+(`hh.library.startup`; `store.ts` `keepStartupMark`) and, on every game it loads (a named
+save, an autosave, a restart point, "New game from…", an imported save, a backup's game),
+sends one `set_startup` when that game's mark differs. So the program chosen last stays
+the startup program, none included; what the loaded run's Program A holds stays until the
+next run's start loads it, but for a **"New game from…" start** (476: Act 2 start, Mid-Act 2): as it opens, before its first day, the page loads the marked program into Program A
+by one `load_loadout`, the Library's Load (its variables join, the tab counts as saved), also
+with no Metaprogramming (its Metaprogramming lines locked and skipped); with none marked,
+Program A stays as the start has it. A loaded game with no Metaprogramming takes no mark (the action is
+refused): the page's waits, its Library row still tagged and able to unmark it, moved with
+the library as the engine moves its own (`startupMark.ts` `markAfterChange`), and is sent
+once it is researched. In a game with Metaprogramming each change to its mark is copied to storage
+at once, the live autoplayer's too. A game that refuses the stored library keeps its own
+mark with its own library, the stored pair set aside (`hh.library.startup.refused`). The mark in the files: [ui/menu.md](../ui/menu.md).

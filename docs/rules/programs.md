@@ -32,6 +32,7 @@ to do or not:
 | `buy land` | `buy_land` | Each run buys land, as the Buy Land action would; unaffordable, it fails. |
 | `buy land up to N` | `buy_land` (`up_to` N) | The same while less than N land is owned in all (free plus built on, `economy::land_owned`); at N or more it is **done**: the day, nothing else (388). One purchase adds `land_per_purchase`, so it may pass N. |
 | a verb | `act` (`verb`, `target`, `tab`, `amount`; a `fund` line's `up_to`, `resource`) | [programs-verbs.md](programs-verbs.md). |
+| `assign processors <tab> N, <tab> all` | `assign` (`shares`) | (509) Shares processors among two tabs or more: [programs-verbs.md](programs-verbs.md). |
 | `if <condition>:` | `if` (`when`) | Its day, nothing else; it never fails. Checked once, when the pointer reaches it, whatever the processors. True: the pointer moves into its body, which then runs whole, whatever the condition does meanwhile. False: the pointer jumps past the whole body at once, however long, on to its chain's next branch when one follows. |
 | `else if <condition>:` | `else_if` (`when`) | 438: its chain's next branch ([programs-blocks.md](programs-blocks.md), *Else if*): checked as an `if` (its day) when the branch above was false, else **free**, passed with its body. |
 | `else:` | `else` | **Free**, no outcome: the branches above decide. Reached from one's body (it ran), the pointer passes it and jumps its body. |
@@ -59,7 +60,7 @@ panel readings (Ideology rank, Tech level), Metaprogramming's and `research chea
 standing where such a value goes, set by `X = value` lines, opened by Metaprogramming: [programs-variables.md](programs-variables.md).
 
 **Startup program** (Metaprogramming): one saved program loaded into the first tab at the start of
-every run: [programs-verbs.md](programs-verbs.md#startup-program).
+every run: [programs-startup.md](programs-startup.md).
 
 **The library** (saved programs, a tab's unsaved edits, and the editor's career-wide lists):
 [programs-library.md](programs-library.md).

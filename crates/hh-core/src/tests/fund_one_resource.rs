@@ -399,7 +399,7 @@ fn tab_and_all_instructions_offer_a_projects_costs() {
     let groups = instructions(&r, &g, "", 0);
     let item = groups
         .iter()
-        .flat_map(|x| &x.items)
+        .flat_map(|x| x.all())
         .find(|i| i.label == "fund <project> <resource> <N | max> [up to N]")
         .unwrap();
     assert_eq!(item.card.as_deref(), Some("help:fund_resource"));

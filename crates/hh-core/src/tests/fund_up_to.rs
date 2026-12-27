@@ -277,9 +277,14 @@ fn tab_offers_up_to_after_a_repeatable_projects_name_or_amount() {
     let mut g = game(&r);
     r.apply(&mut g, &Action::SetVariable { name: "RATE".into(), value: f("5").into() }).unwrap();
     let shown = |text: &str| complete(&r, &g, text, 0).map(|c| c.show);
-    for text in
-        ["fund picket", "fund picket max", "fund picket 5", "fund picket RATE", "Fund Science Institute Grant max"]
-    {
+    for text in [
+        "fund picket",
+        "fund picket max",
+        "fund picket 5",
+        "fund picket RATE",
+        "fund picket all",
+        "Fund Science Institute Grant max",
+    ] {
         assert_eq!(shown(&format!("{text} ")).as_deref(), Some("up to "), "{text}");
         assert_eq!(shown(&format!("{text} u")).as_deref(), Some("p to "), "{text} u");
     }

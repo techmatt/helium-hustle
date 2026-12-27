@@ -112,7 +112,7 @@ name and what it opened, and the chart's figures now.
 an amount of Earth Tech made in one timeline ([../arc.md](../arc.md)). Quest 3.2 Rules for
 Building keeps its place with no unlock until Act 3 is designed (293: the Meta panel's reset
 plan is gone; the startup program, Metaprogramming's, replaces it:
-[programs-verbs.md](programs-verbs.md#startup-program)). **Run start** (`timeline::run_start`, a
+[programs-startup.md](programs-startup.md)). **Run start** (`timeline::run_start`, a
 new run's step 13: [career.md](career.md)) loads it, after a carried super timeline's resources.
 
 **Vault** (draft; `deposit`): moves the run's whole tachyon stock into the vault, which
