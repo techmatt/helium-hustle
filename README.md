@@ -99,7 +99,7 @@ binary's panics sit above the times: don't tail the log short). A bare word filt
 for `^EXIT` (a guessed done-line may never print) with the pid beside it: a wait on the pid
 alone can outlast the tests by many minutes, the linker's `vctip.exe` still running (369). Timing single
 tests, how the lanes' binaries run, and why a cold build takes what it does (sccache, rust-lld
-and a shared target dir don't help): [docs/build-machine.md](docs/build-machine.md). In `web/`, e2e and qa are the browser lanes, on request only (but e2e after a change to how programs run or light: web/TESTING.md); qa, the bug
+and a shared target dir don't help): [docs/build-machine.md](docs/build-machine.md). In `web/`, e2e and qa are the browser lanes, on request only (when a rules change runs e2e: web/TESTING.md); qa, the bug
 hunts' checker (`HH_NEW=1` adds ATLAS, `while`, program rows, the battle, variables and the fall), is [web/QA.md](web/QA.md).
 
 **A second target dir** (a parallel helper) is set absolute:

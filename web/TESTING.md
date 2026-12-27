@@ -20,7 +20,8 @@ which leaves the new run paused); `launch({ afterRetirement: null })` keeps the 
 **When to run them** (light testing per item, CLAUDE.md): a `web/` change runs `npm test`,
 the web fast lane (`npm run check` then `npm run unit`, ~2.4 s, tsc ~1.6 s of it). e2e (~2.5-3.5 min)
 runs after a rules change to how programs run or light (the only check that reads the page's
-program rows: four of its checks were stale after 430), else it and qa (three passes, ~20-30 min)
+program rows: four of its checks were stale after 430) or to what Act 1's first run is played by
+(it plays that opening; docs/rules-changes.md), else it and qa (three passes, ~20-30 min)
 run only in a bug hunt or when the prompt asks; an item that changes a helper
 they read still fixes it, unrun. One browser at a time on this machine: several exhaust
 its memory.
@@ -35,8 +36,8 @@ bytes, `await m.default({ module_or_path: readFileSync('src/wasm/hh_wasm_bg.wasm
 protocol (no packages; the harness, shared with qa, is `scripts/cdp.mjs`) against a
 served page: `HH_URL`, required (it exits naming `vite preview` when unset; after a rules change
 build once `cargo test-all` has rewritten the checkpoints: `dist/` holds its own copies),
-`HH_BROWSER` for a browser off the usual paths, `HH_SHOTS=<dir>` to save PNGs (an item's
-folder; where screenshots go: CLAUDE.md, *Working rules*).
+`HH_BROWSER` for a browser off the usual paths, `HH_SHOTS=<dir>` to save PNGs (in the
+item's `out/<item>/`: CLAUDE.md, *Files and wording*).
 About 2:30 (148 s in 383, a quiet box; each section prints its time): section 1 ~1:08
 (Act 1's opening at 10x, its fastest, to Full Load, then the Telescope's checkpoint and the
 autopilot into Act 2), 3 and 6 ~19 s each, 10 ~10 s, the rest ~1-6 s each. Game time at the

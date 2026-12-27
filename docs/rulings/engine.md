@@ -45,7 +45,8 @@ The engine rules that bind every item are in [CLAUDE.md](../../CLAUDE.md), *Engi
   for four texts). Serious passes (a full `npm run qa`, e2e, balance
   reads, other sweeps) happen in bug hunts, when real problems arise, or when a prompt asks.
   Default (440, from 430's audit): e2e also runs after a rules change to how programs run or
-  light, as no test lane reads the page's program rows.
+  light, as no test lane reads the page's program rows, and to what Act 1's first run is played by
+  (501: [rules-changes.md](../rules-changes.md)).
 
 ## Saves
 

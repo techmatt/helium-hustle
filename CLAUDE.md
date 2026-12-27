@@ -31,7 +31,7 @@ the clock, hash-map and platform-float bans; never `#[allow]` them.
   `BTreeMap`, `Vec` or an index order.
 - **All state is serde-serializable:** a saved game reloads to the same future.
 - **Exact replay, native = wasm.** The same config, seed and action list give bit-identical state
-  natively and in wasm.
+  in both.
 - **Fixed-point state.** Every quantity in game state is `Fx(i64)` at 10^-6 (1.0 = 1_000_000).
   Products and quotients go through `i128` intermediates and the **one rounding rule** defined
   in `Fx`; no ad-hoc `as` casts or rounding at call sites.
@@ -45,8 +45,8 @@ the clock, hash-map and platform-float bans; never `#[allow]` them.
   A moved fingerprint means play, or what the state holds, changed; a rename or refactor
   leaves it put.
 - **An item that only changes numbers** (values in `content/` or `configs/` rows) follows the
-  short steps, skips and report in [docs/rules-changes.md](docs/rules-changes.md), *Numbers
-  only*, which outrank the longer rules here.
+  short steps, skips and report in docs/rules-changes.md, *Numbers only*, which outrank the
+  longer rules here.
 - **Every tunable number lives in a config** under `configs/`, with **no defaults in code**: a
   missing key is a load error, never a silent fallback. A test may build its own config. Sim
   agents' numbers are player strategy, not rules, and exempt (docs/rulings/sim.md).
@@ -56,18 +56,11 @@ the clock, hash-map and platform-float bans; never `#[allow]` them.
 - **No compatibility code (Matt):** a rename, removal or change of meaning adds no alias, old-name
   reading, version branch or conversion. Edit the repo's own uses once; a player's old line shows
   as invalid and is retyped. Only a trivial fallback that keeps the most recent saves loading is
-  allowed; question a prompt that asks for more in the report (docs/rulings/engine.md, *Saves*).
+  allowed; if a prompt asks for more, question it in the report (docs/rulings/engine.md, *Saves*).
 - **No hidden mechanics (Matt):** anything that changes a number the player gets is shown where
-  that number is shown; think a balance goal needs a hidden factor, ask ([docs/rulings.md](docs/rulings.md)).
+  that number is shown. If a balance goal seems to need a hidden factor, ask (docs/rulings.md).
 - **One home per rule:** its number in a config or content row, its effect in one place in
   `hh-core`.
-- **Before the diff review, and so the report**, `git grep` each renamed name, changed number and
-  changed UI string (also in `web/src/ui`, `docs/ui`, `docs/rulings`), and reread the
-  `docs/rules/` file a changed mechanic touches: a diff doesn't show the prose it left stale.
-  For a removed or moved mechanic, also grep its prose names ("Stress Tolerance", "Earth Tech's
-  growth cut"), not only its id, by the word's stem ("fad" finds fade, faded and fading), across
-  `docs/`, `content/` text, `crates/` comments and param descriptions, and the comments in
-  `configs/sim/` (its program files restate rules).
 
 ## Docs rules
 
@@ -75,11 +68,10 @@ the clock, hash-map and platform-float bans; never `#[allow]` them.
   ("NNN's changes"), no archive files. History is git and the item's write-up under
   `experiments/results/<item>/`.
 - **Each doc stays under 14,336 B** (15 KB less a 1 KB margin): README, CLAUDE.md, every
-  `web/*.md` and every page under `docs/`. `wc -c` a page before adding to it. A full page is
-  trimmed first (cut what the code or a generated table already says), or a whole topic splits
-  into a sibling page both link, never into an archive; then every link and
-  `file.md, *Section*` reference to the moved text is fixed, or the old heading stays as a
-  one-line stub that links on.
+  `web/*.md` and every page under `docs/`. `wc -c` a page before adding to it. Trim a full page
+  first (cut what the code or a generated table already says), or split a whole topic into a
+  sibling page, each linking the other. Then fix every link and `file.md, *Section*` reference to
+  the moved text, or leave the old heading as a one-line stub that links on.
 - **Every rules change** updates the `docs/rules/` files it touches and adds its row to
   `docs/rules-history.md` (revision, what changed, why) in the same commit.
 - **Pacing relations change with their rule**, in the same commit: a clock, boredom or pacing
@@ -94,67 +86,83 @@ the clock, hash-map and platform-float bans; never `#[allow]` them.
 Commands, their times, a fresh worktree's first steps and the test lanes: README, *Build and
 test*.
 
+### Building, testing and committing
+
 - **Commit to the branch you are on.** Leave nothing uncommitted. Never commit to or push `main`.
 - **Rust builds run at `-j 6` under `nice`**, `-j 3` only while another item runs alongside, and
-  through the aliases (`cargo test-fast`, `test-all`, `build-fast`), which use the build cache; a
-  bare `cargo test` or `build` rebuilds our crates whole (docs/build-machine.md).
+  through the aliases (`cargo test-fast`, `test-all`, `build-fast`): a bare `cargo test` or
+  `build` rebuilds our crates whole (docs/build-machine.md).
 - **Testing is light by default** (docs/rulings/engine.md, *Testing*):
   - After every change: the fast lane, `cargo test-fast`, and the checks for what you touched
     (`npm test` in `web/`).
   - Before a commit that touches Rust, `content/` or `configs/`: also the full run,
-    `cargo test-all`. It rebuilds stale debug checkpoints into `web/public/checkpoints/` (a
-    comment edit in the generalist's sources counts), and you commit them (docs/checkpoints.md).
-  - No full run for a commit of Markdown or `web/` alone, nor for one that edits only story,
-    help or UI text in `content/` (fingerprint and `RULES_REVISION` unmoved): that one runs
-    `python scripts/set_golden.py` (it moves only the golden content hash),
-    `python scripts/prose.py export` (the tracked `content/prose.md` and `prose_act1.md`), then
-    the fast lane.
+    `cargo test-all`. Commit the debug checkpoints it rebuilds in `web/public/checkpoints/`
+    (docs/checkpoints.md).
+  - No full run for a commit of Markdown or `web/` alone.
+  - Nor for one that edits only story, help or UI text in `content/` (fingerprint and
+    `RULES_REVISION` unmoved): run `python scripts/set_golden.py` (at most the golden content
+    hash moves), `python scripts/prose.py export` (rewrites `content/prose.md` and
+    `prose_act1.md`; commit them), then the fast lane.
   - An edit to talents, Earth Tech, achievements or ideology (rows, text or params) also runs
-    `python scripts/design_tables.py`, which rewrites the lists in [docs/tables/](docs/tables/README.md);
-    never edit those by hand or copy a list into another doc.
-  - A test over ~2 s moves to the slow lane, never deleted; time a new one before it joins the
-    fast lane.
+    `python scripts/design_tables.py`; never edit its [docs/tables/](docs/tables/README.md) by hand
+    or copy a list from them into another doc.
+  - Time a new test before it joins the fast lane; one over ~2 s moves to the slow lane, never
+    deleted.
   - Leave `cargo clippy --workspace --all-targets` and `cargo fmt --all -- --check` clean.
-- **Heavy reads only on request** (a bug hunt, or the prompt asks): a full `npm run qa`, e2e
-  (but a rules change to how programs run or light does run it, docs/rules-changes.md),
+- **Background any step over ~30 seconds** (builds, tests, sims, servers) and wait on the real
+  process (the `cargo`, `node` or test binary), never on a launcher that returns before the work
+  is done (README, *Test lanes*).
+- **One cargo at a time in a target dir**, and no edit to a Rust file while one compiles: the
+  build cache builds from this worktree. A parallel helper gets its own target dir (README,
+  *A second target dir*).
+- **Browser checks, sweeps and e2e run against `vite preview`** (a static build), never the dev
+  server, which reloads the page when engine sources change.
+- **Deploy to GitHub Pages only when Matt asks:** `npm run deploy` in `web/` (web/README.md).
+- **Before removing or moving a name in `web/src` or a field of the engine's view**, grep
+  `experiments/results/` for it: write-up scripts there use them.
+- **Before the diff review, and so the report**, `git grep` what the change may have left stale,
+  which a diff doesn't show:
+  - each renamed name, changed number and changed UI string (also in `web/src/ui`, `docs/ui`,
+    `docs/rulings`);
+  - for a removed or moved mechanic, its prose names ("Stress Tolerance", "Earth Tech's growth
+    cut") as well as its id, by the word's stem ("fad" finds fade, faded and fading), across
+    `docs/`, `content/` text, `crates/` comments and param descriptions, and the comments in
+    `configs/sim/` (its program files restate rules).
+
+  Also reread the `docs/rules/` file a changed mechanic touches.
+
+### Reads
+
+- **Heavy reads only on request** (a bug hunt, or the prompt asks): a full `npm run qa`, e2e,
   balance reads (`hh-sim balance` beyond the warning check's, ladders, before/after reads) and
-  other sweeps. A before/after read builds its other side (main, another commit, or new rules
-  with old agents) with `python scripts/baseline.py` (docs/experiments-baseline.md).
+  other sweeps. The exception is e2e, which a rules change does run when it touches how programs
+  run or light, or what Act 1's first run is played by (docs/rules-changes.md).
+- **A before/after read** builds its other side (main, another commit, or new rules with old
+  agents) with `python scripts/baseline.py` (docs/experiments-baseline.md).
+- **Rebuild `hh-sim` before a read after editing `content/`, `scenarios/`,
+  `configs/battle.json` or `configs/sim/`:** they are compiled in, all or part (README, *Layout*
+  and *Build and test*).
 - **Farm a read of many careers** (a `handsfree` batch, `timelines` on several seeds) through
-  conductor's `farm-seeds --at HEAD`, never as local batches: commit its candidate files
-  (programs, plans, `--from` states) under `experiments/results/<item>/farm/` first, and farm a
-  batch of reads after one commit ([docs/farming.md](docs/farming.md)).
+  conductor's `farm-seeds --at HEAD`, never as local batches. Commit its candidate files first,
+  and farm a batch of reads after one commit ([docs/farming.md](docs/farming.md)).
+- **A read that must not be tuned on** takes fresh seeds (`python scripts/seeds.py next N
+  --take`) and records them in the ledger, [docs/seeds.md](docs/seeds.md).
 - **A helper is bound by the prompt's read limits:** its brief quotes the line, with a seed
   range. Point it at the `docs/rules/` page once the rule is written there.
 - **A strategy change to a sim player**, made in the same item as a rule, gets its own
-  before/after in the report, read apart from the rule's (the rule with the old player, then
-  with the new): an item lands as one commit, so git can't show what the rule alone cost.
-- **Rebuild `hh-sim` before a read after editing `content/`, `scenarios/`,
-  `configs/battle.json` or `configs/sim/`:** all or part of each is compiled in (README, *Build
-  and test*).
-- **Background any step over ~30 seconds** (builds, tests, sims, servers) and wait on the real
-  process (the `cargo`, `node` or test binary), never on a launcher that returns before the work
-  is done (recipe: README, *Test lanes*). A running `hh-sim.exe` blocks its own rebuild (README,
-  *This machine*).
-- **One cargo at a time in a target dir**, and no edit to a Rust file while one compiles: the build
-  cache builds from this worktree. A parallel helper gets its own (README, *Build and
-  test*, "A second target dir").
-- **A read that must not be tuned on** takes fresh seeds (`python scripts/seeds.py next N
-  --take`) and records them in the ledger, [docs/seeds.md](docs/seeds.md).
-- **Deploy to GitHub Pages only when Matt asks:** `npm run deploy` in `web/` (web/README.md).
-- **Browser checks, sweeps and e2e run against `vite preview`** (a static build), never the dev
-  server: its watcher rebuilds the wasm and reloads the page when engine sources change.
-- **Before removing or moving a name in `web/src` or a field of the engine's view, grep `experiments/results/` for it:** its
-  write-up scripts read `web/src` as text.
+  before/after in the report, apart from the rule's: the rule with the old player, then with the
+  new. An item lands as one commit, so git can't show what the rule alone cost.
+
+### Files and wording
+
 - **Write files with Write/Edit, not a shell heredoc or `sed`.** Scripts that write files:
   README, *This machine*.
 - **LF line endings.** `.gitattributes` sets `* text=auto eol=lf`; don't override it.
 - **Times are local, 12-hour clock** (2:45pm), in reports, docs and progress lines.
 - **American English everywhere:** content, docs, UI, comments and names.
-- **Scratch and run output go in `out/`** (git-ignored), never `%TEMP%`.
-- **Screenshots stay out of git** (docs/rulings/ui.md): take them only when needed, keep them in
-  `C:\Code\gdrive-sync\helium-hustle\screenshots\<item>\`, and commit only those a write-up
-  needs, to the item's results folder.
+- **Scratch and run output go in `out/<item>/`** (git-ignored), never `%TEMP%`. So do your own
+  screenshots, taken only when needed; commit only those a write-up needs, to the item's
+  results folder (docs/rulings/ui.md).
 
 ## Report
 
