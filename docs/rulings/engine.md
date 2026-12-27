@@ -66,8 +66,10 @@ The engine rules that bind every item are in [CLAUDE.md](../../CLAUDE.md), *Engi
   away on its own, and retyping a renamed keyword costs him seconds. The repo's own uses (sim
   programs, scenarios, tests, checkpoints) are edited or regenerated once. A player's old line
   shows as invalid and is retyped; it never crashes and never loses its program or library. The
-  only exception is a trivial fallback (a line, such as a default for a missing field) that keeps
-  the most recent saves loading. A prompt that asks for more than this is questioned in the
+  only exception allowed, never required, is a trivial fallback (a line, such as a default for a
+  missing field) that keeps the most recent saves loading. Dropping support for old saves is always
+  fine, with no need to ask, until Matt says otherwise, which will be when the game has real players
+  (Matt, Dec 27). A prompt that asks for more than this is questioned in the
   report, not followed silently. Not such code: what the game does on purpose today (a save tried
   as it is, the rules-revision notice, a line that doesn't read kept as text). *Defaults (464,
   confirmed by Matt):* typing shortcuts the game never wrote stay (an id for a name, `≥`, `3 x`,

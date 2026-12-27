@@ -45,8 +45,10 @@ boredom's Recreation Dome [boredom.md](boredom.md). The rules: [../rules/buildin
 - **The Storage Depot's stores (Matt, Dec 20; 428).** A depot stores titanium 40 (was 30) and
   regolith 80 (was 75); its other four stores stay. Why: solar panels were too restrictive to
   build otherwise. The Vault's share moves with it.
-- **Land's price growth (Matt, Dec 26; 515).** ×1.3 a purchase in every act (was ×1.5), the first still
-  200 credits. Accepted: land limits Proving Grounds less than before; their land and price stay.
+- **Land's price growth (Matt, Dec 27; 520, replacing 515's ×1.3).** ×1.5 a purchase in every act, the
+  first 200 credits. Why: at ×1.3 land was too cheap, and at ×1.5 Humanist's discount
+  ([boredom.md](boredom.md), *What a rank does*) is worth far more credits, so it is the way to a
+  large base.
 - **The Lava-Tube Vault (Matt, Dec 5; 269).** A sealed stretch of lava tube, opened by an
   Earth Tech node, Aerospace row 1 since 271 ([earth-tech-grid.md](earth-tech-grid.md)). Each adds to every cap the Storage Depot raises 5 × the Depot's own gain
   for that cap; it costs 3,000 credits and 150 titanium, ×1.7 a copy (Matt, Dec 26; 513),

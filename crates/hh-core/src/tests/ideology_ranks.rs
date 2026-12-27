@@ -189,7 +189,22 @@ fn the_next_land_purchase_is_cheaper_by_the_humanist_rank_held_then() {
     let owned = economy::land_owned(&g);
     assert!(owned > land);
     set_rank(&r, &mut g, "humanist", 0);
-    assert_eq!((economy::land_owned(&g), economy::land_price(&r, &g)), (owned, f("260")), "×1.3 a purchase");
+    assert_eq!((economy::land_owned(&g), economy::land_price(&r, &g)), (owned, f("300")), "×1.5 a purchase");
+}
+
+/// 520 (Matt): the first three purchases of a run, at rank 0 and at Humanist rank 10.
+#[test]
+fn the_first_three_land_purchases_cost_what_matt_set() {
+    let r = rules();
+    for (rank, prices) in [(0, ["200", "300", "450"]), (10, ["120", "180", "270"])] {
+        let mut g = revealed(&r, 3);
+        set_rank(&r, &mut g, "humanist", rank);
+        for price in prices {
+            set(&mut g, "credits", price);
+            r.apply(&mut g, &Action::BuyLand).unwrap();
+            assert_eq!(g.amount("credits"), Fx::ZERO, "rank {rank}, {price}");
+        }
+    }
 }
 
 /// 515: completing the Mining Charter grants a quarter of the land owned, built on or free,
