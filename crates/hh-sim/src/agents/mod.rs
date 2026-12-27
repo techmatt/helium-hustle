@@ -825,12 +825,14 @@ mod tiers {
     use crate::career::{play, Game, GameResult};
     use crate::milestones::Milestones;
 
-    fn career(agent: &str) -> GameResult {
-        let config = hh_core::Config::from_json(include_str!("../../../../configs/baseline.json")).unwrap();
+    const BASELINE: &str = include_str!("../../../../configs/baseline.json");
+
+    fn career(agent: &str, seed: u64, config: &str) -> GameResult {
+        let config = hh_core::Config::from_json(config).unwrap();
         let ms = Milestones::from_json(include_str!("../../../../configs/sim/milestones.json")).unwrap();
         let g = Game {
             config: &config,
-            seed: 1,
+            seed,
             scenario: None,
             agent,
             retirements: 3,
@@ -870,14 +872,16 @@ mod tiers {
     /// farther than the one above it (ties pass). The measure is the fleet held at the
     /// arrival over timelines 2-4 on paired seeds (433, Matt; `scripts/tiers.py`,
     /// docs/rulings/sim-players.md): too long for a test. An economy change that turns this
-    /// red calls for that read, never for tuning the players to seed 1. Casual also still
-    /// buys research in run 1.
+    /// red calls for `the_guard_over_many_seeds`, then that read, never for tuning the
+    /// players to seed 1. Casual also still buys research in run 1.
     #[test]
     fn no_tier_passes_the_one_above_it() {
         // Side by side (286): three independent careers, the test's time is its longest.
         let (c, m, s) = std::thread::scope(|sc| {
-            let (c, m) = (sc.spawn(|| career(&super::casual(Some(1)))), sc.spawn(|| career(&super::medium(Some(1)))));
-            let s = career(&super::skilled(Some(1)));
+            let one = |agent: String| career(&agent, 1, BASELINE);
+            let c = sc.spawn(move || one(super::casual(Some(1))));
+            let m = sc.spawn(move || one(super::medium(Some(1))));
+            let s = one(super::skilled(Some(1)));
             (c.join().unwrap(), m.join().unwrap(), s)
         });
         assert!(
@@ -892,6 +896,34 @@ mod tiers {
             "casual's run 1 research: {:?}",
             c.runs.first().map(|r| r.research)
         );
+    }
+
+    /// The guard above over seeds 1 to N, a line a seed: whether its red is one seed's noise or
+    /// a stall the new rules cause (511; 501's was red on 7 of 16 seeds, 0 with the old pads).
+    /// A read on request (docs/rules-changes.md, the tiers' guard): `HH_TIER_SEEDS=16 cargo
+    /// test-fast -p hh-sim the_guard_over -- --ignored --nocapture`, with
+    /// `HH_TIER_CONFIG=<config file, absolute>` for another config's side. The full lane skips it unset.
+    #[test]
+    #[ignore = "a read, on request: HH_TIER_SEEDS=16 (its doc)"]
+    fn the_guard_over_many_seeds() {
+        let Ok(seeds) = std::env::var("HH_TIER_SEEDS") else { return };
+        let seeds: usize = seeds.parse().expect("HH_TIER_SEEDS is a count");
+        let config = std::env::var("HH_TIER_CONFIG").map_or_else(
+            |_| BASELINE.to_string(),
+            |f| std::fs::read_to_string(&f).unwrap_or_else(|e| panic!("{f}: {e}")),
+        );
+        let tiers = [super::casual(Some(1)), super::medium(Some(1)), super::skilled(Some(1))];
+        let played = crate::pool::par_map(seeds * 3, crate::THREADS, |i| {
+            reach(&career(&tiers[i % 3], (i / 3 + 1) as u64, &config))
+        });
+        let mut reds = 0;
+        for (i, x) in played.chunks(3).enumerate() {
+            let red = x[0] > x[1] || x[1] > x[2];
+            reds += usize::from(red);
+            let mark = if red { ": RED" } else { "" };
+            println!("seed {}: casual {:?}, medium {:?}, skilled {:?}{mark}", i + 1, x[0], x[1], x[2]);
+        }
+        println!("red on {reds} of {seeds} seeds");
     }
 
     /// A bare tier name is an agent spec (229: `trace --agents expert`).

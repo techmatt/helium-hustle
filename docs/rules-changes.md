@@ -50,6 +50,8 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   economy change (launch pay, command credits, speculators) runs `cargo test-all -p hh-sim`
   with its first candidate, before tuning on it: the tier, autopilot, live and hands-off tests
   play Act 1's one long run and show tutorial fallout first (310 gated its levers to Act 2).
+  A change to a launch pad's size, return or fuel, or to anything else the first run is played
+  by, also runs `npm run e2e`: it plays that opening (501's 80-cargo pad stalled it).
   A change to how programs run reworks the generalist before any hands-free read: it plays
   every career up to the hand-over, so a set read behind a stalled generalist says nothing
   about the set (430). It also runs `npm run e2e` (~2.5-3.5 min; its program sections
@@ -85,10 +87,13 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   patch (a search: `experiments/results/113_handsoff_loadout_research/`): `hh-sim trace --agents handsoff --at T` shows the wall; report it.
   The tiers' guard (`agents::tiers::no_tier_passes_the_one_above_it`: one seed, three
   retirements) is a check, not a pin: `set_pins.py` does not move it, and a small economy
-  change can flip it (428's Depot stores did). Red, it asks for the tiers' measure
-  (`scripts/tiers.py`, [experiments-costs.md](experiments-costs.md), *A tier's fleet*), not
-  for a fix to the players; `hh-sim trace --player medium --seed 1 --retirements 3
-  --max-ticks 8000` shows each run's projects; report it.
+  change can flip it (428's Depot stores did). Red, first tell noise from a stall: `HH_TIER_SEEDS=16
+  cargo test-fast -p hh-sim the_guard_over -- --ignored --nocapture` (~1 min) gives the red seeds of 16,
+  and with `HH_TIER_CONFIG=<absolute path>` a config's before side (0 red at revision 214). Many more reds than
+  before: the new rule stalls a player; `hh-sim trace --player medium --seed 1 --retirements 3
+  --max-ticks 8000` on both sides shows where, and where the prompt allows a retune, the stall is fixed for every
+  seed, never tuned to one (501: a lone pad left on a good hardly made). Either way take the tiers' measure
+  (`scripts/tiers.py`, [experiments-costs.md](experiments-costs.md), *A tier's fleet*) and report it.
 - **The sim players need nothing regenerated** (Matt, 2026-12-03; 221): casual, medium and
   skilled are the generalist, plain heuristics with no stored strategy. The full lane
   rebuilds stale debug checkpoints into the tree (another revision, config, spec, player
@@ -106,6 +111,10 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
 - **A param** added, removed or re-ranged: `target/debug/hh-sim.exe params --write` (after a
   `cargo test-fast`) regenerates the `docs/rules/` param tables, before `cargo test-all` (a test
   checks the tables).
+- **A new `Unlock` or `Condition`** (`crates/hh-core/src/content/events.rs`): the compiler names
+  most places to add it (`content/check.rs`, `modules/events.rs`, `view/projects.rs`; in `hh-sim`,
+  `effect_rows.rs` and `gates.rs`). It can't name `quest_wants` in `agents/side.rs` (whether the side
+  layer pursues it) or the tables in `docs/rules/events.md` and `events-conditions.md`.
 - **Names outside `content/`:** content ids appear in `configs/sim/`, the sim agents, tests and
   `web/scripts/e2e.mjs`, and program text in write-ups that tests read: `git grep` before
   removing or renaming. A content change re-checks the scenarios tests assert on

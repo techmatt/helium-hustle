@@ -326,7 +326,7 @@ pub fn apply_unlocks(g: &mut GameState, e: &Event) {
             }
             Unlock::KeepResearch { research } => super::projects::grant_research(g, research),
             // Read live while the quest is completed (modifiers.rs; `talent_points`,
-            // `pad_capacity_add`).
+            // `pad_capacity_adds`).
             Unlock::Modifier { .. } | Unlock::TalentPoints { .. } | Unlock::PadCapacity { .. } => {}
             // A run's start's alone ([`reapply`]).
             Unlock::StartWith { .. } => {}

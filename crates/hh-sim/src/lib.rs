@@ -103,10 +103,10 @@ pub const USAGE: &str = "usage:
   hh-sim playlog LOG.jsonl [--json] [--milestones F] [--human-models F] [--today]   replay and measure a human's play log (--today: best-effort on today's rules)
   hh-sim vs-human LOG.jsonl [--agents a,b] [--humans a,b] [--ticks N] [--json] [--threads T] [--milestones F] [--human-models F] [--include-accelerated] [--include-autoplayer] [--skilled [--agent SPEC]: the log's record beside the skilled player (or SPEC) alone, no replay]
                                                    the sim players on the log's game, beside the human
-  hh-sim checkpoints make [--seed S | --find FIRST..LAST] [--dir D] [--root R]
+  hh-sim checkpoints make [--seed S | --find FIRST..LAST [--all] [--threads T]] [--dir D] [--root R]
   hh-sim checkpoints stale
                                                    debug checkpoints (docs/checkpoints.md): the skilled player's career, with grow=0, on one seed, a save as each Act 1 quest starts
-                                                   and each named one (act2_start, mid_act2, telescope_run), written to D (default web/public/checkpoints under R, default .); --find: the first seed whose arc completes with every named one due
+                                                   and each named one (act2_start, mid_act2, telescope_run), written to D (default web/public/checkpoints under R, default .); --find: the first seed whose arc completes with every named one due, a line a seed on stderr (--all: every seed of the range on T threads, the lines on stdout too)
   hh-sim checkpoints vs ID [LOG.jsonl] [--days N] [--every D] [--project P] [--dir D] [--agent SPEC] [--dump FILE]
                                                    the skilled player from checkpoint ID, beside a play log started from it: what each paid of the project's costs, and credits earned, by day
   hh-sim strategy search START [--seeds N] [--first-seed S] [--runs N] [--axis K] [--threads T] [--write] [--file F] [--key K] [--other F] [--shortlist N] [--run-only] [--warm] [--extend] [--try RUN=JSON] [--content DIR]

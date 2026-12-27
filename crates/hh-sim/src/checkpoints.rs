@@ -424,7 +424,7 @@ pub fn player_code() -> String {
 /// The keys whose strings are only shown to the player: an edit to one leaves the
 /// checkpoints current. A prose key missing here costs a needless rebuild, never a stale file.
 const PROSE_KEYS: &[&str] =
-    &["body", "description", "goal", "payoff", "reward_description", "story", "summary", "text"];
+    &["body", "description", "goal", "payoff", "reward", "reward_description", "story", "summary", "text"];
 
 /// The content's version as the checkpoints see it (457): a hash over the embedded content and
 /// battle config less the strings under [`PROSE_KEYS`], as 16 hex digits. A content edit under
@@ -536,6 +536,7 @@ pub fn rebuild(root: &Path) -> Result<String, Fail> {
 
 fn make(args: &[String]) -> Result<String, Fail> {
     let (mut seed, mut find, mut dir, mut root) = (None::<u64>, None::<(u64, u64)>, None::<String>, PathBuf::from("."));
+    let (mut all, mut threads) = (false, crate::THREADS);
     let mut it = args.iter();
     while let Some(a) = it.next() {
         let mut val = || it.next().cloned().ok_or_else(|| Fail::Usage(format!("{a} needs a value")));
@@ -546,26 +547,47 @@ fn make(args: &[String]) -> Result<String, Fail> {
                 let r = v.split_once("..").and_then(|(a, b)| Some((a.parse().ok()?, b.parse().ok()?)));
                 find = Some(r.ok_or_else(|| Fail::Usage("--find FIRST..LAST".into()))?);
             }
+            "--all" => all = true,
+            "--threads" => threads = val()?.parse().map_err(|_| Fail::Usage("bad --threads".into()))?,
             "--dir" => dir = Some(val()?),
             "--root" => root = PathBuf::from(val()?),
             f => return usage(format!("checkpoints make: unknown argument {f:?}")),
         }
+    }
+    if all && find.is_none() {
+        return usage("checkpoints make: --all goes with --find");
     }
     let dir = dir.unwrap_or_else(|| at(&root, DIR));
     let spec: Spec = serde_json::from_str(&read(&at(&root, SPEC))?).map_err(|e| Fail::Usage(format!("{SPEC}: {e}")))?;
     let mut t = String::new();
     if let Some((first, last)) = find {
         // A seed search writes nothing: the seed found goes in the spec file by hand.
-        for seed in first..=last {
-            let Played { checkpoints: cps, rank5, complete, end, story } =
-                career(&spec, seed, &root).map_err(Fail::Check)?;
+        let one = |seed: u64| -> Result<(bool, String), String> {
+            let Played { checkpoints: cps, rank5, complete, end, story } = career(&spec, seed, &root)?;
             let ok = complete && spec.named.iter().all(|n| cps.iter().any(|c| c.id == n.id));
-            eprintln!(
+            let line = format!(
                 "seed {seed}: first rank 5 {rank5:?}, arc complete {complete} (day {end}), {} checkpoints, {story}{}",
                 cps.len(),
                 if ok { ": fits" } else { "" }
             );
-            if ok {
+            eprintln!("{line}");
+            Ok((ok, line))
+        };
+        if all {
+            // Every seed of the range, side by side (511): the lines go to stdout too, in seed order.
+            let n = (last + 1).saturating_sub(first) as usize;
+            let played = crate::pool::par_map(n, threads, |i| one(first + i as u64));
+            let mut fits = 0;
+            for r in played {
+                let (ok, line) = r.map_err(Fail::Check)?;
+                fits += usize::from(ok);
+                let _ = writeln!(t, "{line}");
+            }
+            let _ = writeln!(t, "{fits} of {n} seeds fit");
+            return Ok(t);
+        }
+        for seed in first..=last {
+            if one(seed).map_err(Fail::Check)?.0 {
                 let _ = writeln!(t, "seed {seed} fits: set it in {SPEC}, then `hh-sim checkpoints make`");
                 return Ok(t);
             }
@@ -997,6 +1019,9 @@ mod tests {
         let base = code(r#"[{"id":"a","cost":"500","description":"One."}]"#);
         assert_eq!(base, code(r#"[{"id":"a","cost":"500","description":"Two."}]"#));
         assert_ne!(base, code(r#"[{"id":"a","cost":"600","description":"One."}]"#));
+        // 511: a quest's reward line is prose; an achievement's `reward` is an object, and play.
+        assert_eq!(code(r#"[{"id":"a","reward":"One."}]"#), code(r#"[{"id":"a","reward":"Two."}]"#));
+        assert_ne!(code(r#"[{"id":"a","reward":{"n":1}}]"#), code(r#"[{"id":"a","reward":{"n":2}}]"#));
         assert_ne!(base, code(r#"[{"id":"a","cost":"500","visible_when":"never","description":"One."}]"#));
     }
 

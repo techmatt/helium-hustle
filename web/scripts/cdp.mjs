@@ -219,7 +219,11 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
     await evaluate('window.__stale = true');
     await send('Page.navigate', { url: u });
     await waitFor('!window.__stale', 'the navigation');
-    await waitFor(READY, 'the page', readyMs);
+    await waitFor(READY, 'the page', readyMs).catch(async (e) => {
+      // The browser's own error page: no server there (or not up yet).
+      if (await evaluate(`location.protocol === 'chrome-error:'`)) throw new Error(`nothing answers at ${u}: is the preview server up?`);
+      throw e;
+    });
     await sleep(settle);
     await waitFor(READY, 'the page (settled)', readyMs);
   };

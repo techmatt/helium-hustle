@@ -111,7 +111,9 @@ split from [sim.md](sim.md) (188). What each knob named here is (`table_hold`, `
   check):* the order's measure is 433's (above; `scripts/tiers.py`), a read, not a test. Two
   tests stand beside it: each tier knows what the one below it does, and, on seed 1's first
   three runs, no tier gets farther on projects and rank than the one above it, ties allowed
-  (a regression guard: a red one calls for the read, never for reworking the players' play).
+  (a regression guard: a red one calls for the read, never for reworking the players' play; a
+  stall it shows on many seeds is fixed in the player, *default, 501*:
+  [../rules-changes.md](../rules-changes.md)).
 - **The Telescope in run 2 is fine (Matt, Dec 5; 255, parked P1).** A skilled player
   finishing the Telescope in run 2 is fine; most new players will be far worse than the
   skilled sim. Since 288 Act 1 is one run, so the Telescope always finishes in run 1 and its checkpoint
