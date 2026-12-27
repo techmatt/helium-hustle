@@ -3,13 +3,15 @@
 //! seed until Act 1 ends (the main quest moves past it), `--runs` runs end, or
 //! `--max-ticks` pass. Per seed it prints the run and day each Act 1 main quest was done;
 //! per tier, the seeds with the Telescope by run 5 (the bar, Matt, 2026-12-03) and the
-//! medians. Readouts, not bars: nothing here fails on a slow player.
+//! medians. Readouts, not bars: nothing here fails on a slow player. Farmed (519; `farm.rs`), a
+//! record is one seed's careers, a tier each, and `farm --table` prints the same text.
 
 use std::fmt::Write as _;
 
 use hh_core::content::{self, content};
 use hh_core::modules::ideology;
 use hh_core::Session;
+use serde::{Deserialize, Serialize};
 
 use crate::agents;
 use crate::career::{drive, Watch};
@@ -25,7 +27,7 @@ fn act1() -> Vec<&'static str> {
 }
 
 /// One career's readout: each Act 1 quest's (run, run day, career tick) when done.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Career {
     pub seed: u64,
     pub done: Vec<Option<(u32, u64, u64)>>,
@@ -114,14 +116,35 @@ fn median(v: Vec<u64>) -> Option<u64> {
     crate::median(v.into_iter().map(|x| x as i64).collect()).map(|x| x as u64)
 }
 
-pub fn run(args: &[String]) -> Result<String, Fail> {
+/// A readout as asked for: the players, by name and spec, and the seeds.
+pub struct Read {
+    pub cases: Vec<(String, String)>,
+    first: u64,
+    seeds: u64,
+    runs: u32,
+    max_ticks: u64,
+    threads: usize,
+    /// Whether the seeds or the threads were given (the farm's own to set).
+    pub seeded: bool,
+}
+
+impl Read {
+    /// Each player's career on `seed`, in order.
+    pub fn play(&self, seed: u64) -> Result<Vec<Career>, String> {
+        self.cases.iter().map(|(_, spec)| career(spec, seed, self.runs, self.max_ticks)).collect()
+    }
+}
+
+pub fn parse(args: &[String]) -> Result<Read, Fail> {
     let (mut seeds, mut first, mut runs, mut max_ticks, mut threads) = (8u64, 1u64, 8u32, 40_000u64, THREADS);
     let mut tiers = vec!["skilled".to_string(), "medium".to_string(), "casual".to_string()];
     let mut agent: Option<String> = None;
+    let mut seeded = false;
     let mut it = args.iter();
     while let Some(a) = it.next() {
         let mut val = || it.next().cloned().ok_or_else(|| Fail::Usage(format!("{a} needs a value")));
         let num = |v: String| crate::number(a, &v);
+        seeded |= matches!(a.as_str(), "--seeds" | "--first-seed" | "--threads");
         match a.as_str() {
             "--seeds" => seeds = num(val()?)?,
             "--first-seed" => first = num(val()?)?,
@@ -133,8 +156,6 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
             f => return usage(format!("generalist: unknown argument {f:?}")),
         }
     }
-    let quests = act1();
-    let mut t = String::new();
     let cases: Vec<(String, String)> = match agent {
         Some(a) => vec![("agent".to_string(), a)],
         None => tiers
@@ -150,9 +171,21 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
             })
             .collect::<Result<_, _>>()?,
     };
-    for (name, spec) in &cases {
-        let jobs: Vec<u64> = (first..first + seeds).collect();
-        let got = crate::pool::par_map(jobs.len(), threads, |i| career(spec, jobs[i], runs, max_ticks));
+    Ok(Read { cases, first, seeds, runs, max_ticks, threads, seeded })
+}
+
+pub fn run(args: &[String]) -> Result<String, Fail> {
+    let r = parse(args)?;
+    let seeds: Vec<u64> = (r.first..r.first + r.seeds).collect();
+    let got = crate::pool::par_map(seeds.len(), r.threads, |i| r.play(seeds[i]));
+    Ok(text(&r.cases, &got.into_iter().collect::<Result<Vec<_>, _>>().map_err(Fail::Check)?))
+}
+
+/// The readout of `seeds`' careers, one a case each: a table a case.
+pub fn text(cases: &[(String, String)], seeds: &[Vec<Career>]) -> String {
+    let quests = act1();
+    let mut t = String::new();
+    for (i, (name, spec)) in cases.iter().enumerate() {
         let _ = writeln!(t, "{name}: {spec}");
         let _ = writeln!(
             t,
@@ -163,9 +196,8 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
                 .collect::<Vec<_>>()
                 .join("")
         );
-        let mut cs = Vec::new();
-        for g in got {
-            let c = g.map_err(Fail::Check)?;
+        let cs: Vec<&Career> = seeds.iter().filter_map(|x| x.get(i)).collect();
+        for c in &cs {
             let cells: String = c
                 .done
                 .iter()
@@ -176,7 +208,6 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
                 "  {:>4}  {cells}  (runs {}, career day {}, best rank by run {:?}, best score {:?})",
                 c.seed, c.runs, c.ticks, c.ranks, c.scores
             );
-            cs.push(c);
         }
         let bar = cs.iter().filter(|c| c.last_run().is_some_and(|r| r <= BAR_RUN)).count();
         let med_run = median(cs.iter().filter_map(|c| c.last_run().map(u64::from)).collect());
@@ -202,5 +233,5 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
         );
         let _ = writeln!(t, "  quests done (seeds, median run): {}", per_quest.join(", "));
     }
-    Ok(t)
+    t
 }

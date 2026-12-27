@@ -36,6 +36,7 @@ The steps:
    farm-seeds --at HEAD 1 6 out/<item>/set.jsonl handsfree --timelines 8 --programs experiments/results/<item>/farm/set
    farm-seeds --at HEAD 1 6 out/<item>/ref.jsonl handsfree --timelines 8 --reference
    farm-seeds --at HEAD 4031 8 out/<item>/tl.jsonl timelines --timelines 3 --knobs ships=4
+   farm-seeds --at HEAD 1 48 out/<item>/act1.jsonl generalist --tiers skilled,casual   # Act 1's readout (519)
    ```
 
    Plain `farm-seeds` (no `--at`) farms the **working tree as it stands at each call**,

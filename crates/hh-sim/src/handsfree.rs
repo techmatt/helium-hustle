@@ -86,6 +86,8 @@ pub const USAGE: &str = "\
 const HANDS_OFF_LOOK: u64 = 5;
 /// `--trace` lists each tab's processors on a run's days up to this one (436).
 const START_DAYS: u64 = 6;
+/// `--trace` lists each tab's lines on this many days past a run's day 600 (519).
+const LINE_DAYS: u64 = 40;
 
 /// The hands-free player: the generalist until the hand-over, then the hand (`hand.rs`).
 pub struct HandsFree {
@@ -559,6 +561,30 @@ impl Watch for Watcher {
             }
             if matches!(s.state.run.day, 100 | 300 | 600) {
                 tr.0.push(format!("  {}", run_line(&s.rules, &s.state)));
+            }
+            // (519) The days after: the lines that ran, stocks beside them (what a stalled tab turns over).
+            if (601..=601 + LINE_DAYS).contains(&s.state.run.day) {
+                let v = s.rules.view(&s.state);
+                let ran: Vec<String> = v
+                    .programs
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, p)| p.processors > 0)
+                    .flat_map(|(i, p)| {
+                        p.entries.iter().zip(&p.outcomes).zip(&p.shorts).filter_map(move |((e, o), sh)| {
+                            let o = o.as_ref()?;
+                            let short = sh.as_ref().map_or(String::new(), |x| format!(" short {x:?}"));
+                            let line = hh_core::program_text::entry_text(e);
+                            Some(format!("{} {line} = {o:?}{short}", hh_core::state::slot_letter(i as u32)))
+                        })
+                    })
+                    .collect();
+                let have = |r: &str| s.state.amount(r).floor_int();
+                let stocks: Vec<String> = ["credits", "energy", "titanium", "regolith", "he3", "propellant"]
+                    .iter()
+                    .map(|r| format!("{r} {}", have(r)))
+                    .collect();
+                tr.0.push(format!("    day {}: {} | {}", v.day, stocks.join(" "), ran.join("; ")));
             }
             // Each tab's lines and what they did today (a stall's cause), mid-run.
             if s.state.run.day == 600 {

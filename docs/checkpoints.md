@@ -6,11 +6,9 @@ tool: no rule or content reads one.
 
 ## What they are
 
-One career of the skilled player, the generalist (`agents::skilled`, committed to the
-Nationalist: `vs::skilled_player`; Matt, 2026-12-03; 221), on one fixed seed, played
-natively, with `grow=0` (484, `checkpoint_player`: its Act 2 without
-[the growth rules](generalist-growth.md), with which it destroys the mothership in timeline 2),
-with a save written:
+One career of the generalist (Matt, 2026-12-03; 221) as the casual tier (`agents::casual`, committed to the
+Nationalist; 519, `checkpoint_player`: skilled and medium destroy the mothership in timeline 2), on one
+fixed seed, played natively, with a save written:
 
 - **as each Act 1 quest becomes current, and Act 2's first** (2.1 The Lunar Frontier, 234;
   no later quest's, 372; file `<quest id>.json`): Cheats' *Set current quest* loads it,
@@ -66,7 +64,7 @@ that the index no longer lists (delete it).
 1), every named checkpoint comes due, and the expert played on from its 1.7 file does an Act 2 quest
 (`live::expert_past_act_1`, which the slow test `the_live_players_play_past_act_1` asks too). When the spec's
 seed no longer does, `make`, and so the full lane's rebuild, tries the next 30 seeds, sets the first that fits in
-`configs/sim/checkpoints.json` and says so in one line; commit that file too. About one seed in 25 fits (515: 7 of 180), so that search
+`configs/sim/checkpoints.json` and says so in one line; commit that file too. About one seed in 20 fits (519: 2 of 40), so that search
 often misses: find one by hand over 100 or more.
 Only if none does it fails, the old seed's files written. `make --seed N` or `--dir D` never searches.
 By hand, `checkpoints make --find FIRST..LAST`

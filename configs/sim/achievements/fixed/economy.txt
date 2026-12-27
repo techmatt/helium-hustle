@@ -7,6 +7,7 @@
 # the run long and its science income high.
 @var FUNNEL_FROM = 800
 
+@include base
 if energy per day < 6
   build solar_panel
 build smelter up to 1

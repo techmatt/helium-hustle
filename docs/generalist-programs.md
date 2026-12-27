@@ -11,7 +11,7 @@ knob in one line: [rulings/sim-knobs.md](rulings/sim-knobs.md) (`launch_first`:
   with no loads, one launch); buys of what the target is short
   (a waiting pad's fuel first; with `shipper` in Act 2 a launch's fuel whenever a pad
   holds cargo; science last); the best credit command, then Introspect at the table's
-  `Introspect` row's share of the steps (two thirds since 498: twice the talent points of a third,
+  `Introspect` row's share of the steps (four fifths since 519: +63 fleet, SE 17, over two thirds; 498's two thirds had twice the talent points of a third,
   +163 fleet, SE 17). A line runs once per processor on its tab
   a day and its count is days (430), so a count in units (loads, a buy's units) and the
   earner's 10 runs are divided by main's processors, rounded up (science down). While looks come sooner
@@ -30,8 +30,10 @@ knob in one line: [rulings/sim-knobs.md](rulings/sim-knobs.md) (`launch_first`:
 - **Under `grow` (Act 2, 484):** the loads name their goods while the next building waits on one a
   pad would take; every active pad's fuel is kept (and the Fuel Cells' burn), once the run has
   launched or a pad is half full; once Buy Power is open it fills the store whenever
-  credits pass what is held, a last run where most of it fits (513); one processor on its own tab (slot 4) runs a Promote for each good
-  shipped in turn; and Introspect waits while the run is too poor to launch.
+  credits pass what is held, a last run where most of it fits (513), and with `grid` (519) a tab of its own, slot 3, buys the day's
+  shortfall every day beside it; a tab (slot 4) runs a Promote for each good
+  shipped in turn, on one processor, or for skilled (`quay`, 519) on three, with a launch and the loads between Promotes: the
+  main tab's pass takes a month, and each pad flew once in it; and Introspect waits while the run is too poor to launch.
 - **Prices:** a pad good's price is what the engine pays for a unit launched now
   (`shipments::pay`), read at every look. A credit command's step is the engine's figure
   now (its card's).

@@ -15,8 +15,9 @@ $S handsfree --programs configs/sim/achievements/endless_run --vars CALM=20   # 
 ```
 
 `opening.txt` holds the hypervisor lines 13 of the sets share (each `@include`s it;
-`arbitrageur`, `freight_line` and `quick_start` seat their processors their own way). Each
-hypervisor's `@targets` line names the entries it plays for, by id.
+`arbitrageur`, `freight_line` and `quick_start` seat their processors their own way). `base.txt`
+holds the first lines of the one-pad sets' economies: three panels, science bought for the two
+Blueprints, then a mine, the Depot before the Refinery, a Smelter and the pad (519). Each hypervisor's `@targets` line names the entries it plays for, by id.
 
 Each career prints `targets:` (when each of the set's own entries was earned, or `not
 earned`), `achievements:` (each entry earned, with its timeline, run and day) and
@@ -24,8 +25,8 @@ earned`), `achievements:` (each entry earned, with its timeline, run and day) an
 entries no set reaches are out of reach:
 [experiments/results/328_program_variables_and_achievement_programs/](../../../experiments/results/328_program_variables_and_achievement_programs/).
 
-That read is from rules 194 or before. On rules 215 every shipped set earned 0 launches over three
-timelines (seeds 1 to 6; 513), so the launch entries' sets need a re-tune before they earn theirs.
+That read is from rules 194 or before. On rules 215 no set launched (513); since 519 every set does (6 to
+183 launches in timeline 1 and 32 to 287 in timeline 2 on seed 1), but none was tuned again for its entry.
 
 | Entry | Set |
 |---|---|

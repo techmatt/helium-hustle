@@ -223,9 +223,12 @@ mod tests {
         assert_eq!(spec("skilled", "none").unwrap(), "generalist:commit=1,acts=9");
         assert_eq!(
             spec("casual", "none").unwrap(),
-            "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,plain=1,engines=0,promote=0,steer=0,acts=9"
+            "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,beside=0,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0,steer=0,acts=9"
         );
-        assert_eq!(spec("medium", "humanist").unwrap(), "generalist:commit=2,simple_ships=1,simple_talents=1,acts=9");
+        assert_eq!(
+            spec("medium", "humanist").unwrap(),
+            "generalist:commit=2,simple_ships=1,simple_talents=1,quay=0,acts=9"
+        );
         assert_eq!(spec("strong", "none").unwrap(), "generalist:commit=1,acts=9");
         assert_eq!(
             spec("expert", "rationalist").unwrap(),

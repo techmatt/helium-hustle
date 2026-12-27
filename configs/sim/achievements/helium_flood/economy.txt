@@ -4,6 +4,7 @@
 # stock sits at its cap most of a run, so the pad count is what limits a flood.
 @var PADS = 3
 
+@include base
 if energy per day < 6
   build solar_panel
 build smelter up to 1

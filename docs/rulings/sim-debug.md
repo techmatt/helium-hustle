@@ -31,8 +31,8 @@ Split from [sim.md](sim.md) in 372: the tools that start or play a game for Matt
   quests 2.a, 2.c, 2.d and 2.h are done (granted where the career didn't, 2.d with no ship), 2.b
   and 2.e to 2.g are not; achievements are the career's own. Both rebuild with the rest.
   When the seed stops fitting, the rebuild sets the next that does (512).
-  *Default (484, open):* the checkpoints' career plays skilled with `grow=0` (Act 2 without
-  [484's growth](../generalist-growth.md)), as skilled itself now destroys the mothership in timeline 2 on every seed read.
+  *Default (519, open; it replaces 484's skilled with `grow=0`):* the checkpoints' career is the casual tier's, as
+  skilled and medium destroy the mothership in timeline 2, and skilled without its growth earned almost nothing in Act 2.
   `telescope_run` ("Telescope run"; 255, P1, [sim-players.md](sim-players.md): the first
   moment the Telescope is open in the run that finishes it, its four costs at 20,000 each)
   stays for the tools, listed only behind the developer switch. A play log started

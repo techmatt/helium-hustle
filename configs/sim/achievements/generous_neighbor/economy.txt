@@ -7,6 +7,7 @@
 @var SPARE_LAND = 100
 @var LAND_FLOOR = 5000
 
+@include base
 if energy per day < 6
   build solar_panel
 build smelter up to 1

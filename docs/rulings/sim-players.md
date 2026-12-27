@@ -38,8 +38,8 @@ split from [sim.md](sim.md) (188). What each knob named here is (`table_hold`, `
   next step, or a project). Plain rules for research, retirement, ideology and programs.
   *(default, 299; the prompt asks for "a simple rule")* Ships: once the Ships group opens,
   of the open classes within 4/5 (`ship_band`) of the best battle strength per whole price, the one
-  completed least (319, `ships::ship_project`), funded as the axis's rank-5 project is (credits at no less than
-  `ship_share` of income), every completion again; excess funding left on. *(default, 378)*
+  completed least (319, `ships::ship_project`), funded as the axis's rank-5 project is (from what the next purchase
+  leaves; no least share of income since 519), every completion again; excess funding left on. *(default, 378)*
   Only a class whose credits still owed the timeline's earning pace can pay by the arrival
   (`ship_reach`). *(default, 326)* Once the career has felled the mothership and until it
   holds Full Roster, a class within a third (`roster_band`) of the best not yet built this timeline comes first; in Act 2 the Telescope's rebuild
@@ -91,7 +91,12 @@ split from [sim.md](sim.md) (188). What each knob named here is (`table_hold`, `
   is not what sets the tiers apart; skilled and medium keep paying ATLAS.
   *Defaults (484):* skilled and medium sell several goods by price at every look, casual one
   (`steer=0`). Skilled alone opens the Carrier's yards first, pays the best class first and funds
-  several projects at once; medium and casual play the simple ship rule, one ship at a time. Buying engines ahead of waves and resting a good, which 484's
+  several projects at once; medium and casual play the simple ship rule; medium may fund a second
+  project once credits pile up, while it gains and the tiers stay in order (Matt, 2026-12-27; 519): a second ship
+  class beside the first. Casual pays one at a time. *Defaults (519):* skilled alone gives the pads' loads
+  and launches seats of their own (`quay`) and puts its best class's goods first (`lead`); skilled and medium buy power
+  daily, weigh a maker by what it saves (`grid`, `save`) and play a Humanist's free runs to rank 3 and a
+  Rationalist's to rank 5 (`act2_rank`); every tier prices growth and energy at its buildings' real rates. Buying engines ahead of waves and resting a good, which 484's
   prompt expected of skilled, read level or worse, so no tier does either. The **simple** player
   (`agents::SIMPLE_KNOBS`: two Helium-3 pads, one processor on Promote, no engines) is a measuring
   player for `hh-sim`, not a tier and not in the live autoplayer.

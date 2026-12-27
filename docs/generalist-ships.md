@@ -14,19 +14,19 @@ rules (docs/rulings/sim.md); each knob in one line:
   the boredom price; half the science of the run's research over the run's days, at least 600, and
   the Archive's science a day)
   within 15 `payback`s (a timeline project outlasts a building about 15 times), and on once
-  paid into, whatever it pays that day. Its credits come at no less than `fund_share` of the
-  credits earned a day: from leftovers alone growth took them all (seed 4133's Power Export Treaty:
-  never a quarter paid in a timeline).
+  paid into, whatever it pays that day. Like the ships it is paid from what the line before it and the
+  next purchase leave (519: the least share of a day's credits each had since 299 read level at every tier).
 - **Skilled's order in Act 2** (484; not with `simple_ships`): the class of most strength for its
   price within `ship_reach` leads, and while credits pile up the timeline's own projects (the
   Telescope's rebuild and the rank-5 one too) and the next classes are funded beside it, as each
   takes at most its funding cap a day ([generalist-growth.md](generalist-growth.md)). The rules below
-  choose those next classes, and are the whole rule for medium and casual.
+  choose those next classes, and are the whole rule for casual; medium pays a second class beside the
+  first once credits pile up (`beside`, 519).
 - **Ships** (299): once the Ships group is open and the table's project is not, an open
   repeatable class is funded (319, `ships::ship_project`: of the classes within `ship_band`
   of the best strength per whole price at buy prices, the one completed least, so the fleet
   mixes) the same way as the rank-5 project, from what the objective's project doesn't still
-  need, its credits at no less than `ship_share` of the credits earned a day, every completion again
+  need, every completion again
   (299). Once the career has felled the mothership and until it has Full Roster, each class
   within a third (`roster_band`) of the best is built once a timeline first (326, the best of its read:
   [326's write-up](../experiments/results/326_telescope_rate_and_player_pass/README.md)).

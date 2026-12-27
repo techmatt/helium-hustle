@@ -27,7 +27,8 @@ its other half to the generalist's `KNOBS` list: a new knob gets its line in one
 **Tiers** (433; `agents::CASUAL_KNOBS`, `MEDIUM_KNOBS`, `SIMPLE_KNOBS`: what a tier does not know to do)
 
 - `plain` (433; casual's): plain-line programs only: no `up to rank K`, whatever `rank_line` says.
-- `simple_ships` (433; casual's and medium's): the simple ship rule. The open class of most strength per price is funded, one already paid into finished first (`ship_finish`); `ship_band`, `roster_band`, `ship_day` and `ship_reach` are off whatever their own knobs say; one project at a time, and no `YardsFirst` row (484).
+- `simple_ships` (433; casual's and medium's): the simple ship rule. The open class of most strength per price is funded, one already paid into finished first (`ship_finish`); `ship_band`, `roster_band`, `ship_day` and `ship_reach` are off whatever their own knobs say; no `YardsFirst` row (484), and no further projects beside it but `beside`'s.
+- `beside` (519, 1; casual's and the simple player's 0): under `simple_ships`, once credits pile up, this many further ship classes are paid beside the first.
 - `simple_talents` (449; casual's and medium's): the simple talent order (`generalist/cases.rs`, `Case::Cortex`) in place of skilled's, which takes War Footing second.
 - `steer` (484, on; casual and the simple player `steer=0`): each empty pad takes the good that pays most for the days it waits on it; off, every pad carries the loading order's first (Helium-3).
 - `resteer` (501, on): with `steer`, a pad whose good is hardly made picks again, its cargo back in the store.
@@ -39,10 +40,13 @@ its other half to the generalist's `KNOBS` list: a new knob gets its line in one
 **Programs** (433; the main program's other lines: [../generalist-programs.md](../generalist-programs.md), *Programs*)
 
 - `rank_line` (433, on): a Fund line for a rank the run itself plays to (`act2_rank`) is `fund <axis> up to rank K`.
+- `quay` (519, 3; 0 for every tier below skilled): the market tab launches and loads between its Promotes, on this many processors; 0, it only promotes, on one.
 
 **Building and growth**
 
 - `grow` (484, 60): in Act 2, purchases are ranked by the days their sales take to pay back, those within this many days ahead of nearly everything; Fund, the rank-5 project and every ship but skilled's best class wait for them unless credits pile up ([../generalist-growth.md](../generalist-growth.md)); 0 off.
+- `grid` (519, on; casual and the simple player 0): Buy Power, once open, is a daily source of energy with a tab of its own, for the makers that earn more than it costs; growth prices energy at it when that is cheapest.
+- `save` (519, on; casual and the simple player 0): growth counts what a maker saves on goods the programs keep buying, at their buy price.
 - `payback`: under a rank, the bit of everything buys only buildings paying back within this many days; also bounds a rank-5 project's and an Arbitrage Engine's payback.
 - `patience`: days of income it counts on when deciding a rank's processors are still within reach.
 - `stale_days`: retires once nothing has moved (buildings, research, projects, scores, science, Earth Tech sent) for this many days.
@@ -55,10 +59,10 @@ its other half to the generalist's `KNOBS` list: a new knob gets its line in one
 **Projects, ranks and the table**
 
 - `table_hold` (354, 369; on in every tier): the special-case table's project (Blueprint Archive, AEGIS) leaves the target building's credits and the next research's science like any project; `table_hold=0`: it takes them all.
-- `fund_share`: the share of processors Fund takes under a rank, and the least share of a day's credits a rank-5 project gets (a ship class's: `ship_share`, which defaults to it).
+- `fund_share`: the share of processors Fund takes under a rank.
 - `rank_force` (385, off): its axis's rank-5 project is funded beside the objective once open (Act 2, no table project), whatever its payback; it opens only on a run playing for rank 5 (`act2_rank=5`); `rank_force=-1` never funds it so (piled-up credits still pay it as one of the timeline's own projects, 484).
 - `rank_procs` (378): the processors a rank objective buys whatever they cost; past them, only within `patience`.
-- `act2_rank` (326; 0 since 498): the rank an Act 2 run plays for on its axis while the quest asks nothing it can work on.
+- `act2_rank` (326; by axis since 519: Nationalist 0, Humanist 3, Rationalist 5; casual and the simple player 0): the rank an Act 2 run plays for on its axis while the quest asks nothing it can work on.
 - `introspect_share` (326): Introspect's share of the main program's steps (0: the table's `Introspect` row decides).
 
 **Research and science in Act 2** (498; [../generalist-research.md](../generalist-research.md))

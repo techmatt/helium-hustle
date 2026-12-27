@@ -12,6 +12,7 @@
 @var GROUNDS = 3
 @var SEGMENTS = 1
 
+@include base
 if energy per day < 6
   build solar_panel
 build smelter up to 1

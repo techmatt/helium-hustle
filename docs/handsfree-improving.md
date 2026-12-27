@@ -22,6 +22,7 @@ drop-one), confirm on fresh seeds. `--trace` prints the following:
   day, and those free: a processor idle at a run's start.
 - **The same line at run days 100, 300 and 600.** Day 300 also lists the research done and
   every locked line with its reason.
+- **The 40 days after run day 600** (519): a line a day with the stocks and each program line that ran and what came of it.
 - **Each tab's lines at run day 600** with what each did that day, what it was short of, and
   how many processors run. This is where a stall shows: a Data Center unpaid, a line
   failing every pass.
@@ -54,6 +55,11 @@ Lessons from 294's and 296's passes, all still true of the rules:
 - **Open in steps (484):** a run without Head start (`logistics-head`) sits at 0 energy on one
   panel. Take it second, after `logic-root`, and open with `while` loops, each holding the tab
   until its step is done: panels, the Blueprints, then one mine, Refinery, Smelter and pad.
+- **Buy the first science (519):** nothing is researched by itself (502), and an opening waits for
+  the two Blueprints before it has a lab: with 0 science it waited for good, at 0 launches. The
+  opening buys what the Blueprints cost, then builds on.
+- **The Depot before the Refinery (519):** a run's titanium store holds less than a later panel costs, and
+  the Refinery eats the regolith the Depot is built of.
 - **Three pads, not one (484):** two on He-3 and one on circuits, launched only at 40% demand
   or more, with Arbitrage Engines: 155-216k credits a run where the one-pad set made 21-23k.
 - **Earth Tech is the fleet (331).** Research is wiped at every retirement, and past the

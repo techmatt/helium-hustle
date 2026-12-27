@@ -76,7 +76,7 @@ fn bad_input_is_a_usage_error() {
         // The removed commands and options are unknown (200: the plain author's plan
         // search, and axes' --handoff).
         vec!["search", "--tier", "medium"],
-        // The farm (308) plays timelines and handsfree reads only.
+        // The farm (308) plays timelines, handsfree and generalist reads only.
         vec!["farm", "battle", "--seed", "1", "--games", "1"],
         vec!["axes", "--fixed"],
         vec!["axes", "--fresh", "--handoff"],
@@ -151,10 +151,10 @@ const PINNED: &[(&str, u64, &str)] = &[
     ("random", 2, "e6d0027c1c4559ca"),
     ("greedy", 1, "5223e5c6189ba74f"),
     ("greedy", 2, "14b5f3db6533bb2f"),
-    ("author", 1, "bbe50b0e94f605a5"),
-    ("author", 2, "4907d6c20b6469e9"),
-    ("casual", 1, "172f224f557c02c6"),
-    ("casual", 2, "b1816b0ad2d67e6d"),
+    ("author", 1, "de6639d4c9ce190c"),
+    ("author", 2, "32d233bfaefe1b43"),
+    ("casual", 1, "0f25331ac88952b4"),
+    ("casual", 2, "7963f09b5a9173c3"),
     ("handsoff", 1, "169e6b55dd26994e"),
     ("handsoff", 2, "93448fa914b6b449"),
 ];

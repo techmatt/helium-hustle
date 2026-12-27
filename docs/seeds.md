@@ -98,5 +98,8 @@ fresh hands-free read: `handsfree --timelines 8 --json`; the sets were tuned on 
 skilled on the other two axes, main 8562f564 and 498's players; and every good's base price ×0.8 on them).
 7017-7040 (501's fresh paired read, revision 209: the same command, every tier on the Nationalist, and
 medium and skilled again with 501's player changes). 193001-193300 (501: `checkpoints make --find`, the debug checkpoints' career).
+6657-6680 a seventh time (519's tuning reads, revision 218: the same command, about 90 player arms on every tier and
+axis). 6681-6704 again (519's second look at its closest calls: the same command). 7041-7088 (519's fresh tier read: the same command, skilled and medium on every axis, casual on the
+Nationalist, main 2ee19a9c5f and 519's players).
 
-Next free: 7041
+Next free: 7089

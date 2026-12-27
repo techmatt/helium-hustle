@@ -13,13 +13,13 @@ and a bottleneck's maker it can pay for: [generalist-growth.md](generalist-growt
 Heuristic: nothing searched or stored. Its **objective** is the main quest's next step read
 from the quest's condition (a building, a cargo, trade credits, a rank, a project). In Act 2,
 while the quest asks for nothing it can work on (2.4 Earth's Armada's fleet share, 2.5's wave),
-a run is free: it grows, ships and funds (no rank since 498; `act2_rank`, below). A look reads one view
+a run is free: it grows, ships and funds, and plays for its axis's rank (`act2_rank`, below). A look reads one view
 of the game, built again only after a purchase, launch, pick, Cortex point or retirement
 (`one_view`), so its other choices read the game as the look found it (the check a change
 to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). At each look:
 
-- **Builds**, the first that applies (the full order: the module doc of
-  `generalist.rs`): the quest's building, or a science maker while that building waits on
+- **Builds**, the first that applies (the full order: `Generalist::pick`,
+  `generalist/pick.rs`): the quest's building, or a science maker while that building waits on
   research (2.1's Proving Grounds behind its Charter, which becomes the focus research);
   energy storage while the Mass Driver's pulse is past the energy cap (Batteries); the
   bottleneck's cheapest maker (a resource consumed faster than made, the worst first: starve
@@ -44,7 +44,7 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
   eaten; for a material whose owned makers starve, the missing input's maker).
 - **Processors:** the granting building cheapest per processor granted, valued at the credit
   command's credits a step a processor.
-- **The Mass Driver:** a segment is worth its one free Load a day of the goods the pads leave
+- **The Mass Driver** (opened in timeline 3 by nearly every skilled career since 519, built by under a third): a segment is worth its one free Load a day of the goods the pads leave
   lying, at their price (513). It carries the good the
   owned buildings make most of in credits (re-pointed when its good stops being made); its
   launch energy spread over a load counts as use.
@@ -59,10 +59,8 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
   so no Fuel Cells; the Meditation Garden at its row), at the look it waits; from timeline 2
   only Society is ticked until it opens Carrier-class (skilled alone:
   [generalist-growth.md](generalist-growth.md)); then the tracks ticked are the first of the table's rows not yet reached (else the open passive track whose
-  next row is nearest), but from timeline `industry` on Industry alone (shipyard output's
-  track), the table's rows aside; past its capstone the first rule again with `fallback`
-  (Aerospace; points a ticked track gets past its capstone buy nothing); or from timeline
-  `ships` on Industry and Aerospace; plus Fringe until its first row, Fringe Dividends (it
+  next row is nearest): Aerospace up to the Mass Driver, then Industry (519; from timeline 2 Industry alone before),
+  or from timeline `ships` on Industry and Aerospace; plus Fringe until its first row, Fringe Dividends (it
   grows only while ticked), while half of what is directed a day would bring it within
   `fringe_years` calendar years (never, at 444's numbers).
   The funnel sends all science income to Earth while no research waits (the labs reach it in `RESEARCH_REACH_DAYS`, the program would buy its science, or it
@@ -90,8 +88,9 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
   else its last science could wait for good on unpowered labs.
 - **Programs, prices, buy or make, and boredom's price in Act 2:**
   [generalist-programs.md](generalist-programs.md).
-- **Act 2's rank:** none by default (`ACT2_RANK` 0 since 498: at 3 the fleet read 63 less, SE 20).
-  With `act2_rank=N`, a free objective in Act 2 is played as for that rank on the committed axis. A Nationalist rank adds to the alert level a day
+- **Act 2's rank** (`act2_rank`, 519; not casual): a free objective in Act 2 is played as for rank 3 for the
+  Humanist (cheaper land and two goods' output: about +50 fleet over none, SE 13, two sets of seeds) and rank 5 for the
+  Rationalist (Earth's research, and its project: about +120, SE 11); the Nationalist plays for none (3 read 140 less, SE 12). A Nationalist rank adds to the alert level a day
   ([rules/scouts.md](rules/scouts.md)); any axis's rank adds Earth Tech control. Its
   axis's rank-5 project never opens under rank 5; with `act2_rank=5` its payback rule
   funds it every timeline (385); `rank_force=1` (whatever the payback) needs `act2_rank=5` too.

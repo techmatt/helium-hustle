@@ -122,6 +122,7 @@ seeds). A player's ship mix and Telescope year are each fall's chronicle `projec
 first fall's timeline (`cap` = never). Native `timelines --seed S --json` prints one pretty
 career, not a farm line. A casual career's stall shows at once in `hh-sim trace --agents
 SPEC --seeds S --economy --every 100` (from the repo root: it reads `experiments/`).
+**24 skilled seeds × 4 timelines** (519): ~2:40 on the main box alone, ~2:00 with the laptop's browser; casual ~1:00.
 Falls and the paired first fall, both record shapes: `scripts/falls.py`; 326's `ana.py` the
 ship mix and Telescope year, `hf.py` hands-free's Telescope rebuilds.
 

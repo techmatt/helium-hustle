@@ -110,7 +110,7 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
   Axiom marks (434: full color always, glowing when active): [cortex-view.md](cortex-view.md),
   *The view*.
 - **The generalist (Matt: a plain rule with its reason).** *(default, 223)* Two rows in its
-  table: Introspect (once open) on two thirds of the earning steps (498; a third before), and points along one path, then whatever opens in the tree's order, with a Grand Theorem
+  table: Introspect (once open) on four fifths of the earning steps (519; two thirds in 498), and points along one path, then whatever opens in the tree's order, with a Grand Theorem
   whenever its Axioms are free. *(defaults, 449, 484, 498)* Skilled's path: `logic-root`, War Footing,
   `serenity-cap`, Rhetoric's credits and sale price talents, then Logistics to its capstone, the
   propellant pick on the way. Medium's

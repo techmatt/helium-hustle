@@ -30,8 +30,6 @@ pub const KNOBS: &[&str] = &[
     "introspect_share",
     "act2_rank",
     "idle_ships",
-    "industry",
-    "fallback",
     "funnel_day",
     "pg_run",
     "charter_wait",
@@ -48,11 +46,15 @@ pub const KNOBS: &[&str] = &[
     "dream_extra",
     "both",
     "ship_reach",
-    "ship_share",
     "ship_band",
     "theorem_max",
     "by_return",
     "ship_goods",
+    "grid",
+    "quay",
+    "save",
+    "beside",
+    "lead",
     "goal_goods",
     "returns",
     "return_at",
@@ -99,6 +101,7 @@ pub struct Generalist {
     /// next research's science like any other project (`table_hold=1`, the default in every
     /// tier since 369; 0: it takes them all). Strategy, not a rule.
     pub(super) table_hold: bool,
+    /// `fund_share=N` (50; percent): the share of the processors Fund takes under a rank. Strategy.
     pub(super) fund_share: i64,
     /// `cap_at` (365; 20, was 50): boredom at this percent of its cap or past buys a building
     /// that raises it (the Dome, with its daily cut since 361). Strategy, not a rule; its read:
@@ -132,9 +135,8 @@ pub struct Generalist {
     /// default: the table's `Introspect` row's). Strategy, not a rule.
     pub(super) introspect: i64,
     /// The rank an Act 2 run plays for while the quest asks nothing it can work on
-    /// (`act2_rank=N`, 326, measuring; [`ACT2_RANK`] by default): Fund's credits buy fewer
-    /// warships as Alert than as ships, so a low rank fells the mothership sooner. Strategy,
-    /// not a rule; its reads: experiments/results/326_telescope_rate_and_player_pass, 327_wave_strength_scale.
+    /// (`act2_rank=N`, 326; [`ACT2_RANK`] by axis by default, 519; 0 for casual and the simple player).
+    /// Strategy, not a rule; its reads: experiments/results/519_sim_players_adapt_to_new_rules.
     pub(super) act2_rank: i64,
     /// Idle credits wait for a ship rather than going to Earth Tech as science while a ship
     /// class is open (`idle_ships`, 330; on by default since 332, `idle_ships=0` off;
@@ -167,14 +169,6 @@ pub struct Generalist {
     /// The grant funded at the last look, if any: while it owes science the funnel stays shut
     /// (its science is worth more there than as Earth Tech).
     pub(super) granting: Option<&'static str>,
-    /// The first timeline whose Earth Tech ticks Industry alone (`industry=N`, 330;
-    /// [`INDUSTRY_FROM`] by default, 0 none). Strategy, not a rule.
-    pub(super) industry: u32,
-    /// Past Industry's capstone the Industry focus gives way to the table's next row
-    /// (Aerospace, to AEGIS), else the nearest (`fallback`, 331; on by default since 332,
-    /// `fallback=0` off): points past the capstone buy nothing. Strategy, not a rule; its
-    /// reads: experiments/results/331_handsfree_retune_and_skilled_fallback, 332_skilled_earth_tech_and_set_rebase.
-    pub(super) fallback: bool,
     /// The run day from which waiting research no longer shuts the funnel, from timeline 2
     /// (`funnel_day=N`, 331; 600 by default since 332, 0 never): the hands-free set's `send
     /// science 100%` from its `FUNNEL_DAY`. Strategy, not a rule; its reads:
@@ -293,9 +287,6 @@ pub struct Generalist {
     /// pick moved to late (a Dreadnought, the one least built) sat part paid at the arrival:
     /// 28% of the ship credits in the 378 baseline. Strategy, not a rule.
     pub(super) ship_reach: i64,
-    /// `ship_share=N` (378; percent): the least share of a day's credits a ship class gets
-    /// (`fund_share` before 378, which still sets the rank-5 project's). Strategy.
-    pub(super) ship_share: i64,
     /// `ship_band=N` (378; percent, 80: 319's 4/5): a ship class within N% of the best
     /// strength per price is as good a buy, and the one built least of those is funded.
     pub(super) ship_band: i64,
@@ -312,6 +303,29 @@ pub struct Generalist {
     pub(super) returns: i64,
     /// `ship_goods=1` (498): the goods of a funded ship whose credits are all paid are bought.
     pub(super) ship_goods: bool,
+    /// `grid` (519, on; off for casual and the simple player): Buy Power is a source of energy like
+    /// another: bought daily for what earns more than it costs, and priced into growth.
+    pub(super) grid: bool,
+    /// `quay=N` (519; [`QUAY`], 0 for the tiers below skilled): the market tab launches and loads
+    /// between its Promotes, on N processors: the main tab's pass, all its loads in one line, takes a
+    /// month, and each pad flew once in it.
+    pub(super) quay: u32,
+    /// `save` (519, on; off for casual and the simple player): a maker of what the player keeps buying
+    /// from Earth is worth what it saves. Its read, with `grid`: +60 fleet (SE 15), either alone level
+    /// (experiments/results/519_sim_players_adapt_to_new_rules).
+    pub(super) save: bool,
+    /// Units a day the programs buy of each resource, averaged over the run's looks.
+    pub(super) buying: BTreeMap<&'static str, Fx>,
+    /// `beside=N` (519; 1, casual 0): under the simple ship rule, with credits piled up, up to N further
+    /// classes are paid beside the first (a project takes only so much a day).
+    pub(super) beside: usize,
+    /// `lead` (519, on): the goods the best class of ship still owes come before the pads' loads while
+    /// they are paid behind its credits (not with `simple_ships`, which names no best class).
+    pub(super) lead: bool,
+    /// The best class of ship being paid, set as the projects are funded.
+    pub(super) leading: Option<&'static str>,
+    /// Energy a day the yard buys, set at each look.
+    pub(super) bought: Fx,
     /// `goal_goods=1` (498): in Act 2 a maker of the objective project's slowest good comes first once its
     /// credits are paid.
     pub(super) goal_goods: bool,
@@ -398,14 +412,14 @@ pub struct Generalist {
     /// it ([`Generalist::steer_pads`]); off, every pad carries the first good. Strategy, not a
     /// rule: what a tier knows to do.
     pub(super) steer: bool,
-    /// `resteer` (501, on): with `steer`, a pad filling too slowly ([`growth::SLOW_FILL`]) picks its
+    /// `resteer` (501, on): with `steer`, a pad filling too slowly ([`steer::SLOW_FILL`]) picks its
     /// good again as an empty one does, its cargo back in the store. Strategy, not a rule.
     pub(super) resteer: bool,
     /// `pads=N` (484, the simple player's; 0 off): under the growth rule no more than N Launch
     /// Pads, no Mass Driver, and no maker of more than they carry. Strategy, not a rule.
     pub(super) pads: i64,
     /// The markets' numbers, set at every look.
-    pub(super) markets: growth::Markets,
+    pub(super) markets: Markets,
     /// This look a purchase still pays back within `grow` days.
     pub(super) growing: bool,
     pub(super) income: Income,
@@ -462,10 +476,8 @@ impl Generalist {
             ships: k.get("ships", 0).clamp(0, 1000) as u32,
             telescope: k.get("telescope", 0) > 0,
             introspect: k.get("introspect_share", 0).clamp(0, 90),
-            act2_rank: k.get("act2_rank", ACT2_RANK).clamp(0, 1000),
+            act2_rank: k.get("act2_rank", ACT2_RANK[(k.get("commit", 1).clamp(1, 3) - 1) as usize]).clamp(0, 1000),
             idle_ships: k.get("idle_ships", 1) > 0,
-            industry: k.get("industry", INDUSTRY_FROM).clamp(0, 1000) as u32,
-            fallback: k.get("fallback", 1) > 0,
             funnel_day: k.get("funnel_day", 600).max(0) as u64,
             pg_run: k.get("pg_run", 0).clamp(0, 1000) as u32,
             charter_wait: k.get("charter_wait", 1) > 0,
@@ -498,12 +510,19 @@ impl Generalist {
             granting: None,
             rank_goal: None,
             ship_reach: ship_knob("ship_reach", 50, 0).clamp(0, 10_000),
-            ship_share: k.get("ship_share", k.get("fund_share", 50)).clamp(0, 100),
             ship_band: ship_knob("ship_band", 80, 100).clamp(0, 100),
             theorem_max: k.get("theorem_max", THEOREM_MAX).clamp(0, 1_000_000_000),
             by_return: k.get("by_return", 1) > 0,
             returns: k.get("returns", 4).clamp(0, 100),
             ship_goods: k.get("ship_goods", 1) != 0,
+            grid: k.get("grid", 1) != 0,
+            quay: k.get("quay", QUAY).clamp(0, 8) as u32,
+            save: k.get("save", 1) != 0,
+            buying: BTreeMap::new(),
+            beside: k.get("beside", 1).clamp(0, 9) as usize,
+            lead: k.get("lead", 1) != 0,
+            leading: None,
+            bought: Fx::ZERO,
             goal_goods: k.get("goal_goods", 1) != 0,
             fleet: Vec::new(),
             return_at: k.get("return_at", 50).clamp(0, 100_000),
@@ -539,7 +558,7 @@ impl Generalist {
             steer: k.get("steer", 1) > 0,
             resteer: k.get("resteer", 1) > 0,
             pads: k.get("pads", 0).clamp(0, 1000),
-            markets: growth::Markets::default(),
+            markets: Markets::default(),
             growing: false,
             income: Income::default(),
             run: 0,

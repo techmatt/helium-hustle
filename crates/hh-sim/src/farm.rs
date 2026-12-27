@@ -1,5 +1,5 @@
 //! `hh-sim farm` (308): a read's careers for conductor's remote workers (`[remote]` in
-//! conductor.toml; docs/farming.md). `hh-sim farm <timelines|handsfree> [its options]
+//! conductor.toml; docs/farming.md). `hh-sim farm <timelines|handsfree|generalist> [its options]
 //! --seed F --games C --out O` plays the careers of seeds F .. F + C, one independent career
 //! a seed, and writes one JSON line a seed, in seed order: byte for byte what the wasm bundle
 //! (`crates/hh-farm`) writes for the same range, so shards from any worker concatenate into
@@ -14,10 +14,10 @@ use std::sync::Arc;
 use serde::{Deserialize, Serialize};
 
 use crate::files::{self, Tree};
-use crate::{handsfree, timelines, usage, Fail};
+use crate::{handsfree, readout, timelines, usage, Fail};
 
 /// One seed's record: a farm output line.
-#[derive(Debug, Serialize)]
+#[derive(Debug, Default, Serialize)]
 struct Record<'a> {
     seed: u64,
     cmd: &'a str,
@@ -46,6 +46,11 @@ struct Record<'a> {
     /// `career` holds its own).
     #[serde(skip_serializing_if = "Option::is_none")]
     stopped: Option<timelines::Stopped>,
+    /// generalist (519): the players, by name and spec, and each one's career on the seed.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    players: Option<&'a [(String, String)]>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    act1: Option<Vec<readout::Career>>,
 }
 
 /// A record as `--table` reads it (a `career` is left for the reader).
@@ -58,6 +63,8 @@ struct Line {
     cap: Option<u32>,
     length: Option<String>,
     stopped: Option<timelines::Stopped>,
+    players: Option<Vec<(String, String)>>,
+    act1: Option<Vec<readout::Career>>,
 }
 
 fn line(r: &Record) -> String {
@@ -89,7 +96,7 @@ fn play(first: u64, count: u64, args: &[String], threads: usize) -> Result<Strin
     // 394: a content arm's shard. One content a process: a worker that has loaded another refuses.
     let args = crate::content_set::take(&args)?;
     let Some((cmd, rest)) = args.split_first() else {
-        return usage("farm: name the read: timelines or handsfree, then its options");
+        return usage("farm: name the read: timelines, handsfree or generalist, then its options");
     };
     let seeds: Vec<u64> = (first..first.saturating_add(count)).collect();
     if let Some(a) = rest.iter().find(|a| *a == "--seed" || *a == "--seeds") {
@@ -106,19 +113,7 @@ fn play(first: u64, count: u64, args: &[String], threads: usize) -> Result<Strin
             for c in played {
                 let mut c = c?;
                 c.wall_s = 0.0;
-                let mut rec = Record {
-                    seed: c.seed,
-                    cmd,
-                    text: None,
-                    score: None,
-                    cap: None,
-                    length: None,
-                    career: None,
-                    falls: None,
-                    achievements: None,
-                    bests: None,
-                    stopped: None,
-                };
+                let mut rec = Record { seed: c.seed, cmd, ..Record::default() };
                 if r.json {
                     rec.career = Some(c);
                 } else {
@@ -151,16 +146,27 @@ fn play(first: u64, count: u64, args: &[String], threads: usize) -> Result<Strin
                     score: Some(r.score(&c)),
                     cap: Some(r.opts.want + 1),
                     length: Some(length.clone()),
-                    career: None,
                     falls: r.json.then_some(c.falls.as_slice()),
                     achievements: r.json.then_some(c.achievements.as_slice()),
                     bests: r.json.then_some(c.bests.as_slice()),
                     stopped: c.short.clone(),
+                    ..Record::default()
                 };
                 out.push_str(&line(&rec));
             }
         }
-        s => return usage(format!("farm: {s}: the reads farmed are timelines and handsfree")),
+        "generalist" => {
+            let r = readout::parse(rest)?;
+            if r.seeded {
+                return usage("farm: --seeds, --first-seed and --threads are the farm's (--seed F --games C)");
+            }
+            let played = crate::pool::par_map(seeds.len(), threads, |j| r.play(seeds[j]));
+            for (c, &seed) in played.into_iter().zip(&seeds) {
+                let act1 = Some(c.map_err(Fail::Check)?);
+                out.push_str(&line(&Record { seed, cmd, players: Some(&r.cases), act1, ..Record::default() }));
+            }
+        }
+        s => return usage(format!("farm: {s}: the reads farmed are timelines, handsfree and generalist")),
     }
     Ok(out)
 }
@@ -180,11 +186,22 @@ pub fn table(text: &str) -> Result<String, String> {
         if let Some(prev) = lines.last().map(|l: &Line| l.seed).filter(|&p| r.seed != p + 1) {
             return Err(format!("line {}: seed {} after seed {prev}: not one read's seeds in order", i + 1, r.seed));
         }
+        if r.act1.is_some() {
+            if lines.first().is_some_and(|f: &Line| f.players != r.players) {
+                return Err(format!("line {}: other players than line 1's", i + 1));
+            }
+            lines.push(r);
+            continue;
+        }
         let Some(t) = &r.text else {
             return Err(format!("seed {}: no text (timelines --json): read each line's `career`", r.seed));
         };
         out.push_str(t);
         lines.push(r);
+    }
+    if let Some(players) = lines.first().and_then(|l| l.players.clone()) {
+        let careers: Vec<_> = lines.iter_mut().filter_map(|l| l.act1.take()).collect();
+        return Ok(readout::text(&players, &careers));
     }
     if lines.len() > 1 && lines[0].cmd == "handsfree" {
         let scores: Vec<u32> = lines.iter().map(|l| l.score.unwrap_or_default()).collect();
@@ -224,7 +241,7 @@ pub fn fingerprint(tree: Arc<Tree>) -> Result<String, String> {
 }
 
 pub const USAGE: &str = "usage:
-  hh-sim farm [--threads T] [--disk] timelines|handsfree [its options] --seed F --games C [--out O]
+  hh-sim farm [--threads T] [--disk] timelines|handsfree|generalist [its options] --seed F --games C [--out O]
       the careers of seeds F .. F + C, one JSON line a seed in seed order (no seeds in the
       options; handsfree without --stop-losing); conductor's farm-seeds runs it in shards
   hh-sim farm --table FILE     the read as the plain command prints it, less wall times
@@ -305,6 +322,17 @@ mod tests {
         s.split_whitespace().map(String::from).collect()
     }
 
+    /// 519: a farmed `generalist` read's table is what the plain command prints.
+    #[test]
+    fn a_generalist_reads_table_is_the_plain_text() {
+        let t = tree();
+        let out = run_text(3, 2, &args("generalist --tiers medium,casual --max-ticks 700"), 2, t.clone()).unwrap();
+        let plain = files::with_tree(Some(t), || {
+            readout::run(&args("--tiers medium,casual --max-ticks 700 --first-seed 3 --seeds 2")).unwrap()
+        });
+        assert_eq!(table(&out).unwrap(), plain);
+    }
+
     /// A farmed timelines record is the plain command's text less its wall time, and the
     /// table is the records' texts in order.
     #[test]
@@ -380,6 +408,7 @@ mod tests {
                     ended: 0,
                     want: 8,
                 }),
+                ..Record::default()
             })
         };
         let text = format!("{}{}", rec(1, 2), rec(2, 9));

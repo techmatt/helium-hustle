@@ -119,7 +119,7 @@ impl Generalist {
         let price = Self::worth(v, b) + (energy.mul_int(ENERGY_WORTH) * days);
         let saved = copies * price;
         let promotes = Fx::ZERO;
-        let bal = growth::balance(v);
+        let bal = self.balance(v);
         let mut sells = Fx::ZERO;
         let mut other = false;
         for (r, x) in b.produces {
@@ -249,7 +249,7 @@ impl Generalist {
                         && roles::research_of(&k.id) == Some(id)
                         && Self::shipped(v).contains(&good.as_str())
                     {
-                        let bal = growth::balance(v);
+                        let bal = self.balance(v);
                         let now = bal.get(good.as_str()).copied().unwrap_or(Fx::ZERO).max(Fx::ZERO);
                         let each = Fx::ONE / Fx::from_int(Self::shipped(v).len() as i64);
                         let more = self.markets.sale(good, now, each) - self.markets.sale(good, now, Fx::ZERO);

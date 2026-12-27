@@ -15,9 +15,9 @@ if run day < OPENING
   # energy to build. Panels need no Blueprints.
   while run day < OPENING and solar_panel owned < 4
     build solar_panel
-  # A run starts with ~50 science; the two Blueprints cost 30.
+  # A run starts with no science; the two Blueprints cost 30.
   while run day < OPENING and science < 30
-    sell cloud compute
+    5x buy science
   research basic_blueprints
   research advanced_blueprints
   # Cheapest copies first. The Lab reveals the cheap research (Regolith Processing 100,

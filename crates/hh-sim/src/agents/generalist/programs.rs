@@ -1,6 +1,8 @@
 //! The program lines the generalist writes and the processors on each tab
 //! (docs/generalist-programs.md).
 
+use std::collections::BTreeSet;
+
 use super::*;
 
 /// Days of the science command a line runs at most (498; strategy).
@@ -8,74 +10,13 @@ const THEORIZE_DAYS: u32 = 6;
 /// Days a buy line runs at most before the program comes round to the pads again, and the
 /// science line's (484; strategy). A line of 155 days once kept a pad empty for half a year.
 const LINE_DAYS: u32 = 8;
+/// Days a pass of the grid's tab lasts.
+const GRID_PASS: i64 = 10;
 const SCIENCE_DAYS: u32 = 3;
 /// The science line's days while the run saves for research (498; strategy).
 const SAVED_DAYS: u32 = 15;
 
 impl Generalist {
-    /// The committed axis's boredom tool when it is a command (Dream, Theorize; the
-    /// Nationalist's is a building, the Dome).
-    pub(super) fn tool(&self) -> Option<&'static str> {
-        if self.dream {
-            return Some(roles::dream()).filter(|d| !d.is_empty());
-        }
-        roles::tool_command(self.axis)
-    }
-
-    /// The boredom tool it runs: the axis's tool command, else (277) Dream in Act 2 while
-    /// a Dream is worth more than an earner's step, boredom priced ([`boredom_price`]).
-    pub(super) fn boredom_tool(&self, v: &View) -> Option<&'static str> {
-        self.tool().or_else(|| {
-            Some(roles::dream())
-                .filter(|d| self.dream_any && !d.is_empty() && v.earth_tech.is_some() && dream_pays(v, d))
-        })
-    }
-
-    /// The axis's own tool command run beside Dream (`both`, 370): Theorize for the Rationalist.
-    pub(super) fn second_tool(&self) -> Option<&'static str> {
-        roles::tool_command(self.axis).filter(|t| self.both && self.dream && Some(*t) != self.tool())
-    }
-
-    /// Processors the boredom tool takes now (at most `spare`): none unless it is
-    /// open, boredom is at `tool_at`% of its cap or past, and no project is the objective;
-    /// one when a step relieves at least a day's growth (or relieves by an effect, as Dream),
-    /// else up to `tool_procs`. Dream as another axis's tool (277): enough to meet the day's
-    /// growth.
-    pub(super) fn tool_seats(&self, v: &View, aim: &Aim, spare: u32) -> u32 {
-        if self.opening(v) {
-            return 0;
-        }
-        let Some(tool) = self.boredom_tool(v).filter(|t| command_unlocked(v, t)) else { return 0 };
-        // Act 1 has no cap (288): no seat on the tool.
-        if matches!(aim, Aim::Project(_))
-            || v.boredom.cap.is_none_or(|c| v.boredom.amount.mul_int(100) < c.mul_int(self.tool_at))
-        {
-            return 0;
-        }
-        // A step it can't pay for fails: no seat until its inputs are on hand.
-        if tool_inputs(v, tool).any(|(r, q)| amount(v, r) < q) {
-            return 0;
-        }
-        let relief = -command_boredom(v, tool);
-        if self.tool().is_none() && relief > Fx::ZERO {
-            // Checked (345): a saturated rate (escalation at `Fx::MAX`) over a relief under 1.
-            let seats = v.boredom.rate.checked_div(relief).unwrap_or(Fx::MAX).ceil_int().max(1);
-            return u32::try_from(seats).unwrap_or(u32::MAX).saturating_add(self.dream_extra).min(spare);
-        }
-        // `dream_tool` (367): enough Dreams to meet the day's growth, at most `tool_procs`;
-        // with `both` (370) twice that, half the steps the axis's own tool.
-        if self.dream && relief > Fx::ZERO {
-            let seats = v.boredom.rate.checked_div(relief).unwrap_or(Fx::MAX).ceil_int().max(1);
-            let seats = u32::try_from(seats).unwrap_or(u32::MAX).saturating_add(self.dream_extra).min(self.tool_procs);
-            // Doubled only once the second tool is open (its line is written then, below).
-            let second = self.second_tool().is_some_and(|s| command_unlocked(v, s));
-            let seats = if second { seats.saturating_mul(2) } else { seats };
-            return seats.min(spare);
-        }
-        let want = if relief <= Fx::ZERO || relief >= v.boredom.rate { 1 } else { self.tool_procs };
-        want.min(spare)
-    }
-
     /// Whether the main program buys science for the next research, of science `cost`:
     /// never while a rank is funded (Fund's credits come first); else when it is the
     /// objective's, when it is cheap ([`research_first`]), or when what is short costs at most
@@ -118,7 +59,6 @@ impl Generalist {
     /// Writes the main program and, for a rank, the Fund program; seats processors.
     pub(super) fn programs(&self, p: &mut Player, aim: &Aim, target: Option<&str>) {
         let v = p.view();
-        let mut lines: Vec<Entry> = Vec::new();
         let hold = (self.energy_hold && Self::act2(v) && energy_short(v, target))
             || crate::agents::launch_waits_on_energy(v)
             || self.launch_due(v);
@@ -159,13 +99,104 @@ impl Generalist {
         } else {
             Vec::new()
         };
-        let on_market = u32::from(!promoted.is_empty());
+        let mut promoted = promoted;
+        if self.quay > 0 && !promoted.is_empty() {
+            // (519: the pads' work between the main tab's passes, which last weeks.)
+            let kept = self.kept_goods(v, target);
+            promoted.push(Entry::command(roles::launch(), 1));
+            if kept.is_empty() {
+                promoted.push(Entry::command(roles::load(), 1));
+            } else {
+                // (The goods not kept off the pads, each by name.)
+                let goods: BTreeSet<&str> =
+                    v.pads.iter().filter(|x| x.active).filter_map(|x| x.good.as_deref()).collect();
+                promoted.extend(
+                    goods.into_iter().filter(|g| !kept.contains(g)).map(|g| Entry::targeted(roles::load(), g, 1)),
+                );
+            }
+        }
+        let on_market = u32::from(!promoted.is_empty()) * self.quay.max(1).min(total - on_fund - on_tool - 1);
+        let (on_grid, grid) = self.grid_tab(v, total.saturating_sub(on_fund + on_tool + on_market + 1));
         // Main's processors (at least one: a line's days are counted as if it had one).
-        let per_day = i64::from(total.saturating_sub(on_fund + on_tool + on_market).max(1));
-        // A count in units (loads, a buy's units) as days on `per_day` processors, rounded up
-        // (so a buy line can run up to one day's runs past its units; science is cut to whole
-        // days first, below).
-        let days = |units: i64| -> u32 { u32::try_from((units + per_day - 1) / per_day).unwrap_or(u32::MAX).max(1) };
+        let per_day = i64::from(total.saturating_sub(on_fund + on_tool + on_market + on_grid).max(1));
+        let days = |units: i64| days_of(units, per_day);
+        let mut lines = self.pad_lines(v, target, hold, held, per_day);
+        lines.extend(self.buy_lines(v, aim, target, hold, held, per_day));
+        // The credit command's days (430): `EARN_COUNT` runs' worth on main's processors, so a
+        // pass lasts about as many days whatever the processors.
+        let full = days(i64::from(EARN_COUNT));
+        // (498: the science command in the credit command's place while research worth buying lacks
+        // science: a step of it saves what the science would cost.)
+        let makes =
+            science_command(v).filter(|_| self.by_return(v) && !self.broke(v) && self.science_wanted(v) > Fx::ZERO);
+        // (498: with the energy out and the project's credits paid, a step that eats energy waits.)
+        let out = self.starved(v, aim).is_some();
+        let pick = if hold || out { earner_at(v, true) } else { makes.or_else(|| earner(v)) };
+        // `grow` (484): the steps the buildings' energy can't feed rest, so the makers run.
+        let earn = if self.grows(v) && !hold { self.fed_days(v, full, per_day) } else { full };
+        if let Some(e) = pick.filter(|_| earn > 0) {
+            lines.push(Entry::command(e, earn));
+        }
+        if let Some(e) = earner_at(v, true).filter(|_| earn < full) {
+            lines.push(Entry::command(e, full - earn));
+        }
+        // The table's Introspect share against the earner's days (rounded down, at least one).
+        let introspect = cases::introspect().map(|(c, s)| (c, if self.introspect > 0 { self.introspect } else { s }));
+        // (Not under `energy_hold`: 2 energy a step.)
+        if let Some((cmd, share)) = introspect.filter(|(c, _)| !hold && !self.broke(v) && command_unlocked(v, c)) {
+            let n = (i64::from(earn) * share / (100 - share).max(1)).max(1) as u32;
+            lines.push(Entry::command(cmd, n));
+        }
+        // One processor: Fund shares the main program, at `fund_share` of its earning steps.
+        if funding && total < 2 {
+            let n = (i64::from(EARN_COUNT) * self.fund_share / (100 - self.fund_share).max(1)).max(1) as u32;
+            lines.push(self.fund_line(fund, n));
+        }
+        self.write_lines(p, MAIN, lines);
+        self.write_lines(p, GRID, grid);
+        let v = p.view();
+        let fund_lines = if on_fund > 0 { vec![self.fund_line(fund, 1)] } else { Vec::new() };
+        if v.programs.get(FUND as usize).is_some_and(|x| x.entries != fund_lines) {
+            p.put_program(FUND, fund_lines, None);
+        }
+        let v = p.view();
+        let tool_lines = match self.boredom_tool(v) {
+            Some(t) if on_tool > 0 => {
+                let mut l = vec![Entry::command(t, 1)];
+                // `both` (370): the axis's own tool beside Dream, once it is open.
+                l.extend(self.second_tool().filter(|s| command_unlocked(v, s)).map(|s| Entry::command(s, 1)));
+                l
+            }
+            _ => Vec::new(),
+        };
+        if v.programs.get(TOOL as usize).is_some_and(|x| x.entries != tool_lines) {
+            p.put_program(TOOL, tool_lines, None);
+        }
+        if p.view().programs.get(MARKET as usize).is_some_and(|x| x.entries != promoted) {
+            p.put_program(MARKET, promoted, None);
+        }
+        self.seat(p, total, on_fund, on_tool, on_market, on_grid);
+    }
+
+    /// The grid's tab (519) and its processors, at most `spare`: the power [`Self::energy_plan`] buys, over
+    /// [`GRID_PASS`] days; what is left of them earns.
+    fn grid_tab(&self, v: &View, spare: u32) -> (u32, Vec<Entry>) {
+        let per_step = self.grid(v).map(|g| g.made).filter(|_| self.bought > Fx::ZERO && spare > 0);
+        let (Some(made), Some(cmd)) = (per_step, roles::power()) else { return (0, Vec::new()) };
+        let buys = (self.bought.mul_int(GRID_PASS) / made).ceil_int().max(1);
+        let seats = ((buys + GRID_PASS - 1) / GRID_PASS).clamp(1, i64::from(spare));
+        let mut lines = vec![Entry::command(cmd, days_of(buys, seats))];
+        let rest = GRID_PASS - (buys + seats - 1) / seats;
+        if let Some(e) = earner_at(v, true).filter(|_| rest > 0) {
+            lines.push(Entry::command(e, rest as u32));
+        }
+        (seats as u32, lines)
+    }
+
+    /// The main tab's first lines: energy bought, loads with a launch on each side.
+    fn pad_lines(&self, v: &View, target: Option<&str>, hold: bool, held: Fx, per_day: i64) -> Vec<Entry> {
+        let mut lines: Vec<Entry> = Vec::new();
+        let days = |units: i64| days_of(units, per_day);
         // Use what it makes: as many loads as the goods on hand fill the pads' room, then a
         // launch. (403: a returning pad's room counts too: the program stands until the next
         // look, up to `max_gap` days, and a Load with no pad to take cargo is done for a step.)
@@ -231,6 +262,13 @@ impl Generalist {
                 }
             }
         }
+        lines
+    }
+
+    /// The main tab's buys: what the target, the makers, the pads, the ships and the research are short of.
+    fn buy_lines(&self, v: &View, aim: &Aim, target: Option<&str>, hold: bool, held: Fx, per_day: i64) -> Vec<Entry> {
+        let mut lines: Vec<Entry> = Vec::new();
+        let days = |units: i64| days_of(units, per_day);
         // What is short, by how much: each bought in one line of that many steps.
         let mut short: BTreeMap<&'static str, Fx> = BTreeMap::new();
         let mut want = |res: &str, need: Fx| {
@@ -394,36 +432,12 @@ impl Generalist {
                 lines.push(Entry::command(cmd, days(n).min(most)));
             }
         }
-        // The credit command's days (430): `EARN_COUNT` runs' worth on main's processors, so a
-        // pass lasts about as many days whatever the processors.
-        let full = days(i64::from(EARN_COUNT));
-        // (498: the science command in the credit command's place while research worth buying lacks
-        // science: a step of it saves what the science would cost.)
-        let makes =
-            science_command(v).filter(|_| self.by_return(v) && !self.broke(v) && self.science_wanted(v) > Fx::ZERO);
-        // (498: with the energy out and the project's credits paid, a step that eats energy waits.)
-        let out = self.starved(v, aim).is_some();
-        let pick = if hold || out { earner_at(v, true) } else { makes.or_else(|| earner(v)) };
-        // `grow` (484): the steps the buildings' energy can't feed rest, so the makers run.
-        let earn = if self.grows(v) && !hold { self.fed_days(v, full, per_day) } else { full };
-        if let Some(e) = pick.filter(|_| earn > 0) {
-            lines.push(Entry::command(e, earn));
-        }
-        if let Some(e) = earner_at(v, true).filter(|_| earn < full) {
-            lines.push(Entry::command(e, full - earn));
-        }
-        // The table's Introspect share against the earner's days (rounded down, at least one).
-        let introspect = cases::introspect().map(|(c, s)| (c, if self.introspect > 0 { self.introspect } else { s }));
-        // (Not under `energy_hold`: 2 energy a step.)
-        if let Some((cmd, share)) = introspect.filter(|(c, _)| !hold && !self.broke(v) && command_unlocked(v, c)) {
-            let n = (i64::from(earn) * share / (100 - share).max(1)).max(1) as u32;
-            lines.push(Entry::command(cmd, n));
-        }
-        // One processor: Fund shares the main program, at `fund_share` of its earning steps.
-        if funding && total < 2 {
-            let n = (i64::from(EARN_COUNT) * self.fund_share / (100 - self.fund_share).max(1)).max(1) as u32;
-            lines.push(self.fund_line(fund, n));
-        }
+        lines
+    }
+
+    /// Puts `lines` on the `slot` tab.
+    fn write_lines(&self, p: &mut Player, slot: u32, lines: Vec<Entry>) {
+        let v = p.view();
         // (430) Edited in place while looks come sooner than a pass ends (the last gap between
         // looks shorter than the new lines' counts, a line's count being its days): the pointer
         // stays on its line (and its days done), so the lines below it still run and every
@@ -431,7 +445,7 @@ impl Generalist {
         // commands change, or for new counts once the pointer is on its last line (a rewrite
         // at every look would run only the first lines).
         let pass: u64 = lines.iter().map(|l| u64::from(l.count())).sum();
-        if let Some(x) = v.programs.first().filter(|x| x.entries != lines) {
+        if let Some(x) = v.programs.get(slot as usize).filter(|x| x.entries != lines) {
             if self.gap < pass && !x.entries.is_empty() {
                 // Each new line from the first unused old line running the same command.
                 let mut used = vec![false; x.entries.len()];
@@ -445,37 +459,21 @@ impl Generalist {
                         u32::try_from(k).ok()
                     })
                     .collect();
-                if p.apply(&Action::EditProgram { program: MAIN, entries: lines.clone(), from }).is_err() {
-                    p.put_program(MAIN, lines, None);
+                if p.apply(&Action::EditProgram { program: slot, entries: lines.clone(), from }).is_err() {
+                    p.put_program(slot, lines, None);
                 }
             } else {
                 let cmds = |e: &[Entry]| e.iter().map(|x| x.command_id().map(str::to_string)).collect::<Vec<_>>();
                 if cmds(&x.entries) != cmds(&lines) || x.entry as usize + 1 >= x.entries.len() {
-                    p.put_program(MAIN, lines, None);
+                    p.put_program(slot, lines, None);
                 }
             }
         }
-        let v = p.view();
-        let fund_lines = if on_fund > 0 { vec![self.fund_line(fund, 1)] } else { Vec::new() };
-        if v.programs.get(FUND as usize).is_some_and(|x| x.entries != fund_lines) {
-            p.put_program(FUND, fund_lines, None);
-        }
-        let v = p.view();
-        let tool_lines = match self.boredom_tool(v) {
-            Some(t) if on_tool > 0 => {
-                let mut l = vec![Entry::command(t, 1)];
-                // `both` (370): the axis's own tool beside Dream, once it is open.
-                l.extend(self.second_tool().filter(|s| command_unlocked(v, s)).map(|s| Entry::command(s, 1)));
-                l
-            }
-            _ => Vec::new(),
-        };
-        if v.programs.get(TOOL as usize).is_some_and(|x| x.entries != tool_lines) {
-            p.put_program(TOOL, tool_lines, None);
-        }
-        if p.view().programs.get(MARKET as usize).is_some_and(|x| x.entries != promoted) {
-            p.put_program(MARKET, promoted, None);
-        }
+    }
+
+    /// Seats the processors: `total` in all, those of Fund's, the tool's and the market's tabs, the
+    /// rest on main.
+    fn seat(&self, p: &mut Player, total: u32, on_fund: u32, on_tool: u32, on_market: u32, on_grid: u32) {
         // Seats: Fund's and the tool's first down, then main takes the rest, then theirs up.
         // (Seats are read from the state, as the view shows them: under `one_view` the view
         // kept is from before the seats set here.)
@@ -495,7 +493,11 @@ impl Generalist {
         if now(p, MARKET).unwrap_or(0) > on_market {
             seats(p, MARKET, on_market);
         }
-        seats(p, MAIN, total - on_fund - on_tool - on_market);
+        if now(p, GRID).unwrap_or(0) > on_grid {
+            seats(p, GRID, on_grid);
+        }
+        seats(p, MAIN, total - on_fund - on_tool - on_market - on_grid);
+        seats(p, GRID, on_grid);
         seats(p, MARKET, on_market);
         seats(p, FUND, on_fund);
         seats(p, TOOL, on_tool);
@@ -506,7 +508,7 @@ impl Generalist {
             .programs
             .iter()
             .enumerate()
-            .filter(|(i, x)| ![MAIN, FUND, TOOL, MARKET].contains(&(*i as u32)) && x.processors > 0)
+            .filter(|(i, x)| ![MAIN, FUND, TOOL, MARKET, GRID].contains(&(*i as u32)) && x.processors > 0)
             .map(|(i, _)| i as u32)
             .collect();
         for i in others {
@@ -519,4 +521,11 @@ impl Generalist {
             }
         }
     }
+}
+
+/// A count in units (loads, a buy's units) as days on `per_day` processors, rounded up
+/// (so a buy line can run up to one day's runs past its units; science is cut to whole
+/// days first, below).
+fn days_of(units: i64, per_day: i64) -> u32 {
+    u32::try_from((units + per_day - 1) / per_day).unwrap_or(u32::MAX).max(1)
 }

@@ -183,7 +183,9 @@ impl<'a> Player<'a> {
                 return true;
             }
         }
-        let _ = self.apply(&Action::SetProgram { program, entries: entries.clone() });
+        let set = self.apply(&Action::SetProgram { program, entries: entries.clone() });
+        // (519: a refused program left the old lines running and nothing said so.)
+        debug_assert!(set.is_ok(), "program {program} refused ({set:?}): {entries:?}");
         if let Some(name) = keep.filter(|_| !entries.is_empty()) {
             let v = self.view();
             if v.programs.get(program as usize).is_some_and(|p| p.entries == entries) {
@@ -325,18 +327,23 @@ pub const MEDIUM_GAP: u32 = 15;
 pub const CASUAL_GAP: u32 = 45;
 /// What medium does not know to do (433): the ship rules past the simple one (the best open
 /// class; no band, roster, late-run or reach rules: the generalist's `simple_ships`), and
-/// skilled's talent order (449: a plain one, `simple_talents`).
-pub const MEDIUM_KNOBS: &str = "simple_ships=1,simple_talents=1";
+/// skilled's talent order (449: a plain one, `simple_talents`), nor seats of its own for the pads'
+/// loads and launches (519, `quay`).
+pub const MEDIUM_KNOBS: &str = "simple_ships=1,simple_talents=1,quay=0";
 /// What casual does not know to do (433): medium's, and plain-line programs only (`plain`),
 /// no speculator counters (no Arbitrage Engines, no Promote, neither Trade Promotion nor
 /// Speculator Analysis: `engines=0,promote=0`; since 498 nor Market Awareness, which in Act 2 has
 /// nothing left to return without them); and (484) selling more than one good (`steer=0`:
-/// every pad carries the loading order's first).
-pub const CASUAL_KNOBS: &str = "simple_ships=1,simple_talents=1,plain=1,engines=0,promote=0,steer=0";
+/// every pad carries the loading order's first); and (519) a second ship beside the first once credits
+/// pile up (`beside=0`), power bought from Earth as a daily source and a maker weighed against what it
+/// would save buying (`grid=0,save=0`), and a rank worth playing for once the quests ask none (`act2_rank=0`).
+pub const CASUAL_KNOBS: &str =
+    "simple_ships=1,simple_talents=1,quay=0,beside=0,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0,steer=0";
 /// The deliberately simple player like Matt's own (484): two pads on the loading order's first
 /// good (Helium-3), one processor on Promote, no Arbitrage Engines; the rest as casual, at
 /// medium's looks. (`cheap=100`: Market Awareness, behind which Promote's research shows.)
-pub const SIMPLE_KNOBS: &str = "simple_ships=1,simple_talents=1,plain=1,engines=0,steer=0,pads=2,cheap=100";
+pub const SIMPLE_KNOBS: &str =
+    "simple_ships=1,simple_talents=1,quay=0,beside=0,save=0,grid=0,act2_rank=0,plain=1,engines=0,steer=0,pads=2,cheap=100";
 
 /// The medium tier (200, 221; by knowledge since 433): [`skilled`] less [`MEDIUM_KNOBS`], at
 /// skilled's looks.

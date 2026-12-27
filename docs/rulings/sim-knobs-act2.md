@@ -13,8 +13,6 @@ default lives and holds the generalist's other groups.
 - `charter_wait` (335, on; with `by_return=0` alone): from timeline 2 the funnel stays shut while the run's Charter shows undone.
 - `et` (272, on): sets the funnel and ticks itself; `et=0` only takes the picks (`timelines --earth-tech` sets the rest).
 - `funnel_day` (331): from timeline 2, the run day past which waiting research no longer shuts the funnel, but for research that returns its price (498).
-- `industry` (330): the first timeline whose ticks go to Industry alone (0: none).
-- `fallback` (331; on since 332): past Industry's capstone, the ticks go to the table's next row (Aerospace).
 - `cells` (433, off): Electrochemistry's pick takes the Fuel Cell Array, not the energy cut.
 - `ships` (278, off): the first timeline whose ticks go to Industry and Aerospace (0: none).
 
@@ -26,12 +24,12 @@ default lives and holds the generalist's other groups.
 
 **Ships**
 
+- `lead` (519, on; not with `simple_ships`): the goods the best class still owes are put by before the pads' loads take them, while their paid share is under its credits' (and ten points).
 - `ship_finish` (335, on): a ship class already paid into is funded to completion before another (skilled's best class comes first all the same, 484).
 - `ship_day` (340, on): late in an Act 2 run, with a ship class open, the building pick gives way so credits gather for the ship. Late is boredom at 85% of its cap under `grow` (484; the number then only turns the rule on), this run day with `grow=0`.
 - `idle_ships` (330; on since 332): idle credits wait for a ship rather than buying science for Earth Tech while a class is open.
 - `fuel_line` (340, on): in Act 2 the first active pad's fuel is always wanted and its buy line always written.
 - `ship_reach` (378, 50): a ship class is funded (and a part-paid one finished first) only while the credits it still owes are within this percent of what the timeline's earning pace (credits earned over its days so far) brings by the arrival, plus the credits on hand; 0 off.
-- `ship_share` (378): the least share of a day's credits a ship class gets (`fund_share` before 378; defaults to it).
 - `ship_only` (385, off): only the Ships group's Nth class (content order, 1-based; 8 the Dreadnought) is funded, AEGIS aside.
 - `ship_pref` (385, off): `ship_only` holds only once its class is open; before, the usual pick.
 - `roster_band` (378; 326's third): once the career has felled the mothership and until Full Roster, a class not built this timeline within this percent of the best comes first.

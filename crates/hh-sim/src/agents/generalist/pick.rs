@@ -510,7 +510,7 @@ impl Generalist {
     /// (406) A pad returning within `max_gap` days counts as taking its good (`glutted`'s
     /// horizon): idled while it returns (403), the makers stayed off until the next look,
     /// up to `max_gap` days, and the pad came back to a store too small to fill it.
-    pub(super) fn idle_makers(&self, p: &mut Player) {
+    pub(super) fn idle_makers(&mut self, p: &mut Player) {
         let horizon = if self.return_room { u32::try_from(self.max_gap).unwrap_or(u32::MAX) } else { 0 };
         let v = p.view();
         let waits = crate::agents::launch_waits_on_energy(v) || self.launch_due(v);
@@ -522,7 +522,7 @@ impl Generalist {
             !b.produces.is_empty() && !b.produces.contains_key("energy") && b.upkeep.contains_key("energy")
         };
         // `grow` (484): short of energy, what earns least for it goes off.
-        let off = if self.grows(v) { self.energy_plan(v) } else { BTreeMap::new() };
+        let (off, bought) = if self.grows(v) { self.energy_plan(v) } else { (BTreeMap::new(), Fx::ZERO) };
         let sets: Vec<Action> = v
             .buildings
             .iter()
@@ -536,6 +536,7 @@ impl Generalist {
                 (b.active != want).then(|| Action::SetActive { building: b.id.to_string(), active: want })
             })
             .collect();
+        self.bought = bought;
         for a in sets {
             let _ = p.apply(&a);
         }

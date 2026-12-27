@@ -45,10 +45,6 @@ impl Generalist {
         let v = p.view();
         let Some(et) = &v.earth_tech else { return };
         let open = |id: &str| et.tracks.iter().find(|t| t.id == id && t.locked.is_none());
-        // The Industry focus holds while Industry has a row left (331): past its capstone
-        // the ticks fall back to the rule below (the table's next row, else the nearest).
-        let industry_left = open("industry").is_none_or(|t| t.upgrades.iter().any(|u| !u.reached));
-        let industry_focus = self.industry > 0 && number >= self.industry && (industry_left || !self.fallback);
         let reached = |row: &str| {
             et.tracks.iter().flat_map(|t| t.upgrades.iter()).find(|u| u.id == row).is_none_or(|u| u.reached)
         };
@@ -59,8 +55,6 @@ impl Generalist {
         // A ship-focused timeline (`ships`, 278): the fleet's two tracks.
         if ship_focus {
             want.extend(SHIP_TRACKS.iter().copied().filter(|t| open(t).is_some()));
-        } else if industry_focus {
-            want.extend(["industry"].into_iter().filter(|t| open(t).is_some()));
         }
         // The first table row on a passive track, else the nearest next row's track.
         let passive = firsts.iter().copied().find(|t| open(t).is_some_and(|x| x.passive)).or_else(|| {
@@ -74,7 +68,7 @@ impl Generalist {
                 .min_by_key(|(_, gap)| *gap)
                 .map(|(id, _)| id)
         });
-        if !ship_focus && !industry_focus {
+        if !ship_focus {
             want.extend(passive);
         }
         // (484: the yards worth most for a ship's price come before the rest from timeline 2,

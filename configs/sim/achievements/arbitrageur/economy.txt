@@ -11,11 +11,11 @@
 @var RICH = 2000
 @var ENGINES = 2
 
+@include base
 if energy per day < SPARE
-  # Buy titanium before the first Smelter (a run starts with none), or from spare credits.
-  if titanium < 50%
-    if smelter owned < 1 or credits > RICH
-      3x buy titanium
+  # Titanium from spare credits (the opening bought its own).
+  if titanium < 50% and credits > RICH
+    3x buy titanium
   build solar_panel
 build smelter up to 1
 build launch_pad up to 1

@@ -1,7 +1,7 @@
 //! `hh-sim checkpoints`: debug checkpoints (Matt, 2026-12-01; 193; docs/checkpoints.md).
 //! A checkpoint is a saved game the web Menu loads instead of playing
-//! there: `make` plays one career of the skilled player, the generalist (Matt 2026-12-03),
-//! with its growth in Act 2 off ([`checkpoint_player`]), on one seed and writes a save at the
+//! there: `make` plays one career of the generalist (Matt 2026-12-03) as the casual tier
+//! ([`checkpoint_player`]) on one seed and writes a save at the
 //! moment each Act 1 quest becomes current and Act 2's first (2.1, the career's last
 //! moment: 234), and one for each named checkpoint in
 //! `configs/sim/checkpoints.json` (a moment in the same career, with debug overrides: cheat
@@ -333,11 +333,12 @@ struct Played {
     story: String,
 }
 
-/// The player whose career the checkpoints are: skilled's, with `grow=0`, so its Act 2 is played as
-/// Act 1 is (484). Skilled itself destroys the mothership in timeline 2, and "Mid-Act 2 (Timeline 4)" is
-/// a career that hasn't yet (Matt, 372). Act 1, and so its checkpoints, plays the same either way.
+/// The player whose career the checkpoints are: the casual tier (519). Skilled and medium destroy the
+/// mothership in timeline 2, and "Mid-Act 2 (Timeline 4)" is a career that has beaten a wave and not yet
+/// done so (Matt, 372). (484 to 519: skilled with `grow=0`, which since 502 or so earned next to
+/// nothing in Act 2 and beat a wave only by luck: none of 134 seeds.)
 fn checkpoint_player() -> String {
-    format!("{},grow=0", crate::vs::skilled_player())
+    crate::agents::casual(Some(crate::agents::SKILLED_AXIS))
 }
 
 /// One career of [`checkpoint_player`] on `seed`.
@@ -430,13 +431,18 @@ const PLAYER_SOURCES: &[&str] = &[
     include_str!("agents/generalist/cases.rs"),
     include_str!("agents/generalist/counters.rs"),
     include_str!("agents/generalist/earth.rs"),
+    include_str!("agents/generalist/energy.rs"),
     include_str!("agents/generalist/fund.rs"),
     include_str!("agents/generalist/growth.rs"),
     include_str!("agents/generalist/knobs.rs"),
+    include_str!("agents/generalist/markets.rs"),
+    include_str!("agents/generalist/numbers.rs"),
     include_str!("agents/generalist/pick.rs"),
     include_str!("agents/generalist/programs.rs"),
     include_str!("agents/generalist/research.rs"),
     include_str!("agents/generalist/ships.rs"),
+    include_str!("agents/generalist/steer.rs"),
+    include_str!("agents/generalist/tool.rs"),
     include_str!("agents/generalist/view.rs"),
     include_str!("agents/mod.rs"),
     include_str!("agents/buy.rs"),

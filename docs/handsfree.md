@@ -69,8 +69,9 @@ blanks not counted) beside it: a slightly worse set that is 20% shorter is proba
 better one. When nothing wins, the measure is the fleet against the waves: the mean wave-1
 ratio (1.0 is an even fight), waves won and how far the arrival got.
 
-**Where it stands (484, rules 194; not re-read since, and 513 saw the shipped sets earn no launches
-on seeds 1-6, so don't quote it as today's strength):** the shipped set (four programs, 123 lines) destroys the
+**Where it stands (484, rules 194; don't quote it as today's strength: the sets stopped launching some
+rules later (502 took out automatic research), and 519 got them launching again, 147 to 287 a timeline on seeds 1-6,
+without a new read of the score):** the shipped set (four programs, 123 lines) destroys the
 mothership in 24 of 24 careers within 3 timelines at `swarm_scale` 2.2 (fresh seeds
 6945-6968: timeline 2 in 20, timeline 3 in four; mean score 2.17). That is sooner than the
 ruling's median first fall about timeline 4, none in 2

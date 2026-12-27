@@ -7,10 +7,7 @@
 @var GROUNDS_MAX = 6
 @var FUNNEL_FROM = 600
 
-# Opening: three panels before anything that burns energy (one runs only the Data Center).
-while solar_panel owned < 3
-  3x buy titanium
-  build solar_panel
+@include base
 # The earner spends the energy past ENERGY_KEEP, so the day's net reads near 0 while
 # power is to spare: a panel whenever affordable (titanium's cap is the real limit).
 if energy per day < 6

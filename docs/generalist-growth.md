@@ -3,7 +3,7 @@
 How the generalist ([generalist.md](generalist.md)) grows an Act 2 run (`grow`, 60 by default;
 0 plays Act 2 as Act 1). Before 484 its Act 2 runs kept one Helium-3 pad and earned 20-30
 thousand credits; with these rules and [498's research](generalist-research.md) a skilled run earns about a million. The code:
-`agents/generalist/growth.rs`. Numbers are strategy, not rules; the knobs:
+`agents/generalist/growth.rs` (what to buy), `energy.rs` (what runs), `markets.rs` (prices and rates) and `steer.rs` (the pads). Numbers are strategy, not rules; the knobs:
 [rulings/sim-knobs.md](rulings/sim-knobs.md) and [rulings/sim-knobs-act2.md](rulings/sim-knobs-act2.md).
 
 **What a launch sells for** (`Markets`): read off the rules at each look, each pad good's
@@ -15,7 +15,11 @@ second good is worth a pad.
 **What to buy** (`growth`): every purchase is priced with what it needs beside it (its missing
 inputs' makers, energy from the cheapest power maker or from what earns least now, land, the
 share of a pad it fills) and compared on the days its sales take to pay that back.
-The processor steps a good's Loads take are not priced yet (one Load fills one pad since 513).
+What a building makes and eats is read as its card shows it, this run's research, talents and ranks
+counted (519; the rows' plain numbers before, and still where the cheapest maker of an input is picked). A maker of what the programs keep buying (propellant, a
+ship's titanium) is also worth what it saves (`save`). The processor steps a good's Loads take are not
+priced (one Load fills one pad since 513): skilled gives them seats of their own instead (`quay`,
+[generalist-programs.md](generalist-programs.md)).
 
 - A purchase within `grow` days comes before everything but the quest's building when it can
   be paid for, a bottleneck's maker when it can be paid for, and the first lab (most research
@@ -47,10 +51,15 @@ nothing. A loading pad over `SLOW_FILL` days from full at what the run makes of 
 again as an empty one does (`resteer`, 501).
 
 **What runs** (`energy_plan`): energy is what a grown run is short of (a Solar Panel's titanium
-price passes the store at about the seventeenth). While the makers eat more than there is, those
-that earn least for it are switched off. A maker of an input rests while its stock covers
+price passes the store at about the seventeenth). What is left is counted whole (519): what the
+buildings make less what they eat, ATLAS's Grid disruption, the programs' own lines and the launches of
+what is sold. While that is below zero, the makers that earn least for their energy are switched off,
+unless Buy Power is open and one earns more than Earth asks (`grid`): then the power is bought.
+A maker of a good its pads leave lying rests (a cargo a pad, and three quarters of its cap). A maker of an input rests while its stock covers
 `STOCKED_DAYS` of its use, unless the next building is short of it; a lab rests with no research
 left for it when the circuits it eats would sell for more. Pads, processors and engines stay on.
+Before 519 the launches' and programs' energy was left out: runs sat at 0 energy with full pads shut (five of
+seven for a thousand days), and a timeline's early runs could earn a third of what they do now.
 
 **Its research:** [generalist-research.md](generalist-research.md).
 
@@ -64,6 +73,9 @@ Science Institute Grant only in the timeline's first half), then the next classe
 titanium and circuits). The two rules together read +81 (SE 12) on seeds 6657-6680.
 Each project takes its goods from what those before it in the line leave: promised the same
 circuits, several of them took what the pads and the next building needed (+36, SE 12).
+The best class's goods come before the pads' loads too (`lead`, 519): its credits were paid and it
+waited on circuits the pads flew off (+104, SE 14). Medium, on the simple ship rule, pays one more
+class beside the first once credits pile up (`beside`, 519: it held over half its credits; +252, SE 10).
 
 **The Carrier's yards first** (the table's `YardsFirst` row; not with `simple_ships`): from
 timeline 2 only Society is ticked until Carrier-class is reached. A Carrier holds about twice the
@@ -77,3 +89,7 @@ to spare, holding every buy while a full pad waits on energy, a reserve for a ru
 goods saved for the best class, the Dome's blueprints as a `Grow` row, growing on purchases of
 up to 100 or 150 days, Dreams priced at a launch's energy, switching any pad that has begun to load (`resteer` does it only for one filling too slowly),
 the best class at its most a day whatever the run needs.
+
+Dropped in 519 (the same seeds; [its write-up](../experiments/results/519_sim_players_adapt_to_new_rules/README.md)):
+the projects that raise Earth's research before the ships, more Loads of what the pads lack, a stock
+kept for the pads, Proving Grounds priced as growth, the Fuel Cell pick, Launch pay in place of Heavy Lift, and eight other talent orders.
