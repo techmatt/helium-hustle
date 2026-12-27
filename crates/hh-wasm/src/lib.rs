@@ -426,6 +426,23 @@ pub fn program_complete(state_json: &str, text: &str, line: u32) -> Result<Strin
     Ok(to_json(&hh_core::program_text::complete(&r, &g, text, line as usize)))
 }
 
+/// (512) What each word of text line `line` of a draft of program `program` is, or comes to now:
+/// `[{"from", "to", "role", "card"?, "main"?, "said": [{"row", "vars"}]}]`
+/// (`hh_core::program_hovers::draft_line`).
+#[wasm_bindgen]
+pub fn draft_line_hovers(state_json: &str, text: &str, line: u32, program: u32) -> Result<String, JsValue> {
+    let (r, g) = load(state_json)?;
+    Ok(to_json(&hh_core::program_hovers::draft_line(&r, &g, text, line as usize, program)))
+}
+
+/// (512) The same for line `line` of program `program` as it stands, for Blocks
+/// (`hh_core::program_hovers::program_line`).
+#[wasm_bindgen]
+pub fn program_line_hovers(state_json: &str, program: u32, line: u32) -> Result<String, JsValue> {
+    let (r, g) = load(state_json)?;
+    Ok(to_json(&hh_core::program_hovers::program_line(&r, &g, program, line as usize)))
+}
+
 /// (432) One step of the Cortex's planner mode: `plan_json` (a Cortex setup the page holds,
 /// no part of any state) after `edit_json` (`hh_core::modules::cortex::PlanEdit`; `""`: no
 /// edit), as `{"setup", "view"}` (`hh_core::view::Planned`). A refused edit throws why.

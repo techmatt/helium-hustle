@@ -108,7 +108,7 @@ pub(super) fn atlas(r: &Rules, g: &GameState) -> Option<AtlasView> {
 }
 
 /// A wave has landed this run, or an event that waits on one has happened in the career.
-pub(super) fn speculators_met(g: &GameState) -> bool {
+pub(crate) fn speculators_met(g: &GameState) -> bool {
     if waves::landed(g) {
         return true;
     }

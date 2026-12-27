@@ -55,6 +55,7 @@ mod stock;
 mod swarm;
 mod trade;
 
+pub(crate) use self::adversaries::speculators_met;
 pub use self::battle_summary::{summarize as battle_summary, BattleSummary, EarthSide, Gap, SwarmSide};
 pub use self::breakdown::{BreakdownView, FlowRow, ShortView};
 pub use self::cortex::{
@@ -63,6 +64,7 @@ pub use self::cortex::{
 pub use self::earth_tech::{EarthTechView, TechPartView, TrackView, UpgradeView};
 pub use self::help::{HelpItem, HelpRow, ResourceHelp};
 pub use self::ideology_effects::{AxisFunding, IdeologyEffect};
+pub(crate) use self::programs::{reading_label, unread};
 pub use self::programs::{
     reading_section, Choice, ClauseView, ConditionView, Light, LinesRun, ProgramStatus, ProgramView, ReadingView,
     VariableTypeView, VariableView, VerbView, READING_SECTIONS, VARIABLES_SECTION,

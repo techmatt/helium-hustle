@@ -477,12 +477,6 @@ fn build(r: &Rules, g: &mut GameState, building: &str, short: &str, why: &mut Op
     outcome_of(crate::modules::economy::buy(r, g, building), why)
 }
 
-/// (388) `buy land up to N`'s target held: at least `most` land owned in all (free plus
-/// built on, `economy::land_owned`).
-fn land_held(g: &GameState, most: u32) -> bool {
-    crate::modules::economy::land_owned(g) >= Fx::from_int(i64::from(most))
-}
-
 /// (388) An `up to` line's target held now: `Some(true)` with `build <b> up to N` at N
 /// owned, `buy land up to N` at N land owned in all, or `set pads <good> up to N` with N
 /// pads on the good (the step's own tests, so `until done` and the Blocks tint agree);
@@ -491,27 +485,80 @@ fn land_held(g: &GameState, most: u32) -> bool {
 /// once that cost is paid in full, or an `up to N` has ended its funding); (431) `fund <axis> up to rank K` with the axis at rank K or
 /// above; `None` for a line with no target.
 fn held(r: &Rules, g: &GameState, op: &Op) -> Option<bool> {
+    let Progress { have, target } = progress(r, g, op)?;
+    // 470: a one-resource `fund` line's own ends.
+    let paid = || match op {
+        Op::Act { verb: Verb::Fund, target: Some(p), resource: Some(x), up_to: None, .. } => {
+            use crate::modules::projects;
+            content().project(p).is_some_and(|p| projects::funded(r, g, p, x) || projects::ended_at(g, p, x).is_some())
+        }
+        _ => false,
+    };
+    Some(have >= target || paid())
+}
+
+/// (512) What an `up to` line has now against its target.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Progress {
+    pub have: Fx,
+    pub target: Fx,
+}
+
+/// (512) Per `up to` line, what it has now and its target ([`held`]'s test, and the hover on its
+/// `up to N`): buildings, land or pads, an ideology's rank, a project's completions (its target 1
+/// for a `fund` line with no `up to`). `None` for a line with no target. `op` has its variables'
+/// values in it ([`resolved`]).
+pub fn progress(r: &Rules, g: &GameState, op: &Op) -> Option<Progress> {
+    let of = |have: i64, target: i64| Some(Progress { have: Fx::from_int(have), target: Fx::from_int(target) });
     match op {
         Op::Command { command, target, up_to_rank: Some(k), .. } => {
             let c = content().line_command(command, target.as_deref())?;
             let axis = crate::modules::ideology::fund_axis(c)?;
-            Some(crate::modules::ideology::rank(r, g, axis) >= i64::from(*k))
+            of(crate::modules::ideology::rank(r, g, axis), i64::from(*k))
         }
-        Op::Build { building, up_to: Some(most) } => Some(g.owned(building) >= *most),
-        Op::BuyLand { up_to: Some(most) } => Some(land_held(g, *most)),
+        Op::Build { building, up_to: Some(most) } => of(i64::from(g.owned(building)), i64::from(*most)),
+        // 388: all the land owned, free plus built on.
+        Op::BuyLand { up_to: Some(most) } => {
+            Some(Progress { have: crate::modules::economy::land_owned(g), target: Fx::from_int(i64::from(*most)) })
+        }
         Op::Act { verb: Verb::SetPads, target: Some(good), amount: Some(Amount::N(n)), .. } => {
-            Some(crate::modules::shipments::pads_on(g, good) >= *n)
+            of(i64::from(crate::modules::shipments::pads_on(g, good)), i64::from(*n))
         }
-        Op::Act { verb: Verb::Fund, target: Some(p), resource, amount, up_to, .. } if *amount != Some(Amount::N(0)) => {
-            use crate::modules::projects;
-            let n = up_to_count(up_to).unwrap_or(1);
-            let one = resource.as_ref().filter(|_| up_to.is_none());
-            content().project(p).map(|p| {
-                projects::completions(g, p) >= n
-                    || one.is_some_and(|x| projects::funded(r, g, p, x) || projects::ended_at(g, p, x).is_some())
-            })
+        Op::Act { verb: Verb::Fund, target: Some(p), amount, up_to, .. } if *amount != Some(Amount::N(0)) => {
+            let done = crate::modules::projects::completions(g, content().project(p)?);
+            of(i64::from(done), i64::from(up_to_count(up_to).unwrap_or(1)))
         }
         _ => None,
+    }
+}
+
+/// (293) How many of `b` a `run` line leaves running: its number, at most all owned; `all`, every one.
+pub fn run_count(g: &GameState, b: &str, amount: Option<Amount>) -> u32 {
+    let owned = g.owned(b);
+    match amount {
+        Some(Amount::N(k)) => k.min(owned),
+        _ => owned,
+    }
+}
+
+/// (360) How many processors an `assign processors` line of one tab gives tab `t`: its number, at
+/// most those on no other program (never taken from one); `all`, every one of them.
+pub fn assign_count(g: &GameState, t: u32, amount: Option<Amount>) -> u32 {
+    let now = g.run.programs.get(t as usize).map_or(0, |p| p.processors);
+    let spare = capacity(g).saturating_sub(assigned(g) - now);
+    match amount {
+        Some(Amount::N(k)) => k.min(spare),
+        _ => spare,
+    }
+}
+
+/// The rate a `fund` line sets on `res` of project `p`: its number, at most the resource's most a
+/// day; `max` (405) or no number, the most.
+pub fn fund_rate(r: &Rules, g: &GameState, p: &crate::content::Project, res: &str, amount: Option<Amount>) -> Fx {
+    let max = crate::modules::projects::max_rate(r, g, p, res);
+    match amount {
+        Some(Amount::N(k)) => Fx::from_int(i64::from(k)).min(max),
+        _ => max,
     }
 }
 
@@ -738,11 +785,7 @@ fn act(r: &Rules, g: &mut GameState, op: &Op, i: usize, short: &str, why: &mut O
             let Some(b) = target else {
                 return LineOutcome::Failed;
             };
-            let owned = g.owned(b);
-            let want = match amount {
-                Some(Amount::N(k)) => k.min(owned),
-                _ => owned,
-            };
+            let want = run_count(g, b, amount);
             if g.active(b) == want {
                 return LineOutcome::Done;
             }
@@ -837,13 +880,7 @@ fn act(r: &Rules, g: &mut GameState, op: &Op, i: usize, short: &str, why: &mut O
                 return LineOutcome::Failed;
             };
             let now = g.run.programs.get(t as usize).map_or(0, |p| p.processors);
-            // Every processor not on another program (360: never taken from one).
-            let spare = capacity(g).saturating_sub(assigned(g) - now);
-            let n = match amount {
-                // 360: up to N, as many as are spare.
-                Some(Amount::N(k)) => k.min(spare),
-                _ => spare,
-            };
+            let n = assign_count(g, t, amount);
             if n == now {
                 // 493: short of its count, the line's hover says so.
                 if matches!(amount, Some(Amount::N(k)) if now < k) {
@@ -921,13 +958,7 @@ fn act(r: &Rules, g: &mut GameState, op: &Op, i: usize, short: &str, why: &mut O
             }
             // The Projects panel's rate, on every cost: N a day (at most the
             // resource's most a day), `max` (405: `all` before) or none the most.
-            let rate = |res: &str| {
-                let max = projects::max_rate(r, g, p, res);
-                match amount {
-                    Some(Amount::N(k)) => Fx::from_int(i64::from(k)).min(max),
-                    _ => max,
-                }
-            };
+            let rate = |res: &str| fund_rate(r, g, p, res, amount);
             let set = if let (Some(res), None) = (resource, up_to) {
                 // It adjusts funding, never restarts it; the row's hover says why it did nothing.
                 if let Some(n) = projects::ended_at(g, p, res) {

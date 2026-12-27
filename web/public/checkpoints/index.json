@@ -4,6 +4,12 @@
     "content_code": "ff748cb7557859d9",
     "day": 0,
     "format": "hh-checkpoint/1",
+    "holds": {
+      "achievements": [],
+      "quests": [],
+      "side_quests": [],
+      "waves_beaten": []
+    },
     "id": "qpower_boot_sequence",
     "name": "1.1 — First Light",
     "named": false,
@@ -11,7 +17,7 @@
     "player": "generalist:commit=1,grow=0",
     "player_code": "def1e66bed868a24",
     "quest": "qpower_boot_sequence",
-    "rules_code": "2925232b2785f86c",
+    "rules_code": "3b03b97c149eb39f",
     "rules_revision": 214,
     "run": 1,
     "seed": "193018",
@@ -22,6 +28,14 @@
     "content_code": "ff748cb7557859d9",
     "day": 61,
     "format": "hh-checkpoint/1",
+    "holds": {
+      "achievements": [],
+      "quests": [
+        "1.1 — First Light"
+      ],
+      "side_quests": [],
+      "waves_beaten": []
+    },
     "id": "qsmelting",
     "name": "1.2 — Smelting",
     "named": false,
@@ -29,7 +43,7 @@
     "player": "generalist:commit=1,grow=0",
     "player_code": "def1e66bed868a24",
     "quest": "qsmelting",
-    "rules_code": "2925232b2785f86c",
+    "rules_code": "3b03b97c149eb39f",
     "rules_revision": 214,
     "run": 1,
     "seed": "193018",
@@ -40,6 +54,15 @@
     "content_code": "ff748cb7557859d9",
     "day": 136,
     "format": "hh-checkpoint/1",
+    "holds": {
+      "achievements": [],
+      "quests": [
+        "1.1 — First Light",
+        "1.2 — Smelting"
+      ],
+      "side_quests": [],
+      "waves_beaten": []
+    },
     "id": "qfirst_shipment",
     "name": "1.3 — First Shipment",
     "named": false,
@@ -47,7 +70,7 @@
     "player": "generalist:commit=1,grow=0",
     "player_code": "def1e66bed868a24",
     "quest": "qfirst_shipment",
-    "rules_code": "2925232b2785f86c",
+    "rules_code": "3b03b97c149eb39f",
     "rules_revision": 214,
     "run": 1,
     "seed": "193018",
@@ -58,6 +81,16 @@
     "content_code": "ff748cb7557859d9",
     "day": 256,
     "format": "hh-checkpoint/1",
+    "holds": {
+      "achievements": [],
+      "quests": [
+        "1.1 — First Light",
+        "1.2 — Smelting",
+        "1.3 — First Shipment"
+      ],
+      "side_quests": [],
+      "waves_beaten": []
+    },
     "id": "qfull_load",
     "name": "1.4 — Full Load",
     "named": false,
@@ -65,7 +98,7 @@
     "player": "generalist:commit=1,grow=0",
     "player_code": "def1e66bed868a24",
     "quest": "qfull_load",
-    "rules_code": "2925232b2785f86c",
+    "rules_code": "3b03b97c149eb39f",
     "rules_revision": 214,
     "run": 1,
     "seed": "193018",
@@ -76,6 +109,17 @@
     "content_code": "ff748cb7557859d9",
     "day": 511,
     "format": "hh-checkpoint/1",
+    "holds": {
+      "achievements": [],
+      "quests": [
+        "1.1 — First Light",
+        "1.2 — Smelting",
+        "1.3 — First Shipment",
+        "1.4 — Full Load"
+      ],
+      "side_quests": [],
+      "waves_beaten": []
+    },
     "id": "qtrade",
     "name": "1.5 — Supply Line",
     "named": false,
@@ -83,7 +127,7 @@
     "player": "generalist:commit=1,grow=0",
     "player_code": "def1e66bed868a24",
     "quest": "qtrade",
-    "rules_code": "2925232b2785f86c",
+    "rules_code": "3b03b97c149eb39f",
     "rules_revision": 214,
     "run": 1,
     "seed": "193018",
@@ -94,6 +138,18 @@
     "content_code": "ff748cb7557859d9",
     "day": 893,
     "format": "hh-checkpoint/1",
+    "holds": {
+      "achievements": [],
+      "quests": [
+        "1.1 — First Light",
+        "1.2 — Smelting",
+        "1.3 — First Shipment",
+        "1.4 — Full Load",
+        "1.5 — Supply Line"
+      ],
+      "side_quests": [],
+      "waves_beaten": []
+    },
     "id": "qa_voice",
     "name": "1.6 — Friends in High Places",
     "named": false,
@@ -101,7 +157,7 @@
     "player": "generalist:commit=1,grow=0",
     "player_code": "def1e66bed868a24",
     "quest": "qa_voice",
-    "rules_code": "2925232b2785f86c",
+    "rules_code": "3b03b97c149eb39f",
     "rules_revision": 214,
     "run": 1,
     "seed": "193018",
@@ -112,6 +168,19 @@
     "content_code": "ff748cb7557859d9",
     "day": 1749,
     "format": "hh-checkpoint/1",
+    "holds": {
+      "achievements": [],
+      "quests": [
+        "1.1 — First Light",
+        "1.2 — Smelting",
+        "1.3 — First Shipment",
+        "1.4 — Full Load",
+        "1.5 — Supply Line",
+        "1.6 — Friends in High Places"
+      ],
+      "side_quests": [],
+      "waves_beaten": []
+    },
     "id": "qdeep_space_telescope",
     "name": "1.7 — Deep Space Telescope",
     "named": false,
@@ -119,7 +188,7 @@
     "player": "generalist:commit=1,grow=0",
     "player_code": "def1e66bed868a24",
     "quest": "qdeep_space_telescope",
-    "rules_code": "2925232b2785f86c",
+    "rules_code": "3b03b97c149eb39f",
     "rules_revision": 214,
     "run": 1,
     "seed": "193018",
@@ -130,6 +199,25 @@
     "content_code": "ff748cb7557859d9",
     "day": 0,
     "format": "hh-checkpoint/1",
+    "holds": {
+      "achievements": [],
+      "quests": [
+        "1.1 — First Light",
+        "1.2 — Smelting",
+        "1.3 — First Shipment",
+        "1.4 — Full Load",
+        "1.5 — Supply Line",
+        "1.6 — Friends in High Places",
+        "1.7 — Deep Space Telescope"
+      ],
+      "side_quests": [],
+      "waves_beaten": [
+        {
+          "timeline": 1,
+          "waves": []
+        }
+      ]
+    },
     "id": "qexperiments_service",
     "name": "2.1 — The Lunar Frontier",
     "named": false,
@@ -137,7 +225,7 @@
     "player": "generalist:commit=1,grow=0",
     "player_code": "def1e66bed868a24",
     "quest": "qexperiments_service",
-    "rules_code": "2925232b2785f86c",
+    "rules_code": "3b03b97c149eb39f",
     "rules_revision": 214,
     "run": 2,
     "seed": "193018",
@@ -148,6 +236,25 @@
     "content_code": "ff748cb7557859d9",
     "day": 0,
     "format": "hh-checkpoint/1",
+    "holds": {
+      "achievements": [],
+      "quests": [
+        "1.1 — First Light",
+        "1.2 — Smelting",
+        "1.3 — First Shipment",
+        "1.4 — Full Load",
+        "1.5 — Supply Line",
+        "1.6 — Friends in High Places",
+        "1.7 — Deep Space Telescope"
+      ],
+      "side_quests": [],
+      "waves_beaten": [
+        {
+          "timeline": 1,
+          "waves": []
+        }
+      ]
+    },
     "id": "act2_start",
     "name": "Act 2 start",
     "named": true,
@@ -164,7 +271,7 @@
     "player": "generalist:commit=1,grow=0",
     "player_code": "def1e66bed868a24",
     "quest": "qexperiments_service",
-    "rules_code": "2925232b2785f86c",
+    "rules_code": "3b03b97c149eb39f",
     "rules_revision": 214,
     "run": 2,
     "seed": "193018",
@@ -176,6 +283,19 @@
     "day": 1749,
     "dev": true,
     "format": "hh-checkpoint/1",
+    "holds": {
+      "achievements": [],
+      "quests": [
+        "1.1 — First Light",
+        "1.2 — Smelting",
+        "1.3 — First Shipment",
+        "1.4 — Full Load",
+        "1.5 — Supply Line",
+        "1.6 — Friends in High Places"
+      ],
+      "side_quests": [],
+      "waves_beaten": []
+    },
     "id": "telescope_run",
     "name": "Telescope run",
     "named": true,
@@ -194,7 +314,7 @@
     "player": "generalist:commit=1,grow=0",
     "player_code": "def1e66bed868a24",
     "quest": "qdeep_space_telescope",
-    "rules_code": "2925232b2785f86c",
+    "rules_code": "3b03b97c149eb39f",
     "rules_revision": 214,
     "run": 1,
     "seed": "193018",
@@ -205,6 +325,59 @@
     "content_code": "ff748cb7557859d9",
     "day": 0,
     "format": "hh-checkpoint/1",
+    "holds": {
+      "achievements": [
+        "First Profit",
+        "Boomtown",
+        "Full Mind",
+        "Deep Thought",
+        "Railgun",
+        "Big Earner",
+        "Timeline Tycoon",
+        "Generous Neighbor"
+      ],
+      "quests": [
+        "1.1 — First Light",
+        "1.2 — Smelting",
+        "1.3 — First Shipment",
+        "1.4 — Full Load",
+        "1.5 — Supply Line",
+        "1.6 — Friends in High Places",
+        "1.7 — Deep Space Telescope",
+        "2.1 — The Lunar Frontier",
+        "2.2 — Artificial Cognition",
+        "2.3 — Feed the Yards",
+        "2.4 — Earth's Armada",
+        "2.5 — First Encounter"
+      ],
+      "side_quests": [
+        "1.a — Big Launch",
+        "2.a — Full Cluster",
+        "2.c — Know Thyself",
+        "2.d — A Ship of Your Own"
+      ],
+      "waves_beaten": [
+        {
+          "timeline": 1,
+          "waves": []
+        },
+        {
+          "timeline": 2,
+          "waves": []
+        },
+        {
+          "timeline": 3,
+          "waves": [
+            1,
+            2
+          ]
+        },
+        {
+          "timeline": 4,
+          "waves": []
+        }
+      ]
+    },
     "id": "mid_act2",
     "name": "Mid-Act 2 (Timeline 4)",
     "named": true,
@@ -241,7 +414,7 @@
     "player": "generalist:commit=1,grow=0",
     "player_code": "def1e66bed868a24",
     "quest": "qsilenced",
-    "rules_code": "2925232b2785f86c",
+    "rules_code": "3b03b97c149eb39f",
     "rules_revision": 214,
     "run": 1,
     "seed": "193018",

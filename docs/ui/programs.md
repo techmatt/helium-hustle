@@ -22,21 +22,23 @@ wherever a line's result shows, at every speed: the row's hover, its ⠿ handle'
 and Text's notes' ("Failed this pass: you have 2 pads, and this line needs 3.", "Not run yet this
 pass."). The gutter's dots and the row tints still show the last day, or the redraw's days above 10x.
 
-A Build, Research, Command or Fund row's hover (401; in Text the row's name token, found
-under the pointer in the colored layer, `TextEditor.tsx`) is the card the Buildings /
+**What hovers in Text** (512; [programs-hovers.md](programs-hovers.md)): every name, reading, condition,
+variable, target (`up to N`), `all`, `max` and good, each on its own words, says what it is or comes to now; so do
+Blocks' boxes. Plain keywords have none.
+
+A Build, Run, Research, Command or Fund row's hover (401; in Text its name's) is the card the Buildings /
 Research / Commands / Projects panel draws for that thing (`HelpCard.tsx` `ThingCard`,
 `CommandCard`; the panel's own component, `readOnly`: no buy, switch, sell or fund buttons),
 the row's status above it and, when locked, "Locked: requires X" below (the view's
 `requires`, else `locked`; 437: a Fund row whose project isn't open, never a locked line,
 shows it too). A Focus or Pick row (424) shows the same way the text cards of
 what it names (`earthTechCards.tsx`): one card per named track, several ending in a sentence
-naming them all (in Text every track token opens it), and the part's card; while the view
+naming them all, and the part's card; while the view
 has no Earth Tech (`lineThing`), the plain hover. Other rows keep their plain hover.
 
 **`this` as a line's tab** (442): the tab dropdown of a Load or Assign processors row ends with
 `this`, and the row's hover ends with what it means now (`format.ts` `thisTabText`: "this"
-means the tab the line runs in: here, Program B.), as does the hover of the colored word in
-Text. A line whose braces hold `this` says which tab that is.
+means the tab the line runs in: here, Program B.). A line whose braces hold `this` says which tab that is.
 An `assign processors` line of several tabs (509) is one text box after the verb (`E 1, C all`), read on
 Enter or leaving it; what doesn't read stays there, as in the `load` row's "code…" box. A single tab left in it makes the one-tab row. The ⠿ handle's hover on a load
 held back names the tab with the unsaved edits.

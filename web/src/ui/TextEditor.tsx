@@ -17,16 +17,16 @@
 
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { engine, type CodeToken, type Entry, type ParsedText, type ProgramView, type View } from '../engine';
-import { slotLetter, thisTabText } from '../format';
+import { engine, type Entry, type ParsedText, type ProgramView, type View } from '../engine';
+import { slotLetter } from '../format';
 import { act, breakLine, gameEpoch, held as clockHeld, keepBreakNotice, onPlayerSpeed, parseProgramText, programComplete, setNotice, store, type Store } from '../store';
 import { DOT_TITLE, GutterMark, entryStatus, flaggedStatus, freeTitle, newLineStatus, noteStatus, type LineStatus } from './Gutter';
 import { InstructionPanel } from './Instructions';
 import { backspaceKey, blockHalfTyped, blockWord, enterKey, numberHalfTyped, indentText, insertedAt, insertLine, linesKey, linesPutIn, matchOrigins, MOST_PAIRS, originsOf, reread, withColons } from './programEdit';
 import { editProgram } from './programStore';
 import { ProgramTabs } from './ProgramTabs';
-import { cardLockedLine, commandHelp, lineThing, thingHelp, tip } from './helpText';
-import { helpPointAt } from './HelpCard';
+import { commandHelp, tip } from './helpText';
+import { useTextHovers } from './textHovers';
 import { lineCommand, PanelLine } from './common';
 import { codeSpans } from './codeColors';
 import { isUndoKey } from './saveKey';
@@ -734,6 +734,7 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
   const dirty = changed;
   const textLines = draft.split('\n');
   const result = parsed?.result ?? null;
+  const hovers = useTextHovers({ s, colors, draft, result: parsed?.text === draft ? result : null, program });
   const statuses = result ? lineStatuses(v, s, program, p, result, textLines.length) : [];
   // 416: paused on a break of this tab (a `breakpoint` line, a failed `load`), the draft
   // untouched: its text line is framed as the current line, a load's reason in the notes
@@ -830,7 +831,7 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
         <pre class="te-colors" ref={colors} aria-hidden="true" data-testid="text-editor-colors">
           {textLines.map((line, k) => (
             <div key={k} class={`te-cline${k === brkText ? ' te-break' : ''}`} data-red={result?.lines[k]?.status === 'red' ? '' : undefined} data-load-break={k === brkText ? '' : undefined}>
-              {result?.lines[k]?.status === 'red' ? line : codeSpans(line, tokens[k], nameCard(v, parsed?.text === draft ? result : null, k, tokens[k], line, program))}
+              {result?.lines[k]?.status === 'red' ? line : codeSpans(line, tokens[k])}
               {ghost?.line === k && (
                 <span class="te-ghost" data-testid="text-editor-ghost">
                   {ghost.show}
@@ -839,6 +840,8 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
               {line === '' ? ' ' : null}
             </div>
           ))}
+          {/* 512: the words' cards, over the line under the pointer. */}
+          {hovers.marks}
         </pre>
         <textarea
           ref={area}
@@ -851,6 +854,7 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
           value={draft}
           onInput={(ev) => {
             const [a, kind] = [ev.currentTarget, (ev as InputEvent).inputType ?? ''];
+            hovers.close();
             setApplyError(null);
             // 492: which line is due a colon: the one typed in. An undo or redo makes none due;
             // lines that came in at once wait for Apply.
@@ -869,9 +873,9 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
             noteCursor();
           }}
           onKeyUp={noteCursor}
-          // 401: the text area takes the pointer, so a name token's card (drawn under it in
-          // the colored layer) opens from where the pointer is.
-          onMouseMove={(ev) => helpPointAt(cardUnder(colors.current, ev.clientX, ev.clientY))}
+          // 401, 512: the text area takes the pointer, so a word's card opens from where it is.
+          onMouseMove={hovers.move}
+          onMouseLeave={hovers.close}
           onMouseUp={noteCursor}
           onSelect={noteCursor}
           onFocus={noteCursor}
@@ -880,7 +884,10 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
             // 461: the player has left the number.
             if (held === 'number') setNudge((n) => n + 1);
           }}
-          onScroll={sync}
+          onScroll={() => {
+            sync();
+            hovers.close();
+          }}
           onKeyDown={(ev) => {
             // 461: Esc hides the completion (the view stays open) until the next key.
             if (ev.key === 'Escape' && ghost && !ev.ctrlKey && !ev.altKey && !ev.metaKey) {
@@ -992,52 +999,6 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
       </div>
     </div>
   );
-}
-
-/** (401) Text line `k`'s name token and its card: a command line's command (its first `verb`
- * token), a Build, Research or Fund line's building, item or project (its first `thing`), as
- * the Blocks row's; an amber line's reason (the view's `locked`) adds "Locked: …". 424: a
- * Pick line's part, and a Focus line's tracks: each track token opens the one card of all
- * the tracks the line names (neither while the view has no Earth Tech). 442: a tab's `this`
- * (`line`, the line's text, in tab `program`): the sentence saying which tab it means. */
-function nameCard(v: View, r: ParsedText | null, k: number, tokens: CodeToken[] | undefined, line: string, program: number): { at: number[]; attrs: Record<string, string> } | null {
-  const l = r?.lines[k];
-  const e = l && l.entry !== null ? r?.entries[l.entry] : undefined;
-  if (!e || !tokens) return null;
-  const locked = cardLockedLine(e, l?.status === 'amber' ? l.reason || null : null, l?.requires || null);
-  const find = (kind: CodeToken['kind']) => tokens.findIndex((t) => t.kind === kind);
-  let at: number[] = [];
-  let attrs: Record<string, string> = {};
-  const thisText = thisTabText(e, program);
-  if (thisText !== null) {
-    at = tokens.flatMap((t, i) => (t.kind === 'thing' && line.slice(t.from, t.to).toLowerCase() === 'this' ? [i] : []));
-    attrs = tip(thisText) as Record<string, string>;
-  } else if (e.op === 'command') {
-    const c = lineCommand(v, e);
-    if (!c) return null;
-    at = [find('verb')];
-    attrs = commandHelp(c.id, e.count, null, locked) as Record<string, string>;
-  } else {
-    const thing = lineThing(e, !!v.earth_tech);
-    if (!thing) return null;
-    // The thing after the line's verb (a `fund` line's project, not a later word).
-    const verb = find('verb');
-    const things = tokens.flatMap((t, i) => (i > verb && t.kind === 'thing' ? [i] : []));
-    at = thing.kind === 'track' ? things : things.slice(0, 1);
-    attrs = thingHelp(thing.kind, thing.id, null, locked) as Record<string, string>;
-  }
-  at = at.filter((i) => i >= 0);
-  return at.length === 0 ? null : { at, attrs: { ...attrs, 'data-name-token': '' } };
-}
-
-/** (401) The name token with a card under the point (x, y) in the colored layer, if any. */
-function cardUnder(layer: HTMLElement | null, x: number, y: number): HTMLElement | null {
-  if (!layer) return null;
-  for (const el of layer.querySelectorAll<HTMLElement>('[data-name-token]')) {
-    const b = el.getBoundingClientRect();
-    if (x >= b.left && x < b.right && y >= b.top && y < b.bottom) return el;
-  }
-  return null;
 }
 
 /** Each text line's status: red and amber from the parse; an ok line takes the outcome of

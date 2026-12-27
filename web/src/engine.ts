@@ -620,6 +620,27 @@ export interface CodeToken {
   resource?: string;
 }
 
+/** (512) What fills a hover sentence's placeholder (`program_hovers::Fill`), by how the panels
+ * write that kind of number. */
+export type Fill = { text: string } | { stock: Fx } | { stock_percent: Fx } | { amount: Fx } | { percent: Fx } | { demand: Fx } | { rate: Fx };
+
+/** (512) A hover's sentence: a `content/panels.json` row and what fills it. */
+export interface Said {
+  row: string;
+  vars: Record<string, Fill>;
+}
+
+/** (512) One hover on a program line (`program_hovers::Hover`), in the line's string indexes:
+ * the card it opens, if any, and what it says now. `main`: the line's own thing. */
+export interface LineHover {
+  from: number;
+  to: number;
+  role: 'if' | 'clause0' | 'clause1' | 'up_to' | 'all' | 'good' | 'tab' | 'thing' | 'variable';
+  card?: { kind: 'building' | 'research' | 'project' | 'track' | 'part' | 'cmd' | 'res' | 'loadout'; id: string; count: number };
+  main?: boolean;
+  said: Said[];
+}
+
 /** One entry of the Programs view's instruction panel (`program_instructions`, only what can
  * be used now; 334: one per instruction shape): the shape in words (`build <building> up to
  * N`), the line it inserts filled with defaults, the card a hover shows (`command:<id>`,
@@ -1984,6 +2005,10 @@ export const engine = {
   /** (461) The Text mode's gray completion of text line `line`, the caret at its end; null:
    * nothing plainly right. */
   programComplete: (state: string, text: string, line: number): Completion | null => JSON.parse(wasm.program_complete(state, text, line)),
+  /** (512) What each word of text line `line` of a draft of program `program` is, or comes to now. */
+  draftLineHovers: (state: string, text: string, line: number, program: number): LineHover[] => JSON.parse(wasm.draft_line_hovers(state, text, line, program)),
+  /** (512) The same for line `line` of program `program` as it stands (Blocks). */
+  programLineHovers: (state: string, program: number, line: number): LineHover[] => JSON.parse(wasm.program_line_hovers(state, program, line)),
   /** The debug autopilot (an accelerator): a sim player plays the game on toward
    * `target`; `met`: step ids met earlier in the career. Free it when done. */
   autopilot: (state: string, target: AutopilotTarget, agent: string, boost: string, budget: number, met: string[]): wasm.Autopilot =>

@@ -70,11 +70,12 @@ export function cardLockedLine(e: { op: string; verb?: string }, locked: string 
 }
 
 /** (401) The building, research item or project a program line names, if it is a Build,
- * Research or Fund line (a `research cheapest` line names none); 424: a Focus line's tracks
+ * Run (512), Research or Fund line (a `research cheapest` line names none); 424: a Focus line's tracks
  * (its whole target) and a Pick line's part, only while the view has Earth Tech to draw them
  * from (`earthTech`; with none the line names nothing, so it keeps its plain hover). */
 export function lineThing(e: { op: string; building?: string; verb?: string; target?: string | null }, earthTech: boolean): { kind: ThingKind; id: string } | null {
   if (e.op === 'build' && e.building) return { kind: 'building', id: e.building };
+  if (e.op === 'act' && e.verb === 'run' && e.target) return { kind: 'building', id: e.target };
   if (e.op === 'act' && e.verb === 'research' && e.target && e.target !== 'cheapest') return { kind: 'research', id: e.target };
   // 487: what a variable names is the engine's to say.
   if (e.op === 'act' && e.verb === 'fund' && isVariable(e.target)) return null;

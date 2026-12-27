@@ -1,0 +1,382 @@
+//! (512) What each word of a program line says when pointed at (`program_hovers`): each on its own
+//! words, the values the interpreter's and the panels', nothing the game hasn't shown.
+
+use std::collections::BTreeSet;
+
+use super::support::put_ok;
+use super::{f, rules};
+use crate::content::panel_texts;
+use crate::fx::Fx;
+use crate::program_hovers::{draft_line, program_line, Fill, Hover, ROWS};
+use crate::program_text::{parse, parse_line};
+use crate::rules::Rules;
+use crate::state::{Entry, GameState, VarType, VarValue};
+use crate::Action;
+
+/// Everything open, a day in.
+fn game(r: &Rules) -> GameState {
+    let mut g = r.start(9, Some(crate::scenario::scenario("everything").unwrap()));
+    super::open_if(&mut g);
+    super::open_meta(&mut g);
+    for x in ["geopolitical_intelligence", "trade_promotion", "market_awareness"] {
+        g.run.research.insert(x.into());
+    }
+    r.advance(&mut g, 1);
+    g.run.enabled_panels.insert(crate::modules::earth_tech::PANEL.into());
+    g.career.unlocked.projects.insert("power_exchange".into());
+    put_ok(r, &mut g, vec![]);
+    let var = |g: &mut GameState, name: &str, value: VarValue| {
+        r.apply(g, &Action::SetVariable { name: name.into(), value }).unwrap();
+    };
+    var(&mut g, "RESERVE", f("7").into());
+    var(&mut g, "GOOD", VarValue::named(VarType::Resource, "titanium").unwrap());
+    var(&mut g, "SHIP", VarValue::named(VarType::Project, "foundation_grant").unwrap());
+    var(&mut g, "AXIS", VarValue::named(VarType::Ideology, "humanist").unwrap());
+    g
+}
+
+/// A hover's sentences as text, numbers bare.
+fn words(h: &Hover) -> String {
+    let fill = |v: &Fill| match v {
+        Fill::Text(s) => s.clone(),
+        Fill::Stock(x)
+        | Fill::StockPercent(x)
+        | Fill::Amount(x)
+        | Fill::Percent(x)
+        | Fill::Demand(x)
+        | Fill::Rate(x) => crate::program_text::number(*x),
+    };
+    let one = |s: &crate::program_hovers::Said| {
+        let mut t =
+            panel_texts().iter().find(|p| p.id == s.row).unwrap_or_else(|| panic!("no row {}", s.row)).text.clone();
+        for (k, v) in &s.vars {
+            t = t.replace(&format!("{{{k}}}"), &fill(v));
+        }
+        t
+    };
+    h.said.iter().map(one).collect::<Vec<_>>().join(" | ")
+}
+
+/// The hover on `word` (its first place) of a one-line draft: its card and its sentences.
+fn on(r: &Rules, g: &GameState, line: &str, word: &str) -> Option<(String, String)> {
+    at(r, g, line, 0, word)
+}
+
+fn at(r: &Rules, g: &GameState, text: &str, line: usize, word: &str) -> Option<(String, String)> {
+    let one = text.split('\n').nth(line).unwrap();
+    let k = one.find(word).unwrap_or_else(|| panic!("{word:?} is not in {one:?}"));
+    let (from, to) = (one[..k].encode_utf16().count(), one[..k + word.len()].encode_utf16().count());
+    let hovers = draft_line(r, g, text, line, 0);
+    for (i, a) in hovers.iter().enumerate() {
+        assert!(a.from < a.to && hovers.get(i + 1).is_none_or(|b| a.to <= b.from), "{one}: {hovers:?}");
+    }
+    let h = hovers.into_iter().find(|h| h.from <= from && to <= h.to)?;
+    let card = h.card.as_ref().map_or(String::new(), |c| format!("{}:{}", c.kind, c.id));
+    Some((card, words(&h)))
+}
+
+fn said(r: &Rules, g: &GameState, line: &str, word: &str) -> String {
+    on(r, g, line, word).unwrap_or_else(|| panic!("{line}: nothing on {word:?}")).1
+}
+
+fn card(r: &Rules, g: &GameState, line: &str, word: &str) -> String {
+    on(r, g, line, word).unwrap_or_else(|| panic!("{line}: nothing on {word:?}")).0
+}
+
+#[test]
+fn every_row_is_in_the_content_with_its_placeholders() {
+    for (id, vars) in ROWS {
+        let row = panel_texts().iter().find(|p| p.id == *id).unwrap_or_else(|| panic!("no row {id}"));
+        let have: BTreeSet<&str> = row.vars.iter().map(String::as_str).collect();
+        assert_eq!(have, vars.iter().copied().collect(), "{id}");
+    }
+    for p in panel_texts().iter().filter(|p| p.id.starts_with("now.")) {
+        assert!(ROWS.iter().any(|(id, _)| *id == p.id), "{}: no hover says it", p.id);
+    }
+}
+
+#[test]
+fn a_things_name_opens_its_card() {
+    let r = rules();
+    let g = game(&r);
+    for (line, word, want) in [
+        ("build fabricator up to 3", "fabricator", "building:fabricator"),
+        ("run fabricator all", "fabricator", "building:fabricator"),
+        ("run fabricator 2", "fabricator", "building:fabricator"),
+        ("set mass driver titanium", "mass driver", "building:mass_driver"),
+        ("set mass driver titanium", "titanium", "res:titanium"),
+        ("if fabricator owned < 3:", "fabricator owned", "building:fabricator"),
+        ("if trade promotion researched:", "trade promotion researched", "research:trade_promotion"),
+        ("while foundation grant not complete:", "foundation grant", "project:foundation_grant"),
+        ("research trade promotion", "trade promotion", "research:trade_promotion"),
+        ("fund foundation grant max", "foundation grant", "project:foundation_grant"),
+        ("fund foundation grant credits max", "credits", "res:credits"),
+        ("4x sell cloud compute", "sell cloud compute", "cmd:cloud_compute"),
+        ("RESERVE x sell cloud compute", "sell cloud compute", "cmd:cloud_compute"),
+        ("RESERVEx sell cloud compute", "sell cloud compute", "cmd:cloud_compute"),
+        ("promote GOOD", "promote", "cmd:promote_titanium"),
+        ("promote GOOD", "GOOD", "res:titanium"),
+        ("load pads titanium", "load pads", "cmd:load_pads"),
+        ("load pads titanium", "titanium", "res:titanium"),
+        ("if GOOD = helium-3:", "helium-3", "res:he3"),
+        ("SHIP = foundation grant", "foundation grant", "project:foundation_grant"),
+        ("ORDER = [foundation grant, power export treaty]", "power export treaty", "project:power_exchange"),
+        ("focus industry", "industry", "track:industry"),
+        ("fund AXIS", "fund", "cmd:fund_humanist"),
+        ("2x fund AXIS", "fund", "cmd:fund_humanist"),
+        ("load {run fabricator all; idle} into B", "fabricator", "building:fabricator"),
+    ] {
+        assert_eq!(card(&r, &g, line, word), want, "{line}: {word}");
+    }
+    // A keyword has none.
+    for (line, word) in [
+        ("build fabricator", "build"),
+        ("run fabricator all", "run"),
+        ("set mass driver titanium", "set"),
+        ("if fabricator owned < 3:", "<"),
+        ("if fabricator owned < 3:", "3:"),
+        ("else:", "else"),
+        ("until done:", "until"),
+        ("# run fabricator all", "fabricator"),
+        ("run fabricatr all", "fabricatr"),
+        ("retire", "retire"),
+        ("1x fund SHIP", "fund"),
+    ] {
+        assert_eq!(on(&r, &g, line, word), None, "{line}: {word}");
+    }
+}
+
+#[test]
+fn readings_say_their_value_now() {
+    let r = rules();
+    let mut g = game(&r);
+    g.run.day = 45;
+    let line = "if industry tech level < 1:";
+    let level = crate::modules::earth_tech::tech_level(&r, &g, "industry");
+    assert_eq!(said(&r, &g, line, "industry tech level"), format!("Industry Tech level: {level} now"));
+    let truth = if level < 1 { "This condition is true now." } else { "This condition is false now." };
+    assert_eq!(said(&r, &g, line, "if"), format!("{truth} | Industry Tech level: {level} now"));
+    // Two parts, each its own.
+    let line = "while run day > 3 and free land < 0:";
+    assert_eq!(said(&r, &g, line, "while"), "This condition is false now. | True: run day > 3 | False: free land < 0");
+    assert_eq!(said(&r, &g, line, "run day"), "Run day: 45 now");
+    let land = crate::program_text::number(g.amount("land"));
+    assert_eq!(said(&r, &g, line, "free land"), format!("Free land: {land} now"));
+    assert_eq!(said(&r, &g, "else if run day > 3:", "else if"), "This condition is true now. | Run day: 45 now");
+    // The remainder, on the reading and on its `% N`.
+    for word in ["run day", "% 7"] {
+        assert_eq!(said(&r, &g, "if run day % 7 = 3:", word), "Run day 45; 45 % 7 = 3");
+    }
+    assert_eq!(said(&r, &g, "if run day % RESERVE = 3:", "run day"), "Run day 45; 45 % 7 = 3");
+    assert_eq!(said(&r, &g, "if run day % RESERVE = 3:", "RESERVE"), "RESERVE: 7 now");
+    // A capped resource alike in either unit.
+    let (amount, percent) = (said(&r, &g, "if energy < 50:", "energy"), said(&r, &g, "if energy < 50%:", "energy"));
+    assert_eq!(amount, percent);
+    assert!(amount.contains(" of ") && amount.ends_with("full"), "{amount}");
+    // Yes or no.
+    assert_eq!(said(&r, &g, "if trade promotion researched:", "trade"), "Trade Promotion is researched now");
+    // A line that isn't an `if` reads too.
+    assert_eq!(said(&r, &g, "RESERVE = run day", "run day"), "Run day: 45 now");
+}
+
+#[test]
+fn up_to_and_all_say_what_the_step_does() {
+    let r = rules();
+    let mut g = game(&r);
+    if let Some(b) = g.run.buildings.get_mut("fabricator") {
+        b.owned = 6;
+    }
+    let owned = g.owned("fabricator");
+    let have = |n: i64| crate::program_text::number(Fx::from_int(n));
+    assert_eq!(said(&r, &g, "build fabricator up to 10", "up to 10"), format!("Have {} of 10 now", have(owned.into())));
+    assert_eq!(
+        said(&r, &g, "build fabricator up to RESERVE", "up to"),
+        format!("Have {} of 7 now", have(owned.into()))
+    );
+    assert_eq!(said(&r, &g, "build fabricator up to RESERVE", "RESERVE"), "RESERVE: 7 now");
+    let land = crate::program_text::number(crate::modules::economy::land_owned(&g));
+    assert_eq!(said(&r, &g, "buy land up to 500", "up to 500"), format!("Have {land} of 500 now"));
+    let pads = crate::modules::shipments::pads_on(&g, "titanium");
+    assert_eq!(said(&r, &g, "set pads titanium up to 2", "up to 2"), format!("Have {pads} of 2 now"));
+    let rank = crate::modules::ideology::rank(&r, &g, "humanist");
+    assert_eq!(said(&r, &g, "fund humanists up to rank 9", "up to rank 9"), format!("Rank {rank} of 9 now"));
+    assert_eq!(said(&r, &g, "run fabricator all", "all"), format!("all comes to {owned} now"));
+    let free = crate::modules::programs::capacity(&g) - crate::modules::programs::assigned(&g);
+    let held = |t: usize| g.run.programs[t].processors;
+    assert_eq!(said(&r, &g, "assign processors B all", "all"), format!("all comes to {} now", free + held(1)));
+    assert_eq!(
+        said(&r, &g, "assign processors B 1, this all", "all"),
+        format!("all comes to {} now", (free + held(0) + held(1)).saturating_sub(1))
+    );
+    let this = said(&r, &g, "assign processors B 1, this all", "this");
+    assert!(this.contains("here, Program A") && this.contains("Processors on Program A"), "{this}");
+    let p = crate::content::content().project("foundation_grant").unwrap();
+    let max = crate::program_text::number(crate::modules::projects::max_rate(&r, &g, p, "credits"));
+    assert_eq!(
+        said(&r, &g, "fund foundation grant credits max", "max"),
+        format!("max comes to {max} Credits a day now")
+    );
+}
+
+#[test]
+fn a_good_says_its_stock_and_the_panels_demand() {
+    let r = rules();
+    let mut g = game(&r);
+    let shown = |g: &GameState| r.view(g).markets.iter().find(|m| m.good == "titanium").unwrap().pay.clone();
+    let line = "set pads titanium up to 2";
+    let want = crate::program_text::number(shown(&g).demand.expect("Market Awareness is done"));
+    let now = said(&r, &g, line, "titanium");
+    assert!(now.starts_with("Titanium: ") && now.ends_with(&format!("Demand: {want} now")), "{now}");
+    // Before Market Awareness, the tier alone.
+    g.run.research.remove("market_awareness");
+    let now = said(&r, &g, line, "titanium");
+    assert!(now.ends_with(&format!("Demand: {} now", shown(&g).tier)), "{now}");
+    // And the `demand` reading says why it reads nothing.
+    let now = said(&r, &g, "if titanium demand > 50:", "titanium demand");
+    assert!(now.contains("has no value now") && now.contains("Market Awareness"), "{now}");
+    // What a sell line sells.
+    assert!(said(&r, &g, "sell cloud compute", "sell cloud compute").starts_with("Energy: "));
+}
+
+#[test]
+fn a_list_says_its_entries_and_the_one_in_use() {
+    let r = rules();
+    let g = game(&r);
+    let text = "ORDER = [foundation grant, power export treaty]\nSHIP = ORDER[RESERVE]\nSHIP = ORDER[2]";
+    let list = "ORDER holds Foundation Grant, Power Export Treaty.";
+    let none = "ORDER has no entry 7 now. Its entries go from 1 to 2.";
+    assert_eq!(at(&r, &g, text, 0, "ORDER").unwrap().1, format!("{list} | {none}"));
+    assert_eq!(at(&r, &g, text, 1, "ORDER").unwrap().1, format!("{list} | {none}"));
+    assert_eq!(at(&r, &g, text, 1, "RESERVE").unwrap().1, "RESERVE: 7 now");
+    assert_eq!(
+        at(&r, &g, text, 2, "ORDER").unwrap().1,
+        format!("{list} | In use now: Power Export Treaty, entry 2 of 2")
+    );
+}
+
+#[test]
+fn what_the_game_hasnt_shown_has_no_number() {
+    let r = rules();
+    // A new game with the instructions open and nothing met.
+    let mut g = r.new_game(3);
+    super::open_if(&mut g);
+    super::open_meta(&mut g);
+    let digits = |s: &str| s.chars().any(|c| c.is_ascii_digit());
+    for (line, word) in [
+        ("if year > 1:", "year"),
+        ("if timeline = 1:", "timeline"),
+        ("if years to the arrival < 5:", "years"),
+        ("if alert level > 5%:", "alert level"),
+        ("if titanium demand > 5:", "titanium"),
+        ("if titanium speculators > 5:", "titanium"),
+        ("if speculators countdown < 5:", "speculators"),
+        ("if atlas countdown < 5:", "atlas"),
+        ("if atlas ask > 5:", "atlas"),
+        ("if atlas next trade > 0:", "atlas"),
+        ("if wave target titanium = 1:", "wave"),
+        ("if industry tech level < 1:", "industry"),
+        ("if humanist rank < 1:", "humanist"),
+        ("if fusion plant owned < 1:", "fusion"),
+        ("if dyson sphere complete:", "dyson"),
+        ("if trade promotion researched:", "trade"),
+        ("if circuit boards < 5:", "circuit"),
+        ("if circuit boards per day < 5:", "circuit"),
+    ] {
+        if parse_line(line).is_err() {
+            continue;
+        }
+        let (card, said) = on(&r, &g, line, word).unwrap_or_else(|| panic!("{line}: nothing"));
+        assert!(card.is_empty() && !said.is_empty() && !digits(&said.replace("-3", "")), "{line}: {card} {said}");
+        assert!(said.contains("no value") || said.contains("locked"), "{line}: {said}");
+    }
+    // Nor does `if` tell whether a value the interpreter has, and the game hasn't shown, passes.
+    for (line, hides) in [
+        ("if speculators countdown < 60:", true),
+        ("if titanium speculators < 5:", true),
+        ("while run day > 0 or speculators countdown < 60:", true),
+        ("if returning pads > 0:", true),
+        ("if run day >= 0:", false),
+    ] {
+        let now = said(&r, &g, line, line.split(' ').next().unwrap());
+        let told = now.contains("This condition is")
+            || now.contains("True: speculators")
+            || now.contains("False: speculators");
+        assert_eq!(told, !hides, "{line}: {now}");
+        assert_eq!(now.contains("no value yet"), hides, "{line}: {now}");
+    }
+    // A project not met: neither what it costs nor how fast, nor how many.
+    for (line, word) in [("fund dyson sphere max", "max"), ("fund dyson sphere up to 3", "up to 3")] {
+        if parse_line(line).is_ok() {
+            let now = said(&r, &g, line, word);
+            assert!(!digits(&now) && now.contains("Dyson Sphere has no value yet"), "{line}: {now}");
+        }
+    }
+}
+
+#[test]
+fn a_locked_line_says_why_and_no_value() {
+    let r = rules();
+    let mut g = game(&r);
+    g.run.enabled_panels.remove(crate::modules::earth_tech::PANEL);
+    for word in ["if", "industry tech level"] {
+        let now = said(&r, &g, "if industry tech level < 1:", word);
+        assert!(now.starts_with("This line is locked: ") && !now.contains(".."), "{now}");
+    }
+    // The good on a locked line isn't what is locked.
+    g.run.pads.clear();
+    g.run.buildings.remove("launch_pad");
+    assert!(crate::modules::programs::locked(&r, &g, &parse(&r, &g, "load pads titanium").entries[0]).is_some());
+    let now = said(&r, &g, "load pads titanium", "titanium");
+    assert!(now.starts_with("Titanium: ") && now.contains("Demand: "), "{now}");
+}
+
+#[test]
+fn blocks_reads_the_same_as_text() {
+    let r = rules();
+    let mut g = game(&r);
+    let text = "if run day % 7 = 3 or energy < 50%:\n  run fabricator all\nset pads titanium up to 2\n";
+    let entries: Vec<Entry> = parse(&r, &g, text).entries;
+    put_ok(&r, &mut g, entries);
+    let strip = |hs: Vec<Hover>| hs.into_iter().map(|h| (h.role, h.card, h.said)).collect::<Vec<_>>();
+    for k in 0..3 {
+        let (t, b) = (draft_line(&r, &g, text, k, 0), program_line(&r, &g, 0, k));
+        assert!(!t.is_empty());
+        assert_eq!(strip(t), strip(b), "line {k}");
+    }
+    assert!(program_line(&r, &g, 0, 9).is_empty() && program_line(&r, &g, 99, 0).is_empty());
+}
+
+/// Reading them changes nothing, on every instruction the game lists and on scraps of each.
+#[test]
+fn every_listed_instruction_reads_without_a_panic() {
+    let r = rules();
+    let g = game(&r);
+    let before = g.to_json();
+    let mut lines: Vec<String> = Vec::new();
+    for group in crate::program_text::instructions(&r, &g, "", 0) {
+        for i in group.items {
+            lines.push(i.text.clone());
+        }
+    }
+    for v in r.view(&g).readings.iter() {
+        for cmp in ["<", ">= RESERVE"] {
+            let e = crate::program_text::given_text(&v.reading);
+            lines.push(format!("if {e} {cmp}{}:", if cmp == "<" { " 3" } else { "" }));
+        }
+        let e = crate::program_text::given_text(&v.reading);
+        lines.push(format!("if {e}:"));
+    }
+    assert!(lines.len() > 100, "{}", lines.len());
+    let mut hovers = 0;
+    for l in &lines {
+        for text in [l.clone(), l.to_uppercase(), format!("\t  {l}  "), format!("1x {l}")] {
+            let found = draft_line(&r, &g, &text, 0, 0);
+            let len = text.encode_utf16().count();
+            assert!(found.iter().all(|h| h.from < h.to && h.to <= len), "{text}: {found:?}");
+            hovers += found.len();
+            found.iter().for_each(|h| assert!(!words(h).contains('{'), "{text}: {}", words(h)));
+        }
+    }
+    assert!(hovers > lines.len(), "{hovers} hovers on {} lines", lines.len());
+    assert_eq!(before, g.to_json());
+}

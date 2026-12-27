@@ -147,6 +147,61 @@ impl Live {
     }
 }
 
+/// Plays `ticks` the page's way: the page ticks, the autoplayer looks, the page applies its
+/// actions to its own copy; the actions applied. An error if one doesn't apply there or the two
+/// copies part.
+fn play_page(r: &hh_core::Rules, live: &mut Live, g: &mut GameState, ticks: u64) -> Result<u32, String> {
+    let (mut until, mut acted) = (0u64, 0u32);
+    for _ in 0..ticks {
+        if until == 0 {
+            let look = live.look(g.clone());
+            for a in &look.actions {
+                r.apply(g, a).map_err(|e| format!("the autoplayer's action on the page's copy: {e}"))?;
+                acted += 1;
+            }
+            if g.fingerprint() != live.state().fingerprint() {
+                return Err(format!("the page's copy parted from the autoplayer's at tick {}", g.tick));
+            }
+            until = look.next;
+        }
+        let run = g.career.run_number;
+        r.advance(g, 1);
+        until -= 1;
+        // A forced retirement wakes it, as the page does.
+        if g.career.run_number != run {
+            until = 0;
+        }
+    }
+    Ok(acted)
+}
+
+/// (204) The expert played on from `g0`, a game on 1.7, past the reveal: the Act 2 quests it has
+/// done 3,000 days on (none where the Telescope isn't done within 8,000 days). An error is a fault
+/// in the play ([`play_page`]).
+/// `the_live_players_play_past_act_1` holds the checkpoints to one done, and so does the search
+/// for their seed ([`crate::checkpoints`], 512).
+pub(crate) fn expert_past_act_1(r: &hh_core::Rules, g0: &GameState) -> Result<Vec<String>, String> {
+    let spec = format!("{},acts=9", agents::expert_medium(Some(agents::SKILLED_AXIS)));
+    let mut g = g0.clone();
+    let mut live = Live::new(g.clone(), "medium", "none")?;
+    live.seat = Seat::new(agents::build(&spec, g.seed)?);
+    let mut played = 0;
+    while g.saga.timeline.is_none() && played < 8000 {
+        play_page(r, &mut live, &mut g, 500)?;
+        played += 500;
+    }
+    if g.saga.timeline.is_none() {
+        return Ok(Vec::new());
+    }
+    play_page(r, &mut live, &mut g, 3000)?;
+    // Since `g0` (258: 2.1's Proving Grounds can land in the reveal's own 500 days), Act 2's
+    // quests only.
+    const ACT2: &[&str] =
+        &["qexperiments_service", "qartificial_cognition", "qearths_armada", "qfirst_encounter", "qsilenced"];
+    let new = g.career.completed_quests.difference(&g0.career.completed_quests);
+    Ok(new.filter(|q| ACT2.contains(&q.as_str())).cloned().collect())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -158,29 +213,9 @@ mod tests {
         (r, g)
     }
 
-    /// Plays `ticks` the page's way: the page ticks, the autoplayer looks, the page
-    /// applies its actions to its own copy.
+    /// [`play_page`], every look's copies in step.
     fn play(r: &hh_core::Rules, live: &mut Live, g: &mut GameState, ticks: u64) -> u32 {
-        let (mut until, mut acted) = (0u64, 0u32);
-        for _ in 0..ticks {
-            if until == 0 {
-                let look = live.look(g.clone());
-                for a in &look.actions {
-                    r.apply(g, a).expect("the autoplayer's action applies on the page's copy");
-                    acted += 1;
-                }
-                assert_eq!(g.fingerprint(), live.state().fingerprint(), "tick {}", g.tick);
-                until = look.next;
-            }
-            let run = g.career.run_number;
-            r.advance(g, 1);
-            until -= 1;
-            // A forced retirement wakes it, as the page does.
-            if g.career.run_number != run {
-                until = 0;
-            }
-        }
-        acted
+        play_page(r, live, g, ticks).unwrap()
     }
 
     #[test]
@@ -227,33 +262,8 @@ mod tests {
         crate::checkpoints::current(&root).unwrap();
         let dir = format!("{}/{}", root.display(), crate::checkpoints::DIR);
         let cp = crate::checkpoints::load(&dir, "qdeep_space_telescope").unwrap();
-        let g0 = GameState::from_json(&cp.state).unwrap();
-        let spec_of = format!("{},acts=9", agents::expert_medium(Some(agents::SKILLED_AXIS)));
-        let done = {
-            let mut g = g0.clone();
-            let mut live = Live::new(g.clone(), "medium", "none").unwrap();
-            live.seat = Seat::new(agents::build(&spec_of, g.seed).unwrap());
-            let mut played = 0;
-            while g.saga.timeline.is_none() && played < 8000 {
-                play(&r, &mut live, &mut g, 500);
-                played += 500;
-            }
-            assert!(
-                g.saga.timeline.is_some(),
-                "{spec_of}: the Telescope done and the swarm revealed within {played} days"
-            );
-            play(&r, &mut live, &mut g, 3000);
-            // Since the checkpoint (258: 2.1's Proving Grounds can land in the reveal's own
-            // 500 days), Act 2's quests only.
-            const ACT2: &[&str] =
-                &["qexperiments_service", "qartificial_cognition", "qearths_armada", "qfirst_encounter", "qsilenced"];
-            g.career
-                .completed_quests
-                .difference(&g0.career.completed_quests)
-                .filter(|q| ACT2.contains(&q.as_str()))
-                .cloned()
-                .collect::<Vec<_>>()
-        };
+        // The same bar the checkpoints' seed is picked by (512), so a rebuilt seed never fails it.
+        let done = expert_past_act_1(&r, &GameState::from_json(&cp.state).unwrap()).unwrap();
         assert!(!done.is_empty(), "with acts: an Act 2 quest done: {done:?}");
     }
 

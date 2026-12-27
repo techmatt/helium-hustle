@@ -47,6 +47,8 @@ A checkpoint is the career's whole state, so a new career-level field (376's
 alone: the player's own career sets it, no per-act list.
 
 Files live in `web/public/checkpoints/` (served as `checkpoints/`; `index.json` lists them).
+**What each start holds** (512): the index's `holds` lists the game's finished `quests` and
+`side_quests` (an override's granted ones too), its `achievements`, and `waves_beaten` by timeline.
 Each carries the rules revision and config hash it was made on, the seed, its tick, run and
 day, the player's spec and code (`player_code`), the overrides, the career's actions to that moment and the state.
 
@@ -58,16 +60,19 @@ target/debug/hh-sim.exe checkpoints make
 
 The test lanes' build (`cargo test-fast` or `test-all` makes it); a release or `build-fast`
 one takes minutes to build first (5 in 488). About 20 seconds on it (the career to timeline 4); it rewrites every file and the index, and checks each file's actions replay
-to its state. It reports the career's first rank 5 (run and day). It fails (files still
-written) when the career no longer fits: the arc must complete (the main quest moves past
-Act 1) and every named checkpoint must come due. It names any file an earlier career left
-that the index no longer lists (delete it). Then `checkpoints make --find FIRST..LAST`
-plays seeds in turn and names the first that fits, to set as `seed` in
-`configs/sim/checkpoints.json`; its line a seed says which timelines won which waves, the side
+to its state. It reports the career's first rank 5 (run and day). It names any file an earlier career left
+that the index no longer lists (delete it).
+
+**The seed moves on by itself** (512). A career fits when its arc completes (the main quest moves past Act
+1), every named checkpoint comes due, and the expert played on from its 1.7 file does an Act 2 quest
+(`live::expert_past_act_1`, which the slow test `the_live_players_play_past_act_1` asks too). When the spec's
+seed no longer does, `make`, and so the full lane's rebuild, tries the next 30 seeds, sets the first that fits in
+`configs/sim/checkpoints.json` and says so in one line; commit that file too. About one seed in four fits.
+Only if none does it fails, the old seed's files written. `make --seed N` or `--dir D` never searches.
+By hand, `checkpoints make --find FIRST..LAST`
+plays seeds in turn and names the first that fits; its line a seed says which timelines won which waves, the side
 quests done and why a timeline checkpoint didn't fit (501). To choose among fits, `--find
-FIRST..LAST --all --threads 6` plays every seed and prints the lines in order (511). A seed that fits can still fail the full
-lane's `the_live_players_play_past_act_1`, which plays the expert on from its 1.7 file: on 1 of 36
-(193001) the expert never makes science, so take the next seed (506).
+FIRST..LAST --all --threads 6` plays every seed and prints the lines in order (511).
 
 **Rebuilt automatically (Matt, 2026-12-03; 221).** One made on another rules revision,
 config, player spec, player code, content or engine code is *stale* (`checkpoints::stale`), and so are all when the

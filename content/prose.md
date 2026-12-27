@@ -6271,3 +6271,127 @@ rules revision {saved} (this is {now})
 ### `panels:saves.why_config.text` 8d4f8834
 
 another config ({saved}, this is {now})
+
+### `panels:now.value.text` ea1197a0
+
+{reading}: {value} now
+
+### `panels:now.full.text` f00da432
+
+{reading}: {amount} of {cap} now, {percent} full
+
+### `panels:now.remainder.text` 4b9caef1
+
+{reading} {value}; {value} % {by} = {rest}
+
+### `panels:now.yes.text` a740d223
+
+{thing} is {word} now
+
+### `panels:now.no.text` 9af1545b
+
+{thing} is not {word} now
+
+### `panels:now.true.text` 80e3045d
+
+This condition is true now.
+
+### `panels:now.false.text` ebc9b242
+
+This condition is false now.
+
+### `panels:now.part_true.text` ec63f0c0
+
+True: {part}
+
+### `panels:now.part_false.text` 51d43667
+
+False: {part}
+
+### `panels:now.locked.text` 7132ee8f
+
+This line is locked: {why}.
+
+### `panels:now.no_value.text` c52e92a9
+
+{reading} has no value now: {why}.
+
+### `panels:now.unseen.text` d801da7b
+
+{reading} has no value yet, because you have not come across it.
+
+### `panels:now.no_timeline.text` feeda9b6
+
+{reading} has no value yet, because no timeline is running.
+
+### `panels:now.no_atlas.text` 82d59533
+
+{reading} has no value yet, because ATLAS has not noticed you this timeline.
+
+### `panels:now.no_cap.text` 0c2c3435
+
+{reading} has no storage cap now, so it has no percent.
+
+### `panels:now.no_market.text` 6441d072
+
+{reading} has no value now, because this run has no market for it.
+
+### `panels:now.no_remainder.text` b66c91fb
+
+{reading} {value}; a remainder by {by} has no value.
+
+### `panels:now.have.text` e32acfd5
+
+Have {have} of {target} now
+
+### `panels:now.have_rank.text` b0593ccf
+
+Rank {have} of {target} now
+
+### `panels:now.have_built.text` f8bbb464
+
+Completed {have} of {target} now
+
+### `panels:now.all.text` 5a064650
+
+{word} comes to {n} now
+
+### `panels:now.all_rate.text` 039e2b26
+
+{word} comes to {n} {resource} a day now
+
+### `panels:now.demand.text` 43d960ef
+
+Demand: {demand} now
+
+### `panels:now.tab.text` e2ca0496
+
+Processors on Program {tab}: {n} now
+
+### `panels:now.cheapest.text` 222ebd93
+
+Cheapest now: {item}
+
+### `panels:now.cheapest_none.text` 3eeaf460
+
+No research is on sale now.
+
+### `panels:now.not_saved.text` 97c00ea1
+
+You have no saved program with this name.
+
+### `panels:now.list.text` e83bfd53
+
+{list} holds {entries}.
+
+### `panels:now.list_more.text` 2dcfe432
+
+{list} holds {entries} and {more} more.
+
+### `panels:now.list_use.text` b94776b5
+
+In use now: {entry}, entry {at} of {count}
+
+### `panels:now.list_no_entry.text` 6c2fdef4
+
+{list} has no entry {at} now. Its entries go from 1 to {count}.

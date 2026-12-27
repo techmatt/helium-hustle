@@ -27,6 +27,7 @@ import {
   type Loadout,
   type EndSummary,
   type Entry,
+  type LineHover,
   type ParsedText,
   type ProjectDoneView,
   type Scenario,
@@ -1179,6 +1180,16 @@ export function programInstructions(text: string, cursor: number): InstructionGr
 /** (461) The Text mode's gray completion against the game in play. */
 export function programComplete(text: string, line: number): Completion | null {
   return engine.programComplete(game.state, text, line);
+}
+
+/** (512) The hovers on one line of a Text draft, against the game in play. */
+export function draftLineHovers(text: string, line: number, program: number): LineHover[] {
+  return engine.draftLineHovers(game.state, text, line, program);
+}
+
+/** (512) The hovers on one line of a program as it stands. */
+export function programLineHovers(program: number, line: number): LineHover[] {
+  return engine.programLineHovers(game.state, program, line);
 }
 
 // ---- ticking and saves ----------------------------------------------------------------

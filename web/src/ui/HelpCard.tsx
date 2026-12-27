@@ -29,6 +29,7 @@ import { placeCard } from './helpPlace';
 import { Chip, chipColor, Diamond, NavIcon } from './icons';
 import { planner } from './cortexPlanner';
 import { panelText } from '../panelText';
+import { hoverHelp, nowHover, saidText } from './programHovers';
 
 /** Hover this long before a card opens; moving from one target to the next is instant. */
 const OPEN_MS = 120;
@@ -48,7 +49,7 @@ const TERMS: Record<string, { name: string; tile: string }> = {
 /** The tile whose icon stands for a kind of content row. */
 const KIND_TILE: Record<string, string> = { building: 'buildings', command: 'commands', research: 'research', project: 'projects' };
 
-const HELP_SELECTOR = '[data-help],[data-tip]';
+const HELP_SELECTOR = '[data-help],[data-tip],[data-now]';
 
 /** The element whose card a pointer or focus at `n` opens: the nearest with a card, unless
  * a nearer one keeps the browser's tooltip (a `title`, an icon's SVG `<title>`): then that
@@ -99,13 +100,14 @@ function Frame({ color, icon, name, kind, children }: { color: string; icon: Com
 
 /** `foot`: the target is a Resources row a click opens to its breakdown (a chip elsewhere
  * opens nothing, or a card button buys). */
-function ResourceCard({ v, id, foot }: { v: View; id: string; foot: boolean }) {
+function ResourceCard({ v, id, foot, note }: { v: View; id: string; foot: boolean; note?: string }) {
   const r = v.resources.find((x) => x.id === id);
   // Boredom's text changes once it has a cap (Act 2 on).
   const text = helpText(id === 'boredom' && v.boredom.cap !== null ? 'resource_help.boredom_capped' : `resource_help.${id}`);
   const rows = v.help.find((h) => h.id === id)?.rows ?? [];
   return (
     <Frame color={chipColor(id)} icon={<Chip id={id} title="" size={18} plain />} name={r?.name ?? id} kind="resource">
+      {note && <p class="hc-text hc-note">{note}</p>}
       <p class="hc-text">{text}</p>
       {rows.map((row) => (
         <Row key={row.label} label={row.label}>
@@ -276,18 +278,36 @@ function AxiomCard({ v, id }: { v: View; id: string }) {
   );
 }
 
+/** (512) A target's data with what its part of a program line says now (`data-now`, `nowTip`),
+ * read as the card is drawn: under a card's status line, between a tip's own lines, or the
+ * part's own card where it has nothing else to say. */
+function dataOf(v: View, t: HTMLElement): DOMStringMap {
+  const d = { ...t.dataset };
+  const h = d.now ? nowHover(d.now) : null;
+  if (!h) return d;
+  const said = saidText(h.said);
+  if (d.help && !d.now?.includes('@')) return { ...d, helpNote: [d.helpNote, said].filter(Boolean).join('\n') };
+  if (h.card && !d.nowHead && !d.nowTail) {
+    const own = hoverHelp(h, d.helpLocked ?? null, !!v.earth_tech);
+    return { help: own['data-help'], helpNote: own['data-help-note'], helpCount: own['data-help-count'], helpLocked: own['data-help-locked'], tip: own['data-tip'] };
+  }
+  return said ? { tip: [d.nowHead, said, d.nowTail].filter(Boolean).join('\n') } : d;
+}
+
 function Body({ v, t }: { v: View; t: HTMLElement }) {
-  const help = t.dataset.help;
+  const d = dataOf(v, t);
+  const help = d.help;
   if (help) {
     const [kind, id] = [help.slice(0, help.indexOf(':')), help.slice(help.indexOf(':') + 1)];
-    if (kind === 'res') return <ResourceCard v={v} id={id} foot={t.matches('tr.res-row:not(.no-breakdown)')} />;
+    if (kind === 'res') return <ResourceCard v={v} id={id} foot={t.matches('tr.res-row:not(.no-breakdown)')} note={d.helpNote} />;
     if (kind === 'term') return <TermCard id={id} />;
-    if (kind === 'cmd') return <CommandCard v={v} id={id} count={Number(t.dataset.helpCount ?? 1)} note={t.dataset.helpNote} locked={t.dataset.helpLocked} />;
-    if (kind === 'building' || kind === 'research' || kind === 'project' || kind === 'track' || kind === 'part') return <ThingCard v={v} kind={kind} id={id} note={t.dataset.helpNote} locked={t.dataset.helpLocked} />;
+    if (kind === 'cmd') return <CommandCard v={v} id={id} count={Number(d.helpCount ?? 1)} note={d.helpNote} locked={d.helpLocked} />;
+    if (kind === 'building' || kind === 'research' || kind === 'project' || kind === 'track' || kind === 'part') return <ThingCard v={v} kind={kind} id={id} note={d.helpNote} locked={d.helpLocked} />;
     if (kind === 'loadout') return <LoadoutCard v={v} slot={Number(id)} />;
     if (kind === 'axiom') return <AxiomCard v={v} id={id} />;
   }
-  return <TipCard text={t.dataset.tip ?? ''} />;
+  // 512: a part with nothing to say now has no card.
+  return d.tip ? <TipCard text={d.tip} /> : null;
 }
 
 /** A term's label with its card (`term_help.<id>`): dotted underline, keyboard-focusable. */
@@ -422,7 +442,8 @@ export function HelpLayer({ v }: { v: View }) {
     el.style.left = `${Math.round(p.left)}px`;
     el.style.top = `${Math.round(p.top)}px`;
     el.dataset.side = p.side;
-    el.style.visibility = 'visible';
+    // 512: nothing to say now, no box.
+    el.style.visibility = el.childNodes.length > 0 ? 'visible' : 'hidden';
   });
 
   if (!live || !target) return null;

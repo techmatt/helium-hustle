@@ -19,6 +19,7 @@ pub mod math;
 pub mod modifiers;
 pub mod modules;
 pub mod program_highlight;
+pub mod program_hovers;
 pub mod program_text;
 pub mod record;
 pub mod rng;

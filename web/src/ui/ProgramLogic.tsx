@@ -5,20 +5,21 @@
 // option, value and true/false mark is the view's.
 
 import type { ComponentChildren, LiHTMLAttributes } from 'preact';
-import { useState } from 'preact/hooks';
+import { useMemo, useState } from 'preact/hooks';
 import { engine } from '../engine';
-import type { Amount, AtlasAction, Clause, ClauseView, Cmp, Condition, ConditionView, Entry, LineOutcome, Reading, ResultView, Share, ShortView, VariableKind, Verb, VerbView, View } from '../engine';
+import type { Amount, AtlasAction, Clause, ClauseView, Cmp, Condition, ConditionView, Entry, LineHover, LineOutcome, Reading, ResultView, Share, ShortView, VariableKind, Verb, VerbView, View } from '../engine';
 import { ATLAS_ACTIONS } from './AtlasCard';
-import { capitalize, held as heldAmount, num, slotLetter, tabText } from '../format';
+import { capitalize, num, slotLetter, tabText } from '../format';
 import { inPanelOrder, panelEntries } from './resourceOrder';
 import { Bar, ResChip, ShortNote, commandName, lineCommand, name, PanelLine } from './common';
 import { clauseModulo, clauseValue, comparesNames, isVariable, isYesNo, nameClause, namesVariable, otherUnit, readingVariable, startId, readingEntries, readingGroups, sameEntry, takesModulo, withReading, yesNo, yesNoText } from './programEdit';
 import { commandHelp, tip, buttonTip } from './helpText';
 import { Grip } from './lineResult';
 import { groupBuildings, groupTargets, type Grouped } from './pickerGroups';
-import { parseProgramText } from '../store';
+import { parseProgramText, programLineHovers } from '../store';
 import { multiValues, toggleMulti } from './multiTarget';
 import { panelText } from '../panelText';
+import { hoverHelp, nowTip, type LineAt } from './programHovers';
 
 const CMPS: [Cmp, string][] = [
   ['gt', '>'],
@@ -210,13 +211,6 @@ function actText(v: View, e: Extract<Entry, { op: 'act' }>): string {
   return [verbLabel(v, e.verb), target, resource, tab, amount, upTo].filter((s) => s !== '').join(' ');
 }
 
-/** A reading's value now, floored as Resources shows stocks (held): "energy < 50" failing
- * at 49.96 never reads 50. */
-function shown(r: Reading, value: string | null): string {
-  if (value === null) return '?';
-  return unit(r) === '%' ? `${heldAmount(value)}%` : heldAmount(value, 2);
-}
-
 /** (487) An ideology, resource or project by name, as a variable's list has it. */
 function thingLabel(v: View, id: string): string {
   return v.variable_types.flatMap((t) => t.choices).find((o) => o.value === id)?.label ?? capitalize(targetWords(v, id));
@@ -362,15 +356,14 @@ function NumberField({ value, commit, ...rest }: { value: string; commit: (text:
 
 /** A line's "up to" box: a whole number from 1, or empty (`null`) for no limit; anything
  * else reverts (a variable's name, set in Text, shows as it is). */
-function UpTo({ value, title, set }: { value: number | string | null | undefined; title: string; set: (n: number | null) => void }) {
+function UpTo({ at, value, title, set }: { at?: LineAt; value: number | string | null | undefined; title: string; set: (n: number | null) => void }) {
   return (
-    <label class="up-to">
+    <label class="up-to" {...nowTip(at, 'up_to', { tail: title })}>
       up to
       <NumberField
         inputMode="numeric"
         placeholder="any"
         aria-label="Up to"
-        title={title}
         value={value == null ? '' : String(value)}
         commit={(text) => {
           if (text === '') set(null);
@@ -415,39 +408,41 @@ function NamePick({ v, c, kind, set }: { v: View; c: Clause; kind: VariableKind;
   );
 }
 
-/** What a clause's reading is now, for its true or false box's hover. */
-function clauseNow(v: View, c: Clause, now: ClauseView): string {
-  if (now.why) return now.why.replace(/\.$/, '');
-  const label = readingLabel(v, c.reading);
-  if (isYesNo(c.reading)) return yesNoText(label, Number(now.value) !== 0, true);
-  return `${label} now ${now.name ?? shown(c.reading, now.value)}`;
-}
-
 /** The comparison list's entry that puts a resource's name on the right, not a number. */
 const NAMED = 'name';
 
 /** One clause: `<reading> [% N] <op> <number>[%]`, `op` one of `>`, `<`, `>=`, `<=`, `=`;
  * the `% N` field on run day, run number and timeline once Metaprogramming is researched (293; 452).
  * (487) A variable that holds a name compares with one, by `=`. */
-function ClauseEdit({ v, c, now, set }: { v: View; c: Clause; now?: ClauseView; set: (c: Clause) => void }) {
+function ClauseEdit({ v, c, now, set, at: line, role }: { v: View; c: Clause; now?: ClauseView; set: (c: Clause) => void; at?: LineAt; role: 'clause0' | 'clause1' }) {
   const entries = readingEntries(v, c.reading, (r) => readingLabel(v, r));
   const at = entries.findIndex((en) => en.readings.some((o) => sameEntry(o.reading, c.reading)));
   const entry = entries[at];
   const thing = entry?.group ? entry.readings.findIndex((o) => sameEntry(o.reading, c.reading)) : -1;
+  // 512: a variable alone on the left says its own value.
+  const part = c.reading.kind === 'variable' && !c.modulo && !c.modulo_var ? `variable=${c.reading.name}` : role;
   const pick = (reading: Reading) => set(withReading(c, reading, v.variables));
   // 487: a comparison of names, and the variable alone on its left.
   const kind = comparesNames(c, v.variables);
   const held = readingVariable(c.reading, v.variables);
   // The variables a number box takes by name (`credits < RESERVE`, `% CYCLE`).
   const names = v.variables.filter((x) => x.kind === 'number').map((x) => x.name);
+  // What the number box takes.
+  const takesOf: Partial<Record<Reading['kind'], string>> = {
+    percent: panelText('programs.percent_of_cap'),
+    per_day: panelText('programs.per_day'),
+    alert_level: panelText('programs.percent_of_alert'),
+    demand: panelText('programs.percent_demand'),
+  };
+  const takes = `${takesOf[c.reading.kind] ?? 'An amount'}${names.length > 0 ? panelText('programs.or_variable') : ''}`;
   // Refused text reverts (NumberField redraws to the value).
   const apply = (next: Clause | null) => next && set(next);
   return (
     <span class="clause">
       <select
         aria-label="Reading"
-        // A long reading ("Years to the arrival") is cut at narrow widths.
-        {...tip(entry?.label)}
+        // 512: what it reads now, as in Text (its name too: a long one is cut at narrow widths).
+        {...nowTip(line, part, { otherwise: entry?.label })}
         value={String(at)}
         onChange={(ev) => pick(entries[Number(ev.currentTarget.value)].readings[0].reading)}
       >
@@ -469,7 +464,7 @@ function ClauseEdit({ v, c, now, set }: { v: View; c: Clause; now?: ClauseView; 
       </select>
       {entry?.group && (
         // 295: a per-thing gauge's thing (a resource's daily rate, a building's count owned).
-        <select aria-label={entry.group} {...tip(entry.readings[thing]?.item ?? undefined)} value={String(thing)} onChange={(ev) => pick(entry.readings[Number(ev.currentTarget.value)].reading)}>
+        <select aria-label={entry.group} {...nowTip(line, part, { otherwise: entry.readings[thing]?.item ?? undefined })} value={String(thing)} onChange={(ev) => pick(entry.readings[Number(ev.currentTarget.value)].reading)}>
           {entry.readings.map((o, i) => (
             <option key={i} value={String(i)} {...grayed(o.unavailable)}>
               {o.item ?? o.label}
@@ -478,7 +473,7 @@ function ClauseEdit({ v, c, now, set }: { v: View; c: Clause; now?: ClauseView; 
         </select>
       )}
       {takesModulo(c.reading) && (v.startup_open || c.modulo || c.modulo_var) && (
-        <label class="modulo" {...tip(panelText('programs.remainder'))}>
+        <label class="modulo" {...nowTip(line, part, { tail: panelText('programs.remainder') })}>
           %
           <NumberField
             inputMode="text"
@@ -523,17 +518,8 @@ function ClauseEdit({ v, c, now, set }: { v: View; c: Clause; now?: ClauseView; 
             aria-label="Number"
             inputMode="text"
             size={c.var ? Math.max(4, c.var.length) : undefined}
-            title={`${
-              c.reading.kind === 'percent'
-                ? panelText('programs.percent_of_cap')
-                : c.reading.kind === 'per_day'
-                  ? panelText('programs.per_day')
-                  : c.reading.kind === 'alert_level'
-                    ? panelText('programs.percent_of_alert')
-                    : c.reading.kind === 'demand'
-                      ? panelText('programs.percent_demand')
-                      : 'An amount'
-            }${names.length > 0 ? panelText('programs.or_variable') : ''}`}
+            // 512: a variable's value now, as in Text, over what the box takes.
+            {...(c.var ? nowTip(line, `variable=${c.var}`, { tail: takes }) : { title: takes })}
             // The engine's "500.000000" as 500; a variable by its name.
             value={c.var ?? String(Number(c.value))}
             // The same number written another way ("06", "500.0") is no edit.
@@ -567,18 +553,18 @@ function ClauseEdit({ v, c, now, set }: { v: View; c: Clause; now?: ClauseView; 
           data-cond-now={now.holds ? 'true' : 'false'}
           role="img"
           aria-label={now.holds ? 'true' : 'false'}
-          {...tip(`${now.holds ? 'True' : 'False'}: ${clauseNow(v, c, now)}`)}
+          {...nowTip(line, part, { head: now.holds ? 'True' : 'False' })}
         />
       )}
     </span>
   );
 }
 
-function ConditionEdit({ v, when, now, set }: { v: View; when: Condition; now: ConditionView | null; set: (c: Condition) => void }) {
+function ConditionEdit({ v, when, now, set, at }: { v: View; when: Condition; now: ConditionView | null; set: (c: Condition) => void; at?: LineAt }) {
   const rest = when.rest;
   return (
     <>
-      <ClauseEdit v={v} c={when.first} now={now?.clauses[0]} set={(first) => set({ ...when, first })} />
+      <ClauseEdit at={at} role="clause0" v={v} c={when.first} now={now?.clauses[0]} set={(first) => set({ ...when, first })} />
       <select
         aria-label="Join"
         class="join"
@@ -592,7 +578,7 @@ function ConditionEdit({ v, when, now, set }: { v: View; when: Condition; now: C
         <option value="and">and</option>
         <option value="or">or</option>
       </select>
-      {rest && <ClauseEdit v={v} c={rest.clause} now={now?.clauses[1]} set={(clause) => set({ ...when, rest: { ...rest, clause } })} />}
+      {rest && <ClauseEdit at={at} role="clause1" v={v} c={rest.clause} now={now?.clauses[1]} set={(clause) => set({ ...when, rest: { ...rest, clause } })} />}
     </>
   );
 }
@@ -605,6 +591,8 @@ function ConditionEdit({ v, when, now, set }: { v: View; when: Condition; now: C
  */
 export function ProgramLine(props: {
   v: View;
+  /** (512) The program the line is in. */
+  program: number;
   e: Extract<Entry, { op: 'command' }>;
   i: number;
   outcome: LineOutcome | null;
@@ -639,6 +627,7 @@ export function ProgramLine(props: {
   bump: (by: number) => void;
   remove: () => void;
 }) {
+  const at = { program: props.program, line: props.i };
   const { v, e, i, outcome, current, step, short, ranText, rowClass, drag, indent, gutter, setCount, setTarget, setCommand, setRank, bump, remove } = props;
   const frac = current && step > 0 ? step / e.count : outcome ? 1 : 0;
   // A failed line says why (today's last run of it); the tooltip has it in full. No
@@ -670,7 +659,9 @@ export function ProgramLine(props: {
       data-command={id}
       {...drag}
       // The name can be cut short at narrow widths: the card's title carries it whole.
+      // 512: what it sells or buys, as in Text, under the status.
       {...commandHelp(id, e.count, said, props.cardLocked)}
+      {...nowTip(at, 'thing')}
     >
       {gutter}
       <Grip v={v} e={e} r={props.result} />
@@ -692,7 +683,7 @@ export function ProgramLine(props: {
           text in the name, so no line's text moves as the pointer walks. */}
       {/* Cut short in a narrow right column ("Sell Cloud Compute (x…"): the card has it
           whole, with the command's flows (as the row's). */}
-      <span class="line-main" {...commandHelp(id, e.count, said, props.cardLocked)}>
+      <span class="line-main" {...commandHelp(id, e.count, said, props.cardLocked)} {...nowTip(at, 'thing')}>
         <span class="line-name">
           {panelEntries(v.resources, command?.produces ?? {}).map(([res]) => (
             <ResChip key={res} v={v} id={res} />
@@ -722,6 +713,7 @@ export function ProgramLine(props: {
               {command.name}{' '}
               <select
                 aria-label={`${command.name} good`}
+                {...(e.target ? nowTip(at, 'good') : {})}
                 data-testid="line-target"
                 value={e.target ?? ''}
                 onClick={(ev) => ev.stopPropagation()}
@@ -762,7 +754,7 @@ export function ProgramLine(props: {
           )}
           {setRank && command?.rank_target && (
             // 431: `fund <axis> up to rank K`: empty funds every time.
-            <label class="up-to" {...tip(panelText('programs.up_to_rank_help'))}><PanelLine id="programs.up_to_rank_label" /><NumberField
+            <label class="up-to" {...nowTip(at, 'up_to', { tail: panelText('programs.up_to_rank_help') })}><PanelLine id="programs.up_to_rank_label" /><NumberField
                 inputMode="text"
                 size={3}
                 placeholder="–"
@@ -815,8 +807,9 @@ export function grayed(off: boolean | undefined): { class?: string; title?: stri
   return off ? { class: 'unavailable', title: panelText('programs.not_available') } : {};
 }
 
-/** The editor of one non-command line (the row's grip and buttons are the caller's). */
-export function LogicBody({ v, e, now, set }: { v: View; e: Entry; now: ConditionView | null; set: (e: Entry) => void }) {
+/** The editor of one non-command line (the row's grip and buttons are the caller's). `at`: the
+ * line it is, for what its parts say now (512). */
+export function LogicBody({ v, e, now, set, at }: { v: View; e: Entry; now: ConditionView | null; set: (e: Entry) => void; at?: LineAt }) {
   switch (e.op) {
     case 'if':
     case 'else_if':
@@ -824,8 +817,8 @@ export function LogicBody({ v, e, now, set }: { v: View; e: Entry; now: Conditio
       // 438: an `else if`'s condition is edited as an `if`'s.
       return (
         <span class="line-logic" data-holds={now ? String(now.holds) : undefined}>
-          <b>{e.op === 'if' ? 'If' : e.op === 'else_if' ? 'Else if' : 'While'}</b>
-          <ConditionEdit v={v} when={e.when} now={now} set={(when) => set({ ...e, when })} />
+          <b {...nowTip(at, 'if')}>{e.op === 'if' ? 'If' : e.op === 'else_if' ? 'Else if' : 'While'}</b>
+          <ConditionEdit at={at} v={v} when={e.when} now={now} set={(when) => set({ ...e, when })} />
         </span>
       );
     case 'else':
@@ -867,6 +860,7 @@ export function LogicBody({ v, e, now, set }: { v: View; e: Entry; now: Conditio
             />
           </select>
           <UpTo
+            at={at}
             value={e.up_to}
             title={panelText('programs.build_up_to')}
             set={(n) => set({ ...e, up_to: n })}
@@ -880,6 +874,7 @@ export function LogicBody({ v, e, now, set }: { v: View; e: Entry; now: Conditio
           <b>Buy Land</b>
           {/* 388: as Build's, the land owned in all. */}
           <UpTo
+            at={at}
             value={e.up_to}
             title={panelText('programs.land_up_to')}
             set={(n) => set(withUpTo(e, n))}
@@ -890,7 +885,7 @@ export function LogicBody({ v, e, now, set }: { v: View; e: Entry; now: Conditio
         </span>
       );
     case 'act':
-      return <ActEdit v={v} e={e} set={set} />;
+      return <ActEdit at={at} v={v} e={e} set={set} />;
     case 'assign':
       return (
         <span class="line-logic">
@@ -926,7 +921,7 @@ export function LogicBody({ v, e, now, set }: { v: View; e: Entry; now: Conditio
     case 'set':
     case 'list':
     case 'lookup':
-      return <VariableLine text={lineText(v, e)} />;
+      return <VariableLine v={v} at={at} text={lineText(v, e)} />;
     case 'command':
       return null;
   }
@@ -934,10 +929,30 @@ export function LogicBody({ v, e, now, set }: { v: View; e: Entry; now: Conditio
 
 /** (328) A line naming a program variable, or (496) a list, shown read-only in Blocks: its text as the Text
  * mode writes it; it is edited there. */
-export function VariableLine({ text }: { text: string }) {
+export function VariableLine({ v, text, at, locked = null }: { v: View; text: string; at?: LineAt; locked?: string | null }) {
+  // 512: its words' hovers, as Text's, read while the pointer is on the line alone (each read
+  // hands the engine the whole game). `locked`: the line's "Locked: ...".
+  const [over, setOver] = useState(false);
+  const marks = useMemo((): LineHover[] => {
+    try {
+      return over && at ? programLineHovers(at.program, at.line) : [];
+    } catch {
+      return [];
+    }
+  }, [over, over ? v : null, text, at?.program, at?.line]);
+  const parts: ComponentChildren[] = [];
+  let done = 0;
+  for (const h of marks) {
+    if (h.from < done || h.to > text.length) continue;
+    parts.push(text.slice(done, h.from), <span {...hoverHelp(h, locked, !!v.earth_tech)} {...nowTip(at, `@${h.from}`)}>{text.slice(h.from, h.to)}</span>);
+    done = h.to;
+  }
+  parts.push(text.slice(done));
   return (
     <span class="line-logic line-variable" data-variable-line>
-      <code>{text}</code>
+      <code onMouseEnter={() => setOver(true)} onMouseLeave={() => setOver(false)}>
+        {parts}
+      </code>
       <span class="muted">{' '}<PanelLine id="programs.edit_in_text" /></span>
     </span>
   );
@@ -1110,9 +1125,19 @@ function MultiTarget({ v, e, targets, set }: { v: View; e: Extract<Entry, { op: 
   );
 }
 
+/** What a verb's amount takes. */
+function amountHelp(e: Extract<Entry, { op: 'act' }>, amount: VerbView['amount']): string {
+  if (amount === 'up_to') return panelText('programs.whole_from_1');
+  if (e.verb === 'pay_atlas') return panelText('programs.atlas_percent');
+  if (amount === 'percent') return panelText('programs.funnel_percent');
+  if (e.verb === 'run') return panelText('programs.run_count');
+  if (e.verb === 'fund') return e.resource ? panelText('programs.fund_a_day') : panelText('programs.fund_each_a_day');
+  return panelText('programs.whole_or_all');
+}
+
 /** The one editor of every verb: `<verb> <target> [tab] [amount]`, each slot a dropdown or a
  * number as the view's verb list says. */
-function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set: (e: Entry) => void }) {
+function ActEdit({ v, e, set, at }: { v: View; e: Extract<Entry, { op: 'act' }>; set: (e: Entry) => void; at?: LineAt }) {
   // 410: an inline load edits as the Load row, its picker on "code…" with a text box.
   const inline = e.verb === 'load_inline';
   // 493: kept as what the line named then, so the box never shows over another line taking the row.
@@ -1153,6 +1178,7 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
       {options && !spec?.multi && (
         <select
           aria-label="Target"
+          {...(e.verb === 'set_pads' || e.verb === 'set_mass_driver' ? nowTip(at, 'good') : {})}
           value={code ? CODE : e.target ?? ''}
           onChange={(ev) => {
             const value = ev.currentTarget.value;
@@ -1217,7 +1243,7 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
       {/* A verb not on offer: the rest of the line as its text says it. */}
       {rest && <span class="muted">{rest}</span>}
       {spec?.tab && (
-        <label>
+        <label {...nowTip(at, 'tab')}>
           {loadVerb(e.verb) ? 'into' : ''}
           <select aria-label="Program" value={String(e.tab ?? 0)} onChange={(ev) => set({ ...e, tab: ev.currentTarget.value === 'this' ? 'this' : Number(ev.currentTarget.value) })}>
             {v.programs.map((_, i) => (
@@ -1242,7 +1268,7 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
         </select>
       )}
       {spec && spec.amount !== 'none' && spec.amount !== 'speed' && (
-        <label class="up-to">
+        <label class="up-to" {...nowTip(at, spec.amount === 'up_to' ? 'up_to' : spec.amount === 'percent' ? 'thing' : 'all', { tail: amountHelp(e, spec.amount) })}>
           {spec.amount === 'up_to' ? 'up to' : ''}
           {/* A draft survives the daily redraws (NumberField); refused text reverts. */}
           <NumberField
@@ -1250,21 +1276,6 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
             size={4}
             aria-label="Amount"
             placeholder={e.verb === 'pay_atlas' ? '100' : e.verb === 'fund' ? 'max' : ''}
-            title={
-              spec.amount === 'up_to'
-                ? panelText('programs.whole_from_1')
-                : e.verb === 'pay_atlas'
-                  ? panelText('programs.atlas_percent')
-                  : spec.amount === 'percent'
-                  ? panelText('programs.funnel_percent')
-                  : e.verb === 'run'
-                    ? panelText('programs.run_count')
-                    : e.verb === 'fund'
-                      ? e.resource
-                        ? panelText('programs.fund_a_day')
-                        : panelText('programs.fund_each_a_day')
-                      : panelText('programs.whole_or_all')
-            }
             value={amountText}
             commit={(raw) => {
               const text = raw.toLowerCase().replace(/%$/, '');
@@ -1285,6 +1296,7 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
         // 466: `fund <project> up to N`, on a project that can be built again (one not open yet
         // isn't among the targets, but its line may hold a count).
         <UpTo
+          at={at}
           value={e.up_to}
           title={
             e.resource

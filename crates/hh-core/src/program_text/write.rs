@@ -115,7 +115,7 @@ pub(crate) fn reading_text(r: &Reading) -> String {
     }
 }
 
-fn clause_text(c: &Clause) -> String {
+pub(crate) fn clause_text(c: &Clause) -> String {
     if let Some(text) = c.yes_no_text(reading_text(&c.reading)) {
         return text;
     }

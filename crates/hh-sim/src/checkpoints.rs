@@ -20,6 +20,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
+use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
 use hh_core::modules::{events, ideology, projects};
@@ -35,6 +36,11 @@ use crate::{read, usage, Fail, BASELINE, MILESTONES};
 pub const FORMAT: &str = "hh-checkpoint/1";
 /// The seed and the named checkpoints.
 pub const SPEC: &str = "configs/sim/checkpoints.json";
+/// The seeds past the spec's own a rebuild tries when that one no longer fits (512; about one in
+/// four fits).
+const SEARCH: u64 = 30;
+/// The checkpoint the slow tests play the expert on from (`live::expert_past_act_1`).
+const EXPERT_FROM: &str = "qdeep_space_telescope";
 /// Where the web client reads them (served as `checkpoints/`).
 pub const DIR: &str = "web/public/checkpoints";
 
@@ -373,6 +379,43 @@ fn career(spec: &Spec, seed: u64, root: &Path) -> Result<Played, String> {
     Ok(Played { checkpoints: w.out, rank5: w.rank5, complete, end: g.tick, story })
 }
 
+/// Why a career's checkpoints won't do, if so: its arc never completed, a named one never came
+/// due, or (512) the expert played on from its 1.7 does no Act 2 quest, which the slow tests ask.
+fn misfit(spec: &Spec, p: &Played, root: &Path) -> Result<Option<String>, String> {
+    if !p.complete {
+        return Ok(Some(format!("the arc not complete by day {}", p.end)));
+    }
+    let due = |n: &&Named| !p.checkpoints.iter().any(|c| c.id == n.id);
+    let missing: Vec<&str> = spec.named.iter().filter(due).map(|n| n.id.as_str()).collect();
+    if !missing.is_empty() {
+        return Ok(Some(format!("named checkpoints never due {missing:?}")));
+    }
+    let Some(c) = p.checkpoints.iter().find(|c| c.id == EXPERT_FROM) else {
+        return Ok(Some(format!("no {EXPERT_FROM} checkpoint")));
+    };
+    let r = hh_core::Rules::new(&baseline(root)?)?;
+    // A fault in the play (an action refused, the copies parted) is an error, never a misfit: the
+    // search would move on to a seed that hides it.
+    let done = crate::live::expert_past_act_1(&r, &GameState::from_json(&c.state)?)?;
+    Ok(done.is_empty().then(|| format!("the expert, from {EXPERT_FROM}, does no Act 2 quest")))
+}
+
+/// (512) The first of the `n` seeds from `first` on that `fits`, with what it gives (none: no such
+/// seed). Read `threads` at a time; the first in seed order, whatever the thread count.
+fn first_fit<T: Send>(first: u64, n: u64, threads: usize, fits: impl Fn(u64) -> Option<T> + Sync) -> Option<(u64, T)> {
+    let step = threads.max(1) as u64;
+    (0..n).step_by(step as usize).find_map(|k| {
+        let batch = crate::pool::par_map(step.min(n - k) as usize, threads, |i| fits(first + k + i as u64));
+        batch.into_iter().enumerate().find_map(|(i, t)| Some((first + k + i as u64, t?)))
+    })
+}
+
+/// The spec's text with its seed `from` set to `to`, the rest as written.
+fn with_seed(text: &str, from: u64, to: u64) -> Option<String> {
+    let old = format!("\"seed\": {from},");
+    (text.matches(&old).count() == 1).then(|| text.replace(&old, &format!("\"seed\": {to},")))
+}
+
 /// `rel` under `root`, as a string.
 fn at(root: &Path, rel: &str) -> String {
     root.join(rel).to_string_lossy().into_owned()
@@ -465,6 +508,31 @@ pub fn rules_code() -> &'static str {
     env!("HH_RULES_CODE")
 }
 
+/// (512) What a checkpoint's game has done, for a reader of the index alone: its finished quests
+/// (their titles, `1.2 — Smelting`), main and side, an override's granted ones too, its achievements, and the
+/// waves beaten in each timeline (`{"timeline": 2, "waves": [1, 2]}`; one that beat none too).
+fn holds(g: &GameState) -> serde_json::Value {
+    let quests = |side: bool| -> Vec<String> {
+        let done = content().events.iter().filter(|e| (e.is_side() || e.is_chain()) && e.is_side() == side);
+        done.filter(|e| g.career.completed_quests.contains(&e.id)).map(|e| e.title.clone()).collect()
+    };
+    let earned = content().achievements.iter().filter(|a| g.career.achievements.contains(&a.id));
+    let earned: Vec<&str> = earned.map(|a| a.name.as_str()).collect();
+    let beaten = |fights: &[hh_core::state::WaveFight]| -> Vec<u32> {
+        fights.iter().filter(|f| f.won()).map(|f| f.wave).collect()
+    };
+    let past = g.saga.history.iter().map(|h| (h.number, beaten(&h.battles)));
+    let now = g.saga.timeline.iter().map(|t| (t.number, beaten(&t.battle.fights)));
+    let waves: Vec<serde_json::Value> =
+        past.chain(now).map(|(n, w)| serde_json::json!({ "timeline": n, "waves": w })).collect();
+    serde_json::json!({
+        "quests": quests(false),
+        "side_quests": quests(true),
+        "achievements": earned,
+        "waves_beaten": waves,
+    })
+}
+
 /// Why the checkpoints under `root` are stale, if they are: an index entry made on another
 /// rules revision, config, player spec, player code ([`player_code`]), content
 /// ([`content_code`]) or engine code ([`rules_code`]) than today's (none: current).
@@ -490,6 +558,10 @@ pub fn stale(root: &Path) -> Result<Option<String>, String> {
         if entry.is_none_or(|c| c["dev"].as_bool().unwrap_or(false) != n.dev || c["overrides"] != laid) {
             return Ok(Some(format!("{}: in {SPEC} but not in the index as written", n.id)));
         }
+    }
+    // 512: an index made before it said what each game holds.
+    if let Some(c) = index.iter().find(|c| !c["holds"].is_object()) {
+        return Ok(Some(format!("{}: the index doesn't say what it holds", c["id"])));
     }
     for c in &index {
         let (rev, h, p) = (c["rules_revision"].as_u64(), c["config_hash"].as_str(), c["player"].as_str());
@@ -529,7 +601,8 @@ pub fn current(root: &Path) -> Result<Option<String>, String> {
     Ok(why)
 }
 
-/// Rebuilds the checkpoints under `root` (`make` there); its report.
+/// Rebuilds the checkpoints under `root` (`make` there, so on another seed if the spec's no longer
+/// fits, 512); its report.
 pub fn rebuild(root: &Path) -> Result<String, Fail> {
     make(&["--root".to_string(), root.to_string_lossy().into_owned()])
 }
@@ -557,21 +630,24 @@ fn make(args: &[String]) -> Result<String, Fail> {
     if all && find.is_none() {
         return usage("checkpoints make: --all goes with --find");
     }
+    // A scratch run (`--seed`, `--dir`) leaves the spec alone.
+    let search = seed.is_none() && dir.is_none();
     let dir = dir.unwrap_or_else(|| at(&root, DIR));
     let spec: Spec = serde_json::from_str(&read(&at(&root, SPEC))?).map_err(|e| Fail::Usage(format!("{SPEC}: {e}")))?;
     let mut t = String::new();
     if let Some((first, last)) = find {
         // A seed search writes nothing: the seed found goes in the spec file by hand.
         let one = |seed: u64| -> Result<(bool, String), String> {
-            let Played { checkpoints: cps, rank5, complete, end, story } = career(&spec, seed, &root)?;
-            let ok = complete && spec.named.iter().all(|n| cps.iter().any(|c| c.id == n.id));
+            let p = career(&spec, seed, &root)?;
+            let why = misfit(&spec, &p, &root)?;
+            let Played { checkpoints: cps, rank5, complete, end, story } = &p;
             let line = format!(
-                "seed {seed}: first rank 5 {rank5:?}, arc complete {complete} (day {end}), {} checkpoints, {story}{}",
+                "seed {seed}: first rank 5 {rank5:?}, arc complete {complete} (day {end}), {} checkpoints, {story}: {}",
                 cps.len(),
-                if ok { ": fits" } else { "" }
+                why.as_ref().map_or("fits".to_string(), |w| format!("doesn't fit: {w}"))
             );
             eprintln!("{line}");
-            Ok((ok, line))
+            Ok((why.is_none(), line))
         };
         if all {
             // Every seed of the range, side by side (511): the lines go to stdout too, in seed order.
@@ -594,8 +670,30 @@ fn make(args: &[String]) -> Result<String, Fail> {
         }
         return Err(Fail::Check(format!("no seed in {first}..{last} fits")));
     }
-    let seed = seed.unwrap_or(spec.seed);
-    let Played { checkpoints: cps, rank5, complete, end, story } = career(&spec, seed, &root).map_err(Fail::Check)?;
+    // 512: on the spec's own seed, one that no longer fits gives way to the next that does.
+    let mut seed = seed.unwrap_or(spec.seed);
+    let mut played = career(&spec, seed, &root).map_err(Fail::Check)?;
+    let mut why = misfit(&spec, &played, &root).map_err(Fail::Check)?;
+    if let Some(old) = why.clone().filter(|_| search) {
+        // The first that fits, or that fails to play at all.
+        let fits = |s: u64| {
+            let p = career(&spec, s, &root).and_then(|p| Ok(misfit(&spec, &p, &root)?.is_none().then_some(p)));
+            p.map_err(|e| format!("seed {s}: {e}")).transpose()
+        };
+        if let Some((s, p)) = first_fit(seed + 1, SEARCH, threads, fits) {
+            let p = p.map_err(Fail::Check)?;
+            let text = read(&at(&root, SPEC))?;
+            let text = with_seed(&text, seed, s).ok_or_else(|| Fail::Usage(format!("{SPEC}: no one seed line")))?;
+            std::fs::write(at(&root, SPEC), text).map_err(|e| Fail::Usage(format!("{SPEC}: {e}")))?;
+            let line =
+                format!("checkpoints: seed {seed} no longer fits ({old}): {SPEC} set to seed {s}, the next that does");
+            // Past a test's captured output, so the full lane's log has it.
+            let _ = writeln!(std::io::stderr(), "{line}");
+            let _ = writeln!(t, "{line}");
+            (seed, played, why) = (s, p, None);
+        }
+    }
+    let Played { checkpoints: cps, rank5, complete, end, story } = played;
     let _ = writeln!(
         t,
         "seed {seed}, rules revision {RULES_REVISION}: first rank 5 {}, arc {} (career day {end})",
@@ -633,6 +731,7 @@ fn make(args: &[String]) -> Result<String, Fail> {
             m.remove("actions");
             m.remove("state");
             m.insert("rules_code".into(), rules_code().into());
+            m.insert("holds".into(), holds(&g));
         }
         index.push(entry);
     }
@@ -649,12 +748,12 @@ fn make(args: &[String]) -> Result<String, Fail> {
             }
         }
     }
-    let missing: Vec<&str> =
-        spec.named.iter().filter(|n| !cps.iter().any(|c| c.id == n.id)).map(|n| n.id.as_str()).collect();
-    if !missing.is_empty() || !complete {
-        let (first, last) = (spec.seed + 1, spec.seed + 30);
+    if let Some(why) = why {
+        let first = spec.seed + 1 + if search { SEARCH } else { 0 };
+        let tried = if search { format!("; nor does any of the next {SEARCH} seeds") } else { String::new() };
         return Err(Fail::Check(format!(
-            "{t}{story}\nthe career does not fit: named checkpoints never due {missing:?}, arc complete {complete}. Find a seed that fits: target/debug/hh-sim.exe checkpoints make --find {first}..{last}"
+            "{t}{story}\nthe career does not fit: {why}{tried}. Find a seed that fits: target/debug/hh-sim.exe checkpoints make --find {first}..{}",
+            first + 29
         )));
     }
     Ok(t)
@@ -1023,6 +1122,40 @@ mod tests {
         assert_eq!(code(r#"[{"id":"a","reward":"One."}]"#), code(r#"[{"id":"a","reward":"Two."}]"#));
         assert_ne!(code(r#"[{"id":"a","reward":{"n":1}}]"#), code(r#"[{"id":"a","reward":{"n":2}}]"#));
         assert_ne!(base, code(r#"[{"id":"a","cost":"500","visible_when":"never","description":"One."}]"#));
+    }
+
+    /// 512: the first seed that fits, in seed order and within the range, and the spec's seed
+    /// line alone rewritten.
+    #[test]
+    fn a_seed_that_no_longer_fits_gives_way_to_the_next() {
+        for threads in [1, 6] {
+            let on = |s: u64| [109, 111].contains(&s).then_some(s * 2);
+            assert_eq!(first_fit(101, 30, threads, on), Some((109, 218)));
+            assert_eq!(first_fit(101, 8, threads, on), None);
+            assert_eq!(first_fit(101, 9, threads, on), Some((109, 218)));
+        }
+        let text = include_str!("../../../configs/sim/checkpoints.json");
+        let seed = serde_json::from_str::<Spec>(text).unwrap().seed;
+        let moved = with_seed(text, seed, 7).unwrap();
+        assert_eq!(serde_json::from_str::<Spec>(&moved).unwrap().seed, 7);
+        assert_eq!(with_seed(&moved, 7, seed).unwrap(), text);
+        assert_eq!(with_seed(text, 7, 8), None);
+    }
+
+    /// 512: what the index says each game holds, by the quests' and achievements' names.
+    #[test]
+    fn the_index_says_what_a_game_holds() {
+        let mut g = Session::new(&crate::test_config(), 1, None).unwrap().state;
+        assert_eq!(holds(&g)["quests"], serde_json::json!([]));
+        assert_eq!(holds(&g)["waves_beaten"], serde_json::json!([]));
+        let side = content().events.iter().find(|e| e.is_side()).unwrap();
+        let a = &content().achievements[0];
+        g.career.completed_quests.extend(["qpower_boot_sequence".to_string(), side.id.clone()]);
+        g.career.achievements.insert(a.id.clone());
+        let h = holds(&g);
+        assert_eq!(h["quests"], serde_json::json!(["1.1 — First Light"]));
+        assert_eq!(h["side_quests"], serde_json::json!([side.title]));
+        assert_eq!(h["achievements"], serde_json::json!([a.name]));
     }
 
     /// The committed spec reads, and each named checkpoint's overrides apply to a game.

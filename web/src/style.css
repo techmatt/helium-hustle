@@ -896,6 +896,10 @@ ul.plain {
   width: max-content;
   padding-right: 80px;
 }
+/* 512: clear marks over the hovered line's words, whose cards the pointer opens (textHovers.tsx). */
+.te-mark {
+  position: absolute;
+}
 /* 461: the gray completion after the caret, which Tab takes; never in the text. */
 .te-ghost {
   color: var(--muted);
@@ -6360,7 +6364,8 @@ button.big.popup-pause {
 .hc-foot { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
 /* 344: a command's card (its line's status, then its flows as the Commands card draws them)
    and a saved program's preview. */
-.hc-note { color: var(--muted); margin-bottom: 4px; }
+/* 512: a program word's sentences, one a line. */
+.hc-note { color: var(--muted); margin-bottom: 4px; white-space: pre-line; }
 .hc-desc { margin-bottom: 4px; }
 /* 401: a program row's card for the building, research item or project it names: that
    panel's own card, read-only, at the panel's width, then its Locked line. */

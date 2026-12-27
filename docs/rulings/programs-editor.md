@@ -93,6 +93,12 @@ off in 426). Variables and the right column (Variables, Library, All instruction
   (360: the value in its hover); Build's "have N" stays. An `up to` line with its target held
   (the `until done` test) is tinted light green, in a block or not (Matt, Dec 17; 388).
   Spec: [docs/ui/programs.md](../ui/programs.md).
+- **Hovers across the program text (Matt, Dec 26; 512):** in Text, every name, reading, condition,
+  variable, target and good says what it is, or what it comes to now, each on its own words; Blocks says the
+  same from the same code. Plain keywords have none. Nothing the game hasn't shown is given away: a
+  reading with no value says why, with no number. The values are the engine's.
+  *Default (512, open):* `sell cloud compute` is one name, so it keeps the command's card, with the stock of
+  what it sells as its status line. Spec: [docs/ui/programs-hovers.md](../ui/programs-hovers.md).
 - **Program tabs at a glance (Matt, 2026-11-26):** the right column's tab lights, in
   [programs-panels.md](programs-panels.md) (moved in 402).
 - **The program panel and Commands (Matt, Dec 12; 348).** The right column's panel: −/+ sit

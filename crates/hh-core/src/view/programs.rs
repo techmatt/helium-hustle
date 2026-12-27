@@ -477,8 +477,46 @@ pub fn reading_section(reading: &Reading) -> &'static str {
     }
 }
 
+/// A reading's label, as the lists, Blocks and the hovers name it; one of a variable's thing by
+/// the variable's name ("GOOD demand").
+pub(crate) fn reading_label(reading: &Reading) -> String {
+    let c = content();
+    let thing = programs::variables::thing_name;
+    let building = |id: &str| c.building(id).map_or(id.to_string(), |x| x.name.clone());
+    let research = |id: &str| c.research_item(id).map_or(id.to_string(), |x| x.name.clone());
+    let track = |id: &str| c.earth_tech_track(id).map_or(id.to_string(), |x| x.name.clone());
+    match reading {
+        Reading::Amount { resource } | Reading::Percent { resource } => thing(resource),
+        Reading::FreeProcessors => "Free processors".to_string(),
+        Reading::FreeLand => "Free land".to_string(),
+        Reading::IdlePads => "Idle pads".to_string(),
+        Reading::ReturningPads => "Returning pads".to_string(),
+        Reading::PerDay { resource } => format!("{} per day", thing(resource)),
+        Reading::Owned { building: b } => format!("{} owned", building(b)),
+        Reading::RunDay => "Run day".to_string(),
+        Reading::RunNumber => "Run number".to_string(),
+        Reading::Timeline => "Timeline".to_string(),
+        Reading::Year => "Year".to_string(),
+        Reading::YearsToArrival => "Years to the arrival".to_string(),
+        Reading::AlertLevel => "Alert level".to_string(),
+        Reading::IdeologyRank { axis } => format!("{} rank", thing(axis)),
+        Reading::TechLevel { track: t } => format!("{} Tech level", track(t)),
+        Reading::Demand { good } => format!("{} demand", thing(good)),
+        Reading::Speculators { good } => format!("{} speculators", thing(good)),
+        Reading::Countdown { adversary } if adversary == adversaries::ATLAS => "ATLAS countdown".to_string(),
+        Reading::Countdown { adversary } => format!("{} countdown", capitalize(adversary)),
+        Reading::AtlasAsk => "ATLAS ask".to_string(),
+        Reading::AtlasNext { action } => format!("ATLAS next {}", capitalize(&action.replace('_', " "))),
+        Reading::WaveTarget { good } => format!("Wave target {}", thing(good)),
+        Reading::Researched { research: x } => format!("{} researched", research(x)),
+        Reading::Complete { project } => format!("{} complete", thing(project)),
+        Reading::Completed { project } => format!("{} completed", thing(project)),
+        Reading::Variable { name } => name.clone(),
+    }
+}
+
 /// (493) Why a reading has no value now: the research that shows it isn't done this run.
-fn unread(g: &GameState, reading: &Reading) -> Option<String> {
+pub(crate) fn unread(g: &GameState, reading: &Reading) -> Option<String> {
     let (what, shows) = match reading {
         Reading::Demand { .. } => ("demand", ResearchEffect::RevealDemand),
         _ if research::reveals_forecast(g) => return None,
@@ -596,11 +634,13 @@ pub(super) fn readings(r: &Rules, g: &GameState, resources: &[ResourceView], ski
     let shown = || resources.iter().filter(|x| x.known);
     let hidden: std::collections::BTreeSet<&str> = resources.iter().filter(|x| !x.visible).map(|x| x.id).collect();
     // `item`: a per-thing gauge's thing, named in its group's dropdown.
-    let mut add_as = |reading: Reading, label: String, item: Option<&str>| {
+    let mut add_as = |reading: Reading, item: Option<&str>| {
         let value = Shown::new(skip, "value", || programs::reading(r, g, &reading));
         let group = item.and(reading_group(&reading));
-        let (label, item) =
-            (Shown::new(skip, "label", || label), Shown::new(skip, "item", || item.map(str::to_string)));
+        let (label, item) = (
+            Shown::new(skip, "label", || reading_label(&reading)),
+            Shown::new(skip, "item", || item.map(str::to_string)),
+        );
         let unavailable = match &reading {
             Reading::Percent { resource } | Reading::Amount { resource } | Reading::PerDay { resource } => {
                 hidden.contains(resource.as_str())
@@ -623,88 +663,83 @@ pub(super) fn readings(r: &Rules, g: &GameState, resources: &[ResourceView], ski
     // Land, boredom and processors read on their own lines below.
     let own = |id: &str| id == economy::LAND || id == economy::BOREDOM || id == economy::PROCESSORS;
     for res in shown().filter(|x| x.cap.is_some() && !own(x.id)) {
-        add_as(Reading::Percent { resource: res.id.to_string() }, res.name.to_string(), None);
+        add_as(Reading::Percent { resource: res.id.to_string() }, None);
     }
     // Boredom as a percent of its cap; in Act 1, which has none (288), as an amount.
     for res in shown().filter(|x| x.id == economy::BOREDOM) {
         let resource = res.id.to_string();
         let reading = if res.cap.is_some() { Reading::Percent { resource } } else { Reading::Amount { resource } };
-        add_as(reading, res.name.to_string(), None);
+        add_as(reading, None);
     }
     for res in shown().filter(|x| x.cap.is_none() && !own(x.id)) {
-        add_as(Reading::Amount { resource: res.id.to_string() }, res.name.to_string(), None);
+        add_as(Reading::Amount { resource: res.id.to_string() }, None);
     }
-    add_as(Reading::FreeProcessors, "Free processors".to_string(), None);
-    add_as(Reading::FreeLand, "Free land".to_string(), None);
+    add_as(Reading::FreeProcessors, None);
+    add_as(Reading::FreeLand, None);
     if !g.run.pads.is_empty() {
-        add_as(Reading::IdlePads, "Idle pads".to_string(), None);
-        add_as(Reading::ReturningPads, "Returning pads".to_string(), None);
+        add_as(Reading::IdlePads, None);
+        add_as(Reading::ReturningPads, None);
     }
     // Conditional Logic's readings (295, 452): only what the player has met.
     if programs::if_unlocked(g) {
-        add_as(Reading::RunDay, "Run day".to_string(), None);
+        add_as(Reading::RunDay, None);
         for res in shown().filter(|x| x.id != economy::LAND && x.id != economy::PROCESSORS) {
             let reading = Reading::PerDay { resource: res.id.to_string() };
-            add_as(reading, format!("{} per day", res.name), Some(res.name));
+            add_as(reading, Some(res.name));
         }
         let met = |b: &&crate::content::Building| g.owned(&b.id) > 0 || g.career.owned_buildings.contains(&b.id);
         for b in crate::content::content().buildings.iter().filter(met) {
-            add_as(Reading::Owned { building: b.id.clone() }, format!("{} owned", b.name), Some(&b.name));
+            add_as(Reading::Owned { building: b.id.clone() }, Some(&b.name));
         }
         // 431 (Matt): an ideology rank and a Tech level open with their panels.
         if g.run.enabled_panels.contains(crate::modules::ideology::PANEL) {
             for a in crate::content::AXES {
                 let name = capitalize(a);
-                add_as(Reading::IdeologyRank { axis: a.to_string() }, format!("{name} rank"), Some(&name));
+                add_as(Reading::IdeologyRank { axis: a.to_string() }, Some(&name));
             }
         }
         if g.run.enabled_panels.contains(crate::modules::earth_tech::PANEL) {
             // Only the tracks the Earth Tech screen shows.
             let tracks = &crate::content::content().earth_tech_tracks;
             for t in tracks.iter().filter(|t| crate::modules::earth_tech::track_shown(r, g, t)) {
-                add_as(Reading::TechLevel { track: t.id.clone() }, format!("{} Tech level", t.name), Some(&t.name));
+                add_as(Reading::TechLevel { track: t.id.clone() }, Some(&t.name));
             }
         }
         if g.saga.timeline.is_some() {
-            add_as(Reading::Year, "Year".to_string(), None);
-            add_as(Reading::YearsToArrival, "Years to the arrival".to_string(), None);
-            add_as(Reading::AlertLevel, "Alert level".to_string(), None);
+            add_as(Reading::Year, None);
+            add_as(Reading::YearsToArrival, None);
+            add_as(Reading::AlertLevel, None);
         }
         if research::reveals_demand(g) {
             for res in shown().filter(|x| r.p.shipments.base_values.contains_key(x.id)) {
                 let reading = Reading::Demand { good: res.id.to_string() };
-                add_as(reading, format!("{} demand", res.name), Some(res.name));
+                add_as(reading, Some(res.name));
             }
         }
         // 483: once a wave has landed this run, as the Launch Pads panel shows the crowds.
         if crate::modules::speculators::landed(g) {
             for res in shown().filter(|x| r.p.shipments.base_values.contains_key(x.id)) {
                 let reading = Reading::Speculators { good: res.id.to_string() };
-                add_as(reading, format!("{} speculators", res.name), Some(res.name));
+                add_as(reading, Some(res.name));
             }
         }
         // The countdown and the forecast as their card shows them.
         if super::adversaries::speculators_met(g) {
-            add_as(
-                Reading::Countdown { adversary: "speculators".to_string() },
-                "Speculators countdown".to_string(),
-                None,
-            );
+            add_as(Reading::Countdown { adversary: "speculators".to_string() }, None);
             if research::reveals_forecast(g) {
                 for res in shown().filter(|x| r.p.shipments.base_values.contains_key(x.id)) {
                     let reading = Reading::WaveTarget { good: res.id.to_string() };
-                    add_as(reading, format!("Wave target {}", res.name), Some(res.name));
+                    add_as(reading, Some(res.name));
                 }
             }
         }
         // 306: ATLAS's, once he is met.
         if crate::modules::atlas::met(g) {
-            add_as(Reading::Countdown { adversary: "atlas".to_string() }, "ATLAS countdown".to_string(), None);
-            add_as(Reading::AtlasAsk, "ATLAS ask".to_string(), None);
+            add_as(Reading::Countdown { adversary: "atlas".to_string() }, None);
+            add_as(Reading::AtlasAsk, None);
             if research::reveals_forecast(g) {
                 for a in crate::modules::atlas::ACTIONS {
-                    let words = capitalize(&a.replace('_', " "));
-                    add_as(Reading::AtlasNext { action: a.to_string() }, format!("ATLAS next {words}"), None);
+                    add_as(Reading::AtlasNext { action: a.to_string() }, None);
                 }
             }
         }
@@ -718,23 +753,23 @@ pub(super) fn readings(r: &Rules, g: &GameState, resources: &[ResourceView], ski
         };
         for x in content().research.iter().filter(met) {
             let reading = Reading::Researched { research: x.id.clone() };
-            add_as(reading, format!("{} researched", x.name), Some(&x.name));
+            add_as(reading, Some(&x.name));
         }
         let met = |p: &&crate::content::Project| projects::completed(g, &p.id) || career::project_known(r, g, p);
         for p in content().projects.iter().filter(met) {
             let reading = Reading::Complete { project: p.id.clone() };
-            add_as(reading, format!("{} complete", p.name), Some(&p.name));
+            add_as(reading, Some(&p.name));
         }
         for p in content().projects.iter().filter(|p| p.repeat.is_some()).filter(met) {
             let reading = Reading::Completed { project: p.id.clone() };
-            add_as(reading, format!("{} completed", p.name), Some(&p.name));
+            add_as(reading, Some(&p.name));
         }
     }
     // Metaprogramming's readings (293, 452).
     if programs::meta_open(g) {
-        add_as(Reading::RunNumber, "Run number".to_string(), None);
+        add_as(Reading::RunNumber, None);
         if g.saga.timeline.is_some() {
-            add_as(Reading::Timeline, "Timeline".to_string(), None);
+            add_as(Reading::Timeline, None);
         }
     }
     // 328, 487: each variable, then what is read of the thing it holds, where that reading is on
@@ -743,30 +778,30 @@ pub(super) fn readings(r: &Rules, g: &GameState, resources: &[ResourceView], ski
     let ranks = g.run.enabled_panels.contains(crate::modules::ideology::PANEL);
     for (name, value) in g.career.variables.iter().filter(|_| programs::meta_open(g)) {
         let n = || name.clone();
-        let mut of = vec![(Reading::Variable { name: n() }, String::new())];
+        let mut of = vec![Reading::Variable { name: n() }];
         match value.kind() {
             VarType::Number => {}
             VarType::Ideology => {
-                of.extend(ranks.then(|| (Reading::IdeologyRank { axis: n() }, " rank".to_string())));
+                of.extend(ranks.then(|| Reading::IdeologyRank { axis: n() }));
             }
             VarType::Resource => {
-                of.push((Reading::PerDay { resource: n() }, " per day".to_string()));
-                of.extend(demand.then(|| (Reading::Demand { good: n() }, " demand".to_string())));
+                of.push(Reading::PerDay { resource: n() });
+                of.extend(demand.then(|| Reading::Demand { good: n() }));
                 if crate::modules::speculators::landed(g) {
-                    of.push((Reading::Speculators { good: n() }, " speculators".to_string()));
+                    of.push(Reading::Speculators { good: n() });
                 }
             }
             VarType::Project => {
-                of.push((Reading::Complete { project: n() }, " complete".to_string()));
-                of.push((Reading::Completed { project: n() }, " completed".to_string()));
+                of.push(Reading::Complete { project: n() });
+                of.push(Reading::Completed { project: n() });
             }
         }
-        for (reading, words) in of {
-            add_as(reading, format!("{name}{words}"), None);
+        for reading in of {
+            add_as(reading, None);
         }
         if value.kind() == VarType::Resource && super::adversaries::speculators_met(g) && research::reveals_forecast(g)
         {
-            add_as(Reading::WaveTarget { good: n() }, format!("Wave target {name}"), None);
+            add_as(Reading::WaveTarget { good: n() }, None);
         }
     }
     // 431: each title's readings together, the titles in their order (a stable sort: within

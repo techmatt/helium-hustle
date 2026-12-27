@@ -6,14 +6,12 @@
 import type { ComponentChildren } from 'preact';
 import type { CodeToken } from '../engine';
 
-/** `line` as spans by `tokens` (in order, not overlapping); the gaps plain. `extra`: added
- * attributes for the tokens at these indexes (401: the text editor's name token's card; 424:
- * each track a `focus` line names). */
-export function codeSpans(line: string, tokens: CodeToken[] | undefined, extra?: { at: number[]; attrs: Record<string, string> } | null): ComponentChildren {
+/** `line` as spans by `tokens` (in order, not overlapping); the gaps plain. */
+export function codeSpans(line: string, tokens: CodeToken[] | undefined): ComponentChildren {
   if (!tokens || tokens.length === 0) return line;
   const out: ComponentChildren[] = [];
   let at = 0;
-  for (const [i, t] of tokens.entries()) {
+  for (const t of tokens) {
     if (t.from < at || t.to > line.length) continue;
     if (t.from > at) out.push(line.slice(at, t.from));
     out.push(
@@ -21,7 +19,6 @@ export function codeSpans(line: string, tokens: CodeToken[] | undefined, extra?:
         class={`syn-${t.kind}`}
         data-res={t.resource}
         style={t.resource ? { color: `var(--res-${t.resource}, var(--syn-thing))` } : undefined}
-        {...(extra?.at.includes(i) ? extra.attrs : {})}
       >
         {line.slice(t.from, t.to)}
       </span>,

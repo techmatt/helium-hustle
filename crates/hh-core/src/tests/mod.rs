@@ -62,6 +62,7 @@ mod made_and_bought;
 mod metaprogramming;
 mod milestones;
 mod program_fuzz;
+mod program_hovers;
 mod programming;
 mod projects;
 mod readings;
