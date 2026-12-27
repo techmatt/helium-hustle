@@ -4,14 +4,19 @@
 use super::*;
 use crate::state::VarValue;
 
+/// (524) Why a `var` line below another instruction can't stand there.
+const VAR_TOP: &str = "var lines go at the top of a program, above every other instruction: move it up";
+
 /// (463) Why a `break` with no `while` or `until done` around it can't stand there.
 const NO_LOOP: &str = "a break needs a while or until done around it (breakpoint pauses the game)";
 
 /// What the lines above leave open for the next one (311: blocks nest): along the open
-/// chain, the kind of the last line at each depth.
+/// chain, the kind of the last line at each depth; and (524) whether a `var` line may still follow.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Block {
     chain: Vec<Kind>,
+    /// (524) A line other than a note or a `var` line stands above.
+    past_top: bool,
 }
 
 /// A line's kind, as a block sees it.
@@ -49,7 +54,13 @@ impl Block {
         let mut chain = self.chain.clone();
         chain.truncate((e.depth as usize).min(self.deepest()));
         chain.push(kind);
-        Block { chain }
+        // 524: a `var` line that doesn't read is one still being typed: those below it stay good.
+        let at_top = match &e.op {
+            Op::Note { .. } | Op::Var { .. } => true,
+            Op::Unparsed { text } => crate::program_text::var_text(text).is_some(),
+            _ => false,
+        };
+        Block { chain, past_top: self.past_top || !at_top }
     }
 
     /// Why an `else` can't stand at `depth`, if it can't: it follows an `if` or `else if`
@@ -83,9 +94,10 @@ impl Block {
     }
 
     /// Why line `e` can't stand in this block, if it is a line that needs one around or before
-    /// it (a chain line its `if`, 463 a `break` its loop) and can't.
+    /// it (a chain line its `if`, 463 a `break` its loop) or (524) a `var` line, and can't.
     fn place_error(&self, e: &Entry) -> Option<&'static str> {
         match e.op {
+            Op::Var { .. } if self.past_top => Some(VAR_TOP),
             Op::Break {} if !self.in_loop(e.depth as usize) => Some(NO_LOOP),
             Op::Else {} => self.else_error(e.depth as usize),
             Op::ElseIf { .. } => self.else_if_error(e.depth as usize),
@@ -96,8 +108,8 @@ impl Block {
 
 /// (431) Lines that lost their block when a line above them stopped reading (a saved `if`
 /// or `while` this build can't read, kept as text: `state::stored`): each line
-/// indented deeper than its place now allows, an `else` or `else if` with no `if` left, and (463)
-/// a `break` with no loop left, becomes an unparsed line holding its words, the lost indent
+/// indented deeper than its place now allows, an `else` or `else if` with no `if` left, (463)
+/// a `break` with no loop left, and (524) a `var` line below another instruction, becomes an unparsed line holding its words, the lost indent
 /// kept in them, as Text mode writes a line under an `if` it can't read. So a lost condition's body never runs unconditionally, and
 /// the program still passes [`check_entries`]. A program whose lines all sit in their blocks
 /// is left as it is.
@@ -116,9 +128,14 @@ pub fn settle(entries: &mut [Entry]) {
 }
 
 /// (463) Whether a line of `entries` stands no deeper than it may, but where its kind can't: a
-/// `break` with no loop around it, an `else` with no `if`.
+/// `break` with no loop around it, an `else` with no `if`, (524) a `var` line below another instruction.
 pub fn misplaced(entries: &[Entry]) -> bool {
     entries.iter().zip(blocks(entries)).any(|(e, b)| e.depth as usize <= b.deepest() && b.place_error(e).is_some())
+}
+
+/// (524) Whether a `var` line of `entries` stands below another instruction.
+pub(super) fn var_below(entries: &[Entry]) -> bool {
+    entries.iter().zip(blocks(entries)).any(|(e, b)| matches!(e.op, Op::Var { .. }) && b.place_error(e).is_some())
 }
 
 /// (464) Whether everything a line names by id is in the content (its inline lines read), and
@@ -127,8 +144,8 @@ pub fn misplaced(entries: &[Entry]) -> bool {
 pub fn names_exist(op: &Op) -> bool {
     use crate::modules::earth_tech::{focus_target, focus_tracks};
     let c = content();
-    // 487: a variable's name may stand for any of them; `check_line` says whether it is in the
-    // table, with the right type.
+    // 487: a variable's name may stand for any of them; `check_line` says whether a program declares
+    // it, with the right type.
     let var = |id: &str| variables::is_name(id);
     let resource = |id: &str| c.resource(id).is_some() || var(id);
     let reads = |reading: &Reading| match reading {
@@ -159,6 +176,10 @@ pub fn names_exist(op: &Op) -> bool {
         | Reading::Variable { .. } => true,
     };
     let thing = |id: &str| variables::kind_of(id).is_some();
+    let held = |v: &VarValue| match v {
+        VarValue::Number(_) => true,
+        VarValue::Named(n) => thing(n.id()),
+    };
     match op {
         Op::Command { command, target: Some(t), .. } if var(t) => {
             command == FUND || c.command_group(command).is_some() || c.command(command).is_some_and(|x| x.pads())
@@ -173,10 +194,8 @@ pub fn names_exist(op: &Op) -> bool {
         Op::Set { value: SetValue::Reading(reading), .. } => reads(reading),
         Op::Set { value: SetValue::Name(id), .. } => thing(id),
         Op::Lookup { key: ListKey::Reading(reading), .. } => reads(reading),
-        Op::List { entries, .. } => entries.iter().all(|v| match v {
-            VarValue::Number(_) => true,
-            VarValue::Named(n) => thing(n.id()),
-        }),
+        Op::List { entries, .. } => entries.iter().all(held),
+        Op::Var { value, .. } => held(value),
         Op::Act { verb, target: Some(t), resource: one, .. } => match verb {
             Verb::SetMassDriver if t == NO_CARGO => true,
             Verb::SetPads | Verb::SetMassDriver => resource(t),
@@ -306,15 +325,14 @@ fn not_traded(good: &str) -> String {
 
 /// Whether one line may stand where it is (`block`: the one the line above
 /// leaves open), on its form: `Err` says why not, in the player's words. What its program's lists
-/// say of it (496) is [`lists::Lists::error`]'s.
+/// (496) and (524) other `var` lines say of it is [`lists::Lists::error`]'s.
 pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<(), String> {
     let c = content();
-    // 328: every variable the line names is in the table.
+    // 328, 524: a program declares every variable the line names.
     if let Some(v) = e.variables().into_iter().find(|v| !variables::known(g, v)) {
-        // 329: the panel shows only once variables open or one exists: until then the error
-        // doesn't send the player to it.
-        return Err(if meta_open(g) || !g.career.variables.is_empty() {
-            format!("no variable {v} (add it in the Variables panel)")
+        // 329: before variables open, the error says when they do.
+        return Err(if meta_open(g) || !g.run.declared.is_empty() {
+            format!("no variable {v}: add var {v} = <value> at the top of this program")
         } else {
             format!("no variable {v} (variables open with Metaprogramming)")
         });
@@ -458,6 +476,13 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
             }
         }
         Op::List { name, entries } => lists::check_list(r, name, entries)?,
+        Op::Var { name, value } => {
+            if let Some(why) = block.place_error(e) {
+                return Err(why.to_string());
+            }
+            variables::name_ok(r, name)?;
+            variables::value_ok(value)?;
+        }
         Op::Note { text } | Op::Unparsed { text } => {
             if text.contains('\n') {
                 return Err("a line's text is one line".to_string());
@@ -597,13 +622,13 @@ fn logic_locked(r: &Rules) -> String {
 
 /// (452) The line is Metaprogramming's: one that loads a program or a talent setup, assigns
 /// processors, sets the game's speed, retires, or steers Earth Tech (`focus`, `pick`, `send
-/// science`); one naming a variable, so every `X = value` line; (496) a list; and a condition reading the
+/// science`); one naming a variable, so every `X = value` line; (524) a `var` line; (496) a list; and a condition reading the
 /// run or timeline number, or taking `%`.
 fn needs_meta(e: &Entry) -> bool {
     !e.variables().is_empty()
         || match &e.op {
             Op::Act { verb, .. } => verb.meta(),
-            Op::List { .. } | Op::Assign { .. } => true,
+            Op::List { .. } | Op::Assign { .. } | Op::Var { .. } => true,
             Op::If { when } | Op::ElseIf { when } | Op::While { when } => {
                 when.clauses().any(|cl| cl.reading.meta() || cl.modulo.is_some())
             }

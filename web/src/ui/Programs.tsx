@@ -8,7 +8,7 @@
 // (Library.tsx, 344) and All instructions; the main area holds only the program.
 
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { engine } from '../engine';
+import { engine, type Entry } from '../engine';
 import { storageGet, storageSet } from '../save';
 import { PROGRAMS_MODE_KEY as MODE_KEY } from '../storageKeys';
 import { runKey } from '../freshKeys';
@@ -18,7 +18,7 @@ import { navShown } from './common';
 import { HandsOffMarker } from './Story';
 import { InstructionPanel } from './Instructions';
 import { Library } from './Library';
-import { indentRow, insertedAt, insertLine, withGaps } from './programEdit';
+import { indentRow, insertedAt, insertLine, linesKey, movedLine, withGaps } from './programEdit';
 import { editProgram } from './programStore';
 import { ProgramLines } from './ProgramLines';
 import { ProgramTabs } from './ProgramTabs';
@@ -76,7 +76,7 @@ function ProgramsView({ s, program, setProgram }: { s: Store; program: number; s
   const at = Math.min(program, Math.max(0, n - 1));
   const panel = (
     <>
-      <VariablesPanel v={s.view} />
+      <VariablesPanel v={s.view} program={at} />
       {n > 0 && <Library key={`${at}:${runKey(s.view)}`} v={s.view} program={at} />}
     </>
   );
@@ -87,12 +87,19 @@ function ProgramsView({ s, program, setProgram }: { s: Store; program: number; s
   );
 }
 
+/** Each line as a key, blank lines above it aside. */
+function rowKeys(entries: Entry[]): string[] {
+  return entries.map((e) => linesKey([e]));
+}
+
 function BlockEditor({ s, program, setProgram, bar, panel }: { s: Store; program: number; setProgram: (i: number) => void; bar: preact.ComponentChildren; panel?: preact.ComponentChildren }) {
   const v = s.view;
   const n = v.programs.length;
   const p = n > 0 ? v.programs[Math.min(program, n - 1)] : null;
   // The row the instruction panel adds below: the last until one is clicked.
-  const [picked, setPicked] = useState<{ program: number; row: number } | null>(null);
+  // 524: `of`, the lines it was clicked in: the Variables panel's edits move the row with its line.
+  const [picked, setRow] = useState<{ program: number; row: number; of: string[] } | null>(null);
+  const setPicked = (to: { program: number; row: number }) => setRow({ ...to, of: rowKeys(store.view.programs[to.program]?.entries ?? []) });
   // 390: Tab indents the selected row (a block line with its body) and Shift+Tab un-indents
   // it, as its ⇥ and ⇤ buttons do (a move they refuse does nothing); the selection follows
   // the line. Only with focus on the page or the lines (a clicked row leaves it there): a
@@ -148,7 +155,7 @@ function BlockEditor({ s, program, setProgram, bar, panel }: { s: Store; program
   }
   const at = Math.min(program, n - 1);
   const entries = p.entries;
-  const selected = picked && picked.program === at ? Math.min(picked.row, entries.length - 1) : entries.length - 1;
+  const selected = picked && picked.program === at ? Math.min(movedLine(picked.of, rowKeys(entries), picked.row), entries.length - 1) : entries.length - 1;
   // The program as text, one line per block (the engine's form), for the panel and inserts: 492,
   // without its blank lines, so a row is its text line.
   const text = engine.programText(entries.map((e) => ({ ...e, gap: 0 }))).replace(/\n$/, '');
@@ -156,7 +163,7 @@ function BlockEditor({ s, program, setProgram, bar, panel }: { s: Store; program
     // 311: a block line goes in at the row's indent (blocks nest); the lines below stay
     // its siblings, so it takes none into its body.
     const { lines, last } = insertLine(text === '' ? [] : text.split('\n'), selected, line);
-    const parsed = parseProgramText(lines.join('\n'));
+    const parsed = parseProgramText(lines.join('\n'), at);
     // The new row: the inserted line's block (an `if`'s empty body line is dropped: the `if`).
     let row = parsed.lines[last]?.entry ?? null;
     for (let k = last; row === null && k >= 0; k--) row = parsed.lines[k]?.entry ?? null;
@@ -181,7 +188,7 @@ function BlockEditor({ s, program, setProgram, bar, panel }: { s: Store; program
         </div>
         <div class="te-side">
           {panel}
-          <InstructionPanel s={s} text={text} cursor={Math.max(0, selected)} insert={insert} />
+          <InstructionPanel s={s} text={text} cursor={Math.max(0, selected)} program={at} insert={insert} />
         </div>
       </div>
     </div>

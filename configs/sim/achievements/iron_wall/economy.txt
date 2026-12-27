@@ -8,13 +8,13 @@
 # rows take every 400 science first. From run day FUNNEL_DAY all science goes to Earth, to
 # Focus's track: research is lost at a retirement.
 # ICE: the Fabricators cost some and nothing here mines it, so it is bought.
-@var SPARE = 8
-@var RICH_TI = 500
-@var ENGINES = 2
-@var FUNNEL_DAY = 1000
-@var PG_WAIT = 900
-@var OPENED = 0
-@var OPEN_CREDITS = 3000
+var SPARE = 8
+var RICH_TI = 500
+var ENGINES = 2
+var FUNNEL_DAY = 1000
+var PG_WAIT = 900
+var OPENED = 0
+var OPEN_CREDITS = 3000
 
 while solar_panel owned < 3
   if titanium < 15

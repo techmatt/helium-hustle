@@ -1037,16 +1037,17 @@ mod tests {
         let (p, _) = parse_program("x", "@targets railgun, iron_wall\nretire\n").unwrap();
         assert_eq!(p.targets, ["railgun", "iron_wall"]);
         assert!(parse_program("x", "@targets Railgun\n").unwrap_err().contains("no achievement"));
-        // 328, 487: `@var` lines are the set's variables; `--vars` overrides them. An `X = value`
-        // line is a program's own.
-        let text = "@startup\n@var RESERVE = 3000\n@var GOOD: resource = titanium\nRESERVE = 9\nretire\n";
+        // 524: `var` lines declare the set's variables and aren't counted; `--vars` overrides them.
+        let text = "@startup\nvar RESERVE = 3000\nvar GOOD = titanium\nRESERVE = 9\nretire\n";
         let (p, _) = parse_program("y", text).unwrap();
         let number = |n| hh_core::state::VarValue::Number(Fx::from_int(n));
-        assert_eq!(p.variables[0], ("RESERVE".to_string(), number(3000)));
-        assert_eq!((p.variables.len(), p.lines), (2, 2));
+        let vars = prog::variables::var_lines(&p.entries);
+        assert_eq!(vars[0], (0, "RESERVE".to_string(), number(3000)));
+        assert_eq!((vars.len(), p.entries.len(), p.lines), (2, 4, 2));
+        assert!(parse_program("y", "retire\nvar RESERVE = 3000\n").unwrap_err().contains("below"));
         let mut set = Set { programs: vec![p] };
         set.override_vars(&[("RESERVE".into(), "5".into()), ("GOOD".into(), "he3".into())]).unwrap();
-        assert_eq!(set.programs[0].variables[0].1, number(5));
+        assert_eq!(prog::variables::var_lines(&set.programs[0].entries)[0].2, number(5));
         assert!(set.override_vars(&[("NOPE".into(), "1".into())]).is_err());
         assert!(set.override_vars(&[("GOOD".into(), "1".into())]).is_err());
     }
@@ -1096,9 +1097,11 @@ mod tests {
     }
 
     /// (397) Every achievement program set (`configs/sim/achievements/<entry>/`, examples no
-    /// routine read plays) still reads: its lines parse and one program is its startup.
+    /// routine read plays) still reads: its lines parse, one program is its startup and (524) the game
+    /// takes it, every variable declared.
     #[test]
     fn every_achievement_set_reads() {
+        let s = Session::new(&load_config(&format!("../../{BASELINE}")).unwrap(), 1, None).unwrap();
         let root = "../../configs/sim/achievements".to_string();
         let mut sets = 0;
         for d in std::fs::read_dir(&root).unwrap() {
@@ -1108,10 +1111,28 @@ mod tests {
                 assert!(set.length() > 0, "{}", d.display());
                 opens_in_turn(&set);
                 assert!(set.targets().next().is_some(), "{}: no @targets", d.display());
+                let taken = hand_over(&s.rules, &mut s.state.clone(), &set, false, &[]);
+                assert!(taken.is_ok(), "{}: {taken:?}", d.display());
                 sets += 1;
             }
         }
         assert!(sets > 10, "{sets} sets under {root}");
+    }
+
+    /// (524) A program the startup one loads over its own tab must declare the variables it reads.
+    #[test]
+    fn a_set_whose_loads_strand_a_variable_is_refused() {
+        let s = Session::new(&load_config(&format!("../../{BASELINE}")).unwrap(), 1, None).unwrap();
+        let taken = |tab: &str, economy: &str| {
+            let hyper = format!("@startup\nvar LAB = 0\nload \"economy\" into {tab}");
+            let programs = [("hyper", hyper.as_str()), ("economy", economy)];
+            let set = Set { programs: programs.map(|(n, t)| parse_program(n, t).unwrap().0).into() };
+            hand_over(&s.rules, &mut s.state.clone(), &set, false, &[]).map(|_| ())
+        };
+        let why = taken("this", "if LAB = 1\n  idle").unwrap_err();
+        assert_eq!(why, "if LAB = 1: doesn't read once hyper has loaded economy");
+        assert_eq!(taken("this", "var LAB = 0\nif LAB = 1\n  idle"), Ok(()));
+        assert_eq!(taken("B", "if LAB = 1\n  idle"), Ok(()));
     }
 
     /// The new start owns every programming unlock and the Cortex (its free point too); the

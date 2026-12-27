@@ -6,8 +6,8 @@
 // (closing, Esc, a nav tile, another program's tab, the page closing), so a half-typed
 // line never runs. (391) Paused, it applies itself once typing stops (`AUTO_APPLY_MS`; the
 // button reads "Applied"); running, also on any game-speed change the player makes (a speed
-// button or key, pause or resume; `onPlayerSpeed`), never on a program's `set speed`. (487) A
-// variable a red line named, once added in the Variables panel, makes it read (`rereadPrograms`).
+// button or key,pause or resume; `onPlayerSpeed`), never on a program's `set speed`. (524) The
+// draft's own `var` lines count as it is read, and it is read again when the variables change.
 // (387) The text is drawn in colors by kind: a colored copy under the clear text area.
 // (461) At the end of a line the copy also shows the engine's completion of the word being typed
 // (`program_complete`) in gray: Tab types it, Esc hides it; it is never in the text.
@@ -22,8 +22,7 @@ import { slotLetter } from '../format';
 import { act, breakLine, gameEpoch, held as clockHeld, keepBreakNotice, onPlayerSpeed, parseProgramText, programComplete, setNotice, store, type Store } from '../store';
 import { DOT_TITLE, GutterMark, entryStatus, flaggedStatus, freeTitle, newLineStatus, noteStatus, type LineStatus } from './Gutter';
 import { InstructionPanel } from './Instructions';
-import { backspaceKey, blockHalfTyped, blockWord, enterKey, numberHalfTyped, indentText, insertedAt, insertLine, linesKey, linesPutIn, matchOrigins, MOST_PAIRS, originsOf, reread, withColons } from './programEdit';
-import { editProgram } from './programStore';
+import { backspaceKey, blockHalfTyped, blockWord, enterKey, numberHalfTyped, indentText, insertedAt, insertLine, isVarLine, linesKey, linesPutIn, matchOrigins, MOST_PAIRS, movedLine, originsOf, withColons } from './programEdit';
 import { ProgramTabs } from './ProgramTabs';
 import { commandHelp, tip } from './helpText';
 import { useTextHovers } from './textHovers';
@@ -49,12 +48,22 @@ const unsaved = new Map<number, { text: string; epoch: number }>();
  * (new and a row's, 402: and Ctrl+S) save the lines on screen, so an edited draft is applied first (`flush`:
  * null, or why it would not apply); its Load overwrites the tab without a block (395), a
  * draft included, so the editor then shows the loaded lines (`follow`). */
-const drafts = new Map<number, { flush: () => string | null; follow: () => void; lines: () => number | null; reread: () => void }>();
+const drafts = new Map<number, { flush: () => string | null; follow: () => void; lines: () => number | null }>();
 
 /** Applies program `program`'s edited Text draft, if one is open: null when there is none
  * or it applied, else why not. */
 export function flushDraft(program: number): string | null {
   return drafts.get(program)?.flush() ?? null;
+}
+
+/** (524) Applies every edited Text draft that is open, before the Variables panel edits the
+ * programs' lines: null, or why one would not apply. */
+export function flushDrafts(): string | null {
+  for (const d of drafts.values()) {
+    const why = d.flush();
+    if (why !== null) return why;
+  }
+  return null;
 }
 
 /** After a Library Load into `program`: an open Text draft is dropped for the loaded lines. */
@@ -72,19 +81,6 @@ export function draftLines(program: number): number | null {
   return drafts.get(program)?.lines() ?? null;
 }
 
-/** (487) After a variable was added or changed type: the lines kept as text that now read (they
- * named it) become instructions, in every tab. An open Text draft keeps its text; edits in it
- * not applied yet stay so. */
-export function rereadPrograms(): void {
-  store.view.programs.forEach((p, i) => {
-    const open = drafts.get(i);
-    if (open) return open.reread();
-    if (!p.entries.some((e) => e.op === 'unparsed')) return;
-    const read = parse(textOf(p.entries)).result?.entries;
-    // The same lines in place; only those that didn't read change.
-    if (read?.length === p.entries.length) editProgram(i, (now) => reread(now, read));
-  });
-}
 
 /** The Programs view's Text mode on `program` (Programs.tsx); `bar` is drawn in its top bar
  * (the Text | Blocks toggle). */
@@ -122,30 +118,38 @@ interface Parse {
   error: string | null;
 }
 
-function parse(text: string): Parse {
+function parse(text: string, program: number): Parse {
   try {
-    return { text, result: parseProgramText(text), error: null };
+    return { text, result: parseProgramText(text, program), error: null };
   } catch (e) {
     return { text, result: null, error: String(e) };
   }
 }
 
+/** (524) The text's lines that bring variables: its `var` lines, and its `load`s of programs with their own. */
+function varLines(text: string): string[] {
+  const lines = text.split('\n').map((l) => l.trim());
+  return [...lines.filter(isVarLine), ...lines.filter((l) => /^load\s/i.test(l))];
+}
+
 /** (492) Whether Enter after `line` starts a block's body: it ends in the colon, or the engine reads
- * it, alone, as a line that opens one (an `else if` by its condition). */
-function opensBlock(line: string): boolean {
+ * it, alone but for the draft's lines that bring variables (`vars`), as a line that opens one (an `else if` by its
+ * condition). */
+function opensBlock(line: string, vars: string[], program: number): boolean {
   const text = line.trim();
   if (!blockWord(text)) return false;
   if (/(^else|:)$/i.test(text)) return true;
-  const status = parse(text.replace(/^else\s+(?=if\b)/i, '')).result?.lines[0]?.status;
+  const alone = [...vars, text.replace(/^else\s+(?=if\b)/i, '')];
+  const status = parse(alone.join('\n'), program).result?.lines[vars.length]?.status;
   return status === 'ok' || status === 'amber';
 }
 
 /** (492) `text` with the colon of each of its lines `due` one that the engine reads as a block line. */
-function colons(text: string, due: (line: number) => boolean): string {
+function colons(text: string, program: number, due: (line: number) => boolean): string {
   let read: ParsedText | null | undefined;
   return withColons(text, (k) => {
     if (!due(k)) return false;
-    read ??= parse(text).result;
+    read ??= parse(text, program).result;
     return !!read && read.lines[k]?.status !== 'red';
   });
 }
@@ -208,7 +212,7 @@ function autoApplyHold(r: ParsedText | null, base: Base, typingNumber: () => boo
  * stays on its instruction (`edit_program`, 140): the lines kept are matched by their
  * instruction, counts aside. Returns the program's lines after, or the error. */
 function applyDraft(program: number, text: string, placed: Placed | null): { entries: Entry[] } | { error: string } {
-  const r = parse(text);
+  const r = parse(text, program);
   if (!r.result) return { error: r.error ?? panelText('editor.unreadable') };
   const now = store.view.programs[program]?.entries ?? [];
   const entries = r.result.entries;
@@ -292,7 +296,7 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
 
   const reparse = (text: string) => {
     lastParse.current = performance.now();
-    setParsed(parse(text));
+    setParsed(parse(text, program));
   };
 
   // Parse on input, debounced (the first parse at once).
@@ -310,6 +314,16 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
     if (performance.now() - lastParse.current > REPARSE_MS) reparse(latest.current.draft);
   }, [s.version]);
 
+  // 524: a variable came, went or changed type (a line in another program, the Variables panel):
+  // the lines naming it read otherwise now, paused too.
+  const names = v.variables.map((x) => `${x.name}:${x.kind}`).join();
+  const namesSeen = useRef(names);
+  useEffect(() => {
+    if (namesSeen.current === names) return;
+    namesSeen.current = names;
+    reparse(latest.current.draft);
+  }, [names]);
+
   // The program changed from outside (a load_program line, a loaded save): an untouched draft
   // follows it; an edited one is kept, and Apply replaces the program with it.
   // 381: only a real change resyncs: an Apply leaves the entries as the base already holds
@@ -321,7 +335,10 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
     if (changed) return;
     const text = textOf(p.entries);
     setBase({ entries: currentJson, text });
-    if (text !== draft) rewrite(text);
+    if (text === draft) return;
+    // 524: a line put in or taken out above the caret (the Variables panel's) moves its line too.
+    setCursor(movedLine(draft.split('\n'), text.split('\n'), cursor));
+    rewrite(text);
   }, [currentJson, changed]);
 
   // Leaving saves: closing the view (Esc, a nav tile), another program's tab, or the
@@ -374,7 +391,7 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
     colonDue.current = null;
     if (line === null) return;
     const was = a.value;
-    const lines = colons(was, (k) => k === line).split('\n');
+    const lines = colons(was, program, (k) => k === line).split('\n');
     if (lines.join('\n') === was) return;
     const at = lines.slice(0, line + 1).join('\n').length - 1;
     const old = was.split('\n').slice(0, line + 1).join('\n').length;
@@ -401,7 +418,7 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
     const [a, lines] = [area.current, text.split('\n')];
     const here = a && document.activeElement === a ? lineAt(a) : null;
     if (here !== null && pasted.current.has(lines[here])) colonDue.current = here;
-    return colons(text, (k) => k !== here && pasted.current.has(lines[k]));
+    return colons(text, program, (k) => k !== here && pasted.current.has(lines[k]));
   };
   // Those colons over the text as applied, in one undo step: the caret and the focus stay.
   const colonPasted = (text: string) => {
@@ -424,7 +441,7 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
   // text under the caret.
   const apply = (): string | null => {
     // 493: a press on Apply leaves the line first, which may just have given it its colon.
-    if (latest.current.parsed?.text !== latest.current.draft) latest.current.parsed = parse(latest.current.draft);
+    if (latest.current.parsed?.text !== latest.current.draft) latest.current.parsed = parse(latest.current.draft, program);
     const { draft, base, parsed } = latest.current;
     const before = store.view.programs[program]?.entries ?? [];
     const r = applyDraft(program, draft, placed.current);
@@ -481,9 +498,9 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
     // 446: `was` is the program's text only where it reads as the lines put back; text over
     // other lines stays a draft, applied as any edit.
     const json = JSON.stringify(entries);
-    const isOwn = undone !== null && JSON.stringify(parse(undone.was).result?.entries) === json;
+    const isOwn = undone !== null && JSON.stringify(parse(undone.was, program).result?.entries) === json;
     const next = { entries: json, text: draft !== own && isOwn ? undone.was : own };
-    latest.current = { draft, base: next, parsed: parse(draft) };
+    latest.current = { draft, base: next, parsed: parse(draft, program) };
     setBase(next);
     setParsed(latest.current.parsed);
     setApplyError(null);
@@ -520,7 +537,7 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
         setDraft('');
       }
     }
-    latest.current = { ...latest.current, draft: '', parsed: parse('') };
+    latest.current = { ...latest.current, draft: '', parsed: parse('', program) };
     if (applyRef.current() === null) syncDraft(program, false);
   };
 
@@ -557,34 +574,26 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
       // Read during the Library's render: a parse of its own, the editor's left as it is.
       lines: () => {
         const l = latest.current;
-        const now = l.parsed?.text === l.draft ? l.parsed : parse(l.draft);
+        const now = l.parsed?.text === l.draft ? l.parsed : parse(l.draft, program);
         return edited(l.draft, l.base, now) ? (now.result?.entries.length ?? 0) : null;
       },
       // A click: the parse brought up to date first, so the text is kept as typed.
       flush: () => {
         const l = latest.current;
-        if (l.parsed?.text !== l.draft) l.parsed = parse(l.draft);
+        if (l.parsed?.text !== l.draft) l.parsed = parse(l.draft, program);
         return edited(l.draft, l.base, l.parsed) ? applyRef.current() : null;
       },
       follow: () => {
         const entries = store.view.programs[program]?.entries ?? [];
         const text = textOf(entries);
         const next = { entries: JSON.stringify(entries), text };
-        latest.current = { draft: text, base: next, parsed: parse(text) };
+        latest.current = { draft: text, base: next, parsed: parse(text, program) };
         setBase(next);
         rewrite(text);
         setApplyError(null);
         syncDraft(program, false);
       },
-      // 487: the text was applied, and says more now than it did then: applied again at once.
-      reread: () => {
-        const l = latest.current;
-        const was = edited(l.draft, l.base, l.parsed?.text === l.draft ? l.parsed : parse(l.draft));
-        l.parsed = parse(l.draft);
-        setParsed(l.parsed);
-        const red = (JSON.parse(l.base.entries) as Entry[]).some((e) => e.op === 'unparsed');
-        if (!was && red && JSON.stringify(l.parsed.result?.entries) !== l.base.entries) applyRef.current();
-      },
+
     });
     return () => {
       drafts.delete(program);
@@ -630,7 +639,7 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
     () =>
       onPlayerSpeed(() => {
         const l = latest.current;
-        if (l.parsed?.text !== l.draft) l.parsed = parse(l.draft);
+        if (l.parsed?.text !== l.draft) l.parsed = parse(l.draft, program);
         if (edited(l.draft, l.base, l.parsed)) applyRef.current();
         // 398: still unapplied (it failed): the engine hears of it before the clock moves.
         const c = latest.current;
@@ -655,7 +664,7 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
     if (caret === null || noGhost) return null;
     try {
       const line = draft.slice(0, caret).split('\n').length - 1;
-      const c = programComplete(draft, line);
+      const c = programComplete(draft, line, program);
       return c && { ...c, line };
     } catch {
       return null;
@@ -688,7 +697,7 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
     const text = lines.join('\n');
     // 492: the program's lines as they stand, or with a colon the engine doesn't store.
     const base = latest.current.base;
-    placed.current = was === base.text || JSON.stringify(parse(was).result?.entries) === base.entries ? { text, line: last } : null;
+    placed.current = was === base.text || JSON.stringify(parse(was, program).result?.entries) === base.entries ? { text, line: last } : null;
     a?.focus();
     a?.select();
     if (!a || !document.execCommand('insertText', false, text)) rewrite(text);
@@ -755,7 +764,7 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
   // again (two recorded actions and saves a keystroke).
   useEffect(() => {
     const l = latest.current;
-    syncDraft(program, holdsDraft && edited(l.draft, l.base, l.parsed?.text === l.draft ? l.parsed : parse(l.draft)));
+    syncDraft(program, holdsDraft && edited(l.draft, l.base, l.parsed?.text === l.draft ? l.parsed : parse(l.draft, program)));
   }, [holdsDraft, s.version]);
   // 387: the colors, cut from the draft as typed (the engine's words, by look); a line the
   // last parse left red stays plain.
@@ -905,7 +914,7 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
               const [start, end] = [a.selectionStart, a.selectionEnd];
               const back = ev.key === 'Backspace';
               if (back && start !== end) return;
-              const k = back ? backspaceKey(a.value, start) : enterKey(a.value, start, end, opensBlock);
+              const k = back ? backspaceKey(a.value, start) : enterKey(a.value, start, end, (l) => opensBlock(l, varLines(a.value), program));
               if (!k) return;
               ev.preventDefault();
               const line = lineAt(a);
@@ -994,7 +1003,7 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
           parse's text: the engine isn't asked on every keystroke. */}
       <div class="te-side">
         {panel}
-        <InstructionPanel s={s} text={parsed?.text ?? draft} cursor={cursor} insert={insert} />
+        <InstructionPanel s={s} text={parsed?.text ?? draft} cursor={cursor} program={program} insert={insert} />
       </div>
       </div>
     </div>

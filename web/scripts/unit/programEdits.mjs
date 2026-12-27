@@ -7,13 +7,15 @@ import {
   canIndent,
   indentRow,
   insertLine,
+  isVarLine,
+  movedLine,
   insertedAt,
   linesKey,
   matchOrigins,
   moveLines,
   originsOf,
   removeLine,
-  reread,
+
   rowOf,
   setIndent,
   tagged,
@@ -89,10 +91,7 @@ edit(setIndent(lines(['if X', '  b', '  c', 'd']), 1, false), ['if X', '  c', 'b
   const axis = { op: 'act', verb: 'fund', target: 'AXIS' };
   assert.deepEqual(matchOrigins([axis], [{ op: 'command', command: 'fund', target: 'AXIS', count: 3 }]), [0]);
   assert.deepEqual(matchOrigins([axis], [{ op: 'command', command: 'fund', target: 'OTHER', count: 3 }]), [null]);
-  // 487: a red line read again is the new instruction alone, in its place.
-  const red = [...lines(['a']), { op: 'unparsed', text: 'promote GOOD' }];
-  const promote = { op: 'command', command: 'promote', target: 'GOOD', count: 1 };
-  assert.deepEqual(originsOf(red, reread(tagged(red), [...lines(['z']), promote])), { entries: [...lines(['a']), promote], from: [0, 1] });
+
   const counted = tagged(old).map((x, j) => (j === 1 ? { ...x, count: 4 } : x));
   assert.deepEqual(originsOf(old, counted).from, [0, 1, 2], 'a count change keeps the line');
   assert.deepEqual(originsOf(old, [...tagged(old), ...lines(['d'])]).from, [0, 1, 2, null], 'a line added');
@@ -261,6 +260,19 @@ tally.n += 4;
   assert.equal(blockLen(lines(['until done:', '  a', '  b', 'c']), 0), 3, 'an until done takes its body');
   edit(tidy(lines(['until done:', '    a'])), ['until done:', '  a'], 'tidy: one below an until done');
   assert.deepEqual(insertLine(['idle'], 0, 'until done:'), { lines: ['idle', 'until done:', '  '], last: 2 });
+  // 524: a `var` line goes in after the last at the top, or first; any other line below them all.
+  assert.deepEqual(insertLine(['idle', '  x'], 1, 'var VARIABLE = 0'), { lines: ['var VARIABLE = 0', 'idle', '  x'], last: 0 });
+  assert.deepEqual(insertLine([''], 0, 'var VARIABLE = 0'), { lines: ['var VARIABLE = 0'], last: 0 });
+  const vars = ['var AA = 1', '# note', '', 'var BB = 2', 'idle'];
+  assert.deepEqual(insertLine(vars, 4, 'var VARIABLE = 0'), { lines: [...vars.slice(0, 4), 'var VARIABLE = 0', 'idle'], last: 4 });
+  assert.deepEqual(insertLine(vars, 0, 'promote'), { lines: [...vars.slice(0, 4), 'promote', 'idle'], last: 4 });
+  // A variable named VAR: a line about it is no `var` line.
+  assert.deepEqual(insertLine(['var VAR = 1', 'VAR = 2'], 1, 'var VARIABLE = 0').lines, ['var VAR = 1', 'var VARIABLE = 0', 'VAR = 2']);
+  assert.deepEqual(['var X_1 = 2', 'VAR x idle', 'var x = 2', 'VAR  = 3', 'variable', 'var XRAY'].map(isVarLine), [true, false, true, false, false, true]);
+  // 524: a line's place after others came or went.
+  assert.deepEqual([0, 1, 2].map((k) => movedLine(['a', 'b', 'c'], ['v', 'a', 'b', 'c'], k)), [1, 2, 3]);
+  assert.deepEqual([1, 2].map((k) => movedLine(['v', 'a', 'b'], ['a', 'b'], k)), [0, 1]);
+  assert.deepEqual([0, 1, 2].map((k) => movedLine(['a', 'b', 'c'], ['a', 'x', 'c'], k)), [0, 1, 2]);
   assert.deepEqual(insertLine(['until done:', '  '], 0, 'build solar panel up to 2'), { lines: ['until done:', '  build solar panel up to 2', '  '], last: 1 });
 }
 tally.n += 16;

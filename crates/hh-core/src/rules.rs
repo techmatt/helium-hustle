@@ -167,13 +167,16 @@ impl Rules {
             Action::UndoClear { program, at } => programs::undo_clear(self, &mut h, *program, *at),
             Action::SetProgramDraft { program, draft } => programs::set_draft(&mut h, *program, *draft),
             Action::SetProcessors { program, processors } => programs::set_processors(&mut h, *program, *processors),
+            Action::AddVariable { program, name, value } => {
+                programs::variables::add_variable(self, &mut h, *program, name, value)
+            }
             Action::SetVariable { name, value } => programs::variables::set_variable(self, &mut h, name, value),
             Action::SetVariableType { name, kind } => programs::variables::set_type(self, &mut h, name, *kind),
-            Action::RemoveVariable { name } => programs::variables::remove_variable(&mut h, name),
+            Action::RemoveVariable { name } => programs::variables::remove_variable(self, &mut h, name),
             Action::SaveLoadout { program, slot, name } => programs::save_loadout(self, &mut h, *program, *slot, name),
             Action::LoadLoadout { loadout, program } => programs::load_loadout(self, &mut h, *loadout, *program),
             Action::RenameLoadout { loadout, name } => programs::rename_loadout(self, &mut h, *loadout, name),
-            Action::DeleteLoadout { loadout } => programs::delete_loadout(&mut h, *loadout),
+            Action::DeleteLoadout { loadout } => programs::delete_loadout(self, &mut h, *loadout),
             Action::ImportLibrary { library } => programs::import_library(self, &mut h, library),
             Action::SetPadGood { pad, good } => shipments::set_pad_good(self, &mut h, *pad, good.as_deref()),
             Action::SetMassDriverGood { good } => shipments::set_driver_good(self, &mut h, good.as_deref()),

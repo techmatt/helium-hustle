@@ -1,10 +1,10 @@
 //! A hands-free set (split from `handsfree.rs`, 397): its saved programs as files, their
-//! directives (`@startup`, `@cortex`, `@targets`, `@var`), the lines sets share
+//! directives (`@startup`, `@cortex`, `@targets`), the lines sets share
 //! (`@include`) and reading a set's folder.
 
 use super::*;
 use crate::agents::loadout;
-use hh_core::modules::programs::lists::Lists;
+use hh_core::modules::programs::{lists::Lists, variables::var_lines};
 use hh_core::state::VarValue;
 
 /// One saved program of the set: its name (the file's stem), lines and Cortex setup.
@@ -16,9 +16,7 @@ pub struct Program {
     /// (440) The achievement entries the set is for (`@targets`), by content id: a career's
     /// report says of each whether it was earned.
     pub targets: Vec<String>,
-    /// (328) Its variable declarations (`@var RESERVE = 3000`, `loadout::declared`): name and start value.
-    pub variables: Vec<(String, VarValue)>,
-    /// Statement lines (no notes, blanks or directives): the length the score reports.
+    /// Statement lines (no notes, blanks, directives or 524 `var` lines): the length the score reports.
     pub lines: usize,
 }
 
@@ -35,10 +33,8 @@ impl Set {
         for (n, v) in vars {
             let mut hit = false;
             for p in &mut self.programs {
-                for x in p.variables.iter_mut().filter(|x| x.0 == *n) {
-                    x.1 = loadout::value(x.1.kind(), v).map_err(|e| format!("--vars: {n}: {e}"))?;
-                    hit = true;
-                }
+                let to = |kind| loadout::value(kind, v).map_err(|e| format!("--vars: {n}: {e}"));
+                hit |= loadout::redeclare(&mut p.entries, n, to)?;
             }
             if !hit {
                 return Err(format!("--vars: no program in the set declares {n}"));
@@ -62,18 +58,9 @@ impl Set {
 /// loadout file's); a `#` opening the line or after a space starts a note; `@startup` marks the startup program; `@cortex a, b,
 /// ...` is a talent setup named after it in the Talents library (360), in order (`node`,
 /// `node#part`, a Theorem id);
-/// `@targets a, b, ...` names the achievement entries the set is for, by id (440);
-/// (328, 487) `@var NAME = <number>` or `@var NAME: <type> = <name>` is a program variable and its
-/// start value (`loadout::declared`; the set's table is every file's, one value a name).
+/// `@targets a, b, ...` names the achievement entries the set is for, by id (440).
 pub fn parse_program(name: &str, text: &str) -> Result<(Program, bool), String> {
-    let mut p = Program {
-        name: name.to_string(),
-        entries: Vec::new(),
-        cortex: None,
-        targets: Vec::new(),
-        variables: Vec::new(),
-        lines: 0,
-    };
+    let mut p = Program { name: name.to_string(), entries: Vec::new(), cortex: None, targets: Vec::new(), lines: 0 };
     let list = |s: &str| s.split(',').map(|e| e.trim().to_string()).filter(|e| !e.is_empty()).collect::<Vec<String>>();
     let mut startup = false;
     // The file line of each entry, for an error found once the program is whole.
@@ -87,10 +74,7 @@ pub fn parse_program(name: &str, text: &str) -> Result<(Program, bool), String> 
         if t.trim().is_empty() {
             continue;
         }
-        if let Some(var) = loadout::declared(t) {
-            p.variables.push(var.map_err(at)?);
-            continue;
-        }
+
         if let Some(d) = t.trim().strip_prefix('@') {
             match d.split_once(' ').map_or((d, ""), |(a, b)| (a, b.trim())) {
                 ("startup", "") => startup = true,
@@ -108,13 +92,16 @@ pub fn parse_program(name: &str, text: &str) -> Result<(Program, bool), String> 
         }
         let (op, var) = hh_core::program_text::parse_line(t.trim()).map_err(at)?;
         let depth = levels.depth(t).min(u8::MAX as usize) as u8;
+        p.lines += usize::from(!matches!(op, Op::Var { .. }));
         p.entries.push(Entry { var, ..Entry::at(op, depth) });
-        p.lines += 1;
         from.push(n + 1);
     }
     // 496: a list is checked against the whole program.
     if let Some((i, why)) = Lists::of(&p.entries).first_error(&p.entries) {
         return Err(format!("{name} line {}: {why}", from[i]));
+    }
+    if let Some(why) = loadout::misplaced_var(&p.entries) {
+        return Err(format!("{name}: {why}"));
     }
     Ok((p, startup))
 }
@@ -156,10 +143,10 @@ pub fn read_set(dir: &str) -> Result<Set, String> {
     }
     let i = first.ok_or_else(|| format!("{dir}: no program marked @startup"))?;
     // 328: one start value a variable across the set.
-    let mut seen: std::collections::BTreeMap<&str, (&VarValue, &str)> = Default::default();
+    let mut seen: std::collections::BTreeMap<String, (VarValue, &str)> = Default::default();
     for p in &programs {
-        for (n, v) in &p.variables {
-            match seen.get(n.as_str()) {
+        for (_, n, v) in var_lines(&p.entries) {
+            match seen.get(&n) {
                 Some((w, other)) if *w != v => {
                     return Err(format!("{dir}: {n} is {w:?} in {other} but {v:?} in {}", p.name));
                 }

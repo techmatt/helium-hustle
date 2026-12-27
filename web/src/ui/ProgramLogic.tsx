@@ -6,15 +6,17 @@
 
 import type { ComponentChildren, LiHTMLAttributes } from 'preact';
 import { useMemo, useState } from 'preact/hooks';
+import { engine } from '../engine';
 import type { Amount, Clause, ClauseView, Cmp, Condition, ConditionView, Entry, LineHover, LineOutcome, Reading, ResultView, ShortView, VariableKind, Verb, VerbView, View } from '../engine';
-import { num, slotLetter, tabText } from '../format';
+import { capitalize, num, slotLetter, tabText } from '../format';
 import { inPanelOrder, panelEntries } from './resourceOrder';
 import { Bar, ResChip, ShortNote, commandName, lineCommand, name, PanelLine } from './common';
 import { clauseModulo, clauseValue, comparesNames, isYesNo, nameClause, otherUnit, readingVariable, startId, readingEntries, readingGroups, sameEntry, takesModulo, withReading, yesNo } from './programEdit';
 import { commandHelp, tip, buttonTip } from './helpText';
 import { Grip } from './lineResult';
 import { groupBuildings, groupTargets, type Grouped } from './pickerGroups';
-import { parseProgramText, programLineHovers } from '../store';
+import { NO_TAB, act, parseProgramText, programLineHovers, setNotice } from '../store';
+import { StartField, TypePick, idOf, kindOf } from './variableFields';
 import { multiValues, toggleMulti } from './multiTarget';
 import { panelText } from '../panelText';
 import { hoverHelp, nowTip, type LineAt } from './programHovers';
@@ -577,6 +579,60 @@ export function grayed(off: boolean | undefined): { class?: string; title?: stri
   return off ? { class: 'unavailable', title: panelText('programs.not_available') } : {};
 }
 
+/** (524) A `var` line: its name, then the Variables panel's fields. The type is picked here only on
+ * the line that gives the variable: another program's must hold the same type. */
+function DeclareLine({ v, e, set, at }: { v: View; e: Extract<Entry, { op: 'var' }>; set: (e: Entry) => void; at?: LineAt }) {
+  const [typed, setTyped] = useState<string | null>(null);
+  const x = v.variables.find((y) => y.name === e.name);
+  const kind = kindOf(e.value);
+  const gives = x !== undefined && at !== undefined && 'tab' in x.by && x.by.tab === at.program;
+  const type = v.variable_types.find((t) => t.kind === kind);
+  const id = idOf(e.value);
+  const startName = gives || id === '' ? x?.start_name : thingLabel(v, id);
+  // Redraws after every change, so a refused name goes back at once.
+  const [, redraw] = useState(0);
+  const commit = (text: string) => {
+    setTyped(null);
+    redraw((n) => n + 1);
+    const name = text.trim().toUpperCase();
+    if (name === '' || name === e.name) return;
+    // A name this program declares already would leave the row as red text, which Blocks can't edit.
+    const next = { ...e, name };
+    const lines = at && v.programs[at.program]?.entries.map((l, i) => ({ ...(i === at.line ? next : l), gap: 0 }));
+    const read = at && lines && parseProgramText(engine.programText(lines), at.program).lines.find((l) => l.entry === at.line);
+    if (read?.status === 'red') return setNotice(read.reason);
+    set(next);
+  };
+  return (
+    <span class="line-logic line-declare" data-declares={e.name}>
+      <b>var</b>
+      <input
+        type="text"
+        class="variable-line-name syn-variable"
+        aria-label={panelText('variables.line_name')}
+        maxLength={v.variable_name_max}
+        style={{ width: `${Math.max(4, (typed ?? e.name).length) + 1}ch` }}
+        value={typed ?? e.name}
+        // Capitals by CSS, and as it is sent: rewriting the box would move the caret.
+        onInput={(ev) => setTyped(ev.currentTarget.value)}
+        onChange={(ev) => commit(ev.currentTarget.value)}
+        {...fieldSelect}
+      />
+      {gives && v.variable_types.length > 0 ? (
+        <TypePick types={v.variable_types} now={kind} label={`${e.name} type`} cls="variable-type" pick={(to) => to !== kind && act({ type: 'set_variable_type', name: e.name, kind: to })} />
+      ) : (
+        <span class="muted">{type?.label ?? capitalize(kind)}</span>
+      )}
+      <StartField start={e.value} startName={startName} types={v.variable_types} label={panelText('variables.start_value', { name: e.name })} set={(value) => set({ ...e, value })} />
+      {x && (
+        <span class="muted variable-line-now">
+          <PanelLine id="variables.line_now" vars={{ value: typeof x.current === 'string' ? num(x.current, 2) : (x.current_name ?? '') }} />
+        </span>
+      )}
+    </span>
+  );
+}
+
 /** The editor of one non-command line (the row's grip and buttons are the caller's). `at`: the
  * line it is, for what its parts say now (512). */
 export function LogicBody({ v, e, now, set, at }: { v: View; e: Entry; now: ConditionView | null; set: (e: Entry) => void; at?: LineAt }) {
@@ -690,6 +746,9 @@ export function LogicBody({ v, e, now, set, at }: { v: View; e: Entry; now: Cond
           <b>unparsed:</b> <code>{e.text}</code>
         </span>
       );
+    case 'var':
+      // Keyed: another `var` line taking this row starts its fields afresh.
+      return <DeclareLine key={e.name} v={v} e={e} set={set} at={at} />;
     case 'set':
     case 'list':
     case 'lookup':
@@ -831,7 +890,7 @@ function ReadField({ at, role, label, placeholder, hint, now, of, line: lineOf, 
   const commit = (raw: string, enter = false) => {
     const text = raw.trim();
     if (text === now && (!picked || !enter)) return setTyped(null);
-    const parsed = parseProgramText(lineOf(text));
+    const parsed = parseProgramText(lineOf(text), NO_TAB);
     const line = parsed.lines[0];
     const entry = line?.entry != null ? parsed.entries[line.entry] : undefined;
     if (!entry || line.status === 'red' || (entry.op !== 'act' && entry.op !== 'assign')) {

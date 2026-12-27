@@ -7,7 +7,9 @@ use super::*;
 /// into the library (any earlier slots cleared, as a player tidying it), each `@cortex` list a
 /// talent setup of its program's name (360), and the start's unlocks owned ([`grant_without`]).
 /// Returns what it granted. A set the game would refuse (a name too long, a program badly formed:
-/// an `else` out of place, too many lines) is an error here, not a panic mid-career.
+/// an `else` out of place, too many lines), or a line it would keep as text and never run, is an
+/// error here, not a panic mid-career; (524) so is one the startup program's own loads leave with a
+/// variable no program declares any more ([`stranded`]).
 pub(super) fn hand_over(
     r: &Rules,
     g: &mut hh_core::GameState,
@@ -16,33 +18,29 @@ pub(super) fn hand_over(
     without: &[&str],
 ) -> Result<Vec<&'static str>, String> {
     let pr = r.view(g);
-    // 328: the set's variables into the table first (a player filling the Variables panel),
-    // refused as the game refuses them (a bad name, a full table).
-    for p in &set.programs {
-        for (n, v) in &p.variables {
-            prog::variables::set_variable(r, g, n, v).map_err(|e| format!("{}: {e}", p.name))?;
-        }
-    }
+    g.career.library = set.programs.iter().map(|p| Loadout::new(p.name.clone(), p.entries.clone())).collect();
+    prog::variables::refresh(r, g);
+    // 524: each program is read with the variables of all that the startup one loads.
+    let mut started = g.clone();
+    prog::load_loadout(r, &mut started, 0, 0).map_err(|e| format!("{}: {e}", set.programs[0].name))?;
     for p in &set.programs {
         if p.name.chars().count() > pr.loadout_name_max {
             return Err(format!("{}: a program name is at most {} characters", p.name, pr.loadout_name_max));
         }
-        // 496: a line its lists refuse would be kept as text, never run: refused here as any other.
-        let lists = prog::lists::Lists::of(&p.entries);
-        if let Some(e) = p.entries.iter().enumerate().find_map(|(i, e)| lists.error(g, i, e)) {
-            return Err(format!("{}: {e}", p.name));
+        let mut h = started.clone();
+        let tab = h.run.programs.len() as u32 - 1;
+        prog::set_program(r, &mut h, tab, &p.entries).map_err(|e| format!("{}: {e}", p.name))?;
+        let text = |e: &Entry| matches!(e.op, Op::Unparsed { .. });
+        if let Some(i) = h.run.programs[tab as usize].entries.iter().position(text) {
+            let line = hh_core::program_text::to_text(&p.entries[i..=i]);
+            let why = prog::check_line(r, &h, &p.entries[i], &prog::blocks(&p.entries)[i]).err();
+            let why = why.or_else(|| prog::lists::Lists::of(&p.entries).error(&h, i, &p.entries[i]));
+            return Err(format!("{}: {}: {}", p.name, line.trim(), why.unwrap_or_default()));
         }
-        prog::set_program(r, &mut g.clone(), 0, &p.entries).map_err(|e| format!("{}: {e}", p.name))?;
     }
-    g.career.library = set
-        .programs
-        .iter()
-        .map(|p| Loadout {
-            name: p.name.clone(),
-            entries: p.entries.clone(),
-            variables: prog::variables::named_in(g, &p.entries),
-        })
-        .collect();
+    if let Some(why) = stranded(r, started, set)? {
+        return Err(why);
+    }
     // 360: each program's `@cortex` list a talent setup of its name, in the Talents library.
     g.career.talents = set
         .programs
@@ -56,6 +54,24 @@ pub(super) fn hand_over(
         })
         .collect();
     Ok(grant_without(g, old_start, without))
+}
+
+/// (524) The first line that stops reading as the startup program's own `load "<program>"` lines run
+/// in turn on `g` (it in Program A): a program it loads over its own tab must declare the variables it
+/// takes from it. What the loaded programs load isn't followed.
+fn stranded(r: &Rules, mut g: hh_core::GameState, set: &Set) -> Result<Option<String>, String> {
+    for e in &set.programs[0].entries {
+        let Op::Act { verb: Verb::LoadProgram, target: Some(name), tab: Some(tab), .. } = &e.op else { continue };
+        let Some(i) = set.programs.iter().position(|p| p.name == *name) else { continue };
+        prog::load_loadout(r, &mut g, i as u32, tab.at(0)).map_err(|e| format!("{name}: {e}"))?;
+        let mut lines = g.run.programs.iter().flat_map(|p| &p.entries);
+        if let Some(red) = lines.find(|e| matches!(e.op, Op::Unparsed { .. })) {
+            let line = hh_core::program_text::to_text(std::slice::from_ref(red));
+            let line = line.trim().trim_end_matches(':');
+            return Ok(Some(format!("{line}: doesn't read once {} has loaded {name}", set.programs[0].name)));
+        }
+    }
+    Ok(None)
 }
 
 /// The start's unlocks, each granted where the career lacks it; returns those granted.

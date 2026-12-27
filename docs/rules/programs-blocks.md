@@ -46,7 +46,7 @@ lines that only goes round idles the day.
   is checked, outermost first, and a false one is left; else the pointer goes to its loop's first
   body line (the hover's `looping`). An `until done` starts a fresh pass whatever its lines did, so the
   block ends only on a pass that never reaches a `continue`. With no loop around it, it is the wrap
-  from the last line: the pointer goes to the program's first line, and nothing else changes.
+  from the last line: the pointer goes to the program's top (the first line past its `var` lines), and nothing else changes.
 - **`break`** ends its loop, whatever its condition or marks: the pointer goes to the line after its
   body, and the move goes on through the loops around that as when the block ends by itself. With no
   loop around it, it doesn't fit (`Block::place_error`): an error on its line, as a misplaced

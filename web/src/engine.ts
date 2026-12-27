@@ -405,6 +405,8 @@ export type Op =
   | { op: 'unparsed'; text: string }
   /** (328) `<VARIABLE> = ...`: a step; sets a program variable. */
   | { op: 'set'; variable: string; value: SetValue }
+  /** (524) `var <NAME> = <value>`, at the top of a program: free; the variable's start value. */
+  | { op: 'var'; name: string; value: VariableValue }
   /** (496) `<LIST> = [a, b, c]`: free; the program's own list. */
   | { op: 'list'; name: string; entries: VariableValue[] }
   /** (496) `<VARIABLE> = <LIST>[key]`: a step; sets a variable to one of the list's entries. */
@@ -431,8 +433,12 @@ export type VariableKind = 'number' | 'ideology' | 'resource' | 'project';
 /** (487) A variable's value: a number, or a name's id under its type. */
 export type VariableValue = Fx | { ideology: string } | { resource: string } | { project: string };
 
+/** (524) A program: a tab's (0-based), or a saved one's (its place in the library). */
+export type ProgramAt = { tab: number } | { library: number };
+
 /** (328) A program variable (the Variables panel): (487) its type, its start and current value,
- * and both as the game writes them when they are names. */
+ * and both as the game writes them when they are names; (524) the program whose `var` line gives
+ * it, and by name the programs that declare it, use it, and declare it with another value. */
 export interface VariableView {
   name: string;
   kind: VariableKind;
@@ -440,6 +446,8 @@ export interface VariableView {
   current: VariableValue;
   start_name: string | null;
   current_name: string | null;
+  by: ProgramAt;
+  programs: { declares: string; uses: string[]; others: { program: string; value: string }[] };
 }
 
 /** (487) A type a variable may have, and the names one of it may hold (none: a number). */
@@ -511,8 +519,6 @@ export interface ReadingView {
 export interface Loadout {
   name: string;
   entries: Entry[];
-  /** (328) The start values of the variables its lines name, (487) and so their types. */
-  variables?: Record<string, VariableValue>;
 }
 
 export interface ProgramView {
@@ -1832,13 +1838,12 @@ export interface View {
   program_logic: boolean;
   /** `if` may be queued (Conditional Logic is researched). */
   if_open: boolean;
-  /** (328) The program variables, by name, and whether they are open (the panel shows). */
+  /** (328) The program variables, by name: (524) those the programs' `var` lines declare. */
   variables: VariableView[];
   /** (487) The types a new variable may have; empty until variables are open. */
   variable_types: VariableTypeView[];
   /** Metaprogramming is open: variables and the startup program (293, 328). */
   meta_open: boolean;
-  variable_max: number;
   variable_name_max: number;
   /** The loadout library (career): saved programs, in slot order. */
   library: Loadout[];
@@ -2023,16 +2028,17 @@ export const engine = {
   programText: (entries: Entry[]): string => wasm.program_text(JSON.stringify(entries)),
   /** (387) The Text mode's colors: each line of `text` as its colored spans. */
   programTokens: (text: string): CodeToken[][] => JSON.parse(wasm.program_tokens(text)),
-  /** Parses the text editor's text against the state (for what is unlocked this run).
+  /** Parses the text editor's text against the state (for what is unlocked this run), (524) as
+   * program `program`'s lines: its `var` lines count (`NO_TAB`: no program's, the game's variables).
    * Throws a string when the text can't be taken at all (too many lines). */
-  parseProgramText: (state: string, text: string): ParsedText => JSON.parse(wasm.parse_program_text(state, text)),
+  parseProgramText: (state: string, text: string, program: number): ParsedText => JSON.parse(wasm.parse_program_text(state, text, program)),
   /** The text editor's instruction panel for the state's run; `cursor`: the caret's text
    * line (`else` is listed only where it fits below it). */
-  programInstructions: (state: string, text: string, cursor: number): InstructionGroup[] =>
-    JSON.parse(wasm.program_instructions(state, text, cursor)),
+  programInstructions: (state: string, text: string, cursor: number, program: number): InstructionGroup[] =>
+    JSON.parse(wasm.program_instructions(state, text, cursor, program)),
   /** (461) The Text mode's gray completion of text line `line`, the caret at its end; null:
    * nothing plainly right. */
-  programComplete: (state: string, text: string, line: number): Completion | null => JSON.parse(wasm.program_complete(state, text, line)),
+  programComplete: (state: string, text: string, line: number, program: number): Completion | null => JSON.parse(wasm.program_complete(state, text, line, program)),
   /** (512) What each word of text line `line` of a draft of program `program` is, or comes to now. */
   draftLineHovers: (state: string, text: string, line: number, program: number): LineHover[] => JSON.parse(wasm.draft_line_hovers(state, text, line, program)),
   /** (512) The same for line `line` of program `program` as it stands (Blocks). */

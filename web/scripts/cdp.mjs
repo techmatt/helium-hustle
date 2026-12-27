@@ -13,6 +13,8 @@
 //                    `qpower_boot_sequence`), namedCheckpoint (the id of an index.json row with `named: true`:
 //                    `act2_start`, `mid_act2`), toAct2, toAct2Plain (Cheats off), toFirstContact, toArrival
 //                    and the saved game's state changed: editSave (a function's source), setIdeology (ranks)
+//                    (524: after a config param is removed, checkpoints don't load until `hh-sim checkpoints make`
+//                    has run and `npm run build` has copied them into `dist/`)
 //   shortCommand     the buy for a building's short resource (both first-shipment loops)
 //   HH_BROWSER       a browser off the usual paths
 // A program's rows are drawn twice, the game screen's right column behind the Programs view: select

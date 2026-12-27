@@ -2,8 +2,8 @@
 # Pad on He-3, labs), with freight_line's power opening (a panel whenever the day's
 # surplus is under SPARE, its titanium bought from spare
 # credits), Promote's two research first, and Data Centers once power allows.
-@var SPARE = 8
-@var RICH = 2000
+var SPARE = 8
+var RICH = 2000
 
 @include base
 if energy per day < SPARE

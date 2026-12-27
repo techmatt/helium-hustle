@@ -3146,13 +3146,9 @@ See each resource's income and spending, and how this run compares with your car
 
 Boredom and the date stand still and the run can't retire; nothing counts toward bests or timeline records (achievements still count). Switch it off to play on from here.
 
-### `panels:retirement.carries_over.text` 183eb60d
+### `panels:retirement.carries_over.text` 7ad3ecde
 
-Quests; Achievements; Global projects; Career bests; Saved programs (Load, in the Programs view's Library); {variables}; {research}; {cortex}; {earth_tech}; {ideology}; {atlas}; {swarm}; Everything you have seen
-
-### `panels:retirement.carries_variables.text` 98a6767b
-
-Program variables, back at their start values
+Quests; Achievements; Global projects; Career bests; Saved programs (Load, in the Programs view's Library); {research}; {cortex}; {earth_tech}; {ideology}; {atlas}; {swarm}; Everything you have seen
 
 ### `panels:retirement.carries_research.text` b3d08d5a
 
@@ -3198,9 +3194,9 @@ Each retirement puts you back online up to {years} later, but the swarm still ar
 
 No record improved this timeline: what passes down is as it was.
 
-### `panels:timeline.fall_passes_back.text` a1a36685
+### `panels:timeline.fall_passes_back.text` 641bdefc
 
-Achievements, saved programs, program variables, saved talent setups, forever projects, kept research, your longest run, the story so far and the timeline records pass back with you. Everything else starts again.
+Achievements, saved programs, saved talent setups, forever projects, kept research, your longest run, the story so far and the timeline records pass back with you. Everything else starts again.
 
 ### `panels:vault.intro.text` f0c13f72
 
@@ -3426,9 +3422,13 @@ This line ticks several Earth Tech tracks at once and unticks the rest: focus in
 
 This line picks one part of a "Pick one" row on the Earth Tech view, as clicking that part does: pick fuel cell array. The line waits until Earth Tech reaches that row, and the pick lasts until the timeline ends.
 
-### `panels:programs.assign_help.text` 8f094a0d
+### `panels:programs.var_help.text` d3ba2ffd
 
-This line gives a variable a new value: RESERVE = 3000, or RESERVE = credits for the credits you hold now. A number can also go up or down by a step: COUNT = COUNT + 1. A variable that holds an ideology, a resource or a project takes a name: GOOD = titanium. Add the variable in the Variables panel first.
+This line creates a variable and gives the value it starts each run with: var RESERVE = 3000. The value can also be an ideology, a resource or a project: var GOOD = titanium. Every program can use the variable. Put var lines at the top of a program, above its other instructions. They take no time to run.
+
+### `panels:programs.assign_help.text` 02448846
+
+This line gives a variable a new value: RESERVE = 3000, or RESERVE = credits for the credits you hold now. A number can also go up or down by a step: COUNT = COUNT + 1. A variable that holds an ideology, a resource or a project takes a name: GOOD = titanium. Create the variable first, with a var line at the top of a program.
 
 ### `panels:programs.build_help.text` 4c1c5bc6
 
@@ -3594,9 +3594,9 @@ ATLAS's strength comes from how much land you own. Once you own enough for him t
 
 You steer this share of the Earth Tech that Earth's scientists make on their own toward the tracks you tick.
 
-### `panels:term_help.variables.text` bc99132d
+### `panels:term_help.variables.text` 5aa78b02
 
-Every program tab shares this named value: a number, or the name of an ideology, a resource or a project. A line such as RESERVE = 3000 changes it, so one program can steer the others.
+A variable is a named value that all your programs share: a number, or the name of an ideology, a resource or a project. A line such as var RESERVE = 3000 at the top of a program creates it and gives the value it starts each run with. A line such as RESERVE = 5000 changes it for the rest of the run, so one program can steer the others.
 
 ### `panels:menu.saves_empty.text` e50dc434
 
@@ -4718,9 +4718,9 @@ Else: takes no day; its if decides which body runs
 
 Else if: takes a day only when every branch above it was false
 
-### `panels:gutter.continue.text` dd4ee5b6
+### `panels:gutter.continue.text` d90fa23b
 
-Continue: takes no day; the program goes back to the top of the loop around it, or to its first line
+Continue: takes no day; the program goes back to the top of the loop around it, or to the program's top
 
 ### `panels:gutter.break.text` 8a493203
 
@@ -4729,6 +4729,10 @@ Break: takes no day; the program leaves the loop around it and goes on after it
 ### `panels:gutter.breakpoint.text` 7fe495a1
 
 Breakpoint: takes no day; the game pauses at the end of any day a program passes it
+
+### `panels:gutter.var.text` 98240097
+
+Var: takes no day; it creates a variable and gives its start value
 
 ### `panels:gutter.list.text` 93a43d71
 
@@ -5338,9 +5342,9 @@ Loaded by an inline load line{unsaved}
 
 Nothing to restart
 
-### `panels:tabs.restart.text` 19c7a9d1
+### `panels:tabs.restart.text` 1f28e3bd
 
-Run Program {program} again from line 1, every line fresh
+Run Program {program} again from the top, every line fresh
 
 ### `panels:tabs.empty.text` 5cdbfb15
 
@@ -6218,25 +6222,57 @@ Run {number}: this run
 
 Retired, before the calendar
 
-### `panels:variables.empty.text` 944bb710
+### `panels:variables.empty.text` f4c251ef
 
-You have no variables yet. Add one here, then change it in a program: RESERVE = 3000.
+You have no variables yet. Add one here, or write a line such as var RESERVE = 3000 at the top of a program.
 
-### `panels:variables.type.text` 7d6aea09
+### `panels:variables.type.text` 2632a136
 
-What {name} holds. It can change only while no program line uses {name_again}, and the start value is then reset.
+What {name} holds. It can change only while no other line uses or declares {name_again}, and the start value is then reset.
 
-### `panels:variables.start.text` 3bf93d3f
+### `panels:variables.start.text` 155f91f1
 
-Changing {name}'s start value sets its current value too.
+Changing {name}'s start value rewrites its var line and sets its current value too.
+
+### `panels:variables.declares.text` d92b9c13
+
+{program} declares {name}.
+
+### `panels:variables.uses_none.text` bfc6e43e
+
+No program line uses it.
+
+### `panels:variables.uses_one.text` 222ce388
+
+{programs} uses it.
+
+### `panels:variables.uses_many.text` 3082867b
+
+{programs} use it.
+
+### `panels:variables.also_declares.text` 1fbae6d6
+
+{program} declares it as {value}.
+
+### `panels:variables.not_changed.text` 82db8f77
+
+The variable was not changed: {why}
+
+### `panels:variables.line_now.text` 266b26ee
+
+now {value}
+
+### `panels:variables.line_name.text` 267846eb
+
+Variable's name
 
 ### `panels:variables.now.text` 25616b00
 
 {name} now, as this run's programs have set it{type}.
 
-### `panels:variables.remove.text` 039d8b07
+### `panels:variables.remove.text` 492d0441
 
-Remove {name} (only while no program line uses it)
+Remove {name} and its var line (only while no other line uses it)
 
 ### `panels:variables.new_name.text` 5bbb1987
 
@@ -6250,9 +6286,9 @@ New variable's type
 
 New variable's start value
 
-### `panels:variables.add.text` 4149d415
+### `panels:variables.add.text` 86d942d0
 
-Add the variable (capital letters, digits and underscores, starting with a letter, at least two characters)
+Add the variable as a var line at the top of this program (capital letters, digits and underscores, starting with a letter, at least two characters)
 
 ### `panels:stats.no_growth_cut.text` 56f6dc3a
 
@@ -7041,6 +7077,10 @@ All instructions
 ### `panels:programs.filter_instructions.text` e6643459
 
 Filter instructions
+
+### `panels:programs.card_var.text` bf9bb27b
+
+Create a variable
 
 ### `panels:programs.card_change.text` 5834e67f
 

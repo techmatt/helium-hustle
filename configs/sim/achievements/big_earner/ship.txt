@@ -7,7 +7,7 @@
 # demand rarely peaks that high just then.
 # The demand reading needs Market Awareness this run (research cheapest buys it early);
 # until then the circuits pad just waits, full.
-@var CIRCUIT_DEMAND = 65
+var CIRCUIT_DEMAND = 65
 
 2x load pads
 launch pads he3

@@ -87,7 +87,6 @@
         "loadout_name_max": 40,
         "fund_verb": 1,
         "line_text_max": 200,
-        "variable_max": 32,
         "variable_name_max": 24
       }
     },

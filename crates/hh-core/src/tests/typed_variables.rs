@@ -1,10 +1,10 @@
 //! (487) Variables that hold an ideology, a resource or a project
-//! (docs/rules/programs-variables.md): the table and its types, a line naming one against the
+//! (docs/rules/programs-variables.md): their types, a line naming one against the
 //! same line with the name typed in, comparisons, assignment, and saved programs.
 
 use std::collections::BTreeSet;
 
-use super::support::{coloned, everything_open, own, put, put_ok, red};
+use super::support::{coloned, everything_open, own, put, put_ok, red, reds};
 use super::{f, outcomes, rules, set};
 use crate::content::{content, AXES};
 use crate::modules::programs::{self, variables};
@@ -149,14 +149,25 @@ fn the_wrong_type_is_red_and_says_the_type() {
         ("if GOOD > titanium", "names compare with = alone"),
         ("if COUNT rank > 2", "COUNT is a number: an ideology goes there"),
         ("if credits > GOOD", "GOOD is a resource: a number goes there"),
-        ("NEW = 5", "no variable NEW (add it in the Variables panel)"),
-        ("promote NEW", "no variable NEW (add it in the Variables panel)"),
+        ("NEW = 5", "no variable NEW: add var NEW = <value> at the top of this program"),
+        ("promote NEW", "no variable NEW: add var NEW = <value> at the top of this program"),
+        ("var COUNT = titanium", "COUNT is a number: Program E declares it first"),
     ] {
         let why = red(&r, &g, line).unwrap_or_else(|| panic!("{line} reads"));
-        assert!(why.contains(says), "{line}: {why}");
-        // The program refuses it too, whatever the client.
+        let first = line.starts_with("var ");
+        assert!(first || why.contains(says), "{line}: {why}");
+        // The program keeps it as red text too, whatever the client. (A tab before the other's gives
+        // the type: the last one has a line of its own here.)
         let (op, var) = parse_line(line).unwrap();
-        assert!(put(&r, &mut g, vec![Entry { var, ..Entry::new(op) }]).is_err(), "{line}");
+        if first {
+            let mut lines = g.run.programs[4].entries.clone();
+            lines.push(Entry::new(op));
+            r.apply(&mut g, &Action::SetProgram { program: 4, entries: lines }).unwrap();
+            assert!(reds(&r, &g, 4)[0].1.contains("already declares COUNT"));
+        } else {
+            put(&r, &mut g, vec![Entry { var, ..Entry::new(op) }]).unwrap();
+            assert_eq!(reds(&r, &g, 0), [(0, why)], "{line}");
+        }
     }
 }
 
@@ -174,7 +185,7 @@ fn a_type_changes_only_while_no_line_names_it() {
     put_ok(&r, &mut g, vec![]);
     for kind in [VarType::Project, VarType::Ideology, VarType::Resource, VarType::Number] {
         change(&mut g, kind).unwrap();
-        let start = g.career.variables["GOOD"].clone();
+        let start = g.run.declared["GOOD"].start.clone();
         assert_eq!(start.kind(), kind);
         assert_eq!(g.run.variables["GOOD"], start, "now, too");
         // The default is one the panel offers.
@@ -192,7 +203,8 @@ fn a_type_changes_only_while_no_line_names_it() {
     assert!(set(&mut g, "AXIS", f("5").into()).is_err());
     assert!(set(&mut g, "AXIS", named(VarType::Resource, "titanium")).is_err());
     assert!(set(&mut g, "AXIS", named(VarType::Ideology, "titanium")).is_err());
-    assert!(set(&mut g, "NEW", named(VarType::Resource, "land")).is_err());
+    let land = Action::AddVariable { program: 0, name: "NEW".into(), value: named(VarType::Resource, "land") };
+    assert!(r.apply(&mut g, &land).is_err());
     set(&mut g, "AXIS", named(VarType::Ideology, "rationalist")).unwrap();
     let v = r.view(&g);
     let axis = v.variables.iter().find(|x| x.name == "AXIS").unwrap();
@@ -317,8 +329,10 @@ fn a_program_reassigns_its_names_and_acts_on_them() {
     assert_eq!((good.start_name.as_deref(), good.current_name.as_deref()), (Some("Titanium"), Some("Helium-3")));
     let clause = &v.programs[0].conditions[4].as_ref().unwrap().clauses[0];
     assert_eq!((clause.holds, clause.name.as_deref()), (true, Some("Rationalist")));
-    // A new run starts from the start values.
+    // A new run starts from the start values, once a program declares them again.
+    let entries = g.run.programs[4].entries.clone();
     crate::modules::career::new_run(&r, &mut g);
+    r.apply(&mut g, &Action::SetProgram { program: 4, entries }).unwrap();
     assert_eq!(variables::id(&g, "GOOD"), Some("titanium"));
     assert_eq!(variables::id(&g, "AXIS"), Some("humanist"));
 }
@@ -395,35 +409,38 @@ fn saved_programs_bring_their_types_back() {
     let r = rules();
     let mut g = game(&r);
     four(&r, &mut g);
-    let text = "promote GOOD\nfund AXIS up to rank 2\nif GOOD = titanium\n  idle\nfund SHIP max";
+    r.apply(&mut g, &Action::SetProgram { program: 4, entries: vec![] }).unwrap();
+    let text = "var GOOD = titanium\nvar AXIS = humanist\nvar SHIP = foundation grant\n\
+                promote GOOD\nfund AXIS up to rank 2\nif GOOD = titanium\n  idle\nfund SHIP max";
     let e = parse(&r, &g, text).entries;
     put_ok(&r, &mut g, e.clone());
     r.apply(&mut g, &Action::SaveLoadout { program: 0, slot: None, name: "Names".into() }).unwrap();
-    assert_eq!(g.career.library[0].variables.keys().collect::<Vec<_>>(), ["AXIS", "GOOD", "SHIP"]);
     put_ok(&r, &mut g, vec![]);
-    for n in ["AXIS", "GOOD", "SHIP"] {
-        r.apply(&mut g, &Action::RemoveVariable { name: n.into() }).unwrap();
-    }
+    assert!(g.run.declared.is_empty());
     let load = Action::LoadLoadout { loadout: 0, program: 0 };
     let mut back = g.clone();
     r.apply(&mut back, &load).unwrap();
     assert_eq!(back.run.programs[0].entries, e);
     assert_eq!(variables::kind(&back, "AXIS"), Some(VarType::Ideology));
     assert_eq!(variables::id(&back, "GOOD"), Some("titanium"));
-    // The name taken with another type: never overwritten, the lines that don't fit red, with
-    // what they would hold; an `if` among them takes its body along.
-    typed(&r, &mut g, "GOOD", VarType::Number, "7");
-    r.apply(&mut g, &load).unwrap();
-    assert_eq!(g.career.variables["GOOD"], f("7").into());
+    // The name declared with another type by an earlier tab: that one counts, the lines that don't
+    // fit red; an `if` among them takes its body along.
+    let number = parse(&r, &g, "var GOOD = 7").entries;
+    put_ok(&r, &mut g, number);
+    r.apply(&mut g, &Action::LoadLoadout { loadout: 0, program: 1 }).unwrap();
+    assert_eq!(g.run.declared["GOOD"].start, f("7").into());
     let v = r.view(&g);
-    let errors = &v.programs[0].errors;
-    assert!(errors[0].as_deref().is_some_and(|w| w.contains("GOOD is a number")), "{errors:?}");
-    assert!(errors[1].is_none() && errors[2].is_some() && errors[3].is_some() && errors[4].is_none(), "{errors:?}");
+    let errors = &v.programs[1].errors;
+    let why = errors[0].as_deref();
+    assert_eq!(why, Some("GOOD is a number: Program A declares it first"), "{errors:?}");
+    assert!(errors[3].as_deref().is_some_and(|w| w.contains("GOOD is a number")), "{errors:?}");
+    let red: Vec<usize> = (0..errors.len()).filter(|&i| errors[i].is_some()).collect();
+    assert_eq!(red, [0, 3, 5, 6], "{errors:?}");
     // A program's `load` of it is then done: the tab holds it as it loads here.
-    assert!(programs::holds_loadout(&r, &g, 0, 0));
+    assert!(programs::holds_loadout(&r, &g, 0, 1));
     // The library as the page exports it.
     let json = serde_json::to_string(&g.career.library).unwrap();
-    assert!(json.contains(r#""GOOD":{"resource":"titanium"}"#), "{json}");
+    assert!(json.contains(r#"{"op":"var","name":"GOOD","value":{"resource":"titanium"}}"#), "{json}");
     let library = serde_json::from_str(&json).unwrap();
     assert_eq!(g.career.library, Vec::from_iter::<Vec<crate::state::Loadout>>(library));
 }
@@ -564,8 +581,8 @@ fn the_instructions_list_the_line() {
     }
 }
 
-/// (493) A program saved while a variable it names wasn't in the table loads as its instructions
-/// once it is, blocks and their bodies too, and a repeated `load` finds it there.
+/// (493) A program saved while no program declared a variable it names loads as its instructions
+/// once one does, blocks and their bodies too, and a repeated `load` finds it there.
 #[test]
 fn a_program_saved_before_its_variable_loads_as_instructions_after() {
     let r = rules();
@@ -588,11 +605,8 @@ fn a_long_line_kept_as_text_loads_whole() {
     let r = rules();
     let mut g = game(&r);
     let long = format!("nothing reads this {}", "x".repeat(r.p.programs.line_text_max));
-    g.career.library.push(crate::state::Loadout {
-        name: "L".into(),
-        entries: vec![Entry::new(Op::Unparsed { text: long.clone() }), Entry::command("idle", 1)],
-        variables: Default::default(),
-    });
+    let entries = vec![Entry::new(Op::Unparsed { text: long.clone() }), Entry::command("idle", 1)];
+    g.career.library.push(crate::state::Loadout::new("L", entries));
     r.apply(&mut g, &Action::LoadLoadout { loadout: 0, program: 1 }).unwrap();
     assert_eq!(g.run.programs[1].entries[0].op, Op::Unparsed { text: long });
 }
@@ -603,17 +617,20 @@ fn a_long_line_kept_as_text_loads_whole() {
 fn a_loaded_variable_makes_other_tabs_red_lines_read() {
     let r = rules();
     let mut g = game(&r);
-    typed(&r, &mut g, "COUNT", VarType::Number, "3");
-    let e = parse(&r, &g, "COUNT = COUNT + 1\nidle\n").entries;
-    put_ok(&r, &mut g, e);
-    r.apply(&mut g, &Action::SaveLoadout { program: 0, slot: None, name: "L".into() }).unwrap();
-    put_ok(&r, &mut g, vec![]);
-    r.apply(&mut g, &Action::RemoveVariable { name: "COUNT".into() }).unwrap();
     let waits = parse(&r, &g, "if COUNT > 1:\n  idle\n").entries;
     r.apply(&mut g, &Action::SetProgram { program: 1, entries: waits }).unwrap();
     r.apply(&mut g, &Action::SaveLoadout { program: 1, slot: None, name: "B".into() }).unwrap();
-    let load = parse(&r, &g, "load \"L\" into C\n").entries;
+    assert!(matches!(g.run.programs[1].entries[0].op, Op::Unparsed { .. }));
+    let e = parse(&r, &g, "var COUNT = 3\nCOUNT = COUNT + 1\nidle\n").entries;
+    g.career.library.push(crate::state::Loadout::new("L", e));
+    // Two loads, one after the other: the first program is what names L.
+    g.career.library.push(crate::state::Loadout::new("Next", parse(&r, &g, "load \"L\" into C").entries));
+    let load = parse(&r, &g, "load \"Next\" into D").entries;
     put_ok(&r, &mut g, load);
+    // The variable is there before L ever loads.
+    let p = &g.run.programs[1];
+    assert_eq!(crate::program_text::to_text(&p.entries), "if COUNT > 1:\n  idle\n");
+    assert!(!p.unsaved());
     g.run.program_touched = false;
     r.advance(&mut g, 1);
     let p = &g.run.programs[1];

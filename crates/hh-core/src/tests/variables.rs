@@ -1,10 +1,10 @@
-//! (328) Program variables (docs/rules/programs-variables.md): the table, `X = value`, a variable
-//! where a number goes, the unlock, saved programs and the text form.
+//! (328) Program variables (docs/rules/programs-variables.md): `X = value`, a variable where a
+//! number goes, the unlock and the text form. What declares them: `var_lines.rs`.
 
 use super::support::{coloned, lines, own, put, var};
 use super::{all_lines_open, f, logic_open, outcomes, rules, set};
 use crate::modules::programs::variables;
-use crate::program_text::{entry_text, parse, parse_line, to_text};
+use crate::program_text::{entry_text, parse, parse_line};
 use crate::state::{Cmp, Entry, LineOutcome as O, Op, Reading, SetValue};
 use crate::{Action, Fx};
 
@@ -54,7 +54,7 @@ fn lines_read_and_write_their_variables() {
 }
 
 #[test]
-fn an_unknown_variable_is_red_and_refused() {
+fn an_unknown_variable_is_red() {
     let r = rules();
     let mut g = all_lines_open(&r);
     let p = parse(&r, &g, "while credits < RESERVE\n  sell cloud compute");
@@ -63,26 +63,32 @@ fn an_unknown_variable_is_red_and_refused() {
     // 487: a line giving it a value doesn't make it, and says where one is made.
     let p = parse(&r, &g, "RESERVE = 3000\n\nwhile credits < RESERVE\n  sell cloud compute");
     assert_eq!((p.lines[0].status, p.entries.len()), ("red", 3));
-    assert_eq!(p.lines[0].reason.as_deref(), Some("no variable RESERVE (add it in the Variables panel)"));
-    assert!(g.career.variables.is_empty());
-    // In the table, it is an ordinary line, and changes no start value as it is read.
+    let why = "no variable RESERVE: add var RESERVE = <value> at the top of this program";
+    assert_eq!(p.lines[0].reason.as_deref(), Some(why));
+    assert!(g.run.declared.is_empty());
+    // Declared, it is an ordinary line, and changes no start value as it is read.
     let mut with = g.clone();
     var(&r, &mut with, "RESERVE", f("5"));
     let p = parse(&r, &with, "RESERVE = 3000\n\nwhile credits < RESERVE\n  sell cloud compute");
     assert!(p.lines.iter().all(|l| l.status != "red") && matches!(p.entries[0].op, Op::Set { .. }), "{:?}", p.lines);
-    // set_program refuses a line naming one the table lacks.
+    // set_program keeps a line naming one no program declares as red text, until one does.
     let (op, v) = parse_line("BATCH x idle").unwrap();
-    assert!(put(&r, &mut g, vec![Entry { var: v.clone(), ..Entry::new(op.clone()) }]).is_err());
+    let line = Entry { var: v, ..Entry::new(op) };
+    put(&r, &mut g, vec![line.clone()]).unwrap();
+    assert!(matches!(g.run.programs[0].entries[0].op, Op::Unparsed { .. }));
     var(&r, &mut g, "BATCH", f("3"));
-    put(&r, &mut g, vec![Entry { var: v, ..Entry::new(op) }]).unwrap();
-    // Removing it is refused while a line names it.
-    assert!(r.apply(&mut g, &Action::RemoveVariable { name: "BATCH".into() }).is_err());
+    assert_eq!(g.run.programs[0].entries, [line]);
+    // Removing it is refused while a line uses it.
+    let remove = Action::RemoveVariable { name: "BATCH".into() };
+    assert_eq!(r.apply(&mut g, &remove).unwrap_err(), "BATCH is used by Program A, line 1");
     put(&r, &mut g, vec![Entry::command("idle", 1)]).unwrap();
-    r.apply(&mut g, &Action::RemoveVariable { name: "BATCH".into() }).unwrap();
-    assert!(g.career.variables.is_empty() && g.run.variables.is_empty());
+    r.apply(&mut g, &remove).unwrap();
+    assert!(g.run.declared.is_empty() && g.run.programs[4].entries.is_empty());
     // Names: capitals, at least two characters, never a game name.
     for bad in ["B", "lower", "AEGIS", "9LIVES"] {
-        assert!(r.apply(&mut g, &Action::SetVariable { name: bad.into(), value: f("1").into() }).is_err(), "{bad}");
+        let add = Action::AddVariable { program: 0, name: bad.into(), value: f("1").into() };
+        assert!(r.apply(&mut g, &add).is_err(), "{bad}");
+        assert_eq!(parse(&r, &g, &format!("var {bad} = 1")).lines[0].status, "red", "{bad}");
     }
 }
 
@@ -94,7 +100,7 @@ fn one_tab_steers_another_through_a_shared_variable() {
     var(&r, &mut g, "MODE", f("0"));
     // Program A, the director: after day 2, MODE is 1. Program B reacts.
     let a = lines(&r, &g, "if run day > 2\n  MODE = 1\nidle");
-    // SEEN isn't in the table yet: its line is red until it is.
+    // SEEN isn't declared yet: its line is red until it is.
     assert!(parse(&r, &g, "SEEN = SEEN + 1").lines[0].status == "red");
     var(&r, &mut g, "SEEN", f("0"));
     let b = lines(&r, &g, "if MODE = 1\n  SEEN = SEEN + 1\nidle");
@@ -115,8 +121,11 @@ fn one_tab_steers_another_through_a_shared_variable() {
     let mode = v.variables.iter().find(|x| x.name == "MODE").unwrap();
     assert_eq!((&mode.start, &mode.current), (&f("0").into(), &f("1").into()));
     assert!(v.meta_open);
-    // A new run starts from the start values.
+    // A new run starts from the start values, once a program declares them again.
+    let entries = g.run.programs[4].entries.clone();
     crate::modules::career::new_run(&r, &mut g);
+    r.apply(&mut g, &Action::SetProgram { program: 4, entries }).unwrap();
+    assert!(variables::known(&g, "MODE"));
     assert_eq!(variables::value(&g, "MODE"), f("0"));
     assert_eq!(variables::value(&g, "SEEN"), f("0"));
 }
@@ -252,36 +261,6 @@ fn variables_wait_for_metaprogramming() {
     // Cheats on own every programming unlock: variables too.
     super::support::cheat(&r, &mut g, crate::Cheat::ProgrammingUnlocks);
     assert!(r.view(&g).meta_open && crate::cheat::programming_owned(&g));
-}
-
-#[test]
-fn saved_programs_carry_their_variables() {
-    let r = rules();
-    let mut g = all_lines_open(&r);
-    var(&r, &mut g, "RESERVE", f("3000"));
-    var(&r, &mut g, "OTHER", f("5"));
-    let e = lines(&r, &g, "while credits < RESERVE\n  sell cloud compute");
-    put(&r, &mut g, e).unwrap();
-    r.apply(&mut g, &Action::SaveLoadout { program: 0, slot: None, name: "Saver".into() }).unwrap();
-    let saved = &g.career.library[0];
-    assert_eq!(saved.variables.len(), 1, "only the variables its lines name");
-    // Its text is its lines alone (487).
-    assert_eq!(to_text(&g.run.programs[0].entries), "while credits < RESERVE:\n  sell cloud compute\n");
-    // Loading adds the ones the table lacks, never overwriting one it has.
-    put(&r, &mut g, vec![]).unwrap();
-    r.apply(&mut g, &Action::RemoveVariable { name: "RESERVE".into() }).unwrap();
-    var(&r, &mut g, "OTHER", f("6"));
-    r.apply(&mut g, &Action::LoadLoadout { loadout: 0, program: 0 }).unwrap();
-    assert_eq!(g.career.variables.get("RESERVE"), Some(&f("3000").into()));
-    var(&r, &mut g, "RESERVE", f("10"));
-    r.apply(&mut g, &Action::LoadLoadout { loadout: 0, program: 0 }).unwrap();
-    assert_eq!(g.career.variables.get("RESERVE"), Some(&f("10").into()));
-    // A save round-trips the table.
-    let json = serde_json::to_string(&g).unwrap();
-    let back: crate::GameState = serde_json::from_str(&json).unwrap();
-    assert_eq!(back.career.variables, g.career.variables);
-    let entry: Entry = serde_json::from_str(r#"{"op":"command","command":"idle","count":1}"#).unwrap();
-    assert_eq!(entry.var, None);
 }
 
 #[test]

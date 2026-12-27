@@ -765,6 +765,16 @@ ul.plain {
 .variable-new-type {
   width: 6em;
 }
+/* 524: a `var` line's row in Blocks, with the panel's fields. */
+.line-declare .variable-line-name {
+  font-family: var(--font-mono);
+  max-width: 26ch;
+  text-transform: uppercase;
+  color: var(--syn-variable);
+}
+.line-declare .variable-line-now {
+  white-space: nowrap;
+}
 .variable-add {
   display: flex;
   align-items: center;

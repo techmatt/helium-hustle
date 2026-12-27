@@ -6,28 +6,41 @@ Variables panel, and the right column (Variables, Library, All instructions). Th
 and gutter: [programs-editor.md](programs-editor.md); the instructions panel:
 [programs-instructions.md](programs-instructions.md).
 
-- **Variables (Matt, Dec 10; 328; types: Dec 24; 487).** Named values make programs readable and let one
+- **Variables (Matt, Dec 10; 328; types: Dec 24; 487; `var` lines: Dec 27; 524).** Named values make programs readable and let one
   program steer the others (a director tab). Kept simple: names in capitals (digits and
-  underscores too); one table shared by all tabs; no general expressions. **Types:** number
-  (the default), ideology, resource, project (ships are projects), chosen as it is created; room for
-  more later (building, track, saved program). The **Variables** panel (352: atop the right column) is
-  the only place one is created: name, type, start value; a row shows its type, start and live
-  value, names as the game writes them. A type changes there, refused while any line names the
-  variable, as Remove is; the start value resets. Every run starts from the start values. No
-  header lines: text never makes a variable or changes a start value (a list is no variable: 496,
-  [programs-lists.md](programs-lists.md)).
+  underscores too); shared by all programs; no general expressions. **Types:** number,
+  ideology, resource, project (ships are projects); room for
+  more later (building, track, saved program).
+  **One home for a start value (524): a line in the program's text,** `var AXIS = rationalist`, a constant whose
+  type is the variable's. `var` lines stand at the top of a program, before any other instruction (blank lines
+  and notes among them); one lower down is red, saying to move it up; none in `load {…}`'s braces. They take no
+  day and nothing lands on one. **The variables** are those the tabs' programs declare, and every saved
+  program their `load "<program>"` lines name, through chains: no career table, no copy beside a saved
+  program, no leftovers. Of two programs declaring one name the first in load order gives value and type.
+  A run gives the start value when the variable first appears; no load, reload or clear resets it, and it keeps its value if it
+  leaves and comes back; a new run starts over. No conversion of old programs: their lines are red, saying to add a `var` line.
+  **The Variables panel** (352: atop the right column) is a view of those lines: name, type, start, now. Its start
+  or type rewrites the line that gives the value and sets the current value too: in a tab an unsaved edit, only in the Library at
+  once. A type change writes the type's default, refused while any other line names the variable; × is refused while a line uses it. Add
+  writes a line at the top of the open program. A row's hover names the program that declares it, those that use
+  it, and any that declares another value. In Blocks a `var` line is a row with the panel's fields.
+  (A list is no variable: 496, [programs-lists.md](programs-lists.md).)
   **One rule:** a line with a variable in its target does exactly what the same line would with that
   name typed in, by its value when the line runs; what an earlier pass set stays. `fund X` funds by
   X's type. Readings of an ideology, resource or project take one; names compare by `=` only. The
   wrong type is red, naming the type; the right type with the wrong value fails as it runs, the
   reason beside the line. **`X = value`** (no `SET`, no alias: it reads red with the new form) costs its
   day and repeats per processor; X's type says what the right side means; `+` and `-` for numbers.
-  A line naming an unknown variable is red, saying to add it in the panel. A saved program carries its
-  variables' types and start values; loading adds what the table lacks, never overwriting; lines another
+  A line naming a variable no program declares is red, saying to add a `var` line; lines another
   type doesn't fit are red. Blocks shows a line naming a variable read-only, except an `if` or `while`
-  (Dec 12). Unlock: Metaprogramming (Dec 22; 452), always with Cheats. The sim's files declare
-  theirs apart from the program text (`@var`).
-  *Defaults (328):* the table is one per career, kept like the library; the unlock is a career flag, so
+  (Dec 12) and a `var` line. Unlock: Metaprogramming (Dec 22; 452), always with Cheats. The sim's files declare
+  theirs by the same lines.
+  *Defaults (524; Matt, Dec 27: "all six are right"):* a saved program's old `variables` key is skipped, so the library
+  still loads, with no conversion and no notice; a tab holding a saved program, edits and all, stands for it
+  (the first such tab); changing a `var` line's value in Text sets the current value too; a second line for
+  one name in a program is red, naming the first's; Add writes after the program's last `var` line, else first;
+  a variable back in the same run with another type takes the new line's value.
+  *Defaults (328):* the unlock is a career flag, so
   it carries into a super timeline; a variable may be a repeat count; a `load` line leaves the
   fixed program challenge alone, a panel edit after day 0 breaks it; a name is at least two characters and
   never a game name (`AEGIS`); editing a start value sets the current value too; a line whose

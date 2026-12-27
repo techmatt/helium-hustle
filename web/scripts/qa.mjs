@@ -1274,7 +1274,7 @@ async function pass(seed, width, theme, others = []) {
         if (!(await exists(`[data-variable="${name}"]`))) note('input', `the Variables panel: ${name} = ${value} wasn't added`);
       }
       await openText();
-      const src = ['while credits < RESERVE:', '  if science > HALF:', '    sell cloud compute', 'RESERVE = RESERVE + KILO', 'build solar panel'].join('\n') + '\n';
+      const src = ['var HALF = 0.5', 'var KILO = 1000', 'var RESERVE = 3000', 'while credits < RESERVE:', '  if science > HALF:', '    sell cloud compute', 'RESERVE = RESERVE + KILO', 'build solar panel'].join('\n') + '\n';
       await setValue('[data-testid="text-editor-area"]', src);
       await sleep(500);
       const red = await evaluate(`[...document.querySelectorAll('[data-testid="text-editor"] [data-line-status="red"]')].map((e) => Number(e.dataset.line) + 1)`);

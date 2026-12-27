@@ -244,6 +244,62 @@ pub(crate) fn list_name(text: &str) -> Option<&str> {
     (programs::variables::well_formed(name) && right.trim_start().starts_with('[')).then_some(name)
 }
 
+/// (524) What follows `var` on a line that starts with it, whatever it is; `None` for any other line,
+/// one about a variable named VAR (`VAR = 3`, `VAR x idle`) among them.
+pub(crate) fn var_text(text: &str) -> Option<&str> {
+    let text = text.trim();
+    let word = text.find(char::is_whitespace).unwrap_or(text.len());
+    let (first, rest) = (&text[..word], text[word..].trim_start());
+    let count = rest.starts_with(['x', '×', '*']) && !rest.contains('=');
+    (first.eq_ignore_ascii_case("var") && !rest.starts_with('=') && !count).then_some(rest)
+}
+
+/// (524) `var <NAME> = <value>`: a number, or an ideology's, a resource's or a project's name,
+/// written out; `None` for a line of another form.
+pub(super) fn var_line(line: &str) -> Result<Option<Op>, String> {
+    use programs::variables::{kind_of, not_a_game_word, thing_name, well_formed};
+    let Some(rest) = var_text(line) else {
+        return Ok(None);
+    };
+    // No `=` yet: the first word is the name.
+    let first = rest.split_whitespace().next().unwrap_or("");
+    let (name, right) = rest.split_once('=').map_or((first, None), |(n, x)| (n.trim(), Some(x.trim())));
+    if name.is_empty() {
+        return Err("var <NAME> = <value>: which variable?".to_string());
+    }
+    if !well_formed(name) {
+        let upper = name.to_uppercase();
+        return Err(if well_formed(&upper) {
+            format!("{name:?}: a variable's name is in capitals ({upper})")
+        } else {
+            format!(
+                "{name:?}: a variable's name is capital letters, digits and underscores, starting with a letter, \
+                 at least two characters"
+            )
+        });
+    }
+    if !not_a_game_word(name) {
+        return Err(format!("{name} is a name in the game, so it can't be a variable"));
+    }
+    let Some(right) = right.filter(|x| !x.is_empty()) else {
+        return Err(format!("var {name} = what? (a number, or an ideology, resource or project)"));
+    };
+    if right.starts_with('[') {
+        return Err(format!("a list takes no var: {name} = [a, b, c]"));
+    }
+    let value = if let Ok(v) = Fx::parse(right) {
+        VarValue::Number(v)
+    } else if let Some(id) = thing_named(right) {
+        let named = kind_of(&id).and_then(|k| VarValue::named(k, &id));
+        named.ok_or_else(|| format!("a variable can't hold {}", thing_name(&id)))?
+    } else {
+        return Err(format!(
+            "{right:?} isn't a number, or an ideology, resource or project: a start value is written out"
+        ));
+    };
+    Ok(Some(Op::Var { name: name.to_string(), value }))
+}
+
 /// (496) Why a list anywhere but on its own two lines doesn't read.
 pub(super) const LIST_LINES: &str =
     "a list is written on a line of its own, NAME = [a, b, c], and read by one, VARIABLE = NAME[key]";

@@ -232,8 +232,8 @@ impl Entry {
         self.uses().into_iter().map(|(name, _)| name).collect()
     }
 
-    /// (503) Every program variable the line names, in the braces of a `load {...}` line too: what
-    /// holds a variable in the table, and what a saved program keeps.
+    /// (503) Every program variable the line uses, in the braces of a `load {...}` line too: a `var`
+    /// line's name isn't one (it declares it).
     pub fn variables_within(&self) -> Vec<String> {
         let braced = self.braced();
         let inner = braced.iter().flat_map(Entry::variables);
@@ -400,13 +400,10 @@ impl Entry {
                 };
                 format!("assign_processors {}", shares.iter().map(one).collect::<Vec<_>>().join(", "))
             }
+            Op::Var { name, value } => format!("var {name} = {}", value.describe()),
             Op::Set { var, value } => format!("{var} = {}", value.describe(var)),
             Op::List { name, entries } => {
-                let one = |v: &VarValue| match v {
-                    VarValue::Number(n) => n.to_string(),
-                    VarValue::Named(n) => n.id().to_string(),
-                };
-                format!("{name} = [{}]", entries.iter().map(one).collect::<Vec<_>>().join(", "))
+                format!("{name} = [{}]", entries.iter().map(VarValue::describe).collect::<Vec<_>>().join(", "))
             }
             Op::Lookup { var, list, key } => match key {
                 ListKey::Number(n) => format!("{var} = {list}[{n}]"),
@@ -617,6 +614,10 @@ pub enum Op {
     /// pools the listed tabs' processors with the free ones and gives each its share
     /// (`programs::shared_out`). One tab alone is [`Verb::AssignProcessors`].
     Assign { shares: Vec<Share> },
+    /// (524) `var <NAME> = <value>`: free, as a note is: declares a program variable, its start value
+    /// and so its type. It stands at a program's top, above every other instruction
+    /// (`programs::Block`), where the pointer never comes ([`Program::top`]).
+    Var { name: String, value: VarValue },
     /// (328, 487) `<VAR> = ...` (the day, once per running processor): gives a program variable a number, a
     /// reading's value, itself plus or minus a number, or a name, as its type takes
     /// (docs/rules/programs-variables.md). JSON `variable`: a line's own `var` (its
@@ -641,7 +642,7 @@ pub enum Op {
     },
     /// (463) `continue`: free, no outcome. Sends the pointer round the innermost `while` or
     /// `until done` around it (a `while` by its condition, an `until done` always on a fresh
-    /// pass), or with none to the program's first line. A struct variant, so a stray key is
+    /// pass), or with none to the program's top ([`Program::top`]). A struct variant, so a stray key is
     /// refused.
     Continue {},
     /// (463) `break`: free, no outcome. Ends the innermost `while` or `until done` around it:
@@ -708,10 +709,10 @@ impl Op {
         matches!(self, Op::Note { .. } | Op::Unparsed { .. })
     }
 
-    /// `continue`, `break`, `breakpoint` or (496) a list: a free line with nothing to run, no goal
-    /// and no outcome of its own.
+    /// `continue`, `break`, `breakpoint`, (496) a list or (524) a `var` line: a free line with nothing
+    /// to run, no goal and no outcome of its own.
     pub fn is_free_control(&self) -> bool {
-        matches!(self, Op::Continue {} | Op::Break {} | Op::Breakpoint {} | Op::List { .. })
+        matches!(self, Op::Continue {} | Op::Break {} | Op::Breakpoint {} | Op::List { .. } | Op::Var { .. })
     }
 
     /// A block line: the lines one deeper under it are its body.
@@ -827,6 +828,23 @@ impl VarType {
     }
 }
 
+/// (524) Which program: a tab's, or one in the Library that no tab holds.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ProgramAt {
+    Tab(u32),
+    Library(u32),
+}
+
+/// (524) A program variable as a `var` line declares it: its start value and the program whose
+/// line gives it (`programs::variables::walk`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Declared {
+    pub start: VarValue,
+    pub by: ProgramAt,
+}
+
 /// (487) A program variable's value, and so its type. JSON: a number as its decimal string
 /// (`"3000.000000"`), a name under its type (`{"resource": "titanium"}`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -860,6 +878,14 @@ impl VarValue {
             VarValue::Named(Named::Ideology(_)) => VarType::Ideology,
             VarValue::Named(Named::Resource(_)) => VarType::Resource,
             VarValue::Named(Named::Project(_)) => VarType::Project,
+        }
+    }
+
+    /// Its number, or its thing's id ([`Entry::describe`]).
+    fn describe(&self) -> String {
+        match self {
+            VarValue::Number(n) => n.to_string(),
+            VarValue::Named(n) => n.id().to_string(),
         }
     }
 
@@ -1274,9 +1300,9 @@ pub struct Cleared {
     pub source: Option<u32>,
     #[serde(default, skip_serializing_if = "is_default")]
     pub inline: bool,
-    /// The start values of the variables the lines name (one may be removed meanwhile).
-    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
-    pub variables: BTreeMap<String, VarValue>,
+    /// (524) A key saves held up to rules revision 222, so those still load: read and dropped.
+    #[serde(default, skip_serializing, deserialize_with = "dropped")]
+    pub variables: (),
 }
 
 /// (413) A line's result this pass, in the editor's grip tint.
@@ -1449,7 +1475,29 @@ pub enum Saved {
     Was(#[serde(deserialize_with = "stored")] Vec<Entry>),
 }
 
+/// (524) The first line past a program's `var` lines, which stand at its top with notes among them:
+/// where its pointer starts, and comes back to past the last line. The program's length when it
+/// has no other line: nothing runs.
+pub fn top_of(entries: &[Entry]) -> usize {
+    let head = entries.iter().take_while(|e| matches!(e.op, Op::Var { .. }) || e.op.is_text());
+    head.enumerate().filter(|(_, e)| matches!(e.op, Op::Var { .. })).last().map_or(0, |(i, _)| i + 1)
+}
+
 impl Program {
+    /// (524) [`top_of`] its lines.
+    pub fn top(&self) -> usize {
+        top_of(&self.entries)
+    }
+
+    /// Line `line`, or the top when it is past the last.
+    pub fn wrap(&self, line: usize) -> usize {
+        if line < self.entries.len() {
+            line
+        } else {
+            self.top()
+        }
+    }
+
     /// (395) The tab holds unsaved edits: lines, and not the ones last loaded into it or
     /// saved from it (an empty tab never does; lines written from scratch and never saved do).
     /// (398) A Text draft not applied yet counts too, an empty tab's included, until the page

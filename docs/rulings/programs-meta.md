@@ -61,7 +61,7 @@ The lines as implemented: [rules/programs-verbs.md](../rules/programs-verbs.md).
   variable anywhere the same line could in a program (`load {fund AXIS up to rank 5} into B`, `load
   {MODE = 2} into this`). The loaded line keeps the name, and the variable is read each time that
   line runs, never frozen at the load. Whatever finds a line's variables looks in the braces too
-  (removing one, its type, saving and loading, errors on the `load` line, highlighting). Done when
+  (removing one, its type, errors on the `load` line, highlighting). Done when
   the tab holds those lines as written, names and all. Lists stay out, an `X = LIST[key]` line too,
   as do block lines, notes, `continue`, `break` and nested braces. *Default (503):* in Blocks such a
   line stays editable in its code box.

@@ -7,11 +7,11 @@
 # Geopolitical Intelligence (it opens the ideology Funds) comes before the other research, or
 # cheaper rows take every 400 science first.
 # ICE: the Fabricators cost some and nothing here mines it, so it is bought.
-@var SPARE = 8
-@var RICH_TI = 500
-@var ENGINES = 2
-@var OPENED = 0
-@var OPEN_CREDITS = 3000
+var SPARE = 8
+var RICH_TI = 500
+var ENGINES = 2
+var OPENED = 0
+var OPEN_CREDITS = 3000
 
 while solar_panel owned < 3
   if titanium < 15

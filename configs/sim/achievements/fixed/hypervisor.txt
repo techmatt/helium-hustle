@@ -16,7 +16,7 @@
 # 0: a research run (science stays science, for Pure Research); 1: an Earth Tech run (late
 # science goes to Earth, for Hands Off the Lab). Variables restart from this value at every
 # run start, so only the Earth Tech runs need to set it.
-@var LAB_RUN = 0
+var LAB_RUN = 0
 
 @include opening
 load "ship" into 3

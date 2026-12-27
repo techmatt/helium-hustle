@@ -8,9 +8,9 @@
 # driver (He-3 sits at its cap) waits days for 200 spare. Holding the earner and the Humanist
 # funding under 70% of the cap, or buying panels up to 12 energy a day instead of 6, moved
 # nothing on the tuning seeds, so neither is here.
-@var SHARE = 50
-@var GROUNDS = 3
-@var SEGMENTS = 1
+var SHARE = 50
+var GROUNDS = 3
+var SEGMENTS = 1
 
 @include base
 if energy per day < 6

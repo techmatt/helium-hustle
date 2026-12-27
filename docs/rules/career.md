@@ -97,8 +97,9 @@ first day. A forced retirement and a program's `retire` follow the day's own che
 9. Derived resources and pads refreshed (processors from Data Centers, a pad per Launch Pad).
 10. Empty programs, one processor on Program A (`start_processors`) and the rest free
     (436, [programs.md](programs.md)), in every new run: a retirement by hand, forced or by
-    a program's `retire`, a fall, a won timeline, Act 2's first run. The program variables
-    start from their start values (328).
+    a program's `retire`, a fall, a won timeline, Act 2's first run. Program variables start
+    over (328): each takes its `var` line's value when its program is first there
+    ([programs-variables.md](programs-variables.md)).
 11. Fresh markets: a new swing each, every demand level at rest ([demand.md](demand.md)), no
     speculators, no credits counted and a full countdown to the first wave
     ([speculators.md](speculators.md)).

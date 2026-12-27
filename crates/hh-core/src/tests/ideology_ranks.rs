@@ -136,7 +136,7 @@ fn a_breakdown_names_the_rank_behind_an_output() {
     ] {
         let mut g = g.clone();
         let ice = crate::state::VarValue::Named(crate::state::Named::Resource("ice".into()));
-        programs::variables::set_variable(&r, &mut g, "GOOD", &ice).unwrap();
+        super::support::var(&r, &mut g, "GOOD", ice);
         g.run.programs[0].entries = crate::program_text::parse(&r, &g, text).entries;
         let flow = crate::state::Flow { produced: f("2"), ..Default::default() };
         g.run.today.flows.insert(res.into(), [("program:0".to_string(), flow)].into());

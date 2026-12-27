@@ -1,6 +1,7 @@
 //! (496) A program's lists (docs/rules/programs-lists.md): `NAME = [a, b, c]`, a free line that
 //! belongs to the program it is written in, and `X = NAME[key]`, the only line that reads one. The
 //! entries are looked up in the program's own lines as the lookup runs: nothing else holds them.
+//! And (524) which of a program's `var` lines first declares each name.
 
 use std::borrow::Cow;
 use std::collections::BTreeMap;
@@ -16,9 +17,9 @@ struct Def {
     kind: Option<VarType>,
 }
 
-/// The lists `entries` define, by name: what a line's place in its program is checked against
-/// ([`check_line`] sees the line alone).
-pub struct Lists(BTreeMap<String, Def>);
+/// The lists `entries` define and (524) the variables they declare (the line of each), by name: what
+/// a line's place in its program is checked against ([`check_line`] sees the line alone).
+pub struct Lists(BTreeMap<String, Def>, BTreeMap<String, usize>);
 
 impl Lists {
     pub fn of(entries: &[Entry]) -> Lists {
@@ -37,7 +38,7 @@ impl Lists {
                 out.insert(name.to_string(), Def { line, kind });
             }
         }
-        Lists(out)
+        Lists(out, variables::var_lines(entries).into_iter().map(|(line, name, _)| (name, line)).collect())
     }
 
     /// The names of the lists that read, with their entries' type.
@@ -52,9 +53,13 @@ impl Lists {
 
     /// Why line `line`, `e`, can't stand in the program for its lists, whatever the variables: a
     /// name defined twice (the later line), a list the program doesn't write, a list's name where
-    /// a variable's goes.
+    /// a variable's goes, (524) a variable declared twice (the later line).
     pub fn form_error(&self, line: usize, e: &Entry) -> Option<String> {
         match &e.op {
+            Op::Var { name, .. } => {
+                let first = self.1.get(name).filter(|l| **l < line)?;
+                Some(format!("this program already declares {name}, on line {}", first + 1))
+            }
             Op::List { name, .. } => {
                 let first = self.0.get(name).filter(|d| d.kind.is_some() && d.line != line)?;
                 Some(format!("this program already has a list {name}, on line {}", first.line + 1))
@@ -182,7 +187,7 @@ fn read_again(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Option<Entr
     }
     let (op, var) = parse_line(text).ok()?;
     let now = Entry { gap: e.gap, var, ..Entry::at(op, e.depth) };
-    let of_lists = matches!(now.op, Op::List { .. } | Op::Lookup { .. });
+    let of_lists = matches!(now.op, Op::List { .. } | Op::Lookup { .. }) && variables::unknown(g, &now).is_none();
     (of_lists && variables::type_error(g, &now).is_none() && check_line(r, g, &now, block).is_ok()).then_some(now)
 }
 

@@ -400,10 +400,15 @@ pub struct Run {
     pub paid: BTreeMap<String, BTreeMap<String, Fx>>,
     pub land_bought: u32,
     pub programs: Vec<Program>,
-    /// (328) The program variables' current values, shared by every tab: each run starts
-    /// from the career's start values (`Career.variables`); an `X = value` line changes them.
+    /// (328) The program variables' current values, shared by every tab: each takes its start value
+    /// when it first appears in the run (524), and an `X = value` line changes it. One no program
+    /// declares any more keeps its value here for the run, should it come back.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub variables: BTreeMap<String, VarValue>,
+    /// (524) The program variables there are, by name, read from the programs' `var` lines
+    /// (`programs::variables::refresh`): nothing here that those lines don't say.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub declared: BTreeMap<String, Declared>,
     pub pads: Vec<Pad>,
     /// The Mass Driver's good and cargo (271; a run's, like the pads).
     #[serde(default, skip_serializing_if = "is_default")]
@@ -602,10 +607,9 @@ pub struct Career {
     /// while empty.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub talents: Vec<TalentSetup>,
-    /// (328) The program variables' start values (487: so their types), by name: one table for every tab,
-    /// kept across retirements and timelines (the Variables panel's; docs/rules/programs-variables.md).
-    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
-    pub variables: BTreeMap<String, VarValue>,
+    /// (524) A key saves held up to rules revision 222, so those still load: read and dropped.
+    #[serde(default, skip_serializing, deserialize_with = "dropped")]
+    pub variables: (),
     /// The startup program (293; Metaprogramming's): the library slot that loads into the first
     /// tab at every run's start. Kept across retirements and timelines; absent while none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -768,10 +772,16 @@ pub struct Loadout {
     pub name: String,
     #[serde(deserialize_with = "program::stored")]
     pub entries: Vec<Entry>,
-    /// (328) The start values of the variables its lines name, as they stood when saved:
-    /// loading adds those the table lacks (never overwriting one it has).
-    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
-    pub variables: BTreeMap<String, VarValue>,
+    /// (524) A key saved programs held up to rules revision 222, so those still load: read and
+    /// dropped.
+    #[serde(default, skip_serializing, deserialize_with = "dropped")]
+    pub variables: (),
+}
+
+impl Loadout {
+    pub fn new(name: impl Into<String>, entries: Vec<Entry>) -> Loadout {
+        Loadout { name: name.into(), entries, variables: () }
+    }
 }
 
 /// A saved Cortex talent setup (360): a display name (duplicates are fine) and the setup,

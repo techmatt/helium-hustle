@@ -1165,20 +1165,23 @@ export function nextStart(v: View): StartRow[] {
   return starts.rows;
 }
 
-/** The engine's parse of a text-editor draft, against the game in play (what is
- * unlocked this run). Throws the engine's error. */
-export function parseProgramText(text: string): ParsedText {
-  return engine.parseProgramText(game.state, text);
+/** (524) No program tab: a line read alone, by the game's own variables. */
+export const NO_TAB = 0xffffffff;
+
+/** The engine's parse of a text-editor draft of program `program`, against the game in play
+ * (what is unlocked this run). Throws the engine's error. */
+export function parseProgramText(text: string, program: number): ParsedText {
+  return engine.parseProgramText(game.state, text, program);
 }
 
 /** The text editor's instruction panel against the game in play. */
-export function programInstructions(text: string, cursor: number): InstructionGroup[] {
-  return engine.programInstructions(game.state, text, cursor);
+export function programInstructions(text: string, cursor: number, program: number): InstructionGroup[] {
+  return engine.programInstructions(game.state, text, cursor, program);
 }
 
 /** (461) The Text mode's gray completion against the game in play. */
-export function programComplete(text: string, line: number): Completion | null {
-  return engine.programComplete(game.state, text, line);
+export function programComplete(text: string, line: number, program: number): Completion | null {
+  return engine.programComplete(game.state, text, line, program);
 }
 
 /** (512) The hovers on one line of a Text draft, against the game in play. */

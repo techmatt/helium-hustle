@@ -22,7 +22,7 @@ and it never holds an `until done:` open. It sets nothing and never changes whil
 - **Its program's own.** The lookup finds the list in its program's lines as it runs: anywhere in
   them, below the lookup or in a block that never runs included. Another tab's list is not seen, so two
   tabs may each have a list of one name. It is saved, loaded, exported and undone with the lines, and
-  is not in the Variables table or panel.
+  is not in the Variables panel.
 - **Entries** are written out, at least one, all of one type: numbers, or names of ideologies,
   resources or projects, with what a variable of that type may hold (no land, no processors). The
   same entry may stand twice. No variable, reading or list may stand as one, and no empty entry (a
@@ -44,7 +44,7 @@ the only line that reads a list: not a target, a condition, a count or an `up to
   another type.
 - **No such entry** (0 or less, or past the end), or a key that reads nothing now: the line
   **fails**, the variable stays as it was, and the result's `why` says so ("PROJECT_LIST has 4
-  entries, and run number is 5"; "COUNT rounds down to 0" for one with a fraction). A run's variables start at their start values, so that value is the
+  entries, and run number is 5"; "COUNT rounds down to 0" for one with a fraction). A run's variables start at their `var` lines' values, so that value is the
   fallback. A written `0` reads, and fails so.
 - **X must have the list's type.** A resource entry never turns into its stock for a number
   variable, as `X = titanium` does.

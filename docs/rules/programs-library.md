@@ -8,8 +8,8 @@ programs, as many as are saved (360: no cap), each a display name (trimmed, 1 to
 characters) and its lines. Saving copies a program's lines into a new slot or over one; a new
 save under a name already held replaces the first loadout of that name in place (389: no
 duplicate; duplicates already held, from an import, stay until deleted); loading replaces a program's lines with a slot's, as `set_program` does,
-processors unchanged. It keeps its variables' types and start values
-([programs-variables.md](programs-variables.md), *Saved programs*). A saved program keeps every line, locked, note and unparsed ones too, and its blank lines (492; not in its count of lines).
+processors unchanged. Its `var` lines carry its variables' start values
+([programs-variables.md](programs-variables.md)). A saved program keeps every line, locked, note and unparsed ones too, and its blank lines (492; not in its count of lines).
 
 **Unsaved edits (395).** Each tab keeps how its lines stand against the library
 (`Program.saved`): `never` loaded or saved, the `same` lines as last loaded into it or saved
@@ -28,7 +28,7 @@ start empty, `never`.
 **An emptied tab is a cleared tab (443).** An edit (`set_program`, `edit_program`), or a program's
 `load {} into` line (491, which also sets its processors to 0), that takes a tab's last lines leaves it as if nothing was ever loaded: `never`, no source, no inline mark;
 after an edit its processors and draft flag stay. What it took (`Cleared`: the lines, how they stood, their
-source or mark, their variables' start values) joins the tab's `Program.cleared` until a load that puts lines in the tab drops the list; a source in it follows the Library's
+source or mark) joins the tab's `Program.cleared` until a load that puts lines in the tab drops the list; a source in it follows the Library's
 slots as the tab's own does. `undo_clear` puts one back ([programs-actions.md](programs-actions.md)).
 
 **The editor's lists** (376, display only): every command, building, research item, project,

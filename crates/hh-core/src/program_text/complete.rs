@@ -38,7 +38,8 @@ fn phrase(label: &str) -> &str {
 }
 
 /// (461) The completion of text line `line` of `text`, the caret at its end; `None` where
-/// nothing is plainly right.
+/// nothing is plainly right. The variables are the game's: a tab's draft is asked about in
+/// [`super::drafted`].
 pub fn complete(r: &Rules, g: &GameState, text: &str, line: usize) -> Option<Completion> {
     let lines: Vec<&str> = text.split('\n').collect();
     let raw = *lines.get(line)?;
@@ -53,7 +54,7 @@ pub fn complete(r: &Rules, g: &GameState, text: &str, line: usize) -> Option<Com
         let new = format!("{indent}{sample}");
         let mut with = lines.clone();
         with[line] = &new;
-        let p = parse(r, g, &with.join("\n"));
+        let p = read_text(r, g, &with.join("\n"));
         let ok = p.lines.get(line).is_some_and(|l| l.status != "red" && l.status != "blank");
         (p, ok)
     };
@@ -114,7 +115,7 @@ pub fn complete(r: &Rules, g: &GameState, text: &str, line: usize) -> Option<Com
 /// (487) What may follow a variable and an `=`: the body up to there, what is typed past it
 /// (lowercase, single spaces) and, by the variable's type, the names it can hold (as the Variables
 /// panel offers them) or, for a number an `X = value` line sets, the readings (`items`: the `if`
-/// entry's). `None` anywhere else.
+/// entry's). (524) After a `var` line's `=`, every name a variable can hold. `None` anywhere else.
 fn given<'a>(
     r: &Rules,
     g: &GameState,
@@ -123,7 +124,8 @@ fn given<'a>(
 ) -> Option<(&'a str, String, Vec<String>)> {
     let at = body.rfind('=')?;
     let var = body[..at].split_whitespace().next_back().filter(|n| well_formed(n))?;
-    let kind = variables::kind(g, var)?;
+    let declares = var_text(body).is_some();
+    let kind = variables::kind(g, var);
     let after = &body[at + 1..];
     let typed = after.trim_start();
     if typed.is_empty() {
@@ -135,10 +137,12 @@ fn given<'a>(
     if !line && after.split_whitespace().any(|w| w.eq_ignore_ascii_case("and") || w.eq_ignore_ascii_case("or")) {
         return None;
     }
+    let of = |k: VarType| variables::choices(r, g, k).into_iter().map(|(id, _)| name_of(&id));
     let values: Vec<String> = match kind {
-        VarType::Number if !line => return None,
-        VarType::Number => readings(items, body),
-        k => variables::choices(r, g, k).into_iter().map(|(id, _)| name_of(&id)).collect(),
+        _ if declares => VarType::ALL.iter().flat_map(|k| of(*k)).collect(),
+        Some(VarType::Number) if line => readings(items, body),
+        None | Some(VarType::Number) => return None,
+        Some(k) => of(k).collect(),
     };
     let end = if typed.ends_with(char::is_whitespace) { " " } else { "" };
     Some((lead, format!("{}{end}", norm(typed)), values))
@@ -186,7 +190,7 @@ fn in_brackets<'a>(
         // A variable is typed in capitals, or is written over in its own.
         let up = raw.to_uppercase();
         let named = |n: &&String| n.starts_with(&up) && variables::kind(g, n) == Some(VarType::Number);
-        if let Some(n) = g.career.variables.keys().find(named).filter(|n| reads(&format!("{lead}{n}]"))) {
+        if let Some(n) = g.run.declared.keys().find(named).filter(|n| reads(&format!("{lead}{n}]"))) {
             let whole = format!("{n}]");
             let show = whole[raw.len()..].to_string();
             return Some(if raw == up {
@@ -423,7 +427,7 @@ fn variable<'a>(
     if (lead.is_empty() && word.len() < 2) || (given && !word.starts_with(|c: char| c.is_ascii_uppercase())) {
         return None;
     }
-    let names = &g.career.variables;
+    let names = &g.run.declared;
     let up = word.to_uppercase();
     if names.contains_key(&up) {
         return None;

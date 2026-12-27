@@ -54,8 +54,10 @@ word the parser knows in capitals (`IF`, `pay ATLAS`) still reads as itself.
 `fund SHIP GOOD 5`, `if GOOD demand > 60%`, `if GOOD = titanium`.
 `X = <number | reading | name | Y>`, `X = X + N`, `X = X - N` (N a number or a
 variable; the name in capitals: a lowercase `x = 1` is red, naming the capital form) is a line like any
-other, at the top of a program too. `SET X = 1` is red, giving `X = 1`. A line naming a variable the
-table lacks is red, saying to add it in the Variables panel; text never adds one.
+other. `SET X = 1` is red, giving `X = 1`. **`var X = <number | name>`** (524) declares X, at the top of a
+program: `var`, any case, then the name in capitals; a reading, another variable or a sum there is red, and so
+is one below another instruction. A line naming a variable no program declares is red, saying to add a `var` line.
+A draft is read with its own `var` lines in place of its tab's (`parse_draft`).
 
 **Lists** (496, [programs-lists.md](programs-lists.md)). `PROJECT_LIST = [foundation grant, picket]`
 and `X = PROJECT_LIST[run number]`, entries by name or id, any spacing, written back so: names as the
@@ -79,7 +81,7 @@ or by number `p2`, `2`, or (442) as `this`, the tab the line runs in, any case, 
 giving that form), `load "<saved program>" into B` (360: the tab by its letter; 359: the name in quotes,
 required, keeping its case, so a name with a comma reads; curly quotes read as straight); (410) `load {introspect; fund nationalists} into B`,
 inline lines in braces, `;` between (outside quotes), written back as each line's own text
-joined by `; `, a variable's name kept; a block line, note, list or nested brace inside is red on the `load` line; (491) empty
+joined by `; `, a variable's name kept; a block line, `var` line, note, list or nested brace inside is red on the `load` line; (491) empty
 braces, spaces inside or not, read and are written `load {} into B` (a `;` alone in them is red).
 
 **Verbs** ([programs-verbs.md](programs-verbs.md)), written: `run <building> <N | all>` (the
@@ -122,7 +124,7 @@ it). For a text line with the caret at its end, the rest of the word being typed
   first; `up to ` (a Fund command's `up to rank `) once a space follows a whole thing on a line
   that takes it (466: after a repeatable project's name or its amount); 470: a project's cost resources after its name, from the first letter; a saved program in `load "`, its quote and ` into ` with it, and a talent setup
   in `load talents "`; a variable anywhere the line reads with it and its type fits; (487) after `X = `, the names X's type
-  takes, or for a number what a reading may be, then the program's lists of X's type; (496) inside a
+  takes, or for a number what a reading may be, then the program's lists of X's type; (524) after a `var` line's `=`, any name a variable may hold; (496) inside a
   list's brackets the things its other entries' type has (any type for the first), ones not in it yet
   first, and inside a lookup's the number variables and readings.
 - **What:** what All instructions lists now (`instructions`, the pickers' own lists) and the

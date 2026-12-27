@@ -258,6 +258,7 @@ export function lineText(v: View, e: Entry): string {
     case 'set':
     case 'lookup':
       return e.variable; // Never reached: it names a variable.
+    case 'var':
     case 'list':
       return e.name; // Never reached, as above.
   }

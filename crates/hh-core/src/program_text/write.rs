@@ -156,6 +156,14 @@ fn set_text(var: &str, value: &SetValue) -> String {
     }
 }
 
+/// A value written out: its number, or its thing's name.
+pub(crate) fn value_text(v: &VarValue) -> String {
+    match v {
+        VarValue::Number(n) => number(*n),
+        VarValue::Named(n) => name_of(n.id()),
+    }
+}
+
 /// A condition as text: `credits < 3000`, one `and` / `or` at most.
 fn condition_text(when: &Condition) -> String {
     match &when.rest {
@@ -247,13 +255,10 @@ pub fn op_text(op: &Op) -> String {
             let one = |s: &Share| format!("{} {}", s.tab.text(), s.amount.text());
             format!("assign processors {}", shares.iter().map(one).collect::<Vec<_>>().join(", "))
         }
+        Op::Var { name, value } => format!("var {name} = {}", value_text(value)),
         Op::Set { var, value } => format!("{var} = {}", set_text(var, value)),
         Op::List { name, entries } => {
-            let one = |v: &VarValue| match v {
-                VarValue::Number(n) => number(*n),
-                VarValue::Named(n) => name_of(n.id()),
-            };
-            format!("{name} = [{}]", entries.iter().map(one).collect::<Vec<_>>().join(", "))
+            format!("{name} = [{}]", entries.iter().map(value_text).collect::<Vec<_>>().join(", "))
         }
         Op::Lookup { var, list, key } => format!("{var} = {list}[{}]", key_text(key)),
         Op::Note { text } => {

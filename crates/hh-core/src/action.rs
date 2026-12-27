@@ -58,19 +58,26 @@ pub enum Action {
         program: u32,
         draft: bool,
     },
-    /// (328, 487) Add a program variable, of its value's type, or set its start value (its current
-    /// value too).
+    /// (524) Declare a program variable: puts `var <NAME> = <value>` at the top of tab `program`,
+    /// after the `var` lines it has.
+    AddVariable {
+        program: u32,
+        name: String,
+        value: VarValue,
+    },
+    /// (328, 487) Set a program variable's start value, of its type (its current value too): (524)
+    /// rewrites the `var` line that gives it, in its tab or its Library program.
     SetVariable {
         name: String,
         value: VarValue,
     },
-    /// (487) Change the type of a program variable no program line names: its start value becomes
+    /// (487) Change the type of a program variable no other program line names: its `var` line takes
     /// that type's default.
     SetVariableType {
         name: String,
         kind: VarType,
     },
-    /// (328) Remove a program variable no program line names.
+    /// (328) Remove the `var` line of a program variable no program line uses.
     RemoveVariable {
         name: String,
     },

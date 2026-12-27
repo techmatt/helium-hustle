@@ -21,7 +21,7 @@ and that line runs once per processor running on it (*Running*).
 
 **Instructions** (`state::Op`; flat, `<verb> <target> [amount]`: docs/rulings/programs.md; every file a new
 kind of line touches: [../extending.md](../extending.md), *A new program line kind*). Every line
-but the two text lines, `else`, a passed `else if`, `continue`, `break`, `breakpoint` and locked ones (*Locked lines*) costs the program's day, with something
+but the two text lines, a `var` line, `else`, a passed `else if`, `continue`, `break`, `breakpoint` and locked ones (*Locked lines*) costs the program's day, with something
 to do or not:
 
 | Line | JSON `op` | What it does |
@@ -39,10 +39,11 @@ to do or not:
 | `else:` | `else` | **Free**, no outcome: the branches above decide. Reached from one's body (it ran), the pointer passes it and jumps its body. |
 | `while <condition>:` | `while` (`when`) | Its day when the pointer reaches it, checked once; it never fails (311). False: the pointer jumps past its whole body. True: into its body, which loops ([programs-blocks.md](programs-blocks.md), *Loops*). An empty body is a wait: while true the pointer stays on the `while`, a day each. |
 | `until done:` | `until_done` | (374) Its day when the pointer reaches it, a fresh pass; it never fails. Into its body, which runs in passes ([programs-blocks.md](programs-blocks.md), *Until done*). An empty body is done at once: past it. |
+| `var <VAR> = <value>` | `var` (`name`, `value`) | (524) **Free**, at the top of a program only: declares a variable and gives its start value: [programs-variables.md](programs-variables.md). |
 | `<VAR> = ...` | `set` (`variable`, `value`) | (328) Gives a program variable a number, a reading's value, itself ± N or a name: [programs-variables.md](programs-variables.md). |
 | `<LIST> = [a, b, ...]` | `list` (`name`, `entries`) | (496) Free: a list only this program reads: [programs-lists.md](programs-lists.md). |
 | `<VAR> = <LIST>[key]` | `lookup` (`variable`, `list`, `key`) | (496) Gives a variable one entry of the list, counted from 1. |
-| `continue` | `continue` | (463) **Free**, no outcome: round the innermost loop around it, or to the program's first line ([programs-blocks.md](programs-blocks.md), *Continue and break*). |
+| `continue` | `continue` | (463) **Free**, no outcome: round the innermost loop around it, or to the program's top ([programs-blocks.md](programs-blocks.md), *Continue and break*). |
 | `break` | `break` | (463) **Free**, no outcome: out of the innermost loop around it; an error with none (the same section). |
 | `breakpoint` | `breakpoint` | (416) **Free**, no outcome, open from the start: the page pauses where a pointer passes it ([programs-blocks.md](programs-blocks.md), *Breakpoint*). |
 | `# <text>` | `note` (`text`) | **Free**, never runs, no outcome: a comment kept with the program. |
@@ -58,7 +59,7 @@ panel readings (Ideology rank, Tech level), Metaprogramming's and `research chea
 [programs-readings.md](programs-readings.md).
 
 **Variables** (328; 487): named values every tab shares, a number, ideology, resource or project,
-standing where such a value goes, set by `X = value` lines, opened by Metaprogramming: [programs-variables.md](programs-variables.md).
+standing where such a value goes, declared by `var` lines at the top of a program, set by `X = value` lines, opened by Metaprogramming: [programs-variables.md](programs-variables.md).
 
 **Startup program** (Metaprogramming): one saved program loaded into the first tab at the start of
 every run: [programs-startup.md](programs-startup.md).
@@ -90,7 +91,7 @@ from the start, whatever else it waits for:
   Conditional Logic".
 - **Metaprogramming** (`metaprogramming`, `programs::meta_open`): the lines `load "<program>"`,
   `load {...}`, `load talents`, `assign processors`, `set speed`, `retire`, `focus`, `pick`
-  and `send science` (`Verb::meta`), a variable anywhere in a line, the readings Run
+  and `send science` (`Verb::meta`), a `var` line, a variable anywhere in a line, the readings Run
   number and Timeline (`Reading::meta`), any `%` on a reading, and the startup program.
   Reason: "requires Metaprogramming".
 
@@ -99,7 +100,7 @@ The view's `if_open` says whether Conditional Logic is open.
 **Running** (each day; 430, Matt: processors repeat, they never make a program read
 faster, so one line is lit a day and a pass can only end at a day's end). Programs in order;
 each with a processor running takes one step: its pointer (`Program.entry`; `step`, the days
-done on a repeated command line) passes over free lines (notes, `breakpoint` lines, unparsed and
+done on a repeated command line) passes over free lines (notes, `var` lines, `breakpoint` lines, unparsed and
 locked lines; a locked `if` with its chain; a locked `while` with its body; an
 `else` or passed `else if` with its body; a `continue` or `break` sends it on from where it leads) to the first line that costs the day. An `if`, `while` or `until done:`
 (a checked `else if` too) is checked once, whatever the processors. Any other line runs once per processor running on
@@ -142,7 +143,6 @@ A program as text (`program_text`: export, parse, the Text view): [programs-text
 | `loadout_name_max` | 40 | 1 to 1000 | Most characters in a saved program's or talent setup's name. |
 | `fund_verb` | 1 | 0 to 1 | 1: the `fund <project>` verb is on; 0: off (a line with it is locked: skipped free). |
 | `line_text_max` | 200 | 1 to 10000 | Most characters in a note or unparsed line's text. |
-| `variable_max` | 32 | 0 to 1000 | (328) most program variables in the table (a loaded program's may pass it). |
 | `variable_name_max` | 24 | 2 to 1000 | (328) most characters in a variable's name. |
 <!-- /params -->
 

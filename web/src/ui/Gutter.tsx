@@ -81,6 +81,8 @@ export function freeTitle(e: Entry | undefined): string | null {
       return panelText('gutter.breakpoint');
     case 'list':
       return panelText('gutter.list');
+    case 'var':
+      return panelText('gutter.var');
     default:
       return null;
   }

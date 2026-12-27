@@ -7,8 +7,8 @@
 # processors). The opening leans on Head start's goods too (100 titanium, circuits, regolith and ice each run: hypervisor.txt); before it is
 # taken (timeline 1's first runs) nothing here is affordable. A run's 30 land holds ~20
 # buildings, so the opening also buys land.
-@var OPENING = 100
-@var OPENED = 0
+var OPENING = 100
+var OPENED = 0
 
 if run day < OPENING
   # Power first: compute drains energy before any upkeep is paid, and a Smelter costs 25

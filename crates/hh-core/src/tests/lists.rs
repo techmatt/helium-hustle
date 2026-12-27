@@ -135,8 +135,8 @@ fn a_mistake_across_lines_is_red_with_its_reason() {
     let got = reds(&r, &g, "ACTIVE = PROJECT_LIST[1]");
     assert!(got[0].as_deref().unwrap().contains("a program sees only its own lists"), "{got:?}");
     // A panel's new variable may not take a list's name.
-    let set = Action::SetVariable { name: "PROJECT_LIST".into(), value: f("0").into() };
-    assert!(r.apply(&mut g, &set).unwrap_err().contains("is a list in Program A, line 1"));
+    let add = Action::AddVariable { program: 1, name: "PROJECT_LIST".into(), value: f("0").into() };
+    assert!(r.apply(&mut g, &add).unwrap_err().contains("is a list in Program A, line 1"));
     // A list in error keeps all its words, past `line_text_max`.
     let long = format!("LONG = [{}, picket]", vec!["1"; 200].join(", "));
     assert_eq!(to_text(&parse(&r, &g, &long).entries).trim_end(), long);
@@ -154,12 +154,12 @@ fn the_lookup_takes_the_runs_entry_and_fails_past_the_end() {
         assert_eq!(holds(&g, "ACTIVE"), VarValue::named(VarType::Project, id).unwrap());
     }
     g.career.run_number = 5;
-    g.run.variables = g.career.variables.clone();
+    g.run.variables = g.run.declared.iter().map(|(n, d)| (n.clone(), d.start.clone())).collect();
     r.advance(&mut g, 1);
     assert_eq!(outcomes(&g), [None, Some(O::Failed)]);
     assert_eq!(why(&g, 1).as_deref(), Some("PROJECT_LIST has 3 entries, and run number is 5"));
     assert_eq!(g.run.programs[0].results.get(1).unwrap().kind, ResultKind::Failed);
-    assert_eq!(holds(&g, "ACTIVE"), g.career.variables["ACTIVE"], "its start value");
+    assert_eq!(holds(&g, "ACTIVE"), g.run.declared["ACTIVE"].start, "its start value");
 }
 
 #[test]
@@ -262,7 +262,7 @@ fn both_lines_wait_for_metaprogramming() {
     put_ok(&r, &mut g, p.entries);
     r.advance(&mut g, 1);
     assert_eq!(outcomes(&g), [None, None]);
-    assert_eq!(holds(&g, "ACTIVE"), g.career.variables["ACTIVE"]);
+    assert_eq!(holds(&g, "ACTIVE"), g.run.declared["ACTIVE"].start);
 }
 
 #[test]
@@ -271,10 +271,9 @@ fn a_saved_program_carries_its_list_and_a_later_edit_is_read_next() {
     let mut g = game(&r);
     write(&r, &mut g, TWO);
     r.apply(&mut g, &Action::SaveLoadout { program: 0, slot: None, name: "L".into() }).unwrap();
-    // Exported and read into a game with neither the variable nor the list.
+    // Exported and read into a game with the variable but not the list.
     let saved = serde_json::to_string(&g.career.library).unwrap();
     let mut other = game(&r);
-    r.apply(&mut other, &Action::RemoveVariable { name: "ACTIVE".into() }).unwrap();
     r.apply(&mut other, &Action::ImportLibrary { library: serde_json::from_str(&saved).unwrap() }).unwrap();
     r.apply(&mut other, &Action::LoadLoadout { loadout: 0, program: 1 }).unwrap();
     assert_eq!(to_text(&other.run.programs[1].entries), TWO);

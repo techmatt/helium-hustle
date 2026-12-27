@@ -186,10 +186,9 @@ function NextStart({ v }: { v: View }) {
 
 /** What a retirement keeps (357, Matt): `retirement.carries_over`'s items, one bullet each
  * (split at "; "); 458 (Matt): the research bought for good is one, once any is owned; 429 (Matt): the Cortex's and Earth
- * Tech's bullets, each once its view is open; 493: the variables' once there is one, ATLAS's and the swarm's each once met. */
+ * Tech's bullets, each once its view is open; 493: ATLAS's and the swarm's each once met. */
 function CarriesOver({ v }: { v: View }) {
   const items = panelText('retirement.carries_over', {
-    variables: v.variables.length > 0 ? panelText('retirement.carries_variables') : '',
     research: v.kept_research ? panelText('retirement.carries_research') : '',
     cortex: navShown(v, 'cortex') ? panelText('retirement.carries_cortex') : '',
     earth_tech: navShown(v, 'earth_lab') ? panelText('retirement.carries_earth_tech') : '',

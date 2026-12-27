@@ -10,19 +10,50 @@ pub(super) fn program_mut(g: &mut GameState, program: u32) -> Result<&mut Progra
 
 /// Replaces a program's queue; its pointer restarts at the top. What this run
 /// hasn't unlocked yet is accepted: run, such a line is passed over free
-/// ([`locked`] says why). (496) A line the program's lists refuse is kept as text ([`lists::settled`]).
+/// ([`locked`] says why). A line its variables or (496) the program's lists refuse is kept as text
+/// ([`placed`]).
 pub fn set_program(r: &Rules, g: &mut GameState, program: u32, entries: &[Entry]) -> Result<(), String> {
-    let entries = &*lists::settled(r, g, entries);
-    check_entries(r, g, program, entries)?;
+    let source = program_mut(g, program)?.source.filter(|_| !entries.is_empty());
+    let entries = &*placed(r, g, program, entries, source)?;
+    let edited = variables::edited(&g.run.programs[program as usize].entries, entries);
     if respace(program_mut(g, program)?, entries) {
         return Ok(());
     }
+    variables::start(g, program, &edited);
     // (395) An edit, not a load: the lines last loaded or saved are kept to compare with.
     let cleared = clearing(g, program, entries);
     program_mut(g, program)?.editing();
     put_entries(g, program, entries)?;
     program_mut(g, program)?.clear(cleared);
+    variables::refresh(r, g);
     Ok(())
+}
+
+/// (524) `entries` as tab `program` would hold them, standing for Library program `source`: read
+/// with the variables the programs declare once they are there (`Run.declared`, left so for the
+/// caller, who puts them in), each line that then can't stand kept as text
+/// ([`variables::fitted`]). `Err` where the tab can't take them; the game is then as it was.
+pub(super) fn placed(
+    r: &Rules,
+    g: &mut GameState,
+    program: u32,
+    entries: &[Entry],
+    source: Option<u32>,
+) -> Result<Vec<Entry>, String> {
+    let p = program_mut(g, program)?;
+    let lines = std::mem::replace(&mut p.entries, entries.to_vec());
+    let from = std::mem::replace(&mut p.source, source);
+    let declared = variables::walk(r, g, &[]).declared;
+    let declared = std::mem::replace(&mut g.run.declared, declared);
+    let out = variables::fitted(r, g, entries).into_owned();
+    let fits = check_entries(r, g, program, &out);
+    let p = &mut g.run.programs[program as usize];
+    (p.entries, p.source) = (lines, from);
+    if let Err(why) = fits {
+        g.run.declared = declared;
+        return Err(why);
+    }
+    Ok(out)
 }
 
 /// (492) `entries` are the program's lines with other blank lines between them.
@@ -62,14 +93,13 @@ fn clearing(g: &GameState, program: u32, entries: &[Entry]) -> Option<Cleared> {
         saved: p.saved.clone(),
         source: p.source,
         inline: p.inline,
-        variables: variables::named_in(g, &p.entries),
+        variables: (),
     })
 }
 
 /// (443) Undoes an emptied tab: into a tab with no lines, clear `at` of `Program::cleared`
 /// (`None`: the latest) comes back, standing against the Library as it did; it and any clear
-/// after it leave the list. The pointer starts at the top. Variables its lines
-/// name that were removed since join the table again.
+/// after it leave the list. The pointer starts at the top.
 pub fn undo_clear(r: &Rules, g: &mut GameState, program: u32, at: Option<u32>) -> Result<(), String> {
     let n = slot_letter(program);
     let p = program_mut(g, program)?;
@@ -79,14 +109,13 @@ pub fn undo_clear(r: &Rules, g: &mut GameState, program: u32, at: Option<u32>) -
     let at = at.map(|a| a as usize).or(p.cleared.len().checked_sub(1)).unwrap_or(0);
     let c = p.cleared.get(at).cloned().ok_or_else(|| format!("Program {n}: no clear to undo"))?;
     p.cleared.truncate(at);
-    variables::adopt(r, g, &c.variables);
-    let entries = variables::fitted(r, g, &c.entries).into_owned();
-    check_entries(r, g, program, &entries)?;
+    let entries = placed(r, g, program, &c.entries, c.source)?;
     put_entries(g, program, &entries)?;
     let p = program_mut(g, program)?;
     p.saved = c.saved;
     p.source = c.source;
     p.inline = c.inline;
+    variables::refresh(r, g);
     Ok(())
 }
 
@@ -97,12 +126,12 @@ pub fn set_draft(g: &mut GameState, program: u32, draft: bool) -> Result<(), Str
     Ok(())
 }
 
-/// (377) Restarts a program: the pointer back to line 1 with no runs done, every repeat
+/// (377) Restarts a program: the pointer back to the top with no runs done, every repeat
 /// line's pass and `until done` mark cleared, so each line runs fresh from the next step
 /// (paused: the next tick). Its lines and today's outcomes stay; today's loop mark goes.
 pub fn restart(g: &mut GameState, program: u32) -> Result<(), String> {
     let p = program_mut(g, program)?;
-    p.entry = 0;
+    p.entry = p.top() as u32;
     p.step = 0;
     p.repeats.clear();
     p.unfinished.clear();
@@ -149,8 +178,8 @@ pub fn line_days(g: &GameState, e: &Entry) -> u32 {
 /// instruction changed in place keeps the pointer, with no runs done. The
 /// current line deleted, the pointer goes to the line now in its place (the
 /// one after the last kept line above it), fresh. Each line's repeat record and
-/// today's outcome go with it. (496) A line the program's lists refuse is kept as text
-/// ([`lists::settled`]).
+/// today's outcome go with it. A line its variables or (496) the program's lists refuse is kept as
+/// text ([`placed`]). (524) A `var` line whose value this edit changed sets the current value too.
 pub fn edit_program(
     r: &Rules,
     g: &mut GameState,
@@ -158,11 +187,13 @@ pub fn edit_program(
     entries: &[Entry],
     from: &[Option<u32>],
 ) -> Result<(), String> {
-    let entries = &*lists::settled(r, g, entries);
-    check_entries(r, g, program, entries)?;
+    let source = program_mut(g, program)?.source.filter(|_| !entries.is_empty());
+    let entries = &*placed(r, g, program, entries, source)?;
+    let edited = variables::edited(&g.run.programs[program as usize].entries, entries);
     if respace(program_mut(g, program)?, entries) {
         return Ok(());
     }
+    variables::start(g, program, &edited);
     let n = slot_letter(program);
     let cleared = clearing(g, program, entries);
     let old_len = g.run.programs[program as usize].entries.len();
@@ -178,12 +209,12 @@ pub fn edit_program(
     }
     // Old line -> new line.
     let to: BTreeMap<u32, u32> = from.iter().enumerate().filter_map(|(j, k)| k.map(|k| (k, j as u32))).collect();
-    let len = entries.len() as u32;
+    let (len, top) = (entries.len() as u32, crate::state::top_of(entries) as u32);
     let days: Vec<u32> = entries.iter().map(|e| line_days(g, e)).collect();
     let p = program_mut(g, program)?;
     let (entry, step) = (p.entry, p.step);
     let old_entry = entry;
-    let wrap = |j: u32| if j >= len { 0 } else { j };
+    let wrap = |j: u32| if j >= len { top } else { j };
     let (raw, step) = match to.get(&entry) {
         Some(&j) => {
             let (old, new) = (&p.entries[entry as usize].op, &entries[j as usize].op);
@@ -213,6 +244,8 @@ pub fn edit_program(
         // The line now in its place: after the last kept line that stood above it.
         None => (to.range(..entry).map(|(_, &j)| j + 1).max().unwrap_or(0), 0),
     };
+    // 524: never on a `var` line, nor above one.
+    let (raw, step) = if raw < top { (top, 0) } else { (raw, step) };
     let entry = wrap(raw);
     let repeats = std::mem::take(&mut p.repeats);
     // (458) A line made another instruction keeps nothing of the old one's.
@@ -379,8 +412,9 @@ pub fn edit_program(
         let p = program_mut(g, program)?;
         p.entry = to;
         // Back at the top, the pass is over, as a step's wrap has it.
-        p.results.stale |= to == 0 && raw != 0;
+        p.results.stale |= to == top && raw != top;
     }
+    variables::refresh(r, g);
     Ok(())
 }
 

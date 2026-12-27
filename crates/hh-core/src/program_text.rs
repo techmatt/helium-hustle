@@ -23,8 +23,8 @@ mod names;
 mod write;
 pub use complete::{complete, Completion};
 pub use instructions::{instructions, Instruction, InstructionChoice, InstructionGroup};
-pub(crate) use names::list_name;
 use names::*;
+pub(crate) use names::{list_name, var_text};
 pub use write::*;
 
 /// (328) A variable's stand-in while a line naming some is read: the k-th name
@@ -652,7 +652,7 @@ pub(crate) fn in_braces(k: usize, n: usize, why: &str) -> String {
 /// (410) Inline code's lines (`introspect; fund nationalists`), each read as a program line
 /// at depth 0 ([`parse_line`]), its variables too (503): plain lines only, never a block line
 /// (`if`, `while`, `else`, `until done`), a `continue` or `break` (463: they act on one), a note,
-/// (496) a list or a line reading one, or another inline load.
+/// (496) a list or a line reading one, (524) a `var` line, or another inline load.
 /// `Err` says why not, naming the line when there are several. (491) Empty or all spaces: no
 /// lines, which clears the tab; a `;` alone is an error.
 pub fn inline_lines(code: &str) -> Result<Vec<Entry>, String> {
@@ -679,6 +679,9 @@ pub fn inline_lines(code: &str) -> Result<Vec<Entry>, String> {
                 return Err(at(k, "plain lines only: no continue or break (breakpoint pauses the game)"));
             }
             let e = Entry { var, ..Entry::new(op) };
+            if matches!(e.op, Op::Var { .. }) {
+                return Err(at(k, "no var lines in braces: put them at the top of a program"));
+            }
             if matches!(e.op, Op::List { .. } | Op::Lookup { .. }) {
                 return Err(at(k, "no lists in braces: save the lines as a Library program"));
             }
@@ -777,7 +780,8 @@ pub fn parse_op(line: &str) -> Result<Op, String> {
 /// (328, 487) One line as an instruction and the variable standing in its own number, if one
 /// does (`Entry.var`). A name in ALL CAPS (`variables::well_formed`, not a game name) reads
 /// as a variable where a number goes, where an ideology, resource or project does, or as a
-/// condition's reading; `<NAME> = ...` sets one, (496) or writes a list. Whether the table holds the name, and with a
+/// condition's reading; `<NAME> = ...` sets one, (496) or writes a list; (524) `var <NAME> = ...` declares
+/// one. Whether a program declares the name, and with a
 /// type that fits there, is `programs::check_line`'s to say. (492) A line that opens a block may
 /// end in a colon, no other line.
 pub fn parse_line(line: &str) -> Result<(Op, Option<String>), String> {
@@ -802,6 +806,9 @@ const COLON: &str = "only a line that opens a block (if, else if, else, while, u
 fn read_line(line: &str) -> Result<(Op, Option<String>), String> {
     // 410: inline code first, its own lines read, and their variables marked, one by one.
     if let Some(op) = load_inline(line)? {
+        return Ok((op, None));
+    }
+    if let Some(op) = var_line(line)? {
         return Ok((op, None));
     }
     if let Some(set) = assign_line(line)? {
@@ -1183,8 +1190,55 @@ fn clip(s: &str, max: usize) -> String {
 }
 
 /// Reads a program's text, each line checked as `set_program` would and
-/// for what this run has unlocked.
+/// for what this run has unlocked. (524) What the text itself declares, or a saved program it loads,
+/// counts beside what the game's programs do; a tab's draft is read as [`parse_draft`] does.
 pub fn parse(r: &Rules, g: &GameState, text: &str) -> Parsed {
+    let declared = programs::variables::walk(r, g, &outline(text)).declared;
+    if declared == g.run.declared {
+        return read_text(r, g, text);
+    }
+    let mut h = g.clone();
+    h.run.declared = declared;
+    read_text(r, &h, text)
+}
+
+/// (524) The game with `text` standing in tab `program` in place of its lines, as far as the
+/// variables go: what they are, and the start value of each one new to the run. What a draft of
+/// that tab is read, completed and explained in.
+pub fn drafted(r: &Rules, g: &GameState, text: &str, program: u32) -> GameState {
+    let mut h = g.clone();
+    if let Some(p) = h.run.programs.get_mut(program as usize) {
+        p.entries = outline(text);
+        programs::variables::declare(r, &mut h);
+        h.run.programs[program as usize].entries.clone_from(&g.run.programs[program as usize].entries);
+    }
+    h
+}
+
+/// (524) [`parse`] for a draft of tab `program`, standing in place of its lines.
+pub fn parse_draft(r: &Rules, g: &GameState, text: &str, program: u32) -> Parsed {
+    read_text(r, &drafted(r, g, text, program), text)
+}
+
+/// A text's lines as their words alone read, no variable, place or lock looked at: enough to say
+/// what they declare and load.
+fn outline(text: &str) -> Vec<Entry> {
+    let mut levels = Levels::default();
+    let lines = text.split('\n').filter(|l| !l.trim().is_empty());
+    let line = |raw: &str| {
+        let depth = levels.depth(raw).min(u8::MAX as usize) as u8;
+        let body = raw.trim();
+        let op = match body.strip_prefix('#') {
+            Some(_) => Op::Note { text: String::new() },
+            None => parse_line(body).map_or_else(|_| Op::Unparsed { text: body.to_string() }, |(op, _)| op),
+        };
+        Entry::at(op, depth)
+    };
+    lines.map(line).collect()
+}
+
+/// [`parse`] with the variables the game holds (`Run.declared`), whatever the text declares.
+pub fn read_text(r: &Rules, g: &GameState, text: &str) -> Parsed {
     let max = r.p.programs.line_text_max;
     // 496: a list may be any length, so one in error keeps all its words.
     let kept = |s: &str| if list_name(s).is_some() { s.to_string() } else { clip(s, max) };
@@ -1313,7 +1367,7 @@ pub fn chain_indent(r: &Rules, g: &GameState, text: &str, cursor: usize, what: &
     let lines: Vec<&str> = text.split('\n').collect();
     lines.get(cursor)?;
     let next = lines[cursor + 1..].iter().find(|l| !l.trim().is_empty());
-    let before = parse(r, g, text).entries;
+    let before = read_text(r, g, text).entries;
     let mut indent = indent_at(&lines, cursor);
     loop {
         // An else never takes body lines below the cursor into its own.
@@ -1321,7 +1375,7 @@ pub fn chain_indent(r: &Rules, g: &GameState, text: &str, cursor: usize, what: &
             let mut with = lines.clone();
             let line = format!("{indent}{what}");
             with.insert(cursor + 1, &line);
-            let after = parse(r, g, &with.join("\n"));
+            let after = read_text(r, g, &with.join("\n"));
             let new = &after.lines[cursor + 1];
             // Every other line reads as before: the same line at the same depth.
             if let Some(k) = new.entry.filter(|_| new.status != "red") {
@@ -1352,7 +1406,7 @@ pub fn break_fits(r: &Rules, g: &GameState, text: &str, cursor: usize) -> bool {
     let deeper = if parse_line(at.trim()).is_ok_and(|(op, _)| op.opens_block()) { "  " } else { "" };
     let line = format!("{lead}{deeper}break");
     lines.insert(cursor + 1, &line);
-    parse(r, g, &lines.join("\n")).lines[cursor + 1].status != "red"
+    read_text(r, g, &lines.join("\n")).lines[cursor + 1].status != "red"
 }
 
 /// Why an `unparsed` line doesn't read now: `depth` as it is held, `block`

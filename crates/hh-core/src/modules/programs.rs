@@ -142,7 +142,7 @@ pub fn load_failure(r: &Rules, g: &GameState, program: u32, e: &Entry) -> Option
                     let Some(at) = named else {
                         return Some(format!("no saved program named \"{}\"", target.unwrap_or("").trim()));
                     };
-                    variables::fitted(r, g, &g.career.library[at as usize].entries).into_owned()
+                    g.career.library[at as usize].entries.clone()
                 }
                 _ => match crate::program_text::inline_lines(target.unwrap_or("")) {
                     Ok(lines) => lines,
@@ -152,7 +152,8 @@ pub fn load_failure(r: &Rules, g: &GameState, program: u32, e: &Entry) -> Option
             let Some(t) = *tab else {
                 return Some("it names no program tab".into());
             };
-            check_entries(r, g, t.at(program), &lines).err()
+            // On a copy: the variables are read with the lines in their tab.
+            placed(r, &mut g.clone(), t.at(program), &lines, None).err()
         }
         _ => None,
     }
@@ -207,12 +208,6 @@ pub static DEF: ModuleDef = ModuleDef {
                 "1: the `fund <project>` verb is on; 0: off (a line with it is locked: skipped free)",
             ),
             param("line_text_max", K::Int, Some(("1", "10000")), "most characters in a note or unparsed line's text"),
-            param(
-                "variable_max",
-                K::Int,
-                Some(("0", "1000")),
-                "(328) most program variables in the table (a loaded program's may pass it)",
-            ),
             param("variable_name_max", K::Int, Some(("2", "1000")), "(328) most characters in a variable's name"),
         ],
         rng: &[],
@@ -229,7 +224,7 @@ pub struct Params {
     pub loadout_name_max: usize,
     pub fund_verb: bool,
     pub line_text_max: usize,
-    pub variable_max: usize,
+
     pub variable_name_max: usize,
 }
 
@@ -244,7 +239,7 @@ impl Params {
             loadout_name_max: mc.int("loadout_name_max") as usize,
             fund_verb: mc.int("fund_verb") == 1,
             line_text_max: mc.int("line_text_max") as usize,
-            variable_max: mc.int("variable_max") as usize,
+
             variable_name_max: mc.int("variable_name_max") as usize,
         })
     }
@@ -322,7 +317,7 @@ pub fn trim_processors(g: &mut GameState) {
 fn put_entries(g: &mut GameState, program: u32, entries: &[Entry]) -> Result<(), String> {
     let p = program_mut(g, program)?;
     p.entries = entries.to_vec();
-    p.entry = 0;
+    p.entry = p.top() as u32;
     p.step = 0;
     p.repeats.clear();
     p.unfinished.clear();

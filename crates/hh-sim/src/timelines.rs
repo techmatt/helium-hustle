@@ -107,8 +107,8 @@ pub struct Fall {
     pub market: MarketRead,
     /// 498: science by source and use, research bought by item, full launches' relief.
     pub science: ScienceRead,
-    /// 317: the program entries the player holds in its tabs (every tab, notes not
-    /// counted), the mean over the timeline's ticks: the simplicity prior's length.
+    /// 317: the program entries the player holds in its tabs (every tab, notes and `var` lines
+    /// not counted), the mean over the timeline's ticks: the simplicity prior's length.
     pub program_len: Fx,
     /// 340: the timeline's ship-project funding ([`ShipFunding`]).
     pub ship_funding: ShipFunding,
@@ -347,10 +347,11 @@ struct Falls {
     lean: bool,
 }
 
-/// The program entries in a run's tabs, notes not counted (317's length).
+/// The program entries in a run's tabs, notes and (524) `var` lines not counted (317's length).
 pub fn program_entries(g: &hh_core::GameState) -> u64 {
-    g.run.programs.iter().flat_map(|p| &p.entries).filter(|e| !matches!(e.op, hh_core::state::Op::Note { .. })).count()
-        as u64
+    use hh_core::state::Op;
+    let steps = g.run.programs.iter().flat_map(|p| &p.entries);
+    steps.filter(|e| !matches!(e.op, Op::Note { .. } | Op::Var { .. })).count() as u64
 }
 
 /// One building's purchases over a timeline (277's balance read): copies bought, the

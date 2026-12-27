@@ -3,10 +3,10 @@
 # step, never one at a time. No reading shows a pad's cargo, so FILL counts it: a load puts
 # LOAD on one He-3 pad (3, or 5 after Shipping Efficiency), the fullest that isn't full, so FILL
 # is the cargo on all three together. A pad built mid-fill is filled last. A pad holds 100.
-@var FILL = 0
-@var LOAD = 3
-@var PADS_FULL = 300
-@var FUEL = 60
+var FILL = 0
+var LOAD = 3
+var PADS_FULL = 300
+var FUEL = 60
 
 if shipping efficiency researched
   LOAD = 5

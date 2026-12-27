@@ -379,8 +379,7 @@ fn end_timeline(r: &Rules, g: &mut GameState, outcome: &str) {
         library: c.library,
         // 360: saved talent setups, kept as the library is (the setup working is wiped).
         talents: c.talents,
-        // 328: the Variables panel's table, kept as the library is.
-        variables: c.variables,
+        variables: (),
         startup: c.startup,
         // `timeline` projects survive into a super timeline; `forever` ones,
         // progress and completions, into every timeline.

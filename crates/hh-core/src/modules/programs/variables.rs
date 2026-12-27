@@ -1,8 +1,9 @@
 //! (328, 487) Program variables (docs/rules/programs-variables.md): named values shared by every
-//! program tab, each a number or the name of an ideology, resource or project. The career keeps
-//! each one's start value (`Career.variables`, the Variables panel's table); every run starts its
-//! current values (`Run.variables`) from them; an `X = value` line changes a current value.
-//! Opened by Metaprogramming (452, `programs::meta_open`).
+//! program, each a number or the name of an ideology, resource or project. (524) A `var` line
+//! declares one and gives its start value: the variables there are come from the programs' lines
+//! alone ([`walk`]), and `Run.declared` holds what they say, read again whenever they could change
+//! ([`refresh`]). A run's current values (`Run.variables`) start from them; an `X = value` line
+//! changes one. Opened by Metaprogramming (452, `programs::meta_open`).
 //!
 //! A line may name a variable where it names a thing: its target then holds the variable's name
 //! ([`is_name`]), and [`named`] puts the current value in when the line runs, so the line does
@@ -16,7 +17,8 @@ use crate::fx::Fx;
 use crate::modules::{economy, ideology, projects};
 use crate::rules::Rules;
 use crate::state::{
-    Clause, Cmp, Entry, GameState, ListKey, Op, Reading, Saved, SetValue, Slot, VarType, VarValue, Verb, FUND,
+    slot_letter, Clause, Cmp, Declared, Entry, GameState, ListKey, Op, ProgramAt, Reading, Saved, SetValue, Slot,
+    VarType, VarValue, Verb, FUND,
 };
 
 impl From<Fx> for VarValue {
@@ -43,9 +45,7 @@ pub(super) fn name_allowed(r: &Rules, name: &str, what: &str) -> Result<(), Stri
     if name.chars().count() > max {
         return Err(format!("{name:?}: a {what}'s name is at most {max} characters"));
     }
-    // 446: `max` ends a `fund` line. Refused here alone, so a table that already holds one
-    // still reads its lines.
-    // 493: so is a grouped command's target word (`buy power`).
+    // 446: `max` ends a `fund` line. 493: so is a grouped command's target word (`buy power`).
     if !not_a_game_word(name) || name == "MAX" || crate::program_text::group_target(name) {
         return Err(format!("{name:?} is already a name in the game"));
     }
@@ -89,14 +89,213 @@ pub fn names_content(name: &str) -> bool {
         || AXES.contains(&lower.strip_suffix('s').unwrap_or(&lower))
 }
 
-/// The variable is in the table.
-pub fn known(g: &GameState, name: &str) -> bool {
-    g.career.variables.contains_key(name)
+/// (524) A program's `var` lines: each line, the name it declares and its start value. A name's
+/// later lines are left out, and so is any line below another instruction. One kept as text counts
+/// where its words read, so what is declared is the text's alone, never what else reads.
+pub fn var_lines(entries: &[Entry]) -> Vec<(usize, String, VarValue)> {
+    let mut out: Vec<(usize, String, VarValue)> = Vec::new();
+    for (line, e) in entries.iter().enumerate() {
+        let read = match &e.op {
+            Op::Note { .. } => continue,
+            Op::Var { .. } => Some(e.op.clone()),
+            Op::Unparsed { text } if crate::program_text::var_text(text).is_some() => {
+                // A kept indent is an error of its own.
+                let read = (!text.starts_with(' ')).then(|| crate::program_text::parse_line(text));
+                read.and_then(Result::ok).map(|(op, _)| op)
+            }
+            _ => break,
+        };
+        if let (Some(Op::Var { name, value }), 0) = (read, e.depth) {
+            if out.iter().all(|(_, n, _)| *n != name) {
+                out.push((line, name, value));
+            }
+        }
+    }
+    out
 }
 
-/// (487) A variable's type; `None` for one not in the table.
+/// (524) What the programs declare ([`walk`]).
+#[derive(Debug, Default)]
+pub struct Walk {
+    /// The programs read, in load order.
+    pub programs: Vec<ProgramAt>,
+    pub declared: BTreeMap<String, Declared>,
+}
+
+/// (524) Reads the programs in load order: the tabs in order, each one's lines from the top, each
+/// saved program a `load "<program>"` line names (in a `load {...}` line's braces too) as it is
+/// met, once. The first `var` line of a name gives its start value and type. A tab that holds a
+/// Library program, edits and all, stands for it ([`standing`]). `draft`: more lines, read last (a
+/// text in no tab).
+pub fn walk(r: &Rules, g: &GameState, draft: &[Entry]) -> Walk {
+    let mut w = Walk::default();
+    let tabs = g.run.programs.len() as u32;
+    for t in 0..tabs {
+        w.visit(r, g, ProgramAt::Tab(t));
+    }
+    w.read(r, g, ProgramAt::Tab(tabs), draft);
+    w
+}
+
+impl Walk {
+    fn visit(&mut self, r: &Rules, g: &GameState, at: ProgramAt) {
+        let lines = lines_of(g, at);
+        if !lines.is_empty() && !self.programs.contains(&at) {
+            self.programs.push(at);
+            self.read(r, g, at, lines);
+        }
+    }
+
+    fn read(&mut self, r: &Rules, g: &GameState, by: ProgramAt, lines: &[Entry]) {
+        for (_, name, start) in var_lines(lines) {
+            if name_ok(r, &name).is_ok() {
+                self.declared.entry(name).or_insert(Declared { start, by });
+            }
+        }
+        for name in lines.iter().flat_map(loaded) {
+            if let Some(i) = super::loadout_named(g, Some(&name)) {
+                self.visit(r, g, standing(g, i));
+            }
+        }
+    }
+}
+
+/// (524) The program Library slot `i` means now: the first tab that holds it, its unsaved edits
+/// counted, or the saved one.
+fn standing(g: &GameState, i: u32) -> ProgramAt {
+    let held = g.run.programs.iter().position(|p| p.source == Some(i) && !p.entries.is_empty());
+    held.map_or(ProgramAt::Library(i), |t| ProgramAt::Tab(t as u32))
+}
+
+/// A program's lines (none for one that isn't there).
+fn lines_of(g: &GameState, at: ProgramAt) -> &[Entry] {
+    match at {
+        ProgramAt::Tab(t) => g.run.programs.get(t as usize).map_or(&[], |p| &p.entries),
+        ProgramAt::Library(i) => g.career.library.get(i as usize).map_or(&[], |l| &l.entries),
+    }
+}
+
+/// The saved programs a line loads, by name. One kept as text (it stands under an `if` that
+/// doesn't read) counts by its words: the program it loads may declare what that `if` lacks.
+fn loaded(e: &Entry) -> Vec<String> {
+    let is_load = |text: &str| {
+        let word = text.trim_start().split(|c: char| !c.is_alphabetic()).next();
+        word.is_some_and(|w| w.eq_ignore_ascii_case("load"))
+    };
+    match &e.op {
+        Op::Act { verb: Verb::LoadProgram, target: Some(name), .. } => vec![name.clone()],
+        Op::Act { verb: Verb::LoadInline, target: Some(code), .. } if code.contains(['"', '\u{201c}']) => {
+            crate::program_text::inline_lines(code).unwrap_or_default().iter().flat_map(loaded).collect()
+        }
+        Op::Unparsed { text } if is_load(text) => {
+            crate::program_text::parse_line(text.trim()).map_or(Vec::new(), |(op, _)| loaded(&Entry::new(op)))
+        }
+        _ => Vec::new(),
+    }
+}
+
+/// (524) A program as the player knows it: `Program A`, with its Library name, or a saved one's
+/// name.
+pub fn program_name(g: &GameState, at: ProgramAt) -> String {
+    let saved = |i: u32| g.career.library.get(i as usize).map(|l| l.name.clone());
+    match at {
+        ProgramAt::Library(i) => saved(i).unwrap_or_default(),
+        ProgramAt::Tab(t) => match g.run.programs.get(t as usize) {
+            None => "this program".to_string(),
+            Some(p) => match p.source.and_then(saved) {
+                Some(name) => format!("Program {} ({name})", slot_letter(t)),
+                None => format!("Program {}", slot_letter(t)),
+            },
+        },
+    }
+}
+
+/// (524) Reads the variables again from the programs' lines, once any of them could have changed:
+/// one new to the run, or back with another type, takes its start value; every other keeps its
+/// current one. Then every tab's red lines are read again, a saved tab staying saved: a line that
+/// waited for a variable runs, one that lost its variable is kept as text.
+pub fn refresh(r: &Rules, g: &mut GameState) {
+    declare(r, g);
+    for i in 0..g.run.programs.len() {
+        let p = &g.run.programs[i];
+        let owned = |lines: &[Entry]| match fitted(r, g, lines) {
+            Cow::Owned(now) => Some(now),
+            Cow::Borrowed(_) => None,
+        };
+        let entries = owned(&p.entries);
+        let base = if let Saved::Was(base) = &p.saved { owned(base) } else { None };
+        let p = &mut g.run.programs[i];
+        if let Some(now) = base {
+            p.saved = Saved::Was(now);
+        }
+        if let Some(now) = entries {
+            p.entries = now;
+            // Its `var` lines may be more now, or (one gone red) fewer.
+            p.entry = p.wrap((p.entry as usize).max(p.top())) as u32;
+        }
+    }
+}
+
+/// The variables the programs' lines declare now, each new one started ([`start_new`]).
+pub(crate) fn declare(r: &Rules, g: &mut GameState) {
+    g.run.declared = walk(r, g, &[]).declared;
+    start_new(g);
+}
+
+/// Gives each variable new to the run, or back with another type, its start value.
+fn start_new(g: &mut GameState) {
+    for (name, d) in &g.run.declared {
+        if g.run.variables.get(name).is_none_or(|v| v.kind() != d.start.kind()) {
+            g.run.variables.insert(name.clone(), d.start.clone());
+        }
+    }
+}
+
+/// (524) An edit of tab `program` has been read (`Run.declared`): the variables it brings start,
+/// and those whose `var` line it changed (`edited`, where that line is the one that counts) take
+/// the new start value now, as the Variables panel's edit gives it.
+pub(super) fn start(g: &mut GameState, program: u32, edited: &[String]) {
+    start_new(g);
+    for name in edited {
+        if let Some(d) = g.run.declared.get(name).filter(|d| d.by == ProgramAt::Tab(program)) {
+            g.run.variables.insert(name.clone(), d.start.clone());
+        }
+    }
+}
+
+/// (524) The variables whose `var` line in `was` has another value in `now`, one half typed in
+/// `was` (`var RESERVE =`) included.
+pub(super) fn edited(was: &[Entry], now: &[Entry]) -> Vec<String> {
+    let old = var_lines(was);
+    let half = |name: &str| {
+        was.iter().any(|e| match &e.op {
+            Op::Unparsed { text } => {
+                crate::program_text::var_text(text).is_some_and(|x| x.split(['=', ' ']).next() == Some(name))
+                    && crate::program_text::parse_line(text).is_err()
+            }
+            _ => false,
+        })
+    };
+    let changed = |name: &str, value: &VarValue| match old.iter().find(|(_, n, _)| n == name) {
+        Some((_, _, v)) => v != value,
+        None => half(name),
+    };
+    var_lines(now).into_iter().filter(|(_, n, v)| changed(n, v)).map(|(_, n, _)| n).collect()
+}
+
+/// A program declares the variable (`Run.declared`).
+pub fn known(g: &GameState, name: &str) -> bool {
+    g.run.declared.contains_key(name)
+}
+
+/// (487) A variable's type; `None` for one no program declares.
 pub fn kind(g: &GameState, name: &str) -> Option<VarType> {
-    g.career.variables.get(name).map(VarValue::kind)
+    g.run.declared.get(name).map(|d| d.start.kind())
+}
+
+/// (524) The first variable the line names, in its braces too, that no program declares.
+pub(super) fn unknown(g: &GameState, e: &Entry) -> Option<String> {
+    e.variables_within().into_iter().find(|n| !known(g, n))
 }
 
 /// A number variable's current value (0 for one not in the run's table, or of another type).
@@ -181,122 +380,153 @@ fn default_value(r: &Rules, g: &GameState, kind: VarType) -> Result<VarValue, St
     first.and_then(|(id, _)| VarValue::named(kind, &id)).ok_or_else(|| format!("no {} to hold yet", kind.word()))
 }
 
-/// Adds a variable to the table (its type is its value's), or sets its start value (the
-/// Variables panel's edit); its current value takes the new start value at once. An existing
-/// variable keeps its type ([`set_type`] changes it).
+/// The value is a number, or a thing of its type.
+pub(super) fn value_ok(value: &VarValue) -> Result<(), String> {
+    match value {
+        VarValue::Named(n) if kind_of(n.id()) != Some(value.kind()) => {
+            Err(format!("no {} {:?}", value.kind().word(), n.id()))
+        }
+        _ => Ok(()),
+    }
+}
+
+/// (524) The Variables panel's Add: `var <NAME> = <value>` at the top of tab `program`, after the
+/// `var` lines it has.
+pub fn add_variable(r: &Rules, g: &mut GameState, program: u32, name: &str, value: &VarValue) -> Result<(), String> {
+    name_ok(r, name)?;
+    value_ok(value)?;
+    if let Some(d) = g.run.declared.get(name) {
+        return Err(format!("there is a variable {name} already: {} declares it", program_name(g, d.by)));
+    }
+    // 496: a name is a list's or a variable's, never both.
+    for (i, p) in g.run.programs.iter().enumerate() {
+        let list = |e: &Entry| matches!(&e.op, Op::List { name: n, .. } if n == name);
+        if let Some(l) = p.entries.iter().position(list) {
+            return Err(format!("{name} is a list in Program {}, line {}", slot_letter(i as u32), l + 1));
+        }
+    }
+    let p = super::program_mut(g, program)?;
+    let (mut lines, at) = (p.entries.clone(), p.top());
+    let mut from: Vec<Option<u32>> = (0..lines.len() as u32).map(Some).collect();
+    lines.insert(at, Entry::new(Op::Var { name: name.to_string(), value: value.clone() }));
+    from.insert(at, None);
+    super::edit_program(r, g, program, &lines, &from)
+}
+
+/// Sets a variable's start value (the Variables panel's edit), its current value with it: (524)
+/// rewrites the `var` line that gives it. Its type stays ([`set_type`] changes it).
 pub fn set_variable(r: &Rules, g: &mut GameState, name: &str, value: &VarValue) -> Result<(), String> {
-    if let VarValue::Named(n) = value {
-        if kind_of(n.id()) != Some(value.kind()) {
-            return Err(format!("no {} {:?}", value.kind().word(), n.id()));
-        }
-    }
+    value_ok(value)?;
     match kind(g, name) {
-        Some(k) if k != value.kind() => return Err(format!("{name} is {}, not {}", k.a(), value.kind().a())),
-        Some(_) => {}
+        Some(k) if k != value.kind() => Err(format!("{name} is {}, not {}", k.a(), value.kind().a())),
+        _ => rewrite(r, g, name, Some(value)),
+    }
+}
+
+/// (524) Rewrites the `var` line that gives a variable (`None`: takes it away): in its tab as an edit
+/// there, the pointer left on its line, or in its Library program at once.
+fn rewrite(r: &Rules, g: &mut GameState, name: &str, to: Option<&VarValue>) -> Result<(), String> {
+    let by = g.run.declared.get(name).map(|d| d.by).ok_or_else(|| format!("no variable {name}"))?;
+    let mut lines = lines_of(g, by).to_vec();
+    let line = var_lines(&lines).into_iter().find(|(_, n, _)| n == name).map(|(line, _, _)| line);
+    let line = line.ok_or_else(|| format!("no variable {name}"))?;
+    let mut from: Vec<Option<u32>> = (0..lines.len() as u32).map(Some).collect();
+    match to {
+        Some(value) => lines[line].op = Op::Var { name: name.to_string(), value: value.clone() },
         None => {
-            name_ok(r, name)?;
-            let most = r.p.programs.variable_max;
-            if g.career.variables.len() >= most {
-                return Err(format!("at most {most} variables"));
-            }
-            // 496: a name is a list's or a variable's, never both.
-            for (i, p) in g.run.programs.iter().enumerate() {
-                let list = |e: &Entry| matches!(&e.op, Op::List { name: n, .. } if n == name);
-                if let Some(l) = p.entries.iter().position(list) {
-                    let tab = crate::state::slot_letter(i as u32);
-                    return Err(format!("{name} is a list in Program {tab}, line {}", l + 1));
-                }
-            }
+            lines.remove(line);
+            from.remove(line);
         }
     }
-    put(g, name, value.clone());
+    match by {
+        ProgramAt::Tab(t) => super::edit_program(r, g, t, &lines, &from)?,
+        ProgramAt::Library(i) => {
+            g.career.library[i as usize].entries = lines;
+            refresh(r, g);
+        }
+    }
+    if let Some(value) = to {
+        g.run.variables.insert(name.to_string(), value.clone());
+    }
     Ok(())
 }
 
-/// Gives a variable its start value and, at once, its current one.
-fn put(g: &mut GameState, name: &str, value: VarValue) {
-    g.career.variables.insert(name.to_string(), value.clone());
-    g.run.variables.insert(name.to_string(), value);
+/// (524) A line that names a variable besides the one that gives it ([`mentions`]): another `var`
+/// line that declares it, with its value, or a line that uses it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Mention {
+    pub program: ProgramAt,
+    pub line: usize,
+    pub value: Option<VarValue>,
 }
 
-/// Refused while a program line names the variable, saying which.
-fn unused(g: &GameState, name: &str) -> Result<(), String> {
+/// What the programs say of each variable besides the line that gives it, in load order. A line kept
+/// as text uses none, but a `var` line's words still declare.
+pub fn mentions(r: &Rules, g: &GameState) -> BTreeMap<String, Vec<Mention>> {
+    let mut out: BTreeMap<String, Vec<Mention>> = BTreeMap::new();
+    for program in walk(r, g, &[]).programs {
+        // A saved program's lines as they would load.
+        let lines = fitted(r, g, lines_of(g, program));
+        for (line, name, value) in var_lines(&lines) {
+            if g.run.declared.get(&name).is_some_and(|d| d.by != program) {
+                out.entry(name).or_default().push(Mention { program, line, value: Some(value) });
+            }
+        }
+        for (line, e) in lines.iter().enumerate() {
+            let mut names = e.variables_within();
+            names.sort();
+            names.dedup();
+            for name in names {
+                out.entry(name).or_default().push(Mention { program, line, value: None });
+            }
+        }
+    }
+    out
+}
+
+/// Refused while a line uses the variable (`declared`: while another `var` line declares it too),
+/// saying which.
+fn unused(r: &Rules, g: &GameState, name: &str, declared: bool) -> Result<(), String> {
     if !known(g, name) {
         return Err(format!("no variable {name}"));
     }
-    for (i, p) in g.run.programs.iter().enumerate() {
-        if let Some(n) = p.entries.iter().position(|e| e.variables_within().iter().any(|v| v == name)) {
-            return Err(format!("{name} is used by Program {}, line {}", crate::state::slot_letter(i as u32), n + 1));
+    let all = mentions(r, g).remove(name).unwrap_or_default();
+    match all.into_iter().find(|m| declared || m.value.is_none()) {
+        Some(m) => {
+            let what = if m.value.is_some() { "declared" } else { "used" };
+            let too = if m.value.is_some() { "too, " } else { "" };
+            Err(format!("{name} is {what} {too}by {}, line {}", program_name(g, m.program), m.line + 1))
         }
+        None => Ok(()),
     }
-    Ok(())
 }
 
-/// (487) Changes a variable's type: refused while a program line names it, as
-/// [`remove_variable`] is. Its start value becomes the new type's default.
+/// (487) Changes a variable's type: refused while another line names it. Its `var` line takes the new
+/// type's default.
 pub fn set_type(r: &Rules, g: &mut GameState, name: &str, to: VarType) -> Result<(), String> {
     if kind(g, name) == Some(to) {
         return Ok(());
     }
-    unused(g, name)?;
+    unused(r, g, name, true)?;
     let value = default_value(r, g, to)?;
-    put(g, name, value);
-    Ok(())
+    rewrite(r, g, name, Some(&value))
 }
 
-/// Removes a variable from the table: refused while a program line names it.
-pub fn remove_variable(g: &mut GameState, name: &str) -> Result<(), String> {
-    unused(g, name)?;
-    g.career.variables.remove(name);
-    g.run.variables.remove(name);
-    Ok(())
+/// Takes away the `var` line that gives a variable: refused while a program line uses it.
+pub fn remove_variable(r: &Rules, g: &mut GameState, name: &str) -> Result<(), String> {
+    unused(r, g, name, false)?;
+    rewrite(r, g, name, None)
 }
 
-/// A run's start: every current value from its start value.
-pub fn start_run(g: &mut GameState) {
-    g.run.variables = g.career.variables.clone();
-}
-
-/// The start values (so the types) of the variables `entries` name, from the table (a saved
-/// program keeps them beside its lines).
-pub fn named_in(g: &GameState, entries: &[Entry]) -> BTreeMap<String, VarValue> {
-    entries
-        .iter()
-        .flat_map(Entry::variables_within)
-        .filter_map(|n| g.career.variables.get(&n).cloned().map(|v| (n, v)))
-        .collect()
-}
-
-/// A saved program's variables that the table lacks join it (never overwriting one it
-/// has), past the table's size limit too: a loaded program's lines must name known ones.
-/// (493) With one added, every tab's red lines are read again, a saved tab staying saved: a line
-/// that waited for the variable runs.
-pub fn adopt(r: &Rules, g: &mut GameState, variables: &BTreeMap<String, VarValue>) {
-    let mut added = false;
-    for (n, v) in variables {
-        if !known(g, n) {
-            put(g, n, v.clone());
-            added = true;
-        }
-    }
-    for i in (0..g.run.programs.len()).filter(|_| added) {
-        let Cow::Owned(read) = fitted(r, g, &g.run.programs[i].entries) else { continue };
-        let p = &mut g.run.programs[i];
-        if matches!(&p.saved, Saved::Was(base) if *base == p.entries) {
-            p.mark_saved();
-        }
-        p.entries = read;
-    }
-}
-
-/// (487) Saved lines as they load here: one naming a variable the table holds with a type that
-/// doesn't fit it is kept as text, red with its reason, as a line typed so would be. (493) One
-/// saved as text, its variable not in the table then, is read again. (494) One still text keeps all
+/// (487) Lines as they read here, with the variables `Run.declared` holds: one naming a variable
+/// (524) no program declares, or one of a type that doesn't fit, is kept as text, red with its
+/// reason, as a line typed so would be; so is one its program's other lines refuse
+/// ([`super::lists::Lists`]). (493) One kept as text is read again. (494) One still text keeps all
 /// its words: only a typed line is cut to `line_text_max`.
 pub fn fitted<'a>(r: &Rules, g: &GameState, entries: &'a [Entry]) -> Cow<'a, [Entry]> {
     let read = entries.iter().any(|e| matches!(e.op, Op::Unparsed { .. })).then(|| {
         let text = crate::program_text::to_text(entries);
-        crate::program_text::parse(r, g, &text).entries
+        crate::program_text::read_text(r, g, &text).entries
     });
     let lines = match read.filter(|now| now.len() == entries.len()) {
         Some(mut now) => {
@@ -311,12 +541,13 @@ pub fn fitted<'a>(r: &Rules, g: &GameState, entries: &'a [Entry]) -> Cow<'a, [En
         }
         None => Cow::Borrowed(entries),
     };
-    let lines = if lines.iter().all(|e| type_error(g, e).is_none()) {
+    let bad = |e: &Entry| type_error(g, e).is_some() || unknown(g, e).is_some();
+    let lines = if !lines.iter().any(bad) && !super::var_below(&lines) {
         lines
     } else {
         let mut out = lines.into_owned();
         for e in &mut out {
-            if type_error(g, e).is_some() {
+            if bad(e) {
                 let op = Op::Unparsed { text: crate::program_text::entry_text(e) };
                 *e = Entry { gap: e.gap, ..Entry::at(op, e.depth) };
             }
@@ -332,8 +563,9 @@ pub fn fitted<'a>(r: &Rules, g: &GameState, entries: &'a [Entry]) -> Cow<'a, [En
 }
 
 /// (487) Why the type of a variable a line names doesn't fit where the line names it, naming the
-/// type (`promote AXIS`, `AXIS = 5`); `None` when each fits, or isn't in the table. (503) A line
-/// in a `load {...}` line's braces likewise, named.
+/// type (`promote AXIS`, `AXIS = 5`); `None` when each fits, or isn't declared. (503) A line
+/// in a `load {...}` line's braces likewise, named. (524) A `var` line of another type than the one
+/// that gives the variable likewise.
 pub fn type_error(g: &GameState, e: &Entry) -> Option<String> {
     let braced = e.braced();
     let inner = braced.iter().enumerate().find_map(|(k, x)| Some((k, type_error(g, x)?)));
@@ -350,6 +582,10 @@ pub fn type_error(g: &GameState, e: &Entry) -> Option<String> {
     match &e.op {
         Op::If { when } | Op::ElseIf { when } | Op::While { when } => when.clauses().find_map(|c| compare_error(g, c)),
         Op::Set { var, value } => assign_error(g, var, value),
+        Op::Var { name, value } => {
+            let d = g.run.declared.get(name).filter(|d| d.start.kind() != value.kind())?;
+            Some(format!("{name} is {}: {} declares it first", d.start.kind().a(), program_name(g, d.by)))
+        }
         // 496: a name is a list's or a variable's, never both.
         Op::List { name, .. } if known(g, name) => Some(format!("{name} is a variable: give the list another name")),
         _ => None,

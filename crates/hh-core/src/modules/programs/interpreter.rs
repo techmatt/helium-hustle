@@ -772,6 +772,7 @@ fn held_source(r: &Rules, g: &mut GameState, what: &Loading, t: u32) {
         (None, Loading::Library(_)) => return,
     };
     let p = &mut g.run.programs[t as usize];
+    let was = p.source;
     if !p.unsaved() {
         p.entries.clone_from(&copy);
     }
@@ -786,6 +787,10 @@ fn held_source(r: &Rules, g: &mut GameState, what: &Loading, t: u32) {
             p.source = None;
             p.inline = true;
         }
+    }
+    // 524: which tab stands for a Library program changed.
+    if p.source != was {
+        variables::refresh(r, g);
     }
 }
 
@@ -1085,7 +1090,8 @@ fn run_line(
         | Op::Continue {}
         | Op::Break {}
         | Op::Breakpoint {}
-        | Op::List { .. } => {
+        | Op::List { .. }
+        | Op::Var { .. } => {
             unreachable!("passed over, free")
         }
         Op::If { .. } | Op::ElseIf { .. } | Op::While { .. } | Op::UntilDone {} => {
@@ -1158,7 +1164,6 @@ fn pass_free(
     free: FreeLine,
     passed_locked: &mut Vec<usize>,
 ) {
-    let n = g.run.programs[i].entries.len();
     let locked = free.lock.is_some();
     // (413) A locked line fails this pass (a block's body is jumped, no result).
     if let (Some(why), false) = (free.lock, free.block) {
@@ -1196,7 +1201,10 @@ fn pass_free(
             let to = jump_body(g, i, line);
             land(r, g, i, line, to, false)
         }
-        _ => land(r, g, i, line, (line + 1) % n, false),
+        _ => {
+            let next = g.run.programs[i].wrap(line + 1);
+            land(r, g, i, line, next, false)
+        }
     };
     let p = &mut g.run.programs[i];
     p.step = 0;
@@ -1204,7 +1212,7 @@ fn pass_free(
     // (413) Back at the top, and this step goes on into the new pass: it starts now.
     // What this step itself marked on the way (a locked line at the bottom, which
     // would otherwise never show red) stays.
-    if to == 0 {
+    if to == p.top() {
         let kept: Vec<_> = passed_locked.iter().filter_map(|&l| p.results.get(l).cloned().map(|x| (l, x))).collect();
         p.results = Default::default();
         for (l, x) in kept {
@@ -1282,9 +1290,10 @@ fn note_runs(
 /// `buy` found full goes on, 417's "bought 1 of 3, at cap") or when a run cuts the
 /// program's processors below the runs done. Then the pointer moves once (a repeated
 /// command line after `count` days) and every `while` around the line is checked again,
-/// once ([`land`]). A whole loop of free lines idles the day.
+/// once ([`land`]). A whole loop of free lines idles the day. (524) The `var` lines at the top are no
+/// part of that loop: the pointer never stands on one.
 fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
-    let n = g.run.programs[i].entries.len();
+    let (n, top) = (g.run.programs[i].entries.len(), g.run.programs[i].top());
     // (413) The pointer wrapped since the last step: this one starts a new pass.
     let results = &mut g.run.programs[i].results;
     if results.stale {
@@ -1292,7 +1301,7 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
     }
     // (413) The locked lines this step passed: a wrap inside the step keeps their results.
     let mut passed_locked: Vec<usize> = Vec::new();
-    for _ in 0..n {
+    for _ in top..n {
         // (438) An `else if` is checked only when the branch before it just sent the pointer
         // here; whichever line this is, the mark is spent.
         let sent = g.run.programs[i].else_if.take() == Some(g.run.programs[i].entry);
@@ -1350,7 +1359,6 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
                 _ => ResultKind::Skipped,
             }
         };
-        let next = (line + 1) % n;
         // Free, never run, no outcome: notes, unparsed lines and lines this
         // run hasn't unlocked (programs.md, *Locked lines*). A locked `if` or
         // `while` passes over its body too.
@@ -1386,7 +1394,7 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
             // (438) The next `else if` is checked only if the pointer did land on it (a
             // `while` around the chain turning false takes it elsewhere).
             p.else_if = send.filter(|&l| l == to as u32);
-            p.results.stale |= to == 0;
+            p.results.stale |= to == top;
             return;
         }
         // (430) Any other line runs once per processor running on the program today.
@@ -1494,14 +1502,16 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
         // A repeated command line stays lit for `count` days. 311: a `while` around it is
         // checked after each day; false, the pass ends there and the pointer leaves the body.
         let through = p.step >= count || moves_on || at_rank;
+        // 524: read now: a `load` that just ran may have made a red `var` line of this program read.
+        let (top, next) = (p.top(), p.wrap(line + 1));
         let to = land(r, g, i, line, if through { next } else { line }, true);
         if through || to != line {
             let p = &mut g.run.programs[i];
             p.step = 0;
             p.entry = to as u32;
-            // (413) Back at the top (a loop going round lands below its block line, never at
-            // 0): the pass is over.
-            p.results.stale |= to == 0;
+            // (413) Back at the top (a loop going round lands below its block line, never
+            // there): the pass is over.
+            p.results.stale |= to == top;
         }
         return;
     }
@@ -1597,7 +1607,9 @@ pub fn run(r: &Rules, g: &mut GameState) {
         // An earlier program's line (`run data_center 0`) may have cut this one's
         // processors today: it runs at the new count.
         let k = running[i].min(g.run.programs[i].processors);
-        if k > 0 && !g.run.programs[i].entries.is_empty() {
+        let p = &g.run.programs[i];
+        // 524: nothing but `var` lines: nothing to run.
+        if k > 0 && p.top() < p.entries.len() {
             step(r, g, i, &src, k);
         }
     }

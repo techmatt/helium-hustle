@@ -1,6 +1,7 @@
 # The Variables panel
 
-The Programs view's panel for program variables (328; types: 487). Rules:
+The Programs view's panel for program variables (328; types: 487): since 524 a view of the programs'
+`var` lines. Rules:
 [rules/programs-variables.md](../rules/programs-variables.md); ruling:
 [rulings/programs-panels.md](../rulings/programs-panels.md), *Variables*.
 
@@ -11,41 +12,47 @@ both modes (Text and Blocks; 352), above the Library and All instructions, so th
 in view while any tab is edited. A compact table, it scrolls on its own past about 6 rows;
 its header folds it (`SidePanel.tsx`, a browser preference) and shows the count
 ("Variables 7"). It shows once the
-view's `meta_open` holds (Metaprogramming, or Cheats) or while the table holds any
+view's `meta_open` holds (Metaprogramming, or Cheats) or while there is any
 variable. Its title is the `Variables` term, whose help card is `term_help.variables`
 (`content/panels.json`).
 
 ## What it shows
 
-One row for each variable, in name order (the view's `variables`):
+One row for each variable, in name order (the view's `variables`). Its hover names the program that declares
+it, those with lines that use it, and any that declares it with another value ("PhaseC declares it as 5"). An edit
+rewrites the `var` line that gives the value, in its tab or its saved program (the engine's `set_variable`,
+`set_variable_type`, `remove_variable`), after any open Text draft is applied (`flushDrafts`; one that can't be
+stops the edit, and the notice line says why):
 
 - the **name**;
 - **type**: a dropdown of the view's `variable_types` (a type with nothing to hold yet is
   disabled). A pick sends `set_variable_type`, which resets the start value; the engine refuses it
-  while a line names the variable, and the notice line says which;
+  while another line names the variable, and the notice line says which;
 - **start**: for a number, an editable field. Leaving it or pressing Enter sends
   `set_variable`, which sets the current value too. A typed number goes as a decimal
   (`.5` as 0.5, `1e3` as 1000, rounded to 6 places: `decimalOf`, 329); text that isn't
   a number is ignored. For any other type, a dropdown of that type's `choices`;
 - **now**: the current value, live as the programs' lines change it, in bold while it
   differs from the start value; a name as the game writes it ("Helium-3");
-- **×**: `remove_variable`, refused as a type change is.
+- **×**: `remove_variable`, refused while a line uses the variable. Another program's `var` line for it
+  blocks a type change, not this: that line then gives the variable.
 
-Below the rows, while the table has room (`variable_max`) and variables are open, there is a name
+Below the rows, while variables are open, there is a name
 field (typed in capitals), a type dropdown (Number at first) and the start value, a field or a
-dropdown as in a row, with **Add**. This is the only place a variable is made. The engine refuses a
+dropdown as in a row, with **Add**: a `var` line at the top of the program open in the editor (`add_variable`). The engine refuses a
 name it can't take, and the notice line says why. The panel holds no rules.
 
-After an add, a removal (496: a list of that name reads again) or a type change the page reads every program's red lines again
-(`TextEditor.tsx`, `rereadPrograms`): a line that waited for the variable becomes an instruction at
-once, in an open Text draft too, its text and any edits not applied yet left as they were. For a variable a load brings, the engine does it
-([../rules/programs-variables.md](../rules/programs-variables.md), *Saved programs*).
+The engine reads every program's red lines again as the variables change, and an open Text draft is
+read again with them (`TextEditor.tsx`).
 
 ## The modes
 
-- **Text** (`TextEditor.tsx`). A line naming a variable is text like any other. One that fails on
+- **Text** (`TextEditor.tsx`). A `var` line, or a line naming a variable, is text like any other. A draft's own
+  `var` lines count as it is read. A line that fails on
   its variable's value says why in the notes beside it ("failed: Energy is not a traded good").
-- **Blocks** (`ProgramLines.tsx`). An `if` or `while` row is edited as any: its reading
+- **Blocks** (`ProgramLines.tsx`). A `var` line's row has the panel's fields (`variableFields.tsx`): its
+  name, to type over, its type (text, not a dropdown, where another program's line gives the variable), its start value and
+  the value now. An `if` or `while` row is edited as any: its reading
   dropdown lists the variables after the built-in readings, with the readings of what each holds, and its value and `%` boxes
   take a number variable's name ([programs.md](programs.md), *Mode and conditions*). A variable that holds
   a name compares with one from a dropdown (its type's names, then the other variables of its

@@ -408,7 +408,7 @@ fn a_loadout_with_locked_lines_loads_at_a_fresh_reset_and_keeps_them() {
     let r = rules();
     let mut g = r.new_game(1);
     let entries = parse(&r, &logic_open(&r), L5).entries;
-    g.career.library.push(Loadout { name: "L5".into(), entries: entries.clone(), variables: Default::default() });
+    g.career.library.push(Loadout::new("L5", entries.clone()));
     // A fresh run: nothing of it open but plain commands.
     assert!(!programs::logic_unlocked(&g));
     r.apply(&mut g, &Action::LoadLoadout { loadout: 0, program: 0 }).unwrap();

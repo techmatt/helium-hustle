@@ -34,16 +34,17 @@ const REFRESH_MS = 1000;
 
 const NO_FRESH = new Set<string>();
 
-export function InstructionPanel({ s, text, cursor, insert }: { s: Store; text: string; cursor: number; insert: (line: string) => void }) {
+/** `text`: program `program`'s lines as edited. */
+export function InstructionPanel({ s, text, cursor, program, insert }: { s: Store; text: string; cursor: number; program: number; insert: (line: string) => void }) {
   // The game redraws every day: ask again on a new draft or caret line, or a second later.
   const tick = Math.floor(performance.now() / REFRESH_MS);
   const groups = useMemo<InstructionGroup[]>(() => {
     try {
-      return programInstructions(text, cursor);
+      return programInstructions(text, cursor, program);
     } catch {
       return [];
     }
-  }, [text, cursor, tick]);
+  }, [text, cursor, program, tick]);
   const [q, setQ] = useState('');
   // 509: off by default; the filter searches every form either way.
   const [allForms, setAllForms] = useState(() => storageGet(ALL_FORMS_KEY) === '1');
@@ -142,6 +143,9 @@ export function InstructionPanel({ s, text, cursor, insert }: { s: Store; text: 
  * shape's own card, what its verb does whatever it names; 424: the entries that name no
  * card-bearing thing too). The text is the panels row `programs.<id>_help`. */
 const HELP_CARDS: Record<string, { title: string; text: string }> = {
+  var: { get title() {
+    return panelText('programs.card_var');
+  }, text: 'programs.var_help' },
   assign: { get title() {
     return panelText('programs.card_change');
   }, text: 'programs.assign_help' },

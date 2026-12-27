@@ -391,13 +391,13 @@ pub fn program_text(entries_json: &str) -> Result<String, JsValue> {
     Ok(hh_core::program_text::to_text(&entries))
 }
 
-/// Reads the text editor's text for the state's run: `{"entries": [...],
-/// "lines": [{"entry", "status", "reason", "requires", "warning"}]}`, one `lines` item per text line
-/// (`hh_core::program_text::parse`).
+/// Reads the text editor's text, a draft of program `program`, for the state's run:
+/// `{"entries": [...], "lines": [{"entry", "status", "reason", "requires", "warning"}]}`, one `lines`
+/// item per text line (`hh_core::program_text::parse_draft`).
 #[wasm_bindgen]
-pub fn parse_program_text(state_json: &str, text: &str) -> Result<String, JsValue> {
+pub fn parse_program_text(state_json: &str, text: &str, program: u32) -> Result<String, JsValue> {
     let (r, g) = load(state_json)?;
-    Ok(to_json(&hh_core::program_text::parse(&r, &g, text)))
+    Ok(to_json(&hh_core::program_text::parse_draft(&r, &g, text, program)))
 }
 
 /// (387) The Text mode's colors: each line of `text` as its colored spans,
@@ -407,20 +407,23 @@ pub fn program_tokens(text: &str) -> String {
     to_json(&hh_core::program_highlight::tokens(text))
 }
 
-/// The text editor's instruction panel for the state's run, `cursor` the text
-/// line the caret is on: `[{"name", "items": [{"label", "text", "card", "choices"?, "unavailable"?, "forms"?}]}]` (`forms`: its longer forms, items of the same shape) (lines never unlocked this career left out)
+/// The text editor's instruction panel for the state's run, `text` a draft of program `program` and
+/// `cursor` the text line the caret is on: `[{"name", "items": [{"label", "text", "card", "choices"?, "unavailable"?, "forms"?}]}]` (`forms`: its longer forms, items of the same shape) (lines never unlocked this career left out)
 /// (`hh_core::program_text::instructions`).
 #[wasm_bindgen]
-pub fn program_instructions(state_json: &str, text: &str, cursor: u32) -> Result<String, JsValue> {
+pub fn program_instructions(state_json: &str, text: &str, cursor: u32, program: u32) -> Result<String, JsValue> {
     let (r, g) = load(state_json)?;
+    let g = hh_core::program_text::drafted(&r, &g, text, program);
     Ok(to_json(&hh_core::program_text::instructions(&r, &g, text, cursor as usize)))
 }
 
-/// (461) The Text mode's gray completion of text line `line`, the caret at its end:
+/// (461) The Text mode's gray completion of text line `line` of a draft of program `program`, the
+/// caret at its end:
 /// `{"show", "back", "insert"}`, or `null` (`hh_core::program_text::complete`).
 #[wasm_bindgen]
-pub fn program_complete(state_json: &str, text: &str, line: u32) -> Result<String, JsValue> {
+pub fn program_complete(state_json: &str, text: &str, line: u32, program: u32) -> Result<String, JsValue> {
     let (r, g) = load(state_json)?;
+    let g = hh_core::program_text::drafted(&r, &g, text, program);
     Ok(to_json(&hh_core::program_text::complete(&r, &g, text, line as usize)))
 }
 
@@ -430,6 +433,7 @@ pub fn program_complete(state_json: &str, text: &str, line: u32) -> Result<Strin
 #[wasm_bindgen]
 pub fn draft_line_hovers(state_json: &str, text: &str, line: u32, program: u32) -> Result<String, JsValue> {
     let (r, g) = load(state_json)?;
+    let g = hh_core::program_text::drafted(&r, &g, text, program);
     Ok(to_json(&hh_core::program_hovers::draft_line(&r, &g, text, line as usize, program)))
 }
 
@@ -484,7 +488,10 @@ pub fn fingerprint(state_json: &str) -> Result<String, JsValue> {
 pub fn rebase_config(state_json: &str, config_json: &str) -> Result<String, JsValue> {
     let mut g = GameState::from_json(state_json).map_err(err)?;
     g.config = std::sync::Arc::new(config(config_json)?);
-    rules_for(&g)?.check_state(&g).map_err(err)?;
+    let r = rules_for(&g)?;
+    r.check_state(&g).map_err(err)?;
+    // 524: a state from before the programs declared their variables has none listed.
+    hh_core::modules::programs::variables::refresh(&r, &mut g);
     Ok(hand_out(g))
 }
 

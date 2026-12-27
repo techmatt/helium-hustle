@@ -2,7 +2,7 @@
 //! line keeps the name and reads it as it runs, and the `load` line counts as naming it.
 
 use super::blank_lines::game;
-use super::support::{lines, put, red, var, write};
+use super::support::{lines, put, red, reds, var, write};
 use super::{f, outcomes, rules};
 use crate::modules::programs::variables;
 use crate::program_text::{entry_text, parse};
@@ -88,22 +88,24 @@ fn a_load_line_holds_the_variables_in_its_braces() {
     r.apply(&mut g, &Action::RemoveVariable { name: "BATCH".into() }).unwrap();
 }
 
-/// A name the table lacks and a type that doesn't fit are said on the `load` line.
+/// A name no program declares and a type that doesn't fit are said on the `load` line.
 #[test]
 fn an_error_in_the_braces_names_its_line() {
     let r = rules();
     let mut g = with_table(&r);
     for (line, says) in [
-        ("load {idle; NEW x idle} into B", "in the braces, line 2: no variable NEW (add it in the Variables panel)"),
-        ("load {NEW = 2} into B", "in the braces: no variable NEW (add it in the Variables panel)"),
+        ("load {idle; NEW x idle} into B", "in the braces, line 2: no variable NEW: add var NEW = <value>"),
+        ("load {NEW = 2} into B", "in the braces: no variable NEW: add var NEW = <value> at the top of this program"),
+        ("load {idle; var NEW = 2} into B", "in the braces, line 2: no var lines in braces"),
         ("load {idle; AXIS = 5} into B", "in the braces, line 2: AXIS is an ideology"),
         ("load {AXIS x idle} into B", "in the braces: AXIS is an ideology: a number goes there"),
     ] {
         let why = red(&r, &g, line).unwrap_or_else(|| panic!("{line} reads"));
         assert!(why.starts_with(says), "{line}: {why}");
-        // The program refuses it too, whatever the client.
-        let (op, var) = crate::program_text::parse_line(line).unwrap();
-        assert!(put(&r, &mut g, vec![Entry { var, ..Entry::new(op) }]).is_err(), "{line}");
+        // The program keeps it as red text too, whatever the client.
+        let Ok((op, var)) = crate::program_text::parse_line(line) else { continue };
+        put(&r, &mut g, vec![Entry { var, ..Entry::new(op) }]).unwrap();
+        assert_eq!(reds(&r, &g, 0), [(0, why)], "{line}");
     }
 }
 
@@ -119,21 +121,16 @@ fn a_list_named_in_the_braces_says_so() {
     }
 }
 
-/// A saved program keeps them, and its load brings back one the table lacks; one of another type
-/// there leaves the line red.
+/// A saved program's `load {...}` line reads where the variables are declared; one of another type
+/// leaves the line red.
 #[test]
 fn a_saved_program_keeps_the_variables_in_its_braces() {
     let r = rules();
     let mut g = with_table(&r);
     write(&r, &mut g, "load {BATCH x idle; fund AXIS} into B");
     r.apply(&mut g, &Action::SaveLoadout { program: 0, slot: None, name: "Mine".into() }).unwrap();
-    let kept: Vec<&String> = g.career.library[0].variables.keys().collect();
-    assert_eq!(kept, ["AXIS", "BATCH"]);
     let saved = g.run.programs[0].entries.clone();
     write(&r, &mut g, "idle");
-    for name in ["AXIS", "BATCH"] {
-        r.apply(&mut g, &Action::RemoveVariable { name: name.into() }).unwrap();
-    }
     let load = Action::LoadLoadout { loadout: 0, program: 0 };
     let mut other = g.clone();
     r.apply(&mut g, &load).unwrap();

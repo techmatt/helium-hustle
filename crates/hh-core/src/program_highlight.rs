@@ -5,7 +5,7 @@
 //! instructions" list's shapes (`build <building> [up to N]`), so the list is the legend.
 //!
 //! Kinds: `control` (`if`, `else`, `while`, `until done:`, `continue`, `break`, `breakpoint`, a condition's `and` / `or`),
-//! `verb` (a line's leading verb or command: `build`, `fund`, `sell cloud compute`),
+//! `verb` (a line's leading verb or command: `build`, `fund`, `sell cloud compute`, 524's `var`),
 //! `thing` (a building, research, project, resource, ideology, Earth Tech track or part by name or id,
 //! a shape's `<slot>`, 442's `this` where a line names a tab; a resource's carries its id for its own color), `number` (`3000`,
 //! `20%`, `4x`, a shape's `N`), `variable` (an ALL-CAPS name a variable may take) and
@@ -309,6 +309,11 @@ fn line_tokens(v: &Vocab, line: &str) -> Vec<Token> {
     let condition = ws.first().is_some_and(|w| w.low == "if" || w.low == "while")
         || phrase(&ws, 0, 2).is_some_and(|p| p == "else if");
     let mut i = 0;
+    // 524: a `var` line's first word, but not a variable named so (`VAR = 3`, `VAR x idle`).
+    if let Some(w) = ws.first().filter(|_| crate::program_text::var_text(line).is_some()) {
+        out.push(tok(w.from, w.to, "verb", None));
+        i = 1;
+    }
     while let Some(w) = ws.get(i) {
         match w.lex {
             Lex::Quoted | Lex::Sign => {

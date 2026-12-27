@@ -18,7 +18,7 @@ fn body_end(p: &Program, line: usize) -> usize {
 
 /// The line after `line`'s body (wrapping).
 fn past_body(p: &Program, line: usize) -> usize {
-    body_end(p, line) % p.entries.len()
+    p.wrap(body_end(p, line))
 }
 
 /// Whether line `to` is in the body of block line `block`.
@@ -313,7 +313,7 @@ fn note_left(g: &mut GameState, i: usize, w: usize) {
 pub(super) fn jump_body(g: &mut GameState, i: usize, line: usize) -> usize {
     let end = body_end(&g.run.programs[i], line);
     jump_lines(g, i, line + 1..end);
-    end % g.run.programs[i].entries.len()
+    g.run.programs[i].wrap(end)
 }
 
 /// Marks program `i`'s `lines` [`LineOutcome::Jumped`], as [`jump_body`] says.
@@ -330,7 +330,7 @@ fn jump_lines(g: &mut GameState, i: usize, lines: std::ops::Range<usize>) {
 /// (463) Where a `continue` or (`leave`) a `break` at `line` sends the pointer, the lines it
 /// passes over jumped. The loop it acts on is the innermost around it. `continue` goes round it
 /// as the end of its body does ([`land_from`]: every `while` around is checked, outermost
-/// first), an `until done` as if its pass had a line not done; with no loop, to line 0, as the wrap.
+/// first), an `until done` as if its pass had a line not done; with no loop, to the top, as the wrap.
 /// `break` ends it: the line after its body, and the move goes on through the loops around that.
 pub(super) fn jump_loop(r: &Rules, g: &mut GameState, i: usize, line: usize, leave: bool) -> usize {
     let p = &g.run.programs[i];
@@ -338,7 +338,7 @@ pub(super) fn jump_loop(r: &Rules, g: &mut GameState, i: usize, line: usize, lea
     let mut around = loops_around(&p.entries, line);
     let Some(&w) = around.first() else {
         jump_lines(g, i, line + 1..n);
-        return 0;
+        return g.run.programs[i].top();
     };
     let end = body_end(p, w);
     let until = matches!(p.entries[w].op, Op::UntilDone {});
@@ -351,7 +351,8 @@ pub(super) fn jump_loop(r: &Rules, g: &mut GameState, i: usize, line: usize, lea
     } else if until {
         unfinished.insert(w as u32);
     }
-    land_from(r, g, i, around, end % n, false)
+    let past = g.run.programs[i].wrap(end);
+    land_from(r, g, i, around, past, false)
 }
 
 /// Whether program `i`'s line `line` is the `else` of an `if` at `depth`.
@@ -370,7 +371,7 @@ fn is_else_if(g: &GameState, i: usize, line: usize, depth: u8) -> bool {
 pub(super) fn jump_chain(g: &mut GameState, i: usize, line: usize, depth: u8) -> usize {
     let n = g.run.programs[i].entries.len();
     let mut past = jump_body(g, i, line);
-    // `past` wraps to 0 at the program's end, where no chain line stands.
+    // `past` wraps to the top at the program's end, where no chain line stands.
     while past > line && past < n && (is_else(g, i, past, depth) || is_else_if(g, i, past, depth)) {
         past = jump_body(g, i, past);
     }
@@ -382,10 +383,9 @@ pub(super) fn jump_chain(g: &mut GameState, i: usize, line: usize, depth: u8) ->
 /// `else`'s body, or past the body when the chain ends there (456: no branch ran, so the
 /// goals under them all are read, [`note_skipped`]).
 fn false_branch(r: &Rules, g: &mut GameState, i: usize, line: usize, depth: u8) -> (usize, Option<u32>) {
-    let n = g.run.programs[i].entries.len();
     let past = jump_body(g, i, line);
     if is_else(g, i, past, depth) {
-        ((past + 1) % n, None)
+        (g.run.programs[i].wrap(past + 1), None)
     } else if is_else_if(g, i, past, depth) {
         (past, Some(past as u32))
     } else {
@@ -403,7 +403,7 @@ pub(super) fn check_block(
     (line, depth): (usize, u8),
     op: &Op,
 ) -> Option<(LineOutcome, usize, Option<u32>)> {
-    let next = (line + 1) % g.run.programs[i].entries.len();
+    let next = g.run.programs[i].wrap(line + 1);
     match op {
         Op::If { when } | Op::ElseIf { when } => Some(if holds(r, g, when) {
             (LineOutcome::True, next, None)

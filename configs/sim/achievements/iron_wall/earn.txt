@@ -13,11 +13,11 @@
 # full rate it takes what the launches need. The Carrier opens with Carrier-class (Society's
 # row 3, reached about 2175 by Society's own growth); one is done about the arrival, some 110
 # more fleet strength.
-@var RANK = 3
-@var CLIMBED = 0
-@var ENERGY_FLOOR = 30
-@var RICH = 8000
-@var BOOT = 1500
+var RANK = 3
+var CLIMBED = 0
+var ENERGY_FLOOR = 30
+var RICH = 8000
+var BOOT = 1500
 
 while insight < BOOT
   if credits < 400

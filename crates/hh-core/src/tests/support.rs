@@ -62,9 +62,25 @@ pub(crate) fn write(r: &Rules, g: &mut GameState, text: &str) {
     put_ok(r, g, entries);
 }
 
-/// Makes or sets the program variable `name`.
+/// Declares the program variable `name` in the last tab, out of the tests' way, or sets it; one of
+/// another type is replaced.
 pub(crate) fn var(r: &Rules, g: &mut GameState, name: &str, value: impl Into<VarValue>) {
-    r.apply(g, &Action::SetVariable { name: name.into(), value: value.into() }).unwrap();
+    use crate::modules::programs::variables;
+    let (name, value) = (name.to_string(), value.into());
+    let kind = variables::kind(g, &name);
+    if kind.is_some_and(|k| k != value.kind()) {
+        r.apply(g, &Action::RemoveVariable { name: name.clone() }).unwrap();
+    } else if kind.is_some() {
+        return r.apply(g, &Action::SetVariable { name, value }).unwrap();
+    }
+    let program = g.run.programs.len() as u32 - 1;
+    r.apply(g, &Action::AddVariable { program, name, value }).unwrap();
+}
+
+/// A program's red lines, each with its reason.
+pub(crate) fn reds(r: &Rules, g: &GameState, program: usize) -> Vec<(usize, String)> {
+    let errors = r.view(g).programs[program].errors.clone();
+    errors.into_iter().enumerate().filter_map(|(i, why)| Some((i, why?))).collect()
 }
 
 /// Why `text`, one line, is red; `None` when it reads.

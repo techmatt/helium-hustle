@@ -36,18 +36,16 @@ pub fn save_loadout(r: &Rules, g: &mut GameState, program: u32, slot: Option<u32
     if entries.is_empty() {
         return Err(format!("Program {}: nothing to save", slot_letter(program)));
     }
-    let variables = super::variables::named_in(g, &entries);
     let slot = slot.or_else(|| super::loadout_named(g, Some(&name)));
     let wrote = match slot {
         None => {
-            g.career.library.push(Loadout { name, entries, variables });
+            g.career.library.push(Loadout::new(name, entries));
             g.career.library.len() as u32 - 1
         }
         Some(i) => {
             let l = loadout_mut(g, i)?;
             l.name = name;
             l.entries = entries;
-            l.variables = variables;
             i
         }
     };
@@ -57,19 +55,18 @@ pub fn save_loadout(r: &Rules, g: &mut GameState, program: u32, slot: Option<u32
     p.mark_saved();
     p.source = Some(wrote);
     p.inline = false;
+    super::variables::refresh(r, g);
     Ok(())
 }
 
 /// Replaces a program's lines with a loadout's ([`super::set_program`]: what this run
-/// hasn't unlocked yet loads, and is passed over free when run). Its variables the table
-/// lacks join it first (328). This is the Library's Load and a run's startup load, which
+/// hasn't unlocked yet loads, and is passed over free when run). (524) The variables its `var` lines
+/// declare are read with it. This is the Library's Load and a run's startup load, which
 /// replace whatever the tab holds; a program's `load` line asks [`super::load_blocked`] first.
 pub fn load_loadout(r: &Rules, g: &mut GameState, loadout: u32, program: u32) -> Result<(), String> {
     let l = loadout_mut(g, loadout)?.clone();
-    super::variables::adopt(r, g, &l.variables);
     // (487) A line whose variable has another type here loads as text, red.
-    let entries = super::variables::fitted(r, g, &l.entries);
-    super::check_entries(r, g, program, &entries)?;
+    let entries = super::placed(r, g, program, &l.entries, Some(loadout))?;
     super::put_entries(g, program, &entries)?;
     // (395) Loaded lines are saved ones. (402) The loadout is the tab's source.
     let p = &mut g.run.programs[program as usize];
@@ -77,6 +74,7 @@ pub fn load_loadout(r: &Rules, g: &mut GameState, loadout: u32, program: u32) ->
     p.source = Some(loadout);
     p.inline = false;
     p.cleared.clear();
+    super::variables::refresh(r, g);
     Ok(())
 }
 
@@ -89,24 +87,27 @@ pub fn load_inline(r: &Rules, g: &mut GameState, lines: &[Entry], program: u32) 
         super::set_program(r, g, program, &[])?;
         return super::set_processors(g, program, 0);
     }
-    super::check_entries(r, g, program, lines)?;
+    let lines = &*super::placed(r, g, program, lines, None)?;
     super::put_entries(g, program, lines)?;
     let p = &mut g.run.programs[program as usize];
     p.mark_saved();
     p.source = None;
     p.inline = true;
     p.cleared.clear();
+    super::variables::refresh(r, g);
     Ok(())
 }
 
 pub fn rename_loadout(r: &Rules, g: &mut GameState, loadout: u32, name: &str) -> Result<(), String> {
     let name = loadout_name(r, name)?;
     loadout_mut(g, loadout)?.name = name;
+    // 524: other `load` lines may name it now.
+    super::variables::refresh(r, g);
     Ok(())
 }
 
 /// Removes a loadout; later ones move up a slot.
-pub fn delete_loadout(g: &mut GameState, loadout: u32) -> Result<(), String> {
+pub fn delete_loadout(r: &Rules, g: &mut GameState, loadout: u32) -> Result<(), String> {
     loadout_mut(g, loadout)?;
     g.career.library.remove(loadout as usize);
     // The startup program (293): cleared with its slot, moved up with a later one.
@@ -123,6 +124,7 @@ pub fn delete_loadout(g: &mut GameState, loadout: u32) -> Result<(), String> {
             s => s,
         };
     }
+    super::variables::refresh(r, g);
     Ok(())
 }
 
@@ -141,6 +143,7 @@ pub fn import_library(r: &Rules, g: &mut GameState, library: &[Loadout]) -> Resu
         *source = name.and_then(|n| kept.iter().position(|l| l.name == n)).map(|i| i as u32);
     }
     g.career.library = kept;
+    super::variables::refresh(r, g);
     Ok(())
 }
 

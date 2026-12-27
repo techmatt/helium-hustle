@@ -67,13 +67,18 @@ impl HandsOff {
         for (k, v) in &k.0 {
             if let Some(name) = k.strip_prefix("var_") {
                 let name = name.to_uppercase();
-                let x = loadout
-                    .variables
-                    .iter_mut()
-                    .find(|(n, _)| *n == name)
-                    .filter(|(_, v)| v.kind() == VarType::Number)
-                    .ok_or_else(|| format!("{path}: knob {k}: the loadout gives no number {name}"))?;
-                x.1 = VarValue::Number(Fx::from_int(*v));
+                let none = || format!("{path}: knob {k}: the loadout gives no number {name}");
+                let number = |kind| match kind {
+                    VarType::Number => Ok(VarValue::Number(Fx::from_int(*v))),
+                    _ => Err(none()),
+                };
+                let mut hit = false;
+                for (_, entries) in &mut loadout.programs {
+                    hit |= loadout::redeclare(entries, &name, number)?;
+                }
+                if !hit {
+                    return Err(none());
+                }
             }
         }
         // Its runs before `if` are the expert's at medium's looks, committed to the default
@@ -119,15 +124,11 @@ impl HandsOff {
 
     /// The reset: each of the loadout's tabs into its program, then the seats.
     fn load(&mut self, p: &mut Player) {
-        // 328: the file's variables, set before the tabs that name them.
-        for (name, value) in &self.loadout.variables {
-            // A refused variable would only show as its tab refused, below: say why here.
-            if let Err(e) = p.apply(&hh_core::Action::SetVariable { name: name.clone(), value: value.clone() }) {
-                panic!("loadout variable {name} refused: {e}");
-            }
-        }
         for (tab, entries) in &self.loadout.programs {
             let _ = p.put_program(*tab as u32, entries.clone(), Some(&slot_name(*tab)));
+        }
+        // 524: once every tab is in, as one may name a variable a later one declares.
+        for (tab, entries) in &self.loadout.programs {
             // A tab the game refused would sit empty every run and the read
             // mean nothing: never silently.
             let held = p.view().programs.get(*tab).is_some_and(|x| x.entries == *entries);

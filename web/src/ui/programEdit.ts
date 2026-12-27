@@ -22,10 +22,10 @@ export function isVariable(id: string | null | undefined): boolean {
   return !!id && /^[A-Z][A-Z0-9_]+$/.test(id);
 }
 
-/** (487) Whether a line other than an `if` or `while` names a program variable, or (496) writes a
- * list: Blocks shows it read-only, as text. */
+/** (487) Whether a line other than an `if` or `while` names a program variable, (524) declares one, or
+ * (496) writes a list: said as the Text mode writes it. */
 export function namesVariable(e: Entry): boolean {
-  if (e.op === 'set' || e.op === 'list' || e.op === 'lookup' || e.var) return true;
+  if (e.op === 'var' || e.op === 'set' || e.op === 'list' || e.op === 'lookup' || e.var) return true;
   if (e.op === 'command') return isVariable(e.target);
   if (e.op !== 'act' || (e.verb !== 'fund' && e.verb !== 'set_pads' && e.verb !== 'set_mass_driver')) return false;
   return isVariable(e.target) || isVariable(e.resource) || typeof e.up_to === 'string';
@@ -490,12 +490,6 @@ export function tagged(es: Entry[]): Entry[] {
   return es.map((e, i) => ({ ...e, [ORIGIN]: i }) as Tagged);
 }
 
-/** (487) `now` with each line kept as text put as `read`, the same lines read again, has it, in its
- * place; the rest as they are. */
-export function reread(now: Entry[], read: Entry[]): Entry[] {
-  return now.map((e, k) => (e.op === 'unparsed' ? ({ ...read[k], [ORIGIN]: (e as Tagged)[ORIGIN] } as Tagged) : e));
-}
-
 /** (458) `next`, `old` with one line put in at `row`, each other line tagged with the one it was
  * (an insert rebuilds every line through the text form): of two equal lines the new one is known. */
 export function insertedAt(old: Entry[], next: Entry[], row: number): Entry[] {
@@ -638,16 +632,51 @@ export function numberHalfTyped(text: string, caret: number, base: string): bool
   return /(\bup to( rank)?|[<>=≤≥]) ?$/i.test(left) && /^ ?(%|:|and\b|or\b|$)/i.test(right);
 }
 
+/** (524) Whether a text line declares a variable, as hh-core's `var_text` reads it: a line about a
+ * variable named VAR (`VAR = 3`, `VAR x idle`) doesn't. */
+export function isVarLine(line: string): boolean {
+  return /^\s*[vV][aA][rR]\s+(?!\s|=)(?![x×*][^=]*$)/.test(line);
+}
+
+/** (524) Where line `at` of `was` stands in `now`, the lines after a change in one place: moved with
+ * the lines around it, kept inside the change. */
+export function movedLine(was: string[], now: string[], at: number): number {
+  let top = 0;
+  while (top < was.length && top < now.length && was[top] === now[top]) top++;
+  let end = 0;
+  while (end < was.length - top && end < now.length - top && was[was.length - 1 - end] === now[now.length - 1 - end]) end++;
+  if (at < top) return at;
+  return at >= was.length - end ? at + now.length - was.length : Math.max(0, Math.min(at, now.length - 1));
+}
+
+/** (524) The last of the `var` lines at the top of a program's text (blank lines and notes may sit
+ * among them), -1 when it has none. */
+function lastVarLine(lines: string[]): number {
+  let last = -1;
+  for (let k = 0; k < lines.length; k++) {
+    if (isVarLine(lines[k])) last = k;
+    else if (!/^\s*(#|$)/.test(lines[k])) break;
+  }
+  return last;
+}
+
 /** An instruction's line (`line`, as the instruction panel lists it) put into a program's
  * text lines: below line `cursor` with its indent (one deeper under a block
  * line: `opensBlock`), or on line `cursor` when that is empty, (493) there never less indented than
  * the body around it (hh-core's `indent_at`): the next line with words, one deeper than an `else`, or the
  * block line just above. A block line gets an empty body line under it; an `else` comes with its own indent (the
- * panel's, hh-core `else_indent`: its `if`'s). Returns the lines and the new cursor line
+ * panel's, hh-core `else_indent`: its `if`'s). (524) A `var` line goes after the program's last one, or
+ * first, and any other below them all. Returns the lines and the new cursor line
  * (the body line for a block). Both Programs modes add through it. */
 export function insertLine(lines: string[], cursor: number, line: string): { lines: string[]; last: number } {
   const out = lines.length === 0 ? [''] : [...lines];
-  const at = Math.max(0, Math.min(cursor, out.length - 1));
+  const top = lastVarLine(out);
+  if (isVarLine(line)) {
+    const empty = out.every((l) => l.trim() === '');
+    out.splice(top + 1, empty ? 1 : 0, line.trim());
+    return { lines: out, last: top + 1 };
+  }
+  const at = Math.max(0, top, Math.min(cursor, out.length - 1));
   const here = out[at] ?? '';
   const lead = (s: string) => /^[ \t]*/.exec(s)?.[0] ?? '';
   // 438: an `else if` comes with its indent too, and opens a body as an `else` does.

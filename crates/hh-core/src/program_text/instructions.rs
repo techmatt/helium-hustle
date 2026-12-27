@@ -68,6 +68,9 @@ fn with_forms(entry: Option<Instruction>, forms: Vec<Option<Instruction>>) -> Ve
 /// (393) The Fund commands' verb (`view::CommandView::verb`): one `fund <ideology>` entry.
 const FUND_VERB: &str = "Fund";
 
+/// (524) The shape of a line that declares a variable.
+const VAR: &str = "var <NAME> = <value>";
+
 /// (487) The shape of a line that gives a variable a value.
 const ASSIGN: &str = "<variable> = <value>";
 
@@ -93,7 +96,8 @@ const DEFAULT_BELOW: u32 = 500;
 /// share is today's, a condition `> 0` (`while credits < 1000`). `else` is listed only when
 /// an `else` line inserted below text line `cursor` of `text` reads where it stands; its text
 /// carries the indent it takes ([`else_indent`]); 438: `else if` likewise ([`chain_indent`]);
-/// 463: `break` only where it reads there ([`break_fits`]).
+/// 463: `break` only where it reads there ([`break_fits`]). The variables are the game's: a tab's
+/// draft is asked about in [`super::drafted`].
 pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<InstructionGroup> {
     let v = r.view(g);
     let usable = |op: &Op| programs::locked(r, g, &Entry::new(op.clone())).is_none();
@@ -460,8 +464,20 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
             (name, op, None, s == programs::SLOW_SPEED_MAX)
         })
         .collect();
-    // 328, 487: one line a variable, giving it the value it starts at; with none made, a line to fill
-    // in, grayed.
+    // 524: a variable to fill in, under a name nothing has yet, and so a list's below.
+    let entries = read_text(r, g, text).entries;
+    let lists = programs::lists::Lists::of(&entries);
+    let free = |stem: &str| {
+        let names = std::iter::once(stem.to_string()).chain((2..).map(|k| format!("{stem}_{k}")));
+        let taken = |n: &String| g.run.declared.contains_key(n) || lists.named().any(|(x, _)| x == n);
+        names.into_iter().find(|n| !taken(n))
+    };
+    let var = free("VARIABLE").and_then(|name| {
+        plain(Op::Var { name, value: VarValue::Number(Fx::ZERO) }, help("var"))
+            .map(|i| Instruction { label: VAR.into(), ..i })
+    });
+    // 328, 487: one line a variable, giving it the value it starts at; with none declared, a line to
+    // fill in, grayed.
     let assign = {
         let line = |name: &str, v: &VarValue| Op::Set {
             var: name.to_string(),
@@ -471,7 +487,7 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
                 VarValue::Named(n) => SetValue::Name(n.id().to_string()),
             },
         };
-        let things = g.career.variables.iter().map(|(n, v)| (n.clone(), line(n, v), None, true)).collect();
+        let things = g.run.declared.iter().map(|(n, d)| (n.clone(), line(n, &d.start), None, true)).collect();
         shape(ASSIGN, Some("assign"), things).or_else(|| {
             plain(line("VARIABLE", &VarValue::Number(Fx::ZERO)), help("assign")).map(|i| Instruction {
                 label: ASSIGN.into(),
@@ -480,13 +496,9 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
             })
         })
     };
-    // 496: a list to fill in, under a name nothing has yet; and a line a variable and a list of this
-    // program its type takes, reading the entry of the run's number, or a line to fill in, grayed.
-    let entries = parse(r, g, text).entries;
-    let lists = programs::lists::Lists::of(&entries);
-    let free = |n: &String| !g.career.variables.contains_key(n) && lists.named().all(|(x, _)| x != n);
-    let name = std::iter::once("LIST".to_string()).chain((2..).map(|k| format!("LIST_{k}"))).find(free);
-    let list = name.and_then(|name| {
+    // 496: a list to fill in; and a line a variable and a list of this program its type takes,
+    // reading the entry of the run's number, or a line to fill in, grayed.
+    let list = free("LIST").and_then(|name| {
         let entries = (1..=3).map(|n| VarValue::Number(Fx::from_int(n))).collect();
         plain(Op::List { name, entries }, help("list")).map(|i| Instruction { label: LIST.into(), ..i })
     });
@@ -496,7 +508,7 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
             list: list.to_string(),
             key: ListKey::Reading(Reading::RunNumber),
         };
-        let fits = |k| g.career.variables.iter().filter(move |(_, v)| v.kind() == k);
+        let fits = |k| g.run.declared.iter().filter(move |(_, d)| d.start.kind() == k);
         let things = lists
             .named()
             .flat_map(|(l, k)| fits(k).map(move |(v, _)| (format!("{v}: {l}"), line(v, l), None, true)))
@@ -514,7 +526,8 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
         let load = shape("load \"<program>\" into <tab>", Some("load_program"), library);
         let one_tab = plain(act(Verb::AssignProcessors, None, Some(0), n), help("assign_processors"))
             .map(|i| Instruction { label: "assign processors <tab> <N | all>".into(), ..i });
-        let mut out = with_forms(assign, vec![list, lookup]);
+        let mut out = vec![var];
+        out.extend(with_forms(assign, vec![list, lookup]));
         out.extend(with_forms(load, vec![inline, clear]));
         out.extend(with_forms(one_tab, vec![several]));
         out.extend([

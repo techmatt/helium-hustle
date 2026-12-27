@@ -39,7 +39,7 @@ The lines as implemented: [rules/programs-verbs.md](../rules/programs-verbs.md).
   has Metaprogramming; no slot reorder exists to carry it through.
 - **"New game from…" starts with the startup program in Program A (Matt, Dec 23; 476).** Act 2
   start and Mid-Act 2 (Timeline 4) load it as they open, before the first day, replacing whatever the
-  tab held, as the Library's Load does (its variables too; the tab counts as saved); the game
+  tab held, as the Library's Load does (the tab counts as saved); the game
   still lands paused. On Act 2 start it loads though Metaprogramming isn't owned: those lines are
   locked and skipped, and the mark itself still waits for the research. With none marked, Program
   A stays as the start has it. Only these: a named save, an autosave, a restart point, an import,

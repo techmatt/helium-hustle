@@ -1,7 +1,7 @@
 # Programs: variables
 
 Split from [programs.md](programs.md) (lines, running, blocks; actions: [programs-actions.md](programs-actions.md)); 328, Matt's Dec 10
-design, and 487 (types). The text forms are in [programs-text.md](programs-text.md); the panel is
+design, 487 (types) and 524 (`var` lines). The text forms are in [programs-text.md](programs-text.md); the panel is
 [../ui/programs-variables.md](../ui/programs-variables.md); the ruling is
 [../rulings/programs-panels.md](../rulings/programs-panels.md), *Variables*.
 
@@ -12,26 +12,50 @@ that sets a variable from it (`X = LIST[key]`, 496): [programs-lists.md](program
 
 ## Rules
 
-**The table.** The career holds one table of variables (`Career.variables`): each one's
-name and start value. The table is kept across retirements and timelines, as the library
-is. Each run starts every current value (`Run.variables`) from its start value
-(`variables::start_run`, at `career::new_run`). A save carries both. The table holds at most `variable_max` variables (a loaded program's may pass
-that, below). Only `set_variable` (the Variables panel) and loading a saved program add one: no
-line does, and no program text.
+**A `var` line declares a variable** (524, Matt): `var RESERVE = 3000`, `var AXIS = rationalist`,
+`var GOOD = titanium`, `var SHIP = picket` (`Op::Var`, JSON `{"op": "var", "name": ..., "value": ...}`).
+The value is a constant, the variable's start value, and gives its type. The line is the only home of
+a start value: it saves, loads, exports and goes unsaved with its program.
+
+- **At the top** of its program, above every other instruction; blank lines and notes may sit among
+  them. One lower down is red and says to move it up (`checks::VAR_TOP`). Not in a `load {…}`
+  line's braces. A second line for one name in one program is red, naming the first's line.
+- **Not a step:** no day, no result, and no pointer, loop, `continue` or restart lands on one
+  (`Program::top`): a program of `var` lines and one command runs that command every day.
+
+**Which variables exist** (`variables::walk`, kept in `Run.declared`): those declared by the programs
+in tabs, and by every saved program their `load "<program>"` lines name, one in a `load {…}`
+line's braces too, followed from program to program, each read once, so programs that load each
+other end. Nothing else holds one. All programs share them.
+
+- **Load order:** the tabs in order, each one's lines from the top, each `load` followed as it is
+  met. The first `var` line of a name gives its start value and type; a line that doesn't fit that type is red.
+- **A saved program open in a tab** (the tab's source; the first such tab) counts by the tab's lines, unsaved
+  edits and all (`variables::standing`).
+- **Read again** (`variables::refresh`) whenever it could change: a program edited, loaded, cleared or saved, by
+  hand or by a program; the Library changed; a run starting; a game loading. Every tab's red lines are
+  read again with it, in either direction, which is no program edit, and a saved tab stays saved.
+
+**The current value** (`Run.variables`) is given the start value when the variable first appears in
+a run. After that loading, reloading or clearing a program never resets it, and it
+stays as it is when the variable leaves the list and comes back (with another type it takes the
+new line's start value). Changing the value on the `var` line that gives it, in the panel, Blocks or Text,
+sets the current value too. A new run starts over.
 
 **Types** (`state::VarType`): number, ideology, resource, project (ships are projects). A value
-(`VarValue`) carries its type, so the table and the run always agree: JSON `"3000.000000"` for a
+(`VarValue`) carries its type: JSON `"3000.000000"` for a
 number, `{"resource": "titanium"}` for a name. A resource variable holds any resource with an
 amount (not land or processors). The view's `variable_types` lists the types and what each may
-start at: every ideology, and the resources and projects seen this career (`variables::choices`).
+be given in the panel: every ideology, and the resources and projects seen this career
+(`variables::choices`). A line's text may name any.
 
 **Names.** A name is capital letters, digits and underscores, starting with a letter, at
 least two characters (a single capital letter is a program tab's) and at most
 `variable_name_max` characters (`variables::name_ok`). A name may not be a command's,
 building's, resource's, research's, project's or Earth Tech track's id or name in any case
 (`AEGIS`), an ideology's (`HUMANIST`, `HUMANISTS`), nor a word the text form reads where a number goes: a reading (`DAY`, `YEAR`),
-`ALL`, (446) `MAX` or (493) a Buy's word (`POWER`), so a line naming one never reads two ways. A new
-variable may not take the name of a list in any tab (496). No id is in capitals, so a
+`ALL`, (446) `MAX` or (493) a Buy's word (`POWER`), so a line naming one never reads two ways. **Add**
+refuses the name of a list in any tab (496). No id is in capitals, so a
 line's JSON holds a variable where the id would go (`"target": "GOOD"`).
 
 **Where a number goes**, a number variable may:
@@ -91,42 +115,36 @@ A reading that reads nothing now (no calendar yet, say) leaves the variable as i
 the line **fails**. A line reading a panel's gauge is locked
 until that panel opens, as an `if` reading it would be.
 
-**Checks** (`programs::check_line`). A line naming a variable the table lacks, or one whose type
-doesn't fit, is refused by `set_program`. In the Text mode that line is red and kept as
-`unparsed`, and the page reads it again once the variable is added. A
-variable on a line with no number of its own is refused too.
+**Checks.** A line naming a variable no program declares, or one whose type doesn't fit, is kept as
+`unparsed`, red with the reason: for the first, to add a `var` line (`variables::fitted`). It reads
+by itself once one declares it. A variable on a line with no number of its own is refused
+(`programs::check_line`).
 
 **In a `load {…}` line's braces** (503, Matt) a line names or sets a variable as it would in a
 program: the tab gets the line with the name in it, and the value is read whenever the line runs
 there, never at the load. The `load` line counts as naming each of them (`Entry::variables_within`):
-for removing one or changing its type, for what a saved program keeps, and for an unknown name or a
+for removing one or changing its type, and for an unknown name or a
 wrong type, said on the `load` line ("in the braces, line 2: …").
 
 **Unlock.** Variables open for the career with the Metaprogramming research ([programs.md](programs.md),
 *Unlock*; 452). Cheats on grant it
-with the other programming unlocks (`Cheat::ProgrammingUnlocks`). Until then, a line naming a variable
+with the other programming unlocks (`Cheat::ProgrammingUnlocks`). Until then a `var` line, and a line naming a variable,
 is locked (passed over free: [programs.md](programs.md), *Locked
-lines*), and the Variables panel is hidden while the table is empty. The table itself is
-not locked (an executor default): loading a saved program may add a variable
-before the unlock, the panel then shows, and the lines naming it stay locked.
+lines*). What `var` lines declare is there all the same: the Variables panel shows while it lists any.
 
-**Saved programs.** Saving a program (`save_loadout`) keeps, beside its lines, the start
-values, and so the types, of the variables its lines name (`Loadout.variables`; an export carries
-them). Loading one, by hand, by
-the startup program or by the `load` verb, first adds the variables that the table
-lacks, with those values; it never changes a variable the table already holds. Where the table's has
-another type, the lines it doesn't fit load as `unparsed`, red with the reason (`variables::fitted`).
-(493) A line saved red for want of its variable is read again as it loads, and a load (or an undone
-clear) that adds a variable reads every tab's red lines again (`variables::adopt`): no program edit, a
-saved tab stays saved.
+**The view** (`VariableView`): each variable's name, type, start and current value; `by`, the program whose
+line gives it (a tab or a saved program); and `programs`, by name: the one that declares it, those with other lines that use it, and any
+that declare it with another value.
 
 ## Actions
 
 | Action | Refused when |
 |---|---|
-| `set_variable {name, value}` | a new name that isn't allowed (above) or is a list's in some tab, a table already full, a value of another type than the variable's, or an id its type can't hold. It adds the variable or sets its start value, and its current value takes the new start value at once. |
-| `set_variable_type {name, kind}` | no such variable; a line of any program names it; no name of that type seen yet. Its start and current values become the type's default: 0, or its first name. |
-| `remove_variable {name}` | no such variable; a line of any program names it |
+| `add_variable {program, name, value}` | a name that isn't allowed (above), is declared already or is a list's in some tab; an id its type can't hold; no such tab; a full program. It writes a `var` line in that tab, after its last one, or as its first line. |
+| `set_variable {name, value}` | no such variable; a value of another type than its own, or an id its type can't hold. It rewrites the `var` line that gives it, and its current value takes the new start value at once. |
+| `set_variable_type {name, kind}` | no such variable; another line of any of these programs names it; no name of that type seen yet. The line and the current value take the type's default: 0, or its first name. |
+| `remove_variable {name}` | no such variable; another line of any of these programs uses it (named, with its program). It removes the `var` line. |
 
-The fixed program challenge counts any of them after the run's first day as a program
+The line rewritten may be in a tab, which then has unsaved edits as after any edit, or in a saved program no
+tab holds, which changes in the Library at once. The fixed program challenge counts any of the four after the run's first day as a program
 edit ([achievements.md](achievements.md)).

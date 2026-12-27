@@ -11,11 +11,11 @@
 # Earth's yards build warships), which Geopolitical Intelligence opens each run. CLIMBED tells
 # the economy its other research may start.
 # A project's rate lasts until it is set again, so every rate has an `else` that stops it.
-@var RANK = 3
-@var CLIMBED = 0
-@var ENERGY_FLOOR = 30
-@var RICH = 8000
-@var BOOT = 1500
+var RANK = 3
+var CLIMBED = 0
+var ENERGY_FLOOR = 30
+var RICH = 8000
+var BOOT = 1500
 
 while insight < BOOT
   if credits < 400

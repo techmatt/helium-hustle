@@ -52,7 +52,7 @@ fn a_kept_research_is_owned_for_good_and_metaprogramming_is_left_to_buy() {
     let row = |id: &str| v.research.iter().find(|x| x.id == id).map(|x| (x.visible, x.done));
     assert_eq!(row("metaprogramming"), Some((true, false)), "on sale");
     let lines = vec![act(Verb::Retire, None, None, None), Entry::command("idle", 1)];
-    g.career.library.push(Loadout { name: "start".into(), entries: lines.clone(), variables: Default::default() });
+    g.career.library.push(Loadout::new("start", lines.clone()));
     r.apply(&mut g, &Action::LoadLoadout { loadout: 0, program: 0 }).unwrap();
     assert_eq!(g.run.programs[0].entries, lines);
     let run = g.career.run_number;
@@ -106,7 +106,7 @@ fn a_program_of_its_verbs_does_each_job_once_then_is_done_while_it_loops() {
         ..CortexSetup::default()
     };
     let saved = vec![Entry::command("idle", 1)];
-    g.career.library.push(Loadout { name: "Late".into(), entries: saved.clone(), variables: Default::default() });
+    g.career.library.push(Loadout::new("Late", saved.clone()));
     g.career.talents.push(crate::state::TalentSetup { name: "Late".into(), setup });
     // The row the pick names, reached; an open track to focus.
     cheat(&r, &mut g, Cheat::EarthTechRow { upgrade: "fringe_first".into() });
@@ -247,7 +247,7 @@ fn the_language_opens_through_its_researches() {
     assert!(r.view(&g).kept_research && !r.view(&r.new_game(7)).kept_research);
     // The locked line is passed free: the program goes on, nothing loaded.
     let saved = vec![Entry::command("idle", 1)];
-    g.career.library.push(Loadout { name: "Late".into(), entries: saved.clone(), variables: Default::default() });
+    g.career.library.push(Loadout::new("Late", saved.clone()));
     g.run.programs[0].processors = 1;
     r.advance(&mut g, 2);
     assert!(g.run.programs[1].entries.is_empty() && g.career.run_number == 1);

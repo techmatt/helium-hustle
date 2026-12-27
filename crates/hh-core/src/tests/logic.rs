@@ -764,11 +764,8 @@ fn a_loaded_line_this_career_has_not_unlocked_is_skipped_free() {
     g.career.flags.insert(programs::LOGIC_FLAG.into());
     // `if` not open (a loadout from elsewhere, say): a saved line holds one.
     let any = one(amount("credits", Cmp::Gt, "-1"));
-    g.career.library.push(crate::state::Loadout {
-        name: "Later".into(),
-        entries: vec![when(any.clone()), Entry::command("idle", 1).indent(), Entry::command("dream", 1)],
-        variables: Default::default(),
-    });
+    let later = vec![when(any.clone()), Entry::command("idle", 1).indent(), Entry::command("dream", 1)];
+    g.career.library.push(crate::state::Loadout::new("Later", later));
     // set_program takes it too (063): kept, locked this run.
     put(&r, &mut g, vec![when(any.clone())]).unwrap();
     assert!(r.view(&g).programs[0].locked[0].as_deref().is_some_and(|w| w.contains("Conditional Logic")));

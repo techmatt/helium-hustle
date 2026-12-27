@@ -130,11 +130,12 @@ fn whole(n: impl Into<i64>) -> Fill {
 }
 
 /// The hovers of line `line` of a draft's `draft` text, as program `program` would run it, from
-/// what the game is now. None for a line that doesn't read, a note or a blank one.
+/// what the game is now. None for a line that doesn't read, a note or a blank one. The variables are
+/// the game's: a draft's own are there in [`crate::program_text::drafted`].
 pub fn draft_line(r: &Rules, g: &GameState, draft: &str, line: usize, program: u32) -> Vec<Hover> {
     let Some(text) = draft.split('\n').nth(line) else { return Vec::new() };
     // (516) As the draft would run: a red line is no list and reads none.
-    let lists = || crate::program_text::parse(r, g, draft).entries;
+    let lists = || crate::program_text::read_text(r, g, draft).entries;
     line_hovers(r, g, text, program, &lists)
 }
 
@@ -379,6 +380,16 @@ impl Line<'_> {
                     if let (ShareAmount::All, Ok((out, _))) = (&s.amount, &given) {
                         self.push((last.from, last.to), "all", None, false, vec![all(&last.low, out[k].1)]);
                     }
+                }
+            }
+            // 524: what the variable holds now, and the thing it starts at.
+            Op::Var { name, value: start } => {
+                let body = &self.text[from..to];
+                let (Some(at), Some(eq)) = (body.find(name.as_str()), body.find('=')) else { return };
+                let (card, said) = self.variable(name);
+                self.push((from + at, from + at + name.len()), "variable", card, false, said);
+                if let VarValue::Named(n) = start {
+                    self.thing((from + eq + 1, to), n.id());
                 }
             }
             Op::Set { value: v, .. } => {

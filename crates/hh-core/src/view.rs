@@ -900,15 +900,14 @@ pub struct View {
     pub if_open: bool,
     /// Most lines in one program (`max_entries`).
     pub max_program_lines: usize,
-    /// (328) The program variables (the Variables panel): each one's name, type, start value
-    /// and current value, by name.
+    /// (328) The program variables (the Variables panel) by name: each one's type, start value and
+    /// current value, and (524) the programs that declare and use it.
     pub variables: Vec<VariableView>,
     /// (487) The types a variable may have, and the names one of each can hold.
     pub variable_types: Shown<Vec<VariableTypeView>>,
     /// Metaprogramming is open: variables (328; their panel shows) and the startup program (293).
     pub meta_open: bool,
-    /// (328) Most variables in the table, and the longest name.
-    pub variable_max: usize,
+    /// (328) A variable's longest name.
     pub variable_name_max: usize,
     /// The loadout library (career): saved programs, in slot order.
     pub library: Vec<Loadout>,
@@ -1210,10 +1209,9 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool, peek: bool) -> Vie
         program_logic: program_rules::logic_unlocked(g),
         if_open: program_rules::if_unlocked(g),
         max_program_lines: r.p.programs.max_entries,
-        variables: programs::variables(g),
+        variables: programs::variables(r, g, skip),
         variable_types: Shown::new(skip, "variable_types", || programs::variable_types(r, g)),
         meta_open: crate::modules::programs::meta_open(g),
-        variable_max: r.p.programs.variable_max,
         variable_name_max: r.p.programs.variable_name_max,
         library: g.career.library.clone(),
         talents: g.career.talents.clone(),

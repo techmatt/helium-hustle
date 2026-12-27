@@ -6,10 +6,10 @@
 # Data Centers whose processors go to the calmer's Dreams (longer runs). Tried and dropped:
 # Fuel Cell Arrays (Industry's first pick, 15 energy for a bought propellant a day): the
 # earner's two steps a day can't spend the energy, so they cost 10 credits a day for nothing.
-@var GROUNDS_MAX = 6
-@var DC_MAX = 3
-@var DOMES = 5
-@var FUNNEL_FROM = 600
+var GROUNDS_MAX = 6
+var DC_MAX = 3
+var DOMES = 5
+var FUNNEL_FROM = 600
 
 @include base
 # The earner spends the energy past ENERGY_KEEP, so the day's net reads near 0 while

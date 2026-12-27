@@ -2,18 +2,20 @@
 //! conditions' readings, the readings on offer, and `LinesRun` (lines run
 //! over a span of days).
 
+use std::collections::BTreeMap;
+
 use serde::Serialize;
 
 use super::breakdown::{short_view, ShortView};
 use super::numbers::capitalize;
-use super::{names, BuildingView, ResourceView};
+use super::{names, BuildingView, ResourceView, Shown};
 use crate::content::{content, ResearchEffect};
 use crate::fx::Fx;
 use crate::modules::*;
 use crate::rules::Rules;
 use crate::state::{
-    same_lines, Clause, Condition as When, Entry, GameState, LineOutcome, Op, Program, Reading, Repeat, ResultKind,
-    VarType, VarValue, Verb,
+    same_lines, Clause, Condition as When, Declared, Entry, GameState, LineOutcome, Op, Program, ProgramAt, Reading,
+    Repeat, ResultKind, VarType, VarValue, Verb,
 };
 
 #[derive(Debug, Clone, Serialize)]
@@ -351,8 +353,8 @@ pub struct ClauseView {
     pub why: Option<String>,
 }
 
-/// (328, 487) A program variable: its name, type, start value (the table's) and current value
-/// (the run's); the names of both where they are not numbers, as the game writes them.
+/// (328, 487) A program variable: its name, type, start value (524: its `var` line's) and current
+/// value (the run's); the names of both where they are not numbers, as the game writes them.
 #[derive(Debug, Clone, Serialize)]
 pub struct VariableView {
     pub name: String,
@@ -361,6 +363,25 @@ pub struct VariableView {
     pub current: VarValue,
     pub start_name: Option<String>,
     pub current_name: Option<String>,
+    /// (524) The program whose `var` line gives it.
+    pub by: ProgramAt,
+    pub programs: Shown<VariablePrograms>,
+}
+
+/// (524) The programs a variable stands in, as the player knows them
+/// (`programs::variables::program_name`): the one whose `var` line gives it, those with a line that
+/// uses it, and each other one that declares it with another value, and that value.
+#[derive(Debug, Clone, Serialize)]
+pub struct VariablePrograms {
+    pub declares: String,
+    pub uses: Vec<String>,
+    pub others: Vec<OtherVariable>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct OtherVariable {
+    pub program: String,
+    pub value: String,
 }
 
 /// (487) A type a variable may have, as the Variables panel offers it, and what one of it can
@@ -373,14 +394,33 @@ pub struct VariableTypeView {
 }
 
 /// The program variables, by name.
-pub(super) fn variables(g: &GameState) -> Vec<VariableView> {
+pub(super) fn variables(r: &Rules, g: &GameState, skip: bool) -> Vec<VariableView> {
+    let mentions = if skip { BTreeMap::new() } else { programs::variables::mentions(r, g) };
+    let named = |at| programs::variables::program_name(g, at);
     let name = |v: &VarValue| match v {
         VarValue::Number(_) => None,
         VarValue::Named(n) => Some(programs::variables::thing_name(n.id())),
     };
-    let table = g.career.variables.iter();
-    table
-        .map(|(n, start)| {
+    let stands = |n: &String, d: &Declared| {
+        let mut out = VariablePrograms { declares: named(d.by), uses: Vec::new(), others: Vec::new() };
+        for m in mentions.get(n).into_iter().flatten() {
+            let program = named(m.program);
+            match &m.value {
+                None if !out.uses.contains(&program) => out.uses.push(program),
+                Some(v) if *v != d.start => {
+                    let value = name(v).unwrap_or_else(|| crate::program_text::value_text(v));
+                    out.others.push(OtherVariable { program, value });
+                }
+                _ => {}
+            }
+        }
+        out
+    };
+    g.run
+        .declared
+        .iter()
+        .map(|(n, d)| {
+            let start = &d.start;
             let current = g.run.variables.get(n).unwrap_or(start);
             VariableView {
                 name: n.clone(),
@@ -389,6 +429,8 @@ pub(super) fn variables(g: &GameState) -> Vec<VariableView> {
                 current: current.clone(),
                 start_name: name(start),
                 current_name: name(current),
+                by: d.by,
+                programs: Shown::new(skip, "variables.programs", || stands(n, d)),
             }
         })
         .collect()
@@ -792,10 +834,11 @@ pub(super) fn readings(r: &Rules, g: &GameState, resources: &[ResourceView], ski
     // offer.
     let demand = research::reveals_demand(g);
     let ranks = g.run.enabled_panels.contains(crate::modules::ideology::PANEL);
-    for (name, value) in g.career.variables.iter().filter(|_| programs::meta_open(g)) {
+    for (name, d) in g.run.declared.iter().filter(|_| programs::meta_open(g)) {
         let n = || name.clone();
+        let kind = d.start.kind();
         let mut of = vec![Reading::Variable { name: n() }];
-        match value.kind() {
+        match kind {
             VarType::Number => {}
             VarType::Ideology => {
                 of.extend(ranks.then(|| Reading::IdeologyRank { axis: n() }));
@@ -815,8 +858,7 @@ pub(super) fn readings(r: &Rules, g: &GameState, resources: &[ResourceView], ski
         for reading in of {
             add_as(reading, None);
         }
-        if value.kind() == VarType::Resource && super::adversaries::speculators_met(g) && research::reveals_forecast(g)
-        {
+        if kind == VarType::Resource && super::adversaries::speculators_met(g) && research::reveals_forecast(g) {
             add_as(Reading::WaveTarget { good: n() }, None);
         }
     }

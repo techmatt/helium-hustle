@@ -118,14 +118,12 @@ checks in `web/scripts/unit/programEdits.mjs` (whose `lines()` helper writes the
 gutter (`ui/Gutter.tsx` `entryStatus`, `freeTitle` for a free line, its card in `ui/Instructions.tsx` `HELP_CARDS` and `content/panels.json`, and its `if`/`while` test before `store.ts`'s
 `ifFired` for a line reading a condition), the sim's text readers, both reading indentation
 through `program_text::Levels` (`crates/hh-sim/src/handsfree/set.rs` `parse_program`,
-`agents/loadout.rs` `line`), `scenario.rs` (a scenario's programs are command lines only:
+`agents/loadout.rs` `line`), `state::Program::top` and `ui/programEdit.ts` `insertLine` for a line that stands only at the top (524's `var`), `scenario.rs` (a scenario's programs are command lines only:
 `e.indented()`), and `docs/rules/programs.md` (`programs-actions.md` for what `set_program` refuses). A block line (311's `while`) also touches the
 block walks of `programs/blocks.rs` (`body_end`, `loops_around` and `land` for a loop like 374's `until
 done`, `jump_body`) and the sim's
 hand-walked blocks: `handsfree/hand.rs` (`hand_actions`). A kind with its own unlock flag also joins `cheat.rs`
-`PROGRAMMING_FLAGS` and the hands-free grant list (`handsfree/hand.rs` `hand_over`); one a saved
-loadout carries besides its lines (328's variables) also touches `modules/programs/loadouts.rs` and
-the handsoff agent's `load` (`agents/handsoff.rs`).
+`PROGRAMMING_FLAGS` and the hands-free grant list (`handsfree/hand.rs` `hand_over`).
 
 **A new adversary** touches `modules/adversaries.rs` (its id const, `ADVERSARIES` and `present`), a
 module of its own with its params (as `speculators.rs` and `atlas.rs`), its state on `Run` (as the
