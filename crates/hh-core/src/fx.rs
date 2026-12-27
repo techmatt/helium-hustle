@@ -105,6 +105,11 @@ impl Fx {
         self.ratio(num, den, "mul_ratio")
     }
 
+    /// `self * num / den` with one rounding at the end, for a share of two quantities.
+    pub fn mul_div(self, num: Fx, den: Fx) -> Fx {
+        self.ratio(num.0, den.0, "mul_div")
+    }
+
     /// One of `n` (above 0) equal parts, rounded up to the next step when inexact, so `n` of
     /// them always cover `self`.
     pub fn split_up(self, n: i64) -> Fx {

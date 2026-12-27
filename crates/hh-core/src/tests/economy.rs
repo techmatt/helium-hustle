@@ -406,8 +406,8 @@ fn commands_convert_in_full_or_not_at_all_and_never_past_a_cap() {
 
 #[test]
 fn the_cap_overflow_check_counts_a_scaled_output() {
-    // Buy Power's output is scaled by its Cortex talent: the skip judges the scaled amount
-    // (held + output > cap), not the content's 20.
+    // Buy Power's output is scaled by its Cortex talent: the check judges the scaled amount
+    // (held + output > cap), not the content's 20 (Buy Power itself shrinks to fit: buy_at_cap.rs).
     let r = rules();
     let mut g = r.new_game(1);
     super::support::hold(&mut g, "logistics-buy", None);

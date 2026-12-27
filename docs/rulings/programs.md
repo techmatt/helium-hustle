@@ -83,9 +83,10 @@ Readings and the basic gauges: [programs-readings.md](programs-readings.md) (345
   doesn't run, judged as the line runs (held + output > cap, even if upkeep would drain it
   later), for every command with a capped product but Buy Power;
   loading pads still tops up partially (not a purchase); fractions from production rates
-  stay. **Buy Power fills to the cap (Matt, Dec 26; 513):** with any room it pays its
-  full credits, fills energy to the cap and loses the rest, skipped only at or over the cap; its card
-  says so, and the line's result what was gained and lost.
+  stay. **Buy Power pays only for what fits (Matt, Dec 27; 525, replacing 513's full
+  price):** it buys the energy there is room for and pays the same share of its credits (room for 8: 12 of
+  30, or 8 of the Receiver's 40), done at no cost at or over the cap. Short of the credits for that part it
+  fails: it never shrinks to what the player can afford. Several runs in a day each read the room left.
 - **Programming (2026-11-25, replacing 2026-11-24's).** **Programming** is a research-view
   item (placeholder price), on sale from quest 1.6 Friends in High Places' start on (Matt, 2026-11-26); not a quest
   task. Buying it is permanent: a career flag (`programming`) that survives retirement and

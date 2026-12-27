@@ -353,8 +353,8 @@ pub struct Command {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub target: Option<String>,
     pub effect: Option<CommandEffect>,
-    /// (513, Matt) A run that would pass its product's cap fills it to the cap, pays in full and
-    /// loses the rest; it is skipped only at or over the cap (Buy Power alone).
+    /// (525, Matt) A run that would pass its product's cap makes what fits under it, for the same
+    /// share of its costs; it is done only at or over the cap (Buy Power alone).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub fills_cap: bool,
     /// (398) The Cortex talents' and Earth Tech's factors on its flows (docs/rules/cortex.md,

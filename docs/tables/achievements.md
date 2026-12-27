@@ -11,7 +11,7 @@ A row pays its reward once at most 1 of its entries is missing. A row also shows
 | Name | Goal |
 |---|---|
 | Set in Stone (fixed program challenge) | Fixed programs: have a run last 4 years. |
-| First Profit | Complete a circuit-board shipment worth 4,000 credits. |
+| First Profit | Complete a circuit-board shipment worth 3,000 credits. |
 | Powerhouse | Have your programs spend 25 energy in one day (building purchases don't count). |
 | Boomtown | Own 15 buildings by day 100 of a run. |
 | Squeeze Play | Run Promote 650 times in one run. |
@@ -23,7 +23,7 @@ A row pays its reward once at most 1 of its entries is missing. A row also shows
 
 | Name | Goal |
 |---|---|
-| Autopilot Fortune (fixed program challenge) | Fixed programs: earn 25,000 credits in a run. |
+| Autopilot Fortune (fixed program challenge) | Fixed programs: earn 19,000 credits in a run. |
 | Helium Flood | Ship 300 Helium-3 in a single day. |
 | Long Haul | Have a single run last 8 years. |
 | Freight Line | Complete 200 shipments in one run. |
@@ -39,7 +39,7 @@ A row pays its reward once at most 1 of its entries is missing. A row also shows
 | Hands Off the Lab (fixed program challenge) | Fixed programs: earn 12,000 Earth Tech in a run. |
 | Deep Thought | Earn 1,850 Insight in one run. |
 | Railgun | Move 3,500 cargo by Mass Driver in one run. |
-| Arbitrageur | In one year of a run, have launches pay 20,000 credits while the speculators take under 6% of what those launches would pay. |
+| Arbitrageur | In one year of a run, have launches pay 15,000 credits while the speculators take under 6% of what those launches would pay. |
 | Broad Front | Reach 4 upgrades on every Earth Tech track by 2150. |
 | Iron Wall | Win the second arrival wave without losing a ship. |
 
@@ -49,10 +49,10 @@ A row pays its reward once at most 1 of its entries is missing. A row also shows
 
 | Name | Goal |
 |---|---|
-| Year of Rails (fixed program challenge) | Fixed programs: earn 3,000 credits by day 365 of a run. |
+| Year of Rails (fixed program challenge) | Fixed programs: earn 2,250 credits by day 365 of a run. |
 | Two Minds | Reach rank 5 in two ideologies in one run. |
 | Sweet Dreams | Relieve 2,400 boredom by Dreaming in one run. |
-| Big Earner | Earn 120,000 credits in one run. |
+| Big Earner | Earn 90,000 credits in one run. |
 | Overwhelming Force | Win an arrival wave with 2.35 times the swarm's strength. |
 | Full Roster | Build ships of 3 different classes (AEGIS aside) in one timeline. |
 
@@ -63,7 +63,7 @@ A row pays its reward once at most 1 of its entries is missing. A row also shows
 | Name | Goal |
 |---|---|
 | Pure Research (fixed program challenge) | Fixed programs: earn 7,000 science in a run. |
-| Timeline Tycoon | Earn 650,000 credits in a timeline. |
+| Timeline Tycoon | Earn 500,000 credits in a timeline. |
 | Twin Capstones | Reach the last upgrade of any two Earth Tech tracks in one timeline. |
 | Generous Neighbor | Give ATLAS 1,000 Insight in one timeline. |
 | Endless Run | Have a single run last 13 years. |

@@ -1335,17 +1335,6 @@ pub struct LineResult {
     pub why: Option<String>,
     /// (430) Its runs this pass ([`Runs`]): a line runs once per processor each day it is lit.
     pub runs: Runs,
-    /// (513) What its runs this pass gained when they filled a stock to its cap (Buy Power).
-    pub filled: Option<Filled>,
-}
-
-/// (513) What a Buy Power run (or a line's runs this pass) added to a stock, and what the cap
-/// threw away of what it made. Display only.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct Filled {
-    pub resource: String,
-    pub gained: Fx,
-    pub lost: Fx,
 }
 
 /// (430) A line's runs this pass, over every day the pointer stood on it (a line runs once

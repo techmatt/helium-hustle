@@ -106,17 +106,6 @@ pub struct ResultView {
     /// "partial: bought 1 of 3, at cap".
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub at_cap: bool,
-    /// (513) What its runs this pass gained, when the cap threw some of it away (Buy Power).
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub filled: Option<FilledView>,
-}
-
-/// (513) `gained` of `resource` in stock, `lost` at its cap.
-#[derive(Debug, Clone, Serialize)]
-pub struct FilledView {
-    pub resource: String,
-    pub gained: Fx,
-    pub lost: Fx,
 }
 
 /// (413) Program `i`'s line `l`'s result this pass, from its runs (`state::Runs`, 430: a
@@ -137,11 +126,6 @@ fn result_view(r: &Rules, g: &GameState, i: usize, p: &Program, l: usize) -> Opt
         count: None,
         so_far: false,
         at_cap: false,
-        filled: res.filled.as_ref().filter(|f| f.lost > Fx::ZERO).map(|f| FilledView {
-            resource: f.resource.clone(),
-            gained: f.gained,
-            lost: f.lost,
-        }),
     };
     // 417: a `buy` line's `done` with a count to run is its resource full (a count of 0 is
     // the other `done`). (487) By its group: what a variable in it holds may have changed since.

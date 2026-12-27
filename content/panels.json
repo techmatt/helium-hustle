@@ -512,7 +512,6 @@
   {"id": "line.needs_storage", "place": "Programs, a line's result this pass", "text": ", needs more {resource} storage", "vars": ["resource"]},
   {"id": "line.partial", "place": "Programs, a line's result this pass", "text": "part of its runs"},
   {"id": "line.full", "place": "Programs, a line's result this pass", "text": "success: already full{so_far}", "vars": ["so_far"]},
-  {"id": "line.filled", "place": "Programs, a line's result this pass (Buy Power past the energy cap)", "text": "gained {gained} {resource}, {lost} lost at the cap", "vars": ["gained", "resource", "lost"]},
   {"id": "line.no_pad", "place": "Programs, a line's result this pass", "text": ", no pad ready"},
   {"id": "line.skipped_no_pad", "place": "Programs, a line's result this pass", "text": "skipped: no pad ready"},
   {"id": "line.already_at", "place": "Programs, a line's result this pass", "text": "success: already at {target}", "vars": ["target"]},

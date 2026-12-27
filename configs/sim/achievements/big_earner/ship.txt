@@ -1,8 +1,9 @@
 # Shipper (Program C, one processor). Two pads: Helium-3, launched whenever full (the
 # shipped shipper's way), and circuits, launched only at high demand. First Profit wants one
-# circuit launch worth 4,000 credits: a full pad (100 cargo) pays 42 x 100 = 4,200 at demand 1 before the sale-price talent
-# (x1.2) and the credit record (x1.1-1.4), so a launch above about 65% demand clears it once
-# the record has grown. Before the base prices fell (513) 70 earned it on neither tuning
+# circuit launch worth 3,000 credits: a full pad (100 cargo) pays 31.5 x 100 = 3,150 at demand 1 before the sale-price talent
+# (x1.2) and the credit record. With the talent alone a launch clears it at about 80% demand;
+# at 65% it also takes about x1.22 from the record and other credit bonuses, which 525's slower
+# record (half its bonus at 3,000,000) reaches later. 65 was not tuned again for 525. Before the base prices fell (513) 70 earned it on neither tuning
 # seed: the pad is full only now and then (Data Centers and domes take circuits too), and
 # demand rarely peaks that high just then.
 # The demand reading needs Market Awareness this run (research cheapest buys it early);

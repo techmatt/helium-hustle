@@ -18,7 +18,7 @@ only where a mechanic needs scaffolding. Ends when the Telescope sees the Swarm 
 | 1.2 | First shipment | Fill a canister and launch it; credits come back. | launch pad, market | credits |
 | 1.3 | Full load | A full pad of He-3, the claim's real export. | He-3 | Programming (the full program editor) on sale |
 | 1.4 | Processors | The company adds processors so the AI can run more of its own work. | processors | the Research Lab (its unlocks open silently when the first is built) |
-| 1.5 | Trade | Earth's buyers pay for what the claim ships (placeholder: 5,250 credits from launches this run). | markets | speculators arrive on their own, untelegraphed |
+| 1.5 | Trade | Earth's buyers pay for what the claim ships (placeholder: 4,000 credits from launches this run). | markets | speculators arrive on their own, untelegraphed |
 | 1.6 | A voice | Reach rank 5 in any ideology. Teaches that milestone ranks (5, 10, 15, 20) each bring one thing (a project at 5, a passive at 10); the ranks between are just more scaling. | ideologies, milestones | ideology view |
 | 1.7 | Deep Space Telescope | A persistent project, Act 1's capstone. Finishing it ends the run at once (the AI retires; Act 2 starts on a fresh base) and shows something incoming, with an arrival date; almost no one believes it. | persistent projects | Act 2 |
 | 1.a | Big launch (supports 1.5; in the game Act 2's side quest 2.h since 513) | One full launch at 90% demand or more. | launches | permanent: each run's first full launch sells at 100% demand |

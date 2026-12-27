@@ -247,7 +247,7 @@ fn talents_and_the_dossier_make_waves_smaller_and_rarer() {
     g.career.projects.completions.insert("speculator_dossier".into(), 1);
     assert_eq!(g.run.waves.left, left);
     to_the_wave(&r, &mut g, "0");
-    assert_eq!(g.run.waves.left, 120);
+    assert_eq!(g.run.waves.left, 60);
 }
 
 /// The first wave that lands brings the popup, the flag and the panel; each run starts with

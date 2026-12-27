@@ -2,6 +2,7 @@
 //! with none (485's expectations: docs/rulings/adversaries.md). A read, on request only: it plays nothing unless
 //! `HH_SPECULATORS_READ` is set, so the full lane's `--include-ignored` passes over it.
 //! `HH_SPECULATORS_READ=1 cargo test -p hh-core speculators_read -- --ignored --nocapture`
+//! (525: `steady_launches_read` beside it, one Helium-3 seller at 0, 2 and 4 engines)
 //! (`CREDITS=400,800`: other `credits_per_speculator`; `ENGINE=0.5,1`: other `engine_removal`;
 //! `SEEDS=20`).
 //!
@@ -151,5 +152,58 @@ fn speculators_read() {
                 );
             }
         }
+    }
+}
+
+/// 525's steady play: 46 full Helium-3 launches spread over 2,395 days, no Promote, launches the
+/// only credits, a credit record that pays ×1.25: the share of launch pay kept from the speculators.
+#[test]
+#[ignore = "read, on request: HH_SPECULATORS_READ=1 cargo test -p hh-core steady_launches_read -- --ignored --nocapture"]
+fn steady_launches_read() {
+    if std::env::var("HH_SPECULATORS_READ").is_err() {
+        return;
+    }
+    const DAYS: u64 = 2395;
+    const LAUNCHES: u64 = 46;
+    let seeds = std::env::var("SEEDS").map_or(20, |x| x.parse().unwrap());
+    let base = rules();
+    let mut none = rules();
+    std::sync::Arc::make_mut(&mut none.p).speculators.credits_per_speculator = Fx::from_int(1_000_000_000);
+    let paid = |r: &Rules, engines: u32| {
+        let mut total = Fx::ZERO;
+        for seed in 1..=seeds {
+            let mut g = super::revealed(r, seed);
+            g.saga.timeline.as_mut().unwrap().credits_earned = Fx::from_int(1_000_000);
+            super::fall(r, &mut g);
+            assert_eq!(income::credit_factor(r, &g), super::f("1.25"));
+            // The market alone: a fresh run's, on the days this read counts.
+            g.run = r.new_game(seed).run;
+            g.run.buildings.insert("arbitrage_engine".into(), Holding::starting(engines));
+            let cargo = shipments::pad_capacity(r, &g);
+            for day in 1..=DAYS {
+                g.run.day = day;
+                speculators::day(r, &mut g);
+                demand::update(r, &mut g);
+                if day * LAUNCHES / DAYS > (day - 1) * LAUNCHES / DAYS {
+                    let pay = shipments::pay(r, &g, "he3", cargo);
+                    let before = g.run.stats.credits_earned;
+                    income::produce(r, &mut g, "launch", CREDITS, pay);
+                    let got = g.run.stats.credits_earned - before;
+                    demand::on_launch(r, &mut g, "he3", got);
+                    total += got;
+                }
+                speculators::waves(r, &mut g);
+            }
+        }
+        total / Fx::from_int(seeds as i64)
+    };
+    for engines in [0, 2, 4] {
+        let (got, clean) = (paid(&base, engines), paid(&none, engines));
+        println!(
+            "{engines} engines: {}% kept ({} of {})",
+            (got / clean).mul_int(100).to_f64(),
+            got.floor_int(),
+            clean.floor_int()
+        );
     }
 }

@@ -43,7 +43,7 @@ export function waveText(w: WaveView, daysPerYear: number, day: number): string 
 
 /** How the speculators on every market leave: their daily share and the working engines'. */
 export function leaveText(s: SpeculatorsView): string {
-  const engines = Number(s.removed) > 0 ? ` ${panelText('speculators.engines_remove', { amount: num(s.removed, 3) })}` : '';
+  const engines = Number(s.removed) > 0 ? ` ${panelText('speculators.engines_remove', { amount: num(s.removed, 4) })}` : '';
   return panelText('speculators.leave', { share: percent(s.leave), engines });
 }
 

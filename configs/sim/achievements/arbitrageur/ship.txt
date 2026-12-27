@@ -1,8 +1,8 @@
 # Shipper (Program C, every processor the others don't hold), for Arbitrageur: a run-year
-# whose launches pay 20,000 with the speculators taking under 6% of it: a launch adds what it
+# whose launches pay 15,000 with the speculators taking under 6% of it: a launch adds what it
 # would have paid with none on its market, less its pay. They come in waves, more the more
 # credits the run has earned; the economy's Arbitrage Engines remove some from every market a
-# day. This tab's part is the 20,000: a good launches only at MIN_DEMAND or more, so each
+# day. This tab's part is the 15,000: a good launches only at MIN_DEMAND or more, so each
 # launch pays well and leaves its demand time to recover from the last one.
 var MIN_DEMAND = 40
 

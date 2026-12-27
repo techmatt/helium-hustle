@@ -222,7 +222,7 @@ impl Generalist {
         let launch = v.pads.iter().any(|x| x.active) && command_unlocked(v, roles::launch());
         let load = loads > 0 && !hold && command_unlocked(v, roles::load());
         // (484: energy bought first, what the store has room for, while credits pass what is held.)
-        // (513: a run past the cap fills it and loses the rest, so one more where most of it fits.)
+        // (One more where most of it fits: 513. Since 525 it pays only for the part that does.)
         if let Some(cmd) = roles::power().filter(|c| self.grows(v) && command_unlocked(v, c)) {
             let made = v.commands.iter().find(|c| c.id == cmd).and_then(|c| c.produces.get("energy").copied());
             let room = (cap(v, "energy").unwrap_or(Fx::ZERO) - amount(v, "energy")).max(Fx::ZERO);

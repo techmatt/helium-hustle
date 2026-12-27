@@ -1,7 +1,7 @@
 @startup
 @targets first_profit, millionaire, billionaire
-# Big Earner set (120,000 credits in one run; 650,000 in one timeline; First Profit's
-# 4,000-credit circuit launch on the way). Built on the Endless Run set: credits pile up
+# Big Earner set (90,000 credits in one run; 500,000 in one timeline; First Profit's
+# 3,000-credit circuit launch on the way). Built on the Endless Run set: credits pile up
 # with a run's length, so the calmer Dreams to keep runs going 5,000-7,000 days.
 # The setup takes the Rhetoric line right after the processors, the run-start goods and the
 # boredom cap: credits a day, sale prices, then +10% on every credit earned

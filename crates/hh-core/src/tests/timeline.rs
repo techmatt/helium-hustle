@@ -329,10 +329,11 @@ fn timeline_records_pass_down_a_credit_multiplier_and_softer_cross_penalties() {
     reach_arrival(&r, &mut g);
     let end = g.saga.history[0].clone();
     assert_eq!(end.credits_earned, f("1000000"));
-    // 1 + bonus × C / (C + half): at C = half, 1 + bonus / 2.
+    // 1 + bonus × C / (C + half): a third of the half pays ×1.25 (525).
     let p = &r.p.timeline;
     let want = f("1") + p.record_credit_bonus * (f("1000000") / (f("1000000") + p.record_credit_half));
     assert_eq!(timeline::credit_mult(&r, &g), want);
+    assert_eq!(want, f("1.25"));
     let t = g.saga.timeline.as_ref().unwrap();
     assert!(t.invested.is_empty() && t.credits_earned == f("0"), "the new timeline's records start at 0");
     let rank = timeline::record_rank_for(&r, f("600"));
@@ -419,7 +420,7 @@ fn a_wave_run_with_fewer_credits_takes_the_credits_record_on_its_boosted_effect(
     let bonus = f("1.2");
     assert_eq!(timeline::wave_bonus(&r, 2), bonus);
     let rec = timeline::records(&r, &g);
-    // Credits: 1 × 1M / 2M = 0.5 raw against 1 × 0.8M / 1.8M × 1.2 = 0.533 boosted.
+    // Credits: 1 × 1M / 4M = 0.25 raw against 1 × 0.8M / 3.8M × 1.2 = 0.253 boosted.
     let raw_a = p.record_credit_bonus * (f("1000000") / (f("1000000") + p.record_credit_half));
     let boosted_b = p.record_credit_bonus * (f("800000") / (f("800000") + p.record_credit_half)) * bonus;
     assert!(boosted_b > raw_a && f("800000") < f("1000000"));

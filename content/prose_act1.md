@@ -101,9 +101,9 @@ A full pad of Helium-3 lifts off and, days later, feeds the fusion reactors back
 
 Supply Line
 
-### `events:qtrade.goal` d17b38e8
+### `events:qtrade.goal` eac0deab
 
-Earn 5,250 credits from launches this run.
+Earn 4,000 credits from launches this run.
 
 ### `events:qtrade.story` 45ea225f
 

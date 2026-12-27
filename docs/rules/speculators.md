@@ -111,13 +111,13 @@ None of its own.
 <!-- params:speculators -->
 | Param | Baseline | Range | Meaning |
 |---|---|---|---|
-| `wave_days` | 90 | 1 to 100000 | Days between waves, before `speculator_wave_interval_mult`. |
+| `wave_days` | 45 | 1 to 100000 | Days between waves, before `speculator_wave_interval_mult`. |
 | `credit_days` | 730 | 1 to 10000 | Days of the run whose credits size a wave, the landing day included. |
 | `credits_per_speculator` | 600 | 0.000001 to 1000000000 | Credits earned in those days for each speculator in a wave. |
 | `wave_min` | 5 | 1 to 1000000 | A wave of fewer speculators doesn't land. |
-| `wave_pay_share` | 0.6 | 0 to 1 | Share of a wave split by what each good's launches paid since the last one; the rest is split evenly. |
+| `wave_pay_share` | 0.8 | 0 to 1 | Share of a wave split by what each good's launches paid since the last one; the rest is split evenly. |
 | `daily_leave` | 0.01 | 0 to 1 | Share of each crowd that leaves every day. |
-| `engine_removal` | 0.5 | 0 to 1000 | Speculators each working (active, upkeep paid) Arbitrage Engine removes from every crowd a day, before `engine_removal_mult`. |
+| `engine_removal` | 0.15 | 0 to 1000 | Speculators each working (active, upkeep paid) Arbitrage Engine removes from every crowd a day, before `engine_removal_mult`. |
 | `crowd_half` | 100 | 0.000001 to 1000000 | The crowd that halves its good's demand (demand ÷ (1 + crowd ÷ this)). |
 <!-- /params -->
 

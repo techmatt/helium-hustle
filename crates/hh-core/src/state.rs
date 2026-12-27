@@ -270,10 +270,6 @@ pub struct Today {
     /// (446) The `set speed` lines that ran today, each with its speed, as `failed_loads`.
     #[serde(skip)]
     pub speeds: LinesPassed<(u32, u32, u32)>,
-    /// (513) Each Buy Power run today, as `breakpoints`: its resource, what the stock gained and
-    /// what the cap threw away. A line reads its own runs' as they end.
-    #[serde(skip)]
-    pub filled: LinesPassed<crate::state::Filled>,
     /// (446) The programs loaded over today after a line of theirs was noted in `breakpoints`,
     /// `held_loads` or `failed_loads`: the line's number names another line now.
     #[serde(skip)]

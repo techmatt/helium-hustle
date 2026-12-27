@@ -480,8 +480,6 @@ export interface ResultView {
   so_far?: boolean;
   /** (417) A `buy` that found its resource full this pass (done, not skipped). */
   at_cap?: boolean;
-  /** (513) What its runs gained of a stock whose cap threw the rest away (Buy Power). */
-  filled?: { resource: string; gained: Fx; lost: Fx };
 }
 
 /** A clause's reading now, and whether the clause holds. */

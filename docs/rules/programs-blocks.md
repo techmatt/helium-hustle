@@ -79,7 +79,7 @@ not once this timeline, or with `up to N` fewer than N times; 470: a line for on
 anything else is done: a line with no target (a plain `build`, a command, a verb) once it
 runs, an `up to N` once N are owned, an `up to rank K` once the rank is K, a `fund` once its project is completed (or `up to N` times), an `if` or
 `while` once decided, and (417, Matt) a `buy <resource>` run with that resource at its cap
-(no room for one more buy: held + output > cap, but Buy Power, which fills to it, only at or over it: 513; its outcome `done`, nothing bought: the cap is checked before the costs, so one short of
+(no room for one more buy: held + output > cap, but Buy Power, which buys what fits, only at or over it: 525; its outcome `done`, nothing bought: the cap is checked before the costs, so one short of
 credits or energy too; commands.md, *Running a command*). An `Nx` buy that fills up partway is
 done (its result partial, "bought 1 of 3, at cap"); one that buys some and then runs short
 of credits is not (partial, a failure). Any other command past its cap is still skipped, not

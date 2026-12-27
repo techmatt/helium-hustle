@@ -1,8 +1,8 @@
 @startup
 @targets r1_fixed, r2_fixed, r3_fixed, r4_fixed, r5_fixed
 # Fixed set: all five fixed-program entries in one career: Set in Stone (a 4-year run),
-# Autopilot Fortune (25,000 credits in a run), Hands Off the Lab (12,000 Earth Tech in a run),
-# Year of Rails (3,000 credits by day 365), Pure Research (7,000 science made in a run).
+# Autopilot Fortune (19,000 credits in a run), Hands Off the Lab (12,000 Earth Tech in a run),
+# Year of Rails (2,250 credits by day 365), Pure Research (7,000 science made in a run).
 # The hand never acts after the hand-over, so every run is a fixed one; what the entries need
 # is a long, rich run. Each per-run total grows with run length, so this is endless_run's set
 # (a calmer tab Dreams boredom down; runs last ~15 years) with one switch:

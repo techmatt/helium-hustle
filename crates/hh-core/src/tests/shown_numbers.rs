@@ -33,7 +33,7 @@ fn with_record(r: &Rules) -> GameState {
 }
 
 /// Done-when: the same launch pays the same in Act 1 and Act 2, and Act 2's pay is what 198's
-/// ×3.5 on the old base prices (10, 6, 15, 4) made it, ×0.8 (Matt, 513).
+/// ×3.5 on the old base prices (10, 6, 15, 4) made it, ×0.8 (Matt, 513), ×0.75 (Matt, 525).
 #[test]
 fn a_launch_pays_the_same_in_every_act() {
     let r = rules();
@@ -48,7 +48,7 @@ fn a_launch_pays_the_same_in_every_act() {
         }
         let pay = shipments::pay(&r, &g, good, f("100"));
         assert_eq!(pay, shipments::pay(&r, &h, good, f("100")), "{good}");
-        assert_eq!(pay, f(old) * f("3.5") * f("0.8") * f("0.63") * f("100"), "{good}");
+        assert_eq!(pay, f(old) * f("3.5") * f("0.8") * f("0.75") * f("0.63") * f("100"), "{good}");
     }
 }
 
@@ -307,7 +307,7 @@ fn the_level_off_hovers_state_the_params() {
     let h = &v.saga.record_hints;
     assert_eq!(
         h.credits,
-        "This bonus levels off. Before the bonus for waves won, 1,000,000 credits earned in a timeline give ×1.5, and no amount gives more than ×2."
+        "This bonus levels off. Before the bonus for waves won, 3,000,000 credits earned in a timeline give ×1.5, and no amount gives more than ×2."
     );
     assert_eq!(
         h.axis,

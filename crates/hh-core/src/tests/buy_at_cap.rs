@@ -5,6 +5,7 @@
 
 use super::support::{at, put_ok as put, until};
 use super::{logic_open, outcomes, rules, set};
+use crate::fx::Fx;
 use crate::state::{Entry, GameState, LineOutcome as O, ResultKind as K};
 use crate::Rules;
 
@@ -124,54 +125,64 @@ fn a_repeated_buy_that_runs_out_of_credits_is_partial_and_not_done() {
     assert_eq!(at(&g), 1, "not done: round again");
 }
 
-/// 513 (Matt, amendment 18906): Buy Power fills to the cap: with 80 of 100 on hand a 40-energy
-/// run leaves 100 and charges its full 40 credits, the 20 lost; at or over the cap it is skipped
-/// and charges nothing. The line says what it gained. Short of credits it fails as ever.
+/// 525 (Matt, amendment 19353): Buy Power buys what fits under the cap and pays that share of its
+/// credits: 8 below it, 12 of the 30, or 8 of the Microwave Receiver's 40. Nothing is lost, and the
+/// next run is done at no cost. Short of the credits for that part it fails as ever.
 #[test]
-fn buy_power_fills_to_the_cap_and_is_skipped_only_when_full() {
+fn buy_power_buys_and_pays_for_what_fits() {
     let r = rules();
+    let f = super::f;
     let mut g = logic_open(&r);
     g.career.flags.insert("buy_power".into());
     // Nothing makes or draws energy, so the line meets exactly what is on hand.
     g.run.buildings.clear();
     let c = crate::content::content().command("buy_power").unwrap();
     let run = |g: &mut GameState| crate::modules::programs::execute(&r, g, c, "program:0", "program:0:0", None);
-    let f = super::f;
-    assert_eq!(cap(&r, &g, "energy"), f("100").to_string(), "a new game's cap");
-    // 20 energy: 90 on hand takes 10 and pays the full 30.
-    set(&mut g, "energy", "90");
-    set(&mut g, "credits", "200");
-    assert_eq!(run(&mut g), O::Ran);
-    assert_eq!((g.amount("energy"), g.amount("credits")), (f("100"), f("170")));
-    assert_eq!(g.run.today.overflow["energy"], f("10"));
-    // 40 for 40.
-    g.career.projects.completions.insert("microwave_receiver".into(), 1);
-    set(&mut g, "energy", "80");
-    assert_eq!(run(&mut g), O::Ran);
-    assert_eq!((g.amount("energy"), g.amount("credits")), (f("100"), f("130")));
-    set(&mut g, "credits", "40");
-    for over in ["100", "120"] {
-        set(&mut g, "energy", over);
-        assert_eq!(run(&mut g), O::Done, "already full, as any buy");
-        assert_eq!((g.amount("energy"), g.amount("credits")), (f(over), f("40")));
-    }
-    set(&mut g, "energy", "80");
-    set(&mut g, "credits", "39");
-    assert_eq!(run(&mut g), O::Failed);
-    // As a program line: the result says 20 gained, 20 lost; with room for all, neither.
-    put(&r, &mut g, vec![Entry::targeted("buy", "energy", 1)]);
-    let line = |g: &mut GameState, energy: &str| {
-        set(g, "energy", energy);
-        set(g, "credits", "40");
-        r.advance(g, 1);
-        let v = crate::view::build(&r, g);
-        let x = v.programs[0].results[0].as_ref().unwrap();
-        (x.kind, x.filled.as_ref().map(|f| (f.resource.clone(), f.gained, f.lost)))
+    let with = |g: &GameState, energy: &str, credits: &str| {
+        let mut g = g.clone();
+        set(&mut g, "energy", energy);
+        set(&mut g, "credits", credits);
+        g
     };
-    assert_eq!(line(&mut g, "80"), (K::Success, Some(("energy".into(), f("20"), f("20")))));
-    assert_eq!(g.run.day_net["energy"], f("40"), "the day's rate is before the cap's cut");
-    assert_eq!(line(&mut g, "10"), (K::Success, None));
-    // Every other buy keeps the no-overflow rule.
+    let held = |g: &GameState| (g.amount("energy"), g.amount("credits"));
+    assert_eq!(cap(&r, &g, "energy"), f("100").to_string(), "a new game's cap");
+    let mut receiver = g.clone();
+    receiver.career.projects.completions.insert("microwave_receiver".into(), 1);
+    let mut talent = g.clone();
+    super::support::hold(&mut talent, "logistics-buy", None);
+    // The talent's 25 for 30: 8 of it is 9.6.
+    for (who, price, whole) in [(&g, "12", "30"), (&receiver, "8", "40"), (&talent, "9.6", "30")] {
+        let mut x = with(who, "92", "200");
+        assert_eq!(run(&mut x), O::Ran);
+        assert_eq!(held(&x), (f("100"), f("200") - f(price)));
+        assert!(!x.run.today.overflow.contains_key("energy"), "nothing is lost");
+        assert_eq!(run(&mut x), O::Done, "full, as any buy");
+        assert_eq!(held(&x), (f("100"), f("200") - f(price)), "at no cost");
+        // Room for all of it: its whole price.
+        let mut x = with(who, "10", "200");
+        assert_eq!(run(&mut x), O::Ran);
+        assert_eq!(x.amount("credits"), f("200") - f(whole));
+        // Exactly the part's credits buy it; a step short fails, never shrinking to what they buy.
+        let mut x = with(who, "92", price);
+        assert_eq!((run(&mut x), held(&x)), (O::Ran, (f("100"), Fx::ZERO)));
+        let short = f(price) - f("0.000001");
+        let mut x = with(who, "92", &short.to_string());
+        assert_eq!((run(&mut x), held(&x)), (O::Failed, (f("92"), short)));
+    }
+    // Over the cap: done, nothing paid.
+    let mut x = with(&g, "120", "40");
+    assert_eq!((run(&mut x), held(&x)), (O::Done, (f("120"), f("40"))));
+    // Several runs in a day each read the room left: 20, then 8, then none.
+    let mut x = with(&g, "72", "200");
+    assert_eq!([run(&mut x), run(&mut x), run(&mut x)], [O::Ran, O::Ran, O::Done]);
+    assert_eq!(held(&x), (f("100"), f("158")));
+    // As a program line: a success, and the day's rate is what was bought.
+    let mut x = with(&g, "92", "40");
+    put(&r, &mut x, vec![Entry::targeted("buy", "energy", 1)]);
+    r.advance(&mut x, 1);
+    assert_eq!(result(&r, &x, 0), Some((K::Success, false)));
+    assert_eq!((held(&x), x.run.day_net["energy"]), ((f("100"), f("28")), f("8")));
+    // Every other buy keeps the whole-or-nothing rule.
     assert_eq!(crate::content::content().commands.iter().filter(|c| c.fills_cap).count(), 1);
 }
 

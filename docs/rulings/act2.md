@@ -41,7 +41,9 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
     itself), named apart from a run's bests, and shown as their own strip on the Timeline view;
   - both count from the timeline's start: timeline 1's from the Act 2 reveal, not Act 1's
     runs (Matt, Dec 3; 234);
-  - the best timeline's total credits give a credit multiplier;
+  - the best timeline's total credits give a credit multiplier: half its bonus at 3,000,000 credits in
+    one timeline (Matt, Dec 27; 525; was 1,000,000), since credits came too easily; its ceiling (×2)
+    and the wave bonus stay;
   - each axis's summed positive investment gives a rank that lowers that axis's loss factor,
     which Matt reads as the Fund cross-penalty it takes (message 6840: "fund rationalists,
     then in the next timeline, rationalist 'downranking' won't hurt you as much");

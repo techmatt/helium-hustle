@@ -33,9 +33,10 @@ The module's params, `overclock_base_cap` among them, are in [programs.md](progr
    a buy whose output would pass its cap ("full": no room for one more buy, held + output >
    cap) is `done` (nothing paid, nothing made, no short noted) even
    short of credits or energy; `until done` counts it done ([programs-blocks.md](programs-blocks.md)).
-   **(513, Matt) Buy Power fills to the cap** (its row's `fills_cap`, the only one): with any room it runs,
-   pays in full, takes the stock to its cap and loses the rest, which counts as the day's overflow; it is
-   done only with its product at or over the cap. The line's result says what was gained and lost.
+   **(525, Matt) Buy Power buys what fits** (its row's `fills_cap`, the only one): with room for only part
+   of its output it makes that part and its costs are the same share of the whole (room for 8 of 20: 12 of
+   the 30 credits), so nothing is lost and a unit's price is the same. Step 3 then asks for that part's
+   cost. Each run reads the room left; it is done only with its product at or over the cap.
 5. It pays its costs and adds its products. (Loading still tops pads up partially: Load
    pays its full energy, then places what cargo there is, shipments.md.)
 6. It adds its flat `boredom`; a completed project with

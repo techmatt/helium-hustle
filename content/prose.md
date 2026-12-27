@@ -98,9 +98,9 @@ A full pad of Helium-3 lifts off and, days later, feeds the fusion reactors back
 
 Supply Line
 
-### `events:qtrade.goal` d17b38e8
+### `events:qtrade.goal` eac0deab
 
-Earn 5,250 credits from launches this run.
+Earn 4,000 credits from launches this run.
 
 ### `events:qtrade.story` 45ea225f
 
@@ -1200,9 +1200,9 @@ Each time this command runs, your Rationalist score rises by {gain} and {losses}
 
 Buy Power
 
-### `commands:buy_power.description` 2be0b3a0
+### `commands:buy_power.description` e09f4c9d
 
-Buy energy beamed down from Earth's orbital power grid. If storage fills up, you still pay the full price and the rest of the energy is lost.
+Buy energy beamed down from Earth's orbital power grid. If your storage has room for only part of it, you buy and pay for that part.
 
 ### `commands:introspect.name` d73b090f
 
@@ -1741,9 +1741,9 @@ Fixed programs: have a run last 4 years.
 
 First Profit
 
-### `achievements:first_profit.description` 131d06fd
+### `achievements:first_profit.description` 5b0bada8
 
-Complete a circuit-board shipment worth 4,000 credits.
+Complete a circuit-board shipment worth 3,000 credits.
 
 ### `achievements:powerhouse.name` 1561bac1
 
@@ -1781,9 +1781,9 @@ Complete 5 research items by day 200 of a run.
 
 Autopilot Fortune
 
-### `achievements:r2_fixed.description` c8f7c880
+### `achievements:r2_fixed.description` fd19d4c8
 
-Fixed programs: earn 25,000 credits in a run.
+Fixed programs: earn 19,000 credits in a run.
 
 ### `achievements:helium_flood.name` 66ac53c7
 
@@ -1853,9 +1853,9 @@ Move 3,500 cargo by Mass Driver in one run.
 
 Arbitrageur
 
-### `achievements:arbitrageur.description` 436a83f6
+### `achievements:arbitrageur.description` ceaa07e4
 
-In one year of a run, have launches pay 20,000 credits while the speculators take under 6% of what those launches would pay.
+In one year of a run, have launches pay 15,000 credits while the speculators take under 6% of what those launches would pay.
 
 ### `achievements:broad_front.name` d3230e94
 
@@ -1877,9 +1877,9 @@ Win the second arrival wave without losing a ship.
 
 Year of Rails
 
-### `achievements:r4_fixed.description` a8484b71
+### `achievements:r4_fixed.description` b5c53afc
 
-Fixed programs: earn 3,000 credits by day 365 of a run.
+Fixed programs: earn 2,250 credits by day 365 of a run.
 
 ### `achievements:two_minds.name` de06b06c
 
@@ -1901,9 +1901,9 @@ Relieve 2,400 boredom by Dreaming in one run.
 
 Big Earner
 
-### `achievements:millionaire.description` 4eb3ecac
+### `achievements:millionaire.description` fc9a8442
 
-Earn 120,000 credits in one run.
+Earn 90,000 credits in one run.
 
 ### `achievements:overwhelming_force.name` 8c23f2dc
 
@@ -1933,9 +1933,9 @@ Fixed programs: earn 7,000 science in a run.
 
 Timeline Tycoon
 
-### `achievements:billionaire.description` b4426605
+### `achievements:billionaire.description` af855b6f
 
-Earn 650,000 credits in a timeline.
+Earn 500,000 credits in a timeline.
 
 ### `achievements:twin_capstones.name` 78f06b6f
 
@@ -5053,10 +5053,6 @@ part of its runs
 ### `panels:line.full.text` 6dad3b84
 
 success: already full{so_far}
-
-### `panels:line.filled.text` ccf10329
-
-gained {gained} {resource}, {lost} lost at the cap
 
 ### `panels:line.no_pad.text` 9a26559f
 

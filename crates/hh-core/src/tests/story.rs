@@ -446,15 +446,15 @@ fn trade_counts_the_whole_run() {
     for q in ["qpower_boot_sequence", "qsmelting", "qfirst_shipment", "qfull_load"] {
         g.career.completed_quests.insert(q.into());
     }
-    g.run.stats.trade_credits = f("4900");
+    g.run.stats.trade_credits = f("3900");
     r.advance(&mut g, 1);
     let q = r.view(&g).quest.unwrap();
-    assert_eq!((q.id, q.progress.map(|p| p.now)), ("qtrade", Some(f("4900"))), "pay before its start counts");
+    assert_eq!((q.id, q.progress.map(|p| p.now)), ("qtrade", Some(f("3900"))), "pay before its start counts");
     // An earlier run's pay doesn't.
     g.career.lifetime.trade_credits = f("9000");
     r.advance(&mut g, 1);
     assert_eq!(r.view(&g).quest.unwrap().id, "qtrade");
-    g.run.stats.trade_credits = f("5250");
+    g.run.stats.trade_credits = f("4000");
     r.advance(&mut g, 1);
     assert!(g.career.completed_quests.contains("qtrade"));
 }
@@ -541,7 +541,7 @@ fn playtest_batch_1_reads_as_ruled() {
     assert!(!g.run.enabled_panels.contains("adversaries"));
     // 1.5 counts this run's launch pay only (trade_counts_the_whole_run).
     r.advance(&mut g, 1);
-    g.run.stats.trade_credits = f("5250");
+    g.run.stats.trade_credits = f("4000");
     r.advance(&mut g, 1);
     assert_eq!(r.view(&g).quest.unwrap().id, "qa_voice");
     // Friends in High Places' start opens Projects and Lunar Cartography at its costs (Matt,

@@ -95,7 +95,7 @@ launches theirs ([launches.md](launches.md)).
   ([principles.md](../principles.md), *Design principles*).
 - **Research is potent but costly (Matt, Dec 25; 497).** A player who hasn't invested in science
   chooses what to buy each timeline. So Buy Science and 16 research prices rose, and goods' base
-  prices fell ×0.8 (Dec 26; 513: credits came too easily). The numbers are Matt's ([costs.md](../rules/costs.md)).
+  prices fell ×0.8 (Dec 26; 513: credits came too easily), then ×0.75 (Dec 27; 525: they still did). The numbers are Matt's ([costs.md](../rules/costs.md)).
 - **Research costs (Matt, Dec 4; 248, parked P1).** Research rarely costs energy; when it does
   it is a large amount (about 400) that needs batteries to reach, and often isn't needed.
   Otherwise research costs science and the standard physical resources, within base storage

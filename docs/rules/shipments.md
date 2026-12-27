@@ -151,7 +151,7 @@ carrying 20 titanium) and 1.4 Full Load (a full pad of He-3) teach.
 <!-- params:shipments -->
 | Param | Baseline | Range | Meaning |
 |---|---|---|---|
-| `base_values` | circuits 42, he3 28, propellant 11.2, titanium 16.8 | 0 to 1000000 | The tradeable goods and each one's credits per unit at demand 1. |
+| `base_values` | circuits 31.5, he3 21, propellant 8.4, titanium 12.6 | 0 to 1000000 | The tradeable goods and each one's credits per unit at demand 1. |
 | `pad_cargo_capacity` | 100 | 1 to 1000000 | Cargo a pad holds when full. |
 | `fuel_per_pad` | 20 | 0 to 1000000 | Propellant burned per launch. |
 | `energy_per_pad` | 50 | 0 to 1000000 | Energy one pad launch draws, before `launch_energy_mult` (Matt, Dec 18). |

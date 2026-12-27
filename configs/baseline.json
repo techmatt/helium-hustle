@@ -46,13 +46,13 @@
     "speculators": {
       "variant": "waves",
       "params": {
-        "wave_days": 90,
+        "wave_days": 45,
         "credit_days": 730,
         "credits_per_speculator": "600",
         "wave_min": 5,
-        "wave_pay_share": "0.6",
+        "wave_pay_share": "0.8",
         "daily_leave": "0.01",
-        "engine_removal": "0.5",
+        "engine_removal": "0.15",
         "crowd_half": "100"
       }
     },
@@ -101,7 +101,7 @@
     "shipments": {
       "variant": "arc1",
       "params": {
-        "base_values": { "he3": "28", "titanium": "16.8", "circuits": "42", "propellant": "11.2" },
+        "base_values": { "he3": "21", "titanium": "12.6", "circuits": "31.5", "propellant": "8.4" },
         "pad_cargo_capacity": "100",
         "fuel_per_pad": "20",
         "energy_per_pad": "50",
@@ -161,7 +161,7 @@
         "super_arrival_days": 36500,
         "super_carry": { "dyson_material": "1", "neodymium": "1", "credits": "0.25" },
         "record_credit_bonus": "1",
-        "record_credit_half": "1000000",
+        "record_credit_half": "3000000",
         "record_cross_per_rank": "0.1",
         "record_focus_max": "0.25",
         "record_focus_half": "100000",

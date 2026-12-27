@@ -141,7 +141,7 @@ days out of the timeline's credits and investment records ([cheats.md](cheats.md
 | `super_arrival_days` | 36500 | 1 to 10000000 | Calendar days to the swarm in a super timeline. |
 | `super_carry` | credits 0.25, dyson_material 1, neodymium 1 | 0 to 1 | Fraction of each resource a super timeline's retirement keeps for the next run. |
 | `record_credit_bonus` | 1 | 0 to 100 | The credit record's most extra credits: its multiplier approaches 1 + this. |
-| `record_credit_half` | 1000000 | 1 to 1000000000000 | A timeline's credits earned that give half the credit record's bonus. |
+| `record_credit_half` | 3000000 | 1 to 1000000000000 | A timeline's credits earned that give half the credit record's bonus. |
 | `record_cross_per_rank` | 0.1 | 0 to 100 | Per record rank: the axis's Fund cross-penalty is divided by 1 + this × rank. |
 | `record_focus_max` | 0.25 | 0 to 1 | The Earth Tech record's most base control (Focus share): its base approaches this. |
 | `record_focus_half` | 100000 | 1 to 1000000000000 | A timeline's Earth Tech made that gives half the Earth Tech record's most base control. |

@@ -19,8 +19,8 @@ Split from [game.md](game.md) in 306. The Adversaries view and tracker are
   - **Waves on a fixed countdown,** with no randomness and no speed-up. A wave's size follows the
     credits earned this run over the days behind it (every credit that is earned: no grants,
     refunds or starting credits); no growth a wave beyond that. One too small doesn't land.
-  - **Where they go:** mostly by each good's share of launch pay since the last wave, the rest
-    evenly over every good; all evenly with no launches.
+  - **Where they go:** 80% (Matt, Dec 27; 525; was 60%) by each good's share of launch pay since the
+    last wave, the rest evenly over every good; all evenly with no launches.
   - **They leave** by a small share a day, always. Each working Arbitrage Engine removes a fixed
     number a day from every good's crowd, each worth the same.
   - **One demand level a good:** a launch lowers it, a Promote closes part of its gap to the maximum,
@@ -41,11 +41,11 @@ Split from [game.md](game.md) in 306. The Adversaries view and tracker are
   one job: **Promote answers your own launches, Arbitrage Engines answer speculators.** Selling
   several goods should clearly pay.
   - *Matt's numbers:* a Promote removes none; a wave is one speculator per 600 credits of the past 2
-    years, in step with credits, no baseline or cap; each working engine removes 0.5 a day from
-    every good's crowd, 25% more with Speculator Analysis, its cost and upkeep as they were.
+    years, in step with credits, no baseline or cap; each working engine removes 0.15 a day (525
+    below; was 0.5) from every good's crowd, 25% more with Speculator Analysis, its cost and upkeep as they were.
   - *The one exception:* a Rhetoric talent has each Promote remove 0.2 from its good. What raises a
     Promote's lift (Market Cornering, the Broadcast Tower's add-on) never raises that.
-  - *Expected (the planner's rough model, in place of 483's bars):* launch pay kept once settled, years
+  - *Expected at 485's own numbers (the planner's rough model, in place of 483's bars):* launch pay kept once settled, years
     4 to 6, within about 7 points: two Helium-3 pads with one Promote a day about 54%, 83% with four
     engines; eight pads with 4 Promotes a day and no engines about 33% on one good, 48% across four.
     What the rules give: [485's write-up](../../experiments/results/485_promote_engines_split/README.md).
@@ -53,6 +53,13 @@ Split from [game.md](game.md) in 306. The Adversaries view and tracker are
     demand level.
   - *Default (485):* the speculators' card lists Promote among its counters only while the talent is
     held, with what each removes.
+- **Stronger speculators (Matt, Dec 27; 525).** Waves every 45 days (was 90), 80% of each by launch pay (was
+  60%), and an engine removes 0.15 a day (was 0.5). *Why:* a loose first run of timeline 4 (two Helium-3
+  pads, two engines, no Promote) earned 97.9K credits, so few projects stayed worth saving for. Selling
+  several goods should pay clearly more, and two engines should reduce the speculators without wiping them out.
+  One speculator per 600 credits stays (twice the waves is already twice the speculators), as do the engine's
+  cost and its 2 energy upkeep (Matt may raise the upkeep later). A casual player losing more of timelines
+  2 to 4 is accepted.
 - **Speculators in Act 2 (Matt, Dec 9; 310).** Speculators stay a real, scaling problem in
   Act 2 that counters help with but never solve, and launches stay the main income. They follow
   all credits earned (met early), so a richer run needs more engines. Disrupt Speculators is

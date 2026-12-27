@@ -211,9 +211,9 @@ pub fn execute(r: &Rules, g: &mut GameState, c: &Command, src: &str, short: &str
     if !unlocked(g, c) {
         return LineOutcome::Failed;
     }
-    let (costs, produces) = flows(r, g, c);
-    // A run whose output would pass a cap doesn't happen (held + output > cap); (513, Matt)
-    // Buy Power's fills it to the cap, and doesn't happen only with no room at all.
+    let (mut costs, mut produces) = flows(r, g, c);
+    // A run whose output would pass a cap doesn't happen (held + output > cap); (525, Matt)
+    // Buy Power's shrinks to what fits, and doesn't happen only with no room at all.
     let no_room = if c.fills_cap {
         crate::modules::economy::full(r, g, &produces)
     } else {
@@ -223,6 +223,9 @@ pub fn execute(r: &Rules, g: &mut GameState, c: &Command, src: &str, short: &str
     // The cap is checked first, so one also short of its costs is done too (the cap wins).
     if full_is_done(c) && no_room {
         return LineOutcome::Done;
+    }
+    if c.fills_cap && !no_room {
+        fit(r, g, &mut costs, &mut produces);
     }
     // Every command needs its full cost, or the execution doesn't happen: no
     // partial runs. Checked first, so a line it can't afford always says what's short.
@@ -242,11 +245,7 @@ pub fn execute(r: &Rules, g: &mut GameState, c: &Command, src: &str, short: &str
     }
     let earned = g.run.stats.credits_earned;
     for (res, &v) in &produces {
-        if c.fills_cap {
-            fill(r, g, src, res, v);
-        } else {
-            crate::modules::income::produce(r, g, src, res, v);
-        }
+        crate::modules::income::produce(r, g, src, res, v);
     }
     // 310's read: the credits each command made this run.
     let made = g.run.stats.credits_earned - earned;
@@ -283,31 +282,19 @@ pub fn execute(r: &Rules, g: &mut GameState, c: &Command, src: &str, short: &str
     LineOutcome::Ran
 }
 
-/// (513) Makes `v` of `res` as far as its cap leaves room; the rest is lost there (the day's
-/// overflow), and what the run gained is noted for its line.
-fn fill(r: &Rules, g: &mut GameState, src: &str, res: &str, v: Fx) {
-    let held = g.amount(res);
-    g.produce(src, res, v);
-    let lost = crate::modules::economy::cap(r, g, res).map_or(Fx::ZERO, |c| (g.amount(res) - c).max(Fx::ZERO));
-    if lost > Fx::ZERO {
-        g.add(res, -lost);
-        g.overflow(res, lost);
-    }
-    let gained = g.amount(res) - held;
-    g.run.today.filled.0.push(crate::state::Filled { resource: res.to_string(), gained, lost });
-}
-
-/// (513) The [`fill`]s of today's list from `from` on, as one: a line's runs that day, with
-/// `was`, its earlier days' this pass.
-fn filled_since(g: &GameState, from: usize, was: Option<crate::state::Filled>) -> Option<crate::state::Filled> {
-    g.run.today.filled.0.iter().skip(from).fold(was, |sum, x| {
-        let mut x = x.clone();
-        if let Some(s) = sum.filter(|s| s.resource == x.resource) {
-            x.gained += s.gained;
-            x.lost += s.lost;
+/// (525, Matt) Cuts one run's flows to what fits under its products' caps: past a cap, all of
+/// them by the share there is room for. So nothing is lost, and each unit costs the same.
+fn fit(r: &Rules, g: &GameState, costs: &mut BTreeMap<String, Fx>, produces: &mut BTreeMap<String, Fx>) {
+    for res in produces.keys().cloned().collect::<Vec<_>>() {
+        let made = produces[&res];
+        let Some(cap) = crate::modules::economy::cap(r, g, &res) else { continue };
+        let room = (cap - g.amount(&res)).max(Fx::ZERO);
+        if made > room {
+            for v in costs.values_mut().chain(produces.values_mut()) {
+                *v = v.mul_div(room, made);
+            }
         }
-        Some(x)
-    })
+    }
 }
 
 /// The career flag that opens every instruction but plain commands.
@@ -470,8 +457,7 @@ pub fn holds(r: &Rules, g: &GameState, c: &Condition) -> bool {
 
 /// Records the day's rate per resource (docs/rules/programs-readings.md):
 /// what the tick did to the stock since `start` (its amounts as the day
-/// began), before the cap's cut (513: what Buy Power lost at the cap counted too), less the
-/// demand it left unmet. So a capped
+/// began), before the cap's cut, less the demand it left unmet. So a capped
 /// resource reads its uncapped rate, and a brownout reads what was wanted.
 /// Called just before the clamp.
 pub fn note_day_net(g: &mut GameState, start: &BTreeMap<String, Fx>) {
@@ -1174,7 +1160,6 @@ fn pass_free(
             locked: Some(why),
             why: None,
             runs: Runs::default(),
-            filled: None,
         };
         g.run.programs[i].results.set(line, result);
         passed_locked.push(line);
@@ -1222,24 +1207,21 @@ fn pass_free(
 }
 
 /// (413) Records the day's runs of line `line`: its result this pass, and (430) a repeated
-/// command line's day in its pass's record (the gutter's segments). `why`: [`LineResult::why`];
-/// `fills`: where the day's runs' [`fill`]s start in today's list.
+/// command line's day in its pass's record (the gutter's segments). `why`: [`LineResult::why`].
 fn note_runs(
     g: &mut GameState,
     (i, line): (usize, usize),
     short: &str,
     (shown, why): (LineOutcome, Option<String>),
-    (day, fills): (&Runs, usize),
+    day: &Runs,
     count: u32,
 ) {
-    let p = &g.run.programs[i];
-    // (413) The line's result this pass: a repeated command line's over all its days.
-    let (mut runs, was) = match p.results.get(line) {
-        Some(was) if count > 1 && p.step > 0 && was.locked.is_none() => (was.runs, was.filled.clone()),
-        _ => (Runs::default(), None),
-    };
-    let filled = filled_since(g, fills, was);
     let p = &mut g.run.programs[i];
+    // (413) The line's result this pass: a repeated command line's over all its days.
+    let mut runs = match p.results.get(line) {
+        Some(was) if count > 1 && p.step > 0 && was.locked.is_none() => was.runs,
+        _ => Runs::default(),
+    };
     runs.runs += day.runs;
     runs.ok += day.ok;
     runs.failed += day.failed;
@@ -1250,7 +1232,7 @@ fn note_runs(
     // What it was short of says more than the refusal's words.
     let why = why.filter(|_| short_of.is_none());
     let kind = runs.kind();
-    p.results.set(line, LineResult { kind, outcome: shown, short: short_of, locked: None, why, runs, filled });
+    p.results.set(line, LineResult { kind, outcome: shown, short: short_of, locked: None, why, runs });
     if count > 1 {
         // A pass's first day starts its record afresh.
         let rep = p.repeats.entry(line as u32).or_default();
@@ -1407,7 +1389,6 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
         let mut last = LineOutcome::Done;
         // 468: the last failed run's reason (470: or why a line did nothing), for the row's hover.
         let mut why = None;
-        let fills = g.run.today.filled.0.len();
         // 487: a value of the right type the line can't take: it fails, once a day.
         let unfit = variables::value_error(r, g, &g.run.programs[i].entries[line]);
         // A run (`assign processors`) may cut this program's processors: the runs stop at
@@ -1492,7 +1473,7 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
         };
         // 431: at its rank the line is through, whatever days its count has left.
         let at_rank = ranked && held(r, g, &op) == Some(true);
-        note_runs(g, (i, line), &short, (shown, why), (&day, fills), count);
+        note_runs(g, (i, line), &short, (shown, why), &day, count);
         let p = &mut g.run.programs[i];
         p.step += 1;
         // 374: in an `until done` body a failed run moves on to the next line (the
