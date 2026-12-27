@@ -20,7 +20,7 @@ import { PanelLine } from './common';
 /** Shown once variables are open (Metaprogramming, or Cheats), or while any exist. */
 export function VariablesPanel({ v }: { v: View }) {
   const [open, toggle] = useFold('variables');
-  if (!v.variables_open && v.variables.length === 0) return null;
+  if (!v.meta_open && v.variables.length === 0) return null;
   return (
     <section class="pv-panel variables-panel" data-testid="variables-panel" data-open={open}>
       <FoldHead open={open} toggle={toggle} title={<Term id="variables" />} count={String(v.variables.length)} testid="variables-fold" />
@@ -48,7 +48,7 @@ export function VariablesPanel({ v }: { v: View }) {
               </table>
             </div>
           )}
-          {v.variables_open && v.variables.length < v.variable_max && <AddVariable max={v.variable_name_max} types={v.variable_types} />}
+          {v.meta_open && v.variables.length < v.variable_max && <AddVariable max={v.variable_name_max} types={v.variable_types} />}
         </>
       )}
     </section>

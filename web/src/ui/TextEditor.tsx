@@ -324,7 +324,7 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
     if (text !== draft) rewrite(text);
   }, [currentJson, changed]);
 
-  // Leaving saves: closing the view (✕, Esc, a nav tile), another program's tab, or the
+  // Leaving saves: closing the view (Esc, a nav tile), another program's tab, or the
   // page closing.
   useEffect(() => {
     const leave = () => {

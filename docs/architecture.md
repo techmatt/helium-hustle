@@ -34,7 +34,7 @@ How the engine is put together. The rules are in [rules/](rules/README.md); the 
 - **No global RNG**: randomness comes only from per-purpose streams in `GameState::rng`,
   each keyed by the seed and the FNV-1a hash of its purpose name, so a new draw in one
   system never shifts another's. Each variant declares its purposes (`VariantDef::rng`),
-  never shared. Draws are `Stream::below(u32)` only: rand samples `usize` differently on
+  never shared. Draws go through `Stream`'s own methods, all on `u32` words: rand samples `usize` differently on
   native and wasm32.
 - **No hash-order leaks**: `BTreeMap`/`Vec` only; `HashMap`/`HashSet` are banned.
 - **Serializable state**: `GameState` round-trips through JSON and reloads to the same

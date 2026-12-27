@@ -9,6 +9,9 @@ import type { EarthTechTrackView, EarthTechUpgradeView, EarthTechView } from '..
 import { span } from '../format.ts';
 import { panelText } from '../panelText.ts';
 
+/** An engine amount (sent as text) as a number. */
+export const n = (x: string) => Number(x);
+
 /** A track a scene opens, not open yet (the engine's `hidden`: Fringe before Dr. Quinn's scene
  * in timeline 1, from day 0 later; 248): the view hides it whole until it opens, nothing hinting
  * at it (Matt, 289: no row, tick box, lever line or text elsewhere). */

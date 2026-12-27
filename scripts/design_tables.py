@@ -20,7 +20,7 @@ rank effect) is an error, never a blank cell.
 import json
 import re
 import sys
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
 from simbuild import ROOT
 
@@ -495,6 +495,16 @@ def ideology(d):
             f"{share('tool_floor')} of that.\n"
             f"- **Passive:** {'; '.join(ranked)}.",
             table(["Rank", "Kind", "Milestone"], body)]))
+    # `ideology::score_for_rank`: base x (growth^n - 1) / (growth - 1), to `rank_figures` figures.
+    base, growth, figures = Decimal(p["rank_base_score"]), Decimal(p["rank_growth"]), int(p["rank_figures"])
+
+    def score(n):
+        v = base * (growth ** n - 1) / (growth - 1)
+        return f"{int(v.quantize(Decimal(1).scaleb(v.adjusted() - figures + 1), ROUND_HALF_UP)):,}"
+
+    ranks = [r for r in (*range(1, 11), 15, 20) if r <= int(p["max_rank"])]
+    blocks.append("## The score each rank starts at\n\nThe same below zero.\n\n"
+                  + table(["Rank", *map(str, ranks)], [["Score", *map(score, ranks)]]))
     return {"ideology.md": page(
         "Ideology ranks and milestones",
         "Every per-rank effect is linear in the rank; a passive line does nothing at a negative rank. An output is what "

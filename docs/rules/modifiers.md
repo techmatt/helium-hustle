@@ -38,7 +38,7 @@ its keys while on (which and how much: [../tables/ideology.md](../tables/ideolog
 | the four `<track>_gain_mult` keys; `energy_output_mult`, `titanium_output_mult` | Cortex talents; Earth Tech (the Fringe Axioms' add-ons) | each its one rule: *Talent keys* below; [earth_tech.md](earth_tech.md) |
 | `escalation_excess_mult` | the Abstract Theorems research (each tier, for its run) | the yearly escalation's excess over ×1 ([boredom.md](boredom.md)) |
 | The rest (`humanist_growth_mult` to `land_cost_growth_mult` in `MODIFIER_KEYS`) | Cortex talents; Earth Tech's projects and research too for `fund_cost_mult`, `cloud_compute_credit_mult`, `dream_relief_mult`, and Industry R1's pick for `building_energy_upkeep_mult` | each its one rule: *Talent keys* below |
-| 271's keys (`run_simulations_credit_mult` to `gap_days_mult`) | Earth Tech's grid: its projects, research and rows; Achievements row 2 for `gap_days_mult` (282); a Cortex talent for `ice_extractor_output_mult` (455) | each its one rule: [earth_tech_rows.md](earth_tech_rows.md) |
+| 271's keys (`run_simulations_credit_mult` to `gap_days_mult`) | Earth Tech's grid: its projects, research and rows; Achievements row 2 for `gap_days_mult` (282); a Cortex talent for `ice_extractor_output_mult` (455); the Humanist rank-10 passive for `dream_he3_mult` ([ideology.md](ideology.md)) | each its one rule: [earth_tech_rows.md](earth_tech_rows.md) |
 
 A building lists the keys that multiply its output (`output_modifiers`), and may list keys
 that multiply its price (`cost_modifiers`); a resource the keys that multiply every

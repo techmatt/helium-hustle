@@ -60,12 +60,6 @@ def num(s):
     return None if s is None else float(s)
 
 
-def trim(x):
-    """A float as the table prints it: six places at most, no trailing zeros."""
-    s = f"{x:.6f}".rstrip("0").rstrip(".")
-    return "0" if s in ("-0", "") else s
-
-
 def change(row):
     """A row's change in the table's words."""
     b, a, v = row.get("before"), row.get("after"), row.get("value")

@@ -12,7 +12,7 @@
 use crate::action::Cheat;
 use crate::content::{content, Scope};
 use crate::modules::{economy, projects};
-use crate::state::{Amount, Condition, Entry, Holding, Op, Tab, Verb};
+use crate::state::{Amount, Condition, Entry, Holding, Op, Tab, VarValue, Verb};
 use crate::{Action, Fx, GameState, Rules};
 
 /// `n` copies of `b`, owned and running, none free (a new game's starting copies are free:
@@ -62,6 +62,44 @@ pub(crate) fn lines(r: &Rules, g: &GameState, text: &str) -> Vec<Entry> {
 pub(crate) fn write(r: &Rules, g: &mut GameState, text: &str) {
     let entries = lines(r, g, text);
     put_ok(r, g, entries);
+}
+
+/// Makes or sets the program variable `name`.
+pub(crate) fn var(r: &Rules, g: &mut GameState, name: &str, value: impl Into<VarValue>) {
+    r.apply(g, &Action::SetVariable { name: name.into(), value: value.into() }).unwrap();
+}
+
+/// Why `text`, one line, is red; `None` when it reads.
+pub(crate) fn red(r: &Rules, g: &GameState, text: &str) -> Option<String> {
+    let l = crate::program_text::parse(r, g, text).lines.remove(0);
+    (l.status == "red").then(|| l.reason.unwrap_or_default())
+}
+
+/// The scenario with everything open, every program line open and `research` held, a day in,
+/// program A empty.
+pub(crate) fn everything_open(r: &Rules, research: &[&str]) -> GameState {
+    let mut g = r.start(9, Some(crate::scenario::scenario("everything").unwrap()));
+    super::open_if(&mut g);
+    super::open_meta(&mut g);
+    for x in research {
+        g.run.research.insert((*x).into());
+    }
+    r.advance(&mut g, 1);
+    put_ok(r, &mut g, vec![]);
+    g
+}
+
+/// `a` and `b` are no more than `within` apart.
+pub(crate) fn near(a: Fx, b: Fx, within: Fx) -> bool {
+    (a - b).max(b - a) <= within
+}
+
+/// Talent `node` held and working, with a split's `part`.
+pub(crate) fn hold(g: &mut GameState, node: &str, part: Option<u32>) {
+    g.career.cortex.ranks.insert(node.into(), 1);
+    if let Some(k) = part {
+        g.career.cortex.picks.insert(node.into(), k);
+    }
 }
 
 /// The fuzz tests' small generator (no game stream).

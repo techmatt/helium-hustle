@@ -207,7 +207,7 @@ function move(spec) {
     }
     written.push([url, text]);
   }
-  const add = rows.map((r) => `  ${JSON.stringify(r).replace(/","/g, '", "').replace(/":"/g, '": "').replace('"vars":[', '"vars": [').replace(/^\{/, '{')}`);
+  const add = rows.map((r) => `  ${JSON.stringify(r).replace(/","/g, '", "').replace(/":"/g, '": "').replace('"vars":[', '"vars": [')}`);
   if (add.length) panels = `${panels.trimEnd().replace(/\n\]$/, '')},\n${add.join(',\n')}\n]\n`;
   const back = JSON.parse(panels);
   for (const r of rows) if (back.find((x) => x.id === r.id)?.text !== r.text) throw new Error(`${r.id}: text changed on the way`);

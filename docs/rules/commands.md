@@ -48,7 +48,7 @@ The module's params, `overclock_base_cap` among them, are in [programs.md](progr
 7. The command is marked used in the career (it stays visible in later runs), and its effect
    applies: Load Pads (shipments.md), Launch Pads (shipments.md), Dream (dream.md), Promote
    (demand.md; it counts in the run's `promotes`), Fund (ideology.md), Overclock (below).
-   A command's `ideology` (its boredom tool's axis) scales its relief and what its row makes: running it moves
+   A command's `ideology` (its boredom tool's axis) scales its relief (what it makes moves by the made resource's own axis, step 2): running it moves
    no ideology score (Matt, 242; ideology.md).
 
 **Only as program lines.** No action runs a command directly: a Commands card's Add to
@@ -93,8 +93,7 @@ only, with no pad to work on ([programs-verbs.md](programs-verbs.md), *Pad lines
 **Act 1 gates** (`requires`, kinds in [buildings.md](buildings.md)): Buy Science (credits and a
 little energy for 1 science, the only science before a Research Lab) opens with quest 1.1
 First Light's completion, and Launch Pads with 1.4 Full Load's (`quest_completed`); before
-then pads launch by hand ([shipments.md](shipments.md)). Run Simulations (3 energy and 1 ice
-for 6 credits, no boredom) needs research Liquid Cooling. Theorize (Rationalist's boredom
+then pads launch by hand ([shipments.md](shipments.md)). Run Simulations needs research Liquid Cooling. Theorize (Rationalist's boredom
 tool: science and a boredom cut for energy; Matt, 361, 499, 515) needs research Thought Experiments ([research.md](research.md)); it has no page of its own:
 its science is step 2 above, its relief step 6, what a rank does to each [ideology.md](ideology.md), its place among
 boredom's sources [boredom.md](boredom.md), *Other sources*. The Buy commands for goods cost 1 energy and credits

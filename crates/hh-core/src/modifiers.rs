@@ -117,8 +117,7 @@ pub enum Source {
     EarthTech(&'static str),
     /// An Earth Tech track's lever (270): the track and its rows reached.
     TrackLever(&'static str, u32),
-    /// Shipments build Earth's industry (270): this timeline's launches, weighted by how full
-    /// each pad was (`scouts::launch_factor`, on `earth_production_mult`).
+    /// Shipments build Earth's industry (270): this timeline's launches, weighted by how full each was (`scouts::launch_factor`, on `earth_production_mult`).
     Launches(Fx),
     /// Buy Power's career scaling from peak production.
     Career,

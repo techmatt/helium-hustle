@@ -1,5 +1,5 @@
 //! The generalist's knobs and its state: the names a spec may carry, what each one does
-//! (its field) and its default ([`Generalist::new`]). One line each: docs/rulings/sim-knobs.md.
+//! (its field) and its default ([`Generalist::new`]). One line each: docs/rulings/sim-knobs.md, sim-knobs-act2.md.
 
 use super::*;
 
@@ -123,7 +123,7 @@ pub struct Generalist {
     pub(super) ships: u32,
     /// The Telescope's rebuild (the table's `Rebuild` rows) is funded in Act 2 in a ship's
     /// place when it is worth as much a credit as the best class ([`view::ship_project`]: its
-    /// Alert as Earth's ships, its science ×1.1 as credits) (`telescope`, 326; `telescope=6`
+    /// Alert as Earth's ships, its science ×1.1 as credits) (`telescope`, 326; `telescope=1`
     /// on, `telescope=0` never: off by default since 366, the rebuild's
     /// credits being worth more as ships, as the hands-free set never rebuilds it). Strategy,
     /// not a rule; its reads: experiments/results/326_telescope_rate_and_player_pass, 366_winning_generalist.

@@ -19,28 +19,28 @@ fn research_shown(r: &crate::Rules, g: &GameState, id: &str) -> bool {
 }
 
 /// The chain quests before 1.6 Friends in High Places.
-const BEFORE_A_VOICE: [&str; 5] = ["qpower_boot_sequence", "qsmelting", "qfirst_shipment", "qfull_load", "qtrade"];
+const BEFORE_FRIENDS: [&str; 5] = ["qpower_boot_sequence", "qsmelting", "qfirst_shipment", "qfull_load", "qtrade"];
 
 /// A game with the research panel open and Friends in High Places started, science to spare.
-fn past_a_voice(r: &crate::Rules) -> GameState {
+fn past_supply_line(r: &crate::Rules) -> GameState {
     let mut g = r.new_game(7);
     g.run.enabled_panels.insert(research::RESEARCH_PANEL.into());
     set(&mut g, "science", "500");
-    g.career.completed_quests.extend(BEFORE_A_VOICE.map(String::from));
+    g.career.completed_quests.extend(BEFORE_FRIENDS.map(String::from));
     g
 }
 
 #[test]
-fn programming_is_sold_from_a_voice_and_bought_once_for_the_career() {
+fn programming_is_sold_from_friends_in_high_places_and_bought_once_for_the_career() {
     let r = rules();
     let mut g = r.new_game(7);
     g.run.enabled_panels.insert(research::RESEARCH_PANEL.into());
     set(&mut g, "science", "500");
     assert!(!nav_shown(&r, &g, "programs"), "a new game has no Programs tile");
-    g.career.completed_quests.extend(BEFORE_A_VOICE[..4].iter().map(|q| q.to_string()));
+    g.career.completed_quests.extend(BEFORE_FRIENDS[..4].iter().map(|q| q.to_string()));
     super::support::own(&mut g, "research_lab", 1);
     r.advance(&mut g, 1);
-    assert!(!research_shown(&r, &g, FLAG), "not on sale after 1.3 or with the first lab");
+    assert!(!research_shown(&r, &g, FLAG), "not on sale after 1.4 or with the first lab");
     assert!(r.apply(&mut g, &Action::Research { research: FLAG.into() }).is_err());
     g.career.completed_quests.insert("qtrade".into());
     assert_eq!(r.view(&g).quest.unwrap().id, "qa_voice");
@@ -61,7 +61,7 @@ fn programming_is_sold_from_a_voice_and_bought_once_for_the_career() {
 #[test]
 fn programming_survives_a_timeline_end() {
     let r = rules();
-    let mut g = past_a_voice(&r);
+    let mut g = past_supply_line(&r);
     r.apply(&mut g, &Action::Research { research: FLAG.into() }).unwrap();
     g.career.flags.insert(timeline::REVEAL_FLAG.into());
     r.advance(&mut g, 1);
@@ -75,7 +75,7 @@ fn programming_survives_a_timeline_end() {
 #[test]
 fn a_save_with_the_flag_research_key_loads() {
     let r = rules();
-    let g = past_a_voice(&r);
+    let g = past_supply_line(&r);
     let mut v: serde_json::Value = serde_json::from_str(&g.to_json()).unwrap();
     assert!(v["career"].as_object_mut().unwrap().insert("flag_research".into(), true.into()).is_none());
     assert_eq!(GameState::from_json(&v.to_string()).unwrap(), g);

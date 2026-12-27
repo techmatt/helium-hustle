@@ -6,9 +6,7 @@ and banners `BattleView.tsx`, shapes `battleDraw.ts`). Split from [battle.md](ba
 
 ## The view
 
-The game's only battle view is the arrival's replay: the Space battle mock (208, a build-up
-and a battle on placeholder controls from the Cheats menu) is deleted (Matt, 372: wired into
-nothing).
+The game's only battle view is the arrival's replay.
 
 - **Readouts and banners** (`BattleView.tsx`, the arrival takeover's side column): wave N
   of M, the share destroyed, the next wave's countdown, our ships left by type with each
@@ -32,7 +30,7 @@ nothing).
   (the engine already holds the wave's result: the replay is display).
 - **`battleDraw.ts`:** the starfield backdrop and each type's silhouette (`drawBackdrop`,
   `drawUnit`; `drawIcon` for the readouts' icons), for the arrival's picture and the Space
-  screen. The mock's own field renderer went with it (372).
+  screen.
 
 ## The Space screen
 

@@ -21,7 +21,7 @@ them), `content/events.rs` (`Condition`), `content/check.rs` (`condition_ok`), `
 scripts/format_content.py` lays a file out so, `--check` lists files that aren't; no header row, so a
 file-wide label such as "placeholder" goes on each row). It touches `content.rs` (`FILES`, the `Content` field, `Content::load`,
 a lookup), `content/check.rs` (the id-uniqueness chain, its own checks, and the
-"nothing sets flag" list if its rows set flags), `scripts/prose.py` (`SCREENS`, if it holds
+"nothing sets flag" list if its rows set flags), `scripts/text_strings.py` (`SCREENS`, if it holds
 text) and the `docs/rules/README.md` count. A new nav tile (`content/nav.json`) also moves the
 hidden-tile count `tests/economy.rs` asserts when the tile is hidden in Act 1 (290).
 
@@ -32,7 +32,8 @@ fast lane. A placeholder glyph is fine until a draw replaces it.
 
 **A talent, Earth Tech row, achievement or ideology edit** reruns `python
 scripts/design_tables.py` ([tables/](tables/README.md)); a new reveal, unlock condition or per-rank
-effect there may need its words in that script, which fails on one it doesn't know.
+effect there may need its words in that script, which fails on one it doesn't know. **A new rank
+effect** also gets its line in `view/ideology_effects.rs`; `tests/boredom.rs` lists the files that read a rank.
 
 **A sentence the page shows** (a help line, hover, notice, status line; since 502) is a row of
 `content/panels.json` (242: `id` `<panel>.<line>`, `place`, `text`, `vars` for its `{name}`
@@ -91,7 +92,7 @@ the value is a rule and not a number to print.
 research-gated one), `programs/checks.rs` (`check_line`; `locked` for a gated one) and
 `programs/interpreter.rs` (`reading`), `program_text.rs` and `program_text/write.rs` (its text both ways), `view/programs.rs` (`readings`, the editor's
 list), the web
-`Reading` type (`engine.ts`) and `readingLabel` (`ui/ProgramLogic.tsx`), and
+`Reading` type (`engine.ts`) and `readingLabel` (`ui/programWords.ts`), and
 `docs/rules/programs-readings.md`; `npm run check` is the only check on the web two.
 
 **A new program line's words.** `all` for what the player has and could count, `max` for the
@@ -107,12 +108,12 @@ one that moves the pointer, 463, `check_block` for one that is checked, `pass_do
 reached a line, so one that must know saves it, as `Program.else_if` does),
 `program_text.rs` (`read_line`, `parse_plain`, and the inline loads' matches), `program_text/write.rs` (`op_text`),
 `program_text/names.rs` (`unmark`), `program_highlight.rs` (`CONTROL` or `VERBS`), `program_text/instructions.rs` (the All instructions rows), `view/programs.rs`
-(`condition_view` for one with a condition), the web `Op` (`engine.ts`), `ui/ProgramLogic.tsx`
-(`lineText`, `LogicBody`), `ui/ProgramLines.tsx`'s row (both the right column and
-the Programs view's Blocks mode; `NEVER_FAIL` for one that can't fail), `ui/programEdit.ts` (the block
+(`condition_view` for one with a condition), the web `Op` (`engine.ts`), `ui/programWords.ts`
+(`lineText`), `ui/ProgramLogic.tsx` (`LogicBody`), `ui/ProgramLines.tsx`'s row (both the right column and
+the Programs view's Blocks mode; `NEVER_FAIL` for a checked block), `ui/programEdit.ts` (the block
 shape, a second copy of `programs::Block`'s rules; `tests/block_shapes.json` holds both to one
 table: add the new kind's shapes there), with its
-checks in `web/scripts/unit.mjs` (whose `lines()` helper writes the kinds it knows), the run
+checks in `web/scripts/unit/programEdits.mjs` (whose `lines()` helper writes the kinds it knows), the run
 gutter (`ui/Gutter.tsx` `entryStatus`, `freeTitle` for a free line, its card in `ui/Instructions.tsx` `HELP_CARDS` and `content/panels.json`, and its `if`/`while` test before `store.ts`'s
 `ifFired` for a line reading a condition), the sim's text readers, both reading indentation
 through `program_text::Levels` (`crates/hh-sim/src/handsfree/set.rs` `parse_program`,
@@ -130,7 +131,7 @@ module of its own with its params (as `speculators.rs` and `atlas.rs`), its stat
 speculators' `waves`) or `Career` (as ATLAS's `atlas`), its `countdown` reading
 (`programs/interpreter.rs`),
 `view/adversaries.rs`, the web's `ui/adversaries.tsx` (its card's body in a file of its own, as
-`SpeculatorsCard.tsx` and `AtlasCard.tsx`), `ui/Right.tsx` (its activity kinds, below), `ui/icons.tsx` (`ADVERSARY_COLORS`), its
+`SpeculatorsCard.tsx` and `AtlasCard.tsx`), `ui/Right.tsx` (its activity kinds, below), its
 `--adv-<id>` colors in `style.css` with an `adv-<id>` row in `web/scripts/contrast.mjs`, its
 `content/panels.json` rows (a `term_help` for each labeled term), a page under `docs/rules/` and
 `docs/rulings/adversaries.md`. **A new activity kind** (`GameState::activity`) gets its
@@ -147,5 +148,5 @@ step, which reads his card and Recent Activity lines as text.
 
 **A new comparison** touches `state::Cmp` (`symbol`), `program_text.rs` (`clause`'s
 `cmp_of`), `Cmp::test`, the comparison loop in `crates/hh-core/src/tests/logic.rs`,
-the web `Cmp` (`engine.ts`) and `CMPS` (`ui/ProgramLogic.tsx`), the form line in
+the web `Cmp` (`engine.ts`) and `CMPS` (`ui/programWords.ts`), the form line in
 `agents/loadout.rs`'s doc, and `docs/rules/programs-readings.md`.

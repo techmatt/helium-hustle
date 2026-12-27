@@ -1,7 +1,7 @@
 //! (509) `assign processors E 1, C all`: several tabs on one line (docs/rules/programs-verbs.md),
 //! and `all` / `max` read either way and written the one right way.
 
-use super::support::{lines, own};
+use super::support::{own, var, write};
 use super::{all_lines_open, f, outcomes, rules};
 use crate::modules::programs;
 use crate::program_highlight::tokens;
@@ -28,15 +28,9 @@ fn held(g: &GameState) -> Vec<u32> {
     g.run.programs.iter().map(|p| p.processors).collect()
 }
 
-/// Puts `text` in tab A.
-fn program(r: &Rules, g: &mut GameState, text: &str) {
-    let entries = lines(r, g, text);
-    r.apply(g, &Action::SetProgram { program: 0, entries }).unwrap();
-}
-
 /// What line 0 of tab A did on one day.
 fn run(r: &Rules, g: &mut GameState, text: &str) -> O {
-    program(r, g, text);
+    write(r, g, text);
     r.advance(g, 1);
     outcomes(g)[0].expect("ran")
 }
@@ -82,7 +76,7 @@ fn tabs_not_listed_are_never_touched_and_the_rest_stays_free() {
 fn one_line_one_day() {
     let r = rules();
     let mut g = game(&r, &[3, 0, 0, 0, 0]);
-    program(&r, &mut g, "assign processors A 1, C all\n5x idle");
+    write(&r, &mut g, "assign processors A 1, C all\n5x idle");
     r.advance(&mut g, 1);
     assert_eq!((outcomes(&g)[0], held(&g)), (Some(O::Ran), vec![1, 0, 4, 0, 0]));
     assert_eq!(g.run.programs[0].entry, 1);
@@ -106,7 +100,7 @@ fn a_shortage_serves_the_first_named_first() {
 fn a_number_may_be_a_variable_read_as_it_runs() {
     let r = rules();
     let mut g = game(&r, &[1, 0, 0, 0, 0]);
-    r.apply(&mut g, &Action::SetVariable { name: "CREW".into(), value: f("2").into() }).unwrap();
+    var(&r, &mut g, "CREW", f("2"));
     let text = "assign processors E CREW, D CREW, C all";
     assert_eq!(run(&r, &mut g, text), O::Ran);
     assert_eq!(held(&g), [1, 0, 0, 2, 2]);
@@ -124,7 +118,7 @@ fn a_number_may_be_a_variable_read_as_it_runs() {
 fn this_and_braces() {
     let r = rules();
     let mut g = game(&r, &[1, 1, 0, 0, 0]);
-    program(&r, &mut g, "load {assign processors C 1, this all} into B");
+    write(&r, &mut g, "load {assign processors C 1, this all} into B");
     r.advance(&mut g, 1);
     r.advance(&mut g, 1);
     assert_eq!(held(&g), [1, 3, 1, 0, 0]);
@@ -180,7 +174,7 @@ fn it_is_written_back_one_way_and_kept_in_a_save() {
     let one = serde_json::to_string(&Entry::new(parse_op("assign processors C max").unwrap())).unwrap();
     assert_eq!(one, r#"{"op":"act","verb":"assign_processors","tab":2,"amount":"all"}"#);
     let mut g = game(&r, &[1]);
-    program(&r, &mut g, "assign processors E 1, C all");
+    write(&r, &mut g, "assign processors E 1, C all");
     let back: GameState = serde_json::from_str(&serde_json::to_string(&g).unwrap()).unwrap();
     assert_eq!(back.run.programs[0].entries, g.run.programs[0].entries);
 }

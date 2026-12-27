@@ -16,7 +16,7 @@ At the start of every run (`timeline::run_start`, a new run's step 13 in
 into the first tab (Program A), as `load_loadout` does (a load the tab can't take leaves it
 empty). Processors are as in any new run (436: one on Program A, the rest free,
 [programs.md](programs.md)), so a startup program that wants more takes them with its own
-`assign processors A <N>` line, its first, say; its lines take their days like any program's. The view's `startup` and `startup_open`; the Library's Load/Save list shows a
+`assign processors A <N>` line, its first, say; its lines take their days like any program's. The view's `startup` and `meta_open`; the Library's Load/Save list shows a
 Startup button per saved program once Metaprogramming is researched and a "startup" tag on the marked
 one.
 

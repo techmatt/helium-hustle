@@ -82,7 +82,7 @@
 //!    growth), never the last main or Fund seat, and not under a project. Its research
 //!    is the rank's second focus, after Fund's; its inputs count as eaten (the starve-
 //!    nothing step). The Nationalist's other tool is the Dome, a building (step 3). With
-//!    `theorems` (on since 367) the Abstract Theorems' tiers up to `THEOREM_MAX` are the focus
+//!    `theorems` (on since 367) and `by_return=0` the Abstract Theorems' tiers up to `THEOREM_MAX` are the focus
 //!    research in Act 2 once the table's research rows are bought.
 //!    Another (slot 4) promotes the goods shipped in Act 2 (`promote`, 484).
 //! 6. **Cortex:** free talent points go along the table's path, each open node to full rank
@@ -154,7 +154,7 @@ const MAX_LOADS: i64 = 40;
 /// the `cheap` knob's default). In science since 498: as 300 credits it covered half as much once
 /// Buy Science doubled, and Advanced Blueprints (20) waited for years.
 const RESEARCH_FIRST: i64 = 30;
-/// The dearest Abstract Theorems tier `theorems` makes the focus (367), by its price now:
+/// The dearest Abstract Theorems tier `theorems` makes the focus with `by_return=0` (367), by its price now:
 /// Class A and S only once discounts bring them under this (462, 497; 515: no rank does).
 const THEOREM_MAX: i64 = 10_000; // the `theorem_max` knob's default since 378
 /// A material it makes is valued at this percent of its buy price (strategy).
@@ -369,14 +369,14 @@ impl Agent for Generalist {
 mod tests {
     /// (375) Every knob has its one-line definition beside the sim rulings.
     #[test]
-    fn every_knob_is_defined_in_the_knobs_page() {
-        let page = std::path::PathBuf::from("../../docs/rulings/sim-knobs.md");
-        let text = std::fs::read_to_string(&page).unwrap();
+    fn every_knob_is_defined_in_the_knobs_pages() {
+        let read = |page: &str| std::fs::read_to_string(format!("../../docs/rulings/{page}")).unwrap();
+        let text = read("sim-knobs.md") + &read("sim-knobs-act2.md");
         let missing: Vec<&str> = super::KNOBS
             .iter()
             .copied()
             .filter(|k| !text.contains(&format!("- `{k}`")) && !text.contains(&format!(", `{k}`")))
             .collect();
-        assert!(missing.is_empty(), "docs/rulings/sim-knobs.md has no line for {missing:?}");
+        assert!(missing.is_empty(), "docs/rulings/sim-knobs.md and sim-knobs-act2.md have no line for {missing:?}");
     }
 }

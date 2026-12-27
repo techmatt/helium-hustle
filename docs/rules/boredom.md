@@ -40,7 +40,7 @@ and does not count in the day's flows.
 
 **The Abstract Theorems** (361; `boredom::escalation_per_year`). This run's yearly factor is
 `1 + (escalation_per_year − 1) × k`, `k` the `escalation_excess_mult` modifier: each tier
-bought this run (Class D, C, B, A, S, research rows of the Rationalist,
+bought this run (Class D, C, B, A, S, research rows,
 [research.md](research.md)) multiplies `k` by its value (below 1). The factor stays above 1
 with every tier: boredom is never solved. The rate reads this run's factor to the power of
 the full years, so a tier bought mid-run lowers the rate at once, as if held from the start.

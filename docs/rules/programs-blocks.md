@@ -64,7 +64,7 @@ day, so a program plays exactly as with a note in its place, and it is open from
 (as 413's line results). The page (never a sim or headless
 run) plays that whole day, then stops and pauses on the day's first one: once at the end of
 any day a program passes a `breakpoint`, however many times it passed
-(`advance_run`'s `break_at`; [docs/rulings/programs-panels.md](../rulings/programs-panels.md),
+(`advance_run`'s `break_at`; [docs/rulings/programs-status.md](../rulings/programs-status.md),
 *Breaks*); play goes on past it on resume. It fires inside a false `if`'s body never (the
 body is jumped, not passed). Inside `load {…}` braces it is allowed (429) and loads as a
 line of the tab like any other.

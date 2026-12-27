@@ -5,7 +5,7 @@ What a battle or ship-cost read costs on this machine and its recipe. Split from
 battle rules: [rules/arrival.md](rules/arrival.md).
 
 **Ship cost reads:** `scripts/shipcal/` (`calib.py` singles, mixes and the fit; `trial.py`
-a trial battle config; `pipeline.py` both end to end; `waves.py` the per-wave table; the
+a trial battle config; `pipeline.py` both end to end, these with `calib.py --fit` the method held until 319, on the cost scale before 337: `cycle.py` is the current one; `waves.py` the per-wave table; the
 battle fit's below; `bars.py` timeline 1's wave-1 wins, the first wave-1 win and the first
 fall from a farm's `timelines --json` records; `--out` for each item's rows, default `out/shipcal/`), on
 `hh-sim battle arrival`, 6 threads; a played check: `hh-sim timelines --timelines 3`. Singles about 1 min, a few mixes about 1 min, with leave-one-out

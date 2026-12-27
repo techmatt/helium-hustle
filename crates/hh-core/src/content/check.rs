@@ -70,6 +70,7 @@ impl Content {
             .chain(self.projects.iter().map(|b| &b.id))
             .chain(self.achievements.iter().map(|b| &b.id))
             .chain(self.achievement_rows.iter().map(|b| &b.id))
+            .chain(self.wave_achievements.iter().map(|b| &b.id))
             .chain(self.earth_tech.iter().map(|b| &b.id))
             .chain(self.earth_tech.iter().flat_map(|b| b.parts.iter().flatten().map(|p| &p.id)))
             .chain(self.earth_tech_tracks.iter().map(|b| &b.id))
@@ -546,7 +547,8 @@ impl Content {
         }
     }
 
-    /// Every flag a building or project waits on is set by something.
+    /// Every flag a row waits on is set by something: a building's or command's `requires`, a
+    /// project's unlock, a quest's trigger, a nav tile, a research item's or achievement row's showing.
     fn check_flags(&self, need: &mut impl FnMut(bool, String)) {
         let mut set: BTreeSet<&str> = BTreeSet::new();
         for p in &self.projects {
@@ -569,7 +571,8 @@ impl Content {
             }
         }
         for t in &self.earth_tech {
-            for e in t.effects.iter().chain(t.parts.iter().flatten().flat_map(|p| p.effects.iter())) {
+            let parts = t.parts.iter().flatten().flat_map(|p| p.effects.iter());
+            for e in t.effects.iter().chain(parts).chain(t.addon.iter().flat_map(|a| a.effects.iter())) {
                 if let TechEffect::Flag { flag } = e {
                     set.insert(flag);
                 }
@@ -590,8 +593,12 @@ impl Content {
         ] {
             need(set.contains(flag), format!("engine flag {flag:?}: nothing in content sets it"));
         }
-        // The engine sets this one itself (programs.md, *Unlock*).
-        set.insert(crate::modules::programs::LOGIC_FLAG);
+        // The engine sets these itself (programs.md, *Unlock*; scouts.md; atlas.md).
+        set.extend([
+            crate::modules::programs::LOGIC_FLAG,
+            crate::modules::scouts::SEEN_FLAG,
+            crate::modules::atlas::MET_FLAG,
+        ]);
         for b in &self.buildings {
             if let Requirement::Flag { flag } = &b.requires {
                 need(set.contains(flag.as_str()), format!("building {:?}: nothing sets flag {flag:?}", b.id));
@@ -605,6 +612,22 @@ impl Content {
         for p in &self.projects {
             if let Condition::FlagSet { flag } = &p.unlock {
                 need(set.contains(flag.as_str()), format!("project {:?}: nothing sets flag {flag:?}", p.id));
+            }
+        }
+        for e in &self.events {
+            if let Trigger::Flag { flag, .. } = &e.trigger {
+                need(set.contains(flag.as_str()), format!("event {:?}: nothing sets flag {flag:?}", e.id));
+            }
+        }
+        for t in &self.nav {
+            if let NavCondition::Flag { flag } = &t.visible {
+                need(set.contains(flag.as_str()), format!("nav {:?}: nothing sets flag {flag:?}", t.id));
+            }
+        }
+        let research = self.research.iter().flat_map(|x| [(&x.id, &x.visible_when), (&x.id, &x.reveal_when)]);
+        for (id, when) in research.chain(self.achievement_rows.iter().map(|x| (&x.id, &x.reveal))) {
+            for flag in when.flags() {
+                need(set.contains(flag), format!("{id:?}: nothing sets flag {flag:?}"));
             }
         }
     }
@@ -632,47 +655,44 @@ impl Content {
     }
 
     /// Acts: numbered 1, 2, ... in order, the first opening with the first
-    /// chain quest, each opening with a chain quest later than the one before.
+    /// chain quest, each opening with a chain quest later than the one before. Messages: exactly
+    /// `MESSAGES`' ids, once each. Side quests: each started by a chain quest's completion, or by a
+    /// flag beside one.
     fn check_acts(&self, need: &mut impl FnMut(bool, String)) {
-        {
-            let chain: Vec<&str> = self.events.iter().filter(|e| e.is_chain()).map(|e| e.id.as_str()).collect();
-            let mut last: Option<usize> = None;
-            for (i, a) in self.acts.iter().enumerate() {
-                let w = format!("act {}", a.act);
-                need(a.act as usize == i + 1, format!("{w}: acts number 1, 2, ... in order"));
-                let at = chain.iter().position(|q| *q == a.opens_with);
-                need(at.is_some(), format!("{w}: opens_with is not a chain quest"));
-                if let Some(at) = at {
-                    need(i > 0 || at == 0, format!("{w}: the first act opens with the first chain quest"));
-                    need(last.is_none_or(|l| at > l), format!("{w}: opens before the act before it"));
-                    last = Some(at);
+        let chain: Vec<&str> = self.events.iter().filter(|e| e.is_chain()).map(|e| e.id.as_str()).collect();
+        let mut last: Option<usize> = None;
+        for (i, a) in self.acts.iter().enumerate() {
+            let w = format!("act {}", a.act);
+            need(a.act as usize == i + 1, format!("{w}: acts number 1, 2, ... in order"));
+            let at = chain.iter().position(|q| *q == a.opens_with);
+            need(at.is_some(), format!("{w}: opens_with is not a chain quest"));
+            if let Some(at) = at {
+                need(i > 0 || at == 0, format!("{w}: the first act opens with the first chain quest"));
+                need(last.is_none_or(|l| at > l), format!("{w}: opens before the act before it"));
+                last = Some(at);
+            }
+        }
+        need(!self.acts.is_empty(), "acts.json: no acts".to_string());
+        // Messages: exactly the ids the view reads, once each.
+        let ids: Vec<&str> = self.messages.iter().map(|m| m.id.as_str()).collect();
+        let mut want = MESSAGES.to_vec();
+        let mut got = ids.clone();
+        want.sort_unstable();
+        got.sort_unstable();
+        need(got == want, format!("messages.json: ids {ids:?}, want each of {MESSAGES:?} once"));
+        // Story draws each side quest off the chain quest that starts it
+        // (or that a flag-triggered one hangs beside).
+        for e in self.events.iter().filter(|e| e.is_side()) {
+            let off_chain = match &e.trigger {
+                Trigger::QuestComplete { quest } | Trigger::Flag { beside: quest, .. } => {
+                    chain.contains(&quest.as_str())
                 }
-            }
-            need(!self.acts.is_empty(), "acts.json: no acts".to_string());
-            // Messages: exactly the ids the view reads, once each.
-            let ids: Vec<&str> = self.messages.iter().map(|m| m.id.as_str()).collect();
-            let mut want = MESSAGES.to_vec();
-            let mut got = ids.clone();
-            want.sort_unstable();
-            got.sort_unstable();
-            need(got == want, format!("messages.json: ids {ids:?}, want each of {MESSAGES:?} once"));
-            // Story draws each side quest off the chain quest that starts it
-            // (or that a flag-triggered one hangs beside).
-            for e in self.events.iter().filter(|e| e.is_side()) {
-                let off_chain = match &e.trigger {
-                    Trigger::QuestComplete { quest } | Trigger::Flag { beside: quest, .. } => {
-                        chain.contains(&quest.as_str())
-                    }
-                    _ => false,
-                };
-                need(
-                    off_chain,
-                    format!(
-                        "side quest {:?}: its trigger must be a chain quest's completion or a flag beside one",
-                        e.id
-                    ),
-                );
-            }
+                _ => false,
+            };
+            need(
+                off_chain,
+                format!("side quest {:?}: its trigger must be a chain quest's completion or a flag beside one", e.id),
+            );
         }
     }
 

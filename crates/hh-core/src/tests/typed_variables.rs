@@ -4,7 +4,7 @@
 
 use std::collections::BTreeSet;
 
-use super::support::{coloned, own, put, put_ok};
+use super::support::{coloned, everything_open, own, put, put_ok, red};
 use super::{f, outcomes, rules, set};
 use crate::content::{content, AXES};
 use crate::modules::programs::{self, variables};
@@ -14,34 +14,20 @@ use crate::state::{Entry, GameState, LineOutcome as O, Op, Program, VarType, Var
 use crate::Action;
 
 fn game(r: &Rules) -> GameState {
-    let mut g = r.start(9, Some(crate::scenario::scenario("everything").unwrap()));
-    super::open_if(&mut g);
-    super::open_meta(&mut g);
-    for x in ["geopolitical_intelligence", "trade_promotion", "market_awareness"] {
-        g.run.research.insert(x.into());
-    }
-    r.advance(&mut g, 1);
-    put_ok(r, &mut g, vec![]);
-    g
+    everything_open(r, &["geopolitical_intelligence", "trade_promotion", "market_awareness"])
 }
 
-fn var(r: &Rules, g: &mut GameState, name: &str, kind: VarType, id: &str) {
-    let value = VarValue::named(kind, id).unwrap_or_else(|| f(id).into());
-    r.apply(g, &Action::SetVariable { name: name.into(), value }).unwrap();
+/// Sets variable `name` to the `kind` named `id`, or to the number `id`.
+fn typed(r: &Rules, g: &mut GameState, name: &str, kind: VarType, id: &str) {
+    super::support::var(r, g, name, VarValue::named(kind, id).unwrap_or_else(|| f(id).into()));
 }
 
 /// GOOD, AXIS, SHIP and COUNT, one of each type.
 fn four(r: &Rules, g: &mut GameState) {
-    var(r, g, "GOOD", VarType::Resource, "titanium");
-    var(r, g, "AXIS", VarType::Ideology, "humanist");
-    var(r, g, "SHIP", VarType::Project, "foundation_grant");
-    var(r, g, "COUNT", VarType::Number, "3");
-}
-
-/// Why `text`, one line, is red; `None` when it reads.
-fn red(r: &Rules, g: &GameState, text: &str) -> Option<String> {
-    let l = parse(r, g, text).lines.remove(0);
-    (l.status == "red").then(|| l.reason.unwrap_or_default())
+    typed(r, g, "GOOD", VarType::Resource, "titanium");
+    typed(r, g, "AXIS", VarType::Ideology, "humanist");
+    typed(r, g, "SHIP", VarType::Project, "foundation_grant");
+    typed(r, g, "COUNT", VarType::Number, "3");
 }
 
 #[test]
@@ -223,10 +209,10 @@ fn a_line_does_what_the_same_line_with_the_name_does() {
     r.advance(&mut base, 1);
     put_ok(&r, &mut base, vec![]);
     four(&r, &mut base);
-    var(&r, &mut base, "HE", VarType::Resource, "he3");
-    var(&r, &mut base, "BAD", VarType::Resource, "energy");
-    var(&r, &mut base, "FUEL", VarType::Resource, "propellant");
-    var(&r, &mut base, "PICK", VarType::Project, super::fund_up_to::PICKET);
+    typed(&r, &mut base, "HE", VarType::Resource, "he3");
+    typed(&r, &mut base, "BAD", VarType::Resource, "energy");
+    typed(&r, &mut base, "FUEL", VarType::Resource, "propellant");
+    typed(&r, &mut base, "PICK", VarType::Project, super::fund_up_to::PICKET);
     own(&mut base, "launch_pad", 3);
     own(&mut base, "data_center", 3);
     base.career.flags.insert("buy_power".into());
@@ -309,7 +295,7 @@ fn a_program_reassigns_its_names_and_acts_on_them() {
     let r = rules();
     let mut g = game(&r);
     four(&r, &mut g);
-    var(&r, &mut g, "OTHER", VarType::Resource, "he3");
+    typed(&r, &mut g, "OTHER", VarType::Resource, "he3");
     let text = "GOOD = OTHER\npromote GOOD\nAXIS = rationalist\nfund AXIS\nif AXIS = rationalist and GOOD = he3\n  \
                 COUNT = COUNT + 1\nif AXIS = humanist\n  COUNT = 99";
     let p = parse(&r, &g, text);
@@ -342,8 +328,8 @@ fn a_value_the_line_cant_take_fails_as_it_runs() {
     let r = rules();
     let mut g = game(&r);
     four(&r, &mut g);
-    var(&r, &mut g, "BAD", VarType::Resource, "energy");
-    var(&r, &mut g, "ORE", VarType::Resource, "regolith");
+    typed(&r, &mut g, "BAD", VarType::Resource, "energy");
+    typed(&r, &mut g, "ORE", VarType::Resource, "regolith");
     own(&mut g, "data_center", 2);
     for (line, says) in [
         ("promote BAD", "Promote can't target Energy"),
@@ -384,7 +370,7 @@ fn a_value_the_line_cant_take_fails_as_it_runs() {
 fn what_an_earlier_pass_set_stays() {
     let r = rules();
     let mut g = game(&r);
-    var(&r, &mut g, "SHIP", VarType::Project, "foundation_grant");
+    typed(&r, &mut g, "SHIP", VarType::Project, "foundation_grant");
     let open: Vec<String> = content()
         .projects
         .iter()
@@ -392,7 +378,7 @@ fn what_an_earlier_pass_set_stays() {
         .map(|p| p.id.clone())
         .collect();
     let (first, second) = (open[0].clone(), open[1].clone());
-    var(&r, &mut g, "SHIP", VarType::Project, &first);
+    typed(&r, &mut g, "SHIP", VarType::Project, &first);
     let name = crate::program_text::op_text(&Op::Set {
         var: "SHIP".into(),
         value: crate::state::SetValue::Name(second.clone()),
@@ -426,7 +412,7 @@ fn saved_programs_bring_their_types_back() {
     assert_eq!(variables::id(&back, "GOOD"), Some("titanium"));
     // The name taken with another type: never overwritten, the lines that don't fit red, with
     // what they would hold; an `if` among them takes its body along.
-    var(&r, &mut g, "GOOD", VarType::Number, "7");
+    typed(&r, &mut g, "GOOD", VarType::Number, "7");
     r.apply(&mut g, &load).unwrap();
     assert_eq!(g.career.variables["GOOD"], f("7").into());
     let v = r.view(&g);
@@ -486,7 +472,7 @@ fn a_full_buy_stays_full_when_its_variable_moves_on() {
     assert_eq!(outcomes(&g)[0], Some(O::Done));
     let full = |g: &GameState| r.view(g).programs[0].results[0].as_ref().unwrap().at_cap;
     assert!(full(&g));
-    var(&r, &mut g, "GOOD", VarType::Resource, "energy");
+    typed(&r, &mut g, "GOOD", VarType::Resource, "energy");
     assert!(full(&g));
 }
 
@@ -588,7 +574,7 @@ fn a_program_saved_before_its_variable_loads_as_instructions_after() {
     let e = parse(&r, &g, text).entries;
     put_ok(&r, &mut g, e);
     r.apply(&mut g, &Action::SaveLoadout { program: 0, slot: None, name: "L".into() }).unwrap();
-    var(&r, &mut g, "COUNT", VarType::Number, "0");
+    typed(&r, &mut g, "COUNT", VarType::Number, "0");
     r.apply(&mut g, &Action::LoadLoadout { loadout: 0, program: 1 }).unwrap();
     let p = &g.run.programs[1];
     assert!(p.entries.iter().all(|e| !matches!(e.op, Op::Unparsed { .. })), "{:?}", p.entries);
@@ -617,7 +603,7 @@ fn a_long_line_kept_as_text_loads_whole() {
 fn a_loaded_variable_makes_other_tabs_red_lines_read() {
     let r = rules();
     let mut g = game(&r);
-    var(&r, &mut g, "COUNT", VarType::Number, "3");
+    typed(&r, &mut g, "COUNT", VarType::Number, "3");
     let e = parse(&r, &g, "COUNT = COUNT + 1\nidle\n").entries;
     put_ok(&r, &mut g, e);
     r.apply(&mut g, &Action::SaveLoadout { program: 0, slot: None, name: "L".into() }).unwrap();

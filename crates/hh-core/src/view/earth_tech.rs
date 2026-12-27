@@ -152,9 +152,6 @@ pub struct UpgradeView {
     pub capstone: bool,
     /// Its add-on's text (268: a second, smaller effect held with the row), if any.
     pub addon: Option<Text>,
-    /// The Cortex sector whose Axiom it gives while held, by name (268: an Axiom node; 270:
-    /// typed by branch), if any.
-    pub axiom: Option<Text>,
     /// Its name shows (270): reached, seen in an earlier timeline, its open track's next row
     /// not reached, or a row shown from the start (`shown`). Otherwise "??".
     pub known: bool,
@@ -310,12 +307,6 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>, skip: bool) -> 
                         seen_in: s.seen.get(&u.id).copied(),
                         capstone,
                         addon: u.addon.as_ref().map(|a| a.description.as_str()),
-                        axiom: u.effects.iter().find_map(|e| match e {
-                            crate::content::TechEffect::Axiom { sector } => {
-                                Some(crate::modules::cortex::sector_name(sector))
-                            }
-                            _ => None,
-                        }),
                         known: et::row_known(r, g, u),
                         parts,
                         effects: Shown::new(skip, "effects", || fx_lines::tech(&u.effects, Some(&u.id))),

@@ -2,7 +2,7 @@
 //! falls (2.e Known on Earth, 2.f Early Warning, 2.g Charged Start, 2.h Big Launch), with the
 //! debug grant a checkpoint uses.
 
-use super::support::{cheat, own, retire};
+use super::support::{cheat, hold, own, retire};
 use super::{complete_chain_before, f, later, revealed, rules, set};
 use crate::action::Cheat;
 use crate::modules::{economy, research, shipments};
@@ -40,7 +40,7 @@ fn a_pad_holds_100_then_125_and_returns_in_20_days() {
     g.career.completed_quests.insert("qbig_launch".into());
     let v = card(&g);
     assert_eq!((v.capacity, v.capacity_math.base, v.capacity_math.factors.len()), (f("100"), f("100"), 0));
-    g.career.cortex.ranks.insert("logistics-pads".into(), 1);
+    hold(&mut g, "logistics-pads", None);
     let v = card(&g);
     assert_eq!((v.capacity, shipments::pad_capacity(&r, &g)), (f("125"), f("125")));
     let m = &v.capacity_math;

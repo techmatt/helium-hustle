@@ -17,8 +17,8 @@ Earth Tech a day of Earth's own research (444) and its
 (325, Matt; [scouts.md](scouts.md), *The alert level*: standing from a timeline's first day it
 fills about 60% of the bar by the first scout (326), so an early rebuild means more warships).
 In timeline 1 it stands from the reveal. The calendar runs without it, and what 1.7
-opened stays: [timeline.md](timeline.md)). A capstone, it may take four or five resources, any
-other project at most three, energy not counted; it has no minimum days
+opened stays: [timeline.md](timeline.md)). A capstone, it may take four or five resources, where
+most projects take at most three, energy not counted; it has no minimum days
 ([rulings/projects.md](../rulings/projects.md)).
 In a rebuild its progress carries across a timeline's runs. **Artificial Cognition** (258, Act 2's economic goal, offered while Earth Tech's Society R1
 is held, R1 since 289, R2 from 271): its first completion completes 2.2, whose `introspect` flag opens the Cortex for good

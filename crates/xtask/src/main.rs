@@ -104,7 +104,8 @@ fn build_sim() -> ! {
 }
 
 /// A `--profile fast` build, saved whenever it succeeds.
-fn build_fast(cache: Option<Cache>, what: &[&str], args: Vec<String>) -> ! {
+fn build_fast(seed: &str, dirs: &'static [&'static str], what: &[&str], args: Vec<String>) -> ! {
+    let cache = if args.iter().any(|a| own_place(a)) { None } else { open_cache(seed, dirs) };
     let first = ["build", "--profile", "fast", "--message-format=json-render-diagnostics"];
     let mut all: Vec<String> = first.iter().chain(what).map(|a| a.to_string()).collect();
     all.extend(args);
@@ -123,14 +124,19 @@ fn build_fast(cache: Option<Cache>, what: &[&str], args: Vec<String>) -> ! {
     }
 }
 
+/// A flag that builds in a place of its own: never through the build cache.
+fn own_place(a: &str) -> bool {
+    a.starts_with("--target-dir") || a.starts_with("--manifest-path")
+}
+
 fn main() {
     let mut args = std::env::args().skip(1);
     let lane = match args.next().as_deref() {
         Some("build-sim") => build_sim(),
-        Some("build-fast") => build_fast(open_cache("fast", &["fast"]), &["-p", "hh-sim"], args.collect()),
+        Some("build-fast") => build_fast("fast", &["fast"], &["-p", "hh-sim"], args.collect()),
         Some("build-wasm") => {
-            let cache = open_cache("wasm", &["wasm32-unknown-unknown/fast", "fast"]);
-            build_fast(cache, &["-p", "hh-wasm", "--lib", "--target", "wasm32-unknown-unknown"], args.collect())
+            let what = ["-p", "hh-wasm", "--lib", "--target", "wasm32-unknown-unknown"];
+            build_fast("wasm", &["wasm32-unknown-unknown/fast", "fast"], &what, args.collect())
         }
         Some("test-fast") => None,
         Some("test-all") => Some("--include-ignored"),
@@ -201,8 +207,7 @@ fn main() {
     if !names_target {
         build.push("--tests".into());
     }
-    let own_place = |a: &String| a.starts_with("--target-dir") || a.starts_with("--manifest-path");
-    let cache = if cargo_args.iter().any(own_place) { None } else { open_lanes() };
+    let cache = if cargo_args.iter().any(|a| own_place(a)) { None } else { open_lanes() };
     build.extend(cargo_args);
     let began = SystemTime::now();
     let built = cargo(cache.as_ref(), &build).unwrap_or_else(|e| {

@@ -1,5 +1,5 @@
 // A program edit sent to the engine. Kept apart from programEdit.ts, whose pure list edits
-// Node imports for the unit checks (scripts/unit.mjs) without the store.
+// Node imports for the unit checks (scripts/unit/) without the store.
 
 import type { Entry } from '../engine';
 import { act, store } from '../store';

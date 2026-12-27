@@ -491,7 +491,7 @@ fn the_battle_summary_gives_both_sides_the_factors_and_a_losss_cause() {
 fn odds_follow_the_ratio() {
     let r = rules();
     let p = &r.p.arrival;
-    let near = |a: Fx, b: Fx| (a - b).to_f64().abs() < 0.0005;
+    let near = |a: Fx, b: Fx| super::support::near(a, b, Fx::ONE.mul_ratio(5, 10_000));
     assert!(near(arrival::win_odds(&r, Fx::ONE), Fx::ONE.mul_ratio(1, 2)));
     assert!(near(arrival::win_odds(&r, p.ratio_for_90), Fx::ONE.mul_ratio(9, 10)));
     assert!(arrival::win_odds(&r, Fx::ONE.mul_ratio(4, 5)) < Fx::ONE.mul_ratio(2, 10));

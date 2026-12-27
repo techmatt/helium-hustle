@@ -68,54 +68,8 @@ Readings and the basic gauges: [programs-readings.md](programs-readings.md) (345
 - **New lines (Matt, 2026-12-07; 293),** open with normal programming: `set mass driver
   <good>`, the good the Mass Driver carries (513: or `no cargo`, as pads have); `=` beside `>`, `<`, `>=`, `<=`.
 - **The startup program and its lines (Matt, 2026-12-07; 293):** [programs-startup.md](programs-startup.md).
-- **Every line costs the day (2026-11-22, 064; replaces 2026-11-20's free `if`).** Each line
-  that runs costs its program's day (430, below), so play is easy to follow at 1×. A line with nothing to
-  do (`research X` once researched, `run X N` with N already running, `set pads` already at N,
-  `launch pads` with no pad ready, `build X up to N` with N owned) still costs its day, and
-  nothing else: no resources, no boredom. An `if` costs its day too, nothing else, and
-  can't fail; a false `if` skips its whole body at once, however long. Notes and locked lines
-  are free. *`set pads <good> up to N` switches the pads it needs (Matt, Dec 23; 468)*, loaded and
-  returning ones too: [rules/programs-verbs.md](../rules/programs-verbs.md). Two lines asking for
-  more pads than there are take them from each other, the player's to fix. *Default (038):* `load pads` is done when no pad of the good would take cargo.
-- **Processors repeat, they do not speed up (Matt, Dec 20; 430).** "A program's pointer moves
-  at most one costed line a day, whatever its processor count. That line runs once per
-  processor running on the program that day. Processors multiply what a line does; they
-  never make a program read faster." Readability is critical: one line is lit a day, a
-  condition is checked once a day, a pass can only end at a day's end. A command's count is
-  days on the line (`3x mine` on two processors: three days, mining twice each). `build`,
-  `buy land`, verbs (`fund` too) and `X = value` repeat N times like anything else: an `up to N`
-  line stops at its target mid-day, `X = X + 1` on N processors adds N. `if`, `while`
-  and `until done:` are checked once and cost the day. Free lines (notes, `continue`, `break`, `breakpoint`, `else`,
-  locked and unparsed lines) stay free. Fewer processors working than assigned: one run per
-  processor running that day; none, no step. Some runs succeed and some fail: the line does
-  what it can, partial ("partial: built 2 of 3, needed 30 Regolith"); all fail, failed; all
-  succeed, or done at its target, success. A new game run resets the pointer. *Defaults (430):* a
-  day's runs end early at one with nothing left to do (an `up to N` at its target, a verb's
-  goal held, no pad left to load or launch); a `buy` found full goes on, each run counted; a
-  run cutting the program's own processors (`assign processors`) stops the runs at the new
-  count; a `load` into its own tab ends them, its lines starting the next day. A variable
-  standing for a number is read once for the day. A `while` around a line is checked again
-  once, after the day's runs. In an `until done:` body a line with any run failed or skipped
-  is not done; a failure still moves on at the day's end. A line's result this pass is from
-  its runs; the tab light counts runs, the gutter's repeat dots days, a mixed day an amber
-  "partial" dot ([programs-panels.md](programs-panels.md)).
-- **Editing never moves the pointer (Matt, 2026-11-28; 140).** Only Reset, Clear (and its
-  undo, 443) and loading a program restart it. A row's count changed keeps the pointer and the row's progress (2 of
-  x3 raised to x4 goes on at 3 of 4); lowered to or below what's done, the pointer moves to
-  the next row. A row inserted or deleted above the pointer shifts it with its row; the
-  current row deleted, it moves to the row taking its place, fresh; a reorder keeps it on the
-  same instruction. *Default (140):* the current row's instruction changed in place keeps the
-  pointer there with no runs done. *Default (458):* a loop body's last line deleted or done
-  under the pointer goes round, where the loop does, not out. Engine: `edit_program` (docs/rules/programs-actions.md).
-- **Restart (Matt, Dec 15; 377).** A Restart button in the program's top row, beside the
-  Program A-E tabs, moves the shown program's pointer back to line 1 and clears its run
-  state (the `until done` position and every repeat block's progress), so every line runs
-  fresh. It works paused or running; paused, the program starts from line 1 on the next
-  tick. It does not reset "Hands off since" (no program edit). Engine: `restart_program`.
-- **Locked lines (2026-11-22, 064; replaces 063's "fails and advances").** A line for
-  something not unlocked this run (program logic, one of the *Three researches*, a reading's panel, a command,
-  building or research item) is kept (loaded, pasted or set) and skipped for free,
-  like a note (405: a `fund` line whose project isn't open waits instead); a locked `if` skips its body free too. The amber status stays (both modes).
+- **How a program runs** (every line costs the day, processors repeat, the pointer, Restart, locked
+  lines): [programs-running.md](programs-running.md).
 - **Commands run only as program lines (2026-11-25).** No command is runnable by clicking:
   there is no Run button and no by-hand action. From day 1 the right column's program, every
   "Add to Program" button and the loadout Save/Load buttons are there, as are processors
@@ -138,8 +92,7 @@ Readings and the basic gauges: [programs-readings.md](programs-readings.md) (345
   a timeline's end, like `swarm_revealed`; once bought it never shows again. It hides
   the Programs nav tile and its view (Text | Blocks, the all-instructions panel), and Conditional
   Logic needs it; the other program rules are unchanged. Of the sim players only the hands-off one
-  buys it; the golden script never does. The price takes the Archives' discounts like any research (it has no
-  ideology tag, so no rank touches its price: [rules/research.md](../rules/research.md)).
+  buys it; the golden script never does. The price takes the Archives' discounts like any research (no ideology rank touches a research price: [rules/research.md](../rules/research.md)).
 - **The library: loadouts, saving under a held name, quiet saves, programs persisting**
   (2026-11-20; 344; 389; 392): [programs-library.md](programs-library.md) (split in 397).
 - **"Add to Program" (2026-11-22)**, not "Add to Program 1": the active program is implied.

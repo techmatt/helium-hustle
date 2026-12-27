@@ -13,7 +13,7 @@ import { tip } from './helpText';
 import { panelText } from '../panelText';
 
 /** ATLAS's actions in words (306): his card here, and the `atlas_next` reading's label
- * (ProgramLogic.tsx). */
+ * (programWords.ts). */
 export const ATLAS_ACTIONS: Record<AtlasAction, string> = {
   land_rush: 'Land rush',
   grid_disruption: 'Grid disruption',

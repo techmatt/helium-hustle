@@ -650,12 +650,22 @@ pub struct CareerJson<'a> {
     pub falls: &'a [Fall],
     pub achievements: &'a [String],
     pub bests: &'a [String],
+    /// Where it ran out of ticks before its last timeline ended, if it did.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub short: Option<&'a crate::timelines::Stopped>,
 }
 
 impl Played {
     /// (345) The career as `--json` writes it, `score` the read's.
     pub fn json(&self, score: u32) -> CareerJson<'_> {
-        CareerJson { seed: self.seed, score, falls: &self.falls, achievements: &self.achievements, bests: &self.bests }
+        CareerJson {
+            seed: self.seed,
+            score,
+            falls: &self.falls,
+            achievements: &self.achievements,
+            bests: &self.bests,
+            short: self.short.as_ref(),
+        }
     }
 
     /// The timeline the mothership was destroyed in (counted from the hand-over's), if any.
@@ -859,6 +869,9 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
             continue;
         }
         t.push_str(&report(&r.rules, &c, r.shown_set(), r.quiet, true));
+        if let Some(x) = &c.short {
+            let _ = writeln!(t, "seed {}: ran out of ticks: {}", c.seed, x.line());
+        }
     }
     if let Some(x) = opts.stop_losing.as_ref().filter(|x| x.stopped()) {
         let _ = writeln!(

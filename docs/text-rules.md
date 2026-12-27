@@ -142,6 +142,8 @@ source in both places. A one-off's `summary` that would repeat its popup is left
 - Bad: A summary "Scouts reach the Moon." over a story opening "The scouts reach the Moon."
 - Good: The title alone in the feed, the story in the popup.
 
+In `content/panels.json` a `{` always opens a placeholder named in the row's `vars`: write "the braces", never a brace.
+
 **23. "Speculators" is their only noun** (all, terse, names). No traders, investors, "the market's players", and
 no arrivals, departures or count of those present.
 - Bad: 40 new traders arrive.
@@ -159,6 +161,6 @@ doesn't cover.
 - Good: A scout crosses the Moon's shadow.
 
 *Rules 1-15 are the Voice list (1, 7, 9, 12 and 15 as Matt settled them against other rules, Dec 26;
-504), 16-21 Matt's of Dec 26, 22-25 older rulings (game.md, *Prose
-round-trip*; ui-adversaries.md; story-ui.md, *Story voice and page breaks* and *Act 1's faint
+504), 16-21 Matt's of Dec 26, 22-25 older rulings ([rulings/game.md](rulings/game.md), *Prose
+round-trip*; [rulings/ui-adversaries.md](rulings/ui-adversaries.md); [rulings/story-ui.md](rulings/story-ui.md), *Story voice and page breaks* and *Act 1's faint
 transits*).*

@@ -23,7 +23,7 @@ fn idle() -> Entry {
     Entry::command("idle", 1)
 }
 
-/// (440) Which lines may stand where: `block_shapes.json`, which `web/scripts/unit.mjs` holds
+/// (440) Which lines may stand where: `block_shapes.json`, which `web/scripts/unit/programEdits.mjs` holds
 /// the page's own copy of the rule (`programEdit.ts` `tidy`) to as well.
 #[test]
 fn the_block_shapes_fit_as_the_page_has_them() {

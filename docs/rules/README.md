@@ -57,7 +57,7 @@ achievements (30) in 5 rows (`achievement_rows.json`), wave achievements (3, `wa
 shows; display only) and the acts (`acts.json`, 5: each act's name and opening chain quest,
 [events.md](events.md); shown in Story; the act reached gates repelling the swarm,
 `timeline::REPEL_FROM_ACT`). Each beat's status: [../arc.md](../arc.md). A test holds these counts to the content; other pages
-don't repeat them. Ids are unique across all files but `nav.json`, whose ids are panel names.
+don't repeat them. Ids are unique across all files but `nav.json`, whose ids are panel names, `scenes.json` (its scenes' and slides', unique among themselves), `messages.json` and `panels.json`.
 `messages.json` holds UI prose the view carries (display only; ids in `content::MESSAGES`);
 `scenes.json` (14) act scenes (display, but for `EarthTechTrack::opens_with`); `panels.json`
 the page's help lines, hovers and notices (display only, outside the content hash: [../rules-changes.md](../rules-changes.md)).
@@ -71,9 +71,9 @@ resources `energy`, `credits`, `land`, `processors`, `boredom`, `science`;
 [programs.md](programs.md) the flags `programming`, `program_logic`, `logic_if`, `metaprogramming` (the unlock cheat, `cheat.rs`);
 [boredom.md](boredom.md) the flag `burnout`; [speculators.md](speculators.md) and [atlas.md](atlas.md) the adversaries
 `speculators` and `atlas`, `regolith` (Lunar fracking), the flag `atlas_met`; [ideology.md](ideology.md) the
-`ideologies` panel, the axes and `nationalist_growth_mult`'s axis; [timeline.md](timeline.md) the flag `swarm_revealed`,
+`ideologies` panel, the axes, each one's growth key (`ideology::growth_key`), which cuts land and which adds research (`LAND_AXIS`, `RESEARCH_AXIS`); [timeline.md](timeline.md) the flag `swarm_revealed`,
 `tachyon`, the project `dyson_sphere`, the flag `vault`;
-[cortex.md](cortex.md) `insight`, the flag `introspect`, `insight_yield_mult` (`humanist`);
+[cortex.md](cortex.md) `insight`, the flag `introspect`, `insight_yield_mult`;
 [earth_tech.md](earth_tech.md) the `earth_lab` panel, the tracks' ids, `earth_tech_points`, `proving_grounds`, `scout_study`; [scouts.md](scouts.md) the flags `scouts_seen`, `swarm_jammer`, `telescope_alert`, `yards_fed` (production.md); [arrival.md](arrival.md) the flag `swarm_arrived`; the modifier keys
 (`content::MODIFIER_KEYS`, [Modifiers](#modifiers)) and `messages.json`'s ids.
 

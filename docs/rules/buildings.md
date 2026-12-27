@@ -26,11 +26,10 @@ resource's cap (refused even if the stock covers it, so storage comes first, 267
 active. The price paid is added to the run's `paid` book for the type (per resource); a
 purchase moves no ideology score (242, ideology.md). Starting buildings and run-start bonus buildings take no land.
 
-**Energy in a price** (Matt, 2026-12-08; 300): the Smelter's first copy takes 25 energy, the
-Cryo Data Center's and Proving Grounds' 100, the Fusion Plant's 200, each growing
-at the building's `cost_scaling` like its other costs. The cap rule above does the rest:
-energy's cap (100, and 50 a Battery) bounds the copies, so a fifth Smelter (127) waits for a
-Battery, as does a second Cryo Data Center (150) or Proving Grounds (110). The energy comes out of
+**Energy in a price** (Matt, 2026-12-08; 300): the Smelter, Cryo Data Center,
+Proving Grounds and Fusion Plant take energy in their price ([costs.md](costs.md)), growing at the
+building's `cost_scaling` like its other costs. The cap rule above does the rest:
+energy's cap bounds the copies, so a later one waits for a Battery. The energy comes out of
 the stock; a program's `build` (step 6) pays it before buildings' upkeep (step 7).
 
 A `requires` (on a building or command, [commands.md](commands.md)) is one of: `none`;
@@ -52,7 +51,7 @@ Vigilance talent: a Proving Grounds makes 0.5 more Earth Tech, for the same ener
 **Sell.** A copy that took land (a bought one) goes first and refunds its `land` plus, per
 resource in the type's `paid` book, `sell_refund_share` (0.5) × the average price paid
 (`total ÷ bought copies owned`), lowering the total by that average (each resource only up to its cap): half what the copies
-cost, never today's price, so a rank swing can't be farmed (not shown in the UI). Once only free copies remain (starting and run-start bonus buildings,
+cost, never today's price (not shown in the UI). Once only free copies remain (starting and run-start bonus buildings,
 counted as `free`), one goes with no land back. Active is lowered only if it would exceed
 owned (an idle copy goes first); bonus is lowered the same way, so selling a bought copy
 lowers the next price. Starting buildings count toward the price (they are not `bonus`).
@@ -92,13 +91,10 @@ copy whose price passes the cap; the Vault lifts that ceiling with credits.
 
 **Earth Tech's buildings** (Matt's grid, Dec 5; 271; numbers from 277's read where named; card
 art since 275). Each is buildable while its row's flag is held ([earth_tech_rows.md](earth_tech_rows.md)).
-**Regolith Electrolysis** (Industry R4): 2 land, ×1.5, makes 1.5 titanium and 1 propellant
-a day for 8 energy and 3 regolith. **Cryo Data Center** (Industry R7): 2
-land, ×1.5, 600 credits, 40 titanium, 20 circuits and 100 energy, 3 processors for 3 ice and 2
-energy a day. **Fusion Plant** (Industry R11): 3 land, 60 energy a day for 1 Helium-3; its price
-includes 200 energy, the ignition. **Mass Driver** (Aerospace R7): a segment of one
-launcher, 6 land, ×1.6, credits, titanium and circuits, no upkeep ([shipments.md](shipments.md), *The Mass
-Driver*). **Meditation Garden** (Society R2's pick, its Meditation Garden part): 2 land, 200 credits and 30 regolith, no upkeep;
-each working one adds `dream_relief` to every Dream's relief, its price rising per copy ([dream.md](dream.md)).
-**Fuel Cell Array** (Industry R1's pick, Electrochemistry's Fuel Cell Array part): 2 land, ×1.3 (Matt, Dec 16, with 100 credits and 10 circuits), 15 energy a day for 1 propellant;
+Numbers: [costs.md](costs.md). **Regolith Electrolysis** (Industry R4) makes titanium and propellant
+from regolith. **Cryo Data Center** (Industry R7) gives 3 processors for ice and energy.
+**Fusion Plant** (Industry R11) makes energy from Helium-3; the energy in its price is the ignition.
+**Mass Driver** (Aerospace R7): a segment of one launcher, no upkeep ([shipments.md](shipments.md), *The Mass
+Driver*). **Meditation Garden** (Society R2's pick, its Meditation Garden part): no upkeep; each working one adds `dream_relief` to every Dream's relief, its price rising per copy ([dream.md](dream.md)).
+**Fuel Cell Array** (Industry R1's pick, Electrochemistry's Fuel Cell Array part) makes energy from propellant;
 Rich Fuel Mix research makes both ×1.5 ([research.md](research.md)).

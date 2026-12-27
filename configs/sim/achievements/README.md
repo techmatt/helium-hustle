@@ -24,6 +24,9 @@ earned`), `achievements:` (each entry earned, with its timeline, run and day) an
 entries no set reaches are out of reach:
 [experiments/results/328_program_variables_and_achievement_programs/](../../../experiments/results/328_program_variables_and_achievement_programs/).
 
+That read is from rules 194 or before. On rules 215 every shipped set earned 0 launches over three
+timelines (seeds 1 to 6; 513), so the launch entries' sets need a re-tune before they earn theirs.
+
 | Entry | Set |
 |---|---|
 | Set in Stone, Autopilot Fortune, Hands Off the Lab, Year of Rails, Pure Research (fixed) | `fixed` (the shipped set earns all but Hands Off the Lab; every set here plays fixed programs too) |

@@ -3,7 +3,7 @@
 
 use std::collections::BTreeSet;
 
-use super::support::put_ok;
+use super::support::{everything_open, put_ok, var};
 use super::{f, rules};
 use crate::content::{content, panel_texts};
 use crate::fx::Fx;
@@ -11,27 +11,17 @@ use crate::program_hovers::{draft_line, program_line, Fill, Hover, ROWS};
 use crate::program_text::{parse, parse_line};
 use crate::rules::Rules;
 use crate::state::{Entry, GameState, VarType, VarValue};
-use crate::Action;
 
 /// Everything open, a day in.
 fn game(r: &Rules) -> GameState {
-    let mut g = r.start(9, Some(crate::scenario::scenario("everything").unwrap()));
-    super::open_if(&mut g);
-    super::open_meta(&mut g);
-    for x in ["geopolitical_intelligence", "trade_promotion", "market_awareness"] {
-        g.run.research.insert(x.into());
-    }
-    r.advance(&mut g, 1);
+    let mut g = everything_open(r, &["geopolitical_intelligence", "trade_promotion", "market_awareness"]);
     g.run.enabled_panels.insert(crate::modules::earth_tech::PANEL.into());
     g.career.unlocked.projects.insert("power_exchange".into());
-    put_ok(r, &mut g, vec![]);
-    let var = |g: &mut GameState, name: &str, value: VarValue| {
-        r.apply(g, &Action::SetVariable { name: name.into(), value }).unwrap();
-    };
-    var(&mut g, "RESERVE", f("7").into());
-    var(&mut g, "GOOD", VarValue::named(VarType::Resource, "titanium").unwrap());
-    var(&mut g, "SHIP", VarValue::named(VarType::Project, "foundation_grant").unwrap());
-    var(&mut g, "AXIS", VarValue::named(VarType::Ideology, "humanist").unwrap());
+    let mut var = |name: &str, value: VarValue| var(r, &mut g, name, value);
+    var("RESERVE", f("7").into());
+    var("GOOD", VarValue::named(VarType::Resource, "titanium").unwrap());
+    var("SHIP", VarValue::named(VarType::Project, "foundation_grant").unwrap());
+    var("AXIS", VarValue::named(VarType::Ideology, "humanist").unwrap());
     g
 }
 

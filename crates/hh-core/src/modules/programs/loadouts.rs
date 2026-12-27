@@ -37,7 +37,7 @@ pub fn save_loadout(r: &Rules, g: &mut GameState, program: u32, slot: Option<u32
         return Err(format!("Program {}: nothing to save", slot_letter(program)));
     }
     let variables = super::variables::named_in(g, &entries);
-    let slot = slot.or_else(|| g.career.library.iter().position(|l| l.name == name).map(|i| i as u32));
+    let slot = slot.or_else(|| super::loadout_named(g, Some(&name)));
     let wrote = match slot {
         None => {
             g.career.library.push(Loadout { name, entries, variables });

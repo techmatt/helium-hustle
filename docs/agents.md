@@ -109,7 +109,7 @@ sets `set pads he3 up to 1`.
 The default player (Matt, 2026-12-03; 221): casual and medium are it knowing less (433, the
 tiers: [rulings/sim-players.md](rulings/sim-players.md)), strong is skilled, and the live
 autoplayer plays it (strong by default). Each knob in one
-line: [rulings/sim-knobs.md](rulings/sim-knobs.md). What it does at each look, its special-case table and its
+line: [rulings/sim-knobs.md](rulings/sim-knobs.md) and [rulings/sim-knobs-act2.md](rulings/sim-knobs-act2.md). What it does at each look, its special-case table and its
 readouts: [generalist.md](generalist.md).
 
 ## The program author (`author.rs`)

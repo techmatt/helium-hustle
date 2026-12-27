@@ -2,7 +2,7 @@
 //! editor's grip tint. Display only: never saved, never in a fingerprint. A program moves
 //! one line a day (430), so each `advance` below is one line.
 
-use super::support::put;
+use super::support::{put, var};
 use super::{all_lines_open, logic_open, rules, set};
 use crate::state::{Clause, Cmp, Condition, Entry, GameState, Op, Reading, ResultKind as K};
 use crate::{Action, Rules};
@@ -130,7 +130,7 @@ fn a_variable_count_is_the_runs_a_partial_counts() {
     let r = rules();
     let mut g = all_lines_open(&r);
     one_processor(&r, &mut g);
-    r.apply(&mut g, &Action::SetVariable { name: "BATCH".into(), value: crate::Fx::from_int(3).into() }).unwrap();
+    var(&r, &mut g, "BATCH", crate::Fx::from_int(3));
     let line = Entry { var: Some("BATCH".into()), ..Entry::command("buy_ice", 1) };
     put(&r, &mut g, vec![line, Entry::command("idle", 1)]).unwrap();
     let price = crate::content::content().command("buy_ice").unwrap().costs["credits"];

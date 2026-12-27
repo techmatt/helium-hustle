@@ -20,10 +20,11 @@ if len(sys.argv) < 4 or sys.argv[1] in ('-h', '--help'):
 import numpy as np
 from scipy.optimize import minimize
 
+from calib import TYPES
+
 args = [a for a in sys.argv[1:] if not a.startswith('--')]
 cfg = json.load(open(args[0], encoding='utf-8'))
 starts = json.load(open(args[1], encoding='utf-8'))
-TYPES = ["picket", "cutter", "hornet", "tender", "ranger", "carrier", "dreadnought", "ark"]
 scale = float(cfg['waves']['strength_scale'])
 rowcfg = {r['id']: r for r in cfg['ships']}
 

@@ -219,7 +219,7 @@ pub struct CommandView {
     pub id: Text,
     pub name: Text,
     /// Owned only when a placeholder was filled in: an overclock's `{days}`, a Fund command's
-    /// `{gain}` and `{losses}`, a Promote's `{gain}` (the last two left as they stand in the sim
+    /// `{gain}` and `{losses}`, a Promote's `{gain}`, Load Pads' `{load}` (the last three left as they stand in the sim
     /// players' view).
     pub description: Cow<'static, str>,
     pub unlocked: bool,
@@ -902,8 +902,8 @@ pub struct View {
     pub variables: Vec<VariableView>,
     /// (487) The types a variable may have, and the names one of each can hold.
     pub variable_types: Shown<Vec<VariableTypeView>>,
-    /// (328) Variables are open (Metaprogramming): the panel shows.
-    pub variables_open: bool,
+    /// Metaprogramming is open: variables (328; their panel shows) and the startup program (293).
+    pub meta_open: bool,
     /// (328) Most variables in the table, and the longest name.
     pub variable_max: usize,
     pub variable_name_max: usize,
@@ -911,9 +911,8 @@ pub struct View {
     pub library: Vec<Loadout>,
     /// (360) The Talents library as saved (the web client keeps a copy, as the library's).
     pub talents: Vec<crate::state::TalentSetup>,
-    /// The startup program's slot (293), and whether Metaprogramming lets the player mark one.
+    /// The startup program's slot (293).
     pub startup: Option<u32>,
-    pub startup_open: bool,
     /// (458) The career holds a research kept for good ([`research::holds_kept`]).
     pub kept_research: bool,
     /// The longest name a saved program or talent setup takes (360: the libraries have no cap).
@@ -1209,13 +1208,12 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool, peek: bool) -> Vie
         max_program_lines: r.p.programs.max_entries,
         variables: programs::variables(g),
         variable_types: Shown::new(skip, "variable_types", || programs::variable_types(r, g)),
-        variables_open: crate::modules::programs::meta_open(g),
+        meta_open: crate::modules::programs::meta_open(g),
         variable_max: r.p.programs.variable_max,
         variable_name_max: r.p.programs.variable_name_max,
         library: g.career.library.clone(),
         talents: g.career.talents.clone(),
         startup: g.career.startup,
-        startup_open: crate::modules::programs::meta_open(g),
         kept_research: crate::modules::research::holds_kept(g),
         loadout_name_max: r.p.programs.loadout_name_max,
         readings,

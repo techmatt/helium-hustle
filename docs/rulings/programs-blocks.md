@@ -98,7 +98,7 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   loop, to the program's first line, exactly as the wrap (variables, processors and other tabs
   untouched). `break` leaves it, whatever its condition or marks, and an outer loop goes on as if
   the inner block had ended normally; with no loop it is an error on the line, in Text and Blocks.
-  `breakpoint` is the old `break` renamed, unchanged ([programs-panels.md](programs-panels.md),
+  `breakpoint` is the old `break` renamed, unchanged ([programs-status.md](programs-status.md),
   *Breaks*). `continue` and `break` are free, as `else` is (a loop with nothing in it that costs a
   day idles), open with Conditional Logic, and never stand in `load {...}`. Lines they skip count
   neither way for an enclosing pass; *Goals an `if` skips* still applies only to a chain that ran no

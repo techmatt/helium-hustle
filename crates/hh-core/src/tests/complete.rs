@@ -1,5 +1,6 @@
 //! (461) The Text mode's gray completion (`program_text::complete`).
 
+use super::support::{everything_open, var};
 use super::{f, logic_open, rules};
 use crate::program_text::{complete, instructions};
 use crate::state::{Entry, GameState};
@@ -19,16 +20,12 @@ fn tab_at(r: &Rules, g: &GameState, text: &str, line: usize) -> Option<String> {
 
 /// The scenario with everything open, a saved program, a talent setup and three variables.
 fn rich(r: &Rules) -> GameState {
-    let mut g = r.start(9, Some(crate::scenario::scenario("everything").unwrap()));
-    super::open_if(&mut g);
-    super::open_meta(&mut g);
-    g.run.research.insert("geopolitical_intelligence".into());
-    r.advance(&mut g, 1);
+    let mut g = everything_open(r, &["geopolitical_intelligence"]);
     let idle = vec![Entry::command("idle", 1)];
     r.apply(&mut g, &Action::SetProgram { program: 0, entries: idle }).unwrap();
     r.apply(&mut g, &Action::SaveLoadout { program: 0, slot: None, name: "Opening, Run 1".into() }).unwrap();
     for (name, v) in [("RESERVE", "3000"), ("MODE", "1"), ("CYCLE", "7")] {
-        r.apply(&mut g, &Action::SetVariable { name: name.into(), value: f(v).into() }).unwrap();
+        var(r, &mut g, name, f(v));
     }
     g
 }
@@ -215,7 +212,7 @@ fn a_clause_after_a_compared_name_completes() {
     let r = rules();
     let mut g = rich(&r);
     let axis = Named::Ideology("humanist".into());
-    r.apply(&mut g, &Action::SetVariable { name: "AXIS".into(), value: VarValue::Named(axis) }).unwrap();
+    var(&r, &mut g, "AXIS", VarValue::Named(axis));
     let tab = |t: &str| tab_at(&r, &g, t, 0);
     assert_eq!(tab("if AXIS = hum").as_deref(), Some("if AXIS = humanist"));
     assert_eq!(tab("if AXIS = humanist and cre").as_deref(), Some("if AXIS = humanist and credits"));

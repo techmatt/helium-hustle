@@ -82,13 +82,13 @@ def moment(t):
 
 def quests(texts):
     """{event id: its context}."""
-    opens = {a['opens_with']: a['act'] for a in json.loads(texts['acts'])}
-    out, act, n = {}, 0, 0
+    acts = text_sheet.quest_acts(texts)
+    out, act, n = {}, None, 0
     beats = {}
     events = json.loads(texts['events'])
     for e in events:
         if e.get('category') == 'story':
-            act, n = (opens[e['id']], 1) if e['id'] in opens else (act, n + 1)
+            act, n = acts[e['id']], (n + 1 if acts[e['id']] == act else 1)
             beats[e['id']] = f'{act}.{n}'
     for e in events:
         cat = e.get('category')

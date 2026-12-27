@@ -14,7 +14,8 @@ import argparse
 import json
 import random
 
-TYPES = ["picket", "cutter", "hornet", "tender", "ranger", "carrier", "dreadnought", "ark"]
+from calib import TYPES
+
 SIZES = (4, 14)
 
 

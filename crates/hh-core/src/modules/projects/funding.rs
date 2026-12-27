@@ -1,0 +1,239 @@
+//! What a project may take and is set to take: the funding cap, the rates and programs' `fund` lines, and how
+//! long it has to go. Split from `projects.rs`, whose names it shares.
+
+use super::*;
+
+/// The modifier key on the most a project takes a day (War Footing's).
+pub const RATE_KEY: &str = "project_rate_mult";
+
+/// The funding cap at multiplier `mult`: `credits_per_day` for credits, `energy_per_day` for
+/// energy (300), and for every other resource the credits' most over `other_divisor`. Divided
+/// last (499), so 40 / 3 a day at +50% is 20 exactly, not a step under.
+pub fn funding_cap(r: &Rules, resource: &str, mult: Fx) -> Fx {
+    match resource {
+        CREDITS => r.p.projects.credits_per_day * mult,
+        ENERGY => r.p.projects.energy_per_day * mult,
+        _ => (r.p.projects.credits_per_day * mult).mul_ratio(1, r.p.projects.other_divisor),
+    }
+}
+
+/// The most of a resource the project may take a day: the funding cap
+/// ([`funding_cap`] × `project_rate_mult`: War Footing), and on a row with `min_days` at most its cost over those
+/// days, rounded up a step when inexact, so funding at the most takes no fewer than
+/// `min_days`.
+pub fn max_rate(r: &Rules, g: &GameState, p: &Project, resource: &str) -> Fx {
+    let cap = funding_cap(r, resource, crate::modifiers::modifier(r, g, RATE_KEY));
+    let Some(min_days) = p.min_days else { return cap };
+    cap.min(cost(r, g, p, resource).split_up(i64::from(min_days)))
+}
+
+/// The rate set on `resource` of project `p` this run (0 when none).
+fn rate_set(g: &GameState, p: &Project, resource: &str) -> Fx {
+    g.run.project_rates.get(&p.id).and_then(|m| m.get(resource)).copied().unwrap_or(Fx::ZERO)
+}
+
+/// The rate a project actually gets of a resource: the last drain's take
+/// when the stock couldn't cover the set rate, else the set rate.
+pub fn actual_rate(g: &GameState, p: &Project, resource: &str) -> Fx {
+    let set = rate_set(g, p, resource);
+    let short = g.run.project_short.get(&p.id).and_then(|m| m.get(resource)).copied();
+    short.map_or(set, |s| s.min(set))
+}
+
+/// (299) What excess production gave the project of a resource on the last day
+/// ([`fund_excess`]); 0 when none.
+pub fn excess_rate(g: &GameState, p: &Project, resource: &str) -> Fx {
+    g.run.project_excess.get(&p.id).and_then(|m| m.get(resource)).copied().unwrap_or(Fx::ZERO)
+}
+
+/// (516) The actual rate as the estimates count it: a short take whose percentage reads 0 (under
+/// 0.05% of the set rate: what rounding leaves of a stock the buildings use up) is nothing.
+fn supplied(g: &GameState, p: &Project, resource: &str) -> Fx {
+    let rate = actual_rate(g, p, resource);
+    if rate.steps() < rate_set(g, p, resource).steps() / 2000 {
+        Fx::ZERO
+    } else {
+        rate
+    }
+}
+
+/// Days until every cost is met at the actual rates ([`actual_rate`]: the set
+/// rate, or the last drain's take where the stock fell short); `None` when a
+/// cost still owed gets nothing, or next to nothing ([`supplied`]).
+pub fn days_to_done(r: &Rules, g: &GameState, p: &Project) -> Option<u64> {
+    let mut days = 0u64;
+    for res in p.costs.keys() {
+        let owed = cost(r, g, p, res) - paid(g, p, res);
+        if owed <= Fx::ZERO {
+            continue;
+        }
+        let rate = supplied(g, p, res).saturating_add(excess_rate(g, p, res));
+        if rate <= Fx::ZERO {
+            return None;
+        }
+        // Whole days, rounded up: owed / rate in raw steps (no add, so a cost
+        // saturated at Fx::MAX can't overflow).
+        let (o, s) = (owed.steps(), rate.steps());
+        let d = o / s + i64::from(o % s != 0);
+        days = days.max(u64::try_from(d).unwrap_or(u64::MAX));
+    }
+    Some(days)
+}
+
+/// The first cost still owed that a rate is set for but the stock supplies nothing of (a
+/// stalled project's card names it, 297); `None` when none.
+pub fn starved<'a>(r: &Rules, g: &GameState, p: &'a Project) -> Option<&'a str> {
+    p.costs.keys().map(String::as_str).find(|res| {
+        let set = rate_set(g, p, res);
+        cost(r, g, p, res) - paid(g, p, res) > Fx::ZERO && set > Fx::ZERO && supplied(g, p, res) <= Fx::ZERO
+    })
+}
+
+/// (466) A `fund` line's rates, each at most the most a day. The last to set a rate wins, per
+/// resource: the line takes over every rate it names (`want`: the project's, or 470 the one of a
+/// one-resource `up to N` line), whoever set it and at the same number too. With `up_to` they end
+/// with that completion ([`complete`]); a plain line's (`None`) have no end. Whether any rate
+/// changed.
+pub fn fund_line(
+    r: &Rules,
+    g: &mut GameState,
+    p: &Project,
+    want: &[(String, Fx)],
+    up_to: Option<u32>,
+) -> Result<bool, String> {
+    let mut changed = false;
+    for (res, rate) in want {
+        let now = rate_set(g, p, res);
+        if now != *rate {
+            set_rate(r, g, &p.id, res, *rate)?;
+            changed = true;
+        }
+        clear_until(g, &p.id, res);
+        if let Some(n) = up_to {
+            g.run.project_until.entry(p.id.clone()).or_default().insert(res.clone(), n);
+        }
+    }
+    Ok(changed)
+}
+
+/// (470, Matt) The completion at which an `up to N` line's funding of `res` ended, if it did and no
+/// rate has been set on it since: a one-resource `fund` line with no `up to` then sets nothing.
+pub fn ended_at(g: &GameState, p: &Project, res: &str) -> Option<u32> {
+    let end = g.run.project_until.get(&p.id).and_then(|m| m.get(res)).copied();
+    end.filter(|n| completions(g, p) >= *n)
+}
+
+/// (470) A one-resource `fund` line's rate with no `up to`, at most the most a day: that resource's
+/// alone, its present end kept. Whether the rate changed.
+pub fn fund_one(r: &Rules, g: &mut GameState, p: &Project, res: &str, rate: Fx) -> Result<bool, String> {
+    let end = g.run.project_until.get(&p.id).and_then(|m| m.get(res)).copied();
+    let now = rate_set(g, p, res);
+    if now == rate {
+        return Ok(false);
+    }
+    set_rate(r, g, &p.id, res, rate)?;
+    if let Some(n) = end {
+        g.run.project_until.entry(p.id.clone()).or_default().insert(res.to_string(), n);
+    }
+    Ok(true)
+}
+
+/// The rate on `res` no longer ends with a completion.
+fn clear_until(g: &mut GameState, id: &str, res: &str) {
+    if let Some(m) = g.run.project_until.get_mut(id) {
+        m.remove(res);
+        if m.is_empty() {
+            g.run.project_until.remove(id);
+        }
+    }
+}
+
+/// Ends all funding set on a project done for good, whoever set it. Excess production is no rate.
+pub(super) fn end_rates(g: &mut GameState, id: &str) {
+    g.run.project_rates.remove(id);
+    g.run.project_until.remove(id);
+}
+
+/// A `fund ... up to N` line run with N complete: ends the funding set on what it names (every
+/// cost, or 470 `only` one), whoever set it, and holds it ended against a one-resource line
+/// ([`ended_at`]). Whether any was set.
+pub fn stop(g: &mut GameState, p: &Project, only: Option<&str>) -> bool {
+    let done = completions(g, p);
+    let mut stopped = false;
+    for res in p.costs.keys().filter(|res| only.is_none_or(|x| x == *res)) {
+        stopped |= remove_rate(g, &p.id, res);
+        if ended_at(g, p, res).is_none() {
+            g.run.project_until.entry(p.id.clone()).or_default().insert(res.clone(), done);
+        }
+    }
+    stopped
+}
+
+/// (478) A `fund ... 0` line on a project not open now, which keeps the rates set while it was:
+/// they stop, on every cost or `only` one (whose end stays, as [`fund_one`]'s does). Whether any
+/// was set.
+pub fn stop_closed(g: &mut GameState, p: &Project, only: Option<&str>) -> bool {
+    let mut stopped = false;
+    for res in p.costs.keys().filter(|res| only.is_none_or(|x| x == *res)) {
+        stopped |= remove_rate(g, &p.id, res);
+        if only.is_none() {
+            clear_until(g, &p.id, res);
+        }
+    }
+    stopped
+}
+
+/// No rate on `res`. Whether one was set.
+fn remove_rate(g: &mut GameState, id: &str, res: &str) -> bool {
+    let Some(m) = g.run.project_rates.get_mut(id) else { return false };
+    let had = m.remove(res).is_some();
+    if m.is_empty() {
+        g.run.project_rates.remove(id);
+    }
+    had
+}
+
+/// Ends the rates a `fund ... up to N` line set on project `id` whose N is at most `n`; their
+/// entries in `project_until` stay (470, [`ended_at`]).
+pub(super) fn end_until(g: &mut GameState, id: &str, n: u32) {
+    let Some(until) = g.run.project_until.get(id).cloned() else { return };
+    for (res, _) in until.iter().filter(|(_, end)| **end <= n) {
+        remove_rate(g, id, res);
+    }
+}
+
+/// Sets how much of `resource` a project takes per day (0 stops it). The rate has no end: a
+/// `fund ... up to N` line's on it goes (466).
+pub fn set_rate(r: &Rules, g: &mut GameState, id: &str, resource: &str, rate: Fx) -> Result<(), String> {
+    let p = content().project(id).ok_or_else(|| format!("project: unknown project {id:?}"))?;
+    if !unlocked(r, g, p) {
+        return Err(format!("project {}: not available", p.name));
+    }
+    if !p.costs.contains_key(resource) {
+        let shown = content().resource(resource).map_or(resource, |x| x.name.as_str());
+        return Err(format!("project {}: takes no {shown}", p.name));
+    }
+    let max = max_rate(r, g, p, resource);
+    if rate.is_negative() || rate > max {
+        return Err(format!("project {}: rate must be 0..={max}", p.name));
+    }
+    let rates = g.run.project_rates.entry(p.id.clone()).or_default();
+    if rate == Fx::ZERO {
+        rates.remove(resource);
+    } else {
+        rates.insert(resource.to_string(), rate);
+    }
+    if rates.is_empty() {
+        g.run.project_rates.remove(&p.id);
+    }
+    clear_until(g, &p.id, resource);
+    Ok(())
+}
+
+/// Sets "Send excess production to projects" (299; on by default, a career setting).
+pub fn set_excess(g: &mut GameState, on: bool) {
+    g.career.excess_off = !on;
+    if !on {
+        g.run.project_excess.clear();
+    }
+}

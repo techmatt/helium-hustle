@@ -186,7 +186,7 @@
         "why": "a definition, not a tunable: a Pick one socket has two parts or more"
       },
       {
-        "file": "crates/hh-core/src/modules/projects.rs",
+        "file": "crates/hh-core/src/modules/projects/funding.rs",
         "literal": "2000",
         "why": "display only (516): a short take under 0.05% of its rate, which its hover rounds to 0%, counts as none in the card's estimate"
       },

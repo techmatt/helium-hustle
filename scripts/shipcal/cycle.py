@@ -30,9 +30,9 @@ ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 sys.path.insert(0, HERE)
 from bar238 import OUT, bar, sh  # noqa: E402
 from battlecfg import write  # noqa: E402
+from calib import EXE  # noqa: E402
 import mixes  # noqa: E402
 
-EXE = os.path.abspath(os.environ.get('HH_SIM') or os.path.join(ROOT, 'target', 'release', 'hh-sim.exe'))
 TABLES = os.path.join(ROOT, 'experiments', 'results', '342_counter_refit_for_swarm_headroom', 'tables.json')
 THREADS = os.environ.get('THREADS', '3')
 PINNED = (2800, 342)  # mixes.py N SEED of the default start set (342's)

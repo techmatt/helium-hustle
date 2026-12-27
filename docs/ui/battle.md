@@ -4,8 +4,7 @@ Act 2's space battle. The model is in `hh-core` (`battle/`, config
 [configs/battle.json](../../configs/battle.json)); the view (`web/src/ui/ArrivalBattle.tsx` drawn by
 `flock/`, its readouts `BattleView.tsx`, names `battleData.ts`) runs it through wasm; `hh-sim battle arrival`
 fights the arrival natively. The rules play it at Act 2's arrival, one wave a battle, and the view
-replays each wave's record (*Integration*, below; [rules/arrival.md](../rules/arrival.md)). The
-Space battle mock (208, from the Cheats menu) is deleted (Matt, 372: wired into nothing).
+replays each wave's record (*Integration*, below; [rules/arrival.md](../rules/arrival.md)). 
 A game's arrival plays in the Space tab's takeover (not a modal); to reach one: with
 Cheats on, the Saves tab's *New game from… Act 2 start*, then in the Developer section (`?dev`)
 the debug timeline's +40 warships and To the arrival, and play on. Rulings: [rulings/ui-views.md](../rulings/ui-views.md),
@@ -127,7 +126,7 @@ the **Surveyor** (hull 800, speed 180, bigger, orange, a second ring). Waves 1 a
   the drawn ships' mean cost. Combat strength multiplies hull and ability strength.
 
 One draw builds the game's fleet and `build_fleet`'s (236); `build_fleet` runs for
-`hh-sim battle`'s fleets and hh-core's tests (the page no longer calls it: the mock that did is gone).
+`hh-sim battle`'s fleets and hh-core's tests.
 
 Bars (`the_bars_hold`, the three waves straight through with no repair): 1 of the start's ships falls in wave 1; 18 drawn from every type beat
 the mothership on most seeds. The arrival's read (repair, production between waves):

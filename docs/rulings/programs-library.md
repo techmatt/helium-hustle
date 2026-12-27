@@ -1,7 +1,7 @@
 # Rulings: the program library
 
 Split from [programs.md](programs.md) in 397: saved programs (loadouts), saving and what
-carries across runs. The Talents library's own rulings: [cortex.md](cortex.md); the Library
+carries across runs. The Talents library's own rulings: [cortex-setups.md](cortex-setups.md); the Library
 panel and its rows: [programs-panels.md](programs-panels.md).
 
 - **Program loadouts (2026-11-20).** Each program has save / load buttons (Matt, Dec 12; 344:
@@ -13,7 +13,7 @@ panel and its rows: [programs-panels.md](programs-panels.md).
   talent setups) save without limit, the list scrolling. *Defaults (035):* a display-name
   length (`loadout_name_max`), loading leaves processors as assigned; the buttons are open from run 1.
 - **Saving under a held name overwrites (Matt, Dec 17; 389).** In the program library and
-  the Talents library ([cortex.md](cortex.md)) alike, saving under a name already in that
+  the Talents library ([cortex-setups.md](cortex-setups.md)) alike, saving under a name already in that
   library replaces that entry in place (its position kept), no duplicate, no confirm dialog.
   Duplicate names already held stay until deleted; a save under that name replaces the first
   one listed.

@@ -1,0 +1,57 @@
+# Rulings: the Cortex's setups, switching and drafts
+
+Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean).
+Split from [cortex.md](cortex.md) (517): the Talents library, loading a setup in order, when a
+removed or added talent takes effect, and changes made while paused. The rules as built:
+[rules/cortex.md](../rules/cortex.md).
+
+- **The Talents library (Matt, Dec 14; 360).** Talent setups have their own library, apart from programs, labeled "Talents" in
+  the Cortex: a "Save talents as [name] Save" box on top, then a row per saved setup with its
+  talent count, Load, Overwrite (395: beside Load) and a "…" menu (Rename, Delete), the Programs view's Library
+  pattern. Loading is a free respec into the setup; loading a program never touches talents.
+  No cap (the list scrolls). A program's `load talents "<name>"` line does what Load does
+  ([programs-meta.md](programs-meta.md), *Metaprogramming lines*). Setups saved in program slots before
+  carry over as setups named after the slot (trivial support). *(defaults, 360)* The panel
+  sits in the Cortex's left column above the Grand Theorems; the library is kept through
+  falls and, like the program library, it is the player's, not a save's (396: [ui-options.md](ui-options.md)); a setup's
+  name follows a saved program's rules. Saving under a name already held replaces that
+  setup in place, and a save shows no notice, its row flashing instead (Matt, Dec 17; 389,
+  392: [programs-library.md](programs-library.md), *Saving under a held name overwrites*, *Saves are quiet*).
+- **Ordered setups and loading (Matt, Dec 7; 290).** A setup
+  keeps the order its talents were taken in. A setup bigger than the points held loads: it
+  takes what it can in its saved order, and as points are earned takes the next talent by
+  itself. *(defaults, 290)* A hand take after a load appends to the list, a hand removal drops
+  its entry, and a respec empties the list and ends auto-spending; saving while a list is
+  loaded saves the whole list; the list ends with the timeline.
+- **Order, and a setup that costs more than the player has (Matt, Dec 20; 432).** A setup
+  has an order: the order its talents were placed. Loading one that costs more than the
+  player has (the Load button outside planner mode, the `load talents` line) fills in order
+  and stops when the points run out; it is not refused. So one saved plan serves at any
+  point total. *(found, 432)* Setups stored an order and loaded this way since 290; one
+  without an order takes tree order, no conversion. *(default, 432)* The Dec 7 ruling stands
+  beside it: the load stops for now, and each point earned later takes the next talent; a
+  Theorem, costing no point, is still learned as soon as its Axioms are free.
+- **Planner mode (Matt, Dec 20; 432; Dec 21; 434).** A scratch plan on the tree, saved as a
+  setup; it switches itself off: [cortex-view.md](cortex-view.md), *Planner mode*.
+- **Switching (Matt, 2026-12-03; 224).** A newly spent point works at once; removing a
+  talent marks it pending: it stays active until the next retirement and its point returns
+  only then. The player can queue a whole new build any time in a run (removals plus
+  additions funded by the points they will free); it applies at the retirement, no pausing.
+  Re-adding a pending talent cancels its removal (no new payout). A fall wipes the setup as
+  before. Start-of-run talents pay when bought, at most once a run. The view shows pending
+  removals and additions. *(defaults, 224)* A split's switch and a respec wait for the
+  retirement too (a loaded setup since 290 takes what it can at once: *Ordered setups*); a Theorem is learned at once when the working setup has its
+  Axioms (one learned while paused comes back by a right-click, as a drafted talent does: Matt, Dec 23; 461); the start-of-run talent is Head start. Its grant is granted as starting
+  credits are, not counted as credits earned (Matt, Dec 3; 234).
+- **Changes while paused are a draft (Matt, Dec 15; 376).** Goal: try out and undo Cortex
+  choices freely while paused; nothing locks in until play resumes. While paused, spending,
+  removing and re-spending points is free and counts for nothing yet: no grants (Head
+  start's goods unpaid) and nothing used up (its once-a-run limit unspent). Resuming commits
+  the draft: its points take effect, Head start pays then and its limit counts from then.
+  Undoing a pick made in the same pause refunds its point at once; removing a talent
+  committed before the pause follows *Switching* (active until the retirement, point back
+  then). Unpaused play is unchanged. The view marks the uncommitted draft changes.
+  *(defaults, 376)* The client opens the draft (`cortex_draft`) on a Cortex edit while the
+  player has paused (speed 0, no modal holding the clock), and the next day played commits
+  it, however it is played (Resume, a step, a jump); a retirement while paused takes the
+  draft's build with the rest. The view's rates count nothing of a draft.

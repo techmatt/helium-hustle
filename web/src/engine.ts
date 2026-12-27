@@ -160,8 +160,6 @@ export interface BuildingView {
   affordable: boolean;
   /** It owns as many as its limit allows. */
   at_limit: boolean;
-  /** Each copy's price step now, after research's and the talents' growth cuts. */
-  cost_step: Fx;
   /** It can be switched off (it has upkeep): the card shows its run-fewer/run-more buttons. */
   pausable: boolean;
   /** How many can be sold now (owned above its floor, content `min_count`). */
@@ -575,8 +573,6 @@ export interface ProgramStatus {
   steps: number;
   full: number;
   tip: string;
-  /** (311) The `while` line whose body went round again that day (the hover names it), if one did. */
-  looping: number | null;
 }
 
 /** A repeated line's pass by day: days done, failed, and bit k set when day k (of the first 8) failed. */
@@ -1179,7 +1175,6 @@ export interface LastRun {
   /** (363) Warnings its forced retirement left unseen (Running on Fumes on its last day). */
   unseen?: string[];
   stats: RunStats;
-  ideology_ranks: Record<string, number>;
 }
 
 export interface Activity {
@@ -1411,9 +1406,6 @@ export interface EarthTechUpgradeView {
   capstone: boolean;
   /** Its add-on's text (268: a second, smaller effect held with the row), or null. */
   addon: string | null;
-  /** The Cortex branch whose Axiom it gives while held, by name (268: an Axiom node; 270:
-   * typed by branch), or null. */
-  axiom: string | null;
   /** Its name shows (270): reached, seen before, its open track's next row, or a row shown
    * from the start. Otherwise "??". */
   known: boolean;
@@ -1819,8 +1811,6 @@ export interface View {
   land_price: Fx;
   /** (489) `land_price`'s math, as a building's `cost_math`. */
   land_math: LineMath;
-  /** Each later land purchase's price step (`land_cost_scaling` at its talents' cut; 281). */
-  land_step: Fx;
   land_per_purchase: Fx;
   can_buy_land: boolean;
   /** (388) Land owned in all, free plus built on (`buy land up to N`'s count). */
@@ -1831,22 +1821,20 @@ export interface View {
   program_logic: boolean;
   /** `if` may be queued (Conditional Logic is researched). */
   if_open: boolean;
-  /** Most lines in one program (`max_entries`). */
-  max_program_lines: number;
   /** (328) The program variables, by name, and whether they are open (the panel shows). */
   variables: VariableView[];
   /** (487) The types a new variable may have; empty until variables are open. */
   variable_types: VariableTypeView[];
-  variables_open: boolean;
+  /** Metaprogramming is open: variables and the startup program (293, 328). */
+  meta_open: boolean;
   variable_max: number;
   variable_name_max: number;
   /** The loadout library (career): saved programs, in slot order. */
   library: Loadout[];
   /** (360) The Talents library as saved (kept in browser storage too, as the library). */
   talents: { name: string; setup: unknown }[];
-  /** The startup program's library slot (293), and whether Metaprogramming lets one be marked. */
+  /** The startup program's library slot (293). */
   startup: number | null;
-  startup_open: boolean;
   /** (458) The career holds a research bought once for good (the Programs three, Accelerated Scheduling). */
   kept_research: boolean;
   /** The longest name a saved program or talent setup takes (360: no cap on either library). */

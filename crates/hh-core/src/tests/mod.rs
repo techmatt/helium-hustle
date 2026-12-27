@@ -1,13 +1,14 @@
 //! hh-core's tests. `golden_game` pins one fixed game (docs/rules-changes.md).
 //! One file per topic, each with a `//!` line saying what it covers. Tests that name
 //! content ids (quests, flags, research) and so move with a content change live
-//! mostly in `story.rs`, `arrival.rs`, `timeline.rs` and `ships.rs` (quests), `view.rs`
-//! and `programming.rs`; `git grep` the id across `src/tests/` before renaming one.
+//! mostly in `story.rs`, `lasting_quests.rs`, `timeline.rs`, `arrival.rs` and `ships.rs` (quests),
+//! `view.rs` and `programming.rs`; `git grep` the id across `src/tests/` before renaming one.
 //!
 //! Shared helpers, before writing a local one:
 //! - here: `baseline`, `baseline_with` (a param changed), `rules`, `revealed` (timeline 1
 //!   running), `later` (timeline 2), `with_tech` (Earth Tech upgrades reached), `th` (an
-//!   upgrade's row threshold), `reach_arrival`, `fall`, `set_rank`, `complete_chain_before`,
+//!   upgrade's row threshold), `reach_arrival`, `fall`, `ended` (an ended timeline's
+//!   record), `set_rank`, `complete_chain_before`,
 //!   `logic_open`, `all_lines_open`, `open_if`, `open_meta`, `f`, `set`, `outcomes`, `golden_session`, `script_game` and
 //!   `script_state` (one scripted game's states every 25 ticks, played once);
 //! - `support.rs`: `own` (paid copies), `program`, `put` (its result), `put_ok`,
@@ -15,7 +16,9 @@
 //!   colons), `play_ready`, `at` and
 //!   `at_step` (where program 0 stands), the lines `build`, `when` (an `if`), `until`, `act` and
 //!   `act_this` (naming `this`), `buy`, `cheat`, `retire`, `nearly_paid` (a project one step
-//!   from done), `Rand` (the fuzz tests' generator).
+//!   from done), `var` (a program variable), `red` (why a line is), `hold` (a talent), `near`
+//!   (within a tolerance), `everything_open` (the `everything` scenario, every line open),
+//!   `Rand` (the fuzz tests' generator).
 
 mod achievements;
 mod arrival;
@@ -161,6 +164,15 @@ pub(crate) fn complete_chain_before(g: &mut crate::GameState, id: &str) {
     for e in chain.take_while(|e| e.id != id) {
         g.career.completed_quests.insert(e.id.clone());
     }
+}
+
+/// Puts an ended timeline in the history (a fall, no wave fought), `edit` setting what its
+/// record holds.
+pub(crate) fn ended(g: &mut crate::GameState, edit: impl FnOnce(&mut crate::state::TimelineEnd)) {
+    let mut end = crate::state::TimelineEnd { number: 1, outcome: "fell".into(), ..Default::default() };
+    edit(&mut end);
+    std::sync::Arc::make_mut(&mut g.saga.history).push(end);
+    g.saga.ended += 1;
 }
 
 /// Ends the timeline the way play does: jumps its countdown to the day before the swarm,

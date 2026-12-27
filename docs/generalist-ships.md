@@ -2,7 +2,8 @@
 
 How the generalist ([generalist.md](generalist.md), *Projects*) funds its axis's rank-5
 project and its own ships and keeps its pads fueled late in a run. Numbers are strategy, not
-rules (docs/rulings/sim.md); each knob in one line: [rulings/sim-knobs.md](rulings/sim-knobs.md).
+rules (docs/rulings/sim.md); each knob in one line:
+[rulings/sim-knobs-act2.md](rulings/sim-knobs-act2.md) (its pads and ships) and [rulings/sim-knobs.md](rulings/sim-knobs.md) (the rest).
 
 - **Its axis's rank-5 project** (291: the Power Export Treaty, the AI Consciousness Act, the
   Universal Research Archive), in Act 2 once open and while the table's project is not, is
@@ -22,7 +23,7 @@ rules (docs/rulings/sim.md); each knob in one line: [rulings/sim-knobs.md](rulin
   takes at most its funding cap a day ([generalist-growth.md](generalist-growth.md)). The rules below
   choose those next classes, and are the whole rule for medium and casual.
 - **Ships** (299): once the Ships group is open and the table's project is not, an open
-  repeatable class is funded (319, `view::ship_project`: of the classes within `ship_band`
+  repeatable class is funded (319, `ships::ship_project`: of the classes within `ship_band`
   of the best strength per whole price at buy prices, the one completed least, so the fleet
   mixes) the same way as the rank-5 project, from what the objective's project doesn't still
   need, its credits at no less than `ship_share` of the credits earned a day, every completion again

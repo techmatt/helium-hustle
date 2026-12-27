@@ -156,10 +156,8 @@ Excavator, Smelter, Launch Pad and Storage Depot require research Basic Blueprin
 and the Battery, Refinery, Fabricator and Research Lab Advanced Blueprints ([research.md](research.md);
 quest 1.3 First Shipment needs the first, and its completion shows the second). The Recreation
 Dome requires research Recreation Dome Blueprints, shown from the first retirement
-([research.md](research.md)). The Excavator makes 2 regolith a day
-(`excavator_output_mult`, 1.5 with research Regolith Processing). The Refinery's upkeep is
-5 regolith and 2 energy a day. A Solar Panel makes 6 energy a day; a Data Center's upkeep is
-4 energy a day. A Launch Pad costs 150 credits and 20 titanium.
+([research.md](research.md)). Costs, land, output and upkeep:
+[costs.md](costs.md).
 
 Six resource ids are fixed in code (`economy.rs` constants), named by content rows:
 `energy` (its cap skips `storage_cap_mult`; its output counts toward peak power),

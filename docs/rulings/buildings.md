@@ -52,7 +52,7 @@ boredom's Recreation Dome [boredom.md](boredom.md). The rules: [../rules/buildin
   for that cap; it costs 3,000 credits and 150 titanium, ×1.7 a copy (Matt, Dec 26; 513),
   takes no land (it's underground) and has no upkeep (so no switching off). Why: Storage Depots
   cost regolith against a regolith cap they raise, so with no talents they stop at 8; the Vault
-  lifts that ceiling with credits. *Defaults (269):* the node is "Lava-Tube Vaults"; the Vault's
+  lifts that ceiling with credits. *Defaults (269):* the Vault's
   share scales with `storage_cap_mult` as a Depot's does; the growth cut reaches it.
 - **The Fuel Cell Array and Rich Fuel Mix (Matt, Dec 16; 386, from 385's viability read).** The
   Fuel Cell Array costs 100 credits and 10 circuits, its price step ×1.3. Rich Fuel Mix, a new

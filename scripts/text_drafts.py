@@ -50,11 +50,11 @@ from difflib import SequenceMatcher
 from pathlib import Path
 
 import engine_text
-import prose
 import text_sheet
 from text_check import sentences
+from text_forms import COMPACT_HEAD, PANEL, PARAGRAPH, parse
+from text_strings import read_all, rows_of
 
-ENGINE = re.compile(r'\[engine ([\w.]+)\]')
 HOLE = re.compile(r'\{\w*[^{}]*\}')
 
 
@@ -64,22 +64,17 @@ class Bad(Exception):
 
 def split_text(text):
     """A text in the edits' form: one line."""
-    return text.replace('\n\n--\n\n', prose.PANEL).replace('\n\n', prose.PARAGRAPH)
-
-
-def whole_text(line):
-    """And back."""
-    return '\n\n'.join(p.strip() for p in line.split('¶')).strip()
+    return text.replace('\n\n--\n\n', PANEL).replace('\n\n', PARAGRAPH)
 
 
 def read_batches(paths):
     """{id: text} of what was read, in order; a string that reads otherwise in content now fails."""
-    now = {k: v for k, v, _ in prose.rows_of(prose.read_all())}
+    now = {k: v for k, v, _ in rows_of(read_all())}
     now.update(engine_text.read(engine_text.render(engine_text.templates())))
     out = {}
     for p in paths:
         md = Path(p).read_text(encoding='utf-8')
-        got = engine_text.read(md) or {k: t for k, (_, t) in prose.parse(md).items()}
+        got = engine_text.read(md) or {k: t for k, (_, t) in parse(md).items()}
         if not got:
             raise Bad(f'{p}: no strings read')
         for k, t in got.items():
@@ -99,7 +94,7 @@ def parse_edits(path):
         if not line:
             continue
         mark, rest = line[0], line[1:].strip()
-        head, engine = prose.COMPACT_HEAD.fullmatch(line), ENGINE.fullmatch(line)
+        head, engine = COMPACT_HEAD.fullmatch(line), engine_text.HEAD.fullmatch(line)
         if head:
             stem, field = head.groups()
         elif engine:
@@ -177,7 +172,7 @@ def tidy(line):
             out.append(p)
     if out and out[-1] == '--':
         out.pop()
-    return prose.PARAGRAPH.join(out)
+    return PARAGRAPH.join(out)
 
 
 def edited(e, texts):

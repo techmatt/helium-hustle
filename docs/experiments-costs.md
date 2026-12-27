@@ -40,7 +40,7 @@ the Telescope; `--follow --last-run N` still plays to run N's end, runs 2 on bei
 ([planner.md](planner.md), *The reference opening*). A funding wall: `trace --agents <spec> --at
 T` at a tick late in the Act 1 run (`progress:`).
 Between two ticks: `trace --at T` twice (`run produced:`); `--at` also prints research,
-each axis's score, rank and modifier, and boredom by source.
+each axis's score, rank and boredom tool factor, and boredom by source.
 
 **Tuning a committed player (`hh-sim axes`):** a career of a few runs is about a second or
 less (release, one thread; no rollouts; what a search of the expert's strategies costs:

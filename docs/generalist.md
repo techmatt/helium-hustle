@@ -4,7 +4,8 @@ The default sim player ([rulings/sim-players.md](rulings/sim-players.md)); the o
 [agents.md](agents.md). Casual and medium are it knowing less (433: the tiers,
 [rulings/sim-players.md](rulings/sim-players.md)), strong is skilled, and the live autoplayer
 plays it (strong by default) in wasm (`live::spec`). It looks every 15 days (casual: 45). **Every knob named
-here is defined in one line in [rulings/sim-knobs.md](rulings/sim-knobs.md)**; this page is
+here is defined in one line in [rulings/sim-knobs.md](rulings/sim-knobs.md) or
+[rulings/sim-knobs-act2.md](rulings/sim-knobs-act2.md)**; this page is
 how the player behaves. Its programs and prices:
 [generalist-programs.md](generalist-programs.md); its ships and pad fuel: [generalist-ships.md](generalist-ships.md);
 how it grows an Act 2 run, which comes ahead of all of *Builds* below but the quest's building
@@ -67,7 +68,7 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
   The funnel sends all science income to Earth while no research waits (the labs reach it in `RESEARCH_REACH_DAYS`, the program would buy its science, or it
   is the objective's; and it fits the science cap; from timeline 2 only the research
   worth buying counts past run day `funnel_day`) and no project objective owes science; then credits past twice the
-  target's and a reserve buy science, which goes to Earth too. (`telescope=6`, off: the
+  target's and a reserve buy science, which goes to Earth too. (`telescope=1`, off: the
   Telescope's rebuild weighed as a ship.)
 - **Plays the speculators' counters** (Act 2, Promote lines in Act 1 too once Trade
   Promotion is had; `engines`, `promote`; not casual): once a wave has landed this run and a good ships,

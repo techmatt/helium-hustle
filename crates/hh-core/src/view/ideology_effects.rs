@@ -1,6 +1,9 @@
 //! The Ideologies panel's effect list (242): every effect in force that comes from an
 //! ideology rank, each with the numbers its formula is shown from. The rules stay in
-//! their modules; this reads them (docs/rules/ideology.md).
+//! their modules; this reads them (docs/rules/ideology.md). Left out: the Cortex talents that grow
+//! with a rank, told on their own nodes. `tests/boredom.rs`
+//! (`every_rule_reading_an_ideology_rank_is_accounted_for_in_details`) lists every rules file that
+//! reads a rank and where its effect shows.
 
 use serde::Serialize;
 

@@ -4,7 +4,7 @@
 
 use std::collections::BTreeMap;
 
-use super::support::{own, program};
+use super::support::{hold, own, program};
 use super::{f, fall, revealed, rules, set, set_rank};
 use crate::content::content;
 use crate::modules::{career, demand, economy, ideology, income, projects, shipments};
@@ -13,7 +13,7 @@ use crate::view::{LineMath, StartRow};
 use crate::{Action, Fx, GameState, Rules};
 
 /// `a` and `b` agree but for the roundings of a few multiplications.
-fn near(a: Fx, b: Fx) -> bool {
+fn nearly(a: Fx, b: Fx) -> bool {
     let (a, b) = (a.to_f64(), b.to_f64());
     (a - b).abs() <= 1e-4 * b.abs().max(1.0)
 }
@@ -77,13 +77,13 @@ fn the_pads_table_multiplies_to_a_launchs_pay() {
         let good = g.run.pads[i].good.clone().unwrap();
         let v = r.view(&g).markets.into_iter().find(|m| m.good == good).unwrap();
         let p = v.pay.into_inner();
-        assert!(near(p.base * p.demand.unwrap() * p.kept * p.bonus, p.unit), "{good}: {p:?}");
-        assert!(near(p.bonuses.iter().fold(Fx::ONE, |x, b| x * b.value), p.bonus), "{good}: {p:?}");
+        assert!(nearly(p.base * p.demand.unwrap() * p.kept * p.bonus, p.unit), "{good}: {p:?}");
+        assert!(nearly(p.bonuses.iter().fold(Fx::ONE, |x, b| x * b.value), p.bonus), "{good}: {p:?}");
         let accord = p.bonuses.iter().any(|b| b.label == "Fusion Accord");
         assert_eq!(accord, good == "he3", "a project's bonus on one good");
         let had = g.amount("credits");
         shipments::launch(&r, &mut g, i);
-        assert!(near(g.amount("credits") - had, p.unit * r.p.shipments.pad_cargo_capacity), "{good}");
+        assert!(nearly(g.amount("credits") - had, p.unit * r.p.shipments.pad_cargo_capacity), "{good}");
     }
     // The exact demand waits for Market Awareness.
     g.run.research.remove("market_awareness");
@@ -102,7 +102,7 @@ fn a_command_card_shows_the_credits_its_next_run_pays() {
     let c = v.commands.iter().find(|c| c.id == "cloud_compute").unwrap();
     let pays = c.pays.clone().into_inner().expect("it makes credits");
     assert!(pays.value > c.produces["credits"], "the record is in: {pays:?}");
-    assert!(near(worked(&pays), pays.value), "{pays:?}");
+    assert!(nearly(worked(&pays), pays.value), "{pays:?}");
     r.advance(&mut g, 1);
     let paid: Fx = g.run.today.flows["credits"]
         .iter()
@@ -121,8 +121,8 @@ fn the_proving_grounds_show_the_credits_they_pay() {
     let v = r.view(&g);
     let b = v.building("proving_grounds").unwrap();
     let line = b.lines.iter().find(|l| l.kind == "produces" && l.resource == "credits").expect("credits a day");
-    assert!(near(worked(&line.math), line.math.value), "{:?}", line.math);
-    assert!(near(line.math.value, f("0.5") * income::credit_factor(&r, &g)), "{:?}", line.math);
+    assert!(nearly(worked(&line.math), line.math.value), "{:?}", line.math);
+    assert!(nearly(line.math.value, f("0.5") * income::credit_factor(&r, &g)), "{:?}", line.math);
 }
 
 /// The Treaty's energy is sold, not lost, and its income is in the credits rate; its card shows
@@ -148,7 +148,7 @@ fn the_treatys_sale_counts_in_the_rates() {
     let energy = of("energy");
     assert!(energy.sold > Fx::ZERO && energy.overflow == Fx::ZERO, "{energy:?}");
     assert_eq!(energy.sold, energy.per_day, "all it made past its cap is sold");
-    assert!(near(of("credits").per_day, energy.sold * f("0.25") * income::credit_factor(&r, &g)));
+    assert!(nearly(of("credits").per_day, energy.sold * f("0.25") * income::credit_factor(&r, &g)));
     let card = v.projects.iter().find(|p| p.id == "power_exchange").unwrap();
     let item = card.effects.iter().flat_map(|x| &x.items).find(|i| i.math.is_some()).expect("the price's math");
     let math = item.math.as_ref().unwrap();
@@ -188,7 +188,7 @@ fn fund_and_promote_cards_show_what_they_do_now() {
     assert!(math.is_none(), "its math waits for Market Awareness");
     g.run.research.insert("market_awareness".into());
     let math = card(&g, "promote_he3").1.unwrap();
-    assert!(near(worked(&math), math.value), "{math:?}");
+    assert!(nearly(worked(&math), math.value), "{math:?}");
     let before = g.run.markets["he3"].demand;
     demand::promote(&r, &mut g, "he3");
     let gain = (g.run.markets["he3"].demand - before).mul_int(100);
@@ -211,11 +211,11 @@ fn the_land_price_shows_its_math() {
     let rush = crate::state::AtlasEffect { peak: f("0.4"), full: f("0.4"), left: 50, days: 100 };
     g.career.atlas.effects.insert("land_rush".into(), rush);
     let v = r.view(&g);
-    assert!(near(worked(&v.land_math), v.land_price), "{:?}", *v.land_math);
+    assert!(nearly(worked(&v.land_math), v.land_price), "{:?}", *v.land_math);
     assert_eq!(v.land_math.factors.len(), 2, "{:?}", *v.land_math);
     super::set_rank(&r, &mut g, "humanist", 3);
     let v = r.view(&g);
-    assert!(near(worked(&v.land_math), v.land_price), "{:?}", *v.land_math);
+    assert!(nearly(worked(&v.land_math), v.land_price), "{:?}", *v.land_math);
     assert!(v.land_math.factors.iter().any(|x| x.label.contains("Humanist") && x.value == f("0.88")));
 }
 
@@ -282,7 +282,7 @@ fn the_next_start_is_what_a_retirement_gives() {
     g.career.flags.insert(flag);
     set_rank(&r, &mut g, "humanist", 6);
     set(&mut g, "insight", "340");
-    g.career.cortex.ranks.insert("logistics-head".into(), 1);
+    hold(&mut g, "logistics-head", None);
     let rows = starts_as_shown(&r, &g);
     assert_eq!(label(&rows, "land"), ["Every run", "Mining Charter"]);
     assert_eq!(label(&rows, "solar_panel"), ["Every run", "Foundation Grant"]);

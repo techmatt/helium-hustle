@@ -54,7 +54,7 @@
   --axis-nationalist: #b4352c;
   --axis-humanist: #1f7a42;
   --axis-rationalist: #1f5fa8;
-  /* Adversary text, one hue each (159's palette; chips: ADVERSARY_COLORS in icons.tsx). */
+  /* Adversary text, one hue each (159's palette). */
   --adv-speculators: #8a6200;
   --adv-atlas: #7b2d9e;
   /* ATLAS's timeline (477), told apart by the color-blind too: Land rush, Grid disruption, Lunar

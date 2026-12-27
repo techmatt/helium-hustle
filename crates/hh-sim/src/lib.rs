@@ -68,7 +68,7 @@ pub const USAGE: &str = "usage:
   hh-sim show [--config F]
   hh-sim scenarios                                 the embedded scenarios (docs/scenarios.md): name and description
   hh-sim gates                                     what each quest opens (unlocks, requires, research shown, projects)
-  hh-sim effect-lines                              each card's description and the effect lines the engine prints on it
+  hh-sim effect-lines [--config F]                 each card's description and the effect lines the engine prints on it
   hh-sim view-texts                                the texts the view showed over three skilled careers, a line each: `python scripts/engine_text.py` finds its examples there
   hh-sim effect-rows [--config F]                  every effect as a row of JSON (source, shown text, what it changes, before and after): `python scripts/effect_audit.py` reads it (docs/effect-audit.md)
   hh-sim golden
@@ -106,7 +106,7 @@ pub const USAGE: &str = "usage:
   hh-sim checkpoints make [--seed S | --find FIRST..LAST [--all] [--threads T]] [--dir D] [--root R]
   hh-sim checkpoints stale
                                                    debug checkpoints (docs/checkpoints.md): the skilled player's career, with grow=0, on one seed, a save as each Act 1 quest starts
-                                                   and each named one (act2_start, mid_act2, telescope_run), written to D (default web/public/checkpoints under R, default .); --find: the first seed whose arc completes with every named one due, a line a seed on stderr (--all: every seed of the range on T threads, the lines on stdout too)
+                                                   and each named one (act2_start, mid_act2, telescope_run), written to D (default web/public/checkpoints under R, default .); --find: the first seed whose arc completes with every named one due and whose expert, played on from quest 1.7, does an Act 2 quest, a line a seed on stderr (--all: every seed of the range on T threads, the lines on stdout too)
   hh-sim checkpoints vs ID [LOG.jsonl] [--days N] [--every D] [--project P] [--dir D] [--agent SPEC] [--dump FILE]
                                                    the skilled player from checkpoint ID, beside a play log started from it: what each paid of the project's costs, and credits earned, by day
   hh-sim strategy search START [--seeds N] [--first-seed S] [--runs N] [--axis K] [--threads T] [--write] [--file F] [--key K] [--other F] [--shortlist N] [--run-only] [--warm] [--extend] [--try RUN=JSON] [--content DIR]

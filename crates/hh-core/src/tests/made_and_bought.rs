@@ -2,18 +2,12 @@
 //! buys; Theorize's science and relief each take the Rationalist rank's own line (515); the cards
 //! show it.
 
+use super::support::{hold, near};
 use super::{f, rules, set, set_rank};
 use crate::content::content;
 use crate::modules::{cortex, economy, programs, projects};
 use crate::view::LineMath;
 use crate::{Fx, GameState, Rules};
-
-fn hold(g: &mut GameState, node: &str, part: Option<u32>) {
-    g.career.cortex.ranks.insert(node.into(), 1);
-    if let Some(k) = part {
-        g.career.cortex.picks.insert(node.into(), k);
-    }
-}
 
 /// What one run of `id` makes of `res` now.
 fn makes(r: &Rules, g: &GameState, id: &str, res: &str) -> Fx {
@@ -23,7 +17,7 @@ fn makes(r: &Rules, g: &GameState, id: &str, res: &str) -> Fx {
 /// A shown math multiplied out, within a few rounding steps of its value.
 fn adds_up(m: &LineMath) -> bool {
     let x = m.factors.iter().fold(m.base, |x, a| if a.add { x + a.value } else { x * a.value });
-    (x - m.value).max(m.value - x) <= Fx::EPSILON.mul_int(10)
+    near(x, m.value, Fx::EPSILON.mul_int(10))
 }
 
 /// 0.5 science and 0.2 boredom at rank 0; the science × the Rationalist output line, the relief ×
@@ -37,14 +31,14 @@ fn theorizes_science_and_relief_follow_the_rationalist_rank() {
     for (rank, science, relief) in [(0, "0.5", "0.2"), (5, "0.575", "0.3"), (8, "0.62", "0.36"), (-2, "0.485", "0.18")]
     {
         set_rank(&r, &mut g, "rationalist", rank);
-        let near = |x: Fx, want: &str| (x - f(want)).max(f(want) - x) <= Fx::EPSILON.mul_int(5);
+        let is = |x: Fx, want: &str| near(x, f(want), Fx::EPSILON.mul_int(5));
         let theorize = content().command("theorize").unwrap();
         let (made, eased) = (makes(&r, &g, "theorize", "science"), -programs::flat_boredom(&r, &g, theorize));
-        assert!(near(made, science) && near(eased, relief), "rank {rank}: {made}, {eased}");
+        assert!(is(made, science) && is(eased, relief), "rank {rank}: {made}, {eased}");
         let mut with = g.clone();
         hold(&mut with, "logic-science", Some(0));
         let more = makes(&r, &with, "theorize", "science");
-        assert!((more - made * f("1.2")).max(made * f("1.2") - more) <= Fx::EPSILON, "rank {rank}: 20% more, {more}");
+        assert!(near(more, made * f("1.2"), Fx::EPSILON), "rank {rank}: 20% more, {more}");
         // The Serenity pick still doubles the relief alone.
         hold(&mut with, "serenity-calm", Some(1));
         assert_eq!(-programs::flat_boredom(&r, &with, theorize), eased.mul_int(2));

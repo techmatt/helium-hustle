@@ -80,7 +80,7 @@ export function App() {
   const [program, setProgram] = useState(0);
   const [takeoverId, setTakeoverRaw] = useState<string | null>(null);
   // 250: while an arrival wave is fought on the Space screen nothing switches away from it
-  // (Esc, ✕, a nav tile, the Editor link): closing would unmount the fight and restart it.
+  // (Esc, a nav tile, the Editor link): closing would unmount the fight and restart it.
   const spaceLocked = useRef(false);
   const setTakeoverId = useCallback((next: string | null | ((cur: string | null) => string | null)) => {
     setTakeoverRaw((cur) => (spaceLocked.current ? spaceTakeover.id : typeof next === 'function' ? next(cur) : next));

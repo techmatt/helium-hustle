@@ -12,6 +12,7 @@
 //                    and the Act 2 routes: clearModals, checkpoint (a quest id:
 //                    `qpower_boot_sequence`), namedCheckpoint (the id of an index.json row with `named: true`:
 //                    `act2_start`, `mid_act2`), toAct2, toAct2Plain (Cheats off), toFirstContact, toArrival
+//                    and the saved game's state changed: editSave (a function's source), setIdeology (ranks)
 //   shortCommand     the buy for a building's short resource (both first-shipment loops)
 //   HH_BROWSER       a browser off the usual paths
 // A program's rows are drawn twice, the game screen's right column behind the Programs view: select
@@ -227,6 +228,28 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
     await sleep(settle);
     await waitFor(READY, 'the page (settled)', readyMs);
   };
+  /** Changes the game in play and reloads the page to it, paused. `edit`: a function's source,
+   * given the parsed state (`(g) => { g.run.research.push('...') }`; research is a sorted list).
+   * The changed game no longer replays from its seed. */
+  const editSave = async (edit) => {
+    await speed(0);
+    await sleep(1500); // The save is written at most once a second.
+    // The storage event makes the page stand down as for another tab, so leaving it can't save over this.
+    await evaluate(`(() => {
+      const save = JSON.parse(localStorage.getItem('hh.save'));
+      const g = JSON.parse(save.state);
+      (${edit})(g);
+      save.state = JSON.stringify(g);
+      localStorage.setItem('hh.save', JSON.stringify(save));
+      window.dispatchEvent(new StorageEvent('storage', { key: 'hh.save' }));
+    })()`);
+    await load();
+    await clearModals();
+    await speed(0);
+  };
+  /** Sets ideology scores (`{ humanist: 510 }`; which score gives which rank: docs/tables/ideology.md). */
+  const setIdeology = (scores) =>
+    editSave(`(g) => { for (const [axis, x] of Object.entries(${q(scores)})) g.run.ideology[axis] = x.toFixed(6); }`);
   /** The Buildings panel's cards as the player reads them: owned, short of what, buyable. */
   const buildings = () =>
     evaluate(`(() => {
@@ -636,6 +659,8 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
     readStory,
     autoStory,
     buildings,
+    editSave,
+    setIdeology,
     // The day count itself (`data-day`; the bar shows the year alone).
     day: async () => Number(await evaluate(`document.getElementById('day').dataset.day`)),
     run: () => number('run'),

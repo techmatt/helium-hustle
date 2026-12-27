@@ -2,7 +2,8 @@
 
 The program lines the generalist ([generalist.md](generalist.md)) writes at a look, and what it
 prices goods, inputs and boredom at. Numbers are strategy, not rules (docs/rulings/sim.md); each
-knob in one line: [rulings/sim-knobs.md](rulings/sim-knobs.md).
+knob in one line: [rulings/sim-knobs.md](rulings/sim-knobs.md) (`launch_first`:
+[rulings/sim-knobs-act2.md](rulings/sim-knobs-act2.md)).
 
 - **Programs** (plain lines, no loadout; 433 read an `if` on the fuel buy, the
   target's `build` lines and tighter pad lines no better, so none is written): loads for the goods on hand (each good's room on its pads over a Load, as one Load fills one pad: 513) with a launch on

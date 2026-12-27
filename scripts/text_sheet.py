@@ -18,9 +18,9 @@ them and scripts/text_drafts.py refuses an edit to one.
 
 import json
 import re
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+from simbuild import ROOT
+
 SHEET = ROOT / 'docs' / 'text-rules.md'
 LEDGER = ROOT / 'scripts' / 'text_ledger.json'
 ENGINE_LEDGER = ROOT / 'scripts' / 'text_ledger_engine.json'
@@ -99,16 +99,22 @@ def main_quest(key):
 _MAIN = None
 
 
+def quest_acts(texts):
+    """{main quest's id: its act}: acts.json's act opening at or before it (None before the first)."""
+    opens = {a['opens_with']: a['act'] for a in json.loads(texts['acts'])}
+    acts, current = {}, None
+    for e in json.loads(texts['events']):
+        if e.get('category') == 'story':
+            current = opens.get(e['id'], current)
+            acts[e['id']] = current
+    return acts
+
+
 def later_acts(texts):
     """A predicate on (key, row): does the string belong to Act 3 or later? A quest by its act
     (acts.json: the act opening at or before it), a side quest by its beat, an act by its
     number. The scene into Act 3 is Act 2's ending (its slides; Matt, #18604)."""
-    opens = {a['opens_with']: a['act'] for a in json.loads(texts['acts'])}
-    act_of, current = {}, None
-    for e in json.loads(texts['events']):
-        if e.get('category') == 'story':
-            current = opens.get(e['id'], current)
-            act_of[e['id']] = current
+    act_of = quest_acts(texts)
 
     def later(key, row):
         stem = key.split(':', 1)[0]

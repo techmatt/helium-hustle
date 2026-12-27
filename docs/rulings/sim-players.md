@@ -1,8 +1,8 @@
 # Rulings: sim players
 
 Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean),
-split from [sim.md](sim.md) (188). What each knob named here is (`table_hold`, `ship_day`,
-`cap_at`, ...): [sim-knobs.md](sim-knobs.md).
+split from [sim.md](sim.md) (188). What each knob named here is (`table_hold`, `cap_at`, ...):
+[sim-knobs.md](sim-knobs.md); the ship knobs (`ship_day`, ...): [sim-knobs-act2.md](sim-knobs-act2.md).
 
 - **Two players (Matt, 2026-12-03; 221).** The **generalist** is the default everywhere a
   player is used: the skilled tier (casual and medium are the same player knowing less:
@@ -38,7 +38,7 @@ split from [sim.md](sim.md) (188). What each knob named here is (`table_hold`, `
   next step, or a project). Plain rules for research, retirement, ideology and programs.
   *(default, 299; the prompt asks for "a simple rule")* Ships: once the Ships group opens,
   of the open classes within 4/5 (`ship_band`) of the best battle strength per whole price, the one
-  completed least (319, `view::ship_project`), funded as the axis's rank-5 project is (credits at no less than
+  completed least (319, `ships::ship_project`), funded as the axis's rank-5 project is (credits at no less than
   `ship_share` of income), every completion again; excess funding left on. *(default, 378)*
   Only a class whose credits still owed the timeline's earning pace can pay by the arrival
   (`ship_reach`). *(default, 326)* Once the career has felled the mothership and until it

@@ -1,7 +1,7 @@
 //! `act` lines (`<verb> <target> [amount]`) and the readings that guard them
 //! (docs/rules/programs-verbs.md; docs/rules/programs-readings.md).
 
-use super::support::{act, put};
+use super::support::{act, put, var};
 use super::{all_lines_open, f, outcomes, rules, set};
 use crate::modules::{career, economy, programs};
 use crate::state::{Amount, Entry, GameState, Holding, LineOutcome as O, Reading, Verb};
@@ -603,7 +603,7 @@ fn pad_lines_are_one_form_and_repeat() {
     assert!(parse_op("load pads castle").unwrap_err().contains("no good"), "an unknown good says so");
     assert!(parse_op("load pads 3").unwrap_err().contains("3x load pads"), "a trailing count's hint");
     // A count from a variable, as any command's.
-    r.apply(&mut g, &Action::SetVariable { name: "BATCH".into(), value: f("2").into() }).unwrap();
+    var(&r, &mut g, "BATCH", f("2"));
     let p = parse(&r, &g, "BATCH x load pads helium-3");
     assert_eq!(p.entries[0].var.as_deref(), Some("BATCH"), "{:?}", p.lines);
     // Nothing to load: done, and the day is the day without the line.
@@ -630,7 +630,7 @@ fn pad_lines_are_one_form_and_repeat() {
     // A count from a variable at 0: done in full, not the light's "no pad ready".
     let mut zero = g.clone();
     super::open_meta(&mut zero);
-    r.apply(&mut zero, &Action::SetVariable { name: "NONE".into(), value: Fx::ZERO.into() }).unwrap();
+    var(&r, &mut zero, "NONE", Fx::ZERO);
     let mut none = Entry::new(line("launch_pads", None, 1));
     none.var = Some("NONE".into());
     put(&r, &mut zero, vec![none]).unwrap();

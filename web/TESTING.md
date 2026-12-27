@@ -121,8 +121,8 @@ A story modal refuses every action and speed until read: `readStory()` reads one
   A scenario's top-level `projects` are completed, not opened (docs/scenarios.md); a project
   the first retirement opens (the Blueprint Archive, Foundation Grant) is fundable only once
   a run has retired, as in every state `toAct2()` reaches.
-- **Act 2 with ideology ranks** (no cheat sets them): `toAct2`, then patch `run.ideology`
-  scores in the save (below) and reload (237's `check.mjs`).
+- **Act 2 with ideology ranks** (no cheat sets them): `toAct2`, then the driver's
+  `setIdeology({ humanist: 510 })`; anything else in the state, its `editSave`.
 - **A program on Tech levels** (438's `check.mjs`): the `mid_act2` checkpoint, then the
   cheats `{ kind: 'programming_unlocks' }` (Conditional Logic, Metaprogramming's `focus`) and
   `{ kind: 'earth_tech_row', upgrade: '<row id>' }`, which puts a track's Tech level at that
@@ -144,8 +144,8 @@ A story modal refuses every action and speed until read: `readStory()` reads one
   page: it stands down as if another tab took the career and writes nothing more, so the
   reload reads the patch (155's `check.mjs`).
 
-`npm run unit` (Node, no page) runs `scripts/unit.mjs` over the client's pure helpers (each group's
-comment says what it holds: `grep -n '^// ' web/scripts/unit.mjs`; that each picture and content row's
+`npm run unit` (Node, no page) runs `scripts/unit.mjs`, every part in `scripts/unit/` (a topic each; one runs alone too) over the client's
+pure helpers (what each group holds: `grep -n '^// ' web/scripts/unit/*.mjs`; that each picture and content row's
 art has its file is hh-core's `tests/art.rs`); then `scripts/contrast.mjs`
 the text-on-background pairs in its hand-kept `PAIRS` list, in both themes, at
 4.5:1 (7:1 for `pos-text`, the Resources rates' green): a new token needs its pairs there;
@@ -153,7 +153,7 @@ then `scripts/css.mjs`: no two top-level rules for one lone selector set the sam
 (124's second global `.card-body` restyled every card; a selector list or `@media` passes);
 then `scripts/testids.mjs`: every `data-testid` that qa.mjs, e2e.mjs, cdp.mjs and audit.mjs query is
 in `web/src` (literal or template; 250's `space-concern` went stale unseen); then `scripts/names.mjs`:
-no unused or undefined name in `web/scripts/*.mjs`, which `tsc`'s own run leaves out.
+no unused or undefined name in `web/scripts/*.mjs` or `scripts/unit/`, which `tsc`'s own run leaves out.
 
 ## Driving Act 2 by hand (a one-off script)
 

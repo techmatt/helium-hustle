@@ -1,16 +1,12 @@
 //! (328) Program variables (docs/rules/programs-variables.md): the table, `X = value`, a variable
 //! where a number goes, the unlock, saved programs and the text form.
 
-use super::support::{coloned, lines, own, put};
+use super::support::{coloned, lines, own, put, var};
 use super::{all_lines_open, f, logic_open, outcomes, rules, set};
 use crate::modules::programs::variables;
 use crate::program_text::{entry_text, parse, parse_line, to_text};
 use crate::state::{Cmp, Entry, LineOutcome as O, Op, Reading, SetValue};
 use crate::{Action, Fx};
-
-fn var(r: &crate::Rules, g: &mut crate::GameState, name: &str, v: &str) {
-    r.apply(g, &Action::SetVariable { name: name.into(), value: f(v).into() }).unwrap();
-}
 
 #[test]
 fn lines_read_and_write_their_variables() {
@@ -71,13 +67,13 @@ fn an_unknown_variable_is_red_and_refused() {
     assert!(g.career.variables.is_empty());
     // In the table, it is an ordinary line, and changes no start value as it is read.
     let mut with = g.clone();
-    var(&r, &mut with, "RESERVE", "5");
+    var(&r, &mut with, "RESERVE", f("5"));
     let p = parse(&r, &with, "RESERVE = 3000\n\nwhile credits < RESERVE\n  sell cloud compute");
     assert!(p.lines.iter().all(|l| l.status != "red") && matches!(p.entries[0].op, Op::Set { .. }), "{:?}", p.lines);
     // set_program refuses a line naming one the table lacks.
     let (op, v) = parse_line("BATCH x idle").unwrap();
     assert!(put(&r, &mut g, vec![Entry { var: v.clone(), ..Entry::new(op.clone()) }]).is_err());
-    var(&r, &mut g, "BATCH", "3");
+    var(&r, &mut g, "BATCH", f("3"));
     put(&r, &mut g, vec![Entry { var: v, ..Entry::new(op) }]).unwrap();
     // Removing it is refused while a line names it.
     assert!(r.apply(&mut g, &Action::RemoveVariable { name: "BATCH".into() }).is_err());
@@ -95,12 +91,12 @@ fn one_tab_steers_another_through_a_shared_variable() {
     let r = rules();
     let mut g = all_lines_open(&r);
     own(&mut g, "data_center", 2);
-    var(&r, &mut g, "MODE", "0");
+    var(&r, &mut g, "MODE", f("0"));
     // Program A, the director: after day 2, MODE is 1. Program B reacts.
     let a = lines(&r, &g, "if run day > 2\n  MODE = 1\nidle");
     // SEEN isn't in the table yet: its line is red until it is.
     assert!(parse(&r, &g, "SEEN = SEEN + 1").lines[0].status == "red");
-    var(&r, &mut g, "SEEN", "0");
+    var(&r, &mut g, "SEEN", f("0"));
     let b = lines(&r, &g, "if MODE = 1\n  SEEN = SEEN + 1\nidle");
     put(&r, &mut g, a).unwrap();
     r.apply(&mut g, &Action::SetProgram { program: 1, entries: b }).unwrap();
@@ -118,7 +114,7 @@ fn one_tab_steers_another_through_a_shared_variable() {
     let v = r.view(&g);
     let mode = v.variables.iter().find(|x| x.name == "MODE").unwrap();
     assert_eq!((&mode.start, &mode.current), (&f("0").into(), &f("1").into()));
-    assert!(v.variables_open);
+    assert!(v.meta_open);
     // A new run starts from the start values.
     crate::modules::career::new_run(&r, &mut g);
     assert_eq!(variables::value(&g, "MODE"), f("0"));
@@ -130,17 +126,17 @@ fn a_variable_stands_after_percent() {
     use crate::modules::programs as prog;
     let r = rules();
     let mut g = all_lines_open(&r);
-    var(&r, &mut g, "CYCLE", "3");
+    var(&r, &mut g, "CYCLE", f("3"));
     let e = lines(&r, &g, "if run day % CYCLE = 0\n  idle");
     assert_eq!(entry_text(&e[0]), "if run day % CYCLE = 0:");
     assert_eq!(e[0].variables(), vec!["CYCLE"]);
     let Op::If { when } = &e[0].op else { panic!("an if") };
     g.run.day = 6;
     assert!(prog::clause_holds(&r, &g, &when.first), "6 % 3 = 0");
-    var(&r, &mut g, "CYCLE", "4");
+    var(&r, &mut g, "CYCLE", f("4"));
     assert!(!prog::clause_holds(&r, &g, &when.first), "6 % 4 = 2");
     // Below 1 it reads nothing, as `% 0` does: the clause is false.
-    var(&r, &mut g, "CYCLE", "0");
+    var(&r, &mut g, "CYCLE", f("0"));
     assert!(!prog::clause_holds(&r, &g, &when.first));
 }
 
@@ -177,8 +173,8 @@ fn capital_words_the_parser_knows_read_as_themselves() {
 fn a_set_step_may_be_a_variable() {
     let r = rules();
     let mut g = all_lines_open(&r);
-    var(&r, &mut g, "TOTAL", "0");
-    var(&r, &mut g, "STEP", "2.5");
+    var(&r, &mut g, "TOTAL", f("0"));
+    var(&r, &mut g, "STEP", f("2.5"));
     let e = lines(&r, &g, "TOTAL = TOTAL + STEP\nTOTAL = TOTAL - 1");
     assert_eq!(entry_text(&e[0]), "TOTAL = TOTAL + STEP");
     assert_eq!(e[0].var.as_deref(), Some("STEP"));
@@ -199,7 +195,7 @@ fn a_set_step_may_be_a_variable() {
 fn a_variable_sets_a_count_up_to_and_amount() {
     let r = rules();
     let mut g = all_lines_open(&r);
-    var(&r, &mut g, "BATCH", "3");
+    var(&r, &mut g, "BATCH", f("3"));
     let e = lines(&r, &g, "BATCH x idle\nBATCH = 0\nBATCH x idle\ndream");
     put(&r, &mut g, e).unwrap();
     // Three idles, the `BATCH = 0`, then a count of 0: done at once, the step only.
@@ -211,7 +207,7 @@ fn a_variable_sets_a_count_up_to_and_amount() {
     assert!(done, "a count of 0 is done");
     // A value from a reading that reads nothing (no calendar in Act 1) fails and leaves the
     // variable.
-    var(&r, &mut g, "YR", "7");
+    var(&r, &mut g, "YR", f("7"));
     let e = lines(&r, &g, "YR = year");
     put(&r, &mut g, e).unwrap();
     r.advance(&mut g, 1);
@@ -225,7 +221,7 @@ fn a_variable_sets_buy_lands_up_to() {
     let r = rules();
     let mut g = all_lines_open(&r);
     let owned = crate::modules::economy::land_owned(&g).floor_int();
-    var(&r, &mut g, "ACRES", &owned.to_string());
+    var(&r, &mut g, "ACRES", f(&owned.to_string()));
     let e = lines(&r, &g, "buy land up to ACRES");
     assert_eq!(e[0].var.as_deref(), Some("ACRES"));
     assert_eq!(entry_text(&e[0]), "buy land up to ACRES");
@@ -241,7 +237,7 @@ fn a_variable_sets_buy_lands_up_to() {
 fn variables_wait_for_metaprogramming() {
     let r = rules();
     let mut g = logic_open(&r);
-    var(&r, &mut g, "MODE", "1");
+    var(&r, &mut g, "MODE", f("1"));
     let e = lines(&r, &g, "MODE = 2\nif MODE = 2\n  idle");
     put(&r, &mut g, e).unwrap();
     let locked = r.view(&g).programs[0].locked.clone();
@@ -249,21 +245,21 @@ fn variables_wait_for_metaprogramming() {
     assert_eq!(locked[..2], [why.clone(), why]);
     r.advance(&mut g, 1);
     assert_eq!(variables::value(&g, "MODE"), f("1"), "a locked line is passed over");
-    assert!(!r.view(&g).variables_open);
+    assert!(!r.view(&g).meta_open);
     // The Fringe Institute only gives Fringe Earth Tech (452).
     crate::modules::projects::mark_completed(&mut g, "fringe_institute");
-    assert!(!r.view(&g).variables_open);
+    assert!(!r.view(&g).meta_open);
     // Cheats on own every programming unlock: variables too.
     super::support::cheat(&r, &mut g, crate::Cheat::ProgrammingUnlocks);
-    assert!(r.view(&g).variables_open && crate::cheat::programming_owned(&g));
+    assert!(r.view(&g).meta_open && crate::cheat::programming_owned(&g));
 }
 
 #[test]
 fn saved_programs_carry_their_variables() {
     let r = rules();
     let mut g = all_lines_open(&r);
-    var(&r, &mut g, "RESERVE", "3000");
-    var(&r, &mut g, "OTHER", "5");
+    var(&r, &mut g, "RESERVE", f("3000"));
+    var(&r, &mut g, "OTHER", f("5"));
     let e = lines(&r, &g, "while credits < RESERVE\n  sell cloud compute");
     put(&r, &mut g, e).unwrap();
     r.apply(&mut g, &Action::SaveLoadout { program: 0, slot: None, name: "Saver".into() }).unwrap();
@@ -274,10 +270,10 @@ fn saved_programs_carry_their_variables() {
     // Loading adds the ones the table lacks, never overwriting one it has.
     put(&r, &mut g, vec![]).unwrap();
     r.apply(&mut g, &Action::RemoveVariable { name: "RESERVE".into() }).unwrap();
-    var(&r, &mut g, "OTHER", "6");
+    var(&r, &mut g, "OTHER", f("6"));
     r.apply(&mut g, &Action::LoadLoadout { loadout: 0, program: 0 }).unwrap();
     assert_eq!(g.career.variables.get("RESERVE"), Some(&f("3000").into()));
-    var(&r, &mut g, "RESERVE", "10");
+    var(&r, &mut g, "RESERVE", f("10"));
     r.apply(&mut g, &Action::LoadLoadout { loadout: 0, program: 0 }).unwrap();
     assert_eq!(g.career.variables.get("RESERVE"), Some(&f("10").into()));
     // A save round-trips the table.
@@ -305,7 +301,7 @@ fn set_values_serialize() {
 fn an_edit_keeps_a_variable_counts_repeat_in_progress() {
     let r = rules();
     let mut g = all_lines_open(&r);
-    var(&r, &mut g, "BATCH", "5");
+    var(&r, &mut g, "BATCH", f("5"));
     let line = Entry { var: Some("BATCH".into()), ..Entry::command("idle", 1) };
     let two = |n| vec![line.clone(), Entry::command("idle", n)];
     let from = vec![Some(0), Some(1)];
@@ -317,11 +313,11 @@ fn an_edit_keeps_a_variable_counts_repeat_in_progress() {
     r.apply(&mut g, &Action::EditProgram { program: 0, entries: two(2), from: from.clone() }).unwrap();
     assert_eq!(at(&g), (0, 2), "still on its third day");
     assert_eq!(g.run.programs[0].repeats, done);
-    var(&r, &mut g, "BATCH", "2");
+    var(&r, &mut g, "BATCH", f("2"));
     r.apply(&mut g, &Action::EditProgram { program: 0, entries: two(1), from }).unwrap();
     assert_eq!(at(&g), (1, 0));
     // At 0, not run yet: its day is still to come.
-    var(&r, &mut g, "BATCH", "0");
+    var(&r, &mut g, "BATCH", f("0"));
     put(&r, &mut g, two(1)).unwrap();
     let from = vec![Some(0), Some(1)];
     r.apply(&mut g, &Action::EditProgram { program: 0, entries: two(2), from }).unwrap();

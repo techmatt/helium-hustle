@@ -68,15 +68,7 @@ pub fn build_days(cfg: &BattleConfig, kind: &str) -> u32 {
 /// keel of one draws nothing.
 pub fn keel_rate(cfg: &BattleConfig, kind: &str) -> Fx {
     match (cfg.ship(kind), build_days(cfg, kind)) {
-        (Some(s), d) if d > 0 => {
-            let d = i64::from(d);
-            let floor = s.cost.mul_ratio(1, d);
-            if floor.mul_int(d) < s.cost {
-                floor.plus_steps(1)
-            } else {
-                floor
-            }
-        }
+        (Some(s), d) if d > 0 => s.cost.split_up(i64::from(d)),
         _ => Fx::ZERO,
     }
 }

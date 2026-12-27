@@ -24,7 +24,7 @@ One tick is one day; a year is `modules.economy.params.days_per_year` days. Noth
 | Career days | `career.lifetime.days` | +`L` at each retirement (no gap days) | 0 | built |
 | Gap days | `career.gap_days` | +`G` (below) at each retirement | 0 | draft |
 | Retirements | `career.retirements`, `run_number` | +1 at each retirement | 0, run 1 | built |
-| Longest run | `career.best_run_days` | max with `L` at each retirement but Act 1's end; kept through falls (371) | 0 | built |
+| Longest run | `career.best_run_days` | max with `L` at each retirement but Act 1's end; kept through falls (371) | kept | built |
 | Timeline day `t` (calendar) | `saga.timeline.day` | +1 a tick, and +`G` at each retirement (at most to `A` − 1) | `t0` = 0 | draft |
 | Arrival day `A` | `saga.timeline.arrival` | set at the timeline's start; a repel moves it | set anew | draft |
 | Days to the next speculator wave | `run.waves.left` | −1 a tick; at 0 and at each retirement, back to the interval (`modules.speculators.params.wave_days` × its modifier) | full | built |
@@ -121,7 +121,7 @@ L       = the first d with Bor(d) ≥ cap        =  f(cap / μ),  f the inverse 
 in Act 1's run, so every capped run grows from day 0; command boredom counts from day 0
 regardless (boredom.md). Command boredom (a
 row's `boredom` in `content/commands.json`, or a completed project's `command_boredom` in its
-place; not scaled by `μ`) adds to `Bor` and shortens `L`.
+place; scaled by resistance alone, not the rest of `μ`) adds to `Bor` and shortens `L`.
 
 The config only makes `phase_days` rise. **While `phase_rates` rise too** (as they do), `Bor`
 is convex (each phase's rate is higher, then it compounds) and `f` concave: every lever below
@@ -167,8 +167,7 @@ so a run's years past `D` scale as `1 / ln e_n` ≈ `1 / ((e − 1) q^n)`: each 
 them by about `1/q`, and through `e_n` the tiers matter only once `ρ > μ r`. Each tier also
 multiplies `μ` by its `boredom_growth_mult` `g` (367), so `n` tiers are a cap multiplier of
 `g^−n` from the day they are bought (*A rate multiplier* below): that part pays in runs that
-end before the escalation, which most Act 2 runs do (366). A tier's price is ÷
-m(Rationalist); the tier `n` an Act is meant to reach is the last whose price an Act's
+end before the escalation, which most Act 2 runs do (366). No rank moves a tier's price; the tier `n` an Act is meant to reach is the last whose price an Act's
 science over a run of that length affords. The tiers stop at Class S (Matt, #13560), phenomenally hard to get
 in Act 2 and fine if someone does (Matt, 462); the run-length targets stand
 ([scaffold-targets.md](scaffold-targets.md)).

@@ -541,7 +541,7 @@ fn resolve_stage(r: &Rules, g: &mut GameState, free: bool) -> Fx {
     let mut capped: Vec<&'static str> = Vec::new();
     {
         let mut m = Memo::new(r, g);
-        // Per resource, found once a pass: the talents' output and upkeep factors.
+        // Per resource, found once a pass: its output factor (`resource_factor_in`) and its upkeep factor.
         let mut res_f: BTreeMap<&str, Fx> = BTreeMap::new();
         let mut upk_f: BTreeMap<&str, Fx> = BTreeMap::new();
         for (b, src) in content().buildings.iter().zip(building_sources()) {

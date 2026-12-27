@@ -19,9 +19,9 @@ a `${`, as in `chip-${kind}`. Those are left out, so a dead class of such a fami
 
 import re
 import sys
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+from simbuild import ROOT
+
 WEB = ROOT / "web"
 
 
@@ -34,7 +34,7 @@ def read(paths):
 def code_files():
     """The page's code and the browser drivers', the generated wasm glue aside."""
     src = [p for p in (WEB / "src").rglob("*") if p.suffix in (".ts", ".tsx") and "wasm" not in p.parts]
-    return src + sorted((WEB / "scripts").glob("*.mjs")) + [WEB / "index.html"]
+    return src + sorted((WEB / "scripts").rglob("*.mjs")) + [WEB / "index.html"]
 
 
 def unread_fields():

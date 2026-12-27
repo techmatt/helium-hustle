@@ -1,5 +1,5 @@
 {
-  "note": "197: the skilled player's strategies, found by `hh-sim strategy search` (docs/strategies.md). Regenerate, never hand-edit.",
+  "note": "197: the expert's strategies, found by `hh-sim strategy search` (docs/strategies.md). Regenerate, never hand-edit.",
   "starts": {
     "career": {
       "rules_revision": 64,

@@ -195,8 +195,7 @@ fn advance_run_with(
     watch: &str,
     mut rec: Option<&mut Recorder>,
 ) -> Result<String, JsValue> {
-    let watch: Option<Watch> =
-        if watch.is_empty() { None } else { Some(serde_json::from_str(watch).map_err(|e| err(e.to_string()))?) };
+    let watch: Option<Watch> = if watch.is_empty() { None } else { Some(parse(watch, "watch")?) };
     let loads = watch.as_ref().and_then(|w| w.loads.as_ref().map(|loads| (loads, &w.held)));
     let (r, mut g) = load(state_json)?;
     let run = g.career.run_number;
@@ -409,8 +408,7 @@ pub fn program_tokens(text: &str) -> String {
 }
 
 /// The text editor's instruction panel for the state's run, `cursor` the text
-/// line the caret is on: `[{"name", "items": [{"label", "text", "card", "choices"?,
-/// "unavailable"?}]}]` (lines never unlocked this career left out)
+/// line the caret is on: `[{"name", "items": [{"label", "text", "card", "choices"?, "unavailable"?, "forms"?}]}]` (`forms`: its longer forms, items of the same shape) (lines never unlocked this career left out)
 /// (`hh_core::program_text::instructions`).
 #[wasm_bindgen]
 pub fn program_instructions(state_json: &str, text: &str, cursor: u32) -> Result<String, JsValue> {

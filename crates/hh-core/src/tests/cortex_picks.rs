@@ -1,19 +1,11 @@
 //! 497's changed talents in play: a full pad's launch easing boredom, Buy Science's price, the
 //! cut on every research's price, and Science and Circuit Board contributions.
 
-use super::support::{own, program};
+use super::support::{hold, own, program};
 use super::{f, rules, set};
 use crate::content::content;
 use crate::modules::{cortex, economy, programs, projects, research, shipments};
 use crate::{Fx, GameState, Rules};
-
-/// `node` held and working, with a split's `part`.
-fn hold(g: &mut GameState, node: &str, part: Option<u32>) {
-    g.career.cortex.ranks.insert(node.into(), 1);
-    if let Some(k) = part {
-        g.career.cortex.picks.insert(node.into(), k);
-    }
-}
 
 /// A game past Burnout's start with one pad of Helium-3 loaded to `share` of full, fueled and
 /// powered, at 100 boredom.

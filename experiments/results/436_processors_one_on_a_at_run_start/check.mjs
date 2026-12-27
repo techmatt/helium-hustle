@@ -84,7 +84,7 @@ try {
   check(/1 assigned/.test(s.tab) && /3 free/.test(s.tab), 'Program A\'s tab reads 1 assigned (3 free)', s.tab);
 
   // 2. A startup program whose first line is `assign processors A 4`.
-  check(await ev(`window.hhDebug.view().startup_open`), 'Bootstrap holds (Cheats on)');
+  check(await ev(`window.hhDebug.view().meta_open`), 'Bootstrap holds (Cheats on)');
   await d.panel('programs');
   await d.click('.prog-tabs button[data-program="0"]', 'Program A');
   if (!(await d.exists('[data-testid="text-editor"]'))) await d.click('[data-testid="mode-text"]', 'Text mode');

@@ -42,3 +42,11 @@ Every per-rank effect is linear in the rank; a passive line does nothing at a ne
 | 10 | passive | Earth Tech: Every gain +20%, while the rank is at least 10 |
 | 15 |  | Requires Act 3 |
 | 20 |  | Requires Act 3 |
+
+## The score each rank starts at
+
+The same below zero.
+
+| Rank | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 15 | 20 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Score | 39 | 96 | 180 | 310 | 510 | 800 | 1,200 | 1,900 | 2,900 | 4,400 | 34,000 | 260,000 |

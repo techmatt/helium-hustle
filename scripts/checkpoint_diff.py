@@ -13,9 +13,9 @@ finished comparison; ~2 s, builds nothing.
 import json
 import subprocess
 import sys
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+from simbuild import ROOT
+
 DIR = "web/public/checkpoints"
 # What a file was made with, not what happened in it.
 STAMPS = {"player_code", "content_code", "rules_code", "config_hash", "rules_revision"}

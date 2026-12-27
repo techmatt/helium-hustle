@@ -72,8 +72,8 @@ export function Library({ v, program }: { v: View; program: number }) {
   const lib = v.library;
   // 435: the mark is the library's. A game with no Metaprogramming holds none: the page's own
   // (`store.startupMark`) shows, waiting, and its row can still unmark it.
-  const startup = v.startup_open ? v.startup : store.startupMark;
-  const waiting = !v.startup_open;
+  const startup = v.meta_open ? v.startup : store.startupMark;
+  const waiting = !v.meta_open;
   const source = v.programs[program]?.source ?? null;
   const unsaved = v.programs[program]?.unsaved ?? false;
   // 399: a Text draft typed and not applied yet counts: Save applies it first.
@@ -195,7 +195,7 @@ export function Library({ v, program }: { v: View; program: number }) {
                   menuTestid={`loadout-menu-${i}`}
                   items={
                     <>
-                      {(v.startup_open || startup === i) && (
+                      {(v.meta_open || startup === i) && (
                         <button
                           type="button"
                           role="menuitem"

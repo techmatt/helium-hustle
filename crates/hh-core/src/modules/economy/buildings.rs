@@ -192,8 +192,7 @@ pub fn buy(r: &Rules, g: &mut GameState, id: &str) -> Result<(), String> {
 }
 
 /// Sells one. A copy that took land (bought) goes first and refunds its land
-/// and `sell_refund_share` of the type's average price paid (never today's
-/// price, so a rank swing can't be farmed); once only free copies (starting,
+/// and `sell_refund_share` of the type's average price paid (never today's price); once only free copies (starting,
 /// bonus) remain, one goes with no refund. An idle copy goes before an active one.
 /// Never below the type's `min_count` (`sell_blocker`).
 pub fn sell(r: &Rules, g: &mut GameState, id: &str) -> Result<(), String> {

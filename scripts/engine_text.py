@@ -208,9 +208,14 @@ def read(md):
     return out
 
 
+def sentences():
+    """The engine's sentences as they stand in its source, as ENGINE_LEDGER keys them."""
+    return set(read(render(templates())).values())
+
+
 def reviewed(args):
     """Marks sentences in the ledger, and drops those the source no longer holds."""
-    now = set(read(render(templates())).values())
+    now = sentences()
     if args == ['--all']:
         marked = now
     elif len(args) == 1 and not args[0].startswith('-'):

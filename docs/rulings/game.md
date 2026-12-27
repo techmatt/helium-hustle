@@ -5,7 +5,8 @@ Programs have their own part ([programs.md](programs.md)); boredom and ideology 
 ([boredom.md](boredom.md)); projects, bonuses and retirement theirs
 ([projects.md](projects.md)); Act 1's quest line, unlocks and pads theirs ([act1.md](act1.md));
 Act 2's calendar, falls and timelines theirs ([act2.md](act2.md)); the adversaries theirs
-([adversaries.md](adversaries.md)); achievements theirs ([achievements.md](achievements.md)).
+([adversaries.md](adversaries.md)); achievements theirs ([achievements.md](achievements.md));
+launches theirs ([launches.md](launches.md)).
 
 - **Pillars (locked).** Plans beat waiting: the game is solved by clever plans, manual early and
   programs later at high speed ("unlimited speed" is about 200x for now). Programs are the core
@@ -74,38 +75,7 @@ Act 2's calendar, falls and timelines theirs ([act2.md](act2.md)); the adversari
   pass comes much later.
 - **Adversaries** (the speculators and demand, adversaries by act, the countdown, Threat Forecasting, ATLAS): [adversaries.md](adversaries.md).
 - **Achievements** (real time only to check automation, the achievements grid): [achievements.md](achievements.md).
-- **Launches are the main income (Matt, Dec 9; 310, #10636, #10639).** Launches are 60%+ of a
-  skilled player's credits (the Act 2 generalist's, speculators on and both counters played,
-  up to each seed's first win). Reach it by cutting other income (Cloud Compute first: early-run
-  bootstrap income, not the main earner; Proving Grounds, the Power Export Treaty's energy sales, other
-  command credits) or raising launch pay, demand, pads or shipments, in any mix; improve the
-  generalist's launching before cutting further. **Prices don't differ by act (Matt,
-  Dec 24; 489):** launches pay the same base prices in Act 1 and Act 2, with no act factor. Act 1 is just a
-  tutorial: where its own numbers lose their meaning at a new price, they move (quest 1.5). *310's mix:* Treaty energy
-  cut to 0.1 credits (0.25 since 486, Matt); Rhetoric's credits halved; Proving Grounds unchanged.
-  Command credits don't fade with what a run has sold (Matt, Dec 24; 488): Sell Cloud Compute (0.5 boredom) and Run Simulations (none) pay their card's
-  number, times the credit factor all credits take, the whole run; both are weak beside normal play
-  as they are. No hidden factor holds the share up ([../rulings.md](../rulings.md)).
-- **Buying titanium to ship to Earth isn't an efficient trade (Matt, Dec 24; 495),** hence Buy Titanium's
-  price; buying propellant to ship may pay for very skilled players, accepted for now.
-- **Launch pads return (Matt, Dec 18; 403).** After a launch a pad is returning for
-  `launch_cooldown` days: it neither loads nor launches (one timer, both effects), keeps its good,
-  and is not idle. Intent: shipping all a good makes takes several pads of it (pads ≈ 1 + rate ×
-  timer / pad capacity). A pad holds 100 from the start, in
-  every act (Matt, Dec 26; 513), and returns in 20 days (501), 10 with Rapid Cycling (513). The Mass Driver has none; fuel, manual launches and
-  new runs (pads start ready) are unchanged.
-- **A Mass Driver launch is a launch (Matt, Dec 26; 513).** It counts wherever a rule or text says
-  "launch": Big Launch's goal and reward (it can use the first-launch price up), the +20% launch pay
-  of Rapid Cycling and Aerospace R5, achievements, launch counts. Only text that says "pad launch"
-  or "pads" leaves it out: Momentum Tether, the return time, the Cortex's boredom talent.
-- **A pad launch costs energy (Matt, Dec 18; 405).** Each pad launch draws `energy_per_pad`
-  (50, Matt's number) besides its propellant, the full amount however little cargo is aboard
-  (manual too); a pad can launch only with that much energy on hand, and Launch Pads
-  checks pad by pad, so energy can run out partway (the pad keeps its cargo). A full
-  pad's card shows an energy shortfall as it does a propellant one. Momentum Tether halves it (513).
-- **One Load, one pad (Matt, Dec 26; 513).** A Load Pads run places one Load in all, 3 cargo (5 with
-  Shipping Efficiency); what doesn't fit goes on to the next pad. The relation he wants: one
-  processor keeps two full-size pads busy (20 Loads of 5, 20 days away).
+- **Launches** (the main income, prices by act, pads' return and energy, one Load, the Mass Driver): [launches.md](launches.md).
 - **The day's rate is production less demand (2026-11-20).** What buildings and programs
   wanted counts, met or not, so Energy reads negative all through a brownout; a capped
   resource's rate is its uncapped rate. It is the Resources panel's per-day number (for the

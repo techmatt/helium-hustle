@@ -546,6 +546,17 @@ pub enum Visibility {
 }
 
 impl Visibility {
+    /// Every flag it names.
+    fn flags(&self) -> Vec<&str> {
+        match self {
+            Visibility::Flag { flag } => vec![flag],
+            Visibility::AllOf { all: xs } | Visibility::AnyOf { any: xs } => {
+                xs.iter().flat_map(Visibility::flags).collect()
+            }
+            _ => Vec::new(),
+        }
+    }
+
     /// Every id it names is in the content, and no `all_of` or `any_of` is empty
     /// (`Content::check`).
     fn ids_ok(&self, c: &Content) -> bool {

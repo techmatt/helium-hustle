@@ -17,10 +17,11 @@ import sys
 from pathlib import Path
 
 import engine_text
-import prose
 import text_context
 import text_sheet
 from simbuild import build_sim
+from text_forms import compact
+from text_strings import picker, read_all, rows_of
 
 # Each batch: its file's name, and the content files and `panels:` id prefixes it holds.
 BATCHES = [
@@ -30,7 +31,7 @@ BATCHES = [
                  'panels:commands', 'panels:demand', 'panels:research', 'panels:keep', 'panels:projects',
                  'panels:launch_pads']),
     ('programs', ['panels:programs', 'panels:gutter', 'panels:editor', 'panels:variables', 'panels:library',
-                  'panels:tabs']),
+                  'panels:tabs', 'panels:now']),
     ('world', ['earth_tech', 'earth_tech_tracks', 'panels:earth_tech', 'panels:adversaries', 'panels:speculators',
                'panels:atlas', 'panels:ideologies', 'panels:space', 'panels:battle', 'panels:arrival', 'panels:term_help']),
     ('cortex', ['cortex', 'cortex_effects', 'panels:cortex', 'panels:cortex_tip', 'panels:talents']),
@@ -47,10 +48,10 @@ def main(argv):
         print(__doc__)
         return 0 if dirs == ['--help'] else 2
     out = Path(dirs[0])
-    texts = prose.read_all()
+    texts = read_all()
     owner = {src: name for name, srcs in BATCHES for src in srcs}
     held = {name: [] for name, _ in BATCHES}
-    for row in prose.rows_of(texts, prose.picker(texts, unreviewed=True, names=False)):
+    for row in rows_of(texts, picker(texts, unreviewed=True, names=False)):
         stem, rest = row[0].split(':', 1)
         src = f'panels:{rest.split(".")[0]}' if stem == 'panels' else stem
         if src not in owner:
@@ -72,10 +73,10 @@ def main(argv):
             path.unlink(missing_ok=True)
             print(f'| {n}. {name} | 0 | 0 | 0 |')
             continue
-        body = prose.compact(rows, context, marks)
+        body = compact(rows, context, marks)
         path.write_text(body, encoding='utf-8', newline='\n')
         size = text_sheet.tokens(body)
-        print(f'| {n}. {name} | {len(rows)} | {size:,} | {size - text_sheet.tokens(prose.compact(rows)):,} |')
+        print(f'| {n}. {name} | {len(rows)} | {size:,} | {size - text_sheet.tokens(compact(rows)):,} |')
     if '--no-engine' in argv:
         return 0
     return engine_text.main([str(out / f'{len(BATCHES) + 1}_engine.md'), '--unreviewed'])

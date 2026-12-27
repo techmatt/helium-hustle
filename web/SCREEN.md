@@ -27,7 +27,8 @@ Three columns, a status bar:
   the engine's status light, and a ⚙ count with processors: "B ⚙1") with processors −/+,
   Reset and an Editor link to the Programs view (whose Library panel, `Library.tsx`, saves and
   loads programs, 344); a line per
-  instruction (`ProgramLines.tsx`, row editors in `ProgramLogic.tsx`), dragged to reorder,
+  instruction (`ProgramLines.tsx`, row editors in `ProgramLogic.tsx`, their wording in
+  `programWords.ts`), dragged to reorder,
   tinted by today's outcome, the next line framed. Above 10x a redraw covers several days:
   each line shows its outcome over them (`advance_run`'s `lines`). Below the program:
   Events (each one-off and project completion this run, `store.ts` `eventLines`, a click
@@ -43,9 +44,9 @@ Three columns, a status bar:
   and right columns, under its one-row header (`PanelHeader`: title · help line, a stat
   chip; 415); the game runs on behind it. Esc or a nav tile closes one; a component outside App
   opens one through `ui/views.ts` (`openPrograms`, `openSpace`: the swarm card's Space link). Users: the Cortex
-  (`Cortex.tsx`, `CortexTheorems.tsx`, its hover `CortexTip.tsx`; layout, decoration, CSS: `cortex*.ts`; its Talents library of saved setups,
+  (`Cortex.tsx`, `CortexSocket.tsx`, `CortexTheorems.tsx`, its hover `CortexTip.tsx`; layout, decoration, CSS: `cortex*.ts`; its Talents library of saved setups,
   `TalentsLibrary.tsx`, 360; planner mode, `cortexPlanner.ts`, 432: [docs/ui/cortex.md](../docs/ui/cortex.md); its nav tile, with the green point
-  dot, shows once quest 2.2 Artificial Cognition is done), Earth Tech (`EarthTechView.tsx`, its nav tile), the
+  dot, shows once quest 2.2 Artificial Cognition is done), Earth Tech (`EarthTechView.tsx`, `EarthTechNode.tsx`, its nav tile), the
   Timeline (`TimelineView.tsx`, its nav tile), the Space screen (`SpaceView.tsx`, its nav
   tile; arrival waves in `ArrivalBattle.tsx`; both drawn as flocks by `ui/flock/`: `world.ts`
   the picture, `wave.ts` a wave's replay, `space.ts` the field's fleet; the readouts

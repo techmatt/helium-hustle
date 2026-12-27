@@ -2,7 +2,7 @@
 //! line keeps the name and reads it as it runs, and the `load` line counts as naming it.
 
 use super::blank_lines::game;
-use super::support::{lines, put, write};
+use super::support::{lines, put, red, var, write};
 use super::{f, outcomes, rules};
 use crate::modules::programs::variables;
 use crate::program_text::{entry_text, parse};
@@ -17,23 +17,14 @@ const FOUR: [&str; 4] = [
     "load {MODE = 2} into this",
 ];
 
-fn set(r: &Rules, g: &mut GameState, name: &str, value: VarValue) {
-    r.apply(g, &Action::SetVariable { name: name.into(), value }).unwrap();
-}
-
 fn with_table(r: &Rules) -> GameState {
     let mut g = game(r);
     super::open_meta(&mut g);
-    set(r, &mut g, "AXIS", VarValue::named(VarType::Ideology, "humanist").unwrap());
+    var(r, &mut g, "AXIS", VarValue::named(VarType::Ideology, "humanist").unwrap());
     for (name, n) in [("PANELS", "3"), ("BATCH", "2"), ("MODE", "1")] {
-        set(r, &mut g, name, f(n).into());
+        var(r, &mut g, name, f(n));
     }
     g
-}
-
-fn red(r: &Rules, g: &GameState, text: &str) -> Option<String> {
-    let l = parse(r, g, text).lines.remove(0);
-    (l.status == "red").then(|| l.reason.unwrap_or_default())
 }
 
 /// The four lines read, write back as written, and load what the same line typed there is.
@@ -55,7 +46,7 @@ fn each_line_loads_as_typed_in_the_tab() {
         if tab == 1 {
             assert_eq!(outcomes(&g)[0], Some(O::Ran), "{line}");
             // Done while the tab holds the lines as written, whatever the variable is now.
-            set(&r, &mut g, "PANELS", f("7").into());
+            var(&r, &mut g, "PANELS", f("7"));
             r.advance(&mut g, 1);
             assert_eq!(outcomes(&g)[0], Some(O::Done), "{line}");
         } else {
@@ -78,7 +69,7 @@ fn a_loaded_line_reads_its_variable_as_it_runs() {
     let before = variables::value(&g, "MODE");
     r.advance(&mut g, 1);
     assert_eq!(variables::value(&g, "MODE"), before + f("2"));
-    set(&r, &mut g, "BATCH", f("5").into());
+    var(&r, &mut g, "BATCH", f("5"));
     r.advance(&mut g, 1);
     assert_eq!(variables::value(&g, "MODE"), before + f("7"));
 }
@@ -148,7 +139,7 @@ fn a_saved_program_keeps_the_variables_in_its_braces() {
     r.apply(&mut g, &load).unwrap();
     assert_eq!(g.run.programs[0].entries, saved);
     assert_eq!(variables::value(&g, "BATCH"), f("2"));
-    set(&r, &mut other, "BATCH", VarValue::named(VarType::Ideology, "humanist").unwrap());
+    var(&r, &mut other, "BATCH", VarValue::named(VarType::Ideology, "humanist").unwrap());
     r.apply(&mut other, &load).unwrap();
     let e = &other.run.programs[0].entries[0];
     assert!(matches!(e.op, Op::Unparsed { .. }), "{e:?}");

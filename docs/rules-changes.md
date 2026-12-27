@@ -20,7 +20,8 @@ a param): no new mechanic, field, row, id or text. The steps, in place of the li
    If the players' pins are red, `python scripts/set_pins.py`, then `cargo test-all -p hh-sim`.
    A red tiers' guard or "the career does not fit" isn't a broken rule either: do what its
    bullet below says.
-5. `python scripts/warning_checks.py`, then commit, checkpoints included.
+5. `python scripts/warning_checks.py`, then commit, checkpoints included. (It flags a number typed
+   into `crates/hh-core/src/modules/`: rounding for display belongs in `view/`.)
 
 **Skipped:** opening the page, the diff review if conductor's instructions allow it, the
 two-timeline comparison and any balance read, rewording rulings, and write-ups.

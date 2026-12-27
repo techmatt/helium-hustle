@@ -148,7 +148,7 @@ pub struct Project {
     pub unlock: Condition,
     /// The first completion's costs (a repeatable one's grow per completion).
     pub costs: Amounts,
-    /// A deliberate fewest days funding may take (the Deep Space Telescope's):
+    /// A deliberate fewest days funding may take (no row has one now):
     /// each resource's most a day is also at most its cost over this. Absent:
     /// only the projects module's funding cap limits it.
     #[serde(default, skip_serializing_if = "Option::is_none")]

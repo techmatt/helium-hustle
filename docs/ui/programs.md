@@ -163,6 +163,6 @@ in browser storage (`hh.library`, `store.ts`). Each change to the game's library
 there; a game just started or loaded (a new career, a save, restart point or checkpoint
 loaded, a page reload) whose library differs takes the stored one whole, by one engine
 action (`import_library`, logged and replayed as any), then the page's own startup mark by
-`set_startup` (435: [programs-verbs.md](../rules/programs-verbs.md)). One the engine refuses is kept aside (`hh.library.refused`) and
+`set_startup` (435: [programs-startup.md](../rules/programs-startup.md)). One the engine refuses is kept aside (`hh.library.refused`) and
 the game's own stands. Its file, with the Talents library's, is the Menu's Export and Import
 libraries ([menu.md](menu.md)).

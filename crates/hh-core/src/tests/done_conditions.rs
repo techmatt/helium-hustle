@@ -2,7 +2,7 @@
 //! [not] complete` and `<repeatable project> completed <cmp> N` (docs/rules/programs-readings.md).
 
 use super::fund_up_to::{game, PICKET};
-use super::support::{coloned, put, write};
+use super::support::{coloned, put, var, write};
 use super::{f, logic_open, rules};
 use crate::content::content;
 use crate::modules::programs;
@@ -161,7 +161,7 @@ fn what_does_not_read_says_what_to_write() {
 fn completions_are_a_number() {
     let r = rules();
     let mut g = game(&r);
-    r.apply(&mut g, &Action::SetVariable { name: "SHIPS".into(), value: f("2").into() }).unwrap();
+    var(&r, &mut g, "SHIPS", f("2"));
     write(&r, &mut g, "if picket completed < SHIPS\n  idle\nSHIPS = picket completed");
     let text = to_text(&g.run.programs[0].entries);
     assert!(text.contains("if picket completed < SHIPS") && text.contains("SHIPS = picket completed"), "{text}");

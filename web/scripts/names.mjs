@@ -1,4 +1,4 @@
-// Name check over web/scripts/*.mjs, which web/tsconfig.json leaves out: an unused import or
+// Name check over web/scripts/*.mjs and scripts/unit/, which web/tsconfig.json leaves out: an unused import or
 // local, or a name nothing defines (found otherwise only when a browser run reaches it). TypeScript
 // reads the scripts as untyped JavaScript, so only those errors are kept; the rest is noise.
 //   node scripts/names.mjs   (npm run unit runs it)
@@ -8,7 +8,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const web = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const scripts = readdirSync(resolve(web, 'scripts')).filter((f) => f.endsWith('.mjs')).map((f) => `scripts/${f}`);
+const scripts = ['scripts', 'scripts/unit'].flatMap((d) => readdirSync(resolve(web, d)).filter((f) => f.endsWith('.mjs')).map((f) => `${d}/${f}`));
 const flags =
   '--ignoreConfig --allowJs --checkJs --noEmit --noUnusedLocals --skipLibCheck --module esnext --moduleResolution bundler --target es2022 --lib es2022,dom,dom.iterable --types node,vite/client --allowImportingTsExtensions --jsx react-jsx --jsxImportSource preact';
 const r = spawnSync(process.execPath, [resolve(web, 'node_modules/typescript/bin/tsc'), ...flags.split(' '), ...scripts], { cwd: web, encoding: 'utf8', maxBuffer: 1 << 28 });

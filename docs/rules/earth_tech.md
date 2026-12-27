@@ -83,12 +83,12 @@ stock's change, so at 100% a Research Lab shows its make and its send instead of
 moved it".
 
 **The Proving Grounds** (`proving_grounds`, opened by the Proving Grounds Charter research,
-250 science, shown from the reveal): a building that makes 2 Earth Tech (481; 2.5 with a
-Vigilance talent, [buildings.md](buildings.md), *Rates a talent changes*) and 0.5 credits a day
-(rent: the credit record's multiplier applies, as to every credit) for 3 energy, no science.
-It takes 6 land (land limits how many; most buildings take 1 to 2, a Launch Pad 4), at land's own price
-([economy.md](economy.md)), 600 credits and 100 energy (300); its price grows ×1.1 a copy (269, untouched by the growth cut:
-[buildings.md](buildings.md)).
+shown from the reveal): a building that makes Earth Tech (481; more with a
+Vigilance talent, [buildings.md](buildings.md), *Rates a talent changes*) and a little rent in credits
+(the credit record's multiplier applies, as to every credit) for energy, no science.
+Land limits how many: it takes the most of any building, as a Mass Driver segment does, at land's own price
+([economy.md](economy.md)); its price grows more slowly than others' (269, untouched by the growth cut:
+[buildings.md](buildings.md)). Numbers: [costs.md](costs.md).
 
 **The row grid** (Matt, Dec 5; 268). Every track has the same `rows` rows, lined up across
 tracks; row k's threshold is `track_total × (k / rows)^row_exponent` (`earth_tech::threshold`,
@@ -142,7 +142,7 @@ track's rows stay "??" (nothing upcoming telegraphed).
 work, [earth_tech_rows.md](earth_tech_rows.md).
 
 **What carries.** A retirement keeps the timeline's Earth Tech: the run's stock goes to Earth
-first (`career::retire`), before the gap moves the calendar. **The gap grows the
+first (`career::retire_noted`), before the gap moves the calendar. **The gap grows the
 tracks** (232, 444; `earth_tech::gap_day`): each of its days, before the calendar moves, is a
 normal day of passive, Focus and project grants, by the player's ticks and the Focus share and Theorem's multiplier held at the retirement, the
 Rationalist rank's part at the rank the fading score gives that day (515), and rows its points reach are reached as usual; nothing is sent (no funnel,

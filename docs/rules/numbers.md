@@ -14,7 +14,7 @@ the arrival's wave gap to whole days, arrival). A count that must cover a value 
 
 **Whole powers are exact.** `Fx::pow_int` builds `x^n` by repeated multiplication at 10^-18
 in `i128` and floors once to 10^-6, so 1.15^2 is 1.3225, not the float floor 1.322499. It
-serves every whole power in play (cost curves, land, ideology ranks and modifier, boredom's
+serves every whole power in play (cost curves, land, ideology ranks, boredom's
 escalation, talent points, intel rank strength, a repeatable project's cost
 growth). A negative power is `1 / x^|n|`, floored once. Only float factors use floats,
 through `libm` (`crate::math`): the retirement

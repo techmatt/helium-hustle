@@ -33,10 +33,11 @@ from difflib import SequenceMatcher
 from pathlib import Path
 
 import engine_text
-import prose
 import text_sheet
 from text_context import effect_lines
-from simbuild import ROOT, build_sim
+from simbuild import ROOT, base_commit, build_sim
+from text_forms import parse
+from text_strings import FILES, apply, picker, read_all, rows_of, scan
 
 ALLOW = ROOT / 'scripts' / 'text_check.json'
 
@@ -206,12 +207,6 @@ def git(*args):
     return subprocess.run(['git', *args], cwd=ROOT, capture_output=True, text=True, encoding='utf-8')
 
 
-def base_commit():
-    """Where the branch left main, None if git can't say."""
-    r = git('merge-base', 'HEAD', 'main')
-    return r.stdout.strip() if r.returncode == 0 else None
-
-
 def engine_flags(scope):
     """([(id, rule, what)], how many were read, {id: the id it is allowed by}) for the engine's sentences and
     two-word labels: every one, or with scope `changed` those the source didn't hold when the branch left main."""
@@ -239,29 +234,29 @@ def since_main(texts):
     say, or a content file is new)."""
     base = base_commit()
     out = []
-    for stem in prose.FILES:
+    for stem in FILES:
         was = {}
         if base:
             r = git('show', f'{base}:content/{stem}.json')
             if r.returncode == 0:
-                was = {k: v for k, _, _, _, v, _, _ in prose.scan(stem, r.stdout)}
-        out += [k for k, _, _, _, v, _, _ in prose.scan(stem, texts[stem]) if was.get(k) != v]
+                was = {k: v for k, _, _, _, v, _, _ in scan(stem, r.stdout)}
+        out += [k for k, _, _, _, v, _, _ in scan(stem, texts[stem]) if was.get(k) != v]
     return set(out)
 
 
 def check(exe=None, scope='changed', all_acts=False, draft=None):
     """(the flags not allowed, how many strings were read, the allowed flags that didn't trip)."""
-    texts = prose.read_all()
+    texts = read_all()
     if draft is not None:
-        entries = prose.parse(Path(draft).read_text(encoding='utf-8'))
+        entries = parse(Path(draft).read_text(encoding='utf-8'))
         if not entries:
             print(f'{draft}: no strings read')
-        texts, gone, *_ = prose.apply(texts, {k: (None, t) for k, (_, t) in entries.items()}, unstamped_ok=True)
+        texts, gone, *_ = apply(texts, {k: (None, t) for k, (_, t) in entries.items()}, unstamped_ok=True)
         for k in gone:
             print(f'{k}: no such string in content')
     # Every string is there to be repeated; Act 3 and later isn't wanted unless asked for.
-    strings = {k: v for k, v, _ in prose.rows_of(texts, prose.picker(texts, all_acts=True))}
-    wanted = [k for k, _, _ in prose.rows_of(texts, prose.picker(texts, all_acts=all_acts))]
+    strings = {k: v for k, v, _ in rows_of(texts, picker(texts, all_acts=True))}
+    wanted = [k for k, _, _ in rows_of(texts, picker(texts, all_acts=all_acts))]
     if draft is not None:
         wanted = [k for k in wanted if k in entries]
     elif scope == 'changed':

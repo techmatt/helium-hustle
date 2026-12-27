@@ -152,8 +152,7 @@ export function alertPercent(fill: Fx | number): string {
   return `${num(Number(fill) * 100, 1)}%`;
 }
 
-/** Boredom's amount, the one format everywhere it shows (the status bar, the takeover
- * strip): `num`'s. The left column's Resources row alone reads it `compact` (398). */
+/** Boredom's amount, the status bar's format: `num`'s. The left column's Resources row alone reads it `compact` (398). */
 export function boredomAmount(x: Fx | number): string {
   return num(x);
 }

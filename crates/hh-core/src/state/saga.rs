@@ -80,7 +80,7 @@ pub struct Timeline {
     pub invested: BTreeMap<String, Fx>,
     /// What the Timeline view draws (243, display only).
     pub chronicle: Chronicle,
-    /// Launches this timeline, each weighted by how full its pad was (a full pad 1; 270:
+    /// Launches this timeline, the Mass Driver's among them, each weighted by how full it was (a full pad 1; 270:
     /// shipments build Earth's industry, `scouts::launch_factor`). Kept through retirements,
     /// wiped by a fall.
     pub launches: Fx,
@@ -295,7 +295,7 @@ pub struct EarthTechCareer {
     pub seen: BTreeMap<String, u32>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct TimelineEnd {
     pub number: u32,
@@ -330,7 +330,7 @@ pub struct TimelineEnd {
     pub scouts: Vec<ScoutGone>,
     /// Insight held when it ended (the Insight record's measure, cortex.md).
     pub insight: Fx,
-    /// Its launches, weighted by how full each pad was (270, `Timeline::launches`).
+    /// Its launches, weighted by how full each was (270, `Timeline::launches`).
     pub launches: Fx,
     /// Its runs, gaps, chart samples and milestones (243, display only).
     pub chronicle: Chronicle,

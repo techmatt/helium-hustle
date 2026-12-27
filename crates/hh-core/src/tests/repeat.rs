@@ -2,7 +2,7 @@
 //! program's pointer moves at most one costed line a day, and that line runs once per
 //! processor running on the program.
 
-use super::support::{at_step as at, build, own, put};
+use super::support::{at_step as at, build, own, put, var};
 use super::{all_lines_open, f, outcomes, rules, set};
 use crate::modules::economy;
 use crate::state::{
@@ -149,7 +149,7 @@ fn set_repeats_and_a_condition_is_checked_once() {
     use crate::modules::programs::variables;
     let mut g = game(&r, 3);
     super::open_meta(&mut g);
-    r.apply(&mut g, &Action::SetVariable { name: "XX".into(), value: Fx::ZERO.into() }).unwrap();
+    var(&r, &mut g, "XX", Fx::ZERO);
     let small =
         Condition { first: Clause::new(Reading::Variable { name: "XX".into() }, Cmp::Lt, f("100")), rest: None };
     let add = Entry::new(Op::Set { var: "XX".into(), value: SetValue::Add(Fx::ONE) });

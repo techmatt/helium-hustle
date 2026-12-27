@@ -125,7 +125,7 @@ export function newLineStatus(): LineStatus {
 }
 
 /** A red (unparsed) or amber (locked) line, and why: the notes column says the engine's
- * reason as it is (a locked one says what it waits on: "requires a Microwave Receiver"), the
+ * reason as it is (a locked one says what it waits on: "requires a Launch Pad"), the
  * title adds it to the dot's; no reason, a bare title. */
 export function flaggedStatus(dot: 'red' | 'amber', reason: string | null): LineStatus {
   return { dot, note: reason, title: `${DOT_TITLE[dot]}${reason !== null ? `: ${reason}` : ''}`, pass: null, fired: null, repeat: null };
@@ -143,7 +143,7 @@ export function entryStatus(v: View, s: Store, program: number, j: number): Line
   // Amber as the Text mode's parse says it (an `else` under a locked `if` too).
   const locked = p.locked?.[j] ?? null;
   if (locked !== null) return flaggedStatus('amber', locked);
-  // An `else` line never runs (its `if` decides), nor a `continue`, `break` or `breakpoint`: free, like a note.
+  // An `else` line never runs (its `if` decides), nor any other free line (`freeTitle`): free, like a note.
   const free = freeTitle(e);
   if (free !== null) return noteStatus(free);
   const span = daysPerWake(s.speed) > 1;

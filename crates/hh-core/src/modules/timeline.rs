@@ -584,7 +584,7 @@ pub fn on_retire(r: &Rules, g: &mut GameState) {
     if g.saga.victory || g.saga.timeline.is_none() {
         return;
     }
-    // The run's Earth Tech reached Earth before the gap (`career::retire`).
+    // The run's Earth Tech reached Earth before the gap (`career::retire_noted`).
     // The gap moves the calendar day by day: Earth's own research runs on (232, P1), focused
     // as it was at the retirement (444), and the scouts and Earth's warships run on through
     // it (225). The Rationalist rank's part of the research follows its score as the gap fades

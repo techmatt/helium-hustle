@@ -4,7 +4,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use super::support::{act, own, put, retire};
+use super::support::{act, hold, own, put, retire};
 use super::{f, rules, set, set_rank};
 use crate::content::{content, CortexNode, NodeKind};
 use crate::modules::{cortex, economy, projects};
@@ -316,8 +316,7 @@ fn the_logistics_picks_raise_propellant_and_ice_extractors() {
     g.run.buildings.clear();
     own(&mut g, "ice_extractor", 2);
     let pick = |g: &mut GameState, id: &str| {
-        g.career.cortex.ranks.insert(id.into(), 1);
-        g.career.cortex.picks.insert(id.into(), 1);
+        hold(g, id, Some(1));
     };
     pick(&mut g, "logistics-power");
     let factors =
@@ -362,8 +361,7 @@ fn insight_a_day_per_positive_rank_is_flat_and_pays_played_days() {
         set_rank(&r, &mut g, axis, k);
     }
     for (id, k) in [("rhetoric-ranks", 0), ("logic-introspect", 0)] {
-        g.career.cortex.ranks.insert(id.into(), 1);
-        g.career.cortex.picks.insert(id.into(), k);
+        hold(&mut g, id, Some(k));
     }
     assert!(crate::modifiers::modifier(&r, &g, cortex::YIELD_KEY) > Fx::ONE);
     let v = r.view(&g);
@@ -438,15 +436,14 @@ fn passive_thermal_regeneration_makes_energy_in_batteries() {
     set(&mut g, "energy", "0");
     r.advance(&mut g, 1);
     assert_eq!((made(&g), line(&g)), (Fx::ZERO, None));
-    g.career.cortex.ranks.insert("logistics-thermal".into(), 1);
+    hold(&mut g, "logistics-thermal", None);
     let before = g.amount("energy");
     r.advance(&mut g, 1);
     assert_eq!(made(&g), f("6"));
     assert_eq!(g.amount("energy") - before, f("6"));
     assert_eq!(line(&g), Some(("energy", f("2"))));
     // An Energy-output talent multiplies it as any power source's.
-    g.career.cortex.ranks.insert("logistics-power".into(), 1);
-    g.career.cortex.picks.insert("logistics-power".into(), 0);
+    hold(&mut g, "logistics-power", Some(0));
     r.advance(&mut g, 1);
     assert_eq!(made(&g), f("6.6"));
 }
@@ -469,7 +466,7 @@ fn cold_fabrication_cuts_a_fabricators_energy_and_raises_its_output() {
         (used("energy"), used("regolith"), g.run.today.flows["circuits"]["building:fabricator"].produced)
     };
     assert_eq!(day(&mut g), (f("5"), f("1"), f("0.5")));
-    g.career.cortex.ranks.insert("logistics-cold".into(), 1);
+    hold(&mut g, "logistics-cold", None);
     assert_eq!(day(&mut g), (f("4"), f("1"), f("0.6")));
     let v = r.view(&g);
     let b = v.buildings.iter().find(|b| b.id == "fabricator").unwrap();
@@ -488,7 +485,7 @@ fn steady_supply_raises_the_three_processed_goods_alone() {
         ["titanium", "circuits", "propellant", "regolith", "ice", "he3"].map(|x| economy::resource_factor(&r, g, x))
     };
     assert_eq!(factors(&g), [Fx::ONE; 6]);
-    g.career.cortex.ranks.insert("logistics-steady".into(), 1);
+    hold(&mut g, "logistics-steady", None);
     let up = f("1.1");
     assert_eq!(factors(&g), [up, up, up, Fx::ONE, Fx::ONE, Fx::ONE]);
 }
@@ -501,7 +498,7 @@ fn head_start_gives_500_credits_a_run() {
     let mut g = open(&r, "0");
     g.career.flags.insert(crate::modules::timeline::REVEAL_FLAG.into());
     let mut plain = g.clone();
-    g.career.cortex.ranks.insert("logistics-head".into(), 1);
+    hold(&mut g, "logistics-head", None);
     retire(&r, &mut g);
     retire(&r, &mut plain);
     let more = |res: &str| g.amount(res) - plain.amount(res);

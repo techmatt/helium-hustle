@@ -211,9 +211,7 @@ const NEBULAE = [
   { x: 0.7, y: 0.12, r: 0.35, c: '110,30,60' },
 ];
 
-/** The field's backdrop and a unit type's silhouette (a sprite's stand-in until its art
- * loads), for the Space screen (`spaceDraw.ts`), which draws the calendar's scouts and
- * warships. */
+/** The field's backdrop, for the Space screen (`spaceDraw.ts`) and the arrival's picture (`flock/world.ts`). */
 export function drawBackdrop(ctx: CanvasRenderingContext2D, w: number, h: number): void {
   ctx.fillStyle = '#04060c';
   ctx.fillRect(0, 0, w, h);
@@ -234,6 +232,8 @@ export function drawBackdrop(ctx: CanvasRenderingContext2D, w: number, h: number
   }
   ctx.globalAlpha = 1;
 }
+
+/** A unit type's silhouette, a sprite's stand-in until its art loads (`spaceDraw.ts`). */
 export function drawUnit(ctx: CanvasRenderingContext2D, defIdx: number, s: number, px: number, now: number, id: number): void {
   drawShape(ctx, DEFS[defIdx], s, px, now, id);
 }

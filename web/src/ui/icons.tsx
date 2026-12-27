@@ -44,16 +44,6 @@ const AXIS_COLORS: Record<string, string> = {
   rationalist: '#1565c0',
 };
 
-/** Adversary class colors (159's palette), hues the axes leave empty; ATLAS (306) takes the
- * violet the draft rivals had. As text, an adversary takes `--adv-<id>` in style.css, which
- * has a readable variant per theme. No screen draws an adversary chip yet, and no glyph is
- * baked for one: a chip drawn today is a plain color square. */
-const ADVERSARY_COLORS: Record<string, string> = {
-  speculators: '#e3a91b',
-  atlas: '#9a3fbf',
-  swarm: '#00a3ad',
-};
-
 /** Each chip's glyph: the inside of its 24-unit SVG file. */
 const GLYPHS = svgInner(import.meta.glob<string>('../assets/chips/*.svg', { eager: true, query: '?raw', import: 'default' }));
 
@@ -79,12 +69,12 @@ function ChipSvg({ id, fill, glyph, title, size, help }: { id: string; fill: str
   );
 }
 
-/** A chip's color: a resource's, an axis's or an adversary's. */
+/** A chip's color: a resource's or an axis's. */
 export function chipColor(id: string): string {
-  return RESOURCE_COLORS[id] ?? AXIS_COLORS[id] ?? ADVERSARY_COLORS[id] ?? '#999999';
+  return RESOURCE_COLORS[id] ?? AXIS_COLORS[id] ?? '#999999';
 }
 
-/** A chip for a resource, ideology axis or adversary: its color square and glyph.
+/** A chip for a resource or ideology axis: its color square and glyph.
  * A resource with help text opens its help card on hover (302); `plain` keeps the name only. */
 export function Chip({ id, title, size = 14, plain = false }: { id: string; title: string; size?: number; plain?: boolean }) {
   return <ChipSvg id={id} fill={chipColor(id)} glyph={GLYPHS[id] ?? ''} title={title} size={size} help={plain || !(id in RESOURCE_COLORS) ? undefined : resHelp(id)} />;

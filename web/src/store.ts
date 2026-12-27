@@ -955,8 +955,8 @@ function keepStartupMark(v: View, reset: boolean, library: string | null, refuse
     // game's own mark is the player's. A game with no Metaprogramming has none to take, and
     // none is stored: the next game that has one gives it.
     mark = reset ? own : v.startup;
-    markOwed = !v.startup_open;
-    if (!v.startup_open) {
+    markOwed = !v.meta_open;
+    if (!v.meta_open) {
       if (refused) storageRemove(STARTUP_KEY);
       store.startupMark = null;
       return v;
@@ -974,7 +974,7 @@ function keepStartupMark(v: View, reset: boolean, library: string | null, refuse
       // Unreadable: as the game's library.
     }
     mark = readMark(text, was.length) ?? null;
-    if (!v.startup_open) {
+    if (!v.meta_open) {
       // Waiting for Metaprogramming: the mark moves with the library, as the engine's would.
       if (library !== null && JSON.stringify(v.library) !== library) mark = markAfterChange(was, v.library, mark);
       else if (mark !== null && mark >= v.library.length) mark = null;
@@ -1008,7 +1008,7 @@ let startupDue = false;
 /** (435) Unmarks the startup program while it waits for Metaprogramming (the Library's row): with
  * it the row sends `set_startup` instead. */
 export function unmarkWaitingStartup(): void {
-  if (stoodDown || store.view.startup_open) return;
+  if (stoodDown || store.view.meta_open) return;
   storageSet(STARTUP_KEY, markText(null));
   store.startupMark = null;
   emit();
@@ -2210,7 +2210,7 @@ const savesHost = {
  * talent setups and each other, so they travel together). */
 export function exportLibraries(): void {
   // 435: the startup mark travels with the file, as its program's name.
-  const mark = store.view.startup_open ? store.view.startup : store.startupMark;
+  const mark = store.view.meta_open ? store.view.startup : store.startupMark;
   const marked = mark === null ? undefined : store.view.library[mark]?.name;
   const file: LibrariesFile = {
     format: LIBRARIES_FORMAT,
@@ -2259,7 +2259,7 @@ export function importLibraries(f: LibrariesFile, overwrite: boolean): void {
   // wrote over; otherwise the mark stays where it is.
   const mark = markAfterImport(f.startup, readPrograms, held.programs, overwrite, merged);
   if (mark !== undefined && mark !== store.startupMark) {
-    if (store.view.startup_open) act({ type: 'set_startup', loadout: mark });
+    if (store.view.meta_open) act({ type: 'set_startup', loadout: mark });
     else {
       storageSet(STARTUP_KEY, markText(mark));
       store.startupMark = mark;

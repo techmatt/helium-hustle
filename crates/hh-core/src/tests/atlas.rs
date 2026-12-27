@@ -2,6 +2,7 @@
 //! gaps, what is fixed when an action is announced, his price and what paying does, his three
 //! effects and their even fall, his timeline, an old save, and the fall.
 
+use super::support::{hold, var};
 use super::{f, rules};
 use crate::action::Action;
 use crate::fx::Fx;
@@ -47,7 +48,7 @@ fn cycling(r: &Rules, land: &str) -> GameState {
 }
 
 fn near(a: Fx, b: Fx) -> bool {
-    (a - b).max(b - a) <= f("0.00001")
+    super::support::near(a, b, f("0.00001"))
 }
 
 #[test]
@@ -216,7 +217,7 @@ fn the_pay_atlas_line_sets_the_share() {
     assert!(put(&r, &mut g, line("pay atlas 101%")).is_err());
     // 483 (Matt): a variable over 100 is capped at 100, as `send science <variable>` is.
     super::open_meta(&mut g);
-    r.apply(&mut g, &Action::SetVariable { name: "SHARE".into(), value: f("400").into() }).unwrap();
+    var(&r, &mut g, "SHARE", f("400"));
     let entries = crate::tests::support::lines(&r, &g, "pay atlas 20%\npay atlas SHARE%");
     put_ok(&r, &mut g, entries);
     r.advance(&mut g, 1);
@@ -328,7 +329,7 @@ fn a_talent_cuts_his_price_when_an_action_is_announced() {
     let plain = g.career.atlas.next.as_ref().unwrap().price;
     let strength = atlas::strength(&r, &g);
     for talent in ["serenity-attention", "vigilance-attention", "bridge-rhetoric-vigilance"] {
-        g.career.cortex.ranks.insert(talent.into(), 1);
+        hold(&mut g, talent, None);
     }
     g.run.ideology.insert("nationalist".into(), f("100000"));
     assert_eq!(atlas::strength(&r, &g), strength);

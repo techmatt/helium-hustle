@@ -1,6 +1,6 @@
 //! Sandbox (256, `Cheat::Sandbox`, docs/rules/cheats.md): boredom and the calendar frozen,
 //! no retirement, Earth Tech's own growth paused while sends count, and nothing toward
-//! achievements, timeline records or career bests; switched off, play resumes from there.
+//! timeline records or career bests (achievements do count); switched off, play resumes from there.
 
 use super::rules;
 use super::support::cheat;

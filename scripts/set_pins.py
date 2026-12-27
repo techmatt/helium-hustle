@@ -20,9 +20,9 @@ import datetime
 import json
 import re
 import sys
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+from simbuild import ROOT
+
 CLI = ROOT / "crates" / "hh-sim" / "tests" / "cli.rs"
 GAMES = ROOT / "out" / "hh-sim-tests"
 # One test run writes its games files within seconds of each other (a built

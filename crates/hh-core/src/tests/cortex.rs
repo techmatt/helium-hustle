@@ -2,6 +2,7 @@
 //! removing and switching talents, Theorems, the Talents library (360), and what a retirement keeps
 //! and a fall wipes and passes down.
 
+use super::support::hold;
 use super::{f, set};
 use crate::action::Action;
 use crate::modules::{cortex, timeline};
@@ -84,7 +85,7 @@ fn introspect_yields_insight_scaled_by_talents_not_its_cost() {
     add(&r, &mut g, "serenity-cap", None).unwrap();
     add(&r, &mut g, "serenity-humanist", None).unwrap();
     // Serenity's Introspect talent, checked through flows.
-    g.career.cortex.ranks.insert("serenity-introspect".into(), 1);
+    hold(&mut g, "serenity-introspect", None);
     let (costs, _) = crate::modules::programs::flows(&r, &g, c);
     assert_eq!(costs["energy"], f("1"), "Introspect costs 50% less Energy");
 }
@@ -144,7 +145,7 @@ fn talents_already_cut_off_block_no_removal() {
         add(&r, &mut g, n, None).unwrap();
     }
     for n in ["serenity-retire", "vigilance-intel"] {
-        g.career.cortex.ranks.insert(n.into(), 1);
+        hold(&mut g, n, None);
         g.career.cortex.order.push(n.into());
     }
     let err = r.apply(&mut g, &Action::CortexRemove { node: "logic-root".into() }).unwrap_err();

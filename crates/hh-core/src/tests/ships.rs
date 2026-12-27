@@ -1,7 +1,7 @@
 //! Item 299: player-built ships (the Ships group), Act 2's new quests (Feed the Yards, Know
 //! Thyself, A Ship of Your Own) and excess production funding projects.
 
-use super::support::nearly_paid;
+use super::support::{hold, nearly_paid};
 use super::{complete_chain_before, f, revealed, rules};
 use crate::content::content;
 use crate::modules::{economy, events, projects, scouts};
@@ -248,11 +248,11 @@ fn know_thyself_gives_one_more_talent_point_for_good() {
     let points = crate::modules::cortex::bonus_points(&r, &g);
     let nodes: Vec<String> = content().cortex.nodes.iter().take(3).map(|n| n.id.clone()).collect();
     for n in &nodes[..2] {
-        g.career.cortex.ranks.insert(n.clone(), 1);
+        hold(&mut g, n, None);
     }
     events::check(&r, &mut g);
     assert!(!g.career.completed_quests.contains("qknow_thyself"), "two spent");
-    g.career.cortex.ranks.insert(nodes[2].clone(), 1);
+    hold(&mut g, &nodes[2], None);
     events::check(&r, &mut g);
     assert!(g.career.completed_quests.contains("qknow_thyself"), "three spent");
     assert_eq!(crate::modules::cortex::bonus_points(&r, &g), points + 1);

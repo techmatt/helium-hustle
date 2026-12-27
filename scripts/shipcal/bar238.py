@@ -25,9 +25,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 sys.path.insert(0, HERE)
 from battlecfg import write  # noqa: E402
+from calib import OUT  # noqa: E402
 
 CALIB = os.path.join(HERE, 'calib.py')
-OUT = os.path.join(ROOT, 'out', 'shipcal')
 # Small ships with capitals, beside calib's built-in mixes (budget shares; 337).
 EXTRA_MIXES = {
     'ranger_dread': 'ranger=2,dreadnought=1',

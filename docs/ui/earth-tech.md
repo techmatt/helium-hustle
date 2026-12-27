@@ -1,6 +1,7 @@
 # Earth Tech view
 
-The Earth Tech takeover (`web/src/ui/EarthTechView.tsx`, helpers `earthTechData.ts`), opened
+The Earth Tech takeover (`web/src/ui/EarthTechView.tsx`; a node and its card: `EarthTechNode.tsx`;
+helpers: `earthTechData.ts`), opened
 by the engine's `earth_lab` nav tile ("Earth Tech"), which opens with the reveal. It renders
 `view.earth_tech` (`crates/hh-core/src/view/earth_tech.rs`; the rules:
 [rules/earth_tech.md](../rules/earth_tech.md)) and sends the three Earth Tech actions; it

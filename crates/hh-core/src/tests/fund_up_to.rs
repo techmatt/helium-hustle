@@ -1,7 +1,7 @@
 //! (466) `fund <repeatable project> up to N` and a plain `fund` of one: when each is done, where
 //! its rate ends, and what the editors say (docs/rules/programs-fund.md, *Fund up to N*).
 
-use super::support::{at, write};
+use super::support::{at, var, write};
 use super::{complete_chain_before, f, open_if, open_meta, outcomes, revealed, rules, set};
 use crate::content::content;
 use crate::modules::{events, programs, projects};
@@ -238,7 +238,7 @@ fn both_numbers_may_be_variables() {
     let r = rules();
     let mut g = game(&r);
     for (n, v) in [("RATE", "5"), ("SHIPS", "1")] {
-        r.apply(&mut g, &Action::SetVariable { name: n.into(), value: f(v).into() }).unwrap();
+        var(&r, &mut g, n, f(v));
     }
     let text = "fund picket RATE up to SHIPS";
     write(&r, &mut g, text);
@@ -295,7 +295,7 @@ fn the_warning_shows_only_on_a_plain_line_inside_an_until_done() {
 fn tab_offers_up_to_after_a_repeatable_projects_name_or_amount() {
     let r = rules();
     let mut g = game(&r);
-    r.apply(&mut g, &Action::SetVariable { name: "RATE".into(), value: f("5").into() }).unwrap();
+    var(&r, &mut g, "RATE", f("5"));
     let shown = |text: &str| complete(&r, &g, text, 0).map(|c| c.show);
     for text in [
         "fund picket",

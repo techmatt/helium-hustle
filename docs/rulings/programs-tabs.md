@@ -3,7 +3,8 @@
 Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean).
 Split from [programs-editor.md](programs-editor.md) (426): what a tab holds besides its
 lines, its unsaved edits (which a program's `load` never replaces) and its source Library
-program. The Library's rows and the tabs' lights: [programs-panels.md](programs-panels.md).
+program. The Library's rows: [programs-panels.md](programs-panels.md); the
+tabs' lights: [programs-status.md](programs-status.md).
 The `load` line itself: [programs-meta.md](programs-meta.md).
 
 - **A program's `load` never replaces unsaved work (Matt, Dec 17; 395).** If the tab a
@@ -11,7 +12,7 @@ The `load` line itself: [programs-meta.md](programs-meta.md).
   last loaded into or saved from that tab; an empty tab never counts; text written from
   scratch and never saved does), the line does not load: it is done, the step only, and its
   own tab's light goes yellow with "<tab> has unsaved edits" (the "no pad ready" pattern); 441: the page may pause on it
-  ([programs-panels.md](programs-panels.md), *Breaks*).
+  ([programs-status.md](programs-status.md), *Breaks*).
   Saving the tab to the Library, or a manual Load into it, clears the state, and the next
   pass loads normally. A manual Load from the Library still overwrites without a block. The
   state is saved with the game and goes wherever the tab's text goes. *Defaults (395):* a

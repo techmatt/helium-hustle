@@ -23,7 +23,7 @@ How the web client finds each kind's art (what this mirrors; change both togethe
 
 An objective modal's `image` (a scene panel shown in place of its quest's picture) is not a
 kind here: the quest keeps its own picture everywhere else. Nor are Earth Tech rows: they
-have no art of their own, only their track's emblem drawn in code (`EarthTechView.tsx`).
+have no art of their own, only their track's emblem drawn in code (`EarthTechNode.tsx`).
 """
 
 import argparse

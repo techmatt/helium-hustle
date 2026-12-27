@@ -5,13 +5,11 @@
 use super::support::{act, put};
 use super::{all_lines_open, outcomes, rules, set};
 use crate::modules::{economy, programs};
-use crate::state::{Entry, GameState, Holding, LineOutcome as O, Op, ResultKind as K, Verb};
+use crate::state::{Entry, GameState, LineOutcome as O, Op, ResultKind as K, Verb};
 use crate::{Action, Rules};
 
 fn game(r: &Rules) -> GameState {
-    let mut g = all_lines_open(r);
-    g.run.buildings.insert("data_center".into(), Holding::starting(3));
-    g.run.buildings.insert("solar_panel".into(), Holding::starting(10));
+    let mut g = super::blank_lines::game(r);
     economy::refresh(&mut g);
     g
 }

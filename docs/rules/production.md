@@ -24,7 +24,7 @@ dropdown the base, the years' growth, the growth a year now, and the level multi
 sources, each a line.
 **Shipments raise shipyard output** (Matt, Dec 5; 270; `scouts::launch_factor`): one of `L`'s
 sources is `1 + launch_bonus_max × N / (N + launch_bonus_half)`, `N` the timeline's launches
-(`Timeline::launches`), each weighted by how full its pad was (cargo over a full pad's, at most
+(`Timeline::launches`), a pad's or the Mass Driver's, each weighted by how full it was (its cargo over a full load, at most
 1: [shipments.md](shipments.md); none in Sandbox). A bonus, never required: what a launch pays (demand,
 Promote, prices) doesn't enter it. It is the reward of the quest Feed the Yards (299, 2.3: the
 `yards_fed` flag, kept for good; `scouts::launches_count`): before that quest is done it is ×1

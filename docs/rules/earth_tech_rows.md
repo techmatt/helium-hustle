@@ -35,8 +35,7 @@ speculators' countdown, before the day's rate and clamp, so the funnel takes its
 branch its `axiom` effect names (`earth_tech::axioms`, added to the tree's:
 [cortex.md](cortex.md)): each track's is the branch whose capstone boosts that track. Each also
 gives one talent point while held (Matt, Dec 26; 513), which the Cortex's points tooltip names. Both go
-with the timeline (a fall wipes it with the Cortex setup), and carries a placeholder bonus as
-its add-on, never on its track's lever key (271).
+with the timeline (a fall wipes them with the Cortex setup). Each node also carries a placeholder bonus as its add-on, never on its track's lever key (271).
 
 **Overclocking** (Industry R2, 350; the price growth cut before, now Modular Construction's
 research, [research.md](research.md)): its flag opens both overclock commands ([commands.md](commands.md)),

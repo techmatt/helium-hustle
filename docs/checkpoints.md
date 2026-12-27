@@ -17,8 +17,7 @@ with a save written:
   and qa's Act 2 phase starts from 2.1's. A quest with no checkpoint (the later ones) is
   still played live in the page (`gameAtQuest`, `web/src/autoplay.ts`).
 - **for each named checkpoint** in `configs/sim/checkpoints.json`: a moment in that same
-  career (`when`: the first moment of run `run` or a later one, or with `project_unfunded`
-  the first at which that project is open with nothing paid, or with `finishes` the first
+  career (`when`: the first moment of run `run` or a later one, or with `finishes` the first
   moment that project is open in the run that completes it, whichever run that is) and its
   **overrides**, a list of cheat actions (`Action::Cheat`'s JSON) applied to the save. The Menu
   lists it under Saves' *New game from…* (Cheats on); a row with `"dev": true` is listed only behind the

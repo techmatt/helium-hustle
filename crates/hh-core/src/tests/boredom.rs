@@ -165,10 +165,9 @@ fn every_rule_reading_an_ideology_rank_is_accounted_for_in_details() {
         .filter(|p| {
             let s = std::fs::read_to_string(p).unwrap();
             let own = p.file_name().is_some_and(|n| n == "ideology.rs");
-            const READS: [&str; 9] = [
+            const READS: [&str; 8] = [
                 "ideology::rank(",
                 "ideology::positive_ranks(",
-                "ideology::major(",
                 "ideology::rank_for_score(",
                 "ideology::output_factor(",
                 "ideology::tool_factor(",
@@ -337,7 +336,7 @@ fn selling_refunds_half_the_average_price_paid() {
     let paid = c0 - g.amount("credits");
     let avg = paid / Fx::from_int(2);
     let before = g.amount("credits");
-    // A rank swing can't change what comes back (the panel is untagged anyway).
+    // Half the average price paid, whatever today's price is.
     r.apply(&mut g, &Action::Sell { building: "solar_panel".into() }).unwrap();
     assert_eq!(g.amount("credits") - before, avg * f("0.5"));
     let before = g.amount("credits");

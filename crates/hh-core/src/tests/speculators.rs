@@ -2,6 +2,7 @@
 //! and a day do to a good's demand level, the waves' timing, size and split, how a crowd
 //! leaves, a run's fresh start, and an old save's.
 
+use super::support::hold;
 use super::{f, rules};
 use crate::fx::Fx;
 use crate::modules::economy::CREDITS;
@@ -11,7 +12,7 @@ use crate::Rules;
 
 /// Within a few rounding steps.
 fn near(a: Fx, b: Fx) -> bool {
-    (a - b).max(b - a) <= f("0.0001")
+    super::support::near(a, b, f("0.0001"))
 }
 
 fn sum_crowds(g: &GameState) -> Fx {
@@ -95,7 +96,7 @@ fn only_the_talent_has_a_promote_remove_speculators() {
         m.speculators = f("10");
     }
     let lift = demand::promote_share(&r, &g);
-    g.career.cortex.ranks.insert("rhetoric-promote".into(), 1);
+    hold(&mut g, "rhetoric-promote", None);
     assert_eq!(demand::promote_share(&r, &g), lift);
     demand::promote(&r, &mut g, "he3");
     assert_eq!(g.run.markets["he3"].speculators, f("9.8"));
@@ -128,14 +129,14 @@ fn a_wave_lands_every_interval_sized_by_the_credits_earned_lately() {
     assert_eq!(to_the_wave(&r, &mut g, &a_day.to_string()), every);
     assert_eq!(g.run.waves.landed, 1);
     let size = Fx::from_int(every as i64);
-    assert!((sum_crowds(&g) - size).max(size - sum_crowds(&g)) <= Fx::ONE, "one a day's credits: {}", sum_crowds(&g));
+    assert!(super::support::near(sum_crowds(&g), size, Fx::ONE), "one a day's credits: {}", sum_crowds(&g));
     let goods = g.run.markets.len() as i64;
     let even = (size - size * p.wave_pay_share).mul_ratio(1, goods);
     let he3 = g.run.markets["he3"].speculators;
     let want = even + size * p.wave_pay_share;
-    assert!((he3 - want).max(want - he3) <= Fx::ONE, "{he3} for {want}");
+    assert!(super::support::near(he3, want, Fx::ONE), "{he3} for {want}");
     let titanium = g.run.markets["titanium"].speculators;
-    assert!((titanium - even).max(even - titanium) <= Fx::ONE, "{titanium} for {even}");
+    assert!(super::support::near(titanium, even, Fx::ONE), "{titanium} for {even}");
     assert!(near(g.run.markets["titanium"].speculators, g.run.markets["circuits"].speculators));
     assert_eq!(g.run.markets["he3"].revenue, Fx::ZERO, "the pay since the last wave starts over");
     let line = g.run.activity.iter().rev().find(|a| a.kind == "speculator_wave").unwrap();
@@ -229,8 +230,8 @@ fn talents_and_the_dossier_make_waves_smaller_and_rarer() {
     let r = rules();
     let mut g = r.new_game(1);
     assert_eq!(speculators::wave_mult(&r, &g), Fx::ONE);
-    g.career.cortex.ranks.insert("vigilance-attention".into(), 1);
-    g.career.cortex.ranks.insert("bridge-rhetoric-vigilance".into(), 1);
+    hold(&mut g, "vigilance-attention", None);
+    hold(&mut g, "bridge-rhetoric-vigilance", None);
     assert_eq!(speculators::wave_mult(&r, &g), f("0.7"));
     super::set_rank(&r, &mut g, "nationalist", 5);
     assert_eq!(speculators::wave_mult(&r, &g), f("0.7") * f("0.85"));

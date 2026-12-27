@@ -24,10 +24,10 @@ fn the_programming_unlocks_cheat_owns_every_unlock_without_accelerating() {
     let r = rules();
     let mut g = revealed(&r, 7);
     assert!(!r.view(&g).programming_unlocks_owned);
-    assert!(!r.view(&g).if_open && !r.view(&g).startup_open);
+    assert!(!r.view(&g).if_open && !r.view(&g).meta_open);
     cheat(&r, &mut g, Cheat::ProgrammingUnlocks);
     let v = r.view(&g);
-    assert!(v.programming_unlocks_owned && v.if_open && v.startup_open && v.variables_open);
+    assert!(v.programming_unlocks_owned && v.if_open && v.meta_open);
     assert!(g.cheated && !g.accelerated, "a cheat, not an accelerator");
     // A fall keeps them: career flags.
     reach_arrival(&r, &mut g);
@@ -48,7 +48,7 @@ fn a_kept_research_is_owned_for_good_and_metaprogramming_is_left_to_buy() {
     r.apply(&mut g, &kept("programming")).unwrap();
     r.apply(&mut g, &kept("conditional_logic")).unwrap();
     let v = r.view(&g);
-    assert!(v.if_open && !v.startup_open && g.cheated && !g.accelerated);
+    assert!(v.if_open && !v.meta_open && g.cheated && !g.accelerated);
     let row = |id: &str| v.research.iter().find(|x| x.id == id).map(|x| (x.visible, x.done));
     assert_eq!(row("metaprogramming"), Some((true, false)), "on sale");
     let lines = vec![act(Verb::Retire, None, None, None), Entry::command("idle", 1)];

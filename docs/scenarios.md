@@ -7,7 +7,8 @@ Named starting states (`scenarios/*.json`, listed in `scenario.rs` `FILES`), lai
 new game: `{"name", "description", "start": {"tick", "resources", "buildings", "panels",
 "programs"}}`, every key required, and optional `flags` (career flags set), `projects`
 (counted completed once in their scope, rewards live) and `events`
-(taken as fired: unlocks applied, seen, a quest among them completed) and `speculators` (how
+(taken as fired: unlocks applied, seen, a quest among them completed, which pays nothing a
+quest gives at a run's start, but Big Launch's price for each run's first full launch does count, 513) and `speculators` (how
 many are on each good's market, as if a wave had landed this run); a listed resource or
 building (owned and active) replaces
 the new game's value, panels add to the run's enabled panels, programs replace queues from the

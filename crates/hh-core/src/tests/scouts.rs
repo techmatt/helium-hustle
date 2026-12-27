@@ -2,7 +2,7 @@
 //! is played by its own step (`timeline::tick`, the day's last), the rest of the day
 //! aside: the scouts read nothing of the run but Earth Tech's tracks.
 
-use super::support::retire;
+use super::support::{near, retire};
 use super::{f, revealed, rules, set_rank};
 use crate::action::Action;
 use crate::battle;
@@ -520,7 +520,7 @@ fn earth_production_is_a_calendar_curve() {
     let on_curve = |g: &GameState| {
         let day = g.saga.timeline.as_ref().unwrap().day as i64;
         let want = p.production_base + p.production_growth * Fx::from_int(day).mul_ratio(1, dpy);
-        (at(g) - want).max(want - at(g)) <= f("0.00005")
+        near(at(g), want, f("0.00005"))
     };
     // Timeline 1 starts in 2120 already 20 years along; 2150 is the same in both timelines.
     let mut one = revealed(&r, 3);
@@ -532,7 +532,7 @@ fn earth_production_is_a_calendar_curve() {
     calendar_to(&r, &mut two, timeline::day_of_year(&r, 2150));
     assert!(on_curve(&two));
     // To the curve's rounding (timeline 1 starts on 2120's first day since 288).
-    assert!((at(&two) - at(&one)).max(at(&one) - at(&two)) <= f("0.00005"), "the same year, the same production");
+    assert!(near(at(&two), at(&one), f("0.00005")), "the same year, the same production");
 }
 
 /// Shipments build Earth's industry (Matt, Dec 5; 270): each launch this timeline counts,

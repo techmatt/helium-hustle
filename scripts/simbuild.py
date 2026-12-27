@@ -1,5 +1,6 @@
-"""The test lanes' hh-sim for the scripts that run it (set_golden.py, effect_audit.py,
-warning_checks.py): where Cargo puts it, and its build. Imported, not run.
+"""The test lanes' hh-sim for the scripts that run it (`git grep simbuild
+scripts`): where Cargo puts it, and its build; and the repo's root and the branch's base for
+any script. Imported, not run.
 
 The lanes' build (320; `--profile test`, into target/debug), not --release: after `cargo
 test-fast` it is already built (an incremental rebuild after a content edit, where release
@@ -13,6 +14,12 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+def base_commit():
+    """Where the branch left main, None if git can't say."""
+    r = subprocess.run(["git", "merge-base", "HEAD", "main"], cwd=ROOT, capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 else None
 
 
 def target_dir():

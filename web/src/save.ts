@@ -42,7 +42,7 @@ export interface Save {
   /** With a summary open, the ended run's last state (its backdrop), so a reload keeps
    * that day behind the summary. */
   backdrop?: string | null;
-  /** The last speed played, for Continue. */
+  /** The last speed played other than pause, for Resume. */
   resumeSpeed?: Speed;
   /** The one-off events whose popup this career has shown (Settings' "Hide popups for
    * events you've already seen"). */

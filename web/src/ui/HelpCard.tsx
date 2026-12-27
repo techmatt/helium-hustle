@@ -23,7 +23,7 @@ import { Project } from './Projects';
 import { ResearchCard } from './Research';
 import { PartCard, TrackCards } from './earthTechCards';
 import { InHoverCard } from './effectLines';
-import { lineText } from './ProgramLogic';
+import { lineText } from './programWords';
 import { helpText, termHelp } from './helpText';
 import { placeCard } from './helpPlace';
 import { Chip, chipColor, Diamond, NavIcon } from './icons';

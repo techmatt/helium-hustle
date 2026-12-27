@@ -66,7 +66,8 @@ the clock, hash-map and platform-float bans; never `#[allow]` them.
   `docs/rules/` file a changed mechanic touches: a diff doesn't show the prose it left stale.
   For a removed or moved mechanic, also grep its prose names ("Stress Tolerance", "Earth Tech's
   growth cut"), not only its id, by the word's stem ("fad" finds fade, faded and fading), across
-  `docs/`, `content/` text and `crates/` comments and param descriptions.
+  `docs/`, `content/` text, `crates/` comments and param descriptions, and the comments in
+  `configs/sim/` (its program files restate rules).
 
 ## Docs rules
 
@@ -135,14 +136,15 @@ test*.
   process (the `cargo`, `node` or test binary), never on a launcher that returns before the work
   is done (recipe: README, *Test lanes*). A running `hh-sim.exe` blocks its own rebuild (README,
   *This machine*).
-- **One cargo at a time in a target dir.** A parallel helper gets its own (README, *Build and
+- **One cargo at a time in a target dir**, and no edit to a Rust file while one compiles: the build
+  cache builds from this worktree. A parallel helper gets its own (README, *Build and
   test*, "A second target dir").
 - **A read that must not be tuned on** takes fresh seeds (`python scripts/seeds.py next N
   --take`) and records them in the ledger, [docs/seeds.md](docs/seeds.md).
 - **Deploy to GitHub Pages only when Matt asks:** `npm run deploy` in `web/` (web/README.md).
 - **Browser checks, sweeps and e2e run against `vite preview`** (a static build), never the dev
   server: its watcher rebuilds the wasm and reloads the page when engine sources change.
-- **Before removing or moving a name in `web/src`, grep `experiments/results/` for it:** its
+- **Before removing or moving a name in `web/src` or a field of the engine's view, grep `experiments/results/` for it:** its
   write-up scripts read `web/src` as text.
 - **Write files with Write/Edit, not a shell heredoc or `sed`.** Scripts that write files:
   README, *This machine*.

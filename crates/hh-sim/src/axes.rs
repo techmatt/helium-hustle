@@ -171,11 +171,12 @@ const RULING: [&str; 2] = ["blueprint_archive", "lunar_cartography"];
 /// The agent spec of a skill on an axis (`k` its `commit` knob value): the skilled or
 /// the medium player committed to the axis (`--knobs`: more of its knobs).
 fn spec(skill: &str, k: usize, knobs: Option<&str>) -> String {
-    let base = match skill {
+    let mut base = match skill {
         "skilled" => crate::agents::skilled(Some(k)),
         _ => crate::agents::medium(Some(k)),
     };
-    format!("{base}{}", knobs.map_or(String::new(), |x| format!(",{x}")))
+    crate::agents::add_knobs(&mut base, knobs.unwrap_or(""));
+    base
 }
 
 pub(crate) fn medium_start() -> Scenario {

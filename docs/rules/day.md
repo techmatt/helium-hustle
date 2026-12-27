@@ -45,8 +45,7 @@ counts it. Before each tick `Rules::advance` commits an open Cortex draft (376,
 15. The run's **day** count rises.
 16. If the Telescope's quest completed today (Act 1 held at the tick's start and no longer
     does), the run **retires as Act 1's end**, Sandbox or not. Otherwise boredom at its cap
-    **forces retirement**, or a program's `retire` line that ran today retires the run
-    voluntarily, after sending the run's Earth Tech. The next run starts at once (career).
+    **forces retirement**, or a program's `retire` line that ran today retires the run voluntarily. In a timeline each sends the run's Earth Tech first. The next run starts at once (career).
 17. **Timeline** (after the reveal): Earth Tech's day (earth_tech), the calendar moves a day,
     the swarm's scouts and Earth's warships have it (scouts); from the arrival date, repair
     and the wave due: Earth falls with its fleet, the timeline is won with the mothership (arrival).

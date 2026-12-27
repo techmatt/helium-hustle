@@ -14,12 +14,13 @@ and puts `start_processors` on the first (436); the rest start free.
 Centers grant (1 each, a Cryo Data Center 3, paid or not) plus the Cortex's `processors_add`. When that drops (a Data Center sold or set inactive),
 assignments are cut from the last program first. A processor gained mid-run (a new Data
 Center) starts unassigned. Each day at most the processors resource (economy.md: 1 per
-*working*, upkeep-paid Data Center) runs: when fewer work than are assigned, the shortfall
+*working*, upkeep-paid Data Center, 3 per Cryo Data Center) runs: when fewer work than are assigned, the shortfall
 comes off the last programs first for that day, and their assignments stay. Processors
 repeat, they never speed a program up (430): its pointer moves at most one costed line a day,
 and that line runs once per processor running on it (*Running*).
 
-**Instructions** (`state::Op`; flat, `<verb> <target> [amount]`: docs/rulings/programs.md). Every line
+**Instructions** (`state::Op`; flat, `<verb> <target> [amount]`: docs/rulings/programs.md; every file a new
+kind of line touches: [../extending.md](../extending.md), *A new program line kind*). Every line
 but the two text lines, `else`, a passed `else if`, `continue`, `break`, `breakpoint` and locked ones (*Locked lines*) costs the program's day, with something
 to do or not:
 

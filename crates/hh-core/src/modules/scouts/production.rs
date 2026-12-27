@@ -65,7 +65,7 @@ pub fn launches_count(g: &GameState) -> bool {
 }
 
 /// Shipments build Earth's industry (270): Earth production's factor from this timeline's
-/// launches `L` (each weighted by how full its pad was: `shipments::launch`),
+/// launches `L` (a pad's or the Mass Driver's, each weighted by how full it was: `shipments::record_launch`),
 /// `1 + launch_bonus_max × L / (L + launch_bonus_half)`. A source of `earth_production_mult`
 /// (`modifiers::Source::Launches`); 1 with no timeline. Payouts, demand and Promote don't
 /// touch it.

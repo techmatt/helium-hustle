@@ -15,7 +15,7 @@
 //! - command: `programs::unlocked`, `programs::visible` (also used in any run), both in
 //!   `programs/interpreter.rs`
 //! - research item: `research::visible` (offered to buy), `research::shown` (the views':
-//!   its `requires` bought this run too)
+//!   its `requires` met too, bought this run or held for good)
 //! - project: `projects::unlocked` (open to funding)
 //! - Earth Tech track: `earth_tech::track_open`
 //! - resource: `economy::shown`

@@ -1,7 +1,7 @@
 # Cortex view
 
 The Cortex takeover (`web/src/ui/Cortex.tsx`, the wheel and its clicks; `cortexTree.ts`, the nodes and
-what the engine says of them; `CortexTip.tsx`, the hover text; `CortexTheorems.tsx`, the plaques; drawing in
+what the engine says of them; `CortexSocket.tsx`, a node's drawing; `CortexTip.tsx`, the hover text; `CortexTheorems.tsx`, the plaques; drawing in
 `cortexLayout.ts`, `cortexDecor.ts`, `cortexGlyphs.ts`, `cortexCss.ts`), opened by the Cortex nav tile once quest 2.2 Artificial Cognition is done. It
 renders `view.cortex` (`crates/hh-core/src/view/cortex.rs`; the rules:
 [rules/cortex.md](../rules/cortex.md); Matt's rulings: [rulings/cortex-view.md](../rulings/cortex-view.md),
@@ -18,7 +18,7 @@ strand and what a Theorem costs all come from the engine.
   entrances, tiers 2 to 4, Knowledge Exchange (one open book in all five), the capstone at the
   rim. A bridge sits between its two sectors, dashed to the talent at each end. Every line is
   straight and works both ways: a talent at either end opens the other. None crosses another or
-  runs under a talent it doesn't join (`scripts/unit.mjs` checks both against content). Every
+  runs under a talent it doesn't join (`scripts/unit/cortex.mjs` checks both against content). Every
   talent is always drawn. Nothing is hidden for not being reached yet: a talent out of reach is
   dim (locked), and its hover outlines every talent that would open it (`near`), with no line saying it is locked (481). Left-click adds a rank, right-click takes one back (461: a Theorem too, until it works: learned while paused, or waiting). The core shows
   the free points and, above them, a diamond a branch and the count of free Axioms.

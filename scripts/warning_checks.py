@@ -48,8 +48,7 @@ Checks:
   ideology) out of date with its content; rerun that script. It reads the effect audit's rows,
   so `--no-effects` skips it too.
 - text: a flag of docs/text-rules.md's rules on a string new or changed since the branch left
-  main (`scripts/text_check.py`; one line a flag, ten at most, then the count), or its ledger or
-  allow list unreadable. A flag Matt accepts goes in scripts/text_check.json, with why.
+  main (`scripts/text_check.py`; one line a flag, ten at most, then the count), or its allow list unreadable. A flag Matt accepts goes in scripts/text_check.json, with why.
 - qa: the last `npm run qa` in this tree (`out/qa/report.json`, if any) had a pass that
   never reached the ending (its `ended` false): qa stalled unnoticed from 071 to 082.
 - human (off unless `--human`): the human floor (Matt, 147): the skilled player behind a
@@ -78,7 +77,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from simbuild import ROOT, build_sim, target_dir
+from simbuild import ROOT, base_commit, build_sim, target_dir
 
 CORE = ROOT / "crates" / "hh-core"
 SRC = CORE / "src"
@@ -358,10 +357,10 @@ def check_rules_docs():
     golden = num(r"const GOLDEN_REVISION: u32 = (\d+);", tests)
     if now != golden:
         warn("docs", f"RULES_REVISION is {now}, the golden constants' {golden} (python scripts/set_golden.py)")
-    base = run(["git", "merge-base", "HEAD", "main"])
-    if base.returncode != 0:
+    base = base_commit()
+    if base is None:
         return
-    show = lambda path: (lambda r: r.stdout if r.returncode == 0 else None)(run(["git", "show", f"{base.stdout.strip()}:{path}"]))
+    show = lambda path: (lambda r: r.stdout if r.returncode == 0 else None)(run(["git", "show", f"{base}:{path}"]))
     was, was_print = revision(show(lib_rs)), fingerprint(show(tests_rs))
     if was and was_print and was == now and was_print != fingerprint(tests):
         warn("docs", f"the golden fingerprint moved since main ({was_print} to {fingerprint(tests)}) but RULES_REVISION is still {now}")
@@ -522,10 +521,10 @@ def touched():
     """Paths changed since the branch left main, committed or not; None when git
     can't say (then every check runs)."""
     git = lambda *a: run(["git", *a])
-    base = git("merge-base", "HEAD", "main")
-    if base.returncode != 0:
+    base = base_commit()
+    if base is None:
         return None
-    diff = git("diff", "--name-only", base.stdout.strip())
+    diff = git("diff", "--name-only", base)
     new = git("ls-files", "--others", "--exclude-standard")
     if diff.returncode != 0 or new.returncode != 0:
         return None
@@ -574,7 +573,8 @@ def check_tables():
         warn("tables", line)
 
 
-TEXT_PATHS = ("content/", "docs/text-rules.md", "scripts/text_", "scripts/prose.py")
+TEXT_PATHS = ("content/", "docs/text-rules.md", "scripts/text_", "scripts/prose.py", "scripts/engine_text.py",
+              "crates/hh-core/src/view")
 TEXT_LINES = 10
 
 

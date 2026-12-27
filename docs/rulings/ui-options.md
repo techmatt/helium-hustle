@@ -43,7 +43,7 @@ as built: [rules/cheats.md](../rules/cheats.md); the Menu as built: [ui/menu.md]
   usually stale is fine. The developer switch (`?dev`) and cheats stay there.
 - **The Settings tab (Matt, Dec 15; 372: the Options page).** What Matt sees is only what he
   asked for or needs for play: the settings (Theme, Hide popups for events you've seen, Break
-  on load failure (Dec 20; 416: [programs-panels.md](programs-panels.md), *Breaks*), Speed
+  on load failure (Dec 20; 416: [programs-status.md](programs-status.md), *Breaks*), Speed
   after retirement (Dec 21; 435, below), Skip intro) and Cheats (the switch; Set current
   quest; All speeds (*default, 431:* while it shows 50x and 200x, the unbought Accelerated
   Scheduling card says the speeds come from Cheats); Play scene; the autoplayer's Player and Ideology), and the saves set

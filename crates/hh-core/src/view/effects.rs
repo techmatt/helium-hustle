@@ -639,25 +639,7 @@ fn merged(gs: Vec<EffectGroup>) -> Vec<EffectGroup> {
 /// What holding career flag `flag` opens: buildings, commands, panels and projects naming it.
 fn opened_by_flag(flag: &str) -> Vec<EffectGroup> {
     let c = content();
-    let mut out = Vec::new();
-    let bs: Vec<EffectItem> = c
-        .buildings
-        .iter()
-        .filter(|b| matches!(&b.requires, Requirement::Flag { flag: f } if f == flag))
-        .map(|b| EffectItem::opened("building", &b.id, &b.name))
-        .collect();
-    if !bs.is_empty() {
-        out.push(group(if bs.len() > 1 { "Opens buildings" } else { "Opens building" }, bs));
-    }
-    let cs: Vec<EffectItem> = c
-        .commands
-        .iter()
-        .filter(|x| matches!(&x.requires, Requirement::Flag { flag: f } if f == flag))
-        .map(|x| EffectItem::opened("command", &x.id, &x.name))
-        .collect();
-    if !cs.is_empty() {
-        out.push(group(if cs.len() > 1 { "Opens commands" } else { "Opens command" }, cs));
-    }
+    let mut out = opened_by(&Requirement::Flag { flag: flag.to_string() });
     let ps: Vec<EffectItem> = c
         .nav
         .iter()

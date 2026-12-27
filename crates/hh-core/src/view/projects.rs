@@ -218,12 +218,6 @@ pub(super) fn two_places(x: Fx) -> String {
     }
 }
 
-/// A modifier key as words: `land_cost_mult` is "Land cost".
-/// (An axis id reads the same way: "Nationalist".)
-fn modifier_name(key: &str) -> String {
-    crate::modifiers::display_name_or_words(key)
-}
-
 /// What one completion of a project gives in Stats' words (the card and the completion popup
 /// draw `effects`).
 pub fn reward_text(r: &Rules, p: &Project) -> Vec<String> {
@@ -247,7 +241,11 @@ fn reward_text_of(r: &Rules, p: &Project, times: u32) -> Vec<String> {
                 format!("Every run starts with these free: {}", list.join(", "))
             }
             ProjectReward::Modifier { key, value } => {
-                format!("{} ×{}", modifier_name(key), two_places(projects::stacked(*value, times)))
+                format!(
+                    "{} ×{}",
+                    crate::modifiers::display_name_or_words(key),
+                    two_places(projects::stacked(*value, times))
+                )
             }
             ProjectReward::Flag { text, .. } => text.clone(),
             ProjectReward::EarthTechPerDay { track, amount } => format!(
@@ -346,7 +344,7 @@ pub(super) fn condition_text(r: &Rules, c: &Condition) -> String {
             let fund = crate::modules::events::rank_to_fund(r, *rank);
             format!(
                 "Reach rank {rank} in the {} ideology this timeline, then keep rank {fund} or more to fund it",
-                modifier_name(axis)
+                crate::modifiers::display_name_or_words(axis)
             )
         }
         Condition::ProjectEnabled { project } => {

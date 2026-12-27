@@ -19,7 +19,7 @@ the line runs it once that day, an energy cost and a small Insight yield each (i
 row). Its rate is how many processor-days go to it, so it competes with every other line. A completed AI Consciousness Act (283,
 Humanist's rank-5 project) adds circuits to its cost and a small boredom relief, and its
 `insight_yield_mult` ×1.25 raises the yield. What it makes is × `insight_yield_mult`
-(on the yield only, never its cost: `programs::flows`), whose sources are the talents' and that project's, and
+(on the yield only, never its cost: `programs::flows`), whose sources are the talents', Artificial Cognition's and that project's, and
 × the Humanist rank's output factor (515; [ideology.md](ideology.md)), a talent's Insight on another command too.
 
 **Insight** is a resource (uncapped, `insight`). Nothing spends it; once ATLAS is met

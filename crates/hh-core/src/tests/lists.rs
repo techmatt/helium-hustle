@@ -1,7 +1,7 @@
 //! (496) A program's lists (docs/rules/programs-lists.md): the line that writes one, free, and the
 //! line that reads one.
 
-use super::support::{own, put_ok, write};
+use super::support::{everything_open, own, put_ok, var, write};
 use super::{f, outcomes, rules};
 use crate::program_highlight::tokens;
 use crate::program_text::{complete, entry_text, inline_lines, instructions, parse, parse_line, to_text};
@@ -11,19 +11,11 @@ use crate::{Action, Rules};
 const TWO: &str = "PROJECT_LIST = [foundation grant, lunar cartography, picket]\nACTIVE = PROJECT_LIST[run number]\n";
 
 fn game(r: &Rules) -> GameState {
-    let mut g = r.start(9, Some(crate::scenario::scenario("everything").unwrap()));
-    super::open_if(&mut g);
-    super::open_meta(&mut g);
-    r.advance(&mut g, 1);
-    put_ok(r, &mut g, vec![]);
+    let mut g = everything_open(r, &[]);
     var(r, &mut g, "ACTIVE", VarValue::named(VarType::Project, "ship_picket").unwrap());
     var(r, &mut g, "GOOD", VarValue::named(VarType::Resource, "titanium").unwrap());
-    var(r, &mut g, "COUNT", f("2").into());
+    var(r, &mut g, "COUNT", f("2"));
     g
-}
-
-fn var(r: &Rules, g: &mut GameState, name: &str, value: VarValue) {
-    r.apply(g, &Action::SetVariable { name: name.into(), value }).unwrap();
 }
 
 /// Each line's reason, `None` for one that isn't red.
@@ -177,7 +169,7 @@ fn keys_count_from_one_and_round_down() {
     // The list below its lookup, inside a block that never runs.
     let text = |key: &str| format!("COUNT = NUMS[{key}]\nif credits < 0:\n  NUMS = [10, 20.5]\n");
     for (key, count, want) in [("1", "0", Ok("10")), ("COUNT", "2.9", Ok("20.5"))] {
-        var(&r, &mut g, "COUNT", f(count).into());
+        var(&r, &mut g, "COUNT", f(count));
         write(&r, &mut g, &text(key));
         r.advance(&mut g, 1);
         assert_eq!(
@@ -194,7 +186,7 @@ fn keys_count_from_one_and_round_down() {
         ("COUNT", "3", "NUMS has 2 entries, and COUNT is 3"),
         ("COUNT", "-9000000000000", "NUMS has 2 entries, and COUNT is -9000000000000"),
     ] {
-        var(&r, &mut g, "COUNT", f(count).into());
+        var(&r, &mut g, "COUNT", f(count));
         write(&r, &mut g, &text(key));
         r.advance(&mut g, 1);
         assert_eq!(why(&g, 0).as_deref(), Some(says), "{key}");
@@ -292,7 +284,7 @@ fn a_saved_program_carries_its_list_and_a_later_edit_is_read_next() {
     assert_eq!(holds(&other, "ACTIVE"), VarValue::named(VarType::Project, "foundation_grant").unwrap());
     // Where the list's name is a variable's, both lines load red.
     r.apply(&mut other, &Action::SetProgram { program: 1, entries: vec![] }).unwrap();
-    var(&r, &mut other, "PROJECT_LIST", f("1").into());
+    var(&r, &mut other, "PROJECT_LIST", f("1"));
     r.apply(&mut other, &Action::LoadLoadout { loadout: 0, program: 1 }).unwrap();
     assert!(other.run.programs[1].entries.iter().all(|e| matches!(e.op, Op::Unparsed { .. })));
     assert_eq!(to_text(&other.run.programs[1].entries), TWO);

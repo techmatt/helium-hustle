@@ -601,8 +601,7 @@ pub fn headroom(g: &GameState, key: &str) -> Fx {
     let c = content();
     let mut h = Fx::ONE;
     for t in c.earth_tech_tracks.iter().filter(|t| t.lever.key == key) {
-        let rows = c.earth_tech.iter().filter(|r| r.track == t.id).count() as i64;
-        let full = Fx::ONE.saturating_add(t.lever.per_node.checked_mul(Fx::from_int(rows)).unwrap_or(Fx::MAX));
+        let full = lever_factor_at(t, track_rows(&t.id).len() as u32);
         let now = lever_factor(g, t);
         if now > Fx::ZERO && full > now {
             h = h * (full / now);

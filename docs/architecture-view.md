@@ -8,7 +8,7 @@ client shows and can do: resources (amount, cap, the next day's rate (before the
 unmet demand counted), the stock's actual change, whether
 the cap cuts or demand goes short that day, visible), the
 loadout library, buildings (price, what's short, buyable, unlocked,
-visible, stall, description, ideology tag, content rates per copy, the action that buys
+visible, stall, description, the axis whose boredom tool it is, content rates per copy, the action that buys
 one), land (price, per purchase, buyable), commands, programs (with each line's outcome
 today and each condition's live value; the readings a condition may use), pads (fuel, whether the shared Propellant covers it, cargo per load, payout, can launch,
 ready: full and can launch) and the goods a pad may be set to now (`pad_goods`), the run's totals, markets (demand

@@ -95,7 +95,7 @@ keep its box.
   engine's reason in the notice line.
 - **The game in play:** `localStorage` `hh.save`, written at most once a second while
   ticking, on every action and speed change, and when the page is hidden or closed: the
-  state, the record and the speed (a speed no longer offered reloads as 1x), tagged with the
+  state, the record and the speed (50x or 200x without Accelerated Scheduling reloads as 10x, a speed the game no longer has as 1x), tagged with the
   rules revision and config hash. One from another revision or config is tried as it is; one
   the engine can't read is set aside with a notice (290). Its action list (398,
   `src/gameActions.ts`) is in IndexedDB's `actions` store, in chunks of 1,000 under a key per

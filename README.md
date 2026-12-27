@@ -77,8 +77,8 @@ Run `hh-sim` from the repo root: its default files (`configs/`, `experiments/`,
 `reference/scenarios/`) resolve from the working directory (docs/experiments.md, *Paths*);
 run elsewhere it prints a load error into its output and stops. `configs/battle.json` is
 compiled into hh-core (`battle::SHIPPED_JSON`), and `strategies.json`, `handsoff_loadout.txt`,
-`plans/econ_arc.json` and (for the `side` layer) `milestones.json` of `configs/sim/` into
-hh-sim: rebuild after editing one, before a read. `battle.json`'s
+`plans/econ_arc.json` and (for the `side` layer) `milestones.json` of `configs/sim/`, and
+`configs/baseline.json` (only an old play log's defaults), into hh-sim: rebuild after editing one, before a read. `battle.json`'s
 blocks map one to one onto `battle/config.rs` structs with `deny_unknown_fields`: removing a
 block means removing its struct and field too.
 

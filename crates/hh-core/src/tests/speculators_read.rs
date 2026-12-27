@@ -9,6 +9,7 @@
 //! demand, Promotes, launches, the wave), and nothing else: no boredom, building or purchase.
 
 use super::rules;
+use super::support::hold;
 use crate::fx::Fx;
 use crate::modules::economy::CREDITS;
 use crate::modules::{demand, income, shipments, speculators};
@@ -49,7 +50,7 @@ fn play(r: &Rules, s: &Seller, seeds: u64) -> (Vec<Fx>, Fx, Fx) {
         g.career.flags.insert("act2".into());
         g.run.buildings.insert("arbitrage_engine".into(), Holding::starting(s.engines));
         if s.talent {
-            g.career.cortex.ranks.insert("rhetoric-promote".into(), 1);
+            hold(&mut g, "rhetoric-promote", None);
         }
         for day in 1..=days {
             g.run.day = day;
@@ -102,7 +103,7 @@ fn speculators_read() {
         talent: false,
     };
     let talented = |s: Seller| Seller { talent: true, ..s };
-    // Launches are the main income, not the only one (docs/rulings/game.md: 60% or more), so the
+    // Launches are the main income, not the only one (docs/rulings/launches.md: 60% or more), so the
     // sellers earn something besides: 35 credits a day beside two pads, about 30%.
     let sellers = [
         seller("two He-3 pads, 1 Promote, no engines", 2, 1, 1, 0, 35),

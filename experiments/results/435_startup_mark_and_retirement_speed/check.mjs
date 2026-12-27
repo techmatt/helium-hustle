@@ -38,7 +38,7 @@ const lib = () => ev(`window.hhDebug.view().library.map((l) => l.name)`);
 const slot = async (name) => (await lib()).indexOf(name);
 /** The mark four ways: the engine's, the page's, storage's, and the rows tagged. */
 const mark = () =>
-  ev(`({ engine: window.hhDebug.view().startup, open: window.hhDebug.view().startup_open, page: window.hhDebug.startupMark(),
+  ev(`({ engine: window.hhDebug.view().startup, open: window.hhDebug.view().meta_open, page: window.hhDebug.startupMark(),
     stored: localStorage.getItem('hh.library.startup'),
     tags: [...document.querySelectorAll('[data-testid^="loadout-startup-tag-"]')].map((t) => [Number(t.dataset.testid.split('-').pop()), t.dataset.waiting ?? '']) })`);
 const lines = (i) => ev(`JSON.stringify((window.hhDebug.program(${i})?.entries ?? []).map((e) => e.op ?? e.command ?? e))`);

@@ -2,7 +2,7 @@
 
 Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean).
 Split from [sim-players.md](sim-players.md) in 440: the two players, the generalist and the
-tiers are there. What each knob named here is: [sim-knobs.md](sim-knobs.md), *The expert*.
+tiers are there. What each knob named here is: [sim-knobs-act2.md](sim-knobs-act2.md), *The expert*.
 
 - **The expert: search, then a fast player (Matt, 2026-12-01; 197;**
   [strategies.md](../strategies.md)**).** The planner under the author (below), on stored

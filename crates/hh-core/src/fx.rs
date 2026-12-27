@@ -14,7 +14,7 @@
 //! `steps`, `+`, `-`, `parse`; floored: `*`, `/`, `mul_ratio`, `floor_int`, `floor_whole`,
 //! `checked_mul`, `checked_div`, `pow_int`, `try_from_f64`/`from_f64`, `root`; display-grade
 //! (halves away from zero, asked for by a rule): `round_to`, `round_whole`, `round_sig`;
-//! up (a count that must cover the value): `ceil_int`; total: `saturating_add`,
+//! up (a count or a part that must cover the value): `ceil_int`, `split_up`; total: `saturating_add`,
 //! `saturating_sub`. Dividing by zero panics, in `checked_div` too.
 //!
 //! **Overflow panics** (checked arithmetic) in every build: a wrapped number
@@ -103,6 +103,17 @@ impl Fx {
     /// `self * num / den` with one rounding at the end, for exact ratios.
     pub fn mul_ratio(self, num: i64, den: i64) -> Fx {
         self.ratio(num, den, "mul_ratio")
+    }
+
+    /// One of `n` (above 0) equal parts, rounded up to the next step when inexact, so `n` of
+    /// them always cover `self`.
+    pub fn split_up(self, n: i64) -> Fx {
+        let part = self.mul_ratio(1, n);
+        if part.mul_int(n) < self {
+            part.plus_steps(1)
+        } else {
+            part
+        }
     }
 
     /// `mul_ratio`, its overflow panic naming `what`.

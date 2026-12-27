@@ -9,7 +9,8 @@ import { capitalize, num, thisTabText } from '../format';
 import { breakLine, type Store } from '../store';
 import { ShortNote, capText, shortText, PanelLine } from './common';
 import { RunGutter, freeTitle } from './Gutter';
-import { LogicBody, ProgramLine, VariableLine, lineText } from './ProgramLogic';
+import { LogicBody, ProgramLine, VariableLine } from './ProgramLogic';
+import { lineText } from './programWords';
 import { canIndent, chainLine, depthOf, moveLines, removeLine, rowOf, setIndent } from './programEdit';
 import { editProgram } from './programStore';
 import { tip, buttonTip, cardLockedLine, lineThing, thingHelp } from './helpText';
@@ -17,8 +18,8 @@ import { Grip, passSentence } from './lineResult';
 import { panelText } from '../panelText';
 
 /** Lines that never fail, so in the right column their status slot keeps no width of its own
- * (style.css, `.can-fail`): the checked blocks, and what the pointer passes over free. */
-const NEVER_FAIL = new Set(['if', 'else_if', 'while', 'else', 'note', 'continue', 'break', 'breakpoint', 'list']);
+ * (style.css, `.can-fail`): the checked blocks and a note. A free line (`freeTitle`) never fails either. */
+const NEVER_FAIL = new Set(['if', 'else_if', 'while', 'note']);
 
 /** The Blocks mode's extras over the right column's list: a selected row (the instruction
  * panel adds below it), the run gutter and a number field for repeat counts. */
@@ -177,7 +178,7 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
             // A note, an unparsed line (from the text editor) or an else never runs: no outcome.
             const kept = e.op === 'note' ? 'note-line' : e.op === 'unparsed' ? 'unparsed-line' : e.op === 'else' ? 'else-line' : '';
             const error = e.op === 'unparsed' ? (p.errors?.[i] ?? null) : null;
-            // 463: a `continue`, `break` or `breakpoint` has no outcome either: what it does.
+            // 463: a free line (`freeTitle`) has no outcome either: what it does.
             const free = freeTitle(e);
             // 399: a build's or land's "have N" slot is cut at 1280 ("have …"): the hover says it too.
             const have =
@@ -207,7 +208,7 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
             return (
               <li
                 key={`${i}-${e.op}`}
-                class={`${rowClass} logic ${kept}${NEVER_FAIL.has(e.op) ? '' : ' can-fail'}${over !== null ? ' over-cap' : ''}${p.targets_met?.[i] ? ' target-met' : ''}`}
+                class={`${rowClass} logic ${kept}${NEVER_FAIL.has(e.op) || free !== null ? '' : ' can-fail'}${over !== null ? ' over-cap' : ''}${p.targets_met?.[i] ? ' target-met' : ''}`}
                 data-target-met={p.targets_met?.[i] ? '' : undefined}
                 data-line={i}
                 data-op={e.op}
