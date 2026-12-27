@@ -44,8 +44,8 @@ pub struct ProjectView {
     /// What each set rate actually gets: the last day's take where the stock
     /// fell short of it, else the set rate (keys as `rates`).
     pub actual_rates: Shown<BTreeMap<String, Fx>>,
-    /// (504) For each set rate the last day's stock fell short of: the percentage of what it
-    /// asked for that every project got ([`short_percent`]).
+    /// (504) For each set rate the last day's stock fell short of: the percentage of its rate
+    /// that every project not paid off got ([`short_percent`]).
     pub short_percents: Shown<BTreeMap<String, Fx>>,
     /// (299) What excess production gave it of each resource on the last day (only those it
     /// gave something of).
@@ -72,7 +72,7 @@ pub struct ProjectView {
     pub effects: Shown<Vec<super::effects::EffectGroup>>,
 }
 
-/// The share of what projects asked for that `resource`'s short stock paid at the last drain
+/// The share of their rates that `resource`'s short stock paid projects at the last drain
 /// (`Run.project_share`), as a percentage to the nearest tenth, at most 99.9 (a short day never
 /// reads 100).
 fn short_percent(g: &GameState, resource: &str) -> Option<Fx> {
@@ -365,7 +365,7 @@ pub(super) fn condition_text(r: &Rules, c: &Condition) -> String {
             format!("Bring boredom to {}% of its cap", n(r.p.boredom.fumes_share * Fx::from_int(100)))
         }
         Condition::LaunchDemand { at_least } => {
-            format!("Make a full launch at {}% demand or more", n(at_least.mul_int(100)))
+            format!("Make a full launch at {}% demand or more, after the speculators' cut", n(at_least.mul_int(100)))
         }
         Condition::TradeCredits { amount } => format!("Earn {} credits from trade", n(*amount)),
         Condition::ResearchCount { count } => format!("Research {count} items in one run"),

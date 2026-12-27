@@ -110,7 +110,7 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   reported, not tuned to). *(defaults, 299)* AEGIS needs both Armada's start and its Earth Tech row;
   funding caps unchanged (how long a ship takes at them: [rules/projects-ships.md](../rules/projects-ships.md)).
 - **Projects share a short resource evenly (Matt, Dec 26; 504).** When the stock can't cover what
-  the funded projects ask for in a day, every one gets the same percentage of what it asked for,
+  the funded projects ask for in a day, every one gets the same percentage of its rate, at most what it owes (516),
   ships included, each resource on its own; the rates set the priorities and no project comes before
   another. It replaced draining in the content file's order, a hidden mechanic: the actual rate's
   hover now says why it is short and by how much. Excess production is shared by the same percentage too, funded projects before the rest (next). A sim player that
@@ -120,7 +120,7 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   production to projects", on by default and kept through retirements and falls. What the cap
   would cut goes to the projects the player is funding first (a rate set on any cost), and only what
   they can't take that day to the other open ones, ships included; each group shares it by the same
-  percentage of what each may still take (Matt, Dec 26; 506, overruling 504's default of one group);
+  percentage of the most each may still take that day, up to what it owes (516) (Matt, Dec 26; 506, overruling 504's default of one group);
   never below the cap; the daily limit covers set rates and excess together; credits and
   science (no cap) only by set rates. The card shows it and counts it in "Done in N days".
   *(default, 299)* Projects take the excess before the Power Export Treaty sells it.

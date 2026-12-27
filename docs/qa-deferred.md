@@ -26,3 +26,4 @@ fixed, to qa-findings.md's; declined, to [qa-wont-fix.md](qa-wont-fix.md).
 | A quest or achievement met while paused (its bar full) is lost if the player retires before another day runs: goals are checked as a day ends (493) | (Matt's call) Check them once more as the player retires, the completion told on the next run's first day |
 | Two Minds counts only the ranks gained this run, and neither its text nor its bar says so (493) | Say it, with the achievements pass: "…, not counting what you carried in" |
 | A research, project or building named as the Earth Tech row that opens it reads "Rapid Cycling … requires Rapid Cycling" (493) | (Matt's call) "requires Rapid Cycling (Earth Tech)" wherever such a row is named; touches 401's wording |
+| Near the arrival, the gap after a run is cut short, but what fades with it (ideology) still fades by the full 8 years (516) | (Matt's call) Fade by the years that pass; changes play |

@@ -614,21 +614,25 @@ fn unquote(name: &str) -> Option<&str> {
         .map(str::trim)
 }
 
-/// (410) Inline code's pieces: split at each `;` outside quotes (a quoted program name may
-/// hold one), each trimmed, empty ones (a trailing `;`) dropped.
+/// `code`'s characters outside quotes, each with its place (a quoted program name may hold a `;`
+/// or a brace).
+fn unquoted(code: &str) -> impl Iterator<Item = (usize, char)> + '_ {
+    let mut quoted = false;
+    code.char_indices().filter(move |(_, ch)| {
+        let quote = matches!(ch, '"' | '\u{201c}' | '\u{201d}');
+        quoted ^= quote;
+        !quoted && !quote
+    })
+}
+
+/// (410) Inline code's pieces: split at each `;` outside quotes, each trimmed, empty ones (a
+/// trailing `;`) dropped.
 fn inline_pieces(code: &str) -> Vec<&str> {
     let mut out = Vec::new();
     let mut start = 0;
-    let mut quoted = false;
-    for (i, ch) in code.char_indices() {
-        match ch {
-            '"' | '\u{201c}' | '\u{201d}' => quoted = !quoted,
-            ';' if !quoted => {
-                out.push(code[start..i].trim());
-                start = i + 1;
-            }
-            _ => {}
-        }
+    for (i, _) in unquoted(code).filter(|(_, ch)| *ch == ';') {
+        out.push(code[start..i].trim());
+        start = i + 1;
     }
     out.push(code[start..].trim());
     out.retain(|s| !s.is_empty());
@@ -661,7 +665,7 @@ pub fn inline_lines(code: &str) -> Result<Vec<Entry>, String> {
         .iter()
         .enumerate()
         .map(|(k, line)| {
-            if line.contains(['{', '}']) {
+            if unquoted(line).any(|(_, ch)| matches!(ch, '{' | '}')) {
                 return Err(at(k, "braces don't nest"));
             }
             if line.starts_with('#') {

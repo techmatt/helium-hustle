@@ -37,7 +37,7 @@ researched, else the tier. The panel leaves speculators out, and the `demand` re
 
 **Nothing is given away.** A reading with no value now, or of something the player hasn't met, says so and
 why, with no number and no card; `if` and `while` then leave out whether it is true, and a `fund` line's
-`max` or `up to N` says no number of a project not met. On a locked line every word but a good or a variable gives the reason in place
+`max` or `up to N` says no number of a project not met, nor `max` a rate of one not open or done (516). On a locked line every word but a good or a variable gives the reason in place
 of a value.
 
 ## How it works

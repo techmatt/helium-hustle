@@ -3,7 +3,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { type Amounts, type CommandView, type FlowRow, type Fx, type LineMath, type ProgressView, type QuestView, type ResourceView, type ShortView, type View } from '../engine';
-import { boredomAmount, capitalize, num, perDay, percentChange, signedAt } from '../format';
+import { boredomAmount, capitalize, num, perDay, percentChange, signed, signedAt } from '../format';
 import { fillParts, panelRow, panelText } from '../panelText';
 import { storageGet, storageSet } from '../save';
 import { justMoved, pauseOffered } from '../store';
@@ -492,7 +492,7 @@ function hadText(s: ShortView): string {
  * 1,999.6): floored to two decimals then, or "under" the limit. */
 export function numBelow(x: Fx | number, limit: Fx | number): string {
   const shown = num(limit);
-  if (Number(x) >= Number(limit) || num(x) !== shown) return num(x);
+  if (Number(x) >= Number(limit) || num(x) !== shown) return signed(x);
   // Past 10,000 the suffix form stays: "under 20K", not "19,996 / 20K".
   if (Math.abs(Number(limit)) >= 10_000) return `under ${shown}`;
   const h = (Math.floor(Number(x) * 100) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 });

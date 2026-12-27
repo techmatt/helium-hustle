@@ -46,10 +46,23 @@ fn command_factors_may_be_live(r: &Rules, g: &GameState) -> bool {
 /// `fund_cost_mult`), and last the production bonuses on the science it makes (499) and the
 /// ideology rank on whatever else of an axis's it makes (515); a Buy command's output takes neither.
 pub fn flows(r: &Rules, g: &GameState, c: &Command) -> (BTreeMap<String, Fx>, BTreeMap<String, Fx>) {
-    let (mut costs, mut produces) = match crate::modules::projects::replaced_command(g, &c.id) {
-        Some((_, costs, produces)) => (costs.clone(), produces.clone()),
-        None => (c.costs.clone(), c.produces.clone()),
+    let (costs, produces) = match crate::modules::projects::replaced_command(g, &c.id) {
+        Some((_, costs, produces)) => (costs, produces),
+        None => (&c.costs, &c.produces),
     };
+    flows_of(r, g, c, costs, produces)
+}
+
+/// [`flows`] were `c`'s own amounts `costs` and `produces` (a project that replaces them, before it
+/// is done).
+pub fn flows_of(
+    r: &Rules,
+    g: &GameState,
+    c: &Command,
+    costs: &BTreeMap<String, Fx>,
+    produces: &BTreeMap<String, Fx>,
+) -> (BTreeMap<String, Fx>, BTreeMap<String, Fx>) {
+    let (mut costs, mut produces) = (costs.clone(), produces.clone());
     // Each command's research cost overrides (research, resource, value) in content order,
     // found once (305: asked at every command a program runs).
     type Overrides = BTreeMap<&'static str, Vec<(&'static str, &'static str, Fx)>>;

@@ -19,9 +19,9 @@ import { Chip } from './icons';
 import { thingHelp, tip } from './helpText';
 import { panelText } from '../panelText';
 
-/** Three places, trailing zeros trimmed: 1.331, 0.75, 1.1. */
-function exact(x: string | number): string {
-  return String(Number(Number(x).toFixed(3)));
+/** Three places (or `places`), trailing zeros trimmed: 1.331, 0.75, 1.1. */
+function exact(x: string | number, places = 3): string {
+  return String(Number(Number(x).toFixed(places)));
 }
 
 /** One effect in words (no formula), its number a signed percent or an amount: a milestone
@@ -177,12 +177,14 @@ function formula(e: IdeologyEffect): string {
       return perRank(e.rank, `${e.rank < 0 ? '−' : '+'}${sharePercent(e.step)}`, percentChange(e.value), e.limit !== null);
     case 'land':
       return perRank(e.rank, `−${sharePercent(e.step)}`, percentChange(e.value), e.limit !== null);
-    case 'research':
-      return perRank(e.rank, `+${num(e.step, 2)}`, `+${num(e.value, 2)}`, false);
+    case 'research': {
+      const step = `+${num(e.step, 2)}`;
+      return perRank(e.rank, Number(e.factor) === 1 ? step : panelText('ideologies.math_research_gain', { step, factor: exact(e.factor) }), `+${num(e.value, 2)}`, false);
+    }
     case 'passive':
       return panelText('ideologies.math_passive', { rank: e.rank });
     case 'concern':
-      return panelText('ideologies.math_alert', { step: exact(e.step), rank: e.rank, growth: Number(e.factor) === 1 ? '' : ` ${panelText('ideologies.math_alert_growth', { factor: exact(e.factor) })}`, value: exact(e.value) });
+      return panelText('ideologies.math_alert', { step: exact(e.step, 4), rank: e.rank, growth: Number(e.factor) === 1 ? '' : ` ${panelText('ideologies.math_alert_growth', { factor: exact(e.factor) })}`, value: exact(e.value, 4) });
     case 'fade':
       return panelText('ideologies.math_half_life', { step: num(e.step), factor: exact(e.factor), days: num(e.value), days_again: num(e.value) });
     case 'fade_talent':

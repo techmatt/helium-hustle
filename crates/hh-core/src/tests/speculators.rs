@@ -234,6 +234,12 @@ fn talents_and_the_dossier_make_waves_smaller_and_rarer() {
     assert_eq!(speculators::wave_mult(&r, &g), f("0.7"));
     super::set_rank(&r, &mut g, "nationalist", 5);
     assert_eq!(speculators::wave_mult(&r, &g), f("0.7") * f("0.85"));
+    // 516: Stats' wave size is that, each talent's share under it.
+    let shown = |g: &GameState| {
+        let group = r.view(g).active_modifiers.iter().find(|x| x.target == "Speculators").cloned().unwrap();
+        (group.items[0].value, group.items[0].sources.iter().map(|s| s.value).collect::<Vec<_>>())
+    };
+    assert_eq!(shown(&g), (f("0.7") * f("0.85") - Fx::ONE, vec![f("-0.3"), f("-0.15")]));
     super::set_rank(&r, &mut g, "nationalist", -3);
     assert_eq!(speculators::wave_mult(&r, &g), f("0.7"));
     let left = g.run.waves.left;

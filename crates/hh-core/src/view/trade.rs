@@ -175,6 +175,8 @@ pub(super) fn driver(r: &Rules, g: &GameState) -> Option<DriverView> {
         per_day: shipments::driver_per_day(r, g),
         energy,
         powered: shipments::energy_on_hand(r, g) >= energy,
+        storage_short: economy::cap(r, g, economy::ENERGY).is_some_and(|cap| cap < energy),
+        idle: working == 0,
         ready: shipments::driver_ready(r, g),
         pays,
         top_price: top_price(r, g, shipments::driver_good(g), capacity),

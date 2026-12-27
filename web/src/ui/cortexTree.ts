@@ -115,6 +115,7 @@ export const live = {
   /** The run (timeline:run) `flash` was said in: it speaks of that run's retirement, so a
    * later run drops it. */
   flashRun: '',
+  flashDraft: false,
 };
 export function refresh(cx: CortexView): void {
   live.ranks = {};

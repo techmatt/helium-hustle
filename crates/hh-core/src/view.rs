@@ -343,6 +343,10 @@ pub struct DriverView {
     pub energy: Fx,
     /// The energy on hand covers a launch's pulse now.
     pub powered: bool,
+    /// (516) The energy cap is under a launch's pulse: it can't launch until there is storage.
+    pub storage_short: bool,
+    /// (516) No segment works (all switched off): it neither loads nor launches.
+    pub idle: bool,
     /// (398) Its cargo is full: it launches at the day's end once `powered`
     /// (`shipments::driver_ready`).
     pub ready: bool,
@@ -961,7 +965,8 @@ pub struct View {
     pub speculators: Shown<Option<SpeculatorsView>>,
     /// ATLAS (306), once met in the career.
     pub atlas: Option<AtlasView>,
-    /// Live overclocks, each named by its command (297: Stats showed the category's key).
+    /// Live overclocks by category, each named by its command (297: Stats showed the category's
+    /// key; 516: one row a category, its bonus in all).
     pub overclocks: Vec<OverclockView>,
     /// Every modifier key's value now (1 with no source).
     pub modifiers: Shown<BTreeMap<Text, Fx>>,
@@ -1024,24 +1029,38 @@ pub struct View {
     pub names: Shown<&'static BTreeMap<Text, Text>>,
 }
 
-/// A live overclock as Stats lists it: the command that set it, by name.
+/// A category's live overclocks as Stats lists them: the command that sets them, by name.
 #[derive(Debug, Clone, Serialize)]
 pub struct OverclockView {
     /// The overclock command's name ("Overclock Mining"), or the category with none.
     pub name: String,
+    /// What they add together, at the cap at most (`programs::overclock_factor`, less 1).
     pub bonus: Fx,
+    /// The runs of the command still in force.
+    pub runs: usize,
+    /// The day the last of them ends.
     pub until_day: u64,
 }
 
-fn overclock_view(o: &Overclock) -> OverclockView {
-    let by = content().commands.iter().find(
-        |c| matches!(&c.effect, Some(crate::content::CommandEffect::Overclock { target, .. }) if *target == o.target),
-    );
-    OverclockView {
-        name: by.map_or_else(|| o.target.clone(), |c| c.name.clone()),
-        bonus: o.bonus,
-        until_day: o.until_day,
+/// Only those the next day still applies: one whose last day has passed lingers in state until the
+/// next tick drops it.
+fn overclock_views(r: &Rules, g: &GameState) -> Vec<OverclockView> {
+    let mut by_target: BTreeMap<&str, Vec<&Overclock>> = BTreeMap::new();
+    for o in g.run.overclocks.iter().filter(|o| o.until_day > g.run.day) {
+        by_target.entry(&o.target).or_default().push(o);
     }
+    let view = |(id, live): (&str, Vec<&Overclock>)| {
+        let by = content().commands.iter().find(
+            |c| matches!(&c.effect, Some(crate::content::CommandEffect::Overclock { target, .. }) if target == id),
+        );
+        OverclockView {
+            name: by.map_or_else(|| id.to_string(), |c| c.name.clone()),
+            bonus: program_rules::overclock_factor(r, g, id) - Fx::ONE,
+            runs: live.len(),
+            until_day: live.iter().map(|o| o.until_day).max().unwrap_or(0),
+        }
+    };
+    by_target.into_iter().map(view).collect()
 }
 
 /// A thing's display name, its id when it has none.
@@ -1230,9 +1249,7 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool, peek: bool) -> Vie
         achievements: Shown::new(skip, "achievements", || stats::achievements(r, g)),
         speculators: Shown::new(skip, "speculators", || adversaries::speculators(r, g)),
         atlas: adversaries::atlas(r, g),
-        // Only those the next day still applies: one whose last day has passed lingers in
-        // state until the next tick drops it.
-        overclocks: g.run.overclocks.iter().filter(|o| o.until_day > g.run.day).map(overclock_view).collect(),
+        overclocks: overclock_views(r, g),
         modifiers: Shown::new(skip, "modifiers", || MODIFIER_KEYS.iter().map(|&k| (k, modifier(r, g, k))).collect()),
         active_modifiers: Shown::new(skip, "active_modifiers", || effects::active_modifiers(r, g)),
         ideology_effects: Shown::new(skip, "ideology_effects", || ideology_effects::effects(r, g)),

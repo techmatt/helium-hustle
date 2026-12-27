@@ -574,7 +574,8 @@ fn a_paused_draft_grants_nothing_until_resume_which_pays_once() {
     let v = r.view(&g).cortex.unwrap();
     assert!(v.draft);
     assert_eq!(v.draft_changes, 1);
-    assert!(v.nodes.iter().find(|n| n.id == "logistics-head").unwrap().draft);
+    let head = v.nodes.iter().find(|n| n.id == "logistics-head").unwrap();
+    assert!(head.draft && head.on_resume, "516: its point is there, so it waits for Resume only");
     assert!(!v.pending, "381: a drafted addition starts at Resume, not queued for the retirement");
     r.apply(&mut g, &Action::CortexRemove { node: "logistics-head".into() }).unwrap();
     assert_eq!(cortex::free_points(&r, &g), 1, "a pick undone in the same pause refunds at once");

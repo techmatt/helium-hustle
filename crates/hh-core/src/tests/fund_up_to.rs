@@ -174,6 +174,26 @@ fn excess_production_completing_the_last_ends_the_rate() {
     assert!(!rated(&g, PICKET));
 }
 
+/// 516: the excess of the day the drain completes the N-th counts what it took: the next Picket
+/// gets only the rest of the most a day.
+#[test]
+fn the_day_the_last_completes_takes_no_more_than_the_most_a_day() {
+    let r = rules();
+    let mut g = game(&r);
+    write(&r, &mut g, "fund picket max up to 1");
+    day(&r, &mut g);
+    let picket = content().project(PICKET).unwrap();
+    let mut paid = projects::costs(&r, &g, picket);
+    *paid.get_mut("propellant").unwrap() -= f("5");
+    g.career.projects.progress.insert(PICKET.into(), paid);
+    super::set(&mut g, "propellant", "50");
+    projects::drain(&r, &mut g);
+    assert!(built(&g, PICKET) == 1 && !rated(&g, PICKET));
+    projects::fund_excess(&r, &mut g, &[("propellant".to_string(), f("1000"))].into());
+    let most = projects::max_rate(&r, &g, picket, "propellant");
+    assert_eq!(projects::excess_rate(&g, picket, "propellant"), most - f("5"));
+}
+
 /// A line already at its N ends any funding still set: a higher line's (an edit that lowered N),
 /// and a rate set by hand.
 #[test]

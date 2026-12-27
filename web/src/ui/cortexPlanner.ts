@@ -76,7 +76,7 @@ export function overlay(cx: CortexView, p: CortexPlanView): CortexView {
     nodes: cx.nodes.map((n) => {
       const q = nodes.get(n.id);
       const [rank, pick] = [q?.rank ?? 0, q?.pick ?? null];
-      return { ...n, rank, pick, active_rank: rank, active_pick: pick, pending: null, draft: false, state: q?.state ?? 'locked', remove_blocked: q?.remove_blocked ?? null };
+      return { ...n, rank, pick, active_rank: rank, active_pick: pick, pending: null, draft: false, on_resume: false, state: q?.state ?? 'locked', remove_blocked: q?.remove_blocked ?? null };
     }),
     theorems: cx.theorems.map((t) => {
       const q = theorems.get(t.id);

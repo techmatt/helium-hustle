@@ -5405,6 +5405,12 @@ button.big.popup-pause {
   white-space: nowrap;
   vertical-align: top;
 }
+/* 516: "Recalibration" is 2 px over a slot at 1280. */
+@media (max-width: 1599px) {
+  .et-tight {
+    letter-spacing: -0.03em;
+  }
+}
 /* 461: a name too long for a narrow slot has a short one there. */
 .et-short {
   display: none;
@@ -5843,9 +5849,11 @@ button.big.popup-pause {
   text-shadow: 0 1px 6px #000c;
   cursor: pointer;
 }
-.space-ov-clock:hover,
+/* Over the global button hover (its light ground hid the clock, 516). */
+.space-ov-clock:hover:not(:disabled),
 .space-ov-clock.open {
   background: #ffffff10;
+  color: color-mix(in srgb, #ff5a4c var(--heat, 0%), #eef2fa);
 }
 /* The alert level (Matt, Dec 14): a glowing gradient bar, top right, the countdown's
    counterpart; its hover says what built it, a click opens its breakdown below it. */

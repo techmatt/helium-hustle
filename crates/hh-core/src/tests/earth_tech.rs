@@ -229,6 +229,43 @@ fn a_vigilance_talent_adds_half_an_earth_tech_to_each_proving_grounds() {
     assert_eq!(day(&mut g), ((f("2.5"), f("5")), f("5"), f("6")));
 }
 
+/// 516: what the Rhetoric talent adds to Society with each Fund is in the track's rate a day.
+#[test]
+fn the_fund_talents_earth_tech_is_in_the_tracks_rate() {
+    let r = rules();
+    let mut g = act2(&r);
+    g.career.cortex.ranks.insert("rhetoric-fund".into(), 1);
+    g.run.research.insert("geopolitical_intelligence".into());
+    g.run.programs[0].entries = crate::program_text::parse(&r, &g, "fund humanists").entries;
+    r.apply(&mut g, &Action::SetProcessors { program: 0, processors: 1 }).unwrap();
+    set(&mut g, "energy", "90");
+    set(&mut g, "credits", "100");
+    let v = r.view(&g).earth_tech.unwrap();
+    let society = v.tracks.iter().find(|t| t.id == "society").unwrap();
+    assert!(society.from_funds >= f("0.5"), "{}", society.from_funds);
+    let (rate, before) = (society.rate, pts(&g, "society"));
+    r.advance(&mut g, 1);
+    assert_eq!(pts(&g, "society") - before, rate);
+}
+
+/// 516: the page names every bonus to a track's gain: together they are its multiplier.
+#[test]
+fn the_view_names_what_multiplies_each_tracks_gain() {
+    let r = rules();
+    let mut g = act2(&r);
+    assert!(r.view(&g).earth_tech.unwrap().gains.is_empty());
+    g.career.cortex.ranks.insert("serenity-x".into(), 1);
+    super::set_rank(&r, &mut g, "rationalist", 10);
+    r.advance(&mut g, 1);
+    let v = r.view(&g).earth_tech.unwrap();
+    assert!(v.gains.iter().any(|x| x.track == Some("Society")), "{:?}", v.gains);
+    let of = |name: Option<&str>| {
+        v.gains.iter().filter(|x| x.track.is_none() || x.track == name).fold(Fx::ONE, |a, x| a * x.value)
+    };
+    assert_eq!(of(Some("Society")), earth_tech::gain_mult(&r, &g, "society"));
+    assert_eq!(of(Some("Industry")), earth_tech::gain_mult(&r, &g, "industry"));
+}
+
 /// The done-when's third bar: a retirement keeps Earth Tech, a fall wipes it (Matt, standing).
 #[test]
 fn a_retirement_keeps_earth_tech_and_a_fall_wipes_it_but_not_the_settings() {

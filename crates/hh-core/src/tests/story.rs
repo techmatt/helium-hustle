@@ -176,6 +176,22 @@ fn unlocks_are_staggered() {
     assert!(shown(&r, &g).contains(&"speculator_analysis"));
 }
 
+/// 516: Stats has one row for a category's live overclocks, at what they add together (the cap at
+/// most), until the last of them ends.
+#[test]
+fn stats_adds_up_a_categorys_overclocks() {
+    let r = rules();
+    let mut g = r.new_game(1);
+    let run =
+        |target: &str, until_day: u64| crate::state::Overclock { target: target.into(), bonus: f("0.05"), until_day };
+    g.run.overclocks = (0..16).map(|k| run("extraction", 4 + k % 4)).collect();
+    g.run.overclocks.push(run("processing", 3));
+    let rows: Vec<_> = r.view(&g).overclocks.iter().map(|o| (o.name.clone(), o.bonus, o.runs, o.until_day)).collect();
+    let cap = r.p.programs.overclock_base_cap - crate::Fx::ONE;
+    let want = [("Overclock Mining", cap, 16, 7), ("Overclock Factories", f("0.05"), 1, 3)];
+    assert_eq!(rows, want.map(|(name, bonus, runs, until)| (name.to_string(), bonus, runs, until)));
+}
+
 /// 350 (Matt): Earth Tech's Overclocking (Industry row 2) opens the overclock commands and
 /// Overclock Boost; Modular Construction (1000 science) is hidden until an Act 3 gate (409: none
 /// yet); an earlier run's

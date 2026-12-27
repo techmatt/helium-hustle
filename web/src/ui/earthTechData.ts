@@ -82,8 +82,8 @@ export function targetNames(v: EarthTechView): string[] {
 
 /** The view's top lines, summed from the engine's per-track parts (each already × its track's
  * gain, and Focus's, the funnel's and Proving Grounds' × a Cortex Theorem's multiplier): Earth's own
- * (passive, Focus's redirect included) and what you direct (the funnel's, Proving Grounds'
- * and projects'), with the funnel's and Proving Grounds' apart for their lines. Display only:
+ * (passive, Focus's redirect included) and what you direct (the funnel's, Proving Grounds',
+ * projects' and Fund commands'), with the funnel's and Proving Grounds' apart for their lines. Display only:
  * the engine computed every part. */
 export function dayTotals(tracks: EarthTechTrackView[]): { own: number; directed: number; total: number; funnel: number; provingGrounds: number } {
   let own = 0;
@@ -95,7 +95,7 @@ export function dayTotals(tracks: EarthTechTrackView[]): { own: number; directed
     own += Number(t.from_passive) + Number(t.from_focus);
     funnel += Number(t.from_funnel);
     provingGrounds += Number(t.from_proving_grounds);
-    projects += Number(t.from_project);
+    projects += Number(t.from_project) + Number(t.from_funds);
   }
   const directed = funnel + provingGrounds + projects;
   return { own, directed, total: own + directed, funnel, provingGrounds };

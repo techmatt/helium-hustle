@@ -118,7 +118,7 @@ function NextStart({ v }: { v: View }) {
   const rows = nextStart(v).filter((x) => {
     // A carried score either way once Ideologies is open: a negative one costs (134).
     if (x.kind === 'ideology') return navShown(v, 'ideologies') && signed(x.amount) !== '0';
-    return x.kind === 'research' || x.kind === 'program' || num(x.amount) !== '0';
+    return x.kind === 'research' || x.kind === 'program' || startAmount(v, x) !== '0';
   });
   const of = (kind: StartRow['kind']) => rows.filter((x) => x.kind === kind);
   const from = (x: StartRow) => x.parts.map((p) => p.label).join('; ');
@@ -246,6 +246,7 @@ export function Retirement({ s }: { s: Store }) {
     <div class="panel" data-panel="retirement">
       <div class="ret-banner" style={{ '--ret-picture': `url(${RETIRE_BANNER})` }}>
         <PanelHeader title="Retirement" help="retirement.intro" />
+        {!v.can_retire && v.swarm?.battle.begun && <div class="muted" data-testid="no-retirement"><PanelLine id="retirement.no_retirement" /></div>}
         {!confirming ? (
           <button type="button" class="big" data-testid="retire" disabled={!v.can_retire} onClick={() => setConfirming(true)} {...retireHoverProps}>
             Retire Now

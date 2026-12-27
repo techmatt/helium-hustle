@@ -131,6 +131,8 @@ pub struct NodeView {
     pub pending: Option<Pending>,
     /// (376) An open draft changed its rank or pick (uncommitted until play resumes).
     pub draft: bool,
+    /// (516) The draft's addition works from Resume: its point is there.
+    pub on_resume: bool,
     /// The lines drawn to it from nearer the core (none: it opens from the core), and every
     /// talent a line joins it to, any one of which at full rank opens it (455).
     pub req: &'static [String],
@@ -346,6 +348,7 @@ pub fn build(r: &Rules, g: &GameState, skip: bool) -> Option<CortexView> {
                 active_rank,
                 active_pick,
                 pending,
+                on_resume: base.is_some() && rank > active_rank && works.rank(&n.id) >= rank,
                 draft: base.is_some_and(|b| b.rank(&n.id) != rank || (rank > 0 && b.picks.get(&n.id).copied() != pick)),
                 req: &n.req,
                 near: &n.near,

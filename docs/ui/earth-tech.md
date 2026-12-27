@@ -36,14 +36,15 @@ open, says "Grows only from Focus, its own project and the Earth Tech you direct
   tick", what it sends a day, the "Theorem ×1.02" chip while a Cortex Theorem multiplies it (448), and one line per
   source: your Earth Tech record, each project's
   (`focus_projects`: "Science Institute Grant: +2%"); 237, 246); **Funnel** (its share on a 0-100% slider in the engine's
-  step, Matt Dec 14, sending `set_earth_tech_funnel`; "of your science becomes Earth Tech, one
-  for one", what it sends a day, and the same chip, the engine's `active_mult`,
+  step, Matt Dec 14, sending `set_earth_tech_funnel`; "of your science becomes Earth
+  Tech", what it sends a day, and the same chip, the engine's `active_mult`,
   whose hover says it multiplies Focus and the Proving Grounds too (446: not a track's own project); the funnel's and Other income's rates have
   it in, summed from the tracks' engine parts); **Other income** (one line per source:
-  "Proving Grounds ×6: +12.0/day" or "none built", each track's project grant, more sources to
-  come; and "Sent this timeline", what the goals count); and one line for where it goes ("The
+  "Proving Grounds ×6: +12.0/day" or "none built", each track's project grant, what a Cortex talent adds with
+  the day's Fund commands (516), more sources to come; and "Sent this timeline", what the goals count); and one line for where it goes ("The
   Earth Tech you direct is split evenly between Industry and Fringe": the ticked tracks, or
-  every open one with none ticked).
+  every open one with none ticked), then one line per bonus to the tracks' gains, by source
+  (516: "Every track gains ×1.1 (Wave achievement: Second Wave Broken), counted in these rates.").
 - **The row scale** (268): above the tracks, "Tech level", the positions 1 to 12 (431), over
   "Points to reach", each row's threshold once (the engine's `thresholds`), each over its
   column; no node shows its own threshold.

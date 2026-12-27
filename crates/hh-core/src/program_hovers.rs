@@ -132,7 +132,8 @@ fn whole(n: impl Into<i64>) -> Fill {
 /// what the game is now. None for a line that doesn't read, a note or a blank one.
 pub fn draft_line(r: &Rules, g: &GameState, draft: &str, line: usize, program: u32) -> Vec<Hover> {
     let Some(text) = draft.split('\n').nth(line) else { return Vec::new() };
-    let lists = || draft.split('\n').filter(|l| l.contains('[')).filter_map(|l| entry(l.trim())).collect();
+    // (516) As the draft would run: a red line is no list and reads none.
+    let lists = || crate::program_text::parse(r, g, draft).entries;
     line_hovers(r, g, text, program, &lists)
 }
 
@@ -639,8 +640,11 @@ impl Line<'_> {
                 let name = programs::variables::thing_name(res);
                 say("now.all_rate", [("word", text(&word.low)), ("n", Fill::Amount(rate)), ("resource", text(name))])
             });
-            // One not met: neither what it costs nor how fast.
-            let said = self.unmet_project(now).map_or_else(|| said.collect(), |unseen| vec![unseen]);
+            // One not met: neither what it costs nor how fast. (516) One not open, or done: why,
+            // since the line sets no rate.
+            let why = || programs::thing_locked(self.r, self.g, &Entry::new(now.clone()));
+            let closed = || why().map(|x| say("now.no_value", [("reading", text(&word.low)), ("why", text(x))]));
+            let said = self.unmet_project(now).or_else(closed).map_or_else(|| said.collect(), |one| vec![one]);
             self.push((word.from, word.to), "all", None, false, said);
         }
     }

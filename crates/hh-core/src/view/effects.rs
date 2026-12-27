@@ -162,7 +162,9 @@ fn modifier_sentence(key: &str, f: Fx) -> Option<String> {
         "insight_yield_mult" => format!("{} makes {p} {more} Insight.", cmd("introspect")),
         "land_cost_mult" => format!("Land costs {p} {more}."),
         // Every land gain (`economy::land_gain`): a purchase's and a run's starting land.
-        "land_gain_mult" => format!("You gain {p} {more} land from each purchase and at each run's start."),
+        "land_gain_mult" => {
+            format!("You gain {p} {more} land from each purchase and at each run's start, rounded down.")
+        }
         // The share of its gap to full demand each Promote closes (`demand::promote_share`).
         "promote_effectiveness_mult" => format!("Each Promote raises demand {p} {more}."),
         "speculator_wave_interval_mult" => {
@@ -482,14 +484,22 @@ pub fn active_modifiers(r: &Rules, g: &GameState) -> Vec<EffectGroup> {
             // 493: Introspect's Insight only once the Cortex is open, as on Ideologies.
             .filter(|&&k| k != crate::modules::cortex::YIELD_KEY || crate::modules::cortex::unlocked(g))
             .filter_map(|&k| {
-                let f = crate::modifiers::modifier(r, g, k);
+                // 516: a wave's size also takes the talent's cut per Nationalist rank, no key's.
+                let wave = k == "speculator_wave_mult";
+                let f = if wave {
+                    crate::modules::speculators::wave_mult(r, g)
+                } else {
+                    crate::modifiers::modifier(r, g, k)
+                };
                 (f != Fx::ONE).then(|| {
                     let mut grp = modifier(k, f).unwrap_or_else(|| {
                         let label = crate::modifiers::display_name_or_words(k);
                         group(label, vec![EffectItem::new(None, Form::Pct, f - Fx::ONE, "", true)])
                     });
+                    let ranked = if wave { crate::modules::speculators::rank_cuts(r, g) } else { Vec::new() };
                     let sources: Vec<SourceShare> = crate::modifiers::modifier_sources(r, g, k)
                         .into_iter()
+                        .chain(ranked)
                         .filter(|&(_, x)| x != Fx::ONE)
                         .map(|(s, x)| SourceShare { label: s.label(), value: x - Fx::ONE })
                         .collect();
@@ -973,15 +983,26 @@ fn sale(p: &Project) -> Option<Fx> {
 }
 
 /// `p` with what its excess sells for as the credits paid now (489): the factor every credit
-/// takes in (`income::credit_factor`), to a thousandth, as the sentences read it.
+/// takes in (`income::credit_factor`), to a thousandth, as the sentences read it. (516) So a
+/// command it replaces, at what that would cost and give now (Buy Power's peak-power scale).
 pub(super) fn as_paid<'a>(r: &Rules, g: &GameState, p: &'a Project) -> Cow<'a, Project> {
-    if sale(p).is_none() {
+    let replaces = |x: &ProjectReward| matches!(x, ProjectReward::ReplaceCommand { .. });
+    if sale(p).is_none() && !p.rewards.iter().any(replaces) {
         return Cow::Borrowed(p);
     }
     let mut now = p.clone();
     for x in &mut now.rewards {
-        if let ProjectReward::SellExcess { credits, .. } = x {
-            *credits = (*credits * crate::modules::income::credit_factor(r, g)).round_to(Fx::ONE.mul_ratio(1, 1000));
+        match x {
+            ProjectReward::SellExcess { credits, .. } => {
+                *credits =
+                    (*credits * crate::modules::income::credit_factor(r, g)).round_to(Fx::ONE.mul_ratio(1, 1000));
+            }
+            ProjectReward::ReplaceCommand { command, costs, produces } => {
+                if let Some(c) = content().command(command) {
+                    (*costs, *produces) = crate::modules::programs::flows_of(r, g, c, costs, produces);
+                }
+            }
+            _ => {}
         }
     }
     Cow::Owned(now)
@@ -990,7 +1011,7 @@ pub(super) fn as_paid<'a>(r: &Rules, g: &GameState, p: &'a Project) -> Cow<'a, P
 /// [`project`] as its card shows it now (489): [`as_paid`], with the math on the item.
 pub(super) fn project_now(r: &Rules, g: &GameState, p: &Project) -> Vec<EffectGroup> {
     let factors = super::stock::credit_factors(r, g);
-    let (Some(base), false) = (sale(p), factors.is_empty()) else { return project(r, p) };
+    let (Some(base), false) = (sale(p), factors.is_empty()) else { return project(r, &as_paid(r, g, p)) };
     let paid = base * crate::modules::income::credit_factor(r, g);
     let mut groups = project(r, &as_paid(r, g, p));
     for i in groups.iter_mut().flat_map(|x| &mut x.items).filter(|i| i.label == SOLD_LABEL) {

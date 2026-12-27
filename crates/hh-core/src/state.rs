@@ -302,6 +302,15 @@ pub struct Today {
     /// Who ran short, by source (`building:<id>`, `program:<n>:<line>`): the
     /// input that limited it, the last time it ran today.
     pub shorts: BTreeMap<String, Short>,
+    /// (516) What the day's drain took for each project it completed (project -> resource ->
+    /// take), whose rates may have ended with it: excess production counts it toward the
+    /// project's most a day (`projects::fund_excess`).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub project_took: BTreeMap<String, BTreeMap<String, Fx>>,
+    /// (516) The Earth Tech a talent added to a track with each Fund (`earth_tech::add_to`), as
+    /// it landed: a part of the track's rate a day in the view.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub fund_earth_tech: BTreeMap<String, Fx>,
 }
 
 /// A program's runs one day (430: its line runs once per running processor; an `if`, `while`
@@ -450,8 +459,8 @@ pub struct Run {
     /// cover (project -> resource -> take): the actual rate the Projects view
     /// and `days_to_done` show. A resource met in full has no entry.
     pub project_short: BTreeMap<String, BTreeMap<String, Fx>>,
-    /// (504) The share of what projects asked for that the last drain paid of each resource
-    /// it ran short of (resource -> share, under 1; the same for every project).
+    /// (504) The share of their rates that the last drain paid projects of each resource it ran
+    /// short of (resource -> share, under 1; the same for every project it didn't pay off).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub project_share: BTreeMap<String, Fx>,
     /// (299) The last day's excess production each project took (project -> resource ->

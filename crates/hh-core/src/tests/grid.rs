@@ -194,6 +194,13 @@ fn no_cargo_stops_the_mass_driver_and_keeps_what_is_aboard() {
     assert_eq!(g.run.driver.cargo, f("6"), "stopped, its cargo kept");
     let v = r.view(&g).mass_driver.unwrap();
     assert_eq!((v.good, v.aboard.as_deref()), (None, Some("he3")));
+    // 516: why it doesn't launch: no storage for the pulse, or no segment working.
+    assert_eq!((v.storage_short, v.idle), (true, false));
+    let mut stored = g.clone();
+    own(&mut stored, "battery", 6);
+    stored.run.buildings.get_mut("mass_driver").unwrap().active = 0;
+    let v = r.view(&stored).mass_driver.unwrap();
+    assert_eq!((v.storage_short, v.idle), (false, true));
     // Full and powered, it still doesn't launch.
     let mut full = g.clone();
     own(&mut full, "battery", 6);
@@ -236,6 +243,19 @@ fn buy_power_opens_at_aerospace_row_2_and_the_receiver_replaces_it() {
     // (A new career: no peak power yet to scale it.)
     let m = crate::modifiers::modifier(&r, &g, "buy_power_mult");
     assert_eq!(flows(&g), (f("60") * m, f("40") * m));
+    // 516: at a career's peak power its card, and Stats' line once it is done, name what it will pay.
+    let mut peak = g.clone();
+    peak.career.peak_power = f("180");
+    let sentence = |g: &GameState| {
+        let card = r.view(g).projects.into_iter().find(|x| x.id == p.id).unwrap();
+        card.effects.iter().find_map(|x| x.sentence.clone()).unwrap()
+    };
+    assert_eq!(sentence(&g), "Replaces Buy Power: 80 credits for 80 energy.");
+    assert_eq!(sentence(&peak), "Replaces Buy Power: 144 credits for 144 energy.");
+    peak.career.projects.completions.insert(p.id.clone(), 1);
+    assert_eq!(flows(&peak), (f("144"), f("144")));
+    let live = r.view(&peak).live_rewards;
+    assert!(live.iter().any(|t| t.ends_with("Buy Power: 144 Credits for 144 Energy")), "{live:?}");
     g.career.projects.completions.insert(p.id.clone(), 1);
     assert_eq!(flows(&g), (f("80") * m, f("80") * m));
     let v = r.view(&g);

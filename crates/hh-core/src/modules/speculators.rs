@@ -106,6 +106,17 @@ pub fn wave_mult(r: &Rules, g: &GameState) -> Fx {
     m * (Fx::ONE - cut.mul_int(rank)).max(Fx::ZERO)
 }
 
+/// What each talent's cut per positive Nationalist rank leaves of a wave, by source (Stats); their
+/// cuts add up in [`wave_mult`].
+pub fn rank_cuts(r: &Rules, g: &GameState) -> Vec<(crate::modifiers::Source, Fx)> {
+    let rank = super::ideology::rank(r, g, NATIONALIST).max(0);
+    let mut out = Vec::new();
+    super::cortex::parts(g, "speculator_wave_cut_per_nationalist_rank", |talent, cut| {
+        out.push((crate::modifiers::Source::Cortex(talent), (Fx::ONE - cut.mul_int(rank)).max(Fx::ZERO)));
+    });
+    out
+}
+
 /// A wave as it would land now.
 pub struct Wave {
     /// Whole speculators.

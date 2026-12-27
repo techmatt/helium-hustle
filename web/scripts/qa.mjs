@@ -629,8 +629,8 @@ async function pass(seed, width, theme, others = []) {
     await evaluate(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`);
     // Closing it takes one slow frame too (the whole page drawn back; 122 found it, earlier
     // counted in rich's known start): read at once, not counted, as the open.
-    await sleep(300);
-    if (await exists('[data-takeover="cortex"]')) note('input', `${when}: Esc doesn't close the Cortex`);
+    // (516: at once on a quiet box, over 300 ms on two loaded passes of three.)
+    await waitFor(`!document.querySelector('[data-takeover="cortex"]')`, 'the Cortex to close', 3000).catch(() => note('input', `${when}: Esc doesn't close the Cortex`));
     await knownFrame('closing the Cortex');
     await capture(`${when}-cortex-closed`);
   };

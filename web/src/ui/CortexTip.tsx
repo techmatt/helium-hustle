@@ -74,6 +74,8 @@ export function Tip({ n, part, st, tpFree, refusal }: { n: Node; part: number | 
             live.ranks[n.id] > 0
             ? panelText('cortex_tip.draft_kept')
             : panelText('cortex_tip.draft_back')
+          : store.view.cortex?.nodes.find((x) => x.id === n.id)?.on_resume
+          ? panelText('cortex_tip.draft_new_now')
           : panelText('cortex_tip.draft_new', { when: waits ? panelText('cortex.when_retirement') : panelText('cortex.when_point') })
     : pend === 'removing'
       ? panelText('cortex_tip.removing')

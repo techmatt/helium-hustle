@@ -690,6 +690,10 @@ export interface DriverView {
   load_math: LineMath;
   energy: Fx;
   powered: boolean;
+  /** (516) The energy cap is under a launch's pulse. */
+  storage_short: boolean;
+  /** (516) No segment works: it neither loads nor launches. */
+  idle: boolean;
   /** (398) Its cargo is full: it launches at the day's end once `powered`. */
   ready: boolean;
   pays: Fx;
@@ -915,7 +919,7 @@ export interface ProjectView {
   max_factors: Factor[];
   /** What each set rate actually gets: the last day's take where the stock fell short, else the rate (keys as `rates`). */
   actual_rates: Amounts;
-  /** (504) For each set rate the last day's stock fell short of: the percentage every project got of what it asked for. */
+  /** (504) For each set rate the last day's stock fell short of: the percentage of its rate every project not paid off got. */
   short_percents: Amounts;
   /** What excess production gave it of each resource on the last day (299); only those it gave some of. */
   excess_rates: Amounts;
@@ -1432,7 +1436,7 @@ export interface EarthTechTrackView {
   passive: boolean;
   points: Fx;
   ticked: boolean;
-  /** Its gain a day at the next day's projected rates (the sum of the four parts after it):
+  /** Its gain a day at the next day's projected rates (the sum of the parts after it):
    * passive (what projects, the Cortex and the Rationalist rank add to Earth's own research included, less Focus's share while
    * Focus runs), its share of Focus when checked, and its share of the funnel's and Proving Grounds' when
    * it is a target (both times `active_mult`). */
@@ -1443,6 +1447,8 @@ export interface EarthTechTrackView {
   from_proving_grounds: Fx;
   /** What completed projects grant it a day (248: Fringe's branch project). */
   from_project: Fx;
+  /** What a Cortex talent adds to it with the day's Fund commands (516). */
+  from_funds: Fx;
   /** Its lever (270, the track passive): its text, its rows reached and the factor now. */
   lever_text: string;
   lever_rows: number;
@@ -1483,6 +1489,9 @@ export interface EarthTechView {
    * per positive ideology rank), which is Focus's too (448); 1 without it. */
   active_mult: Fx;
   active: Fx;
+  /** What multiplies the tracks' gains now, by source (516; `track` null: every track's),
+   * already in the rates shown. */
+  gains: { source: string; track: string | null; value: Fx }[];
   /** Earth Tech made this timeline: what was sent (funnel, Proving Grounds), not passive. */
   made: Fx;
   /** The tracks the funnel's and Proving Grounds' output goes to now. */
@@ -1528,6 +1537,8 @@ export interface CortexNodeView {
   pending: 'adding' | 'removing' | 'switching' | null;
   /** (376) An open Cortex draft changed its rank or pick: uncommitted until play resumes. */
   draft: boolean;
+  /** (516) The draft's addition works from Resume: its point is there. */
+  on_resume: boolean;
   /** The lines drawn to it from nearer the core (none: it opens from the core). */
   req: string[];
   /** Every talent a line joins it to: any one at full rank opens it (455). */
@@ -1879,8 +1890,9 @@ export interface View {
   speculators: SpeculatorsView | null;
   /** ATLAS, Act 2's rival AI (306), once met in the career (null before). */
   atlas: AtlasView | null;
-  /** Live overclocks, each named by its command (297). */
-  overclocks: { name: string; bonus: Fx; until_day: number }[];
+  /** Live overclocks by category, each named by its command (297): what they add together (516),
+   * how many runs are in force and the day the last ends. */
+  overclocks: { name: string; bonus: Fx; runs: number; until_day: number }[];
   modifiers: Record<string, Fx>;
   /** The modifiers off 1 now, as effect groups in display names (297). */
   active_modifiers: EffectGroup[];

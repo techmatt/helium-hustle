@@ -63,11 +63,45 @@ pub struct RankNote {
 fn rank_note(r: &Rules, g: &GameState, resource: &str, rows: &[FlowRow]) -> Option<RankNote> {
     let axis = ideology::output_axis(resource)?;
     let rank = ideology::rank(r, g, axis);
-    let made = rows.iter().any(|x| x.produced > Fx::ZERO || x.avg_produced > Fx::ZERO);
+    let made = rows
+        .iter()
+        .any(|x| (x.produced > Fx::ZERO || x.avg_produced > Fx::ZERO) && takes_rank(r, g, resource, &x.source));
     (rank != 0 && made).then(|| RankNote {
         label: format!("{} rank {}", capitalize(axis), super::stock::signed_rank(rank)),
         value: ideology::output_factor_at(r, rank),
     })
+}
+
+/// (516) Whether what `source` made of `resource` took the rank: what buildings, projects, the
+/// Scout Study, the Cortex (its Insight is flat) and a program's commands make. Not a Buy command's,
+/// nor a grant or a refund. The flows don't say which line made a program's part, so it is read
+/// from the lines the program holds now: no rank only if they buy the resource and none that is
+/// open makes it.
+fn takes_rank(r: &Rules, g: &GameState, resource: &str, source: &str) -> bool {
+    let mut parts = source.split(':');
+    match (parts.next(), parts.next()) {
+        (Some("building" | "project" | crate::modules::earth_tech::SCOUT_STUDY), _) => true,
+        (Some("cortex"), _) => resource != crate::modules::cortex::INSIGHT,
+        (Some("program"), Some(n)) => {
+            use crate::modules::programs;
+            let entries = n.parse().ok().and_then(|n: usize| g.run.programs.get(n)).map(|p| &p.entries);
+            let gives = |buys: bool| {
+                entries.into_iter().flatten().any(|e| {
+                    // `buy GOOD`: what the variable held as the line ran isn't kept, so it counts.
+                    if buys && programs::variables::names_things(e) {
+                        return matches!(&e.op, Op::Command { command, .. } if command == "buy");
+                    }
+                    e.command_id().and_then(|id| content().command(id)).is_some_and(|c| {
+                        c.buys() == buys
+                            && (buys || programs::thing_locked(r, g, e).is_none())
+                            && programs::flows(r, g, c).1.contains_key(resource)
+                    })
+                })
+            };
+            gives(false) || !gives(true)
+        }
+        _ => false,
+    }
 }
 
 /// A breakdown source's display label.

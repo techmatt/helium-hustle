@@ -62,7 +62,7 @@ pub fn next_start(r: &Rules, g: &GameState) -> Vec<StartRow> {
         Origin::EveryRun => "Every run".to_string(),
         // 493: from the arrival on no years pass between runs, so nothing fades.
         Origin::Kept if p.kind == Kind::Ideology && !arrival::arrived(g) => {
-            "Carried over, faded by the years between runs".to_string()
+            "Carried over, faded by retiring".to_string()
         }
         Origin::Kept => "Carried over from this run".to_string(),
         Origin::BestRun => {

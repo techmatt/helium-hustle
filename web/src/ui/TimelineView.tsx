@@ -58,7 +58,7 @@ type Card =
 type Hover = { card: Card; x: number; y: number };
 
 // Geometry, in px.
-const GUTTER = 96; // row labels
+const GUTTER = 110; // row labels
 const PAD_R = 18;
 const TOP = 34; // marker labels, then the year labels, then the axis
 const BAR_Y = TOP + 18; // gap year labels sit above the bar

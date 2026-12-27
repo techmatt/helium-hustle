@@ -394,7 +394,8 @@ function describe(v: View, a: Activity): ComponentChildren {
     case 'unlock':
       // The program instructions (`program_logic`).
       // 348: Build from its Commands card; the rest from the Programs view.
-      return panelText('activity.verbs');
+      // 516: only Build while the view is closed.
+      return panelText(navShown(v, 'programs') ? 'activity.verbs' : 'activity.verbs_early');
     // The timeline's lines (165: their ids showed, "swarm_overloaded").
     case 'timeline':
       return `Timeline ${a.id.replace(/^timeline_/, '')} began`;

@@ -50,6 +50,9 @@ pub struct EarthTechView {
     /// Focus's too (448).
     pub active_mult: Fx,
     pub active: Fx,
+    /// (516) What multiplies the tracks' gains now (`earth_tech::gain_mult`), by source: already
+    /// in the tracks' rates, `own_sources` and `focus`.
+    pub gains: Vec<GainView>,
     /// Earth Tech made this timeline.
     pub made: Fx,
     /// The tracks the funnel's and Proving Grounds' Earth Tech goes to now (the ticked
@@ -117,6 +120,8 @@ pub struct TrackView {
     pub from_proving_grounds: Fx,
     /// What completed projects grant it a day (248: Fringe's branch project).
     pub from_project: Fx,
+    /// (516) What a talent adds to it with the day's Fund commands (`earth_tech::add_to`).
+    pub from_funds: Fx,
     /// Its lever (270, Matt's "track passive"): its text, its rows reached and the factor now
     /// (`1 + per_node × rows`, never below 0).
     pub lever_text: Text,
@@ -195,6 +200,29 @@ fn own_sources(r: &Rules, g: &GameState, tracks: &[TrackView], base: Fx) -> Vec<
         v.push(OwnSource { source, name, per_day });
     }
     v
+}
+
+/// One source of a gain multiplier: `track` its track's name, none for every track.
+#[derive(Debug, Clone, Serialize)]
+pub struct GainView {
+    pub source: String,
+    pub track: Option<Text>,
+    pub value: Fx,
+}
+
+fn gains(r: &Rules, g: &GameState) -> Vec<GainView> {
+    let open = content().earth_tech_tracks.iter().filter(|t| et::track_open(r, g, t));
+    let keys = open.filter_map(|t| Some((Some(t.name.as_str()), et::gain_key(&t.id)?)));
+    std::iter::once((None, et::GAIN_KEY))
+        .chain(keys)
+        .flat_map(|(track, key)| {
+            super::stock::key_factors(r, g, &[key]).into_iter().map(move |f| GainView {
+                source: f.label,
+                track,
+                value: f.value,
+            })
+        })
+        .collect()
 }
 
 /// What Earth's scientists would do through the gap of a retirement now.
@@ -303,7 +331,10 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>, skip: bool) -> 
             let (from_funnel, from_proving_grounds) =
                 if target { (funnel_share, pg_share) } else { (Fx::ZERO, Fx::ZERO) };
             let from_project = if paused { Fx::ZERO } else { et::project_per_day(r, h, &tr.id) };
-            // Every part lands × the track's gain multiplier (266: the talents').
+            // As it landed, the gain multiplier in; a Fund by hand has landed already.
+            let funds = next.and_then(|h| h.run.today.fund_earth_tech.get(&tr.id));
+            let from_funds = funds.copied().unwrap_or_default();
+            // Every other part lands × the track's gain multiplier (266: the talents').
             let gain = et::gain_mult(r, h, &tr.id);
             let (from_passive, from_focus, from_funnel, from_proving_grounds, from_project) = (
                 from_passive * gain,
@@ -329,12 +360,13 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>, skip: bool) -> 
                 points: et::points(g, &tr.id),
                 level: et::tech_level(r, g, &tr.id),
                 ticked: s.ticked.contains(&tr.id),
-                rate: from_passive + from_focus + from_funnel + from_proving_grounds + from_project,
+                rate: from_passive + from_focus + from_funnel + from_proving_grounds + from_project + from_funds,
                 from_passive,
                 from_focus,
                 from_funnel,
                 from_proving_grounds,
                 from_project,
+                from_funds,
                 lever_text: &tr.lever.text,
                 lever_rows: et::rows_reached(g, &tr.id),
                 lever: et::lever_factor(g, tr),
@@ -362,6 +394,7 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>, skip: bool) -> 
         checked,
         active_mult,
         active: (from_funnel + from_proving_grounds) * active_mult,
+        gains: gains(r, h),
         made: t.earth_tech_made,
         targets,
         waiting,

@@ -68,11 +68,18 @@ export interface LineAt {
 }
 
 /** What a `data-now` part says now (null: nothing). `variable=NAME`: that variable's; `@N`: the
- * hover starting at the line's character N. */
+ * hover starting at the line's character N; (516) `all_words`: what every word of the line says, and
+ * `code_words`: every word in an inline load's braces, for a part typed as one box. */
 export function nowHover(now: string): LineHover | null {
   const [program, line, role] = now.split(':');
   try {
     const [kind, name] = role.split('=');
+    if (role === 'all_words' || role === 'code_words') {
+      // An inline load's own tab comes last (its picker has it).
+      const words = programLineHovers(Number(program), Number(line)).slice(0, role === 'code_words' ? -1 : undefined);
+      const said = words.flatMap((h) => h.said).filter((s, i, all) => all.findIndex((x) => JSON.stringify(x) === JSON.stringify(s)) === i);
+      return said.length > 0 ? { from: 0, to: 0, role: 'all', said } : null;
+    }
     const named = (h: LineHover) => Object.values(h.said[0]?.vars ?? {}).some((f) => 'text' in f && f.text === name);
     const found = programLineHovers(Number(program), Number(line)).filter((h) => (role.startsWith('@') ? h.from === Number(role.slice(1)) : h.role === kind && (name === undefined || named(h))));
     // An inline load's own tab comes after any its braces name.

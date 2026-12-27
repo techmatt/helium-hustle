@@ -62,6 +62,9 @@ fn block_lines_and_bad_lines_in_braces_are_errors_on_the_load_line() {
         let err = parse_op(line).expect_err(line);
         assert!(err.contains(says), "{line}: {err}");
     }
+    // 516: a brace in a quoted name is the name's.
+    let line = "load {load \"x} into C\" into B; idle} into D";
+    assert_eq!(crate::program_text::op_text(&parse_op(line).unwrap()), line);
     // In the Text editor: the line is red, its reason the brace's.
     let r = rules();
     let g = game(&r);

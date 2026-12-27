@@ -71,11 +71,37 @@ fn a_breakdown_names_the_rank_behind_an_output() {
     };
     for res in ["circuits", "titanium", "credits"] {
         let flow = crate::state::Flow { produced: f("2"), ..Default::default() };
-        g.run.today.flows.entry(res.into()).or_default().insert("projects".into(), flow);
+        g.run.today.flows.entry(res.into()).or_default().insert("building:smelter".into(), flow);
     }
     assert_eq!(row(&g, "circuits"), Some(("Rationalist rank 5".to_string(), f("1.15"))));
     assert_eq!(row(&g, "titanium"), Some(("Nationalist rank −3".to_string(), f("0.955"))));
     assert_eq!(row(&g, "credits"), None);
+    // 516: none over a row the rank didn't move: a purchase, a grant, the Cortex's flat Insight.
+    let from = |res: &str, source: &str| {
+        let mut g = g.clone();
+        let flow = crate::state::Flow { produced: f("2"), ..Default::default() };
+        g.run.today.flows.insert(res.into(), [(source.to_string(), flow)].into());
+        row(&g, res).is_some()
+    };
+    assert!(!from("circuits", "events") && !from("insight", "cortex"));
+    assert!(from("science", "cortex") && from("science", "project:research_archive"));
+    // A program's part by its lines: one swapped since then keeps the note; a locked maker is none.
+    for (text, res, ranked) in [
+        ("buy titanium", "titanium", false),
+        ("buy GOOD", "titanium", false),
+        ("introspect", "insight", true),
+        ("idle", "science", true),
+        ("buy science\ntheorize", "science", false),
+    ] {
+        let mut g = g.clone();
+        let ice = crate::state::VarValue::Named(crate::state::Named::Resource("ice".into()));
+        programs::variables::set_variable(&r, &mut g, "GOOD", &ice).unwrap();
+        g.run.programs[0].entries = crate::program_text::parse(&r, &g, text).entries;
+        let flow = crate::state::Flow { produced: f("2"), ..Default::default() };
+        g.run.today.flows.insert(res.into(), [("program:0".to_string(), flow)].into());
+        g.run.research.remove("thought_experiments");
+        assert_eq!(row(&g, res).is_some(), ranked, "{text}");
+    }
     g.run.ideology.clear();
     assert_eq!(row(&g, "circuits"), None);
 }

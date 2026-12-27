@@ -275,14 +275,15 @@ function MassDriver({ v }: { v: View }) {
   const d = v.mass_driver!;
   // Full: the engine's `ready` (398), never the page's own comparison.
   const full = d.ready;
-  const label = d.good === null ? panelText('launch_pads.no_cargo') : full ? (d.powered ? 'Launches today' : panelText('launch_pads.needs_energy_driver')) : 'Loading';
+  const waits = d.storage_short ? panelText('launch_pads.needs_storage_driver', { energy: num(d.energy) }) : panelText('launch_pads.needs_energy_driver');
+  const label = d.idle ? panelText('launch_pads.driver_idle') : d.good === null ? panelText('launch_pads.no_cargo') : full ? (d.powered ? 'Launches today' : waits) : 'Loading';
   return (
     <Section title={panelText('launch_pads.driver', { segments: d.segments, s: d.segments === 1 ? '' : 's' })}>
       <div class="cards">
         <div class="card pad" data-driver data-cargo={d.cargo}>
           <div class="card-head">
             <h3>Mass Driver</h3>
-            <span class={`pad-status${d.good === null || (full && !d.powered) ? ' neg' : ' muted'}`}>{label}</span>
+            <span class={`pad-status${d.idle || d.good === null || (full && !d.powered) ? ' neg' : ' muted'}`}>{label}</span>
           </div>
           <label>
             <CargoPick v={v} good={d.good} pick={(good) => act({ type: 'set_mass_driver_good', good })} />

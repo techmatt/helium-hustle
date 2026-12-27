@@ -186,6 +186,11 @@
         "why": "a definition, not a tunable: a Pick one socket has two parts or more"
       },
       {
+        "file": "crates/hh-core/src/modules/projects.rs",
+        "literal": "2000",
+        "why": "display only (516): a short take under 0.05% of its rate, which its hover rounds to 0%, counts as none in the card's estimate"
+      },
+      {
         "file": "crates/hh-core/src/modules/cortex.rs",
         "literal": "1000",
         "why": "a guard, not a tunable: the most talent points counted, far past the tree's ranks (docs/rules/cortex.md)"

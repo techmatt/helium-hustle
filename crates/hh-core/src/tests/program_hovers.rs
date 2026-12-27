@@ -5,7 +5,7 @@ use std::collections::BTreeSet;
 
 use super::support::put_ok;
 use super::{f, rules};
-use crate::content::panel_texts;
+use crate::content::{content, panel_texts};
 use crate::fx::Fx;
 use crate::program_hovers::{draft_line, program_line, Fill, Hover, ROWS};
 use crate::program_text::{parse, parse_line};
@@ -313,6 +313,20 @@ fn what_the_game_hasnt_shown_has_no_number() {
     }
 }
 
+/// 516: `max` on a project that is met but not open, or done, says why and no rate: the line sets none.
+#[test]
+fn max_on_a_closed_project_says_why_and_no_rate() {
+    use crate::modules::projects;
+    let r = rules();
+    let mut g = game(&r);
+    let grant = content().project("foundation_grant").unwrap();
+    assert!(projects::unlocked(&r, &g, grant));
+    assert!(said(&r, &g, "fund foundation grant max", "max").contains("max comes to "));
+    projects::mark_completed(&mut g, "foundation_grant");
+    let now = said(&r, &g, "fund foundation grant max", "max");
+    assert_eq!(now, format!("max has no value now: {} is completed.", grant.name));
+}
+
 #[test]
 fn a_locked_line_says_why_and_no_value() {
     let r = rules();
@@ -344,6 +358,16 @@ fn blocks_reads_the_same_as_text() {
         assert_eq!(strip(t), strip(b), "line {k}");
     }
     assert!(program_line(&r, &g, 0, 9).is_empty() && program_line(&r, &g, 99, 0).is_empty());
+    // 516: a red list, or a red reader, says nothing of the good ones.
+    for (text, k) in [
+        ("LIST = [1, titanium]\nLIST = [credits, energy]\nGOOD = LIST[1]\n", 2),
+        ("LIST = [credits, energy, ice]\nGOOD = LIST[1.5]\nGOOD = LIST[2]\n", 0),
+    ] {
+        let p = parse(&r, &g, text);
+        assert_eq!(p.lines.iter().filter(|l| l.status == "red").count(), 1, "{text}");
+        g.run.programs[0].entries = p.entries;
+        assert_eq!(strip(draft_line(&r, &g, text, k, 0)), strip(program_line(&r, &g, 0, k)), "{text}");
+    }
 }
 
 /// Reading them changes nothing, on every instruction the game lists and on scraps of each.

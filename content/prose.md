@@ -538,9 +538,9 @@ You've learned how to squeeze every last joule out of Selene Mining's standard-i
 
 2.h — Big Launch
 
-### `events:qbig_launch.goal` 8e746aec
+### `events:qbig_launch.goal` 310306ee
 
-Make a full launch at 90% demand or more.
+Make a full launch at 90% demand or more, after the speculators' cut.
 
 ### `events:qbig_launch.reward` d4e031f4
 
@@ -3092,9 +3092,9 @@ You build these warships on the Moon. Each one you finish joins Earth's fleet, a
 
 Send excess production to projects
 
-### `panels:projects.excess_hint.text` eefebc3d
+### `panels:projects.excess_hint.text` 14dd15a2
 
-Production that a full store would lose goes to the projects you are funding. Your other open projects get only what those can't take. When there is too little for all the projects in either group, each gets the same percentage of what it can still take.
+Production that a full store would lose goes to the projects you are funding. Your other open projects get only what those can't take. When there is too little for all the projects in either group, each gets the same percentage of the most it can take in a day, up to what it still needs.
 
 ### `panels:ideologies.intro.text` 22c145f2
 
@@ -3184,9 +3184,9 @@ Cortex points and talents
 
 Earth Tech progress
 
-### `panels:retirement.carries_ideology.text` 08b5d463
+### `panels:retirement.carries_ideology.text` cc6eccb3
 
-Ideology, faded by the years away
+Ideology, faded by retiring
 
 ### `panels:retirement.carries_ideology_whole.text` 17b39f9a
 
@@ -3208,17 +3208,17 @@ While you are gone, some of Earth's scientists keep working on the tracks you ch
 
 While you are gone, Earth's scientists divide their work evenly between {tracks}.
 
-### `panels:timeline.intro.text` 0618ebb8
+### `panels:timeline.intro.text` b17e4bb7
 
-Each retirement puts you back online {years} later, but the swarm still arrives in {year}.
+Each retirement puts you back online up to {years} later, but the swarm still arrives in {year}.
 
 ### `panels:timeline.summary_same.text` 215c48fc
 
 No record improved this timeline: what passes down is as it was.
 
-### `panels:timeline.fall_passes_back.text` 23146933
+### `panels:timeline.fall_passes_back.text` a1a36685
 
-Achievements, saved programs, program variables, saved talent setups, forever projects, kept research, the story so far and the timeline records pass back with you. Everything else starts again.
+Achievements, saved programs, program variables, saved talent setups, forever projects, kept research, your longest run, the story so far and the timeline records pass back with you. Everything else starts again.
 
 ### `panels:vault.intro.text` f0c13f72
 
@@ -3263,6 +3263,18 @@ The Earth Tech you direct all goes to {tracks}.
 ### `panels:earth_tech.no_upgrades.text` d52af613
 
 This track has no upgrades yet.
+
+### `panels:earth_tech.gain_all.text` 8a09e43d
+
+Every track gains {mult} ({source}), counted in these rates.
+
+### `panels:earth_tech.gain_track.text` 3faa9ddf
+
+{track} gains {mult} ({source}), counted in these rates.
+
+### `panels:earth_tech.from_funds.text` c42652c0
+
+Fund commands, to {track}: +{rate}
 
 ### `panels:earth_tech.breakdown.text` 7f293230
 
@@ -3311,6 +3323,14 @@ You have no boredom yet this run.
 ### `panels:stats.modifiers_empty.text` 6d71fce5
 
 You have no modifiers yet: achievements, projects and career bests add them.
+
+### `panels:stats.overclock.text` 03fc3daf
+
++{bonus}% through {date}
+
+### `panels:stats.overclocks.text` 5ed5de40
+
++{bonus}% now from {runs} runs. The last ends after {date}.
 
 ### `panels:stats.rewards_empty.text` adb85cf2
 
@@ -3464,9 +3484,9 @@ This line funds one ideology, as the Fund command for that ideology does: the id
 
 This line funds one ideology until it reaches the rank you give: fund humanists up to rank 2. While the ideology holds that rank, the line is done and changes nothing. If the rank falls again, the line funds again.
 
-### `panels:programs.buy_help.text` 60cccdc9
+### `panels:programs.buy_help.text` c16aecca
 
-This line buys a resource with your credits, as the Buy command for that resource does. Put a count first to buy several times: 10x buy ice. When your storage has no room for one more purchase, the line buys nothing and counts as done.
+This line buys a resource with your credits, as the Buy command for that resource does. Put a count first to buy several times: 10x buy ice. When your storage is full, the line buys nothing and counts as done.
 
 ### `panels:programs.promote_help.text` 176c10c6
 
@@ -4260,6 +4280,10 @@ Kept {name}: {from} works now and it switches to {to} at your next retirement
 
 Kept {name}: its removal is canceled
 
+### `panels:cortex.did_drafted_now.text` 88765c92
+
+Drafted {name}: it starts when you resume (undo it free until then)
+
 ### `panels:cortex.did_drafted.text` 1c5c7d0a
 
 Drafted {name}: committed when you resume, then it starts {when} (undo it free until then)
@@ -4520,6 +4544,10 @@ Draft: kept as it works now.
 
 Draft: taken back, so it will not start.
 
+### `panels:cortex_tip.draft_new_now.text` 95924373
+
+A draft until you resume, when it starts.
+
 ### `panels:cortex_tip.draft_new.text` a7664946
 
 Draft: not yet committed. Committed when you resume, it starts {when}; undo it free until then.
@@ -4616,9 +4644,9 @@ No record yet.
 
 Share of your science sent to Earth
 
-### `panels:earth_tech.funnel.text` d6ce8096
+### `panels:earth_tech.funnel.text` 83a20ce7
 
-of your science becomes Earth Tech, one for one.
+of your science becomes Earth Tech.
 
 ### `panels:earth_tech.no_proving_grounds.text` 4efec91e
 
@@ -4800,6 +4828,10 @@ Milestone passive: on while this faction's rank is {rank} or more
 
 {step} a day × rank {rank}{growth} = {value}: a higher alert level runs the shipyards nearer their full output
 
+### `panels:ideologies.math_research_gain.text` a7916815
+
+{step} × {factor} (Earth Tech bonuses)
+
 ### `panels:ideologies.math_alert_growth.text` 6148229b
 
 × {factor} (alert level growth: Cortex talents, Society's track passive)
@@ -4863,6 +4895,14 @@ Full: needs {energy} energy
 ### `panels:launch_pads.needs_energy_driver.text` 2507d82b
 
 Full: needs energy
+
+### `panels:launch_pads.driver_idle.text` fd6fda3b
+
+Idle: no segment is working
+
+### `panels:launch_pads.needs_storage_driver.text` dd418ec1
+
+Full: needs storage for {energy} energy
 
 ### `panels:launch_pads.switch.text` 4d42c397
 
@@ -5352,9 +5392,9 @@ Not every cost is funded
 
 On the last day, this project took production that a full store would have lost.
 
-### `panels:projects.stock_short.text` 917f89b9
+### `panels:projects.stock_short.text` 041e3a2c
 
-You are short of {resource}, so every project gets {percent}% of its rate.
+On the last day, you were short of {resource}, so this project got {percent}% of its rate.
 
 ### `panels:research.short.text` 83301616
 
@@ -5412,6 +5452,10 @@ What carries over
 
 The program {name} on Program A
 
+### `panels:retirement.no_retirement.text` 373ba23e
+
+The swarm is here. You can't retire now.
+
 ### `panels:retirement.confirm.text` 58e993ab
 
 Retire and start run {run}?
@@ -5455,6 +5499,10 @@ ATLAS: Lunar fracking, your buildings make {share} less regolith, fading over {d
 ### `panels:activity.achievement_row.text` 8ed5a7b8
 
 Achievement row complete: {row}
+
+### `panels:activity.verbs_early.text` 1432689a
+
+Programs can now use Build (a card on Commands)
 
 ### `panels:activity.verbs.text` c2a0fdf4
 
@@ -5720,9 +5768,9 @@ Full output a year
 
 It grows {production_growth_per_year} a year by the calendar.
 
-### `panels:space.output_now.text` 2be4d7a6
+### `panels:space.output_now.text` f41e2787
 
-Times the alert level ({alert}): {output} a year go to the shipyards. Industry's track passive, Total Mobilization, the launches and a Cortex talent multiply it at once.
+Times the alert level ({alert}): {output} a year go to the shipyards.
 
 ### `panels:space.build_times.text` bb84abd7
 

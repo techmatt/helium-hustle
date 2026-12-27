@@ -892,6 +892,8 @@ export function LogicBody({ v, e, now, set, at }: { v: View; e: Entry; now: Cond
           <b>{VERB_LABELS.assign_processors}</b>
           <ReadField
             data-assign-tabs
+            at={at}
+            role="all_words"
             label="Tabs and processors"
             placeholder="E 1, C all"
             hint={panelText('programs.assign_tabs')}
@@ -1013,11 +1015,13 @@ function GroupedOptions<T>({ list, option }: { list: Grouped<T>; option: (item: 
  * the code as the engine reads `load {<code>} into <tab>`. Code that reads becomes the row;
  * code that doesn't stays in the box, "doesn't read" beside it, the engine's reason its hover.
  * (491) An empty box is `load {}`, which clears the tab: just picked, only Enter applies it. */
-function CodeField({ e, set }: { e: Extract<Entry, { op: 'act' }>; set: (e: Entry) => void }) {
+function CodeField({ at, e, set }: { at?: LineAt; e: Extract<Entry, { op: 'act' }>; set: (e: Entry) => void }) {
   const applied = e.verb === 'load_inline';
   return (
     <ReadField
       data-inline-code
+      at={applied ? at : undefined}
+      role="code_words"
       label="Code"
       placeholder={applied ? panelText('programs.clears_tab') : 'line; line'}
       hint={panelText('programs.inline_lines')}
@@ -1034,7 +1038,10 @@ function CodeField({ e, set }: { e: Extract<Entry, { op: 'act' }>; set: (e: Entr
 /** A part of a line typed as text and read by the engine (410 a `load` line's code, 509 an `assign
  * processors` line's tabs): `line` makes the whole line of it, `now` is what the line holds.
  * `picked`: just picked and not yet the line's, so an empty box applies on Enter alone. */
-function ReadField({ label, placeholder, hint, now, of, line: lineOf, picked, depth, set, ...data }: {
+function ReadField({ at, role, label, placeholder, hint, now, of, line: lineOf, picked, depth, set, ...data }: {
+  /** (516) The line, whose words' hovers the box shows over its hint (`nowHover`'s `role`). */
+  at?: LineAt;
+  role: string;
   label: string;
   placeholder: string;
   hint: string;
@@ -1077,7 +1084,7 @@ function ReadField({ label, placeholder, hint, now, of, line: lineOf, picked, de
         spellcheck={false}
         size={Math.max(14, text.length + 1)}
         value={text}
-        {...tip(hint)}
+        {...nowTip(at, role, { tail: hint })}
         onInput={(ev) => setTyped({ of, text: ev.currentTarget.value, why })}
         onKeyDown={(ev) => {
           // A just-picked empty box has no change event to apply it.
@@ -1233,6 +1240,7 @@ function ActEdit({ v, e, set, at }: { v: View; e: Extract<Entry, { op: 'act' }>;
       {/* 478: once its code is in, the line itself keeps the box; the row may show another line later. */}
       {code && spec && (
         <CodeField
+          at={at}
           e={e}
           set={(x) => {
             setCoding(null);

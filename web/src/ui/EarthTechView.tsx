@@ -196,6 +196,7 @@ function rateParts(t: EarthTechTrackView): string {
     ['funnel', t.from_funnel],
     ['Proving Grounds', t.from_proving_grounds],
     ['project', t.from_project],
+    ['Fund commands', t.from_funds],
   ];
   const some = parts.filter(([, x]) => n(x) > 0);
   return some.length ? some.map(([k, x]) => `${rate(n(x))} ${k}`).join(' + ') : panelText('earth_tech.nothing_reaches');
@@ -306,6 +307,11 @@ function Header({ v, et, tracks }: { v: View; et: ETView; tracks: EarthTechTrack
                   {t.name}'s project: +{rate(n(t.from_project))}
                 </li>
               ))}
+              {tracks.filter((t) => !t.locked && n(t.from_funds) > 0).map((t) => (
+                <li key={`funds-${t.id}`} data-source={`funds-${t.id}`}>
+                  <PanelLine id="earth_tech.from_funds" vars={{ rate: rate(n(t.from_funds)), track: t.name }} />
+                </li>
+              ))}
             </ul>
             <span class="muted small"><PanelLine id="earth_tech.sent" vars={{ made: <span data-testid="et-made">{num(et.made)}</span> }} />
             </span>
@@ -314,6 +320,13 @@ function Header({ v, et, tracks }: { v: View; et: ETView; tracks: EarthTechTrack
         <p class="et-where small" data-testid="et-targets">
           <PanelLine id={targets.length === 1 ? 'earth_tech.target_one' : 'earth_tech.targets'} vars={{ tracks: andList(targets) || panelText('earth_tech.no_open_track') }} />
         </p>
+        {et.gains.map((g) => (
+          <p class="et-where muted small" key={`${g.source}.${g.track}`} data-testid="et-gain">
+            {g.track === null
+              ? panelText('earth_tech.gain_all', { source: g.source, mult: mult(g.value) })
+              : panelText('earth_tech.gain_track', { source: g.source, track: g.track, mult: mult(g.value) })}
+          </p>
+        ))}
       </div>
     </div>
   );
@@ -481,7 +494,7 @@ const SHORT_NAMES: Record<string, string> = { 'Dreadnought-class': 'Dreadnought'
 /** A name as its words, each its own box (style.css .et-word): lines break only at spaces (398:
  * "Overclocki / ng" at 1280) and after a name's own hyphen (458: "Tender-…"). */
 const words = (name: string) =>
-  name.split(' ').flatMap((w, i) => [i > 0 ? ' ' : null, ...w.split(/(?<=-)/).map((x, k) => <span class="et-word" key={`${i}.${k}`}>{x}</span>)]);
+  name.split(' ').flatMap((w, i) => [i > 0 ? ' ' : null, ...w.split(/(?<=-)/).map((x, k) => <span class={x.length > 12 ? 'et-word et-tight' : 'et-word'} key={`${i}.${k}`}>{x}</span>)]);
 
 type NodeState = 'reached' | 'waiting' | 'next' | 'seen' | 'unknown' | 'locked';
 
@@ -850,6 +863,7 @@ function Breakdown({ tracks }: { tracks: EarthTechTrackView[] }) {
     ['Proving Grounds', (t) => t.from_proving_grounds],
     ['Project', (t) => t.from_project],
   ];
+  if (tracks.some((t) => n(t.from_funds) > 0)) cols.push(['Fund commands', (t) => t.from_funds]);
   const sum = (f: (t: EarthTechTrackView) => string) => tracks.reduce((a, t) => a + n(f(t)), 0);
   return (
     <Section title="By track" open={false} testid="et-breakdown" cls="card et-breakdown">

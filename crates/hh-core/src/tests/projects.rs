@@ -195,7 +195,8 @@ fn drained(g: &mut GameState) -> [Fx; 3] {
     [0, 1, 2].map(|i| before[i] - after[i])
 }
 
-/// 504 (Matt): a short stock pays every project the same share of what it asked for.
+/// 504 (Matt): a short stock pays every project the same share of its rate (516: at most all it
+/// still owes, and what that leaves goes to the rest).
 #[test]
 fn projects_share_a_short_stock_by_the_same_percentage() {
     let r = rules();
@@ -216,10 +217,17 @@ fn projects_share_a_short_stock_by_the_same_percentage() {
     assert_eq!(percent("120"), None);
     let mut g = funding("25", &[(a, "40"), (b, "10")]);
     assert_eq!(drained(&mut g), ["20", "5", "0"].map(f), "25 on hand for 40 and 10");
-    // One that owes 4 asks for 4.
+    // One that owes 4 is paid off, and the other gets the rest: 45% of its rate, as it reads.
     let mut g = funding("22", &[(a, "40"), (b, "40")]);
     owe(&mut g, b, "4");
-    assert_eq!(drained(&mut g), ["20", "2", "0"].map(f));
+    assert_eq!(drained(&mut g), ["18", "4", "0"].map(f));
+    let short: Vec<_> = r.view(&g).projects.into_iter().filter(|p| !p.short_percents.is_empty()).collect();
+    assert_eq!((short.len(), short[0].id, short[0].short_percents["credits"]), (1, a, f("45")));
+    // One paid off can raise the rest's share past what another owes: 60 ÷ 3 is under c's 25.
+    let mut g = funding("60", &[(a, "40"), (b, "40"), (c, "40")]);
+    owe(&mut g, b, "4");
+    owe(&mut g, c, "25");
+    assert_eq!(drained(&mut g), ["31", "4", "25"].map(f));
     // Enough for all: each gets what it asked for, and nothing reads short.
     let mut g = funding("44", &[(a, "40"), (b, "40")]);
     owe(&mut g, b, "4");
@@ -229,6 +237,50 @@ fn projects_share_a_short_stock_by_the_same_percentage() {
     let mut g = funding("0", &[(a, "40"), (b, "10")]);
     g.run.resources.insert("credits".into(), Fx::ZERO - Fx::EPSILON);
     assert_eq!(drained(&mut g), [Fx::ZERO; 3]);
+}
+
+/// 516: a project's last days on a short stock are as long as its card says. (Shared by what is
+/// asked, the last of it shrank by the same part each day and never came.)
+#[test]
+fn a_project_on_a_short_stock_finishes_when_its_card_says() {
+    use crate::modules::projects::{completed, days_to_done};
+    let r = rules();
+    let [a, b, c] = THREE;
+    let mut g = funding("0", &[(a, "40"), (b, "40"), (c, "40")]);
+    let p = crate::content::content().project(c).unwrap();
+    g.career.projects.progress.insert(c.into(), crate::modules::projects::costs(&r, &g, p));
+    owe(&mut g, c, "95");
+    let day = |g: &mut GameState| {
+        set(g, "credits", "60");
+        crate::modules::projects::drain(&r, g);
+    };
+    day(&mut g);
+    // 75 left at 20 a day.
+    assert_eq!(days_to_done(&r, &g, p), Some(4));
+    for _ in 0..3 {
+        day(&mut g);
+    }
+    assert!(!completed(&g, c));
+    day(&mut g);
+    assert!(completed(&g, c));
+}
+
+/// 516: the crumb the buildings' rounding leaves is no supply: the card names the resource, and
+/// gives no "Done in 94.8M days".
+#[test]
+fn a_crumb_of_a_stock_is_a_stall_not_a_date() {
+    use crate::modules::projects::{days_to_done, drain, starved};
+    let r = rules();
+    let a = THREE[0];
+    let p = crate::content::content().project(a).unwrap();
+    for (stock, stalled) in [("0.00002", true), ("0", true), ("1", false)] {
+        let mut g = funding(stock, &[(a, "40")]);
+        drain(&r, &mut g);
+        assert_eq!(starved(&r, &g, p).is_some(), stalled, "{stock}");
+        if stalled {
+            assert_eq!(days_to_done(&r, &g, p), None, "{stock}");
+        }
+    }
 }
 
 /// The order they were funded in changes nothing, down to the last step of the stock.

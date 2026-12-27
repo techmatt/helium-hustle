@@ -3,6 +3,9 @@
 Each bug hunt left the script that drove the page over what was new then. They are kept to run
 again when the same area changes. What `npm run qa` itself plays: [QA.md](QA.md).
 
+No browser: `516_bug_hunt/kit.mjs` is the built engine in Node (start a saved start or a scenario, act, play days,
+edit the state, write programs, read the view), for a script that checks numbers. Its header lists the calls.
+
 Run one from the repo root against a `vite preview` of a static build:
 `HH_URL=http://localhost:<port>/ node experiments/results/<item>/<script>`. Unless a row says
 otherwise it takes `HH_WIDTH`, `HH_THEME` and `HH_ONLY` (the steps' letters; without it 399's runs
@@ -11,6 +14,7 @@ steps check; 399's leaves out F and G.
 
 | Script (under `experiments/results/`) | Steps, time | What it drives |
 |---|---|---|
+| `516_bug_hunt/hunt.mjs` | A-H, ~1 min | 494-515: ideology ranks at +12, −4, −15 and 0 on five pages (A), land's price and the Mining Charter (B), Retirement's rows against the run that begins (C), pads and the Mass Driver's states (D), Earth Tech's hovers and names (E), several-tab `assign` and the boxes' hovers in Blocks (F), a short resource's shares (G), a drafted talent's notice, Earth Tech's gains, the Timeline chart's label and Space's clock (H) |
 | `493_bug_hunt/hunt.mjs` | A-G, ~2.5 min | 480-492: typed variables and blank lines (A), programs changing each other (B), Act 1's market (C), the shown numbers against what they give (D), Earth Tech's hovers (E), random typing (F), "code…" (G) |
 | `478_bug_hunt/hunt.mjs` | A-D, ~3 min | 461-477: ATLAS's card, price, effects and retirement, every panel naming them (A); Pause on a scene, two at once, a summary, a fall, a reload (B); "New game from…" with a startup program (C); every new program line in Text and Blocks, its pickers changed (D) |
 | `458_bug_hunt/hunt.mjs` | A-G, ~2.5 min | 447-456: the Cortex's two-way lines, drafts and old setups (A); the three researches, Cheats off (B); `until done` on two tabs, edited and loaded over (C); Earth Tech's grants (D); Boomtown (E); every panel and its cut names (F); edits under the pointer in Text, a respec while paused (G) |

@@ -17,8 +17,8 @@ use crate::state::GameState;
 /// - `output`: what is made of `subject` (the axis's outputs, joined: "Titanium and
 ///   Propellant") × `value`; `step` the share a rank (the gain's above 0, the loss's below).
 /// - `land`: the next land purchase's price × `value` (positive Humanist ranks); `limit` its least.
-/// - `research`: Earth's own research + `value` = `step` × `rank` Earth Tech a day (positive
-///   Rationalist ranks), once Earth Tech runs.
+/// - `research`: Earth's own research + `value` = `step` × `factor` (`earth_tech_gain_mult`, every
+///   track's) × `rank` Earth Tech a day (positive Rationalist ranks), once Earth Tech runs.
 /// - `cap`: the boredom cap of the axis's tool building × `value`; `cut`: its daily boredom cut;
 ///   `relief`: a tool command's relief. `limit` the least a tool ever works at.
 /// - `passive`: an axis's milestone passive (283), on while its rank is at least `rank`
@@ -81,7 +81,9 @@ pub(super) fn effects(r: &Rules, g: &GameState) -> Vec<IdeologyEffect> {
             });
         }
         if a == ideology::RESEARCH_AXIS && rank > 0 && earth_tech::active(g) {
-            v.push(row(Some(a), "research", None, ideology::research_added(r, g), rank, p.research_per_rank));
+            let gain = crate::modifiers::modifier(r, g, "earth_tech_gain_mult");
+            let value = ideology::research_added(r, g) * gain;
+            v.push(IdeologyEffect { factor: gain, ..row(Some(a), "research", None, value, rank, p.research_per_rank) });
         }
         if rank != 0 {
             let m = ideology::tool_factor_at(r, rank);

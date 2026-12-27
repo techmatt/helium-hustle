@@ -137,7 +137,7 @@ fn excess_production_at_a_cap_funds_an_open_project_and_the_stock_stays_at_its_c
     day(&mut g, "100");
     assert_eq!(projects::excess_rate(&g, picket, "propellant"), f("2"));
     assert_eq!(projects::excess_rate(&g, cutter, "propellant"), most);
-    // Both funded: the same percentage of what each may take, half here.
+    // Both funded: the same percentage of the most each may take today, half here.
     fund(&mut g, "ship_cutter", "propellant", most - f("6"));
     day(&mut g, "4");
     assert_eq!(got(&g), [f("1"), f("3")]);

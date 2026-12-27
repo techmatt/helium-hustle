@@ -69,9 +69,9 @@ export function sharePercentText(x: Fx): string {
 }
 
 /** The Markets table's cells (495, Matt: fewer digits than the hovers): a demand to one decimal,
- * "×47.5%"; the speculators' and bonuses' factors to two places, "×1.40". */
+ * floored as [`demandPercent`] (516), "×47.5%"; the speculators' and bonuses' factors to two places, "×1.40". */
 export function demandCell(x: Fx): string {
-  return `×${num(Number(x) * 100, 1)}%`;
+  return `×${demandPercent(x)}`;
 }
 export function timesCell(x: Fx): string {
   return `×${Number(x).toFixed(2)}`;

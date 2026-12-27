@@ -63,11 +63,11 @@ the day's clamp ([day.md](day.md), step 11), before anything is cut:
    nothing of them is ever over.
 2. That goes to open projects (`unlocked`) still owing the resource (`projects::fund_excess`).
    Each may take what it still owes (a paid-up line nothing), at most its most a day
-   (`projects::max_rate`) less what its set rate took today (its actual rate): the limit covers
-   both. **The projects the player is funding come first** (506, Matt): those with a rate set on
+   (`projects::max_rate`) less what its set rate took today (its actual rate; for a project the day's drain
+   completed, whose `up to N` rate ends there, what that took: `today.project_took`): the limit covers both. **The projects the player is funding come first** (506, Matt): those with a rate set on
    any of their costs, whichever resource is over. Only what is past all they may take goes on to
    the other open projects, ships included. Within each of the two groups, too little for all is
-   shared by the drain's rule, the same percentage of what each may take
+   shared by the drain's rule, the same percentage of the most each may take today, up to what it owes
    ([projects.md](projects.md), *Drain*). Never more than `over`, so no stock falls below `keep`,
    and none below its cap.
 3. A project the excess pays in full completes there.

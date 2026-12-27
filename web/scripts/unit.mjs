@@ -1203,7 +1203,7 @@ edits += 4;
   const part = (id, picked = false) => ({ id, name: id, description: '', picked, picked_day: null, seen_in: null, effects: [] });
   const track = (id, points, rate, upgrades, o = {}) => ({
     id, name: id[0].toUpperCase() + id.slice(1), description: '', locked: null, hidden: false, passive: true, points, ticked: false, rate,
-    from_passive: '0.5', from_focus: '0', from_funnel: '0', from_proving_grounds: '0', from_project: '0',
+    from_passive: '0.5', from_focus: '0', from_funnel: '0', from_proving_grounds: '0', from_project: '0', from_funds: '0',
     lever_text: '', lever_rows: 0, lever: '1', upgrades, ...o,
   });
   // Industry's 1,300 pick waits, and holds up nothing (293): its 1,600 comes at its points.
@@ -1215,7 +1215,7 @@ edits += 4;
   const sp = track('space', '100', '2', [up('d', '150', { seen_in: 1 }), up('e', '500')]);
   const fr = track('fringe', '0', '0', [up('f', '400')], { locked: 'Not open yet', passive: false });
   const v = {
-    funnel: 50, funnel_step: 10, passive: '1', own_sources: [], gap: null, from_funnel: '6', from_proving_grounds: '2', made: '100',
+    funnel: 50, funnel_step: 10, passive: '1', own_sources: [], gains: [], gap: null, from_funnel: '6', from_proving_grounds: '2', made: '100',
     targets: ['industry'], waiting: true, tracks: [ind, sp, fr],
   };
   // Next past the waiting pick; ETA at the track's rate.
@@ -1810,7 +1810,7 @@ assert.deepEqual(['1.15', '0.955', '0.85', '1', '0.2'].map(percentChange), ['+15
   assert.equal(bonusTip({ ...market, pay: { ...market.pay, bonuses: [{ label: 'Credits record', value: '1.670000', add: false }] } }), '× 1.67 (Credits record)\n= ×1.67');
   assert.equal(demandTip({ ...market, demand: null, parts: null }, true, true), undefined, 'before Market Awareness: no hover');
   assert.equal(demandPercent('0.599600'), '59.9%', 'floored');
-  assert.deepEqual([demandCell('0.474900'), timesCell('0.784314'), timesCell('1.400000')], ['×47.5%', '×0.78', '×1.40'], '495: the table is shorter than its hovers');
+  assert.deepEqual([demandCell('0.474900'), timesCell('0.784314'), timesCell('1.400000')], ['×47.4%', '×0.78', '×1.40'], '495, floored (516): the table is shorter than its hovers');
   assert.equal(waveLine('215.000000', '96.750000'), 'A wave of 215 speculators arrived, 97 of them on');
   edits += 20;
 }

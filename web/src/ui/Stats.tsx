@@ -130,7 +130,7 @@ export function Stats({ s }: { s: Store }) {
           <EffectGroups v={v} groups={v.active_modifiers} pctDigits={1} />
         )}
         {v.overclocks.length > 0 && (
-          <Rows rows={v.overclocks.map((o) => [o.name, `+${num(Number(o.bonus) * 100)}% through ${runDateText(v, o.until_day - 1)}`])} />
+          <Rows rows={v.overclocks.map((o) => [o.name, panelText(o.runs === 1 ? 'stats.overclock' : 'stats.overclocks', { bonus: num(Number(o.bonus) * 100), runs: o.runs, date: runDateText(v, o.until_day - 1) })])} />
         )}
         <h4>Project rewards</h4>
         {v.live_rewards.length === 0 ? (

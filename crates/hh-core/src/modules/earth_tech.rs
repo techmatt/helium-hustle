@@ -149,15 +149,25 @@ pub fn active_mult(r: &Rules, g: &GameState) -> Fx {
 /// Broken; every track).
 /// Every point the track gets is × this ([`grow`]).
 pub fn gain_mult(r: &Rules, g: &GameState, track: &str) -> Fx {
-    let all = crate::modifiers::modifier(r, g, "earth_tech_gain_mult");
-    let key = match track {
-        "society" => "society_gain_mult",
-        "industry" => "industry_gain_mult",
-        "fringe" => "fringe_gain_mult",
-        "space" => "space_gain_mult",
-        _ => return all,
-    };
-    crate::modifiers::modifier(r, g, key) * all
+    let all = crate::modifiers::modifier(r, g, GAIN_KEY);
+    match gain_key(track) {
+        Some(key) => crate::modifiers::modifier(r, g, key) * all,
+        None => all,
+    }
+}
+
+/// The modifier of every track's gain.
+pub const GAIN_KEY: &str = "earth_tech_gain_mult";
+
+/// The modifier of one track's gain; `None` for a track no talent names.
+pub fn gain_key(track: &str) -> Option<&'static str> {
+    match track {
+        "society" => Some("society_gain_mult"),
+        "industry" => Some("industry_gain_mult"),
+        "fringe" => Some("fringe_gain_mult"),
+        "space" => Some("space_gain_mult"),
+        _ => None,
+    }
 }
 
 /// What is added to Earth's own research a day (444), in all: completed projects'
@@ -184,7 +194,11 @@ pub fn add_to(r: &Rules, g: &mut GameState, track: &str, v: Fx) {
     if !active(g) || !content().earth_tech_track(track).is_some_and(|t| track_open(r, g, t)) {
         return;
     }
+    let before = points(g, track);
     grow(r, g, track, v, false);
+    let added = points(g, track) - before;
+    let day = crate::state::slot(&mut g.run.today.fund_earth_tech, track);
+    *day = day.saturating_add(added);
 }
 
 /// The checked open tracks (content order): Focus goes to these, and nowhere when none is.

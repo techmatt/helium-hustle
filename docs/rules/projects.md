@@ -51,7 +51,8 @@ So a run's stockpile can't be dumped into a project on its last day.
 has a rate on, for the smaller of the rate and what it still owes. Each resource is shared on its own:
 
 - The stock covers all that is asked: each gets what it asked for.
-- It doesn't: **each gets the same percentage of what it asked for**, stock ÷ total asked, so
+- It doesn't: **each gets the same percentage of its rate**, at most what it still owes (516). A project
+  that owes less than its share is paid off, and what it leaves is shared by the rest the same way, so
   the stock is used up (but for a step or two, below). No project comes before another: the rates set the priorities, and neither
   the order of funding nor of the content file matters. A player who wants one project first funds it alone.
 - *Rounding* (`projects::share`): each take rounds down. The steps of 10^-6 left over go first to a
@@ -66,9 +67,9 @@ line*, 409) takes nothing, and excess production skips it; its rate stays set (a
 line or Max on it still stores one), so when a repeatable project completes and its lines
 start over, they fill at the kept rates. A project that is locked keeps its rates but takes nothing. A take short of its
 ask is kept until the next drain (`project_short`): the **actual rate** the Projects panel
-shows beside the set one, and the rate `days_to_done` ("Done in N days") counts. Its hover gives
-the percentage (`project_share`, one for each short resource): "You are short of Credits, so every
-project gets 50% of its rate."
+shows beside the set one, and the rate `days_to_done` ("Done in N days") counts (one that reads 0% counts as none: the card names the resource). Its hover gives
+the percentage (`project_share`, one for each short resource): "On the last day, you were short of
+Credits, so this project got 50% of its rate."
 
 **Completion.** After the drain, every project whose progress meets every cost completes (which
 do is settled before the first completes, so one can't change another's day; an

@@ -94,6 +94,8 @@ function Cortex({ s }: { s: Store }) {
   // moot once it ends (its "at your next retirement" has come).
   const thisRun = runKey(s.view);
   if (live.flash !== null && live.flashRun !== thisRun) live.flash = null;
+  // 516: a drafted talent's notice goes as the draft commits.
+  if (live.flash !== null && live.flashDraft && !s.view.cortex?.draft) live.flash = null;
   const [refusalAt, setRefusalAt] = useState<{ id: string; text: string; run: string } | null>(null);
   const refusal = refusalAt?.run === thisRun ? refusalAt : null;
   const setRefusal = (r: { id: string; text: string } | null) => setRefusalAt(r && { ...r, run: thisRun });
@@ -113,8 +115,9 @@ function Cortex({ s }: { s: Store }) {
   const tpFree = plan ? Infinity : cx.free;
   const nextCost = num(cx.next_cost);
   const axFree = cx.axioms_free;
-  const say = (text: string) => {
+  const say = (text: string, draft = false) => {
     live.flash = text;
+    live.flashDraft = draft;
     live.flashRun = thisRun;
     redraw();
   };
@@ -158,6 +161,7 @@ function Cortex({ s }: { s: Store }) {
                     : 'nothing changes'
               }`
             : pendingAfter(n.id) === 'switching' ? panelText('cortex.did_switching', { from, name: n.parts[part].name }) : `Switched to ${n.parts[part].name}`,
+          drafting() && pendingAfter(n.id) !== 'switching',
         );
       return;
     }
@@ -182,7 +186,10 @@ function Cortex({ s }: { s: Store }) {
       return say(panelText('cortex.did_keep', { name: nm }));
     }
     const waits = store.view.cortex?.waits;
-    if (drafting()) return say(panelText('cortex.did_drafted', { name: nm, when: waits ? panelText('cortex.when_retirement') : panelText('cortex.when_point') }));
+    if (drafting()) {
+      const now = store.view.cortex?.nodes.find((x) => x.id === n.id)?.on_resume;
+      return say(now ? panelText('cortex.did_drafted_now', { name: nm }) : panelText('cortex.did_drafted', { name: nm, when: waits ? panelText('cortex.when_retirement') : panelText('cortex.when_point') }), true);
+    }
     if (after === 'adding') return say(panelText('cortex.did_queued', { name: nm, when: waits ? 'starts at' : panelText('cortex.waits_point') }));
     say(n.kind === 'end' && r >= n.ranks ? `+1 Axiom from ${sectorOf(n.sector).name}` : n.parts ? `Took ${nm}` : `Bought ${nm}${n.ranks > 1 ? ` (${r}/${n.ranks})` : ''}`);
   };
@@ -213,7 +220,7 @@ function Cortex({ s }: { s: Store }) {
     if (plan) return planDo({ type: 'learn', theorem: t.id }, () => panelText('cortex.did_plan', { name: t.name, number: numberOf(t.id) }));
     if (!act({ type: 'cortex_learn', theorem: t.id })) return;
     const now = store.view.cortex?.theorems.find((x) => x.id === t.id)?.active;
-    if (drafting()) return say(panelText('cortex.did_draft_theorem', { name: t.name }));
+    if (drafting()) return say(panelText('cortex.did_draft_theorem', { name: t.name }), true);
     say(now ? `Learned ${t.name}` : store.view.cortex?.waits ? panelText('cortex.did_learning', { name: t.name }) : panelText('cortex.did_queue_theorem', { name: t.name }));
   };
   // 432: a planned Theorem is taken out by a right-click, so it can be placed again later in
