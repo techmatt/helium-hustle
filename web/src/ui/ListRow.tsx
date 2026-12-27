@@ -13,6 +13,7 @@
 
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { panelText } from '../panelText';
 
 /** A list's open menu and rename: `attr` is its rows' key attribute (`data-loadout`). */
 export interface RowMenus<K extends string | number> {
@@ -49,7 +50,7 @@ function RenameBox({ name, max, onRename, onDone }: { name: string; max: number;
       type="text"
       class="loadout-rename"
       value={text}
-      aria-label="New name"
+      aria-label={panelText('lists.new_name')}
       maxLength={max}
       ref={box}
       onInput={(e) => setText((e.target as HTMLInputElement).value)}
@@ -126,7 +127,7 @@ export function ListRow<K extends string | number>({
           data-testid={menuTestid}
           aria-haspopup="menu"
           aria-expanded={open}
-          aria-label={`More for ${name}`}
+          aria-label={panelText('lists.more_for', { name })}
           onClick={() => rows.setMenu(open ? null : id)}
         >
           …

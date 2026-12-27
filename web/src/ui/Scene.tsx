@@ -10,7 +10,7 @@ import type { Frame, SlideView } from '../engine';
 import { justMoved, nextStoryPage, skipScene } from '../store';
 import { paragraphsOf } from '../story';
 import { scenePanel } from './art';
-import { onPopupPause, PopupPause } from './common';
+import { onPopupPause, PanelLine, PopupPause } from './common';
 
 /** A crop's CSS: the painting scaled about its focus point. */
 function frameStyle(f: Frame): Record<string, string> {
@@ -81,9 +81,7 @@ export function Scene({ slide, scene, ends }: { slide: SlideView; scene: string;
         </div>
       )}
       {ends && <PopupPause onPause={() => nextStoryPage(true)} />}
-      <span class="scene-keys" aria-hidden="true">
-        Esc skips
-      </span>
+      <span class="scene-keys" aria-hidden="true"><PanelLine id="scene.skip" /></span>
     </div>
   );
 }

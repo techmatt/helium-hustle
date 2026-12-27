@@ -220,7 +220,7 @@ function applyDraft(program: number, text: string, placed: Placed | null): { ent
         ? act({ type: 'set_program', program, entries })
         : act({ type: 'edit_program', program, entries, from });
     if (!sent) {
-      return { error: store.summary ? panelText('editor.run_ended') : (store.notice ?? 'not applied') };
+      return { error: store.summary ? panelText('editor.run_ended') : (store.notice ?? panelText('editor.not_applied')) };
     }
   }
   return { entries: store.view.programs[program]?.entries ?? [] };
@@ -782,7 +782,7 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
               ? panelText('editor.paused')
               : dirty
                 ? panelText('editor.save')
-                : 'Nothing changed',
+                : panelText('editor.nothing_changed'),
           )}
           onClick={() => apply()}
         >
@@ -791,12 +791,12 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
       </div>
       <p class="te-status" data-testid="text-editor-status">
         {applyError ? (
-          <span class="neg">Not applied: {applyError}</span>
+          <span class="neg"><PanelLine id="editor.not_applied_why" vars={{ why: applyError }} /></span>
         ) : parsed?.error ? (
           <span class="neg">{parsed.error}</span>
         ) : (
           <>
-            {red > 0 && <span class="neg">{red} {red === 1 ? 'line' : 'lines'} unparsed</span>}
+            {red > 0 && <span class="neg"><PanelLine id="editor.unparsed" vars={{ count: red, lines: red === 1 ? 'line' : 'lines' }} /></span>}
             {red > 0 && amber > 0 && ', '}
             {amber > 0 && <span class="te-amber-text"><PanelLine id="editor.locked_run" vars={{ locked: amber }} /></span>}
             {(red > 0 || amber > 0) && ' · '}

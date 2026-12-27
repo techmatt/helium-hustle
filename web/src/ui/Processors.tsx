@@ -4,6 +4,7 @@
 
 import type { View } from '../engine';
 import { act, store } from '../store';
+import { PanelLine } from './common';
 import { tip } from './helpText';
 import { panelText } from '../panelText';
 
@@ -24,9 +25,9 @@ export function ProcControl({ v, program, testid }: { v: View; program: number; 
   };
   return (
     <span class="prog-count-ctl" data-testid={`${testid}-count`}>
-      ⚙ {p.processors} assigned
-      {p.running < p.processors && <span class="neg" {...tip(panelText('programs.centers_short'))}>, {p.running} running</span>} (
-      {v.processors_free} free)
+      ⚙ <PanelLine id="programs.assigned" vars={{ count: p.processors }} />
+      {p.running < p.processors && <span class="neg" {...tip(panelText('programs.centers_short'))}><PanelLine id="programs.running" vars={{ count: p.running }} /></span>} (
+      <PanelLine id="programs.free" vars={{ count: v.processors_free }} />)
       <button
         type="button"
         class="tiny"

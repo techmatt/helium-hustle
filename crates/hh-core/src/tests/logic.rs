@@ -1044,7 +1044,7 @@ fn research_cheapest_buys_the_cheapest_on_sale() {
     assert_eq!(r.view(&g).programs[0].locked[0].as_deref(), Some(programs::IF_LOCKED));
     open_if(&mut g);
     assert!(r.view(&g).programs[0].locked[0].is_none());
-    let want = crate::modules::research::cheapest(&r, &g).expect("something on sale");
+    let want = crate::modules::research::cheapest(&r, &g, None).expect("something on sale");
     let cost = crate::modules::research::price(&r, &g, want);
     let on_sale = crate::content::content().research.iter().filter(|it| {
         crate::modules::research::visible(&g, it)

@@ -107,8 +107,8 @@ export function Settings({ s }: { s: Store }) {
           <div class="cheats" data-testid="cheats">
             <SetQuest />
             <label class="opt-row" {...tip(FAST_TIP)}>
-              <input type="checkbox" id="fast-cheat" checked={s.fastCheat} onChange={(e) => setFastCheat((e.target as HTMLInputElement).checked)} /> All
-              speeds
+              <input type="checkbox" id="fast-cheat" checked={s.fastCheat} onChange={(e) => setFastCheat((e.target as HTMLInputElement).checked)} />{' '}
+              <PanelLine id="menu.all_speeds" />
             </label>
             <PlayScene />
             {/* The autoplayer's Player and Ideology (249); On/Off and Click through are on the bottom bar. */}
@@ -124,9 +124,7 @@ export function Settings({ s }: { s: Store }) {
       {/* 396 (Matt, Dec 18): everything the game keeps in this browser, gone, once confirmed. */}
       <div class="menu-wipe" data-testid="wipe">
         {!confirm ? (
-          <button type="button" class="danger" data-testid="wipe-everything" onClick={() => setConfirm(true)}>
-            Wipe everything…
-          </button>
+          <button type="button" class="danger" data-testid="wipe-everything" onClick={() => setConfirm(true)}><PanelLine id="menu.wipe" /></button>
         ) : (
           <div class="confirm">
             <span>
@@ -140,9 +138,7 @@ export function Settings({ s }: { s: Store }) {
                 setConfirm(false);
                 void wipeEverything();
               }}
-            >
-              Wipe everything
-            </button>
+            ><PanelLine id="menu.wipe_yes" /></button>
             <button type="button" onClick={() => setConfirm(false)}>
               Cancel
             </button>
@@ -171,7 +167,7 @@ function AfterRetirementPick({ s }: { s: Store }) {
           }}
         >
           <option value="pause">Pause</option>
-          <option value="keep">Keep previous</option>
+          <option value="keep"><PanelLine id="menu.speed_keep" /></option>
           {speeds.map((x) => (
             <option key={x} value={String(x)}>
               {x}x

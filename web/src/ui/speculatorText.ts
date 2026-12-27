@@ -96,11 +96,11 @@ export function demandTip(m: MarketView, promotes: boolean, reads: boolean): str
   if (!p || m.demand === null || clean === null) return undefined;
   const bound = (x: Fx) => (Number(x) <= Number(p.min) ? ` ${panelText('demand.lowest')}` : Number(x) >= Number(p.max) ? ` ${panelText('demand.highest')}` : '');
   return [
-    `Demand level ${num(Number(p.level) * 100)}%`,
-    `× ${Number(p.swing).toFixed(2)} (market swing)`,
+    panelText('demand.level', { level: num(Number(p.level) * 100) }),
+    panelText('demand.swing', { factor: Number(p.swing).toFixed(2) }),
     `= ${sharePercentText(clean)}${bound(clean)}`,
     ...(m.speculators !== null && Number(m.speculators) > 0
-      ? [panelText('demand.with_speculators', { speculators: speculators(m.speculators), reads: reads ? panelText('demand.programs_read') : 'demand is', demand: demandPercent(m.demand), bound: bound(m.demand) })]
+      ? [panelText('demand.with_speculators', { speculators: speculators(m.speculators), reads: reads ? panelText('demand.programs_read') : panelText('demand.is'), demand: demandPercent(m.demand), bound: bound(m.demand) })]
       : []),
     panelText('demand.launch', { promote: promotes ? panelText('demand.promote') : '' }),
     panelText('demand.drifts'),

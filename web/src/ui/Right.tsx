@@ -47,7 +47,7 @@ export function Right({
       {/* The main-story quest's own slot: nothing else is ever drawn here. */}
       {s.view.quest && (
         <div class="quest-pin" data-testid="quest-pin">
-          <div class="quest-pin-label">Main quest</div>
+          <div class="quest-pin-label"><PanelLine id="quests.main" /></div>
           <Quest v={s.view} />
         </div>
       )}
@@ -82,9 +82,7 @@ function SideQuests({ v }: { v: View }) {
   const frac = (q: (typeof open)[number]) => (q.progress ? Number(q.progress.now) / Number(q.progress.target) : -1);
   const closest = open.reduce((a, b) => (frac(b) > frac(a) ? b : a));
   const title = (
-    <>
-      Side Quests ({done}/{v.side_quests.length})
-      {!unfolded && closest.progress && (
+    <><PanelLine id="quests.side" vars={{ done, total: v.side_quests.length }} />{!unfolded && closest.progress && (
         <span class="side-fold-peek muted">
           {' '}
           {closest.title}: {numBelow(closest.progress.now, closest.progress.target)} / {num(closest.progress.target)}
@@ -307,14 +305,14 @@ function Events({ s }: { s: Store }) {
               onClick={() => replayProject(l.project)}
             >
               <span class="event-title">{l.project.name}</span>
-              <span class="muted"> Project complete.</span>
+              <span class="muted">{' '}<PanelLine id="activity.project_done" /></span>
             </button>
           ),
         )}
       </Section>
       <SideQuests v={v} />
       <Section
-        title={`Recent Activity (${recent.length})`}
+        title={panelText('activity.title', { count: recent.length })}
         dark
         cls="activity-fold"
         testid="events-activity"
@@ -330,7 +328,7 @@ function Events({ s }: { s: Store }) {
         </ul>
         {(clipped || all_) && (
           <button type="button" class="link-button activity-more" data-testid="activity-show-all" onClick={() => setAll(!all_)}>
-            {all_ ? 'Show fewer' : 'Show all'}
+            {all_ ? panelText('activity.show_fewer') : panelText('activity.show_all')}
           </button>
         )}
         {groups.length > 0 && (
@@ -380,17 +378,17 @@ function describe(v: View, a: Activity): ComponentChildren {
     case 'atlas_lunar_fracking':
       return panelText('activity.atlas_fracking', { share: atlasSize(a), days: num(a.quantity ?? '0', 0) });
     case 'quest':
-      return `Quest complete: ${name(v, a.id)}`;
+      return panelText('activity.quest_complete', { name: name(v, a.id) });
     case 'achievement':
-      return `Achievement: ${name(v, a.id)}`;
+      return panelText('activity.achievement', { name: name(v, a.id) });
     case 'achievement_row':
       return panelText('activity.achievement_row', { row: name(v, a.id) });
     case 'wave_achievement':
-      return `Wave achievement: ${name(v, a.id)}`;
+      return panelText('activity.wave_achievement', { name: name(v, a.id) });
     case 'research':
-      return `Researched ${name(v, a.id)}`;
+      return panelText('activity.researched', { name: name(v, a.id) });
     case 'project':
-      return `Project complete: ${name(v, a.id)}`;
+      return panelText('activity.project_complete', { name: name(v, a.id) });
     case 'unlock':
       // The program instructions (`program_logic`).
       // 348: Build from its Commands card; the rest from the Programs view.
@@ -398,7 +396,7 @@ function describe(v: View, a: Activity): ComponentChildren {
       return panelText(navShown(v, 'programs') ? 'activity.verbs' : 'activity.verbs_early');
     // The timeline's lines (165: their ids showed, "swarm_overloaded").
     case 'timeline':
-      return `Timeline ${a.id.replace(/^timeline_/, '')} began`;
+      return panelText('activity.timeline_began', { number: a.id.replace(/^timeline_/, '') });
     case 'victory':
       return panelText('activity.victory');
     case 'swarm_repelled':
@@ -416,13 +414,13 @@ function describe(v: View, a: Activity): ComponentChildren {
     }
     // Earth's yards (250): `launched_<type>`.
     case 'warships':
-      return `Warship launched: ${typeName(a.id.replace(/^launched_/, ''))}`;
+      return panelText('activity.warship', { ship: typeName(a.id.replace(/^launched_/, '')) });
     // The arrival's battle (232): `arrived`, `won_<wave>`, `lost_<wave>` (a wave unfinished
     // at the battle's tick limit is a loss too).
     case 'battle': {
       if (a.id === 'arrived') return panelText('activity.battle_begins');
       const [what, w] = a.id.split('_');
-      return what === 'won' ? `Wave ${w} beaten` : panelText('activity.wave_lost', { wave: w });
+      return what === 'won' ? panelText('arrival.wave_beaten', { wave: w }) : panelText('activity.wave_lost', { wave: w });
     }
     default:
       return name(v, a.id);

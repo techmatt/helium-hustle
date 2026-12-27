@@ -204,10 +204,10 @@ export function ArrivalBattle({
       <div class="space space-battle" data-testid="arrival-battle">
         <div class="space-strip" data-testid="battle-strip">
           <div class="space-card space-card-earth space-card-slim" data-testid="battle-ours">
-            <div class="space-card-title">Our ships</div>
+            <div class="space-card-title"><PanelLine id="arrival.our_ships" /></div>
             <div class="space-card-big">
               {shipsLeft}
-              <span class="space-card-unit"> of {start.ships.length} left</span>
+              <span class="space-card-unit">{' '}<PanelLine id="arrival.of_left" vars={{ count: start.ships.length }} /></span>
             </div>
             <Bar frac={start.ships.length > 0 ? shipsLeft / start.ships.length : 0} tone="blue" />
             <div class="space-strip-types">
@@ -220,21 +220,20 @@ export function ArrivalBattle({
             </div>
           </div>
           <div class="space-card space-card-swarm space-card-slim" data-testid="battle-theirs">
-            <div class="space-card-title">The swarm</div>
+            <div class="space-card-title"><PanelLine id="arrival.the_swarm" /></div>
             <div class="space-card-big">
               {regroup !== null ? (
                 <>
                   Regrouping
                   <span class="space-card-unit" data-testid="battle-regroup">
                     {' '}
-                    · back in {regroup.toFixed(0)}
-                    {' '}s
+                    <PanelLine id="arrival.regroup" vars={{ seconds: regroup.toFixed(0) }} />
                   </span>
                 </>
               ) : f && f.wave_size > 0 ? (
                 <>
                   {swarmLeft}
-                  <span class="space-card-unit"> of {f.wave_size} left</span>
+                  <span class="space-card-unit">{' '}<PanelLine id="arrival.of_left" vars={{ count: f.wave_size }} /></span>
                 </>
               ) : (
                 '…'
@@ -273,7 +272,7 @@ export function ArrivalBattle({
               {lost ? (
                 <><PanelLine id="arrival.fell_on" vars={{ wave: fight.wave, of: waves > 0 ? ` of ${waves}` : '' }} /></>
               ) : waves > 0 ? (
-                <><PanelLine id="arrival.this_wave_of" vars={{ wave: fight.wave, waves, resonator: fight.wave === waves ? ': the Resonator' : '' }} /></>
+                <><PanelLine id="arrival.this_wave_of" vars={{ wave: fight.wave, waves, resonator: fight.wave === waves ? panelText('arrival.the_resonator') : '' }} /></>
               ) : (
                 <><PanelLine id="arrival.this_wave" vars={{ wave: fight.wave }} /></>
               )}
@@ -291,7 +290,7 @@ export function ArrivalBattle({
           {f && <Arrival f={f} />}
           {f?.outcome && (
             <div class={`space-result space-result-${f.outcome}`} data-testid="battle-ending">
-              <div class="space-result-head">{lost ? 'Earth falls' : last ? 'Resonator destroyed' : `Wave ${fight.wave} beaten`}</div>
+              <div class="space-result-head">{lost ? panelText('arrival.earth_falls') : last ? panelText('arrival.resonator_destroyed') : panelText('arrival.wave_beaten', { wave: fight.wave })}</div>
               <div>
                 {year} ·{' '}
                 {lost

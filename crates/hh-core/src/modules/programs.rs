@@ -31,7 +31,8 @@ pub mod lists;
 mod loadouts;
 pub mod variables;
 /// The research verb's target that buys the cheapest research on sale (290, `research
-/// cheapest`; opened by Conditional Logic).
+/// cheapest`; opened by Conditional Logic). (523) With an amount N, `research cheapest below N`: only
+/// one that costs less.
 pub const CHEAPEST: &str = "cheapest";
 /// (391) The name dropdowns' one entry while the program library is empty: a `load` line
 /// left on it does nothing and is done.

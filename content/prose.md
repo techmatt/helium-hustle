@@ -646,9 +646,9 @@ A few people on Earth take your arrival date seriously. They gather on forums wi
 
 One poster has checked your math three times and suggested some critical improvements to your equations. She is Dr. Maeve Quinn, a young physicist with a small research group and no funding to speak of. They work on what their colleagues politely call fringe science, and they would like to see the rest of your data.
 
-### `scenes:quinn_first_fall.name` 3e759eb5
+### `scenes:quinn_first_fall.name` d997e58d
 
-First Fall
+Earth Falls
 
 ### `scenes:quinn_first_fall.slides.s2_1.text` 5e702d2e
 
@@ -3418,9 +3418,9 @@ A breakpoint pauses the game at the end of any day a program passes this line, a
 
 This line ticks the Earth Tech tracks it names and unticks the rest: focus industry, society. The Earth Tech you direct goes to the ticked tracks, and so does the Focus share of what Earth's scientists make on their own.
 
-### `panels:programs.focus_several_help.text` 1165fb6b
+### `panels:programs.focus_several_help.text` 960fe8f1
 
-This line ticks several Earth Tech tracks at once and unticks the rest, a comma between them: focus industry, society. The ticked tracks share what one track alone would take.
+This line ticks several Earth Tech tracks at once and unticks the rest: focus industry, society. Progress is divided evenly across every ticked track.
 
 ### `panels:programs.pick_help.text` 7cae6fcc
 
@@ -3442,9 +3442,13 @@ This line sets how many of a building are switched on: run smelter 2 leaves two 
 
 This line buys a research item, as a click on its Research card does: research basic blueprints. The line fails while you can't pay for the item, and is done once you have it.
 
-### `panels:programs.research_cheapest_help.text` cc6ad767
+### `panels:programs.research_cheapest_help.text` 749d26db
 
-This line buys the cheapest research item on the Research panel, whichever that is when the line runs. The line fails while you can't pay for that item, and it is done when nothing is left to buy.
+This line buys the cheapest research item on the Research panel. It fails while you can't pay for that item, and it is done when nothing is left to buy.
+
+### `panels:programs.research_cheapest_below_help.text` 97fa8b15
+
+This line buys the cheapest research item that costs less than N Science: research cheapest below 500. It fails while you can't pay for that item, and it is done when nothing left costs less than N.
 
 ### `panels:programs.fund_help.text` 9a1a2d83
 
@@ -3482,9 +3486,9 @@ This line boosts one kind of building for a few days, as the Overclock command o
 
 This line loads one of your saved talent setups by name, as the Cortex's Load button does: a free respec into that setup. The setup's list becomes your plan, and each new talent point goes to the first entry your build can take. The line is done while that setup is already your plan.
 
-### `panels:programs.load_inline_help.text` 021d1651
+### `panels:programs.load_inline_help.text` f8ceccaa
 
-This line loads the lines in the braces into that tab, a semicolon between them, as loading a saved program does: commands, verbs and breakpoint only, no if, while, until done, continue, break or list. A line there can name a variable, whose value is read each time the line runs in its tab. The tab keeps no Library program, so it reads (inline). Like any load, it never replaces a tab's unsaved edits, and a tab already holding those lines is left as it is. Write "this" for the tab the line runs in.
+This line loads the lines in the braces into that tab, separated by semicolons. They can be commands, verbs and breakpoint, but not if, while, until done, continue, break or a list. The line never replaces a tab's unsaved edits. Write "this" for the tab the line runs in.
 
 ### `panels:programs.load_clear_help.text` c2118aaf
 
@@ -3518,9 +3522,9 @@ This line loads one of your saved programs into a program tab, as the Library's 
 
 This line sets how many processors a program tab has, as the − and + buttons on that tab do: assign processors B 2. Write all to give the tab every processor no other program uses. The line never takes a processor from another program. Write "this" for the tab the line runs in: assign processors this 2.
 
-### `panels:programs.assign_several_help.text` b8e4f94c
+### `panels:programs.assign_several_help.text` 31942194
 
-This line shares processors among several program tabs: assign processors E 1, C all. The tabs you name put their processors together with the free ones. Each tab with a number takes that many, in the order you name them, and the tab with all takes the rest. Tabs you leave out keep theirs. Write "this" for the tab the line runs in.
+This line shares processors among several program tabs: assign processors E 1, C all. The line pools the free processors with those on the tabs you name. Each tab with a number takes that many, in the order you name them, and the tab with all takes the rest. Tabs you leave out keep theirs. Write "this" for the tab the line runs in.
 
 ### `panels:programs.set_speed_help.text` f34d11b2
 
@@ -5302,9 +5306,9 @@ A whole number a day on each cost (0 stops it), or max
 
 A whole number, or all
 
-### `panels:programs.assign_tabs.text` 44152372
+### `panels:programs.assign_tabs.text` c14b5f82
 
-Each tab and its processors, a comma between them; Enter to apply. One tab can take all, which gives it the rest.
+List each tab and its processors: E 1, C all. Press Enter to apply. The tab with all takes the rest.
 
 ### `panels:programs.show_all_forms.text` 6b3c0236
 
@@ -6422,6 +6426,10 @@ Cheapest now: {item}
 
 No research is on sale now.
 
+### `panels:now.cheapest_below_none.text` 4ac5fd49
+
+No research below {n} Science is on sale now.
+
 ### `panels:now.not_saved.text` 97c00ea1
 
 You have no saved program with this name.
@@ -6441,3 +6449,1259 @@ In use now: {entry}, entry {at} of {count}
 ### `panels:now.list_no_entry.text` 6c2fdef4
 
 {list} has no entry {at} now. Its entries go from 1 to {count}.
+
+### `panels:timeline.chart_tech.text` b6fe9af2
+
+Earth Tech
+
+### `panels:timeline.chart_fleet.text` d661b8f1
+
+Fleet strength
+
+### `panels:timeline.chart_ideology.text` 17b39f9a
+
+Ideology
+
+### `panels:timeline.chart_credits.text` 2a6b24ad
+
+Credits
+
+### `panels:timeline.ended_retired.text` a9f71bc2
+
+Retired
+
+### `panels:timeline.ended_boredom.text` fc066f75
+
+Reached the boredom cap
+
+### `panels:timeline.ended_act1.text` 8d15c459
+
+Telescope finished
+
+### `panels:timeline.ended_fell.text` d3528d90
+
+Earth fell
+
+### `panels:timeline.ended_won.text` 1f175d50
+
+Resonator destroyed
+
+### `panels:timeline.ended_super.text` 11b914eb
+
+Super timeline
+
+### `panels:timeline.ended_victory.text` 2e9b5a0c
+
+Victory
+
+### `panels:timeline.fell.text` 371d6211
+
+fell, {year}
+
+### `panels:timeline.won.text` 3c8e4ce5
+
+won, {year}
+
+### `panels:timeline.victory.text` e2b074c3
+
+victory, {year}
+
+### `panels:timeline.waves_none.text` e189decd
+
+no waves
+
+### `panels:timeline.waves_one.text` 27a2c0dd
+
+1 wave
+
+### `panels:timeline.waves.text` faa5d310
+
+{waves} waves
+
+### `panels:timeline.record_source.text` 0e942ba3
+
+Timeline {number}, {bonus}
+
+### `panels:timeline.record_none.text` 98ca0d51
+
+none yet
+
+### `panels:timeline.record_sourced.text` e83f72d3
+
+Timeline {number}'s {what}{boost}
+
+### `panels:timeline.record_credits.text` e3e9dce9
+
+{amount} credits
+
+### `panels:timeline.record_rank.text` be820743
+
+rank {rank}
+
+### `panels:timeline.record_insight.text` 2750cce1
+
+{amount} Insight
+
+### `panels:timeline.until.text` 8e87a1a0
+
+{years} years until the swarm arrives
+
+### `panels:timeline.until_one.text` 26aaf26e
+
+1 year until the swarm arrives
+
+### `panels:timeline.retirements.text` cda34877
+
+{count} retirements
+
+### `panels:timeline.retirements_one.text` fc74ec1f
+
+1 retirement
+
+### `panels:timeline.back_online.text` 26912529
+
+back online {year}
+
+### `panels:vault.draft_tag.text` 53dd5f4b
+
+DRAFT
+
+### `panels:status.super.text` 8185c8ac
+
+Super
+
+### `panels:status.super_word.text` 94d192b3
+
+timeline
+
+### `panels:status.timeline.text` 9dcff98e
+
+Timeline
+
+### `panels:timeline.name.text` 1a21b282
+
+Timeline {number}
+
+### `panels:timeline.summary_invested.text` f68b9c83
+
+Invested in {axis}
+
+### `panels:timeline.summary_insight.text` 1d7ecddb
+
+Insight
+
+### `panels:timeline.summary_insight_held.text` 44355d9e
+
+Insight held
+
+### `panels:timeline.summary_wave.text` 0cfdbc85
+
+Wave {wave}
+
+### `panels:timeline.summary_was.text` 3180c0c5
+
+(was {was})
+
+### `panels:vault.title.text` 5d55c415
+
+Vault
+
+### `panels:vault.deposit.text` 0da00b60
+
+Deposit
+
+### `panels:vault.on_hand.text` 676c1f8f
+
+{resource} on hand: {amount}
+
+### `panels:dyson.title.text` 0fadfc33
+
+Dyson Sphere
+
+### `panels:arrival.regroup.text` b35f9cfd
+
+· back in {seconds} s
+
+### `panels:cortex.talent_points.text` 49392f29
+
+Talent points {free}
+
+### `panels:cortex.free_of.text` 0f57292d
+
+free of {points}
+
+### `panels:cortex.planner_mode.text` b82ed128
+
+Planner mode
+
+### `panels:cortex_tip.rank.text` fa1c75fc
+
+Rank {rank} of {ranks}
+
+### `panels:earth_tech.add_on.text` d0d708e1
+
++ add-on
+
+### `panels:menu.all_speeds.text` 0d1ae25f
+
+All speeds
+
+### `panels:retirement.sandbox_run.text` fbd3f700
+
+Sandbox run
+
+### `panels:stats.boredom_run.text` 0dbde8fd
+
+This run
+
+### `panels:ideologies.from_funding.text` 8ef5cd66
+
+from funding {axis}s
+
+### `panels:ideologies.per_fund.text` fd44b1c8
+
+{amount} per {axis} fund
+
+### `panels:programs.assigned.text` be600508
+
+{count} assigned
+
+### `panels:programs.free.text` 999895f8
+
+{count} free
+
+### `panels:space.scout_destroyed.text` 6f4b8ab9
+
+destroyed in {year}, after {time}
+
+### `panels:space.scout_teleported.text` 820a5879
+
+teleported away in {year}, after {time}
+
+### `panels:speculators.drawn_by.text` 742bd0f7
+
+Drawn by
+
+### `panels:projects.hide_completed.text` 2b5ec46e
+
+Hide completed
+
+### `panels:battle.over.text` a93fde02
+
+over {times}
+
+### `panels:battle.up_to.text` adeff665
+
+up to {times}
+
+### `panels:achievements.missing_one.text` f85a569f
+
+one entry
+
+### `panels:achievements.missing.text` d06542eb
+
+{count} entries
+
+### `panels:status.retires_tomorrow.text` 69df93e9
+
+retires tomorrow
+
+### `panels:story.arrival.text` 0ddadb02
+
+Arrival: {year}, day {day}
+
+### `panels:timeline.summary_title.text` a7a952cb
+
+Timeline summary
+
+### `panels:retirement.time_away_for.text` ad0de211
+
+{years} {unit} (back in {back})
+
+### `panels:retirement.summary_title.text` 0dcc1111
+
+Run summary
+
+### `panels:stats.credits_earned.text` fc5bdbe8
+
+Credits earned
+
+### `panels:stats.buildings_built.text` 763bd275
+
+Buildings built
+
+### `panels:stats.research_completed.text` ee682c5f
+
+Research completed
+
+### `panels:retirement.time_away.text` 0d160e81
+
+Time away
+
+### `panels:stats.longest_run.text` fb28f9a4
+
+Longest run
+
+### `panels:retirement.axis_carried.text` 6f204a89
+
+score {score} (rank {rank})
+
+### `panels:arrival.our_ships.text` 0c3125da
+
+Our ships
+
+### `panels:arrival.of_left.text` b923c529
+
+of {count} left
+
+### `panels:arrival.the_swarm.text` 539db24a
+
+The swarm
+
+### `panels:arrival.the_resonator.text` 552bfcde
+
+: the Resonator
+
+### `panels:arrival.earth_falls.text` a182d0e8
+
+Earth falls
+
+### `panels:arrival.resonator_destroyed.text` 1f175d50
+
+Resonator destroyed
+
+### `panels:arrival.wave_beaten.text` 3179e503
+
+Wave {wave} beaten
+
+### `panels:atlas.land_rush.text` b78c15eb
+
+Land rush
+
+### `panels:atlas.grid_disruption.text` 48d79170
+
+Grid disruption
+
+### `panels:atlas.lunar_fracking.text` b89bc9bb
+
+Lunar fracking
+
+### `panels:atlas.spike.text` 15033100
+
+{action}, {when}: {size}{full}, gone in {time}
+
+### `panels:atlas.nothing_ahead.text` c1df1b2b
+
+nothing ahead
+
+### `panels:battle.combat_strength.text` c7c260d4
+
+Combat strength
+
+### `panels:battle.ship_tech.text` d3489ab5
+
+Ship tech
+
+### `panels:battle.intel_extra.text` e8ef28c1
+
+Intel's {count} extra {units}
+
+### `panels:battle.intel_strength.text` 4fcb8ef2
+
+Intel strength
+
+### `panels:battle.intel_rank.text` 167f1ba1
+
+Intel rank {rank}
+
+### `panels:battle.ratio.text` 930de8d6
+
+Strength {ours} vs {theirs}: {ratio}
+
+### `panels:battle.likely_cause.text` 37df2883
+
+Likely cause
+
+### `panels:arrival.wave_of.text` 8a9a7e3e
+
+Wave {wave} of {waves}
+
+### `panels:arrival.wave_gone.text` cfb0f9a5
+
+Wave destroyed
+
+### `panels:arrival.next_wave_title.text` e6d76d86
+
+Next wave
+
+### `panels:activity.scouts_sighted.text` 38e63ea4
+
+Scouts sighted
+
+### `panels:activity.warship_launched.text` 2cefd030
+
+Warship launched
+
+### `panels:activity.wave_attacks.text` 6f008b8c
+
+Wave {wave} attacks
+
+### `panels:buildings.land_counts.text` 1e519eb1
+
+{free} free · {owned} owned
+
+### `panels:buildings.buy_land.text` f941de5a
+
+Buy Land
+
+### `panels:buildings.not_affordable.text` 49993458
+
+Not affordable.
+
+### `panels:buildings.short_of.text` 1cf680b3
+
+Short of {resources}.
+
+### `panels:buildings.running_owned.text` ee4f381f
+
+running / owned
+
+### `panels:buildings.running_at.text` 0def2227
+
+running at {share}
+
+### `panels:buildings.not_running.text` 415ed734
+
+not running
+
+### `panels:buildings.working.text` cfc12cd2
+
+· {working} of {active} working
+
+### `panels:buildings.sell_all.text` a58f4da8
+
+Sell All
+
+### `panels:buildings.sell_what_one.text` 1faeb890
+
+your one {name}
+
+### `panels:commands.build_target.text` 710b6419
+
+Build target
+
+### `panels:commands.each_run.text` b2980680
+
+Each run
+
+### `panels:cortex.points_more.text` ca24d0f0
+
+{count} more {points} spent
+
+### `panels:cortex.free_talent_points.text` 785b1841
+
+{free} free talent {points}
+
+### `panels:cortex.nothing_changes.text` 79540773
+
+nothing changes
+
+### `panels:cortex.did_switched.text` 82eb2171
+
+Switched to {name}
+
+### `panels:cortex.starts_at.text` 503ef4b6
+
+starts at
+
+### `panels:cortex.did_axiom.text` 4d6f4b1b
+
++1 Axiom from {name}
+
+### `panels:cortex.to_take.text` 4ee6804b
+
+to take
+
+### `panels:cortex.active_now.text` 568c189a
+
+Active now:
+
+### `panels:cortex.clear_plan.text` bbb081aa
+
+Clear plan
+
+### `panels:cortex.free_point.text` 0fb06217
+
+FREE POINT
+
+### `panels:cortex.free_points.text` 099ce178
+
+FREE POINTS
+
+### `panels:cortex.available_axioms.text` a066ae4c
+
+Available Axioms
+
+### `panels:cortex.grand_theorems.text` fddff49a
+
+Grand Theorems
+
+### `panels:cortex_tip.cost_one.text` 5df5dad8
+
+1 talent point
+
+### `panels:earth_tech.pick_one_tag.text` a880a59d
+
+Pick one
+
+### `panels:earth_tech.an_upgrade.text` 4940f545
+
+an upgrade
+
+### `panels:earth_tech.tech_level_n.text` 07d93799
+
+Tech level {level}
+
+### `panels:earth_tech.pick_one_of.text` 40d26cef
+
+Pick one:
+
+### `panels:earth_tech.upgrade_reached.text` a0a09837
+
+Upgrade reached · {track}
+
+### `panels:earth_tech.from_earth.text` db695a71
+
+Earth's own
+
+### `panels:earth_tech.fund_commands.text` 7e7cc8b9
+
+Fund commands
+
+### `panels:earth_tech.other_income.text` fc7b7bd5
+
+Other income
+
+### `panels:earth_tech.tech_level.text` f2cb820b
+
+Tech level
+
+### `panels:earth_tech.not_ticked.text` ebc0c4c2
+
+not ticked
+
+### `panels:earth_tech.by_track.text` e28f0078
+
+By track
+
+### `panels:earth_tech.all_tracks.text` 47efd889
+
+All tracks
+
+### `panels:gutter.in_part.text` eb86129c
+
+, {count} in part
+
+### `panels:term_name.alert.text` 6ff84160
+
+Alert level
+
+### `panels:term_name.shipyard.text` e29e1892
+
+Shipyard output
+
+### `panels:term_name.fleet.text` d661b8f1
+
+Fleet strength
+
+### `panels:talents.you_hold.text` d7aa3192
+
+You hold
+
+### `panels:ideologies.rank_score.text` 5ab09e1a
+
+Rank {rank} · score {score}
+
+### `panels:ideologies.run_change.text` c483ba9e
+
+This run: {change}
+
+### `panels:ideologies.effects_now.text` 42d88a76
+
+Effects now
+
+### `panels:ideologies.funding_locked.text` 7bf74c1a
+
+Funding locked
+
+### `panels:programs.all_instructions.text` cb02647f
+
+All instructions
+
+### `panels:programs.filter_instructions.text` e6643459
+
+Filter instructions
+
+### `panels:programs.card_change.text` 5834e67f
+
+Change a variable
+
+### `panels:programs.card_write_list.text` f4bb630b
+
+Write a list
+
+### `panels:programs.card_read_list.text` 113dc7c8
+
+Read a list
+
+### `panels:programs.card_load_inline.text` e3dc2640
+
+Load inline lines
+
+### `panels:programs.card_load_clear.text` b47747cd
+
+Clear a tab
+
+### `panels:programs.card_focus_several.text` 91e580cb
+
+Focus several tracks
+
+### `panels:programs.card_research_cheapest.text` b9dc87d9
+
+Research the cheapest
+
+### `panels:programs.card_research_cheapest_below.text` f52f1d9b
+
+Research below a price
+
+### `panels:programs.card_fund.text` bc40c734
+
+Fund a project
+
+### `panels:programs.card_fund_amount.text` 7ecdedf7
+
+Fund by the day
+
+### `panels:programs.card_fund_resource.text` 902d8bfe
+
+Fund one resource
+
+### `panels:programs.card_fund_ideology.text` 082d6e06
+
+Fund an ideology
+
+### `panels:programs.card_fund_ideology_rank.text` 28da9124
+
+Fund up to a rank
+
+### `panels:programs.card_load_talents.text` 4aa7ec84
+
+Load talents
+
+### `panels:programs.card_buy_land.text` e7aac605
+
+Buy land
+
+### `panels:programs.card_set_pads.text` 89b082e4
+
+Set pads
+
+### `panels:programs.card_pay_atlas.text` 87b15aac
+
+Pay ATLAS
+
+### `panels:programs.card_load_program.text` 3b802ea8
+
+Load a program
+
+### `panels:programs.card_assign.text` f05b89d5
+
+Assign processors
+
+### `panels:programs.card_assign_several.text` 5791b87e
+
+Assign processors to several tabs
+
+### `panels:programs.card_set_speed.text` 68ba1b05
+
+Set speed
+
+### `panels:programs.card_send_science.text` f791e297
+
+Send science
+
+### `panels:programs.card_load_talents_named.text` 8ef2c1f1
+
+Load talents: {name}
+
+### `panels:launch_pads.no_cargo_pick.text` 259a107c
+
+No cargo
+
+### `panels:launch_pads.returning.text` 98e41d64
+
+Returning ({days} day{s})
+
+### `panels:launch_pads.resume.text` 890a7c00
+
+Resume loading
+
+### `panels:launch_pads.pause.text` faddfafa
+
+Pause loading
+
+### `panels:launch_pads.base_price.text` 29a6d6be
+
+Base price
+
+### `panels:launch_pads.priority.text` 1270688c
+
+Loading priority
+
+### `panels:launch_pads.launches_today.text` 926d6090
+
+Launches today
+
+### `panels:speed.pause.text` db078c89
+
+Pause (space)
+
+### `panels:nav.something_new.text` 448962ce
+
+Something new
+
+### `panels:speed.title.text` 08e7f4a9
+
+Game Speed
+
+### `panels:programs.save_name.text` ab8fb477
+
+Program {letter}, run {run}
+
+### `panels:programs.unmark_startup.text` 990f472b
+
+Unmark startup
+
+### `panels:lists.new_name.text` 04eea2a4
+
+New name
+
+### `panels:lists.more_for.text` f608d334
+
+More for {name}
+
+### `panels:menu.shortcuts.text` e9bef0b0
+
+Keyboard shortcuts
+
+### `panels:programs.an_amount.text` bf87b32b
+
+An amount
+
+### `panels:programs.remainder_by.text` ca6ea8d4
+
+Remainder by
+
+### `panels:programs.repeat_count.text` bc9e8a55
+
+Repeat count
+
+### `panels:programs.tabs_and_processors.text` 234e73b0
+
+Tabs and processors
+
+### `panels:programs.does_not_read.text` 1ff220c5
+
+doesn't read
+
+### `panels:programs.leave_out.text` 35e8000a
+
+Leave {label} out
+
+### `panels:programs.edit_as.text` 0ea26364
+
+Edit as
+
+### `panels:projects.when_completed.text` ea7aafb8
+
+When completed:
+
+### `panels:projects.not_funded.text` 6862c44c
+
+Not funded
+
+### `panels:projects.done_in.text` fbbb01a5
+
+Done in {time}
+
+### `panels:stats.shipments_completed.text` a4b12772
+
+Shipments completed
+
+### `panels:retirement.credits_record.text` 309742ba
+
+Credits record
+
+### `panels:retirement.retire_now.text` 54ab3e49
+
+Retire Now
+
+### `panels:retirement.yes.text` 014f1678
+
+Yes, retire
+
+### `panels:retirement.this_run.text` 8a5fcf80
+
+This run ({time})
+
+### `panels:retirement.test_modes.text` 01322481
+
+Test modes
+
+### `panels:quests.main.text` 0d221c69
+
+Main quest
+
+### `panels:quests.side.text` c2cab5c3
+
+Side Quests ({done}/{total})
+
+### `panels:activity.project_done.text` 763df72a
+
+Project complete.
+
+### `panels:activity.title.text` 5d909ded
+
+Recent Activity ({count})
+
+### `panels:activity.show_fewer.text` 255beb65
+
+Show fewer
+
+### `panels:activity.show_all.text` 2150d8df
+
+Show all
+
+### `panels:activity.quest_complete.text` d790a447
+
+Quest complete: {name}
+
+### `panels:activity.wave_achievement.text` e6f559d8
+
+Wave achievement: {name}
+
+### `panels:activity.project_complete.text` afa29cd3
+
+Project complete: {name}
+
+### `panels:activity.timeline_began.text` c3906f57
+
+Timeline {number} began
+
+### `panels:activity.warship.text` 57ae2958
+
+Warship launched: {ship}
+
+### `panels:timeline.summary_credits.text` e3a0993e
+
+Credits paid
+
+### `panels:timeline.summary_starting_insight.text` d6ba044e
+
+Starting Insight
+
+### `panels:timeline.summary_wave_won.text` 2edd6090
+
+1 wave won
+
+### `panels:timeline.summary_waves_won.text` a72b613c
+
+{waves} waves won
+
+### `panels:vault.super_title.text` 11b914eb
+
+Super timeline
+
+### `panels:dyson.ending.text` b313791c
+
+The ending
+
+### `panels:menu.this_autosave.text` 528d6e81
+
+this autosave
+
+### `panels:menu.older_version.text` 48d048fa
+
+older version
+
+### `panels:menu.import_save.text` 1d900017
+
+Import save…
+
+### `panels:menu.export_libraries.text` afde2c38
+
+Export libraries
+
+### `panels:menu.import_libraries.text` 493bcd1c
+
+Import libraries…
+
+### `panels:menu.export_everything.text` 7c874378
+
+Export everything
+
+### `panels:menu.import_everything.text` 2d61b11d
+
+Import everything…
+
+### `panels:menu.replace_everything.text` b6ce466d
+
+Replace everything
+
+### `panels:scene.skip.text` a742e858
+
+Esc skips
+
+### `panels:menu.wipe.text` 0d2018f5
+
+Wipe everything…
+
+### `panels:menu.wipe_yes.text` eda937ad
+
+Wipe everything
+
+### `panels:menu.speed_keep.text` 06a4eadf
+
+Keep previous
+
+### `panels:space.to_wave.text` 4a248688
+
+{time} to wave {wave} · {date}
+
+### `panels:space.until_arrival.text` 24f7531a
+
+{time} until arrival · {year}
+
+### `panels:space.the_arrival.text` 2ab1c028
+
+The arrival
+
+### `panels:space.ship_building.text` 61585f28
+
+ship building
+
+### `panels:space.ships_building.text` e5dcd183
+
+ships building
+
+### `panels:space.matchup.text` 7c4533b9
+
+Strength matchup
+
+### `panels:space.our_fleet.text` 62be2671
+
+Our fleet {strength}
+
+### `panels:space.intel_title.text` 18c13e2c
+
+Swarm: intel
+
+### `panels:space.scouts_here.text` f493a613
+
+Scouts here
+
+### `panels:stats.phase.text` 84e7e694
+
+{rate} (phase {phase} of {phases})
+
+### `panels:stats.breakdown.text` 648d2a19
+
+Resource breakdown
+
+### `panels:stats.years_played.text` 705b1f5f
+
+Years played
+
+### `panels:stats.none_yet.text` 98ca0d51
+
+none yet
+
+### `panels:stats.modifiers.text` 59f2df8b
+
+Active modifiers
+
+### `panels:stats.rewards.text` f4310ea9
+
+Project rewards
+
+### `panels:story.previous.text` 4d9ee15b
+
+Previous panel
+
+### `panels:story.next.text` 3bf4885a
+
+Next panel
+
+### `panels:achievements.hands_off_count.text` 3e691224
+
+Hands off: {count}
+
+### `panels:achievements.reward_earned.text` 08951019
+
+· reward earned
+
+### `panels:achievements.row_opens.text` 90bdaae6
+
+row opens
+
+### `panels:achievements.rows_open.text` 2a4ee3b7
+
+rows open
+
+### `panels:achievements.fixed_programs.text` 401d596a
+
+★ Fixed programs
+
+### `panels:achievements.arrival_waves.text` 1d40cebf
+
+Arrival waves {earned}
+
+### `panels:talents.cannot_load.text` 187a7d48
+
+Can’t load: {why}
+
+### `panels:editor.not_applied.text` 306f48b8
+
+not applied
+
+### `panels:editor.nothing_changed.text` 0ba2a573
+
+Nothing changed
+
+### `panels:editor.not_applied_why.text` 553332d3
+
+Not applied: {why}
+
+### `panels:timeline.no_launches.text` 43215bec
+
+no launches
+
+### `panels:timeline.still_running.text` dc7d140b
+
+still running
+
+### `panels:timeline.he3_shipped.text` c2e6c76f
+
+He-3 shipped
+
+### `panels:timeline.past.text` af62c008
+
+Past timelines
+
+### `panels:variables.start_value.text` 4be59d6d
+
+{name} start value
+
+### `panels:adversaries.open_space.text` 17ddc308
+
+Open Space
+
+### `panels:adversaries.open.text` 47574d68
+
+Open Adversaries
+
+### `panels:battle.flak.text` 2b020cad
+
+flak at {targets}
+
+### `panels:battle.missiles.text` 8b81cc74
+
+missiles at {targets}
+
+### `panels:cards.scaled_by.text` 4e82b8cb
+
+Scaled by {axis}{share}
+
+### `panels:cards.reward_permanent.text` 8d15605c
+
+Reward (permanent)
+
+### `panels:resources.to_projects_tag.text` 35b3f466
+
+(to projects)
+
+### `panels:resources.needed.text` b0dc312f
+
+needed {need} {resource}, had {had}
+
+### `panels:resources.ran_at_needed.text` fa57e0ad
+
+ran at {share}: {need}
+
+### `panels:resources.ran_at.text` cf9b1169
+
+ran at {share}
+
+### `panels:resources.last_day.text` a4e24bc4
+
+Last day
+
+### `panels:earth_tech.next_upgrade.text` 3963abe5
+
+{track} Tech level {level}, {name}
+
+### `panels:earth_tech.time_to_go.text` aa3780e1
+
+{time} to go
+
+### `panels:line.so_far.text` 4e93f1dc
+
+so far
+
+### `panels:line.locked.text` ec976510
+
+failed: locked ({why})
+
+### `panels:line.at_cap.text` d0e386b9
+
+, at cap
+
+### `panels:line.success_waiting.text` e0559345
+
+success: waiting ({why})
+
+### `panels:gutter.said.text` 6cbbe6a0
+
+{said} this pass{reason}
+
+### `panels:gutter.this_pass.text` 20365e5b
+
+{said} this pass
+
+### `panels:demand.level.text` 6805a446
+
+Demand level {level}%
+
+### `panels:demand.swing.text` 91818f71
+
+× {factor} (market swing)
+
+### `panels:demand.is.text` 6c1eee18
+
+demand is
+
+### `panels:retirement.carried.text` 4be3d7b0
+
+{axis} carried
+
+### `panels:programs.running.text` 4a6f13a8
+
+, {count} running
+
+### `panels:battle.wave_units.text` bd57ee56
+
+Wave {wave}'s {count} {units}
+
+### `panels:cortex.switched.text` 13ec42e8
+
+{count} {parts} switched
+
+### `panels:cortex.did_draft_part.text` b1eb6558
+
+Drafted {name}: {part}
+
+### `panels:cortex.did_took.text` 1fdc7934
+
+Took {name}
+
+### `panels:cortex.did_bought.text` 0b4ade89
+
+Bought {name}{ranks}
+
+### `panels:cortex.did_learned.text` b94774d6
+
+Learned {name}
+
+### `panels:talents.deleted.text` abaa7e46
+
+Deleted {name}
+
+### `panels:gutter.failed.text` 83c3e101
+
+, {count} failed
+
+### `panels:gutter.skipped.text` 5a0f4ddd
+
+, {count} skipped{why}
+
+### `panels:timeline.retired_years.text` f5752eda
+
+Retired {from}–{to}
+
+### `panels:timeline.compared.text` 703033f2
+
+(timeline {number}: {value})
+
+### `panels:timeline.milestones.text` 51618136
+
+{count} milestones
+
+### `panels:speed.days.text` bc3dc417
+
+{count} {days} per second
+
+### `panels:speed.key.text` ee7b77bc
+
+{speed} (key {key})
+
+### `panels:resources.running.text` 759e5538
+
+{count} running
+
+### `panels:resources.free.text` 999895f8
+
+{count} free
+
+### `panels:cortex.unspent.text` 39afa357
+
+{count} unspent {points}
+
+### `panels:earth_tech.reached_on.text` 093a318e
+
+Reached {date}
+
+### `panels:earth_tech.picked_on.text` 6a14566b
+
+· picked {name} {date}
+
+### `panels:arrival.incoming.text` 1c408694
+
+{count} incoming
+
+### `panels:space.scouts_count.text` 69f923da
+
+{count} {scouts} here
+
+### `panels:space.ships_fighting.text` 28542a1b
+
+{ships} fighting
+
+### `panels:editor.unparsed.text` 7c0a6cc7
+
+{count} {lines} unparsed
+
+### `panels:retirement.axis_record.text` 8482a4aa
+
+{axis} record
+
+### `panels:menu.delete_save.text` 1e0ef443
+
+Delete "{name}"?
+
+### `panels:activity.researched.text` a101cd86
+
+Researched {name}
+
+### `panels:activity.achievement.text` 5ed326f4
+
+Achievement: {name}

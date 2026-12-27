@@ -13,6 +13,7 @@ cap does its item move every row but the newest ten, as they are, to a new part
 
 | Revision | Item | What changed | Why |
 |---|---|---|---|
+| 222 | 523_text_pass_leftovers_and_research_cheapest_below | `research cheapest below N` buys the cheapest research on sale that costs less than N Science, and is done when nothing on sale does. No other line changes. | Matt (Dec 27): a program can take the cheap items and leave the dear ones. |
 | 221 | 522_theorize_science_and_ideology_tool_lines | Rationalist rank scales Theorize's Science as a boredom tool (+10% a rank, −5% below 0, floor 20%), on top of the +3% on all Science; its relief is a flat 0.2 (was scaled). | Matt (Dec 27): Dream is the way to cut boredom; the Rationalist makes science for the Theorems. |
 | 220 | 521_small_fixes_and_removals | Buy Power: 30 credits for 20 energy (was 60 for 40), 40 for 40 with the Microwave Receiver (was 80 for 80), never scaled by earlier runs' peak energy. A gap the arrival cuts short fades ideology by the days that pass; the rank-10 passives stop in it once the rank is gone. Goals are checked at the retirement. | Matt (Dec 27). |
 | 219 | 520_land_growth_back_to_1_5 | Land ×1.5 a purchase (was ×1.3). | Matt (Dec 27): land was too cheap; Humanist's discount is the way to a large base. |

@@ -22,7 +22,7 @@ import { panelText } from '../panelText';
 function Draft() {
   return (
     <span class="draft-tag" {...tip(panelText('vault.draft'))}>
-      DRAFT
+      <PanelLine id="vault.draft_tag" />
     </span>
   );
 }
@@ -45,7 +45,7 @@ export function CalendarHead({ v }: { v: View }) {
   if (!calendarShown(v) || !t) return null;
   return (
     <span class="status-timeline" data-testid="calendar-strip">
-      {t.super_timeline ? <>Super<span class="super-word"> timeline</span></> : 'Timeline'} <b data-testid="calendar-timeline">{t.number}</b>
+      {t.super_timeline ? <><PanelLine id="status.super" /><span class="super-word"> <PanelLine id="status.super_word" /></span></> : <PanelLine id="status.timeline" />} <b data-testid="calendar-timeline">{t.number}</b>
     </span>
   );
 }
@@ -83,14 +83,14 @@ export function EndSummaryBody({ v, sum }: { v: View; sum: EndSummary }) {
   const push = (key: string, label: string, now: string, was: string) => {
     if (now !== was) changed.push({ key, label, now, was });
   };
-  push('credits', 'Credits paid', modText(sum.after.credit_mult), modText(sum.before.credit_mult));
+  push('credits', panelText('timeline.summary_credits'), modText(sum.after.credit_mult), modText(sum.before.credit_mult));
   sum.after.axes.forEach((a, i) => {
     const b = sum.before.axes[i];
     const cross = modText(a.cross_factor);
     push(`axis-${a.axis}`, panelText('timeline.summary_axis', { axis: capitalize(a.axis) }), cross, b ? modText(b.cross_factor) : cross);
   });
   push('focus', panelText('timeline.summary_control'), pct(sum.after.focus_base), pct(sum.before.focus_base));
-  push('insight', 'Starting Insight', num(sum.after.insight_start), num(sum.before.insight_start));
+  push('insight', panelText('timeline.summary_starting_insight'), num(sum.after.insight_start), num(sum.before.insight_start));
   const nonZero = (x: string | undefined) => x !== undefined && Number(x) !== 0;
   // A row: this timeline's figure, the one before's ("–" without one), green when better.
   const row = (key: string, label: ComponentChildren, now: string, was: string | undefined, show: (x: string) => string, up = true, testid?: string) => (
@@ -109,13 +109,13 @@ export function EndSummaryBody({ v, sum }: { v: View; sum: EndSummary }) {
           <thead>
             <tr>
               <th />
-              <th class="num">Timeline {e.number}</th>
-              <th class="num">Timeline {prior.number}</th>
+              <th class="num"><PanelLine id="timeline.name" vars={{ number: e.number }} /></th>
+              <th class="num"><PanelLine id="timeline.name" vars={{ number: prior.number }} /></th>
             </tr>
           </thead>
         )}
         <tbody>
-          {row('credits', 'Credits earned', e.credits_earned, prior?.credits_earned, (x) => num(x))}
+          {row('credits', panelText('stats.credits_earned'), e.credits_earned, prior?.credits_earned, (x) => num(x))}
           {row('tech', panelText('timeline.summary_tech'), e.earth_tech_made, prior?.earth_tech_made, (x) => num(x), false)}
           {row(
             'fleet',
@@ -133,7 +133,7 @@ export function EndSummaryBody({ v, sum }: { v: View; sum: EndSummary }) {
               row(
                 `axis-${a.axis}`,
                 <>
-                  <Chip id={a.axis} title={capitalize(a.axis)} /> Invested in {capitalize(a.axis)}
+                  <Chip id={a.axis} title={capitalize(a.axis)} /> <PanelLine id="timeline.summary_invested" vars={{ axis: capitalize(a.axis) }} />
                 </>,
                 e.invested[a.axis] ?? '0',
                 prior ? (prior.invested[a.axis] ?? '0') : undefined,
@@ -144,7 +144,7 @@ export function EndSummaryBody({ v, sum }: { v: View; sum: EndSummary }) {
             row(
               'insight',
               <>
-                <Chip id="insight" title="Insight" /> Insight held
+                <Chip id="insight" title={panelText('timeline.summary_insight')} /> <PanelLine id="timeline.summary_insight_held" />
               </>,
               e.insight,
               prior?.insight,
@@ -153,7 +153,7 @@ export function EndSummaryBody({ v, sum }: { v: View; sum: EndSummary }) {
         </tbody>
       </table>
       {(e.wave_achievements ?? []).length > 0 && (
-        <p data-testid="timeline-summary-waves"><PanelLine id="timeline.summary_achievements" vars={{ names: (e.wave_achievements ?? []).map((n) => v.achievements.waves.find((w) => w.wave === n)?.name ?? `Wave ${n}`).join(', ') }} />
+        <p data-testid="timeline-summary-waves"><PanelLine id="timeline.summary_achievements" vars={{ names: (e.wave_achievements ?? []).map((n) => v.achievements.waves.find((w) => w.wave === n)?.name ?? panelText('timeline.summary_wave', { wave: n })).join(', ') }} />
         </p>
       )}
       {changed.length > 0 ? (
@@ -162,7 +162,7 @@ export function EndSummaryBody({ v, sum }: { v: View; sum: EndSummary }) {
           <ul class="summary-changes" data-testid="timeline-summary-records">
             {changed.map((c) => (
               <li key={c.key}>
-                {c.label} {c.now} <span class="muted">(was {c.was})</span>
+                {c.label} {c.now} <span class="muted"><PanelLine id="timeline.summary_was" vars={{ was: c.was }} /></span>
               </li>
             ))}
           </ul>
@@ -173,7 +173,7 @@ export function EndSummaryBody({ v, sum }: { v: View; sum: EndSummary }) {
         </p>
       )}
       <p class="muted small" data-testid="timeline-summary-wave-bonus">
-        <PanelLine id="timeline.summary_records" vars={{ waves: sum.waves === 0 ? panelText('timeline.summary_no_waves') : sum.waves === 1 ? '1 wave won' : `${sum.waves} waves won`, bonus: bonusText(sum.wave_bonus) }} /></p>
+        <PanelLine id="timeline.summary_records" vars={{ waves: sum.waves === 0 ? panelText('timeline.summary_no_waves') : sum.waves === 1 ? panelText('timeline.summary_wave_won') : panelText('timeline.summary_waves_won', { waves: sum.waves }), bonus: bonusText(sum.wave_bonus) }} /></p>
     </>
   );
 }
@@ -191,7 +191,7 @@ export function Vault({ s }: { s: Store }) {
       <PanelHeader
         title={
           <>
-            Vault <Draft />
+            <PanelLine id="vault.title" /> <Draft />
           </>
         }
         help="vault.intro"
@@ -221,20 +221,20 @@ export function Vault({ s }: { s: Store }) {
           </table>
         )}
       </Section>
-      <Section title="Deposit">
+      <Section title={panelText('vault.deposit')}>
         <p>
-          <ResChip v={v} id={TACHYON} /> {name(v, TACHYON)} on hand: <strong>{num(g.tachyon_here)}</strong>{' '}
+          <ResChip v={v} id={TACHYON} /> <PanelLine id="vault.on_hand" vars={{ resource: name(v, TACHYON), amount: <strong>{num(g.tachyon_here)}</strong> }} />{' '}
           <button
             type="button"
             disabled={g.deposit_blocker !== null}
             {...tip(g.deposit_blocker ?? undefined)}
             onClick={() => act({ type: 'deposit', resource: TACHYON })}
           >
-            Deposit
+            <PanelLine id="vault.deposit" />
           </button>
         </p>
       </Section>
-      <Section title="Super timeline">
+      <Section title={panelText('vault.super_title')}>
         <div class="saga-bar">
           <Bar frac={Number(stored) / Number(g.super_tachyon)} label={`${num(stored)} / ${num(g.super_tachyon)}`} />
         </div>
@@ -267,7 +267,7 @@ export function Dyson({ s }: { s: Store }) {
       <PanelHeader
         title={
           <>
-            Dyson Sphere <Draft />
+            <PanelLine id="dyson.title" /> <Draft />
           </>
         }
         help="dyson.intro"
@@ -280,7 +280,7 @@ export function Dyson({ s }: { s: Store }) {
         </p>
       )}
       {v.saga.victory && (
-        <Section title="The ending">
+        <Section title={panelText('dyson.ending')}>
           <blockquote data-testid="ending">{endingText(v)}</blockquote>
         </Section>
       )}

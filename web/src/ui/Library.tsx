@@ -39,7 +39,7 @@ const ARM_MS = 3000;
 
 export function Library({ v, program }: { v: View; program: number }) {
   const [open, toggle] = useFold('library');
-  const [name, setName] = useState(`Program ${slotLetter(program)}, run ${v.run}`);
+  const [name, setName] = useState(panelText('programs.save_name', { letter: slotLetter(program), run: v.run }));
   const rows = useRowMenus<number>('data-loadout');
   // 402: the row whose Save asks "Overwrite?" now.
   const [armed, setArmed] = useState<number | null>(null);
@@ -208,7 +208,7 @@ export function Library({ v, program }: { v: View; program: number }) {
                           )}
                           onClick={() => (waiting ? unmarkWaitingStartup() : act({ type: 'set_startup', loadout: startup === i ? null : i }))}
                         >
-                          {startup === i ? 'Unmark startup' : 'Startup'}
+                          {startup === i ? panelText('programs.unmark_startup') : 'Startup'}
                         </button>
                       )}
                       <button type="button" role="menuitem" class="tiny" data-testid={`loadout-rename-${i}`} onClick={() => rows.setRenaming(i)}>

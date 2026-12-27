@@ -27,10 +27,10 @@ function resourceGroups<R extends { id: string }>(shown: R[]): R[][] {
 /** A Game Speed button's tip (415): pause names Space; a speed names its key, the inverse of
  * App.tsx's `keySpeed` (keys 1-9 pick `game_speeds[1..9]`), when it has one. */
 function speedTip(speeds: readonly number[], sp: number): string {
-  if (sp === 0) return 'Pause (space)';
+  if (sp === 0) return panelText('speed.pause');
   const key = speeds.indexOf(sp);
-  const text = `${sp} ${sp === 1 ? 'day' : 'days'} per second`;
-  return key >= 1 && key <= 9 ? `${text} (key ${key})` : text;
+  const text = panelText('speed.days', { count: sp, days: sp === 1 ? 'day' : 'days' });
+  return key >= 1 && key <= 9 ? panelText('speed.key', { speed: text, key }) : text;
 }
 
 /** Below this window height Ideology starts folded, so a late career's column fits
@@ -109,7 +109,7 @@ export function Left({
             </span>
             {/* Each dot's words on hovering the dot (349: the tiles' cards, which listed them
                 in a "Now" row, are gone). */}
-            {navHasNews(t.id) && <span class="dot dot-new" title="Something new" />}
+            {navHasNews(t.id) && <span class="dot dot-new" title={panelText('nav.something_new')} />}
             {t.id === 'launch_pads' && padReady && <span class="dot dot-ready" data-testid="pads-ready" aria-label={DOT_TEXT.padReady} {...tip(DOT_TEXT.padReady)} />}
             {t.id === 'launch_pads' && padNoCargo && <span class="dot dot-cargo" data-testid="pads-no-cargo" aria-label={DOT_TEXT.padNoCargo} {...tip(DOT_TEXT.padNoCargo)} />}
             {t.id === 'launch_pads' && padsNoFuel > 0 && <span class="dot dot-fuel" data-testid="pads-no-fuel" aria-label={shortOfFuelText(padsNoFuel)} {...tip(shortOfFuelText(padsNoFuel))} />}
@@ -119,7 +119,7 @@ export function Left({
         ))}
       </nav>
       <div class="speed">
-        <div class="label">Game Speed</div>
+        <div class="label"><PanelLine id="speed.title" /></div>
         <div class="speeds" id="speeds" role="group" aria-label="Speed">
           {speedsOffered(v, fastSpeeds(v)).map((sp) => (
             <button
@@ -160,7 +160,7 @@ export function Left({
                 if (r.id === 'processors') {
                   shown = `${v.processors - v.processors_free} / ${v.processors}`;
                   // Data Centers short of upkeep: fewer run than are assigned.
-                  text = v.processors_running < v.processors - v.processors_free ? `${v.processors_running} running` : `${v.processors_free} free`;
+                  text = v.processors_running < v.processors - v.processors_free ? panelText('resources.running', { count: v.processors_running }) : panelText('resources.free', { count: v.processors_free });
                 }
                 // 444 (Matt): its stock goes to Earth every day, so it always read a red 0.
                 const flowOnly = r.id === 'earth_tech_points';
@@ -265,7 +265,7 @@ function InsightMeter({ cx }: { cx: CortexView }) {
         </span>
         {cx.free > 0 && (
           <div class="res-meter-unspent small" data-testid="insight-unspent">
-            {cx.free} unspent {cx.free === 1 ? 'point' : 'points'}
+            <PanelLine id="cortex.unspent" vars={{ count: cx.free, points: cx.free === 1 ? 'point' : 'points' }} />
           </div>
         )}
       </td>

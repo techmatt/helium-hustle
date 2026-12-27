@@ -1081,6 +1081,12 @@ fn parse_plain(line: &str) -> Result<Op, String> {
         ["research", "cheapest"] => {
             act(Verb::Research, Some(crate::modules::programs::CHEAPEST.to_string()), None, None)
         }
+        // 523: only one that costs less than N science.
+        ["research", "cheapest", "below", n] => {
+            let n = Some(Amount::N(count(n)?));
+            act(Verb::Research, Some(crate::modules::programs::CHEAPEST.to_string()), None, n)
+        }
+        ["research", "cheapest", ..] => return Err("research cheapest [below N]".to_string()),
         ["research", rest @ ..] => {
             let name = rest.join(" ");
             let item = research_named(&name);

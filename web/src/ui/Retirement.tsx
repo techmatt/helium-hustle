@@ -40,11 +40,11 @@ function ThisRun({ v }: { v: View }) {
   const x = v.run_stats;
   return (
     <div class="ret-tiles">
-      <Tile icon={<ResChip v={v} id="credits" size={22} />} value={num(x.credits_earned)} label="Credits earned" />
-      <Tile icon={<NavIcon id="launch_pads" />} value={x.shipments} label="Shipments completed" />
-      <Tile icon={<NavIcon id="buildings" />} value={x.buildings_built} label="Buildings built" />
+      <Tile icon={<ResChip v={v} id="credits" size={22} />} value={num(x.credits_earned)} label={panelText('stats.credits_earned')} />
+      <Tile icon={<NavIcon id="launch_pads" />} value={x.shipments} label={panelText('stats.shipments_completed')} />
+      <Tile icon={<NavIcon id="buildings" />} value={x.buildings_built} label={panelText('stats.buildings_built')} />
       <Tile icon={<ResChip v={v} id="energy" size={22} />} value={perDay(x.peak_energy)} label={panelText('retirement.peak_energy')} />
-      <Tile icon={<NavIcon id="research" />} value={x.research_completed} label="Research completed" />
+      <Tile icon={<NavIcon id="research" />} value={x.research_completed} label={panelText('stats.research_completed')} />
       {/* 445: the bottom bar's number, a program's `run day` (the days finished: the day being
           run is not in it). */}
       <Tile icon={<NavIcon id="timeline" />} value={<span {...tip(uptimeDays(v.day))}>{uptimeText(v.day, v.days_per_year)}</span>} label="Uptime" />
@@ -61,7 +61,7 @@ function NextRunRows({ v }: { v: View }) {
   const rows: [ComponentChildren, ComponentChildren][] = [
     // 371: boredom resistance, from the career's longest run (kept through falls).
     [
-      'Longest run',
+      panelText('stats.longest_run'),
       c.best_run_days === n.best_run_days ? (
         longest(n)
       ) : (
@@ -77,9 +77,9 @@ function NextRunRows({ v }: { v: View }) {
   const rec = v.saga.records;
   const hints = v.saga.record_hints;
   if (v.saga.ended > 0) {
-    if (rec.credits.timeline > 0) rows.push(['Credits record', <span {...tip(hints.credits)}><PanelLine id="retirement.credit_mult" vars={{ mult: modText(rec.credit_mult) }} /></span>]);
+    if (rec.credits.timeline > 0) rows.push([panelText('retirement.credits_record'), <span {...tip(hints.credits)}><PanelLine id="retirement.credit_mult" vars={{ mult: modText(rec.credit_mult) }} /></span>]);
     for (const a of rec.axes)
-      if (a.rank > 0) rows.push([`${capitalize(a.axis)} record`, <span {...tip(hints.axis)}><PanelLine id="retirement.cross_factor" vars={{ factor: modText(a.cross_factor) }} /></span>]);
+      if (a.rank > 0) rows.push([panelText('retirement.axis_record', { axis: capitalize(a.axis) }), <span {...tip(hints.axis)}><PanelLine id="retirement.cross_factor" vars={{ factor: modText(a.cross_factor) }} /></span>]);
     if (rec.earth_tech.timeline > 0)
       rows.push([panelText('retirement.earth_tech_record'), <span {...tip(hints.earth_tech)}><PanelLine id="retirement.focus_starts" vars={{ share: sharePercent(rec.focus_base) }} /></span>]);
   }
@@ -243,9 +243,7 @@ export function Retirement({ s }: { s: Store }) {
         <PanelHeader title="Retirement" help="retirement.intro" />
         {!v.can_retire && v.swarm?.battle.begun && <div class="muted" data-testid="no-retirement"><PanelLine id="retirement.no_retirement" /></div>}
         {!confirming ? (
-          <button type="button" class="big" data-testid="retire" disabled={!v.can_retire} onClick={() => setConfirming(true)} {...retireHoverProps}>
-            Retire Now
-          </button>
+          <button type="button" class="big" data-testid="retire" disabled={!v.can_retire} onClick={() => setConfirming(true)} {...retireHoverProps}><PanelLine id="retirement.retire_now" /></button>
         ) : (
           <div class="confirm">
             <span><PanelLine id="retirement.confirm" vars={{ run: v.run + 1 }} /></span>
@@ -259,16 +257,14 @@ export function Retirement({ s }: { s: Store }) {
                 setConfirming(false);
                 act({ type: 'retire' });
               }}
-            >
-              Yes, retire
-            </button>
+            ><PanelLine id="retirement.yes" /></button>
             <button type="button" onClick={() => setConfirming(false)}>
               Cancel
             </button>
           </div>
         )}
       </div>
-      <Section title={`This run (${runDateText(v, v.day)})`}>
+      <Section title={panelText('retirement.this_run', { time: runDateText(v, v.day) })}>
         <ThisRun v={v} />
       </Section>
       <Section title={panelText('retirement.next_base')} testid="next-start-section">
@@ -296,7 +292,7 @@ export function Retirement({ s }: { s: Store }) {
 function TestModes({ v }: { v: View }) {
   return (
     <div class="test-modes" data-testid="test-modes">
-      <h3>Test modes</h3>
+      <h3><PanelLine id="retirement.test_modes" /></h3>
       <label>
         <input
           type="checkbox"
@@ -304,7 +300,7 @@ function TestModes({ v }: { v: View }) {
           checked={v.sandbox}
           onChange={(e) => act({ type: 'cheat', cheat: { kind: 'sandbox', on: (e.target as HTMLInputElement).checked } })}
         />{' '}
-        Sandbox run
+        <PanelLine id="retirement.sandbox_run" />
       </label>
       <p class="muted">
         <PanelLine id="retirement.sandbox" />

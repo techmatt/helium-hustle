@@ -76,13 +76,13 @@ export function InstructionPanel({ s, text, cursor, insert }: { s: Store; text: 
   }, []);
   return (
     <div class="te-instructions" data-testid="instructions" ref={panel} onMouseLeave={() => setHover(null)}>
-      <h3>All instructions</h3>
+      <h3><PanelLine id="programs.all_instructions" /></h3>
       <div class="ins-find">
       <input
         type="search"
         class="ins-filter"
         data-testid="instructions-filter"
-        aria-label="Filter instructions"
+        aria-label={panelText('programs.filter_instructions')}
         placeholder="Filter"
         value={q}
         onInput={(ev) => setQ(ev.currentTarget.value)}
@@ -142,38 +142,81 @@ export function InstructionPanel({ s, text, cursor, insert }: { s: Store; text: 
  * shape's own card, what its verb does whatever it names; 424: the entries that name no
  * card-bearing thing too). The text is the panels row `programs.<id>_help`. */
 const HELP_CARDS: Record<string, { title: string; text: string }> = {
-  assign: { title: 'Change a variable', text: 'programs.assign_help' },
-  list: { title: 'Write a list', text: 'programs.list_help' },
-  lookup: { title: 'Read a list', text: 'programs.lookup_help' },
+  assign: { get title() {
+    return panelText('programs.card_change');
+  }, text: 'programs.assign_help' },
+  list: { get title() {
+    return panelText('programs.card_write_list');
+  }, text: 'programs.list_help' },
+  lookup: { get title() {
+    return panelText('programs.card_read_list');
+  }, text: 'programs.lookup_help' },
   until_done: { title: 'Until done', text: 'programs.until_done_help' },
   continue: { title: 'Continue', text: 'programs.continue_help' },
   break: { title: 'Break', text: 'programs.break_help' },
   breakpoint: { title: 'Breakpoint', text: 'programs.breakpoint_help' },
-  load_inline: { title: 'Load inline lines', text: 'programs.load_inline_help' },
-  load_clear: { title: 'Clear a tab', text: 'programs.load_clear_help' },
+  load_inline: { get title() {
+    return panelText('programs.card_load_inline');
+  }, text: 'programs.load_inline_help' },
+  load_clear: { get title() {
+    return panelText('programs.card_load_clear');
+  }, text: 'programs.load_clear_help' },
   focus: { title: 'Focus', text: 'programs.focus_help' },
-  focus_several: { title: 'Focus several tracks', text: 'programs.focus_several_help' },
+  focus_several: { get title() {
+    return panelText('programs.card_focus_several');
+  }, text: 'programs.focus_several_help' },
   pick: { title: 'Pick', text: 'programs.pick_help' },
   build: { title: 'Build', text: 'programs.build_help' },
   run: { title: 'Run', text: 'programs.run_help' },
   research: { title: 'Research', text: 'programs.research_help' },
-  research_cheapest: { title: 'Research the cheapest', text: 'programs.research_cheapest_help' },
-  fund: { title: 'Fund a project', text: 'programs.fund_help' },
-  fund_amount: { title: 'Fund by the day', text: 'programs.fund_amount_help' },
-  fund_resource: { title: 'Fund one resource', text: 'programs.fund_resource_help' },
-  fund_ideology: { title: 'Fund an ideology', text: 'programs.fund_ideology_help' },
-  fund_ideology_rank: { title: 'Fund up to a rank', text: 'programs.fund_ideology_rank_help' },
+  research_cheapest: { get title() {
+    return panelText('programs.card_research_cheapest');
+  }, text: 'programs.research_cheapest_help' },
+  research_cheapest_below: { get title() {
+    return panelText('programs.card_research_cheapest_below');
+  }, text: 'programs.research_cheapest_below_help' },
+  fund: { get title() {
+    return panelText('programs.card_fund');
+  }, text: 'programs.fund_help' },
+  fund_amount: { get title() {
+    return panelText('programs.card_fund_amount');
+  }, text: 'programs.fund_amount_help' },
+  fund_resource: { get title() {
+    return panelText('programs.card_fund_resource');
+  }, text: 'programs.fund_resource_help' },
+  fund_ideology: { get title() {
+    return panelText('programs.card_fund_ideology');
+  }, text: 'programs.fund_ideology_help' },
+  fund_ideology_rank: { get title() {
+    return panelText('programs.card_fund_ideology_rank');
+  }, text: 'programs.fund_ideology_rank_help' },
   buy: { title: 'Buy', text: 'programs.buy_help' },
   promote: { title: 'Promote', text: 'programs.promote_help' },
   overclock: { title: 'Overclock', text: 'programs.overclock_help' },
-  load_talents: { title: 'Load talents', text: 'programs.load_talents_help' },
-  buy_land: { title: 'Buy land', text: 'programs.buy_land_help' },
-  set_pads: { title: 'Set pads', text: 'programs.set_pads_help' },
-  pay_atlas: { title: 'Pay ATLAS', text: 'programs.pay_atlas_help' },
-  load_program: { title: 'Load a program', text: 'programs.load_program_help' },
-  assign_processors: { title: 'Assign processors', text: 'programs.assign_processors_help' },
-  assign_several: { title: 'Assign processors to several tabs', text: 'programs.assign_several_help' },
-  set_speed: { title: 'Set speed', text: 'programs.set_speed_help' },
+  load_talents: { get title() {
+    return panelText('programs.card_load_talents');
+  }, text: 'programs.load_talents_help' },
+  buy_land: { get title() {
+    return panelText('programs.card_buy_land');
+  }, text: 'programs.buy_land_help' },
+  set_pads: { get title() {
+    return panelText('programs.card_set_pads');
+  }, text: 'programs.set_pads_help' },
+  pay_atlas: { get title() {
+    return panelText('programs.card_pay_atlas');
+  }, text: 'programs.pay_atlas_help' },
+  load_program: { get title() {
+    return panelText('programs.card_load_program');
+  }, text: 'programs.load_program_help' },
+  assign_processors: { get title() {
+    return panelText('programs.card_assign');
+  }, text: 'programs.assign_processors_help' },
+  assign_several: { get title() {
+    return panelText('programs.card_assign_several');
+  }, text: 'programs.assign_several_help' },
+  set_speed: { get title() {
+    return panelText('programs.card_set_speed');
+  }, text: 'programs.set_speed_help' },
   if: { title: 'If', text: 'programs.if_help' },
   else_if: { title: 'Else if', text: 'programs.else_if_help' },
   while: { title: 'While', text: 'programs.while_help' },
@@ -241,7 +284,7 @@ function cardBody(v: View, card: string) {
     return <PartCard v={v} id={id} />;
   } else if (kind === 'funnel' && v.earth_tech) {
     return (
-      <TextCard title="Send science">
+      <TextCard title={panelText('programs.card_send_science')}>
         <p><PanelLine id="programs.funnel_help" vars={{ step: v.earth_tech.funnel_step }} /></p>
         <p class="muted">Now: {v.earth_tech.funnel}%.</p>
       </TextCard>
@@ -257,7 +300,7 @@ function cardBody(v: View, card: string) {
     const t = v.cortex?.talents.find((x) => x.name === id);
     if (t)
       return (
-        <TextCard title={`Load talents: ${t.name}`}>
+        <TextCard title={panelText('programs.card_load_talents_named', { name: t.name })}>
           <p><PanelLine id="programs.load_setup_help" /></p>
           <p class="muted">{t.points} talent{t.points === 1 ? '' : 's'}.</p>
         </TextCard>

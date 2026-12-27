@@ -843,11 +843,21 @@ pub struct Choice {
     /// (470) A project's costs, by resource id: its `fund` line may name one. Absent on any other.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub costs: Vec<&'static str>,
+    /// (523) `research cheapest`: its line takes `below N`.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub below: bool,
 }
 
 impl Choice {
     fn new(value: impl Into<String>, label: impl Into<String>) -> Choice {
-        Choice { value: value.into(), label: label.into(), unavailable: false, up_to: false, costs: Vec::new() }
+        Choice {
+            value: value.into(),
+            label: label.into(),
+            unavailable: false,
+            up_to: false,
+            costs: Vec::new(),
+            below: false,
+        }
     }
 
     /// Grayed unless `now`.
@@ -889,7 +899,8 @@ pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec
     let blds: Vec<Choice> =
         buildings.iter().filter(|b| b.known && b.pausable).map(|b| Choice::new(b.id, b.name).now(b.unlocked)).collect();
     // 290: `research cheapest` first, once Conditional Logic opens it.
-    let cheapest = programs::if_unlocked(g).then(|| Choice::new(programs::CHEAPEST, "Cheapest"));
+    let cheapest =
+        programs::if_unlocked(g).then(|| Choice { below: true, ..Choice::new(programs::CHEAPEST, "Cheapest") });
     let research: Vec<Choice> = cheapest
         .into_iter()
         .chain(

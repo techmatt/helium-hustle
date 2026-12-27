@@ -14,8 +14,7 @@ the bottom bar no longer shows years until arrival.
 
 ## Layout, top to bottom
 
-- **Header:** the year, years to the arrival ("extrapolated" in timeline 1, "observed" in
-  later ones), retirements so far, "retire now: back online <year>" (the engine's
+- **Header:** the year, "66 years until the swarm arrives" (Matt, Dec 27; 523), retirements so far, "retire now: back online <year>" (the engine's
   `back_online_year`), and a **Retire** button with the Retirement panel's two-step confirm.
 - **Retire preview:** hovering (or focusing) any Retire button in the game, the view's or the
   Retirement panel's, draws a ghost hatched gap from now to the year it comes back online and

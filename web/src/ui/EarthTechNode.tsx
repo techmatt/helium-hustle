@@ -103,7 +103,7 @@ export function Node({
       onFocusOut={(e: FocusEvent) => !el.current?.contains(e.relatedTarget as globalThis.Node | null) && leave()}
     >
       {/* Matt, Dec 15 (374, parked P1): only while the choice waits to be made. */}
-      {u.waiting && <span class="et-pick-one">Pick one</span>}
+      {u.waiting && <span class="et-pick-one"><PanelLine id="earth_tech.pick_one_tag" /></span>}
       {u.capstone && <span class="et-pick-one et-capstone-tag">Capstone</span>}
       <Socket t={t} u={u} st={st} known={known} picked={picked} hover={part} onPart={setPart} onPick={pick} />
       <span class="et-nlabel">
@@ -226,7 +226,7 @@ function Socket({
       // whole. Lowercase (482): on an SVG element Preact writes `tabIndex` as it is, which no
       // browser reads, so Tab passed the nodes by.
       tabindex={u.parts.length ? undefined : 0}
-      aria-label={`${u.parts.length ? 'Pick one' : 'Upgrade'} at ${num(u.threshold)}: ${known ? u.name : '??'}`}
+      aria-label={`${u.parts.length ? panelText('earth_tech.pick_one_tag') : 'Upgrade'} at ${num(u.threshold)}: ${known ? u.name : '??'}`}
       onMouseEnter={() => !u.parts.length && onPart(null)}
     >
       {glow && <circle class="et-halo" r="29" style={{ fill: `url(#et-glow-${t.id})` }} />}
@@ -313,14 +313,14 @@ function Card({
 }) {
   const pp = part !== null ? u.parts[part] : picked >= 0 ? u.parts[picked] : null;
   const branch = u.parts.length > 0;
-  const name = !known ? `?? (${branch ? panelText('earth_tech.a_pick') : 'an upgrade'})` : pp ? pp.name : u.name;
+  const name = !known ? `?? (${branch ? panelText('earth_tech.a_pick') : panelText('earth_tech.an_upgrade')})` : pp ? pp.name : u.name;
   // The prose lines can't say (289: a condition, story text); the effect lines below say the rest.
   const text = !known ? null : pp ? pp.description : branch ? null : u.description;
   const when = (day: number) => calendarDateText(day, cal.start, cal.perYear);
   let line: string | null = null;
   let tone = 'muted';
   // 431: the node's position is its Tech level.
-  const level = `Tech level ${u.row}`;
+  const level = panelText('earth_tech.tech_level_n', { level: u.row });
   let head = `${t.name} · ${level}`;
   switch (st) {
     case 'locked':
@@ -387,14 +387,14 @@ function Card({
       )}
       {known && u.addon_effects.length > 0 && (
         <span class="et-card-addon" data-testid="et-addon">
-          + add-on
+          <PanelLine id="earth_tech.add_on" />
           <EffectGroups v={store.view} groups={u.addon_effects} />
         </span>
       )}
       {u.reached && (
         <span class="et-card-gave" data-testid="et-gave">
-          {u.reached_day !== null && `Reached ${when(u.reached_day)}`}
-          {pickedPart && pickedPart.picked_day !== null && ` · picked ${pickedPart.name} ${when(pickedPart.picked_day)}`}
+          {u.reached_day !== null && panelText('earth_tech.reached_on', { date: when(u.reached_day) })}
+          {pickedPart && pickedPart.picked_day !== null && ` ${panelText('earth_tech.picked_on', { name: pickedPart.name, date: when(pickedPart.picked_day) })}`}
         </span>
       )}
       {u.seen_in !== null && !u.reached && <span class="et-card-cost"><PanelLine id="earth_tech.seen_in" vars={{ timeline: u.seen_in }} /></span>}

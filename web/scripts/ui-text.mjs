@@ -4,6 +4,9 @@
 //   node scripts/ui-text.mjs list [FILE...]     every sentence literal, template and JSX run of
 //                                               three words or more: `<file>:<line>#<k> <kind> <text>`,
 //                                               `{name}` a filled value (all of web/src with no FILE)
+//   node scripts/ui-text.mjs list --min 2 ...   the short ones too, of N words or more (523); a
+//                                               `move` of one takes the same `--min N`, which its
+//                                               `at` was counted with
 //   node scripts/ui-text.mjs move SPEC          move those a spec names, all or nothing. SPEC is
 //                                               a JSON array of {at, id, place, vars?}: `at` as
 //                                               `list` prints it (`<file>:<line>#<k>`), `vars` the
@@ -67,6 +70,9 @@ function unique(names) {
   });
 }
 
+/** The fewest words listed (`--min N`). */
+let min = 3;
+
 /** Every candidate of one file: `{line, kind, parts, start, end, attr}`, `parts` strings and
  * `[start, end]` source ranges in turn. */
 function candidates(file, src) {
@@ -75,7 +81,7 @@ function candidates(file, src) {
   const out = [];
   let depth = 0;
   const add = (kind, start, end, parts, attr = false, parent = null) => {
-    if (words(parts.map((p) => (typeof p === 'string' ? p : ' ')).join('')).length < 3) return false;
+    if (words(parts.map((p) => (typeof p === 'string' ? p : ' ')).join('')).length < min) return false;
     out.push({ line: src.slice(0, start).split('\n').length, kind, parts, start, end, attr, top: depth ? null : parent });
     return true;
   };
@@ -217,6 +223,8 @@ function move(spec) {
 }
 
 const [cmd, ...args] = process.argv.slice(2);
+const flag = args.indexOf('--min');
+if (flag >= 0) min = Number(args.splice(flag, 2)[1]);
 if (cmd === 'list') {
   let n = 0;
   for (const f of args.length ? args : files().filter((x) => !SKIP.test(x)))
@@ -226,4 +234,4 @@ if (cmd === 'list') {
     }
   console.log(`${n} strings`);
 } else if (cmd === 'move' && args.length === 1) move(JSON.parse(readFileSync(args[0], 'utf8')));
-else console.log('usage: node scripts/ui-text.mjs list [FILE...] | move SPEC (see the head of this file)');
+else console.log('usage: node scripts/ui-text.mjs list [--min N] [FILE...] | move [--min N] SPEC (see the head of this file)');

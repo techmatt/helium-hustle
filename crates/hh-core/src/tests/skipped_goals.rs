@@ -204,6 +204,7 @@ fn which_skipped_lines_have_a_goal() {
         ("build solar panel", true),
         ("buy land", true),
         ("research cheapest", true),
+        ("research cheapest below 500", true),
         ("run smelter 1", true),
         ("fund lunar cartography 0", true),
         ("idle", true),

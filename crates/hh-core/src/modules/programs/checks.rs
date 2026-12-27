@@ -731,7 +731,12 @@ fn check_act(
         Verb::Pick => (target.is_some_and(|p| matches!(c.earth_tech_any(p), Some((_, Some(_))))), false, Takes::No),
         Verb::SendScience => (target.is_none(), false, Takes::Required),
         Verb::LoadTalents => (target.is_some_and(|s| !s.trim().is_empty()), false, Takes::No),
-        Verb::Research => (target.is_some_and(|i| i == CHEAPEST || c.research_item(i).is_some()), false, Takes::No),
+        // 523: `cheapest` alone takes one, its `below N`.
+        Verb::Research => (
+            target.is_some_and(|i| i == CHEAPEST || c.research_item(i).is_some()),
+            false,
+            if target == Some(CHEAPEST) { Takes::Optional } else { Takes::No },
+        ),
         Verb::LoadProgram => (target.is_some_and(|s| !s.trim().is_empty()), true, Takes::No),
         Verb::LoadInline => (target.is_some(), true, Takes::No),
         Verb::AssignProcessors => (target.is_none(), true, Takes::Required),
@@ -798,6 +803,7 @@ fn check_act(
             Err(format!("{what}: an amount of 0"))
         }
         (_, Some(Amount::All)) if verb == Verb::SetPads => Err(format!("{what}: up to N, not all")),
+        (_, Some(Amount::All)) if verb == Verb::Research => Err(format!("{what}: below N, not all")),
         (_, Some(Amount::All)) if matches!(verb, Verb::SendScience | Verb::PayAtlas) => {
             Err(format!("{what}: a percent, not all"))
         }

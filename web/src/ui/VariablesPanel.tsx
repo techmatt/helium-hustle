@@ -152,14 +152,14 @@ function VariableRow({ x, types }: { x: VariableView; types: VariableTypeView[] 
       <td {...tip(panelText('variables.start', { name: x.name }))}>
         {number ? (
           <span onFocusOut={() => draft !== null && commit(draft)}>
-            <NumberStart value={draft ?? String(Number(x.start))} label={`${x.name} start value`} cls="variable-start" input={setDraft} enter={commit} />
+            <NumberStart value={draft ?? String(Number(x.start))} label={panelText('variables.start_value', { name: x.name })} cls="variable-start" input={setDraft} enter={commit} />
           </span>
         ) : (
           <NameStart
             type={types.find((t) => t.kind === x.kind)}
             now={idOf(x.start)}
             nowName={x.start_name}
-            label={`${x.name} start value`}
+            label={panelText('variables.start_value', { name: x.name })}
             cls="variable-start"
             pick={(id) => act({ type: 'set_variable', name: x.name, value: named(x.kind, id) })}
           />

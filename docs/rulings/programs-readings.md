@@ -12,6 +12,7 @@ The readings as implemented: [rules/programs-readings.md](../rules/programs-read
   them).** The set (Matt, Dec 7 and 8; 290; 295): every resource's day's rate, building
   counts, run day, year, years to the arrival, alert level, demand (once shown) and
   each market's speculators (Matt, Dec 23; 483: no count of them all), plus `research cheapest`
+  and its `below N` (Matt, Dec 27; 523: only what costs less than N Science)
   ([rules/programs-readings.md](../rules/programs-readings.md)). Only what the player has met:
   rates for visible resources, counts for buildings owned this career; in Blocks the rates are
   one entry and the buildings owned one entry, each with a dropdown of the thing, ideology

@@ -71,7 +71,7 @@ export function AxisMark({ v, axis, bare = false }: { v: View; axis: string; bar
   const m = v.ideology.find((a) => a.axis === axis)?.tool;
   return (
     <span class="axis-mark" data-axis-mark={axis}>
-      <Chip id={axis} title={`Scaled by ${capitalize(axis)}${m !== undefined && !bare ? ` (${percentChange(m)})` : ''}`} size={14} />
+      <Chip id={axis} title={panelText('cards.scaled_by', { axis: capitalize(axis), share: m !== undefined && !bare ? ` (${percentChange(m)})` : '' })} size={14} />
     </span>
   );
 }
@@ -108,7 +108,7 @@ export function useHideCompleted(key: string, byDefault: boolean) {
   };
   const box = (
     <label class="hide-completed" data-testid="hide-completed">
-      <input type="checkbox" checked={hide} onChange={(e) => set((e.target as HTMLInputElement).checked)} /> Hide completed
+      <input type="checkbox" checked={hide} onChange={(e) => set((e.target as HTMLInputElement).checked)} /> <PanelLine id="projects.hide_completed" />
     </label>
   );
   return { shows, box };
@@ -150,7 +150,7 @@ export function Mechanics({
     <span class="mechanics" data-testid="mechanics">
       {goal && line('mech-goal', 'Goal', goal)}
       {children}
-      {reward && line('mech-reward', permanent ? 'Reward (permanent)' : 'Reward', reward)}
+      {reward && line('mech-reward', permanent ? panelText('cards.reward_permanent') : 'Reward', reward)}
       {effect && line('mech-effect', 'Effect', effect)}
     </span>
   );
@@ -370,7 +370,7 @@ function CappedRate({ net, lost, toProjects, sold, compact = false, spare = fals
 function UsedRate({ net, toProjects, sold, compact = false }: { net: Fx; toProjects: Fx; sold: Fx; compact?: boolean }) {
   const rate = perDay(net);
   const selling = Number(sold) > 0;
-  const mark = selling ? (compact ? 'sold' : '(sold)') : compact ? 'proj' : '(to projects)';
+  const mark = selling ? (compact ? 'sold' : '(sold)') : compact ? 'proj' : panelText('resources.to_projects_tag');
   return (
     <span
       class={`capped-rate${compact ? ' compact' : ''}${selling ? ' spare' : ''}`}
@@ -543,9 +543,9 @@ export function ranPercent(ran: Fx): string {
  * editor's note), so without its location label ("Program A, line 2: Buy Titanium"),
  * which cut the reason off, and without "did not run" beside its "failed". */
 export function shortText(v: View, s: ShortView, own = false): string {
-  const need = `needed ${num(s.need)} ${name(v, s.resource)}, had ${hadText(s)}`;
-  if (own) return Number(s.ran) > 0 ? `ran at ${ranPercent(s.ran)}: ${need}` : need;
-  const ran = Number(s.ran) > 0 ? `ran at ${ranPercent(s.ran)}` : panelText('resources.did_not_run');
+  const need = panelText('resources.needed', { need: num(s.need), resource: name(v, s.resource), had: hadText(s) });
+  if (own) return Number(s.ran) > 0 ? panelText('resources.ran_at_needed', { share: ranPercent(s.ran), need }) : need;
+  const ran = Number(s.ran) > 0 ? panelText('resources.ran_at', { share: ranPercent(s.ran) }) : panelText('resources.did_not_run');
   return `${s.label} ${ran}: ${need}`;
 }
 
@@ -570,7 +570,7 @@ export function Breakdown({ v, id, avg = false, net = false }: { v: View; id: st
         <thead>
           <tr>
             <th />
-            <th class="num">Last day</th>
+            <th class="num"><PanelLine id="resources.last_day" /></th>
             {avg && <th class="num">Avg {v.flow_average_days}d</th>}
           </tr>
         </thead>

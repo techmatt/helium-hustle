@@ -25,7 +25,7 @@ their height*.
 | `land` in `buy land` | The land owned in all |
 | A program's letter, or `this` | The processors on it; `this` also which tab it means here |
 | `load "<program>"` | The saved program's preview, or that no saved program has that name |
-| `research cheapest` | The item it would buy now, with its card |
+| `research cheapest` | The item it would buy now, with its card; with `below N`, that no research below N Science is on sale when only dearer items are |
 | The share in `send science N%`, `pay atlas N%` | The share sent now |
 
 Words inside a `load {...}` line's braces have the same hovers. Other words (`else`, `build`, `up to` with no

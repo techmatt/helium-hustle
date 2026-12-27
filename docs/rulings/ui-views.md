@@ -25,7 +25,7 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
     type, a runs table, no stats strip (the bottom bar has it).
   - **The real Timeline (Matt, 2026-12-04; 243).** One Timeline view, from the old panel and
     the mock: a takeover the engine's `timeline` tile opens; no intro paragraph or stats
-    table. Header (year, years to arrival, retirements, "retire now: back online <year>",
+    table. Header (year, years until the swarm arrives, retirements, "retire now: back online <year>",
     Retire); hovering Retire anywhere draws a ghost gap and updates the header; the run bar
     (runs solid, gaps hatched with their years, Now and arrival, timeline 1's Act 1 band
     "before the calendar"); one chart under it, Earth Tech by default, toggled to fleet

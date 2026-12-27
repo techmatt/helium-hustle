@@ -60,7 +60,7 @@ export function SpeculatorsBody({ v }: { v: View }) {
         </div>
       )}
       <dl class="adv-facts">
-        <dt>Drawn by</dt>
+        <dt><PanelLine id="speculators.drawn_by" /></dt>
         <dd><PanelLine id="speculators.from_credits" />{w ? ` ${panelText('speculators.per_credits', { credits: num(w.per_speculator), talents: Number(w.mult) < 1 ? panelText('speculators.before_talents') : '' })}` : ` ${panelText('speculators.more_you_earn')}`}</dd>
         <dt><PanelLine id="speculators.what_they_do" /></dt>
         <dd>

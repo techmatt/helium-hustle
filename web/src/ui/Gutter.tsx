@@ -179,7 +179,7 @@ export function GutterMark({ st, line }: { st: LineStatus | null; line: number }
     // Not run on the last day (jumped with its `if`, or not reached): the last pass, muted.
     // A gray with a note (skipped at its cap) was reached today: its pass is current.
     const stale = (st.dot === 'gray' && st.note === null) || st.dot === 'none' ? ' rep-stale' : '';
-    const title = `${r.done}/${r.of} days${r.failed > 0 ? `, ${r.failed} failed` : ''}${r.partial > 0 ? `, ${r.partial} in part` : ''}${r.skipped > 0 ? `, ${r.skipped} skipped${r.pads ? panelText('gutter.no_pad') : ` ${panelText('gutter.at_cap')}`}` : ''}${stale ? ` ${panelText('gutter.earlier')}` : ''}. ${st.title}`;
+    const title = `${r.done}/${r.of} days${r.failed > 0 ? panelText('gutter.failed', { count: r.failed }) : ''}${r.partial > 0 ? panelText('gutter.in_part', { count: r.partial }) : ''}${r.skipped > 0 ? panelText('gutter.skipped', { count: r.skipped, why: r.pads ? panelText('gutter.no_pad') : ` ${panelText('gutter.at_cap')}` }) : ''}${stale ? ` ${panelText('gutter.earlier')}` : ''}. ${st.title}`;
     if (r.of <= MAX_DOTS) {
       return (
         <span class={`rep-dots${stale}`} data-line={line} data-line-status={st.dot} data-repeat={`${r.done}/${r.of}`} data-repeat-failed={r.failed} data-repeat-skipped={r.skipped} {...tip(title)}>

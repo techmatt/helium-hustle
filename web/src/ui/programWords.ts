@@ -187,13 +187,15 @@ export function actText(v: View, e: Extract<Entry, { op: 'act' }>): string {
         ? allWord(e.verb)
         : e.verb === 'set_pads'
           ? `up to ${n}`
-          : percentVerb(e.verb)
-            ? `${n}%`
-            : e.verb === 'set_game_speed'
-              ? n === '0'
-                ? 'pause'
-                : `${n}x`
-              : n;
+          : e.verb === 'research'
+            ? `below ${n}`
+            : percentVerb(e.verb)
+              ? `${n}%`
+              : e.verb === 'set_game_speed'
+                ? n === '0'
+                  ? 'pause'
+                  : `${n}x`
+                : n;
   // 466: a Fund line's `up to N`.
   const upTo = e.up_to != null ? `up to ${e.up_to}` : '';
   // 470: the one cost a Fund line sets.

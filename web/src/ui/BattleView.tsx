@@ -39,7 +39,7 @@ export function Arrival({ f }: { f: BattleFrame }) {
   return (
     <div class={`battle-arrival${ms ? ' battle-arrival-ms' : ''}`} data-testid="battle-arrival">
       <div class="battle-arrival-head">{ms ? 'The Resonator' : `Wave ${f.wave}`}</div>
-      <div>{f.wave_size} incoming</div>
+      <div><PanelLine id="arrival.incoming" vars={{ count: f.wave_size }} /></div>
     </div>
   );
 }
@@ -52,18 +52,18 @@ export function Ending({ f, result }: { f: BattleFrame; result: BattleResult | n
     <div class={`battle-ending battle-ending-${f.outcome}`} data-testid="battle-ending">
       {f.outcome === 'lost' ? (
         <>
-          <div class="battle-ending-head">Earth falls</div>
+          <div class="battle-ending-head"><PanelLine id="arrival.earth_falls" /></div>
           <div>{f.wave === 0 && f.ships_start === 0 ? panelText('arrival.no_fleet') : panelText('arrival.wave_destroyed', { wave: Math.max(f.wave, 1), waves: f.waves, percent: pct, seconds: s })}</div>
         </>
       ) : f.wave < f.waves ? (
         // 232: one arrival wave beaten; the calendar plays on to the next.
         <>
-          <div class="battle-ending-head">Wave {f.wave} beaten</div>
+          <div class="battle-ending-head"><PanelLine id="arrival.wave_beaten" vars={{ wave: f.wave }} /></div>
           <div><PanelLine id="arrival.holds" vars={{ seconds: s, left: f.units.filter((u) => DEFS[u[1]].human).length, ships: f.ships_start }} /></div>
         </>
       ) : (
         <>
-          <div class="battle-ending-head">Resonator destroyed</div>
+          <div class="battle-ending-head"><PanelLine id="arrival.resonator_destroyed" /></div>
           <div><PanelLine id="arrival.holds" vars={{ seconds: s, left: f.units.filter((u) => DEFS[u[1]].human).length, ships: f.ships_start }} /></div>
         </>
       )}
@@ -86,12 +86,12 @@ export function Readouts({ f, start }: { f: BattleFrame; start: string[] }) {
   return (
     <div class="battle-read" data-testid="battle-read">
       <div class="battle-wave" data-testid="battle-wave">
-        {f.wave === 0 ? 'Incoming' : `Wave ${f.wave} of ${f.waves}`}
+        {f.wave === 0 ? 'Incoming' : panelText('arrival.wave_of', { wave: f.wave, waves: f.waves })}
         {f.wave === f.waves && <span class="battle-ms-tag">Resonator</span>}
       </div>
       {f.wave > 0 && (
         <div class="battle-share">
-          <div class="battle-label">Wave destroyed</div>
+          <div class="battle-label"><PanelLine id="arrival.wave_gone" /></div>
           <div class="battle-bar">
             <div class="battle-bar-fill" style={{ width: `${share * 100}%` }} />
           </div>
@@ -101,7 +101,7 @@ export function Readouts({ f, start }: { f: BattleFrame; start: string[] }) {
         </div>
       )}
       <div class="battle-next" data-testid="battle-next">
-        <div class="battle-label">Next wave</div>
+        <div class="battle-label"><PanelLine id="arrival.next_wave_title" /></div>
         {f.outcome ? (
           <span class="muted">—</span>
         ) : f.next_wave_at !== null ? (

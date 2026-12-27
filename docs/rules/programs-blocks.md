@@ -113,7 +113,7 @@ line without a goal.
   Institute Grant, is met by one completion this timeline, or by N; 470: with a
   resource and no `up to`, by that cost paid too) and `research
   <item>` (met once researched, this run or for good). Any other line (a command, a plain `build`, a load, another verb,
-  `research cheapest`) counts neither way skipped.
+  `research cheapest`, `below N` or not) counts neither way skipped.
 - **The chain.** One that ran a branch, an `else` included (an empty one too), counts that branch
   only. With none run, every branch's goals count. *Default (456):* an `else if` locked on its own
   ends its chain: the false branches above it count, it and the rest don't.

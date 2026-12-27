@@ -115,8 +115,8 @@ text per purpose (Matt, 141): no field repeats another's text, so each is here o
 Silent events have no text and are left out. Every panel's intro and help line is here too
 (`panels.json`, 242: `{name}` placeholders the client fills, each row's `vars`), and the help
 cards' texts there (302: `resource_help.` and `term_help.` rows), and since 502 every hover,
-notice and status sentence of the client. What is not here: one- and two-word labels and
-developer text in `web/src` (a longer player sentence still there: `node scripts/ui-text.mjs list`
+notice and status sentence of the client. What is not here: one-word labels and
+developer text in `web/src` (a longer player phrase still there: `node scripts/ui-text.mjs list --min 2`
 in `web/`), and the sentences the engine's view builds (`crates/hh-core/src/view`).
 
 The strings themselves (scan, ids, slices, writing back) are text_strings.py; the forms, text_forms.py.

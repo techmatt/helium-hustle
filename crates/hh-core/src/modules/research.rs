@@ -376,9 +376,12 @@ pub fn buyable_at(g: &GameState, item: &Research, price: Fx, over: &[String]) ->
 
 /// What `research cheapest` buys (290): of the research on sale (the panel open, shown,
 /// not bought, its prerequisite held), the one
-/// cheapest in science, ties in content order; none when nothing is on sale.
-pub fn cheapest(r: &Rules, g: &GameState) -> Option<&'static Research> {
-    content().research.iter().filter(|it| blocked_before_price(g, it).is_none()).min_by_key(|it| price(r, g, it))
+/// cheapest in science, ties in content order; none when nothing is on sale. (523) `below`: only
+/// what costs less science than that now (`research cheapest below N`).
+pub fn cheapest(r: &Rules, g: &GameState, below: Option<u32>) -> Option<&'static Research> {
+    let on_sale = content().research.iter().filter(|it| blocked_before_price(g, it).is_none());
+    let (cost, item) = on_sale.map(|it| (price(r, g, it), it)).min_by_key(|(cost, _)| *cost)?;
+    below.is_none_or(|n| cost < Fx::from_int(i64::from(n))).then_some(item)
 }
 
 /// Everything it costs now: its science price.

@@ -19,7 +19,7 @@ function runsText(v: View, e: Entry, r: ResultView): string | null {
   // 493: `buy GOOD` has no row of its own, so no name: its command says it.
   const buys = e.op === 'buy_land' || word === 'Buy' || (e.op === 'command' && e.command === 'buy');
   const did = e.op === 'build' ? 'built' : buys ? 'bought' : word === 'Sell' ? 'sold' : 'ran';
-  return `${did} ${r.ran} of ${r.count}${r.so_far ? ' so far' : ''}`;
+  return `${did} ${r.ran} of ${r.count}${r.so_far ? ` ${panelText('line.so_far')}` : ''}`;
 }
 
 /** (493) A pads command: its days skip for want of a ready pad, any other line's at its cap. */
@@ -33,7 +33,7 @@ export function resultText(v: View, e: Entry, r: ResultView): string {
   const runs = runsText(v, e, r);
   if (r.kind === 'failed') {
     const s = r.short;
-    if (r.locked) return `failed: locked (${r.locked})`;
+    if (r.locked) return panelText('line.locked', { why: r.locked });
     if (s?.cap != null) return panelText('line.failed_storage', { resource: name(v, s.resource), cap: num(s.cap) });
     if (s) return `failed: ${shortText(v, s, true)}`;
     // 468: the reason it failed with ("you have 2 pads, and this line needs 3").
@@ -49,9 +49,9 @@ export function resultText(v: View, e: Entry, r: ResultView): string {
       const { resource, gained, lost } = r.filled;
       return `partial: ${runs ? `${runs}, ` : ''}${panelText('line.filled', { gained: num(gained), resource: name(v, resource), lost: num(lost) })}${r.at_cap ? '' : short}`;
     }
-    return `partial: ${runs ?? panelText('line.partial')}${r.at_cap ? ', at cap' : short}`;
+    return `partial: ${runs ?? panelText('line.partial')}${r.at_cap ? panelText('line.at_cap') : short}`;
   }
-  if (r.kind === 'success' && r.at_cap && !r.ran) return panelText('line.full', { so_far: r.so_far ? ' so far' : '' });
+  if (r.kind === 'success' && r.at_cap && !r.ran) return panelText('line.full', { so_far: r.so_far ? ` ${panelText('line.so_far')}` : '' });
   if (r.kind === 'skipped') {
     if (runs) return `skipped: ${runs}${padsLine(e) ? panelText('line.no_pad') : ''}`;
     if (r.short) return `skipped: ${shortText(v, r.short, true)}`;
@@ -66,7 +66,7 @@ export function resultText(v: View, e: Entry, r: ResultView): string {
     return `success: ${panelText('line.filled', { gained: num(gained), resource: name(v, resource), lost: num(lost) })}`;
   }
   if (runs) return `success: ${runs}`;
-  if (r.outcome === 'skipped') return `success: waiting (${skipReason(e)})`;
+  if (r.outcome === 'skipped') return panelText('line.success_waiting', { why: skipReason(e) });
   if (r.outcome === 'done') {
     // 470: "funding stopped after the 2nd Picket, so this line sets nothing".
     if (r.why) return `success: ${r.why}`;

@@ -74,7 +74,7 @@ function EarthTechView({ s }: { s: Store }) {
     // names of what it opens hover to their cards), then its prose (292).
     if (last) {
       const pick = last.u.parts.length > 0;
-      const text = pick ? 'Pick one: ' + last.u.parts.map((p) => p.name).join(' or ') : last.u.description;
+      const text = pick ? `${panelText('earth_tech.pick_one_of')} ` + last.u.parts.map((p) => p.name).join(' or ') : last.u.description;
       setPopup({ key: Date.now(), name: last.u.name, text, effects: pick ? [] : last.u.effects, track: last.t.name });
     }
   }, [et]);
@@ -114,7 +114,7 @@ function EarthTechView({ s }: { s: Store }) {
       {popup && (
         <div class="et-popup card" role="status" data-testid="et-popup" key={popup.key}>
           <div class="et-popup-head">
-            <span class="xv-kicker">Upgrade reached · {popup.track}</span>
+            <span class="xv-kicker"><PanelLine id="earth_tech.upgrade_reached" vars={{ track: popup.track }} /></span>
             <button type="button" class="tiny" onClick={() => setPopup(null)} aria-label="Close">
               ×
             </button>
@@ -155,12 +155,12 @@ function Defs({ tracks }: { tracks: EarthTechTrackView[] }) {
 /** A track's rate by source, for its hover (the engine's parts). */
 function rateParts(t: EarthTechTrackView): string {
   const parts: [string, string][] = [
-    ["Earth's own", t.from_passive],
+    [panelText('earth_tech.from_earth'), t.from_passive],
     ['Focus', t.from_focus],
     ['funnel', t.from_funnel],
     ['Proving Grounds', t.from_proving_grounds],
     ['project', t.from_project],
-    ['Fund commands', t.from_funds],
+    [panelText('earth_tech.fund_commands'), t.from_funds],
   ];
   const some = parts.filter(([, x]) => n(x) > 0);
   return some.length ? some.map(([k, x]) => `${rate(n(x))} ${k}`).join(' + ') : panelText('earth_tech.nothing_reaches');
@@ -261,7 +261,7 @@ function Header({ v, et, tracks }: { v: View; et: ETView; tracks: EarthTechTrack
             <span class="small"><PanelLine id="earth_tech.funnel" /></span>
           </div>
           <div class="et-part" data-part="other">
-            <span class="et-part-head">Other income</span>
+            <span class="et-part-head"><PanelLine id="earth_tech.other_income" /></span>
             <ul class="et-sources small" data-testid="et-other">
               <li data-source="proving-grounds">
                 {pg && pg.owned > 0 ? `Proving Grounds ×${pg.owned}: +${rate(tot.provingGrounds)}` : panelText('earth_tech.no_proving_grounds')}
@@ -391,7 +391,7 @@ function Scale({ et }: { et: ETView }) {
   const left = (i: number) => `${((i + 0.5) * 100) / slots}%`;
   return (
     <div class="et-scale" data-testid="et-scale" aria-label={panelText('earth_tech.levels')}>
-      <span class="et-scale-label muted small">Tech level</span>
+      <span class="et-scale-label muted small"><PanelLine id="earth_tech.tech_level" /></span>
       <div class="et-scale-marks et-scale-levels" data-testid="et-levels" style={{ '--slots': slots }}>
         {et.thresholds.map((th, i) => (
           <span key={i} class="et-scale-mark" style={{ left: left(i) }} data-level={i + 1} {...tip(panelText('earth_tech.level', { level: i + 1, points: num(th) }))}>
@@ -434,7 +434,7 @@ function Emblem({ t }: { t: EarthTechTrackView }) {
       role="checkbox"
       class={`et-emblem${t.ticked ? ' lit' : ''}`}
       aria-checked={t.ticked}
-      aria-label={`${t.name}: ${t.locked ?? (t.ticked ? 'ticked' : 'not ticked')}`}
+      aria-label={`${t.name}: ${t.locked ?? (t.ticked ? 'ticked' : panelText('earth_tech.not_ticked'))}`}
       {...tip(hint)}
       disabled={!!t.locked}
       data-testid={`et-emblem-${t.id}`}
@@ -455,16 +455,16 @@ function Emblem({ t }: { t: EarthTechTrackView }) {
  * track's Earth Tech a day by source, the engine's parts (projected, 234). */
 function Breakdown({ tracks }: { tracks: EarthTechTrackView[] }) {
   const cols: [string, (t: EarthTechTrackView) => string][] = [
-    ["Earth's own", (t) => t.from_passive],
+    [panelText('earth_tech.from_earth'), (t) => t.from_passive],
     ['Focus', (t) => t.from_focus],
     ['Funnel', (t) => t.from_funnel],
     ['Proving Grounds', (t) => t.from_proving_grounds],
     ['Project', (t) => t.from_project],
   ];
-  if (tracks.some((t) => n(t.from_funds) > 0)) cols.push(['Fund commands', (t) => t.from_funds]);
+  if (tracks.some((t) => n(t.from_funds) > 0)) cols.push([panelText('earth_tech.fund_commands'), (t) => t.from_funds]);
   const sum = (f: (t: EarthTechTrackView) => string) => tracks.reduce((a, t) => a + n(f(t)), 0);
   return (
-    <Section title="By track" open={false} testid="et-breakdown" cls="card et-breakdown">
+    <Section title={panelText('earth_tech.by_track')} open={false} testid="et-breakdown" cls="card et-breakdown">
       <p class="muted hint">
         <PanelLine id="earth_tech.breakdown" />
       </p>
@@ -493,7 +493,7 @@ function Breakdown({ tracks }: { tracks: EarthTechTrackView[] }) {
             </tr>
           ))}
           <tr class="et-sum">
-            <td>All tracks</td>
+            <td><PanelLine id="earth_tech.all_tracks" /></td>
             {cols.map(([h, f]) => (
               <td key={h} class="num">
                 {sum(f).toFixed(2)}

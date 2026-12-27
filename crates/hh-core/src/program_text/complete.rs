@@ -294,6 +294,13 @@ fn ways<'a>(items: impl Iterator<Item = &'a Instruction> + Clone, typed: &str, b
         if head.starts_with('#') || (counted && !is_command(&i.text)) {
             continue;
         }
+        // 523: `research cheapest` goes on to its `below ` as a thing does to its `up to `.
+        if let Some(lead) = head.strip_suffix(" below") {
+            if typed.strip_prefix(lead).is_some_and(|t| t.starts_with(' ')) {
+                out.push(way(&format!("{head} "), &i.text));
+            }
+            continue;
+        }
         if head == "if" {
             // The panel lists these three (492: an `else` with its colon) only where they fit; here the line itself says where.
             out.push(way("else:", "else:"));

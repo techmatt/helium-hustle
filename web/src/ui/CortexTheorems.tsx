@@ -31,7 +31,7 @@ export function Theorems({
       <span class="cx-corner cx-corner-bl" />
       <span class="cx-corner cx-corner-br" />
       <div class="cx-case-plate">
-        <h3 class="cx-case-title">Grand Theorems</h3>
+        <h3 class="cx-case-title"><PanelLine id="cortex.grand_theorems" /></h3>
       </div>
       <div class="cx-case-well">
         {THEOREMS.map((t) => {

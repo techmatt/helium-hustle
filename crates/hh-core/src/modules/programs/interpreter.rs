@@ -607,6 +607,14 @@ pub fn assign_count(g: &GameState, t: u32, amount: Option<Amount>) -> u32 {
     }
 }
 
+/// (523) What a `research cheapest below N` line's item must cost less than; none without `below`.
+pub fn below(amount: Option<Amount>) -> Option<u32> {
+    match amount {
+        Some(Amount::N(n)) => Some(n),
+        _ => None,
+    }
+}
+
 /// The rate a `fund` line sets on a project's `res`: its number, at most the resource's most a
 /// day; `max` (405) or no number, the most.
 pub fn fund_rate(r: &Rules, g: &GameState, res: &str, amount: Option<Amount>) -> Fx {
@@ -897,9 +905,10 @@ fn act(r: &Rules, g: &mut GameState, op: &Op, i: usize, short: &str, why: &mut O
             let Some(item) = target else {
                 return LineOutcome::Failed;
             };
-            // 290: `research cheapest`, the cheapest on sale; done when none is.
+            // 290: `research cheapest`, the cheapest on sale; done when none is (523: or, with
+            // `below N`, when none costs less).
             let item = if item == crate::modules::programs::CHEAPEST {
-                match crate::modules::research::cheapest(r, g) {
+                match crate::modules::research::cheapest(r, g, below(amount)) {
                     Some(it) => it.id.as_str(),
                     None => return LineOutcome::Done,
                 }

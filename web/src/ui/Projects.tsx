@@ -169,9 +169,7 @@ export function Project({ v, p, fresh, readOnly = false, noRanks = false }: { v:
           {/* 357 (Matt): before its first completion, one "When completed:" heading over its
               effects as bullets. */}
           {!compact && p.completions === 0 && p.effects.length > 0 && (
-            <div class="effect-heading" data-testid="project-when-completed">
-              When completed:
-            </div>
+            <div class="effect-heading" data-testid="project-when-completed"><PanelLine id="projects.when_completed" /></div>
           )}
           {!compact && <EffectGroups v={v} groups={p.effects} sentences bullets={p.completions === 0} />}
           {/* 437: a faction project opened this timeline says both ranks, and the player's
@@ -198,9 +196,9 @@ export function Project({ v, p, fresh, readOnly = false, noRanks = false }: { v:
           {p.unlocked && (
             <p class="muted small" data-testid="project-status">
               {!funded
-                ? 'Not funded'
+                ? panelText('projects.not_funded')
                 : p.days_to_done !== null
-                ? `Done in ${daysText(p.days_to_done)}`
+                ? panelText('projects.done_in', { time: daysText(p.days_to_done) })
                 : p.starved
                   ? (
                       // 297: the resource the stock supplies none of, by name.

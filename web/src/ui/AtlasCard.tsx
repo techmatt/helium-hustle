@@ -15,9 +15,15 @@ import { panelText } from '../panelText';
 /** ATLAS's actions in words (306): his card here, and the `atlas_next` reading's label
  * (programWords.ts). */
 export const ATLAS_ACTIONS: Record<AtlasAction, string> = {
-  land_rush: 'Land rush',
-  grid_disruption: 'Grid disruption',
-  lunar_fracking: 'Lunar fracking',
+  get land_rush() {
+    return panelText('atlas.land_rush');
+  },
+  get grid_disruption() {
+    return panelText('atlas.grid_disruption');
+  },
+  get lunar_fracking() {
+    return panelText('atlas.lunar_fracking');
+  },
 };
 
 /** What each does, for *What he does*. */
@@ -82,7 +88,7 @@ export function AtlasBody({ v }: { v: View }) {
       )}
       {a.timeline && a.noticed && <AtlasTimeline a={a} daysPerYear={v.saga.days_per_year} />}
       <dl class="adv-facts">
-        <dt>Drawn by</dt>
+        <dt><PanelLine id="speculators.drawn_by" /></dt>
         <dd><PanelLine id="atlas.strength" vars={{ from: num(a.stir_land, 0), to: num(a.full_land, 0) }} /></dd>
         <dt><PanelLine id="atlas.what_he_does" /></dt>
         <dd data-testid="atlas-effects">
@@ -200,9 +206,7 @@ function AtlasTimeline({ a, daysPerYear }: { a: AtlasView; daysPerYear: number }
   // A spike's end may lie past the right edge: the drawing box clips it.
   const shape = (s: AtlasSpike, h: string) => `${x(s.from)},${BASE} ${x(s.from)},${y(h)} ${x(s.to)},${BASE}`;
   const words = (s: AtlasSpike) =>
-    `${ATLAS_ACTIONS[s.action]}, ${s.from === 0 ? 'now' : `in ${days(s.from)}`}: ${atlasEffectText(s.action, s.size)}${
-      s.size === s.full ? '' : ` ${panelText('atlas.nothing_paid', { full: atlasEffectText(s.action, s.full) })}`
-    }, gone in ${days(s.to)}`;
+    panelText('atlas.spike', { action: ATLAS_ACTIONS[s.action], when: s.from === 0 ? 'now' : `in ${days(s.from)}`, size: atlasEffectText(s.action, s.size), full: s.size === s.full ? '' : ` ${panelText('atlas.nothing_paid', { full: atlasEffectText(s.action, s.full) })}`, time: days(s.to) });
   const spots = labelSpots(t.spikes.map((s) => ({ x: x(s.from), y: y(s.full_height) })), W);
   const halfYears = Array.from({ length: Math.floor((t.days * 2) / daysPerYear) + 1 }, (_, i) => i);
   const when = (i: number) => (i === 0 ? 'now' : i === 1 ? '6 months' : i === 2 ? '1 year' : `${i / 2} years`);
@@ -217,7 +221,7 @@ function AtlasTimeline({ a, daysPerYear }: { a: AtlasView; daysPerYear: number }
         <span class="atlas-key atlas-unpaid">
           <PanelLine id="atlas.unpaid" vars={{ icon: <i /> }} /></span>
       </figcaption>
-      <svg ref={svg} viewBox={`0 0 ${W} ${BASE + 18}`} height={BASE + 18} role="img" aria-label={capitalize(t.spikes.map(words).join('; ') || 'nothing ahead')}>
+      <svg ref={svg} viewBox={`0 0 ${W} ${BASE + 18}`} height={BASE + 18} role="img" aria-label={capitalize(t.spikes.map(words).join('; ') || panelText('atlas.nothing_ahead'))}>
         {halfYears.map((i) => {
           const at = x((i * daysPerYear) / 2);
           return (

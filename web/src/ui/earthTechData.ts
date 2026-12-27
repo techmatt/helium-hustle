@@ -59,7 +59,7 @@ export function toGoText(t: EarthTechTrackView, daysPerYear: number): string | n
   if (!n || t.locked) return null;
   const days = etaDays(t, n, Number(t.rate));
   // Not "never at this rate to go" (252): a track gaining nothing (Fringe unticked) says so.
-  return days === null ? panelText('earth_tech.eta_not_growing') : `${etaText(days, daysPerYear)} to go`;
+  return days === null ? panelText('earth_tech.eta_not_growing') : panelText('earth_tech.time_to_go', { time: etaText(days, daysPerYear) });
 }
 
 /** How an upgrade shows: by name once reached, muted with "seen in timeline N" when seen

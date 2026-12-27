@@ -105,28 +105,26 @@ function Column({ a, f, effects, details, daysPerYear }: { a: AxisView; f: AxisF
       <h3 class={`ideo-col-name axis-${a.axis}`}>
         <Chip id={a.axis} title="" /> {who}
       </h3>
-      <div class="ideo-col-rank" data-testid={`ideology-col-rank-${a.axis}`}>
-        Rank {signed(a.rank)} · score {signed(a.score)}
+      <div class="ideo-col-rank" data-testid={`ideology-col-rank-${a.axis}`}><PanelLine id="ideologies.rank_score" vars={{ rank: signed(a.rank), score: signed(a.score) }} />
       </div>
       {f && (
         <>
-          <div class="ideo-col-head" data-testid={`ideology-change-${a.axis}`} {...tip(panelText('ideologies.score_change', { start: signed(f.start), score: signed(a.score) }))}>
-            This run: <span class={`ideo-amt${tone(f.change)}`}>{change(f.change)}</span>
+          <div class="ideo-col-head" data-testid={`ideology-change-${a.axis}`} {...tip(panelText('ideologies.score_change', { start: signed(f.start), score: signed(a.score) }))}><PanelLine id="ideologies.run_change" vars={{ change: <span class={`ideo-amt${tone(f.change)}`}>{change(f.change)}</span> }} />
           </div>
           {details && (
           <ul class="plain ideo-moves">
             <li data-testid={`ideology-gain-${a.axis}`} data-moved={f.gained} data-per-fund={f.gain}>
-              <span class={`ideo-amt${tone(f.gained)}`}>{change(f.gained)}</span> from funding {who}s
+              <span class={`ideo-amt${tone(f.gained)}`}>{change(f.gained)}</span> <PanelLine id="ideologies.from_funding" vars={{ axis: who }} />
               <div class="ideo-rate muted" {...tip(fundFormula(f.gain_base, f.gain_factors, f.gain))}>
-                +{perFund(f.gain)} per {who} fund{factorsText(f.gain_factors)}
+                +<PanelLine id="ideologies.per_fund" vars={{ amount: perFund(f.gain), axis: who }} />{factorsText(f.gain_factors)}
                 {f.gain_factors.length > 0 && <div class="ideo-formula">{fundFormula(f.gain_base, f.gain_factors, f.gain)}</div>}
               </div>
             </li>
             {f.losses.map((l) => (
               <li key={l.axis} data-testid={`ideology-loss-${a.axis}-${l.axis}`} data-moved={l.moved} data-per-fund={f.loss}>
-                <span class={`ideo-amt${tone(l.moved)}`}>{change(l.moved)}</span> from funding {capitalize(l.axis)}s
+                <span class={`ideo-amt${tone(l.moved)}`}>{change(l.moved)}</span> <PanelLine id="ideologies.from_funding" vars={{ axis: capitalize(l.axis) }} />
                 <div class="ideo-rate muted" {...tip(lossTip)}>
-                  −{perFund(f.loss)} per {capitalize(l.axis)} fund{factorsText(f.loss_factors)}
+                  −<PanelLine id="ideologies.per_fund" vars={{ amount: perFund(f.loss), axis: capitalize(l.axis) }} />{factorsText(f.loss_factors)}
                   {f.loss_factors.length > 0 && <div class="ideo-formula">{fundFormula(f.loss_base, f.loss_factors, f.loss)}</div>}
                 </div>
               </li>
@@ -135,7 +133,7 @@ function Column({ a, f, effects, details, daysPerYear }: { a: AxisView; f: AxisF
           )}
         </>
       )}
-      <div class="ideo-col-head">Effects now</div>
+      <div class="ideo-col-head"><PanelLine id="ideologies.effects_now" /></div>
       {effects.length === 0 ? (
         <div class="ideo-none muted" data-testid={`axis-effect-${a.axis}`}>
           {panelText('ideologies.no_effect')}
@@ -257,7 +255,7 @@ function MilestoneTrack({ s, rank, axis, milestones }: { s: Store; rank: number;
               <span class="axis-milestone-dot">
                 {m.rank}
                 {m.locked && (
-                  <span class="axis-milestone-lock" data-testid={`axis-milestone-lock-${axis}-${m.rank}`} aria-label="Funding locked">
+                  <span class="axis-milestone-lock" data-testid={`axis-milestone-lock-${axis}-${m.rank}`} aria-label={panelText('ideologies.funding_locked')}>
                     <LockMark />
                   </span>
                 )}

@@ -123,6 +123,27 @@ function UpTo({ at, value, title, set }: { at?: LineAt; value: number | string |
   );
 }
 
+/** (523) `research cheapest`'s "below" box: a whole number from 1, or empty (`null`) for any price;
+ * anything else reverts. Its hover: the item the line would buy now. */
+function Below({ at, value, set }: { at?: LineAt; value: number | null; set: (n: number | null) => void }) {
+  return (
+    <label class="up-to" {...nowTip(at, 'thing', { tail: panelText('programs.whole_from_1') })}>
+      below
+      <NumberField
+        inputMode="numeric"
+        size={5}
+        placeholder="any"
+        aria-label="Below"
+        value={value === null ? '' : String(value)}
+        commit={(text) => {
+          if (text === '') set(null);
+          else if (/^\d{1,9}$/.test(text) && Number(text) >= 1) set(Number(text));
+        }}
+      />
+    </label>
+  );
+}
+
 /** `e` with its `up_to` set to `n`; null drops it. */
 function withUpTo<E extends { up_to?: number | string | null }>(e: E, n: number | null): E {
   const { up_to: _, ...rest } = e;
@@ -183,7 +204,7 @@ function ClauseEdit({ v, c, now, set, at: line, role }: { v: View; c: Clause; no
     alert_level: panelText('programs.percent_of_alert'),
     demand: panelText('programs.percent_demand'),
   };
-  const takes = `${takesOf[c.reading.kind] ?? 'An amount'}${names.length > 0 ? panelText('programs.or_variable') : ''}`;
+  const takes = `${takesOf[c.reading.kind] ?? panelText('programs.an_amount')}${names.length > 0 ? panelText('programs.or_variable') : ''}`;
   // Refused text reverts (NumberField redraws to the value).
   const apply = (next: Clause | null) => next && set(next);
   return (
@@ -228,7 +249,7 @@ function ClauseEdit({ v, c, now, set, at: line, role }: { v: View; c: Clause; no
             inputMode="text"
             size={2}
             placeholder="–"
-            aria-label="Remainder by"
+            aria-label={panelText('programs.remainder_by')}
             value={c.modulo_var ?? (c.modulo ? String(c.modulo) : '')}
             commit={(text) => apply(clauseModulo(c, text, names))}
           />
@@ -418,7 +439,7 @@ export function ProgramLine(props: {
         <label class="repeat-count" {...tip(panelText('programs.repeat'))}>
           <NumberField
             inputMode="numeric"
-            aria-label="Repeat count"
+            aria-label={panelText('programs.repeat_count')}
             data-testid="repeat-count"
             value={String(e.count)}
             commit={(text) => {
@@ -643,7 +664,7 @@ export function LogicBody({ v, e, now, set, at }: { v: View; e: Entry; now: Cond
             data-assign-tabs
             at={at}
             role="all_words"
-            label="Tabs and processors"
+            label={panelText('programs.tabs_and_processors')}
             placeholder="E 1, C all"
             hint={panelText('programs.assign_tabs')}
             now={sharesText(e)}
@@ -814,7 +835,7 @@ function ReadField({ at, role, label, placeholder, hint, now, of, line: lineOf, 
     const line = parsed.lines[0];
     const entry = line?.entry != null ? parsed.entries[line.entry] : undefined;
     if (!entry || line.status === 'red' || (entry.op !== 'act' && entry.op !== 'assign')) {
-      setTyped({ of, text: raw, why: line?.reason ?? "doesn't read" });
+      setTyped({ of, text: raw, why: line?.reason ?? panelText('programs.does_not_read') });
       return;
     }
     setTyped(null);
@@ -843,9 +864,7 @@ function ReadField({ at, role, label, placeholder, hint, now, of, line: lineOf, 
       />
       {/* 334: rows keep their height: a compact note on the row's line, the reason in its hover. */}
       {why !== null && (
-        <span class="inline-code-why" data-inline-why={why} {...tip(why)}>
-          doesn't read
-        </span>
+        <span class="inline-code-why" data-inline-why={why} {...tip(why)}><PanelLine id="programs.does_not_read" /></span>
       )}
     </>
   );
@@ -870,7 +889,7 @@ function MultiTarget({ v, e, targets, set }: { v: View; e: Extract<Entry, { op: 
             class={`multi-chip${on ? ' on' : ''}${t.unavailable ? ' unavailable' : ''}`}
             aria-pressed={on}
             data-value={t.value}
-            {...buttonTip(next === null ? panelText('programs.names_one') : t.unavailable ? panelText('programs.not_available') : on ? `Leave ${t.label} out` : `Add ${t.label}`)}
+            {...buttonTip(next === null ? panelText('programs.names_one') : t.unavailable ? panelText('programs.not_available') : on ? panelText('programs.leave_out', { label: t.label }) : `Add ${t.label}`)}
             onClick={() => next !== null && set({ ...e, target: next })}
           >
             {t.label}
@@ -934,7 +953,7 @@ function ActEdit({ v, e, set, at }: { v: View; e: Extract<Entry, { op: 'act' }>;
       {options && !spec?.multi && (
         <select
           aria-label="Target"
-          {...(e.verb === 'set_pads' || e.verb === 'set_mass_driver' ? nowTip(at, 'good') : {})}
+          {...(e.verb === 'set_pads' || e.verb === 'set_mass_driver' ? nowTip(at, 'good') : e.target === 'cheapest' && e.amount != null ? nowTip(at, 'thing') : {})}
           value={code ? CODE : e.target ?? ''}
           onChange={(ev) => {
             const value = ev.currentTarget.value;
@@ -944,7 +963,8 @@ function ActEdit({ v, e, set, at }: { v: View; e: Extract<Entry, { op: 'act' }>;
             // 466: a project built only once takes no `up to`. 470: a cost the new project lacks goes.
             const { up_to: upTo, resource, ...line } = e;
             const to = targets?.find((t) => t.value === value);
-            const kept = { ...(upTo != null && to?.up_to ? { up_to: upTo } : {}), ...(resource && to?.costs?.includes(resource) ? { resource } : {}) };
+            // 523: `below N` stays with `cheapest` alone.
+            const kept = { ...(upTo != null && to?.up_to ? { up_to: upTo } : {}), ...(resource && to?.costs?.includes(resource) ? { resource } : {}), ...(e.verb === 'research' && !to?.below ? { amount: null } : {}) };
             set({ ...line, ...kept, verb: inline ? 'load_program' : e.verb, target: value === '' ? null : value });
           }}
         >
@@ -1048,6 +1068,10 @@ function ActEdit({ v, e, set, at }: { v: View; e: Extract<Entry, { op: 'act' }>;
           />
           {spec.amount === 'percent' ? '%' : ''}
         </label>
+      )}
+      {spec && targets?.find((t) => t.value === e.target)?.below && (
+        // 523: `research cheapest below N`.
+        <Below at={at} value={e.amount != null && e.amount !== 'all' ? e.amount.n : null} set={(n) => set({ ...e, amount: n === null ? null : { n } })} />
       )}
       {spec && (e.up_to != null || targets?.find((t) => t.value === e.target)?.up_to) && amountText !== '0' && (
         // 466: `fund <project> up to N`, on a project that can be built again (one not open yet

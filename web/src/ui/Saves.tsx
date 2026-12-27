@@ -114,7 +114,7 @@ export function Saves({ s }: { s: Store }) {
       below={
         deleting === m.id && (
           <div class="confirm save-confirm">
-            <span>Delete "{m.kind === 'named' ? m.name : 'this autosave'}"?</span>
+            <span><PanelLine id="menu.delete_save" vars={{ name: m.kind === 'named' ? m.name : panelText('menu.this_autosave') }} /></span>
             <button
               type="button"
               class="tiny danger"
@@ -134,9 +134,7 @@ export function Saves({ s }: { s: Store }) {
       }
     >
       {older(m) && (
-        <span class="save-older" data-testid="save-older" {...tip(panelText('menu.cannot_load', { why: older(m) ?? '' }))}>
-          older version
-        </span>
+        <span class="save-older" data-testid="save-older" {...tip(panelText('menu.cannot_load', { why: older(m) ?? '' }))}><PanelLine id="menu.older_version" /></span>
       )}
       <span class="loadout-lines muted small" data-size={m.size} {...tip(`${m.kind === 'named' ? `Saved ${new Date(m.at).toLocaleString()}, ` : ''}${(m.size / 1e6).toFixed(1)} MB`)}>
         {m.when}
@@ -327,17 +325,11 @@ function Files() {
         }}
       />
       <p>
-        <button type="button" data-testid="import-save" {...tip(panelText('menu.add_file'))} onClick={choose((t) => void importOne(t))}>
-          Import save…
-        </button>
+        <button type="button" data-testid="import-save" {...tip(panelText('menu.add_file'))} onClick={choose((t) => void importOne(t))}><PanelLine id="menu.import_save" /></button>
       </p>
       <p>
-        <button type="button" data-testid="export-libraries" {...tip(panelText('menu.libraries_download'))} onClick={exportLibraries}>
-          Export libraries
-        </button>{' '}
-        <button type="button" data-testid="import-libraries" {...tip(panelText('menu.libraries_add'))} onClick={choose(onLibraries)}>
-          Import libraries…
-        </button>
+        <button type="button" data-testid="export-libraries" {...tip(panelText('menu.libraries_download'))} onClick={exportLibraries}><PanelLine id="menu.export_libraries" /></button>{' '}
+        <button type="button" data-testid="import-libraries" {...tip(panelText('menu.libraries_add'))} onClick={choose(onLibraries)}><PanelLine id="menu.import_libraries" /></button>
       </p>
       {libs && (
         <div class="confirm menu-clash" data-testid="library-clash">
@@ -363,12 +355,8 @@ function Files() {
         </div>
       )}
       <p>
-        <button type="button" data-testid="export-everything" {...tip(panelText('menu.backup_download'))} onClick={() => void exportEverything()}>
-          Export everything
-        </button>{' '}
-        <button type="button" data-testid="import-everything" {...tip(panelText('menu.backup_restore'))} onClick={choose(onBackup)}>
-          Import everything…
-        </button>
+        <button type="button" data-testid="export-everything" {...tip(panelText('menu.backup_download'))} onClick={() => void exportEverything()}><PanelLine id="menu.export_everything" /></button>{' '}
+        <button type="button" data-testid="import-everything" {...tip(panelText('menu.backup_restore'))} onClick={choose(onBackup)}><PanelLine id="menu.import_everything" /></button>
       </p>
       {backup && (
         <div class="confirm menu-clash" data-testid="backup-confirm">
@@ -383,9 +371,7 @@ function Files() {
               setBackup(null);
               void importEverything(backup);
             }}
-          >
-            Replace everything
-          </button>
+          ><PanelLine id="menu.replace_everything" /></button>
           <button type="button" onClick={() => setBackup(null)}>
             Cancel
           </button>

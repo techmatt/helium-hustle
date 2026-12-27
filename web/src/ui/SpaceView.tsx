@@ -267,10 +267,10 @@ function Overlay({ sw, v }: { sw: SwarmView; v: View }) {
   // As before: "18 days" at the end, never "0 years".
   const clock = b.begun
     ? b.next !== null
-      ? `${span(b.next - sw.day, sw.days_per_year)} to wave ${b.fights.length + 1} · ${now}`
+      ? panelText('space.to_wave', { time: span(b.next - sw.day, sw.days_per_year), wave: b.fights.length + 1, date: now })
       : panelText('space.swarm_here_now', { days: now })
     : v.saga.days_left != null
-      ? `${span(v.saga.days_left, sw.days_per_year)} until arrival · ${v.saga.arrival_year}`
+      ? panelText('space.until_arrival', { time: span(v.saga.days_left, sw.days_per_year), year: `${v.saga.arrival_year}` })
       : `${now}`;
   const heat = countdownHeat(sw, v);
   const pct = alertPercent(sw.concern_fill);
@@ -288,7 +288,7 @@ function Overlay({ sw, v }: { sw: SwarmView; v: View }) {
       </button>
       {open === 'countdown' && (
         <div class="space-ov-panel space-ov-panel-top" data-testid="space-more-countdown">
-          <div class="space-card-title space-swarm-text">{b.begun ? 'The arrival' : 'Countdown'}</div>
+          <div class="space-card-title space-swarm-text">{b.begun ? panelText('space.the_arrival') : 'Countdown'}</div>
           <div class="space-card-detail">
             <CountdownMore sw={sw} v={v} />
           </div>
@@ -297,7 +297,7 @@ function Overlay({ sw, v }: { sw: SwarmView; v: View }) {
       {open === 'alert' && (
         <div class="space-ov-panel space-ov-panel-alert" data-testid="space-more-concern">
           <div class="space-card-title">
-            <Term id="alert">Alert level</Term>
+            <Term id="alert"><PanelLine id="term_name.alert" /></Term>
           </div>
           <div class="space-card-detail">
             <ConcernMore sw={sw} />
@@ -324,7 +324,7 @@ function Production({ sw }: { sw: SwarmView }) {
     <Card
       id="production"
       side="earth"
-      title="Shipyard output"
+      title={panelText('term_name.shipyard')}
       term="shipyard"
       big={<span data-testid="space-output">{num(sw.output_per_year, 0)}</span>}
       unit={panelText('space.points_a_year')}
@@ -357,7 +357,7 @@ function Shipyards({ sw }: { sw: SwarmView }) {
       side="earth"
       title="Shipyards"
       big={<span data-testid="space-building-count">{sw.building.length}</span>}
-      unit={sw.building.length === 1 ? 'ship building' : 'ships building'}
+      unit={sw.building.length === 1 ? panelText('space.ship_building') : panelText('space.ships_building')}
       sentence={panelText('space.build_times', { times })}
       more={
         <>
@@ -413,14 +413,13 @@ function Matchup({ sw }: { sw: SwarmView }) {
     <Card
       id="matchup"
       side="both"
-      title="Strength matchup"
+      title={panelText('space.matchup')}
       term="fleet"
       big={
         // 258: the fleet strength estimate (each ship's √(hull × fire) times its type's fitted
         // worth, 319; at the hull it has now, 344) against the next wave at today's intel.
         <span {...tip(panelText('space.strength_help'))}>
-          <span class="space-earth-text" data-testid="space-fleet-strength">
-            Our fleet {num(sw.fleet_strength, 0)}
+          <span class="space-earth-text" data-testid="space-fleet-strength"><PanelLine id="space.our_fleet" vars={{ strength: num(sw.fleet_strength, 0) }} />
           </span>
           {sw.next_wave > 0 && (
             <>
@@ -447,10 +446,10 @@ function Matchup({ sw }: { sw: SwarmView }) {
           ) : (
             <div class="muted"><PanelLine id="space.no_ship_tech" /></div>
           )}
-          <div class="space-swarm-text">Swarm: intel</div>
+          <div class="space-swarm-text"><PanelLine id="space.intel_title" /></div>
           <Parts
             parts={[
-              { label: `${n} ${n === 1 ? 'scout' : 'scouts'} here`, amount: sw.intel_per_day },
+              { label: panelText('space.scouts_count', { count: n, scouts: n === 1 ? 'scout' : 'scouts' }), amount: sw.intel_per_day },
               ...(Number(sw.jammer_per_day) > 0 ? [{ label: 'Swarm Jammer', amount: `-${sw.jammer_per_day}` }] : []),
             ]}
             fmt={(x) => `${Number(x) >= 0 ? '+' : ''}${small(x, 1)} a day`}
@@ -467,7 +466,7 @@ function Matchup({ sw }: { sw: SwarmView }) {
 
 function ScoutRow({ sw, s }: { sw: SwarmView; s: ScoutView }) {
   const darting = s.land > sw.day;
-  const status = darting ? 'darting' : s.ships_here > 0 ? `${s.ships_here} fighting` : s.hunters > 0 ? panelText('space.on_the_way', { count: s.hunters }) : 'unopposed';
+  const status = darting ? 'darting' : s.ships_here > 0 ? panelText('space.ships_fighting', { ships: s.ships_here }) : s.hunters > 0 ? panelText('space.on_the_way', { count: s.hunters }) : 'unopposed';
   const hover = [
     `Flight ${s.wave}.`,
     s.ships_here > 0 ? panelText('space.fighting', { count: s.ships_here, warships: s.ships_here === 1 ? 'warship' : 'warships', damage: small(s.damage_per_day, 2) }) : panelText('space.nobody_fighting'),
@@ -495,7 +494,7 @@ function Scouts({ sw, v }: { sw: SwarmView; v: View }) {
     <Card
       id="scouts"
       side="swarm"
-      title="Scouts here"
+      title={panelText('space.scouts_here')}
       big={n}
       sentence={n === 0 ? panelText('space.scouts_none') : panelText('space.scouts_some')}
       more={
@@ -506,8 +505,8 @@ function Scouts({ sw, v }: { sw: SwarmView; v: View }) {
               .reverse()
               .map((g) => (
                 <div key={g.number}>
-                  {typeName(g.kind)} #{g.number}: {g.outcome === 'destroyed' ? 'destroyed' : 'teleported away'} in {year(sw, v, g.left)}, after{' '}
-                  {span(g.left - g.arrived, sw.days_per_year)}
+                  {typeName(g.kind)} #{g.number}:{' '}
+                  {panelText(g.outcome === 'destroyed' ? 'space.scout_destroyed' : 'space.scout_teleported', { year: year(sw, v, g.left), time: span(g.left - g.arrived, sw.days_per_year) })}
                 </div>
               ))}
           </div>

@@ -398,7 +398,7 @@ function StatusBar({ s }: { s: Store }) {
           v.boredom.cap === null ? (
             '—'
           ) : (
-            <span class="neg">{Number(v.boredom.amount) >= Number(v.boredom.cap) ? panelText('status.at_cap') : 'retires tomorrow'}</span>
+            <span class="neg">{Number(v.boredom.amount) >= Number(v.boredom.cap) ? panelText('status.at_cap') : panelText('status.retires_tomorrow')}</span>
           )
         ) : (
           boredomRate(bored?.per_day ?? '0')
@@ -479,8 +479,7 @@ function StoryModal({ s }: { s: Store }) {
         )}
         {(p.reward || p.effect) && <Mechanics reward={p.reward} permanent={p.rewardPermanent} effect={p.effect} />}
         {p.arrival && s.view.saga.arrival_year !== null && (
-          <div class="story-arrival" data-testid="story-arrival">
-            Arrival: {s.view.saga.arrival_year}, day {s.view.saga.arrival_day}
+          <div class="story-arrival" data-testid="story-arrival"><PanelLine id="story.arrival" vars={{ year: s.view.saga.arrival_year, day: s.view.saga.arrival_day }} />
           </div>
         )}
         {p.task && (
@@ -563,7 +562,7 @@ function TimelineSummary({ s }: { s: Store }) {
   const v = s.view;
   return (
     <div class="modal-back">
-      <div class="modal" role="dialog" aria-label="Timeline summary" data-testid="timeline-summary">
+      <div class="modal" role="dialog" aria-label={panelText('timeline.summary_title')} data-testid="timeline-summary">
         <h2><PanelLine id="timeline.ended" vars={{ number: sum.end.number, year: sum.end.year }} />
         </h2>
         {sum.end.outcome === 'super' ? (
@@ -597,7 +596,7 @@ function timeAway(v: View, before: View | null): string | null {
   const from = before?.saga.timeline;
   const years = from && from.number === now.number ? (now.day - from.day) / v.saga.days_per_year : Number(v.saga.retire_years);
   const shown = Math.round(years * 10) / 10;
-  return `${shown} ${shown === 1 ? 'year' : 'years'} (back in ${v.saga.year})`;
+  return panelText('retirement.time_away_for', { years: shown, unit: shown === 1 ? 'year' : 'years', back: v.saga.year });
 }
 
 function Summary({ s }: { s: Store }) {
@@ -607,7 +606,7 @@ function Summary({ s }: { s: Store }) {
   const away = timeAway(v, s.backdrop);
   return (
     <div class="modal-back">
-      <div class="modal" role="dialog" aria-label="Run summary" data-testid="summary">
+      <div class="modal" role="dialog" aria-label={panelText('retirement.summary_title')} data-testid="summary">
         <h2>
           {/* The date in the hover of the status bar behind (the ended run's last day): `days` counts the
               days played, one past a retirement inside a day's tick (boredom cap, `retire`). */}<PanelLine id="retirement.run_ended" vars={{ run: r.run, time: s.backdrop ? runDateText(s.backdrop, s.backdrop.day) : dateText(Math.max(0, r.days - 1), v.days_per_year) }} />
@@ -631,7 +630,7 @@ function Summary({ s }: { s: Store }) {
                 </td>
               </tr>
               <tr>
-                <td>Credits earned</td>
+                <td><PanelLine id="stats.credits_earned" /></td>
                 <td class="num">{num(r.stats.credits_earned)}</td>
               </tr>
               <tr>
@@ -639,11 +638,11 @@ function Summary({ s }: { s: Store }) {
                 <td class="num">{r.stats.shipments}</td>
               </tr>
               <tr>
-                <td>Buildings built</td>
+                <td><PanelLine id="stats.buildings_built" /></td>
                 <td class="num">{r.stats.buildings_built}</td>
               </tr>
               <tr>
-                <td>Research completed</td>
+                <td><PanelLine id="stats.research_completed" /></td>
                 <td class="num">{r.stats.research_completed}</td>
               </tr>
               <tr>
@@ -661,7 +660,7 @@ function Summary({ s }: { s: Store }) {
             <tbody>
               {away && (
                 <tr data-testid="summary-away">
-                  <td>Time away</td>
+                  <td><PanelLine id="retirement.time_away" /></td>
                   <td class="num">{away}</td>
                 </tr>
               )}
@@ -673,7 +672,7 @@ function Summary({ s }: { s: Store }) {
                 </td>
               </tr>
               <tr>
-                <td data-testid="summary-longest">Longest run</td>
+                <td data-testid="summary-longest"><PanelLine id="stats.longest_run" /></td>
                 {/* May wrap: years, days, the cut and its change are wider than the box (445). */}
                 <td class="num" style={{ whiteSpace: 'normal' }}>
                   <span {...tip(uptimeDays(v.career.best_run_days))}>
@@ -693,11 +692,9 @@ function Summary({ s }: { s: Store }) {
                 .map((a) => (
                   <tr key={a.axis}>
                     <td>
-                      <Chip id={a.axis} title={capitalize(a.axis)} /> {capitalize(a.axis)} carried
+                      <Chip id={a.axis} title={capitalize(a.axis)} /> <PanelLine id="retirement.carried" vars={{ axis: capitalize(a.axis) }} />
                     </td>
-                    <td class="num">
-                      score {signed(a.score)} (rank {signed(a.rank)})
-                    </td>
+                    <td class="num"><PanelLine id="retirement.axis_carried" vars={{ score: signed(a.score), rank: signed(a.rank) }} /></td>
                   </tr>
                 ))}
             </tbody>

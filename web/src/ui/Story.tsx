@@ -130,13 +130,13 @@ function Card({
             ))}
           {texts.length > 1 && (
             <span class="card-pager" data-testid="story-card-pager">
-              <button type="button" class="link" disabled={at === 0} onClick={step(-1)} aria-label="Previous panel">
+              <button type="button" class="link" disabled={at === 0} onClick={step(-1)} aria-label={panelText('story.previous')}>
                 ‹
               </button>
               <span class="muted">
                 {at + 1} / {texts.length}
               </span>
-              <button type="button" class="link" disabled={at === texts.length - 1} onClick={step(1)} aria-label="Next panel">
+              <button type="button" class="link" disabled={at === texts.length - 1} onClick={step(1)} aria-label={panelText('story.next')}>
                 ›
               </button>
             </span>
@@ -358,7 +358,7 @@ export function HandsOffMarker({ s, short = false }: { s: Store; short?: boolean
   const why = panelText('achievements.hands_off_help');
   return (
     <span class="hands-off" data-testid="hands-off" {...tip(short ? `${full}. ${why}` : why)}>
-      {short ? `Hands off: ${count}` : full}
+      {short ? panelText('achievements.hands_off_count', { count }) : full}
     </span>
   );
 }
@@ -368,7 +368,7 @@ export function Achievements({ s }: { s: Store }) {
   const shown = g.rows.filter((r) => r.visible);
   const hidden = g.rows.length - shown.length;
   const all = g.rows.flatMap((r) => r.entries);
-  const missing = g.missing_allowed === 1 ? 'one entry' : `${g.missing_allowed} entries`;
+  const missing = g.missing_allowed === 1 ? panelText('achievements.missing_one') : panelText('achievements.missing', { count: g.missing_allowed });
   return (
     <div class="panel" data-panel="achievements">
       <PanelHeader
@@ -410,7 +410,7 @@ export function Achievements({ s }: { s: Store }) {
             {row.name} <span class="muted">· {row.stage}</span>{' '}
             <span class={row.paid ? 'ok' : 'muted'}>
               {row.earned}/{row.entries.length}
-              {row.paid ? ' · reward earned' : ` ${panelText('achievements.needed', { count: row.needed })}`}
+              {row.paid ? ` ${panelText('achievements.reward_earned')}` : ` ${panelText('achievements.needed', { count: row.needed })}`}
             </span>
           </h3>
           <div class={`row-reward${row.paid ? ' is-paid' : ''}`}>
@@ -428,7 +428,7 @@ export function Achievements({ s }: { s: Store }) {
                   {a.earned ? '★' : '☆'}
                 </span>
                 <div class="badge-name">{a.name}</div>
-                {a.fixed_program && <div class="badge-fixed">★ Fixed programs</div>}
+                {a.fixed_program && <div class="badge-fixed"><PanelLine id="achievements.fixed_programs" /></div>}
                 <div class="badge-desc">{a.description}</div>
                 <AchievementProgress a={a} />
               </div>
@@ -440,7 +440,7 @@ export function Achievements({ s }: { s: Store }) {
         <p class="muted" data-testid="achievements-hidden">
           {shown.length === 0
             ? panelText('achievements.hidden_act2', { count: hidden, rows_open: hidden === 1 ? panelText('achievements.hidden_one') : panelText('achievements.hidden_many') })
-            : panelText('achievements.hidden_more', { count: hidden, rows_open: hidden === 1 ? 'row opens' : 'rows open', needed: g.reveal_after })}
+            : panelText('achievements.hidden_more', { count: hidden, rows_open: hidden === 1 ? panelText('achievements.row_opens') : panelText('achievements.rows_open'), needed: g.reveal_after })}
         </p>
       )}
       <WaveAchievements s={s} />
@@ -456,9 +456,7 @@ function WaveAchievements({ s }: { s: Store }) {
   const known = g.waves_known || s.cheatsEnabled;
   return (
     <section class="badge-group achievement-row" data-testid="wave-achievements">
-      <h3>
-        Arrival waves{' '}
-        <span class="muted"><PanelLine id="achievements.waves" vars={{ earned: g.waves.filter((w) => w.earned).length, total: g.waves.length }} /></span>
+      <h3><PanelLine id="achievements.arrival_waves" vars={{ earned: <span class="muted"><PanelLine id="achievements.waves" vars={{ earned: g.waves.filter((w) => w.earned).length, total: g.waves.length }} /></span> }} />
       </h3>
       <div class="badges badges-row">
         {g.waves.map((w) => (

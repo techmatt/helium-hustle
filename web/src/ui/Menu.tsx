@@ -67,7 +67,7 @@ function About() {
       <p class="small" data-testid="about-build">
         <PanelLine id="menu.about_build" vars={{ stamp: __HH_BUILD__ }} />
       </p>
-      <h3>Keyboard shortcuts</h3>
+      <h3><PanelLine id="menu.shortcuts" /></h3>
       <table class="menu-keys">
         <tbody>
           {KEYS.map((k) => (

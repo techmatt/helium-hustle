@@ -104,6 +104,7 @@ pub const ROWS: &[(&str, &[&str])] = &[
     ("now.tab", &["n", "tab"]),
     ("now.cheapest", &["item"]),
     ("now.cheapest_none", &[]),
+    ("now.cheapest_below_none", &["n"]),
     ("now.not_saved", &[]),
     ("now.list", &["entries", "list"]),
     ("now.list_more", &["entries", "list", "more"]),
@@ -333,7 +334,10 @@ impl Line<'_> {
                         let said = value("Insight sent to ATLAS", whole(atlas::share(self.g)).percent());
                         self.push(span(&w[2..]), "thing", None, false, vec![said]);
                     }
-                    Verb::Research => self.research(target, &w[1..]),
+                    Verb::Research => {
+                        let Op::Act { amount, .. } = &now else { return };
+                        self.research(target, programs::below(*amount), &w[1..]);
+                    }
                     Verb::LoadProgram => self.load_program(target, *tab, from, to),
                     Verb::LoadInline => self.load_inline(*tab, from, to),
                     Verb::AssignProcessors => {
@@ -547,14 +551,19 @@ impl Line<'_> {
         Some(say("now.demand", [("demand", shown)]))
     }
 
-    fn research(&mut self, target: Option<&str>, words: &[Word]) {
+    /// `below`: a `research cheapest below N` line's N now.
+    fn research(&mut self, target: Option<&str>, below: Option<u32>, words: &[Word]) {
         let Some(id) = target else { return };
         if id != programs::CHEAPEST {
             return self.push(span(words), "thing", card("research", id), true, Vec::new());
         }
-        let (card, said) = match research::cheapest(self.r, self.g) {
-            Some(x) => (card("research", &x.id), say("now.cheapest", [("item", text(&x.name))])),
-            None => (None, say("now.cheapest_none", [])),
+        let (card, said) = match (research::cheapest(self.r, self.g, below), below) {
+            (Some(x), _) => (card("research", &x.id), say("now.cheapest", [("item", text(&x.name))])),
+            // 523: dearer ones may be left.
+            (None, Some(n)) if research::cheapest(self.r, self.g, None).is_some() => {
+                (None, say("now.cheapest_below_none", [("n", whole(n))]))
+            }
+            (None, _) => (None, say("now.cheapest_none", [])),
         };
         self.push(span(words), "thing", card, false, vec![said]);
     }

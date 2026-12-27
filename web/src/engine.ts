@@ -347,8 +347,9 @@ export interface VerbView {
    * (376) `unavailable`: known this career (unlocked earlier, or 495: named by a panel), not available now
    * (grayed, still choosable).
    * (466) `up_to`: a project that can be built again, whose `fund` line takes `up to N`.
-   * (470) `costs`: a project's cost resources; its `fund` line may name one. */
-  targets: { value: string; label: string; unavailable?: boolean; up_to?: boolean; costs?: string[] }[] | null;
+   * (470) `costs`: a project's cost resources; its `fund` line may name one.
+   * (523) `below`: `research cheapest`, whose line takes `below N` (its `amount`). */
+  targets: { value: string; label: string; unavailable?: boolean; up_to?: boolean; costs?: string[]; below?: boolean }[] | null;
   /** It takes a program tab. */
   tab: boolean;
   /** `percent`: send science's funnel step (293); `speed`: one of `speeds` (359). */

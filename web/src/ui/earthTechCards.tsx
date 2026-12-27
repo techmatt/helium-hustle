@@ -65,7 +65,7 @@ export function PartCard({ v, id }: { v: View; id: string }) {
         return (
           <TextCard title={`Pick: ${part.name}`}>
             <p>
-              {t.name} Tech level {u.row}, {u.name}
+              <PanelLine id="earth_tech.next_upgrade" vars={{ track: t.name, level: u.row, name: u.name }} />
               {part.description ? `: ${part.description}` : '.'}
             </p>
             <p class="muted">{u.reached ? (u.held ? panelText('earth_tech.pick_done') : panelText('earth_tech.pick_waits')) : panelText('earth_tech.pick_not_reached')}</p>

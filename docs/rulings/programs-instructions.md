@@ -8,7 +8,8 @@ The panel's hovers and the right column: [programs-panels.md](programs-panels.md
 - **"Show all forms" (Matt, Dec 26; 509).** The list shows one entry per instruction, in its
   simplest useful form. A checkbox by the filter, **"Show all forms"**, off by default and
   remembered, adds the longer forms, each indented under its instruction, nothing else moving:
-  the `fund` lines with an amount, on one resource and `up to rank K`; `research cheapest`; the
+  the `fund` lines with an amount, on one resource and `up to rank K`; `research cheapest`, and
+  `research cheapest below N` (Matt, Dec 27; 523); the
   several-tab `assign processors`; `load {…}` and `load {}`; the two list lines under `<variable> =
   <value>`; `else if` under `if`. Short options that fit on the line stay (`[up to N]` on `build`,
   `buy land`, `set pads`; `[good]` on the pad lines). `<tab | this>` is `<tab>`, the hover explaining

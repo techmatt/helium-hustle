@@ -114,7 +114,7 @@ function SwarmCard({ v }: { v: View }) {
             <div><PanelLine id="adversaries.scout_escape" vars={{ years: sw.escape_years }} /></div>
           </dd>
           <dt>Counters</dt>
-          <dd><PanelLine id="adversaries.scout_hunt" vars={{ space: <button type="button" class="link" data-testid="adversary-swarm-space" {...tip('Open Space')} onClick={openSpace}>
+          <dd><PanelLine id="adversaries.scout_hunt" vars={{ space: <button type="button" class="link" data-testid="adversary-swarm-space" {...tip(panelText('adversaries.open_space'))} onClick={openSpace}>
               Space
             </button> }} /></dd>
         </dl>
@@ -137,7 +137,7 @@ function AtlasCard({ v }: { v: View }) {
  * next (null: a dash), worded by `when` on hover. */
 function CountdownRow({ id, label, countdown, when, open }: { id: string; label: string; countdown: number | null; when: string; open: (id: string) => void }) {
   return (
-    <button type="button" class={`adv-row adv-tone-${id}`} data-adversary={id} {...tip('Open Adversaries')} onClick={() => open('adversaries')}>
+    <button type="button" class={`adv-row adv-tone-${id}`} data-adversary={id} {...tip(panelText('adversaries.open'))} onClick={() => open('adversaries')}>
       <span class="adv-row-icon">{PORTRAITS[id] ? <img src={PORTRAITS[id]} alt="" width={18} height={18} /> : <NavIcon id="adversaries" />}</span>
       <span class="adv-row-name">{label}</span>
       <span class="adv-row-count num" {...tip(when)}>
@@ -156,7 +156,7 @@ export function AdversaryTracker({ v, open }: { v: View; open: (id: string) => v
   return (
     <Section title="Adversaries" testid="adversary-tracker">
       {scouts > 0 && (
-        <button type="button" class="adv-row adv-tone-swarm" data-adversary="swarm" {...tip('Open Space')} onClick={() => open('space')}>
+        <button type="button" class="adv-row adv-tone-swarm" data-adversary="swarm" {...tip(panelText('adversaries.open_space'))} onClick={() => open('space')}>
           <span class="adv-row-icon">
             <NavIcon id="space" />
           </span>

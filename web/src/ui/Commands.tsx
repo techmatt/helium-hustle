@@ -107,7 +107,7 @@ function BuildCard({ v, program }: { v: View; program: number }) {
       <div class="card-head">
         <h3>
           Build{' '}
-          <select aria-label="Build target" data-testid="target-build" value={building} onChange={(ev) => setPicked(ev.currentTarget.value)}>
+          <select aria-label={panelText('commands.build_target')} data-testid="target-build" value={building} onChange={(ev) => setPicked(ev.currentTarget.value)}>
             {options.map((b) => (
               <option key={b.id} value={b.id} {...grayed(!b.unlocked)}>
                 {b.name}
@@ -224,7 +224,7 @@ export function CommandFlows({ v, c, count = 1 }: { v: View; c: CommandView; cou
     );
   return (
     <div class="effects">
-      <div class="effects-head">Each run</div>
+      <div class="effects-head"><PanelLine id="commands.each_run" /></div>
       <FlowBlock v={v} c={c} n={1} />
       <div class="effects-head"><PanelLine id="commands.days_on_one" vars={{ days: count }} /></div>
       <FlowBlock v={v} c={c} n={count} />

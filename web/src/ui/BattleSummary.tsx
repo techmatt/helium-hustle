@@ -78,7 +78,7 @@ function buildText(s: BattleSummary): string {
       // 329: a sliver of a level read "up to ×12195.1 as fast"; past ×100, "over ×100".
       const times = Number(l.most) / Number(l.now);
       return Number(l.now) > 0
-        ? panelText('battle.help_alert', { alert: alertPercent(l.now), times: times > 100 ? `over ${mult(100)}` : `up to ${mult(Math.round(times * 10) / 10)}` })
+        ? panelText('battle.help_alert', { alert: alertPercent(l.now), times: times > 100 ? panelText('battle.over', { times: mult(100) }) : panelText('battle.up_to', { times: mult(Math.round(times * 10) / 10) }) })
         : panelText('battle.help_alert_none');
     }
     case 'shipyard_output':
@@ -127,9 +127,9 @@ export function BattleSummaryPanel({ s, behind }: { s: BattleSummary; behind: Sw
           <Types by={e.by_type} />
           <Line label={panelText('battle.fleet_ships', { count: e.ships, ships: e.ships === 1 ? 'ship' : 'ships' })} value={est(e.base)} />
           {Number(e.hull_share) < 1 && <Line label={panelText('battle.hull_carried')} value={hullPct(e.hull_share)} />}
-          <Line label="Combat strength" value={mult(e.combat_strength)} />
+          <Line label={panelText('battle.combat_strength')} value={mult(e.combat_strength)} />
           {Number(e.config_strength) !== 1 && <Line label="Base" value={mult(e.config_strength)} sub />}
-          <Line label="Ship tech" value={mult(e.ship_tech)} sub />
+          <Line label={panelText('battle.ship_tech')} value={mult(e.ship_tech)} sub />
           {behind && <Parts parts={behind.ship_tech_parts} fmt={mult} />}
           {behind && (
             <>
@@ -145,23 +145,21 @@ export function BattleSummaryPanel({ s, behind }: { s: BattleSummary; behind: Sw
           )}
         </div>
         <div class="bsum-side bsum-swarm" data-testid="battle-summary-swarm">
-          <div class="bsum-title">The swarm</div>
+          <div class="bsum-title"><PanelLine id="arrival.the_swarm" /></div>
           <div class="bsum-big">{est(w.strength)}</div>
           <Types by={w.by_type} />
-          <Line label={`Wave ${s.wave}'s ${w.units - w.extra_units} ${w.units - w.extra_units === 1 ? 'unit' : 'units'}`} value={est(w.base)} />
+          <Line label={panelText('battle.wave_units', { wave: s.wave, count: w.units - w.extra_units, units: w.units - w.extra_units === 1 ? 'unit' : 'units' })} value={est(w.base)} />
           {Number(w.threat) !== 1 && <Line label={panelText('battle.wave_strength')} value={mult(w.threat)} sub />}
           {Number(w.scale) !== 1 && <Line label={panelText('battle.swarm_strength')} value={mult(w.scale)} sub />}
-          {w.extra_units > 0 && <Line label={`Intel's ${w.extra_units} extra ${w.extra_units === 1 ? 'unit' : 'units'}`} value={`+${est(w.extra)}`} />}
-          <Line label={w.intel_rank == null ? 'Intel strength' : `Intel rank ${w.intel_rank}`} value={mult(w.swarm_strength)} />
+          {w.extra_units > 0 && <Line label={panelText('battle.intel_extra', { count: w.extra_units, units: w.extra_units === 1 ? 'unit' : 'units' })} value={`+${est(w.extra)}`} />}
+          <Line label={w.intel_rank == null ? panelText('battle.intel_strength') : panelText('battle.intel_rank', { rank: w.intel_rank })} value={mult(w.swarm_strength)} />
         </div>
       </div>
-      <div class="bsum-ratio">
-        Strength {est(e.strength)} vs {est(w.strength)}:{' '}
-        <span data-testid="battle-summary-odds">{oddsText(s)}</span>
+      <div class="bsum-ratio"><PanelLine id="battle.ratio" vars={{ ours: est(e.strength), theirs: est(w.strength), ratio: <span data-testid="battle-summary-odds">{oddsText(s)}</span> }} />
       </div>
       {lost && s.cause && (
         <div class="bsum-cause" data-testid="battle-summary-cause">
-          <span class="bsum-cause-head">Likely cause</span> {causeText(s)}
+          <span class="bsum-cause-head"><PanelLine id="battle.likely_cause" /></span> {causeText(s)}
           {s.build && (
             <div class="bsum-build" data-testid="battle-summary-build">
               {buildText(s)}

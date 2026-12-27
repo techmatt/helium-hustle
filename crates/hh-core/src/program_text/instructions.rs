@@ -78,6 +78,9 @@ const LOOKUP: &str = "<variable> = <list>[<number>]";
 /// The number a shape's count or amount slot starts at (334: Matt, "N = 2").
 const DEFAULT_N: u32 = 2;
 
+/// (523) The science `research cheapest below N` starts at, its card's example.
+const DEFAULT_BELOW: u32 = 500;
+
 /// The instruction panel's groups (334): one entry per instruction, (509) its longer forms under it, so the list's
 /// length doesn't grow with content. Only what the game has revealed (the editor's lists:
 /// visible commands, buildings and research, open projects, the library, the readings on
@@ -359,7 +362,14 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
         .collect();
     let on_offer = targets(Verb::Research).iter().any(|(id, _)| id == cheapest);
     let any = on_offer.then(|| plain(act(Verb::Research, Some(cheapest), None, None), help("research_cheapest")));
-    let mut rp = with_forms(shape("research <research>", Some("research"), research), vec![any.flatten()]);
+    // 523: beside it, only what costs less.
+    let below = on_offer.then(|| {
+        let n = Some(Amount::N(DEFAULT_BELOW));
+        plain(act(Verb::Research, Some(cheapest), None, n), help("research_cheapest_below"))
+            .map(|i| Instruction { label: "research cheapest below N".into(), ..i })
+    });
+    let forms = vec![any.flatten(), below.flatten()];
+    let mut rp = with_forms(shape("research <research>", Some("research"), research), forms);
     if v.verbs.iter().any(|x| x.verb == Verb::Fund) {
         // 509: a plain line funds at `max` (405); the longer form writes it.
         let projects = |amount: Option<Amount>| {

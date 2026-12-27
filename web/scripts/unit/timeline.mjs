@@ -66,9 +66,10 @@ import { tally } from './setup.mjs';
   });
   const d = timelineFromView(view(1, t1));
   assert.equal(timelineFromView({ saga: { timeline: null, year: null } }), null, 'hidden before the reveal');
-  assert.equal(headerParts(d, false).join(' · '), '2127 · 73 years to arrival (extrapolated) · 2 retirements · retire now: back online 2132');
-  assert.equal(headerParts(d, true).join(' · '), '2127 → 2132 · 68 years to arrival (extrapolated) · 3 retirements · back online 2132');
+  assert.equal(headerParts(d, false).join(' · '), '2127 · 73 years until the swarm arrives · 2 retirements · retire now: back online 2132');
+  assert.equal(headerParts(d, true).join(' · '), '2127 → 2132 · 68 years until the swarm arrives · 3 retirements · back online 2132');
   assert.equal(headerParts({ ...d, backOnline: null }, false)[3], 'no retirement now');
+  assert.equal(headerParts({ ...d, now: 2199.5, retirements: 1, backOnline: null }, false).slice(1, 3).join(' · '), '1 year until the swarm arrives · 1 retirement');
   // The axis ends at the arrival; past it, playing through the waves, the header says so.
   assert.equal(d.end, 2200);
   assert.equal(headerParts({ ...d, now: 2201.3, backOnline: null }, false).slice(0, 2).join(' · '), '2201 · the swarm arrived in 2200');
@@ -109,11 +110,10 @@ import { tally } from './setup.mjs';
   assert.equal(waveBonusText(rec('1', 3, 1, '1.1')), '×1.1 (1 wave)');
   assert.equal(recordSource(rec('1', 3, 0, '1')), 'Timeline 3, ×1 (no waves)');
   assert.equal(recordSource(rec('0', 0, 0, '1')), 'none yet');
-  // A later timeline: no band, the arrival observed, the past one faded with its outcome
+  // A later timeline: no band, the past one faded with its outcome
   // and the best for Compare.
   const later = timelineFromView(view(2, { runs: [run(1, { day: 0 }, null)], samples: [], pins: [] }, [pastEnd]));
   assert.equal(later.current.act1, null);
-  assert.equal(later.arrivalBasis, 'observed');
   assert.equal(later.past[0].outcome, 'fell to wave 1, 2200');
   assert.equal(later.best.number, 1);
   assert.equal(later.past[0].segments[0].ended, 'Earth fell');

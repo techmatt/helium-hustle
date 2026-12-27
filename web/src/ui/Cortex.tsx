@@ -44,10 +44,10 @@ function retirementChanges(cx: CortexView): string {
   const parts: string[] = [];
   if (cx.talents_added > 0) parts.push(`+${cx.talents_added} ${plural(cx.talents_added, 'talent')}`);
   if (cx.talents_removed > 0) parts.push(`−${cx.talents_removed} ${plural(cx.talents_removed, 'talent')}`);
-  if (cx.switches > 0) parts.push(`${cx.switches} ${plural(cx.switches, 'part')} switched`);
+  if (cx.switches > 0) parts.push(panelText('cortex.switched', { count: cx.switches, parts: plural(cx.switches, 'part') }));
   const back = cx.points_back;
   if (back > 0) parts.push(panelText('cortex.points_back', { count: back, points: plural(back, 'point') }));
-  if (back < 0) parts.push(`${-back} more ${plural(-back, 'point')} spent`);
+  if (back < 0) parts.push(panelText('cortex.points_more', { count: -back, points: plural(-back, 'point') }));
   return parts.join(', ') || panelText('cortex.as_queued');
 }
 
@@ -64,7 +64,7 @@ export const cortexTakeover: Takeover = {
     if (!cx) return null;
     return (
       <span data-testid="cortex-chip">
-        <b>{cx.free}</b> free talent {cx.free === 1 ? 'point' : 'points'}
+        <PanelLine id="cortex.free_talent_points" vars={{ free: <b>{cx.free}</b>, points: cx.free === 1 ? 'point' : 'points' }} />
       </span>
     );
   },
@@ -152,14 +152,12 @@ function Cortex({ s }: { s: Store }) {
       if (act({ type: 'cortex_add', node: n.id, part }))
         say(
           drafting()
-            ? `Drafted ${n.parts[part].name}: ${
-                pendingAfter(n.id) === 'switching'
+            ? panelText('cortex.did_draft_part', { name: n.parts[part].name, part: pendingAfter(n.id) === 'switching'
                   ? panelText('cortex.did_switch_later')
                   : pendingAfter(n.id) === 'adding'
                     ? panelText('cortex.did_draft')
-                    : 'nothing changes'
-              }`
-            : pendingAfter(n.id) === 'switching' ? panelText('cortex.did_switching', { from, name: n.parts[part].name }) : `Switched to ${n.parts[part].name}`,
+                    : panelText('cortex.nothing_changes') })
+            : pendingAfter(n.id) === 'switching' ? panelText('cortex.did_switching', { from, name: n.parts[part].name }) : panelText('cortex.did_switched', { name: n.parts[part].name }),
           drafting() && pendingAfter(n.id) !== 'switching',
         );
       return;
@@ -189,8 +187,8 @@ function Cortex({ s }: { s: Store }) {
       const now = store.view.cortex?.nodes.find((x) => x.id === n.id)?.on_resume;
       return say(now ? panelText('cortex.did_drafted_now', { name: nm }) : panelText('cortex.did_drafted', { name: nm, when: waits ? panelText('cortex.when_retirement') : panelText('cortex.when_point') }), true);
     }
-    if (after === 'adding') return say(panelText('cortex.did_queued', { name: nm, when: waits ? 'starts at' : panelText('cortex.waits_point') }));
-    say(n.kind === 'end' && r >= n.ranks ? `+1 Axiom from ${sectorOf(n.sector).name}` : n.parts ? `Took ${nm}` : `Bought ${nm}${n.ranks > 1 ? ` (${r}/${n.ranks})` : ''}`);
+    if (after === 'adding') return say(panelText('cortex.did_queued', { name: nm, when: waits ? panelText('cortex.starts_at') : panelText('cortex.waits_point') }));
+    say(n.kind === 'end' && r >= n.ranks ? panelText('cortex.did_axiom', { name: sectorOf(n.sector).name }) : n.parts ? panelText('cortex.did_took', { name: nm }) : panelText('cortex.did_bought', { name: nm, ranks: n.ranks > 1 ? ` (${r}/${n.ranks})` : '' }));
   };
   const remove = (n: Node) => {
     if (!owned(n)) return;
@@ -220,7 +218,7 @@ function Cortex({ s }: { s: Store }) {
     if (!act({ type: 'cortex_learn', theorem: t.id })) return;
     const now = store.view.cortex?.theorems.find((x) => x.id === t.id)?.active;
     if (drafting()) return say(panelText('cortex.did_draft_theorem', { name: t.name }), true);
-    say(now ? `Learned ${t.name}` : store.view.cortex?.waits ? panelText('cortex.did_learning', { name: t.name }) : panelText('cortex.did_queue_theorem', { name: t.name }));
+    say(now ? panelText('cortex.did_learned', { name: t.name }) : store.view.cortex?.waits ? panelText('cortex.did_learning', { name: t.name }) : panelText('cortex.did_queue_theorem', { name: t.name }));
   };
   // 432: a planned Theorem is taken out by a right-click, so it can be placed again later in
   // the order. 461: so is one learned but not working yet (learned while paused), as a talent
@@ -348,7 +346,7 @@ function Cortex({ s }: { s: Store }) {
               .join('\n') || undefined,
           )}
         >
-          Talent points <b id="cortex-tp">{real.free}</b> <span class="cx-dim">free of {cx.points}</span>
+          <PanelLine id="cortex.talent_points" vars={{ free: <b id="cortex-tp">{real.free}</b> }} /> <span class="cx-dim"><PanelLine id="cortex.free_of" vars={{ points: cx.points }} /></span>
         </span>
         {/* Nothing left to take: no "Plan: 0 to take" chip (292). */}
         {cx.auto && cx.auto.waiting > 0 && (
@@ -357,7 +355,7 @@ function Cortex({ s }: { s: Store }) {
             data-testid="cortex-plan"
             {...tip(panelText('cortex.plan_loaded'))}
           >
-            Plan: <b>{cx.auto.waiting}</b> <span class="cx-dim">to take</span>
+            Plan: <b>{cx.auto.waiting}</b> <span class="cx-dim"><PanelLine id="cortex.to_take" /></span>
             {cx.auto.next ? (
               <>
                 <span class="cx-dim">, next</span> {cx.auto.next}
@@ -384,7 +382,7 @@ function Cortex({ s }: { s: Store }) {
               panelText('cortex.removals', { when: cx.waits ? panelText('cortex.additions_respec') : panelText('cortex.additions') }),
             )}
           >
-            <span class="cx-dim">Active now:</span> <b>{cx.active_talents}</b> {plural(cx.active_talents, 'talent')}{' '}
+            <span class="cx-dim"><PanelLine id="cortex.active_now" /></span> <b>{cx.active_talents}</b> {plural(cx.active_talents, 'talent')}{' '}
             <span class="cx-dim"><PanelLine id="cortex.at_next_retirement" /></span> {retirementChanges(cx)}
           </span>
         )}
@@ -400,7 +398,7 @@ function Cortex({ s }: { s: Store }) {
             class="cx-planner"
             {...tip(panelText('cortex.planner'))}
           >
-            <input type="checkbox" id="cortex-planner" data-testid="cortex-planner" checked={!!plan} onChange={(e) => setPlanning((e.target as HTMLInputElement).checked)} /> Planner mode
+            <input type="checkbox" id="cortex-planner" data-testid="cortex-planner" checked={!!plan} onChange={(e) => setPlanning((e.target as HTMLInputElement).checked)} /> <PanelLine id="cortex.planner_mode" />
           </label>
           <button
             type="button"
@@ -409,7 +407,7 @@ function Cortex({ s }: { s: Store }) {
             {...tip(plan ? panelText('cortex.planner_clear') : undefined)}
             onClick={respec}
           >
-            {plan ? 'Clear plan' : 'Respec'}
+            {plan ? panelText('cortex.clear_plan') : 'Respec'}
           </button>
         </span>
       </div>
@@ -556,7 +554,7 @@ function Cortex({ s }: { s: Store }) {
                 {plan ? '∞' : tpFree}
               </text>
               <text class={`cx-core-sub${plan ? ' cx-core-sub-plan' : ''}`} y="30" id="cortex-core-sub">
-                {plan ? `${plan.points} ${plan.points === 1 ? 'POINT' : 'POINTS'} USED` : tpFree === 1 ? 'FREE POINT' : 'FREE POINTS'}
+                {plan ? `${plan.points} ${plan.points === 1 ? 'POINT' : 'POINTS'} USED` : tpFree === 1 ? panelText('cortex.free_point') : panelText('cortex.free_points')}
               </text>
               {/* 434: "◆◆◆◆◆ N": a diamond a branch in its color, glowing while that branch
                   has an Axiom free, then the count free (mono, each character 7.2 px). Drawn:
@@ -622,7 +620,7 @@ function Cortex({ s }: { s: Store }) {
               free Axiom as "◆ Logic ×2" in its color, with its 404 hover. */}
           {freeSectors.length > 0 && (
             <div class="cx-axioms" data-testid="cortex-axioms">
-              <h3 class="cx-axioms-title">Available Axioms</h3>
+              <h3 class="cx-axioms-title"><PanelLine id="cortex.available_axioms" /></h3>
               <div class="cx-axioms-list">
                 {freeSectors.map((x) => (
                   <span key={x.id} class="cx-ax" data-axiom-branch={x.id} style={{ color: color(x.id) }} {...axiomHelp(x.id)}>

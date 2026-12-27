@@ -39,10 +39,16 @@ const TERMS: Record<string, { name: string; tile: string }> = {
   demand: { name: 'Demand', tile: 'launch_pads' },
   strength_atlas: { name: 'Strength', tile: 'adversaries' },
   focus: { name: 'Focus', tile: 'earth_lab' },
-  alert: { name: 'Alert level', tile: 'space' },
-  shipyard: { name: 'Shipyard output', tile: 'space' },
+  alert: { get name() {
+    return panelText('term_name.alert');
+  }, tile: 'space' },
+  shipyard: { get name() {
+    return panelText('term_name.shipyard');
+  }, tile: 'space' },
   intel: { name: 'Intel', tile: 'space' },
-  fleet: { name: 'Fleet strength', tile: 'space' },
+  fleet: { get name() {
+    return panelText('term_name.fleet');
+  }, tile: 'space' },
   variables: { name: 'Variables', tile: 'programs' },
 };
 
@@ -272,7 +278,7 @@ function AxiomCard({ v, id }: { v: View; id: string }) {
         {s.name} Axiom
       </div>
       <div class="hc-line">
-        {planner.on ? panelText('talents.plan_holds') : 'You hold'} {n.axioms} · {n.axioms_free} free
+        {planner.on ? panelText('talents.plan_holds') : panelText('talents.you_hold')} {n.axioms} · {n.axioms_free} free
       </div>
     </div>
   );

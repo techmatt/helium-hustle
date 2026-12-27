@@ -19,7 +19,7 @@ export function thisPass(kind: keyof typeof SAID, text: string): string {
   // A `pick` or `fund` line waiting for its row or project is no trouble, but not done either.
   const waits = /^: waiting \((.*)\)$/.exec(reason);
   if (waits) return panelText('line.waiting', { why: waits[1] });
-  return `${SAID[kind]} this pass${reason}`;
+  return panelText('gutter.said', { said: SAID[kind], reason });
 }
 
 /** What the pass did at a line with no result of its own: a block line's last check, or a
@@ -30,7 +30,7 @@ export function passedText(e: Entry, passed: LineOutcome | null | undefined): st
   if (e.op === 'until_done') {
     // `false`: left by a `break`, or by a `while` around it turning false.
     const said = { done: 'Done', true: panelText('line.again'), false: 'Left' } as Partial<Record<LineOutcome, string>>;
-    return `${said[passed] ?? 'Started'} this pass`;
+    return panelText('gutter.this_pass', { said: said[passed] ?? 'Started' });
   }
   // A `while` turned false may have gone round first: its lines ran.
   if (passed === 'false' && e.op === 'while') return panelText('line.loop_false');

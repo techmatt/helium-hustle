@@ -48,7 +48,7 @@ export function TalentsLibrary({ cx, nameMax, say, plan }: { cx: CortexView; nam
     if (!t) return;
     // 432: Load in planner mode pulls the setup into the plan to edit; no engine action.
     if (plan) return plan.load(t.name, store.view.talents[i]?.setup ?? {}, t.points);
-    if (t.blocked) return say(`Can’t load: ${t.blocked}`);
+    if (t.blocked) return say(panelText('talents.cannot_load', { why: t.blocked }));
     // 381: while paused a load is a draft edit (376), so nothing is taken until play resumes.
     if (act(t.load))
       say(
@@ -108,7 +108,7 @@ export function TalentsLibrary({ cx, nameMax, say, plan }: { cx: CortexView; nam
                   <button type="button" role="menuitem" class="cx-btn" data-testid={`talents-rename-${i}`} onClick={() => rows.setRenaming(i)}>
                     Rename
                   </button>
-                  <button type="button" role="menuitem" class="cx-btn" data-testid={`talents-delete-${i}`} onClick={() => act({ type: 'delete_talents', setup: i }) && say(`Deleted ${t.name}`)}>
+                  <button type="button" role="menuitem" class="cx-btn" data-testid={`talents-delete-${i}`} onClick={() => act({ type: 'delete_talents', setup: i }) && say(panelText('talents.deleted', { name: t.name }))}>
                     Delete
                   </button>
                 </>

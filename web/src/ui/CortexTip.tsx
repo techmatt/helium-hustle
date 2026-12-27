@@ -2,6 +2,7 @@
 // next retirement does to it, and what a click does or why it is refused.
 
 import { store } from '../store';
+import { PanelLine } from './common';
 import { EffectGroups, InHoverCard } from './effectLines';
 import { Diamond } from './icons';
 import { GLOW, axGlow, color, live, rank, sectorOf, type Node, type State } from './cortexTree';
@@ -37,7 +38,7 @@ function why(n: Node, st: State, tpFree: number, part: number | null): string | 
 export function Tip({ n, part, st, tpFree, refusal }: { n: Node; part: number | null; st: State; tpFree: number; refusal: string | null }) {
   const s = sectorOf(n.sector);
   const pp = n.parts && part !== null ? n.parts[part] : null;
-  const price = n.parts ? panelText('cortex_tip.cost_split') : n.ranks > 1 ? panelText('cortex_tip.cost_ranks', { ranks: n.ranks }) : '1 talent point';
+  const price = n.parts ? panelText('cortex_tip.cost_split') : n.ranks > 1 ? panelText('cortex_tip.cost_ranks', { ranks: n.ranks }) : panelText('cortex_tip.cost_one');
   // An end node's Axiom is a rule fact, kept when the kind line went (373).
   // "Grants a ◆ Vigilance Axiom", the symbol and name in the branch's color (Matt, Dec 18; 404).
   const cost =
@@ -80,7 +81,7 @@ export function Tip({ n, part, st, tpFree, refusal }: { n: Node; part: number | 
     : pend === 'removing'
       ? panelText('cortex_tip.removing')
       : pend === 'adding'
-        ? panelText('cortex_tip.adding', { when: waits ? 'starts at' : panelText('cortex.waits_point') })
+        ? panelText('cortex_tip.adding', { when: waits ? panelText('cortex.starts_at') : panelText('cortex.waits_point') })
         : pend === 'switching'
           ? panelText('cortex_tip.switching', { until: n.parts && activePick !== undefined ? panelText('cortex_tip.works_until', { name: n.parts[activePick].name }) : '' })
           : null;
@@ -107,7 +108,7 @@ export function Tip({ n, part, st, tpFree, refusal }: { n: Node; part: number | 
           {Array.from({ length: n.ranks }, (_, k) => (
             <span key={k} class={k < rank(n.id) ? 'cx-on' : ''} />
           ))}{' '}
-          Rank {rank(n.id)} of {n.ranks}
+          <PanelLine id="cortex_tip.rank" vars={{ rank: rank(n.id), ranks: n.ranks }} />
         </div>
       )}
       {/* What one rank does, as effect lines (289): the engine's, the cards' style. */}

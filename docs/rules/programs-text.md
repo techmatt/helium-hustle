@@ -109,7 +109,7 @@ optional), `<axis> rank` (`humanist rank`), `<track> tech level` (431: `industry
 land rush`, `grid disruption`, `lunar fracking`), `wave target <good>`,
 `run number` (or `run`), `timeline` (or `timeline number`), `<project> completed` (472: a repeatable one). A count with `%` is
 red. `<reading> % N` before the comparison is the remainder (`if run day % 7 = 0`); red on
-another reading or with no number. `research cheapest` reads as the cheapest-on-sale target.
+another reading or with no number. `research cheapest` reads as the cheapest-on-sale target; `below N` (523) is its one tail, any other red.
 **Plain words** (472): `<research> [not] researched` and `<project> [not] complete` are a whole clause, on
 either side of `and` / `or`; with a comparison they are red, as is `not` before the name, each error
 saying what to write.

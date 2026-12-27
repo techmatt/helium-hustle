@@ -25,6 +25,29 @@ fn game(r: &Rules) -> GameState {
     g
 }
 
+/// (290, 523) `research cheapest` says what it would buy now; `below N` too, or that nothing on
+/// sale costs less.
+#[test]
+fn research_cheapest_says_what_it_would_buy() {
+    let r = rules();
+    let mut g = game(&r);
+    let cheapest = crate::modules::research::cheapest(&r, &g, None).expect("something on sale");
+    let price = crate::modules::research::price(&r, &g, cheapest).floor_int();
+    let want = (format!("research:{}", cheapest.id), format!("Cheapest now: {}", cheapest.name));
+    assert_eq!(on(&r, &g, "research cheapest", "cheapest"), Some(want.clone()));
+    let line = format!("research cheapest below {}", price + 1);
+    for word in ["cheapest", "below"] {
+        assert_eq!(on(&r, &g, &line, word), Some(want.clone()), "{word}");
+    }
+    let line = format!("research cheapest below {price}");
+    assert_eq!(said(&r, &g, &line, "below"), format!("No research below {price} Science is on sale now."));
+    // A variable says its own value; the words before it, by that value.
+    assert_eq!(on(&r, &g, "research cheapest below RESERVE", "RESERVE").unwrap().1, "RESERVE: 7 now");
+    assert_eq!(said(&r, &g, "research cheapest below RESERVE", "below"), "No research below 7 Science is on sale now.");
+    g.run.research.extend(content().research.iter().map(|x| x.id.clone()));
+    assert_eq!(said(&r, &g, "research cheapest below 500", "below"), "No research is on sale now.");
+}
+
 /// A hover's sentences as text, numbers bare.
 fn words(h: &Hover) -> String {
     let fill = |v: &Fill| match v {

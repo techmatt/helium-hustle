@@ -27,7 +27,7 @@ function CargoPick({ v, good, pick }: { v: View; good: string | null; pick: (goo
           pick(g === '' ? null : g);
         }}
       >
-        <option value="">No cargo</option>
+        <option value=""><PanelLine id="launch_pads.no_cargo_pick" /></option>
         {(good !== null && !v.pad_goods.includes(good) ? [...v.pad_goods, good] : v.pad_goods).map((g) => (
           <option key={g} value={g}>
             {name(v, g)}
@@ -68,7 +68,7 @@ export function LaunchPads({ s }: { s: Store }) {
             const state = padState(p);
             const ready = state === 'ready';
             const full = Number(p.cargo) >= Number(p.capacity);
-            const label = { idle: p.unpaid ? panelText('launch_pads.idle') : 'Inactive', paused: 'Paused', nocargo: panelText('launch_pads.no_cargo'), ready: 'Ready', blocked: !p.fueled ? (Number(propellant) > 0 ? panelText('launch_pads.no_fuel_or_energy') : panelText('launch_pads.no_fuel')) : panelText('launch_pads.needs_energy', { energy: num(p.energy) }), returning: `Returning (${p.cooldown} day${p.cooldown === 1 ? '' : 's'})`, loading: 'Loading' }[state];
+            const label = { idle: p.unpaid ? panelText('launch_pads.idle') : 'Inactive', paused: 'Paused', nocargo: panelText('launch_pads.no_cargo'), ready: 'Ready', blocked: !p.fueled ? (Number(propellant) > 0 ? panelText('launch_pads.no_fuel_or_energy') : panelText('launch_pads.no_fuel')) : panelText('launch_pads.needs_energy', { energy: num(p.energy) }), returning: panelText('launch_pads.returning', { days: p.cooldown, s: p.cooldown === 1 ? '' : 's' }), loading: 'Loading' }[state];
             return (
             <div
               class={`card pad pad-${state}${p.active ? '' : ' idle'}${ready ? ' ready' : ''}`}
@@ -159,7 +159,7 @@ export function LaunchPads({ s }: { s: Store }) {
                   {...tip(p.paused ? undefined : panelText('launch_pads.paused'))}
                   onClick={() => act({ type: 'set_pad_paused', pad: i, paused: !p.paused })}
                 >
-                  {p.paused ? 'Resume loading' : 'Pause loading'}
+                  {p.paused ? panelText('launch_pads.resume') : panelText('launch_pads.pause')}
                 </button>
               </div>
             </div>
@@ -174,7 +174,7 @@ export function LaunchPads({ s }: { s: Store }) {
           <thead>
             <tr>
               <th>Good</th>
-              <th>Base price</th>
+              <th><PanelLine id="launch_pads.base_price" /></th>
               <th>
                 <Term id="demand" />
               </th>
@@ -238,7 +238,7 @@ export function LaunchPads({ s }: { s: Store }) {
           </p>
         )}
       </Section>
-      <Section title="Loading priority">
+      <Section title={panelText('launch_pads.priority')}>
         {/* One row, first to last; it wraps when narrow. */}
         <ol class="priority">
           {goods.map((g, i) => (
@@ -276,7 +276,7 @@ function MassDriver({ v }: { v: View }) {
   // Full: the engine's `ready` (398), never the page's own comparison.
   const full = d.ready;
   const waits = d.storage_short ? panelText('launch_pads.needs_storage_driver', { energy: num(d.energy) }) : panelText('launch_pads.needs_energy_driver');
-  const label = d.idle ? panelText('launch_pads.driver_idle') : d.good === null ? panelText('launch_pads.no_cargo') : full ? (d.powered ? 'Launches today' : waits) : 'Loading';
+  const label = d.idle ? panelText('launch_pads.driver_idle') : d.good === null ? panelText('launch_pads.no_cargo') : full ? (d.powered ? panelText('launch_pads.launches_today') : waits) : 'Loading';
   return (
     <Section title={panelText('launch_pads.driver', { segments: d.segments, s: d.segments === 1 ? '' : 's' })}>
       <div class="cards">

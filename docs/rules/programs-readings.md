@@ -111,4 +111,7 @@ it): the `research` verb's target `cheapest` buys the cheapest research on sale 
 (`research::cheapest`): with the Research panel open, an item shown, not bought this run, its
 prerequisite held, the least science price first,
 content order breaking ties. It fails as `research <item>` does when the science is short,
-and is done when nothing is on sale.
+and is done when nothing is on sale. **`research cheapest below N`** (523, opened with it) buys that same item
+only when its price now, discounts included, is less than N (a whole number from 1, or a number variable). It
+fails while the science for it is short, and is done when nothing on sale costs less than N, dearer
+items left or not.

@@ -175,7 +175,7 @@ pub(super) fn hand_action(r: &Rules, g: &hh_core::GameState, tab: u32, op: &Op) 
             let mut id = target?;
             // `research cheapest`: the cheapest on sale, as the interpreter resolves it.
             if id == hh_core::modules::programs::CHEAPEST {
-                id = hh_core::modules::research::cheapest(r, g)?.id.as_str();
+                id = hh_core::modules::research::cheapest(r, g, prog::below(*amount))?.id.as_str();
             }
             (!g.run.research.contains(id)).then(|| Action::Research { research: id.to_string() })
         }

@@ -171,9 +171,7 @@ function Header({ d, preview, canRetire, run }: { d: TimelineData; preview: bool
               confirm(false);
               act({ type: 'retire' });
             }}
-          >
-            Yes, retire
-          </button>
+          ><PanelLine id="retirement.yes" /></button>
           <button type="button" onClick={() => confirm(false)}>
             Cancel
           </button>
@@ -252,7 +250,7 @@ function Chart({
   // at the labels' 11.5 px semibold.
   const CHAR_W = 6.7;
   const nowText = `Now ${Math.floor(d.now)}`;
-  const arrivalLeft = X(d.arrival) - `Arrival ${d.arrival} · ${d.arrivalBasis}`.length * CHAR_W;
+  const arrivalLeft = X(d.arrival) - `Arrival ${d.arrival}`.length * CHAR_W;
   const nowBeside = nowX + (nowText.length * CHAR_W) / 2 + 6 > arrivalLeft;
   const step = W < 700 ? 20 : 10;
   const ticks: number[] = [];
@@ -346,8 +344,7 @@ function Chart({
                 {d.backOnline - Math.floor(d.now)} yrs
               </text>
               <line x1={X(d.backOnline)} x2={X(d.backOnline)} y1={TOP} y2={bottom} class="tl-ghost-line" />
-              <text x={X(d.backOnline) + 5} y={chartY + 14} class="tl-marker-label tl-ghost-text" text-anchor="start">
-                back online {d.backOnline}
+              <text x={X(d.backOnline) + 5} y={chartY + 14} class="tl-marker-label tl-ghost-text" text-anchor="start"><PanelLine id="timeline.back_online" vars={{ year: d.backOnline }} />
               </text>
             </g>
           )}
@@ -409,7 +406,7 @@ function Chart({
           </text>
           <line x1={X(d.arrival)} x2={X(d.arrival)} y1={TOP - 12} y2={bottom} class="tl-arrival" />
           <text x={X(d.arrival)} y={11} class="tl-marker-label tl-arrival-label" text-anchor="end" data-testid="tl-arrival">
-            Arrival {d.arrival} · {d.arrivalBasis}
+            Arrival {d.arrival}
           </text>
         </svg>
       )}
@@ -496,7 +493,7 @@ function PinMarkG({
       data-cluster={m.pins.length}
       tabIndex={0}
       role="button"
-      aria-label={`${m.pins.length} milestones`}
+      aria-label={panelText('timeline.milestones', { count: m.pins.length })}
       onMouseEnter={openCluster}
       onMouseLeave={dropCluster}
       onFocus={openCluster}
@@ -558,7 +555,7 @@ const runYears = (g: RunSeg) => {
   if (g.act1) return end === null ? 'Act 1' : `Act 1–${end}`;
   return `${Math.floor(g.start)}–${end}`;
 };
-const best = (g: RunSeg) => (g.shipments === 0 ? 'no launches' : panelText('timeline.best_launch', { credits: num(g.bestLaunch), launches: g.shipments, es: g.shipments === 1 ? '' : 'es' }));
+const best = (g: RunSeg) => (g.shipments === 0 ? panelText('timeline.no_launches') : panelText('timeline.best_launch', { credits: num(g.bestLaunch), launches: g.shipments, es: g.shipments === 1 ? '' : 'es' }));
 /** A figure for a card: whole below 100 to one decimal, never "-0". */
 const fig = (x: number) => num(Math.abs(x) < 0.05 ? 0 : x);
 
@@ -577,12 +574,12 @@ function HoverCard({ h, d, mode, perYear }: { h: Hover; d: TimelineData; mode: C
           <dd>{uptimeText(g.days, perYear)}</dd>
           <dt>Credits</dt>
           <dd>{num(g.credits)}</dd>
-          <dt>He-3 shipped</dt>
+          <dt><PanelLine id="timeline.he3_shipped" /></dt>
           <dd>{num(g.he3)}</dd>
           <dt>Bests</dt>
           <dd>{best(g)}</dd>
           <dt>Ended</dt>
-          <dd>{g.ended ?? 'still running'}</dd>
+          <dd>{g.ended ?? panelText('timeline.still_running')}</dd>
         </dl>
       </>
     );
@@ -590,7 +587,7 @@ function HoverCard({ h, d, mode, perYear }: { h: Hover; d: TimelineData; mode: C
     const g = c.seg;
     body = (
       <>
-        <CardHead kicker={`Timeline ${c.row.number}`} title={g.years !== null ? `Retired ${Math.floor(g.start)}–${Math.floor(g.end)}` : panelText('timeline.retired_before')} />
+        <CardHead kicker={`Timeline ${c.row.number}`} title={g.years !== null ? panelText('timeline.retired_years', { from: Math.floor(g.start), to: Math.floor(g.end) }) : panelText('timeline.retired_before')} />
         {g.held.length > 0 && (
           <dl class="xv-dl">
             {g.held.map((k) => (
@@ -637,7 +634,7 @@ function HoverCard({ h, d, mode, perYear }: { h: Hover; d: TimelineData; mode: C
               </dt>
               <dd>
                 {vals[i] === null ? 'retired' : fig(vals[i] ?? 0)}
-                {was && was[i] !== null && <span class="muted"> (timeline {d.best?.number}: {fig(was[i] ?? 0)})</span>}
+                {was && was[i] !== null && <span class="muted">{' '}<PanelLine id="timeline.compared" vars={{ number: d.best?.number, value: fig(was[i] ?? 0) }} /></span>}
               </dd>
             </Fragment>
           ))}
@@ -681,7 +678,7 @@ function RunTable({ row, perYear, lit, setLit }: { row: TimelineRow; perYear: nu
             <th>Years</th>
             <th>Length</th>
             <th class="num">Credits</th>
-            <th class="num">He-3 shipped</th>
+            <th class="num"><PanelLine id="timeline.he3_shipped" /></th>
             <th>Bests</th>
             <th>Ended</th>
           </tr>
@@ -710,7 +707,7 @@ function RunTable({ row, perYear, lit, setLit }: { row: TimelineRow; perYear: nu
               <td class="num">{num(g.credits)}</td>
               <td class="num">{num(g.he3)}</td>
               <td class="tl-runs-best">{best(g)}</td>
-              <td>{g.ended ?? <span class="pos">still running</span>}</td>
+              <td>{g.ended ?? <span class="pos"><PanelLine id="timeline.still_running" /></span>}</td>
             </tr>
           ))}
         </tbody>
@@ -729,7 +726,7 @@ function PastTimelines({ d }: { d: TimelineData }) {
   const X = (y: number) => yearX(y, d.start, d.end, GUTTER, W - PAD_R);
   return (
     <div class="card tl-past" data-testid="tl-past" ref={ref}>
-      <h3>Past timelines</h3>
+      <h3><PanelLine id="timeline.past" /></h3>
       {width > 0 &&
         d.past.map((r) => (
           <div key={r.number} class="tl-past-row" data-past={r.number}>

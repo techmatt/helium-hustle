@@ -212,6 +212,8 @@ pub fn op_text(op: &Op) -> String {
                 Verb::Pick => format!("pick {}", t()),
                 Verb::SendScience => format!("send science {}%", amount.map_or(String::new(), amount_text)),
                 Verb::LoadTalents => format!("load talents \"{}\"", target.as_deref().unwrap_or("")),
+                // 523: `research cheapest`'s ` below N`.
+                Verb::Research if amount.is_some() => format!("research {} below{}", t(), n()),
                 Verb::Research => format!("research {}", t()),
                 // 359: a saved program's name quoted, as it is (names keep their case).
                 // 360: the tab by its letter alone.

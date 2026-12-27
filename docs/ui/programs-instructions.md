@@ -22,7 +22,7 @@ group never split between them.
   `build <building> [up to N]`, `buy land [up to N]` (388: inserts plain `buy land`), `load pads [good]`, `launch pads [good]` (393: each inserts the plain line, every pad),
   `set pads <good> [up to N]` (shorthand: it inserts `up to 2`, N being required), `run <building> <N | all>`, `set mass driver <good | no cargo>`,
   `focus <track>` (form: `focus <track>, <track>`), `pick <part>`, `send science N%`, `pay atlas [N%]`,
-  `research <research>` (form: `research cheapest`),
+  `research <research>` (forms: `research cheapest`; `research cheapest below N`, 523: inserts 500),
   `fund <project>` (inserts the plain line; forms: `fund <project> <N | max> [up to N]`, which inserts `max`, 466: `up to N` on a project that can be built again, and `fund <project> <resource> <N | max> [up to N]`, 470: a choice per project and cost), `load "<program>" into <tab>` (inserts Program A; `this` is typed or picked;
   forms: `load {<lines>} into <tab>`, 410: inserts the first plain command inline, `load {idle} into A`, and `load {} into <tab>`),
   `assign processors <tab> <N | all>` (form: `assign processors <tab> N, <tab> all`), `load talents "<setup>"` (360: once the Cortex

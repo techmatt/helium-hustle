@@ -70,7 +70,7 @@ right panel and popups: [story-popups.md](story-popups.md) (split in 375).
 - **Big beats: Dr. Quinn's scenes (Matt, 2026-12-02; 215).** One-off full-screen scenes
   inside an act, not act boundaries, with the act scenes' slide format and controls, no card
   and no objective modal; text word for word from the prompt. Rows in `scenes.json` with a
-  `trigger`: *The Forum* (the calendar reaches 2140 in timeline 1), *First Fall* (Earth's
+  `trigger`: *The Forum* (the calendar reaches 2140 in timeline 1), *Earth Falls* (named so by Matt, Dec 27; 523; Earth's
   first fall; its wake reuses `a1_1`), *Earth Falls Again* (every later fall: a normal modal
   with its painting, `modal`), *The Forum Again* (2140 in timeline 2) and its one-slide short
   form (2140 in timeline 3 and on). Each plays once an occasion, after everything else due.

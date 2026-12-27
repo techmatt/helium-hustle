@@ -37,10 +37,10 @@ export type Def = {
 };
 
 const ABILITY_WORDS: Record<AbilityKind, (a: Ability) => string> = {
-  burst: (a) => (a.targets > 1 ? `flak at ${a.targets}` : 'sting'),
+  burst: (a) => (a.targets > 1 ? panelText('battle.flak', { targets: a.targets }) : 'sting'),
   beam: () => 'laser',
   rail: () => 'railgun',
-  missiles: (a) => `missiles at ${a.targets}`,
+  missiles: (a) => panelText('battle.missiles', { targets: a.targets }),
   repair: (a) => `repairs ${a.targets}`,
 };
 
@@ -55,7 +55,10 @@ export const DEFS: Def[] = [
     boss: false,
     scout: false,
     abilities: s.abilities,
-    does: s.abilities.map(abilityWords).join(' + '),
+    // Read when shown: this list is built before the engine (and so the text) loads.
+    get does() {
+      return s.abilities.map(abilityWords).join(' + ');
+    },
   })),
   ...battleConfig.enemies.map((e) => ({
     id: e.id,
@@ -65,7 +68,6 @@ export const DEFS: Def[] = [
     boss: e.boss,
     scout: e.scout,
     abilities: e.abilities,
-    // Read when shown: this list is built before the engine (and so the text) loads.
     get does() {
       return e.scout ? panelText('battle.no_weapons') : e.abilities.map(abilityWords).join(' + ');
     },

@@ -116,12 +116,9 @@ export function Buildings({ s }: { s: Store }) {
         <strong>Land</strong>
         {/* A14905: free land, and land owned in all (free plus built on, the view's `land_owned`). */}
         <span class="muted" data-testid="land-counts">
-          {num(land?.amount ?? '0')} free · {num(v.land_owned)} owned
-        </span>
+          <PanelLine id="buildings.land_counts" vars={{ free: num(land?.amount ?? '0'), owned: num(v.land_owned) }} /></span>
         <span class={`land-offer${landHow ? ' modified' : ''}`} data-testid="land-offer" {...tip(landHow)}><PanelLine id="buildings.land_price" vars={{ land: num(v.land_per_purchase), price: num(v.land_price) }} /></span>
-        <button type="button" data-testid="buy-land" disabled={!v.can_buy_land} onClick={() => act({ type: 'buy_land' })}>
-          Buy Land
-        </button>
+        <button type="button" data-testid="buy-land" disabled={!v.can_buy_land} onClick={() => act({ type: 'buy_land' })}><PanelLine id="buildings.buy_land" /></button>
       </div>
       {/* The packing's ruler: an empty, hidden cards grid at the rows' width. */}
       <div class="cards-probe" aria-hidden="true">
@@ -218,8 +215,8 @@ function whyNot(v: View, b: BuildingView): string {
   if (b.at_limit) return panelText('buildings.at_limit');
   if (!b.unlocked) return 'Locked.';
   if (b.over_cap.length > 0) return `${needsStorage(v, b.over_cap)}.`;
-  if (b.short.length === 0) return 'Not affordable.';
-  return `Short of ${b.short.map((r) => name(v, r)).join(', ')}.`;
+  if (b.short.length === 0) return panelText('buildings.not_affordable');
+  return panelText('buildings.short_of', { resources: b.short.map((r) => name(v, r)).join(', ') });
 }
 
 /** A building's card. `readOnly` (401, a program row's hover card): the same card with no
@@ -264,7 +261,7 @@ export function Card({ v, b, fresh, readOnly = false }: { v: View; b: BuildingVi
     >
       <div class="card-head">
         <h3>{b.name}</h3>
-        <span class="owned" {...tip('running / owned')}>
+        <span class="owned" {...tip(panelText('buildings.running_owned'))}>
           ({b.active}/{b.owned})
         </span>
         {/* A building with no upkeep always runs (269): no run-fewer/run-more buttons. */}
@@ -297,11 +294,11 @@ export function Card({ v, b, fresh, readOnly = false }: { v: View; b: BuildingVi
               </span>
             ) : b.starved ? (
               <span class="stall stall-input_starved">
-                {Number(b.starved.ran) > 0 ? `running at ${ranPercent(b.starved.ran)}` : 'not running'} · <ResChip v={v} id={b.starved.resource} /> short
+                {Number(b.starved.ran) > 0 ? panelText('buildings.running_at', { share: ranPercent(b.starved.ran) }) : panelText('buildings.not_running')} · <ResChip v={v} id={b.starved.resource} /> short
                 {/* Effects (a processor, a pad, decay) come only from the copies paid for; a
                     producer's output is already scaled by the share paid, so only an
                     effect-only building says how many work. */}
-                {b.working < b.active && Object.keys(b.produces).length === 0 && ` · ${b.working} of ${b.active} working`}
+                {b.working < b.active && Object.keys(b.produces).length === 0 && ` ${panelText('buildings.working', { working: b.working, active: b.active })}`}
               </span>
             ) : b.stall === 'input_starved' ? (
               <span class="stall stall-input_starved"><PanelLine id="buildings.short_inputs" /></span>
@@ -343,15 +340,13 @@ export function Card({ v, b, fresh, readOnly = false }: { v: View; b: BuildingVi
                 const n = b.sellable;
                 const all = n >= b.owned;
                 // "Copies of": the content names are singular (165: "Sell all 4 Excavator?").
-                const what = all ? (b.owned === 1 ? `your one ${b.name}` : panelText('buildings.sell_what_all', { owned: b.owned, name: b.name })) : panelText('buildings.sell_what_some', { count: n, owned: b.owned, name: b.name });
+                const what = all ? (b.owned === 1 ? panelText('buildings.sell_what_one', { name: b.name }) : panelText('buildings.sell_what_all', { owned: b.owned, name: b.name })) : panelText('buildings.sell_what_some', { count: n, owned: b.owned, name: b.name });
                 if (confirm(panelText('buildings.sell_confirm', { what }))) {
                   actAll(Array.from({ length: n }, () => ({ type: 'sell', building: b.id })));
                   if (all) soldOutAt = performance.now();
                 }
               }}
-            >
-              Sell All
-            </button>
+            ><PanelLine id="buildings.sell_all" /></button>
           </span>
         )}
       </div>

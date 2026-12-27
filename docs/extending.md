@@ -42,9 +42,9 @@ placeholders; any other `{` in a text fails the content load), read with `panelT
 `PanelLine` (`ui/common.tsx`), never written in a component; its wording is [text-rules.md](text-rules.md).
 `npm run unit` checks that every row is used, every id used is a row and none is read as a module
 loads (the rows come with the engine, after it: a module-level object uses a getter). `node
-scripts/ui-text.mjs list` in `web/` shows what is still written in `web/src`, `move` moves it. The file is display only: outside `FILES` and the
+scripts/ui-text.mjs list` in `web/` shows what is still written in `web/src` (`--min 2`: labels of two words too), `move` moves it. A new row needs `npm run wasm` before the page has it. The file is display only: outside `FILES` and the
 content hash, read by the web once through the wasm's `panel_texts()` (as `scenes()`), not
-a view field. A one- or two-word label and developer text stay in the component. A help card's
+a view field. A one-word label, a unit, a thing's own name, the program language's words and developer text stay in the component. A help card's
 text (302) is a row there too: `resource_help.<id>` or `term_help.<id>` (349: nav tiles have
 none; a view's `<view>.intro` row says what it does); its icon rows are the engine's
 (`view/help.rs`), the card `web/src/ui/HelpCard.tsx`, and an element gets one by the

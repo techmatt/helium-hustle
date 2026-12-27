@@ -1,5 +1,6 @@
 [
   {"id": "panels:programs.pick_help.text", "why": "his text, word for word (Dec 20; 424)"},
+  {"id": "panels:programs.focus_several_help.text", "why": "his own words (Dec 27; 523)"},
   {"id": "events:qsmelting.story", "why": "his final text (318)"},
   {"id": "scenes:act2.slides.a1_retire.text", "why": "his final text (318)"},
   {"id": "scenes:act2.slides.a2_wake.text", "why": "his final text (318)"},

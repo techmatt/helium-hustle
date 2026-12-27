@@ -12,6 +12,7 @@ import { engine } from '../engine';
 import { storageGet, storageSet } from '../save';
 import { PROGRAMS_MODE_KEY as MODE_KEY } from '../storageKeys';
 import { runKey } from '../freshKeys';
+import { panelText } from '../panelText';
 import { act, held as clockHeld, parseProgramText, store, type Store } from '../store';
 import { navShown } from './common';
 import { HandsOffMarker } from './Story';
@@ -57,7 +58,7 @@ function ProgramsView({ s, program, setProgram }: { s: Store; program: number; s
   };
   const toggle = (
     <>
-      <div class="mode-toggle" role="group" aria-label="Edit as">
+      <div class="mode-toggle" role="group" aria-label={panelText('programs.edit_as')}>
         {(['text', 'blocks'] as const).map((m) => (
           <button type="button" key={m} data-testid={`mode-${m}`} aria-pressed={mode === m} class={mode === m ? 'active' : ''} onClick={() => mode !== m && pick(m)}>
             {m === 'text' ? 'Text' : 'Blocks'}

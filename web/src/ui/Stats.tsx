@@ -25,7 +25,7 @@ function BoredomStats({ v }: { v: View }) {
       <div class="breakdown-grid">
         <div class="breakdown-card" data-testid="boredom-run-sources" data-res="boredom">
           <h4>
-            <ResChip v={v} id="boredom" /> This run
+            <ResChip v={v} id="boredom" /> <PanelLine id="stats.boredom_run" />
           </h4>
           {b.sources.length === 0 ? (
             <p class="muted breakdown-empty">
@@ -71,17 +71,17 @@ export function Stats({ s }: { s: Store }) {
       <Section title={panelText('stats.this_run', { run: v.run, time: runDateText(v, v.day) })}>
         <Rows
           rows={[
-            ['Credits earned', num(v.run_stats.credits_earned)],
+            [panelText('stats.credits_earned'), num(v.run_stats.credits_earned)],
             ['Shipments', v.run_stats.shipments],
-            ['Buildings built', v.run_stats.buildings_built],
-            ['Research completed', v.run_stats.research_completed],
+            [panelText('stats.buildings_built'), v.run_stats.buildings_built],
+            [panelText('stats.research_completed'), v.run_stats.research_completed],
             [panelText('retirement.peak_energy'), perDay(v.run_stats.peak_energy)],
-            [panelText('stats.boredom_base'), `${perDay(v.boredom.rate, 2)} (phase ${v.boredom.phase} of ${v.boredom.phases})`],
+            [panelText('stats.boredom_base'), panelText('stats.phase', { rate: perDay(v.boredom.rate, 2), phase: v.boredom.phase, phases: v.boredom.phases })],
           ]}
         />
       </Section>
       <BoredomStats v={v} />
-      <Section title="Resource breakdown" testid="stats-breakdown">
+      <Section title={panelText('stats.breakdown')} testid="stats-breakdown">
         <div class="breakdown-grid">
           {/* Boredom's table is in the Boredom section above. */}
           {v.breakdown.filter((b) => b.resource !== 'boredom').map((b) => (
@@ -99,11 +99,11 @@ export function Stats({ s }: { s: Store }) {
           rows={[
             ['Retirements', c.retirements],
             // Finished runs' totals; no qualifiers on the labels (Matt, Dec 14).
-            ['Years played', `${years} ${years === '1' ? 'year' : 'years'}`],
-            ['Credits earned', num(c.lifetime_credits_earned)],
+            [panelText('stats.years_played'), `${years} ${years === '1' ? 'year' : 'years'}`],
+            [panelText('stats.credits_earned'), num(c.lifetime_credits_earned)],
             ['Shipments', c.lifetime_shipments],
-            ['Buildings built', c.lifetime_buildings_built],
-            ['Research completed', c.lifetime_research_completed],
+            [panelText('stats.buildings_built'), c.lifetime_buildings_built],
+            [panelText('stats.research_completed'), c.lifetime_research_completed],
           ]}
         />
       </Section>
@@ -113,14 +113,14 @@ export function Stats({ s }: { s: Store }) {
       <Section title={panelText('stats.career_bests')} testid="stats-bests">
         <Rows
           rows={[
-            ['Longest run', <span {...tip(uptimeDays(c.best_run_days))}>{uptimeText(c.best_run_days, v.saga.days_per_year)}</span>],
-            [panelText('stats.best_credits'), c.best_from_act1 ? 'none yet' : num(c.best_run_credits)],
+            [panelText('stats.longest_run'), <span {...tip(uptimeDays(c.best_run_days))}>{uptimeText(c.best_run_days, v.saga.days_per_year)}</span>],
+            [panelText('stats.best_credits'), c.best_from_act1 ? panelText('stats.none_yet') : num(c.best_run_credits)],
             [panelText('stats.best_shipments'), c.best_run_shipments],
             [panelText('retirement.peak_energy'), perDay(c.peak_power)],
           ]}
         />
       </Section>
-      <Section title="Active modifiers">
+      <Section title={panelText('stats.modifiers')}>
         {v.active_modifiers.length === 0 ? (
           <p class="muted">
             <PanelLine id="stats.modifiers_empty" />
@@ -132,7 +132,7 @@ export function Stats({ s }: { s: Store }) {
         {v.overclocks.length > 0 && (
           <Rows rows={v.overclocks.map((o) => [o.name, panelText(o.runs === 1 ? 'stats.overclock' : 'stats.overclocks', { bonus: num(Number(o.bonus) * 100), runs: o.runs, date: runDateText(v, o.until_day - 1) })])} />
         )}
-        <h4>Project rewards</h4>
+        <h4><PanelLine id="stats.rewards" /></h4>
         {v.live_rewards.length === 0 ? (
           <p class="muted">
             <PanelLine id="stats.rewards_empty" />
