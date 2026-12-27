@@ -41,7 +41,7 @@ cuts one of those down. The entries
 are in the same format, so the file imports back like any partial file.
 
 **A text pass (502)** reads `export --unreviewed --compact FILE`, writes the lines it changes, and
-only those, to a file of the same form (no fingerprint guards it: an unchanged line of an old
+only those, to a file of the same form (scripts/text_drafts.py writes it from the changed words alone) (no fingerprint guards it: an unchanged line of an old
 export would put its old text back), brings that in with `import --unstamped` and, once Matt has judged the lines, marks them with `reviewed`. The ledger
 of reviewed strings, scripts/text_ledger.json, holds each one's fingerprint and the version of
 docs/text-rules.md it was reviewed under; a string absent from it or changed since is
@@ -52,12 +52,16 @@ reviewed under an older version, with the unreviewed ones it covers. These expor
 
 The compact form holds no empty string, fingerprint or screen heading, and no names unless
 `--names`. A `[<file> .<field>]` line opens each file's strings, the field left off its ids when
-most of them share it; each string is one line, `<id>: <text>`, a paragraph break written ` ¶ `
-and a panel break ` ¶ -- ¶ `:
+all of them share it; each string is one line, `<id>: <text>` (`<id>:` alone empties it on import),
+a paragraph break written ` ¶ ` and a panel break ` ¶ -- ¶ `. A `# ` line says where, when and how
+often the strings under it show, up to the next one or the section's end, where their ids don't say so
+(scripts/text_context.py; import skips it):
 
     [panels .text]
+    # header
     buildings.intro: Your buildings work by themselves, every day.
     [events]
+    # main quest 1.5, once a career
     qtrade.story: First paragraph. ¶ Second paragraph. ¶ -- ¶ A new panel's paragraph.
 
 The file is grouped by screen; each string is a `### \\`<file>:<id>.<field>\\` <fp>` heading
@@ -115,6 +119,7 @@ import sys
 import textwrap
 from pathlib import Path
 
+import text_context
 import text_sheet
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -387,7 +392,7 @@ def picker(texts, unreviewed=False, rules=None, names=True, all_acts=False, only
     in_slice = in_act(texts, act) if act is not None else None
     version, sheet_rules = text_sheet.sheet()
     ledger = text_sheet.read_ledger() if unreviewed else {}
-    kinds = [sheet_rules[n] for n in rules or []]
+    asked = [(n, sheet_rules[n]) for n in rules or []]
 
     def keep(key, value, row):
         if not value or (not all_acts and later(key, row)) or (not names and text_sheet.kind(key) == 'names'):
@@ -401,27 +406,33 @@ def picker(texts, unreviewed=False, rules=None, names=True, all_acts=False, only
         seen = ledger.get(key)
         fresh = seen is None or seen[0] != fingerprint(value)
         if rules:
-            return any(text_sheet.covers(k, key) for k in kinds) and (fresh or seen[1] < version)
+            covered = any(text_sheet.covers(k, key) and not (n == 25 and text_sheet.once_only(key)) for n, k in asked)
+            return covered and (fresh or seen[1] < version)
         return fresh
     return keep
 
 
-def compact(rows):
-    """The compact form (the module docstring) of (key, value, row)s."""
+def compact(rows, context=None):
+    """The compact form (the module docstring) of (key, value, row)s, with `context`'s lines
+    (`text_context.contexts`) when given."""
     lines = []
     i = 0
     while i < len(rows):
         stem = rows[i][0].split(':', 1)[0]
         block = []
         while i < len(rows) and rows[i][0].split(':', 1)[0] == stem:
-            block.append((rows[i][0].split(':', 1)[1], rows[i][1]))
+            block.append((rows[i][0].split(':', 1)[1], rows[i][1], context(rows[i][0], rows[i][2]) if context else ''))
             i += 1
-        fields = [k.rsplit('.', 1)[1] for k, _ in block]
+        fields = [k.rsplit('.', 1)[1] for k, _, _ in block]
         field = max(dict.fromkeys(fields), key=fields.count)
         # Left off only where every id shares it: a short id is never ambiguous.
         shared = len(block) > 1 and fields.count(field) == len(fields)
         lines.append(f'[{stem} .{field}]' if shared else f'[{stem}]')
-        for k, v in block:
+        over = ''
+        for k, v, where in block:
+            if where != over:
+                lines.append(f'# {where or "-"}')
+                over = where
             text = v.replace('\n\n--\n\n', PANEL).replace('\n\n', PARAGRAPH)
             assert '\n' not in text, f'{stem}:{k}: a line break the compact form has no mark for'
             lines.append(f'{k.rsplit(".", 1)[0] if shared else k}: {text}')
@@ -430,7 +441,7 @@ def compact(rows):
 
 # A compact section's opening line, and a string's.
 COMPACT_HEAD = re.compile(r'\[(' + '|'.join(FILES) + r')(?: \.(\w+))?\]')
-COMPACT_ID = re.compile(r'([A-Za-z0-9_#\-]+(?:\.[A-Za-z0-9_#\-]+)*): (.*\S)')
+COMPACT_ID = re.compile(r'([A-Za-z0-9_#\-]+(?:\.[A-Za-z0-9_#\-]+)*):(?: (.*\S))?')
 
 
 def parse_compact(md):
@@ -440,7 +451,7 @@ def parse_compact(md):
     stem = field = None
     for n, line in enumerate(md.lstrip('\ufeff').splitlines(), 1):
         line = line.strip()
-        if not line:
+        if not line or line.startswith('# '):
             continue
         head = COMPACT_HEAD.fullmatch(line)
         if head:
@@ -452,7 +463,7 @@ def parse_compact(md):
         key = f'{stem}:{m.group(1)}' + (f'.{field}' if field else '')
         if key in out:
             raise ValueError(f'line {n}: {key} a second time')
-        out[key] = (None, '\n\n'.join(p.strip() for p in m.group(2).split('¶')))
+        out[key] = (None, '\n\n'.join(p.strip() for p in (m.group(2) or '').split('¶')))
     return out
 
 
@@ -695,9 +706,11 @@ def main(argv):
             if picking:
                 rows = rows_of(texts, picker(texts, flags['--unreviewed'], rules, flags['--names'] or not flags['--compact'],
                                              flags['--all-acts'], only, act))
-                body = compact(rows) if flags['--compact'] else export(texts, picked={k for k, _, _ in rows})
+                body = compact(rows, text_context.contexts(texts)) if flags['--compact'] else export(texts, picked={k for k, _, _ in rows})
                 path.write_text(body, encoding='utf-8', newline='\n')
-                print(f'wrote {path}: {len(rows)} strings, about {text_sheet.tokens(body):,} tokens')
+                size = text_sheet.tokens(body)
+                of = f' ({size - text_sheet.tokens(compact(rows)):,} of them the context lines)' if flags['--compact'] else ''
+                print(f'wrote {path}: {len(rows)} strings, about {size:,} tokens{of}')
                 return 0
             path.write_text(export(texts, act, only, nonempty), encoding='utf-8', newline='\n')
             print(f'wrote {path}')
@@ -774,7 +787,7 @@ def main(argv):
     if empty:
         print(f'scripts/text_sheet.py LATER names no string: {empty}')
         return 1
-    small = compact(rows_of(texts, picker(texts, all_acts=True)))
+    small = compact(rows_of(texts, picker(texts, all_acts=True)), text_context.contexts(texts))
     new, gone, _, _, _ = apply(texts, parse(small), unstamped_ok=True)
     bad = [s for s in FILES if new[s] != texts[s]] + gone
     if bad:

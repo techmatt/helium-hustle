@@ -73,6 +73,24 @@ def covers(kinds, key):
     return kind(key) in kinds or ('payoff' in kinds and key.endswith('.payoff'))
 
 
+def once_only(key):
+    """Does rule 25 leave the string? A scene or a main quest shows once a career."""
+    return key.startswith('scenes:') or main_quest(key)
+
+
+def main_quest(key):
+    """Is the string a main quest's? One shows once a career, so rule 25 leaves it."""
+    global _MAIN
+    if _MAIN is None:
+        events = json.loads((ROOT / 'content' / 'events.json').read_text(encoding='utf-8'))
+        _MAIN = {e['id'] for e in events if e.get('category') == 'story'}
+    stem, rest = key.split(':', 1)
+    return stem == 'events' and rest.split('.')[0] in _MAIN
+
+
+_MAIN = None
+
+
 def later_acts(texts):
     """A predicate on (key, row): does the string belong to Act 3 or later? A quest by its act
     (acts.json: the act opening at or before it), a side quest by its beat, an act by its

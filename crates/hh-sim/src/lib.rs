@@ -38,6 +38,7 @@ pub mod readout;
 pub mod strategize;
 pub mod summary;
 pub mod timelines;
+pub mod view_texts;
 pub mod vs;
 
 /// The median (the mean of the middle two of an even count); none of no rows.
@@ -68,6 +69,7 @@ pub const USAGE: &str = "usage:
   hh-sim scenarios                                 the embedded scenarios (docs/scenarios.md): name and description
   hh-sim gates                                     what each quest opens (unlocks, requires, research shown, projects)
   hh-sim effect-lines                              each card's description and the effect lines the engine prints on it
+  hh-sim view-texts                                the texts the view showed over three skilled careers, a line each: `python scripts/engine_text.py` finds its examples there
   hh-sim effect-rows [--config F]                  every effect as a row of JSON (source, shown text, what it changes, before and after): `python scripts/effect_audit.py` reads it (docs/effect-audit.md)
   hh-sim golden
   hh-sim battle fleet|arrival ...                   the space battle (209, hh-core's `battle`): `hh-sim battle help` for its options
@@ -376,6 +378,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
         }
         "gates" => Ok(gates::run()),
         "effect-lines" => Ok(effect_lines::run()),
+        "view-texts" => view_texts::run(),
         "effect-rows" => effect_rows::run(&load_config(&o.config)?).map_err(Fail::Usage),
         "scenarios" => Ok(scenarios().iter().map(|s| format!("{}: {}\n", s.name, s.description)).collect()),
         "objectives" => {

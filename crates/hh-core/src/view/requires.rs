@@ -119,6 +119,12 @@ pub fn event_gate(r: &Rules, e: &Event) -> String {
     }
 }
 
+/// (507) Every way the view would word `e`'s gate and condition, for `hh-sim view-texts` (a page
+/// shows one only where it locks something).
+pub fn event_words(r: &Rules, e: &Event) -> Vec<String> {
+    vec![event_gate(r, e), condition(r, &e.condition), super::projects::condition_text(r, &e.condition)]
+}
+
 /// (493) What a closed project waits on now: of several conditions, the first that fails.
 pub fn closed(r: &Rules, g: &GameState, c: &Condition) -> String {
     match c {

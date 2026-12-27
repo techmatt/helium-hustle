@@ -5,9 +5,11 @@ Sheet version: 2
 Every sentence the player reads follows this page: how it is worded, and only that. Where text
 sits, how it looks and what each field is for stay in `docs/rulings/`. The rules are Matt's
 (the Voice list in the Design doc's Storyline tab, his rulings, and his Dec 26 additions); an
-example in quotes marked * is his own. Work with it through `scripts/prose.py` (export the
-unreviewed strings, import, mark reviewed) and `scripts/text_check.py`, which flags what a
-machine can judge, by rule number.
+example in quotes marked * is his own. Its tools, each with its `--help`: `scripts/prose.py` (export the
+unreviewed strings, import, mark reviewed), `scripts/text_batches.py` (those strings cut into
+drafting batches), `scripts/text_drafts.py` (changed words in; drafts for Matt and the import file
+out), `scripts/engine_text.py` (the sentences the engine's source builds) and `scripts/text_check.py`,
+which flags what a machine can judge, by rule number.
 
 **Changing a rule** keeps its number, never reuses one, and raises the sheet version above when
 text already reviewed could now break it; then `prose.py export --unreviewed --rules N` lists the
@@ -81,10 +83,10 @@ verb; no stack of soft verbs.
 - Bad: Researchers look into a question nobody had thought to put to a machine.
 - Good: Researchers study "the connection between AI and consciousness"*.
 
-**12. Story first, then the effect, apart** (card). One sentence for what happens in the fiction;
+**12. Story first, then the effect, apart** (card, payoff). One sentence for what happens in the fiction;
 the effect, if stated, in its own plain sentence, naming the right thing (a tech node opens a
-project, the project opens the Cortex). Descriptions only: a quest's story never states an effect,
-its reward line does (rule 17).
+project, the project opens the Cortex). Descriptions only: neither a quest's story nor its payoff
+states an effect, its reward line does (rule 17).
 - Bad: Scientists investigate AI minds, unlocking the Cortex.
 - Good: Scientists investigate AI minds. "The Artificial Cognition project unlocks the Cortex."*
 
@@ -150,8 +152,9 @@ reveal that lands on its own; a short text is one page.
 - Good: You log the transits. `--` Forty years later, one of them moves.
 
 **25. Text that repeats across timelines doesn't say "first"** (story, card). First-timeline
-framing stays in text shown once a career (the act scenes).
-- Bad, on a quest: For the first time, you see a scout.
+framing stays in text shown once a career: the act scenes and the main quests, which this rule
+doesn't cover.
+- Bad, on an event: For the first time, you see a scout.
 - Good: A scout crosses the Moon's shadow.
 
 *Rules 1-15 are the Voice list (1, 7, 9, 12 and 15 as Matt settled them against other rules, Dec 26;

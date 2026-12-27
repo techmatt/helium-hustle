@@ -68,6 +68,7 @@ pub use self::programs::{
     VariableTypeView, VariableView, VerbView, READING_SECTIONS, VARIABLES_SECTION,
 };
 pub use self::projects::{reward_text, ProjectDoneView, ProjectView};
+pub use self::requires::event_words;
 pub use self::saga::SagaView;
 pub use self::shown::Shown;
 pub use self::stats::{next_start, StartRow};

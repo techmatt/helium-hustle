@@ -101,8 +101,8 @@ def shown(text, m):
 def by_pattern(key, text, rules):
     """(rule, what) of each pattern rule that covers the string."""
     for n, what, pat in PATTERNS:
-        # A scene plays once a career: "the first time" is true there.
-        if text_sheet.covers(rules[n], key) and not (n == 25 and key.startswith('scenes:')):
+        # "The first time" is true in what shows once.
+        if text_sheet.covers(rules[n], key) and not (n == 25 and text_sheet.once_only(key)):
             m = pat.search(text)
             if m:
                 yield n, f'{what}: "{shown(text, m)}"'

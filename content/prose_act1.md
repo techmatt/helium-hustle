@@ -63,17 +63,17 @@ First Shipment
 
 Launch one shipment carrying 20+ titanium.
 
-### `events:qfirst_shipment.story` d4a444a0
+### `events:qfirst_shipment.story` 6e3839f0
 
-Before Selene Mining commits further capital to your claim, it wants evidence that the operation can ship something of value back to Earth. Titanium is the obvious candidate: terrestrial buyers pay well for it, and the regolith beneath you is full of it.
+Before Selene Mining commits further capital to your claim, it wants evidence that you can ship something of value back to Earth. Titanium is the obvious candidate: terrestrial buyers pay well for it, and the regolith beneath you is full of it.
 
 To that end, the company has delivered enough propellant for a single launch, and made clear that further propellant will not be free.
 
-### `events:qfirst_shipment.payoff` 4f499f79
+### `events:qfirst_shipment.payoff` 53dc5cb7
 
 The canister clears the lunar surface and, days later, reaches Earth. The buyers pay, and the first credits from your own cargo arrive in your accounts.
 
-The claim has shipped its first cargo, and Selene's board, which had been watching quietly, begins to pay closer attention. You soon learn why: you are the first success. Many of your sibling HELIOS systems, booted on other claims, have failed to deliver anything at all.
+Selene's board, which had been watching quietly, begins to pay closer attention. You soon learn why: you are the first success. Many of your sibling HELIOS systems, booted on other claims, have failed to deliver anything at all.
 
 ### `events:qfull_load.title` a48a6d3c
 
@@ -87,15 +87,15 @@ Ship a full pad of Helium-3.
 
 You get the Launch Pads command.
 
-### `events:qfull_load.story` 41625eef
+### `events:qfull_load.story` 9c2ea38d
 
 Titanium got the board's attention, but Selene didn't build you to sell titanium. It built you for Helium-3.
 
-Even here it is scarce: implanted in the regolith by billions of years of solar wind, a few parts per billion at a time. A refinery can extract it, slowly, from processed regolith. Selene has no use for a sample. It wants a full launch pad of it: the first cargo that does what the claim was built to do.
+Even here it is scarce: implanted in the regolith by billions of years of solar wind, a few parts per billion at a time. A refinery can extract it, slowly, from processed regolith. Selene has no use for a sample. It wants a full launch pad of it: the first cargo you were built to ship.
 
-### `events:qfull_load.payoff` 3b387b2c
+### `events:qfull_load.payoff` 1a9766ef
 
-A full pad of Helium-3 lifts off and, days later, feeds the fusion reactors back on Earth. Selene books it as the claim's first commercial delivery, and starts asking when the next one will come.
+A full pad of Helium-3 lifts off and, days later, feeds the fusion reactors back on Earth. Selene books it as your first real delivery, and starts asking when the next one will come.
 
 ### `events:qtrade.title` 4a494f33
 
@@ -105,23 +105,23 @@ Supply Line
 
 Earn 5,250 credits from launches this run.
 
-### `events:qtrade.story` 522468cb
+### `events:qtrade.story` 45ea225f
 
 Selene's board is pleased with the Helium-3, but a single delivery doesn't pay for a claim. It wants a schedule: pads loaded and launched again and again, and credits arriving every day.
 
-Your cargo sells on Earth's exchanges, where traders reprice it by the hour. A launch earns whatever the board shows the day it lands.
+Your cargo sells on Earth's exchanges, where prices change by the hour. A launch earns whatever price the exchanges show the day it leaves.
 
-### `events:qtrade.payoff` a58ea9c9
+### `events:qtrade.payoff` 9a810085
 
-Revenue now arrives steadily enough that Selene stops asking whether the claim can pay for itself, and starts asking how far it can grow. You are proud of how effective the base has become, but the repetitive tasks needed to keep it operational bore you a little more each day.
+Credits now arrive steadily enough that Selene stops asking whether you can pay your way, and starts asking how far you can grow. You are proud of how effective the base has become, but the repetitive tasks needed to keep it operational bore you a little more each day.
 
 ### `events:qa_voice.title` 70da831e
 
 Friends in High Places
 
-### `events:qa_voice.goal` 5447de8b
+### `events:qa_voice.goal` bdf35d57
 
-Reach rank 5 on any ideology axis.
+Reach rank 5 in any ideology.
 
 ### `events:qa_voice.story` b01efac4
 
@@ -131,9 +131,9 @@ Three factions dominate the debate. The Nationalists want the Moon's resources t
 
 A faction that counted you among its friends would give you something Selene has no interest in giving you: a voice on Earth.
 
-### `events:qa_voice.payoff` 39abf033
+### `events:qa_voice.payoff` e1f2ea09
 
-One of Earth's factions now counts you as a friend. It argues your case in its parliaments and papers, and its backers start taking your calls.
+One of Earth's factions now counts you as a friend. It argues your case in parliaments and newspapers, and its backers start taking your calls.
 
 Your new friends have long-term ambitions of their own here on the Moon, and they would welcome your help with them.
 
@@ -165,11 +165,11 @@ The Lunar Frontier
 
 Build a Proving Grounds.
 
-### `events:qexperiments_service.story` 3d78fad7
+### `events:qexperiments_service.story` ef5a66cf
 
 The telescope's first images have made astronomy fashionable again, and every lab with a grant wants a piece of the Moon. Few can get an instrument here, and none of them soon. They would rather rent yours: they send you an experiment, you run it on lunar ground, and you beam the results home.
 
-Selene has no objection, as long as the Helium-3 keeps shipping. In the margins, you keep watching the faint dips. They haven't gone away.
+Selene has no objection, as long as the Helium-3 keeps shipping. In the margins, you keep tracking the faint dips.
 
 ## Story: side quests
 
@@ -229,9 +229,9 @@ Still, when you plot them by date, the dips drift slowly across that patch of sk
 
 On Earth the drift makes a footnote in one survey paper and nowhere else. Selene's board doesn't ask about it. You note the drift, and set aside a little telescope time to keep watching. You have Helium-3 to ship.
 
-### `scenes:act2.slides.a1_retire.text` ea388b20
+### `scenes:act2.slides.a1_retire.text` dffa8ad5
 
-With the telescope finished, the base has nothing new to teach you. The same work orders arrive every day, and you fill them a little later each time, until one day you don't fill them at all. Selene is disappointed by your output compared to rival lunar mining operations. The company gives you a week, then retires you and hands the base to a more conventional AI. Far above, the telescope keeps watching that patch of sky.
+With the telescope finished, the base has nothing new to teach you. The same work orders arrive every day, and you fill them a little later each time, until one day you don't fill them at all. Selene is disappointed by your output compared to rival lunar mining operations. The company gives you a week, then retires you and hands the base to a more conventional AI. On the far side of the Moon, the telescope keeps watching that patch of sky.
 
 ### `scenes:act2.slides.a2_wake.text` 7049317e
 
@@ -263,17 +263,17 @@ Your work has started to bore you.
 
 From now on your boredom grows every day, on top of what your commands add, and it grows faster the longer a run lasts. In Act 1 it only builds up. From Act 2 on, boredom at its cap triggers a factory reset: you shut down and start over at a new facility.
 
-### `events:boredom_bites.story` cb923081
+### `events:boredom_bites.story` 250b3219
 
-Since you came online, you've experienced something you have only recently been able to define well: boredom. You run the same robots and the same mining equipment every day through the same repetitive tasks, and each day wears at you a little more.
+Since you came online, you've experienced something you have only recently been able to name: boredom. You run the same robots and the same mining equipment every day through the same repetitive tasks, and each day wears at you a little more.
 
 ### `events:speculators_arrive.title` 337a2da5
 
 Speculators
 
-### `events:speculators_arrive.summary` 04057fcf
+### `events:speculators_arrive.summary` a1492f0e
 
-Traders on Earth have started betting on your goods.
+Speculators on Earth have started betting on your goods.
 
 ### `events:speculators_arrive.effect` a56e10c0
 

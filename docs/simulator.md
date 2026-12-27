@@ -14,6 +14,7 @@ $S show                                                 # resolved config, hashe
 $S scenarios                                            # the embedded scenarios
 $S gates                                                # what each quest opens, from the content
 $S effect-lines                                         # each card's description and the effect lines it prints (a prose pass's table)
+$S view-texts                                           # the texts the view shows over three careers (scripts/engine_text.py's examples), ~40 s
 $S effect-rows                                          # every effect as a JSON row (scripts/effect_audit.py's input: effect-audit.md)
 $S golden                                               # the golden game's fingerprint and hashes
 $S battle fleet --industry 10.5 --days 10950 --seed 1   # the fleet two factors build (ui/battle.md); also arrival
