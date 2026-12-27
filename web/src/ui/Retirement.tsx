@@ -1,5 +1,6 @@
-// The Retirement panel: this run's totals, the next run's bonuses and the Retire button.
-// Shows what the view has.
+// The Retirement panel (laid out in 514, Matt): the banner with the Retire button, this run's
+// totals as tiles, the next base's three cards, then the rest as cards in two columns. Every
+// figure sits beside its name. Shows what the view has.
 
 import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
@@ -7,15 +8,52 @@ import type { Fx, StartRow, View } from '../engine';
 import { andList, capitalize, held, mult, num, perDay, resistanceText, runDateText, sharePercent, signed, uptimeDays, uptimeText } from '../format';
 import { runKey } from '../freshKeys';
 import { act, nextStart, type Store } from '../store';
-import { PanelHeader, PanelLine, ResChip, Rows, Section, modText, navShown } from './common';
+import { RETIRE_BANNER } from './art';
+import { buildingArt, projectArt } from './cardArt';
+import { PanelHeader, PanelLine, ResChip, Section, modText, navShown } from './common';
 import { trackNames } from './earthTechData';
-import { Chip } from './icons';
+import { Chip, NavIcon, ResearchChip } from './icons';
+import { inPanelOrder } from './resourceOrder';
 import { tip } from './helpText';
 import { retireHoverProps, setRetireHover, useRetireHoverCleared } from './retireHover';
 import { panelText } from '../panelText';
 
 function changeText(now: Fx, next: Fx, fmt: (x: Fx) => string): string {
   return Number(now) === Number(next) ? fmt(next) : `${fmt(now)} → ${fmt(next)}`;
+}
+
+/** A card's small faded picture, in its corner: decoration, art the game has. */
+function Filler({ src }: { src: string | undefined }) {
+  return src ? <img class="ret-filler" src={src} alt="" draggable={false} /> : null;
+}
+
+/** One of This run's tiles: an icon and a big number, its label under them. */
+function Tile({ icon, value, label }: { icon: ComponentChildren; value: ComponentChildren; label: string }) {
+  return (
+    <div class="card ret-tile">
+      <div class="ret-tile-top">
+        {icon}
+        <strong>{value}</strong>
+      </div>
+      <span class="muted small">{label}</span>
+    </div>
+  );
+}
+
+function ThisRun({ v }: { v: View }) {
+  const x = v.run_stats;
+  return (
+    <div class="ret-tiles">
+      <Tile icon={<ResChip v={v} id="credits" size={22} />} value={num(x.credits_earned)} label="Credits earned" />
+      <Tile icon={<NavIcon id="launch_pads" />} value={x.shipments} label="Shipments completed" />
+      <Tile icon={<NavIcon id="buildings" />} value={x.buildings_built} label="Buildings built" />
+      <Tile icon={<ResChip v={v} id="energy" size={22} />} value={perDay(x.peak_energy)} label={panelText('retirement.peak_energy')} />
+      <Tile icon={<NavIcon id="research" />} value={x.research_completed} label="Research completed" />
+      {/* 445: the bottom bar's number, a program's `run day` (the days finished: the day being
+          run is not in it). */}
+      <Tile icon={<NavIcon id="timeline" />} value={<span {...tip(uptimeDays(v.day))}>{uptimeText(v.day, v.days_per_year)}</span>} label="Uptime" />
+    </div>
+  );
 }
 
 function NextRunRows({ v }: { v: View }) {
@@ -50,7 +88,16 @@ function NextRunRows({ v }: { v: View }) {
     if (rec.earth_tech.timeline > 0)
       rows.push([panelText('retirement.earth_tech_record'), <span {...tip(hints.earth_tech)}><PanelLine id="retirement.focus_starts" vars={{ share: sharePercent(rec.focus_base) }} /></span>]);
   }
-  return <Rows rows={rows} />;
+  return (
+    <dl class="ret-rows">
+      {rows.map(([label, value], i) => (
+        <div key={i}>
+          <dt class="muted">{label}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
 }
 
 /** A start row's amount: a resource's (493: floored, as Resources shows a stock), a building's copies, a score with its rank. */
@@ -63,51 +110,82 @@ function startAmount(v: View, x: StartRow): string {
   return x.kind === 'research' || x.kind === 'program' ? '' : num(x.amount);
 }
 
-/** "Your next base will start with…" (489, Matt): everything the next run starts with if this
- * one retired now, each part by where it comes from (the engine's `next_start`, which plays the
- * retirement on a copy: asked only while this section is open). Research from one source is
- * one row. */
+/** "Your next base will start with…" (489, Matt; three cards since 514): everything the next run
+ * starts with if this one retired now, each part by where it comes from (the engine's
+ * `next_start`, which plays the retirement on a copy: asked only while this section is open).
+ * Research from one source is one row. A card with nothing to list isn't drawn. */
 function NextStart({ v }: { v: View }) {
   const rows = nextStart(v).filter((x) => {
     // A carried score either way once Ideologies is open: a negative one costs (134).
     if (x.kind === 'ideology') return navShown(v, 'ideologies') && signed(x.amount) !== '0';
     return x.kind === 'research' || x.kind === 'program' || num(x.amount) !== '0';
   });
+  const of = (kind: StartRow['kind']) => rows.filter((x) => x.kind === kind);
   const from = (x: StartRow) => x.parts.map((p) => p.label).join('; ');
-  const research = new Map<string, string[]>();
-  for (const x of rows) if (x.kind === 'research') research.set(from(x), [...(research.get(from(x)) ?? []), x.name]);
-  const line = (key: string, label: ComponentChildren, amount: string, parts: ComponentChildren[]) => (
-    <tr key={key} data-start={key} data-amount={amount}>
-      <td>
-        {label}
-        {parts.map((p, i) => (
-          <div class="start-part small" key={i}>
-            {p}
-          </div>
-        ))}
-      </td>
-      <td class="num">{amount}</td>
-    </tr>
+  const research = new Map<string, StartRow[]>();
+  for (const x of of('research')) research.set(from(x), [...(research.get(from(x)) ?? []), x]);
+  // Several sources share a line, each with its amount.
+  const sources = (x: StartRow) =>
+    x.parts
+      .map((p) => (x.parts.length > 1 ? `${x.kind === 'ideology' ? signed(p.amount) : x.kind === 'resource' ? held(p.amount) : num(p.amount)}: ${p.label}` : p.label))
+      .join(' · ');
+  const line = (key: string, icon: ComponentChildren, name: ComponentChildren, amount: string, source: string) => (
+    <div class="ret-start" key={key} data-start={key} data-amount={amount}>
+      {icon}
+      <div>
+        <span class="ret-start-name">{name}</span> <strong>{amount}</strong>
+        <div class="ret-source small">{source}</div>
+      </div>
+    </div>
   );
+  const resources = inPanelOrder(v.resources, of('resource'), (x) => x.id);
+  const buildings = of('building');
+  const mind = [...of('ideology'), ...of('program')];
   return (
-    <table class="grid-table start-table" data-testid="next-start">
-      <tbody>
-        {rows
-          .filter((x) => x.kind !== 'research')
-          .map((x) =>
+    <div class="ret-cards" data-testid="next-start">
+      {resources.length > 0 && (
+        <div class="card ret-card" data-card="stockpile">
+          <Filler src={buildingArt('storage_depot')} />
+          <h3>{panelText('retirement.stockpile')}</h3>
+          <div class="ret-stock">{resources.map((x) => line(`resource:${x.id}`, <ResChip v={v} id={x.id} size={18} />, x.name, startAmount(v, x), sources(x)))}</div>
+        </div>
+      )}
+      {buildings.length > 0 && (
+        <div class="card ret-card" data-card="buildings">
+          <Filler src={projectArt('foundation_grant')} />
+          <h3>{panelText('retirement.buildings')}</h3>
+          <div class="ret-buildings">
+            {buildings.map((x) => line(`building:${x.id}`, <img class="ret-building" src={buildingArt(x.id)} alt="" draggable={false} />, x.name, `×${startAmount(v, x)}`, sources(x)))}
+          </div>
+        </div>
+      )}
+      {mind.length + research.size > 0 && (
+        <div class="card ret-card" data-card="mind">
+          <Filler src={buildingArt('data_center')} />
+          <h3>{panelText('retirement.mind')}</h3>
+          {mind.map((x) =>
+            x.kind === 'ideology'
+              ? line(`ideology:${x.id}`, <Chip id={x.id} title={x.name} size={18} />, x.name, startAmount(v, x), sources(x))
+              : line(`program:${x.id}`, <NavIcon id="programs" size={18} />, panelText('retirement.startup_program', { name: x.name }), '', sources(x)),
+          )}
+          {[...research].map(([label, items]) =>
             line(
-              `${x.kind}:${x.id}`,
-              <>
-                {x.kind === 'resource' && <ResChip v={v} id={x.id} />}
-                {x.kind === 'ideology' && <Chip id={x.id} title={x.name} />} {x.kind === 'program' ? panelText('retirement.startup_program', { name: x.name }) : x.name}
-              </>,
-              startAmount(v, x),
-              x.parts.map((p) => (x.parts.length > 1 ? `${x.kind === 'ideology' ? signed(p.amount) : x.kind === 'resource' ? held(p.amount) : num(p.amount)}: ${p.label}` : p.label)),
+              `research:${label}`,
+              <NavIcon id="research" size={18} />,
+              items.flatMap((x, i) => [
+                i > 0 ? ' ' : '',
+                <span class="ret-research" key={x.id}>
+                  <ResearchChip id={x.id} category={x.category ?? ''} title={x.name} size={14} /> {x.name}
+                  {i < items.length - 1 ? ',' : ''}
+                </span>,
+              ]),
+              'researched',
+              label,
             ),
           )}
-        {[...research].map(([label, names]) => line(`research:${label}`, names.join(', '), 'researched', [label]))}
-      </tbody>
-    </table>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -137,15 +215,18 @@ function CarriesOver({ v }: { v: View }) {
 }
 
 /** What Earth's scientists do through the gap (444, Matt): the ticked tracks with some Focus
- * held, else an even split; the engine says which. Nothing when a retirement costs no days. */
+ * held, else an even split; the engine says which. No card when a retirement costs no days. */
 function GapResearch({ v }: { v: View }) {
   const et = v.earth_tech;
   if (!et?.gap || et.gap.tracks.length === 0) return null;
   const tracks = andList(trackNames(et, et.gap.tracks));
   return (
-    <p class="small" data-testid="gap-research">
-      <PanelLine id={et.gap.focused ? 'retirement.gap_focused' : 'retirement.gap_even'} vars={{ tracks }} />
-    </p>
+    <Section title={panelText('retirement.between_runs')} cls="card ret-card">
+      <Filler src={projectArt('science_institute_grant')} />
+      <p data-testid="gap-research">
+        <PanelLine id={et.gap.focused ? 'retirement.gap_focused' : 'retirement.gap_even'} vars={{ tracks }} />
+      </p>
+    </Section>
   );
 }
 
@@ -163,56 +244,53 @@ export function Retirement({ s }: { s: Store }) {
   };
   return (
     <div class="panel" data-panel="retirement">
-      <PanelHeader title="Retirement" help="retirement.intro" />
+      <div class="ret-banner" style={{ '--ret-picture': `url(${RETIRE_BANNER})` }}>
+        <PanelHeader title="Retirement" help="retirement.intro" />
+        {!confirming ? (
+          <button type="button" class="big" data-testid="retire" disabled={!v.can_retire} onClick={() => setConfirming(true)} {...retireHoverProps}>
+            Retire Now
+          </button>
+        ) : (
+          <div class="confirm">
+            <span><PanelLine id="retirement.confirm" vars={{ run: v.run + 1 }} /></span>
+            <button
+              type="button"
+              class="big danger"
+              data-testid="retire-confirm"
+              disabled={!v.can_retire}
+              {...retireHoverProps}
+              onClick={() => {
+                setConfirming(false);
+                act({ type: 'retire' });
+              }}
+            >
+              Yes, retire
+            </button>
+            <button type="button" onClick={() => setConfirming(false)}>
+              Cancel
+            </button>
+          </div>
+        )}
+      </div>
       <Section title={`This run (${runDateText(v, v.day)})`}>
-        <Rows
-          rows={[
-            ['Credits earned', num(v.run_stats.credits_earned)],
-            ['Shipments completed', v.run_stats.shipments],
-            ['Buildings built', v.run_stats.buildings_built],
-            [panelText('retirement.peak_energy'), perDay(v.run_stats.peak_energy)],
-            ['Research completed', v.run_stats.research_completed],
-            // 445: the bottom bar's number, a program's `run day` (the days finished: the day
-            // being run is not in it).
-            ['Uptime', <span {...tip(uptimeDays(v.day))}>{uptimeText(v.day, v.days_per_year)}</span>],
-          ]}
-        />
+        <ThisRun v={v} />
       </Section>
       <Section title={panelText('retirement.next_base')} testid="next-start-section">
         <NextStart v={v} />
       </Section>
-      <Section title={panelText('retirement.next_bonuses')}>
-        <NextRunRows v={v} />
-      </Section>
-      <Section title={panelText('retirement.what_carries')}>
-        <CarriesOver v={v} />
-        <GapResearch v={v} />
-      </Section>
-      {!confirming ? (
-        <button type="button" class="big" data-testid="retire" disabled={!v.can_retire} onClick={() => setConfirming(true)} {...retireHoverProps}>
-          Retire Now
-        </button>
-      ) : (
-        <div class="confirm">
-          <span><PanelLine id="retirement.confirm" vars={{ run: v.run + 1 }} /></span>
-          <button
-            type="button"
-            class="big danger"
-            data-testid="retire-confirm"
-            disabled={!v.can_retire}
-            {...retireHoverProps}
-            onClick={() => {
-              setConfirming(false);
-              act({ type: 'retire' });
-            }}
-          >
-            Yes, retire
-          </button>
-          <button type="button" onClick={() => setConfirming(false)}>
-            Cancel
-          </button>
+      <div class="ret-cards">
+        <div class="ret-column">
+          <Section title={panelText('retirement.next_bonuses')} cls="card ret-card">
+            <Filler src={projectArt('starting_science')} />
+            <NextRunRows v={v} />
+          </Section>
+          <GapResearch v={v} />
         </div>
-      )}
+        <Section title={panelText('retirement.what_carries')} cls="card ret-card">
+          <Filler src={projectArt('blueprint_archive')} />
+          <CarriesOver v={v} />
+        </Section>
+      </div>
       {s.cheatsEnabled && <TestModes v={v} />}
     </div>
   );

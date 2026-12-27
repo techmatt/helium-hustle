@@ -1206,6 +1206,8 @@ export interface StartRow {
   kind: 'resource' | 'building' | 'research' | 'ideology' | 'program';
   id: string;
   name: string;
+  /** A research item's category (its chip's color); null for the rest. */
+  category: string | null;
   amount: Fx;
   parts: { label: string; amount: Fx }[];
 }

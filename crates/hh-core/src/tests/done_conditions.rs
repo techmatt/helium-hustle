@@ -109,11 +109,11 @@ fn kept_and_forever_things_count() {
     assert!(!holds(&r, &g, lines[0]));
     assert!(holds(&r, &g, lines[2]));
     // A `forever` project's own book.
-    assert!(!holds(&r, &g, "if lasting science complete"));
+    assert!(!holds(&r, &g, "if lasting research complete"));
     let p = content().project("starting_science").unwrap();
     assert_eq!(p.scope, crate::content::Scope::Forever);
     g.career.forever_projects.completions.insert(p.id.clone(), 1);
-    assert!(holds(&r, &g, "if lasting science complete"));
+    assert!(holds(&r, &g, "if lasting research complete"));
     // Before Conditional Logic the line is locked, as any `if`.
     g.career.flags.remove(programs::IF_FLAG);
     let e = Entry::new(parse_op(lines[0]).unwrap());

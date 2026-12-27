@@ -37,7 +37,7 @@ The grid and the tracks' levers: [earth-tech.md](earth-tech.md). A cost is a pro
 | 6 | Dream relief +50% | research | Research Dream relief +50% (3,000 Science): Dream upgrade: +100% Helium-3 cost, +50% Boredom relief. |  |
 | 7 | Creative Frenzy | passive | Income: +25% Science gain (while boredom is above 75% of its cap). |  |
 | 8 | Fringe Axiom I | Axiom, passive | Cortex: +1 Rhetoric Axiom. Cortex: +1 Talent point. | Production: +10% Energy. |
-| 9 | Lasting science | project, passive | Project Lasting science (50,000 Credits, 5,000 Science, 2,000 Circuit Boards, kept forever): Every run starts with 100 Science. +1 Science/day. Income: +10% Science gain (once Lasting science is complete). |  |
+| 9 | Lasting research | project, passive | Project Lasting research (50,000 Credits, 5,000 Science, 2,000 Circuit Boards, kept forever): Every run starts with 100 Science. Earth's scientists make 2 more Earth Tech a day. Income: +10% Science gain (once Lasting research is complete). |  |
 | 10 | Fringe Axiom II | Axiom, passive | Cortex: +1 Logistics Axiom. Cortex: +1 Talent point. | Production: +10% Titanium. |
 | 11 | — | empty |  |  |
 | 12 | Swarm Jammer | project | Dr. Quinn's group designs a device that feeds the swarm's scouts noise. Project Swarm Jammer (30,000 Credits, 1,500 Circuit Boards, 3,000 Science, 5,000 Energy): Strips the swarm's intel every day. That is 6 swarm intel a day. |  |

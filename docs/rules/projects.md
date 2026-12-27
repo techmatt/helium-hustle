@@ -17,7 +17,7 @@ excess production funding projects: [projects-ships.md](projects-ships.md).
   timeline 1's book: a `timeline` project completed in Act 1 (the Telescope) still counts as
   completed after the reveal, until timeline 1 ends.
 - `forever`: kept through every timeline end, progress and completions both (271: Fringe
-  R9's "Lasting science", no longer offered once completed).
+  R9's "Lasting research", no longer offered once completed).
 
 Funding rates always live in the run: every project's rates are zero at the start of each
 run, so a `timeline` project must be funded again after a retirement (its progress stays).
@@ -83,7 +83,7 @@ completes (466; `Run.project_until`), however it was paid.
 **Rewards** (`rewards` on the row, a list): each kind, how long it holds and how a repeatable
 row's stack: [projects-rewards.md](projects-rewards.md).
 
-Every Act 2 project is timeline-scoped (Matt, Dec 4), but Fringe R9's Lasting science (`forever`).
+Every Act 2 project is timeline-scoped (Matt, Dec 4), but Fringe R9's Lasting research (`forever`).
 
 **What the player sees.** Each project's view carries its unlock and its rewards as text,
 written by the engine from the row (a gated building shows as "Opens ..."); the Projects
@@ -125,7 +125,7 @@ waits. `fund <project> <resource> <N | max> [up to N]` (470) sets one cost's ([p
 ## Content
 
 `content/projects.json` (eight Ships-group classes: [projects-ships.md](projects-ships.md); the Dyson Sphere: draft, [timeline.md](timeline.md)); every
-row is `timeline` but one `forever`: Fringe's starting science. Each has `scope`, `unlock`, `costs`,
+row is `timeline` but one `forever`: Fringe's Lasting research. Each has `scope`, `unlock`, `costs`,
 `rewards` (only the Ships group's classes and the Science Institute Grant repeat; no row has `min_days`).
 
 **The rows**: what each draft row (the Telescope, Artificial Cognition, Blueprint Archive and

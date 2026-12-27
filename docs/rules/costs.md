@@ -129,7 +129,7 @@ titanium, science and circuit costs ([projects.md](projects.md), *Cost and the m
 | `research_archive` | credits 10000, ice 1000, science 1000 | - |
 | `market_cornering` | circuits 200, credits 5000 | - |
 | `speculator_dossier` | credits 100, science 150 | - |
-| `deep_space_telescope` | circuits 500, credits 10000, science 1000, titanium 1000 | - |
+| `deep_space_telescope` | circuits 500, credits 20000, science 1000, titanium 1000 | - |
 | `artificial_cognition` | circuits 1000, credits 25000, science 2000, titanium 1000 | - |
 | `science_institute_grant` | credits 25000, science 1000 | 1.25 |
 | `dyson_sphere` | credits 20000, dyson_material 1000 | - |

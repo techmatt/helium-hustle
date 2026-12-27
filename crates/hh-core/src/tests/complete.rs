@@ -89,7 +89,7 @@ fn each_kind_of_word_completes() {
     // Fringe row 9's project (513: its name; it began with a number before).
     let mut late = g.clone();
     late.career.unlocked.projects.insert("starting_science".into());
-    assert_eq!(tab_at(&r, &late, "fund las", 0).as_deref(), Some("fund lasting science"));
+    assert_eq!(tab_at(&r, &late, "fund las", 0).as_deref(), Some("fund lasting research"));
     // `else` only where one fits.
     assert_eq!(tab_at(&r, &g, "if credits > 5\n  2x sell cl", 1).as_deref(), Some("  2x sell cloud compute"));
     assert_eq!(tab_at(&r, &g, "if credits > 5\n  idle\nel", 2).as_deref(), Some("else:"));

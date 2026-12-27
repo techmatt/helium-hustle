@@ -663,6 +663,44 @@ fn projects_raise_earths_own_research() {
     assert_eq!(own(&g), base, "a new timeline starts without them");
 }
 
+/// 514 (Matt): Fringe row 9's Lasting research adds 2 a day to Earth's own research as Artificial
+/// Cognition's does, but for good: split over the tracks, Focus taking its share, through a
+/// retirement's gap, named on the view, and on from the first day of every later timeline.
+#[test]
+fn lasting_research_raises_earths_own_for_good() {
+    let r = rules();
+    let mut g = later(&r, 7);
+    let base = r.p.earth_tech.passive_per_day.mul_int(3);
+    let want = base + f("2");
+    let named = |g: &GameState| {
+        let v = r.view(g).earth_tech.unwrap();
+        (v.passive, v.own_sources.iter().find(|x| x.source == "starting_science").map(|x| (x.name, x.per_day)))
+    };
+    assert_eq!(named(&g), (base, None));
+    crate::modules::projects::mark_completed(&mut g, "starting_science");
+    assert_eq!(named(&g), (want, Some(("Lasting research", f("2")))));
+    let sum = |g: &GameState| ["industry", "space", "society", "fringe"].iter().fold(Fx::ZERO, |a, t| a + pts(g, t));
+    super::set_rank(&r, &mut g, "humanist", 4);
+    r.apply(&mut g, &Action::SetEarthTechTrack { track: "fringe".into(), on: true }).unwrap();
+    set(&mut g, "earth_tech_points", "0");
+    let (s0, f0) = (sum(&g), pts(&g, "fringe"));
+    earth_tech::day(&r, &mut g);
+    assert_eq!(sum(&g) - s0, want);
+    // (Three tracks don't divide it: each one's share rounds down.)
+    let focused = want * earth_tech::focus_share(&r, &g) - (pts(&g, "fringe") - f0);
+    assert!(focused >= Fx::ZERO && focused < f("0.00001"), "Focus takes its share of it: {focused} off");
+    let days = (timeline::gap_end(&r, &g).unwrap() - g.saga.timeline.as_ref().unwrap().day) as i64;
+    let s0 = sum(&g);
+    super::support::retire(&r, &mut g);
+    assert_eq!(sum(&g) - s0, want.mul_int(days), "the gap");
+    super::reach_arrival(&r, &mut g);
+    assert_eq!(named(&g), (want, Some(("Lasting research", f("2")))), "the next timeline, from its start");
+    let s0 = sum(&g);
+    earth_tech::day(&r, &mut g);
+    assert_eq!(sum(&g) - s0, want, "and its first day");
+    assert!(!g.run.today.flows.get("science").is_some_and(|m| m.contains_key("project:starting_science")));
+}
+
 /// An amount that doesn't divide by the tracks loses nothing, and a gain multiplier is in
 /// the sources, which add up to what lands.
 #[test]

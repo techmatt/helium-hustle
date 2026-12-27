@@ -60,7 +60,7 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   analysis). **Act 1 is one run (Matt, 2026-12-07; 288, replacing the three-run arc of 180,
   its "not in one run" bar and its run-3 sizing checks; [act1.md](act1.md)):** the
   Telescope's quest completing ends the run at once and Act 2 starts on a fresh base.
-  **Its cost** (Matt, Dec 10; 324) is one for the three axes; Matt adjusts it from play. No item changes it, or any other cost, to make a bar pass. The sim
+  **Its cost** (Matt, Dec 10; 324; its credits doubled in every act, Dec 26; 514) is one for the three axes; Matt adjusts it from play. No item changes it, or any other cost, to make a bar pass. The sim
   player stands in for a strong player with a well-built base, so where it falls short it
   is fixed (*Sim players are proxies*, [sim.md](sim.md)). In a later timeline's rebuild,
   progress carries across its runs. No `min_days` (*default, 177*).

@@ -1719,9 +1719,9 @@ Philanthropy Foundation
 
 You endow a foundation that supports causes across Earth. The goodwill makes every faction easier to win over.
 
-### `projects:starting_science.name` 40558c37
+### `projects:starting_science.name` f6132620
 
-Lasting science
+Lasting research
 
 ### `projects:starting_science.description` 7ae3a657
 
@@ -2447,9 +2447,9 @@ Fringe Axiom I
 ### `earth_tech:fringe_axiom_1.addon.description` e3b0c442
 
 
-### `earth_tech:starting_science_tech.name` 40558c37
+### `earth_tech:starting_science_tech.name` f6132620
 
-Lasting science
+Lasting research
 
 ### `earth_tech:starting_science_tech.description` e3b0c442
 
@@ -5379,6 +5379,22 @@ Focus starts at {share}
 ### `panels:retirement.next_base.text` bc3042bd
 
 Your next base will start with…
+
+### `panels:retirement.stockpile.text` 9b11b7f0
+
+Stockpile
+
+### `panels:retirement.buildings.text` 4e0445c4
+
+Buildings
+
+### `panels:retirement.mind.text` a765af77
+
+Mind
+
+### `panels:retirement.between_runs.text` 30c77360
+
+Between runs
 
 ### `panels:retirement.next_bonuses.text` 8f6d56f1
 

@@ -40,6 +40,8 @@ pub struct StartRow {
     pub kind: &'static str,
     pub id: String,
     pub name: String,
+    /// A research item's category (its chip's color); null for the rest.
+    pub category: Option<&'static str>,
     /// The parts' sum: a resource's amount, a building's copies, 1 for research and a program,
     /// an ideology's score.
     pub amount: Fx,
@@ -113,7 +115,11 @@ pub fn next_start(r: &Rules, g: &GameState) -> Vec<StartRow> {
                 Kind::Program => p.id.clone(),
                 _ => super::name(&p.id),
             };
-            rows.push(StartRow { kind, id: p.id.clone(), name, amount: Fx::ZERO, parts: Vec::new() });
+            let category = match p.kind {
+                Kind::Research => c.research.iter().find(|x| x.id == p.id).map(|x| x.category.as_str()),
+                _ => None,
+            };
+            rows.push(StartRow { kind, id: p.id.clone(), name, category, amount: Fx::ZERO, parts: Vec::new() });
         }
         let row = rows.last_mut().expect("just put in");
         row.amount += p.amount;

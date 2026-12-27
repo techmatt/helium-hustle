@@ -1,0 +1,16 @@
+{
+  "_note": "514: the Retirement page's banner, the old base going dark. Drawn with scripts/art/gen.mjs, round retire_banner_r1; the shipped cut is made by banner.py beside this file.",
+  "preamble": "Art for a sci-fi idle game about HELIOS, an artificial intelligence that runs helium-3 mining on the Moon. Near-future, clean and plausible engineering: white and light gray hulls with orange safety trim, warm gray lunar regolith, an amber accent (warm lit windows, lamps).",
+  "painterly": "Style: painterly space concept art for a game, matching a set of painted story slides: hard, crisp light, deep black-brown shadows, painted surfaces with thick visible brush strokes, large readable masses of light and shadow. A hand-painted illustration, never a photograph, never a photoreal 3D render, never anime, never a clean vector or cel-shaded sprite, never pixel art.",
+  "shape": "Image shape: very wide panorama, 3:1 landscape. Fill the whole frame edge to edge: no border, no letterbox bars, no vignette frame.",
+  "banner": "A slim banner across the top of a game page, shown only about 140 pixels tall and cropped even thinner on wide screens: everything that matters sits in one horizontal band through the middle third of the height, with only plain dark sky above it and plain dark regolith below. The left half of the picture is calm, dark and low in detail (empty ground and sky), because light text and a button sit over it; the base stands in the right half. Muted, low-contrast, desaturated colors: a quiet picture, not a dramatic one.",
+  "no_text": "No readable text, letters, numbers or logos anywhere in the picture. No people.",
+  "body": ["preamble", "<refs>", "painterly", "banner", "<parts>", "<subject>"],
+  "refs": {
+    "base": ["a1_retire.webp.png", "a story slide already in the game: HELIOS's lunar mining base at dusk. Match its painting style and use it as the look of the base, but paint a new, much wider and quieter picture, without the Earth and without the telescope dish"]
+  },
+  "draws": {
+    "banner-1": {"refs": ["base"], "parts": ["no_text"], "subject": "The old base being shut down for the last time, seen from far off along the lunar horizon: a long low row of buildings, tanks, solar panels, a launch gantry and a parked excavator, already mostly unlit silhouettes in cold blue-gray shade. The lamps are going out one after another from left to right: only the last two or three windows and one mast lamp at the far right still glow a dim amber. A few faint stars. Still, a little sad, restful."},
+    "banner-2": {"refs": ["base"], "parts": ["no_text"], "subject": "The old base after shutdown, at lunar nightfall: the edge of the last sunlight is sliding off the plain, one thin warm rim still touching the tops of the habitat, two storage tanks, a gantry and an idle excavator in the right half, everything under it sunk in deep blue-brown shadow. All windows are dark but one small amber one. Tire tracks lead away into the empty dark ground at the left. A few faint stars."}
+  }
+}

@@ -1484,15 +1484,160 @@ ul.plain {
 .desc.modified {
   cursor: help;
 }
-/* Where each thing the next base starts with comes from, under its name (489). */
-.start-part {
-  color: var(--muted);
-  padding-left: 8px;
+/* ---- the Retirement page (514) ---- */
+[data-panel='retirement'] {
+  container-type: inline-size;
 }
-.start-table td.num {
-  text-align: right;
-  vertical-align: top;
+/* The old base going dark, one picture in both themes (as the Story act bands): light text on
+   its dark left, the base at the right at a size the banner's height holds. */
+.ret-banner {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: clamp(124px, 11cqw, 160px);
+  margin-bottom: 10px;
+  padding: 12px 16px;
+  border: 1px solid color-mix(in srgb, #f5a524 35%, #000);
+  border-radius: 6px;
+  color: #f3eee6;
+  background:
+    linear-gradient(90deg, #161416 28%, rgb(22 20 22 / 72%) 50%, rgb(22 20 22 / 15%) 78%),
+    var(--ret-picture) 100% 30% / max(72%, 660px) auto no-repeat,
+    #161416;
+}
+.ret-banner .panel-head {
+  margin: 0;
+}
+.ret-banner .panel-help {
+  color: #cfc8bd;
+}
+.ret-banner button.big {
+  align-self: flex-start;
+}
+.ret-tiles {
+  display: grid;
+  grid-template-columns: repeat(6, auto);
+  justify-content: start;
+  gap: 8px;
+}
+.card.ret-tile {
+  gap: 2px;
+  padding: 8px 12px;
+}
+.ret-tile-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-head);
+  font-size: 22px;
+  line-height: 26px;
+}
+.ret-tile-top strong {
+  font-weight: 700;
+}
+@container (max-width: 860px) {
+  .ret-tiles {
+    grid-template-columns: repeat(3, auto);
+  }
+}
+/* As many cards a row as fit, each as wide as what it lists. */
+.ret-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(284px, max-content));
+  align-items: start;
+  gap: 8px;
+}
+.ret-column {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.card.ret-card {
+  max-width: 470px;
+  margin: 0;
+  padding: 8px 12px 10px;
+  isolation: isolate;
+}
+.ret-card > .fold-body {
+  padding: 0;
+}
+.ret-card > h3 {
+  font-size: 15px;
+}
+.ret-filler {
+  position: absolute;
+  z-index: -1;
+  right: 6px;
+  bottom: 4px;
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  /* Faint: a short card's text runs over it. */
+  opacity: 0.16;
+  pointer-events: none;
+  user-select: none;
+}
+.ret-start {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.ret-start > :first-child {
+  flex: none;
+}
+.ret-stock {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ret-stock .ret-start-name {
+  display: inline-block;
+  min-width: 76px;
+}
+.ret-source {
+  color: var(--muted);
+}
+.ret-buildings {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  justify-content: start;
+  gap: 8px 16px;
+}
+.ret-building {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+/* A name never leaves its chip at a line's end. */
+.ret-research {
+  display: inline-block;
+}
+.ret-research .chip {
+  vertical-align: -2px;
+}
+.ret-rows {
+  display: table;
+  margin: 0;
+}
+.ret-rows dt {
   white-space: nowrap;
+}
+.ret-rows > div {
+  display: table-row;
+}
+.ret-rows dt,
+.ret-rows dd {
+  display: table-cell;
+  margin: 0;
+  padding: 2px 14px 2px 0;
+}
+.ret-card .carries-over {
+  margin: 0;
+  padding-left: 18px;
+}
+.ret-card p {
+  margin: 0;
 }
 .cards {
   display: grid;
@@ -1799,7 +1944,7 @@ div.effect-source {
 }
 .grid-table.kv td:first-child {
   color: var(--muted);
-  /* One value column for every table on a page (Stats, Retirement, the summary). */
+  /* One value column for every table on a page (Stats, the summary). */
   width: 60%;
 }
 /* The goods in order on one row, wrapping when narrow. */

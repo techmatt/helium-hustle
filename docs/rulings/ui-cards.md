@@ -71,6 +71,15 @@ Split from [ui.md](ui.md) in 289. The rest of the UI rulings are there.
 - **The Retirement panel lists what the next base starts with (Matt, Dec 24; 489),** "Your next base
   will start with…": every resource, building, research, score and program, each part by its source.
   The best run Act 1's end counts is no run: Stats reads "none yet" until a run beats it.
+- **The Retirement page's layout (Matt, Dec 26; 514).** Everything sits beside what it names, and cards are
+  as wide as what they list, never stretched. Top down: a banner (the old base going dark, one muted picture
+  in both themes) holding the header, the Retire button and its two-step confirm; This run as one strip of tiles
+  (icon, big number, label under it); "Your next base will start with…" as three cards, Stockpile, Buildings (the
+  game's own pictures) and Mind (scores, startup program, research), two then one as the page narrows, a source in small gray under
+  its name and several on one line, each with its amount; the rest as cards in two columns. A card with
+  nothing to list isn't drawn. *Defaults (514):* the three next-base cards fold together, under their heading, every other section alone;
+  what Earth's scientists do in the gap is a card of its own, "Between runs"; each card's faded picture sits in its
+  bottom right corner, behind the text.
 
 ## Help cards
 

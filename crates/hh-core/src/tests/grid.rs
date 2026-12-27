@@ -490,8 +490,9 @@ fn the_grids_projects_open_with_their_rows_and_do_what_they_say() {
     assert_eq!(economy::land_per_purchase(&r, &grant), f("18"));
     retire(&r, &mut grant);
     assert_eq!(economy::land_owned(&grant), f("37"), "30, +25%, whole");
-    // Fringe row 9's career project: every run starts with 100 more science and each day makes 1
-    // (513); once built, the row is a +10% science passive instead.
+    // Fringe row 9's career project: every run starts with 100 more science (its Earth Tech:
+    // `lasting_research_raises_earths_own_for_good`); once built, the row is a +10% science
+    // passive instead.
     let mut g = with_tech(&r, &["starting_science_tech"]);
     let sci0 = m(&r, &g, "science_output_mult");
     projects::mark_completed(&mut g, "starting_science");
@@ -502,9 +503,8 @@ fn the_grids_projects_open_with_their_rows_and_do_what_they_say() {
     r.apply(&mut g, &Action::Retire).unwrap();
     assert!(g.amount("science") >= f("100"), "100 starting science");
     let had = g.amount("science");
-    let each = m(&r, &g, "science_output_mult");
     r.advance(&mut g, 1);
-    assert_eq!(g.amount("science") - had, each, "1 a day, times the science bonuses");
+    assert_eq!(g.amount("science"), had, "no science a day from it (514)");
 }
 
 /// The research Earth Tech opens shows only while its row (or part) is held.

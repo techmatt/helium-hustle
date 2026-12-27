@@ -17,6 +17,7 @@
 // renamed them to bare stems, and 095's new line moved beats, so that script no longer
 // matches content: rerun it only after updating its beat-to-stem map).
 
+import retireBanner from '../assets/story/retire_banner.webp';
 import { stems } from './assets';
 
 const STARS: [number, number, number][] = [
@@ -47,6 +48,10 @@ const QUEST_PICTURES = stems(import.meta.glob<string>('../assets/quests/*.webp',
 export function actBand(act: number, card?: string): string | undefined {
   return (card ? SCENE_PANELS[card] : undefined) ?? ACT_BANDS[`act${act}`];
 }
+
+/** The Retirement page's banner, the old base going dark (514; made by
+ * experiments/results/514_retirement_page_pass_and_two_numbers/art/banner.py). */
+export const RETIRE_BANNER: string = retireBanner;
 
 /** An act scene slide's panel (its `image` stem), undefined when there is no file yet. */
 export function scenePanel(stem: string): string | undefined {

@@ -52,8 +52,9 @@ generated from content; how the special ones work: [rules/earth_tech_rows.md](..
   - **Society:** R2's other pick is +15% ideology gain on every axis; R5 the Broadcast Tower says its nudge as every
     market's resting demand, 50% to 60%, read from the params; R6 the Mining Charter and R10 the Fusion
     Accord (they changed places); R7 the Philanthropy Foundation.
-  - **Fringe:** R4 Theorize gives 0.1 Insight; R5 the shorter retirement gaps; R9's project also makes 1 science a day,
-    for good, so it is named Lasting science *(default, 513)*.
+  - **Fringe:** R4 Theorize gives 0.1 Insight; R5 the shorter retirement gaps; R9's project, Lasting research, adds 2 a day to
+    Earth's own research, for good (Matt, Dec 26; 514, in place of 513's daily science). He chose 2 over 3 so
+    that Acts 3 to 5 have room to make the player feel powerful.
   - **Axiom nodes** each also give one talent point while held, gone with the timeline as the Axiom is; the Cortex names
     where it came from.
   - **The Mass Driver** answers loading being hard: no processor, upkeep, propellant or return wait. Each working

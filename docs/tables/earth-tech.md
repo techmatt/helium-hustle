@@ -18,7 +18,7 @@ A dash is an empty slot; "or" is a "Pick one".
 | 6 | 500,000 | — | Laser Uplink (project) | Mining Charter (project) | Dream relief +50% (research) |
 | 7 | 583,333 | Cryo Data Center (building) | Mass Driver (building) | Philanthropy Foundation (project) | Creative Frenzy (passive) |
 | 8 | 666,666 | Industry Axiom (Axiom, passive) | Aerospace Axiom (Axiom, passive) | Society Axiom (Axiom, passive) | Fringe Axiom I (Axiom, passive) |
-| 9 | 750,000 | Dreadnought-class (ship) | Ranger-class (ship) | Ark-class (ship) | Lasting science (project, passive) |
+| 9 | 750,000 | Dreadnought-class (ship) | Ranger-class (ship) | Ark-class (ship) | Lasting research (project, passive) |
 | 10 | 833,333 | — | — | Fusion Accord (project) | Fringe Axiom II (Axiom, passive) |
 | 11 | 916,666 | Fusion Plant (building) | Rapid Cycling (research) | — | — |
 | 12 | 1,000,000 | Total Mobilization (passive) | AEGIS Program (project) | Unity (passive) | Swarm Jammer (project) |
