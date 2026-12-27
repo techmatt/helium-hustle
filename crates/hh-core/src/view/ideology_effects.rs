@@ -7,8 +7,8 @@
 
 use serde::Serialize;
 
-use super::Text;
-use crate::content::{content, BuildingEffect, CommandEffect, AXES};
+use super::{LineMath, Text};
+use crate::content::{content, BuildingEffect, AXES};
 use crate::fx::Fx;
 use crate::modules::{cortex, earth_tech, economy, ideology, programs};
 use crate::rules::Rules;
@@ -22,8 +22,10 @@ use crate::state::GameState;
 /// - `land`: the next land purchase's price × `value` (positive Humanist ranks); `limit` its least.
 /// - `research`: Earth's own research + `value` = `step` × `factor` (`earth_tech_gain_mult`, every
 ///   track's) × `rank` Earth Tech a day (positive Rationalist ranks), once Earth Tech runs.
-/// - `cap`: the boredom cap of the axis's tool building × `value`; `cut`: its daily boredom cut;
-///   `relief`: a tool command's relief. `limit` the least a tool ever works at.
+/// - `dome`, `relief`, `science`: the axis's boredom tool, at any rank once the career has unlocked
+///   it (522): `math` holds the amounts one now gives and how each is made up. `dome`: one copy's
+///   boredom cap, then its daily cut; `relief`: one run's boredom (negative); `science`: one run's
+///   Science. `value` is the rank's own factor on them, `limit` the least it ever is.
 /// - `passive`: an axis's milestone passive (283), on while its rank is at least `rank`
 ///   (`passive_rank`): `subject` × `value`.
 /// - `concern`: Earth concern + `value` a day = `step` (`concern_per_rank`) × `rank` × `factor`
@@ -45,15 +47,17 @@ pub struct IdeologyEffect {
     pub factor: Fx,
     /// The limit `value` stands at now, if it does (the land price's least, a tool's).
     pub limit: Option<Fx>,
+    /// (522) A boredom tool's amounts now, each with its math; empty for the rest.
+    pub math: Vec<LineMath>,
 }
 
 fn row(axis: Option<Text>, kind: Text, subject: Option<String>, value: Fx, rank: i64, step: Fx) -> IdeologyEffect {
-    IdeologyEffect { axis, kind, subject, value, rank, step, factor: Fx::ONE, limit: None }
+    IdeologyEffect { axis, kind, subject, value, rank, step, factor: Fx::ONE, limit: None, math: Vec::new() }
 }
 
 /// The effects in force now, in axis order, then the ones of no axis. Only what the
-/// player has seen is named: an output or a tool not yet shown is left out (ui.md, nothing
-/// upcoming telegraphed), as are Insight before the Cortex and Earth Tech before Act 2.
+/// player has seen is named: an output not yet shown and a tool never unlocked in the career
+/// (522) are left out (ui.md, nothing upcoming telegraphed), as are Insight before the Cortex and Earth Tech before Act 2.
 pub(super) fn effects(r: &Rules, g: &GameState) -> Vec<IdeologyEffect> {
     let c = content();
     let p = &r.p.ideology;
@@ -88,31 +92,43 @@ pub(super) fn effects(r: &Rules, g: &GameState) -> Vec<IdeologyEffect> {
             let value = ideology::research_added(r, g) * gain;
             v.push(IdeologyEffect { factor: gain, ..row(Some(a), "research", None, value, rank, p.research_per_rank) });
         }
-        if rank != 0 {
-            let m = ideology::tool_factor_at(r, rank);
-            let step = if rank > 0 { p.tool_gain_per_rank } else { p.tool_loss_per_rank };
-            let tool = |kind: Text, name: &str| IdeologyEffect {
-                limit: (rank < 0 && m == p.tool_floor).then_some(m),
-                ..row(Some(a), kind, Some(name.to_string()), m, rank, step)
+        // Its boredom tool, once the career has unlocked it (522), at any rank.
+        let m = ideology::tool_factor_at(r, rank);
+        let step = if rank < 0 { p.tool_loss_per_rank } else { p.tool_gain_per_rank };
+        let tool = |kind: Text, name: &str, math: Vec<LineMath>| IdeologyEffect {
+            limit: (rank < 0 && m == p.tool_floor).then_some(m),
+            math,
+            ..row(Some(a), kind, Some(name.to_string()), m, rank, step)
+        };
+        let is_known = |b: &crate::content::Building| super::stock::building_known(g, b);
+        for b in c.buildings.iter().filter(|b| b.ideology.as_deref() == Some(a) && is_known(b)) {
+            // One copy's cap (`boredom::cap_value`) and daily cut (361, `boredom::building_relief_of`).
+            let (mut cap, mut cut) = (Fx::ZERO, Fx::ZERO);
+            for e in &b.effects {
+                match e {
+                    BuildingEffect::Store { resource, amount } if resource == economy::BOREDOM => cap += *amount,
+                    BuildingEffect::BoredomRelief { amount } => cut += *amount,
+                    _ => {}
+                }
+            }
+            let math = |base: Fx| LineMath {
+                base,
+                factors: super::stock::tool_factor(r, g, a).into_iter().collect(),
+                value: base * m,
             };
-            for b in c.buildings.iter().filter(|b| b.ideology.as_deref() == Some(a) && economy::visible(g, b)) {
-                let caps = |e: &BuildingEffect| matches!(e, BuildingEffect::Store { resource, .. } if resource == economy::BOREDOM);
-                if b.effects.iter().any(caps) {
-                    v.push(tool("cap", &b.name));
-                }
-                // 361: its daily cut (boredom.rs `building_relief_of`).
-                if b.effects.iter().any(|e| matches!(e, BuildingEffect::BoredomRelief { .. })) {
-                    v.push(tool("cut", &b.name));
-                }
+            v.push(tool("dome", &b.name, vec![math(cap), math(cut)]));
+        }
+        for cmd in &c.commands {
+            let Some((_, scales)) = programs::tool_scales(cmd).filter(|x| x.0 == a) else { continue };
+            if !super::commands::known(g, cmd) {
+                continue;
             }
-            // A flat relief only while it is one (a project may set a command's boredom to none,
-            // interpreter.rs `flat_boredom`).
-            for cmd in c.commands.iter().filter(|x| x.ideology.as_deref() == Some(a) && programs::visible(g, x)) {
-                let dream = matches!(cmd.effect, Some(CommandEffect::Dream));
-                if dream || programs::flat_boredom(r, g, cmd) < Fx::ZERO {
-                    v.push(tool("relief", &cmd.name));
-                }
-            }
+            let (kind, math) = if scales == economy::BOREDOM {
+                ("relief", super::commands::relief_math(r, g, cmd))
+            } else {
+                ("science", super::commands::science_math(r, g, cmd, &programs::flows(r, g, cmd).1))
+            };
+            v.extend(math.map(|x| tool(kind, &cmd.name, vec![x])));
         }
         // The milestone passive (283; crate::modifiers, `Source::Ideology`), while on.
         if ideology::passive_on(r, g, a) {

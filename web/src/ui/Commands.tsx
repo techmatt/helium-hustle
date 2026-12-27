@@ -135,7 +135,7 @@ function BuildCard({ v, program }: { v: View; program: number }) {
 }
 
 /** A boredom tool's relief as its math for the hover (289; Theorize's 499): every upgrade in, each
- * source named (Dream's Gardens, the axis's rank, research and talents); none for another command
+ * source named (Dream's Gardens and rank, research and talents); none for another command
  * or unmodified. */
 function reliefHow(c: CommandView): string | undefined {
   return c.boredom_math ? mathText(c.boredom_math, (x) => boredomText(x)) : undefined;
@@ -188,20 +188,22 @@ function FlowBlock({ v, c, n }: { v: View; c: CommandView; n: number }) {
   const made = c.pays ? { ...c.produces, credits: c.pays.value } : c.produces;
   // 513: Buy Power's own two figures.
   const math = n === 1 ? { ...c.flow_math, ...(c.pays && { credits: c.pays }), ...(c.science_math && { science: c.science_math }) } : undefined;
+  // The figure its axis's rank scales as a boredom tool: Dream's relief, Theorize's Science (522).
+  const mark = c.ideology && c.tool_scales ? { res: c.tool_scales, axis: c.ideology } : undefined;
   return (
     <>
       <FlowLines v={v} amounts={times(c.costs, n)} sign={-1} suffix="" math={n === 1 ? c.flow_math : undefined} />
-      <FlowLines v={v} amounts={times(made, n)} sign={1} suffix="" math={math} />
-      {/* Signed: a reducer (Dream, Theorize) reads "−2 Boredom", good news, with the icon of
-          the axis that scales it. */}
+      <FlowLines v={v} amounts={times(made, n)} sign={1} suffix="" math={math} mark={mark} />
+      {/* Signed: a reducer (Dream, Theorize) reads "−2 Boredom", good news, Dream's with
+          the icon of the axis that scales it. */}
       {boredomText(boredom) && (
         <div class={`flow ${boredom > 0 ? 'neg' : 'pos'}${how ? ' modified' : ''}`} data-testid="command-boredom" {...tip(how)}>
           <ResChip v={v} id="boredom" /> {boredomText(boredom)} Boredom
           {how && <ModMark />}
-          {c.ideology && (
+          {mark?.res === 'boredom' && (
             <>
               {' '}
-              <AxisMark v={v} axis={c.ideology} />
+              <AxisMark v={v} axis={mark.axis} />
             </>
           )}
         </div>

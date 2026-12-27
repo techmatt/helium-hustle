@@ -338,11 +338,11 @@ pub struct Command {
     pub requires: Requirement,
     pub costs: Amounts,
     pub produces: Amounts,
-    /// Flat boredom added per execution (negative: relief, × its axis's
-    /// boredom-tool factor when it has one).
+    /// Flat boredom added per execution (negative: relief, the same at every rank).
     pub boredom: Fx,
     /// The ideology axis whose boredom tool it is, if any (Dream, Theorize):
-    /// its relief is × that axis's tool factor. Using it never moves the axis's score
+    /// Dream's relief and Theorize's science are × that axis's tool factor
+    /// (`programs::tool_scales`). Using it never moves the axis's score
     /// (Matt, 242: only Fund does).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ideology: Option<String>,

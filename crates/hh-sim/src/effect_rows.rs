@@ -518,7 +518,7 @@ fn command_rows(x: &hh_core::content::Command) -> Vec<Row> {
 }
 
 /// What an ideology rank does (515), each at rank 1: what is made of the axis's outputs, its
-/// boredom tool (a building's cap and daily cut, a command's relief), the Humanist land price,
+/// boredom tool (a building's cap and daily cut, Dream's relief, Theorize's science), the Humanist land price,
 /// the Rationalist's Earth Tech a day and, from the config, an axis's Earth concern a day.
 fn rank_rows(r: &Rules, config: &Value, axis: &str) -> Vec<Row> {
     use hh_core::modules::ideology;
@@ -546,8 +546,12 @@ fn rank_rows(r: &Rules, config: &Value, axis: &str) -> Vec<Row> {
     }
     for x in c.commands.iter().filter(|x| x.ideology.as_deref() == Some(axis)) {
         // Dream's relief is the dream module's (a config number), not the command's own boredom.
-        let r = row(format!("{} relief", x.name), "mult").value(m).unit("relief");
-        v.push(if x.effect == Some(CommandEffect::Dream) { r } else { r.span(-x.boredom, -x.boredom * m) });
+        v.push(if x.effect == Some(CommandEffect::Dream) {
+            row(format!("{} relief", x.name), "mult").value(m).unit("relief")
+        } else {
+            let made = x.produces.get("science").copied().unwrap_or(Fx::ZERO);
+            row(format!("{} science", x.name), "mult").value(m).span(made, made * m).unit("yield")
+        });
     }
     if axis == ideology::LAND_AXIS {
         v.push(row("Land price", "mult").value(ideology::land_factor_at(r, 1)).unit("price"));

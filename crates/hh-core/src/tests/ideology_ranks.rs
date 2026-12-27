@@ -49,15 +49,56 @@ fn the_page_reads_every_effect_with_its_own_number() {
         rows,
         [
             ("nationalist", "output", "Titanium and Propellant", "0.955000"),
-            ("nationalist", "cap", "Recreation Dome", "0.850000"),
-            ("nationalist", "cut", "Recreation Dome", "0.850000"),
+            ("nationalist", "dome", "Recreation Dome", "0.850000"),
             ("humanist", "output", "Helium-3 and Insight", "0.955000"),
             ("humanist", "relief", "Dream", "0.850000"),
             ("rationalist", "output", "Circuit Boards and Science", "1.150000"),
             ("rationalist", "research", "", "2.500000"),
-            ("rationalist", "relief", "Theorize", "1.500000"),
+            ("rationalist", "science", "Theorize", "1.500000"),
         ]
     );
+}
+
+/// 522 (Matt): each boredom tool's line gives what one Dome, Dream or Theorize really does now, at
+/// any rank, with the math that makes it, once the career has unlocked the tool, whether or not
+/// this run has.
+#[test]
+fn each_boredom_tools_line_gives_its_amount_now_once_the_career_has_unlocked_it() {
+    let r = rules();
+    let mut g = revealed(&r, 3);
+    let amounts = |g: &GameState| -> Vec<(&str, Vec<Fx>)> {
+        let v = r.view(g);
+        let of = |e: &crate::view::IdeologyEffect| (e.kind, e.math.iter().map(|m| m.value).collect());
+        v.ideology_effects.iter().filter(|e| !e.math.is_empty()).map(of).collect()
+    };
+    assert_eq!(amounts(&g), [], "never unlocked: unshown");
+    g.career.unlocked.buildings.insert("recreation_dome".into());
+    g.career.unlocked.commands.extend(["dream".to_string(), "theorize".to_string()]);
+    let dome = content().building("recreation_dome").unwrap();
+    assert!(!economy::unlocked(&g, dome) && !programs::unlocked(&g, content().command("theorize").unwrap()));
+    for (rank, cap, cut, relief, science) in [
+        (0, "100", "0.2", "1", "0.5"),
+        (5, "150", "0.3", "1.5", "0.8625"),
+        (-4, "80", "0.16", "0.8", "0.376"),
+        (-20, "20", "0.04", "0.2", "0.07"),
+    ] {
+        for a in AXES {
+            set_rank(&r, &mut g, a, rank);
+        }
+        let want = [("dome", vec![f(cap), f(cut)]), ("relief", vec![-f(relief)]), ("science", vec![f(science)])];
+        assert_eq!(amounts(&g), want, "rank {rank}");
+        // The rules' own numbers: a Dome working, a Dream, a Theorize.
+        let mut h = g.clone();
+        let (was, relieved) =
+            (crate::modules::boredom::cap_value(&r, &h), crate::modules::boredom::building_relief(&r, &h));
+        own(&mut h, "recreation_dome", 1);
+        assert_eq!(crate::modules::boredom::cap_value(&r, &h) - was, f(cap));
+        assert_eq!(crate::modules::boredom::building_relief(&r, &h) - relieved, f(cut));
+        assert_eq!(crate::modules::dream::relief(&r, &h), f(relief));
+        let theorize = content().command("theorize").unwrap();
+        assert_eq!(programs::flows(&r, &h, theorize).1["science"], f(science));
+        assert_eq!(programs::flat_boredom(&r, &h, theorize), f("-0.2"), "the same at every rank");
+    }
 }
 
 /// A resource's breakdown names the rank behind its output, and none for a resource of no axis.
@@ -127,7 +168,7 @@ fn outputs_move_with_the_rank_where_they_are_made_and_no_price_does() {
     assert_eq!(made(&r, &h, "science", "project:research_archive"), f("2") * f("1.15"));
     let makes = |g: &GameState, id: &str| programs::flows(&r, g, content().command(id).unwrap()).1;
     assert_eq!(makes(&g, "introspect")["insight"], makes(&flat, "introspect")["insight"] * f("0.955"));
-    assert_eq!(makes(&g, "theorize")["science"], f("0.575"));
+    assert_eq!(makes(&g, "theorize")["science"], f("0.8625"), "0.5 × 1.5 as a boredom tool × 1.15 (522)");
     // Nothing bought does, and Energy, Credits, Regolith and Ice are no axis's.
     for c in content().commands.iter().filter(|c| c.buys()) {
         assert_eq!(makes(&g, &c.id), makes(&flat, &c.id), "{}", c.id);

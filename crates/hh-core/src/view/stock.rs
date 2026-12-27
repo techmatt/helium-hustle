@@ -140,6 +140,11 @@ pub(super) fn signed_rank(rank: i64) -> String {
     }
 }
 
+/// (376) Unlocked now or at any point this career.
+pub(super) fn building_known(g: &GameState, b: &Building) -> bool {
+    economy::visible(g, b) || g.career.unlocked.buildings.contains(&b.id)
+}
+
 /// The rank of the axis whose boredom tool this is, as a factor (`ideology::tool_factor`).
 pub(super) fn tool_factor(r: &Rules, g: &GameState, axis: &str) -> Option<Factor> {
     rank_factor(r, g, axis, ideology::tool_factor(r, g, axis))
@@ -397,7 +402,7 @@ pub(super) fn buildings(r: &Rules, g: &GameState, skip: bool) -> Vec<BuildingVie
                 unlocked: economy::unlocked(g, b),
                 lock_reason: lock_reason(g, b),
                 visible: economy::visible(g, b),
-                known: economy::visible(g, b) || g.career.unlocked.buildings.contains(&b.id),
+                known: building_known(g, b),
                 stall: g.run.today.stalls.get(&b.id).copied(),
                 starved: g.run.today.shorts.get(src).map(|s| short_view(r, g, src, s)),
                 buy: Action::Buy { building: b.id.clone() },

@@ -3102,9 +3102,9 @@ Show score breakdown
 
 Land price {pct}
 
-### `panels:ideologies.effect_research.text` 58dc3292
+### `panels:ideologies.effect_research.text` fe7f3c3f
 
-Earth's own research +{n} Earth Tech a day
+Earth's scientists make {n} more Earth Tech a day
 
 ### `panels:ideologies.effect_concern.text` 9ed1d227
 
@@ -3122,17 +3122,17 @@ This faction's timeline record softens what funding the others takes from it.
 
 Your Cortex talents slow that fade by {pct}.
 
-### `panels:ideologies.effect_cap.text` a667bb33
+### `panels:ideologies.effect_dome.text` d9886bf9
 
-{building} boredom cap {pct}
+Each {building} adds {cap} to the boredom cap and removes {cut} boredom a day.
 
-### `panels:ideologies.effect_cut.text` e2aaaf74
+### `panels:ideologies.effect_relief.text` 06af545d
 
-{building} daily boredom cut {pct}
+{command} removes {n} boredom.
 
-### `panels:ideologies.effect_relief.text` c6d900ce
+### `panels:ideologies.effect_science.text` e07effd9
 
-{command} boredom relief {pct}
+{command} makes {n} Science.
 
 ### `panels:retirement.intro.text` a4d380b1
 
@@ -4797,6 +4797,14 @@ This faction's score started this run at {start} and stands at {score}
 ### `panels:ideologies.math_below_limit.text` 621da2d4
 
 {step} × {count} {ranks} below 0, at most {value}
+
+### `panels:ideologies.math_cap.text` f4c858f5
+
+Boredom cap:
+
+### `panels:ideologies.math_cut.text` 44b0539f
+
+Boredom removed a day:
 
 ### `panels:ideologies.math_passive.text` fbc992b5
 

@@ -442,14 +442,14 @@ def ideology(d):
     others = {
         "Land price": lambda r: f"the next land purchase costs {share('land_cut_per_rank')} less per positive rank "
                                 f"(at most {share('land_cut_max')} less)",
-        "Earth's own research a day": lambda r: f"Earth's own research makes {num(r['value'])} more Earth Tech a day per positive rank",
+        "Earth's own research a day": lambda r: f"Earth's scientists make {num(r['value'])} more Earth Tech a day per positive rank",
         "Earth concern a day": lambda r: f"the alert level rises {num(r['value'])} more a day per positive rank",
     }
     blocks = []
     for axis in axes:
         made = [r["name"] for r in load("resources") if r.get("ideology") == axis]
         tagged = [b for b in d.buildings if b.get("ideology") == axis]
-        tools = []
+        tools, fixed = [], ""
         for b in tagged:
             does = []
             for e in b["effects"]:
@@ -461,14 +461,17 @@ def ideology(d):
                 tools.append(f"{b['name']}: {', '.join(does)} a copy")
         for c in d.commands:
             if c.get("ideology") == axis:
-                flat = (c["effect"] or {}).get("type") == "dream"
-                relief = Decimal(d.params["dream"]["relief"]) if flat else -Decimal(c["boredom"])
-                tools.append(f"{c['name']}: relieves {num(relief)} boredom each time it runs; costs {d.costs(c['costs'])}")
+                if (c["effect"] or {}).get("type") == "dream":
+                    does = f"relieves {num(Decimal(d.params['dream']['relief']))} boredom"
+                else:
+                    does = f"makes {num(c['produces']['science'])} Science"
+                    fixed = f" It also relieves {num(-Decimal(c['boredom']))} boredom, the same at every rank."
+                tools.append(f"{c['name']}: {does} each time it runs; costs {d.costs(c['costs'])}")
         if not tools or not made:
             raise ValueError(f"{axis}: no boredom tool or no output")
         known = {f"{x} made" for x in made} | {
             f"{b['name']} boredom {x}" for b in tagged for x in ("cap", "cut a day")} | {
-            f"{c['name']} relief" for c in d.commands if c.get("ideology") == axis}
+            f"{c['name']} {x}" for c in d.commands if c.get("ideology") == axis for x in ("relief", "science")}
         ranked = []
         for r in d.cards[f"ideology:{axis}.rank"]["rows"]:
             if r["what"] in others:
@@ -492,7 +495,7 @@ def ideology(d):
             f"## {axis.capitalize()}",
             f"- **Outputs:** {' and '.join(made)}, {either('output_gain_per_rank', 'output_loss_per_rank')}.\n"
             f"- **Boredom tool:** {'; '.join(tools)}. {either('tool_gain_per_rank', 'tool_loss_per_rank')}, never under "
-            f"{share('tool_floor')} of that.\n"
+            f"{share('tool_floor')} of that.{fixed}\n"
             f"- **Passive:** {'; '.join(ranked)}.",
             table(["Rank", "Kind", "Milestone"], body)]))
     # `ideology::score_for_rank`: base x (growth^n - 1) / (growth - 1), to `rank_figures` figures.

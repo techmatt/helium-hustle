@@ -32,7 +32,9 @@ right panel and popups [story-popups.md](story-popups.md); art direction and ref
   A figure an axis's boredom tool gives shows that axis's icon beside it.
   *Columns (Matt, Dec 20; 423; Dec 21, 437):* under its help line (*Panel text*) the top
   section is three columns, one a faction. Always shown: rank and score ("Rank 5 · score 510"; Matt, 515: no bare
-  multiplier anywhere on the page, each effect a plain line with its own number and what it applies to), one "This run" line with the run's net score change, and
+  multiplier anywhere on the page, each effect a plain line with its own number and what it applies to; Matt, 522: a
+  boredom tool's line gives what one Dome, Dream or Theorize does now, at any rank, once the career has ever
+  unlocked it, its hover how that is made up), one "This run" line with the run's net score change, and
   "Effects now" (or its "gives you nothing yet" line). "Show score breakdown", off by
   default, adds the change by source (your funding of it, +; the loss from funding each
   other faction, −) with the per-fund rates and their factors named ("−0.38 per Humanist

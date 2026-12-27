@@ -1,6 +1,6 @@
 //! 499 (Matt): a production bonus reaches everything the player makes and nothing a Buy command
-//! buys; Theorize's science and relief each take the Rationalist rank's own line (515); the cards
-//! show it.
+//! buys; Theorize's science takes the Rationalist rank twice, as a boredom tool and as science, and
+//! its relief never (522); the cards show it.
 
 use super::support::{hold, near};
 use super::{f, rules, set, set_rank};
@@ -20,21 +20,20 @@ fn adds_up(m: &LineMath) -> bool {
     near(x, m.value, Fx::EPSILON.mul_int(10))
 }
 
-/// 0.5 science and 0.2 boredom at rank 0; the science × the Rationalist output line, the relief ×
-/// its tool line, the science also × the Science gain pick, each on the card as its math.
+/// 0.5 science and 0.2 boredom at rank 0; the science × the Rationalist rank's tool line and output
+/// line, and × the Science gain pick, the relief flat, each on the card as its math.
 #[test]
-fn theorizes_science_and_relief_follow_the_rationalist_rank() {
+fn theorizes_science_follows_the_rationalist_rank_and_its_relief_does_not() {
     let r = rules();
     let mut g = super::revealed(&r, 3);
     g.run.research.insert("thought_experiments".into());
     set(&mut g, "science", "1");
-    for (rank, science, relief) in [(0, "0.5", "0.2"), (5, "0.575", "0.3"), (8, "0.62", "0.36"), (-2, "0.485", "0.18")]
-    {
+    for (rank, science) in [(0, "0.5"), (5, "0.8625"), (8, "1.116"), (-2, "0.4365"), (-4, "0.376")] {
         set_rank(&r, &mut g, "rationalist", rank);
         let is = |x: Fx, want: &str| near(x, f(want), Fx::EPSILON.mul_int(5));
         let theorize = content().command("theorize").unwrap();
         let (made, eased) = (makes(&r, &g, "theorize", "science"), -programs::flat_boredom(&r, &g, theorize));
-        assert!(is(made, science) && is(eased, relief), "rank {rank}: {made}, {eased}");
+        assert!(is(made, science) && eased == f("0.2"), "rank {rank}: {made}, {eased}");
         let mut with = g.clone();
         hold(&mut with, "logic-science", Some(0));
         let more = makes(&r, &with, "theorize", "science");
@@ -49,13 +48,14 @@ fn theorizes_science_and_relief_follow_the_rationalist_rank() {
         assert_eq!((sci.value, bored.value), (card.produces["science"], card.boredom));
         assert!(adds_up(sci) && adds_up(bored), "{sci:?} {bored:?}");
         let ranked = usize::from(rank != 0);
-        assert_eq!((sci.factors.len(), bored.factors.len()), (1 + ranked, 1 + ranked));
+        assert_eq!((sci.factors.len(), bored.factors.len()), (1 + 2 * ranked, 1));
+        assert_eq!((card.tool_scales, sci.factors[0].label.ends_with("on Theorize")), (Some("science"), rank != 0));
         // The Ideologies panel names both parts.
         let told = |kind: &str, of: &str| {
             let mut axis = v.ideology_effects.iter().filter(|e| e.axis == Some("rationalist") && e.kind == kind);
             axis.any(|e| e.subject.as_deref().is_some_and(|s| s.contains(of)))
         };
-        assert_eq!((told("relief", "Theorize"), told("output", "Science")), (rank != 0, rank != 0));
+        assert_eq!((told("science", "Theorize"), told("output", "Science")), (true, rank != 0));
     }
 }
 

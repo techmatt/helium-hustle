@@ -8,12 +8,12 @@
 // words them.
 
 import { useState } from 'preact/hooks';
-import type { AxisFunding, AxisView, FundFactor, IdeologyEffect, MilestoneView } from '../engine';
-import { capitalize, fadeYears, num, percentChange, sharePercent, signed } from '../format';
+import type { AxisFunding, AxisView, FundFactor, Fx, IdeologyEffect, LineMath, MilestoneView } from '../engine';
+import { boredomText, capitalize, fadeYears, num, percentChange, sharePercent, signed } from '../format';
 import { storageGet, storageSet } from '../save';
 import { IDEOLOGY_BREAKDOWN_KEY as BREAKDOWN_KEY } from '../storageKeys';
 import type { Store } from '../store';
-import { Bar, PanelHeader, PanelLine, modText } from './common';
+import { Bar, PanelHeader, PanelLine, mathText, modText } from './common';
 import { emblemArt } from './cardArt';
 import { Chip } from './icons';
 import { thingHelp, tip } from './helpText';
@@ -23,6 +23,9 @@ import { panelText } from '../panelText';
 function exact(x: string | number, places = 3): string {
   return String(Number(Number(x).toFixed(places)));
 }
+
+/** A boredom tool's amount as its line shows it (its icon's sign left out): 150, 0.3, 0.86. */
+const amount = (m: LineMath | undefined): string => num(Math.abs(Number(m?.value ?? 0)), 2);
 
 /** One effect in words (no formula), its number a signed percent or an amount: a milestone
  * passive by its name, the rest by their `ideologies.effect_*` line (content/panels.json). */
@@ -36,12 +39,12 @@ function effectText(e: IdeologyEffect, daysPerYear: number): string {
       return panelText('ideologies.effect_land', { pct });
     case 'research':
       return panelText('ideologies.effect_research', { n: num(e.value, 2) });
-    case 'cap':
-      return panelText('ideologies.effect_cap', { building: what, pct });
-    case 'cut':
-      return panelText('ideologies.effect_cut', { building: what, pct });
+    case 'dome':
+      return panelText('ideologies.effect_dome', { building: what, cap: amount(e.math[0]), cut: amount(e.math[1]) });
     case 'relief':
-      return panelText('ideologies.effect_relief', { command: what, pct });
+      return panelText('ideologies.effect_relief', { command: what, n: amount(e.math[0]) });
+    case 'science':
+      return panelText('ideologies.effect_science', { command: what, n: amount(e.math[0]) });
     case 'passive':
       return `${what} ${pct}`;
     case 'concern':
@@ -167,13 +170,25 @@ function perRank(rank: number, step: string, value: string, limited: boolean): s
   return panelText(rank < 0 ? 'ideologies.math_below' : 'ideologies.math_above', vars);
 }
 
+/** How a boredom tool's amounts are made up (522): what the rank does, when it does anything, then
+ * each amount's math, its base alone when nothing changes it. */
+function toolFormula(e: IdeologyEffect): string {
+  const how = (m: LineMath, show: (x: Fx) => string) => mathText(m, show) ?? `${show(m.base)} base`;
+  const plain = (x: Fx) => num(x, 2);
+  const lines = e.rank === 0 ? [] : [perRank(e.rank, `${e.rank < 0 ? '−' : '+'}${sharePercent(e.step)}`, percentChange(e.value), e.limit !== null)];
+  if (e.kind === 'dome') lines.push(panelText('ideologies.math_cap'), how(e.math[0], plain), panelText('ideologies.math_cut'), how(e.math[1], plain));
+  else lines.push(how(e.math[0], e.kind === 'relief' ? (x) => boredomText(x) : plain));
+  return lines.join('\n');
+}
+
 /** The effect's formula, the engine's numbers (the hover). */
 function formula(e: IdeologyEffect): string {
   switch (e.kind) {
-    case 'output':
-    case 'cap':
-    case 'cut':
+    case 'dome':
     case 'relief':
+    case 'science':
+      return toolFormula(e);
+    case 'output':
       return perRank(e.rank, `${e.rank < 0 ? '−' : '+'}${sharePercent(e.step)}`, percentChange(e.value), e.limit !== null);
     case 'land':
       return perRank(e.rank, `−${sharePercent(e.step)}`, percentChange(e.value), e.limit !== null);

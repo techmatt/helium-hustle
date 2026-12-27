@@ -230,10 +230,10 @@ pub struct CommandView {
     pub costs: BTreeMap<String, Fx>,
     pub produces: BTreeMap<String, Fx>,
     /// What one run does to boredom now, signed (negative: it relieves),
-    /// Dream's and Theorize's relief at their axis's rank.
+    /// Dream's relief at the Humanist rank.
     pub boredom: Fx,
     /// A boredom tool's `boredom` as its math (289; Theorize's 499): the base relief, each
-    /// upgrade (Dream's Meditation Gardens, the axis's rank, the talents on it), = the
+    /// upgrade (Dream's Meditation Gardens and the Humanist rank, the talents on it), = the
     /// total. None for every other command.
     pub boredom_math: Shown<Option<LineMath>>,
     /// (489) The credits one run pays as the card shows them: `produces`' credits × the factor
@@ -241,7 +241,7 @@ pub struct CommandView {
     /// makes no credits.
     pub pays: Shown<Option<LineMath>>,
     /// (499) The science one run makes (`produces`' own figure) as its math: its content amount,
-    /// what talents add, then the production bonuses, the Rationalist rank last. None for Buy Science
+    /// what talents add, Theorize's rank (522), then the production bonuses, the Rationalist rank's last. None for Buy Science
     /// and every command that makes none.
     pub science_math: Shown<Option<LineMath>>,
     /// (489) What one Promote adds to its good's demand today, in percentage points, with the
@@ -250,8 +250,11 @@ pub struct CommandView {
     /// (513) Buy Power's credits and energy a run, each with its math; (515) the Insight any
     /// command makes, with the Humanist rank on it. Empty for every other.
     pub flow_math: Shown<BTreeMap<String, LineMath>>,
-    /// The axis whose boredom tool it is (its relief × that axis), if any.
+    /// The axis whose boredom tool it is, if any.
     pub ideology: Option<Text>,
+    /// (522) What that axis's rank scales here (`programs::tool_scales`): `boredom` for Dream,
+    /// `science` for Theorize. None with no `ideology`.
+    pub tool_scales: Option<Text>,
     /// A per-target command folded into one card (docs/rulings/programs.md, the flat
     /// template): its verb (`Buy`, `Promote`, `Fund`, `Overclock`) and its
     /// target's label (the name past the verb). `None` for the rest.

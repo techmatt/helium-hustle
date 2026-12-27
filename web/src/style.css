@@ -2294,6 +2294,7 @@ div.effect-source {
 }
 .ideo-formula {
   color: var(--muted);
+  white-space: pre-line;
 }
 .ideo-shared {
   margin: 0 0 14px;

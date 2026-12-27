@@ -57,8 +57,8 @@ too costly to represent is never reached.
   Cortex's flat Insight a day ([cortex.md](cortex.md)).
 - **Boredom tool:** × `1 + tool_gain_per_rank × r`, or `1 − tool_loss_per_rank × |r|` below zero,
   never under `tool_floor` (`ideology::tool_factor`): the Recreation Dome's cap and daily cut
-  ([boredom.md](boredom.md)), Dream's relief ([dream.md](dream.md)), Theorize's relief
-  ([commands.md](commands.md)). A building's or command's content `ideology` field names the axis whose tool it is. Exact, rounded only
+  ([boredom.md](boredom.md)), Dream's relief ([dream.md](dream.md)), Theorize's Science, before the
+  output factor above (522; its relief takes no rank: [commands.md](commands.md)). A building's or command's content `ideology` field names the axis whose tool it is. Exact, rounded only
   for display. Using a tool (a Dome purchase, a Dream or Theorize execution) moves no score: 129's
   nudges were removed in 242 (Matt; back, they would be a talent).
 - **Passive, positive ranks only:** Nationalist, the alert level's rise ([scouts.md](scouts.md));
@@ -69,7 +69,8 @@ too costly to represent is never reached.
   fading score gives each day: [earth_tech.md](earth_tech.md)).
 
 No building's or research's price moves with a rank. The panel's column for an axis shows its rank
-and score and every effect in force on a line of its own (`view.ideology_effects`, 242); Show score
+and score and every effect in force on a line of its own (`view.ideology_effects`, 242), its boredom
+tool's amounts now at any rank once the career has unlocked it (522); Show score
 breakdown adds the run's change by source and the formulas. Wherever a number lists its sources, a
 rank in it is one, by name ("Rationalist rank 5"). Each axis's outputs, tool, passive and
 milestones as built: [../tables/ideology.md](../tables/ideology.md).

@@ -219,13 +219,13 @@ export interface CommandView {
   known: boolean;
   costs: Amounts;
   produces: Amounts;
-  /** What one run does to boredom now, signed (negative: it relieves), already × its axis. */
+  /** What one run does to boredom now, signed (negative: it relieves), Dream's already × its axis. */
   boredom: Fx;
   /** Dream's `boredom` as its math (289: base, the Gardens, the Humanist rank, upgrades); null for the rest. */
   boredom_math: LineMath | null;
   /** (489) The credits one run really pays, with their math; null for one that makes none. */
   pays: LineMath | null;
-  /** (499) The science one run makes as its math (its axis's rank, a talent's extra, every
+  /** (499) The science one run makes as its math (a talent's extra, Theorize's rank, every
    * production bonus); null for Buy Science and a command that makes none. */
   science_math: LineMath | null;
   /** (489) What one Promote adds to its good's demand today, in percentage points; null before
@@ -235,6 +235,8 @@ export interface CommandView {
   flow_math: Record<string, LineMath>;
   /** The axis whose boredom tool it is, if any. */
   ideology: string | null;
+  /** (522) What that axis's rank scales here: `boredom` (Dream) or `science` (Theorize). */
+  tool_scales: string | null;
   /** A per-target command folded into one card (Buy, Promote, Fund, Overclock) and its target's label. */
   verb: string | null;
   target: string | null;
@@ -880,7 +882,7 @@ export interface AxisFunding {
  * how each `kind` reads `value`, `rank`, `step` and `factor`). */
 export interface IdeologyEffect {
   axis: string | null;
-  kind: 'output' | 'land' | 'research' | 'cap' | 'cut' | 'relief' | 'passive' | 'concern' | 'fade' | 'fade_talent';
+  kind: 'output' | 'land' | 'research' | 'dome' | 'relief' | 'science' | 'passive' | 'concern' | 'fade' | 'fade_talent';
   subject: string | null;
   value: Fx;
   rank: number;
@@ -888,6 +890,8 @@ export interface IdeologyEffect {
   factor: Fx;
   /** The limit `value` stands at now, if it does (the land price's least, a tool's). */
   limit: Fx | null;
+  /** (522) A boredom tool's amounts now, each with its math; empty for the rest. */
+  math: LineMath[];
 }
 
 export interface ProjectView {

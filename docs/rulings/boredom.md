@@ -37,6 +37,9 @@ outputs, boredom tool, passive and milestones as built, generated from content:
   [tables/ideology.md](../tables/ideology.md).
   - *Outputs, not energy:* energy varying with rank would make the game hard to calibrate. What is
     made, never what is bought (499's scope); Energy, Credits, Regolith and Ice belong to no axis.
+  - *Theorize's Science, not its relief* (Matt, Dec 27; 522, replacing 499's and 515's): the tool
+    line scales it, with the output line on top; the relief is flat. Dream is the main direct cut; the
+    Rationalist fights boredom by making science for the Theorems.
   - *Losses at half rate:* funding one axis lowers two, and rank 10 puts the others near −8. A tool
     never works under a fifth of its base.
   - *Land for Humanist:* everything needs it, and it works only while the rank holds (read at each
@@ -84,8 +87,7 @@ outputs, boredom tool, passive and milestones as built, generated from content:
   Garden adds half the base relief to every Dream (371; a quarter in 367), its price rising per copy;
   Efficient Dreaming (behind Daydreaming) cuts Dream's energy; rank 10 still halves
   Dream's Helium-3. *Rationalist:* Theorize makes science and removes boredom for a little energy
-  (Matt, #13556: no science cost; Matt, Dec 26, 499: half the science and twice the cut it had, so
-  it is the Rationalist's own tool; Fringe's "Theorize gives Insight" row still applies). *Every
+  (Matt, #13556: no science cost; rank on its Science, 522, above; Fringe's "Theorize gives Insight" row still applies). *Every
   ideology:* the **Abstract Theorems** (no rank touches them since 515), research tiers Class D, C, B, A and S only (Matt,
   #13560: S*, S** and S*** and their costs are an Act 3+ question), re-bought each run like
   all research (at half price from a later run of the timeline with the Universal Research Archive, 486): Class D shows once

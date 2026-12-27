@@ -303,7 +303,7 @@ pub fn tool_factor_at(r: &Rules, rank: i64) -> Fx {
 }
 
 /// The multiplier on the axis's boredom tool now: the Recreation Dome's cap and daily cut,
-/// Dream's relief, Theorize's relief.
+/// Dream's relief, Theorize's science (522).
 pub fn tool_factor(r: &Rules, g: &GameState, axis: &str) -> Fx {
     tool_factor_at(r, rank(r, g, axis))
 }

@@ -63,7 +63,7 @@ modifier key among them also takes the sources in the table above.
 | `boredom_growth_mult` | boredom's daily growth ([boredom.md](boredom.md)) |
 | `pad_launch_boredom_cut` (497) | boredom each full pad's launch removes, flat ([shipments.md](shipments.md), *A launch*) |
 | `cloud_compute_boredom_mult` | Sell Cloud Compute's own boredom (`flat_boredom`) |
-| `theorize_relief_mult` | the Rationalist relief's (Theorize's) boredom removed |
+| `theorize_relief_mult` | Theorize's boredom removed (no rank touches it) |
 | `dream_relief_mult`, `dream_energy_mult` | Dream's relief; its Energy cost |
 | `introspect_energy_mult` | Introspect's Energy cost |
 | `insight_yield_mult` | Insight a command makes (Introspect's) |

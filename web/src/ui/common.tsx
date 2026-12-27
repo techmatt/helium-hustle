@@ -63,13 +63,15 @@ export function ResChip({ v, id, size }: { v: View; id: string; size?: number })
 }
 
 /** The icon of the ideology axis whose boredom tool the figure beside it is (its chip), with
- * what its rank does to it on hover. Nothing until Ideologies opens. */
-export function AxisMark({ v, axis }: { v: View; axis: string }) {
+ * what its rank does to it on hover. `bare`: no percentage, for a figure the rank scales twice
+ * (Theorize's Science, as a tool and as Science: the figure's own hover has both). Nothing until
+ * Ideologies opens. */
+export function AxisMark({ v, axis, bare = false }: { v: View; axis: string; bare?: boolean }) {
   if (!navShown(v, 'ideologies')) return null;
   const m = v.ideology.find((a) => a.axis === axis)?.tool;
   return (
     <span class="axis-mark" data-axis-mark={axis}>
-      <Chip id={axis} title={`Scaled by ${capitalize(axis)}${m !== undefined ? ` (${percentChange(m)})` : ''}`} size={14} />
+      <Chip id={axis} title={`Scaled by ${capitalize(axis)}${m !== undefined && !bare ? ` (${percentChange(m)})` : ''}`} size={14} />
     </span>
   );
 }
@@ -452,19 +454,22 @@ export function ModMark() {
 }
 
 /** Lines like "+5 Energy/day" (`sign` 1) or "−2 Energy/day" (`sign` −1), in the Resources
- * panel's order; an amount something changed (`math`) with its ▲ and breakdown on hover. */
+ * panel's order; an amount something changed (`math`) with its ▲ and breakdown on hover, and one a
+ * boredom tool's axis scales (`mark`) with that axis's icon. */
 export function FlowLines({
   v,
   amounts,
   sign,
   suffix = '/day',
   math,
+  mark,
 }: {
   v: View;
   amounts: Amounts;
   sign: 1 | -1;
   suffix?: string;
   math?: Record<string, LineMath>;
+  mark?: { res: string; axis: string };
 }) {
   return (
     <>
@@ -475,6 +480,12 @@ export function FlowLines({
           <div class={`flow ${sign < 0 ? 'neg' : 'pos'}${how ? ' modified' : ''}`} key={res} data-flow={res} {...tip(how)}>
             <ResChip v={v} id={res} /> {`${sign < 0 ? '−' : '+'}${num(amt, 2)} ${name(v, res)}${suffix}`}
             {how && <ModMark />}
+            {mark?.res === res && (
+              <>
+                {' '}
+                <AxisMark v={v} axis={mark.axis} bare />
+              </>
+            )}
           </div>
         );
       })}

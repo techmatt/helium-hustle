@@ -33,8 +33,8 @@ Every per-rank effect is linear in the rank; a passive line does nothing at a ne
 ## Rationalist
 
 - **Outputs:** Circuit Boards and Science, +3% a rank above 0, −1.5% a rank below.
-- **Boredom tool:** Theorize: relieves 0.2 boredom each time it runs; costs 2 Energy. +10% a rank above 0, −5% a rank below, never under 20% of that.
-- **Passive:** Earth's own research makes 0.5 more Earth Tech a day per positive rank.
+- **Boredom tool:** Theorize: makes 0.5 Science each time it runs; costs 2 Energy. +10% a rank above 0, −5% a rank below, never under 20% of that. It also relieves 0.2 boredom, the same at every rank.
+- **Passive:** Earth's scientists make 0.5 more Earth Tech a day per positive rank.
 
 | Rank | Kind | Milestone |
 |---|---|---|

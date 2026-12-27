@@ -45,6 +45,7 @@ fn command_factors_may_be_live(r: &Rules, g: &GameState) -> bool {
 /// scale modifier on both, then the talents' factors and extras (a Fund's costs ×
 /// `fund_cost_mult`), and last the production bonuses on the science it makes (499) and the
 /// ideology rank on whatever else of an axis's it makes (515); a Buy command's output takes neither.
+/// The science of a boredom tool also takes its axis's tool factor (522, [`tool_scales`]).
 pub fn flows(r: &Rules, g: &GameState, c: &Command) -> (BTreeMap<String, Fx>, BTreeMap<String, Fx>) {
     let (costs, produces) = match crate::modules::projects::replaced_command(g, &c.id) {
         Some((_, costs, produces)) => (costs, produces),
@@ -129,6 +130,12 @@ pub fn flows_of(
             }
         }
     }
+    // (522, Matt) Theorize's science by the Rationalist rank, as a boredom tool.
+    if let Some((axis, res)) = tool_scales(c) {
+        if let Some(v) = produces.get_mut(res) {
+            *v = *v * crate::modules::ideology::tool_factor(r, g, axis);
+        }
+    }
     // (499, Matt) Bonuses apply to what the player makes, never to what is bought.
     if !c.buys() {
         for (res, v) in &mut produces {
@@ -140,6 +147,13 @@ pub fn flows_of(
         }
     }
     (costs, produces)
+}
+
+/// The axis whose boredom tool `c` is, and what its rank scales by `ideology::tool_factor`: Dream's
+/// relief, any other's (Theorize's) science (522, Matt). None for a command that is no axis's tool.
+pub fn tool_scales(c: &Command) -> Option<(&str, &'static str)> {
+    let dream = matches!(c.effect, Some(CommandEffect::Dream));
+    c.ideology.as_deref().map(|axis| (axis, if dream { BOREDOM } else { crate::modules::economy::SCIENCE }))
 }
 
 /// What one execution does to boredom now, signed (negative: it relieves):
@@ -154,9 +168,8 @@ pub fn boredom_effect(r: &Rules, g: &GameState, c: &Command) -> Fx {
 /// The flat boredom one execution adds: the content's, unless a completed
 /// project's boredom modifiers replace it, from day 0 of every run (Burnout
 /// starts only the daily growth), × the command's own `boredom` factor in content (373, 398)
-/// and the career's boredom resistance (371); a relief
-/// (negative) is × its axis's boredom-tool factor when it has one (Theorize, the Rationalist
-/// relief, also × `theorize_relief_mult`).
+/// and the career's boredom resistance (371); the Rationalist tool's relief (negative: Theorize) is
+/// × `theorize_relief_mult`, the same at every rank (522).
 pub fn flat_boredom(r: &Rules, g: &GameState, c: &Command) -> Fx {
     let mut b = c.boredom;
     for reward in crate::modules::projects::live_rewards(g) {
@@ -172,12 +185,8 @@ pub fn flat_boredom(r: &Rules, g: &GameState, c: &Command) -> Fx {
         }
         return b * crate::modules::career::boredom_resistance(r, g);
     }
-    if b < Fx::ZERO {
-        if let Some(axis) = &c.ideology {
-            let talent =
-                if axis == crate::content::RATIONALIST { modifier(r, g, "theorize_relief_mult") } else { Fx::ONE };
-            return b * crate::modules::ideology::tool_factor(r, g, axis) * talent;
-        }
+    if b < Fx::ZERO && c.ideology.as_deref() == Some(crate::content::RATIONALIST) {
+        return b * modifier(r, g, "theorize_relief_mult");
     }
     b
 }

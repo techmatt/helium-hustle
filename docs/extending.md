@@ -33,7 +33,8 @@ fast lane. A placeholder glyph is fine until a draw replaces it.
 **A talent, Earth Tech row, achievement or ideology edit** reruns `python
 scripts/design_tables.py` ([tables/](tables/README.md)); a new reveal, unlock condition or per-rank
 effect there may need its words in that script, which fails on one it doesn't know. **A new rank
-effect** also gets its line in `view/ideology_effects.rs`; `tests/boredom.rs` lists the files that read a rank.
+effect** also gets its line in `view/ideology_effects.rs` (a boredom tool's amounts and hover are its
+`math`; what a command tool's rank scales is `programs::tool_scales`, 522); `tests/boredom.rs` lists the files that read a rank.
 
 **A sentence the page shows** (a help line, hover, notice, status line; since 502) is a row of
 `content/panels.json` (242: `id` `<panel>.<line>`, `place`, `text`, `vars` for its `{name}`

@@ -11,6 +11,11 @@ use crate::modules::*;
 use crate::rules::Rules;
 use crate::state::GameState;
 
+/// (376) Unlocked now or at any point this career.
+pub(super) fn known(g: &GameState, cmd: &crate::content::Command) -> bool {
+    program_rules::visible(g, cmd) || g.career.unlocked.commands.contains(&cmd.id)
+}
+
 /// Every command, in content order.
 pub(super) fn commands(r: &Rules, g: &GameState, skip: bool) -> Vec<CommandView> {
     content()
@@ -42,7 +47,7 @@ pub(super) fn commands(r: &Rules, g: &GameState, skip: bool) -> Vec<CommandView>
                 description: command_description(r, g, cmd, skip),
                 unlocked: program_rules::unlocked(g, cmd),
                 visible: program_rules::visible(g, cmd),
-                known: program_rules::visible(g, cmd) || g.career.unlocked.commands.contains(&cmd.id),
+                known: known(g, cmd),
                 costs,
                 produces,
                 boredom: program_rules::boredom_effect(r, g, cmd),
@@ -52,6 +57,7 @@ pub(super) fn commands(r: &Rules, g: &GameState, skip: bool) -> Vec<CommandView>
                 promote_math: super::Shown::new(skip, "promote_math", || promote_math(r, g, cmd)),
                 boredom_math: super::Shown::new(skip, "boredom_math", || relief_math(r, g, cmd)),
                 ideology: cmd.ideology.as_deref(),
+                tool_scales: program_rules::tool_scales(cmd).map(|x| x.1),
             }
         })
         .collect()
@@ -150,9 +156,10 @@ fn credit_math(
 }
 
 /// The science one run of `cmd` makes, as math (499): its content amount, what its `extra`
-/// factors add (Introspect's talent), then every production bonus on science
-/// (`economy::as_produced`), the Rationalist rank last, as `programs::flows` takes them.
-fn science_math(
+/// factors add (Introspect's talent), a boredom tool's rank (522: Theorize), then every production
+/// bonus on science (`economy::as_produced`), the Rationalist rank's last, as `programs::flows` takes
+/// them. Theorize takes that rank twice, so each says what it is on.
+pub(super) fn science_math(
     r: &Rules,
     g: &GameState,
     cmd: &crate::content::Command,
@@ -172,8 +179,12 @@ fn science_math(
     if own.is_some() && extra > Fx::ZERO {
         factors.push(super::Factor { label: "Cortex".into(), value: extra, add: true });
     }
+    let tool = program_rules::tool_scales(cmd).filter(|x| x.1 == economy::SCIENCE);
+    let on = |f: super::Factor, what: &str| super::Factor { label: format!("{} on {what}", f.label), ..f };
+    factors.extend(tool.and_then(|(axis, _)| super::stock::tool_factor(r, g, axis)).map(|f| on(f, &cmd.name)));
     factors.extend(super::stock::key_factors(r, g, &economy::output_keys(economy::SCIENCE)));
-    factors.extend(super::stock::output_factor(r, g, economy::SCIENCE));
+    let made = super::stock::output_factor(r, g, economy::SCIENCE);
+    factors.extend(made.map(|f| if tool.is_some() { on(f, "all Science made") } else { f }));
     Some(super::LineMath { base, factors, value })
 }
 
@@ -218,17 +229,14 @@ fn promote_math(r: &Rules, g: &GameState, cmd: &crate::content::Command) -> Opti
 /// A boredom tool's relief as its math (289; negative: boredom removed). Dream's
 /// (`dream::relief`): the base relief, each building adding to every Dream (the Meditation
 /// Gardens, all copies working), the Humanist rank and `dream_relief_mult`'s sources, = the
-/// total. Theorize's (499; `programs::flat_boredom`): its row's, the Rationalist rank and
-/// `theorize_relief_mult`'s sources. None for every other command.
-fn relief_math(r: &Rules, g: &GameState, cmd: &crate::content::Command) -> Option<super::LineMath> {
+/// total. Theorize's (499; `programs::flat_boredom`): its row's and `theorize_relief_mult`'s
+/// sources, no rank (522). None for every other command.
+pub(super) fn relief_math(r: &Rules, g: &GameState, cmd: &crate::content::Command) -> Option<super::LineMath> {
     use super::Factor;
     if !matches!(cmd.effect, Some(CommandEffect::Dream)) {
         let value = program_rules::flat_boredom(r, g, cmd);
-        let axis = cmd.ideology.as_deref().filter(|_| value < Fx::ZERO)?;
-        let mut factors: Vec<Factor> = super::stock::tool_factor(r, g, axis).into_iter().collect();
-        if axis == crate::content::RATIONALIST {
-            factors.extend(super::stock::key_factors(r, g, &["theorize_relief_mult"]));
-        }
+        cmd.ideology.as_deref().filter(|a| *a == crate::content::RATIONALIST && value < Fx::ZERO)?;
+        let factors = super::stock::key_factors(r, g, &["theorize_relief_mult"]);
         return Some(super::LineMath { base: cmd.boredom, factors, value });
     }
     let mut factors = Vec::new();
