@@ -291,7 +291,6 @@ const KEYS: &[KeyLine] = &[
     k("storage_cap_mult", Plain("Storage"), None, "Every cap but Energy's", true),
     k("shipment_credit_mult", Plain("Launches"), Some("credits"), "Credits a launch pays", true),
     k("cargo_capacity_mult", Command("load_pads"), None, "Cargo a Load", true),
-    k("buy_power_mult", Command("buy_power"), None, "Cost and energy", true),
     k("boredom_growth_mult", Plain("Boredom"), Some("boredom"), "Growth", false),
     k("ideology_cross_mult", Plain("Fund commands"), None, "Cut to the other ideologies", false),
     k("science_output_mult", Plain("Income"), Some("science"), "Science gain", true),
@@ -966,7 +965,7 @@ fn sale(p: &Project) -> Option<Fx> {
 
 /// `p` with what its excess sells for as the credits paid now (489): the factor every credit
 /// takes in (`income::credit_factor`), to a thousandth, as the sentences read it. (516) So a
-/// command it replaces, at what that would cost and give now (Buy Power's peak-power scale).
+/// command it replaces, at what that would cost and give now (Buy Power's talent).
 pub(super) fn as_paid<'a>(r: &Rules, g: &GameState, p: &'a Project) -> Cow<'a, Project> {
     let replaces = |x: &ProjectReward| matches!(x, ProjectReward::ReplaceCommand { .. });
     if sale(p).is_none() && !p.rewards.iter().any(replaces) {
@@ -990,12 +989,13 @@ pub(super) fn as_paid<'a>(r: &Rules, g: &GameState, p: &'a Project) -> Cow<'a, P
     Cow::Owned(now)
 }
 
-/// [`project`] as its card shows it now (489): [`as_paid`], with the math on the item.
-pub(super) fn project_now(r: &Rules, g: &GameState, p: &Project) -> Vec<EffectGroup> {
+/// [`project`] as its card shows it now (489): [`as_paid`], with the math on the item; what
+/// `times` completions give together, for Stats (521).
+pub(super) fn project_now(r: &Rules, g: &GameState, p: &Project, times: u32) -> Vec<EffectGroup> {
     let factors = super::stock::credit_factors(r, g);
-    let (Some(base), false) = (sale(p), factors.is_empty()) else { return project(r, &as_paid(r, g, p)) };
+    let mut groups = project_times(r, &as_paid(r, g, p), times);
+    let (Some(base), false) = (sale(p), factors.is_empty()) else { return groups };
     let paid = base * crate::modules::income::credit_factor(r, g);
-    let mut groups = project(r, &as_paid(r, g, p));
     for i in groups.iter_mut().flat_map(|x| &mut x.items).filter(|i| i.label == SOLD_LABEL) {
         i.math = Some(LineMath { base, factors: factors.clone(), value: paid });
     }
@@ -1007,9 +1007,35 @@ const SOLD_LABEL: &str = "Credits each";
 
 /// A project's rewards. `r`: the shipped figures a sentence reads (a market's resting demand).
 pub fn project(r: &Rules, p: &Project) -> Vec<EffectGroup> {
+    project_times(r, p, 1)
+}
+
+/// `reward` with the amount `times` completions give, as the rules stack them
+/// (`projects::stacked`, `earth_research`, `focus_added`, `starting_bonus`, `projects::day`); a
+/// kind that doesn't stack, or has no amount (a ship: [`project_times`] counts them), as it is.
+fn summed(reward: &ProjectReward, times: u32) -> ProjectReward {
+    let n = i64::from(times);
+    let mut x = reward.clone();
+    match &mut x {
+        ProjectReward::StartingBuildings { buildings } => {
+            buildings.values_mut().for_each(|b| *b = b.saturating_mul(times))
+        }
+        ProjectReward::Modifier { value, .. } => *value = crate::modules::projects::stacked(*value, times),
+        ProjectReward::EarthTechPerDay { amount, .. }
+        | ProjectReward::EarthResearchPerDay { amount }
+        | ProjectReward::FocusAdd { amount }
+        | ProjectReward::ProducePerDay { amount, .. } => *amount = amount.mul_int(n),
+        _ => {}
+    }
+    x
+}
+
+/// [`project`], what `times` completions give together.
+fn project_times(r: &Rules, p: &Project, times: u32) -> Vec<EffectGroup> {
     let c = content();
     let mut out: Vec<EffectGroup> = Vec::new();
     for reward in &p.rewards {
+        let reward = &summed(reward, times);
         let start = out.len();
         match reward {
             ProjectReward::StartingBuildings { buildings } => out.push(group(
@@ -1136,12 +1162,13 @@ pub fn project(r: &Rules, p: &Project) -> Vec<EffectGroup> {
             )),
             ProjectReward::Ship { ship } => {
                 let name = super::ship_name(ship);
-                out.push(group("Joins Earth's fleet", vec![EffectItem::new(None, Form::Num, Fx::ONE, name, true)]))
+                let count = Fx::from_int(i64::from(times));
+                out.push(group("Joins Earth's fleet", vec![EffectItem::new(None, Form::Num, count, name, true)]))
             }
         }
         // 334: each group the reward made, as its sentence.
         for (k, g) in out[start..].iter_mut().enumerate() {
-            g.sentence = reward_sentence(r, reward, k, g);
+            g.sentence = reward_sentence(r, reward, k, g, times);
         }
     }
     merged(out)
@@ -1149,8 +1176,9 @@ pub fn project(r: &Rules, p: &Project) -> Vec<EffectGroup> {
 
 /// (334) The sentence for the `k`th group `g` reward `reward` made on a project's card;
 /// `None` for what it makes a day (its line says it) and for one the renderer can't say yet
-/// (the check holds every other project's to one).
-fn reward_sentence(r: &Rules, reward: &ProjectReward, k: usize, g: &EffectGroup) -> Option<String> {
+/// (the check holds every other project's to one). `times`: how many ships, the one reward
+/// without an amount of its own.
+fn reward_sentence(r: &Rules, reward: &ProjectReward, k: usize, g: &EffectGroup, times: u32) -> Option<String> {
     let c = content();
     Some(match reward {
         ProjectReward::StartingBuildings { buildings } => {
@@ -1243,6 +1271,9 @@ fn reward_sentence(r: &Rules, reward: &ProjectReward, k: usize, g: &EffectGroup)
         ProjectReward::FocusAdd { amount } => format!("Focus +{}%.", words(amount.mul_int(100))),
         ProjectReward::Ship { ship } => {
             let name = super::ship_name(ship);
+            if times > 1 {
+                return Some(format!("{times} {name}s join Earth's fleet."));
+            }
             // "An Ark", "An AEGIS" (341: "A Ark").
             let a = if name.starts_with(['A', 'E', 'I', 'O', 'U']) { "An" } else { "A" };
             format!("{a} {name} joins Earth's fleet.")

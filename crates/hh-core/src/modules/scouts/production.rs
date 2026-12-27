@@ -35,12 +35,9 @@ pub fn production_terms(r: &Rules, sw: &Swarm, day: u64) -> Vec<(ProductionTerm,
 }
 
 /// Earth's warship output a year now: Earth production (`points_per_year`) times the bar's
-/// fill; nothing before the bar appears.
+/// fill; nothing with no timeline.
 pub fn output_per_year(r: &Rules, g: &GameState) -> Fx {
     let Some(t) = g.saga.timeline.as_ref() else { return Fx::ZERO };
-    if t.swarm.concern_since.is_none() {
-        return Fx::ZERO;
-    }
     points_per_year(r, g) * fill(r, &t.swarm)
 }
 

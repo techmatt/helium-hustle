@@ -43,8 +43,7 @@ far (`Fx::pow_int`, no float). A titanium, science or circuits cost is ÷ the Co
 `credits_per_day` credits a day, `energy_per_day` energy (300) and, of each other resource, the
 credits' most ÷ `other_divisor` (params), each × the Cortex's `project_rate_mult` (449: War Footing, on
 ships too; divided last, so 60 and exactly 20 with it, 499). The player reads it as **Maximum funding** (the
-view's sliders, Max and `fund ... max` read the same `projects::max_rate`). A row with a deliberate `min_days` (none today) also caps each
-rate at its current cost over those days, rounded up a step.
+view's sliders, Max and `fund ... max` read the same `projects::max_rate`).
 So a run's stockpile can't be dumped into a project on its last day.
 
 **Drain** (each day; 504, Matt). Every unlocked project with a rate set asks, for each resource it
@@ -94,7 +93,7 @@ reads "Global" until then). A funded one shows its days to
 done: the most, over its costs still owed, of owed / rate rounded up (stock aside), none
 while an owed cost has no rate ("Not every cost is funded": a funded line never counts).
 A funded line (the view's `funded`) shows a plain "✓ Funded" in place of its rate and
-buttons (409). The Stats panel lists every live project reward. The view's
+buttons (409). The Stats panel lists every live project's rewards in the card's own sentences, amounts summed over its completions (521). The view's
 `project_done` lists this run's completions from the career log (day, which completion in
 its scope, its rewards, and what that completion cost: the cost after the completions
 before it); the UI pops each up and lists it in Events (rulings/story-popups.md, *Popups*).
@@ -127,7 +126,7 @@ waits. `fund <project> <resource> <N | max> [up to N]` (470) sets one cost's ([p
 
 `content/projects.json` (eight Ships-group classes: [projects-ships.md](projects-ships.md); the Dyson Sphere: draft, [timeline.md](timeline.md)); every
 row is `timeline` but one `forever`: Fringe's Lasting research. Each has `scope`, `unlock`, `costs`,
-`rewards` (only the Ships group's classes and the Science Institute Grant repeat; no row has `min_days`).
+`rewards` (only the Ships group's classes and the Science Institute Grant repeat).
 
 **The rows**: what each draft row (the Telescope, Artificial Cognition, Blueprint Archive and
 the rest) does, [projects-rows.md](projects-rows.md); what every row costs, [costs.md](costs.md), *Projects*.

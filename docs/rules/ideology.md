@@ -79,7 +79,7 @@ milestones as built: [../tables/ideology.md](../tables/ideology.md).
 Act 2 goal, 15 possible but not required, 20+ end-game.
 
 The first rank opens a timeline project ([projects.md](projects.md)); at `passive_rank` a passive
-holds while the current rank is at least that. Which, by axis:
+holds while the current rank is at least that, in a retirement's gap by each day's faded score too (521). Which, by axis:
 [../tables/ideology.md](../tables/ideology.md).
 
 Ranks 15 and 20 have nothing in Act 2 (Matt, 2026-12-08): their slots read "Requires Act 3",
@@ -117,13 +117,13 @@ on each axis, so separate runs of one timeline can reach it ([events.md](events.
 this run's rank instead: 5 on any axis.
 
 **Carried scores and the gap.** A retirement keeps the run's scores in the career. Through
-the retirement gap's `gap_days` days ([career.md](career.md)) each is multiplied each day by
+the retirement gap's days, as many as pass before the arrival's eve (521; [career.md](career.md)), each is multiplied each day by
 `0.5^(1 / (half_life_days × ideology_half_life_mult))` (fractional, through `libm`, floored
 to 10^-6): proportional decay toward 0, one half-life for all three axes. The modifier is
 side quest 2.b Friends Everywhere's reward (×2 once it is completed). The Cortex's
 `ideology_gap_decay_mult` then scales the day's loss, 1 minus that factor. A new run starts
 each axis at its carried score.
-A run keeps `0.5^(gap_days / half-life)` of the last run's scores (more with Friends
+After a whole gap a run keeps `0.5^(gap_days / half-life)` of the last run's scores (more with Friends
 Everywhere or the Cortex's decay talent). The half-life is set with the gap (358, Matt): it
 scales with `gap_days`, so a retirement fades the share it did at the 5-year gap.
 Run 1, and the first run after a timeline's end (the career resets), start every axis at 0.

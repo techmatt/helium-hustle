@@ -111,7 +111,7 @@ fn the_last_to_set_a_rate_decides_its_end() {
     let picket = content().project(PICKET).unwrap();
     let by_hand = |g: &mut GameState| {
         for res in picket.costs.keys() {
-            let rate = projects::max_rate(&r, g, picket, res);
+            let rate = projects::max_rate(&r, g, res);
             r.apply(g, &Action::SetProjectRate { project: PICKET.into(), resource: res.clone(), rate }).unwrap();
         }
     };
@@ -190,7 +190,7 @@ fn the_day_the_last_completes_takes_no_more_than_the_most_a_day() {
     projects::drain(&r, &mut g);
     assert!(built(&g, PICKET) == 1 && !rated(&g, PICKET));
     projects::fund_excess(&r, &mut g, &[("propellant".to_string(), f("1000"))].into());
-    let most = projects::max_rate(&r, &g, picket, "propellant");
+    let most = projects::max_rate(&r, &g, "propellant");
     assert_eq!(projects::excess_rate(&g, picket, "propellant"), most - f("5"));
 }
 

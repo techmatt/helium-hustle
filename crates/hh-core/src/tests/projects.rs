@@ -142,7 +142,7 @@ fn projects_drain_at_their_rates_and_complete() {
     assert!(g.run.project_rates.is_empty(), "done for good: its rates clear");
     assert_eq!(crate::modifiers::modifier(&r, &g, "speculator_wave_interval_mult"), f("1.33"));
     let v = r.view(&g);
-    assert!(v.live_rewards.iter().any(|t| t.starts_with("Speculator Dossier: ")), "{:?}", v.live_rewards);
+    assert!(v.live_rewards.iter().any(|x| x.id == id && !x.effects.is_empty()), "{:?}", v.live_rewards);
     // Its popup: this run's completion and what it cost (what it gave: the card's effects).
     let done = &v.project_done;
     assert_eq!(done.len(), 1);
@@ -438,15 +438,7 @@ fn a_repeatable_project_grows_its_costs_and_keeps_its_rates() {
     assert_eq!(crate::modules::projects::cost(&r, &g, &p, "credits"), f("100"));
     g.career.forever_projects.completions.insert(p.id.clone(), 2);
     assert_eq!(crate::modules::projects::cost(&r, &g, &p, "credits"), f("400"), "100 × 2²");
-    assert_eq!(crate::modules::projects::max_rate(&r, &g, &p, "credits"), f("40"), "the cap, whatever the cost");
-    // A deliberate minimum (no row has one today; the telescope's 3,000 days until 177)
-    // lowers the cap further.
-    let mut costs = std::collections::BTreeMap::new();
-    costs.insert("credits".to_string(), f("30000"));
-    costs.insert("science".to_string(), f("5000"));
-    let t = Project { min_days: Some(3000), costs, repeat: None, ..base.clone() };
-    assert_eq!(crate::modules::projects::max_rate(&r, &g, &t, "credits"), f("10"), "30,000 / 3,000");
-    assert_eq!(crate::modules::projects::max_rate(&r, &g, &t, "science"), f("1.666667"), "5,000 / 3,000 rounded up");
+    assert_eq!(crate::modules::projects::max_rate(&r, &g, "credits"), f("40"), "the cap, whatever the cost");
 }
 
 #[test]
@@ -458,10 +450,6 @@ fn locked_projects_show_their_condition_and_rewards() {
     let sd = find("speculator_dossier");
     assert!(!sd.unlocked);
     assert_eq!(*sd.days_to_done, None, "no rate set");
-    assert_eq!(
-        crate::view::reward_text(&r, crate::content::content().project("power_exchange").unwrap()),
-        vec!["Energy past its cap sells for 0.25 credits each".to_string()]
-    );
     assert_eq!(
         *find("power_exchange").unlock_text,
         "Reach rank 5 in the Nationalist ideology this timeline, then keep rank 2 or more to fund it"

@@ -145,7 +145,7 @@ work, [earth_tech_rows.md](earth_tech_rows.md).
 first (`career::retire_noted`), before the gap moves the calendar. **The gap grows the
 tracks** (232, 444; `earth_tech::gap_day`): each of its days, before the calendar moves, is a
 normal day of passive, Focus and project grants, by the player's ticks and the Focus share and Theorem's multiplier held at the retirement, the
-Rationalist rank's part at the rank the fading score gives that day (515), and rows its points reach are reached as usual; nothing is sent (no funnel,
+Rationalist rank's part and rank-10 passive by the rank the fading score gives that day (515, 521), and rows its points reach are reached as usual; nothing is sent (no funnel,
 no Proving Grounds: no run plays). A fall wipes it: points, reached rows and picks go with the timeline. The
 funnel setting, the ticks and what was seen are the mind's and stay. No row is kept through a
 fall: a permanent unlock is a global project instead, its timeline buff granted on every

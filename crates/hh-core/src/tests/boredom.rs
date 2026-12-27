@@ -145,7 +145,7 @@ fn every_rule_reading_an_ideology_rank_is_accounted_for_in_details() {
         ("programs/interpreter.rs", "relief: Theorize; output: what a command makes"),
         ("scouts.rs", "concern"),
         ("speculators.rs", "none: a Cortex talent's (Patriotic cover), told on its Cortex node (266)"),
-        ("timeline.rs", "research: through the gap; none: the records' cross penalty, on the Timeline view (242)"),
+        ("timeline.rs", "none: the records' cross penalty, on the Timeline view (242)"),
     ];
     let root = std::path::PathBuf::from("src").join("modules");
     fn walk(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {

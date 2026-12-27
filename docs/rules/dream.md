@@ -6,10 +6,10 @@ It is a module of its own so another Dream (such as Dream Echo, not built) can b
 variant.
 
 Dream is Humanist's boredom tool, the strongest flat relief of the three (361): Recreation
-Domes (Nationalist) add cap and a small daily cut ([boredom.md](boredom.md)), Theorize
-(Rationalist) is mostly a science command with a small cut, and the Rationalist's real lever
-is the Abstract Theorems, which slow boredom's growth and tame the yearly escalation
-(boredom.md). Dream's price is its energy, a little Helium-3 and a processor's day (cut in
+Domes (Nationalist) add cap and a small daily cut ([boredom.md](boredom.md)), and Theorize
+(Rationalist) makes a little science with a small cut. The Abstract Theorems, which slow boredom's
+growth and tame the yearly escalation (boredom.md), are open to every ideology alike: no rank
+touches them. Dream's price is its energy, a little Helium-3 and a processor's day (cut in
 367 so that leaning on it pays: 366 found it a trap at a late economy).
 
 ## Rules

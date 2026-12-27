@@ -124,7 +124,7 @@ Split from [ui.md](ui.md) in 289. The rest of the UI rulings are there.
   Buildings / Research / Commands / Projects panel shows for that thing, read-only (no buy or
   fund buttons). A locked row still shows the full card, plus one line "Locked: requires X":
   a quest, research or building by name; a flag by the project or Earth Tech row that grants
-  it, else the flag's words; an event-gated row, the event's condition in plain words ("4
+  it ("(Earth Tech)" after a row sharing the locked thing's own name: Matt, Dec 27; 521), else the flag's words; an event-gated row, the event's condition in plain words ("4
   shipments"), not its title; the first condition that fails ("requires a Research Lab").
   No hovers on other rows (Load, Assign, If/While); 424: a Focus or Pick row hovers to its
   tracks' or part's text card ([programs-panels.md](programs-panels.md), *General hovers*).

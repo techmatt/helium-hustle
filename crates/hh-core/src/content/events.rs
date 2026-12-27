@@ -134,10 +134,6 @@ pub enum Condition {
         amount: Fx,
     },
     // Draft (042), the later acts (docs/rules/timeline.md):
-    /// Days this run since the player's last order (programs don't count).
-    QuietDays {
-        days: u64,
-    },
     /// Earth Tech made this timeline.
     EarthTechPoints {
         amount: Fx,

@@ -66,7 +66,7 @@ and a run for commands (a line runs once per processor each day it is lit: [prog
 | `fund_nationalist` | credits 5, energy 2 | - | 0 |
 | `fund_humanist` | credits 5, energy 2 | - | 0 |
 | `fund_rationalist` | credits 5, energy 2 | - | 0 |
-| `buy_power` | credits 60 | energy 40 | 0 |
+| `buy_power` | credits 30 | energy 20 | 0 |
 | `introspect` | energy 2 | insight 1 | 0 |
 <!-- /params -->
 

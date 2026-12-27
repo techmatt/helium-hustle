@@ -636,7 +636,7 @@ impl Line<'_> {
             let word = &w[end];
             let costs = projects::cost_ids(p).into_iter().filter(|x| resource.as_deref().is_none_or(|one| one == *x));
             let said = costs.map(|res| {
-                let rate = programs::fund_rate(self.r, self.g, p, res, Some(Amount::All));
+                let rate = programs::fund_rate(self.r, self.g, res, Some(Amount::All));
                 let name = programs::variables::thing_name(res);
                 say("now.all_rate", [("word", text(&word.low)), ("n", Fill::Amount(rate)), ("resource", text(name))])
             });

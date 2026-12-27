@@ -139,8 +139,11 @@ export function Stats({ s }: { s: Store }) {
           </p>
         ) : (
           <ul class="plain" data-testid="live-rewards">
-            {v.live_rewards.map((t, i) => (
-              <li key={i}>{t}</li>
+            {v.live_rewards.map((p) => (
+              <li key={p.id}>
+                {p.name}
+                <EffectGroups v={v} groups={p.effects} sentences bullets />
+              </li>
             ))}
           </ul>
         )}

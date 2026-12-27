@@ -27,15 +27,15 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   project takes at most a set amount of credits a day and of each other resource (global
   params, `projects` in `configs/baseline.json`; Matt, Dec 26, 499: another resource's is a third of the
   credits', and War Footing's +50% raises both), so a run's
-  stockpile can't be dumped in on the last day; a row may still carry a deliberate minimum
-  (`min_days`; none does since 177, when the Telescope's was dropped).
+  stockpile can't be dumped in on the last day.
 - **A funded cost line (Matt, Dec 19; 409).** A cost line paid in full shows a plain green
   "✓ Funded" in place of its rate and −/+/Max buttons, draws nothing, and excess skips it; its
   set rate is kept, so a repeatable project's next completion fills at it without re-funding.
   A `fund` line or Max on a full line still stores the rate. "Not every cost is funded" counts
   only lines still filling.
 - **Resources per project (Matt, 2026-11-30; 177).** At most three resources per project,
-  except act-ending capstones such as the Deep Space Telescope, which may take four or five.
+  except act-ending capstones such as the Deep Space Telescope, which may take four or five, and three more by name (Matt, Dec 27; 521): Artificial Cognition, the
+  Dreadnought and AEGIS, at four each.
   *Matt, 2026-12-08 (300):* energy doesn't count toward the three.
 - **Power as a price (Matt, 2026-12-08; 300).** Making more power than you use is worth
   something to projects. A project may take up to 50 energy a day (`energy_per_day`; the credit and other limits unchanged), and energy works like any other
@@ -52,9 +52,13 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   trade value at `base_values`. Matt sets project costs (the rows:
   [rules/costs.md](../rules/costs.md), *Projects*); no item tunes them from sim reads.
 - **Buy Power and the Microwave Receiver (Matt, Dec 26; 513).** Earth Grid Expansion, Aerospace's row 2, opens Buy
-  Power (60 credits for 40 energy) and offers the Microwave Receiver project (20,000 credits, 2,000 titanium,
-  1,000 circuits, for the timeline), which replaces it with 80 for 80. The card says so: "Replaces Buy Power: 80
-  credits for 80 energy." The Cortex's Energy talent applies to both.
+  Power (30 credits for 20 energy; Matt, Dec 27; 521) and offers the Microwave Receiver project (20,000
+  credits, 2,000 titanium, 1,000 circuits, for the timeline), which replaces it with 40 for 40. The card says
+  so: "Replaces Buy Power: 40 credits for 40 energy." The Cortex's Energy talent applies to both. *Why
+  these numbers (521):* a processor buying power all day should be worth a few Solar Panels, not double a
+  mid Act 2 base's energy the day it opens. **No scaling with earlier runs' peak energy (Matt, Dec 27; 521):** it came
+  from the old build, made the price depend on an earlier run, and sold a new run far more energy than
+  it can store. Peak energy stays a figure on the Retirement and Stats pages.
 - **The Deep Space Telescope, Act 1's capstone (Matt, 2026-11-30; 177).** Its costs are
   credits, titanium, circuits and science (structure, detectors, observing programs and
   analysis). **Act 1 is one run (Matt, 2026-12-07; 288, replacing the three-run arc of 180,
@@ -63,7 +67,7 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   **Its cost** (Matt, Dec 10; 324; its credits doubled in every act, Dec 26; 514) is one for the three axes; Matt adjusts it from play. No item changes it, or any other cost, to make a bar pass. The sim
   player stands in for a strong player with a well-built base, so where it falls short it
   is fixed (*Sim players are proxies*, [sim.md](sim.md)). In a later timeline's rebuild,
-  progress carries across its runs. No `min_days` (*default, 177*).
+  progress carries across its runs.
 - **A sanity floor for content sized from sim output (Matt, 2026-11-30; 178).** For an act
   capstone, each cost is at least twice the largest cost of that resource among the act's
   other projects; an executor never takes a cost below it without Matt's word (for the
@@ -83,8 +87,8 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
 - **Made, never bought (Matt, Dec 26; 499; standing).** A production or output bonus applies to
   everything the player **makes**; a **Buy** command gives exactly its amount, whatever the bonuses.
   So every "Science gain" bonus is on all the science made, from Research Labs, projects, Theorize,
-  Introspect's talent and the Cortex's daily science, and never on Buy Science. Buy Power's own
-  scaling and its talent are its own terms and stay. *Defaults (499):* Scout Study's science is made
+  Introspect's talent and the Cortex's daily science, and never on Buy Science. Buy Power's
+  talent is its own term and stays. *Defaults (499):* Scout Study's science is made
   too; Epiphany, on all production, follows the same rule on science.
 - **Bonus stacking (2026-11-21).** Bonuses from one source add; separate
   sources multiply. Exponential stacking only for a few named exceptions (Paradigms, late

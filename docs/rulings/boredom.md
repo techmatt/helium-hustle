@@ -43,7 +43,10 @@ outputs, boredom tool, passive and milestones as built, generated from content:
     purchase, at most −80%; land owned never changes). Rationalist adds to Earth's own research, the
     gap included at the fading rank; Nationalist keeps the alert level (489).
   - No rank moves a building's or research's price. *Defaults (515):* the Cortex's daily Insight a rank
-    stays flat (455); through the gap the rank-10 passives and Focus stay as the run ended.
+    stays flat (455); through the gap Focus stays as the run ended.
+  - *The rank-10 passives follow the fading rank through the gap* (Matt, Dec 27; 521), day by day: a
+    rank-10 passive holds only while the rank does. The gap fades scores by the days that pass, fewer
+    near the arrival.
 - **Whole-unit prices (Matt, 2026-11-27; 131, 136).** Every building price rounds to whole
   units internally, every resource (what's shown is what's charged).
   Tool effects (Dream, Theorize) stay exact internally and round only for
@@ -82,8 +85,8 @@ outputs, boredom tool, passive and milestones as built, generated from content:
   Efficient Dreaming (behind Daydreaming) cuts Dream's energy; rank 10 still halves
   Dream's Helium-3. *Rationalist:* Theorize makes science and removes boredom for a little energy
   (Matt, #13556: no science cost; Matt, Dec 26, 499: half the science and twice the cut it had, so
-  it is the Rationalist's own tool; Fringe's "Theorize gives Insight" row still applies); the
-  lever is the **Abstract Theorems**, research tiers Class D, C, B, A and S only (Matt,
+  it is the Rationalist's own tool; Fringe's "Theorize gives Insight" row still applies). *Every
+  ideology:* the **Abstract Theorems** (no rank touches them since 515), research tiers Class D, C, B, A and S only (Matt,
   #13560: S*, S** and S*** and their costs are an Act 3+ question), re-bought each run like
   all research (at half price from a later run of the timeline with the Universal Research Archive, 486): Class D shows once
   Thought Experiments is bought, each later tier once the one before is bought; each

@@ -313,7 +313,6 @@ fn timeline_end(r: &Rules, g: &GameState, outcome: &str) -> TimelineEnd {
         days: t.day,
         year: year_of(r, t.day),
         earth_tech_made: t.earth_tech_made,
-        strength: (),
         outcome: outcome.into(),
         credits_earned: t.credits_earned,
         invested: t.invested.clone(),
@@ -366,7 +365,6 @@ fn end_timeline(r: &Rules, g: &mut GameState, outcome: &str) {
         used_commands: c.used_commands,
         seen_events: c.seen_events,
         completed_quests: c.completed_quests,
-        started_quests: (),
         skipped_quests: c.skipped_quests,
         // 299: a setting, kept through falls.
         excess_off: c.excess_off,
@@ -397,11 +395,9 @@ fn end_timeline(r: &Rules, g: &mut GameState, outcome: &str) {
         max_ideology_ranks: Default::default(),
         max_ideology_scores: Default::default(),
         peak_power: Fx::ZERO,
-        adversaries: (),
         atlas: Default::default(),
         ideology: Default::default(),
         gap_days: 0,
-        flag_research: (),
         cortex: Default::default(),
         act1: Default::default(),
         cortex_plan: None,
@@ -587,17 +583,17 @@ pub fn on_retire(r: &Rules, g: &mut GameState) {
     // The run's Earth Tech reached Earth before the gap (`career::retire_noted`).
     // The gap moves the calendar day by day: Earth's own research runs on (232, P1), focused
     // as it was at the retirement (444), and the scouts and Earth's warships run on through
-    // it (225). The Rationalist rank's part of the research follows its score as the gap fades
-    // it, a day at a time as the career's carried one does (515, `career::gap`); the ended
-    // run's own ranks, and so its milestone passives, hold.
+    // it (225). The ended run's scores fade with it, a day at a time as the career's carried
+    // ones do (`career::gap`), so what a rank gives there holds only while the rank does: the
+    // Rationalist's part of the research (515) and the milestone passives (521).
     let to = gap_end(r, g).expect("checked above");
     let focus = super::earth_tech::focus_now(r, g);
     let fade = super::ideology::gap_decay_factor(r, g);
-    let mut score = super::ideology::score(g, super::ideology::RESEARCH_AXIS);
     while g.saga.timeline.as_ref().expect("checked above").day < to {
-        score = score * fade;
-        let ranked = super::ideology::research_at(r, super::ideology::rank_for_score(r, score));
-        super::earth_tech::gap_day(r, g, focus, ranked);
+        for score in g.run.ideology.values_mut() {
+            *score = *score * fade;
+        }
+        super::earth_tech::gap_day(r, g, focus);
         g.saga.timeline.as_mut().expect("checked above").day += 1;
         crate::chronicle::day(r, g, true);
         super::scouts::day(r, g, true);

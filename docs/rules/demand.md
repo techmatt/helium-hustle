@@ -45,8 +45,7 @@ adds what the speculators took off it, its credits paid × (that ÷ demand − 1
 changes no pay.
 
 **A new run** draws every good's swing anew, starts every level at `rest_level`, and empties the
-crowds and the launch pay. A save from before the demand level loads with fresh markets and waves,
-as a new run's (`Rules::start_missing_markets`).
+crowds and the launch pay.
 
 **Display.** Until a research item with the `reveal_demand` effect (Market Awareness) is done
 this run, the view shows a tier, not the number: LOW below the first of `tier_bounds`, then

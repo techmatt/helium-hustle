@@ -39,9 +39,9 @@ use vs::vs;
 pub const FORMAT: &str = "hh-checkpoint/1";
 /// The seed and the named checkpoints.
 pub const SPEC: &str = "configs/sim/checkpoints.json";
-/// The seeds past the spec's own a rebuild tries when that one no longer fits (512; about one in
-/// 25 fits, 515).
-const SEARCH: u64 = 30;
+/// The seeds past the spec's own a rebuild tries when that one no longer fits (512, 521; about
+/// one in 25 fits, 515): the first that fits ends the search.
+const SEARCH: u64 = 100;
 /// The checkpoint the slow tests play the expert on from (`live::expert_past_act_1`).
 const EXPERT_FROM: &str = "qdeep_space_telescope";
 /// Where the web client reads them (served as `checkpoints/`).

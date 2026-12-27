@@ -134,10 +134,6 @@ pub fn run() -> Result<String, Fail> {
         let _ = writeln!(lines, "{name}");
     }
     let mut w = Reader::default();
-    let r = hh_core::Rules::new(&config).map_err(Fail::Usage)?;
-    for p in &c.projects {
-        w.add(&hh_core::view::reward_text(&r, p));
-    }
     let play = |axis: usize, timelines: usize| -> Result<Reader, String> {
         let mut s = Session::new(&config, SEED, None)?;
         let mut agent = agents::build(&agents::skilled(Some(axis)), SEED)?;

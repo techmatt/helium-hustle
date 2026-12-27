@@ -2,7 +2,7 @@
 // retirement summary over everything when a run ends.
 
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
-import { boredomRate, calendarDateText, capitalize, dateText, delta, held, mult, num, perDay, resistanceCut, resistanceText, runDateText, signed, uptimeDays, uptimeText, yearOf } from '../format';
+import { boredomRate, calendarDateText, capitalize, dateText, delta, held, num, perDay, resistanceCut, resistanceText, runDateText, signed, uptimeDays, uptimeText, yearOf } from '../format';
 import {
   allScenes,
   arrivalBattleDone,
@@ -687,15 +687,6 @@ function Summary({ s }: { s: Store }) {
                   />
                 </td>
               </tr>
-              {Number(v.career.buy_power_mult) !== 1 && (
-                <tr>
-                  <td><PanelLine id="retirement.buy_power" /></td>
-                  <td class="num">
-                    {mult(v.career.buy_power_mult)}
-                    <Delta now={v.career.buy_power_mult} was={base?.buy_power_mult} places={2} />
-                  </td>
-                </tr>
-              )}
               {/* A carried score either way once Ideologies is open (as Retirement's rows). */}
               {(navShown(v, 'ideologies') ? v.ideology : [])
                 .filter((a) => signed(a.score) !== '0')

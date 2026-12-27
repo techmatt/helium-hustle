@@ -114,7 +114,7 @@ fn quest(c: &Content, q: &str) -> Vec<String> {
 }
 
 /// Every chain and side quest in file order, each with what it opens; then
-/// each one-off event that unlocks something, with what its flags open.
+/// each one-off event that unlocks something or reveals research, with what its flags open.
 pub fn run() -> String {
     let c = content();
     let mut t = String::new();
@@ -125,11 +125,16 @@ pub fn run() -> String {
             let _ = writeln!(t, "{l}");
         }
     }
-    for e in c.events.iter().filter(|e| e.is_one_off() && !e.unlocks.is_empty()) {
-        let _ = writeln!(t, "{} (event{})", e.id, if e.silent { ", silent" } else { "" });
-        let _ = writeln!(t, "  on firing: {}", e.unlocks.iter().map(unlock).collect::<Vec<_>>().join(", "));
+    for e in c.events.iter().filter(|e| e.is_one_off()) {
         let revealed: Vec<&str> =
             c.research.iter().filter(|r| revealed_by(&r.reveal_when, &e.id)).map(|r| r.id.as_str()).collect();
+        if e.unlocks.is_empty() && revealed.is_empty() {
+            continue;
+        }
+        let _ = writeln!(t, "{} (event{})", e.id, if e.silent { ", silent" } else { "" });
+        if !e.unlocks.is_empty() {
+            let _ = writeln!(t, "  on firing: {}", e.unlocks.iter().map(unlock).collect::<Vec<_>>().join(", "));
+        }
         if !revealed.is_empty() {
             let _ = writeln!(t, "  research revealed this run: {}", revealed.join(", "));
         }

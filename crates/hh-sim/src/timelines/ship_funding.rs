@@ -127,12 +127,8 @@ impl ShipFunding {
         if !b.open || g.saga.ended != b.ended {
             return;
         }
-        // The credit funding cap (no Ships-group row has `min_days`).
-        let cap = hh_core::content::content()
-            .projects
-            .iter()
-            .find(|p| p.is_ship())
-            .map_or(Fx::ZERO, |p| projects::max_rate(r, g, p, "credits"));
+        // The credit funding cap.
+        let cap = projects::max_rate(r, g, "credits");
         self.open_days += 1;
         self.rate_days += u32::from(start_rate);
         self.broke_days += u32::from(start_credits < cap);

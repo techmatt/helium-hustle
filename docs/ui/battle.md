@@ -59,9 +59,7 @@ tick, `play` to the end). The view draws its frames, so every loss shown is one 
   of it on the line from Earth, set `field.line` of its formation slot's offset across that
   line (at most its reach), so the fleet comes on abreast, short-reach ships in front and
   long-reach ones behind. The fleet advances together at its slowest ship's pace (235; 319
-  measured the median ship's: the fleet came in piecemeal, about 25% weaker for its strength;
-  `field.line_pace` `always`: 338's `until_contact`, every ship at its own speed from first
-  contact, put the hands-free first fall about a timeline earlier, so it is only a variant);
+  measured the median ship's: the fleet came in piecemeal, about 25% weaker for its strength);
   within `field.break_off` of its reach a ship leaves the line and closes straight in at its
   own speed. The enemy closes on the
   nearest ship to inside its own reach, each at its own offset so a swarm surrounds; a type

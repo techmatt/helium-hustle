@@ -94,6 +94,17 @@ fn a_locked_line_names_what_its_thing_requires() {
     assert_eq!(programs::thing_locked(&r, &g, &line), Some("requires a Research Lab".to_string()));
 }
 
+/// (521) A research item behind an Earth Tech row of its own name says which one it waits on.
+#[test]
+fn an_earth_tech_row_of_the_same_name_is_told_apart() {
+    let r = rules();
+    let g = r.new_game(1);
+    let why = |id: &str| programs::thing_locked(&r, &g, &act(Verb::Research, Some(id), None, None)).unwrap();
+    assert_eq!(why("rapid_cycling"), "requires Rapid Cycling (Earth Tech)");
+    // Anything else needs no telling apart.
+    assert!(!why("precision_lithography").contains("(Earth Tech)"));
+}
+
 #[test]
 fn quest_and_rank_gates_read_as_names_and_ranks() {
     let r = rules();

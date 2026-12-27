@@ -397,6 +397,8 @@ def check(texts):
 
 
 def main(argv):
+    # A key list may hold characters a piped Windows console can't write.
+    sys.stdout.reconfigure(encoding='utf-8')
     if not argv or argv[0] not in ('export', 'import', 'reviewed', 'check'):
         print(__doc__)
         return 2

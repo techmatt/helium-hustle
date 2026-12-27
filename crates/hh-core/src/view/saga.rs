@@ -130,9 +130,9 @@ fn pin_info(r: &Rules, g: &GameState, kind: &str, id: &str) -> PinInfo {
         "research" => {
             c.research_item(id).map_or_else(none, |x| (x.name.clone(), x.description.clone(), fx_lines::research(x)))
         }
-        "project" => {
-            c.project(id).map_or_else(none, |x| (x.name.clone(), x.description.clone(), fx_lines::project_now(r, g, x)))
-        }
+        "project" => c
+            .project(id)
+            .map_or_else(none, |x| (x.name.clone(), x.description.clone(), fx_lines::project_now(r, g, x, 1))),
         "scouts" => {
             // `wave_W_N`: flight W brought N scouts (355: "flight" in the text, the id unchanged).
             let mut it = id.trim_start_matches("wave_").split('_');
@@ -262,7 +262,7 @@ pub fn build(r: &Rules, g: &GameState, skip: bool) -> SagaView {
             .timeline
             .as_ref()
             .filter(|_| crate::modules::career::retire_blocker(g).is_none())
-            .map(|t| timeline::year_of(r, (t.day + career::gap_len(r, g)).min(t.arrival.saturating_sub(1)).max(t.day))),
+            .map(|t| timeline::year_of(r, t.day + career::gap_passes(r, g))),
         pins: Shown::new(skip, "saga.pins", || {
             s.timeline
                 .iter()

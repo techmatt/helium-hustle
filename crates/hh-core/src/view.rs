@@ -69,7 +69,7 @@ pub use self::programs::{
     reading_section, Choice, ClauseView, ConditionView, Light, LinesRun, ProgramStatus, ProgramView, ReadingView,
     VariableTypeView, VariableView, VerbView, READING_SECTIONS, VARIABLES_SECTION,
 };
-pub use self::projects::{reward_text, ProjectDoneView, ProjectView};
+pub use self::projects::{LiveRewardView, ProjectDoneView, ProjectView};
 pub use self::requires::event_words;
 pub use self::saga::SagaView;
 pub use self::shown::Shown;
@@ -473,7 +473,7 @@ pub struct SubObjectiveView {
 #[derive(Debug, Clone, Serialize)]
 pub struct QuestView {
     pub id: Text,
-    /// The condition's type (`building_owned`, `quiet_days`, ...).
+    /// The condition's type (`building_owned`, `research_count`, ...).
     pub kind: &'static str,
     pub title: Text,
     /// Its mechanics text: the task line and what completing it does.
@@ -801,8 +801,6 @@ pub struct CareerView {
     pub starting_credits: Fx,
     /// The boredom growth multiplier from the career's longest run (371: boredom resistance).
     pub boredom_resistance: Fx,
-    /// The career's part of `buy_power_mult`.
-    pub buy_power_mult: Fx,
     pub lifetime_shipments: u32,
     pub lifetime_credits_earned: Fx,
     pub lifetime_days: u64,
@@ -820,9 +818,11 @@ pub struct NextRunView {
     pub boredom_resistance: Fx,
     /// (489) Where that resistance starts, its most, and what it covers, for its hover.
     pub resistance_hint: String,
-    pub buy_power_mult: Fx,
     /// Each axis's starting score and rank (carried through the gap).
     pub ideology: Vec<AxisView>,
+    /// (521) Days would pass before the next run, so the scores fade: false on the arrival's
+    /// eve and from the arrival on (`career::gap_passes`).
+    pub ideology_fades: bool,
 }
 
 /// Readers the play policies share (`driver.rs`, `hh-sim`'s agents).
@@ -978,8 +978,9 @@ pub struct View {
     /// (423) Each axis's score change this run by source and what one Fund does now (the
     /// Ideologies panel's columns).
     pub ideology_funding: Shown<Vec<AxisFunding>>,
-    /// Every live project reward as text, `Project: what it gives`.
-    pub live_rewards: Shown<Vec<String>>,
+    /// Every live project's rewards, a project a row: its card's lines, amounts summed over its
+    /// completions (521).
+    pub live_rewards: Shown<Vec<LiveRewardView>>,
     /// (299) "Send excess production to projects" is on (the Projects screen's checkbox).
     pub excess_to_projects: bool,
     pub career: CareerView,

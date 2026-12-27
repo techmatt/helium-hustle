@@ -129,7 +129,6 @@ pub fn holds(r: &Rules, g: &GameState, quest: &str, c: &Condition) -> bool {
         Condition::IdeologyRanksNow { rank } => lowest_rank(r, g) >= *rank,
         Condition::LandOwned { amount } => super::economy::land_owned(g) >= *amount,
         Condition::ResourceHeld { resource, amount } => g.amount(resource) >= *amount,
-        Condition::QuietDays { days } => g.run.day + 1 >= g.run.last_order.unwrap_or(0) + *days,
         Condition::EarthTechPoints { amount } => g.saga.timeline.as_ref().is_some_and(|t| t.earth_tech_made >= *amount),
         Condition::EarthTech { tech } => super::earth_tech::held(g, tech),
         Condition::CalendarYear { year } => super::timeline::year(r, g).is_some_and(|y| y >= *year),
@@ -182,9 +181,6 @@ pub fn progress(r: &Rules, g: &GameState, c: &Condition) -> Option<(Fx, Fx)> {
         Condition::ResourceHeld { resource, amount } => Some((g.amount(resource), *amount)),
         Condition::LaunchCargo { resource, amount } => Some((best_cargo(g, resource), *amount)),
         Condition::LaunchFull { resource } => Some((best_cargo(g, resource), super::shipments::pad_capacity(r, g))),
-        Condition::QuietDays { days } => {
-            Some((n((g.run.day + 1).saturating_sub(g.run.last_order.unwrap_or(0))), n(*days)))
-        }
         Condition::EarthTechPoints { amount } => {
             Some((g.saga.timeline.as_ref().map_or(Fx::ZERO, |t| t.earth_tech_made), *amount))
         }
@@ -236,7 +232,6 @@ pub fn kind(c: &Condition) -> &'static str {
         Condition::IdeologyRanksNow { .. } => "ideology_ranks_now",
         Condition::LandOwned { .. } => "land_owned",
         Condition::ResourceHeld { .. } => "resource_held",
-        Condition::QuietDays { .. } => "quiet_days",
         Condition::EarthTechPoints { .. } => "earth_tech_points",
         Condition::EarthTech { .. } => "earth_tech",
         Condition::CalendarYear { .. } => "calendar_year",
@@ -501,6 +496,22 @@ pub(crate) fn force_complete(r: &Rules, g: &mut GameState) -> Result<(), String>
 /// run fires if triggered and its condition holds; then each side quest not
 /// yet completed completes if triggered and its condition holds.
 pub fn check(r: &Rules, g: &mut GameState) {
+    check_chain(r, g);
+    // One-off events before side quests, so a flag one sets starts a side
+    // quest the same day.
+    fire_one_offs(r, g);
+    check_side(r, g);
+}
+
+/// (521) [`check`] without the one-off events: a quest's goal and the side quests', once more
+/// as the player retires (`career::last_goals`).
+pub(super) fn check_goals(r: &Rules, g: &mut GameState) {
+    check_chain(r, g);
+    check_side(r, g);
+}
+
+/// The active quest, and each after it that completes the same day.
+fn check_chain(r: &Rules, g: &mut GameState) {
     while let Some(q) = active_quest(g) {
         latch(r, g, q);
         if holds(r, g, &q.id, &q.condition) {
@@ -512,11 +523,11 @@ pub fn check(r: &Rules, g: &mut GameState) {
             break;
         }
     }
-    // One-off events before side quests, so a flag one sets starts a side
-    // quest the same day.
-    fire_one_offs(r, g);
-    // Side quests: each completes once a career, once triggered and its
-    // condition holds, beside the chain (it never waits on them).
+}
+
+/// Side quests: each completes once a career, once triggered and its condition holds, beside
+/// the chain (it never waits on them).
+fn check_side(r: &Rules, g: &mut GameState) {
     for e in content().events.iter().filter(|e| e.is_side()) {
         if !g.career.completed_quests.contains(&e.id) && triggered(g, e) && holds(r, g, &e.id, &e.condition) {
             complete(g, e);

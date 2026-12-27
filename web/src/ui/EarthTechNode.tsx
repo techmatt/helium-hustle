@@ -7,17 +7,18 @@ import type { EarthTechTrackView, EarthTechUpgradeView, EffectGroup } from '../e
 import { calendarDateText, num, small } from '../format';
 import { act, store } from '../store';
 import { PanelLine } from './common';
+import { GLYPHS } from './cortexGlyphs';
 import { EffectGroups, InHoverCard } from './effectLines';
 import { OpenedCards } from './HelpCard';
 import { placeCard } from './helpPlace';
 import { etaDays, etaText, nextUpgrade, upgradeLabel, n } from './earthTechData';
 import { panelText } from '../panelText';
 
-// Emblems, on a 24-unit grid, copied from the Cortex's glyph set (placeholders there too).
+// Emblems, on a 24-unit grid: the Cortex's glyphs, and two of this page's own.
 const EMBLEMS: Record<string, string> = {
-  industry: '<path d="M1.5 5h15.6c0 3 2 4.6 5.4 4.6v1.6h-6.3v3l3.1 3.8v2.6H5.7V18l3.1-3.8v-3H5.8C3.4 11.2 1.5 8.5 1.5 5z"/>',
-  space: '<path d="M14.6 2.3A10 10 0 1 0 21.7 16.7 8 8 0 0 1 14.6 2.3z"/><circle cx="18.6" cy="6.8" r="2.7"/>',
-  society: '<circle cx="12" cy="6.6" r="4.6"/><path d="M3.2 22.5a8.8 8.8 0 0 1 17.6 0z"/>',
+  industry: GLYPHS['crucible.anvil'],
+  space: GLYPHS['he3.moon'],
+  society: GLYPHS['humanist.person'],
   fringe: '<path fill-rule="evenodd" d="M12 1.2a10.8 10.8 0 1 1 0 21.6 10.8 10.8 0 0 1 0-21.6zm2.2 3a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"/>',
   lock: '<path fill-rule="evenodd" d="M7 10V7a5 5 0 0 1 10 0v3h1.5A1.5 1.5 0 0 1 20 11.5v10a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 21.5v-10A1.5 1.5 0 0 1 5.5 10zm2.6 0h4.8V7a2.4 2.4 0 0 0-4.8 0z"/>',
 };
@@ -386,7 +387,7 @@ function Card({
       )}
       {known && u.addon_effects.length > 0 && (
         <span class="et-card-addon" data-testid="et-addon">
-          + add-on{u.addon ? `: ${u.addon}` : ''}
+          + add-on
           <EffectGroups v={store.view} groups={u.addon_effects} />
         </span>
       )}

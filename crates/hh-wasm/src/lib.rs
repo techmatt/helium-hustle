@@ -484,9 +484,7 @@ pub fn fingerprint(state_json: &str) -> Result<String, JsValue> {
 pub fn rebase_config(state_json: &str, config_json: &str) -> Result<String, JsValue> {
     let mut g = GameState::from_json(state_json).map_err(err)?;
     g.config = std::sync::Arc::new(config(config_json)?);
-    let r = rules_for(&g)?;
-    r.check_state(&g).map_err(err)?;
-    r.start_missing_markets(&mut g);
+    rules_for(&g)?.check_state(&g).map_err(err)?;
     Ok(hand_out(g))
 }
 

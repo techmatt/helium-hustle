@@ -18,9 +18,7 @@ use crate::{Action, Fx, GameState, Rules};
 /// `n` copies of `b`, owned and running, none free (a new game's starting copies are free:
 /// `verbs.rs`'s `own_free`).
 pub(crate) fn own(g: &mut GameState, b: &str, n: u32) {
-    g.run
-        .buildings
-        .insert(b.into(), Holding { owned: n, active: n, bonus: 0, free: 0, unpaid: 0, ..Default::default() });
+    g.run.buildings.insert(b.into(), Holding { owned: n, active: n, bonus: 0, free: 0, unpaid: 0 });
     economy::refresh(g);
 }
 
@@ -87,6 +85,16 @@ pub(crate) fn everything_open(r: &Rules, research: &[&str]) -> GameState {
     r.advance(&mut g, 1);
     put_ok(r, &mut g, vec![]);
     g
+}
+
+/// Stats' Project rewards (`live_rewards`), a "Name: sentence" (or "Name: label", for a line with
+/// no sentence) for each.
+pub(crate) fn rewards_told(v: &crate::view::View) -> Vec<String> {
+    let line = |x: &crate::view::effects::EffectGroup| match &x.sentence {
+        Some(s) => s.clone(),
+        None => x.items.iter().map(|i| format!("{} {}", i.value, i.label)).collect::<Vec<_>>().join(", "),
+    };
+    v.live_rewards.iter().flat_map(|p| p.effects.iter().map(move |x| format!("{}: {}", p.name, line(x)))).collect()
 }
 
 /// `a` and `b` are no more than `within` apart.
@@ -180,7 +188,7 @@ pub(crate) fn nearly_paid(r: &Rules, g: &mut GameState, id: &str) {
         };
         store.progress.entry(id.into()).or_default().insert(res.clone(), c - Fx::EPSILON);
         g.run.resources.insert(res.clone(), Fx::from_int(1));
-        let rate = projects::max_rate(r, g, p, res);
+        let rate = projects::max_rate(r, g, res);
         r.apply(g, &Action::SetProjectRate { project: id.into(), resource: res.clone(), rate }).unwrap();
     }
 }

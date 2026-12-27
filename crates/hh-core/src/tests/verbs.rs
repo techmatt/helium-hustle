@@ -400,8 +400,7 @@ fn fund_sets_every_cost_rate_as_the_panel_does() {
     assert_eq!(rates(&g).get("titanium"), Some(&Fx::from_int(3)));
     assert_eq!(run_one(&r, &mut g, fund(Some(Amount::N(3)))), O::Done, "already at that rate: the step only");
     // The most a day is the funding cap: 40 credits, a third of that of any other resource.
-    let fg = crate::content::content().project("foundation_grant").unwrap();
-    let most = |res: &str| crate::modules::projects::max_rate(&r, &g, fg, res);
+    let most = |res: &str| crate::modules::projects::max_rate(&r, &g, res);
     let (credits_max, titanium_max) = (most("credits"), most("titanium"));
     assert_eq!((credits_max, titanium_max), (f("40"), f("13.333333")), "the caps");
     assert_eq!(run_one(&r, &mut g, fund(Some(Amount::N(1_000_000)))), O::Ran);
@@ -444,11 +443,7 @@ fn a_fund_line_runs_past_a_resource_its_project_no_longer_costs() {
     assert_eq!(g.amount("science"), f("300"), "the old rate draws nothing");
     let p = crate::content::content().project(id).unwrap();
     for res in p.costs.keys() {
-        assert_eq!(
-            g.run.project_rates[id].get(res),
-            Some(&crate::modules::projects::max_rate(&r, &g, p, res)),
-            "{res}"
-        );
+        assert_eq!(g.run.project_rates[id].get(res), Some(&crate::modules::projects::max_rate(&r, &g, res)), "{res}");
         let cost = crate::modules::projects::cost(&r, &g, p, res);
         g.career.projects.progress.get_mut(id).unwrap().insert(res.clone(), cost);
     }

@@ -55,7 +55,7 @@ fn fund_lines_hold_the_block_until_every_project_completes() {
                 let fg = crate::content::content().project(p).unwrap();
                 let rates = g.run.project_rates.get(*p).cloned().unwrap_or_default();
                 for res in fg.costs.keys() {
-                    let most = crate::modules::projects::max_rate(&r, &g, fg, res);
+                    let most = crate::modules::projects::max_rate(&r, &g, res);
                     assert_eq!(rates.get(res), Some(&most), "{p} {res} on day {day}");
                 }
             }

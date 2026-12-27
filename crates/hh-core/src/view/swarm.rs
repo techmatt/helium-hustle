@@ -45,7 +45,7 @@ pub struct SwarmView {
     /// first day, every timeline): the Adversaries card's "from" date.
     pub first_flight_day: u64,
     /// Earth concern's bar (226): concern now, the bar when full, its fill, and what it
-    /// gains a day now (0 once full); none of it before the bar appears.
+    /// gains a day now (0 once full).
     pub concern: Fx,
     pub concern_max: Fx,
     pub concern_fill: Fx,
@@ -56,10 +56,9 @@ pub struct SwarmView {
     /// The alert level now by what built it (Matt, Dec 14): the opening fill, each source's
     /// rises so far, a talent's one-off adds (`Swarm::concern_from`), largest first.
     pub concern_built: Vec<PartView>,
-    /// Earth's production: started (the bar's first day), Earth production's ship points a
+    /// Earth's production: Earth production's ship points a
     /// year (full), the warship output a year (production times the bar's fill), the points
     /// made and not yet drawn by a ship, and the next ship and its cost.
-    pub concern_since: Option<u64>,
     pub points_per_year: Fx,
     pub output_per_year: Fx,
     pub points: Fx,
@@ -202,7 +201,7 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
     let rank = scouts::rank(r, sw.intel);
     let strength = scouts::strength(r, rank);
     let dpy = r.p.economy.days_per_year;
-    let next_ship = sw.concern_since.and_then(|_| sw.next.clone());
+    let next_ship = sw.next.clone();
     let ours = scouts::combat_strength(r, g);
     // The wave the arrival fights next (as `arrival::day` numbers it); 0 with none left.
     let next_wave = Some(t.battle.fights.len() as u32 + 1).filter(|&w| w as usize <= cfg.waves.list.len()).unwrap_or(0);
@@ -322,15 +321,10 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
         concern: sw.concern,
         concern_max: p.concern_max,
         concern_fill: scouts::fill(r, sw),
-        concern_per_day: if sw.concern_since.is_some() && sw.concern < p.concern_max {
-            scouts::concern_per_day(r, g, sw, false)
-        } else {
-            Fx::ZERO
-        },
+        concern_per_day: if sw.concern < p.concern_max { scouts::concern_per_day(r, g, sw, false) } else { Fx::ZERO },
         concern_parts,
         concern_built,
-        concern_since: sw.concern_since,
-        points_per_year: if sw.concern_since.is_some() { scouts::points_per_year(r, g) } else { Fx::ZERO },
+        points_per_year: scouts::points_per_year(r, g),
         output_per_year,
         points: sw.points,
         next_ship_per_day: next_ship

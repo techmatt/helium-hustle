@@ -1,6 +1,6 @@
 //! Demand and the speculators (docs/rules/demand.md, speculators.md): what a launch, a Promote
 //! and a day do to a good's demand level, the waves' timing, size and split, how a crowd
-//! leaves, a run's fresh start, and an old save's.
+//! leaves, and a run's fresh start.
 
 use super::support::hold;
 use super::{f, rules};
@@ -281,36 +281,4 @@ fn the_first_wave_is_the_first_meeting_and_a_run_starts_fresh() {
     assert!(g.run.markets.values().all(|m| m.level == r.p.demand.rest_level));
     let v = r.view(&g);
     assert!(!v.speculators.as_ref().expect("met in the career").landed);
-}
-
-/// A save from before the demand level loads: its markets and Attention are dropped, and
-/// loading it starts fresh ones, so a launch before the next day pays.
-#[test]
-fn a_save_from_before_the_waves_starts_fresh_markets() {
-    let r = rules();
-    let mut g = r.new_game(1);
-    r.advance(&mut g, 5);
-    let mut v = serde_json::to_value(&g).unwrap();
-    let run = v["run"].as_object_mut().unwrap();
-    run.remove("waves");
-    let old = serde_json::json!({
-        "demand": "0.4", "noise_freq": "0.02", "noise_key": 7, "speculators": "31", "saturation": "0.2",
-        "promote": "0.1", "revenue": "10", "clean": "0.6"
-    });
-    run.insert("markets".into(), serde_json::json!({ "he3": old }));
-    run.insert("bursts".into(), serde_json::json!(3));
-    run.insert("burst_charge".into(), serde_json::json!("40"));
-    run.insert("burst_interval".into(), serde_json::json!(200));
-    v["career"]["adversaries"] = serde_json::json!({ "speculators": { "attention": "6400", "count": 5 } });
-    let mut g: GameState = serde_json::from_value(v).unwrap();
-    assert!(g.run.markets.is_empty());
-    r.start_missing_markets(&mut g);
-    assert_eq!(r.view(&g).markets.len(), r.view(&r.new_game(1)).markets.len());
-    assert_eq!(sum_crowds(&g), Fx::ZERO);
-    assert_eq!(g.run.waves.left, u64::from(r.p.speculators.wave_days));
-    assert!(crate::modules::shipments::pay(&r, &g, "he3", f("100")) > Fx::ZERO);
-    let as_it_is = g.clone();
-    r.start_missing_markets(&mut g);
-    assert_eq!(g, as_it_is, "a state with markets keeps them");
-    r.advance(&mut g, 1);
 }

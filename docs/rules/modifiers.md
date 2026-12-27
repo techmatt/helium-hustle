@@ -23,7 +23,6 @@ its keys while on (which and how much: [../tables/ideology.md](../tables/ideolog
 | `cargo_capacity_mult` | Earth Tech (Heavy Lift, the Aerospace Axiom's add-on) | a Load's cargo, a program's and a Mass Driver segment's |
 | `pad_capacity_mult` | Cortex | a pad's cargo when full ([shipments.md](shipments.md)) |
 | `ideology_gain_mult` | Achievements row 1 (282), Society R2's Ideology gain pick | every Fund's push to its own axis ([ideology.md](ideology.md)) |
-| `buy_power_mult` | career peak power ([career.md](career.md)) | Buy Power's cost and output |
 | `boredom_growth_mult` | the Abstract Theorems research (each tier, for its run, 367), Cortex | boredom growth |
 | `ideology_cross_mult` | Earth Tech (Unity), Cortex | Fund's cross-penalty on the other axes |
 | `credit_income_mult` | Fringe Dividends, Society Axiom (Earth Tech), Cortex | Every credit the rules pay |
@@ -46,7 +45,7 @@ building's output of it (its own `output_modifiers`). What a completed project m
 (`produce_per_day`) takes the same keys as a building making that resource, both kinds (Matt, Dec 24;
 486; [projects-rewards.md](projects-rewards.md)), and so does science from any other source but Buy
 Science (499; `economy::as_produced`). An ideology rank's output factor (515; [ideology.md](ideology.md),
-*What a rank does*) is no key: it multiplies beside them, on the same scope. A command lists its `scale_modifier` and its
+*What a rank does*) is no key: it multiplies beside them, on the same scope. A command lists its
 `factors`. Other keys are read in `modules/`, by name or through a const, so a grep misses some
 readers: the `keys` list of `hh-sim effect-rows` ([effect-audit.md](../effect-audit.md)) has them all. An achievement row's, a wave achievement's and a `forever` project's rewards apply from the moment they are
 earned (a row: once it pays) and in every later run, across timelines; global (`timeline`) ones for the rest of
@@ -69,7 +68,7 @@ modifier key among them also takes the sources in the table above.
 | `introspect_energy_mult` | Introspect's Energy cost |
 | `insight_yield_mult` | Insight a command makes (Introspect's) |
 | `dream_insight_add`, `introspect_science_add`, `run_simulations_insight_add` | an extra output of that command each execution (`programs::flows`), after the yield; the science × every science bonus (499) |
-| `cloud_compute_credit_mult`, `buy_power_energy_mult` | Sell Cloud Compute's credits; Buy Power's Energy (after its `scale_modifier`) |
+| `cloud_compute_credit_mult`, `buy_power_energy_mult` | Sell Cloud Compute's credits; Buy Power's Energy |
 | `buy_science_cost_cut` (500) | credits taken off Buy Science's price, flat (`programs::flows`) |
 | `fund_cost_mult` | every Fund command's costs |
 | `humanist_growth_mult`, `rationalist_growth_mult`, `nationalist_growth_mult` | a Fund's push to its own axis ([ideology.md](ideology.md)) |

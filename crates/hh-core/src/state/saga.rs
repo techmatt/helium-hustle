@@ -29,9 +29,6 @@ pub struct Saga {
     /// Every finished timeline, oldest first (display: the Timeline view). Shared, copied
     /// only when changed (305: the view's day-on copy and an action's trial copy share it).
     pub history: Arc<Vec<TimelineEnd>>,
-    /// (497) A key saves held up to rules revision 205, so those still load: read and dropped.
-    #[serde(default, skip_serializing, deserialize_with = "super::dropped")]
-    pub researched_before: (),
     /// The arrival waves beaten in any timeline (290: the wave achievements), never cleared.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub waves_beaten: BTreeSet<u32>,
@@ -52,9 +49,6 @@ pub struct Timeline {
     pub day: u64,
     /// The calendar day the swarm arrives.
     pub arrival: u64,
-    /// (483) A key saves held up to rules revision 193, so those still load: read and dropped.
-    #[serde(default, skip_serializing, deserialize_with = "super::dropped")]
-    pub strength: (),
     /// Earth Tech made this timeline: what was sent (funnel, Proving Grounds), not the
     /// tracks' passive growth.
     pub earth_tech_made: Fx,
@@ -105,9 +99,6 @@ pub struct ArrivalBattle {
     pub begun: bool,
     /// The calendar day the next wave comes (none before the arrival, and once it's over).
     pub next: Option<u64>,
-    /// (483) A key saves held up to rules revision 193, so those still load: read and dropped.
-    #[serde(default, skip_serializing, deserialize_with = "super::dropped")]
-    pub won: (),
     /// Each wave fought, in order: what it started with and how it went (the view replays
     /// each from its start).
     pub fights: Vec<WaveFight>,
@@ -189,10 +180,10 @@ pub struct Swarm {
     pub scouts: Vec<Scout>,
     /// Scouts gone, in the order they went.
     pub gone: Vec<ScoutGone>,
-    /// The calendar day Earth concern's bar, and with it warship production, started
-    /// (every timeline's first day; timeline 1's: the reveal, 325).
-    pub concern_since: Option<u64>,
-    /// Earth concern (226): rises each day once its bar runs, up to `concern_max`, never
+    /// (521) A key saves held up to rules revision 219, so those still load: read and dropped.
+    #[serde(default, skip_serializing, deserialize_with = "dropped")]
+    pub concern_since: (),
+    /// Earth concern (226): rises each day from the timeline's first, up to `concern_max`, never
     /// falls; its fill scales Earth's warship output.
     pub concern: Fx,
     /// `concern` by what built it (Matt, Dec 14; the Space view's alert hover): `start` (the
@@ -304,9 +295,6 @@ pub struct TimelineEnd {
     pub year: i64,
     /// Earth Tech made in it.
     pub earth_tech_made: Fx,
-    /// (483) As [`Timeline::strength`]: read and dropped.
-    #[serde(default, skip_serializing, deserialize_with = "super::dropped")]
-    pub strength: (),
     /// `fell` (the swarm won), `won` (232: the arrival's last wave beaten, the mothership
     /// destroyed), `super` (spent the vault), `victory`.
     pub outcome: String,

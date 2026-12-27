@@ -60,12 +60,10 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   sensible retirement), read by `hh-sim axes`. *Since 221* each is the generalist committed
   to the axis (medium less what it does not know, 433; *since 245* it runs its axis's tool command,
   Dream or Theorize, as the Nationalist buys Domes; *since 498* every axis buys Act 2 research, the Abstract Theorems included, by what it returns for its price (367's Theorems-first rule acts only with `by_return=0`), and *since 367* the Humanist buys a Meditation Garden instead of a Dome while one is buyable); `axes` reports each axis's
-  result against the bars below, so a weak or broken axis shows as a number. The bars were
-  set on the expert (the planner under the author, 191) when Act 1 was three runs: skilled
-  run 1 finishes Blueprint Archive and Lunar Cartography but ends under ~80% of the rank-5
-  score; run 2 reaches rank 5 on every axis, each axis's day within ±15% of the three-axis
-  mean. Since 288 Act 1 is one run and the Archive is Act 2's, so the run-1 and run-2 bars
-  no longer match the game (not restated yet). Medium (from
+  result against the bars below, so a weak or broken axis shows as a number. **Skilled
+  bars (Matt, Dec 27; 521, Act 1 being one run since 288):** rank 5 in run 1 on every axis, the axes' mean
+  days within 15% of each other (the latest at most 15% after the soonest). A bar today's play misses
+  is reported, not tuned for. Medium (from
   Blueprint Archive, Lunar Cartography and Foundation Grant done): rank 5 within one run.
   Levers: `rank_base_score` for when (38.5 since 245), per-axis tool strength for parity (nudges removed, 242), Fund
   identical on every axis. 

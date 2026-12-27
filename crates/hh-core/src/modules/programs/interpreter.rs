@@ -92,12 +92,6 @@ pub fn flows_of(
     if let Some(v) = produces.get_mut(crate::modules::cortex::INSIGHT) {
         *v = *v * modifier(r, g, crate::modules::cortex::YIELD_KEY);
     }
-    if let Some(k) = &c.scale_modifier {
-        let m = modifier(r, g, k);
-        for v in costs.values_mut().chain(produces.values_mut()) {
-            *v = *v * m;
-        }
-    }
     if command_factors_may_be_live(r, g) {
         if matches!(c.effect, Some(CommandEffect::Fund { .. })) {
             let m = modifier(r, g, "fund_cost_mult");
@@ -604,10 +598,10 @@ pub fn assign_count(g: &GameState, t: u32, amount: Option<Amount>) -> u32 {
     }
 }
 
-/// The rate a `fund` line sets on `res` of project `p`: its number, at most the resource's most a
+/// The rate a `fund` line sets on a project's `res`: its number, at most the resource's most a
 /// day; `max` (405) or no number, the most.
-pub fn fund_rate(r: &Rules, g: &GameState, p: &crate::content::Project, res: &str, amount: Option<Amount>) -> Fx {
-    let max = crate::modules::projects::max_rate(r, g, p, res);
+pub fn fund_rate(r: &Rules, g: &GameState, res: &str, amount: Option<Amount>) -> Fx {
+    let max = crate::modules::projects::max_rate(r, g, res);
     match amount {
         Some(Amount::N(k)) => Fx::from_int(i64::from(k)).min(max),
         _ => max,
@@ -1013,7 +1007,7 @@ fn act(r: &Rules, g: &mut GameState, op: &Op, i: usize, short: &str, why: &mut O
             }
             // The Projects panel's rate, on every cost: N a day (at most the
             // resource's most a day), `max` (405: `all` before) or none the most.
-            let rate = |res: &str| fund_rate(r, g, p, res, amount);
+            let rate = |res: &str| fund_rate(r, g, res, amount);
             let set = if let (Some(res), None) = (resource, up_to) {
                 // It adjusts funding, never restarts it; the row's hover says why it did nothing.
                 if let Some(n) = projects::ended_at(g, p, res) {

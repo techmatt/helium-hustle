@@ -635,14 +635,18 @@ pub fn thing_locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
         return None;
     };
     let needs = |x: String| format!("requires {x}");
+    // 521: a thing opened by an Earth Tech row of its own name says which is which.
+    let needs_of = |own: &str, x: String| needs(requires::apart(own, x));
     let building = |id: &str| {
-        c.building(id).filter(|b| !crate::modules::economy::unlocked(g, b)).map(|b| needs(requires::building(r, g, b)))
+        c.building(id)
+            .filter(|b| !crate::modules::economy::unlocked(g, b))
+            .map(|b| needs_of(&b.name, requires::building(r, g, b)))
     };
     match &e.op {
         Op::Command { command, target, .. } => c
             .line_command(command, target.as_deref())
             .filter(|x| !unlocked(g, x))
-            .map(|x| needs(requires::requirement(r, &x.requires))),
+            .map(|x| needs_of(&x.name, requires::requirement(r, &x.requires))),
         Op::Build { building: b, .. } | Op::Act { verb: Verb::Run, target: Some(b), .. } => building(b),
         Op::Act { verb: Verb::SetMassDriver, .. } => building(crate::modules::shipments::MASS_DRIVER),
         Op::Act { verb: Verb::Fund, target, .. } => {
@@ -656,7 +660,7 @@ pub fn thing_locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
                             crate::content::Condition::IdeologyRank { axis, rank } => {
                                 needs(requires::rank_gate(r, g, axis, *rank).requires())
                             }
-                            c => needs(requires::closed(r, g, c)),
+                            c => needs_of(&p.name, requires::closed(r, g, c)),
                         }
                     }
                 },
@@ -666,7 +670,7 @@ pub fn thing_locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
             // 458: one kept for good (Programming, one a quest keeps) is done, as any researched item is.
             c.research_item(item)
                 .filter(|it| !crate::modules::research::visible(g, it) && !crate::modules::research::kept(g, it))
-                .map(|it| needs(requires::research(r, g, it)))
+                .map(|it| needs_of(&it.name, requires::research(r, g, it)))
         }
         // 495: a `focus` line naming a track not open yet waits for it, as a locked line does.
         Op::Act { verb: Verb::Focus, target: Some(tracks), .. } => crate::modules::earth_tech::focus_tracks(tracks)

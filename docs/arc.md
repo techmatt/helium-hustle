@@ -47,8 +47,8 @@ research they reveal waits for each run's own firing):
 
 | When | Event | Opens |
 |---|---|---|
-| the first Research Lab | `research_lab_built` (flag `research_lab`) | each run: the Self-Maintenance and Extraction research (Regolith Processing, Panel Efficiency, Liquid Cooling: opens Run Simulations) |
-| Friends in High Places' start (1.6) | `a_voice_projects` (flag `a_voice`) | the Projects panel and Lunar Cartography |
+| the first Research Lab | `research_lab_built` | each run: the Self-Maintenance and Extraction research (Regolith Processing, Panel Efficiency, Liquid Cooling: opens Run Simulations) |
+| Friends in High Places' start (1.6) | `a_voice_projects` | the Projects panel and Lunar Cartography |
 | Programming owned | none (its flag) | the Conditional Logic research (opens `if`; 348: never before the Programs view) |
 | the first speculator wave | `speculators_arrive` | the Adversaries panel; each run: the Market Analysis research group (Speculator Analysis makes each Arbitrage Engine remove more speculators, and opens Speculator Dossier) |
 | ATLAS met (Act 2, flag `atlas_met`) | `atlas_arrives` | the Adversaries panel; each run: Threat Forecasting |
@@ -86,7 +86,7 @@ aren't built yet):
 - *Open Horizons*: rank 5 on any axis, a global project, ten years in one run and 100,000
   credits in one run.
 - *Signal Detected*: a run of 300 days with no order from the player, only programs (its
-  condition, `quiet_days`: [rules/events-conditions.md](rules/events-conditions.md)).
+  condition isn't built).
 
 ## Act 2: the arrival (phase 1 built, draft)
 

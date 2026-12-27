@@ -1,6 +1,6 @@
 //! ATLAS, Act 2's rival AI (477): his notice at the land mark, his fixed cycle through runs and
 //! gaps, what is fixed when an action is announced, his price and what paying does, his three
-//! effects and their even fall, his timeline, an old save, and the fall.
+//! effects and their even fall, his timeline, and the fall.
 
 use super::support::{hold, var};
 use super::{f, rules};
@@ -394,31 +394,6 @@ fn the_card_says_what_would_cover_the_price() {
     assert_eq!(v.a_day, Some(f("732").mul_ratio(1, 182)));
     days(&r, &mut g, interval(&r) - 1);
     assert_eq!(r.view(&g).atlas.unwrap().a_day, None, "he acts before the next day's Insight");
-}
-
-/// A save from before 477 loads: his old countdown, effects, account and rolled action are
-/// dropped, and his cycle starts afresh, since he had noticed the player.
-#[test]
-fn a_save_from_before_the_cycle_starts_it_afresh() {
-    let r = rules();
-    let mut g = act2(&r, f("300"));
-    g.run.buildings.insert("excavator".into(), Holding::starting(2));
-    let mut v: serde_json::Value = serde_json::from_str(&g.to_json()).unwrap();
-    v["run"]["buildings"]["excavator"]["fracked"] = 1.into();
-    let old = r#"{"charge":"12.5","interval":200,"next":{"action":"lunar_fracking","target":"excavator"},
-        "acted":4,"land_rush":"300","grid_drain":"0.4","fracks":[{"building":"excavator","copies":1,"days":"90"}],
-        "last_land_price":"100","rate":"2","ask":"1.5","paid":"3","asked":"4","due":"4","days":3,
-        "settled":{"days":2,"ask":"1","paid":"1","calm":"0.9"},"tally":{"ask":"9","paid":"8","calm":"0.9"},
-        "noticed":77,"calm":"0.9"}"#;
-    v["career"]["atlas"] = serde_json::from_str(old).unwrap();
-    let mut g = GameState::from_json(&v.to_string()).unwrap();
-    assert_eq!(g.career.atlas, crate::state::Atlas { noticed: Some(77), ..Default::default() });
-    assert_eq!(g.active("excavator"), 2);
-    r.view(&g);
-    days(&r, &mut g, 1);
-    let next = g.career.atlas.next.as_ref().unwrap();
-    assert_eq!((next.action.as_str(), next.until), (atlas::LAND_RUSH, interval(&r)));
-    assert_eq!(GameState::from_json(&g.to_json()).unwrap(), g, "and a new save keeps all of it");
 }
 
 /// Land owned counts the land under paid copies, not free ones.

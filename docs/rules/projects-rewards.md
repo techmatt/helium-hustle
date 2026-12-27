@@ -54,9 +54,9 @@ at 0), and `n` times each starting building; the two Earth Tech amounts, `focus_
   The resource must be one buildings make, every maker with the same category and modifiers (a
   content check).
 - (513) `replace_command`: while completed, `command`'s row costs `costs` and makes `produces`
-  instead of its own (`projects::replaced_command`); what scales the command (its `scale_modifier`, a talent)
-  applies as before. The card: "Replaces Buy Power: 80 credits for 80 energy." (the Microwave Receiver), at what it
-  would cost and give now (516: a career's peak power scales both).
+  instead of its own (`projects::replaced_command`); a talent on the command
+  applies as before. The card: "Replaces Buy Power: 40 credits for 40 energy." (the Microwave Receiver), at what it
+  would cost and give now.
 - (271) `demand_mult`: `good`'s demand at launch × `value` ([shipments.md](shipments.md));
   `demand_nudge`: `amount` added to every good's demand level a day, up to 1 ([demand.md](demand.md));
   `starting_resources`: `resources` added at every run's start ([career.md](career.md)).

@@ -5,7 +5,7 @@
 import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import type { Fx, StartRow, View } from '../engine';
-import { andList, capitalize, held, mult, num, perDay, resistanceText, runDateText, sharePercent, signed, uptimeDays, uptimeText } from '../format';
+import { andList, capitalize, held, num, perDay, resistanceText, runDateText, sharePercent, signed, uptimeDays, uptimeText } from '../format';
 import { runKey } from '../freshKeys';
 import { act, nextStart, type Store } from '../store';
 import { RETIRE_BANNER } from './art';
@@ -17,10 +17,6 @@ import { inPanelOrder } from './resourceOrder';
 import { tip } from './helpText';
 import { retireHoverProps, setRetireHover, useRetireHoverCleared } from './retireHover';
 import { panelText } from '../panelText';
-
-function changeText(now: Fx, next: Fx, fmt: (x: Fx) => string): string {
-  return Number(now) === Number(next) ? fmt(next) : `${fmt(now)} → ${fmt(next)}`;
-}
 
 /** A card's small faded picture, in its corner: decoration, art the game has. */
 function Filler({ src }: { src: string | undefined }) {
@@ -77,7 +73,6 @@ function NextRunRows({ v }: { v: View }) {
       ),
     ],
   ];
-  if (Number(n.buy_power_mult) !== 1) rows.push([panelText('retirement.buy_power'), changeText(c.buy_power_mult, n.buy_power_mult, mult)]);
   // 489: the timeline records at work, each with how its bonus levels off on hover.
   const rec = v.saga.records;
   const hints = v.saga.record_hints;
@@ -198,7 +193,7 @@ function CarriesOver({ v }: { v: View }) {
     research: v.kept_research ? panelText('retirement.carries_research') : '',
     cortex: navShown(v, 'cortex') ? panelText('retirement.carries_cortex') : '',
     earth_tech: navShown(v, 'earth_lab') ? panelText('retirement.carries_earth_tech') : '',
-    ideology: panelText(v.swarm?.battle.begun ? 'retirement.carries_ideology_whole' : 'retirement.carries_ideology'),
+    ideology: panelText(v.next_run.ideology_fades ? 'retirement.carries_ideology' : 'retirement.carries_ideology_whole'),
     atlas: v.atlas ? panelText('retirement.carries_atlas') : '',
     swarm: v.swarm ? panelText('retirement.carries_swarm') : '',
   })

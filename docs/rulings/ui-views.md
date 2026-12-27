@@ -44,7 +44,8 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
     it opens, nothing hinting at it: Matt, 2026-12-07; 289). Three sources: Passive even across all (default: the open ones); Focus,
     the Earth Tech record's base and the institutes' part (246, 448), to the checked;
     Active even across the checked. Checkboxes stay, drawn as each
-    category's emblem in the Cortex's language, lit when checked; nodes are Cortex nodes with
+    category's emblem in the Cortex's language, lit when checked (the three the Cortex also draws are read from
+    its one glyph set: Matt, Dec 27; 521, replacing 220's hand copies); nodes are Cortex nodes with
     hover cards (what a node gave and when). An either/or node is a "Pick one" socket (its "Pick one" tag only while the
     choice waits: Matt, Dec 15; 374): until
     picked it gives nothing and the nav shows the green dot (since 293 its later nodes no

@@ -14,8 +14,8 @@ pub(super) fn next_run(r: &Rules, g: &GameState) -> NextRunView {
         best_run_days: after.career.best_run_days,
         boredom_resistance: career::boredom_resistance(r, &after),
         resistance_hint: resistance_hint(r),
-        buy_power_mult: career::buy_power_mult(r, &after),
         ideology: axes(r, &after),
+        ideology_fades: career::gap_passes(r, g) > 0,
     }
 }
 
@@ -60,8 +60,8 @@ pub fn next_start(r: &Rules, g: &GameState) -> Vec<StartRow> {
     let share = super::numbers::trimmed(r.p.career.credits_bonus_fraction.mul_int(100));
     let label = |p: &Part| match &p.origin {
         Origin::EveryRun => "Every run".to_string(),
-        // 493: from the arrival on no years pass between runs, so nothing fades.
-        Origin::Kept if p.kind == Kind::Ideology && !arrival::arrived(g) => {
+        // 493: with no days to pass before the arrival, or from it on, nothing fades.
+        Origin::Kept if p.kind == Kind::Ideology && career::gap_passes(r, g) > 0 => {
             "Carried over, faded by retiring".to_string()
         }
         Origin::Kept => "Carried over from this run".to_string(),
@@ -190,7 +190,6 @@ pub(super) fn career(r: &Rules, g: &GameState) -> CareerView {
         peak_power: g.career.peak_power,
         starting_credits: career::starting_credits(r, g),
         boredom_resistance: career::boredom_resistance(r, g),
-        buy_power_mult: career::buy_power_mult(r, g),
         lifetime_shipments: g.career.lifetime.shipments,
         lifetime_credits_earned: g.career.lifetime.credits_earned,
         lifetime_days: g.career.lifetime.days,

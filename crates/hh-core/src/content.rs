@@ -73,7 +73,6 @@ pub const MODIFIER_KEYS: &[&str] = &[
     "storage_cap_mult",
     "shipment_credit_mult",
     "cargo_capacity_mult",
-    "buy_power_mult",
     "boredom_growth_mult",
     "ideology_cross_mult",
     "science_output_mult",
@@ -354,8 +353,6 @@ pub struct Command {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub target: Option<String>,
     pub effect: Option<CommandEffect>,
-    /// A modifier key scaling both its costs and its production.
-    pub scale_modifier: Option<String>,
     /// (513, Matt) A run that would pass its product's cap fills it to the cap, pays in full and
     /// loses the rest; it is skipped only at or over the cap (Buy Power alone).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -400,7 +397,7 @@ impl Command {
     }
 
     /// (499) A Buy command: it gives exactly its amount, whatever the production bonuses
-    /// (docs/rulings/projects.md; Buy Power's own `scale_modifier` and talent are its own terms).
+    /// (docs/rulings/projects.md; Buy Power's talent is its own term).
     pub fn buys(&self) -> bool {
         self.group.as_deref() == Some("buy")
     }

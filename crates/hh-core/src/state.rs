@@ -75,23 +75,19 @@ pub struct GameState {
 /// until a pass pays them.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-#[allow(clippy::manual_non_exhaustive)] // `fracked` is an old save's key, not a guard
 pub struct Holding {
     pub owned: u32,
     pub active: u32,
     pub bonus: u32,
     pub free: u32,
     pub unpaid: u32,
-    /// (477) A key saves held up to rules revision 190, so those still load: read and dropped.
-    #[serde(default, skip_serializing, deserialize_with = "dropped")]
-    pub(crate) fracked: (),
 }
 
 impl Holding {
     /// `n` copies owned and active that took no land: a run's starting buildings
     /// or a scenario's.
     pub fn starting(n: u32) -> Holding {
-        Holding { owned: n, active: n, bonus: 0, free: n, unpaid: 0, fracked: () }
+        Holding { owned: n, active: n, bonus: 0, free: n, unpaid: 0 }
     }
 }
 
@@ -153,13 +149,6 @@ pub struct Waves {
     pub left: u64,
     /// Credits earned each day of the last `credit_days`, oldest first, today last.
     pub credits: VecDeque<Fx>,
-}
-
-/// The markets of a save, or none if they are from before the demand level (483): the next day
-/// starts them fresh (`demand::update`).
-fn markets<'de, D: serde::Deserializer<'de>>(d: D) -> Result<BTreeMap<String, Market>, D::Error> {
-    let v = serde_json::Value::deserialize(d)?;
-    Ok(serde_json::from_value(v).unwrap_or_default())
 }
 
 /// An Overclock command's boost, live until `until_day`.
@@ -425,18 +414,9 @@ pub struct Run {
     pub top_price: bool,
     /// The tradeable goods in loading priority.
     pub loading_priority: Vec<String>,
-    #[serde(deserialize_with = "markets")]
     pub markets: BTreeMap<String, Market>,
     /// The speculators' waves.
-    #[serde(default)]
     pub waves: Waves,
-    /// (483) Keys saves held up to rules revision 193, so those still load: read and dropped.
-    #[serde(default, skip_serializing, deserialize_with = "dropped")]
-    pub(crate) bursts: (),
-    #[serde(default, skip_serializing, deserialize_with = "dropped")]
-    pub(crate) burst_charge: (),
-    #[serde(default, skip_serializing, deserialize_with = "dropped")]
-    pub(crate) burst_interval: (),
     pub overclocks: Vec<Overclock>,
     pub research: BTreeSet<String>,
     /// Ideology scores by axis.
@@ -498,11 +478,9 @@ pub struct Run {
     pub activity: Vec<Activity>,
     /// A program's `retire` ran today: the run retires at the day's end.
     pub retire_asked: bool,
-    /// The run's day of the player's last order (any action but a cheat, a Cortex or Text
-    /// draft's marker and an edit of blank lines alone: `Rules::apply`; the `quiet_days`
-    /// condition, draft). Absent until the first.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub last_order: Option<u64>,
+    /// (521) A key saves held up to rules revision 219, so those still load: read and dropped.
+    #[serde(default, skip_serializing, deserialize_with = "dropped")]
+    pub last_order: (),
     /// Cheat buildings bought this run (`Cheat::CheatBuilding`, `cheat.rs`);
     /// absent from the JSON while none.
     #[serde(default, skip_serializing_if = "is_default")]
@@ -568,6 +546,7 @@ pub struct LogEntry {
     pub id: String,
 }
 
+/// A key the state no longer holds, while the most recent saves do (docs/rules-changes.md).
 fn dropped<'de, D: serde::Deserializer<'de>>(d: D) -> Result<(), D::Error> {
     serde::de::IgnoredAny::deserialize(d).map(|_| ())
 }
@@ -575,7 +554,6 @@ fn dropped<'de, D: serde::Deserializer<'de>>(d: D) -> Result<(), D::Error> {
 /// Everything that persists across retirements.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-#[allow(clippy::manual_non_exhaustive)] // `flag_research` is an old save's key, not a guard
 pub struct Career {
     pub run_number: u32,
     pub retirements: u32,
@@ -585,8 +563,8 @@ pub struct Career {
     pub best_run_shipments: u32,
     pub max_ideology_ranks: BTreeMap<String, i64>,
     pub max_ideology_scores: BTreeMap<String, Fx>,
-    /// Most energy buildings made in one day in any finished run (folded in at
-    /// retirement, so the Buy Power bonus holds still within a run).
+    /// Most energy buildings made in one day in any finished run (folded in at retirement;
+    /// display only: the Retirement and Stats pages).
     pub peak_power: Fx,
     pub flags: BTreeSet<String>,
     pub researched: BTreeSet<String>,
@@ -594,11 +572,6 @@ pub struct Career {
     pub used_commands: BTreeSet<String>,
     pub seen_events: BTreeSet<String>,
     pub completed_quests: BTreeSet<String>,
-    /// (483) Keys saves held up to rules revision 193, so those still load: read and dropped.
-    #[serde(default, skip_serializing, deserialize_with = "dropped")]
-    pub(crate) started_quests: (),
-    #[serde(default, skip_serializing, deserialize_with = "dropped")]
-    pub(crate) adversaries: (),
     /// (299) Chain quests completed silently by a later quest's skip (`events::skip_to`): their
     /// rewards given, no popup or scene. Display only.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
@@ -642,9 +615,6 @@ pub struct Career {
     pub ideology: BTreeMap<String, Fx>,
     /// Days spent in retirement gaps over the career (unseen in Act 1).
     pub gap_days: u64,
-    /// (464) A key saves held up to rules revision 182, so those still load: read and dropped.
-    #[serde(default, skip_serializing, deserialize_with = "dropped")]
-    pub(crate) flag_research: (),
     /// The Cortex's active setup (cortex.md): the talents working now. Kept across
     /// retirements, wiped by a fall. Absent while empty.
     #[serde(default, skip_serializing_if = "is_default")]
@@ -705,26 +675,23 @@ pub struct Unlocked {
     pub resources: BTreeSet<String>,
 }
 
-/// ATLAS's state (477, docs/rules/atlas.md). Read leniently, unlike the rest of the state: a
-/// save from before 477 keeps its `noticed` and drops its other keys, so his cycle starts
-/// afresh the next day. No key here reuses one of those names with another meaning but
-/// `next`, whose old form [`next_move`] drops.
+/// ATLAS's state (477, docs/rules/atlas.md).
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(default)]
+#[serde(deny_unknown_fields)]
 pub struct Atlas {
     /// (307) The timeline day he noticed the player (its land owned passed the notice
     /// mark); absent before. His cycle runs only once he has.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub noticed: Option<u64>,
     /// His next action, announced as the last one landed; absent before he has noticed.
-    #[serde(skip_serializing_if = "Option::is_none", deserialize_with = "next_move")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub next: Option<AtlasMove>,
     /// His effects under way, by action: one of each at most.
-    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub effects: BTreeMap<String, AtlasEffect>,
     /// The percent of new Insight the player gives him until his price is met; absent: all
     /// of it (the default).
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub share: Option<u32>,
     /// The share of the last price that was paid (his timeline's later actions).
     pub last_share: Fx,
@@ -761,13 +728,6 @@ pub struct AtlasEffect {
     /// The days it has left, of the days it lasts.
     pub left: u64,
     pub days: u64,
-}
-
-/// [`Atlas::next`], or nothing from a save of before 477 (whose `next` was a rolled action
-/// and its target).
-fn next_move<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<AtlasMove>, D::Error> {
-    let v = Option::<serde_json::Value>::deserialize(d)?;
-    Ok(v.and_then(|v| serde_json::from_value(v).ok()))
 }
 
 /// A Cortex setup: each node's ranks, each owned split socket's picked part, the Grand

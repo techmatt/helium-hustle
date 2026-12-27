@@ -39,8 +39,7 @@ fn everything_at_the_most_but_helium_3() {
     let r = rules();
     let mut g = with_act(&r);
     write(&r, &mut g, "fund ai consciousness act max\nfund ai consciousness act helium-3 2");
-    let act = content().project(ACT).unwrap();
-    let most = |g: &GameState, res: &str| projects::max_rate(&r, g, act, res);
+    let most = |g: &GameState, res: &str| projects::max_rate(&r, g, res);
     act_day(&r, &mut g);
     act_day(&r, &mut g);
     assert_eq!(rate(&g, ACT, "he3"), f("2"));
@@ -136,7 +135,7 @@ fn up_to_n_still_ends_every_rate() {
         for _ in 0..3 {
             day(&r, &mut g);
         }
-        let most = projects::max_rate(&r, &g, content().project(PICKET).unwrap(), "credits");
+        let most = projects::max_rate(&r, &g, "credits");
         assert_eq!((rate(&g, PICKET, "propellant"), rate(&g, PICKET, "credits")), (f("2"), most));
         if !looping {
             write(&r, &mut g, "fund picket propellant 2");
@@ -194,7 +193,7 @@ fn one_resource_lines_with_up_to_build_two() {
             day(&r, &mut g);
             assert_ne!(at(&g), 3, "{} of 2", built(&g, PICKET));
         }
-        let most = projects::max_rate(&r, &g, picket, "credits");
+        let most = projects::max_rate(&r, &g, "credits");
         assert_eq!((rate(&g, PICKET, "propellant"), rate(&g, PICKET, "credits")), (f("2"), most));
         // A cost paid is not the goal: the completions are.
         let paid = projects::cost(&r, &g, picket, "propellant");

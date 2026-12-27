@@ -2157,9 +2157,6 @@ Industry Axiom
 ### `earth_tech:industry_axiom.description` e3b0c442
 
 
-### `earth_tech:industry_axiom.addon.description` e3b0c442
-
-
 ### `earth_tech:dreadnought_yards.name` cf8b40e9
 
 Dreadnought-class
@@ -2258,9 +2255,6 @@ Aerospace Axiom
 ### `earth_tech:space_axiom.description` e3b0c442
 
 
-### `earth_tech:space_axiom.addon.description` e3b0c442
-
-
 ### `earth_tech:ranger_yards.name` 758a7b25
 
 Ranger-class
@@ -2330,9 +2324,6 @@ Broadcast Tower
 ### `earth_tech:broadcast_tower_tech.description` e3b0c442
 
 
-### `earth_tech:broadcast_tower_tech.addon.description` e3b0c442
-
-
 ### `earth_tech:lunar_land_grant_tech.name` 0ecbe20c
 
 Mining Charter
@@ -2352,9 +2343,6 @@ Philanthropy Foundation
 Society Axiom
 
 ### `earth_tech:society_axiom.description` e3b0c442
-
-
-### `earth_tech:society_axiom.addon.description` e3b0c442
 
 
 ### `earth_tech:ark_yards.name` 59c79179
@@ -2444,9 +2432,6 @@ Fringe Axiom I
 ### `earth_tech:fringe_axiom_1.description` e3b0c442
 
 
-### `earth_tech:fringe_axiom_1.addon.description` e3b0c442
-
-
 ### `earth_tech:starting_science_tech.name` f6132620
 
 Lasting research
@@ -2459,9 +2444,6 @@ Lasting research
 Fringe Axiom II
 
 ### `earth_tech:fringe_axiom_2.description` e3b0c442
-
-
-### `earth_tech:fringe_axiom_2.addon.description` e3b0c442
 
 
 ### `earth_tech:swarm_jammer_design.name` 36da86a2
@@ -3911,10 +3893,6 @@ Credits from the end of Act 1
 ### `panels:retirement.credits_best.text` 4ecba35a
 
 Credits from your best run
-
-### `panels:retirement.buy_power.text` f33719d3
-
-Buy Power scaling
 
 ### `panels:arrival.skip.text` da4d8bb4
 
@@ -5716,10 +5694,6 @@ This timeline: {arrived} scouts came in {waves} {flights}, {destroyed} destroyed
 
 The swarm is here · {days}
 
-### `panels:space.alert_none.text` 299eeba0
-
-No one on Earth is worried yet: the alert level hasn't started.
-
 ### `panels:space.alert_runs.text` 40b41e0c
 
 The shipyards run at {share} of their output.
@@ -5747,10 +5721,6 @@ What built the {alert} so far:
 ### `panels:space.alert_bar.text` 4628d6fe
 
 Alert {alert} · shipyards at {output} output
-
-### `panels:space.alert_bar_none.text` 391ae6de
-
-Alert not started: no one on Earth is worried yet
 
 ### `panels:space.points_a_year.text` 37acd70f
 

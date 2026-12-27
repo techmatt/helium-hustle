@@ -182,7 +182,7 @@ pub fn fund_excess(r: &Rules, g: &mut GameState, over: &BTreeMap<String, Fx>) ->
             let owed = cost(r, g, project, res) - paid(g, project, res);
             let took = g.run.today.project_took.get(&project.id).and_then(|m| m.get(res)).copied();
             let used = actual_rate(g, project, res).max(took.unwrap_or(Fx::ZERO));
-            let rate = max_rate(r, g, project, res) - used;
+            let rate = max_rate(r, g, res) - used;
             if rate.min(owed) > Fx::ZERO {
                 asks.entry(res).or_default().push(Ask { project, rate, owed });
             }

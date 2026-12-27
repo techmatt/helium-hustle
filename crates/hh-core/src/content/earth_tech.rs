@@ -63,7 +63,6 @@ pub struct EarthTech {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct TechAddon {
-    pub description: String,
     pub effects: Vec<TechEffect>,
 }
 

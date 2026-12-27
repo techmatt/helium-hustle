@@ -150,15 +150,13 @@ pub struct UpgradeView {
     pub seen_in: Option<u32>,
     /// The track's last row (248): its capstone.
     pub capstone: bool,
-    /// Its add-on's text (268: a second, smaller effect held with the row), if any.
-    pub addon: Option<Text>,
     /// Its name shows (270): reached, seen in an earlier timeline, its open track's next row
     /// not reached, or a row shown from the start (`shown`). Otherwise "??".
     pub known: bool,
     /// Its "Pick one" branches, if it has any.
     pub parts: Vec<TechPartView>,
     /// What it does, as effect lines (289, `effects::tech`; a "Pick one": on its parts), and
-    /// its add-on's.
+    /// its add-on's (268: a second, smaller effect held with the row; none for a row without).
     pub effects: Shown<Vec<EffectGroup>>,
     pub addon_effects: Shown<Vec<EffectGroup>>,
 }
@@ -306,7 +304,6 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>, skip: bool) -> 
                         waiting: et::waiting(g, u),
                         seen_in: s.seen.get(&u.id).copied(),
                         capstone,
-                        addon: u.addon.as_ref().map(|a| a.description.as_str()),
                         known: et::row_known(r, g, u),
                         parts,
                         effects: Shown::new(skip, "effects", || fx_lines::tech(&u.effects, Some(&u.id))),

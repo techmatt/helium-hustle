@@ -37,6 +37,19 @@ fn lower_first(s: &str) -> String {
     ch.next().map_or_else(String::new, |f| f.to_lowercase().chain(ch).collect())
 }
 
+/// (521) `words`, what the thing called `own` waits on, with "(Earth Tech)" after them where they
+/// name an Earth Tech row or part of that same name: "requires Rapid Cycling (Earth Tech)".
+pub fn apart(own: &str, words: String) -> String {
+    let mut rows = content().earth_tech.iter();
+    let named = rows.any(|t| t.name == own || t.parts.iter().flatten().any(|p| p.name == own));
+    let ends = words.strip_suffix(own).is_some_and(|before| before.is_empty() || before.ends_with(' '));
+    if named && ends {
+        format!("{words} (Earth Tech)")
+    } else {
+        words
+    }
+}
+
 /// The Earth Tech row that grants flag `f` (by its effects or its add-on's), and its part when a
 /// part does.
 pub(super) fn tech_granting(f: &str) -> Option<(&'static EarthTech, Option<&'static TechPart>)> {

@@ -159,7 +159,6 @@ let origin: { id: string; mark: string } | null = null;
 export interface SummaryBase {
   starting_credits: string;
   boredom_resistance: string;
-  buy_power_mult: string;
 }
 
 /** A fall (216) on screen: the battle at the arrival, then the fall's story pages, then the
@@ -845,7 +844,7 @@ function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load
     justEnded = store.backdrop;
     const c = store.backdrop?.career;
     store.summaryBase = c
-      ? { starting_credits: c.starting_credits, boredom_resistance: c.boredom_resistance, buy_power_mult: c.buy_power_mult }
+      ? { starting_credits: c.starting_credits, boredom_resistance: c.boredom_resistance }
       : null;
     holdClock();
     playlog.log('retirement', { ended: v.last_run.run, forced: v.last_run.forced, days: v.last_run.days });

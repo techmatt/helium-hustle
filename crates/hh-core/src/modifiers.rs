@@ -22,10 +22,8 @@ struct Sources {
     quests: Vec<(&'static str, Fx)>,
     projects: Vec<(&'static Project, Fx)>,
     research: Vec<(&'static str, Fx)>,
-    /// The key is one of the rules' own sources' keys (305: compared once, here): the
-    /// shipments' launches, Buy Power's career scaling.
+    /// The key is the shipments' launches' (305: compared once, here).
     launches: bool,
-    career: bool,
     /// The key's Earth Tech rows, track levers and Cortex terms, each found once (305).
     tech: &'static [crate::modules::earth_tech::HeldModifier],
     levers: Vec<&'static crate::content::EarthTechTrack>,
@@ -43,14 +41,7 @@ fn sources(key: &str) -> Option<&'static Sources> {
             let c = content();
             let mut ix: BTreeMap<&'static str, Sources> = BTreeMap::new();
             for &k in crate::content::MODIFIER_KEYS {
-                ix.insert(
-                    k,
-                    Sources {
-                        launches: k == crate::modules::scouts::LAUNCH_KEY,
-                        career: k == BUY_POWER_KEY,
-                        ..Default::default()
-                    },
-                );
+                ix.insert(k, Sources { launches: k == crate::modules::scouts::LAUNCH_KEY, ..Default::default() });
             }
             for a in &c.achievement_rows {
                 if let AchievementReward::Modifier { key: k, value } = &a.reward {
@@ -119,8 +110,6 @@ pub enum Source {
     TrackLever(&'static str, u32),
     /// Shipments build Earth's industry (270): this timeline's launches, weighted by how full each was (`scouts::launch_factor`, on `earth_production_mult`).
     Launches(Fx),
-    /// Buy Power's career scaling from peak production.
-    Career,
     /// A Cortex talent (a node, a split's part `node#k`, a Grand Theorem).
     Cortex(&'static str),
     /// An axis's milestone passive (283: on while its rank is at least `passive_rank`).
@@ -162,7 +151,6 @@ impl Source {
                     if n == 1 { "launch" } else { "launches" }
                 )
             }
-            Source::Career => "Career peak power".to_string(),
             Source::Cortex(id) => format!("{} (Cortex)", crate::modules::cortex::talent_name(id)),
             Source::Ideology(axis) => {
                 format!("{} milestone passive", crate::view::numbers::capitalize(axis))
@@ -172,7 +160,7 @@ impl Source {
 }
 
 /// Calls `f` with each live source of `key` and its factor, in the order
-/// [`modifier`] takes the product in (Buy Power's career scaling always, even at 1).
+/// [`modifier`] takes the product in.
 fn each_source(r: &Rules, g: &GameState, key: &str, mut f: impl FnMut(Source, Fx)) {
     // A key outside the index has no source: the content check and the ideology config's
     // load hold every source's key to MODIFIER_KEYS, which the index covers (`modifier`'s
@@ -217,13 +205,7 @@ fn each_source(r: &Rules, g: &GameState, key: &str, mut f: impl FnMut(Source, Fx
     }
     crate::modules::cortex::sources_in(r, g, s.talents, |id, x| f(Source::Cortex(id), x));
     crate::modules::ideology::passive_sources(r, g, key, |a, x| f(Source::Ideology(a), x));
-    if s.career {
-        f(Source::Career, crate::modules::career::buy_power_mult(r, g));
-    }
 }
-
-/// Buy Power's career scaling's key (`Source::Career`).
-const BUY_POWER_KEY: &str = "buy_power_mult";
 
 /// `key`'s live sources other than ×1, each with its factor, in product order: the
 /// breakdown a card shows under [`modifier`]'s value.
@@ -301,16 +283,12 @@ pub fn modifier(r: &Rules, g: &GameState, key: &str) -> Fx {
 fn modifier_now(r: &Rules, g: &GameState, key: &str) -> Fx {
     // An unknown key would silently read 1: catch a typo at a call site in tests.
     debug_assert!(crate::content::MODIFIER_KEYS.contains(&key), "unknown modifier key {key:?}");
-    // The Earth techs' product is taken apart and joins the rest after it (then the
-    // career's), the grouping this has always rounded with.
+    // The Earth techs' product is taken apart and joins the rest after it, the grouping this
+    // has always rounded with.
     let mut m = Fx::ONE;
     let mut techs = Fx::ONE;
     each_source(r, g, key, |s, x| match s {
         Source::EarthTech(_) => techs = techs * x,
-        Source::Career => {
-            m = m * techs * x;
-            techs = Fx::ONE;
-        }
         _ => m = m * x,
     });
     m * techs

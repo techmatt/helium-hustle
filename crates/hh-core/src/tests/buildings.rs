@@ -86,11 +86,11 @@ fn the_earth_tech_view_shows_the_building_nodes() {
     let v = r.view(&g).earth_tech.unwrap();
     let at = |track: &str, row: u32| {
         let t = v.tracks.iter().find(|t| t.id == track).unwrap();
-        t.upgrades.iter().find(|u| u.row == row).map(|u| (u.id.to_string(), u.addon.map(str::to_string)))
+        t.upgrades.iter().find(|u| u.row == row).map(|u| (u.id.to_string(), u.addon_effects.is_empty()))
     };
-    let (id, addon) = at("industry", 2).unwrap();
+    let (id, no_addon) = at("industry", 2).unwrap();
     assert_eq!(id, "overclocking");
-    assert!(addon.is_none());
+    assert!(no_addon);
     assert_eq!(at("space", 1).unwrap().0, "lava_tube_vaults");
     assert_eq!(at("space", 2).unwrap().0, "earth_grid_expansion_tech");
     assert_eq!(at("space", 7).unwrap().0, "mass_driver_tech");

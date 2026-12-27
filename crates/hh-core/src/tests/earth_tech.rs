@@ -1,7 +1,7 @@
 //! Earth Tech (docs/rules/earth_tech.md; Matt's rulings of 2026-12-03, 224): always on in
 //! Act 2, the funnel, Proving Grounds, tracks and their upgrades, and what carries.
 
-use super::support::{hold, near};
+use super::support::{hold, near, rewards_told};
 use super::{f, later, rules, set, th};
 use crate::action::Action;
 use crate::modules::{earth_tech, timeline};
@@ -460,14 +460,15 @@ fn science_institutes_raise_earths_research_and_focus_for_the_timeline() {
     assert!(v.own_sources.iter().any(|x| x.source == p.id && x.per_day == f("4")));
     assert_eq!(v.focus_projects.iter().map(|x| (x.name, x.share)).collect::<Vec<_>>(), [(p.name.as_str(), f("0.02"))]);
     // 458: Stats tells the two completions' worth together.
-    let told: Vec<String> = r.view(&g).live_rewards.iter().filter(|t| t.starts_with(&p.name)).cloned().collect();
+    let told: Vec<String> = rewards_told(&r.view(&g)).into_iter().filter(|t| t.starts_with(&p.name)).collect();
     assert_eq!(told.len(), 2, "{told:?}");
-    assert!(told[0].ends_with("make 4 more Earth Tech a day") && told[1].ends_with("Focus +2%"), "{told:?}");
-    assert!(crate::view::reward_text(&r, p)[1] == "Focus +1%");
+    assert!(told[0].ends_with("make 4 more Earth Tech a day.") && told[1].ends_with("Focus +2%."), "{told:?}");
+    let card = r.view(&g).projects.into_iter().find(|x| x.id == p.id).unwrap().effects;
+    assert_eq!(card[1].sentence.as_deref(), Some("Focus +1%."), "the card's own: one completion's");
     let mut fleet = g.clone();
     fleet.career.projects.completions.insert("ship_picket".into(), 3);
-    let told = r.view(&fleet).live_rewards;
-    assert!(told.iter().any(|t| t.ends_with("Picket ×3 join Earth's fleet")), "{told:?}");
+    let told = rewards_told(&r.view(&fleet));
+    assert!(told.iter().any(|t| t.ends_with(": 3 Pickets join Earth's fleet.")), "{told:?}");
     // Through a retirement.
     super::support::retire(&r, &mut g);
     assert_eq!(read(&g), (own + f("4"), f("0.02")));
@@ -817,7 +818,7 @@ fn fringes_branch_project_grows_fringe_every_day() {
     assert_eq!(pts(&g, "fringe") - f0, per, "its grant a day");
     assert_eq!(g.saga.timeline.as_ref().unwrap().earth_tech_made, made, "not counted as made");
     let f1 = pts(&g, "fringe");
-    earth_tech::gap_day(&r, &mut g, earth_tech::Focus::NONE, Fx::ZERO);
+    earth_tech::gap_day(&r, &mut g, earth_tech::Focus::NONE);
     assert_eq!(pts(&g, "fringe") - f1, per, "and in a retirement's gap");
 }
 
@@ -915,7 +916,7 @@ fn the_capstones_end_each_track_and_do_what_they_say() {
         g.run.resources.insert(res.clone(), *amt);
     }
     for res in aegis.costs.keys() {
-        let rate = crate::modules::projects::max_rate(&r, &g, aegis, res);
+        let rate = crate::modules::projects::max_rate(&r, &g, res);
         r.apply(&mut g, &Action::SetProjectRate { project: "aegis".into(), resource: res.clone(), rate }).unwrap();
         // 299: 75,000 credits outlast a run at the funding cap, so all but a few days' worth
         // is paid in already (a retirement would clear the rates).
@@ -1133,7 +1134,7 @@ fn an_axiom_node_gives_the_cortex_one_more_free_axiom() {
     assert_eq!(crate::modifiers::modifier(&r, &g, "credit_income_mult"), credit * f("1.1"), "its add-on");
     let et = r.view(&g).earth_tech.unwrap();
     let u = et.tracks.iter().flat_map(|t| &t.upgrades).find(|u| u.id == "society_axiom").unwrap();
-    assert!(u.addon.is_some(), "the view gives its add-on");
+    assert!(!u.addon_effects.is_empty(), "the view gives its add-on");
     // Serenity + Logic needs a Logic Axiom: refused.
     let learn = |id: &str| Action::CortexLearn { theorem: id.into() };
     assert!(r.apply(&mut g, &learn("theorem-serenity-logic")).unwrap_err().contains("Logic"));

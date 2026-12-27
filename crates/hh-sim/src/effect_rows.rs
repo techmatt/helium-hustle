@@ -45,10 +45,6 @@ struct Row {
     /// The engine's line or sentence for this effect alone.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     shown: Vec<String>,
-    /// The engine's second wording of it, where it has one: a project reward's line in Stats
-    /// (`view::reward_text`).
-    #[serde(skip_serializing_if = "Vec::is_empty")]
-    also: Vec<String>,
 }
 
 #[derive(Serialize)]
@@ -63,8 +59,7 @@ struct Card {
 }
 
 /// A modifier or talent key and the content rows that read it (a building's or resource's
-/// `output_modifiers`, a building's `cost_modifiers`, a command's `factors` or
-/// `scale_modifier`); a rule naming the key in code is the script's to find.
+/// `output_modifiers`, a building's `cost_modifiers`, a command's `factors`); a rule naming the key in code is the script's to find.
 #[derive(Serialize)]
 struct Key {
     key: &'static str,
@@ -210,12 +205,6 @@ fn bases(key: &str) -> (Vec<Base>, Vec<String>) {
                 FactorOn::Extra => Base { what: format!("{} {r}", x.name), value: of(&x.produces), unit: "extra" },
                 FactorOn::Boredom => Base { what: format!("{} boredom", x.name), value: x.boredom, unit: "boredom" },
             });
-        }
-        if x.scale_modifier.as_deref() == Some(key) {
-            readers.push(format!("commands:{}.scale_modifier", x.id));
-            for (r, a) in &x.costs {
-                v.push(Base { what: format!("{} {} cost", x.name, res(r)), value: *a, unit: "cost" });
-            }
         }
     }
     (v, readers)
@@ -585,10 +574,7 @@ fn dump(r: &Rules, config: &Value) -> Dump {
         for reward in &p.rewards {
             let one = Project { rewards: vec![reward.clone()], ..p.clone() };
             let shown = lines(&effects::project(r, &one)).into_iter().filter(|l| !bare.contains(l)).collect();
-            let stats: Vec<String> = hh_core::view::reward_text(r, &one).into_iter().take(1).collect();
-            rows.extend(
-                with_shown(project_reward(reward), shown).into_iter().map(|r| Row { also: stats.clone(), ..r }),
-            );
+            rows.extend(with_shown(project_reward(reward), shown));
         }
         rows.extend(opens(bare));
         cards.push(card("projects", &p.id, &p.name, &p.description, rows, &(&p.rewards, &p.costs)));
@@ -620,7 +606,7 @@ fn dump(r: &Rules, config: &Value) -> Dump {
             cards.push(tech(id, &part.name, &part.description, &part.effects, Some(&part.id)));
         }
         if let Some(a) = &t.addon {
-            cards.push(tech(format!("{}.addon", t.id), &t.name, &a.description, &a.effects, None));
+            cards.push(tech(format!("{}.addon", t.id), &t.name, "", &a.effects, None));
         }
     }
     for t in &c.earth_tech_tracks {

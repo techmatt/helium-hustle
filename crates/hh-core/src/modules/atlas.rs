@@ -383,7 +383,6 @@ pub fn day(r: &Rules, g: &mut GameState) {
         return;
     }
     if g.career.atlas.next.is_none() {
-        // The notice; also a save from before 477, whose cycle starts here.
         let first = announce(r, g, ACTIONS[0], land);
         let a = &mut g.career.atlas;
         a.asked_total = a.asked_total.saturating_add(first.price);

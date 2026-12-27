@@ -123,11 +123,11 @@ fn no_bonus_reaches_a_buy_command() {
     for cmd in buys.into_iter().filter(|x| x.id != "buy_power") {
         assert_eq!(programs::flows(&r, &g, cmd).1, cmd.produces, "{}", cmd.id);
     }
-    // Buy Power, the Microwave Receiver's 80 with every project done: its career scaling and its
-    // own talent, no Energy production bonus.
-    let own = f("80");
+    // Buy Power, the Microwave Receiver's 40 with every project done: its own talent, no Energy
+    // production bonus.
+    let own = f("40");
     let m = |k: &str| crate::modifiers::modifier(&r, &g, k);
-    assert_eq!(makes(&r, &g, "buy_power", "energy"), own * m("buy_power_mult") * m("buy_power_energy_mult"));
+    assert_eq!(makes(&r, &g, "buy_power", "energy"), own * m("buy_power_energy_mult"));
     assert!(m("energy_output_mult") > Fx::ONE);
     // Run, as a program does, the stock rises by exactly that (the Earth Tech funnel at 0).
     g.saga.earth_tech.funnel = 0;
@@ -161,7 +161,7 @@ fn war_footing_funds_half_again_as_much() {
     let r = rules();
     let mut g = super::revealed(&r, 7);
     let p = content().project("science_institute_grant").unwrap();
-    let most = |g: &GameState| ["credits", "science", "energy"].map(|res| projects::max_rate(&r, g, p, res));
+    let most = |g: &GameState| ["credits", "science", "energy"].map(|res| projects::max_rate(&r, g, res));
     assert_eq!(most(&g), [f("40"), f("13.333333"), f("50")]);
     hold(&mut g, "vigilance-footing", None);
     assert_eq!(most(&g), [f("60"), f("20"), f("75")]);

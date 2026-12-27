@@ -118,9 +118,9 @@ COST_WORDS = re.compile(r"\b(costs?|prices?|upkeep|uses?)\b", re.I)
 def direction(dump):
     for c in dump["cards"]:
         numbered = [r for r in c["rows"] if sign(r)]
-        lines = [t for r in c["rows"] for t in r.get("shown", []) + r.get("also", [])]
+        lines = [t for r in c["rows"] for t in r.get("shown", [])]
         for r in c["rows"]:
-            texts = r.get("shown", []) + r.get("also", [])
+            texts = r.get("shown", [])
             # A card's written text speaks for its one numbered effect.
             if c["text"] and len(numbered) == 1 and r is numbered[0]:
                 texts.append(c["text"])
@@ -167,7 +167,7 @@ def number(dump):
         pool = [float(n) for n in c["numbers"]]
         for r in c["rows"]:
             pool += [num(r.get(k)) for k in ("value", "before", "after") if r.get(k) is not None]
-        texts = [c["text"]] + [t for r in c["rows"] if r["op"] != "opens" for t in r.get("shown", []) + r.get("also", [])]
+        texts = [c["text"]] + [t for r in c["rows"] if r["op"] != "opens" for t in r.get("shown", [])]
         seen = set()
         for t in texts:
             for m in TEXT_NUM.finditer(_unnamed(t, dump)):
@@ -376,7 +376,7 @@ def table(dump):
             if r["op"] == "base":
                 continue
             left = f"{r['what']}: {change(r)}" if change(r) else r["what"]
-            shown = " / ".join(r.get("shown", []) + [f"stats: {t}" for t in r.get("also", [])])
+            shown = " / ".join(r.get("shown", []))
             out.append(f"    {left} | {shown}" if shown and r["op"] != "opens" else f"    {shown or left}")
     return out
 

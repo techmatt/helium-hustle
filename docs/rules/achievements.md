@@ -17,7 +17,9 @@ is logged too (`achievement_row`). An entry id not in the content counts for not
 
 **Checks.** Every condition a standing settles is checked at the day's step 13 ([the
 day](day.md)), after the clamp and the events, and again after
-every launch (by a program's Launch command or the Launch action). A launch's own pay is read
+every launch (by a program's Launch command or the Launch action), and once more at a retirement asked
+for between days, where `run_days` counts only the days played ([career.md](career.md), *Goals at a
+retirement*). A launch's own pay is read
 at the launch; a run-year's speculator share at the run-year's last day's step 13; an arrival
 wave's conditions when the wave is fought.
 

@@ -941,7 +941,7 @@ export interface ProgressView {
 
 export interface QuestView {
   id: string;
-  /** The condition's type (`building_owned`, `quiet_days`, ...). */
+  /** The condition's type (`building_owned`, `research_count`, ...). */
   kind: string;
   title: string;
   /** Mechanics text (shown in the mechanics style, never in the narrative): the one-line
@@ -1195,7 +1195,6 @@ export interface CareerView {
   peak_power: Fx;
   starting_credits: Fx;
   boredom_resistance: Fx;
-  buy_power_mult: Fx;
   lifetime_shipments: number;
   lifetime_credits_earned: Fx;
   lifetime_days: number;
@@ -1215,13 +1214,21 @@ export interface StartRow {
   parts: { label: string; amount: Fx }[];
 }
 
+/** A completed project's rewards in force: its card's lines, all its completions together. */
+export interface LiveReward {
+  id: string;
+  name: string;
+  effects: EffectGroup[];
+}
+
 export interface NextRunView {
   best_run_days: number;
   boredom_resistance: Fx;
   /** Where that resistance starts, its most, and what it covers. */
   resistance_hint: string;
-  buy_power_mult: Fx;
   ideology: AxisView[];
+  /** Days would pass before the next run, so the scores fade. */
+  ideology_fades: boolean;
 }
 
 /** A timeline (hh-core `state::Timeline`): the calendar and the swarm's arrival. */
@@ -1404,13 +1411,12 @@ export interface EarthTechUpgradeView {
   seen_in: number | null;
   /** The track's last row (248): its capstone. */
   capstone: boolean;
-  /** Its add-on's text (268: a second, smaller effect held with the row), or null. */
-  addon: string | null;
   /** Its name shows (270): reached, seen before, its open track's next row, or a row shown
    * from the start. Otherwise "??". */
   known: boolean;
   parts: EarthTechPartView[];
-  /** What it does, as effect lines (289; a "Pick one": on its parts), and its add-on's. */
+  /** What it does, as effect lines (289; a "Pick one": on its parts), and its add-on's
+   * (268: a second, smaller effect held with the row; empty for a row without). */
   effects: EffectGroup[];
   addon_effects: EffectGroup[];
 }
@@ -1887,8 +1893,8 @@ export interface View {
   /** Every effect in force from an ideology rank, and how fast scores fade (242). */
   ideology_effects: IdeologyEffect[];
   ideology_funding: AxisFunding[];
-  /** Every live project reward, as `Project: what it gives`. */
-  live_rewards: string[];
+  /** Every live project's rewards, a project a row: its card's lines, amounts summed (521). */
+  live_rewards: LiveReward[];
   /** "Send excess production to projects" is on (299). */
   excess_to_projects: boolean;
   career: CareerView;
@@ -2125,12 +2131,11 @@ export interface SwarmView {
   escape_years: number;
   /** (377) The calendar day the timeline's first flight of scouts comes. */
   first_flight_day: number;
-  /** The alert level's bar (226; `concern` in code): zero before it appears. */
+  /** The alert level's bar (226; `concern` in code). */
   concern: Fx;
   concern_max: Fx;
   concern_fill: Fx;
   concern_per_day: Fx;
-  concern_since: number | null;
   /** Shipyard output's ship points a year (full), and the output after the alert level. */
   points_per_year: Fx;
   output_per_year: Fx;

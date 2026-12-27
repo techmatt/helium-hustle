@@ -22,7 +22,6 @@ impl Content {
             | Condition::IdeologyRankEach { .. }
             | Condition::IdeologyRanksNow { .. }
             | Condition::LandOwned { .. }
-            | Condition::QuietDays { .. }
             | Condition::EarthTechPoints { .. }
             | Condition::CalendarYear { .. }
             | Condition::BattleWon
@@ -166,7 +165,6 @@ impl Content {
                 need(res(r), format!("{w} names unknown resource {r:?}"));
             }
             need(req(&c.requires), format!("{w}: bad requires"));
-            need(c.scale_modifier.as_deref().is_none_or(modifier), format!("{w}: unknown modifier"));
             // 398: each factor names a key its kind reads (a talent's sum for `extra` and
             // `cut`, a modifier otherwise), a resource unless it is on boredom, and one kind and
             // resource once (each is applied once, so their order never matters).
@@ -382,7 +380,6 @@ impl Content {
         for p in &self.projects {
             let w = format!("project {:?}", p.id);
             need(p.costs.keys().all(|r| res(r)), format!("{w}: unknown cost resource"));
-            need(p.min_days.is_none_or(|d| d >= 1), format!("{w}: min_days below 1"));
             need(p.repeat.as_ref().is_none_or(|x| x.cost_growth >= Fx::ONE), format!("{w}: cost_growth below 1"));
             need(
                 self.condition_ok(&p.unlock) && !matches!(p.unlock, Condition::AllOf { .. }),

@@ -174,12 +174,7 @@ pub fn gain_key(track: &str) -> Option<&'static str> {
 /// (`projects::earth_research`), the Cortex's (448, `earth_research_add`) and the Rationalist
 /// rank's (515, `ideology::research_added`).
 pub fn research_added(r: &Rules, g: &GameState) -> Fx {
-    research_with(g, super::ideology::research_added(r, g))
-}
-
-/// [`research_added`] with `ranked` as the Rationalist rank's part.
-fn research_with(g: &GameState, ranked: Fx) -> Fx {
-    let own = cortex_research(g).saturating_add(ranked);
+    let own = cortex_research(g).saturating_add(super::ideology::research_added(r, g));
     super::projects::earth_research(g).iter().fold(own, |a, x| a.saturating_add(x.1))
 }
 
@@ -463,13 +458,14 @@ pub fn day(r: &Rules, g: &mut GameState) {
 /// A day of a retirement's gap (232, P1; `timeline::on_retire`, before the calendar
 /// moves): Earth keeps researching, its tracks grow as on a run's day, Focus included (444:
 /// the player's ticks, and `focus`, its share and multiplier held at the retirement), and
-/// upgrades are reached; nothing is sent (the run's stock went before the gap). `ranked` is
-/// the Rationalist rank's part that day (515: the fading score's rank).
-pub fn gap_day(r: &Rules, g: &mut GameState, focus: Focus, ranked: Fx) {
+/// upgrades are reached; nothing is sent (the run's stock went before the gap). The run's
+/// ideology scores are that day's faded ones, for the Rationalist rank's part (515) and the
+/// rank-10 passive on every gain (521).
+pub fn gap_day(r: &Rules, g: &mut GameState, focus: Focus) {
     if !active(g) {
         return;
     }
-    let added = research_with(g, ranked);
+    let added = research_added(r, g);
     grow_passive(r, g, focus, added);
     grow_projects(r, g);
     advance(r, g);

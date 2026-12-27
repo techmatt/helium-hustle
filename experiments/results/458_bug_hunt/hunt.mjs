@@ -476,7 +476,7 @@ steps.D = async () => {
   await sleep(200);
   await day('one track ticked');
   await closeTakeover('earth_lab');
-  note('D', "Stats' lines", await view(`v.live_rewards.filter((x) => /Institute/.test(x))`));
+  note('D', "Stats' lines", await view(`v.live_rewards.filter((x) => /Institute/.test(x.name))`));
   await d.panel('projects');
   await sleep(300);
   note('D', "the grant's card", await evaluate(`[...document.querySelectorAll('[data-panel="projects"] .card')].find((x) => /Institute Grant/.test(x.textContent))?.innerText.replace(/\\n+/g, ' | ')`));

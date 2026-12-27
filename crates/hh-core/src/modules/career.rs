@@ -45,18 +45,6 @@ pub static DEF: ModuleDef = ModuleDef {
                 Some(("0", "100000")),
                 "days of the retirement gap, simulated day by day (slow systems only)",
             ),
-            param(
-                "buy_power_peak_threshold",
-                K::Fx,
-                Some(("0", "1000000")),
-                "peak energy production per day above which Buy Power scales",
-            ),
-            param(
-                "buy_power_per_energy",
-                K::Fx,
-                Some(("0", "10")),
-                "Buy Power scaling per unit of peak production over the threshold",
-            ),
         ],
         rng: &[],
     }],
@@ -68,8 +56,6 @@ pub struct Params {
     pub act1_best_run_credits: Fx,
     pub boredom_resistance_max: Fx,
     pub gap_days: u64,
-    pub buy_power_peak_threshold: Fx,
-    pub buy_power_per_energy: Fx,
 }
 
 impl Params {
@@ -79,8 +65,6 @@ impl Params {
             act1_best_run_credits: mc.fx("act1_best_run_credits"),
             boredom_resistance_max: mc.fx("boredom_resistance_max"),
             gap_days: mc.int("gap_days") as u64,
-            buy_power_peak_threshold: mc.fx("buy_power_peak_threshold"),
-            buy_power_per_energy: mc.fx("buy_power_per_energy"),
         })
     }
 }
@@ -159,12 +143,6 @@ pub fn idle_run_days(r: &Rules) -> u64 {
 /// longest a run can last (later timelines start at `start_year`).
 pub fn full_run_days(r: &Rules) -> u64 {
     super::timeline::day_of_year(r, r.p.timeline.arrival_year)
-}
-
-/// Buy Power scaling from peak production: `1 + max(0, peak − threshold) × per_energy`.
-pub fn buy_power_mult(r: &Rules, g: &GameState) -> Fx {
-    let p = &r.p.career;
-    Fx::ONE + (g.career.peak_power - p.buy_power_peak_threshold).max(Fx::ZERO) * p.buy_power_per_energy
 }
 
 /// Starting credits from the best run: `floor(best_run_credits × fraction)`.
@@ -409,6 +387,12 @@ pub fn retire_as(r: &Rules, g: &mut GameState, ending: Ending) {
 
 /// [`retire_as`], the new run's start written into `ledger` when there is one.
 fn retire_noted(r: &Rules, g: &mut GameState, ending: Ending, ledger: Option<&mut Ledger>) {
+    // Goals met since the last day ended count (521); told on the new run's first day.
+    let from = g.run.activity.len();
+    if ending == Ending::Chosen && !g.run.retire_asked {
+        last_goals(r, g);
+    }
+    let mut told = g.run.activity.split_off(from);
     // The run's Earth Tech reaches Earth before the gap is measured (271: a row reached by
     // the send, Fringe R5's `gap_days_mult`, then shortens the career's gap and the
     // calendar's alike; its upgrades date from the retirement).
@@ -421,12 +405,12 @@ fn retire_noted(r: &Rules, g: &mut GameState, ending: Ending, ledger: Option<&mu
     // (227: it was dropped with the ended run).
     let from = g.run.activity.len();
     super::timeline::on_retire(r, g);
-    let mut gap_lines = g.run.activity.split_off(from);
+    told.extend(g.run.activity.split_off(from));
     new_run_noted(r, g, ledger);
-    for a in &mut gap_lines {
+    for a in &mut told {
         a.day = 0;
     }
-    g.run.activity.splice(0..0, gap_lines);
+    g.run.activity.splice(0..0, told);
     if ending == Ending::Act1End {
         // What Act 1's retirement opens (the Retirement and Projects tiles, `first_retirement`)
         // is there on Act 2's first day, not after it (297).
@@ -434,12 +418,23 @@ fn retire_noted(r: &Rules, g: &mut GameState, ending: Ending, ledger: Option<&mu
     }
 }
 
+/// (521) The goals a day's end checks, once more as the player retires by hand: one met while
+/// paused (a purchase, a launch) would be lost with the run. Quests, side quests and
+/// achievements; no one-off event fires. A retirement inside a day follows that day's own check.
+fn last_goals(r: &Rules, g: &mut GameState) {
+    super::events::check_goals(r, g);
+    super::achievements::check_between_days(r, g);
+}
+
 /// What the next run would start with if this one retired now: the career as a
 /// retirement leaves it, with the carried ideology in the run, without the new run's
 /// setup (a third of a late view's cost, 094). Every next-run number (starting
-/// credits, boredom resistance, Buy Power, ideology ranks) reads only these.
+/// credits, boredom resistance, ideology ranks) reads only these.
 pub fn next_run_preview(r: &Rules, g: &GameState) -> GameState {
     let mut h = g.clone();
+    if retire_blocker(g).is_none() {
+        last_goals(r, &mut h);
+    }
     close_run(r, &mut h, Ending::Chosen);
     super::ideology::carry_in(&mut h);
     h
@@ -518,7 +513,17 @@ fn unseen_warnings(g: &GameState) -> Vec<String> {
         .collect()
 }
 
-/// The retirement gap (draft): `gap_days` days (the result of playing them one by
+/// The days a retirement now would last: [`gap_len`], cut short at the arrival's eve
+/// (`timeline::gap_end`; 0 from the arrival on, 232). What fades or runs on through the gap
+/// does so for these days (521). With no calendar (Act 1's end) the gap is whole, unseen.
+pub fn gap_passes(r: &Rules, g: &GameState) -> u64 {
+    match (super::timeline::gap_end(r, g), g.saga.timeline.as_ref()) {
+        (Some(end), Some(t)) => end - t.day,
+        _ => gap_len(r, g),
+    }
+}
+
+/// The retirement gap (draft): [`gap_passes`] days (the result of playing them one by
 /// one, taken faster: below), in which
 /// only the slow systems run: every carried ideology score decays
 /// proportionally toward zero (one half-life for all three axes) and ATLAS's cycle
@@ -528,9 +533,7 @@ fn unseen_warnings(g: &GameState) -> Vec<String> {
 /// every later one: the loop stops there. The same numbers as
 /// day by day, much faster: the view previews a retirement on every look.
 fn gap(r: &Rules, g: &mut GameState) {
-    // From the swarm's arrival a retirement (only a forced one) brings the AI back online
-    // at once: no gap (232).
-    let days = if super::arrival::arrived(g) { 0 } else { gap_len(r, g) };
+    let days = gap_passes(r, g);
     let f = super::ideology::gap_decay_factor(r, g);
     for v in g.career.ideology.values_mut() {
         for _ in 0..days {
@@ -541,10 +544,8 @@ fn gap(r: &Rules, g: &mut GameState) {
             *v = next;
         }
     }
-    // The days the calendar moves (`timeline::on_retire`, after this): none past the arrival's eve.
-    let today = g.saga.timeline.as_ref().map_or(0, |t| t.day);
-    let calendar = super::timeline::gap_end(r, g).map_or(0, |end| (end - today).min(days));
-    super::atlas::gap_days(r, g, calendar);
+    // ATLAS's cycle runs on only with a calendar (`timeline::on_retire` moves it, after this).
+    super::atlas::gap_days(r, g, if g.saga.timeline.is_some() { days } else { 0 });
     g.career.gap_days += days;
 }
 
@@ -568,8 +569,7 @@ pub fn gap_len(r: &Rules, g: &GameState) -> u64 {
 /// view's `can_retire`, the Retire action and a program's `retire` line all ask this.
 pub fn retire_blocker(g: &GameState) -> Option<&'static str> {
     if act1(g) {
-        // 288: Act 1 is one run, ended only by the Telescope (a save from an earlier rule
-        // with the panel open included).
+        // 288: Act 1 is one run, ended only by the Telescope.
         return Some("retire: not in Act 1 (the Deep Space Telescope ends its run)");
     }
     if !g.run.enabled_panels.contains(RETIREMENT_PANEL) {

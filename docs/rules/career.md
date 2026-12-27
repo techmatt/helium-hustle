@@ -60,14 +60,19 @@ and moves it a day, so the new run's day 0 reads 2120, day 1 ([timeline.md](time
 **The retirement gap** (draft). Between runs `gap_days` days pass, less a year
 (`days_per_year`) for each of the Cortex's `retirement_years_cut` (`career::gap_len`, at
 least 0; [cortex.md](cortex.md), *Effects*), then × `gap_days_mult` rounded down (Earth
-Tech's Fringe R5, 271; achievement row 2), simulated one by one, in which only the slow systems run: each carried ideology score is multiplied by
+Tech's Fringe R5, 271; achievement row 2), cut short at the arrival's eve (`career::gap_passes`, 521), simulated one by one, in which only the slow systems run: each carried ideology score is multiplied by
 `0.5^(1 / (half_life_days × ideology_half_life_mult))` each day ([ideology.md](ideology.md):
-what is left is `0.5^(gap_days / half-life)` of each score, more once Act 2 side quest 2.b Friends
+what is left is `0.5^(days passed / half-life)` of each score, more once Act 2 side quest 2.b Friends
 Everywhere lengthens the half-life), and ATLAS's cycle runs on by the days the calendar moves, his effects falling as on a played
 day and each action he announces there an empty one (no land owned: [atlas.md](atlas.md)). The career counts the gap's days. It is
 the one gap of every act: unseen at Act 1's end (no calendar yet), and from Act 2 on the same days
 move the calendar (a retirement costs eight years, Matt, 358; one less with Serenity's talent). From the swarm's arrival (232, [arrival.md](arrival.md)) the gap is 0 days: a forced
 retirement brings the AI back online at once, nothing decays and the calendar holds.
+
+**Goals at a retirement** (521; `career::last_goals`). A retirement the player asks for between
+days first checks the quests, side quests and achievements once more, as a day's end does, so a
+goal met while paused counts; no one-off event fires. What completes is told on the new run's
+first day. A forced retirement and a program's `retire` follow the day's own check.
 
 **A new run** (a new game is run 1 of a fresh career), in this order:
 
@@ -118,11 +123,8 @@ to run 1, keeping less than a retirement does: [timeline.md](timeline.md).
   `arrival_year`). It multiplies the daily growth and every command's added boredom
   ([boredom.md](boredom.md)), stacking with the Abstract Theorems. `best_run_days` is the
   career's: a timeline's end keeps it ([timeline.md](timeline.md)).
-- *Buy Power scaling*: `1 + max(0, peak_power − buy_power_peak_threshold) × buy_power_per_energy`,
-  folded into the `buy_power_mult` modifier, which multiplies both Buy Power's cost and its
-  energy ([programs.md](programs.md)). `peak_power` is the most energy buildings made (gross,
-  before upkeep and caps) in one day of any finished run, folded in at retirement, so the
-  bonus is fixed for the whole run (the handoffs' "re-derived on run start").
+- *Peak power* (`peak_power`): the most energy buildings made (gross, before upkeep and caps) in one
+  day of any finished run, folded in at retirement. A figure to show; no rule reads it (521).
 
 ## Actions
 
@@ -142,8 +144,6 @@ to run 1, keeping less than a retirement does: [timeline.md](timeline.md).
 | `act1_best_run_credits` | 5000 | 0 to 100000000 | The best run's credits record Act 1's end sets (its one run sets no record of its own). |
 | `boredom_resistance_max` | 0.25 | 0 to 1 | Boredom resistance's cut to boredom growth for a longest run lasting the whole timeline (0 at an idle run's length, linear between). |
 | `gap_days` | 2920 | 0 to 100000 | Days of the retirement gap, simulated day by day (slow systems only). |
-| `buy_power_peak_threshold` | 100 | 0 to 1000000 | Peak energy production per day above which Buy Power scales. |
-| `buy_power_per_energy` | 0.01 | 0 to 10 | Buy Power scaling per unit of peak production over the threshold. |
 <!-- /params -->
 
 The starting resources and buildings are economy params (`configs/baseline.json`).
@@ -151,9 +151,9 @@ The starting resources and buildings are economy params (`configs/baseline.json`
 ## Content
 
 `content/events.json` `enable_nav_panel: retirement` (`first_retirement`);
-`content/projects.json` `starting_buildings` rewards; `content/commands.json` `scale_modifier: buy_power_mult` (Buy Power).
+`content/projects.json` `starting_buildings` rewards.
 The panel id `retirement` is fixed in code (`career::RETIREMENT_PANEL`: retiring needs it
-enabled), and so is the modifier key `buy_power_mult` (`modifiers.rs` adds the career's part).
+enabled).
 
 ## Port notes
 

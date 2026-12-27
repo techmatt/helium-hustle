@@ -13,6 +13,7 @@ cap does its item move every row but the newest ten, as they are, to a new part
 
 | Revision | Item | What changed | Why |
 |---|---|---|---|
+| 220 | 521_small_fixes_and_removals | Buy Power: 30 credits for 20 energy (was 60 for 40), 40 for 40 with the Microwave Receiver (was 80 for 80), never scaled by earlier runs' peak energy. A gap the arrival cuts short fades ideology by the days that pass; the rank-10 passives stop in it once the rank is gone. Goals are checked at the retirement. | Matt (Dec 27). |
 | 219 | 520_land_growth_back_to_1_5 | Land ×1.5 a purchase (was ×1.3). | Matt (Dec 27): land was too cheap; Humanist's discount is the way to a large base. |
 | 218 | 516_bug_hunt | Projects on a short resource get the same share of their rates (was: of what they asked for), at most what they owe; a paid-off project's rest goes to the others. A ship finished by an `up to N` line counts that day's take toward its most a day for excess production. | A project's last credits took weeks, or never came, while its card said days. |
 | 217 | 515_ideology_effects_rework_and_land | Ideology ranks are linear: outputs +3% a rank (−1.5% below 0), boredom tool +10% (−5%, floor 20%), Humanist land −4% (to −80%), Rationalist +0.5 Earth Tech a day. Rank price cuts, Focus per rank and the Rationalist multiplier go. Land ×1.3 a purchase (was ×1.5); the Mining Charter also grants 25% of land owned. | Matt (Dec 26): ranks that matter and read plainly, losses gentler than gains. |

@@ -164,7 +164,6 @@ fn ships_built_between_waves_join_the_next_at_full_hull() {
     let t = g.saga.timeline.as_mut().unwrap();
     assert_eq!(t.battle.fights.len(), 1);
     let after1 = t.swarm.ships.len();
-    t.swarm.concern_since = Some(t.day);
     t.swarm.concern = r.p.scouts.concern_max;
     // A head start (250: a ship takes its build time, longer than the gap): a keel all but
     // finished.

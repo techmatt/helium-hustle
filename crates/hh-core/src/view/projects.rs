@@ -6,7 +6,7 @@ use serde::Serialize;
 use std::collections::BTreeMap;
 
 use super::{name, ship_name, Shown, Text};
-use crate::content::{content, Amounts, Condition, Project, ProjectReward};
+use crate::content::{content, Amounts, Condition};
 use crate::fx::Fx;
 use crate::modules::career::Ending;
 use crate::modules::*;
@@ -101,7 +101,7 @@ pub(super) fn projects(r: &Rules, g: &GameState, skip: bool) -> Vec<ProjectView>
             costs: projects::costs(r, g, p),
             progress: projects::progress(g, p).cloned().unwrap_or_default(),
             rates: g.run.project_rates.get(&p.id).cloned().unwrap_or_default(),
-            max_rates: p.costs.keys().map(|res| (res.clone(), projects::max_rate(r, g, p, res))).collect(),
+            max_rates: p.costs.keys().map(|res| (res.clone(), projects::max_rate(r, g, res))).collect(),
             max_factors: Shown::new(skip, "max_factors", || super::stock::key_factors(r, g, &[projects::RATE_KEY])),
             actual_rates: Shown::new(skip, "actual_rates", || {
                 g.run
@@ -120,7 +120,9 @@ pub(super) fn projects(r: &Rules, g: &GameState, skip: bool) -> Vec<ProjectView>
             days_to_done: Shown::new(skip, "days_to_done", || projects::days_to_done(r, g, p)),
             starved: Shown::new(skip, "starved", || projects::starved(r, g, p)),
             funded: Shown::new(skip, "funded", || projects::funded_lines(r, g, p)),
-            unlock_text: Shown::new(skip, "unlock_text", || condition_text(r, &p.unlock)),
+            unlock_text: Shown::new(skip, "unlock_text", || {
+                super::requires::apart(&p.name, condition_text(r, &p.unlock))
+            }),
             fund_text: Shown::new(skip, "fund_text", || match &p.unlock {
                 Condition::IdeologyRank { axis, rank } => {
                     let gate = super::requires::rank_gate(r, g, axis, *rank);
@@ -128,7 +130,7 @@ pub(super) fn projects(r: &Rules, g: &GameState, skip: bool) -> Vec<ProjectView>
                 }
                 _ => None,
             }),
-            effects: Shown::new(skip, "effects", || super::effects::project_now(r, g, p)),
+            effects: Shown::new(skip, "effects", || super::effects::project_now(r, g, p, 1)),
         })
         .collect()
 }
@@ -188,17 +190,20 @@ pub(super) fn project_done(r: &Rules, g: &GameState) -> Vec<ProjectDoneView> {
         .collect()
 }
 
-/// Every live project reward, as `Project: what it gives` (content order), all its completions
-/// together (458), at the price the Power Export Treaty pays now (493).
-pub(super) fn live_rewards(r: &Rules, g: &GameState) -> Vec<String> {
-    content()
-        .projects
-        .iter()
-        .map(|p| (p, projects::completions(g, p)))
-        .filter(|(_, n)| *n > 0)
-        .flat_map(|(p, n)| {
-            reward_text_of(r, &super::effects::as_paid(r, g, p), n).into_iter().map(move |t| format!("{}: {t}", p.name))
-        })
+/// A completed project's rewards in force, for Stats: its card's lines, all its completions
+/// together (458, 521).
+#[derive(Debug, Clone, Serialize)]
+pub struct LiveRewardView {
+    pub id: Text,
+    pub name: Text,
+    pub effects: Vec<super::effects::EffectGroup>,
+}
+
+/// Every completed project's rewards (content order), at the price the Power Export Treaty pays
+/// now (493).
+pub(super) fn live_rewards(r: &Rules, g: &GameState) -> Vec<LiveRewardView> {
+    let done = content().projects.iter().map(|p| (p, projects::completions(g, p))).filter(|(_, n)| *n > 0);
+    done.map(|(p, n)| LiveRewardView { id: &p.id, name: &p.name, effects: super::effects::project_now(r, g, p, n) })
         .collect()
 }
 
@@ -216,115 +221,6 @@ pub(super) fn two_places(x: Fx) -> String {
         }
         None => full,
     }
-}
-
-/// What one completion of a project gives in Stats' words (the card and the completion popup
-/// draw `effects`).
-pub fn reward_text(r: &Rules, p: &Project) -> Vec<String> {
-    reward_text_of(r, p, 1)
-}
-
-/// What `times` completions give together (Stats): the amounts that stack, as the rules stack
-/// them (`projects::stacked`, `earth_research`, `focus_added`, `starting_bonus`).
-fn reward_text_of(r: &Rules, p: &Project, times: u32) -> Vec<String> {
-    let all = |x: Fx| x.mul_int(i64::from(times));
-    p.rewards
-        .iter()
-        .map(|reward| match reward {
-            ProjectReward::StartingBuildings { buildings } => {
-                // "Name ×n" (×1 left out): content names are singular (134: "2 Solar Panel").
-                let list: Vec<String> = buildings
-                    .iter()
-                    .map(|(b, n)| (b, n.saturating_mul(times)))
-                    .map(|(b, n)| if n == 1 { name(b) } else { format!("{} ×{n}", name(b)) })
-                    .collect();
-                format!("Every run starts with these free: {}", list.join(", "))
-            }
-            ProjectReward::Modifier { key, value } => {
-                format!(
-                    "{} ×{}",
-                    crate::modifiers::display_name_or_words(key),
-                    two_places(projects::stacked(*value, times))
-                )
-            }
-            ProjectReward::Flag { text, .. } => text.clone(),
-            ProjectReward::EarthTechPerDay { track, amount } => format!(
-                "+{} {} Earth Tech a day",
-                two_places(all(*amount)),
-                crate::content::content().earth_tech_track(track).map_or(track.as_str(), |t| t.name.as_str())
-            ),
-            ProjectReward::EarthResearchPerDay { amount } => {
-                format!("Earth's scientists make {} more Earth Tech a day", two_places(all(*amount)))
-            }
-            ProjectReward::FocusAdd { amount } => format!("Focus +{}%", two_places(all(amount.mul_int(100)))),
-            ProjectReward::Ship { ship } => {
-                let ship = ship_name(ship);
-                if times == 1 {
-                    format!("One {ship} joins Earth's fleet")
-                } else {
-                    format!("{ship} ×{times} join Earth's fleet")
-                }
-            }
-            ProjectReward::StartingResearch { research } => {
-                let list: Vec<String> = research.iter().map(|x| name(x)).collect();
-                format!("Every run starts with {} researched", super::effects::listed(&list))
-            }
-            ProjectReward::BoredomModifiers { command_boredom } => {
-                // Each command's own boredom, then its new value, in the form Matt gave
-                // (2026-11-27: "Sell Cloud Compute boredom 0.1 → 0.15"; 283 replaced that entry):
-                // today "Introspect boredom 0 → -0.1", a relief.
-                let cmds: Vec<String> = command_boredom
-                    .iter()
-                    .map(|(c, v)| {
-                        let was = content().command(c).map_or(Fx::ZERO, |x| x.boredom);
-                        format!("{} boredom {} → {}", name(c), two_places(was), two_places(*v))
-                    })
-                    .collect();
-                cmds.join(", ")
-            }
-            ProjectReward::CommandCosts { command, costs } => {
-                let list: Vec<String> =
-                    costs.iter().map(|(res, v)| format!("{} {}", two_places(*v), name(res))).collect();
-                format!("Each {} also costs {}", name(command), list.join(" and "))
-            }
-            ProjectReward::ReplaceCommand { command, costs, produces } => {
-                let of = |x: &crate::content::Amounts| {
-                    let parts: Vec<String> =
-                        x.iter().map(|(res, v)| format!("{} {}", two_places(*v), name(res))).collect();
-                    super::effects::listed(&parts)
-                };
-                format!("{}: {} for {}", name(command), of(costs), of(produces))
-            }
-            ProjectReward::SellExcess { resource, credits } => {
-                format!("{} past its cap sells for {} credits each", name(resource), super::numbers::trimmed(*credits))
-            }
-            ProjectReward::DemandMult { good, value } => {
-                format!("{} launches pay ×{}", name(good), two_places(*value))
-            }
-            ProjectReward::DemandNudge { amount } => {
-                // 513 (Matt), as the card's sentence.
-                let (was, now) = crate::modules::demand::nudged_rest(r, *amount);
-                let pc = |x: Fx| super::numbers::trimmed(x.mul_int(100));
-                format!("Every market's resting demand rises from {}% to {}%", pc(was), pc(now))
-            }
-            ProjectReward::StartingResources { resources } => {
-                let list: Vec<String> =
-                    resources.iter().map(|(res, v)| format!("{} {}", two_places(*v), name(res))).collect();
-                format!("Every run starts with {}", super::effects::listed(&list))
-            }
-            ProjectReward::ResearchDiscount { mult, category } => match category {
-                Some(cat) => format!("{cat} research bought earlier this timeline costs ×{}", two_places(*mult)),
-                None => format!("Research bought earlier this timeline costs ×{}", two_places(*mult)),
-            },
-            // Paid once a completion, on the land owned that day.
-            ProjectReward::LandOwnedAdd { share } => {
-                format!("{}% more land at once when it completed", two_places(share.mul_int(100)))
-            }
-            ProjectReward::ProducePerDay { resource, amount } => {
-                format!("+{} {}/day", two_places(all(*amount)), name(resource))
-            }
-        })
-        .collect()
 }
 
 /// A condition as words (a project's unlock; display only).
@@ -373,7 +269,6 @@ pub(super) fn condition_text(r: &Rules, c: &Condition) -> String {
         Condition::ResourceHeld { resource, amount } => format!("Hold {} {} at once", n(*amount), name(resource)),
         Condition::LaunchCargo { resource, amount } => format!("Launch {} {} at once", n(*amount), name(resource)),
         Condition::LaunchFull { resource } => format!("Launch a full pad of {}", name(resource)),
-        Condition::QuietDays { days } => format!("{days} days without an order"),
         Condition::EarthTechPoints { amount } => format!("{} Earth Tech this timeline", n(*amount)),
         Condition::EarthTech { tech } => {
             format!("Hold {}", content().earth_tech_name(tech))

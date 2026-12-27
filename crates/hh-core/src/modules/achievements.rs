@@ -307,8 +307,9 @@ fn may_earn(g: &GameState, a: &Achievement) -> bool {
     open_to_earn(g) && (!a.fixed_program || program_fixed(g))
 }
 
-/// A condition the day's end (or a launch) settles holds now.
-fn holds(r: &Rules, g: &GameState, a: &Achievement) -> bool {
+/// A condition the day's end (or a launch) settles holds now; `running`: a day is being
+/// played (or a launch belongs to one), so it counts.
+fn holds(r: &Rules, g: &GameState, a: &Achievement, running: bool) -> bool {
     // The cheap gates first (305): a standing may read every track.
     if !may_earn(g, a) || !window_open(r, g, &a.condition) {
         return false;
@@ -316,7 +317,7 @@ fn holds(r: &Rules, g: &GameState, a: &Achievement) -> bool {
     let Some((have, need)) = standing(r, g, &a.condition) else { return false };
     // The check runs before the day's increment, so the day being run counts: the view's
     // full "365 / 365" bar is earned that day (292).
-    let have = if matches!(a.condition, C::RunDays { .. }) { have + Fx::ONE } else { have };
+    let have = if running && matches!(a.condition, C::RunDays { .. }) { have + Fx::ONE } else { have };
     have >= need
 }
 
@@ -347,7 +348,7 @@ pub fn run_year_days(r: &Rules) -> u64 {
 /// run-year's last day, also the run-year's speculator share, then the run-year's counts
 /// start over.
 pub fn check(r: &Rules, g: &mut GameState) {
-    check_some(r, g);
+    check_some(r, g, true);
     if !run_year_ends(r, g) {
         return;
     }
@@ -367,10 +368,16 @@ pub fn check(r: &Rules, g: &mut GameState) {
     g.run.stats.year_take = Fx::ZERO;
 }
 
-fn check_some(r: &Rules, g: &mut GameState) {
+/// (521) Every condition a standing settles, once more as the player retires between days
+/// (`career::last_goals`): no day is being run, so none is counted.
+pub(super) fn check_between_days(r: &Rules, g: &mut GameState) {
+    check_some(r, g, false);
+}
+
+fn check_some(r: &Rules, g: &mut GameState, running: bool) {
     // Those unearned as each is reached: `earn` adds only its own (305: no list every day).
     for a in &content().achievements {
-        if !g.career.achievements.contains(&a.id) && holds(r, g, a) {
+        if !g.career.achievements.contains(&a.id) && holds(r, g, a, running) {
             earn(r, g, a);
         }
     }
@@ -389,7 +396,7 @@ pub fn on_shipment(r: &Rules, g: &mut GameState, good: &str, revenue: Fx) {
             }
         }
     }
-    check_some(r, g);
+    check_some(r, g, true);
 }
 
 /// What a fleet of these ship types cost in ship points (the battle config's `cost`).

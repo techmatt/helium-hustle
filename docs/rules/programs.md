@@ -75,7 +75,8 @@ verb's switch, and the line's command, building (`build`, `run`; the Mass
 Driver for `set mass driver`), research item (shown) or Earth Tech track (`focus`, 495: every one named open); not a `fund` line's project (405: it
 runs, a wait until the project opens; [programs-verbs.md](programs-verbs.md)). A locked
 thing reads "requires X" (401, `programs::thing_locked`, the view's per-line `requires`): a
-quest, research item, building or project by name, a flag by the row that grants it, an
+quest, research item, building or project by name, a flag by the row that grants it
+("Rapid Cycling (Earth Tech)" where that row shares the thing's own name, 521), an
 event's gate by its condition ("4 shipments"), a hidden research item by the first of its
 `visible_when` and group `reveal_when` that fails. Display only (the hover card, ui-cards).
 

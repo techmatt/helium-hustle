@@ -224,8 +224,8 @@ fn no_cargo_stops_the_mass_driver_and_keeps_what_is_aboard() {
     assert!(!old.stopped);
 }
 
-/// 513 (Matt): Aerospace row 2 opens Buy Power with no building at 60 credits for 40 energy; the
-/// Microwave Receiver project makes it 80 for 80, and each figure says so.
+/// 513 (Matt): Aerospace row 2 opens Buy Power with no building at 30 credits for 20 energy; the
+/// Microwave Receiver project makes it 40 for 40, and each figure says so.
 #[test]
 fn buy_power_opens_at_aerospace_row_2_and_the_receiver_replaces_it() {
     let r = rules();
@@ -240,32 +240,35 @@ fn buy_power_opens_at_aerospace_row_2_and_the_receiver_replaces_it() {
         let (cost, made) = crate::modules::programs::flows(&r, g, c);
         (cost["credits"], made["energy"])
     };
-    // (A new career: no peak power yet to scale it.)
-    let m = crate::modifiers::modifier(&r, &g, "buy_power_mult");
-    assert_eq!(flows(&g), (f("60") * m, f("40") * m));
-    // 516: at a career's peak power its card, and Stats' line once it is done, name what it will pay.
+    assert_eq!(flows(&g), (f("30"), f("20")));
+    // 521 (Matt): whatever an earlier run's peak energy, it costs and gives its content row's.
+    g.career.peak_power = f("1234");
+    assert_eq!(flows(&g), (f("30"), f("20")));
+    // Its Cortex talent still applies, and the Receiver's card (516), then Stats' line once it is
+    // done, name what it will pay.
     let mut peak = g.clone();
-    peak.career.peak_power = f("180");
+    super::support::hold(&mut peak, "logistics-buy", None);
+    assert_eq!(flows(&peak), (f("30"), f("25")));
     let sentence = |g: &GameState| {
         let card = r.view(g).projects.into_iter().find(|x| x.id == p.id).unwrap();
         card.effects.iter().find_map(|x| x.sentence.clone()).unwrap()
     };
-    assert_eq!(sentence(&g), "Replaces Buy Power: 80 credits for 80 energy.");
-    assert_eq!(sentence(&peak), "Replaces Buy Power: 144 credits for 144 energy.");
+    assert_eq!(sentence(&g), "Replaces Buy Power: 40 credits for 40 energy.");
+    assert_eq!(sentence(&peak), "Replaces Buy Power: 40 credits for 50 energy.");
     peak.career.projects.completions.insert(p.id.clone(), 1);
-    assert_eq!(flows(&peak), (f("144"), f("144")));
-    let live = r.view(&peak).live_rewards;
-    assert!(live.iter().any(|t| t.ends_with("Buy Power: 144 Credits for 144 Energy")), "{live:?}");
+    assert_eq!(flows(&peak), (f("40"), f("50")));
+    let live = super::support::rewards_told(&r.view(&peak));
+    assert!(live.iter().any(|t| t.ends_with(": Replaces Buy Power: 40 credits for 50 energy.")), "{live:?}");
     g.career.projects.completions.insert(p.id.clone(), 1);
-    assert_eq!(flows(&g), (f("80") * m, f("80") * m));
+    assert_eq!(flows(&g), (f("40"), f("40")));
     let v = r.view(&g);
     let math = &v.commands.iter().find(|x| x.id == "buy_power").unwrap().flow_math;
-    assert_eq!((math["energy"].base, math["energy"].value), (f("40"), f("80") * m));
+    assert_eq!((math["energy"].base, math["energy"].value), (f("20"), f("40")));
     assert_eq!(
         (math["energy"].factors[0].label.as_str(), math["energy"].factors[0].value),
-        ("Microwave Receiver", f("40"))
+        ("Microwave Receiver", f("20"))
     );
-    assert_eq!((math["credits"].base, math["credits"].factors[0].value), (f("60"), f("20")));
+    assert_eq!((math["credits"].base, math["credits"].factors[0].value), (f("30"), f("10")));
 }
 
 /// 513 (Matt): each Axiom node held gives one more talent point, named in the Cortex's view, and
@@ -483,8 +486,8 @@ fn the_grids_projects_open_with_their_rows_and_do_what_they_say() {
         let (costs, out) = flows(g, "buy_power");
         (costs["credits"], out["energy"])
     };
-    assert_eq!(power(&base), (f("60"), f("40")));
-    assert_eq!(power(&done("microwave_receiver")), (f("80"), f("80")));
+    assert_eq!(power(&base), (f("30"), f("20")));
+    assert_eq!(power(&done("microwave_receiver")), (f("40"), f("40")));
     // Laser Uplink: Cloud Compute and Run Simulations pay double.
     let uplink = done("lunar_laser_uplink");
     for cmd in ["cloud_compute", "run_simulations"] {

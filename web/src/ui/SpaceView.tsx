@@ -191,7 +191,6 @@ function CountdownMore({ sw, v }: { sw: SwarmView; v: View }) {
 
 /** The alert level's breakdown (355: the panel its overlay bar opens). */
 function ConcernMore({ sw }: { sw: SwarmView }) {
-  if (sw.concern_since === null) return <div><PanelLine id="space.alert_none" /></div>;
   const full = Number(sw.concern) >= Number(sw.concern_max);
   return (
     <>
@@ -214,7 +213,6 @@ function ConcernMore({ sw }: { sw: SwarmView }) {
 /** The alert bar's hover (Matt, Dec 14): each source's rate a day now, then what each built
  * of the level so far. */
 function alertHover(sw: SwarmView): string {
-  if (sw.concern_since === null) return panelText('space.alert_none');
   const full = Number(sw.concern) >= Number(sw.concern_max);
   const day = sw.concern_parts.map((p) => `${p.label}: +${num(p.amount, 2)} a day`);
   const built = sw.concern_built.map((p) => `${p.label}: ${num(p.amount, 0)}`);
@@ -275,7 +273,6 @@ function Overlay({ sw, v }: { sw: SwarmView; v: View }) {
       ? `${span(v.saga.days_left, sw.days_per_year)} until arrival · ${v.saga.arrival_year}`
       : `${now}`;
   const heat = countdownHeat(sw, v);
-  const started = sw.concern_since !== null;
   const pct = alertPercent(sw.concern_fill);
   return (
     <div class="space-overlay" ref={root}>
@@ -316,14 +313,13 @@ function Overlay({ sw, v }: { sw: SwarmView; v: View }) {
         {...tip(alertHover(sw))}
       >
         <span class="space-ov-alert-fill" style={{ width: `${Math.max(0, Math.min(1, Number(sw.concern_fill))) * 100}%` }} />
-        <span class="space-ov-alert-label">{started ? panelText('space.alert_bar', { alert: pct, output: pct }) : panelText('space.alert_bar_none')}</span>
+        <span class="space-ov-alert-label">{panelText('space.alert_bar', { alert: pct, output: pct })}</span>
       </button>
     </div>
   );
 }
 
 function Production({ sw }: { sw: SwarmView }) {
-  if (sw.concern_since === null) return null;
   return (
     <Card
       id="production"

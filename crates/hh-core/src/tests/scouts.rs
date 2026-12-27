@@ -92,14 +92,12 @@ fn the_first_scout_comes_in_2160_and_the_bar_runs_from_the_reveal() {
         "no scout, no battle screen before 2160"
     );
     // 325: timeline 1's bar (and production) runs from the reveal, as every timeline's from
-    // its start; with no Telescope and no rank it stays at 0 until the first scout.
+    // its start: with no Telescope and no rank it stays at 0 until the first scout.
     let sw = &g.saga.timeline.as_ref().unwrap().swarm;
-    // (The timeline starts on the reveal's eve, then moves a day: `revealed` is a day on.)
-    let since = sw.concern_since.expect("the bar runs from the reveal");
-    assert!(since < reveal && reveal - since <= 1 && sw.concern == Fx::ZERO, "from the reveal, empty: {since}");
+    assert!(first > reveal && sw.concern == Fx::ZERO, "from the reveal, empty");
     calendar_to(&r, &mut g, first);
     let sw = &g.saga.timeline.as_ref().unwrap().swarm;
-    assert_eq!((sw.waves, sw.concern_since), (1, Some(since)), "the first wave on 2160's first day");
+    assert_eq!(sw.waves, 1, "the first wave on 2160's first day");
     assert!(sw.concern > Fx::ZERO, "the first scout raises the alert level");
     assert_eq!(sw.scouts.len(), 1, "timeline 1's first wave is a single scout");
     let v = r.view(&g).swarm.into_inner().expect("the battle screen opens at the first scout");
@@ -174,7 +172,7 @@ fn a_retirement_gap_runs_the_scouts_day_by_day() {
     crate::modules::earth_tech::send(&r, &mut h);
     let focus = crate::modules::earth_tech::focus_now(&r, &h);
     while h.saga.timeline.as_ref().unwrap().day < to {
-        crate::modules::earth_tech::gap_day(&r, &mut h, focus, Fx::ZERO);
+        crate::modules::earth_tech::gap_day(&r, &mut h, focus);
         h.saga.timeline.as_mut().unwrap().day += 1;
         scouts::day(&r, &mut h, true);
     }
@@ -240,7 +238,7 @@ fn a_later_timeline_builds_from_its_first_day() {
     let p = &r.p.scouts;
     let (mut g, _) = timeline_one(&r, 3);
     let t = g.saga.timeline.as_ref().unwrap();
-    assert_eq!((t.number, t.day, t.swarm.concern_since), (2, 0, Some(0)), "the bar runs from 2100");
+    assert_eq!((t.number, t.day), (2, 0), "the bar runs from 2100");
     assert_eq!(t.swarm.concern, Fx::ZERO, "back to 0 after the fall");
     crate::modules::projects::mark_completed(&mut g, TELESCOPE);
     // 239: a ship costs three times 238's, so the first comes later than 238's 20 years;

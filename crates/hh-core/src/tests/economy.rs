@@ -406,15 +406,15 @@ fn commands_convert_in_full_or_not_at_all_and_never_past_a_cap() {
 
 #[test]
 fn the_cap_overflow_check_counts_a_scaled_output() {
-    // Buy Power's output is scaled by the career's peak power: the skip judges the
-    // scaled amount (held + output > cap), not the content's 20.
+    // Buy Power's output is scaled by its Cortex talent: the skip judges the scaled amount
+    // (held + output > cap), not the content's 20.
     let r = rules();
     let mut g = r.new_game(1);
-    g.career.peak_power = f("100000");
+    super::support::hold(&mut g, "logistics-buy", None);
     let c = crate::content::content().command("buy_power").unwrap();
     let (_, produces) = crate::modules::programs::flows(&r, &g, c);
     let out = produces["energy"];
-    assert!(out > f("20"), "{out}");
+    assert_eq!(out, f("25"));
     let cap = crate::modules::economy::cap(&r, &g, "energy").unwrap();
     set(&mut g, "energy", &(cap - out).to_string());
     assert!(!crate::modules::economy::would_overflow(&r, &g, &produces), "lands on the cap: runs");

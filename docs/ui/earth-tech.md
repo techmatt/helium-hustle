@@ -8,7 +8,8 @@ by the engine's `earth_lab` nav tile ("Earth Tech"), which opens with the reveal
 computes no rate or split itself (each track's rate by source comes from the engine).
 Before a timeline runs the view is null and the takeover says no timeline is running yet;
 after the victory it says Earth Tech ended with the victory. It is drawn in the Cortex's visual language
-(`Cortex.tsx`), copied, not imported (220; ruling: [rulings/ui-views.md](../rulings/ui-views.md)).
+(`Cortex.tsx`); three tracks' emblems are the Cortex's own glyphs, read from `cortexGlyphs.ts` (521;
+ruling: [rulings/ui-views.md](../rulings/ui-views.md)).
 
 ## Tracks
 
@@ -79,7 +80,7 @@ open, says "Grows only from Focus, its own project and the Earth Tech you direct
   project it opens (482, Matt), as that thing's panel draws it, read-only, stacked
   (`HelpCard.tsx` `OpenedCards`; a ship node: its class's Ships-group card). A "Pick one" shows
   the hovered, focused or picked part's; with none, each part's lines under its name, what it
-  opens by name only. Then its add-on, if any ("+ add-on: ...", 268); for a reached node the calendar day it was reached; a state line (a
+  opens by name only. Then its add-on, if any ("+ add-on", its effects as lines under it, 268); for a reached node the calendar day it was reached; a state line (a
   reached node: on for the rest of the timeline; none for a node still to come, its top line
   says it).
 - **By track** (368: the old income breakdown, the rest of it now in the top): collapsible,

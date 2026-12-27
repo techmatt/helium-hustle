@@ -121,11 +121,11 @@ pub(super) fn effects(r: &Rules, g: &GameState) -> Vec<IdeologyEffect> {
             }
         }
         // Earth concern a day from the axis's positive ranks (its term of scouts.rs
-        // `concern_terms`), once the concern bar has appeared and the first scout has come
+        // `concern_terms`), once the first scout has come
         // (329: before it Space has no Alert card to name).
         let per = r.p.scouts.concern_per_rank.get(a).copied().unwrap_or(Fx::ZERO);
         let seen = g.career.flags.contains(crate::modules::scouts::SEEN_FLAG);
-        let bar = g.saga.timeline.as_ref().map(|t| &t.swarm).filter(|sw| seen && sw.concern_since.is_some());
+        let bar = g.saga.timeline.as_ref().map(|t| &t.swarm).filter(|_| seen);
         let term = bar.filter(|_| per > Fx::ZERO).and_then(|sw| {
             crate::modules::scouts::concern_terms(r, g, sw, false).into_iter().find_map(|(t, x)| match t {
                 crate::modules::scouts::ConcernTerm::Rank { axis, .. } if axis == a => Some(x),

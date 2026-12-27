@@ -37,7 +37,7 @@ quest text, scenes, Story cards and quest pictures stay there.
   2026-11-27; 124): every one opens a popup as a quest completion does (never hidden as seen,
   not at a load, not under the autopilot): the project's name ("… complete"), its card's
   description under it (Matt, 2026-11-28, 150), its card picture and its rewards as bullets under one "Now:" (Matt, 357; no Cost line, the
-  card keeps it), in the card's own sentences, one source for both (Matt, Dec 23; 471); it lists in Events. A project card before its first
+  card keeps it), in the card's own sentences, one source for both (Matt, Dec 23; 471) and for Stats' Project rewards, amounts summed (521); it lists in Events. A project card before its first
   completion shows one "When completed:" heading over its effects as bullets (357).
 - **Pause on popups (Matt, Dec 23; 475).** At 50x or 200x the next popup can come before the
   player can pause, so a **Pause** button stands beside the button that resumes play, at every

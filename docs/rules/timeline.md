@@ -13,9 +13,7 @@ so Act 1 doesn't see it.
 Space Telescope global project first does ([events.md](events.md)). It sets the career flag
 `swarm_revealed`, opens the Timeline and Earth Tech panels, retires Act 1's one run at once
 ([career.md](career.md), *Act 1's end*), and Act 2 begins; all of that stays for the career. The Telescope itself is a `timeline` project: a timeline's end
-takes it, and re-funding it brings back its passive and its Alert ([projects-rows.md](projects-rows.md)). The
-draft `quiet_days` condition counts days this run since the player's last order (`Run.last_order`:
-the run's day of the last applied action other than a cheat, a Cortex or Text draft's marker (`cortex_draft`, `set_program_draft`) or an edit of a program's blank lines alone (492); programs don't count).
+takes it, and re-funding it brings back its passive and its Alert ([projects-rows.md](projects-rows.md)).
 
 **The calendar.** From the reveal a **timeline** runs: its number, its Earth Tech
 ([earth_tech.md](earth_tech.md)) and its
@@ -32,7 +30,7 @@ been rebuilt. **Each later retirement moves the calendar by the retirement gap**
 `career.gap_days` (eight years, Matt, 358, less the Cortex's cut; [career.md](career.md)), the one gap of every act, and
 sends the run's Earth Tech first. The gap is played day by day for Earth's own research,
 Focus included (232, 444, [earth_tech.md](earth_tech.md)) and the swarm's scouts ([scouts.md](scouts.md)). A gap
-never crosses the arrival: it stops on the arrival's eve, so the swarm still comes on its fixed
+never crosses the arrival: it stops on the arrival's eve, ideology fading only by the days that pass (521), so the swarm still comes on its fixed
 date, the next day. From the arrival there is no retirement, and a forced one moves no
 calendar ([arrival.md](arrival.md)). The `calendar_year` condition reads the year
 ([events.md](events.md)).
@@ -126,7 +124,7 @@ days out of the timeline's credits and investment records ([cheats.md](cheats.md
 
 ## Actions
 
-`deposit {resource}`, `begin_super_timeline`. Which actions stamp `Run.last_order`: *The reveal*, above.
+`deposit {resource}`, `begin_super_timeline`.
 
 ## Params
 

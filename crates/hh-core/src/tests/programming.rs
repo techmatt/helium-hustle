@@ -71,16 +71,6 @@ fn programming_survives_a_timeline_end() {
     assert!(!research_shown(&r, &g, FLAG));
 }
 
-/// (464) A save up to rules revision 182 holds a key no longer in the state: it loads the same.
-#[test]
-fn a_save_with_the_flag_research_key_loads() {
-    let r = rules();
-    let g = past_supply_line(&r);
-    let mut v: serde_json::Value = serde_json::from_str(&g.to_json()).unwrap();
-    assert!(v["career"].as_object_mut().unwrap().insert("flag_research".into(), true.into()).is_none());
-    assert_eq!(GameState::from_json(&v.to_string()).unwrap(), g);
-}
-
 /// (488, Matt: no hidden mechanics) In Act 2 a Sell Cloud Compute late in a run that has sold a
 /// lot pays what its first did: the card's number, which is what reaches the stock.
 #[test]

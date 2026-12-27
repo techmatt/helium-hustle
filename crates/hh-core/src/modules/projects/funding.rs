@@ -17,14 +17,10 @@ pub fn funding_cap(r: &Rules, resource: &str, mult: Fx) -> Fx {
     }
 }
 
-/// The most of a resource the project may take a day: the funding cap
-/// ([`funding_cap`] × `project_rate_mult`: War Footing), and on a row with `min_days` at most its cost over those
-/// days, rounded up a step when inexact, so funding at the most takes no fewer than
-/// `min_days`.
-pub fn max_rate(r: &Rules, g: &GameState, p: &Project, resource: &str) -> Fx {
-    let cap = funding_cap(r, resource, crate::modifiers::modifier(r, g, RATE_KEY));
-    let Some(min_days) = p.min_days else { return cap };
-    cap.min(cost(r, g, p, resource).split_up(i64::from(min_days)))
+/// The most of a resource a project may take a day: the funding cap
+/// ([`funding_cap`] × `project_rate_mult`: War Footing).
+pub fn max_rate(r: &Rules, g: &GameState, resource: &str) -> Fx {
+    funding_cap(r, resource, crate::modifiers::modifier(r, g, RATE_KEY))
 }
 
 /// The rate set on `resource` of project `p` this run (0 when none).
@@ -213,7 +209,7 @@ pub fn set_rate(r: &Rules, g: &mut GameState, id: &str, resource: &str, rate: Fx
         let shown = content().resource(resource).map_or(resource, |x| x.name.as_str());
         return Err(format!("project {}: takes no {shown}", p.name));
     }
-    let max = max_rate(r, g, p, resource);
+    let max = max_rate(r, g, resource);
     if rate.is_negative() || rate > max {
         return Err(format!("project {}: rate must be 0..={max}", p.name));
     }

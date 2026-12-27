@@ -211,13 +211,11 @@ pub fn timeline_start(r: &Rules, t: &mut Timeline) {
     let p = &r.p.scouts;
     t.swarm.production = p.production_base.saturating_add(p.production_growth * years(r, t.day));
     t.swarm.production_day = t.day;
-    start_concern(r, &mut t.swarm, t.day);
+    start_concern(r, &mut t.swarm);
 }
 
-/// Earth concern's bar appears on day `d` at `concern_start` of the bar, and production
-/// with it.
-fn start_concern(r: &Rules, sw: &mut Swarm, d: u64) {
-    sw.concern_since = Some(d);
+/// Earth concern's bar at `concern_start` of the bar.
+fn start_concern(r: &Rules, sw: &mut Swarm) {
     sw.concern = r.p.scouts.concern_max * r.p.scouts.concern_start;
     sw.concern_from = BTreeMap::from([(START_KEY.to_string(), sw.concern)]);
 }
@@ -251,7 +249,7 @@ fn credit_concern(sw: &mut Swarm, terms: &[(ConcernTerm, Fx)], added: Fx) {
     }
 }
 
-/// The bar's fill: concern over `concern_max` (0 before the bar appears).
+/// The bar's fill: concern over `concern_max` (0 to 1).
 pub fn fill(r: &Rules, sw: &Swarm) -> Fx {
     sw.concern / r.p.scouts.concern_max
 }
@@ -265,11 +263,11 @@ pub fn concern_per_day(r: &Rules, g: &GameState, sw: &Swarm, in_gap: bool) -> Fx
         * crate::modifiers::modifier(r, g, "earth_concern_growth_mult")
 }
 
-/// A talent's Earth concern (Fund Nationalists' `fund_nationalist_concern_add`): added once
-/// its bar runs, never past full.
+/// A talent's Earth concern (Fund Nationalists' `fund_nationalist_concern_add`): never past
+/// full.
 pub fn add_concern(r: &Rules, g: &mut GameState, v: Fx) {
     let Some(t) = g.saga.timeline.as_mut() else { return };
-    if v <= Fx::ZERO || t.swarm.concern_since.is_none() {
+    if v <= Fx::ZERO {
         return;
     }
     let before = t.swarm.concern;
@@ -529,24 +527,22 @@ pub fn day(r: &Rules, g: &mut GameState, in_gap: bool) {
     }
     // Production (250): the day's points (Earth production times concern's fill) go to the
     // yards; each ship finished joins the fleet at Earth.
-    if sw.concern_since.is_some() {
-        sw.points = sw.points.saturating_add((k * fill(r, &sw)).mul_ratio(1, r.p.economy.days_per_year));
-        let Swarm { points, building, next, .. } = &mut sw;
-        // The types open are read only when a ship is drawn (305: most days none is); only
-        // the draw's stream moves in between, which they don't read.
-        let done = battle::fleet::yard_day(cfg, points, building, next, d, || {
-            let open = super::earth_tech::open_ships(g);
-            battle::fleet::draw(cfg, &open, g.stream(battle::fleet::WARSHIPS))
-        });
-        // Timeline 1's yards build from the reveal (325), but their launches are told only
-        // from the first scout on (329, Matt Dec 11): the player meets the swarm first.
-        let told = g.career.flags.contains(SEEN_FLAG);
-        for id in done {
-            if told {
-                g.note("warships", &format!("launched_{id}"));
-            }
-            sw.ships.push(new_ship(id, d));
+    sw.points = sw.points.saturating_add((k * fill(r, &sw)).mul_ratio(1, r.p.economy.days_per_year));
+    let Swarm { points, building, next, .. } = &mut sw;
+    // The types open are read only when a ship is drawn (305: most days none is); only
+    // the draw's stream moves in between, which they don't read.
+    let done = battle::fleet::yard_day(cfg, points, building, next, d, || {
+        let open = super::earth_tech::open_ships(g);
+        battle::fleet::draw(cfg, &open, g.stream(battle::fleet::WARSHIPS))
+    });
+    // Timeline 1's yards build from the reveal (325), but their launches are told only
+    // from the first scout on (329, Matt Dec 11): the player meets the swarm first.
+    let told = g.career.flags.contains(SEEN_FLAG);
+    for id in done {
+        if told {
+            g.note("warships", &format!("launched_{id}"));
         }
+        sw.ships.push(new_ship(id, d));
     }
     // Scouts: one whose dwell is up darts to a new point, away from its last and the
     // other scouts'.
@@ -624,14 +620,12 @@ pub fn day(r: &Rules, g: &mut GameState, in_gap: bool) {
     }
     // The scouts' intel, less the Swarm Jammer's (248) once built, never below 0.
     sw.intel = intel_after_day(r, g, sw.intel, sw.scouts.len());
-    // Earth concern rises once its bar runs, never past full, never down.
-    if sw.concern_since.is_some() {
-        let gap = if in_gap { crate::modifiers::modifier(r, g, "gap_concern_growth_mult") } else { Fx::ONE };
-        let before = sw.concern;
-        sw.concern = sw.concern.saturating_add(concern_per_day(r, g, &sw, in_gap) * gap).min(p.concern_max);
-        let terms = concern_terms(r, g, &sw, in_gap);
-        let added = sw.concern - before;
-        credit_concern(&mut sw, &terms, added);
-    }
+    // Earth concern rises, never past full, never down.
+    let gap = if in_gap { crate::modifiers::modifier(r, g, "gap_concern_growth_mult") } else { Fx::ONE };
+    let before = sw.concern;
+    sw.concern = sw.concern.saturating_add(concern_per_day(r, g, &sw, in_gap) * gap).min(p.concern_max);
+    let terms = concern_terms(r, g, &sw, in_gap);
+    let added = sw.concern - before;
+    credit_concern(&mut sw, &terms, added);
     g.saga.timeline.as_mut().expect("checked").swarm = sw;
 }

@@ -132,7 +132,7 @@ fn unlocks_are_staggered() {
     let before = shown(&r, &g);
     own(&mut g, "research_lab", 1);
     r.advance(&mut g, 1);
-    assert!(g.career.flags.contains("research_lab"));
+    assert!(g.career.seen_events.contains("research_lab_built"));
     let after = shown(&r, &g);
     let opened: Vec<&str> = after.iter().copied().filter(|x| !before.contains(x)).collect();
     assert_eq!(opened, ["regolith_processing", "panel_efficiency", "liquid_cooling"]);
@@ -251,7 +251,6 @@ fn research_groups_reveal_by_this_runs_triggers() {
     {
         g.career.researched.insert(id.into());
     }
-    g.career.flags.insert("research_lab".into());
     g.run.enabled_panels.insert("retirement".into());
     // A retirement is Act 2's (288).
     g.career.flags.insert(crate::modules::timeline::REVEAL_FLAG.into());
@@ -560,7 +559,7 @@ fn playtest_batch_1_reads_as_ruled() {
     // 1.b became 2.a).
     own(&mut g, "research_lab", 1);
     r.advance(&mut g, 1);
-    assert!(g.career.flags.contains("research_lab"));
+    assert!(g.career.seen_events.contains("research_lab_built"));
     assert!(r.view(&g).side_quests.is_empty(), "no Full Cluster in Act 1");
     // A retirement inside Act 1 (288: no longer played, called directly) keeps what it
     // opened: run 2 opens the three. The bare retirement runs no event check, so
@@ -882,7 +881,6 @@ fn speculators_arrive_with_a_popup_and_the_engine_waits_for_market_awareness() {
     assert!(crate::modules::economy::requirement_met(&g, &engine.requires));
 
     let mut g = r.new_game(1);
-    g.career.flags.insert("research_lab".into());
     g.career
         .completed_quests
         .extend(["qpower_boot_sequence", "qsmelting", "qfirst_shipment", "qfull_load"].map(String::from));

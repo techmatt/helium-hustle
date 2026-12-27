@@ -2,7 +2,7 @@
 shared copy of the per-item calib.py (233, then 235, 236, 238 and 239, each under
 `experiments/results/<item>/`; 239's is this one's source).
 
-    python scripts/shipcal/calib.py singles [--config F] [--rank R] [--seeds N] [--first-seed S] [--costs FILE] [--grid SMALL_HI,BIG_HI] [--reuse] [--tag T] [--fit] [--out DIR]
+    python scripts/shipcal/calib.py singles [--config F] [--rank R] [--seeds N] [--first-seed S] [--costs FILE] [--grid SMALL_HI,BIG_HI] [--reuse] [--tag T] [--out DIR]
     python scripts/shipcal/calib.py mixes   [--config F] [--rank R] [--seeds N] [--first-seed S] [--costs FILE]
         [--only a,b] [--mix NAME=SPEC] [--no-loo] [--tag T] [--budgets LO,HI,STEPS] [--out DIR]
     Both take --game-config G (345): the game config the between-wave repair and intel come from.
@@ -23,15 +23,6 @@ count) and, unless --no-loo, its leave-one-out variants (the type's budget share
 the others in proportion), at a grid of budgets; B1, B2, B50 as above, and dB50, a
 leave-one-out variant's B50 against its mix's. The default grid steps about 23% a budget:
 confirm a difference under that on a finer grid (docs/experiments-costs-battle.md, *Ship cost reads*).
-
---fit (singles): 233's method, held until 319 and on the cost scale before 337's x3, so its
-costs come out near a third of the shipped ones. cycle.py is the current fit (a type costed by
-its worth). The fair cost of each type is ANCHOR x the Picket's geometric mean of n1,
-n2, n50 over the type's (233's rule; the fair Picket's anchor is a ruling default,
-docs/rulings/battle.md: 1500, 3600 since 239's rescale); the shipped cost is the fair one
-rounded to 50, the start's pair (Picket, Cutter) times STARTER_PENALTY (236, Matt:
-noticeably, not dramatically, worse value per industry; a placeholder). A type with no
-n1/n2/n50 on the grid exits naming it (widen the grid).
 """
 
 import argparse
@@ -43,16 +34,10 @@ import sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 EXE = os.path.abspath(os.environ.get("HH_SIM") or os.path.join(ROOT, "target", "release", "hh-sim.exe"))
 OUT = os.path.join(ROOT, "out", "shipcal")
-# The fair Picket's anchor (docs/rulings/battle.md), on the scale before 337's x3. 239: every unit x3, the anchor 1500 x
-# 2.4, not x 3: the rescale isn't exact (fewer, stronger swarm units hit the start's pair
-# hardest, and the Picket is the anchor); 2.4 put the drawn mix's points to win back at 238's.
-ANCHOR = 3600
 # Production's eight types (AEGIS, 248's capstone ship, is not drawn and not calibrated here).
 TYPES = ["picket", "cutter", "hornet", "tender", "ranger", "carrier", "dreadnought", "ark"]
 BIG = {"carrier", "dreadnought", "ark"}
 THREADS = int(os.environ.get("THREADS", "3"))
-STARTERS = {"picket", "cutter"}
-STARTER_PENALTY = 1.15
 
 MIXES = {
     # 233's production mix by count, and 235's refit.
@@ -227,7 +212,6 @@ def main():
     p.add_argument("--reuse", action="store_true", help="singles: recompute from the saved rows")
     p.add_argument("--no-loo", action="store_true", help="no leave-one-out variants")
     p.add_argument("--mix", action="append", default=[], help="NAME=SPEC: an extra mix")
-    p.add_argument("--fit", action="store_true", help="singles: print the fitted costs (236)")
     a = p.parse_args()
     costs = costs_from_config(a.config)
     if a.costs:
@@ -239,17 +223,6 @@ def main():
         for r in t:
             print(f"{r['type']:<12}{r['cost']:>7.0f}{fmt(r['n1']):>7}{fmt(r['n2']):>7}{fmt(r['n50']):>7}"
                   f"{fmt(r['B1']):>8}{fmt(r['B2']):>8}{fmt(r['B50']):>8}")
-        if a.fit:
-            short = [r["type"] for r in t if None in (r["n1"], r["n2"], r["n50"])]
-            if short:
-                sys.exit(f"--fit: no n1/n2/n50 on the grid for {', '.join(short)} (widen the grid)")
-            gm = lambda r: (r["n1"] * r["n2"] * r["n50"]) ** (1 / 3)
-            pk = gm(next(r for r in t if r["type"] == "picket"))
-            fit = {}
-            for r in t:
-                fair = ANCHOR * pk / gm(r)
-                fit[r["type"]] = round(fair * (STARTER_PENALTY if r["type"] in STARTERS else 1) / 50) * 50
-            print("FIT " + json.dumps(fit))
     else:
         t = mixes(a, costs)
         base = {}

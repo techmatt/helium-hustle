@@ -354,7 +354,7 @@ def earth_tech(d):
             addon = ""
             if t["addon"]:
                 card = d.cards[f"earth_tech:{t['id']}.addon"]
-                addon = join([t["addon"]["description"], *shown(card)])
+                addon = join(shown(card))
             name = t["name"] + (" (name shown from the start)" if t["shown"] else "")
             if t["parts"]:
                 body.append([str(k), name, kinds(t), "Pick one of the parts below", addon])

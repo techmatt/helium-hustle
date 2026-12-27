@@ -77,7 +77,7 @@ A kind is a generator in `scripts/effect_audit.py` that takes the dump and yield
 and short, since exceptions match on it.
 
 If the kind needs a fact the dump lacks, add it to a row in
-`crates/hh-sim/src/effect_rows.rs` (a `Row`'s `before`, `after`, `unit`, `shown`, `also`),
+`crates/hh-sim/src/effect_rows.rs` (a `Row`'s `before`, `after`, `unit`, `shown`),
 never by reading content a second way in Python: the row is what the reader sees too. A new
 source kind (a new content file that grants effects) is a new block of cards in
 `effect_rows.rs`'s `dump`; its test, `effect_rows_covers_every_kind_of_source` in

@@ -35,7 +35,7 @@ later prune folds it here.
 Guards that cover them: hh-core's tests, `npm run unit`, e2e, contrast.mjs, 398's `storage_check.mjs`, qa's checks (its header
 lists them; `HH_NEW` adds *battle* and *rows*) and the hunts' `hunt.mjs` scripts ([web/QA-HUNTS.md](../web/QA-HUNTS.md)).
 
-New fixed rows go in a table here (the next is 528): `| # | Finding | Fix | Guard |`.
+New fixed rows go in a table here (the next is 531): `| # | Finding | Fix | Guard |`.
 
 | # | Finding | Fix | Guard |
 |---|---|---|---|
@@ -53,6 +53,9 @@ New fixed rows go in a table here (the next is 528): `| # | Finding | Fix | Guar
 | 524 | "Recalibration" cut off on Earth Tech at 1280 | Tighter letters | hunt.mjs E |
 | 525 | Society's Earth Tech a day left out what a talent adds with each Fund | In the rate, by name | `the_fund_talents_earth_tech_…` |
 | 513 | A stalled project said "Done in 324M days" over the crumb the buildings' rounding leaves | A take that reads 0% is none | `a_crumb_of_a_stock_…` |
+| 528 | A goal met while paused was lost if the player retired before another day ran | Checked once more at the retirement (revision 220) | `a_goal_met_while_paused_…` |
+| 529 | "Rapid Cycling … requires Rapid Cycling", the second its Earth Tech row | "(Earth Tech)" after the row's name | `an_earth_tech_row_of_the_same_name_…` |
+| 530 | A gap the arrival cut short still faded ideology by the full gap | By the days that pass (revision 220) | `a_gap_the_arrival_cuts_short_…` |
 
 Also fixed, rows 504-511 (516), wording and rare cases: Blocks' typed boxes without their hovers; a brace in a quoted
 name inside `load {…}`; a demand cell rounded up to 90%; the alert level's formula; the Rationalist's Earth research

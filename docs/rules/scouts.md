@@ -92,7 +92,8 @@ swarm strength and scouts (each one's outcome, `here` for those left). Arrival w
 Scout and wave 3 a Surveyor (`configs/battle.json`).
 
 **What carries.** A retirement changes nothing here: the gap runs it day by day (Earth Tech's
-tracks grow in the gap, so `K` rises through it, and a `ship` row may open a type); what the gap's days note (a wave, an
+tracks grow in the gap, so `K` rises through it, and a `ship` row may open a type; the Nationalist rank-10
+passive on Shipyard output stops on the day the fading score falls under it, 521); what the gap's days note (a wave, an
 escape, an upgrade reached) opens the new run's Recent Activity, dated its day 0. A fall wipes it with the timeline: scouts,
 intel, fleet, points, alert level; the next timeline's first wave is due on `first_year` again, and
 its alert level starts at `concern_start` on its first day, the Telescope taken with the

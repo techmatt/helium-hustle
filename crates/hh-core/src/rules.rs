@@ -210,15 +210,9 @@ impl Rules {
             Action::ImportTalents { talents } => cortex::import_setups(self, &mut h, talents),
         }?;
         // 282: the fixed program challenge (achievements.md).
-        // 492: blank lines alone are neither an edit nor an order.
-        let blanks = programs::blanks_only(g, a);
-        if !blanks && achievements::touches_program(a, h.run.day) {
+        // 492: blank lines alone are no edit.
+        if !programs::blanks_only(g, a) && achievements::touches_program(a, h.run.day) {
             h.run.program_touched = true;
-        }
-        // 376: opening a Cortex draft is the client's bookkeeping, not an order; so is 398's
-        // Text draft flag.
-        if !blanks && !matches!(a, Action::Cheat { .. } | Action::CortexDraft | Action::SetProgramDraft { .. }) {
-            h.run.last_order = Some(h.run.day);
         }
         events::trim_activity(self, &mut h);
         *g = h;
@@ -273,15 +267,6 @@ impl Rules {
         }
         self.tick(&mut h);
         h
-    }
-
-    /// A save from before the demand level (483) loads with no markets: this starts them, and
-    /// the waves, as a new run's. A state with markets is left alone.
-    pub fn start_missing_markets(&self, g: &mut GameState) {
-        if g.run.markets.is_empty() {
-            demand::init(self, g);
-            speculators::init(self, g);
-        }
     }
 
     /// A state fits these rules: its config is this one and it holds every

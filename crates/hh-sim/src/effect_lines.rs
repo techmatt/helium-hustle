@@ -76,7 +76,7 @@ pub fn run(r: &hh_core::Rules) -> String {
             card(&mut out, &id, &part.description, &effects::tech(&part.effects, Some(&part.id)));
         }
         if let Some(a) = &t.addon {
-            card(&mut out, &format!("earth_tech:{}.addon", t.id), &a.description, &effects::tech(&a.effects, None));
+            card(&mut out, &format!("earth_tech:{}.addon", t.id), "", &effects::tech(&a.effects, None));
         }
     }
     out.push_str("# cortex talents (a rank's change)\n");

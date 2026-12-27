@@ -213,26 +213,20 @@ impl Model {
                 }
                 // A plain converter: what it costs to what it makes (other effect commands
                 // move nothing the model counts).
-                None if !cmd.produces.is_empty() => {
-                    let scale = cmd
-                        .scale_modifier
-                        .as_deref()
-                        .map_or(Fx::ONE, |k| hh_core::modifiers::modifier(&s.rules, &s.state, k));
-                    recipes.push(Recipe {
-                        id: cmd.id.clone(),
-                        kind: Kind::Command,
-                        command: cmd.id.clone(),
-                        ins,
-                        outs: amounts(&cmd.produces, scale),
-                        grant: Fx::ZERO,
-                        land: 0,
-                        stores: Vec::new(),
-                        open,
-                        gate,
-                        needs,
-                        mods: Vec::new(),
-                    })
-                }
+                None if !cmd.produces.is_empty() => recipes.push(Recipe {
+                    id: cmd.id.clone(),
+                    kind: Kind::Command,
+                    command: cmd.id.clone(),
+                    ins,
+                    outs: amounts(&cmd.produces, Fx::ONE),
+                    grant: Fx::ZERO,
+                    land: 0,
+                    stores: Vec::new(),
+                    open,
+                    gate,
+                    needs,
+                    mods: Vec::new(),
+                }),
                 _ => {}
             }
         }

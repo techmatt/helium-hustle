@@ -56,7 +56,7 @@ off in 426). Variables and the right column (Variables, Library, All instruction
   them alone makes a tab unsaved, so they can be saved, but is no program edit (the fixed
   program challenge) and restarts nothing. A program's `load` of another program is held back by them as by any
   unsaved edit; a `load` of the same program is done (Matt). *Defaults (492):* that `load`
-  leaves a tab with unsaved edits unsaved ((493) any other takes the load's blank lines and stays saved); no order either (a `quiet_days` count goes on). Spec: [rules/programs-text.md](../rules/programs-text.md), *Blank lines*.
+  leaves a tab with unsaved edits unsaved ((493) any other takes the load's blank lines and stays saved). Spec: [rules/programs-text.md](../rules/programs-text.md), *Blank lines*.
 - **The line limit is a failsafe (Matt, Dec 24; 492).** `max_entries` is 10,000 (was 128), in braces
   too: nobody should reach it, and nothing sizes itself by it (the sim's author keeps its own 128).
 - **A colon ends each line that opens a block (Matt, Dec 24; 492):** `if`, `else if`, `else`,

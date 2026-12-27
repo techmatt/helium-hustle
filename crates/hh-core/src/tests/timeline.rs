@@ -546,9 +546,9 @@ fn global_projects_effects_last_as_long_as_their_completion() {
     assert!(g.run.research.contains("basic_blueprints") && g.run.research.contains("advanced_blueprints"));
     finish(&r, &mut g, "deep_space_telescope");
     assert_eq!((quest_notes(&g), g.career.completed_quests.clone()), before, "no quest completes again");
-    let v = r.view(&g);
-    for text in ["Science gain ×1.1", "alert level rises every day"] {
-        assert!(v.live_rewards.iter().any(|x| x.contains(text)), "Stats shows {text}: {:?}", v.live_rewards);
+    let told = super::support::rewards_told(&r.view(&g));
+    for text in ["You make 10% more Science.", "alert level rises"] {
+        assert!(told.iter().any(|x| x.contains(text)), "Stats shows {text}: {told:?}");
     }
     // The Archive's Blueprints come with every later run of the timeline.
     retire(&r, &mut g, 1);
@@ -627,20 +627,6 @@ fn the_vault_buys_a_super_timeline_and_a_finished_sphere_wins() {
     let day = g.saga.timeline.as_ref().unwrap().day;
     r.advance(&mut g, 10);
     assert_eq!(g.saga.timeline.as_ref().unwrap().day, day, "the calendar stops");
-}
-
-#[test]
-fn quiet_days_count_from_the_last_order() {
-    let r = rules();
-    let mut g = r.new_game(7);
-    r.advance(&mut g, 10);
-    r.apply(&mut g, &Action::BuyLand).ok();
-    r.apply(&mut g, &Action::SetActive { building: "solar_panel".into(), active: 1 }).unwrap();
-    assert_eq!(g.run.last_order, Some(10));
-    let c = crate::content::Condition::QuietDays { days: 5 };
-    assert!(!crate::modules::events::holds(&r, &g, "", &c));
-    r.advance(&mut g, 4);
-    assert!(crate::modules::events::holds(&r, &g, "", &c));
 }
 
 #[test]

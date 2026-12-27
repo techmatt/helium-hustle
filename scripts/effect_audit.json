@@ -61,11 +61,6 @@
       "why": "the ending: \"Victory.\" is the last quest's reward line and grants nothing (docs/arc.md)"
     },
     {
-      "kind": "key-unwritten",
-      "source": "buy_power_mult",
-      "why": "written by a rule, not an effect: Buy Power's career scaling from peak production (`modifiers::Source::Career`, `career::buy_power_mult`)"
-    },
-    {
       "kind": "kind-unused",
       "source": "TechWhen::All",
       "why": "kept (Matt, Dec 20; 429): no shipped row uses `all` since 295 (crates/hh-core/src/content/earth_tech.rs says so), and a draft row may want it"
@@ -74,11 +69,6 @@
       "kind": "kind-unused",
       "source": "Condition::AllOf",
       "why": "Matt's call, 479 report: a quest of several parts (its sub-objectives, their latch and the page's list), which no quest has now and a later act's may want"
-    },
-    {
-      "kind": "kind-unused",
-      "source": "Condition::QuietDays",
-      "why": "kept for Signal Detected, an achievement candidate (docs/arc.md)"
     }
   ]
 }

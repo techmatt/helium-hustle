@@ -127,8 +127,8 @@ try {
 
   // 3. The Space panel's Earth production breakdown, from the first wave.
   await key('Escape');
-  for (let i = 0; i < 12 && !(await evaluate(`!!window.hhDebug.swarm()?.concern_since`)); i++) await jump(5000);
-  check(await evaluate(`!!window.hhDebug.swarm()?.concern_since`), 'the first wave came (production runs)');
+  for (let i = 0; i < 12 && !(await evaluate(`!!window.hhDebug.swarm()`)); i++) await jump(5000);
+  check(await evaluate(`!!window.hhDebug.swarm()`), 'the first wave came (production runs)');
   await key('Escape');
   await settle();
   if (!(await exists('[data-takeover="space"]'))) await click('.nav-tile[data-nav="space"]');

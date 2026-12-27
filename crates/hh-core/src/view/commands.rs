@@ -79,7 +79,7 @@ fn flow_math(
             factors.push(super::Factor { label: p.name.clone(), value: now - base, add: true });
         }
         let own_keys = cmd.factors.iter().filter(|f| f.on == on && f.resource.as_ref() == Some(res)).map(|f| &f.key);
-        let keys: Vec<&str> = cmd.scale_modifier.iter().chain(own_keys).map(String::as_str).collect();
+        let keys: Vec<&str> = own_keys.map(String::as_str).collect();
         factors.extend(super::stock::key_factors(r, g, &keys));
         (res.clone(), super::LineMath { base, factors, value })
     };
@@ -129,9 +129,6 @@ fn credit_math(
     use crate::content::FactorOn;
     let made = produces.get(economy::CREDITS).copied()?;
     let mut factors = Vec::new();
-    if let Some(k) = &cmd.scale_modifier {
-        factors.extend(super::stock::key_factors(r, g, &[k]));
-    }
     let on = |on: FactorOn| {
         cmd.factors.iter().filter(move |f| f.on == on && f.resource.as_deref() == Some(economy::CREDITS))
     };

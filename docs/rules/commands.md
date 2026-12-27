@@ -13,13 +13,12 @@ The module's params, `overclock_base_cap` among them, are in [programs.md](progr
 1. **Locked** (its `requires` doesn't hold): fails.
 2. **Flows:** its `costs`, with any researched `command_cost_override` replacing that cost,
    and its `produces`, both replaced while a completed project has a `replace_command` for it (513: the
-   Microwave Receiver's Buy Power); a `scale_modifier` multiplies both (Buy Power uses `buy_power_mult`,
-   which includes the career's bonus; [career.md](career.md)); a completed project's
+   Microwave Receiver's Buy Power); a completed project's
    `command_costs` adds to them (283: the AI Consciousness Act's circuits on Introspect). An `insight` product (Introspect)
    is also × `insight_yield_mult`, its costs not ([cortex.md](cortex.md)). **Science a command makes takes every production bonus on science** (499;
    `economy::as_produced`), a talent's extra included, and whatever it makes of an ideology axis's
    resource that axis's output factor (515; [ideology.md](ideology.md), *What a rank does*); **a Buy command gives exactly its amount**
-   (`Command::buys`; Buy Power's scaling and talent are its own). A `credits`
+   (`Command::buys`; Buy Power's talent is its own). A `credits`
    product pays the same however much the run has sold (Matt, 488); the credit factor every
    credit takes comes after the command's modifiers (`income::credit_factor`).
 3. **Full cost or nothing** (no partial purchases): unless every cost is held in full, it
@@ -102,7 +101,7 @@ boredom's sources [boredom.md](boredom.md), *Other sources*. The Buy commands fo
 ## Content
 
 `content/commands.json`: `requires`, `costs`, `produces`, `boredom`, `effect` (with an
-overclock's `target`, `bonus`, `duration`), `scale_modifier`, and optional `ideology` (the
+overclock's `target`, `bonus`, `duration`), and optional `ideology` (the
 axis whose boredom tool it is), `group` with `target` (351) and `factors` (398: the talents'
 and Earth Tech's factors on its flows, each `{on, resource, key}`: a modifier's product on a
 `cost` or an `output`, a talent's sum added as an `extra` output or taken off a cost (`cut`, 500), or a modifier on its own

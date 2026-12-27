@@ -31,7 +31,7 @@ fn only_blanks(p: &Program, entries: &[Entry]) -> bool {
 }
 
 /// (492) Whether action `a` changes nothing but a program's blank lines: no program edit for the
-/// fixed program challenge, and no order given (`Run::last_order`).
+/// fixed program challenge.
 pub fn blanks_only(g: &GameState, a: &crate::action::Action) -> bool {
     use crate::action::Action as A;
     match a {

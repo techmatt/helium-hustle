@@ -97,9 +97,7 @@ fn rule_numbers(r: &Rules, g: &GameState) -> Numbers {
             put(&mut m, format!("upkeep: {} {res}", b.name), economy::base_upkeep(&ch, b, res, *x));
         }
     }
-    if let Some(p) = c.projects.first() {
-        put(&mut m, "most a project takes a day: credits", projects::max_rate(r, g, p, "credits"));
-    }
+    put(&mut m, "most a project takes a day: credits", projects::max_rate(r, g, "credits"));
     for b in ["data_center", "solar_panel", "excavator"] {
         if let Some(b) = c.building(b) {
             let p = economy::price(r, g, b);

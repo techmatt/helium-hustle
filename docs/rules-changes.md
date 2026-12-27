@@ -106,7 +106,7 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   ([docs/strategies.md](strategies.md)).
 - **The checkpoint career may stop fitting** when the sim players' play moves (393): the rebuild then
   sets the next seed that fits in `configs/sim/checkpoints.json` and says so in one line (512); commit it
-  too. It fails only when none of the next 30 does (docs/checkpoints.md, *Regenerating*).
+  too. It fails only when none of the next 100 does (docs/checkpoints.md, *Regenerating*).
 - **A param** added, removed or re-ranged: `target/debug/hh-sim.exe params --write` (after a
   `cargo test-fast`) regenerates the `docs/rules/` param tables, before `cargo test-all` (a test
   checks the tables).

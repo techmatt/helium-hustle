@@ -7,7 +7,8 @@ is derived at load from its place in the chain (`act.k`: the `k`th quest of an a
 its `beat` and the head of its title (`1.3 — First Shipment`), never written in the data; a side
 quest carries its own `beat` (`2.a`, `2.h`; [../arc.md](../arc.md) maps beats to quests). No
 rule reads them. Events are checked at step 12 of
-[the day](day.md), after the clamp; their unlocks are re-applied at the start
+[the day](day.md), after the clamp (quests and side quests once more at a retirement asked for between
+days: [career.md](career.md), *Goals at a retirement*); their unlocks are re-applied at the start
 of every run.
 
 ## Rules

@@ -120,7 +120,7 @@ fn excess_production_at_a_cap_funds_an_open_project_and_the_stock_stays_at_its_c
     assert_eq!(pv.excess_rates.get("propellant").copied(), Some(f("2.5")), "the card shows it");
     // The daily limit covers the set rate and the excess together: a rate 2 under it leaves
     // room for 2, which the funded Picket gets before the Cutter gets any (506).
-    let most = projects::max_rate(&r, &g, picket, "propellant");
+    let most = projects::max_rate(&r, &g, "propellant");
     let fund = |g: &mut GameState, project: &str, resource: &str, rate: Fx| {
         r.apply(g, &Action::SetProjectRate { project: project.into(), resource: resource.into(), rate }).unwrap();
     };
@@ -276,7 +276,7 @@ fn a_full_cost_line_draws_nothing_keeps_its_rate_and_the_next_ship_fills_at_it()
     book.insert("credits".into(), cr - f("100"));
     // A rate on the full line is stored all the same (Max, or a program's `fund`).
     for res in ["credits", "propellant"] {
-        let rate = projects::max_rate(&r, &g, picket, res);
+        let rate = projects::max_rate(&r, &g, res);
         r.apply(&mut g, &Action::SetProjectRate { project: picket.id.clone(), resource: res.into(), rate }).unwrap();
     }
     let set = g.run.project_rates[&picket.id].clone();

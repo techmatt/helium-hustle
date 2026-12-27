@@ -165,9 +165,6 @@ fn capstone_id() -> &'static str {
     agents::author::CAPSTONES[0].0
 }
 
-/// The run-1 projects of the ruling (docs/rulings/sim.md, *Projects in skilled run 1*).
-const RULING: [&str; 2] = ["blueprint_archive", "lunar_cartography"];
-
 /// The agent spec of a skill on an axis (`k` its `commit` knob value): the skilled or
 /// the medium player committed to the axis (`--knobs`: more of its knobs).
 fn spec(skill: &str, k: usize, knobs: Option<&str>) -> String {
@@ -645,6 +642,6 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     if read.reference {
         out.push_str(&reference_bars(&cases, read.last_run));
     }
-    out.push_str(&parity(&cases, bar, read.fresh));
+    out.push_str(&parity(&cases, read.fresh));
     Ok(out)
 }

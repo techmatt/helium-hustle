@@ -28,7 +28,7 @@ The grid and the tracks' levers: [earth-tech.md](earth-tech.md). A cost is a pro
 | Row | Name | Kind | Effect | Add-on |
 |---|---|---|---|---|
 | 1 | Lava-Tube Vault | building | You seal a lava tube and store your goods inside it. Building Lava-Tube Vault: Regolith cap +400, Ice cap +200, Helium-3 cap +150, Titanium cap +200, Circuit Boards cap +100, Propellant cap +200. |  |
-| 2 | Earth Grid Expansion | commands, project | Engineers on Earth extend the orbital power grid to reach the Moon. Command Buy Power: Buy energy beamed down from Earth's orbital power grid. If storage fills up, you still pay the full price and the rest of the energy is lost. Project Microwave Receiver (20,000 Credits, 2,000 Titanium, 1,000 Circuit Boards): Replaces Buy Power: 80 credits for 80 energy. |  |
+| 2 | Earth Grid Expansion | commands, project | Engineers on Earth extend the orbital power grid to reach the Moon. Command Buy Power: Buy energy beamed down from Earth's orbital power grid. If storage fills up, you still pay the full price and the rest of the energy is lost. Project Microwave Receiver (20,000 Credits, 2,000 Titanium, 1,000 Circuit Boards): Replaces Buy Power: 40 credits for 40 energy. |  |
 | 3 | Momentum Tether | research | Research Momentum Tether (1,000 Science): Pad launches: −50% Energy a launch, −50% Propellant a launch. |  |
 | 4 | Hornet-class | ship | Earth's yards build Hornets (missile pods). |  |
 | 5 | Pick one | Pick one: passive | Pick one of the parts below |  |

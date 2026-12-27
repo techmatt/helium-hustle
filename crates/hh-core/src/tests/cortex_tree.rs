@@ -392,16 +392,16 @@ fn war_footing_raises_what_a_project_takes_a_day() {
     assert!(projects::unlocked(&r, &g, p));
     let rate =
         |credits: &str| Action::SetProjectRate { project: id.into(), resource: "credits".into(), rate: f(credits) };
-    let old = projects::max_rate(&r, &g, p, "credits");
+    let old = projects::max_rate(&r, &g, "credits");
     assert_eq!(old, f("40"));
     assert!(r.apply(&mut g, &rate("60")).is_err());
-    let energy = projects::max_rate(&r, &g, p, "energy");
-    assert_eq!(projects::max_rate(&r, &g, p, "science"), f("13.333333"));
+    let energy = projects::max_rate(&r, &g, "energy");
+    assert_eq!(projects::max_rate(&r, &g, "science"), f("13.333333"));
     add(&r, &mut g, "vigilance-footing").unwrap();
     for (res, most) in
         [("credits", f("60")), ("energy", energy * f("1.5")), ("science", f("20")), ("titanium", f("20"))]
     {
-        assert_eq!(projects::max_rate(&r, &g, p, res), most, "{res}");
+        assert_eq!(projects::max_rate(&r, &g, res), most, "{res}");
     }
     let most = |g: &GameState| r.view(g).projects.iter().find(|x| x.id == id).unwrap().max_rates["credits"];
     assert_eq!(most(&g), f("60"), "the slider's most");
