@@ -38,6 +38,8 @@ pub const CHEAPEST: &str = "cheapest";
 pub const NO_SAVED_PROGRAMS: &str = "<no saved programs>";
 /// (391) The same for `load talents` while the Talents library is empty.
 pub const NO_SAVED_TALENTS: &str = "<no saved talents>";
+/// (513) `set mass driver`'s target that stops it. With a space, so it is never a variable's name.
+pub const NO_CARGO: &str = "no cargo";
 
 /// (391) `target` is the empty library's placeholder `name` and names no saved entry
 /// (`named`: the library's lookup).

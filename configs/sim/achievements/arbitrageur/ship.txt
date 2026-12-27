@@ -7,7 +7,7 @@
 @var MIN_DEMAND = 40
 
 assign processors 3 all
-3x load pads
+8x load pads
 # No demand shows until Market Awareness: launch freely until then.
 if market awareness not researched or helium-3 demand >= MIN_DEMAND
   launch pads he3

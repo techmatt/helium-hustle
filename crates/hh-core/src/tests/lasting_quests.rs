@@ -1,5 +1,5 @@
 //! 501: what a pad holds, and the side quests whose rewards last through retirements and
-//! falls (1.a Big Launch, 2.e Known on Earth, 2.f Early Warning, 2.g Charged Start), with the
+//! falls (2.e Known on Earth, 2.f Early Warning, 2.g Charged Start, 2.h Big Launch), with the
 //! debug grant a checkpoint uses.
 
 use super::support::{cheat, own, retire};
@@ -28,35 +28,155 @@ fn through_resets(r: &Rules, g: &mut GameState, holds: impl Fn(&GameState, &str)
     holds(g, "a day later");
 }
 
+/// 513 (Matt): a pad holds 100 from the start, 125 with the talent, and returns in 20 days; a
+/// save that finished the old Big Launch (+20 then) holds 100 too.
 #[test]
-fn a_pad_holds_80_then_100_then_125_and_returns_in_20_days() {
+fn a_pad_holds_100_then_125_and_returns_in_20_days() {
     let r = rules();
+    assert_eq!(shipments::pad_capacity(&r, &r.new_game(1)), f("100"), "a new game's first pad");
     let mut g = later(&r, 1);
     own(&mut g, "launch_pad", 1);
     let card = |g: &GameState| r.view(g).pads.remove(0);
-    let v = card(&g);
-    assert_eq!((v.capacity, v.capacity_math.base, v.capacity_math.factors.len()), (f("80"), f("80"), 0));
-    // A full pad of Helium-3 at demand 1 pays Big Launch's goal exactly.
-    let goal = &crate::content::content().event("qbig_launch").unwrap().condition;
-    let crate::content::Condition::LaunchCredits { amount } = goal else { panic!("{goal:?}") };
-    assert_eq!(*amount, r.p.shipments.base_values["he3"] * v.capacity);
     g.career.completed_quests.insert("qbig_launch".into());
-    assert_eq!(card(&g).capacity, f("100"));
-    // The talent multiplies what the quest adds to.
+    let v = card(&g);
+    assert_eq!((v.capacity, v.capacity_math.base, v.capacity_math.factors.len()), (f("100"), f("100"), 0));
     g.career.cortex.ranks.insert("logistics-pads".into(), 1);
     let v = card(&g);
     assert_eq!((v.capacity, shipments::pad_capacity(&r, &g)), (f("125"), f("125")));
     let m = &v.capacity_math;
-    assert_eq!((m.base, m.value, m.factors.len()), (f("80"), f("125"), 2));
-    assert!(m.factors[0].add && m.factors[0].value == f("20"), "{:?}", m.factors[0]);
-    assert_eq!(m.factors[1].value, f("1.25"));
-    set(&mut g, "propellant", "25");
-    set(&mut g, "energy", "100");
-    g.run.pads[0].good = Some("he3".into());
-    g.run.pads[0].cargo = f("125");
+    assert_eq!((m.base, m.value, m.factors.len()), (f("100"), f("125"), 1));
+    assert_eq!(m.factors[0].value, f("1.25"));
+    full(&r, &mut g, "he3");
     r.apply(&mut g, &crate::Action::Launch { pad: 0 }).unwrap();
     assert_eq!(card(&g).cooldown, 20);
-    through_resets(&r, &mut g, |g, when| assert!(shipments::pad_capacity(&r, g) >= f("100"), "{when}"));
+}
+
+/// Pad 0 full of `good`, with the propellant and energy a launch takes.
+fn full(r: &Rules, g: &mut GameState, good: &str) {
+    set(g, "propellant", "25");
+    set(g, "energy", "100");
+    g.run.pads[0].good = Some(good.into());
+    g.run.pads[0].cargo = shipments::pad_capacity(r, g);
+    g.run.pads[0].cooldown = 0;
+}
+
+/// `good`'s market at `demand`, as its level alone makes it.
+fn market(g: &mut GameState, good: &str, demand: &str) {
+    g.run.markets.get_mut(good).unwrap().demand = f(demand);
+}
+
+const BIG: &str = "qbig_launch";
+
+/// 513 (Matt): Big Launch opens at Act 2's start and asks for a full launch at 90% demand or
+/// more, any good, by a pad or the Mass Driver; a part-full one or a lower demand doesn't count.
+#[test]
+fn big_launch_asks_for_a_full_launch_at_90_percent_demand() {
+    let r = rules();
+    let mut g = r.new_game(1);
+    for q in ["qpower_boot_sequence", "qsmelting", "qfirst_shipment", "qfull_load", "qtrade"] {
+        g.career.completed_quests.insert(q.into());
+    }
+    assert!(r.view(&g).side_quests.is_empty(), "Act 1 has no side quest");
+    let mut g = revealed(&r, 3);
+    complete_chain_before(&mut g, "qexperiments_service");
+    g.career.flags.insert("act2".into());
+    r.advance(&mut g, 1);
+    assert!(started(&r, &g, BIG) && !done(&g, BIG));
+    own(&mut g, "launch_pad", 1);
+    let c = &crate::content::content().event(BIG).unwrap().condition;
+    let shown = |g: &GameState| crate::modules::events::progress(&r, g, c).unwrap();
+    let launch = |g: &mut GameState| r.apply(g, &crate::Action::Launch { pad: 0 }).unwrap();
+    full(&r, &mut g, "titanium");
+    market(&mut g, "titanium", "0.899");
+    launch(&mut g);
+    assert_eq!(shown(&g), (f("89"), f("90")));
+    full(&r, &mut g, "titanium");
+    g.run.pads[0].cargo = f("99");
+    market(&mut g, "titanium", "1");
+    launch(&mut g);
+    assert_eq!(shown(&g), (f("89"), f("90")), "not full");
+    let mut driver = g.clone();
+    full(&r, &mut g, "titanium");
+    market(&mut g, "titanium", "0.9");
+    launch(&mut g);
+    r.advance(&mut g, 1);
+    assert!(done(&g, BIG) && !g.run.top_price, "by a pad; its reward waits for the next run");
+    // By the Mass Driver, at the day's own demand: a level that settles at 100%, the swing up.
+    own(&mut driver, "mass_driver", 1);
+    own(&mut driver, "battery", 10);
+    driver.run.driver.good = Some("titanium".into());
+    driver.run.driver.cargo = f("200");
+    set(&mut driver, "energy", "300");
+    market(&mut driver, "titanium", "0.95");
+    shipments::driver_day(&r, &mut driver);
+    assert_eq!(driver.run.driver.cargo, Fx::ZERO, "launched");
+    assert!(crate::modules::events::holds(&r, &driver, BIG, c));
+}
+
+/// 513 (Matt): from the run after Big Launch, each run's first full launch sells at 100% demand
+/// whatever the level or the speculators, the Fusion Accord still on top; a part-full launch
+/// neither gets it nor uses it up, the Mass Driver's does; the level then drops as after any.
+#[test]
+fn the_first_full_launch_of_a_run_sells_at_100_percent_demand() {
+    let r = rules();
+    let mut g = later(&r, 3);
+    g.career.completed_quests.insert(BIG.into());
+    g.career.seen_events.insert(BIG.into());
+    assert!(!g.run.top_price);
+    crate::modules::career::retire(&r, &mut g, false);
+    assert!(g.run.top_price, "each run");
+    own(&mut g, "launch_pad", 1);
+    let base = r.p.shipments.base_values["titanium"];
+    let credits = |g: &mut GameState| {
+        let was = g.amount("credits");
+        r.apply(g, &crate::Action::Launch { pad: 0 }).unwrap();
+        g.amount("credits") - was
+    };
+    let bonus = |g: &GameState| r.view(g).markets.iter().find(|m| m.good == "titanium").unwrap().pay.bonus;
+    let b = bonus(&g);
+    // Part-full: the market's price, and the first full launch is still to come.
+    full(&r, &mut g, "titanium");
+    g.run.pads[0].cargo = f("50");
+    market(&mut g, "titanium", "0.5");
+    assert_eq!(credits(&mut g), base * f("0.5") * f("50") * b);
+    assert!(g.run.top_price);
+    // Full: 100%, shown first with why, and the level drops as after any launch.
+    full(&r, &mut g, "titanium");
+    let m = g.run.markets.get_mut("titanium").unwrap();
+    (m.level, m.demand, m.speculators) = (f("0.4"), f("0.2"), f("50"));
+    let mut driver = g.clone();
+    let card = r.view(&g).pads.remove(0);
+    let math = card.top_price.clone().unwrap();
+    assert_eq!((card.pays, card.pays_full, math.value), (base * f("100") * b, base * f("100") * b, card.pays));
+    assert!(math.base == base * f("100") && math.factors[0].label.contains("Big Launch"), "{math:?}");
+    assert_eq!(credits(&mut g), card.pays);
+    assert_eq!(g.run.markets["titanium"].level, f("0.4") * r.p.demand.launch_level_mult);
+    assert_eq!(g.run.stats.speculator_take, Fx::ZERO, "speculators take nothing off it");
+    assert!(!g.run.top_price && r.view(&g).pads[0].top_price.is_none());
+    // The second: the market's.
+    full(&r, &mut g, "titanium");
+    market(&mut g, "titanium", "0.5");
+    assert_eq!(credits(&mut g), base * f("0.5") * f("100") * b);
+    // The Mass Driver's launch is one too: it takes the price, and the pad's sells at the market's.
+    own(&mut driver, "mass_driver", 1);
+    own(&mut driver, "battery", 10);
+    driver.run.driver.good = Some("titanium".into());
+    driver.run.driver.cargo = f("200");
+    set(&mut driver, "energy", "300");
+    assert_eq!(r.view(&driver).mass_driver.unwrap().top_price.unwrap().value, base * f("200") * b);
+    let mut stopped = driver.clone();
+    r.apply(&mut stopped, &crate::Action::SetMassDriverGood { good: None }).unwrap();
+    assert!(r.view(&stopped).mass_driver.unwrap().top_price.is_none(), "No cargo");
+    let was = driver.amount("credits");
+    shipments::driver_day(&r, &mut driver);
+    assert_eq!(driver.amount("credits") - was, base * f("200") * b);
+    assert!(!driver.run.top_price);
+    // The Fusion Accord's multiplier stays on top.
+    let mut accord = later(&r, 3);
+    accord.run.top_price = true;
+    let plain = shipments::full_pay(&r, &accord, "he3", f("100"));
+    accord.career.projects.completions.insert("fusion_accord".into(), 1);
+    assert_eq!(shipments::full_pay(&r, &accord, "he3", f("100")), plain * f("1.5"));
 }
 
 /// 2.e: from timeline 2, rank 5 on all three axes on one day. The career's bests (2.b's
@@ -181,7 +301,7 @@ fn a_granted_side_quest_gives_its_lasting_reward_alone() {
         assert!(done(&g, q));
     }
     assert_eq!(g.amount("science") - science, f("50"), "once");
-    assert_eq!(shipments::pad_capacity(&r, &g), f("100"));
+    assert!(g.run.top_price, "as at a run's start");
     assert_eq!(points(&g), before + 1);
     r.advance(&mut g, 1);
     assert_eq!(g.saga.timeline.as_ref().unwrap().swarm.ships.len(), ships, "no ship");

@@ -629,6 +629,8 @@ pub struct Played {
     pub wall_s: f64,
     /// `--stop-losing` cut it short (or it never began).
     pub stopped: bool,
+    /// (513) Where it stopped, when it ran out of ticks before its own end.
+    pub short: Option<crate::timelines::Stopped>,
     /// (328) The achievement entries earned after the hand-over, in order: `id t<timeline>
     /// r<run> d<day>` (an entry earned before it, in an Act 2 run the generalist played,
     /// is left out).
@@ -721,6 +723,7 @@ pub fn career(config: &hh_core::Config, seed: u64, set: &Set, o: &Opts) -> Resul
             ticks: 0,
             wall_s: 0.0,
             stopped: true,
+            short: None,
             achievements: Vec::new(),
             bests: Vec::new(),
         });
@@ -770,6 +773,8 @@ pub fn career(config: &hh_core::Config, seed: u64, set: &Set, o: &Opts) -> Resul
     }
     // Ended by the bar, not by its own end.
     let stopped = w.stop.as_ref().is_some_and(|(x, _)| x.stopped()) && !w.chron.done(&s);
+    let ended_at = (!stopped && !w.chron.done(&s))
+        .then(|| crate::timelines::Stopped::at(&s, w.chron.falls().len(), w.chron.want()));
     #[cfg(not(target_arch = "wasm32"))]
     let wall_s = clock.elapsed().as_secs_f64();
     #[cfg(target_arch = "wasm32")]
@@ -786,6 +791,7 @@ pub fn career(config: &hh_core::Config, seed: u64, set: &Set, o: &Opts) -> Resul
         ticks: s.state.tick,
         wall_s,
         stopped,
+        short: ended_at,
         bests: w
             .best
             .iter()

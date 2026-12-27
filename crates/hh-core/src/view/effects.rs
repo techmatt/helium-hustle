@@ -154,7 +154,6 @@ fn modifier_sentence(key: &str, f: Fx) -> Option<String> {
     let p = pct(f);
     let cmd = command_name;
     Some(match key {
-        "buy_power_cost_mult" => format!("{} costs {p} {more}.", cmd("buy_power")),
         "cloud_compute_credit_mult" => format!("{} pays {p} {more} credits.", cmd("cloud_compute")),
         "run_simulations_credit_mult" => format!("{} pays {p} {more} credits.", cmd("run_simulations")),
         "fund_cost_mult" => format!("Fund commands cost {p} {more}."),
@@ -337,11 +336,11 @@ const KEYS: &[KeyLine] = &[
     k("data_center_cost_mult", Building("data_center"), None, "Price", false),
     k("building_cost_growth_mult", Plain("Every building"), None, "Price growth", false),
     k("land_cost_growth_mult", Plain("Land"), Some("land"), "Price growth", false),
-    f("buy_power_cost_mult", "Cost", false),
     f("run_simulations_credit_mult", "Credits", true),
     f("dream_he3_mult", "Helium-3 cost", false),
     k("launch_fuel_mult", Plain("Pad launches"), Some("propellant"), "Propellant a launch", false),
-    k("driver_energy_mult", Building("mass_driver"), Some("energy"), "Energy a launch", false),
+    k("launch_energy_mult", Plain("Pad launches"), Some("energy"), "Energy a launch", false),
+    k("pad_return_mult", Plain("Launch pads"), None, "Days to return after a launch", false),
     k("ice_extractor_output_mult", Output, None, "", true),
     k("land_gain_mult", Plain("Land"), Some("land"), "Land gained", true),
     k("gap_days_mult", Plain("Retirement"), None, "Length", false),
@@ -353,7 +352,13 @@ const KEYS: &[KeyLine] = &[
 /// helps, and how it reads (an amount unless marked: a share or a yes/no).
 const TALENT_KEYS: &[KeyLine] = &[
     k("boredom_cap_add", Plain("Boredom"), Some("boredom"), "Cap", true),
-    k("pad_launch_boredom_cut", Building("launch_pad"), Some("boredom"), "Boredom removed by each full launch", true),
+    k(
+        "pad_launch_boredom_cut",
+        Building("launch_pad"),
+        Some("boredom"),
+        "Boredom removed by each full pad launch",
+        true,
+    ),
     f("dream_insight_add", "Insight", true),
     f("introspect_science_add", "Science", true),
     f("run_simulations_insight_add", "Insight", true),
@@ -744,6 +749,11 @@ pub fn tech(effects: &[TechEffect], id: Option<&str>) -> Vec<EffectGroup> {
                     true,
                 )],
             )),
+            TechEffect::TalentPoints { amount } => {
+                let s = if *amount == 1 { "" } else { "s" };
+                let n = Fx::from_int(i64::from(*amount));
+                out.push(group("Cortex", vec![EffectItem::new(None, Form::Add, n, format!("Talent point{s}"), true)]));
+            }
         }
     }
     if let Some(id) = id {
@@ -819,7 +829,7 @@ pub fn research_now(item: &Research, act_2: bool) -> Vec<EffectGroup> {
             )),
             ResearchEffect::LoadPerExecution { value } => out.push(group(
                 upgrade(command_name("load_pads")),
-                vec![EffectItem::new(None, Form::Num, *value, "Cargo a pad each Load", true)],
+                vec![EffectItem::new(None, Form::Num, *value, "Cargo each Load", true)],
             )),
             ResearchEffect::RevealDemand => out.push(group("Markets", vec![EffectItem::name("Exact demand shown")])),
             ResearchEffect::RevealForecast => {
@@ -860,8 +870,8 @@ pub fn research_now(item: &Research, act_2: bool) -> Vec<EffectGroup> {
                     )],
                 ))
             }
-            // Not every one: the row's `except` list, once-only buildings and those at the
-            // growth floor are left out (`economy::growth_cut_applies`).
+            // Not every one: the row's `except` list and buildings at the growth
+            // floor are left out (`economy::growth_cut_applies`).
             ResearchEffect::BuildingGrowthCut { amount, .. } => out.push(group(
                 "Most buildings",
                 vec![EffectItem::new(None, Form::Add, -*amount, "Price growth per copy", true)],
@@ -980,9 +990,9 @@ pub(super) fn as_paid<'a>(r: &Rules, g: &GameState, p: &'a Project) -> Cow<'a, P
 /// [`project`] as its card shows it now (489): [`as_paid`], with the math on the item.
 pub(super) fn project_now(r: &Rules, g: &GameState, p: &Project) -> Vec<EffectGroup> {
     let factors = super::stock::credit_factors(r, g);
-    let (Some(base), false) = (sale(p), factors.is_empty()) else { return project(p) };
+    let (Some(base), false) = (sale(p), factors.is_empty()) else { return project(r, p) };
     let paid = base * crate::modules::income::credit_factor(r, g);
-    let mut groups = project(&as_paid(r, g, p));
+    let mut groups = project(r, &as_paid(r, g, p));
     for i in groups.iter_mut().flat_map(|x| &mut x.items).filter(|i| i.label == SOLD_LABEL) {
         i.math = Some(LineMath { base, factors: factors.clone(), value: paid });
     }
@@ -992,8 +1002,8 @@ pub(super) fn project_now(r: &Rules, g: &GameState, p: &Project) -> Vec<EffectGr
 /// What a `sell_excess` reward's item reads after its number.
 const SOLD_LABEL: &str = "Credits each";
 
-/// A project's rewards and what its completion opens.
-pub fn project(p: &Project) -> Vec<EffectGroup> {
+/// A project's rewards. `r`: the shipped figures a sentence reads (a market's resting demand).
+pub fn project(r: &Rules, p: &Project) -> Vec<EffectGroup> {
     let c = content();
     let mut out: Vec<EffectGroup> = Vec::new();
     for reward in &p.rewards {
@@ -1044,6 +1054,16 @@ pub fn project(p: &Project) -> Vec<EffectGroup> {
                     })
                     .collect(),
             )),
+            ProjectReward::ReplaceCommand { command, costs, produces } => {
+                let of = |m: &'static str, x: &crate::content::Amounts, form: Form, good: bool| -> Vec<EffectItem> {
+                    x.iter()
+                        .map(|(res, v)| EffectItem::new(res_icon(res), form, *v, format!("{}{m}", res_name(res)), good))
+                        .collect()
+                };
+                let mut items = of(" cost", costs, Form::Num, false);
+                items.extend(of("", produces, Form::Add, true));
+                out.push(group(format!("Replaces {}", command_name(command)), items));
+            }
             ProjectReward::SellExcess { resource, credits } => out.push(group(
                 format!("{} past its cap sells", res_name(resource)),
                 vec![EffectItem::new(Some("credits"), Form::Add, *credits, SOLD_LABEL, true)],
@@ -1059,7 +1079,11 @@ pub fn project(p: &Project) -> Vec<EffectGroup> {
                 )],
             )),
             ProjectReward::DemandNudge { amount } => {
-                out.push(group("Every market", vec![EffectItem::new(None, Form::Add, *amount, "Demand a day", true)]))
+                let (was, now) = crate::modules::demand::nudged_rest(r, *amount);
+                out.push(group(
+                    "Every market",
+                    vec![EffectItem::new(None, Form::Pct, now - was, "Resting demand", true)],
+                ))
             }
             ProjectReward::StartingResources { resources } => out.push(group(
                 "Every run starts with",
@@ -1110,20 +1134,16 @@ pub fn project(p: &Project) -> Vec<EffectGroup> {
         }
         // 334: each group the reward made, as its sentence.
         for (k, g) in out[start..].iter_mut().enumerate() {
-            g.sentence = reward_sentence(reward, k, g);
+            g.sentence = reward_sentence(r, reward, k, g);
         }
     }
-    out.extend(opened_by(&Requirement::Project { project: p.id.clone() }).into_iter().map(|g| {
-        let s = opens_sentence(&g);
-        EffectGroup { sentence: s, ..g }
-    }));
     merged(out)
 }
 
 /// (334) The sentence for the `k`th group `g` reward `reward` made on a project's card;
 /// `None` for what it makes a day (its line says it) and for one the renderer can't say yet
 /// (the check holds every other project's to one).
-fn reward_sentence(reward: &ProjectReward, k: usize, g: &EffectGroup) -> Option<String> {
+fn reward_sentence(r: &Rules, reward: &ProjectReward, k: usize, g: &EffectGroup) -> Option<String> {
     let c = content();
     Some(match reward {
         ProjectReward::StartingBuildings { buildings } => {
@@ -1168,6 +1188,14 @@ fn reward_sentence(reward: &ProjectReward, k: usize, g: &EffectGroup) -> Option<
                 .collect();
             format!("{} costs {}.", command_name(command), listed(&parts))
         }
+        ProjectReward::ReplaceCommand { command, costs, produces } => {
+            let of = |x: &crate::content::Amounts| -> String {
+                let parts: Vec<String> =
+                    x.iter().map(|(res, v)| format!("{} {}", words(*v), res_name(res).to_lowercase())).collect();
+                listed(&parts)
+            };
+            format!("Replaces {}: {} for {}.", command_name(command), of(costs), of(produces))
+        }
         ProjectReward::SellExcess { resource, credits } => {
             format!("{} past its cap sells for {} credits each.", res_name(resource), words(*credits))
         }
@@ -1175,9 +1203,11 @@ fn reward_sentence(reward: &ProjectReward, k: usize, g: &EffectGroup) -> Option<
             let higher = *value > Fx::ONE;
             format!("{} launches pay {} {}.", res_name(good), pct(*value), if higher { "more" } else { "less" })
         }
-        // 344 (Matt): in the demand panel's percentage points.
+        // 513 (Matt): as the level every market comes back to.
         ProjectReward::DemandNudge { amount } => {
-            format!("Every market's demand level rises {} points a day.", words(amount.mul_int(100)))
+            let (was, now) = crate::modules::demand::nudged_rest(r, *amount);
+            let pc = |x: Fx| words(x.mul_int(100));
+            format!("Every market's resting demand rises from {}% to {}%.", pc(was), pc(now))
         }
         ProjectReward::StartingResources { resources } => {
             let things: Vec<String> =
@@ -1293,14 +1323,16 @@ pub fn building(r: &Rules, g: &GameState, b: &Building) -> Vec<EffectGroup> {
         let s = &r.p.shipments;
         out.push(group(
             format!("Loads (per {})", short_name(b)),
-            vec![EffectItem::new(None, Form::Add, s.driver_cargo_per_segment, "Cargo a day", true)],
+            vec![EffectItem {
+                math: Some(super::trade::load_math(r, g)),
+                ..EffectItem::new(None, Form::Add, crate::modules::shipments::load_amount(r, g), "Cargo a day", true)
+            }],
         ));
-        let energy = crate::modules::shipments::driver_energy(r, g);
         out.push(group(
             "Each launch",
             vec![
                 EffectItem::new(None, Form::Num, s.driver_capacity, "Cargo", true),
-                EffectItem::new(Some("energy"), Form::Add, -energy, res_name("energy"), false),
+                EffectItem::new(Some("energy"), Form::Add, -s.driver_energy, res_name("energy"), false),
             ],
         ));
     }

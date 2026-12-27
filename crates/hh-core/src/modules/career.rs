@@ -410,7 +410,7 @@ pub fn retire_as(r: &Rules, g: &mut GameState, ending: Ending) {
 /// [`retire_as`], the new run's start written into `ledger` when there is one.
 fn retire_noted(r: &Rules, g: &mut GameState, ending: Ending, ledger: Option<&mut Ledger>) {
     // The run's Earth Tech reaches Earth before the gap is measured (271: a row reached by
-    // the send, Fringe R11's `gap_days_mult`, then shortens the career's gap and the
+    // the send, Fringe R5's `gap_days_mult`, then shortens the career's gap and the
     // calendar's alike; its upgrades date from the retirement).
     if !g.saga.victory && g.saga.timeline.is_some() {
         super::earth_tech::send(r, g);
@@ -549,7 +549,7 @@ fn gap(r: &Rules, g: &mut GameState) {
 }
 
 /// A retirement's days: `gap_days`, less the talents' `retirement_years_cut` in whole years
-/// (`days_per_year` each), never below 0, then × `gap_days_mult` (271: Fringe row 11),
+/// (`days_per_year` each), never below 0, then × `gap_days_mult` (271: Fringe row 5),
 /// rounded down to whole days.
 pub fn gap_len(r: &Rules, g: &GameState) -> u64 {
     let years = super::cortex::bonus(g, "retirement_years_cut").floor_int().max(0) as u64;

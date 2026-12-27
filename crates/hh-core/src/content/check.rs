@@ -16,7 +16,7 @@ impl Content {
             | Condition::IdeologyRankAny { .. }
             | Condition::FlagSet { .. }
             | Condition::Retirements { .. }
-            | Condition::LaunchCredits { .. }
+            | Condition::LaunchDemand { .. }
             | Condition::TradeCredits { .. }
             | Condition::ResearchCount { .. }
             | Condition::IdeologyRankEach { .. }
@@ -337,7 +337,7 @@ impl Content {
                         u,
                         Unlock::Modifier { .. }
                             | Unlock::TalentPoints { .. }
-                            | Unlock::PadCapacity { .. }
+                            | Unlock::FirstFullLaunch
                             | Unlock::KeepResearch { .. }
                             | Unlock::StartWith { .. }
                     )
@@ -345,7 +345,7 @@ impl Content {
             need(
                 modifier_ok,
                 format!(
-                    "{w}: modifier, talent_points, pad_capacity, keep_research and start_with unlocks are a quest's (read while completed)"
+                    "{w}: modifier, talent_points, first_full_launch, keep_research and start_with unlocks are a quest's (read while completed)"
                 ),
             );
             need(
@@ -464,6 +464,12 @@ impl Content {
                             && !costs.is_empty()
                             && costs.iter().all(|(r, v)| res(r) && *v > Fx::ZERO),
                         format!("{w}: command_costs needs a known command, known resources and positive amounts"),
+                    ),
+                    ProjectReward::ReplaceCommand { command, costs, produces } => need(
+                        self.command(command)
+                            .is_some_and(|c| costs.keys().eq(c.costs.keys()) && produces.keys().eq(c.produces.keys()))
+                            && costs.values().chain(produces.values()).all(|v| *v > Fx::ZERO),
+                        format!("{w}: replace_command needs a known command, its own resources and positive amounts"),
                     ),
                     ProjectReward::SellExcess { resource, credits } => need(
                         res(resource) && *credits > Fx::ZERO,
@@ -767,6 +773,9 @@ impl Content {
                         self.cortex.sectors.iter().any(|s| &s.id == sector),
                         format!("{w}: axiom sector {sector:?} is no Cortex sector"),
                     ),
+                    TechEffect::TalentPoints { amount } => {
+                        need(*amount > 0, format!("{w}: talent_points needs a positive amount"))
+                    }
                 }
             }
         }

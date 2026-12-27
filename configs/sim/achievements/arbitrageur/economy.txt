@@ -28,7 +28,7 @@ build research_lab up to 2
 if run day > 250
   # In order: a later one waits for the science of those before it.
   # Market Awareness (100 science) shows demand, which the shipper reads; then freight's
-  # (excavators x1.5, panels +1, Load 7, half propellant).
+  # (excavators x1.5, panels +1, Load 5, half propellant).
   research market_awareness
   research regolith_processing
   research panel_efficiency
@@ -68,7 +68,7 @@ if energy per day > 2 or energy > 60%
   # Market Awareness opens it).
   build arbitrage_engine up to ENGINES
   # A price must fit under its resource's cap: the 10th panel's titanium (231) passes 5
-  # Depots' (220), and five hold a Lava-Tube Vault's 200 titanium (Aerospace row 1; a locked line is free
-  # until then), which stores as ten Depots.
+  # Depots' (220), and five hold a Lava-Tube Vault's 150 titanium (Aerospace row 1; a locked line is free
+  # until then), which stores as five Depots.
   build storage_depot up to 8
   build lava_tube_vault up to 1

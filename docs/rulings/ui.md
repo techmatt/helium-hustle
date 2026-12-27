@@ -11,8 +11,7 @@ right panel and popups [story-popups.md](story-popups.md); art direction and ref
   hidden until it appears. The speculator column (Launch Pads' Markets) and the Speculators
   card's market table wait for the first speculator wave of the run (093 default:
   per run), the Adversaries panel for the first wave of the career, Speculator Analysis for
-  the run's (the Arbitrage Engine waits for Market Awareness: Matt, 2026-11-26), and side quest 1.a, which names them, starts at the career's first (once 1.5 is
-  reached). ATLAS's card and tracker row wait until he is met in the career (307: his
+  the run's (the Arbitrage Engine waits for Market Awareness: Matt, 2026-11-26). ATLAS's card and tracker row wait until he is met in the career (307: his
   first notice). Projects never shows a locked card, but for one case (Matt, Dec 21; 437): a
   faction project opened this timeline and under its funding rank shows locked, with its
   ranks sentence ([boredom.md](boredom.md)) and progress, no rate buttons. No player-facing text names timelines before

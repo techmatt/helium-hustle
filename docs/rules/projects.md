@@ -17,7 +17,7 @@ excess production funding projects: [projects-ships.md](projects-ships.md).
   timeline 1's book: a `timeline` project completed in Act 1 (the Telescope) still counts as
   completed after the reveal, until timeline 1 ends.
 - `forever`: kept through every timeline end, progress and completions both (271: Fringe
-  R9's "100 starting science", no longer offered once completed).
+  R9's "Lasting science", no longer offered once completed).
 
 Funding rates always live in the run: every project's rates are zero at the start of each
 run, so a `timeline` project must be funded again after a retirement (its progress stays).
@@ -83,11 +83,7 @@ completes (466; `Run.project_until`), however it was paid.
 **Rewards** (`rewards` on the row, a list): each kind, how long it holds and how a repeatable
 row's stack: [projects-rewards.md](projects-rewards.md).
 
-A building gated on a project (`requires: {"type": "project"}`, [buildings.md](buildings.md))
-follows the project's scope: it is buildable while the project counts as completed, so a
-timeline's end takes it away with the completion. The Microwave Receiver is gated so, on
-Earth Grid Expansion (Industry row 6's project; 283: Act 1 has no Buy Power). (Fuel Cell Array is gated on the `electrochemistry` flag,
-an Industry Earth Tech row's since 248, a pick of it since 289.) Every Act 2 project is timeline-scoped (Matt, Dec 4).
+Every Act 2 project is timeline-scoped (Matt, Dec 4), but Fringe R9's Lasting science (`forever`).
 
 **What the player sees.** Each project's view carries its unlock and its rewards as text,
 written by the engine from the row (a gated building shows as "Opens ..."); the Projects
@@ -143,7 +139,6 @@ Blueprint Archive and Foundation Grant; the rank-5 projects open from Act 2.
 
 ## Port notes
 
-- Conflict: Microwave Receiver gate: see [economy.md](economy.md#port-notes).
 - Changed: the first retirement enables Foundation Grant, and Friends in High Places' start
   the Projects panel (the Godot data had Market Awareness, a quest no longer in the line).
 - Changed (246): Grid Recalibration is a research item ([research.md](research.md)); Market Cornering Analysis and Speculator Dossier are global,

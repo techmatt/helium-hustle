@@ -194,11 +194,13 @@ pub fn points_for(r: &Rules, insight: Fx) -> Points {
 }
 
 /// The points the Insight held earns, plus the achievements grid's (282: a paid row's
-/// `talent_points`, in every timeline) and `unlock_points` once the Cortex is open (290:
-/// Artificial Cognition's first completion, kept for good).
+/// `talent_points`, in every timeline), `unlock_points` once the Cortex is open (290:
+/// Artificial Cognition's first completion, kept for good) and (513) the Earth Tech rows' held
+/// now, which go with the timeline.
 pub fn points(r: &Rules, g: &GameState) -> Points {
     let mut p = points_for(r, g.amount(INSIGHT));
     p.earned += super::achievements::talent_points(r, g) + bonus_points(r, g);
+    p.earned += super::earth_tech::talent_points(g).iter().map(|(_, n)| n).sum::<u32>();
     p
 }
 

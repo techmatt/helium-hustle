@@ -134,8 +134,9 @@ fn no_bonus_reaches_a_buy_command() {
     for cmd in buys.into_iter().filter(|x| x.id != "buy_power") {
         assert_eq!(programs::flows(&r, &g, cmd).1, cmd.produces, "{}", cmd.id);
     }
-    // Buy Power: its career scaling and its own talent, no Energy production bonus.
-    let own = content().command("buy_power").unwrap().produces["energy"];
+    // Buy Power, the Microwave Receiver's 80 with every project done: its career scaling and its
+    // own talent, no Energy production bonus.
+    let own = f("80");
     let m = |k: &str| crate::modifiers::modifier(&r, &g, k);
     assert_eq!(makes(&r, &g, "buy_power", "energy"), own * m("buy_power_mult") * m("buy_power_energy_mult"));
     assert!(m("energy_output_mult") > Fx::ONE);

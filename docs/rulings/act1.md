@@ -24,8 +24,8 @@ beats, quest line, side quests and unlocks, and its pads.
   0. **Moved to Act 2** (from its first run, and later timelines as before): side quests
   Full Cluster and Friends Everywhere (Act 2 side quests 2.a and 2.b; 2.b
   from timeline 2 since 489), projects Blueprint Archive and Foundation Grant, and the three rank-5
-  ideology projects, held together so no axis looks better in Act 1. Act 1 keeps Big
-  Launch (1.a), Lunar Cartography, Conditional Logic (a research since 452) and the Telescope; nothing replaces
+  ideology projects, held together so no axis looks better in Act 1; Big Launch too since 513
+  (2.h). Act 1 keeps Lunar Cartography, Conditional Logic (a research since 452) and the Telescope; nothing replaces
   what moved. The Telescope's cost is Matt's; he adjusts it from play ([projects.md](projects.md)).
 - **Act 1 follows the design doc's beats (2026-11-21).** Quests carry beat ids;
   [arc.md](../arc.md) is the beat → quest → status map, current state only. Performance
@@ -55,9 +55,8 @@ beats, quest line, side quests and unlocks, and its pads.
   revealed). Contest Claims was removed, not an approved feature (Matt, 266); ATLAS's counter
   is appeasement ([adversaries.md](adversaries.md)). Speculators are Act 1's adversary.
 - **Side quests give permanent rewards (2026-11-25, placeholders).** They outlive every reset,
-  as completions do (goals and rewards' numbers: `content/events.json`). 1.a Big Launch: one
-  big launch's pay, at most what a new pad's Helium-3 pays; launch pads hold more cargo, a flat
-  amount the Cortex's percentage applies after (Matt, Dec 26; 501). 2.a Full Cluster (Act 2 since 288): research 12
+  as completions do (goals and rewards' numbers: `content/events.json`). Act 1 has none since
+  Big Launch moved to Act 2 (Matt, Dec 26; 513: [act2.md](act2.md)). 2.a Full Cluster (Act 2 since 288): research 12
   items in one run (Matt, 2026-11-26); every run starts with some science. 2.b Friends
   Everywhere (Matt, Dec 24; 489): it starts in timeline 2 and asks for rank 5 on each axis in a
   single timeline, any runs of it; a save that completed it keeps it; ideology
@@ -67,7 +66,7 @@ beats, quest line, side quests and unlocks, and its pads.
   are bought at every run's start (lost at a
   timeline's end, back when re-funded), and every blueprint research ever bought in the
   career is cheaper (its `research_discount`). *Defaults (095, 288):* 2.a counts every item
-  bought this run, the Archive's Blueprints too; 1.a hangs beside 1.5, 2.a beside
+  bought this run, the Archive's Blueprints too; it hangs beside
   2.1 once Act 2 has begun (flag `act2`).
 - **Staggered unlocks (2026-11-26).** Research groups reveal by this run's triggers, so every
   run unfolds like run 1 (Matt, 117; research.md). Each run's first Research Lab opens

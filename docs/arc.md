@@ -26,8 +26,7 @@ Skill: from clicking commands to programs that run a whole run. **Act 1 is one r
 288; [rulings/act1.md](rulings/act1.md)): boredom has no cap, no retirement is possible, and
 1.7's completion retires the run at once ([rules/career.md](rules/career.md), *Act 1's
 end*). The chain is 1.1 to 1.7 in order, each opening one mechanic at a time, and marks
-only significant things; 1.a is a side quest that completes beside it, never holds it up,
-and gives a permanent reward. A new game can build only Solar Panels and Data Centers. Each chain
+only significant things; Act 1 has no side quest (513). A new game can build only Solar Panels and Data Centers. Each chain
 quest's transition is a story modal in the UI (its `story` and `payoff` panels in
 `content/events.json`, Matt's text; no doc copies them; [rules/events-display.md](rules/events-display.md)). The Opens columns are the design's, by hand; `hh-sim gates` lists what each
 quest opens as built (its unlocks, the `requires`, research and projects gated on it). The
@@ -42,7 +41,6 @@ conditions' and rewards' numbers are content's (`content/events.json`).
 | 1.5 Supply Line | `qtrade` | 1.4 | credits from launches this run (from before the quest's start too) | nothing. Speculators come on their own (in waves sized by credits earned, [speculators.md](rules/speculators.md)) | draft |
 | 1.6 Friends in High Places | `qa_voice` | 1.5 | rank 5 on any ideology axis this run | on start, Geopolitical Intelligence (Fund, the Ideologies panel) and Programming (research, bought once for the career: the Programs view, the full editor; programs, Add to Program and loadouts are open from day 1) | draft |
 | 1.7 Deep Space Telescope | `qdeep_space_telescope` | 1.6 | the Deep Space Telescope global project (Act 1's capstone, four costs: Matt's numbers) | the run retires at once (`act1_end`); Act 2 on a fresh base: the `swarm_revealed` flag, the calendar (2120 in timeline 1), the Timeline view, Earth Tech, ATLAS | draft |
-| 1.a Big launch | `qbig_launch` (side) | the `speculators_seen` flag (beside 1.5) | one launch's pay past a threshold | permanent: launch pads hold 20 more cargo (501) | draft |
 
 **Silent unlocks** (one-off events, re-applied from day 0 of every later run once seen; the
 research they reveal waits for each run's own firing):
@@ -52,7 +50,7 @@ research they reveal waits for each run's own firing):
 | the first Research Lab | `research_lab_built` (flag `research_lab`) | each run: the Self-Maintenance and Extraction research (Regolith Processing, Panel Efficiency, Liquid Cooling: opens Run Simulations) |
 | Friends in High Places' start (1.6) | `a_voice_projects` (flag `a_voice`) | the Projects panel and Lunar Cartography |
 | Programming owned | none (its flag) | the Conditional Logic research (opens `if`; 348: never before the Programs view) |
-| the first speculator wave | `speculators_arrive` (flag `speculators_seen`) | the Adversaries panel; each run: the Market Analysis research group (Speculator Analysis makes each Arbitrage Engine remove more speculators, and opens Speculator Dossier) |
+| the first speculator wave | `speculators_arrive` | the Adversaries panel; each run: the Market Analysis research group (Speculator Analysis makes each Arbitrage Engine remove more speculators, and opens Speculator Dossier) |
 | ATLAS met (Act 2, flag `atlas_met`) | `atlas_arrives` | the Adversaries panel; each run: Threat Forecasting |
 
 **Burnout** is no quest: the first time boredom bites (its phase 2, once a career) the story
@@ -92,7 +90,7 @@ aren't built yet):
 
 ## Act 2: the arrival (phase 1 built, draft)
 
-The calendar, the main quest line (2.1-2.6) and side quests (2.a-2.g), what Act 2's first run
+The calendar, the main quest line (2.1-2.6) and side quests (2.a-2.h), what Act 2's first run
 opens and the story's beats as built: [arc-act2.md](arc-act2.md).
 
 ## Acts 3-5: unaligned with the design doc

@@ -31,7 +31,7 @@ impl Generalist {
         // t2 credits -14% on seeds 1-8.)
         if b.id == MASS_DRIVER {
             if let Some(good) = self.driver_good(v) {
-                g += self.driver.per_segment * self.prices.get(&good).copied().unwrap_or(Fx::ZERO);
+                g += self.markets.load * self.prices.get(&good).copied().unwrap_or(Fx::ZERO);
             }
         }
         // A Meditation Garden (277): its relief on each Dream a day, boredom priced.
@@ -163,10 +163,6 @@ impl Generalist {
         // (484: no lab, and most research stays hidden.)
         if let Some(id) = self.first_lab(v).filter(|_| !self.late) {
             return Some((id.to_string(), "the first lab"));
-        }
-        // (484: goods waiting on energy: the building that lets the programs buy it.)
-        if let Some(id) = self.power_line(v).filter(|_| !self.late) {
-            return Some((id.to_string(), "energy to buy"));
         }
         // (498: a project whose credits are all paid waits on goods alone: a maker of the slowest.)
         if let Aim::Project(id) = aim {

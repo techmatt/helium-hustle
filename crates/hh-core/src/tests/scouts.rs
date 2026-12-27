@@ -445,8 +445,7 @@ fn unlocks_mean_fewer_starter_ships_and_more_types() {
         r.advance(&mut g, 1);
         if tracks.contains(&"industry") {
             // Industry's first row is a "Pick one" (289): its rows past it wait for the pick.
-            let pick =
-                Action::EarthTechPick { upgrade: "electrochemistry".into(), part: "electrochemistry_credits".into() };
+            let pick = Action::EarthTechPick { upgrade: "electrochemistry".into(), part: "building_energy_cut".into() };
             r.apply(&mut g, &pick).unwrap();
         }
         let arrival = g.saga.timeline.as_ref().unwrap().arrival;

@@ -83,7 +83,7 @@ joined by `; `, a variable's name kept; a block line, note, list or nested brace
 braces, spaces inside or not, read and are written `load {} into B` (a `;` alone in them is red).
 
 **Verbs** ([programs-verbs.md](programs-verbs.md)), written: `run <building> <N | all>` (the
-count required), `set mass driver <good>`, `focus <track>[, <track>...]` (420: a comma between tracks,
+count required), `set mass driver <good | no cargo>`, `focus <track>[, <track>...]` (420: a comma between tracks,
 `focus industry, society`; `+` reads as a comma, `industry + society`; written back with
 commas in the tracks' own order, a track named twice once; an empty piece is red), `pick
 <option>` (a part's name or id; the row is inferred), `send science <N>%` (the `%` optional), `pay atlas` or `pay

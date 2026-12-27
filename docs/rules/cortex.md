@@ -29,6 +29,7 @@ function of the Insight held: point *n* (0-based) costs `point_base` × `point_g
 [../scaffold-cortex.md](../scaffold-cortex.md)), and the points earned are the most whose costs sum to at most the
 Insight held (at most 1,000, fixed in code: far past the tree's ranks), plus a paid
 achievement row's `talent_points` (row 3's +1, every timeline: [achievements.md](achievements.md)),
+plus one for each Axiom node held (513: `earth_tech::talent_points`, gone with the timeline),
 plus `unlock_points` (1) once the Cortex is open: Artificial Cognition's first completion
 leaves a point to spend at once, kept for good (`cortex::bonus_points`), plus each completed
 quest's `talent_points` unlock (299: Know Thyself's +1, kept for good, counted even while the

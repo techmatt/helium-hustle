@@ -41,5 +41,5 @@ a day (`produce_per_day`).
 Some projects cost **energy** (300, Matt's), so making more power than you use is worth
 something. Funded at the caps, a project takes the longest of its costs over their caps, in days.
 
-What Earth Tech's projects (Earth Grid Expansion, the Laser Uplink, the Broadcast
+What Earth Tech's projects (the Microwave Receiver, the Laser Uplink, the Broadcast
 Tower and the rest) do: [../tables/earth-tech.md](../tables/earth-tech.md).

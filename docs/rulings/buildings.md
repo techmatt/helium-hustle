@@ -4,10 +4,9 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
 How buildings are bought, priced and run; card text and looks are [ui.md](ui.md), and
 boredom's tagged buildings [boredom.md](boredom.md). The rules: [../rules/buildings.md](../rules/buildings.md).
 
-- **The Microwave Receiver (Matt, Dec 5; 269).** An expensive building you can build only
-  once (a cap of 1); its price stays flat. *Matt, Dec 7 (283):* it opens when the Earth Grid
-  Expansion project (Industry row 6) completes, not at Nationalist rank 5; Act 1 has no Buy
-  Power.
+- **The Microwave Receiver is a project, not a building (Matt, Dec 26; 513, replacing 269's once-only
+  building and 283's Earth Grid Expansion project).** One project about Buy Power, not two, and one building
+  fewer: [projects.md](projects.md), *Buy Power*. Act 1 has no Buy Power.
 - **One output buff a building before any gets a second (Matt, 2026-12-07; 289).** No
   building gets a second buff before the others have a first: Deep Core Survey (extractors
   ×1.25) went, as Regolith Processing already buffs Excavators; Precision Lithography
@@ -34,7 +33,7 @@ boredom's tagged buildings [boredom.md](boredom.md). The rules: [../rules/buildi
   (Matt, Dec 19; 409: Act 2 has too many new mechanics), hidden until an Act 3 gate is designed,
   none yet; meant to be a poor buy until very late game),
   takes 0.05 off every building's price growth (×1.5 → ×1.45), for each building whose growth is
-  above ×1.1, but not Proving Grounds or once-only buildings. It was Earth Tech's Industry row
+  above ×1.1, but not Proving Grounds. It was Earth Tech's Industry row
   2 until 350 (now Overclocking, [earth-tech-grid.md](earth-tech-grid.md)). **Floor:** price growth never goes below ×1.1. Hitting the floor is a
   design bug: a check (a test) holds that no building reaches it under every research cut and
   the full Cortex stack; if one does, record it, and don't change content to avoid it. The Tachyon
@@ -47,14 +46,12 @@ boredom's tagged buildings [boredom.md](boredom.md). The rules: [../rules/buildi
   regolith 80 (was 75); its other four stores stay. Why: solar panels were too restrictive to
   build otherwise. The Vault's share moves with it.
 - **The Lava-Tube Vault (Matt, Dec 5; 269).** A sealed stretch of lava tube, opened by an
-  Earth Tech node, Aerospace row 1 since 271 ([earth-tech-grid.md](earth-tech-grid.md)). Each adds to every cap the Storage Depot raises 10 × the Depot's own gain
-  for that cap; it costs 3,000 credits and 200 titanium, ×2.2 a copy (277's reprice of 269's
-  placeholders 2.5×, 20,000 and 150, ×1.3, whose Vault took half a timeline's credits),
+  Earth Tech node, Aerospace row 1 since 271 ([earth-tech-grid.md](earth-tech-grid.md)). Each adds to every cap the Storage Depot raises 5 × the Depot's own gain
+  for that cap; it costs 3,000 credits and 150 titanium, ×1.7 a copy (Matt, Dec 26; 513),
   takes no land (it's underground) and has no upkeep (so no switching off). Why: Storage Depots
   cost regolith against a regolith cap they raise, so with no talents they stop at 8; the Vault
   lifts that ceiling with credits. *Defaults (269):* the node is "Lava-Tube Vaults"; the Vault's
-  share scales with `storage_cap_mult` as a Depot's does; the growth cut reaches it (×1.3 above
-  the floor).
+  share scales with `storage_cap_mult` as a Depot's does; the growth cut reaches it.
 - **The Fuel Cell Array and Rich Fuel Mix (Matt, Dec 16; 386, from 385's viability read).** The
   Fuel Cell Array costs 100 credits and 10 circuits, its price step ×1.3. Rich Fuel Mix, a new
   research (name and price placeholders), needs Electrochemistry (shown while its Fuel Cell

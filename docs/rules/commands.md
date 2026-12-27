@@ -12,7 +12,8 @@ The module's params, `overclock_base_cap` among them, are in [programs.md](progr
 
 1. **Locked** (its `requires` doesn't hold): fails.
 2. **Flows:** its `costs`, with any researched `command_cost_override` replacing that cost,
-   and its `produces`; a `scale_modifier` multiplies both (Buy Power uses `buy_power_mult`,
+   and its `produces`, both replaced while a completed project has a `replace_command` for it (513: the
+   Microwave Receiver's Buy Power); a `scale_modifier` multiplies both (Buy Power uses `buy_power_mult`,
    which includes the career's bonus; [career.md](career.md)); a completed project's
    `command_costs` adds to them (283: the AI Consciousness Act's circuits on Introspect). An `insight` product (Introspect)
    is also × `insight_yield_mult`, its costs not ([cortex.md](cortex.md)). What a command with
@@ -34,8 +35,11 @@ The module's params, `overclock_base_cap` among them, are in [programs.md](progr
    a buy whose output would pass its cap ("full": no room for one more buy, held + output >
    cap) is `done` (nothing paid, nothing made, no short noted) even
    short of credits or energy; `until done` counts it done ([programs-blocks.md](programs-blocks.md)).
+   **(513, Matt) Buy Power fills to the cap** (its row's `fills_cap`, the only one): with any room it runs,
+   pays in full, takes the stock to its cap and loses the rest, which counts as the day's overflow; it is
+   done only with its product at or over the cap. The line's result says what was gained and lost.
 5. It pays its costs and adds its products. (Loading still tops pads up partially: Load
-   pays its full energy, then each pad takes what cargo there is, shipments.md.)
+   pays its full energy, then places what cargo there is, shipments.md.)
 6. It adds its flat `boredom`; a completed project with
    `boredom_modifiers` replaces a command's boredom with its own value. A negative one
    (Theorize's) takes that much off, never below zero, × `m` of the
@@ -55,7 +59,7 @@ The Programming research opens only the Programs view, the full editor
 
 **Cortex talents** scale some commands' costs, outputs and boredom, and add outputs to a
 few ([cortex.md](cortex.md), *Effects*); so do Earth Tech's grid rows and the projects and
-research they open (271: Buy Power's credits, Run Simulations' pay, Dream's Helium-3,
+research they open (271: Run Simulations' pay, Dream's Helium-3,
 Theorize's Insight: [../tables/earth-tech.md](../tables/earth-tech.md)).
 
 **Overclock.** Overclock Mining and Overclock Factories open with Earth Tech's Overclocking
@@ -114,8 +118,7 @@ panel's `buy <resource>`). `content/research.json`:
 
 - Conflicts, the engine's pick: the overclock cap is 1.5, 2 with Overclock Boost (the text
   said "+200%"); Buy Ice needs nothing (handoffs wanted an Ice Extractor); research
-  `unlocks_commands` is dropped for each command's `requires`; Microwave Receiver unlocks Buy
-  Power ([economy.md](economy.md#port-notes)).
+  `unlocks_commands` is dropped for each command's `requires`.
 - Candidates (Godot port): a repeat count; the output-cap skip, on any product its output
   would pass (Matt); every command needs its full cost, conversions too (Matt); one x1.05 overclock stack per execution for 5 days; AI Consciousness Act's
   boredom values replace the commands'.

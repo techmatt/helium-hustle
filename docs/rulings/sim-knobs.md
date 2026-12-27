@@ -90,7 +90,7 @@ generalist's `KNOBS` list: a new knob gets its line here.
 - `funnel_day` (331): from timeline 2, the run day past which waiting research no longer shuts the funnel, but for research that returns its price (498).
 - `industry` (330): the first timeline whose ticks go to Industry alone (0: none).
 - `fallback` (331; on since 332): past Industry's capstone, the ticks go to the table's next row (Aerospace).
-- `cells` (433, off): Electrochemistry's pick takes the Fuel Cell Array, not the table's credits.
+- `cells` (433, off): Electrochemistry's pick takes the Fuel Cell Array, not the energy cut.
 - `ships` (278, off): the first timeline whose ticks go to Industry and Aerospace (0: none).
 
 **Pads**

@@ -47,15 +47,15 @@ fn shipments_load_launch_pay_and_cool_down() {
     r.apply(&mut g, &Action::SetPadGood { pad: 0, good: Some("he3".into()) }).unwrap();
     program(&r, &mut g, &[("load_pads", 1)]);
     r.advance(&mut g, 1);
-    assert_eq!(g.run.pads[0].cargo, f("5"));
-    assert_eq!(g.amount("he3"), f("15"));
+    assert_eq!(g.run.pads[0].cargo, f("3"));
+    assert_eq!(g.amount("he3"), f("17"));
     // A full pad with fuel launches for base value × demand × cargo.
     g.run.pads[0].cargo = r.p.shipments.pad_cargo_capacity;
     set(&mut g, "propellant", "25");
     set(&mut g, "energy", "70");
     let pay = crate::modules::shipments::payout(&r, &g, 0);
     let demand = g.run.markets["he3"].demand;
-    assert_eq!(pay, f("35") * demand * r.p.shipments.pad_cargo_capacity);
+    assert_eq!(pay, f("28") * demand * r.p.shipments.pad_cargo_capacity);
     r.apply(&mut g, &Action::Launch { pad: 0 }).unwrap();
     assert_eq!(g.amount("credits"), pay);
     assert_eq!(g.amount("propellant"), f("5"));
@@ -102,7 +102,103 @@ fn a_returning_pad_neither_loads_nor_counts_idle_until_back() {
     assert_eq!(g.run.pads[0].cooldown, 0);
     assert_eq!(read(&g, Reading::ReturningPads), Some(Fx::ZERO));
     r.advance(&mut g, 1);
-    assert_eq!(g.run.pads[0].cargo, f("5"), "back: Load fills it again");
+    assert_eq!(g.run.pads[0].cargo, f("3"), "back: Load fills it again");
+}
+
+/// 513 (Matt): one Load places one Load's cargo in all: the highest-priority good's pads first,
+/// within a good the fullest that isn't full, ties in pad order, and what doesn't fit or whose
+/// good has run out goes on to the next pad. `load pads <good>` keeps to that good's pads.
+#[test]
+fn one_load_fills_one_pad_and_passes_on_what_does_not_fit() {
+    use crate::modules::shipments::load;
+    let r = rules();
+    let mut g = r.new_game(1);
+    own(&mut g, "launch_pad", 4);
+    let cap = r.p.shipments.pad_cargo_capacity;
+    let place = |g: &mut crate::state::GameState, pads: [(&str, Fx); 4]| {
+        for (p, (good, cargo)) in g.run.pads.iter_mut().zip(pads) {
+            p.good = Some(good.into());
+            p.cargo = cargo;
+        }
+    };
+    let cargo = |g: &crate::state::GameState| g.run.pads.iter().map(|p| p.cargo).collect::<Vec<_>>();
+    let base = [("titanium", Fx::ZERO), ("he3", f("10")), ("he3", f("20")), ("he3", f("20"))];
+    let first = |g: &mut crate::state::GameState, good: &str| {
+        g.run.loading_priority.retain(|x| x != good);
+        g.run.loading_priority.insert(0, good.into());
+    };
+    first(&mut g, "he3");
+    place(&mut g, base);
+    set(&mut g, "he3", "50");
+    set(&mut g, "titanium", "50");
+    // The fullest He-3 pad, the first of the two alike.
+    load(&r, &mut g, None);
+    assert_eq!(cargo(&g), [Fx::ZERO, f("10"), f("23"), f("20")]);
+    // One short of full takes 1; the other 2 go on to the next fullest.
+    g.run.pads[2].cargo = cap - Fx::ONE;
+    load(&r, &mut g, None);
+    assert_eq!(cargo(&g), [Fx::ZERO, f("10"), cap, f("22")]);
+    // He-3 runs out after 1: the rest is Titanium's.
+    set(&mut g, "he3", "1");
+    load(&r, &mut g, None);
+    assert_eq!(cargo(&g), [f("2"), f("10"), cap, f("23")]);
+    // Titanium first, or named.
+    place(&mut g, base);
+    set(&mut g, "he3", "50");
+    load(&r, &mut g, Some("titanium"));
+    assert_eq!(cargo(&g)[0], f("3"));
+    first(&mut g, "titanium");
+    load(&r, &mut g, None);
+    assert_eq!(cargo(&g), [f("6"), f("10"), f("20"), f("20")]);
+}
+
+/// 513 (Matt's bar): two full-size pads and Shipping Efficiency: one processor on `load pads`
+/// ships about 5 cargo a day, both pads cycling; a second Load line the same day loads 5 more.
+#[test]
+fn one_processor_on_load_pads_keeps_two_big_pads_cycling() {
+    let r = rules();
+    let mut g = r.new_game(1);
+    own(&mut g, "launch_pad", 2);
+    own(&mut g, "storage_depot", 20);
+    own(&mut g, "data_center", 3);
+    g.run.research.insert("shipping_efficiency".into());
+    let cap = crate::modules::shipments::pad_capacity(&r, &g);
+    assert_eq!(cap, f("100"), "a new pad");
+    for p in &mut g.run.pads {
+        p.good = Some("he3".into());
+    }
+    let fill = |g: &mut crate::state::GameState| {
+        for (res, n) in [("he3", "500"), ("propellant", "200"), ("energy", "200")] {
+            set(g, res, n);
+        }
+        set(g, "boredom", "0");
+    };
+    // A second Load the same day: 5 more in all, never 5 a pad.
+    let mut twice = g.clone();
+    let all = |g: &crate::state::GameState| g.run.pads.iter().fold(Fx::ZERO, |a, p| a + p.cargo);
+    fill(&mut twice);
+    crate::modules::shipments::load(&r, &mut twice, None);
+    assert_eq!(all(&twice), f("5"));
+    crate::modules::shipments::load(&r, &mut twice, None);
+    assert_eq!(all(&twice), f("10"));
+    // One processor loads; the launches are by hand as a pad fills.
+    program(&r, &mut g, &[("load_pads", 1)]);
+    let days = 400;
+    let mut shipped = [0u32; 2];
+    for _ in 0..days {
+        fill(&mut g);
+        r.advance(&mut g, 1);
+        for i in 0..2 {
+            if g.run.pads[i].cargo >= cap {
+                fill(&mut g);
+                r.apply(&mut g, &Action::Launch { pad: i as u32 }).unwrap();
+                shipped[i] += 1;
+            }
+        }
+    }
+    let a_day = cap.mul_int(i64::from(shipped[0] + shipped[1])) / Fx::from_int(days);
+    assert!(a_day >= f("4.5") && a_day <= f("5"), "{a_day:?} a day, {shipped:?}");
+    assert!(shipped[0].abs_diff(shipped[1]) <= 1, "both cycle: {shipped:?}");
 }
 
 #[test]

@@ -59,7 +59,7 @@ audit's table and findings are in
 An intentional flag goes in `scripts/effect_audit.json`:
 
 ```json
-{"kind": "duplicate", "source": "research:ice_extractor_tuning", "why": "..."}
+{"kind": "duplicate", "source": "research:rapid_cycling", "why": "..."}
 ```
 
 - `kind` and `source` are the flag's own, as printed.

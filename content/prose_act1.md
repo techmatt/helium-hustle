@@ -171,28 +171,6 @@ The telescope's first images have made astronomy fashionable again, and every la
 
 Selene has no objection, as long as the Helium-3 keeps shipping. In the margins, you keep tracking the faint dips.
 
-## Story: side quests
-
-### `events:qbig_launch.title` 043c76a9
-
-1.a — Big Launch
-
-### `events:qbig_launch.goal` 6d0b1a60
-
-Earn 2,800 credits from a single launch.
-
-### `events:qbig_launch.reward` 93a5985b
-
-Launch pads hold 20 more cargo.
-
-### `events:qbig_launch.story` f6aa2534
-
-Earth's buyers pay a premium for a big cargo.
-
-### `events:qbig_launch.payoff` 757b01d9
-
-Earth's buyers remember your name.
-
 ## Story: acts
 
 ### `acts:1.name` e1b8fa55

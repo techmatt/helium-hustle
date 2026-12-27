@@ -86,10 +86,10 @@ fn each_kind_of_word_completes() {
         assert_eq!(tab_at(&r, &act2, typed, 0).as_deref(), Some(taken), "{typed:?}");
     }
     assert_eq!(complete(&r, &act2, "focus industry, ind", 0), None, "named already");
-    // 478: a name that starts with a number.
+    // Fringe row 9's project (513: its name; it began with a number before).
     let mut late = g.clone();
     late.career.unlocked.projects.insert("starting_science".into());
-    assert_eq!(tab_at(&r, &late, "fund 100 s", 0).as_deref(), Some("fund 100 starting science"));
+    assert_eq!(tab_at(&r, &late, "fund las", 0).as_deref(), Some("fund lasting science"));
     // `else` only where one fits.
     assert_eq!(tab_at(&r, &g, "if credits > 5\n  2x sell cl", 1).as_deref(), Some("  2x sell cloud compute"));
     assert_eq!(tab_at(&r, &g, "if credits > 5\n  idle\nel", 2).as_deref(), Some("else:"));

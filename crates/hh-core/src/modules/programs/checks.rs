@@ -178,6 +178,7 @@ pub fn names_exist(op: &Op) -> bool {
             VarValue::Named(n) => thing(n.id()),
         }),
         Op::Act { verb, target: Some(t), resource: one, .. } => match verb {
+            Verb::SetMassDriver if t == NO_CARGO => true,
             Verb::SetPads | Verb::SetMassDriver => resource(t),
             Verb::Run => c.building(t).is_some(),
             Verb::Focus => focus_target(focus_tracks(t)).is_some(),
@@ -712,7 +713,7 @@ fn check_act(
     let (target_ok, wants_tab, amount_rule) = match verb {
         Verb::SetPads => (target.is_some_and(traded), false, Takes::Required),
         Verb::Run => (target.is_some_and(|b| c.building(b).is_some()), false, Takes::Required),
-        Verb::SetMassDriver => (target.is_some_and(traded), false, Takes::No),
+        Verb::SetMassDriver => (target.is_some_and(|t| t == NO_CARGO || traded(t)), false, Takes::No),
         // 420: one track or several, each a track and named once.
         Verb::Focus => (
             target.is_some_and(|t| {

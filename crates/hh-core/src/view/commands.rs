@@ -1,6 +1,7 @@
 //! The Commands list: each command's verb, flows, boredom cost and description with its numbers filled in.
 
 use std::borrow::Cow;
+use std::collections::BTreeMap;
 
 use super::CommandView;
 use crate::content::{content, CommandEffect};
@@ -27,6 +28,7 @@ pub(super) fn commands(r: &Rules, g: &GameState, skip: bool) -> Vec<CommandView>
             };
             let target = verb.and_then(|vb| cmd.name.strip_prefix(vb)).map(str::trim);
             let pays = super::Shown::new(skip, "pays", || credit_math(r, g, cmd, &produces));
+            let flow_math = super::Shown::new(skip, "flow_math", || flow_math(r, g, cmd, [&costs, &produces]));
             let science = super::Shown::new(skip, "science_math", || science_math(r, g, cmd, &produces));
             CommandView {
                 verb,
@@ -46,12 +48,43 @@ pub(super) fn commands(r: &Rules, g: &GameState, skip: bool) -> Vec<CommandView>
                 boredom: program_rules::boredom_effect(r, g, cmd),
                 pays,
                 science_math: science,
+                flow_math,
                 promote_math: super::Shown::new(skip, "promote_math", || promote_math(r, g, cmd)),
                 boredom_math: super::Shown::new(skip, "boredom_math", || relief_math(r, g, cmd)),
                 ideology: cmd.ideology.as_deref(),
             }
         })
         .collect()
+}
+
+/// (513) What one run of Buy Power costs and makes, as math: its content's figure, what the
+/// project that replaces it changes, then the multipliers `programs::flows` puts on it.
+fn flow_math(
+    r: &Rules,
+    g: &GameState,
+    cmd: &crate::content::Command,
+    [costs, produces]: [&BTreeMap<String, Fx>; 2],
+) -> BTreeMap<String, super::LineMath> {
+    use crate::content::FactorOn;
+    if !cmd.fills_cap {
+        return BTreeMap::new();
+    }
+    let replaced = projects::replaced_command(g, &cmd.id);
+    let line = |on: FactorOn, own: &crate::content::Amounts, res: &String, value: Fx| {
+        let base = own.get(res).copied().unwrap_or(Fx::ZERO);
+        let mut factors = Vec::new();
+        if let Some((p, c, m)) = replaced {
+            let now = if on == FactorOn::Cost { c } else { m }.get(res).copied().unwrap_or(Fx::ZERO);
+            factors.push(super::Factor { label: p.name.clone(), value: now - base, divide: false, add: true });
+        }
+        let own_keys = cmd.factors.iter().filter(|f| f.on == on && f.resource.as_ref() == Some(res)).map(|f| &f.key);
+        let keys: Vec<&str> = cmd.scale_modifier.iter().chain(own_keys).map(String::as_str).collect();
+        factors.extend(super::stock::key_factors(r, g, &keys));
+        (res.clone(), super::LineMath { base, factors, value })
+    };
+    let cost = costs.iter().map(|(res, &v)| line(FactorOn::Cost, &cmd.costs, res, v));
+    let made = produces.iter().map(|(res, &v)| line(FactorOn::Output, &cmd.produces, res, v));
+    cost.chain(made).collect()
 }
 
 /// The credits one run of `cmd` pays, as math (489): its content credits, each factor and
@@ -192,8 +225,8 @@ fn relief_math(r: &Rules, g: &GameState, cmd: &crate::content::Command) -> Optio
 /// A command's description with its numbers filled in: an overclock's `{days}`, its fixed
 /// duration ("4 days", "1 day"); a Fund's `{gain}` and `{losses}`, what one run adds and
 /// takes now (489, Matt; the Ideologies panel's figures: `ideology::fund_push`, `fund_taken`);
-/// a Promote's `{gain}`, the points of demand one run adds now. `skip`: the sim players' view
-/// keeps those two templates as they are.
+/// a Promote's `{gain}`, the points of demand one run adds now; Load Pads' `{load}`, the cargo one
+/// Load places. `skip`: the sim players' view keeps those three templates as they are.
 fn command_description(
     r: &Rules,
     g: &GameState,
@@ -227,6 +260,11 @@ fn command_description(
             let n = program_rules::overclock_days(g, *duration);
             let days = if n == 1 { "1 day".to_string() } else { format!("{n} days") };
             Cow::Owned(cmd.description.replace("{days}", &days))
+        }
+        // 513: what one Load places in all.
+        Some(CommandEffect::LoadPads) if !skip => {
+            let load = super::numbers::trimmed(shipments::load_amount(r, g));
+            Cow::Owned(cmd.description.replace("{load}", &load))
         }
         _ => Cow::Borrowed(&cmd.description),
     }

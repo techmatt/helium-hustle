@@ -3,6 +3,9 @@ the player's own ships, and each arm's paired first fall against the first file.
 
     python scripts/falls.py BASE.jsonl [ARM.jsonl ...] [--never N] [--upto T] [--json]
 
+A career that ran out of ticks before the timelines asked for (513) is counted under its file and
+listed with the timeline, day and quest it stopped at (`stopped`, in either record).
+
 Reads both record shapes a farm writes (docs/farming.md), one career a line:
 
 - `handsfree` records (`cmd` `handsfree`): the text's timeline lines, `tN OUTCOME ... | fleet N
@@ -98,12 +101,27 @@ def careers(path, upto=None):
                              own=first['own'] if first else None,
                              ships_w3=w3[2] if w3 else None,
                              own_per_timeline=[t['own'] for t in tls if t['own'] is not None],
-                             timelines=len(tls)))
+                             timelines=len(tls),
+                             stopped=rec.get('stopped') or (rec.get('career') or {}).get('stopped')))
     return rows
 
 
 def fmt(x, nd=2):
     return '-' if x is None else (f'{x:.{nd}f}' if isinstance(x, float) else str(x))
+
+
+def short(rows):
+    """The careers that fell short of the timelines asked for: how many, then each one's place."""
+    out = [r for r in rows if r['stopped']]
+    if not out:
+        return []
+    lines = [f'    fell short of the asked timelines: {len(out)}/{len(rows)}']
+    for r in out:
+        s = r['stopped']
+        where = f"timeline {s['timeline']}" if s['timeline'] else 'Act 1'
+        lines.append(f"      seed {r['seed']}: {s['ended']} of {s['want']}, stopped in {where}, run {s['run']}, "
+                     f"career day {s['day']:,}, at {s['quest'] or 'no quest'}")
+    return lines
 
 
 def summary(name, rows, never):
@@ -123,6 +141,8 @@ def summary(name, rows, never):
     if own:
         print(f'    own ships a timeline: mean {st.mean(own):.2f} median {st.median(own)} '
               f'(n {len(own)}, timelines with one {sum(1 for o in own if o) / len(own):.0%})')
+    for ln in short(rows):
+        print(ln)
 
 
 def paired(base, arm, never):

@@ -259,7 +259,6 @@ fn the_first_wave_is_the_first_meeting_and_a_run_starts_fresh() {
     }
     r.advance(&mut g, 1);
     assert!(g.run.events.contains_key("speculators_arrive"));
-    assert!(g.career.flags.contains("speculators_seen"));
     let v = r.view(&g);
     let s = v.speculators.as_ref().expect("the panel has them");
     assert!(s.landed && s.forecast.is_none() && s.markets.iter().all(|m| m.taken > Fx::ZERO));

@@ -44,8 +44,9 @@ fn every_effect_in_content_renders() {
 /// day, which is a building's production line: no heading, "+2 Science/day".
 #[test]
 fn every_project_effect_but_production_reads_as_a_sentence() {
+    let r = rules();
     for p in &content().projects {
-        for g in crate::view::effects::project(p) {
+        for g in crate::view::effects::project(&r, p) {
             if g.target.is_empty() {
                 let made = |x: &crate::content::ProjectReward| {
                     matches!(x, crate::content::ProjectReward::ProducePerDay { .. })
@@ -59,7 +60,8 @@ fn every_project_effect_but_production_reads_as_a_sentence() {
         }
     }
     let said = |id: &str| -> Vec<String> {
-        crate::view::effects::project(content().project(id).unwrap()).into_iter().filter_map(|g| g.sentence).collect()
+        let groups = crate::view::effects::project(&r, content().project(id).unwrap());
+        groups.into_iter().filter_map(|g| g.sentence).collect()
     };
     assert!(
         said("blueprint_archive")
@@ -68,10 +70,12 @@ fn every_project_effect_but_production_reads_as_a_sentence() {
         "{:?}",
         said("blueprint_archive")
     );
-    assert_eq!(said("earth_grid_expansion"), ["Buy Power costs 50% less.", "Opens the Microwave Receiver building."]);
+    // 513 (Matt): the Microwave Receiver's own words, and the Broadcast Tower's as a resting level.
+    assert_eq!(said("microwave_receiver"), ["Replaces Buy Power: 80 credits for 80 energy."]);
+    assert_eq!(said("broadcast_tower"), ["Every market's resting demand rises from 50% to 60%."]);
     // 495: the Archive's other reward stays a sentence, its Science a production line.
     assert_eq!(said("research_archive"), ["Research you bought earlier this timeline costs 50% less."]);
-    let archive = all(&crate::view::effects::project(content().project("research_archive").unwrap()));
+    let archive = all(&crate::view::effects::project(&r, content().project("research_archive").unwrap()));
     assert_eq!(archive[1], ": 2 Science/day");
     // 341: "A Ark" and "A AEGIS" read with their article.
     assert_eq!(said("ship_ark"), ["An Ark joins Earth's fleet."]);
@@ -79,7 +83,7 @@ fn every_project_effect_but_production_reads_as_a_sentence() {
 }
 
 /// Matt's examples: the Meditation Garden, Precision Lithography, Grid Recalibration, the
-/// Microwave Receiver; the shape on a project, an Earth Tech row and a Cortex talent too.
+/// Microwave Receiver (a project since 513); the shape on a project, an Earth Tech row and a Cortex talent too.
 #[test]
 fn the_cards_matt_named_read_as_ruled() {
     let r = rules();
@@ -89,7 +93,6 @@ fn the_cards_matt_named_read_as_ruled() {
     assert_eq!(card(&v, "meditation_garden"), ["Dream upgrade (per garden): -0.5 Boredom"]);
     // 361: the Dome's daily cut, its own line beside the cap.
     assert_eq!(card(&v, "recreation_dome"), ["Boredom (per dome): -0.2 A day"]);
-    assert_eq!(card(&v, "microwave_receiver"), ["Opens command: Buy Power"]);
     assert_eq!(card(&v, "arbitrage_engine")[0], "Speculators (per engine): -0.5 From every market a day");
     let research = |id: &str| all(&crate::view::effects::research(content().research_item(id).unwrap()));
     assert_eq!(research("precision_lithography"), ["Fabricator upgrade: 50% Circuit Boards"]);
@@ -98,12 +101,15 @@ fn the_cards_matt_named_read_as_ruled() {
         ["Power plant upgrade: 15% Energy", "New power plants: 2000 Credits each"]
     );
     assert_eq!(research("liquid_cooling"), ["Opens command: Run Simulations"]);
-    let project = all(&crate::view::effects::project(content().project("earth_grid_expansion").unwrap()));
-    assert_eq!(project, ["Buy Power upgrade: -50% Cost", "Opens building: Microwave Receiver"]);
+    let project = all(&crate::view::effects::project(&r, content().project("microwave_receiver").unwrap()));
+    assert_eq!(project, ["Replaces Buy Power: 80 Credits cost, 80 Energy"]);
+    let grid = content().earth_tech("earth_grid_expansion_tech").unwrap();
+    let opens = all(&crate::view::effects::tech(&grid.effects, Some(&grid.id)));
+    assert_eq!(opens, ["Opens command: Buy Power", "Opens project: Microwave Receiver"]);
     let row = content().earth_tech("meditation_garden_tech").unwrap();
     let parts: Vec<_> =
         row.parts.iter().flatten().map(|p| all(&crate::view::effects::tech(&p.effects, Some(&p.id)))).collect();
-    assert_eq!(parts, [vec!["Opens building: Meditation Garden"], vec!["Fund commands: -10% Cost"]]);
+    assert_eq!(parts, [vec!["Opens building: Meditation Garden"], vec!["Fund commands: 15% Gain to its own ideology"]]);
     let talent = all(&crate::view::effects::talent(content().cortex.effect("serenity-sleep#0").unwrap()));
     assert_eq!(talent, ["Dream upgrade: 20% Boredom relief"]);
     // A Garden's per-copy number is the current one, the player's bonuses in (the math on
@@ -131,7 +137,7 @@ fn every_opened_thing_is_named_by_kind_and_id() {
         t.parts.iter().flatten().for_each(|p| groups.extend(effects::tech(&p.effects, Some(&p.id))));
     }
     c.research.iter().for_each(|x| groups.extend(effects::research(x)));
-    c.projects.iter().for_each(|x| groups.extend(effects::project(x)));
+    c.projects.iter().for_each(|x| groups.extend(effects::project(&rules(), x)));
     let g = super::revealed(&rules(), 3);
     rules().view(&g).buildings.iter().for_each(|b| groups.extend(b.effects.iter().cloned()));
     let mut seen = 0;

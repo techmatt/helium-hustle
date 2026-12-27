@@ -102,6 +102,8 @@ pub enum TechEffect {
     /// One more Axiom of Cortex sector `sector` while held (268; typed by branch in 270,
     /// `earth_tech::axioms`).
     Axiom { sector: String },
+    /// `amount` more talent points while held (513: the Axiom nodes, `earth_tech::talent_points`).
+    TalentPoints { amount: u32 },
 }
 
 /// When a held row's modifier applies (271).

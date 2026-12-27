@@ -102,14 +102,13 @@
     "shipments": {
       "variant": "arc1",
       "params": {
-        "base_values": { "he3": "35", "titanium": "21", "circuits": "52.5", "propellant": "14" },
-        "pad_cargo_capacity": "80",
+        "base_values": { "he3": "28", "titanium": "16.8", "circuits": "42", "propellant": "11.2" },
+        "pad_cargo_capacity": "100",
         "fuel_per_pad": "20",
         "energy_per_pad": "50",
-        "load_per_execution": "5",
+        "load_per_execution": "3",
         "launch_cooldown": 20,
-        "driver_cargo_per_segment": "2",
-        "driver_capacity": "100",
+        "driver_capacity": "200",
         "driver_energy": "200"
       }
     },

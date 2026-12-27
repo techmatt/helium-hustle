@@ -12,8 +12,8 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   timeline opens that faction's rank-N projects for the timeline; any run of it funds them
   at rank floor(N/2) or more; the card says the rank. *(default, 246)* The floor binds in
   the opening run too. A `forever` project's progress survives a timeline's end as well as its
-  completions. A building gated on a project's reward follows that project's scope: it
-  requires the project's completion, not a career flag that outlives it. A repeatable project has no completion cap (the Ships group's classes; the Science Institute
+  completions. What a project's `flag` reward opens follows that project's
+  scope: the flag is live while the completion is, never a career flag that outlives it. A repeatable project has no completion cap (the Ships group's classes; the Science Institute
   Grant, Matt, 448): its row carries `repeat: {cost_growth}`, and its rewards stack per completion
   (2026-11-21, by *Bonus stacking*; replaces 046's apply-once default). A global project's
   effects live on its completion, never on a career flag or quest reward (2026-11-24): a
@@ -51,6 +51,10 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   Archive ice for its circuits; the Picket and the Cutter propellant for their titanium, equal in
   trade value at `base_values`. Matt sets project costs (the rows:
   [rules/costs.md](../rules/costs.md), *Projects*); no item tunes them from sim reads.
+- **Buy Power and the Microwave Receiver (Matt, Dec 26; 513).** Earth Grid Expansion, Aerospace's row 2, opens Buy
+  Power (60 credits for 40 energy) and offers the Microwave Receiver project (20,000 credits, 2,000 titanium,
+  1,000 circuits, for the timeline), which replaces it with 80 for 80. The card says so: "Replaces Buy Power: 80
+  credits for 80 energy." The Cortex's Energy talent applies to both.
 - **The Deep Space Telescope, Act 1's capstone (Matt, 2026-11-30; 177).** Its costs are
   credits, titanium, circuits and science (structure, detectors, observing programs and
   analysis). **Act 1 is one run (Matt, 2026-12-07; 288, replacing the three-run arc of 180,

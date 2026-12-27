@@ -156,6 +156,9 @@ impl Generalist {
                     let fuel = crate::agents::planner::model::FUEL;
                     launches * pace * self.markets.fuel * (Fx::ONE - m) * unit_price(fuel) * days
                 }
+                "launch_energy_mult" => {
+                    launches * pace * self.markets.energy.mul_int(ENERGY_WORTH) * (Fx::ONE - m) * days
+                }
                 "boredom_growth_mult" => {
                     let left = (v.boredom.cap.unwrap_or(Fx::ZERO) - v.boredom.amount).max(Fx::ZERO);
                     (left + dreamt * days) * (Fx::ONE - m) * price

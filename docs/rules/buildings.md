@@ -37,11 +37,11 @@ the stock; a program's `build` (step 6) pays it before buildings' upkeep (step 7
 A `requires` (on a building or command, [commands.md](commands.md)) is one of: `none`;
 `building` (at least `count` owned);
 `quest_completed` (the quest completed in any run); `research` (bought this run); `flag`
-(a career flag, a live project `flag` reward's ([projects-rewards.md](projects-rewards.md)) or a held Earth Tech `flag`); `project` (completed, [projects.md](projects.md)).
+(a career flag, a live project `flag` reward's ([projects-rewards.md](projects-rewards.md)) or a held Earth Tech `flag`).
 
 **Visible:** unlocked, or (for a building-count requirement only, and not event-gated) owned
 in any run of the career. A locked card names what it needs (the view's `lock_reason`, 329):
-"Needs research: …", "Needs N …", "Needs the project …", "Needs Earth Tech: …" (the row, or
+"Needs research: …", "Needs N …", "Needs Earth Tech: …" (the row, or
 its part, that sets the flag), or for an event-gated one "Opened by … this run".
 
 **Rates a talent changes** (449). A building's `talent_rates` name a talent key, a resource and
@@ -67,7 +67,7 @@ the flat growth cuts done this run (`building_growth_cut` research effects, [res
 Modular Construction's), its growth above ×1 then cut by the Cortex's
 `building_cost_growth_mult` ([cortex.md](cortex.md)): `1 + (cost_scaling − cuts − 1) × m`.
 The flat cuts reach only a building whose `cost_scaling` is above `building_growth_floor`
-(economy.md, *Params*) and that isn't once-only (`max_count` 1), and not one a cut's `except`
+(economy.md, *Params*), and not one a cut's `except`
 names (the Tachyon Condenser, Neodymium Mine and Dyson Foundry, Act 3+ placeholders until
 designed: no cut and no floor). For a building they reach the step never goes below the floor. Reaching the floor is a
 design bug, not a rule meant to bind: the test `growth_floor_never_reached` checks every such
@@ -77,20 +77,16 @@ step (`cost_math`).
 
 **Switching off** (Matt, Dec 5; 269). Only a building with upkeep can run fewer than it
 owns (`economy::pausable`): `set_active` below the count owned is refused for one with no
-upkeep (the Solar Panel, Battery, Storage Depot, Microwave Receiver, Recreation Dome,
+upkeep (the Solar Panel, Battery, Storage Depot, Recreation Dome,
 Lava-Tube Vault, Mass Driver and Meditation Garden), its card shows no run-fewer/run-more buttons (the view's `pausable`), and a
 program's `run` line takes only buildings with upkeep ([programs-verbs.md](programs-verbs.md)).
 
-**Once only.** A building with `max_count` 1 can't be bought while one is owned (*Buy*'s
-`max_count`): the Microwave Receiver, an expensive building at a flat price (`cost_scaling` 1;
-Matt, Dec 5).
-
-**The Lava-Tube Vault** (Matt, Dec 5; 269; numbers from 277's read). A sealed stretch of lava
+**The Lava-Tube Vault** (Matt, Dec 5; 269; numbers Matt's, Dec 26; 513). A sealed stretch of lava
 tube, opened by Earth Tech's Aerospace row 1, Lava-Tube Vault (its flag `lava_tube_vaults`).
-Each raises every cap a Storage Depot raises by `times` (10) the Depot's own amount for it:
+Each raises every cap a Storage Depot raises by `times` (5) the Depot's own amount for it:
 its content effect `store_as {building, times}`, resolved into plain `store` effects when
 content loads (`Content::resolve_stores`), so it counts as storage everywhere a Depot's does
-(working copies, `storage_cap_mult`). It costs credits and titanium, ×2.2 a copy (few, large Vaults, 277), takes no
+(working copies, `storage_cap_mult`). It costs credits and titanium, ×1.7 a copy, takes no
 land (it is underground) and has no upkeep, so it always runs. Why it exists: a Storage
 Depot costs regolith against a regolith cap it raises, so without talents Depots stop at the
 copy whose price passes the cap; the Vault lifts that ceiling with credits.
@@ -98,11 +94,11 @@ copy whose price passes the cap; the Vault lifts that ceiling with credits.
 **Earth Tech's buildings** (Matt's grid, Dec 5; 271; numbers from 277's read where named; card
 art since 275). Each is buildable while its row's flag is held ([earth_tech_rows.md](earth_tech_rows.md)).
 **Regolith Electrolysis** (Industry R4): 2 land, ×1.5, makes 1.5 titanium and 1 propellant
-a day for 8 energy and 3 regolith. **Cryo Data Center** (Industry R7's pick): 2
+a day for 8 energy and 3 regolith. **Cryo Data Center** (Industry R7): 2
 land, ×1.5, 600 credits, 40 titanium, 20 circuits and 100 energy, 3 processors for 3 ice and 2
 energy a day. **Fusion Plant** (Industry R11): 3 land, 60 energy a day for 1 Helium-3; its price
-includes 200 energy, the ignition. **Mass Driver** (Aerospace R2): a segment of one
-launcher, 6 land, ×1.3, credits, titanium and circuits ([shipments.md](shipments.md), *The Mass
+includes 200 energy, the ignition. **Mass Driver** (Aerospace R7): a segment of one
+launcher, 6 land, ×1.6, credits, titanium and circuits, no upkeep ([shipments.md](shipments.md), *The Mass
 Driver*). **Meditation Garden** (Society R2's pick, its Meditation Garden part): 2 land, 200 credits and 30 regolith, no upkeep;
 each working one adds `dream_relief` to every Dream's relief, its price rising per copy ([dream.md](dream.md)).
 **Fuel Cell Array** (Industry R1's pick, Electrochemistry's Fuel Cell Array part): 2 land, ×1.3 (Matt, Dec 16, with 100 credits and 10 circuits), 15 energy a day for 1 propellant;

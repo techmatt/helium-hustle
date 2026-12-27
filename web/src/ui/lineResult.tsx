@@ -45,6 +45,10 @@ export function resultText(v: View, e: Entry, r: ResultView): string {
   if (r.kind === 'partial') {
     const why = r.why ? `, ${r.why.replace(/\.$/, '')}` : '';
     const short = !r.short ? why : r.short.cap != null ? panelText('line.needs_storage', { resource: name(v, r.short.resource) }) : `, ${shortText(v, r.short, true)}`;
+    if (r.filled) {
+      const { resource, gained, lost } = r.filled;
+      return `partial: ${runs ? `${runs}, ` : ''}${panelText('line.filled', { gained: num(gained), resource: name(v, resource), lost: num(lost) })}${r.at_cap ? '' : short}`;
+    }
     return `partial: ${runs ?? panelText('line.partial')}${r.at_cap ? ', at cap' : short}`;
   }
   if (r.kind === 'success' && r.at_cap && !r.ran) return panelText('line.full', { so_far: r.so_far ? ' so far' : '' });
@@ -55,6 +59,11 @@ export function resultText(v: View, e: Entry, r: ResultView): string {
     // 395: a `load` held back, by the tab the engine names (442: `this` its own).
     if (r.why) return `skipped: ${r.why}`;
     return panelText('line.skipped_no_pad');
+  }
+  // 513: Buy Power past the energy cap: what the stock gained and what was lost.
+  if (r.filled) {
+    const { resource, gained, lost } = r.filled;
+    return `success: ${panelText('line.filled', { gained: num(gained), resource: name(v, resource), lost: num(lost) })}`;
   }
   if (runs) return `success: ${runs}`;
   if (r.outcome === 'skipped') return `success: waiting (${skipReason(e)})`;

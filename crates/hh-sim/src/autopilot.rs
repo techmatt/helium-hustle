@@ -61,7 +61,7 @@ pub fn steps(ms: &Milestones) -> Vec<Step> {
         .iter()
         .map(|m| Step { id: format!("milestone:{}", m.id), name: format!("{} {}", m.id, m.name) })
         .collect();
-    // Side quests (1.a, 2.a ...) are steps too, in file order.
+    // Side quests (2.a, 2.b ...) are steps too, in file order.
     for e in content().events.iter().filter(|e| !e.is_one_off()) {
         match &e.condition {
             Condition::Never => continue,
@@ -624,7 +624,7 @@ mod tests {
                 if same {
                     let retired = u64::from(g.career.retirements - retirements);
                     // A gap stops on the arrival's eve (216). Its length is the engine's
-                    // (`career::gap_len`): 8 years less the talents' cut, × Fringe row 11's.
+                    // (`career::gap_len`): 8 years less the talents' cut, × Fringe row 5's.
                     let gap = hh_core::modules::career::gap_len(&r, g);
                     assert!(
                         b.day - a.day == 1 + retired * gap || (retired > 0 && b.day + 1 >= b.arrival),

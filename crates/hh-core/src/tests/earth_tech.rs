@@ -412,7 +412,7 @@ fn science_institutes_raise_earths_research_and_focus_for_the_timeline() {
     let told: Vec<String> = r.view(&g).live_rewards.iter().filter(|t| t.starts_with(&p.name)).cloned().collect();
     assert_eq!(told.len(), 2, "{told:?}");
     assert!(told[0].ends_with("make 4 more Earth Tech a day") && told[1].ends_with("Focus +2%"), "{told:?}");
-    assert!(crate::view::reward_text(p)[1] == "Focus +1%");
+    assert!(crate::view::reward_text(&r, p)[1] == "Focus +1%");
     let mut fleet = g.clone();
     fleet.career.projects.completions.insert("ship_picket".into(), 3);
     let told = r.view(&fleet).live_rewards;
@@ -796,8 +796,7 @@ fn the_capstones_end_each_track_and_do_what_they_say() {
     // Clear the branches on the way so the rows past them are reached.
     r.advance(&mut g, 1);
     for (u, p) in [
-        ("electrochemistry", "electrochemistry_credits"),
-        ("industry_cooling", "ice_extractor_research"),
+        ("electrochemistry", "building_energy_cut"),
         ("space_launch", "heavy_lift"),
         ("meditation_garden_tech", "meditation_garden_build"),
     ] {
@@ -808,11 +807,11 @@ fn the_capstones_end_each_track_and_do_what_they_say() {
     }
     let v = r.view(&g).earth_tech.unwrap();
     assert!(v.tracks.iter().all(|t| t.upgrades.last().unwrap().capstone), "the view marks every capstone");
-    // Industry: K × 1.5 (on the points it now has) and the track's lever, ×1.22 for its 11 rows
-    // (270; 289: one row empty, and the Industry Axiom's add-on is upkeep, not production).
+    // Industry: K × 1.5 (on the points it now has) and the track's lever, ×1.2 for its 10 rows
+    // (270; 513: two rows empty, and the Industry Axiom's add-on is upkeep, not production).
     let k = crate::modules::scouts::points_per_year(&r, &g);
-    assert!(k >= k0 * f("1.82") && k <= k0 * f("1.84"), "K × 1.5 × 1.22: {k} from {k0}");
-    assert_eq!(crate::modifiers::modifier(&r, &g, "earth_production_mult"), f("1.83"));
+    assert!(k >= k0 * f("1.79") && k <= k0 * f("1.81"), "K × 1.5 × 1.2: {k} from {k0}");
+    assert_eq!(crate::modifiers::modifier(&r, &g, "earth_production_mult"), f("1.8"));
     // Society: Unity (271), Fund lowers the others half as much.
     g.run.ideology.clear();
     crate::modules::ideology::fund(&r, &mut g, "humanist");
@@ -927,10 +926,9 @@ fn every_track_shares_the_rows_and_their_thresholds() {
 
 /// Matt's rulings on the grid (Dec 5; 268, the layout rules 271): capstones at row 12; each
 /// track's second ship row at row 9; five Axiom nodes (one each in Industry, Aerospace and
-/// Society, two in Fringe) in rows 8-11, their add-ons never on their track's lever key; each
-/// track skips two rows (Industry one, row 10, since Grid Recalibration took its row 5: Matt,
-/// Dec 7; 289), never R1, R2 or R12, never the same rows as another track, and no row is empty
-/// in every track; no Placeholder is left.
+/// Society, two in Fringe) in rows 8-11, their add-ons never on their track's lever key; the
+/// empty rows are 513's, never R1, R2 or R12, never the same rows as another track, and no row
+/// is empty in every track; no Placeholder is left.
 #[test]
 fn the_grid_keeps_matts_row_rulings() {
     let c = crate::content::content();
@@ -960,11 +958,13 @@ fn the_grid_keeps_matts_row_rulings() {
             }
         }
         let empty: Vec<u32> = (1..=12).filter(|k| !rows.iter().any(|u| u.row == *k)).collect();
-        if tr.id == "industry" {
-            assert_eq!(empty, [10], "industry: one row skipped, row 10 (289)");
-        } else {
-            assert_eq!(empty.len(), 2, "{}: two rows skipped", tr.id);
-        }
+        let want: &[u32] = match tr.id.as_str() {
+            "industry" => &[6, 10],
+            "space" => &[10],
+            "society" => &[4, 11],
+            _ => &[3, 11],
+        };
+        assert_eq!(empty, want, "{}: its empty rows (513)", tr.id);
         assert!(empty.iter().all(|k| ![1, 2, 12].contains(k)), "{}: never R1, R2 or R12", tr.id);
         assert!(!pairs.contains(&empty), "{}: never the same pair twice", tr.id);
         pairs.push(empty);
@@ -1102,8 +1102,8 @@ fn each_row_reached_moves_its_tracks_lever() {
     let prod = m(&g, "earth_production_mult");
     g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("industry".into(), th(&r, "overclocking"));
     r.advance(&mut g, 1);
-    let credits = Action::EarthTechPick { upgrade: "electrochemistry".into(), part: "electrochemistry_credits".into() };
-    r.apply(&mut g, &credits).unwrap();
+    let pick = Action::EarthTechPick { upgrade: "electrochemistry".into(), part: "building_energy_cut".into() };
+    r.apply(&mut g, &pick).unwrap();
     assert_eq!(m(&g, "earth_production_mult"), prod * f("1.04"));
     let parts = crate::modifiers::modifier_sources(&r, &g, "earth_production_mult");
     assert!(parts.iter().any(|(s, _)| s.label() == "Industry track, 2 nodes reached"), "{parts:?}");
@@ -1141,5 +1141,5 @@ fn industry_row_2_is_reached_with_row_1_unpicked() {
     let row1 = crate::content::content().earth_tech("electrochemistry").unwrap();
     assert!(earth_tech::waiting(&g, row1), "row 1 waits for its pick");
     assert!(earth_tech::held(&g, "overclocking"), "row 2 reached and held all the same");
-    assert!(!earth_tech::held(&g, "electrochemistry_credits"), "row 1 gives nothing unpicked");
+    assert!(!earth_tech::held(&g, "building_energy_cut"), "row 1 gives nothing unpicked");
 }

@@ -1562,7 +1562,7 @@ async function pass(seed, width, theme, others = []) {
         const good = await evaluate(`document.querySelector('[data-pad="0"] select')?.value ?? null`);
         if (good === null) continue;
         if ((s.res.propellant ?? 0) < 20 && credits >= 12) cmd = 'buy_propellant';
-        else if ((s.res[good] ?? 0) >= 5 && (fullLoad ? !full : cargo < firstLoad)) cmd = 'load_pads';
+        else if ((s.res[good] ?? 0) >= 3 && (fullLoad ? !full : cargo < firstLoad)) cmd = 'load_pads';
       } else if (goal) cmd = shortCommand(bs[goal[0]].short, credits) ?? cmd;
       await page.runOnly(cmd, s.lines, { skipDisabled: true });
       await sleep(60);

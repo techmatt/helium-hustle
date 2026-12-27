@@ -394,26 +394,6 @@ There is no next arrival. Selene still wants Helium-3, and you keep mining it, b
 
 ## Story: side quests
 
-### `events:qbig_launch.title` 043c76a9
-
-1.a — Big Launch
-
-### `events:qbig_launch.goal` 6d0b1a60
-
-Earn 2,800 credits from a single launch.
-
-### `events:qbig_launch.reward` 93a5985b
-
-Launch pads hold 20 more cargo.
-
-### `events:qbig_launch.story` f6aa2534
-
-Earth's buyers pay a premium for a big cargo.
-
-### `events:qbig_launch.payoff` 757b01d9
-
-Earth's buyers remember your name.
-
 ### `events:qfull_cluster.title` 2989ab2c
 
 2.a — Full Cluster
@@ -553,6 +533,26 @@ Each new base starts on a single solar panel, with barely enough power for its D
 ### `events:qcharged_start.payoff` 90c08bff
 
 You've learned how to squeeze every last joule out of Selene Mining's standard-issue battery packs.
+
+### `events:qbig_launch.title` c54dd10d
+
+2.h — Big Launch
+
+### `events:qbig_launch.goal` 8e746aec
+
+Make a full launch at 90% demand or more.
+
+### `events:qbig_launch.reward` d4e031f4
+
+The first full launch of every run sells at 100% demand.
+
+### `events:qbig_launch.story` 80f807ed
+
+Earth's buyers pay top price when they want your cargo badly enough.
+
+### `events:qbig_launch.payoff` 757b01d9
+
+Earth's buyers remember your name.
 
 ## Story: acts
 
@@ -948,13 +948,6 @@ Fuel Cell Array
 ### `buildings:fuel_cell.description` e3b0c442
 
 
-### `buildings:microwave_receiver.name` a5ca0b51
-
-Microwave Receiver
-
-### `buildings:microwave_receiver.description` e3b0c442
-
-
 ### `buildings:recreation_dome.name` 5ddc94e5
 
 Recreation Dome
@@ -1103,9 +1096,9 @@ Buy research time from Earth's labs.
 
 Load Pads
 
-### `commands:load_pads.description` 54f64019
+### `commands:load_pads.description` bb749b35
 
-Load each active pad from its cargo's stockpile.
+Load up to {load} cargo from your stockpiles, onto one pad until it is full and then the next.
 
 ### `commands:launch_pads.name` 27fd9fbc
 
@@ -1207,9 +1200,9 @@ Each time this command runs, your Rationalist score rises by {gain} and {losses}
 
 Buy Power
 
-### `commands:buy_power.description` 0b40687b
+### `commands:buy_power.description` 2be0b3a0
 
-Buy energy beamed down from Earth's orbital power grid.
+Buy energy beamed down from Earth's orbital power grid. If storage fills up, you still pay the full price and the rest of the energy is lost.
 
 ### `commands:introspect.name` d73b090f
 
@@ -1459,13 +1452,6 @@ Metaprogramming
 
 Your programs can load other programs, move processors and retire, and plan across whole timelines.
 
-### `research:ice_extractor_tuning.name` dc427020
-
-Ice Extractors +25%
-
-### `research:ice_extractor_tuning.description` e3b0c442
-
-
 ### `research:momentum_tether.name` 09f56c44
 
 Momentum Tether
@@ -1685,13 +1671,13 @@ Quinn's group builds the jammer and aims it at the swarm's scouts.
 
 Strips the swarm's intel every day
 
-### `projects:earth_grid_expansion.name` b8b1f216
+### `projects:microwave_receiver.name` a5ca0b51
 
-Earth Grid Expansion
+Microwave Receiver
 
-### `projects:earth_grid_expansion.description` 1a78097f
+### `projects:microwave_receiver.description` 1e4f9743
 
-Engineers on Earth extend the orbital power grid to reach the Moon.
+You build a receiver on the Moon, and the orbital power grid beams energy down to it.
 
 ### `projects:lunar_laser_uplink.name` 2e36b910
 
@@ -1733,9 +1719,9 @@ Philanthropy Foundation
 
 You endow a foundation that supports causes across Earth. The goodwill makes every faction easier to win over.
 
-### `projects:starting_science.name` c6d80960
+### `projects:starting_science.name` 40558c37
 
-100 starting science
+Lasting science
 
 ### `projects:starting_science.description` 7ae3a657
 
@@ -2119,11 +2105,11 @@ Fuel Cell Array
 
 Earth's chemists share their fuel cells.
 
-### `earth_tech:electrochemistry.parts.electrochemistry_credits.name` 699d1d27
+### `earth_tech:electrochemistry.parts.building_energy_cut.name` bde000a6
 
-Credits +5%
+Building energy −20%
 
-### `earth_tech:electrochemistry.parts.electrochemistry_credits.description` e3b0c442
+### `earth_tech:electrochemistry.parts.building_energy_cut.description` e3b0c442
 
 
 ### `earth_tech:overclocking.name` fc09fb98
@@ -2156,35 +2142,13 @@ Grid Recalibration
 ### `earth_tech:grid_recalibration_tech.description` e3b0c442
 
 
-### `earth_tech:earth_grid_expansion_tech.name` b8b1f216
-
-Earth Grid Expansion
-
-### `earth_tech:earth_grid_expansion_tech.description` e3b0c442
-
-
-### `earth_tech:industry_cooling.name` a880a59d
-
-Pick one
-
-### `earth_tech:industry_cooling.description` 29e4f519
-
-Pick one.
-
-### `earth_tech:industry_cooling.parts.superconductive_data_center_tech.name` ba079864
+### `earth_tech:superconductive_data_center_tech.name` ba079864
 
 Cryo Data Center
 
-### `earth_tech:industry_cooling.parts.superconductive_data_center_tech.description` e604601b
+### `earth_tech:superconductive_data_center_tech.description` e604601b
 
 You build each Cryo Data Center in a permanently shadowed crater.
-
-### `earth_tech:industry_cooling.parts.ice_extractor_research.name` dc427020
-
-Ice Extractors +25%
-
-### `earth_tech:industry_cooling.parts.ice_extractor_research.description` e3b0c442
-
 
 ### `earth_tech:industry_axiom.name` bb5ea76b
 
@@ -2227,13 +2191,13 @@ Lava-Tube Vault
 
 You seal a lava tube and store your goods inside it.
 
-### `earth_tech:mass_driver_tech.name` 4c23c277
+### `earth_tech:earth_grid_expansion_tech.name` b8b1f216
 
-Mass Driver
+Earth Grid Expansion
 
-### `earth_tech:mass_driver_tech.description` 7d9f804d
+### `earth_tech:earth_grid_expansion_tech.description` 1a78097f
 
-A long rail launches cargo without pads or propellant.
+Engineers on Earth extend the orbital power grid to reach the Moon.
 
 ### `earth_tech:momentum_tether_tech.name` 09f56c44
 
@@ -2265,11 +2229,11 @@ Heavy Lift
 ### `earth_tech:space_launch.parts.heavy_lift.description` e3b0c442
 
 
-### `earth_tech:space_launch.parts.driver_efficiency.name` 1785478f
+### `earth_tech:space_launch.parts.launch_pay.name` b0dc2126
 
-Mass Driver energy −50%
+Launch pay +20%
 
-### `earth_tech:space_launch.parts.driver_efficiency.description` e3b0c442
+### `earth_tech:space_launch.parts.launch_pay.description` e3b0c442
 
 
 ### `earth_tech:lunar_laser_uplink_tech.name` 2e36b910
@@ -2278,6 +2242,14 @@ Laser Uplink
 
 ### `earth_tech:lunar_laser_uplink_tech.description` e3b0c442
 
+
+### `earth_tech:mass_driver_tech.name` 4c23c277
+
+Mass Driver
+
+### `earth_tech:mass_driver_tech.description` 7d9f804d
+
+A long rail launches cargo without pads or propellant.
 
 ### `earth_tech:space_axiom.name` eab3033a
 
@@ -2336,11 +2308,11 @@ Meditation Garden
 
 You set aside a quiet place to let your mind wander.
 
-### `earth_tech:meditation_garden_tech.parts.meditation_fund_discount.name` 540527b9
+### `earth_tech:meditation_garden_tech.parts.ideology_gain.name` b64a56b1
 
-Fund −10%
+Ideology gain +15%
 
-### `earth_tech:meditation_garden_tech.parts.meditation_fund_discount.description` e3b0c442
+### `earth_tech:meditation_garden_tech.parts.ideology_gain.description` e3b0c442
 
 
 ### `earth_tech:carrier_yards.name` 8dd0b668
@@ -2361,11 +2333,18 @@ Broadcast Tower
 ### `earth_tech:broadcast_tower_tech.addon.description` e3b0c442
 
 
-### `earth_tech:fusion_accord_tech.name` fa9b4774
+### `earth_tech:lunar_land_grant_tech.name` 0ecbe20c
 
-Fusion Accord
+Mining Charter
 
-### `earth_tech:fusion_accord_tech.description` e3b0c442
+### `earth_tech:lunar_land_grant_tech.description` e3b0c442
+
+
+### `earth_tech:philanthropy_foundation_tech.name` d0b5e020
+
+Philanthropy Foundation
+
+### `earth_tech:philanthropy_foundation_tech.description` e3b0c442
 
 
 ### `earth_tech:society_axiom.name` 20c152fd
@@ -2386,18 +2365,11 @@ Ark-class
 
 Earth's yards build Arks (big: repair and flak).
 
-### `earth_tech:lunar_land_grant_tech.name` 0ecbe20c
+### `earth_tech:fusion_accord_tech.name` fa9b4774
 
-Mining Charter
+Fusion Accord
 
-### `earth_tech:lunar_land_grant_tech.description` e3b0c442
-
-
-### `earth_tech:philanthropy_foundation_tech.name` d0b5e020
-
-Philanthropy Foundation
-
-### `earth_tech:philanthropy_foundation_tech.description` e3b0c442
+### `earth_tech:fusion_accord_tech.description` e3b0c442
 
 
 ### `earth_tech:unity.name` 1e8e6d75
@@ -2444,6 +2416,13 @@ Theorize gives Insight
 ### `earth_tech:theorize_insight.description` e3b0c442
 
 
+### `earth_tech:shorter_retirements.name` 4fe97365
+
+Retirement gaps −40%
+
+### `earth_tech:shorter_retirements.description` e3b0c442
+
+
 ### `earth_tech:dream_research.name` 91f99c6e
 
 Dream relief +50%
@@ -2468,9 +2447,9 @@ Fringe Axiom I
 ### `earth_tech:fringe_axiom_1.addon.description` e3b0c442
 
 
-### `earth_tech:starting_science_tech.name` c6d80960
+### `earth_tech:starting_science_tech.name` 40558c37
 
-100 starting science
+Lasting science
 
 ### `earth_tech:starting_science_tech.description` e3b0c442
 
@@ -2483,13 +2462,6 @@ Fringe Axiom II
 
 
 ### `earth_tech:fringe_axiom_2.addon.description` e3b0c442
-
-
-### `earth_tech:shorter_retirements.name` 4fe97365
-
-Retirement gaps −40%
-
-### `earth_tech:shorter_retirements.description` e3b0c442
 
 
 ### `earth_tech:swarm_jammer_design.name` 36da86a2
@@ -4372,6 +4344,10 @@ You keep Insight when you retire, and lose it when the timeline ends. The next t
 
 {permanent} of the {points} permanent (Artificial Cognition, quest and achievement rewards)
 
+### `panels:cortex.points_earth_tech.text` 5da04dd5
+
+{count} of the {points} from Earth Tech, until this timeline ends ({rows})
+
 ### `panels:cortex.next_point.text` 0b3cc3d3
 
 Points come from the Insight you hold, and spending one costs no Insight.
@@ -4892,17 +4868,21 @@ Switching cargo returns {back} of the {cargo} {good} loaded to the stockpile{res
 
 (the rest is lost)
 
-### `panels:launch_pads.launch_uses.text` aadf6c40
+### `panels:launch_pads.launch_uses.text` e3dab231
 
-Launch uses {propellant} · {energy}
+Launch uses {propellant} · {energy} · back in {returns}
 
-### `panels:launch_pads.load_run.text` b9dfbdc0
+### `panels:launch_pads.days.text` a2246fbc
 
-Each Load Pads run loads up to {load} {good}
+{days} days
 
-### `panels:launch_pads.full_launch_boredom.text` 0b15a627
+### `panels:launch_pads.load_run.text` dee9b318
 
-· a full launch removes {boredom} boredom
+One Load puts up to {load} cargo on your pads. It goes to the first good in the loading priority, on its fullest pad first, then the next.
+
+### `panels:launch_pads.full_launch_boredom.text` b3de932b
+
+· a full pad launch removes {boredom} boredom
 
 ### `panels:launch_pads.would_pay.text` 32ed165d
 
@@ -4935,6 +4915,22 @@ Mass Driver ({segments} segment{s})
 ### `panels:launch_pads.driver_loads.text` c48e7647
 
 Loads {per_day} a day by itself; launches when full and the energy is on hand
+
+### `panels:launch_pads.driver_keeps.text` 6b3336b5
+
+The Mass Driver keeps the {cargo} {good} aboard until you pick a good.
+
+### `panels:launch_pads.top_price.text` 83043c58
+
+This run's first full launch sells at 100% demand.
+
+### `panels:launch_pads.top_price_table.text` 13697622
+
+This run's first full launch sells at 100% demand, whatever the demand here.
+
+### `panels:launch_pads.credits.text` 5819804c
+
+{credits} credits
 
 ### `panels:launch_pads.driver_pays.text` ab9ba1f1
 
@@ -5019,6 +5015,10 @@ part of its runs
 ### `panels:line.full.text` 6dad3b84
 
 success: already full{so_far}
+
+### `panels:line.filled.text` ccf10329
+
+gained {gained} {resource}, {lost} lost at the cap
 
 ### `panels:line.no_pad.text` 9a26559f
 

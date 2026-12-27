@@ -278,7 +278,7 @@ pub struct Generalist {
     /// ([`cases::read_order`]), so a tuning arm needs no row in the table.
     pub(super) talents: Option<Vec<String>>,
     /// `cells=1` (433, off): Earth Tech's Electrochemistry pick takes the Fuel Cell Array
-    /// ([`cases::cells_pick`]) in place of the table's credits; the array is still bought only
+    /// ([`cases::cells_pick`]) in place of the table's energy cut; the array is still bought only
     /// as energy's cheapest maker (its `Skip` row).
     pub(super) cells: bool,
     /// `rank_line` (433, on): a Fund line written for a rank the run plays to carries `up to
@@ -424,15 +424,6 @@ pub struct Generalist {
     /// (`shipments::pay`, the good's demand in it), set at every look
     /// (317: against the config's base values, wave-1 ratio +0.10, SE 0.05).
     pub(super) prices: BTreeMap<String, Fx>,
-    /// The Mass Driver's numbers (271; the shipments config, read once): cargo a segment
-    /// loads a day, before modifiers (its pulse and load come from the view).
-    pub(super) driver: Driver,
-}
-
-/// The Mass Driver as the generalist plans for it (272), from the shipments config.
-#[derive(Clone, Copy, Default)]
-pub(super) struct Driver {
-    pub per_segment: Fx,
 }
 
 impl Generalist {
@@ -559,7 +550,6 @@ impl Generalist {
             note: String::new(),
             side_note: String::new(),
             prices: BTreeMap::new(),
-            driver: Driver::default(),
         }
     }
 }

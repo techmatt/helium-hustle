@@ -798,6 +798,25 @@ pub fn command_costs(g: &GameState, command: &str) -> Vec<(String, Fx)> {
     out
 }
 
+/// The completed project whose `replace_command` stands in for `command` (513), with the costs
+/// and output it gives; the last in content order, if several did.
+pub fn replaced_command(
+    g: &GameState,
+    command: &str,
+) -> Option<(&'static Project, &'static Amounts, &'static Amounts)> {
+    static GIVERS: std::sync::OnceLock<Vec<(&'static Project, &'static ProjectReward)>> = std::sync::OnceLock::new();
+    let givers = GIVERS.get_or_init(|| {
+        let all = content().projects.iter().flat_map(|p| p.rewards.iter().map(move |r| (p, r)));
+        all.filter(|(_, r)| matches!(r, ProjectReward::ReplaceCommand { .. })).collect()
+    });
+    givers.iter().rev().find_map(|&(p, r)| match r {
+        ProjectReward::ReplaceCommand { command: c, costs, produces } if c == command && completions(g, p) > 0 => {
+            Some((p, costs, produces))
+        }
+        _ => None,
+    })
+}
+
 /// Completed projects' `sell_excess` rewards (283), content order: (project, resource,
 /// credits a unit past its cap).
 pub fn sell_excess(g: &GameState) -> Vec<(&'static str, &'static str, Fx)> {

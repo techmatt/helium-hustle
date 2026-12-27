@@ -203,7 +203,7 @@ fn fringe_row_4_gives_theorize_insight_as_soon_as_it_is_reached() {
     assert_eq!(insight(&g), None);
     cheat(&r, &mut g, Cheat::EarthTechRow { upgrade: "theorize_insight".into() });
     assert_eq!(row(&g), ("Theorize gives Insight".to_string(), true));
-    assert_eq!(insight(&g), Some(f("0.05")));
+    assert_eq!(insight(&g), Some(f("0.1")));
     // 361 (Matt, #13556): Theorize makes science now, and still the row's Insight beside it.
     assert_eq!(programs::flows(&r, &g, theorize).1.get("science").copied(), Some(f("0.5")));
     g.run.research.insert("thought_experiments".into());
@@ -211,7 +211,7 @@ fn fringe_row_4_gives_theorize_insight_as_soon_as_it_is_reached() {
     g.run.resources.insert("science".into(), crate::fx::Fx::ZERO);
     let had = g.amount("insight");
     programs::execute(&r, &mut g, theorize, "program:0", "program:0:0", None);
-    assert_eq!((g.amount("science"), g.amount("insight") - had), (f("0.5"), f("0.05")));
+    assert_eq!((g.amount("science"), g.amount("insight") - had), (f("0.5"), f("0.1")));
 }
 
 /// 452's done-when path: `if` right after buying Conditional Logic in Act 1; `load` and
@@ -402,8 +402,8 @@ fn load_talents_and_pick_read_as_a_player_types_them() {
     assert!(parse("load cortex \"Late Game\"").is_err());
     let r = rules();
     let g = booted(&r);
-    let parsed = crate::program_text::parse(&r, &g, "pick Fund -10%\n");
-    assert_eq!(parsed.entries, vec![act(Verb::Pick, Some("meditation_fund_discount"), None, None)]);
+    let parsed = crate::program_text::parse(&r, &g, "pick Building energy -20%\n");
+    assert_eq!(parsed.entries, vec![act(Verb::Pick, Some("building_energy_cut"), None, None)]);
 }
 
 /// (360) `load talents "<name>"` loads the Talents library's setup of that name, as its Load

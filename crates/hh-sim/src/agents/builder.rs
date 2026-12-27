@@ -54,7 +54,6 @@ pub const WEIGHTS: &[(&str, i64, i64)] = &[
     ("recreation_dome", 30, 75),
     ("fuel_cell", 25, 75),
     ("arbitrage_engine", 20, 50),
-    ("microwave_receiver", 20, 50),
     ("storage_depot", 0, 70),
     ("battery", 0, 50),
 ];

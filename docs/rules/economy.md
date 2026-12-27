@@ -170,11 +170,6 @@ Six resource ids are fixed in code (`economy.rs` constants), named by content ro
   15 land. The engine takes the data.
 - Conflict: starting land. Data starts a run with 30 land, a Solar Panel and a Data Center;
   the 30 is free land, and starting buildings take none.
-- Conflict: Microwave Receiver. The building requires flag `microwave_power_active` but the
-  project sets `microwave_power_completed`; the engine gates it on a
-  project's completion, `requires: {"type": "project"}`, so it follows the project's scope
-  ([projects.md](projects.md)): Earth Grid Expansion's since 283. Handoffs say it produces energy; the data
-  has no production (it enables Buy Power, commands.md). The engine takes the data.
 - Changed: the data's Arbitrage Engine requires research `market_analysis` (not a research id);
   the engine requires research Market Awareness (Matt, 2026-11-26), so it isn't buildable the
   moment the first speculator wave lands.

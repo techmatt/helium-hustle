@@ -19,14 +19,14 @@ its keys while on (which and how much: [../tables/ideology.md](../tables/ideolog
 | `engine_removal_mult` | Speculator Analysis (research) | speculators each Arbitrage Engine removes a day |
 | `land_cost_mult` | Lunar Cartography (global, from Friends in High Places) | land price |
 | `storage_cap_mult` | Cortex | every cap but energy's (and boredom's) |
-| `shipment_credit_mult` | Cortex, Rapid Cycling (research, from Earth Tech) | shipment payouts |
-| `cargo_capacity_mult` | Earth Tech (Heavy Lift, the Aerospace Axiom's add-on) | cargo loaded per Load |
-| `pad_capacity_mult` | Cortex | a pad's cargo when full, 1.a Big Launch's flat addition included ([shipments.md](shipments.md)) |
-| `ideology_gain_mult` | Achievements row 1 (282) | every Fund's push to its own axis ([ideology.md](ideology.md)) |
+| `shipment_credit_mult` | Cortex, Rapid Cycling (research, from Earth Tech), Aerospace R5's Launch pay pick | shipment payouts |
+| `cargo_capacity_mult` | Earth Tech (Heavy Lift, the Aerospace Axiom's add-on) | a Load's cargo, a program's and a Mass Driver segment's |
+| `pad_capacity_mult` | Cortex | a pad's cargo when full ([shipments.md](shipments.md)) |
+| `ideology_gain_mult` | Achievements row 1 (282), Society R2's Ideology gain pick | every Fund's push to its own axis ([ideology.md](ideology.md)) |
 | `buy_power_mult` | career peak power ([career.md](career.md)) | Buy Power's cost and output |
 | `boredom_growth_mult` | the Abstract Theorems research (each tier, for its run, 367), Cortex | boredom growth |
 | `ideology_cross_mult` | Earth Tech (Unity), Cortex | Fund's cross-penalty on the other axes |
-| `credit_income_mult` | Fringe Dividends, Electrochemistry's Credits +5% pick, Society Axiom (Earth Tech), Cortex | Every credit the rules pay |
+| `credit_income_mult` | Fringe Dividends, Society Axiom (Earth Tech), Cortex | Every credit the rules pay |
 | `earth_production_mult` | Earth Tech (Total Mobilization, Industry's track passive), shipments ([production.md](production.md)), Cortex, the Nationalist rank-10 passive ([ideology.md](ideology.md)), Achievements row 5 | Earth's warship points a year |
 | `earth_concern_growth_mult`, `intel_growth_mult` | Cortex talents; Earth Tech (Society's and Fringe's track passives) | The alert level's and the swarm's intel growth ([scouts.md](scouts.md)) |
 | `warship_strength_mult` | Earth Tech (Aerospace's track passive) | human ships' hull and fire |
@@ -37,8 +37,8 @@ its keys while on (which and how much: [../tables/ideology.md](../tables/ideolog
 | `earth_tech_gain_mult` | Rationalist's rank-10 passive (283); Second Wave Broken (a wave achievement, [achievements.md](achievements.md)) | every point every Earth Tech track gains ([earth_tech.md](earth_tech.md)) |
 | the four `<track>_gain_mult` keys; `energy_output_mult`, `titanium_output_mult` | Cortex talents; Earth Tech (the Fringe Axioms' add-ons) | each its one rule: *Talent keys* below; [earth_tech.md](earth_tech.md) |
 | `escalation_excess_mult` | the Abstract Theorems research (each tier, for its run) | the yearly escalation's excess over ×1 ([boredom.md](boredom.md)) |
-| The rest (`humanist_growth_mult` to `land_cost_growth_mult` in `MODIFIER_KEYS`) | Cortex talents; Earth Tech's projects and research too for `fund_cost_mult` (and the Meditation Garden row's Fund −10% pick), `cloud_compute_credit_mult`, `dream_relief_mult` | each its one rule: *Talent keys* below |
-| 271's keys (`buy_power_cost_mult` to `gap_days_mult`) | Earth Tech's grid: its projects, research and rows; Achievements row 2 for `gap_days_mult` (282); a Cortex talent for `ice_extractor_output_mult` (455) | each its one rule: [earth_tech_rows.md](earth_tech_rows.md) |
+| The rest (`humanist_growth_mult` to `land_cost_growth_mult` in `MODIFIER_KEYS`) | Cortex talents; Earth Tech's projects and research too for `fund_cost_mult`, `cloud_compute_credit_mult`, `dream_relief_mult`, and Industry R1's pick for `building_energy_upkeep_mult` | each its one rule: *Talent keys* below |
+| 271's keys (`run_simulations_credit_mult` to `gap_days_mult`) | Earth Tech's grid: its projects, research and rows; Achievements row 2 for `gap_days_mult` (282); a Cortex talent for `ice_extractor_output_mult` (455) | each its one rule: [earth_tech_rows.md](earth_tech_rows.md) |
 
 A building lists the keys that multiply its output (`output_modifiers`), and may list keys
 that multiply its price (`cost_modifiers`); a resource the keys that multiply every

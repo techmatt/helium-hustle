@@ -1,8 +1,8 @@
 # Economy (Program A, one processor): the Endless Run economy (long runs: no Proving Grounds
 # once the driver is up, extra Data Centers for the calmer), plus the Mass Driver.
 # Before the driver: SHARE% of science goes to Earth Tech (Focus is on Aerospace) and up to
-# GROUNDS Proving Grounds add 2 points a day each, pushing Aerospace to row 2.
-# With the driver: the funnel closes, the Grounds stop (3 energy a day each), up to SEGMENTS
+# GROUNDS Proving Grounds add 2 points a day each, pushing Aerospace to row 7.
+# With the driver: the funnel closes, the Grounds stop (3 energy a day each), SEGMENTS
 # segments are built, and four Batteries hold 300 energy, room for a launch's 200.
 # Energy is what bounds the driver: commands and Dreams spend whatever is stored, so a full
 # driver (He-3 sits at its cap) waits days for 200 spare. Holding the earner and the Humanist
@@ -10,7 +10,7 @@
 # nothing on the tuning seeds, so neither is here.
 @var SHARE = 50
 @var GROUNDS = 3
-@var SEGMENTS = 2
+@var SEGMENTS = 1
 
 if energy per day < 6
   build solar_panel
@@ -25,10 +25,10 @@ build battery up to 2
 build refinery up to 1
 if smelter owned > 0
   build excavator up to 4
-build storage_depot up to 4
-# the driver: a locked line (passed over free) until Aerospace row 2 opens it. After the
-# base, as its 300 credits, 40 titanium and 30 circuits (a Depot's cap) bought at day ~250
-# starved the excavators.
+# 8 Depots hold a segment's 200 titanium and 150 circuits (4 hold 180 and 90)
+build storage_depot up to 8
+# the driver: a locked line (passed over free) until Aerospace row 7 opens it. After the
+# base, which its 2,000 credits, 200 titanium and 150 circuits would starve.
 build mass_driver up to SEGMENTS
 if mass_driver owned = 0
   send science SHARE

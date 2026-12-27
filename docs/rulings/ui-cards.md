@@ -21,8 +21,8 @@ Split from [ui.md](ui.md) in 289. The rest of the UI rulings are there.
   unprinted, that part stays, unless every such card could say it (the Axiom upgrades' "lasts until the timeline ends" went: Matt, Dec 26; 510).
 - **Building lines (2026-11-25; 289).** No building description by default: the stat and
   effect lines say it. *Since 289* prose stays only for flavor no line carries (the Mass
-  Driver's "no pads"; 291 cut the Meditation Garden's, Matt's ask); the Arbitrage Engine's and Microwave
-  Receiver's mechanics are effect lines. An empty `description` shows no line.
+  Driver's "no pads"; 291 cut the Meditation Garden's, Matt's ask); the Arbitrage Engine's
+  mechanics are effect lines. An empty `description` shows no line.
 - **Project cards (Matt, Dec 11; 334).** A project card uses the building card's layout (the
   Data Center card is right): picture and effect lines on top, the description full width
   below, then the funding rows full width, every button inside the card. Its effect lines
@@ -59,7 +59,8 @@ Split from [ui.md](ui.md) in 289. The rest of the UI rulings are there.
   then Markets, then Loading priority, the goods in order on one row with a button each way. A
   pad's card says what a launch uses in one gray line; once the pad is full, what is short turns
   red, on hand against needed. A part-loaded pad also says what it would pay full at today's
-  price. What a Load Pads run loads is in the cargo bar's hover. Every status label starts with a
+  price. What one Load places in all is in the cargo bar's hover, and a launch's propellant,
+  energy and return days each have their math in theirs (513). Every status label starts with a
   capital. *Default (503):* its cards give up a few pixels of the shared width (290, down to 275)
   only where that keeps two side by side, as at 1280 wide with a scrollbar.
 - **Launch Pads' Markets table (Matt, Dec 24; 489)** has a row a good and multiplies out what one

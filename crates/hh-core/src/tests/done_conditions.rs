@@ -109,11 +109,11 @@ fn kept_and_forever_things_count() {
     assert!(!holds(&r, &g, lines[0]));
     assert!(holds(&r, &g, lines[2]));
     // A `forever` project's own book.
-    assert!(!holds(&r, &g, "if 100 starting science complete"));
+    assert!(!holds(&r, &g, "if lasting science complete"));
     let p = content().project("starting_science").unwrap();
     assert_eq!(p.scope, crate::content::Scope::Forever);
     g.career.forever_projects.completions.insert(p.id.clone(), 1);
-    assert!(holds(&r, &g, "if 100 starting science complete"));
+    assert!(holds(&r, &g, "if lasting science complete"));
     // Before Conditional Logic the line is locked, as any `if`.
     g.career.flags.remove(programs::IF_FLAG);
     let e = Entry::new(parse_op(lines[0]).unwrap());
@@ -129,7 +129,7 @@ fn what_does_not_read_says_what_to_write() {
         ("if foundation grant completed", "write foundation grant complete"),
         ("if picket completed", "completed counts"),
         ("if class d theorems researched = 1", "no comparison"),
-        ("if ice extractors +25% researched = 1", "no comparison"),
+        ("if dream relief +50% researched = 1", "no comparison"),
         ("if picket complete > 0", "no comparison"),
         ("if class d theorems researched % 2 = 0", "no comparison"),
         ("if not class d theorems researched", "class d theorems not researched"),

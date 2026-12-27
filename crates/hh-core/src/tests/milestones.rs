@@ -1,5 +1,5 @@
 //! Ideology milestones (283): the rank-10 passives, the career-wide record behind the
-//! Ideologies card's slots, the rank-5 projects' new rewards and the Microwave Receiver's gate.
+//! Ideologies card's slots, and the rank-5 projects' new rewards.
 
 use super::{f, revealed, rules, set, set_rank};
 use crate::content::content;
@@ -144,18 +144,6 @@ fn an_opened_project_slot_under_its_funding_rank_is_locked_and_says_both_ranks()
     set_rank(&r, &mut g, "humanist", 0);
     assert_eq!(slot(&g), (false, false, false, then, None));
     assert_eq!(line(&g).as_deref(), Some("requires Humanist rank 5 this timeline, then rank 2 to fund it"));
-}
-
-#[test]
-fn the_microwave_receiver_opens_with_earth_grid_expansion_not_a_rank() {
-    let r = rules();
-    let mut g = r.new_game(1);
-    let receiver = content().building("microwave_receiver").unwrap();
-    set_rank(&r, &mut g, "nationalist", 12);
-    projects::mark_completed(&mut g, "power_exchange");
-    assert!(!economy::requirement_met(&g, &receiver.requires));
-    projects::mark_completed(&mut g, "earth_grid_expansion");
-    assert!(economy::requirement_met(&g, &receiver.requires));
 }
 
 #[test]

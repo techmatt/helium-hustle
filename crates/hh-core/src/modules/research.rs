@@ -272,7 +272,7 @@ pub fn growth_cut_excepted(building: &str) -> bool {
 
 /// The flat growth cuts done this run on `building`'s price step, summed (269; Modular
 /// Construction since 350): each `building_growth_cut` not leaving it out. Whether the cuts
-/// reach the building at all (its step above the floor, not once-only) is
+/// reach the building at all (its step above the floor) is
 /// `economy::growth_cut_applies`.
 pub fn growth_cut(g: &GameState, building: &str) -> Fx {
     growth_cut_rows()

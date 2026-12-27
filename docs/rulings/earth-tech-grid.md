@@ -12,14 +12,14 @@ generated from content; how the special ones work: [rules/earth_tech_rows.md](..
   Grid, Boredom Dampers, Open Archives, Public Outreach, Prefab Habitats, Automated Mining,
   Civic Forum, World Congress, the Materials and Power picks, Robotic Shipwrights, Industrial
   Policy, Fire Control, Quiet Mind, Assembly Lines, the old Mass Driver cargo node, every
-  Placeholder). **Layout rules:** the 12 shared rows and their thresholds stay; each track
-  skips two rows (Industry one since 289, Grid Recalibration at its R5), scattered: never the same pair twice, never R1, R2 or R12, never a whole
+  Placeholder). **Layout rules:** the 12 shared rows and their thresholds stay; the empty slots are
+  Industry 6 and 10, Aerospace 10, Society 4 and 11, Fringe 3 and 11 (Matt, Dec 26; 513), scattered: never the same pair twice, never R1, R2 or R12, never a whole
   empty column; capstones at R12, Axioms in R8-R11, second ship rows at R9. **Content rules:**
   buildings, projects and research come only from Earth Tech; upgrades increase scale and
   never replace a function, unless deliberately; an either/or is a tough choice, never one
   with an obvious winner; no foresight effects; Axiom add-ons and nodes don't repeat their
-  track's passive lever. **Placeholder numbers:** vague amounts get concrete numbers, each
-  checked against the params (no longer labeled placeholders: Matt, Dec 15; 374); per-run bonuses on cheap commands stay
+  track's passive lever. **Numbers:** vague amounts get concrete numbers, each
+  checked against the params (Matt, Dec 15; 374); per-run bonuses on cheap commands stay
   tiny. **Names:** nothing is named that the design doesn't name. **Off limits:** the Tachyon
   Condenser, Neodymium Mine and Dyson Foundry (Act 3+ placeholders until designed). **Artificial Cognition**
   (Society R1 since 289, swapped with the Meditation Garden at R2 so main quest 2.2 doesn't
@@ -35,11 +35,31 @@ generated from content; how the special ones work: [rules/earth_tech_rows.md](..
   overclocking leaves Act 1, intended), Overclock Boost staying research shown once the
   commands are open; its old price growth cut is Modular Construction's research
   ([buildings.md](buildings.md)); the Mass Driver is
-  one launcher with a picked good, loading 2 a segment a day and launching a full 100 when the
-  energy on hand (at most the cap: Batteries hold it) covers its 200 pulse, a full launch for 270's count; the Mining Charter is
+  one launcher with a picked good (*The rebalance*, below), launching full when the
+  energy on hand (at most the cap: Batteries hold it) covers its pulse, a full launch for 270's count; the Mining Charter is
   ×1.25 on every land gain (purchases, a run's starting land); the Fusion Accord multiplies
   Helium-3's demand at launch, past the ceiling; Creative Frenzy's science (Fringe R7) is on all science made (`science_output_mult`'s scope since 499); the Fusion Plant's ignition is 200 energy (277; 271's 750,
   5× a Battery's cap, read −4% credits bought against barred, 200 +6.5%); a "Pick one" the design leaves unnamed reads "Pick one".
+- **The rebalance (Matt, Dec 26; 513, every number his).** Why: credits came too easily, loading was too
+  easy, several rows were badly out of balance, and the game is detail-heavy, so where there is a choice,
+  fewer buildings. No number here is retuned to make a sim player or a test pass.
+  - **Industry:** R1's other pick is 20% less building energy upkeep; R7 is the Cryo Data Center alone
+    (the Ice Extractors' research went); R6 is empty.
+  - **Aerospace:** R1 the Vault ([buildings.md](buildings.md)); R2 **Earth Grid Expansion**, which opens Buy Power and
+    offers the Microwave Receiver project; R3 Momentum Tether halves a pad launch's propellant and its
+    energy; R5 Heavy Lift or launches pay 20% more; R7 the Mass Driver; R11 Rapid Cycling, launches +20% pay
+    and pads back in 10 days, not 20.
+  - **Society:** R2's other pick is +15% ideology gain on every axis; R5 the Broadcast Tower says its nudge as every
+    market's resting demand, 50% to 60%, read from the params; R6 the Mining Charter and R10 the Fusion
+    Accord (they changed places); R7 the Philanthropy Foundation.
+  - **Fringe:** R4 Theorize gives 0.1 Insight; R5 the shorter retirement gaps; R9's project also makes 1 science a day,
+    for good, so it is named Lasting science *(default, 513)*.
+  - **Axiom nodes** each also give one talent point while held, gone with the timeline as the Axiom is; the Cortex names
+    where it came from.
+  - **The Mass Driver** answers loading being hard: no processor, upkeep, propellant or return wait. Each working
+    segment does one free Load a day, by the command's own amount, so all that raises a Load reaches it; it
+    launches 200 cargo for 200 energy; three or four segments should be plenty. **No cargo** stops it and keeps
+    what is aboard, by its goods list or `set mass driver no cargo`; no new button.
 - **The row grid (Matt, Dec 5; 268).** **12 shared rows:** every track has the same 12 rows,
   lined up across tracks; row k's threshold is `total × (k/12)^exponent`, `total` 1,000,000
   and `exponent` as params. *Matt, 2026-12-07 (289):* `exponent` 1, rows evenly spaced (was
@@ -74,7 +94,7 @@ generated from content; how the special ones work: [rules/earth_tech_rows.md](..
   289 the row is a "Pick one" (below).
 - **A building row as a "Pick one" (Matt, 2026-12-07; 289).** Electrochemistry (Industry R1)
   and Meditation Garden (Society R2) each became a "Pick one" that keeps its row name: the
-  building (Fuel Cell Array; Meditation Garden) or a small bonus (Credits +5%; Fund −10%). Why:
+  building (Fuel Cell Array; Meditation Garden) or a bonus (since 513 buildings use 20% less energy; ideology gain +15%). Why:
   a player who needs the building can take it, and one who doesn't still gains. Only these
   two: Matt designs the other building rows' choices later.
 - **Fringe row 4: Theorize gives Insight (Matt, Dec 22; 452, replacing 293's and 295's project

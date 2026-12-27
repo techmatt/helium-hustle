@@ -46,7 +46,7 @@ The panel's hovers and the right column: [programs-panels.md](programs-panels.md
   `if`'s (the deepest that reads), and each gets a body line too; an empty cursor line is
   filled in place. *Defaults (293):* `run <building> <N | all>` names buildings with upkeep (376:
   every one unlocked this career, an owned one first);
-  the **Timeline** group holds `set mass driver <good>` once a Mass Driver is unlocked (376:
+  the **Timeline** group holds `set mass driver <good | no cargo>` once a Mass Driver is unlocked (376:
   at any point this career) and,
   with Metaprogramming and a timeline running, `focus`, `pick` and `send science`; the
   hovers of their filled-in lines are the Mass Driver's card and small text cards (the

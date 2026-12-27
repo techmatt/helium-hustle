@@ -541,6 +541,8 @@ struct Effects {
     ships: BTreeMap<&'static str, Vec<&'static str>>,
     /// The rows giving an Axiom, each with its sector (270).
     axioms: Vec<(&'static str, &'static str)>,
+    /// The rows giving talent points, each with how many (513).
+    talent_points: Vec<(&'static str, u32)>,
 }
 
 fn effects() -> &'static Effects {
@@ -560,6 +562,7 @@ fn effects() -> &'static Effects {
                     TechEffect::Flag { flag } => ix.flags.entry(flag.as_str()).or_default().push(id),
                     TechEffect::Ship { ship } => ix.ships.entry(ship.as_str()).or_default().push(id),
                     TechEffect::Axiom { sector } => ix.axioms.push((id, sector.as_str())),
+                    TechEffect::TalentPoints { amount } => ix.talent_points.push((id, *amount)),
                 }
             }
         };
@@ -725,6 +728,15 @@ pub fn holds(r: &Rules, g: &GameState, w: &TechWhen) -> bool {
         TechWhen::ProjectCompleted { project } => super::projects::completed(g, project),
         TechWhen::All { all } => all.iter().all(|w| holds(r, g, w)),
     }
+}
+
+/// The held rows giving talent points (513: the Axiom nodes), each with how many, in content
+/// order: this timeline's, as the rows are.
+pub fn talent_points(g: &GameState) -> Vec<(&'static str, u32)> {
+    if none_held(g) {
+        return Vec::new();
+    }
+    effects().talent_points.iter().copied().filter(|(id, _)| reached(g, id)).collect()
 }
 
 /// The held rows' extra output of `command`'s `resource` each execution, summed (271).

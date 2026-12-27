@@ -27,9 +27,8 @@ and a run for commands (a line runs once per processor each day it is lit: [prog
 | `storage_depot` | credits 60, regolith 30 | 1.5 | 3 | - | - |
 | `arbitrage_engine` | circuits 6, credits 120, titanium 16 | 1.25 | 1 | - | energy 2 |
 | `fuel_cell` | circuits 10, credits 100 | 1.3 | 2 | energy 15 | propellant 1 |
-| `microwave_receiver` | credits 500, regolith 100, titanium 200 | 1 | 15 | - | - |
 | `recreation_dome` | circuits 30, credits 300 | 1.5 | 3 | - | - |
-| `lava_tube_vault` | credits 3000, titanium 200 | 2.2 | 0 | - | - |
+| `lava_tube_vault` | credits 3000, titanium 150 | 1.7 | 0 | - | - |
 | `proving_grounds` | credits 600, energy 100 | 1.1 | 6 | credits 0.5, earth_tech_points 2 | energy 3 |
 | `tachyon_condenser` | credits 2000, titanium 10 | 1.3 | 2 | tachyon 0.1 | energy 8 |
 | `neodymium_mine` | credits 800, titanium 5 | 1.3 | 2 | neodymium 1 | energy 4, regolith 2 |
@@ -37,7 +36,7 @@ and a run for commands (a line runs once per processor each day it is lit: [prog
 | `regolith_electrolysis` | circuits 20, credits 300, titanium 30 | 1.5 | 2 | propellant 1, titanium 1.5 | energy 8, regolith 3 |
 | `superconductive_data_center` | circuits 20, credits 600, energy 100, titanium 40 | 1.5 | 2 | - | energy 2, ice 3 |
 | `fusion_plant` | circuits 100, credits 5000, energy 200, titanium 300 | 1.5 | 3 | energy 60 | he3 1 |
-| `mass_driver` | circuits 30, credits 300, titanium 40 | 1.3 | 6 | - | - |
+| `mass_driver` | circuits 150, credits 2000, titanium 200 | 1.6 | 6 | - | - |
 | `meditation_garden` | credits 200, regolith 30 | 1.3 | 2 | - | - |
 <!-- /params -->
 
@@ -67,7 +66,7 @@ and a run for commands (a line runs once per processor each day it is lit: [prog
 | `fund_nationalist` | credits 5, energy 2 | - | 0 |
 | `fund_humanist` | credits 5, energy 2 | - | 0 |
 | `fund_rationalist` | credits 5, energy 2 | - | 0 |
-| `buy_power` | credits 40 | energy 20 | 0 |
+| `buy_power` | credits 60 | energy 40 | 0 |
 | `introspect` | energy 2 | insight 1 | 0 |
 <!-- /params -->
 
@@ -102,12 +101,11 @@ and a run for commands (a line runs once per processor each day it is lit: [prog
 | `threat_forecasting` | 500 | - |
 | `speculator_analysis` | 540 | `market_awareness` |
 | `trade_promotion` | 1500 | - |
-| `shipping_efficiency` | 360 | - |
+| `shipping_efficiency` | 500 | - |
 | `geopolitical_intelligence` | 400 | - |
 | `programming` | 200 | - |
 | `conditional_logic` | 500 | `programming` |
 | `metaprogramming` | 2000 | `conditional_logic` |
-| `ice_extractor_tuning` | 800 | - |
 | `momentum_tether` | 1000 | - |
 | `rapid_cycling` | 5000 | - |
 | `dream_amplifier` | 3000 | - |
@@ -146,7 +144,7 @@ titanium, science and circuit costs ([projects.md](projects.md), *Cost and the m
 | `ship_dreadnought` | circuits 6000, credits 150000, he3 6000, titanium 9000 | 1 |
 | `aegis` | circuits 4500, credits 225000, energy 30000, he3 3000, titanium 6000 | - |
 | `swarm_jammer` | circuits 1500, credits 30000, energy 5000, science 3000 | - |
-| `earth_grid_expansion` | circuits 1000, credits 20000, titanium 2000 | - |
+| `microwave_receiver` | circuits 1000, credits 20000, titanium 2000 | - |
 | `lunar_laser_uplink` | circuits 1500, credits 15000, energy 5000 | - |
 | `broadcast_tower` | circuits 2000, credits 40000, energy 10000 | - |
 | `fusion_accord` | credits 25000, he3 1500, science 1000 | - |

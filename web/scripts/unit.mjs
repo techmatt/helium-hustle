@@ -788,10 +788,11 @@ edits += 16;
 // That every quest picture and every building, project, research, nav and resource row has
 // its file under src/assets/ is hh-core's fast-lane test (crates/hh-core/src/tests/art.rs, 362).
 // Every Act 1 quest (1.1-1.7: the chain before Act 2's opener, numbered by the engine, 1.2
-// Smelting since 288; the side quest 1.a: 1.c, Blueprints for Everyone, went in 129, and 288
+// Smelting since 288; no side quest since 513: 1.c, Blueprints for Everyone, went in 129, and 288
 // moved 1.b and 1.d to Act 2 as 2.a and 2.b) carries one.
-const act1 = [...act1Quests(), ...content('events.json').filter((e) => /^1\./.test(e.beat ?? ''))];
-assert.equal(act1.length, 8, 'Act 1 has 8 quests');
+const act1 = act1Quests();
+assert.equal(act1.length, 7, 'Act 1 has 7 quests');
+assert.ok(!content('events.json').some((e) => /^1\./.test(e.beat ?? '')), 'and no side quest');
 for (const e of act1) assert.ok(e.picture, `${e.beat ?? e.title} ${e.id} carries a picture`);
 
 // The nav grid's tiles (Matt, 2026-11-26): the open ones packed in content order, no blank
@@ -1054,13 +1055,13 @@ edits += 4;
 }
 
 // One text per purpose (Matt, 141): Burnout's popup is both its story panels, the effect on the
-// last; a side quest's payoff (1.a, amendment #4248) heads its completion, its Reward under it.
+// last; a side quest's payoff (2.h, amendment #4248) heads its completion, its Reward under it.
 {
   const burnout = { id: 'boredom_bites', title: 'Burnout', summary: 's', goal: '', reward: '', effect: 'Rate {rate}.', body: '', rate: '0.199', story: ['One.', 'Two.'] };
   const pages = eventPages(burnout, fillRate);
   assert.deepEqual(pages.map((p) => p.text), ['One.', 'Two.']);
   assert.ok(!pages[0].effect && pages[1].effect === 'Rate +0.2/day.');
-  const side = { id: 'qbig_launch', title: '1.a', summary: '', goal: 'Do.', reward: 'More pay.', effect: '', body: '', chain: false, story: ['Begin.'], payoff: ['Paid.'], picture: null };
+  const side = { id: 'qbig_launch', title: '2.h', summary: '', goal: 'Do.', reward: 'More pay.', effect: '', body: '', chain: false, story: ['Begin.'], payoff: ['Paid.'], picture: null };
   const done = completionPages(side, 'OK');
   assert.equal(done.length, 1);
   assert.deepEqual([done[0].kind, done[0].text, done[0].reward], ['payoff', 'Paid.', 'More pay.']);

@@ -57,8 +57,8 @@ fn the_opening_unlocks_one_mechanic_at_a_time() {
 }
 
 /// The quest list a new game reads: 1.1-1.7 in Matt's order (1.4 Science deleted,
-/// 2026-11-26; 1.2 Smelting added, 288's P2), numbered from the chain, and the side quests
-/// 1.a, 2.a and 2.b (288: Full Cluster and Friends Everywhere moved to Act 2).
+/// 2026-11-26; 1.2 Smelting added, 288's P2), numbered from the chain, and the side quests,
+/// all Act 2's (288, 513).
 #[test]
 fn act_1_reads_1_1_to_1_7() {
     let c = crate::content::content();
@@ -112,8 +112,8 @@ fn act_1_reads_1_1_to_1_7() {
     let side: Vec<&str> = c.events.iter().filter(|e| e.is_side()).filter_map(|e| e.beat.as_deref()).collect();
     assert_eq!(
         side,
-        ["1.a", "2.a", "2.b", "2.c", "2.d", "2.e", "2.f", "2.g"],
-        "1.c is gone (P1, 129); 1.b and 1.d moved to Act 2 (288); 2.c and 2.d new (299); 2.e to 2.g new (501)"
+        ["2.a", "2.b", "2.c", "2.d", "2.e", "2.f", "2.g", "2.h"],
+        "Act 1 has none (513: Big Launch is 2.h)"
     );
 }
 
@@ -235,7 +235,6 @@ fn research_groups_reveal_by_this_runs_triggers() {
     {
         g.career.researched.insert(id.into());
     }
-    g.career.flags.insert("speculators_seen".into());
     g.career.flags.insert("research_lab".into());
     g.run.enabled_panels.insert("retirement".into());
     // A retirement is Act 2's (288).
@@ -482,7 +481,7 @@ fn career_retire(r: &crate::rules::Rules, g: &mut GameState) {
     crate::modules::career::retire(r, g, false);
 }
 
-/// The side quests' permanent rewards: Big Launch's 20 more cargo a pad (501) and Three
+/// The side quests' permanent rewards: no more cargo a pad for Big Launch (513) and Three
 /// Voices' slower ideology decay in the gap, live while completed.
 #[test]
 fn side_quest_rewards_are_permanent_modifiers() {
@@ -492,7 +491,7 @@ fn side_quest_rewards_are_permanent_modifiers() {
     let plain = crate::modules::ideology::gap_decay_factor(&r, &g);
     g.career.completed_quests.insert("qbig_launch".into());
     g.career.completed_quests.insert("qthree_voices".into());
-    assert_eq!(crate::modules::shipments::pad_capacity(&r, &g), pad + f("20"));
+    assert_eq!(crate::modules::shipments::pad_capacity(&r, &g), pad);
     assert_eq!(crate::modifiers::modifier(&r, &g, "shipment_credit_mult"), Fx::ONE, "no launch-pay bonus");
     assert_eq!(crate::modifiers::modifier(&r, &g, "ideology_half_life_mult"), f("2"));
     assert!(crate::modules::ideology::gap_decay_factor(&r, &g) > plain, "decays slower");
@@ -749,7 +748,7 @@ fn story_text_splits_into_panels() {
 }
 
 /// One text per purpose (Matt, 141): Burnout's popup is its story (no `body` beside it), and
-/// a side quest may have a payoff, carried to its completion modal (1.a's).
+/// a side quest may have a payoff, carried to its completion modal (Big Launch's).
 #[test]
 fn one_text_per_purpose() {
     let c = crate::content::content();
@@ -761,9 +760,9 @@ fn one_text_per_purpose() {
     let r = rules();
     let mut g = r.new_game(1);
     g.career.completed_quests.insert("qbig_launch".into());
-    // Its trigger (the speculators seen, beside 1.5 Trade) lists it on Story.
-    g.career.flags.insert("speculators_seen".into());
-    g.career.completed_quests.insert("qtrade".into());
+    // Its trigger (Act 2, beside its first quest) lists it on Story.
+    g.career.flags.insert("act2".into());
+    g.career.completed_quests.insert("qexperiments_service".into());
     let v = r.view(&g);
     let big = v.story.iter().find(|s| s.id == "qbig_launch").unwrap();
     assert!(!big.chain && big.payoff.len() == 1 && !big.reward.is_empty());

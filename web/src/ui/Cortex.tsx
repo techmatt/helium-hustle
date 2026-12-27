@@ -326,7 +326,22 @@ function Cortex({ s }: { s: Store }) {
         <span {...tip(panelText('cortex.insight'))}>
           Insight <b id="cortex-insight">{held(cx.insight)}</b> <span class="cx-dim">{mult(cx.yield_mult)} yield</span>
         </span>
-        <span {...tip(cx.bonus_points > 0 ? panelText('cortex.points_permanent', { permanent: cx.bonus_points, points: cx.points }) : undefined)}>
+        <span
+          {...tip(
+            [
+              cx.bonus_points > 0 && panelText('cortex.points_permanent', { permanent: cx.bonus_points, points: cx.points }),
+              // 513: the Earth Tech rows held now, named.
+              cx.earth_tech_points.length > 0 &&
+                panelText('cortex.points_earth_tech', {
+                  count: cx.earth_tech_points.reduce((n, x) => n + x.points, 0),
+                  points: cx.points,
+                  rows: cx.earth_tech_points.map((x) => x.name).join(', '),
+                }),
+            ]
+              .filter(Boolean)
+              .join('\n') || undefined,
+          )}
+        >
           Talent points <b id="cortex-tp">{real.free}</b> <span class="cx-dim">free of {cx.points}</span>
         </span>
         {/* Nothing left to take: no "Plan: 0 to take" chip (292). */}

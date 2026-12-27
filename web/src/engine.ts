@@ -231,6 +231,8 @@ export interface CommandView {
   /** (489) What one Promote adds to its good's demand today, in percentage points; null before
    * Market Awareness and for the rest. */
   promote_math: LineMath | null;
+  /** (513) Buy Power's credits and energy a run, each with its math; empty for the rest. */
+  flow_math: Record<string, LineMath>;
   /** The axis whose boredom tool it is, if any. */
   ideology: string | null;
   /** A per-target command folded into one card (Buy, Promote, Fund, Overclock) and its target's label. */
@@ -467,6 +469,8 @@ export interface ResultView {
   so_far?: boolean;
   /** (417) A `buy` that found its resource full this pass (done, not skipped). */
   at_cap?: boolean;
+  /** (513) What its runs gained of a stock whose cap threw the rest away (Buy Power). */
+  filled?: { resource: string; gained: Fx; lost: Fx };
 }
 
 /** A clause's reading now, and whether the clause holds. */
@@ -672,17 +676,23 @@ export interface InstructionGroup {
 
 /** The Mass Driver (271): one launcher, its segments together. */
 export interface DriverView {
-  /** null: no good picked (it loads nothing). */
+  /** null: No cargo (it neither loads nor launches). */
   good: string | null;
+  /** (513) The good whose cargo is aboard; null when empty. */
+  aboard: string | null;
   segments: number;
   cargo: Fx;
   capacity: Fx;
   per_day: Fx;
+  /** (513) `per_day`'s math: one Load, each working segment. */
+  load_math: LineMath;
   energy: Fx;
   powered: boolean;
   /** (398) Its cargo is full: it launches at the day's end once `powered`. */
   ready: boolean;
   pays: Fx;
+  /** (513) As a pad's `top_price`, of `pays`. */
+  top_price: LineMath | null;
 }
 
 export interface PadView {
@@ -703,6 +713,8 @@ export interface PadView {
   pays: Fx;
   /** (503) What a full launch of its good would pay at today's price; 0 with no cargo picked. */
   pays_full: Fx;
+  /** (513) `pays_full`'s math while the run's first full launch sells at 100% demand (Big Launch); else null. */
+  top_price: LineMath | null;
   can_launch: boolean;
   /** The shared Propellant pool holds a launch's `fuel`. */
   fueled: boolean;
@@ -1604,6 +1616,8 @@ export interface CortexView {
   /** Of `points`, those kept for good: Artificial Cognition's first completion (290), quest
    * and achievement rewards. */
   bonus_points: number;
+  /** (513) Of `points`, those held Earth Tech rows give this timeline, each by its row's name. */
+  earth_tech_points: { name: string; points: number }[];
   /** A free point some open talent could take: the nav tile's green dot (290). */
   spendable: boolean;
   /** A loaded loadout's list is the plan (290): entries not yet taken, the next one's name. */
@@ -1833,6 +1847,8 @@ export interface View {
   /** Assigned processors running today (fewer while Data Centers go unpaid). */
   processors_running: number;
   pads: PadView[];
+  /** (513) What one Load places in all, and what a pad launch burns, draws and waits in days. */
+  pad_math: { load: LineMath; fuel: LineMath; energy: LineMath; returns: LineMath };
   /** The Mass Driver (271), once a segment is owned. */
   mass_driver: DriverView | null;
   /** The goods a pad's cargo picker may offer now, in loading-priority order ("No cargo"

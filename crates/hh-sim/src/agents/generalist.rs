@@ -123,7 +123,6 @@ mod view;
 pub(crate) use boredom::daily_relief;
 use boredom::*;
 use fund::*;
-use knobs::Driver;
 pub use knobs::{Generalist, KNOBS};
 use research::*;
 pub use ships::priced;
@@ -256,9 +255,6 @@ impl Agent for Generalist {
             // The pad goods, from the config's base values (each priced below).
             self.prices =
                 p.session().rules.config.module("shipments").map(|m| m.fx_map("base_values")).unwrap_or_default();
-            if let Some(m) = p.session().rules.config.module("shipments") {
-                self.driver = Driver { per_segment: m.fx("driver_cargo_per_segment") };
-            }
         }
         // The boredom phases (430: the boredom price forecasts the growth at the run's end).
         if let Some(m) = p.session().rules.config.module("boredom") {

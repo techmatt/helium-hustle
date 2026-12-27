@@ -169,16 +169,15 @@ impl Generalist {
         // Use what it makes: as many loads as the goods on hand fill the pads' room, then a
         // launch. (403: a returning pad's room counts too: the program stands until the next
         // look, up to `max_gap` days, and a Load with no pad to take cargo is done for a step.)
-        // (430: the most any pad takes, not their sum: a load run loads every pad, and a run
-        // that finds none to load ends the day's runs, the day of all main's processors.)
-        let loads: i64 = v
-            .pads
-            .iter()
-            .filter(|x| x.active && x.load > Fx::ZERO)
-            .filter_map(|x| x.good.as_deref().map(|g| (x, g)))
-            .map(|(x, g)| ((x.capacity - x.cargo).min(amount(v, g)) / x.load).ceil_int())
-            .max()
-            .unwrap_or(0);
+        // (513: one Load places its cargo once, whatever pads there are: each good's room on all
+        // its pads together, or what is on hand of it, over a Load.)
+        let mut rooms: BTreeMap<&str, Fx> = BTreeMap::new();
+        for (x, g) in v.pads.iter().filter(|x| x.active).filter_map(|x| x.good.as_deref().map(|g| (x, g))) {
+            *rooms.entry(g).or_default() += (x.capacity - x.cargo).max(Fx::ZERO);
+        }
+        let per_load = v.pads.iter().map(|x| x.load).max().filter(|l| *l > Fx::ZERO).unwrap_or(Fx::ONE);
+        let loads_of = |g: &str, room: Fx| (room.min(amount(v, g)) / per_load).ceil_int();
+        let loads: i64 = rooms.iter().map(|(g, room)| loads_of(g, *room)).sum();
         // `energy_hold` (335): in Act 2, while the target costs more energy than is on hand,
         // the main program's and Fund's energy-eating lines pause but the fuel's and the
         // target's own buys (loads here; buys, Introspect, the credit command and Fund below;
@@ -192,10 +191,11 @@ impl Generalist {
         let launch = v.pads.iter().any(|x| x.active) && command_unlocked(v, roles::launch());
         let load = loads > 0 && !hold && command_unlocked(v, roles::load());
         // (484: energy bought first, what the store has room for, while credits pass what is held.)
-        if let Some((cmd, _)) = roles::power().filter(|(c, _)| self.grows(v) && command_unlocked(v, c)) {
+        // (513: a run past the cap fills it and loses the rest, so one more where most of it fits.)
+        if let Some(cmd) = roles::power().filter(|c| self.grows(v) && command_unlocked(v, c)) {
             let made = v.commands.iter().find(|c| c.id == cmd).and_then(|c| c.produces.get("energy").copied());
-            let room = cap(v, "energy").unwrap_or(Fx::ZERO) - amount(v, "energy");
-            let n = made.filter(|m| *m > Fx::ZERO).map_or(0, |m| (room / m).floor_int());
+            let room = (cap(v, "energy").unwrap_or(Fx::ZERO) - amount(v, "energy")).max(Fx::ZERO);
+            let n = made.filter(|m| *m > Fx::ZERO).map_or(0, |m| ((room + m / Fx::from_int(2)) / m).floor_int());
             if n > 0 && amount(v, "credits") > held {
                 lines.push(Entry::command(cmd, days(n)));
             }
@@ -208,17 +208,11 @@ impl Generalist {
         if load && kept.is_empty() {
             lines.push(Entry::command(roles::load(), days(loads.min(MAX_LOADS))));
         } else if load {
-            let mut goods: Vec<&str> = v
-                .pads
-                .iter()
-                .filter(|x| x.active && x.cargo < x.capacity)
-                .filter_map(|x| x.good.as_deref())
-                .filter(|g| !kept.contains(g))
-                .collect();
-            goods.sort_unstable();
-            goods.dedup();
-            for g in goods {
-                lines.push(Entry::targeted(roles::load(), g, days(loads.min(MAX_LOADS))));
+            for (g, room) in rooms.iter().filter(|(g, _)| !kept.contains(g)) {
+                let n = loads_of(g, *room);
+                if n > 0 {
+                    lines.push(Entry::targeted(roles::load(), g, days(n.min(MAX_LOADS))));
+                }
             }
         }
         if launch {

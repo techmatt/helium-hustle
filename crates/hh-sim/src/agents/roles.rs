@@ -54,14 +54,9 @@ pub fn fund(axis: &str) -> &'static str {
     command(|c| matches!(&c.effect, Some(CommandEffect::Fund { axis: a }) if a == axis)).unwrap_or("")
 }
 
-/// The command that buys energy, and the building it asks for (484); `None` when content has none.
-pub fn power() -> Option<(&'static str, &'static str)> {
-    content().commands.iter().find(|c| c.produces.get("energy").is_some_and(|e| *e > Fx::ZERO)).and_then(|c| {
-        match &c.requires {
-            Requirement::Building { building, .. } => Some((c.id.as_str(), building.as_str())),
-            _ => None,
-        }
-    })
+/// The command that buys energy (484); `None` when content has none.
+pub fn power() -> Option<&'static str> {
+    content().commands.iter().find(|c| c.produces.get("energy").is_some_and(|e| *e > Fx::ZERO)).map(|c| c.id.as_str())
 }
 
 /// The Promote command of a good.

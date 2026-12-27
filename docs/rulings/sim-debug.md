@@ -28,7 +28,7 @@ Split from [sim.md](sim.md) in 372: the tools that start or play a game for Matt
   1's start) and **Mid-Act 2 (Timeline 4)** (Matt, Dec 26; 501: timeline 4's start as a good
   player would have it, a baseline Matt iterates toward strong and exploiting play from). Wave 1
   is truly beaten in an earlier timeline, the mothership never; 2.6 is the main quest; side
-  quests 1.a, 2.a, 2.c and 2.d are done (granted where the career didn't, 2.d with no ship), 2.b
+  quests 2.a, 2.c, 2.d and 2.h are done (granted where the career didn't, 2.d with no ship), 2.b
   and 2.e to 2.g are not; achievements are the career's own. Both rebuild with the rest.
   When the seed stops fitting, the rebuild sets the next that does (512).
   *Default (484, open):* the checkpoints' career plays skilled with `grow=0` (Act 2 without

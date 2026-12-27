@@ -22,7 +22,7 @@ wave lands. So a second launch of a good the same day pays less than the first.
 
 - **The morning** ([the day](day.md), step 4, after the crowds thin): `level += (rest_level −
   level) × level_drift`, then completed projects' `demand_nudge` is added (the Broadcast
-  Tower's), up to 1.
+  Tower's: the same as a higher `rest_level`, [earth_tech_rows.md](earth_tech_rows.md)), up to 1.
 - **A launch** of the good, after it is paid: `level ×= launch_level_mult`. The Mass Driver's
   launches count as any other. The pay also adds to the good's launch pay since the last wave,
   which splits the next one ([speculators.md](speculators.md)).

@@ -248,6 +248,8 @@ pub struct CommandView {
     /// (489) What one Promote adds to its good's demand today, in percentage points, with the
     /// math; none before Market Awareness and for every other command.
     pub promote_math: Shown<Option<LineMath>>,
+    /// (513) Buy Power's credits and energy a run, each with its math; empty for every other.
+    pub flow_math: Shown<BTreeMap<String, LineMath>>,
     /// The axis whose boredom tool it is (its relief × that axis), if any.
     pub ideology: Option<Text>,
     /// A per-target command folded into one card (docs/rulings/programs.md, the flat
@@ -277,20 +279,23 @@ pub struct PadView {
     pub unpaid: bool,
     pub cargo: Fx,
     pub capacity: Fx,
-    /// (501) `capacity`'s math: the config's, each quest's addition, the talents'.
+    /// (501) `capacity`'s math: the config's, the talents'.
     pub capacity_math: LineMath,
     pub cooldown: u32,
     /// Propellant a launch burns.
     pub fuel: Fx,
-    /// Cargo one Load Pads moves onto it, at most.
+    /// Cargo one Load places in all (513), so the most it adds to this pad.
     pub load: Fx,
     /// The credits it would pay launched now: its worth (`shipments::payout`) times the credit
     /// record's multiplier and `credit_income_mult` (252: the screen showed the worth, short of
     /// what is paid);
-    /// what a best launch and the one-launch quests count (297, `run.stats.best_launch`).
+    /// what a best launch counts (297, `run.stats.best_launch`).
     pub pays: Fx,
-    /// (503) The credits it would pay full, at the same price; 0 with No cargo.
+    /// (503) The credits it would pay full now; 0 with No cargo.
     pub pays_full: Fx,
+    /// (513) `pays_full`'s math while the run's first full launch is to come and sells at 100%
+    /// demand (Big Launch); none otherwise, or with No cargo.
+    pub top_price: Option<LineMath>,
     pub can_launch: bool,
     /// The shared Propellant pool holds a launch's `fuel`.
     pub fueled: bool,
@@ -309,17 +314,31 @@ pub struct PadView {
     pub switch_returns: Fx,
 }
 
+/// (513) What one Load places in all, and what a pad launch burns, draws and waits (its days
+/// returning), each with its math.
+#[derive(Debug, Clone, Serialize)]
+pub struct PadMathView {
+    pub load: LineMath,
+    pub fuel: LineMath,
+    pub energy: LineMath,
+    pub returns: LineMath,
+}
+
 /// The Mass Driver (271), while at least one segment is owned.
 #[derive(Debug, Clone, Serialize)]
 pub struct DriverView {
-    /// `None`: no good picked (it loads nothing).
+    /// `None`: No cargo (it neither loads nor launches).
     pub good: Option<String>,
+    /// (513) The good of the cargo aboard, on No cargo too; none with nothing aboard.
+    pub aboard: Option<String>,
     pub segments: u32,
     pub cargo: Fx,
     /// What it launches at once, when full.
     pub capacity: Fx,
     /// Cargo it loads a day, its working segments together.
     pub per_day: Fx,
+    /// (513) `per_day`'s math: one Load, each working segment.
+    pub load_math: LineMath,
     /// Energy one launch draws.
     pub energy: Fx,
     /// The energy on hand covers a launch's pulse now.
@@ -329,6 +348,8 @@ pub struct DriverView {
     pub ready: bool,
     /// The credits a full launch would pay now (the credit multipliers included).
     pub pays: Fx,
+    /// (513) As a pad's `top_price`, of `pays`.
+    pub top_price: Option<LineMath>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -904,6 +925,7 @@ pub struct View {
     /// Centers go unpaid (the shortfall off the last programs first).
     pub processors_running: u32,
     pub pads: Vec<PadView>,
+    pub pad_math: Shown<PadMathView>,
     /// The Mass Driver (271), once a segment is owned.
     pub mass_driver: Option<DriverView>,
     pub loading_priority: Vec<String>,
@@ -1183,6 +1205,7 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool, peek: bool) -> Vie
         processors_free: program_rules::free(g),
         processors_running: running.iter().sum(),
         pads: trade::pads(r, g),
+        pad_math: Shown::new(skip, "pad_math", || trade::pad_math(r, g)),
         mass_driver: trade::driver(r, g),
         loading_priority: g.run.loading_priority.clone(),
         pad_goods: trade::pad_goods(g),

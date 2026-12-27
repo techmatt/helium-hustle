@@ -304,7 +304,12 @@ impl Line<'_> {
                     }
                     Verb::SetMassDriver => {
                         self.push(span(&w[1..3]), "thing", card("building", shipments::MASS_DRIVER), true, Vec::new());
-                        self.good(target, &w[3..]);
+                        if target == Some(programs::NO_CARGO) {
+                            let aboard = value("Cargo aboard", Fill::Amount(self.g.run.driver.cargo));
+                            self.push(span(&w[3..]), "thing", None, false, vec![aboard]);
+                        } else {
+                            self.good(target, &w[3..]);
+                        }
                     }
                     // Each track's name opens the card of every track the line names.
                     Verb::Focus => {

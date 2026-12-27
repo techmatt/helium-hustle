@@ -43,11 +43,10 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
   eaten; for a material whose owned makers starve, the missing input's maker).
 - **Processors:** the granting building cheapest per processor granted, valued at the credit
   command's credits a step a processor.
-- **The Mass Driver:** a segment's day is its cargo a day of the good it would carry at
-  the pads' price, so segments compete on payback once a good is made. It carries the good the
+- **The Mass Driver:** a segment is worth its one free Load a day of the goods the pads leave
+  lying, at their price (513). It carries the good the
   owned buildings make most of in credits (re-pointed when its good stops being made); its
-  draw and its pulse spread over a load count as use (starve nothing buys the good's makers
-  and energy).
+  launch energy spread over a load counts as use.
 - **Research:** in Act 2 what returns most for its science
   ([generalist-research.md](generalist-research.md)). In Act 1 cheap research first, then the objective's (a rank's Fund research, then
   its axis's tool's; the quest building's), then the table's, then the cheapest. Only research whose
@@ -55,7 +54,7 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
   plants by price and would pay the surcharge on each). While a rank is funded, no science is
   bought for research (idle credits still buy science for Earth Tech while the funnel is
   open; with `idle_ships`, not while a ship class is open).
-- **Earth Tech:** each "Pick one" takes the table's part (Credits +5% at Electrochemistry,
+- **Earth Tech:** each "Pick one" takes the table's part (buildings' 20% less energy at Electrochemistry,
   so no Fuel Cells; the Meditation Garden at its row), at the look it waits; from timeline 2
   only Society is ticked until it opens Carrier-class (skilled alone:
   [generalist-growth.md](generalist-growth.md)); then the tracks ticked are the first of the table's rows not yet reached (else the open passive track whose

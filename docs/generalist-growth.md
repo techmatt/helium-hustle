@@ -15,6 +15,7 @@ second good is worth a pad.
 **What to buy** (`growth`): every purchase is priced with what it needs beside it (its missing
 inputs' makers, energy from the cheapest power maker or from what earns least now, land, the
 share of a pad it fills) and compared on the days its sales take to pay that back.
+The processor steps a good's Loads take are not priced yet (one Load fills one pad since 513).
 
 - A purchase within `grow` days comes before everything but the quest's building when it can
   be paid for, a bottleneck's maker when it can be paid for, and the first lab (most research

@@ -43,8 +43,7 @@ Readings and the basic gauges: [programs-readings.md](programs-readings.md) (345
   `economy::land_owned` (ATLAS's count), not the free land alone; a purchase adds
   `land_per_purchase` (15), so it may overshoot N.
 - **Blocks: `else`, `while`, `until done:`, `continue`, `break`, `breakpoint`** (311; 374; 463): [programs-blocks.md](programs-blocks.md).
-- **Three researches open the language (Matt, Dec 22; 452; replaces 2026-11-21's project,
-  2026-11-23's scattered unlocks, 278, 289 and 293's).** Each is bought once and kept for good,
+- **Three researches open the language (Matt, Dec 22; 452).** Each is bought once and kept for good,
   as 50x and 200x are, so a player comfortable with programming buys them and is done.
   **Programming** (200 science, Act 1): the full editor. **Conditional Logic** (500, needs
   Programming, shown once it is owned): `if`, `else if`, `else`, `while`, `until done:`, `continue`, `break` and
@@ -67,7 +66,7 @@ Readings and the basic gauges: [programs-readings.md](programs-readings.md) (345
   owned when N is more; `run X 0` stops them; the same buildings `pause` took. Text still
   reads the command `Run Simulations`.
 - **New lines (Matt, 2026-12-07; 293),** open with normal programming: `set mass driver
-  <good>`, the good the Mass Driver carries; `=` beside `>`, `<`, `>=`, `<=`.
+  <good>`, the good the Mass Driver carries (513: or `no cargo`, as pads have); `=` beside `>`, `<`, `>=`, `<=`.
 - **The startup program and its lines (Matt, 2026-12-07; 293):** [programs-startup.md](programs-startup.md).
 - **Every line costs the day (2026-11-22, 064; replaces 2026-11-20's free `if`).** Each line
   that runs costs its program's day (430, below), so play is easy to follow at 1×. A line with nothing to
@@ -127,10 +126,12 @@ Readings and the basic gauges: [programs-readings.md](programs-readings.md) (345
 - **No partial purchases (Matt, 2026-11-25; 119).** Every command needs its full cost for
   each execution, or that execution doesn't happen (a red dot naming what's short; its day
   still spent); each run pays its own cost; a buy whose output would overflow its cap
-  doesn't run, judged as the line runs (held + output > cap: Buy Power near the energy cap
-  is skipped even if upkeep would drain it later), for every command with a capped product;
+  doesn't run, judged as the line runs (held + output > cap, even if upkeep would drain it
+  later), for every command with a capped product but Buy Power;
   loading pads still tops up partially (not a purchase); fractions from production rates
-  stay.
+  stay. **Buy Power fills to the cap (Matt, Dec 26; 513):** with any room it pays its
+  full credits, fills energy to the cap and loses the rest, skipped only at or over the cap; its card
+  says so, and the line's result what was gained and lost.
 - **Programming (2026-11-25, replacing 2026-11-24's).** **Programming** is a research-view
   item (placeholder price), on sale from quest 1.6 Friends in High Places' start on (Matt, 2026-11-26); not a quest
   task. Buying it is permanent: a career flag (`programming`) that survives retirement and

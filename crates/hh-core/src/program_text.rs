@@ -1029,7 +1029,13 @@ fn parse_plain(line: &str) -> Result<Op, String> {
             act(Verb::Run, Some(building(&b.join(" "))?), None, a)
         }
         ["set", "mass", "driver", rest @ ..] => {
-            act(Verb::SetMassDriver, Some(good(&rest.join(" "))?.ok_or("set mass driver <good>")?), None, None)
+            let words = rest.join(" ");
+            let to = if norm(&words) == norm(programs::NO_CARGO) {
+                programs::NO_CARGO.to_string()
+            } else {
+                good(&words)?.ok_or("set mass driver <good | no cargo>")?
+            };
+            act(Verb::SetMassDriver, Some(to), None, None)
         }
         ["focus", rest @ ..] => {
             // 420: several tracks, a comma between (`+` reads as one); written back in the

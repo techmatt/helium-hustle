@@ -131,11 +131,12 @@ pub const MODIFIER_KEYS: &[&str] = &[
     "land_cost_growth_mult",
     // 271: Matt's Earth Tech grid (docs/rules/earth_tech_rows.md; each key's one rule is
     // named in docs/rules/modifiers.md).
-    "buy_power_cost_mult",
     "run_simulations_credit_mult",
     "dream_he3_mult",
     "launch_fuel_mult",
-    "driver_energy_mult",
+    // 513: Momentum Tether's energy, Rapid Cycling's return.
+    "launch_energy_mult",
+    "pad_return_mult",
     "ice_extractor_output_mult",
     "land_gain_mult",
     "gap_days_mult",
@@ -192,10 +193,6 @@ pub enum Requirement {
     Flag {
         flag: String,
     },
-    /// The project is completed (in its scope: a building it gates follows it).
-    Project {
-        project: String,
-    },
 }
 
 impl Requirement {
@@ -203,7 +200,6 @@ impl Requirement {
     fn ids_ok(&self, c: &Content) -> bool {
         match self {
             Requirement::None | Requirement::Flag { .. } => true,
-            Requirement::Project { project } => c.project(project).is_some(),
             Requirement::Building { building, .. } => c.building(building).is_some(),
             Requirement::QuestCompleted { quest: q } => c.event(q).is_some_and(|e| e.is_chain()),
             Requirement::Research { research: x } => c.research_item(x).is_some(),
@@ -355,6 +351,10 @@ pub struct Command {
     pub effect: Option<CommandEffect>,
     /// A modifier key scaling both its costs and its production.
     pub scale_modifier: Option<String>,
+    /// (513, Matt) A run that would pass its product's cap fills it to the cap, pays in full and
+    /// loses the rest; it is skipped only at or over the cap (Buy Power alone).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub fills_cap: bool,
     /// (398) The Cortex talents' and Earth Tech's factors on its flows (docs/rules/cortex.md,
     /// *Effects*; `programs::flows`, `programs::flat_boredom`). Absent: none.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -852,7 +852,7 @@ impl Content {
     /// Numbers the chain quests from their order: the `k`th quest of act `a` is `a.k`, its
     /// `beat` and the head of its displayed title (`1.2 — First Shipment`), so a reorder or a
     /// deletion touches only the chain. The data carries neither (a side quest keeps its own
-    /// `beat`, `1.a`, and title).
+    /// `beat`, `2.a`, and title).
     fn number_chain(&mut self) -> Result<(), String> {
         let mut numbers = Vec::new();
         let (mut act, mut k) = (0, 0);

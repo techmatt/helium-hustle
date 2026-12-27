@@ -141,6 +141,11 @@ pub fn would_overflow(r: &Rules, g: &GameState, products: &Amounts) -> bool {
     products.iter().any(|(res, &v)| v > Fx::ZERO && cap(r, g, res).is_some_and(|c| g.amount(res).saturating_add(v) > c))
 }
 
+/// (513) Whether some capped one of `products` is at or over its cap: no room for any of it.
+pub fn full(r: &Rules, g: &GameState, products: &Amounts) -> bool {
+    products.iter().any(|(res, &v)| v > Fx::ZERO && cap(r, g, res).is_some_and(|c| g.amount(res) >= c))
+}
+
 /// The fraction of `needs` the stock covers, at most 1: the scarcest input's (a
 /// building's partial run; a command below 1 fails).
 pub fn input_fraction(g: &GameState, needs: &Amounts) -> Fx {

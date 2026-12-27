@@ -13,7 +13,8 @@ Talent point `n` (0-based) costs `a·rⁿ` Insight (`a` = `cortex.point_base`, `
   Introspect every played day, no yield bonuses, makes `P` × Introspect's yield Insight.
   The base is set so that buys 10 points: `a ≈ P·y·(r − 1)/(r¹⁰ − 1)`, `y` the yield, `P`
   measured on the sim player's timelines 2 and 3, rounded to a clean number no higher (so the
-  10th point is reached). `unlock_points` is on top.
+  10th point is reached). `unlock_points` is on top, and one point for each Earth Tech Axiom node
+  held (513; up to five, gone with the timeline).
 - **Rhetoric's Insight pick** (455; doubled in 497) adds `i` a positive ideology rank each played
   day (its row in [tables/talents.md](tables/talents.md)), no yield on it: at `y/i` ranks in all it
   matches a processor on Introspect. Logic's Run Simulations talent likewise adds a share of `y` a

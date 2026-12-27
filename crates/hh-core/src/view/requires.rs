@@ -83,7 +83,6 @@ pub fn requirement(r: &Rules, req: &Requirement) -> String {
         Requirement::QuestCompleted { quest: q } => quest(q),
         Requirement::Research { research } => name(research),
         Requirement::Flag { flag: f } => flag(r, f),
-        Requirement::Project { project } => name(project),
     }
 }
 

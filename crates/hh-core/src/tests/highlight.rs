@@ -90,10 +90,9 @@ fn a_resource_carries_its_id() {
 fn offsets_are_utf16_units() {
     // `≥` is one UTF-16 unit, an emoji two.
     // 478: a name holding "+25%" is one name, not the resource it starts with.
-    for (line, name) in [
-        ("research ice extractors +25%", "ice extractors +25%"),
-        ("if dream relief +50% researched", "dream relief +50%"),
-    ] {
+    for (line, name) in
+        [("research dream relief +50%", "dream relief +50%"), ("if dream relief +50% researched", "dream relief +50%")]
+    {
         let t = tokens(line).remove(0);
         let at = line.find(name).unwrap();
         assert!(

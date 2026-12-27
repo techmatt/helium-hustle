@@ -335,6 +335,21 @@ fn project_reward(r: &ProjectReward) -> Vec<Row> {
                 row(format!("{} {} cost", cmd(command), res(x)), "add").value(*a).span(was, was + *a).unit("cost")
             })
             .collect(),
+        ProjectReward::ReplaceCommand { command, costs, produces } => {
+            let k = c.command(command).expect("content's check names a command");
+            let of =
+                |x: &hh_core::content::Amounts, own: &hh_core::content::Amounts, word: &str, unit: &'static str| {
+                    x.iter()
+                        .map(|(r, v)| {
+                            let was = own.get(r).copied().unwrap_or(Fx::ZERO);
+                            row(format!("{} {}{word}", cmd(command), res(r)), "set").value(*v).span(was, *v).unit(unit)
+                        })
+                        .collect::<Vec<Row>>()
+                };
+            let mut v = of(costs, &k.costs, " cost", "cost");
+            v.extend(of(produces, &k.produces, "", "yield"));
+            v
+        }
         ProjectReward::SellExcess { resource, credits } => {
             vec![row(format!("{} past its cap sells, credits each", res(resource)), "set")
                 .value(*credits)
@@ -358,7 +373,7 @@ fn research_effect(e: &ResearchEffect) -> Vec<Row> {
                 .unit("cost")]
         }
         ResearchEffect::OverclockCap { value } => vec![row("overclock bonus at most", "set").value(*value)],
-        ResearchEffect::LoadPerExecution { value } => vec![row("cargo a pad each Load", "set").value(*value)],
+        ResearchEffect::LoadPerExecution { value } => vec![row("cargo each Load", "set").value(*value)],
         ResearchEffect::RevealDemand => vec![row("exact demand shown", "flag")],
         ResearchEffect::RevealForecast => vec![row("adversaries' next actions shown", "flag")],
         ResearchEffect::CareerFlag { flag } => vec![row(format!("flag {flag}"), "flag")],
@@ -428,6 +443,9 @@ fn tech_effect(e: &TechEffect) -> Vec<Row> {
         TechEffect::Flag { flag } => vec![row(format!("flag {flag}"), "flag")],
         TechEffect::Ship { ship } => vec![row(format!("opens warship {}", ship_name(ship)), "flag")],
         TechEffect::Axiom { sector } => vec![row(format!("{sector} Axiom"), "add").value(Fx::ONE)],
+        TechEffect::TalentPoints { amount } => {
+            vec![row("talent points", "add").value(Fx::from_int(i64::from(*amount)))]
+        }
     }
 }
 
@@ -445,7 +463,7 @@ fn unlock(u: &Unlock) -> Row {
         }
         Unlock::Modifier { key, value } => modifier_row(key, *value),
         Unlock::TalentPoints { count } => row("talent points", "add").value(Fx::from_int(i64::from(*count))),
-        Unlock::PadCapacity { amount } => row("pad capacity", "add").value(*amount).unit("yield"),
+        Unlock::FirstFullLaunch => row("the first full launch of every run sells at 100% demand", "flag"),
         Unlock::KeepResearch { research } => {
             let name = content().research_item(research).map_or(research.as_str(), |x| x.name.as_str());
             row(format!("every run starts with {name} researched"), "flag")
@@ -582,12 +600,12 @@ fn dump(r: &Rules, config: &Value) -> Dump {
     let c = content();
     let mut cards = Vec::new();
     for p in &c.projects {
-        let bare = lines(&effects::project(&Project { rewards: Vec::new(), ..p.clone() }));
+        let bare = lines(&effects::project(r, &Project { rewards: Vec::new(), ..p.clone() }));
         let mut rows = Vec::new();
         for reward in &p.rewards {
             let one = Project { rewards: vec![reward.clone()], ..p.clone() };
-            let shown = lines(&effects::project(&one)).into_iter().filter(|l| !bare.contains(l)).collect();
-            let stats: Vec<String> = hh_core::view::reward_text(&one).into_iter().take(1).collect();
+            let shown = lines(&effects::project(r, &one)).into_iter().filter(|l| !bare.contains(l)).collect();
+            let stats: Vec<String> = hh_core::view::reward_text(r, &one).into_iter().take(1).collect();
             rows.extend(
                 with_shown(project_reward(reward), shown).into_iter().map(|r| Row { also: stats.clone(), ..r }),
             );

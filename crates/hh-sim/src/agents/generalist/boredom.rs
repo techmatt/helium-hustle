@@ -77,6 +77,7 @@ pub(super) fn steps_a_day(v: &View, id: &str) -> Fx {
 ///   far (at least [`RUN_DAYS_FLOOR`]): about what each later run would save (the
 ///   Blueprint Archive's three, free in later runs, are counted: 105 science).
 /// - `produce_per_day`: its amount before modifiers, at [`made_price`].
+/// - `replace_command` (513): what the output of its steps a day costs less.
 pub(super) fn reward_gain(v: &View, reward: &ProjectReward) -> Fx {
     let per_day = |res: &str| v.resources.iter().find(|x| x.id == res);
     match reward {
@@ -105,6 +106,12 @@ pub(super) fn reward_gain(v: &View, reward: &ProjectReward) -> Fx {
             science * (Fx::ONE - *mult) * made_price(v, "science") / Fx::from_int((v.day as i64).max(RUN_DAYS_FLOOR))
         }
         ProjectReward::ProducePerDay { resource, amount } => *amount * made_price(v, resource),
+        ProjectReward::ReplaceCommand { command, costs, produces } => {
+            let Some(c) = content().command(command) else { return Fx::ZERO };
+            let paid = |x: &BTreeMap<String, Fx>| x.iter().fold(Fx::ZERO, |a, (r, n)| a + *n * unit_price(r));
+            let made = |x: &BTreeMap<String, Fx>| x.values().fold(Fx::ZERO, |a, n| a + *n).max(Fx::EPSILON);
+            steps_a_day(v, command) * (paid(&c.costs) - paid(costs) * made(&c.produces) / made(produces))
+        }
         _ => Fx::ZERO,
     }
 }

@@ -71,6 +71,8 @@ The steps:
    each career as `career` (its `wall_s` 0): read the JSON lines directly. With `--json`, a
    handsfree record also carries `falls` (each timeline as `timelines --json` writes it),
    `achievements` and `bests` beside its text (345). `scripts/falls.py` reads either shape.
+   A career that ran out of ticks short of the timelines asked for (a stalled one) carries `stopped`
+   (513): the table and `falls.py` both count these and list each one's timeline, day and quest.
 
 Seeds are spent as in any read: a fresh read takes them from the ledger ([seeds.md](seeds.md)).
 A read that needs every seed's score at once (`handsfree --stop-losing`) can't farm.

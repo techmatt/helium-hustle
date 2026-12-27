@@ -62,7 +62,7 @@ impl Brain {
                     needs.push(Need::Export(Some(resource.clone())))
                 }
                 Condition::TradeCredits { .. }
-                | Condition::LaunchCredits { .. }
+                | Condition::LaunchDemand { .. }
                 | Condition::ShipmentCompleted { .. } => needs.push(Need::Export(None)),
                 // The rank is the author's to fund; the planner's part is what opens Fund,
                 // and the processors and credits its steps take.

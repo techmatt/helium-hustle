@@ -98,20 +98,20 @@ fn story_timeline_view_has_acts_beats_and_started_side_quests() {
     let q = v.quest.as_ref().unwrap();
     assert_eq!((q.id, q.beat, q.act, q.more), ("qpower_boot_sequence", Some("1.1"), Some(1), true));
     assert!(v.side_quests.is_empty());
-    // Through 1.5: no side quest yet; once speculators have come, Big Launch
-    // (1.a) has started beside 1.5, not done, with its progress.
+    // Act 1 has no side quest (513); at Act 2's start Big Launch (2.h) has started beside 2.1, not
+    // done, with its progress.
     let chain: Vec<_> = crate::content::content().events.iter().filter(|e| e.is_chain()).collect();
-    let at = chain.iter().position(|e| e.id == "qtrade").unwrap();
-    for e in &chain[..=at] {
+    let at = chain.iter().position(|e| e.id == "qexperiments_service").unwrap();
+    for e in &chain[..at] {
         g.career.completed_quests.insert(e.id.clone());
     }
     assert!(r.view(&g).side_quests.is_empty());
-    g.career.flags.insert("speculators_seen".into());
+    g.career.flags.insert("act2".into());
     let v = r.view(&g);
-    let side: Vec<_> = v.side_quests.iter().map(|s| (s.id, s.parent, s.done)).collect();
-    assert_eq!(side, vec![("qbig_launch", Some("qtrade"), false)]);
-    assert!(v.side_quests[0].progress.is_some());
-    assert!(v.story.iter().filter(|s| s.chain).all(|s| s.act == Some(1) && s.beat.is_some()));
+    let big = v.side_quests.iter().find(|s| s.id == "qbig_launch").unwrap();
+    assert_eq!((big.parent, big.done), (Some("qexperiments_service"), false));
+    assert!(big.progress.is_some());
+    assert!(v.story.iter().filter(|s| s.chain).all(|s| s.act.is_some_and(|a| a <= 2) && s.beat.is_some()));
     // The whole chain: every act reached, the last quest has none after it.
     for e in &chain {
         g.career.completed_quests.insert(e.id.clone());
@@ -203,9 +203,9 @@ fn skip_shown(v: &mut crate::view::View) {
         c.pays = Shown::Skipped("pays");
         c.science_math = Shown::Skipped("science_math");
         c.promote_math = Shown::Skipped("promote_math");
-        // Fund's and Promote's figures stay their placeholders in the sim players' view.
+        // Fund's, Promote's and Load Pads' figures stay their placeholders in the sim players' view.
         let text = &content().command(c.id).unwrap().description;
-        if text.contains("{gain}") {
+        if text.contains("{gain}") || text.contains("{load}") {
             c.description = text.as_str().into();
         }
     }
@@ -224,6 +224,7 @@ fn skip_shown(v: &mut crate::view::View) {
     v.ideology_funding = Shown::Skipped("ideology_funding");
     v.nav = Shown::Skipped("nav");
     v.help = Shown::Skipped("help");
+    v.pad_math = Shown::Skipped("pad_math");
     v.activity = Shown::Skipped("activity");
     v.breakdown = Shown::Skipped("breakdown");
     v.names = Shown::Skipped("names");
@@ -258,6 +259,7 @@ fn skip_shown(v: &mut crate::view::View) {
     }
     for c in &mut v.commands {
         c.boredom_math = Shown::Skipped("boredom_math");
+        c.flow_math = Shown::Skipped("flow_math");
     }
     for x in &mut v.readings {
         x.label = Shown::Skipped("label");

@@ -1,39 +1,16 @@
-//! Matt's Dec 5 building rulings (269): the Microwave Receiver once only, no switching off a
-//! building with no upkeep, Proving Grounds' growth, research's flat growth cut (Modular Construction, 350) and its floor,
+//! Matt's Dec 5 building rulings (269): no switching off a building with no upkeep, Proving Grounds' growth, research's flat growth cut (Modular Construction, 350) and its floor,
 //! and the Lava-Tube Vault.
 
 use super::support::{buy, own};
 use super::{f, rules, set, with_tech};
 use crate::action::Action;
 use crate::content::{content, BuildingEffect, ResearchEffect};
-use crate::modules::{economy, projects};
+use crate::modules::economy;
 use crate::state::Verb;
 use crate::{Fx, Rules};
 
 fn building(id: &str) -> &'static crate::content::Building {
     content().building(id).unwrap()
-}
-
-#[test]
-fn the_microwave_receiver_builds_once_at_a_flat_price() {
-    let r = rules();
-    let mut g = r.new_game(1);
-    projects::mark_completed(&mut g, "earth_grid_expansion");
-    let b = building("microwave_receiver");
-    assert_eq!(b.max_count, Some(1));
-    for (res, amount) in &b.cost {
-        set(&mut g, res, &(amount.mul_int(3)).to_string());
-    }
-    set(&mut g, "land", "100");
-    // Storage aside: the test is the limit, so lift the caps the price would pass.
-    own(&mut g, "storage_depot", 10);
-    let first = economy::price(&r, &g, b);
-    r.apply(&mut g, &buy("microwave_receiver")).unwrap();
-    assert_eq!(g.owned("microwave_receiver"), 1);
-    assert_eq!(economy::price(&r, &g, b), first, "its price stays flat");
-    let e = r.apply(&mut g, &buy("microwave_receiver")).unwrap_err();
-    assert!(e.contains("at its limit"), "{e}");
-    assert!(r.view(&g).buildings.iter().find(|v| v.id == "microwave_receiver").unwrap().at_limit);
 }
 
 #[test]
@@ -88,7 +65,7 @@ fn modular_construction_takes_a_twentieth_off_each_building_it_reaches() {
         let (before, after) = (economy::cost_step(&r, &g0, b), economy::cost_step(&r, &g, b));
         assert_eq!(before, b.cost_scaling, "{}: no cut without the research", b.id);
         let excepted = ["tachyon_condenser", "neodymium_mine", "dyson_foundry"].contains(&b.id.as_str());
-        let reached = b.cost_scaling > f("1.1") && b.max_count != Some(1) && !excepted;
+        let reached = b.cost_scaling > f("1.1") && !excepted;
         let want = if reached { b.cost_scaling - f("0.05") } else { b.cost_scaling };
         assert_eq!(after, want, "{}", b.id);
     }
@@ -101,7 +78,7 @@ fn modular_construction_takes_a_twentieth_off_each_building_it_reaches() {
 }
 
 /// The Earth Tech view shows Overclocking at Industry row 2 (350; no add-on since 271), the
-/// Vault's node at Aerospace row 1 and the Mass Driver's at row 2 (Matt's grid, 271).
+/// Vault's node at Aerospace row 1, Earth Grid Expansion's at row 2 and the Mass Driver's at row 7 (513).
 #[test]
 fn the_earth_tech_view_shows_the_building_nodes() {
     let r = rules();
@@ -115,7 +92,8 @@ fn the_earth_tech_view_shows_the_building_nodes() {
     assert_eq!(id, "overclocking");
     assert!(addon.is_none());
     assert_eq!(at("space", 1).unwrap().0, "lava_tube_vaults");
-    assert_eq!(at("space", 2).unwrap().0, "mass_driver_tech");
+    assert_eq!(at("space", 2).unwrap().0, "earth_grid_expansion_tech");
+    assert_eq!(at("space", 7).unwrap().0, "mass_driver_tech");
     assert_eq!(at("space", 4).unwrap().0, "hornet_yards");
 }
 
@@ -220,10 +198,32 @@ fn a_locked_building_names_its_requirement() {
     assert_eq!(reason(&g, "excavator").as_deref(), Some("Needs research: Basic Blueprints"));
     assert_eq!(reason(&g, "lava_tube_vault").as_deref(), Some("Needs Earth Tech: Lava-Tube Vault"));
     assert_eq!(reason(&g, "fuel_cell").as_deref(), Some("Needs Earth Tech: Fuel Cell Array"));
-    assert_eq!(reason(&g, "microwave_receiver").as_deref(), Some("Needs the project Earth Grid Expansion"));
     let mut owned = g.clone();
     own(&mut owned, "excavator", 2);
     assert_eq!(reason(&owned, "excavator").as_deref(), Some("Needs research: Basic Blueprints"));
     let g2 = with_tech(&r, &["lava_tube_vaults"]);
     assert_eq!(reason(&g2, "lava_tube_vault"), None);
+}
+
+/// 513: the Microwave Receiver is a project now and some rows left: a save that holds the building,
+/// a Mass Driver with cargo and what the removed rows gave loads and plays on.
+#[test]
+fn a_save_holding_what_513_removed_loads_and_plays_on() {
+    let r = rules();
+    let mut g = with_tech(&r, &["mass_driver_tech"]);
+    own(&mut g, "mass_driver", 3);
+    g.run.driver.good = Some("he3".into());
+    g.run.driver.cargo = f("63");
+    let mut v: serde_json::Value = serde_json::from_str(&g.to_json()).unwrap();
+    v["run"]["buildings"]["microwave_receiver"] = v["run"]["buildings"]["mass_driver"].clone();
+    v["career"]["projects"]["completions"]["earth_grid_expansion"] = 1.into();
+    for row in ["electrochemistry_credits", "meditation_fund_discount", "ice_extractor_research"] {
+        v["saga"]["timeline"]["earth_tech"]["reached"][row] = 0.into();
+    }
+    let mut old = crate::GameState::from_json(&v.to_string()).unwrap();
+    for _ in 0..4 {
+        r.view(&old);
+        r.advance(&mut old, 100);
+    }
+    assert_eq!(old.run.driver.good.as_deref(), Some("he3"));
 }

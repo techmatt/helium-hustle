@@ -20,7 +20,7 @@ their height*.
 | A list's name | Its entries, and the one in use in a line that looks one up |
 | `up to N` | "Have 6 of 10 now", "Rank 2 of 5 now", or "Completed 1 of 3 now" |
 | `all`, `max` | The number it comes to now: runs, processors, pads, or the daily rate of each cost |
-| A good (`set pads`, `load pads`, `set mass driver`) | Its Resource card, with its stock and its demand |
+| A good (`set pads`, `load pads`, `set mass driver`; not its `no cargo`) | Its Resource card, with its stock and its demand |
 | A resource a `fund` line names, or a name a variable is set to or compared with | Its card, a resource's with its stock |
 | `land` in `buy land` | The land owned in all |
 | A program's letter, or `this` | The processors on it; `this` also which tab it means here |

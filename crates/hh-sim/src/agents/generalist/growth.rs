@@ -61,6 +61,8 @@ pub(super) struct Markets {
     pub energy: Fx,
     /// Days a pad is away or being filled for each launch, at least: its return and [`PAD_LAG`].
     pub pad_days: Fx,
+    /// Cargo one Load places in all, a Mass Driver segment's a day too (513).
+    pub load: Fx,
     /// What multiplies a Load's size (Heavy Lift's; a research's new size is before it).
     pub load_mult: Fx,
 }
@@ -86,8 +88,9 @@ impl Markets {
             promote: demand::promote_share(r, g),
             cargo: shipments::pad_capacity(r, g).max(Fx::ONE),
             fuel: shipments::fuel(r, g),
-            energy: shipments::launch_energy(r),
-            pad_days: Fx::from_int(r.config.module("shipments").map_or(0, |x| x.int("launch_cooldown")) + PAD_LAG),
+            energy: shipments::launch_energy(r, g),
+            pad_days: Fx::from_int(i64::from(shipments::return_days(r, g)) + PAD_LAG),
+            load: shipments::load_amount(r, g),
             load_mult: hh_core::modifiers::modifier(r, g, "cargo_capacity_mult"),
         }
     }
@@ -242,15 +245,6 @@ impl Generalist {
         (ready && b.owned == 0 && b.unlocked && !b.at_limit && reachable(v, b)).then_some(b.id)
     }
 
-    /// The building that opens the command buying energy, while goods wait on energy and it
-    /// isn't owned.
-    pub(super) fn power_line(&self, v: &View) -> Option<&'static str> {
-        let (cmd, id) = roles::power()?;
-        let b = v.building(id)?;
-        let wants = self.grows(v) && self.rich(v) && !command_unlocked(v, cmd) && self.goods_wait(v);
-        (wants && b.unlocked && !b.at_limit && reachable(v, b)).then_some(id)
-    }
-
     /// Too poor to launch (with the growth rule): before the first launch, or the propellant
     /// is not paid for. Every step earns then, whatever it bores.
     pub(super) fn broke(&self, v: &View) -> bool {
@@ -300,7 +294,7 @@ impl Generalist {
         let sold: Fx =
             self.goods(v).iter().filter(|g| g.as_str() != fuel).fold(Fx::ZERO, |a, g| a + have(g).max(Fx::ZERO));
         // Energy a unit sold takes: its loading and its share of a launch's.
-        let load = v.pads.iter().map(|p| p.load).max().filter(|l| *l > Fx::ZERO).unwrap_or(Fx::from_int(5));
+        let load = v.pads.iter().map(|p| p.load).max().filter(|l| *l > Fx::ZERO).unwrap_or(m.load);
         let unit_energy = Fx::from_int(2) / load + m.energy / m.cargo;
         let steps = step_energy(v).mul_int(i64::from(v.processors.min(FED_STEPS)));
         let spare = have("energy") - sold * unit_energy - steps;
@@ -462,7 +456,7 @@ impl Generalist {
         }
         // A Mass Driver segment, for a good the pads leave lying.
         if let Some(d) = v.building(MASS_DRIVER).filter(|d| !full && d.unlocked && !d.at_limit && reachable(v, d)) {
-            let short = (-room).max(Fx::ZERO).min(self.driver.per_segment);
+            let short = (-room).max(Fx::ZERO).min(m.load);
             let g = self.driver_good(v);
             let price = g.and_then(|g| m.price.get(&g).copied()).unwrap_or(Fx::ZERO) * m.rest;
             offer(d.id, Self::worth(v, d) + land_unit.mul_int(i64::from(d.land)), short.mul_int(2), short * price);
@@ -583,7 +577,7 @@ impl Generalist {
         let have = |r: &str| bal.get(r).copied().unwrap_or(Fx::ZERO);
         let fuel = crate::agents::planner::model::FUEL;
         let sold = self.goods(v).iter().filter(|g| g.as_str() != fuel).fold(Fx::ZERO, |a, g| a + have(g).max(Fx::ZERO));
-        let load = v.pads.iter().map(|p| p.load).max().filter(|l| *l > Fx::ZERO).unwrap_or(Fx::from_int(5));
+        let load = v.pads.iter().map(|p| p.load).max().filter(|l| *l > Fx::ZERO).unwrap_or(self.markets.load);
         have("energy") - sold * (Fx::from_int(2) / load + self.markets.energy / self.markets.cargo.max(Fx::ONE))
     }
 

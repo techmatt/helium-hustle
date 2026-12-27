@@ -8,5 +8,5 @@ if mass_driver owned = 0
     20x buy propellant
 else
   set mass driver he3
-# Aerospace row 5's pick halves a launch's energy (skipped until the row is reached)
-pick driver_efficiency
+# Aerospace row 5's pick doubles what each segment loads a day (skipped until the row is reached)
+pick heavy_lift

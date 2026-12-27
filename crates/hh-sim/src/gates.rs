@@ -20,7 +20,7 @@ fn unlock(u: &Unlock) -> String {
         Unlock::Grant { resource, amount } => format!("grant {} {resource}", crate::effect_lines::num(*amount)),
         Unlock::Modifier { key, value } => format!("modifier {key} x{value}"),
         Unlock::TalentPoints { count } => format!("talent points +{count}"),
-        Unlock::PadCapacity { amount } => format!("pad capacity +{}", crate::effect_lines::num(*amount)),
+        Unlock::FirstFullLaunch => "each run's first full launch at 100% demand".to_string(),
         Unlock::KeepResearch { research } => format!("keeps research {research}"),
         Unlock::StartWith { resource, amount } => {
             format!("runs start with {} {resource}", crate::effect_lines::num(*amount))

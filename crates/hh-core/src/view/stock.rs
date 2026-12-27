@@ -288,7 +288,6 @@ fn lock_reason(g: &GameState, b: &Building) -> Option<String> {
         R::Building { building, count } => format!("Needs {count} {}", name(building)),
         R::QuestCompleted { quest } => format!("Opens once {} is done", name(quest)),
         R::Research { research } => format!("Needs research: {}", name(research)),
-        R::Project { project } => format!("Needs the project {}", name(project)),
         R::Flag { flag } => match super::requires::tech_granting(flag) {
             Some((_, Some(p))) => format!("Needs Earth Tech: {}", p.name),
             Some((t, None)) => format!("Needs Earth Tech: {}", t.name),

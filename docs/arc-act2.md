@@ -45,12 +45,13 @@ text is a modal beat in 2199 (timeline 1). Fleet strength is an estimate
 | 2.e Known on Earth `qknown_on_earth` (side, beside 2.1 on flag `later_timeline`; 501) | rank 5 on all three axes on one day (2.b takes each at its best) | for good: Geopolitical Intelligence owned from day 0 | draft |
 | 2.f Early Warning `qearly_warning` (side, beside 2.1 on flag `atlas_met`; 501) | 250 land owned, free and built on (Matt) | for good: Threat Forecasting owned from day 0 | draft |
 | 2.g Charged Start `qcharged_start` (side, beside 2.1 on flag `act2`; 501) | 600 Energy held at once (Matt) | for good: every run starts with 100 Energy | draft |
+| 2.h Big Launch `qbig_launch` (side, beside 2.1 on flag `act2`; 513) | a full launch, by pad or Mass Driver, at 90% demand or more, speculators counted (Matt) | for good: each run's first full launch sells at 100% demand | draft |
 
 **Act 2's first run opens** (288, what Act 1 no longer has): the first retirement's
 `first_retirement` (flag `retired`): the Retirement panel (voluntary retirement), Blueprint
 Archive and Foundation Grant, and Daydreaming, Thought Experiments (Theorize) and
 Recreation Dome Blueprints (the Dome needs them) once each run's Lab is built; `act2_opened`
-(flag `act2`, once the calendar runs): the side quest 2.a; Running on Fumes (309,
+(flag `act2`, once the calendar runs): the side quests 2.a, 2.g and 2.h; Running on Fumes (309,
 by the boredom cap Act 2 has); and the three rank-5 ideology projects, together.
 
 The story's beats ([storyline-beats.md](storyline-beats.md#act-2-beats)) as built: Pressure valve, Rules, not orders

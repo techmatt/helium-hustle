@@ -479,20 +479,20 @@ fn artificial_cognition_opens_the_cortex_for_good_and_boosts_insight_while_built
 }
 
 #[test]
-fn a_timeline_end_clears_timeline_projects_and_their_buildings_but_keeps_forever_ones() {
+fn a_timeline_end_clears_timeline_projects_and_what_they_replace_but_keeps_forever_ones() {
     let r = rules();
     let mut g = revealed(&r);
-    let receiver = crate::content::content().building("microwave_receiver").unwrap();
-    assert!(!crate::modules::economy::requirement_met(&g, &receiver.requires));
-    g.career.projects.completions.insert("earth_grid_expansion".into(), 1);
-    assert!(crate::modules::economy::requirement_met(&g, &receiver.requires), "its project opens it");
+    let replaced = |g: &GameState| crate::modules::projects::replaced_command(g, "buy_power").is_some();
+    assert!(!replaced(&g));
+    g.career.projects.completions.insert("microwave_receiver".into(), 1);
+    assert!(replaced(&g), "the Microwave Receiver replaces Buy Power");
     // A forever book's progress and completions (no forever row yet: the book itself).
     g.career.forever_projects.completions.insert("some_forever".into(), 3);
     g.career.forever_projects.progress.insert("some_forever".into(), [("credits".to_string(), f("5"))].into());
     reach_arrival(&r, &mut g);
     assert_eq!(g.saga.ended, 1);
     assert!(g.career.projects.completions.is_empty(), "timeline projects reset");
-    assert!(!crate::modules::economy::requirement_met(&g, &receiver.requires), "the building follows its project");
+    assert!(!replaced(&g), "Buy Power is back to its own with the timeline");
     assert_eq!(g.career.forever_projects.completions.get("some_forever"), Some(&3));
     assert_eq!(g.career.forever_projects.progress["some_forever"]["credits"], f("5"), "forever progress survives");
 }
@@ -647,8 +647,9 @@ fn quiet_days_count_from_the_last_order() {
 fn scope_icons_show_legacy_until_the_reveal_then_eternal() {
     let r = rules();
     let mut g = r.new_game(7);
-    // 1.a Big Launch (a modifier reward) started.
-    g.career.flags.insert("speculators_seen".into());
+    // Big Launch (a lasting reward) started.
+    g.career.flags.insert("act2".into());
+    g.career.completed_quests.insert("qexperiments_service".into());
     g.career.completed_quests.insert("qa_voice".into());
     g.career.completed_quests.insert("qtrade".into());
     g.career.completed_quests.insert("qfirst_shipment".into());

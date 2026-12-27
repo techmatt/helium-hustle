@@ -12,7 +12,6 @@ pub fn requirement_met(g: &GameState, req: &Requirement) -> bool {
         Requirement::QuestCompleted { quest } => g.career.completed_quests.contains(quest),
         Requirement::Research { research } => g.run.research.contains(research),
         Requirement::Flag { flag } => crate::modules::career::flag_set(g, flag),
-        Requirement::Project { project } => crate::modules::projects::completed(g, project),
     }
 }
 
@@ -91,13 +90,10 @@ pub fn unfloored_step(r: &Rules, g: &GameState, b: &Building) -> Fx {
 }
 
 /// The flat growth cuts (Modular Construction since 350) can reach `b` (Matt, Dec 5; 269): its `cost_scaling` is
-/// above `building_growth_floor`, it isn't once-only (`max_count` 1) and some cut in content
-/// doesn't leave it out (`research::growth_cut_excepted`: the Act 3+ placeholders get no
+/// above `building_growth_floor` and some cut in content doesn't leave it out (`research::growth_cut_excepted`: the Act 3+ placeholders get no
 /// cut and no floor). Which cuts done reach it: `research::growth_cut`.
 pub fn growth_cut_applies(r: &Rules, b: &Building) -> bool {
-    b.cost_scaling > r.p.economy.building_growth_floor
-        && b.max_count != Some(1)
-        && !crate::modules::research::growth_cut_excepted(&b.id)
+    b.cost_scaling > r.p.economy.building_growth_floor && !crate::modules::research::growth_cut_excepted(&b.id)
 }
 
 /// Each land purchase's price step: `land_cost_scaling`, its growth × the talents'

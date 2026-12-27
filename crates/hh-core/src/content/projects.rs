@@ -110,6 +110,13 @@ pub enum ProjectReward {
         command: String,
         costs: Amounts,
     },
+    /// `command` costs `costs` and makes `produces` instead of its own while completed (513: the
+    /// Microwave Receiver's Buy Power), before every factor on it.
+    ReplaceCommand {
+        command: String,
+        costs: Amounts,
+        produces: Amounts,
+    },
     /// `resource` made past its cap is sold at the day's clamp for `credits` each while
     /// completed (283: the Power Export Treaty's excess energy), paid as income.
     SellExcess {

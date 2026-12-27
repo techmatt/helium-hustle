@@ -42,6 +42,10 @@ struct Record<'a> {
     achievements: Option<&'a [String]>,
     #[serde(skip_serializing_if = "Option::is_none")]
     bests: Option<&'a [String]>,
+    /// (513) Where the career stopped, when it fell short of the timelines asked for (a
+    /// `career` holds its own).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    stopped: Option<timelines::Stopped>,
 }
 
 /// A record as `--table` reads it (a `career` is left for the reader).
@@ -53,6 +57,7 @@ struct Line {
     score: Option<u32>,
     cap: Option<u32>,
     length: Option<String>,
+    stopped: Option<timelines::Stopped>,
 }
 
 fn line(r: &Record) -> String {
@@ -112,11 +117,13 @@ fn play(first: u64, count: u64, args: &[String], threads: usize) -> Result<Strin
                     falls: None,
                     achievements: None,
                     bests: None,
+                    stopped: None,
                 };
                 if r.json {
                     rec.career = Some(c);
                 } else {
                     rec.text = Some(timelines::text(&r, &c, false));
+                    rec.stopped = c.stopped;
                 }
                 out.push_str(&line(&rec));
             }
@@ -148,6 +155,7 @@ fn play(first: u64, count: u64, args: &[String], threads: usize) -> Result<Strin
                     falls: r.json.then_some(c.falls.as_slice()),
                     achievements: r.json.then_some(c.achievements.as_slice()),
                     bests: r.json.then_some(c.bests.as_slice()),
+                    stopped: c.short.clone(),
                 };
                 out.push_str(&line(&rec));
             }
@@ -157,8 +165,9 @@ fn play(first: u64, count: u64, args: &[String], threads: usize) -> Result<Strin
     Ok(out)
 }
 
-/// The read's records as the plain command prints them: each seed's text in order, and
-/// handsfree's mean-score line after more than one (`handsfree::mean_line`, the same code).
+/// The read's records as the plain command prints them: each seed's text in order,
+/// handsfree's mean-score line after more than one (`handsfree::mean_line`, the same code), and
+/// (513) the careers that fell short of the timelines asked for, each with where it stopped.
 pub fn table(text: &str) -> Result<String, String> {
     let mut out = String::new();
     let mut lines = Vec::new();
@@ -181,6 +190,11 @@ pub fn table(text: &str) -> Result<String, String> {
         let scores: Vec<u32> = lines.iter().map(|l| l.score.unwrap_or_default()).collect();
         let (cap, length) = (lines[0].cap.unwrap_or_default(), lines[0].length.clone().unwrap_or_default());
         out.push_str(&handsfree::mean_line(&scores, cap, &length));
+    }
+    let short: Vec<String> =
+        lines.iter().filter_map(|l| l.stopped.as_ref().map(|x| format!("  seed {}: {}\n", l.seed, x.line()))).collect();
+    if !short.is_empty() {
+        out.push_str(&format!("{} of {} careers fell short:\n{}", short.len(), lines.len(), short.concat()));
     }
     Ok(out)
 }
@@ -305,7 +319,13 @@ mod tests {
             let r = timelines::parse(&args("--timelines 1 --max-ticks 1500")).unwrap().unwrap();
             [3, 4].map(|seed| timelines::text(&r, &r.play(seed).unwrap(), false)).concat()
         });
-        assert_eq!(table(&out).unwrap(), plain);
+        // The table is those texts, then the careers that fell short (513), each with where it stopped.
+        let all = table(&out).unwrap();
+        let short = all.strip_prefix(plain.as_str()).unwrap_or_else(|| panic!("{all}"));
+        assert!(
+            short.contains("2 of 2 careers fell short:") && short.matches("career day 1500").count() == 2,
+            "{short}"
+        );
         let json = run_text(3, 1, &args(&format!("{a} --json")), 1, t.clone()).unwrap();
         assert!(json.contains("\"career\":{") && json.contains("\"wall_s\":0.0"));
         assert!(table(&json).is_err(), "json records have no text");
@@ -335,7 +355,8 @@ mod tests {
         assert!(matches!(e, Fail::Usage(s) if s.contains("the seeds are the farm's")));
     }
 
-    /// handsfree's table ends with the mean line `handsfree::run` prints.
+    /// handsfree's table ends with the mean line `handsfree::run` prints, then the careers that
+    /// fell short (513).
     #[test]
     fn a_handsfree_table_ends_with_the_mean_line() {
         let rec = |seed: u64, score: u32| {
@@ -351,6 +372,14 @@ mod tests {
                 falls: Some(&[]),
                 achievements: Some(&[]),
                 bests: None,
+                stopped: (score == 9).then(|| timelines::Stopped {
+                    timeline: 1,
+                    run: 3,
+                    day: 4102,
+                    quest: Some("qfeed_the_yards".into()),
+                    ended: 0,
+                    want: 8,
+                }),
             })
         };
         let text = format!("{}{}", rec(1, 2), rec(2, 9));
@@ -363,7 +392,9 @@ mod tests {
         }
         assert_eq!(
             table(&text).unwrap(),
-            "seed 1 report\nseed 2 report\nmean score 5.50 over 2 seeds (a career with no win counts 9); length 3 lines (a 3)\n"
+            "seed 1 report\nseed 2 report\nmean score 5.50 over 2 seeds (a career with no win counts 9); length 3 lines (a 3)\n\
+             1 of 2 careers fell short:\n  \
+             seed 2: 0 of 8 timelines, stopped in timeline 1, run 3, career day 4102, at quest qfeed_the_yards\n"
         );
     }
 }

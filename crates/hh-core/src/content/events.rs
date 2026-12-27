@@ -96,9 +96,10 @@ pub enum Condition {
     TradeCredits {
         amount: Fx,
     },
-    /// One launch this run paid at least `amount` credits.
-    LaunchCredits {
-        amount: Fx,
+    /// (513) One full launch this run, a pad's or the Mass Driver's, sold at a demand of at least
+    /// `at_least`, its speculators counted (`run.stats.best_demand`).
+    LaunchDemand {
+        at_least: Fx,
     },
     /// One launch this run carried at least `amount` of the good.
     LaunchCargo {
@@ -228,11 +229,9 @@ pub enum Unlock {
     TalentPoints {
         count: u32,
     },
-    /// (501) A pad holds `amount` more cargo while the quest counts as completed, added before
-    /// `pad_capacity_mult` (Big Launch; read live, `shipments::pad_capacity`).
-    PadCapacity {
-        amount: Fx,
-    },
+    /// (513) The first full launch of each later run sells at 100% demand (Big Launch;
+    /// `run.top_price`). Nothing as the quest completes.
+    FirstFullLaunch,
     /// (501) The research item is owned at once and from day 0 of every later run, through
     /// falls (`research::kept`).
     KeepResearch {
@@ -261,13 +260,12 @@ impl Unlock {
             Unlock::Grant { resource, amount } => c.resource(resource).is_some() && *amount > Fx::ZERO,
             Unlock::Modifier { key, value } => MODIFIER_KEYS.contains(&key.as_str()) && *value > Fx::ZERO,
             Unlock::TalentPoints { count } => *count > 0,
-            Unlock::PadCapacity { amount } => *amount > Fx::ZERO,
             // A career-flag item is already kept once bought: nothing here gives its flag.
             Unlock::KeepResearch { research } => c
                 .research_item(research)
                 .is_some_and(|x| !x.effects().iter().any(|e| matches!(e, ResearchEffect::CareerFlag { .. }))),
             Unlock::StartWith { resource, amount } => c.resource(resource).is_some() && *amount > Fx::ZERO,
-            Unlock::BonusShip => true,
+            Unlock::BonusShip | Unlock::FirstFullLaunch => true,
         }
     }
 }
@@ -279,7 +277,7 @@ pub struct Event {
     /// `story` events are the quest chain, in file order; `side` quests
     /// complete once a career beside it; `ongoing` fire once a run.
     pub category: String,
-    /// A side quest's beat id (`1.a`, `2.a` ...); a chain quest's is derived from the
+    /// A side quest's beat id (`2.a`, `2.b` ...); a chain quest's is derived from the
     /// chain at load (`1.1` ..., `Content::number_chain`), never in the data.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub beat: Option<String>,

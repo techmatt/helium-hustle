@@ -31,7 +31,7 @@ with a save written:
     only if no timeline was won before it (the mothership never destroyed), the main quest then
     is `quest` (2.6 Silence the Resonator, so wave 1 was beaten) and no quest of `open` (2.b, 2.e,
     2.f, 2.g) is done: a seed where any fails doesn't fit. It owns the three program researches;
-    side quests 1.a, 2.a, 2.c and 2.d the career didn't finish are granted (`side_quest`).
+    side quests 2.a, 2.c, 2.d and 2.h the career didn't finish are granted (`side_quest`).
     The career then runs on to its third fall, and `make` takes ~20 s; this file is the big one (~1 MB).
   - `telescope_run` ("Telescope run", dev only; Matt's P1 ruling,
     [rulings/sim-players.md](rulings/sim-players.md); kept for `strategy read telescope_run`):

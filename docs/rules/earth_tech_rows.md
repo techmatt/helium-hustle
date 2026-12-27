@@ -12,10 +12,9 @@ row pages. "Opens" a building, commands, a project or research: the row's flag o
 unlock makes it available while the row is held (a research shows only then: `visible_when:
 earth_tech`). A row the design leaves unnamed shows an effect label.
 
-**Keys added for the grid** (271; the values are content's): `buy_power_cost_mult` (Buy Power's
-credits), `run_simulations_credit_mult` (Run Simulations' pay), `dream_he3_mult` (Dream's Helium-3:
-[dream.md](dream.md)), `launch_fuel_mult` (a pad launch's propellant) and `driver_energy_mult` (a
-Mass Driver launch's energy: [shipments.md](shipments.md)), `ice_extractor_output_mult`,
+**Keys added for the grid** (271; the values are content's): `run_simulations_credit_mult` (Run Simulations' pay), `dream_he3_mult` (Dream's Helium-3:
+[dream.md](dream.md)), `launch_fuel_mult`, `launch_energy_mult` and `pad_return_mult` (513; a pad
+launch's propellant and energy, and the days it returns: [shipments.md](shipments.md)), `ice_extractor_output_mult`,
 `land_gain_mult` (every land gain: [economy.md](economy.md)), `gap_days_mult` (the retirement
 gap's length: [career.md](career.md)). The other keys rows use: [modifiers.md](modifiers.md).
 
@@ -27,13 +26,15 @@ Fringe R9's once-done rule; 293: `all {all}`, every one of a list, no shipped ro
 value}`, more output on each execution (Theorize's Insight, `programs::flows`); `science_per_scout {value}`, science a
 run day per swarm scout alive, under the source `scout_study` (in the run's day after the
 speculators' countdown, before the day's rate and clamp, so the funnel takes its share;
-`earth_tech::scout_science`).
+`earth_tech::scout_science`); `talent_points {amount}` (513), talent points while the row is held
+(`earth_tech::talent_points`, in `cortex::points`).
 
 ## Rows
 
 **Axiom nodes** (Matt, Dec 5; 268, typed in 270; row 8, and Fringe's second in row 10). Each held gives the Cortex one Axiom of the
 branch its `axiom` effect names (`earth_tech::axioms`, added to the tree's:
-[cortex.md](cortex.md)): each track's is the branch whose capstone boosts that track. It goes
+[cortex.md](cortex.md)): each track's is the branch whose capstone boosts that track. Each also
+gives one talent point while held (Matt, Dec 26; 513), which the Cortex's points tooltip names. Both go
 with the timeline (a fall wipes it with the Cortex setup), and carries a placeholder bonus as
 its add-on, never on its track's lever key (271).
 
@@ -60,17 +61,27 @@ grants*); **Fringe Dividends** gives `credit_income_mult` on every credit the ru
 
 **The building picks** (289): Electrochemistry (Industry R1) and Meditation Garden (Society
 R2) are each a "Pick one" that keeps the row's name: the part that opens the building (by its flag,
-`electrochemistry` or `meditation_garden`) or a small bonus. Industry R7
-is a pick between a building and a research item; every other building row opens its own outright.
+`electrochemistry` or `meditation_garden`) or a bonus: 20% less building energy upkeep
+(`building_energy_upkeep_mult`), or 15% more ideology from every Fund (`ideology_gain_mult`). Every
+other building row opens its own outright.
+
+**Earth Grid Expansion** (Aerospace R2; 513): its flag (`buy_power`) opens the Buy Power command, and the row held
+offers the **Microwave Receiver** project, which replaces Buy Power with a better one
+(`replace_command`: [projects-rewards.md](projects-rewards.md)).
+
+**The Broadcast Tower** (Society R5): its project's `demand_nudge` is said as what it does to the
+level a market rests at. Drift takes `level_drift` of the gap to `rest_level` each day, so adding
+`amount` a day is the same as resting at `rest_level + amount ÷ level_drift`
+(`demand::nudged_rest`; a test plays both): the card gives the two levels.
 
 **Artificial Cognition** (Society R1, 271; row 1 since 289, so quest 2.2 doesn't wait on a late row): the Earth Tech tutorial. Its global project
 ([projects.md](projects.md)) unlocks while the row is held (no longer at quest 2.2's
 activation); quest 2.2 points the player to the row and completes on the project, which opens
 the Cortex for good. The row is `"shown": true`, named from the start.
 
-**Fringe R9, "100 starting science"** (271): the row opens a `forever` project (a career's:
-kept through every fall) whose reward is science at the start of every run
-(`starting_resources`); once that project is completed, the row's modifier holds instead
+**Fringe R9, Lasting science** (271): the row opens a `forever` project (a career's:
+kept through every fall) whose rewards are science at the start of every run
+(`starting_resources`) and, since 513, a little every day (`produce_per_day`); once that project is completed, the row's modifier holds instead
 (`when: project_completed`, on all science made), and the project is no longer offered.
 
 **Fringe R4, Theorize gives Insight** (`theorize_insight`; 452: as soon as the row is reached,

@@ -239,6 +239,49 @@ pub struct Career {
     /// record were not read and hold their empty values. Written only when true.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub lean: bool,
+    /// (513) Where it stopped, when it fell short of the timelines asked for.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub stopped: Option<Stopped>,
+}
+
+/// Where a career that fell short of the timelines asked for stopped (513): out of ticks in
+/// timeline `timeline` (0: Act 1), on career day `day`, its main quest `quest`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, serde::Deserialize)]
+pub struct Stopped {
+    pub timeline: u32,
+    pub run: u32,
+    pub day: u64,
+    pub quest: Option<String>,
+    /// Timelines it finished, of those asked for.
+    pub ended: u32,
+    pub want: u32,
+}
+
+impl Stopped {
+    /// Where the session stands now, `ended` of `want` timelines finished.
+    pub fn at(s: &Session, ended: usize, want: u32) -> Stopped {
+        let g = &s.state;
+        Stopped {
+            timeline: g.saga.timeline.as_ref().map_or(0, |t| t.number),
+            run: g.career.retirements + 1,
+            day: g.tick,
+            quest: hh_core::modules::events::active_quest(g).map(|q| q.id.clone()),
+            ended: ended as u32,
+            want,
+        }
+    }
+
+    pub fn line(&self) -> String {
+        let place = if self.timeline == 0 { "Act 1".to_string() } else { format!("timeline {}", self.timeline) };
+        format!(
+            "{} of {} timelines, stopped in {place}, run {}, career day {}, at quest {}",
+            self.ended,
+            self.want,
+            self.run,
+            self.day,
+            self.quest.as_deref().unwrap_or("none")
+        )
+    }
 }
 
 struct Falls {
@@ -798,6 +841,7 @@ pub fn career_from(
 ) -> Result<Career, String> {
     #[cfg(not(target_arch = "wasm32"))]
     let start_time = std::time::Instant::now();
+    let asked = want;
     let (mut s, want) = start(config, seed, want, frozen)?;
     let mut agent = agents::build(spec, seed)?;
     let mut w = falls(&s, want, send);
@@ -808,6 +852,7 @@ pub fn career_from(
         w = resumed(&s, w);
     }
     drive(&mut s, agent.as_mut(), max_ticks, &mut w)?;
+    let stopped = (!w.done(&s)).then(|| Stopped::at(&s, w.falls.len(), asked));
     if let Some(f) = &frozen.save {
         let f = &seeded(f, seed);
         let dir = std::path::Path::new(f).parent().filter(|d| !d.as_os_str().is_empty());
@@ -831,6 +876,7 @@ pub fn career_from(
         achievements,
         bests,
         lean: frozen.lean,
+        stopped,
     })
 }
 
@@ -951,7 +997,7 @@ pub fn parse(args: &[String]) -> Result<Option<Read>, Fail> {
 /// A career's text report. `timed`: its wall time on the first line (the farm's records
 /// leave it out: no two machines reproduce it).
 pub fn text(r: &Read, c: &Career, timed: bool) -> String {
-    let (player, want, max_ticks, send) = (&r.player, r.want, r.max_ticks, &r.send);
+    let (player, max_ticks, send) = (&r.player, r.max_ticks, &r.send);
     let mut t = String::new();
     let wall = if timed { format!(", {:.1}s", c.wall_s) } else { String::new() };
     let _ = writeln!(t, "seed {} player {} ({}): {} ticks{wall}", c.seed, player, c.agent, c.ticks);
@@ -1114,8 +1160,8 @@ pub fn text(r: &Read, c: &Career, timed: bool) -> String {
             let _ = writeln!(t, "  launches at: {}", launches.join(", "));
         }
     }
-    if (c.falls.len() as u32) < want {
-        let _ = writeln!(t, "stopped after {} of {want} timelines (max ticks {max_ticks})", c.falls.len());
+    if let Some(x) = &c.stopped {
+        let _ = writeln!(t, "fell short: {} (max ticks {max_ticks})", x.line());
     }
     // 282: achievement entries by when they were earned (timeline 0: Act 1).
     let earned: Vec<String> = c

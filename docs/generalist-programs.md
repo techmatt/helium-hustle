@@ -5,7 +5,7 @@ prices goods, inputs and boredom at. Numbers are strategy, not rules (docs/rulin
 knob in one line: [rulings/sim-knobs.md](rulings/sim-knobs.md).
 
 - **Programs** (plain lines, no loadout; 433 read an `if` on the fuel buy, the
-  target's `build` lines and tighter pad lines no better, so none is written): loads for the goods on hand (the most any pad takes) with a launch on
+  target's `build` lines and tighter pad lines no better, so none is written): loads for the goods on hand (each good's room on its pads over a Load, as one Load fills one pad: 513) with a launch on
   each side (406, `launch_first`: the first on the day's energy, before the loads spend it;
   with no loads, one launch); buys of what the target is short
   (a waiting pad's fuel first; with `shipper` in Act 2 a launch's fuel whenever a pad
@@ -28,8 +28,8 @@ knob in one line: [rulings/sim-knobs.md](rulings/sim-knobs.md).
   (runs half as long, a third less fleet, 498).
 - **Under `grow` (Act 2, 484):** the loads name their goods while the next building waits on one a
   pad would take; every active pad's fuel is kept (and the Fuel Cells' burn), once the run has
-  launched or a pad is half full; with the Microwave Receiver, Buy Power fills the store whenever
-  credits pass what is held; one processor on its own tab (slot 4) runs a Promote for each good
+  launched or a pad is half full; once Buy Power is open it fills the store whenever
+  credits pass what is held, a last run where most of it fits (513); one processor on its own tab (slot 4) runs a Promote for each good
   shipped in turn; and Introspect waits while the run is too poor to launch.
 - **Prices:** a pad good's price is what the engine pays for a unit launched now
   (`shipments::pay`), read at every look. A credit command's step is the engine's figure

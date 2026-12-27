@@ -41,6 +41,9 @@ pub struct CortexView {
     /// Of `points`, those kept for good: Artificial Cognition's first completion (290,
     /// `unlock_points`), quest and achievement rewards.
     pub bonus_points: u32,
+    /// (513) Of `points`, those the Earth Tech rows held now give, each with its row's name:
+    /// they go with the timeline.
+    pub earth_tech_points: Vec<TechPoints>,
     /// A point is free in the build and some open talent could take it (290): the nav
     /// tile's green dot.
     pub spendable: bool,
@@ -66,6 +69,13 @@ pub struct CortexView {
     /// (360) The Talents library: each saved setup, its talent count and whether it could
     /// load now.
     pub talents: super::Shown<Vec<SetupSlot>>,
+}
+
+/// (513) Talent points a held Earth Tech row gives, by its name.
+#[derive(Debug, Clone, Serialize)]
+pub struct TechPoints {
+    pub name: String,
+    pub points: u32,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -400,6 +410,10 @@ pub fn build(r: &Rules, g: &GameState, skip: bool) -> Option<CortexView> {
         draft: base.is_some(),
         draft_changes: (nodes.iter().filter(|n| n.draft).count() + theorems.iter().filter(|t| t.draft).count()) as u32,
         bonus_points: cortex::bonus_points(r, g) + crate::modules::achievements::talent_points(r, g),
+        earth_tech_points: crate::modules::earth_tech::talent_points(g)
+            .into_iter()
+            .map(|(id, points)| TechPoints { name: content().earth_tech_name(id).to_string(), points })
+            .collect(),
         spendable: cortex::spendable(r, g),
         auto: g.career.cortex_auto.as_ref().map(|l| {
             let left = cortex::unmet(l, setup);

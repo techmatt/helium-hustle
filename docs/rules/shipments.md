@@ -21,48 +21,56 @@ index is below the number of working Launch Pads (active, upkeep paid:
 [economy.md](economy.md)): switching Launch Pads off, or leaving their upkeep unpaid, idles
 the last pads, which keep their cargo.
 
-**Loading** (the Load Pads command). Every active, unpaused pad with a good that is not returning, in loading-priority order of its
-good (then pad order), takes from its good's stockpile:
+**Loading** (the Load Pads command; Matt, Dec 26; 513). One run is one **Load**: it has a Load's
+cargo to place in all, whatever the number of pads. It goes to the active, unpaused pads with a
+good that are not returning, in the loading-priority order of their goods, within a good the
+fullest pad that isn't full first (ties by pad order), each taking
 
-`take = min(load amount, pad capacity − cargo, stockpile)` (never below 0)
+`take = min(what is left of the Load, pad capacity − cargo, stockpile)` (never below 0)
 
-where `load amount = load_per_execution × cargo_capacity_mult`. Bought research with a
-`load_per_execution` effect replaces the config value (Shipping Efficiency: 7). Pads load
-in the loading-priority order of their good; pad order only breaks ties within a good, so a
-short stockpile fills that good's first pads and leaves its later ones short. A partial
-load is fine: the pad takes what there is.
+What doesn't fit a pad, or whose good has run out, goes on to the next, so nothing is wasted. A
+line naming a good places its Load among that good's pads. Two processors on the line place two
+Loads.
+
+A Load is `load_per_execution × cargo_capacity_mult` (`shipments::load_amount`). Bought research with a
+`load_per_execution` effect replaces the config value (Shipping Efficiency: 5). So a full pad of
+100 takes 20 Loads of 5 and returns in 20 days: one processor keeps two such pads busy.
 
 **Can launch.** A pad can launch when it is active, not returning, it holds some cargo,
-propellant on hand is at least its fuel: `fuel_per_pad × launch_fuel_mult` (Momentum
-Tether research, ×0.5; 271), and (405, Matt) the energy on hand, counted at most to the
-energy cap (`energy_on_hand`), is at least `energy_per_pad` (no modifier). The view's pad
+propellant on hand is at least its fuel: `fuel_per_pad × launch_fuel_mult`, and (405, Matt) the
+energy on hand, counted at most to the energy cap (`energy_on_hand`), is at least
+`energy_per_pad × launch_energy_mult` (Momentum Tether research halves both; 271, 513). The view's pad
 `powered` says so; a full pad's card shows what is on hand against it in red, as for propellant, and one short of
 it reads "Full: needs N energy" (a blocked pad, as one short of propellant).
 
 **The Launch Pads command** launches, in pad order, every unpaused pad that can launch and holds a
-full **pad capacity**: (`pad_cargo_capacity` + the `pad_capacity` of each completed quest, 1.a Big
-Launch's flat 20, 501) × `pad_capacity_mult` (the Cortex's), everywhere it is read
+full **pad capacity**: `pad_cargo_capacity` × `pad_capacity_mult` (the Cortex's), everywhere it is read
 (`shipments::pad_capacity`); the pad card's hover breaks it down once something adds to it. Each launch burns its fuel and draws its energy before the next pad
 is checked, so propellant or energy can run out partway through (a pad left keeps its cargo).
 
 **A launch:**
 
-1. Burns its fuel and draws `energy_per_pad` energy (405: the full amount, a partial manual
-   launch too).
+1. Burns its fuel and draws its energy (405: the full amount, a partial manual launch too).
 2. Pays `base_values[good] × demand × cargo × shipment_credit_mult` credits, the same in every
    act (489, Matt), at the good's
    demand now × completed projects' `demand_mult` for the
    good (the Fusion Accord's Helium-3 ×1.5, past the demand ceiling; `demand_at_launch`),
    times the credit factor every credit takes (the timeline's credit record and
    `credit_income_mult`, Fringe Dividends' among them; `income::credit_factor`). Each
-   mark below reads those credits paid (297).
+   mark below reads those credits paid (297). **The run's first full launch** (Matt, 513), once
+   quest 2.h Big Launch was done before the run began (`run.top_price`), sells at 100% demand
+   whatever the market's, speculators taking nothing; the rest still multiplies it. A part-full
+   launch neither gets that nor uses it up. Until it is used, a pad's and the Mass Driver's
+   full-launch pay show it, with its math.
 3. Counts a shipment for the run, raises the run's best launch (the most credits one launch
-   paid, which the `launch_credits` condition reads, [events.md](events.md)), adds the pay
+   paid) and, if full, its best demand (which 2.h's `launch_demand` condition reads,
+   [events-conditions.md](events-conditions.md)), adds the pay
    to the run's `trade_credits` (every launch's pay this run, which the `trade_credits`
    condition reads) and raises the good's
    best cargo (the most of it one launch carried this run, `best_cargo`, which the
    `launch_cargo` and `launch_full` conditions read; the pay, as credits earned, counts toward
-   the speculators' next waves, [speculators.md](speculators.md)), empties the pad and sets it returning for `launch_cooldown` days (it keeps its good).
+   the speculators' next waves, [speculators.md](speculators.md)), empties the pad and sets it returning for `launch_cooldown × pad_return_mult` days (Rapid Cycling
+   research, ×0.5; 513), whole days (it keeps its good).
    While a timeline runs (and Sandbox is off) it also adds the launch to the timeline's launches, weighted by how
    full the pad was (cargo over a full pad's, at most 1): shipments raise shipyard output
    (270, [production.md](production.md)). While the active quest is a `quest_launches` one
@@ -83,27 +91,28 @@ Pads skips it, so it stays empty, and it can't launch; it keeps its good (468: `
 it, the timer kept) and the `idle_pads` reading doesn't count it (an empty pad waiting is not a No-cargo pad); the
 `returning_pads` reading counts it ([programs-readings.md](programs-readings.md)). At the end of
 each day's commands (after projects drain), every pad's timer drops by 1, stopping at 0. A pad
-launched by a program loads again `launch_cooldown` days later. A manual launch between days
+launched by a program loads again its return days later. A manual launch between days
 loses no day: the next tick's commands still see the full timer, so a program loads that pad
-again only on the `launch_cooldown + 1`th tick. The intent: one pad ships at most a pad's cargo
+again only a day after that. The intent: one pad ships at most a pad's cargo
 per timer plus its filling days, so shipping all a good makes takes several pads of it, about
-`1 + rate × launch_cooldown / pad capacity`.
+`1 + rate × return days / pad capacity`.
 
 **Loading priority** is an ordering of every tradeable good, reset to content order each run.
-Load Pads serves pads in this order of their goods (pad order within a good), so a
+Load Pads serves pads in this order of their goods (within a good the fullest that isn't full, then pad order), so a
 short stockpile goes to the higher-priority good's pads first; each pad still loads only its
 own good. It doesn't pick a new pad's good (a new pad has No cargo).
 
-**The Mass Driver** (Matt's grid, Aerospace R2; 271; numbers placeholders). One launcher,
+**The Mass Driver** (Matt's grid, Aerospace R7; 271, reworked in 513). One launcher,
 built in segments (the `mass_driver` building), carrying one good the player picks
 (`set_mass_driver_good`; refused with no segment, a good not tradeable or one the active quest
-holds pads off; switching returns its cargo to the old good's stockpile). Each day after the
-buildings' day it loads `driver_cargo_per_segment` × working segments from the good's
+holds pads off; switching to another good returns its cargo to the old good's stockpile). Each day
+after the buildings' day every working segment does one free Load: a Load Pads run's amount
+(`load_amount`, so all that raises a Load raises it) × working segments from the good's
 stockpile, up to `driver_capacity`; once full it launches when the energy on hand, counted at most to the energy cap (so
-Batteries hold the pulse; `energy_on_hand`), covers `driver_energy ×
-driver_energy_mult` (Aerospace R5's pick, ×0.5), drawing that energy. No
-pad, Load or propellant; the launch pays and counts as a pad's (steps 2-4 and 6, a full launch for
-the timeline). The view's `mass_driver` and the Launch Pads panel show it. Selling the last
+Batteries hold the pulse; `energy_on_hand`), covers `driver_energy`, drawing that energy. No
+processor, pad, propellant, upkeep or return wait; the launch pays and counts as a pad's (steps 2-4 and 6, a full launch for
+the timeline, Big Launch and the first-launch price). On **No cargo** (`good` null, or a program's `set mass driver no cargo`) it neither loads nor launches and keeps
+what is aboard (`Driver.stopped`): picking the same good goes on from there. The view's `mass_driver` and the Launch Pads panel show it. Selling the last
 segment returns the cargo aboard to its good's stockpile, which may pass the cap
 (`shipments::driver_sold`, 290). A new run empties it and clears its good.
 
@@ -114,7 +123,7 @@ unpaused, not returning) and the default loading priority.
 
 - **`launch { pad }`**: launches that pad now. Works on a paused pad and on one that is not
   full. Illegal if there is no such pad, or it can't launch (inactive, returning, empty,
-  propellant below its fuel, or energy on hand below `energy_per_pad`).
+  propellant below its fuel, or energy on hand below its energy).
 - **`set_pad_good { pad, good }`**: sets the good a pad carries; `good` null returns it to
   No cargo. Illegal if the good is not tradeable, the pad doesn't exist, or the active
   quest's `pad_goods` list doesn't name the good (1.3 First Shipment allows only Titanium;
@@ -142,20 +151,19 @@ carrying 20 titanium) and 1.4 Full Load (a full pad of He-3) teach.
 <!-- params:shipments -->
 | Param | Baseline | Range | Meaning |
 |---|---|---|---|
-| `base_values` | circuits 52.5, he3 35, propellant 14, titanium 21 | 0 to 1000000 | The tradeable goods and each one's credits per unit at demand 1. |
-| `pad_cargo_capacity` | 80 | 1 to 1000000 | Cargo a pad holds when full. |
+| `base_values` | circuits 42, he3 28, propellant 11.2, titanium 16.8 | 0 to 1000000 | The tradeable goods and each one's credits per unit at demand 1. |
+| `pad_cargo_capacity` | 100 | 1 to 1000000 | Cargo a pad holds when full. |
 | `fuel_per_pad` | 20 | 0 to 1000000 | Propellant burned per launch. |
-| `energy_per_pad` | 50 | 0 to 1000000 | Energy one pad launch draws (Matt, Dec 18). |
-| `load_per_execution` | 5 | 0 to 1000000 | Units Load Pads puts on each pad, before research. |
-| `launch_cooldown` | 20 | 0 to 100000 | Days a pad is returning after a launch: it neither loads nor launches. |
-| `driver_cargo_per_segment` | 2 | 0 to 1000000 | Cargo each Mass Driver segment loads a day from its good's stockpile. |
-| `driver_capacity` | 100 | 1 to 1000000 | Cargo the Mass Driver launches at once. |
-| `driver_energy` | 200 | 0 to 1000000 | Energy one Mass Driver launch draws, before `driver_energy_mult`. |
+| `energy_per_pad` | 50 | 0 to 1000000 | Energy one pad launch draws, before `launch_energy_mult` (Matt, Dec 18). |
+| `load_per_execution` | 3 | 0 to 1000000 | Cargo one Load places, before research. |
+| `launch_cooldown` | 20 | 0 to 100000 | Days a pad is returning after a launch, before pad_return_mult: it neither loads nor launches. |
+| `driver_capacity` | 200 | 1 to 1000000 | Cargo the Mass Driver launches at once. |
+| `driver_energy` | 200 | 0 to 1000000 | Energy one Mass Driver launch draws. |
 <!-- /params -->
 
-Modifiers read ([modifiers.md](modifiers.md)): `launch_fuel_mult`, `driver_energy_mult` (271),
-`cargo_capacity_mult` (Earth Tech's Heavy Lift and the Aerospace Axiom's add-on),
-`shipment_credit_mult` (the Cortex's talents, [cortex.md](cortex.md); Rapid Cycling),
+Modifiers read ([modifiers.md](modifiers.md)): `launch_fuel_mult` and `launch_energy_mult`
+(Momentum Tether), `pad_return_mult` (Rapid Cycling), `cargo_capacity_mult` (Earth Tech's Heavy Lift and the Aerospace Axiom's add-on),
+`shipment_credit_mult` (the Cortex's talents, [cortex.md](cortex.md); Rapid Cycling; Aerospace R5's Launch pay pick),
 `pad_capacity_mult` (the Cortex's).
 
 ## Content
@@ -171,8 +179,8 @@ Modifiers read ([modifiers.md](modifiers.md)): `launch_fuel_mult`, `driver_energ
 - Conflict: load per execution was 5 in both the command effect and `game_config`; the engine
   keeps one home, the config's `load_per_execution`.
 - Ruling (Matt, Dec 18; revision 155): the launch cooldown is a return timer, blocking loading
-  as well as launching (the handoff's 10-day launch-only cooldown before); its days and the
-  pad's capacity are Matt's numbers (Dec 26; revision 209).
+  as well as launching (the handoff's 10-day launch-only cooldown before); its days
+  (revision 209) and the pad's capacity (revision 215) are Matt's numbers (Dec 26).
 - Candidate: a manual launch needs only some cargo (not a full pad) and fuel, and works on a
   paused pad.
 - Ruling (revision 4; 267): a loaded pad may switch goods; its cargo returns to the stockpile,

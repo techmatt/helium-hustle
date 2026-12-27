@@ -120,7 +120,7 @@ pub fn holds(r: &Rules, g: &GameState, quest: &str, c: &Condition) -> bool {
         Condition::Retirements { count } => g.career.retirements >= *count,
         Condition::AdversaryPresent { adversary } => super::adversaries::present(g, adversary),
         Condition::BoredomNearCap => super::boredom::near_cap(r, g),
-        Condition::LaunchCredits { amount } => g.run.stats.best_launch >= *amount,
+        Condition::LaunchDemand { at_least } => g.run.stats.best_demand >= *at_least,
         Condition::TradeCredits { amount } => g.run.stats.trade_credits >= *amount,
         Condition::LaunchCargo { resource, amount } => best_cargo(g, resource) >= *amount,
         Condition::LaunchFull { resource } => best_cargo(g, resource) >= super::shipments::pad_capacity(r, g),
@@ -170,7 +170,10 @@ pub fn progress(r: &Rules, g: &GameState, c: &Condition) -> Option<(Fx, Fx)> {
         Condition::AdversaryPresent { adversary } => {
             Some((Fx::from_int(i64::from(super::adversaries::present(g, adversary))), Fx::ONE))
         }
-        Condition::LaunchCredits { amount } => Some((g.run.stats.best_launch, *amount)),
+        // Whole percents, down, so the bar never reads met before the condition holds.
+        Condition::LaunchDemand { at_least } => {
+            Some((g.run.stats.best_demand.mul_int(100).floor_whole(), at_least.mul_int(100)))
+        }
         Condition::TradeCredits { amount } => Some((g.run.stats.trade_credits, *amount)),
         Condition::ResearchCount { count } => Some((n(g.run.research.len() as u64), n((*count).into()))),
         Condition::IdeologyRankEach { rank } => Some((Fx::from_int(each_axis_best(g)), Fx::from_int(*rank))),
@@ -224,7 +227,7 @@ pub fn kind(c: &Condition) -> &'static str {
         Condition::Retirements { .. } => "retirements",
         Condition::AdversaryPresent { .. } => "adversary_present",
         Condition::BoredomNearCap => "boredom_near_cap",
-        Condition::LaunchCredits { .. } => "launch_credits",
+        Condition::LaunchDemand { .. } => "launch_demand",
         Condition::TradeCredits { .. } => "trade_credits",
         Condition::LaunchCargo { .. } => "launch_cargo",
         Condition::LaunchFull { .. } => "launch_full",
@@ -325,11 +328,10 @@ pub fn apply_unlocks(g: &mut GameState, e: &Event) {
                 grant(g, resource, *amount);
             }
             Unlock::KeepResearch { research } => super::projects::grant_research(g, research),
-            // Read live while the quest is completed (modifiers.rs; `talent_points`,
-            // `pad_capacity_adds`).
-            Unlock::Modifier { .. } | Unlock::TalentPoints { .. } | Unlock::PadCapacity { .. } => {}
+            // Read live while the quest is completed (modifiers.rs; `talent_points`).
+            Unlock::Modifier { .. } | Unlock::TalentPoints { .. } => {}
             // A run's start's alone ([`reapply`]).
-            Unlock::StartWith { .. } => {}
+            Unlock::StartWith { .. } | Unlock::FirstFullLaunch => {}
             // An `on_complete`'s, once ([`complete`]).
             Unlock::BonusShip => {}
         }
@@ -386,20 +388,9 @@ pub fn talent_points(g: &GameState) -> u32 {
     give.iter().filter(|(id, _)| g.career.completed_quests.contains(*id)).map(|&(_, n)| n).sum()
 }
 
-/// Each completed quest's `pad_capacity` unlock (501: Big Launch), with the quest.
-pub fn pad_capacity_adds(g: &GameState) -> impl Iterator<Item = (&'static Event, Fx)> + '_ {
-    // The quests that give any, found once (a pad's capacity is read many times a day).
-    static GIVE: std::sync::OnceLock<Vec<(&'static Event, Fx)>> = std::sync::OnceLock::new();
-    let give = GIVE.get_or_init(|| {
-        let of = |e: &'static Event| {
-            e.unlocks.iter().filter_map(move |u| match u {
-                Unlock::PadCapacity { amount } => Some((e, *amount)),
-                _ => None,
-            })
-        };
-        content().events.iter().flat_map(of).collect()
-    });
-    give.iter().copied().filter(|(e, _)| g.career.completed_quests.contains(&e.id))
+/// The quest whose reward sells a run's first full launch at 100% demand (513: Big Launch).
+pub fn first_full_launch_quest() -> Option<&'static Event> {
+    content().events.iter().find(|e| e.unlocks.iter().any(|u| matches!(u, Unlock::FirstFullLaunch)))
 }
 
 /// A completed quest keeps research `id` for good (501, `keep_research`).
@@ -427,6 +418,9 @@ pub(crate) fn grant_side_quest(g: &mut GameState, id: &str) -> Result<(), String
     if g.career.completed_quests.insert(e.id.clone()) {
         g.career.seen_events.insert(e.id.clone());
         apply_unlocks(g, e);
+        if e.unlocks.contains(&Unlock::FirstFullLaunch) {
+            g.run.top_price = true;
+        }
     }
     Ok(())
 }
@@ -579,15 +573,19 @@ pub fn trim_activity(r: &Rules, g: &mut GameState) {
 }
 
 /// Run start: every event the career has seen re-applies its unlocks, a `start_with` too (the
-/// rest of its amount over the config's); `after` hears of each.
+/// rest of its amount over the config's) and a `first_full_launch`; `after` hears of each.
 pub fn reapply(r: &Rules, g: &mut GameState, mut after: impl FnMut(&GameState, &'static Event)) {
     for e in &content().events {
         if g.career.seen_events.contains(&e.id) {
             apply_unlocks(g, e);
             for u in &e.unlocks {
-                if let Unlock::StartWith { resource, amount } = u {
-                    let has = r.p.economy.starting_resources.get(resource).copied().unwrap_or(Fx::ZERO);
-                    g.add(resource, (*amount - has).max(Fx::ZERO));
+                match u {
+                    Unlock::StartWith { resource, amount } => {
+                        let has = r.p.economy.starting_resources.get(resource).copied().unwrap_or(Fx::ZERO);
+                        g.add(resource, (*amount - has).max(Fx::ZERO));
+                    }
+                    Unlock::FirstFullLaunch => g.run.top_price = true,
+                    _ => {}
                 }
             }
             after(g, e);

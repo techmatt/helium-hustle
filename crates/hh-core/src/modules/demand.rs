@@ -201,6 +201,16 @@ pub fn update(r: &Rules, g: &mut GameState) {
     }
 }
 
+/// (513, Matt) The level a market comes back to with no launch or Promote, before and with a
+/// `demand_nudge` of `amount` a day: a level that closes `level_drift` of its gap to
+/// `rest_level` and then gains `amount` moves exactly as one drifting to `rest_level + amount ÷
+/// level_drift` does (both at most 1).
+pub fn nudged_rest(r: &Rules, amount: Fx) -> (Fx, Fx) {
+    let p = &r.p.demand;
+    let up = amount.checked_div(p.level_drift).unwrap_or(Fx::ZERO);
+    (p.rest_level, (p.rest_level + up).min(Fx::ONE))
+}
+
 /// A launch of `good` that paid `pay`: its level is multiplied by `launch_level_mult`, and
 /// the pay counts toward the next wave's split.
 pub fn on_launch(r: &Rules, g: &mut GameState, good: &str, pay: Fx) {

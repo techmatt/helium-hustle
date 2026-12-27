@@ -1,7 +1,7 @@
 // The Launch Pads panel: one card a pad, the Mass Driver, markets and the loading priority.
 // Shows what the view has.
 
-import type { Fx, View } from '../engine';
+import type { Fx, LineMath, View } from '../engine';
 import { num, small } from '../format';
 import { act, store, type Store } from '../store';
 import { Bar, PanelHeader, PanelLine, ResChip, Section, mathText, name, numBelow } from './common';
@@ -92,14 +92,15 @@ export function LaunchPads({ s }: { s: Store }) {
                 <CargoPick v={v} good={p.good} pick={(good) => act({ type: 'set_pad_good', pad: i, good })} />
               </label>
               {/* Short of full, the cargo is rounded down: 79.96 must not read 80 / 80. The hover
-                  says what a Load Pads run adds and breaks a capacity something adds to down by
-                  source (501). */}
+                  says what one Load places in all (513), and breaks it and a capacity something
+                  adds to down by source (501). */}
               <div
                 class="pad-cargo"
                 data-testid={`capacity-${i}`}
                 {...tip(
                   [
-                    p.good !== null && panelText('launch_pads.load_run', { load: num(p.load), good: name(v, p.good) }),
+                    p.good !== null && panelText('launch_pads.load_run', { load: num(p.load) }),
+                    p.good !== null && mathText(v.pad_math.load, (x) => `${num(x)} cargo`),
                     mathText(p.capacity_math, (x) => `${num(x)} cargo`),
                   ]
                     .filter(Boolean)
@@ -117,15 +118,20 @@ export function LaunchPads({ s }: { s: Store }) {
                   id="launch_pads.launch_uses"
                   vars={{
                     propellant: (
-                      <span class={full && !p.fueled ? 'neg' : undefined} data-testid={`fuel-${i}`} data-fueled={p.fueled}>
+                      <span class={full && !p.fueled ? 'neg' : undefined} data-testid={`fuel-${i}`} data-fueled={p.fueled} {...tip(mathText(v.pad_math.fuel, (x) => num(x, 2)))}>
                         <ResChip v={v} id="propellant" /> {full && !p.fueled && `${shortOf(propellant)} / `}
                         {num(p.fuel)} {name(v, 'propellant')}
                       </span>
                     ),
                     energy: (
-                      <span class={full && !p.powered ? 'neg' : undefined} data-testid={`energy-${i}`} data-powered={p.powered}>
+                      <span class={full && !p.powered ? 'neg' : undefined} data-testid={`energy-${i}`} data-powered={p.powered} {...tip(mathText(v.pad_math.energy, (x) => num(x, 2)))}>
                         <ResChip v={v} id="energy" /> {full && !p.powered && `${shortOf(p.energy_on_hand)} / `}
                         {num(p.energy)} {name(v, 'energy')}
+                      </span>
+                    ),
+                    returns: (
+                      <span data-testid={`returns-${i}`} {...tip(mathText(v.pad_math.returns, (x) => panelText('launch_pads.days', { days: num(x) })))}>
+                        {panelText('launch_pads.days', { days: num(v.pad_math.returns.value) })}
                       </span>
                     ),
                   }}
@@ -136,6 +142,7 @@ export function LaunchPads({ s }: { s: Store }) {
               <div data-testid={`pays-${i}`}>
                 <PanelLine id="launch_pads.would_pay" vars={{ icon: <ResChip v={v} id="credits" />, credits: num(p.pays) }} />
                 {Number(p.cargo) > 0 && !full && ` ${panelText('launch_pads.full_pays', { credits: num(p.pays_full) })}`}
+                <TopPrice math={p.top_price} />
               </div>
               <div class="card-actions">
                 <button
@@ -220,6 +227,11 @@ export function LaunchPads({ s }: { s: Store }) {
             ))}
           </tbody>
         </table>
+        {[...v.pads, ...(v.mass_driver ? [v.mass_driver] : [])].some((x) => x.top_price) && (
+          <p class="muted" data-testid="top-price-table">
+            <PanelLine id="launch_pads.top_price_table" />
+          </p>
+        )}
         {v.markets.some((m) => m.demand === null) && (
           <p class="muted">
             <PanelLine id="launch_pads.demand_hidden" />
@@ -246,8 +258,19 @@ export function LaunchPads({ s }: { s: Store }) {
   );
 }
 
+/** (513, Big Launch) What the run's first full launch sells for and why, until it is used; its math on hover. */
+function TopPrice({ math }: { math: LineMath | null }) {
+  if (!math) return null;
+  return (
+    <div class="small" data-testid="top-price" {...tip(mathText(math, (x) => panelText('launch_pads.credits', { credits: num(x) })))}>
+      {panelText('launch_pads.top_price')}
+    </div>
+  );
+}
+
 /** The Mass Driver (271): one launcher however many segments; it loads by itself each day and
- * launches when full and the energy on hand covers its pulse. No pads, no propellant. */
+ * launches when full and the energy on hand covers its pulse. No pads, no propellant. On No cargo
+ * (513) it does neither, and says what it keeps aboard. */
 function MassDriver({ v }: { v: View }) {
   const d = v.mass_driver!;
   // Full: the engine's `ready` (398), never the page's own comparison.
@@ -265,11 +288,18 @@ function MassDriver({ v }: { v: View }) {
             <CargoPick v={v} good={d.good} pick={(good) => act({ type: 'set_mass_driver_good', good })} />
           </label>
           <Bar frac={Number(d.cargo) / Number(d.capacity)} label={`${numBelow(d.cargo, d.capacity)} / ${num(d.capacity)}`} />
+          {d.good === null && d.aboard !== null && (
+            <div class="muted small" data-testid="driver-aboard">
+              <PanelLine id="launch_pads.driver_keeps" vars={{ cargo: num(d.cargo), good: name(v, d.aboard) }} />
+            </div>
+          )}
           <div class={`pad-fuel ${d.powered ? 'pos' : 'neg'}`}>
             <PanelLine id="launch_pads.driver_draws" vars={{ icon: <ResChip v={v} id="energy" />, energy: num(d.energy) }} /></div>
-          <div class="muted small"><PanelLine id="launch_pads.driver_loads" vars={{ per_day: num(d.per_day) }} /></div>
           {d.good !== null && (
-            <div><PanelLine id="launch_pads.driver_pays" vars={{ icon: <ResChip v={v} id="credits" />, credits: num(d.pays) }} /></div>
+            <div class="muted small" data-testid="driver-loads" {...tip(mathText(d.load_math, (x) => `${num(x)} cargo`))}><PanelLine id="launch_pads.driver_loads" vars={{ per_day: num(d.per_day) }} /></div>
+          )}
+          {d.good !== null && (
+            <div><PanelLine id="launch_pads.driver_pays" vars={{ icon: <ResChip v={v} id="credits" />, credits: num(d.pays) }} /><TopPrice math={d.top_price} /></div>
           )}
         </div>
       </div>

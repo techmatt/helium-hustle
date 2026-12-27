@@ -451,7 +451,7 @@ async function playOpening() {
         continue;
       }
       if (pad.good === good && pad.cargo < need) {
-        if ((s.res[good] ?? 0) >= 5) cmd = 'load_pads';
+        if ((s.res[good] ?? 0) >= 3) cmd = 'load_pads';
         else if (good === 'titanium' && credits >= 25) cmd = 'buy_titanium';
       } else if (pad.good === good && (s.res.propellant ?? 0) < 20 && credits >= 12) cmd = 'buy_propellant';
     } else if (goal) cmd = shortCommand(b[goal[0]].short, credits) ?? cmd;
@@ -1698,9 +1698,9 @@ async function readability() {
   await checkAct(picked.value === 'he3' && !picked.dot,`picking He-3 clears No cargo and its dot: ${JSON.stringify(picked)}`);
   const lines = await evaluate(`[...document.querySelectorAll('.lines li')].map((li) => li.dataset.command)`);
   await runOnly('load_pads', lines);
-  // Helium-3 caps at 20 and a load moves 5: top it up and play 4 days, 5 times.
+  // Helium-3 caps at 20 and a load moves 3: top it up and play 4 days, 9 times.
   await debugMenu();
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 9; i++) {
     await grant('he3', '20');
     await jump(4);
     await sleep(100);
@@ -1708,7 +1708,7 @@ async function readability() {
     await readStory();
   }
   await panel('launch_pads');
-  await waitFor(`Number(document.querySelector('[data-pad="0"]')?.dataset.cargo ?? 0) >= 80`, 'the pad full', 3000);
+  await waitFor(`Number(document.querySelector('[data-pad="0"]')?.dataset.cargo ?? 0) >= 100`, 'the pad full', 3000);
   await sleep(200);
   const short = await evaluate(`(() => {
     const p = document.querySelector('[data-pad="0"]');

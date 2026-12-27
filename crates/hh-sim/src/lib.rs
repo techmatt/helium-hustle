@@ -261,7 +261,7 @@ fn reads(cmd: &str) -> &'static [&'static str] {
     match cmd {
         "run" => &["--config", "--seed", "--ticks", "--policy", "--scenario", "--scenario-file", "--save", "--json"],
         "replay" => &["--summary"],
-        "show" | "effect-rows" => &["--config"],
+        "show" | "effect-rows" | "effect-lines" => &["--config"],
         "objectives" => &["--config", "--seed", "--ticks"],
         _ => &[],
     }
@@ -377,7 +377,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
             ))
         }
         "gates" => Ok(gates::run()),
-        "effect-lines" => Ok(effect_lines::run()),
+        "effect-lines" => Ok(effect_lines::run(&hh_core::Rules::new(&load_config(&o.config)?).map_err(Fail::Usage)?)),
         "view-texts" => view_texts::run(),
         "effect-rows" => effect_rows::run(&load_config(&o.config)?).map_err(Fail::Usage),
         "scenarios" => Ok(scenarios().iter().map(|s| format!("{}: {}\n", s.name, s.description)).collect()),

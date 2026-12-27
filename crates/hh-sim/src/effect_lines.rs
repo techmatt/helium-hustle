@@ -57,16 +57,16 @@ fn card(out: &mut String, id: &str, description: &str, groups: &[EffectGroup]) {
     }
 }
 
-pub fn run() -> String {
+pub fn run(r: &hh_core::Rules) -> String {
     let c = content();
     let mut out = String::new();
     out.push_str("# projects\n");
     for p in &c.projects {
-        card(&mut out, &format!("projects:{}", p.id), &p.description, &effects::project(p));
+        card(&mut out, &format!("projects:{}", p.id), &p.description, &effects::project(r, p));
     }
     out.push_str("# research\n");
-    for r in &c.research {
-        card(&mut out, &format!("research:{}", r.id), &r.description, &effects::research(r));
+    for x in &c.research {
+        card(&mut out, &format!("research:{}", x.id), &x.description, &effects::research(x));
     }
     out.push_str("# earth tech\n");
     for t in &c.earth_tech {

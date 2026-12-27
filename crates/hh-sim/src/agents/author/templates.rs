@@ -283,9 +283,9 @@ pub(super) fn when(first: Clause, and: Option<Clause>) -> Entry {
 }
 
 /// Propellant a launch burns and He-3 a load moves (mirror configs/baseline.json
-/// `fuel_per_pad` 20 and `load_per_execution` 5).
+/// `fuel_per_pad` 20 and `load_per_execution` 3).
 pub(super) const FUEL: i64 = 20;
-pub(super) const LOAD: i64 = 5;
+pub(super) const LOAD: i64 = 3;
 
 /// The main program with conditions, written from the view: its numbers are
 /// percents of the caps now and its pad lines read the pads now, so the text

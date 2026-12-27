@@ -12,7 +12,7 @@ pub(super) fn aim(v: &View) -> Aim {
             Aim::Ship(resource.clone())
         }
         // 299: Feed the Yards (launches while it is open, 363) is shipping, as trade is.
-        Some(Condition::TradeCredits { .. } | Condition::LaunchCredits { .. } | Condition::QuestLaunches { .. }) => {
+        Some(Condition::TradeCredits { .. } | Condition::LaunchDemand { .. } | Condition::QuestLaunches { .. }) => {
             Aim::Trade
         }
         Some(Condition::IdeologyRankAny { .. } | Condition::IdeologyRank { .. }) => Aim::Rank,

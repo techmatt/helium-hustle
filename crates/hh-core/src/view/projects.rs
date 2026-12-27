@@ -6,7 +6,7 @@ use serde::Serialize;
 use std::collections::BTreeMap;
 
 use super::{name, ship_name, Shown, Text};
-use crate::content::{content, Amounts, Condition, Project, ProjectReward, Requirement};
+use crate::content::{content, Amounts, Condition, Project, ProjectReward};
 use crate::fx::Fx;
 use crate::modules::career::Ending;
 use crate::modules::*;
@@ -197,7 +197,7 @@ pub(super) fn live_rewards(r: &Rules, g: &GameState) -> Vec<String> {
         .map(|p| (p, projects::completions(g, p)))
         .filter(|(_, n)| *n > 0)
         .flat_map(|(p, n)| {
-            reward_text_of(&super::effects::as_paid(r, g, p), n).into_iter().map(move |t| format!("{}: {t}", p.name))
+            reward_text_of(r, &super::effects::as_paid(r, g, p), n).into_iter().map(move |t| format!("{}: {t}", p.name))
         })
         .collect()
 }
@@ -224,18 +224,17 @@ fn modifier_name(key: &str) -> String {
     crate::modifiers::display_name_or_words(key)
 }
 
-/// What one completion of a project gives in Stats' words: its rewards, then each building that
-/// requires it (the card and the completion popup draw `effects`).
-pub fn reward_text(p: &Project) -> Vec<String> {
-    reward_text_of(p, 1)
+/// What one completion of a project gives in Stats' words (the card and the completion popup
+/// draw `effects`).
+pub fn reward_text(r: &Rules, p: &Project) -> Vec<String> {
+    reward_text_of(r, p, 1)
 }
 
 /// What `times` completions give together (Stats): the amounts that stack, as the rules stack
 /// them (`projects::stacked`, `earth_research`, `focus_added`, `starting_bonus`).
-fn reward_text_of(p: &Project, times: u32) -> Vec<String> {
+fn reward_text_of(r: &Rules, p: &Project, times: u32) -> Vec<String> {
     let all = |x: Fx| x.mul_int(i64::from(times));
-    let mut out: Vec<String> = p
-        .rewards
+    p.rewards
         .iter()
         .map(|reward| match reward {
             ProjectReward::StartingBuildings { buildings } => {
@@ -290,6 +289,14 @@ fn reward_text_of(p: &Project, times: u32) -> Vec<String> {
                     costs.iter().map(|(res, v)| format!("{} {}", two_places(*v), name(res))).collect();
                 format!("Each {} also costs {}", name(command), list.join(" and "))
             }
+            ProjectReward::ReplaceCommand { command, costs, produces } => {
+                let of = |x: &crate::content::Amounts| {
+                    let parts: Vec<String> =
+                        x.iter().map(|(res, v)| format!("{} {}", two_places(*v), name(res))).collect();
+                    super::effects::listed(&parts)
+                };
+                format!("{}: {} for {}", name(command), of(costs), of(produces))
+            }
             ProjectReward::SellExcess { resource, credits } => {
                 format!("{} past its cap sells for {} credits each", name(resource), super::numbers::trimmed(*credits))
             }
@@ -297,10 +304,10 @@ fn reward_text_of(p: &Project, times: u32) -> Vec<String> {
                 format!("{} launches pay ×{}", name(good), two_places(*value))
             }
             ProjectReward::DemandNudge { amount } => {
-                // 344 (Matt), as the card's sentence: in the demand panel's percentage points
-                // (0.002 reads 0.2).
-                let s = super::numbers::trimmed(amount.mul_int(100));
-                format!("Every market's demand level rises {s} points a day")
+                // 513 (Matt), as the card's sentence.
+                let (was, now) = crate::modules::demand::nudged_rest(r, *amount);
+                let pc = |x: Fx| super::numbers::trimmed(x.mul_int(100));
+                format!("Every market's resting demand rises from {}% to {}%", pc(was), pc(now))
             }
             ProjectReward::StartingResources { resources } => {
                 let list: Vec<String> =
@@ -315,13 +322,7 @@ fn reward_text_of(p: &Project, times: u32) -> Vec<String> {
                 format!("+{} {}/day", two_places(all(*amount)), name(resource))
             }
         })
-        .collect();
-    for b in &content().buildings {
-        if matches!(&b.requires, Requirement::Project { project } if *project == p.id) {
-            out.push(format!("Opens {}", b.name));
-        }
-    }
-    out
+        .collect()
 }
 
 /// A condition as words (a project's unlock; display only).
@@ -359,7 +360,9 @@ pub(super) fn condition_text(r: &Rules, c: &Condition) -> String {
         Condition::BoredomNearCap => {
             format!("Bring boredom to {}% of its cap", n(r.p.boredom.fumes_share * Fx::from_int(100)))
         }
-        Condition::LaunchCredits { amount } => format!("Earn {} credits from one launch", n(*amount)),
+        Condition::LaunchDemand { at_least } => {
+            format!("Make a full launch at {}% demand or more", n(at_least.mul_int(100)))
+        }
         Condition::TradeCredits { amount } => format!("Earn {} credits from trade", n(*amount)),
         Condition::ResearchCount { count } => format!("Research {count} items in one run"),
         Condition::IdeologyRankEach { rank } => format!("Reach rank {rank} in every ideology"),

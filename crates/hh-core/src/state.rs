@@ -116,6 +116,10 @@ pub struct Driver {
     /// The good it carries; `None` until the player picks one.
     pub good: Option<String>,
     pub cargo: Fx,
+    /// (513) On No cargo with cargo aboard, which it keeps: it neither loads nor launches
+    /// (`shipments::driver_good`). Never set with nothing aboard: `good` is then `None`.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub stopped: bool,
 }
 
 /// One tradeable good's market.
@@ -198,6 +202,10 @@ pub struct RunStats {
     pub peak_energy: Fx,
     /// The most credits one launch paid this run.
     pub best_launch: Fx,
+    /// (513) The highest demand a full launch, a pad's or the Mass Driver's, sold at this run,
+    /// speculators counted. Absent while 0.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub best_demand: Fx,
     /// Credits every launch paid this run, in all (trade).
     pub trade_credits: Fx,
     /// (310) Credits speculators took from this run's launches: each launch's pay at its
@@ -273,6 +281,10 @@ pub struct Today {
     /// (446) The `set speed` lines that ran today, each with its speed, as `failed_loads`.
     #[serde(skip)]
     pub speeds: LinesPassed<(u32, u32, u32)>,
+    /// (513) Each Buy Power run today, as `breakpoints`: its resource, what the stock gained and
+    /// what the cap threw away. A line reads its own runs' as they end.
+    #[serde(skip)]
+    pub filled: LinesPassed<crate::state::Filled>,
     /// (446) The programs loaded over today after a line of theirs was noted in `breakpoints`,
     /// `held_loads` or `failed_loads`: the line's number names another line now.
     #[serde(skip)]
@@ -398,6 +410,10 @@ pub struct Run {
     /// The Mass Driver's good and cargo (271; a run's, like the pads).
     #[serde(default, skip_serializing_if = "is_default")]
     pub driver: Driver,
+    /// (513, Big Launch) This run's first full launch, a pad's or the Mass Driver's, is still to
+    /// come and sells at 100% demand. Absent when not.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub top_price: bool,
     /// The tradeable goods in loading priority.
     pub loading_priority: Vec<String>,
     #[serde(deserialize_with = "markets")]

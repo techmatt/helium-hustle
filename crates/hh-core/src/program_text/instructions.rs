@@ -296,11 +296,14 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
     // 376: once the Mass Driver is unlocked at any point this career (the view's verb).
     if v.verbs.iter().any(|x| x.verb == Verb::SetMassDriver) {
         let card = Some(format!("building:{}", crate::modules::shipments::MASS_DRIVER));
+        // 513: and No cargo, which stops it.
+        let none = (programs::NO_CARGO.to_string(), "No cargo".to_string());
         let things = goods
             .iter()
+            .chain([&none])
             .map(|(id, name)| (name.clone(), act(Verb::SetMassDriver, Some(id), None, None), card.clone(), true))
             .collect();
-        tl.push(shape("set mass driver <good>", None, things));
+        tl.push(shape("set mass driver <good | no cargo>", None, things));
     }
     let named = targets(Verb::Focus);
     let two = crate::modules::earth_tech::focus_target(named.iter().take(2).map(|(id, _)| id.as_str()));

@@ -186,12 +186,13 @@ function FlowBlock({ v, c, n }: { v: View; c: CommandView; n: number }) {
   const how = n === 1 ? reliefHow(c) : undefined;
   // 489: credits as they are really paid, with every bonus on them.
   const made = c.pays ? { ...c.produces, credits: c.pays.value } : c.produces;
-  const math = n === 1 ? { ...(c.pays && { credits: c.pays }), ...(c.science_math && { science: c.science_math }) } : undefined;
+  // 513: Buy Power's own two figures.
+  const math = n === 1 ? { ...c.flow_math, ...(c.pays && { credits: c.pays }), ...(c.science_math && { science: c.science_math }) } : undefined;
   // 499: a boredom tool's own Science (Theorize's) is scaled by its axis, as its relief is.
   const axes = c.ideology && c.science_math ? { science: c.ideology } : undefined;
   return (
     <>
-      <FlowLines v={v} amounts={times(c.costs, n)} sign={-1} suffix="" />
+      <FlowLines v={v} amounts={times(c.costs, n)} sign={-1} suffix="" math={n === 1 ? c.flow_math : undefined} />
       <FlowLines v={v} amounts={times(made, n)} sign={1} suffix="" math={math} axes={axes} />
       {/* Signed: a reducer (Dream, Theorize) reads "−2 Boredom", good news, with the icon of
           the axis that scales it. */}

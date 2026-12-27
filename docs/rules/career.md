@@ -60,7 +60,7 @@ and moves it a day, so the new run's day 0 reads 2120, day 1 ([timeline.md](time
 **The retirement gap** (draft). Between runs `gap_days` days pass, less a year
 (`days_per_year`) for each of the Cortex's `retirement_years_cut` (`career::gap_len`, at
 least 0; [cortex.md](cortex.md), *Effects*), then × `gap_days_mult` rounded down (Earth
-Tech's Fringe R11, 271; achievement row 2), simulated one by one, in which only the slow systems run: each carried ideology score is multiplied by
+Tech's Fringe R5, 271; achievement row 2), simulated one by one, in which only the slow systems run: each carried ideology score is multiplied by
 `0.5^(1 / (half_life_days × ideology_half_life_mult))` each day ([ideology.md](ideology.md):
 what is left is `0.5^(gap_days / half-life)` of each score, more once Act 2 side quest 2.b Friends
 Everywhere lengthens the half-life), and ATLAS's cycle runs on by the days the calendar moves, his effects falling as on a played
