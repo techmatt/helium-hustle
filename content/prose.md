@@ -5446,6 +5446,14 @@ The program {name} on Program A
 
 The swarm is here. You can't retire now.
 
+### `panels:retirement.last_credits.text` 94b8528a
+
+You send your last {n} credits to Earth to fund the shipyards.
+
+### `panels:retirement.last_credits_points.text` e67350f3
+
+Earth's shipyards turn these credits into {points} ship points.
+
 ### `panels:retirement.confirm.text` 58e993ab
 
 Retire and start run {run}?
@@ -5765,6 +5773,10 @@ Earth's yards build these types, the cheap ones more often: {ships}. Earth Tech 
 ### `panels:space.next_keel.text` 18128323
 
 Next keel: {ship}, laid once the unspent points (now {points}) cover its first day's draw of {per_day}.
+
+### `panels:space.last_credits.text` 34177dbc
+
+Your last credits gave the shipyards {total} ship points this timeline, and {left} are unspent. Ships under construction use these points first.
 
 ### `panels:space.mending.text` 620a3a67
 

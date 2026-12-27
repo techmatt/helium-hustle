@@ -36,7 +36,8 @@ else a forced one, else a voluntary one a program's `retire` line asked for that
 folds the run into the
 career (adds the run's stats and day count to the lifetime totals, raises each personal best
 it beats, counts a retirement, raises the run number), keeps the run's ideology scores in
-the career, runs the retirement gap (below), moves the calendar by the same gap once the
+the career, sends its last credits to Earth's shipyards once the Ships group is open (526,
+[production.md](production.md)), runs the retirement gap (below), moves the calendar by the same gap once the
 swarm is discovered ([timeline.md](timeline.md)), then starts a new run. The run's day
 count at retirement is its length (a forced retirement counts the tick it happened on).
 

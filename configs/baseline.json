@@ -218,6 +218,7 @@
         "production_growth": "24",
         "launch_bonus_max": "0.25",
         "launch_bonus_half": "60",
+        "last_credits_points": "0.18",
         "fight_seconds_per_day": "0.0075",
         "travel_per_speed": "0.35"
       }

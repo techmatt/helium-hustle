@@ -600,13 +600,16 @@ pub fn on_retire(r: &Rules, g: &mut GameState) {
     let t = g.saga.timeline.as_ref().expect("checked above");
     let super_timeline = t.super_timeline;
     if super_timeline {
-        g.saga.carry = p
-            .super_carry
-            .iter()
-            .map(|(res, f)| (res.clone(), g.amount(res) * *f))
-            .filter(|(_, v)| *v > Fx::ZERO)
-            .collect();
+        g.saga.carry =
+            p.super_carry.keys().map(|res| (res.clone(), carried(r, g, res))).filter(|(_, v)| *v > Fx::ZERO).collect();
     }
+}
+
+/// How much of `res` a retirement now keeps for the next run: a super timeline's `super_carry`
+/// fraction of the stock, none in any other.
+pub fn carried(r: &Rules, g: &GameState, res: &str) -> Fx {
+    let on = g.saga.timeline.as_ref().is_some_and(|t| t.super_timeline);
+    r.p.timeline.super_carry.get(res).filter(|_| on).map_or(Fx::ZERO, |f| g.amount(res) * *f)
 }
 
 /// Run start (end of `career::new_run`, after a retirement, a fall or a won timeline

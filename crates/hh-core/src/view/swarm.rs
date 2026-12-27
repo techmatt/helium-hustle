@@ -11,7 +11,7 @@ use crate::battle;
 use crate::fx::Fx;
 use crate::modules::{arrival, earth_tech, scouts};
 use crate::rules::Rules;
-use crate::state::{GameState, Point, ScoutGone, WaveFight};
+use crate::state::{GameState, Point, ScoutGone, SentPoints, WaveFight};
 
 #[derive(Debug, Clone, Serialize)]
 pub struct SwarmView {
@@ -62,6 +62,9 @@ pub struct SwarmView {
     pub points_per_year: Fx,
     pub output_per_year: Fx,
     pub points: Fx,
+    /// (526) The ship points retired runs' last credits gave this timeline, all and unspent;
+    /// `points` leaves the unspent ones out, since they lay no keel.
+    pub sent: Option<SentPoints>,
     pub next_ship: Option<String>,
     /// The next ship's draw a day (`fleet::keel_rate`): its keel is laid once the unspent
     /// points cover it.
@@ -326,7 +329,8 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
         concern_built,
         points_per_year: scouts::points_per_year(r, g),
         output_per_year,
-        points: sw.points,
+        points: sw.points - sw.sent.map_or(Fx::ZERO, |s| s.left),
+        sent: sw.sent,
         next_ship_per_day: next_ship
             .as_ref()
             .filter(|id| cfg.ship(id).is_some())

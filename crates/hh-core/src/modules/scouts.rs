@@ -23,7 +23,7 @@ use crate::battle;
 use crate::config::ModuleConfig;
 use crate::fx::Fx;
 use crate::rules::Rules;
-use crate::state::{GameState, Point, Scout, ScoutGone, Swarm, Timeline, Warship};
+use crate::state::{GameState, Point, Scout, ScoutGone, SentCredits, Swarm, Timeline, Warship};
 
 /// Earth, at the field's origin: where a new warship is built and where one with no scout
 /// to hunt goes home to.
@@ -91,6 +91,7 @@ pub static DEF: ModuleDef = ModuleDef {
             param("production_growth", K::Fx, Some(("0", "1000000000")), "ship points a year shipyard output gains each calendar year from 2100 (by the calendar: a year's output is the same in every timeline)"),
             param("launch_bonus_max", K::Fx, Some(("0", "100")), "shipments raise shipyard output (270): its most extra share from this timeline's launches (0.25 is +25%), approached, never reached"),
             param("launch_bonus_half", K::Fx, Some(("0.000001", "1000000000")), "the timeline's launches (each weighted by how full it was) that give half of launch_bonus_max"),
+            param("last_credits_points", K::Fx, Some(("0", "1000000")), "ship points each credit left at a retirement gives Earth's shipyards (526: about half of what it buys as the player's own ships)"),
             param("fight_seconds_per_day", K::Fx, Some(("0", "86400")), "a calendar day at a scout's point is this many seconds of a warship's battle fire (its attacks' strength over their targets, a second)"),
             param("travel_per_speed", K::Fx, Some(("0.000001", "1000000")), "field units a calendar day per unit of a unit's battle speed"),
         ],
@@ -128,6 +129,7 @@ pub struct Params {
     pub production_growth: Fx,
     pub launch_bonus_max: Fx,
     pub launch_bonus_half: Fx,
+    pub last_credits_points: Fx,
     pub fight_seconds_per_day: Fx,
     pub travel_per_speed: Fx,
 }
@@ -163,6 +165,7 @@ impl Params {
             production_growth: mc.fx("production_growth"),
             launch_bonus_max: mc.fx("launch_bonus_max"),
             launch_bonus_half: mc.fx("launch_bonus_half"),
+            last_credits_points: mc.fx("last_credits_points"),
             fight_seconds_per_day: mc.fx("fight_seconds_per_day"),
             travel_per_speed: mc.fx("travel_per_speed"),
         };
@@ -494,6 +497,29 @@ pub fn escape_days(r: &Rules) -> u64 {
     (r.p.scouts.escape_years * r.p.economy.days_per_year) as u64
 }
 
+/// (526, Matt) A retiring run's last credits, whole ones, go to Earth's shipyards: they join
+/// the bank as ship points (`last_credits_points` each, once: neither the alert level nor the
+/// output's multipliers touch them). Only once the Ships group is open, and none from the
+/// arrival on. Returns what went, for the run's summary. `career::close_run`'s.
+pub fn send_last_credits(r: &Rules, g: &mut GameState) -> Option<SentCredits> {
+    if g.saga.victory || super::arrival::arrived(g) || !super::projects::ships_open(r, g) {
+        return None;
+    }
+    // What a super timeline carries to the next run isn't left over.
+    let left = g.amount(super::economy::CREDITS) - super::timeline::carried(r, g, super::economy::CREDITS);
+    let credits = Fx::from_int(left.floor_int());
+    let points = credits.checked_mul(r.p.scouts.last_credits_points).unwrap_or(Fx::MAX);
+    if points <= Fx::ZERO {
+        return None;
+    }
+    let sw = &mut g.saga.timeline.as_mut()?.swarm;
+    sw.points = sw.points.saturating_add(points);
+    let sent = sw.sent.get_or_insert_default();
+    sent.total = sent.total.saturating_add(points);
+    sent.left = sent.left.saturating_add(points);
+    Some(SentCredits { credits, points })
+}
+
 /// The calendar's day `d` for the swarm (`timeline::tick` after the calendar moves, and
 /// each day of a retirement's gap): scouts past `escape_years` teleport away (first, so a
 /// wave that day keeps clear of none of them); a wave if one is due before the arrival;
@@ -528,10 +554,12 @@ pub fn day(r: &Rules, g: &mut GameState, in_gap: bool) {
     // Production (250): the day's points (Earth production times concern's fill) go to the
     // yards; each ship finished joins the fleet at Earth.
     sw.points = sw.points.saturating_add((k * fill(r, &sw)).mul_ratio(1, r.p.economy.days_per_year));
-    let Swarm { points, building, next, .. } = &mut sw;
+    let Swarm { points, building, next, sent, .. } = &mut sw;
+    let mut none_sent = Fx::ZERO;
+    let sent_left = sent.as_mut().map_or(&mut none_sent, |s| &mut s.left);
     // The types open are read only when a ship is drawn (305: most days none is); only
     // the draw's stream moves in between, which they don't read.
-    let done = battle::fleet::yard_day(cfg, points, building, next, d, || {
+    let done = battle::fleet::yard_day(cfg, points, sent_left, building, next, d, || {
         let open = super::earth_tech::open_ships(g);
         battle::fleet::draw(cfg, &open, g.stream(battle::fleet::WARSHIPS))
     });

@@ -20,7 +20,7 @@ use crate::modifiers::modifier;
 // shadows it here, so a glob let `cortex::` mean either (242's `ideology` collision).
 use crate::modules::{boredom, career, economy, ideology};
 use crate::rules::Rules;
-use crate::state::{Activity, GameState, LastRun, Loadout, Overclock, RunStats, Stall};
+use crate::state::{Activity, GameState, LastRun, Loadout, Overclock, RunStats, SentCredits, Stall};
 
 use crate::modules::programs as program_rules;
 use breakdown::breakdown;
@@ -826,6 +826,9 @@ pub struct NextRunView {
     /// (521) Days would pass before the next run, so the scores fade: false on the arrival's
     /// eve and from the arrival on (`career::gap_passes`).
     pub ideology_fades: bool,
+    /// (526) The credits a retirement now would send to Earth's shipyards and the ship points
+    /// they become; none when nothing would go or the run can't retire.
+    pub sent: Option<SentCredits>,
 }
 
 /// Readers the play policies share (`driver.rs`, `hh-sim`'s agents).

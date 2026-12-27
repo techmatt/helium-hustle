@@ -117,7 +117,7 @@ new run's step 13: [career.md](career.md)) loads it, after a carried super timel
 outlives every timeline. **Super timeline** (draft; `begin_super_timeline`): legal once the
 vault holds `super_tachyon` and no quest waits on the vault's stock; spends it and ends the
 timeline into a super timeline. Inside one, each retirement keeps `super_carry` fractions of
-those resources for the next run.
+those resources for the next run; only the credits it doesn't keep go to the shipyards (526).
 
 The Sandbox cheat freezes the date while on, Earth Tech's own growth with it, and keeps its
 days out of the timeline's credits and investment records ([cheats.md](cheats.md)).

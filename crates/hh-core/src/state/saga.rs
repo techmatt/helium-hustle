@@ -194,7 +194,11 @@ pub struct Swarm {
     /// Ship points made and not yet drawn by a ship under construction (250: the bank a new
     /// keel is laid from).
     pub points: Fx,
-    /// The warship production drew next (236), laid down once `points` cover its day's draw.
+    /// (526) The part of them retired runs' last credits gave; absent while none did.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sent: Option<SentPoints>,
+    /// The warship production drew next (236), laid down once `points` (less `sent`'s part)
+    /// cover its day's draw.
     pub next: Option<String>,
     /// Ships under construction (250), oldest keel first.
     pub building: Vec<Keel>,
@@ -204,6 +208,15 @@ pub struct Swarm {
     pub production_day: u64,
     /// Earth's warships, in the order they joined (the fleet is cumulative).
     pub ships: Vec<Warship>,
+}
+
+/// (526) The ship points retired runs' last credits gave this timeline: all of them, and
+/// those still in `Swarm::points`.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SentPoints {
+    pub total: Fx,
+    pub left: Fx,
 }
 
 /// A warship under construction (250, docs/rules/production.md): its type, the day its keel

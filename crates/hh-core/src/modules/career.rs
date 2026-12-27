@@ -441,7 +441,8 @@ pub fn next_run_preview(r: &Rules, g: &GameState) -> GameState {
     h
 }
 
-/// A retirement's first part: the run's stats fold into the career, then the gap.
+/// A retirement's first part: the run's stats fold into the career and its last credits go to
+/// Earth's shipyards (526), then the gap.
 fn close_run(r: &Rules, g: &mut GameState, ending: Ending) {
     // The career bests see the run's last scores, whatever moved them since the last
     // tick's end (134: a rank reached between days was shown, never recorded). The best
@@ -465,6 +466,8 @@ fn close_run(r: &Rules, g: &mut GameState, ending: Ending) {
     let ideology_ranks =
         crate::content::AXES.iter().map(|&a| (a.to_string(), super::ideology::rank(r, g, a))).collect();
     let unseen = if ending == Ending::Forced { unseen_warnings(g) } else { Vec::new() };
+    // 526: before the gap, whose days the yards work through.
+    let sent = super::scouts::send_last_credits(r, g);
     g.career.last_run = Some(crate::state::LastRun {
         run: g.career.run_number,
         days: day,
@@ -474,6 +477,7 @@ fn close_run(r: &Rules, g: &mut GameState, ending: Ending) {
         unseen,
         stats: s.clone(),
         ideology_ranks,
+        sent,
     });
     let c = &mut g.career;
     c.lifetime.credits_earned = c.lifetime.credits_earned.saturating_add(s.credits_earned);

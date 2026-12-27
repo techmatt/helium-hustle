@@ -83,9 +83,15 @@ fn cost_of(cfg: &BattleConfig, kind: &str) -> Fx {
 /// is laid for it (`next`, drawn by `draw_next` when none waits) and draws that share at once;
 /// then the ships paid in full leave `building`, returned in keel order. So production is
 /// never left idle past a day's draw, and at most the newest keel is short of its share.
+///
+/// `sent` is the part of `bank` that came from retired runs' last credits (526): ships under
+/// construction draw it before the rest, which frees that day's production for new keels, but
+/// it lays none itself. A lump laying keels would start dozens in a day, a day's draw in
+/// each, that production never finishes.
 pub fn yard_day(
     cfg: &BattleConfig,
     bank: &mut Fx,
+    sent: &mut Fx,
     building: &mut Vec<Keel>,
     next: &mut Option<String>,
     day: u64,
@@ -95,6 +101,7 @@ pub fn yard_day(
         let take = keel_rate(cfg, &k.kind).min(cost_of(cfg, &k.kind) - k.done).min(*bank).max(Fx::ZERO);
         k.done += take;
         *bank -= take;
+        *sent = (*sent - take).max(Fx::ZERO);
     }
     loop {
         if next.is_none() {
@@ -102,7 +109,7 @@ pub fn yard_day(
         }
         let Some(id) = next.as_ref() else { break };
         let rate = keel_rate(cfg, id);
-        if rate <= Fx::ZERO || *bank < rate {
+        if rate <= Fx::ZERO || *bank - *sent < rate {
             break;
         }
         let take = rate.min(cost_of(cfg, id));
@@ -305,14 +312,14 @@ pub fn build_fleet(cfg: &BattleConfig, input: &FleetInput) -> Result<Fleet, Stri
     }
     let open = &input.unlocked;
     let mut stream = Stream::new(input.seed, WARSHIPS);
-    let (mut bank, mut next) = (Fx::ZERO, None);
+    let (mut bank, mut sent, mut next) = (Fx::ZERO, Fx::ZERO, None);
     // Ships are listed in the order they finish (a short-funded keel can finish after a
     // younger one), so the fleet on any day is a prefix of the next day's.
     for day in 1..=input.days {
         bank += i;
-        for ship in
-            yard_day(cfg, &mut bank, &mut fleet.building, &mut next, u64::from(day), || draw(cfg, open, &mut stream))
-        {
+        let day_no = u64::from(day);
+        let next_ship = || draw(cfg, open, &mut stream);
+        for ship in yard_day(cfg, &mut bank, &mut sent, &mut fleet.building, &mut next, day_no, next_ship) {
             fleet.ships.push(BuiltShip { ship, day });
         }
     }

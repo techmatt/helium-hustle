@@ -45,6 +45,18 @@ once, and only the newest keel can fall short of its share (the screen gives eac
 at today's output, a finished keel's draw passing to the younger). The day's share rounds
 up to the next `Fx` step (`keel_rate`, 297), so a ship fed at that share takes exactly
 `build_days` days, its last day drawing the remainder.
+**A retired run's last credits** (Matt, Dec 27; 526; `scouts::send_last_credits`): a
+retirement, by hand, a program's or forced, turns the whole credits still held into ship points at
+`last_credits_points` each and adds them to the bank, before the gap's days run. Once, as they
+are: neither the alert level nor the output's multipliers touch them. It takes the Ships group
+open ([projects-ships.md](projects-ships.md)) and no arrival yet; otherwise the credits are lost,
+as goods and science always are, and a timeline's end sends nothing. No record, achievement or
+speculator wave counts them. The points still unspent (`Swarm::sent`) are drawn by ships
+under construction before the day's output, each at its own share, which frees that output to
+lay new keels; they lay none themselves (a lump would start dozens in a day that output never
+finishes). Any left at the arrival are drawn between its waves, and go with the timeline. The
+Retirement page and the run summary say what is sent, the points on hover; the Shipyards card
+gives the timeline's total and what is unspent.
 **The next ship is drawn** (236; the player never chooses), seeded from the game's
 `warships` stream, from the open types: type `t` with weight `warships.draw.weight[t] /
 cost[t]` (`configs/battle.json`, every weight a placeholder; `battle::fleet::draw`). So cheap

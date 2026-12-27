@@ -25,7 +25,7 @@ import {
 } from '../store';
 import { QuestPicture, Sky, scenePanel } from './art';
 import { Buildings } from './Buildings';
-import { Bar, BoredomBar, Mechanics, PopupPause, RateCell, Section, isCapped, navShown, onPopupPause, surplusUsed, PanelLine } from './common';
+import { Bar, BoredomBar, Mechanics, PopupPause, RateCell, Section, isCapped, navShown, onPopupPause, surplusUsed, LastCredits, PanelLine } from './common';
 import { projectArt } from './cardArt';
 import { EffectGroups } from './effectLines';
 import type { View } from '../engine';
@@ -619,6 +619,7 @@ function Summary({ s }: { s: Store }) {
           </p>
         ))}
         <p data-testid="summary-why">{v.last_run_why}</p>
+        <LastCredits sent={r.sent} testid="summary-last-credits" />
         <Section title={`Run ${r.run}`}>
           <table class="grid-table kv">
             <tbody>

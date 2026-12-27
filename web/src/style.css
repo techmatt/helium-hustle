@@ -1522,6 +1522,9 @@ ul.plain {
 .ret-banner .panel-help {
   color: #cfc8bd;
 }
+.ret-banner p {
+  margin: 0;
+}
 .ret-banner button.big {
   align-self: flex-start;
 }

@@ -1184,6 +1184,14 @@ export interface LastRun {
   /** (363) Warnings its forced retirement left unseen (Running on Fumes on its last day). */
   unseen?: string[];
   stats: RunStats;
+  /** (526) Its last credits, sent to Earth's shipyards (absent: none went). */
+  sent?: SentCredits;
+}
+
+/** hh-core `state::SentCredits`: credits a retirement sends and the ship points they become. */
+export interface SentCredits {
+  credits: Fx;
+  points: Fx;
 }
 
 export interface Activity {
@@ -1238,6 +1246,8 @@ export interface NextRunView {
   ideology: AxisView[];
   /** Days would pass before the next run, so the scores fade. */
   ideology_fades: boolean;
+  /** (526) What a retirement now would send to Earth's shipyards; null when nothing would go. */
+  sent: SentCredits | null;
 }
 
 /** A timeline (hh-core `state::Timeline`): the calendar and the swarm's arrival. */
@@ -2148,7 +2158,10 @@ export interface SwarmView {
   /** Shipyard output's ship points a year (full), and the output after the alert level. */
   points_per_year: Fx;
   output_per_year: Fx;
+  /** The unspent ship points a new keel is laid from. */
   points: Fx;
+  /** (526) The ship points retired runs' last credits gave this timeline, and those unspent. */
+  sent: { total: Fx; left: Fx } | null;
   next_ship: string | null;
   /** The next ship's draw a day: its keel is laid once the unspent points cover it. */
   next_ship_per_day: Fx;

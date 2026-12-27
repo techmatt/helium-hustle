@@ -812,6 +812,17 @@ pub struct LastRun {
     pub stats: RunStats,
     /// Each axis's rank when it ended.
     pub ideology_ranks: BTreeMap<String, i64>,
+    /// (526) Its last credits, sent to Earth's shipyards; absent when none went.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sent: Option<SentCredits>,
+}
+
+/// (526) Credits a retirement sent to Earth's shipyards and the ship points they became.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SentCredits {
+    pub credits: Fx,
+    pub points: Fx,
 }
 
 impl GameState {

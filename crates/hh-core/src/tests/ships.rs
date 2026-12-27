@@ -9,7 +9,7 @@ use crate::{Action, Fx, GameState, Rules};
 
 /// Timeline 1 with Earth's Armada started (its quests before it completed): the Ships group
 /// is open.
-fn armada(r: &Rules) -> GameState {
+pub(super) fn armada(r: &Rules) -> GameState {
     let mut g = revealed(r, 3);
     complete_chain_before(&mut g, "qearths_armada");
     events::check(r, &mut g);

@@ -48,7 +48,7 @@ year; dropdown, 255: the base, the years' growth since 2100, the level multiplie
 total, then the growth a year now), **Shipyards** (each keel:
 type, progress, ETA at today's output, so small and big ships show different ETAs; the
 sentence lists each open type's build time; the fleet as art by type; dropdown: the open
-types, the next keel), **Strength matchup** ("Our fleet N · Wave K ≈ M", the strength estimates of
+types, the next keel, the ship points retired runs' last credits gave and those unspent, 526), **Strength matchup** ("Our fleet N · Wave K ≈ M", the strength estimates of
 [rules/arrival.md](../rules/arrival.md); Matt, Dec 12, 344: the fleet at the hull it has now, as
 a battle summary counts it, and the next wave to come, none once the last is beaten; quest 2.4's
 measure is the same fleet estimate (348) against wave 1; intel's rank, its bar and "+N a day

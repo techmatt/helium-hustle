@@ -15,6 +15,8 @@
 //                    and the saved game's state changed: editSave (a function's source), setIdeology (ranks)
 //                    (524: after a config param is removed, checkpoints don't load until `hh-sim checkpoints make`
 //                    has run and `npm run build` has copied them into `dist/`)
+//                    (526: a later Act 2 quest: namedCheckpoint('act2_start'), then editSave adding the quests
+//                    before it to career.completed_quests; the Space tile also needs career.flags' scouts_seen)
 //   shortCommand     the buy for a building's short resource (both first-shipment loops)
 //   HH_BROWSER       a browser off the usual paths
 // A program's rows are drawn twice, the game screen's right column behind the Programs view: select

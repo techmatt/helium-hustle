@@ -127,6 +127,11 @@ pub fn unlocked(r: &Rules, g: &GameState, p: &Project) -> bool {
     (p.repeat.is_some() || completions(g, p) == 0) && super::events::holds(r, g, &p.id, &p.unlock)
 }
 
+/// The Ships group is open (Earth's Armada active or done): some class is fundable now.
+pub fn ships_open(r: &Rules, g: &GameState) -> bool {
+    content().projects.iter().any(|p| p.is_ship() && p.repeat.is_some() && unlocked(r, g, p))
+}
+
 /// The next completion's cost of one resource: the row's cost times
 /// `cost_growth` once per completion so far, ÷ the talents' contribution factor.
 pub fn cost(r: &Rules, g: &GameState, p: &Project, resource: &str) -> Fx {

@@ -10,7 +10,7 @@ import { runKey } from '../freshKeys';
 import { act, nextStart, type Store } from '../store';
 import { RETIRE_BANNER } from './art';
 import { buildingArt, projectArt } from './cardArt';
-import { PanelHeader, PanelLine, ResChip, Section, modText, navShown } from './common';
+import { LastCredits, PanelHeader, PanelLine, ResChip, Section, modText, navShown } from './common';
 import { trackNames } from './earthTechData';
 import { Chip, NavIcon, ResearchChip } from './icons';
 import { inPanelOrder } from './resourceOrder';
@@ -241,6 +241,7 @@ export function Retirement({ s }: { s: Store }) {
       <div class="ret-banner" style={{ '--ret-picture': `url(${RETIRE_BANNER})` }}>
         <PanelHeader title="Retirement" help="retirement.intro" />
         {!v.can_retire && v.swarm?.battle.begun && <div class="muted" data-testid="no-retirement"><PanelLine id="retirement.no_retirement" /></div>}
+        <LastCredits sent={v.next_run.sent} testid="last-credits" />
         {!confirming ? (
           <button type="button" class="big" data-testid="retire" disabled={!v.can_retire} onClick={() => setConfirming(true)} {...retireHoverProps}><PanelLine id="retirement.retire_now" /></button>
         ) : (

@@ -2,14 +2,26 @@
 
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { type Amounts, type CommandView, type FlowRow, type Fx, type LineMath, type ProgressView, type QuestView, type ResourceView, type ShortView, type View } from '../engine';
-import { boredomAmount, capitalize, num, perDay, percentChange, signed, signedAt } from '../format';
+import { type Amounts, type CommandView, type FlowRow, type Fx, type LineMath, type ProgressView, type QuestView, type ResourceView, type SentCredits, type ShortView, type View } from '../engine';
+import { boredomAmount, capitalize, held, num, perDay, percentChange, signed, signedAt } from '../format';
 import { fillParts, panelRow, panelText } from '../panelText';
 import { storageGet, storageSet } from '../save';
 import { justMoved, pauseOffered } from '../store';
 import { Chip } from './icons';
 import { inPanelOrder, panelEntries } from './resourceOrder';
 import { tip } from './helpText';
+
+/** (526) "You send your last N credits to Earth…", the ship points on hover; nothing when none went. */
+export function LastCredits({ sent, testid }: { sent: SentCredits | null | undefined; testid: string }) {
+  if (!sent) return null;
+  return (
+    <p data-testid={testid}>
+      <span {...tip(panelText('retirement.last_credits_points', { points: held(sent.points) }))}>
+        <PanelLine id="retirement.last_credits" vars={{ n: held(sent.credits) }} />
+      </span>
+    </p>
+  );
+}
 
 /** A panel's intro or help line (content/panels.json), placeholders filled by text or nodes
  * (a chip). Renders the bare text: the caller's element gives it its class. */

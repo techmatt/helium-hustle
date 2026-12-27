@@ -25,5 +25,6 @@
   {"id": "events:qearly_warning.payoff", "why": "his payoff for 2.f (Dec 26; 502)"},
   {"id": "events:qcharged_start.payoff", "why": "his payoff for 2.g (Dec 26; 502)"},
   {"id": "projects:swarm_jammer.description", "why": "he worded it (Dec 26; 510)"},
-  {"id": "panels:speculators.promote.text", "why": "he worded it (Dec 26; 510)"}
+  {"id": "panels:speculators.promote.text", "why": "he worded it (Dec 26; 510)"},
+  {"id": "panels:retirement.last_credits.text", "why": "he worded it (Dec 27; 526)"}
 ]

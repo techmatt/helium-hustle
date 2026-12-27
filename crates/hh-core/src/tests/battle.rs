@@ -181,11 +181,13 @@ fn keels_share_production_and_take_the_build_time() {
     let r = rules();
     let build = u64::from(crate::battle::fleet::build_days(&r.cfg, "picket"));
     let rate = keel_rate(&r.cfg, "picket");
+    let picket = || Some("picket".to_string());
+    let mut sent = Fx::ZERO;
     let (mut bank, mut building, mut next) = (Fx::ZERO, Vec::new(), None);
     let mut finished = Vec::new();
     for day in 1..=3 * build {
         bank += rate.mul_int(3);
-        for _ in yard_day(&r.cfg, &mut bank, &mut building, &mut next, day, || Some("picket".to_string())) {
+        for _ in yard_day(&r.cfg, &mut bank, &mut sent, &mut building, &mut next, day, picket) {
             finished.push(day);
         }
         assert!(building.len() <= 3, "day {day}: {} keels", building.len());
@@ -198,7 +200,7 @@ fn keels_share_production_and_take_the_build_time() {
     let half = rate.mul_ratio(1, 2);
     for day in 1..=10 {
         bank += half;
-        yard_day(&r.cfg, &mut bank, &mut building, &mut next, day, || Some("picket".to_string()));
+        yard_day(&r.cfg, &mut bank, &mut sent, &mut building, &mut next, day, picket);
     }
     assert_eq!(building.len(), 1);
     assert!(bank < half, "every point drawn but today's leftover");
