@@ -1535,7 +1535,7 @@ async function pass(seed, width, theme, others = []) {
       }
       if ((bs.launch_pad?.owned ?? 0) > 0) {
         await panel('launch_pads');
-        // A new pad has No cargo: pick Helium-3, or Titanium while First Shipment allows only that.
+        // A new pad has no cargo: pick Helium-3, or Titanium while First Shipment allows only that.
         if ((await evaluate(`document.querySelector('[data-pad="0"] select')?.value ?? null`)) === '') {
           await setValue('[data-pad="0"] select', await evaluate(padGood(0)));
           continue;

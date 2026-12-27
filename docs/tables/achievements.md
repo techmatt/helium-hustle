@@ -15,7 +15,7 @@ A row pays its reward once at most 1 of its entries is missing. A row also shows
 | Powerhouse | Have your programs spend 25 energy in one day (building purchases don't count). |
 | Boomtown | Own 15 buildings by day 100 of a run. |
 | Squeeze Play | Run Promote 650 times in one run. |
-| Quick Study | Complete 5 research by day 200 of a run. |
+| Quick Study | Complete 5 research items by day 200 of a run. |
 
 ## Row 2 (Act 2)
 
@@ -50,7 +50,7 @@ A row pays its reward once at most 1 of its entries is missing. A row also shows
 | Name | Goal |
 |---|---|
 | Year of Rails (fixed program challenge) | Fixed programs: earn 3,000 credits by day 365 of a run. |
-| Two Minds | Reach rank 5 on two ideology axes in one run. |
+| Two Minds | Reach rank 5 in two ideologies in one run. |
 | Sweet Dreams | Relieve 2,400 boredom by Dreaming in one run. |
 | Big Earner | Earn 120,000 credits in one run. |
 | Overwhelming Force | Win an arrival wave with 2.35 times the swarm's strength. |

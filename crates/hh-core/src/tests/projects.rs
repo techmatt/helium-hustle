@@ -408,11 +408,11 @@ fn locked_projects_show_their_condition_and_rewards() {
     assert_eq!(*sd.days_to_done, None, "no rate set");
     assert_eq!(
         crate::view::reward_text(crate::content::content().project("power_exchange").unwrap()),
-        vec!["Energy made past its cap sells at the day's end for 0.25 credits each".to_string()]
+        vec!["Energy past its cap sells for 0.25 credits each".to_string()]
     );
     assert_eq!(
         *find("power_exchange").unlock_text,
-        "Reach rank 5 on the Nationalist axis this timeline; then fund it at rank 2 or more"
+        "Reach rank 5 in the Nationalist ideology this timeline, then keep rank 2 or more to fund it"
     );
     assert_eq!(*find("speculator_dossier").unlock_text, "Research Speculator Analysis");
 }

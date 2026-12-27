@@ -19,7 +19,7 @@ The grid and the tracks' levers: [earth-tech.md](earth-tech.md). A cost is a pro
 | 7 | Pick one | Pick one: building or research | Pick one of the parts below |  |
 | 7a | Cryo Data Center | building | You build each Cryo Data Center in a permanently shadowed crater. Building Cryo Data Center: uses 3 Ice, 2 Energy a day; grants Processors +3. |  |
 | 7b | Ice Extractors +25% | research | Research Ice Extractors +25% (800 Science): Ice Extractor upgrade: +25% Ice. |  |
-| 8 | Industry Axiom | Axiom | The Axiom lasts until the timeline ends. Cortex: +1 Logic Axiom. | Every building: −10% Upkeep. |
+| 8 | Industry Axiom | Axiom | Cortex: +1 Logic Axiom. | Every building: −10% Upkeep. |
 | 9 | Dreadnought-class | ship | Earth's yards build Dreadnoughts (big: laser, railgun, flak). |  |
 | 10 | — | empty |  |  |
 | 11 | Fusion Plant | building | Igniting one takes a burst of energy, so build Batteries first. Building Fusion Plant: makes 60 Energy a day; uses 1 Helium-3 a day. |  |
@@ -38,8 +38,8 @@ The grid and the tracks' levers: [earth-tech.md](earth-tech.md). A cost is a pro
 | 5b | Mass Driver energy −50% | passive | Mass Driver upgrade: −50% Energy a launch. |  |
 | 6 | — | empty |  |  |
 | 7 | Laser Uplink | project | Project Laser Uplink (15,000 Credits, 1,500 Circuit Boards, 5,000 Energy): Sell Cloud Compute pays 100% more credits. Run Simulations pays 100% more credits. Earth's scientists make 2 more Earth Tech a day. |  |
-| 8 | Aerospace Axiom | Axiom | The Axiom lasts until the timeline ends. Cortex: +1 Vigilance Axiom. | Load Pads upgrade: +10% Cargo a Load. |
+| 8 | Aerospace Axiom | Axiom | Cortex: +1 Vigilance Axiom. | Load Pads upgrade: +10% Cargo a Load. |
 | 9 | Ranger-class | ship | Earth's yards build Rangers (railguns). |  |
 | 10 | — | empty |  |  |
 | 11 | Rapid Cycling | research | Research Rapid Cycling (5,000 Science): Launches: +20% Credits a launch pays. |  |
-| 12 | AEGIS Program | project | As this track's capstone, Earth's yards plan humanity's one supership, worth several Dreadnoughts in the battle. Project AEGIS (157,500 Credits, 4,200 Titanium, 3,150 Circuit Boards, 2,100 Helium-3, 21,000 Energy, also needs the quest Earth's Armada): An AEGIS joins Earth's fleet. |  |
+| 12 | AEGIS Program | project | Earth's yards plan humanity's one supership, worth several Dreadnoughts in the battle. Project AEGIS (157,500 Credits, 4,200 Titanium, 3,150 Circuit Boards, 2,100 Helium-3, 21,000 Energy, also needs the quest Earth's Armada): An AEGIS joins Earth's fleet. |  |

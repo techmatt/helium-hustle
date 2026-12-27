@@ -24,10 +24,10 @@ Split from [ui.md](ui.md) in 362 for room; the adversaries' rules are
   (speculators' gold, kept research's ∞ gold) is fine, never identical: where two match
   exactly, nudge one slightly (none did at 160).
 - **Adversaries view copy (Matt, Dec 15; 377).** The swarm's scouts card: *Comes* gives the
-  real start date ("In flights on the calendar, from <first scout's date> until the
+  real start date ("They come in flights from <first scout's date> until the
   arrival.": HELIOS knows every date); *What they do* says "A scout that isn't destroyed
   within 7 years teleports away." and no longer "A fall resets the intel."; *Counters* reads
-  "Build warships earlier in the timeline. Earth's warships hunt them on their own (see
+  "Build warships earlier in the timeline. Earth's warships hunt the scouts on their own (see
   Space).", Space a link opening the Space view. ATLAS's card: no *Next action* line while
   he isn't counting down.
 - **The speculators' card and markets (Matt, Dec 23; 483).** The card says when the next wave comes

@@ -1,4 +1,11 @@
 [
   {"id": "earth_tech:artificial_cognition_tech.description", "rule": 13, "why": "Matt's own example of an effect sentence that stays (421): the card prints only Opens project."},
-  {"id": "panels:earth_tech.directed_mult.text", "rule": 15, "why": "A full sentence: What you direct is its subject, counts its verb."}
+  {"id": "panels:earth_tech.directed_mult.text", "rule": 15, "why": "A full sentence: What you direct is its subject, counts its verb."},
+  {"id": "cortex_effects:theorem-unified.text", "rule": 19, "why": "Kept in Matt's review of 508's batches: the exception is what the talent does, not a footnote to it."},
+  {"id": "panels:saves.no_run_start.text", "rule": 22, "why": "Kept in Matt's review of 508's batches: the notice after a failed restart, and the hover before one."},
+  {"id": "panels:saves.no_timeline_start.text", "rule": 22, "why": "Kept in Matt's review of 508's batches: the notice after a failed restart, and the hover before one."},
+  {"id": "panels:notice.tab_lost.text", "rule": 22, "why": "Kept in Matt's review of 508's batches: one says the game moved to another tab, the other that it was there already."},
+  {"id": "panels:cortex_tip.removing.text", "rule": 22, "why": "Kept in Matt's review of 508's batches: the talent's card, and the message once you remove it."},
+  {"id": "panels:resources.row.text", "rule": 22, "why": "Kept in Matt's review of 508's batches: a screen reader's text for the hover it repeats."},
+  {"id": "panels:library.startup.text", "rule": 22, "why": "Kept in Matt's review of 508's batches: the same toggle's hover, on and off."}
 ]

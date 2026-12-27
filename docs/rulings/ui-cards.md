@@ -18,7 +18,7 @@ Split from [ui.md](ui.md) in 289. The rest of the UI rulings are there.
   each source on hover (Dream's relief counts the Gardens built).
 - **No duplicate effect sentences (Matt, Dec 20; 421).** Wording:
   [text-rules.md](../text-rules.md), rules 12 (descriptions only: Matt, Dec 26; 504) and 13. *Default (421):* where part of a sentence is
-  unprinted, that part stays (an Axiom node keeps "The Axiom lasts until the timeline ends.").
+  unprinted, that part stays, unless every such card could say it (the Axiom upgrades' "lasts until the timeline ends" went: Matt, Dec 26; 510).
 - **Building lines (2026-11-25; 289).** No building description by default: the stat and
   effect lines say it. *Since 289* prose stays only for flavor no line carries (the Mass
   Driver's "no pads"; 291 cut the Meditation Garden's, Matt's ask); the Arbitrage Engine's and Microwave

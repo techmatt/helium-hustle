@@ -378,8 +378,8 @@ edit(setIndent(lines(['if X', '  b', '  c', 'd']), 1, false), ['if X', '  c', 'b
   assert.equal(padState(pad({ cargo: '0', cooldown: 20 })), 'returning');
   assert.equal(padState(pad({ cargo: '0', cooldown: 3, paused: true })), 'returning');
   assert.equal(padsShortOfFuel([pad(), pad(), pad({ fueled: true, cooldown: 2 }), pad({ active: false })]), 2);
-  assert.equal(shortOfFuelText(2), '2 pads full, need propellant or energy to launch');
-  assert.equal(shortOfFuelText(1), '1 pad full, need propellant or energy to launch');
+  assert.equal(shortOfFuelText(2), '2 pads full, short of propellant or energy');
+  assert.equal(shortOfFuelText(1), '1 pad full, short of propellant or energy');
   // The nav tiles' dots (349: each with its own hover).
   const flags = tileFlags({ pads: [pad({ fueled: true, ready: true }), pad({ good: null })], earth_tech: { waiting: true }, cortex: null });
   assert.deepEqual(flags, { padReady: true, padNoCargo: true, padsNoFuel: 0, etWaiting: true, cortexPoint: false });
@@ -1164,7 +1164,7 @@ edits += 4;
   assert.deepEqual(passesDown(records, 1).map((x) => x.text), [
     'Each arrival wave won in a timeline makes its records count 10% more. Each record below is the timeline whose boosted effect is best.',
     "Your credits record is Timeline 2's 33.7K credits, boosted ×1.2 by its 2 waves won: every new timeline gets ×1.02 credits.",
-    "Your Earth Tech record is Timeline 1's 500 Earth Tech made (×1: no waves won): Earth Tech control starts at 0.12% in every new timeline.",
+    "Your Earth Tech record is Timeline 1's 500 Earth Tech made (×1: no waves won): Focus starts at 0.12% in every new timeline.",
   ]);
   // 329: one decimal when the step isn't a whole percent (0.025 read "3% more").
   assert.match(passesDown({ ...records, wave_step: '0.025' }, 1)[0].text, /count 2\.5% more/);
@@ -1782,7 +1782,7 @@ edits += 4;
   assert.match(leaveText({ ...all, removed: '0.500000' }), / remove 0\.5 more from each market a day\.$/);
   assert.match(leaveText({ ...all, removed: '0.625000' }), / remove 0\.625 more from each market a day\.$/, 'one engine with Speculator Analysis');
   assert.match(leaveText({ ...all, removed: '10.500000' }), / remove 10\.5 more from each market a day\.$/, '21 engines');
-  assert.equal(promoteText({ ...all, promote_removed: '0.200000' }), 'Each time you promote a good, 0.2 speculators leave its market.');
+  assert.equal(promoteText({ ...all, promote_removed: '0.200000' }), 'Each time you promote a good, your Rhetoric talent drives 0.2 speculators out of its market.');
   // The demand hover: the formula's parts in order, the bound only where it binds.
   const market = { good: 'he3', name: 'Helium-3', demand: '0.318621', tier: 'LOW', speculators: '45.000000', parts: { level: '0.420000', swing: '1.100000', kept: '0.689655', min: '0.050000', max: '1.500000' }, pay: { base: '35.000000', demand: '0.462000', tier: 'MEDIUM', kept: '0.689655', bonus: '1.670000', bonuses: [], unit: '18.623397' } };
   const lines = (m, promotes = true, reads = true) => demandTip(m, promotes, reads).split('\n');

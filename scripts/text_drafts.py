@@ -36,11 +36,12 @@ Written to DIR:
   ids.md         each number's ids, and the ids read and kept
 
 Every old piece is checked against today's text (an engine sentence against the source's), every id
-against the batches, and nothing is written if one fails. A new text that replaces the whole of several
+against the batches and scripts/text_fixed.json (Matt's own words take no edit), and nothing is written if one fails. A new text that replaces the whole of several
 strings needs them to read alike. After Matt's verdict: run it again with `--refuse` and the numbers he
 turned down, import new_texts.md and put in by_hand.md's, then `prose.py reviewed new_texts.md`,
 `prose.py reviewed --only` with by_hand.md's `panels` ids, and `prose.py reviewed BATCH` for each batch: the
-first two mark the changed lines, the last the kept and refused ones.
+first two mark the changed lines, the last the kept and refused ones; `engine_text.py reviewed` marks the
+engine's. The whole run, step by step: docs/text-pass.md.
 """
 
 import re
@@ -50,6 +51,7 @@ from pathlib import Path
 
 import engine_text
 import prose
+import text_sheet
 from text_check import sentences
 
 ENGINE = re.compile(r'\[engine ([\w.]+)\]')
@@ -181,9 +183,12 @@ def tidy(line):
 def edited(e, texts):
     """[(id, old line, new line)] of an entry, checked."""
     out = []
+    fixed = text_sheet.read_fixed()
     for i in e['ids']:
         if i not in texts:
             raise Bad(f'{e["at"]}: {i} is in no batch read')
+        if i in fixed and e['kind'] != 'ask':
+            raise Bad(f'{e["at"]}: {i} is in Matt\'s own words ({fixed[i]}): ask him with `?`')
         if e['pairs'] and e['pairs'][0][0] is None and texts[i] != texts[e['ids'][0]]:
             raise Bad(f'{e["at"]}: {i} reads otherwise than {e["ids"][0]}: a whole new text takes its own `@`')
         old = new = split_text(texts[i])

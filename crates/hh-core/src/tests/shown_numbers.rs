@@ -306,15 +306,15 @@ fn the_level_off_hovers_state_the_params() {
     let h = &v.saga.record_hints;
     assert_eq!(
         h.credits,
-        "This bonus levels off. Before waves won, 1,000,000 credits earned in a timeline give ×1.5, and no amount gives more than ×2."
+        "This bonus levels off. Before the bonus for waves won, 1,000,000 credits earned in a timeline give ×1.5, and no amount gives more than ×2."
     );
     assert_eq!(
         h.axis,
-        "This bonus levels off. Before waves won, a rank 5 record gives ×0.67, a rank 10 one ×0.5, and each further rank helps less."
+        "This bonus levels off. Before the bonus for waves won, a rank 5 record gives ×0.67, a rank 10 one ×0.5, and each further rank helps less."
     );
     assert_eq!(
         h.earth_tech,
-        "This bonus levels off. Before waves won, 100,000 Earth Tech made in a timeline gives 12.5%, and no amount gives more than 25%."
+        "This bonus levels off. Before the bonus for waves won, 100,000 Earth Tech made in a timeline gives 12.5%, and no amount gives more than 25%."
     );
     assert_eq!(
         v.next_run.resistance_hint,

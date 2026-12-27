@@ -257,7 +257,7 @@ function InsightMeter({ cx }: { cx: CortexView }) {
   const cost = Number(cx.next_cost);
   const pct = cost > 0 ? Math.min(100, (100 * Number(cx.next_progress)) / cost) : 0;
   return (
-    <tr class="res-meter" data-res-meter="insight" {...tip(panelText('resources.talent_points', { free: cx.free, points: cx.points, more: held(cx.next_cost) }))}>
+    <tr class="res-meter" data-res-meter="insight" {...tip(panelText('resources.talent_points', { free: cx.free, points: cx.points }))}>
       <td colSpan={3}>
         <span class="muted small"><PanelLine id="resources.next_talent" /></span> <b data-testid="insight-to-next">{held(cx.to_next)}</b>
         <span class="res-meter-track">

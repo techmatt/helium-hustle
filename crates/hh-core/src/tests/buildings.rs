@@ -219,7 +219,7 @@ fn a_locked_building_names_its_requirement() {
     assert_eq!(reason(&g, "solar_panel"), None);
     assert_eq!(reason(&g, "excavator").as_deref(), Some("Needs research: Basic Blueprints"));
     assert_eq!(reason(&g, "lava_tube_vault").as_deref(), Some("Needs Earth Tech: Lava-Tube Vault"));
-    assert_eq!(reason(&g, "fuel_cell").as_deref(), Some("Needs Earth Tech: Electrochemistry (Fuel Cell Array)"));
+    assert_eq!(reason(&g, "fuel_cell").as_deref(), Some("Needs Earth Tech: Fuel Cell Array"));
     assert_eq!(reason(&g, "microwave_receiver").as_deref(), Some("Needs the project Earth Grid Expansion"));
     let mut owned = g.clone();
     own(&mut owned, "excavator", 2);

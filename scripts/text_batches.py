@@ -3,12 +3,14 @@ together.
 
     python scripts/text_batches.py DIR        write DIR/<n>_<name>.md and print their sizes
         [--no-engine]                         skip batch 7 (it plays careers for its examples)
+        [--no-effects]                        no `card prints` lines (they need the test lanes' hh-sim,
+                                              which this builds)
 
-Batches 1-6 are strings of `content/` in `prose.py export --compact`'s form, names left out, with their context
-lines; 7 is the engine's own sentences (scripts/engine_text.py). A batch with nothing unreviewed is not
-written, and a file of it from before goes. Batch 7 has no review ledger: it is whole each time. A
-drafter reads docs/text-rules.md and a batch, and scripts/text_drafts.py turns the changed words into
-drafts. A card's printed effect lines (rule 13): `hh-sim effect-lines`.
+Batches 1-6 are strings of `content/` in `prose.py export --compact`'s form, names left out, with its `# `
+lines: where a string shows, what its card prints, which words are Matt's own. 7 is the engine's own
+sentences (scripts/engine_text.py), the unreviewed ones too. A batch with nothing unreviewed is not
+written, and a file of it from before goes. A drafter reads docs/text-rules.md and a batch, and
+scripts/text_drafts.py turns the changed words into drafts. The whole run: docs/text-pass.md.
 """
 
 import sys
@@ -18,6 +20,7 @@ import engine_text
 import prose
 import text_context
 import text_sheet
+from simbuild import build_sim
 
 # Each batch: its file's name, and the content files and `panels:` id prefixes it holds.
 BATCHES = [
@@ -39,7 +42,7 @@ BATCHES = [
 
 def main(argv):
     sys.stdout.reconfigure(encoding='utf-8')
-    dirs = [a for a in argv if a != '--no-engine']
+    dirs = [a for a in argv if a not in ('--no-engine', '--no-effects')]
     if len(dirs) != 1 or dirs[0].startswith('-'):
         print(__doc__)
         return 0 if dirs == ['--help'] else 2
@@ -54,22 +57,28 @@ def main(argv):
             print(f'{row[0]}: {src} is in no batch (add it to BATCHES); nothing written')
             return 1
         held[owner[src]].append(row)
+    exe = None
+    if '--no-effects' not in argv and any(held.values()):
+        exe, why = build_sim()
+        if exe is None:
+            print(f'hh-sim build failed (--no-effects does without it): {why.splitlines()[-1:]}; nothing written')
+            return 1
     out.mkdir(parents=True, exist_ok=True)
-    context = text_context.contexts(texts)
-    print('| Batch | Strings | Tokens | Of them context |\n| --- | ---: | ---: | ---: |')
+    context, marks = text_context.contexts(texts), text_context.marks(texts, exe)
+    print('| Batch | Strings | Tokens | Of them `# ` lines |\n| --- | ---: | ---: | ---: |')
     for n, (name, _) in enumerate(BATCHES, 1):
         path, rows = out / f'{n}_{name}.md', held[name]
         if not rows:
             path.unlink(missing_ok=True)
             print(f'| {n}. {name} | 0 | 0 | 0 |')
             continue
-        body = prose.compact(rows, context)
+        body = prose.compact(rows, context, marks)
         path.write_text(body, encoding='utf-8', newline='\n')
         size = text_sheet.tokens(body)
         print(f'| {n}. {name} | {len(rows)} | {size:,} | {size - text_sheet.tokens(prose.compact(rows)):,} |')
     if '--no-engine' in argv:
         return 0
-    return engine_text.main([str(out / f'{len(BATCHES) + 1}_engine.md')])
+    return engine_text.main([str(out / f'{len(BATCHES) + 1}_engine.md'), '--unreviewed'])
 
 
 if __name__ == '__main__':

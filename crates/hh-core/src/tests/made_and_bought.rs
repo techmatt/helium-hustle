@@ -179,6 +179,6 @@ fn war_footing_funds_half_again_as_much() {
     let card = v.projects.iter().find(|x| x.id == p.id).unwrap();
     let from: Vec<_> = card.max_factors.iter().map(|x| (x.label.as_str(), x.value)).collect();
     assert_eq!(from, [("War Footing (Cortex)", f("1.5"))]);
-    let live = v.active_modifiers.iter().flat_map(|x| &x.items).find(|x| x.label == "maximum project funding");
+    let live = v.active_modifiers.iter().flat_map(|x| &x.items).find(|x| x.label == "Maximum funding");
     assert_eq!(live.map(|x| x.value), Some(f("0.5")));
 }

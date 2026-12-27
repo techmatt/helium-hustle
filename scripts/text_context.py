@@ -1,5 +1,6 @@
 """The context line `prose.py export --compact` puts over a string: where it shows, when, and
-whether it repeats, in a few words. Imported, not run.
+whether it repeats, in a few words; and the marks under one: what its card prints, and that its
+words are Matt's. Imported, not run.
 
 It comes from the content itself: a quest's act, beat and `once`, a scene's trigger, a panel
 string's `place`, a project's scope. What the string's id or its section's heading says already is
@@ -10,6 +11,11 @@ none.
 
 import json
 import re
+import subprocess
+from collections import defaultdict
+
+import text_sheet
+from simbuild import ROOT
 
 # Files whose every string shows alike: the one line over the section.
 PLAIN = {
@@ -143,4 +149,56 @@ def contexts(texts):
         if stem == 'cortex' and '.parts.' not in rest:
             return ''  # a talent's own name
         return PLAIN.get(stem, '')
+    return of
+
+
+def effect_lines(exe):
+    """{card id: its effect lines} from `hh-sim effect-lines` (projects, research, Earth Tech,
+    talents, wave achievements)."""
+    r = subprocess.run([str(exe), 'effect-lines'], cwd=ROOT, capture_output=True, text=True, encoding='utf-8')
+    if r.returncode != 0:
+        raise RuntimeError(f'hh-sim effect-lines: {r.stderr.strip()[:200]}')
+    cards, key = defaultdict(list), None
+    for line in r.stdout.splitlines():
+        if line.startswith('  line: '):
+            cards[key].append(line[8:])
+        elif line and not line.startswith((' ', '#')):
+            key = line.strip()
+    return cards
+
+
+def row_lines(texts):
+    """The same for commands and buildings, which `effect-lines` leaves out: the row's own numbers,
+    before any bonus. A command's effect is named by its kind (`does dream`), a building's in its row's
+    words (`store energy 50`), not in the card's."""
+    names = {r['id']: r['name'] for r in json.loads(texts['resources'])}
+    listed = lambda d, sign: [f'{sign}{v} {names.get(k, k)}' for k, v in d.items()]
+    out = {}
+    for c in json.loads(texts['commands']):
+        parts = listed(c['costs'], '-') + listed(c['produces'], '+')
+        if float(c['boredom']):
+            parts.append(f'{float(c["boredom"]):+g} Boredom')
+        if c['effect']:
+            parts.append(f'does {c["effect"]["type"].replace("_", " ")}')
+        out[f'commands:{c["id"]}'] = [f'each run: {", ".join(parts)}'] if parts else []
+    for b in json.loads(texts['buildings']):
+        parts = listed(b['produces'], '+') + listed(b['upkeep'], '-')
+        out[f'buildings:{b["id"]}'] = [f'price: {", ".join(listed(b["cost"], ""))}'] + \
+            ([f'a day: {", ".join(parts)}'] if parts else []) + \
+            [' '.join(str(v) for v in e.values()).replace('_', ' ') for e in b['effects']]
+    return out
+
+
+def marks(texts, exe=None):
+    """A function of a string's key: the lines `prose.compact` puts under it. What the card prints
+    needs `exe`, the test lanes' hh-sim."""
+    fixed = text_sheet.read_fixed()
+    cards = {**row_lines(texts), **effect_lines(exe)} if exe else {}
+
+    def of(key):
+        out = [f"FIXED, Matt's words, leave as is: {fixed[key]}"] if key in fixed else []
+        if exe and key.endswith('.description'):
+            lines = cards.get(key.removesuffix('.description'), [])
+            out += [f'card prints: {" | ".join(lines)}'] if lines else []
+        return out
     return of

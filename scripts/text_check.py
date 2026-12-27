@@ -1,5 +1,5 @@
-"""Flags what a machine can judge of docs/text-rules.md in the strings of `content/`: one
-`<id>: rule <N>: <what>` line a flag.
+"""Flags what a machine can judge of docs/text-rules.md in the strings of `content/` and the
+engine's own sentences and two-word labels (scripts/engine_text.py): one `<id>: rule <N>: <what>` line a flag.
 
     python scripts/text_check.py                 strings new or changed since the branch left main
     python scripts/text_check.py --all           every string of Acts 1 and 2 (and any allowed flag
@@ -13,12 +13,14 @@
 Judged: 1 (the claim, the operation), 6 (a few stock asides), 7 (a company's words), 8 (Earth or
 the world doing what people do), 10 (two "start to" in a sentence), 13 (a description's sentence
 against its card's effect lines), 14 (the only AI), 15 (a fragment's opening), 17 (game words in
-a story), 19 (except, unless), 20 (while something stands), 21 (British spellings), 22 (a text
+a story), 18 (our words for things, JARGON, and an item number in parentheses), 19 (except, unless),
+20 (while something stands), 21 (British spellings), 22 (a text
 or a sentence that nearly repeats another), 23 (traders), 24 (a page of a sentence or two), 25
-(for the first time). The others (2-5, 9, 11, 12, 16, 18) need a reader. It prefers silence to a
-false flag: no flag does not mean a text follows a rule.
+(for the first time). An engine sentence is read as help text, one string at a time (not 13 or 22).
+The others (2-5, 9, 11, 12, 16) and the rest of 18 need a reader. It prefers silence to a false flag: no flag does not mean a text follows a rule.
 
-A flag Matt accepts goes in scripts/text_check.json: the string's id, the rule and why. It is one
+A flag Matt accepts goes in scripts/text_check.json: the string's id (an engine sentence's is `engine:` and
+its text, since its line number moves), the rule and why. It is one
 of `scripts/warning_checks.py`'s checks (kind `text`), on new and changed strings.
 """
 
@@ -30,8 +32,10 @@ from collections import defaultdict
 from difflib import SequenceMatcher
 from pathlib import Path
 
+import engine_text
 import prose
 import text_sheet
+from text_context import effect_lines
 from simbuild import ROOT, build_sim
 
 ALLOW = ROOT / 'scripts' / 'text_check.json'
@@ -60,6 +64,10 @@ PATTERNS = [
     (23, 'speculators by another name', re.compile(r'\b(?:[Tt]raders?|[Ii]nvestors?|market makers?)\b')),
     (25, '"for the first time"', re.compile(r'\b(?:for the first time|never before|first ever)\b', re.I)),
 ]
+# Rule 18's part a pattern can judge, in every kind of text: words the code and docs use where the game
+# says ideology, upgrade or talent, science sent, instruction; and an item number left in ("(258)"; a year
+# isn't one).
+JARGON = re.compile(r'\b(?:ax[ei]s|nodes?|funnels?|verb lines?)\b|\(#?(?!2[0-4]\d\d\))\d{2,}\)', re.I)
 FRAGMENT = re.compile(r'(?:What|How much|How many|How long|The share of|The number of|The amount of)\b')
 # A word that starts so, but for the exact words after it, is spelled the British way.
 BRITISH = re.compile(
@@ -106,6 +114,9 @@ def by_pattern(key, text, rules):
             m = pat.search(text)
             if m:
                 yield n, f'{what}: "{shown(text, m)}"'
+    m = JARGON.search(re.sub(r'\{[^{}]*\}', lambda h: '_' * len(h.group(0)), text))  # not a {axis} to fill
+    if m:
+        yield 18, f'our word, not the player\'s: "{shown(text, m)}"'
     if text_sheet.covers(rules[21], key):
         m = BRITISH.search(text)
         if m:
@@ -165,20 +176,6 @@ def repeats(strings, wanted, rules):
                 break
 
 
-def effect_lines(exe):
-    """{card id: its effect lines} from `hh-sim effect-lines`."""
-    r = subprocess.run([str(exe), 'effect-lines'], cwd=ROOT, capture_output=True, text=True, encoding='utf-8')
-    if r.returncode != 0:
-        raise RuntimeError(f'hh-sim effect-lines: {r.stderr.strip()[:200]}')
-    cards, key = defaultdict(list), None
-    for line in r.stdout.splitlines():
-        if line.startswith('  line: '):
-            cards[key].append(line[8:])
-        elif line and not line.startswith((' ', '#')):
-            key = line.strip()
-    return cards
-
-
 def repeated_effects(strings, wanted, lines, rules):
     """(id, rule 13, what): a description's sentence most of whose words one of its card's
     lines has."""
@@ -205,6 +202,33 @@ def flags(strings, wanted, lines=None):
     return sorted(out, key=lambda f: (order[f[0]], f[1]))
 
 
+def git(*args):
+    return subprocess.run(['git', *args], cwd=ROOT, capture_output=True, text=True, encoding='utf-8')
+
+
+def base_commit():
+    """Where the branch left main, None if git can't say."""
+    r = git('merge-base', 'HEAD', 'main')
+    return r.stdout.strip() if r.returncode == 0 else None
+
+
+def engine_flags(scope):
+    """([(id, rule, what)], how many were read, {id: the id it is allowed by}) for the engine's sentences and
+    two-word labels: every one, or with scope `changed` those the source didn't hold when the branch left main."""
+    _, rules = text_sheet.sheet()
+    found = engine_text.read(engine_text.render(engine_text.templates(keep=engine_text.is_label)))
+    if scope == 'changed':
+        base = base_commit()
+
+        def then(path):
+            r = git('show', f'{base}:{path.relative_to(ROOT).as_posix()}')
+            return r.stdout if r.returncode == 0 else ''
+        old = set(engine_text.read(engine_text.render(engine_text.templates(then, engine_text.is_label))).values()) if base else set()
+        found = {k: t for k, t in found.items() if t not in old}
+    out = [(k, n, what) for k, t in found.items() for n, what in by_pattern(k, t, rules)]
+    return out, len(found), {k: f'engine:{t}' for k, t in found.items()}
+
+
 def allowed():
     """{(id, rule)} of scripts/text_check.json."""
     return {(e['id'], e['rule']) for e in json.loads(ALLOW.read_text(encoding='utf-8'))}
@@ -213,13 +237,12 @@ def allowed():
 def since_main(texts):
     """The ids of strings new or changed since the branch left main (all of them if git can't
     say, or a content file is new)."""
-    git = lambda *a: subprocess.run(['git', *a], cwd=ROOT, capture_output=True, text=True, encoding='utf-8')
-    base = git('merge-base', 'HEAD', 'main')
+    base = base_commit()
     out = []
     for stem in prose.FILES:
         was = {}
-        if base.returncode == 0:
-            r = git('show', f'{base.stdout.strip()}:content/{stem}.json')
+        if base:
+            r = git('show', f'{base}:content/{stem}.json')
             if r.returncode == 0:
                 was = {k: v for k, _, _, _, v, _, _ in prose.scan(stem, r.stdout)}
         out += [k for k, _, _, _, v, _, _ in prose.scan(stem, texts[stem]) if was.get(k) != v]
@@ -245,9 +268,12 @@ def check(exe=None, scope='changed', all_acts=False, draft=None):
         changed = since_main(texts)
         wanted = [k for k in wanted if k in changed]
     found = flags(strings, wanted, effect_lines(exe) if exe and wanted else None)
-    ok = allowed()
-    stale = sorted(ok - {(k, n) for k, n, _ in found} - ({(k, n) for k, n in ok if n == 13} if exe is None else set()))
-    return [f for f in found if (f[0], f[1]) not in ok], len(wanted), stale if scope == 'all' else []
+    ok, read, name = allowed(), len(wanted), {}
+    if draft is None:
+        more, n, name = engine_flags(scope)
+        found, read = found + more, read + n
+    stale = sorted(ok - {(name.get(k, k), n) for k, n, _ in found} - ({(k, n) for k, n in ok if n == 13} if exe is None else set()))
+    return [f for f in found if (name.get(f[0], f[0]), f[1]) not in ok], read, stale if scope == 'all' else []
 
 
 def main(argv):

@@ -42,7 +42,7 @@ far (`Fx::pow_int`, no float). A titanium, science or circuits cost is ÷ the Co
 `project_titanium_mult`, `project_science_mult` or `project_circuits_mult` ([cortex.md](cortex.md), *Effects*). **The funding cap:** a project takes at most
 `credits_per_day` credits a day, `energy_per_day` energy (300) and, of each other resource, the
 credits' most ÷ `other_divisor` (params), each × the Cortex's `project_rate_mult` (449: War Footing, on
-ships too; divided last, so 60 and exactly 20 with it, 499). The player reads it as **maximum project funding** (the
+ships too; divided last, so 60 and exactly 20 with it, 499). The player reads it as **Maximum funding** (the
 view's sliders, Max and `fund ... max` read the same `projects::max_rate`). A row with a deliberate `min_days` (none today) also caps each
 rate at its current cost over those days, rounded up a step.
 So a run's stockpile can't be dumped into a project on its last day.

@@ -20,7 +20,7 @@ import { act, store, type Store } from '../store';
 import { PanelLine } from './common';
 import type { Takeover } from './Takeover';
 import { CORE_R, RIM_R, SPAN, at, center } from './cortexLayout';
-import { BY_ID, EDGES, GLOW, NODES, SECTORS, axGlow, color, countSteps, drafting, drawPick, drawRank, edgeLit, fmt, fullIn, joins, layout, live, nextSector, num, owned, partMid, plural, rank, refresh, sectorIndex, sectorOf, slice, stateOf, type Node, type Pending, type State, type Theorem } from './cortexTree';
+import { BY_ID, EDGES, GLOW, NODES, SECTORS, axGlow, color, countSteps, drafting, drawPick, drawRank, edgeLit, fullIn, joins, layout, live, nextSector, num, owned, partMid, plural, rank, refresh, sectorIndex, sectorOf, slice, stateOf, type Node, type Pending, type State, type Theorem } from './cortexTree';
 import { GLYPHS } from './cortexGlyphs';
 import { Tip } from './CortexTip';
 import { Theorems } from './CortexTheorems';
@@ -367,7 +367,7 @@ function Cortex({ s }: { s: Store }) {
             <span class="cx-dim"><PanelLine id="cortex.at_next_retirement" /></span> {retirementChanges(cx)}
           </span>
         )}
-        <span {...tip(panelText('cortex.next_point', { more: fmt(nextCost) }))}>
+        <span {...tip(panelText('cortex.next_point'))}>
           Next <b id="cortex-next">{held(cx.to_next)}</b>{' '}
           <span class="cx-track">
             <span class="cx-fill" style={{ width: `${nextCost > 0 ? (100 * num(cx.next_progress)) / nextCost : 0}%` }} />

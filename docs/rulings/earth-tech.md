@@ -82,7 +82,7 @@ Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md); the rows as built: 
   half-point and quests 3.1, 3.2 and 4.1. Shipyard output no longer comes from track points
   ([shipyards.md](shipyards.md), *Shipyard output*), so the fleet moves only through the growth
   rows' timing.
-- **Earth Tech control (Matt, 2026-12-04; 246; Long arc tab, Planning timelines).** Each
+- **Earth Tech control, "Focus" to the player (Matt, 2026-12-04; 246; Dec 26, 510; Long arc tab, Planning timelines).** Each
   timeline is a plan to push one record. Focus's share has three sources: institutes (448, above), a timeline record
   (the best Earth Tech made in a timeline sets a base, a closed form, growing timeline to
   timeline) and ideology, 0.25% per positive rank summed over the axes (placeholder). An

@@ -292,7 +292,7 @@ const KEYS: &[KeyLine] = &[
     k("cargo_capacity_mult", Command("load_pads"), None, "Cargo a Load", true),
     k("buy_power_mult", Command("buy_power"), None, "Cost and energy", true),
     k("boredom_growth_mult", Plain("Boredom"), Some("boredom"), "Growth", false),
-    k("ideology_cross_mult", Plain("Fund commands"), None, "Cut to the other axes", false),
+    k("ideology_cross_mult", Plain("Fund commands"), None, "Cut to the other ideologies", false),
     k("science_output_mult", Plain("Income"), Some("science"), "Science gain", true),
     k("nationalist_growth_mult", Command("fund_nationalist"), None, "Nationalist gain", true),
     k("ideology_half_life_mult", Plain("Retirement"), None, "Ideology half-life", true),
@@ -327,7 +327,7 @@ const KEYS: &[KeyLine] = &[
     k("project_titanium_mult", Plain("Projects"), Some("titanium"), "Titanium contributions", true),
     k("project_science_mult", Plain("Projects"), Some("science"), "Science contributions", true),
     k("project_circuits_mult", Plain("Projects"), Some("circuits"), "Circuit Board contributions", true),
-    k("project_rate_mult", Plain("Projects"), None, "maximum project funding", true),
+    k("project_rate_mult", Plain("Projects"), None, "Maximum funding", true),
     k("research_cost_mult", Plain("Research"), Some("science"), "Cost", false),
     k("ideology_gap_decay_mult", Plain("Retirement"), None, "Ideology fade", false),
     k("earth_concern_growth_mult", Plain("Alert level"), None, "Growth", true),
@@ -345,7 +345,7 @@ const KEYS: &[KeyLine] = &[
     k("ice_extractor_output_mult", Output, None, "", true),
     k("land_gain_mult", Plain("Land"), Some("land"), "Land gained", true),
     k("gap_days_mult", Plain("Retirement"), None, "Length", false),
-    k("ideology_gain_mult", Plain("Fund commands"), None, "Gain to its own axis", true),
+    k("ideology_gain_mult", Plain("Fund commands"), None, "Gain to its own ideology", true),
     k("earth_tech_gain_mult", Plain("Earth Tech"), Some("earth_tech_points"), "Every gain", true),
 ];
 
@@ -759,7 +759,7 @@ fn when_text(w: &TechWhen) -> String {
             format!("while boredom is above {}% of its cap", super::projects::two_places(share.mul_int(100)))
         }
         TechWhen::ProjectCompleted { project } => {
-            format!("once {} is built", content().project(project).map_or(project.as_str(), |p| p.name.as_str()))
+            format!("once {} is complete", content().project(project).map_or(project.as_str(), |p| p.name.as_str()))
         }
         TechWhen::All { all } => all.iter().map(when_text).collect::<Vec<_>>().join(", "),
     }

@@ -150,10 +150,10 @@ pub fn condition(r: &Rules, c: &Condition) -> String {
             by.map_or_else(|| "an event not in the game yet".to_string(), |e| event_gate(r, e))
         }
         Condition::IdeologyRank { axis, rank } => {
-            format!("rank {rank} on the {} axis", crate::modifiers::display_name_or_words(axis))
+            format!("rank {rank} in the {} ideology", crate::modifiers::display_name_or_words(axis))
         }
-        Condition::IdeologyRankAny { rank } => format!("rank {rank} on any axis"),
-        Condition::IdeologyRankEach { rank } => format!("rank {rank} on every axis"),
+        Condition::IdeologyRankAny { rank } => format!("rank {rank} in any ideology"),
+        Condition::IdeologyRankEach { rank } => format!("rank {rank} in every ideology"),
         Condition::ProjectCompleted { project } => name(project),
         Condition::EarthTech { tech } => content().earth_tech_name(tech).to_string(),
         Condition::EarthTechPoints { amount } => {

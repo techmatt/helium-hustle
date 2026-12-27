@@ -103,7 +103,7 @@ off in 426). Variables and the right column (Variables, Library, All instruction
   Programs for If, While and other control flow. Buy Land is not a Commands card: it spends
   every credit, so it stays in Programs, the advanced mode that can run any command.
   *Default (348):* the hint shows only once program instructions and the Programs view are
-  both open, naming If and While only once `if` is open (before, Buy Land and verb lines).
+  both open, naming If and While only once `if` is open (before, Buy Land).
   **Logic waits for Programming (Matt, Dec 12, #13081):** until Programming opens the view,
   Build is the only non-command line a player can add, and Conditional Logic opens only with
   Programming, so `if` is never bought before the view that adds it.

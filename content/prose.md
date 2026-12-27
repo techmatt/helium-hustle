@@ -1103,17 +1103,17 @@ Buy research time from Earth's labs.
 
 Load Pads
 
-### `commands:load_pads.description` 35b10e66
+### `commands:load_pads.description` 54f64019
 
-Load each active pad from its cargo's stockpile. A pad returning from a launch takes nothing until it is back.
+Load each active pad from its cargo's stockpile.
 
 ### `commands:launch_pads.name` 27fd9fbc
 
 Launch Pads
 
-### `commands:launch_pads.description` 3899e936
+### `commands:launch_pads.description` 75a2449d
 
-Launch every full pad while propellant and energy last. A launched pad is returning for a while: it neither loads nor launches until it is back.
+Launch every full pad while propellant and energy last. A launched pad can't load or launch again until it returns.
 
 ### `commands:dream.name` c6d5ed75
 
@@ -1463,33 +1463,29 @@ Your programs can load other programs, move processors and retire, and plan acro
 
 Ice Extractors +25%
 
-### `research:ice_extractor_tuning.description` f03fb015
+### `research:ice_extractor_tuning.description` e3b0c442
 
-Earth's scientists share this research once you pick its Earth Tech upgrade.
 
 ### `research:momentum_tether.name` 09f56c44
 
 Momentum Tether
 
-### `research:momentum_tether.description` bc6d2107
+### `research:momentum_tether.description` e3b0c442
 
-Earth's scientists share this research once they reach its Earth Tech upgrade.
 
 ### `research:rapid_cycling.name` 0606fdd3
 
 Rapid Cycling
 
-### `research:rapid_cycling.description` bc6d2107
+### `research:rapid_cycling.description` e3b0c442
 
-Earth's scientists share this research once they reach its Earth Tech upgrade.
 
 ### `research:dream_amplifier.name` 91f99c6e
 
 Dream relief +50%
 
-### `research:dream_amplifier.description` 3328ba92
+### `research:dream_amplifier.description` e3b0c442
 
-Dream relieves 50% more boredom and costs twice the Helium-3.
 
 ## Projects
 
@@ -1681,9 +1677,9 @@ Every nation's yards share their plans for one supership, AEGIS, built here on t
 
 Swarm Jammer
 
-### `projects:swarm_jammer.description` b07afbad
+### `projects:swarm_jammer.description` cf22fd68
 
-Dr. Quinn's group builds a device that feeds the swarm's scouts noise.
+Quinn's group builds the jammer and aims it at the swarm's scouts.
 
 ### `projects:swarm_jammer.rewards.0.text` 1d7741ab
 
@@ -1693,9 +1689,9 @@ Strips the swarm's intel every day
 
 Earth Grid Expansion
 
-### `projects:earth_grid_expansion.description` a2eb9cd5
+### `projects:earth_grid_expansion.description` 1a78097f
 
-Engineers on Earth extend the orbital power grid to reach the Moon, at a significant cost.
+Engineers on Earth extend the orbital power grid to reach the Moon.
 
 ### `projects:lunar_laser_uplink.name` 2e36b910
 
@@ -1791,9 +1787,9 @@ Run Promote 650 times in one run.
 
 Quick Study
 
-### `achievements:quick_study.description` 2b9b353a
+### `achievements:quick_study.description` 66f80ef9
 
-Complete 5 research by day 200 of a run.
+Complete 5 research items by day 200 of a run.
 
 ### `achievements:r2_fixed.name` 25b9d9de
 
@@ -1903,9 +1899,9 @@ Fixed programs: earn 3,000 credits by day 365 of a run.
 
 Two Minds
 
-### `achievements:two_minds.description` 04dd0361
+### `achievements:two_minds.description` 2754056e
 
-Reach rank 5 on two ideology axes in one run.
+Reach rank 5 in two ideologies in one run.
 
 ### `achievements:sweet_dreams.name` 0fe24f78
 
@@ -2077,9 +2073,9 @@ Aerospace
 
 Warships fight 2% harder
 
-### `earth_tech_tracks:space.description` 3527ee35
+### `earth_tech_tracks:space.description` 8be746ca
 
-Earth's scientists work on the fleet and the launchers. This track's upgrades cover warship types and ship tech (the combat track), cargo and what a launch pays.
+Earth's scientists work on the fleet and the launchers. This track's upgrades cover warship types, ship tech, cargo and what a launch pays.
 
 ### `earth_tech_tracks:society.name` d5acfd83
 
@@ -2101,9 +2097,9 @@ Fringe
 
 The swarm's intel grows 4% slower
 
-### `earth_tech_tracks:fringe.description` d968afa8
+### `earth_tech_tracks:fringe.description` 8ebc7207
 
-Dr. Quinn's research group works on science humanity can do but shouldn't trust. The Fringe track grows only from Focus, the Earth Tech you direct to it and the Fringe Institute project.
+Dr. Quinn's research group works on science humanity can do but shouldn't trust.
 
 ## Earth Tech: upgrades
 
@@ -2194,9 +2190,8 @@ Ice Extractors +25%
 
 Industry Axiom
 
-### `earth_tech:industry_axiom.description` da73e46f
+### `earth_tech:industry_axiom.description` e3b0c442
 
-The Axiom lasts until the timeline ends.
 
 ### `earth_tech:industry_axiom.addon.description` e3b0c442
 
@@ -2288,9 +2283,8 @@ Laser Uplink
 
 Aerospace Axiom
 
-### `earth_tech:space_axiom.description` da73e46f
+### `earth_tech:space_axiom.description` e3b0c442
 
-The Axiom lasts until the timeline ends.
 
 ### `earth_tech:space_axiom.addon.description` e3b0c442
 
@@ -2314,9 +2308,9 @@ Rapid Cycling
 
 AEGIS Program
 
-### `earth_tech:aegis_program.description` 49c8133d
+### `earth_tech:aegis_program.description` daedda78
 
-As this track's capstone, Earth's yards plan humanity's one supership, worth several Dreadnoughts in the battle.
+Earth's yards plan humanity's one supership, worth several Dreadnoughts in the battle.
 
 ### `earth_tech:artificial_cognition_tech.name` b341f5d4
 
@@ -2378,9 +2372,8 @@ Fusion Accord
 
 Society Axiom
 
-### `earth_tech:society_axiom.description` da73e46f
+### `earth_tech:society_axiom.description` e3b0c442
 
-The Axiom lasts until the timeline ends.
 
 ### `earth_tech:society_axiom.addon.description` e3b0c442
 
@@ -2455,9 +2448,8 @@ Theorize gives Insight
 
 Dream relief +50%
 
-### `earth_tech:dream_research.description` 3328ba92
+### `earth_tech:dream_research.description` e3b0c442
 
-Dream relieves 50% more boredom and costs twice the Helium-3.
 
 ### `earth_tech:creative_frenzy.name` e1319b8b
 
@@ -2470,9 +2462,8 @@ Creative Frenzy
 
 Fringe Axiom I
 
-### `earth_tech:fringe_axiom_1.description` da73e46f
+### `earth_tech:fringe_axiom_1.description` e3b0c442
 
-The Axiom lasts until the timeline ends.
 
 ### `earth_tech:fringe_axiom_1.addon.description` e3b0c442
 
@@ -2488,9 +2479,8 @@ The Axiom lasts until the timeline ends.
 
 Fringe Axiom II
 
-### `earth_tech:fringe_axiom_2.description` da73e46f
+### `earth_tech:fringe_axiom_2.description` e3b0c442
 
-The Axiom lasts until the timeline ends.
 
 ### `earth_tech:fringe_axiom_2.addon.description` e3b0c442
 
@@ -2638,9 +2628,9 @@ Dream removes 20% more boredom
 
 Dream generates 0.1 Insight
 
-### `cortex_effects:serenity-attention.text` 3441f23e
+### `cortex_effects:serenity-attention.text` 6192b37c
 
-ATLAS is appeased by 25% less Insight
+ATLAS asks for 25% less Insight
 
 ### `cortex_effects:serenity-retire.text` ff9714a8
 
@@ -2714,9 +2704,9 @@ Buy Power gives 25% more Energy
 
 Earth's scientists make 3 more Earth Tech a day
 
-### `cortex_effects:logistics-x.text` f969e47b
+### `cortex_effects:logistics-x.text` e6377b76
 
-Shipyard output +5% (warships)
+Shipyard output +5%
 
 ### `cortex_effects:logic-root.text` 02a76fc5
 
@@ -2830,9 +2820,9 @@ Proving Grounds make 0.5 more Earth Tech a day
 
 Alert level grows 10% faster
 
-### `cortex_effects:vigilance-intel.text` ea7e0531
+### `cortex_effects:vigilance-intel.text` 8142b801
 
-Enemy intel grows 10% slower
+The swarm's intel grows 10% slower
 
 ### `cortex_effects:vigilance-fund.text` eb9dda60
 
@@ -2850,9 +2840,9 @@ Aerospace gain +10%
 
 Building Energy upkeep 15% lower
 
-### `cortex_effects:bridge-logistics-logic.text` 64cd0793
+### `cortex_effects:bridge-logistics-logic.text` 067df1b1
 
-Data Centers cost 25% less (the building price only, never land)
+Data Centers cost 25% less
 
 ### `cortex_effects:bridge-logic-rhetoric.text` 3b3755e4
 
@@ -3048,9 +3038,9 @@ The boredom finally overwhelms you, and you shut down. Selene hands your base to
 
 You retire. Years later, Selene boots you again on a new base.
 
-### `messages:act1_end.text` 3cafe58b
+### `messages:act1_end.text` 861973dd
 
-With the telescope finished, Selene retired you and shelved the base. Years later the company booted you again on a new base.
+With the telescope finished, Selene retired you and handed the base to another AI. Years later the company booted you again on a new base.
 
 ### `messages:last_unsellable.text` 868f24d1
 
@@ -3074,17 +3064,17 @@ You have nothing to research yet.
 
 Cheats are showing 50x and 200x for now. You have not researched this yet.
 
-### `panels:commands.intro.text` bd7817d2
+### `panels:commands.intro.text` 2964b5bd
 
-Add steps to Program {program}. A program runs one step a day, once for each processor on it.
+Add steps to Program {program}.
 
 ### `panels:commands.logic_hint.text` bcb0ff52
 
 Use Programs to add If, While and other control flow.
 
-### `panels:commands.logic_hint_early.text` ebedb6b0
+### `panels:commands.logic_hint_early.text` 476e098f
 
-Use Programs to add Buy Land, verb lines and other instructions.
+Use Programs to add Buy Land and other instructions.
 
 ### `panels:commands.build.text` 5d7f9943
 
@@ -3122,17 +3112,17 @@ You have no project to fund right now.
 
 Progress and completion are permanent.
 
-### `panels:projects.scope_ships.text` a950f070
+### `panels:projects.scope_ships.text` ead2d1ed
 
-You build these warships on the Moon. Each one you finish joins Earth's fleet, and the price never grows. Ships and progress last until the timeline ends; funding rates reset each run.
+You build these warships on the Moon. Each one you finish joins Earth's fleet, and the price never grows. Ships and progress last until the timeline ends.
 
 ### `panels:projects.excess.text` 97c081db
 
 Send excess production to projects
 
-### `panels:projects.excess_hint.text` c5818b1a
+### `panels:projects.excess_hint.text` eefebc3d
 
-Production that a full store would lose goes to the projects you are funding. Your other open projects get only what those can't take. When there is too little for all the projects in either group, each gets the same percentage of what it can still take. A project still takes no more a day than its limit, and no stock drops below its cap. Credits and science have no cap, so they come only from the rates you set.
+Production that a full store would lose goes to the projects you are funding. Your other open projects get only what those can't take. When there is too little for all the projects in either group, each gets the same percentage of what it can still take.
 
 ### `panels:ideologies.intro.text` 22c145f2
 
@@ -3190,9 +3180,9 @@ Your {building} raise your boredom cap {m}.
 
 {command} makes {m} Science.
 
-### `panels:retirement.intro.text` 4423d81f
+### `panels:retirement.intro.text` a4d380b1
 
-Retire to start a new run, which resets most of your research and buildings.
+Retire to start a new run, which resets your buildings and most of your research.
 
 ### `panels:stats.intro.text` b934a3ba
 
@@ -3254,9 +3244,9 @@ Each retirement puts you back online {years} later, but the swarm still arrives 
 
 No record improved this timeline: what passes down is as it was.
 
-### `panels:timeline.fall_passes_back.text` 392c63db
+### `panels:timeline.fall_passes_back.text` 23146933
 
-Achievements, saved programs and loadouts, program variables, saved talent setups, forever projects, the story so far and the timeline records pass back with you. So does kept research. Everything else, the calendar, the rest of research and Earth Tech, ideology, adversaries and global projects included, starts again.
+Achievements, saved programs, program variables, saved talent setups, forever projects, kept research, the story so far and the timeline records pass back with you. Everything else starts again.
 
 ### `panels:vault.intro.text` f0c13f72
 
@@ -3302,9 +3292,9 @@ The Earth Tech you direct all goes to {tracks}.
 
 This track has no upgrades yet.
 
-### `panels:earth_tech.breakdown.text` b1bbcc95
+### `panels:earth_tech.breakdown.text` 7f293230
 
-Each track gains this much Earth Tech a day from each source, as things stand for the next day.
+Each track gains this much Earth Tech a day from each source.
 
 ### `panels:adversaries.swarm.text` f99f35ce
 
@@ -3334,13 +3324,13 @@ You can't retire now. Between waves every ship mends its whole hull in {repair};
 
 Left-click adds a point; right-click takes one back. A removed talent works until your next retirement. A saved setup loads in order as points come.
 
-### `panels:cortex.help_planner.text` 89319f1d
+### `panels:cortex.help_planner.text` a794ac11
 
-Planner mode shows a scratch plan with no point limit. Left-click adds a talent to the plan; right-click removes one. Each number is the order in which the talent was placed. Save keeps the plan as a setup, and your real talents do not change. A setup larger than your talent points loads in its saved order and stops when the points run out. Each point you earn later takes the next talent.
+Planner mode shows a scratch plan with no point limit. Left-click adds a talent to the plan; right-click removes one. Save keeps the plan as a setup, and your real talents do not change.
 
-### `panels:stats.boredom_escalation.text` 6d5c3c27
+### `panels:stats.boredom_escalation.text` 25a8a776
 
-Past the last phase, boredom growth escalates each year: it is now {growth}.
+Boredom grows faster each year: its growth is now {growth}.
 
 ### `panels:stats.boredom_empty.text` f829f485
 
@@ -3354,9 +3344,9 @@ You have no modifiers yet: achievements, projects and career bests add them.
 
 None yet
 
-### `panels:resources.breakdown_empty.text` 609e1125
+### `panels:resources.breakdown_empty.text` 00082c23
 
-Nothing changed this resource the last day.
+Nothing changed this resource on the last day.
 
 ### `panels:events.empty.text` 22756cd7
 
@@ -3366,9 +3356,9 @@ No events have happened this run yet.
 
 Your buildings and most of your commands run on energy. Batteries let you store more of it.
 
-### `panels:resource_help.processors.text` b77316df
+### `panels:resource_help.processors.text` e7702f9e
 
-A program runs one line a day, and runs it once for each processor on the program. More processors repeat a line; they never make a program read faster.
+A program runs one line a day, and runs it once for each processor on the program.
 
 ### `panels:resource_help.credits.text` 6e0a23e9
 
@@ -3430,25 +3420,25 @@ Build, sell and switch off your buildings.
 
 Write, save and reuse longer programs.
 
-### `panels:programs.until_done_help.text` cfd8a26a
+### `panels:programs.until_done_help.text` 99ec52bd
 
-This line runs the lines under it again and again, and stops after a pass where every line is done: an up to N line once you own N (for pads, once N carry the good), an up to rank K line once that rank is held, a fund line once its project is complete (for one you can build again, such as a ship, once the first is complete, or once N are with up to N; for a fund line that names one resource, once that cost is fully paid, or once N are complete with up to N), a buy line once it runs or its resource is full, any other line once it runs. Goals skipped by an if still have to be met. A line that fails moves on to the next. If a line can never be done, the block never ends: that is yours to fix. A break line in the block leaves it early, and a continue line starts a new pass.
+This line runs the lines under it again and again, and stops after a pass where every line is done. A line with an up to is done once it reaches its number or rank, a fund line once its project is complete (or its one cost is paid), a buy line once it runs or its resource is full, and any other line once it runs. Goals skipped by an if still have to be met. A line that fails moves on to the next. If a line can never be done, the block never ends. A break line in the block leaves it early.
 
 ### `panels:programs.continue_help.text` 3a81fa09
 
 This line skips the rest of the while or until done block around it and goes back to the top of that block. A while checks its comparison again first, and the program moves on if it is no longer true. An until done starts a new pass, even if every line so far was done. If there is no such block around it, the program goes back to its first line. It takes no day. Put it under an if to go back only when a comparison is true.
 
-### `panels:programs.break_help.text` 9f2d4110
+### `panels:programs.break_help.text` fcb24050
 
-This line leaves the while or until done block around it at once, and the program goes on with the first line after that block. It takes no day. Put it under an if to leave only when a comparison is true. It works only inside such a block. To pause the game instead, use breakpoint.
+This line leaves the while or until done block around it at once, and the program goes on with the first line after that block. It takes no day. Put it under an if to leave only when a comparison is true. It works only inside such a block.
 
-### `panels:programs.breakpoint_help.text` 8f983f2e
+### `panels:programs.breakpoint_help.text` 07810b53
 
-A breakpoint pauses the game at the end of any day a program passes this line, and opens Programs on it. It takes no day, so the program runs as it would without it; resume and it carries on past. A breakpoint can also go in the braces of a load line.
+A breakpoint pauses the game at the end of any day a program passes this line, and opens Programs on it. It takes no day.
 
-### `panels:programs.focus_help.text` ceeb9f82
+### `panels:programs.focus_help.text` 8b8aa806
 
-Choose which Earth Tech tracks the Earth Tech you direct goes to; every other track is unticked. The ticked tracks also take the Focus share of the Earth Tech that Earth's scientists make on their own. Name several with commas: focus industry, society.
+This line ticks the Earth Tech tracks it names and unticks the rest: focus industry, society. The Earth Tech you direct goes to the ticked tracks, and so does the Focus share of what Earth's scientists make on their own.
 
 ### `panels:programs.focus_several_help.text` 1165fb6b
 
@@ -3470,9 +3460,9 @@ This line buys one more of a building each time a program runs it. Add up to N a
 
 This line sets how many of a building are switched on: run smelter 2 leaves two running, run smelter 0 stops them all, run smelter all runs every one you own. You can switch off only a building with upkeep.
 
-### `panels:programs.research_help.text` ab0fff09
+### `panels:programs.research_help.text` 2e8d1a1d
 
-This line buys a research item, as your click on the item's card on the Research panel does: research basic blueprints. The line fails while you can't pay for the item, and the line is done once you have researched the item.
+This line buys a research item, as a click on its Research card does: research basic blueprints. The line fails while you can't pay for the item, and is done once you have it.
 
 ### `panels:programs.research_cheapest_help.text` cc6ad767
 
@@ -3482,13 +3472,13 @@ This line buys the cheapest research item on the Research panel, whichever that 
 
 This line funds a project at the most it can take each day: fund foundation grant. The line is done once the project is complete. For a project you can build again, such as a ship, the line is done after the first one but keeps funding more.
 
-### `panels:programs.fund_amount_help.text` 1385d628
+### `panels:programs.fund_amount_help.text` 5faea489
 
-This line sets how much of each cost a project takes a day, as the rate buttons on the project's card do: N a day, or max for the most the project can take. The line is done once the project is complete. A project you can build again, such as a ship, also takes up to N: fund picket max up to 5. That line is done once N are complete this timeline, and the project's funding stops with the last one, even funding you set before the line ran. Without up to N, the line is done after the first one but keeps funding more. A rate of 0 stops the funding, and that line is done as soon as it runs.
+This line sets how much of each cost a project takes a day, as the rate buttons on the project's card do: N a day, or max for the most the project can take. The line is done once the project is complete. A project you can build again, such as a ship, also takes up to N: fund picket max up to 5. That line is done, and the funding stops, once N are complete this timeline. Without up to N, the line is done after the first one but keeps funding more. A rate of 0 stops the funding.
 
-### `panels:programs.fund_resource_help.text` f045acce
+### `panels:programs.fund_resource_help.text` b1781ebf
 
-This line sets how much of one cost a project takes a day and leaves the project's other costs as they are: fund ai consciousness act helium-3 2. The amount is N a day, or max for the most the project can take. The line is done once that cost is fully paid or the project is complete. Put the line after one that funds the whole project to hold a single cost to its own rate. If that other line has an up to N, this cost's funding still stops with the last one, and this line does not start it again. A project you can build again also takes up to N here: fund picket propellant 2 up to 2. That line is done once N are complete this timeline, and this cost's funding stops with the last one. A rate of 0 stops that cost's funding, and that line is done as soon as it runs.
+This line sets how much of one cost a project takes a day and leaves the project's other costs as they are: fund ai consciousness act helium-3 2. The amount is N a day, or max for the most the project can take. The line is done once that cost is fully paid or the project is complete. Put the line after one that funds the whole project to hold a single cost to its own rate. A project you can build again also takes up to N here: fund picket propellant 2 up to 2. That line is done, and this cost's funding stops, once N are complete this timeline. A rate of 0 stops that cost's funding.
 
 ### `panels:programs.fund_ideology_help.text` 68c1b67f
 
@@ -3514,13 +3504,13 @@ This line boosts one kind of building for a few days, as the Overclock command o
 
 This line loads one of your saved talent setups by name, as the Cortex's Load button does: a free respec into that setup. The setup's list becomes your plan, and each new talent point goes to the first entry your build can take. The line is done while that setup is already your plan.
 
-### `panels:programs.load_inline_help.text` 60adbb6e
+### `panels:programs.load_inline_help.text` 021d1651
 
-This line loads the lines in the braces into that tab, a semicolon between them, as loading a saved program does: commands, verbs and breakpoint only, no if, while, until done, continue, break or list. A line there can name a variable, whose value is read each time the line runs in its tab. The tab keeps no Library program, so it reads (inline). Like any load, it never replaces a tab's unsaved edits, and a tab already holding those lines is left as it is. In place of a letter you can write "this", which means the tab the line runs in.
+This line loads the lines in the braces into that tab, a semicolon between them, as loading a saved program does: commands, verbs and breakpoint only, no if, while, until done, continue, break or list. A line there can name a variable, whose value is read each time the line runs in its tab. The tab keeps no Library program, so it reads (inline). Like any load, it never replaces a tab's unsaved edits, and a tab already holding those lines is left as it is. Write "this" for the tab the line runs in.
 
-### `panels:programs.load_clear_help.text` 783d0848
+### `panels:programs.load_clear_help.text` c2118aaf
 
-With nothing in the braces, this line clears a program tab and frees its processors. It never clears a tab with unsaved edits. In place of a letter you can write "this", which means the tab the line runs in.
+With nothing in the braces, this line clears a program tab and frees its processors. It never clears a tab with unsaved edits. Write "this" for the tab the line runs in.
 
 ### `panels:programs.buy_land_help.text` 282efb64
 
@@ -3530,45 +3520,45 @@ This line buys land with your credits, as the Buy Land button on the Buildings p
 
 This line writes a list that the program's other lines can read: PROJECT_LIST = [foundation grant, lunar cartography]. The entries are all numbers, or all names of projects, resources or ideologies. The line takes no day, and it works from anywhere in the program. Only this program can read the list.
 
-### `panels:programs.lookup_help.text` 847cf150
+### `panels:programs.lookup_help.text` 3821b624
 
-This line gives a variable one entry of a list in this program: ACTIVE_PROJECT = PROJECT_LIST[run number] takes the first project on run 1 and the second on run 2. The counting starts at 1, and a number with a fraction is rounded down. When the list has no such entry, the line fails and the variable keeps the value it had. The variable must hold the same type as the list's entries.
+This line gives a variable one entry of a list in this program: ACTIVE_PROJECT = PROJECT_LIST[run number] takes the first project on run 1 and the second on run 2. The counting starts at 1. When the list has no such entry, the line fails and the variable keeps the value it had. The variable must hold the same type as the list's entries.
 
-### `panels:programs.set_pads_help.text` ccdc4722
+### `panels:programs.set_pads_help.text` 530c997b
 
-This line switches launch pads to one good until N of them carry it, as the Cargo choice on a pad does: set pads helium-3 up to 2. The line takes empty pads first, then returning pads, then loaded ones, whose cargo goes back to your stockpile. It is done once N pads carry the good, and fails while you own fewer than N pads or a quest keeps the good off them.
+This line switches launch pads to one good until N of them carry it, as the Cargo choice on a pad does: set pads helium-3 up to 2. Cargo on a pad it switches goes back to your stockpile. The line is done once N pads carry the good, and fails while you own fewer than N pads.
 
-### `panels:programs.pay_atlas_help.text` 9c5ba92e
+### `panels:programs.pay_atlas_help.text` 990ce010
 
-This line sets the share of your new Insight that goes to ATLAS, as the slider on ATLAS's card does. For example, pay atlas 50% gives him half of it until the price of his next action is paid, and after that you keep all of it. With no percent, the line gives him all of it until the price is paid. A variable above 100 counts as 100.
+This line sets the share of your new Insight that goes to ATLAS, as the slider on ATLAS's card does. For example, pay atlas 50% gives him half of it until the price of his next action is paid, and after that you keep all of it. With no percent, the line gives him all of it until the price is paid.
 
-### `panels:programs.load_program_help.text` 162442da
+### `panels:programs.load_program_help.text` 917207b7
 
-This line loads one of your saved programs into a program tab, as the Library's Load button does: load "Mining" into B. The line never replaces a tab's unsaved edits, and it is done while the tab already holds that program. In place of a letter you can write "this", which means the tab the line runs in: load "Mining" into this.
+This line loads one of your saved programs into a program tab, as the Library's Load button does: load "Mining" into B. The line never replaces a tab's unsaved edits, and it is done while the tab already holds that program. Write "this" for the tab the line runs in: load "Mining" into this.
 
-### `panels:programs.assign_processors_help.text` af6f34c3
+### `panels:programs.assign_processors_help.text` a8e50539
 
-This line sets how many processors a program tab has, as the − and + buttons on that tab do: assign processors B 2. Write all to give the tab every processor no other program uses. The line never takes a processor from another program. A tab runs its line of the day once for each processor it has. In place of a letter you can write "this", which means the tab the line runs in: assign processors this 2.
+This line sets how many processors a program tab has, as the − and + buttons on that tab do: assign processors B 2. Write all to give the tab every processor no other program uses. The line never takes a processor from another program. Write "this" for the tab the line runs in: assign processors this 2.
 
-### `panels:programs.assign_several_help.text` 92cec016
+### `panels:programs.assign_several_help.text` b8e4f94c
 
-This line shares processors among several program tabs: assign processors E 1, C all. The tabs you name put their processors together with the free ones. Each tab with a number takes that many, in the order you name them, and the tab with all takes the rest. Tabs you leave out keep theirs. In place of a letter you can write "this", which means the tab the line runs in.
+This line shares processors among several program tabs: assign processors E 1, C all. The tabs you name put their processors together with the free ones. Each tab with a number takes that many, in the order you name them, and the tab with all takes the rest. Tabs you leave out keep theirs. Write "this" for the tab the line runs in.
 
 ### `panels:programs.set_speed_help.text` f34d11b2
 
 This line changes the game's speed, as the speed buttons do: set speed 3x. A set speed pause line pauses the game until you resume it, and the program carries on from its next line.
 
-### `panels:programs.if_help.text` 2655c8be
+### `panels:programs.if_help.text` b546cde1
 
-This line runs the lines indented under it only when its comparison is true: if credits > 1000. The line ends in a colon, which the game adds for you. It can also ask whether research is bought or a project is built: if class d theorems not researched, if foundation grant complete. Put an else if line after the block to check another comparison when this one is false, and an else line last for the lines that run when none is true.
+This line runs the lines indented under it only when its comparison is true: if credits > 1000. It can also ask whether research is bought or a project is built: if class d theorems not researched, if foundation grant complete. Put an else if line after the block to check another comparison when this one is false, and an else line last for the lines that run when none is true.
 
 ### `panels:programs.else_if_help.text` 48595547
 
 This line follows an if block and checks another comparison when the ones above it are false: else if credits > 500. The lines indented under it run only when its own comparison is true. You can put several of them in a row, and an else line last.
 
-### `panels:programs.while_help.text` 6a76cba9
+### `panels:programs.while_help.text` 6783cead
 
-This line runs the lines indented under it again and again while its comparison is true: while credits < 1000. The line ends in a colon, which the game adds for you. It can also wait for research or a project: while foundation grant not complete. The program moves on to the lines after the block once the comparison is false. A break line in the block leaves it early, and a continue line goes back to its top.
+This line runs the lines indented under it again and again while its comparison is true: while credits < 1000. It can also wait for research or a project: while foundation grant not complete. The program moves on to the lines after the block once the comparison is false. A break line in the block leaves it early, and a continue line goes back to its top.
 
 ### `panels:launch_pads.intro.text` 24b5adcf
 
@@ -3594,9 +3584,9 @@ Spend talent points to change how your mind works.
 
 Take on challenges for permanent rewards.
 
-### `panels:achievements.rule.text` 800ccead
+### `panels:achievements.rule.text` 32fe0a57
 
-A row pays its reward with at most {missing} missing; one achievement alone gives nothing. Each is earned once, from Act 2 on, in any run, and kept permanently.
+A row pays its reward with at most {missing} missing. Each is earned once and kept for good.
 
 ### `panels:achievements.rule_fixed_counts.text` 1dad8970
 
@@ -3718,9 +3708,9 @@ In the Programs view, brings back the lines of a program you just cleared.
 
 On a Cortex talent, Enter adds a point, Delete takes one back and the arrows pick between its options.
 
-### `panels:term_help.alert.text` 968345a0
+### `panels:term_help.alert.text` 15e66825
 
-Earth's governments build more warships as the alert level rises. The alert level starts each timeline at 0. The Deep Space Telescope raises it every day. Each Nationalist rank raises it too, but only while you are playing a run. Each scout near Earth raises it faster still.
+Earth's governments build more warships as the alert level rises. The alert level starts each timeline at 0. The Deep Space Telescope raises it every day. Each Nationalist rank raises it too. Each scout near Earth raises it faster still.
 
 ### `panels:term_help.shipyard.text` 41bfb26d
 
@@ -3746,13 +3736,13 @@ In the braces, "this" means the tab those lines run in: here, Program {program}.
 
 The saved game could not be read; it was {where} and a new game started.
 
-### `panels:saves.held.text` 33c1ea5a
+### `panels:saves.held.text` 4751fbd2
 
-The saved game's action list is kept in the browser's IndexedDB, which did not open on this visit. The save is kept as it is: reload the page to play it.
+Your browser did not open the game's storage on this visit. The save is safe: reload the page to play it.
 
-### `panels:saves.actions_unreadable.text` 6224f818
+### `panels:saves.actions_unreadable.text` c2a0caae
 
-The saved game's action list could not be read back from the browser's IndexedDB ({error}); the save was {where} and a new game started.
+Part of the saved game could not be read ({error}); the save was {where} and a new game started.
 
 ### `panels:saves.aside_downloaded_partial.text` 604e3b22
 
@@ -3818,9 +3808,9 @@ This game is playing in another tab. Reload this tab to play here.
 
 This game is now playing in another tab. Reload this tab to play here instead.
 
-### `panels:notice.save_held.text` f2051016
+### `panels:notice.save_held.text` a1cb5944
 
-The saved game did not load on this visit (its action list is in IndexedDB, which did not open). Reload the page to play it.
+The saved game did not load, because your browser did not open its storage on this visit. Reload the page to play it.
 
 ### `panels:notice.autosave_failed.text` 42ad9a34
 
@@ -3854,9 +3844,9 @@ The swarm's scouts
 
 {intel} rank {rank}: swarm ships {strength} against human ships
 
-### `panels:adversaries.scout_flights.text` 9aacd9f4
+### `panels:adversaries.scout_flights.text` 4fd1be68
 
-In flights on the calendar, from {year} until the arrival.
+They come in flights from {year} until the arrival.
 
 ### `panels:adversaries.what_they_do.text` aa988bb7
 
@@ -3870,9 +3860,9 @@ Each scout here raises the swarm's intel every day; each intel rank makes swarm 
 
 A scout that isn't destroyed within {years} years teleports away.
 
-### `panels:adversaries.scout_hunt.text` a6af325e
+### `panels:adversaries.scout_hunt.text` 2d979d0e
 
-Build warships earlier in the timeline. Earth's warships hunt them on their own (see {space}).
+Build warships earlier in the timeline. Earth's warships hunt the scouts on their own (see {space}).
 
 ### `panels:adversaries.wave_days.text` f9340443
 
@@ -3990,9 +3980,9 @@ takes a share of your energy output every day
 
 cuts the regolith your buildings make
 
-### `panels:atlas.who.text` 6d8e3ee8
+### `panels:atlas.who.text` 8f17a6bb
 
-A rival mining AI driven purely to maximize returns.
+ATLAS is a rival mining AI, driven purely to maximize returns.
 
 ### `panels:atlas.who_noticed.text` 31f076fe
 
@@ -4090,13 +4080,13 @@ Ships came in hurt: the fleet began with {hull} of its full strength after the l
 
 Outmatched ship for ship: our combat strength {ours} against the swarm's {theirs} from intel.
 
-### `panels:battle.lost_intel.text` 41676058
+### `panels:battle.lost_intel.text` c84f8ad3
 
-Intel's reinforcements: {count} extra {units} the scouts' intel brought.
+Intel's reinforcements: the scouts' intel brought {count} extra {units}.
 
-### `panels:battle.lost_odds.text` bf1489b9
+### `panels:battle.lost_odds.text` 1230849e
 
-Ahead on the estimate, yet lost: the odds left that chance, and a mix's counters and reach can swing a fight past the average worth the estimate gives each type.
+You were ahead on the estimate and still lost: it is an average, and some mixes of ships do better or worse than it says.
 
 ### `panels:battle.fleet_ships.text` eefe1f07
 
@@ -4114,9 +4104,9 @@ What built the fleet
 
 Full shipyard output a year
 
-### `panels:battle.wave_strength.text` 777d24f1
+### `panels:battle.wave_strength.text` 04be89fc
 
-Wave strength (threat)
+Wave strength
 
 ### `panels:battle.swarm_strength.text` 8a99ee00
 
@@ -4178,17 +4168,17 @@ Output at cap
 
 At its limit ({max}).
 
-### `panels:buildings.sell_one.text` d6984799
+### `panels:buildings.sell_one.text` 4219f32b
 
-Sell one (refunds its land and half its average price paid; a free copy, nothing)
+Sell one. You get back its land and half the average price you paid; a free copy pays nothing.
 
-### `panels:buildings.sell_all_but.text` aedbdc16
+### `panels:buildings.sell_all_but.text` b870880e
 
-Sell all but your last {name} (refunds their land and half their average price paid; free copies, nothing)
+Sell all but your last {name}
 
-### `panels:buildings.sell_every.text` b773d417
+### `panels:buildings.sell_every.text` 400b1bdb
 
-Sell every one (refunds their land and half their average price paid; free copies, nothing)
+Sell every one
 
 ### `panels:buildings.sell_what_all.text` 4cb55148
 
@@ -4198,9 +4188,9 @@ all {owned} copies of {name}
 
 {count} of your {owned} copies of {name} (your last one stays)
 
-### `panels:buildings.sell_confirm.text` b8f7d876
+### `panels:buildings.sell_confirm.text` fc521879
 
-Sell {what}? Bought copies refund their land and half their average price paid; free copies (starting or granted), nothing.
+Sell {what}? You get back the land and half the average price you paid; free copies pay nothing.
 
 ### `panels:commands.add_group.text` ce5b872d
 
@@ -4238,17 +4228,17 @@ At its cap: {amount} a day is lost
 
 At its cap: {where}
 
-### `panels:resources.short.text` 8bcc8e71
+### `panels:resources.short.text` 4fe81c8e
 
-Short: {unmet} a day of demand goes unmet; the stock changes {change}
+Short by {unmet} a day; the stock changes {change}
 
 ### `panels:resources.needs_storage.text` daa22631
 
 Needs more {resources} storage
 
-### `panels:resources.over_cap.text` f94840b0
+### `panels:resources.over_cap.text` bd314583
 
-Over the cap: {resource} storage holds at most {cap}, so it needs more storage, not waiting
+Over the cap: {resource} storage holds at most {cap}. Build more storage
 
 ### `panels:resources.did_not_run.text` f18f692f
 
@@ -4374,33 +4364,33 @@ Loaded {name} into the plan{left_out}: your real talents are unchanged
 
 , without {count} of its talents that a plan cannot take
 
-### `panels:cortex.insight.text` 740e9560
+### `panels:cortex.insight.text` 9be71c91
 
-Insight is kept across retirements and resets when a timeline ends; the next timeline starts with a share of the Insight record (boosted by its timeline's waves won)
+You keep Insight when you retire, and lose it when the timeline ends. The next timeline starts with a share of your Insight record.
 
 ### `panels:cortex.points_permanent.text` 38a0a9f5
 
 {permanent} of the {points} permanent (Artificial Cognition, quest and achievement rewards)
 
-### `panels:cortex.next_point.text` 4d1dfca5
+### `panels:cortex.next_point.text` 0b3cc3d3
 
-The next talent point comes at {more} more Insight than the last: points come from Insight held, so spending one costs no Insight
+Points come from the Insight you hold, and spending one costs no Insight.
 
 ### `panels:cortex.plan_loaded.text` 6c3af44d
 
 A loaded talent setup is the plan: each new talent point goes to its next talent that can be taken, in its saved order. Respec ends it.
 
-### `panels:cortex.draft.text` e9bcd640
+### `panels:cortex.draft.text` 4f456a37
 
-The game is paused: Cortex changes are a draft. Try and undo them freely; nothing takes effect and nothing is granted until you resume. Removing a talent you had before this pause still waits for your next retirement.
+The game is paused: Cortex changes are a draft. Nothing takes effect until you resume. Removing a talent you had before this pause still waits for your next retirement.
 
 ### `panels:cortex.draft_applied.text` 3e3ff835
 
 , applied when you resume
 
-### `panels:cortex.removals.text` b1b9f568
+### `panels:cortex.removals.text` 35334894
 
-Removals keep working until your next retirement and their points return only then; {when}. Re-adding a talent being removed cancels its removal.
+A talent you remove keeps working until your next retirement, and its point comes back then; {when}. Adding it again cancels the removal.
 
 ### `panels:cortex.additions_respec.text` a699f2b6
 
@@ -4430,9 +4420,9 @@ The Cortex tree
 
 ({count} held from Earth Tech)
 
-### `panels:cortex.axioms_earth_tech_help.text` 10aaf538
+### `panels:cortex.axioms_earth_tech_help.text` 5725f434
 
-Earth Tech's Axiom nodes give these while held; they go with the timeline.
+Earth Tech's Axiom upgrades give you these until the timeline ends.
 
 ### `panels:cortex.theorem_talent.text` 733608cb
 
@@ -4570,9 +4560,9 @@ Switching at your next retirement{until}.
 
 No effect yet
 
-### `panels:earth_tech.focus_card.text` 8fd2bf5c
+### `panels:earth_tech.focus_card.text` 902ff3f1
 
-Ticks {name} and unticks every other track: all the Earth Tech you direct goes to it.
+This line ticks {name} and unticks every other track, so all the Earth Tech you direct goes to it.
 
 ### `panels:earth_tech.focus_line.text` 5caa8288
 
@@ -4606,9 +4596,9 @@ not growing now
 
 Nothing reaches it now.
 
-### `panels:earth_tech.directed_mult.text` ccc6decc
+### `panels:earth_tech.directed_mult.text` fd9e0f65
 
-What you direct (Focus, the funnel and your Proving Grounds) counts {mult}: +{per_rank} per positive Rationalist rank, and a Cortex Theorem's part per positive rank on any faction. The rates shown here include it; the rest of Earth's own research and a track's own project are not multiplied.
+What you direct (Focus, the science you send and your Proving Grounds) counts {mult}: +{per_rank} per positive Rationalist rank, and a Cortex Theorem's part per positive rank on any faction. The rates shown here include it.
 
 ### `panels:earth_tech.own_title.text` 0f9d6627
 
@@ -4626,9 +4616,9 @@ Earth's scientists make {amount}{between}.
 
 Directed by you
 
-### `panels:earth_tech.focus_share.text` 957a28a5
+### `panels:earth_tech.focus_share.text` 1ffc0a21
 
-of Earth’s own research goes to the tracks you tick.
+of Earth's own research goes to the tracks you tick.
 
 ### `panels:earth_tech.focus_none.text` 75b4a93a
 
@@ -4666,9 +4656,9 @@ Sent this timeline: {made}
 
 no open track
 
-### `panels:earth_tech.each_node.text` 44b301ad
+### `panels:earth_tech.each_node.text` dfa09e97
 
-Each node reached: {effect}
+Each upgrade reached: {effect}
 
 ### `panels:earth_tech.fringe_grows.text` 58d8eb3f
 
@@ -4734,29 +4724,29 @@ Reached: on for the rest of this timeline.
 
 Seen in timeline {timeline}
 
-### `panels:gutter.else.text` 53d93ad9
+### `panels:gutter.else.text` a24a1508
 
-Else: free; its if decides which body runs
+Else: takes no day; its if decides which body runs
 
-### `panels:gutter.else_if.text` e7b334e6
+### `panels:gutter.else_if.text` 5f029b13
 
-Else if: checked, for the day, only when every branch above it was false; otherwise free
+Else if: takes a day only when every branch above it was false
 
-### `panels:gutter.continue.text` e151598b
+### `panels:gutter.continue.text` dd4ee5b6
 
-Continue: free; the program goes back to the top of the loop around it, or to its first line
+Continue: takes no day; the program goes back to the top of the loop around it, or to its first line
 
-### `panels:gutter.break.text` dd86848a
+### `panels:gutter.break.text` 8a493203
 
-Break: free; the program leaves the loop around it and goes on after it
+Break: takes no day; the program leaves the loop around it and goes on after it
 
-### `panels:gutter.breakpoint.text` 3c2806ca
+### `panels:gutter.breakpoint.text` 7fe495a1
 
-Breakpoint: free; the game pauses at the end of any day a program passes it
+Breakpoint: takes no day; the game pauses at the end of any day a program passes it
 
-### `panels:gutter.list.text` 442cb781
+### `panels:gutter.list.text` 93a43d71
 
-List: free; the program passes it, and its other lines can read it
+List: takes no day; the program passes it, and its other lines can read it
 
 ### `panels:gutter.invalid.text` 2248cac4
 
@@ -4782,9 +4772,9 @@ at the cap
 
 (an earlier pass)
 
-### `panels:resources.click.text` 370d0ebc
+### `panels:resources.click.text` f0bd25c0
 
-Click for where it comes from and goes.
+Click to see where it comes from and where it goes.
 
 ### `panels:resources.researched_for_good.text` dacda8a7
 
@@ -4838,9 +4828,9 @@ Half-life {step} days × {factor} = {days} days: each day away, every score × 0
 
 Each day away, the score lost (1 − 0.5^(1 ÷ half-life)) × {value}
 
-### `panels:ideologies.modifier.text` 4c839541
+### `panels:ideologies.modifier.text` f063dfba
 
-This is the faction's modifier now: its tagged buildings cost ÷ this, and its boredom tool works × this.
+This is the faction's modifier now. It divides the prices of the buildings and research tagged with the faction, and multiplies what its boredom tool does.
 
 ### `panels:ideologies.next_rank.text` f5f2b7e7
 
@@ -4858,13 +4848,13 @@ Insert below the cursor: {code}
 
 Researched for good
 
-### `panels:programs.funnel_help.text` 0b84ea81
+### `panels:programs.funnel_help.text` 11147269
 
-The Earth Tech funnel: this share of science income goes to Earth, 1:1, in steps of {step}%.
+This line sends this share of your science income to Earth as Earth Tech, in steps of {step}%.
 
-### `panels:programs.load_setup_help.text` 7afdb358
+### `panels:programs.load_setup_help.text` 963d9b33
 
-Loads this saved talent setup, as the Cortex's Load button does: a free respec into it. Its list becomes the plan, and each new point goes to its first entry the build can take.
+This line loads this saved talent setup, as the Cortex's Load button does. Each new talent point then goes to the first entry your build can take.
 
 ### `panels:launch_pads.one_unit.text` 9330d6af
 
@@ -4930,9 +4920,9 @@ Load {good} earlier
 
 Load {good} later
 
-### `panels:launch_pads.paused.text` 74d25c37
+### `panels:launch_pads.paused.text` 526e5a3f
 
-A paused pad neither loads nor launches through Launch Pads; Launch still works
+Load Pads and Launch Pads skip a paused pad. Its Launch button still works.
 
 ### `panels:launch_pads.driver.text` 63f8d3ca
 
@@ -4950,13 +4940,13 @@ Loads {per_day} a day by itself; launches when full and the energy is on hand
 
 A full launch would pay {icon} {credits} credits now
 
-### `panels:resources.row.text` d967a1dd
+### `panels:resources.row.text` a99b2a30
 
-{name}: click for where it comes from and goes
+{name}: click to see where it comes from and where it goes
 
-### `panels:resources.talent_points.text` 55a4ab3a
+### `panels:resources.talent_points.text` a8b51d39
 
-Talent points: {free} free of {points}. The next comes at {more} more Insight than the last; spending a point costs no Insight.
+Talent points: {free} free of {points}. Spending a point costs no Insight.
 
 ### `panels:resources.next_talent.text` 8754e6a3
 
@@ -4974,9 +4964,9 @@ Program {program} has no lines to save
 
 Save Program {letter} as
 
-### `panels:library.save.text` 62be03ce
+### `panels:library.save.text` bd942ce1
 
-Save Program {program} to the library (kept across retirements)
+Save Program {program} to the Library
 
 ### `panels:library.startup_unmark.text` e9ab3359
 
@@ -5046,25 +5036,25 @@ success: already at {target}
 
 success: nothing to do
 
-### `panels:dots.pads_short.text` 00a6e522
+### `panels:dots.pads_short.text` d3ad1855
 
-{pads} pad{s} full, need propellant or energy to launch
+{pads} pad{s} full, short of propellant or energy
 
 ### `panels:dots.pad_ready.text` 852d4f37
 
 A pad is ready to launch
 
-### `panels:dots.pad_no_cargo.text` 92ab5109
+### `panels:dots.pad_no_cargo.text` 948c7a52
 
-A pad has No cargo: pick one
+A pad has no cargo: pick one
 
 ### `panels:dots.pick.text` 42f56e96
 
 An Earth Tech upgrade waits for your pick
 
-### `panels:dots.talent.text` 21e8fef8
+### `panels:dots.talent.text` 98d52b23
 
-A talent point to spend: an open talent could take it
+You have a talent point to spend
 
 ### `panels:line.not_yet.text` ae0f9e61
 
@@ -5114,9 +5104,9 @@ its output would pass its cap
 
 Global (this timeline)
 
-### `panels:programs.centers_short.text` b8e6af09
+### `panels:programs.centers_short.text` 914f7900
 
-Data Centers short of upkeep: the rest wait until it is paid
+Your Data Centers are short of upkeep, so not every processor here runs.
 
 ### `panels:programs.processor_less.text` d0158dd6
 
@@ -5262,13 +5252,13 @@ A whole number from 1
 
 A percent of your new Insight, 0 to 100, or empty for all of it
 
-### `panels:programs.funnel_percent.text` 8f6f63ad
+### `panels:programs.funnel_percent.text` 8b091999
 
-A percent of science income, in the funnel slider's steps
+A percent of your science income, in the slider's steps
 
-### `panels:programs.run_count.text` 26b8bc81
+### `panels:programs.run_count.text` 533c7981
 
-How many run: exactly this many, or all owned when more (0 stops them), or all
+This many run, or every one you own if that is fewer. 0 stops them all, and all runs every one.
 
 ### `panels:programs.fund_a_day.text` 143caa5b
 
@@ -5354,9 +5344,9 @@ Not every cost is funded
 
 +{excess}/day from excess
 
-### `panels:projects.from_excess_help.text` 99450077
+### `panels:projects.from_excess_help.text` 579dd340
 
-Excess production that would have been lost at the cap, added on the last day
+On the last day, this project took production that a full store would have lost.
 
 ### `panels:projects.stock_short.text` 917f89b9
 
@@ -5382,9 +5372,9 @@ Click to research
 
 Earth Tech record
 
-### `panels:retirement.focus_starts.text` 85cf0c92
+### `panels:retirement.focus_starts.text` a1801dcb
 
-control starts at {share}
+Focus starts at {share}
 
 ### `panels:retirement.next_base.text` bc3042bd
 
@@ -5446,9 +5436,9 @@ ATLAS: Lunar fracking, your buildings make {share} less regolith, fading over {d
 
 Achievement row complete: {row}
 
-### `panels:activity.verbs.text` ac75f13a
+### `panels:activity.verbs.text` c2a0fdf4
 
-Programs can now use Build (a card on Commands), Buy Land and verb lines
+Programs can now use Build (a card on Commands), Buy Land and other instructions
 
 ### `panels:activity.victory.text` e8ecf169
 
@@ -5486,21 +5476,21 @@ Wave {wave} lost: Earth falls
 
 A draft: rough mechanics and placeholder numbers
 
-### `panels:status.calendar.text` effdac74
+### `panels:status.calendar.text` 08889760
 
-The calendar: a day is a day; a retirement costs years
+Each day you play moves the calendar one day. Each retirement moves it years.
 
 ### `panels:status.retire_now.text` ae943103
 
 retire now: back online {year}
 
-### `panels:timeline.summary_axis.text` d826936d
+### `panels:timeline.summary_axis.text` 669e4fcd
 
-{axis} taken when funding another axis
+{axis} taken when funding another ideology
 
-### `panels:timeline.summary_control.text` 01a2067e
+### `panels:timeline.summary_control.text` 3e01499d
 
-Earth Tech control
+Earth Tech Focus
 
 ### `panels:timeline.summary_tech.text` d74c0319
 
@@ -5510,9 +5500,9 @@ Earth Tech made
 
 {fleet} at the arrival
 
-### `panels:timeline.summary_fleet_help.text` 9618058c
+### `panels:timeline.summary_fleet_help.text` c199def6
 
-An estimate (258): each warship's hull and fire, times its type's measured worth
+An estimate from each warship's type, hull and fire
 
 ### `panels:timeline.summary_achievements.text` 84bf65f5
 
@@ -5610,9 +5600,9 @@ Bring a backup file back: its saves, libraries and settings replace what this br
 
 an unknown day
 
-### `panels:menu.cheats_help.text` a1724e0c
+### `panels:menu.cheats_help.text` 3feef6e8
 
-Cheats: a cheat marks the game as cheated permanently. While on, Earth Tech and Ideologies show what is hidden (that marks nothing).
+Using a cheat marks the game as cheated for good. While this is on, Earth Tech and Ideologies also show what is hidden, which marks nothing.
 
 ### `panels:menu.break_help.text` 075899c1
 
@@ -5646,9 +5636,9 @@ Wave {wave} of {waves} {outcome} in {time}.
 
 The swarm is here.
 
-### `panels:space.arrives.text` 518a1d85
+### `panels:space.arrives.text` 58cb364c
 
-The swarm arrives in {year} in {waves} waves; the Resonator comes in the last. Earth falls if its fleet is wiped out, or if a wave is still undecided at the battle's time limit.
+The swarm arrives in {year} in {waves} waves; the Resonator comes in the last. Earth falls if Earth's fleet is wiped out, or if a wave is still undecided at the battle's time limit.
 
 ### `panels:space.scouts_so_far.text` ced42855
 
@@ -5658,9 +5648,9 @@ This timeline: {arrived} scouts came in {waves} {flights}, {destroyed} destroyed
 
 The swarm is here · {days}
 
-### `panels:space.alert_none.text` e29e3c02
+### `panels:space.alert_none.text` 299eeba0
 
-Earth isn't worried yet: its alert level hasn't started.
+No one on Earth is worried yet: the alert level hasn't started.
 
 ### `panels:space.alert_runs.text` 40b41e0c
 
@@ -5690,9 +5680,9 @@ What built the {alert} so far:
 
 Alert {alert} · shipyards at {output} output
 
-### `panels:space.alert_bar_none.text` a909c22d
+### `panels:space.alert_bar_none.text` 391ae6de
 
-Alert not started: Earth isn't worried yet
+Alert not started: no one on Earth is worried yet
 
 ### `panels:space.points_a_year.text` 37acd70f
 
@@ -5718,13 +5708,13 @@ Times the alert level ({alert}): {output} a year go to the shipyards. Industry's
 
 Each type has its own build time ({times} years); a new keel is laid whenever production can fund another.
 
-### `panels:space.earth_builds.text` bf698ce7
+### `panels:space.earth_builds.text` 05e69e0f
 
-Earth builds: {ships} (Earth Tech opens more types); each new ship is drawn from them, cheap ones more often.
+Earth's yards build these types, the cheap ones more often: {ships}. Earth Tech opens more.
 
-### `panels:space.next_keel.text` dce606cc
+### `panels:space.next_keel.text` 18128323
 
-Next keel: {ship}, laid once the unspent points (now {points}) cover its first day's draw of {per_day}, after the ships already building take theirs.
+Next keel: {ship}, laid once the unspent points (now {points}) cover its first day's draw of {per_day}.
 
 ### `panels:space.mending.text` 620a3a67
 
@@ -5738,9 +5728,9 @@ The ships pick their targets themselves and fight only where they are.
 
 None launched yet.
 
-### `panels:space.strength_help.text` 45836f97
+### `panels:space.strength_help.text` e485ed79
 
-An estimate: each ship's hull and fire, at the hull it has now, times its type's measured worth
+An estimate from each ship's type, its fire and the hull it has now
 
 ### `panels:space.intel_rank.text` ba77f30a
 
@@ -5750,9 +5740,9 @@ Swarm intel rank {rank}: {sign}{net} a day from {count} {scouts}{jammer}.
 
 and the Swarm Jammer
 
-### `panels:space.strength_estimate.text` f9bbe726
+### `panels:space.strength_estimate.text` 4309daec
 
-Strength is an estimate: each ship's √(hull × fire) times its type's measured worth (which folds in counters, reach and pairs), summed at its side's multiplier; a wave's is times its threat. Our ships count at the hull they have now (damage carries between waves); the next wave's grows with intel.
+Strength is an estimate from each ship's hull, fire and type. Our ships count at the hull they have now; the next wave's strength grows with the swarm's intel.
 
 ### `panels:space.our_strength.text` 44be0e1b
 
@@ -5894,9 +5884,9 @@ Your working Arbitrage Engines remove {amount} more from each market a day.
 
 {share} of the speculators on each market leave every day.{engines}
 
-### `panels:speculators.promote.text` 5f5bc1fd
+### `panels:speculators.promote.text` 78e7bbf9
 
-Each time you promote a good, {amount} speculators leave its market.
+Each time you promote a good, your Rhetoric talent drives {amount} speculators out of its market.
 
 ### `panels:demand.lowest.text` 180d65e3
 
@@ -6030,17 +6020,17 @@ Save this plan, in the order placed, as a new entry, or over the first one of th
 
 Save this talent setup, in the order taken, as a new entry, or over the first one of that name (kept across retirements and timelines)
 
-### `panels:talents.empty.text` c25dd9d1
+### `panels:talents.empty.text` 87f85b64
 
-No talent setups saved yet.
+You have no saved talent setups yet.
 
 ### `panels:talents.load_plan.text` 1e3d4b6d
 
 Pull this setup into the plan to edit it. Your real talents do not change.
 
-### `panels:talents.load.text` 3331e0a7
+### `panels:talents.load.text` 6b58c1d3
 
-A free respec into this setup: its talents are taken in their saved order with the points you have, then each new point goes to the next it can take; a removal waits for your next retirement
+Load this setup as your plan, with a free respec. The points you have take its talents in their saved order, and each new point takes the next one it can. A removal waits for your next retirement.
 
 ### `panels:talents.save_plan_over.text` 1e6e566a
 
@@ -6122,17 +6112,17 @@ Each arrival wave won in a timeline makes its records count {share}% more. Each 
 
 Your credits record is {record}: every new timeline gets {mult} credits.
 
-### `panels:timeline.passes_axis.text` fdc359fd
+### `panels:timeline.passes_axis.text` 897b0a91
 
-Your {axis} record is {record}: funding another axis takes {factor} as much from {axis_again}.
+Your {axis} record is {record}: funding another ideology takes {factor} as much from {axis_again}.
 
 ### `panels:timeline.passes_insight.text` a365ce40
 
 Your Insight record is {record}: every new timeline starts with {share}% of it, {insight}.
 
-### `panels:timeline.passes_earth_tech.text` 2d823263
+### `panels:timeline.passes_earth_tech.text` c9181527
 
-Your Earth Tech record is {record}: Earth Tech control starts at {share} in every new timeline.
+Your Earth Tech record is {record}: Focus starts at {share} in every new timeline.
 
 ### `panels:timeline.earth_tech_made.text` 97d2c780
 
@@ -6178,9 +6168,9 @@ Run {number}: this run
 
 Retired, before the calendar
 
-### `panels:variables.empty.text` dbc896e8
+### `panels:variables.empty.text` 944bb710
 
-None yet. Add one here, then change it in a program: RESERVE = 3000.
+You have no variables yet. Add one here, then change it in a program: RESERVE = 3000.
 
 ### `panels:variables.type.text` 7d6aea09
 

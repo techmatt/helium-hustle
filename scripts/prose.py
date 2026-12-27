@@ -12,6 +12,7 @@
                                             # of the kinds these rules cover, and no others
         [--compact]                         # the form for a model to read (below)
         [--names] [--all-acts]              # with these three: names in; Act 3 and later in
+        [--no-effects]                      # with --compact: no `card prints` lines, so no hh-sim build
     python scripts/prose.py reviewed FILE   # mark FILE's strings reviewed: those whose text there
                                             # is the content's (import it first)
     python scripts/prose.py reviewed --only ID[,ID...]  # the same for strings by id or id prefix
@@ -55,11 +56,17 @@ The compact form holds no empty string, fingerprint or screen heading, and no na
 all of them share it; each string is one line, `<id>: <text>` (`<id>:` alone empties it on import),
 a paragraph break written ` ¶ ` and a panel break ` ¶ -- ¶ `. A `# ` line says where, when and how
 often the strings under it show, up to the next one or the section's end, where their ids don't say so
-(scripts/text_context.py; import skips it):
+(scripts/text_context.py; import skips it). An indented `# ` line is about the string above it: what its
+card prints on its own (rule 13; from `hh-sim effect-lines`, and the rows' own numbers for commands and
+buildings), or that Matt fixed its words (scripts/text_fixed.json), so it isn't to be changed:
 
     [panels .text]
     # header
     buildings.intro: Your buildings work by themselves, every day.
+    [research .description]
+    # a card
+    dream_protocols: You learn to let your mind wander.
+      # card prints: Opens Command Dream
     [events]
     # main quest 1.5, once a career
     qtrade.story: First paragraph. ¶ Second paragraph. ¶ -- ¶ A new panel's paragraph.
@@ -121,6 +128,7 @@ from pathlib import Path
 
 import text_context
 import text_sheet
+from simbuild import build_sim
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ROOT / 'content'
@@ -412,9 +420,9 @@ def picker(texts, unreviewed=False, rules=None, names=True, all_acts=False, only
     return keep
 
 
-def compact(rows, context=None):
+def compact(rows, context=None, marks=None):
     """The compact form (the module docstring) of (key, value, row)s, with `context`'s lines
-    (`text_context.contexts`) when given."""
+    (`text_context.contexts`) over the strings and `marks`' (`text_context.marks`) under them when given."""
     lines = []
     i = 0
     while i < len(rows):
@@ -436,6 +444,7 @@ def compact(rows, context=None):
             text = v.replace('\n\n--\n\n', PANEL).replace('\n\n', PARAGRAPH)
             assert '\n' not in text, f'{stem}:{k}: a line break the compact form has no mark for'
             lines.append(f'{k.rsplit(".", 1)[0] if shared else k}: {text}')
+            lines += [f'  # {m}' for m in marks(f'{stem}:{k}')] if marks else []
     return '\n'.join(lines) + '\n'
 
 
@@ -670,7 +679,7 @@ def main(argv):
                 print(f'--rules needs rule numbers of docs/text-rules.md (1-{len(known)})')
                 return 2
             del args[i:i + 2]
-        flags = {f: f in args for f in ('--nonempty', '--unreviewed', '--compact', '--names', '--all-acts')}
+        flags = {f: f in args for f in ('--nonempty', '--unreviewed', '--compact', '--names', '--all-acts', '--no-effects')}
         args = [a for a in args if a not in flags]
         unknown = [a for a in args if a.startswith('--')]
         if unknown:
@@ -680,6 +689,9 @@ def main(argv):
         picking = flags['--unreviewed'] or flags['--compact']
         if (rules and not flags['--unreviewed']) or ((flags['--names'] or flags['--all-acts']) and not picking):
             print('--rules goes with --unreviewed; --names and --all-acts with --unreviewed or --compact')
+            return 2
+        if flags['--no-effects'] and not flags['--compact']:
+            print('--no-effects goes with --compact')
             return 2
         if len(args) > 1:
             print('export takes one FILE at most')
@@ -706,10 +718,17 @@ def main(argv):
             if picking:
                 rows = rows_of(texts, picker(texts, flags['--unreviewed'], rules, flags['--names'] or not flags['--compact'],
                                              flags['--all-acts'], only, act))
-                body = compact(rows, text_context.contexts(texts)) if flags['--compact'] else export(texts, picked={k for k, _, _ in rows})
+                if flags['--compact']:
+                    exe, why = (None, '') if flags['--no-effects'] else build_sim()
+                    if exe is None and not flags['--no-effects']:
+                        print(f'hh-sim build failed (--no-effects leaves out what the cards print): {why.splitlines()[-1:]}')
+                        return 1
+                    body = compact(rows, text_context.contexts(texts), text_context.marks(texts, exe))
+                else:
+                    body = export(texts, picked={k for k, _, _ in rows})
                 path.write_text(body, encoding='utf-8', newline='\n')
                 size = text_sheet.tokens(body)
-                of = f' ({size - text_sheet.tokens(compact(rows)):,} of them the context lines)' if flags['--compact'] else ''
+                of = f' ({size - text_sheet.tokens(compact(rows)):,} of them the `# ` lines)' if flags['--compact'] else ''
                 print(f'wrote {path}: {len(rows)} strings, about {size:,} tokens{of}')
                 return 0
             path.write_text(export(texts, act, only, nonempty), encoding='utf-8', newline='\n')
@@ -787,7 +806,11 @@ def main(argv):
     if empty:
         print(f'scripts/text_sheet.py LATER names no string: {empty}')
         return 1
-    small = compact(rows_of(texts, picker(texts, all_acts=True)), text_context.contexts(texts))
+    lost = [k for k in text_sheet.read_fixed() if k not in keys]
+    if lost:
+        print(f'scripts/text_fixed.json names no string: {lost}')
+        return 1
+    small = compact(rows_of(texts, picker(texts, all_acts=True)), text_context.contexts(texts), text_context.marks(texts))
     new, gone, _, _, _ = apply(texts, parse(small), unstamped_ok=True)
     bad = [s for s in FILES if new[s] != texts[s]] + gone
     if bad:

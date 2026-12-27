@@ -15,11 +15,6 @@
     },
     {
       "kind": "duplicate",
-      "source": "research:momentum_tether",
-      "why": "one sentence for every research item a plain Earth Tech row opens (271's grid): the card's effect lines say what each does (docs/rulings/ui-cards.md, *Effect lines*)"
-    },
-    {
-      "kind": "duplicate",
       "source": "cortex_effects:serenity-exchange",
       "why": "Knowledge Exchange is one talent five times, once a branch, the same name, icon and effect (Matt, Dec 22; 449: docs/rulings/cortex.md, *The connections*)"
     },
@@ -27,11 +22,6 @@
       "kind": "duplicate",
       "source": "earth_tech:electrochemistry",
       "why": "a \"Pick one\" row the design leaves unnamed reads \"Pick one.\" (docs/rulings/earth-tech-grid.md)"
-    },
-    {
-      "kind": "duplicate",
-      "source": "earth_tech:industry_axiom",
-      "why": "an Axiom node keeps \"The Axiom lasts until the timeline ends.\" (docs/rulings/ui-cards.md)"
     },
     {
       "kind": "duplicate",
@@ -57,11 +47,6 @@
       "kind": "key-unwritten",
       "source": "buy_power_mult",
       "why": "written by a rule, not an effect: Buy Power's career scaling from peak production (`modifiers::Source::Career`, `career::buy_power_mult`)"
-    },
-    {
-      "kind": "number",
-      "source": "earth_tech:dream_research",
-      "why": "Matt's wording (Dec 20; 431's parked edit P1b): the row opens the research Dream relief +50%, whose modifiers hold the 50% (`dream_relief_mult` 1.5) and the doubled Helium-3 (`dream_he3_mult` 2); the row itself has no effects"
     },
     {
       "kind": "kind-unused",

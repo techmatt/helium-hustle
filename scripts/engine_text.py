@@ -8,6 +8,15 @@ source and a real example.
                                                   about a minute)
         [--all]                                   also list, on the terminal, the templates no
                                                   example was found for
+        [--unreviewed]                            only sentences new or reworded since their review; with
+                                                  none, FILE is not written, and an old one goes
+        [--old-sheet]                             with --unreviewed, also those reviewed under an older
+                                                  version of docs/text-rules.md
+    python scripts/engine_text.py reviewed FILE   mark FILE's sentences reviewed: those the source still holds
+    python scripts/engine_text.py reviewed --all  mark every sentence of today's source
+
+The ledger, scripts/text_ledger_engine.json, holds a sentence by its text, so one that only moves
+in the source stays reviewed, and one reworded is new.
 
 Read only: nothing imports FILE. A change to one of these is made in the Rust source, where a test
 may quote the old words (grep `crates/` and `web/src` for them), and a rebuild follows.
@@ -22,7 +31,7 @@ the same source line is `142b`. scripts/text_drafts.py reads these ids as `engin
 
 What is listed: string literals of three words or more (a `{...}` counts as one, and one must be
 letters), and shorter ones with a `{...}` and a period, in the view's code, tests, panics and ids left
-out. Other one- and two-word labels are not here, nor
+out. Other one- and two-word labels are not here (text_check.py reads the two-word ones), nor
 the program editor's messages (crates/hh-core/src/program_text*, modules/programs) or the reasons an
 action is refused (modules/). The examples come from `hh-sim view-texts` (three
 skilled careers' views) and `hh-sim effect-lines`. `(not seen in play)` before one: the careers never
@@ -92,11 +101,16 @@ def is_sentence(text):
     return bool(words) and ' ' in text.strip() and (len(words) + holes >= 3 or (holes > 0 and text.endswith('.')))
 
 
-def templates():
-    """[(file, line, item, template)] in source order."""
+def is_label(text):
+    """Two words or more: a short label too (`Maximum funding`), which no batch lists."""
+    return ' ' in text.strip() and re.search('[A-Za-z]{2}', text) is not None
+
+
+def templates(source=lambda path: path.read_text(encoding='utf-8'), keep=is_sentence):
+    """[(file, line, item, template)] in source order; `source` gives a path's text ('' for none)."""
     out = []
     for path in [VIEW / 'view.rs', *sorted((VIEW / 'view').glob('*.rs'))]:
-        src = path.read_text(encoding='utf-8')
+        src = source(path)
         # A file's tests are its last module.
         cut = re.search(r'^#\[cfg\(test\)\]\s*\nmod ', src, re.M)
         src = src[:cut.start()] if cut else src
@@ -106,7 +120,7 @@ def templates():
             item = m.group(1) if m else item
             names[i] = item
         for line, text, before in literals(src):
-            if is_sentence(text) and not CODE.search(before) and names[line] not in DEVELOPER:
+            if keep(text) and not CODE.search(before) and names[line] not in DEVELOPER:
                 out.append((path.name, line, names[line], text))
     return out
 
@@ -194,13 +208,57 @@ def read(md):
     return out
 
 
+def reviewed(args):
+    """Marks sentences in the ledger, and drops those the source no longer holds."""
+    now = set(read(render(templates())).values())
+    if args == ['--all']:
+        marked = now
+    elif len(args) == 1 and not args[0].startswith('-'):
+        if not Path(args[0]).is_file():
+            print(f'{args[0]}: no such file; nothing marked')
+            return 1
+        listed = set(read(Path(args[0]).read_text(encoding='utf-8')).values())
+        marked = listed & now
+        if not listed:
+            print(f'{args[0]}: no engine sentences read; nothing marked')
+            return 1
+        for t in sorted(listed - now):
+            print(f'not marked, the source no longer holds it: {t}')
+    else:
+        print('reviewed needs a FILE, or --all')
+        return 2
+    ledger = text_sheet.read_ledger(text_sheet.ENGINE_LEDGER)
+    kept = {t: v for t, v in ledger.items() if t in now}
+    version, _ = text_sheet.sheet()
+    kept.update(dict.fromkeys(marked, version))
+    text_sheet.write_ledger(kept, text_sheet.ENGINE_LEDGER)
+    print(f'{len(marked)} sentences marked reviewed under rule sheet {version}; {len(kept)} in the ledger'
+          + (f'; {len(ledger.keys() - now)} gone from the source dropped' if ledger.keys() - now else ''))
+    return 0
+
+
+def unreviewed(found, old_sheet=False):
+    """Those of `templates()` the ledger doesn't hold, or with `old_sheet` holds under an older sheet."""
+    ledger = text_sheet.read_ledger(text_sheet.ENGINE_LEDGER)
+    version = text_sheet.sheet()[0] if old_sheet else 0
+    return [f for f in found if ledger.get(f[3].replace('\n', ' ¶ '), -1) < version]
+
+
 def main(argv):
     sys.stdout.reconfigure(encoding='utf-8')
-    args = [a for a in argv if a not in ('--no-examples', '--all')]
+    if argv[:1] == ['reviewed']:
+        return reviewed(argv[1:])
+    args = [a for a in argv if a not in ('--no-examples', '--all', '--unreviewed', '--old-sheet')]
     if len(args) != 1 or args[0].startswith('-'):
         print(__doc__)
         return 0 if args in (['--help'], ['-h']) else 2
     found = templates()
+    if '--unreviewed' in argv:
+        found = unreviewed(found, '--old-sheet' in argv)
+        if not found:
+            Path(args[0]).unlink(missing_ok=True)
+            print('no engine sentence is unreviewed; nothing written')
+            return 0
     examples = None
     if '--no-examples' not in argv:
         exe, why = build_sim()

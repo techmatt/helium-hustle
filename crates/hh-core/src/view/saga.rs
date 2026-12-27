@@ -82,18 +82,18 @@ fn record_hints(r: &Rules) -> RecordHints {
     let cut = |rank: i64| two(Fx::ONE / (Fx::ONE + p.record_cross_per_rank.mul_int(rank)));
     RecordHints {
         credits: format!(
-            "This bonus levels off. Before waves won, {} credits earned in a timeline give ×{}, and no amount gives more than ×{}.",
+            "This bonus levels off. Before the bonus for waves won, {} credits earned in a timeline give ×{}, and no amount gives more than ×{}.",
             grouped(p.record_credit_half.floor_int()),
             two(Fx::ONE + p.record_credit_bonus * half),
             two(Fx::ONE + p.record_credit_bonus),
         ),
         axis: format!(
-            "This bonus levels off. Before waves won, a rank 5 record gives ×{}, a rank 10 one ×{}, and each further rank helps less.",
+            "This bonus levels off. Before the bonus for waves won, a rank 5 record gives ×{}, a rank 10 one ×{}, and each further rank helps less.",
             cut(5),
             cut(10),
         ),
         earth_tech: format!(
-            "This bonus levels off. Before waves won, {} Earth Tech made in a timeline gives {}%, and no amount gives more than {}%.",
+            "This bonus levels off. Before the bonus for waves won, {} Earth Tech made in a timeline gives {}%, and no amount gives more than {}%.",
             grouped(p.record_focus_half.floor_int()),
             percent(p.record_focus_max * half),
             percent(p.record_focus_max),

@@ -9,7 +9,8 @@ example in quotes marked * is his own. Its tools, each with its `--help`: `scrip
 unreviewed strings, import, mark reviewed), `scripts/text_batches.py` (those strings cut into
 drafting batches), `scripts/text_drafts.py` (changed words in; drafts for Matt and the import file
 out), `scripts/engine_text.py` (the sentences the engine's source builds) and `scripts/text_check.py`,
-which flags what a machine can judge, by rule number.
+which flags what a machine can judge, by rule number. **A pass from start to finish:
+[text-pass.md](text-pass.md).** Strings in Matt's own words (`scripts/text_fixed.json`) are never edited.
 
 **Changing a rule** keeps its number, never reuses one, and raises the sheet version above when
 text already reviewed could now break it; then `prose.py export --unreviewed --rules N` lists the

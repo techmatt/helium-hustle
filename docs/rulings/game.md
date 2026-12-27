@@ -48,7 +48,7 @@ Act 2's calendar, falls and timelines theirs ([act2.md](act2.md)); the adversari
   too, in `content/messages.json`, and the client's sentences are in `content/panels.json` (Matt,
   Dec 12, Dec 26; 502). **Reviewed strings (Matt, Dec 26; 502):** `scripts/text_ledger.json` records each
   text Matt has judged, so a later pass reads only what is new, changed or touched by a new rule
-  (`prose.py export --unreviewed`). **One text per purpose (Matt, 2026-11-28, 141;
+  (`prose.py export --unreviewed`; how a pass runs: [text-pass.md](../text-pass.md)). **One text per purpose (Matt, 2026-11-28, 141;
   text-rules.md, rule 22):** a pair that repeats collapses to one source the UI reads in both
   places (an event with a `story` has no `body`: its popup shows the story). Fields with a distinct purpose stay (a
   feed `summary`, mechanics `effect`/`reward`/`goal`), but a one-off's `summary` that

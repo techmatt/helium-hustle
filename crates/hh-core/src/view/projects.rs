@@ -290,11 +290,9 @@ fn reward_text_of(p: &Project, times: u32) -> Vec<String> {
                     costs.iter().map(|(res, v)| format!("{} {}", two_places(*v), name(res))).collect();
                 format!("Each {} also costs {}", name(command), list.join(" and "))
             }
-            ProjectReward::SellExcess { resource, credits } => format!(
-                "{} made past its cap sells at the day's end for {} credits each",
-                name(resource),
-                super::numbers::trimmed(*credits)
-            ),
+            ProjectReward::SellExcess { resource, credits } => {
+                format!("{} past its cap sells for {} credits each", name(resource), super::numbers::trimmed(*credits))
+            }
             ProjectReward::DemandMult { good, value } => {
                 format!("{} launches pay ×{}", name(good), two_places(*value))
             }
@@ -307,7 +305,7 @@ fn reward_text_of(p: &Project, times: u32) -> Vec<String> {
             ProjectReward::StartingResources { resources } => {
                 let list: Vec<String> =
                     resources.iter().map(|(res, v)| format!("{} {}", two_places(*v), name(res))).collect();
-                format!("Every run starts with {} more", super::effects::listed(&list))
+                format!("Every run starts with {}", super::effects::listed(&list))
             }
             ProjectReward::ResearchDiscount { mult, category } => match category {
                 Some(cat) => format!("{cat} research bought earlier this timeline costs ×{}", two_places(*mult)),
@@ -338,11 +336,11 @@ pub(super) fn condition_text(r: &Rules, c: &Condition) -> String {
         Condition::AllOf { sub_objectives } => {
             sub_objectives.iter().map(|s| s.label.as_str()).collect::<Vec<_>>().join("; ")
         }
-        Condition::IdeologyRankAny { rank } => format!("Reach rank {rank} on any ideology axis"),
+        Condition::IdeologyRankAny { rank } => format!("Reach rank {rank} in any ideology"),
         Condition::IdeologyRank { axis, rank } => {
             let fund = crate::modules::events::rank_to_fund(r, *rank);
             format!(
-                "Reach rank {rank} on the {} axis this timeline; then fund it at rank {fund} or more",
+                "Reach rank {rank} in the {} ideology this timeline, then keep rank {fund} or more to fund it",
                 modifier_name(axis)
             )
         }
@@ -364,8 +362,8 @@ pub(super) fn condition_text(r: &Rules, c: &Condition) -> String {
         Condition::LaunchCredits { amount } => format!("Earn {} credits from one launch", n(*amount)),
         Condition::TradeCredits { amount } => format!("Earn {} credits from trade", n(*amount)),
         Condition::ResearchCount { count } => format!("Research {count} items in one run"),
-        Condition::IdeologyRankEach { rank } => format!("Reach rank {rank} on every axis"),
-        Condition::IdeologyRanksNow { rank } => format!("Be at rank {rank} on every axis at once"),
+        Condition::IdeologyRankEach { rank } => format!("Reach rank {rank} in every ideology"),
+        Condition::IdeologyRanksNow { rank } => format!("Be at rank {rank} in every ideology at once"),
         Condition::LandOwned { amount } => format!("Own {} land", n(*amount)),
         Condition::ResourceHeld { resource, amount } => format!("Hold {} {} at once", n(*amount), name(resource)),
         Condition::LaunchCargo { resource, amount } => format!("Launch {} {} at once", n(*amount), name(resource)),

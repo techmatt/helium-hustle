@@ -227,7 +227,7 @@ fn cost_math(r: &Rules, g: &GameState, b: &Building, cost: &BTreeMap<String, Fx>
         // run's start, nothing bought); only bonus copies don't.
         let bonus = g.run.buildings.get(&b.id).map_or(0, |h| h.bonus.min(h.owned));
         let label = if bonus > 0 {
-            format!("×{} per copy, {counted} counted; {bonus} bonus not counted", trimmed(step))
+            format!("×{} per copy, {counted} counted; {bonus} free, not counted", trimmed(step))
         } else {
             format!("×{} per copy, {counted} counted", trimmed(step))
         };
@@ -290,7 +290,7 @@ fn lock_reason(g: &GameState, b: &Building) -> Option<String> {
         R::Research { research } => format!("Needs research: {}", name(research)),
         R::Project { project } => format!("Needs the project {}", name(project)),
         R::Flag { flag } => match super::requires::tech_granting(flag) {
-            Some((t, Some(p))) => format!("Needs Earth Tech: {} ({})", t.name, p.name),
+            Some((_, Some(p))) => format!("Needs Earth Tech: {}", p.name),
             Some((t, None)) => format!("Needs Earth Tech: {}", t.name),
             None => format!("Needs {}", name(flag)),
         },

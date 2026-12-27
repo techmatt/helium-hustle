@@ -1,13 +1,19 @@
 """What the text tools (`prose.py`, `text_check.py`) know of docs/text-rules.md and the strings:
 the sheet's version and which kinds of text each rule covers (read from the page itself), a
-string's kind, whether it belongs to Act 3 or later, and the ledger of reviewed strings.
+string's kind, whether it belongs to Act 3 or later, the ledgers of reviewed strings and the strings
+whose words are Matt's own.
 
 A string's kind: `story`, `card`, `help`, `terse` or `names` (the page's *Which text a rule
 covers*), from its content file and field.
 
 The ledger, scripts/text_ledger.json, holds one line per reviewed string: its id, the
 fingerprint of the text last reviewed and the sheet version it was reviewed under. A string
-that isn't in it, or whose text has changed since, is unreviewed.
+that isn't in it, or whose text has changed since, is unreviewed. The engine's own sentences have
+theirs, scripts/text_ledger_engine.json: the sentence's text (its `{...}` as in the source) and the sheet
+version, so a line that moves in the source stays reviewed and one reworded doesn't.
+
+scripts/text_fixed.json holds the strings Matt worded himself, id and why: the compact export marks
+them and scripts/text_drafts.py refuses an edit to one.
 """
 
 import json
@@ -17,6 +23,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SHEET = ROOT / 'docs' / 'text-rules.md'
 LEDGER = ROOT / 'scripts' / 'text_ledger.json'
+ENGINE_LEDGER = ROOT / 'scripts' / 'text_ledger_engine.json'
+FIXED = ROOT / 'scripts' / 'text_fixed.json'
 
 NAMES = {'name', 'title'}
 STORY = {'story', 'payoff', 'summary', 'body'}
@@ -116,15 +124,20 @@ def later_acts(texts):
     return later
 
 
-def read_ledger():
-    """{id: [fingerprint, sheet version]}."""
-    return json.loads(LEDGER.read_text(encoding='utf-8'))
+def read_fixed():
+    """{id: why} of the strings Matt worded himself."""
+    return {f['id']: f['why'] for f in json.loads(FIXED.read_text(encoding='utf-8'))}
 
 
-def write_ledger(ledger):
+def read_ledger(path=LEDGER):
+    """{id: [fingerprint, sheet version]}, or ENGINE_LEDGER's {sentence: sheet version}."""
+    return json.loads(path.read_text(encoding='utf-8'))
+
+
+def write_ledger(ledger, path=LEDGER):
     """One line a string, ids in order, so a pass's diff is the strings it reviewed."""
-    lines = [f'  {json.dumps(k)}: {json.dumps(ledger[k])}' for k in sorted(ledger)]
-    LEDGER.write_text('{\n' + ',\n'.join(lines) + '\n}\n', encoding='utf-8', newline='\n')
+    lines = [f'  {json.dumps(k, ensure_ascii=False)}: {json.dumps(ledger[k])}' for k in sorted(ledger)]
+    path.write_text('{\n' + ',\n'.join(lines) + '\n}\n', encoding='utf-8', newline='\n')
 
 
 def tokens(text):
