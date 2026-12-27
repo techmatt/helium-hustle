@@ -29,17 +29,16 @@ right panel and popups [story-popups.md](story-popups.md); art direction and ref
   `ideology_emblems_r1`): Humanist the garden dome, Rationalist the archive (kept in round 2),
   Nationalist three armored interceptors over a fortified pad (Matt, 2026-11-28; 157, picker
   `ideology_art_r2`) (`web/src/assets/ideology/`); an axis with no file shows its chip at 112 px.
-  Each card shows its axis's modifier ×m (Matt, 2026-11-27; 129;
-  [boredom.md](boredom.md)), and an output scaled by an axis shows that axis's icon beside it.
+  A figure an axis's boredom tool gives shows that axis's icon beside it.
   *Columns (Matt, Dec 20; 423; Dec 21, 437):* under its help line (*Panel text*) the top
-  section is three columns, one a faction. Always shown: ×m and score (426: no rank, the
-  card's numeral is its one place), one "This run" line with the run's net score change, and
+  section is three columns, one a faction. Always shown: rank and score ("Rank 5 · score 510"; Matt, 515: no bare
+  multiplier anywhere on the page, each effect a plain line with its own number and what it applies to), one "This run" line with the run's net score change, and
   "Effects now" (or its "gives you nothing yet" line). "Show score breakdown", off by
   default, adds the change by source (your funding of it, +; the loss from funding each
   other faction, −) with the per-fund rates and their factors named ("−0.38 per Humanist
   fund (record ×0.76)", Unity when held) and every inline formula, the half-life's included;
-  unticked, an effect's formula is on hover. Under the columns, always shown: Focus's share
-  and the fade, in years ("halving every 1.6 years": the half-life in days over the game's
+  unticked, an effect's formula is on hover. Under the columns, always shown:
+  the fade, in years ("halving every 1.6 years": the half-life in days over the game's
   days per year, one decimal). The effect lines are Matt's sentences in
   `panels.json` (2026-12-09; 309). *Default (423, confirmed #15964):* the cards stay under
   the columns with emblem, name, rank, bar, milestone track and career best, their one-line

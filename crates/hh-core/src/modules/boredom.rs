@@ -80,8 +80,8 @@ pub fn cap(r: &Rules, g: &GameState) -> Option<Fx> {
 
 /// The boredom cap as Act 2 on has it: the base, plus the talents' `boredom_cap_add`, plus
 /// the achievement rows' (502), plus
-/// every working (active, upkeep-paid) building's `store` on boredom, each × its tagged
-/// axis's modifier (the Recreation Dome).
+/// every working (active, upkeep-paid) building's `store` on boredom, each × its axis's
+/// boredom-tool factor (the Recreation Dome).
 pub fn cap_value(r: &Rules, g: &GameState) -> Fx {
     let mut cap =
         r.p.boredom
@@ -96,7 +96,7 @@ pub fn cap_value(r: &Rules, g: &GameState) -> Fx {
         for e in &b.effects {
             if let BuildingEffect::Store { resource, amount } = e {
                 if resource == BOREDOM {
-                    cap = cap.saturating_add(amount.mul_int(n) * axis_mod(r, g, b));
+                    cap = cap.saturating_add(amount.mul_int(n) * tool_factor(r, g, b));
                 }
             }
         }
@@ -104,13 +104,13 @@ pub fn cap_value(r: &Rules, g: &GameState) -> Fx {
     cap
 }
 
-/// A building's tagged axis's modifier (1 untagged).
-fn axis_mod(r: &Rules, g: &GameState, b: &Building) -> Fx {
-    b.ideology.as_deref().map_or(Fx::ONE, |a| super::ideology::modifier(r, g, a))
+/// The factor on a building that is an ideology axis's boredom tool (1 for any other).
+fn tool_factor(r: &Rules, g: &GameState, b: &Building) -> Fx {
+    b.ideology.as_deref().map_or(Fx::ONE, |a| super::ideology::tool_factor(r, g, a))
 }
 
 /// What the working buildings' `boredom_relief` effects take off boredom a day: each copy's
-/// amount × its tagged axis's modifier (361: the Recreation Dome's daily cut, Nationalist).
+/// amount × its axis's boredom-tool factor (361: the Recreation Dome's daily cut, Nationalist).
 pub fn building_relief(r: &Rules, g: &GameState) -> Fx {
     content().buildings.iter().fold(Fx::ZERO, |t, b| t.saturating_add(building_relief_of(r, g, b)))
 }
@@ -129,7 +129,7 @@ pub fn building_relief_of(r: &Rules, g: &GameState, b: &Building) -> Fx {
     if per == Fx::ZERO {
         return Fx::ZERO;
     }
-    per.mul_int(n) * axis_mod(r, g, b)
+    per.mul_int(n) * tool_factor(r, g, b)
 }
 
 /// The growth-rate multiplier: the `boredom_growth_mult` modifier (the Abstract Theorems

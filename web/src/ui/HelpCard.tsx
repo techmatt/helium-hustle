@@ -18,7 +18,7 @@ import type { HelpItem, Opened, View } from '../engine';
 import { Card as BuildingCard } from './Buildings';
 import { buildingArt } from './cardArt';
 import { CommandFlows } from './Commands';
-import { name, navShown, PanelLine } from './common';
+import { name, PanelLine } from './common';
 import { Project } from './Projects';
 import { ResearchCard } from './Research';
 import { PartCard, TrackCards } from './earthTechCards';
@@ -167,7 +167,7 @@ function ThingCard({ v, kind, id, note, locked }: { v: View; kind: string; id: s
   let card: ComponentChildren = null;
   if (kind === 'building') {
     const b = v.buildings.find((x) => x.id === id);
-    if (b) card = <BuildingCard v={v} b={b} tags={navShown(v, 'ideologies')} fresh={none} readOnly />;
+    if (b) card = <BuildingCard v={v} b={b} fresh={none} readOnly />;
   } else if (kind === 'research') {
     const r = v.research.find((x) => x.id === id);
     if (r) card = <ResearchCard v={v} r={r} fresh={none} readOnly />;

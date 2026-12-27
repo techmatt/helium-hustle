@@ -57,8 +57,8 @@ in [numbers.md](numbers.md#rounding)):
    ([career.md](career.md)); it also multiplies every command's added boredom.
 
 **Daily cut** (361, reversing 191). After the growth, every working building with a
-`boredom_relief` effect takes its amount × its tagged axis's modifier off boredom, never
-below zero: the Recreation Dome's small cut × m(Nationalist), well under a Dream's.
+`boredom_relief` effect takes its amount × its axis's boredom-tool factor ([ideology.md](ideology.md), *What a rank does*) off boredom, never
+below zero: the Recreation Dome's small cut × the Nationalist factor, well under a Dream's.
 
 **Other sources.** Each command execution adds its flat `boredom` (or the replacement a
 completed project gives it: the AI Consciousness Act's small relief on Introspect, 283), and Dream and Theorize
@@ -72,9 +72,9 @@ Theorize that would pass the science cap is skipped and relieves nothing).
 (`boredom_sources`, the Stats view's Boredom section): `growth`, `command:<id>` per
 command (Dream's included), `building:<id>` for a daily cut and `full_launch` for full pads' launches.
 
-**Cap** (from Act 2 on; `boredom::cap_value`). `cap = base_cap + Σ store(boredom) × m + c + a` over *working* buildings (active, upkeep
-paid), `c` the Cortex's `boredom_cap_add` ([cortex.md](cortex.md), *Effects*), `a` a paid achievement row's `boredom_cap` ([achievements.md](achievements.md), *Rewards*), `m` each building's tagged axis's modifier (1 untagged): each working Recreation Dome
-adds its content `store` of 100 × m(Nationalist), besides its daily cut. The `storage_cap_mult` modifier does not apply to
+**Cap** (from Act 2 on; `boredom::cap_value`). `cap = base_cap + Σ store(boredom) × t + c + a` over *working* buildings (active, upkeep
+paid), `c` the Cortex's `boredom_cap_add` ([cortex.md](cortex.md), *Effects*), `a` a paid achievement row's `boredom_cap` ([achievements.md](achievements.md), *Rewards*), `t` its axis's boredom-tool factor: each working Recreation Dome
+adds its content `store` of 100 × the Nationalist factor, besides its daily cut. The `storage_cap_mult` modifier does not apply to
 boredom. The cap is computed on demand, so buying, selling or idling a dome moves it at once.
 
 **Clamp.** Like energy, and unlike the other capped resources (which may sit over their

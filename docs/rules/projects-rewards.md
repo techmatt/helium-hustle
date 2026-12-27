@@ -27,6 +27,9 @@ at 0), and `n` times each starting building; the two Earth Tech amounts, `focus_
 - `earth_research_per_day` (444): `amount` × completions a day more of Earth's own research in
   all, split evenly over the open tracks with passive growth: part of passive, so Focus
   redirects its share and it runs in the gaps ([earth_tech.md](earth_tech.md), *Passive*).
+- `land_owned_add` (515): at each completion, `share` of the land owned that day
+  (`economy::land_owned`: free plus built on), rounded down, as free land; nothing after (the
+  Mining Charter's, beside its `land_gain_mult`; `projects::grant_land`).
 - `focus_add` (448): `amount` × completions added to Focus's share, the whole at most 1
   ([earth_tech.md](earth_tech.md), *Focus*).
 - `ship`: one warship of type `ship` joins the timeline's fleet at Earth at each

@@ -38,7 +38,7 @@ fn buying_costs_resources_and_land_and_grows_the_price() {
     let panel = v.buildings.iter().find(|b| b.id == "solar_panel").unwrap();
     assert_eq!(panel.cost["credits"], f("45"));
     // 6 × 1.5² = 13.5 titanium, rounded to whole units, halves up (Matt, 2026-11-27: every
-    // building's price, tagged or not; what's shown is what's charged).
+    // building's price; what's shown is what's charged).
     assert_eq!(panel.cost["titanium"], f("14"));
     // 11 titanium can't buy a 14-titanium panel, and a refused buy changes nothing.
     let before = g.clone();

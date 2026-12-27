@@ -7,7 +7,7 @@ import { speedsOffered } from '../clock';
 import { boredomRate, capitalize, compact, held, num, perDay, signed } from '../format';
 import { fastSpeeds, navHasNews, playerSetSpeed, seen, type Store } from '../store';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { Breakdown, RateCell, Section, isCapped, modText, navShown, risingIsBad, surplusUsed, PanelLine } from './common';
+import { Breakdown, RateCell, Section, isCapped, navShown, risingIsBad, surplusUsed, PanelLine } from './common';
 import { AdversaryTracker } from './adversaries';
 import { Chip, NavIcon } from './icons';
 import { navSlots } from './navSlots';
@@ -232,7 +232,7 @@ export function Left({
                     <Chip id={a.axis} title={capitalize(a.axis)} /> {capitalize(a.axis)}
                   </td>
                   <td class="ideo-rank">
-                    Rank {signed(a.rank)} <span class="muted" data-testid={`left-axis-mod-${a.axis}`}>{modText(a.modifier)}</span>
+                    Rank {signed(a.rank)}
                   </td>
                   <td class="num muted ideo-score">
                     {/* The sign as the score shows it (a score showing 0 reads "0/39"). */}

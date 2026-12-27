@@ -40,8 +40,7 @@ Visibility is checked only at purchase: an item that was shown and stops being s
 falls back) can't be bought until it holds again.
 
 **Price** in science (research's only cost): `cost` × the Cortex's `research_cost_mult`
-([cortex.md](cortex.md), *Effects*); an item tagged to an
-`ideology` axis is ÷ that axis's modifier, rounded to whole units (361: the Abstract Theorems, Rationalist). If the item was bought
+([cortex.md](cortex.md), *Effects*); no ideology rank moves it (515). If the item was bought
 in an earlier run of this timeline (`career.researched`), each live `research_discount` project reward whose
 `category` is null or the item's multiplies the price by its `mult`, in content order
 ([projects-rewards.md](projects-rewards.md); the Blueprint Archive's, Blueprints only, and the Universal

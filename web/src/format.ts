@@ -139,6 +139,12 @@ export function sharePercent(x: Fx | number): string {
   return `${+(Number(x) * 100).toFixed(2)}%`;
 }
 
+/** A factor as a signed percent, up to two places: "+15%" for 1.15, "−4.5%" for 0.955. */
+export function percentChange(factor: Fx | number): string {
+  const n = +((Number(factor) - 1) * 100).toFixed(2);
+  return `${n < 0 ? '−' : '+'}${Math.abs(n)}%`;
+}
+
 /** The alert level's fill as a percent to one place, a trailing .0 dropped ("37.5%",
  * "40%"): the shipyards' output is the exact fill, so a whole-percent figure didn't
  * multiply out (Space view). */

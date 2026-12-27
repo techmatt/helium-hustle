@@ -123,6 +123,11 @@ pub enum ProjectReward {
         resource: String,
         credits: Fx,
     },
+    /// Each completion adds `share` of the land owned that day (free plus built on), rounded down,
+    /// as free land, once (515: the Mining Charter; `projects::grant_land`).
+    LandOwnedAdd {
+        share: Fx,
+    },
     /// `amount` of `resource` made each day of a run while completed, times every multiplier
     /// a building making it takes (Matt, Dec 24; 486: the Universal Research Archive's
     /// science; `economy::as_produced`).

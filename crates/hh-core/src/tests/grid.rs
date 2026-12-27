@@ -365,7 +365,10 @@ fn the_grids_rows_do_what_they_say() {
     let mut g = with_tech(&r, &["meditation_garden_build"]);
     let base = dream::relief(&r, &g);
     own(&mut g, "meditation_garden", 3);
-    assert_eq!(dream::relief(&r, &g) - base, each.mul_int(3) * crate::modules::ideology::modifier(&r, &g, "humanist"));
+    assert_eq!(
+        dream::relief(&r, &g) - base,
+        each.mul_int(3) * crate::modules::ideology::tool_factor(&r, &g, "humanist")
+    );
     // Retirement gaps −40%: the gap's days × 0.6.
     let g = with_tech(&r, &["shorter_retirements"]);
     assert_eq!(career::gap_len(&r, &g), r.p.career.gap_days * 6 / 10);

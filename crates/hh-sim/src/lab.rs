@@ -518,7 +518,7 @@ fn state_at(s: &Session, note: &str) -> String {
     let held: Vec<&str> = v.research.iter().filter(|r| r.done).map(|r| r.id).collect();
     let _ = writeln!(t, "research held: {}", held.join(", "));
     let axes: Vec<String> =
-        v.ideology.iter().map(|a| format!("{} score {} rank {} x{}", a.axis, a.score, a.rank, a.modifier)).collect();
+        v.ideology.iter().map(|a| format!("{} score {} rank {} tool x{}", a.axis, a.score, a.rank, a.tool)).collect();
     let _ = writeln!(t, "ideology: {}", axes.join("; "));
     let _ = writeln!(t, "boredom by source: {:?}", s.state.run.boredom_sources);
     let waves = &s.state.run.waves;

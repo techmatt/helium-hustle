@@ -8,7 +8,7 @@ use super::numbers::capitalize;
 use super::{names, Text};
 use crate::content::content;
 use crate::fx::Fx;
-use crate::modules::economy;
+use crate::modules::{economy, ideology};
 use crate::rules::Rules;
 use crate::state::{Flow, GameState, Op, Short};
 
@@ -47,6 +47,27 @@ pub struct BreakdownView {
     pub resource: Text,
     pub rows: Vec<FlowRow>,
     pub shorts: Vec<ShortView>,
+    /// (515) The faction rank moving what is made of it, already counted in `rows`: none at
+    /// rank 0, for a resource of no axis, or while nothing brings any in.
+    pub rank: Option<RankNote>,
+}
+
+/// The rank behind a resource's output: `label` "Rationalist rank 5", `value` its multiplier
+/// (`ideology::output_factor`).
+#[derive(Debug, Clone, Serialize)]
+pub struct RankNote {
+    pub label: String,
+    pub value: Fx,
+}
+
+fn rank_note(r: &Rules, g: &GameState, resource: &str, rows: &[FlowRow]) -> Option<RankNote> {
+    let axis = ideology::output_axis(resource)?;
+    let rank = ideology::rank(r, g, axis);
+    let made = rows.iter().any(|x| x.produced > Fx::ZERO || x.avg_produced > Fx::ZERO);
+    (rank != 0 && made).then(|| RankNote {
+        label: format!("{} rank {}", capitalize(axis), super::stock::signed_rank(rank)),
+        value: ideology::output_factor_at(r, rank),
+    })
 }
 
 /// A breakdown source's display label.
@@ -170,7 +191,10 @@ pub(super) fn breakdown(r: &Rules, g: &GameState) -> Vec<BreakdownView> {
                 .filter(|(_, s)| s.resource == res.id)
                 .map(|(k, s)| short_view(r, g, k, s))
                 .collect();
-            (!rows.is_empty() || !shorts.is_empty()).then_some(BreakdownView { resource: &res.id, rows, shorts })
+            (!rows.is_empty() || !shorts.is_empty()).then(|| {
+                let rank = rank_note(r, g, &res.id, &rows);
+                BreakdownView { resource: &res.id, rows, shorts, rank }
+            })
         })
         .collect()
 }

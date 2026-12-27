@@ -120,6 +120,7 @@ impl Content {
                 x.output_modifiers.iter().all(|k| modifier(k)),
                 format!("resource {:?}: unknown output modifier", x.id),
             );
+            need(x.ideology.as_deref().is_none_or(axis), format!("resource {:?}: unknown ideology", x.id));
         }
         for b in &self.buildings {
             let w = format!("building {:?}", b.id);
@@ -219,11 +220,9 @@ impl Content {
         let res = |r: &str| self.resource(r).is_some();
         let research = |r: &str| self.research_item(r).is_some();
         let modifier = |k: &str| MODIFIER_KEYS.contains(&k);
-        let axis = |a: &str| AXES.contains(&a);
         for r in &self.research {
             let w = format!("research {:?}", r.id);
             need(r.requires.as_deref().is_none_or(research), format!("{w}: bad requires"));
-            need(r.ideology.as_deref().is_none_or(axis), format!("{w}: unknown ideology"));
             need(r.visible_when.ids_ok(self), format!("{w}: bad visible_when"));
             need(r.reveal_when.ids_ok(self), format!("{w}: bad reveal_when"));
             if let Some(ResearchEffect::All { effects }) = &r.effect {
@@ -418,6 +417,9 @@ impl Content {
                             && category.as_ref().is_none_or(|c| self.research.iter().any(|x| x.category == *c)),
                         format!("{w}: research_discount mult outside (0, 1] or unknown category"),
                     ),
+                    ProjectReward::LandOwnedAdd { share } => {
+                        need(*share > Fx::ZERO, format!("{w}: land_owned_add needs a positive share"))
+                    }
                     ProjectReward::ProducePerDay { resource, amount } => {
                         // `economy::as_produced` reads the first maker's modifiers, so all
                         // makers must share them.

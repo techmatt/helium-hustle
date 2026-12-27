@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { parseSync } from 'vite';
-import { andList, boredomText, calendarDateText, compact, dateText, decimalOf, delta, fadeYears, fillRate, held, num, numDown, perDay, signed, slotLetter, small, span, tabText, thisTabText, resistanceText, uptimeDays, uptimeText } from '../src/format.ts';
+import { andList, boredomText, calendarDateText, compact, dateText, decimalOf, delta, fadeYears, fillRate, held, num, numDown, perDay, signed, slotLetter, small, span, tabText, thisTabText, resistanceText, uptimeDays, uptimeText, percentChange } from '../src/format.ts';
 import { inPanelOrder, panelEntries } from '../src/ui/resourceOrder.ts';
 import { navSlots } from '../src/ui/navSlots.ts';
 import { fillParts, fillText, rowById, setPanelSource } from '../src/panelText.ts';
@@ -1258,6 +1258,9 @@ edits += 4;
   edits += 28;
 }
 
+// A rank's effect reads as a signed percent (515), never a bare multiplier.
+assert.deepEqual(['1.15', '0.955', '0.85', '1', '0.2'].map(percentChange), ['+15%', '−4.5%', '−15%', '+0%', '−80%']);
+
 // The Cortex's drawing places exactly content's nodes (223): a node added to or renamed in
 // content/cortex.json needs its place in cortexLayout.ts.
 {
@@ -1804,7 +1807,7 @@ edits += 4;
   assert.equal(lines({ ...market, demand: '0.050000' })[3], 'With the 45 speculators on it, programs read a demand of 5% (demand never falls lower).');
   assert.equal(lines({ ...market, pay: { ...market.pay, demand: '1.500000' } })[2], '= 150% (demand never rises higher)');
   assert.equal(keptTip(market), '45 speculators cut the price of Helium-3 by 31%.');
-  assert.equal(bonusTip({ ...market, pay: { ...market.pay, bonuses: [{ label: 'Credits record', value: '1.670000', divide: false, add: false }] } }), '× 1.67 (Credits record)\n= ×1.67');
+  assert.equal(bonusTip({ ...market, pay: { ...market.pay, bonuses: [{ label: 'Credits record', value: '1.670000', add: false }] } }), '× 1.67 (Credits record)\n= ×1.67');
   assert.equal(demandTip({ ...market, demand: null, parts: null }, true, true), undefined, 'before Market Awareness: no hover');
   assert.equal(demandPercent('0.599600'), '59.9%', 'floored');
   assert.deepEqual([demandCell('0.474900'), timesCell('0.784314'), timesCell('1.400000')], ['×47.5%', '×0.78', '×1.40'], '495: the table is shorter than its hovers');

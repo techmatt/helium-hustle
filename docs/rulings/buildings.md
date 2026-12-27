@@ -2,7 +2,7 @@
 
 Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean).
 How buildings are bought, priced and run; card text and looks are [ui.md](ui.md), and
-boredom's tagged buildings [boredom.md](boredom.md). The rules: [../rules/buildings.md](../rules/buildings.md).
+boredom's Recreation Dome [boredom.md](boredom.md). The rules: [../rules/buildings.md](../rules/buildings.md).
 
 - **The Microwave Receiver is a project, not a building (Matt, Dec 26; 513, replacing 269's once-only
   building and 283's Earth Grid Expansion project).** One project about Buy Power, not two, and one building
@@ -45,6 +45,8 @@ boredom's tagged buildings [boredom.md](boredom.md). The rules: [../rules/buildi
 - **The Storage Depot's stores (Matt, Dec 20; 428).** A depot stores titanium 40 (was 30) and
   regolith 80 (was 75); its other four stores stay. Why: solar panels were too restrictive to
   build otherwise. The Vault's share moves with it.
+- **Land's price growth (Matt, Dec 26; 515).** ×1.3 a purchase in every act (was ×1.5), the first still
+  200 credits. Accepted: land limits Proving Grounds less than before; their land and price stay.
 - **The Lava-Tube Vault (Matt, Dec 5; 269).** A sealed stretch of lava tube, opened by an
   Earth Tech node, Aerospace row 1 since 271 ([earth-tech-grid.md](earth-tech-grid.md)). Each adds to every cap the Storage Depot raises 5 × the Depot's own gain
   for that cap; it costs 3,000 credits and 150 titanium, ×1.7 a copy (Matt, Dec 26; 513),

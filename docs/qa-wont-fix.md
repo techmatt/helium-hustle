@@ -13,8 +13,7 @@ findings list before a hunt, and never re-report an item on it.
 | The first panel opened after Story takes a 100-160 ms frame (likely the act bands' decoding) | Once a visit, under the 250 ms bar on a quiet box; `<img decoding="async">` bands if it grows |
 | The debug autopilot's *Everything* ends on a 1.3-1.4 s frame (~28,000 days in ~12 s) | Debug only: its last chunk and the ending drawn at once |
 | A held project −/+ keeps stepping when the pointer drifts off it (122) | Captured on purpose, so a reflow can't end the hold; release ends it, and it stops at 0 or the cap |
-| A tagged building's price is `cost × scaling^n × floor(1/m)`, then rounded: rarely a unit off the exact `÷m` (2 of ~1,300 rank and count pairs; 134) | The one floor rule in `Fx` (docs/rules/numbers.md, *Rounding*); shown is what's charged |
-| A Nationalist rank lost to Fund's cross penalty shrinks the Dome's cap, which can retire the run (134) | The rule: the cap is ×m and a cap below boredom retires |
+| A Nationalist rank lost to Fund's cross penalty shrinks the Dome's cap, which can retire the run (134) | The rule: the Dome's cap follows the rank, and a cap below boredom retires |
 | A debug scenario's start notice, cleared by the first action, moves the panel up ~150 px under the pointer | Debug only; a real refusal notice is the deferred row above |
 | With the cheats toolbar at 1280 the retire hover still ends "retire now: back online 2…" (280) | Debug only, the bar's wording a 243 default; a player's bar shows it whole (row 216) |
 | A ~250-300 ms frame as the arrival battle opens (322) | Not page code (329): long-animation-frame shows ~15 ms of script, no blocking and no fallback glyph; the rest is headless Chrome's GPU raster. Recheck on a real GPU if a player sees it |

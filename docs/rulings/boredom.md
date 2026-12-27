@@ -3,7 +3,7 @@
 Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean).
 The game's other rulings are in [game.md](game.md); the rules themselves in
 [rules/boredom.md](../rules/boredom.md) and [rules/ideology.md](../rules/ideology.md). Each axis's
-tags, boredom tool, per-rank effects and milestones as built, generated from content:
+outputs, boredom tool, passive and milestones as built, generated from content:
 [tables/ideology.md](../tables/ideology.md).
 
 - **No boredom cap in Act 1 (Matt, 2026-12-07; 288, replacing this page's Act 1 parts).**
@@ -30,19 +30,22 @@ tags, boredom tool, per-rank effects and milestones as built, generated from con
 - **Escalation (2026-11-27; 129).** After the last boredom phase the growth rate is
   multiplied by a fixed factor each year (`boredom.escalation_per_year`, a placeholder), so no fixed relief outlasts
   it (off in Act 1, 288's default). Boredom phases are restated in years where that reads better (dates: [ui.md](ui.md)).
-- **One modifier per axis (2026-11-27; 129).** `m = 1.1^rank`, negative ranks symmetric
-  (below 1, never zero); each axis's ×m shows on its Ideologies card. It does exactly two
-  things: its tagged buildings (its boredom building among them) cost ÷m, land
-  excluded, and built buildings are unaffected; and its boredom tool's effect is ×m. The
-  modifier scales nothing else: not energy, general output or upkeep (one exception since 361, Matt:
-  Rationalist rank divides the Abstract Theorems' science prices); the later per-rank effects
-  (Insight, Focus, the Earth Tech sent, the alert level) are params of their own. It replaced every earlier
-  per-rank bonus and discount (demand, speculator decay, science output, land, research
-  price, boredom growth, overclock duration). The building tags are 129's default, not Matt's:
+- **What a rank does (Matt, Dec 26; 515, replacing 129's one modifier per axis, 361's Rationalist cut
+  on Theorem prices and 499's on Theorize's Science).** Each axis moves two outputs, its boredom tool
+  and one passive of its own, linear in the rank, nothing compounding; similar in size across the
+  three, and each its own line with its number on the page. Numbers:
   [tables/ideology.md](../tables/ideology.md).
-- **Rounding after ÷m (Matt, 2026-11-27; 131, 136).** Every building price rounds to whole
-  units internally, after the ideology modifier for a tagged one, untagged ones too, every
-  resource (what's shown is what's charged).
+  - *Outputs, not energy:* energy varying with rank would make the game hard to calibrate. What is
+    made, never what is bought (499's scope); Energy, Credits, Regolith and Ice belong to no axis.
+  - *Losses at half rate:* funding one axis lowers two, and rank 10 puts the others near −8. A tool
+    never works under a fifth of its base.
+  - *Land for Humanist:* everything needs it, and it works only while the rank holds (read at each
+    purchase, at most −80%; land owned never changes). Rationalist adds to Earth's own research, the
+    gap included at the fading rank; Nationalist keeps the alert level (489).
+  - No rank moves a building's or research's price. *Defaults (515):* the Cortex's daily Insight a rank
+    stays flat (455); through the gap the rank-10 passives and Focus stay as the run ended.
+- **Whole-unit prices (Matt, 2026-11-27; 131, 136).** Every building price rounds to whole
+  units internally, every resource (what's shown is what's charged).
   Tool effects (Dream, Theorize) stay exact internally and round only for
   display. Rank thresholds round to two significant figures after the
   geometric formula.
@@ -71,13 +74,13 @@ tags, boredom tool, per-rank effects and milestones as built, generated from con
 - **Boredom tools (Matt, 2026-12-14; 361, replacing 129's and 191's; numbers placeholders, in
   `content/`).** Three tools attack boredom differently, each with its own main cost and
   axis, and boredom is never solved. Distract, Novelty Simulation and Stress Tolerance are
-  removed. *Nationalist:* the Recreation Dome keeps its cap increase ×m and regains a small
-  daily cut ×m, clearly weaker than Dream (reversing 191's "no daily relief"). *Humanist:*
-  Dream, the strongest flat relief ×m (367: cheap, a little energy and Helium-3, the base
+  removed. *Nationalist:* the Recreation Dome keeps its cap increase and regains a small
+  daily cut, clearly weaker than Dream (reversing 191's "no daily relief"). *Humanist:*
+  Dream, the strongest flat relief (367: cheap, a little energy and Helium-3, the base
   relief strong; 361's high price and modest relief made it a trap, 366); each Meditation
   Garden adds half the base relief to every Dream (371; a quarter in 367), its price rising per copy;
   Efficient Dreaming (behind Daydreaming) cuts Dream's energy; rank 10 still halves
-  Dream's Helium-3. *Rationalist:* Theorize makes science and removes boredom for a little energy, both ×m
+  Dream's Helium-3. *Rationalist:* Theorize makes science and removes boredom for a little energy
   (Matt, #13556: no science cost; Matt, Dec 26, 499: half the science and twice the cut it had, so
   it is the Rationalist's own tool; Fringe's "Theorize gives Insight" row still applies); the
   lever is the **Abstract Theorems**, research tiers Class D, C, B, A and S only (Matt,
@@ -87,8 +90,8 @@ tags, boredom tool, per-rank effects and milestones as built, generated from con
   scales the yearly escalation's excess over ×1 (Matt, #13567: ×0.8 a tier, the targets
   binding, not the prompt's "roughly halved" illustration), never reaching flat, and since
   367 also slows boredom's growth (×0.85 a tier since 371, ×0.7 in 367: runs end before the escalation counts); science
-  prices Matt's (497: D 1,000, C 2,500, B 6,000, A 15,000, S 40,000), ÷ the Rationalist
-  modifier; no item tunes them from sims. Class S is phenomenally hard to get, and it is fine if
+  prices Matt's (497: D 1,000, C 2,500, B 6,000, A 15,000, S 40,000);
+  no item tunes them from sims. Class S is phenomenally hard to get, and it is fine if
   someone manages it in Act 2. A tier's line reads "Yearly boredom escalation: −20%", its hover
   what a year adds now and with the tier (462). Unchanged: the Serenity + Logic theorem (×0.8). **Targets
   (Matt; win over any measure):** Act 2's longest possible run about 30 years (D to A), and
@@ -119,12 +122,10 @@ tags, boredom tool, per-rank effects and milestones as built, generated from con
   only Fund commands move ideology (another axis's Fund still takes from it). A nudge back
   would be a talent.
 - **Refunds (2026-11-27; 129).** Each building type tracks its average price paid; selling a
-  bought copy refunds half of it (Matt: share 0.5, every resource), not of today's price, so
-  rank swings can't be farmed. Land is refunded as before; free copies refund nothing. Not
+  bought copy refunds half of it (Matt: share 0.5, every resource), not of today's price. Land is refunded as before; free copies refund nothing. Not
   shown in the UI.
 - **Milestones (Matt, Dec 7; 283, replacing 2026-11-21's major ranks).** Milestones at 5 /
-  10 / 15 / 20 per axis, each giving exactly one thing; the per-rank ×1.1 stays, valuable on
-  its own. Rank 10 is an Act 2 goal, 15 possible but not required, 20+ end-game. Rank 5: a
+  10 / 15 / 20 per axis, each giving exactly one thing, beside the per-rank effects. Rank 10 is an Act 2 goal, 15 possible but not required, 20+ end-game. Rank 5: a
   timeline project (opens at best rank 5 this timeline, funds at floor(5/2) = 2; Matt, 288:
   the three open together from Act 2's first run, none in Act 1): Humanist
   the AI Consciousness Act, Nationalist one selling excess power (the Power Export Treaty:

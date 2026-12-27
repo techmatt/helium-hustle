@@ -9,7 +9,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { EarthTechTrackView, EarthTechUpgradeView, EarthTechView as ETView, EffectGroup, View } from '../engine';
-import { andList, calendarDateText, capitalize, mult, num, numDown, sharePercent as pct, small } from '../format';
+import { andList, calendarDateText, mult, num, numDown, sharePercent as pct, small } from '../format';
 import { act, store, type Store } from '../store';
 import { PanelLine, Section, navShown } from './common';
 import { EffectGroups, InHoverCard } from './effectLines';
@@ -201,16 +201,18 @@ function rateParts(t: EarthTechTrackView): string {
   return some.length ? some.map(([k, x]) => `${rate(n(x))} ${k}`).join(' + ') : panelText('earth_tech.nothing_reaches');
 }
 
-/** The Rationalist multiplier on the Earth Tech you direct (Focus's since 448, the funnel's and
- * the Proving Grounds'; 446: not a track's own project), as a chip beside Focus and the funnel. */
+/** A Cortex Theorem's multiplier on the Earth Tech you direct (Focus's since 448, the funnel's and
+ * the Proving Grounds'; 446: not a track's own project), as a chip beside Focus and the funnel;
+ * none without it. */
 function ActiveMult({ et, id }: { et: ETView; id: string }) {
+  if (n(et.active_mult) === 1) return null;
   return (
     <span
       class="et-mult"
       data-testid={id}
-      {...tip(panelText('earth_tech.directed_mult', { mult: mult(et.active_mult), per_rank: pct(n(et.active_per_rank)) }))}
+      {...tip(panelText('earth_tech.directed_mult', { mult: mult(et.active_mult) }))}
     >
-      Rationalist {mult(et.active_mult)}
+      Theorem {mult(et.active_mult)}
     </span>
   );
 }
@@ -224,8 +226,6 @@ function Header({ v, et, tracks }: { v: View; et: ETView; tracks: EarthTechTrack
   const tot = dayTotals(tracks);
   // 444: Fringe too while Focus sends it a share.
   const own = andList(tracks.filter((t) => !t.locked && (t.passive || n(t.from_focus) > 0)).map((t) => t.name));
-  const fromRanks = et.ranks.reduce((a, r) => a + n(r.share), 0);
-  const positive = et.ranks.filter((r) => r.rank > 0);
   const projects = tracks.filter((t) => !t.locked && n(t.from_project) > 0);
   const targets = targetNames(et);
   return (
@@ -255,13 +255,11 @@ function Header({ v, et, tracks }: { v: View; et: ETView; tracks: EarthTechTrack
               <span class="et-part-rate" data-testid="et-focus-rate">
                 {rate(n(et.focus))}
               </span>{' '}
-              {n(et.active_mult) !== 1 && <ActiveMult et={et} id="et-focus-mult" />}
+              <ActiveMult et={et} id="et-focus-mult" />
             </span>
             <span class="small">{et.checked.length ? panelText('earth_tech.focus_share') : panelText('earth_tech.focus_none')}</span>
             <ul class="et-sources muted small" data-testid="et-focus-sources">
               <li {...tip(et.focus_record.timeline > 0 ? `${num(n(et.focus_record.value))} made: ${recordSource(et.focus_record)}` : panelText('earth_tech.focus_no_record'))}><PanelLine id="earth_tech.focus_record" vars={{ share: pct(n(et.focus_base)) }} />
-              </li>
-              <li><PanelLine id="earth_tech.focus_per_rank" vars={{ per_rank: pct(n(et.focus_per_rank)) }} />{positive.length > 0 && `: +${pct(fromRanks)} (${positive.map((r) => `${capitalize(r.axis)} ${r.rank}`).join(', ')})`}
               </li>
               {et.focus_projects.map((p) => (
                 <li key={p.project} data-source={p.project}>

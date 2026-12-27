@@ -58,7 +58,8 @@ pub(super) fn commands(r: &Rules, g: &GameState, skip: bool) -> Vec<CommandView>
 }
 
 /// (513) What one run of Buy Power costs and makes, as math: its content's figure, what the
-/// project that replaces it changes, then the multipliers `programs::flows` puts on it.
+/// project that replaces it changes, then the multipliers `programs::flows` puts on it. (515) For
+/// a command that makes Insight, that Insight's ([`insight_math`]).
 fn flow_math(
     r: &Rules,
     g: &GameState,
@@ -67,7 +68,7 @@ fn flow_math(
 ) -> BTreeMap<String, super::LineMath> {
     use crate::content::FactorOn;
     if !cmd.fills_cap {
-        return BTreeMap::new();
+        return insight_math(r, g, cmd, produces).map(|m| (cortex::INSIGHT.to_string(), m)).into_iter().collect();
     }
     let replaced = projects::replaced_command(g, &cmd.id);
     let line = |on: FactorOn, own: &crate::content::Amounts, res: &String, value: Fx| {
@@ -75,7 +76,7 @@ fn flow_math(
         let mut factors = Vec::new();
         if let Some((p, c, m)) = replaced {
             let now = if on == FactorOn::Cost { c } else { m }.get(res).copied().unwrap_or(Fx::ZERO);
-            factors.push(super::Factor { label: p.name.clone(), value: now - base, divide: false, add: true });
+            factors.push(super::Factor { label: p.name.clone(), value: now - base, add: true });
         }
         let own_keys = cmd.factors.iter().filter(|f| f.on == on && f.resource.as_ref() == Some(res)).map(|f| &f.key);
         let keys: Vec<&str> = cmd.scale_modifier.iter().chain(own_keys).map(String::as_str).collect();
@@ -85,6 +86,36 @@ fn flow_math(
     let cost = costs.iter().map(|(res, &v)| line(FactorOn::Cost, &cmd.costs, res, v));
     let made = produces.iter().map(|(res, &v)| line(FactorOn::Output, &cmd.produces, res, v));
     cost.chain(made).collect()
+}
+
+/// The Insight one run of `cmd` makes, as math (515), as `programs::flows` takes it: its content
+/// amount × the yield's sources, what the Cortex and Earth Tech add, then the Humanist rank on
+/// all of it.
+fn insight_math(
+    r: &Rules,
+    g: &GameState,
+    cmd: &crate::content::Command,
+    produces: &BTreeMap<String, Fx>,
+) -> Option<super::LineMath> {
+    use crate::content::FactorOn;
+    let value = produces.get(cortex::INSIGHT).copied()?;
+    let own = cmd.produces.get(cortex::INSIGHT).copied();
+    let mut factors = Vec::new();
+    if own.is_some() {
+        factors.extend(super::stock::key_factors(r, g, &[cortex::YIELD_KEY]));
+    }
+    let talents = cmd
+        .factors
+        .iter()
+        .filter(|f| f.on == FactorOn::Extra && f.resource.as_deref() == Some(cortex::INSIGHT))
+        .fold(Fx::ZERO, |x, f| x + cortex::bonus(g, &f.key));
+    let tech = earth_tech::command_add(g, &cmd.id, cortex::INSIGHT);
+    let mut adds = [("Cortex", talents), ("Earth Tech", tech)].into_iter().filter(|x| x.1 > Fx::ZERO);
+    // A command with no Insight of its own starts from the first thing that gives it some.
+    let base = own.or_else(|| adds.next().map(|x| x.1))?;
+    factors.extend(adds.map(|(label, value)| super::Factor { label: label.into(), value, add: true }));
+    factors.extend(super::stock::output_factor(r, g, cortex::INSIGHT));
+    Some(super::LineMath { base, factors, value })
 }
 
 /// The credits one run of `cmd` pays, as math (489): its content credits, each factor and
@@ -109,7 +140,7 @@ fn credit_math(
     }
     let mut add = |label: String, value: Fx| {
         if value > Fx::ZERO {
-            factors.push(super::Factor { label, value, divide: false, add: true });
+            factors.push(super::Factor { label, value, add: true });
         }
     };
     for f in on(FactorOn::Extra) {
@@ -121,9 +152,9 @@ fn credit_math(
     Some(super::LineMath { base, factors, value: made * income::credit_factor(r, g) })
 }
 
-/// The science one run of `cmd` makes, as math (499): its content amount × its axis's modifier
-/// (Theorize's), what its `extra` factors add (Introspect's talent), then every production
-/// bonus on science (`economy::as_produced`), as `programs::flows` takes them.
+/// The science one run of `cmd` makes, as math (499): its content amount, what its `extra`
+/// factors add (Introspect's talent), then every production bonus on science
+/// (`economy::as_produced`), the Rationalist rank last, as `programs::flows` takes them.
 fn science_math(
     r: &Rules,
     g: &GameState,
@@ -134,9 +165,6 @@ fn science_math(
     let value = produces.get(economy::SCIENCE).copied().filter(|_| !cmd.buys())?;
     let own = cmd.produces.get(economy::SCIENCE).copied();
     let mut factors = Vec::new();
-    if own.is_some() {
-        factors.extend(cmd.ideology.as_deref().and_then(|a| super::stock::rank_factor(r, g, a, false)));
-    }
     let extra = cmd
         .factors
         .iter()
@@ -145,9 +173,10 @@ fn science_math(
     // A command with no science of its own starts from what its talent adds.
     let base = own.unwrap_or(extra);
     if own.is_some() && extra > Fx::ZERO {
-        factors.push(super::Factor { label: "Cortex".into(), value: extra, divide: false, add: true });
+        factors.push(super::Factor { label: "Cortex".into(), value: extra, add: true });
     }
     factors.extend(super::stock::key_factors(r, g, &economy::output_keys(economy::SCIENCE)));
+    factors.extend(super::stock::output_factor(r, g, economy::SCIENCE));
     Some(super::LineMath { base, factors, value })
 }
 
@@ -171,7 +200,7 @@ fn promote_math(r: &Rules, g: &GameState, cmd: &crate::content::Command) -> Opti
     let base = points((Fx::ONE - was.level) * r.p.demand.promote_gap_share);
     let mut factors = super::stock::key_factors(r, g, &["promote_effectiveness_mult"]);
     let mut factor = |label: &str, value: Fx, add: bool| {
-        factors.push(super::Factor { label: label.into(), value, divide: false, add });
+        factors.push(super::Factor { label: label.into(), value, add });
     };
     let kept = speculators::kept(r, was.speculators);
     factor("market swing", was.swing, false);
@@ -191,15 +220,15 @@ fn promote_math(r: &Rules, g: &GameState, cmd: &crate::content::Command) -> Opti
 
 /// A boredom tool's relief as its math (289; negative: boredom removed). Dream's
 /// (`dream::relief`): the base relief, each building adding to every Dream (the Meditation
-/// Gardens, all copies working), the Humanist modifier and `dream_relief_mult`'s sources, = the
-/// total. Theorize's (499; `programs::flat_boredom`): its row's, the Rationalist modifier and
+/// Gardens, all copies working), the Humanist rank and `dream_relief_mult`'s sources, = the
+/// total. Theorize's (499; `programs::flat_boredom`): its row's, the Rationalist rank and
 /// `theorize_relief_mult`'s sources. None for every other command.
 fn relief_math(r: &Rules, g: &GameState, cmd: &crate::content::Command) -> Option<super::LineMath> {
     use super::Factor;
     if !matches!(cmd.effect, Some(CommandEffect::Dream)) {
         let value = program_rules::flat_boredom(r, g, cmd);
         let axis = cmd.ideology.as_deref().filter(|_| value < Fx::ZERO)?;
-        let mut factors: Vec<Factor> = super::stock::rank_factor(r, g, axis, false).into_iter().collect();
+        let mut factors: Vec<Factor> = super::stock::tool_factor(r, g, axis).into_iter().collect();
         if axis == crate::content::RATIONALIST {
             factors.extend(super::stock::key_factors(r, g, &["theorize_relief_mult"]));
         }
@@ -212,12 +241,12 @@ fn relief_math(r: &Rules, g: &GameState, cmd: &crate::content::Command) -> Optio
                 let n = g.working(&b.id);
                 if n > 0 {
                     let label = if n == 1 { format!("1 {}", b.name) } else { format!("{n} {}s", b.name) };
-                    factors.push(Factor { label, value: -amount.mul_int(i64::from(n)), divide: false, add: true });
+                    factors.push(Factor { label, value: -amount.mul_int(i64::from(n)), add: true });
                 }
             }
         }
     }
-    factors.extend(super::stock::rank_factor(r, g, crate::content::HUMANIST, false));
+    factors.extend(super::stock::tool_factor(r, g, crate::content::HUMANIST));
     factors.extend(super::stock::key_factors(r, g, &["dream_relief_mult"]));
     Some(super::LineMath { base: -r.p.dream.relief, factors, value: -dream::relief(r, g) })
 }

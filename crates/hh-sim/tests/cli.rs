@@ -147,16 +147,16 @@ fn set_opt(mut a: Vec<String>, k: &str, v: &str) -> Vec<String> {
 /// The `author` rows are the generalist at medium's looks, not the expert
 /// ([`LADDER_PLAYERS`]): a generalist edit moves them with casual's.
 const PINNED: &[(&str, u64, &str)] = &[
-    ("random", 1, "8138a54d99772fe4"),
+    ("random", 1, "00a36bc2c2721246"),
     ("random", 2, "e6d0027c1c4559ca"),
     ("greedy", 1, "5223e5c6189ba74f"),
     ("greedy", 2, "14b5f3db6533bb2f"),
-    ("author", 1, "22d3b878bf34a633"),
-    ("author", 2, "163bec055286e473"),
-    ("casual", 1, "388f3fbad19dc405"),
-    ("casual", 2, "52b19f1e4dcb338d"),
-    ("handsoff", 1, "f3d425619baeeea9"),
-    ("handsoff", 2, "b5351741ac759039"),
+    ("author", 1, "bbe50b0e94f605a5"),
+    ("author", 2, "4907d6c20b6469e9"),
+    ("casual", 1, "172f224f557c02c6"),
+    ("casual", 2, "b1816b0ad2d67e6d"),
+    ("handsoff", 1, "169e6b55dd26994e"),
+    ("handsoff", 2, "93448fa914b6b449"),
 ];
 
 /// The view sim players read (`hh_sim::agents::set_full_view`) is process-wide, and tests run
@@ -314,7 +314,7 @@ fn full_view_child() {
 /// already open (Matt, 203: the golden start), 5 runs on seed 1, and checks the
 /// run after the one `if` was open in, where the loadout file plays, ships and
 /// buys. A new loadout file moves the pin: `python scripts/set_pins.py` copies it.
-const HANDSOFF_PIN: &str = "8fa2852635b85ea4";
+const HANDSOFF_PIN: &str = "aff987282976f3dd";
 
 #[test]
 #[ignore = "slow lane: a 5-run career (~1-4 s)"]
@@ -521,7 +521,7 @@ fn the_generalist_is_pinned() {
 /// played identical games, seed for seed, before each ran its own boredom tool): on one
 /// seed the two play different careers, and each raises its own axis to past half of
 /// rank 5's score in some run. (401: from the bigger Foundation Grant start both reach rank
-/// 5 in run 1, and on 3940 on the same day: seed 3941, where they part.)
+/// 5 in run 1, and on some seeds on the same day: seed 3944, where they part.)
 #[test]
 fn the_committed_generalists_play_their_own_axes() {
     let c = baseline();
@@ -532,7 +532,7 @@ fn the_committed_generalists_play_their_own_axes() {
         "--seeds",
         "1",
         "--first-seed",
-        "3941",
+        "3944",
         "--skills",
         "medium",
         "--axes",
@@ -546,7 +546,7 @@ fn the_committed_generalists_play_their_own_axes() {
         .lines()
         .filter(|l| l.starts_with("| medium |"))
         .map(|l| l.trim_matches('|').split('|').map(|c| c.trim().to_string()).collect::<Vec<_>>())
-        .filter(|c| c.len() == 7 && c[2] == "3941")
+        .filter(|c| c.len() == 7 && c[2] == "3944")
         .collect();
     assert_eq!(rows.len(), 2, "{out}");
     assert_ne!(rows[0][4], rows[1][4], "the Humanist and the Rationalist played the same runs: {out}");

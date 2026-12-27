@@ -11,24 +11,18 @@ use crate::modules::{cortex, earth_tech, economy, ideology, programs};
 use crate::rules::Rules;
 use crate::state::GameState;
 
-/// One effect in force. `kind` says how to read the numbers:
+/// One effect in force. `kind` says how to read the numbers (515: every rank's effect is linear,
+/// so a factor is `1 + step × rank` unless it stands at `limit`):
 ///
-/// - `price`: a tagged building's next copy, or a tagged research category's items (the
-///   Abstract Theorems, 361), cost `value` (= 1 ÷ m) times its price, rounded to whole
-///   units; `factor` = m = `step ^ rank`.
-/// - `cap`: a boredom tool building's boredom cap × `value` (= m = `step ^ rank`).
-/// - `relief`: a boredom tool command's relief, or a building's daily cut (the Dome, 361),
-///   × `value` (= m = `step ^ rank`).
-/// - `output`: what a boredom tool command makes (Theorize's science, 499) × `value` (= m).
+/// - `output`: what is made of `subject` (the axis's outputs, joined: "Titanium and
+///   Propellant") × `value`; `step` the share a rank (the gain's above 0, the loss's below).
+/// - `land`: the next land purchase's price × `value` (positive Humanist ranks); `limit` its least.
+/// - `research`: Earth's own research + `value` = `step` × `rank` Earth Tech a day (positive
+///   Rationalist ranks), once Earth Tech runs.
+/// - `cap`: the boredom cap of the axis's tool building × `value`; `cut`: its daily boredom cut;
+///   `relief`: a tool command's relief. `limit` the least a tool ever works at.
 /// - `passive`: an axis's milestone passive (283), on while its rank is at least `rank`
 ///   (`passive_rank`): `subject` × `value`.
-/// - `insight`: Insight yield × `value` = 1 + `step` × `rank` (positive Humanist ranks).
-/// - `focus`: the ideology part of Earth Tech's Focus share of passive (control), `value` =
-///   `step` × `rank` (positive ranks summed over the axes, at most 1; the Earth Tech
-///   record's base is not ideology's, 246); no axis.
-/// - `active`: Rationalist's part of the multiplier on Earth Tech's Focus and Active, `value` = 1 + `step` ×
-///   `rank` (positive Rationalist ranks; a Cortex Theorem's per-rank part is told on the
-///   Cortex, 266).
 /// - `concern`: Earth concern + `value` a day = `step` (`concern_per_rank`) × `rank` × `factor`
 ///   (`earth_concern_growth_mult`: Cortex talents, Society's track passive), once the concern bar has appeared.
 /// - `fade`: through the retirement gap every score halves each `value` days = `step`
@@ -40,106 +34,86 @@ use crate::state::GameState;
 pub struct IdeologyEffect {
     pub axis: Option<Text>,
     pub kind: Text,
-    /// The building or command it acts on, by name.
-    pub subject: Option<Text>,
+    /// What it acts on, by name: resources, the building or the command.
+    pub subject: Option<String>,
     pub value: Fx,
     pub rank: i64,
     pub step: Fx,
     pub factor: Fx,
+    /// The limit `value` stands at now, if it does (the land price's least, a tool's).
+    pub limit: Option<Fx>,
 }
 
-fn row(axis: Option<Text>, kind: Text, subject: Option<Text>, value: Fx, rank: i64, step: Fx) -> IdeologyEffect {
-    IdeologyEffect { axis, kind, subject, value, rank, step, factor: Fx::ONE }
+fn row(axis: Option<Text>, kind: Text, subject: Option<String>, value: Fx, rank: i64, step: Fx) -> IdeologyEffect {
+    IdeologyEffect { axis, kind, subject, value, rank, step, factor: Fx::ONE, limit: None }
 }
 
 /// The effects in force now, in axis order, then the ones of no axis. Only what the
-/// player has seen is named: a tagged building or tool not yet visible is left out (ui.md,
-/// nothing upcoming telegraphed), as are Insight before the Cortex and Earth Tech before
-/// Act 2.
+/// player has seen is named: an output or a tool not yet shown is left out (ui.md, nothing
+/// upcoming telegraphed), as are Insight before the Cortex and Earth Tech before Act 2.
 pub(super) fn effects(r: &Rules, g: &GameState) -> Vec<IdeologyEffect> {
     let c = content();
     let p = &r.p.ideology;
     let mut v = Vec::new();
     for &a in AXES {
         let rank = ideology::rank(r, g, a);
-        let m = ideology::modifier_at(r, rank);
         if rank != 0 {
-            for b in c.buildings.iter().filter(|b| b.ideology.as_deref() == Some(a) && economy::visible(g, b)) {
-                // The factor `economy::price` takes (then rounds the price to whole units).
-                v.push(IdeologyEffect {
-                    factor: m,
-                    ..row(Some(a), "price", Some(&b.name), Fx::ONE / m, rank, p.rank_multiplier)
-                });
+            // What is made of its resources (515).
+            let made: Vec<String> = c
+                .resources
+                .iter()
+                .filter(|x| x.ideology.as_deref() == Some(a))
+                .filter(|x| if x.id == cortex::INSIGHT { cortex::unlocked(g) } else { economy::shown(g, x) })
+                .map(|x| x.name.clone())
+                .collect();
+            if !made.is_empty() {
+                let step = if rank > 0 { p.output_gain_per_rank } else { p.output_loss_per_rank };
+                let made = super::effects::listed(&made);
+                v.push(row(Some(a), "output", Some(made), ideology::output_factor_at(r, rank), rank, step));
             }
+        }
+        if a == ideology::LAND_AXIS && rank > 0 {
+            let value = ideology::land_factor_at(r, rank);
+            let least = Fx::ONE - p.land_cut_max;
+            v.push(IdeologyEffect {
+                limit: (value == least).then_some(least),
+                ..row(Some(a), "land", None, value, rank, p.land_cut_per_rank)
+            });
+        }
+        if a == ideology::RESEARCH_AXIS && rank > 0 && earth_tech::active(g) {
+            v.push(row(Some(a), "research", None, ideology::research_added(r, g), rank, p.research_per_rank));
+        }
+        if rank != 0 {
+            let m = ideology::tool_factor_at(r, rank);
+            let step = if rank > 0 { p.tool_gain_per_rank } else { p.tool_loss_per_rank };
+            let tool = |kind: Text, name: &str| IdeologyEffect {
+                limit: (rank < 0 && m == p.tool_floor).then_some(m),
+                ..row(Some(a), kind, Some(name.to_string()), m, rank, step)
+            };
             for b in c.buildings.iter().filter(|b| b.ideology.as_deref() == Some(a) && economy::visible(g, b)) {
-                let tool = b
-                    .effects
-                    .iter()
-                    .any(|e| matches!(e, BuildingEffect::Store { resource, .. } if resource == economy::BOREDOM));
-                if tool {
-                    v.push(row(Some(a), "cap", Some(&b.name), m, rank, p.rank_multiplier));
+                let caps = |e: &BuildingEffect| matches!(e, BuildingEffect::Store { resource, .. } if resource == economy::BOREDOM);
+                if b.effects.iter().any(caps) {
+                    v.push(tool("cap", &b.name));
                 }
-                // 361: its daily cut × m (boredom.rs `building_relief_of`).
+                // 361: its daily cut (boredom.rs `building_relief_of`).
                 if b.effects.iter().any(|e| matches!(e, BuildingEffect::BoredomRelief { .. })) {
-                    v.push(row(Some(a), "relief", Some(&b.name), m, rank, p.rank_multiplier));
+                    v.push(tool("cut", &b.name));
                 }
             }
-            // 361: tagged research's science price ÷ m, whole units (research.rs `price`), one
-            // row for the axis's shown tagged research (the Abstract Theorems), named by its
-            // category in the singular (the panel pluralizes a price's subject).
-            let shown =
-                c.research.iter().find(|x| x.ideology.as_deref() == Some(a) && crate::modules::research::visible(g, x));
-            if let Some(x) = shown {
-                v.push(IdeologyEffect {
-                    factor: m,
-                    ..row(
-                        Some(a),
-                        "price",
-                        Some(x.category.trim_end_matches('s')),
-                        Fx::ONE / m,
-                        rank,
-                        p.rank_multiplier,
-                    )
-                });
-            }
-            // Dream's relief is always ×m (dream.rs); a flat relief only while it is one
-            // (a project may set a command's boredom to none, interpreter.rs `flat_boredom`).
+            // A flat relief only while it is one (a project may set a command's boredom to none,
+            // interpreter.rs `flat_boredom`).
             for cmd in c.commands.iter().filter(|x| x.ideology.as_deref() == Some(a) && programs::visible(g, x)) {
                 let dream = matches!(cmd.effect, Some(CommandEffect::Dream));
                 if dream || programs::flat_boredom(r, g, cmd) < Fx::ZERO {
-                    v.push(row(Some(a), "relief", Some(&cmd.name), m, rank, p.rank_multiplier));
-                }
-                // 499: what its row makes too (interpreter.rs `flows`).
-                if !cmd.produces.is_empty() {
-                    v.push(row(Some(a), "output", Some(&cmd.name), m, rank, p.rank_multiplier));
+                    v.push(tool("relief", &cmd.name));
                 }
             }
         }
         // The milestone passive (283; crate::modifiers, `Source::Ideology`), while on.
         if ideology::passive_on(r, g, a) {
             for (key, &x) in p.passives.get(a).into_iter().flatten() {
-                v.push(row(Some(a), "passive", Some(passive_subject(key)), x, p.passive_rank, Fx::ZERO));
+                v.push(row(Some(a), "passive", Some(passive_subject(key).to_string()), x, p.passive_rank, Fx::ZERO));
             }
-        }
-        if a == cortex::YIELD_AXIS && rank > 0 && cortex::unlocked(g) {
-            v.push(row(
-                Some(a),
-                "insight",
-                None,
-                cortex::humanist_factor(r, g),
-                rank,
-                r.p.cortex.humanist_yield_per_rank,
-            ));
-        }
-        if a == earth_tech::RATIONALIST && rank > 0 && earth_tech::active(g) {
-            v.push(row(
-                Some(a),
-                "active",
-                None,
-                earth_tech::rationalist_active(r, rank),
-                rank,
-                r.p.earth_tech.rationalist_active_per_rank,
-            ));
         }
         // Earth concern a day from the axis's positive ranks (its term of scouts.rs
         // `concern_terms`), once the concern bar has appeared and the first scout has come
@@ -156,13 +130,6 @@ pub(super) fn effects(r: &Rules, g: &GameState) -> Vec<IdeologyEffect> {
         if let Some(x) = term {
             let talents = crate::modifiers::modifier(r, g, "earth_concern_growth_mult");
             v.push(IdeologyEffect { factor: talents, ..row(Some(a), "concern", None, x * talents, rank, per) });
-        }
-    }
-    // Focus moves Earth's own research only to ticked tracks (earth_tech.rs: none ticked, nothing moves).
-    if earth_tech::active(g) && !earth_tech::checked(r, g).is_empty() {
-        let ranks = ideology::positive_ranks(r, g);
-        if ranks > 0 {
-            v.push(row(None, "focus", None, earth_tech::focus_rank_share(r, g), ranks, r.p.earth_tech.focus_per_rank));
         }
     }
     // The gap's fade, once Retirement is open (nothing upcoming telegraphed).
@@ -186,6 +153,12 @@ pub(super) fn passive_subject(key: &str) -> Text {
     crate::modifiers::display_name(key)
         .or_else(|| crate::content::MODIFIER_KEYS.iter().find(|k| **k == key).copied())
         .unwrap_or("?")
+}
+
+/// A factor as a signed percent ("+20%" for 1.2, "−50%" for 0.5).
+fn signed_percent(f: Fx) -> String {
+    let sign = if f < Fx::ONE { "−" } else { "+" };
+    format!("{sign}{}", super::effects::pct(f))
 }
 
 /// One milestone slot on an axis's card (283): `rank`; `revealed` once any timeline's rank
@@ -251,7 +224,7 @@ pub(super) fn milestones(r: &Rules, g: &GameState, axis: &str) -> Vec<MilestoneV
                     .get(axis)
                     .into_iter()
                     .flatten()
-                    .map(|(k, v)| format!("{} ×{}", passive_subject(k), super::numbers::trimmed(*v)))
+                    .map(|(k, v)| format!("{} {}", passive_subject(k), signed_percent(*v)))
                     .collect();
                 let label = parts.join("; ");
                 (format!("{label} while rank {m} or more"), label)

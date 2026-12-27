@@ -40,7 +40,7 @@ fn pay_bonuses(r: &Rules, g: &GameState, good: &str) -> Vec<Factor> {
     let mut bonuses: Vec<Factor> = projects::live_rewards_of(g)
         .filter_map(|(p, x)| match x {
             ProjectReward::DemandMult { good: of, value } if of == good => {
-                Some(Factor { label: p.name.clone(), value: *value, divide: false, add: false })
+                Some(Factor { label: p.name.clone(), value: *value, add: false })
             }
             _ => None,
         })
@@ -55,7 +55,7 @@ fn pay_bonuses(r: &Rules, g: &GameState, good: &str) -> Vec<Factor> {
 fn top_price(r: &Rules, g: &GameState, good: Option<&str>, cargo: Fx) -> Option<LineMath> {
     let good = good.filter(|_| g.run.top_price)?;
     let why = events::first_full_launch_quest().map_or("", |e| e.title.as_str());
-    let mut factors = vec![Factor { label: format!("100% demand: {why}"), value: Fx::ONE, divide: false, add: false }];
+    let mut factors = vec![Factor { label: format!("100% demand: {why}"), value: Fx::ONE, add: false }];
     factors.extend(pay_bonuses(r, g, good));
     Some(LineMath {
         base: r.p.shipments.base_values.get(good).copied().unwrap_or(Fx::ZERO) * cargo,
@@ -91,7 +91,7 @@ pub(super) fn load_math(r: &Rules, g: &GameState) -> LineMath {
     let base = r.p.shipments.load_per_execution;
     let mut factors = Vec::new();
     if let (now, Some(x)) = shipments::load_base(r, g) {
-        factors.push(Factor { label: x.name.clone(), value: now - base, divide: false, add: true });
+        factors.push(Factor { label: x.name.clone(), value: now - base, add: true });
     }
     factors.extend(super::stock::key_factors(r, g, &["cargo_capacity_mult"]));
     LineMath { base, factors, value: shipments::load_amount(r, g) }
@@ -162,7 +162,7 @@ pub(super) fn driver(r: &Rules, g: &GameState) -> Option<DriverView> {
     if working != 1 {
         let label = format!("{working} segments working");
         let value = crate::fx::Fx::from_int(i64::from(working));
-        load.factors.push(Factor { label, value, divide: false, add: false });
+        load.factors.push(Factor { label, value, add: false });
     }
     load.value = shipments::driver_per_day(r, g);
     Some(DriverView {

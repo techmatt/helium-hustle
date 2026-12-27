@@ -22,7 +22,7 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
 - **The unlock's point (Matt, Dec 7; 290).** Artificial Cognition's first completion gives
   one free talent point (`unlock_points`), kept for good, so the Cortex opens with a point to
   spend. The Cortex tile shows a green dot while an unspent point could go to an open talent.
-- **Humanist rank multiplies Insight yield (Matt;** placeholder +2.5% per positive rank).
+- **Humanist rank multiplies the Insight made (Matt; 515:** [boredom.md](boredom.md)).
 - **The Talents library (Matt, Dec 14; 360).** Talent setups have their own library, apart from programs, labeled "Talents" in
   the Cortex: a "Save talents as [name] Save" box on top, then a row per saved setup with its
   talent count, Load, Overwrite (395: beside Load) and a "…" menu (Rename, Delete), the Programs view's Library

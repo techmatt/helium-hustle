@@ -1,5 +1,6 @@
 //! 499 (Matt): a production bonus reaches everything the player makes and nothing a Buy command
-//! buys; Theorize's science and relief both take the Rationalist modifier; the cards show it.
+//! buys; Theorize's science and relief each take the Rationalist rank's own line (515); the cards
+//! show it.
 
 use super::{f, rules, set, set_rank};
 use crate::content::content;
@@ -21,23 +22,19 @@ fn makes(r: &Rules, g: &GameState, id: &str, res: &str) -> Fx {
 
 /// A shown math multiplied out, within a few rounding steps of its value.
 fn adds_up(m: &LineMath) -> bool {
-    let x = m.factors.iter().fold(m.base, |x, a| match (a.add, a.divide) {
-        (true, _) => x + a.value,
-        (_, true) => x / a.value,
-        _ => x * a.value,
-    });
+    let x = m.factors.iter().fold(m.base, |x, a| if a.add { x + a.value } else { x * a.value });
     (x - m.value).max(m.value - x) <= Fx::EPSILON.mul_int(10)
 }
 
-/// Done-when: 0.5 science and 0.2 boredom at rank 0, both × the Rationalist modifier (below 1
-/// at a negative rank), the science then × the Science gain pick, each on the card as its math.
+/// 0.5 science and 0.2 boredom at rank 0; the science × the Rationalist output line, the relief ×
+/// its tool line, the science also × the Science gain pick, each on the card as its math.
 #[test]
 fn theorizes_science_and_relief_follow_the_rationalist_rank() {
     let r = rules();
     let mut g = super::revealed(&r, 3);
     g.run.research.insert("thought_experiments".into());
-    for (rank, science, relief) in
-        [(0, "0.5", "0.2"), (5, "0.805255", "0.322102"), (8, "1.071794", "0.428717"), (-2, "0.413223", "0.165289")]
+    set(&mut g, "science", "1");
+    for (rank, science, relief) in [(0, "0.5", "0.2"), (5, "0.575", "0.3"), (8, "0.62", "0.36"), (-2, "0.485", "0.18")]
     {
         set_rank(&r, &mut g, "rationalist", rank);
         let near = |x: Fx, want: &str| (x - f(want)).max(f(want) - x) <= Fx::EPSILON.mul_int(5);
@@ -60,13 +57,11 @@ fn theorizes_science_and_relief_follow_the_rationalist_rank() {
         let ranked = usize::from(rank != 0);
         assert_eq!((sci.factors.len(), bored.factors.len()), (1 + ranked, 1 + ranked));
         // The Ideologies panel names both parts.
-        let kinds: Vec<&str> = v
-            .ideology_effects
-            .iter()
-            .filter(|e| e.axis == Some("rationalist") && e.subject == Some("Theorize"))
-            .map(|e| e.kind)
-            .collect();
-        assert_eq!(kinds, if rank == 0 { vec![] } else { vec!["relief", "output"] });
+        let told = |kind: &str, of: &str| {
+            let mut axis = v.ideology_effects.iter().filter(|e| e.axis == Some("rationalist") && e.kind == kind);
+            axis.any(|e| e.subject.as_deref().is_some_and(|s| s.contains(of)))
+        };
+        assert_eq!((told("relief", "Theorize"), told("output", "Science")), (rank != 0, rank != 0));
     }
 }
 
@@ -128,7 +123,7 @@ fn no_bonus_reaches_a_buy_command() {
     for axis in crate::content::AXES {
         set_rank(&r, &mut g, axis, 12);
     }
-    assert!(makes(&r, &g, "theorize", "science") > f("1"), "bonuses are on");
+    assert!(makes(&r, &g, "theorize", "science") > f("0.5") * f("1.36"), "bonuses are on");
     let buys: Vec<_> = c.commands.iter().filter(|x| x.buys()).collect();
     assert!(buys.len() >= 6);
     for cmd in buys.into_iter().filter(|x| x.id != "buy_power") {

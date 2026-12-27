@@ -15,7 +15,7 @@ The grid and the tracks' levers: [earth-tech.md](earth-tech.md). A cost is a pro
 | 3 | Carrier-class | ship | Earth's yards build Carriers (big: missiles and flak). |  |
 | 4 | — | empty |  |  |
 | 5 | Broadcast Tower | project | Project Broadcast Tower (40,000 Credits, 2,000 Circuit Boards, 10,000 Energy): Every market's resting demand rises from 50% to 60%. | Promote commands: +10% Demand level gained. |
-| 6 | Mining Charter | project | Project Mining Charter (15,000 Credits, 1,500 Helium-3): You gain 25% more land from each purchase and at each run's start. |  |
+| 6 | Mining Charter | project | Project Mining Charter (15,000 Credits, 1,500 Helium-3): You gain 25% more land at once, free. You gain 25% more land from each purchase and at each run's start. |  |
 | 7 | Philanthropy Foundation | project | Project Philanthropy Foundation (20,000 Credits, 1,000 Science): Fund commands cost 50% less. |  |
 | 8 | Society Axiom | Axiom, passive | Cortex: +1 Serenity Axiom. Cortex: +1 Talent point. | Income: +10% Every credit earned. |
 | 9 | Ark-class | ship | Earth's yards build Arks (big: repair and flak). |  |

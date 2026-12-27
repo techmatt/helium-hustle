@@ -34,13 +34,31 @@ pub static DEF: ModuleDef = ModuleDef {
     variants: &[VariantDef {
         name: "placeholder",
         params: &[
-            param("passive_per_day", K::Fx, Some(("0", "1000000")), "Earth Tech each open track with passive growth gains a day on its own"),
-            param("funnel_step", K::Int, Some(("1", "100")), "the funnel's step, in percent: its setting is a multiple of this, 0 to 100"),
-            param("focus_per_rank", K::Fx, Some(("0", "1")), "Focus: the share of passive redirected to the ticked tracks per positive ideology rank, summed over the axes, on top of the Earth Tech record's base"),
-            param("rationalist_active_per_rank", K::Fx, Some(("0", "10")), "what the player sends and what Focus redirects are multiplied by 1 plus this per positive Rationalist rank"),
-            param("rows", K::Int, Some(("1", "100")), "the rows every track shares: an upgrade names its row, 1 to this"),
+            param(
+                "passive_per_day",
+                K::Fx,
+                Some(("0", "1000000")),
+                "Earth Tech each open track with passive growth gains a day on its own",
+            ),
+            param(
+                "funnel_step",
+                K::Int,
+                Some(("1", "100")),
+                "the funnel's step, in percent: its setting is a multiple of this, 0 to 100",
+            ),
+            param(
+                "rows",
+                K::Int,
+                Some(("1", "100")),
+                "the rows every track shares: an upgrade names its row, 1 to this",
+            ),
             param("track_total", K::Fx, Some(("1", "100000000")), "the last row's threshold, a track's end"),
-            param("row_exponent", K::Fx, Some(("0.1", "10")), "row k's threshold is track_total × (k / rows) to this power"),
+            param(
+                "row_exponent",
+                K::Fx,
+                Some(("0.1", "10")),
+                "row k's threshold is track_total × (k / rows) to this power",
+            ),
         ],
         rng: &[],
     }],
@@ -50,8 +68,6 @@ pub static DEF: ModuleDef = ModuleDef {
 pub struct Params {
     pub passive_per_day: Fx,
     pub funnel_step: u32,
-    pub focus_per_rank: Fx,
-    pub rationalist_active_per_rank: Fx,
     /// Each row's threshold (268), row 1 first: `track_total × (k / rows)^row_exponent`.
     pub thresholds: Vec<Fx>,
 }
@@ -73,13 +89,7 @@ impl Params {
         if let Some(t) = content().earth_tech.iter().find(|t| t.row as usize > thresholds.len()) {
             return Err(format!("config: earth_tech.rows is {rows}, but {:?} sits in row {}", t.id, t.row));
         }
-        Ok(Params {
-            passive_per_day: mc.fx("passive_per_day"),
-            funnel_step: funnel_step as u32,
-            focus_per_rank: mc.fx("focus_per_rank"),
-            rationalist_active_per_rank: mc.fx("rationalist_active_per_rank"),
-            thresholds,
-        })
+        Ok(Params { passive_per_day: mc.fx("passive_per_day"), funnel_step: funnel_step as u32, thresholds })
     }
 }
 
@@ -95,16 +105,11 @@ pub fn thresholds(r: &Rules) -> &[Fx] {
     &r.p.earth_tech.thresholds
 }
 
-/// The axis whose positive ranks multiply Active (fixed in code, as the axes are).
-pub const RATIONALIST: &str = crate::content::RATIONALIST;
-
 /// Focus's share of passive, Earth Tech control (246; 0 to 1): the Earth Tech record's base
-/// (`timeline::focus_base`) plus `focus_per_rank` per positive ideology rank, summed over
-/// the axes (negative ranks give nothing), plus what completed projects add (448,
-/// `projects::focus_added`).
+/// (`timeline::focus_base`) plus what completed projects add (448, `projects::focus_added`).
 pub fn focus_share(r: &Rules, g: &GameState) -> Fx {
     let projects = super::projects::focus_added(g).iter().fold(Fx::ZERO, |a, x| a.saturating_add(x.1));
-    focus_base_share(r, g).saturating_add(focus_rank_share(r, g)).saturating_add(projects).min(Fx::ONE)
+    focus_base_share(r, g).saturating_add(projects).min(Fx::ONE)
 }
 
 /// Focus as a day of Earth's own research takes it ([`passive_split`]): its share, and the
@@ -130,32 +135,13 @@ pub fn focus_base_share(r: &Rules, g: &GameState) -> Fx {
     super::timeline::focus_base(r, g)
 }
 
-/// The ranks' part of Focus's share: `focus_per_rank` × the positive ranks summed.
-pub fn focus_rank_share(r: &Rules, g: &GameState) -> Fx {
-    rank_focus_share(r, super::ideology::positive_ranks(r, g))
-}
-
-/// What `ranks` positive ranks give Focus's share (a negative count gives nothing).
-pub fn rank_focus_share(r: &Rules, ranks: i64) -> Fx {
-    r.p.earth_tech.focus_per_rank.checked_mul(Fx::from_int(ranks.max(0))).unwrap_or(Fx::ONE).min(Fx::ONE)
-}
-
 /// The multiplier on Active and on the points Focus redirects (448; not on what Earth keeps
-/// where it is): `1 + rationalist_active_per_rank × positive Rationalist rank`, plus the
-/// talents' `active_per_rank_add` × the positive ranks summed over the axes.
+/// where it is): 1 plus the talents' `active_per_rank_add` (a Theorem) × the positive ideology
+/// ranks summed over the axes.
 pub fn active_mult(r: &Rules, g: &GameState) -> Fx {
-    let rank = super::ideology::rank(r, g, RATIONALIST).max(0);
-    let ranks = super::ideology::positive_ranks(r, g);
-    let talent = super::cortex::bonus(g, "active_per_rank_add").checked_mul(Fx::from_int(ranks)).unwrap_or(Fx::MAX);
-    rationalist_active(r, rank).saturating_add(talent)
-}
-
-/// The Rationalist part of [`active_mult`]: `1 + rationalist_active_per_rank × rank` for a
-/// positive `rank`.
-pub fn rationalist_active(r: &Rules, rank: i64) -> Fx {
-    Fx::ONE.saturating_add(
-        r.p.earth_tech.rationalist_active_per_rank.checked_mul(Fx::from_int(rank.max(0))).unwrap_or(Fx::MAX),
-    )
+    let ranks = Fx::from_int(super::ideology::positive_ranks(r, g));
+    let talent = super::cortex::bonus(g, "active_per_rank_add").checked_mul(ranks).unwrap_or(Fx::MAX);
+    Fx::ONE.saturating_add(talent)
 }
 
 /// A track's gain multiplier: the talents' `<track>_gain_mult` (1 for a track none names)
@@ -175,9 +161,16 @@ pub fn gain_mult(r: &Rules, g: &GameState, track: &str) -> Fx {
 }
 
 /// What is added to Earth's own research a day (444), in all: completed projects'
-/// (`projects::earth_research`) and the Cortex's (448, `earth_research_add`).
-pub fn research_added(g: &GameState) -> Fx {
-    super::projects::earth_research(g).iter().fold(cortex_research(g), |a, x| a.saturating_add(x.1))
+/// (`projects::earth_research`), the Cortex's (448, `earth_research_add`) and the Rationalist
+/// rank's (515, `ideology::research_added`).
+pub fn research_added(r: &Rules, g: &GameState) -> Fx {
+    research_with(g, super::ideology::research_added(r, g))
+}
+
+/// [`research_added`] with `ranked` as the Rationalist rank's part.
+fn research_with(g: &GameState, ranked: Fx) -> Fx {
+    let own = cortex_research(g).saturating_add(ranked);
+    super::projects::earth_research(g).iter().fold(own, |a, x| a.saturating_add(x.1))
 }
 
 /// The Cortex's part of [`research_added`] (449: each branch's Knowledge Exchange).
@@ -213,16 +206,21 @@ pub fn passive_tracks(r: &Rules, g: &GameState) -> Vec<&'static str> {
 /// One day of Earth's own research, as it lands (before each track's gain multiplier):
 /// `(track, passive kept, Focus received)`, the open tracks with passive growth and the
 /// checked ones. A track's passive is `passive_per_day` plus its even share of what
-/// projects and the Cortex add ([`research_added`]).
+/// projects, the Cortex and the Rationalist rank add ([`research_added`]).
 /// Each keeps `passive × (1 − share)`; the redirected rest, pooled and × `focus.mult` (448),
 /// splits evenly across the checked tracks, Fringe among them (444). Each even split
 /// rounds down and its last track takes the remainder. With nothing checked, or no Focus,
 /// passive stays where it is.
 pub fn passive_split(r: &Rules, g: &GameState, focus: Focus) -> Vec<(&'static str, Fx, Fx)> {
+    split(r, g, focus, research_added(r, g))
+}
+
+/// [`passive_split`] with `added` as what is added to the tracks' own.
+fn split(r: &Rules, g: &GameState, focus: Focus, added: Fx) -> Vec<(&'static str, Fx, Fx)> {
     let open = passive_tracks(r, g);
     let to = checked(r, g);
     let share = if to.is_empty() { Fx::ZERO } else { focus.share };
-    let passive = even_split(research_added(g), open.len());
+    let passive = even_split(added, open.len());
     let mut pool = Fx::ZERO;
     let mut split: Vec<(&'static str, Fx, Fx)> = Vec::new();
     for t in &content().earth_tech_tracks {
@@ -423,7 +421,7 @@ pub fn send(r: &Rules, g: &mut GameState) {
         return;
     }
     let stock = g.run.resources.insert(EARTH_TECH_POINTS.to_string(), Fx::ZERO).unwrap_or(Fx::ZERO);
-    // Active, times the Rationalist multiplier (as Focus's points are: `passive_split`).
+    // Active, times the Theorem's multiplier (as Focus's points are: `passive_split`).
     let stock = stock * active_mult(r, g);
     let to = targets(r, g);
     if stock > Fx::ZERO && !to.is_empty() {
@@ -442,8 +440,7 @@ pub fn day(r: &Rules, g: &mut GameState) {
         return;
     }
     if !g.run.sandbox {
-        let focus = focus_now(r, g);
-        grow_passive(r, g, focus);
+        grow_passive(r, g, focus_now(r, g), research_added(r, g));
         grow_projects(r, g);
     }
     send(r, g);
@@ -452,12 +449,14 @@ pub fn day(r: &Rules, g: &mut GameState) {
 /// A day of a retirement's gap (232, P1; `timeline::on_retire`, before the calendar
 /// moves): Earth keeps researching, its tracks grow as on a run's day, Focus included (444:
 /// the player's ticks, and `focus`, its share and multiplier held at the retirement), and
-/// upgrades are reached; nothing is sent (the run's stock went before the gap).
-pub fn gap_day(r: &Rules, g: &mut GameState, focus: Focus) {
+/// upgrades are reached; nothing is sent (the run's stock went before the gap). `ranked` is
+/// the Rationalist rank's part that day (515: the fading score's rank).
+pub fn gap_day(r: &Rules, g: &mut GameState, focus: Focus, ranked: Fx) {
     if !active(g) {
         return;
     }
-    grow_passive(r, g, focus);
+    let added = research_with(g, ranked);
+    grow_passive(r, g, focus, added);
     grow_projects(r, g);
     advance(r, g);
 }
@@ -485,10 +484,10 @@ fn grow_projects(r: &Rules, g: &mut GameState) {
     }
 }
 
-/// Each open track gains its part of Earth's own research, focused as `focus` says
+/// Each open track gains its part of Earth's own research, `added` in, focused as `focus` says
 /// ([`passive_split`]; none of it counted as made).
-fn grow_passive(r: &Rules, g: &mut GameState, focus: Focus) {
-    for (t, kept, focused) in passive_split(r, g, focus) {
+fn grow_passive(r: &Rules, g: &mut GameState, focus: Focus, added: Fx) {
+    for (t, kept, focused) in split(r, g, focus, added) {
         grow(r, g, t, kept.saturating_add(focused), false);
     }
 }

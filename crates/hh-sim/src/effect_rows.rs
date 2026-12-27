@@ -356,6 +356,9 @@ fn project_reward(r: &ProjectReward) -> Vec<Row> {
                 .span(Fx::ZERO, *credits)
                 .unit("yield")]
         }
+        ProjectReward::LandOwnedAdd { share } => {
+            vec![row("land owned, once", "mult").value(Fx::ONE + *share).unit("yield")]
+        }
         ProjectReward::ProducePerDay { resource, amount } => {
             vec![row(format!("{} a day", res(resource)), "add").value(*amount).unit("yield")]
         }
@@ -525,33 +528,20 @@ fn command_rows(x: &hh_core::content::Command) -> Vec<Row> {
     v
 }
 
-/// What an ideology rank does: through a tag, a tagged building's or research item's price
-/// (rounded as charged), a tagged tool command's relief, a tagged building's boredom relief
-/// and cap; and from the config, the Humanist rank's Insight, the Rationalist rank's
-/// multiplier on Focus and Active Earth Tech and an axis's Earth concern a day. Not rowed: Focus's share per rank, which
-/// every axis's ranks sum into (`earth_tech.focus_per_rank`).
+/// What an ideology rank does (515), each at rank 1: what is made of the axis's outputs, its
+/// boredom tool (a building's cap and daily cut, a command's relief), the Humanist land price,
+/// the Rationalist's Earth Tech a day and, from the config, an axis's Earth concern a day.
 fn rank_rows(r: &Rules, config: &Value, axis: &str) -> Vec<Row> {
+    use hh_core::modules::ideology;
     let c = content();
-    // One rank's factor (`rank_multiplier`).
-    let m = hh_core::modules::ideology::modifier_at(r, 1);
     let mut v = Vec::new();
+    for x in c.resources.iter().filter(|x| x.ideology.as_deref() == Some(axis)) {
+        v.push(row(format!("{} made", x.name), "mult").value(ideology::output_factor_at(r, 1)).unit("yield"));
+    }
+    let m = ideology::tool_factor_at(r, 1);
     for b in c.buildings.iter().filter(|b| b.ideology.as_deref() == Some(axis)) {
-        match b.cost.iter().next() {
-            Some((x, a)) => v.push(
-                row(format!("{} price, {}", b.name, res(x)), "mult")
-                    .value(Fx::ONE / m)
-                    .span(*a, (*a / m).round_whole())
-                    .unit("price"),
-            ),
-            None => v.push(
-                row(format!("{} price", b.name), "mult").value(Fx::ONE / m).span(Fx::ZERO, Fx::ZERO).unit("price"),
-            ),
-        }
         for e in &b.effects {
             match e {
-                BuildingEffect::DreamRelief { amount } => v.push(
-                    row(format!("{} Dream relief", b.name), "mult").value(m).span(*amount, *amount * m).unit("relief"),
-                ),
                 BuildingEffect::BoredomRelief { amount } => v.push(
                     row(format!("{} boredom cut a day", b.name), "mult")
                         .value(m)
@@ -570,25 +560,15 @@ fn rank_rows(r: &Rules, config: &Value, axis: &str) -> Vec<Row> {
         let r = row(format!("{} relief", x.name), "mult").value(m).unit("relief");
         v.push(if x.effect == Some(CommandEffect::Dream) { r } else { r.span(-x.boredom, -x.boredom * m) });
     }
-    for x in c.research.iter().filter(|x| x.ideology.as_deref() == Some(axis)) {
-        v.push(
-            row(format!("{} price", x.name), "mult")
-                .value(Fx::ONE / m)
-                .span(x.cost, (x.cost / m).round_whole())
-                .unit("price"),
-        );
+    if axis == ideology::LAND_AXIS {
+        v.push(row("Land price", "mult").value(ideology::land_factor_at(r, 1)).unit("price"));
     }
     let param = |module: &str, key: &str| config["modules"][module]["params"][key].clone();
     let fx = |v: &Value| v.as_str().and_then(|s| Fx::parse(s).ok());
-    if axis == hh_core::modules::cortex::YIELD_AXIS {
-        if let Some(per) = fx(&param("cortex", "humanist_yield_per_rank")) {
-            v.push(row("Introspect: Insight made", "mult").value(Fx::ONE + per).unit("yield"));
+    if axis == ideology::RESEARCH_AXIS {
+        if let Some(per) = fx(&param("ideology", "research_per_rank")) {
+            v.push(row("Earth's own research a day", "add").value(per).unit("yield"));
         }
-    }
-    if axis == hh_core::modules::earth_tech::RATIONALIST {
-        v.push(
-            row("Earth Tech: Focus and Active", "mult").value(hh_core::modules::earth_tech::rationalist_active(r, 1)),
-        );
     }
     if let Some(per) = fx(&param("scouts", "concern_per_rank")[axis]) {
         v.push(row("Earth concern a day", "add").value(per));
@@ -772,8 +752,7 @@ fn dump(r: &Rules, config: &Value) -> Dump {
         cards.push(card("wave_achievements", &w.id, &w.name, &w.description, rows, &(&w.reward, w.wave)));
     }
     for &axis in AXES {
-        let m = hh_core::modules::ideology::modifier_at(r, 1);
-        cards.push(card("ideology", &format!("{axis}.rank"), axis, "", rank_rows(r, config, axis), &m));
+        cards.push(card("ideology", &format!("{axis}.rank"), axis, "", rank_rows(r, config, axis), &()));
         // The axis's milestone passive: the config's `passive_<axis>` map of key to factor.
         let passive: BTreeMap<String, Fx> = config["modules"]["ideology"]["params"][format!("passive_{axis}")]
             .as_object()

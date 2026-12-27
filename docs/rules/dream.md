@@ -14,9 +14,9 @@ is the Abstract Theorems, which slow boredom's growth and tame the yearly escala
 
 ## Rules
 
-- Each Dream execution lowers boredom by `(relief + gardens) × m × dream_relief_mult`, not
+- Each Dream execution lowers boredom by `(relief + gardens) × t × dream_relief_mult`, not
   below zero, `gardens` the working Meditation Gardens' `dream_relief` (271, buildings.md;
-  each half of `relief` since 371, their price rising per copy), `m` the Humanist modifier (ideology.md). A negative Humanist rank makes
+  each half of `relief` since 371, their price rising per copy), `t` the Humanist boredom-tool factor ([ideology.md](ideology.md), *What a rank does*). A negative Humanist rank makes
   the relief smaller than `relief`. Dreaming moves no Humanist score (only Fund does, 242).
 - Relief is flat: it doesn't fade with use, phase or run length. Since 371 one processor
   dreaming without gardens holds only the earlier phases' growth; the last phase's takes
@@ -43,7 +43,7 @@ None of its own: Dream is queued in a program (`set_program`, programs-actions.m
 <!-- params:dream -->
 | Param | Baseline | Range | Meaning |
 |---|---|---|---|
-| `relief` | 1 | 0 to 1000000 | Boredom removed per Dream, before the Humanist modifier. |
+| `relief` | 1 | 0 to 1000000 | Boredom removed per Dream, before the Humanist rank's factor. |
 <!-- /params -->
 
 ## Content
@@ -56,5 +56,5 @@ None of its own: Dream is queued in a program (`set_program`, programs-actions.m
 
 - Conflict: Dream. Handoffs: flat, -2 boredom x 1.05^humanist rank. Data: effect
   `dream_echo`, and phase events say Dream effectiveness falls to 20/15/10%. Ruling: flat
-  Dream (module `dream`, variant `flat`); the phase events are gone (309). The rank factor is now the Humanist modifier, 1.1^rank
-  (Matt, 129).
+  Dream (module `dream`, variant `flat`); the phase events are gone (309). The rank factor is linear (Matt, 515:
+  [ideology.md](ideology.md)).

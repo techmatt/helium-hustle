@@ -338,8 +338,8 @@ fn output_factor_in<'a>(m: &mut Memo<'a>, b: &'a Building) -> Fx {
 }
 
 /// The multiplier on every building's output of `resource`: its content row's
-/// `output_modifiers` (266: the talents' gathering, Energy and Epiphany keys), and ATLAS's
-/// Lunar fracking on regolith (477).
+/// `output_modifiers` (266: the talents' gathering, Energy and Epiphany keys), ATLAS's
+/// Lunar fracking on regolith (477), and its ideology axis's rank (515).
 pub fn resource_factor(r: &Rules, g: &GameState, resource: &str) -> Fx {
     resource_factor_in(&mut Memo::new(r, g), resource)
 }
@@ -348,7 +348,8 @@ pub fn resource_factor(r: &Rules, g: &GameState, resource: &str) -> Fx {
 fn resource_factor_in(m: &mut Memo, resource: &str) -> Fx {
     let Some(res) = content().resource(resource) else { return Fx::ONE };
     let atlas = super::atlas::output_factor(m.g, resource);
-    res.output_modifiers.iter().fold(atlas, |f, k| f * m.get(k))
+    let made = res.output_modifiers.iter().fold(atlas, |f, k| f * m.get(k));
+    made * super::ideology::output_factor(m.r, m.g, resource)
 }
 
 /// `amount` of `resource` made by something other than a building (a completed project's
@@ -365,7 +366,8 @@ pub fn as_produced(r: &Rules, g: &GameState, resource: &str, amount: Fx) -> Fx {
 }
 
 /// The modifier keys [`as_produced`] takes on `resource`, in its order: the maker's
-/// `output_modifiers`, then the resource's own (for a view's math).
+/// `output_modifiers`, then the resource's own (for a view's math; its axis's rank comes last,
+/// `ideology::output_factor`).
 pub fn output_keys(resource: &str) -> Vec<&'static str> {
     let c = content();
     let maker = c.buildings.iter().find(|b| b.produces.contains_key(resource));

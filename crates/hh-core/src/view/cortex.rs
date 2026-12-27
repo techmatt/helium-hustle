@@ -58,7 +58,7 @@ pub struct CortexView {
     pub axioms_free: u32,
     /// Of `axioms`, those Earth Tech's held Axiom nodes give (268).
     pub axioms_earth_tech: u32,
-    /// Insight yield now (every source of `insight_yield_mult`, Humanist ranks included).
+    /// Insight yield now: every source of `insight_yield_mult`, and the Humanist rank (515).
     pub yield_mult: Fx,
     /// The Insight record's raw Insight (a new timeline starts with a share of it times its
     /// wave bonus: `RecordsView.insight_carry`, 324).
@@ -426,7 +426,8 @@ pub fn build(r: &Rules, g: &GameState, skip: bool) -> Option<CortexView> {
         axioms,
         axioms_free: axioms.saturating_sub(cortex::axioms_spent(setup)),
         axioms_earth_tech: crate::modules::earth_tech::axioms_total(g),
-        yield_mult: crate::modifiers::modifier(r, g, cortex::YIELD_KEY),
+        yield_mult: crate::modifiers::modifier(r, g, cortex::YIELD_KEY)
+            * crate::modules::ideology::output_factor(r, g, cortex::INSIGHT),
         record: cortex::record(r, g).value,
         sectors: c
             .sectors

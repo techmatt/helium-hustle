@@ -19,8 +19,8 @@ the line runs it once that day, an energy cost and a small Insight yield each (i
 row). Its rate is how many processor-days go to it, so it competes with every other line. A completed AI Consciousness Act (283,
 Humanist's rank-5 project) adds circuits to its cost and a small boredom relief, and its
 `insight_yield_mult` ×1.25 raises the yield. What it makes is × `insight_yield_mult`
-(on the yield only, never its cost: `programs::flows`), whose sources are the talents' and
-**Humanist**: × (1 + `humanist_yield_per_rank` × the positive Humanist rank).
+(on the yield only, never its cost: `programs::flows`), whose sources are the talents' and that project's, and
+× the Humanist rank's output factor (515; [ideology.md](ideology.md)), a talent's Insight on another command too.
 
 **Insight** is a resource (uncapped, `insight`). Nothing spends it; once ATLAS is met
 his price is paid from new Insight first ([atlas.md](atlas.md), *Appeasement*). **Talent points** are a
@@ -69,7 +69,7 @@ naming it reads (`cortex::bonus`). A term with `decay_per_year` (Epiphany) adds 
 × `decay_per_year`^(run days ÷ `days_per_year`) in every run once the career has retired,
 nothing before its first retirement. **Income a day** (`cortex::day`) is produced on played days,
 none in a retirement's gap; its Insight (per positive ideology rank) is flat, multiplied by no
-`insight_yield_mult` source. A **growth cut** scales only a curve's step above ×1: a step `s`
+`insight_yield_mult` source and no rank's output factor. A **growth cut** scales only a curve's step above ×1: a step `s`
 becomes 1 + (`s` − 1) × the key (`economy::cut_step`). A row may add a
 `grant` a rank (a **start-of-run talent**: Head start): paid at each run's start and when
 bought, at most once a run per rank (`Run.cortex_paid`), so one bought on a timeline's first
@@ -166,7 +166,6 @@ Insight record, [timeline-records.md](timeline-records.md)).
 | `point_base` | 875 | 0.000001 to 1000000000 | Insight the first talent point costs (a in a × r^n). |
 | `point_growth` | 1.15 | 1 to 10 | Each talent point costs this times the one before (r in a × r^n). |
 | `unlock_points` | 1 | 0 to 100 | Talent points Artificial Cognition's first completion gives, kept for good (every later timeline has them from its start). |
-| `humanist_yield_per_rank` | 0.025 | 0 to 10 | Insight yield added per positive Humanist rank (0.025 is +2.5%). |
 | `timeline_carry` | 0.2 | 0 to 1 | Fraction of the Insight record (times its timeline's wave bonus) a new timeline starts with. |
 <!-- /params -->
 
@@ -174,7 +173,7 @@ Insight record, [timeline-records.md](timeline-records.md)).
 
 `content/cortex.json` (sectors, nodes, Theorems), `content/cortex_effects.json`; the
 `insight` resource, the Introspect command, the Artificial Cognition project and quest 2.2. Fixed in code
-(`cortex.rs`): `insight`, the `introspect` flag, `insight_yield_mult`, the Humanist axis and the
+(`cortex.rs`): `insight`, the `introspect` flag, `insight_yield_mult` and the
 talent keys; in
 `earth_tech::gain_mult`, the four track keys.
 The web view draws each node from `web/src/ui/cortexLayout.ts` by id (a check in

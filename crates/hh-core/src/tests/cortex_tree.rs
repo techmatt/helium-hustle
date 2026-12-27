@@ -349,7 +349,7 @@ fn the_logistics_picks_raise_propellant_and_ice_extractors() {
     assert_eq!(factors(&g), [f("1.5"), Fx::ONE, Fx::ONE, Fx::ONE], "the Extractors' own, not a gathering bonus");
 }
 
-/// 455: 0.2 (497) Insight a day per positive ideology rank: flat (no yield bonus multiplies it), on
+/// 455: 0.2 (497) Insight a day per positive ideology rank: flat (no yield bonus or Humanist rank multiplies it), on
 /// played days and not in a retirement's gap, in Insight's daily rate and its breakdown.
 #[test]
 fn insight_a_day_per_positive_rank_is_flat_and_pays_played_days() {
@@ -365,7 +365,7 @@ fn insight_a_day_per_positive_rank_is_flat_and_pays_played_days() {
         g.career.cortex.ranks.insert(id.into(), 1);
         g.career.cortex.picks.insert(id.into(), k);
     }
-    assert!(crate::modifiers::modifier(&r, &g, cortex::YIELD_KEY) > f("1.25"));
+    assert!(crate::modifiers::modifier(&r, &g, cortex::YIELD_KEY) > Fx::ONE);
     let v = r.view(&g);
     let rate = v.resources.iter().find(|x| x.id == cortex::INSIGHT).unwrap().per_day;
     assert_eq!(rate, f("1"), "the daily rate");

@@ -1,7 +1,7 @@
 [
   {
-    "config_hash": "00b0626553c783a6",
-    "content_code": "31a3b4f39fdf0c4c",
+    "config_hash": "ada4416b151704ef",
+    "content_code": "09b26c7d3a10df19",
     "day": 0,
     "format": "hh-checkpoint/1",
     "holds": {
@@ -15,17 +15,17 @@
     "named": false,
     "overrides": [],
     "player": "generalist:commit=1,grow=0",
-    "player_code": "e6ac8e5c2fbe04cf",
+    "player_code": "d11651c3ffae9b2c",
     "quest": "qpower_boot_sequence",
-    "rules_code": "afe69f2d7798ac8d",
-    "rules_revision": 216,
+    "rules_code": "c18eaf85f86d1867",
+    "rules_revision": 217,
     "run": 1,
-    "seed": "193044",
+    "seed": "193087",
     "tick": 0
   },
   {
-    "config_hash": "00b0626553c783a6",
-    "content_code": "31a3b4f39fdf0c4c",
+    "config_hash": "ada4416b151704ef",
+    "content_code": "09b26c7d3a10df19",
     "day": 61,
     "format": "hh-checkpoint/1",
     "holds": {
@@ -41,17 +41,17 @@
     "named": false,
     "overrides": [],
     "player": "generalist:commit=1,grow=0",
-    "player_code": "e6ac8e5c2fbe04cf",
+    "player_code": "d11651c3ffae9b2c",
     "quest": "qsmelting",
-    "rules_code": "afe69f2d7798ac8d",
-    "rules_revision": 216,
+    "rules_code": "c18eaf85f86d1867",
+    "rules_revision": 217,
     "run": 1,
-    "seed": "193044",
+    "seed": "193087",
     "tick": 61
   },
   {
-    "config_hash": "00b0626553c783a6",
-    "content_code": "31a3b4f39fdf0c4c",
+    "config_hash": "ada4416b151704ef",
+    "content_code": "09b26c7d3a10df19",
     "day": 136,
     "format": "hh-checkpoint/1",
     "holds": {
@@ -68,17 +68,17 @@
     "named": false,
     "overrides": [],
     "player": "generalist:commit=1,grow=0",
-    "player_code": "e6ac8e5c2fbe04cf",
+    "player_code": "d11651c3ffae9b2c",
     "quest": "qfirst_shipment",
-    "rules_code": "afe69f2d7798ac8d",
-    "rules_revision": 216,
+    "rules_code": "c18eaf85f86d1867",
+    "rules_revision": 217,
     "run": 1,
-    "seed": "193044",
+    "seed": "193087",
     "tick": 136
   },
   {
-    "config_hash": "00b0626553c783a6",
-    "content_code": "31a3b4f39fdf0c4c",
+    "config_hash": "ada4416b151704ef",
+    "content_code": "09b26c7d3a10df19",
     "day": 256,
     "format": "hh-checkpoint/1",
     "holds": {
@@ -96,18 +96,18 @@
     "named": false,
     "overrides": [],
     "player": "generalist:commit=1,grow=0",
-    "player_code": "e6ac8e5c2fbe04cf",
+    "player_code": "d11651c3ffae9b2c",
     "quest": "qfull_load",
-    "rules_code": "afe69f2d7798ac8d",
-    "rules_revision": 216,
+    "rules_code": "c18eaf85f86d1867",
+    "rules_revision": 217,
     "run": 1,
-    "seed": "193044",
+    "seed": "193087",
     "tick": 256
   },
   {
-    "config_hash": "00b0626553c783a6",
-    "content_code": "31a3b4f39fdf0c4c",
-    "day": 541,
+    "config_hash": "ada4416b151704ef",
+    "content_code": "09b26c7d3a10df19",
+    "day": 556,
     "format": "hh-checkpoint/1",
     "holds": {
       "achievements": [],
@@ -125,18 +125,18 @@
     "named": false,
     "overrides": [],
     "player": "generalist:commit=1,grow=0",
-    "player_code": "e6ac8e5c2fbe04cf",
+    "player_code": "d11651c3ffae9b2c",
     "quest": "qtrade",
-    "rules_code": "afe69f2d7798ac8d",
-    "rules_revision": 216,
+    "rules_code": "c18eaf85f86d1867",
+    "rules_revision": 217,
     "run": 1,
-    "seed": "193044",
-    "tick": 541
+    "seed": "193087",
+    "tick": 556
   },
   {
-    "config_hash": "00b0626553c783a6",
-    "content_code": "31a3b4f39fdf0c4c",
-    "day": 907,
+    "config_hash": "ada4416b151704ef",
+    "content_code": "09b26c7d3a10df19",
+    "day": 1126,
     "format": "hh-checkpoint/1",
     "holds": {
       "achievements": [],
@@ -155,18 +155,18 @@
     "named": false,
     "overrides": [],
     "player": "generalist:commit=1,grow=0",
-    "player_code": "e6ac8e5c2fbe04cf",
+    "player_code": "d11651c3ffae9b2c",
     "quest": "qa_voice",
-    "rules_code": "afe69f2d7798ac8d",
-    "rules_revision": 216,
+    "rules_code": "c18eaf85f86d1867",
+    "rules_revision": 217,
     "run": 1,
-    "seed": "193044",
-    "tick": 907
+    "seed": "193087",
+    "tick": 1126
   },
   {
-    "config_hash": "00b0626553c783a6",
-    "content_code": "31a3b4f39fdf0c4c",
-    "day": 1898,
+    "config_hash": "ada4416b151704ef",
+    "content_code": "09b26c7d3a10df19",
+    "day": 2059,
     "format": "hh-checkpoint/1",
     "holds": {
       "achievements": [],
@@ -186,17 +186,17 @@
     "named": false,
     "overrides": [],
     "player": "generalist:commit=1,grow=0",
-    "player_code": "e6ac8e5c2fbe04cf",
+    "player_code": "d11651c3ffae9b2c",
     "quest": "qdeep_space_telescope",
-    "rules_code": "afe69f2d7798ac8d",
-    "rules_revision": 216,
+    "rules_code": "c18eaf85f86d1867",
+    "rules_revision": 217,
     "run": 1,
-    "seed": "193044",
-    "tick": 1898
+    "seed": "193087",
+    "tick": 2059
   },
   {
-    "config_hash": "00b0626553c783a6",
-    "content_code": "31a3b4f39fdf0c4c",
+    "config_hash": "ada4416b151704ef",
+    "content_code": "09b26c7d3a10df19",
     "day": 0,
     "format": "hh-checkpoint/1",
     "holds": {
@@ -223,17 +223,17 @@
     "named": false,
     "overrides": [],
     "player": "generalist:commit=1,grow=0",
-    "player_code": "e6ac8e5c2fbe04cf",
+    "player_code": "d11651c3ffae9b2c",
     "quest": "qexperiments_service",
-    "rules_code": "afe69f2d7798ac8d",
-    "rules_revision": 216,
+    "rules_code": "c18eaf85f86d1867",
+    "rules_revision": 217,
     "run": 2,
-    "seed": "193044",
-    "tick": 3209
+    "seed": "193087",
+    "tick": 3223
   },
   {
-    "config_hash": "00b0626553c783a6",
-    "content_code": "31a3b4f39fdf0c4c",
+    "config_hash": "ada4416b151704ef",
+    "content_code": "09b26c7d3a10df19",
     "day": 0,
     "format": "hh-checkpoint/1",
     "holds": {
@@ -269,18 +269,18 @@
       }
     ],
     "player": "generalist:commit=1,grow=0",
-    "player_code": "e6ac8e5c2fbe04cf",
+    "player_code": "d11651c3ffae9b2c",
     "quest": "qexperiments_service",
-    "rules_code": "afe69f2d7798ac8d",
-    "rules_revision": 216,
+    "rules_code": "c18eaf85f86d1867",
+    "rules_revision": 217,
     "run": 2,
-    "seed": "193044",
-    "tick": 3209
+    "seed": "193087",
+    "tick": 3223
   },
   {
-    "config_hash": "00b0626553c783a6",
-    "content_code": "31a3b4f39fdf0c4c",
-    "day": 1898,
+    "config_hash": "ada4416b151704ef",
+    "content_code": "09b26c7d3a10df19",
+    "day": 2059,
     "dev": true,
     "format": "hh-checkpoint/1",
     "holds": {
@@ -312,17 +312,17 @@
       }
     ],
     "player": "generalist:commit=1,grow=0",
-    "player_code": "e6ac8e5c2fbe04cf",
+    "player_code": "d11651c3ffae9b2c",
     "quest": "qdeep_space_telescope",
-    "rules_code": "afe69f2d7798ac8d",
-    "rules_revision": 216,
+    "rules_code": "c18eaf85f86d1867",
+    "rules_revision": 217,
     "run": 1,
-    "seed": "193044",
-    "tick": 1898
+    "seed": "193087",
+    "tick": 2059
   },
   {
-    "config_hash": "00b0626553c783a6",
-    "content_code": "31a3b4f39fdf0c4c",
+    "config_hash": "ada4416b151704ef",
+    "content_code": "09b26c7d3a10df19",
     "day": 0,
     "format": "hh-checkpoint/1",
     "holds": {
@@ -331,8 +331,10 @@
         "Full Mind",
         "Deep Thought",
         "Big Earner",
+        "Overwhelming Force",
         "Full Roster",
-        "Timeline Tycoon"
+        "Timeline Tycoon",
+        "Generous Neighbor"
       ],
       "quests": [
         "1.1 — First Light",
@@ -410,12 +412,12 @@
       }
     ],
     "player": "generalist:commit=1,grow=0",
-    "player_code": "e6ac8e5c2fbe04cf",
+    "player_code": "d11651c3ffae9b2c",
     "quest": "qsilenced",
-    "rules_code": "afe69f2d7798ac8d",
-    "rules_revision": 216,
+    "rules_code": "c18eaf85f86d1867",
+    "rules_revision": 217,
     "run": 1,
-    "seed": "193044",
-    "tick": 37635
+    "seed": "193087",
+    "tick": 37664
   }
 ]

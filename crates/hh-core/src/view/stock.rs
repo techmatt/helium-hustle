@@ -99,12 +99,7 @@ pub(super) fn resources_played(r: &Rules, g: &GameState) -> Vec<ResourceView> {
 /// The factors research `building_scale`s give `b`'s base rates (386: Rich Fuel Mix).
 fn scale_factors(ch: &economy::BaseChanges, b: &Building) -> Vec<Factor> {
     ch.scales_of(b)
-        .map(|s| Factor {
-            label: crate::modifiers::Source::Research(s.research).label(),
-            value: s.value,
-            divide: false,
-            add: false,
-        })
+        .map(|s| Factor { label: crate::modifiers::Source::Research(s.research).label(), value: s.value, add: false })
         .collect()
 }
 
@@ -112,7 +107,7 @@ fn scale_factors(ch: &economy::BaseChanges, b: &Building) -> Vec<Factor> {
 pub(super) fn key_factors(r: &Rules, g: &GameState, keys: &[&str]) -> Vec<Factor> {
     keys.iter()
         .flat_map(|k| crate::modifiers::modifier_sources(r, g, k))
-        .map(|(s, value)| Factor { label: s.label(), value, divide: false, add: false })
+        .map(|(s, value)| Factor { label: s.label(), value, add: false })
         .collect()
 }
 
@@ -121,26 +116,38 @@ pub(super) fn credit_factors(r: &Rules, g: &GameState) -> Vec<Factor> {
     let record = timeline::credit_mult(r, g);
     let mut out = Vec::new();
     if record != Fx::ONE {
-        out.push(Factor { label: "Credits record".into(), value: record, divide: false, add: false });
+        out.push(Factor { label: "Credits record".into(), value: record, add: false });
     }
     out.extend(key_factors(r, g, &["credit_income_mult"]));
     out
 }
 
-/// A tagged building's axis modifier as a factor, none untagged.
-fn axis_factor(r: &Rules, g: &GameState, b: &Building, divide: bool) -> Option<Factor> {
-    rank_factor(r, g, b.ideology.as_deref()?, divide)
-}
-
-/// Axis `axis`'s modifier as a factor ("Nationalist rank 2"), none at ×1.
-pub(super) fn rank_factor(r: &Rules, g: &GameState, axis: &str, divide: bool) -> Option<Factor> {
-    let m = ideology::modifier(r, g, axis);
-    (m != Fx::ONE).then(|| Factor {
-        label: format!("{} rank {}", capitalize(axis), ideology::rank(r, g, axis)),
-        value: m,
-        divide,
+/// Axis `axis`'s rank as a factor, `value` what it does here ("Nationalist rank 2"), none at ×1.
+fn rank_factor(r: &Rules, g: &GameState, axis: &str, value: Fx) -> Option<Factor> {
+    (value != Fx::ONE).then(|| Factor {
+        label: format!("{} rank {}", capitalize(axis), signed_rank(ideology::rank(r, g, axis))),
+        value,
         add: false,
     })
+}
+
+/// A rank in a label, a negative one with a minus sign ("−3").
+pub(super) fn signed_rank(rank: i64) -> String {
+    if rank < 0 {
+        format!("−{}", rank.unsigned_abs())
+    } else {
+        rank.to_string()
+    }
+}
+
+/// The rank of the axis whose boredom tool this is, as a factor (`ideology::tool_factor`).
+pub(super) fn tool_factor(r: &Rules, g: &GameState, axis: &str) -> Option<Factor> {
+    rank_factor(r, g, axis, ideology::tool_factor(r, g, axis))
+}
+
+/// The rank on what is made of `resource`, as a factor (515, `ideology::output_factor`).
+pub(super) fn output_factor(r: &Rules, g: &GameState, resource: &str) -> Option<Factor> {
+    rank_factor(r, g, ideology::output_axis(resource)?, ideology::output_factor(r, g, resource))
 }
 
 /// A card's effect lines, each one copy's value this run as the sim computes it
@@ -154,7 +161,7 @@ fn lines(r: &Rules, g: &GameState, b: &'static Building) -> Vec<EffectLine> {
     let keys: Vec<&str> = b.output_modifiers.iter().map(String::as_str).collect();
     let output = keys.iter().fold(Fx::ONE, |f, k| f * modifier(r, g, k));
     let adds = economy::base_changes(g);
-    let flat = |c: &economy::RateChange, value: Fx| Factor { label: c.source.label(), value, divide: false, add: true };
+    let flat = |c: &economy::RateChange, value: Fx| Factor { label: c.source.label(), value, add: true };
     for (res, base) in adds.made(b) {
         // The flat additions first (`economy::base_output`), then the multipliers.
         let mut factors: Vec<Factor> = adds.adds_to(b, res).map(|a| flat(a, a.value)).collect();
@@ -167,8 +174,10 @@ fn lines(r: &Rules, g: &GameState, b: &'static Building) -> Vec<EffectLine> {
         // 477: ATLAS's Lunar fracking, on regolith.
         let fracked = crate::modules::atlas::output_factor(g, res);
         if fracked != Fx::ONE {
-            factors.push(Factor { label: "ATLAS: Lunar fracking".into(), value: fracked, divide: false, add: false });
+            factors.push(Factor { label: "ATLAS: Lunar fracking".into(), value: fracked, add: false });
         }
+        // 515: its ideology axis's rank.
+        factors.extend(output_factor(r, g, res));
         let mut value = economy::base_output(&adds, b, res, base) * output * economy::resource_factor(r, g, res);
         // 489: the credits as paid (`income::produce`).
         if res == economy::CREDITS {
@@ -191,10 +200,10 @@ fn lines(r: &Rules, g: &GameState, b: &'static Building) -> Vec<EffectLine> {
     }
     for e in &b.effects {
         if let BuildingEffect::Store { resource, amount } = e {
-            // Boredom's cap scales with the tagged axis; every other cap but energy's
+            // The Dome's boredom cap scales with its axis's rank; every other cap but energy's
             // with `storage_cap_mult` (applied to the whole cap, so to each share).
             let (factors, m) = match resource.as_str() {
-                economy::BOREDOM => match axis_factor(r, g, b, false) {
+                economy::BOREDOM => match b.ideology.as_deref().and_then(|a| tool_factor(r, g, a)) {
                     Some(f) => {
                         let m = f.value;
                         (vec![f], m)
@@ -217,9 +226,9 @@ fn lines(r: &Rules, g: &GameState, b: &'static Building) -> Vec<EffectLine> {
 
 /// Each price's math (`economy::price`): its content base, × its step (`economy::cost_step`:
 /// `cost_scaling` less research's flat cuts, cut by talents, floored) per copy counted (owned less bonus copies; starting copies
-/// count), ÷ its axis's modifier, × its cost modifiers, then rounded to whole units.
+/// count), × its cost modifiers, then rounded to whole units.
 fn cost_math(r: &Rules, g: &GameState, b: &Building, cost: &BTreeMap<String, Fx>) -> BTreeMap<String, LineMath> {
-    let (counted, _) = economy::price_parts(r, g, b);
+    let counted = economy::copies_counted(g, b);
     let step = economy::cost_step(r, g, b);
     let mut factors = Vec::new();
     if counted > 0 {
@@ -231,9 +240,8 @@ fn cost_math(r: &Rules, g: &GameState, b: &Building, cost: &BTreeMap<String, Fx>
         } else {
             format!("×{} per copy, {counted} counted", trimmed(step))
         };
-        factors.push(Factor { label, value: step.pow_int(counted).unwrap_or(Fx::MAX), divide: false, add: false });
+        factors.push(Factor { label, value: step.pow_int(counted).unwrap_or(Fx::MAX), add: false });
     }
-    factors.extend(axis_factor(r, g, b, true));
     let keys: Vec<&str> = b.cost_modifiers.iter().map(String::as_str).collect();
     factors.extend(key_factors(r, g, &keys));
     let adds = crate::modules::research::cost_adds(g, &b.id);
@@ -244,7 +252,6 @@ fn cost_math(r: &Rules, g: &GameState, b: &Building, cost: &BTreeMap<String, Fx>
             .map(|&(item, _, value)| Factor {
                 label: content().research_item(item).map_or(item, |x| x.name.as_str()).to_string(),
                 value,
-                divide: false,
                 add: true,
             })
             .collect()
@@ -297,7 +304,8 @@ fn lock_reason(g: &GameState, b: &Building) -> Option<String> {
 }
 
 /// The land price's math (`economy::land_price`), as a building's ([`cost_math`]): its base, ×
-/// its step per purchase this run, × `land_cost_mult`, × ATLAS's Land rush.
+/// its step per purchase this run, × `land_cost_mult`, × the Humanist rank's cut (515), × ATLAS's
+/// Land rush.
 pub(super) fn land_math(r: &Rules, g: &GameState) -> LineMath {
     let bought = g.run.land_bought;
     let mut factors = Vec::new();
@@ -306,14 +314,14 @@ pub(super) fn land_math(r: &Rules, g: &GameState) -> LineMath {
         factors.push(Factor {
             label: format!("×{} per purchase, {bought} bought this run", trimmed(step)),
             value: step.pow_int(bought as i64).unwrap_or(Fx::MAX),
-            divide: false,
             add: false,
         });
     }
     factors.extend(key_factors(r, g, &["land_cost_mult"]));
+    factors.extend(rank_factor(r, g, ideology::LAND_AXIS, ideology::land_factor(r, g)));
     let rush = atlas::land_price_factor(g);
     if rush != Fx::ONE {
-        factors.push(Factor { label: "ATLAS: Land rush".into(), value: rush, divide: false, add: false });
+        factors.push(Factor { label: "ATLAS: Land rush".into(), value: rush, add: false });
     }
     LineMath { base: r.p.economy.land_base_cost, factors, value: economy::land_price(r, g) }
 }
@@ -339,9 +347,9 @@ pub(super) fn buildings(r: &Rules, g: &GameState, skip: bool) -> Vec<BuildingVie
                     .iter()
                     .filter_map(|e| match e {
                         BuildingEffect::Store { resource, amount } if !grant => {
-                            // Boredom stores scale with the tagged axis (the Dome's cap).
+                            // The Dome's boredom cap scales with its axis's rank.
                             let m = match (&b.ideology, resource.as_str()) {
-                                (Some(a), economy::BOREDOM) => ideology::modifier(r, g, a),
+                                (Some(a), economy::BOREDOM) => ideology::tool_factor(r, g, a),
                                 _ => Fx::ONE,
                             };
                             Some((resource.as_str(), *amount * m))

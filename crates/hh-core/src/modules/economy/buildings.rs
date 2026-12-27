@@ -30,24 +30,17 @@ pub fn visible(g: &GameState, b: &Building) -> bool {
             && g.career.owned_buildings.contains(&b.id))
 }
 
-/// The next one's price: `cost × cost_step ^ (owned − bonus) ÷ m` ([`cost_step`]; `m`, its
-/// tagged axis's modifier, ideology.md), then rounded to whole units, the power
-/// exact (`Fx::pow_int`). Land
-/// is not a price here, so the modifier never touches it. A price past `Fx`'s
-/// range is `Fx::MAX`: shown, never affordable.
+/// The next one's price: `cost × cost_step ^ (owned − bonus)` ([`cost_step`]), then rounded to
+/// whole units, the power exact (`Fx::pow_int`). A price past `Fx`'s range is `Fx::MAX`: shown,
+/// never affordable.
 pub fn price(r: &Rules, g: &GameState, b: &Building) -> BTreeMap<String, Fx> {
-    let (bought, m) = price_parts(r, g, b);
-    let mut factor = cost_step(r, g, b).pow_int(bought);
-    if let Some(m) = m {
-        let inv = Fx::ONE / m;
-        factor = factor.and_then(|f| f.checked_mul(inv));
-    }
+    let mut factor = cost_step(r, g, b).pow_int(copies_counted(g, b));
     // Its cost modifiers (Lean grid's on Data Centers), before the rounding.
     for k in &b.cost_modifiers {
         factor = factor.and_then(|f| f.checked_mul(modifier(r, g, k)));
     }
-    // Every building's price rounds to whole units, after ÷m for a tagged one, every
-    // resource (Matt, 131 and 2026-11-27: what's shown is what's charged).
+    // Every building's price rounds to whole units, every resource (Matt, 131 and 2026-11-27:
+    // what's shown is what's charged).
     let whole = |p: Fx| if p < Fx::MAX { p.round_whole() } else { p };
     let mut out: BTreeMap<String, Fx> = b
         .cost
@@ -102,12 +95,10 @@ pub fn land_step(r: &Rules, g: &GameState) -> Fx {
     cut_step(r.p.economy.land_cost_scaling, modifier(r, g, "land_cost_growth_mult"))
 }
 
-/// [`price`]'s inputs beside the content cost: the copies bought (owned less the free
-/// ones), the power of [`cost_step`], and the tagged axis's modifier `m`, if tagged.
-pub fn price_parts(r: &Rules, g: &GameState, b: &Building) -> (i64, Option<Fx>) {
+/// The copies [`price`]'s growth counts, the power of [`cost_step`]: owned less the free ones.
+pub fn copies_counted(g: &GameState, b: &Building) -> i64 {
     let h = g.run.buildings.get(&b.id).copied().unwrap_or_default();
-    let bought = h.owned.saturating_sub(h.bonus) as i64;
-    (bought, b.ideology.as_deref().map(|axis| crate::modules::ideology::modifier(r, g, axis)))
+    h.owned.saturating_sub(h.bonus) as i64
 }
 
 pub fn affordable(g: &GameState, cost: &BTreeMap<String, Fx>) -> bool {
@@ -309,13 +300,15 @@ pub fn grant_bonus(g: &mut GameState, id: &str, n: u32) {
 }
 
 /// The next land purchase's price in credits: the base × the step per purchase this run ×
-/// `land_cost_mult` × ATLAS's Land rush (477).
+/// `land_cost_mult` × the Humanist rank's cut (515; read now, so land already owned never
+/// changes) × ATLAS's Land rush (477).
 pub fn land_price(r: &Rules, g: &GameState) -> Fx {
     let p = &r.p.economy;
     let factor =
         land_step(r, g).pow_int(g.run.land_bought as i64).and_then(|f| f.checked_mul(modifier(r, g, "land_cost_mult")));
     factor
         .and_then(|f| p.land_base_cost.checked_mul(f))
+        .and_then(|v| v.checked_mul(crate::modules::ideology::land_factor(r, g)))
         .and_then(|v| v.checked_mul(crate::modules::atlas::land_price_factor(g)))
         .unwrap_or(Fx::MAX)
 }

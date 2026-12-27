@@ -33,7 +33,7 @@ its keys while on (which and how much: [../tables/ideology.md](../tables/ideolog
 | `science_output_mult` | Deep Space Telescope (global), Cortex, Earth Tech (Creative Frenzy, Fringe R9) | all the science made (499): Research Labs, projects, Theorize, Introspect's, the Cortex's and Scout Study's; never Buy Science's |
 | `nationalist_growth_mult` | Cortex | a Fund Nationalist's push to its own axis |
 | `ideology_half_life_mult` | 2.b Friends Everywhere (Act 2 side quest) | the retirement gap's ideology half-life ([ideology.md](ideology.md)) |
-| `insight_yield_mult` | Humanist ranks; Cortex talents; Artificial Cognition and the AI Consciousness Act (global) | Insight made ([cortex.md](cortex.md)) |
+| `insight_yield_mult` | Cortex talents; Artificial Cognition and the AI Consciousness Act (global) | Insight made ([cortex.md](cortex.md)) |
 | `earth_tech_gain_mult` | Rationalist's rank-10 passive (283); Second Wave Broken (a wave achievement, [achievements.md](achievements.md)) | every point every Earth Tech track gains ([earth_tech.md](earth_tech.md)) |
 | the four `<track>_gain_mult` keys; `energy_output_mult`, `titanium_output_mult` | Cortex talents; Earth Tech (the Fringe Axioms' add-ons) | each its one rule: *Talent keys* below; [earth_tech.md](earth_tech.md) |
 | `escalation_excess_mult` | the Abstract Theorems research (each tier, for its run) | the yearly escalation's excess over ×1 ([boredom.md](boredom.md)) |
@@ -45,8 +45,8 @@ that multiply its price (`cost_modifiers`); a resource the keys that multiply ev
 building's output of it (its own `output_modifiers`). What a completed project makes a day
 (`produce_per_day`) takes the same keys as a building making that resource, both kinds (Matt, Dec 24;
 486; [projects-rewards.md](projects-rewards.md)), and so does science from any other source but Buy
-Science (499; `economy::as_produced`). A science building's `ideology` tag cuts its price only; of
-science's makers a rank multiplies only Theorize ([commands.md](commands.md)). A command lists its `scale_modifier` and its
+Science (499; `economy::as_produced`). An ideology rank's output factor (515; [ideology.md](ideology.md),
+*What a rank does*) is no key: it multiplies beside them, on the same scope. A command lists its `scale_modifier` and its
 `factors`. Other keys are read in `modules/`, by name or through a const, so a grep misses some
 readers: the `keys` list of `hh-sim effect-rows` ([effect-audit.md](../effect-audit.md)) has them all. An achievement row's, a wave achievement's and a `forever` project's rewards apply from the moment they are
 earned (a row: once it pays) and in every later run, across timelines; global (`timeline`) ones for the rest of

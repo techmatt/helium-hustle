@@ -1,47 +1,44 @@
 <!-- Generated from content/ and configs/baseline.json: don't edit. `python scripts/design_tables.py` rewrites it. -->
 
-# Ideology milestones
+# Ideology ranks and milestones
 
-Every positive rank, on any axis, also adds 0.25% to Focus's share. A negative rank turns the ×1.1 and ÷1.1 the other way and gives nothing else. Rules: [../rules/ideology.md](../rules/ideology.md); rulings: [../rulings/boredom.md](../rulings/boredom.md). Edit: `configs/baseline.json` (`ideology`), the `ideology` field in `content/buildings.json`, `content/research.json` and `content/commands.json`, and `content/projects.json`.
+Every per-rank effect is linear in the rank; a passive line does nothing at a negative rank. An output is what is made of the resource, never what is bought. Rules: [../rules/ideology.md](../rules/ideology.md); rulings: [../rulings/boredom.md](../rulings/boredom.md). Edit: `configs/baseline.json` (`ideology`), the `ideology` field in `content/resources.json` (outputs), `content/buildings.json` and `content/commands.json` (boredom tools), and `content/projects.json`.
 
 ## Nationalist
 
-- **Per rank:** Tagged buildings cost ÷1.1 a rank (never land); The boredom tool works ×1.1 a rank; The alert level rises 0.3653 more a day per positive rank.
-- **Tagged buildings:** Launch Pad, Arbitrage Engine, Recreation Dome.
-- **Tagged research:** none.
-- **Boredom tool:** Recreation Dome: boredom cap +100, boredom −0.2 a day a copy, each ×1.1 a rank.
+- **Outputs:** Titanium and Propellant, +3% a rank above 0, −1.5% a rank below.
+- **Boredom tool:** Recreation Dome: boredom cap +100, boredom −0.2 a day a copy. +10% a rank above 0, −5% a rank below, never under 20% of that.
+- **Passive:** the alert level rises 0.3653 more a day per positive rank.
 
 | Rank | Kind | Milestone |
 |---|---|---|
 | 5 | project | Power Export Treaty (2,000 Credits, 300 Science, 500 Titanium, 2,500 Energy; funding it needs rank 2): Energy past its cap sells for 0.25 credits each. |
-| 10 | passive | Shipyards: Shipyard output ×1.2, while the rank is at least 10 |
+| 10 | passive | Shipyards: Shipyard output +20%, while the rank is at least 10 |
 | 15 |  | Requires Act 3 |
 | 20 |  | Requires Act 3 |
 
 ## Humanist
 
-- **Per rank:** Tagged buildings cost ÷1.1 a rank (never land); The boredom tool works ×1.1 a rank; Introspect makes 2.5% more Insight per positive rank.
-- **Tagged buildings:** Data Center, Battery.
-- **Tagged research:** none.
-- **Boredom tool:** Dream: relieves 1 boredom each time it runs, ×1.1 a rank; costs 5 Energy, 0.25 Helium-3.
+- **Outputs:** Helium-3 and Insight, +3% a rank above 0, −1.5% a rank below.
+- **Boredom tool:** Dream: relieves 1 boredom each time it runs; costs 5 Energy, 0.25 Helium-3. +10% a rank above 0, −5% a rank below, never under 20% of that.
+- **Passive:** the next land purchase costs 4% less per positive rank (at most 80% less).
 
 | Rank | Kind | Milestone |
 |---|---|---|
 | 5 | project | AI Consciousness Act (7,500 Credits, 1,000 Circuit Boards, 1,000 Helium-3; funding it needs rank 2): Introspect makes 25% more Insight. Introspect relieves 0.1 boredom. Introspect costs 0.2 more Circuit Boards. |
-| 10 | passive | Dream Helium-3 cost ×0.5, while the rank is at least 10 |
+| 10 | passive | Dream Helium-3 cost −50%, while the rank is at least 10 |
 | 15 |  | Requires Act 3 |
 | 20 |  | Requires Act 3 |
 
 ## Rationalist
 
-- **Per rank:** Tagged buildings and research cost ÷1.1 a rank (never land); The boredom tool works ×1.1 a rank; Focus and the Earth Tech you send are 2.5% stronger per positive rank.
-- **Tagged buildings:** Fabricator, Research Lab.
-- **Tagged research:** Class D Theorems, Class C Theorems, Class B Theorems, Class A Theorems, Class S Theorems.
-- **Boredom tool:** Theorize: relieves 0.2 boredom each time it runs, ×1.1 a rank; costs 2 Energy, makes 0.5 Science.
+- **Outputs:** Circuit Boards and Science, +3% a rank above 0, −1.5% a rank below.
+- **Boredom tool:** Theorize: relieves 0.2 boredom each time it runs; costs 2 Energy. +10% a rank above 0, −5% a rank below, never under 20% of that.
+- **Passive:** Earth's own research makes 0.5 more Earth Tech a day per positive rank.
 
 | Rank | Kind | Milestone |
 |---|---|---|
 | 5 | project | Universal Research Archive (10,000 Credits, 1,000 Science, 1,000 Ice; funding it needs rank 2): Research you bought earlier this timeline costs 50% less. +2 Science/day. |
-| 10 | passive | Earth Tech: Every gain ×1.2, while the rank is at least 10 |
+| 10 | passive | Earth Tech: Every gain +20%, while the rank is at least 10 |
 | 15 |  | Requires Act 3 |
 | 20 |  | Requires Act 3 |

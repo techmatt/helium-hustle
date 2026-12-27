@@ -17,7 +17,7 @@ pub static DEF: ModuleDef = ModuleDef {
             "relief",
             K::Fx,
             Some(("0", "1000000")),
-            "boredom removed per Dream, before the Humanist modifier",
+            "boredom removed per Dream, before the Humanist rank's factor",
         )],
         rng: &[],
     }],
@@ -34,12 +34,12 @@ impl Params {
     }
 }
 
-/// Boredom removed by one Dream now: `(relief + gardens) × m`, the Humanist modifier, ×
+/// Boredom removed by one Dream now: `(relief + gardens)` × the Humanist rank's tool factor ×
 /// `dream_relief_mult` (the talents', the Dream research's). `gardens`: each working
 /// building's `dream_relief` amount (271: the Meditation Garden).
 pub fn relief(r: &Rules, g: &GameState) -> Fx {
     (r.p.dream.relief + gardens(g))
-        * super::ideology::modifier(r, g, crate::content::HUMANIST)
+        * super::ideology::tool_factor(r, g, crate::content::HUMANIST)
         * crate::modifiers::modifier(r, g, "dream_relief_mult")
 }
 

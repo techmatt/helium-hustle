@@ -133,7 +133,7 @@ fn group(target: impl Into<String>, items: Vec<EffectItem>) -> EffectGroup {
 use super::numbers::size_words as words;
 
 /// A change in factor `f` as a percent's size ("20%" for 0.8 or 1.2).
-fn pct(f: Fx) -> String {
+pub(super) fn pct(f: Fx) -> String {
     format!("{}%", words((f - Fx::ONE).mul_int(100)))
 }
 
@@ -1115,6 +1115,10 @@ pub fn project(r: &Rules, p: &Project) -> Vec<EffectGroup> {
                     true,
                 )],
             )),
+            ProjectReward::LandOwnedAdd { share } => out.push(group(
+                "Land",
+                vec![EffectItem::new(res_icon("land"), Form::Pct, *share, "Of the land you own, once, free", true)],
+            )),
             ProjectReward::EarthTechPerDay { track, amount } => out.push(group(
                 format!("{} track", c.earth_tech_track(track).map_or(track.as_str(), |t| t.name.as_str())),
                 vec![EffectItem::new(Some("earth_tech_points"), Form::Add, *amount, "Earth Tech a day", true)],
@@ -1221,6 +1225,9 @@ fn reward_sentence(r: &Rules, reward: &ProjectReward, k: usize, g: &EffectGroup)
                 None => format!("Research you bought earlier this timeline costs {} {less}.", pct(*mult)),
             }
         }
+        ProjectReward::LandOwnedAdd { share } => {
+            format!("You gain {}% more land at once, free.", words(share.mul_int(100)))
+        }
         // 495 (Matt): a production line, as a building's ("+2 Science/day").
         ProjectReward::ProducePerDay { .. } => return None,
         ProjectReward::EarthTechPerDay { track, amount } => {
@@ -1280,10 +1287,10 @@ pub fn building(r: &Rules, g: &GameState, b: &Building) -> Vec<EffectGroup> {
     for e in &b.effects {
         match e {
             BuildingEffect::DreamRelief { amount } => {
-                // Dream's relief is `(relief + gardens) × m × dream_relief_mult`
+                // Dream's relief is `(relief + gardens)` × the Humanist rank × `dream_relief_mult`
                 // (`dream::relief`): one copy's part is its amount times those factors.
-                let m = crate::modules::ideology::modifier(r, g, crate::content::HUMANIST);
-                let mut factors = Vec::from_iter(super::stock::rank_factor(r, g, crate::content::HUMANIST, false));
+                let m = crate::modules::ideology::tool_factor(r, g, crate::content::HUMANIST);
+                let mut factors = Vec::from_iter(super::stock::tool_factor(r, g, crate::content::HUMANIST));
                 factors.extend(super::stock::key_factors(r, g, &["dream_relief_mult"]));
                 let value = *amount * m * crate::modifiers::modifier(r, g, "dream_relief_mult");
                 let mut item = EffectItem::new(Some("boredom"), Form::Add, -value, res_name("boredom"), true);
@@ -1292,13 +1299,13 @@ pub fn building(r: &Rules, g: &GameState, b: &Building) -> Vec<EffectGroup> {
                 out.push(group(format!("{} (per {})", upgrade(command_name("dream")), short_name(b)), vec![item]));
             }
             BuildingEffect::BoredomRelief { amount } => {
-                // 361: each working copy's daily cut, × its tagged axis's modifier
+                // 361: each working copy's daily cut, × its axis's rank
                 // (`boredom::building_relief_of`).
                 let mut factors = Vec::new();
                 let mut value = *amount;
                 if let Some(axis) = b.ideology.as_deref() {
-                    factors.extend(super::stock::rank_factor(r, g, axis, false));
-                    value = value * crate::modules::ideology::modifier(r, g, axis);
+                    factors.extend(super::stock::tool_factor(r, g, axis));
+                    value = value * crate::modules::ideology::tool_factor(r, g, axis);
                 }
                 let mut item = EffectItem::new(Some("boredom"), Form::Add, -value, "A day", true);
                 item.digits = digits(value).min(2);

@@ -247,7 +247,7 @@ pub(super) fn grant_strength(r: &Rules, g: &hh_core::GameState, id: &str) -> Fx 
 
 /// The points one more completion of grant `id` adds to the tracks by the arrival (448;
 /// strategy): a day's on the ticked tracks, those on the others at half (both its own research
-/// and what its Focus moves over, × the Rationalist multiplier), over the days left. 0 with no
+/// and what its Focus moves over, × a Theorem's part), over the days left. 0 with no
 /// timeline.
 fn grant_points(r: &Rules, g: &hh_core::GameState, id: &str) -> Fx {
     use hh_core::modules::earth_tech as et;

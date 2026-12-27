@@ -20,11 +20,7 @@ fn near(a: Fx, b: Fx) -> bool {
 
 /// A line's math multiplied out as its hover shows it.
 fn worked(m: &LineMath) -> Fx {
-    m.factors.iter().fold(m.base, |x, f| match (f.add, f.divide) {
-        (true, _) => x + f.value,
-        (_, true) => x / f.value,
-        _ => x * f.value,
-    })
+    m.factors.iter().fold(m.base, |x, f| if f.add { x + f.value } else { x * f.value })
 }
 
 /// Act 2, timeline 2, after a timeline that earned credits: a credits record on every credit.
@@ -201,7 +197,8 @@ fn fund_and_promote_cards_show_what_they_do_now() {
     assert!(text.contains(&format!("adds {shown} percentage points today")), "{text}");
 }
 
-/// The land price's math multiplies to the price, purchases, talents and Land rush in.
+/// The land price's math multiplies to the price, purchases, talents, the Humanist rank and
+/// Land rush in.
 #[test]
 fn the_land_price_shows_its_math() {
     let r = rules();
@@ -216,6 +213,10 @@ fn the_land_price_shows_its_math() {
     let v = r.view(&g);
     assert!(near(worked(&v.land_math), v.land_price), "{:?}", *v.land_math);
     assert_eq!(v.land_math.factors.len(), 2, "{:?}", *v.land_math);
+    super::set_rank(&r, &mut g, "humanist", 3);
+    let v = r.view(&g);
+    assert!(near(worked(&v.land_math), v.land_price), "{:?}", *v.land_math);
+    assert!(v.land_math.factors.iter().any(|x| x.label.contains("Humanist") && x.value == f("0.88")));
 }
 
 /// Holds [`crate::view::next_start`] to the run a real retirement starts.

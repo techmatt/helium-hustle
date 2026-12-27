@@ -41,7 +41,7 @@ pub(super) fn dream_relief(id: &str) -> Fx {
 }
 
 /// What a working copy of building `id` takes off boredom a day (361: the Recreation Dome's
-/// cut), its tagged axis's modifier in.
+/// cut), its axis's tool factor in.
 pub(crate) fn daily_relief(v: &View, id: &str) -> Fx {
     content().building(id).map_or(Fx::ZERO, |b| {
         let per = b
@@ -52,8 +52,7 @@ pub(crate) fn daily_relief(v: &View, id: &str) -> Fx {
                 _ => None,
             })
             .fold(Fx::ZERO, |a, x| a + x);
-        let m =
-            b.ideology.as_deref().and_then(|a| v.ideology.iter().find(|x| x.axis == a)).map_or(Fx::ONE, |x| x.modifier);
+        let m = b.ideology.as_deref().and_then(|a| v.ideology.iter().find(|x| x.axis == a)).map_or(Fx::ONE, |x| x.tool);
         per * m
     })
 }
@@ -142,7 +141,7 @@ pub(super) fn step_worth(v: &View, c: &hh_core::content::Command, price: Fx) -> 
 }
 
 /// What one run of command `id` does to boredom now, signed (the view's; Dream's relief
-/// negative, gardens and the axis's modifier included).
+/// negative, gardens and the axis's rank included).
 pub(super) fn command_boredom(v: &View, id: &str) -> Fx {
     v.commands.iter().find(|c| c.id == id).map_or(Fx::ZERO, |c| c.boredom)
 }

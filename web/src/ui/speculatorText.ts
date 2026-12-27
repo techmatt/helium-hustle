@@ -84,7 +84,7 @@ export function keptTip(m: MarketView): string {
 
 /** The Bonuses column's hover (489): each bonus by its source, then all of them together. */
 export function bonusTip(m: MarketView): string {
-  return [...m.pay.bonuses.map((f) => `${f.divide ? '÷' : '×'} ${num(f.value, 3)} (${f.label})`), `= ${timesText(m.pay.bonus)}`].join('\n');
+  return [...m.pay.bonuses.map((f) => `× ${num(f.value, 3)} (${f.label})`), `= ${timesText(m.pay.bonus)}`].join('\n');
 }
 
 /** A market's demand hover: the parts that make it, in the formula's order, then (with some

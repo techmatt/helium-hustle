@@ -16,10 +16,9 @@ The module's params, `overclock_base_cap` among them, are in [programs.md](progr
    Microwave Receiver's Buy Power); a `scale_modifier` multiplies both (Buy Power uses `buy_power_mult`,
    which includes the career's bonus; [career.md](career.md)); a completed project's
    `command_costs` adds to them (283: the AI Consciousness Act's circuits on Introspect). An `insight` product (Introspect)
-   is also × `insight_yield_mult`, its costs not ([cortex.md](cortex.md)). What a command with
-   an `ideology` makes by its row (Theorize's science) is × that axis's `m` (499), an extra
-   output not. **Science a command makes takes every production bonus on science** (499;
-   `economy::as_produced`), a talent's extra included; **a Buy command gives exactly its amount**
+   is also × `insight_yield_mult`, its costs not ([cortex.md](cortex.md)). **Science a command makes takes every production bonus on science** (499;
+   `economy::as_produced`), a talent's extra included, and whatever it makes of an ideology axis's
+   resource that axis's output factor (515; [ideology.md](ideology.md), *What a rank does*); **a Buy command gives exactly its amount**
    (`Command::buys`; Buy Power's scaling and talent are its own). A `credits`
    product pays the same however much the run has sold (Matt, 488); the credit factor every
    credit takes comes after the command's modifiers (`income::credit_factor`).
@@ -42,7 +41,7 @@ The module's params, `overclock_base_cap` among them, are in [programs.md](progr
    pays its full energy, then places what cargo there is, shipments.md.)
 6. It adds its flat `boredom`; a completed project with
    `boredom_modifiers` replaces a command's boredom with its own value. A negative one
-   (Theorize's) takes that much off, never below zero, × `m` of the
+   (Theorize's) takes that much off, never below zero, × the boredom-tool factor of the
    command's `ideology` axis when it has one (ideology.md); with no boredom to take off
    it still runs and pays its full cost (Dream too). It counts from day 0 of every
    run, before Burnout too (boredom.md, *Burnout starts the growth*).
@@ -96,8 +95,8 @@ little energy for 1 science, the only science before a Research Lab) opens with 
 First Light's completion, and Launch Pads with 1.4 Full Load's (`quest_completed`); before
 then pads launch by hand ([shipments.md](shipments.md)). Run Simulations (3 energy and 1 ice
 for 6 credits, no boredom) needs research Liquid Cooling. Theorize (Rationalist's boredom
-tool: science and a boredom cut for energy, both × m; Matt, 361, 499) needs research Thought Experiments ([research.md](research.md)); it has no page of its own:
-its science is step 2 above, its relief step 6, its modifier [ideology.md](ideology.md), its place among
+tool: science and a boredom cut for energy; Matt, 361, 499, 515) needs research Thought Experiments ([research.md](research.md)); it has no page of its own:
+its science is step 2 above, its relief step 6, what a rank does to each [ideology.md](ideology.md), its place among
 boredom's sources [boredom.md](boredom.md), *Other sources*. The Buy commands for goods cost 1 energy and credits
 ([costs.md](costs.md), *Commands*).
 

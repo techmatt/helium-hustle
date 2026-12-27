@@ -176,15 +176,9 @@ pub fn price(r: &Rules, g: &GameState, item: &Research) -> Fx {
     discounts(g, item).into_iter().fold(full_price(r, g, item), |c, (_, mult)| c * mult)
 }
 
-/// Its price before the project discounts: `cost` × [`talent_factor`], ÷ its tagged axis's
-/// modifier and rounded to whole units (361: the Abstract Theorems' Rationalist rank).
+/// Its price before the project discounts: `cost` × [`talent_factor`].
 pub fn full_price(r: &Rules, g: &GameState, item: &Research) -> Fx {
-    let c = item.cost * talent_factor(r, g);
-    match item.ideology.as_deref() {
-        // Whole units after ÷m, as a tagged building's price (131: what's shown is charged).
-        Some(axis) => (c / super::ideology::modifier(r, g, axis)).round_whole(),
-        None => c,
-    }
+    item.cost * talent_factor(r, g)
 }
 
 /// The live project rewards that discount `item` now, each with its project and multiplier,

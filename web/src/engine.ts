@@ -67,12 +67,11 @@ export interface ResourceView {
   known: boolean;
 }
 
-/** One factor in a card value's math: `× value` (`÷` when `divide`, `+` when `add`: a flat
- * addition to the base, before the multipliers), named by its source. */
+/** One factor in a card value's math: `× value` (`+` when `add`: a flat addition to the base,
+ * before the multipliers), named by its source. */
 export interface Factor {
   label: string;
   value: Fx;
-  divide: boolean;
   add: boolean;
 }
 
@@ -134,6 +133,7 @@ export interface BuildingView {
   name: string;
   description: string;
   category: string;
+  /** The axis whose boredom tool it is (the Recreation Dome), if any. */
   ideology: string | null;
   owned: number;
   active: number;
@@ -207,6 +207,8 @@ export interface BreakdownView {
   resource: string;
   rows: FlowRow[];
   shorts: ShortView[];
+  /** The faction rank moving what is made of it ("Rationalist rank 5"), counted in `rows`; `value` its multiplier. */
+  rank: { label: string; value: Fx } | null;
 }
 
 export interface CommandView {
@@ -221,7 +223,7 @@ export interface CommandView {
   produces: Amounts;
   /** What one run does to boredom now, signed (negative: it relieves), already × its axis. */
   boredom: Fx;
-  /** Dream's `boredom` as its math (289: base, the Gardens, the Humanist modifier, upgrades); null for the rest. */
+  /** Dream's `boredom` as its math (289: base, the Gardens, the Humanist rank, upgrades); null for the rest. */
   boredom_math: LineMath | null;
   /** (489) The credits one run really pays, with their math; null for one that makes none. */
   pays: LineMath | null;
@@ -809,8 +811,8 @@ export interface AxisView {
   rank: number;
   rank_score: Fx;
   next_rank_score: Fx;
-  /** The axis's modifier m now (1.1^rank). */
-  modifier: Fx;
+  /** What its rank multiplies its boredom tool by now (515). */
+  tool: Fx;
   /** Its milestone slots (283), in rank order. */
   milestones: MilestoneView[];
 }
@@ -878,12 +880,14 @@ export interface AxisFunding {
  * how each `kind` reads `value`, `rank`, `step` and `factor`). */
 export interface IdeologyEffect {
   axis: string | null;
-  kind: 'price' | 'cap' | 'relief' | 'output' | 'passive' | 'insight' | 'focus' | 'active' | 'concern' | 'fade' | 'fade_talent';
+  kind: 'output' | 'land' | 'research' | 'cap' | 'cut' | 'relief' | 'passive' | 'concern' | 'fade' | 'fade_talent';
   subject: string | null;
   value: Fx;
   rank: number;
   step: Fx;
   factor: Fx;
+  /** The limit `value` stands at now, if it does (the land price's least, a tool's). */
+  limit: Fx | null;
 }
 
 export interface ProjectView {
@@ -1429,9 +1433,9 @@ export interface EarthTechTrackView {
   points: Fx;
   ticked: boolean;
   /** Its gain a day at the next day's projected rates (the sum of the four parts after it):
-   * passive (what projects and the Cortex add to Earth's own research included, less Focus's share while
+   * passive (what projects, the Cortex and the Rationalist rank add to Earth's own research included, less Focus's share while
    * Focus runs), its share of Focus when checked, and its share of the funnel's and Proving Grounds' when
-   * it is a target (both times the Rationalist multiplier). */
+   * it is a target (both times `active_mult`). */
   rate: Fx;
   from_passive: Fx;
   from_focus: Fx;
@@ -1457,31 +1461,26 @@ export interface EarthTechView {
   /** The next day's, projected (234; the day just played's when it ends the run), by source. */
   passive: Fx;
   /** Earth's own research a day by source, after every multiplier (444): the scientists' own
-   * first (`source` own), then each project's (its id), then the Cortex's (448: cortex). */
+   * first (`source` own), then each project's (its id), the Cortex's (448: cortex) and the
+   * Rationalist rank's (515: rationalist). */
   own_sources: { source: string; name: string; per_day: Fx }[];
   from_funnel: Fx;
   from_proving_grounds: Fx;
   /** Focus (237; Earth Tech control, 246): its share of passive (the record's base, `focus_record`
-   * made giving `focus_base`, plus focus_per_rank per positive rank of `ranks`, plus
-   * `focus_projects`), and what it sends a day to the `checked` tracks, × `active_mult` (448;
+   * made giving `focus_base`, plus `focus_projects`), and what it sends a day to the `checked` tracks, × `active_mult` (448;
    * 0 with none checked). */
   focus_record: TimelineRecord;
   focus_base: Fx;
-  focus_per_rank: Fx;
   focus_share: Fx;
   focus: Fx;
-  /** Each axis's rank and its part of Focus's share (0 at rank 0 or below). */
-  ranks: { axis: string; rank: number; share: Fx }[];
   /** What each completed project adds to Focus's share (448). */
   focus_projects: { project: string; name: string; share: Fx }[];
   checked: string[];
   /** Earth's own research through a retirement's gap now (444): `focused` on the ticked open
    * `tracks`, or even over those with passive growth; null when a retirement costs no days. */
   gap: { focused: boolean; tracks: string[] } | null;
-  /** Active: the funnel's and Proving Grounds' times the Rationalist multiplier
-   * (1 + active_per_rank per positive Rationalist rank, and a talent's part), which is
-   * Focus's too (448). */
-  active_per_rank: Fx;
+  /** Active: the funnel's and Proving Grounds' times a Cortex Theorem's multiplier (its part
+   * per positive ideology rank), which is Focus's too (448); 1 without it. */
   active_mult: Fx;
   active: Fx;
   /** Earth Tech made this timeline: what was sent (funnel, Proving Grounds), not passive. */

@@ -1,11 +1,11 @@
-//! Boredom and ideology (129): one modifier per axis, the boredom tools (which
-//! move no score, 242), the yearly escalation, refunds from the price paid, and the
+//! Boredom and ideology (129): the boredom tools (which
+//! move no score, 242; what the ranks do besides: `ideology_ranks.rs`), the yearly escalation, refunds from the price paid, and the
 //! run's boredom by source.
 
 use super::support::{buy, own};
 use super::{f, rules, set};
 use crate::content::content;
-use crate::modules::{boredom, economy, ideology, programs};
+use crate::modules::{boredom, ideology, programs};
 use crate::{Action, Fx, GameState, Rules};
 
 /// Burnout fired, past Act 1 (288: the cap, its retirement and the escalation are Act 2's
@@ -23,43 +23,6 @@ fn run(r: &Rules, g: &mut GameState, id: &str) {
 }
 
 #[test]
-fn an_axis_modifier_is_one_point_one_to_its_rank_either_way() {
-    let r = rules();
-    let mut g = r.new_game(1);
-    assert_eq!(ideology::modifier(&r, &g, "nationalist"), Fx::ONE);
-    g.run.ideology.insert("nationalist".into(), f("120"));
-    assert_eq!(ideology::rank(&r, &g, "nationalist"), 2);
-    assert_eq!(ideology::modifier(&r, &g, "nationalist"), f("1.21"));
-    g.run.ideology.insert("nationalist".into(), f("-100"));
-    let m = ideology::modifier(&r, &g, "nationalist");
-    assert!(m > Fx::ZERO && m < Fx::ONE, "below 1, never zero: {m}");
-    assert_eq!(ideology::modifier_at(&r, -1), f("0.909090"));
-}
-
-#[test]
-fn tagged_buildings_cost_less_with_rank_and_nothing_else_moves() {
-    let r = rules();
-    let mut g = r.new_game(1);
-    let dome = content().building("recreation_dome").unwrap();
-    let panel = content().building("solar_panel").unwrap();
-    let base = economy::price(&r, &g, dome);
-    let land = economy::land_price(&r, &g);
-    let panel_price = economy::price(&r, &g, panel);
-    assert_eq!(base["credits"], f("300"));
-    g.run.ideology.insert("nationalist".into(), f("50"));
-    let now = economy::price(&r, &g, dome);
-    // 300 ÷ 1.1 = 272.7, rounded to whole credits after ÷m (Matt, 131).
-    assert_eq!(now["credits"], f("273"));
-    assert!(now["credits"] < base["credits"] && now["circuits"] < base["circuits"]);
-    assert_eq!(economy::land_price(&r, &g), land, "land excluded");
-    assert_eq!(economy::price(&r, &g, panel), panel_price, "an untagged building keeps its price");
-    // Research no longer takes a Rationalist discount.
-    let item = content().research_item("thought_experiments").unwrap();
-    g.run.ideology.insert("rationalist".into(), f("475"));
-    assert_eq!(crate::modules::research::price(&r, &g, item), item.cost);
-}
-
-#[test]
 fn the_dome_lifts_the_cap_and_cuts_daily_by_nationalist_rank_and_its_purchase_moves_no_score() {
     let r = rules();
     let mut g = burnt(&r);
@@ -70,7 +33,7 @@ fn the_dome_lifts_the_cap_and_cuts_daily_by_nationalist_rank_and_its_purchase_mo
     set(&mut g, "boredom", "10");
     let rate = boredom::rate(&r, &g);
     r.advance(&mut g, 1);
-    // A small daily cut again (361, reversing 191), × the Nationalist modifier.
+    // A small daily cut again (361, reversing 191), × the Nationalist tool factor.
     assert_eq!(g.amount("boredom"), f("10") + rate - f("0.22"), "0.2 × 1.1");
     assert_eq!(g.run.boredom_sources.get("building:recreation_dome"), Some(&f("-0.22")));
     let v = r.view(&g);
@@ -137,23 +100,22 @@ fn the_view_lists_each_ideology_effect_in_force_and_only_what_was_seen() {
     super::set_rank(&r, &mut g, "humanist", 5);
     let v = r.view(&g);
     let rows: Vec<(Option<&str>, &str, Option<&str>, Fx)> =
-        v.ideology_effects.iter().map(|e| (e.axis, e.kind, e.subject, e.value)).collect();
-    let m5 = f("1.61051");
+        v.ideology_effects.iter().map(|e| (e.axis, e.kind, e.subject.as_deref(), e.value)).collect();
     let has = |axis: &str, kind: &str, subject: Option<&str>, value: Fx| {
         assert!(rows.contains(&(Some(axis), kind, subject, value)), "{axis} {kind} {subject:?} {value} in {rows:?}");
     };
-    // Rank −1: m = 1.1^−1 (0.909090, floored), so the Dome costs ×(1 ÷ m), its cap ×m.
-    let m = ideology::modifier_at(&r, -1);
-    assert_eq!(m, f("0.90909"));
-    has("nationalist", "price", Some("Recreation Dome"), Fx::ONE / m);
-    has("nationalist", "cap", Some("Recreation Dome"), m);
-    // Rank 5: Data Center ÷1.61051, Dream ×1.61051, and no passive below rank 10 (283).
-    has("humanist", "price", Some("Data Center"), Fx::ONE / m5);
-    has("humanist", "relief", Some("Dream"), m5);
+    // Rank −1: the Dome 5% weaker, on its cap and its daily cut, and Titanium down 1.5%
+    // (Propellant isn't shown yet).
+    has("nationalist", "cap", Some("Recreation Dome"), f("0.95"));
+    has("nationalist", "cut", Some("Recreation Dome"), f("0.95"));
+    // Rank 5: Dream 50% stronger, land 20% cheaper, and no passive below rank 10 (283).
+    has("humanist", "relief", Some("Dream"), f("1.5"));
+    has("humanist", "land", None, f("0.8"));
     assert!(!rows.iter().any(|r| r.1 == "passive"));
-    // Not seen yet: the Launch Pad's research, Theorize, the Cortex and Earth Tech.
-    assert!(!rows.iter().any(|r| r.2 == Some("Launch Pad") || r.2 == Some("Theorize")));
-    assert!(!rows.iter().any(|r| matches!(r.1, "insight" | "focus" | "active")));
+    // Not seen yet: Theorize, Insight (the Cortex) and Earth Tech.
+    let named = |x: &str| rows.iter().any(|r| r.2.is_some_and(|s| s.contains(x)));
+    assert!(!named("Theorize") && !named("Insight"), "{rows:?}");
+    assert!(!rows.iter().any(|r| r.1 == "research"));
     // Rank 0 gives nothing; no fade before Retirement opens, then it closes the list.
     assert!(!rows.iter().any(|r| r.0 == Some("rationalist")));
     assert!(!rows.iter().any(|r| r.1 == "fade"));
@@ -173,17 +135,17 @@ fn every_rule_reading_an_ideology_rank_is_accounted_for_in_details() {
         ("achievements.rs", "none: the rank entries' conditions (their cards say the rank, 282)"),
         ("boredom.rs", "cap and relief: the Dome's boredom cap and daily cut"),
         ("career.rs", "none: records the best ranks"),
-        ("cortex.rs", "insight; credits a rank: a Cortex talent's, told on its node (266)"),
+        ("cortex.rs", "none: a Cortex talent's Insight a rank, told on its node (266)"),
         ("dream.rs", "relief: Dream"),
-        ("earth_tech.rs", "focus, active (with a Theorem's per-rank part, told on the Cortex, 266)"),
-        ("economy/buildings.rs", "price: tagged buildings"),
+        ("earth_tech.rs", "research (a Theorem's per-rank part on what is directed: told on the Cortex, 266)"),
+        ("economy.rs", "output: what buildings, projects and commands make of an axis's resources"),
+        ("economy/buildings.rs", "land: the land price"),
         ("events.rs", "none: quest and project conditions (their cards say the rank)"),
         ("ideology.rs", "the rules themselves"),
-        ("programs/interpreter.rs", "relief and output: Theorize (its science, 499)"),
-        ("research.rs", "price: tagged research (the Abstract Theorems, 361)"),
+        ("programs/interpreter.rs", "relief: Theorize; output: what a command makes"),
         ("scouts.rs", "concern"),
         ("speculators.rs", "none: a Cortex talent's (Patriotic cover), told on its Cortex node (266)"),
-        ("timeline.rs", "none: the records' cross penalty, on the Timeline view's records strip (242)"),
+        ("timeline.rs", "research: through the gap; none: the records' cross penalty, on the Timeline view (242)"),
     ];
     let root = std::path::PathBuf::from("src").join("modules");
     fn walk(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
@@ -203,9 +165,18 @@ fn every_rule_reading_an_ideology_rank_is_accounted_for_in_details() {
         .filter(|p| {
             let s = std::fs::read_to_string(p).unwrap();
             let own = p.file_name().is_some_and(|n| n == "ideology.rs");
-            own || ["ideology::rank(", "ideology::major(", "ideology::modifier(", "ideology::rank_for_score("]
-                .iter()
-                .any(|f| s.contains(f))
+            const READS: [&str; 9] = [
+                "ideology::rank(",
+                "ideology::positive_ranks(",
+                "ideology::major(",
+                "ideology::rank_for_score(",
+                "ideology::output_factor(",
+                "ideology::tool_factor(",
+                "ideology::land_factor(",
+                "ideology::research_added(",
+                "ideology::research_at(",
+            ];
+            own || READS.iter().any(|f| s.contains(f))
         })
         .map(|p| p.strip_prefix(&root).unwrap().to_string_lossy().replace('\\', "/"))
         .collect();
@@ -235,16 +206,20 @@ fn dream_and_theorize_relieve_by_their_axis() {
     assert_eq!(ideology::score(&g, "humanist"), f("50"));
     g.run.ideology.insert("rationalist".into(), f("120"));
     run(&r, &mut g, "theorize");
-    assert_eq!(g.amount("boredom"), f("98.658"), "0.2 × 1.21");
-    assert_eq!(g.amount("science"), f("0.605"), "Theorize makes science (361): 0.5 × 1.21 (499)");
+    assert_eq!(g.amount("boredom"), f("98.66"), "0.2 × 1.2");
+    assert_eq!(
+        g.amount("science"),
+        f("0.53"),
+        "Theorize makes science (361): 0.5 × 1.06, the Rationalist output line (515)"
+    );
     assert_eq!(ideology::score(&g, "rationalist"), f("120"));
     assert_eq!(g.run.boredom_sources.get("command:dream"), Some(&f("-1.1")));
-    assert_eq!(g.run.boredom_sources.get("command:theorize"), Some(&f("-0.242")));
+    assert_eq!(g.run.boredom_sources.get("command:theorize"), Some(&f("-0.24")));
     // The cards' signed figures.
     let v = r.view(&g);
     let cmd = |id: &str| v.commands.iter().find(|c| c.id == id).unwrap().boredom;
     assert_eq!(cmd("dream"), f("-1.1"));
-    assert_eq!(cmd("theorize"), f("-0.242"));
+    assert_eq!(cmd("theorize"), f("-0.24"));
     // Sell Cloud Compute's card shows its +0.5 (Matt, 191).
     assert_eq!(cmd("cloud_compute"), f("0.5"));
 }
@@ -262,7 +237,7 @@ fn growth_escalates_each_full_year_past_the_last_phase() {
 
 /// 361: each Abstract Theorems tier bought this run scales the escalation's excess over 1;
 /// Class D shows once Thought Experiments is bought, each later tier once the one before is bought; a
-/// tier's science price is ÷ the Rationalist modifier.
+/// tier's price moves with no rank (515).
 #[test]
 fn abstract_theorems_tame_the_escalation_tier_by_tier() {
     let r = rules();
@@ -324,16 +299,12 @@ fn abstract_theorems_tame_the_escalation_tier_by_tier() {
     let tamed = boredom::escalation(&r, boredom::escalation_per_year(&r, &g), day);
     assert_eq!(boredom::escalation_now(&r, &g), tamed);
     assert!(tamed < boredom::escalation(&r, r.p.boredom.escalation_per_year, day));
-    // Rationalist rank cuts a tier's science price.
     let d = content().research_item(tiers[0]).unwrap();
-    let before = crate::modules::research::price(&r, &g, d);
     g.run.ideology.insert("rationalist".into(), f("120"));
-    let m = ideology::modifier(&r, &g, "rationalist");
-    assert!(m > Fx::ONE);
-    assert_eq!(crate::modules::research::price(&r, &g, d), (before / m).round_whole(), "÷ m, whole units");
+    assert_eq!(crate::modules::research::price(&r, &g, d), d.cost, "no rank moves it");
 }
 
-/// 361: a working Recreation Dome takes its daily cut × m(Nationalist) off boredom after the
+/// 361: a working Recreation Dome takes its daily cut × the Nationalist tool factor off boredom after the
 /// day's growth, never below zero, tracked as its building's source.
 #[test]
 fn domes_cut_boredom_a_little_every_day() {
@@ -348,7 +319,7 @@ fn domes_cut_boredom_a_little_every_day() {
     assert_eq!(g.amount("boredom"), f("100") + rate - cut);
     assert_eq!(g.run.boredom_sources.get("building:recreation_dome"), Some(&-cut));
     g.run.ideology.insert("nationalist".into(), f("120"));
-    assert_eq!(boredom::building_relief(&r, &g), cut * ideology::modifier(&r, &g, "nationalist"));
+    assert_eq!(boredom::building_relief(&r, &g), cut * f("1.2"), "rank 2");
     set(&mut g, "boredom", "0");
     boredom::grow(&r, &mut g);
     assert_eq!(g.amount("boredom"), Fx::ZERO, "never below zero");

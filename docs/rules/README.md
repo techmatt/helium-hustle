@@ -1,6 +1,6 @@
 # Rules
 
-The rules as implemented, rules revision **216** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
+The rules as implemented, rules revision **217** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
 History: [../rules-history.md](../rules-history.md).
 
 Act 1 is the Godot build's **Arc 1** ported into `hh-core` (revisions 2 and 3; where its
@@ -31,7 +31,7 @@ as are content's base costs of buildings, commands, research and projects ([cost
 | `projects` | `drain` | [projects.md](projects.md), [projects-rewards.md](projects-rewards.md), [projects-rows.md](projects-rows.md), [projects-ships.md](projects-ships.md) | Projects scoped to a timeline or forever (none to a run), funded over time; the reward kinds (projects-rewards.md). |
 | `shipments` | `arc1` | [shipments.md](shipments.md) | Launch pads, loading, launching, payouts. |
 | `research` | `arc1` | [research.md](research.md), [research-rows.md](research-rows.md) | Science-bought upgrades, gated by visibility; the rows and when each shows (research-rows.md). |
-| `ideology` | `geometric` | [ideology.md](ideology.md) | Three axes, Fund commands, ranks and each axis's modifier. |
+| `ideology` | `geometric` | [ideology.md](ideology.md) | Three axes, Fund commands, ranks and what each does. |
 | `events` | `arc1` | [events.md](events.md), [events-conditions.md](events-conditions.md), [events-display.md](events-display.md) | The quest chain, side quests and one-off events, with their unlocks; story modals and the activity feed (events-display.md). |
 | `achievements` | `grid` | [achievements.md](achievements.md) | The achievements grid: rows of six, a row's reward paid with at most one missing. |
 | `career` | `arc1` | [career.md](career.md) | Runs, retirement and its gap, what persists, career bonuses. |

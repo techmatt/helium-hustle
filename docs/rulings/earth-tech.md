@@ -7,17 +7,17 @@ What goes in the rows (271's grid, the row grid, capstones, Fringe's first branc
 Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md); the rows as built: [tables/earth-tech.md](../tables/earth-tech.md).
 
 - **Players invest to raise Earth's research (Matt, Dec 22; 448).** Act 2's numbers must leave
-  room for later acts to escalate, so Earth's base, `track_total`, `record_focus_max`,
-  `record_focus_half` and `focus_per_rank` stay as 444 left them (447's pick, a higher Focus
+  room for later acts to escalate, so Earth's base, `track_total`, `record_focus_max`
+  and `record_focus_half` stay as 444 left them (447's pick, a higher Focus
   maximum and shorter tracks, refused). **Science Institute Grant:** a repeatable project,
   open from Act 2's start in every timeline, no limit, every cost growing a
   step a completion ([rules/costs.md](../rules/costs.md), *Projects*); each, for the rest of the timeline and through
   retirements, +2 a day to Earth's own research and +1% Focus, absolute (20% becomes 21%),
   the whole capped at 100%; both views name the institutes as a source. **The Cortex** adds
   +3 a day to Earth's own research once in every branch, Logistics too: since 449 its
-  Knowledge Exchange talent, no longer the capstone ([cortex.md](cortex.md), *The connections*). **Rationalist's Earth Tech bonus**, and the Theorem like it, multiplies the points
+  Knowledge Exchange talent, no longer the capstone ([cortex.md](cortex.md), *The connections*). **The Cortex Theorem's bonus per positive rank** multiplies the points
   Focus redirects as well as what the player sends, never the part of Earth's research left
-  where it was. The swarm is weaker meanwhile ([battle.md](battle.md), *Wave strength*).
+  where it was (Rationalist's own multiplier went in 515). The swarm is weaker meanwhile ([battle.md](battle.md), *Wave strength*).
   *(defaults, 448)* The gap holds the multiplier with the share; the grant's card shows how
   many are funded, as any repeatable's.
 - **Earth's research ×10, Focus the main lever (Matt, Dec 21; 444).** Three Proving Grounds made
@@ -83,9 +83,10 @@ Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md); the rows as built: 
   ([shipyards.md](shipyards.md), *Shipyard output*), so the fleet moves only through the growth
   rows' timing.
 - **Earth Tech control, "Focus" to the player (Matt, 2026-12-04; 246; Dec 26, 510; Long arc tab, Planning timelines).** Each
-  timeline is a plan to push one record. Focus's share has three sources: institutes (448, above), a timeline record
+  timeline is a plan to push one record. Focus's share has two sources: institutes (448, above) and a timeline record
   (the best Earth Tech made in a timeline sets a base, a closed form, growing timeline to
-  timeline) and ideology, 0.25% per positive rank summed over the axes (placeholder). An
+  timeline); ideology ranks gave it 0.25% each until 515 (Matt), which moved Rationalist to Earth's own
+  research. An
   ordinary timeline 1 ends near 1-2% control. *(Matt, Dec 22; 451, replacing "above 10% is late
   Act 2 at the earliest")* Focus at about 10-15% by the end of Act 2 is okay: tentative, to be
   judged by how it feels in play. Shown on the Timeline records and the Focus tile.
@@ -95,10 +96,10 @@ Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md); the rows as built: 
   above), to the checked tracks (nothing checked: nothing
   redirected, 220's default); **Active**, all the player sends (the
   funnel, the Proving Grounds, Experiment Lab runs (unbuilt)), even across the checked
-  tracks, one checkbox a track, and multiplied by Rationalist standing, as Focus is since 448 (220's mock value, 1 + 2.5% per positive rank, a placeholder). The pick holds for the timeline.
+  tracks, one checkbox a track, and, with Focus, multiplied only by a Cortex Theorem's part per positive rank (Matt, 515: the Rationalist multiplier went). The pick holds for the timeline.
   **An unpicked "Pick one" row no longer holds up its track (Matt, 2026-12-07; 293;
   replaces "branch points bank until picked" as built):** later rows are reached at their
-  thresholds as usual; only the unpicked row gives nothing until picked. *(237 built Focus and the multiplier.)* The once-done
+  thresholds as usual; only the unpicked row gives nothing until picked. *(237 built Focus.)* The once-done
   node with a replacement in later timelines is superseded by the next ruling (264).
   Focus runs in the retirement gap (444). **Boredom:** no
   dedicated sink; the existing tools (Dream and the like) grow stronger with upgrades (no

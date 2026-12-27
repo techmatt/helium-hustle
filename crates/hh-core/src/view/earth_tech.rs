@@ -24,23 +24,20 @@ pub struct EarthTechView {
     /// Cortex (448) add to it included; before any multiplier), the funnel's and Proving Grounds'.
     pub passive: Fx,
     /// Earth's own research a day by source, as it lands on the tracks (after the gain
-    /// multipliers and the Rationalist one on Focus's part): the scientists' own first, then
-    /// each project's (444), then the Cortex's (448). They add up to the tracks' `from_passive`
+    /// multipliers and the Theorem's on Focus's part): the scientists' own first, then
+    /// each project's (444), the Cortex's (448) and the Rationalist rank's (515). They add up to the tracks' `from_passive`
     /// and `from_focus`.
     pub own_sources: Vec<OwnSource>,
     pub from_funnel: Fx,
     pub from_proving_grounds: Fx,
     /// Focus (237; Earth Tech control, 246): its share of passive (the Earth Tech record's
     /// base, `focus_record` (its Earth Tech made, timeline and wave bonus, 324) giving
-    /// `focus_base`, plus `focus_per_rank` per positive rank of the ranks below, plus
-    /// `focus_projects`), and what it sends a day to the checked tracks, × `active_mult` (448)
+    /// `focus_base`, plus `focus_projects`), and what it sends a day to the checked tracks, × `active_mult` (448)
     /// and the gain multiplier (0 with none checked).
     pub focus_record: crate::modules::timeline::Record,
     pub focus_base: Fx,
-    pub focus_per_rank: Fx,
     pub focus_share: Fx,
     pub focus: Fx,
-    pub ranks: Vec<AxisRank>,
     /// What each completed project adds to Focus's share (448).
     pub focus_projects: Vec<FocusSource>,
     /// The checked open tracks (Focus's targets; none, and Focus redirects nothing).
@@ -48,10 +45,9 @@ pub struct EarthTechView {
     /// What Earth's scientists would do through a retirement's gap now (444; the Retirement
     /// panel's line); none when a retirement would cost no days.
     pub gap: Option<GapResearch>,
-    /// Active (the funnel's and Proving Grounds', as produced) times the Rationalist
-    /// multiplier (`1 + active_per_rank × positive Rationalist rank`, and the talents' part):
-    /// what goes to Earth. The multiplier is Focus's too (448).
-    pub active_per_rank: Fx,
+    /// Active (the funnel's and Proving Grounds', as produced) times a Cortex Theorem's
+    /// multiplier (its part per positive ideology rank; 1 without it): what goes to Earth.
+    /// Focus's too (448).
     pub active_mult: Fx,
     pub active: Fx,
     /// Earth Tech made this timeline.
@@ -68,11 +64,11 @@ pub struct EarthTechView {
 }
 
 /// One source of Earth's own research (444): `source` is `own` (the scientists'), a
-/// project's id, or `cortex` (448).
+/// project's id, `cortex` (448) or `rationalist` (515).
 #[derive(Debug, Clone, Serialize)]
 pub struct OwnSource {
     pub source: Text,
-    pub name: Text,
+    pub name: String,
     pub per_day: Fx,
 }
 
@@ -90,15 +86,6 @@ pub struct FocusSource {
 pub struct GapResearch {
     pub focused: bool,
     pub tracks: Vec<Text>,
-}
-
-/// One ideology axis's rank, as Focus reads it (a negative rank gives nothing).
-#[derive(Debug, Clone, Serialize)]
-pub struct AxisRank {
-    pub axis: Text,
-    pub rank: i64,
-    /// Its part of Focus's share (0 for a rank of 0 or below).
-    pub share: Fx,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -122,7 +109,7 @@ pub struct TrackView {
     /// Its gain a day at the next day's rates (as `EarthTechView`'s): passive (what projects and
     /// the Cortex add to Earth's own research included, less Focus's share when Focus runs), its
     /// share of Focus when checked, and its share of the funnel's and Proving Grounds' when it is
-    /// a target (both times the Rationalist multiplier); and those parts.
+    /// a target (both times the Theorem's multiplier); and those parts.
     pub rate: Fx,
     pub from_passive: Fx,
     pub from_focus: Fx,
@@ -189,15 +176,19 @@ pub struct TechPartView {
 /// Earth's own research by source, `base` its day before any multiplier: what the
 /// tracks gain of it, split as the sources stand in `base` (each is spread over the tracks
 /// alike), the scientists' own taking the remainder.
-fn own_sources(g: &GameState, tracks: &[TrackView], base: Fx) -> Vec<OwnSource> {
+fn own_sources(r: &Rules, g: &GameState, tracks: &[TrackView], base: Fx) -> Vec<OwnSource> {
     let total = tracks.iter().fold(Fx::ZERO, |a, t| a.saturating_add(t.from_passive).saturating_add(t.from_focus));
     if base <= Fx::ZERO {
         return Vec::new();
     }
-    let mut v = vec![OwnSource { source: "own", name: "Earth's scientists", per_day: total }];
+    let mut v = vec![OwnSource { source: "own", name: "Earth's scientists".into(), per_day: total }];
     let projects = crate::modules::projects::earth_research(g);
-    let mut added: Vec<(Text, Text, Fx)> = projects.iter().map(|(p, a)| (p.id.as_str(), p.name.as_str(), *a)).collect();
-    added.push(("cortex", "Knowledge Exchange (Cortex)", et::cortex_research(g)));
+    let mut added: Vec<(Text, String, Fx)> =
+        projects.iter().map(|(p, a)| (p.id.as_str(), p.name.clone(), *a)).collect();
+    added.push(("cortex", "Knowledge Exchange (Cortex)".into(), et::cortex_research(g)));
+    let axis = crate::modules::ideology::RESEARCH_AXIS;
+    let rank = format!("{} rank {}", super::numbers::capitalize(axis), crate::modules::ideology::rank(r, g, axis));
+    added.push((axis, rank, crate::modules::ideology::research_added(r, g)));
     for (source, name, amount) in added.into_iter().filter(|x| x.2 > Fx::ZERO) {
         let per_day = if total == base { amount } else { total * (amount / base) };
         v[0].per_day -= per_day;
@@ -228,8 +219,8 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>, skip: bool) -> 
     let c = content();
     let s = &g.saga.earth_tech;
     let t = g.saga.timeline.as_ref().expect("active");
-    // The next day as it would play: its flows, and the ideology ranks its end reads (Focus,
-    // the Rationalist multiplier), so the rates shown are what lands.
+    // The next day as it would play: its flows, and the ideology ranks its end reads (Earth's
+    // research, the Theorem's multiplier), so the rates shown are what lands.
     let h = next.unwrap_or(g);
     let flows = h.run.today.flows.get(EARTH_TECH_POINTS);
     let from_proving_grounds = flows.and_then(|f| f.get(PROVING_GROUNDS)).map_or(Fx::ZERO, |f| f.produced);
@@ -356,28 +347,19 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>, skip: bool) -> 
         funnel: s.funnel,
         funnel_step: r.p.earth_tech.funnel_step,
         passive: base,
-        own_sources: own_sources(h, &tracks, base),
+        own_sources: own_sources(r, h, &tracks, base),
         from_funnel,
         from_proving_grounds,
         focus_record: crate::modules::timeline::records(r, h).earth_tech,
         focus_base: et::focus_base_share(r, h),
-        focus_per_rank: r.p.earth_tech.focus_per_rank,
         focus_share: et::focus_share(r, h),
         focus,
-        ranks: crate::content::AXES
-            .iter()
-            .map(|&a| {
-                let rank = crate::modules::ideology::rank(r, h, a);
-                AxisRank { axis: a, rank, share: et::rank_focus_share(r, rank) }
-            })
-            .collect(),
         focus_projects: crate::modules::projects::focus_added(h)
             .into_iter()
             .map(|(p, share)| FocusSource { project: &p.id, name: &p.name, share })
             .collect(),
         gap: gap_research(r, g, &checked),
         checked,
-        active_per_rank: r.p.earth_tech.rationalist_active_per_rank,
         active_mult,
         active: (from_funnel + from_proving_grounds) * active_mult,
         made: t.earth_tech_made,

@@ -56,7 +56,7 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   the record, no replay; best-effort replay on today's rules reports where a log stops
   working; exact replay at the log's revision stays `scripts/baseline.py`'s.
 - **Ideology parity (Matt, 2026-11-27; 130, targets placeholders).** One committed player per
-  axis at each skill (funds its axis, uses its boredom tool, buys its tagged buildings, a
+  axis at each skill (funds its axis, uses its boredom tool, a
   sensible retirement), read by `hh-sim axes`. *Since 221* each is the generalist committed
   to the axis (medium less what it does not know, 433; *since 245* it runs its axis's tool command,
   Dream or Theorize, as the Nationalist buys Domes; *since 367*, executor default, every

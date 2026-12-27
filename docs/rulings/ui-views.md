@@ -42,8 +42,8 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
   - **Earth Tech, round 2 (Matt, 2026-12-03; 220).** The design's four categories (Industry,
     Space, Society; Fringe opened by Dr. Quinn's scene since 248, and not shown at all until
     it opens, nothing hinting at it: Matt, 2026-12-07; 289). Three sources: Passive even across all (default: the open ones); Focus,
-    the Earth Tech record's base plus 0.25% per positive rank summed (246), to the checked;
-    Active even across the checked, times Rationalist. Checkboxes stay, drawn as each
+    the Earth Tech record's base and the institutes' part (246, 448), to the checked;
+    Active even across the checked. Checkboxes stay, drawn as each
     category's emblem in the Cortex's language, lit when checked; nodes are Cortex nodes with
     hover cards (what a node gave and when). An either/or node is a "Pick one" socket (its "Pick one" tag only while the
     choice waits: Matt, Dec 15; 374): until
@@ -54,7 +54,7 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
     No node card is labeled a placeholder (Matt, Dec 15; 374: Acts 1-2 show no placeholder
     label). Spec and defaults: [ui/earth-tech.md](../ui/earth-tech.md).
     224 built passive, the funnel and the Proving Grounds ([earth-tech.md](earth-tech.md));
-    237 built Focus and the Rationalist multiplier ([earth-tech.md](earth-tech.md)); Active's
+    237 built Focus ([earth-tech.md](earth-tech.md)); Active's
     Experiment Lab runs are ruled again (Dec 4) and not built yet; the view's shape stands.
 - **Space battle (Matt, 2026-12-02; 208).** Began as a mock takeover to see whether a cheap
   model carries a picture worth watching; spec [ui/battle.md](../ui/battle.md). Waves, the

@@ -1,5 +1,5 @@
 //! **ideology**: three axes funded zero-sum by the Fund commands; geometric
-//! ranks; the per-rank modifier; milestones (a project at rank 5, a passive at 10);
+//! ranks; what each rank does (outputs, the boredom tool, land, Earth's research); milestones (a project at rank 5, a passive at 10);
 //! the career's best ranks and the career-wide record (docs/rules/ideology.md).
 
 use std::collections::BTreeMap;
@@ -23,7 +23,14 @@ pub static DEF: ModuleDef = ModuleDef {
             param("max_rank", K::Int, Some(("1", "1000")), "highest rank either way"),
             param("fund_push", K::Fx, Some(("0", "1000")), "score a Fund command adds to its axis"),
             param("fund_cross_penalty", K::Fx, Some(("0", "10")), "fraction of the push taken from each other axis"),
-            param("rank_multiplier", K::Fx, Some(("1", "10")), "an axis's modifier m is this to the power of its rank: tagged buildings and research cost ÷m, its boredom tool works ×m"),
+            param("output_gain_per_rank", K::Fx, Some(("0", "10")), "an axis's outputs (the resources its content rows name) are made this share more per rank above 0"),
+            param("output_loss_per_rank", K::Fx, Some(("0", "1")), "an axis's outputs are made this share less per rank below 0, never below nothing"),
+            param("tool_gain_per_rank", K::Fx, Some(("0", "10")), "an axis's boredom tool works this share better per rank above 0"),
+            param("tool_loss_per_rank", K::Fx, Some(("0", "1")), "an axis's boredom tool works this share worse per rank below 0"),
+            param("tool_floor", K::Fx, Some(("0", "1")), "the least share of its base an axis's boredom tool ever works at"),
+            param("land_cut_per_rank", K::Fx, Some(("0", "1")), "the next land purchase costs this share less per Humanist rank above 0"),
+            param("land_cut_max", K::Fx, Some(("0", "1")), "the most Humanist ranks ever cut the land price by"),
+            param("research_per_rank", K::Fx, Some(("0", "1000000")), "Earth Tech a day added to Earth's own research per Rationalist rank above 0"),
             param("milestone_ranks", K::IntList, Some(("1", "1000")), "each axis's milestone ranks, ascending: the Ideologies card's slots (a project opens at the first, a passive holds at `passive_rank`)"),
             param("passive_rank", K::Int, Some(("1", "1000")), "the milestone rank whose passive is on while the axis's current rank is at least it"),
             param("passive_nationalist", K::FxMap, Some(("0", "100")), "Nationalist's milestone passive: modifier keys and their factors"),
@@ -43,7 +50,14 @@ pub struct Params {
     pub max_rank: i64,
     pub fund_push: Fx,
     pub fund_cross_penalty: Fx,
-    pub rank_multiplier: Fx,
+    pub output_gain_per_rank: Fx,
+    pub output_loss_per_rank: Fx,
+    pub tool_gain_per_rank: Fx,
+    pub tool_loss_per_rank: Fx,
+    pub tool_floor: Fx,
+    pub land_cut_per_rank: Fx,
+    pub land_cut_max: Fx,
+    pub research_per_rank: Fx,
     pub milestone_ranks: Vec<i64>,
     pub passive_rank: i64,
     /// Each axis's passive, by axis id: modifier key -> factor.
@@ -67,7 +81,14 @@ impl Params {
             max_rank: mc.int("max_rank"),
             fund_push: mc.fx("fund_push"),
             fund_cross_penalty: mc.fx("fund_cross_penalty"),
-            rank_multiplier: mc.fx("rank_multiplier"),
+            output_gain_per_rank: mc.fx("output_gain_per_rank"),
+            output_loss_per_rank: mc.fx("output_loss_per_rank"),
+            tool_gain_per_rank: mc.fx("tool_gain_per_rank"),
+            tool_loss_per_rank: mc.fx("tool_loss_per_rank"),
+            tool_floor: mc.fx("tool_floor"),
+            land_cut_per_rank: mc.fx("land_cut_per_rank"),
+            land_cut_max: mc.fx("land_cut_max"),
+            research_per_rank: mc.fx("research_per_rank"),
             milestone_ranks: mc.int_list("milestone_ranks"),
             passive_rank: mc.int("passive_rank"),
             passives: AXES.iter().map(|&a| (a.to_string(), mc.fx_map(&format!("passive_{a}")))).collect(),
@@ -246,16 +267,74 @@ pub fn positive_ranks(r: &Rules, g: &GameState) -> i64 {
     AXES.iter().map(|a| rank(r, g, a).max(0)).sum()
 }
 
-/// The axis's one modifier, `m = rank_multiplier ^ rank` (below 1 for a
-/// negative rank, never zero). It does two things only: the axis's tagged
-/// buildings and research cost ÷m, and its boredom tool works ×m (docs/rules/ideology.md).
-pub fn modifier(r: &Rules, g: &GameState, axis: &str) -> Fx {
-    modifier_at(r, rank(r, g, axis))
+/// `1 + gain × rank` above rank 0, `1 − loss × |rank|` below it (515: every per-rank effect is
+/// linear, and a loss is gentler than a gain).
+fn swing(rank: i64, gain: Fx, loss: Fx) -> Fx {
+    if rank >= 0 {
+        Fx::ONE.saturating_add(gain.mul_int(rank))
+    } else {
+        Fx::ONE - loss.mul_int(-rank)
+    }
 }
 
-/// `rank_multiplier ^ rank` for a given rank.
-pub fn modifier_at(r: &Rules, rank: i64) -> Fx {
-    r.p.ideology.rank_multiplier.pow_int(rank).unwrap_or(Fx::MAX).max(Fx::EPSILON)
+/// The axis whose rank moves what is made of `resource` (its content row's `ideology`), if any:
+/// Energy, Credits, Regolith and Ice belong to none.
+pub fn output_axis(resource: &str) -> Option<&'static str> {
+    crate::content::content().resource(resource).and_then(|x| x.ideology.as_deref())
+}
+
+/// The multiplier an axis at `rank` puts on its outputs (515), never below 0.
+pub fn output_factor_at(r: &Rules, rank: i64) -> Fx {
+    let p = &r.p.ideology;
+    swing(rank, p.output_gain_per_rank, p.output_loss_per_rank).max(Fx::ZERO)
+}
+
+/// The multiplier on what is made of `resource` now, 1 for one of no axis. On what buildings,
+/// commands and projects make (`economy::resource_factor`, `programs::flows`), never on what a
+/// Buy command buys, a starting stock or a one-time reward.
+pub fn output_factor(r: &Rules, g: &GameState, resource: &str) -> Fx {
+    output_axis(resource).map_or(Fx::ONE, |a| output_factor_at(r, rank(r, g, a)))
+}
+
+/// The multiplier an axis at `rank` puts on its boredom tool (515), never below `tool_floor`.
+pub fn tool_factor_at(r: &Rules, rank: i64) -> Fx {
+    let p = &r.p.ideology;
+    swing(rank, p.tool_gain_per_rank, p.tool_loss_per_rank).max(p.tool_floor)
+}
+
+/// The multiplier on the axis's boredom tool now: the Recreation Dome's cap and daily cut,
+/// Dream's relief, Theorize's relief.
+pub fn tool_factor(r: &Rules, g: &GameState, axis: &str) -> Fx {
+    tool_factor_at(r, rank(r, g, axis))
+}
+
+/// The axis whose positive ranks cut the land price (fixed in code, as the axes are).
+pub const LAND_AXIS: &str = crate::content::HUMANIST;
+
+/// The multiplier a Humanist `rank` puts on the next land purchase's price (515): a rank of 0 or
+/// below does nothing, and the cut stops at `land_cut_max`.
+pub fn land_factor_at(r: &Rules, rank: i64) -> Fx {
+    let p = &r.p.ideology;
+    Fx::ONE - p.land_cut_per_rank.mul_int(rank.max(0)).min(p.land_cut_max)
+}
+
+/// The multiplier on the next land purchase's price now ([`land_factor_at`]).
+pub fn land_factor(r: &Rules, g: &GameState) -> Fx {
+    land_factor_at(r, rank(r, g, LAND_AXIS))
+}
+
+/// The axis whose positive ranks add to Earth's own research (fixed in code, as the axes are).
+pub const RESEARCH_AXIS: &str = crate::content::RATIONALIST;
+
+/// Earth Tech a day a Rationalist `rank` adds to Earth's own research (515): nothing at a rank
+/// of 0 or below.
+pub fn research_at(r: &Rules, rank: i64) -> Fx {
+    r.p.ideology.research_per_rank.mul_int(rank.max(0))
+}
+
+/// What the Rationalist rank adds now ([`research_at`]; `earth_tech::research_added`).
+pub fn research_added(r: &Rules, g: &GameState) -> Fx {
+    research_at(r, rank(r, g, RESEARCH_AXIS))
 }
 
 /// The modifier on every Fund's push (achievements row 1).

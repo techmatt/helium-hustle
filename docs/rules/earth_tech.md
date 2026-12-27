@@ -30,28 +30,28 @@ day's last step (`timeline::tick`, before the calendar moves):
   projects (444, `earth_research_per_day`, times completions: Deep Space Telescope 4 a day,
   Artificial Cognition 3, Laser Uplink 2, each Science Institute Grant 2 (448), the
   timeline's as each project is; Lasting research 2 (514), kept for good) and by the Cortex's five Knowledge Exchanges (449,
-  `earth_research_add`: 3 each). Every point a track gains
+  `earth_research_add`: 3 each) and by the Rationalist rank (515,
+  `ideology::research_added`: `research_per_rank` a day a positive rank). Every point a track gains
   (passive, Focus, Active, a grant, the gap) is × its Cortex gain key (`society_gain_mult`
   and its peers, `earth_tech::gain_mult`; [cortex.md](cortex.md), *Effects*) and ×
   `earth_tech_gain_mult` (Rationalist's rank-10 passive, [ideology.md](ideology.md); Second
   Wave Broken, [achievements.md](achievements.md)).
 - **Focus:** while an open track is ticked ("checked"), each open passive track gives up
-  `focus_share` of its passive, pooled, × the **Rationalist multiplier** (448; *Active*, below)
+  `focus_share` of its passive, pooled, × the **Theorem's multiplier** (448; *Active*, below)
   and split evenly across the checked open tracks, Fringe among them (444). What a track keeps
   is not multiplied. `focus_share`
-  (**Earth Tech control**, Matt 246) has three sources, at most 1 together: the **Earth Tech
+  (**Earth Tech control**, Matt 246) has two sources, at most 1 together: the **Earth Tech
   record's base**, `record_focus_max × E / (E + record_focus_half)` × its timeline's wave
   bonus, `E` the Earth Tech made in the record's ended timeline
-  ([timeline-records.md](timeline-records.md); 0 in timeline 1), `focus_per_rank` per positive ideology rank, summed over the three axes (a negative
-  rank gives nothing), and completed projects' `focus_add` times completions (448: 0.01 a
+  ([timeline-records.md](timeline-records.md); 0 in timeline 1) and completed projects' `focus_add` times completions (448: 0.01 a
   Science Institute Grant, so a share of 20% becomes 21%). Nothing checked: Focus redirects nothing and passive stays even.
 - **Project grants** (248): each completed project's `earth_tech_per_day` reward adds its
   amount (times completions) to its track while the track is open: the Fringe Institute's,
   Fringe's branch project, 10 a day, `passive_per_day`'s rate. Like passive it is not counted
   as made and runs in the retirement gap, but Focus redirects none of it.
 - **Active:** the run's `earth_tech_points` stock (the funnel's and the Proving Grounds')
-  times the **Rationalist multiplier** (`earth_tech::active_mult`, Focus's too), `1 + rationalist_active_per_rank × positive
-  Rationalist rank` plus the Cortex's `active_per_rank_add` × the positive ranks summed over the axes, goes to Earth, split
+  times the **Theorem's multiplier** (`earth_tech::active_mult`, Focus's too), 1 plus the Cortex's
+  `active_per_rank_add` × the positive ideology ranks summed over the axes, goes to Earth, split
   evenly across the **targets**: the ticked open tracks, or every open track when none is
   ticked.
 
@@ -144,7 +144,8 @@ work, [earth_tech_rows.md](earth_tech_rows.md).
 **What carries.** A retirement keeps the timeline's Earth Tech: the run's stock goes to Earth
 first (`career::retire`), before the gap moves the calendar. **The gap grows the
 tracks** (232, 444; `earth_tech::gap_day`): each of its days, before the calendar moves, is a
-normal day of passive, Focus and project grants, by the player's ticks and the Focus share and Rationalist multiplier held at the retirement, and rows its points reach are reached as usual; nothing is sent (no funnel,
+normal day of passive, Focus and project grants, by the player's ticks and the Focus share and Theorem's multiplier held at the retirement, the
+Rationalist rank's part at the rank the fading score gives that day (515), and rows its points reach are reached as usual; nothing is sent (no funnel,
 no Proving Grounds: no run plays). A fall wipes it: points, reached rows and picks go with the timeline. The
 funnel setting, the ticks and what was seen are the mind's and stay. No row is kept through a
 fall: a permanent unlock is a global project instead, its timeline buff granted on every
@@ -165,8 +166,6 @@ build (Artificial Cognition, [projects-rows.md](projects-rows.md); the rule: [ru
 |---|---|---|---|
 | `passive_per_day` | 10 | 0 to 1000000 | Earth Tech each open track with passive growth gains a day on its own. |
 | `funnel_step` | 10 | 1 to 100 | The funnel's step, in percent: its setting is a multiple of this, 0 to 100. |
-| `focus_per_rank` | 0.0025 | 0 to 1 | Focus: the share of passive redirected to the ticked tracks per positive ideology rank, summed over the axes, on top of the Earth Tech record's base. |
-| `rationalist_active_per_rank` | 0.025 | 0 to 10 | What the player sends and what Focus redirects are multiplied by 1 plus this per positive Rationalist rank. |
 | `rows` | 12 | 1 to 100 | The rows every track shares: an upgrade names its row, 1 to this. |
 | `track_total` | 1000000 | 1 to 100000000 | The last row's threshold, a track's end. |
 | `row_exponent` | 1 | 0.1 to 10 | Row k's threshold is `track_total` × (k / rows) to this power. |

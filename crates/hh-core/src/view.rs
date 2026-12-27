@@ -109,7 +109,7 @@ pub struct ResourceView {
     pub known: bool,
 }
 
-/// One factor in a card line's math: `× value` (`÷` when `divide`, `+` when `add`: a flat
+/// One factor in a card line's math: `× value` (`+` when `add`: a flat
 /// addition, applied where it is listed: to the base before the multipliers, or a price's
 /// research surcharge last, 289), named by its source
 /// ("Regolith Processing", "Nationalist rank 2", "1.5 per copy, 3 counted").
@@ -117,7 +117,6 @@ pub struct ResourceView {
 pub struct Factor {
     pub label: String,
     pub value: Fx,
-    pub divide: bool,
     pub add: bool,
 }
 
@@ -148,7 +147,7 @@ pub struct BuildingView {
     pub name: Text,
     pub description: Text,
     pub category: Text,
-    /// The ideology axis it is tagged to (price ÷ its modifier), if any.
+    /// The ideology axis whose boredom tool it is (the Recreation Dome), if any.
     pub ideology: Option<Text>,
     pub owned: u32,
     /// Switched on (the player's setting).
@@ -173,7 +172,7 @@ pub struct BuildingView {
     pub produces: &'static Amounts,
     pub upkeep: &'static Amounts,
     /// The caps it raises: content amounts, before `storage_cap_mult`; boredom's alone has
-    /// its axis's modifier in. `lines` has each as it counts.
+    /// its axis's rank in. `lines` has each as it counts.
     pub stores: BTreeMap<Text, Fx>,
     /// Resources one active copy grants (processors).
     pub grants: BTreeMap<Text, Fx>,
@@ -231,10 +230,10 @@ pub struct CommandView {
     pub costs: BTreeMap<String, Fx>,
     pub produces: BTreeMap<String, Fx>,
     /// What one run does to boredom now, signed (negative: it relieves),
-    /// Dream's and a tagged relief at the axis's modifier.
+    /// Dream's and Theorize's relief at their axis's rank.
     pub boredom: Fx,
     /// A boredom tool's `boredom` as its math (289; Theorize's 499): the base relief, each
-    /// upgrade (Dream's Meditation Gardens, the axis's modifier, the talents on it), = the
+    /// upgrade (Dream's Meditation Gardens, the axis's rank, the talents on it), = the
     /// total. None for every other command.
     pub boredom_math: Shown<Option<LineMath>>,
     /// (489) The credits one run pays as the card shows them: `produces`' credits × the factor
@@ -242,13 +241,14 @@ pub struct CommandView {
     /// makes no credits.
     pub pays: Shown<Option<LineMath>>,
     /// (499) The science one run makes (`produces`' own figure) as its math: its content amount,
-    /// the axis's modifier, what talents add, then the production bonuses. None for Buy Science
+    /// what talents add, then the production bonuses, the Rationalist rank last. None for Buy Science
     /// and every command that makes none.
     pub science_math: Shown<Option<LineMath>>,
     /// (489) What one Promote adds to its good's demand today, in percentage points, with the
     /// math; none before Market Awareness and for every other command.
     pub promote_math: Shown<Option<LineMath>>,
-    /// (513) Buy Power's credits and energy a run, each with its math; empty for every other.
+    /// (513) Buy Power's credits and energy a run, each with its math; (515) the Insight any
+    /// command makes, with the Humanist rank on it. Empty for every other.
     pub flow_math: Shown<BTreeMap<String, LineMath>>,
     /// The axis whose boredom tool it is (its relief × that axis), if any.
     pub ideology: Option<Text>,
@@ -445,8 +445,8 @@ pub struct AxisView {
     /// Scores (in size) where this rank and the next start, for a progress bar.
     pub rank_score: Fx,
     pub next_rank_score: Fx,
-    /// The axis's modifier `m` now (tagged buildings cost ÷m, its boredom tool ×m).
-    pub modifier: Fx,
+    /// What its boredom tool works at now (`ideology::tool_factor`: 1.5 at rank 5).
+    pub tool: Fx,
     /// Its milestone slots (283), in rank order.
     pub milestones: Vec<ideology_effects::MilestoneView>,
 }
@@ -1109,7 +1109,7 @@ fn axes(r: &Rules, g: &GameState) -> Vec<AxisView> {
                 rank,
                 rank_score: ideology::score_for_rank(r, rank.abs()),
                 next_rank_score: ideology::score_for_rank(r, rank.abs() + 1),
-                modifier: ideology::modifier_at(r, rank),
+                tool: ideology::tool_factor_at(r, rank),
                 milestones: ideology_effects::milestones(r, g, a),
             }
         })

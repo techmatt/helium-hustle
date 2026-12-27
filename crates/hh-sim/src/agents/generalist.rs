@@ -155,7 +155,7 @@ const MAX_LOADS: i64 = 40;
 /// Buy Science doubled, and Advanced Blueprints (20) waited for years.
 const RESEARCH_FIRST: i64 = 30;
 /// The dearest Abstract Theorems tier `theorems` makes the focus (367), by its price now:
-/// Class A and S only once Rationalist rank and discounts bring them under this (462, 497).
+/// Class A and S only once discounts bring them under this (462, 497; 515: no rank does).
 const THEOREM_MAX: i64 = 10_000; // the `theorem_max` knob's default since 378
 /// A material it makes is valued at this percent of its buy price (strategy).
 const MADE_SHARE: i64 = 25;

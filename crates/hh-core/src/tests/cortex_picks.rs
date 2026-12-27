@@ -126,14 +126,12 @@ fn a_logic_talent_takes_a_fifth_off_every_research() {
     let r = rules();
     let mut g = r.new_game(7);
     let price = |g: &GameState, id: &str| research::price(&r, g, content().research_item(id).unwrap());
-    let untagged = content().research.iter().filter(|x| x.ideology.is_none());
-    let before: Vec<_> = untagged.map(|x| (x.id.as_str(), price(&g, &x.id))).collect();
-    let theorem = price(&g, "abstract_theorems_s");
+    let before: Vec<_> = content().research.iter().map(|x| (x.id.as_str(), price(&g, &x.id))).collect();
     hold(&mut g, "logic-memory", None);
     for (id, was) in before {
         assert_eq!(price(&g, id), was * f("0.8"), "{id}");
     }
-    assert_eq!((theorem, price(&g, "abstract_theorems_s")), (f("40000"), f("32000")));
+    assert_eq!(price(&g, "abstract_theorems_s"), f("32000"));
 }
 
 #[test]

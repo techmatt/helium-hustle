@@ -120,7 +120,7 @@ pub struct EarthTechRead {
     pub tracks: Vec<(String, u32, u32, Fx)>,
     pub intervened: bool,
     /// At the same tick (246): the timeline's Earth Tech made (Active) and Earth Tech
-    /// control (Focus's share: the record's base plus the ranks').
+    /// control (Focus's share).
     pub made: Fx,
     pub control: Fx,
     /// The most control (Focus's share) any tick of the timeline up to the arrival had.

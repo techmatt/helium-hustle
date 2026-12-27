@@ -67,7 +67,8 @@ that the index no longer lists (delete it).
 1), every named checkpoint comes due, and the expert played on from its 1.7 file does an Act 2 quest
 (`live::expert_past_act_1`, which the slow test `the_live_players_play_past_act_1` asks too). When the spec's
 seed no longer does, `make`, and so the full lane's rebuild, tries the next 30 seeds, sets the first that fits in
-`configs/sim/checkpoints.json` and says so in one line; commit that file too. About one seed in four fits.
+`configs/sim/checkpoints.json` and says so in one line; commit that file too. About one seed in 25 fits (515: 7 of 180), so that search
+often misses: find one by hand over 100 or more.
 Only if none does it fails, the old seed's files written. `make --seed N` or `--dir D` never searches.
 By hand, `checkpoints make --find FIRST..LAST`
 plays seeds in turn and names the first that fits; its line a seed says which timelines won which waves, the side

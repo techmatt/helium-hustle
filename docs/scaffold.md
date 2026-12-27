@@ -49,8 +49,8 @@ One tick is one day; a year is `modules.economy.params.days_per_year` days. Noth
   (`career::gap`), and `G` is added to the timeline day
   (`timeline::on_retire`). So **the gap of Act 1's end is only a decay interval (no timeline
   exists yet), and every later gap spends calendar time**. No boredom or run day passes in
-  it; Earth Tech's tracks gain `G` days of Earth's own research, split by the ticks, Focus
-  share and Rationalist multiplier held at the retirement (444, 448). Passive alone gives a
+  it; Earth Tech's tracks gain `G` days of Earth's own research, split by the ticks and Focus
+  share held at the retirement (444), the Rationalist rank's part falling with its score (515). Passive alone gives a
   track `passive_per_day · days_per_year · Y` by the arrival, `Y` the timeline's years, of its
   `track_total`; each source added on day `d` (a project, an institute, a Knowledge Exchange) adds its
   amount × the days left after `d`, over the passive tracks (earth_tech.md). From the arrival `G = 0` and only a forced retirement
@@ -127,14 +127,14 @@ The config only makes `phase_days` rise. **While `phase_rates` rise too** (as th
 is convex (each phase's rate is higher, then it compounds) and `f` concave: every lever below
 buys less the longer the run already is, except a stretch. The rest of this page assumes it.
 
-**More cap** (additive; a working Recreation Dome's `store` on boredom × m(Nationalist),
+**More cap** (additive; a working Recreation Dome's `store` on boredom × t(Nationalist), `t` an axis's boredom-tool factor, linear in its rank,
 `content/buildings.json`; achievement row 4's `boredom_cap`, flat, every run): `L = f((cap + x) / μ)` for `x` added. Near the end a unit of cap
 buys `1 / rate(L)` days, so in the escalation the same cap buys `e` times fewer days each
 year, and the cap for a run of `k × L0` is `Bor(k × L0)`: geometric in `k`.
 
 **Flat relief `ρ` a day** (Dream's
-`(relief + gardens) × m(Humanist)` an execution; Theorize's negative `boredom` × m(Rationalist)
-an execution; each working Dome's `boredom_relief` × m(Nationalist) a day; with its talent (497), each full
+`(relief + gardens) × t(Humanist)` an execution; Theorize's negative `boredom` × t(Rationalist)
+an execution; each working Dome's `boredom_relief` × t(Nationalist) a day; with its talent (497), each full
 pad launch's `pad_launch_boredom_cut`, at most once a pad every `launch_cooldown` × `pad_return_mult` days (Rapid Cycling halves it); so `ρ` = executions a day ×
 relief + the domes' cut + the launches'): boredom floors at zero, so nothing accrues while `rate(d) ≤ ρ`. With `d*` the first
 day `rate(d*) > ρ`, `L` solves

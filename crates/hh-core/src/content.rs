@@ -169,6 +169,10 @@ pub struct Resource {
     /// Energy and Epiphany keys). Absent: none.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub output_modifiers: Vec<String>,
+    /// The ideology axis whose rank moves what is made of it (515; `ideology::output_factor`),
+    /// if any.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ideology: Option<String>,
 }
 
 /// What must hold before a building can be bought or a command run.
@@ -224,7 +228,7 @@ pub enum BuildingEffect {
     /// Each working one adds `amount` to every Dream's relief, before its factors (271: the
     /// Meditation Garden, `dream::relief`).
     DreamRelief { amount: Fx },
-    /// Each working one takes `amount` × its tagged axis's modifier off boredom every day, not
+    /// Each working one takes `amount` × its axis's boredom-tool factor off boredom every day, not
     /// below zero (361: the Recreation Dome's small daily cut, `boredom::building_relief`).
     BoredomRelief { amount: Fx },
 }
@@ -237,8 +241,9 @@ pub struct Building {
     /// `core`, `capacity`, `extraction`, `processing`, `trade`, `science`;
     /// overclocks target `extraction` and `processing`.
     pub category: String,
-    /// The ideology axis it is tagged to, if any: its price is ÷ that axis's
-    /// modifier, and a boredom effect it has is × it (ideology.md).
+    /// The ideology axis whose boredom tool it is, if any (the Recreation Dome): its boredom
+    /// effects are × that axis's tool factor (ideology.md). Its price never moves with a rank (515).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ideology: Option<String>,
     pub requires: Requirement,
     pub land: u32,
@@ -334,11 +339,11 @@ pub struct Command {
     pub requires: Requirement,
     pub costs: Amounts,
     pub produces: Amounts,
-    /// Flat boredom added per execution (negative: relief, × its tagged
-    /// axis's modifier when it has one).
+    /// Flat boredom added per execution (negative: relief, × its axis's
+    /// boredom-tool factor when it has one).
     pub boredom: Fx,
     /// The ideology axis whose boredom tool it is, if any (Dream, Theorize):
-    /// its relief and (499) what `produces` makes are × that axis's modifier. Using it never moves the axis's score
+    /// its relief is × that axis's tool factor. Using it never moves the axis's score
     /// (Matt, 242: only Fund does).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ideology: Option<String>,
@@ -571,10 +576,6 @@ pub struct Research {
     pub cost: Fx,
     /// Another research item that must come first.
     pub requires: Option<String>,
-    /// The ideology axis it is tagged to, if any: its science price is ÷ that axis's
-    /// modifier (361: the Abstract Theorems, Rationalist; `research::price`).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub ideology: Option<String>,
     pub effect: Option<ResearchEffect>,
     pub visible_when: Visibility,
     /// This run's trigger for its group: it must hold even for an item bought in an

@@ -2,7 +2,7 @@
 //! modifier key's value is the product of every live source naming it
 //! (earned achievements, the waves' among them, completed quests' `modifier` unlocks, completed
 //! projects, research done this run, held Earth Tech upgrades and track levers, the timeline's
-//! launches, career bonuses, Cortex talents, Humanist ranks, ideology milestone passives), 1 with none.
+//! launches, career bonuses, Cortex talents, ideology milestone passives), 1 with none.
 //! Derived on demand, never stored, so it can't go stale.
 
 use std::collections::BTreeMap;
@@ -23,9 +23,8 @@ struct Sources {
     projects: Vec<(&'static Project, Fx)>,
     research: Vec<(&'static str, Fx)>,
     /// The key is one of the rules' own sources' keys (305: compared once, here): the
-    /// shipments' launches, the Humanist ranks' Insight yield, Buy Power's career scaling.
+    /// shipments' launches, Buy Power's career scaling.
     launches: bool,
-    humanist: bool,
     career: bool,
     /// The key's Earth Tech rows, track levers and Cortex terms, each found once (305).
     tech: &'static [crate::modules::earth_tech::HeldModifier],
@@ -48,7 +47,6 @@ fn sources(key: &str) -> Option<&'static Sources> {
                     k,
                     Sources {
                         launches: k == crate::modules::scouts::LAUNCH_KEY,
-                        humanist: k == crate::modules::cortex::YIELD_KEY,
                         career: k == BUY_POWER_KEY,
                         ..Default::default()
                     },
@@ -126,8 +124,6 @@ pub enum Source {
     Career,
     /// A Cortex talent (a node, a split's part `node#k`, a Grand Theorem).
     Cortex(&'static str),
-    /// Insight yield from positive Humanist ranks.
-    Humanist,
     /// An axis's milestone passive (283: on while its rank is at least `passive_rank`).
     Ideology(&'static str),
 }
@@ -169,7 +165,6 @@ impl Source {
             }
             Source::Career => "Career peak power".to_string(),
             Source::Cortex(id) => format!("{} (Cortex)", crate::modules::cortex::talent_name(id)),
-            Source::Humanist => "Humanist ranks".to_string(),
             Source::Ideology(axis) => {
                 format!("{} milestone passive", crate::view::numbers::capitalize(axis))
             }
@@ -222,9 +217,6 @@ fn each_source(r: &Rules, g: &GameState, key: &str, mut f: impl FnMut(Source, Fx
         }
     }
     crate::modules::cortex::sources_in(r, g, s.talents, |id, x| f(Source::Cortex(id), x));
-    if s.humanist {
-        f(Source::Humanist, crate::modules::cortex::humanist_factor(r, g));
-    }
     crate::modules::ideology::passive_sources(r, g, key, |a, x| f(Source::Ideology(a), x));
     if s.career {
         f(Source::Career, crate::modules::career::buy_power_mult(r, g));

@@ -429,20 +429,26 @@ def achievements(d):
 
 def ideology(d):
     p = d.params["ideology"]
-    m = num(p["rank_multiplier"])
+
+    def share(key):
+        return num(Decimal(p[key]) * 100) + "%"
+
+    def either(gain, loss):
+        return f"+{share(gain)} a rank above 0, \u2212{share(loss)} a rank below"
+
     axes = [c["effect"]["axis"] for c in d.commands if (c["effect"] or {}).get("type") == "fund"]
     divisor = d.params["projects"]["rank_fund_divisor"]
-    # The dump's per-rank rows that no tag gives, in words.
+    # The dump's per-rank rows that are neither an output's nor a boredom tool's, in words.
     others = {
-        "Introspect: Insight made": lambda r: f"Introspect makes {num((Decimal(r['value']) - 1) * 100)}% more Insight",
-        "Earth Tech: Focus and Active": lambda r:
-            f"Focus and the Earth Tech you send are {num((Decimal(r['value']) - 1) * 100)}% stronger",
-        "Earth concern a day": lambda r: f"The alert level rises {num(r['value'])} more a day",
+        "Land price": lambda r: f"the next land purchase costs {share('land_cut_per_rank')} less per positive rank "
+                                f"(at most {share('land_cut_max')} less)",
+        "Earth's own research a day": lambda r: f"Earth's own research makes {num(r['value'])} more Earth Tech a day per positive rank",
+        "Earth concern a day": lambda r: f"the alert level rises {num(r['value'])} more a day per positive rank",
     }
     blocks = []
     for axis in axes:
-        tagged = [b for b in d.buildings if b["ideology"] == axis]
-        research = [r for r in d.research if r.get("ideology") == axis]
+        made = [r["name"] for r in load("resources") if r.get("ideology") == axis]
+        tagged = [b for b in d.buildings if b.get("ideology") == axis]
         tools = []
         for b in tagged:
             does = []
@@ -452,24 +458,22 @@ def ideology(d):
                 elif e["type"] == "boredom_relief":
                     does.append(f"boredom \u2212{num(e['amount'])} a day")
             if does:
-                tools.append(f"{b['name']}: {', '.join(does)} a copy, each \u00d7{m} a rank")
+                tools.append(f"{b['name']}: {', '.join(does)} a copy")
         for c in d.commands:
             if c.get("ideology") == axis:
                 flat = (c["effect"] or {}).get("type") == "dream"
                 relief = Decimal(d.params["dream"]["relief"]) if flat else -Decimal(c["boredom"])
-                makes = f", makes {d.costs(c['produces'])}" if c["produces"] else ""
-                tools.append(f"{c['name']}: relieves {num(relief)} boredom each time it runs, \u00d7{m} a rank; "
-                             f"costs {d.costs(c['costs'])}{makes}")
-        if not tools:
-            raise ValueError(f"{axis}: no boredom tool")
-        per = [f"Tagged buildings{' and research' if research else ''} cost \u00f7{m} a rank (never land)",
-               f"The boredom tool works \u00d7{m} a rank"]
-        known = {f"{x['name']} " for x in [*tagged, *research]} | {
+                tools.append(f"{c['name']}: relieves {num(relief)} boredom each time it runs; costs {d.costs(c['costs'])}")
+        if not tools or not made:
+            raise ValueError(f"{axis}: no boredom tool or no output")
+        known = {f"{x} made" for x in made} | {
+            f"{b['name']} boredom {x}" for b in tagged for x in ("cap", "cut a day")} | {
             f"{c['name']} relief" for c in d.commands if c.get("ideology") == axis}
+        ranked = []
         for r in d.cards[f"ideology:{axis}.rank"]["rows"]:
             if r["what"] in others:
-                per.append(others[r["what"]](r) + " per positive rank")
-            elif not any(r["what"].startswith(k) for k in known):
+                ranked.append(others[r["what"]](r))
+            elif r["what"] not in known:
                 raise ValueError(f"{axis}: a per-rank effect this script doesn't word: {r['what']}")
         body = []
         for rank in p["milestone_ranks"]:
@@ -479,25 +483,25 @@ def ideology(d):
                              f"{rank // divisor}): {join(shown(d.cards[f'projects:{x['id']}']))}"])
             if rank == p["passive_rank"]:
                 rows = d.cards[f"ideology:{axis}.passive"]["rows"]
-                body.append([str(rank), "passive", "; ".join(f"{r['what']} \u00d7{num(r['value'])}" for r in rows)
-                             + f", while the rank is at least {rank}"])
+                body.append([str(rank), "passive", "; ".join(
+                    f"{r['what']} {signed((Decimal(r['value']) - 1) * 100)}%" for r in rows)
+                    + f", while the rank is at least {rank}"])
             elif not held:
                 body.append([str(rank), "", "Requires Act 3"])
         blocks.append("\n\n".join([
             f"## {axis.capitalize()}",
-            "- **Per rank:** " + "; ".join(per) + ".",
-            "- **Tagged buildings:** " + ", ".join(b["name"] for b in tagged) + ".\n"
-            "- **Tagged research:** " + (", ".join(r["name"] for r in research) or "none") + ".\n"
-            "- **Boredom tool:** " + "; ".join(tools) + ".",
-            table(["Rank", "Kind", "Milestone"], body)]).replace(".\n\n- **Tagged b", ".\n- **Tagged b"))
-    focus = num(Decimal(d.params["earth_tech"]["focus_per_rank"]) * 100)
+            f"- **Outputs:** {' and '.join(made)}, {either('output_gain_per_rank', 'output_loss_per_rank')}.\n"
+            f"- **Boredom tool:** {'; '.join(tools)}. {either('tool_gain_per_rank', 'tool_loss_per_rank')}, never under "
+            f"{share('tool_floor')} of that.\n"
+            f"- **Passive:** {'; '.join(ranked)}.",
+            table(["Rank", "Kind", "Milestone"], body)]))
     return {"ideology.md": page(
-        "Ideology milestones",
-        f"Every positive rank, on any axis, also adds {focus}% to Focus's share. A negative rank turns the "
-        f"\u00d7{m} and \u00f7{m} the other way and gives nothing else. Rules: [../rules/ideology.md](../rules/ideology.md); "
+        "Ideology ranks and milestones",
+        "Every per-rank effect is linear in the rank; a passive line does nothing at a negative rank. An output is what "
+        "is made of the resource, never what is bought. Rules: [../rules/ideology.md](../rules/ideology.md); "
         "rulings: [../rulings/boredom.md](../rulings/boredom.md). Edit: `configs/baseline.json` (`ideology`), the "
-        "`ideology` field in `content/buildings.json`, `content/research.json` and `content/commands.json`, and "
-        "`content/projects.json`.", *blocks)}
+        "`ideology` field in `content/resources.json` (outputs), `content/buildings.json` and `content/commands.json` "
+        "(boredom tools), and `content/projects.json`.", *blocks)}
 
 
 # ---- the run ----

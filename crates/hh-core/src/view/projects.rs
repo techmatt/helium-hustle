@@ -318,6 +318,10 @@ fn reward_text_of(r: &Rules, p: &Project, times: u32) -> Vec<String> {
                 Some(cat) => format!("{cat} research bought earlier this timeline costs ×{}", two_places(*mult)),
                 None => format!("Research bought earlier this timeline costs ×{}", two_places(*mult)),
             },
+            // Paid once a completion, on the land owned that day.
+            ProjectReward::LandOwnedAdd { share } => {
+                format!("{}% more land at once when it completed", two_places(share.mul_int(100)))
+            }
             ProjectReward::ProducePerDay { resource, amount } => {
                 format!("+{} {}/day", two_places(all(*amount)), name(resource))
             }

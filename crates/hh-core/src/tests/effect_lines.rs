@@ -113,11 +113,11 @@ fn the_cards_matt_named_read_as_ruled() {
     let talent = all(&crate::view::effects::talent(content().cortex.effect("serenity-sleep#0").unwrap()));
     assert_eq!(talent, ["Dream upgrade: 20% Boredom relief"]);
     // A Garden's per-copy number is the current one, the player's bonuses in (the math on
-    // hover): the Humanist modifier scales it.
+    // hover): the Humanist rank scales it.
     g.run.resources.insert("boredom".into(), crate::fx::Fx::ZERO);
     super::set_rank(&r, &mut g, "humanist", 3);
     let v = r.view(&g);
-    let m = crate::modules::ideology::modifier(&r, &g, "humanist");
+    let m = crate::modules::ideology::tool_factor(&r, &g, "humanist");
     assert!(m > crate::fx::Fx::ONE, "a Humanist rank");
     let item = &v.building("meditation_garden").unwrap().effects[0].items[0];
     assert_eq!(item.value, -(f("0.5") * m));

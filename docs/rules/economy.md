@@ -43,11 +43,13 @@ ones' grants, paid or not (programs.md). Launch Pads owned and pads are matched
 switching off, the Lava-Tube Vault): [buildings.md](buildings.md).
 
 **Land.** The next land purchase costs
-`land_base_cost × step ^ land_bought × land_cost_mult × (1 + rush)`
+`land_base_cost × step ^ land_bought × land_cost_mult × humanist × (1 + rush)`
 credits and gives `land_per_purchase × land_gain_mult` land, rounded down (the Mining
 Charter's ×1.25, 271; `economy::land_gain`, every land gain), where `step` is
-1 + (`land_cost_scaling` − 1) × `land_cost_growth_mult` (`land_step`) and `rush` is the share ATLAS's
-Land rush adds now ([atlas.md](atlas.md), *Effects*). The land owned
+1 + (`land_cost_scaling` − 1) × `land_cost_growth_mult` (`land_step`), `humanist` the Humanist
+rank's cut now (515; [ideology.md](ideology.md), *What a rank does*) and `rush` the share ATLAS's
+Land rush adds now ([atlas.md](atlas.md), *Effects*). The Charter's completion also grants a
+quarter of the land owned that day ([projects-rewards.md](projects-rewards.md), `land_owned_add`). The land owned
 (`economy::land_owned`: the free land plus the land under paid copies) is what ATLAS notices
 and grows with (307). `land_bought` counts this run's purchases.
 
@@ -128,7 +130,7 @@ A refused action changes nothing.
 | `starting_resources` | energy 20, land 30 | 0 to 1000000000 | Resources at the start of every run, by id. |
 | `starting_buildings` | data_center 1, solar_panel 1 | 0 to 1000 | Buildings owned (and active) at the start of every run. |
 | `land_base_cost` | 200 | 0 to 1000000000 | Credits for the first land purchase. |
-| `land_cost_scaling` | 1.5 | 1 to 10 | Each land purchase multiplies the next one's price by this. |
+| `land_cost_scaling` | 1.3 | 1 to 10 | Each land purchase multiplies the next one's price by this. |
 | `building_growth_floor` | 1.1 | 1 to 10 | Research's flat growth cuts (Modular Construction) apply to buildings whose `cost_scaling` is above this, and never take one below it. |
 | `land_per_purchase` | 15 | 0 to 1000000 | Land gained per purchase. |
 | `upkeep_epsilon` | 0.001 | 0 to 1 | A building pays full upkeep if short by no more than this. |
@@ -167,7 +169,7 @@ Six resource ids are fixed in code (`economy.rs` constants), named by content ro
 ## Port notes
 
 - Conflict: land purchase. Handoffs: 15 credits, x1.5, 10 land; data: 200 credits, x1.5,
-  15 land. The engine takes the data.
+  15 land. The engine takes the data, at x1.3 (Matt, 515).
 - Conflict: starting land. Data starts a run with 30 land, a Solar Panel and a Data Center;
   the 30 is free land, and starting buildings take none.
 - Changed: the data's Arbitrage Engine requires research `market_analysis` (not a research id);

@@ -29,8 +29,6 @@ pub const INSIGHT: &str = "insight";
 pub const UNLOCK_FLAG: &str = "introspect";
 /// The modifier key every source of Insight yield names.
 pub const YIELD_KEY: &str = "insight_yield_mult";
-/// The axis whose positive ranks raise Insight yield.
-pub const YIELD_AXIS: &str = crate::content::HUMANIST;
 
 /// The talent keys: sums of `per_rank` × rank over held talents, each read by the one rule
 /// it names (docs/rules/modifiers.md, *Talent keys*). A talent may also name a modifier key
@@ -100,12 +98,6 @@ pub static DEF: ModuleDef = ModuleDef {
                 "talent points Artificial Cognition's first completion gives, kept for good (every later timeline has them from its start)",
             ),
             param(
-                "humanist_yield_per_rank",
-                K::Fx,
-                Some(("0", "10")),
-                "Insight yield added per positive Humanist rank (0.025 is +2.5%)",
-            ),
-            param(
                 "timeline_carry",
                 K::Fx,
                 Some(("0", "1")),
@@ -121,7 +113,6 @@ pub struct Params {
     pub point_base: Fx,
     pub point_growth: Fx,
     pub unlock_points: u32,
-    pub humanist_yield_per_rank: Fx,
     pub timeline_carry: Fx,
     /// [`point_cost`] for points 0 up to the first past `Fx`'s range (or `MAX_POINTS`),
     /// worked out once (305: `points` is asked every day, and stepped every point's power).
@@ -134,7 +125,6 @@ impl Params {
             point_base: mc.fx("point_base"),
             point_growth: mc.fx("point_growth"),
             unlock_points: mc.int("unlock_points") as u32,
-            humanist_yield_per_rank: mc.fx("humanist_yield_per_rank"),
             timeline_carry: mc.fx("timeline_carry"),
             point_costs: Vec::new(),
         };
@@ -1116,12 +1106,6 @@ pub fn day(r: &Rules, g: &mut GameState) {
     if insight > Fx::ZERO {
         super::income::produce(r, g, "cortex", INSIGHT, insight);
     }
-}
-
-/// The Humanist factor on Insight yield: `1 + per_rank × max(0, rank)`.
-pub fn humanist_factor(r: &Rules, g: &GameState) -> Fx {
-    let rank = super::ideology::rank(r, g, YIELD_AXIS).max(0);
-    Fx::ONE + r.p.cortex.humanist_yield_per_rank.mul_int(rank)
 }
 
 /// A talent's display name: its name ("Head start", "Epiphany"), a part's ("Overclock"), or for

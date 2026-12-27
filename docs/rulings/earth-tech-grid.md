@@ -37,7 +37,7 @@ generated from content; how the special ones work: [rules/earth_tech_rows.md](..
   ([buildings.md](buildings.md)); the Mass Driver is
   one launcher with a picked good (*The rebalance*, below), launching full when the
   energy on hand (at most the cap: Batteries hold it) covers its pulse, a full launch for 270's count; the Mining Charter is
-  ×1.25 on every land gain (purchases, a run's starting land); the Fusion Accord multiplies
+  ×1.25 on every land gain (purchases, a run's starting land) and, once a completion, +25% of the land owned that day, free (Matt, 515); the Fusion Accord multiplies
   Helium-3's demand at launch, past the ceiling; Creative Frenzy's science (Fringe R7) is on all science made (`science_output_mult`'s scope since 499); the Fusion Plant's ignition is 200 energy (277; 271's 750,
   5× a Battery's cap, read −4% credits bought against barred, 200 +6.5%); a "Pick one" the design leaves unnamed reads "Pick one".
 - **The rebalance (Matt, Dec 26; 513, every number his).** Why: credits came too easily, loading was too

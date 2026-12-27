@@ -5,13 +5,12 @@ import type { RefObject } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 
 import type { BuildingView, EffectLine, Fx, View } from '../engine';
-import { capitalize, num } from '../format';
+import { num } from '../format';
 import { runKey } from '../freshKeys';
 import { act, actAll, gameEpoch, seen, store, type Store } from '../store';
 import { buildingArt } from './cardArt';
-import { AxisMark, CostLine, ModMark, PanelHeader, ResChip, Section, cardButton, freshClass, mathText, name, navShown, needsStorage, ranPercent, shortText, useHint, PanelLine } from './common';
+import { AxisMark, CostLine, ModMark, PanelHeader, ResChip, Section, cardButton, freshClass, mathText, name, needsStorage, ranPercent, shortText, useHint, PanelLine } from './common';
 import { EffectGroups } from './effectLines';
-import { Chip } from './icons';
 import { padsShortOfFuel, shortOfFuelText } from './padState';
 import { inPanelOrder } from './resourceOrder';
 import { grownSizes, packSections } from './sectionPack';
@@ -79,7 +78,6 @@ export function Buildings({ s }: { s: Store }) {
   // Categories in content order of their first building, but Capacity second, after Core
   // (140; shared with Blocks' Build dropdown, 402).
   const categories = buildingSections(v);
-  const tags = navShown(v, 'ideologies');
   // Sections packed into rows by fit (144): sized by what the run has shown, never fewer.
   const [probe, cols] = useColumns();
   const mem = packMemory(v);
@@ -141,7 +139,7 @@ export function Buildings({ s }: { s: Store }) {
             <Section key={open ? 'open' : 'folded'} title={r.cats.map((c) => c.toUpperCase()).join(' · ')} dark open={open} onToggle={fold}>
               <div class="cards">
                 {cards.map((b) => (
-                  <Card key={b.id} v={v} b={b} tags={tags} fresh={s.fresh} />
+                  <Card key={b.id} v={v} b={b} fresh={s.fresh} />
                 ))}
               </div>
             </Section>
@@ -177,7 +175,7 @@ function EffectLines({ v, b }: { v: View; b: BuildingView }) {
           const k = LINE_KINDS[kind];
           const show = (x: Fx) => `${k.sign}${num(x, 1)}`;
           const how = mathText(l, show);
-          // A tagged building's boredom store is × its axis: its icon beside it.
+          // A boredom tool's cap is × its axis's rank: the axis's icon beside it.
           const axis = l.resource === 'boredom' && kind === 'stores' ? b.ideology : null;
           return (
             <div
@@ -226,7 +224,7 @@ function whyNot(v: View, b: BuildingView): string {
 
 /** A building's card. `readOnly` (401, a program row's hover card): the same card with no
  * buying, switching or selling and no hint line. */
-export function Card({ v, b, tags, fresh, readOnly = false }: { v: View; b: BuildingView; tags: boolean; fresh: Set<string>; readOnly?: boolean }) {
+export function Card({ v, b, fresh, readOnly = false }: { v: View; b: BuildingView; fresh: Set<string>; readOnly?: boolean }) {
   const key = `building:${b.id}`;
   const art = buildingArt(b.id);
   const atLimit = b.at_limit;
@@ -266,11 +264,6 @@ export function Card({ v, b, tags, fresh, readOnly = false }: { v: View; b: Buil
     >
       <div class="card-head">
         <h3>{b.name}</h3>
-        {tags && b.ideology && (
-          <span class="ideology-badge" data-ideology={b.ideology}>
-            <Chip id={b.ideology} title={capitalize(b.ideology)} size={18} />
-          </span>
-        )}
         <span class="owned" {...tip('running / owned')}>
           ({b.active}/{b.owned})
         </span>

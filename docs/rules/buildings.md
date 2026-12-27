@@ -7,15 +7,14 @@ switching one off. Caps, working copies, the daily resolution and the params sta
 
 **Price.** (Cortex cuts to the curve's steps, its `cost_modifiers` and the talents' output and
 upkeep keys: [cortex.md](cortex.md), *Effects*.) The next building of a type costs, per resource in its `cost`:
-`cost × step ^ (owned − bonus) × (1 ÷ m)` (`step`: `cost_scaling` after the growth cuts, *Price growth* below) (`1 ÷ m` floored first), the last factor only for a building tagged
-with an `ideology` axis (`m`, that axis's modifier, ideology.md; which are:
-[../tables/ideology.md](../tables/ideology.md)), then rounded to whole units, halves up, tagged or not (Matt, 131 and
-2026-11-27: what's shown is what's charged). Then each `building_cost_add` of research bought
+`cost × step ^ (owned − bonus)` (`step`: `cost_scaling` after the growth cuts, *Price growth* below),
+then rounded to whole units, halves up (Matt, 131 and
+2026-11-27: what's shown is what's charged). No ideology rank moves it (515). Then each `building_cost_add` of research bought
 this run that names the building adds its flat `value` (289: Grid Recalibration's 2,000
 credits on each new Solar Panel, Fuel Cell Array and Fusion Plant; [research.md](research.md)),
 after the growth, the factors and the rounding, the same on every copy and never multiplied;
 copies already built are untouched, and the price hover lists it last ("+ 2000 (Grid
-Recalibration)"). Land is not part of the price, so `m` never touches it. `bonus` counts free
+Recalibration)"). Land is not part of the price. `bonus` counts free
 buildings granted at run start, so they don't raise the price. Whole powers use `Fx::pow_int`
 (see [the rounding rule](numbers.md#rounding)). A price past `Fx`'s range is shown as the maximum and is
 never affordable.

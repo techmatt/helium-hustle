@@ -220,7 +220,7 @@ function cardBody(v: View, card: string) {
       );
   } else if (kind === 'building') {
     const b = v.buildings.find((x) => x.id === id);
-    if (b) return <Card v={v} b={b} tags={false} fresh={NO_FRESH} />;
+    if (b) return <Card v={v} b={b} fresh={NO_FRESH} />;
   } else if (kind === 'research') {
     const r = v.research.find((x) => x.id === id);
     if (r) return <ResearchCard v={v} r={r} fresh={NO_FRESH} />;

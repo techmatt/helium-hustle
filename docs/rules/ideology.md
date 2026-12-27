@@ -2,7 +2,7 @@
 
 Three Earth factions, Nationalist, Humanist and Rationalist, each an axis with a score. The
 player pushes scores with the Fund commands, and only with them (Matt, 242: using an axis's
-boredom tool moves no score); each whole rank on an axis raises its one modifier, and its
+boredom tool moves no score); each whole rank on an axis moves what it does, and its
 milestone ranks each give one thing (a project, a passive). A retirement carries
 the scores into the next run, decayed through the retirement gap. Funding
 happens when a program runs a Fund command; the career's bests are tracked at the end of
@@ -43,32 +43,39 @@ significant figures, halves up (`Fx::round_sig`; Matt, 131): ranks 1-5 at 39 / 9
 most `max_rank`) with `score_for_rank(n) <= |score|`, negated for a negative score. A rank
 too costly to represent is never reached.
 
-**The modifier.** Each axis has one modifier, `m = rank_multiplier ^ r` with `r` its current
-rank (exact, `Fx::pow_int`, floored to 10^-6 and at least 10^-6): ×1.1 per rank at baseline,
-so a negative rank gives `m` below 1, never zero. The Ideologies panel's column for an axis
-shows its ×m and every effect below in force (`view.ideology_effects`, 242); Show score
-breakdown adds the run's change by source and the formulas.
-It divides tagged prices and multiplies the axis's boredom tool (Theorize's science too, 499), and
-nothing else scales by it (not energy, general output or upkeep). A positive rank also gives, by its own param and not by
-`m`: Humanist, Insight's yield ([cortex.md](cortex.md)); Rationalist, the multiplier on Focus and
-the Earth Tech sent, and every axis Focus's share ([earth_tech.md](earth_tech.md)); Nationalist,
-the alert level ([scouts.md](scouts.md)).
+**What a rank does** (Matt, 515). With `r` the axis's current rank, every effect is linear in
+`r`, nothing compounds, and a rank below zero costs half what one above it gives:
 
-**Each axis's tags, boredom tool, per-rank effects and milestones** are a table generated from
-content and the params: [../tables/ideology.md](../tables/ideology.md). How a tag's price is cut:
-[buildings.md](buildings.md), [research.md](research.md); the tools: [boredom.md](boredom.md) (the
-Recreation Dome's cap and daily cut), [dream.md](dream.md), [commands.md](commands.md) (Theorize).
+- **Outputs:** what is made of the axis's two resources is × `1 + output_gain_per_rank × r`, or
+  `1 − output_loss_per_rank × |r|` below zero (`ideology::output_factor`; never below 0). A
+  resource names its axis in its content `ideology` field: Titanium and Propellant Nationalist,
+  Helium-3 and Insight Humanist, Circuit Boards and Science Rationalist; Energy, Credits, Regolith
+  and Ice none. It covers what buildings, commands and projects make
+  (`economy::resource_factor`, `programs::flows`), and Science from a Cortex talent or Scout Study;
+  Science before the funnel's split, so what is sent to Earth moves with it. The resource's
+  breakdown names the rank. Never what a Buy command buys, a starting stock, a one-time reward or the
+  Cortex's flat Insight a day ([cortex.md](cortex.md)).
+- **Boredom tool:** × `1 + tool_gain_per_rank × r`, or `1 − tool_loss_per_rank × |r|` below zero,
+  never under `tool_floor` (`ideology::tool_factor`): the Recreation Dome's cap and daily cut
+  ([boredom.md](boredom.md)), Dream's relief ([dream.md](dream.md)), Theorize's relief
+  ([commands.md](commands.md)). A building's or command's content `ideology` field names the axis whose tool it is. Exact, rounded only
+  for display. Using a tool (a Dome purchase, a Dream or Theorize execution) moves no score: 129's
+  nudges were removed in 242 (Matt; back, they would be a talent).
+- **Passive, positive ranks only:** Nationalist, the alert level's rise ([scouts.md](scouts.md));
+  Humanist, the next land purchase's price, × `1 − land_cut_per_rank × r`, the cut at most
+  `land_cut_max` (`ideology::land_factor`; read at each purchase, so land already owned never
+  changes: [economy.md](economy.md), *Land*); Rationalist, `research_per_rank × r` Earth Tech a day
+  on Earth's own research (`ideology::research_added`; through a retirement's gap at the rank the
+  fading score gives each day: [earth_tech.md](earth_tech.md)).
 
-A building is tagged by its content `ideology` field: the next copy's whole price (every
-resource, never land) is ÷m, then rounded to whole units, halves up (Matt, 131: what's shown
-is what's charged); copies already built are unaffected. Boredom tool effects (×m) stay exact
-and round only for display. A command's `ideology`
-field names the axis whose boredom tool it is. Using a tool (a Dome purchase, a Dream or
-Theorize execution) moves no score: 129's nudges were removed in 242 (Matt; back, they would
-be a talent).
+No building's or research's price moves with a rank. The panel's column for an axis shows its rank
+and score and every effect in force on a line of its own (`view.ideology_effects`, 242); Show score
+breakdown adds the run's change by source and the formulas. Wherever a number lists its sources, a
+rank in it is one, by name ("Rationalist rank 5"). Each axis's outputs, tool, passive and
+milestones as built: [../tables/ideology.md](../tables/ideology.md).
 
 **Milestones** (Matt, Dec 7; 283). Each axis has milestone ranks, `milestone_ranks` (5, 10,
-15, 20), each giving exactly one thing; the per-rank ×1.1 stays between them. Rank 10 is an
+15, 20), each giving exactly one thing, beside the per-rank effects above. Rank 10 is an
 Act 2 goal, 15 possible but not required, 20+ end-game.
 
 The first rank opens a timeline project ([projects.md](projects.md)); at `passive_rank` a passive
@@ -140,7 +147,14 @@ Ideologies panel is open ([programs-readings.md](programs-readings.md)).
 | `max_rank` | 1000 | 1 to 1000 | Highest rank either way. |
 | `fund_push` | 1 | 0 to 1000 | Score a Fund command adds to its axis. |
 | `fund_cross_penalty` | 0.5 | 0 to 10 | Fraction of the push taken from each other axis. |
-| `rank_multiplier` | 1.1 | 1 to 10 | An axis's modifier m is this to the power of its rank: tagged buildings and research cost ÷m, its boredom tool works ×m. |
+| `output_gain_per_rank` | 0.03 | 0 to 10 | An axis's outputs (the resources its content rows name) are made this share more per rank above 0. |
+| `output_loss_per_rank` | 0.015 | 0 to 1 | An axis's outputs are made this share less per rank below 0, never below nothing. |
+| `tool_gain_per_rank` | 0.1 | 0 to 10 | An axis's boredom tool works this share better per rank above 0. |
+| `tool_loss_per_rank` | 0.05 | 0 to 1 | An axis's boredom tool works this share worse per rank below 0. |
+| `tool_floor` | 0.2 | 0 to 1 | The least share of its base an axis's boredom tool ever works at. |
+| `land_cut_per_rank` | 0.04 | 0 to 1 | The next land purchase costs this share less per Humanist rank above 0. |
+| `land_cut_max` | 0.8 | 0 to 1 | The most Humanist ranks ever cut the land price by. |
+| `research_per_rank` | 0.5 | 0 to 1000000 | Earth Tech a day added to Earth's own research per Rationalist rank above 0. |
 | `milestone_ranks` | 5, 10, 15, 20 | 1 to 1000 | Each axis's milestone ranks, ascending: the Ideologies card's slots (a project opens at the first, a passive holds at `passive_rank`). |
 | `passive_rank` | 10 | 1 to 1000 | The milestone rank whose passive is on while the axis's current rank is at least it. |
 | `passive_nationalist` | earth_production_mult 1.2 | 0 to 100 | Nationalist's milestone passive: modifier keys and their factors. |
@@ -153,7 +167,7 @@ Ideologies panel is open ([programs-readings.md](programs-readings.md)).
 
 The three axes are fixed ids in code (`content::AXES`), named by content rows:
 `content/commands.json` `fund` effects and `ideology` (Dream, Theorize);
-`content/buildings.json` `ideology` (tagged buildings); `content/projects.json` `ideology_rank` unlocks; `content/events.json`
+`content/buildings.json` `ideology` (the Recreation Dome); `content/resources.json` `ideology` (outputs); `content/projects.json` `ideology_rank` unlocks; `content/events.json`
 `ideology_rank_any` (1.6) and `ideology_rank_each` (2.b) conditions and the `ideologies`
 panel (Political Currents event).
 The passives are config (`passive_<axis>`); the milestone projects are content rows.
@@ -164,6 +178,5 @@ The passives are config (`passive_<axis>`); the milestone projects are content r
   data has `rank_thresholds` 70/175/333/570/925. The engine is geometric: the item's design
   doc and `handoff_active` ("formula has changed") make the thresholds stale. The base and
   growth are config.
-- Decision (rounding): rank thresholds and the modifier use exact whole powers
-  (`Fx::pow_int`); 1.1^r is not exact in `f64`, so a float power floored would land a step
-  low. Only the gap's daily decay factor goes through `libm`.
+- Decision (rounding): rank thresholds use exact whole powers (`Fx::pow_int`). Only the gap's
+  daily decay factor goes through `libm`.

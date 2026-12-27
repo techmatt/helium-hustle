@@ -63,8 +63,8 @@ summary.
 Placeholder choices (049), all for Matt to keep or replace:
 
 - **Milestones (Matt, Dec 7; 283, replacing the rank-5 major ranks).** 5 / 10 / 15 / 20 per
-  axis, one thing each: a rank-5 project, a rank-10 passive, 15 and 20 undesigned. The ranks
-  between raise the axis's modifier `m` ([rules/ideology.md](rules/ideology.md), *Milestones*).
+  axis, one thing each: a rank-5 project, a rank-10 passive, 15 and 20 undesigned. Every
+  rank also moves the axis's outputs, boredom tool and passive ([rules/ideology.md](rules/ideology.md)).
 - **Techniques.** Speculators: Arbitrage Engines remove some from every market a day (more with
   Speculator Analysis), Speculator Dossier spaces their waves out, and Promote answers
   your own launches: it raises a good's demand level and leaves its speculators. ATLAS (Act 2):

@@ -3,7 +3,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { type Amounts, type CommandView, type FlowRow, type Fx, type LineMath, type ProgressView, type QuestView, type ResourceView, type ShortView, type View } from '../engine';
-import { boredomAmount, capitalize, num, perDay, signedAt } from '../format';
+import { boredomAmount, capitalize, num, perDay, percentChange, signedAt } from '../format';
 import { fillParts, panelRow, panelText } from '../panelText';
 import { storageGet, storageSet } from '../save';
 import { justMoved, pauseOffered } from '../store';
@@ -62,19 +62,19 @@ export function ResChip({ v, id, size }: { v: View; id: string; size?: number })
   return <Chip id={id} title={name(v, id)} size={size} />;
 }
 
-/** The icon of the ideology axis that scales the figure beside it (its chip), its ×m on
- * hover. Nothing until Ideologies opens, as the building cards' ideology badge (134). */
+/** The icon of the ideology axis whose boredom tool the figure beside it is (its chip), with
+ * what its rank does to it on hover. Nothing until Ideologies opens. */
 export function AxisMark({ v, axis }: { v: View; axis: string }) {
   if (!navShown(v, 'ideologies')) return null;
-  const m = v.ideology.find((a) => a.axis === axis)?.modifier;
+  const m = v.ideology.find((a) => a.axis === axis)?.tool;
   return (
     <span class="axis-mark" data-axis-mark={axis}>
-      <Chip id={axis} title={`Scaled by ${capitalize(axis)}${m !== undefined ? ` (${modText(m)})` : ''}`} size={14} />
+      <Chip id={axis} title={`Scaled by ${capitalize(axis)}${m !== undefined ? ` (${percentChange(m)})` : ''}`} size={14} />
     </span>
   );
 }
 
-/** An axis modifier as "×1.21" (two places). */
+/** A multiplier as "×1.21" (two places). */
 export function modText(m: Fx): string {
   return `×${Number(m).toFixed(2)}`;
 }
@@ -452,22 +452,19 @@ export function ModMark() {
 }
 
 /** Lines like "+5 Energy/day" (`sign` 1) or "−2 Energy/day" (`sign` −1), in the Resources
- * panel's order; an amount something changed (`math`) with its ▲ and breakdown on hover, one an
- * ideology scales (`axes`) with that axis's icon. */
+ * panel's order; an amount something changed (`math`) with its ▲ and breakdown on hover. */
 export function FlowLines({
   v,
   amounts,
   sign,
   suffix = '/day',
   math,
-  axes,
 }: {
   v: View;
   amounts: Amounts;
   sign: 1 | -1;
   suffix?: string;
   math?: Record<string, LineMath>;
-  axes?: Record<string, string>;
 }) {
   return (
     <>
@@ -478,12 +475,6 @@ export function FlowLines({
           <div class={`flow ${sign < 0 ? 'neg' : 'pos'}${how ? ' modified' : ''}`} key={res} data-flow={res} {...tip(how)}>
             <ResChip v={v} id={res} /> {`${sign < 0 ? '−' : '+'}${num(amt, 2)} ${name(v, res)}${suffix}`}
             {how && <ModMark />}
-            {axes?.[res] && (
-              <>
-                {' '}
-                <AxisMark v={v} axis={axes[res]} />
-              </>
-            )}
           </div>
         );
       })}
@@ -600,6 +591,11 @@ export function Breakdown({ v, id, avg = false, net = false }: { v: View; id: st
         </tbody>
       </table>
       )}
+      {b.rank && (
+        <p class="muted breakdown-rank" data-testid="breakdown-rank">
+          <PanelLine id="resources.breakdown_rank" vars={{ rank: b.rank.label, change: percentChange(b.rank.value) }} />
+        </p>
+      )}
       {b.shorts.length > 0 && (
         <ul class="plain breakdown-shorts">
           {b.shorts.map((s) => (
@@ -646,7 +642,7 @@ export function mathText(m: LineMath, show: (x: Fx) => string, digits = 3): stri
     // A negative add (Dream's Gardens, 289) reads "− 0.8", not "+ -0.8".
     ...m.factors.map((f) => {
       const neg = f.add && Number(f.value) < 0;
-      const op = f.add ? (neg ? '−' : '+') : f.divide ? '÷' : '×';
+      const op = f.add ? (neg ? '−' : '+') : '×';
       return `${op} ${num(neg ? -Number(f.value) : f.value, digits)} (${f.label})`;
     }),
     `= ${show(m.value)}`,
@@ -657,7 +653,7 @@ export function mathText(m: LineMath, show: (x: Fx) => string, digits = 3): stri
  * engine rounds it: `economy::price`). Display only. */
 export function rounded(m: LineMath): boolean {
   const exact = m.factors.reduce(
-    (x, f) => (f.add ? x + Number(f.value) : f.divide ? x / Number(f.value) : x * Number(f.value)),
+    (x, f) => (f.add ? x + Number(f.value) : x * Number(f.value)),
     Number(m.base),
   );
   return Math.abs(exact - Number(m.value)) > 1e-6;

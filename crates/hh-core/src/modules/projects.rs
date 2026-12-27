@@ -658,7 +658,20 @@ fn complete(g: &mut GameState, p: &Project) {
     }
     grant_starting_research(g);
     grant_ships(g, p);
+    grant_land(g, p);
     g.note("project", &p.id);
+}
+
+/// (515) A completed project's `land_owned_add` rewards, once a completion: that share of the
+/// land owned now (free plus built on), rounded down to whole land, as free land.
+fn grant_land(g: &mut GameState, p: &Project) {
+    for rw in &p.rewards {
+        if let ProjectReward::LandOwnedAdd { share } = rw {
+            let land = (super::economy::land_owned(g) * *share).floor_whole();
+            g.add(super::economy::LAND, land);
+            g.track(&format!("project:{}", p.id), super::economy::LAND, land, Fx::ZERO);
+        }
+    }
 }
 
 /// A completed project's `ship` rewards join the timeline's fleet at Earth, one each a

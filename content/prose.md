@@ -3112,21 +3112,21 @@ This faction gives you nothing yet.
 
 Show score breakdown
 
-### `panels:ideologies.effect_insight.text` 90ffca31
+### `panels:ideologies.effect_output.text` 1cfd79fe
 
-Introspect makes {m} Insight.
+{things} output {pct}
 
-### `panels:ideologies.effect_active.text` 2b98315f
+### `panels:ideologies.effect_land.text` 49dae995
 
-Focus and the Earth Tech you send yourself count {m}.
+Land price {pct}
 
-### `panels:ideologies.effect_focus.text` 3358e070
+### `panels:ideologies.effect_research.text` 58dc3292
 
-Your ranks add {pct} of the Earth Tech that Earth's scientists make on their own to the tracks you tick.
+Earth's own research +{n} Earth Tech a day
 
-### `panels:ideologies.effect_concern.text` bd67a26c
+### `panels:ideologies.effect_concern.text` 9ed1d227
 
-The alert level rises {n} a day faster.
+Alert level +{n} a day
 
 ### `panels:ideologies.effect_fade.text` 010dd54a
 
@@ -3136,21 +3136,21 @@ While you are retired, every faction's score fades, halving every {years} years.
 
 This faction's timeline record softens what funding the others takes from it.
 
-### `panels:ideologies.effect_fade_talent.text` c9194ba8
+### `panels:ideologies.effect_fade_talent.text` 9d9a0a84
 
-Your Cortex talents make that fade {m}.
+Your Cortex talents slow that fade by {pct}.
 
-### `panels:ideologies.effect_cap.text` 67ec6702
+### `panels:ideologies.effect_cap.text` a667bb33
 
-Your {building} raise your boredom cap {m}.
+{building} boredom cap {pct}
 
-### `panels:ideologies.effect_relief.text` 12cef654
+### `panels:ideologies.effect_cut.text` e2aaaf74
 
-{command} eases {m} as much boredom.
+{building} daily boredom cut {pct}
 
-### `panels:ideologies.effect_output.text` 7a2f9700
+### `panels:ideologies.effect_relief.text` c6d900ce
 
-{command} makes {m} Science.
+{command} boredom relief {pct}
 
 ### `panels:retirement.intro.text` a4d380b1
 
@@ -3319,6 +3319,10 @@ None yet
 ### `panels:resources.breakdown_empty.text` 00082c23
 
 Nothing changed this resource on the last day.
+
+### `panels:resources.breakdown_rank.text` 4e58ee17
+
+{rank}: output {change}, counted above
 
 ### `panels:events.empty.text` 22756cd7
 
@@ -4572,9 +4576,9 @@ not growing now
 
 Nothing reaches it now.
 
-### `panels:earth_tech.directed_mult.text` fd9e0f65
+### `panels:earth_tech.directed_mult.text` bedd5968
 
-What you direct (Focus, the science you send and your Proving Grounds) counts {mult}: +{per_rank} per positive Rationalist rank, and a Cortex Theorem's part per positive rank on any faction. The rates shown here include it.
+What you direct (Focus, the science you send and your Proving Grounds) counts {mult}: a Cortex Theorem's part per positive rank on any faction. The rates shown here include it.
 
 ### `panels:earth_tech.own_title.text` 0f9d6627
 
@@ -4607,10 +4611,6 @@ Your Earth Tech record: {share}
 ### `panels:earth_tech.focus_no_record.text` 9b05ebe7
 
 No record yet.
-
-### `panels:earth_tech.focus_per_rank.text` d6a31839
-
-+{per_rank} per positive ideology rank
 
 ### `panels:earth_tech.funnel_label.text` d75fd160
 
@@ -4776,17 +4776,25 @@ Kept forever: bought once for the whole career.
 
 This faction's score started this run at {start} and stands at {score}
 
-### `panels:ideologies.math_price.text` fdd78d97
+### `panels:ideologies.math_above.text` 35d896e1
 
-Price ÷ m (a building's next copy, a research's science), m = {m} = {factor}: × {value}, rounded to whole units
+{step} × {count} {ranks} above 0 = {value}
+
+### `panels:ideologies.math_below.text` ca051456
+
+{step} × {count} {ranks} below 0 = {value}
+
+### `panels:ideologies.math_above_limit.text` 297d6042
+
+{step} × {count} {ranks} above 0, at most {value}
+
+### `panels:ideologies.math_below_limit.text` 621da2d4
+
+{step} × {count} {ranks} below 0, at most {value}
 
 ### `panels:ideologies.math_passive.text` fbc992b5
 
 Milestone passive: on while this faction's rank is {rank} or more
-
-### `panels:ideologies.math_focus.text` 2743928c
-
-{step} × {rank} positive {ranks} over all three factions = {value} (at most 100%)
 
 ### `panels:ideologies.math_alert.text` 480934b6
 
@@ -4803,10 +4811,6 @@ Half-life {step} days × {factor} = {days} days: each day away, every score × 0
 ### `panels:ideologies.math_loss.text` 05d011e9
 
 Each day away, the score lost (1 − 0.5^(1 ÷ half-life)) × {value}
-
-### `panels:ideologies.modifier.text` f063dfba
-
-This is the faction's modifier now. It divides the prices of the buildings and research tagged with the faction, and multiplies what its boredom tool does.
 
 ### `panels:ideologies.next_rank.text` f5f2b7e7
 

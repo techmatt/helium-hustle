@@ -199,13 +199,14 @@ fn proving_grounds_after_their_research_add_earth_tech_and_credits() {
 }
 
 /// 481: a Proving Grounds makes 2 Earth Tech a day, 2.5 with the Vigilance talent, for the same
-/// energy: on its card, in the breakdown and in Earth Tech made, which the Rationalist
-/// multiplier raises.
+/// energy: on its card, in the breakdown and in Earth Tech made, which the Theorem's part per
+/// rank raises.
 #[test]
 fn a_vigilance_talent_adds_half_an_earth_tech_to_each_proving_grounds() {
     let r = rules();
     let mut g = act2(&r);
     super::set_rank(&r, &mut g, "rationalist", 4);
+    g.career.cortex.theorems.insert("theorem-logic-vigilance".into());
     super::support::own(&mut g, "proving_grounds", 2);
     let day = |g: &mut GameState| {
         set(g, "energy", "90");
@@ -307,8 +308,19 @@ fn a_pick_one_branch_waits_for_its_pick_and_holds_up_nothing() {
     assert!(r.apply(&mut g, &pick("space_launch", "driver_efficiency")).is_err(), "the pick holds");
 }
 
-/// Focus (237): `focus_per_rank` of passive per positive rank, summed over the axes (negative
-/// ranks nothing), redirected to the checked tracks; with none checked it redirects nothing.
+/// Gives Focus 3% of Earth's own research: three Science Institute Grants (448), which also add
+/// [`grants`] a day to that research, 2 a track over three.
+fn focus_three_percent(g: &mut GameState) {
+    g.career.projects.completions.insert("science_institute_grant".into(), 3);
+}
+
+/// What [`focus_three_percent`]'s grants add to Earth's own research a day.
+fn grants() -> Fx {
+    f("6")
+}
+
+/// Focus (237): its share of passive, which no rank adds to (515), redirected to the checked
+/// tracks; with none checked it redirects nothing.
 #[test]
 fn focus_redirects_a_share_of_passive_to_the_checked_tracks() {
     let r = rules();
@@ -316,12 +328,10 @@ fn focus_redirects_a_share_of_passive_to_the_checked_tracks() {
     super::set_rank(&r, &mut g, "nationalist", 3);
     super::set_rank(&r, &mut g, "humanist", 2);
     super::set_rank(&r, &mut g, "rationalist", -4);
-    assert_eq!(
-        earth_tech::focus_share(&r, &g),
-        r.p.earth_tech.focus_per_rank.mul_int(5),
-        "3 + 2, the negative rank nothing"
-    );
-    let passive = r.p.earth_tech.passive_per_day;
+    assert_eq!(earth_tech::focus_share(&r, &g), Fx::ZERO, "no rank adds to it");
+    focus_three_percent(&mut g);
+    assert_eq!(earth_tech::focus_share(&r, &g), f("0.03"));
+    let passive = r.p.earth_tech.passive_per_day + grants().mul_ratio(1, 3);
     // Nothing checked: passive stays even.
     let before = pts(&g, "space");
     r.advance(&mut g, 1);
@@ -342,45 +352,54 @@ fn focus_redirects_a_share_of_passive_to_the_checked_tracks() {
     assert_eq!(pts(&g, "space") - s0, passive - redirected + redirected.mul_int(3), "the checked one gets it all");
 }
 
-/// The Rationalist multiplier (237) multiplies what the player sends and (448) what Focus
-/// redirects, not what Earth keeps where it is; the view says so, and the gap holds it.
+/// 515: each Rationalist rank above 0 adds 0.5 a day to Earth's own research, which Focus steers
+/// as the rest; no rank multiplies Focus or what is sent. The view names it, and a retirement's
+/// gap runs it at the rank the fading score gives each day.
 #[test]
-fn rationalist_standing_multiplies_what_is_sent_and_focus() {
+fn rationalist_ranks_add_to_earths_own_research_through_the_gap() {
+    use crate::modules::ideology;
     let r = rules();
     let mut g = act2(&r);
-    super::set_rank(&r, &mut g, "rationalist", 4);
-    let mult = Fx::ONE + r.p.earth_tech.rationalist_active_per_rank.mul_int(4);
-    assert_eq!(earth_tech::active_mult(&r, &g), mult);
-    assert!(mult > Fx::ONE);
+    let own = |g: &GameState| r.view(g).earth_tech.unwrap().passive;
+    let base = r.p.earth_tech.passive_per_day.mul_int(3) + grants();
+    focus_three_percent(&mut g);
+    super::set_rank(&r, &mut g, "rationalist", -4);
+    assert_eq!(own(&g), base, "a rank below 0 takes nothing");
+    super::set_rank(&r, &mut g, "rationalist", 6);
+    assert_eq!(own(&g), base + f("3"), "6 × 0.5");
+    assert_eq!(earth_tech::active_mult(&r, &g), Fx::ONE, "what is directed isn't multiplied");
+    let v = r.view(&g).earth_tech.unwrap();
+    assert!(v.own_sources.iter().any(|x| x.source == "rationalist" && x.per_day == f("3")), "{:?}", v.own_sources);
     r.apply(&mut g, &Action::SetEarthTechTrack { track: "society".into(), on: true }).unwrap();
-    let passive = r.p.earth_tech.passive_per_day;
     let share = earth_tech::focus_share(&r, &g);
     let (i0, s0) = (pts(&g, "industry"), pts(&g, "society"));
     let made = g.saga.timeline.as_ref().unwrap().earth_tech_made;
     set(&mut g, "earth_tech_points", "10");
     // The day's last step sends the stock (no production today: a lone stock of 10).
     earth_tech::day(&r, &mut g);
-    let redirected = passive * share;
-    let focused = redirected.mul_int(3) * mult;
-    assert_eq!(pts(&g, "industry") - i0, passive - redirected, "passive unmultiplied");
-    assert_eq!(pts(&g, "society") - s0, passive - redirected + focused + f("10") * mult);
-    assert_eq!(
-        g.saga.timeline.as_ref().unwrap().earth_tech_made - made,
-        f("10") * mult,
-        "made counts what reached Earth"
-    );
-    let v = r.view(&g).earth_tech.unwrap();
-    assert_eq!(v.active_mult, mult, "live on the view");
-    assert_eq!((v.focus_share, v.focus), (share, focused), "the share as it was, its points multiplied");
-    assert_eq!(v.passive, passive.mul_int(3), "Earth's own, before any multiplier");
-    let lands = v.tracks.iter().fold(Fx::ZERO, |a, t| a + t.from_passive + t.from_focus);
-    assert_eq!(v.own_sources.iter().fold(Fx::ZERO, |a, x| a + x.per_day), lands);
-    // The gap: the ranks held at the retirement.
-    let days = (timeline::gap_end(&r, &g).unwrap() - g.saga.timeline.as_ref().unwrap().day) as i64;
-    let s0 = pts(&g, "society");
+    let each = (base + f("3")).mul_ratio(1, 3);
+    let redirected = each * share;
+    assert_eq!(pts(&g, "industry") - i0, each - redirected);
+    assert_eq!(pts(&g, "society") - s0, each - redirected + redirected.mul_int(3) + f("10"));
+    assert_eq!(g.saga.timeline.as_ref().unwrap().earth_tech_made - made, f("10"), "only what was sent counts as made");
+    // The gap: Focus as it stood, the ranks' part a day at a time as the score fades.
+    let days = timeline::gap_end(&r, &g).unwrap() - g.saga.timeline.as_ref().unwrap().day;
+    let fade = ideology::gap_decay_factor(&r, &g);
+    let mut score = ideology::score(&g, "rationalist");
+    let (mut ranked, mut seen) = (Fx::ZERO, std::collections::BTreeSet::new());
+    for _ in 0..days {
+        score = score * fade;
+        let rank = ideology::rank_for_score(&r, score);
+        seen.insert(rank);
+        ranked += f("0.5").mul_int(rank);
+    }
+    assert!(seen.len() > 1 && ranked < f("3").mul_int(days as i64), "the rank falls in the gap: {seen:?}");
+    let all = |g: &GameState| ["industry", "space", "society"].iter().fold(Fx::ZERO, |a, t| a + pts(g, t));
+    let t0 = all(&g);
     set(&mut g, "earth_tech_points", "0");
     super::support::retire(&r, &mut g);
-    assert_eq!(pts(&g, "society") - s0, (passive - redirected + focused).mul_int(days));
+    assert_eq!(all(&g) - t0, base.mul_int(days as i64) + ranked);
+    assert_eq!(ideology::score(&g, "rationalist"), score, "the next run starts at the same faded score");
 }
 
 /// 448: a Science Institute Grant, open from Act 2's start and repeatable at ×1.25: each adds
@@ -417,10 +436,9 @@ fn science_institutes_raise_earths_research_and_focus_for_the_timeline() {
     fleet.career.projects.completions.insert("ship_picket".into(), 3);
     let told = r.view(&fleet).live_rewards;
     assert!(told.iter().any(|t| t.ends_with("Picket ×3 join Earth's fleet")), "{told:?}");
-    // Through a retirement (the ranks fade, so Focus is read less theirs).
+    // Through a retirement.
     super::support::retire(&r, &mut g);
-    let less_ranks = |g: &GameState| earth_tech::focus_share(&r, g) - earth_tech::focus_rank_share(&r, g);
-    assert_eq!((read(&g).0, less_ranks(&g)), (own + f("4"), f("0.02")));
+    assert_eq!(read(&g), (own + f("4"), f("0.02")));
     // Gone with the timeline, and open again from the next one's first day.
     super::reach_arrival(&r, &mut g);
     assert_eq!(read(&g).0, own);
@@ -545,8 +563,9 @@ fn fringe_opens_with_dr_quinns_scene_and_grows_from_focus_and_what_is_sent() {
     r.advance(&mut g, 1);
     assert_eq!(pts(&g, "fringe"), f0, "nothing of its own");
     // 444: alone ticked it takes all of the redirected pool, the three passive tracks' share.
-    super::set_rank(&r, &mut g, "humanist", 4);
-    let redirected = r.p.earth_tech.passive_per_day * earth_tech::focus_share(&r, &g);
+    focus_three_percent(&mut g);
+    let own = r.p.earth_tech.passive_per_day + grants().mul_ratio(1, 3);
+    let redirected = own * earth_tech::focus_share(&r, &g);
     assert!(redirected > Fx::ZERO);
     let v = r.view(&g).earth_tech.unwrap();
     let fr = v.tracks.iter().find(|t| t.id == "fringe").unwrap();
@@ -557,7 +576,7 @@ fn fringe_opens_with_dr_quinns_scene_and_grows_from_focus_and_what_is_sent() {
     let i0 = pts(&g, "industry");
     r.advance(&mut g, 1);
     assert_eq!(pts(&g, "fringe") - f0, redirected.mul_int(3), "a day's redirected share");
-    assert_eq!(pts(&g, "industry") - i0, r.p.earth_tech.passive_per_day - redirected);
+    assert_eq!(pts(&g, "industry") - i0, own - redirected);
     // Ticked with another, an equal share each; Fringe adds nothing to the pool.
     let mut h = g.clone();
     r.apply(&mut h, &Action::SetEarthTechTrack { track: "society".into(), on: true }).unwrap();
@@ -565,7 +584,7 @@ fn fringe_opens_with_dr_quinns_scene_and_grows_from_focus_and_what_is_sent() {
     let split = earth_tech::passive_split(&r, &h, earth_tech::focus_now(&r, &h));
     let of = |t: &str| split.iter().find(|x| x.0 == t).unwrap().2;
     assert_eq!(of("fringe"), of("society"));
-    assert_eq!(of("fringe") + of("society"), (r.p.earth_tech.passive_per_day * share).mul_int(3));
+    assert_eq!(of("fringe") + of("society"), (own * share).mul_int(3));
     let f0 = pts(&g, "fringe");
     // What is sent reaches it.
     set(&mut g, "earth_tech_points", "10");
@@ -580,7 +599,7 @@ fn fringe_opens_with_dr_quinns_scene_and_grows_from_focus_and_what_is_sent() {
 fn focus_lasts_through_a_retirements_gap() {
     let r = rules();
     let mut g = later(&r, 7);
-    super::set_rank(&r, &mut g, "humanist", 6);
+    focus_three_percent(&mut g);
     let gap = |g: &GameState| {
         let x = r.view(g).earth_tech.unwrap().gap.unwrap();
         (x.focused, x.tracks)
@@ -591,7 +610,7 @@ fn focus_lasts_through_a_retirements_gap() {
     assert_eq!(gap(&g), (true, vec!["fringe"]));
     set(&mut g, "earth_tech_points", "0");
     let share = earth_tech::focus_share(&r, &g);
-    let passive = r.p.earth_tech.passive_per_day;
+    let passive = r.p.earth_tech.passive_per_day + grants().mul_ratio(1, 3);
     let days = (timeline::gap_end(&r, &g).unwrap() - g.saga.timeline.as_ref().unwrap().day) as i64;
     assert!(share > Fx::ZERO && days > 0);
     let (f0, i0) = (pts(&g, "fringe"), pts(&g, "industry"));
@@ -633,7 +652,7 @@ fn projects_raise_earths_own_research() {
         assert_eq!(own(&g), want, "{id}");
     }
     let v = r.view(&g).earth_tech.unwrap();
-    let names: Vec<_> = v.own_sources.iter().map(|x| (x.name, x.per_day)).collect();
+    let names: Vec<_> = v.own_sources.iter().map(|x| (x.name.as_str(), x.per_day)).collect();
     assert_eq!(
         names,
         [
@@ -643,8 +662,9 @@ fn projects_raise_earths_own_research() {
             ("Laser Uplink", f("2"))
         ]
     );
-    // A day adds all of it (39: 13 a track), focused or not, and none counts as made.
-    super::set_rank(&r, &mut g, "humanist", 4);
+    // A day adds all of it (45, the grants in: 15 a track), focused or not, and none counts as made.
+    focus_three_percent(&mut g);
+    want += grants();
     r.apply(&mut g, &Action::SetEarthTechTrack { track: "fringe".into(), on: true }).unwrap();
     set(&mut g, "earth_tech_points", "0");
     let made = g.saga.timeline.as_ref().unwrap().earth_tech_made;
@@ -674,27 +694,28 @@ fn lasting_research_raises_earths_own_for_good() {
     let want = base + f("2");
     let named = |g: &GameState| {
         let v = r.view(g).earth_tech.unwrap();
-        (v.passive, v.own_sources.iter().find(|x| x.source == "starting_science").map(|x| (x.name, x.per_day)))
+        (v.passive, v.own_sources.iter().find(|x| x.source == "starting_science").map(|x| (x.name.clone(), x.per_day)))
     };
     assert_eq!(named(&g), (base, None));
     crate::modules::projects::mark_completed(&mut g, "starting_science");
-    assert_eq!(named(&g), (want, Some(("Lasting research", f("2")))));
+    assert_eq!(named(&g), (want, Some(("Lasting research".to_string(), f("2")))));
     let sum = |g: &GameState| ["industry", "space", "society", "fringe"].iter().fold(Fx::ZERO, |a, t| a + pts(g, t));
-    super::set_rank(&r, &mut g, "humanist", 4);
+    focus_three_percent(&mut g);
+    let with = want + grants();
     r.apply(&mut g, &Action::SetEarthTechTrack { track: "fringe".into(), on: true }).unwrap();
     set(&mut g, "earth_tech_points", "0");
     let (s0, f0) = (sum(&g), pts(&g, "fringe"));
     earth_tech::day(&r, &mut g);
-    assert_eq!(sum(&g) - s0, want);
+    assert_eq!(sum(&g) - s0, with);
     // (Three tracks don't divide it: each one's share rounds down.)
-    let focused = want * earth_tech::focus_share(&r, &g) - (pts(&g, "fringe") - f0);
+    let focused = with * earth_tech::focus_share(&r, &g) - (pts(&g, "fringe") - f0);
     assert!(focused >= Fx::ZERO && focused < f("0.00001"), "Focus takes its share of it: {focused} off");
     let days = (timeline::gap_end(&r, &g).unwrap() - g.saga.timeline.as_ref().unwrap().day) as i64;
     let s0 = sum(&g);
     super::support::retire(&r, &mut g);
-    assert_eq!(sum(&g) - s0, want.mul_int(days), "the gap");
+    assert_eq!(sum(&g) - s0, with.mul_int(days), "the gap");
     super::reach_arrival(&r, &mut g);
-    assert_eq!(named(&g), (want, Some(("Lasting research", f("2")))), "the next timeline, from its start");
+    assert_eq!(named(&g), (want, Some(("Lasting research".to_string(), f("2")))), "the next timeline, from its start");
     let s0 = sum(&g);
     earth_tech::day(&r, &mut g);
     assert_eq!(sum(&g) - s0, want, "and its first day");
@@ -768,7 +789,7 @@ fn fringes_branch_project_grows_fringe_every_day() {
     assert_eq!(pts(&g, "fringe") - f0, per, "its grant a day");
     assert_eq!(g.saga.timeline.as_ref().unwrap().earth_tech_made, made, "not counted as made");
     let f1 = pts(&g, "fringe");
-    earth_tech::gap_day(&r, &mut g, earth_tech::Focus::NONE);
+    earth_tech::gap_day(&r, &mut g, earth_tech::Focus::NONE, Fx::ZERO);
     assert_eq!(pts(&g, "fringe") - f1, per, "and in a retirement's gap");
 }
 
@@ -899,13 +920,13 @@ fn the_capstones_end_each_track_and_do_what_they_say() {
 }
 
 /// Earth Tech control (Matt, 246): the best Earth Tech made in an ended timeline sets a base,
-/// `record_focus_max × E / (E + record_focus_half)`, and positive ranks add theirs on top.
+/// `record_focus_max × E / (E + record_focus_half)`, and completed grants add theirs on top.
 #[test]
-fn the_earth_tech_record_sets_a_base_control_the_ranks_add_to() {
+fn the_earth_tech_record_sets_a_base_control_the_grants_add_to() {
     use crate::modules::timeline;
     let r = rules();
     let mut g = act2(&r);
-    assert_eq!(earth_tech::focus_share(&r, &g), Fx::ZERO, "timeline 1: no record, no ranks");
+    assert_eq!(earth_tech::focus_share(&r, &g), Fx::ZERO, "timeline 1: no record, no grants");
     let t = g.saga.timeline.as_mut().unwrap();
     t.earth_tech_made = f("10000");
     t.day = t.arrival - 1;
@@ -915,9 +936,11 @@ fn the_earth_tech_record_sets_a_base_control_the_ranks_add_to() {
     let base = p.record_focus_max * (f("10000") / (f("10000") + p.record_focus_half));
     assert!(base > Fx::ZERO);
     assert_eq!(timeline::focus_base(&r, &g), base);
-    assert_eq!(earth_tech::focus_share(&r, &g), base, "the base alone at rank 0");
+    assert_eq!(earth_tech::focus_share(&r, &g), base, "the base alone");
     super::set_rank(&r, &mut g, "humanist", 4);
-    assert_eq!(earth_tech::focus_share(&r, &g), base + r.p.earth_tech.focus_per_rank.mul_int(4));
+    assert_eq!(earth_tech::focus_share(&r, &g), base, "no rank adds to it");
+    focus_three_percent(&mut g);
+    assert_eq!(earth_tech::focus_share(&r, &g), base + f("0.03"));
     let v = r.view(&g);
     let et = v.earth_tech.unwrap();
     assert_eq!(

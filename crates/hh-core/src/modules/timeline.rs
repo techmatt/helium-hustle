@@ -515,7 +515,7 @@ pub fn credit_mult(r: &Rules, g: &GameState) -> Fx {
     credit_mult_for(r, &records(r, g).credits)
 }
 
-/// The Earth Tech record's base control (246), Focus's share of passive before ideology:
+/// The Earth Tech record's base control (246), Focus's share of Earth's own research:
 /// `max × E / (E + half) × bonus`, `E` the record's Earth Tech made (0 with none).
 pub fn focus_base_for(r: &Rules, rec: &Record) -> Fx {
     let p = &r.p.timeline;
@@ -587,11 +587,17 @@ pub fn on_retire(r: &Rules, g: &mut GameState) {
     // The run's Earth Tech reached Earth before the gap (`career::retire`).
     // The gap moves the calendar day by day: Earth's own research runs on (232, P1), focused
     // as it was at the retirement (444), and the scouts and Earth's warships run on through
-    // it (225).
+    // it (225). The Rationalist rank's part of the research follows its score as the gap fades
+    // it, a day at a time as the career's carried one does (515, `career::gap`); the ended
+    // run's own ranks, and so its milestone passives, hold.
     let to = gap_end(r, g).expect("checked above");
     let focus = super::earth_tech::focus_now(r, g);
+    let fade = super::ideology::gap_decay_factor(r, g);
+    let mut score = super::ideology::score(g, super::ideology::RESEARCH_AXIS);
     while g.saga.timeline.as_ref().expect("checked above").day < to {
-        super::earth_tech::gap_day(r, g, focus);
+        score = score * fade;
+        let ranked = super::ideology::research_at(r, super::ideology::rank_for_score(r, score));
+        super::earth_tech::gap_day(r, g, focus, ranked);
         g.saga.timeline.as_mut().expect("checked above").day += 1;
         crate::chronicle::day(r, g, true);
         super::scouts::day(r, g, true);
