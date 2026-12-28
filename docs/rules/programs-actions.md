@@ -20,7 +20,7 @@ Part of the `programs` module ([programs.md](programs.md): lines, processors, *L
 | `import_library {library}` (344: the whole library replaced, the web client's copy kept outside the save; the startup mark kept while its slot is held) | a blank or overlong name |
 
 A line its program's lists refuse (496: a lookup whose list is gone, say), or (524) one with a variable no program
-declares or of another type, or a `var` line below the top, refuses no action: it is kept as `unparsed`, red
+declares (527: nor has a value that lasts) or of another type, or a `var` line below the top, refuses no action: it is kept as `unparsed`, red
 ([programs-lists.md](programs-lists.md), [programs-variables.md](programs-variables.md), *Checks*).
 
 `set_program` (the UI's Reset and Clear) and a load restart the pointer at the top; (492) a

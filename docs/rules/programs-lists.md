@@ -29,7 +29,7 @@ and it never holds an `until done:` open. It sets nothing and never changes whil
   comma at the end). The type is the entries'; in a mix the error names the first entry not of the type most have
   (on a tie, of the first entry's).
 - **Names** follow the variables' rules (`variables::name_allowed`). A name is a variable's or a
-  list's, never both: the line writing a list under a variable's name is red, and the Variables
+  list's, never both: the line writing a list under a declared variable's name is red, and the Variables
   panel refuses a new variable under the name of any tab's list. A second line for one name in one program is
   red; the first stands.
 
@@ -44,8 +44,8 @@ the only line that reads a list: not a target, a condition, a count or an `up to
   another type.
 - **No such entry** (0 or less, or past the end), or a key that reads nothing now: the line
   **fails**, the variable stays as it was, and the result's `why` says so ("PROJECT_LIST has 4
-  entries, and run number is 5"; "COUNT rounds down to 0" for one with a fraction). A run's variables start at their `var` lines' values, so that value is the
-  fallback. A written `0` reads, and fails so.
+  entries, and run number is 5"; "COUNT rounds down to 0" for one with a fraction). A variable starts at its `var` line's value, so that value is the
+  fallback until a line changes it. A written `0` reads, and fails so.
 - **X must have the list's type.** A resource entry never turns into its stock for a number
   variable, as `X = titanium` does.
 

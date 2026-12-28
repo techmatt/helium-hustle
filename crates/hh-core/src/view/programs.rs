@@ -15,7 +15,7 @@ use crate::modules::*;
 use crate::rules::Rules;
 use crate::state::{
     same_lines, Clause, Condition as When, Declared, Entry, GameState, LineOutcome, Op, Program, ProgramAt, Reading,
-    Repeat, ResultKind, VarType, VarValue, Verb,
+    Repeat, ResultKind, VarLife, VarType, VarValue, Verb,
 };
 
 #[derive(Debug, Clone, Serialize)]
@@ -337,27 +337,35 @@ pub struct ClauseView {
     pub why: Option<String>,
 }
 
-/// (328, 487) A program variable: its name, type, start value (524: its `var` line's) and current
-/// value (the run's); the names of both where they are not numbers, as the game writes them.
+/// (328, 487) A program variable: its name, type, lifetime (527), start value (524: its `var` line's)
+/// and current value; the names of both where they are not numbers, as the game writes them. One no
+/// program declares any more (527: `by` is `None`) has its last line's lifetime and start, the start
+/// `None` where that isn't known. `listed`: the Variables panel shows it, a declared one or one a
+/// program names (527: any other value that lasts is here for the lines that may name it).
 #[derive(Debug, Clone, Serialize)]
 pub struct VariableView {
     pub name: String,
     pub kind: VarType,
-    pub start: VarValue,
+    pub life: VarLife,
+    pub start: Option<VarValue>,
     pub current: VarValue,
     pub start_name: Option<String>,
     pub current_name: Option<String>,
     /// (524) The program whose `var` line gives it.
-    pub by: ProgramAt,
+    pub by: Option<ProgramAt>,
+    pub listed: Shown<bool>,
     pub programs: Shown<VariablePrograms>,
 }
 
 /// (524) The programs a variable stands in, as the player knows them
 /// (`programs::variables::program_name`): the one whose `var` line gives it, those with a line that
-/// uses it, and each other one that declares it with another value, and that value.
+/// uses it, and each other one that declares it with another value, and that value (527: the whole
+/// `var` line where its lifetime differs). `declared`: with no such program now, the one that last did,
+/// where that is known.
 #[derive(Debug, Clone, Serialize)]
 pub struct VariablePrograms {
-    pub declares: String,
+    pub declares: Option<String>,
+    pub declared: Option<String>,
     pub uses: Vec<String>,
     pub others: Vec<OtherVariable>,
 }
@@ -385,13 +393,23 @@ pub(super) fn variables(r: &Rules, g: &GameState, skip: bool) -> Vec<VariableVie
         VarValue::Number(_) => None,
         VarValue::Named(n) => Some(programs::variables::thing_name(n.id())),
     };
-    let stands = |n: &String, d: &Declared| {
-        let mut out = VariablePrograms { declares: named(d.by), uses: Vec::new(), others: Vec::new() };
+    let stands = |n: &String, d: Option<&Declared>| {
+        let mut out = VariablePrograms {
+            declares: d.map(|d| named(d.by)),
+            declared: g.run.kept.get(n).filter(|_| d.is_none()).map(|k| k.by.clone()),
+            uses: Vec::new(),
+            others: Vec::new(),
+        };
         for m in mentions.get(n).into_iter().flatten() {
             let program = named(m.program);
-            match &m.value {
-                None if !out.uses.contains(&program) => out.uses.push(program),
-                Some(v) if *v != d.start => {
+            match (&m.declares, d) {
+                (None, _) if !out.uses.contains(&program) => out.uses.push(program),
+                (Some((v, life)), Some(d)) if *life != d.life => {
+                    let line = Op::Var { name: n.clone(), value: v.clone(), life: *life };
+                    out.others
+                        .push(OtherVariable { program, value: crate::program_text::entry_text(&Entry::new(line)) });
+                }
+                (Some((v, _)), Some(d)) if *v != d.start => {
                     let value = name(v).unwrap_or_else(|| crate::program_text::value_text(v));
                     out.others.push(OtherVariable { program, value });
                 }
@@ -400,22 +418,24 @@ pub(super) fn variables(r: &Rules, g: &GameState, skip: bool) -> Vec<VariableVie
         }
         out
     };
-    g.run
-        .declared
-        .iter()
-        .map(|(n, d)| {
-            let start = &d.start;
-            let current = g.run.variables.get(n).unwrap_or(start);
-            VariableView {
-                name: n.clone(),
-                kind: start.kind(),
-                start: start.clone(),
+    programs::variables::names(g)
+        .filter_map(|n| {
+            let d = g.run.declared.get(n);
+            let kept = g.run.kept.get(n);
+            let start = d.map(|d| &d.start).or(kept.map(|k| &k.start));
+            let current = g.run.variables.get(n)?;
+            Some(VariableView {
+                kind: programs::variables::kind(g, n)?,
+                life: d.map(|d| d.life).or(kept.map(|k| k.life)).unwrap_or_default(),
+                start: start.cloned(),
                 current: current.clone(),
-                start_name: name(start),
+                start_name: start.and_then(name),
                 current_name: name(current),
-                by: d.by,
+                by: d.map(|d| d.by),
+                listed: Shown::new(skip, "variables.listed", || d.is_some() || mentions.contains_key(n)),
                 programs: Shown::new(skip, "variables.programs", || stands(n, d)),
-            }
+                name: n.clone(),
+            })
         })
         .collect()
 }
@@ -818,9 +838,9 @@ pub(super) fn readings(r: &Rules, g: &GameState, resources: &[ResourceView], ski
     // offer.
     let demand = research::reveals_demand(g);
     let ranks = g.run.enabled_panels.contains(crate::modules::ideology::PANEL);
-    for (name, d) in g.run.declared.iter().filter(|_| programs::meta_open(g)) {
+    let names = programs::variables::names(g).filter(|_| programs::meta_open(g));
+    for (name, kind) in names.filter_map(|n| Some((n, programs::variables::kind(g, n)?))) {
         let n = || name.clone();
-        let kind = d.start.kind();
         let mut of = vec![Reading::Variable { name: n() }];
         match kind {
             VarType::Number => {}

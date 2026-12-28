@@ -135,7 +135,8 @@ fn a_mistake_across_lines_is_red_with_its_reason() {
     let got = reds(&r, &g, "ACTIVE = PROJECT_LIST[1]");
     assert!(got[0].as_deref().unwrap().contains("a program sees only its own lists"), "{got:?}");
     // A panel's new variable may not take a list's name.
-    let add = Action::AddVariable { program: 1, name: "PROJECT_LIST".into(), value: f("0").into() };
+    let add =
+        Action::AddVariable { program: 1, name: "PROJECT_LIST".into(), value: f("0").into(), life: Default::default() };
     assert!(r.apply(&mut g, &add).unwrap_err().contains("is a list in Program A, line 1"));
     // A list in error keeps all its words, past `line_text_max`.
     let long = format!("LONG = [{}, picket]", vec!["1"; 200].join(", "));

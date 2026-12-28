@@ -99,7 +99,8 @@ first day. A forced retirement and a program's `retire` follow the day's own che
 10. Empty programs, one processor on Program A (`start_processors`) and the rest free
     (436, [programs.md](programs.md)), in every new run: a retirement by hand, forced or by
     a program's `retire`, a fall, a won timeline, Act 2's first run. Program variables start
-    over (328): each takes its `var` line's value when its program is first there
+    over (328), each taking its `var` line's value when its program is first there, but (527) a
+    `timeline var`'s and a `forever var`'s value stays
     ([programs-variables.md](programs-variables.md)).
 11. Fresh markets: a new swing each, every demand level at rest ([demand.md](demand.md)), no
     speculators, no credits counted and a full countdown to the first wave

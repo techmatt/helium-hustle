@@ -58,6 +58,7 @@ pub fn touches_program(a: &crate::action::Action, day: u64) -> bool {
         | A::AddVariable { .. }
         | A::SetVariable { .. }
         | A::SetVariableType { .. }
+        | A::SetVariableLife { .. }
         | A::RemoveVariable { .. } => day > 0,
         _ => false,
     }

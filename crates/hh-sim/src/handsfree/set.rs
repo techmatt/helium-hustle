@@ -4,8 +4,10 @@
 
 use super::*;
 use crate::agents::loadout;
-use hh_core::modules::programs::{lists::Lists, variables::var_lines};
-use hh_core::state::VarValue;
+use hh_core::modules::programs::{
+    lists::Lists,
+    variables::{var_lines, VarLine},
+};
 
 /// One saved program of the set: its name (the file's stem), lines and Cortex setup.
 #[derive(Debug, Clone)]
@@ -142,16 +144,17 @@ pub fn read_set(dir: &str) -> Result<Set, String> {
         programs.push(p);
     }
     let i = first.ok_or_else(|| format!("{dir}: no program marked @startup"))?;
-    // 328: one start value a variable across the set.
-    let mut seen: std::collections::BTreeMap<String, (VarValue, &str)> = Default::default();
+    // 328: one start value a variable across the set, (527) and one lifetime.
+    let mut seen: std::collections::BTreeMap<String, (VarLine, &str)> = Default::default();
     for p in &programs {
-        for (_, n, v) in var_lines(&p.entries) {
-            match seen.get(&n) {
-                Some((w, other)) if *w != v => {
-                    return Err(format!("{dir}: {n} is {w:?} in {other} but {v:?} in {}", p.name));
+        for v in var_lines(&p.entries) {
+            match seen.get(&v.name) {
+                Some((w, other)) if (&w.value, w.life) != (&v.value, v.life) => {
+                    let says = |x: &VarLine| format!("{:?} ({})", x.value, x.life.word());
+                    return Err(format!("{dir}: {} is {} in {other} but {} in {}", v.name, says(w), says(&v), p.name));
                 }
                 _ => {
-                    seen.insert(n, (v, &p.name));
+                    seen.insert(v.name.clone(), (v, &p.name));
                 }
             }
         }

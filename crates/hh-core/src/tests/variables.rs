@@ -86,7 +86,7 @@ fn an_unknown_variable_is_red() {
     assert!(g.run.declared.is_empty() && g.run.programs[4].entries.is_empty());
     // Names: capitals, at least two characters, never a game name.
     for bad in ["B", "lower", "AEGIS", "9LIVES"] {
-        let add = Action::AddVariable { program: 0, name: bad.into(), value: f("1").into() };
+        let add = Action::AddVariable { program: 0, name: bad.into(), value: f("1").into(), life: Default::default() };
         assert!(r.apply(&mut g, &add).is_err(), "{bad}");
         assert_eq!(parse(&r, &g, &format!("var {bad} = 1")).lines[0].status, "red", "{bad}");
     }
@@ -119,7 +119,7 @@ fn one_tab_steers_another_through_a_shared_variable() {
     // The view shows each one's start and current value.
     let v = r.view(&g);
     let mode = v.variables.iter().find(|x| x.name == "MODE").unwrap();
-    assert_eq!((&mode.start, &mode.current), (&f("0").into(), &f("1").into()));
+    assert_eq!((&mode.start, &mode.current), (&Some(f("0").into()), &f("1").into()));
     assert!(v.meta_open);
     // A new run starts from the start values, once a program declares them again.
     let entries = g.run.programs[4].entries.clone();

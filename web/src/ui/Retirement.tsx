@@ -186,7 +186,8 @@ function NextStart({ v }: { v: View }) {
 
 /** What a retirement keeps (357, Matt): `retirement.carries_over`'s items, one bullet each
  * (split at "; "); 458 (Matt): the research bought for good is one, once any is owned; 429 (Matt): the Cortex's and Earth
- * Tech's bullets, each once its view is open; 493: ATLAS's and the swarm's each once met. */
+ * Tech's bullets, each once its view is open; 493: ATLAS's and the swarm's each once met;
+ * 527: the variables that outlast a run, once variables are open. */
 function CarriesOver({ v }: { v: View }) {
   const items = panelText('retirement.carries_over', {
     research: v.kept_research ? panelText('retirement.carries_research') : '',
@@ -195,6 +196,7 @@ function CarriesOver({ v }: { v: View }) {
     ideology: panelText(v.next_run.ideology_fades ? 'retirement.carries_ideology' : 'retirement.carries_ideology_whole'),
     atlas: v.atlas ? panelText('retirement.carries_atlas') : '',
     swarm: v.swarm ? panelText('retirement.carries_swarm') : '',
+    variables: v.meta_open ? panelText('retirement.carries_variables') : '',
   })
     .split('; ')
     .map((x) => x.trim())

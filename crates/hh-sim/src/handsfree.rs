@@ -1042,12 +1042,12 @@ mod tests {
         let (p, _) = parse_program("y", text).unwrap();
         let number = |n| hh_core::state::VarValue::Number(Fx::from_int(n));
         let vars = prog::variables::var_lines(&p.entries);
-        assert_eq!(vars[0], (0, "RESERVE".to_string(), number(3000)));
+        assert_eq!((vars[0].line, vars[0].name.as_str(), &vars[0].value), (0, "RESERVE", &number(3000)));
         assert_eq!((vars.len(), p.entries.len(), p.lines), (2, 4, 2));
         assert!(parse_program("y", "retire\nvar RESERVE = 3000\n").unwrap_err().contains("below"));
         let mut set = Set { programs: vec![p] };
         set.override_vars(&[("RESERVE".into(), "5".into()), ("GOOD".into(), "he3".into())]).unwrap();
-        assert_eq!(prog::variables::var_lines(&set.programs[0].entries)[0].2, number(5));
+        assert_eq!(prog::variables::var_lines(&set.programs[0].entries)[0].value, number(5));
         assert!(set.override_vars(&[("NOPE".into(), "1".into())]).is_err());
         assert!(set.override_vars(&[("GOOD".into(), "1".into())]).is_err());
     }
@@ -1119,20 +1119,15 @@ mod tests {
         assert!(sets > 10, "{sets} sets under {root}");
     }
 
-    /// (524) A program the startup one loads over its own tab must declare the variables it reads.
+    /// (527) A program the startup one loads over its own tab may name the variables it declared.
     #[test]
-    fn a_set_whose_loads_strand_a_variable_is_refused() {
+    fn a_loaded_program_names_the_startup_ones_variables() {
         let s = Session::new(&load_config(&format!("../../{BASELINE}")).unwrap(), 1, None).unwrap();
-        let taken = |tab: &str, economy: &str| {
-            let hyper = format!("@startup\nvar LAB = 0\nload \"economy\" into {tab}");
-            let programs = [("hyper", hyper.as_str()), ("economy", economy)];
-            let set = Set { programs: programs.map(|(n, t)| parse_program(n, t).unwrap().0).into() };
-            hand_over(&s.rules, &mut s.state.clone(), &set, false, &[]).map(|_| ())
-        };
-        let why = taken("this", "if LAB = 1\n  idle").unwrap_err();
-        assert_eq!(why, "if LAB = 1: doesn't read once hyper has loaded economy");
-        assert_eq!(taken("this", "var LAB = 0\nif LAB = 1\n  idle"), Ok(()));
-        assert_eq!(taken("B", "if LAB = 1\n  idle"), Ok(()));
+        let programs =
+            [("hyper", "@startup\nvar LAB = 0\nload \"economy\" into this"), ("economy", "if LAB = 1\n  idle")];
+        let set = Set { programs: programs.map(|(n, t)| parse_program(n, t).unwrap().0).into() };
+        let taken = hand_over(&s.rules, &mut s.state.clone(), &set, false, &[]);
+        assert!(taken.is_ok(), "{taken:?}");
     }
 
     /// The new start owns every programming unlock and the Cortex (its free point too); the

@@ -3,6 +3,7 @@
 //! `NAME = value` (docs/rules/programs-variables.md). Split from `program_text.rs` (494).
 
 use super::*;
+use crate::state::VarLife;
 
 /// The words the text form itself reads, any case: never what a mistake is about when typed in
 /// capitals (`parse_line`'s reasons).
@@ -247,18 +248,28 @@ pub(crate) fn list_name(text: &str) -> Option<&str> {
 /// (524) What follows `var` on a line that starts with it, whatever it is; `None` for any other line,
 /// one about a variable named VAR (`VAR = 3`, `VAR x idle`) among them.
 pub(crate) fn var_text(text: &str) -> Option<&str> {
-    let text = text.trim();
-    let word = text.find(char::is_whitespace).unwrap_or(text.len());
-    let (first, rest) = (&text[..word], text[word..].trim_start());
-    let count = rest.starts_with(['x', '×', '*']) && !rest.contains('=');
-    (first.eq_ignore_ascii_case("var") && !rest.starts_with('=') && !count).then_some(rest)
+    var_parts(text).map(|(_, rest)| rest)
 }
 
-/// (524) `var <NAME> = <value>`: a number, or an ideology's, a resource's or a project's name,
-/// written out; `None` for a line of another form.
+/// [`var_text`], and (527) the lifetime the word before `var` gives (`timeline var`, `forever var`).
+pub(crate) fn var_parts(text: &str) -> Option<(VarLife, &str)> {
+    let cut = |text: &'_ str| text.find(char::is_whitespace).unwrap_or(text.len());
+    let text = text.trim();
+    let (first, rest) = (&text[..cut(text)], text[cut(text)..].trim_start());
+    let word = |w: &&VarLife| **w != VarLife::Run && first.eq_ignore_ascii_case(w.word());
+    if let Some(life) = VarLife::ALL.iter().find(word) {
+        let (second, rest) = (&rest[..cut(rest)], rest[cut(rest)..].trim_start());
+        return second.eq_ignore_ascii_case("var").then_some((*life, rest));
+    }
+    let count = rest.starts_with(['x', '×', '*']) && !rest.contains('=');
+    (first.eq_ignore_ascii_case("var") && !rest.starts_with('=') && !count).then_some((VarLife::Run, rest))
+}
+
+/// (524) `var <NAME> = <value>`, (527) `timeline` or `forever` before it: a number, or an ideology's, a
+/// resource's or a project's name, written out; `None` for a line of another form.
 pub(super) fn var_line(line: &str) -> Result<Option<Op>, String> {
     use programs::variables::{kind_of, not_a_game_word, thing_name, well_formed};
-    let Some(rest) = var_text(line) else {
+    let Some((life, rest)) = var_parts(line) else {
         return Ok(None);
     };
     // No `=` yet: the first word is the name.
@@ -297,7 +308,7 @@ pub(super) fn var_line(line: &str) -> Result<Option<Op>, String> {
             "{right:?} isn't a number, or an ideology, resource or project: a start value is written out"
         ));
     };
-    Ok(Some(Op::Var { name: name.to_string(), value }))
+    Ok(Some(Op::Var { name: name.to_string(), value, life }))
 }
 
 /// (496) Why a list anywhere but on its own two lines doesn't read.

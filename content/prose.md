@@ -3146,9 +3146,13 @@ See each resource's income and spending, and how this run compares with your car
 
 Boredom and the date stand still and the run can't retire; nothing counts toward bests or timeline records (achievements still count). Switch it off to play on from here.
 
-### `panels:retirement.carries_over.text` 7ad3ecde
+### `panels:retirement.carries_over.text` 183eb60d
 
-Quests; Achievements; Global projects; Career bests; Saved programs (Load, in the Programs view's Library); {research}; {cortex}; {earth_tech}; {ideology}; {atlas}; {swarm}; Everything you have seen
+Quests; Achievements; Global projects; Career bests; Saved programs (Load, in the Programs view's Library); {variables}; {research}; {cortex}; {earth_tech}; {ideology}; {atlas}; {swarm}; Everything you have seen
+
+### `panels:retirement.carries_variables.text` 10ac46d3
+
+Timeline and forever variables
 
 ### `panels:retirement.carries_research.text` b3d08d5a
 
@@ -3194,9 +3198,9 @@ Each retirement puts you back online up to {years} later, but the swarm still ar
 
 No record improved this timeline: what passes down is as it was.
 
-### `panels:timeline.fall_passes_back.text` 641bdefc
+### `panels:timeline.fall_passes_back.text` 5fead93b
 
-Achievements, saved programs, saved talent setups, forever projects, kept research, your longest run, the story so far and the timeline records pass back with you. Everything else starts again.
+Achievements, saved programs, saved talent setups, forever variables, forever projects, kept research, your longest run, the story so far and the timeline records pass back with you. Everything else starts again.
 
 ### `panels:vault.intro.text` f0c13f72
 
@@ -3422,9 +3426,9 @@ This line ticks several Earth Tech tracks at once and unticks the rest: focus in
 
 This line picks one part of a "Pick one" row on the Earth Tech view, as clicking that part does: pick fuel cell array. The line waits until Earth Tech reaches that row, and the pick lasts until the timeline ends.
 
-### `panels:programs.var_help.text` d3ba2ffd
+### `panels:programs.var_help.text` 9a45a20c
 
-This line creates a variable and gives the value it starts each run with: var RESERVE = 3000. The value can also be an ideology, a resource or a project: var GOOD = titanium. Every program can use the variable. Put var lines at the top of a program, above its other instructions. They take no time to run.
+This line creates a variable and gives the value it starts with: var RESERVE = 3000. The value can also be an ideology, a resource or a project: var GOOD = titanium. Every program can use the variable. A var line's value lasts until the run ends, a timeline var line's until the timeline ends, and a forever var line's from then on, through every timeline. Loading a program never starts a value over. To count your runs, put COUNT = COUNT + 1 under if run day = 0, as your startup program's first instruction. Put var lines at the top of a program, above its other instructions. They take no time to run.
 
 ### `panels:programs.assign_help.text` 02448846
 
@@ -3594,9 +3598,9 @@ ATLAS's strength comes from how much land you own. Once you own enough for him t
 
 You steer this share of the Earth Tech that Earth's scientists make on their own toward the tracks you tick.
 
-### `panels:term_help.variables.text` 5aa78b02
+### `panels:term_help.variables.text` ad2c4192
 
-A variable is a named value that all your programs share: a number, or the name of an ideology, a resource or a project. A line such as var RESERVE = 3000 at the top of a program creates it and gives the value it starts each run with. A line such as RESERVE = 5000 changes it for the rest of the run, so one program can steer the others.
+A variable is a named value that all your programs share: a number, or the name of an ideology, a resource or a project. A line such as var RESERVE = 3000 at the top of a program creates it and gives the value it starts with. A line such as RESERVE = 5000 changes it, so one program can steer the others. The value lasts until the run ends, or longer when its line starts with timeline var or forever var.
 
 ### `panels:menu.saves_empty.text` e50dc434
 
@@ -6238,6 +6242,18 @@ You have no variables yet. Add one here, or write a line such as var RESERVE = 3
 
 What {name} holds. It can change only while no other line uses or declares {name_again}, and the start value is then reset.
 
+### `panels:variables.life.text` afc4ec2f
+
+{name} keeps its value until the run ends, until the timeline ends, or forever. Changing this rewrites its var line and leaves its value now as it is.
+
+### `panels:variables.life_of.text` d486b97a
+
+How long {name} lasts
+
+### `panels:variables.new_life.text` 7192d106
+
+New variable's lifetime
+
 ### `panels:variables.start.text` 155f91f1
 
 Changing {name}'s start value rewrites its var line and sets its current value too.
@@ -6245,6 +6261,14 @@ Changing {name}'s start value rewrites its var line and sets its current value t
 ### `panels:variables.declares.text` d92b9c13
 
 {program} declares {name}.
+
+### `panels:variables.undeclared.text` e1de1a46
+
+No loaded program declares {name}.
+
+### `panels:variables.declared_before.text` 1d1ba3dd
+
+{program} declared it before.
 
 ### `panels:variables.uses_none.text` bfc6e43e
 
@@ -6274,13 +6298,13 @@ now {value}
 
 Variable's name
 
-### `panels:variables.now.text` 25616b00
+### `panels:variables.now.text` 4b7d3388
 
-{name} now, as this run's programs have set it{type}.
+{name} now, as your programs have set it{type}.
 
-### `panels:variables.remove.text` 492d0441
+### `panels:variables.remove.text` 3c5cee45
 
-Remove {name} and its var line (only while no other line uses it)
+Remove {name}'s var line; if no other program declares it, its value goes too (only while no other line uses it)
 
 ### `panels:variables.new_name.text` 5bbb1987
 

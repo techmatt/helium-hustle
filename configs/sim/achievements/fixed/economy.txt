@@ -6,9 +6,6 @@
 # research, and the early research (blueprints, refining, the Dream research) is what makes
 # the run long and its science income high.
 var FUNNEL_FROM = 800
-# The hypervisor's, declared here too: this program loads over the tab that declares it. A run
-# keeps the value the hypervisor set.
-var LAB_RUN = 0
 
 @include base
 if energy per day < 6

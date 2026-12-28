@@ -328,10 +328,10 @@ fn not_traded(good: &str) -> String {
 /// (496) and (524) other `var` lines say of it is [`lists::Lists::error`]'s.
 pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<(), String> {
     let c = content();
-    // 328, 524: a program declares every variable the line names.
+    // 328, 524: a program declares every variable the line names, (527) or did and its value lasts.
     if let Some(v) = e.variables().into_iter().find(|v| !variables::known(g, v)) {
         // 329: before variables open, the error says when they do.
-        return Err(if meta_open(g) || !g.run.declared.is_empty() {
+        return Err(if meta_open(g) || !g.run.variables.is_empty() {
             format!("no variable {v}: add var {v} = <value> at the top of this program")
         } else {
             format!("no variable {v} (variables open with Metaprogramming)")
@@ -476,7 +476,7 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
             }
         }
         Op::List { name, entries } => lists::check_list(r, name, entries)?,
-        Op::Var { name, value } => {
+        Op::Var { name, value, .. } => {
             if let Some(why) = block.place_error(e) {
                 return Err(why.to_string());
             }

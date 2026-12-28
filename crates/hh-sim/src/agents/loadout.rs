@@ -41,7 +41,7 @@ pub fn redeclare(
 ) -> Result<bool, String> {
     let mut hit = false;
     for e in entries {
-        if let Op::Var { name: n, value } = &mut e.op {
+        if let Op::Var { name: n, value, .. } = &mut e.op {
             if n == name {
                 *value = to(value.kind())?;
                 hit = true;
@@ -56,7 +56,7 @@ pub fn redeclare(
 pub fn misplaced_var(entries: &[Entry]) -> Option<String> {
     let read = variables::var_lines(entries);
     entries.iter().enumerate().find_map(|(i, e)| match &e.op {
-        Op::Var { name, .. } if read.iter().all(|(line, _, _)| *line != i) => {
+        Op::Var { name, .. } if read.iter().all(|v| v.line != i) => {
             Some(format!("var {name} stands below another instruction"))
         }
         _ => None,
@@ -190,7 +190,7 @@ mod tests {
         )
         .unwrap();
         let (_, e) = &l.programs[0];
-        let var = |name: &str, value| Op::Var { name: name.into(), value };
+        let var = |name: &str, value| Op::Var { name: name.into(), value, life: Default::default() };
         assert_eq!(e[0].op, var("RESERVE", VarValue::Number(Fx::from_int(3000))));
         assert_eq!(e[1].op, var("GOOD", VarValue::named(VarType::Resource, "he3").unwrap()));
         assert_eq!(l.programs[1].1[0].op, var("BATCH", VarValue::Number(Fx::from_int(4))));

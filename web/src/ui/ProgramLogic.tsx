@@ -16,7 +16,7 @@ import { commandHelp, tip, buttonTip } from './helpText';
 import { Grip } from './lineResult';
 import { groupBuildings, groupTargets, type Grouped } from './pickerGroups';
 import { NO_TAB, act, parseProgramText, programLineHovers, setNotice } from '../store';
-import { StartField, TypePick, idOf, kindOf } from './variableFields';
+import { LifePick, StartField, TypePick, idOf, kindOf } from './variableFields';
 import { multiValues, toggleMulti } from './multiTarget';
 import { panelText } from '../panelText';
 import { hoverHelp, nowTip, type LineAt } from './programHovers';
@@ -585,7 +585,7 @@ function DeclareLine({ v, e, set, at }: { v: View; e: Extract<Entry, { op: 'var'
   const [typed, setTyped] = useState<string | null>(null);
   const x = v.variables.find((y) => y.name === e.name);
   const kind = kindOf(e.value);
-  const gives = x !== undefined && at !== undefined && 'tab' in x.by && x.by.tab === at.program;
+  const gives = !!x?.by && at !== undefined && 'tab' in x.by && x.by.tab === at.program;
   const type = v.variable_types.find((t) => t.kind === kind);
   const id = idOf(e.value);
   const startName = gives || id === '' ? x?.start_name : thingLabel(v, id);
@@ -605,6 +605,7 @@ function DeclareLine({ v, e, set, at }: { v: View; e: Extract<Entry, { op: 'var'
   };
   return (
     <span class="line-logic line-declare" data-declares={e.name}>
+      <LifePick now={e.life ?? 'run'} label={panelText('variables.life_of', { name: e.name })} cls="variable-life" pick={(life) => set({ ...e, life: life === 'run' ? undefined : life })} />
       <b>var</b>
       <input
         type="text"

@@ -7,7 +7,7 @@ use crate::config::ModuleConfig;
 use crate::content::content;
 use crate::fx::Fx;
 use crate::rules::Rules;
-use crate::state::{GameState, Run};
+use crate::state::{GameState, Run, VarLife};
 
 use super::economy::CREDITS;
 
@@ -300,7 +300,12 @@ fn new_run_noted(r: &Rules, g: &mut GameState, mut ledger: Option<&mut Ledger>) 
     // are counted: talents add some); its start-of-run talents pay last.
     super::cortex::apply_plan(g);
     let insight = super::cortex::carried(g);
+    // 527: the variables that outlast a run keep their values.
+    super::programs::variables::end(&mut g.run, VarLife::Run);
+    let (variables, kept) = (std::mem::take(&mut g.run.variables), std::mem::take(&mut g.run.kept));
     g.run = Run {
+        variables,
+        kept,
         resources: content().resources.iter().map(|res| (res.id.clone(), Fx::ZERO)).collect(),
         buildings: super::economy::starting_buildings(r),
         loading_priority: super::shipments::goods(r),
@@ -348,9 +353,6 @@ fn new_run_noted(r: &Rules, g: &mut GameState, mut ledger: Option<&mut Ledger>) 
     // 436: one processor on Program A (`start_processors`), the rest free.
     let procs = super::programs::start_processors(r, g);
     g.run.programs = super::programs::new_programs(r, procs);
-    // 328, 524: a new run's variables start over: none until a program declares one (`run_start`).
-    g.run.variables.clear();
-    g.run.declared.clear();
     super::demand::init(r, g);
     super::speculators::init(r, g);
     g.run.boredom_phase = super::boredom::phase(r, 0);

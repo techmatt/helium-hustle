@@ -405,8 +405,9 @@ export type Op =
   | { op: 'unparsed'; text: string }
   /** (328) `<VARIABLE> = ...`: a step; sets a program variable. */
   | { op: 'set'; variable: string; value: SetValue }
-  /** (524) `var <NAME> = <value>`, at the top of a program: free; the variable's start value. */
-  | { op: 'var'; name: string; value: VariableValue }
+  /** (524) `var <NAME> = <value>`, at the top of a program: free; the variable's start value; (527)
+   * `life` (absent: the run) from `timeline var` and `forever var`. */
+  | { op: 'var'; name: string; value: VariableValue; life?: VariableLife }
   /** (496) `<LIST> = [a, b, c]`: free; the program's own list. */
   | { op: 'list'; name: string; entries: VariableValue[] }
   /** (496) `<VARIABLE> = <LIST>[key]`: a step; sets a variable to one of the list's entries. */
@@ -430,6 +431,10 @@ export type Entry = Op & { depth?: number; var?: string | null; gap?: number };
 /** (487) A program variable's type (hh-core `state::VarType`). */
 export type VariableKind = 'number' | 'ideology' | 'resource' | 'project';
 
+/** (527) How long a variable's value lasts (hh-core `state::VarLife`), in the order they are listed. */
+export type VariableLife = 'run' | 'timeline' | 'forever';
+export const VARIABLE_LIVES: VariableLife[] = ['run', 'timeline', 'forever'];
+
 /** (487) A variable's value: a number, or a name's id under its type. */
 export type VariableValue = Fx | { ideology: string } | { resource: string } | { project: string };
 
@@ -438,16 +443,21 @@ export type ProgramAt = { tab: number } | { library: number };
 
 /** (328) A program variable (the Variables panel): (487) its type, its start and current value,
  * and both as the game writes them when they are names; (524) the program whose `var` line gives
- * it, and by name the programs that declare it, use it, and declare it with another value. */
+ * it, and by name the programs that declare it, use it, and declare it with another value; (527) how
+ * long its value lasts. One no loaded program declares any more has no `by` and no `declares`:
+ * `declared` is the program that last did, `start` its line's, each null where that isn't known. */
 export interface VariableView {
   name: string;
   kind: VariableKind;
-  start: VariableValue;
+  life: VariableLife;
+  start: VariableValue | null;
   current: VariableValue;
   start_name: string | null;
   current_name: string | null;
-  by: ProgramAt;
-  programs: { declares: string; uses: string[]; others: { program: string; value: string }[] };
+  by: ProgramAt | null;
+  /** (527) The Variables panel shows it: declared, or named by a program. */
+  listed: boolean;
+  programs: { declares: string | null; declared: string | null; uses: string[]; others: { program: string; value: string }[] };
 }
 
 /** (487) A type a variable may have, and the names one of it may hold (none: a number). */

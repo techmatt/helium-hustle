@@ -1290,6 +1290,11 @@ async function pass(seed, width, theme, others = []) {
       await openText();
       const back = await evaluate(`document.querySelector('[data-testid="text-editor-area"]').value`);
       if (norm(back) !== norm(src)) note('text', `a program with variables changed through Blocks and back: ${JSON.stringify(back).slice(0, 200)}`);
+      // (527) The panel's lifetime dropdown rewrites the `var` line.
+      await setValue('[data-variable="KILO"] .variable-life', 'forever');
+      await sleep(500);
+      const kept = await evaluate(`document.querySelector('[data-testid="text-editor-area"]').value`);
+      if (!kept.includes('forever var KILO = 1000')) note('text', `a lifetime picked in the panel left the line: ${JSON.stringify(kept).slice(0, 200)}`);
       await key('Escape');
     });
 

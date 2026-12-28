@@ -397,14 +397,19 @@ pub struct Run {
     pub land_bought: u32,
     pub programs: Vec<Program>,
     /// (328) The program variables' current values, shared by every tab: each takes its start value
-    /// when it first appears in the run (524), and an `X = value` line changes it. One no program
-    /// declares any more keeps its value here for the run, should it come back.
+    /// when it first appears (524), and an `X = value` line changes it. One no program declares any
+    /// more stays, for any program to name, (527) until its lifetime ends (`Run.kept`): a
+    /// timeline's and a forever one pass into the next run.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub variables: BTreeMap<String, VarValue>,
     /// (524) The program variables there are, by name, read from the programs' `var` lines
     /// (`programs::variables::refresh`): nothing here that those lines don't say.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub declared: BTreeMap<String, Declared>,
+    /// (527) How long each value in `variables` lasts, and the line that said so last. A value with
+    /// no row here is the run's.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub kept: BTreeMap<String, Kept>,
     pub pads: Vec<Pad>,
     /// The Mass Driver's good and cargo (271; a run's, like the pads).
     #[serde(default, skip_serializing_if = "is_default")]

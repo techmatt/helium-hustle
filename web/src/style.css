@@ -758,12 +758,31 @@ ul.plain {
   white-space: nowrap;
 }
 .variable-start,
-.variable-new-value {
-  width: 7em;
-}
+.variable-new-value,
 .variable-type,
-.variable-new-type {
-  width: 6em;
+.variable-new-type,
+.variable-life,
+.variable-new-life {
+  width: 5.5em;
+}
+/* 527: with the Lasts column too, the fields are smaller and a long name wraps, so × stays in view
+ * at 1280. */
+.variables-table select,
+.variables-table input {
+  font-size: 12px;
+  padding-inline: 1px;
+}
+.variables-table .variable-name {
+  display: inline-block;
+  max-width: 10ch;
+  overflow-wrap: anywhere;
+  vertical-align: middle;
+}
+.variables-table .variable-current {
+  max-width: 5em;
+}
+.line-declare select {
+  width: auto;
 }
 /* 524: a `var` line's row in Blocks, with the panel's fields. */
 .line-declare .variable-line-name {

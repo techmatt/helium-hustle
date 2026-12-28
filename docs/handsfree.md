@@ -31,6 +31,10 @@ $S handsfree --seeds 1,2 --json                # a JSON line a career: falls as 
 $S handsfree --seeds 1,2 --save out/me/cp      # each career's last state, for `timelines --from` (366)
 ```
 
+Whether every program set still plays as it did on another build: `experiments/results/527_variable_lifetimes_timeline_and_forever/sets.py`
+(`play` on each side, then `diff`; about 1 minute a side). Its traces hold line numbers, so a set whose files gained or lost
+a line compares by `--json` instead.
+
 A batch of seeds farms to the remote workers (308): `farm-seeds --at HEAD 1 6 out/<item>/r.jsonl
 handsfree --timelines 8`, then `$S farm --table out/<item>/r.jsonl` prints this output less the
 wall times; a candidate set farms from `experiments/results/<item>/farm/` ([farming.md](farming.md)).
@@ -137,11 +141,9 @@ One file per saved program. The file's stem is its name (`load economy into 1` n
   indented under an `if`, `else` or `while` (blocks nest: two spaces a level).
 - `var NAME = 3000` lines at the top, above every other program line, declare program variables and
   their start values, as in the game
-  ([rules/programs-variables.md](rules/programs-variables.md)). Two files giving one name different
-  values is an error. A program the hypervisor loads over its own tab must declare the variables of the
-  hypervisor's that it reads (they go with the lines that declared them; the run keeps their
-  values): the hand-over runs the hypervisor's own `load "<program>"` lines in turn and refuses a set where
-  one leaves such a line red (what the loaded programs load isn't followed). `--vars NAME=V,...` overrides them for a sweep.
+  ([rules/programs-variables.md](rules/programs-variables.md)). `timeline var` and `forever var` read too (527). Two files giving
+  one name different values or lifetimes is an error. A program the hypervisor loads over its own tab may name
+  the hypervisor's variables: their values last the run. `--vars NAME=V,...` overrides them for a sweep.
 
 **What it earns (328).** Each career prints `achievements:`, every entry earned after the
 hand-over (`id t<timeline> r<run> d<day>`; one settled as a timeline ends, as wave 3's are,

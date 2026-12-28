@@ -31,7 +31,7 @@ export function namesVariable(e: Entry): boolean {
   return isVariable(e.target) || isVariable(e.resource) || typeof e.up_to === 'string';
 }
 
-type Held = Pick<VariableView, 'name' | 'kind' | 'start'>;
+type Held = Pick<VariableView, 'name' | 'kind' | 'start'> & Partial<Pick<VariableView, 'current'>>;
 
 /** (487) The variable a clause's reading is, alone. */
 export function readingVariable<V extends Held>(r: Reading, variables: V[]): V | undefined {
@@ -53,9 +53,11 @@ export function nameClause(reading: Reading, right: string): Clause {
   return { reading, cmp: 'eq', value: '0', modulo: null, modulo_var: null, ...names };
 }
 
-/** (487) The id a variable that holds a name starts at. */
+/** (487) The id a variable that holds a name starts at, (527) or holds now where its start isn't
+ * known. */
 export function startId(x: Held): string {
-  return typeof x.start === 'string' ? '' : Object.values(x.start)[0];
+  const value = x.start ?? x.current ?? '';
+  return typeof value === 'string' ? '' : Object.values(value)[0];
 }
 
 /** A clause's number box: a number (`500`, `-2.5`) or a variable's name (`RESERVE`, the
@@ -633,9 +635,9 @@ export function numberHalfTyped(text: string, caret: number, base: string): bool
 }
 
 /** (524) Whether a text line declares a variable, as hh-core's `var_text` reads it: a line about a
- * variable named VAR (`VAR = 3`, `VAR x idle`) doesn't. */
+ * variable named VAR (`VAR = 3`, `VAR x idle`) doesn't; (527) `timeline var` and `forever var` do. */
 export function isVarLine(line: string): boolean {
-  return /^\s*[vV][aA][rR]\s+(?!\s|=)(?![x×*][^=]*$)/.test(line);
+  return /^\s*[vV][aA][rR]\s+(?!\s|=)(?![x×*][^=]*$)/.test(line) || /^\s*(timeline|forever)\s+var(\s|$)/i.test(line);
 }
 
 /** (524) Where line `at` of `was` stands in `now`, the lines after a change in one place: moved with

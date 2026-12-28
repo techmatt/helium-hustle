@@ -7,7 +7,7 @@ use crate::modules::career::new_run;
 use crate::modules::programs::variables::{self, value};
 use crate::program_text::{complete, drafted, instructions, parse, parse_draft, to_text};
 use crate::rules::Rules;
-use crate::state::{Entry, GameState, Loadout, Op, ProgramAt, VarType, VarValue};
+use crate::state::{Entry, GameState, Loadout, Op, ProgramAt, VarLife, VarType, VarValue};
 use crate::Action;
 
 fn named(kind: VarType, id: &str) -> VarValue {
@@ -33,7 +33,7 @@ fn load(r: &Rules, g: &mut GameState, loadout: u32, program: u32) {
 }
 
 fn add(program: u32, name: &str, value: impl Into<VarValue>) -> Action {
-    Action::AddVariable { program, name: name.into(), value: value.into() }
+    Action::AddVariable { program, name: name.into(), value: value.into(), life: VarLife::Run }
 }
 
 fn start(name: &str, value: impl Into<VarValue>) -> Action {
@@ -213,7 +213,7 @@ fn the_programs_that_loads_reach_declare_and_no_others() {
     assert_eq!(g.run.declared["STAGE"].by, ProgramAt::Library(1));
     // Gone from every tab, gone from the list; the run keeps its value for its return.
     write(&r, &mut g, "idle");
-    assert!(g.run.declared.is_empty() && r.view(&g).variables.is_empty());
+    assert!(g.run.declared.is_empty() && r.view(&g).variables.iter().all(|x| !*x.listed));
     // A rename changes what a line names.
     write(&r, &mut g, "load \"Solo\" into B");
     assert!(g.run.declared.is_empty());
@@ -264,8 +264,8 @@ fn a_start_set_for_a_program_only_in_the_library_is_there_at_once() {
     load(&r, &mut g, 0, 0);
     let v = r.view(&g);
     let stage = &v.variables[0];
-    assert_eq!((stage.name.as_str(), &stage.start), ("STAGE", &f("5").into()));
-    assert_eq!(stage.programs.declares, "PhaseB");
+    assert_eq!((stage.name.as_str(), &stage.start), ("STAGE", &Some(f("5").into())));
+    assert_eq!(stage.programs.declares.as_deref(), Some("PhaseB"));
     assert_eq!(stage.programs.uses, ["Program A (BaseStartup)", "PhaseB"]);
     r.apply(&mut g, &start("STAGE", f("6"))).unwrap();
     assert_eq!(to_text(&g.career.library[1].entries), "var STAGE = 6\nSTAGE = STAGE + 1\nidle\n");
@@ -352,7 +352,7 @@ fn the_panel_adds_removes_and_retypes() {
     assert_eq!(r.apply(&mut g, &retype("STAGE", VarType::Project)).unwrap_err(), "STAGE is used by Program A, line 4");
     write(&r, &mut g, "var STAGE = 1\nload \"PhaseC\" into C");
     let v = r.view(&g);
-    let others = &v.variables[0].programs.others;
+    let others = &v.variables.iter().find(|x| x.name == "STAGE").unwrap().programs.others;
     assert_eq!((others[0].program.as_str(), others[0].value.as_str()), ("PhaseC", "5"));
     let why = r.apply(&mut g, &retype("STAGE", VarType::Project)).unwrap_err();
     assert_eq!(why, "STAGE is declared too, by PhaseC, line 1");
@@ -383,6 +383,7 @@ fn editing_a_var_line_is_a_program_edit() {
         start("STAGE", f("2")),
         add(0, "NEW", f("2")),
         Action::SetVariableType { name: "ONE".into(), kind },
+        Action::SetVariableLife { name: "ONE".into(), life: VarLife::Forever },
         Action::RemoveVariable { name: "ONE".into() },
     ] {
         let mut g = base.clone();
@@ -409,7 +410,7 @@ fn an_old_saved_program_loads_with_its_variable_lines_red() {
     let mut g: GameState = serde_json::from_value(json).unwrap();
     load(&r, &mut g, 0, 0);
     assert_eq!(reds(&r, &g, 0), [(0, "no variable STAGE: add var STAGE = <value> at the top of this program".into())]);
-    let mut fixed = vec![Entry::new(Op::Var { name: "STAGE".into(), value: f("5").into() })];
+    let mut fixed = vec![Entry::new(Op::Var { name: "STAGE".into(), value: f("5").into(), life: VarLife::Run })];
     fixed.extend(g.run.programs[0].entries.clone());
     put_ok(&r, &mut g, fixed);
     assert_eq!(reds(&r, &g, 0), []);
@@ -455,6 +456,7 @@ fn the_list_always_matches_the_programs() {
         "if GOOD = titanium:\n  load \"P0\" into A\nelse:\n  TWO = 9\nidle",
         "TWO = [1, 2]\nONE = TWO[1]",
         "var ONE =\nvar TWO = 6\nidle",
+        "forever var ONE = 4\ntimeline var NEW = 2\nNEW = NEW + ONE",
     ];
     for seed in 1..=12 {
         let mut rng = Rand(seed);
@@ -466,8 +468,9 @@ fn the_list_always_matches_the_programs() {
             let any = [f("8").into(), named(VarType::Resource, "he3"), named(VarType::Ideology, "humanist")]
                 [rng.below(3) as usize]
                 .clone();
-            let entries = parse_draft(&r, &g, texts[rng.below(8) as usize], tab).entries;
-            let act = match rng.below(13) {
+            let entries = parse_draft(&r, &g, texts[rng.below(9) as usize], tab).entries;
+            let life = VarLife::ALL[rng.below(3) as usize];
+            let act = match rng.below(14) {
                 0 | 1 => Action::SetProgram { program: tab, entries },
                 2 => {
                     let from = (0..entries.len()).map(|_| None).collect();
@@ -475,7 +478,8 @@ fn the_list_always_matches_the_programs() {
                 }
                 3 | 4 => Action::LoadLoadout { loadout: slot, program: tab },
                 5 => Action::SaveLoadout { program: tab, slot: Some(slot), name: format!("P{slot}") },
-                6 => add(tab, &name, any),
+                6 => Action::AddVariable { program: tab, name, value: any, life },
+                12 => Action::SetVariableLife { name, life },
                 7 => start(&name, any),
                 8 => Action::SetVariableType { name, kind: any.kind() },
                 9 => Action::RemoveVariable { name },
@@ -489,7 +493,9 @@ fn the_list_always_matches_the_programs() {
                 r.advance(&mut g, 1 + rng.below(3));
             }
             if rng.below(20) == 0 {
+                variables::end(&mut g.run, if rng.below(2) == 0 { VarLife::Run } else { VarLife::Timeline });
                 new_run(&r, &mut g);
+                assert!(g.run.kept.values().all(|k| k.life != VarLife::Run));
             }
             let at = format!("seed {seed}, step {step}, {act:?}");
             assert_eq!(g.run.declared, variables::walk(&r, &g, &[]).declared, "{at}");
@@ -499,14 +505,17 @@ fn the_list_always_matches_the_programs() {
             }
             for (n, d) in &g.run.declared {
                 assert_eq!(g.run.variables[n].kind(), d.start.kind(), "{at}: {n}");
+                assert_eq!(g.run.kept[n].life, d.life, "{at}: {n}");
             }
+            assert!(g.run.kept.keys().eq(g.run.variables.keys()), "{at}");
         }
         let back: GameState = serde_json::from_str(&serde_json::to_string(&g).unwrap()).unwrap();
         assert_eq!(back, g);
     }
 }
 
-/// A draft is read as if it stood in its tab: its own `var` lines count, the tab's old ones don't.
+/// A draft is read as if it stood in its tab: its own `var` lines count, and (527) what the tab's old ones
+/// left lasts.
 #[test]
 fn a_draft_stands_in_its_tab() {
     let r = rules();
@@ -514,7 +523,8 @@ fn a_draft_stands_in_its_tab() {
     write(&r, &mut g, "var OLD = 1\nOLD = 2");
     let status =
         |text: &str, program| parse_draft(&r, &g, text, program).lines.iter().map(|l| l.status).collect::<Vec<_>>();
-    assert_eq!(status("var NEW = 1\nNEW = 2\nOLD = 3", 0), ["ok", "ok", "red"]);
+    assert_eq!(status("var NEW = 1\nNEW = 2\nOLD = 3", 0), ["ok", "ok", "ok"]);
+    assert_eq!(status("OLD = 3\nNEW = 2", 1), ["ok", "red"]);
     assert_eq!(status("var NEW = 1\nNEW = 2\nOLD = 3", 1), ["ok", "ok", "ok"]);
     let tab = |text: &str| {
         let line = text.split('\n').count() - 1;
@@ -526,7 +536,7 @@ fn a_draft_stands_in_its_tab() {
     assert_eq!(tab("var NEW = ratio").as_deref(), Some("nalist"));
     assert_eq!(tab("va").as_deref(), Some("r"));
     assert_eq!(tab("idle\nva"), None, "it reads only at the top");
-    assert_eq!(tab("OL"), None);
+    assert_eq!(tab("OL").as_deref(), Some("D"), "it lasts, so it completes");
     let item = |text: &str| {
         let groups = instructions(&r, &drafted(&r, &g, text, 0), text, 0);
         let all: Vec<_> = groups.iter().flat_map(|x| x.all().cloned()).collect();

@@ -203,7 +203,12 @@ fn a_type_changes_only_while_no_line_names_it() {
     assert!(set(&mut g, "AXIS", f("5").into()).is_err());
     assert!(set(&mut g, "AXIS", named(VarType::Resource, "titanium")).is_err());
     assert!(set(&mut g, "AXIS", named(VarType::Ideology, "titanium")).is_err());
-    let land = Action::AddVariable { program: 0, name: "NEW".into(), value: named(VarType::Resource, "land") };
+    let land = Action::AddVariable {
+        program: 0,
+        name: "NEW".into(),
+        value: named(VarType::Resource, "land"),
+        life: Default::default(),
+    };
     assert!(r.apply(&mut g, &land).is_err());
     set(&mut g, "AXIS", named(VarType::Ideology, "rationalist")).unwrap();
     let v = r.view(&g);

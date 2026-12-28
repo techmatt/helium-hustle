@@ -38,7 +38,7 @@ impl Lists {
                 out.insert(name.to_string(), Def { line, kind });
             }
         }
-        Lists(out, variables::var_lines(entries).into_iter().map(|(line, name, _)| (name, line)).collect())
+        Lists(out, variables::var_lines(entries).into_iter().map(|v| (v.name, v.line)).collect())
     }
 
     /// The names of the lists that read, with their entries' type.

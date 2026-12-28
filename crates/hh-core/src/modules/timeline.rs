@@ -11,7 +11,7 @@ use crate::config::ModuleConfig;
 use crate::content::{content, AXES};
 use crate::fx::Fx;
 use crate::rules::Rules;
-use crate::state::{Career, GameState, Timeline, TimelineEnd};
+use crate::state::{Career, GameState, Timeline, TimelineEnd, VarLife};
 use std::collections::BTreeMap;
 
 /// The flag 1.7 (the Deep Space Telescope) sets: the swarm is discovered and
@@ -357,6 +357,10 @@ fn end_timeline(r: &Rules, g: &mut GameState, outcome: &str) {
     }
     let c = std::mem::take(&mut g.career);
     let super_timeline = outcome == "super";
+    // 527: a `timeline var` lasts as timeline projects do (below).
+    if !super_timeline {
+        super::programs::variables::end(&mut g.run, VarLife::Timeline);
+    }
     g.career = Career {
         run_number: 1,
         flags: c.flags,

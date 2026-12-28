@@ -190,7 +190,7 @@ fn in_brackets<'a>(
         // A variable is typed in capitals, or is written over in its own.
         let up = raw.to_uppercase();
         let named = |n: &&String| n.starts_with(&up) && variables::kind(g, n) == Some(VarType::Number);
-        if let Some(n) = g.run.declared.keys().find(named).filter(|n| reads(&format!("{lead}{n}]"))) {
+        if let Some(n) = g.run.variables.keys().find(named).filter(|n| reads(&format!("{lead}{n}]"))) {
             let whole = format!("{n}]");
             let show = whole[raw.len()..].to_string();
             return Some(if raw == up {
@@ -427,7 +427,7 @@ fn variable<'a>(
     if (lead.is_empty() && word.len() < 2) || (given && !word.starts_with(|c: char| c.is_ascii_uppercase())) {
         return None;
     }
-    let names = &g.run.declared;
+    let names = &g.run.variables;
     let up = word.to_uppercase();
     if names.contains_key(&up) {
         return None;

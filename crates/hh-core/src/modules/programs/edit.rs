@@ -15,7 +15,7 @@ pub(super) fn program_mut(g: &mut GameState, program: u32) -> Result<&mut Progra
 pub fn set_program(r: &Rules, g: &mut GameState, program: u32, entries: &[Entry]) -> Result<(), String> {
     let source = program_mut(g, program)?.source.filter(|_| !entries.is_empty());
     let entries = &*placed(r, g, program, entries, source)?;
-    let edited = variables::edited(&g.run.programs[program as usize].entries, entries);
+    let edited = variables::edited(g, &g.run.programs[program as usize].entries, entries);
     if respace(program_mut(g, program)?, entries) {
         return Ok(());
     }
@@ -189,7 +189,7 @@ pub fn edit_program(
 ) -> Result<(), String> {
     let source = program_mut(g, program)?.source.filter(|_| !entries.is_empty());
     let entries = &*placed(r, g, program, entries, source)?;
-    let edited = variables::edited(&g.run.programs[program as usize].entries, entries);
+    let edited = variables::edited(g, &g.run.programs[program as usize].entries, entries);
     if respace(program_mut(g, program)?, entries) {
         return Ok(());
     }

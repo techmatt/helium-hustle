@@ -309,10 +309,11 @@ fn line_tokens(v: &Vocab, line: &str) -> Vec<Token> {
     let condition = ws.first().is_some_and(|w| w.low == "if" || w.low == "while")
         || phrase(&ws, 0, 2).is_some_and(|p| p == "else if");
     let mut i = 0;
-    // 524: a `var` line's first word, but not a variable named so (`VAR = 3`, `VAR x idle`).
-    if let Some(w) = ws.first().filter(|_| crate::program_text::var_text(line).is_some()) {
-        out.push(tok(w.from, w.to, "verb", None));
-        i = 1;
+    // 524: a `var` line's first word, (527) `timeline` or `forever` with it, but not a variable named
+    // so (`VAR = 3`, `VAR x idle`).
+    if let Some((life, _)) = crate::program_text::var_parts(line) {
+        i = 1 + usize::from(life != crate::state::VarLife::Run);
+        out.extend(ws[..i].iter().map(|w| tok(w.from, w.to, "verb", None)));
     }
     while let Some(w) = ws.get(i) {
         match w.lex {

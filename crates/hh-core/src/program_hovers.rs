@@ -383,9 +383,10 @@ impl Line<'_> {
                 }
             }
             // 524: what the variable holds now, and the thing it starts at.
-            Op::Var { name, value: start } => {
+            Op::Var { name, value: start, .. } => {
                 let body = &self.text[from..to];
-                let (Some(at), Some(eq)) = (body.find(name.as_str()), body.find('=')) else { return };
+                let Some(eq) = body.find('=') else { return };
+                let Some(at) = body[..eq].rfind(name.as_str()) else { return };
                 let (card, said) = self.variable(name);
                 self.push((from + at, from + at + name.len()), "variable", card, false, said);
                 if let VarValue::Named(n) = start {

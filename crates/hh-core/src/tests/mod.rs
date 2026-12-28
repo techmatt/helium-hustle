@@ -95,6 +95,7 @@ mod timeline;
 mod typed_variables;
 mod until_done;
 mod until_done_fuzz;
+mod var_life;
 mod var_lines;
 mod variables;
 mod verbs;
@@ -265,7 +266,7 @@ pub(crate) fn outcomes(g: &crate::GameState) -> Vec<Option<crate::state::LineOut
 // The golden constants: update all four together on a `RULES_REVISION` bump
 // with `python scripts/set_golden.py` (it also sets `GOLDEN_*` in
 // scripts/wasm-smoke.mjs); never type them (docs/rules-changes.md).
-const GOLDEN_REVISION: u32 = 225;
+const GOLDEN_REVISION: u32 = 226;
 const GOLDEN_FINGERPRINT: &str = "c35d5c2d71d3159d";
 const GOLDEN_CONTENT_HASH: &str = "c1da8277c63cbaa3";
 const GOLDEN_CONFIG_HASH: &str = "5d0753bd93d1be67";

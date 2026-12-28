@@ -400,7 +400,7 @@ impl Entry {
                 };
                 format!("assign_processors {}", shares.iter().map(one).collect::<Vec<_>>().join(", "))
             }
-            Op::Var { name, value } => format!("var {name} = {}", value.describe()),
+            Op::Var { name, value, life } => format!("{}var {name} = {}", life.lead(), value.describe()),
             Op::Set { var, value } => format!("{var} = {}", value.describe(var)),
             Op::List { name, entries } => {
                 format!("{name} = [{}]", entries.iter().map(VarValue::describe).collect::<Vec<_>>().join(", "))
@@ -615,9 +615,14 @@ pub enum Op {
     /// (`programs::shared_out`). One tab alone is [`Verb::AssignProcessors`].
     Assign { shares: Vec<Share> },
     /// (524) `var <NAME> = <value>`: free, as a note is: declares a program variable, its start value
-    /// and so its type. It stands at a program's top, above every other instruction
+    /// and so its type, (527) and how long its value lasts (`timeline var`, `forever var`). It stands at a program's top, above every other instruction
     /// (`programs::Block`), where the pointer never comes ([`Program::top`]).
-    Var { name: String, value: VarValue },
+    Var {
+        name: String,
+        value: VarValue,
+        #[serde(default, skip_serializing_if = "is_default")]
+        life: VarLife,
+    },
     /// (328, 487) `<VAR> = ...` (the day, once per running processor): gives a program variable a number, a
     /// reading's value, itself plus or minus a number, or a name, as its type takes
     /// (docs/rules/programs-variables.md). JSON `variable`: a line's own `var` (its
@@ -843,6 +848,53 @@ pub enum ProgramAt {
 pub struct Declared {
     pub start: VarValue,
     pub by: ProgramAt,
+    /// (527) How long its value lasts, from the same line.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub life: VarLife,
+}
+
+/// (527) How long a program variable's value lasts: to the run's end (`var`), the timeline's
+/// (`timeline var`) or for good (`forever var`).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum VarLife {
+    #[default]
+    Run,
+    Timeline,
+    Forever,
+}
+
+impl VarLife {
+    pub const ALL: &'static [VarLife] = &[VarLife::Run, VarLife::Timeline, VarLife::Forever];
+
+    pub fn word(self) -> &'static str {
+        match self {
+            VarLife::Run => "run",
+            VarLife::Timeline => "timeline",
+            VarLife::Forever => "forever",
+        }
+    }
+
+    /// What stands before a line's `var`, its space with it: nothing for a run's.
+    pub fn lead(self) -> &'static str {
+        match self {
+            VarLife::Run => "",
+            VarLife::Timeline => "timeline ",
+            VarLife::Forever => "forever ",
+        }
+    }
+}
+
+/// (527) The last `var` line that declared a variable whose value the game holds (`Run.kept`): what
+/// lasts with the value once no program declares it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Kept {
+    pub start: VarValue,
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub life: VarLife,
+    /// The program it stood in, by its name in the Library (a tab's letter for one never saved).
+    pub by: String,
 }
 
 /// (487) A program variable's value, and so its type. JSON: a number as its decimal string

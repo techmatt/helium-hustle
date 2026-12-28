@@ -8,8 +8,7 @@ use super::*;
 /// talent setup of its program's name (360), and the start's unlocks owned ([`grant_without`]).
 /// Returns what it granted. A set the game would refuse (a name too long, a program badly formed:
 /// an `else` out of place, too many lines), or a line it would keep as text and never run, is an
-/// error here, not a panic mid-career; (524) so is one the startup program's own loads leave with a
-/// variable no program declares any more ([`stranded`]).
+/// error here, not a panic mid-career.
 pub(super) fn hand_over(
     r: &Rules,
     g: &mut hh_core::GameState,
@@ -38,9 +37,6 @@ pub(super) fn hand_over(
             return Err(format!("{}: {}: {}", p.name, line.trim(), why.unwrap_or_default()));
         }
     }
-    if let Some(why) = stranded(r, started, set)? {
-        return Err(why);
-    }
     // 360: each program's `@cortex` list a talent setup of its name, in the Talents library.
     g.career.talents = set
         .programs
@@ -54,24 +50,6 @@ pub(super) fn hand_over(
         })
         .collect();
     Ok(grant_without(g, old_start, without))
-}
-
-/// (524) The first line that stops reading as the startup program's own `load "<program>"` lines run
-/// in turn on `g` (it in Program A): a program it loads over its own tab must declare the variables it
-/// takes from it. What the loaded programs load isn't followed.
-fn stranded(r: &Rules, mut g: hh_core::GameState, set: &Set) -> Result<Option<String>, String> {
-    for e in &set.programs[0].entries {
-        let Op::Act { verb: Verb::LoadProgram, target: Some(name), tab: Some(tab), .. } = &e.op else { continue };
-        let Some(i) = set.programs.iter().position(|p| p.name == *name) else { continue };
-        prog::load_loadout(r, &mut g, i as u32, tab.at(0)).map_err(|e| format!("{name}: {e}"))?;
-        let mut lines = g.run.programs.iter().flat_map(|p| &p.entries);
-        if let Some(red) = lines.find(|e| matches!(e.op, Op::Unparsed { .. })) {
-            let line = hh_core::program_text::to_text(std::slice::from_ref(red));
-            let line = line.trim().trim_end_matches(':');
-            return Ok(Some(format!("{line}: doesn't read once {} has loaded {name}", set.programs[0].name)));
-        }
-    }
-    Ok(None)
 }
 
 /// The start's unlocks, each granted where the career lacks it; returns those granted.

@@ -73,7 +73,8 @@ rank, swarm strength and scouts. Then:
   lifetime totals, bests but the longest run, ideology (bests and carried scores),
   ATLAS's state (not his `atlas_met` flag), gap days, peak power, and `timeline`
   (persistent, global) projects with every reward and building they give, the
-  Archive's Blueprints included (a super timeline keeps `timeline` projects). Research goes
+  Archive's Blueprints included (a super timeline keeps `timeline` projects), and the values of
+  `timeline var` variables with them (527). Research goes
   back to its start (`research::timeline_reset`, 219): the career's `researched` empties
   but for the career-flag items (Programming, Conditional Logic, Metaprogramming, Accelerated Scheduling: purchase and flag
   kept). The calendar
@@ -83,7 +84,7 @@ rank, swarm strength and scouts. Then:
   ids, seen events, quests (completed and skipped) and sub-objectives, achievements, the log, the program library
   (programs and loadouts) and its startup mark, the Talents library (saved setups, 360),
   the excess-production setting (299), the Programs editor's unlocked lists (376), `forever` projects (progress and completions), the
-  longest run (`best_run_days`, 371: boredom resistance reads the career's), and the last
+  values of `forever var` variables (527), the longest run (`best_run_days`, 371: boredom resistance reads the career's), and the last
   run's record (display: a run retired on the fall's tick shows its summary first; 234).
 
 A new run of the next timeline begins at once, its Insight the Insight record's share. What

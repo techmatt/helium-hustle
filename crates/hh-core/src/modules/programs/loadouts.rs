@@ -100,7 +100,8 @@ pub fn load_inline(r: &Rules, g: &mut GameState, lines: &[Entry], program: u32) 
 
 pub fn rename_loadout(r: &Rules, g: &mut GameState, loadout: u32, name: &str) -> Result<(), String> {
     let name = loadout_name(r, name)?;
-    loadout_mut(g, loadout)?.name = name;
+    let was = std::mem::replace(&mut loadout_mut(g, loadout)?.name, name.clone());
+    super::variables::renamed(g, &was, &name);
     // 524: other `load` lines may name it now.
     super::variables::refresh(r, g);
     Ok(())

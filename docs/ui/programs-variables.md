@@ -18,16 +18,18 @@ variable. Its title is the `Variables` term, whose help card is `term_help.varia
 
 ## What it shows
 
-One row for each variable, in name order (the view's `variables`). Its hover names the program that declares
+One row for each variable a program declares or names, in name order (the view's `variables` with `listed`). Its hover names the program that declares
 it, those with lines that use it, and any that declares it with another value ("PhaseC declares it as 5"). An edit
 rewrites the `var` line that gives the value, in its tab or its saved program (the engine's `set_variable`,
-`set_variable_type`, `remove_variable`), after any open Text draft is applied (`flushDrafts`; one that can't be
+`set_variable_type`, `set_variable_life`, `remove_variable`), after any open Text draft is applied (`flushDrafts`; one that can't be
 stops the edit, and the notice line says why):
 
 - the **name**;
 - **type**: a dropdown of the view's `variable_types` (a type with nothing to hold yet is
   disabled). A pick sends `set_variable_type`, which resets the start value; the engine refuses it
   while another line names the variable, and the notice line says which;
+- **lasts** (527): a dropdown, Run, Timeline or Forever. A pick sends `set_variable_life`, which puts
+  `timeline` or `forever` before the line's `var`, or takes it away; the current value stays;
 - **start**: for a number, an editable field. Leaving it or pressing Enter sends
   `set_variable`, which sets the current value too. A typed number goes as a decimal
   (`.5` as 0.5, `1e3` as 1000, rounded to 6 places: `decimalOf`, 329); text that isn't
@@ -35,10 +37,14 @@ stops the edit, and the notice line says why):
 - **now**: the current value, live as the programs' lines change it, in bold while it
   differs from the start value; a name as the game writes it ("Helium-3");
 - **×**: `remove_variable`, refused while a line uses the variable. Another program's `var` line for it
-  blocks a type change, not this: that line then gives the variable.
+  blocks a type change, not this: that line then gives the variable. With none, the value goes too.
+
+**A row no loaded program declares** (527: its value lasts, and a line names it) shows type, lifetime and start
+as text (a start not known as "–"). Its hover says that no loaded program declares it and names the one that did, if known; ×
+is refused, as a line uses it.
 
 Below the rows, while variables are open, there is a name
-field (typed in capitals), a type dropdown (Number at first) and the start value, a field or a
+field (typed in capitals), a type dropdown (Number at first), a lifetime dropdown (Run at first) and the start value, a field or a
 dropdown as in a row, with **Add**: a `var` line at the top of the program open in the editor (`add_variable`). The engine refuses a
 name it can't take, and the notice line says why. The panel holds no rules.
 
@@ -51,7 +57,7 @@ read again with them (`TextEditor.tsx`).
   `var` lines count as it is read. A line that fails on
   its variable's value says why in the notes beside it ("failed: Energy is not a traded good").
 - **Blocks** (`ProgramLines.tsx`). A `var` line's row has the panel's fields (`variableFields.tsx`): its
-  name, to type over, its type (text, not a dropdown, where another program's line gives the variable), its start value and
+  lifetime (every such row's), its name, to type over, its type (text, not a dropdown, where another program's line gives the variable), its start value and
   the value now. An `if` or `while` row is edited as any: its reading
   dropdown lists the variables after the built-in readings, with the readings of what each holds, and its value and `%` boxes
   take a number variable's name ([programs.md](programs.md), *Mode and conditions*). A variable that holds

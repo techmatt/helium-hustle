@@ -11,7 +11,7 @@ The panel's hovers and the right column: [programs-panels.md](programs-panels.md
   the `fund` lines with an amount, on one resource and `up to rank K`; `research cheapest`, and
   `research cheapest below N` (Matt, Dec 27; 523); the
   several-tab `assign processors`; `load {…}` and `load {}`; the two list lines under `<variable> =
-  <value>` (`var <NAME> = <value>` is an entry of its own: 524); `else if` under `if`. Short options that fit on the line stay (`[up to N]` on `build`,
+  <value>`; `timeline var` and `forever var` under `var <NAME> = <value>` (Matt, Dec 27; 527); `else if` under `if`. Short options that fit on the line stay (`[up to N]` on `build`,
   `buy land`, `set pads`; `[good]` on the pad lines). `<tab | this>` is `<tab>`, the hover explaining
   `this`. **The filter searches every form, box or no box.** Each form has its own hover; completion
   and errors know them all. `else`, `else if` and `break` still show only where they'd read at the

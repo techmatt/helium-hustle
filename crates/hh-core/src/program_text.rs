@@ -24,7 +24,7 @@ mod write;
 pub use complete::{complete, Completion};
 pub use instructions::{instructions, Instruction, InstructionChoice, InstructionGroup};
 use names::*;
-pub(crate) use names::{list_name, var_text};
+pub(crate) use names::{list_name, var_parts, var_text};
 pub use write::*;
 
 /// (328) A variable's stand-in while a line naming some is read: the k-th name
@@ -1237,7 +1237,7 @@ fn outline(text: &str) -> Vec<Entry> {
     lines.map(line).collect()
 }
 
-/// [`parse`] with the variables the game holds (`Run.declared`), whatever the text declares.
+/// [`parse`] with the variables the game holds (`programs::variables::known`), whatever the text declares.
 pub fn read_text(r: &Rules, g: &GameState, text: &str) -> Parsed {
     let max = r.p.programs.line_text_max;
     // 496: a list may be any length, so one in error keeps all its words.

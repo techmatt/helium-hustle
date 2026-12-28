@@ -1,9 +1,10 @@
-// A program variable's type and start value as fields (328, 487): the Variables panel's rows and
-// (524) a `var` line's row in Blocks draw the same ones.
+// A program variable's type, start value and (527) lifetime as fields (328, 487): the Variables
+// panel's rows and (524) a `var` line's row in Blocks draw the same ones.
 
 import { useState } from 'preact/hooks';
-import type { VariableKind, VariableTypeView, VariableValue } from '../engine';
-import { decimalOf } from '../format';
+import { VARIABLE_LIVES } from '../engine';
+import type { VariableKind, VariableLife, VariableTypeView, VariableValue } from '../engine';
+import { capitalize, decimalOf } from '../format';
 
 /** A value's id, for a variable that holds a name ('' for a number). */
 export function idOf(x: VariableValue): string {
@@ -68,6 +69,29 @@ export function TypePick({ types, now, label, cls, pick }: { types: VariableType
         // A type with nothing to hold yet (no project seen) can't be picked.
         <option key={t.kind} value={t.kind} disabled={t.kind !== 'number' && t.choices.length === 0}>
           {t.label}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+/** (527) How long the value lasts. */
+export function LifePick({ now, label, cls, pick }: { now: VariableLife; label: string; cls: string; pick: (life: VariableLife) => void }) {
+  return (
+    <select
+      class={cls}
+      aria-label={label}
+      value={now}
+      onChange={(ev) => {
+        const to = ev.currentTarget.value as VariableLife;
+        // A change refused leaves the one it had.
+        ev.currentTarget.value = now;
+        if (to !== now) pick(to);
+      }}
+    >
+      {VARIABLE_LIVES.map((life) => (
+        <option key={life} value={life}>
+          {capitalize(life)}
         </option>
       ))}
     </select>

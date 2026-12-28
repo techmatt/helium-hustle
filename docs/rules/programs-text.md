@@ -56,7 +56,8 @@ word the parser knows in capitals (`IF`, `pay ATLAS`) still reads as itself.
 variable; the name in capitals: a lowercase `x = 1` is red, naming the capital form) is a line like any
 other. `SET X = 1` is red, giving `X = 1`. **`var X = <number | name>`** (524) declares X, at the top of a
 program: `var`, any case, then the name in capitals; a reading, another variable or a sum there is red, and so
-is one below another instruction. A line naming a variable no program declares is red, saying to add a `var` line.
+is one below another instruction. (527) `timeline var` and `forever var`, any case, give a longer
+lifetime. A line naming a variable neither declared nor lasting is red, saying to add a `var` line.
 A draft is read with its own `var` lines in place of its tab's (`parse_draft`).
 
 **Lists** (496, [programs-lists.md](programs-lists.md)). `PROJECT_LIST = [foundation grant, picket]`

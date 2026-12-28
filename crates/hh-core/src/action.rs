@@ -4,7 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::fx::Fx;
-use crate::state::{Entry, GameState, VarType, VarValue};
+use crate::state::{Entry, GameState, VarLife, VarType, VarValue};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
@@ -59,11 +59,13 @@ pub enum Action {
         draft: bool,
     },
     /// (524) Declare a program variable: puts `var <NAME> = <value>` at the top of tab `program`,
-    /// after the `var` lines it has.
+    /// after the `var` lines it has, (527) `life` its lifetime (the run's when left out).
     AddVariable {
         program: u32,
         name: String,
         value: VarValue,
+        #[serde(default, skip_serializing_if = "crate::state::is_default")]
+        life: VarLife,
     },
     /// (328, 487) Set a program variable's start value, of its type (its current value too): (524)
     /// rewrites the `var` line that gives it, in its tab or its Library program.
@@ -77,7 +79,14 @@ pub enum Action {
         name: String,
         kind: VarType,
     },
-    /// (328) Remove the `var` line of a program variable no program line uses.
+    /// (527) Change how long a program variable's value lasts: rewrites the `var` line that gives it;
+    /// its current value stays.
+    SetVariableLife {
+        name: String,
+        life: VarLife,
+    },
+    /// (328) Remove the `var` line of a program variable no program line uses, (527) its value too when
+    /// no other program declares it.
     RemoveVariable {
         name: String,
     },

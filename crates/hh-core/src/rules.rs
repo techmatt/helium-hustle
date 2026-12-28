@@ -167,11 +167,12 @@ impl Rules {
             Action::UndoClear { program, at } => programs::undo_clear(self, &mut h, *program, *at),
             Action::SetProgramDraft { program, draft } => programs::set_draft(&mut h, *program, *draft),
             Action::SetProcessors { program, processors } => programs::set_processors(&mut h, *program, *processors),
-            Action::AddVariable { program, name, value } => {
-                programs::variables::add_variable(self, &mut h, *program, name, value)
+            Action::AddVariable { program, name, value, life } => {
+                programs::variables::add_variable(self, &mut h, *program, name, value, *life)
             }
             Action::SetVariable { name, value } => programs::variables::set_variable(self, &mut h, name, value),
             Action::SetVariableType { name, kind } => programs::variables::set_type(self, &mut h, name, *kind),
+            Action::SetVariableLife { name, life } => programs::variables::set_life(self, &mut h, name, *life),
             Action::RemoveVariable { name } => programs::variables::remove_variable(self, &mut h, name),
             Action::SaveLoadout { program, slot, name } => programs::save_loadout(self, &mut h, *program, *slot, name),
             Action::LoadLoadout { loadout, program } => programs::load_loadout(self, &mut h, *loadout, *program),

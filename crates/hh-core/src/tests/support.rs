@@ -74,7 +74,7 @@ pub(crate) fn var(r: &Rules, g: &mut GameState, name: &str, value: impl Into<Var
         return r.apply(g, &Action::SetVariable { name, value }).unwrap();
     }
     let program = g.run.programs.len() as u32 - 1;
-    r.apply(g, &Action::AddVariable { program, name, value }).unwrap();
+    r.apply(g, &Action::AddVariable { program, name, value, life: Default::default() }).unwrap();
 }
 
 /// A program's red lines, each with its reason.

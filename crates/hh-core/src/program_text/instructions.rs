@@ -5,7 +5,7 @@
 use serde::Serialize;
 
 use super::*;
-use crate::state::{Named, VarValue};
+use crate::state::{Named, VarLife, VarValue};
 
 /// One entry of the instruction panel (334): one per instruction shape, never one per thing.
 /// `label` is the shape in words, an optional part in brackets (359: `build <building> [up to N]`); `text` the line it inserts,
@@ -68,7 +68,8 @@ fn with_forms(entry: Option<Instruction>, forms: Vec<Option<Instruction>>) -> Ve
 /// (393) The Fund commands' verb (`view::CommandView::verb`): one `fund <ideology>` entry.
 const FUND_VERB: &str = "Fund";
 
-/// (524) The shape of a line that declares a variable.
+/// (524) The shape of a line that declares a variable, (527) `timeline` or `forever` before it in its
+/// longer forms.
 const VAR: &str = "var <NAME> = <value>";
 
 /// (487) The shape of a line that gives a variable a value.
@@ -469,13 +470,13 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
     let lists = programs::lists::Lists::of(&entries);
     let free = |stem: &str| {
         let names = std::iter::once(stem.to_string()).chain((2..).map(|k| format!("{stem}_{k}")));
-        let taken = |n: &String| g.run.declared.contains_key(n) || lists.named().any(|(x, _)| x == n);
+        let taken = |n: &String| programs::variables::known(g, n) || lists.named().any(|(x, _)| x == n);
         names.into_iter().find(|n| !taken(n))
     };
-    let var = free("VARIABLE").and_then(|name| {
-        plain(Op::Var { name, value: VarValue::Number(Fx::ZERO) }, help("var"))
-            .map(|i| Instruction { label: VAR.into(), ..i })
-    });
+    let var = |life: VarLife| {
+        let op = Op::Var { name: free("VARIABLE")?, value: VarValue::Number(Fx::ZERO), life };
+        plain(op, help("var")).map(|i| Instruction { label: format!("{}{VAR}", life.lead()), ..i })
+    };
     // 328, 487: one line a variable, giving it the value it starts at; with none declared, a line to
     // fill in, grayed.
     let assign = {
@@ -487,7 +488,8 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
                 VarValue::Named(n) => SetValue::Name(n.id().to_string()),
             },
         };
-        let things = g.run.declared.iter().map(|(n, d)| (n.clone(), line(n, &d.start), None, true)).collect();
+        let start = |x: &crate::view::VariableView| x.start.clone().unwrap_or_else(|| x.current.clone());
+        let things = v.variables.iter().map(|x| (x.name.clone(), line(&x.name, &start(x)), None, true)).collect();
         shape(ASSIGN, Some("assign"), things).or_else(|| {
             plain(line("VARIABLE", &VarValue::Number(Fx::ZERO)), help("assign")).map(|i| Instruction {
                 label: ASSIGN.into(),
@@ -508,10 +510,10 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
             list: list.to_string(),
             key: ListKey::Reading(Reading::RunNumber),
         };
-        let fits = |k| g.run.declared.iter().filter(move |(_, d)| d.start.kind() == k);
+        let fits = |k| v.variables.iter().filter(move |x| x.kind == k).map(|x| &x.name);
         let things = lists
             .named()
-            .flat_map(|(l, k)| fits(k).map(move |(v, _)| (format!("{v}: {l}"), line(v, l), None, true)))
+            .flat_map(|(l, k)| fits(k).map(move |v| (format!("{v}: {l}"), line(v, l), None, true)))
             .collect();
         shape(LOOKUP, Some("lookup"), things).or_else(|| {
             plain(line("VARIABLE", "LIST"), help("lookup")).map(|i| Instruction {
@@ -526,7 +528,7 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
         let load = shape("load \"<program>\" into <tab>", Some("load_program"), library);
         let one_tab = plain(act(Verb::AssignProcessors, None, Some(0), n), help("assign_processors"))
             .map(|i| Instruction { label: "assign processors <tab> <N | all>".into(), ..i });
-        let mut out = vec![var];
+        let mut out = with_forms(var(VarLife::Run), vec![var(VarLife::Timeline), var(VarLife::Forever)]);
         out.extend(with_forms(assign, vec![list, lookup]));
         out.extend(with_forms(load, vec![inline, clear]));
         out.extend(with_forms(one_tab, vec![several]));

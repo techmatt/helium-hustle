@@ -59,8 +59,8 @@ reads. An item or project not shown yet reads as not researched or not complete,
 line. *Goals an `if` skips* ([programs-blocks.md](programs-blocks.md)) reads them as any other
 condition. There is no `if not done` (Matt).
 
-**A variable** (328, `variable` (`name`)): its current value; nothing for one no program
-declares. Metaprogramming's, as variables are ([programs-variables.md](programs-variables.md)). A
+**A variable** (328, `variable` (`name`)): its current value; nothing for one the game
+holds no value of. Metaprogramming's, as variables are ([programs-variables.md](programs-variables.md)). A
 clause's right side may be a variable too (`Clause.var`). (487) A variable may also name the
 resource, good, axis or project of a reading above (`GOOD demand`, `AXIS rank`): it reads as that
 reading of what it holds now, or nothing where that can't be read (the clause false, the view's

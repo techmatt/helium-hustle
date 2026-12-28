@@ -6,7 +6,8 @@ Variables panel, and the right column (Variables, Library, All instructions). Th
 and gutter: [programs-editor.md](programs-editor.md); the instructions panel:
 [programs-instructions.md](programs-instructions.md).
 
-- **Variables (Matt, Dec 10; 328; types: Dec 24; 487; `var` lines: Dec 27; 524).** Named values make programs readable and let one
+- **Variables (Matt, Dec 10; 328; types: Dec 24; 487; `var` lines: Dec 27; 524;
+  lifetimes: Dec 27; 527).** Named values make programs readable and let one
   program steer the others (a director tab). Kept simple: names in capitals (digits and
   underscores too); shared by all programs; no general expressions. **Types:** number,
   ideology, resource, project (ships are projects); room for
@@ -16,10 +17,17 @@ and gutter: [programs-editor.md](programs-editor.md); the instructions panel:
   and notes among them); one lower down is red, saying to move it up; none in `load {…}`'s braces. They take no
   day and nothing lands on one. **The variables** are those the tabs' programs declare, and every saved
   program their `load "<program>"` lines name, through chains: no career table, no copy beside a saved
-  program, no leftovers. Of two programs declaring one name the first in load order gives value and type.
-  A run gives the start value when the variable first appears; no load, reload or clear resets it, and it keeps its value if it
-  leaves and comes back; a new run starts over. No conversion of old programs: their lines are red, saying to add a `var` line.
-  **The Variables panel** (352: atop the right column) is a view of those lines: name, type, start, now. Its start
+  program. Of two programs declaring one name the first in load order gives value, type and lifetime. No conversion of old programs: their lines are red, saying to add a `var` line.
+  **How long a value lasts (527):** `var` to the run's end, `timeline var` to the timeline's, as a timeline
+  project's progress does, `forever var` for good, in this save. It takes its start value once, when it
+  first appears in that time; then only an `X = value` line or an edit of its start changes it: no load,
+  reload or clear, no retirement for the last two, no fall for `forever`. While it lasts every program may name it,
+  whether or not one that declares it is loaded (replacing 524's "no leftovers" for reading lines). Declared again it
+  keeps its value and lasts as the new line says; another type takes its own start. The values are the save's,
+  never the Library's: a new game starts from the lines. *Why (Matt):* a startup program that loads another over
+  its own tab is a natural way to play, and took its variables with it; and a player wants to remember what
+  happened (how far a plan got, which option was tried) from one run or timeline to the next.
+  **The Variables panel** (352: atop the right column) is a view of those lines: name, type, lasts, start, now. Its start
   or type rewrites the line that gives the value and sets the current value too: in a tab an unsaved edit, only in the Library at
   once. A type change writes the type's default, refused while any other line names the variable; × is refused while a line uses it. Add
   writes a line at the top of the open program. A row's hover names the program that declares it, those that use
@@ -31,7 +39,7 @@ and gutter: [programs-editor.md](programs-editor.md); the instructions panel:
   wrong type is red, naming the type; the right type with the wrong value fails as it runs, the
   reason beside the line. **`X = value`** (no `SET`, no alias: it reads red with the new form) costs its
   day and repeats per processor; X's type says what the right side means; `+` and `-` for numbers.
-  A line naming a variable no program declares is red, saying to add a `var` line; lines another
+  A line naming a variable neither declared nor lasting (527) is red, saying to add a `var` line; lines another
   type doesn't fit are red. Blocks shows a line naming a variable read-only, except an `if` or `while`
   (Dec 12) and a `var` line. Unlock: Metaprogramming (Dec 22; 452), always with Cheats. The sim's files declare
   theirs by the same lines.
@@ -40,6 +48,12 @@ and gutter: [programs-editor.md](programs-editor.md); the instructions panel:
   (the first such tab); changing a `var` line's value in Text sets the current value too; a second line for
   one name in a program is red, naming the first's; Add writes after the program's last `var` line, else first;
   a variable back in the same run with another type takes the new line's value.
+  It lists what those programs declare or name: a variable that lasts but none of them mentions is unlisted till one does; one
+  named but not declared shows as text, its hover naming the program that did declare it (527). × takes the value with the line, unless
+  another program declares the name.
+  *Defaults (527; Matt, Dec 27: the first three "right"):* a `timeline var` passes into a super timeline, as timeline projects do; × on a row
+  no loaded program declares is refused, naming the line that uses it (declare it again, then ×); Add on a name whose value lasts keeps the
+  value; a list may take a name only a kept value holds; a program that declares the name with another lifetime shows its whole line in the hover.
   *Defaults (328):* the unlock is a career flag, so
   it carries into a super timeline; a variable may be a repeat count; a `load` line leaves the
   fixed program challenge alone, a panel edit after day 0 breaks it; a name is at least two characters and
@@ -51,7 +65,7 @@ and gutter: [programs-editor.md](programs-editor.md); the instructions panel:
   a resource variable beside a number is its stock.
 - **The right column (Matt, Dec 13; 352).** The Programs view's right column is, top to
   bottom, **Variables**, **Library**, **All instructions**; the main area holds only the
-  program. Variables is a compact table (name, type, start, current value
+  program. Variables is a compact table (name, type, lasts, start, current value
   as plain text, ×; an add row at the bottom) scrolling on its own past about 6 rows. The
   Library is a list: the "Save Program X as [name] Save" box on top, then each saved
   program as a row with its line count, Load, Save (Matt, Dec 17; 395: beside Load,
