@@ -83,7 +83,7 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   it when it pays and can skip any; no cost or reward moves for it. *Defaults (537):* it pays from 150% of the
   price, comes ahead of the run's growth from 400%, and an Insight counts 1 credit (20 until then)
   ([generalist-projects.md](../generalist-projects.md)). The Foundation Grant is the exception (Matt, Dec 28; 538): every tier
-  pays for it first once it is open, as every player is expected to get it.
+  pays for it first once it is open, until its goods are paid too (540), as every player is expected to get it.
 - **Roster (131, default).** Fixtures `random`, `greedy`; tiers casual, medium,
   skilled and strong (354), all the generalist (Matt, 2026-12-03; 221: [sim-players.md](sim-players.md));
   the expert (`author`, on request); the measure `handsoff`; the human models

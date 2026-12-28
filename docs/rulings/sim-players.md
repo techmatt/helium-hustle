@@ -92,7 +92,7 @@ split from [sim.md](sim.md) (188). What each knob named here is (`table_hold`, `
   several projects at once; medium and casual play the simple ship rule; medium may fund a second
   project once credits pile up, while it gains and the tiers stay in order (Matt, 2026-12-27; 519): a second ship
   class beside the first. Casual pays one at a time. *Default (537):* of the timeline's own projects that pay, skilled funds
-  all at once, medium two, casual one, and each the Foundation Grant first, beside them (Matt, 538) ([../generalist-projects.md](../generalist-projects.md)). *Defaults (519):* skilled alone gives the pads' loads
+  all at once, medium two, casual one, and each the Foundation Grant first, before any of them, until all of its costs are paid (Matt, 538, 540) ([../generalist-projects.md](../generalist-projects.md)). *Defaults (519):* skilled alone gives the pads' loads
   and launches seats of their own (`quay`) and puts its best class's goods first (`lead`); skilled and medium buy power
   daily, weigh a maker by what it saves (`grid`, `save`) and play a Humanist's free runs to rank 3 and a
   Rationalist's to rank 5 (`act2_rank`); every tier prices growth and energy at its buildings' real rates. Buying engines ahead of waves and resting a good, which 484's

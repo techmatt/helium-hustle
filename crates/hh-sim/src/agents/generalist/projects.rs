@@ -8,8 +8,8 @@ use super::*;
 /// Percent of its price a project's return must reach to be paid for (strategy: at 100 skilled's fleet read
 /// 30 less, SE 16).
 const PAYS_AT: i64 = 150;
-/// The project every tier pays for first once it is open, whatever it returns (Matt, 538: everyone is meant
-/// to take it; docs/rulings/projects.md).
+/// The project every tier pays for first once it is open, whatever it returns, until its goods are paid too (Matt,
+/// 538, 540: everyone is meant to take it; docs/rulings/projects.md).
 const ALWAYS: &str = "foundation_grant";
 /// The run length counted on before a career has one to go by (strategy).
 const FIRST_RUN: i64 = 1600;
@@ -144,8 +144,13 @@ impl Generalist {
     pub(super) fn first_project(&self, v: &View) -> Option<&'static str> {
         let lead = self.judged.first().filter(|j| j.percent() >= LEAD_AT || self.wants(v, j.id));
         table_project(v).or_else(|| {
-            // (Once its credits are paid it waits on goods alone, and the ships' credits flow again.)
-            let open = |x: &hh_core::view::ProjectView| crate::agents::fundable(x) && owed(x, "credits") > Fx::ZERO;
+            // (Once its credits are paid it waits on goods alone, and the ships' credits flow again; but the Grant
+            // stays first until its goods are in too, 540: casual turned to the Archive and left them owed.)
+            let owes = |x: &hh_core::view::ProjectView, res: &str| {
+                (x.id == ALWAYS || res == "credits") && owed(x, res) > Fx::ZERO
+            };
+            let open =
+                |x: &hh_core::view::ProjectView| crate::agents::fundable(x) && x.costs.keys().any(|r| owes(x, r));
             lead.filter(|j| v.projects.iter().any(|x| x.id == j.id && open(x))).map(|j| j.id)
         })
     }

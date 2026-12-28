@@ -139,7 +139,7 @@ pub struct Generalist {
     pub(super) fringe_years: u64,
     /// The timeline's own projects paid for at once, those that pay, the best return first
     /// ([`Self::judge`]) (`projects=N`, 537; 9 by default, medium's 2, casual's and the simple player's 1;
-    /// 0 none; the Foundation Grant is paid for beside them, 538). Strategy, not a rule.
+    /// 0 none; the Foundation Grant is paid for before them, 538, 540). Strategy, not a rule.
     pub(super) projects: usize,
     /// A read's arms (537): the project (content's Nth, 1-based) never paid for (`no_project=N`), and the one
     /// paid for first, whatever it returns (`want_project=N`), from `want_year=Y` years into each timeline on;

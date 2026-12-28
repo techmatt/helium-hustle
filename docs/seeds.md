@@ -109,6 +109,7 @@ f00725af against c6ed4cfb, and ddd220a6 on the Nationalist), and 7109-7120 of th
 3, each project funded at three times against never: its `worth.py`). 7157-7168 (538's before/after read,
 revision 233: `timelines --timelines 2 --ideology nationalist --json`, skilled, medium and casual, 53b1cc2f against the branch, and
 its `want_project=2` arms), and again (539's third side, revision 234: the same command, and casual and skilled with one
-price put back).
+price put back), and a third time (540: the Grant first until its goods are paid). 7169-7180 (540's fresh read: the same
+command, all three tiers, cc81e67c against the branch).
 
-Next free: 7169
+Next free: 7181

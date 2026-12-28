@@ -47,7 +47,7 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
 - **Funding a project is never easy or automatic (Matt, Dec 27; 537).** Each is a clear, interesting
   tradeoff, sometimes worth it and sometimes not, and funding them all is out of reach until very late,
   very successful Act 2 timelines. Lunar Cartography too, in Act 1 as well: something a player obviously
-  always gets is bad design (one exception: the Foundation Grant, below). Most energy costs are meant to be 4,000 to 8,000: 16 spare energy a day is a
+  always gets is bad design (the two starters excepted, below). Most energy costs are meant to be 4,000 to 8,000: 16 spare energy a day is a
   real cost to a base that uses its power well.
 - **Projects use the resources they ignored (Matt, Dec 23; 462).** Science had become most
   projects' default second cost; six rows took energy, propellant, Helium-3 or ice in its place, or
@@ -101,15 +101,15 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   ([rules/projects-rewards.md](../rules/projects-rewards.md), *Rewards*).
 - **Foundation Grant starts the base (Matt, Dec 18; 401; Dec 28; 538).** A "get the base started" purchase
   worth the investment: its starting buildings are 2 Solar Panels (3 before 538), 2 Excavators, a Smelter
-  and a Launch Pad. **It is the one project it is fine for everyone to always take (538):** it makes the game much
-  more playable, and the game may be balanced around players having it early. Beside its credits it takes
+  and a Launch Pad. It is a starter (next line). Beside its credits it takes
   3,000 Regolith, 4,000 energy and 500 titanium, not 1,000, which stopped a casual player. **Its free panels keep a run's first day energy
   positive with everything it gives running:** 2 leave +5 a day, 1 leaves -1. A change to those buildings' upkeep
   or output rechecks this (the test `foundation_grant_starts_the_base`). Its text (Matt, Dec 23; 474): the trust is for newcomers to the Moon in
   general, not a gift to the player's next self.
-- **The starters are priced to come early (Matt, Dec 28; 539, replacing 538's dearer credits).** The Foundation Grant and
-  Blueprint Archive, the starters everyone takes, cost 6,000 credits each: a high price there mostly delays the
-  game. The hard tradeoffs belong in the later, dearer projects.
+- **The two starters are fine for everyone to always take, and priced to come early (Matt, Dec 28; 538-540).** The
+  Foundation Grant and the Blueprint Archive, and no other project. The Grant makes the game much more playable, and
+  the game may be balanced around players having it early. Each costs 6,000 credits: a high price there mostly
+  delays the game. The hard tradeoffs belong in the later, dearer projects.
 - **Lunar Cartography is cheap on purpose (Matt, Dec 28; 538),** with the Regolith doing most of the work: land
   20% cheaper, and Excavators make 15% more Regolith, on what they dig and never on Regolith bought.
 - **Projects left as they were on purpose (Matt, Dec 28; 538):** the late Earth Tech rows' (Fusion Accord,

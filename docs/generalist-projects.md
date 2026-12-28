@@ -17,7 +17,7 @@ strategy, not rules (docs/rulings/sim.md); each knob in one line:
   return and pays later.
 
 The Foundation Grant is paid for first by every tier once it is open, whatever it returns (`ALWAYS`; Matt, 538: every
-player is meant to take it), beside the count below. After it, it pays for the best returns first, at most `projects` of them (skilled 9, medium 2, casual and the simple
+player is meant to take it), until all of its costs are paid, goods included (540), and outside the count below. After it, it pays for the best returns first, at most `projects` of them (skilled 9, medium 2, casual and the simple
 player 1). One that returns less than 150% of its price (`PAYS_AT`) gets no credits, only goods standing
 at their caps. Nothing else is bought in a
 fixed order, and any other project dear, late or poor in reward is skipped.
@@ -43,7 +43,9 @@ fixed order, and any other project dear, late or poor in reward is skipped.
 
 - One that returns 400% of its price (`LEAD_AT`) comes ahead of the run's growth, the objective and the ships,
   like the table's own project (AEGIS), until its credits are paid; its goods then come in beside the ships. So does the Foundation Grant,
-  whatever it returns. The next building, launch fuel and research still keep their own credits first, and nothing is paid before a
+  whatever it returns, but until its goods are paid too (540): AEGIS aside, no other project or ship gets credits before then, nor does the rank's Fund program run, while the Grant can still be paid in time. With the Grant dropped once its
+  credits were in, casual turned to the Blueprint Archive and three careers of twelve finished the Grant decades late
+  ([540](../experiments/results/540_casual_grant_first_until_paid/README.md)). The next building, launch fuel and research still keep their own credits first, and nothing is paid before a
   run's first launch.
 - The others are paid beside the objective, from what its needs, the next purchase and the launches leave, ahead
   of the ships.
