@@ -36,9 +36,9 @@ default lives and holds the generalist's other groups.
 
 **Projects** ([../generalist-projects.md](../generalist-projects.md))
 
-- `projects` (537, 9; medium 2, casual and the simple player 1): the timeline's own projects paid for at once, of those that return enough for their price, best first; 0 none.
+- `projects` (537, 9; medium 2, casual and the simple player 1): the timeline's own projects paid for at once, of those that return enough for their price, best first; 0 none. The Foundation Grant is paid for first, beside them (538).
 - `no_project` (537, off; a read's arm): content's Nth project (1-based) is never paid for, unless the main quest asks for it.
-- `want_project` (537, off; a read's arm): content's Nth project is paid for first, whatever it returns; once, where it repeats.
+- `want_project` (537, off; a read's arm): content's Nth project is paid for first (ahead of the Foundation Grant), whatever it returns; once, where it repeats.
 - `want_year` (537, 0): the years into each timeline from which `want_project` holds.
 - `want_row` (537, off): the track of `want_project`'s Earth Tech row is ticked until the row is reached, and its part picked.
 

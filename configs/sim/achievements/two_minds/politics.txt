@@ -5,7 +5,7 @@
 # rank 5 on both takes ~1460 Funds in one run; one axis alone gets there in ~425.
 # Even runs fund Nationalist and Rationalist together (Two Minds; it opens their projects).
 # Odd runs fund Humanist alone: its rank 5 comes early, and the AI Consciousness Act, which
-# needs 1000 circuits and 1000 He-3, gets the rest of the run to fill.
+# needs 500 circuits and 1000 He-3, gets the rest of the run to fill.
 # It gets its processors at the opening's end, from the economy.
 # Below CASH_FLOOR the credits go to the growing base first.
 var CASH_FLOOR = 1500

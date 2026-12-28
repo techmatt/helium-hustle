@@ -32,8 +32,10 @@ its `starting_research`
 reward has Basic and Advanced Blueprints and Propellant Synthesis (417) bought from the start of every run of the timeline,
 and its `research_discount` (0.8, category Blueprints) makes every Blueprints item bought in
 an earlier run cost 20% less while it counts as completed ([research.md](research.md)).
-Foundation Grant gives 3 Solar Panels, 2 Excavators, 1 Smelter and 1 Launch Pad at each run's
-start (Matt, Dec 18; 401: it gets the base started); the
+Foundation Grant gives 2 Solar Panels, 2 Excavators, 1 Smelter and 1 Launch Pad at each run's
+start (Matt, Dec 18; 401: it gets the base started; 538: 2 panels, so with the run's own a first day still gains
+energy with all of it running). Lunar Cartography (538) makes land cost 20% less (`land_cost_mult` 0.8) and
+Excavators make 15% more Regolith (`excavator_output_mult` 1.15, on what they dig, never on Regolith bought). The
 Universal Research Archive
 (486) makes research bought in an earlier run of the timeline cost half, any category
 (`research_discount` with no category, multiplying with the Blueprint Archive's), and makes 2 science

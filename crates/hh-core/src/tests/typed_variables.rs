@@ -348,7 +348,7 @@ fn a_value_the_line_cant_take_fails_as_it_runs() {
     let mut g = game(&r);
     four(&r, &mut g);
     typed(&r, &mut g, "BAD", VarType::Resource, "energy");
-    typed(&r, &mut g, "ORE", VarType::Resource, "regolith");
+    typed(&r, &mut g, "ORE", VarType::Resource, "ice");
     own(&mut g, "data_center", 2);
     for (line, says) in [
         ("promote BAD", "Promote can't target Energy"),
@@ -356,7 +356,7 @@ fn a_value_the_line_cant_take_fails_as_it_runs() {
         ("launch pads BAD", "Energy is not a traded good"),
         ("set mass driver BAD", "Energy is not a traded good"),
         ("fund SHIP up to 2", "Foundation Grant is built once"),
-        ("fund SHIP ORE 5", "Foundation Grant costs no Regolith"),
+        ("fund SHIP ORE 5", "Foundation Grant costs no Ice"),
         ("COUNT = BAD demand", "Energy is not a traded good"),
     ] {
         assert_eq!(red(&r, &g, line), None, "{line} is right in type");

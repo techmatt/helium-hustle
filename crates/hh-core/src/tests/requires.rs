@@ -1,8 +1,8 @@
 //! (401) Propellant discovery once a career, and a locked program line's "requires X" (its
 //! hover card's Locked line).
 
-use super::rules;
 use super::support::{act, own};
+use super::{f, rules};
 use crate::content::{content, Condition};
 use crate::modules::{career, programs, research};
 use crate::state::{Entry, Op, Verb};
@@ -69,7 +69,39 @@ fn foundation_grant_starts_the_base() {
     career::new_run(&r, &mut g);
     let after: Vec<u32> = ["solar_panel", "excavator", "smelter", "launch_pad"].iter().map(|b| base(&g, b)).collect();
     let added: Vec<u32> = after.iter().zip(&before).map(|(a, b)| a - b).collect();
-    assert_eq!(added, [3, 2, 1, 1], "3 Solar Panels, 2 Excavators, a Smelter and a Launch Pad on top of the start");
+    assert_eq!(added, [2, 2, 1, 1], "2 Solar Panels, 2 Excavators, a Smelter and a Launch Pad on top of the start");
+    // 538 (Matt): its panels keep the first day's energy positive with all it gives running.
+    assert_eq!(base(&g, "solar_panel"), 3);
+    let start = g.amount("energy");
+    r.advance(&mut g, 1);
+    assert_eq!(g.amount("energy") - start, f("5"), "a change to these buildings' energy rechecks the Grant");
+}
+
+/// 538 (Matt): Lunar Cartography makes an Excavator dig 15% more and land cost 20% less, each named
+/// where the number is shown; Regolith the player buys is untouched.
+#[test]
+fn lunar_cartography_digs_more_and_cuts_land() {
+    let r = rules();
+    let mut g = r.new_game(1);
+    own(&mut g, "excavator", 1);
+    own(&mut g, "solar_panel", 3);
+    let dug = |g: &crate::GameState| {
+        let mut g = g.clone();
+        r.advance(&mut g, 1);
+        g.run.today.flows["regolith"]["building:excavator"].produced
+    };
+    let bought =
+        |g: &crate::GameState| r.view(g).commands.iter().find(|c| c.id == "buy_regolith").map(|c| c.produces.clone());
+    let (dig, land, buy) = (dug(&g), r.view(&g).land_price, bought(&g));
+    crate::modules::projects::mark_completed(&mut g, "lunar_cartography");
+    let v = r.view(&g);
+    assert_eq!(dug(&g), dig * f("1.15"));
+    assert_eq!(v.land_price, land * f("0.8"));
+    assert_eq!(bought(&g), buy);
+    let line = v.building("excavator").unwrap().lines.iter().find(|l| l.resource == "regolith").unwrap().math.clone();
+    for (math, by) in [(&line, "1.15"), (&*v.land_math, "0.8")] {
+        assert!(math.factors.iter().any(|x| x.label == "Lunar Cartography" && x.value == f(by)), "{math:?}");
+    }
 }
 
 #[test]

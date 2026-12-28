@@ -106,6 +106,8 @@ read: medium and casual careers saved at each timeline's start, then `handsfree 
 6657-6680 an eighth time (537's tuning reads, revision 232: the same command as 519's, about 40 player arms on skilled and
 medium). 7109-7156 (537's fresh tier read: the same command, skilled and medium on every axis, casual on the Nationalist,
 f00725af against c6ed4cfb, and ddd220a6 on the Nationalist), and 7109-7120 of them again (537's project reads: careers saved at timelines 2 and
-3, each project funded at three times against never: its `worth.py`).
+3, each project funded at three times against never: its `worth.py`). 7157-7168 (538's before/after read,
+revision 233: `timelines --timelines 2 --ideology nationalist --json`, skilled, medium and casual, 53b1cc2f against the branch, and
+its `want_project=2` arms).
 
-Next free: 7157
+Next free: 7169

@@ -37,7 +37,7 @@ battle model: [ui/battle.md](../ui/battle.md). Shipyards, their output and ship 
   (since 239 a third of 232's, each unit three times as strong); intel adds Lancers a rank, up
   to a cap; a
   forced retirement after the arrival has no gap (overriding the one-gap ruling of
-  2026-11-24 for this case, [projects.md](projects.md)); a wave unfinished at the battle's
+  2026-11-24 for this case, [retirement.md](retirement.md)); a wave unfinished at the battle's
   tick limit counts as lost (none seen in reads); the unlock thresholds.
 - **Earth's ship production (Matt, 2026-12-04; 236;
   [rules/scouts.md](../rules/scouts.md)).** The player doesn't choose what Earth builds; the

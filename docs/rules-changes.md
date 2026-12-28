@@ -24,7 +24,8 @@ a param): no new mechanic, field, row, id or text. The steps, in place of the li
    into `crates/hh-core/src/modules/`: rounding for display belongs in `view/`.)
 
 **Skipped:** opening the page, the diff review if conductor's instructions allow it, the
-two-timeline comparison and any balance read, rewording rulings, and write-ups.
+two-timeline comparison (but for a project's cost: 538's stalled the sim players with every test green) and any balance read,
+rewording rulings, and write-ups.
 
 **Report:** what changed, from what to what, and anything that went red or surprised you: a few
 lines, no other section unless one is needed.

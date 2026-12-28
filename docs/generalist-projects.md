@@ -16,10 +16,11 @@ strategy, not rules (docs/rulings/sim.md); each knob in one line:
   Launch pay, speculators' takes and research are read off the run under way, so a run just begun shows a small
   return and pays later.
 
-It pays for the best returns first, at most `projects` of them (skilled 9, medium 2, casual and the simple
+The Foundation Grant is paid for first by every tier once it is open, whatever it returns (`ALWAYS`; Matt, 538: every
+player is meant to take it), beside the count below. After it, it pays for the best returns first, at most `projects` of them (skilled 9, medium 2, casual and the simple
 player 1). One that returns less than 150% of its price (`PAYS_AT`) gets no credits, only goods standing
-at their caps. Nothing is bought in a
-fixed order, and a project dear, late or poor in reward is skipped.
+at their caps. Nothing else is bought in a
+fixed order, and any other project dear, late or poor in reward is skipped.
 
 **What each reward is taken to return** (`reward_worth`):
 
@@ -28,6 +29,7 @@ fixed order, and a project dear, late or poor in reward is skipped.
 | Free starting buildings, starting research (a run's free science at its price) (Foundation Grant, Blueprint Archive) | 2 × √(their price × a run's credits) a run: they put a run whose income climbs evenly that many days ahead, at its last days' pace |
 | Cheaper research | the cut on 80% of what the run has researched, a run |
 | Cheaper or more land | the cut on what this run has spent on land, a run, and once more for this one (in the last run, on what it still should) |
+| More Regolith from Excavators (Lunar Cartography, 538) | the share more of what they dig now, a day, at the price a cost in Regolith is counted at; nothing with Regolith at its cap |
 | A good's demand, or every good's | the share of launch pay it lifts, a day (a nudge: beside the good's own Promotes) |
 | Rarer speculator waves | the same share of what speculators take, a day |
 | Stronger Promotes | what the launches sell for with them, less without, a day, at one Promote a day in all |
@@ -40,7 +42,9 @@ fixed order, and a project dear, late or poor in reward is skipped.
 **How it is paid.**
 
 - One that returns 400% of its price (`LEAD_AT`) comes ahead of the run's growth, the objective and the ships,
-  like the table's own project (AEGIS), until its credits are paid; its goods then come in beside the ships.
+  like the table's own project (AEGIS), until its credits are paid; its goods then come in beside the ships. So does the Foundation Grant,
+  whatever it returns. The next building, launch fuel and research still keep their own credits first, and nothing is paid before a
+  run's first launch.
 - The others are paid beside the objective, from what its needs, the next purchase and the launches leave, ahead
   of the ships.
 - The goods of one whose credits are all paid are bought while credits are spare, as a ship's are.

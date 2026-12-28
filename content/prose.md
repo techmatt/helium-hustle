@@ -1495,9 +1495,9 @@ You endow a trust that helps new mining operations get started on the Moon. Each
 
 Lunar Cartography
 
-### `projects:lunar_cartography.description` 96ae1d76
+### `projects:lunar_cartography.description` b4cf7a3a
 
-Map the Moon for the best ground to expand into. The survey hoppers burn propellant on every crossing.
+Map the Moon for the best ground to build on and the richest soil to dig. The survey hoppers burn propellant on every crossing.
 
 ### `projects:power_exchange.name` d38f281b
 

@@ -1,4 +1,4 @@
-# Rulings: projects, bonuses, retirement
+# Rulings: projects and bonuses
 
 Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean).
 Split from [game.md](game.md) (133) when that part reached the docs size margin.
@@ -47,7 +47,7 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
 - **Funding a project is never easy or automatic (Matt, Dec 27; 537).** Each is a clear, interesting
   tradeoff, sometimes worth it and sometimes not, and funding them all is out of reach until very late,
   very successful Act 2 timelines. Lunar Cartography too, in Act 1 as well: something a player obviously
-  always gets is bad design. Most energy costs are meant to be 4,000 to 8,000: 16 spare energy a day is a
+  always gets is bad design (one exception: the Foundation Grant, below). Most energy costs are meant to be 4,000 to 8,000: 16 spare energy a day is a
   real cost to a base that uses its power well.
 - **Projects use the resources they ignored (Matt, Dec 23; 462).** Science had become most
   projects' default second cost; six rows took energy, propellant, Helium-3 or ice in its place, or
@@ -99,10 +99,19 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   reward is owned and running (every building count includes it) but outside the price
   curve and the average price paid, and sells for no refund
   ([rules/projects-rewards.md](../rules/projects-rewards.md), *Rewards*).
-- **Foundation Grant starts the base (Matt, Dec 18; 401).** A "get the base started" purchase
-  worth the investment: its starting buildings are 3 Solar Panels, 2 Excavators, a Smelter
-  and a Launch Pad. Its text (Matt, Dec 23; 474): the trust is for newcomers to the Moon in
+- **Foundation Grant starts the base (Matt, Dec 18; 401; Dec 28; 538).** A "get the base started" purchase
+  worth the investment: its starting buildings are 2 Solar Panels (3 before 538), 2 Excavators, a Smelter
+  and a Launch Pad. **It is the one project it is fine for everyone to always take (538):** it makes the game much
+  more playable, and the game may be balanced around players having it early. It costs less in credits so
+  timeline 1 gets it sooner; its goods carry more of the price: 3,000 Regolith and 4,000 energy, and 500 titanium,
+  not 1,000, which stopped a casual player. **Its free panels keep a run's first day energy
+  positive with everything it gives running:** 2 leave +5 a day, 1 leaves -1. A change to those buildings' upkeep
+  or output rechecks this (the test `foundation_grant_starts_the_base`). Its text (Matt, Dec 23; 474): the trust is for newcomers to the Moon in
   general, not a gift to the player's next self.
+- **Lunar Cartography is cheap on purpose (Matt, Dec 28; 538),** with the Regolith doing most of the work: land
+  20% cheaper, and Excavators make 15% more Regolith, on what they dig and never on Regolith bought.
+- **Projects left as they were on purpose (Matt, Dec 28; 538):** the late Earth Tech rows' (Fusion Accord,
+  Broadcast Tower, Mining Charter, Swarm Jammer), for now.
 - **Player-built ships (Matt, Dec 8; 299).** One repeatable project per warship class in a
   collapsible Ships group: a flat price (no growth), each completion one ship of that class in
   the timeline's fleet, offered while Earth can build the class this timeline. Built on the
@@ -130,24 +139,4 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   never below the cap; the daily limit covers set rates and excess together; credits and
   science (no cap) only by set rates. The card shows it and counts it in "Done in N days".
   *(default, 299)* Projects take the excess before the Power Export Treaty sells it.
-- **Retirement gap (2026-11-21).** Retirement opens a gap (placeholder length) simulated
-  day by day, unseen at Act 1's end (no calendar yet), in which only slow systems run: ideology decays
-  proportionally toward zero (one half-life for all three axes, placeholder
-  `ideology.half_life_days`) and ATLAS's cycle goes on. Retirement wipes buildings, resources, research,
-  active programs and the markets with their speculators (Matt, Dec 23; 483); it keeps loadouts (which exist from the start and are always kept), bests
-  and firsts, achievements, storyline progress, global projects, ideology and ATLAS.
-  Every retirement, in any act, simulates this same gap (2026-11-24): one parameter
-  (`career.gap_days`), which from Act 2 on also moves the calendar; no year counter or
-  calendar in Act 1. *(default, 232, overriding this for one case)* From the swarm's arrival
-  a (forced) retirement has no gap ([battle.md](battle.md), *Battle at the arrival*).
-- **The swarm's clock (2026-11-24; the calendar since 2026-12-02, [act2.md](act2.md)).** The
-  calendar starts when 1.7's Deep Space Telescope completes; before that nothing counts toward
-  the swarm, so a player who hasn't finished it never reaches a timeline's end. The discovery
-  is career-long (2026-11-24, 086): from then on every timeline, super timelines too, runs its
-  calendar and meets the swarm on its date whether or not the Telescope has been rebuilt (same
-  cost, no cheaper rebuild); the rebuild gives only its passive (its Alert included, 325). The arrival is a fixed date
-  ([act2.md](act2.md), *Calendar*), replacing the countdown and its pushes. No per-timeline
-  shortening or arrival floor (escalation is an Act 4 idea); the false victory's entanglement
-  still shortens later timelines (Matt, question 085_1: the draft's intended escalation), and
-  the other draft swarm mechanics stand. *Default (085):* a super timeline's
-  `super_arrival_days` equals the old countdown's span (`arrival_days`, removed in 216).
+- **The retirement gap and the swarm's clock:** [retirement.md](retirement.md) (split in 538).

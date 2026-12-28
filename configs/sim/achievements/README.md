@@ -37,7 +37,7 @@ earned`), `achievements:` (each entry earned, with its timeline, run and day) an
 The goals and what each set reached on 8 careers of the average and the mediocre player, at the row's timeline
 and two later (533): [the table](../../../experiments/results/533_achievement_numbers_pass/README.md). A slow-lane
 test, `each_plain_program_earns_its_hands_free_run_entry`, plays each plain program from a new game on seed 1, and `platform_vote` from the medium player's third
-timeline (537: it got there on 2 of 4 careers in timeline 3, and on none in timeline 2, where the set's runs earn 11,000 to
+timeline (538: it gets there on 5 of seeds 1-8 in timeline 3, and did on 1 of 8 at revision 232; 537: on none in timeline 2, where the set's runs earn 11,000 to
 18,000 credits).
 
 | Set | Entries |

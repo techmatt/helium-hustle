@@ -2,8 +2,8 @@
 
 Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean).
 Programs have their own part ([programs.md](programs.md)); boredom and ideology theirs
-([boredom.md](boredom.md)); projects, bonuses and retirement theirs
-([projects.md](projects.md)); Act 1's quest line, unlocks and pads theirs ([act1.md](act1.md));
+([boredom.md](boredom.md)); projects and bonuses theirs
+([projects.md](projects.md)), the retirement gap its own ([retirement.md](retirement.md)); Act 1's quest line, unlocks and pads theirs ([act1.md](act1.md));
 Act 2's calendar, falls and timelines theirs ([act2.md](act2.md)); the adversaries theirs
 ([adversaries.md](adversaries.md)); achievements theirs ([achievements.md](achievements.md));
 launches theirs ([launches.md](launches.md)).

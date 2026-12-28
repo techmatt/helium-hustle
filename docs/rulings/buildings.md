@@ -11,7 +11,8 @@ boredom's Recreation Dome [boredom.md](boredom.md). The rules: [../rules/buildin
   building gets a second buff before the others have a first: Deep Core Survey (extractors
   ×1.25) went, as Regolith Processing already buffs Excavators; Precision Lithography
   (Fabricators +50%, Act 2) took its place. Grid Recalibration left Act 1 for Earth Tech's
-  Industry row 5: power plants +15% energy, each new one a flat 2,000 credits more.
+  Industry row 5: power plants +15% energy, each new one a flat 2,000 credits more. *Exception (default, 538):*
+  Excavators get a second, as Matt's Lunar Cartography reward gives +15% ([projects.md](projects.md)).
 - **No switching off a building with no upkeep (Matt, Dec 5; 269).** The card has no toggle
   for one, and any action or program verb that would switch it off is refused for it. *Default
   (269):* switching it on is refused too, so the program verb (`run` since 293, which

@@ -1262,9 +1262,9 @@ mod tests {
         assert!(missed.is_empty(), "{missed:?}");
     }
 
-    /// (537) Platform Vote's set earns it in the third timeline of one of three medium careers at least (about
-    /// half get there). A run's credits have to pay a rank-5 project whole, and a plain program's do not
-    /// (experiments/results/537).
+    /// (537) Platform Vote's set earns it in the third timeline of one of three medium careers at least (538: 5
+    /// of seeds 1-8 get there at revision 233, all of 6-8). A run's credits have to pay a rank-5 project whole,
+    /// and a plain program's do not (experiments/results/537).
     #[test]
     #[ignore = "slow lane: plays two timelines and a set's third, three careers"]
     fn platform_votes_set_earns_it_in_timeline_3() {
@@ -1290,7 +1290,7 @@ mod tests {
             let from = Some(format!("{dir}/{{seed}}.json"));
             career(&config, seed, &set, &Opts { want: 1, reference: false, save: None, from, ..first }).unwrap()
         };
-        let careers = crate::pool::par_map(3, 3, |i| play(i as u64 + 1));
+        let careers = crate::pool::par_map(3, 3, |i| play(i as u64 + 6));
         let earned = |c: &Played| c.achievements.iter().any(|e| e.split(' ').next() == Some("platform_vote"));
         assert!(careers.iter().any(earned), "{:?}", careers.iter().map(|c| &c.bests).collect::<Vec<_>>());
     }

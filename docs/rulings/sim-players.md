@@ -92,7 +92,7 @@ split from [sim.md](sim.md) (188). What each knob named here is (`table_hold`, `
   several projects at once; medium and casual play the simple ship rule; medium may fund a second
   project once credits pile up, while it gains and the tiers stay in order (Matt, 2026-12-27; 519): a second ship
   class beside the first. Casual pays one at a time. *Default (537):* of the timeline's own projects that pay, skilled funds
-  all at once, medium two, casual one ([../generalist-projects.md](../generalist-projects.md)). *Defaults (519):* skilled alone gives the pads' loads
+  all at once, medium two, casual one, and each the Foundation Grant first, beside them (Matt, 538) ([../generalist-projects.md](../generalist-projects.md)). *Defaults (519):* skilled alone gives the pads' loads
   and launches seats of their own (`quay`) and puts its best class's goods first (`lead`); skilled and medium buy power
   daily, weigh a maker by what it saves (`grid`, `save`) and play a Humanist's free runs to rank 3 and a
   Rationalist's to rank 5 (`act2_rank`); every tier prices growth and energy at its buildings' real rates. Buying engines ahead of waves and resting a good, which 484's
@@ -115,7 +115,7 @@ split from [sim.md](sim.md) (188). What each knob named here is (`table_hold`, `
   check):* the order's measure is 433's (above; `scripts/tiers.py`), a read, not a test. Two
   tests stand beside it: each tier knows what the one below it does, and, on seed 1's first
   three runs, no tier gets farther than the one above it, ties allowed, counted in quests done and
-  rank (*default, 537, open:* it counted projects paid, which a player may now decline or put off;
+  rank (*default, 537, open:* it counted projects paid, which a player may now decline or put off (all but the Foundation Grant, 538);
   all 16 seeds tie, so it shows only a stall)
   (a regression guard: a red one calls for the read, never for reworking the players' play; a
   stall it shows on many seeds is fixed in the player, *default, 501*:

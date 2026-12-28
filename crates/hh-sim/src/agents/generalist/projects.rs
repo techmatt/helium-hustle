@@ -1,12 +1,16 @@
 //! Which of the timeline's own projects the generalist pays for (537; docs/generalist-projects.md):
 //! each open one is worth what its rewards return over the days the timeline has left once it could be
-//! paid, against what it still costs. One that returns less gets no credits (only goods standing at their caps).
+//! paid, against what it still costs. One that returns less gets no credits (only goods standing at their caps),
+//! but for the Foundation Grant ([`ALWAYS`]).
 
 use super::*;
 
 /// Percent of its price a project's return must reach to be paid for (strategy: at 100 skilled's fleet read
 /// 30 less, SE 16).
 const PAYS_AT: i64 = 150;
+/// The project every tier pays for first once it is open, whatever it returns (Matt, 538: everyone is meant
+/// to take it; docs/rulings/projects.md).
+const ALWAYS: &str = "foundation_grant";
 /// The run length counted on before a career has one to go by (strategy).
 const FIRST_RUN: i64 = 1600;
 /// Percent of its price a project's return must reach to come ahead of the run's own growth (strategy: 200
@@ -88,7 +92,8 @@ impl Ahead {
 
 impl Generalist {
     /// The timeline's own projects worth paying for, the best return for the price first, at most
-    /// `projects` of them. The `want_project` knob's comes first whatever it returns, from its year on.
+    /// `projects` of them. First, whatever they return and beside that count, come the `want_project` knob's, from
+    /// its year on (the Grant too, asked for by it), then [`ALWAYS`].
     pub(super) fn judge(&self, v: &View, r: &Rules, g: &hh_core::GameState) -> Vec<Judged> {
         if !Self::act2(v) || !self.grows(v) {
             // (Act 1's own, Lunar Cartography, only when the read's arm asks.)
@@ -103,28 +108,39 @@ impl Generalist {
             x.costs.keys().all(|r| come_by(r) || owed(x, r) <= amount(v, r))
         };
         let day = g.saga.timeline.as_ref().map_or(0, |t| t.day);
-        let mut out: Vec<Judged> = v
-            .projects
-            .iter()
-            .filter(|x| crate::agents::fundable(x) && x.group != Some("ships") && !cases::shunned(x.id))
-            .filter(|x| !matches!(&self.aim, Aim::Project(id) if id == x.id) && had(x))
-            .filter_map(|x| self.judged(v, r, g, &ahead, x))
-            .filter(|j| if self.wants(v, j.id) { day >= self.want_from } else { j.percent() >= PAYS_AT })
-            .collect();
+        let mut out: Vec<Judged> =
+            v.projects
+                .iter()
+                .filter(|x| crate::agents::fundable(x) && x.group != Some("ships") && !cases::shunned(x.id))
+                .filter(|x| !matches!(&self.aim, Aim::Project(id) if id == x.id) && had(x))
+                .filter_map(|x| self.judged(v, r, g, &ahead, x))
+                .filter(|j| {
+                    if self.asked(v, j.id) {
+                        day >= self.want_from
+                    } else {
+                        j.id == ALWAYS || j.percent() >= PAYS_AT
+                    }
+                })
+                .collect();
         // (Of equals, the content's order.)
-        out.sort_by_key(|j| (!self.wants(v, j.id), std::cmp::Reverse(j.percent())));
-        let most = self.projects + usize::from(out.first().is_some_and(|j| self.wants(v, j.id)));
+        out.sort_by_key(|j| (!self.asked(v, j.id), j.id != ALWAYS, std::cmp::Reverse(j.percent())));
+        let most = self.projects + out.iter().filter(|j| self.wants(v, j.id)).count();
         out.truncate(most);
         out
     }
 
     /// Whether the `want_project` knob asks for project `id`: once, where it repeats.
-    fn wants(&self, v: &View, id: &str) -> bool {
+    fn asked(&self, v: &View, id: &str) -> bool {
         self.want_project == Some(id) && v.projects.iter().any(|x| x.id == id && x.completions == 0)
     }
 
+    /// Whether project `id` is paid for first whatever it returns: [`ALWAYS`], or the knob's.
+    fn wants(&self, v: &View, id: &str) -> bool {
+        id == ALWAYS || self.asked(v, id)
+    }
+
     /// The project paid ahead of the run's growth and the objective: the table's while open, else the
-    /// best of the timeline's own while it returns [`LEAD_AT`] of its price.
+    /// first of the timeline's own judged, while it returns [`LEAD_AT`] of its price or is one always paid for.
     pub(super) fn first_project(&self, v: &View) -> Option<&'static str> {
         let lead = self.judged.first().filter(|j| j.percent() >= LEAD_AT || self.wants(v, j.id));
         table_project(v).or_else(|| {
@@ -225,6 +241,11 @@ impl Generalist {
             ProjectReward::Modifier { key, value } => match key.as_str() {
                 "land_cost_mult" => land * (Fx::ONE - *value),
                 "land_gain_mult" => land * (*value - Fx::ONE),
+                // (538: what the Excavators at work would dig more, at what Regolith paid into a project is
+                // counted at: nothing while it stands at its cap.)
+                "excavator_output_mult" => {
+                    self.gives_up(v, "regolith", made_a_day(v, "regolith") * (*value - Fx::ONE)) * days
+                }
                 "science_output_mult" => science(made_a_day(v, "science") * (*value - Fx::ONE)) * days,
                 "speculator_wave_interval_mult" => {
                     take * scale * (Fx::ONE - Fx::ONE.checked_div(*value).unwrap_or(Fx::ONE)) * days
