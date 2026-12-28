@@ -25,11 +25,6 @@ pub enum Case {
     /// Fund project `id` from what is past the target's needs whenever it is open, ahead of
     /// the main objective (its credits ahead of any building's); a rank's Fund waits for it.
     Project { id: &'static str, why: &'static str },
-    /// A timeline project rebuilt in each later timeline, in Act 2 only (Earth Tech open): it
-    /// takes a ship's place when worth as much with the `telescope` knob on (326; off by
-    /// default since 366, then never funded), never pulled ahead in Act 1,
-    /// where it may be the objective (325).
-    Rebuild { id: &'static str, why: &'static str },
     /// While the objective is a project, run `command` as the credit command, ahead of a
     /// dearer-looking one, once it is open and its inputs are made (their makers bought for
     /// every processor, by the bottleneck rule).
@@ -77,7 +72,6 @@ pub const CASES: &[Case] = &[
     Case::Grow { id: "rapid_cycling", why: "launches pay 20% more and pads are back in 10 days, not 20, once Aerospace opens it" },
     Case::Grow { id: "momentum_tether", why: "half the propellant and half the energy a launch, once Aerospace opens it" },
     Case::Project { id: "blueprint_archive", why: "the expert's run 1: blueprints kept across retirements, so a rank run opens on labs and Fund at once" },
-    Case::Rebuild { id: "deep_space_telescope", why: "325: while it stands Earth's alert level rises every day, so each year earlier it stands is more warships at the arrival; with the `telescope` knob (326; `telescope=1`; off by default since 366: its credits do more in ships) it takes a ship's place once its worth a credit (its Alert as Earth's warships by the arrival, its science ×1.1 as credits) is at least the best class's: at 326's rate that is every timeline, early" },
     Case::Earner { command: "run_simulations", why: "the expert's credits: no boredom a step where Sell Cloud Compute adds some, so a run lasts and earns far longer; its ice from extractors" },
     Case::Research { id: "propellant_synthesis", why: "opens the Ice Extractor, Run Simulations' ice; shown from the start of every run once the career has seen the propellant discovery (401), bought each run" },
     Case::Research { id: "liquid_cooling", why: "opens Run Simulations, the table's earner" },
@@ -99,12 +93,6 @@ pub const CASES: &[Case] = &[
     Case::Project { id: "aegis", why: "the supership AEGIS, Aerospace's last row's project: in 296's read every timeline that completed it won its battle" },
     Case::Build { building: "proving_grounds", upto: 12, why: "Earth Tech's own maker in Act 2 (2 a day each): 296's winning set made 10-15x the generalist's Earth Tech from them, where the bit of everything, judging by credits, never buys one" },
 ];
-
-/// The `cells` knob's pick (433): at Electrochemistry the Fuel Cell Array, in place of the
-/// table's energy cut (its `Pick` row). 386's finding: with that row no player ever owns one.
-pub fn cells_pick(upgrade: &str) -> Option<&'static str> {
-    (upgrade == "electrochemistry").then_some("fuel_cell_array_tech")
-}
 
 /// The stocks the table keeps: (resource, at least).
 pub fn stocks() -> impl Iterator<Item = (&'static str, i64)> {
@@ -138,26 +126,12 @@ pub fn grow_research() -> impl Iterator<Item = &'static str> {
     })
 }
 
-/// The projects the table funds first, in table order (not the [`Case::Rebuild`] rows: those
-/// take a ship's place, [`rebuilds`]).
+/// The projects the table funds first, in table order.
 pub fn projects() -> impl Iterator<Item = &'static str> {
     CASES.iter().filter_map(|c| match c {
         Case::Project { id, .. } => Some(*id),
         _ => None,
     })
-}
-
-/// The [`Case::Rebuild`] rows, in table order.
-pub fn rebuilds() -> impl Iterator<Item = &'static str> {
-    CASES.iter().filter_map(|c| match c {
-        Case::Rebuild { id, .. } => Some(*id),
-        _ => None,
-    })
-}
-
-/// Whether project `id` is a [`Case::Rebuild`] row.
-pub fn is_rebuild(id: &str) -> bool {
-    CASES.iter().any(|c| matches!(c, Case::Rebuild { id: x, .. } if *x == id))
 }
 
 /// The credit commands the table prefers, first first.
@@ -269,7 +243,6 @@ pub fn table() -> String {
             Case::Research { id, why } => format!("research {id} early: {why}"),
             Case::Grow { id, why } => format!("research {id} once an Act 2 run ships: {why}"),
             Case::Project { id, why } => format!("fund {id} first: {why}"),
-            Case::Rebuild { id, why } => format!("rebuild {id} in Act 2: {why}"),
             Case::Earner { command, why } => format!("earn by {command}: {why}"),
             Case::Rule { rule, why } => format!("rule {rule:?}: {why}"),
             Case::Introspect { command, share, why } => {
@@ -355,7 +328,7 @@ mod tests {
                 super::Case::Research { id, .. } | super::Case::Grow { id, .. } => {
                     assert!(c.research.iter().any(|r| r.id == *id), "{id}")
                 }
-                super::Case::Project { id, .. } | super::Case::Rebuild { id, .. } => {
+                super::Case::Project { id, .. } => {
                     assert!(c.projects.iter().any(|p| p.id == *id), "{id}")
                 }
                 super::Case::Earner { command, .. } => assert!(c.command(command).is_some(), "{command}"),

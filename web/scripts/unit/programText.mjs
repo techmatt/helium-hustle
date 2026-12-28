@@ -161,15 +161,13 @@ tally.n += 8;
 {
   const { NOT_YET, passedText, thisPass } = await import('../../src/ui/passText.ts');
   assert.equal(
-    thisPass('failed', 'failed: you have 2 pads, and this line needs 3'),
+    thisPass({ said: 'failed', reason: 'you have 2 pads, and this line needs 3' }),
     'Failed this pass: you have 2 pads, and this line needs 3',
   );
-  assert.equal(thisPass('success', 'success'), 'Done this pass');
-  // The rows themselves, so a reworded one that loses its reason on the way fails here (523).
-  assert.equal(thisPass('success', panelText('line.success_waiting', { why: "its project isn't open yet" })), "Waiting this pass: its project isn't open yet");
-  assert.match(thisPass('failed', panelText('line.locked', { why: 'needs X' })), /^Failed this pass: .*needs X/, 'line.locked opens with "failed: "');
-  assert.match(thisPass('failed', panelText('line.failed_storage', { resource: 'Ice', cap: '30' })), /^Failed this pass: .*Ice.*30/, 'line.failed_storage opens with "failed: "');
-  assert.equal(thisPass('partial', 'partial: sold 1 of 3'), 'Done in part this pass: sold 1 of 3');
+  assert.equal(thisPass({ said: 'success', reason: '' }), 'Done this pass');
+  assert.equal(thisPass({ said: 'waiting', reason: "its project isn't open yet" }), "Waiting this pass: its project isn't open yet");
+  assert.equal(thisPass({ said: 'failed', reason: panelText('line.locked', { why: 'needs X' }) }), 'Failed this pass: locked (needs X)');
+  assert.equal(thisPass({ said: 'partial', reason: 'sold 1 of 3' }), 'Done in part this pass: sold 1 of 3');
   const row = { op: 'if' };
   assert.equal(passedText(row, null), NOT_YET());
   assert.equal(passedText(row, 'true'), 'Last check this pass: true');

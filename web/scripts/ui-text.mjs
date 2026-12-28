@@ -8,17 +8,23 @@
 //                                               `move` of one takes the same `--min N`, which its
 //                                               `at` was counted with
 //   node scripts/ui-text.mjs move SPEC          move those a spec names, all or nothing. SPEC is
-//                                               a JSON array of {at, id, place, vars?}: `at` as
-//                                               `list` prints it (`<file>:<line>#<k>`), `vars` the
-//                                               placeholders' names in order (its own names if left out).
+//                                               a JSON array of {at, id, place, vars?, trim?, text?}:
+//                                               `at` as `list` prints it (`<file>:<line>#<k>`), `vars`
+//                                               the placeholders' names in order (its own names if left
+//                                               out), `trim` ("start", "end" or "both") the elements at
+//                                               a JSX run's ends left in the code (a checkbox, an icon),
+//                                               `text` the string as `list` prints it: found by it in the
+//                                               file when an edit has moved its line
 //
 // A moved string's text is copied by this script, never retyped: a literal becomes
-// `panelText('<id>', { ... })` and a JSX run `<PanelLine id="<id>" vars={{ ... }} />`. Each
-// file still needs its import. A module-level string would read the rows before the engine has
+// `panelText('<id>', { ... })` and a JSX run `<PanelLine id="<id>" vars={{ ... }} />`, its
+// import added; a new row goes after the last of its prefix. Every problem in a spec is listed, and
+// nothing is written while there is one. A module-level string would read the rows before the engine has
 // loaded, so an object's field becomes a getter and a constant a function, called where it is
 // used in its file (an exported one's other files are named, to fix by hand).
 
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { posix } from 'node:path';
 import { parseSync } from 'vite';
 
 const SRC = new URL('../src/', import.meta.url);
@@ -70,6 +76,8 @@ function unique(names) {
   });
 }
 
+const namesOf = (parts, src) => unique(parts.filter((p) => typeof p !== 'string').map(([a, b]) => nameOf(src.slice(a, b))));
+
 /** The fewest words listed (`--min N`). */
 let min = 3;
 
@@ -80,9 +88,9 @@ function candidates(file, src) {
   if (errors.length) throw new Error(`${file}: ${errors[0].message}`);
   const out = [];
   let depth = 0;
-  const add = (kind, start, end, parts, attr = false, parent = null) => {
+  const add = (kind, start, end, parts, attr = false, parent = null, kids = null) => {
     if (words(parts.map((p) => (typeof p === 'string' ? p : ' ')).join('')).length < min) return false;
-    out.push({ line: src.slice(0, start).split('\n').length, kind, parts, start, end, attr, top: depth ? null : parent });
+    out.push({ line: src.slice(0, start).split('\n').length, kind, parts, start, end, attr, top: depth ? null : parent, kids });
     return true;
   };
   const visit = (n, parent) => {
@@ -128,7 +136,8 @@ function candidates(file, src) {
       const isText = (k) => k && typeof k.part === 'string';
       while (i <= j && !isText(kids[i]) && !(isText(kids[i + 1]) && /^[\s,.;:%’']/.test(kids[i + 1].part))) i++;
       while (j >= i && !isText(kids[j]) && !(isText(kids[j - 1]) && /[\s(]$/.test(kids[j - 1].part))) j--;
-      if (i <= j) add('jsx', kids[i].start, kids[j].end, kids.slice(i, j + 1).map((k) => k.part));
+      const run = kids.slice(i, j + 1);
+      if (run.length) add('jsx', run[0].start, run.at(-1).end, run.map((k) => k.part), false, null, run);
     }
     for (const k of Object.keys(n)) if (k !== 'type' && k !== 'start' && k !== 'end') visit(n[k], n);
   };
@@ -138,7 +147,7 @@ function candidates(file, src) {
     const k = (at.get(c.line) ?? 0) + 1;
     at.set(c.line, k);
     c.at = `${file}:${c.line}#${k}`;
-    c.names = unique(c.parts.filter((p) => typeof p !== 'string').map(([a, b]) => nameOf(src.slice(a, b))));
+    c.names = namesOf(c.parts, src);
   }
   return out;
 }
@@ -147,6 +156,61 @@ function candidates(file, src) {
 function textOf(c, names = c.names) {
   let i = 0;
   return c.parts.map((p) => (typeof p === 'string' ? p : `{${names[i++]}}`)).join('');
+}
+
+/** A candidate as `list` prints it. */
+const listed = (c) => textOf(c).replace(/\n/g, '\\n');
+
+/** A JSX run less the elements and values at its start, its end or both; null when there is none to cut. */
+function trimmed(c, trim, src) {
+  const kids = [...(c.kids ?? [])];
+  const isText = (k) => typeof k.part === 'string';
+  if (trim !== 'end') while (kids.length && !isText(kids[0])) kids.shift();
+  if (trim !== 'start') while (kids.length && !isText(kids.at(-1))) kids.pop();
+  if (!kids.length || kids.length === c.kids?.length) return null;
+  const parts = kids.map((k) => k.part);
+  return { ...c, kids, parts, start: kids[0].start, end: kids.at(-1).end, names: namesOf(parts, src) };
+}
+
+/** Where a moved string's call or component comes from, under src/. */
+const HOMES = { panelText: 'panelText', PanelLine: 'ui/common' };
+
+/** `text` with `name` (of HOMES) imported, unless it is there already or declared in the file. */
+function withImport(file, text, name) {
+  const { program, errors } = parseSync(file, text);
+  if (errors.length) throw new Error(`${file}, as edited: ${errors[0].message}`);
+  const imports = program.body.filter((n) => n.type === 'ImportDeclaration');
+  const values = imports.filter((n) => n.importKind !== 'type');
+  const declared = program.body
+    .map((n) => n.declaration ?? n)
+    .flatMap((n) => (n.type === 'VariableDeclaration' ? n.declarations.map((d) => d.id?.name) : [n.id?.name]));
+  const taken = values.flatMap((n) => n.specifiers.filter((s) => s.importKind !== 'type').map((s) => s.local.name));
+  if ([...declared, ...taken].includes(name)) return text;
+  let from = posix.relative(posix.dirname(file), HOMES[name]);
+  if (!from.startsWith('.')) from = `./${from}`;
+  const same = values.find((n) => n.source.value.replace(/\.tsx?$/, '') === from && n.specifiers.at(-1)?.type === 'ImportSpecifier');
+  if (same) {
+    const at = same.specifiers.at(-1).end;
+    return `${text.slice(0, at)}, ${name}${text.slice(at)}`;
+  }
+  // A module the unit checks load in Node names its imports' endings.
+  if (name === 'panelText' && values.some((n) => /^\.\.?\/.*\.ts$/.test(n.source.value))) from += '.ts';
+  const line = `import { ${name} } from '${from}';`;
+  if (!imports.length) return `${text.slice(0, program.body[0].start)}${line}\n\n${text.slice(program.body[0].start)}`;
+  const at = imports.at(-1).end;
+  return `${text.slice(0, at)}\n${line}${text.slice(at)}`;
+}
+
+/** content/panels.json with `rows` in it, each after the last row of its prefix (at the end for a new one). */
+function withRows(panels, rows) {
+  const lines = panels.split('\n').filter((l) => l.startsWith('  {')).map((l) => l.replace(/,$/, ''));
+  const prefix = (id) => id.slice(0, id.indexOf('.') + 1);
+  for (const r of rows) {
+    const last = lines.findLastIndex((l) => l.startsWith(`  {"id": "${prefix(r.id)}`));
+    const line = `  ${JSON.stringify(r).replace(/","/g, '", "').replace(/":"/g, '": "').replace('"vars":[', '"vars": [')}`;
+    lines.splice(last < 0 ? lines.length : last + 1, 0, line);
+  }
+  return `[\n${lines.join(',\n')}\n]\n`;
 }
 
 const quoted = (s) => `'${s.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
@@ -158,30 +222,50 @@ function move(spec) {
   const have = new Map(JSON.parse(panels).map((r) => [r.id, r]));
   const rows = [];
   const written = [];
+  const problems = [];
+  const wrong = (why) => {
+    problems.push(why);
+    return null;
+  };
   for (const [file, moves] of byFile) {
     const url = new URL(file, SRC);
     const src = readFileSync(url, 'utf8');
     const all = candidates(file, src);
-    const edits = moves.map((m) => {
-      const c = all.find((x) => x.at === m.at);
-      if (!c) throw new Error(`${m.at}: nothing there`);
+    const taken = new Set();
+    const edit = (m) => {
+      let c = all.find((x) => x.at === m.at);
+      if (m.text !== undefined && (!c || listed(c) !== m.text)) {
+        const same = all.filter((x) => listed(x) === m.text);
+        if (same.length !== 1) return wrong(`${m.at}: its text is ${same.length ? `in ${same.length} places` : 'not'} in the file`);
+        c = same[0];
+      }
+      if (!c) return wrong(`${m.at}: nothing there`);
+      if (taken.has(c.at)) return wrong(`${m.at}: given twice`);
+      taken.add(c.at);
+      if (m.trim) {
+        if (!['start', 'end', 'both'].includes(m.trim)) return wrong(`${m.at}: trim is "start", "end" or "both"`);
+        c = trimmed(c, m.trim, src);
+        if (!c) return wrong(`${m.at}: nothing to trim there`);
+      }
       const names = m.vars ?? c.names;
-      if (names.length !== c.names.length) throw new Error(`${m.at}: ${c.names.length} values, ${names.length} names`);
+      if (names.length !== c.names.length) return wrong(`${m.at}: ${c.names.length} values, ${names.length} names`);
       // A space at either end stays in the code.
       const whole = textOf(c, names);
       const text = whole.trim();
       const pre = whole.slice(0, whole.length - whole.trimStart().length);
       const post = whole.slice(whole.trimEnd().length);
-      if (c.top && !['Property', 'VariableDeclarator'].includes(c.top.type)) throw new Error(`${m.at}: at module level, in a ${c.top.type}`);
+      if (c.top && !['Property', 'VariableDeclarator'].includes(c.top.type)) return wrong(`${m.at}: at module level, in a ${c.top.type}`);
       const old = have.get(m.id);
-      if (old && old.text !== text) throw new Error(`${m.id}: already a row, with other text`);
+      if (old && old.text !== text) return wrong(`${m.id}: already a row, with other text`);
       if (!old) {
         const row = { id: m.id, place: m.place, text, ...(names.length ? { vars: [...new Set(names)] } : {}) };
         have.set(m.id, row);
         rows.push(row);
       }
       return { ...c, id: m.id, names, pre, post };
-    });
+    };
+    const edits = moves.map(edit).filter(Boolean);
+    if (problems.length) continue;
     // Source range [a, b) with every edit inside it made, the outermost first.
     const render = (a, b, skip = null) => {
       const inside = edits.filter((e) => e !== skip && e.start >= a && e.end <= b);
@@ -211,10 +295,16 @@ function move(spec) {
       text = text.replace(new RegExp(`(?<![\\w.'])${name}\\b(?!\\w|\\s*=[^=]|:)`, 'g'), `${name}()`);
       console.log(`${file}: ${name} is a function now`);
     }
+    if (edits.some((e) => e.kind !== 'jsx')) text = withImport(file, text, 'panelText');
+    if (edits.some((e) => e.kind === 'jsx')) text = withImport(file, text, 'PanelLine');
     written.push([url, text]);
   }
-  const add = rows.map((r) => `  ${JSON.stringify(r).replace(/","/g, '", "').replace(/":"/g, '": "').replace('"vars":[', '"vars": [')}`);
-  if (add.length) panels = `${panels.trimEnd().replace(/\n\]$/, '')},\n${add.join(',\n')}\n]\n`;
+  if (problems.length) {
+    console.log(`${problems.join('\n')}\n${problems.length} problems: nothing written`);
+    process.exitCode = 1;
+    return;
+  }
+  panels = withRows(panels, rows);
   const back = JSON.parse(panels);
   for (const r of rows) if (back.find((x) => x.id === r.id)?.text !== r.text) throw new Error(`${r.id}: text changed on the way`);
   writeFileSync(PANELS, panels);
@@ -229,7 +319,7 @@ if (cmd === 'list') {
   let n = 0;
   for (const f of args.length ? args : files().filter((x) => !SKIP.test(x)))
     for (const c of candidates(f, readFileSync(new URL(f, SRC), 'utf8'))) {
-      console.log(`${c.at} ${c.kind} ${textOf(c).replace(/\n/g, '\\n')}`);
+      console.log(`${c.at} ${c.kind} ${listed(c)}`);
       n++;
     }
   console.log(`${n} strings`);

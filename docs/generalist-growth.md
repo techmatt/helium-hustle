@@ -51,7 +51,10 @@ nothing. A loading pad over `SLOW_FILL` days from full at what the run makes of 
 again as an empty one does (`resteer`, 501).
 
 **What runs** (`energy_plan`): energy is what a grown run is short of (a Solar Panel's titanium
-price passes the store at about the seventeenth). What is left is counted whole (519): what the
+price passes the store at about the seventeenth). A pad has upkeep too: one whose
+energy goes unpaid is shut the next day, neither loading nor launching, its cargo kept
+([rules/shipments.md](rules/shipments.md)). ATLAS's Grid disruption takes its share of the Solar Panels' energy before
+the programs, makers and pads are paid, and of the other power makers' once those have run ([rules/day.md](rules/day.md), steps 5 to 7). What is left is counted whole (519): what the
 buildings make less what they eat, ATLAS's Grid disruption, the programs' own lines and the launches of
 what is sold. While that is below zero, the makers that earn least for their energy are switched off,
 unless Buy Power is open and one earns more than Earth asks (`grid`): then the power is bought.

@@ -157,6 +157,9 @@ test*.
 
 - **Write files with Write/Edit, not a shell heredoc or `sed`.** Scripts that write files:
   README, *This machine*.
+- **Read by grep and line range**, not whole pages or several files in one `cat`: a shell result past
+  ~30 KB comes back as a 2 KB preview and is read again (522, 526, 527, 529). Leave a later part's
+  files until that part starts.
 - **LF line endings.** `.gitattributes` sets `* text=auto eol=lf`; don't override it.
 - **Times are local, 12-hour clock** (2:45pm), in reports, docs and progress lines.
 - **American English everywhere:** content, docs, UI, comments and names.

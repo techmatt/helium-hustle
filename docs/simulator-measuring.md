@@ -31,7 +31,12 @@ BASE.jsonl ARM.jsonl ... [--years] [--by-timeline]`.
 `falls[].science`: what the labs, Theorize and Buy Science (`bought`) made, what went to Earth Tech and
 was paid for research, each item's runs and run days, and the full pad launches that eased boredom with
 what they took off. As Markdown tables, with where the credits went:
-`python experiments/results/498_sim_players_adapt_to_science/tables.py science,items,credits,launches FILE...`.
+`python experiments/results/498_sim_players_adapt_to_science/tables.py science,items,credits,launches FILE...`
+(files named `<any>.<player>.<axis>.jsonl`: the tables label each by its name).
+
+**What a timeline's credits bought** (519, the same lines): credits by project and by source, goods paid into
+ships, buildings bought a run, launches and Earth Tech rows, a mean over timelines 2-4 (`--t`: each apart):
+`python experiments/results/519_sim_players_adapt_to_new_rules/ships.py FILE...`.
 
 ```sh
 $S ladder                                     # the ladder: experiments/ladder.json (times: experiments-costs.md)

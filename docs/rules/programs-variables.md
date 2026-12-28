@@ -160,14 +160,5 @@ last did (`declared`), those with other lines that use it, and any that declare 
 
 ## Actions
 
-| Action | Refused when |
-|---|---|
-| `add_variable {program, name, value, life}` | a name that isn't allowed (above), is declared already or is a list's in some tab; an id its type can't hold; no such tab; a full program. It writes a `var` line in that tab, after its last one, or as its first line. |
-| `set_variable {name, value}` | no program declares it; a value of another type than its own, or an id its type can't hold. It rewrites the `var` line that gives it, and its current value takes the new start value at once. |
-| `set_variable_type {name, kind}` | no program declares it; another line of any of these programs names it; no name of that type seen yet. The line and the current value take the type's default: 0, or its first name. |
-| `set_variable_life {name, life}` | no program declares it. Lines may use it, and its current value stays. |
-| `remove_variable {name}` | no program declares it; another line of any of these programs uses it (named, with its program). It removes the `var` line, and the value unless another program declares the name. |
-
-The line rewritten may be in a tab, which then has unsaved edits as after any edit, or in a saved program no
-tab holds, which changes in the Library at once. The fixed program challenge counts any of the five after the run's first day as a program
-edit ([achievements.md](achievements.md)).
+`add_variable`, `set_variable`, `set_variable_type`, `set_variable_life` and `remove_variable`: [programs-actions.md](programs-actions.md),
+*The variables' actions*.

@@ -127,7 +127,8 @@ pub(crate) fn rules() -> crate::Rules {
 }
 
 /// A new game past the reveal (its flag and the boot quest set, one day played): timeline 1
-/// runs from its first day.
+/// runs from its first day. Its wave 1 can't be beaten (299): a test of a winnable battle starts
+/// from [`later`].
 pub(crate) fn revealed(r: &crate::Rules, seed: u64) -> crate::GameState {
     let mut g = r.new_game(seed);
     g.career.flags.insert(crate::modules::timeline::REVEAL_FLAG.into());
@@ -268,7 +269,7 @@ pub(crate) fn outcomes(g: &crate::GameState) -> Vec<Option<crate::state::LineOut
 // scripts/wasm-smoke.mjs); never type them (docs/rules-changes.md).
 const GOLDEN_REVISION: u32 = 227;
 const GOLDEN_FINGERPRINT: &str = "c35d5c2d71d3159d";
-const GOLDEN_CONTENT_HASH: &str = "c1da8277c63cbaa3";
+const GOLDEN_CONTENT_HASH: &str = "e8bf007a19661e6e";
 const GOLDEN_CONFIG_HASH: &str = "4a2361a8b712ced0";
 
 /// The golden game, played once per test binary and shared by the tests that read it

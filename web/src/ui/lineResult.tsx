@@ -7,7 +7,7 @@ import type { Entry, ProgramView, ResultView, View } from '../engine';
 import { num } from '../format';
 import { commandName, name, shortText } from './common';
 import { tip } from './helpText';
-import { passedText, skipReason, thisPass } from './passText';
+import { passedText, skipReason, thisPass, type Said } from './passText';
 import { panelText } from '../panelText';
 
 /** A line's runs in words (430: one per processor each day it is lit): "sold 1 of 3",
@@ -27,45 +27,50 @@ export function padsLine(e: Entry): boolean {
   return e.op === 'command' && (e.command === 'load_pads' || e.command === 'launch_pads');
 }
 
-/** The result's kind, then why ("failed: needed 30 Regolith, had 12",
- * "partial: sold 1 of 3", "partial: built 2 of 3, needed 30 Regolith, had 12"). */
-export function resultText(v: View, e: Entry, r: ResultView): string {
+/** What the result says: its kind (a success that only waits is `waiting`) and why ("needed 30
+ * Regolith, had 12", "sold 1 of 3", "built 2 of 3, needed 30 Regolith, had 12"; '' for a bare
+ * success). */
+export function resultText(v: View, e: Entry, r: ResultView): { said: Said; reason: string } {
+  const waits = r.kind === 'success' && r.outcome === 'skipped' && !(r.at_cap && !r.ran) && runsText(v, e, r) === null;
+  return waits ? { said: 'waiting', reason: skipReason(e) } : { said: r.kind, reason: reasonText(v, e, r) };
+}
+
+function reasonText(v: View, e: Entry, r: ResultView): string {
   const runs = runsText(v, e, r);
   if (r.kind === 'failed') {
     const s = r.short;
     if (r.locked) return panelText('line.locked', { why: r.locked });
     if (s?.cap != null) return panelText('line.failed_storage', { resource: name(v, s.resource), cap: num(s.cap) });
-    if (s) return `failed: ${shortText(v, s, true)}`;
+    if (s) return shortText(v, s, true);
     // 468: the reason it failed with ("you have 2 pads, and this line needs 3").
-    if (r.why) return `failed: ${r.why.replace(/\.$/, '')}`;
-    return runs ? `failed: ${runs}` : panelText('line.failed');
+    if (r.why) return r.why.replace(/\.$/, '');
+    return runs ?? panelText('line.failed');
   }
   // 417: a `buy` that filled its resource partway ("bought 1 of 3, at cap"), or found it full.
   // 430: a partial that ran short says of what ("built 2 of 3, needed 30 Regolith, had 12").
   if (r.kind === 'partial') {
     const why = r.why ? `, ${r.why.replace(/\.$/, '')}` : '';
     const short = !r.short ? why : r.short.cap != null ? panelText('line.needs_storage', { resource: name(v, r.short.resource) }) : `, ${shortText(v, r.short, true)}`;
-    return `partial: ${runs ?? panelText('line.partial')}${r.at_cap ? panelText('line.at_cap') : short}`;
+    return `${runs ?? panelText('line.partial')}${r.at_cap ? panelText('line.at_cap') : short}`;
   }
   if (r.kind === 'success' && r.at_cap && !r.ran) return panelText('line.full', { so_far: r.so_far ? ` ${panelText('line.so_far')}` : '' });
   if (r.kind === 'skipped') {
-    if (runs) return `skipped: ${runs}${padsLine(e) ? panelText('line.no_pad') : ''}`;
-    if (r.short) return `skipped: ${shortText(v, r.short, true)}`;
-    if (r.outcome === 'skipped') return `skipped: ${skipReason(e)}`;
+    if (runs) return `${runs}${padsLine(e) ? panelText('line.no_pad') : ''}`;
+    if (r.short) return shortText(v, r.short, true);
+    if (r.outcome === 'skipped') return skipReason(e);
     // 395: a `load` held back, by the tab the engine names (442: `this` its own).
-    if (r.why) return `skipped: ${r.why}`;
+    if (r.why) return r.why;
     return panelText('line.skipped_no_pad');
   }
-  if (runs) return `success: ${runs}`;
-  if (r.outcome === 'skipped') return panelText('line.success_waiting', { why: skipReason(e) });
+  if (runs) return runs;
   if (r.outcome === 'done') {
     // 470: "funding stopped after the 2nd Picket, so this line sets nothing".
-    if (r.why) return `success: ${r.why}`;
+    if (r.why) return r.why;
     if ((e.op === 'build' || e.op === 'buy_land') && e.up_to != null) return panelText('line.already_at', { target: e.var ?? e.up_to });
     return panelText('line.nothing');
   }
   // 509: an `assign processors` line that moved some, with too few for all its numbers.
-  return r.why ? `success: ${r.why}` : 'success';
+  return r.why ?? '';
 }
 
 /** (468) What this pass did at line `j` of `p`, for every hover that says it, its full stop left
@@ -73,7 +78,7 @@ export function resultText(v: View, e: Entry, r: ResultView): string {
  * line's last check, or that it hasn't run yet. */
 export function passSentence(v: View, p: ProgramView, j: number): string {
   const r = p.results?.[j];
-  return r ? thisPass(r.kind, resultText(v, p.entries[j], r)) : passedText(p.entries[j], p.passed?.[j]);
+  return r ? thisPass(resultText(v, p.entries[j], r)) : passedText(p.entries[j], p.passed?.[j]);
 }
 
 /** The row's drag handle, tinted by `r` (none: its usual grey). */
@@ -86,7 +91,7 @@ export function Grip({ v, e, r }: { v: View; e: Entry; r: ResultView | null | un
     );
   }
   return (
-    <span class={`grip result-${r.kind}`} data-result={r.kind} {...tip(`${thisPass(r.kind, resultText(v, e, r))}.`)}>
+    <span class={`grip result-${r.kind}`} data-result={r.kind} {...tip(`${thisPass(resultText(v, e, r))}.`)}>
       ⠿
     </span>
   );

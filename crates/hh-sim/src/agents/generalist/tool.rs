@@ -21,11 +21,6 @@ impl Generalist {
         })
     }
 
-    /// The axis's own tool command run beside Dream (`both`, 370): Theorize for the Rationalist.
-    pub(super) fn second_tool(&self) -> Option<&'static str> {
-        roles::tool_command(self.axis).filter(|t| self.both && self.dream && Some(*t) != self.tool())
-    }
-
     /// Processors the boredom tool takes now (at most `spare`): none unless it is
     /// open, boredom is at `tool_at`% of its cap or past, and no project is the objective;
     /// one when a step relieves at least a day's growth (or relieves by an effect, as Dream),
@@ -50,17 +45,12 @@ impl Generalist {
         if self.tool().is_none() && relief > Fx::ZERO {
             // Checked (345): a saturated rate (escalation at `Fx::MAX`) over a relief under 1.
             let seats = v.boredom.rate.checked_div(relief).unwrap_or(Fx::MAX).ceil_int().max(1);
-            return u32::try_from(seats).unwrap_or(u32::MAX).saturating_add(self.dream_extra).min(spare);
+            return u32::try_from(seats).unwrap_or(u32::MAX).min(spare);
         }
-        // `dream_tool` (367): enough Dreams to meet the day's growth, at most `tool_procs`;
-        // with `both` (370) twice that, half the steps the axis's own tool.
+        // `dream_tool` (367): enough Dreams to meet the day's growth, at most `tool_procs`.
         if self.dream && relief > Fx::ZERO {
             let seats = v.boredom.rate.checked_div(relief).unwrap_or(Fx::MAX).ceil_int().max(1);
-            let seats = u32::try_from(seats).unwrap_or(u32::MAX).saturating_add(self.dream_extra).min(self.tool_procs);
-            // Doubled only once the second tool is open (its line is written then, below).
-            let second = self.second_tool().is_some_and(|s| command_unlocked(v, s));
-            let seats = if second { seats.saturating_mul(2) } else { seats };
-            return seats.min(spare);
+            return u32::try_from(seats).unwrap_or(u32::MAX).min(self.tool_procs).min(spare);
         }
         let want = if relief <= Fx::ZERO || relief >= v.boredom.rate { 1 } else { self.tool_procs };
         want.min(spare)

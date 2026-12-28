@@ -15,7 +15,7 @@ npm run dev                                  # builds the wasm, then serves http
 npm run game -- --port 5320 --strictPort     # conductor's Run game: the full wasm (~2 min); it and npm install skipped if unchanged (~1 s)
 npm run wasm                                 # only rebuild web/src/wasm/, the check build (~10 s after an engine edit, <1 s unchanged)
 npm run check                                # typecheck
-npm run build                                # wasm + typecheck + static site in web/dist/
+npm run build                                # wasm + typecheck + static site in web/dist/ (`npx vite build` rebuilds no wasm: an old engine)
 npm run preview                              # serve web/dist/
 npm run deploy                               # build and publish to GitHub Pages (below; ~2 min warm)
 ```

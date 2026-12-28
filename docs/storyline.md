@@ -1,6 +1,7 @@
 # Storyline
 
-The design doc's Storyline tab is the canonical story; this page copies the parts that bear on
+The design doc's Storyline tab is the canonical story (the doc's address, and the updates owed to it, are in the
+control folder's `design-doc-updates.md`, `C:\Code\helium-hustle-control\`: conductor's, to read, never to edit); this page copies the parts that bear on
 Acts 1 and 2. Acts 3-5 are in the design doc only. Anything marked placeholder is one. The
 acts' beats, quest by quest: [storyline-beats.md](storyline-beats.md).
 

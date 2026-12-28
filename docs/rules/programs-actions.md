@@ -1,8 +1,8 @@
 # Programs: actions
 
 Part of the `programs` module ([programs.md](programs.md): lines, processors, *Locked lines*,
-*Running*); split from it in 440. The variables' four actions:
-[programs-variables.md](programs-variables.md#actions).
+*Running*); split from it in 440. What a variable is:
+[programs-variables.md](programs-variables.md).
 
 ## Actions
 
@@ -35,3 +35,17 @@ for the edit (458: [programs-blocks.md](programs-blocks.md), *Until done*). A re
 unless its count (446: a variable's value then) is now at or under them: the pointer moves on. Repeat records,
 today's outcomes and this pass's results move with their lines (a line edited into another
 has none). A body line carries `"depth": N` (left out at 0).
+
+## The variables' actions
+
+| Action | Refused when |
+|---|---|
+| `add_variable {program, name, value, life}` | a name that isn't allowed ([programs-variables.md](programs-variables.md), *Names*), is declared already or is a list's in some tab; an id its type can't hold; no such tab; a full program. It writes a `var` line in that tab, after its last one, or as its first line. |
+| `set_variable {name, value}` | no program declares it; a value of another type than its own, or an id its type can't hold. It rewrites the `var` line that gives it, and its current value takes the new start value at once. |
+| `set_variable_type {name, kind}` | no program declares it; another line of any of these programs names it; no name of that type seen yet. The line and the current value take the type's default: 0, or its first name. |
+| `set_variable_life {name, life}` | no program declares it. Lines may use it, and its current value stays. |
+| `remove_variable {name}` | no program declares it; another line of any of these programs uses it (named, with its program). It removes the `var` line, and the value unless another program declares the name. |
+
+The line rewritten may be in a tab, which then has unsaved edits as after any edit, or in a saved program no
+tab holds, which changes in the Library at once. The fixed program challenge counts any of the five after the run's first day as a program
+edit ([achievements.md](achievements.md)).

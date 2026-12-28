@@ -155,7 +155,7 @@ export function entryStatus(v: View, s: Store, program: number, j: number): Line
   const result = p.results?.[j] ?? null;
   // 468: the reason the line's result keeps; none once a later day of the redraw went better,
   // or after a reload.
-  const failed = result?.kind === 'failed' ? resultText(v, e, result) : 'failed';
+  const failed = result?.kind === 'failed' ? `failed: ${resultText(v, e, result).reason}` : 'failed';
   const note = dot === 'failed' ? failed : outcome === 'skipped' ? `skipped: ${skipReason(e)}` : null;
   // 438: an `else if` not checked (a branch above ran, or the chain wasn't reached) is free,
   // as an `else` is; checked, on the last day or (468) this pass, it shows as an `if` does.

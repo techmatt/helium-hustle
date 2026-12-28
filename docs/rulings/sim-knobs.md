@@ -22,7 +22,6 @@ its other half to the generalist's `KNOBS` list: a new knob gets its line in one
 - `no_peek` (394, off): a speed knob that changes play. Its views play no day on a copy (`Rules::agent_view_no_peek`): the resources' rates and Earth Tech's are the last played day's, a day behind and blind to the look's own actions.
 - `acts`: accepted and ignored (the live autoplayer's spec appends `acts=9`; the generalist plays every act alike).
 - `bar`: a building it never buys (content's Nth, 1-based): a measuring switch for an A/B read (277), not strategy.
-- `lean`, `lean_n` (385, off): a specialist leaning on content's Nth building (1-based) owns up to `lean_n` (8) of it ahead of the bit of everything, the table's counts and cheap research (not under a project), past the table's skip; its research, once buyable, is the focus research (after a quest building's), and each Earth Tech "Pick one" takes the part opening it.
 
 **Tiers** (433; `agents::CASUAL_KNOBS`, `MEDIUM_KNOBS`, `SIMPLE_KNOBS`: what a tier does not know to do)
 
@@ -54,13 +53,11 @@ its other half to the generalist's `KNOBS` list: a new knob gets its line in one
 - `pg_run` (332; 0 since 484): up to this many Proving Grounds in every Act 2 run. Off, one is built only when the quest asks; more than that needs `by_return=0`, which buys their Charter.
 - `shipper` (335, on): in Act 2 the export line (a pad, then its good's maker) right after the bottleneck's maker, and pad fuel bought whenever a pad holds cargo.
 - `energy_hold` (335, on): in Act 2, while the target costs more energy than is on hand, the lines that eat energy pause.
-- `proj_payback` (358, off): in Act 2, under a project, still buys buildings paying back within this many days.
 
 **Projects, ranks and the table**
 
 - `table_hold` (354, 369; on in every tier): the special-case table's project (Blueprint Archive, AEGIS) leaves the target building's credits and the next research's science like any project; `table_hold=0`: it takes them all.
 - `fund_share`: the share of processors Fund takes under a rank.
-- `rank_force` (385, off): its axis's rank-5 project is funded beside the objective once open (Act 2, no table project), whatever its payback; it opens only on a run playing for rank 5 (`act2_rank=5`); `rank_force=-1` never funds it so (piled-up credits still pay it as one of the timeline's own projects, 484).
 - `rank_procs` (378): the processors a rank objective buys whatever they cost; past them, only within `patience`.
 - `act2_rank` (326; by axis since 519: Nationalist 0, Humanist 3, Rationalist 5; casual and the simple player 0): the rank an Act 2 run plays for on its axis while the quest asks nothing it can work on.
 - `introspect_share` (326): Introspect's share of the main program's steps (0: the table's `Introspect` row decides).
@@ -81,9 +78,7 @@ its other half to the generalist's `KNOBS` list: a new knob gets its line in one
 - `tool_procs`: the most processors the tool command takes.
 - `dream_tool` (366; on for the Humanist, 367, and the Rationalist, 498): Dream is the tool for any axis, on enough seats to meet the day's growth, and a buyable Meditation Garden replaces the Dome.
 - `dream_any` (370, on): Dream as another axis's tool while it pays; off, a Nationalist or Rationalist without `dream_tool` never Dreams.
-- `dream_extra` (370, off): Dream seats past those meeting the day's growth, so boredom falls.
 - `boredom_value` (378, 300): the boredom price (the run's credits a day over the day's boredom) in percent, wherever a point is priced (Dream as another axis's tool, the credit command, a Dome's cut, a Garden).
 - `dream_procs` (378, 8): in Act 2, with the boredom tool running, processors up to this many whatever they cost, so the tool's seats come on top of main's and Fund's; 0 off.
-- `both` (370, off): with `dream_tool`, the tool program also runs the axis's own tool (Theorize) beside Dream.
 - `theorems` (366; on since 367): with `by_return=0`, the Abstract Theorems' tiers are Act 2's first focus research once the table's rows are bought.
 - `theorem_max` (378): the dearest tier, in science, `theorems` makes the focus (its price now: Class A and S only with discounts, 462, 497; 515: no rank cuts it).

@@ -6,7 +6,7 @@
 // (closing, Esc, a nav tile, another program's tab, the page closing), so a half-typed
 // line never runs. (391) Paused, it applies itself once typing stops (`AUTO_APPLY_MS`; the
 // button reads "Applied"); running, also on any game-speed change the player makes (a speed
-// button or key,pause or resume; `onPlayerSpeed`), never on a program's `set speed`. (524) The
+// button or key, pause or resume; `onPlayerSpeed`), never on a program's `set speed`. (524) The
 // draft's own `var` lines count as it is read, and it is read again when the variables change.
 // (387) The text is drawn in colors by kind: a colored copy under the clear text area.
 // (461) At the end of a line the copy also shows the engine's completion of the word being typed
@@ -17,18 +17,20 @@
 
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { engine, type Entry, type ParsedText, type ProgramView, type View } from '../engine';
+import { engine } from '../engine';
 import { slotLetter } from '../format';
-import { act, breakLine, gameEpoch, held as clockHeld, keepBreakNotice, onPlayerSpeed, parseProgramText, programComplete, setNotice, store, type Store } from '../store';
-import { DOT_TITLE, GutterMark, entryStatus, flaggedStatus, freeTitle, newLineStatus, noteStatus, type LineStatus } from './Gutter';
+import { act, breakLine, gameEpoch, held as clockHeld, keepBreakNotice, onPlayerSpeed, programComplete, setNotice, store, type Store } from '../store';
+import { GutterMark } from './Gutter';
 import { InstructionPanel } from './Instructions';
-import { backspaceKey, blockHalfTyped, blockWord, enterKey, numberHalfTyped, indentText, insertedAt, insertLine, isVarLine, linesKey, linesPutIn, matchOrigins, MOST_PAIRS, movedLine, originsOf, withColons } from './programEdit';
+import { backspaceKey, enterKey, numberHalfTyped, indentText, insertLine, linesPutIn, movedLine } from './programEdit';
 import { ProgramTabs } from './ProgramTabs';
 import { commandHelp, tip } from './helpText';
 import { useTextHovers } from './textHovers';
 import { lineCommand, PanelLine } from './common';
 import { codeSpans } from './codeColors';
 import { isUndoKey } from './saveKey';
+import { applyDraft, autoApplyHold, type Base, colons, drafts, type Drop, edited, type Hold, lineless, opensBlock, type Parse, parse, type Placed, syncDraft, textOf, unsaved, varLines } from './textDraft';
+import { lineStatuses, lineWarning } from './textStatus';
 import { panelText } from '../panelText';
 
 /** Wait this long after the last keystroke before re-parsing. */
@@ -38,48 +40,6 @@ const PARSE_DEBOUNCE_MS = 80;
 const REPARSE_MS = 1000;
 /** (391) Paused, a draft applies itself this long after the last keystroke. */
 const AUTO_APPLY_MS = 300;
-
-/** Drafts a leave couldn't save (the engine or the clock refused: too many lines, the run
- * just ended), by program: the next open starts from it, so leaving never loses the text. Each
- * with its game (446: `gameEpoch`): a new career's programs never open on the old one's text. */
-const unsaved = new Map<number, { text: string; epoch: number }>();
-
-/** (399) The open Text draft, for the Library beside it (Library.tsx). The Library's Save
- * (new and a row's, 402: and Ctrl+S) save the lines on screen, so an edited draft is applied first (`flush`:
- * null, or why it would not apply); its Load overwrites the tab without a block (395), a
- * draft included, so the editor then shows the loaded lines (`follow`). */
-const drafts = new Map<number, { flush: () => string | null; follow: () => void; lines: () => number | null }>();
-
-/** Applies program `program`'s edited Text draft, if one is open: null when there is none
- * or it applied, else why not. */
-export function flushDraft(program: number): string | null {
-  return drafts.get(program)?.flush() ?? null;
-}
-
-/** (524) Applies every edited Text draft that is open, before the Variables panel edits the
- * programs' lines: null, or why one would not apply. */
-export function flushDrafts(): string | null {
-  for (const d of drafts.values()) {
-    const why = d.flush();
-    if (why !== null) return why;
-  }
-  return null;
-}
-
-/** After a Library Load into `program`: an open Text draft is dropped for the loaded lines. */
-export function followProgram(program: number): void {
-  unsaved.delete(program);
-  const open = drafts.get(program);
-  if (open) open.follow();
-  // No editor open (Blocks): a draft a failed leave kept is gone with it, and so is its flag.
-  else syncDraft(program, false);
-}
-
-/** The lines program `program`'s open Text draft would save, when it holds edits not
- * applied yet (a note alone saves none); null when it holds none. */
-export function draftLines(program: number): number | null {
-  return drafts.get(program)?.lines() ?? null;
-}
 
 
 /** The Programs view's Text mode on `program` (Programs.tsx); `bar` is drawn in its top bar
@@ -92,142 +52,12 @@ export function TextEditor({ s, program, setProgram, bar, panel }: { s: Store; p
   return <ProgramDraft key={p} s={s} program={p} setProgram={setProgram} bar={bar} panel={panel} />;
 }
 
-/** The program's text as the engine writes it. */
-function textOf(entries: Entry[]): string {
-  return engine.programText(entries);
-}
-
 /** (461) The caret of the focused text area when it stands at the end of a line with nothing
  * selected, else null. */
 function lineEnd(a: HTMLTextAreaElement): number | null {
   const at = a.selectionStart;
   const end = at === a.value.length || a.value[at] === '\n';
   return document.activeElement === a && at === a.selectionEnd && end ? at : null;
-}
-
-/** What the draft was last synced to: the program's lines (JSON) and their text. */
-interface Base {
-  entries: string;
-  text: string;
-}
-
-/** The engine's parse of one draft text (or why it can't be taken). */
-interface Parse {
-  text: string;
-  result: ParsedText | null;
-  error: string | null;
-}
-
-function parse(text: string, program: number): Parse {
-  try {
-    return { text, result: parseProgramText(text, program), error: null };
-  } catch (e) {
-    return { text, result: null, error: String(e) };
-  }
-}
-
-/** (524) The text's lines that bring variables: its `var` lines, and its `load`s of programs with their own. */
-function varLines(text: string): string[] {
-  const lines = text.split('\n').map((l) => l.trim());
-  return [...lines.filter(isVarLine), ...lines.filter((l) => /^load\s/i.test(l))];
-}
-
-/** (492) Whether Enter after `line` starts a block's body: it ends in the colon, or the engine reads
- * it, alone but for the draft's lines that bring variables (`vars`), as a line that opens one (an `else if` by its
- * condition). */
-function opensBlock(line: string, vars: string[], program: number): boolean {
-  const text = line.trim();
-  if (!blockWord(text)) return false;
-  if (/(^else|:)$/i.test(text)) return true;
-  const alone = [...vars, text.replace(/^else\s+(?=if\b)/i, '')];
-  const status = parse(alone.join('\n'), program).result?.lines[vars.length]?.status;
-  return status === 'ok' || status === 'amber';
-}
-
-/** (492) `text` with the colon of each of its lines `due` one that the engine reads as a block line. */
-function colons(text: string, program: number, due: (line: number) => boolean): string {
-  let read: ParsedText | null | undefined;
-  return withColons(text, (k) => {
-    if (!due(k)) return false;
-    read ??= parse(text, program).result;
-    return !!read && read.lines[k]?.status !== 'red';
-  });
-}
-
-/** Whether the draft holds work not in `base`: its text changed, and (once parsed) to
- * other lines. */
-function edited(draft: string, base: Base, parsed: Parse | null): boolean {
-  if (draft === base.text) return false;
-  if (parsed?.text === draft && parsed.result) {
-    return JSON.stringify(parsed.result.entries) !== base.entries;
-  }
-  return true;
-}
-
-/** (398) Tells the engine whether the tab has a Text draft not applied yet, only when that
- * changes (`set_program_draft`): while it does, a program's `load` into the tab is held back
- * as for unsaved edits (docs/rulings/programs-tabs.md). */
-function syncDraft(program: number, draft: boolean): void {
-  const p = store.view?.programs[program];
-  if (p && p.draft !== draft && !store.summary) act({ type: 'set_program_draft', program, draft });
-}
-
-/** (443) One time the text's last lines went: `at`, the engine's clear it made (its place in the
- * tab's list; null: none, or not applied yet), and `text`, what the text area held of the
- * program's lines before. */
-interface Drop {
-  at: number | null;
-  text: string;
-}
-
-/** (443) The text holds no program line. */
-function lineless(text: string): boolean {
-  return text.trim() === '';
-}
-
-/** (458) The draft the instruction panel made by putting one line into the unedited program, and
- * the text line it put in: of two equal lines, the new one is known. */
-interface Placed {
-  text: string;
-  line: number;
-}
-
-/** Why the paused auto-apply (391) leaves an edited draft for Apply. */
-type Hold =
-  /** Typed while the game ran: only typing starts the timer. */
-  | 'running'
-  /** (458) A block line half typed over: the program would lose its place in it. */
-  | 'block'
-  /** (461) The number the caret is still at, until the caret leaves it. */
-  | 'number';
-
-/** What holds the parsed draft `r` back while paused, null when it applies.
- * `typingNumber`: the caret stands at a number half typed. */
-function autoApplyHold(r: ParsedText | null, base: Base, typingNumber: () => boolean): Hold | null {
-  if (r && blockHalfTyped(JSON.parse(base.entries) as Entry[], r.entries)) return 'block';
-  return typingNumber() ? 'number' : null;
-}
-
-/** Sends the draft's lines as the program, unless they are its lines already. The pointer
- * stays on its instruction (`edit_program`, 140): the lines kept are matched by their
- * instruction, counts aside. Returns the program's lines after, or the error. */
-function applyDraft(program: number, text: string, placed: Placed | null): { entries: Entry[] } | { error: string } {
-  const r = parse(text, program);
-  if (!r.result) return { error: r.error ?? panelText('editor.unreadable') };
-  const now = store.view.programs[program]?.entries ?? [];
-  const entries = r.result.entries;
-  if (JSON.stringify(entries) !== JSON.stringify(now)) {
-    const row = placed?.text === text ? (r.result.lines[placed.line]?.entry ?? null) : null;
-    const from = row === null ? matchOrigins(now, entries) : originsOf(now, insertedAt(now, entries, row)).from;
-    const sent =
-      entries.length === 0
-        ? act({ type: 'set_program', program, entries })
-        : act({ type: 'edit_program', program, entries, from });
-    if (!sent) {
-      return { error: store.summary ? panelText('editor.run_ended') : (store.notice ?? panelText('editor.not_applied')) };
-    }
-  }
-  return { entries: store.view.programs[program]?.entries ?? [] };
 }
 
 function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; program: number; setProgram: (i: number) => void; bar: ComponentChildren; panel?: ComponentChildren }) {
@@ -329,17 +159,17 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
   // 381: only a real change resyncs: an Apply leaves the entries as the base already holds
   // them, and the player's own text (`ELSE`, a spacing) stays until the view reopens.
   // 493: also once the parse finds the draft no edit (a blank line typed just before the change).
-  const changed = edited(draft, base, parsed);
+  const dirty = edited(draft, base, parsed);
   useEffect(() => {
     if (currentJson === base.entries) return;
-    if (changed) return;
+    if (dirty) return;
     const text = textOf(p.entries);
     setBase({ entries: currentJson, text });
     if (text === draft) return;
     // 524: a line put in or taken out above the caret (the Variables panel's) moves its line too.
     setCursor(movedLine(draft.split('\n'), text.split('\n'), cursor));
     rewrite(text);
-  }, [currentJson, changed]);
+  }, [currentJson, dirty]);
 
   // Leaving saves: closing the view (Esc, a nav tile), another program's tab, or the
   // page closing.
@@ -568,7 +398,7 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
     return () => document.removeEventListener('keydown', onKey);
   }, []);
 
-  // 399: the Library's hooks (`drafts`, above).
+  // 399: the Library's hooks (`drafts`, textDraft.ts).
   useEffect(() => {
     drafts.set(program, {
       // Read during the Library's render: a parse of its own, the editor's left as it is.
@@ -593,7 +423,6 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
         setApplyError(null);
         syncDraft(program, false);
       },
-
     });
     return () => {
       drafts.delete(program);
@@ -740,7 +569,6 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
   };
   useLayoutEffect(sync);
 
-  const dirty = changed;
   const textLines = draft.split('\n');
   const result = parsed?.result ?? null;
   const hovers = useTextHovers({ s, colors, draft, result: parsed?.text === draft ? result : null, program });
@@ -1008,85 +836,4 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
       </div>
     </div>
   );
-}
-
-/** Each text line's status: red and amber from the parse; an ok line takes the outcome of
- * the program line it matches (the draft's lines may differ from the program's). */
-function lineStatuses(v: View, s: Store, program: number, p: ProgramView, r: ParsedText, count: number): (LineStatus | null)[] {
-  const map = matchLines(r.entries, p.entries);
-  const out: (LineStatus | null)[] = [];
-  for (let k = 0; k < count; k++) {
-    const l = r.lines[k];
-    if (!l || l.status === 'blank') {
-      out.push(null);
-      continue;
-    }
-    // An `else`, `continue`, `break` or `breakpoint` line never runs: free, like a note.
-    const free = l.status === 'ok' && l.entry !== null ? freeTitle(r.entries[l.entry]) : null;
-    if (l.status === 'note' || free !== null) {
-      out.push(noteStatus(free ?? DOT_TITLE.note));
-      continue;
-    }
-    if (l.status === 'red' || l.status === 'amber') {
-      // An empty reason counts as none.
-      out.push(flaggedStatus(l.status, l.reason || null));
-      continue;
-    }
-    // The program line it is (the Blocks mode's status for it), or a new line not run yet.
-    const j = l.entry === null ? null : map[l.entry];
-    out.push(j === null || j === undefined ? newLineStatus() : entryStatus(v, s, program, j));
-  }
-  return out;
-}
-
-/** (466) Text line `k`'s warning, but on a locked line, whose note says that. */
-function lineWarning(r: ParsedText | null, k: number): string | null {
-  const l = r?.lines[k];
-  return l?.status === 'ok' ? l.warning : null;
-}
-
-/** For each draft entry, the program line it is (null: new or changed), blank lines aside (492):
- * by index when the lists are equal, else those the same at the start and the end, and a longest
- * common subsequence over the JSON of the ones between. */
-function matchLines(draft: Entry[], prog: Entry[]): (number | null)[] {
-  if (linesKey(draft) === linesKey(prog)) return draft.map((_, i) => i);
-  const [x, y] = [draft, prog].map((es) => es.map((e) => linesKey([e])));
-  const least = Math.min(x.length, y.length);
-  let start = 0;
-  while (start < least && x[start] === y[start]) start++;
-  let end = 0;
-  while (end < least - start && x[x.length - 1 - end] === y[y.length - 1 - end]) end++;
-  const middle = commonRun(x.slice(start, x.length - end), y.slice(start, y.length - end));
-  return x.map((_, i) => {
-    if (i < start) return i;
-    if (i >= x.length - end) return i - x.length + y.length;
-    const j = middle[i - start];
-    return j === null ? null : j + start;
-  });
-}
-
-/** Per string of `a`, its place in `b` along a longest common subsequence (none if too long to find). */
-function commonRun(a: string[], b: string[]): (number | null)[] {
-  const n = a.length;
-  const m = b.length;
-  if (n * m > MOST_PAIRS) return a.map(() => null);
-  // len[i][j]: the LCS of a[i..] and b[j..].
-  const len = Array.from({ length: n + 1 }, () => new Uint32Array(m + 1));
-  for (let i = n - 1; i >= 0; i--) {
-    for (let j = m - 1; j >= 0; j--) {
-      len[i][j] = a[i] === b[j] ? len[i + 1][j + 1] + 1 : Math.max(len[i + 1][j], len[i][j + 1]);
-    }
-  }
-  const out: (number | null)[] = new Array(n).fill(null);
-  let i = 0;
-  let j = 0;
-  while (i < n && j < m) {
-    if (a[i] === b[j]) {
-      out[i] = j;
-      i++;
-      j++;
-    } else if (len[i + 1][j] >= len[i][j + 1]) i++;
-    else j++;
-  }
-  return out;
 }

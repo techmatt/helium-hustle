@@ -24,7 +24,8 @@ import { ProgramLines } from './ProgramLines';
 import { ProgramTabs } from './ProgramTabs';
 import { isUndoKey } from './saveKey';
 import type { Takeover } from './Takeover';
-import { followProgram, TextEditor } from './TextEditor';
+import { followProgram } from './textDraft';
+import { TextEditor } from './TextEditor';
 import { VariablesPanel } from './VariablesPanel';
 
 type ProgramsMode = 'text' | 'blocks';

@@ -43,7 +43,7 @@ About 2:30 (148 s in 383, a quiet box; each section prints its time): section 1 
 autopilot into Act 2), 3 and 6 ~19 s each, 10 ~10 s, the rest ~1-6 s each. Game time at the
 page's speeds is most of it: what is left to cut is in 383's write-up.
 `HH_ONLY=<n>[,<n>...]` runs only those sections (what a skipped one leaves behind is set up
-directly). **What each section checks is `scripts/e2e.mjs`'s header**; in short, run in the
+directly): a changed check's own section first. **What each section checks is `scripts/e2e.mjs`'s header**; in short, run in the
 order 1, 2, 3, 6 to 12, 5, 4. Quests are named by id in content's order, never by number.
 Act 1 is one run (288): where a section needs a new run from an Act 1 scenario, `endRun()`
 completes the main quest by cheat through the Telescope, whose completion retires the run

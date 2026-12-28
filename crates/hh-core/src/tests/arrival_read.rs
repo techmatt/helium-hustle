@@ -4,7 +4,7 @@
 //! over it. `HH_ARRIVAL_READ=1 cargo test -p hh-core --release arrival_read -- --ignored --nocapture`
 //! (`SEEDS=1,2`, `SIZES=10,40`, `TYPES=start|all|noheal`).
 
-use super::{revealed, rules};
+use super::{later, revealed, rules};
 use crate::action::{Action, Cheat};
 use crate::modules::{arrival, scouts, timeline};
 use crate::{Fx, GameState, Rules};
@@ -84,7 +84,8 @@ fn read() {
         .collect();
     for n in list("SIZES", "10,20,40,80,120,160") {
         for &seed in &seeds {
-            let mut g = revealed(&r, seed);
+            // Timeline 2: no fleet beats timeline 1's wave 1 (299).
+            let mut g = later(&r, seed);
             let t = g.saga.timeline.as_mut().unwrap();
             let mut stream = crate::rng::Stream::new(seed, crate::battle::fleet::WARSHIPS);
             for _ in 0..n {

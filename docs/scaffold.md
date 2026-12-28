@@ -48,10 +48,8 @@ One tick is one day; a year is `modules.economy.params.days_per_year` days. Noth
   achievement row): but with a calendar only `min(G, A − 1 − t)` days
   pass (`career::gap_passes`, 521). Ideology scores decay through the days that pass
   (`career::gap`), and they are added to the timeline day (`timeline::on_retire`). So **the gap of Act 1's end is only a decay interval (no timeline
-  exists yet), and every later gap spends calendar time**. No boredom or run day passes in
-  it; Earth Tech's tracks gain those days of Earth's own research, split by the ticks and Focus
-  share held at the retirement (444), the Rationalist rank's part falling with its score (515), and
-  a rank-10 passive holding only on the days its faded score keeps the rank (521). Passive alone gives a
+  exists yet), and every later gap spends calendar time**. What runs in it:
+  [rules/career.md](rules/career.md), *The retirement gap*; Earth Tech's tracks gain its days. Passive alone gives a
   track `passive_per_day · days_per_year · Y` by the arrival, `Y` the timeline's years, of its
   `track_total`; each source added on day `d` (a project, an institute, a Knowledge Exchange) adds its
   amount × the days left after `d`, over the passive tracks (earth_tech.md). From the arrival `G = 0` and only a forced retirement

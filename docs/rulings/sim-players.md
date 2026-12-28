@@ -42,9 +42,7 @@ split from [sim.md](sim.md) (188). What each knob named here is (`table_hold`, `
   leaves; no least share of income since 519), every completion again; excess funding left on. *(default, 378)*
   Only a class whose credits still owed the timeline's earning pace can pay by the arrival
   (`ship_reach`). *(default, 326)* Once the career has felled the mothership and until it
-  holds Full Roster, a class within a third (`roster_band`) of the best not yet built this timeline comes first; in Act 2 the Telescope's rebuild
-  takes a ship's place while its worth (its Alert's Earth warships plus its extra science, as
-  credits) a credit is at least the best class's (off by default since 366).
+  holds Full Roster, a class within a third (`roster_band`) of the best not yet built this timeline comes first.
   **Special cases** for this game are allowed, kept in one short, readable table
   (*default, 221:* Rust, `agents/generalist/cases.rs`). The no-content-names rule binds the
   expert only.

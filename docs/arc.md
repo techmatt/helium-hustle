@@ -70,10 +70,9 @@ Placeholder choices (049), all for Matt to keep or replace:
   your own launches: it raises a good's demand level and leaves its speculators. ATLAS (Act 2):
   appeasement, an Insight price per action;
   neutralizing him is Act 3+.
-- **Retirement.** None in Act 1 but its end's. A gap of `career.gap_days`, simulated day by
-  day, the same in every act and unseen at Act 1's end (no calendar yet): ideology scores
-  decay by a half-life (`ideology.half_life_days`, longer with 2.b) far shorter than the gap, so a run starts with a small share of the last
-  one's scores; ATLAS's cycle runs on. Retirement
+- **Retirement.** None in Act 1 but its end's. A gap of years
+  ([rules/career.md](rules/career.md), *The retirement gap*), far longer than the ideology scores' half-life, so a run
+  starts with a small share of the last one's scores. Retirement
   keeps loadouts, bests and firsts, achievements, quests, global projects, ideology and
   ATLAS; the markets and their speculators start fresh.
 - **Mapped onto what existed.** Self-Maintenance is a research category (Daydreaming, the

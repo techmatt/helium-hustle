@@ -33,7 +33,7 @@ timeline counts from day 0. `N` counts from the timeline's start (timeline 1's: 
 survives retirements and goes with a fall. Its line in the dropdown, "Shipments: N
 launches this timeline" with its factor, shows once the quest is done (×1 before a launch);
 the Industry track's passive has its line too ("Industry track, N nodes reached").
-**The shipyards** (250, `battle::fleet::yard_day`): each ship type takes its own
+**The shipyards** (250, `battle::fleet::Yard::day`): each ship type takes its own
 `warships.build_days` (255; `configs/battle.json`, placeholders, small ships about 2-3 years
 and big about 3-4) to build, drawing `cost / build_days` a day. The day's points join the bank of points no ship has drawn
 (`Swarm::points`); each ship under construction (`Swarm::building`), oldest keel first,

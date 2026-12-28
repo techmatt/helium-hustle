@@ -32,13 +32,12 @@ else a forced one, else a voluntary one a program's `retire` line asked for that
   and a forced retirement's unseen Running on Fumes ([boredom.md](boredom.md)), for the UI's
   run summary).
 
-**Retirement.** `retire_as` logs `retired`, `forced_retirement` or `act1_end`, records the run's summary,
-folds the run into the
-career (adds the run's stats and day count to the lifetime totals, raises each personal best
-it beats, counts a retirement, raises the run number), keeps the run's ideology scores in
-the career, sends its last credits to Earth's shipyards once the Ships group is open (526,
-[production.md](production.md)), runs the retirement gap (below), moves the calendar by the same gap once the
-swarm is discovered ([timeline.md](timeline.md)), then starts a new run. The run's day
+**Retirement.** `retire_as` (its steps in order, by function: [day.md](day.md), *A retirement, step by step*) sends
+the run's Earth Tech to Earth, logs `retired`, `forced_retirement` or `act1_end`, sends the run's last credits to
+Earth's shipyards once the Ships group is open (526, [production.md](production.md)), records the run's summary,
+folds the run into the career (adds its stats and day count to the lifetime totals, raises each personal best
+it beats, counts a retirement, raises the run number), keeps its ideology scores in the career, runs the
+retirement gap (below), then starts a new run. The run's day
 count at retirement is its length (a forced retirement counts the tick it happened on).
 
 **Act 1's end.** At step 16, if Act 1 held at the tick's start and no longer does (the
@@ -58,17 +57,24 @@ timeline exists when this retirement runs, so its gap moves no calendar
 (`timeline::on_retire` returns without one); step 17 then starts timeline 1 at `act2_year`
 and moves it a day, so the new run's day 0 reads 2120, day 1 ([timeline.md](timeline.md)).
 
-**The retirement gap** (draft). Between runs `gap_days` days pass, less a year
-(`days_per_year`) for each of the Cortex's `retirement_years_cut` (`career::gap_len`, at
-least 0; [cortex.md](cortex.md), *Effects*), then × `gap_days_mult` rounded down (Earth
-Tech's Fringe R5, 271; achievement row 2), cut short at the arrival's eve (`career::gap_passes`, 521), simulated one by one, in which only the slow systems run: each carried ideology score is multiplied by
-`0.5^(1 / (half_life_days × ideology_half_life_mult))` each day ([ideology.md](ideology.md):
-what is left is `0.5^(days passed / half-life)` of each score, more once Act 2 side quest 2.b Friends
-Everywhere lengthens the half-life), and ATLAS's cycle runs on by the days the calendar moves, his effects falling as on a played
-day and each action he announces there an empty one (no land owned: [atlas.md](atlas.md)). The career counts the gap's days. It is
-the one gap of every act: unseen at Act 1's end (no calendar yet), and from Act 2 on the same days
-move the calendar (a retirement costs eight years, Matt, 358; one less with Serenity's talent). From the swarm's arrival (232, [arrival.md](arrival.md)) the gap is 0 days: a forced
-retirement brings the AI back online at once, nothing decays and the calendar holds.
+**The retirement gap** (draft). Between runs `gap_days` days pass (eight years, Matt, 358), less a year
+(`days_per_year`) for each of the Cortex's `retirement_years_cut` (`career::gap_len`, at least 0;
+[cortex.md](cortex.md), *Effects*), then × `gap_days_mult` rounded down (Earth Tech's Fringe R5, 271, counted
+when the retirement's own send reaches it; achievement row 2), cut short at the arrival's eve
+(`career::gap_passes`, 521), so the swarm still comes on its date, the next day. No boredom or run day passes in
+it; only the slow systems run, a day at a time:
+
+- each carried ideology score fades ([ideology.md](ideology.md), *Carried scores and the gap*), and what a rank
+  gives in the gap (the Rationalist's research, a rank-10 passive) holds only while the faded rank does (521);
+- Earth's own research grows the tracks, Focus as the run left it ([earth_tech.md](earth_tech.md), *What carries*);
+- the swarm's scouts and Earth's warships have their days ([scouts.md](scouts.md));
+- ATLAS's cycle runs on, his effects falling as on a played day and each action he announces there an empty one
+  (no land owned: [atlas.md](atlas.md)).
+
+The career counts the gap's days. It is the one gap of every act: at Act 1's end, with no calendar yet, it is
+unseen and only the scores fade; from Act 2 on the same days move the calendar. From the swarm's arrival (232,
+[arrival.md](arrival.md)) the gap is 0 days: a forced retirement brings the AI back online at once, nothing decays
+and the calendar holds.
 
 **Goals at a retirement** (521; `career::last_goals`). A retirement the player asks for between
 days first checks the quests, side quests and achievements once more, as a day's end does, so a

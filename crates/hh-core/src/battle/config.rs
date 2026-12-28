@@ -289,7 +289,7 @@ pub struct BattleConfig {
 pub struct Warships {
     pub combat_strength: Fx,
     /// Calendar days each ship type takes to build (255: one per type, small ships quicker
-    /// than big; every type keyed; `fleet::yard_day`). Placeholders.
+    /// than big; every type keyed; `fleet::Yard::day`). Placeholders.
     pub build_days: BTreeMap<String, u32>,
     /// The types open from the start.
     pub start: Vec<String>,

@@ -167,9 +167,9 @@ pub fn boredom_effect(r: &Rules, g: &GameState, c: &Command) -> Fx {
 
 /// The flat boredom one execution adds: the content's, unless a completed
 /// project's boredom modifiers replace it, from day 0 of every run (Burnout
-/// starts only the daily growth), × the command's own `boredom` factor in content (373, 398)
-/// and the career's boredom resistance (371); the Rationalist tool's relief (negative: Theorize) is
-/// × `theorize_relief_mult`, the same at every rank (522).
+/// starts only the daily growth), × the command's own `boredom` factor in content (373, 398;
+/// Theorize's relief has one, 522: the same at every rank) and, when it adds boredom, the career's
+/// boredom resistance (371).
 pub fn flat_boredom(r: &Rules, g: &GameState, c: &Command) -> Fx {
     let mut b = c.boredom;
     for reward in crate::modules::projects::live_rewards(g) {
@@ -179,16 +179,18 @@ pub fn flat_boredom(r: &Rules, g: &GameState, c: &Command) -> Fx {
             }
         }
     }
-    if b > Fx::ZERO {
-        if let Some(f) = c.factors.iter().find(|f| f.on == FactorOn::Boredom) {
-            b = b * modifier(r, g, &f.key);
-        }
-        return b * crate::modules::career::boredom_resistance(r, g);
+    if let Some(key) = boredom_key(c) {
+        b = b * modifier(r, g, key);
     }
-    if b < Fx::ZERO && c.ideology.as_deref() == Some(crate::content::RATIONALIST) {
-        return b * modifier(r, g, "theorize_relief_mult");
+    if b > Fx::ZERO {
+        b = b * crate::modules::career::boredom_resistance(r, g);
     }
     b
+}
+
+/// The modifier that scales the command's own flat boredom, up or down (its `boredom` factor row).
+pub fn boredom_key(c: &Command) -> Option<&str> {
+    c.factors.iter().find(|f| f.on == FactorOn::Boredom).map(|f| f.key.as_str())
 }
 
 /// (417) Whether `c`'s group counts a run at its output's cap as done (`buy`): its row's

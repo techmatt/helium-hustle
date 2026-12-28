@@ -157,7 +157,7 @@ what each is for and the tests and e2e sections that assert on them,
   program line that doesn't read is kept as text ([rules/programs-text.md](rules/programs-text.md),
   *Saved lines*). Nearly every state struct (`GameState`, `Run`, `Career`, `Saga`) refuses unknown
   fields (`deny_unknown_fields`), so removing a state field breaks every save that holds it
-  unless its key is read and dropped, as `run.last_order` is (saves up to revision 219).
+  unless its key is read and dropped, as `career.variables` is (saves up to revision 222).
 
 ## The view
 

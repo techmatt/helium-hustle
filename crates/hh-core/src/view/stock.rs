@@ -208,13 +208,10 @@ fn lines(r: &Rules, g: &GameState, b: &'static Building) -> Vec<EffectLine> {
             // The Dome's boredom cap scales with its axis's rank; every other cap but energy's
             // with `storage_cap_mult` (applied to the whole cap, so to each share).
             let (factors, m) = match resource.as_str() {
-                economy::BOREDOM => match b.ideology.as_deref().and_then(|a| tool_factor(r, g, a)) {
-                    Some(f) => {
-                        let m = f.value;
-                        (vec![f], m)
-                    }
-                    None => (vec![], Fx::ONE),
-                },
+                economy::BOREDOM => {
+                    let factor = b.ideology.as_deref().and_then(|a| tool_factor(r, g, a));
+                    (factor.into_iter().collect(), boredom::tool_factor(r, g, b))
+                }
                 res if !economy::cap_scales(res) => (vec![], Fx::ONE),
                 _ => (key_factors(r, g, &[economy::STORAGE_CAP_MULT]), modifier(r, g, economy::STORAGE_CAP_MULT)),
             };
@@ -353,10 +350,8 @@ pub(super) fn buildings(r: &Rules, g: &GameState, skip: bool) -> Vec<BuildingVie
                     .filter_map(|e| match e {
                         BuildingEffect::Store { resource, amount } if !grant => {
                             // The Dome's boredom cap scales with its axis's rank.
-                            let m = match (&b.ideology, resource.as_str()) {
-                                (Some(a), economy::BOREDOM) => ideology::tool_factor(r, g, a),
-                                _ => Fx::ONE,
-                            };
+                            let scales = resource == economy::BOREDOM;
+                            let m = if scales { boredom::tool_factor(r, g, b) } else { Fx::ONE };
                             Some((resource.as_str(), *amount * m))
                         }
                         BuildingEffect::Grant { resource, amount } if grant => Some((resource.as_str(), *amount)),

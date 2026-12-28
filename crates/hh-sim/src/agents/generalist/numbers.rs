@@ -1,9 +1,6 @@
 //! The generalist's shared numbers: program slots, prices, bars and days (strategy, not rules:
 //! docs/rulings/sim.md). One a single file uses is in that file.
 
-/// The tracks a ship-focused timeline ticks (`ships`, 278): shipyard output's and ship tech's.
-pub(super) const SHIP_TRACKS: [&str; 2] = ["industry", "space"];
-
 /// The main program's slot, the Fund program's and the boredom tool's.
 pub(super) const MAIN: u32 = 0;
 pub(super) const FUND: u32 = 1;

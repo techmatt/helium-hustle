@@ -431,14 +431,6 @@ impl Generalist {
         if let Aim::Build(id) = &self.aim {
             return building_research(v, id);
         }
-        // `lean` (385): the lean building's research, once it can be bought.
-        if let Some(r) = self
-            .lean
-            .and_then(|b| building_research(v, b))
-            .filter(|id| v.research.iter().any(|r| r.id == *id && researchable(r)))
-        {
-            return Some(r);
-        }
         // `by_return` (498): what returns most for its price.
         if self.by_return(v) {
             return self.choices.first().map(|c| c.id);
@@ -488,7 +480,7 @@ impl Generalist {
         let pick = if cheapest.cost <= Fx::from_int(self.cheap) {
             Some(cheapest)
         } else if self.by_return(v) {
-            // (Before the first launch nothing is priced: only what the quest or `lean` asks for.)
+            // (Before the first launch nothing is priced: only what the quest asks for.)
             asked
         } else {
             asked.or_else(|| open().find(|r| cases::research().any(|x| x == r.id))).or(Some(cheapest))

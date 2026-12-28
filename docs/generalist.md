@@ -31,7 +31,8 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
   the export line (Act 1: not under a rank or a project aim; Act 2: under every aim, as
   launches are the main income; with `shipper`, in Act 2 right after the
   bottleneck's maker, once the pad's materials are made); in Act 2 the table's `Build` counts
-  up to `pg_run` Proving Grounds every run, a project too (0 by default since 484: at 2 Earth Tech
+  up to `pg_run` Proving Grounds in a run that has their Charter (with `by_return`, only once the quest
+  asks for one), a project too (0 by default since 484: at 2 Earth Tech
   a day each they cost the fleet more than they gave it); pads and makers that keep goods
   moving (another pad for a good at its cap with no pad loading it, not while a full pad on
   it waits on a launch's energy or fuel, 406); the table's `Build` counts (none under a project); then *a bit of everything* (a
@@ -59,15 +60,14 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
   so no Fuel Cells; the Meditation Garden at its row), at the look it waits; from timeline 2
   only Society is ticked until it opens Carrier-class (skilled alone:
   [generalist-growth.md](generalist-growth.md)); then the tracks ticked are the first of the table's rows not yet reached (else the open passive track whose
-  next row is nearest): Aerospace up to the Mass Driver, then Industry (519; from timeline 2 Industry alone before),
-  or from timeline `ships` on Industry and Aerospace; plus Fringe until its first row, Fringe Dividends (it
+  next row is nearest): Aerospace up to the Mass Driver, then Industry (519; from timeline 2 Industry alone before);
+  plus Fringe until its first row, Fringe Dividends (it
   grows only while ticked), while half of what is directed a day would bring it within
   `fringe_years` calendar years (never, at 444's numbers).
   The funnel sends all science income to Earth while no research waits (the labs reach it in `RESEARCH_REACH_DAYS`, the program would buy its science, or it
   is the objective's; and it fits the science cap; from timeline 2 only the research
   worth buying counts past run day `funnel_day`) and no project objective owes science; then credits past twice the
-  target's and a reserve buy science, which goes to Earth too. (`telescope=1`, off: the
-  Telescope's rebuild weighed as a ship.)
+  target's and a reserve buy science, which goes to Earth too.
 - **Plays the speculators' counters** (Act 2, Promote lines in Act 1 too once Trade
   Promotion is had; `engines`, `promote`; not casual): once a wave has landed this run and a good ships,
   their research (Market Awareness, Trade Promotion, Speculator Analysis, bought again each run)
@@ -93,7 +93,7 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
   Rationalist (Earth's research, and its project: about +120, SE 11); the Nationalist plays for none (3 read 140 less, SE 12). A Nationalist rank adds to the alert level a day
   ([rules/scouts.md](rules/scouts.md)); any axis's rank adds Earth Tech control. Its
   axis's rank-5 project never opens under rank 5; with `act2_rank=5` its payback rule
-  funds it every timeline (385); `rank_force=1` (whatever the payback) needs `act2_rank=5` too.
+  funds it every timeline (385).
 - **Projects:** the table's project while open (Fund waits) takes the excess, its credits
   ahead of every building's (past the target's price, as any project, with `table_hold`;
   with `table_hold=0` Act 2's first run, one processor, builds next to nothing while it

@@ -5,7 +5,7 @@ use super::support::{lines, own, put_ok, red, reds, write, Rand};
 use super::{all_lines_open, f, outcomes, rules, set};
 use crate::modules::career::new_run;
 use crate::modules::programs::variables::{self, value};
-use crate::program_text::{complete, drafted, instructions, parse, parse_draft, to_text};
+use crate::program_text::{complete, drafted, instructions, parse, parse_draft, to_text, var_text};
 use crate::rules::Rules;
 use crate::state::{Entry, GameState, Loadout, Op, ProgramAt, VarLife, VarType, VarValue};
 use crate::Action;
@@ -511,6 +511,17 @@ fn the_list_always_matches_the_programs() {
         }
         let back: GameState = serde_json::from_str(&serde_json::to_string(&g).unwrap()).unwrap();
         assert_eq!(back, g);
+    }
+}
+
+/// (524) Which lines are `var` lines: `var_line_words.json`, which `web/scripts/unit/programEdits.mjs`
+/// holds the page's own copy of the rule (`programEdit.ts` `isVarLine`) to as well.
+#[test]
+fn the_var_lines_are_the_ones_the_page_takes() {
+    let rows: serde_json::Value = serde_json::from_str(include_str!("var_line_words.json")).unwrap();
+    for row in rows.as_array().unwrap() {
+        let line = row["line"].as_str().unwrap();
+        assert_eq!(var_text(line).is_some(), row["var"].as_bool().unwrap(), "{line:?}");
     }
 }
 

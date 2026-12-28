@@ -209,9 +209,6 @@ pub struct Swarm {
     pub scouts: Vec<Scout>,
     /// Scouts gone, in the order they went.
     pub gone: Vec<ScoutGone>,
-    /// (521) A key saves held up to rules revision 219, so those still load: read and dropped.
-    #[serde(default, skip_serializing, deserialize_with = "dropped")]
-    pub concern_since: (),
     /// Earth concern (226): rises each day from the timeline's first, up to `concern_max`, never
     /// falls; its fill scales Earth's warship output.
     pub concern: Fx,

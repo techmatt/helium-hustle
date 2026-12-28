@@ -16,10 +16,7 @@ impl Generalist {
             .filter(|t| hh_core::modules::earth_tech::waiting(&p.session().state, t))
             .filter_map(|t| {
                 let parts: Vec<&str> = t.parts.iter().flatten().map(|x| x.id.as_str()).collect();
-                let part = lean_part(self.lean, t)
-                    .or(cases::cells_pick(&t.id).filter(|x| self.cells && parts.contains(x)))
-                    .or(cases::pick(&t.id).filter(|x| parts.contains(x)))
-                    .or(parts.first().copied())?;
+                let part = cases::pick(&t.id).filter(|x| parts.contains(x)).or(parts.first().copied())?;
                 Some(Action::EarthTechPick { upgrade: t.id.clone(), part: part.to_string() })
             })
             .collect();
@@ -41,7 +38,6 @@ impl Generalist {
             let year = r.config.module("economy").map_or(365, |e| e.int("days_per_year")).max(1);
             directed_a_day(r, g).mul_int(self.fringe_years as i64 * year) / Fx::from_int(2)
         });
-        let ship_focus = self.ships > 0 && number >= self.ships;
         let v = p.view();
         let Some(et) = &v.earth_tech else { return };
         let open = |id: &str| et.tracks.iter().find(|t| t.id == id && t.locked.is_none());
@@ -52,10 +48,6 @@ impl Generalist {
         let firsts: Vec<&str> =
             cases::track_first().filter(|r| !reached(r)).filter_map(track_of).filter(|t| open(t).is_some()).collect();
         let mut want: Vec<&str> = Vec::new();
-        // A ship-focused timeline (`ships`, 278): the fleet's two tracks.
-        if ship_focus {
-            want.extend(SHIP_TRACKS.iter().copied().filter(|t| open(t).is_some()));
-        }
         // The first table row on a passive track, else the nearest next row's track.
         let passive = firsts.iter().copied().find(|t| open(t).is_some_and(|x| x.passive)).or_else(|| {
             et.tracks
@@ -68,9 +60,7 @@ impl Generalist {
                 .min_by_key(|(_, gap)| *gap)
                 .map(|(id, _)| id)
         });
-        if !ship_focus {
-            want.extend(passive);
-        }
+        want.extend(passive);
         // (484: the yards worth most for a ship's price come before the rest from timeline 2,
         // nothing else ticked meanwhile; a ship rule, so not with `simple_ships`.)
         if !self.simple_ships && number >= 2 {
@@ -188,18 +178,4 @@ impl Generalist {
             p.refresh();
         }
     }
-}
-
-/// The part of Earth Tech's "Pick one" `t` that opens building `lean` (`lean`, 385): one
-/// setting the career flag the building requires.
-pub(super) fn lean_part(lean: Option<&str>, t: &hh_core::content::EarthTech) -> Option<&'static str> {
-    let b = content().building(lean?)?;
-    let hh_core::content::Requirement::Flag { flag } = &b.requires else { return None };
-    let row = content().earth_tech.iter().find(|x| x.id == t.id)?;
-    row.parts.iter().flatten().find_map(|x| {
-        x.effects
-            .iter()
-            .any(|e| matches!(e, hh_core::content::TechEffect::Flag { flag: f } if f == flag))
-            .then_some(x.id.as_str())
-    })
 }

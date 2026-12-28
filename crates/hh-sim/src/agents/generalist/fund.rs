@@ -18,22 +18,16 @@ impl Generalist {
     /// Its axis's rank-5 project (291), when it pays: in Act 2, open and not done, the
     /// rest of its cost at buy prices ([`Self::worth`]'s way) over what its rewards are worth
     /// a day ([`reward_gain`]) within [`LASTING_PAYBACK`] `payback`s, the bit of everything's
-    /// bar for a building stretched to a timeline's life (with `rank_force`, whenever open).
+    /// bar for a building stretched to a timeline's life.
     /// With the days it would take, for the note.
     pub(super) fn rank_project(&self, v: &View) -> Option<(&'static str, i64)> {
         v.earth_tech.as_ref()?;
-        if self.rank_force < 0 {
-            return None;
-        }
         let p = content().project(roles::rank_project(self.axis)?)?;
         let x = v.projects.iter().find(|x| x.id == p.id && x.unlocked && !x.completed)?;
         let gain = p.rewards.iter().fold(Fx::ZERO, |a, r| a + reward_gain(v, r));
         // Once paid into, it stays funded while its rewards are worth anything: the gains
         // read off one day (a full store's overflow, a day's Insight) come and go.
         let started = x.progress.values().any(|n| *n > Fx::ZERO);
-        if self.rank_force > 0 {
-            return Some((p.id.as_str(), i64::MAX));
-        }
         if gain <= Fx::ZERO {
             return started.then_some((p.id.as_str(), i64::MAX));
         }
@@ -80,16 +74,6 @@ impl Generalist {
         let side_days = self.rank_project(p.view());
         let side = side_days.map(|s| s.0);
         let mut side_funded = false;
-        // 326 (`telescope`): the rebuild row open now, with its worth (Alert as
-        // strength, science as credits), a candidate for the ship's place.
-        let worth = if self.telescope {
-            let (v, r, g) = p.view_rules_state();
-            cases::rebuilds()
-                .find(|id| Self::act2(v) && v.projects.iter().any(|x| x.id == *id && x.unlocked && !x.completed))
-                .map(|id| (id, rebuild_strength(r, g), rebuild_credits(r, g, v, id)))
-        } else {
-            None
-        };
         // `grant` (448): the grant open now, with its worth to the fleet as battle strength.
         let grant = if self.grant > 0 {
             let (v, r, g) = p.view_rules_state();
@@ -133,7 +117,7 @@ impl Generalist {
         // `ship_project`) is funded beside the rest, from what the objective's project
         // doesn't still need (none while the table's runs).
         let ship = if first.is_none() {
-            ship_project(v, worth, roster.then_some(self.roster_band), &reach, self.ship_band)
+            ship_project(v, roster.then_some(self.roster_band), &reach, self.ship_band)
         } else {
             None
         };
@@ -149,8 +133,7 @@ impl Generalist {
         // others part paid for good: on seed 4908's timeline 2 a Cutter sat with all its
         // credits and 1,093 of its 1,200 titanium while the credits went to a Dreadnought,
         // then a Carrier, and the timeline built no ship of the player's.
-        // (Not over a rebuild the pick put first, `telescope`.)
-        let ship = match ship.filter(|id| self.ship_finish && !cases::is_rebuild(id)).and(started_ship(v, &reach)) {
+        let ship = match ship.filter(|_| self.ship_finish).and(started_ship(v, &reach)) {
             Some(id) => Some(id),
             None => ship,
         };
@@ -342,7 +325,7 @@ impl Generalist {
                 let next = {
                     let open =
                         |x: &hh_core::view::ProjectView| !fleet.contains(&x.id) && !poor.contains(&x.id) && reach(x);
-                    started_ship(v, &open).or_else(|| ship_project(v, None, None, &open, self.ship_band))
+                    started_ship(v, &open).or_else(|| ship_project(v, None, &open, self.ship_band))
                 };
                 let Some(id) = next else { break };
                 fleet.push(id);
@@ -353,7 +336,7 @@ impl Generalist {
             for _ in 0..self.beside {
                 let next = {
                     let open = |x: &hh_core::view::ProjectView| !fleet.contains(&x.id) && reach(x);
-                    started_ship(v, &open).or_else(|| ship_project(v, None, None, &open, self.ship_band))
+                    started_ship(v, &open).or_else(|| ship_project(v, None, &open, self.ship_band))
                 };
                 fleet.extend(next);
             }

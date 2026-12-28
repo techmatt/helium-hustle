@@ -229,14 +229,14 @@ fn promote_math(r: &Rules, g: &GameState, cmd: &crate::content::Command) -> Opti
 /// A boredom tool's relief as its math (289; negative: boredom removed). Dream's
 /// (`dream::relief`): the base relief, each building adding to every Dream (the Meditation
 /// Gardens, all copies working), the Humanist rank and `dream_relief_mult`'s sources, = the
-/// total. Theorize's (499; `programs::flat_boredom`): its row's and `theorize_relief_mult`'s
-/// sources, no rank (522). None for every other command.
+/// total. Theorize's (499; `programs::flat_boredom`): its row's and its `boredom` factor's
+/// sources, no rank (522). None for a command that relieves none, or whose relief nothing scales.
 pub(super) fn relief_math(r: &Rules, g: &GameState, cmd: &crate::content::Command) -> Option<super::LineMath> {
     use super::Factor;
     if !matches!(cmd.effect, Some(CommandEffect::Dream)) {
         let value = program_rules::flat_boredom(r, g, cmd);
-        cmd.ideology.as_deref().filter(|a| *a == crate::content::RATIONALIST && value < Fx::ZERO)?;
-        let factors = super::stock::key_factors(r, g, &["theorize_relief_mult"]);
+        let key = program_rules::boredom_key(cmd).filter(|_| value < Fx::ZERO)?;
+        let factors = super::stock::key_factors(r, g, &[key]);
         return Some(super::LineMath { base: cmd.boredom, factors, value });
     }
     let mut factors = Vec::new();

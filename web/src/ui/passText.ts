@@ -3,23 +3,29 @@
 // results (the view's `results` and `passed`); lineResult.tsx words the reasons.
 
 import type { Entry, LineOutcome } from '../engine';
-import { panelRow, panelText } from '../panelText.ts';
+import { panelText } from '../panelText.ts';
 
 /** A line the pass hasn't reached. */
 export const NOT_YET = () => panelText('line.not_yet');
 
-const SAID = { success: 'Done', get partial() {
+const SAID = {
+  success: 'Done',
+  get partial() {
     return panelText('line.done_part');
-  }, skipped: 'Skipped', failed: 'Failed' };
+  },
+  skipped: 'Skipped',
+  failed: 'Failed',
+};
 
-/** A result in words ("failed: you have 2 pads, and this line needs 3", "success") as the
- * hover's sentence, its full stop left to the caller: "Failed this pass: you have 2 pads, …". */
-export function thisPass(kind: keyof typeof SAID, text: string): string {
-  // A `pick` or `fund` line waiting for its row or project is no trouble, but not done either.
-  const [before, after] = panelRow('line.success_waiting').text.split('{why}');
-  if (text.startsWith(before) && text.endsWith(after)) return panelText('line.waiting', { why: text.slice(before.length, text.length - after.length) });
-  const reason = text.startsWith(`${kind}: `) ? text.slice(kind.length) : '';
-  return panelText('gutter.said', { said: SAID[kind], reason });
+/** What a line's result was. `waiting`: a `pick` or `fund` line waiting for its row or project is
+ * no trouble, but not done either. */
+export type Said = keyof typeof SAID | 'waiting';
+
+/** A result and why (lineResult.tsx `resultText`; '' for no reason) as the hover's sentence, its
+ * full stop left to the caller: "Failed this pass: you have 2 pads, …". */
+export function thisPass({ said, reason }: { said: Said; reason: string }): string {
+  if (said === 'waiting') return panelText('line.waiting', { why: reason });
+  return panelText('gutter.said', { said: SAID[said], reason: reason && `: ${reason}` });
 }
 
 /** What the pass did at a line with no result of its own: a block line's last check, or a

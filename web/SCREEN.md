@@ -52,7 +52,7 @@ Three columns, a status bar:
   the picture, `wave.ts` a wave's replay, `space.ts` the field's fleet; the readouts
   `BattleView.tsx`) and
   **Programs** (`Programs.tsx`):
-  Text (`TextEditor.tsx`) and Blocks, the gutter (`Gutter.tsx`) and All instructions
+  Text (`TextEditor.tsx`; its drafts `textDraft.ts`, its lines' statuses `textStatus.ts`) and Blocks, the gutter (`Gutter.tsx`) and All instructions
   (`Instructions.tsx`: one entry per shape, the filter in `instructionRows.ts`, the hover
   placed by `helpPlace.ts`; docs/ui/programs-instructions.md).
 - **Modals**, each holding the clock: the run summary (the ended run's last state behind

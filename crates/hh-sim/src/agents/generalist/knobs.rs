@@ -21,12 +21,10 @@ pub const KNOBS: &[&str] = &[
     "charter",
     "et",
     "bar",
-    "ships",
     "appease",
     "engines",
     "promote",
     "engine_days",
-    "telescope",
     "introspect_share",
     "act2_rank",
     "idle_ships",
@@ -38,13 +36,10 @@ pub const KNOBS: &[&str] = &[
     "energy_hold",
     "ship_day",
     "fuel_line",
-    "proj_payback",
     "cap_at",
     "dream_tool",
     "theorems",
     "dream_any",
-    "dream_extra",
-    "both",
     "ship_reach",
     "ship_band",
     "theorem_max",
@@ -65,11 +60,8 @@ pub const KNOBS: &[&str] = &[
     "dream_procs",
     "boredom_value",
     "roster_band",
-    "lean",
-    "lean_n",
     "ship_only",
     "ship_pref",
-    "rank_force",
     "one_view",
     "no_peek",
     "launch_first",
@@ -78,7 +70,6 @@ pub const KNOBS: &[&str] = &[
     "plain",
     "simple_ships",
     "simple_talents",
-    "cells",
     "rank_line",
     "fringe",
     "fringe_years",
@@ -120,17 +111,6 @@ pub struct Generalist {
     /// A building it never buys (`bar=N`, content's Nth building, 1-based; 277: a read's
     /// A/B of buying against barring). Not strategy: a measuring switch.
     pub(super) bar: Option<&'static str>,
-    /// The first ship-focused timeline (`ships=N`, 278; 0, the default: none): from it on the
-    /// passive tracks ticked are Industry and Aerospace (shipyard output, ship tech and the
-    /// warship types), not the nearest row's. Strategy, not a rule.
-    pub(super) ships: u32,
-    /// The Telescope's rebuild (the table's `Rebuild` rows) is funded in Act 2 in a ship's
-    /// place when it is worth as much a credit as the best class ([`view::ship_project`]: its
-    /// Alert as Earth's ships, its science ×1.1 as credits) (`telescope`, 326; `telescope=1`
-    /// on, `telescope=0` never: off by default since 366, the rebuild's
-    /// credits being worth more as ships, as the hands-free set never rebuilds it). Strategy,
-    /// not a rule; its reads: experiments/results/326_telescope_rate_and_player_pass, 366_winning_generalist.
-    pub(super) telescope: bool,
     /// Introspect's share of the main program's steps, percent (`introspect_share=N`, 326; 0, the
     /// default: the table's `Introspect` row's). Strategy, not a rule.
     pub(super) introspect: i64,
@@ -179,7 +159,8 @@ pub struct Generalist {
     /// quest's building, a bottleneck, the boredom cap or a rank's or project's processors,
     /// which come first) (`pg_run=N`, 332; 0, none, by default since 484): the hands-free
     /// set's few a run, where the table's own row, behind the project aim, bought about one
-    /// and a half a run. Growth goes first. Strategy, not a rule; its reads:
+    /// and a half a run. Growth goes first. With `by_return` on, only in a run whose Charter the
+    /// quest bought: nothing else buys it (498). Strategy, not a rule; its reads:
     /// experiments/results/332_skilled_earth_tech_and_set_rebase, 335_skilled_launches_and_fleet_funding.
     pub(super) pg_run: u32,
     /// From timeline 2 the funnel stays shut while the run's Proving Grounds Charter shows
@@ -230,23 +211,11 @@ pub struct Generalist {
     /// Humanist's own tool is Dream, so it still Dreams on the plain tool seat (245) unless
     /// `tool_at=100` too.
     pub(super) dream_any: bool,
-    /// `dream_extra` (370, 0): Dream seats past those meeting the day's growth (as another
-    /// axis's tool; with `dream_tool`, still within `tool_procs`), so boredom falls (370's arms).
-    pub(super) dream_extra: u32,
-    /// `both` (370, off): with `dream_tool`, the tool program also runs the axis's own tool
-    /// command (Theorize) beside Dream once it is open, on twice the seats (370's arms).
-    pub(super) both: bool,
     /// `fuel_line` (340, on): in Act 2 the first active pad's fuel is always wanted (cargo or
     /// none), and its buy line is written whatever the look's credits (they ran short between
     /// looks, and a pad waited for its fuel). Strategy, not a rule; its read:
     /// experiments/results/340_skilled_spending_and_launches.
     pub(super) fuel_line: bool,
-    /// `proj_payback` (358; 0, the default, off): in Act 2, under a project, the bit of
-    /// everything still buys a building that pays itself back within this many days, so a
-    /// run funding a project keeps growing (off, a project's run buys nothing past its
-    /// basics). Strategy, not a rule; in no tier (358's reads: Feed the Yards earlier,
-    /// Artificial Cognition unmoved).
-    pub(super) proj_payback: u64,
     /// In Act 2, while the target costs more energy than is on hand ([`energy_short`]), the
     /// lines that eat energy pause: loads, Promote, Introspect, Fund, buys but the pads' fuel
     /// and the target's own materials, and an energy-eating credit command; the boredom
@@ -271,10 +240,6 @@ pub struct Generalist {
     /// `talents=a+b#1+...` (450, an A/B's): this talent order in place of the table's
     /// ([`cases::read_order`]), so a tuning arm needs no row in the table.
     pub(super) talents: Option<Vec<String>>,
-    /// `cells=1` (433, off): Earth Tech's Electrochemistry pick takes the Fuel Cell Array
-    /// ([`cases::cells_pick`]) in place of the table's energy cut; the array is still bought only
-    /// as energy's cheapest maker (its `Skip` row).
-    pub(super) cells: bool,
     /// `rank_line` (433, on): a Fund line written for a rank the run plays to carries `up to
     /// rank K`, so Fund stops at the rank between looks.
     pub(super) rank_line: bool,
@@ -359,12 +324,6 @@ pub struct Generalist {
     /// mothership and until Full Roster, a class not built this timeline within N% of the
     /// best strength per price comes first.
     pub(super) roster_band: i64,
-    /// `lean=N` (385; content's Nth building, 1-based; 0 off): a specialist leaning on one
-    /// building owns up to `lean_n` of it ahead of the bit of everything and the table's
-    /// counts (not under a project), past the table's skip of it, and each Earth Tech "Pick
-    /// one" takes the part that opens it. A measuring switch for the viability pass, as `bar`.
-    pub(super) lean: Option<&'static str>,
-    pub(super) lean_n: u32,
     /// `ship_only=N` (385; the Ships group's Nth class in content order, 1-based; 0 off):
     /// only that class is funded (AEGIS, the table's project, aside).
     pub(super) ship_only: Option<&'static str>,
@@ -379,11 +338,6 @@ pub struct Generalist {
     /// `return_room` (406, on): a pad back within `max_gap` days counts as room for its
     /// good ([`glutted`]'s horizon); off, only a pad loading now (403's).
     pub(super) return_room: bool,
-    /// `rank_force=1` (385, off): its axis's rank-5 project is funded beside the objective
-    /// once open ([`Self::fund_project`]'s way: no table project open), whatever its payback.
-    /// It opens only on a run playing for rank 5 (`act2_rank=5`). `rank_force=-1`: never
-    /// funded (a rank-5 run without its project, the with-and-without read).
-    pub(super) rank_force: i64,
     /// `one_view` (394, on; `one_view=0` off): a speed knob. The look's view is kept after an accepted action
     /// (`Player::set_seat`), so later choices of the look read the game as it was before them;
     /// it is built again only after a purchase (a building, land, research), a hand launch, a
@@ -473,8 +427,6 @@ impl Generalist {
                 .ok()
                 .and_then(|i| content().buildings.get(i))
                 .map(|b| b.id.as_str()),
-            ships: k.get("ships", 0).clamp(0, 1000) as u32,
-            telescope: k.get("telescope", 0) > 0,
             introspect: k.get("introspect_share", 0).clamp(0, 90),
             act2_rank: k.get("act2_rank", ACT2_RANK[(k.get("commit", 1).clamp(1, 3) - 1) as usize]).clamp(0, 1000),
             idle_ships: k.get("idle_ships", 1) > 0,
@@ -491,17 +443,13 @@ impl Generalist {
             ) > 0,
             theorems: k.get("theorems", 1) > 0,
             dream_any: k.get("dream_any", 1) > 0,
-            dream_extra: k.get("dream_extra", 0).clamp(0, 64) as u32,
-            both: k.get("both", 0) > 0,
             fuel_line: k.get("fuel_line", 1) > 0,
-            proj_payback: k.get("proj_payback", 0).clamp(0, 100_000) as u64,
             energy_hold: k.get("energy_hold", 1) > 0,
             appease: k.get("appease", 100).clamp(0, 100) as u32,
             plain: k.get("plain", 0) > 0,
             simple_talents: k.get("simple_talents", 0) > 0,
             talents: None,
             simple_ships: simple,
-            cells: k.get("cells", 0) > 0,
             rank_line: k.get("rank_line", 1) > 0,
             fringe: k.get("fringe", 1).clamp(0, 1000) as u32,
             fringe_years: k.get("fringe_years", 20).clamp(0, 1000) as u64,
@@ -534,11 +482,6 @@ impl Generalist {
             dream_procs: k.get("dream_procs", 8).clamp(0, 64) as u32,
             boredom_value: k.get("boredom_value", 300).clamp(0, 10_000),
             roster_band: k.get("roster_band", 33).clamp(0, 100),
-            lean: usize::try_from(k.get("lean", 0) - 1)
-                .ok()
-                .and_then(|i| content().buildings.get(i))
-                .map(|b| b.id.as_str()),
-            lean_n: k.get("lean_n", 8).clamp(0, 1000) as u32,
             ship_only: usize::try_from(k.get("ship_only", 0) - 1)
                 .ok()
                 .and_then(|i| content().projects.iter().filter(|p| p.group.as_deref() == Some("ships")).nth(i))
@@ -547,7 +490,6 @@ impl Generalist {
             launch_first: k.get("launch_first", 1) > 0,
             outlet_hold: k.get("outlet_hold", 1) > 0,
             return_room: k.get("return_room", 1) > 0,
-            rank_force: k.get("rank_force", 0).clamp(-1, 1),
             one_view: k.get("one_view", 1) > 0,
             no_peek: k.get("no_peek", 0) > 0,
             engines: k.get("engines", 1) > 0,

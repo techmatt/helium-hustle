@@ -71,5 +71,21 @@ program's Launch at step 6, the Mass Driver at step 9) comes before the clamp, s
 there can sit over its cap; and `run.today` clears only at step 1, so an action between
 ticks (a hand Launch) counts in the day just ended.
 
+**A retirement, step by step** (`career::retire_noted`, behind `retire_as`):
+
+1. `last_goals`, only when the player retires by hand: quests, side quests and achievements once more
+   ([career.md](career.md), *Goals at a retirement*).
+2. `earth_tech::send`, in a timeline not won: the run's Earth Tech reaches Earth, before the gap is measured.
+3. `close_run`: `ideology::track` (not in Sandbox), `note_unlocked`, the chronicle's and the log's ending,
+   `scouts::send_last_credits`, `career.last_run`, the lifetime totals, the bests, the retirement and run counts, the
+   scores into the career, then `gap`: those scores fade and ATLAS's cycle runs on (`atlas::gap_days`).
+4. `timeline::on_retire`, in a timeline not won: each day of the gap the ended run's scores fade,
+   `earth_tech::gap_day`, the calendar moves, `scouts::day`. Then a super timeline sets its `super_carry` aside.
+5. `new_run_noted`: the new run ([career.md](career.md), *A new run*).
+6. What steps 1 and 4 told opens the new run's feed, dated its day 0.
+7. At Act 1's end only, `events::fire_one_offs`.
+
+`next_run_preview` (the Retirement panel's next-run numbers) runs only steps 1 and 3 and `ideology::carry_in`, on a copy.
+
 Player actions apply between ticks; an illegal one changes nothing. Actions are listed on
 the page of the module that takes them (`crates/hh-core/src/action.rs` has them all).

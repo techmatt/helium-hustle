@@ -305,7 +305,7 @@ const KEYS: &[KeyLine] = &[
     f("dream_energy_mult", "Energy cost", false),
     k("dream_relief_mult", Command("dream"), Some("boredom"), "Boredom relief", true),
     f("introspect_energy_mult", "Energy cost", false),
-    k("theorize_relief_mult", Command("theorize"), Some("boredom"), "Boredom relief", true),
+    f("theorize_relief_mult", "Boredom relief", true),
     // Its number alone, after its target: "Yearly boredom escalation: −20%" (462, Matt).
     k(ESCALATION_KEY, Plain("Yearly boredom escalation"), Some("boredom"), "", false),
     k("fund_cost_mult", Plain("Fund commands"), Some("credits"), "Cost", false),
@@ -1335,12 +1335,9 @@ pub fn building(r: &Rules, g: &GameState, b: &Building) -> Vec<EffectGroup> {
             BuildingEffect::BoredomRelief { amount } => {
                 // 361: each working copy's daily cut, × its axis's rank
                 // (`boredom::building_relief_of`).
-                let mut factors = Vec::new();
-                let mut value = *amount;
-                if let Some(axis) = b.ideology.as_deref() {
-                    factors.extend(super::stock::tool_factor(r, g, axis));
-                    value = value * crate::modules::ideology::tool_factor(r, g, axis);
-                }
+                let factors = b.ideology.as_deref().and_then(|a| super::stock::tool_factor(r, g, a));
+                let factors = Vec::from_iter(factors);
+                let value = *amount * crate::modules::boredom::tool_factor(r, g, b);
                 let mut item = EffectItem::new(Some("boredom"), Form::Add, -value, "A day", true);
                 item.digits = digits(value).min(2);
                 item.math = Some(LineMath { base: -*amount, factors, value: -value });

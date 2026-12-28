@@ -398,26 +398,17 @@ impl Generalist {
             let slow = growth.filter(|x| x.days <= Fx::from_int(self.slow_payback(v)));
             return slow.map(|x| (x.id, "slow growth beside the project"));
         }
-        // (`proj_payback` in Act 2 alone: Act 1's Telescope run stays as it was.)
-        if project && (self.proj_payback == 0 || !Self::act2(v)) {
+        if project {
             return None;
         }
-        // `lean` (385): the specialist's building, up to `lean_n`, first.
-        if let Some(b) = self.lean.filter(|b| {
-            !project
-                && owned(b) < self.lean_n
-                && v.building(b).is_some_and(|x| x.unlocked && !x.at_limit && reachable(v, x))
-        }) {
-            return Some((b.to_string(), "the lean"));
-        }
-        // The table's own counts (297): ahead of the bit of everything (not under a project).
-        if let Some((b, _)) = cases::builds().filter(|_| !project).find(|(b, upto)| {
+        // The table's own counts (297): ahead of the bit of everything.
+        if let Some((b, _)) = cases::builds().find(|(b, upto)| {
             owned(b) < (if grows { self.pg_run.min(*upto) } else { *upto })
                 && v.building(b).is_some_and(|x| x.unlocked && !x.at_limit && reachable(v, x))
         }) {
             return Some((b.to_string(), "a special case"));
         }
-        if grows && !project {
+        if grows {
             return growth.filter(|x| x.days <= Fx::from_int(self.slow_payback(v))).map(|x| (x.id, "slow growth"));
         }
         let payback = |b: &BuildingView| Self::worth(v, b) / self.gain(v, b).max(Fx::ONE / Fx::from_int(100));
@@ -427,12 +418,6 @@ impl Generalist {
         let funded_rank = *aim == Aim::Rank && command_unlocked(v, roles::fund(self.axis));
         if self.research_first(v).is_some() && !funded_rank {
             return None;
-        }
-        if project {
-            // `proj_payback` (358): only what pays back fast, so the project's own credits
-            // come back to it within the run.
-            return (payback(best) <= Fx::from_int(self.proj_payback as i64))
-                .then(|| (best.id.to_string(), "a bit of everything, paying back to the project"));
         }
         if *aim != Aim::Rank || payback(best) <= Fx::from_int(self.payback as i64) {
             return Some((best.id.to_string(), "a bit of everything"));

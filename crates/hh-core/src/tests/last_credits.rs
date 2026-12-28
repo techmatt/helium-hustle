@@ -2,7 +2,7 @@
 
 use super::support::retire;
 use super::{f, revealed, rules};
-use crate::battle::fleet::{keel_rate, yard_day};
+use crate::battle::fleet::{keel_rate, Yard};
 use crate::modules::{boredom, career, scouts};
 use crate::state::{Keel, SentCredits, Swarm};
 use crate::{Fx, GameState, Rules};
@@ -115,25 +115,24 @@ fn sent_points_fill_what_ships_under_construction_are_short_of() {
     let picket = || Some("picket".to_string());
     let rate = keel_rate(cfg, "picket");
     let lump = rate.mul_int(50);
-    let (mut bank, mut sent, mut next) = (lump, lump, None);
-    let mut building: Vec<Keel> = Vec::new();
-    yard_day(cfg, &mut bank, &mut sent, &mut building, &mut next, 1, picket);
-    assert!(building.is_empty() && bank == lump, "the lump lays nothing");
+    let mut yard = Yard { bank: lump, sent: lump, ..Yard::default() };
+    yard.day(cfg, 1, picket);
+    assert!(yard.building.is_empty() && yard.bank == lump, "the lump lays nothing");
     // A day's draw from production lays one; the next day's production goes to it first, the
     // lump fills the rest of its share, and nothing is left to lay another.
-    bank += rate;
-    yard_day(cfg, &mut bank, &mut sent, &mut building, &mut next, 2, picket);
-    assert_eq!((building.len(), bank, sent), (1, lump, lump));
-    bank += rate.mul_ratio(1, 4);
-    yard_day(cfg, &mut bank, &mut sent, &mut building, &mut next, 3, picket);
-    assert_eq!((building.len(), sent), (1, lump - (rate - rate.mul_ratio(1, 4))));
-    assert_eq!(bank, sent, "no production was freed");
-    assert_eq!(building[0].done, rate.mul_int(2), "at its normal rate");
+    yard.bank += rate;
+    yard.day(cfg, 2, picket);
+    assert_eq!((yard.building.len(), yard.bank, yard.sent), (1, lump, lump));
+    yard.bank += rate.mul_ratio(1, 4);
+    yard.day(cfg, 3, picket);
+    assert_eq!((yard.building.len(), yard.sent), (1, lump - (rate - rate.mul_ratio(1, 4))));
+    assert_eq!(yard.bank, yard.sent, "no production was freed");
+    assert_eq!(yard.building[0].done, rate.mul_int(2), "at its normal rate");
     // Production past the ship's share lays the next keel, as it always did.
-    let before = sent;
-    bank += rate.mul_int(2);
-    yard_day(cfg, &mut bank, &mut sent, &mut building, &mut next, 4, picket);
-    assert_eq!((building.len(), sent, bank), (2, before, before));
+    let before = yard.sent;
+    yard.bank += rate.mul_int(2);
+    yard.day(cfg, 4, picket);
+    assert_eq!((yard.building.len(), yard.sent, yard.bank), (2, before, before));
 }
 
 /// 2150 at half alert, one Picket under construction and nothing banked (526's case).

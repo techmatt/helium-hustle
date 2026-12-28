@@ -161,12 +161,7 @@ impl Generalist {
         }
         let v = p.view();
         let tool_lines = match self.boredom_tool(v) {
-            Some(t) if on_tool > 0 => {
-                let mut l = vec![Entry::command(t, 1)];
-                // `both` (370): the axis's own tool beside Dream, once it is open.
-                l.extend(self.second_tool().filter(|s| command_unlocked(v, s)).map(|s| Entry::command(s, 1)));
-                l
-            }
+            Some(t) if on_tool > 0 => vec![Entry::command(t, 1)],
             _ => Vec::new(),
         };
         if v.programs.get(TOOL as usize).is_some_and(|x| x.entries != tool_lines) {

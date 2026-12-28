@@ -41,8 +41,8 @@ The module's params, `overclock_base_cap` among them, are in [programs.md](progr
    pays its full energy, then places what cargo there is, shipments.md.)
 6. It adds its flat `boredom`; a completed project with
    `boredom_modifiers` replaces a command's boredom with its own value. A negative one
-   (Theorize's) takes that much off, never below zero, the same at every rank (522), ×
-   `theorize_relief_mult` (a Cortex talent); with no boredom to take off
+   (Theorize's) takes that much off, never below zero, the same at every rank (522), × its
+   `boredom` factor (`theorize_relief_mult`, a Cortex talent); with no boredom to take off
    it still runs and pays its full cost (Dream too). It counts from day 0 of every
    run, before Burnout too (boredom.md, *Burnout starts the growth*).
 7. The command is marked used in the career (it stays visible in later runs), and its effect

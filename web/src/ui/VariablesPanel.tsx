@@ -14,7 +14,7 @@ import { act, setNotice } from '../store';
 import { Term } from './HelpCard';
 import { buttonTip, tip } from './helpText';
 import { FoldHead, useFold } from './SidePanel';
-import { flushDrafts } from './TextEditor';
+import { flushDrafts } from './textDraft';
 import { panelText } from '../panelText';
 import { PanelLine } from './common';
 import { LifePick, NameStart, NumberStart, StartField, TypePick, idOf, named } from './variableFields';

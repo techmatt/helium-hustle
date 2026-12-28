@@ -31,7 +31,7 @@ import { ListRow, useRowMenus } from './ListRow';
 import { isSaveKey } from './saveKey';
 import { savedIndex, useSavedFlash } from './savedFlash';
 import { FoldHead, useFold } from './SidePanel';
-import { draftLines, flushDraft, followProgram } from './TextEditor';
+import { draftLines, flushDraft, followProgram } from './textDraft';
 import { panelText } from '../panelText';
 
 /** (402) How long a row's "Overwrite?" stays armed. */

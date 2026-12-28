@@ -398,7 +398,8 @@ fn run_on_side(p: &mut Player, cmd: &str, n: u32, last: bool) -> String {
     let Some(slot) = v.programs.len().checked_sub(1) else { return "no program".to_string() };
     let entries = vec![Entry::command(cmd, 1)];
     if v.programs[slot].entries != entries {
-        let _ = p.apply(&Action::SetProgram { program: slot as u32, entries });
+        let set = p.apply(&Action::SetProgram { program: slot as u32, entries });
+        debug_assert!(set.is_ok(), "{cmd} on program {slot} refused: {set:?}");
     }
     let v = p.view();
     let have = v.programs[slot].processors;

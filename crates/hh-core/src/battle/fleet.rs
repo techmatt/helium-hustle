@@ -5,7 +5,7 @@
 //!   each unlock joins the pool, so it means fewer of the start's ships. Draws come from the
 //!   `warships` stream of the game's seed. The player never chooses.
 //!
-//! - **The yards** (250, `yard_day`): each ship type takes its own `warships.build_days`
+//! - **The yards** (250, `Yard::day`): each ship type takes its own `warships.build_days`
 //!   (255) to build, drawing its cost over that time a day from the points made. No yard count: a keel is
 //!   laid whenever the points not yet drawn cover the next ship's day's draw, so more
 //!   production builds more ships at once. The game's production (`modules::scouts`) and
@@ -77,59 +77,66 @@ fn cost_of(cfg: &BattleConfig, kind: &str) -> Fx {
     cfg.ship(kind).map_or(Fx::MAX, |s| s.cost)
 }
 
-/// One day of the yards (250), after the day's points went into `bank`: each ship under
-/// construction, oldest first, draws its day's share (`keel_rate`, never past its cost, never
-/// more than the bank holds); then, while the bank covers the next ship's day's draw, a keel
-/// is laid for it (`next`, drawn by `draw_next` when none waits) and draws that share at once;
-/// then the ships paid in full leave `building`, returned in keel order. So production is
-/// never left idle past a day's draw, and at most the newest keel is short of its share.
-///
-/// `sent` is the part of `bank` that came from retired runs' last credits (526): ships under
-/// construction draw production's part first and `sent` only for what their day's shares are
-/// still short of (528), so it finishes the ships being built. It lays no keel and frees no
-/// production to lay one.
-pub fn yard_day(
-    cfg: &BattleConfig,
-    bank: &mut Fx,
-    sent: &mut Fx,
-    building: &mut Vec<Keel>,
-    next: &mut Option<String>,
-    day: u64,
-    mut draw_next: impl FnMut() -> Option<String>,
-) -> Vec<String> {
-    for k in building.iter_mut() {
-        let take = keel_rate(cfg, &k.kind).min(cost_of(cfg, &k.kind) - k.done).min(*bank).max(Fx::ZERO);
-        k.done += take;
-        *bank -= take;
+/// The yards as a day of building finds them. The game keeps the parts in its `Swarm`, and
+/// `scouts::day` moves them in and back.
+#[derive(Debug, Clone, Default)]
+pub struct Yard {
+    /// Points made and not yet drawn.
+    pub bank: Fx,
+    /// The part of `bank` that came from retired runs' last credits (526).
+    pub sent: Fx,
+    /// Ships under construction, oldest keel first.
+    pub building: Vec<Keel>,
+    /// The ship drawn next, while the bank can't lay it yet.
+    pub next: Option<String>,
+}
+
+impl Yard {
+    /// One day of the yards (250), after the day's points went into `bank`: each ship under
+    /// construction, oldest first, draws its day's share (`keel_rate`, never past its cost, never
+    /// more than the bank holds); then, while the bank covers the next ship's day's draw, a keel
+    /// is laid for it (`next`, drawn by `draw_next` when none waits) and draws that share at once;
+    /// then the ships paid in full leave `building`, returned in keel order. So production is
+    /// never left idle past a day's draw, and at most the newest keel is short of its share.
+    ///
+    /// Ships under construction draw production's part of `bank` first and `sent` only for what
+    /// their day's shares are still short of (528), so it finishes the ships being built. It lays
+    /// no keel and frees no production to lay one.
+    pub fn day(&mut self, cfg: &BattleConfig, day: u64, mut draw_next: impl FnMut() -> Option<String>) -> Vec<String> {
+        for k in &mut self.building {
+            let take = keel_rate(cfg, &k.kind).min(cost_of(cfg, &k.kind) - k.done).min(self.bank).max(Fx::ZERO);
+            k.done += take;
+            self.bank -= take;
+        }
+        // Production's part went first: `sent` gave only what the draws took past it.
+        self.sent = self.sent.min(self.bank);
+        loop {
+            if self.next.is_none() {
+                self.next = draw_next();
+            }
+            let Some(id) = self.next.as_ref() else { break };
+            let rate = keel_rate(cfg, id);
+            if rate <= Fx::ZERO || self.bank - self.sent < rate {
+                break;
+            }
+            let take = rate.min(cost_of(cfg, id));
+            self.bank -= take;
+            self.building.push(Keel { kind: self.next.take().expect("checked"), laid: day, done: take });
+        }
+        let mut done = Vec::new();
+        self.building.retain(|k| {
+            let finished = k.done >= cost_of(cfg, &k.kind);
+            if finished {
+                done.push(k.kind.clone());
+            }
+            !finished
+        });
+        done
     }
-    // Production's part went first: `sent` gave only what the draws took past it.
-    *sent = (*sent).min(*bank);
-    loop {
-        if next.is_none() {
-            *next = draw_next();
-        }
-        let Some(id) = next.as_ref() else { break };
-        let rate = keel_rate(cfg, id);
-        if rate <= Fx::ZERO || *bank - *sent < rate {
-            break;
-        }
-        let take = rate.min(cost_of(cfg, id));
-        *bank -= take;
-        building.push(Keel { kind: next.take().expect("checked"), laid: day, done: take });
-    }
-    let mut done = Vec::new();
-    building.retain(|k| {
-        let finished = k.done >= cost_of(cfg, &k.kind);
-        if finished {
-            done.push(k.kind.clone());
-        }
-        !finished
-    });
-    done
 }
 
 /// Each keel's draw on the next day and its days to finish, from `bank` unspent points and
-/// `per_day` points a day: `yard_day`'s funding played forward with no new keel laid, so a
+/// `per_day` points a day: [`Yard::day`]'s funding played forward with no new keel laid, so a
 /// keel finishing passes its draw on to the younger ones. `None` for a keel not finished
 /// within ten build times (production can't reach it now).
 ///
@@ -313,17 +320,16 @@ pub fn build_fleet(cfg: &BattleConfig, input: &FleetInput) -> Result<Fleet, Stri
     }
     let open = &input.unlocked;
     let mut stream = Stream::new(input.seed, WARSHIPS);
-    let (mut bank, mut sent, mut next) = (Fx::ZERO, Fx::ZERO, None);
+    let mut yard = Yard::default();
     // Ships are listed in the order they finish (a short-funded keel can finish after a
     // younger one), so the fleet on any day is a prefix of the next day's.
     for day in 1..=input.days {
-        bank += i;
-        let day_no = u64::from(day);
-        let next_ship = || draw(cfg, open, &mut stream);
-        for ship in yard_day(cfg, &mut bank, &mut sent, &mut fleet.building, &mut next, day_no, next_ship) {
+        yard.bank += i;
+        for ship in yard.day(cfg, u64::from(day), || draw(cfg, open, &mut stream)) {
             fleet.ships.push(BuiltShip { ship, day });
         }
     }
-    fleet.spent = fleet.points - bank;
+    fleet.spent = fleet.points - yard.bank;
+    fleet.building = yard.building;
     Ok(fleet)
 }

@@ -634,10 +634,11 @@ export function numberHalfTyped(text: string, caret: number, base: string): bool
   return /(\bup to( rank)?|[<>=≤≥]) ?$/i.test(left) && /^ ?(%|:|and\b|or\b|$)/i.test(right);
 }
 
-/** (524) Whether a text line declares a variable, as hh-core's `var_text` reads it: a line about a
+/** (524) Whether a text line declares a variable, as hh-core's `var_text` reads it
+ * (`var_line_words.json` holds both to one table): a line about a
  * variable named VAR (`VAR = 3`, `VAR x idle`) doesn't; (527) `timeline var` and `forever var` do. */
 export function isVarLine(line: string): boolean {
-  return /^\s*[vV][aA][rR]\s+(?!\s|=)(?![x×*][^=]*$)/.test(line) || /^\s*(timeline|forever)\s+var(\s|$)/i.test(line);
+  return /^\s*[vV][aA][rR](\s*$|\s+(?!\s|=)(?![x×*][^=]*$))/.test(line) || /^\s*(timeline|forever)\s+var(\s|$)/i.test(line);
 }
 
 /** (524) Where line `at` of `was` stands in `now`, the lines after a change in one place: moved with

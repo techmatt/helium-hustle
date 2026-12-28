@@ -13,8 +13,8 @@
 //                    `qpower_boot_sequence`), namedCheckpoint (the id of an index.json row with `named: true`:
 //                    `act2_start`, `mid_act2`), toAct2, toAct2Plain (Cheats off), toFirstContact, toArrival
 //                    and the saved game's state changed: editSave (a function's source), setIdeology (ranks)
-//                    (524: after a config param is removed, checkpoints don't load until `hh-sim checkpoints make`
-//                    has run and `npm run build` has copied them into `dist/`)
+//                    (a checkpoint the engine can't read any more, as after a config param is removed (524), loads
+//                    only once `hh-sim checkpoints make` has run and `npm run build` has copied them into `dist/`)
 //                    (526: a later Act 2 quest: namedCheckpoint('act2_start'), then editSave adding the quests
 //                    before it to career.completed_quests; the Space tile also needs career.flags' scouts_seen)
 //   shortCommand     the buy for a building's short resource (both first-shipment loops)

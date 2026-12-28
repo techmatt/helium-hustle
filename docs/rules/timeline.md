@@ -26,13 +26,10 @@ cheat that finishes the Telescope runs that last step itself, so the same holds.
 calendar (the UI dates it 2100 to 2120): its end's gap moves none, as no timeline exists yet
 (`timeline::on_retire` returns), and a player who never finishes the Telescope never reaches
 a timeline's end. Every later timeline runs its calendar whether or not the Telescope has
-been rebuilt. **Each later retirement moves the calendar by the retirement gap**,
-`career.gap_days` (eight years, Matt, 358, less the Cortex's cut; [career.md](career.md)), the one gap of every act, and
-sends the run's Earth Tech first. The gap is played day by day for Earth's own research,
-Focus included (232, 444, [earth_tech.md](earth_tech.md)) and the swarm's scouts ([scouts.md](scouts.md)). A gap
-never crosses the arrival: it stops on the arrival's eve, ideology fading only by the days that pass (521), so the swarm still comes on its fixed
-date, the next day. From the arrival there is no retirement, and a forced one moves no
-calendar ([arrival.md](arrival.md)). The `calendar_year` condition reads the year
+been rebuilt. **Each later retirement moves the calendar by the retirement gap**, never
+past the arrival's eve ([career.md](career.md), *The retirement gap*: its length and what runs in it). From the
+arrival there is no retirement of the player's choosing, and a forced one moves no calendar
+([arrival.md](arrival.md)). The `calendar_year` condition reads the year
 ([events.md](events.md)).
 
 **The day's last step** (after retirement, before the activity trim): Earth Tech's day

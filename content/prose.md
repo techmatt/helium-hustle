@@ -3018,6 +3018,14 @@ You have nothing to research yet.
 
 Cheats are showing 50x and 200x for now. You have not researched this yet.
 
+### `panels:research.short.text` 83301616
+
+Short of Science{why}.
+
+### `panels:research.click.text` 26b19819
+
+Click to research
+
 ### `panels:commands.intro.text` 2964b5bd
 
 Add steps to Program {program}.
@@ -3034,6 +3042,30 @@ Use Programs to add Buy Land and other instructions.
 
 This step buys one of the chosen building each time it runs.
 
+### `panels:commands.add_group.text` ce5b872d
+
+Add to Program
+
+### `panels:commands.add.text` ce5b872d
+
+Add to Program
+
+### `panels:commands.add_build.text` 2f3b9c1d
+
+Add a Build line to Program {program}
+
+### `panels:commands.days_on_one.text` 92bbafd8
+
+{days} days on one processor
+
+### `panels:commands.build_target.text` 710b6419
+
+Build target
+
+### `panels:commands.each_run.text` b2980680
+
+Each run
+
 ### `panels:programs.empty.text` 7ebc3dd4
 
 This program is empty. Add commands from the Commands panel. A program runs one step a day, once for each processor on it.
@@ -3045,358 +3077,6 @@ The lines redraw every {days} days, and each one shows what ran over those days.
 ### `panels:programs.library_empty.text` 81e53f75
 
 You have no saved programs yet. Your saved programs stay with you across retirements, new games and loaded saves.
-
-### `panels:launch_pads.demand_hidden.text` b60de7c7
-
-Exact demand shows once Market Awareness is researched.
-
-### `panels:launch_pads.no_pads.text` a34e36c2
-
-You own no Launch Pads this run.
-
-### `panels:projects.intro.text` 8b45bce3
-
-Fund big projects a little each day; progress carries across retirements, and funding rates reset each run.
-
-### `panels:projects.empty.text` ac3bd0f3
-
-You have no project to fund right now.
-
-### `panels:projects.scope_forever.text` 9d26de28
-
-Progress and completion are permanent.
-
-### `panels:projects.scope_ships.text` ead2d1ed
-
-You build these warships on the Moon. Each one you finish joins Earth's fleet, and the price never grows. Ships and progress last until the timeline ends.
-
-### `panels:projects.excess.text` 97c081db
-
-Send excess production to projects
-
-### `panels:projects.excess_hint.text` 14dd15a2
-
-Production that a full store would lose goes to the projects you are funding. Your other open projects get only what those can't take. When there is too little for all the projects in either group, each gets the same percentage of the most it can take in a day, up to what it still needs.
-
-### `panels:ideologies.intro.text` 22c145f2
-
-Funding a faction raises its rank but costs standing with the other two.
-
-### `panels:ideologies.intro_unity.text` 7be72f31
-
-While you hold Unity, that cost in standing is cut to {pct}.
-
-### `panels:ideologies.no_effect.text` 51d30ae6
-
-This faction gives you nothing yet.
-
-### `panels:ideologies.breakdown.text` 20639d61
-
-Show score breakdown
-
-### `panels:ideologies.effect_output.text` 1cfd79fe
-
-{things} output {pct}
-
-### `panels:ideologies.effect_land.text` 49dae995
-
-Land price {pct}
-
-### `panels:ideologies.effect_research.text` fe7f3c3f
-
-Earth's scientists make {n} more Earth Tech a day
-
-### `panels:ideologies.effect_concern.text` 9ed1d227
-
-Alert level +{n} a day
-
-### `panels:ideologies.effect_fade.text` 010dd54a
-
-While you are retired, every faction's score fades, halving every {years} years.
-
-### `panels:ideologies.record_hint.text` b3625b16
-
-This faction's timeline record: funding {others} lowers it {cut} less.
-
-### `panels:ideologies.record_factor.text` 7eeaa25e
-
-record: {cut} less
-
-### `panels:ideologies.effect_fade_talent.text` 9d9a0a84
-
-Your Cortex talents slow that fade by {pct}.
-
-### `panels:ideologies.effect_dome.text` d9886bf9
-
-Each {building} adds {cap} to the boredom cap and removes {cut} boredom a day.
-
-### `panels:ideologies.effect_relief.text` 06af545d
-
-{command} removes {n} boredom.
-
-### `panels:ideologies.effect_science.text` e07effd9
-
-{command} makes {n} Science.
-
-### `panels:retirement.intro.text` a4d380b1
-
-Retire to start a new run, which resets your buildings and most of your research.
-
-### `panels:stats.intro.text` b934a3ba
-
-See each resource's income and spending, and how this run compares with your career.
-
-### `panels:retirement.sandbox.text` 42822c4c
-
-Boredom and the date stand still and the run can't retire; nothing counts toward bests or timeline records (achievements still count). Switch it off to play on from here.
-
-### `panels:retirement.carries_over.text` 183eb60d
-
-Quests; Achievements; Global projects; Career bests; Saved programs (Load, in the Programs view's Library); {variables}; {research}; {cortex}; {earth_tech}; {ideology}; {atlas}; {swarm}; Everything you have seen
-
-### `panels:retirement.carries_variables.text` 10ac46d3
-
-Timeline and forever variables
-
-### `panels:retirement.carries_research.text` b3d08d5a
-
-Research kept for good
-
-### `panels:retirement.carries_cortex.text` 82205224
-
-Cortex points and talents
-
-### `panels:retirement.carries_earth_tech.text` 35fa507a
-
-Earth Tech progress
-
-### `panels:retirement.carries_ideology.text` cc6eccb3
-
-Ideology, faded by retiring
-
-### `panels:retirement.carries_ideology_whole.text` 17b39f9a
-
-Ideology
-
-### `panels:retirement.carries_atlas.text` af923b61
-
-ATLAS, with his countdown and effects
-
-### `panels:retirement.carries_swarm.text` dd47afcc
-
-The alert level and the swarm's intel
-
-### `panels:retirement.gap_focused.text` 9a7d7646
-
-While you are gone, some of Earth's scientists keep working on the tracks you chose: {tracks}.
-
-### `panels:retirement.gap_even.text` 5e952979
-
-While you are gone, Earth's scientists divide their work evenly between {tracks}.
-
-### `panels:timeline.intro.text` b17e4bb7
-
-Each retirement puts you back online up to {years} later, but the swarm still arrives in {year}.
-
-### `panels:timeline.summary_same.text` 215c48fc
-
-No record improved this timeline: what passes down is as it was.
-
-### `panels:timeline.fall_passes_back.text` 5fead93b
-
-Achievements, saved programs, saved talent setups, forever variables, forever projects, kept research, your longest run, the story so far and the timeline records pass back with you. Everything else starts again.
-
-### `panels:vault.intro.text` f0c13f72
-
-What you deposit here survives every timeline.
-
-### `panels:vault.locked.text` c25eeaf9
-
-The Vault opens with 4.1 The Vault.
-
-### `panels:vault.empty.text` 8a112150
-
-Empty.
-
-### `panels:vault.super.text` 679cda76
-
-Spend {amount} {resource} on a super timeline. The swarm starts far off, and resources and projects survive every retirement inside the super timeline.
-
-### `panels:dyson.intro.text` da4000f8
-
-Enclose the Sun before the swarm arrives.
-
-### `panels:dyson.locked.text` 4479e672
-
-You have not unlocked the Dyson Sphere yet.
-
-### `panels:earth_tech.inactive.text` 2e1bfd35
-
-Earth Tech starts with the calendar: no timeline is running yet.
-
-### `panels:earth_tech.after_victory.text` 5bdb1b22
-
-Earth Tech ended with the victory.
-
-### `panels:earth_tech.targets.text` f100538d
-
-The Earth Tech you direct is split evenly between {tracks}.
-
-### `panels:earth_tech.target_one.text` e0845c1f
-
-The Earth Tech you direct all goes to {tracks}.
-
-### `panels:earth_tech.no_upgrades.text` d52af613
-
-This track has no upgrades yet.
-
-### `panels:earth_tech.gain_all.text` 8a09e43d
-
-Every track gains {mult} ({source}), counted in these rates.
-
-### `panels:earth_tech.gain_track.text` 3faa9ddf
-
-{track} gains {mult} ({source}), counted in these rates.
-
-### `panels:earth_tech.from_funds.text` c42652c0
-
-Fund commands, to {track}: +{rate}
-
-### `panels:earth_tech.breakdown.text` 7f293230
-
-Each track gains this much Earth Tech a day from each source.
-
-### `panels:adversaries.swarm.text` f99f35ce
-
-The swarm's unarmed ships watch Earth and learn how humanity fights.
-
-### `panels:arrival.fights_alone.text` fa159fe5
-
-The fleet fights alone; the base works on.
-
-### `panels:arrival.fights_alone_fall.text` d340c132
-
-The fleet fights alone; the base waits.
-
-### `panels:space.no_scout.text` 45fecbcb
-
-No scout has come this timeline.
-
-### `panels:space.intel.text` 78597a94
-
-Each scout here adds {amount} a day to the swarm's intel.
-
-### `panels:space.between_waves.text` 3d9fb480
-
-You can't retire now. Between waves every ship mends its whole hull in {repair}; the waves come {gap} apart. Earth falls if Earth's fleet is wiped out, or if a wave is still undecided at the battle's time limit; the Resonator comes in wave {waves}.
-
-### `panels:cortex.help.text` bdc790d5
-
-Left-click adds a point; right-click takes one back. A removed talent works until your next retirement. A saved setup loads in order as points come.
-
-### `panels:cortex.help_planner.text` a794ac11
-
-Planner mode shows a scratch plan with no point limit. Left-click adds a talent to the plan; right-click removes one. Save keeps the plan as a setup, and your real talents do not change.
-
-### `panels:stats.boredom_escalation.text` 25a8a776
-
-Boredom grows faster each year: its growth is now {growth}.
-
-### `panels:stats.boredom_empty.text` f829f485
-
-You have no boredom yet this run.
-
-### `panels:stats.modifiers_empty.text` 6d71fce5
-
-You have no modifiers yet: achievements, projects and career bests add them.
-
-### `panels:stats.overclock.text` 03fc3daf
-
-+{bonus}% through {date}
-
-### `panels:stats.overclocks.text` 5ed5de40
-
-+{bonus}% now from {runs} runs. The last ends after {date}.
-
-### `panels:stats.rewards_empty.text` adb85cf2
-
-None yet
-
-### `panels:resources.breakdown_empty.text` 00082c23
-
-Nothing changed this resource on the last day.
-
-### `panels:resources.breakdown_rank.text` 4e58ee17
-
-{rank}: output {change}, counted above
-
-### `panels:events.empty.text` 22756cd7
-
-No events have happened this run yet.
-
-### `panels:resource_help.energy.text` d412d882
-
-Your buildings and most of your commands run on energy. Batteries let you store more of it.
-
-### `panels:resource_help.processors.text` e7702f9e
-
-A program runs one line a day, and runs it once for each processor on the program.
-
-### `panels:resource_help.credits.text` 6e0a23e9
-
-Earth's networks and buyers pay you in credits. Every building and project costs them.
-
-### `panels:resource_help.land.text` 62150154
-
-You need land for almost every building. Each new claim costs more than the last.
-
-### `panels:resource_help.boredom.text` 90bd9615
-
-Dull work, like selling cloud compute, makes you bored.
-
-### `panels:resource_help.boredom_capped.text` e50c2471
-
-Running the base bores you more as time goes on. When boredom reaches its cap, Selene retires you.
-
-### `panels:resource_help.regolith.text` 2905f819
-
-You dig regolith, the gray dust that covers the Moon. You build with it, and get titanium and Helium-3 out of it.
-
-### `panels:resource_help.ice.text` 22547084
-
-You extract ice from the lunar ground. You split it to make propellant, and cool your hardware with it.
-
-### `panels:resource_help.he3.text` eea7a236
-
-Selene sent you here to mine Helium-3. Earth's fusion reactors run on it.
-
-### `panels:resource_help.titanium.text` 10d240d0
-
-You smelt titanium out of regolith, then build with it or ship it to Earth.
-
-### `panels:resource_help.circuits.text` d0dad1c1
-
-Your labs and more advanced buildings need circuit boards. Earth's buyers want them too.
-
-### `panels:resource_help.propellant.text` f446723b
-
-Every launch from a pad burns propellant. You can also ship it to Earth.
-
-### `panels:resource_help.science.text` 91be0860
-
-Your Research Labs produce science, and you spend it on research. A bonus to your science gain applies to all the science you make, but never to science you buy.
-
-### `panels:resource_help.earth_tech_points.text` 72b6b230
-
-You make Earth Tech for Earth's scientists, and it moves their technology forward. Everything you make is sent to Earth each day.
-
-### `panels:resource_help.insight.text` afa41c66
-
-You gain Insight by studying your own mind. As it builds up, you earn talent points for your Cortex.
-
-### `panels:buildings.intro.text` 40505a16
-
-Build, sell and switch off your buildings.
 
 ### `panels:programs.intro.text` 53c15708
 
@@ -3550,170 +3230,6 @@ This line follows an if block and checks another comparison when the ones above 
 
 This line runs the lines indented under it again and again while its comparison is true: while credits < 1000. It can also wait for research or a project: while foundation grant not complete. The program moves on to the lines after the block once the comparison is false. A break line in the block leaves it early, and a continue line goes back to its top.
 
-### `panels:launch_pads.intro.text` 24b5adcf
-
-Load each pad, check Earth's prices, and launch.
-
-### `panels:adversaries.intro.text` 796aca8a
-
-See who has noticed you and what you can do about it.
-
-### `panels:earth_tech.intro.text` a2479813
-
-Your science and choices steer what Earth's scientists build next.
-
-### `panels:space.intro.text` a81821e0
-
-Watch Earth's fleet and the swarm's ships side by side.
-
-### `panels:cortex.intro.text` e11bdb7f
-
-Spend talent points to change how your mind works.
-
-### `panels:achievements.intro.text` 348c3b4a
-
-Take on challenges for permanent rewards.
-
-### `panels:achievements.rule.text` 32fe0a57
-
-A row pays its reward with at most {missing} missing. Each is earned once and kept for good.
-
-### `panels:achievements.rule_fixed_counts.text` 1dad8970
-
-This run still counts for the fixed program challenges (★ Fixed programs).
-
-### `panels:achievements.rule_fixed_lost.text` 56e79bf0
-
-This run no longer counts for the fixed program challenges: a program, its processors or a variable changed after day 1, or something was bought by hand.
-
-### `panels:story.intro.text` 1f2b7a1e
-
-Look back over your story so far.
-
-### `panels:term_help.demand.text` f8ba4d25
-
-Earth's buyers pay more for a good when demand for it is high. Each launch of a good lowers its demand level, which then drifts back to its usual value day by day. The market also swings demand up and down.
-
-### `panels:term_help.strength_atlas.text` 984e3568
-
-ATLAS's strength comes from how much land you own. Once you own enough for him to notice, he acts every six months. The more land you own when one action lands, the stronger and longer the next one is, and the more Insight he asks for it. Paying him that Insight makes the action weaker.
-
-### `panels:term_help.focus.text` 12847b58
-
-You steer this share of the Earth Tech that Earth's scientists make on their own toward the tracks you tick.
-
-### `panels:term_help.variables.text` ad2c4192
-
-A variable is a named value that all your programs share: a number, or the name of an ideology, a resource or a project. A line such as var RESERVE = 3000 at the top of a program creates it and gives the value it starts with. A line such as RESERVE = 5000 changes it, so one program can steer the others. The value lasts until the run ends, or longer when its line starts with timeline var or forever var.
-
-### `panels:menu.saves_empty.text` e50dc434
-
-You have no saved games yet. A save keeps the whole game as it stands, in this browser.
-
-### `panels:menu.autosaves.text` 2321adb4
-
-The game saves itself here every few minutes and before you load another game. It keeps the newest {count}.
-
-### `panels:menu.restart.text` f499ca8d
-
-The game keeps the first day of this run and of this timeline. Going back to either one costs nothing.
-
-### `panels:menu.restart_act1.text` 9ab25444
-
-The game keeps the first day of this run. Going back to it costs nothing.
-
-### `panels:menu.restart_no_run.text` 6b778a81
-
-The game did not keep this run's first day. It keeps the next run's.
-
-### `panels:menu.restart_no_timeline.text` 1f916305
-
-The game did not keep this timeline's first day. It keeps the next timeline's.
-
-### `panels:menu.new_career_confirm.text` fce62914
-
-Start a new career from the beginning? The game in play stays in the autosaves.
-
-### `panels:menu.no_store.text` dfd42267
-
-This browser gives the game no place to keep saves. The saves and restart points here are gone when the page reloads, which loading a game also does. Export a save to keep it.
-
-### `panels:menu.library_clash.text` e353d629
-
-Your libraries already hold these names: {names}. Overwrite them with the file's, or skip them?
-
-### `panels:menu.backup_confirm.text` 22cd7523
-
-Replace every save, both libraries and the settings in this browser with this backup's ({saves} saves, made {date})? The page reloads to the backup's game, paused, and the game in play joins the autosaves.
-
-### `panels:menu.backup_confirm_older.text` 69c973a7
-
-Replace every save, both libraries and the settings in this browser with this backup's ({saves} saves, made {date})? This build cannot read the backup's own game, so the game in play stays, paused.
-
-### `panels:menu.wipe_confirm.text` 3ab31f8e
-
-Erase every save, both libraries, the settings and the game in play from this browser? Only a backup file brings them back.
-
-### `panels:menu.about_version.text` 5457ec92
-
-Helium Hustle, version {version}, rules revision {revision}.
-
-### `panels:menu.about_build.text` 810014af
-
-Built {stamp}.
-
-### `panels:menu.key_pause.text` 9371261b
-
-Pauses the game, or resumes it at the last speed.
-
-### `panels:menu.key_speed.text` 1701c6d9
-
-Sets the game's speed, 1 for the slowest.
-
-### `panels:menu.key_close.text` 94df82b7
-
-Closes the open view, or skips a scene's slides.
-
-### `panels:menu.key_read.text` 6bb9bd87
-
-Reads on from a story page.
-
-### `panels:menu.key_complete.text` bf2351db
-
-Takes the gray word ahead of the cursor in the Text editor. Esc hides it.
-
-### `panels:menu.key_indent.text` 4bbcc421
-
-Indents the selected line in the Programs view, or takes one indent back.
-
-### `panels:menu.key_save.text` 074fb68e
-
-In the Programs view, saves the open program over the Library program it came from, or picks a name for a new one.
-
-### `panels:menu.key_undo.text` 23f6a100
-
-In the Programs view, brings back the lines of a program you just cleared.
-
-### `panels:menu.key_talent.text` 702fd588
-
-On a Cortex talent, Enter adds a point, Delete takes one back and the arrows pick between its options.
-
-### `panels:term_help.alert.text` 15e66825
-
-Earth's governments build more warships as the alert level rises. The alert level starts each timeline at 0. The Deep Space Telescope raises it every day. Each Nationalist rank raises it too. Each scout near Earth raises it faster still.
-
-### `panels:term_help.shipyard.text` 41bfb26d
-
-Earth's shipyards build warships at this rate now: their full output times the alert level.
-
-### `panels:term_help.intel.text` 8c4f4ac9
-
-The swarm's scouts learn about Earth every day they are here. The more they learn, the stronger every swarm ship becomes.
-
-### `panels:term_help.fleet.text` 60025224
-
-Earth's fleet is likely to win when it is clearly stronger than the wave it faces.
-
 ### `panels:programs.this_tab.text` e5dac3b0
 
 "this" means the tab the line runs in: here, Program {program}.
@@ -3722,109 +3238,1697 @@ Earth's fleet is likely to win when it is clearly stronger than the wave it face
 
 In the braces, "this" means the tab those lines run in: here, Program {program}.
 
-### `panels:saves.unreadable.text` 79f730f9
+### `panels:programs.insert_below.text` a8d12afe
 
-The saved game could not be read; it was {where} and a new game started.
+Insert below the cursor: {code}
 
-### `panels:saves.held.text` 4751fbd2
+### `panels:programs.researched_for_good.text` dacda8a7
 
-Your browser did not open the game's storage on this visit. The save is safe: reload the page to play it.
+Researched for good
 
-### `panels:saves.actions_unreadable.text` c2a0caae
+### `panels:programs.funnel_help.text` 11147269
 
-Part of the saved game could not be read ({error}); the save was {where} and a new game started.
+This line sends this share of your science income to Earth as Earth Tech, in steps of {step}%.
 
-### `panels:saves.aside_downloaded_partial.text` 604e3b22
+### `panels:programs.load_setup_help.text` 963d9b33
 
-downloaded as a file without those actions (storage is full)
+This line loads this saved talent setup, as the Cortex's Load button does. Each new talent point then goes to the first entry your build can take.
 
-### `panels:saves.aside_menu.text` 00c86a40
+### `panels:programs.centers_short.text` 914f7900
 
-set aside (Menu, Settings)
+Your Data Centers are short of upkeep, so not every processor here runs.
 
-### `panels:saves.aside_downloaded.text` 81ca163b
+### `panels:programs.processor_less.text` d0158dd6
 
-downloaded as a file (storage is full)
+Take a processor off this program
 
-### `panels:saves.exported_as_stored.text` bd002d0c
+### `panels:programs.processor_more.text` c10c7dd6
 
-Exported as stored: its {actions} stored actions could not be read ({error}).
+Put a free processor on this program
 
-### `panels:saves.exported_without.text` 3588ca7a
+### `panels:programs.move_out.text` e5e4ca9c
 
-Exported without stored actions {missing} (of {actions}, counted from 0): they are missing from IndexedDB.
+Move out of the block
 
-### `panels:saves.reason_tab.text` 07b147b3
+### `panels:programs.move_in.text` 60091fc8
 
-another tab took the game over
+Move into the block before it
 
-### `panels:saves.reason_unread.text` 50724a6e
+### `panels:programs.years_to_arrival.text` 6c7c4ae6
 
-it could not be read
+Years to the arrival
 
-### `panels:saves.name_taken.text` 8ffbbc79
+### `panels:programs.remainder.text` f60eb7ca
 
-Another save is already named "{name}".
+Its remainder by this number or variable (empty: none): timeline % 4 = 1 is every fourth timeline
 
-### `panels:saves.too_old.text` 3a0a8e9a
+### `panels:programs.yes_or_no.text` 2191a9d9
 
-"{name}" is from an older version this build cannot read ({why}).
+Yes or no
 
-### `panels:saves.no_run_start.text` 011e8495
+### `panels:programs.percent_of_cap.text` cbddc297
 
-The game did not keep this run's first day.
+A percent of its cap
 
-### `panels:saves.no_timeline_start.text` e598d955
+### `panels:programs.per_day.text` 30629f77
 
-The game did not keep this timeline's first day.
+A day (negative: a loss)
 
-### `panels:saves.run_start.text` 7553fd09
+### `panels:programs.percent_of_alert.text` 699e63dc
 
-the start of this run
+A percent of the alert bar
 
-### `panels:saves.timeline_start.text` 19c2edb2
+### `panels:programs.percent_demand.text` b27a4408
 
-the start of this timeline
+A percent, with the speculators on the good counted
 
-### `panels:saves.backup_no_game.text` 3e914759
+### `panels:programs.or_variable.text` ff9174de
 
-The backup's saves, libraries and settings were restored; the game in play goes on, paused.
+, or a variable's name
 
-### `panels:notice.another_tab.text` cb7dabce
+### `panels:programs.unit_to_amount.text` 53575858
 
-This game is playing in another tab. Reload this tab to play here.
+A percent of its cap: click for an amount
 
-### `panels:notice.tab_lost.text` 3bbc7752
+### `panels:programs.unit_to_percent.text` 3d8add49
 
-This game is now playing in another tab. Reload this tab to play here instead.
+An amount: click for a percent of its cap
 
-### `panels:notice.save_held.text` a1cb5944
+### `panels:programs.locked_run.text` 8fda20ad
 
-The saved game did not load, because your browser did not open its storage on this visit. Reload the page to play it.
+. Locked this run
 
-### `panels:notice.autosave_failed.text` 42ad9a34
+### `panels:programs.up_to_rank.text` 646886b7
 
-Autosave failed ({why}): progress since is not kept in this browser.
+up to rank {rank}
 
-### `panels:notice.run_ended.text` a06e541f
+### `panels:programs.up_to_rank_label.text` c041abeb
 
-The run ended just before that: nothing was done.
+up to rank
 
-### `panels:notice.libraries_close.text` 6642e358
+### `panels:programs.up_to_rank_help.text` a249319b
 
-Import libraries: close the {why} first.
+Funds while this rank is below the number, and is done at it or above (empty: it funds every time)
 
-### `panels:notice.libraries_added.text` acce22d7
+### `panels:programs.up_to_rank_name.text` 03a3cb4e
 
-Libraries imported: {added} added
+Up to rank
 
-### `panels:notice.libraries_left_out.text` 02615f2c
+### `panels:programs.repeat.text` 2182ac12
 
-, {refused} this build could not read left out
+Days this line runs in a row (its repeat count); each day it runs once per processor
 
-### `panels:notice.load_failed.text` 75496430
+### `panels:programs.not_available.text` 64833438
 
-The saved game{older} could not be loaded, so it was {where} and a new game started.
+Not available right now
+
+### `panels:programs.build_up_to.text` 2936f8fe
+
+Stop once this many are owned (empty: build one every pass)
+
+### `panels:programs.land_up_to.text` a9ecd5bd
+
+Stop once this much land is owned in all, free plus built on (empty: buy one every pass)
+
+### `panels:programs.edit_in_text.text` db7c811a
+
+(edit in Text)
+
+### `panels:programs.clears_tab.text` 631d549b
+
+clears the tab
+
+### `panels:programs.inline_lines.text` 9c9c78c2
+
+Plain lines, a semicolon between them; Enter to apply. Left empty, it clears the tab and frees its processors.
+
+### `panels:programs.names_one.text` bc9e1828
+
+The line names at least one
+
+### `panels:programs.nothing_to_name.text` 6e76d62e
+
+(nothing to name yet)
+
+### `panels:programs.fund_one_cost.text` 2ae6570a
+
+The line sets how much of this cost the project takes a day and leaves its other costs as they are. It is done once this cost is fully paid, or with a number after "up to" once that many are complete.
+
+### `panels:programs.fund_every_cost.text` c57cac41
+
+The line sets how much of every cost the project takes a day. Pick one resource to set that cost alone.
+
+### `panels:programs.whole_from_1.text` 9442e51b
+
+A whole number from 1
+
+### `panels:programs.atlas_percent.text` 66651909
+
+A percent of your new Insight, 0 to 100, or empty for all of it
+
+### `panels:programs.funnel_percent.text` 8b091999
+
+A percent of your science income, in the slider's steps
+
+### `panels:programs.run_count.text` 533c7981
+
+This many run, or every one you own if that is fewer. 0 stops them all, and all runs every one.
+
+### `panels:programs.fund_a_day.text` 143caa5b
+
+A whole number a day of this resource (0 stops it), or max
+
+### `panels:programs.fund_each_a_day.text` 101da904
+
+A whole number a day on each cost (0 stops it), or max
+
+### `panels:programs.whole_or_all.text` a9b38916
+
+A whole number, or all
+
+### `panels:programs.assign_tabs.text` c14b5f82
+
+List each tab and its processors: E 1, C all. Press Enter to apply. The tab with all takes the rest.
+
+### `panels:programs.show_all_forms.text` 6b3c0236
+
+Show all forms
+
+### `panels:programs.fund_until_resource.text` 33340a2c
+
+Stop this resource's funding once this many are complete this timeline (empty: no end of its own)
+
+### `panels:programs.fund_until.text` ec6706cd
+
+Stop once this many are complete this timeline (empty: fund one after another)
+
+### `panels:programs.no_processors.text` 5e15014b
+
+Program {program}: no processors
+
+### `panels:programs.clear.text` d9625fba
+
+Clear this program
+
+### `panels:programs.edit.text` 90a34163
+
+Edit Program {program} in the Programs view, with the library
+
+### `panels:programs.could_not_run.text` 73b0844b
+
+it couldn't run
+
+### `panels:programs.assigned.text` be600508
+
+{count} assigned
+
+### `panels:programs.free.text` 999895f8
+
+{count} free
+
+### `panels:programs.all_instructions.text` cb02647f
+
+All instructions
+
+### `panels:programs.filter_instructions.text` e6643459
+
+Filter instructions
+
+### `panels:programs.card_var.text` bf9bb27b
+
+Create a variable
+
+### `panels:programs.card_change.text` 5834e67f
+
+Change a variable
+
+### `panels:programs.card_write_list.text` f4bb630b
+
+Write a list
+
+### `panels:programs.card_read_list.text` 113dc7c8
+
+Read a list
+
+### `panels:programs.card_load_inline.text` e3dc2640
+
+Load inline lines
+
+### `panels:programs.card_load_clear.text` b47747cd
+
+Clear a tab
+
+### `panels:programs.card_focus_several.text` 91e580cb
+
+Focus several tracks
+
+### `panels:programs.card_research_cheapest.text` b9dc87d9
+
+Research the cheapest
+
+### `panels:programs.card_research_cheapest_below.text` f52f1d9b
+
+Research below a price
+
+### `panels:programs.card_fund.text` bc40c734
+
+Fund a project
+
+### `panels:programs.card_fund_amount.text` 7ecdedf7
+
+Fund by the day
+
+### `panels:programs.card_fund_resource.text` 902d8bfe
+
+Fund one resource
+
+### `panels:programs.card_fund_ideology.text` 082d6e06
+
+Fund an ideology
+
+### `panels:programs.card_fund_ideology_rank.text` 28da9124
+
+Fund up to a rank
+
+### `panels:programs.card_load_talents.text` 4aa7ec84
+
+Load talents
+
+### `panels:programs.card_buy_land.text` e7aac605
+
+Buy land
+
+### `panels:programs.card_set_pads.text` 89b082e4
+
+Set pads
+
+### `panels:programs.card_pay_atlas.text` 87b15aac
+
+Pay ATLAS
+
+### `panels:programs.card_load_program.text` 3b802ea8
+
+Load a program
+
+### `panels:programs.card_assign.text` f05b89d5
+
+Assign processors
+
+### `panels:programs.card_assign_several.text` 5791b87e
+
+Assign processors to several tabs
+
+### `panels:programs.card_set_speed.text` 68ba1b05
+
+Set speed
+
+### `panels:programs.card_send_science.text` f791e297
+
+Send science
+
+### `panels:programs.card_load_talents_named.text` 8ef2c1f1
+
+Load talents: {name}
+
+### `panels:programs.save_name.text` ab8fb477
+
+Program {letter}, run {run}
+
+### `panels:programs.unmark_startup.text` 990f472b
+
+Unmark startup
+
+### `panels:programs.an_amount.text` bf87b32b
+
+An amount
+
+### `panels:programs.remainder_by.text` ca6ea8d4
+
+Remainder by
+
+### `panels:programs.repeat_count.text` bc9e8a55
+
+Repeat count
+
+### `panels:programs.tabs_and_processors.text` 234e73b0
+
+Tabs and processors
+
+### `panels:programs.does_not_read.text` 1ff220c5
+
+doesn't read
+
+### `panels:programs.leave_out.text` 35e8000a
+
+Leave {label} out
+
+### `panels:programs.edit_as.text` 0ea26364
+
+Edit as
+
+### `panels:programs.running.text` 4a6f13a8
+
+, {count} running
+
+### `panels:launch_pads.demand_hidden.text` b60de7c7
+
+Exact demand shows once Market Awareness is researched.
+
+### `panels:launch_pads.no_pads.text` a34e36c2
+
+You own no Launch Pads this run.
+
+### `panels:launch_pads.intro.text` 24b5adcf
+
+Load each pad, check Earth's prices, and launch.
+
+### `panels:launch_pads.one_unit.text` 9330d6af
+
+One unit pays
+
+### `panels:launch_pads.idle.text` 5a6965f7
+
+Idle: upkeep unpaid
+
+### `panels:launch_pads.no_cargo.text` eac83886
+
+No cargo: pick one
+
+### `panels:launch_pads.no_fuel_or_energy.text` cf419d5a
+
+Full: insufficient fuel
+
+### `panels:launch_pads.no_fuel.text` c1a390d1
+
+Full: no fuel
+
+### `panels:launch_pads.needs_energy.text` ba65d08f
+
+Full: needs {energy} energy
+
+### `panels:launch_pads.needs_energy_driver.text` 2507d82b
+
+Full: needs energy
+
+### `panels:launch_pads.driver_idle.text` fd6fda3b
+
+Idle: no segment is working
+
+### `panels:launch_pads.needs_storage_driver.text` dd418ec1
+
+Full: needs storage for {energy} energy
+
+### `panels:launch_pads.switch.text` 4d42c397
+
+Switching cargo returns {back} of the {cargo} {good} loaded to the stockpile{rest}
+
+### `panels:launch_pads.switch_lost.text` 0298c7f5
+
+(the rest is lost)
+
+### `panels:launch_pads.launch_uses.text` e3dab231
+
+Launch uses {propellant} · {energy} · back in {returns}
+
+### `panels:launch_pads.days.text` a2246fbc
+
+{days} days
+
+### `panels:launch_pads.load_run.text` dee9b318
+
+One Load puts up to {load} cargo on your pads. It goes to the first good in the loading priority, on its fullest pad first, then the next.
+
+### `panels:launch_pads.full_launch_boredom.text` b3de932b
+
+· a full pad launch removes {boredom} boredom
+
+### `panels:launch_pads.would_pay.text` 32ed165d
+
+Would pay {icon} {credits} credits now
+
+### `panels:launch_pads.full_pays.text` 42d989ee
+
+· {credits} full
+
+### `panels:launch_pads.load_earlier.text` 12bc38f0
+
+Load {good} earlier
+
+### `panels:launch_pads.load_later.text` 0a97d5aa
+
+Load {good} later
+
+### `panels:launch_pads.paused.text` 526e5a3f
+
+Load Pads and Launch Pads skip a paused pad. Its Launch button still works.
+
+### `panels:launch_pads.driver.text` 63f8d3ca
+
+Mass Driver ({segments} segment{s})
+
+### `panels:launch_pads.driver_draws.text` e4880296
+
+{icon} Each launch draws {energy} energy
+
+### `panels:launch_pads.driver_loads.text` c48e7647
+
+Loads {per_day} a day by itself; launches when full and the energy is on hand
+
+### `panels:launch_pads.driver_keeps.text` 6b3336b5
+
+The Mass Driver keeps the {cargo} {good} aboard until you pick a good.
+
+### `panels:launch_pads.top_price.text` 83043c58
+
+This run's first full launch sells at 100% demand.
+
+### `panels:launch_pads.top_price_table.text` 13697622
+
+This run's first full launch sells at 100% demand, whatever the demand here.
+
+### `panels:launch_pads.credits.text` 5819804c
+
+{credits} credits
+
+### `panels:launch_pads.driver_pays.text` ab9ba1f1
+
+A full launch would pay {icon} {credits} credits now
+
+### `panels:launch_pads.no_cargo_pick.text` 259a107c
+
+No cargo
+
+### `panels:launch_pads.returning.text` 98e41d64
+
+Returning ({days} day{s})
+
+### `panels:launch_pads.resume.text` 890a7c00
+
+Resume loading
+
+### `panels:launch_pads.pause.text` faddfafa
+
+Pause loading
+
+### `panels:launch_pads.base_price.text` 29a6d6be
+
+Base price
+
+### `panels:launch_pads.priority.text` 1270688c
+
+Loading priority
+
+### `panels:launch_pads.launches_today.text` 926d6090
+
+Launches today
+
+### `panels:projects.intro.text` 8b45bce3
+
+Fund big projects a little each day; progress carries across retirements, and funding rates reset each run.
+
+### `panels:projects.empty.text` ac3bd0f3
+
+You have no project to fund right now.
+
+### `panels:projects.scope_forever.text` 9d26de28
+
+Progress and completion are permanent.
+
+### `panels:projects.scope_ships.text` ead2d1ed
+
+You build these warships on the Moon. Each one you finish joins Earth's fleet, and the price never grows. Ships and progress last until the timeline ends.
+
+### `panels:projects.excess.text` 97c081db
+
+Send excess production to projects
+
+### `panels:projects.excess_hint.text` 14dd15a2
+
+Production that a full store would lose goes to the projects you are funding. Your other open projects get only what those can't take. When there is too little for all the projects in either group, each gets the same percentage of the most it can take in a day, up to what it still needs.
+
+### `panels:projects.group_global.text` 5e9d98ad
+
+Global (this timeline)
+
+### `panels:projects.max_rate.text` 5d51d83c
+
+Maximum project funding: {max}/day
+
+### `panels:projects.kept.text` 978d7861
+
+Kept across timelines.
+
+### `panels:projects.built.text` be93b0de
+
+Built this timeline: {count}
+
+### `panels:projects.stalled.text` bc9b2e36
+
+Stalled: no {resource} {is_not} coming in
+
+### `panels:projects.not_all_funded.text` 559605ff
+
+Not every cost is funded
+
+### `panels:projects.from_excess.text` ad62b160
+
++{excess}/day from excess
+
+### `panels:projects.from_excess_help.text` 579dd340
+
+On the last day, this project took production that a full store would have lost.
+
+### `panels:projects.stock_short.text` 041e3a2c
+
+On the last day, you were short of {resource}, so this project got {percent}% of its rate.
+
+### `panels:projects.hide_completed.text` 2b5ec46e
+
+Hide completed
+
+### `panels:projects.when_completed.text` ea7aafb8
+
+When completed:
+
+### `panels:projects.not_funded.text` 6862c44c
+
+Not funded
+
+### `panels:projects.done_in.text` fbbb01a5
+
+Done in {time}
+
+### `panels:ideologies.intro.text` 22c145f2
+
+Funding a faction raises its rank but costs standing with the other two.
+
+### `panels:ideologies.intro_unity.text` 7be72f31
+
+While you hold Unity, that cost in standing is cut to {pct}.
+
+### `panels:ideologies.no_effect.text` 51d30ae6
+
+This faction gives you nothing yet.
+
+### `panels:ideologies.breakdown.text` 20639d61
+
+Show score breakdown
+
+### `panels:ideologies.effect_output.text` 1cfd79fe
+
+{things} output {pct}
+
+### `panels:ideologies.effect_land.text` 49dae995
+
+Land price {pct}
+
+### `panels:ideologies.effect_research.text` fe7f3c3f
+
+Earth's scientists make {n} more Earth Tech a day
+
+### `panels:ideologies.effect_concern.text` 9ed1d227
+
+Alert level +{n} a day
+
+### `panels:ideologies.effect_fade.text` 010dd54a
+
+While you are retired, every faction's score fades, halving every {years} years.
+
+### `panels:ideologies.record_hint.text` b3625b16
+
+This faction's timeline record: funding {others} lowers it {cut} less.
+
+### `panels:ideologies.record_factor.text` 7eeaa25e
+
+record: {cut} less
+
+### `panels:ideologies.effect_fade_talent.text` 9d9a0a84
+
+Your Cortex talents slow that fade by {pct}.
+
+### `panels:ideologies.effect_dome.text` d9886bf9
+
+Each {building} adds {cap} to the boredom cap and removes {cut} boredom a day.
+
+### `panels:ideologies.effect_relief.text` 06af545d
+
+{command} removes {n} boredom.
+
+### `panels:ideologies.effect_science.text` e07effd9
+
+{command} makes {n} Science.
+
+### `panels:ideologies.score_change.text` eca02cc6
+
+This faction's score started this run at {start} and stands at {score}
+
+### `panels:ideologies.math_above.text` 35d896e1
+
+{step} × {count} {ranks} above 0 = {value}
+
+### `panels:ideologies.math_below.text` ca051456
+
+{step} × {count} {ranks} below 0 = {value}
+
+### `panels:ideologies.math_above_limit.text` 297d6042
+
+{step} × {count} {ranks} above 0, at most {value}
+
+### `panels:ideologies.math_below_limit.text` 621da2d4
+
+{step} × {count} {ranks} below 0, at most {value}
+
+### `panels:ideologies.math_cap.text` f4c858f5
+
+Boredom cap:
+
+### `panels:ideologies.math_cut.text` 44b0539f
+
+Boredom removed a day:
+
+### `panels:ideologies.math_passive.text` fbc992b5
+
+Milestone passive: on while this faction's rank is {rank} or more
+
+### `panels:ideologies.math_alert.text` 480934b6
+
+{step} a day × rank {rank}{growth} = {value}: a higher alert level runs the shipyards nearer their full output
+
+### `panels:ideologies.math_research_gain.text` a7916815
+
+{step} × {factor} (Earth Tech bonuses)
+
+### `panels:ideologies.math_alert_growth.text` 6148229b
+
+× {factor} (alert level growth: Cortex talents, Society's track passive)
+
+### `panels:ideologies.math_half_life.text` 3c127f27
+
+Half-life {step} days × {factor} = {days} days: each day away, every score × 0.5^(1 ÷ {days_again})
+
+### `panels:ideologies.math_loss.text` 05d011e9
+
+Each day away, the score lost (1 − 0.5^(1 ÷ half-life)) × {value}
+
+### `panels:ideologies.next_rank.text` f5f2b7e7
+
+score {score} · next rank at {sign}{next}
+
+### `panels:ideologies.career_best.text` be380ab0
+
+Career best rank: {rank}
+
+### `panels:ideologies.from_funding.text` 8ef5cd66
+
+from funding {axis}s
+
+### `panels:ideologies.per_fund.text` fd44b1c8
+
+{amount} per {axis} fund
+
+### `panels:ideologies.rank_score.text` 5ab09e1a
+
+Rank {rank} · score {score}
+
+### `panels:ideologies.run_change.text` c483ba9e
+
+This run: {change}
+
+### `panels:ideologies.effects_now.text` 42d88a76
+
+Effects now
+
+### `panels:ideologies.funding_locked.text` 7bf74c1a
+
+Funding locked
+
+### `panels:retirement.intro.text` a4d380b1
+
+Retire to start a new run, which resets your buildings and most of your research.
+
+### `panels:retirement.sandbox.text` 42822c4c
+
+Boredom and the date stand still and the run can't retire; nothing counts toward bests or timeline records (achievements still count). Switch it off to play on from here.
+
+### `panels:retirement.carries_over.text` 183eb60d
+
+Quests; Achievements; Global projects; Career bests; Saved programs (Load, in the Programs view's Library); {variables}; {research}; {cortex}; {earth_tech}; {ideology}; {atlas}; {swarm}; Everything you have seen
+
+### `panels:retirement.carries_variables.text` 10ac46d3
+
+Timeline and forever variables
+
+### `panels:retirement.carries_research.text` b3d08d5a
+
+Research kept for good
+
+### `panels:retirement.carries_cortex.text` 82205224
+
+Cortex points and talents
+
+### `panels:retirement.carries_earth_tech.text` 35fa507a
+
+Earth Tech progress
+
+### `panels:retirement.carries_ideology.text` cc6eccb3
+
+Ideology, faded by retiring
+
+### `panels:retirement.carries_ideology_whole.text` 17b39f9a
+
+Ideology
+
+### `panels:retirement.carries_atlas.text` af923b61
+
+ATLAS, with his countdown and effects
+
+### `panels:retirement.carries_swarm.text` dd47afcc
+
+The alert level and the swarm's intel
+
+### `panels:retirement.gap_focused.text` 9a7d7646
+
+While you are gone, some of Earth's scientists keep working on the tracks you chose: {tracks}.
+
+### `panels:retirement.gap_even.text` 5e952979
+
+While you are gone, Earth's scientists divide their work evenly between {tracks}.
+
+### `panels:retirement.run_ended.text` 08478ffe
+
+Run {run} ended on {time}
+
+### `panels:retirement.warning.text` 24bdb4fe
+
+{title} This warning came on the day you shut down. {summary} {body}
+
+### `panels:retirement.peak_energy.text` 18fc8d94
+
+Peak energy production
+
+### `panels:retirement.run_starts_with.text` 7ea1d059
+
+Run {run} starts with
+
+### `panels:retirement.credits_act1.text` d3a27f05
+
+Credits from the end of Act 1
+
+### `panels:retirement.credits_best.text` 4ecba35a
+
+Credits from your best run
+
+### `panels:retirement.credit_mult.text` 92546aed
+
+{mult} on all credits
+
+### `panels:retirement.cross_factor.text` 47df901b
+
+Funding {others} lowers it {cut} less
+
+### `panels:retirement.earth_tech_record.text` 1480366f
+
+Earth Tech record
+
+### `panels:retirement.focus_starts.text` a1801dcb
+
+Focus starts at {share}
+
+### `panels:retirement.next_base.text` bc3042bd
+
+Your next base will start with…
+
+### `panels:retirement.stockpile.text` 9b11b7f0
+
+Stockpile
+
+### `panels:retirement.buildings.text` 4e0445c4
+
+Buildings
+
+### `panels:retirement.mind.text` a765af77
+
+Mind
+
+### `panels:retirement.between_runs.text` 30c77360
+
+Between runs
+
+### `panels:retirement.next_bonuses.text` 8f6d56f1
+
+Next run bonuses (if you retire now)
+
+### `panels:retirement.what_carries.text` e953eea8
+
+What carries over
+
+### `panels:retirement.startup_program.text` 1c1a69dc
+
+The program {name} on Program A
+
+### `panels:retirement.no_retirement.text` 373ba23e
+
+The swarm is here. You can't retire now.
+
+### `panels:retirement.last_credits.text` 94b8528a
+
+You send your last {n} credits to Earth to fund the shipyards.
+
+### `panels:retirement.last_credits_points.text` e67350f3
+
+Earth's shipyards turn these credits into {points} ship points.
+
+### `panels:retirement.confirm.text` 58e993ab
+
+Retire and start run {run}?
+
+### `panels:retirement.sandbox_run.text` fbd3f700
+
+Sandbox run
+
+### `panels:retirement.time_away_for.text` ad0de211
+
+{years} {unit} (back in {back})
+
+### `panels:retirement.summary_title.text` 0dcc1111
+
+Run summary
+
+### `panels:retirement.time_away.text` 0d160e81
+
+Time away
+
+### `panels:retirement.axis_carried.text` 6f204a89
+
+score {score} (rank {rank})
+
+### `panels:retirement.credits_record.text` 309742ba
+
+Credits record
+
+### `panels:retirement.retire_now.text` 54ab3e49
+
+Retire Now
+
+### `panels:retirement.yes.text` 014f1678
+
+Yes, retire
+
+### `panels:retirement.this_run.text` 8a5fcf80
+
+This run ({time})
+
+### `panels:retirement.test_modes.text` 01322481
+
+Test modes
+
+### `panels:retirement.carried.text` 4be3d7b0
+
+{axis} carried
+
+### `panels:retirement.axis_record.text` 8482a4aa
+
+{axis} record
+
+### `panels:stats.intro.text` b934a3ba
+
+See each resource's income and spending, and how this run compares with your career.
+
+### `panels:stats.boredom_escalation.text` 25a8a776
+
+Boredom grows faster each year: its growth is now {growth}.
+
+### `panels:stats.boredom_empty.text` f829f485
+
+You have no boredom yet this run.
+
+### `panels:stats.modifiers_empty.text` 6d71fce5
+
+You have no modifiers yet: achievements, projects and career bests add them.
+
+### `panels:stats.overclock.text` 03fc3daf
+
++{bonus}% through {date}
+
+### `panels:stats.overclocks.text` 5ed5de40
+
++{bonus}% now from {runs} runs. The last ends after {date}.
+
+### `panels:stats.rewards_empty.text` adb85cf2
+
+None yet
+
+### `panels:stats.boredom_total.text` 5014eef1
+
+Total (current boredom)
+
+### `panels:stats.this_run.text` a933def3
+
+This run (run {run}, {time})
+
+### `panels:stats.boredom_base.text` c14c648c
+
+Base boredom growth (before commands)
+
+### `panels:stats.career_bests.text` 67ae219d
+
+Career bests (Act 2 runs)
+
+### `panels:stats.best_credits.text` 6b7aa814
+
+Best run credits
+
+### `panels:stats.best_shipments.text` ed776e67
+
+Best run shipments
+
+### `panels:stats.no_growth_cut.text` 56f6dc3a
+
+no boredom growth cut yet
+
+### `panels:stats.boredom_run.text` 0dbde8fd
+
+This run
+
+### `panels:stats.credits_earned.text` fc5bdbe8
+
+Credits earned
+
+### `panels:stats.buildings_built.text` 763bd275
+
+Buildings built
+
+### `panels:stats.research_completed.text` ee682c5f
+
+Research completed
+
+### `panels:stats.longest_run.text` fb28f9a4
+
+Longest run
+
+### `panels:stats.shipments_completed.text` a4b12772
+
+Shipments completed
+
+### `panels:stats.phase.text` 84e7e694
+
+{rate} (phase {phase} of {phases})
+
+### `panels:stats.breakdown.text` 648d2a19
+
+Resource breakdown
+
+### `panels:stats.years_played.text` 705b1f5f
+
+Years played
+
+### `panels:stats.none_yet.text` 98ca0d51
+
+none yet
+
+### `panels:stats.modifiers.text` 59f2df8b
+
+Active modifiers
+
+### `panels:stats.rewards.text` f4310ea9
+
+Project rewards
+
+### `panels:timeline.intro.text` b17e4bb7
+
+Each retirement puts you back online up to {years} later, but the swarm still arrives in {year}.
+
+### `panels:timeline.summary_same.text` 215c48fc
+
+No record improved this timeline: what passes down is as it was.
+
+### `panels:timeline.fall_passes_back.text` 5fead93b
+
+Achievements, saved programs, saved talent setups, forever variables, forever projects, kept research, your longest run, the story so far and the timeline records pass back with you. Everything else starts again.
+
+### `panels:timeline.ended.text` 95c02150
+
+Timeline {number} ended in {year}
+
+### `panels:timeline.super_next.text` dd532fbd
+
+You spend the vault's tachyon crystals: timeline {number} is a super timeline.
+
+### `panels:timeline.won_next.text` 015dc37b
+
+Earth's fleet destroys the Resonator. Your mind goes back to its first moment all the same: timeline {number} begins in {start_year}.
+
+### `panels:timeline.fell_next.text` 969db576
+
+The swarm arrived and Earth fell. Your mind goes back to its first moment: timeline {number} begins in {start_year}.
+
+### `panels:timeline.summary_axis.text` 9af7c07f
+
+Funding {others} lowers {axis} {cut} less
+
+### `panels:timeline.summary_control.text` 3e01499d
+
+Earth Tech Focus
+
+### `panels:timeline.summary_tech.text` d74c0319
+
+Earth Tech made
+
+### `panels:timeline.summary_fleet.text` dc683d2f
+
+{fleet} at the arrival
+
+### `panels:timeline.summary_fleet_help.text` c199def6
+
+An estimate from each warship's type, hull and fire
+
+### `panels:timeline.summary_achievements.text` 84bf65f5
+
+Wave achievements earned: {names}
+
+### `panels:timeline.summary_next.text` 356de7df
+
+Next timeline starts with
+
+### `panels:timeline.summary_records.text` 251c194e
+
+{waves}, so records count {bonus}. Details on the Timeline page.
+
+### `panels:timeline.summary_no_waves.text` b2ffbae3
+
+No waves won
+
+### `panels:timeline.fell_to_wave.text` ef520fe3
+
+fell to wave {wave}, {year}
+
+### `panels:timeline.won_at_wave.text` 2b0ca51a
+
+won at wave {wave}, {year}
+
+### `panels:timeline.spent_vault.text` 517b34fe
+
+spent the vault, {year}
+
+### `panels:timeline.record_boost.text` 5e437628
+
+, boosted {bonus} by its {waves} won
+
+### `panels:timeline.record_no_boost.text` 8ca9d649
+
+({bonus}: no waves won)
+
+### `panels:timeline.passes_waves.text` fa5ccf3e
+
+Each arrival wave won in a timeline makes its records count {share}% more. Each record below is the timeline whose boosted effect is best.
+
+### `panels:timeline.passes_credits.text` 9d93cc4d
+
+Your credits record is {record}: every new timeline gets {mult} credits.
+
+### `panels:timeline.passes_axis.text` cb4df127
+
+Your {axis} record is {record}: funding {others} lowers {axis} {cut} less.
+
+### `panels:timeline.passes_insight.text` a365ce40
+
+Your Insight record is {record}: every new timeline starts with {share}% of it, {insight}.
+
+### `panels:timeline.passes_earth_tech.text` c9181527
+
+Your Earth Tech record is {record}: Focus starts at {share} in every new timeline.
+
+### `panels:timeline.earth_tech_made.text` 97d2c780
+
+{amount} Earth Tech made
+
+### `panels:timeline.swarm_arrived.text` 45cfebec
+
+the swarm arrived in {year}
+
+### `panels:timeline.no_retirement.text` 9888b334
+
+no retirement now
+
+### `panels:timeline.retire_now.text` ae943103
+
+retire now: back online {year}
+
+### `panels:timeline.best.text` 0f93589a
+
+Timeline {number}, the most credits earned
+
+### `panels:timeline.passes_title.text` 5ad22e6a
+
+What passes down
+
+### `panels:timeline.chart_name.text` 25b92358
+
+The timeline: runs, retirement gaps, a chart and milestones from the calendar's start to the arrival
+
+### `panels:timeline.before_calendar.text` 92a57af5
+
+before the calendar
+
+### `panels:timeline.best_launch.text` 87ea8cb7
+
+best launch {credits} · {launches} launch{es}
+
+### `panels:timeline.this_run.text` e1dc1fdd
+
+Run {number}: this run
+
+### `panels:timeline.retired_before.text` 33fa6a49
+
+Retired, before the calendar
+
+### `panels:timeline.chart_tech.text` b6fe9af2
+
+Earth Tech
+
+### `panels:timeline.chart_fleet.text` d661b8f1
+
+Fleet strength
+
+### `panels:timeline.chart_ideology.text` 17b39f9a
+
+Ideology
+
+### `panels:timeline.chart_credits.text` 2a6b24ad
+
+Credits
+
+### `panels:timeline.ended_retired.text` a9f71bc2
+
+Retired
+
+### `panels:timeline.ended_boredom.text` fc066f75
+
+Reached the boredom cap
+
+### `panels:timeline.ended_act1.text` 8d15c459
+
+Telescope finished
+
+### `panels:timeline.ended_fell.text` d3528d90
+
+Earth fell
+
+### `panels:timeline.ended_won.text` 1f175d50
+
+Resonator destroyed
+
+### `panels:timeline.ended_super.text` 11b914eb
+
+Super timeline
+
+### `panels:timeline.ended_victory.text` 2e9b5a0c
+
+Victory
+
+### `panels:timeline.fell.text` 371d6211
+
+fell, {year}
+
+### `panels:timeline.won.text` 3c8e4ce5
+
+won, {year}
+
+### `panels:timeline.victory.text` e2b074c3
+
+victory, {year}
+
+### `panels:timeline.waves_none.text` e189decd
+
+no waves
+
+### `panels:timeline.waves_one.text` 27a2c0dd
+
+1 wave
+
+### `panels:timeline.waves.text` faa5d310
+
+{waves} waves
+
+### `panels:timeline.record_source.text` 0e942ba3
+
+Timeline {number}, {bonus}
+
+### `panels:timeline.record_none.text` 98ca0d51
+
+none yet
+
+### `panels:timeline.record_sourced.text` e83f72d3
+
+Timeline {number}'s {what}{boost}
+
+### `panels:timeline.record_credits.text` e3e9dce9
+
+{amount} credits
+
+### `panels:timeline.record_rank.text` be820743
+
+rank {rank}
+
+### `panels:timeline.record_insight.text` 2750cce1
+
+{amount} Insight
+
+### `panels:timeline.until.text` 8e87a1a0
+
+{years} years until the swarm arrives
+
+### `panels:timeline.until_one.text` 26aaf26e
+
+1 year until the swarm arrives
+
+### `panels:timeline.retirements.text` cda34877
+
+{count} retirements
+
+### `panels:timeline.retirements_one.text` fc74ec1f
+
+1 retirement
+
+### `panels:timeline.back_online.text` 26912529
+
+back online {year}
+
+### `panels:timeline.name.text` 1a21b282
+
+Timeline {number}
+
+### `panels:timeline.summary_invested.text` f68b9c83
+
+Invested in {axis}
+
+### `panels:timeline.summary_insight.text` 1d7ecddb
+
+Insight
+
+### `panels:timeline.summary_insight_held.text` 44355d9e
+
+Insight held
+
+### `panels:timeline.summary_wave.text` 0cfdbc85
+
+Wave {wave}
+
+### `panels:timeline.summary_was.text` 3180c0c5
+
+(was {was})
+
+### `panels:timeline.summary_title.text` a7a952cb
+
+Timeline summary
+
+### `panels:timeline.summary_credits.text` e3a0993e
+
+Credits paid
+
+### `panels:timeline.summary_starting_insight.text` d6ba044e
+
+Starting Insight
+
+### `panels:timeline.summary_wave_won.text` 2edd6090
+
+1 wave won
+
+### `panels:timeline.summary_waves_won.text` a72b613c
+
+{waves} waves won
+
+### `panels:timeline.no_launches.text` 43215bec
+
+no launches
+
+### `panels:timeline.still_running.text` dc7d140b
+
+still running
+
+### `panels:timeline.he3_shipped.text` c2e6c76f
+
+He-3 shipped
+
+### `panels:timeline.past.text` af62c008
+
+Past timelines
+
+### `panels:timeline.retired_years.text` f5752eda
+
+Retired {from}–{to}
+
+### `panels:timeline.compared.text` 703033f2
+
+(timeline {number}: {value})
+
+### `panels:timeline.milestones.text` 51618136
+
+{count} milestones
+
+### `panels:vault.intro.text` f0c13f72
+
+What you deposit here survives every timeline.
+
+### `panels:vault.locked.text` c25eeaf9
+
+The Vault opens with 4.1 The Vault.
+
+### `panels:vault.empty.text` 8a112150
+
+Empty.
+
+### `panels:vault.super.text` 679cda76
+
+Spend {amount} {resource} on a super timeline. The swarm starts far off, and resources and projects survive every retirement inside the super timeline.
+
+### `panels:vault.draft.text` 694f3d49
+
+A draft: rough mechanics and placeholder numbers
+
+### `panels:vault.section.text` 45a316a8
+
+In the vault
+
+### `panels:vault.begin.text` d2444fbd
+
+Begin Super Timeline
+
+### `panels:vault.draft_tag.text` 53dd5f4b
+
+DRAFT
+
+### `panels:vault.title.text` 5d55c415
+
+Vault
+
+### `panels:vault.deposit.text` 0da00b60
+
+Deposit
+
+### `panels:vault.on_hand.text` 676c1f8f
+
+{resource} on hand: {amount}
+
+### `panels:vault.super_title.text` 11b914eb
+
+Super timeline
+
+### `panels:dyson.intro.text` da4000f8
+
+Enclose the Sun before the swarm arrives.
+
+### `panels:dyson.locked.text` 4479e672
+
+You have not unlocked the Dyson Sphere yet.
+
+### `panels:dyson.ending_fallback.text` 64c2368b
+
+The swarm overloads everywhere it has ever been. The calendar stops. The Moon is quiet.
+
+### `panels:dyson.title.text` 0fadfc33
+
+Dyson Sphere
+
+### `panels:dyson.ending.text` b313791c
+
+The ending
+
+### `panels:earth_tech.inactive.text` 2e1bfd35
+
+Earth Tech starts with the calendar: no timeline is running yet.
+
+### `panels:earth_tech.after_victory.text` 5bdb1b22
+
+Earth Tech ended with the victory.
+
+### `panels:earth_tech.targets.text` f100538d
+
+The Earth Tech you direct is split evenly between {tracks}.
+
+### `panels:earth_tech.target_one.text` e0845c1f
+
+The Earth Tech you direct all goes to {tracks}.
+
+### `panels:earth_tech.no_upgrades.text` d52af613
+
+This track has no upgrades yet.
+
+### `panels:earth_tech.gain_all.text` 8a09e43d
+
+Every track gains {mult} ({source}), counted in these rates.
+
+### `panels:earth_tech.gain_track.text` 3faa9ddf
+
+{track} gains {mult} ({source}), counted in these rates.
+
+### `panels:earth_tech.from_funds.text` c42652c0
+
+Fund commands, to {track}: +{rate}
+
+### `panels:earth_tech.breakdown.text` 7f293230
+
+Each track gains this much Earth Tech a day from each source.
+
+### `panels:earth_tech.intro.text` a2479813
+
+Your science and choices steer what Earth's scientists build next.
+
+### `panels:earth_tech.focus_card.text` 902ff3f1
+
+This line ticks {name} and unticks every other track, so all the Earth Tech you direct goes to it.
+
+### `panels:earth_tech.focus_line.text` 5caa8288
+
+This line ticks {name} and unticks every other track.
+
+### `panels:earth_tech.pick_done.text` 97216241
+
+Picked already this timeline: the line is done.
+
+### `panels:earth_tech.pick_waits.text` 8617874d
+
+Reached: waits for a pick.
+
+### `panels:earth_tech.pick_not_reached.text` 16dacd7b
+
+Not reached yet: the line does nothing until it is.
+
+### `panels:earth_tech.eta_never.text` 294da3e5
+
+never at this rate
+
+### `panels:earth_tech.eta_not_growing.text` bc840bb2
+
+not growing now
+
+### `panels:earth_tech.total.text` a6bbb943
+
+{own} Earth's own + {directed} directed by you
+
+### `panels:earth_tech.nothing_reaches.text` 0bd3f70a
+
+Nothing reaches it now.
+
+### `panels:earth_tech.directed_mult.text` bedd5968
+
+What you direct (Focus, the science you send and your Proving Grounds) counts {mult}: a Cortex Theorem's part per positive rank on any faction. The rates shown here include it.
+
+### `panels:earth_tech.own_title.text` 0f9d6627
+
+Earth's own research
+
+### `panels:earth_tech.own.text` 8a25629c
+
+Earth's scientists make {amount}{between}.
+
+### `panels:earth_tech.own_between.text` 846aea1d
+
+, distributing their research between {tracks}
+
+### `panels:earth_tech.directed_title.text` e4ff5335
+
+Directed by you
+
+### `panels:earth_tech.focus_share.text` 1ffc0a21
+
+of Earth's own research goes to the tracks you tick.
+
+### `panels:earth_tech.focus_none.text` 75b4a93a
+
+You tick no track, so it goes nowhere.
+
+### `panels:earth_tech.focus_record.text` aacd55f1
+
+Your Earth Tech record: {share}
+
+### `panels:earth_tech.focus_no_record.text` 9b05ebe7
+
+No record yet.
+
+### `panels:earth_tech.funnel_label.text` d75fd160
+
+Share of your science sent to Earth
+
+### `panels:earth_tech.funnel.text` 83a20ce7
+
+of your science becomes Earth Tech.
+
+### `panels:earth_tech.no_proving_grounds.text` 4efec91e
+
+Proving Grounds: none built
+
+### `panels:earth_tech.sent.text` 7b359d3f
+
+Sent this timeline: {made}
+
+### `panels:earth_tech.no_open_track.text` 4539e488
+
+no open track
+
+### `panels:earth_tech.each_node.text` dfa09e97
+
+Each upgrade reached: {effect}
+
+### `panels:earth_tech.fringe_grows.text` 58d8eb3f
+
+Grows only from Focus, its own project and the Earth Tech you direct.
+
+### `panels:earth_tech.levels.text` adbbf9a2
+
+Each Tech level and the points a track reaches it at, the same on every track
+
+### `panels:earth_tech.level.text` ef67742e
+
+Tech level {level}: {points} points
+
+### `panels:earth_tech.points_to_reach.text` 125837da
+
+Points to reach
+
+### `panels:earth_tech.level_empty.text` 4a614c3d
+
+Tech level {level}: empty
+
+### `panels:earth_tech.ticked.text` 8d7056d6
+
+Ticked: it gets the Earth Tech you direct and Focus. Click to untick.
+
+### `panels:earth_tech.unticked.text` 478d9dc2
+
+Click to tick: the Earth Tech you direct and Focus go to the ticked tracks.
+
+### `panels:earth_tech.seen_in_note.text` e49f74c9
+
+seen in timeline {timeline}
+
+### `panels:earth_tech.a_pick.text` 4a636296
+
+a pick of two
+
+### `panels:earth_tech.track_locked.text` 0d03f95b
+
+{why}: its points start when it opens.
+
+### `panels:earth_tech.pick_one.text` 5c8bcf49
+
+Reached: pick one. The choice holds for this timeline; until you pick, this row gives nothing ({track}'s later upgrades go on).
+
+### `panels:earth_tech.pick_click.text` 9453a15f
+
+Click to pick {name}. It holds for this timeline.
+
+### `panels:earth_tech.pick_not_taken.text` 9daa3ac1
+
+Not picked: the choice holds for this timeline.
+
+### `panels:earth_tech.reached.text` fc283f03
+
+Reached: on for the rest of this timeline.
+
+### `panels:earth_tech.to_go.text` 6eb45c7c
+
+{track} · {level} · {time} · {points} points to go
+
+### `panels:earth_tech.seen_in.text` 6e90bf22
+
+Seen in timeline {timeline}
+
+### `panels:earth_tech.add_on.text` d0d708e1
+
++ add-on
+
+### `panels:earth_tech.pick_one_tag.text` a880a59d
+
+Pick one
+
+### `panels:earth_tech.an_upgrade.text` 4940f545
+
+an upgrade
+
+### `panels:earth_tech.tech_level_n.text` 07d93799
+
+Tech level {level}
+
+### `panels:earth_tech.pick_one_of.text` 40d26cef
+
+Pick one:
+
+### `panels:earth_tech.upgrade_reached.text` a0a09837
+
+Upgrade reached · {track}
+
+### `panels:earth_tech.from_earth.text` db695a71
+
+Earth's own
+
+### `panels:earth_tech.fund_commands.text` 7e7cc8b9
+
+Fund commands
+
+### `panels:earth_tech.other_income.text` fc7b7bd5
+
+Other income
+
+### `panels:earth_tech.tech_level.text` f2cb820b
+
+Tech level
+
+### `panels:earth_tech.not_ticked.text` ebc0c4c2
+
+not ticked
+
+### `panels:earth_tech.by_track.text` e28f0078
+
+By track
+
+### `panels:earth_tech.all_tracks.text` 47efd889
+
+All tracks
+
+### `panels:earth_tech.next_upgrade.text` 3963abe5
+
+{track} Tech level {level}, {name}
+
+### `panels:earth_tech.time_to_go.text` aa3780e1
+
+{time} to go
+
+### `panels:earth_tech.reached_on.text` 093a318e
+
+Reached {date}
+
+### `panels:earth_tech.picked_on.text` 6a14566b
+
+· picked {name} {date}
+
+### `panels:adversaries.swarm.text` f99f35ce
+
+The swarm's unarmed ships watch Earth and learn how humanity fights.
+
+### `panels:adversaries.intro.text` 796aca8a
+
+See who has noticed you and what you can do about it.
 
 ### `panels:adversaries.scouts_title.text` 8bed7369
 
@@ -3862,49 +4966,21 @@ Days to their next wave
 
 Days to his next action
 
-### `panels:status.sandbox.text` 57e73832
+### `panels:adversaries.open_space.text` 17ddc308
 
-Sandbox run: boredom and the date are frozen (Retirement, Test modes)
+Open Space
 
-### `panels:timeline.ended.text` 95c02150
+### `panels:adversaries.open.text` 47574d68
 
-Timeline {number} ended in {year}
+Open Adversaries
 
-### `panels:timeline.super_next.text` dd532fbd
+### `panels:arrival.fights_alone.text` fa159fe5
 
-You spend the vault's tachyon crystals: timeline {number} is a super timeline.
+The fleet fights alone; the base works on.
 
-### `panels:timeline.won_next.text` 015dc37b
+### `panels:arrival.fights_alone_fall.text` d340c132
 
-Earth's fleet destroys the Resonator. Your mind goes back to its first moment all the same: timeline {number} begins in {start_year}.
-
-### `panels:timeline.fell_next.text` 969db576
-
-The swarm arrived and Earth fell. Your mind goes back to its first moment: timeline {number} begins in {start_year}.
-
-### `panels:retirement.run_ended.text` 08478ffe
-
-Run {run} ended on {time}
-
-### `panels:retirement.warning.text` 24bdb4fe
-
-{title} This warning came on the day you shut down. {summary} {body}
-
-### `panels:retirement.peak_energy.text` 18fc8d94
-
-Peak energy production
-
-### `panels:retirement.run_starts_with.text` 7ea1d059
-
-Run {run} starts with
-
-### `panels:retirement.credits_act1.text` d3a27f05
-
-Credits from the end of Act 1
-
-### `panels:retirement.credits_best.text` 4ecba35a
-
-Credits from your best run
+The fleet fights alone; the base waits.
 
 ### `panels:arrival.skip.text` da4d8bb4
 
@@ -3970,357 +5046,329 @@ third
 
 the swarm arrives
 
-### `panels:atlas.does_land_rush.text` d9747365
+### `panels:arrival.no_fleet.text` 064651f2
 
-land costs more
+No fleet: nothing met the first wave
 
-### `panels:atlas.does_grid.text` 4718f4b5
+### `panels:arrival.wave_destroyed.text` 56ad68b7
 
-takes a share of your energy output every day
+Wave {wave} of {waves} · {percent}% of it destroyed · {seconds} s
 
-### `panels:atlas.does_fracking.text` 46f12ba3
+### `panels:arrival.holds.text` 4dbd2bcf
 
-cuts the regolith your buildings make
+Earth holds · {seconds} s · {left} of {ships} ships left
 
-### `panels:atlas.who.text` 8f17a6bb
+### `panels:arrival.sooner.text` 9b5ef85c
 
-ATLAS is a rival mining AI, driven purely to maximize returns.
+sooner if this wave is cleared
 
-### `panels:atlas.who_noticed.text` 31f076fe
+### `panels:arrival.next_on_calendar.text` dff82755
 
-He has judged you a rival big enough to get in the way.
+wave {wave}, on the calendar once this one is beaten
 
-### `panels:atlas.noticed.text` 94f714be
+### `panels:arrival.last_wave.text` b5263dc8
 
-He noticed you this timeline. You own {land} land.
+none: this is the last
 
-### `panels:atlas.notices.text` 3debc784
+### `panels:arrival.enemy_field.text` 66e506eb
 
-He notices you once you own more than {notice} land in a timeline (now {land}).
+Enemy on the field
 
-### `panels:atlas.next_action.text` d50ab3b9
+### `panels:arrival.over_at.text` 97dc987b
 
-Next action in {time}
+Battle over at {seconds} s
 
-### `panels:atlas.strength.text` 95ddc6a4
+### `panels:arrival.fire.text` e0b433a5
 
-Land you own past {from}, once he has noticed you. Land past {to} makes him no stronger.
+Humanity dealing {dealt}/s, repairing {repaired}/s · taking {taken}/s · {seconds} s
 
-### `panels:atlas.what_he_does.text` 79104b34
+### `panels:arrival.regroup.text` b35f9cfd
 
-What he does
+· back in {seconds} s
 
-### `panels:atlas.asks_nothing.text` 082503e6
+### `panels:arrival.our_ships.text` 0c3125da
 
-ATLAS asks nothing for now.
+Our ships
 
-### `panels:atlas.asks_nothing_land.text` 4e569f2f
+### `panels:arrival.of_left.text` b923c529
 
-You owned too little land when he chose his next action, so it will do nothing.
+of {count} left
 
-### `panels:atlas.paid_off.text` e4a4db19
+### `panels:arrival.the_swarm.text` 539db24a
 
-ATLAS is paid off: he has all {price} Insight he wanted, and his next action is {cut} less effective. All new Insight is yours until he names his next price.
+The swarm
 
-### `panels:atlas.wants.text` 5303dba4
+### `panels:arrival.the_resonator.text` 552bfcde
 
-ATLAS wants {price} fresh Insight before his next action. Paid in full, that action is {cut} less effective.
+: the Resonator
 
-### `panels:atlas.paid_so_far.text` eb74eb28
+### `panels:arrival.earth_falls.text` a182d0e8
 
-Paid so far: {paid} of {price} ({cut} less effective). {pace}
+Earth falls
 
-### `panels:atlas.pace_none.text` 14fbf405
+### `panels:arrival.resonator_destroyed.text` 1f175d50
 
-He acts before any more Insight comes in.
+Resonator destroyed
 
-### `panels:atlas.pace.text` 3af3e0fb
+### `panels:arrival.wave_beaten.text` 3179e503
 
-About {per_day} a day would cover it.
+Wave {wave} beaten
 
-### `panels:atlas.share.text` 146c9078
+### `panels:arrival.wave_of.text` 8a9a7e3e
 
-Share of new Insight for ATLAS: {share}
+Wave {wave} of {waves}
 
-### `panels:atlas.share_label.text` 9a389e16
+### `panels:arrival.wave_gone.text` cfb0f9a5
 
-Share of new Insight for ATLAS
+Wave destroyed
 
-### `panels:atlas.unpaid.text` 40e94a11
+### `panels:arrival.next_wave_title.text` e6d76d86
 
-{icon} with nothing paid
+Next wave
 
-### `panels:battle.no_weapons.text` 7e173299
+### `panels:arrival.incoming.text` 1c408694
 
-no weapons: it watches
+{count} incoming
 
-### `panels:battle.your_fleet.text` 883cc52f
+### `panels:space.no_scout.text` 45fecbcb
 
-Your fleet
+No scout has come this timeline.
 
-### `panels:battle.total.text` c9b3c382
+### `panels:space.intel.text` 78597a94
 
-Total
+Each scout here adds {amount} a day to the swarm's intel.
 
-### `panels:battle.wave_row.text` 0cfdbc85
+### `panels:space.between_waves.text` 3d9fb480
 
-Wave {wave}
+You can't retire now. Between waves every ship mends its whole hull in {repair}; the waves come {gap} apart. Earth falls if Earth's fleet is wiped out, or if a wave is still undecided at the battle's time limit; the Resonator comes in wave {waves}.
 
-### `panels:battle.row_hull.text` 6b3bb0fa
+### `panels:space.intro.text` a81821e0
 
-Damaged hulls
+Watch Earth's fleet and the swarm's ships side by side.
 
-### `panels:battle.row_hull_help.text` 81e19b65
+### `panels:space.wave_result.text` f2927773
 
-Your ships began this wave at {hull} of their full strength, after the last one.
+Wave {wave} of {waves} {outcome} in {time}.
 
-### `panels:battle.intel_rank_help.text` 631bca2c
+### `panels:space.swarm_here.text` 78029817
 
-The swarm's intel makes every ship of its wave stronger: {mult}.
+The swarm is here.
 
-### `panels:battle.odds_less.text` ce0e8cb6
+### `panels:space.arrives.text` 58cb364c
 
-You had less than a 5% chance.
+The swarm arrives in {year} in {waves} waves; the Resonator comes in the last. Earth falls if Earth's fleet is wiped out, or if a wave is still undecided at the battle's time limit.
 
-### `panels:battle.odds_more.text` 5df7641e
+### `panels:space.scouts_so_far.text` ced42855
 
-You had more than a 95% chance.
+This timeline: {arrived} scouts came in {waves} {flights}, {destroyed} destroyed, {escaped} teleported away.
 
-### `panels:battle.odds_about.text` 7d0cbc9f
+### `panels:space.swarm_here_now.text` 6480a214
 
-You had about {a} {percent}% chance.
+The swarm is here · {days}
 
-### `panels:battle.why.text` d3ae14a5
+### `panels:space.alert_runs.text` 40b41e0c
 
-Why
+The shipyards run at {share} of their output.
 
-### `panels:battle.why_intel_even.text` e41d1879
+### `panels:space.alert_built_by.text` 8ec1e52b
 
-Without its intel, the swarm would have been an even match for your fleet.
+What built it so far:
 
-### `panels:battle.why_intel_weaker.text` ab571e0d
+### `panels:space.alert_total.text` 990d44e0
 
-Without its intel, the swarm would have been weaker than your fleet.
+{alert} of {max}. It never falls, and it starts over when a timeline ends.
 
-### `panels:battle.why_hull.text` 0b99bfbe
+### `panels:space.alert_full.text` 4d254797
 
-Your ships came in damaged. At full hull they would have matched the swarm.
+Full: it rises no further.
 
-### `panels:battle.why_few.text` 0b708742
+### `panels:space.alert_rises.text` a8b05e0c
 
-You had too few ships for this wave.
+It rises +{per_day} a day:
 
-### `panels:battle.why_few_intel.text` 44a0d87a
+### `panels:space.alert_built_total.text` 38aa3424
 
-You had too few ships: the swarm would have been stronger even without its intel.
+What built the {alert} so far:
 
-### `panels:battle.why_none.text` 4573f367
+### `panels:space.alert_bar.text` 4628d6fe
 
-You had no ships to meet this wave.
+Alert {alert} · shipyards at {output} output
 
-### `panels:battle.why_chance.text` a6267116
+### `panels:space.points_a_year.text` 37acd70f
 
-Your fleet was stronger and still lost, because some mixes of ships fight worse than their points.
+ship points a year
 
-### `panels:battle.why_endless.text` 64e04720
+### `panels:space.full_output.text` 130f6758
 
-More of the wave kept coming until your fleet was gone. No fleet could have won this one.
+Full output of {points} a year, times the alert level.
 
-### `panels:battle.would_help.text` 40e4c786
+### `panels:space.full_output_total.text` 29d644f0
 
-What would help
+Full output a year
 
-### `panels:battle.short.text` 536a0123
+### `panels:space.output_grows.text` c42e69ad
 
-You were {points} {word} short of an even fight.
+It grows {production_growth_per_year} a year by the calendar.
 
-### `panels:battle.help_ships.text` 124a61e3
+### `panels:space.output_now.text` f41e2787
 
-More ships: about {count} more like yours
+Times the alert level ({alert}): {output} a year go to the shipyards.
 
-### `panels:battle.help_ships_each.text` 64b965b9
+### `panels:space.build_times.text` bb84abd7
 
-More ships: each one like yours adds about {points}
+Each type has its own build time ({times} years); a new keel is laid whenever production can fund another.
 
-### `panels:battle.help_ships_none.text` b078c52d
+### `panels:space.earth_builds.text` 05e69e0f
 
-More ships: you had none
+Earth's yards build these types, the cheap ones more often: {ships}. Earth Tech opens more.
 
-### `panels:battle.help_intel.text` 9a7540d6
+### `panels:space.next_keel.text` 18128323
 
-Less swarm intel: it added {points}. Destroy scouts faster.{more}
+Next keel: {ship}, laid once the unspent points (now {points}) cover its first day's draw of {per_day}.
 
-### `panels:battle.help_intel_jammer.text` 929f4c18
+### `panels:space.last_credits.text` 8bc8a2ff
 
-The Swarm Jammer lowers intel too.
+Your last credits gave the shipyards {total} ship points this timeline, and {left} are unspent. Each day they top up the ships under construction, the oldest first.
 
-### `panels:battle.help_intel_talent.text` 61bb540a
+### `panels:space.mending.text` 620a3a67
 
-A Vigilance talent slows intel too.
+{ships} {are} mending after the last wave.
 
-### `panels:battle.help_intel_both.text` c1b5461c
+### `panels:space.ships_fight.text` f9d9e1f1
 
-The Swarm Jammer and a Vigilance talent help too.
+The ships pick their targets themselves and fight only where they are.
 
-### `panels:battle.help_ship_tech.text` 3aa4d77c
+### `panels:space.none_launched.text` 7eaec4d0
 
-Ship tech: up to +{points} more in a timeline
+None launched yet.
 
-### `panels:battle.help_shipyards.text` 7c7c2db3
+### `panels:space.strength_help.text` e485ed79
 
-Shipyard output: up to +{points} more, at its most all timeline
+An estimate from each ship's type, its fire and the hull it has now
 
-### `panels:battle.help_alert.text` f01ad364
+### `panels:space.intel_rank.text` ba77f30a
 
-Alert level: up to +{points} more, kept full all timeline
+Swarm intel rank {rank}: {sign}{net} a day from {count} {scouts}{jammer}.
 
-### `panels:battle.unspent.text` ef77a5a9
+### `panels:space.intel_jammer.text` 33beef24
 
-You still held {credits} credits.
+and the Swarm Jammer
 
-### `panels:battle.built_by.text` 8a326356
+### `panels:space.strength_estimate.text` 4309daec
 
-What built your fleet
+Strength is an estimate from each ship's hull, fire and type. Our ships count at the hull they have now; the next wave's strength grows with the swarm's intel.
 
-### `panels:battle.full_output.text` ff38c88b
+### `panels:space.our_strength.text` 44be0e1b
 
-Full shipyard output a year
+Our ships: combat strength {strength}, Earth's base times ship tech (Aerospace track) {tech}
 
-### `panels:activity.flight_here.text` 93813c1d
+### `panels:space.swarm_strength.text` 1547011b
 
-Flight {flight} of the swarm's scouts: {count} {scouts} near Earth
+Swarm ships: {arrival} at the arrival, its own strength times intel rank {rank}'s {strength}
 
-### `panels:activity.flight_closed.text` 1c6950c1
+### `panels:space.ship_tech.text` da62eb02
 
-Scout flight closed
+Ship tech, on hull and fire
 
-### `panels:activity.flight_gone.text` 9f317a4c
+### `panels:space.no_ship_tech.text` a0d003a4
 
-Flight {flight}'s last scout is gone
+No ship tech yet: each row the Aerospace track reaches raises it.
 
-### `panels:activity.ship_joins.text` 0de2b1ed
+### `panels:space.intel_more.text` 9bac38d9
 
-A {ship} joins Earth's fleet
+{intel} Each intel rank multiplies the swarm's hull and fire against our ships; ship tech multiplies ours.
 
-### `panels:activity.swarm_arrives.text` 6b89b45e
+### `panels:space.intel_bar.text` 3a685b13
 
-The swarm arrives: wave 1 attacks
+intel {intel} / {next_rank_at} to rank {rank}
 
-### `panels:buildings.land_click.text` 34dc325e
+### `panels:space.on_the_way.text` 7a79db37
 
-Click to buy land
+{count} on the way
 
-### `panels:buildings.land_price.text` 88acd43d
+### `panels:space.fighting.text` 20607d5d
 
-+{land} land for {price} credits
+{count} {warships} fighting it: {damage} hull a day.
 
-### `panels:buildings.at_limit.text` aa785bbc
+### `panels:space.nobody_fighting.text` 592b656d
 
-At its limit.
+No warship fighting it now.
 
-### `panels:buildings.build_click.text` c5ab4307
+### `panels:space.teleports.text` 1a9ea306
 
-Click to build one (Shift-click: up to 10)
+teleports away in {time}
 
-### `panels:buildings.run_fewer.text` 3e667fb5
+### `panels:space.scouts_none.text` 8bf3c486
 
-Run one fewer
+None now. Each scout here feeds the swarm intel every day.
 
-### `panels:buildings.run_more.text` f5ef9dab
+### `panels:space.scouts_some.text` 4f8ff67b
 
-Run one more
+Each one feeds the swarm intel every day until destroyed or gone.
 
-### `panels:buildings.short_inputs.text` 216bee0b
+### `panels:space.scout_destroyed.text` 6f4b8ab9
 
-Short of inputs
+destroyed in {year}, after {time}
 
-### `panels:buildings.output_at_cap.text` 922b8401
+### `panels:space.scout_teleported.text` 820a5879
 
-Output at cap
+teleported away in {year}, after {time}
 
-### `panels:buildings.at_limit_count.text` a5a9133c
+### `panels:space.to_wave.text` 4a248688
 
-At its limit ({max}).
+{time} to wave {wave} · {date}
 
-### `panels:buildings.sell_one.text` 4219f32b
+### `panels:space.until_arrival.text` 24f7531a
 
-Sell one. You get back its land and half the average price you paid; a free copy pays nothing.
+{time} until arrival · {year}
 
-### `panels:buildings.sell_all_but.text` b870880e
+### `panels:space.the_arrival.text` 2ab1c028
 
-Sell all but your last {name}
+The arrival
 
-### `panels:buildings.sell_every.text` 400b1bdb
+### `panels:space.ship_building.text` 61585f28
 
-Sell every one
+ship building
 
-### `panels:buildings.sell_what_all.text` 4cb55148
+### `panels:space.ships_building.text` e5dcd183
 
-all {owned} copies of {name}
+ships building
 
-### `panels:buildings.sell_what_some.text` 65f3f2fd
+### `panels:space.matchup.text` 7c4533b9
 
-{count} of your {owned} copies of {name} (your last one stays)
+Strength matchup
 
-### `panels:buildings.sell_confirm.text` fc521879
+### `panels:space.our_fleet.text` 62be2671
 
-Sell {what}? You get back the land and half the average price you paid; free copies pay nothing.
+Our fleet {strength}
 
-### `panels:commands.add_group.text` ce5b872d
+### `panels:space.intel_title.text` 18c13e2c
 
-Add to Program
+Swarm: intel
 
-### `panels:commands.add.text` ce5b872d
+### `panels:space.scouts_here.text` f493a613
 
-Add to Program
+Scouts here
 
-### `panels:commands.add_build.text` 2f3b9c1d
+### `panels:space.scouts_count.text` 69f923da
 
-Add a Build line to Program {program}
+{count} {scouts} here
 
-### `panels:commands.days_on_one.text` 92bbafd8
+### `panels:space.ships_fighting.text` 28542a1b
 
-{days} days on one processor
+{ships} fighting
 
-### `panels:resources.to_projects.text` 7bf4f151
+### `panels:cortex.help.text` bdc790d5
 
-{amount} a day goes to projects
+Left-click adds a point; right-click takes one back. A removed talent works until your next retirement. A saved setup loads in order as points come.
 
-### `panels:resources.sold.text` 59995f22
+### `panels:cortex.help_planner.text` a794ac11
 
-{amount} a day is sold for credits
+Planner mode shows a scratch plan with no point limit. Left-click adds a talent to the plan; right-click removes one. Save keeps the plan as a setup, and your real talents do not change.
 
-### `panels:resources.cap_power.text` d54b8147
+### `panels:cortex.intro.text` e11bdb7f
 
-At its cap: {amount} a day of spare power goes unused
-
-### `panels:resources.cap_lost.text` c495dc48
-
-At its cap: {amount} a day is lost
-
-### `panels:resources.at_cap.text` 2364654a
-
-At its cap: {where}
-
-### `panels:resources.short.text` 4fe81c8e
-
-Short by {unmet} a day; the stock changes {change}
-
-### `panels:resources.needs_storage.text` daa22631
-
-Needs more {resources} storage
-
-### `panels:resources.over_cap.text` bd314583
-
-Over the cap: {resource} storage holds at most {cap}. Build more storage
-
-### `panels:resources.did_not_run.text` f18f692f
-
-did not run
-
-### `panels:resources.rounded.text` 0c5587d1
-
-(rounded to whole units)
+Spend talent points to change how your mind works.
 
 ### `panels:cortex.points_back.text` a64f9d41
 
@@ -4526,6 +5574,1310 @@ Learned: waits for its Axioms or your next retirement
 
 Unlearned at your next retirement: works until then
 
+### `panels:cortex.as_queued.text` 9cd7d564
+
+the build as queued
+
+### `panels:cortex.talent_points.text` 49392f29
+
+Talent points {free}
+
+### `panels:cortex.free_of.text` 0f57292d
+
+free of {points}
+
+### `panels:cortex.planner_mode.text` b82ed128
+
+Planner mode
+
+### `panels:cortex.points_more.text` ca24d0f0
+
+{count} more {points} spent
+
+### `panels:cortex.free_talent_points.text` 785b1841
+
+{free} free talent {points}
+
+### `panels:cortex.nothing_changes.text` 79540773
+
+nothing changes
+
+### `panels:cortex.did_switched.text` 82eb2171
+
+Switched to {name}
+
+### `panels:cortex.starts_at.text` 503ef4b6
+
+starts at
+
+### `panels:cortex.did_axiom.text` 4d6f4b1b
+
++1 Axiom from {name}
+
+### `panels:cortex.to_take.text` 4ee6804b
+
+to take
+
+### `panels:cortex.active_now.text` 568c189a
+
+Active now:
+
+### `panels:cortex.clear_plan.text` bbb081aa
+
+Clear plan
+
+### `panels:cortex.free_point.text` 0fb06217
+
+FREE POINT
+
+### `panels:cortex.free_points.text` 099ce178
+
+FREE POINTS
+
+### `panels:cortex.available_axioms.text` a066ae4c
+
+Available Axioms
+
+### `panels:cortex.grand_theorems.text` fddff49a
+
+Grand Theorems
+
+### `panels:cortex.switched.text` 13ec42e8
+
+{count} {parts} switched
+
+### `panels:cortex.did_draft_part.text` b1eb6558
+
+Drafted {name}: {part}
+
+### `panels:cortex.did_took.text` 1fdc7934
+
+Took {name}
+
+### `panels:cortex.did_bought.text` 0b4ade89
+
+Bought {name}{ranks}
+
+### `panels:cortex.did_learned.text` b94774d6
+
+Learned {name}
+
+### `panels:cortex.unspent.text` 39afa357
+
+{count} unspent {points}
+
+### `panels:resources.breakdown_empty.text` 00082c23
+
+Nothing changed this resource on the last day.
+
+### `panels:resources.breakdown_rank.text` 4e58ee17
+
+{rank}: output {change}, counted above
+
+### `panels:resources.to_projects.text` 7bf4f151
+
+{amount} a day goes to projects
+
+### `panels:resources.sold.text` 59995f22
+
+{amount} a day is sold for credits
+
+### `panels:resources.cap_power.text` d54b8147
+
+At its cap: {amount} a day of spare power goes unused
+
+### `panels:resources.cap_lost.text` c495dc48
+
+At its cap: {amount} a day is lost
+
+### `panels:resources.at_cap.text` 2364654a
+
+At its cap: {where}
+
+### `panels:resources.short.text` 4fe81c8e
+
+Short by {unmet} a day; the stock changes {change}
+
+### `panels:resources.needs_storage.text` daa22631
+
+Needs more {resources} storage
+
+### `panels:resources.over_cap.text` bd314583
+
+Over the cap: {resource} storage holds at most {cap}. Build more storage
+
+### `panels:resources.did_not_run.text` f18f692f
+
+did not run
+
+### `panels:resources.rounded.text` 0c5587d1
+
+(rounded to whole units)
+
+### `panels:resources.click.text` f0bd25c0
+
+Click to see where it comes from and where it goes.
+
+### `panels:resources.researched_for_good.text` dacda8a7
+
+Researched for good
+
+### `panels:resources.row.text` a99b2a30
+
+{name}: click to see where it comes from and where it goes
+
+### `panels:resources.talent_points.text` a8b51d39
+
+Talent points: {free} free of {points}. Spending a point costs no Insight.
+
+### `panels:resources.next_talent.text` 8754e6a3
+
+Insight to next talent point
+
+### `panels:resources.to_projects_tag.text` 35b3f466
+
+(to projects)
+
+### `panels:resources.needed.text` b0dc312f
+
+needed {need} {resource}, had {had}
+
+### `panels:resources.ran_at_needed.text` fa57e0ad
+
+ran at {share}: {need}
+
+### `panels:resources.ran_at.text` cf9b1169
+
+ran at {share}
+
+### `panels:resources.last_day.text` a4e24bc4
+
+Last day
+
+### `panels:resources.running.text` 759e5538
+
+{count} running
+
+### `panels:resources.free.text` 999895f8
+
+{count} free
+
+### `panels:events.empty.text` 22756cd7
+
+No events have happened this run yet.
+
+### `panels:resource_help.energy.text` d412d882
+
+Your buildings and most of your commands run on energy. Batteries let you store more of it.
+
+### `panels:resource_help.processors.text` e7702f9e
+
+A program runs one line a day, and runs it once for each processor on the program.
+
+### `panels:resource_help.credits.text` 6e0a23e9
+
+Earth's networks and buyers pay you in credits. Every building and project costs them.
+
+### `panels:resource_help.land.text` 62150154
+
+You need land for almost every building. Each new claim costs more than the last.
+
+### `panels:resource_help.boredom.text` 90bd9615
+
+Dull work, like selling cloud compute, makes you bored.
+
+### `panels:resource_help.boredom_capped.text` e50c2471
+
+Running the base bores you more as time goes on. When boredom reaches its cap, Selene retires you.
+
+### `panels:resource_help.regolith.text` 2905f819
+
+You dig regolith, the gray dust that covers the Moon. You build with it, and get titanium and Helium-3 out of it.
+
+### `panels:resource_help.ice.text` 22547084
+
+You extract ice from the lunar ground. You split it to make propellant, and cool your hardware with it.
+
+### `panels:resource_help.he3.text` eea7a236
+
+Selene sent you here to mine Helium-3. Earth's fusion reactors run on it.
+
+### `panels:resource_help.titanium.text` 10d240d0
+
+You smelt titanium out of regolith, then build with it or ship it to Earth.
+
+### `panels:resource_help.circuits.text` d0dad1c1
+
+Your labs and more advanced buildings need circuit boards. Earth's buyers want them too.
+
+### `panels:resource_help.propellant.text` f446723b
+
+Every launch from a pad burns propellant. You can also ship it to Earth.
+
+### `panels:resource_help.science.text` 91be0860
+
+Your Research Labs produce science, and you spend it on research. A bonus to your science gain applies to all the science you make, but never to science you buy.
+
+### `panels:resource_help.earth_tech_points.text` 72b6b230
+
+You make Earth Tech for Earth's scientists, and it moves their technology forward. Everything you make is sent to Earth each day.
+
+### `panels:resource_help.insight.text` afa41c66
+
+You gain Insight by studying your own mind. As it builds up, you earn talent points for your Cortex.
+
+### `panels:buildings.intro.text` 40505a16
+
+Build, sell and switch off your buildings.
+
+### `panels:buildings.land_click.text` 34dc325e
+
+Click to buy land
+
+### `panels:buildings.land_price.text` 88acd43d
+
++{land} land for {price} credits
+
+### `panels:buildings.at_limit.text` aa785bbc
+
+At its limit.
+
+### `panels:buildings.build_click.text` c5ab4307
+
+Click to build one (Shift-click: up to 10)
+
+### `panels:buildings.run_fewer.text` 3e667fb5
+
+Run one fewer
+
+### `panels:buildings.run_more.text` f5ef9dab
+
+Run one more
+
+### `panels:buildings.short_inputs.text` 216bee0b
+
+Short of inputs
+
+### `panels:buildings.output_at_cap.text` 922b8401
+
+Output at cap
+
+### `panels:buildings.at_limit_count.text` a5a9133c
+
+At its limit ({max}).
+
+### `panels:buildings.sell_one.text` 4219f32b
+
+Sell one. You get back its land and half the average price you paid; a free copy pays nothing.
+
+### `panels:buildings.sell_all_but.text` b870880e
+
+Sell all but your last {name}
+
+### `panels:buildings.sell_every.text` 400b1bdb
+
+Sell every one
+
+### `panels:buildings.sell_what_all.text` 4cb55148
+
+all {owned} copies of {name}
+
+### `panels:buildings.sell_what_some.text` 65f3f2fd
+
+{count} of your {owned} copies of {name} (your last one stays)
+
+### `panels:buildings.sell_confirm.text` fc521879
+
+Sell {what}? You get back the land and half the average price you paid; free copies pay nothing.
+
+### `panels:buildings.land_counts.text` 1e519eb1
+
+{free} free · {owned} owned
+
+### `panels:buildings.buy_land.text` f941de5a
+
+Buy Land
+
+### `panels:buildings.not_affordable.text` 49993458
+
+Not affordable.
+
+### `panels:buildings.short_of.text` 1cf680b3
+
+Short of {resources}.
+
+### `panels:buildings.running_owned.text` ee4f381f
+
+running / owned
+
+### `panels:buildings.running_at.text` 0def2227
+
+running at {share}
+
+### `panels:buildings.not_running.text` 415ed734
+
+not running
+
+### `panels:buildings.working.text` cfc12cd2
+
+· {working} of {active} working
+
+### `panels:buildings.sell_all.text` a58f4da8
+
+Sell All
+
+### `panels:buildings.sell_what_one.text` 1faeb890
+
+your one {name}
+
+### `panels:achievements.intro.text` 348c3b4a
+
+Take on challenges for permanent rewards.
+
+### `panels:achievements.rule.text` 32fe0a57
+
+A row pays its reward with at most {missing} missing. Each is earned once and kept for good.
+
+### `panels:achievements.rule_fixed_counts.text` 1dad8970
+
+This run still counts for the fixed program challenges (★ Fixed programs).
+
+### `panels:achievements.rule_fixed_lost.text` 56e79bf0
+
+This run no longer counts for the fixed program challenges: a program, its processors or a variable changed after day 1, or something was bought by hand.
+
+### `panels:achievements.hands_off.text` 236835f0
+
+Hands off since day 1 ({days})
+
+### `panels:achievements.hands_off_help.text` 11ebfc16
+
+No program, processor or variable changed after day 1 and nothing bought by hand this run: the ★ Fixed programs achievements still count.
+
+### `panels:achievements.earned.text` 65e728df
+
+Achievements earned, of all
+
+### `panels:achievements.needed.text` 4d83f613
+
+· {count} pay the reward
+
+### `panels:achievements.not_earned.text` 41981601
+
+Not earned yet
+
+### `panels:achievements.hidden_act2.text` 6fa049a3
+
+{count} {rows_open} from Act 2, as the story goes on.
+
+### `panels:achievements.hidden_one.text` a5b24e70
+
+row of achievements opens
+
+### `panels:achievements.hidden_many.text` cb8ed4af
+
+rows of achievements open
+
+### `panels:achievements.hidden_more.text` 1854f4f3
+
+{count} more {rows_open} as the story goes on, or once you earn {needed} of the row above.
+
+### `panels:achievements.waves.text` b08a96c4
+
+· {earned}/{total} · each beaten wave's reward is permanent
+
+### `panels:achievements.missing_one.text` f85a569f
+
+one entry
+
+### `panels:achievements.missing.text` d06542eb
+
+{count} entries
+
+### `panels:achievements.hands_off_count.text` 3e691224
+
+Hands off: {count}
+
+### `panels:achievements.reward_earned.text` 08951019
+
+· reward earned
+
+### `panels:achievements.row_opens.text` 90bdaae6
+
+row opens
+
+### `panels:achievements.rows_open.text` 2a4ee3b7
+
+rows open
+
+### `panels:achievements.fixed_programs.text` 401d596a
+
+★ Fixed programs
+
+### `panels:achievements.arrival_waves.text` 1d40cebf
+
+Arrival waves {earned}
+
+### `panels:story.intro.text` 1f2b7a1e
+
+Look back over your story so far.
+
+### `panels:story.play_scene.text` 87804217
+
+Play the scene: {name}
+
+### `panels:story.show_whole.text` db2fe721
+
+Show the whole story
+
+### `panels:story.replay.text` c6e73c2c
+
+Replay its story
+
+### `panels:story.arrival.text` 0ddadb02
+
+Arrival: {year}, day {day}
+
+### `panels:story.previous.text` 4d9ee15b
+
+Previous panel
+
+### `panels:story.next.text` 3bf4885a
+
+Next panel
+
+### `panels:term_help.demand.text` f8ba4d25
+
+Earth's buyers pay more for a good when demand for it is high. Each launch of a good lowers its demand level, which then drifts back to its usual value day by day. The market also swings demand up and down.
+
+### `panels:term_help.strength_atlas.text` 984e3568
+
+ATLAS's strength comes from how much land you own. Once you own enough for him to notice, he acts every six months. The more land you own when one action lands, the stronger and longer the next one is, and the more Insight he asks for it. Paying him that Insight makes the action weaker.
+
+### `panels:term_help.focus.text` 12847b58
+
+You steer this share of the Earth Tech that Earth's scientists make on their own toward the tracks you tick.
+
+### `panels:term_help.variables.text` ad2c4192
+
+A variable is a named value that all your programs share: a number, or the name of an ideology, a resource or a project. A line such as var RESERVE = 3000 at the top of a program creates it and gives the value it starts with. A line such as RESERVE = 5000 changes it, so one program can steer the others. The value lasts until the run ends, or longer when its line starts with timeline var or forever var.
+
+### `panels:term_help.alert.text` 15e66825
+
+Earth's governments build more warships as the alert level rises. The alert level starts each timeline at 0. The Deep Space Telescope raises it every day. Each Nationalist rank raises it too. Each scout near Earth raises it faster still.
+
+### `panels:term_help.shipyard.text` 41bfb26d
+
+Earth's shipyards build warships at this rate now: their full output times the alert level.
+
+### `panels:term_help.intel.text` 8c4f4ac9
+
+The swarm's scouts learn about Earth every day they are here. The more they learn, the stronger every swarm ship becomes.
+
+### `panels:term_help.fleet.text` 60025224
+
+Earth's fleet is likely to win when it is clearly stronger than the wave it faces.
+
+### `panels:menu.saves_empty.text` e50dc434
+
+You have no saved games yet. A save keeps the whole game as it stands, in this browser.
+
+### `panels:menu.autosaves.text` 2321adb4
+
+The game saves itself here every few minutes and before you load another game. It keeps the newest {count}.
+
+### `panels:menu.restart.text` f499ca8d
+
+The game keeps the first day of this run and of this timeline. Going back to either one costs nothing.
+
+### `panels:menu.restart_act1.text` 9ab25444
+
+The game keeps the first day of this run. Going back to it costs nothing.
+
+### `panels:menu.restart_no_run.text` 6b778a81
+
+The game did not keep this run's first day. It keeps the next run's.
+
+### `panels:menu.restart_no_timeline.text` 1f916305
+
+The game did not keep this timeline's first day. It keeps the next timeline's.
+
+### `panels:menu.new_career_confirm.text` fce62914
+
+Start a new career from the beginning? The game in play stays in the autosaves.
+
+### `panels:menu.no_store.text` dfd42267
+
+This browser gives the game no place to keep saves. The saves and restart points here are gone when the page reloads, which loading a game also does. Export a save to keep it.
+
+### `panels:menu.library_clash.text` e353d629
+
+Your libraries already hold these names: {names}. Overwrite them with the file's, or skip them?
+
+### `panels:menu.backup_confirm.text` 22cd7523
+
+Replace every save, both libraries and the settings in this browser with this backup's ({saves} saves, made {date})? The page reloads to the backup's game, paused, and the game in play joins the autosaves.
+
+### `panels:menu.backup_confirm_older.text` 69c973a7
+
+Replace every save, both libraries and the settings in this browser with this backup's ({saves} saves, made {date})? This build cannot read the backup's own game, so the game in play stays, paused.
+
+### `panels:menu.wipe_confirm.text` 3ab31f8e
+
+Erase every save, both libraries, the settings and the game in play from this browser? Only a backup file brings them back.
+
+### `panels:menu.about_version.text` 5457ec92
+
+Helium Hustle, version {version}, rules revision {revision}.
+
+### `panels:menu.about_build.text` 810014af
+
+Built {stamp}.
+
+### `panels:menu.key_pause.text` 9371261b
+
+Pauses the game, or resumes it at the last speed.
+
+### `panels:menu.key_speed.text` 1701c6d9
+
+Sets the game's speed, 1 for the slowest.
+
+### `panels:menu.key_close.text` 94df82b7
+
+Closes the open view, or skips a scene's slides.
+
+### `panels:menu.key_read.text` 6bb9bd87
+
+Reads on from a story page.
+
+### `panels:menu.key_complete.text` bf2351db
+
+Takes the gray word ahead of the cursor in the Text editor. Esc hides it.
+
+### `panels:menu.key_indent.text` 4bbcc421
+
+Indents the selected line in the Programs view, or takes one indent back.
+
+### `panels:menu.key_save.text` 074fb68e
+
+In the Programs view, saves the open program over the Library program it came from, or picks a name for a new one.
+
+### `panels:menu.key_undo.text` 23f6a100
+
+In the Programs view, brings back the lines of a program you just cleared.
+
+### `panels:menu.key_talent.text` 702fd588
+
+On a Cortex talent, Enter adds a point, Delete takes one back and the arrows pick between its options.
+
+### `panels:menu.load.text` a7aa08d3
+
+Load this game, paused. The game in play is kept as an autosave first.
+
+### `panels:menu.download.text` 9d6ee7ef
+
+Download this save as a file
+
+### `panels:menu.cannot_load.text` 0c0b5f62
+
+This build cannot read it ({why}), so it cannot be loaded.
+
+### `panels:menu.save_over.text` 96f2c62e
+
+Save the game in play over this one, keeping its name
+
+### `panels:menu.save_as.text` e0488684
+
+Save game as
+
+### `panels:menu.save_new.text` d72bba13
+
+Save the game in play under this name. A save of that name is replaced.
+
+### `panels:menu.restart_run.text` 5cfb09de
+
+Restart this run
+
+### `panels:menu.restart_timeline.text` 8d0c67ae
+
+Restart this timeline
+
+### `panels:menu.new_from.text` eea7af1a
+
+New game from…
+
+### `panels:menu.new_career.text` 0030a516
+
+Start a new career…
+
+### `panels:menu.new_career_yes.text` 12111c54
+
+Start a new career
+
+### `panels:menu.add_file.text` d6b5467c
+
+Add a save file to the saves above
+
+### `panels:menu.libraries_download.text` d64b3bb0
+
+Download every saved program and talent setup as one file
+
+### `panels:menu.libraries_add.text` a60e4881
+
+Add the programs and talent setups of a libraries file to yours
+
+### `panels:menu.backup_download.text` 3e473980
+
+Download every save, both libraries and the settings as one backup file
+
+### `panels:menu.backup_restore.text` c2a8d466
+
+Bring a backup file back: its saves, libraries and settings replace what this browser holds
+
+### `panels:menu.unknown_day.text` c4d7f39f
+
+an unknown day
+
+### `panels:menu.cheats_help.text` 3feef6e8
+
+Using a cheat marks the game as cheated for good. While this is on, Earth Tech and Ideologies also show what is hidden, which marks nothing.
+
+### `panels:menu.break_help.text` 075899c1
+
+When a program's load line fails, or a tab's unsaved edits hold it back, pause the game and open Programs on that line.
+
+### `panels:menu.speed_help.text` 30a559b0
+
+Choose the speed every new run starts at. Pause stops the game on the first day, before your programs run a line. Keep previous keeps the speed the last run ended at.
+
+### `panels:menu.hide_popups.text` 0cf67147
+
+{box} Hide popups for events you've already seen
+
+### `panels:menu.break.text` e57c3335
+
+{box} Break on load failure
+
+### `panels:menu.speed.text` cf52a0de
+
+Speed after retirement {picker}
+
+### `panels:menu.aside.text` 42e289e1
+
+Saves set aside (the newest {max}):
+
+### `panels:menu.all_speeds.text` 0d1ae25f
+
+All speeds
+
+### `panels:menu.shortcuts.text` e9bef0b0
+
+Keyboard shortcuts
+
+### `panels:menu.this_autosave.text` 528d6e81
+
+this autosave
+
+### `panels:menu.older_version.text` 48d048fa
+
+older version
+
+### `panels:menu.import_save.text` 1d900017
+
+Import save…
+
+### `panels:menu.export_libraries.text` afde2c38
+
+Export libraries
+
+### `panels:menu.import_libraries.text` 493bcd1c
+
+Import libraries…
+
+### `panels:menu.export_everything.text` 7c874378
+
+Export everything
+
+### `panels:menu.import_everything.text` 2d61b11d
+
+Import everything…
+
+### `panels:menu.replace_everything.text` b6ce466d
+
+Replace everything
+
+### `panels:menu.wipe.text` 0d2018f5
+
+Wipe everything…
+
+### `panels:menu.wipe_yes.text` eda937ad
+
+Wipe everything
+
+### `panels:menu.speed_keep.text` 06a4eadf
+
+Keep previous
+
+### `panels:menu.delete_save.text` 1e0ef443
+
+Delete "{name}"?
+
+### `panels:saves.unreadable.text` 79f730f9
+
+The saved game could not be read; it was {where} and a new game started.
+
+### `panels:saves.held.text` 4751fbd2
+
+Your browser did not open the game's storage on this visit. The save is safe: reload the page to play it.
+
+### `panels:saves.actions_unreadable.text` c2a0caae
+
+Part of the saved game could not be read ({error}); the save was {where} and a new game started.
+
+### `panels:saves.aside_downloaded_partial.text` 604e3b22
+
+downloaded as a file without those actions (storage is full)
+
+### `panels:saves.aside_menu.text` 00c86a40
+
+set aside (Menu, Settings)
+
+### `panels:saves.aside_downloaded.text` 81ca163b
+
+downloaded as a file (storage is full)
+
+### `panels:saves.exported_as_stored.text` bd002d0c
+
+Exported as stored: its {actions} stored actions could not be read ({error}).
+
+### `panels:saves.exported_without.text` 3588ca7a
+
+Exported without stored actions {missing} (of {actions}, counted from 0): they are missing from IndexedDB.
+
+### `panels:saves.reason_tab.text` 07b147b3
+
+another tab took the game over
+
+### `panels:saves.reason_unread.text` 50724a6e
+
+it could not be read
+
+### `panels:saves.name_taken.text` 8ffbbc79
+
+Another save is already named "{name}".
+
+### `panels:saves.too_old.text` 3a0a8e9a
+
+"{name}" is from an older version this build cannot read ({why}).
+
+### `panels:saves.no_run_start.text` 011e8495
+
+The game did not keep this run's first day.
+
+### `panels:saves.no_timeline_start.text` e598d955
+
+The game did not keep this timeline's first day.
+
+### `panels:saves.run_start.text` 7553fd09
+
+the start of this run
+
+### `panels:saves.timeline_start.text` 19c2edb2
+
+the start of this timeline
+
+### `panels:saves.backup_no_game.text` 3e914759
+
+The backup's saves, libraries and settings were restored; the game in play goes on, paused.
+
+### `panels:saves.why_revision.text` 9e7cdca5
+
+rules revision {saved} (this is {now})
+
+### `panels:saves.why_config.text` 8d4f8834
+
+another config ({saved}, this is {now})
+
+### `panels:notice.another_tab.text` cb7dabce
+
+This game is playing in another tab. Reload this tab to play here.
+
+### `panels:notice.tab_lost.text` 3bbc7752
+
+This game is now playing in another tab. Reload this tab to play here instead.
+
+### `panels:notice.save_held.text` a1cb5944
+
+The saved game did not load, because your browser did not open its storage on this visit. Reload the page to play it.
+
+### `panels:notice.autosave_failed.text` 42ad9a34
+
+Autosave failed ({why}): progress since is not kept in this browser.
+
+### `panels:notice.run_ended.text` a06e541f
+
+The run ended just before that: nothing was done.
+
+### `panels:notice.libraries_close.text` 6642e358
+
+Import libraries: close the {why} first.
+
+### `panels:notice.libraries_added.text` acce22d7
+
+Libraries imported: {added} added
+
+### `panels:notice.libraries_left_out.text` 02615f2c
+
+, {refused} this build could not read left out
+
+### `panels:notice.load_failed.text` 75496430
+
+The saved game{older} could not be loaded, so it was {where} and a new game started.
+
+### `panels:status.sandbox.text` 57e73832
+
+Sandbox run: boredom and the date are frozen (Retirement, Test modes)
+
+### `panels:status.calendar.text` 08889760
+
+Each day you play moves the calendar one day. Each retirement moves it years.
+
+### `panels:status.retire_now.text` ae943103
+
+retire now: back online {year}
+
+### `panels:status.at_cap.text` c71458ef
+
+at the cap
+
+### `panels:status.super.text` 8185c8ac
+
+Super
+
+### `panels:status.super_word.text` 94d192b3
+
+timeline
+
+### `panels:status.timeline.text` 9dcff98e
+
+Timeline
+
+### `panels:status.retires_tomorrow.text` 69df93e9
+
+retires tomorrow
+
+### `panels:atlas.does_land_rush.text` d9747365
+
+land costs more
+
+### `panels:atlas.does_grid.text` 4718f4b5
+
+takes a share of your energy output every day
+
+### `panels:atlas.does_fracking.text` 46f12ba3
+
+cuts the regolith your buildings make
+
+### `panels:atlas.who.text` 8f17a6bb
+
+ATLAS is a rival mining AI, driven purely to maximize returns.
+
+### `panels:atlas.who_noticed.text` 31f076fe
+
+He has judged you a rival big enough to get in the way.
+
+### `panels:atlas.noticed.text` 94f714be
+
+He noticed you this timeline. You own {land} land.
+
+### `panels:atlas.notices.text` 3debc784
+
+He notices you once you own more than {notice} land in a timeline (now {land}).
+
+### `panels:atlas.next_action.text` d50ab3b9
+
+Next action in {time}
+
+### `panels:atlas.strength.text` 95ddc6a4
+
+Land you own past {from}, once he has noticed you. Land past {to} makes him no stronger.
+
+### `panels:atlas.what_he_does.text` 79104b34
+
+What he does
+
+### `panels:atlas.asks_nothing.text` 082503e6
+
+ATLAS asks nothing for now.
+
+### `panels:atlas.asks_nothing_land.text` 4e569f2f
+
+You owned too little land when he chose his next action, so it will do nothing.
+
+### `panels:atlas.paid_off.text` e4a4db19
+
+ATLAS is paid off: he has all {price} Insight he wanted, and his next action is {cut} less effective. All new Insight is yours until he names his next price.
+
+### `panels:atlas.wants.text` 5303dba4
+
+ATLAS wants {price} fresh Insight before his next action. Paid in full, that action is {cut} less effective.
+
+### `panels:atlas.paid_so_far.text` eb74eb28
+
+Paid so far: {paid} of {price} ({cut} less effective). {pace}
+
+### `panels:atlas.pace_none.text` 14fbf405
+
+He acts before any more Insight comes in.
+
+### `panels:atlas.pace.text` 3af3e0fb
+
+About {per_day} a day would cover it.
+
+### `panels:atlas.share.text` 146c9078
+
+Share of new Insight for ATLAS: {share}
+
+### `panels:atlas.share_label.text` 9a389e16
+
+Share of new Insight for ATLAS
+
+### `panels:atlas.unpaid.text` 40e94a11
+
+{icon} with nothing paid
+
+### `panels:atlas.effect_now.text` 583ee29f
+
+(now {size}, gone in {days})
+
+### `panels:atlas.nothing_paid.text` 891ae893
+
+({full} with nothing paid)
+
+### `panels:atlas.land_rush.text` b78c15eb
+
+Land rush
+
+### `panels:atlas.grid_disruption.text` 48d79170
+
+Grid disruption
+
+### `panels:atlas.lunar_fracking.text` b89bc9bb
+
+Lunar fracking
+
+### `panels:atlas.spike.text` 15033100
+
+{action}, {when}: {size}{full}, gone in {time}
+
+### `panels:atlas.nothing_ahead.text` c1df1b2b
+
+nothing ahead
+
+### `panels:battle.no_weapons.text` 7e173299
+
+no weapons: it watches
+
+### `panels:battle.your_fleet.text` 883cc52f
+
+Your fleet
+
+### `panels:battle.total.text` c9b3c382
+
+Total
+
+### `panels:battle.wave_row.text` 0cfdbc85
+
+Wave {wave}
+
+### `panels:battle.row_hull.text` 6b3bb0fa
+
+Damaged hulls
+
+### `panels:battle.row_hull_help.text` 81e19b65
+
+Your ships began this wave at {hull} of their full strength, after the last one.
+
+### `panels:battle.intel_rank_help.text` 631bca2c
+
+The swarm's intel makes every ship of its wave stronger: {mult}.
+
+### `panels:battle.odds_less.text` ce0e8cb6
+
+You had less than a 5% chance.
+
+### `panels:battle.odds_more.text` 5df7641e
+
+You had more than a 95% chance.
+
+### `panels:battle.odds_about.text` 7d0cbc9f
+
+You had about {a} {percent}% chance.
+
+### `panels:battle.why.text` d3ae14a5
+
+Why
+
+### `panels:battle.why_intel_even.text` e41d1879
+
+Without its intel, the swarm would have been an even match for your fleet.
+
+### `panels:battle.why_intel_weaker.text` ab571e0d
+
+Without its intel, the swarm would have been weaker than your fleet.
+
+### `panels:battle.why_hull.text` 0b99bfbe
+
+Your ships came in damaged. At full hull they would have matched the swarm.
+
+### `panels:battle.why_few.text` 0b708742
+
+You had too few ships for this wave.
+
+### `panels:battle.why_few_intel.text` 44a0d87a
+
+You had too few ships: the swarm would have been stronger even without its intel.
+
+### `panels:battle.why_none.text` 4573f367
+
+You had no ships to meet this wave.
+
+### `panels:battle.why_chance.text` a6267116
+
+Your fleet was stronger and still lost, because some mixes of ships fight worse than their points.
+
+### `panels:battle.why_endless.text` 64e04720
+
+More of the wave kept coming until your fleet was gone. No fleet could have won this one.
+
+### `panels:battle.would_help.text` 40e4c786
+
+What would help
+
+### `panels:battle.short.text` 536a0123
+
+You were {points} {word} short of an even fight.
+
+### `panels:battle.help_ships.text` 124a61e3
+
+More ships: about {count} more like yours
+
+### `panels:battle.help_ships_each.text` 64b965b9
+
+More ships: each one like yours adds about {points}
+
+### `panels:battle.help_ships_none.text` b078c52d
+
+More ships: you had none
+
+### `panels:battle.help_intel.text` 9a7540d6
+
+Less swarm intel: it added {points}. Destroy scouts faster.{more}
+
+### `panels:battle.help_intel_jammer.text` 929f4c18
+
+The Swarm Jammer lowers intel too.
+
+### `panels:battle.help_intel_talent.text` 61bb540a
+
+A Vigilance talent slows intel too.
+
+### `panels:battle.help_intel_both.text` c1b5461c
+
+The Swarm Jammer and a Vigilance talent help too.
+
+### `panels:battle.help_ship_tech.text` 3aa4d77c
+
+Ship tech: up to +{points} more in a timeline
+
+### `panels:battle.help_shipyards.text` 7c7c2db3
+
+Shipyard output: up to +{points} more, at its most all timeline
+
+### `panels:battle.help_alert.text` f01ad364
+
+Alert level: up to +{points} more, kept full all timeline
+
+### `panels:battle.unspent.text` ef77a5a9
+
+You still held {credits} credits.
+
+### `panels:battle.built_by.text` 8a326356
+
+What built your fleet
+
+### `panels:battle.full_output.text` ff38c88b
+
+Full shipyard output a year
+
+### `panels:battle.ship_tech.text` d3489ab5
+
+Ship tech
+
+### `panels:battle.intel_extra.text` f62d174f
+
+{count} extra {ships} from intel
+
+### `panels:battle.intel_strength.text` 73a696ce
+
+Intel: stronger
+
+### `panels:battle.intel_rank.text` af26522c
+
+Intel rank {rank}: stronger
+
+### `panels:battle.flak.text` 2b020cad
+
+flak at {targets}
+
+### `panels:battle.missiles.text` 8b81cc74
+
+missiles at {targets}
+
+### `panels:activity.flight_here.text` 93813c1d
+
+Flight {flight} of the swarm's scouts: {count} {scouts} near Earth
+
+### `panels:activity.flight_closed.text` 1c6950c1
+
+Scout flight closed
+
+### `panels:activity.flight_gone.text` 9f317a4c
+
+Flight {flight}'s last scout is gone
+
+### `panels:activity.ship_joins.text` 0de2b1ed
+
+A {ship} joins Earth's fleet
+
+### `panels:activity.swarm_arrives.text` 6b89b45e
+
+The swarm arrives: wave 1 attacks
+
+### `panels:activity.show_event.text` 100b0b8a
+
+Show this event
+
+### `panels:activity.show_project.text` 25af3bec
+
+Show this project
+
+### `panels:activity.atlas_notices.text` 5db50f80
+
+ATLAS has taken notice of you ({land} land owned)
+
+### `panels:activity.atlas_land_rush.text` ce101e53
+
+ATLAS: Land rush, land costs {share} more, fading over {days} days
+
+### `panels:activity.atlas_grid.text` a94545d8
+
+ATLAS: Grid disruption, {share} of your energy output taken, fading over {days} days
+
+### `panels:activity.atlas_fracking.text` 2c052b2d
+
+ATLAS: Lunar fracking, your buildings make {share} less regolith, fading over {days} days
+
+### `panels:activity.achievement_row.text` 8ed5a7b8
+
+Achievement row complete: {row}
+
+### `panels:activity.verbs_early.text` 1432689a
+
+Programs can now use Build (a card on Commands)
+
+### `panels:activity.verbs.text` c2a0fdf4
+
+Programs can now use Build (a card on Commands), Buy Land and other instructions
+
+### `panels:activity.victory.text` e8ecf169
+
+Victory: the swarm overloaded
+
+### `panels:activity.driven_back.text` 9c4a75ab
+
+The swarm was driven back
+
+### `panels:activity.flight_arrived.text` fbdb645a
+
+Flight {flight} has arrived: {count} {scouts}
+
+### `panels:activity.scout_destroyed.text` d6db66c0
+
+Scout #{number} destroyed by Earth's warships
+
+### `panels:activity.scouts_closed.text` 6dae2fa0
+
+Scouts: flight {flight} closed, its last scout gone
+
+### `panels:activity.scout_escaped.text` a68cdec6
+
+Scout #{number} teleported away
+
+### `panels:activity.battle_begins.text` 3e8c3ef9
+
+The swarm has arrived: the battle begins
+
+### `panels:activity.wave_lost.text` a96ce7cd
+
+Wave {wave} lost: Earth falls
+
+### `panels:activity.scouts_sighted.text` 38e63ea4
+
+Scouts sighted
+
+### `panels:activity.warship_launched.text` 2cefd030
+
+Warship launched
+
+### `panels:activity.wave_attacks.text` 6f008b8c
+
+Wave {wave} attacks
+
+### `panels:activity.project_done.text` 763df72a
+
+Project complete.
+
+### `panels:activity.title.text` 5d909ded
+
+Recent Activity ({count})
+
+### `panels:activity.show_fewer.text` 255beb65
+
+Show fewer
+
+### `panels:activity.show_all.text` 2150d8df
+
+Show all
+
+### `panels:activity.quest_complete.text` d790a447
+
+Quest complete: {name}
+
+### `panels:activity.wave_achievement.text` e6f559d8
+
+Wave achievement: {name}
+
+### `panels:activity.project_complete.text` afa29cd3
+
+Project complete: {name}
+
+### `panels:activity.timeline_began.text` c3906f57
+
+Timeline {number} began
+
+### `panels:activity.warship.text` 57ae2958
+
+Warship launched: {ship}
+
+### `panels:activity.researched.text` a101cd86
+
+Researched {name}
+
+### `panels:activity.achievement.text` 5ed326f4
+
+Achievement: {name}
+
 ### `panels:cortex_tip.plan_switch.text` f41581e9
 
 Click to switch the plan from {name} to this part. Right-click takes the socket out of the plan.
@@ -4646,165 +6998,13 @@ Switching at your next retirement{until}.
 
 No effect yet
 
-### `panels:earth_tech.focus_card.text` 902ff3f1
+### `panels:cortex_tip.rank.text` fa1c75fc
 
-This line ticks {name} and unticks every other track, so all the Earth Tech you direct goes to it.
+Rank {rank} of {ranks}
 
-### `panels:earth_tech.focus_line.text` 5caa8288
+### `panels:cortex_tip.cost_one.text` 5df5dad8
 
-This line ticks {name} and unticks every other track.
-
-### `panels:earth_tech.pick_done.text` 97216241
-
-Picked already this timeline: the line is done.
-
-### `panels:earth_tech.pick_waits.text` 8617874d
-
-Reached: waits for a pick.
-
-### `panels:earth_tech.pick_not_reached.text` 16dacd7b
-
-Not reached yet: the line does nothing until it is.
-
-### `panels:earth_tech.eta_never.text` 294da3e5
-
-never at this rate
-
-### `panels:earth_tech.eta_not_growing.text` bc840bb2
-
-not growing now
-
-### `panels:earth_tech.total.text` a6bbb943
-
-{own} Earth's own + {directed} directed by you
-
-### `panels:earth_tech.nothing_reaches.text` 0bd3f70a
-
-Nothing reaches it now.
-
-### `panels:earth_tech.directed_mult.text` bedd5968
-
-What you direct (Focus, the science you send and your Proving Grounds) counts {mult}: a Cortex Theorem's part per positive rank on any faction. The rates shown here include it.
-
-### `panels:earth_tech.own_title.text` 0f9d6627
-
-Earth's own research
-
-### `panels:earth_tech.own.text` 8a25629c
-
-Earth's scientists make {amount}{between}.
-
-### `panels:earth_tech.own_between.text` 846aea1d
-
-, distributing their research between {tracks}
-
-### `panels:earth_tech.directed_title.text` e4ff5335
-
-Directed by you
-
-### `panels:earth_tech.focus_share.text` 1ffc0a21
-
-of Earth's own research goes to the tracks you tick.
-
-### `panels:earth_tech.focus_none.text` 75b4a93a
-
-You tick no track, so it goes nowhere.
-
-### `panels:earth_tech.focus_record.text` aacd55f1
-
-Your Earth Tech record: {share}
-
-### `panels:earth_tech.focus_no_record.text` 9b05ebe7
-
-No record yet.
-
-### `panels:earth_tech.funnel_label.text` d75fd160
-
-Share of your science sent to Earth
-
-### `panels:earth_tech.funnel.text` 83a20ce7
-
-of your science becomes Earth Tech.
-
-### `panels:earth_tech.no_proving_grounds.text` 4efec91e
-
-Proving Grounds: none built
-
-### `panels:earth_tech.sent.text` 7b359d3f
-
-Sent this timeline: {made}
-
-### `panels:earth_tech.no_open_track.text` 4539e488
-
-no open track
-
-### `panels:earth_tech.each_node.text` dfa09e97
-
-Each upgrade reached: {effect}
-
-### `panels:earth_tech.fringe_grows.text` 58d8eb3f
-
-Grows only from Focus, its own project and the Earth Tech you direct.
-
-### `panels:earth_tech.levels.text` adbbf9a2
-
-Each Tech level and the points a track reaches it at, the same on every track
-
-### `panels:earth_tech.level.text` ef67742e
-
-Tech level {level}: {points} points
-
-### `panels:earth_tech.points_to_reach.text` 125837da
-
-Points to reach
-
-### `panels:earth_tech.level_empty.text` 4a614c3d
-
-Tech level {level}: empty
-
-### `panels:earth_tech.ticked.text` 8d7056d6
-
-Ticked: it gets the Earth Tech you direct and Focus. Click to untick.
-
-### `panels:earth_tech.unticked.text` 478d9dc2
-
-Click to tick: the Earth Tech you direct and Focus go to the ticked tracks.
-
-### `panels:earth_tech.seen_in_note.text` e49f74c9
-
-seen in timeline {timeline}
-
-### `panels:earth_tech.a_pick.text` 4a636296
-
-a pick of two
-
-### `panels:earth_tech.track_locked.text` 0d03f95b
-
-{why}: its points start when it opens.
-
-### `panels:earth_tech.pick_one.text` 5c8bcf49
-
-Reached: pick one. The choice holds for this timeline; until you pick, this row gives nothing ({track}'s later upgrades go on).
-
-### `panels:earth_tech.pick_click.text` 9453a15f
-
-Click to pick {name}. It holds for this timeline.
-
-### `panels:earth_tech.pick_not_taken.text` 9daa3ac1
-
-Not picked: the choice holds for this timeline.
-
-### `panels:earth_tech.reached.text` fc283f03
-
-Reached: on for the rest of this timeline.
-
-### `panels:earth_tech.to_go.text` 6eb45c7c
-
-{track} · {level} · {time} · {points} points to go
-
-### `panels:earth_tech.seen_in.text` 6e90bf22
-
-Seen in timeline {timeline}
+1 talent point
 
 ### `panels:gutter.else.text` a24a1508
 
@@ -4858,17 +7058,85 @@ at the cap
 
 (an earlier pass)
 
-### `panels:resources.click.text` f0bd25c0
+### `panels:gutter.in_part.text` eb86129c
 
-Click to see where it comes from and where it goes.
+, {count} in part
 
-### `panels:resources.researched_for_good.text` dacda8a7
+### `panels:gutter.said.text` 6cbbe6a0
 
-Researched for good
+{said} this pass{reason}
+
+### `panels:gutter.this_pass.text` 20365e5b
+
+{said} this pass
+
+### `panels:gutter.failed.text` 83c3e101
+
+, {count} failed
+
+### `panels:gutter.skipped.text` 5a0f4ddd
+
+, {count} skipped{why}
 
 ### `panels:talents.plan_holds.text` 29e93049
 
 The plan holds
+
+### `panels:talents.drafted.text` 0848fd54
+
+Drafted {name}: committed when you resume, then its talents are taken in order as points come (a swap waits for your next retirement)
+
+### `panels:talents.loaded.text` 52874b00
+
+Loaded {name}: its talents are taken in order as points come (a swap waits for your next retirement)
+
+### `panels:talents.save_plan_as.text` e042e86d
+
+Save plan as
+
+### `panels:talents.save_as.text` 953c13d3
+
+Save talents as
+
+### `panels:talents.save_plan.text` ca9b9f0b
+
+Save this plan, in the order placed, as a new entry, or over the first one of that name. A plan may be larger than your talent points: loaded later, it fills in order as far as your points go.
+
+### `panels:talents.save.text` d167f806
+
+Save this talent setup, in the order taken, as a new entry, or over the first one of that name (kept across retirements and timelines)
+
+### `panels:talents.empty.text` 87f85b64
+
+You have no saved talent setups yet.
+
+### `panels:talents.load_plan.text` 1e3d4b6d
+
+Pull this setup into the plan to edit it. Your real talents do not change.
+
+### `panels:talents.load.text` 6b58c1d3
+
+Load this setup as your plan, with a free respec. The points you have take its talents in their saved order, and each new point takes the next one it can. A removal waits for your next retirement.
+
+### `panels:talents.save_plan_over.text` 1e6e566a
+
+Save this plan over this one, keeping its name
+
+### `panels:talents.save_over.text` 8d031c3a
+
+Save this talent setup over this one, keeping its name
+
+### `panels:talents.you_hold.text` d7aa3192
+
+You hold
+
+### `panels:talents.cannot_load.text` 187a7d48
+
+Can’t load: {why}
+
+### `panels:talents.deleted.text` abaa7e46
+
+Deleted {name}
 
 ### `panels:keep.legacy.text` fce38802
 
@@ -4881,206 +7149,6 @@ Kept through everything, even a timeline's end.
 ### `panels:keep.forever.text` 8899b81b
 
 Kept forever: bought once for the whole career.
-
-### `panels:ideologies.score_change.text` eca02cc6
-
-This faction's score started this run at {start} and stands at {score}
-
-### `panels:ideologies.math_above.text` 35d896e1
-
-{step} × {count} {ranks} above 0 = {value}
-
-### `panels:ideologies.math_below.text` ca051456
-
-{step} × {count} {ranks} below 0 = {value}
-
-### `panels:ideologies.math_above_limit.text` 297d6042
-
-{step} × {count} {ranks} above 0, at most {value}
-
-### `panels:ideologies.math_below_limit.text` 621da2d4
-
-{step} × {count} {ranks} below 0, at most {value}
-
-### `panels:ideologies.math_cap.text` f4c858f5
-
-Boredom cap:
-
-### `panels:ideologies.math_cut.text` 44b0539f
-
-Boredom removed a day:
-
-### `panels:ideologies.math_passive.text` fbc992b5
-
-Milestone passive: on while this faction's rank is {rank} or more
-
-### `panels:ideologies.math_alert.text` 480934b6
-
-{step} a day × rank {rank}{growth} = {value}: a higher alert level runs the shipyards nearer their full output
-
-### `panels:ideologies.math_research_gain.text` a7916815
-
-{step} × {factor} (Earth Tech bonuses)
-
-### `panels:ideologies.math_alert_growth.text` 6148229b
-
-× {factor} (alert level growth: Cortex talents, Society's track passive)
-
-### `panels:ideologies.math_half_life.text` 3c127f27
-
-Half-life {step} days × {factor} = {days} days: each day away, every score × 0.5^(1 ÷ {days_again})
-
-### `panels:ideologies.math_loss.text` 05d011e9
-
-Each day away, the score lost (1 − 0.5^(1 ÷ half-life)) × {value}
-
-### `panels:ideologies.next_rank.text` f5f2b7e7
-
-score {score} · next rank at {sign}{next}
-
-### `panels:ideologies.career_best.text` be380ab0
-
-Career best rank: {rank}
-
-### `panels:programs.insert_below.text` a8d12afe
-
-Insert below the cursor: {code}
-
-### `panels:programs.researched_for_good.text` dacda8a7
-
-Researched for good
-
-### `panels:programs.funnel_help.text` 11147269
-
-This line sends this share of your science income to Earth as Earth Tech, in steps of {step}%.
-
-### `panels:programs.load_setup_help.text` 963d9b33
-
-This line loads this saved talent setup, as the Cortex's Load button does. Each new talent point then goes to the first entry your build can take.
-
-### `panels:launch_pads.one_unit.text` 9330d6af
-
-One unit pays
-
-### `panels:launch_pads.idle.text` 5a6965f7
-
-Idle: upkeep unpaid
-
-### `panels:launch_pads.no_cargo.text` eac83886
-
-No cargo: pick one
-
-### `panels:launch_pads.no_fuel_or_energy.text` cf419d5a
-
-Full: insufficient fuel
-
-### `panels:launch_pads.no_fuel.text` c1a390d1
-
-Full: no fuel
-
-### `panels:launch_pads.needs_energy.text` ba65d08f
-
-Full: needs {energy} energy
-
-### `panels:launch_pads.needs_energy_driver.text` 2507d82b
-
-Full: needs energy
-
-### `panels:launch_pads.driver_idle.text` fd6fda3b
-
-Idle: no segment is working
-
-### `panels:launch_pads.needs_storage_driver.text` dd418ec1
-
-Full: needs storage for {energy} energy
-
-### `panels:launch_pads.switch.text` 4d42c397
-
-Switching cargo returns {back} of the {cargo} {good} loaded to the stockpile{rest}
-
-### `panels:launch_pads.switch_lost.text` 0298c7f5
-
-(the rest is lost)
-
-### `panels:launch_pads.launch_uses.text` e3dab231
-
-Launch uses {propellant} · {energy} · back in {returns}
-
-### `panels:launch_pads.days.text` a2246fbc
-
-{days} days
-
-### `panels:launch_pads.load_run.text` dee9b318
-
-One Load puts up to {load} cargo on your pads. It goes to the first good in the loading priority, on its fullest pad first, then the next.
-
-### `panels:launch_pads.full_launch_boredom.text` b3de932b
-
-· a full pad launch removes {boredom} boredom
-
-### `panels:launch_pads.would_pay.text` 32ed165d
-
-Would pay {icon} {credits} credits now
-
-### `panels:launch_pads.full_pays.text` 42d989ee
-
-· {credits} full
-
-### `panels:launch_pads.load_earlier.text` 12bc38f0
-
-Load {good} earlier
-
-### `panels:launch_pads.load_later.text` 0a97d5aa
-
-Load {good} later
-
-### `panels:launch_pads.paused.text` 526e5a3f
-
-Load Pads and Launch Pads skip a paused pad. Its Launch button still works.
-
-### `panels:launch_pads.driver.text` 63f8d3ca
-
-Mass Driver ({segments} segment{s})
-
-### `panels:launch_pads.driver_draws.text` e4880296
-
-{icon} Each launch draws {energy} energy
-
-### `panels:launch_pads.driver_loads.text` c48e7647
-
-Loads {per_day} a day by itself; launches when full and the energy is on hand
-
-### `panels:launch_pads.driver_keeps.text` 6b3336b5
-
-The Mass Driver keeps the {cargo} {good} aboard until you pick a good.
-
-### `panels:launch_pads.top_price.text` 83043c58
-
-This run's first full launch sells at 100% demand.
-
-### `panels:launch_pads.top_price_table.text` 13697622
-
-This run's first full launch sells at 100% demand, whatever the demand here.
-
-### `panels:launch_pads.credits.text` 5819804c
-
-{credits} credits
-
-### `panels:launch_pads.driver_pays.text` ab9ba1f1
-
-A full launch would pay {icon} {credits} credits now
-
-### `panels:resources.row.text` a99b2a30
-
-{name}: click to see where it comes from and where it goes
-
-### `panels:resources.talent_points.text` a8b51d39
-
-Talent points: {free} free of {points}. Spending a point costs no Insight.
-
-### `panels:resources.next_talent.text` 8754e6a3
-
-Insight to next talent point
 
 ### `panels:library.not_saved.text` b69f9d9a
 
@@ -5130,13 +7198,13 @@ Press again to save Program {program}'s lines over this one
 
 Save Program {program}'s lines over this one, keeping its name (asks first)
 
-### `panels:line.failed_storage.text` e78bebec
+### `panels:line.failed_storage.text` 1c95803d
 
-failed: needs more {resource} storage (it holds at most {cap})
+needs more {resource} storage (it holds at most {cap})
 
-### `panels:line.failed.text` 1f8280b3
+### `panels:line.failed.text` ffa7c19b
 
-failed: couldn't run
+couldn't run
 
 ### `panels:line.needs_storage.text` 6e46e306
 
@@ -5146,45 +7214,25 @@ failed: couldn't run
 
 part of its runs
 
-### `panels:line.full.text` 6dad3b84
+### `panels:line.full.text` 064fc8a8
 
-success: already full{so_far}
+already full{so_far}
 
 ### `panels:line.no_pad.text` 9a26559f
 
 , no pad ready
 
-### `panels:line.skipped_no_pad.text` 2b5c6651
+### `panels:line.skipped_no_pad.text` 0dfe5575
 
-skipped: no pad ready
+no pad ready
 
-### `panels:line.already_at.text` 98c8abbd
+### `panels:line.already_at.text` 6a2b4f05
 
-success: already at {target}
+already at {target}
 
-### `panels:line.nothing.text` 68e2c9ea
+### `panels:line.nothing.text` 86fcff13
 
-success: nothing to do
-
-### `panels:dots.pads_short.text` d3ad1855
-
-{pads} pad{s} full, short of propellant or energy
-
-### `panels:dots.pad_ready.text` 852d4f37
-
-A pad is ready to launch
-
-### `panels:dots.pad_no_cargo.text` 948c7a52
-
-A pad has no cargo: pick one
-
-### `panels:dots.pick.text` 42f56e96
-
-An Earth Tech upgrade waits for your pick
-
-### `panels:dots.talent.text` 98d52b23
-
-You have a talent point to spend
+nothing to do
 
 ### `panels:line.not_yet.text` ae0f9e61
 
@@ -5230,33 +7278,9 @@ its project isn't open yet
 
 its output would pass its cap
 
-### `panels:projects.group_global.text` 5e9d98ad
-
-Global (this timeline)
-
-### `panels:programs.centers_short.text` 914f7900
-
-Your Data Centers are short of upkeep, so not every processor here runs.
-
-### `panels:programs.processor_less.text` d0158dd6
-
-Take a processor off this program
-
-### `panels:programs.processor_more.text` c10c7dd6
-
-Put a free processor on this program
-
 ### `panels:line.last_day.text` 2d831928
 
 . On the last day it {why}{cap}
-
-### `panels:programs.move_out.text` e5e4ca9c
-
-Move out of the block
-
-### `panels:programs.move_in.text` 60091fc8
-
-Move into the block before it
 
 ### `panels:line.invalid_why.text` 6b8d659d
 
@@ -5270,153 +7294,37 @@ not valid here
 
 ⚠ done after the first one
 
-### `panels:programs.years_to_arrival.text` 6c7c4ae6
+### `panels:line.so_far.text` 4e93f1dc
 
-Years to the arrival
+so far
 
-### `panels:programs.remainder.text` f60eb7ca
+### `panels:line.locked.text` 0e377f48
 
-Its remainder by this number or variable (empty: none): timeline % 4 = 1 is every fourth timeline
+locked ({why})
 
-### `panels:programs.yes_or_no.text` 2191a9d9
+### `panels:line.at_cap.text` d0e386b9
 
-Yes or no
+, at cap
 
-### `panels:programs.percent_of_cap.text` cbddc297
+### `panels:dots.pads_short.text` d3ad1855
 
-A percent of its cap
+{pads} pad{s} full, short of propellant or energy
 
-### `panels:programs.per_day.text` 30629f77
+### `panels:dots.pad_ready.text` 852d4f37
 
-A day (negative: a loss)
+A pad is ready to launch
 
-### `panels:programs.percent_of_alert.text` 699e63dc
+### `panels:dots.pad_no_cargo.text` 948c7a52
 
-A percent of the alert bar
+A pad has no cargo: pick one
 
-### `panels:programs.percent_demand.text` b27a4408
+### `panels:dots.pick.text` 42f56e96
 
-A percent, with the speculators on the good counted
+An Earth Tech upgrade waits for your pick
 
-### `panels:programs.or_variable.text` ff9174de
+### `panels:dots.talent.text` 98d52b23
 
-, or a variable's name
-
-### `panels:programs.unit_to_amount.text` 53575858
-
-A percent of its cap: click for an amount
-
-### `panels:programs.unit_to_percent.text` 3d8add49
-
-An amount: click for a percent of its cap
-
-### `panels:programs.locked_run.text` 8fda20ad
-
-. Locked this run
-
-### `panels:programs.up_to_rank.text` 646886b7
-
-up to rank {rank}
-
-### `panels:programs.up_to_rank_label.text` c041abeb
-
-up to rank
-
-### `panels:programs.up_to_rank_help.text` a249319b
-
-Funds while this rank is below the number, and is done at it or above (empty: it funds every time)
-
-### `panels:programs.up_to_rank_name.text` 03a3cb4e
-
-Up to rank
-
-### `panels:programs.repeat.text` 2182ac12
-
-Days this line runs in a row (its repeat count); each day it runs once per processor
-
-### `panels:programs.not_available.text` 64833438
-
-Not available right now
-
-### `panels:programs.build_up_to.text` 2936f8fe
-
-Stop once this many are owned (empty: build one every pass)
-
-### `panels:programs.land_up_to.text` a9ecd5bd
-
-Stop once this much land is owned in all, free plus built on (empty: buy one every pass)
-
-### `panels:programs.edit_in_text.text` db7c811a
-
-(edit in Text)
-
-### `panels:programs.clears_tab.text` 631d549b
-
-clears the tab
-
-### `panels:programs.inline_lines.text` 9c9c78c2
-
-Plain lines, a semicolon between them; Enter to apply. Left empty, it clears the tab and frees its processors.
-
-### `panels:programs.names_one.text` bc9e1828
-
-The line names at least one
-
-### `panels:programs.nothing_to_name.text` 6e76d62e
-
-(nothing to name yet)
-
-### `panels:programs.fund_one_cost.text` 2ae6570a
-
-The line sets how much of this cost the project takes a day and leaves its other costs as they are. It is done once this cost is fully paid, or with a number after "up to" once that many are complete.
-
-### `panels:programs.fund_every_cost.text` c57cac41
-
-The line sets how much of every cost the project takes a day. Pick one resource to set that cost alone.
-
-### `panels:programs.whole_from_1.text` 9442e51b
-
-A whole number from 1
-
-### `panels:programs.atlas_percent.text` 66651909
-
-A percent of your new Insight, 0 to 100, or empty for all of it
-
-### `panels:programs.funnel_percent.text` 8b091999
-
-A percent of your science income, in the slider's steps
-
-### `panels:programs.run_count.text` 533c7981
-
-This many run, or every one you own if that is fewer. 0 stops them all, and all runs every one.
-
-### `panels:programs.fund_a_day.text` 143caa5b
-
-A whole number a day of this resource (0 stops it), or max
-
-### `panels:programs.fund_each_a_day.text` 101da904
-
-A whole number a day on each cost (0 stops it), or max
-
-### `panels:programs.whole_or_all.text` a9b38916
-
-A whole number, or all
-
-### `panels:programs.assign_tabs.text` c14b5f82
-
-List each tab and its processors: E 1, C all. Press Enter to apply. The tab with all takes the rest.
-
-### `panels:programs.show_all_forms.text` 6b3c0236
-
-Show all forms
-
-### `panels:programs.fund_until_resource.text` 33340a2c
-
-Stop this resource's funding once this many are complete this timeline (empty: no end of its own)
-
-### `panels:programs.fund_until.text` ec6706cd
-
-Stop once this many are complete this timeline (empty: fund one after another)
+You have a talent point to spend
 
 ### `panels:tabs.from_library.text` 7cc11cf4
 
@@ -5449,506 +7357,6 @@ Nothing to clear (Ctrl+Z brings back what was cleared)
 ### `panels:tabs.nothing_to_clear.text` 1f6a19dd
 
 Nothing to clear
-
-### `panels:projects.max_rate.text` 5d51d83c
-
-Maximum project funding: {max}/day
-
-### `panels:projects.kept.text` 978d7861
-
-Kept across timelines.
-
-### `panels:projects.built.text` be93b0de
-
-Built this timeline: {count}
-
-### `panels:projects.stalled.text` bc9b2e36
-
-Stalled: no {resource} {is_not} coming in
-
-### `panels:projects.not_all_funded.text` 559605ff
-
-Not every cost is funded
-
-### `panels:projects.from_excess.text` ad62b160
-
-+{excess}/day from excess
-
-### `panels:projects.from_excess_help.text` 579dd340
-
-On the last day, this project took production that a full store would have lost.
-
-### `panels:projects.stock_short.text` 041e3a2c
-
-On the last day, you were short of {resource}, so this project got {percent}% of its rate.
-
-### `panels:research.short.text` 83301616
-
-Short of Science{why}.
-
-### `panels:research.click.text` 26b19819
-
-Click to research
-
-### `panels:retirement.credit_mult.text` 92546aed
-
-{mult} on all credits
-
-### `panels:retirement.cross_factor.text` 47df901b
-
-Funding {others} lowers it {cut} less
-
-### `panels:retirement.earth_tech_record.text` 1480366f
-
-Earth Tech record
-
-### `panels:retirement.focus_starts.text` a1801dcb
-
-Focus starts at {share}
-
-### `panels:retirement.next_base.text` bc3042bd
-
-Your next base will start with…
-
-### `panels:retirement.stockpile.text` 9b11b7f0
-
-Stockpile
-
-### `panels:retirement.buildings.text` 4e0445c4
-
-Buildings
-
-### `panels:retirement.mind.text` a765af77
-
-Mind
-
-### `panels:retirement.between_runs.text` 30c77360
-
-Between runs
-
-### `panels:retirement.next_bonuses.text` 8f6d56f1
-
-Next run bonuses (if you retire now)
-
-### `panels:retirement.what_carries.text` e953eea8
-
-What carries over
-
-### `panels:retirement.startup_program.text` 1c1a69dc
-
-The program {name} on Program A
-
-### `panels:retirement.no_retirement.text` 373ba23e
-
-The swarm is here. You can't retire now.
-
-### `panels:retirement.last_credits.text` 94b8528a
-
-You send your last {n} credits to Earth to fund the shipyards.
-
-### `panels:retirement.last_credits_points.text` e67350f3
-
-Earth's shipyards turn these credits into {points} ship points.
-
-### `panels:retirement.confirm.text` 58e993ab
-
-Retire and start run {run}?
-
-### `panels:programs.no_processors.text` 5e15014b
-
-Program {program}: no processors
-
-### `panels:programs.clear.text` d9625fba
-
-Clear this program
-
-### `panels:programs.edit.text` 90a34163
-
-Edit Program {program} in the Programs view, with the library
-
-### `panels:activity.show_event.text` 100b0b8a
-
-Show this event
-
-### `panels:activity.show_project.text` 25af3bec
-
-Show this project
-
-### `panels:activity.atlas_notices.text` 5db50f80
-
-ATLAS has taken notice of you ({land} land owned)
-
-### `panels:activity.atlas_land_rush.text` ce101e53
-
-ATLAS: Land rush, land costs {share} more, fading over {days} days
-
-### `panels:activity.atlas_grid.text` a94545d8
-
-ATLAS: Grid disruption, {share} of your energy output taken, fading over {days} days
-
-### `panels:activity.atlas_fracking.text` 2c052b2d
-
-ATLAS: Lunar fracking, your buildings make {share} less regolith, fading over {days} days
-
-### `panels:activity.achievement_row.text` 8ed5a7b8
-
-Achievement row complete: {row}
-
-### `panels:activity.verbs_early.text` 1432689a
-
-Programs can now use Build (a card on Commands)
-
-### `panels:activity.verbs.text` c2a0fdf4
-
-Programs can now use Build (a card on Commands), Buy Land and other instructions
-
-### `panels:activity.victory.text` e8ecf169
-
-Victory: the swarm overloaded
-
-### `panels:activity.driven_back.text` 9c4a75ab
-
-The swarm was driven back
-
-### `panels:activity.flight_arrived.text` fbdb645a
-
-Flight {flight} has arrived: {count} {scouts}
-
-### `panels:activity.scout_destroyed.text` d6db66c0
-
-Scout #{number} destroyed by Earth's warships
-
-### `panels:activity.scouts_closed.text` 6dae2fa0
-
-Scouts: flight {flight} closed, its last scout gone
-
-### `panels:activity.scout_escaped.text` a68cdec6
-
-Scout #{number} teleported away
-
-### `panels:activity.battle_begins.text` 3e8c3ef9
-
-The swarm has arrived: the battle begins
-
-### `panels:activity.wave_lost.text` a96ce7cd
-
-Wave {wave} lost: Earth falls
-
-### `panels:vault.draft.text` 694f3d49
-
-A draft: rough mechanics and placeholder numbers
-
-### `panels:status.calendar.text` 08889760
-
-Each day you play moves the calendar one day. Each retirement moves it years.
-
-### `panels:status.retire_now.text` ae943103
-
-retire now: back online {year}
-
-### `panels:timeline.summary_axis.text` 9af7c07f
-
-Funding {others} lowers {axis} {cut} less
-
-### `panels:timeline.summary_control.text` 3e01499d
-
-Earth Tech Focus
-
-### `panels:timeline.summary_tech.text` d74c0319
-
-Earth Tech made
-
-### `panels:timeline.summary_fleet.text` dc683d2f
-
-{fleet} at the arrival
-
-### `panels:timeline.summary_fleet_help.text` c199def6
-
-An estimate from each warship's type, hull and fire
-
-### `panels:timeline.summary_achievements.text` 84bf65f5
-
-Wave achievements earned: {names}
-
-### `panels:timeline.summary_next.text` 356de7df
-
-Next timeline starts with
-
-### `panels:timeline.summary_records.text` 251c194e
-
-{waves}, so records count {bonus}. Details on the Timeline page.
-
-### `panels:timeline.summary_no_waves.text` b2ffbae3
-
-No waves won
-
-### `panels:vault.section.text` 45a316a8
-
-In the vault
-
-### `panels:vault.begin.text` d2444fbd
-
-Begin Super Timeline
-
-### `panels:dyson.ending_fallback.text` 64c2368b
-
-The swarm overloads everywhere it has ever been. The calendar stops. The Moon is quiet.
-
-### `panels:menu.load.text` a7aa08d3
-
-Load this game, paused. The game in play is kept as an autosave first.
-
-### `panels:menu.download.text` 9d6ee7ef
-
-Download this save as a file
-
-### `panels:menu.cannot_load.text` 0c0b5f62
-
-This build cannot read it ({why}), so it cannot be loaded.
-
-### `panels:menu.save_over.text` 96f2c62e
-
-Save the game in play over this one, keeping its name
-
-### `panels:menu.save_as.text` e0488684
-
-Save game as
-
-### `panels:menu.save_new.text` d72bba13
-
-Save the game in play under this name. A save of that name is replaced.
-
-### `panels:menu.restart_run.text` 5cfb09de
-
-Restart this run
-
-### `panels:menu.restart_timeline.text` 8d0c67ae
-
-Restart this timeline
-
-### `panels:menu.new_from.text` eea7af1a
-
-New game from…
-
-### `panels:menu.new_career.text` 0030a516
-
-Start a new career…
-
-### `panels:menu.new_career_yes.text` 12111c54
-
-Start a new career
-
-### `panels:menu.add_file.text` d6b5467c
-
-Add a save file to the saves above
-
-### `panels:menu.libraries_download.text` d64b3bb0
-
-Download every saved program and talent setup as one file
-
-### `panels:menu.libraries_add.text` a60e4881
-
-Add the programs and talent setups of a libraries file to yours
-
-### `panels:menu.backup_download.text` 3e473980
-
-Download every save, both libraries and the settings as one backup file
-
-### `panels:menu.backup_restore.text` c2a8d466
-
-Bring a backup file back: its saves, libraries and settings replace what this browser holds
-
-### `panels:menu.unknown_day.text` c4d7f39f
-
-an unknown day
-
-### `panels:menu.cheats_help.text` 3feef6e8
-
-Using a cheat marks the game as cheated for good. While this is on, Earth Tech and Ideologies also show what is hidden, which marks nothing.
-
-### `panels:menu.break_help.text` 075899c1
-
-When a program's load line fails, or a tab's unsaved edits hold it back, pause the game and open Programs on that line.
-
-### `panels:menu.speed_help.text` 30a559b0
-
-Choose the speed every new run starts at. Pause stops the game on the first day, before your programs run a line. Keep previous keeps the speed the last run ended at.
-
-### `panels:menu.hide_popups.text` 0cf67147
-
-{box} Hide popups for events you've already seen
-
-### `panels:menu.break.text` e57c3335
-
-{box} Break on load failure
-
-### `panels:menu.speed.text` cf52a0de
-
-Speed after retirement {picker}
-
-### `panels:menu.aside.text` 42e289e1
-
-Saves set aside (the newest {max}):
-
-### `panels:space.wave_result.text` f2927773
-
-Wave {wave} of {waves} {outcome} in {time}.
-
-### `panels:space.swarm_here.text` 78029817
-
-The swarm is here.
-
-### `panels:space.arrives.text` 58cb364c
-
-The swarm arrives in {year} in {waves} waves; the Resonator comes in the last. Earth falls if Earth's fleet is wiped out, or if a wave is still undecided at the battle's time limit.
-
-### `panels:space.scouts_so_far.text` ced42855
-
-This timeline: {arrived} scouts came in {waves} {flights}, {destroyed} destroyed, {escaped} teleported away.
-
-### `panels:space.swarm_here_now.text` 6480a214
-
-The swarm is here · {days}
-
-### `panels:space.alert_runs.text` 40b41e0c
-
-The shipyards run at {share} of their output.
-
-### `panels:space.alert_built_by.text` 8ec1e52b
-
-What built it so far:
-
-### `panels:space.alert_total.text` 990d44e0
-
-{alert} of {max}. It never falls, and it starts over when a timeline ends.
-
-### `panels:space.alert_full.text` 4d254797
-
-Full: it rises no further.
-
-### `panels:space.alert_rises.text` a8b05e0c
-
-It rises +{per_day} a day:
-
-### `panels:space.alert_built_total.text` 38aa3424
-
-What built the {alert} so far:
-
-### `panels:space.alert_bar.text` 4628d6fe
-
-Alert {alert} · shipyards at {output} output
-
-### `panels:space.points_a_year.text` 37acd70f
-
-ship points a year
-
-### `panels:space.full_output.text` 130f6758
-
-Full output of {points} a year, times the alert level.
-
-### `panels:space.full_output_total.text` 29d644f0
-
-Full output a year
-
-### `panels:space.output_grows.text` c42e69ad
-
-It grows {production_growth_per_year} a year by the calendar.
-
-### `panels:space.output_now.text` f41e2787
-
-Times the alert level ({alert}): {output} a year go to the shipyards.
-
-### `panels:space.build_times.text` bb84abd7
-
-Each type has its own build time ({times} years); a new keel is laid whenever production can fund another.
-
-### `panels:space.earth_builds.text` 05e69e0f
-
-Earth's yards build these types, the cheap ones more often: {ships}. Earth Tech opens more.
-
-### `panels:space.next_keel.text` 18128323
-
-Next keel: {ship}, laid once the unspent points (now {points}) cover its first day's draw of {per_day}.
-
-### `panels:space.last_credits.text` 8bc8a2ff
-
-Your last credits gave the shipyards {total} ship points this timeline, and {left} are unspent. Each day they top up the ships under construction, the oldest first.
-
-### `panels:space.mending.text` 620a3a67
-
-{ships} {are} mending after the last wave.
-
-### `panels:space.ships_fight.text` f9d9e1f1
-
-The ships pick their targets themselves and fight only where they are.
-
-### `panels:space.none_launched.text` 7eaec4d0
-
-None launched yet.
-
-### `panels:space.strength_help.text` e485ed79
-
-An estimate from each ship's type, its fire and the hull it has now
-
-### `panels:space.intel_rank.text` ba77f30a
-
-Swarm intel rank {rank}: {sign}{net} a day from {count} {scouts}{jammer}.
-
-### `panels:space.intel_jammer.text` 33beef24
-
-and the Swarm Jammer
-
-### `panels:space.strength_estimate.text` 4309daec
-
-Strength is an estimate from each ship's hull, fire and type. Our ships count at the hull they have now; the next wave's strength grows with the swarm's intel.
-
-### `panels:space.our_strength.text` 44be0e1b
-
-Our ships: combat strength {strength}, Earth's base times ship tech (Aerospace track) {tech}
-
-### `panels:space.swarm_strength.text` 1547011b
-
-Swarm ships: {arrival} at the arrival, its own strength times intel rank {rank}'s {strength}
-
-### `panels:space.ship_tech.text` da62eb02
-
-Ship tech, on hull and fire
-
-### `panels:space.no_ship_tech.text` a0d003a4
-
-No ship tech yet: each row the Aerospace track reaches raises it.
-
-### `panels:space.intel_more.text` 9bac38d9
-
-{intel} Each intel rank multiplies the swarm's hull and fire against our ships; ship tech multiplies ours.
-
-### `panels:space.intel_bar.text` 3a685b13
-
-intel {intel} / {next_rank_at} to rank {rank}
-
-### `panels:space.on_the_way.text` 7a79db37
-
-{count} on the way
-
-### `panels:space.fighting.text` 20607d5d
-
-{count} {warships} fighting it: {damage} hull a day.
-
-### `panels:space.nobody_fighting.text` 592b656d
-
-No warship fighting it now.
-
-### `panels:space.teleports.text` 1a9ea306
-
-teleports away in {time}
-
-### `panels:space.scouts_none.text` 8bf3c486
-
-None now. Each scout here feeds the swarm intel every day.
-
-### `panels:space.scouts_some.text` 4f8ff67b
-
-Each one feeds the swarm intel every day until destroyed or gone.
 
 ### `panels:speculators.engines.text` 0b660aee
 
@@ -6046,6 +7454,14 @@ Your working Arbitrage Engines remove {amount} more from each market a day.
 
 Each time you promote a good, your Rhetoric talent drives {amount} speculators out of its market.
 
+### `panels:speculators.arrived.text` 0b6af758
+
+A wave of {size} speculators arrived, {most} of them on
+
+### `panels:speculators.drawn_by.text` 742bd0f7
+
+Drawn by
+
 ### `panels:demand.lowest.text` 180d65e3
 
 (demand never falls lower)
@@ -6074,129 +7490,17 @@ Each launch lowers the level{promote}.
 
 Every day the level drifts back toward its usual value.
 
-### `panels:speculators.arrived.text` 0b6af758
+### `panels:demand.level.text` 6805a446
 
-A wave of {size} speculators arrived, {most} of them on
+Demand level {level}%
 
-### `panels:stats.boredom_total.text` 5014eef1
+### `panels:demand.swing.text` 91818f71
 
-Total (current boredom)
+× {factor} (market swing)
 
-### `panels:stats.this_run.text` a933def3
+### `panels:demand.is.text` 6c1eee18
 
-This run (run {run}, {time})
-
-### `panels:stats.boredom_base.text` c14c648c
-
-Base boredom growth (before commands)
-
-### `panels:stats.career_bests.text` 67ae219d
-
-Career bests (Act 2 runs)
-
-### `panels:stats.best_credits.text` 6b7aa814
-
-Best run credits
-
-### `panels:stats.best_shipments.text` ed776e67
-
-Best run shipments
-
-### `panels:story.play_scene.text` 87804217
-
-Play the scene: {name}
-
-### `panels:story.show_whole.text` db2fe721
-
-Show the whole story
-
-### `panels:story.replay.text` c6e73c2c
-
-Replay its story
-
-### `panels:achievements.hands_off.text` 236835f0
-
-Hands off since day 1 ({days})
-
-### `panels:achievements.hands_off_help.text` 11ebfc16
-
-No program, processor or variable changed after day 1 and nothing bought by hand this run: the ★ Fixed programs achievements still count.
-
-### `panels:achievements.earned.text` 65e728df
-
-Achievements earned, of all
-
-### `panels:achievements.needed.text` 4d83f613
-
-· {count} pay the reward
-
-### `panels:achievements.not_earned.text` 41981601
-
-Not earned yet
-
-### `panels:achievements.hidden_act2.text` 6fa049a3
-
-{count} {rows_open} from Act 2, as the story goes on.
-
-### `panels:achievements.hidden_one.text` a5b24e70
-
-row of achievements opens
-
-### `panels:achievements.hidden_many.text` cb8ed4af
-
-rows of achievements open
-
-### `panels:achievements.hidden_more.text` 1854f4f3
-
-{count} more {rows_open} as the story goes on, or once you earn {needed} of the row above.
-
-### `panels:achievements.waves.text` b08a96c4
-
-· {earned}/{total} · each beaten wave's reward is permanent
-
-### `panels:talents.drafted.text` 0848fd54
-
-Drafted {name}: committed when you resume, then its talents are taken in order as points come (a swap waits for your next retirement)
-
-### `panels:talents.loaded.text` 52874b00
-
-Loaded {name}: its talents are taken in order as points come (a swap waits for your next retirement)
-
-### `panels:talents.save_plan_as.text` e042e86d
-
-Save plan as
-
-### `panels:talents.save_as.text` 953c13d3
-
-Save talents as
-
-### `panels:talents.save_plan.text` ca9b9f0b
-
-Save this plan, in the order placed, as a new entry, or over the first one of that name. A plan may be larger than your talent points: loaded later, it fills in order as far as your points go.
-
-### `panels:talents.save.text` d167f806
-
-Save this talent setup, in the order taken, as a new entry, or over the first one of that name (kept across retirements and timelines)
-
-### `panels:talents.empty.text` 87f85b64
-
-You have no saved talent setups yet.
-
-### `panels:talents.load_plan.text` 1e3d4b6d
-
-Pull this setup into the plan to edit it. Your real talents do not change.
-
-### `panels:talents.load.text` 6b58c1d3
-
-Load this setup as your plan, with a free respec. The points you have take its talents in their saved order, and each new point takes the next one it can. A removal waits for your next retirement.
-
-### `panels:talents.save_plan_over.text` 1e6e566a
-
-Save this plan over this one, keeping its name
-
-### `panels:talents.save_over.text` 8d031c3a
-
-Save this talent setup over this one, keeping its name
+demand is
 
 ### `panels:editor.unreadable.text` 38ca8cc8
 
@@ -6242,89 +7546,21 @@ Unsaved: Apply, change the game speed, or leave the view, to save.
 
 Program {program} as text
 
-### `panels:timeline.fell_to_wave.text` ef520fe3
+### `panels:editor.not_applied.text` 306f48b8
 
-fell to wave {wave}, {year}
+not applied
 
-### `panels:timeline.won_at_wave.text` 2b0ca51a
+### `panels:editor.nothing_changed.text` 0ba2a573
 
-won at wave {wave}, {year}
+Nothing changed
 
-### `panels:timeline.spent_vault.text` 517b34fe
+### `panels:editor.not_applied_why.text` 553332d3
 
-spent the vault, {year}
+Not applied: {why}
 
-### `panels:timeline.record_boost.text` 5e437628
+### `panels:editor.unparsed.text` 7c0a6cc7
 
-, boosted {bonus} by its {waves} won
-
-### `panels:timeline.record_no_boost.text` 8ca9d649
-
-({bonus}: no waves won)
-
-### `panels:timeline.passes_waves.text` fa5ccf3e
-
-Each arrival wave won in a timeline makes its records count {share}% more. Each record below is the timeline whose boosted effect is best.
-
-### `panels:timeline.passes_credits.text` 9d93cc4d
-
-Your credits record is {record}: every new timeline gets {mult} credits.
-
-### `panels:timeline.passes_axis.text` cb4df127
-
-Your {axis} record is {record}: funding {others} lowers {axis} {cut} less.
-
-### `panels:timeline.passes_insight.text` a365ce40
-
-Your Insight record is {record}: every new timeline starts with {share}% of it, {insight}.
-
-### `panels:timeline.passes_earth_tech.text` c9181527
-
-Your Earth Tech record is {record}: Focus starts at {share} in every new timeline.
-
-### `panels:timeline.earth_tech_made.text` 97d2c780
-
-{amount} Earth Tech made
-
-### `panels:timeline.swarm_arrived.text` 45cfebec
-
-the swarm arrived in {year}
-
-### `panels:timeline.no_retirement.text` 9888b334
-
-no retirement now
-
-### `panels:timeline.retire_now.text` ae943103
-
-retire now: back online {year}
-
-### `panels:timeline.best.text` 0f93589a
-
-Timeline {number}, the most credits earned
-
-### `panels:timeline.passes_title.text` 5ad22e6a
-
-What passes down
-
-### `panels:timeline.chart_name.text` 25b92358
-
-The timeline: runs, retirement gaps, a chart and milestones from the calendar's start to the arrival
-
-### `panels:timeline.before_calendar.text` 92a57af5
-
-before the calendar
-
-### `panels:timeline.best_launch.text` 87ea8cb7
-
-best launch {credits} · {launches} launch{es}
-
-### `panels:timeline.this_run.text` e1dc1fdd
-
-Run {number}: this run
-
-### `panels:timeline.retired_before.text` 33fa6a49
-
-Retired, before the calendar
+{count} {lines} unparsed
 
 ### `panels:variables.empty.text` f4c251ef
 
@@ -6414,73 +7650,9 @@ New variable's start value
 
 Add the variable as a var line at the top of this program (capital letters, digits and underscores, starting with a letter, at least two characters)
 
-### `panels:stats.no_growth_cut.text` 56f6dc3a
+### `panels:variables.start_value.text` 4be59d6d
 
-no boredom growth cut yet
-
-### `panels:programs.could_not_run.text` 73b0844b
-
-it couldn't run
-
-### `panels:status.at_cap.text` c71458ef
-
-at the cap
-
-### `panels:atlas.effect_now.text` 583ee29f
-
-(now {size}, gone in {days})
-
-### `panels:atlas.nothing_paid.text` 891ae893
-
-({full} with nothing paid)
-
-### `panels:arrival.no_fleet.text` 064651f2
-
-No fleet: nothing met the first wave
-
-### `panels:arrival.wave_destroyed.text` 56ad68b7
-
-Wave {wave} of {waves} · {percent}% of it destroyed · {seconds} s
-
-### `panels:arrival.holds.text` 4dbd2bcf
-
-Earth holds · {seconds} s · {left} of {ships} ships left
-
-### `panels:arrival.sooner.text` 9b5ef85c
-
-sooner if this wave is cleared
-
-### `panels:arrival.next_on_calendar.text` dff82755
-
-wave {wave}, on the calendar once this one is beaten
-
-### `panels:arrival.last_wave.text` b5263dc8
-
-none: this is the last
-
-### `panels:arrival.enemy_field.text` 66e506eb
-
-Enemy on the field
-
-### `panels:arrival.over_at.text` 97dc987b
-
-Battle over at {seconds} s
-
-### `panels:arrival.fire.text` e0b433a5
-
-Humanity dealing {dealt}/s, repairing {repaired}/s · taking {taken}/s · {seconds} s
-
-### `panels:cortex.as_queued.text` 9cd7d564
-
-the build as queued
-
-### `panels:saves.why_revision.text` 9e7cdca5
-
-rules revision {saved} (this is {now})
-
-### `panels:saves.why_config.text` 8d4f8834
-
-another config ({saved}, this is {now})
+{name} start value
 
 ### `panels:now.value.text` ea1197a0
 
@@ -6610,538 +7782,6 @@ In use now: {entry}, entry {at} of {count}
 
 {list} has no entry {at} now. Its entries go from 1 to {count}.
 
-### `panels:timeline.chart_tech.text` b6fe9af2
-
-Earth Tech
-
-### `panels:timeline.chart_fleet.text` d661b8f1
-
-Fleet strength
-
-### `panels:timeline.chart_ideology.text` 17b39f9a
-
-Ideology
-
-### `panels:timeline.chart_credits.text` 2a6b24ad
-
-Credits
-
-### `panels:timeline.ended_retired.text` a9f71bc2
-
-Retired
-
-### `panels:timeline.ended_boredom.text` fc066f75
-
-Reached the boredom cap
-
-### `panels:timeline.ended_act1.text` 8d15c459
-
-Telescope finished
-
-### `panels:timeline.ended_fell.text` d3528d90
-
-Earth fell
-
-### `panels:timeline.ended_won.text` 1f175d50
-
-Resonator destroyed
-
-### `panels:timeline.ended_super.text` 11b914eb
-
-Super timeline
-
-### `panels:timeline.ended_victory.text` 2e9b5a0c
-
-Victory
-
-### `panels:timeline.fell.text` 371d6211
-
-fell, {year}
-
-### `panels:timeline.won.text` 3c8e4ce5
-
-won, {year}
-
-### `panels:timeline.victory.text` e2b074c3
-
-victory, {year}
-
-### `panels:timeline.waves_none.text` e189decd
-
-no waves
-
-### `panels:timeline.waves_one.text` 27a2c0dd
-
-1 wave
-
-### `panels:timeline.waves.text` faa5d310
-
-{waves} waves
-
-### `panels:timeline.record_source.text` 0e942ba3
-
-Timeline {number}, {bonus}
-
-### `panels:timeline.record_none.text` 98ca0d51
-
-none yet
-
-### `panels:timeline.record_sourced.text` e83f72d3
-
-Timeline {number}'s {what}{boost}
-
-### `panels:timeline.record_credits.text` e3e9dce9
-
-{amount} credits
-
-### `panels:timeline.record_rank.text` be820743
-
-rank {rank}
-
-### `panels:timeline.record_insight.text` 2750cce1
-
-{amount} Insight
-
-### `panels:timeline.until.text` 8e87a1a0
-
-{years} years until the swarm arrives
-
-### `panels:timeline.until_one.text` 26aaf26e
-
-1 year until the swarm arrives
-
-### `panels:timeline.retirements.text` cda34877
-
-{count} retirements
-
-### `panels:timeline.retirements_one.text` fc74ec1f
-
-1 retirement
-
-### `panels:timeline.back_online.text` 26912529
-
-back online {year}
-
-### `panels:vault.draft_tag.text` 53dd5f4b
-
-DRAFT
-
-### `panels:status.super.text` 8185c8ac
-
-Super
-
-### `panels:status.super_word.text` 94d192b3
-
-timeline
-
-### `panels:status.timeline.text` 9dcff98e
-
-Timeline
-
-### `panels:timeline.name.text` 1a21b282
-
-Timeline {number}
-
-### `panels:timeline.summary_invested.text` f68b9c83
-
-Invested in {axis}
-
-### `panels:timeline.summary_insight.text` 1d7ecddb
-
-Insight
-
-### `panels:timeline.summary_insight_held.text` 44355d9e
-
-Insight held
-
-### `panels:timeline.summary_wave.text` 0cfdbc85
-
-Wave {wave}
-
-### `panels:timeline.summary_was.text` 3180c0c5
-
-(was {was})
-
-### `panels:vault.title.text` 5d55c415
-
-Vault
-
-### `panels:vault.deposit.text` 0da00b60
-
-Deposit
-
-### `panels:vault.on_hand.text` 676c1f8f
-
-{resource} on hand: {amount}
-
-### `panels:dyson.title.text` 0fadfc33
-
-Dyson Sphere
-
-### `panels:arrival.regroup.text` b35f9cfd
-
-· back in {seconds} s
-
-### `panels:cortex.talent_points.text` 49392f29
-
-Talent points {free}
-
-### `panels:cortex.free_of.text` 0f57292d
-
-free of {points}
-
-### `panels:cortex.planner_mode.text` b82ed128
-
-Planner mode
-
-### `panels:cortex_tip.rank.text` fa1c75fc
-
-Rank {rank} of {ranks}
-
-### `panels:earth_tech.add_on.text` d0d708e1
-
-+ add-on
-
-### `panels:menu.all_speeds.text` 0d1ae25f
-
-All speeds
-
-### `panels:retirement.sandbox_run.text` fbd3f700
-
-Sandbox run
-
-### `panels:stats.boredom_run.text` 0dbde8fd
-
-This run
-
-### `panels:ideologies.from_funding.text` 8ef5cd66
-
-from funding {axis}s
-
-### `panels:ideologies.per_fund.text` fd44b1c8
-
-{amount} per {axis} fund
-
-### `panels:programs.assigned.text` be600508
-
-{count} assigned
-
-### `panels:programs.free.text` 999895f8
-
-{count} free
-
-### `panels:space.scout_destroyed.text` 6f4b8ab9
-
-destroyed in {year}, after {time}
-
-### `panels:space.scout_teleported.text` 820a5879
-
-teleported away in {year}, after {time}
-
-### `panels:speculators.drawn_by.text` 742bd0f7
-
-Drawn by
-
-### `panels:projects.hide_completed.text` 2b5ec46e
-
-Hide completed
-
-### `panels:achievements.missing_one.text` f85a569f
-
-one entry
-
-### `panels:achievements.missing.text` d06542eb
-
-{count} entries
-
-### `panels:status.retires_tomorrow.text` 69df93e9
-
-retires tomorrow
-
-### `panels:story.arrival.text` 0ddadb02
-
-Arrival: {year}, day {day}
-
-### `panels:timeline.summary_title.text` a7a952cb
-
-Timeline summary
-
-### `panels:retirement.time_away_for.text` ad0de211
-
-{years} {unit} (back in {back})
-
-### `panels:retirement.summary_title.text` 0dcc1111
-
-Run summary
-
-### `panels:stats.credits_earned.text` fc5bdbe8
-
-Credits earned
-
-### `panels:stats.buildings_built.text` 763bd275
-
-Buildings built
-
-### `panels:stats.research_completed.text` ee682c5f
-
-Research completed
-
-### `panels:retirement.time_away.text` 0d160e81
-
-Time away
-
-### `panels:stats.longest_run.text` fb28f9a4
-
-Longest run
-
-### `panels:retirement.axis_carried.text` 6f204a89
-
-score {score} (rank {rank})
-
-### `panels:arrival.our_ships.text` 0c3125da
-
-Our ships
-
-### `panels:arrival.of_left.text` b923c529
-
-of {count} left
-
-### `panels:arrival.the_swarm.text` 539db24a
-
-The swarm
-
-### `panels:arrival.the_resonator.text` 552bfcde
-
-: the Resonator
-
-### `panels:arrival.earth_falls.text` a182d0e8
-
-Earth falls
-
-### `panels:arrival.resonator_destroyed.text` 1f175d50
-
-Resonator destroyed
-
-### `panels:arrival.wave_beaten.text` 3179e503
-
-Wave {wave} beaten
-
-### `panels:atlas.land_rush.text` b78c15eb
-
-Land rush
-
-### `panels:atlas.grid_disruption.text` 48d79170
-
-Grid disruption
-
-### `panels:atlas.lunar_fracking.text` b89bc9bb
-
-Lunar fracking
-
-### `panels:atlas.spike.text` 15033100
-
-{action}, {when}: {size}{full}, gone in {time}
-
-### `panels:atlas.nothing_ahead.text` c1df1b2b
-
-nothing ahead
-
-### `panels:battle.ship_tech.text` d3489ab5
-
-Ship tech
-
-### `panels:battle.intel_extra.text` f62d174f
-
-{count} extra {ships} from intel
-
-### `panels:battle.intel_strength.text` 73a696ce
-
-Intel: stronger
-
-### `panels:battle.intel_rank.text` af26522c
-
-Intel rank {rank}: stronger
-
-### `panels:arrival.wave_of.text` 8a9a7e3e
-
-Wave {wave} of {waves}
-
-### `panels:arrival.wave_gone.text` cfb0f9a5
-
-Wave destroyed
-
-### `panels:arrival.next_wave_title.text` e6d76d86
-
-Next wave
-
-### `panels:activity.scouts_sighted.text` 38e63ea4
-
-Scouts sighted
-
-### `panels:activity.warship_launched.text` 2cefd030
-
-Warship launched
-
-### `panels:activity.wave_attacks.text` 6f008b8c
-
-Wave {wave} attacks
-
-### `panels:buildings.land_counts.text` 1e519eb1
-
-{free} free · {owned} owned
-
-### `panels:buildings.buy_land.text` f941de5a
-
-Buy Land
-
-### `panels:buildings.not_affordable.text` 49993458
-
-Not affordable.
-
-### `panels:buildings.short_of.text` 1cf680b3
-
-Short of {resources}.
-
-### `panels:buildings.running_owned.text` ee4f381f
-
-running / owned
-
-### `panels:buildings.running_at.text` 0def2227
-
-running at {share}
-
-### `panels:buildings.not_running.text` 415ed734
-
-not running
-
-### `panels:buildings.working.text` cfc12cd2
-
-· {working} of {active} working
-
-### `panels:buildings.sell_all.text` a58f4da8
-
-Sell All
-
-### `panels:buildings.sell_what_one.text` 1faeb890
-
-your one {name}
-
-### `panels:commands.build_target.text` 710b6419
-
-Build target
-
-### `panels:commands.each_run.text` b2980680
-
-Each run
-
-### `panels:cortex.points_more.text` ca24d0f0
-
-{count} more {points} spent
-
-### `panels:cortex.free_talent_points.text` 785b1841
-
-{free} free talent {points}
-
-### `panels:cortex.nothing_changes.text` 79540773
-
-nothing changes
-
-### `panels:cortex.did_switched.text` 82eb2171
-
-Switched to {name}
-
-### `panels:cortex.starts_at.text` 503ef4b6
-
-starts at
-
-### `panels:cortex.did_axiom.text` 4d6f4b1b
-
-+1 Axiom from {name}
-
-### `panels:cortex.to_take.text` 4ee6804b
-
-to take
-
-### `panels:cortex.active_now.text` 568c189a
-
-Active now:
-
-### `panels:cortex.clear_plan.text` bbb081aa
-
-Clear plan
-
-### `panels:cortex.free_point.text` 0fb06217
-
-FREE POINT
-
-### `panels:cortex.free_points.text` 099ce178
-
-FREE POINTS
-
-### `panels:cortex.available_axioms.text` a066ae4c
-
-Available Axioms
-
-### `panels:cortex.grand_theorems.text` fddff49a
-
-Grand Theorems
-
-### `panels:cortex_tip.cost_one.text` 5df5dad8
-
-1 talent point
-
-### `panels:earth_tech.pick_one_tag.text` a880a59d
-
-Pick one
-
-### `panels:earth_tech.an_upgrade.text` 4940f545
-
-an upgrade
-
-### `panels:earth_tech.tech_level_n.text` 07d93799
-
-Tech level {level}
-
-### `panels:earth_tech.pick_one_of.text` 40d26cef
-
-Pick one:
-
-### `panels:earth_tech.upgrade_reached.text` a0a09837
-
-Upgrade reached · {track}
-
-### `panels:earth_tech.from_earth.text` db695a71
-
-Earth's own
-
-### `panels:earth_tech.fund_commands.text` 7e7cc8b9
-
-Fund commands
-
-### `panels:earth_tech.other_income.text` fc7b7bd5
-
-Other income
-
-### `panels:earth_tech.tech_level.text` f2cb820b
-
-Tech level
-
-### `panels:earth_tech.not_ticked.text` ebc0c4c2
-
-not ticked
-
-### `panels:earth_tech.by_track.text` e28f0078
-
-By track
-
-### `panels:earth_tech.all_tracks.text` 47efd889
-
-All tracks
-
-### `panels:gutter.in_part.text` eb86129c
-
-, {count} in part
-
 ### `panels:term_name.alert.text` 6ff84160
 
 Alert level
@@ -7154,637 +7794,13 @@ Shipyard output
 
 Fleet strength
 
-### `panels:talents.you_hold.text` d7aa3192
-
-You hold
-
-### `panels:ideologies.rank_score.text` 5ab09e1a
-
-Rank {rank} · score {score}
-
-### `panels:ideologies.run_change.text` c483ba9e
-
-This run: {change}
-
-### `panels:ideologies.effects_now.text` 42d88a76
-
-Effects now
-
-### `panels:ideologies.funding_locked.text` 7bf74c1a
-
-Funding locked
-
-### `panels:programs.all_instructions.text` cb02647f
-
-All instructions
-
-### `panels:programs.filter_instructions.text` e6643459
-
-Filter instructions
-
-### `panels:programs.card_var.text` bf9bb27b
-
-Create a variable
-
-### `panels:programs.card_change.text` 5834e67f
-
-Change a variable
-
-### `panels:programs.card_write_list.text` f4bb630b
-
-Write a list
-
-### `panels:programs.card_read_list.text` 113dc7c8
-
-Read a list
-
-### `panels:programs.card_load_inline.text` e3dc2640
-
-Load inline lines
-
-### `panels:programs.card_load_clear.text` b47747cd
-
-Clear a tab
-
-### `panels:programs.card_focus_several.text` 91e580cb
-
-Focus several tracks
-
-### `panels:programs.card_research_cheapest.text` b9dc87d9
-
-Research the cheapest
-
-### `panels:programs.card_research_cheapest_below.text` f52f1d9b
-
-Research below a price
-
-### `panels:programs.card_fund.text` bc40c734
-
-Fund a project
-
-### `panels:programs.card_fund_amount.text` 7ecdedf7
-
-Fund by the day
-
-### `panels:programs.card_fund_resource.text` 902d8bfe
-
-Fund one resource
-
-### `panels:programs.card_fund_ideology.text` 082d6e06
-
-Fund an ideology
-
-### `panels:programs.card_fund_ideology_rank.text` 28da9124
-
-Fund up to a rank
-
-### `panels:programs.card_load_talents.text` 4aa7ec84
-
-Load talents
-
-### `panels:programs.card_buy_land.text` e7aac605
-
-Buy land
-
-### `panels:programs.card_set_pads.text` 89b082e4
-
-Set pads
-
-### `panels:programs.card_pay_atlas.text` 87b15aac
-
-Pay ATLAS
-
-### `panels:programs.card_load_program.text` 3b802ea8
-
-Load a program
-
-### `panels:programs.card_assign.text` f05b89d5
-
-Assign processors
-
-### `panels:programs.card_assign_several.text` 5791b87e
-
-Assign processors to several tabs
-
-### `panels:programs.card_set_speed.text` 68ba1b05
-
-Set speed
-
-### `panels:programs.card_send_science.text` f791e297
-
-Send science
-
-### `panels:programs.card_load_talents_named.text` 8ef2c1f1
-
-Load talents: {name}
-
-### `panels:launch_pads.no_cargo_pick.text` 259a107c
-
-No cargo
-
-### `panels:launch_pads.returning.text` 98e41d64
-
-Returning ({days} day{s})
-
-### `panels:launch_pads.resume.text` 890a7c00
-
-Resume loading
-
-### `panels:launch_pads.pause.text` faddfafa
-
-Pause loading
-
-### `panels:launch_pads.base_price.text` 29a6d6be
-
-Base price
-
-### `panels:launch_pads.priority.text` 1270688c
-
-Loading priority
-
-### `panels:launch_pads.launches_today.text` 926d6090
-
-Launches today
-
 ### `panels:speed.pause.text` db078c89
 
 Pause (space)
 
-### `panels:nav.something_new.text` 448962ce
-
-Something new
-
 ### `panels:speed.title.text` 08e7f4a9
 
 Game Speed
-
-### `panels:programs.save_name.text` ab8fb477
-
-Program {letter}, run {run}
-
-### `panels:programs.unmark_startup.text` 990f472b
-
-Unmark startup
-
-### `panels:lists.new_name.text` 04eea2a4
-
-New name
-
-### `panels:lists.more_for.text` f608d334
-
-More for {name}
-
-### `panels:menu.shortcuts.text` e9bef0b0
-
-Keyboard shortcuts
-
-### `panels:programs.an_amount.text` bf87b32b
-
-An amount
-
-### `panels:programs.remainder_by.text` ca6ea8d4
-
-Remainder by
-
-### `panels:programs.repeat_count.text` bc9e8a55
-
-Repeat count
-
-### `panels:programs.tabs_and_processors.text` 234e73b0
-
-Tabs and processors
-
-### `panels:programs.does_not_read.text` 1ff220c5
-
-doesn't read
-
-### `panels:programs.leave_out.text` 35e8000a
-
-Leave {label} out
-
-### `panels:programs.edit_as.text` 0ea26364
-
-Edit as
-
-### `panels:projects.when_completed.text` ea7aafb8
-
-When completed:
-
-### `panels:projects.not_funded.text` 6862c44c
-
-Not funded
-
-### `panels:projects.done_in.text` fbbb01a5
-
-Done in {time}
-
-### `panels:stats.shipments_completed.text` a4b12772
-
-Shipments completed
-
-### `panels:retirement.credits_record.text` 309742ba
-
-Credits record
-
-### `panels:retirement.retire_now.text` 54ab3e49
-
-Retire Now
-
-### `panels:retirement.yes.text` 014f1678
-
-Yes, retire
-
-### `panels:retirement.this_run.text` 8a5fcf80
-
-This run ({time})
-
-### `panels:retirement.test_modes.text` 01322481
-
-Test modes
-
-### `panels:quests.main.text` 0d221c69
-
-Main quest
-
-### `panels:quests.side.text` c2cab5c3
-
-Side Quests ({done}/{total})
-
-### `panels:activity.project_done.text` 763df72a
-
-Project complete.
-
-### `panels:activity.title.text` 5d909ded
-
-Recent Activity ({count})
-
-### `panels:activity.show_fewer.text` 255beb65
-
-Show fewer
-
-### `panels:activity.show_all.text` 2150d8df
-
-Show all
-
-### `panels:activity.quest_complete.text` d790a447
-
-Quest complete: {name}
-
-### `panels:activity.wave_achievement.text` e6f559d8
-
-Wave achievement: {name}
-
-### `panels:activity.project_complete.text` afa29cd3
-
-Project complete: {name}
-
-### `panels:activity.timeline_began.text` c3906f57
-
-Timeline {number} began
-
-### `panels:activity.warship.text` 57ae2958
-
-Warship launched: {ship}
-
-### `panels:timeline.summary_credits.text` e3a0993e
-
-Credits paid
-
-### `panels:timeline.summary_starting_insight.text` d6ba044e
-
-Starting Insight
-
-### `panels:timeline.summary_wave_won.text` 2edd6090
-
-1 wave won
-
-### `panels:timeline.summary_waves_won.text` a72b613c
-
-{waves} waves won
-
-### `panels:vault.super_title.text` 11b914eb
-
-Super timeline
-
-### `panels:dyson.ending.text` b313791c
-
-The ending
-
-### `panels:menu.this_autosave.text` 528d6e81
-
-this autosave
-
-### `panels:menu.older_version.text` 48d048fa
-
-older version
-
-### `panels:menu.import_save.text` 1d900017
-
-Import save…
-
-### `panels:menu.export_libraries.text` afde2c38
-
-Export libraries
-
-### `panels:menu.import_libraries.text` 493bcd1c
-
-Import libraries…
-
-### `panels:menu.export_everything.text` 7c874378
-
-Export everything
-
-### `panels:menu.import_everything.text` 2d61b11d
-
-Import everything…
-
-### `panels:menu.replace_everything.text` b6ce466d
-
-Replace everything
-
-### `panels:scene.skip.text` a742e858
-
-Esc skips
-
-### `panels:menu.wipe.text` 0d2018f5
-
-Wipe everything…
-
-### `panels:menu.wipe_yes.text` eda937ad
-
-Wipe everything
-
-### `panels:menu.speed_keep.text` 06a4eadf
-
-Keep previous
-
-### `panels:space.to_wave.text` 4a248688
-
-{time} to wave {wave} · {date}
-
-### `panels:space.until_arrival.text` 24f7531a
-
-{time} until arrival · {year}
-
-### `panels:space.the_arrival.text` 2ab1c028
-
-The arrival
-
-### `panels:space.ship_building.text` 61585f28
-
-ship building
-
-### `panels:space.ships_building.text` e5dcd183
-
-ships building
-
-### `panels:space.matchup.text` 7c4533b9
-
-Strength matchup
-
-### `panels:space.our_fleet.text` 62be2671
-
-Our fleet {strength}
-
-### `panels:space.intel_title.text` 18c13e2c
-
-Swarm: intel
-
-### `panels:space.scouts_here.text` f493a613
-
-Scouts here
-
-### `panels:stats.phase.text` 84e7e694
-
-{rate} (phase {phase} of {phases})
-
-### `panels:stats.breakdown.text` 648d2a19
-
-Resource breakdown
-
-### `panels:stats.years_played.text` 705b1f5f
-
-Years played
-
-### `panels:stats.none_yet.text` 98ca0d51
-
-none yet
-
-### `panels:stats.modifiers.text` 59f2df8b
-
-Active modifiers
-
-### `panels:stats.rewards.text` f4310ea9
-
-Project rewards
-
-### `panels:story.previous.text` 4d9ee15b
-
-Previous panel
-
-### `panels:story.next.text` 3bf4885a
-
-Next panel
-
-### `panels:achievements.hands_off_count.text` 3e691224
-
-Hands off: {count}
-
-### `panels:achievements.reward_earned.text` 08951019
-
-· reward earned
-
-### `panels:achievements.row_opens.text` 90bdaae6
-
-row opens
-
-### `panels:achievements.rows_open.text` 2a4ee3b7
-
-rows open
-
-### `panels:achievements.fixed_programs.text` 401d596a
-
-★ Fixed programs
-
-### `panels:achievements.arrival_waves.text` 1d40cebf
-
-Arrival waves {earned}
-
-### `panels:talents.cannot_load.text` 187a7d48
-
-Can’t load: {why}
-
-### `panels:editor.not_applied.text` 306f48b8
-
-not applied
-
-### `panels:editor.nothing_changed.text` 0ba2a573
-
-Nothing changed
-
-### `panels:editor.not_applied_why.text` 553332d3
-
-Not applied: {why}
-
-### `panels:timeline.no_launches.text` 43215bec
-
-no launches
-
-### `panels:timeline.still_running.text` dc7d140b
-
-still running
-
-### `panels:timeline.he3_shipped.text` c2e6c76f
-
-He-3 shipped
-
-### `panels:timeline.past.text` af62c008
-
-Past timelines
-
-### `panels:variables.start_value.text` 4be59d6d
-
-{name} start value
-
-### `panels:adversaries.open_space.text` 17ddc308
-
-Open Space
-
-### `panels:adversaries.open.text` 47574d68
-
-Open Adversaries
-
-### `panels:battle.flak.text` 2b020cad
-
-flak at {targets}
-
-### `panels:battle.missiles.text` 8b81cc74
-
-missiles at {targets}
-
-### `panels:cards.scaled_by.text` 4e82b8cb
-
-Scaled by {axis}{share}
-
-### `panels:cards.reward_permanent.text` 8d15605c
-
-Reward (permanent)
-
-### `panels:resources.to_projects_tag.text` 35b3f466
-
-(to projects)
-
-### `panels:resources.needed.text` b0dc312f
-
-needed {need} {resource}, had {had}
-
-### `panels:resources.ran_at_needed.text` fa57e0ad
-
-ran at {share}: {need}
-
-### `panels:resources.ran_at.text` cf9b1169
-
-ran at {share}
-
-### `panels:resources.last_day.text` a4e24bc4
-
-Last day
-
-### `panels:earth_tech.next_upgrade.text` 3963abe5
-
-{track} Tech level {level}, {name}
-
-### `panels:earth_tech.time_to_go.text` aa3780e1
-
-{time} to go
-
-### `panels:line.so_far.text` 4e93f1dc
-
-so far
-
-### `panels:line.locked.text` ec976510
-
-failed: locked ({why})
-
-### `panels:line.at_cap.text` d0e386b9
-
-, at cap
-
-### `panels:line.success_waiting.text` e0559345
-
-success: waiting ({why})
-
-### `panels:gutter.said.text` 6cbbe6a0
-
-{said} this pass{reason}
-
-### `panels:gutter.this_pass.text` 20365e5b
-
-{said} this pass
-
-### `panels:demand.level.text` 6805a446
-
-Demand level {level}%
-
-### `panels:demand.swing.text` 91818f71
-
-× {factor} (market swing)
-
-### `panels:demand.is.text` 6c1eee18
-
-demand is
-
-### `panels:retirement.carried.text` 4be3d7b0
-
-{axis} carried
-
-### `panels:programs.running.text` 4a6f13a8
-
-, {count} running
-
-### `panels:cortex.switched.text` 13ec42e8
-
-{count} {parts} switched
-
-### `panels:cortex.did_draft_part.text` b1eb6558
-
-Drafted {name}: {part}
-
-### `panels:cortex.did_took.text` 1fdc7934
-
-Took {name}
-
-### `panels:cortex.did_bought.text` 0b4ade89
-
-Bought {name}{ranks}
-
-### `panels:cortex.did_learned.text` b94774d6
-
-Learned {name}
-
-### `panels:talents.deleted.text` abaa7e46
-
-Deleted {name}
-
-### `panels:gutter.failed.text` 83c3e101
-
-, {count} failed
-
-### `panels:gutter.skipped.text` 5a0f4ddd
-
-, {count} skipped{why}
-
-### `panels:timeline.retired_years.text` f5752eda
-
-Retired {from}–{to}
-
-### `panels:timeline.compared.text` 703033f2
-
-(timeline {number}: {value})
-
-### `panels:timeline.milestones.text` 51618136
-
-{count} milestones
 
 ### `panels:speed.days.text` bc3dc417
 
@@ -7794,54 +7810,34 @@ Retired {from}–{to}
 
 {speed} (key {key})
 
-### `panels:resources.running.text` 759e5538
+### `panels:nav.something_new.text` 448962ce
 
-{count} running
+Something new
 
-### `panels:resources.free.text` 999895f8
+### `panels:lists.new_name.text` 04eea2a4
 
-{count} free
+New name
 
-### `panels:cortex.unspent.text` 39afa357
+### `panels:lists.more_for.text` f608d334
 
-{count} unspent {points}
+More for {name}
 
-### `panels:earth_tech.reached_on.text` 093a318e
+### `panels:quests.main.text` 0d221c69
 
-Reached {date}
+Main quest
 
-### `panels:earth_tech.picked_on.text` 6a14566b
+### `panels:quests.side.text` c2cab5c3
 
-· picked {name} {date}
+Side Quests ({done}/{total})
 
-### `panels:arrival.incoming.text` 1c408694
+### `panels:scene.skip.text` a742e858
 
-{count} incoming
+Esc skips
 
-### `panels:space.scouts_count.text` 69f923da
+### `panels:cards.scaled_by.text` 4e82b8cb
 
-{count} {scouts} here
+Scaled by {axis}{share}
 
-### `panels:space.ships_fighting.text` 28542a1b
+### `panels:cards.reward_permanent.text` 8d15605c
 
-{ships} fighting
-
-### `panels:editor.unparsed.text` 7c0a6cc7
-
-{count} {lines} unparsed
-
-### `panels:retirement.axis_record.text` 8482a4aa
-
-{axis} record
-
-### `panels:menu.delete_save.text` 1e0ef443
-
-Delete "{name}"?
-
-### `panels:activity.researched.text` a101cd86
-
-Researched {name}
-
-### `panels:activity.achievement.text` 5ed326f4
-
-Achievement: {name}
+Reward (permanent)

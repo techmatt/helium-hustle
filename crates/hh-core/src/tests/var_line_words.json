@@ -1,0 +1,22 @@
+[
+  {"line": "var X_1 = 2", "var": true},
+  {"line": "var XRAY", "var": true},
+  {"line": "VAR XRAY = 1", "var": true},
+  {"line": "var", "var": true},
+  {"line": "  var ", "var": true},
+  {"line": "var x = 2", "var": true},
+  {"line": "var x 3", "var": false},
+  {"line": "VAR x idle", "var": false},
+  {"line": "VAR  = 3", "var": false},
+  {"line": "VAR=3", "var": false},
+  {"line": "variable", "var": false},
+  {"line": "timeline var X_1 = 2", "var": true},
+  {"line": "  Forever  VAR XX", "var": true},
+  {"line": "forever var", "var": true},
+  {"line": "timeline = 2", "var": false},
+  {"line": "timeline var = 3", "var": true},
+  {"line": "forever variable", "var": false},
+  {"line": "FOREVER = 3", "var": false},
+  {"line": "run var X = 1", "var": false},
+  {"line": "", "var": false}
+]

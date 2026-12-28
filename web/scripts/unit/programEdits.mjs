@@ -268,9 +268,11 @@ tally.n += 4;
   assert.deepEqual(insertLine(vars, 0, 'promote'), { lines: [...vars.slice(0, 4), 'promote', 'idle'], last: 4 });
   // A variable named VAR: a line about it is no `var` line.
   assert.deepEqual(insertLine(['var VAR = 1', 'VAR = 2'], 1, 'var VARIABLE = 0').lines, ['var VAR = 1', 'var VARIABLE = 0', 'VAR = 2']);
-  assert.deepEqual(['var X_1 = 2', 'VAR x idle', 'var x = 2', 'VAR  = 3', 'variable', 'var XRAY'].map(isVarLine), [true, false, true, false, false, true]);
-  // 527: the longer forms; `timeline` alone is a reading's word.
-  assert.deepEqual(['timeline var X_1 = 2', '  Forever  VAR XX', 'forever var', 'timeline = 2', 'forever variable', 'FOREVER = 3'].map(isVarLine), [true, true, true, false, false, false]);
+  // Which lines are `var` lines, against the engine's own table (hh-core's tests/var_lines.rs reads it too).
+  for (const row of JSON.parse(readFileSync(new URL('../../../crates/hh-core/src/tests/var_line_words.json', import.meta.url), 'utf8'))) {
+    assert.equal(isVarLine(row.line), row.var, `var line ${JSON.stringify(row.line)}`);
+    tally.n++;
+  }
   assert.deepEqual(insertLine(['forever var AA = 1', 'idle'], 1, 'var VARIABLE = 0').lines, ['forever var AA = 1', 'var VARIABLE = 0', 'idle']);
   // 524: a line's place after others came or went.
   assert.deepEqual([0, 1, 2].map((k) => movedLine(['a', 'b', 'c'], ['v', 'a', 'b', 'c'], k)), [1, 2, 3]);

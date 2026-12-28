@@ -162,7 +162,8 @@ impl Agent for HandsFree {
                 let n = p.state().run.programs.len() as u32;
                 for t in 1..n {
                     let _ = p.apply(&Action::SetProcessors { program: t, processors: 0 });
-                    let _ = p.apply(&Action::SetProgram { program: t, entries: Vec::new() });
+                    p.apply(&Action::SetProgram { program: t, entries: Vec::new() })
+                        .expect("an empty program is taken");
                 }
             }
             p.apply(&Action::LoadLoadout { loadout: at, program: 0 }).expect("the startup program loads");

@@ -484,9 +484,6 @@ pub struct Run {
     pub activity: Vec<Activity>,
     /// A program's `retire` ran today: the run retires at the day's end.
     pub retire_asked: bool,
-    /// (521) A key saves held up to rules revision 219, so those still load: read and dropped.
-    #[serde(default, skip_serializing, deserialize_with = "dropped")]
-    pub last_order: (),
     /// Cheat buildings bought this run (`Cheat::CheatBuilding`, `cheat.rs`);
     /// absent from the JSON while none.
     #[serde(default, skip_serializing_if = "is_default")]
@@ -524,7 +521,7 @@ pub struct ProjectBook {
 /// Career-wide totals over every finished run.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct Lifetime {
+pub struct LifetimeTotals {
     pub credits_earned: Fx,
     pub shipments: u32,
     pub days: u64,
@@ -563,7 +560,7 @@ fn dropped<'de, D: serde::Deserializer<'de>>(d: D) -> Result<(), D::Error> {
 pub struct Career {
     pub run_number: u32,
     pub retirements: u32,
-    pub lifetime: Lifetime,
+    pub lifetime: LifetimeTotals,
     pub best_run_days: u64,
     pub best_run_credits: Fx,
     pub best_run_shipments: u32,

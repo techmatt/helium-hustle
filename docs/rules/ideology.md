@@ -117,8 +117,8 @@ project for the timeline, funded at rank 2 or more: [projects.md](projects.md)),
 on each axis, so separate runs of one timeline can reach it ([events.md](events.md)). Quest 1.6 Friends in High Places reads
 this run's rank instead: 5 on any axis.
 
-**Carried scores and the gap.** A retirement keeps the run's scores in the career. Through
-the retirement gap's days, as many as pass before the arrival's eve (521; [career.md](career.md)), each is multiplied each day by
+**Carried scores and the gap.** A retirement keeps the run's scores in the career. Each day
+of the retirement gap ([career.md](career.md), *The retirement gap*) multiplies each by
 `0.5^(1 / (half_life_days × ideology_half_life_mult))` (fractional, through `libm`, floored
 to 10^-6): proportional decay toward 0, one half-life for all three axes. The modifier is
 side quest 2.b Friends Everywhere's reward (×2 once it is completed). The Cortex's

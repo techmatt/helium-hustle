@@ -13,7 +13,7 @@ about 3. The mixes grid steps about 23% a budget: confirm a smaller difference o
 grid around its B50 (`--budgets 200,600,14`; 236's 16% "gain" was 1% there).
 
 **Battle odds** (278): `hh-sim odds collect` keeps every arrival wave's start from skilled
-careers (`--knobs ships=4`: ship focus from timeline 4; 12 seeds × 4 timelines ~2 min on 6
+careers (`--knobs K=V`; 12 seeds × 4 timelines ~2 min on 6
 threads); `odds read --starts F` replays each at target ratios (`--waves all`; 33k fights
 ~25 s on 6 threads); the scripts in 278's results table them, 281's `at_ratio.py` the narrow
 bins at `ratio_for_90`. The reader drops a battle-start field this revision lacks (a pre-281

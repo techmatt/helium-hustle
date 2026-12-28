@@ -35,7 +35,7 @@ The steps:
    ```sh
    farm-seeds --at HEAD 1 6 out/<item>/set.jsonl handsfree --timelines 8 --programs experiments/results/<item>/farm/set
    farm-seeds --at HEAD 1 6 out/<item>/ref.jsonl handsfree --timelines 8 --reference
-   farm-seeds --at HEAD 4031 8 out/<item>/tl.jsonl timelines --timelines 3 --knobs ships=4
+   farm-seeds --at HEAD 4031 8 out/<item>/tl.jsonl timelines --timelines 3 --knobs ship_band=60
    farm-seeds --at HEAD 1 48 out/<item>/act1.jsonl generalist --tiers skilled,casual   # Act 1's readout (519)
    ```
 
@@ -63,15 +63,16 @@ The steps:
    into each later bundle, and a late-timeline state runs to megabytes (a debug checkpoint's
    ~2 MB): commit only the states the read uses, and with many, `--native-only`. Compare a player's variants as knob arms (`--knobs`)
    farmed from one commit, not as commits apart: one bundle, one build (325, 330).
-   `farm-seeds --cancel` stops this item's farms: a multi-arm farm script `start`ed and
-   killed mid-run orphans the farm-seeds job it was on, so cancel it (335).
+   `farm-seeds --cancel` stops this item's farms. Run it after conductor's `stop` on a multi-arm farm
+   script too: the script ends, the farm-seeds job it was on goes on (335, 519).
 3. Print the table: `hh-sim farm --table out/<item>/set.jsonl`. For handsfree that is each
    seed's report and the mean-score line, as `hh-sim handsfree --seeds 1,...,6` prints them, so
    a reader of that text (296's `summ.py`) reads it unchanged, except a reader of the wall times
    (296's `speed.py`), which finds none. `timelines --json` records carry
    each career as `career` (its `wall_s` 0): read the JSON lines directly. With `--json`, a
    handsfree record also carries `falls` (each timeline as `timelines --json` writes it),
-   `achievements` and `bests` beside its text (345). `scripts/falls.py` reads either shape.
+   `achievements` and `bests` beside its text (345). `scripts/falls.py` reads either shape;
+   `scripts/farm_diff.py A B` lists where two reads of the same careers differ, field by field.
    A career that ran out of ticks short of the timelines asked for (a stalled one) carries `stopped`
    (513): the table and `falls.py` both count these and list each one's timeline, day and quest.
 

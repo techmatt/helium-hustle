@@ -118,6 +118,10 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   `web/scripts/e2e.mjs`, and program text in write-ups that tests read: `git grep` before
   removing or renaming. A content change re-checks the scenarios tests assert on
   ([docs/scenarios.md](scenarios.md)).
+- **The retirement gap, or when goals are checked:** the gap's home is [rules/career.md](rules/career.md), *The
+  retirement gap*; each system's part in it is in ideology.md, earth_tech.md, scouts.md and atlas.md, its length as a
+  relation in [scaffold.md](scaffold.md). Goals are checked at steps 12 and 13 of [the day](rules/day.md) and once
+  more at a retirement by hand (career.md, *Goals at a retirement*).
 - **A renamed or removed id, field or line form gets no alias, version branch or conversion**
   ([rulings/engine.md](rulings/engine.md#saves), *No compatibility code*): edit the repo's own uses
   once. A player's saved line that names it loads as red text, to retype. A state field removed

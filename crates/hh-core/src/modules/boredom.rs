@@ -93,19 +93,30 @@ pub fn cap_value(r: &Rules, g: &GameState) -> Fx {
         if n == 0 {
             continue;
         }
-        for e in &b.effects {
-            if let BuildingEffect::Store { resource, amount } = e {
-                if resource == BOREDOM {
-                    cap = cap.saturating_add(amount.mul_int(n) * tool_factor(r, g, b));
-                }
-            }
+        let per = tool_amounts(b).0;
+        if per != Fx::ZERO {
+            cap = cap.saturating_add(per.mul_int(n) * tool_factor(r, g, b));
         }
     }
     cap
 }
 
+/// One copy of `b`'s boredom cap and daily cut as its row has them, before [`tool_factor`]: the
+/// rules scale all the working copies' at once, the page's lines one copy's.
+pub(crate) fn tool_amounts(b: &Building) -> (Fx, Fx) {
+    let (mut cap, mut cut) = (Fx::ZERO, Fx::ZERO);
+    for e in &b.effects {
+        match e {
+            BuildingEffect::Store { resource, amount } if resource == BOREDOM => cap += *amount,
+            BuildingEffect::BoredomRelief { amount } => cut += *amount,
+            _ => {}
+        }
+    }
+    (cap, cut)
+}
+
 /// The factor on a building that is an ideology axis's boredom tool (1 for any other).
-fn tool_factor(r: &Rules, g: &GameState, b: &Building) -> Fx {
+pub(crate) fn tool_factor(r: &Rules, g: &GameState, b: &Building) -> Fx {
     b.ideology.as_deref().map_or(Fx::ONE, |a| super::ideology::tool_factor(r, g, a))
 }
 
@@ -121,11 +132,7 @@ pub fn building_relief_of(r: &Rules, g: &GameState, b: &Building) -> Fx {
     if n == 0 {
         return Fx::ZERO;
     }
-    let per: Fx = b
-        .effects
-        .iter()
-        .filter_map(|e| if let BuildingEffect::BoredomRelief { amount } = e { Some(*amount) } else { None })
-        .fold(Fx::ZERO, |t, a| t + a);
+    let per = tool_amounts(b).1;
     if per == Fx::ZERO {
         return Fx::ZERO;
     }

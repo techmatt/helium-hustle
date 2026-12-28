@@ -27,6 +27,9 @@ import { tally } from './setup.mjs';
   const byPrefix = (id) =>
     ['resource_help', 'term_help'].some((p) => id.startsWith(`${p}.`) && src.includes(`\`${p}.\${`)) || (id.startsWith('now.') && src.includes('panelText(s.row, vars)'));
   for (const r of rows) assert.ok(src.includes(`'${r.id}'`) || src.includes(`"${r.id}"`) || byPrefix(r.id), `panels.json ${r.id}: no component names it`);
+  // The rows of one prefix stand together, so a screen's are read in one place (530).
+  const prefixes = rows.map((r) => r.id.split('.')[0]).filter((p, i, all) => p !== all[i - 1]);
+  assert.deepEqual(prefixes.filter((p, i) => prefixes.indexOf(p) !== i), [], 'content/panels.json: a prefix in several places');
   // What a component names: panelText's first argument, PanelLine's id (a literal or a
   // ternary of literals).
   const named = new Set();

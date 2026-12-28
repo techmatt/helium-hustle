@@ -8,9 +8,9 @@
 use serde::Serialize;
 
 use super::{LineMath, Text};
-use crate::content::{content, BuildingEffect, AXES};
+use crate::content::{content, AXES};
 use crate::fx::Fx;
-use crate::modules::{cortex, earth_tech, economy, ideology, programs};
+use crate::modules::{boredom, cortex, earth_tech, economy, ideology, programs};
 use crate::rules::Rules;
 use crate::state::GameState;
 
@@ -102,15 +102,7 @@ pub(super) fn effects(r: &Rules, g: &GameState) -> Vec<IdeologyEffect> {
         };
         let is_known = |b: &crate::content::Building| super::stock::building_known(g, b);
         for b in c.buildings.iter().filter(|b| b.ideology.as_deref() == Some(a) && is_known(b)) {
-            // One copy's cap (`boredom::cap_value`) and daily cut (361, `boredom::building_relief_of`).
-            let (mut cap, mut cut) = (Fx::ZERO, Fx::ZERO);
-            for e in &b.effects {
-                match e {
-                    BuildingEffect::Store { resource, amount } if resource == economy::BOREDOM => cap += *amount,
-                    BuildingEffect::BoredomRelief { amount } => cut += *amount,
-                    _ => {}
-                }
-            }
+            let (cap, cut) = boredom::tool_amounts(b);
             let math = |base: Fx| LineMath {
                 base,
                 factors: super::stock::tool_factor(r, g, a).into_iter().collect(),

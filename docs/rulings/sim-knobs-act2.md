@@ -13,8 +13,6 @@ default lives and holds the generalist's other groups.
 - `charter_wait` (335, on; with `by_return=0` alone): from timeline 2 the funnel stays shut while the run's Charter shows undone.
 - `et` (272, on): sets the funnel and ticks itself; `et=0` only takes the picks (`timelines --earth-tech` sets the rest).
 - `funnel_day` (331): from timeline 2, the run day past which waiting research no longer shuts the funnel, but for research that returns its price (498).
-- `cells` (433, off): Electrochemistry's pick takes the Fuel Cell Array, not the energy cut.
-- `ships` (278, off): the first timeline whose ticks go to Industry and Aerospace (0: none).
 
 **Pads**
 
@@ -35,8 +33,7 @@ default lives and holds the generalist's other groups.
 - `roster_band` (378; 326's third): once the career has felled the mothership and until Full Roster, a class not built this timeline within this percent of the best comes first.
 - `ship_band` (378; 319's 4/5): a ship class within this percent of the best strength per price is as good a buy; of those, the one built least is funded.
 - `idle_reserve` (378): credits kept on hand before idle credits buy science for Earth Tech.
-- `telescope` (326; off since 366): `telescope=1` funds the Telescope's rebuild in a ship's place while it is worth as much a credit. Off, piled-up credits still pay it as one of the timeline's own projects (484).
-- `research_projects` (447): the projects that raise Earth's own research (444) take a ship's place in Act 2 while at least this many calendar years are left; 0 off.
+- `research_projects` (447): the projects that raise Earth's own research (444) are funded beside the best class (in its place with `simple_ships`) in Act 2 while at least this many calendar years are left; 0 off.
 - `grant` (448, 100): a Science Institute Grant takes a ship's place while this percent of its worth to the fleet (the points it and its Focus add over the years left, as rows) is at least the best class's strength at its price; 0 off. At 100 it never does; with credits piled up (484) the grant is funded beside the ships anyway, in a timeline's first half (0 stops that too).
 
 **Adversaries**

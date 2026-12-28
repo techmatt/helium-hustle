@@ -42,9 +42,10 @@ placeholders; any other `{` in a text fails the content load), read with `panelT
 `PanelLine` (`ui/common.tsx`), never written in a component; its wording is [text-rules.md](text-rules.md).
 `npm run unit` checks that every row is used, every id used is a row and none is read as a module
 loads, through a helper included (the rows come with the engine, after it: a module-level object uses a getter). `node
-scripts/ui-text.mjs list` in `web/` shows what is still written in `web/src` (`--min 2`: labels of two words too), `move` moves it. A new row needs `npm run wasm` before the page has it. The file is display only: outside `FILES` and the
+scripts/ui-text.mjs list` in `web/` shows what is still written in `web/src` (`--min 2`: labels of two words too), `move` moves it, its import added. After moving text
+run `npm test`, then open the page once, before any e2e run. A new row, beside its prefix's others, needs `npm run wasm` before the page has it. The file is display only: outside `FILES` and the
 content hash, read by the web once through the wasm's `panel_texts()` (as `scenes()`), not
-a view field. A one-word label, a unit, a thing's own name, the program language's words and developer text stay in the component. A help card's
+a view field. A one-word label, a joining word ("and", "or"), a unit, a thing's own name, the program language's words and developer text stay in the component. A help card's
 text (302) is a row there too: `resource_help.<id>` or `term_help.<id>` (349: nav tiles have
 none; a view's `<view>.intro` row says what it does); its icon rows are the engine's
 (`view/help.rs`), the card `web/src/ui/HelpCard.tsx`, and an element gets one by the
@@ -100,30 +101,34 @@ list), the web
 highest setting allowed ([rulings/programs-meta.md](rulings/programs-meta.md)); a longer form of a listed
 instruction goes in its entry's `forms` (`with_forms`), not beside it.
 
-**A new program line kind** (as `else`). Many `match`es on `Op` end in a wildcard arm, so
-the compiler names only some of the sites: start from `git grep "Op::Else"` (blocks) or the
-kind nearest the new one. It touches `state::Op` (`describe`, `uses`, `opens_block`, `is_free_control`, and `things` for one whose target may be a variable),
-`programs/checks.rs` (`check_line`, `names_exist`, `locked`, `feature_locked`; `Block` and `settle` if it opens or joins a block, `Block::place_error` if it stands only in one),
-`programs/interpreter.rs` (`pass_free` for a free line, `run_line` for one that costs a day), `programs/blocks.rs` (`jump_loop` for
-one that moves the pointer, 463, `check_block` for one that is checked, `pass_done`; the pointer keeps no record of how it
-reached a line, so one that must know saves it, as `Program.else_if` does),
-`program_text.rs` (`read_line`, `parse_plain`, and the inline loads' matches), `program_text/write.rs` (`op_text`),
-`program_text/names.rs` (`unmark`), `program_highlight.rs` (`CONTROL` or `VERBS`), `program_text/instructions.rs` (the All instructions rows), `view/programs.rs`
-(`condition_view` for one with a condition), the web `Op` (`engine.ts`), `ui/programWords.ts`
-(`lineText`), `ui/ProgramLogic.tsx` (`LogicBody`), `ui/ProgramLines.tsx`'s row (both the right column and
-the Programs view's Blocks mode; `NEVER_FAIL` for a checked block), `ui/programEdit.ts` (the block
-shape, a second copy of `programs::Block`'s rules; `tests/block_shapes.json` holds both to one
-table: add the new kind's shapes there), with its
-checks in `web/scripts/unit/programEdits.mjs` (whose `lines()` helper writes the kinds it knows), the run
-gutter (`ui/Gutter.tsx` `entryStatus`, `freeTitle` for a free line, its card in `ui/Instructions.tsx` `HELP_CARDS` and `content/panels.json`, and its `if`/`while` test before `store.ts`'s
-`ifFired` for a line reading a condition), the sim's text readers, both reading indentation
-through `program_text::Levels` (`crates/hh-sim/src/handsfree/set.rs` `parse_program`,
-`agents/loadout.rs` `line`), `state::Program::top` and `ui/programEdit.ts` `insertLine` for a line that stands only at the top (524's `var`), `scenario.rs` (a scenario's programs are command lines only:
-`e.indented()`), and `docs/rules/programs.md` (`programs-actions.md` for what `set_program` refuses). A block line (311's `while`) also touches the
-block walks of `programs/blocks.rs` (`body_end`, `loops_around` and `land` for a loop like 374's `until
-done`, `jump_body`) and the sim's
-hand-walked blocks: `handsfree/hand.rs` (`hand_actions`). A kind with its own unlock flag also joins `cheat.rs`
-`PROGRAMMING_FLAGS` and the hands-free grant list (`handsfree/hand.rs` `hand_over`).
+**A new program line kind** (as `else`). Many `match`es on `Op` end in a wildcard arm, so the compiler names
+only some of the sites: start from `git grep "Op::Else"` (blocks) or the kind nearest the new one. In `hh-core`:
+
+- `state/program.rs`: the `Op`; `describe`, `is_text`, `is_free_control`, `opens_block`; `uses` and `things` if it
+  names things or variables; `Program::top` if it stands only at the top (`var`).
+- `modules/programs/`: `checks.rs` (`check_line`, `names_exist`, `feature_locked`, `locked`; `Block`, its
+  `place_error` and `settle` if it opens or joins a block or has a fixed place), `interpreter.rs` (`pass_free` for a
+  free line, `run_line` for one that costs a day, `step`), `blocks.rs` (`jump_loop`, `check_block`, `pass_done`; a
+  block line also `body_end`, `loops_around`, `land`, `jump_body`; the pointer keeps no record of how it
+  reached a line, so one that must know saves it, as `Program.else_if` does), `edit.rs` (`edit_program`),
+  `variables.rs` and `lists.rs` if it names or sets a variable or a list.
+- `program_text.rs` (`read_line`, `parse_plain`, `inline_lines`) and `program_text/`: `names.rs` (`unmark`; a
+  `NAME = ...` or `var` form's parser), `write.rs` (`op_text`), `complete.rs`, `instructions.rs`.
+- `program_highlight.rs` (`CONTROL` or `VERBS`), `program_hovers.rs` (`read`), `view/programs.rs` (`condition_view`
+  for one with a condition, `line_name`, `status`, `texts`), `cheat.rs` `PROGRAMMING_FLAGS` for its own unlock flag.
+- Tests: `tests/block_shapes.json` (a block's shapes) and `var_line_words.json` (which lines are `var` lines) hold
+  the page's copy of the rule to the engine's, read by `web/scripts/unit/programEdits.mjs` too (its `lines()` writes
+  the kinds it knows).
+
+In `web/src`: `Op` (`engine.ts`), `ui/programWords.ts` (`lineText`), `ui/ProgramLogic.tsx` (`LogicBody`),
+`ui/ProgramLines.tsx` (the row; `NEVER_FAIL`), `ui/programEdit.ts` (block shapes, `insertLine`), `ui/Gutter.tsx`
+(`entryStatus`, `freeTitle`), `ui/Instructions.tsx` (`HELP_CARDS`), `store.ts` (`ifFired`) and
+`content/panels.json`. In `hh-sim`: `agents/loadout.rs` (`line`), `handsfree/set.rs` (`parse_program`),
+`handsfree/hand.rs` (`hand_actions`; `hand_over` for an unlock flag), `timelines.rs` (`program_entries`, a program's length). Docs:
+`rules/programs.md`, `rules/programs-actions.md` (what `set_program` refuses). `scenario.rs` takes command lines only.
+
+**A variable's view** (`VariableView`): the page reads `start` and `by` in `ui/VariablesPanel.tsx`, `by` and
+`start_name` in `ui/ProgramLogic.tsx`, `start` in `ui/programEdit.ts`.
 
 **A new adversary** touches `modules/adversaries.rs` (its id const, `ADVERSARIES` and `present`), a
 module of its own with its params (as `speculators.rs` and `atlas.rs`), its state on `Run` (as the

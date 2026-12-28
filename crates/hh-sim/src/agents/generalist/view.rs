@@ -74,8 +74,7 @@ pub(super) fn shipping(aim: &Aim, act2: bool) -> bool {
     act2 || !(cases::rule(cases::Rule::NoExportForRankOrProject) && matches!(aim, Aim::Rank | Aim::Project(_)))
 }
 
-/// The table's project ([`cases::projects`]) that is open and not completed, if any; never a
-/// [`cases::Case::Rebuild`] row (those take a ship's place, [`ship_project`]).
+/// The table's project ([`cases::projects`]) that is open and not completed, if any.
 pub(super) fn table_project(v: &View) -> Option<&'static str> {
     cases::projects().find(|id| v.projects.iter().any(|x| x.id == *id && x.unlocked && !x.completed))
 }

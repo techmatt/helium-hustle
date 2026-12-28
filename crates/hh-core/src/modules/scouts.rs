@@ -557,15 +557,22 @@ pub fn day(r: &Rules, g: &mut GameState, in_gap: bool) {
     sw.points = sw.points.saturating_add(made);
     sw.made = sw.made.saturating_add(made);
     sw.made_full = sw.made_full.saturating_add(k.mul_ratio(1, r.p.economy.days_per_year));
-    let Swarm { points, building, next, sent, .. } = &mut sw;
-    let mut none_sent = Fx::ZERO;
-    let sent_left = sent.as_mut().map_or(&mut none_sent, |s| &mut s.left);
+    let mut yard = battle::fleet::Yard {
+        bank: sw.points,
+        sent: sw.sent.as_ref().map_or(Fx::ZERO, |s| s.left),
+        building: std::mem::take(&mut sw.building),
+        next: sw.next.take(),
+    };
     // The types open are read only when a ship is drawn (305: most days none is); only
     // the draw's stream moves in between, which they don't read.
-    let done = battle::fleet::yard_day(cfg, points, sent_left, building, next, d, || {
+    let done = yard.day(cfg, d, || {
         let open = super::earth_tech::open_ships(g);
         battle::fleet::draw(cfg, &open, g.stream(battle::fleet::WARSHIPS))
     });
+    (sw.points, sw.building, sw.next) = (yard.bank, yard.building, yard.next);
+    if let Some(s) = &mut sw.sent {
+        s.left = yard.sent;
+    }
     // Timeline 1's yards build from the reveal (325), but their launches are told only
     // from the first scout on (329, Matt Dec 11): the player meets the swarm first.
     let told = g.career.flags.contains(SEEN_FLAG);

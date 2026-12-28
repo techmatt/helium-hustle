@@ -177,34 +177,33 @@ fn small_ships_build_quicker_than_big() {
 /// production short of one keel's draw builds one ship slower, taking every point.
 #[test]
 fn keels_share_production_and_take_the_build_time() {
-    use crate::battle::fleet::{keel_etas, keel_rate, yard_day};
+    use crate::battle::fleet::{keel_etas, keel_rate, Yard};
     let r = rules();
     let build = u64::from(crate::battle::fleet::build_days(&r.cfg, "picket"));
     let rate = keel_rate(&r.cfg, "picket");
     let picket = || Some("picket".to_string());
-    let mut sent = Fx::ZERO;
-    let (mut bank, mut building, mut next) = (Fx::ZERO, Vec::new(), None);
+    let mut yard = Yard::default();
     let mut finished = Vec::new();
     for day in 1..=3 * build {
-        bank += rate.mul_int(3);
-        for _ in yard_day(&r.cfg, &mut bank, &mut sent, &mut building, &mut next, day, picket) {
+        yard.bank += rate.mul_int(3);
+        for _ in yard.day(&r.cfg, day, picket) {
             finished.push(day);
         }
-        assert!(building.len() <= 3, "day {day}: {} keels", building.len());
+        assert!(yard.building.len() <= 3, "day {day}: {} keels", yard.building.len());
     }
     // Laid on day 1, each done in the build time (297: the draw rounds up, no day more).
     assert!(finished[..3].iter().all(|&d| d == build), "{finished:?}");
     assert!(finished.len() >= 6, "{} finished", finished.len());
     // Short of one keel's draw: one keel, every point drawn, its ETA past the build time.
-    let (mut bank, mut building, mut next) = (Fx::ZERO, Vec::new(), None);
+    let mut yard = Yard::default();
     let half = rate.mul_ratio(1, 2);
     for day in 1..=10 {
-        bank += half;
-        yard_day(&r.cfg, &mut bank, &mut sent, &mut building, &mut next, day, picket);
+        yard.bank += half;
+        yard.day(&r.cfg, day, picket);
     }
-    assert_eq!(building.len(), 1);
-    assert!(bank < half, "every point drawn but today's leftover");
-    let eta = keel_etas(&r.cfg, &building, bank, half)[0].1.unwrap();
+    assert_eq!(yard.building.len(), 1);
+    assert!(yard.bank < half, "every point drawn but today's leftover");
+    let eta = keel_etas(&r.cfg, &yard.building, yard.bank, half)[0].1.unwrap();
     assert!(eta > build, "eta {eta}");
     // An older keel finishing passes its draw on: one keel's draw a day, the old keel a day
     // from done, the new one gets nothing today and finishes about a build time later.
