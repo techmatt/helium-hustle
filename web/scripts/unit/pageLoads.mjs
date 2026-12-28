@@ -1,0 +1,44 @@
+// Every module App.tsx imports loads with no text read (523): the rows of content/panels.json
+// come with the engine, after the modules, and a read before then keeps the page from opening.
+// It catches what panelText.mjs's scan can't, a read through a helper. A part of scripts/unit.mjs.
+import { fileURLToPath } from 'node:url';
+import { createServer } from 'vite';
+import { tally } from './setup.mjs';
+
+/** Stands in for the browser's objects while the modules load: any property, call or `new`
+ * gives itself; a storage has nothing kept. */
+const any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => '' : k === Symbol.iterator ? [][k].bind([]) : any), apply: () => any, construct: () => any });
+const storage = { getItem: () => null, setItem() {}, removeItem() {} };
+const stubs = { document: any, window: any, location: any, matchMedia: any, addEventListener: any, localStorage: storage, sessionStorage: storage };
+const old = Object.keys(stubs).map((k) => [k, Object.getOwnPropertyDescriptor(globalThis, k)]);
+
+const WASM = '\0no-wasm';
+const server = await createServer({
+  root: fileURLToPath(new URL('../../', import.meta.url)),
+  configFile: false,
+  logLevel: 'silent',
+  server: { middlewareMode: true, hmr: false, ws: false, watch: null },
+  optimizeDeps: { noDiscovery: true },
+  // Nothing of the engine runs as the modules load, so none is needed here.
+  plugins: [{ name: 'no-wasm', enforce: 'pre', resolveId: (id) => (id.endsWith('hh_wasm.js') ? WASM : null), load: (id) => (id === WASM ? 'export default () => {};' : null) }],
+});
+try {
+  for (const [k, value] of Object.entries(stubs)) Object.defineProperty(globalThis, k, { value, configurable: true, writable: true });
+  // Vite's own copy of panelText.ts, apart from the one setup.mjs gave the rows to.
+  const { panelText } = await server.ssrLoadModule('/src/panelText.ts');
+  let early = null;
+  try {
+    panelText('timeline.until_one');
+  } catch (e) {
+    early = e;
+  }
+  if (!/before the engine loaded/.test(early?.message)) throw new Error('the check has rows of its own, so it would miss a read');
+  await server.ssrLoadModule('/src/ui/App.tsx');
+} finally {
+  for (const [k, d] of old) {
+    if (d) Object.defineProperty(globalThis, k, d);
+    else delete globalThis[k];
+  }
+  await server.close();
+}
+tally.n += 1;

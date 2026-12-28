@@ -3,7 +3,7 @@
 // results (the view's `results` and `passed`); lineResult.tsx words the reasons.
 
 import type { Entry, LineOutcome } from '../engine';
-import { panelText } from '../panelText.ts';
+import { panelRow, panelText } from '../panelText.ts';
 
 /** A line the pass hasn't reached. */
 export const NOT_YET = () => panelText('line.not_yet');
@@ -15,10 +15,10 @@ const SAID = { success: 'Done', get partial() {
 /** A result in words ("failed: you have 2 pads, and this line needs 3", "success") as the
  * hover's sentence, its full stop left to the caller: "Failed this pass: you have 2 pads, …". */
 export function thisPass(kind: keyof typeof SAID, text: string): string {
-  const reason = text.startsWith(`${kind}: `) ? text.slice(kind.length) : '';
   // A `pick` or `fund` line waiting for its row or project is no trouble, but not done either.
-  const waits = /^: waiting \((.*)\)$/.exec(reason);
-  if (waits) return panelText('line.waiting', { why: waits[1] });
+  const [before, after] = panelRow('line.success_waiting').text.split('{why}');
+  if (text.startsWith(before) && text.endsWith(after)) return panelText('line.waiting', { why: text.slice(before.length, text.length - after.length) });
+  const reason = text.startsWith(`${kind}: `) ? text.slice(kind.length) : '';
   return panelText('gutter.said', { said: SAID[kind], reason });
 }
 

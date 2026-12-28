@@ -15,7 +15,7 @@ button names, or pieces a longer sentence fills in. `scripts/text_check.py --all
 | `talents.cannot_load` | saved talents, a load refused | Can't load: {why} | 15 | You can't load these talents: {why} |
 | `editor.not_applied_why` | Text, after Apply | Not applied: {why} | 15 | The program was not applied: {why} |
 | `editor.not_applied` | the same, no reason given | not applied | 15 | the game refused it |
-| `line.locked` | a line's result | failed: locked ({why}) | 15 | This line failed because it is locked: {why} |
+| `line.locked` | a line's result | failed: locked ({why}) | 15 | failed: this line is locked, and it {why} (`passText.ts` turns the opening "failed: " into "Failed this pass: ", so keep it) |
 | `line.success_waiting` | a line's result | success: waiting ({why}) | 15 | This line is waiting: {why} |
 | `resources.ran_at_needed` | a stall, hover | ran at {share}: {need} | 15 | It ran at {share}: it {need} |
 | `resources.needed` | the same | needed {need} {resource}, had {had} | 15 | needed {need} {resource} and had {had} |

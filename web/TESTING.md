@@ -18,7 +18,7 @@ before starting its game.
 which leaves the new run paused); `launch({ afterRetirement: null })` keeps the default.
 
 **When to run them** (light testing per item, CLAUDE.md): a `web/` change runs `npm test`,
-the web fast lane (`npm run check` then `npm run unit`, ~2.4 s, tsc ~1.6 s of it). e2e (~2.5-3.5 min)
+the web fast lane (`npm run check` then `npm run unit`, ~6 s: tsc ~2 s, `unit/pageLoads.mjs` ~2.5 s). e2e (~2.5-3.5 min)
 runs after a rules change to how programs run or light (the only check that reads the page's
 program rows: four of its checks were stale after 430) or to what Act 1's first run is played by
 (it plays that opening; docs/rules-changes.md), else it and qa (three passes, ~20-30 min)

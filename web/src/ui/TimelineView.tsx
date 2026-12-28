@@ -246,7 +246,7 @@ function Chart({
   const H = bottom + 4;
   const nowX = X(d.now);
   // The Now label beside the arrival's (end-anchored at the arrival) where centered it would
-  // run into it (252: "NowA2186200 · observed" in a timeline's last years). Widths estimated
+  // run into it (252: in a timeline's last years). Widths estimated
   // at the labels' 11.5 px semibold.
   const CHAR_W = 6.7;
   const nowText = `Now ${Math.floor(d.now)}`;

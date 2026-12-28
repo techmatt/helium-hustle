@@ -69,7 +69,7 @@ node web/scripts/build-wasm.mjs              # -> web/src/wasm, the check build:
 node scripts/wasm-smoke.mjs                  # native = wasm on that build; ~1 s
 python scripts/warning_checks.py             # warning checks: ~1 s; after a Rust or content change the lanes' hh-sim and the wasm build, then parity, the effect audit and balance (~40 s once built; --help)
 cd web && npm ci && npm run wasm             # a fresh worktree, once: node_modules, then web/src/wasm (tsc and `npm test` need it)
-cd web && npm test                           # the web fast lane, ~2.4 s (tsc ~1.6 s of it)
+cd web && npm test                           # the web fast lane, ~6 s (tsc ~2 s of it)
 cd web && npm run dev                        # the browser UI (web/README.md)
 ```
 

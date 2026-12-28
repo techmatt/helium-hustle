@@ -1,5 +1,6 @@
 // Text mode's keys and typing, the instruction panel's list, a line's last result. A part of scripts/unit.mjs.
 import assert from 'node:assert/strict';
+import { panelText } from '../../src/panelText.ts';
 import { rowsFor } from '../../src/ui/instructionRows.ts';
 import { multiValues, toggleMulti } from '../../src/ui/multiTarget.ts';
 import { backspaceKey, enterKey, indentText, insertLine, linesPutIn, numberHalfTyped, withColons } from '../../src/ui/programEdit.ts';
@@ -164,7 +165,10 @@ tally.n += 8;
     'Failed this pass: you have 2 pads, and this line needs 3',
   );
   assert.equal(thisPass('success', 'success'), 'Done this pass');
-  assert.equal(thisPass('success', "success: waiting (its project isn't open yet)"), "Waiting this pass: its project isn't open yet");
+  // The rows themselves, so a reworded one that loses its reason on the way fails here (523).
+  assert.equal(thisPass('success', panelText('line.success_waiting', { why: "its project isn't open yet" })), "Waiting this pass: its project isn't open yet");
+  assert.match(thisPass('failed', panelText('line.locked', { why: 'needs X' })), /^Failed this pass: .*needs X/, 'line.locked opens with "failed: "');
+  assert.match(thisPass('failed', panelText('line.failed_storage', { resource: 'Ice', cap: '30' })), /^Failed this pass: .*Ice.*30/, 'line.failed_storage opens with "failed: "');
   assert.equal(thisPass('partial', 'partial: sold 1 of 3'), 'Done in part this pass: sold 1 of 3');
   const row = { op: 'if' };
   assert.equal(passedText(row, null), NOT_YET());
