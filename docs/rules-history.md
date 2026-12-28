@@ -13,6 +13,7 @@ cap does its item move every row but the newest ten, as they are, to a new part
 
 | Revision | Item | What changed | Why |
 |---|---|---|---|
+| 234 | 539_starter_projects_to_6k | The Foundation Grant (was 10,000) and Blueprint Archive (was 12,000) cost 6,000 credits; their other costs stay. 233 → 234. | Matt (Dec 28): a high price on the starters mostly delays the game. |
 | 233 | 538_project_costs_round_2 | Six projects ([costs](rules/costs.md), *Projects*): the Foundation Grant costs more, Regolith among it, and gives 2 free Solar Panels (was 3); Lunar Cartography costs half, cuts land 20% (was 15%) and Excavators make 15% more; Blueprint Archive, Speculator Dossier and Universal Research Archive cost more, the AI Consciousness Act fewer circuits. 232 → 233. | Matt (Dec 28): his rulings on 537's proposal. |
 | 232 | 537_project_costs_and_sim_players | Thirteen projects cost more, mostly two to three times the credits ([costs](rules/costs.md), *Projects*); ships and the rest as they were. 231 → 232. | Matt (Dec 27): projects were too cheap; funding one should be a real tradeoff. |
 | 231 | 536_selene_stipend | The Selene stipend: every run after Act 1 starts with 10% of the timeline's best run's credits, at least 1,000 (was: no least, and a made-up 5,000 record from Act 1's end). Platform Vote counts a rank-5 project only if one run starts and finishes it. Railgun and Generous Neighbor swap rows. 230 → 231. | Matt (Dec 27): the first runs of Act 2 and of each timeline were brutal for new players. |

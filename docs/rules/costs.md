@@ -121,8 +121,8 @@ titanium, science and circuit costs ([projects.md](projects.md), *Cost and the m
 <!-- params:costs-projects -->
 | Project | Costs | Step |
 |---|---|---|
-| `blueprint_archive` | credits 12000, science 1000 | - |
-| `foundation_grant` | credits 10000, energy 4000, regolith 3000, titanium 500 | - |
+| `blueprint_archive` | credits 6000, science 1000 | - |
+| `foundation_grant` | credits 6000, energy 4000, regolith 3000, titanium 500 | - |
 | `lunar_cartography` | credits 4000, propellant 500, regolith 2000 | - |
 | `power_exchange` | credits 20000, energy 8000, science 300, titanium 500 | - |
 | `ai_consciousness` | circuits 500, credits 15000, he3 1000 | - |

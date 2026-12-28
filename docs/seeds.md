@@ -108,6 +108,7 @@ medium). 7109-7156 (537's fresh tier read: the same command, skilled and medium 
 f00725af against c6ed4cfb, and ddd220a6 on the Nationalist), and 7109-7120 of them again (537's project reads: careers saved at timelines 2 and
 3, each project funded at three times against never: its `worth.py`). 7157-7168 (538's before/after read,
 revision 233: `timelines --timelines 2 --ideology nationalist --json`, skilled, medium and casual, 53b1cc2f against the branch, and
-its `want_project=2` arms).
+its `want_project=2` arms), and again (539's third side, revision 234: the same command, and casual and skilled with one
+price put back).
 
 Next free: 7169
