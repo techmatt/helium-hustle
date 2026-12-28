@@ -30,7 +30,7 @@ A fresh worktree's first lane starts from the last saved build, not cold (459;
 `cargo test-fast`, `test-all`, `test-slow`, `build-fast` and the scripts that build the lanes'
 hh-sim all use it, with nothing to remember; a line starting `build cache:` says what it did.
 
-- **Where:** `%LOCALAPPDATA%\helium-hustle\build-cache`, ~3 GB, safe to delete whenever no
+- **Where:** `%LOCALAPPDATA%\helium-hustle\build-cache`, ~4 GB (531), safe to delete whenever no
   build runs (the next worktree starts cold and saves again), but **remove its `src` first, with
   `cmd /c rmdir`**: it is a junction to a worktree, and a recursive delete that follows it
   empties that worktree. `HH_BUILD_CACHE=off` builds without it,
@@ -63,7 +63,7 @@ described it as another player's).
 
 ## Disk
 
-The main checkout's `target/` is only the wasm build cache (`npm run game` serves `web/src/wasm/`, not `target/`), and cargo keeps each superseded dependency hash beside the new one, so it doubles within days; deleting it costs one cold wasm build. Cleanup recipe and link-safe scripts: `experiments/results/169_disk_cleanup/`.
+The main checkout's `target/` is only the wasm build cache (`npm run game` serves `web/src/wasm/`, not `target/`), and cargo keeps each superseded dependency hash beside the new one, so it doubles after a compiler update or a profile change. `python experiments/results/531_disk_cleanup/stale_units.py "<YYYY-MM-DD HH:MM>"` lists the units older than that time whose crate has a newer copy, and `--do` deletes them (it refuses while a cargo runs); the game server's next build stays warm. Deleting all of `target/` costs one cold wasm build. Other link-safe scripts: `experiments/results/169_disk_cleanup/`.
 
 ## How the test lanes run
 
