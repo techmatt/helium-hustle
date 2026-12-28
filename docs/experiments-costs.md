@@ -56,8 +56,8 @@ thing a read (131: three reads untangled three changes made together). A paired 
 **An axis's fleet** (283): `hh-sim timelines --timelines 2 --player medium --ideology AXIS`
 prints each timeline's "fleet N ships at the arrival, strength X" and Earth Tech rows, ~23 s a
 career (release, one thread); 283's `fleet_read.py` pairs Nationalist and Humanist per seed (8
-seeds a side ~2.5 min on 3 workers). The generalist funds
-its axis's rank-5 project when it pays (291: [generalist-ships.md](generalist-ships.md)).
+seeds a side ~2.5 min on 3 workers). The generalist funds the projects that
+pay ([generalist-projects.md](generalist-projects.md)).
 
 **The hands-free benchmark** (294, 296, [handsfree.md](handsfree.md), its `--trace` in [handsfree-improving.md](handsfree-improving.md); 305): a program career
 ~2.2 s a timeline on one thread, ~9,000 ticks a second (the generalist's `--reference` ~4.5 s,

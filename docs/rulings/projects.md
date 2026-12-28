@@ -44,12 +44,14 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   Treaty sells what is left (299's default, agreed). He gave the Power Export Treaty an energy
   cost for half its titanium, and the Laser Uplink and the Broadcast Tower one for all of theirs,
   the Swarm Jammer one for its Helium-3; AEGIS's was added.
+- **Funding a project is never easy or automatic (Matt, Dec 27; 537).** Each is a clear, interesting
+  tradeoff, sometimes worth it and sometimes not, and funding them all is out of reach until very late,
+  very successful Act 2 timelines. Lunar Cartography too, in Act 1 as well: something a player obviously
+  always gets is bad design. Most energy costs are meant to be 4,000 to 8,000: 16 spare energy a day is a
+  real cost to a base that uses its power well.
 - **Projects use the resources they ignored (Matt, Dec 23; 462).** Science had become most
-  projects' default second cost, while ice and propellant were in none and Helium-3, regolith
-  and energy in few. Six swaps, every other cost as it was: Foundation Grant took energy, Lunar
-  Cartography propellant and the Mining Charter Helium-3, each for its science; the Research
-  Archive ice for its circuits; the Picket and the Cutter propellant for their titanium, equal in
-  trade value at `base_values`. Matt sets project costs (the rows:
+  projects' default second cost; six rows took energy, propellant, Helium-3 or ice in its place, or
+  in circuits' or titanium's. Matt sets project costs (the rows:
   [rules/costs.md](../rules/costs.md), *Projects*); no item tunes them from sim reads.
 - **Buy Power and the Microwave Receiver (Matt, Dec 26; 513).** Earth Grid Expansion, Aerospace's row 2, opens Buy
   Power (30 credits for 20 energy; Matt, Dec 27; 521) and offers the Microwave Receiver project (20,000

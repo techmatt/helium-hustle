@@ -382,11 +382,13 @@ impl Generalist {
         (sum + self.project_science(v) - amount(v, "science")).max(Fx::ZERO)
     }
 
-    /// Science the table's project and the objective's still owe (the Blueprint Archive's opens every
-    /// later run on its blueprints, Artificial Cognition's opens the Cortex).
+    /// Science the table's project, the objective's and the first of the timeline's own paid for still owe
+    /// (Artificial Cognition's opens the Cortex).
     pub(super) fn project_science(&self, v: &View) -> Fx {
-        let first = table_project(v);
-        let ours = |id: &str| first == Some(id) || matches!(&self.aim, Aim::Project(a) if a == id);
+        let first = self.first_project(v);
+        let ours = |id: &str| {
+            first == Some(id) || self.granting == Some(id) || matches!(&self.aim, Aim::Project(a) if a == id)
+        };
         v.projects
             .iter()
             .filter(|x| ours(x.id) && x.unlocked && !x.completed)

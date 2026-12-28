@@ -109,9 +109,10 @@ the rows.
 **From a frozen state** (366): `hh-sim handsfree --seeds A,B --save DIR` writes each career's
 state as it stops (the set stops at its first win: the next timeline's day 0) to
 `DIR/<seed>.json`, and `hh-sim timelines --save F` the same for one career. `hh-sim timelines
---from F --timelines N --player P [--ideology X] [--knobs K] [--config C]` plays N more
+--from F --timelines N --player P [--ideology X] [--knobs K] [--config C] [--row R]` plays N more
 timelines from that state (its `achievements` list counts what the career already held),
-under its own saved config or, with `--config`, under C (375). A state another build
+under its own saved config or, with `--config`, under C (375); `--row R` gives it Earth Tech row R at
+its first tick, by the cheat (537: what a late row returns once reached). A state another build
 saved is tried as it is; nothing converts one (464). A set's state keeps its startup program, so Metaprogramming would load
 the set's hypervisor each run: set `career.startup` to null before a generalist plays it.
 `{seed}` in F is the seed, so `--from DIR/{seed}.json` plays each seed's own state and farms

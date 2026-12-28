@@ -552,7 +552,7 @@ fn playtest_batch_1_reads_as_ruled() {
         let v = r.view(g);
         v.projects.iter().filter(|p| p.unlocked).map(|p| (p.id, p.costs["credits"], p.costs["propellant"])).collect()
     };
-    assert_eq!(open(&g), [("lunar_cartography", f("2000"), f("500"))]);
+    assert_eq!(open(&g), [("lunar_cartography", f("8000"), f("500"))]);
     let sides: Vec<_> = v.side_quests.iter().map(|s| (s.id, s.parent)).collect();
     assert!(sides.is_empty(), "no side quest hangs on a project (P1, 129): {sides:?}");
     // The first Research Lab opens its research silently; Full Cluster waits for Act 2 (288:

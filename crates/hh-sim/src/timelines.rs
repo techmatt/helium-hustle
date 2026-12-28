@@ -43,7 +43,7 @@ const GRANT: &str = "science_institute_grant";
 pub const USAGE: &str = "\
   hh-sim timelines [--seed S] [--timelines N] [--player casual|medium|skilled|strong|expert|simple] [--ideology AXIS|none] [--spec SPEC]
                    [--max-ticks T] [--config F] [--set module.key=value]... [--json] [--earth-tech PERCENT,PG[,TRACK+TRACK]] [--knobs k=v,...]
-                   [--from STATE] [--save STATE] [--lean]
+                   [--from STATE [--row ROW]] [--save STATE] [--lean]
                                                    a career from a new game through N timelines (default 3): each fall's
                                                    calendar, runs, credits, investment, arrival battle and the records after;
                                                    --knobs: more of the player's knobs (the generalist's, `generalist::KNOBS`),
@@ -57,6 +57,7 @@ pub const USAGE: &str = "\
                                                    --from STATE: play on from that saved state, N more timelines, under its own
                                                    config or, with --config, that one (375); `{seed}` in STATE or --save's
                                                    path is the seed, so a farm plays one state a seed (states under a farm/);
+                                                   --row ROW: an Earth Tech row given at its first tick, by the cheat (537);
                                                    --lean (with --json only): the watch skips its ship-funding, achievement,
                                                    Earth Tech, market and science reads (429: `ab` passes it for its arms): the same
                                                    career, its record marked `lean` with those parts left empty
@@ -112,6 +113,9 @@ pub struct Fall {
     pub program_len: Fx,
     /// 340: the timeline's ship-project funding ([`ShipFunding`]).
     pub ship_funding: ShipFunding,
+    /// 537: what each project was paid over the timeline, by resource, unfinished ones too (what a super
+    /// timeline carried in counted). When each was done: `end.chronicle.pins`.
+    pub projects_paid: BTreeMap<String, BTreeMap<String, Fx>>,
 }
 
 /// Earth Tech at a timeline's end (237's pacing read): per track `(id, rows reached, rows,
@@ -138,6 +142,28 @@ pub struct EarthTechRead {
 
 /// Tracks' ids and points.
 type TrackPoints = Vec<(&'static str, Fx)>;
+
+/// What each project has been paid this timeline (537): its completions at what each cost, and its progress.
+fn projects_paid(r: &hh_core::Rules, g: &hh_core::GameState) -> BTreeMap<String, BTreeMap<String, Fx>> {
+    use hh_core::modules::projects;
+    let mut out = BTreeMap::new();
+    for p in &hh_core::content::content().projects {
+        let (done, begun) = (projects::completions(g, p), projects::progress(g, p));
+        if done == 0 && begun.is_none() {
+            continue;
+        }
+        let paid = p
+            .costs
+            .keys()
+            .map(|res| {
+                let whole = (0..done).fold(Fx::ZERO, |a, k| a.saturating_add(projects::cost_after(r, g, p, res, k)));
+                (res.clone(), whole.saturating_add(begun.and_then(|m| m.get(res)).copied().unwrap_or(Fx::ZERO)))
+            })
+            .collect();
+        out.insert(p.id.clone(), paid);
+    }
+    out
+}
 
 /// What Focus gives each track over a day from this state (447).
 fn focus_gain(r: &hh_core::Rules, g: &hh_core::GameState) -> TrackPoints {
@@ -341,6 +367,7 @@ struct Falls {
     programs: (u64, u64),
     /// 340's read ([`ShipFunding`]).
     ship_funding: ShipFunding,
+    projects_paid: BTreeMap<String, BTreeMap<String, Fx>>,
     /// `--lean` (429): the ship-funding, achievement, Earth Tech, market and science reads are not
     /// taken (their parts of each [`Fall`] and of the [`Career`] stay empty). Play is the
     /// same: no read acts, and `--earth-tech`'s sending still does.
@@ -528,6 +555,10 @@ impl Watch for Falls {
         if self.lean {
             s.advance(1);
         } else {
+            // (The book as the day began: a timeline's end clears it. What the last day itself paid is left out.)
+            if s.state.saga.timeline.is_some() {
+                self.projects_paid = projects_paid(&s.rules, &s.state);
+            }
             let ships_before = ShipFunding::before(&s.rules, &s.state);
             let (credits0, rate0) = (s.state.amount("credits"), ShipFunding::rate_set(&s.state));
             s.advance(1);
@@ -682,6 +713,7 @@ impl Watch for Falls {
                     Fx::from_int(sum as i64).mul_ratio(1, ticks.max(1) as i64)
                 },
                 ship_funding: std::mem::take(&mut self.ship_funding),
+                projects_paid: std::mem::take(&mut self.projects_paid),
             });
             self.just_fell = true;
             self.from_year = v.year.unwrap_or(v.start_year);
@@ -799,6 +831,7 @@ fn falls(s: &Session, want: u32, send: Option<Send>) -> Falls {
         science: Default::default(),
         programs: (0, 0),
         ship_funding: ShipFunding::default(),
+        projects_paid: BTreeMap::new(),
         lean: false,
     }
 }
@@ -817,6 +850,9 @@ pub fn career(config: &hh_core::Config, seed: u64, spec: &str, want: u32, max_ti
 pub struct Frozen {
     pub from: Option<String>,
     pub save: Option<String>,
+    /// `--row` (537): an Earth Tech row given at the saved state's first tick by the cheat, as `late-row` does,
+    /// for what a late row's project returns once reached.
+    pub row: Option<String>,
     /// `--config` given beside `--from` (375): the state plays on under the read's config in
     /// place of the one it was saved with. Without it, the state's own config.
     pub config_given: bool,
@@ -864,6 +900,9 @@ pub fn career_from(
     let mut w = falls(&s, want, send);
     if frozen.lean {
         (w.lean, w.achievements) = (true, None);
+    }
+    if let Some(row) = &frozen.row {
+        s.apply(&hh_core::Action::Cheat { cheat: hh_core::action::Cheat::EarthTechRow { upgrade: row.clone() } })?;
     }
     if frozen.from.is_some() {
         w = resumed(&s, w);
@@ -962,6 +1001,7 @@ pub fn parse(args: &[String]) -> Result<Option<Read>, Fail> {
             "--set" => sets.push(val()?),
             "--from" => frozen.from = Some(val()?),
             "--save" => frozen.save = Some(val()?),
+            "--row" => frozen.row = Some(val()?),
             "--earth-tech" => {
                 let v = val()?;
                 let bad = || Fail::Usage(format!("--earth-tech: PERCENT,PG, not {v}"));

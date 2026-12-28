@@ -12,7 +12,7 @@
 //!    back soonest (`growth.rs`, what runs on short energy in `energy.rs`, prices and rates in
 //!    `markets.rs`) comes ahead of nearly all of them.
 //! 4. **Excess** past what that needs: the objective's project, ships and the timeline's own
-//!    projects (`fund.rs`, `ships.rs`); makers with nowhere to put their goods idle.
+//!    projects, those that pay (`fund.rs`, `projects.rs`, `ships.rs`); makers with nowhere to put their goods idle.
 //! 5. **Programs** (`programs.rs`): main, Fund, the boredom tool (`tool.rs`, `boredom.rs`), power
 //!    bought from Earth and the market tab; the speculators' counters (`counters.rs`).
 //! 6. **Cortex:** talent points along the table's path (`cases.rs`), then a Theorem; ATLAS's share.
@@ -45,6 +45,7 @@ mod markets;
 mod numbers;
 mod pick;
 mod programs;
+mod projects;
 mod research;
 mod ships;
 mod steer;
@@ -105,6 +106,7 @@ impl Agent for Generalist {
         // (Again here: a loop that never called `seat`.)
         p.set_seat(self.one_view, self.no_peek);
         cases::set_barred(self.bar);
+        cases::set_shunned(self.no_project);
         set_boredom_value(self.boredom_value);
         set_no_promote(!self.promote);
         if self.prices.is_empty() {
@@ -161,6 +163,11 @@ impl Agent for Generalist {
         }
         let aim = self.aim.clone();
         self.weigh_research(p.view());
+        // The timeline's own projects that pay (537), the best return first.
+        self.judged = {
+            let (v, r, g) = p.view_rules_state();
+            self.judge(v, r, g)
+        };
         self.earth_tech(p, &aim);
         // (484: the Charter waits for growth's research, and for the first launch.)
         // (By return (498) the Charter is the quest's alone: no Proving Grounds are built otherwise.)

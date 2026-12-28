@@ -3,7 +3,8 @@
 One set of saved programs per achievement entry a program can target. They are examples to read:
 each file opens with what it does and why. Two kinds:
 
-- **Plain programs** (532), one per entry of the Hands-free runs row: a single short program without
+- **Plain programs** (532), one per entry of the Hands-free runs row but Platform Vote (a set since 537: a
+  plain program earns about 7,000 credits a run, under half of what the cheapest rank-5 project costs): a single short program without
   Metaprogramming, as a new player might write at Act 2's start (`@plain`,
   [docs/handsfree.md](../../../docs/handsfree.md)).
 - **Sets** of several programs that play a career on their own (the benchmark's kind, 328). Program
@@ -35,11 +36,14 @@ earned`), `achievements:` (each entry earned, with its timeline, run and day) an
 
 The goals and what each set reached on 8 careers of the average and the mediocre player, at the row's timeline
 and two later (533): [the table](../../../experiments/results/533_achievement_numbers_pass/README.md). A slow-lane
-test, `each_plain_program_earns_its_hands_free_run_entry`, plays each plain program from a new game on seed 1 (`platform_vote` on seed 3: in one run it got there on 5 of seeds 1-8 by timeline 2, 536).
+test, `each_plain_program_earns_its_hands_free_run_entry`, plays each plain program from a new game on seed 1, and `platform_vote` from the medium player's third
+timeline (537: it got there on 2 of 4 careers in timeline 3, and on none in timeline 2, where the set's runs earn 11,000 to
+18,000 credits).
 
 | Set | Entries |
 |---|---|
-| `set_in_stone`, `year_of_rails`, `autopilot_fortune`, `standing_order`, `full_manifest`, `platform_vote` | the Hands-free runs, one each |
+| `set_in_stone`, `year_of_rails`, `autopilot_fortune`, `standing_order`, `full_manifest` | the Hands-free runs, one each |
+| `platform_vote` | Platform Vote |
 | `big_earner` | Big Earner, Timeline Tycoon, Perpetual Motion, Long Haul, Endless Run, Sweet Dreams |
 | `first_profit` | First Profit |
 | `squeeze_play` | Squeeze Play, Powerhouse |

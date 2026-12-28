@@ -1,4 +1,4 @@
-//! The generalist's project funding: the objective's, its axis's rank-5 project and its ships
+//! The generalist's project funding: the objective's, the timeline's own that pay and its ships
 //! (docs/generalist-ships.md).
 
 use super::*;
@@ -15,30 +15,6 @@ const EARLY_LAUNCHES: u32 = 3;
 const EARLY_PILE: i64 = 300;
 
 impl Generalist {
-    /// Its axis's rank-5 project (291), when it pays: in Act 2, open and not done, the
-    /// rest of its cost at buy prices ([`Self::worth`]'s way) over what its rewards are worth
-    /// a day ([`reward_gain`]) within [`LASTING_PAYBACK`] `payback`s, the bit of everything's
-    /// bar for a building stretched to a timeline's life.
-    /// With the days it would take, for the note.
-    pub(super) fn rank_project(&self, v: &View) -> Option<(&'static str, i64)> {
-        v.earth_tech.as_ref()?;
-        let p = content().project(roles::rank_project(self.axis)?)?;
-        let x = v.projects.iter().find(|x| x.id == p.id && x.unlocked && !x.completed)?;
-        let gain = p.rewards.iter().fold(Fx::ZERO, |a, r| a + reward_gain(v, r));
-        // Once paid into, it stays funded while its rewards are worth anything: the gains
-        // read off one day (a full store's overflow, a day's Insight) come and go.
-        let started = x.progress.values().any(|n| *n > Fx::ZERO);
-        if gain <= Fx::ZERO {
-            return started.then_some((p.id.as_str(), i64::MAX));
-        }
-        let left = x.costs.iter().fold(Fx::ZERO, |a, (r, n)| {
-            let rest = (*n - x.progress.get(r).copied().unwrap_or(Fx::ZERO)).max(Fx::ZERO);
-            a + credit_worth(v, r, rest)
-        });
-        let days = (left / gain).ceil_int();
-        (started || days <= self.payback as i64 * LASTING_PAYBACK).then_some((p.id.as_str(), days))
-    }
-
     /// Whether a Ships-group class can be finished by the arrival (`ship_reach`, 378): the
     /// credits it still owes within `ship_reach`% of what the timeline's earning pace brings by
     /// the arrival (its credits earned so far over its calendar days, gaps counted: timeline
@@ -65,24 +41,11 @@ impl Generalist {
     }
 
     /// Funds the objective's project from what is past the target's needs: a share of the
-    /// excess each day over the next gap. Its axis's rank-5 project, when it pays
-    /// ([`Self::rank_project`]), is funded the same way beside it, from what the objective's
-    /// project doesn't still need. A ship class too; under the growth rule (484) the best class
-    /// first, with the timeline's own projects and further classes while credits pile up, and
-    /// nothing before the run's first launch.
+    /// excess each day over the next gap. The timeline's own projects that pay ([`Self::judge`]), are
+    /// funded the same way beside it, from what the objective's project doesn't still need, then a ship
+    /// class; under the growth rule (484) the best class first of the ships, with further classes while
+    /// credits pile up, and nothing before the run's first launch.
     pub(super) fn fund_project(&mut self, p: &mut Player, aim: &Aim, target: Option<&str>) {
-        let side_days = self.rank_project(p.view());
-        let side = side_days.map(|s| s.0);
-        let mut side_funded = false;
-        // `grant` (448): the grant open now, with its worth to the fleet as battle strength.
-        let grant = if self.grant > 0 {
-            let (v, r, g) = p.view_rules_state();
-            grant_project(v)
-                .filter(|_| Self::act2(v))
-                .map(|id| (id, grant_strength(r, g, id).mul_ratio(self.grant, 100)))
-        } else {
-            None
-        };
         // 326: each class once first, only once the career has felled the mothership and
         // until it holds the entry for building every class (Full Roster).
         let roster = !self.simple_ships && !roster_earned(&p.session().state) && p.session().state.saga.repelled != 0;
@@ -94,7 +57,6 @@ impl Generalist {
             .timeline
             .as_ref()
             .map_or((0, 0, Fx::ZERO), |t| (t.day, t.arrival.saturating_sub(t.day), t.credits_earned));
-        let year = p.session().rules.config.module("economy").map_or(365, |e| e.int("days_per_year")).max(1) as u64;
         let v = p.view();
         let reachable = self.ship_reachable(v, tday, tleft, earned);
         // `ship_only` (385): no other class counts as open (with `ship_pref`, once that one
@@ -105,26 +67,20 @@ impl Generalist {
         let objective_needs: Vec<&String> = v
             .projects
             .iter()
-            .filter(|x| crate::agents::fundable(x) && matches!(aim, Aim::Project(id) if id == x.id))
+            .filter(|x| crate::agents::fundable(x) && aimed_at(aim, x.id))
             .flat_map(|x| x.costs.iter().filter(|(r, n)| x.progress.get(*r).copied().unwrap_or(Fx::ZERO) < **n))
             .map(|(r, _)| r)
             .collect();
         let mut want: BTreeMap<String, Fx> =
             target.and_then(|t| v.building(t)).map(|b| b.cost.clone()).unwrap_or_default();
-        // The table's project, while open, comes first: the objective's waits for it.
-        let first = table_project(v);
+        // The table's project, while open, or one that returns many times its price (537), comes first:
+        // the objective's waits for it.
+        let first = self.first_project(v);
         // 299: once the Ships group is open, a class (319: by strength per price,
         // `ship_project`) is funded beside the rest, from what the objective's project
         // doesn't still need (none while the table's runs).
         let ship = if first.is_none() {
             ship_project(v, roster.then_some(self.roster_band), &reach, self.ship_band)
-        } else {
-            None
-        };
-        // `research_projects` (447): one that raises Earth's own research, while enough of the
-        // calendar is left, in the ship's place (not one the objective already funds).
-        let raises = if self.research_projects > 0 && Self::act2(v) && tleft >= self.research_projects * year {
-            research_project(v).filter(|id| first.is_none() && !matches!(aim, Aim::Project(a) if a == id))
         } else {
             None
         };
@@ -137,10 +93,8 @@ impl Generalist {
             Some(id) => Some(id),
             None => ship,
         };
-        // `grant` (448): in the ship's place while it is worth more at its price (none while the
-        // table's project runs, as a ship).
-        let grant = grant.filter(|_| first.is_none()).and_then(|(id, worth)| grant_beats(v, id, worth, &reach));
-        let ship = grant.or(raises).or(ship);
+        let picks: Vec<&'static str> =
+            if first.is_none() { self.judged.iter().map(|j| j.id).collect() } else { Vec::new() };
         // (The objective's project leaves the target's credits: under a project the target
         // is something the run needs (a processor, a bottleneck's maker, a cost's maker), and
         // taking its credits once stalled a run short of its pad. The table's project comes
@@ -182,21 +136,25 @@ impl Generalist {
                 *e = (*e).max(self.markets.cargo);
             }
         }
-        let (fleet, lead, piled) = self.fleet_of(v, target, ship, first.is_some(), tday, tleft, &reach);
+        let (fleet, lead, piled) = self.fleet_of(v, target, ship, first.is_some(), &reach);
         // (484: the best class is paid even while the run grows, from what the next purchase and the
         // launches leave, once a few launches have paid.)
         let early = v.run_stats.shipments >= EARLY_LAUNCHES && self.idle_credits(v, target) > Fx::from_int(EARLY_PILE);
         let mut acts = Vec::new();
+        let mut funded: Vec<&str> = Vec::new();
         // A repeatable row (the Ships group's classes, 299; the grant, 448) stays open after a completion.
         // (The first in line first: each takes its rate from what those before it leave.)
-        let mut line: Vec<&hh_core::view::ProjectView> =
-            v.projects.iter().filter(|x| crate::agents::fundable(x)).collect();
+        let mut line: Vec<&hh_core::view::ProjectView> = v
+            .projects
+            .iter()
+            .filter(|x| crate::agents::fundable(x) && !(cases::shunned(x.id) && !aimed_at(aim, x.id)))
+            .collect();
         line.sort_by_key(|x| {
-            let aimed = first.map_or(matches!(aim, Aim::Project(id) if id == x.id), |id| id == x.id);
-            match (aimed, side == Some(x.id), fleet.iter().position(|id| *id == x.id)) {
+            let aimed = first.map_or(aimed_at(aim, x.id), |id| id == x.id);
+            match (aimed, picks.iter().position(|id| *id == x.id), fleet.iter().position(|id| *id == x.id)) {
                 (true, _, _) => 0,
-                (_, true, _) => 1,
-                (_, _, Some(i)) => 2 + i,
+                (_, Some(i), _) => 1 + i,
+                (_, _, Some(i)) => 1 + picks.len() + i,
                 _ => usize::MAX,
             }
         });
@@ -204,9 +162,10 @@ impl Generalist {
         for x in line {
             let ours = match first {
                 Some(id) => id == x.id,
-                None => matches!(aim, Aim::Project(id) if id == x.id),
+                None => aimed_at(aim, x.id),
             };
-            let side = first.is_none() && side == Some(x.id) && !self.growing;
+            // (A run that still grows pays them as the best class, once a few launches have paid.)
+            let side = picks.contains(&x.id) && (!self.growing || piled || early);
             // (484: while the run still grows, no ship but the best class.)
             let shipping = fleet.contains(&x.id) && (!self.growing || piled || (early && lead == Some(x.id)));
             for (res, need) in &x.costs {
@@ -241,7 +200,9 @@ impl Generalist {
                     rate = Fx::ZERO;
                 }
                 *given.entry(res.as_str()).or_default() += rate.mul_int(self.gap.max(1) as i64);
-                side_funded |= side && rate > Fx::ZERO;
+                if (side || first == Some(x.id)) && rate > Fx::ZERO && res == "credits" {
+                    funded.push(x.id);
+                }
                 if x.rates.get(res).copied().unwrap_or(Fx::ZERO) != rate {
                     acts.push(Action::SetProjectRate { project: x.id.to_string(), resource: res.clone(), rate });
                 }
@@ -253,30 +214,27 @@ impl Generalist {
         self.leading = lead.and_then(|id| content().project(id)).map(|p| p.id.as_str());
         drop(reach);
         self.fleet = fleet;
-        self.granting = grant;
-        self.side_note = match side_days {
-            // i64::MAX days: paid into, worth nothing today (no excess energy to sell).
-            Some((id, i64::MAX)) if side_funded => format!("; funding {id} (paid into)"),
-            Some((id, days)) if side_funded => format!("; funding {id} (pays back in {days} days)"),
-            _ => String::new(),
-        };
+        self.granting = first.or(picks.first().copied());
+        self.side_note = self
+            .judged
+            .iter()
+            .filter(|j| funded.contains(&j.id))
+            .map(|j| format!("; funding {} (returns {} for {})", j.id, j.worth.floor_int(), j.price.floor_int()))
+            .collect();
         for a in acts {
             let _ = p.apply(&a);
         }
     }
 
-    /// The projects paid beside the objective's, first first: the class worth most (`lead`), `ship`, and
-    /// while credits pile up (`piled`) the timeline's own projects and further classes. `tabled`: the
+    /// The ship classes paid beside the projects, first first: the class worth most (`lead`), `ship`, and
+    /// while credits pile up (`piled`) further classes. `tabled`: the
     /// table's project is open.
-    #[allow(clippy::too_many_arguments)]
     fn fleet_of<'v>(
         &self,
         v: &'v View,
         target: Option<&str>,
         ship: Option<&'v str>,
         tabled: bool,
-        tday: u64,
-        tleft: u64,
         reach: &dyn Fn(&hh_core::view::ProjectView) -> bool,
     ) -> (Vec<&'v str>, Option<&'v str>, bool) {
         // (484: a project takes only so much a day; while credits pile up, the next classes too.)
@@ -296,31 +254,6 @@ impl Generalist {
         let piled = self.idle_credits(v, target) > Fx::from_int(SHIP_PILE);
         if lone && (!self.growing || piled) {
             let mut spare = self.idle_credits(v, target) - Fx::from_int(SHIP_PILE);
-            // The timeline's own projects first, cheapest first: they pay for longest. (The grant
-            // only in the timeline's first half: later its points come too late to pay for the
-            // Carrier its credits would build.)
-            let mut rows: Vec<(Fx, &str)> = v
-                .projects
-                .iter()
-                .filter(|x| crate::agents::fundable(x) && x.group != Some("ships") && !fleet.contains(&x.id))
-                .filter(|x| !x.repeatable || (self.grant > 0 && tleft > tday))
-                .filter(|x| {
-                    x.costs.iter().all(|(r, n)| {
-                        x.progress.get(r).is_some_and(|p| p >= n)
-                            || amount(v, r) >= *n
-                            || owns_maker(v, r)
-                            || buyable(v, r)
-                    })
-                })
-                .map(|x| (priced(&x.costs), x.id))
-                .collect();
-            rows.sort();
-            for (_, id) in rows {
-                if spare > Fx::ZERO {
-                    fleet.push(id);
-                    spare -= Fx::from_int(SHIP_PILE);
-                }
-            }
             while spare > Fx::ZERO {
                 let next = {
                     let open =
@@ -343,6 +276,11 @@ impl Generalist {
         }
         (fleet, best.map(|o| o.1), piled)
     }
+}
+
+/// The objective is project `id`.
+fn aimed_at(aim: &Aim, id: &str) -> bool {
+    matches!(aim, Aim::Project(x) if x == id)
 }
 
 /// A Ships-group class is open (299).

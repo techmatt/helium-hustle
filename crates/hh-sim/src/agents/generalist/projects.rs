@@ -1,0 +1,326 @@
+//! Which of the timeline's own projects the generalist pays for (537; docs/generalist-projects.md):
+//! each open one is worth what its rewards return over the days the timeline has left once it could be
+//! paid, against what it still costs. One that returns less gets no credits (only goods standing at their caps).
+
+use super::*;
+
+/// Percent of its price a project's return must reach to be paid for (strategy: at 100 skilled's fleet read
+/// 30 less, SE 16).
+const PAYS_AT: i64 = 150;
+/// The run length counted on before a career has one to go by (strategy).
+const FIRST_RUN: i64 = 1600;
+/// Percent of its price a project's return must reach to come ahead of the run's own growth (strategy: 200
+/// read level, 800 a quarter less credits in timeline 1).
+const LEAD_AT: i64 = 400;
+/// Percent of the research a run ends on that a later run buys again (strategy).
+const REBOUGHT: i64 = 80;
+/// A cheaper Buy Power saves at most one credit in this many earned (strategy: never paying for the
+/// Microwave Receiver read +53 fleet, SE 20, while its saving was taken as programmed).
+const POWER_SHARE: i64 = 40;
+/// Battle strength, before the display scale, that each `flag` reward adds to the fleet when it holds a whole timeline
+/// (strategy): the swarm's intel stripped or Earth alerted.
+const FLAG_STRENGTH: i64 = 30;
+
+/// What the timeline has left, as a player counts it.
+pub(super) struct Ahead {
+    /// Days to play before the arrival, the gaps between runs left out.
+    pub days: Fx,
+    /// Days of them in this run.
+    pub here: Fx,
+    /// Days a run lasts.
+    pub run: Fx,
+    /// Runs still to start.
+    pub runs: Fx,
+    /// Credits a day: the timeline's days so far, or this run's if more.
+    pub credits: Fx,
+}
+
+/// An open project with what it returns and what it still costs, in credits.
+#[derive(Debug, Clone, Copy)]
+pub(super) struct Judged {
+    pub id: &'static str,
+    pub worth: Fx,
+    pub price: Fx,
+}
+
+impl Judged {
+    fn percent(&self) -> i64 {
+        self.worth.mul_int(100).checked_div(self.price.max(Fx::ONE)).unwrap_or(Fx::MAX).floor_int()
+    }
+}
+
+impl Ahead {
+    /// Runs started within `wait` days from now.
+    fn gone(&self, wait: Fx) -> i64 {
+        if wait <= self.here {
+            0
+        } else {
+            ((wait - self.here) / self.run.max(Fx::ONE)).floor_int() + 1
+        }
+    }
+
+    pub(super) fn read(v: &View, g: &hh_core::GameState) -> Option<Ahead> {
+        let t = g.saga.timeline.as_ref()?;
+        let left = t.arrival.saturating_sub(t.day) as i64;
+        let gap = (v.saga.retire_years * Fx::from_int(v.saga.days_per_year)).floor_int().max(0);
+        let whole = |runs: &[hh_core::state::RunMark]| {
+            let n = runs.iter().filter(|x| x.end.is_some() && x.days > 0).count() as i64;
+            let days: u64 = runs.iter().filter(|x| x.end.is_some()).map(|x| x.days).sum();
+            (n > 0).then(|| days as i64 / n)
+        };
+        // A run's length: this timeline's so far, the last timeline's, or a guess.
+        let last = g.saga.history.last().and_then(|h| whole(&h.chronicle.runs));
+        let run = whole(&t.chronicle.runs).or(last).unwrap_or(FIRST_RUN).max(v.day as i64).max(1);
+        let here = (run - v.day as i64).max(days_left(v).floor_int().min(run)).min(left);
+        let after = (left - here).max(0);
+        let runs = Fx::from_int(after) / Fx::from_int(run + gap);
+        let played: i64 = t.chronicle.runs.iter().filter(|x| x.end.is_some()).map(|x| x.days as i64).sum();
+        let mean = t.credits_earned / Fx::from_int((played + v.day as i64).max(1));
+        Some(Ahead {
+            days: Fx::from_int(here) + runs * Fx::from_int(run),
+            here: Fx::from_int(here),
+            run: Fx::from_int(run),
+            runs,
+            credits: mean.max(Pace::read(v).credits),
+        })
+    }
+}
+
+impl Generalist {
+    /// The timeline's own projects worth paying for, the best return for the price first, at most
+    /// `projects` of them. The `want_project` knob's comes first whatever it returns, from its year on.
+    pub(super) fn judge(&self, v: &View, r: &Rules, g: &hh_core::GameState) -> Vec<Judged> {
+        if !Self::act2(v) || !self.grows(v) {
+            // (Act 1's own, Lunar Cartography, only when the read's arm asks.)
+            let asked =
+                v.projects.iter().filter(|x| !Self::act2(v) && crate::agents::fundable(x) && self.wants(v, x.id));
+            let id = asked.filter_map(|x| content().project(x.id)).map(|p| p.id.as_str());
+            return id.map(|id| Judged { id, worth: Fx::ONE, price: Fx::ONE }).collect();
+        }
+        let Some(ahead) = Ahead::read(v, g) else { return Vec::new() };
+        let had = |x: &hh_core::view::ProjectView| {
+            let come_by = |r: &str| r == "credits" || owns_maker(v, r) || buyable(v, r);
+            x.costs.keys().all(|r| come_by(r) || owed(x, r) <= amount(v, r))
+        };
+        let day = g.saga.timeline.as_ref().map_or(0, |t| t.day);
+        let mut out: Vec<Judged> = v
+            .projects
+            .iter()
+            .filter(|x| crate::agents::fundable(x) && x.group != Some("ships") && !cases::shunned(x.id))
+            .filter(|x| !matches!(&self.aim, Aim::Project(id) if id == x.id) && had(x))
+            .filter_map(|x| self.judged(v, r, g, &ahead, x))
+            .filter(|j| if self.wants(v, j.id) { day >= self.want_from } else { j.percent() >= PAYS_AT })
+            .collect();
+        // (Of equals, the content's order.)
+        out.sort_by_key(|j| (!self.wants(v, j.id), std::cmp::Reverse(j.percent())));
+        let most = self.projects + usize::from(out.first().is_some_and(|j| self.wants(v, j.id)));
+        out.truncate(most);
+        out
+    }
+
+    /// Whether the `want_project` knob asks for project `id`: once, where it repeats.
+    fn wants(&self, v: &View, id: &str) -> bool {
+        self.want_project == Some(id) && v.projects.iter().any(|x| x.id == id && x.completions == 0)
+    }
+
+    /// The project paid ahead of the run's growth and the objective: the table's while open, else the
+    /// best of the timeline's own while it returns [`LEAD_AT`] of its price.
+    pub(super) fn first_project(&self, v: &View) -> Option<&'static str> {
+        let lead = self.judged.first().filter(|j| j.percent() >= LEAD_AT || self.wants(v, j.id));
+        table_project(v).or_else(|| {
+            // (Once its credits are paid it waits on goods alone, and the ships' credits flow again.)
+            let open = |x: &hh_core::view::ProjectView| crate::agents::fundable(x) && owed(x, "credits") > Fx::ZERO;
+            lead.filter(|j| v.projects.iter().any(|x| x.id == j.id && open(x))).map(|j| j.id)
+        })
+    }
+
+    /// One open project's return and price now.
+    pub(super) fn judged(
+        &self,
+        v: &View,
+        r: &Rules,
+        g: &hh_core::GameState,
+        ahead: &Ahead,
+        x: &hh_core::view::ProjectView,
+    ) -> Option<Judged> {
+        let p = content().project(x.id)?;
+        // The days it takes to pay at the most a day; its rewards run from then.
+        let wait = x.costs.keys().fold(Fx::ZERO, |a, res| {
+            let most = x.max_rates.get(res).copied().unwrap_or(Fx::ONE).max(Fx::EPSILON);
+            a.max(owed(x, res) / most)
+        });
+        let days = (ahead.days - wait).max(Fx::ZERO);
+        if days <= Fx::ZERO {
+            return None;
+        }
+        // (A run that starts before it is paid gets none of it.)
+        let after = Fx::from_int(ahead.gone(wait)).min(ahead.runs);
+        let runs = ahead.runs - after;
+        let here = (ahead.here - wait).max(Fx::ZERO);
+        let mut worth = p
+            .rewards
+            .iter()
+            .fold(Fx::ZERO, |a, w| a.saturating_add(self.reward_worth(v, ahead, w, (here, days, runs))));
+        // Points for Earth Tech come back as ships: at what the best class's strength costs.
+        let points = grant_strength(r, g, x.id, wait) + flag_strength(g, p, wait);
+        if points > Fx::ZERO {
+            let per = best_strength(v).max(Fx::EPSILON);
+            worth = worth.saturating_add((points * Fx::from_int(1000)).checked_div(per).unwrap_or(Fx::ZERO));
+        }
+        let price = x.costs.keys().fold(Fx::ZERO, |a, res| a + self.gives_up(v, res, owed(x, res)));
+        Some(Judged { id: p.id.as_str(), worth, price })
+    }
+
+    /// What `n` of `res` paid into a project would have fetched: a good the pads sell at its launch price
+    /// now, another it makes at its share of the buy price, and nothing for what stands at its cap.
+    fn gives_up(&self, v: &View, res: &str, n: Fx) -> Fx {
+        if res == "credits" {
+            return n;
+        }
+        if at_cap(v, res) {
+            return Fx::ZERO;
+        }
+        match self.prices.get(res).filter(|_| self.goods(v).iter().any(|g| g == res) && owns_maker(v, res)) {
+            Some(price) => n * (*price).min(unit_price(res)),
+            None if res == "energy" => n.mul_int(ENERGY_VALUE),
+            None => credit_worth(v, res, n),
+        }
+    }
+
+    /// Credits one reward returns over the days played with it: this run's, all of them and the runs started.
+    fn reward_worth(&self, v: &View, ahead: &Ahead, reward: &ProjectReward, (here, days, runs): (Fx, Fx, Fx)) -> Fx {
+        let Pace { pay, credits, take, .. } = Pace::read(v);
+        // A run's first days stand low against what the timeline makes: its launches scaled up to it.
+        let scale =
+            if credits > Fx::ZERO { (ahead.credits / credits).max(Fx::ONE).min(Fx::from_int(10)) } else { Fx::ONE };
+        let science = |n: Fx| n * science_price(v);
+        let research = |category: &Option<String>| {
+            v.research
+                .iter()
+                .filter(|r| r.done && r.keep.is_none() && category.as_ref().is_none_or(|c| *c == r.category))
+                .fold(Fx::ZERO, |a, r| a + r.cost)
+        };
+        // What this run spent on land, each purchase the step dearer than the last: the runs to come
+        // spend more than a run still under way has, so they count for one more; the last run, for as much a
+        // day as it has spent.
+        let spent = v.land_price / (v.land_step - Fx::ONE).max(Fx::ONE.mul_ratio(1, 10));
+        let rest = if runs >= Fx::ONE { Fx::ONE } else { (here / Fx::from_int((v.day as i64).max(1))).min(Fx::ONE) };
+        let land = spent * (runs + rest);
+        match reward {
+            ProjectReward::StartingBuildings { buildings } => {
+                let first = buildings.iter().fold(Fx::ZERO, |a, (id, n)| {
+                    let row = content().building(id).map_or(Fx::ZERO, |b| priced(&b.cost));
+                    a + row.mul_int(i64::from(*n))
+                });
+                head_start(first, ahead) * runs
+            }
+            ProjectReward::StartingResearch { research } => {
+                let cost =
+                    research.iter().filter_map(|id| content().research_item(id)).fold(Fx::ZERO, |a, x| a + x.cost);
+                head_start(science(cost), ahead) * runs
+            }
+            ProjectReward::ResearchDiscount { mult, category } => {
+                science(research(category) * (Fx::ONE - *mult)).mul_ratio(REBOUGHT, 100) * runs
+            }
+            ProjectReward::Modifier { key, value } => match key.as_str() {
+                "land_cost_mult" => land * (Fx::ONE - *value),
+                "land_gain_mult" => land * (*value - Fx::ONE),
+                "science_output_mult" => science(made_a_day(v, "science") * (*value - Fx::ONE)) * days,
+                "speculator_wave_interval_mult" => {
+                    take * scale * (Fx::ONE - Fx::ONE.checked_div(*value).unwrap_or(Fx::ONE)) * days
+                }
+                "promote_effectiveness_mult" => self.promote_worth(v, *value) * days,
+                "fund_cost_mult" => self.fund_credits(v) * (Fx::ONE - *value) * days,
+                _ => self.command_worth(v, key, *value) * days + reward_gain(v, reward) * days,
+            },
+            ProjectReward::DemandMult { good, value } => {
+                let shipped = Self::shipped(v);
+                let share = Fx::ONE.mul_ratio(1, shipped.len().max(1) as i64);
+                if shipped.contains(&good.as_str()) {
+                    pay * scale * share * (*value - Fx::ONE) * days
+                } else {
+                    Fx::ZERO
+                }
+            }
+            ProjectReward::DemandNudge { amount } => {
+                // A good's level settles where the drift, the nudge and its Promotes make up the launches.
+                let m = &self.markets;
+                let shipped = Self::shipped(v);
+                let lift = shipped.iter().fold(Fx::ZERO, |a, good| {
+                    let push = m.drift * m.rest + m.promote * programmed(v, roles::promote(good));
+                    a + (*amount).checked_div(push.max(Fx::EPSILON)).unwrap_or(Fx::ZERO).min(Fx::ONE)
+                });
+                pay * scale * lift.mul_ratio(1, shipped.len().max(1) as i64) * days
+            }
+            ProjectReward::LandOwnedAdd { share } if here > Fx::ZERO => spent * *share,
+            ProjectReward::StartingResources { resources } => priced(resources) * runs,
+            // (Power is a small part of what a run spends, and what is programmed isn't all bought: the store
+            // fills.)
+            ProjectReward::ReplaceCommand { .. } => {
+                reward_gain(v, reward).min(ahead.credits / Fx::from_int(POWER_SHARE)) * days
+            }
+            _ => reward_gain(v, reward) * days,
+        }
+    }
+
+    /// Credits a day the launches gain from Promotes `mult` times as strong, at one Promote a day in all
+    /// (strategy: read off the programs' lines, Market Cornering went unpaid and timeline 2 made 39,000
+    /// credits less, SE 14,000).
+    fn promote_worth(&self, v: &View, mult: Fx) -> Fx {
+        let shipped = Self::shipped(v);
+        if !self.promote || shipped.is_empty() {
+            return Fx::ZERO;
+        }
+        let bal = self.balance(v);
+        let each = Fx::ONE.mul_ratio(1, shipped.len() as i64);
+        shipped.iter().fold(Fx::ZERO, |a, good| {
+            let made = bal.get(good).copied().unwrap_or(Fx::ZERO).max(Fx::ZERO);
+            a + self.markets.sale(good, made, each * mult) - self.markets.sale(good, made, each)
+        })
+    }
+
+    /// Credits a day the Fund lines spend.
+    fn fund_credits(&self, v: &View) -> Fx {
+        let fund = roles::fund(self.axis);
+        let cost = content().command(fund).and_then(|c| c.costs.get("credits")).copied().unwrap_or(Fx::ZERO);
+        cost * programmed(v, fund)
+    }
+
+    /// Credits a day the credit command makes more with modifier `key` at `mult`, by its programmed steps.
+    fn command_worth(&self, v: &View, key: &str, mult: Fx) -> Fx {
+        let earner = earner_cmd(v).filter(|c| c.factors.iter().any(|f| f.key == key));
+        earner.map_or(Fx::ZERO, |c| step_credits(v, c) * (mult - Fx::ONE) * programmed(v, &c.id))
+    }
+}
+
+/// What `worth` credits of buildings or research owned from day 0 add to a run. A run that makes C credits
+/// in T days at a pace that climbs evenly has bought P credits' worth by day T × √(P / C); starting there
+/// adds those days at its last pace, 2 × C / T: 2 × √(P × C) (a player's estimate, not a rule).
+fn head_start(worth: Fx, ahead: &Ahead) -> Fx {
+    hh_core::math::pow_frac(worth * ahead.credits * ahead.run, Fx::ONE.mul_ratio(1, 2)).unwrap_or(Fx::ZERO).mul_int(2)
+}
+
+/// The most battle strength 1,000 credits of a ship class buys, of those open, else of all.
+fn best_strength(v: &View) -> Fx {
+    let best = |open: bool| {
+        v.projects
+            .iter()
+            .filter(|x| x.group == Some("ships") && x.repeatable && (!open || x.unlocked))
+            .filter_map(strength_per_1000)
+            .max()
+    };
+    best(true).or_else(|| best(false)).unwrap_or(Fx::ZERO)
+}
+
+/// What project `p`'s flags add to the fleet by the arrival, by the share of the calendar left `wait` days on.
+fn flag_strength(g: &hh_core::GameState, p: &hh_core::content::Project, wait: Fx) -> Fx {
+    let n = p.rewards.iter().filter(|w| matches!(w, ProjectReward::Flag { .. })).count() as i64;
+    let Some(t) = g.saga.timeline.as_ref().filter(|_| n > 0) else { return Fx::ZERO };
+    let left = (t.arrival.saturating_sub(t.day) as i64 - wait.floor_int()).max(0);
+    hh_core::battle::shipped()
+        .cfg
+        .waves
+        .strength_scale
+        .mul_int(FLAG_STRENGTH * n)
+        .mul_ratio(left, t.arrival.max(1) as i64)
+}

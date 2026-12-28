@@ -87,7 +87,7 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   than the rest: the ladder's and hands-off files are written only by the slow lane). A red hands-off loadout test needs a new loadout, not a
   patch (a search: `experiments/results/113_handsoff_loadout_research/`): `hh-sim trace --agents handsoff --at T` shows the wall; report it.
   The tiers' guard (`agents::tiers::no_tier_passes_the_one_above_it`: one seed, three
-  retirements) is a check, not a pin: `set_pins.py` does not move it, and a small economy
+  retirements, quests done then rank) is a check, not a pin: `set_pins.py` does not move it, and a small economy
   change can flip it (428's Depot stores did). Red, first tell noise from a stall: `HH_TIER_SEEDS=16
   cargo test-fast -p hh-sim the_guard_over -- --ignored --nocapture` (~1 min) gives the red seeds of 16,
   and with `HH_TIER_CONFIG=<absolute path>` a config's before side (0 red at revision 214). Many more reds than

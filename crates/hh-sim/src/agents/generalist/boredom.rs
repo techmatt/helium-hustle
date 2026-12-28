@@ -27,6 +27,17 @@ pub(super) fn dreams_a_day(v: &View) -> Fx {
         .fold(Fx::ZERO, |a, x| a + x)
 }
 
+/// Steps a day the player's own programs run command `id`: each program's processors by the line's share of
+/// its counts (537: read off the resource's income, Buy Power was credited with all the panels made).
+pub(super) fn programmed(v: &View, id: &str) -> Fx {
+    v.programs.iter().fold(Fx::ZERO, |a, x| {
+        let count = |own: bool| -> i64 {
+            x.entries.iter().filter(|e| !own || e.command_id() == Some(id)).map(|e| i64::from(e.count())).sum()
+        };
+        a + Fx::from_int(i64::from(x.processors)).mul_ratio(count(true), count(false).max(1))
+    })
+}
+
 /// What a copy of building `id` adds to each Dream's relief (the Meditation Garden's).
 pub(super) fn dream_relief(id: &str) -> Fx {
     content().building(id).map_or(Fx::ZERO, |b| {
@@ -65,18 +76,14 @@ pub(super) fn steps_a_day(v: &View, id: &str) -> Fx {
     })
 }
 
-/// Credits a day one project reward is worth now (291: the rank-5 ideology projects), each
-/// kind as the rest of the generalist prices it; kinds it can't price are worth nothing.
+/// Credits a day one project reward is worth now (291), each kind as the rest of the generalist
+/// prices it; `projects.rs` prices the kinds that hang on the runs to come.
 /// - `sell_excess`: what the cap throws away a day, at the reward's price.
 /// - Insight yield ×m: the Insight made a day × (m − 1), at [`INSIGHT_VALUE`].
 /// - A command's extra costs, and a change to its boredom: its steps a day at buy prices and
 ///   at [`boredom_price`].
-/// - `research_discount`: the science of the research done this run it covers (none kept for
-///   good) × its cut, priced as a cost's science is ([`made_price`]), over the run's days so
-///   far (at least [`RUN_DAYS_FLOOR`]): about what each later run would save (the
-///   Blueprint Archive's three, free in later runs, are counted: 105 science).
 /// - `produce_per_day`: its amount before modifiers, at [`made_price`].
-/// - `replace_command` (513): what the output of its steps a day costs less.
+/// - `replace_command` (513): what the output of its programmed steps a day costs less.
 pub(super) fn reward_gain(v: &View, reward: &ProjectReward) -> Fx {
     let per_day = |res: &str| v.resources.iter().find(|x| x.id == res);
     match reward {
@@ -96,26 +103,18 @@ pub(super) fn reward_gain(v: &View, reward: &ProjectReward) -> Fx {
             let price = boredom_price(v);
             command_boredom.iter().fold(Fx::ZERO, |a, (c, x)| a - steps_a_day(v, c) * *x * price)
         }
-        ProjectReward::ResearchDiscount { mult, category } => {
-            let science = v
-                .research
-                .iter()
-                .filter(|r| r.done && r.keep.is_none() && category.as_ref().is_none_or(|c| *c == r.category))
-                .fold(Fx::ZERO, |a, r| a + r.cost);
-            science * (Fx::ONE - *mult) * made_price(v, "science") / Fx::from_int((v.day as i64).max(RUN_DAYS_FLOOR))
-        }
         ProjectReward::ProducePerDay { resource, amount } => *amount * made_price(v, resource),
         ProjectReward::ReplaceCommand { command, costs, produces } => {
             let Some(c) = content().command(command) else { return Fx::ZERO };
             let paid = |x: &BTreeMap<String, Fx>| x.iter().fold(Fx::ZERO, |a, (r, n)| a + *n * unit_price(r));
             let made = |x: &BTreeMap<String, Fx>| x.values().fold(Fx::ZERO, |a, n| a + *n).max(Fx::EPSILON);
-            steps_a_day(v, command) * (paid(&c.costs) - paid(costs) * made(&c.produces) / made(produces))
+            programmed(v, command) * (paid(&c.costs) - paid(costs) * made(&c.produces) / made(produces))
         }
         _ => Fx::ZERO,
     }
 }
 
-/// `res`'s price as a project's cost of it is counted ([`Generalist::rank_project`]): its buy
+/// `res`'s price as a project's cost of it is counted: its buy
 /// price, or [`MADE_SHARE`] of it once a building makes it.
 fn made_price(v: &View, res: &str) -> Fx {
     if owns_maker(v, res) {

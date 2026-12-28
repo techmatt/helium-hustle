@@ -73,8 +73,11 @@ pub const KNOBS: &[&str] = &[
     "rank_line",
     "fringe",
     "fringe_years",
-    "research_projects",
-    "grant",
+    "projects",
+    "no_project",
+    "want_project",
+    "want_year",
+    "want_row",
     "grow",
     "steer",
     "resteer",
@@ -88,7 +91,7 @@ pub struct Generalist {
     pub(super) stale_days: u64,
     pub(super) patience: u64,
     pub(super) payback: u64,
-    /// The table's project (the Blueprint Archive, AEGIS) holds back the target's credits and the
+    /// The table's project (AEGIS) holds back the target's credits and the
     /// next research's science like any other project (`table_hold=1`, the default in every
     /// tier since 369; 0: it takes them all). Strategy, not a rule.
     pub(super) table_hold: bool,
@@ -134,21 +137,22 @@ pub struct Generalist {
     /// it came to late or never. Strategy, not a rule; its read:
     /// experiments/results/447_earth_x10_consequences.
     pub(super) fringe_years: u64,
-    /// The projects that raise Earth's own research (444: a content reward, no name here) take a
-    /// ship's place in Act 2 while at least this many calendar years are left before the
-    /// arrival, the cheapest first (`research_projects=N`, 447; 0 off): what they add is worth
-    /// the days left, gaps included. Strategy, not a rule.
-    pub(super) research_projects: u64,
-    /// A repeatable project that raises Earth's own research and Focus (448, the Science
-    /// Institute Grant: read off its rewards, no name here) takes a ship's place while this
-    /// percent of what it is worth to the fleet ([`grant_strength`]: the points it adds over the
-    /// years left) comes to at least the best class's strength at its price (`grant=N`, 448; 100
-    /// by default, 0 off). At 100 it never does: bought anyway, a grant cost the fleet about 6%
-    /// of its strength. Strategy, not a rule; its reads: experiments/results/448_institutes_and_swarm_cut.
-    pub(super) grant: i64,
-    /// The grant funded at the last look, if any: while it owes science the funnel stays shut
+    /// The timeline's own projects paid for at once, those that pay, the best return first
+    /// ([`Self::judge`]) (`projects=N`, 537; 9 by default, medium's 2, casual's and the simple player's 1;
+    /// 0 none). Strategy, not a rule.
+    pub(super) projects: usize,
+    /// A read's arms (537): the project (content's Nth, 1-based) never paid for (`no_project=N`), and the one
+    /// paid for first, whatever it returns (`want_project=N`), from `want_year=Y` years into each timeline on;
+    /// with `want_row=1` its Earth Tech row's track is ticked until reached and its part picked.
+    pub(super) no_project: Option<&'static str>,
+    pub(super) want_project: Option<&'static str>,
+    pub(super) want_from: u64,
+    pub(super) want_row: bool,
+    /// The project paid for first at the last look, if any: while it owes science the funnel stays shut
     /// (its science is worth more there than as Earth Tech).
     pub(super) granting: Option<&'static str>,
+    /// The open projects that pay at this look ([`Self::judge`]).
+    pub(super) judged: Vec<projects::Judged>,
     /// The run day from which waiting research no longer shuts the funnel, from timeline 2
     /// (`funnel_day=N`, 331; 600 by default since 332, 0 never): the hands-free set's `send
     /// science 100%` from its `FUNNEL_DAY`. Strategy, not a rule; its reads:
@@ -386,7 +390,7 @@ pub struct Generalist {
     pub(super) aim: Aim,
     pub(super) gap: u64,
     pub(super) note: String,
-    /// The rank-5 project funded this look, if any ("; funding ..."), after the note.
+    /// The timeline's own projects paid for this look, if any ("; funding ..."), after the note.
     pub(super) side_note: String,
     /// What the pads sell each good for, a unit: the engine's pay for a unit launched now
     /// (`shipments::pay`, the good's demand in it), set at every look
@@ -453,9 +457,13 @@ impl Generalist {
             rank_line: k.get("rank_line", 1) > 0,
             fringe: k.get("fringe", 1).clamp(0, 1000) as u32,
             fringe_years: k.get("fringe_years", 20).clamp(0, 1000) as u64,
-            research_projects: k.get("research_projects", 0).clamp(0, 1000) as u64,
-            grant: k.get("grant", 100).clamp(0, 100_000),
+            projects: k.get("projects", 9).clamp(0, 100) as usize,
+            no_project: nth_project(k.get("no_project", 0)),
+            want_project: nth_project(k.get("want_project", 0)),
+            want_from: k.get("want_year", 0).clamp(0, 10_000) as u64 * 365,
+            want_row: k.get("want_row", 0) > 0,
             granting: None,
+            judged: Vec::new(),
             rank_goal: None,
             ship_reach: ship_knob("ship_reach", 50, 0).clamp(0, 10_000),
             ship_band: ship_knob("ship_band", 80, 100).clamp(0, 100),
@@ -513,4 +521,9 @@ impl Generalist {
             prices: BTreeMap::new(),
         }
     }
+}
+
+/// Content's `n`th project, 1-based (none for 0).
+fn nth_project(n: i64) -> Option<&'static str> {
+    usize::try_from(n - 1).ok().and_then(|i| content().projects.get(i)).map(|p| p.id.as_str())
 }

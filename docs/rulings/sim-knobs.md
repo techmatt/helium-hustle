@@ -43,10 +43,10 @@ its other half to the generalist's `KNOBS` list: a new knob gets its line in one
 
 **Building and growth**
 
-- `grow` (484, 60): in Act 2, purchases are ranked by the days their sales take to pay back, those within this many days ahead of nearly everything; Fund, the rank-5 project and every ship but skilled's best class wait for them unless credits pile up ([../generalist-growth.md](../generalist-growth.md)); 0 off.
+- `grow` (484, 60): in Act 2, purchases are ranked by the days their sales take to pay back, those within this many days ahead of nearly everything; Fund and every ship but skilled's best class wait for them unless credits pile up ([../generalist-growth.md](../generalist-growth.md)); 0 off.
 - `grid` (519, on; casual and the simple player 0): Buy Power, once open, is a daily source of energy with a tab of its own, for the makers that earn more than it costs; growth prices energy at it when that is cheapest.
 - `save` (519, on; casual and the simple player 0): growth counts what a maker saves on goods the programs keep buying, at their buy price.
-- `payback`: under a rank, the bit of everything buys only buildings paying back within this many days; also bounds a rank-5 project's and an Arbitrage Engine's payback.
+- `payback`: under a rank, the bit of everything buys only buildings paying back within this many days; also bounds an Arbitrage Engine's payback.
 - `patience`: days of income it counts on when deciding a rank's processors are still within reach.
 - `stale_days`: retires once nothing has moved (buildings, research, projects, scores, science, Earth Tech sent) for this many days.
 - `cap_at` (365): boredom at this percent of its cap or past buys a building that raises the cap (the Dome).
@@ -56,7 +56,7 @@ its other half to the generalist's `KNOBS` list: a new knob gets its line in one
 
 **Projects, ranks and the table**
 
-- `table_hold` (354, 369; on in every tier): the special-case table's project (Blueprint Archive, AEGIS) leaves the target building's credits and the next research's science like any project; `table_hold=0`: it takes them all.
+- `table_hold` (354, 369; on in every tier): the special-case table's project (AEGIS) leaves the target building's credits and the next research's science like any project; `table_hold=0`: it takes them all.
 - `fund_share`: the share of processors Fund takes under a rank.
 - `rank_procs` (378): the processors a rank objective buys whatever they cost; past them, only within `patience`.
 - `act2_rank` (326; by axis since 519: Nationalist 0, Humanist 3, Rationalist 5; casual and the simple player 0): the rank an Act 2 run plays for on its axis while the quest asks nothing it can work on.

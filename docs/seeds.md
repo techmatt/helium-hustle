@@ -103,5 +103,9 @@ axis). 6681-6704 again (519's second look at its closest calls: the same command
 Nationalist, main 2ee19a9c5f and 519's players). 7089-7100 (532's fresh read of the shipped
 hands-free set, revision 228: `handsfree --timelines 8 --json`). 7101-7108 (533's achievement goals, tuned on and
 read: medium and casual careers saved at each timeline's start, then `handsfree --from`).
+6657-6680 an eighth time (537's tuning reads, revision 232: the same command as 519's, about 40 player arms on skilled and
+medium). 7109-7156 (537's fresh tier read: the same command, skilled and medium on every axis, casual on the Nationalist,
+f00725af against c6ed4cfb, and ddd220a6 on the Nationalist), and 7109-7120 of them again (537's project reads: careers saved at timelines 2 and
+3, each project funded at three times against never: its `worth.py`).
 
-Next free: 7109
+Next free: 7157

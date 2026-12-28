@@ -1,5 +1,5 @@
-//! What a ship class and a grant are worth to the fleet, and which one
-//! the credits go to (docs/generalist-ships.md).
+//! What a ship class, and a project that raises Earth's research, are worth to the fleet, and which
+//! class the credits go to (docs/generalist-ships.md).
 
 use super::*;
 
@@ -13,7 +13,7 @@ pub(super) fn ships_worth(v: &View, reach: &dyn Fn(&hh_core::view::ProjectView) 
 }
 
 /// A ship project's battle strength for each 1,000 of its price ([`priced`]).
-fn strength_per_1000(x: &hh_core::view::ProjectView) -> Option<Fx> {
+pub(super) fn strength_per_1000(x: &hh_core::view::ProjectView) -> Option<Fx> {
     let strength = hh_core::battle::unit_strength(hh_core::battle::shipped(), x.id.strip_prefix("ship_")?);
     let p = priced(&x.costs);
     (p > Fx::ZERO).then(|| strength * Fx::from_int(1000) / p)
@@ -99,64 +99,39 @@ pub(super) fn directed_a_day(r: &Rules, g: &hh_core::GameState) -> Fx {
     earth * focus.share * focus.mult + now.max(last)
 }
 
-/// The open project not yet done that raises Earth's own research a day (444's reward; 447,
-/// the `research_projects` knob): one already paid into, else the cheapest at buy prices.
-pub(super) fn research_project(v: &View) -> Option<&'static str> {
-    v.projects
-        .iter()
-        .filter(|x| x.unlocked && !x.completed && !x.repeatable)
-        .filter_map(|x| content().project(x.id).map(|p| (x, p)))
-        .filter(|(_, p)| p.rewards.iter().any(|r| matches!(r, ProjectReward::EarthResearchPerDay { .. })))
-        .min_by_key(|(x, _)| {
-            let paid = x.progress.values().any(|n| *n > Fx::ZERO);
-            let price = x
-                .costs
-                .iter()
-                .fold(Fx::ZERO, |a, (r, n)| a.saturating_add(if r == "credits" { *n } else { *n * unit_price(r) }));
-            (!paid, price)
-        })
-        .map(|(_, p)| p.id.as_str())
-}
-
-/// The open repeatable project that raises Earth's own research (448: the Science Institute
-/// Grant; the `grant` knob).
-pub(super) fn grant_project(v: &View) -> Option<&'static str> {
-    v.projects.iter().filter(|x| x.unlocked && x.repeatable).map(|x| x.id).find(|id| {
-        content()
-            .project(id)
-            .is_some_and(|p| p.rewards.iter().any(|r| matches!(r, ProjectReward::EarthResearchPerDay { .. })))
-    })
-}
-
 /// Battle strength (before the display scale, `waves.strength_scale`: √(hull × fire)) a row on a
 /// ticked track is worth to the fleet when it comes at a
 /// timeline's start (448; strategy): 444 took about 13 rows from the two tracks skilled ticks
 /// and about 1,950 from its fleet (447's fresh read).
 const ROW_STRENGTH: i64 = 150;
 
-/// What one more completion of grant `id` is worth to the fleet, as battle strength (448;
+/// What one more completion of project `id` that adds Earth Tech, `wait` days on, is worth to the fleet, as battle strength (448;
 /// strategy): its [`grant_points`] in rows, at [`ROW_STRENGTH`] × the share of the calendar left
 /// (a row late in a timeline has few years to build ships in). 0 with no timeline.
-pub(super) fn grant_strength(r: &Rules, g: &hh_core::GameState, id: &str) -> Fx {
+pub(super) fn grant_strength(r: &Rules, g: &hh_core::GameState, id: &str, wait: Fx) -> Fx {
     let row = hh_core::modules::earth_tech::threshold(r, 1);
     let Some(t) = g.saga.timeline.as_ref().filter(|_| row > Fx::ZERO) else { return Fx::ZERO };
-    let left = t.arrival.saturating_sub(t.day) as i64;
+    let left = (t.arrival.saturating_sub(t.day) as i64 - wait.floor_int()).max(0);
     let a_row = hh_core::battle::shipped().cfg.waves.strength_scale.mul_int(ROW_STRENGTH);
-    (grant_points(r, g, id) / row * a_row).mul_ratio(left, t.arrival.max(1) as i64)
+    (grant_points(r, g, id, left) / row * a_row).mul_ratio(left, t.arrival.max(1) as i64)
 }
 
-/// The points one more completion of grant `id` adds to the tracks by the arrival (448;
+/// The points one more completion of project `id` adds to the tracks by the arrival (448;
 /// strategy): a day's on the ticked tracks, those on the others at half (both its own research
-/// and what its Focus moves over, × a Theorem's part), over the days left. 0 with no
+/// and what its Focus moves over, × a Theorem's part), over `left` days. 0 with no
 /// timeline.
-fn grant_points(r: &Rules, g: &hh_core::GameState, id: &str) -> Fx {
+fn grant_points(r: &Rules, g: &hh_core::GameState, id: &str, left: i64) -> Fx {
     use hh_core::modules::earth_tech as et;
-    let (Some(t), Some(p)) = (g.saga.timeline.as_ref(), content().project(id)) else { return Fx::ZERO };
-    let (mut own, mut share) = (Fx::ZERO, Fx::ZERO);
+    let (Some(_), Some(p)) = (g.saga.timeline.as_ref(), content().project(id)) else { return Fx::ZERO };
+    let (mut own, mut share, mut direct) = (Fx::ZERO, Fx::ZERO, Fx::ZERO);
     for reward in &p.rewards {
         match reward {
             ProjectReward::EarthResearchPerDay { amount } => own += *amount,
             ProjectReward::FocusAdd { amount } => share += *amount,
+            ProjectReward::EarthTechPerDay { track, amount } => {
+                let on = et::checked(r, g).contains(&track.as_str());
+                direct += if on { *amount } else { amount.mul_ratio(1, 2) };
+            }
             _ => {}
         }
     }
@@ -174,36 +149,11 @@ fn grant_points(r: &Rules, g: &hh_core::GameState, id: &str) -> Fx {
         kept.mul_ratio(k, n) + kept.mul_ratio(n - k, 2 * n) + e * s * focus.mult
     };
     let earth = et::passive_split(r, g, et::Focus::NONE).iter().fold(Fx::ZERO, |a, x| a + x.1);
-    let gain = day(earth + own, focus.share + share) - day(earth, focus.share);
-    gain.mul_int(t.arrival.saturating_sub(t.day) as i64)
+    let gain = day(earth + own, focus.share + share) - day(earth, focus.share) + direct;
+    gain.mul_int(left)
 }
 
 /// `amounts` in credits, each good at what a Buy step asks.
 pub fn priced(amounts: &BTreeMap<String, Fx>) -> Fx {
     amounts.iter().fold(Fx::ZERO, |a, (r, n)| a + if r == "credits" { *n } else { *n * unit_price(r) })
-}
-
-/// What grant `id`'s next completion still asks, in credits (448).
-fn grant_price(v: &View, id: &str) -> Fx {
-    v.projects.iter().find(|x| x.id == id).map_or(Fx::ZERO, |x| priced(&x.costs) - priced(&x.progress))
-}
-
-/// Grant `id`, worth `worth` battle strength ([`grant_strength`]), when that is at least what
-/// the best ship class open and in `reach` (else the best of all, before one opens) gives for
-/// the price the grant still asks (448).
-pub(super) fn grant_beats(
-    v: &View,
-    id: &'static str,
-    worth: Fx,
-    reach: &dyn Fn(&hh_core::view::ProjectView) -> bool,
-) -> Option<&'static str> {
-    let best = |open: bool| {
-        v.projects
-            .iter()
-            .filter(|x| x.group == Some("ships") && x.repeatable && (!open || (x.unlocked && reach(x))))
-            .filter_map(strength_per_1000)
-            .max()
-    };
-    let best = best(true).or_else(|| best(false))?;
-    (worth * Fx::from_int(1000) >= best * grant_price(v, id)).then_some(id)
 }

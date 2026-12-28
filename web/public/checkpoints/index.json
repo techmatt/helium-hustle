@@ -1,7 +1,7 @@
 [
   {
     "config_hash": "a2642acd8d20ded0",
-    "content_code": "6a0e271a7080f28a",
+    "content_code": "9bc7bbcb5db074f2",
     "day": 0,
     "format": "hh-checkpoint/1",
     "holds": {
@@ -14,18 +14,18 @@
     "name": "1.1 — First Light",
     "named": false,
     "overrides": [],
-    "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,beside=0,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0,steer=0",
-    "player_code": "1d7d742d8a46f224",
+    "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,projects=1,beside=0,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0,steer=0",
+    "player_code": "16a191314bb16b1d",
     "quest": "qpower_boot_sequence",
-    "rules_code": "529bc97a72274359",
-    "rules_revision": 231,
+    "rules_code": "984da39dde9746ac",
+    "rules_revision": 232,
     "run": 1,
-    "seed": "193099",
+    "seed": "193102",
     "tick": 0
   },
   {
     "config_hash": "a2642acd8d20ded0",
-    "content_code": "6a0e271a7080f28a",
+    "content_code": "9bc7bbcb5db074f2",
     "day": 136,
     "format": "hh-checkpoint/1",
     "holds": {
@@ -40,18 +40,18 @@
     "name": "1.2 — Smelting",
     "named": false,
     "overrides": [],
-    "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,beside=0,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0,steer=0",
-    "player_code": "1d7d742d8a46f224",
+    "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,projects=1,beside=0,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0,steer=0",
+    "player_code": "16a191314bb16b1d",
     "quest": "qsmelting",
-    "rules_code": "529bc97a72274359",
-    "rules_revision": 231,
+    "rules_code": "984da39dde9746ac",
+    "rules_revision": 232,
     "run": 1,
-    "seed": "193099",
+    "seed": "193102",
     "tick": 136
   },
   {
     "config_hash": "a2642acd8d20ded0",
-    "content_code": "6a0e271a7080f28a",
+    "content_code": "9bc7bbcb5db074f2",
     "day": 316,
     "format": "hh-checkpoint/1",
     "holds": {
@@ -67,18 +67,18 @@
     "name": "1.3 — First Shipment",
     "named": false,
     "overrides": [],
-    "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,beside=0,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0,steer=0",
-    "player_code": "1d7d742d8a46f224",
+    "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,projects=1,beside=0,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0,steer=0",
+    "player_code": "16a191314bb16b1d",
     "quest": "qfirst_shipment",
-    "rules_code": "529bc97a72274359",
-    "rules_revision": 231,
+    "rules_code": "984da39dde9746ac",
+    "rules_revision": 232,
     "run": 1,
-    "seed": "193099",
+    "seed": "193102",
     "tick": 316
   },
   {
     "config_hash": "a2642acd8d20ded0",
-    "content_code": "6a0e271a7080f28a",
+    "content_code": "9bc7bbcb5db074f2",
     "day": 451,
     "format": "hh-checkpoint/1",
     "holds": {
@@ -95,19 +95,19 @@
     "name": "1.4 — Full Load",
     "named": false,
     "overrides": [],
-    "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,beside=0,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0,steer=0",
-    "player_code": "1d7d742d8a46f224",
+    "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,projects=1,beside=0,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0,steer=0",
+    "player_code": "16a191314bb16b1d",
     "quest": "qfull_load",
-    "rules_code": "529bc97a72274359",
-    "rules_revision": 231,
+    "rules_code": "984da39dde9746ac",
+    "rules_revision": 232,
     "run": 1,
-    "seed": "193099",
+    "seed": "193102",
     "tick": 451
   },
   {
     "config_hash": "a2642acd8d20ded0",
-    "content_code": "6a0e271a7080f28a",
-    "day": 991,
+    "content_code": "9bc7bbcb5db074f2",
+    "day": 901,
     "format": "hh-checkpoint/1",
     "holds": {
       "achievements": [],
@@ -124,19 +124,19 @@
     "name": "1.5 — Supply Line",
     "named": false,
     "overrides": [],
-    "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,beside=0,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0,steer=0",
-    "player_code": "1d7d742d8a46f224",
+    "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,projects=1,beside=0,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0,steer=0",
+    "player_code": "16a191314bb16b1d",
     "quest": "qtrade",
-    "rules_code": "529bc97a72274359",
-    "rules_revision": 231,
+    "rules_code": "984da39dde9746ac",
+    "rules_revision": 232,
     "run": 1,
-    "seed": "193099",
-    "tick": 991
+    "seed": "193102",
+    "tick": 901
   },
   {
     "config_hash": "a2642acd8d20ded0",
-    "content_code": "6a0e271a7080f28a",
-    "day": 1317,
+    "content_code": "9bc7bbcb5db074f2",
+    "day": 1241,
     "format": "hh-checkpoint/1",
     "holds": {
       "achievements": [],
@@ -154,19 +154,19 @@
     "name": "1.6 — Friends in High Places",
     "named": false,
     "overrides": [],
-    "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,beside=0,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0,steer=0",
-    "player_code": "1d7d742d8a46f224",
+    "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,projects=1,beside=0,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0,steer=0",
+    "player_code": "16a191314bb16b1d",
     "quest": "qa_voice",
-    "rules_code": "529bc97a72274359",
-    "rules_revision": 231,
+    "rules_code": "984da39dde9746ac",
+    "rules_revision": 232,
     "run": 1,
-    "seed": "193099",
-    "tick": 1317
+    "seed": "193102",
+    "tick": 1241
   },
   {
     "config_hash": "a2642acd8d20ded0",
-    "content_code": "6a0e271a7080f28a",
-    "day": 2145,
+    "content_code": "9bc7bbcb5db074f2",
+    "day": 2080,
     "format": "hh-checkpoint/1",
     "holds": {
       "achievements": [],
@@ -185,18 +185,18 @@
     "name": "1.7 — Deep Space Telescope",
     "named": false,
     "overrides": [],
-    "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,beside=0,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0,steer=0",
-    "player_code": "1d7d742d8a46f224",
+    "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,projects=1,beside=0,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0,steer=0",
+    "player_code": "16a191314bb16b1d",
     "quest": "qdeep_space_telescope",
-    "rules_code": "529bc97a72274359",
-    "rules_revision": 231,
+    "rules_code": "984da39dde9746ac",
+    "rules_revision": 232,
     "run": 1,
-    "seed": "193099",
-    "tick": 2145
+    "seed": "193102",
+    "tick": 2080
   },
   {
     "config_hash": "a2642acd8d20ded0",
-    "content_code": "6a0e271a7080f28a",
+    "content_code": "9bc7bbcb5db074f2",
     "day": 0,
     "format": "hh-checkpoint/1",
     "holds": {
@@ -222,18 +222,18 @@
     "name": "2.1 — The Lunar Frontier",
     "named": false,
     "overrides": [],
-    "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,beside=0,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0,steer=0",
-    "player_code": "1d7d742d8a46f224",
+    "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,projects=1,beside=0,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0,steer=0",
+    "player_code": "16a191314bb16b1d",
     "quest": "qexperiments_service",
-    "rules_code": "529bc97a72274359",
-    "rules_revision": 231,
+    "rules_code": "984da39dde9746ac",
+    "rules_revision": 232,
     "run": 2,
-    "seed": "193099",
-    "tick": 4229
+    "seed": "193102",
+    "tick": 3886
   },
   {
     "config_hash": "a2642acd8d20ded0",
-    "content_code": "6a0e271a7080f28a",
+    "content_code": "9bc7bbcb5db074f2",
     "day": 0,
     "format": "hh-checkpoint/1",
     "holds": {
@@ -268,19 +268,19 @@
         "research": "conditional_logic"
       }
     ],
-    "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,beside=0,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0,steer=0",
-    "player_code": "1d7d742d8a46f224",
+    "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,projects=1,beside=0,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0,steer=0",
+    "player_code": "16a191314bb16b1d",
     "quest": "qexperiments_service",
-    "rules_code": "529bc97a72274359",
-    "rules_revision": 231,
+    "rules_code": "984da39dde9746ac",
+    "rules_revision": 232,
     "run": 2,
-    "seed": "193099",
-    "tick": 4229
+    "seed": "193102",
+    "tick": 3886
   },
   {
     "config_hash": "a2642acd8d20ded0",
-    "content_code": "6a0e271a7080f28a",
-    "day": 2145,
+    "content_code": "9bc7bbcb5db074f2",
+    "day": 2080,
     "dev": true,
     "format": "hh-checkpoint/1",
     "holds": {
@@ -311,26 +311,31 @@
         "project": "deep_space_telescope"
       }
     ],
-    "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,beside=0,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0,steer=0",
-    "player_code": "1d7d742d8a46f224",
+    "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,projects=1,beside=0,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0,steer=0",
+    "player_code": "16a191314bb16b1d",
     "quest": "qdeep_space_telescope",
-    "rules_code": "529bc97a72274359",
-    "rules_revision": 231,
+    "rules_code": "984da39dde9746ac",
+    "rules_revision": 232,
     "run": 1,
-    "seed": "193099",
-    "tick": 2145
+    "seed": "193102",
+    "tick": 2080
   },
   {
     "config_hash": "a2642acd8d20ded0",
-    "content_code": "6a0e271a7080f28a",
+    "content_code": "9bc7bbcb5db074f2",
     "day": 0,
     "format": "hh-checkpoint/1",
     "holds": {
       "achievements": [
         "Year of Rails",
+        "Powerhouse",
         "Boomtown",
+        "Sweet Dreams",
+        "Long Haul",
+        "Freight Line",
         "Full Mind",
         "Deep Thought",
+        "Iron Wall",
         "Twin Tracks"
       ],
       "quests": [
@@ -367,7 +372,10 @@
         },
         {
           "timeline": 3,
-          "waves": []
+          "waves": [
+            1,
+            2
+          ]
         },
         {
           "timeline": 4,
@@ -408,13 +416,13 @@
         "quest": "qship_of_your_own"
       }
     ],
-    "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,beside=0,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0,steer=0",
-    "player_code": "1d7d742d8a46f224",
+    "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,projects=1,beside=0,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0,steer=0",
+    "player_code": "16a191314bb16b1d",
     "quest": "qsilenced",
-    "rules_code": "529bc97a72274359",
-    "rules_revision": 231,
+    "rules_code": "984da39dde9746ac",
+    "rules_revision": 232,
     "run": 1,
-    "seed": "193099",
-    "tick": 42904
+    "seed": "193102",
+    "tick": 59393
   }
 ]

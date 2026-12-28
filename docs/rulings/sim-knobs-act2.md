@@ -33,8 +33,14 @@ default lives and holds the generalist's other groups.
 - `roster_band` (378; 326's third): once the career has felled the mothership and until Full Roster, a class not built this timeline within this percent of the best comes first.
 - `ship_band` (378; 319's 4/5): a ship class within this percent of the best strength per price is as good a buy; of those, the one built least is funded.
 - `idle_reserve` (378): credits kept on hand before idle credits buy science for Earth Tech.
-- `research_projects` (447): the projects that raise Earth's own research (444) are funded beside the best class (in its place with `simple_ships`) in Act 2 while at least this many calendar years are left; 0 off.
-- `grant` (448, 100): a Science Institute Grant takes a ship's place while this percent of its worth to the fleet (the points it and its Focus add over the years left, as rows) is at least the best class's strength at its price; 0 off. At 100 it never does; with credits piled up (484) the grant is funded beside the ships anyway, in a timeline's first half (0 stops that too).
+
+**Projects** ([../generalist-projects.md](../generalist-projects.md))
+
+- `projects` (537, 9; medium 2, casual and the simple player 1): the timeline's own projects paid for at once, of those that return enough for their price, best first; 0 none.
+- `no_project` (537, off; a read's arm): content's Nth project (1-based) is never paid for, unless the main quest asks for it.
+- `want_project` (537, off; a read's arm): content's Nth project is paid for first, whatever it returns; once, where it repeats.
+- `want_year` (537, 0): the years into each timeline from which `want_project` holds.
+- `want_row` (537, off): the track of `want_project`'s Earth Tech row is ticked until the row is reached, and its part picked.
 
 **Adversaries**
 

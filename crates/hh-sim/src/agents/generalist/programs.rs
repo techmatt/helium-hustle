@@ -78,7 +78,7 @@ impl Generalist {
             && !hold
             && !self.growing
             && !self.broke(v)
-            && table_project(v).is_none()
+            && self.first_project(v).is_none()
             && (v.processors >= 2 || amount(v, "credits") > held);
         let total = v.processors;
         let on_fund = if funding && total >= 2 {
@@ -332,7 +332,8 @@ impl Generalist {
         // day for years with 100,000 credits on hand.)
         let (rich, spare) = (self.rich(v), self.idle_credits(v, target) > Fx::ZERO);
         let paid = |x: &hh_core::view::ProjectView| {
-            self.ship_goods && self.fleet.contains(&x.id) && spare && owed(x, "credits") <= Fx::ZERO
+            let picked = self.judged.iter().any(|j| j.id == x.id);
+            self.ship_goods && (self.fleet.contains(&x.id) || picked) && spare && owed(x, "credits") <= Fx::ZERO
         };
         let paying = |x: &hh_core::view::ProjectView| x.rates.get("credits").is_some_and(|r| *r > Fx::ZERO);
         if rich || self.ship_goods {
@@ -415,7 +416,10 @@ impl Generalist {
             let n = room.ceil_int().min(budget.floor_int() / unit.floor_int().max(1));
             // (430) Science in whole days only, rounded down: a day's runs are one per
             // processor, and a day rounded up would buy the rest from the target's credits.
-            let n = if res == "science" { n / per_day * per_day } else { n };
+            // (537: but one day at least when the credits cover it: 2 science short on 4 processors
+            // rounded down to nothing, and whole timelines went by without the first blueprints.)
+            let least = if n > 0 && budget >= unit.mul_int(per_day) { per_day } else { 0 };
+            let n = if res == "science" { (n / per_day * per_day).max(least) } else { n };
             if n > 0 {
                 credits -= unit.mul_int(n);
                 let most = match res {

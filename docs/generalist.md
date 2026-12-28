@@ -92,8 +92,7 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
   Humanist (cheaper land and two goods' output: about +50 fleet over none, SE 13, two sets of seeds) and rank 5 for the
   Rationalist (Earth's research, and its project: about +120, SE 11); the Nationalist plays for none (3 read 140 less, SE 12). A Nationalist rank adds to the alert level a day
   ([rules/scouts.md](rules/scouts.md)); any axis's rank adds Earth Tech control. Its
-  axis's rank-5 project never opens under rank 5; with `act2_rank=5` its payback rule
-  funds it every timeline (385).
+  axis's rank-5 project never opens under rank 5.
 - **Projects:** the table's project while open (Fund waits) takes the excess, its credits
   ahead of every building's (past the target's price, as any project, with `table_hold`;
   with `table_hold=0` Act 2's first run, one processor, builds next to nothing while it
@@ -103,9 +102,9 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
   the target building's price and sets project rates from what is past it; in the day the
   programs' buys and commands spend first and the projects drain from what they leave
   ([rules/day.md](rules/day.md)). A later timeline's first run is a fresh
-  base that earns little early on, so a project funded from it takes runs. In Act 2 **its
-  axis's rank-5 project** is funded beside the objective's when it pays, and **a ship class**
-  the same way; late in a run the building pick gives way to the ship (`ship_day`), and a pad's
+  base that earns little early on, so a project funded from it takes runs. In Act 2 **the
+  timeline's own projects** are weighed by what they return against what they cost, and those that pay are funded,
+  one that returns many times its price ahead of everything ([generalist-projects.md](generalist-projects.md)); then **a ship class**; late in a run the building pick gives way to the ship (`ship_day`), and a pad's
   fuel is always bought (`fuel_line`): [generalist-ships.md](generalist-ships.md). Excess funding stays on (the
   default): what its caps would cut funds open projects.
 - **Cortex:** points along the table's path (skilled's, or the simple one: `simple_talents`;
@@ -124,8 +123,8 @@ are behaviors, never its counts or days, and frozen: nothing regenerated per rul
 **What it buys of Earth Tech's buildings:** Meditation Gardens while it dreams (Society's
 second row: the `TrackFirst` rows take Society only to its first), Mass Driver segments, Regolith Electrolysis, Vaults; the Fusion Plant and Cryo Data Center
 when granted at a timeline's start (`hh-sim late-row`); Proving Grounds (above). AEGIS is
-funded once open (a `Project` row), Artificial Cognition as quest 2.2's objective, and Earth
-Tech's other projects once credits pile up (skilled, 484). The table's rows each won a read
+funded once open (a `Project` row), Artificial Cognition as quest 2.2's objective, and the other projects by
+their return ([generalist-projects.md](generalist-projects.md)). The table's rows each won a read
 (`experiments/results/297_paged_fixes/` for the first ones).
 
 **Its Act 2 runs.** Late in a run its stocks sit at their caps while it waits on boredom: an

@@ -23,7 +23,8 @@ generated from content: [tables/achievements.md](../tables/achievements.md).
   table), once any entry of the row is earned, or once 4 of the **ordinary** row before are; a
   hands-free row neither reveals another nor is revealed by one.
   Hands-free runs each teach one thing a program can do and are reasonably straightforward (one
-  short, plain program without Metaprogramming per entry in `configs/sim/achievements/`). Hands-free
+  short, plain program without Metaprogramming per entry in `configs/sim/achievements/`; since 537's costs
+  Platform Vote's is a set, which earns it from timeline 3). Hands-free
   timelines ask for a timeline that plays itself. The names of the new entries are placeholders.
   *Default (532):* Set in Stone is 5 years: a run that does nothing lasts more than 4 before
   boredom ends it, so 4 would not ask for Dream.

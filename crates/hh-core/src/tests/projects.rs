@@ -123,7 +123,7 @@ fn projects_drain_at_their_rates_and_complete() {
     r.apply(&mut g, &rate("credits", "20")).unwrap();
     set(&mut g, "science", "1000");
     set(&mut g, "credits", "1000");
-    assert_eq!(*r.view(&g).projects.iter().find(|p| p.id == id).unwrap().days_to_done, Some(15));
+    assert_eq!(*r.view(&g).projects.iter().find(|p| p.id == id).unwrap().days_to_done, Some(400));
     r.advance(&mut g, 5);
     assert!(crate::modules::projects::progress(&g, crate::content::content().project(id).unwrap())
         .is_some_and(|m| m.get("credits") == Some(&f("100")) && m.get("science") == Some(&f("50"))));
@@ -135,8 +135,9 @@ fn projects_drain_at_their_rates_and_complete() {
     assert_eq!(*pv(&g).days_to_done, None, "a cost owed that gets nothing");
     assert_eq!(*pv(&g).starved, Some("science"), "the card names what stalls it (297)");
     set(&mut g, "science", "1000");
-    r.advance(&mut g, 9);
-    assert!(!crate::modules::projects::completed(&g, id), "science: 140 of 150");
+    set(&mut g, "credits", "10000");
+    r.advance(&mut g, 393);
+    assert!(!crate::modules::projects::completed(&g, id), "credits: 7,980 of 8,000");
     r.advance(&mut g, 1);
     assert_eq!(g.career.projects.completions.get(id), Some(&1), "a timeline project (246)");
     assert!(g.run.project_rates.is_empty(), "done for good: its rates clear");
@@ -147,7 +148,7 @@ fn projects_drain_at_their_rates_and_complete() {
     let done = &v.project_done;
     assert_eq!(done.len(), 1);
     assert_eq!((done[0].id, done[0].completion, done[0].day), (id, 1, g.run.day - 1), "the day it played");
-    assert_eq!((done[0].costs["science"], done[0].costs["credits"]), (f("150"), f("100")));
+    assert_eq!((done[0].costs["science"], done[0].costs["credits"]), (f("500"), f("8000")));
     assert_eq!(v.projects.iter().find(|p| p.id == id).unwrap().effects.len(), 1);
     // A timeline's end starts the next run 1 afresh: nothing from before it lists.
     g.note("timeline_end", "fell");
@@ -373,8 +374,8 @@ fn a_project_done_on_the_day_boredom_ends_the_run_is_told() {
     g.career.flags.insert(crate::modules::timeline::REVEAL_FLAG.into());
     r.advance(&mut g, 1);
     g.run.research.insert("speculator_analysis".into());
-    let costs = [("credits".to_string(), f("100")), ("science".to_string(), f("150"))];
-    g.career.projects.progress.insert("speculator_dossier".into(), costs.into_iter().collect());
+    let costs = crate::content::content().project("speculator_dossier").unwrap().costs.clone();
+    g.career.projects.progress.insert("speculator_dossier".into(), costs);
     let cap = r.view(&g).boredom.cap.expect("Act 2 has a boredom cap");
     set(&mut g, "boredom", &cap.to_string());
     r.advance(&mut g, 1);
@@ -391,8 +392,8 @@ fn a_project_done_on_the_day_boredom_ends_the_run_is_told() {
         let run = g.career.run_number;
         g.run.research.insert("speculator_analysis".into());
         g.career.projects.completions.clear();
-        let costs = [("credits".to_string(), f("100")), ("science".to_string(), f("150"))];
-        g.career.projects.progress.insert("speculator_dossier".into(), costs.into_iter().collect());
+        let costs = crate::content::content().project("speculator_dossier").unwrap().costs.clone();
+        g.career.projects.progress.insert("speculator_dossier".into(), costs);
         g.run.retire_asked = by_program;
         r.advance(&mut g, 1);
         if !by_program {
@@ -414,13 +415,13 @@ fn a_project_paid_in_full_with_no_rate_set_completes() {
     g.run.research.insert("speculator_analysis".into());
     let id = "speculator_dossier";
     let paid = |g: &mut GameState, science: &str| {
-        let costs = [("credits".to_string(), f("100")), ("science".to_string(), f(science))];
+        let costs = [("credits".to_string(), f("8000")), ("science".to_string(), f(science))];
         g.career.projects.progress.insert(id.into(), costs.into_iter().collect());
     };
-    paid(&mut g, "149");
+    paid(&mut g, "499");
     r.advance(&mut g, 1);
-    assert!(!crate::modules::projects::completed(&g, id), "science: 149 of 150");
-    paid(&mut g, "150");
+    assert!(!crate::modules::projects::completed(&g, id), "science: 499 of 500");
+    paid(&mut g, "500");
     assert!(g.run.project_rates.is_empty(), "no rate set");
     r.advance(&mut g, 1);
     assert_eq!(g.career.projects.completions.get(id), Some(&1));
@@ -435,9 +436,9 @@ fn a_repeatable_project_grows_its_costs_and_keeps_its_rates() {
     // A repeatable copy of a row, driven through the module directly.
     let base = crate::content::content().project("speculator_dossier").unwrap();
     let p = Project { repeat: Some(Repeat { cost_growth: f("2") }), scope: Scope::Forever, ..base.clone() };
-    assert_eq!(crate::modules::projects::cost(&r, &g, &p, "credits"), f("100"));
+    assert_eq!(crate::modules::projects::cost(&r, &g, &p, "credits"), f("8000"));
     g.career.forever_projects.completions.insert(p.id.clone(), 2);
-    assert_eq!(crate::modules::projects::cost(&r, &g, &p, "credits"), f("400"), "100 × 2²");
+    assert_eq!(crate::modules::projects::cost(&r, &g, &p, "credits"), f("32000"), "8,000 × 2²");
     assert_eq!(crate::modules::projects::max_rate(&r, &g, "credits"), f("40"), "the cap, whatever the cost");
 }
 

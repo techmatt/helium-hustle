@@ -52,18 +52,9 @@ pub(super) const MAX_SEND: i64 = 200;
 /// and lift two goods (3: about +50, SE 13, over two sets of seeds; 5 ties it); a Rationalist's five add to
 /// Earth's research and open the Archive (5: about +120, SE 11; 3: +32; 7 ties it).
 pub(super) const ACT2_RANK: [i64; 3] = [0, 3, 5];
-/// Credits an Insight is worth to the rank-5 project test (strategy, 291): unpriced, as
-/// a resource no command buys is ([`UNPRICED`]).
-pub(super) const INSIGHT_VALUE: i64 = UNPRICED;
-/// The fewest run days a `research_discount`'s worth is spread over (strategy, 291): early in a
-/// run, the research done so far over a few days would read as a fortune a day; about half
-/// an Act 2 run (1,000-1,500 days in the reads).
-pub(super) const RUN_DAYS_FLOOR: i64 = 600;
-/// A timeline project's payback bar, in buildings' `payback`s (strategy, 291): a building
-/// lasts its run (about 1,000-1,500 days in the reads) and must pay back in 100 days, about a
-/// twelfth of that; a timeline project lasts the timeline's runs (10-11 runs, 12,000-18,000
-/// days), so the same share is about 15 times the days.
-pub(super) const LASTING_PAYBACK: i64 = 15;
+/// Credits an Insight is worth to a project's return (strategy, 291; [`UNPRICED`], 20, until 537: priced so,
+/// skilled bought Artificial Cognition again each timeline and never doing it read +33 fleet, SE 11).
+pub(super) const INSIGHT_VALUE: i64 = 1;
 /// Days an Act 1 project's slowest material may take, at what its makers spare, before its
 /// credits paid buy another maker of it (strategy, 430).
 pub(super) const SLOW_COST_DAYS: i64 = 100;

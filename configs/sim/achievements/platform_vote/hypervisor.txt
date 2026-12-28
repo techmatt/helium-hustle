@@ -1,0 +1,8 @@
+@startup
+@targets platform_vote
+# Platform Vote, on the long-run set (`big_earner`). The calmer funds Humanists to rank 5, which opens the AI
+# Consciousness Act, the cheapest of the three, then pays for it, all in one run: it takes a run of about 40,000 credits.
+@cortex logic-root, logistics-head, logic-rational, serenity-cap, serenity-humanist, vigilance-nationalist, rhetoric-income, rhetoric-decay, rhetoric-prices, serenity-dream, logistics-steady, logistics-gather, rhetoric-cloud, logistics-power#0, logic-science#0, rhetoric-fund, rhetoric-ranks#1
+@include long_opening
+focus space
+load "economy" into 1

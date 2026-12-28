@@ -35,7 +35,8 @@ less and held 266 less fleet (SE 14, seeds 6657-6680). A longer run is not worth
 
 **Where the science comes from.** Labs first: one more while the labs owned would take over half the
 run's days left to make what is wanted. The main program buys the rest: what the next item
-lacks. Labs make over four fifths of a skilled career's science, Theorize a tenth, and Buy Science
+lacks, a day of it at least (537: short of 2 science with 4 processors, they bought none, and whole timelines
+ran without Advanced Blueprints). Labs make over four fifths of a skilled career's science, Theorize a tenth, and Buy Science
 the rest (499). Earth Tech gets what the labs
 make once nothing is worth researching.
 

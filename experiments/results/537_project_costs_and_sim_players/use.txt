@@ -1,0 +1,196 @@
+
+z.skilled.n.7109.jsonl (48 careers)
+  blueprint_archive        90% y61 r5 1.9%      | 100% y5 r1 0.5%      | 100% y4 r1 0.4%      | 100% y4 r1 0.6%     
+  foundation_grant         100% y47 r4 2.3%     | 100% y4 r1 0.5%      | 100% y3 r1 0.4%      | 100% y3 r1 0.6%     
+  lunar_cartography        begun 100%           | 94% y51 r3 0.6%      | 96% y33 r2 0.5%      | 17% y35 r2 0.8%     
+  power_exchange           -                    | -                    | -                    | -                   
+  ai_consciousness         -                    | -                    | -                    | -                   
+  research_archive         -                    | -                    | -                    | -                   
+  market_cornering         begun 98%            | 98% y24 r2 0.9%      | 100% y29 r2 0.8%     | 90% y30 r2 1.2%     
+  speculator_dossier       -                    | 100% y48 r3 0.7%     | 100% y31 r2 0.5%     | 100% y29 r2 0.8%    
+  deep_space_telescope     100% y10 r1 7.5%     | 100% y17 r2 1.6%     | 100% y25 r2 1.3%     | 100% y27 r2 2.0%    
+  artificial_cognition     98% y74 r6 9.1%      | 2% y54 r5 5.5%       | begun 100%           | begun 100%          
+  science_institute_grant  -                    | -                    | -                    | -                   
+  fringe_institute         -                    | -                    | -                    | -                   
+  swarm_jammer             -                    | -                    | -                    | -                   
+  microwave_receiver       begun 100%           | begun 100%           | begun 100%           | begun 100%          
+  lunar_laser_uplink       -                    | -                    | begun 98%            | begun 2%            
+  broadcast_tower          -                    | begun 98%            | begun 100%           | begun 2%            
+  fusion_accord            -                    | -                    | -                    | -                   
+  lunar_land_grant         -                    | -                    | begun 44%            | -                   
+  philanthropy_foundation  -                    | -                    | -                    | -                   
+  starting_science         -                    | -                    | -                    | -                   
+
+z.skilled.h.7109.jsonl (48 careers)
+  blueprint_archive        90% y61 r5 1.8%      | 100% y5 r1 0.5%      | 100% y4 r1 0.4%      | 100% y5 r1 0.6%     
+  foundation_grant         100% y47 r4 2.1%     | 100% y4 r1 0.5%      | 100% y3 r1 0.4%      | 100% y4 r1 0.6%     
+  lunar_cartography        begun 100%           | 21% y46 r3 0.6%      | 67% y40 r3 0.5%      | 10% y41 r3 0.8%     
+  power_exchange           -                    | -                    | -                    | -                   
+  ai_consciousness         begun 2%             | -                    | -                    | -                   
+  research_archive         -                    | -                    | -                    | -                   
+  market_cornering         begun 98%            | 96% y54 r4 1.0%      | 100% y44 r3 0.8%     | 2% y42 r3 0.7%      
+  speculator_dossier       -                    | 33% y43 r3 0.6%      | 90% y45 r3 0.5%      | 92% y44 r3 0.8%     
+  deep_space_telescope     100% y10 r1 7.2%     | 100% y30 r3 1.8%     | 100% y30 r3 1.3%     | 100% y32 r3 2.1%    
+  artificial_cognition     98% y74 r6 8.6%      | 2% y54 r5 4.6%       | begun 100%           | begun 100%          
+  science_institute_grant  -                    | -                    | -                    | -                   
+  fringe_institute         -                    | -                    | -                    | -                   
+  swarm_jammer             -                    | -                    | -                    | -                   
+  microwave_receiver       begun 100%           | begun 100%           | begun 100%           | begun 100%          
+  lunar_laser_uplink       -                    | -                    | begun 98%            | begun 2%            
+  broadcast_tower          -                    | begun 98%            | begun 100%           | begun 2%            
+  fusion_accord            -                    | -                    | -                    | -                   
+  lunar_land_grant         -                    | -                    | begun 17%            | -                   
+  philanthropy_foundation  -                    | -                    | -                    | -                   
+  starting_science         -                    | -                    | -                    | -                   
+
+z.skilled.r.7109.jsonl (48 careers)
+  blueprint_archive        88% y61 r5 1.8%      | 100% y5 r1 0.5%      | 100% y5 r1 0.3%      | 100% y5 r1 0.6%     
+  foundation_grant         100% y47 r4 2.2%     | 100% y4 r1 0.5%      | 100% y3 r1 0.3%      | 100% y4 r1 0.6%     
+  lunar_cartography        begun 100%           | 90% y75 r5 0.6%      | 100% y41 r3 0.3%     | 27% y42 r3 0.7%     
+  power_exchange           -                    | -                    | -                    | -                   
+  ai_consciousness         -                    | -                    | -                    | -                   
+  research_archive         12% y83 r6 4.6%      | 98% y55 r4 1.5%      | 100% y43 r3 0.9%     | 100% y41 r3 1.9%    
+  market_cornering         begun 100%           | 98% y53 r4 0.9%      | 100% y41 r3 0.5%     | 2% y40 r3 0.5%      
+  speculator_dossier       -                    | 96% y72 r5 0.6%      | 100% y42 r3 0.3%     | 100% y42 r3 0.7%    
+  deep_space_telescope     100% y10 r1 7.5%     | 100% y20 r2 1.5%     | 100% y31 r3 0.9%     | 100% y34 r3 1.9%    
+  artificial_cognition     98% y74 r6 9.0%      | 2% y54 r5 5.2%       | begun 100%           | begun 100%          
+  science_institute_grant  -                    | -                    | -                    | -                   
+  fringe_institute         -                    | -                    | -                    | -                   
+  swarm_jammer             -                    | -                    | -                    | -                   
+  microwave_receiver       begun 100%           | begun 100%           | begun 100%           | begun 100%          
+  lunar_laser_uplink       -                    | begun 94%            | begun 100%           | begun 2%            
+  broadcast_tower          -                    | begun 98%            | begun 100%           | begun 2%            
+  fusion_accord            -                    | -                    | -                    | -                   
+  lunar_land_grant         -                    | -                    | begun 6%             | -                   
+  philanthropy_foundation  -                    | -                    | -                    | -                   
+  starting_science         -                    | -                    | -                    | -                   
+
+z.medium.n.7109.jsonl (48 careers)
+  blueprint_archive        90% y61 r5 1.9%      | 100% y4 r1 0.5%      | 100% y3 r1 0.4%      | 100% y3 r1 0.6%     
+  foundation_grant         100% y47 r4 2.3%     | 100% y4 r1 0.5%      | 100% y3 r1 0.4%      | 100% y3 r1 0.6%     
+  lunar_cartography        begun 100%           | 81% y54 r3 0.7%      | 100% y32 r2 0.5%     | 27% y37 r2 0.7%     
+  power_exchange           -                    | -                    | -                    | -                   
+  ai_consciousness         -                    | -                    | -                    | -                   
+  research_archive         -                    | -                    | -                    | -                   
+  market_cornering         begun 96%            | 98% y27 r2 1.0%      | 100% y32 r2 0.7%     | 42% y32 r2 1.1%     
+  speculator_dossier       2% y81 r6 1.8%       | 100% y50 r3 0.7%     | 100% y28 r2 0.5%     | 100% y28 r2 0.8%    
+  deep_space_telescope     100% y10 r1 7.6%     | 100% y24 r2 1.7%     | 100% y29 r2 1.2%     | 100% y29 r2 1.9%    
+  artificial_cognition     98% y74 r6 9.2%      | 2% y54 r5 3.9%       | begun 100%           | begun 100%          
+  science_institute_grant  -                    | -                    | -                    | -                   
+  fringe_institute         -                    | -                    | -                    | -                   
+  swarm_jammer             -                    | -                    | -                    | -                   
+  microwave_receiver       begun 100%           | begun 100%           | begun 100%           | begun 100%          
+  lunar_laser_uplink       -                    | begun 96%            | begun 100%           | begun 4%            
+  broadcast_tower          -                    | begun 98%            | begun 100%           | begun 4%            
+  fusion_accord            -                    | -                    | -                    | -                   
+  lunar_land_grant         -                    | -                    | -                    | -                   
+  philanthropy_foundation  -                    | -                    | -                    | -                   
+  starting_science         -                    | -                    | -                    | -                   
+
+z.medium.h.7109.jsonl (48 careers)
+  blueprint_archive        90% y61 r5 1.7%      | 100% y4 r1 0.6%      | 100% y2 r1 0.4%      | 100% y3 r1 0.6%     
+  foundation_grant         100% y47 r4 2.1%     | 100% y5 r1 0.6%      | 100% y4 r1 0.4%      | 100% y4 r1 0.6%     
+  lunar_cartography        begun 100%           | 10% y58 r4 0.7%      | 29% y42 r3 0.5%      | 10% y44 r3 0.5%     
+  power_exchange           -                    | -                    | -                    | -                   
+  ai_consciousness         begun 2%             | -                    | -                    | -                   
+  research_archive         -                    | -                    | -                    | -                   
+  market_cornering         begun 96%            | 15% y73 r5 1.1%      | 46% y65 r4 0.8%      | 6% y66 r4 0.7%      
+  speculator_dossier       -                    | 19% y61 r4 0.7%      | 79% y44 r3 0.5%      | 65% y44 r3 0.8%     
+  deep_space_telescope     100% y10 r1 7.0%     | 100% y31 r3 1.9%     | 100% y31 r3 1.3%     | 100% y31 r3 2.1%    
+  artificial_cognition     98% y74 r6 8.4%      | 2% y54 r5 3.9%       | begun 100%           | begun 100%          
+  science_institute_grant  -                    | -                    | -                    | -                   
+  fringe_institute         -                    | -                    | -                    | -                   
+  swarm_jammer             -                    | -                    | -                    | -                   
+  microwave_receiver       begun 100%           | begun 100%           | begun 100%           | begun 100%          
+  lunar_laser_uplink       -                    | begun 90%            | begun 100%           | begun 19%           
+  broadcast_tower          -                    | begun 98%            | begun 100%           | begun 19%           
+  fusion_accord            -                    | -                    | -                    | -                   
+  lunar_land_grant         -                    | -                    | -                    | -                   
+  philanthropy_foundation  -                    | -                    | -                    | -                   
+  starting_science         -                    | -                    | -                    | -                   
+
+z.medium.r.7109.jsonl (48 careers)
+  blueprint_archive        88% y61 r5 1.8%      | 100% y4 r1 0.5%      | 100% y2 r1 0.3%      | 100% y3 r1 0.6%     
+  foundation_grant         100% y47 r4 2.2%     | 100% y5 r1 0.5%      | 100% y4 r1 0.3%      | 100% y4 r1 0.6%     
+  lunar_cartography        begun 100%           | 19% y77 r5 0.7%      | 88% y63 r4 0.4%      | 19% y42 r3 0.6%     
+  power_exchange           -                    | -                    | -                    | -                   
+  ai_consciousness         -                    | -                    | -                    | -                   
+  research_archive         15% y82 r6 4.2%      | 100% y59 r4 1.7%     | 100% y44 r3 1.0%     | 98% y44 r3 1.9%     
+  market_cornering         begun 100%           | 38% y73 r5 1.0%      | 96% y61 r4 0.6%      | 10% y61 r4 0.6%     
+  speculator_dossier       6% y82 r6 1.6%       | 94% y75 r5 0.7%      | 100% y44 r3 0.4%     | 98% y43 r3 0.8%     
+  deep_space_telescope     100% y10 r1 7.4%     | 100% y31 r3 1.7%     | 100% y31 r3 1.0%     | 100% y32 r3 1.9%    
+  artificial_cognition     98% y74 r6 9.0%      | 2% y54 r5 3.8%       | begun 100%           | begun 100%          
+  science_institute_grant  -                    | -                    | -                    | -                   
+  fringe_institute         -                    | -                    | -                    | -                   
+  swarm_jammer             -                    | -                    | -                    | -                   
+  microwave_receiver       begun 100%           | begun 100%           | begun 100%           | begun 100%          
+  lunar_laser_uplink       -                    | begun 98%            | begun 100%           | begun 12%           
+  broadcast_tower          -                    | begun 100%           | begun 100%           | begun 10%           
+  fusion_accord            -                    | -                    | -                    | -                   
+  lunar_land_grant         -                    | -                    | -                    | -                   
+  philanthropy_foundation  -                    | -                    | -                    | -                   
+  starting_science         -                    | -                    | -                    | -                   
+
+z.casual.n.7109.jsonl (48 careers)
+  blueprint_archive        100% y48 r4 4.6%     | 100% y16 r2 1.1%     | 100% y4 r1 0.9%      | 100% y4 r1 1.0%     
+  foundation_grant         100% y36 r3 4.6%     | 100% y5 r1 1.1%      | 100% y6 r1 0.9%      | 100% y5 r1 1.0%     
+  lunar_cartography        begun 100%           | begun 100%           | begun 100%           | begun 100%          
+  power_exchange           -                    | -                    | -                    | -                   
+  ai_consciousness         -                    | -                    | -                    | -                   
+  research_archive         -                    | -                    | -                    | -                   
+  market_cornering         begun 71%            | -                    | -                    | -                   
+  speculator_dossier       -                    | -                    | -                    | -                   
+  deep_space_telescope     100% y11 r1 15.2%    | 100% y35 r3 3.7%     | 100% y23 r2 3.0%     | 100% y22 r2 3.2%    
+  artificial_cognition     100% y86 r7 19.0%    | begun 100%           | begun 100%           | begun 100%          
+  science_institute_grant  -                    | -                    | -                    | -                   
+  fringe_institute         -                    | -                    | -                    | -                   
+  swarm_jammer             -                    | -                    | -                    | -                   
+  microwave_receiver       begun 100%           | begun 100%           | begun 100%           | begun 100%          
+  lunar_laser_uplink       -                    | begun 2%             | begun 100%           | begun 85%           
+  broadcast_tower          -                    | begun 100%           | begun 100%           | begun 85%           
+  fusion_accord            -                    | -                    | -                    | -                   
+  lunar_land_grant         -                    | -                    | -                    | -                   
+  philanthropy_foundation  -                    | -                    | -                    | -                   
+  starting_science         -                    | -                    | -                    | -                   
+
+z.skilled.n.7109.jsonl (48 careers)
+  timeline 1:     303k credits,  3.9 projects finished of 20, one of each 138% of it
+  timeline 2:    1258k credits,  5.9 projects finished of 20, one of each 33% of it
+  timeline 3:    1589k credits,  6.0 projects finished of 20, one of each 26% of it
+  timeline 4:     992k credits,  5.1 projects finished of 20, one of each 42% of it
+
+z.skilled.h.7109.jsonl (48 careers)
+  timeline 1:     332k credits,  3.9 projects finished of 20, one of each 126% of it
+  timeline 2:    1169k credits,  4.5 projects finished of 20, one of each 36% of it
+  timeline 3:    1605k credits,  5.6 projects finished of 20, one of each 26% of it
+  timeline 4:     971k credits,  4.0 projects finished of 20, one of each 43% of it
+
+z.skilled.r.7109.jsonl (48 careers)
+  timeline 1:     326k credits,  4.0 projects finished of 20, one of each 129% of it
+  timeline 2:    1357k credits,  6.8 projects finished of 20, one of each 31% of it
+  timeline 3:    2303k credits,  7.0 projects finished of 20, one of each 18% of it
+  timeline 4:    1089k credits,  5.3 projects finished of 20, one of each 39% of it
+
+z.medium.n.7109.jsonl (48 careers)
+  timeline 1:     305k credits,  3.9 projects finished of 20, one of each 138% of it
+  timeline 2:    1201k credits,  5.8 projects finished of 20, one of each 35% of it
+  timeline 3:    1610k credits,  6.0 projects finished of 20, one of each 26% of it
+  timeline 4:    1071k credits,  4.7 projects finished of 20, one of each 39% of it
+
+z.medium.h.7109.jsonl (48 careers)
+  timeline 1:     338k credits,  3.9 projects finished of 20, one of each 124% of it
+  timeline 2:    1070k credits,  3.5 projects finished of 20, one of each 39% of it
+  timeline 3:    1532k credits,  4.5 projects finished of 20, one of each 27% of it
+  timeline 4:    1017k credits,  3.8 projects finished of 20, one of each 41% of it
+
+z.medium.r.7109.jsonl (48 careers)
+  timeline 1:     327k credits,  4.1 projects finished of 20, one of each 129% of it
+  timeline 2:    1169k credits,  5.5 projects finished of 20, one of each 36% of it
+  timeline 3:    1933k credits,  6.8 projects finished of 20, one of each 22% of it
+  timeline 4:    1099k credits,  5.2 projects finished of 20, one of each 38% of it
+
+z.casual.n.7109.jsonl (48 careers)
+  timeline 1:     134k credits,  4.0 projects finished of 20, one of each 314% of it
+  timeline 2:     547k credits,  3.0 projects finished of 20, one of each 77% of it
+  timeline 3:     669k credits,  3.0 projects finished of 20, one of each 63% of it
+  timeline 4:     654k credits,  3.0 projects finished of 20, one of each 64% of it

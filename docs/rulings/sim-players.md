@@ -38,8 +38,8 @@ split from [sim.md](sim.md) (188). What each knob named here is (`table_hold`, `
   next step, or a project). Plain rules for research, retirement, ideology and programs.
   *(default, 299; the prompt asks for "a simple rule")* Ships: once the Ships group opens,
   of the open classes within 4/5 (`ship_band`) of the best battle strength per whole price, the one
-  completed least (319, `ships::ship_project`), funded as the axis's rank-5 project is (from what the next purchase
-  leaves; no least share of income since 519), every completion again; excess funding left on. *(default, 378)*
+  completed least (319, `ships::ship_project`), funded from what the projects that pay and the next purchase
+  leave (no least share of income since 519), every completion again; excess funding left on. *(default, 378)*
   Only a class whose credits still owed the timeline's earning pace can pay by the arrival
   (`ship_reach`). *(default, 326)* Once the career has felled the mothership and until it
   holds Full Roster, a class within a third (`roster_band`) of the best not yet built this timeline comes first.
@@ -91,7 +91,8 @@ split from [sim.md](sim.md) (188). What each knob named here is (`table_hold`, `
   (`steer=0`). Skilled alone opens the Carrier's yards first, pays the best class first and funds
   several projects at once; medium and casual play the simple ship rule; medium may fund a second
   project once credits pile up, while it gains and the tiers stay in order (Matt, 2026-12-27; 519): a second ship
-  class beside the first. Casual pays one at a time. *Defaults (519):* skilled alone gives the pads' loads
+  class beside the first. Casual pays one at a time. *Default (537):* of the timeline's own projects that pay, skilled funds
+  all at once, medium two, casual one ([../generalist-projects.md](../generalist-projects.md)). *Defaults (519):* skilled alone gives the pads' loads
   and launches seats of their own (`quay`) and puts its best class's goods first (`lead`); skilled and medium buy power
   daily, weigh a maker by what it saves (`grid`, `save`) and play a Humanist's free runs to rank 3 and a
   Rationalist's to rank 5 (`act2_rank`); every tier prices growth and energy at its buildings' real rates. Buying engines ahead of waves and resting a good, which 484's
@@ -113,7 +114,9 @@ split from [sim.md](sim.md) (188). What each knob named here is (`table_hold`, `
   *The tier tests (Matt, Dec 21, through the planner; 440; they replace 417's and 430's order
   check):* the order's measure is 433's (above; `scripts/tiers.py`), a read, not a test. Two
   tests stand beside it: each tier knows what the one below it does, and, on seed 1's first
-  three runs, no tier gets farther on projects and rank than the one above it, ties allowed
+  three runs, no tier gets farther than the one above it, ties allowed, counted in quests done and
+  rank (*default, 537, open:* it counted projects paid, which a player may now decline or put off;
+  all 16 seeds tie, so it shows only a stall)
   (a regression guard: a red one calls for the read, never for reworking the players' play; a
   stall it shows on many seeds is fixed in the player, *default, 501*:
   [../rules-changes.md](../rules-changes.md)).

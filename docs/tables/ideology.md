@@ -12,7 +12,7 @@ Every per-rank effect is linear in the rank; a passive line does nothing at a ne
 
 | Rank | Kind | Milestone |
 |---|---|---|
-| 5 | project | Power Export Treaty (2,000 Credits, 300 Science, 500 Titanium, 2,500 Energy; funding it needs rank 2): Energy past its cap sells for 0.25 credits each. |
+| 5 | project | Power Export Treaty (20,000 Credits, 300 Science, 500 Titanium, 8,000 Energy; funding it needs rank 2): Energy past its cap sells for 0.25 credits each. |
 | 10 | passive | Shipyards: Shipyard output +20%, while the rank is at least 10 |
 | 15 |  | Requires Act 3 |
 | 20 |  | Requires Act 3 |
@@ -25,7 +25,7 @@ Every per-rank effect is linear in the rank; a passive line does nothing at a ne
 
 | Rank | Kind | Milestone |
 |---|---|---|
-| 5 | project | AI Consciousness Act (7,500 Credits, 1,000 Circuit Boards, 1,000 Helium-3; funding it needs rank 2): Introspect makes 25% more Insight. Introspect relieves 0.1 boredom. Introspect costs 0.2 more Circuit Boards. |
+| 5 | project | AI Consciousness Act (15,000 Credits, 1,000 Circuit Boards, 1,000 Helium-3; funding it needs rank 2): Introspect makes 25% more Insight. Introspect relieves 0.1 boredom. Introspect costs 0.2 more Circuit Boards. |
 | 10 | passive | Dream Helium-3 cost −50%, while the rank is at least 10 |
 | 15 |  | Requires Act 3 |
 | 20 |  | Requires Act 3 |
@@ -38,7 +38,7 @@ Every per-rank effect is linear in the rank; a passive line does nothing at a ne
 
 | Rank | Kind | Milestone |
 |---|---|---|
-| 5 | project | Universal Research Archive (10,000 Credits, 1,000 Science, 1,000 Ice; funding it needs rank 2): Research you bought earlier this timeline costs 50% less. +2 Science/day. |
+| 5 | project | Universal Research Archive (20,000 Credits, 1,000 Science, 2,000 Ice; funding it needs rank 2): Research you bought earlier this timeline costs 50% less. +2 Science/day. |
 | 10 | passive | Earth Tech: Every gain +20%, while the rank is at least 10 |
 | 15 |  | Requires Act 3 |
 | 20 |  | Requires Act 3 |

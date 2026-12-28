@@ -24,7 +24,7 @@ if credits > CASH_FLOOR
 fund power_exchange max
 fund ai_consciousness max
 fund research_archive max
-# The Research Archive's 1000 ice (462) is bought, 5 credits each, while it is open to funds.
+# The Research Archive's ice (462) is bought, 5 credits each, while it is open to funds.
 if rationalist rank >= 2 and research_archive not complete
   if ice < 60%
     10x buy ice

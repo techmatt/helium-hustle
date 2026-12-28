@@ -329,7 +329,7 @@ pub const CASUAL_GAP: u32 = 45;
 /// class; no band, roster, late-run or reach rules: the generalist's `simple_ships`), and
 /// skilled's talent order (449: a plain one, `simple_talents`), nor seats of its own for the pads'
 /// loads and launches (519, `quay`).
-pub const MEDIUM_KNOBS: &str = "simple_ships=1,simple_talents=1,quay=0";
+pub const MEDIUM_KNOBS: &str = "simple_ships=1,simple_talents=1,quay=0,projects=2";
 /// What casual does not know to do (433): medium's, and plain-line programs only (`plain`),
 /// no speculator counters (no Arbitrage Engines, no Promote, neither Trade Promotion nor
 /// Speculator Analysis: `engines=0,promote=0`; since 498 nor Market Awareness, which in Act 2 has
@@ -338,12 +338,12 @@ pub const MEDIUM_KNOBS: &str = "simple_ships=1,simple_talents=1,quay=0";
 /// pile up (`beside=0`), power bought from Earth as a daily source and a maker weighed against what it
 /// would save buying (`grid=0,save=0`), and a rank worth playing for once the quests ask none (`act2_rank=0`).
 pub const CASUAL_KNOBS: &str =
-    "simple_ships=1,simple_talents=1,quay=0,beside=0,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0,steer=0";
+    "simple_ships=1,simple_talents=1,quay=0,projects=1,beside=0,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0,steer=0";
 /// The deliberately simple player like Matt's own (484): two pads on the loading order's first
 /// good (Helium-3), one processor on Promote, no Arbitrage Engines; the rest as casual, at
 /// medium's looks. (`cheap=100`: Market Awareness, behind which Promote's research shows.)
 pub const SIMPLE_KNOBS: &str =
-    "simple_ships=1,simple_talents=1,quay=0,beside=0,save=0,grid=0,act2_rank=0,plain=1,engines=0,steer=0,pads=2,cheap=100";
+    "simple_ships=1,simple_talents=1,quay=0,projects=1,beside=0,save=0,grid=0,act2_rank=0,plain=1,engines=0,steer=0,pads=2,cheap=100";
 
 /// The medium tier (200, 221; by knowledge since 433): [`skilled`] less [`MEDIUM_KNOBS`], at
 /// skilled's looks.
@@ -852,17 +852,20 @@ mod tiers {
         play(&g).unwrap()
     }
 
-    /// How far a career got: projects done, then its best rank on the axis it funds. (417,
-    /// Matt: no Act 1 length tie-break; the order allows ties.)
+    /// How far a career got: quests done, then its best rank on the axis it funds. (417,
+    /// Matt: no Act 1 length tie-break; the order allows ties. 537: quests, not projects paid. A
+    /// player may now decline or put off a project, and casual, which counts only credits, pays its
+    /// first a run before the tiers that also build with theirs, then earns half as much.)
     fn reach(r: &GameResult) -> (usize, i64) {
-        (r.projects.len(), r.best_ranks.values().copied().max().unwrap_or(0))
+        (r.quests.len(), r.best_ranks.values().copied().max().unwrap_or(0))
     }
 
     /// A spec's knobs (`key=value`) less the axis and the look gap: what a tier does not know
-    /// to do.
+    /// to do. By name: `projects` is how much of the judge a tier knows, and both lower tiers set it.
     fn unknown(spec: &str) -> std::collections::BTreeSet<&str> {
         let knobs = spec.split_once(':').expect("a spec with knobs").1;
-        knobs.split(',').filter(|k| !k.starts_with("commit=") && !k.starts_with("min_gap=")).collect()
+        let names = knobs.split(',').map(|k| k.split_once('=').expect("key=value").0);
+        names.filter(|k| !["commit", "min_gap"].contains(k)).collect()
     }
 
     /// The tiers differ by what the player knows to do (433, Matt): skilled knows everything,

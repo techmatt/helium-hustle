@@ -1,0 +1,288 @@
+skilled n timeline 2, seeds from 7109: arm minus never (SE)
+blueprint_archive: never 1096k, fleet 443
+  start done 12/12 year   4 | credits +114 (19) | fleet +62 (21) | insight +380 (486) | tech +18552 (11025) | paid 6.0k + goods 0.0k | net +108k
+  third done 12/12 year  34 | credits +73 (9) | fleet +12 (22) | insight -266 (302) | tech +4160 (12480) | paid 6.0k + goods 0.0k | net +67k
+  late  done 12/12 year  68 | credits +18 (11) | fleet -26 (18) | insight -62 (231) | tech +7015 (6501) | paid 6.0k + goods 0.0k | net +12k
+foundation_grant: never 828k, fleet 338
+  start done 12/12 year   4 | credits +368 (18) | fleet +148 (17) | insight -2948 (695) | tech +31035 (6854) | paid 6.0k + goods 6.3k | net +362k
+  third done 12/12 year  35 | credits +188 (39) | fleet +82 (18) | insight -2751 (822) | tech +8718 (11434) | paid 6.0k + goods 6.3k | net +182k
+  late  done 12/12 year  69 | credits +57 (24) | fleet +20 (19) | insight -1757 (892) | tech +10367 (3354) | paid 6.0k + goods 6.3k | net +51k
+lunar_cartography: never 1236k, fleet 506
+  start done 11/12 year  18 | credits -76 (44) | fleet -54 (13) | insight -651 (889) | tech -16016 (11012) | paid 8.0k + goods 3.9k | net -84k
+  third done 11/12 year  40 | credits -61 (45) | fleet -20 (14) | insight -685 (894) | tech -4332 (11635) | paid 8.0k + goods 3.9k | net -69k
+  late  done 12/12 year  68 | credits -10 (20) | fleet -26 (20) | insight +236 (585) | tech +5477 (7043) | paid 8.0k + goods 4.2k | net -18k
+power_exchange: never 1098k, fleet 422
+  start done 12/12 year  26 | credits -4 (9) | fleet -2 (6) | insight +389 (394) | tech +1733 (1251) | paid 20.0k + goods 6.3k | net -24k
+  third done 12/12 year  44 | credits -17 (14) | fleet +13 (12) | insight +712 (352) | tech +1229 (1227) | paid 20.0k + goods 6.3k | net -37k
+  late  done 12/12 year  73 | credits -2 (12) | fleet -8 (5) | insight -45 (414) | tech -112 (1194) | paid 20.0k + goods 6.3k | net -22k
+market_cornering: never 1188k, fleet 475
+  start done 12/12 year  24 | credits +17 (16) | fleet +9 (25) | insight +1098 (570) | tech -900 (5755) | paid 12.0k + goods 15.8k | net +5k
+  third done 12/12 year  46 | credits +36 (20) | fleet +26 (22) | insight +45 (274) | tech -1725 (2500) | paid 12.0k + goods 15.8k | net +24k
+  late  done 12/12 year  73 | credits -11 (11) | fleet -13 (16) | insight +188 (199) | tech -2054 (742) | paid 12.0k + goods 15.8k | net -23k
+speculator_dossier: never 1158k, fleet 465
+  start done 12/12 year  49 | credits +39 (14) | fleet +9 (20) | insight -311 (142) | tech -3075 (1178) | paid 8.0k + goods 0.0k | net +31k
+  third done 12/12 year  49 | credits +39 (14) | fleet +9 (20) | insight -311 (142) | tech -3075 (1178) | paid 8.0k + goods 0.0k | net +31k
+  late  done 12/12 year  74 | credits +20 (8) | fleet -14 (12) | insight -157 (162) | tech -2187 (501) | paid 8.0k + goods 0.0k | net +12k
+deep_space_telescope: never 1165k, fleet 437
+  start done 12/12 year  16 | credits -2 (54) | fleet +76 (26) | insight -2440 (682) | tech +100209 (14844) | paid 20.0k + goods 28.4k | net -22k
+  third done 12/12 year  41 | credits +1 (39) | fleet +2 (24) | insight -1079 (589) | tech +91250 (9585) | paid 20.0k + goods 28.4k | net -19k
+  late  done 12/12 year  70 | credits -16 (27) | fleet -29 (16) | insight -278 (482) | tech +49802 (4839) | paid 20.0k + goods 28.4k | net -36k
+artificial_cognition: never 1208k, fleet 487
+  start done 12/12 year  26 | credits +26 (14) | fleet +1 (17) | insight +2831 (723) | tech +79329 (8110) | paid 25.0k + goods 44.1k | net +1k
+  third done 12/12 year  46 | credits -13 (19) | fleet -33 (19) | insight +2383 (431) | tech +59308 (5944) | paid 25.0k + goods 44.1k | net -38k
+  late  done 12/12 year  72 | credits -1 (20) | fleet -46 (14) | insight +955 (444) | tech +29786 (4215) | paid 25.0k + goods 44.1k | net -26k
+science_institute_grant: never 1198k, fleet 477
+  start done 11/12 year   6 | credits -65 (45) | fleet -14 (18) | insight -1339 (894) | tech +30216 (15915) | paid 24.6k + goods 0.0k | net -90k
+  third done 12/12 year  42 | credits -24 (35) | fleet +9 (19) | insight -194 (774) | tech +33100 (12251) | paid 25.3k + goods 0.0k | net -49k
+  late  done 12/12 year  71 | credits +26 (13) | fleet -52 (17) | insight -121 (68) | tech +19586 (923) | paid 25.2k + goods 0.0k | net +1k
+fringe_institute: never 1202k, fleet 476
+  start done  8/12 year  92 | credits -32 (15) | fleet -43 (22) | insight +502 (433) | tech +29309 (8769) | paid 10.0k + goods 8.4k | net -42k
+  third done  8/12 year  92 | credits -32 (15) | fleet -43 (22) | insight +502 (433) | tech +29309 (8769) | paid 10.0k + goods 8.4k | net -42k
+  late  done  8/12 year  92 | credits -32 (15) | fleet -43 (22) | insight +502 (433) | tech +29309 (8769) | paid 10.0k + goods 8.4k | net -42k
+swarm_jammer: never 1202k, fleet 476
+  start done  0/12 year   0 | credits -15 (19) | fleet -41 (22) | insight +523 (412) | tech +5123 (3716) | paid 0.0k + goods 0.0k | net -15k
+  third done  0/12 year   0 | credits -15 (19) | fleet -41 (22) | insight +523 (412) | tech +5123 (3716) | paid 0.0k + goods 0.0k | net -15k
+  late  done  0/12 year   0 | credits -15 (19) | fleet -41 (22) | insight +523 (412) | tech +5123 (3716) | paid 0.0k + goods 0.0k | net -15k
+microwave_receiver: never 1198k, fleet 473
+  start done 12/12 year  47 | credits -29 (23) | fleet -63 (16) | insight -1486 (319) | tech -21911 (12288) | paid 20.0k + goods 56.7k | net -49k
+  third done 12/12 year  47 | credits -29 (23) | fleet -63 (16) | insight -1486 (319) | tech -21911 (12288) | paid 20.0k + goods 56.7k | net -49k
+  late  done 12/12 year  73 | credits -16 (13) | fleet -53 (16) | insight -946 (463) | tech -10261 (5118) | paid 20.0k + goods 56.7k | net -36k
+lunar_laser_uplink: never 1202k, fleet 476
+  start done  0/12 year   0 | credits -8 (17) | fleet -42 (17) | insight -1202 (331) | tech -19010 (4414) | paid 9.4k + goods 2.5k | net -18k
+  third done  0/12 year   0 | credits -8 (17) | fleet -42 (17) | insight -1202 (331) | tech -19010 (4414) | paid 9.4k + goods 2.5k | net -18k
+  late  done  0/12 year   0 | credits -8 (17) | fleet -42 (17) | insight -1202 (331) | tech -19010 (4414) | paid 9.4k + goods 2.5k | net -18k
+broadcast_tower: never 1210k, fleet 476
+  start done  5/12 year  93 | credits -3 (12) | fleet -73 (18) | insight -478 (122) | tech -130 (445) | paid 40.0k + goods 36.1k | net -43k
+  third done  5/12 year  93 | credits -3 (12) | fleet -73 (18) | insight -478 (122) | tech -130 (445) | paid 40.0k + goods 36.1k | net -43k
+  late  done  5/12 year  93 | credits -3 (12) | fleet -73 (18) | insight -478 (122) | tech -130 (445) | paid 40.0k + goods 36.1k | net -43k
+fusion_accord: never 1202k, fleet 476
+  start done  0/12 year   0 | credits -6 (8) | fleet -8 (2) | insight -121 (77) | tech +110 (551) | paid 0.0k + goods 0.0k | net -6k
+  third done  0/12 year   0 | credits -6 (8) | fleet -8 (2) | insight -121 (77) | tech +110 (551) | paid 0.0k + goods 0.0k | net -6k
+  late  done  0/12 year   0 | credits -6 (8) | fleet -8 (2) | insight -121 (77) | tech +110 (551) | paid 0.0k + goods 0.0k | net -6k
+lunar_land_grant: never 1202k, fleet 476
+  start done  0/12 year   0 | credits -2 (8) | fleet -25 (12) | insight -108 (81) | tech +169 (566) | paid 11.8k + goods 4.6k | net -14k
+  third done  0/12 year   0 | credits -2 (8) | fleet -25 (12) | insight -108 (81) | tech +169 (566) | paid 11.8k + goods 4.6k | net -14k
+  late  done  0/12 year   0 | credits -2 (8) | fleet -25 (12) | insight -108 (81) | tech +169 (566) | paid 11.8k + goods 4.6k | net -14k
+philanthropy_foundation: never 1202k, fleet 476
+  start done  0/12 year   0 | credits -6 (8) | fleet -8 (2) | insight -121 (77) | tech +110 (551) | paid 0.0k + goods 0.0k | net -6k
+  third done  0/12 year   0 | credits -6 (8) | fleet -8 (2) | insight -121 (77) | tech +110 (551) | paid 0.0k + goods 0.0k | net -6k
+  late  done  0/12 year   0 | credits -6 (8) | fleet -8 (2) | insight -121 (77) | tech +110 (551) | paid 0.0k + goods 0.0k | net -6k
+starting_science: never 1202k, fleet 476
+  start done  0/12 year   0 | credits -15 (19) | fleet -41 (22) | insight +523 (412) | tech +5123 (3716) | paid 0.0k + goods 0.0k | net -15k
+  third done  0/12 year   0 | credits -15 (19) | fleet -41 (22) | insight +523 (412) | tech +5123 (3716) | paid 0.0k + goods 0.0k | net -15k
+  late  done  0/12 year   0 | credits -15 (19) | fleet -41 (22) | insight +523 (412) | tech +5123 (3716) | paid 0.0k + goods 0.0k | net -15k
+
+skilled n timeline 3, seeds from 7109: arm minus never (SE)
+blueprint_archive: never 1539k, fleet 718
+  start done 12/12 year   3 | credits -12 (33) | fleet +8 (32) | insight +2096 (368) | tech +26723 (9289) | paid 6.0k + goods 0.0k | net -18k
+  third done 12/12 year  33 | credits +49 (40) | fleet +22 (42) | insight -22 (368) | tech +6392 (8280) | paid 6.0k + goods 0.0k | net +43k
+  late  done 12/12 year  74 | credits +8 (30) | fleet +17 (28) | insight -221 (216) | tech +2217 (2240) | paid 6.0k + goods 0.0k | net +2k
+foundation_grant: never 1181k, fleet 479
+  start done 12/12 year   3 | credits +374 (29) | fleet +263 (21) | insight -3930 (598) | tech +24788 (2710) | paid 6.0k + goods 6.3k | net +368k
+  third done 12/12 year  35 | credits +309 (35) | fleet +184 (36) | insight -1020 (619) | tech +6866 (4104) | paid 6.0k + goods 6.3k | net +303k
+  late  done 12/12 year  69 | credits +69 (26) | fleet +35 (30) | insight -316 (534) | tech -2218 (3964) | paid 6.0k + goods 6.3k | net +63k
+lunar_cartography: never 1534k, fleet 775
+  start done 12/12 year   6 | credits +50 (24) | fleet +1 (27) | insight -801 (512) | tech -10106 (5173) | paid 8.0k + goods 4.2k | net +42k
+  third done 12/12 year  34 | credits +19 (22) | fleet -2 (23) | insight -626 (520) | tech +546 (4222) | paid 8.0k + goods 4.2k | net +11k
+  late  done 12/12 year  71 | credits +41 (34) | fleet -43 (23) | insight -618 (484) | tech -4286 (3859) | paid 8.0k + goods 4.2k | net +33k
+power_exchange: never 1398k, fleet 633
+  start done 12/12 year  24 | credits +36 (17) | fleet +29 (17) | insight -156 (400) | tech +2683 (2657) | paid 20.0k + goods 6.3k | net +16k
+  third done 12/12 year  48 | credits +23 (23) | fleet -5 (22) | insight -621 (437) | tech +1631 (1868) | paid 20.0k + goods 6.3k | net +3k
+  late  done 12/12 year  74 | credits +31 (19) | fleet -11 (28) | insight -694 (396) | tech +1527 (1550) | paid 20.0k + goods 6.3k | net +11k
+market_cornering: never 1505k, fleet 745
+  start done 12/12 year  25 | credits +23 (22) | fleet -4 (21) | insight -437 (395) | tech -7526 (3001) | paid 12.0k + goods 15.8k | net +11k
+  third done 12/12 year  34 | credits +14 (25) | fleet +7 (26) | insight +187 (290) | tech +314 (2686) | paid 12.0k + goods 15.8k | net +2k
+  late  done 12/12 year  76 | credits +5 (19) | fleet -40 (26) | insight -91 (237) | tech -3698 (2031) | paid 12.0k + goods 15.8k | net -7k
+speculator_dossier: never 1435k, fleet 718
+  start done 12/12 year  39 | credits +144 (26) | fleet +30 (16) | insight -416 (212) | tech -7802 (1711) | paid 8.0k + goods 0.0k | net +136k
+  third done 12/12 year  47 | credits +117 (24) | fleet +27 (24) | insight -706 (199) | tech -7018 (1688) | paid 8.0k + goods 0.0k | net +109k
+  late  done 12/12 year  76 | credits +68 (12) | fleet +3 (14) | insight -404 (201) | tech -2691 (1143) | paid 8.0k + goods 0.0k | net +60k
+deep_space_telescope: never 1502k, fleet 665
+  start done 12/12 year  15 | credits +100 (21) | fleet +117 (26) | insight -1108 (265) | tech +141286 (3122) | paid 20.0k + goods 28.4k | net +80k
+  third done 12/12 year  39 | credits +34 (21) | fleet +65 (21) | insight +229 (216) | tech +106293 (3669) | paid 20.0k + goods 28.4k | net +14k
+  late  done 12/12 year  74 | credits +38 (18) | fleet +48 (27) | insight -192 (268) | tech +45885 (2532) | paid 20.0k + goods 28.4k | net +18k
+artificial_cognition: never 1554k, fleet 755
+  start done 12/12 year  29 | credits +17 (33) | fleet +28 (12) | insight +3522 (524) | tech +72507 (3207) | paid 25.0k + goods 44.1k | net -8k
+  third done 12/12 year  39 | credits +61 (37) | fleet +17 (16) | insight +2373 (399) | tech +68247 (3734) | paid 25.0k + goods 44.1k | net +36k
+  late  done 12/12 year  78 | credits -8 (34) | fleet -31 (13) | insight +867 (233) | tech +26733 (1863) | paid 25.0k + goods 44.1k | net -33k
+science_institute_grant: never 1559k, fleet 750
+  start done 12/12 year   5 | credits +79 (42) | fleet +26 (21) | insight +260 (456) | tech +68590 (3896) | paid 25.5k + goods 0.0k | net +53k
+  third done 12/12 year  39 | credits -12 (26) | fleet -12 (13) | insight -179 (241) | tech +48262 (1519) | paid 25.3k + goods 0.0k | net -38k
+  late  done 12/12 year  73 | credits -9 (18) | fleet -51 (29) | insight -357 (163) | tech +20962 (1022) | paid 25.1k + goods 0.0k | net -34k
+fringe_institute@: never 1571k, fleet 763
+  start done 12/12 year   4 | credits -42 (29) | fleet -31 (36) | insight +169 (231) | tech +387284 (5769) | paid 15.0k + goods 12.6k | net -57k
+  third done 12/12 year  35 | credits -47 (32) | fleet -8 (33) | insight +177 (326) | tech +251566 (7431) | paid 15.0k + goods 12.6k | net -62k
+  late  done 12/12 year  74 | credits -6 (28) | fleet +1 (27) | insight +89 (289) | tech +106299 (3157) | paid 15.0k + goods 12.6k | net -21k
+swarm_jammer@: never 1615k, fleet 779
+  start done 12/12 year  26 | credits -57 (36) | fleet -73 (27) | insight +772 (449) | tech -2710 (6808) | paid 30.0k + goods 47.2k | net -87k
+  third done 12/12 year  44 | credits -57 (30) | fleet -62 (22) | insight +773 (396) | tech +5972 (6517) | paid 30.0k + goods 47.2k | net -87k
+  late  done 12/12 year  78 | credits -85 (37) | fleet -66 (23) | insight +1351 (322) | tech +8610 (6464) | paid 30.0k + goods 47.2k | net -115k
+microwave_receiver@: never 1574k, fleet 736
+  start done 12/12 year  20 | credits +112 (32) | fleet +5 (29) | insight -2048 (479) | tech -11859 (9679) | paid 20.0k + goods 56.7k | net +92k
+  third done 12/12 year  37 | credits +88 (39) | fleet +3 (25) | insight -596 (330) | tech +8947 (3345) | paid 20.0k + goods 56.7k | net +68k
+  late  done 12/12 year  77 | credits -10 (38) | fleet -45 (27) | insight -138 (318) | tech +9932 (2626) | paid 20.0k + goods 56.7k | net -30k
+lunar_laser_uplink@: never 1617k, fleet 782
+  start done 12/12 year  27 | credits -239 (33) | fleet -101 (22) | insight +114 (507) | tech +47834 (9083) | paid 25.0k + goods 47.2k | net -264k
+  third done 12/12 year  44 | credits -195 (32) | fleet -133 (29) | insight +611 (434) | tech +56140 (6108) | paid 25.0k + goods 47.2k | net -220k
+  late  done 12/12 year  77 | credits -75 (33) | fleet -75 (31) | insight +824 (382) | tech +30639 (6752) | paid 25.0k + goods 47.2k | net -100k
+broadcast_tower@: never 1599k, fleet 763
+  start done 12/12 year  31 | credits +233 (46) | fleet +81 (34) | insight +154 (586) | tech -24378 (5024) | paid 40.0k + goods 63.0k | net +193k
+  third done 12/12 year  46 | credits +167 (45) | fleet +78 (28) | insight +428 (400) | tech -6911 (3791) | paid 40.0k + goods 63.0k | net +127k
+  late  done 12/12 year  80 | credits +78 (34) | fleet +18 (26) | insight +302 (438) | tech -2221 (3752) | paid 40.0k + goods 63.0k | net +38k
+fusion_accord@: never 1559k, fleet 751
+  start done 12/12 year  16 | credits +492 (57) | fleet +198 (40) | insight -1614 (245) | tech -20981 (4733) | paid 35.0k + goods 31.5k | net +457k
+  third done 12/12 year  54 | credits +225 (35) | fleet +108 (15) | insight -510 (194) | tech -7173 (3410) | paid 35.0k + goods 31.5k | net +190k
+  late  done 12/12 year  79 | credits +69 (47) | fleet -10 (29) | insight -27 (232) | tech -2284 (3113) | paid 35.0k + goods 31.5k | net +34k
+lunar_land_grant@: never 1559k, fleet 762
+  start done 12/12 year  17 | credits +36 (34) | fleet -51 (37) | insight -2580 (462) | tech -43639 (11106) | paid 20.0k + goods 31.5k | net +16k
+  third done 12/12 year  54 | credits +23 (32) | fleet -23 (18) | insight +11 (238) | tech -4539 (2610) | paid 20.0k + goods 31.5k | net +3k
+  late  done 12/12 year  79 | credits -23 (26) | fleet -6 (18) | insight +345 (189) | tech +1644 (2597) | paid 20.0k + goods 31.5k | net -43k
+philanthropy_foundation@: never 1559k, fleet 751
+  start done 12/12 year   5 | credits -18 (28) | fleet +3 (23) | insight +975 (372) | tech -5 (4446) | paid 20.0k + goods 0.0k | net -38k
+  third done 12/12 year  35 | credits +21 (28) | fleet -5 (23) | insight +67 (101) | tech -2922 (1739) | paid 20.0k + goods 0.0k | net +1k
+  late  done 12/12 year  74 | credits +7 (28) | fleet +3 (20) | insight -337 (138) | tech +865 (1612) | paid 20.0k + goods 0.0k | net -13k
+starting_science@: never 1611k, fleet 753
+  start done 12/12 year  35 | credits -2 (52) | fleet -10 (39) | insight +468 (488) | tech +39161 (6007) | paid 50.0k + goods 63.0k | net -52k
+  third done 12/12 year  47 | credits +32 (32) | fleet +40 (23) | insight -249 (265) | tech +58243 (3037) | paid 50.0k + goods 63.0k | net -18k
+  late  done 12/12 year  80 | credits -67 (34) | fleet -57 (36) | insight -41 (210) | tech +19575 (1845) | paid 50.0k + goods 63.0k | net -117k
+
+medium n timeline 2, seeds from 7109: arm minus never (SE)
+blueprint_archive: never 1155k, fleet 255
+  start done 12/12 year   3 | credits +23 (17) | fleet +82 (10) | insight +2384 (758) | tech -20353 (4180) | paid 6.0k + goods 0.0k | net +17k
+  third done 12/12 year  43 | credits -19 (10) | fleet +66 (16) | insight +1115 (285) | tech -3803 (1976) | paid 6.0k + goods 0.0k | net -25k
+  late  done 12/12 year  71 | credits -14 (7) | fleet -4 (5) | insight -149 (191) | tech -882 (1021) | paid 6.0k + goods 0.0k | net -20k
+foundation_grant: never 909k, fleet 226
+  start done 12/12 year   3 | credits +242 (24) | fleet +121 (15) | insight -2589 (987) | tech +41470 (7862) | paid 6.0k + goods 6.3k | net +236k
+  third done 12/12 year  35 | credits +179 (30) | fleet +82 (21) | insight -1782 (743) | tech +9272 (3878) | paid 6.0k + goods 6.3k | net +173k
+  late  done 12/12 year  70 | credits +74 (31) | fleet +55 (21) | insight -1805 (514) | tech -2897 (6453) | paid 6.0k + goods 6.3k | net +68k
+lunar_cartography: never 1166k, fleet 350
+  start done 11/12 year  18 | credits -57 (44) | fleet +1 (18) | insight -2661 (747) | tech -7480 (12089) | paid 8.0k + goods 3.9k | net -65k
+  third done 11/12 year  39 | credits -39 (45) | fleet -9 (19) | insight +183 (1090) | tech -9252 (11346) | paid 8.0k + goods 3.9k | net -47k
+  late  done 12/12 year  69 | credits +11 (13) | fleet -20 (16) | insight +296 (692) | tech +5895 (3047) | paid 8.0k + goods 4.2k | net +3k
+power_exchange: never 1100k, fleet 321
+  start done 12/12 year  38 | credits -5 (8) | fleet -13 (14) | insight +15 (607) | tech +1373 (1058) | paid 20.0k + goods 6.3k | net -25k
+  third done 12/12 year  49 | credits -4 (8) | fleet -11 (14) | insight -506 (469) | tech -374 (1167) | paid 20.0k + goods 6.3k | net -24k
+  late  done 12/12 year  76 | credits +8 (5) | fleet -27 (15) | insight -498 (565) | tech -1247 (1291) | paid 20.0k + goods 6.3k | net -12k
+market_cornering: never 1157k, fleet 326
+  start done 12/12 year  26 | credits +4 (8) | fleet +32 (10) | insight +416 (540) | tech -6820 (2198) | paid 12.0k + goods 15.8k | net -8k
+  third done 12/12 year  51 | credits +13 (10) | fleet +11 (8) | insight -480 (363) | tech -2238 (1649) | paid 12.0k + goods 15.8k | net +1k
+  late  done 12/12 year  78 | credits -1 (7) | fleet +2 (11) | insight -329 (246) | tech -2484 (1525) | paid 12.0k + goods 15.8k | net -13k
+speculator_dossier: never 1127k, fleet 359
+  start done 12/12 year  49 | credits +32 (8) | fleet +4 (12) | insight +91 (227) | tech -4961 (1141) | paid 8.0k + goods 0.0k | net +24k
+  third done 12/12 year  49 | credits +32 (8) | fleet +4 (12) | insight +91 (227) | tech -4961 (1141) | paid 8.0k + goods 0.0k | net +24k
+  late  done 12/12 year  78 | credits +10 (5) | fleet -11 (12) | insight +38 (184) | tech -3171 (851) | paid 8.0k + goods 0.0k | net +2k
+deep_space_telescope: never 1165k, fleet 332
+  start done 12/12 year  14 | credits -45 (51) | fleet +27 (21) | insight -2107 (800) | tech +121741 (17810) | paid 20.0k + goods 28.4k | net -65k
+  third done 12/12 year  43 | credits -47 (32) | fleet -28 (20) | insight -826 (730) | tech +84296 (10359) | paid 20.0k + goods 28.4k | net -67k
+  late  done 12/12 year  72 | credits -21 (13) | fleet -24 (23) | insight +160 (722) | tech +43017 (4462) | paid 20.0k + goods 28.4k | net -41k
+artificial_cognition: never 1157k, fleet 354
+  start done 12/12 year  29 | credits +5 (10) | fleet -37 (17) | insight +2675 (637) | tech +61928 (7247) | paid 25.0k + goods 44.1k | net -20k
+  third done 12/12 year  52 | credits +3 (12) | fleet -31 (12) | insight +2023 (414) | tech +47563 (4516) | paid 25.0k + goods 44.1k | net -22k
+  late  done 12/12 year  80 | credits -12 (10) | fleet -17 (16) | insight +656 (235) | tech +19796 (2471) | paid 25.0k + goods 44.1k | net -37k
+science_institute_grant: never 1158k, fleet 362
+  start done 11/12 year   5 | credits -29 (43) | fleet -32 (25) | insight -1400 (1072) | tech +39999 (19335) | paid 24.4k + goods 0.0k | net -53k
+  third done 12/12 year  42 | credits -17 (29) | fleet -44 (18) | insight -77 (739) | tech +26763 (15121) | paid 25.3k + goods 0.0k | net -42k
+  late  done 12/12 year  71 | credits -12 (6) | fleet -26 (9) | insight +205 (376) | tech +22713 (1063) | paid 25.2k + goods 0.0k | net -37k
+
+medium n timeline 3, seeds from 7109: arm minus never (SE)
+blueprint_archive: never 1572k, fleet 417
+  start done 12/12 year   3 | credits +25 (21) | fleet +127 (23) | insight +1545 (562) | tech -17735 (5975) | paid 6.0k + goods 0.0k | net +19k
+  third done 12/12 year  34 | credits -29 (23) | fleet +42 (21) | insight +286 (328) | tech -1938 (1870) | paid 6.0k + goods 0.0k | net -35k
+  late  done 12/12 year  75 | credits -54 (19) | fleet -29 (25) | insight +262 (286) | tech +442 (1513) | paid 6.0k + goods 0.0k | net -60k
+foundation_grant: never 1171k, fleet 312
+  start done 12/12 year   3 | credits +331 (23) | fleet +152 (20) | insight -2527 (805) | tech +28740 (2131) | paid 6.0k + goods 6.3k | net +325k
+  third done 12/12 year  34 | credits +235 (29) | fleet +99 (20) | insight -234 (557) | tech +20464 (3864) | paid 6.0k + goods 6.3k | net +229k
+  late  done 12/12 year  69 | credits +54 (20) | fleet +11 (18) | insight +407 (635) | tech +7510 (2532) | paid 6.0k + goods 6.3k | net +48k
+lunar_cartography: never 1559k, fleet 522
+  start done 12/12 year   5 | credits -32 (30) | fleet -35 (34) | insight -41 (242) | tech +3656 (2639) | paid 8.0k + goods 4.2k | net -40k
+  third done 12/12 year  34 | credits +4 (27) | fleet -17 (23) | insight -212 (429) | tech +575 (1997) | paid 8.0k + goods 4.2k | net -4k
+  late  done 12/12 year  72 | credits -10 (38) | fleet -8 (46) | insight +312 (470) | tech +921 (2538) | paid 8.0k + goods 4.2k | net -18k
+power_exchange: never 1355k, fleet 407
+  start done 12/12 year  25 | credits +3 (19) | fleet +17 (12) | insight +193 (1148) | tech +600 (1287) | paid 20.0k + goods 6.3k | net -17k
+  third done 12/12 year  49 | credits +3 (19) | fleet -8 (8) | insight -275 (718) | tech -1005 (1307) | paid 20.0k + goods 6.3k | net -17k
+  late  done 12/12 year  77 | credits -11 (17) | fleet +4 (11) | insight -490 (858) | tech +1121 (1441) | paid 20.0k + goods 6.3k | net -31k
+market_cornering: never 1553k, fleet 536
+  start done 12/12 year  30 | credits +18 (25) | fleet -45 (21) | insight -153 (521) | tech -3620 (2562) | paid 12.0k + goods 15.8k | net +6k
+  third done 12/12 year  35 | credits +8 (22) | fleet -60 (29) | insight -17 (178) | tech -2641 (2059) | paid 12.0k + goods 15.8k | net -4k
+  late  done 12/12 year  87 | credits -13 (18) | fleet -57 (17) | insight +177 (173) | tech -630 (732) | paid 12.0k + goods 15.8k | net -25k
+speculator_dossier: never 1451k, fleet 457
+  start done 12/12 year  29 | credits +89 (20) | fleet +42 (26) | insight -531 (131) | tech -8531 (1079) | paid 8.0k + goods 0.0k | net +81k
+  third done 12/12 year  34 | credits +103 (27) | fleet +61 (25) | insight -545 (219) | tech -6074 (1680) | paid 8.0k + goods 0.0k | net +95k
+  late  done 12/12 year  81 | credits +29 (25) | fleet +31 (17) | insight -152 (219) | tech -3234 (1457) | paid 8.0k + goods 0.0k | net +21k
+deep_space_telescope: never 1546k, fleet 476
+  start done 12/12 year  14 | credits -16 (31) | fleet +18 (18) | insight +1168 (372) | tech +149643 (2809) | paid 20.0k + goods 28.4k | net -36k
+  third done 12/12 year  35 | credits -9 (30) | fleet +29 (30) | insight +374 (244) | tech +109853 (3643) | paid 20.0k + goods 28.4k | net -29k
+  late  done 12/12 year  79 | credits -17 (34) | fleet -35 (23) | insight +337 (388) | tech +41688 (1677) | paid 20.0k + goods 28.4k | net -37k
+artificial_cognition: never 1591k, fleet 511
+  start done 12/12 year  33 | credits -42 (38) | fleet -34 (50) | insight +2491 (314) | tech +71297 (2920) | paid 25.0k + goods 44.1k | net -67k
+  third done 12/12 year  36 | credits -55 (29) | fleet -25 (33) | insight +2927 (409) | tech +65540 (2945) | paid 25.0k + goods 44.1k | net -80k
+  late  done 12/12 year  86 | credits -19 (18) | fleet -4 (15) | insight +881 (367) | tech +17729 (2118) | paid 25.0k + goods 44.1k | net -44k
+science_institute_grant: never 1564k, fleet 504
+  start done 12/12 year   5 | credits +18 (30) | fleet -2 (41) | insight -1078 (407) | tech +74610 (2022) | paid 25.3k + goods 0.0k | net -7k
+  third done 12/12 year  40 | credits +1 (27) | fleet -16 (38) | insight +369 (283) | tech +49091 (1973) | paid 25.3k + goods 0.0k | net -25k
+  late  done 12/12 year  77 | credits +18 (37) | fleet +24 (21) | insight +50 (251) | tech +17597 (1590) | paid 25.1k + goods 0.0k | net -8k
+fringe_institute@: never 1552k, fleet 527
+  start done 12/12 year   4 | credits +7 (41) | fleet -5 (55) | insight -120 (482) | tech +426738 (5260) | paid 15.0k + goods 12.6k | net -8k
+  third done 12/12 year  35 | credits +4 (35) | fleet -22 (39) | insight -263 (369) | tech +277229 (7584) | paid 15.0k + goods 12.6k | net -11k
+  late  done 12/12 year  76 | credits +41 (19) | fleet -11 (24) | insight -403 (309) | tech +111746 (3265) | paid 15.0k + goods 12.6k | net +26k
+swarm_jammer@: never 1517k, fleet 481
+  start done 12/12 year  32 | credits -36 (38) | fleet -17 (46) | insight -182 (477) | tech -12301 (3517) | paid 30.0k + goods 47.2k | net -66k
+  third done 12/12 year  45 | credits +64 (38) | fleet +35 (39) | insight -272 (515) | tech +647 (2702) | paid 30.0k + goods 47.2k | net +34k
+  late  done 12/12 year  89 | credits +21 (41) | fleet -1 (35) | insight +15 (527) | tech -2318 (3606) | paid 30.0k + goods 47.2k | net -9k
+microwave_receiver@: never 1556k, fleet 482
+  start done 12/12 year   6 | credits -20 (31) | fleet -40 (23) | insight -408 (326) | tech +18140 (3651) | paid 20.0k + goods 56.7k | net -40k
+  third done 12/12 year  47 | credits +13 (29) | fleet -22 (23) | insight -521 (344) | tech +9890 (2179) | paid 20.0k + goods 56.7k | net -7k
+  late  done 12/12 year  87 | credits -21 (26) | fleet -21 (25) | insight -306 (314) | tech +2334 (1564) | paid 20.0k + goods 56.7k | net -41k
+lunar_laser_uplink@: never 1512k, fleet 474
+  start done 12/12 year  31 | credits -66 (32) | fleet -33 (26) | insight -2121 (596) | tech +40461 (5208) | paid 25.0k + goods 47.2k | net -91k
+  third done 12/12 year  41 | credits -53 (41) | fleet -14 (27) | insight -1418 (753) | tech +48178 (3829) | paid 25.0k + goods 47.2k | net -78k
+  late  done 12/12 year  89 | credits +48 (32) | fleet +4 (31) | insight -1100 (541) | tech +11482 (4852) | paid 25.0k + goods 47.2k | net +23k
+broadcast_tower@: never 1518k, fleet 457
+  start done 12/12 year  33 | credits +262 (33) | fleet +142 (27) | insight -361 (897) | tech -26979 (5017) | paid 40.0k + goods 63.0k | net +222k
+  third done 12/12 year  51 | credits +225 (41) | fleet +142 (31) | insight -280 (558) | tech -13017 (3144) | paid 40.0k + goods 63.0k | net +185k
+  late  done 12/12 year  90 | credits +105 (32) | fleet +29 (18) | insight -124 (654) | tech -1506 (2508) | paid 40.0k + goods 63.0k | net +65k
+fusion_accord@: never 1564k, fleet 507
+  start done 12/12 year  21 | credits +233 (26) | fleet +83 (22) | insight -1426 (474) | tech -15019 (3727) | paid 35.0k + goods 31.5k | net +198k
+  third done 12/12 year  49 | credits +196 (39) | fleet +89 (39) | insight -982 (337) | tech -15107 (1661) | paid 35.0k + goods 31.5k | net +161k
+  late  done 12/12 year  79 | credits +98 (29) | fleet +11 (33) | insight -801 (395) | tech -7342 (2371) | paid 35.0k + goods 31.5k | net +63k
+lunar_land_grant@: never 1564k, fleet 507
+  start done 12/12 year  11 | credits -57 (38) | fleet -74 (34) | insight -2957 (754) | tech -954 (2898) | paid 20.0k + goods 31.5k | net -77k
+  third done 12/12 year  48 | credits +34 (33) | fleet +40 (46) | insight -1270 (386) | tech -9898 (2206) | paid 20.0k + goods 31.5k | net +14k
+  late  done 12/12 year  78 | credits +16 (26) | fleet -12 (35) | insight -901 (504) | tech -6420 (1963) | paid 20.0k + goods 31.5k | net -4k
+philanthropy_foundation@: never 1564k, fleet 507
+  start done 12/12 year   4 | credits +24 (33) | fleet -16 (44) | insight -10 (582) | tech -326 (2480) | paid 20.0k + goods 0.0k | net +4k
+  third done 12/12 year  36 | credits +33 (27) | fleet +20 (35) | insight +317 (415) | tech -2820 (1830) | paid 20.0k + goods 0.0k | net +13k
+  late  done 12/12 year  77 | credits +4 (29) | fleet +0 (19) | insight +390 (276) | tech +259 (1648) | paid 20.0k + goods 0.0k | net -16k
+starting_science@: never 1540k, fleet 511
+  start done 12/12 year  35 | credits -34 (39) | fleet -70 (42) | insight -446 (682) | tech +32735 (8298) | paid 50.0k + goods 63.0k | net -84k
+  third done 12/12 year  48 | credits -20 (40) | fleet -29 (35) | insight -69 (439) | tech +50914 (1422) | paid 50.0k + goods 63.0k | net -70k
+  late  done 10/12 year  91 | credits -41 (30) | fleet -66 (21) | insight +955 (309) | tech +5357 (2044) | paid 50.0k + goods 59.1k | net -91k
+
+skilled h timeline 2, seeds from 7109: arm minus never (SE)
+ai_consciousness: never 1150k, fleet 469
+  start done 10/12 year  67 | credits +8 (19) | fleet -24 (27) | insight +5833 (2450) | tech -1684 (1429) | paid 15.0k + goods 48.2k | net -7k
+  third done 10/12 year  67 | credits +13 (19) | fleet -27 (27) | insight +5380 (2464) | tech -1289 (1378) | paid 15.0k + goods 48.2k | net -2k
+  late  done  2/12 year  81 | credits +19 (15) | fleet -9 (18) | insight +141 (754) | tech +1414 (832) | paid 15.0k + goods 41.1k | net +4k
+philanthropy_foundation@: never 1161k, fleet 470
+  start done 11/12 year   6 | credits -172 (49) | fleet -65 (30) | insight +1336 (2046) | tech -25315 (5500) | paid 19.6k + goods 0.0k | net -192k
+  third done 12/12 year  35 | credits -2 (27) | fleet +6 (17) | insight -697 (1741) | tech -3361 (1859) | paid 20.0k + goods 0.0k | net -22k
+  late  done 12/12 year  70 | credits -17 (15) | fleet +7 (12) | insight +298 (1160) | tech +5272 (5813) | paid 20.0k + goods 0.0k | net -37k
+
+skilled r timeline 2, seeds from 7109: arm minus never (SE)
+research_archive: never 1084k, fleet 387
+  start done 11/12 year  56 | credits +173 (36) | fleet +138 (26) | insight -2887 (1024) | tech +38543 (5350) | paid 20.0k + goods 0.0k | net +153k
+  third done 11/12 year  56 | credits +191 (47) | fleet +132 (29) | insight -2979 (1010) | tech +35498 (4783) | paid 20.0k + goods 0.0k | net +171k
+  late  done  8/12 year  83 | credits +72 (26) | fleet -29 (19) | insight -1383 (258) | tech +7373 (3240) | paid 18.3k + goods 0.0k | net +54k
+
+medium h timeline 2, seeds from 7109: arm minus never (SE)
+ai_consciousness: never 1052k, fleet 256
+  start done  0/12 year   0 | credits -8 (10) | fleet +4 (9) | insight +540 (848) | tech +40 (853) | paid 15.0k + goods 21.0k | net -23k
+  third done  0/12 year   0 | credits +1 (8) | fleet +0 (10) | insight -513 (635) | tech -80 (805) | paid 15.0k + goods 20.8k | net -14k
+  late  done  0/12 year   0 | credits +1 (6) | fleet -11 (4) | insight -556 (348) | tech +168 (863) | paid 13.8k + goods 12.8k | net -13k
+
+medium r timeline 2, seeds from 7109: arm minus never (SE)
+research_archive: never 1012k, fleet 245
+  start done 12/12 year  59 | credits +117 (12) | fleet +21 (9) | insight -6232 (933) | tech +40140 (2931) | paid 20.0k + goods 0.0k | net +97k
+  third done 12/12 year  59 | credits +117 (12) | fleet +21 (9) | insight -6232 (933) | tech +40140 (2931) | paid 20.0k + goods 0.0k | net +97k
+  late  done 10/12 year  84 | credits +28 (6) | fleet +2 (3) | insight -1645 (400) | tech +8605 (2101) | paid 16.7k + goods 0.0k | net +11k
+

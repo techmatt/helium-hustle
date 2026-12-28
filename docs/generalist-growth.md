@@ -70,10 +70,10 @@ seven for a thousand days), and a timeline's early runs could earn a third of wh
 Carrier once Earth builds it) comes first and is paid even while the run grows, from what the next
 purchase and the launches' propellant leave, once three launches have paid. As a class takes no more credits a
 day than its funding cap, each further pile of credits (`SHIP_PILE`) funds one more
-project beside it, the timeline's own first (cheapest first; a
-Science Institute Grant only in the timeline's first half), then the next classes; none worth less than a third of the best at its price
+class beside it; none worth less than a third of the best at its price
 (`BESIDE_BAND`: the Tender and the Hornet sat part paid at the arrival and ate the Carrier's
 titanium and circuits). The two rules together read +81 (SE 12) on seeds 6657-6680.
+The timeline's own projects that pay come before the ships ([generalist-projects.md](generalist-projects.md)).
 Each project takes its goods from what those before it in the line leave: promised the same
 circuits, several of them took what the pads and the next building needed (+36, SE 12).
 The best class's goods come before the pads' loads too (`lead`, 519): its credits were paid and it

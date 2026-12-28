@@ -359,7 +359,8 @@ fn the_hands_free_run_counts_settle_their_entries() {
             .unwrap();
     }
     g.run.hand = None;
-    for _ in 0..200 {
+    // (20,000 credits at the most a day.)
+    for _ in 0..600 {
         if done(&g).is_some() {
             break;
         }
@@ -367,6 +368,7 @@ fn the_hands_free_run_counts_settle_their_entries() {
         for res in ["credits", "science", "titanium", "energy"] {
             set(&mut g, res, "100");
         }
+        set(&mut g, "boredom", "0");
         r.advance(&mut g, 1);
     }
     assert_eq!(done(&g), Some(1));

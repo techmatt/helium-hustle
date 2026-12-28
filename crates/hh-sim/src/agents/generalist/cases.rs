@@ -71,7 +71,6 @@ pub const CASES: &[Case] = &[
     Case::Grow { id: "shipping_efficiency", why: "5 cargo a Load, not 3: a pad full in 20 of the program's days, not 34, and 27 less energy for it" },
     Case::Grow { id: "rapid_cycling", why: "launches pay 20% more and pads are back in 10 days, not 20, once Aerospace opens it" },
     Case::Grow { id: "momentum_tether", why: "half the propellant and half the energy a launch, once Aerospace opens it" },
-    Case::Project { id: "blueprint_archive", why: "the expert's run 1: blueprints kept across retirements, so a rank run opens on labs and Fund at once" },
     Case::Earner { command: "run_simulations", why: "the expert's credits: no boredom a step where Sell Cloud Compute adds some, so a run lasts and earns far longer; its ice from extractors" },
     Case::Research { id: "propellant_synthesis", why: "opens the Ice Extractor, Run Simulations' ice; shown from the start of every run once the career has seen the propellant discovery (401), bought each run" },
     Case::Research { id: "liquid_cooling", why: "opens Run Simulations, the table's earner" },
@@ -89,7 +88,6 @@ pub const CASES: &[Case] = &[
     Case::TrackFirst { upgrade: "total_mobilization", why: "Industry to its capstone, then Aerospace to AEGIS: 296's winning set focuses those two, and every timeline that completed AEGIS won" },
     Case::TrackFirst { upgrade: "aegis_program", why: "see the row above" },
     Case::YardsFirst { upgrade: "carrier_yards", why: "484: for its full price a Carrier is worth twice a Cutter to the fleet; with Industry ticked first a timeline built fewer than one, and the fleet held 110 less (SE 9, 24 careers)" },
-    Case::Project { id: "foundation_grant", why: "484: every later run of the timeline opens with a pad, a smelter, three panels and two excavators, about 200 days of a poor run's work, for 3,000 credits and energy and titanium that stand at their caps" },
     Case::Project { id: "aegis", why: "the supership AEGIS, Aerospace's last row's project: in 296's read every timeline that completed it won its battle" },
     Case::Build { building: "proving_grounds", upto: 12, why: "Earth Tech's own maker in Act 2 (2 a day each): 296's winning set made 10-15x the generalist's Earth Tech from them, where the bit of everything, judging by credits, never buys one" },
 ];
@@ -230,6 +228,21 @@ thread_local! {
 /// Sets the building the `bar` knob bars (none: `None`).
 pub fn set_barred(building: Option<&'static str>) {
     BARRED.with(|x| x.set(building));
+}
+
+thread_local! {
+    /// The `no_project` knob's project (537: a read's A/B, paying against never), as `BARRED`.
+    static SHUNNED: std::cell::Cell<Option<&'static str>> = const { std::cell::Cell::new(None) };
+}
+
+/// Sets the project the `no_project` knob never pays for (none: `None`).
+pub fn set_shunned(project: Option<&'static str>) {
+    SHUNNED.with(|x| x.set(project));
+}
+
+/// Whether project `id` is never paid for.
+pub fn shunned(id: &str) -> bool {
+    SHUNNED.with(|x| x.get() == Some(id))
 }
 
 /// The table as text, a row a line (`hh-sim agents`, docs/generalist.md).

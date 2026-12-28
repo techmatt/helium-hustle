@@ -1231,14 +1231,13 @@ mod tests {
         assert!(sets > 10, "{sets} sets under {root}");
     }
 
-    /// (532) Each Hands-free runs entry has its plain program, and that program earns it: placed on a
-    /// run's first day in timeline 1, never touched again. Six careers (slow lane). Platform Vote's
-    /// has little to spare (536: one run starts and finishes the project), so it plays seed 3.
+    /// (532) Each Hands-free runs entry but Platform Vote has its plain program, and that program earns
+    /// it: placed on a run's first day in timeline 1, never touched again. Five careers (slow lane).
     #[test]
-    #[ignore = "slow lane: plays six careers through Act 1 and timeline 1"]
+    #[ignore = "slow lane: plays five careers through Act 1 and timeline 1"]
     fn each_plain_program_earns_its_hands_free_run_entry() {
         let config = load_config(&format!("../../{BASELINE}")).unwrap();
-        let entries: Vec<_> = achievements::entries("hands_free_runs").collect();
+        let entries: Vec<_> = achievements::entries("hands_free_runs").filter(|e| e.id != "platform_vote").collect();
         let results = crate::pool::par_map(entries.len(), 3, |i| {
             let id = entries[i].id.as_str();
             let set = read_set(&format!("../../configs/sim/achievements/{id}")).unwrap_or_else(|e| panic!("{e}"));
@@ -1256,11 +1255,44 @@ mod tests {
                 save: None,
                 from: None,
             };
-            let c = career(&config, if id == "platform_vote" { 3 } else { 1 }, &set, &opts).unwrap();
+            let c = career(&config, 1, &set, &opts).unwrap();
             c.achievements.iter().any(|e| e.split(' ').next() == Some(id)).then_some(()).ok_or((id, c.bests))
         });
         let missed: Vec<_> = results.into_iter().filter_map(Result::err).collect();
         assert!(missed.is_empty(), "{missed:?}");
+    }
+
+    /// (537) Platform Vote's set earns it in the third timeline of one of three medium careers at least (about
+    /// half get there). A run's credits have to pay a rank-5 project whole, and a plain program's do not
+    /// (experiments/results/537).
+    #[test]
+    #[ignore = "slow lane: plays two timelines and a set's third, three careers"]
+    fn platform_votes_set_earns_it_in_timeline_3() {
+        let config = load_config(&format!("../../{BASELINE}")).unwrap();
+        let set = read_set("../../configs/sim/achievements/platform_vote").unwrap();
+        let dir = "../../out/hh-sim-tests/platform_vote".to_string();
+        std::fs::create_dir_all(&dir).unwrap();
+        let play = |seed: u64| {
+            let first = Opts {
+                want: 2,
+                max_ticks: 4_000_000,
+                trace: false,
+                table: false,
+                reference: true,
+                start: Start::New,
+                without: Vec::new(),
+                stop_losing: None,
+                knobs: format!("commit=1,{}", agents::MEDIUM_KNOBS),
+                save: Some(dir.clone()),
+                from: None,
+            };
+            career(&config, seed, &set, &first).unwrap();
+            let from = Some(format!("{dir}/{{seed}}.json"));
+            career(&config, seed, &set, &Opts { want: 1, reference: false, save: None, from, ..first }).unwrap()
+        };
+        let careers = crate::pool::par_map(3, 3, |i| play(i as u64 + 1));
+        let earned = |c: &Played| c.achievements.iter().any(|e| e.split(' ').next() == Some("platform_vote"));
+        assert!(careers.iter().any(earned), "{:?}", careers.iter().map(|c| &c.bests).collect::<Vec<_>>());
     }
 
     /// (533) `--from`: a set takes over a saved career for one more timeline, on its first day, and

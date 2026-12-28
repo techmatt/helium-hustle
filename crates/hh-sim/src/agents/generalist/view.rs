@@ -76,7 +76,8 @@ pub(super) fn shipping(aim: &Aim, act2: bool) -> bool {
 
 /// The table's project ([`cases::projects`]) that is open and not completed, if any.
 pub(super) fn table_project(v: &View) -> Option<&'static str> {
-    cases::projects().find(|id| v.projects.iter().any(|x| x.id == *id && x.unlocked && !x.completed))
+    let open = |id: &str| v.projects.iter().any(|x| x.id == id && x.unlocked && !x.completed);
+    cases::projects().find(|id| !cases::shunned(id) && open(id))
 }
 
 /// Credits held back for the target: its price, and the land's when it is short of land.

@@ -1,33 +1,20 @@
 # The generalist's ships
 
-How the generalist ([generalist.md](generalist.md), *Projects*) funds its axis's rank-5
-project and its own ships and keeps its pads fueled late in a run. Numbers are strategy, not
+How the generalist ([generalist.md](generalist.md), *Projects*) funds its own ships and keeps its pads fueled
+late in a run; the timeline's own projects: [generalist-projects.md](generalist-projects.md). Numbers are strategy, not
 rules (docs/rulings/sim.md); each knob in one line:
 [rulings/sim-knobs-act2.md](rulings/sim-knobs-act2.md) (its pads and ships) and [rulings/sim-knobs.md](rulings/sim-knobs.md) (the rest).
 
-- **Its axis's rank-5 project** (291: the Power Export Treaty, the AI Consciousness Act, the
-  Universal Research Archive), in Act 2 once open and while the table's project is not, is
-  funded as any project beside the objective's, from what that one doesn't still need, when
-  it pays: the rest of its cost at buy prices (a quarter of that for a resource it makes) over
-  its rewards' worth a day (`reward_gain`: energy the cap throws away × the sale price;
-  Insight a day × 0.25 at 20 credits, less Introspect's circuits, plus its boredom relief at
-  the boredom price; half the science of the run's research over the run's days, at least 600, and
-  the Archive's science a day)
-  within 15 `payback`s (a timeline project outlasts a building about 15 times), and on once
-  paid into, whatever it pays that day. Like the ships it is paid from what the line before it and the
-  next purchase leave (519: the least share of a day's credits each had since 299 read level at every tier).
-- **Skilled's order in Act 2** (484; not with `simple_ships`): the class of most strength for its
-  price within `ship_reach` leads, and while credits pile up the timeline's own projects (the
-  Telescope's rebuild and the rank-5 one too) and the next classes are funded beside it, as each
-  takes at most its funding cap a day ([generalist-growth.md](generalist-growth.md)). The rules below
+- **Skilled's order in Act 2** (484; not with `simple_ships`): behind the projects that pay, the class of most
+  strength for its price within `ship_reach` leads, and while credits pile up the next classes are funded beside
+  it, as each takes at most its funding cap a day ([generalist-growth.md](generalist-growth.md)). The rules below
   choose those next classes, and are the whole rule for casual; medium pays a second class beside the
   first once credits pile up (`beside`, 519).
 - **Ships** (299): once the Ships group is open and the table's project is not, an open
   repeatable class is funded (319, `ships::ship_project`: of the classes within `ship_band`
   of the best strength per whole price at buy prices, the one completed least, so the fleet
-  mixes) the same way as the rank-5 project, from what the objective's project doesn't still
-  need, every completion again
-  (299). Once the career has felled the mothership and until it has Full Roster, each class
+  mixes) from what the objective's project, the projects that pay and the next purchase leave, every
+  completion again (299). Once the career has felled the mothership and until it has Full Roster, each class
   within a third (`roster_band`) of the best is built once a timeline first (326, the best of its read:
   [326's write-up](../experiments/results/326_telescope_rate_and_player_pass/README.md)).
   `ship_finish` (335, on): a class already paid into is funded until done before another,
@@ -39,13 +26,6 @@ rules (docs/rulings/sim.md); each knob in one line:
   at the arrival: 28% of the ship credits in 378's baseline. With every open class out of
   reach, no ship is funded, but `idle_ships` and `ship_day` still hold credits
   as for one; those credits count toward the reach, so the cheapest class comes back in.
-- **`grant`** (448; 100 by default, 0 off): a Science Institute Grant takes the ship's place when its worth
-  to the fleet beats the best class's strength at its price. Its worth is the points a day it adds
-  (its own and what its Focus moves, unticked tracks at half) × the days left, in rows, at
-  `ROW_STRENGTH` a row × the share of the calendar left. At today's numbers the first grant is worth
-  a quarter to a half of what its price buys in ships at best, so none takes a ship's place. One
-  is bought beside the ships while credits pile up in a timeline's first half
-  ([generalist-growth.md](generalist-growth.md), *Ships while it grows*).
 - **`ship_day`** (340; on, 0 off): in Act 2, once boredom is at 85% of its cap (`LATE_AT`, 484)
   with a class open, the building pick skips a bottleneck's maker and stops after the boredom cap's
   building, `pg_run`'s Proving Grounds excepted (they are Earth Tech's, not the run's), and

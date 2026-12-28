@@ -1,0 +1,34 @@
+var SPARE = 8
+var RICH_TI = 2000
+var ENGINES = 2
+var OPENED = 0
+var OPEN_CREDITS = 3000
+var LABS = 5
+var CENTERS = 4
+var RICH = 8000
+var GROW = 1000000
+
+@include long_start
+@include long_open
+research regolith_processing
+if regolith_processing researched
+  research geopolitical_intelligence
+if geopolitical_intelligence researched
+  research dream_protocols
+if dream_protocols researched
+  research panel_efficiency
+  research market_awareness
+  research shipping_efficiency
+  research cheapest
+@include long_rooms
+if energy per day > 2 or credits > GROW
+  if ice < 25
+    5x buy ice
+  build fabricator up to 1
+  build research_lab up to LABS
+  build data_center up to CENTERS
+  assign processors 4 all
+  build launch_pad up to 3
+  set pads he3 up to 4
+  build fabricator up to 3
+@include long_factory

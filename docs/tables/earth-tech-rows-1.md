@@ -34,7 +34,7 @@ The grid and the tracks' levers: [earth-tech.md](earth-tech.md). A cost is a pro
 | 5 | Pick one | Pick one: passive | Pick one of the parts below |  |
 | 5a | Heavy Lift | passive | Load Pads upgrade: +100% Cargo a Load. |  |
 | 5b | Launch pay +20% | passive | Launches: +20% Credits a launch pays. |  |
-| 6 | Laser Uplink | project | Project Laser Uplink (15,000 Credits, 1,500 Circuit Boards, 5,000 Energy): Sell Cloud Compute pays 100% more credits. Run Simulations pays 100% more credits. Earth's scientists make 2 more Earth Tech a day. |  |
+| 6 | Laser Uplink | project | Project Laser Uplink (25,000 Credits, 1,500 Circuit Boards, 8,000 Energy): Sell Cloud Compute pays 100% more credits. Run Simulations pays 100% more credits. Earth's scientists make 2 more Earth Tech a day. |  |
 | 7 | Mass Driver | building | A long rail launches cargo without pads or propellant. Building Mass Driver: Each Mass Driver adds a segment to a long rail that launches your cargo without pads or propellant. |  |
 | 8 | Aerospace Axiom | Axiom, passive | Cortex: +1 Vigilance Axiom. Cortex: +1 Talent point. | Load Pads upgrade: +10% Cargo a Load. |
 | 9 | Ranger-class | ship | Earth's yards build Rangers (railguns). |  |

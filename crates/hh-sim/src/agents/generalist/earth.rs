@@ -3,6 +3,15 @@
 use super::*;
 
 impl Generalist {
+    /// The Earth Tech the `want_row` read's project waits on (a row, or a part of one).
+    fn wanted_tech(&self) -> Option<&'static str> {
+        let p = content().project(self.want_project.filter(|_| self.want_row)?)?;
+        match &p.unlock {
+            Condition::EarthTech { tech } => Some(tech.as_str()),
+            _ => None,
+        }
+    }
+
     /// Earth Tech (272): each "Pick one" the table's part (else the first); the tracks
     /// ticked: the first of the table's rows not yet reached ([`cases::track_first`]), else
     /// the open passive track whose next row is nearest, plus Fringe until its first row, while
@@ -16,7 +25,8 @@ impl Generalist {
             .filter(|t| hh_core::modules::earth_tech::waiting(&p.session().state, t))
             .filter_map(|t| {
                 let parts: Vec<&str> = t.parts.iter().flatten().map(|x| x.id.as_str()).collect();
-                let part = cases::pick(&t.id).filter(|x| parts.contains(x)).or(parts.first().copied())?;
+                let own = self.wanted_tech().filter(|x| parts.contains(x));
+                let part = own.or(cases::pick(&t.id).filter(|x| parts.contains(x))).or(parts.first().copied())?;
                 Some(Action::EarthTechPick { upgrade: t.id.clone(), part: part.to_string() })
             })
             .collect();
@@ -69,6 +79,14 @@ impl Generalist {
                 want = vec![t];
             }
         }
+        // (537: the `want_row` read's track alone, until its row is reached.)
+        let row = self.wanted_tech().and_then(|tech| {
+            let part = |t: &&hh_core::content::EarthTech| t.parts.iter().flatten().any(|x| x.id == tech);
+            c.earth_tech.iter().find(|t| t.id == tech || part(t))
+        });
+        if let Some(t) = row.filter(|t| !reached(&t.id) && open(&t.track).is_some()) {
+            want = vec![t.track.as_str()];
+        }
         // A track with no passive growth (Fringe) grows only while ticked: ticked until
         // its first table row (Fringe Dividends) is reached, or when nothing else is (297:
         // ticked always, it took half of what was sent from the table's Industry and
@@ -116,7 +134,7 @@ impl Generalist {
                         .is_some_and(|n| x.progress.get("science").copied().unwrap_or(Fx::ZERO) < *n)
             })
         };
-        // (`grant`, 448: nor while the grant being funded does.)
+        // (Nor while the first of the timeline's own projects paid for does: 448, 537.)
         let project_science =
             matches!(aim, Aim::Project(id) if owes_science(id)) || self.granting.is_some_and(owes_science);
         // `funnel_day` (331; 600 by default since 332): from that run day on, from timeline 2,
