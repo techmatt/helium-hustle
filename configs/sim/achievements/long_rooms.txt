@@ -1,0 +1,6 @@
+# Stores, land and boredom relief.
+build battery up to 4
+if free land < 3
+  buy land
+build storage_depot up to 4
+build recreation_dome up to 5

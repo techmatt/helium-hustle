@@ -1,0 +1,14 @@
+var ENERGY_FLOOR = 30
+var THINK = 5
+var INTRO = 40
+
+while OPENED = 0
+  if energy > ENERGY_FLOOR
+    3x sell cloud compute
+if credits < 3000 and energy > ENERGY_FLOOR
+  5x sell cloud compute
+if credits > 4000 and energy < 60%
+  5x buy power
+if energy > INTRO%
+  if run number < THINK
+    5x introspect

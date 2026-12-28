@@ -660,14 +660,6 @@ pub(crate) fn track_rows(track: &str) -> &'static [&'static EarthTech] {
         .map_or(&[], Vec::as_slice)
 }
 
-/// Whether `track` has reached its last row this timeline (282: the achievements' "final
-/// research in a track", its capstone).
-pub fn final_reached(g: &GameState, track: &str) -> bool {
-    let rows = track_rows(track).iter();
-    let Some(last) = rows.clone().map(|t| t.row).max() else { return false };
-    rows.filter(|t| t.row == last).any(|t| reached(g, &t.id))
-}
-
 /// A track's lever factor (270, Matt's "track passive"): `1 + per_node × rows reached`, never
 /// below 0.
 pub fn lever_factor(g: &GameState, t: &EarthTechTrack) -> Fx {

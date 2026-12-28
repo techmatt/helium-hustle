@@ -1,0 +1,8 @@
+@startup
+@targets deep_thought, self_taught
+# Built on the long-run set (`big_earner`). Insight talents first, up to nine Data Centers, and Introspect
+# with every spare step.
+@cortex logic-root, serenity-cap, logic-rational, logic-introspect#0, logistics-head, rhetoric-income, serenity-humanist, serenity-introspect, serenity-dream, rhetoric-prices, logistics-steady, logistics-gather, logistics-power#0, rhetoric-cloud, rhetoric-fund, logic-science#0, logic-research, logistics-pads
+@include long_opening
+focus space
+load "economy" into 1

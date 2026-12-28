@@ -1,0 +1,8 @@
+if boredom > 20%
+  4x dream
+if credits > 1500
+  5x fund nationalists up to rank 4
+  5x fund humanists up to rank 4
+  5x fund rationalists up to rank 4
+if credits > 4000 and energy < 60%
+  2x buy power

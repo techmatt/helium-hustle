@@ -1,0 +1,10 @@
+# The factory behind the pads: inside the `if` that asks for spare energy.
+  build smelter up to 6
+  build refinery up to 8
+  build excavator up to 14
+  build arbitrage_engine up to ENGINES
+  build storage_depot up to 10
+  build lava_tube_vault up to 3
+  build ice_extractor up to 3
+  build electrolysis up to 2
+  build launch_pad up to 4

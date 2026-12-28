@@ -29,6 +29,7 @@ $S handsfree --seeds 1,2,3,4,5,6 --stop-losing 4 # stop once the mean score can'
 $S handsfree --reference --knobs ship_day=0    # a generalist variant (its knobs, as timelines')
 $S handsfree --seeds 1,2 --json                # a JSON line a career: falls as timelines --json, entries
 $S handsfree --seeds 1,2 --save out/me/cp      # each career's last state, for `timelines --from` (366)
+$S handsfree --programs DIR --from out/me/cp/{seed}.json --seeds 1,2 --timelines 1 --json   # the set plays on from there (533)
 ```
 
 Whether every program set still plays as it did on another build: `experiments/results/527_variable_lifetimes_timeline_and_forever/sets.py`
@@ -156,6 +157,14 @@ could be earned (`id have/target`, `id*` once earned; a hands-free row's entry o
 run or timeline is hands-free; entries settled by an event, the waves', First Profit and Arbitrageur, are
 left out). The
 achievement sets: `configs/sim/achievements/`.
+
+**A set in a later timeline (533).** `--from F` hands a saved career (`timelines --save F`; `{seed}` in F is
+the seed) to the set on its first day, with the career's talents and records, for `--timelines N` more; a win
+doesn't stop it. It closes the funnel the player before left open. With `--json`, `by_timeline` holds
+each entry's best standing in each timeline, the events' entries included. This is how achievement goals are read,
+at the timeline their row aims at (docs/rulings/achievements.md):
+`experiments/results/533_achievement_numbers_pass/read.py` saves the careers (`states`, ~1 minute) and plays a
+file of sets on 8 seeds (`batch`, ~3 s a career, 6 threads).
 
 ## Improving them
 

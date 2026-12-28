@@ -1,0 +1,14 @@
+var MIN_DEMAND = 40
+var BOARDS = 68
+
+if credits > 3000 and energy < 50%
+  buy power
+8x load pads
+if market awareness not researched or helium-3 demand >= MIN_DEMAND
+  launch pads he3
+if circuit boards demand >= BOARDS
+  launch pads circuits
+if launch_pad owned > 0 and propellant < 25
+  5x buy propellant
+if credits > RICH and propellant < 70%
+  5x buy propellant

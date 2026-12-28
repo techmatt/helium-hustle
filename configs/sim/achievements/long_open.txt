@@ -1,0 +1,19 @@
+# The base up to the first launch (a mine, the Depot before the Refinery, a Smelter, a pad), then
+# panels until SPARE energy a day is free. OPENED tells the earner the opening is over.
+while OPENED = 0
+  build excavator up to 3
+  build storage_depot up to 1
+  if storage_depot owned > 0
+    build refinery up to 1
+  build smelter up to 1
+  if launch_pad owned = 0 and titanium < 20
+    3x buy titanium
+  build launch_pad up to 1
+  set pads he3 up to 1
+  build solar_panel up to 4
+  if returning pads > 0 or credits > OPEN_CREDITS
+    OPENED = 1
+if energy per day < SPARE
+  if titanium < 50% and credits > RICH_TI
+    5x buy titanium
+  build solar_panel

@@ -74,8 +74,8 @@ pub enum AchievementCondition {
     /// Timeline: Ships-group ships built of `classes` classes (any Earth's yards build) this
     /// timeline (327).
     ShipClassesBuilt { classes: u32 },
-    /// Timeline: `tracks` Earth Tech tracks have reached their last row.
-    EarthTechFinal { tracks: u32 },
+    /// Timeline: `tracks` Earth Tech tracks have each reached `rows` upgrades.
+    EarthTechRows { rows: u32, tracks: u32 },
     /// Timeline: every Earth Tech track has reached `rows` rows by the end of `by_year`.
     EarthTechRowsByYear { rows: u32, by_year: i64 },
     /// At an arrival wave: wave `wave` (any wave, if absent) won with at least

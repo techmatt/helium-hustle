@@ -1,0 +1,8 @@
+@startup
+@targets first_profit
+# Built on the long-run set (`big_earner`). The shipper holds full pads of circuits until demand
+# reaches BOARDS: the same cargo pays by demand.
+@cortex logic-root, logistics-head, serenity-cap, rhetoric-income, rhetoric-prices, serenity-dream, logistics-steady, logistics-gather, serenity-sleep#0, serenity-humanist, rhetoric-cloud, logistics-power#0, rhetoric-fund, rhetoric-ranks#1, logic-science#0, logic-research, logistics-pads, logistics-cold
+@include long_opening
+focus space
+load "economy" into 1

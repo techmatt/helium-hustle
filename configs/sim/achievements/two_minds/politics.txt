@@ -1,5 +1,5 @@
-# Politics (Program D): Two Minds (rank 5, score 510, on two axes in one run) and Conscience
-# Vote (all three rank-5 projects in one timeline).
+# Politics (Program D): Two Minds (rank 5, score 510, on two axes in one run), and all three
+# rank-5 projects in one timeline.
 # Only Fund commands move a score: each Fund adds 1 (+20% with the axis's Cortex talent) and
 # takes 0.5 from both other axes. Funding two axes in turn nets each about +0.7 a pair, so
 # rank 5 on both takes ~1460 Funds in one run; one axis alone gets there in ~425.

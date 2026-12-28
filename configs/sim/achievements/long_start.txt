@@ -1,0 +1,10 @@
+# Three panels, then the two Blueprints with science bought at once.
+while solar_panel owned < 3
+  if titanium < 15
+    3x buy titanium
+  build solar_panel
+while advanced_blueprints not researched
+  if science < 20 and credits > 100
+    5x buy science
+  research basic_blueprints
+  research advanced_blueprints

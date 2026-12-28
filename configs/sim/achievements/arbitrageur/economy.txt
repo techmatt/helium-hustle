@@ -1,75 +1,29 @@
-# Economy (Program A, two processors), Freight Line's with two changes for Arbitrageur:
-# Market Awareness is the first research (the shipper reads demand), and ENGINES Arbitrage
-# Engines are built with the growth. The engines are what keeps the speculators' take
-# under 6%: with these two the entry was earned in 4 careers of 4 at 485's
-# 0.5 a day each (0.15 since 525, not read again).
-# The rest is Freight Line's: the opening (power, the mining chain, labs, research), then
-# the biggest Helium-3 chain power allows and three pads to ship it. Power is the ceiling:
-# a Helium-3 costs ~3 energy (refinery 2, excavators ~1), and each panel's titanium is half
-# again the last's, so a panel is bought whenever the day's surplus is under SPARE, its
-# titanium bought once credits pass RICH.
 var SPARE = 8
-var RICH = 2000
-var ENGINES = 2
+var RICH_TI = 2000
+var ENGINES = 6
+var OPENED = 0
+var OPEN_CREDITS = 3000
+var LABS = 5
+var CENTERS = 6
+var RICH = 8000
+var GROW = 1000000
 
-@include base
-if energy per day < SPARE
-  # Titanium from spare credits (the opening bought its own).
-  if titanium < 50% and credits > RICH
-    3x buy titanium
-  build solar_panel
-build smelter up to 1
-build launch_pad up to 1
-set pads he3 up to 1
-# The Fabricator (circuits for labs, domes, Data Centers) costs 10 ice, which nothing here mines.
-if fabricator owned < 1 and ice < 10
-  10x buy ice
-build fabricator up to 1
-build research_lab up to 2
-if run day > 250
-  # In order: a later one waits for the science of those before it.
-  # Market Awareness (100 science) shows demand, which the shipper reads; then freight's
-  # (excavators x1.5, panels +1, Load 5, half propellant).
-  research market_awareness
-  research regolith_processing
-  research panel_efficiency
-  research shipping_efficiency
-  research momentum_tether
-  research cheapest
-build battery up to 2
-build refinery up to 1
-if smelter owned > 0
-  build excavator up to 4
-build recreation_dome up to 5
-build storage_depot up to 4
-if free land < 3
-  buy land
-# Freight: past the opening, grow while power allows (a full store counts as room).
-if energy per day > 2 or energy > 60%
+@include long_start
+@include long_open
+@include long_research
+@include long_rooms
+if energy per day > 2 or credits > GROW
+  if ice < 25
+    5x buy ice
+  build fabricator up to 1
+  build research_lab up to LABS
+  build data_center up to 3
+  build arbitrage_engine up to ENGINES
+  assign processors 4 all
   build launch_pad up to 3
-  # One pad carries circuits: Helium-3 launched every few days keeps its demand low (each
-  # launch lowers its level, which drifts back slowly), while a circuit launch at rested
-  # demand pays well, which buys the Helium-3 launches' propellant. Each line waits
-  # for its own pad: `set pads` takes any pad it needs, so two lines asking for more than
-  # there are would swap them back and forth, dumping their cargo.
   if launch_pad owned > 1
     set pads circuits up to 1
   if launch_pad owned > 2
     set pads he3 up to 2
-  if ice < 25
-    5x buy ice
   build fabricator up to 2
-  # Titanium is the other ceiling (panels, refineries and pads all take more of it each
-  # time) while regolith piles up: Smelters are cheap.
-  build smelter up to 3
-  build refinery up to 8
-  build excavator up to 14
-  build data_center up to 2
-  # Each Arbitrage Engine removes speculators from every good's market a day (2 energy;
-  # Market Awareness opens it).
-  build arbitrage_engine up to ENGINES
-  # A price must fit under its resource's cap: the 10th panel's titanium (231) passes 5
-  # Depots' (220), and five hold a Lava-Tube Vault's 150 titanium (Aerospace row 1; a locked line is free
-  # until then), which stores as five Depots.
-  build storage_depot up to 8
-  build lava_tube_vault up to 1
+@include long_factory

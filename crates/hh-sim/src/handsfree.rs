@@ -58,7 +58,7 @@ pub const DIR: &str = "configs/sim/handsfree";
 pub const USAGE: &str = "\
   hh-sim handsfree [--programs DIR] [--seed S | --seeds A,B,...] [--timelines N] [--threads T] [--quiet] [--trace | --trace-table]
                    [--old-start | --reference [--granted]] [--config PATH] [--without metaprogramming,introspect]
-                   [--stop-losing MEAN] [--vars NAME=V,...] [--knobs k=v,...] [--json] [--save DIR]
+                   [--stop-losing MEAN] [--vars NAME=V,...] [--knobs k=v,...] [--json] [--save DIR] [--from STATE]
                                                    the hands-free benchmark (294, 296; docs/handsfree.md): the programs in
                                                    DIR (default configs/sim/handsfree) play from Act 2's first run, owning
                                                    every programming unlock and the Cortex, until the mothership is
@@ -83,11 +83,16 @@ pub const USAGE: &str = "\
                                                    in a farm record beside the text); each career's report lists
                                                    the achievement entries earned after the hand-over,
                                                    and each entry the set is for (`@targets`), earned or not;
-                                                   --save DIR (366): each career's last state as DIR/<seed>.json
+                                                   --save DIR (366): each career's last state as DIR/<seed>.json;
+                                                   --from STATE (533): the set takes over that saved state (`timelines
+                                                   --save`; `{seed}` in it is the seed) for N more timelines, a win not
+                                                   stopping it; its own config; --json then adds each entry's best standing by timeline
 ";
 
 /// Days between looks once the hands are off and the startup program isn't marked yet.
 const HANDS_OFF_LOOK: u64 = 5;
+/// Days between looks of a plain set's hand, its program placed (533).
+const PLAIN_LOOK: u64 = 100;
 /// `--trace` lists each tab's processors on a run's days up to this one (436).
 const START_DAYS: u64 = 6;
 /// `--trace` lists each tab's lines on this many days past a run's day 600 (519).
@@ -236,8 +241,9 @@ impl Agent for HandsFree {
             return self.generalist.next_look(p);
         }
         if self.plain {
-            // Every run's first day.
-            1
+            // Every run's first day: a run's end wakes the player (`career::drive`), and a look is
+            // most of a day's cost.
+            PLAIN_LOOK
         } else if self.marked {
             1000
         } else {
@@ -310,6 +316,8 @@ struct Watcher {
     /// entry settled as a timeline ends (wave 3's) is first seen on the next timeline's
     /// first tick, so it is stamped with the timeline that ended.
     at: (u32, String),
+    /// `--from` (533): a saved state played on.
+    resumed: bool,
 }
 
 /// `--stop-losing MEAN` (305): each seed's best possible score so far (a career not begun 1,
@@ -468,15 +476,21 @@ impl Watcher {
     /// The hand-over, once Act 2's first run has started.
     fn hand_over_now(&mut self, s: &mut Session) -> Result<(), String> {
         if !self.reference && self.granted.is_none() && act2(&s.state) {
-            let without: Vec<&str> = self.without.iter().map(String::as_str).collect();
-            self.granted = Some(hand_over(&s.rules, &mut s.state, &self.set, self.old_start, &without)?);
-            self.start = Some((s.state.tick, s.state.saga.timeline.as_ref().map_or(0, |t| t.number)));
-            self.handed.store(true, Ordering::Relaxed);
+            self.hand_over_here(s)?;
         } else if self.reference && self.granted_reference && self.granted.is_none() && act2(&s.state) {
             // `--reference --granted`: the generalist plays on with the new start's unlocks.
             self.granted = Some(grant(&mut s.state, false));
             self.start = Some((s.state.tick, s.state.saga.timeline.as_ref().map_or(0, |t| t.number)));
         }
+        Ok(())
+    }
+
+    /// The hand-over, whatever the run (533: `--from`, a timeline's first run, before any retirement).
+    fn hand_over_here(&mut self, s: &mut Session) -> Result<(), String> {
+        let without: Vec<&str> = self.without.iter().map(String::as_str).collect();
+        self.granted = Some(hand_over(&s.rules, &mut s.state, &self.set, self.old_start, &without)?);
+        self.start = Some((s.state.tick, s.state.saga.timeline.as_ref().map_or(0, |t| t.number)));
+        self.handed.store(true, Ordering::Relaxed);
         Ok(())
     }
 
@@ -497,6 +511,10 @@ impl Watcher {
             }
         }
         self.at = (tl, here);
+        // 533: the chronicle reads them by timeline.
+        if self.resumed {
+            return;
+        }
         for a in &hh_core::content::content().achievements {
             if achievements::closed(&s.rules, g, a).is_some() {
                 continue;
@@ -697,6 +715,11 @@ pub struct Played {
     /// (328) Each entry's best standing while it could be earned, `id have/target` (`id*`:
     /// earned).
     pub bests: Vec<String>,
+    /// (533) `--from`: each entry's best standing by timeline, as `timelines --json` reads it.
+    pub by_timeline: Vec<(String, u32, Fx)>,
+    /// (533) `--from`: the timelines the state had ended and the entries it held.
+    pub before: u32,
+    pub held: Vec<String>,
 }
 
 /// (345) `--json`: a career's falls as `timelines --json` writes them (each wave's ratio and
@@ -709,6 +732,9 @@ pub struct CareerJson<'a> {
     pub falls: &'a [Fall],
     pub achievements: &'a [String],
     pub bests: &'a [String],
+    /// (533) `--from`: each entry's best standing by timeline: entry, timeline, best.
+    #[serde(skip_serializing_if = "<[_]>::is_empty")]
+    pub by_timeline: &'a [(String, u32, Fx)],
     /// Where it ran out of ticks before its last timeline ended, if it did.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub short: Option<&'a crate::timelines::Stopped>,
@@ -723,6 +749,7 @@ impl Played {
             falls: &self.falls,
             achievements: &self.achievements,
             bests: &self.bests,
+            by_timeline: &self.by_timeline,
             short: self.short.as_ref(),
         }
     }
@@ -768,16 +795,31 @@ pub struct Opts {
     /// `--save DIR` (366): each career's state as it stops, written to `DIR/<seed>.json`
     /// (`timelines --from` plays on from it).
     pub save: Option<String>,
+    /// `--from STATE` (533): the saved state the set takes over, in place of a new game.
+    pub from: Option<String>,
 }
 
 /// Plays one career: the generalist to Act 2, then the set, through `want` timelines or the
 /// first win.
 pub fn career(config: &hh_core::Config, seed: u64, set: &Set, o: &Opts) -> Result<Played, String> {
-    let Opts { want, max_ticks, trace, table, reference, start, ref without, ref stop_losing, ref knobs, ref save } =
-        *o;
+    let Opts {
+        want,
+        max_ticks,
+        trace,
+        table,
+        reference,
+        start,
+        ref without,
+        ref stop_losing,
+        ref knobs,
+        ref save,
+        ref from,
+    } = *o;
     #[cfg(not(target_arch = "wasm32"))]
     let clock = std::time::Instant::now();
-    let mut s = Session::new(config, seed, None)?;
+    let frozen = crate::timelines::Frozen { from: from.clone(), ..Default::default() };
+    let (mut s, want) = crate::timelines::start(config, seed, want, &frozen)?;
+    let before = s.state.saga.ended;
     if stop_losing.as_ref().is_some_and(|x| x.stopped()) {
         // Stopped before it began.
         return Ok(Played {
@@ -795,6 +837,9 @@ pub fn career(config: &hh_core::Config, seed: u64, set: &Set, o: &Opts) -> Resul
             short: None,
             achievements: Vec::new(),
             bests: Vec::new(),
+            by_timeline: Vec::new(),
+            before: 0,
+            held: Vec::new(),
         });
     }
     let handed = Arc::new(AtomicBool::new(false));
@@ -811,7 +856,7 @@ pub fn career(config: &hh_core::Config, seed: u64, set: &Set, o: &Opts) -> Resul
         plain: set.plain() && !reference,
     };
     let mut w = Watcher {
-        chron: Chronicle::new(&s, want, true),
+        chron: if from.is_some() { Chronicle::resumed(&s, want) } else { Chronicle::new(&s, want, true) },
         set: set.clone(),
         handed,
         granted: None,
@@ -829,7 +874,16 @@ pub fn career(config: &hh_core::Config, seed: u64, set: &Set, o: &Opts) -> Resul
         earned: Vec::new(),
         best: BTreeMap::new(),
         at: (0, String::new()),
+        resumed: from.is_some(),
     };
+    // 533: entries the state already held are not the set's.
+    let held = s.state.career.achievements.clone();
+    if from.is_some() {
+        // The funnel the last player left open would send every lab's science to Earth: a player
+        // setting up a run for one entry closes it first.
+        s.state.saga.earth_tech.funnel = 0;
+        w.hand_over_here(&mut s)?;
+    }
     drive(&mut s, &mut agent, max_ticks, &mut w)?;
     if let Some(dir) = save {
         let f = format!("{dir}/{seed}.json");
@@ -870,7 +924,14 @@ pub fn career(config: &hh_core::Config, seed: u64, set: &Set, o: &Opts) -> Resul
                 format!("{id}{star} {}/{}", short(*have), short(*target))
             })
             .collect(),
-        achievements: w.earned,
+        achievements: w
+            .earned
+            .into_iter()
+            .filter(|e| !e.split(' ').next().is_some_and(|id| held.contains(id)))
+            .collect(),
+        by_timeline: w.chron.bests(),
+        before,
+        held: held.into_iter().collect(),
     })
 }
 
@@ -899,9 +960,9 @@ impl Read {
         length_text(self.shown_set())
     }
 
-    /// A career's score: the timeline of its win, else `want + 1`.
+    /// A career's score: the timeline of its win (`--from`: counted from the state), else `want + 1`.
     pub fn score(&self, c: &Played) -> u32 {
-        c.won().unwrap_or(self.opts.want + 1)
+        c.won().map_or(self.opts.want + 1, |tl| tl - c.before)
     }
 }
 
@@ -962,7 +1023,7 @@ pub fn parse(args: &[String]) -> Result<Option<Read>, Fail> {
     let mut stop_bar: Option<f64> = None;
     let mut dir = DIR.to_string();
     let mut knobs = String::new();
-    let mut save = None;
+    let (mut save, mut from) = (None, None);
     let mut it = args.iter();
     while let Some(a) = it.next() {
         let mut val = || it.next().cloned().ok_or_else(|| Fail::Usage(format!("{a} needs a value")));
@@ -989,6 +1050,7 @@ pub fn parse(args: &[String]) -> Result<Option<Read>, Fail> {
             "--config" => config_path = val()?,
             "--knobs" => knobs = val()?,
             "--save" => save = Some(val()?),
+            "--from" => from = Some(val()?),
             "--without" => without = val()?.split(',').map(|s| s.trim().to_string()).collect(),
             // 328: a loadout search's axes: the set's variables at other start values.
             "--vars" => {
@@ -1032,6 +1094,12 @@ pub fn parse(args: &[String]) -> Result<Option<Read>, Fail> {
     if !without.is_empty() && (start != Start::New || reference) {
         return usage("handsfree: --without leaves parts out of the new start only");
     }
+    if from.is_some() && (config_path != BASELINE || stop_bar.is_some()) {
+        return usage("handsfree: --from plays a state on its own config and has no score to stop at (no --config, no --stop-losing)");
+    }
+    if from.is_some() && (reference || old_start) {
+        return usage("handsfree: --from hands a saved state to the set (the generalist's own: timelines --from)");
+    }
     let mut set = read_set(&dir).map_err(Fail::Usage)?;
     set.override_vars(&vars).map_err(Fail::Usage)?;
     if set.plain() && (old_start || !without.is_empty()) {
@@ -1040,7 +1108,8 @@ pub fn parse(args: &[String]) -> Result<Option<Read>, Fail> {
     let config = load_config(&config_path)?;
     let rules = Rules::new(&config).map_err(Fail::Check)?;
     let stop_losing = stop_bar.map(|bar| Arc::new(StopLosing::new(bar, &seeds)));
-    let opts = Opts { want, max_ticks: 4_000_000, trace, table, reference, start, without, stop_losing, knobs, save };
+    let opts =
+        Opts { want, max_ticks: 4_000_000, trace, table, reference, start, without, stop_losing, knobs, save, from };
     Ok(Some(Read { seeds, threads, threads_given, quiet, json, set, config, rules, opts }))
 }
 
@@ -1184,12 +1253,48 @@ mod tests {
                 stop_losing: None,
                 knobs: String::new(),
                 save: None,
+                from: None,
             };
             let c = career(&config, 1, &set, &opts).unwrap();
             c.achievements.iter().any(|e| e.split(' ').next() == Some(id)).then_some(()).ok_or((id, c.bests))
         });
         let missed: Vec<_> = results.into_iter().filter_map(Result::err).collect();
         assert!(missed.is_empty(), "{missed:?}");
+    }
+
+    /// (533) `--from`: a set takes over a saved career for one more timeline, on its first day, and
+    /// what the career had earned is not the set's.
+    #[test]
+    #[ignore = "slow lane: plays timeline 1 and a set's timeline 2"]
+    fn a_set_takes_over_a_saved_career() {
+        let config = load_config(&format!("../../{BASELINE}")).unwrap();
+        let read = |id: &str| read_set(&format!("../../configs/sim/achievements/{id}")).unwrap();
+        let dir = "../../out/hh-sim-tests/from".to_string();
+        std::fs::create_dir_all(&dir).unwrap();
+        let mut opts = Opts {
+            want: 1,
+            max_ticks: 4_000_000,
+            trace: false,
+            table: false,
+            reference: false,
+            start: Start::New,
+            without: Vec::new(),
+            stop_losing: None,
+            knobs: String::new(),
+            save: Some(dir.clone()),
+            from: None,
+        };
+        let before = career(&config, 1, &read("standing_order"), &opts).unwrap();
+        let had = |c: &Played| -> Vec<String> {
+            c.achievements.iter().filter_map(|e| e.split(' ').next().map(String::from)).collect()
+        };
+        assert!(had(&before).contains(&"standing_order".to_string()), "{:?}", before.achievements);
+        opts.save = None;
+        opts.from = Some(format!("{dir}/{{seed}}.json"));
+        let after = career(&config, 1, &read("standing_order"), &opts).unwrap();
+        assert!(!had(&after).contains(&"standing_order".to_string()), "held already: {:?}", after.achievements);
+        let best = |id: &str| after.by_timeline.iter().find(|(e, tl, _)| e.starts_with(id) && *tl == 2).map(|b| b.2);
+        assert!(best("standing_order").is_some_and(|b| b >= Fx::from_int(10)), "{:?}", after.by_timeline);
     }
 
     /// (527) A program the startup one loads over its own tab may name the variables it declared.

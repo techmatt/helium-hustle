@@ -1,0 +1,14 @@
+# The shipper (C): fill the pads, and launch a good only while its demand is MIN_DEMAND or more.
+var MIN_DEMAND = 40
+
+if credits > 3000 and energy < 50%
+  buy power
+8x load pads
+if market awareness not researched or helium-3 demand >= MIN_DEMAND
+  launch pads he3
+if market awareness not researched or circuit boards demand >= MIN_DEMAND
+  launch pads circuits
+if launch_pad owned > 0 and propellant < 25
+  5x buy propellant
+if credits > RICH and propellant < 70%
+  5x buy propellant

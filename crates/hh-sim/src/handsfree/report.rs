@@ -54,7 +54,8 @@ pub fn report(r: &Rules, c: &Played, set: Option<&Set>, quiet: bool, timed: bool
             .flat_map(Set::targets)
             .map(|id| {
                 let earned = c.achievements.iter().find(|a| a.split(' ').next() == Some(id));
-                earned.cloned().unwrap_or_else(|| format!("{id} not earned"))
+                let held = c.held.iter().any(|h| h == id);
+                earned.cloned().unwrap_or_else(|| format!("{id} {}", if held { "held already" } else { "not earned" }))
             })
             .collect();
         if !targets.is_empty() {

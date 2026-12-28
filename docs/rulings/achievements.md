@@ -22,13 +22,33 @@ generated from content: [tables/achievements.md](../tables/achievements.md).
   Metaprogramming is owned), row 4. Ordinary rows show at a main quest Matt chose (321; the
   table), once any entry of the row is earned, or once 4 of the **ordinary** row before are; a
   hands-free row neither reveals another nor is revealed by one.
-  Hands-free runs each teach one thing a program can do and are reasonably straightforward: each
-  number is about three quarters of what a short, plain program without Metaprogramming earns at
-  Act 2's start (one per entry in `configs/sim/achievements/`). Hands-free timelines ask for a
-  timeline that plays itself; their credits and Insight are about the shipped hands-free set's
-  median timeline. The names of the new entries are placeholders.
-  *Default (532):* Set in Stone is 5 years, a little over three quarters: a run that does nothing
-  lasts more than 4 before boredom ends it, so 4 would not ask for Dream.
+  Hands-free runs each teach one thing a program can do and are reasonably straightforward (one
+  short, plain program without Metaprogramming per entry in `configs/sim/achievements/`). Hands-free
+  timelines ask for a timeline that plays itself. The names of the new entries are placeholders.
+  *Default (532):* Set in Stone is 5 years: a run that does nothing lasts more than 4 before
+  boredom ends it, so 4 would not ask for Dream.
+- **Each row aims at a timeline (Matt, Dec 27; 533).** Row `n` is the timeline where an **average**
+  player, trying for the entry, finds it reasonably straightforward; "timeline" stands for the
+  bonuses a player holds by then.
+
+  | Hands-free runs | Ordinary 1 | Ordinary 2 | Ordinary 3 | Hands-free timelines | Ordinary 4 |
+  |---|---|---|---|---|---|
+  | 2 | 2 | 3 | 4 | 5 | 6 |
+
+  The number comes from the average player (the sims' medium) at `n`, with a little to spare; a
+  mediocre one (casual) gets it around `n + 2` without too much trouble. Getting it well before `n`
+  should take some skill; it is fine if optimal play earns everything in timeline 2. Matt's reasons:
+  - Rows are bonuses, never critical, so don't over-optimize: one read, then judgment.
+  - Entries are earned in runs set up for them, so ordinary play is the wrong test. Where a program
+    aimed at an entry reaches little, suspect the program before making the goal tiny.
+  - Skill goals (Boomtown, Quick Study, Squeeze Play, Endless Run, Long Haul and the like) are
+    medium, leaning high: bonuses barely help and players focus on them and get them some day. No
+    player should have to over-optimize.
+  - Credit goals separate late timelines weakly, since the credit record levels off: in the last
+    row a clear step up beats a fine one.
+  - Fleet and wave entries wait for the battles to be final.
+
+  *Default (533):* read on Act 2's calendar (to 2200), not the shorter one after the draft repel. How each goal was read: [533's results](../../experiments/results/533_achievement_numbers_pass/README.md).
 - **What hands-free means (Matt, Dec 27; 532).** One rule for both rows, with no exceptions either
   way: **an action by hand breaks it only if a program line can do it.** So pausing a pad, setting it to
   No cargo and changing the loading priority don't; only the pad and Mass Driver settings a line can set do, and
@@ -47,13 +67,15 @@ generated from content: [tables/achievements.md](../tables/achievements.md).
   numbered; ordinary rows stay neutral. *Default (429, 532):* the Programs tab row shows the
   marker short, so Program E fits beside it at 1280.
 - **Single entries.** Conscience Vote (row 2) is all three rank-5 ideology projects completed by
-  2150 in one timeline (Matt, Dec 10; 324; the year Dec 27, 532, so that it stays apart from Three
-  Platforms), none carried into a super timeline (Dec 11; 330). Broad Front is 4 rows on every
-  Earth Tech track by 2150 (Matt, Dec 11; was 5). Generous Neighbor is 1,000 Insight to ATLAS in
-  one timeline, counted across its runs (Matt, Dec 15; 377; was 750 in one run). Boomtown is 15
+  a set year in one timeline (Matt, Dec 10; 324; a year Dec 27, 532, so that it stays apart from Three
+  Platforms), none carried into a super timeline (Dec 11; 330). Broad Front is breadth, some upgrades
+  on every Earth Tech track by a year (Matt, Dec 11); Twin Tracks (Twin Capstones until 533, when it
+  meant the last upgrade) is depth in two and Long Research in one, each a number of upgrades (Matt,
+  Dec 27; 533). Generous Neighbor is Insight to ATLAS in
+  one timeline, counted across its runs (Matt, Dec 15; 377). Boomtown is 15
   buildings owned by day 100, each counted once, granted ones included (Matt, Dec 22; 453: as hard
-  as before with the Foundation Grant). Numbers of the ordinary entries are provisional, from
-  generalist reads; specialized-program calibration later (Matt, 321).
+  as before with the Foundation Grant; kept Dec 27, 533). Two Minds says that only ranks gained this
+  run count (Matt, Dec 27; 533).
   *Defaults (321):* Powerhouse counts program commands' energy only; Arbitrageur reads
   run-years with a launch-pay floor; "field every class" is a Ships-group ship of each class
   Earth builds (AEGIS no class; 327: any 3 classes, at its ship prices); the battle entries

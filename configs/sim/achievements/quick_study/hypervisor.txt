@@ -1,0 +1,8 @@
+@startup
+@targets quick_study
+# Built on the long-run set (`big_earner`). Two Research Labs and science bought with spare credits
+# come before the pad: the five cheapest research cost about 300 science.
+@cortex logic-root, logistics-head, serenity-cap, rhetoric-income, rhetoric-prices, serenity-dream, logistics-steady, logistics-gather, serenity-sleep#0, serenity-humanist, rhetoric-cloud, logistics-power#0, rhetoric-fund, rhetoric-ranks#1, logic-science#0, logic-research, logistics-pads, logistics-cold
+@include long_opening
+focus space
+load "economy" into 1

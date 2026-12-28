@@ -1,7 +1,7 @@
 @startup
-@targets conscience_vote, two_minds
+@targets two_minds, full_mind, self_taught
 # Hypervisor: the shipped set's (its opening and its three-pad economy) plus a politics tab (D)
-# for Two Minds and Conscience Vote. The startup mark reloads it into Program A at every run's
+# for Two Minds. The startup mark reloads it into Program A at every run's
 # start, one processor on it (436): C takes one, B the rest; past the opening the economy gives
 # D every processor the run gains.
 # Cortex: the shipped order with the two late ideology talents moved up behind

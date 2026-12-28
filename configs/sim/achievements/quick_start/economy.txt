@@ -1,6 +1,6 @@
 # Economy (Program A, one processor). Every run opens on Boomtown (15 buildings by day 100;
-# this opening is sized for 22, the goal before 453) and Quick Study (5 research by day
-# 200), then plays the shipped economy.
+# this opening is sized for 22, the goal before 453) and four research by day 200, then plays the
+# shipped economy (Quick Study's five: the `quick_study` set).
 #
 # A run starts with a Data Center and a Solar Panel; the 20 others cost ~1,500 credits,
 # 500 of them the Cortex's Head start's and the rest from the earner's compute (5 a go, 3
@@ -21,7 +21,7 @@ if run day < OPENING
   research basic_blueprints
   research advanced_blueprints
   # Cheapest copies first. The Lab reveals the cheap research (Regolith Processing 100,
-  # Panel Efficiency 150, Liquid Cooling 200) that, with the Blueprints, makes Quick Study.
+  # Panel Efficiency 150, Liquid Cooling 200).
   # Ice Extractors and Electrolysis (25 and 50 credits, 1 land) wait on Propellant
   # Synthesis, on sale only after a career's 4th shipment.
   while run day < OPENING

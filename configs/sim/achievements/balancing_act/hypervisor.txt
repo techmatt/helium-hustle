@@ -1,0 +1,8 @@
+@startup
+@targets balancing_act
+# Built on the long-run set (`big_earner`). The calmer funds all three ideologies side by side up to rank
+# 4; Introspect in the first runs opens the three talents that raise what a Fund gives.
+@cortex logic-root, logistics-head, logic-rational, serenity-cap, serenity-humanist, vigilance-nationalist, rhetoric-income, rhetoric-decay, rhetoric-prices, serenity-dream, logistics-steady, logistics-gather, rhetoric-cloud, logistics-power#0, logic-science#0, rhetoric-fund, rhetoric-ranks#1
+@include long_opening
+focus space
+load "economy" into 1

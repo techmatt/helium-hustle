@@ -51,7 +51,7 @@ days counts toward the day just played), this run's totals, or this timeline's.
 | `insight_in_timeline` | this timeline's Insight made (less what ATLAS takes; `Timeline.insight_made`, so none it started with) reaches `at_least` |
 | `talent_points_spent` | talent points held in the active Cortex setup (`Career.cortex`: a build queued for the next retirement counts once it takes over, [cortex.md](cortex.md), *Switching*) reach `at_least` |
 | `ship_classes_built` | a Ships-group ship ([projects-ships.md](projects-ships.md)) has been built this timeline (in a super timeline, not one carried in: 322) of `classes` classes, any Earth's yards build (`earth_builds`: Picket and Cutter, then each "-class" row held; AEGIS is no class; 327: was every one of them, at least `classes`) |
-| `earth_tech_final` | at least `tracks` Earth Tech tracks have reached their last row this timeline |
+| `earth_tech_rows` | at least `tracks` Earth Tech tracks have each reached `rows` upgrades (rows) this timeline; the bar shows the short track's count |
 | `earth_tech_rows_by_year` | every Earth Tech track has reached `rows` rows, in a year up to `by_year` |
 | `wave_won_keeping_ships` | at an arrival wave won (wave `wave`, any wave if absent): at least `share_at_least` of the ships that met it are still alive |
 | `wave_won_at_ratio` | at an arrival wave won (any wave): its strength ratio as it began (Earth's estimate over the swarm's, the battle summary's: [arrival.md](arrival.md)) was at least `ratio_at_least` |
@@ -147,9 +147,10 @@ Conditions, rows and rewards are content (`content/achievements.json`, `content/
 `content/achievement_rows.json`: six rows, each with its `stage`, `reveal`, `reward` and
 `reward_description`, and `hands_free` (`run` or `timeline`) on the two hands-free ones. `content/achievements.json`: six entries a row (Matt's Dec 9-10 set,
 321; the hands-free rows, 532), each with its `row`, one `condition` and a `description` (display text). The hands-free
-entries' numbers and the program that earns each: `configs/sim/achievements/README.md` and
-`experiments/results/532_handsfree_achievement_rows_and_ideology_floor/`. The other entries' provisional numbers and how each was
-set: `experiments/results/321_achievements_overhaul/`; the battle entries' re-set to 327's
+entries: `experiments/results/532_handsfree_achievement_rows_and_ideology_floor/`. Every number but the four
+battle entries' is aimed at a timeline, one a row ([rulings](../rulings/achievements.md)), as read in
+`experiments/results/533_achievement_numbers_pass/`; the battle entries' (Iron Wall, Full Roster, Unmanned Defense,
+Overwhelming Force) were set to 327's
 wave scale and ship prices (Full Roster's condition to any classes), by 321's targets:
 `experiments/results/327_wave_strength_scale/`, and to 330's and 331's scales (Iron Wall,
 Overwhelming Force; 331 on the hands-free set's careers, skilled winning no wave 3 at its scale):

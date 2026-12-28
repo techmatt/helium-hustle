@@ -11,9 +11,9 @@ A row pays its reward once at most 1 of its entries is missing. A row also shows
 | Name | Goal |
 |---|---|
 | Set in Stone | Have a hands-free run last 5 years. |
-| Year of Rails | Earn 1,350 credits by day 365 of a hands-free run. |
-| Autopilot Fortune | Earn 10,500 credits in a hands-free run. |
-| Standing Order | Finish 8 research items in a hands-free run. |
+| Year of Rails | Earn 1,700 credits by day 365 of a hands-free run. |
+| Autopilot Fortune | Earn 15,000 credits in a hands-free run. |
+| Standing Order | Finish 10 research items in a hands-free run. |
 | Full Manifest | Launch a full pad of each of the four goods in a hands-free run. |
 | Platform Vote | Finish any ideology's rank-5 project (Power Export Treaty, AI Consciousness Act, Universal Research Archive) in a hands-free run. |
 
@@ -23,12 +23,12 @@ A row pays its reward once at most 1 of its entries is missing. A row also shows
 
 | Name | Goal |
 |---|---|
-| First Profit | Complete a circuit-board shipment worth 3,000 credits. |
+| First Profit | Complete a circuit-board shipment worth 2,750 credits. |
 | Powerhouse | Have your programs spend 25 energy in one day (building purchases don't count). |
 | Boomtown | Own 15 buildings by day 100 of a run. |
-| Squeeze Play | Run Promote 650 times in one run. |
+| Squeeze Play | Run Promote 2,500 times in one run. |
 | Quick Study | Complete 5 research items by day 200 of a run. |
-| Sweet Dreams | Relieve 2,400 boredom by Dreaming in one run. |
+| Sweet Dreams | Relieve 10,000 boredom by Dreaming in one run. |
 
 ## Row 2 (Act 2)
 
@@ -36,12 +36,12 @@ A row pays its reward once at most 1 of its entries is missing. A row also shows
 
 | Name | Goal |
 |---|---|
-| Helium Flood | Ship 300 Helium-3 in a single day. |
-| Long Haul | Have a single run last 8 years. |
+| Helium Flood | Ship 400 Helium-3 in a single day. |
+| Long Haul | Have a single run last 15 years. |
 | Freight Line | Complete 200 shipments in one run. |
-| Conscience Vote | Complete all three rank-5 ideology projects (Power Export Treaty, AI Consciousness Act, Universal Research Archive) by 2150 in one timeline. |
-| Full Mind | Spend 11 talent points in one timeline. |
-| Two Minds | Reach rank 5 in two ideologies in one run. |
+| Conscience Vote | Complete all three rank-5 ideology projects (Power Export Treaty, AI Consciousness Act, Universal Research Archive) by 2180 in one timeline. |
+| Full Mind | Spend 13 talent points in one timeline. |
+| Two Minds | Reach rank 5 in two ideologies in one run. Only ranks gained this run count. |
 
 ## Row 3 (Act 2)
 
@@ -49,10 +49,10 @@ A row pays its reward once at most 1 of its entries is missing. A row also shows
 
 | Name | Goal |
 |---|---|
-| Deep Thought | Earn 1,850 Insight in one run. |
-| Railgun | Move 3,500 cargo by Mass Driver in one run. |
-| Arbitrageur | In one year of a run, have launches pay 15,000 credits while the speculators take under 6% of what those launches would pay. |
-| Broad Front | Reach 4 upgrades on every Earth Tech track by 2150. |
+| Deep Thought | Earn 5,000 Insight in one run. |
+| Railgun | Move 1,000 cargo by Mass Driver in one run. |
+| Arbitrageur | In one year of a run, have launches pay 12,000 credits while the speculators take under 6% of what those launches would pay. |
+| Broad Front | Reach 2 upgrades on every Earth Tech track by 2180. |
 | Iron Wall | Win the second arrival wave without losing a ship. |
 | Full Roster | Build ships of 3 different classes (AEGIS aside) in one timeline. |
 
@@ -62,12 +62,12 @@ A row pays its reward once at most 1 of its entries is missing. A row also shows
 
 | Name | Goal |
 |---|---|
-| Perpetual Motion | Earn 400,000 credits in a hands-free timeline. |
-| Self-Taught | Earn 6,000 Insight in a hands-free timeline. |
+| Perpetual Motion | Earn 650,000 credits in a hands-free timeline. |
+| Self-Taught | Earn 12,000 Insight in a hands-free timeline. |
 | Three Platforms | Complete all three rank-5 ideology projects in a hands-free timeline. |
 | Balancing Act | Hold rank 3 in all three ideologies at once in a hands-free timeline. |
 | Unmanned Defense | Win an arrival wave in a hands-free timeline. |
-| Long Research | Reach the last upgrade of any Earth Tech track in a hands-free timeline. |
+| Long Research | Reach 6 upgrades on any one Earth Tech track in a hands-free timeline. |
 
 ## Row 4 (Act 2)
 
@@ -75,12 +75,12 @@ A row pays its reward once at most 1 of its entries is missing. A row also shows
 
 | Name | Goal |
 |---|---|
-| Big Earner | Earn 90,000 credits in one run. |
+| Big Earner | Earn 300,000 credits in one run. |
 | Overwhelming Force | Win an arrival wave with 2.35 times the swarm's strength. |
-| Timeline Tycoon | Earn 500,000 credits in a timeline. |
-| Twin Capstones | Reach the last upgrade of any two Earth Tech tracks in one timeline. |
-| Generous Neighbor | Give ATLAS 1,000 Insight in one timeline. |
-| Endless Run | Have a single run last 13 years. |
+| Timeline Tycoon | Earn 850,000 credits in a timeline. |
+| Twin Tracks | Reach 5 upgrades on two Earth Tech tracks in one timeline. |
+| Generous Neighbor | Give ATLAS 25,000 Insight in one timeline. |
+| Endless Run | Have a single run last 20 years. |
 
 ## Wave achievements
 

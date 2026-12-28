@@ -1,0 +1,12 @@
+# Research in order: what feeds the base, Market Awareness, Dream, then the cheapest left.
+research regolith_processing
+if regolith_processing researched
+  research panel_efficiency
+if panel_efficiency researched
+  research market_awareness
+  research dream_protocols
+if dream_protocols researched
+  research shipping_efficiency
+  research recreation_dome_blueprints
+if recreation_dome_blueprints researched
+  research cheapest

@@ -17,6 +17,8 @@ pub(super) fn hand_over(
     without: &[&str],
 ) -> Result<Vec<&'static str>, String> {
     let pr = r.view(g);
+    // 533: a career past timeline 1 may hold a startup mark, an index into the library replaced here.
+    g.career.startup = None;
     g.career.library = set.programs.iter().map(|p| Loadout::new(p.name.clone(), p.entries.clone())).collect();
     prog::variables::refresh(r, g);
     // 524: each program is read with the variables of all that the startup one loads.

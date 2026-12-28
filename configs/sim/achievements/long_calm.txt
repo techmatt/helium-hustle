@@ -1,0 +1,10 @@
+# The calmer (D): Dream while boredom is over CALM% of its cap, else Introspect; Buy Power when rich.
+var CALM = 10
+
+pick building_energy_cut
+while boredom > CALM%
+  dream
+if credits > 4000 and energy < 60%
+  2x buy power
+else
+  2x introspect

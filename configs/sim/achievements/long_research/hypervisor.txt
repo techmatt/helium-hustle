@@ -1,0 +1,8 @@
+@startup
+@targets long_research
+# Built on the long-run set (`big_earner`). The funnel is open past the first research, with up to eight
+# Proving Grounds, all on Aerospace.
+@cortex logic-root, logistics-head, serenity-cap, rhetoric-income, logic-science#0, logic-rational, rhetoric-prices, serenity-dream, logistics-steady, logistics-gather, logic-research, serenity-humanist, logistics-power#0, serenity-sleep#0, rhetoric-cloud, rhetoric-fund, rhetoric-ranks#1, logistics-pads
+@include long_opening
+focus space
+load "economy" into 1

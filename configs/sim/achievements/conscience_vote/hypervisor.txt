@@ -1,0 +1,8 @@
+@startup
+@targets conscience_vote, three_platforms
+# Built on the long-run set (`big_earner`). The calmer funds one ideology at a time to rank 5, where its
+# project opens for the rest of the timeline, then the projects themselves (rank 2 funds one).
+@cortex logic-root, logistics-head, logic-rational, serenity-cap, serenity-humanist, vigilance-nationalist, rhetoric-income, rhetoric-decay, rhetoric-prices, serenity-dream, logistics-steady, logistics-gather, rhetoric-cloud, logistics-power#0, logic-science#0, rhetoric-fund, rhetoric-ranks#1
+@include long_opening
+focus space
+load "economy" into 1

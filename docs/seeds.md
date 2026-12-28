@@ -101,6 +101,7 @@ medium and skilled again with 501's player changes). 193001-193300 (501: `checkp
 6657-6680 a seventh time (519's tuning reads, revision 218: the same command, about 90 player arms on every tier and
 axis). 6681-6704 again (519's second look at its closest calls: the same command). 7041-7088 (519's fresh tier read: the same command, skilled and medium on every axis, casual on the
 Nationalist, main 2ee19a9c5f and 519's players). 7089-7100 (532's fresh read of the shipped
-hands-free set, revision 228: `handsfree --timelines 8 --json`).
+hands-free set, revision 228: `handsfree --timelines 8 --json`). 7101-7108 (533's achievement goals, tuned on and
+read: medium and casual careers saved at each timeline's start, then `handsfree --from`).
 
-Next free: 7101
+Next free: 7109

@@ -278,8 +278,12 @@ fn min_rows(g: &GameState) -> u32 {
     content().earth_tech_tracks.iter().map(|t| super::earth_tech::rows_reached(g, &t.id)).min().unwrap_or(0)
 }
 
-fn tracks_final(g: &GameState) -> u32 {
-    content().earth_tech_tracks.iter().filter(|t| super::earth_tech::final_reached(g, &t.id)).count() as u32
+/// Upgrades reached on the `k`-th furthest track (1-based), for "`rows` upgrades on `k` tracks".
+fn kth_rows(g: &GameState, k: u32) -> u32 {
+    let mut rows: Vec<u32> =
+        content().earth_tech_tracks.iter().map(|t| super::earth_tech::rows_reached(g, &t.id)).collect();
+    rows.sort_unstable_by(|a, b| b.cmp(a));
+    rows.get(k.saturating_sub(1) as usize).copied().unwrap_or(0)
 }
 
 /// Completed in this timeline: a super timeline's completions carried in from the one before
@@ -358,7 +362,7 @@ pub fn standing(r: &Rules, g: &GameState, c: &C) -> Option<(Fx, Fx)> {
         C::TalentPointsSpent { at_least } => (count(super::cortex::spent(&g.career.cortex)), count(*at_least)),
         // 327: any `classes` classes.
         C::ShipClassesBuilt { classes } => (count(ship_classes(g).0), count(*classes)),
-        C::EarthTechFinal { tracks } => (count(tracks_final(g)), count(*tracks)),
+        C::EarthTechRows { rows, tracks } => (count(kth_rows(g, *tracks)), count(*rows)),
         C::EarthTechRowsByYear { rows, .. } => (count(min_rows(g)), count(*rows)),
         C::ShipmentRevenue { .. }
         | C::SpeculatorShareInYear { .. }

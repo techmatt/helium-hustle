@@ -1,41 +1,48 @@
-# Economy (Program A, one processor): the shipped economy's chain (power, mining, a Launch
-# Pad on He-3, labs), with freight_line's power opening (a panel whenever the day's
-# surplus is under SPARE, its titanium bought from spare
-# credits), Promote's two research first, and Data Centers once power allows.
 var SPARE = 8
-var RICH = 2000
+var RICH_TI = 2000
+var ENGINES = 2
+var OPENED = 0
+var OPEN_CREDITS = 3000
+var LABS = 5
+var CENTERS = 6
+var RICH = 8000
+var GROW = 1000000
 
-@include base
-if energy per day < SPARE
-  if titanium < 50% and credits > RICH
+@include long_start
+while run day < 200 and market_awareness not researched
+  build excavator up to 2
+  build smelter up to 1
+  build storage_depot up to 1
+  build fabricator up to 1
+  build research_lab up to 2
+  build solar_panel up to 5
+  if titanium < 20
     3x buy titanium
-  build solar_panel
-build smelter up to 1
-build launch_pad up to 1
-set pads he3 up to 1
-# The Fabricator costs 10 ice, which nothing here mines.
-if fabricator owned < 1 and ice < 10
-  10x buy ice
-build fabricator up to 1
-build research_lab up to 2
-# Market Awareness (100 science) opens Trade Promotion (1,500): both before anything else.
-# Both are hidden (locked lines, free) until the run's first wave of speculators lands,
-# which takes credits earned.
+  if credits > 300
+    5x buy science
+  research market_awareness
+@include long_open
+research regolith_processing
 research market_awareness
+if trade_promotion not researched and credits > 4000
+  10x buy science
 research trade_promotion
-if run day > 250
+if trade_promotion researched
+  research dream_protocols
+if dream_protocols researched
   research cheapest
-build battery up to 2
-build refinery up to 1
-if smelter owned > 0
-  build excavator up to 4
-build recreation_dome up to 5
-build storage_depot up to 4
-if free land < 3
-  buy land
-# A Data Center is a processor for 4 energy a day: only with power to spare. Four
-# give the earner the fifth processor Powerhouse's Dream day needs. A new one's processor
-# starts unassigned: the earner takes it.
-if energy per day > 6
-  build data_center up to 4
-  assign processors 2 all
+@include long_rooms
+if energy per day > 2 or credits > GROW
+  if ice < 25
+    5x buy ice
+  build fabricator up to 1
+  build research_lab up to LABS
+  build data_center up to CENTERS
+  assign processors 4 all
+  build launch_pad up to 3
+  if launch_pad owned > 1
+    set pads circuits up to 1
+  if launch_pad owned > 2
+    set pads he3 up to 2
+  build fabricator up to 2
+@include long_factory

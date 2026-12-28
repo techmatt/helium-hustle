@@ -92,7 +92,7 @@ Lessons from 294's and 296's passes, all still true of the rules:
   20, propellant 30 before Depots) is refused, so a threshold above a cap never fires.
   Programs are paid before building upkeep: a tab that Introspects or Dreams every pass
   leaves refineries and Data Centers unpaid.
-- **Run length is the big lever** for most entries: the `endless_run` set's calm tab (Dream
+- **Run length is the big lever** for most entries: 328's calm tab (Dream
   and Humanists on extra Data Centers' processors, Serenity Cortex nodes) gives runs of
   4,000-6,600 days, which carried Freight Line and Railgun.
 - **A locked `while` body stalls its tab** (its research not done): such loops go in a tab

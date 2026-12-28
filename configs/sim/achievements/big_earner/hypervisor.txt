@@ -1,18 +1,8 @@
 @startup
-@targets first_profit, millionaire, billionaire
-# Big Earner set (90,000 credits in one run; 500,000 in one timeline; First Profit's
-# 3,000-credit circuit launch on the way). Built on the Endless Run set: credits pile up
-# with a run's length, so the calmer Dreams to keep runs going 5,000-7,000 days.
-# The setup takes the Rhetoric line right after the processors, the run-start goods and the
-# boredom cap: credits a day, sale prices, then +10% on every credit earned
-# (rhetoric-ranks#1). The earner and the calmer fund Humanists from spare credits: each rank
-# makes every Dream stronger, so runs go longer, and raises Introspect's Insight. (Until 455
-# the pick was #0, then 2 credits a day per ideology rank, and the ranks paid credits too.)
-# Hypervisor: reloaded into Program A at every run's start; chains the earner (B), shipper
-# (C), calmer (D) and economy (A).
-@cortex logic-root, logistics-head, serenity-cap, rhetoric-income, rhetoric-prices, rhetoric-fund, rhetoric-ranks#1, serenity-humanist, serenity-dream, serenity-sleep#0, logistics-steady, logistics-gather, logistics-power#0, logic-research, logic-science#0
-@include opening
-load "ship" into 3
-load "calm" into 4
-focus industry
+@targets millionaire, billionaire, perpetual_motion, long_haul, sweet_dreams, endless_run
+# The long-run set (533): credits, Dream relief and days all pile up with a run's length, so one tab
+# Dreams to keep runs going while the other three grow a four-pad freight base.
+@cortex logic-root, logistics-head, serenity-cap, rhetoric-income, rhetoric-prices, serenity-dream, logistics-steady, logistics-gather, serenity-sleep#0, serenity-humanist, rhetoric-cloud, logistics-power#0, rhetoric-fund, rhetoric-ranks#1, logic-science#0, logic-research, logistics-pads, logistics-cold
+@include long_opening
+focus space
 load "economy" into 1

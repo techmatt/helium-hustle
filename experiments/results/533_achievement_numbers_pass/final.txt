@@ -1,0 +1,28 @@
+set_in_stone 2 set_in_stone
+year_of_rails 2 year_of_rails
+autopilot_fortune 2 autopilot_fortune
+standing_order 2 standing_order
+full_manifest 2 full_manifest
+platform_vote 2 platform_vote
+first_profit 2 first_profit
+squeeze_play 2 powerhouse squeeze_play
+quick_start 2 boomtown
+quick_study 2 quick_study
+big_earner 2 sweet_dreams
+helium_flood 3 helium_flood
+big_earner 3 long_haul millionaire billionaire
+freight_line 3 freight_line
+conscience_vote 3 conscience_vote
+two_minds 3 full_mind two_minds
+deep_thought 4 deep_thought
+railgun 4 railgun
+arbitrageur 4 arbitrageur
+broad_front 4 broad_front
+big_earner 5 perpetual_motion
+two_minds 5 self_taught
+conscience_vote 5 three_platforms
+balancing_act 5 balancing_act
+long_research 5 long_research
+big_earner 6 millionaire billionaire endless_run
+twin_capstones 6 twin_capstones
+generous_neighbor 6 generous_neighbor

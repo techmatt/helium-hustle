@@ -400,7 +400,7 @@ fn conscience_vote_has_a_year_and_three_platforms_none() {
     let r = rules();
     let mut g = act2(&r);
     let C::ProjectsCompleted { projects, by_year: Some(by) } = &entry("conscience_vote").condition else { panic!() };
-    assert_eq!(*by, 2150);
+    assert_eq!(*by, 2180);
     for p in projects {
         g.career.projects.completions.insert(p.clone(), 1);
     }
@@ -410,6 +410,29 @@ fn conscience_vote_has_a_year_and_three_platforms_none() {
     achievements::check(&r, &mut g);
     assert!(!earned(&g, "conscience_vote") && earned(&g, "three_platforms"));
     assert_eq!(achievements::closed(&r, &g, entry("conscience_vote")), Some("Not this timeline"));
+}
+
+/// 533: Long Research and Twin Tracks count upgrades on the furthest tracks; the bar shows the
+/// track that is short.
+#[test]
+fn earth_tech_entries_count_upgrades_on_the_furthest_tracks() {
+    let r = rules();
+    let mut g = act2(&r);
+    let C::EarthTechRows { rows: one, tracks: 1 } = entry("long_research").condition else { panic!("one track") };
+    let C::EarthTechRows { rows: two, tracks: 2 } = entry("twin_capstones").condition else { panic!("two tracks") };
+    let mut reach = |track: &str, n: u32| {
+        for u in crate::modules::earth_tech::track_rows(track).iter().take(n as usize) {
+            g.saga.timeline.as_mut().unwrap().earth_tech.reached.insert(u.id.clone(), 0);
+        }
+        achievements::check(&r, &mut g);
+        let bar = achievements::standing(&r, &g, &entry("twin_capstones").condition);
+        (earned(&g, "long_research"), earned(&g, "twin_capstones"), bar)
+    };
+    let bar = |have: u32| Some((Fx::from_int(have.into()), Fx::from_int(two.into())));
+    assert_eq!(reach("industry", one - 1), (false, false, bar(0)));
+    assert_eq!(reach("space", two - 1), (false, false, bar(two - 1)));
+    assert_eq!(reach("industry", one), (true, false, bar(two - 1)));
+    assert_eq!(reach("space", two), (true, true, bar(two)));
 }
 
 /// A run-length entry is earned on the day its bar first reads full, never shown "365 / 365"

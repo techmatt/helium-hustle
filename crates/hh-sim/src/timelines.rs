@@ -704,9 +704,23 @@ impl Chronicle {
     pub fn new(s: &Session, want: u32, stop_won: bool) -> Self {
         let mut f = falls(s, want, None);
         f.stop_won = stop_won;
-        // Its caller reports the falls alone, never the achievements read.
+        // Its caller reports the falls alone, never the achievements read (533: a resumed one does).
         f.achievements = None;
         Chronicle(f)
+    }
+
+    /// (533) [`Chronicle::new`] for a saved state played on (`handsfree --from`): its first fall
+    /// counts from the state, and each entry's best standing is read, by timeline.
+    pub fn resumed(s: &Session, want: u32) -> Self {
+        let mut f = resumed(s, falls(s, want, None));
+        // The other reads aren't wanted here, and they are most of a tick.
+        f.lean = true;
+        Chronicle(f)
+    }
+
+    /// (533) Each entry's best standing by timeline (empty unless [`Chronicle::resumed`]).
+    pub fn bests(&mut self) -> Vec<(String, u32, Fx)> {
+        self.0.achievements.take().map(|a| a.into_parts().1).unwrap_or_default()
     }
 
     /// The timelines ended so far.
@@ -819,7 +833,7 @@ fn seeded(path: &str, seed: u64) -> String {
 /// The session a career plays: a new game, or the `--from` state (read through the farm's
 /// tree when one is set, `files.rs`) under its own config or, with `--config`, the read's.
 /// Its timelines to play counted from the career's start.
-fn start(config: &hh_core::Config, seed: u64, want: u32, frozen: &Frozen) -> Result<(Session, u32), String> {
+pub(crate) fn start(config: &hh_core::Config, seed: u64, want: u32, frozen: &Frozen) -> Result<(Session, u32), String> {
     let Some(f) = &frozen.from else { return Ok((Session::new(config, seed, None)?, want)) };
     let f = seeded(f, seed);
     let json = crate::files::read(&f).map_err(|e| format!("--from {e}"))?;

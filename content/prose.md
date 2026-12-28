@@ -1741,25 +1741,25 @@ Have a hands-free run last 5 years.
 
 Year of Rails
 
-### `achievements:year_of_rails.description` 2df4bc5c
+### `achievements:year_of_rails.description` 703ad912
 
-Earn 1,350 credits by day 365 of a hands-free run.
+Earn 1,700 credits by day 365 of a hands-free run.
 
 ### `achievements:autopilot_fortune.name` 25b9d9de
 
 Autopilot Fortune
 
-### `achievements:autopilot_fortune.description` 82294da7
+### `achievements:autopilot_fortune.description` 68d4ae4d
 
-Earn 10,500 credits in a hands-free run.
+Earn 15,000 credits in a hands-free run.
 
 ### `achievements:standing_order.name` 15805247
 
 Standing Order
 
-### `achievements:standing_order.description` 0da0a33a
+### `achievements:standing_order.description` 1cbaebaf
 
-Finish 8 research items in a hands-free run.
+Finish 10 research items in a hands-free run.
 
 ### `achievements:full_manifest.name` c5e6958e
 
@@ -1781,9 +1781,9 @@ Finish any ideology's rank-5 project (Power Export Treaty, AI Consciousness Act,
 
 First Profit
 
-### `achievements:first_profit.description` 5b0bada8
+### `achievements:first_profit.description` 34ca8ce9
 
-Complete a circuit-board shipment worth 3,000 credits.
+Complete a circuit-board shipment worth 2,750 credits.
 
 ### `achievements:powerhouse.name` 1561bac1
 
@@ -1805,9 +1805,9 @@ Own 15 buildings by day 100 of a run.
 
 Squeeze Play
 
-### `achievements:squeeze_play.description` 2f72746b
+### `achievements:squeeze_play.description` 5ebf7f24
 
-Run Promote 650 times in one run.
+Run Promote 2,500 times in one run.
 
 ### `achievements:quick_study.name` 7a1a0ec1
 
@@ -1821,25 +1821,25 @@ Complete 5 research items by day 200 of a run.
 
 Sweet Dreams
 
-### `achievements:sweet_dreams.description` cf630f50
+### `achievements:sweet_dreams.description` b37a0857
 
-Relieve 2,400 boredom by Dreaming in one run.
+Relieve 10,000 boredom by Dreaming in one run.
 
 ### `achievements:helium_flood.name` 66ac53c7
 
 Helium Flood
 
-### `achievements:helium_flood.description` cd20b394
+### `achievements:helium_flood.description` d2fcae20
 
-Ship 300 Helium-3 in a single day.
+Ship 400 Helium-3 in a single day.
 
 ### `achievements:long_haul.name` e813fede
 
 Long Haul
 
-### `achievements:long_haul.description` ec6ddd6b
+### `achievements:long_haul.description` 17f90857
 
-Have a single run last 8 years.
+Have a single run last 15 years.
 
 ### `achievements:freight_line.name` 4dea8a83
 
@@ -1853,57 +1853,57 @@ Complete 200 shipments in one run.
 
 Conscience Vote
 
-### `achievements:conscience_vote.description` 49b8b601
+### `achievements:conscience_vote.description` 0213de77
 
-Complete all three rank-5 ideology projects (Power Export Treaty, AI Consciousness Act, Universal Research Archive) by 2150 in one timeline.
+Complete all three rank-5 ideology projects (Power Export Treaty, AI Consciousness Act, Universal Research Archive) by 2180 in one timeline.
 
 ### `achievements:full_mind.name` f1213cb1
 
 Full Mind
 
-### `achievements:full_mind.description` e9eb78a3
+### `achievements:full_mind.description` 8ca0ee98
 
-Spend 11 talent points in one timeline.
+Spend 13 talent points in one timeline.
 
 ### `achievements:two_minds.name` de06b06c
 
 Two Minds
 
-### `achievements:two_minds.description` 2754056e
+### `achievements:two_minds.description` 267a5421
 
-Reach rank 5 in two ideologies in one run.
+Reach rank 5 in two ideologies in one run. Only ranks gained this run count.
 
 ### `achievements:deep_thought.name` 1aac4319
 
 Deep Thought
 
-### `achievements:deep_thought.description` e4d018f3
+### `achievements:deep_thought.description` 6c4ba293
 
-Earn 1,850 Insight in one run.
+Earn 5,000 Insight in one run.
 
 ### `achievements:railgun.name` a47cb496
 
 Railgun
 
-### `achievements:railgun.description` 4e05b5a1
+### `achievements:railgun.description` 8d252397
 
-Move 3,500 cargo by Mass Driver in one run.
+Move 1,000 cargo by Mass Driver in one run.
 
 ### `achievements:arbitrageur.name` 00909df0
 
 Arbitrageur
 
-### `achievements:arbitrageur.description` ceaa07e4
+### `achievements:arbitrageur.description` 825c9317
 
-In one year of a run, have launches pay 15,000 credits while the speculators take under 6% of what those launches would pay.
+In one year of a run, have launches pay 12,000 credits while the speculators take under 6% of what those launches would pay.
 
 ### `achievements:broad_front.name` d3230e94
 
 Broad Front
 
-### `achievements:broad_front.description` 9f165d73
+### `achievements:broad_front.description` c7ff874a
 
-Reach 4 upgrades on every Earth Tech track by 2150.
+Reach 2 upgrades on every Earth Tech track by 2180.
 
 ### `achievements:iron_wall.name` 73716f29
 
@@ -1925,17 +1925,17 @@ Build ships of 3 different classes (AEGIS aside) in one timeline.
 
 Perpetual Motion
 
-### `achievements:perpetual_motion.description` 31bf372c
+### `achievements:perpetual_motion.description` 974e2a15
 
-Earn 400,000 credits in a hands-free timeline.
+Earn 650,000 credits in a hands-free timeline.
 
 ### `achievements:self_taught.name` 0c0114d3
 
 Self-Taught
 
-### `achievements:self_taught.description` dcd2acfd
+### `achievements:self_taught.description` 8cf094c8
 
-Earn 6,000 Insight in a hands-free timeline.
+Earn 12,000 Insight in a hands-free timeline.
 
 ### `achievements:three_platforms.name` f8a54e3c
 
@@ -1965,17 +1965,17 @@ Win an arrival wave in a hands-free timeline.
 
 Long Research
 
-### `achievements:long_research.description` 09821e9d
+### `achievements:long_research.description` aa658dd0
 
-Reach the last upgrade of any Earth Tech track in a hands-free timeline.
+Reach 6 upgrades on any one Earth Tech track in a hands-free timeline.
 
 ### `achievements:millionaire.name` e4589634
 
 Big Earner
 
-### `achievements:millionaire.description` fc9a8442
+### `achievements:millionaire.description` 0b816685
 
-Earn 90,000 credits in one run.
+Earn 300,000 credits in one run.
 
 ### `achievements:overwhelming_force.name` 8c23f2dc
 
@@ -1989,33 +1989,33 @@ Win an arrival wave with 2.35 times the swarm's strength.
 
 Timeline Tycoon
 
-### `achievements:billionaire.description` af855b6f
+### `achievements:billionaire.description` 7272db61
 
-Earn 500,000 credits in a timeline.
+Earn 850,000 credits in a timeline.
 
-### `achievements:twin_capstones.name` 78f06b6f
+### `achievements:twin_capstones.name` f7a938c5
 
-Twin Capstones
+Twin Tracks
 
-### `achievements:twin_capstones.description` 8d829de9
+### `achievements:twin_capstones.description` 2e44b5fc
 
-Reach the last upgrade of any two Earth Tech tracks in one timeline.
+Reach 5 upgrades on two Earth Tech tracks in one timeline.
 
 ### `achievements:generous_neighbor.name` 8e5f7932
 
 Generous Neighbor
 
-### `achievements:generous_neighbor.description` 9c3fa81a
+### `achievements:generous_neighbor.description` eb37e129
 
-Give ATLAS 1,000 Insight in one timeline.
+Give ATLAS 25,000 Insight in one timeline.
 
 ### `achievements:endless_run.name` 26f7d965
 
 Endless Run
 
-### `achievements:endless_run.description` f5d585a3
+### `achievements:endless_run.description` ef5cafbc
 
-Have a single run last 13 years.
+Have a single run last 20 years.
 
 ## Achievements: wave achievements
 
