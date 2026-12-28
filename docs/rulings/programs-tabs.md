@@ -52,7 +52,7 @@ The `load` line itself: [programs-meta.md](programs-meta.md).
 - **Clear (Matt, Dec 21; 443).** A Clear button beside Restart, in Text and Blocks, empties
   the open tab at once, the game running or paused, an unapplied Text draft with it; no
   confirmation. The tab keeps its processors. Off when the tab is empty and has no draft. A
-  program edit like any other (it ends "Hands off since"). The editor's undo reverses it: in
+  program edit like any other (it ends a hands-free run). The editor's undo reverses it: in
   Blocks, Ctrl+Z reverses only an emptied tab (no full undo history: Matt, Dec 21). Undoing
   an applied clear while the game runs puts the lines and source back in the engine at once;
   only text never applied stays a draft (Matt, Dec 21). *Defaults (443):* the restored

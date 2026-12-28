@@ -108,7 +108,7 @@ pub fn report(r: &Rules, c: &Played, set: Option<&Set>, quiet: bool, timed: bool
                 e.fleet.len(),
                 e.fleet_strength.floor_int(),
                 e.intel_rank,
-                // What the fleet that met wave 1 cost in ship points (331: Lean Fleet's measure).
+                // What the fleet that met wave 1 cost in ship points.
                 e.battles
                     .first()
                     .map_or(Fx::ZERO, |w| hh_core::modules::achievements::fleet_cost(w.start.ships.iter()))

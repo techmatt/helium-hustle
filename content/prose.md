@@ -1729,13 +1729,53 @@ You commit your most useful research to memory, and carry it into every new begi
 
 ## Achievements
 
-### `achievements:r1_fixed.name` ad20b378
+### `achievements:set_in_stone.name` ad20b378
 
 Set in Stone
 
-### `achievements:r1_fixed.description` 6f7b3d41
+### `achievements:set_in_stone.description` 7abc0ca5
 
-Fixed programs: have a run last 4 years.
+Have a hands-free run last 5 years.
+
+### `achievements:year_of_rails.name` a719c275
+
+Year of Rails
+
+### `achievements:year_of_rails.description` 2df4bc5c
+
+Earn 1,350 credits by day 365 of a hands-free run.
+
+### `achievements:autopilot_fortune.name` 25b9d9de
+
+Autopilot Fortune
+
+### `achievements:autopilot_fortune.description` 82294da7
+
+Earn 10,500 credits in a hands-free run.
+
+### `achievements:standing_order.name` 15805247
+
+Standing Order
+
+### `achievements:standing_order.description` 0da0a33a
+
+Finish 8 research items in a hands-free run.
+
+### `achievements:full_manifest.name` c5e6958e
+
+Full Manifest
+
+### `achievements:full_manifest.description` 8ebe42f3
+
+Launch a full pad of each of the four goods in a hands-free run.
+
+### `achievements:platform_vote.name` bbe7ab02
+
+Platform Vote
+
+### `achievements:platform_vote.description` 6a13967d
+
+Finish any ideology's rank-5 project (Power Export Treaty, AI Consciousness Act, Universal Research Archive) in a hands-free run.
 
 ### `achievements:first_profit.name` 9113849a
 
@@ -1777,13 +1817,13 @@ Quick Study
 
 Complete 5 research items by day 200 of a run.
 
-### `achievements:r2_fixed.name` 25b9d9de
+### `achievements:sweet_dreams.name` 0fe24f78
 
-Autopilot Fortune
+Sweet Dreams
 
-### `achievements:r2_fixed.description` fd19d4c8
+### `achievements:sweet_dreams.description` cf630f50
 
-Fixed programs: earn 19,000 credits in a run.
+Relieve 2,400 boredom by Dreaming in one run.
 
 ### `achievements:helium_flood.name` 66ac53c7
 
@@ -1813,9 +1853,9 @@ Complete 200 shipments in one run.
 
 Conscience Vote
 
-### `achievements:conscience_vote.description` aeb8c531
+### `achievements:conscience_vote.description` 49b8b601
 
-Complete all three rank-5 ideology projects (Power Export Treaty, AI Consciousness Act, Universal Research Archive) in one timeline.
+Complete all three rank-5 ideology projects (Power Export Treaty, AI Consciousness Act, Universal Research Archive) by 2150 in one timeline.
 
 ### `achievements:full_mind.name` f1213cb1
 
@@ -1825,13 +1865,13 @@ Full Mind
 
 Spend 11 talent points in one timeline.
 
-### `achievements:r3_fixed.name` cdfa476c
+### `achievements:two_minds.name` de06b06c
 
-Hands Off the Lab
+Two Minds
 
-### `achievements:r3_fixed.description` 75033ae1
+### `achievements:two_minds.description` 2754056e
 
-Fixed programs: earn 12,000 Earth Tech in a run.
+Reach rank 5 in two ideologies in one run.
 
 ### `achievements:deep_thought.name` 1aac4319
 
@@ -1873,29 +1913,61 @@ Iron Wall
 
 Win the second arrival wave without losing a ship.
 
-### `achievements:r4_fixed.name` a719c275
+### `achievements:full_roster.name` 73062f8d
 
-Year of Rails
+Full Roster
 
-### `achievements:r4_fixed.description` b5c53afc
+### `achievements:full_roster.description` c5b392d0
 
-Fixed programs: earn 2,250 credits by day 365 of a run.
+Build ships of 3 different classes (AEGIS aside) in one timeline.
 
-### `achievements:two_minds.name` de06b06c
+### `achievements:perpetual_motion.name` 84c98672
 
-Two Minds
+Perpetual Motion
 
-### `achievements:two_minds.description` 2754056e
+### `achievements:perpetual_motion.description` 31bf372c
 
-Reach rank 5 in two ideologies in one run.
+Earn 400,000 credits in a hands-free timeline.
 
-### `achievements:sweet_dreams.name` 0fe24f78
+### `achievements:self_taught.name` 0c0114d3
 
-Sweet Dreams
+Self-Taught
 
-### `achievements:sweet_dreams.description` cf630f50
+### `achievements:self_taught.description` dcd2acfd
 
-Relieve 2,400 boredom by Dreaming in one run.
+Earn 6,000 Insight in a hands-free timeline.
+
+### `achievements:three_platforms.name` f8a54e3c
+
+Three Platforms
+
+### `achievements:three_platforms.description` 78fa85a4
+
+Complete all three rank-5 ideology projects in a hands-free timeline.
+
+### `achievements:balancing_act.name` 6e69bc3c
+
+Balancing Act
+
+### `achievements:balancing_act.description` 7425b77e
+
+Hold rank 3 in all three ideologies at once in a hands-free timeline.
+
+### `achievements:unmanned_defense.name` 209918c0
+
+Unmanned Defense
+
+### `achievements:unmanned_defense.description` 4ee60a37
+
+Win an arrival wave in a hands-free timeline.
+
+### `achievements:long_research.name` a9cacf18
+
+Long Research
+
+### `achievements:long_research.description` 09821e9d
+
+Reach the last upgrade of any Earth Tech track in a hands-free timeline.
 
 ### `achievements:millionaire.name` e4589634
 
@@ -1912,22 +1984,6 @@ Overwhelming Force
 ### `achievements:overwhelming_force.description` b88e7551
 
 Win an arrival wave with 2.35 times the swarm's strength.
-
-### `achievements:full_roster.name` 73062f8d
-
-Full Roster
-
-### `achievements:full_roster.description` c5b392d0
-
-Build ships of 3 different classes (AEGIS aside) in one timeline.
-
-### `achievements:r5_fixed.name` 00f3def7
-
-Pure Research
-
-### `achievements:r5_fixed.description` c608ec03
-
-Fixed programs: earn 7,000 science in a run.
 
 ### `achievements:billionaire.name` c0d6d2f4
 
@@ -1961,14 +2017,6 @@ Endless Run
 
 Have a single run last 13 years.
 
-### `achievements:lean_fleet.name` 6a2228e1
-
-Lean Fleet
-
-### `achievements:lean_fleet.description` 138521fe
-
-Win wave 3 with a fleet that cost at most 320,000 ship points as it met wave 1.
-
 ## Achievements: wave achievements
 
 ### `wave_achievements:wave_1.name` 269b7244
@@ -1997,13 +2045,21 @@ Beat the arrival's third wave and destroy the Resonator, in any timeline.
 
 ## Achievements: rows and their rewards
 
+### `achievement_rows:hands_free_runs.name` 1099fcfa
+
+Hands-free runs
+
+### `achievement_rows:hands_free_runs.reward_description` f8ceb481
+
++1 talent point in every timeline
+
 ### `achievement_rows:row1.name` d3e22993
 
 Row 1
 
-### `achievement_rows:row1.reward_description` 982c553a
+### `achievement_rows:row1.reward_description` 4aca87cd
 
-Ideology gains +10%
+Boredom cap +200
 
 ### `achievement_rows:row2.name` 599a7448
 
@@ -2017,23 +2073,23 @@ Retirement gaps −10%
 
 Row 3
 
-### `achievement_rows:row3.reward_description` f8ceb481
+### `achievement_rows:row3.reward_description` 982c553a
 
-+1 talent point in every timeline
+Ideology gains +10%
+
+### `achievement_rows:hands_free_timelines.name` 07d0d8e6
+
+Hands-free timelines
+
+### `achievement_rows:hands_free_timelines.reward_description` 7722f161
+
+Insight carried between timelines +25%
 
 ### `achievement_rows:row4.name` 6b9ca9ce
 
 Row 4
 
-### `achievement_rows:row4.reward_description` 4aca87cd
-
-Boredom cap +200
-
-### `achievement_rows:row5.name` a72dd434
-
-Row 5
-
-### `achievement_rows:row5.reward_description` 46c8a333
+### `achievement_rows:row4.reward_description` 46c8a333
 
 Shipyard output +10%
 
@@ -3850,9 +3906,13 @@ Earth's scientists make {n} more Earth Tech a day
 
 Alert level +{n} a day
 
-### `panels:ideologies.effect_fade.text` 010dd54a
+### `panels:ideologies.effect_fade.text` 87f93cbb
 
-While you are retired, every faction's score fades, halving every {years} years.
+While you are retired, every faction's score above 0 fades, halving every {years} years.
+
+### `panels:ideologies.below_zero.text` f99dc7a5
+
+Ideologies below 0 return to 0 when you retire.
 
 ### `panels:ideologies.record_hint.text` b3625b16
 
@@ -3990,13 +4050,13 @@ Cortex points and talents
 
 Earth Tech progress
 
-### `panels:retirement.carries_ideology.text` cc6eccb3
+### `panels:retirement.carries_ideology.text` c7a74296
 
-Ideology, faded by retiring
+Ideology above 0, faded by retiring
 
-### `panels:retirement.carries_ideology_whole.text` 17b39f9a
+### `panels:retirement.carries_ideology_whole.text` e99892ca
 
-Ideology
+Ideology above 0
 
 ### `panels:retirement.carries_atlas.text` af923b61
 
@@ -4353,6 +4413,10 @@ Your {axis} record is {record}: funding {others} lowers {axis} {cut} less.
 ### `panels:timeline.passes_insight.text` a365ce40
 
 Your Insight record is {record}: every new timeline starts with {share}% of it, {insight}.
+
+### `panels:timeline.insight_raised.text` 5a843cc7
+
+This share is raised by {sources}.
 
 ### `panels:timeline.passes_earth_tech.text` c9181527
 
@@ -5938,21 +6002,113 @@ Take on challenges for permanent rewards.
 
 A row pays its reward with at most {missing} missing. Each is earned once and kept for good.
 
-### `panels:achievements.rule_fixed_counts.text` 1dad8970
+### `panels:achievements.hands_free_run_rule.text` 67fcdbef
 
-This run still counts for the fixed program challenges (★ Fixed programs).
+A run is hands-free while, after its first day, you do nothing by hand that a program could do.
 
-### `panels:achievements.rule_fixed_lost.text` 56e79bf0
+### `panels:achievements.hands_free_timeline_rule.text` 6ad55f4c
 
-This run no longer counts for the fixed program challenges: a program, its processors or a variable changed after day 1, or something was bought by hand.
+A timeline is hands-free while, after the first day of its first run, you do nothing by hand that a program could do. Retiring by hand ends it too.
 
-### `panels:achievements.hands_off.text` 236835f0
+### `panels:achievements.hands_free_run.text` ece6a516
 
-Hands off since day 1 ({days})
+Hands-free run ({days})
 
-### `panels:achievements.hands_off_help.text` 11ebfc16
+### `panels:achievements.hands_free_run_ended.text` 2c039157
 
-No program, processor or variable changed after day 1 and nothing bought by hand this run: the ★ Fixed programs achievements still count.
+Hands-free run ended
+
+### `panels:achievements.hands_free_timeline.text` c8c36e45
+
+Hands-free timeline
+
+### `panels:achievements.hands_free_timeline_ended.text` 0609007c
+
+Hands-free timeline ended
+
+### `panels:achievements.hands_free_short.text` 2f1256a4
+
+Hands-free:
+
+### `panels:achievements.hands_free_short_run.text` acba2551
+
+run
+
+### `panels:achievements.hands_free_short_timeline.text` 94d192b3
+
+timeline
+
+### `panels:achievements.run_ended_why.text` aea16aa3
+
+{what} on day {day}. Your next run can be hands-free.
+
+### `panels:achievements.timeline_ended_why.text` 07800854
+
+{what} in run {run}, on day {day}. Your next timeline can be hands-free.
+
+### `panels:achievements.hand_program.text` 54511b94
+
+You changed a program by hand
+
+### `panels:achievements.hand_load.text` 064f7f70
+
+You loaded a program by hand
+
+### `panels:achievements.hand_processors.text` 981a497c
+
+You moved a processor by hand
+
+### `panels:achievements.hand_variable.text` 0f7b4699
+
+You changed a variable by hand
+
+### `panels:achievements.hand_building.text` 1eb17989
+
+You bought a building by hand
+
+### `panels:achievements.hand_running.text` 028d89cc
+
+You switched buildings on or off by hand
+
+### `panels:achievements.hand_land.text` 5b819ff5
+
+You bought land by hand
+
+### `panels:achievements.hand_research.text` 9a199295
+
+You bought research by hand
+
+### `panels:achievements.hand_fund.text` ae95dca1
+
+You changed a project's funding by hand
+
+### `panels:achievements.hand_atlas.text` 25d64752
+
+You changed ATLAS's share of your Insight by hand
+
+### `panels:achievements.hand_earth_tech.text` 846e6fa3
+
+You made an Earth Tech choice by hand
+
+### `panels:achievements.hand_talents.text` a87bc1a8
+
+You changed your talents by hand
+
+### `panels:achievements.hand_launch.text` 652cbc27
+
+You launched a pad by hand
+
+### `panels:achievements.hand_pads.text` 6ca761f2
+
+You changed a launch pad's cargo by hand
+
+### `panels:achievements.hand_mass_driver.text` 6df2e843
+
+You changed the Mass Driver's cargo by hand
+
+### `panels:achievements.hand_retire.text` 22f5d51b
+
+You retired by hand
 
 ### `panels:achievements.earned.text` 65e728df
 
@@ -5978,9 +6134,13 @@ row of achievements opens
 
 rows of achievements open
 
-### `panels:achievements.hidden_more.text` 1854f4f3
+### `panels:achievements.hidden_more.text` 4b0bc34b
 
-{count} more {rows_open} as the story goes on, or once you earn {needed} of the row above.
+{count} more {rows_open} as you play on.
+
+### `panels:achievements.hidden_next.text` d54f2816
+
+Earning {needed} of a numbered row also opens the next numbered one.
 
 ### `panels:achievements.waves.text` b08a96c4
 
@@ -5994,10 +6154,6 @@ one entry
 
 {count} entries
 
-### `panels:achievements.hands_off_count.text` 3e691224
-
-Hands off: {count}
-
 ### `panels:achievements.reward_earned.text` 08951019
 
 · reward earned
@@ -6009,10 +6165,6 @@ row opens
 ### `panels:achievements.rows_open.text` 2a4ee3b7
 
 rows open
-
-### `panels:achievements.fixed_programs.text` 401d596a
-
-★ Fixed programs
 
 ### `panels:achievements.arrival_waves.text` 1d40cebf
 

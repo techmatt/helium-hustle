@@ -55,8 +55,8 @@ and gutter: [programs-editor.md](programs-editor.md); the instructions panel:
   no loaded program declares is refused, naming the line that uses it (declare it again, then ×); Add on a name whose value lasts keeps the
   value; a list may take a name only a kept value holds; a program that declares the name with another lifetime shows its whole line in the hover.
   *Defaults (328):* the unlock is a career flag, so
-  it carries into a super timeline; a variable may be a repeat count; a `load` line leaves the
-  fixed program challenge alone, a panel edit after day 0 breaks it; a name is at least two characters and
+  it carries into a super timeline; a variable may be a repeat count; a `load` line leaves a
+  hands-free run alone, a panel edit after day 0 breaks it; a name is at least two characters and
   never a game name (`AEGIS`); editing a start value sets the current value too; a line whose
   reading reads nothing fails and leaves the variable; a count or `up to` at 0 or less is done; the panel
   shows once variables are open or while any exist.

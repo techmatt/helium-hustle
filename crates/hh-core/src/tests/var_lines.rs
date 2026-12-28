@@ -234,7 +234,7 @@ fn the_panels_start_is_the_programs_line() {
     let rationalist = named(VarType::Ideology, "rationalist");
     let holds = |g: &GameState| variables::id(g, "AXIS").map(str::to_string);
     assert_eq!(holds(&g).as_deref(), Some("nationalist"));
-    g.run.program_touched = false;
+    g.run.hand = None;
     r.apply(&mut g, &start("AXIS", rationalist.clone())).unwrap();
     assert!(text(&g, 0).starts_with("var AXIS = rationalist\n") && g.run.programs[0].unsaved());
     assert_eq!(holds(&g).as_deref(), Some("rationalist"), "now, too");
@@ -374,7 +374,7 @@ fn editing_a_var_line_is_a_program_edit() {
         let mut g = library(&r, &[("L", "var STAGE = 5\nidle")]);
         write(&r, &mut g, "var ONE = 1\nload \"L\" into B\nidle");
         r.advance(&mut g, 2);
-        g.run.program_touched = false;
+        g.run.hand = None;
         g
     };
     let kind = VarType::Ideology;
@@ -388,7 +388,7 @@ fn editing_a_var_line_is_a_program_edit() {
     ] {
         let mut g = base.clone();
         r.apply(&mut g, &act).unwrap();
-        assert!(g.run.program_touched, "{act:?}");
+        assert!(g.run.hand.is_some(), "{act:?}");
     }
 }
 

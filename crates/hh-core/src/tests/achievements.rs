@@ -1,12 +1,13 @@
-//! The achievements grid (282, 321; docs/rules/achievements.md): rows pay with at most one
-//! entry missing, rows reveal, entries count only from Act 2, the fixed program challenge
-//! and its hands-off marker, 321's conditions, and the four kinds of row reward.
+//! The achievements grid (282, 321, 532; docs/rules/achievements.md): rows pay with at most one
+//! entry missing, rows reveal, entries count only from Act 2, what ends a hands-free run and
+//! timeline, the conditions, and the kinds of row reward.
 
-use super::support::cheat;
-use super::{f, rules};
+use super::support::{act, cheat, write};
+use super::{f, open_meta, rules, set, set_rank};
 use crate::action::{Action, Cheat};
-use crate::content::{content, AchievementCondition as C};
+use crate::content::{content, AchievementCondition as C, HandsFree};
 use crate::modules::{achievements, boredom, cortex};
+use crate::state::{Entry, HandAct, HandStep, Verb};
 use crate::{Fx, GameState, Rules};
 
 fn earn_row(g: &mut GameState, row: &str, n: usize) {
@@ -32,17 +33,31 @@ fn earned(g: &GameState, id: &str) -> bool {
     g.career.achievements.contains(id)
 }
 
+/// Enough of everything to buy some building.
+fn stock(g: &mut GameState) {
+    for res in ["credits", "regolith", "titanium", "ice", "circuits", "land"] {
+        set(g, res, "50");
+    }
+}
+
+/// The hands-free marker as the page gets it.
+fn marker(r: &Rules, g: &GameState) -> Option<crate::view::HandsFreeView> {
+    let v = r.view(g);
+    let crate::view::Shown::Built(a) = v.achievements else { panic!("built") };
+    a.hands_free
+}
+
 #[test]
 fn a_row_pays_with_one_entry_missing_and_not_before() {
     let r = rules();
     let mut g = new_game(&r);
     let gain = || crate::modifiers::modifier(&r, &g, "ideology_gain_mult");
     assert_eq!(gain(), Fx::ONE);
-    earn_row(&mut g, "row1", 4);
-    assert!(!achievements::row_paid(&r, &g, "row1"), "4 of 6 pay nothing");
+    earn_row(&mut g, "row3", 4);
+    assert!(!achievements::row_paid(&r, &g, "row3"), "4 of 6 pay nothing");
     assert_eq!(crate::modifiers::modifier(&r, &g, "ideology_gain_mult"), Fx::ONE);
-    earn_row(&mut g, "row1", 5);
-    assert!(achievements::row_paid(&r, &g, "row1"), "5 of 6 pay");
+    earn_row(&mut g, "row3", 5);
+    assert!(achievements::row_paid(&r, &g, "row3"), "5 of 6 pay");
     assert_eq!(crate::modifiers::modifier(&r, &g, "ideology_gain_mult"), f("1.1"));
 }
 
@@ -65,7 +80,7 @@ fn entries_are_earned_only_from_act_2() {
     achievements::check(&r, &mut g);
     assert!(!earned(&g, "freight_line"), "Act 1 earns nothing");
     assert_eq!(achievements::closed(&r, &g, entry("freight_line")), Some("From Act 2"));
-    assert_eq!(achievements::hands_off_days(&g), None, "no marker in Act 1");
+    assert!(marker(&r, &g).is_none(), "no marker in Act 1");
     // Act 1's last day: the Telescope set Act 2's flag, but the run is Act 1's long one.
     g.career.flags.insert(crate::modules::timeline::REVEAL_FLAG.into());
     g.run.day = 7000;
@@ -93,78 +108,308 @@ fn a_rank_entry_counts_only_the_runs_own_gain() {
     assert!(earned(&g, "two_minds"));
 }
 
-/// 321's reveal points: row 1 at Act 2's start, each later row at its quest.
+/// 532's reveal points: Hands-free runs and row 1 at Act 2's start, Hands-free timelines with
+/// Metaprogramming, each later ordinary row at its quest or by the ordinary row before it.
 #[test]
 fn rows_reveal_by_stage_by_an_entry_or_by_the_row_before() {
     let r = rules();
     let mut g = new_game(&r);
     let rows = &content().achievement_rows;
-    assert!(!achievements::row_visible(&r, &g, &rows[0]), "row 1 waits for Act 2");
+    let ids: Vec<&str> = rows.iter().map(|row| row.id.as_str()).collect();
+    assert_eq!(ids, ["hands_free_runs", "row1", "row2", "row3", "hands_free_timelines", "row4"]);
+    let shown = |g: &GameState| -> Vec<&str> {
+        rows.iter().filter(|row| achievements::row_visible(&r, g, row)).map(|row| row.id.as_str()).collect()
+    };
+    assert!(shown(&g).is_empty(), "Act 1 shows none");
     g.career.flags.insert(crate::modules::timeline::REVEAL_FLAG.into());
-    assert!(achievements::row_visible(&r, &g, &rows[0]), "row 1 shows from Act 2's start");
-    assert!(!achievements::row_visible(&r, &g, &rows[1]), "row 2 waits");
+    assert_eq!(shown(&g), ["hands_free_runs", "row1"], "Act 2's start");
+    earn_row(&mut g, "hands_free_runs", 6);
+    assert_eq!(shown(&g), ["hands_free_runs", "row1"], "a hands-free row reveals no other");
     earn_row(&mut g, "row1", 3);
-    assert!(!achievements::row_visible(&r, &g, &rows[1]));
+    assert_eq!(shown(&g), ["hands_free_runs", "row1"]);
     earn_row(&mut g, "row1", 4);
-    assert!(achievements::row_visible(&r, &g, &rows[1]), "4 of row 1 reveal row 2");
-    assert!(!achievements::row_visible(&r, &g, &rows[2]));
-    let any = achievements::entries("row3").next().unwrap().id.clone();
-    g.career.achievements.insert(any);
-    assert!(achievements::row_visible(&r, &g, &rows[2]), "an entry earned reveals its row");
-    let quests: Vec<String> = rows[1..]
+    assert_eq!(shown(&g), ["hands_free_runs", "row1", "row2"], "4 of row 1 reveal row 2");
+    earn_row(&mut g, "row3", 1);
+    assert_eq!(shown(&g), ["hands_free_runs", "row1", "row2", "row3"], "an entry earned reveals its row");
+    earn_row(&mut g, "row3", 4);
+    assert_eq!(shown(&g), ["hands_free_runs", "row1", "row2", "row3", "row4"], "past the hands-free row between");
+    open_meta(&mut g);
+    assert_eq!(shown(&g), ids, "Metaprogramming shows Hands-free timelines");
+    let quests: Vec<Option<&str>> = rows
         .iter()
         .map(|row| match &row.reveal {
-            crate::content::Visibility::QuestActive { quest } => quest.clone(),
-            v => panic!("{v:?}"),
+            crate::content::Visibility::QuestActive { quest } => Some(quest.as_str()),
+            _ => None,
         })
         .collect();
-    assert_eq!(quests, ["qartificial_cognition", "qfeed_the_yards", "qearths_armada", "qsilenced"]);
+    let (two, three, four) = ("qartificial_cognition", "qfeed_the_yards", "qearths_armada");
+    assert_eq!(quests, [None, None, Some(two), Some(three), None, Some(four)]);
 }
 
+/// A run past its first day: what the player does by hand that a program line can do ends its
+/// hands-free state, and the timeline's; nothing else does (532).
 #[test]
-fn the_fixed_program_challenge_breaks_on_a_purchase_or_a_later_program_change() {
-    let r = rules();
-    let mut g = new_game(&r);
-    assert!(achievements::program_fixed(&g));
-    // Day 0: processors may move.
-    let _ = r.apply(&mut g, &Action::SetProcessors { program: 0, processors: 1 });
-    assert!(achievements::program_fixed(&g), "the first day's setup is allowed");
-    r.advance(&mut g, 1);
-    let _ = r.apply(&mut g, &Action::Launch { pad: 0 });
-    let _ = r.apply(&mut g, &Action::SetActive { building: "solar_panel".into(), active: 0 });
-    assert!(achievements::program_fixed(&g), "a refused or allowed non-program action leaves it");
-    let mut h = g.clone();
-    if r.apply(&mut h, &Action::SetProcessors { program: 0, processors: 1 }).is_ok() {
-        assert!(!achievements::program_fixed(&h), "a processor change after day 1 breaks it");
-    }
-    let mut h = act2(&r);
-    assert!(achievements::program_fixed(&h));
-    assert_eq!(achievements::hands_off_days(&h), Some(h.run.day + 1), "the hands-off marker counts the days");
-    for res in ["credits", "regolith", "titanium", "ice", "circuits", "land"] {
-        h.run.resources.insert(res.into(), Fx::from_int(50));
-    }
-    let bought = content().buildings.iter().any(|b| r.apply(&mut h, &Action::Buy { building: b.id.clone() }).is_ok());
-    assert!(bought, "some building is buyable");
-    assert!(!achievements::program_fixed(&h), "a hand purchase breaks it");
-    assert_eq!(achievements::hands_off_days(&h), None, "and the marker goes");
-    // A new run starts fixed again.
-    crate::modules::career::retire(&r, &mut h, false);
-    assert!(achievements::program_fixed(&h));
-}
-
-#[test]
-fn a_fixed_program_entry_needs_a_fixed_run() {
+fn a_hand_action_a_program_could_do_ends_a_hands_free_run() {
     let r = rules();
     let mut g = act2(&r);
-    let a = content().achievements.iter().find(|a| a.fixed_program && a.row == "row1").unwrap();
-    let C::RunDays { days } = a.condition else { panic!("row 1's is a run length") };
+    assert_eq!(g.run.day, 1, "the first day is over");
+    let m = marker(&r, &g).expect("the marker shows in Act 2");
+    assert_eq!((m.days, m.run_ended, m.timeline), (2, None, false), "no timeline's before Metaprogramming");
+    // The first day is setup, for the run and for the timeline.
+    let mut first = g.clone();
+    first.run.day = 0;
+    r.apply(&mut first, &Action::SetProcessors { program: 0, processors: 1 }).unwrap();
+    assert!(achievements::run_hands_free(&first) && achievements::timeline_hands_free(&first));
+    // Refused, it changes nothing.
+    assert!(r.apply(&mut g, &Action::Launch { pad: 9 }).is_err());
+    // What no line can do, or changes nothing in play, leaves both.
+    stock(&mut g);
+    super::support::own(&mut g, "solar_panel", 3);
+    write(&r, &mut g, "idle\n");
+    g.run.hand = None;
+    g.saga.timeline.as_mut().unwrap().hand = None;
+    r.apply(&mut g, &Action::RestartProgram { program: 0 }).unwrap();
+    r.apply(&mut g, &Action::SaveLoadout { program: 0, slot: None, name: "A".into() }).unwrap();
+    r.apply(&mut g, &Action::SetProgramDraft { program: 0, draft: true }).unwrap();
+    r.apply(&mut g, &Action::Sell { building: "solar_panel".into() }).unwrap();
+    assert!(achievements::run_hands_free(&g) && achievements::timeline_hands_free(&g));
+    // What a line can do ends both: what, and the day the player saw.
+    let bought = content().buildings.iter().find(|b| r.apply(&mut g, &super::support::buy(&b.id)).is_ok());
+    assert!(bought.is_some(), "some building is buyable");
+    let step = HandStep { what: HandAct::Building, run: g.career.run_number, day: 2 };
+    assert_eq!((g.run.hand, g.saga.timeline.as_ref().unwrap().hand), (Some(step), Some(step)));
+    // The first one stands.
+    r.apply(&mut g, &Action::SetProcessors { program: 0, processors: 0 }).unwrap();
+    assert_eq!(g.run.hand, Some(step));
+    open_meta(&mut g);
+    let m = marker(&r, &g).unwrap();
+    assert_eq!((m.run_ended, m.timeline, m.timeline_ended), (Some(step), true, Some(step)));
+    // A new run starts hands-free again; the timeline doesn't.
+    super::support::retire(&r, &mut g);
+    assert!(achievements::run_hands_free(&g) && !achievements::timeline_hands_free(&g));
+}
+
+/// Every action the prompt names ends a hands-free run, by its kind (532).
+#[test]
+fn each_hand_action_is_told_by_its_kind() {
+    let s = String::new;
+    let mut g = act2(&rules());
+    g.saga.earth_tech.ticked = ["industry".to_string(), "space".to_string()].into();
+    let track = |on| Action::SetEarthTechTrack { track: "industry".into(), on };
+    let kinds = [
+        (Action::SetProjectRate { project: s(), resource: s(), rate: Fx::ONE }, Some(HandAct::Fund)),
+        (Action::Launch { pad: 0 }, Some(HandAct::Launch)),
+        (Action::SetPadPaused { pad: 0, paused: true }, None),
+        (Action::SetPadGood { pad: 0, good: Some(s()) }, Some(HandAct::Pads)),
+        (Action::SetPadGood { pad: 0, good: None }, None),
+        (Action::SetMassDriverGood { good: None }, Some(HandAct::MassDriver)),
+        (Action::SetLoadingPriority { goods: Vec::new() }, None),
+        (Action::SetExcessFunding { on: false }, None),
+        (Action::SetActive { building: s(), active: 0 }, Some(HandAct::Running)),
+        (Action::SetAtlasShare { percent: 0 }, Some(HandAct::Atlas)),
+        (Action::SetEarthTechFunnel { percent: 0 }, Some(HandAct::EarthTech)),
+        (track(true), Some(HandAct::EarthTech)),
+        (track(false), Some(HandAct::EarthTech)),
+        (Action::EarthTechPick { upgrade: s(), part: s() }, Some(HandAct::EarthTech)),
+        (Action::CortexAdd { node: s(), part: None }, Some(HandAct::Talents)),
+        (Action::LoadTalents { setup: 0 }, Some(HandAct::Talents)),
+        (Action::LoadLoadout { loadout: 0, program: 0 }, Some(HandAct::Load)),
+        (Action::Research { research: s() }, Some(HandAct::Research)),
+        (Action::BuyLand, Some(HandAct::Land)),
+        (Action::Retire, Some(HandAct::Retire)),
+        (Action::Sell { building: s() }, None),
+        (Action::RestartProgram { program: 0 }, None),
+        (Action::SetStartup { loadout: None }, None),
+    ];
+    for (a, kind) in kinds {
+        assert_eq!(achievements::hand_act(&g, &a), kind, "{a:?}");
+    }
+    // No line leaves every track unticked.
+    g.saga.earth_tech.ticked = ["industry".to_string()].into();
+    assert_eq!(achievements::hand_act(&g, &track(false)), None);
+}
+
+/// Done-when (532): past its first day, funding a project by hand turns the run's marker off, and a
+/// program's `fund` line does not.
+#[test]
+fn a_hand_fund_ends_a_hands_free_run_and_a_fund_line_does_not() {
+    use super::fund_up_to::{day, game, rated, PICKET};
+    let r = rules();
+    let mut g = game(&r);
+    g.run.day = 0;
+    write(&r, &mut g, "fund picket max\n");
+    day(&r, &mut g);
+    day(&r, &mut g);
+    assert!(rated(&g, PICKET), "the line funds it");
+    assert!(marker(&r, &g).unwrap().run_ended.is_none());
+    let set = Action::SetProjectRate { project: PICKET.into(), resource: "credits".into(), rate: f("5") };
+    r.apply(&mut g, &set).unwrap();
+    let ended = marker(&r, &g).unwrap().run_ended.expect("ended");
+    assert_eq!((ended.what, ended.day), (HandAct::Fund, g.run.day + 1));
+}
+
+/// Done-when (532): a timeline that a program retires, nothing done by hand after its first
+/// day, still counts in its third run; one hand purchase on that run's first day ends it. A
+/// retirement by hand ends it too.
+#[test]
+fn a_timeline_retired_by_program_stays_hands_free_until_a_hand_action() {
+    let r = rules();
+    let mut g = act2(&r);
+    open_meta(&mut g);
+    g.career.flags.insert(crate::modules::programs::LOGIC_FLAG.into());
+    g.run.enabled_panels.insert("retirement".into());
+    g.run.day = 0;
+    let first = g.career.run_number;
+    assert_eq!(g.saga.timeline.as_ref().unwrap().first_run, first);
+    let lines = vec![Entry::command("idle", 3), act(Verb::Retire, None, None, None)];
+    r.apply(&mut g, &Action::SetProgram { program: 0, entries: lines }).unwrap();
+    r.apply(&mut g, &Action::SaveLoadout { program: 0, slot: None, name: "S".into() }).unwrap();
+    r.apply(&mut g, &Action::SetStartup { loadout: Some(0) }).unwrap();
+    for _ in 0..40 {
+        g.run.enabled_panels.insert("retirement".into());
+        if g.career.run_number == first + 2 && g.run.day == 0 {
+            break;
+        }
+        r.advance(&mut g, 1);
+    }
+    assert_eq!((g.career.run_number, g.run.day), (first + 2, 0), "the third run's first day");
+    assert!(achievements::timeline_hands_free(&g));
+    assert_eq!(marker(&r, &g).unwrap().timeline_ended, None);
+    // An entry of the row counts here, and not once a purchase has ended it.
+    let C::CreditsInTimeline { at_least } = entry("perpetual_motion").condition else { panic!() };
+    g.saga.timeline.as_mut().unwrap().credits_earned = at_least;
+    let mut h = g.clone();
+    achievements::check(&r, &mut h);
+    assert!(earned(&h, "perpetual_motion"));
+    let mut h = g.clone();
+    stock(&mut h);
+    let any = content().buildings.iter().any(|b| r.apply(&mut h, &super::support::buy(&b.id)).is_ok());
+    assert!(any, "some building is buyable");
+    assert!(achievements::run_hands_free(&h), "the run's own first day");
+    let step = HandStep { what: HandAct::Building, run: first + 2, day: 1 };
+    assert_eq!(marker(&r, &h).unwrap().timeline_ended, Some(step));
+    achievements::check(&r, &mut h);
+    assert!(!earned(&h, "perpetual_motion"));
+    assert_eq!(achievements::closed(&r, &h, entry("perpetual_motion")), Some("Not this timeline"));
+    // Boredom's own retirement is no act of the player's.
+    let mut h = g.clone();
+    h.run.programs[0].entries.clear();
+    h.run.resources.insert("boredom".into(), Fx::from_int(1_000_000));
+    r.advance(&mut h, 1);
+    assert_eq!(h.career.run_number, first + 3, "retired by boredom");
+    assert!(h.career.last_run.as_ref().unwrap().forced && achievements::timeline_hands_free(&h));
+    super::support::retire(&r, &mut g);
+    assert_eq!(g.saga.timeline.as_ref().unwrap().hand.map(|x| x.what), Some(HandAct::Retire));
+}
+
+#[test]
+fn a_hands_free_entry_needs_a_hands_free_run() {
+    let r = rules();
+    let mut g = act2(&r);
+    let a = entry("set_in_stone");
+    assert_eq!(a.hands_free, Some(HandsFree::Run));
+    let C::RunDays { days } = a.condition else { panic!("a run length") };
     g.run.day = days;
-    g.run.program_touched = true;
+    g.run.hand = Some(HandStep { what: HandAct::Fund, run: 1, day: 9 });
     achievements::check(&r, &mut g);
     assert!(!earned(&g, &a.id));
-    g.run.program_touched = false;
+    assert_eq!(achievements::closed(&r, &g, a), Some("Not this run"));
+    g.run.hand = None;
     achievements::check(&r, &mut g);
     assert!(earned(&g, &a.id));
+}
+
+/// 532's run entries: research with no day limit, full pads of every good, a rank-5 project done
+/// in the run itself.
+#[test]
+fn the_hands_free_run_counts_settle_their_entries() {
+    let r = rules();
+    let mut g = act2(&r);
+    let C::ResearchInRun { at_least, by_day: None } = entry("standing_order").condition else { panic!() };
+    g.run.day = 3000;
+    g.run.stats.research_completed = at_least;
+    let C::FullPadsOfEachGoodInRun { at_least } = entry("full_manifest").condition else { panic!() };
+    let goods = crate::modules::shipments::goods(&r);
+    assert_eq!(goods.len(), 4);
+    for good in &goods[1..] {
+        g.run.stats.full_pads.insert(good.clone(), at_least);
+    }
+    // Finished in an earlier run of the timeline: not this run's.
+    g.career.projects.completions.insert("research_archive".into(), 1);
+    achievements::check(&r, &mut g);
+    assert!(earned(&g, "standing_order"));
+    assert!(!earned(&g, "full_manifest"), "one good short");
+    assert!(!earned(&g, "platform_vote"), "an earlier run's project");
+    g.run.stats.full_pads.insert(goods[0].clone(), at_least);
+    achievements::check(&r, &mut g);
+    assert!(earned(&g, "full_manifest"));
+    set_rank(&r, &mut g, "nationalist", 5);
+    r.advance(&mut g, 1);
+    super::support::nearly_paid(&r, &mut g, "power_exchange");
+    g.run.hand = None;
+    r.advance(&mut g, 1);
+    assert!(g.run.stats.projects_done.contains("power_exchange"));
+    assert!(earned(&g, "platform_vote"));
+}
+
+/// A launch counts toward Full Manifest only with the pad full.
+#[test]
+fn only_a_full_pad_counts_for_full_manifest() {
+    let r = rules();
+    let mut g = act2(&r);
+    super::support::play_ready(&mut g);
+    super::support::own(&mut g, "launch_pad", 1);
+    r.advance(&mut g, 1);
+    let good = "titanium".to_string();
+    g.run.pads[0].good = Some(good.clone());
+    let cap = crate::modules::shipments::pad_capacity(&r, &g);
+    for (cargo, counted) in [(cap / Fx::from_int(2), 0), (cap, 1)] {
+        g.run.pads[0].cargo = cargo;
+        g.run.pads[0].cooldown = 0;
+        set(&mut g, "propellant", "30");
+        set(&mut g, "energy", "100");
+        r.apply(&mut g, &Action::Launch { pad: 0 }).unwrap();
+        assert_eq!(g.run.stats.full_pads.get(&good).copied().unwrap_or(0), counted, "{cargo:?} of {cap:?}");
+    }
+}
+
+/// 532's timeline entries: Insight made counts none carried in; Balancing Act reads the ranks held.
+#[test]
+fn the_hands_free_timeline_counts_settle_their_entries() {
+    let r = rules();
+    let mut g = act2(&r);
+    let C::InsightInTimeline { at_least } = entry("self_taught").condition else { panic!() };
+    g.run.resources.insert(cortex::INSIGHT.into(), at_least);
+    let C::IdeologyRanksHeld { rank } = entry("balancing_act").condition else { panic!() };
+    for axis in ["nationalist", "humanist"] {
+        set_rank(&r, &mut g, axis, rank);
+    }
+    set_rank(&r, &mut g, "rationalist", rank - 1);
+    achievements::check(&r, &mut g);
+    assert!(!earned(&g, "self_taught"), "held, not made");
+    assert!(!earned(&g, "balancing_act"), "one axis a rank short");
+    g.saga.timeline.as_mut().unwrap().insight_made = at_least;
+    set_rank(&r, &mut g, "rationalist", rank);
+    achievements::check(&r, &mut g);
+    assert!(earned(&g, "self_taught") && earned(&g, "balancing_act"));
+}
+
+/// Conscience Vote closes after its year (532); Three Platforms, the same projects, doesn't.
+#[test]
+fn conscience_vote_has_a_year_and_three_platforms_none() {
+    let r = rules();
+    let mut g = act2(&r);
+    let C::ProjectsCompleted { projects, by_year: Some(by) } = &entry("conscience_vote").condition else { panic!() };
+    assert_eq!(*by, 2150);
+    for p in projects {
+        g.career.projects.completions.insert(p.clone(), 1);
+    }
+    let dpy = r.p.economy.days_per_year as u64;
+    let year = crate::modules::timeline::year(&r, &g).unwrap();
+    g.saga.timeline.as_mut().unwrap().day += (by + 1 - year) as u64 * dpy;
+    achievements::check(&r, &mut g);
+    assert!(!earned(&g, "conscience_vote") && earned(&g, "three_platforms"));
+    assert_eq!(achievements::closed(&r, &g, entry("conscience_vote")), Some("Not this timeline"));
 }
 
 /// A run-length entry is earned on the day its bar first reads full, never shown "365 / 365"
@@ -213,7 +458,7 @@ fn the_run_counts_settle_their_entries() {
     achievements::check(&r, &mut g);
     assert!(earned(&g, "squeeze_play"));
 
-    let C::ResearchByDay { at_least, by_day } = entry("quick_study").condition else { panic!() };
+    let C::ResearchInRun { at_least, by_day: Some(by_day) } = entry("quick_study").condition else { panic!() };
     let mut late = g.clone();
     // 322: the shown day is `run.day + 1`, so "by day 200" ends with run.day 199's tick.
     late.run.day = by_day;
@@ -423,8 +668,9 @@ fn a_won_wave_settles_the_battle_entries() {
     let last = t.battle.fights.last_mut().unwrap();
     last.wave = wave.unwrap();
     last.ships_left = last.start.ships.len() as u32;
-    achievements::on_wave(&r, &mut h, wave.unwrap(), true, &[]);
+    achievements::on_wave(&r, &mut h, wave.unwrap(), true);
     assert!(earned(&h, "iron_wall"), "every ship kept");
+    assert!(earned(&h, "unmanned_defense"), "any wave won, the timeline hands-free");
     // One ship short of its share kept (339: the share is every ship that met the wave).
     let C::WaveWonKeepingShips { share_at_least, .. } = entry("iron_wall").condition else { panic!() };
     let t = h.saga.timeline.as_mut().unwrap();
@@ -432,27 +678,27 @@ fn a_won_wave_settles_the_battle_entries() {
     let met = last.start.ships.len() as u32;
     last.ships_left = (share_at_least.to_f64() * f64::from(met)).ceil() as u32 - 1;
     h.career.achievements.clear();
-    achievements::on_wave(&r, &mut h, wave.unwrap(), true, &[]);
+    achievements::on_wave(&r, &mut h, wave.unwrap(), true);
     assert!(!earned(&h, "iron_wall"), "a ship under its share kept");
 }
 
 #[test]
-fn row_3_adds_a_talent_point() {
+fn hands_free_runs_adds_a_talent_point() {
     let r = rules();
     let mut g = new_game(&r);
     g.career.flags.insert(cortex::UNLOCK_FLAG.into());
     let before = cortex::points(&r, &g).earned;
     let kept = |g: &GameState| r.view(g).cortex.unwrap().bonus_points;
     let kept_before = kept(&g);
-    earn_row(&mut g, "row3", 5);
+    earn_row(&mut g, "hands_free_runs", 5);
     assert_eq!(cortex::points(&r, &g).earned, before + 1);
     assert_eq!(kept(&g), kept_before + 1, "told as permanent (458)");
 }
 
-/// Row 4 raises the boredom cap by 200 at once, in later runs and in later timelines, and
+/// Row 1 raises the boredom cap by 200 at once, in later runs and in later timelines, and
 /// Boredom's card names Achievements among the cap's sources (502).
 #[test]
-fn row_4_raises_the_boredom_cap_for_good() {
+fn row_1_raises_the_boredom_cap_for_good() {
     let r = rules();
     let mut g = act2(&r);
     g.run.enabled_panels.insert("retirement".into());
@@ -461,7 +707,7 @@ fn row_4_raises_the_boredom_cap_for_good() {
     let base = r.p.boredom.base_cap;
     assert_eq!(boredom::cap(&r, &g), Some(base));
     assert!(!named(&g));
-    earn_row(&mut g, "row4", 5);
+    earn_row(&mut g, "row1", 5);
     let raised = Some(base + Fx::from_int(200));
     assert_eq!(boredom::cap(&r, &g), raised, "at once");
     assert_eq!(r.view(&g).boredom.cap, raised);
@@ -482,17 +728,17 @@ fn row_4_raises_the_boredom_cap_for_good() {
     assert_eq!(boredom::cap(&r, &g), raised, "in a later timeline");
 }
 
-/// Row 5 multiplies shipyard output, its row named among the sources (502).
+/// Row 4 multiplies shipyard output, its row named among the sources (502).
 #[test]
-fn row_5_raises_shipyard_output() {
+fn row_4_raises_shipyard_output() {
     let r = rules();
     let mut g = act2(&r);
     let key = "earth_production_mult";
     let before = crate::modifiers::modifier(&r, &g, key);
-    earn_row(&mut g, "row5", 5);
+    earn_row(&mut g, "row4", 5);
     assert_eq!(crate::modifiers::modifier(&r, &g, key), before * f("1.1"));
     let parts = crate::modifiers::modifier_sources(&r, &g, key);
-    assert!(parts.iter().any(|(s, x)| s.label() == "Achievements: Row 5" && *x == f("1.1")), "{parts:?}");
+    assert!(parts.iter().any(|(s, x)| s.label() == "Achievements: Row 4" && *x == f("1.1")), "{parts:?}");
 }
 
 #[test]
@@ -504,14 +750,40 @@ fn row_2_cuts_the_gap() {
     assert_eq!(crate::modifiers::modifier(&r, &g, "gap_days_mult"), f("0.9"));
 }
 
+/// Hands-free timelines raises the share of Insight a new timeline starts with, its row named
+/// where the share is shown (532).
 #[test]
-fn the_view_lays_out_five_rows_of_six_with_progress() {
+fn hands_free_timelines_raises_the_insight_carried() {
+    let r = rules();
+    let mut g = act2(&r);
+    super::ended(&mut g, |end| end.insight = f("1000"));
+    let base = r.p.cortex.timeline_carry;
+    assert_eq!(cortex::carry_due(&r, &g), f("1000") * base);
+    earn_row(&mut g, "hands_free_timelines", 5);
+    assert_eq!(cortex::carry_due(&r, &g), f("1250") * base);
+    let v = r.view(&g);
+    let crate::view::Shown::Built(rec) = &v.saga.records else { panic!("built") };
+    assert_eq!((rec.insight_carry, rec.insight_start), (base * f("1.25"), f("1250") * base));
+    let from: Vec<(&str, Fx)> = rec.insight_carry_from.iter().map(|x| (x.label.as_str(), x.value)).collect();
+    assert_eq!(from, [("Achievements: Hands-free timelines", f("1.25"))]);
+    // The summary's "was" is what the ended timeline did start with, the row not paid then.
+    super::ended(&mut g, |end| {
+        end.insight = f("1000");
+        end.insight_start = f("200");
+    });
+    let end = r.view(&g).saga.last_end.into_inner().unwrap();
+    assert_eq!((end.before.insight_start, end.after.insight_start), (f("200"), f("1250") * base));
+}
+
+#[test]
+fn the_view_lays_out_six_rows_of_six_with_progress() {
     let r = rules();
     let g = act2(&r);
     let v = r.view(&g);
     let crate::view::Shown::Built(a) = &v.achievements else { panic!("built") };
-    assert_eq!(a.rows.len(), 5);
+    assert_eq!(a.rows.len(), 6);
     assert!(a.rows.iter().all(|row| row.entries.len() == 6 && row.needed == 5));
     assert!(a.rows[0].entries.iter().any(|e| e.progress.is_some()));
-    assert_eq!(a.hands_off_days, Some(g.run.day + 1));
+    let hands_free: Vec<Option<HandsFree>> = a.rows.iter().map(|row| row.hands_free).collect();
+    assert_eq!(hands_free, [Some(HandsFree::Run), None, None, None, Some(HandsFree::Timeline), None]);
 }

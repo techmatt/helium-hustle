@@ -27,7 +27,7 @@ declares (527: nor has a value that lasts) or of another type, or a `var` line b
 `set_program` or `edit_program` that changes blank lines alone keeps the pointer, its days and the pass's results. `restart_program`
 does so with the lines unchanged: the pointer to the top (the first line past the `var` lines) with no days done, every repeat
 line's pass, `until done` mark and this pass's results (413) cleared, so each line runs fresh from the next step
-(paused, the next tick); it is no program edit, so the hands-off marker stands
+(paused, the next tick); it is no program edit, so the run stays hands-free
 ([achievements.md](achievements.md)). `edit_program`
 (`from[j]`: new line `j`'s old line, null if new) keeps it on its instruction; a deleted line's
 pointer goes to the line after the last kept one above (wrapping). A loop around it may go round
@@ -47,5 +47,4 @@ has none). A body line carries `"depth": N` (left out at 0).
 | `remove_variable {name}` | no program declares it; another line of any of these programs uses it (named, with its program). It removes the `var` line, and the value unless another program declares the name. |
 
 The line rewritten may be in a tab, which then has unsaved edits as after any edit, or in a saved program no
-tab holds, which changes in the Library at once. The fixed program challenge counts any of the five after the run's first day as a program
-edit ([achievements.md](achievements.md)).
+tab holds, which changes in the Library at once. Any of the five after the run's first day ends a hands-free run (532; [achievements.md](achievements.md)).

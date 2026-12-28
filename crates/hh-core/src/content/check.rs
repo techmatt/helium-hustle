@@ -494,8 +494,9 @@ impl Content {
                 AchievementCondition::ProducedInRun { resource, .. } => names.push(resource),
                 AchievementCondition::ShippedInADay { good, .. }
                 | AchievementCondition::ShipmentRevenue { good: Some(good), .. } => names.push(good),
-                AchievementCondition::ProjectsCompleted { projects } => {
-                    need(!projects.is_empty(), format!("{w}: projects_completed with no projects"));
+                AchievementCondition::ProjectsCompleted { projects, .. }
+                | AchievementCondition::ProjectInRun { projects } => {
+                    need(!projects.is_empty(), format!("{w}: a projects condition with no projects"));
                     for p in projects {
                         need(self.project(p).is_some(), format!("{w}: unknown project {p:?}"));
                     }

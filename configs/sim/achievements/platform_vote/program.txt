@@ -1,0 +1,34 @@
+@plain
+@targets platform_vote
+# Platform Vote: Geopolitical Intelligence, then Nationalists up to rank 2, where the treaty can
+# be funded; then everything into the treaty. It takes two runs: what is paid stays paid.
+@include plain_opening
+while geopolitical_intelligence not researched
+  if credits < 200
+    20x sell cloud compute
+  10x load pads
+  launch pads
+  if propellant < 20
+    20x buy propellant
+  research geopolitical_intelligence
+  if energy per day < 5
+    build solar_panel
+  else
+    if ice < 10
+      10x buy ice
+    build fabricator up to 1
+    build research_lab up to 2
+    build smelter up to 2
+    build excavator up to 7
+  if free land < 4
+    buy land
+until done:
+  fund nationalists up to rank 2
+while run day > 0
+  fund power_exchange max
+  if credits < 200
+    20x sell cloud compute
+  10x load pads
+  launch pads
+  if propellant < 20
+    20x buy propellant

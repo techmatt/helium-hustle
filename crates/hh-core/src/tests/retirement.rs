@@ -48,6 +48,32 @@ fn a_gap_the_arrival_cuts_short_fades_ideology_by_the_days_that_pass() {
     assert_eq!(ideology::score(&g, "humanist"), score);
 }
 
+/// Done-when (532, Matt): a score below 0 is 0 from the retirement on; one above 0 fades as
+/// before, with and without Friends Everywhere's slower fade. The page's preview shows both.
+#[test]
+fn a_score_below_0_returns_to_0_at_a_retirement() {
+    let r = rules();
+    let mut ends = vec![];
+    for friends in [false, true] {
+        let mut g = revealed(&r, 7);
+        if friends {
+            g.career.completed_quests.insert("qthree_voices".into());
+        }
+        g.run.ideology.insert("humanist".into(), Fx::from_int(-500));
+        g.run.ideology.insert("nationalist".into(), Fx::from_int(500));
+        let kept = faded(&r, &g, Fx::from_int(500), career::gap_len(&r, &g));
+        let told = r.view(&g).next_run;
+        let told = |axis: &str| told.ideology.iter().find(|a| a.axis == axis).unwrap().score;
+        assert_eq!((told("humanist"), told("nationalist")), (Fx::ZERO, kept));
+        retire(&r, &mut g);
+        assert_eq!(ideology::score(&g, "humanist"), Fx::ZERO, "friends {friends}");
+        assert!(g.career.last_run.as_ref().unwrap().ideology_reset, "the run summary says so");
+        assert_eq!(ideology::score(&g, "nationalist"), kept, "friends {friends}");
+        ends.push(kept);
+    }
+    assert!(ends[0] > Fx::ZERO && ends[1] > ends[0], "Friends Everywhere keeps more: {ends:?}");
+}
+
 /// Done-when (521): a goal met while paused, then a retirement with no day between, counts, and
 /// the next run's first day tells it. The page's preview knows it.
 #[test]

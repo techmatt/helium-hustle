@@ -46,7 +46,7 @@ One tick is one day; a year is `modules.economy.params.days_per_year` days. Noth
   **gap**, `G = ⌊(C.gap_days − days_per_year·⌊c⌋) × m⌋` (`c` the Cortex's
   `retirement_years_cut`, `G` ≥ 0; `m` the `gap_days_mult` modifier, from Earth Tech and an
   achievement row): but with a calendar only `min(G, A − 1 − t)` days
-  pass (`career::gap_passes`, 521). Ideology scores decay through the days that pass
+  pass (`career::gap_passes`, 521). Ideology scores above 0 decay through the days that pass (one below 0 is 0 from the retirement, 532)
   (`career::gap`), and they are added to the timeline day (`timeline::on_retire`). So **the gap of Act 1's end is only a decay interval (no timeline
   exists yet), and every later gap spends calendar time**. What runs in it:
   [rules/career.md](rules/career.md), *The retirement gap*; Earth Tech's tracks gain its days. Passive alone gives a
@@ -127,7 +127,7 @@ is convex (each phase's rate is higher, then it compounds) and `f` concave: ever
 buys less the longer the run already is, except a stretch. The rest of this page assumes it.
 
 **More cap** (additive; a working Recreation Dome's `store` on boredom × t(Nationalist), `t` an axis's boredom-tool factor, linear in its rank,
-`content/buildings.json`; achievement row 4's `boredom_cap`, flat, every run): `L = f((cap + x) / μ)` for `x` added. Near the end a unit of cap
+`content/buildings.json`; achievement row 1's `boredom_cap`, flat, every run): `L = f((cap + x) / μ)` for `x` added. Near the end a unit of cap
 buys `1 / rate(L)` days, so in the escalation the same cap buys `e` times fewer days each
 year, and the cap for a run of `k × L0` is `Bor(k × L0)`: geometric in `k`.
 

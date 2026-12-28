@@ -47,7 +47,7 @@ pointer goes and locked lines. The rules as built: [rules/programs.md](../rules/
   Program A-E tabs, moves the shown program's pointer back to line 1 and clears its run
   state (the `until done` position and every repeat block's progress), so every line runs
   fresh. It works paused or running; paused, the program starts from line 1 on the next
-  tick. It does not reset "Hands off since" (no program edit). Engine: `restart_program`.
+  tick. It leaves a run hands-free (no program edit). Engine: `restart_program`.
 - **Locked lines (2026-11-22, 064; replaces 063's "fails and advances").** A line for
   something not unlocked this run (program logic, one of the *Three researches*, a reading's panel, a command,
   building or research item) is kept (loaded, pasted or set) and skipped for free,

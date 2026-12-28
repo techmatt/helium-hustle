@@ -11,7 +11,7 @@ difference under ~0.05 is noise; the fleet is often bimodal by seed, so read all
 drop-one), confirm on fresh seeds. `--trace` prints the following:
 
 - **A line per run:** credits on hand and earned, science, Earth Tech made (the timeline's,
-  then the run's own, which Hands Off the Lab counts), research done,
+  then the run's own), research done,
   boredom, energy, regolith, He-3, the Nationalist rank and score, the alert fill, the
   timeline's launches (each weighted by its fill, so a full pad is one:
   [rules/shipments.md](rules/shipments.md)), the run's shipments and ships, the Industry and
@@ -94,7 +94,7 @@ Lessons from 294's and 296's passes, all still true of the rules:
   leaves refineries and Data Centers unpaid.
 - **Run length is the big lever** for most entries: the `endless_run` set's calm tab (Dream
   and Humanists on extra Data Centers' processors, Serenity Cortex nodes) gives runs of
-  4,000-6,600 days, which carried Freight Line, Railgun and Hands Off the Lab.
+  4,000-6,600 days, which carried Freight Line and Railgun.
 - **A locked `while` body stalls its tab** (its research not done): such loops go in a tab
   whose stall costs nothing. A new Data Center's processor starts unassigned (`assign
   processors N all`).

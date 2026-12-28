@@ -319,6 +319,7 @@ export function Ideologies({ s }: { s: Store }) {
           {shared.map((e, i) => (
             <Line key={i} text={effectText(e, v.days_per_year)} formula={formula(e)} details={details} kind={e.kind} />
           ))}
+          <li data-testid="ideology-below-zero"><PanelLine id="ideologies.below_zero" /></li>
         </ul>
       )}
       {v.ideology.map((a) => {

@@ -138,7 +138,6 @@ pub(super) fn achievements(r: &Rules, g: &GameState) -> AchievementsView {
             name: &a.name,
             description: &a.description,
             earned: g.career.achievements.contains(&a.id),
-            fixed_program: a.fixed_program,
             progress: standing.map(|(now, target)| ProgressView { now, target }),
             closed: achievements::closed(r, g, a),
         }
@@ -150,6 +149,7 @@ pub(super) fn achievements(r: &Rules, g: &GameState) -> AchievementsView {
             id: &row.id,
             name: &row.name,
             stage: &row.stage,
+            hands_free: row.hands_free,
             reward: &row.reward_description,
             visible: achievements::row_visible(r, g, row),
             earned: achievements::earned_in(g, &row.id),
@@ -160,8 +160,12 @@ pub(super) fn achievements(r: &Rules, g: &GameState) -> AchievementsView {
         .collect();
     AchievementsView {
         rows,
-        program_fixed: achievements::program_fixed(g),
-        hands_off_days: achievements::hands_off_days(g),
+        hands_free: achievements::open_to_earn(g).then(|| super::HandsFreeView {
+            days: g.run.day + 1,
+            run_ended: g.run.hand,
+            timeline: crate::modules::programs::meta_open(g),
+            timeline_ended: g.saga.timeline.as_ref().and_then(|t| t.hand),
+        }),
         missing_allowed: r.p.achievements.row_missing_allowed as u32,
         reveal_after: r.p.achievements.reveal_after as u32,
         waves: content()

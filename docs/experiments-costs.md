@@ -110,7 +110,7 @@ odds`, `--battle-config F`): [experiments-costs-battle.md](experiments-costs-bat
 
 **Achievement calibration** (321): `timelines --json` carries each entry's best per
 timeline (`bests`) and the career's earned entries; 24 generalist seeds × 6 timelines farm
-in ~4-5 min (a laptop worker joined). The fixed program entries read from `handsfree
+in ~4-5 min (a laptop worker joined). The hands-free entries (then fixed programs) read from `handsfree
 --timelines 3 --trace` (8 seeds ~4 min: per-run credits, Earth Tech, run days); the
 hands-off spec and the expert keep no run fixed in Act 2. Scripts:
 `experiments/results/321_achievements_overhaul/`.

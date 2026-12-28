@@ -7,39 +7,64 @@ generated from content: [tables/achievements.md](../tables/achievements.md).
 
 - **Achievements and real time (Matt, Dec 6; 273).** An achievement may use real (wall-clock)
   time only as a rare exception, to check automation.
-- **The achievements grid (Matt, Dec 7; 282; his Dec 9-10 set, 321).** Rows of 6; a row pays
-  its reward with at most one entry missing, a single entry gives nothing. Entries are earned
-  only from Act 2 on (321), then whenever earned, kept across every reset, never gating the
-  main quest; cheats and the Sandbox run count. **No tile in Act 1** (Matt, Dec 11; 337: with
-  no boredom yet too much is trivial): the Achievements tile appears at Act 2's start, when
-  entries can first be earned, and stays. Rows reveal at Act 2's start, then each at a main
-  quest Matt chose (321; the table), once any entry of
-  the row is earned, or once about 4 of the row before are; a shown row shows every entry.
+- **The achievements grid (Matt, Dec 7; 282; his Dec 9-10 set, 321; six rows, Dec 27, 532).**
+  Rows of 6; a row pays its reward with at most one entry missing, a single entry gives nothing.
+  Entries are earned only from Act 2 on (321), then whenever earned, kept across every reset,
+  never gating the main quest; cheats and the Sandbox run count. **No tile in Act 1** (Matt, Dec
+  11; 337: with no boredom yet too much is trivial): the Achievements tile appears at Act 2's
+  start, when entries can first be earned, and stays. A shown row shows every entry.
   Every entry a bit of a challenge: master or overdo one mechanic, never "never do X" (321);
   never what the main quest delivers on its own, attemptable almost any time (day, run or
-  timeline scope), no luck, counting what is gained in the scope. Each
-  row's first is a fixed program challenge (no program edits, loadout loads or processor
-  changes after the run's first day, no hand purchases of buildings, research or land;
-  project funding and Earth Tech or Cortex picks allowed), with a hands-off marker on the
-  Achievements and Programs pages only, no locked mode (321). No ideology rank cap. Conscience
-  Vote (row 2) is all three rank-5 ideology projects completed in one timeline (Matt, Dec 10;
-  324), none carried into a super timeline (Dec 11; 330). Broad Front is 4 rows on every
-  Earth Tech track by 2150 (Matt, Dec 11; was 5). Numbers
-  provisional from generalist reads; specialized-program calibration later (Matt, 321).
-  Generous Neighbor is 1,000 Insight to ATLAS in one timeline, counted across its runs
-  (Matt, Dec 15; 377; was 750 in one run). Boomtown is 15 buildings owned by day 100, each
-  counted once, granted ones included (Matt, Dec 22; 453: as hard as before with the
-  Foundation Grant).
-  **Row rewards (Matt, Dec 26; 502):** row 3 +1 talent point in every timeline, row 4 boredom
-  cap +200, row 5 shipyard output +10%, all for good; auto-research is gone (no rewards that
-  need more UI).
-  *Defaults (282):* the talent point is flat; row 2's gap cut 10%; "fleet cost" in ship points.
+  timeline scope), no luck, counting what is gained in the scope. No ideology rank cap.
+- **Two hands-free rows and four ordinary ones (Matt, Dec 27; 532).** Until then each row's first
+  entry was a fixed program challenge, so nobody saw them as a theme; they have rows of their own.
+  In order: Hands-free runs (from Act 2's start), rows 1 to 3, Hands-free timelines (once
+  Metaprogramming is owned), row 4. Ordinary rows show at a main quest Matt chose (321; the
+  table), once any entry of the row is earned, or once 4 of the **ordinary** row before are; a
+  hands-free row neither reveals another nor is revealed by one.
+  Hands-free runs each teach one thing a program can do and are reasonably straightforward: each
+  number is about three quarters of what a short, plain program without Metaprogramming earns at
+  Act 2's start (one per entry in `configs/sim/achievements/`). Hands-free timelines ask for a
+  timeline that plays itself; their credits and Insight are about the shipped hands-free set's
+  median timeline. The names of the new entries are placeholders.
+  *Default (532):* Set in Stone is 5 years, a little over three quarters: a run that does nothing
+  lasts more than 4 before boredom ends it, so 4 would not ask for Dream.
+- **What hands-free means (Matt, Dec 27; 532).** One rule for both rows, with no exceptions either
+  way: **an action by hand breaks it only if a program line can do it.** So pausing a pad, setting it to
+  No cargo and changing the loading priority don't; only the pad and Mass Driver settings a line can set do, and
+  launching by hand does. What programs can't do is rare and niche, and new program lines for it
+  would only pollute the instruction set, so none are added for this. *Defaults:* selling a
+  building and the switch that sends excess production don't break it either.
+  A **run** is hands-free from the end of its first day, a **timeline** from the end of the first
+  day of its first run (in timeline 1, Act 2's first): later runs get no setup day, and retiring by
+  hand ends it. What a program does never breaks it, its `retire` and loads included; nor do
+  speed, pauses and breaks (416), a `breakpoint`, a Restart (377) or saving to the Library. No locked mode (321) and no
+  dialog before an action that breaks it: the marker's hover says what did, and when.
+  One name everywhere a player reads: hands-free (it was "fixed programs" and "hands off").
+- **How the hands-free rows look (Matt, Dec 27; 532).** Each has a color of its own, on the row's
+  frame and heading, never on the earned state, which must read at a glance; the marker on the
+  Achievements and Programs pages (only those) uses the same two. The two rows are named, not
+  numbered; ordinary rows stay neutral. *Default (429, 532):* the Programs tab row shows the
+  marker short, so Program E fits beside it at 1280.
+- **Single entries.** Conscience Vote (row 2) is all three rank-5 ideology projects completed by
+  2150 in one timeline (Matt, Dec 10; 324; the year Dec 27, 532, so that it stays apart from Three
+  Platforms), none carried into a super timeline (Dec 11; 330). Broad Front is 4 rows on every
+  Earth Tech track by 2150 (Matt, Dec 11; was 5). Generous Neighbor is 1,000 Insight to ATLAS in
+  one timeline, counted across its runs (Matt, Dec 15; 377; was 750 in one run). Boomtown is 15
+  buildings owned by day 100, each counted once, granted ones included (Matt, Dec 22; 453: as hard
+  as before with the Foundation Grant). Numbers of the ordinary entries are provisional, from
+  generalist reads; specialized-program calibration later (Matt, 321).
   *Defaults (321):* Powerhouse counts program commands' energy only; Arbitrageur reads
   run-years with a launch-pay floor; "field every class" is a Ships-group ship of each class
   Earth builds (AEGIS no class; 327: any 3 classes, at its ship prices); the battle entries
   Iron Wall (wave 2 won, no ship lost; 327: 95% of its ships kept, 330: 94%, 331: 92%; 339, Matt
   Dec 12: no ship lost again, the fleet a third as many ships; the battle entries low priority
   while the battle is redone: err toward too easy, re-set with a quick check only) and
-  Overwhelming Force (a wave won at a shown strength ratio; no odds entry: no luck); the marker reads "Hands off since day 1 (N days)" (*default, 429:* on the Programs tab row the short "Hands off: N days", so Program E fits beside it at 1280); no pause or game-speed change, the player's or a break's, touches it (Matt, Dec 20; 416); kept ids keep a
-  save's earned status. Rules: [rules/achievements.md](../rules/achievements.md). Earned in a
-  mode, judged by their bonus alone (Dec 14; 366): [sim.md](sim.md).
+  Overwhelming Force (a wave won at a shown strength ratio; no odds entry: no luck); kept ids keep
+  a save's earned status.
+- **Row rewards (Matt, Dec 26 and 27; 502, 532),** all for good: Hands-free runs +1 talent point in
+  every timeline, row 1 boredom cap +200, row 2 retirement gaps −10%, row 3 ideology gains +10%,
+  Hands-free timelines Insight carried between timelines +25% (a placeholder size), row 4 shipyard
+  output +10%. Auto-research is gone (no rewards that need more UI). *Defaults (282):* the talent
+  point is flat; "fleet cost" in ship points.
+- **Earned in a mode,** judged by their bonus alone (Dec 14; 366): [sim.md](sim.md).

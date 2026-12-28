@@ -206,7 +206,6 @@ fn fight(r: &Rules, g: &mut GameState, wave: u32) -> Day {
         })
         .collect();
     let res = b.result();
-    let first_fleet = t.battle.fights.first().map_or_else(|| start.ships.clone(), |f| f.start.ships.clone());
     t.battle.fights.push(WaveFight {
         wave,
         day: t.day,
@@ -223,7 +222,7 @@ fn fight(r: &Rules, g: &mut GameState, wave: u32) -> Day {
     if won {
         super::achievements::on_wave_won(g, wave);
     }
-    super::achievements::on_wave(r, g, wave, won, &first_fleet);
+    super::achievements::on_wave(r, g, wave, won);
     match (won, last) {
         (false, _) => Day::Fell,
         (true, true) => Day::Won,

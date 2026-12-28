@@ -289,7 +289,7 @@ fn a_load_line_never_replaces_a_tabs_unsaved_edits() {
 
 /// (398) A tab with a Text draft not applied yet (`SetProgramDraft`) counts as unsaved for
 /// the load block, its lines as loaded or the tab empty, until the page says the draft is
-/// gone; it is no program edit (the fixed program challenge's marker stands).
+/// gone; it is no program edit (the run stays hands-free).
 #[test]
 fn a_load_line_never_replaces_a_tab_with_an_unapplied_text_draft() {
     let r = rules();
@@ -322,7 +322,7 @@ fn a_load_line_never_replaces_a_tab_with_an_unapplied_text_draft() {
     r.advance(&mut g, 1);
     assert_eq!(outcomes(&g)[0], Some(O::Ran));
     assert_eq!(g.run.programs[1].entries, mine);
-    assert!(!crate::modules::achievements::touches_program(&Action::SetProgramDraft { program: 1, draft: true }, 5));
+    assert!(crate::modules::achievements::hand_act(&g, &Action::SetProgramDraft { program: 1, draft: true }).is_none());
     assert!(r.apply(&mut g, &Action::SetProgramDraft { program: 9, draft: true }).is_err(), "no such tab");
 }
 

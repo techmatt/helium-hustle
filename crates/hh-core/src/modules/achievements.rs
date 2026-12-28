@@ -3,14 +3,15 @@
 //! entries are earned (docs/rules/achievements.md).
 
 use super::{param, ModuleDef, ParamKind as K, VariantDef};
+use crate::action::Action;
 use crate::config::ModuleConfig;
 use crate::content::{
-    content, Achievement, AchievementCondition as C, AchievementReward, AchievementRow, Project, ProjectReward,
-    WaveAchievement, WaveReward, AXES,
+    content, Achievement, AchievementCondition as C, AchievementReward, AchievementRow, HandsFree, Project,
+    ProjectReward, WaveAchievement, WaveReward, AXES,
 };
 use crate::fx::Fx;
 use crate::rules::Rules;
-use crate::state::GameState;
+use crate::state::{GameState, HandAct, HandStep};
 
 pub static DEF: ModuleDef = ModuleDef {
     id: "achievements",
@@ -18,7 +19,12 @@ pub static DEF: ModuleDef = ModuleDef {
         name: "grid",
         params: &[
             param("row_missing_allowed", K::Int, Some(("0", "100")), "entries a row may miss and still pay its reward"),
-            param("reveal_after", K::Int, Some(("0", "100")), "entries earned in a row that reveal the next row"),
+            param(
+                "reveal_after",
+                K::Int,
+                Some(("0", "100")),
+                "entries earned in an ordinary row that reveal the next ordinary row",
+            ),
         ],
         rng: &[],
     }],
@@ -36,31 +42,106 @@ impl Params {
     }
 }
 
-/// The run's programs stayed fixed (the fixed program challenge): no program edit, loadout
-/// load, processor change or (328) variable edit after the run's first day, and no building, research or land
-/// bought by hand (`Rules::apply` marks `program_touched`).
-pub fn program_fixed(g: &GameState) -> bool {
-    !g.run.program_touched
+/// What the player does by hand with `a` that a program line can do (532), if it is such a thing.
+/// The rest never break a hands-free run or timeline: no line can do them.
+pub fn hand_act(g: &GameState, a: &Action) -> Option<HandAct> {
+    use HandAct as H;
+    Some(match a {
+        Action::SetProgram { .. } | Action::EditProgram { .. } | Action::UndoClear { .. } => H::Program,
+        Action::LoadLoadout { .. } => H::Load,
+        Action::SetProcessors { .. } => H::Processors,
+        Action::AddVariable { .. }
+        | Action::SetVariable { .. }
+        | Action::SetVariableType { .. }
+        | Action::SetVariableLife { .. }
+        | Action::RemoveVariable { .. } => H::Variable,
+        Action::Buy { .. } => H::Building,
+        Action::SetActive { .. } => H::Running,
+        Action::BuyLand => H::Land,
+        Action::Research { .. } => H::Research,
+        Action::SetProjectRate { .. } => H::Fund,
+        Action::SetAtlasShare { .. } => H::Atlas,
+        // A `focus` line names a track or more: none ticked is the player's alone.
+        Action::SetEarthTechTrack { track, on: false } if g.saga.earth_tech.ticked.iter().all(|t| t == track) => {
+            return None;
+        }
+        Action::SetEarthTechFunnel { .. } | Action::SetEarthTechTrack { .. } | Action::EarthTechPick { .. } => {
+            H::EarthTech
+        }
+        Action::CortexAdd { .. }
+        | Action::CortexRemove { .. }
+        | Action::CortexLearn { .. }
+        | Action::CortexUnlearn { .. }
+        | Action::CortexRespec
+        | Action::LoadTalents { .. } => H::Talents,
+        Action::Launch { .. } => H::Launch,
+        Action::SetPadGood { good: Some(_), .. } => H::Pads,
+        Action::SetMassDriverGood { .. } => H::MassDriver,
+        Action::Retire => H::Retire,
+        // Nothing a program line can do (Matt, Dec 27: the one test, with no exceptions either way).
+        Action::Sell { .. }
+        // A `set pads` line names a good; No cargo is the player's alone.
+        | Action::SetPadGood { good: None, .. }
+        | Action::SetPadPaused { .. }
+        | Action::SetLoadingPriority { .. }
+        | Action::RestartProgram { .. }
+        | Action::SetProgramDraft { .. }
+        | Action::SaveLoadout { .. }
+        | Action::RenameLoadout { .. }
+        | Action::DeleteLoadout { .. }
+        | Action::ImportLibrary { .. }
+        | Action::SetExcessFunding { .. }
+        | Action::SetStartup { .. }
+        | Action::Deposit { .. }
+        | Action::BeginSuperTimeline
+        | Action::CortexDraft
+        | Action::SaveTalents { .. }
+        | Action::RenameTalents { .. }
+        | Action::DeleteTalents { .. }
+        | Action::ImportTalents { .. }
+        | Action::Cheat { .. } => return None,
+    })
 }
 
-/// Whether the player action `a`, applied on the run's day `day`, breaks the fixed program
-/// challenge (282): a program edit, loadout load, processor change or (328) variable edit
-/// after the first day (day 0), or a hand purchase of a building, research or land, any day.
-pub fn touches_program(a: &crate::action::Action, day: u64) -> bool {
-    use crate::action::Action as A;
-    match a {
-        A::Buy { .. } | A::BuyLand | A::Research { .. } => true,
-        A::SetProgram { .. }
-        | A::EditProgram { .. }
-        | A::UndoClear { .. }
-        | A::SetProcessors { .. }
-        | A::LoadLoadout { .. }
-        | A::AddVariable { .. }
-        | A::SetVariable { .. }
-        | A::SetVariableType { .. }
-        | A::SetVariableLife { .. }
-        | A::RemoveVariable { .. } => day > 0,
-        _ => false,
+/// Marks what the player action `a`, about to be applied, does to the run and the timeline (532): a
+/// [`hand_act`] after the run's first day ends a hands-free run, and one after the first day
+/// of the timeline's first run a hands-free timeline. A Retire ends the timeline's any day, the
+/// run's never (the run is over). An edit of blank lines alone (492) is no edit. The first one stands.
+pub fn note_hand(g: &mut GameState, a: &Action) {
+    let Some(what) = hand_act(g, a) else { return };
+    if super::programs::blanks_only(g, a) {
+        return;
+    }
+    let (run, first_day) = (g.career.run_number, g.run.day == 0);
+    let step = HandStep { what, run, day: g.run.day + 1 };
+    let retire = what == HandAct::Retire;
+    if !first_day && !retire {
+        g.run.hand.get_or_insert(step);
+    }
+    if let Some(t) = g.saga.timeline.as_mut() {
+        if retire || !(first_day && run == t.first_run) {
+            t.hand.get_or_insert(step);
+        }
+    }
+}
+
+/// The run is still hands-free: nothing done by hand after its first day that a program line can do.
+pub fn run_hands_free(g: &GameState) -> bool {
+    g.run.hand.is_none()
+}
+
+/// The timeline is still hands-free: nothing done by hand after the first day of its first
+/// run that a program line can do.
+pub fn timeline_hands_free(g: &GameState) -> bool {
+    g.saga.timeline.as_ref().is_some_and(|t| t.hand.is_none())
+}
+
+/// A hands-free row's scope still holds (always, for an ordinary entry).
+pub fn hands_free_holds(g: &GameState, a: &Achievement) -> bool {
+    match a.hands_free {
+        None => true,
+        Some(HandsFree::Run) => run_hands_free(g),
+        Some(HandsFree::Timeline) => timeline_hands_free(g),
     }
 }
 
@@ -100,13 +181,17 @@ pub fn row_paid(r: &Rules, g: &GameState, row: &str) -> bool {
 }
 
 /// The row shows on the Achievements view: its stage reached (`reveal`), any entry of it
-/// earned, or `reveal_after` entries of the row before it earned.
+/// earned, or, among the ordinary rows alone (532), `reveal_after` entries of the one before
+/// it earned.
 pub fn row_visible(r: &Rules, g: &GameState, row: &AchievementRow) -> bool {
-    let rows = &content().achievement_rows;
-    let i = rows.iter().position(|x| x.id == row.id).unwrap_or(0);
+    let before = || {
+        let ordinary = content().achievement_rows.iter().filter(|x| x.hands_free.is_none());
+        ordinary.take_while(|x| x.id != row.id).last()
+    };
     crate::visibility::shows(g, &row.reveal)
         || earned_in(g, &row.id) > 0
-        || (i > 0 && i64::from(earned_in(g, &rows[i - 1].id)) >= r.p.achievements.reveal_after)
+        || (row.hands_free.is_none()
+            && before().is_some_and(|x| i64::from(earned_in(g, &x.id)) >= r.p.achievements.reveal_after))
 }
 
 /// A wave beaten (290): the first time in any timeline earns its wave achievement, told
@@ -167,12 +252,6 @@ pub fn open_to_earn(g: &GameState) -> bool {
     !super::career::act1(g) && g.saga.timeline.is_some()
 }
 
-/// The days a run has kept the fixed program challenge (321's hands-off marker): from day 1
-/// to the day being run, while it still counts (Act 2 on, programs fixed); `None` otherwise.
-pub fn hands_off_days(g: &GameState) -> Option<u64> {
-    (open_to_earn(g) && program_fixed(g)).then_some(g.run.day + 1)
-}
-
 /// Energy program commands used today (321: `program:<n>` flows; a building purchase's
 /// energy is no command's).
 pub fn program_energy_today(g: &GameState) -> Fx {
@@ -204,7 +283,7 @@ fn tracks_final(g: &GameState) -> u32 {
 }
 
 /// Completed in this timeline: a super timeline's completions carried in from the one before
-/// don't count (322: its ships; 330: Conscience Vote's projects).
+/// don't count (322: its ships; 330: `projects_completed`'s).
 fn completed_here(g: &GameState, p: &Project) -> bool {
     let carried = g.saga.timeline.as_ref().and_then(|t| t.projects_carried.get(&p.id).copied()).unwrap_or(0);
     super::projects::completions(g, p) > carried
@@ -239,9 +318,20 @@ pub fn standing(r: &Rules, g: &GameState, c: &C) -> Option<(Fx, Fx)> {
         C::ProgramEnergyInADay { at_least } => (program_energy_today(g), *at_least),
         C::ShippedInADay { good, at_least } => (flow(&g.run.today.shipped, good), *at_least),
         C::PromotesInRun { at_least } => (count(g.run.stats.promotes), count(*at_least)),
-        C::ResearchByDay { at_least, .. } => (count(g.run.stats.research_completed), count(*at_least)),
+        C::ResearchInRun { at_least, .. } => (count(g.run.stats.research_completed), count(*at_least)),
         C::AtlasPaidInTimeline { at_least } => (g.saga.timeline.as_ref().map_or(Fx::ZERO, |t| t.atlas_paid), *at_least),
         C::ShipmentsThisRun { at_least } => (count(g.run.stats.shipments), count(*at_least)),
+        C::FullPadsOfEachGoodInRun { at_least } => {
+            let least = super::shipments::goods(r)
+                .iter()
+                .map(|good| g.run.stats.full_pads.get(good).copied().unwrap_or(0))
+                .min()
+                .unwrap_or(0);
+            (count(least), count(*at_least))
+        }
+        C::ProjectInRun { projects } => {
+            (whole(i64::from(projects.iter().any(|p| g.run.stats.projects_done.contains(p)))), Fx::ONE)
+        }
         C::RunDays { days } => (whole(g.run.day as i64), whole(*days as i64)),
         C::BuildingsByDay { at_least, .. } => {
             // `owned` counts the granted copies too. In u64: a scenario's counts may sit near u32::MAX.
@@ -252,7 +342,11 @@ pub fn standing(r: &Rules, g: &GameState, c: &C) -> Option<(Fx, Fx)> {
         C::DreamReliefInRun { at_least } => (g.run.stats.dream_relief, *at_least),
         C::DriverCargoInRun { at_least } => (g.run.stats.driver_cargo, *at_least),
         C::IdeologyRank { rank, axes } => (whole(kth_rank(r, g, *axes)), whole(*rank)),
-        C::ProjectsCompleted { projects } => {
+        C::IdeologyRanksHeld { rank } => {
+            let least = AXES.iter().map(|a| super::ideology::rank(r, g, a)).min().unwrap_or(0);
+            (whole(least), whole(*rank))
+        }
+        C::ProjectsCompleted { projects, .. } => {
             // 330: completed in this timeline, not carried into a super timeline.
             let done = projects.iter().filter_map(|id| content().project(id)).filter(|p| completed_here(g, p)).count();
             (whole(done as i64), whole(projects.len() as i64))
@@ -260,6 +354,7 @@ pub fn standing(r: &Rules, g: &GameState, c: &C) -> Option<(Fx, Fx)> {
         C::CreditsInTimeline { at_least } => {
             (g.saga.timeline.as_ref().map_or(Fx::ZERO, |t| t.credits_earned), *at_least)
         }
+        C::InsightInTimeline { at_least } => (g.saga.timeline.as_ref().map_or(Fx::ZERO, |t| t.insight_made), *at_least),
         C::TalentPointsSpent { at_least } => (count(super::cortex::spent(&g.career.cortex)), count(*at_least)),
         // 327: any `classes` classes.
         C::ShipClassesBuilt { classes } => (count(ship_classes(g).0), count(*classes)),
@@ -269,7 +364,7 @@ pub fn standing(r: &Rules, g: &GameState, c: &C) -> Option<(Fx, Fx)> {
         | C::SpeculatorShareInYear { .. }
         | C::WaveWonKeepingShips { .. }
         | C::WaveWonAtRatio { .. }
-        | C::WaveWonUnderCost { .. } => return None,
+        | C::WaveWon {} => return None,
     })
 }
 
@@ -278,35 +373,39 @@ pub fn standing(r: &Rules, g: &GameState, c: &C) -> Option<(Fx, Fx)> {
 /// timeline (none before the calendar).
 pub fn window_open(r: &Rules, g: &GameState, c: &C) -> bool {
     match c {
-        C::BuildingsByDay { by_day, .. } | C::ResearchByDay { by_day, .. } => g.run.day < *by_day,
-        C::ProducedInRun { by_day: Some(d), .. } => g.run.day < *d,
-        C::EarthTechRowsByYear { by_year, .. } => super::timeline::year(r, g).is_some_and(|y| y <= *by_year),
+        C::BuildingsByDay { by_day, .. } => g.run.day < *by_day,
+        C::ProducedInRun { by_day: Some(d), .. } | C::ResearchInRun { by_day: Some(d), .. } => g.run.day < *d,
+        C::EarthTechRowsByYear { by_year, .. } | C::ProjectsCompleted { by_year: Some(by_year), .. } => {
+            super::timeline::year(r, g).is_some_and(|y| y <= *by_year)
+        }
         _ => true,
     }
 }
 
 /// Why `a` can't be earned now though it may be later, for the view: `"From Act 2"` (Act 1),
-/// `"Not this run"` (a `by_day` passed, or the run broke the fixed program), `"Not this
-/// timeline"` (a `by_year` passed); `None` when it still can (before the calendar a
+/// `"Not this run"` (a `by_day` passed, or the run is no longer hands-free), `"Not this
+/// timeline"` (a `by_year` passed, or the timeline is no longer hands-free); `None` when it still can (before the calendar a
 /// `by_year` is still ahead).
 pub fn closed(r: &Rules, g: &GameState, a: &Achievement) -> Option<&'static str> {
     if !open_to_earn(g) {
         return Some("From Act 2");
     }
-    if let C::EarthTechRowsByYear { by_year, .. } = a.condition {
+    const RUN: &str = "Not this run";
+    const TIMELINE: &str = "Not this timeline";
+    if let C::EarthTechRowsByYear { by_year, .. } | C::ProjectsCompleted { by_year: Some(by_year), .. } = a.condition {
         if super::timeline::year(r, g).is_some_and(|y| y > by_year) {
-            return Some("Not this timeline");
+            return Some(TIMELINE);
         }
     } else if !window_open(r, g, &a.condition) {
-        return Some("Not this run");
+        return Some(RUN);
     }
-    (a.fixed_program && !program_fixed(g)).then_some("Not this run")
+    (!hands_free_holds(g, a)).then_some(if a.hands_free == Some(HandsFree::Timeline) { TIMELINE } else { RUN })
 }
 
-/// The entry may be earned now, whatever its condition: Act 2 on, and a fixed program
-/// challenge only in a run still fixed.
+/// The entry may be earned now, whatever its condition: Act 2 on, and a hands-free row's only
+/// while its scope holds.
 fn may_earn(g: &GameState, a: &Achievement) -> bool {
-    open_to_earn(g) && (!a.fixed_program || program_fixed(g))
+    open_to_earn(g) && hands_free_holds(g, a)
 }
 
 /// A condition the day's end (or a launch) settles holds now; `running`: a day is being
@@ -424,8 +523,8 @@ pub fn wave_ratio(r: &Rules, f: &crate::state::WaveFight) -> Fx {
 }
 
 /// After an arrival wave is fought (`arrival::fight`, its record the timeline's last
-/// fight): wave `wave`, `won` or not; `first_fleet` the ships that met wave 1.
-pub fn on_wave(r: &Rules, g: &mut GameState, wave: u32, won: bool, first_fleet: &[String]) {
+/// fight): wave `wave`, `won` or not.
+pub fn on_wave(r: &Rules, g: &mut GameState, wave: u32, won: bool) {
     let Some(f) = g.saga.timeline.as_ref().and_then(|t| t.battle.fights.last()).cloned() else { return };
     let ratio = wave_ratio(r, &f);
     let kept = ships_kept(&f);
@@ -435,7 +534,7 @@ pub fn on_wave(r: &Rules, g: &mut GameState, wave: u32, won: bool, first_fleet: 
         }
         let met = won
             && match &a.condition {
-                C::WaveWonUnderCost { wave: w, cost_at_most } => *w == wave && fleet_cost(first_fleet) <= *cost_at_most,
+                C::WaveWon {} => true,
                 C::WaveWonKeepingShips { share_at_least, wave: w } => {
                     w.is_none_or(|w| w == wave) && kept >= *share_at_least
                 }

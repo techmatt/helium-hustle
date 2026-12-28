@@ -19,7 +19,7 @@ Talent point `n` (0-based) costs `a·rⁿ` Insight (`a` = `cortex.point_base`, `
   day (its row in [tables/talents.md](tables/talents.md)), no yield on it: at `y/i` ranks in all it
   matches a processor on Introspect. Logic's Run Simulations talent likewise adds a share of `y` a
   run. The conservative player holds no talent, so neither moves a target here.
-- **The carry.** Each new timeline starts with `f·I*` Insight (`f` = `timeline_carry`, `I*`
+- **The carry.** Each new timeline starts with `f·I*` Insight (`f` = `timeline_carry`, × 1.25 with the Hands-free timelines row (532), `I*`
   the Insight record, its carry included, times its timeline's wave bonus, 324), worth the most `k` with
   `a·(rᵏ − 1)/(r − 1) ≤ f·I*`. For a steady player `I*` tends to `P·y/(1 − f)`. The target:
   at least a few points carried (about 3 at the first carry).

@@ -582,14 +582,12 @@ pub struct AchievementView {
     pub name: Text,
     pub description: Text,
     pub earned: bool,
-    /// The fixed program challenge: it counts only in a run whose programs stay fixed.
-    pub fixed_program: bool,
     /// Its count now in its scope (today, this run or this timeline), against its target;
     /// `None` for one only an event settles (a launch's pay or demand, a wave won).
     pub progress: Option<ProgressView>,
     /// Why it can't be earned now, though it can later (`achievements::closed`): "Not this
-    /// run" (a day limit passed, or the run broke the fixed program), "Not this timeline" (a
-    /// year limit passed).
+    /// run" (a day limit passed, or the run is no longer hands-free), "Not this timeline" (a
+    /// year limit passed, or the timeline is no longer hands-free).
     pub closed: Option<&'static str>,
 }
 
@@ -601,6 +599,8 @@ pub struct AchievementRowView {
     pub name: Text,
     /// Its stage ("Act 1").
     pub stage: Text,
+    /// (532) A hands-free row, its entries done in one hands-free `run` or `timeline`.
+    pub hands_free: Option<crate::content::HandsFree>,
     pub reward: Text,
     /// Shown: its stage reached, an entry of it earned, or enough of the row before it.
     pub visible: bool,
@@ -611,19 +611,30 @@ pub struct AchievementRowView {
     pub entries: Vec<AchievementView>,
 }
 
-/// The Achievements view (282): the grid, and whether this run still counts for the fixed
-/// program challenges.
+/// (532) What the hands-free marker shows: the run's state, and the timeline's once
+/// Metaprogramming is owned.
+#[derive(Debug, Clone, Serialize)]
+pub struct HandsFreeView {
+    /// The run's days so far, day 1 to the day being run.
+    pub days: u64,
+    /// What ended the run's, and when; `None` while it is hands-free.
+    pub run_ended: Option<crate::state::HandStep>,
+    /// The timeline's shows (Metaprogramming owned).
+    pub timeline: bool,
+    /// What ended the timeline's, and when; `None` while it is hands-free.
+    pub timeline_ended: Option<crate::state::HandStep>,
+}
+
+/// The Achievements view (282): the grid, and whether this run and timeline are still
+/// hands-free.
 #[derive(Debug, Clone, Serialize)]
 pub struct AchievementsView {
     pub rows: Vec<AchievementRowView>,
-    /// No program change after the first day and no hand purchase yet this run.
-    pub program_fixed: bool,
-    /// The hands-off marker (321): the days this run has kept the fixed program challenge,
-    /// day 1 to the day being run, while it still counts (Act 2 on); `None` otherwise.
-    pub hands_off_days: Option<u64>,
+    /// (532) The hands-free marker, from Act 2 on.
+    pub hands_free: Option<HandsFreeView>,
     /// Entries a row may miss and still pay.
     pub missing_allowed: u32,
-    /// Entries earned in a row that reveal the next.
+    /// Entries earned in an ordinary row that reveal the next.
     pub reveal_after: u32,
     /// The wave achievements (290), apart from the grid; `waves_known` once the arrival
     /// has been seen (before it the client shows "??", Cheats on shows them).

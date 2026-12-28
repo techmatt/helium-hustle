@@ -479,6 +479,7 @@ fn close_run(r: &Rules, g: &mut GameState, ending: Ending) {
         unseen,
         stats: s.clone(),
         ideology_ranks,
+        ideology_reset: g.run.ideology.values().any(|&v| v < Fx::ZERO),
         sent,
     });
     let c = &mut g.career;
@@ -501,6 +502,10 @@ fn close_run(r: &Rules, g: &mut GameState, ending: Ending) {
     }
     c.retirements += 1;
     c.run_number += 1;
+    // 532: a score below 0 ends with the run; the gap fades the others.
+    for v in g.run.ideology.values_mut() {
+        *v = (*v).max(Fx::ZERO);
+    }
     c.ideology = g.run.ideology.clone();
     gap(r, g);
 }

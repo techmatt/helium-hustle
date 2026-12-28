@@ -22,6 +22,10 @@
 //!   its own for another reason stays undone;
 //! - **once Metaprogramming is bought** it marks the startup program and takes no action at all.
 //!
+//! A plain set (532, one program marked `@plain`) is a player's before Metaprogramming: the same
+//! unlocks as the old start's, none bought later; the hand puts the program in Program A with every
+//! processor on each run's first day, and does nothing else.
+//!
 //! Player strategy, not rules: the programs are data (`configs/sim/handsfree/`).
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -103,9 +107,29 @@ pub struct HandsFree {
     buys: bool,
     /// `--reference`: the generalist plays on.
     reference: bool,
+    /// (532) A plain set: its program placed by hand on each run's first day, nothing else.
+    plain: bool,
 }
 
 impl HandsFree {
+    /// (532) A plain set's one act a run, on its first day: the program into Program A, every
+    /// processor on it, the other tabs left empty.
+    fn place(&mut self, p: &mut Player) {
+        let g = p.state();
+        let key = Self::run_key(g);
+        if self.loaded == Some(key) || g.run.day > 0 {
+            return;
+        }
+        self.loaded = Some(key);
+        let at = prog::loadout_named(g, Some(self.startup.as_str())).expect("the program is in the library");
+        for t in 1..g.run.programs.len() as u32 {
+            let _ = p.apply(&Action::SetProcessors { program: t, processors: 0 });
+        }
+        p.apply(&Action::LoadLoadout { loadout: at, program: 0 }).expect("the program loads");
+        let g = p.state();
+        let all = g.run.programs[0].processors + prog::free(g);
+        let _ = p.apply(&Action::SetProcessors { program: 0, processors: all });
+    }
     /// Act 2 has begun and the hand-over is due on the next tick (a run the generalist
     /// retired into by choice): nobody acts until it comes.
     fn waiting(&self, g: &hh_core::GameState) -> bool {
@@ -128,6 +152,9 @@ impl Agent for HandsFree {
         if !self.handed.load(Ordering::Relaxed) {
             self.generalist.act(p);
             return;
+        }
+        if self.plain {
+            return self.place(p);
         }
         if self.marked {
             return;
@@ -208,7 +235,10 @@ impl Agent for HandsFree {
         if !self.handed.load(Ordering::Relaxed) {
             return self.generalist.next_look(p);
         }
-        if self.marked {
+        if self.plain {
+            // Every run's first day.
+            1
+        } else if self.marked {
             1000
         } else {
             HANDS_OFF_LOOK
@@ -216,7 +246,9 @@ impl Agent for HandsFree {
     }
 
     fn note(&self) -> String {
-        if self.marked {
+        if self.plain && self.handed.load(Ordering::Relaxed) {
+            "hands free: one plain program, placed on each run's first day".into()
+        } else if self.marked {
             "hands free: the programs alone".into()
         } else if self.handed.load(Ordering::Relaxed) {
             "hands free: Metaprogramming's lines by hand".into()
@@ -350,7 +382,7 @@ fn rank_letters(ranks: &std::collections::BTreeMap<String, i64>, skip_zero: bool
 
 /// A run as it stands (`--trace`): its timeline, number and day, credits and science on hand,
 /// credits earned, science made this run, Earth Tech made (the timeline's total, then the run's
-/// own funnel output, which Hands Off the Lab counts), the buildings owned and the projects done.
+/// own funnel output), the buildings owned and the projects done.
 fn run_line(r: &Rules, g: &hh_core::GameState) -> String {
     let tl = g.saga.timeline.as_ref();
     let mut owned: Vec<String> =
@@ -776,6 +808,7 @@ pub fn career(config: &hh_core::Config, seed: u64, set: &Set, o: &Opts) -> Resul
         marked: false,
         buys: start == Start::Old,
         reference,
+        plain: set.plain() && !reference,
     };
     let mut w = Watcher {
         chron: Chronicle::new(&s, want, true),
@@ -789,7 +822,7 @@ pub fn career(config: &hh_core::Config, seed: u64, set: &Set, o: &Opts) -> Resul
         trace: trace.then(Default::default),
         table,
         reference,
-        old_start: start == Start::Old,
+        old_start: start == Start::Old || set.plain(),
         granted_reference: start == Start::Granted,
         without: without.clone(),
         stop: stop_losing.clone().map(|x| (x, seed)),
@@ -1001,6 +1034,9 @@ pub fn parse(args: &[String]) -> Result<Option<Read>, Fail> {
     }
     let mut set = read_set(&dir).map_err(Fail::Usage)?;
     set.override_vars(&vars).map_err(Fail::Usage)?;
+    if set.plain() && (old_start || !without.is_empty()) {
+        return usage("handsfree: a @plain set has its own start (no --old-start or --without)");
+    }
     let config = load_config(&config_path)?;
     let rules = Rules::new(&config).map_err(Fail::Check)?;
     let stop_losing = stop_bar.map(|bar| Arc::new(StopLosing::new(bar, &seeds)));
@@ -1112,12 +1148,48 @@ mod tests {
                 assert!(set.length() > 0, "{}", d.display());
                 opens_in_turn(&set);
                 assert!(set.targets().next().is_some(), "{}: no @targets", d.display());
-                let taken = hand_over(&s.rules, &mut s.state.clone(), &set, false, &[]);
+                let mut g = s.state.clone();
+                let taken = hand_over(&s.rules, &mut g, &set, set.plain(), &[]);
                 assert!(taken.is_ok(), "{}: {taken:?}", d.display());
+                // 532: a plain program holds no line Metaprogramming opens.
+                let meta = |e: &&Entry| prog::locked(&s.rules, &g, e).as_deref() == Some(prog::META_LOCKED);
+                if set.plain() {
+                    assert_eq!(set.programs[0].entries.iter().find(meta), None, "{}", d.display());
+                }
                 sets += 1;
             }
         }
         assert!(sets > 10, "{sets} sets under {root}");
+    }
+
+    /// (532) Each Hands-free runs entry has its plain program, and that program earns it: placed on a
+    /// run's first day in timeline 1, never touched again. Six careers (slow lane).
+    #[test]
+    #[ignore = "slow lane: plays six careers through Act 1 and timeline 1"]
+    fn each_plain_program_earns_its_hands_free_run_entry() {
+        let config = load_config(&format!("../../{BASELINE}")).unwrap();
+        let entries: Vec<_> = achievements::entries("hands_free_runs").collect();
+        let results = crate::pool::par_map(entries.len(), 3, |i| {
+            let id = entries[i].id.as_str();
+            let set = read_set(&format!("../../configs/sim/achievements/{id}")).unwrap_or_else(|e| panic!("{e}"));
+            assert!(set.plain() && set.targets().eq([id]), "{id}");
+            let opts = Opts {
+                want: 1,
+                max_ticks: 4_000_000,
+                trace: false,
+                table: false,
+                reference: false,
+                start: Start::New,
+                without: Vec::new(),
+                stop_losing: None,
+                knobs: String::new(),
+                save: None,
+            };
+            let c = career(&config, 1, &set, &opts).unwrap();
+            c.achievements.iter().any(|e| e.split(' ').next() == Some(id)).then_some(()).ok_or((id, c.bests))
+        });
+        let missed: Vec<_> = results.into_iter().filter_map(Result::err).collect();
+        assert!(missed.is_empty(), "{missed:?}");
     }
 
     /// (527) A program the startup one loads over its own tab may name the variables it declared.

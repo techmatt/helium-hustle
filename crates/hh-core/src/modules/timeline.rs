@@ -202,7 +202,8 @@ fn start_timeline(r: &Rules, g: &mut GameState, number: u32, super_timeline: boo
         (base / strength).floor_int().max(0) as u64
     };
     let arrival = arrival.max(day + 1);
-    let mut t = Timeline { number, day, arrival, earth_tech_made: Fx::ZERO, super_timeline, ..Default::default() };
+    let first_run = g.career.run_number;
+    let mut t = Timeline { number, day, arrival, super_timeline, first_run, ..Default::default() };
     super::scouts::timeline_start(r, &mut t);
     if number == 1 {
         t.chronicle = crate::chronicle::act1_handover(g, day + 1);
@@ -329,6 +330,7 @@ fn timeline_end(r: &Rules, g: &GameState, outcome: &str) -> TimelineEnd {
         swarm_strength: super::scouts::arrival_strength(r, super::scouts::rank(r, t.swarm.intel)),
         scouts: super::scouts::record(&t.swarm, t.day),
         insight: g.amount(super::cortex::INSIGHT),
+        insight_start: t.insight_start,
         launches: t.launches,
         chronicle: t.chronicle.clone(),
         wave_achievements: t.battle.firsts.clone(),
@@ -477,7 +479,7 @@ pub fn records_of(r: &Rules, g: &GameState, n: usize) -> Records {
         let bonus = wave_bonus(r, waves);
         let of = |value: Fx| Record { value, timeline: h.number, waves, bonus };
         pick(&mut rec.credits, of(h.credits_earned), |x| credit_term(r, x));
-        pick(&mut rec.insight, of(h.insight), |x| super::cortex::carry_for(r, x));
+        pick(&mut rec.insight, of(h.insight), |x| x.value * x.bonus);
         pick(&mut rec.earth_tech, of(h.earth_tech_made), |x| focus_base_for(r, x));
         for (a, v) in &h.invested {
             pick(rec.invested.entry(a.clone()).or_default(), of(*v), |x| rank_term(r, x));

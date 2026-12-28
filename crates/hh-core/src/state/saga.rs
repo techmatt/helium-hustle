@@ -88,6 +88,20 @@ pub struct Timeline {
     /// (Conscience Vote) count only completions in this one. Absent while empty.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub projects_carried: BTreeMap<String, u32>,
+    /// (532) Insight made this timeline, across its runs (Self-Taught). Absent while 0.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub insight_made: Fx,
+    /// (532) The Insight its first run started with, carried in from the record. Absent while 0.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub insight_start: Fx,
+    /// (532) Its first run (`Career::run_number`; timeline 1's is Act 2's first): that run's first
+    /// day is the one a hands-free timeline is set up on.
+    #[serde(default)]
+    pub first_run: u32,
+    /// (532) What the player first did by hand after that day that a program line can do: the
+    /// timeline is no longer hands-free (`achievements::timeline_hands_free`). Absent while it is.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hand: Option<HandStep>,
 }
 
 /// A timeline's battle at the arrival (232, the `arrival` module): one tick battle a wave,
@@ -363,6 +377,9 @@ pub struct TimelineEnd {
     pub scouts: Vec<ScoutGone>,
     /// Insight held when it ended (the Insight record's measure, cortex.md).
     pub insight: Fx,
+    /// (532) What it started with ([`Timeline::insight_start`]). Absent while 0.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub insight_start: Fx,
     /// Its launches, weighted by how full each was (270, `Timeline::launches`).
     pub launches: Fx,
     /// Its runs, gaps, chart samples and milestones (243, display only).

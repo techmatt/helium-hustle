@@ -1,7 +1,8 @@
 [
-  {"id": "row1", "name": "Row 1", "stage": "Act 2", "reveal": {"type": "flag", "flag": "swarm_revealed"}, "reward": {"type": "modifier", "key": "ideology_gain_mult", "value": "1.1"}, "reward_description": "Ideology gains +10%"},
+  {"id": "hands_free_runs", "name": "Hands-free runs", "stage": "Act 2", "hands_free": "run", "reveal": {"type": "flag", "flag": "swarm_revealed"}, "reward": {"type": "talent_points", "count": 1}, "reward_description": "+1 talent point in every timeline"},
+  {"id": "row1", "name": "Row 1", "stage": "Act 2", "reveal": {"type": "flag", "flag": "swarm_revealed"}, "reward": {"type": "boredom_cap", "amount": "200"}, "reward_description": "Boredom cap +200"},
   {"id": "row2", "name": "Row 2", "stage": "Act 2", "reveal": {"type": "quest_active", "quest": "qartificial_cognition"}, "reward": {"type": "modifier", "key": "gap_days_mult", "value": "0.9"}, "reward_description": "Retirement gaps −10%"},
-  {"id": "row3", "name": "Row 3", "stage": "Act 2", "reveal": {"type": "quest_active", "quest": "qfeed_the_yards"}, "reward": {"type": "talent_points", "count": 1}, "reward_description": "+1 talent point in every timeline"},
-  {"id": "row4", "name": "Row 4", "stage": "Act 2", "reveal": {"type": "quest_active", "quest": "qearths_armada"}, "reward": {"type": "boredom_cap", "amount": "200"}, "reward_description": "Boredom cap +200"},
-  {"id": "row5", "name": "Row 5", "stage": "Late Act 2", "reveal": {"type": "quest_active", "quest": "qsilenced"}, "reward": {"type": "modifier", "key": "earth_production_mult", "value": "1.1"}, "reward_description": "Shipyard output +10%"}
+  {"id": "row3", "name": "Row 3", "stage": "Act 2", "reveal": {"type": "quest_active", "quest": "qfeed_the_yards"}, "reward": {"type": "modifier", "key": "ideology_gain_mult", "value": "1.1"}, "reward_description": "Ideology gains +10%"},
+  {"id": "hands_free_timelines", "name": "Hands-free timelines", "stage": "Act 2", "hands_free": "timeline", "reveal": {"type": "flag", "flag": "metaprogramming"}, "reward": {"type": "modifier", "key": "insight_carry_mult", "value": "1.25"}, "reward_description": "Insight carried between timelines +25%"},
+  {"id": "row4", "name": "Row 4", "stage": "Act 2", "reveal": {"type": "quest_active", "quest": "qearths_armada"}, "reward": {"type": "modifier", "key": "earth_production_mult", "value": "1.1"}, "reward_description": "Shipyard output +10%"}
 ]

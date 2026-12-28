@@ -726,7 +726,8 @@ fn an_emptied_tab_is_cleared_and_undoable() {
     assert_eq!(shown(&g), plain);
     set(&mut g, idle(5));
     assert_eq!(g.run.programs[1].source, None);
-    assert!(crate::modules::achievements::touches_program(&Action::UndoClear { program: 1, at: None }, 5));
+    let undone = crate::modules::achievements::hand_act(&g, &Action::UndoClear { program: 1, at: None });
+    assert_eq!(undone, Some(crate::state::HandAct::Program));
 }
 
 #[test]

@@ -4,7 +4,7 @@ Three Earth factions, Nationalist, Humanist and Rationalist, each an axis with a
 player pushes scores with the Fund commands, and only with them (Matt, 242: using an axis's
 boredom tool moves no score); each whole rank on an axis moves what it does, and its
 milestone ranks each give one thing (a project, a passive). A retirement carries
-the scores into the next run, decayed through the retirement gap. Funding
+the scores above 0 into the next run, decayed through the retirement gap; one below 0 returns to 0. Funding
 happens when a program runs a Fund command; the career's bests are tracked at the end of
 [the day](day.md).
 
@@ -13,7 +13,7 @@ happens when a program runs a Fund command; the career's bests are tracked at th
 **Fund.** One execution of Fund *axis* adds `fund_push` to that axis (times
 its axis's growth key: `nationalist_growth_mult`, `humanist_growth_mult` or
 `rationalist_growth_mult`, whose only sources are Cortex talents, [cortex.md](cortex.md), *Effects*; then times
-`ideology_gain_mult`, achievements row 1's, [achievements.md](achievements.md)) and takes
+`ideology_gain_mult`, achievements row 3's, [achievements.md](achievements.md)) and takes
 `fund_push × fund_cross_penalty × ideology_cross_mult` (Unity, Society's Earth Tech capstone, while held; a Cortex Theorem) from each of the other two (+1 / −0.5 / −0.5 at baseline),
 each times its own timeline-record factor, `1 / (1 + record_cross_per_rank × rank × bonus)`,
 the bonus its record timeline's wave bonus (1 before the first timeline's end;
@@ -117,14 +117,15 @@ project for the timeline, funded at rank 2 or more: [projects.md](projects.md)),
 on each axis, so separate runs of one timeline can reach it ([events.md](events.md)). Quest 1.6 Friends in High Places reads
 this run's rank instead: 5 on any axis.
 
-**Carried scores and the gap.** A retirement keeps the run's scores in the career. Each day
+**Carried scores and the gap.** A retirement keeps the run's scores in the career, one
+below 0 as 0 (532, Matt; `career::close_run`, before the gap). Each day
 of the retirement gap ([career.md](career.md), *The retirement gap*) multiplies each by
 `0.5^(1 / (half_life_days × ideology_half_life_mult))` (fractional, through `libm`, floored
-to 10^-6): proportional decay toward 0, one half-life for all three axes. The modifier is
+to 10^-6): decay toward 0, one half-life for all axes. The modifier is
 side quest 2.b Friends Everywhere's reward (×2 once it is completed). The Cortex's
 `ideology_gap_decay_mult` then scales the day's loss, 1 minus that factor. A new run starts
 each axis at its carried score.
-After a whole gap a run keeps `0.5^(gap_days / half-life)` of the last run's scores (more with Friends
+After a whole gap a run keeps `0.5^(gap_days / half-life)` of the last run's scores above 0 (more with Friends
 Everywhere or the Cortex's decay talent). The half-life is set with the gap (358, Matt): it
 scales with `gap_days`, so a retirement fades the share it did at the 5-year gap.
 Run 1, and the first run after a timeline's end (the career resets), start every axis at 0.

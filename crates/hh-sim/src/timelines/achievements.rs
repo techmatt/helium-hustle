@@ -133,20 +133,13 @@ impl AchievementRead {
                     self.best(&format!("{}(open)", a.id), tl, Fx::from_int(i64::from(open)));
                     Some(Fx::from_int(i64::from(built)))
                 }
-                // The cost of the fleet that met wave 1, once it has.
-                C::WaveWonUnderCost { .. } => g
-                    .saga
-                    .timeline
-                    .as_ref()
-                    .and_then(|t| t.battle.fights.first())
-                    .map(|f| ach::fleet_cost(&f.start.ships)),
                 c => ach::standing(r, g, c).filter(|_| ach::window_open(r, g, c)).map(|s| s.0),
             };
             if let Some(v) = v {
                 self.best(&a.id, tl, v);
-                // A fixed program challenge's own count: only in a run still fixed.
-                if a.fixed_program && ach::program_fixed(g) {
-                    self.best(&format!("{}(fixed)", a.id), tl, v);
+                // A hands-free entry's own count: only while its run or timeline is hands-free.
+                if a.hands_free.is_some() && ach::hands_free_holds(g, a) {
+                    self.best(&format!("{}(hands-free)", a.id), tl, v);
                 }
             }
         }

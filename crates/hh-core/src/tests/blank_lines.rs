@@ -94,7 +94,7 @@ fn an_edit_of_blank_lines_alone_moves_nothing_but_leaves_the_tab_unsaved() {
     write(&r, &mut g, 0, "3x idle\n5x idle\nidle\n");
     r.apply(&mut g, &Action::SaveLoadout { program: 0, slot: None, name: "A".into() }).unwrap();
     r.advance(&mut g, 5);
-    g.run.program_touched = false;
+    g.run.hand = None;
     let was = g.clone();
     let spaced = "3x idle\n\n5x idle\n\n\nidle\n";
     edit(&r, &mut g, spaced);
@@ -117,7 +117,7 @@ fn an_edit_of_blank_lines_alone_moves_nothing_but_leaves_the_tab_unsaved() {
     assert_eq!(to_text(&g.career.library[0].entries), spaced);
     // A line changed along with them is an edit as before.
     edit(&r, &mut g, "3x idle\n5x idle\n\n2x idle\n");
-    assert!(g.run.program_touched);
+    assert!(g.run.hand.is_some());
 }
 
 #[test]

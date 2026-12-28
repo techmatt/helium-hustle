@@ -64,7 +64,7 @@ when the retirement's own send reaches it; achievement row 2), cut short at the 
 (`career::gap_passes`, 521), so the swarm still comes on its date, the next day. No boredom or run day passes in
 it; only the slow systems run, a day at a time:
 
-- each carried ideology score fades ([ideology.md](ideology.md), *Carried scores and the gap*), and what a rank
+- each carried ideology score fades, one below 0 having returned to 0 as the run closed (532; [ideology.md](ideology.md), *Carried scores and the gap*), and what a rank
   gives in the gap (the Rationalist's research, a rank-10 passive) holds only while the faded rank does (521);
 - Earth's own research grows the tracks, Focus as the run left it ([earth_tech.md](earth_tech.md), *What carries*);
 - the swarm's scouts and Earth's warships have their days ([scouts.md](scouts.md));

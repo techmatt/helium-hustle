@@ -60,8 +60,8 @@
 //  11. (Run before 5.) Story and Achievements: a new game played by the debug autopilot's
 //      quest steps to Friends in High Places (`qa_voice`; it never buys Programming: the program shows, the Programs tile doesn't); Story shows the Act 1 band, every finished beat
 //      lit, the active one glowing with its task, one "???" below and no achievements; a lit beat's click expands it (Reward line) and its Replay replays its modal; the
-//      Achievements tile is absent in Act 1 (337), and from 2.1's checkpoint shows row 1
-//      of six and the hands-off marker (321). Shots story-qa_voice.png, achievements-act2.png,
+//      Achievements tile is absent in Act 1 (337), and from 2.1's checkpoint shows the
+//      hands-free runs' row, then row 1, and the hands-free marker (532). Shots story-qa_voice.png, achievements-act2.png,
 //      side-quest-popup.png.
 //  12. (Run before 5.) Blank lines, colons and indents (492), from scenario everything, with real
 //      keys: single and double blank lines through Apply, the Library and a reload, none shown in
@@ -1157,7 +1157,7 @@ async function numberBox(rows) {
  * it and no achievements or event texts; a finished beat's click expands it to its story
  * and its Reward line, and its Replay button replays its story modal.
  * No Achievements tile in Act 1 (337). Then from 2.1's
- * checkpoint (Act 2): row 1 of six with the hands-off marker, and 2.a Full Cluster's completion
+ * checkpoint (Act 2): the hands-free runs' row above row 1, with the hands-free marker, and 2.a Full Cluster's completion
  * popup shows its picture. Shots story-qa_voice.png, achievements-act2.png,
  * side-quest-popup.png. */
 async function storyView() {
@@ -1271,8 +1271,8 @@ async function storyView() {
   await evaluate(`window.__autoStory?.disconnect(); window.__autoStory = undefined`);
   await toAct2();
   await speed(0);
-  // Act 2: the tile, row 1 of six with its reward, each badge's medal agreeing with its
-  // state, and the hands-off marker (321) while the run's programs stay fixed.
+  // Act 2: the tile, the two first rows of six with their rewards, each badge's medal agreeing
+  // with its state, and the hands-free marker (532) while nothing is done by hand.
   check(await navVisible('achievements'), 'an Achievements nav tile from Act 2 (337)');
   await panel('achievements');
   const ach2 = await evaluate(`(() => {
@@ -1282,16 +1282,16 @@ async function storyView() {
       states: [...p.querySelectorAll('[data-testid="badge"]')].map((b) => (b.classList.contains('is-earned') ? 'e' : 'u')).join(''),
       rewards: [...p.querySelectorAll('.row-reward')].length,
       medals: [...p.querySelectorAll('[data-testid="badge"] .badge-medal')].map((m) => (m.textContent === '★' ? 'e' : 'u')).join(''),
-      marker: p.querySelector('[data-testid="hands-off"]')?.textContent ?? '',
+      marker: p.querySelector('[data-testid="hands-free-run"]')?.textContent ?? '',
     };
   })()`);
   const rows = content('achievement_rows.json');
   check(ach2.states === ach2.medals, `badges show earned and unearned states (${ach2.states})`);
   check(
-    ach2.rows.length >= 1 && ach2.rows[0] === `${rows[0].id}:6` && ach2.rows.every((r) => r.endsWith(':6')) && ach2.rewards === ach2.rows.length,
+    ach2.rows.length >= 2 && ach2.rows.slice(0, 2).join() === `${rows[0].id}:6,${rows[1].id}:6` && ach2.rows.every((r) => r.endsWith(':6')) && ach2.rewards === ach2.rows.length,
     `Act 2: Achievements shows its rows of six, each with its reward: ${ach2.rows.join(' ')}`,
   );
-  check(/^Hands off since day 1 \(\d+ days?\)$/.test(ach2.marker), `the hands-off marker (${ach2.marker})`);
+  check(/Hands-free run \(\d+ days?\)/.test(ach2.marker), `the hands-free marker (${ach2.marker})`);
   await shot('achievements-act2');
   // The popup is read here, not clicked away (autoStory, back on since the Replay).
   await evaluate(`window.__autoStory?.disconnect(); window.__autoStory = undefined`);

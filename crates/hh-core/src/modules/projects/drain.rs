@@ -215,6 +215,7 @@ fn complete(g: &mut GameState, p: &Project) {
     let book = book_mut(g, p.scope);
     *book.completions.entry(p.id.clone()).or_insert(0) += 1;
     book.progress.remove(&p.id);
+    g.run.stats.projects_done.insert(p.id.clone());
     if p.repeat.is_none() {
         end_rates(g, &p.id);
     } else {

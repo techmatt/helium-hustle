@@ -1,0 +1,33 @@
+@plain
+@targets set_in_stone
+# Set in Stone: Labs until Daydreaming is researched, then Dream whenever boredom is over 30%.
+@include plain_opening
+while dream_protocols not researched
+  if credits < 200
+    20x sell cloud compute
+  10x load pads
+  launch pads
+  if propellant < 20
+    20x buy propellant
+  research dream_protocols
+  if energy per day < 5
+    build solar_panel
+  else
+    if ice < 10
+      10x buy ice
+    build fabricator up to 1
+    build research_lab up to 3
+    build excavator up to 5
+  if free land < 4
+    buy land
+while run day > 0
+  if boredom > 30%
+    20x dream
+  else
+    if credits < 200
+      20x sell cloud compute
+    10x load pads
+    launch pads
+    if propellant < 20
+      20x buy propellant
+  build solar_panel up to 9

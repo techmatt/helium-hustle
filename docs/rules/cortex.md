@@ -28,7 +28,7 @@ function of the Insight held: point *n* (0-based) costs `point_base` × `point_g
 (`Fx::pow_int`, exact; the base set from a timeline's played days, 295:
 [../scaffold-cortex.md](../scaffold-cortex.md)), and the points earned are the most whose costs sum to at most the
 Insight held (at most 1,000, fixed in code: far past the tree's ranks), plus a paid
-achievement row's `talent_points` (row 3's +1, every timeline: [achievements.md](achievements.md)),
+achievement row's `talent_points` (Hands-free runs' +1, every timeline: [achievements.md](achievements.md)),
 plus one for each Axiom node held (513: `earth_tech::talent_points`, gone with the timeline),
 plus `unlock_points` (1) once the Cortex is open: Artificial Cognition's first completion
 leaves a point to spend at once, kept for good (`cortex::bonus_points`), plus each completed
@@ -140,7 +140,7 @@ such a tree is refused.
 **What carries.** A retirement keeps all Insight (`career::new_run` carries the stock) and
 applies the queued build (above). A fall wipes Insight, the setup and the build with the career; the history
 entry records the timeline's Insight (`TimelineEnd.insight`), and the next timeline's first
-run starts with `timeline_carry` × the Insight record × its timeline's wave bonus (the
+run starts with `timeline_carry` × `insight_carry_mult` × the Insight record × its timeline's wave bonus (the
 Insight record, [timeline-records.md](timeline-records.md)).
 
 ## Actions

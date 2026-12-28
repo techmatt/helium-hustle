@@ -20,8 +20,16 @@ pub enum AchievementCondition {
     },
     /// Run: Promote commands run this run.
     PromotesInRun { at_least: u32 },
-    /// Run: research completed this run, on or before the run's day `by_day`.
-    ResearchByDay { at_least: u32, by_day: u64 },
+    /// Run: research completed this run, on or before the run's day `by_day` if given.
+    ResearchInRun {
+        at_least: u32,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        by_day: Option<u64>,
+    },
+    /// Run: launches of full pads this run, of each traded good (the Mass Driver's are no pad's).
+    FullPadsOfEachGoodInRun { at_least: u32 },
+    /// Run: any one of `projects` completed during this run.
+    ProjectInRun { projects: Vec<String> },
     /// Timeline: Insight paid to ATLAS this timeline, across its runs (377).
     AtlasPaidInTimeline { at_least: Fx },
     /// Run, at the end of each run-year (days 1-365, 366-730, ...): launches paid at least
@@ -48,10 +56,19 @@ pub enum AchievementCondition {
     /// Run: at least `axes` ideology axes at rank `rank` or more on what this run gained (the
     /// score now less the one carried in).
     IdeologyRank { rank: i64, axes: u32 },
-    /// Every one of `projects` completed in its scope (a `timeline` project's, this timeline).
-    ProjectsCompleted { projects: Vec<String> },
+    /// Every ideology axis at rank `rank` or more now, on its whole score, carried or gained.
+    IdeologyRanksHeld { rank: i64 },
+    /// Every one of `projects` completed in its scope (a `timeline` project's, this timeline),
+    /// by the end of `by_year` if given.
+    ProjectsCompleted {
+        projects: Vec<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        by_year: Option<i64>,
+    },
     /// Timeline: credits made this timeline.
     CreditsInTimeline { at_least: Fx },
+    /// Timeline: Insight made this timeline (less what ATLAS takes).
+    InsightInTimeline { at_least: Fx },
     /// Timeline: talent points spent in the Cortex build.
     TalentPointsSpent { at_least: u32 },
     /// Timeline: Ships-group ships built of `classes` classes (any Earth's yards build) this
@@ -71,9 +88,18 @@ pub enum AchievementCondition {
     /// At an arrival wave: any wave won whose strength ratio as it began (Earth's estimate
     /// over the swarm's, the battle summary's) was at least `ratio_at_least`.
     WaveWonAtRatio { ratio_at_least: Fx },
-    /// At an arrival wave: wave `wave` won by a fleet whose ships, as they met wave 1, cost
-    /// at most `cost_at_most` ship points.
-    WaveWonUnderCost { wave: u32, cost_at_most: Fx },
+    /// At an arrival wave: any wave won.
+    WaveWon {},
+}
+
+/// What a hands-free row's entries must be done in (532): with nothing done by hand that a program
+/// line can do (`achievements::hand_act`), after the run's first day, or after the first
+/// day of the timeline's first run.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum HandsFree {
+    Run,
+    Timeline,
 }
 
 /// What a row pays while it counts as complete (282): live from then on, in every run and
@@ -132,10 +158,9 @@ pub struct Achievement {
     pub row: String,
     pub description: String,
     pub condition: AchievementCondition,
-    /// The fixed program challenge: it holds only in a run whose programs stayed fixed
-    /// (`achievements::program_fixed`).
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub fixed_program: bool,
+    /// Its row's `hands_free`, put here as the content loads (never in the entry's own row).
+    #[serde(skip)]
+    pub hands_free: Option<HandsFree>,
 }
 
 /// A row of the achievements grid: its reward, paid once all but `row_missing_allowed` of
@@ -147,6 +172,10 @@ pub struct AchievementRow {
     pub name: String,
     /// The stage it belongs to (display: "Act 1").
     pub stage: String,
+    /// (532) A hands-free row: its entries count only in a run, or a timeline, still hands-free.
+    /// Absent on an ordinary row.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hands_free: Option<HandsFree>,
     /// The row shows once the player reaches its stage (or by its entries: achievements.md).
     pub reveal: Visibility,
     pub reward: AchievementReward,

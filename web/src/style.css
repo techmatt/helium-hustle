@@ -63,6 +63,9 @@
   --atlas-grid: #2f6bc9;
   --atlas-frack: #0f8a7e;
   --adv-swarm: #00727a;
+  /* 532: the two hands-free achievement rows and their marker. */
+  --hf-run: #00727a;
+  --hf-timeline: #7b2d9e;
   --backdrop: rgb(33 31 27 / 45%);
   --shadow: rgb(0 0 0 / 22%);
   /* The art: the starry sky over the middle column. */
@@ -150,6 +153,8 @@
   --atlas-grid: #5f97f5;
   --atlas-frack: #4fd6dc;
   --adv-swarm: #4fd6dc;
+  --hf-run: #4fd6dc;
+  --hf-timeline: #d29bf0;
   --backdrop: rgb(0 0 0 / 60%);
   --shadow: rgb(0 0 0 / 50%);
   --star: rgb(255 255 255 / 55%);
@@ -680,7 +685,7 @@ ul.plain {
 .te-bar {
   display: flex;
   align-items: center;
-  /* 429: 8px (was 12) keeps Program E on the first row at 1280 beside the hands-off marker. */
+  /* 429: 8px (was 12) keeps Program E on the first row at 1280 beside the hands-free marker. */
   gap: 8px;
 }
 /* 352: the Programs view's right column, top to bottom: Variables and the Library (each
@@ -2792,27 +2797,55 @@ div.effect-source {
   color: var(--accent-text);
   font-weight: 600;
 }
-.badge-fixed {
-  font-size: 11px;
-  color: var(--accent-text);
+/* 532: a hands-free row's frame and heading in its own color; gold stays the earned mark's. */
+.hands-free-row {
+  --hf: var(--hf-run);
+  padding: 10px 12px 0;
+  margin-bottom: 14px;
+  border: 1px solid var(--hf);
+  border-left-width: 5px;
+  border-radius: 8px;
 }
-/* 321's hands-off marker (Achievements and Programs pages). Plex Sans ships 400 and 600
+.hands-free-row.is-timeline {
+  --hf: var(--hf-timeline);
+}
+.hands-free-row > h3,
+.hands-free-row.is-paid > h3 {
+  margin-top: 0;
+  color: var(--hf);
+}
+.hands-free-rule {
+  margin: 0 0 8px;
+  font-size: 13px;
+}
+/* The hands-free marker (Achievements and Programs pages). Plex Sans ships 400 and 600
    only (main.tsx): 700 was faked bold. */
-.hands-off {
-  display: inline-block;
-  /* 429: one line always. On the Programs tab row it wrapped to two at 1280 and, taller,
+.hands-free-marker {
+  display: inline-flex;
+  gap: 8px;
+  /* 429: each part one line always. On the Programs tab row it wrapped to two at 1280 and, taller,
      pushed Program E to a second row. */
   white-space: nowrap;
   flex-shrink: 0;
-  margin: 0 8px;
+  margin: 0 8px 12px 0;
   font-size: 12px;
   font-weight: 600;
-  color: var(--accent-text);
+}
+.hands-free {
+  color: var(--hf-run);
+}
+.hands-free.is-timeline {
+  color: var(--hf-timeline);
+}
+.hands-free.is-ended {
+  color: var(--muted);
+  font-weight: 400;
 }
 /* 429: on the Programs tab row the bar's gap spaces it (Program E kept on the first row at
-   1280, with the short text: HandsOffMarker). */
-.te-bar > .hands-off {
+   1280, with the short text: HandsFreeMarker). */
+.te-bar > .hands-free-marker {
   margin: 0;
+  gap: 5px;
 }
 /* 429: under the wide layout the tab row's buttons sit closer, so Text's row (one button more,
    Apply) also keeps Program E beside the marker at 1280, a four-digit day count included. */
@@ -2823,6 +2856,17 @@ div.effect-source {
   }
   .te-tabs {
     gap: 2px;
+  }
+  /* 532: two marks beside five tabs: the marker's "Hands-free:" goes above them. */
+  .te-bar > .hands-free-marker {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 0 5px;
+    font-size: 11px;
+    line-height: 14px;
+  }
+  .te-bar > .hands-free-marker > .muted {
+    grid-column: 1 / -1;
   }
 }
 .badge-progress {

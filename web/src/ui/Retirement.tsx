@@ -283,6 +283,9 @@ export function Retirement({ s }: { s: Store }) {
         <Section title={panelText('retirement.what_carries')} cls="card ret-card">
           <Filler src={projectArt('blueprint_archive')} />
           <CarriesOver v={v} />
+          {navShown(v, 'ideologies') && v.ideology.some((a) => Number(a.score) < 0) && (
+            <p class="muted" data-testid="ideology-below-zero"><PanelLine id="ideologies.below_zero" /></p>
+          )}
         </Section>
       </div>
       {s.cheatsEnabled && <TestModes v={v} />}

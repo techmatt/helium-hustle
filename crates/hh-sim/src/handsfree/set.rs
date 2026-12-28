@@ -18,6 +18,8 @@ pub struct Program {
     /// (440) The achievement entries the set is for (`@targets`), by content id: a career's
     /// report says of each whether it was earned.
     pub targets: Vec<String>,
+    /// (532) `@plain`: the set's only program, before Metaprogramming; a player's hand places it.
+    pub plain: bool,
     /// Statement lines (no notes, blanks, directives or 524 `var` lines): the length the score reports.
     pub lines: usize,
 }
@@ -50,6 +52,11 @@ impl Set {
         self.programs.iter().flat_map(|p| p.targets.iter().map(String::as_str))
     }
 
+    /// (532) One plain program, played without Metaprogramming ([`Program::plain`]).
+    pub fn plain(&self) -> bool {
+        self.programs.iter().any(|p| p.plain)
+    }
+
     /// Every program's statement lines.
     pub fn length(&self) -> usize {
         self.programs.iter().map(|p| p.lines).sum()
@@ -57,12 +64,19 @@ impl Set {
 }
 
 /// Reads one program file. Lines are the game's text form (`hh_core::program_text`, as a
-/// loadout file's); a `#` opening the line or after a space starts a note; `@startup` marks the startup program; `@cortex a, b,
+/// loadout file's); a `#` opening the line or after a space starts a note; `@startup` marks the startup program (532: `@plain` a set's one program, placed by hand); `@cortex a, b,
 /// ...` is a talent setup named after it in the Talents library (360), in order (`node`,
 /// `node#part`, a Theorem id);
 /// `@targets a, b, ...` names the achievement entries the set is for, by id (440).
 pub fn parse_program(name: &str, text: &str) -> Result<(Program, bool), String> {
-    let mut p = Program { name: name.to_string(), entries: Vec::new(), cortex: None, targets: Vec::new(), lines: 0 };
+    let mut p = Program {
+        name: name.to_string(),
+        entries: Vec::new(),
+        cortex: None,
+        targets: Vec::new(),
+        plain: false,
+        lines: 0,
+    };
     let list = |s: &str| s.split(',').map(|e| e.trim().to_string()).filter(|e| !e.is_empty()).collect::<Vec<String>>();
     let mut startup = false;
     // The file line of each entry, for an error found once the program is whole.
@@ -80,6 +94,7 @@ pub fn parse_program(name: &str, text: &str) -> Result<(Program, bool), String> 
         if let Some(d) = t.trim().strip_prefix('@') {
             match d.split_once(' ').map_or((d, ""), |(a, b)| (a, b.trim())) {
                 ("startup", "") => startup = true,
+                ("plain", "") => (startup, p.plain) = (true, true),
                 ("cortex", x) => p.cortex = Some(list(x)),
                 ("targets", x) => {
                     p.targets = list(x);
@@ -144,6 +159,9 @@ pub fn read_set(dir: &str) -> Result<Set, String> {
         programs.push(p);
     }
     let i = first.ok_or_else(|| format!("{dir}: no program marked @startup"))?;
+    if programs.len() > 1 && programs.iter().any(|p| p.plain) {
+        return Err(format!("{dir}: a @plain program is a set of one"));
+    }
     // 328: one start value a variable across the set, (527) and one lifetime.
     let mut seen: std::collections::BTreeMap<String, (VarLine, &str)> = Default::default();
     for p in &programs {

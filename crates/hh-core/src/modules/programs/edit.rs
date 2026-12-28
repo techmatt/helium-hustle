@@ -61,8 +61,8 @@ fn only_blanks(p: &Program, entries: &[Entry]) -> bool {
     p.entries != entries && same_lines(&p.entries, entries)
 }
 
-/// (492) Whether action `a` changes nothing but a program's blank lines: no program edit for the
-/// fixed program challenge.
+/// (492) Whether action `a` changes nothing but a program's blank lines: no program edit for a
+/// hands-free run.
 pub fn blanks_only(g: &GameState, a: &crate::action::Action) -> bool {
     use crate::action::Action as A;
     match a {

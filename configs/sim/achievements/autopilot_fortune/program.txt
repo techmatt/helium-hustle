@@ -1,0 +1,19 @@
+@plain
+@targets autopilot_fortune
+# Autopilot Fortune: one loop that ships Helium-3 and puts part of each pay into more of the base:
+# a panel when power is short, otherwise the next mine or Refinery.
+@include plain_opening
+while run day > 0
+  if credits < 200
+    20x sell cloud compute
+  10x load pads
+  launch pads
+  if propellant < 20
+    20x buy propellant
+  if energy per day < 4
+    build solar_panel
+  else
+    build excavator up to 8
+    build refinery up to 3
+  if free land < 4
+    buy land

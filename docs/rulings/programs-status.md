@@ -34,7 +34,8 @@ result this pass, the breaks, the tabs' lights and processor counts.
 - **Breaks (Matt, Dec 20; 416).** *Break on load failure:* a global setting in Menu →
   Settings, on by default, kept with the other settings. A `load "<program>" into <tab>`,
   `load {lines} into <tab>` or `load talents` line whose result is failed (red, 413) triggers
-  it, and so does a load into a tab held back by that tab's unsaved edits (Matt, Dec 21; 441:
+  it (a `load talents` before the Cortex is open is a locked line, skipped free with its passive note, not a failure:
+  Matt, Dec 27; 532), and so does a load into a tab held back by that tab's unsaved edits (Matt, Dec 21; 441:
   the line stays amber and done, play unchanged); no other amber skip does, nor any other
   verb's failure. Once per line: after a break the same line doesn't break again until that line or
   its program changes, or the run restarts; a held-back one also once that tab's unsaved edits
@@ -48,13 +49,13 @@ result this pass, the breaks, the tabs' lights and processor counts.
   <reason>.", "Paused: load skipped — Program B has unsaved edits." (441) or "Paused: breakpoint",
   no link to Settings. Never in sims or headless runs; still
   with Autoplay on. During a space battle (Space locks its view) it pauses at once and opens
-  Programs when the battle ends. Neither touches the hands-off marker. *Defaults (416):* the
+  Programs when the battle ends. Neither touches the hands-free marker. *Defaults (416):* the
   page pauses at the end of the day the line failed or was passed (the engine plays whole
   days); a jump or the autopilot never breaks; the once-per-line memory is the page's, so a
   reload, a loaded save or a new career breaks afresh; the highlight lasts while paused on
   it and the tab's lines are unchanged; a break opens Programs in the mode last used (Text
   frames the line too); the pause is no player speed change, so a Text draft is not applied
-  (391). A `breakpoint` firing never counts against the fixed program challenge; adding or
+  (391). A `breakpoint` firing never breaks a hands-free run; adding or
   removing one after day 0 is still a program edit that ends it, no exemption (Matt, Dec 20).
   *Defaults (441, staging questions unanswered):* the notice names the tab "Program B", as its
   light does, without its Library program; a line's failures and its held-back skips are

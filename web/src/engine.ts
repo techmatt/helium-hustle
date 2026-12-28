@@ -1128,8 +1128,6 @@ export interface AchievementView {
   name: string;
   description: string;
   earned: boolean;
-  /** The fixed program challenge: counts only in a run whose programs stay fixed. */
-  fixed_program: boolean;
   /** Its count now in its scope (today, this run or this timeline); null for one only an event settles. */
   progress: ProgressView | null;
   /** Why it can't be earned now, though it can later ("From Act 2", "Not this run", "Not this timeline"); null when it can. */
@@ -1141,6 +1139,8 @@ export interface AchievementRowView {
   id: string;
   name: string;
   stage: string;
+  /** (532) A hands-free row: its entries are done in one hands-free run or timeline. */
+  hands_free: 'run' | 'timeline' | null;
   reward: string;
   visible: boolean;
   earned: number;
@@ -1149,15 +1149,36 @@ export interface AchievementRowView {
   entries: AchievementView[];
 }
 
+/** hh-core `state::HandAct`: what the player did by hand that a program line can do. */
+export type HandAct =
+  | 'program' | 'load' | 'processors' | 'variable' | 'building' | 'running' | 'land' | 'research'
+  | 'fund' | 'atlas' | 'earth_tech' | 'talents' | 'launch' | 'pads' | 'mass_driver' | 'retire';
+
+/** hh-core `state::HandStep`: the hand action that ended a hands-free run or timeline. */
+export interface HandStep {
+  what: HandAct;
+  run: number;
+  /** The run's day, the first being 1. */
+  day: number;
+}
+
+/** (532) What the hands-free marker shows. */
+export interface HandsFreeView {
+  /** The run's days, day 1 to today. */
+  days: number;
+  /** What ended the run's; null while it is hands-free. */
+  run_ended: HandStep | null;
+  /** The timeline's shows (Metaprogramming owned). */
+  timeline: boolean;
+  timeline_ended: HandStep | null;
+}
+
 export interface AchievementsView {
   rows: AchievementRowView[];
-  /** This run still counts for the fixed program challenges. */
-  program_fixed: boolean;
-  /** 321's hands-off marker: days this run has kept the fixed program challenge (day 1 to
-   * today) while it still counts (Act 2 on); null otherwise. */
-  hands_off_days: number | null;
+  /** (532) The hands-free marker's; null in Act 1. */
+  hands_free: HandsFreeView | null;
   missing_allowed: number;
-  /** Entries earned in a row that reveal the next. */
+  /** Entries earned in an ordinary row that reveal the next one. */
   reveal_after: number;
   /** The wave achievements (290), apart from the grid; known once the arrival was seen. */
   waves: WaveAchievementView[];
@@ -1194,6 +1215,10 @@ export interface LastRun {
   /** (363) Warnings its forced retirement left unseen (Running on Fumes on its last day). */
   unseen?: string[];
   stats: RunStats;
+  /** Each axis's rank as it ended. */
+  ideology_ranks?: Record<string, number>;
+  /** (532) An ideology ended it below 0, so it went back to 0. */
+  ideology_reset?: boolean;
   /** (526) Its last credits, sent to Earth's shipyards (absent: none went). */
   sent?: SentCredits;
 }
@@ -1386,6 +1411,8 @@ export interface RecordsView {
   /** The Insight record (223), the share a new timeline starts with, and that start. */
   insight: TimelineRecord;
   insight_carry: Fx;
+  /** (532) What raises that share, by name. */
+  insight_carry_from: Factor[];
   insight_start: Fx;
   /** The Earth Tech record (246), and the base control (Focus share) it gives. */
   earth_tech: TimelineRecord;

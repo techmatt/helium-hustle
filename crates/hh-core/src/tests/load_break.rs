@@ -40,6 +40,7 @@ fn a_missing_program_fails_with_its_name_and_is_listed_for_that_day_only() {
 fn a_missing_talent_setup_says_why() {
     let r = rules();
     let mut g = game(&r);
+    g.career.flags.insert(crate::modules::cortex::UNLOCK_FLAG.into());
     put(&r, &mut g, vec![act(Verb::LoadTalents, Some("nope"), None, None)]).unwrap();
     r.advance(&mut g, 1);
     // Run and failed: listed each pass.
@@ -48,6 +49,45 @@ fn a_missing_talent_setup_says_why() {
     assert_eq!(why, "no saved talent setup named \"nope\"");
     r.advance(&mut g, 1);
     assert_eq!(programs::loads_failed_today(&g), [(0, 0)], "again the next pass");
+}
+
+/// (532, Matt) Until the Cortex opens, `load talents` is a locked line whatever setup it names: its
+/// passive note names the Cortex, it is skipped free and never stops the page.
+#[test]
+fn load_talents_before_the_cortex_opens_is_a_locked_line() {
+    let r = rules();
+    let idle = || Entry::command("idle", 1);
+    let note = Some("requires the Cortex".to_string());
+    for saved in [false, true] {
+        let mut g = game(&r);
+        if saved {
+            let setup = crate::state::CortexSetup::default();
+            g.career.talents = vec![crate::state::TalentSetup { name: "Dreaming".into(), setup }];
+        }
+        let text = "load talents \"Dreaming\"\nidle\n";
+        let read = crate::program_text::parse(&r, &g, text);
+        assert_eq!((read.lines[0].status, &read.lines[0].reason), ("amber", &note), "in Text");
+        let mut plain = g.clone();
+        put(&r, &mut g, read.entries).unwrap();
+        put(&r, &mut plain, vec![idle()]).unwrap();
+        assert_eq!(r.view(&g).programs[0].locked[0], note, "in Blocks and the right column");
+        r.advance(&mut g, 1);
+        r.advance(&mut plain, 1);
+        assert_eq!(outcomes(&g), [None, Some(O::Ran)], "the command ran the first day");
+        assert_eq!(outcomes(&plain), [Some(O::Ran)]);
+        assert!(programs::loads_failed_today(&g).is_empty(), "nothing to break on");
+        // Loaded by a line written in place, it is as locked in its tab.
+        let line = "load {load talents \"Dreaming\"; idle} into B";
+        let now = super::program_hovers::said(&r, &g, line, "\"Dreaming\"");
+        assert_eq!(now, "This line is locked: requires the Cortex.", "inside the braces");
+        let load = act(Verb::LoadInline, Some("load talents \"Dreaming\"; idle"), Some(1), None);
+        put(&r, &mut g, vec![load]).unwrap();
+        r.advance(&mut g, 1);
+        assert_eq!(outcomes(&g)[0], Some(O::Ran));
+        assert_eq!(r.view(&g).programs[1].locked[0], note);
+        r.advance(&mut g, 3);
+        assert!(programs::loads_failed_today(&g).is_empty());
+    }
 }
 
 /// An amber skip (a load held back by the tab's unsaved edits) and another verb's failure

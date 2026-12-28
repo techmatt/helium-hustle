@@ -1137,19 +1137,31 @@ pub fn carried(g: &GameState) -> Fx {
     g.amount(INSIGHT)
 }
 
-/// A new timeline's first run: its Insight is `timeline_carry` of the record (the
+/// A new timeline's first run: its Insight is [`carry_share`] of the record (the
 /// Cortex itself was wiped with the career).
 pub fn timeline_start(r: &Rules, g: &mut GameState) {
     let v = carry_due(r, g);
     g.run.resources.insert(INSIGHT.to_string(), v);
+    if let Some(t) = g.saga.timeline.as_mut() {
+        t.insight_start = v;
+    }
 }
 
-/// What a new timeline starts with: `timeline_carry` × the record × its wave bonus.
+/// What a new timeline starts with: [`carry_share`] × the record × its wave bonus.
 pub fn carry_due(r: &Rules, g: &GameState) -> Fx {
-    carry_for(r, &record(r, g))
+    carry_for(r, g, &record(r, g))
 }
 
-/// `timeline_carry` × an Insight record × its wave bonus (324).
-pub fn carry_for(r: &Rules, record: &super::timeline::Record) -> Fx {
-    record.value * r.p.cortex.timeline_carry * record.bonus
+/// [`carry_share`] of an Insight record × its wave bonus (324).
+pub fn carry_for(r: &Rules, g: &GameState, record: &super::timeline::Record) -> Fx {
+    record.value * carry_share(r, g) * record.bonus
 }
+
+/// The share of the Insight record a new timeline starts with: `timeline_carry` ×
+/// [`CARRY_KEY`] (532).
+pub fn carry_share(r: &Rules, g: &GameState) -> Fx {
+    r.p.cortex.timeline_carry * crate::modifiers::modifier(r, g, CARRY_KEY)
+}
+
+/// The modifier on [`carry_share`] (532: the Hands-free timelines row's reward).
+pub const CARRY_KEY: &str = "insight_carry_mult";

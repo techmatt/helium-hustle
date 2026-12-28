@@ -111,7 +111,7 @@ impl HandsOff {
     }
 
     /// A retirement this look began a hands-off run: its reset now, on its day 0 (326: at the
-    /// next look, `every` days in, the load and seats broke the fixed program challenge, a
+    /// next look, `every` days in, the load and seats broke the fixed program challenge (since 532, the hands-free run), a
     /// program change after the first day, in every run a chosen retirement began).
     fn load_new_run(&mut self, p: &mut Player) {
         let run = Self::run_key(p);

@@ -650,7 +650,7 @@ fn panel_locked(g: &GameState, reading: &Reading) -> Option<String> {
 }
 
 /// (376) Why the thing a line names isn't unlocked this run, if it isn't: its command,
-/// building (a `run` or `set mass driver` line's too), research item, project or (495) Earth Tech track, as
+/// building (a `run` or `set mass driver` line's too), research item, project, (495) Earth Tech track or (532) the Cortex, as
 /// "requires X" (401: `view::requires`, the hover card's last line). The rest of
 /// [`locked`] is [`feature_locked`].
 pub fn thing_locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
@@ -696,6 +696,10 @@ pub fn thing_locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
             c.research_item(item)
                 .filter(|it| !crate::modules::research::visible(g, it) && !crate::modules::research::kept(g, it))
                 .map(|it| needs_of(&it.name, requires::research(r, g, it)))
+        }
+        // 532: whatever setup it names, saved or not.
+        Op::Act { verb: Verb::LoadTalents, .. } => {
+            (!crate::modules::cortex::unlocked(g)).then(|| needs("the Cortex".to_string()))
         }
         // 495: a `focus` line naming a track not open yet waits for it, as a locked line does.
         Op::Act { verb: Verb::Focus, target: Some(tracks), .. } => crate::modules::earth_tech::focus_tracks(tracks)

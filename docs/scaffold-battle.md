@@ -30,7 +30,7 @@ Rules: [rules/scouts.md](rules/scouts.md). `S.` is `modules.scouts.params.`; the
   `K · (f(0)·Y_tel/2 + ramp saved) / c` more.
 - **Fleet.** `K(y) = S.production_base + S.production_growth · y` ship points a year of Earth
   production in calendar year `y` since `T.start_year` (255; level multipliers multiply it: Total Mobilization, Industry's track passive `1 + lever.per_node ×` its
-  nodes, achievement row 5's modifier, a Cortex talent, the Nationalist rank-10 passive, and shipments `1 + S.launch_bonus_max · L / (L + S.launch_bonus_half)`, `L` the timeline's
+  nodes, achievement row 4's modifier, a Cortex talent, the Nationalist rank-10 passive, and shipments `1 + S.launch_bonus_max · L / (L + S.launch_bonus_half)`, `L` the timeline's
   fullness-weighted launches, 270), the same in every timeline but for those; the output is `K·f(t)`. With
   `c` the drawn ships' mean cost, at a full bar `r = K / c` ships a year; each takes
   `b = warships.build_days / 365` years, its type's (255),

@@ -1,0 +1,44 @@
+@plain
+@targets full_manifest
+# Full Manifest: two pads. One takes circuits all run, as they are made slowly; the other takes
+# Helium-3, titanium and bought propellant in turn, by base price, the dearest first. Each
+# `while` loads until a pad is away, then the next good goes on it.
+@include plain_opening
+40x sell cloud compute
+while returning pads = 0
+  if propellant < 20
+    20x buy propellant
+  10x load pads
+  launch pads
+# Helium-3 has paid for the circuits' part of the base.
+buy land
+10x buy ice
+until done:
+  20x sell cloud compute
+  10x buy titanium
+  build solar_panel up to 6
+  build excavator up to 5
+  build fabricator up to 1
+  build launch_pad up to 2
+  set pads circuits up to 1
+until done:
+  20x load pads
+  set pads titanium up to 1
+while returning pads = 0
+  if credits < 300
+    20x sell cloud compute
+  if propellant < 20
+    20x buy propellant
+  10x load pads
+  launch pads
+until done:
+  10x load pads
+  set pads propellant up to 1
+while run day > 0
+  if credits < 300
+    20x sell cloud compute
+  20x buy propellant
+  if propellant > 40
+    7x load pads propellant
+  10x load pads circuits
+  launch pads

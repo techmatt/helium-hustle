@@ -700,6 +700,10 @@ function Summary({ s }: { s: Store }) {
                 ))}
             </tbody>
           </table>
+          {/* 532: a score that ended below 0 has no row above: it is 0 now. */}
+          {navShown(v, 'ideologies') && r.ideology_reset && (
+            <p class="muted" data-testid="ideology-below-zero"><PanelLine id="ideologies.below_zero" /></p>
+          )}
         </Section>
         )}
         <button type="button" class="big" data-testid="continue" onClick={(e) => (e.detail > 0 && justMoved() ? undefined : continueAfterRetirement())}>

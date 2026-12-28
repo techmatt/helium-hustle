@@ -2,20 +2,33 @@
 
 # Achievements
 
-A row pays its reward once at most 1 of its entries is missing. A row also shows early once any of its entries is earned, or 4 of the row before it. Rules: [../rules/achievements.md](../rules/achievements.md); rulings: [../rulings/achievements.md](../rulings/achievements.md). Edit: `content/achievements.json`, `content/achievement_rows.json`, `content/wave_achievements.json`.
+A row pays its reward once at most 1 of its entries is missing. A row also shows early once any of its entries is earned, and a numbered row once 4 of the numbered row before it are. Rules: [../rules/achievements.md](../rules/achievements.md); rulings: [../rulings/achievements.md](../rulings/achievements.md). Edit: `content/achievements.json`, `content/achievement_rows.json`, `content/wave_achievements.json`.
 
-## Row 1 (Act 2)
+## Hands-free runs (Act 2)
 
-**Reward:** Ideology gains +10%. **Shown when:** Act 2 starts.
+**Reward:** +1 talent point in every timeline. **Shown when:** Act 2 starts.
 
 | Name | Goal |
 |---|---|
-| Set in Stone (fixed program challenge) | Fixed programs: have a run last 4 years. |
+| Set in Stone | Have a hands-free run last 5 years. |
+| Year of Rails | Earn 1,350 credits by day 365 of a hands-free run. |
+| Autopilot Fortune | Earn 10,500 credits in a hands-free run. |
+| Standing Order | Finish 8 research items in a hands-free run. |
+| Full Manifest | Launch a full pad of each of the four goods in a hands-free run. |
+| Platform Vote | Finish any ideology's rank-5 project (Power Export Treaty, AI Consciousness Act, Universal Research Archive) in a hands-free run. |
+
+## Row 1 (Act 2)
+
+**Reward:** Boredom cap +200. **Shown when:** Act 2 starts.
+
+| Name | Goal |
+|---|---|
 | First Profit | Complete a circuit-board shipment worth 3,000 credits. |
 | Powerhouse | Have your programs spend 25 energy in one day (building purchases don't count). |
 | Boomtown | Own 15 buildings by day 100 of a run. |
 | Squeeze Play | Run Promote 650 times in one run. |
 | Quick Study | Complete 5 research items by day 200 of a run. |
+| Sweet Dreams | Relieve 2,400 boredom by Dreaming in one run. |
 
 ## Row 2 (Act 2)
 
@@ -23,51 +36,51 @@ A row pays its reward once at most 1 of its entries is missing. A row also shows
 
 | Name | Goal |
 |---|---|
-| Autopilot Fortune (fixed program challenge) | Fixed programs: earn 19,000 credits in a run. |
 | Helium Flood | Ship 300 Helium-3 in a single day. |
 | Long Haul | Have a single run last 8 years. |
 | Freight Line | Complete 200 shipments in one run. |
-| Conscience Vote | Complete all three rank-5 ideology projects (Power Export Treaty, AI Consciousness Act, Universal Research Archive) in one timeline. |
+| Conscience Vote | Complete all three rank-5 ideology projects (Power Export Treaty, AI Consciousness Act, Universal Research Archive) by 2150 in one timeline. |
 | Full Mind | Spend 11 talent points in one timeline. |
+| Two Minds | Reach rank 5 in two ideologies in one run. |
 
 ## Row 3 (Act 2)
 
-**Reward:** +1 talent point in every timeline. **Shown when:** the quest Feed the Yards starts.
+**Reward:** Ideology gains +10%. **Shown when:** the quest Feed the Yards starts.
 
 | Name | Goal |
 |---|---|
-| Hands Off the Lab (fixed program challenge) | Fixed programs: earn 12,000 Earth Tech in a run. |
 | Deep Thought | Earn 1,850 Insight in one run. |
 | Railgun | Move 3,500 cargo by Mass Driver in one run. |
 | Arbitrageur | In one year of a run, have launches pay 15,000 credits while the speculators take under 6% of what those launches would pay. |
 | Broad Front | Reach 4 upgrades on every Earth Tech track by 2150. |
 | Iron Wall | Win the second arrival wave without losing a ship. |
+| Full Roster | Build ships of 3 different classes (AEGIS aside) in one timeline. |
+
+## Hands-free timelines (Act 2)
+
+**Reward:** Insight carried between timelines +25%. **Shown when:** Metaprogramming is owned.
+
+| Name | Goal |
+|---|---|
+| Perpetual Motion | Earn 400,000 credits in a hands-free timeline. |
+| Self-Taught | Earn 6,000 Insight in a hands-free timeline. |
+| Three Platforms | Complete all three rank-5 ideology projects in a hands-free timeline. |
+| Balancing Act | Hold rank 3 in all three ideologies at once in a hands-free timeline. |
+| Unmanned Defense | Win an arrival wave in a hands-free timeline. |
+| Long Research | Reach the last upgrade of any Earth Tech track in a hands-free timeline. |
 
 ## Row 4 (Act 2)
 
-**Reward:** Boredom cap +200. **Shown when:** the quest Earth's Armada starts.
+**Reward:** Shipyard output +10%. **Shown when:** the quest Earth's Armada starts.
 
 | Name | Goal |
 |---|---|
-| Year of Rails (fixed program challenge) | Fixed programs: earn 2,250 credits by day 365 of a run. |
-| Two Minds | Reach rank 5 in two ideologies in one run. |
-| Sweet Dreams | Relieve 2,400 boredom by Dreaming in one run. |
 | Big Earner | Earn 90,000 credits in one run. |
 | Overwhelming Force | Win an arrival wave with 2.35 times the swarm's strength. |
-| Full Roster | Build ships of 3 different classes (AEGIS aside) in one timeline. |
-
-## Row 5 (Late Act 2)
-
-**Reward:** Shipyard output +10%. **Shown when:** the quest Silence the Resonator starts.
-
-| Name | Goal |
-|---|---|
-| Pure Research (fixed program challenge) | Fixed programs: earn 7,000 science in a run. |
 | Timeline Tycoon | Earn 500,000 credits in a timeline. |
 | Twin Capstones | Reach the last upgrade of any two Earth Tech tracks in one timeline. |
 | Generous Neighbor | Give ATLAS 1,000 Insight in one timeline. |
 | Endless Run | Have a single run last 13 years. |
-| Lean Fleet | Win wave 3 with a fleet that cost at most 320,000 ship points as it met wave 1. |
 
 ## Wave achievements
 

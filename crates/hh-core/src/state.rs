@@ -227,6 +227,54 @@ pub struct RunStats {
     pub year_pay: Fx,
     #[serde(default, skip_serializing_if = "is_default")]
     pub year_take: Fx,
+    /// (532) Full pads launched this run, by good (an achievement's count). Absent while empty.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub full_pads: BTreeMap<String, u32>,
+    /// (532) Projects completed during this run (an achievement's count). Absent while empty.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub projects_done: BTreeSet<String>,
+}
+
+/// (532) A kind of thing the player did by hand that a program line can do
+/// (`achievements::hand_act`), by what the page says of it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum HandAct {
+    /// A program's lines changed.
+    Program,
+    /// A saved program loaded into a tab.
+    Load,
+    Processors,
+    Variable,
+    Building,
+    /// How many of a building run.
+    Running,
+    Land,
+    Research,
+    /// A project's funding rate.
+    Fund,
+    /// The share of Insight that goes to ATLAS.
+    Atlas,
+    /// The funnel, the focused tracks or a "Pick one" upgrade.
+    EarthTech,
+    /// The Cortex build: a talent, a Theorem, a saved setup.
+    Talents,
+    Launch,
+    /// A pad's good.
+    Pads,
+    MassDriver,
+    Retire,
+}
+
+/// (532) The first thing done by hand that ended a hands-free run or timeline, and when.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct HandStep {
+    pub what: HandAct,
+    /// The timeline's run it was in (`Career::run_number`).
+    pub run: u32,
+    /// The run's day, as the page counts it: the first is day 1.
+    pub day: u64,
 }
 
 /// The current day's flows, cleared at the start of each tick.
@@ -500,11 +548,10 @@ pub struct Run {
     /// most once a run). Absent while empty.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub cortex_paid: BTreeMap<String, u32>,
-    /// The run's programs changed after its first day, or a building, research or land was
-    /// bought by hand (282: the fixed program challenge, `achievements::program_fixed`).
-    /// Absent while false.
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub program_touched: bool,
+    /// (532) What the player first did by hand after the run's first day that a program line can
+    /// do: the run is no longer hands-free (`achievements::run_hands_free`). Absent while it is.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hand: Option<HandStep>,
 }
 
 /// One scope's projects: progress toward the next completion, and how many
@@ -814,6 +861,9 @@ pub struct LastRun {
     pub stats: RunStats,
     /// Each axis's rank when it ended.
     pub ideology_ranks: BTreeMap<String, i64>,
+    /// (532) An ideology's score was below 0 when it ended, so it went back to 0.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub ideology_reset: bool,
     /// (526) Its last credits, sent to Earth's shipyards; absent when none went.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sent: Option<SentCredits>,
@@ -954,6 +1004,10 @@ impl GameState {
             // The timeline's credits record counts nothing made in Sandbox.
             if let Some(t) = self.counted_timeline() {
                 t.credits_earned = t.credits_earned.saturating_add(v);
+            }
+        } else if resource == crate::modules::cortex::INSIGHT {
+            if let Some(t) = self.counted_timeline() {
+                t.insight_made = t.insight_made.saturating_add(v);
             }
         }
     }

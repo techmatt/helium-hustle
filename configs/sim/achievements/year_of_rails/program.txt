@@ -1,0 +1,12 @@
+@plain
+@targets year_of_rails
+# Year of Rails: a build order that moves on when each part is done, so the first pad flies
+# within the year. After it, sell compute when short, load, launch, and keep the propellant up.
+@include plain_opening
+while run day > 0
+  if credits < 200
+    20x sell cloud compute
+  10x load pads
+  launch pads
+  if propellant < 20
+    20x buy propellant

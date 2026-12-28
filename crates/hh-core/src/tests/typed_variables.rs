@@ -617,7 +617,7 @@ fn a_long_line_kept_as_text_loads_whole() {
 }
 
 /// (493) A variable a program's own `load` brings makes another tab's red line read, with no
-/// program edit (a hands-off run stays one) and the tab still saved.
+/// program edit (a hands-free run stays one) and the tab still saved.
 #[test]
 fn a_loaded_variable_makes_other_tabs_red_lines_read() {
     let r = rules();
@@ -636,10 +636,10 @@ fn a_loaded_variable_makes_other_tabs_red_lines_read() {
     let p = &g.run.programs[1];
     assert_eq!(crate::program_text::to_text(&p.entries), "if COUNT > 1:\n  idle\n");
     assert!(!p.unsaved());
-    g.run.program_touched = false;
+    g.run.hand = None;
     r.advance(&mut g, 1);
     let p = &g.run.programs[1];
     assert_eq!(crate::program_text::to_text(&p.entries), "if COUNT > 1:\n  idle\n");
     assert!(p.entries.iter().all(|e| !matches!(e.op, Op::Unparsed { .. })), "{:?}", p.entries);
-    assert!(!p.unsaved() && !g.run.program_touched);
+    assert!(!p.unsaved() && g.run.hand.is_none());
 }

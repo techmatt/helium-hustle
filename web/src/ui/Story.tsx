@@ -10,7 +10,7 @@
 
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { AchievementView, SideQuestView, StoryView, View } from '../engine';
+import type { AchievementView, HandAct, HandStep, SideQuestView, StoryView, View } from '../engine';
 import { daysText, num } from '../format';
 import { justMoved, playedBeats, replayScene, replayStory, sceneForAct, type Store } from '../store';
 import { paragraphsOf } from '../story';
@@ -346,19 +346,66 @@ function AchievementProgress({ a }: { a: AchievementView }) {
   );
 }
 
-/** 321's hands-off marker: the days this run has kept the fixed program challenge, while it
- * still counts (the engine's `hands_off_days`). Shown on the Achievements and Programs pages
- * only. 429: `short` (the Programs tab row, where the full line pushed Program E to a second
- * row at 1280) reads "Hands off: N days", the full line leading its hover. */
-export function HandsOffMarker({ s, short = false }: { s: Store; short?: boolean }) {
-  const days = s.view.achievements.hands_off_days;
-  if (days == null) return null;
-  const count = daysText(days);
-  const full = panelText('achievements.hands_off', { days: count });
-  const why = panelText('achievements.hands_off_help');
+/** What the player did by hand, as a `panels.json` row's id. */
+const HAND_TEXT: Record<HandAct, string> = {
+  program: 'achievements.hand_program',
+  load: 'achievements.hand_load',
+  processors: 'achievements.hand_processors',
+  variable: 'achievements.hand_variable',
+  building: 'achievements.hand_building',
+  running: 'achievements.hand_running',
+  land: 'achievements.hand_land',
+  research: 'achievements.hand_research',
+  fund: 'achievements.hand_fund',
+  atlas: 'achievements.hand_atlas',
+  earth_tech: 'achievements.hand_earth_tech',
+  talents: 'achievements.hand_talents',
+  launch: 'achievements.hand_launch',
+  pads: 'achievements.hand_pads',
+  mass_driver: 'achievements.hand_mass_driver',
+  retire: 'achievements.hand_retire',
+};
+
+/** What hands-free means for each scope, as a `panels.json` row's id: under its row's heading and
+ * on its standing marker. */
+const HANDS_FREE_RULE = {
+  run: 'achievements.hands_free_run_rule',
+  timeline: 'achievements.hands_free_timeline_rule',
+};
+
+/** (532) The hands-free marker: whether this run still is and, once Metaprogramming is owned,
+ * this timeline, each in its row's color (`--hf-run`, `--hf-timeline`), muted once ended; the
+ * hover says the rule, or what ended it and when. On the Achievements and Programs pages
+ * only, from Act 2 on. `short` (the Programs tab row, where a long line pushes Program E to a
+ * second row at 1280: 429) reads "Hands-free: ✓ run ✓ timeline", each one's full words leading its hover. */
+export function HandsFreeMarker({ s, short = false }: { s: Store; short?: boolean }) {
+  const h = s.view.achievements.hands_free;
+  if (!h) return null;
+  const mark = (scope: 'run' | 'timeline', ended: HandStep | null, name: string, full: string, why: string) => (
+    <span class={`hands-free is-${scope}${ended ? ' is-ended' : ''}`} data-testid={`hands-free-${scope}`} data-ended={ended?.what} {...tip(short ? `${full}. ${why}` : why)}>
+      {ended ? '✗' : '✓'} {short ? name : full}
+    </span>
+  );
+  const run = h.run_ended;
+  const timeline = h.timeline_ended;
   return (
-    <span class="hands-off" data-testid="hands-off" {...tip(short ? `${full}. ${why}` : why)}>
-      {short ? panelText('achievements.hands_off_count', { count }) : full}
+    <span class="hands-free-marker" data-testid="hands-free">
+      {short && <span class="muted"><PanelLine id="achievements.hands_free_short" /></span>}
+      {mark(
+        'run',
+        run,
+        panelText('achievements.hands_free_short_run'),
+        run ? panelText('achievements.hands_free_run_ended') : panelText('achievements.hands_free_run', { days: daysText(h.days) }),
+        run ? panelText('achievements.run_ended_why', { what: panelText(HAND_TEXT[run.what]), day: run.day }) : panelText(HANDS_FREE_RULE.run),
+      )}
+      {h.timeline &&
+        mark(
+          'timeline',
+          timeline,
+          panelText('achievements.hands_free_short_timeline'),
+          timeline ? panelText('achievements.hands_free_timeline_ended') : panelText('achievements.hands_free_timeline'),
+          timeline ? panelText('achievements.timeline_ended_why', { what: panelText(HAND_TEXT[timeline.what]), run: timeline.run, day: timeline.day }) : panelText(HANDS_FREE_RULE.timeline),
+        )}
     </span>
   );
 }
@@ -384,25 +431,12 @@ export function Achievements({ s }: { s: Store }) {
       {/* The rules (415: a body paragraph, panels.json rows). */}
       <p class="muted intro" data-testid="achievements-rule">
         <PanelLine id="achievements.rule" vars={{ missing }} />
-        {g.hands_off_days != null ? (
-          <>
-            {' '}
-            <PanelLine id="achievements.rule_fixed_counts" />
-          </>
-        ) : (
-          !g.program_fixed && (
-            <>
-              {' '}
-              <PanelLine id="achievements.rule_fixed_lost" />
-            </>
-          )
-        )}
       </p>
-      <HandsOffMarker s={s} />
+      <HandsFreeMarker s={s} />
       {shown.map((row) => (
         <section
           key={row.id}
-          class={`badge-group achievement-row${row.paid ? ' is-paid' : ''}`}
+          class={`badge-group achievement-row${row.paid ? ' is-paid' : ''}${row.hands_free ? ` hands-free-row is-${row.hands_free}` : ''}`}
           data-row={row.id}
           data-testid="achievement-row"
         >
@@ -416,6 +450,11 @@ export function Achievements({ s }: { s: Store }) {
           <div class={`row-reward${row.paid ? ' is-paid' : ''}`}>
             {row.paid ? '✓ ' : ''}Reward: {row.reward}
           </div>
+          {row.hands_free && (
+            <p class="muted hands-free-rule">
+              <PanelLine id={HANDS_FREE_RULE[row.hands_free]} />
+            </p>
+          )}
           <div class="badges badges-row">
             {row.entries.map((a) => (
               <div
@@ -428,7 +467,6 @@ export function Achievements({ s }: { s: Store }) {
                   {a.earned ? '★' : '☆'}
                 </span>
                 <div class="badge-name">{a.name}</div>
-                {a.fixed_program && <div class="badge-fixed"><PanelLine id="achievements.fixed_programs" /></div>}
                 <div class="badge-desc">{a.description}</div>
                 <AchievementProgress a={a} />
               </div>
@@ -440,7 +478,8 @@ export function Achievements({ s }: { s: Store }) {
         <p class="muted" data-testid="achievements-hidden">
           {shown.length === 0
             ? panelText('achievements.hidden_act2', { count: hidden, rows_open: hidden === 1 ? panelText('achievements.hidden_one') : panelText('achievements.hidden_many') })
-            : panelText('achievements.hidden_more', { count: hidden, rows_open: hidden === 1 ? panelText('achievements.row_opens') : panelText('achievements.rows_open'), needed: g.reveal_after })}
+            : panelText('achievements.hidden_more', { count: hidden, rows_open: hidden === 1 ? panelText('achievements.row_opens') : panelText('achievements.rows_open') })}
+          {shown.length > 0 && g.rows.some((r) => !r.visible && !r.hands_free) && ` ${panelText('achievements.hidden_next', { needed: g.reveal_after })}`}
         </p>
       )}
       <WaveAchievements s={s} />

@@ -1,0 +1,22 @@
+@plain
+@targets standing_order
+# Standing Order: Labs make the science and one line, `research cheapest`, spends it.
+@include plain_opening
+while run day > 0
+  if credits < 200
+    20x sell cloud compute
+  10x load pads
+  launch pads
+  if propellant < 20
+    20x buy propellant
+  research cheapest
+  if energy per day < 5
+    build solar_panel
+  else
+    if ice < 10
+      10x buy ice
+    build fabricator up to 1
+    build research_lab up to 2
+    build excavator up to 5
+  if free land < 4
+    buy land

@@ -97,6 +97,7 @@ fn a_mass_driver_launch_removes_no_boredom() {
     r.advance(&mut g, 1);
     assert_eq!(g.run.stats.shipments, shipped + 1, "it launched");
     assert_eq!(eased(&g), None);
+    assert!(g.run.stats.full_pads.is_empty(), "nor does it count as a full pad (532)");
 }
 
 #[test]

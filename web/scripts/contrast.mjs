@@ -54,6 +54,9 @@ const PAIRS = [
   // 477: ATLAS's timeline's lines, marks and not text: 3:1.
   ...['land', 'grid', 'frack'].map((k) => [`atlas-${k}`, ['card'], 3]),
   ['adv-swarm', ['panel', 'card', 'hover']],
+  // 532: the hands-free rows' headings and the marker.
+  ['hf-run', ['panel', 'card']],
+  ['hf-timeline', ['panel', 'card']],
   ['#ffffff', ['#c62828', '#2e7d32', '#1565c0']],
   // 387: the Programs Text mode's colors, in the editor (card), the All instructions list
   // (panel) and its hovered entry (sel-bg).

@@ -28,8 +28,10 @@ params:
   record_focus_half)`, boosted, in every later timeline ([earth_tech.md](earth_tech.md),
   *Focus*). Boosted, it may pass `record_focus_max`; Focus's whole share stays at most 1.
 - *Insight* (223): the Insight one timeline ended with (`TimelineEnd.insight`, the carried
-  share included); each new timeline's first run starts with `cortex.timeline_carry` × it,
-  boosted ([cortex.md](cortex.md)).
+  share included); each new timeline's first run starts with `cortex.timeline_carry` × `insight_carry_mult` × it
+  (`cortex::carry_share`; the modifier is the Hands-free timelines row's reward,
+  [achievements.md](achievements.md)), boosted ([cortex.md](cortex.md)). The Timeline page's
+  Insight record names the row in its hover; the timeline summary shows the two starts.
 
 **The wave bonus** (324, Matt, Dec 10). A timeline's wave bonus is `1 + record_wave_bonus ×
 W`, `W` the arrival waves it won (`timeline::waves_won`: its fights `won`; timeline 1's lost

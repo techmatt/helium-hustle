@@ -139,10 +139,12 @@ pub const MODIFIER_KEYS: &[&str] = &[
     "ice_extractor_output_mult",
     "land_gain_mult",
     "gap_days_mult",
-    // 282: the achievements grid's row 1 reward, every Fund's push to its own axis.
+    // 282: an achievements row's reward, every Fund's push to its own axis.
     "ideology_gain_mult",
     // 283: Rationalist's rank-10 passive, every Earth Tech gain on every track.
     "earth_tech_gain_mult",
+    // 532: the Hands-free timelines row's reward, the Insight a new timeline starts with.
+    "insight_carry_mult",
 ];
 
 /// The ideology axes buildings, commands and projects may name; rules name one by its
@@ -787,6 +789,9 @@ impl Content {
         };
         c.number_chain()?;
         c.resolve_stores()?;
+        for a in &mut c.achievements {
+            a.hands_free = c.achievement_rows.iter().find(|row| row.id == a.row).and_then(|row| row.hands_free);
+        }
         c.check()?;
         c.ids = Ids {
             resources: positions(c.resources.iter().map(|x| &x.id)),

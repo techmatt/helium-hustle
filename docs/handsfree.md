@@ -132,6 +132,9 @@ One file per saved program. The file's stem is its name (`load economy into 1` n
 
 - `# ...` is a note, kept out of the program.
 - `@startup` marks the hypervisor; a set has exactly one.
+- `@plain` (532) marks a set of one program and no hypervisor: the career starts Act 2 with only Programming,
+  program logic and Conditional Logic, and the hand loads the program into Program A with every processor on
+  each run's first day, and does nothing else. It takes no `--old-start` or `--without`.
 - `@include NAME` puts the lines of `NAME.txt`, from the folder above the set's, in its place
   (440: the achievement sets' shared `opening.txt`).
 - `@targets id, ...` names the achievement entries (`content/achievements.json` ids) the set is
@@ -149,8 +152,8 @@ One file per saved program. The file's stem is its name (`load economy into 1` n
 **What it earns (328).** Each career prints `achievements:`, every entry earned after the
 hand-over (`id t<timeline> r<run> d<day>`; one settled as a timeline ends, as wave 3's are,
 carries that timeline's last day), and `bests:`, each entry's best standing while it
-could be earned (`id have/target`, `id*` once earned; a fixed program entry only while the
-run is fixed; entries settled by an event, the waves', First Profit and Arbitrageur, are
+could be earned (`id have/target`, `id*` once earned; a hands-free row's entry only while the
+run or timeline is hands-free; entries settled by an event, the waves', First Profit and Arbitrageur, are
 left out). The
 achievement sets: `configs/sim/achievements/`.
 

@@ -1349,7 +1349,7 @@ function stillBroken<T>(lines: Map<string, T>, wasOf: (x: T) => string): [number
 
 /** Breaks on line `line` of tab `program`: a `breakpoint` passed (`reason` null), or a `load`
  * line just failed, or (`heldBack`) was held back by unsaved edits (why). Pauses (as the space key does, but no player speed change: a Text
- * draft is not applied, and the hands-off marker never hears of it) and asks App to open
+ * draft is not applied, and the hands-free marker never hears of it) and asks App to open
  * Programs on it, with the notice. A modal the day opened keeps the game paused when it
  * closes. `gone` (446): the tab was loaded over since, so no row is framed. */
 function breakAt([program, line]: [number, number], reason: string | null, heldBack = false, gone = false): void {

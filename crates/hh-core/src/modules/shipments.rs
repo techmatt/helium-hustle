@@ -437,6 +437,9 @@ fn record_launch(r: &Rules, g: &mut GameState, src: &str, good: &str, cargo: Fx,
     *sent = sent.saturating_add(cargo);
     let today = crate::state::slot(&mut g.run.today.shipped, good);
     *today = today.saturating_add(cargo);
+    if whole && src != MASS_DRIVER {
+        *crate::state::slot(&mut g.run.stats.full_pads, good) += 1;
+    }
     if src == MASS_DRIVER {
         g.run.stats.driver_cargo = g.run.stats.driver_cargo.saturating_add(cargo);
     }

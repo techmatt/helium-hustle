@@ -154,6 +154,8 @@ impl Rules {
     /// Applies a player action between ticks. An `Err` leaves `g` untouched.
     pub fn apply(&self, g: &mut GameState, a: &Action) -> Result<(), String> {
         let mut h = g.clone();
+        // Before the action: a Retire replaces the run and marks the timeline it is made in.
+        achievements::note_hand(&mut h, a);
         match a {
             Action::Buy { building } => economy::buy(self, &mut h, building),
             Action::Sell { building } => economy::sell(self, &mut h, building),
@@ -213,11 +215,6 @@ impl Rules {
             Action::DeleteTalents { setup } => cortex::delete_setup(&mut h, *setup),
             Action::ImportTalents { talents } => cortex::import_setups(self, &mut h, talents),
         }?;
-        // 282: the fixed program challenge (achievements.md).
-        // 492: blank lines alone are no edit.
-        if !programs::blanks_only(g, a) && achievements::touches_program(a, h.run.day) {
-            h.run.program_touched = true;
-        }
         events::trim_activity(self, &mut h);
         *g = h;
         Ok(())

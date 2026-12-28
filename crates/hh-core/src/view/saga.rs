@@ -161,6 +161,8 @@ pub struct RecordsView {
     /// its wave bonus; cortex.md).
     pub insight: Record,
     pub insight_carry: Fx,
+    /// (532) What raises that share, by name: `insight_carry_mult`'s live sources.
+    pub insight_carry_from: Vec<super::Factor>,
     pub insight_start: Fx,
     /// The Earth Tech record, and the base control (Focus share) it gives every later
     /// timeline (246, earth_tech.md).
@@ -196,7 +198,7 @@ pub struct EndSummary {
     pub battle_summaries: Vec<super::BattleSummary>,
 }
 
-fn records_view(r: &Rules, rec: &timeline::Records) -> RecordsView {
+fn records_view(r: &Rules, g: &GameState, rec: &timeline::Records) -> RecordsView {
     let axes = AXES
         .iter()
         .map(|&a| {
@@ -210,8 +212,12 @@ fn records_view(r: &Rules, rec: &timeline::Records) -> RecordsView {
         credit_mult: timeline::credit_mult_for(r, &rec.credits),
         credits: rec.credits.clone(),
         axes,
-        insight_carry: r.p.cortex.timeline_carry,
-        insight_start: crate::modules::cortex::carry_for(r, &rec.insight),
+        insight_carry: crate::modules::cortex::carry_share(r, g),
+        insight_carry_from: crate::modifiers::modifier_sources(r, g, crate::modules::cortex::CARRY_KEY)
+            .into_iter()
+            .map(|(s, value)| super::Factor { label: s.label(), value, add: false })
+            .collect(),
+        insight_start: crate::modules::cortex::carry_for(r, g, &rec.insight),
         insight: rec.insight.clone(),
         focus_base: timeline::focus_base_for(r, &rec.earth_tech),
         earth_tech: rec.earth_tech.clone(),
@@ -229,8 +235,12 @@ pub fn build(r: &Rules, g: &GameState, skip: bool) -> SagaView {
             prior: n.checked_sub(2).map(|i| s.history[i].clone()),
             waves: timeline::waves_won(end),
             wave_bonus: timeline::wave_bonus(r, timeline::waves_won(end)),
-            before: records_view(r, &timeline::records_of(r, g, n - 1)),
-            after: records_view(r, &timeline::records(r, g)),
+            // What it did start with: the carry's share may have risen since (532).
+            before: RecordsView {
+                insight_start: end.insight_start,
+                ..records_view(r, g, &timeline::records_of(r, g, n - 1))
+            },
+            after: records_view(r, g, &timeline::records(r, g)),
             battle_summaries: end.battles.iter().map(|f| super::battle_summary(r, f)).collect(),
         })
     });
@@ -251,7 +261,7 @@ pub fn build(r: &Rules, g: &GameState, skip: bool) -> SagaView {
         retire_years: Fx::from_int(career::gap_len(r, g) as i64) / Fx::from_int(dpy),
         credits_earned: s.timeline.as_ref().map_or(Fx::ZERO, |t| t.credits_earned),
         invested: s.timeline.as_ref().map(|t| t.invested.clone()).unwrap_or_default(),
-        records: Shown::new(skip, "saga.records", || records_view(r, &timeline::records(r, g))),
+        records: Shown::new(skip, "saga.records", || records_view(r, g, &timeline::records(r, g))),
         last_end,
         ended: s.ended,
         victory: s.victory,

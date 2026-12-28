@@ -39,7 +39,7 @@ pub enum Action {
     },
     /// (377) Restart a program: its pointer back to line 1 and its run state cleared (every
     /// `until done` pass and repeat block's progress), its lines unchanged. Not a program
-    /// edit: the fixed program challenge's hands-off marker stands.
+    /// edit: a hands-free run stays one.
     RestartProgram {
         program: u32,
     },

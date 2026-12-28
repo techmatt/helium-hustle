@@ -337,7 +337,7 @@ pub fn research_added(r: &Rules, g: &GameState) -> Fx {
     research_at(r, rank(r, g, RESEARCH_AXIS))
 }
 
-/// The modifier on every Fund's push (achievements row 1).
+/// The modifier on every Fund's push (achievements row 3).
 pub const GAIN_KEY: &str = "ideology_gain_mult";
 
 /// The modifier on what a Fund takes from the other axes (271: Unity, Society's capstone; a
@@ -414,7 +414,8 @@ pub fn track(r: &Rules, g: &mut GameState) {
 }
 
 /// A new run's starting scores: the ones the career carried out of the last
-/// run, decayed through the gap (none in run 1 or a timeline's first run).
+/// run, one below 0 set to 0 (`career::close_run`, 532), decayed through the gap (none in run 1
+/// or a timeline's first run).
 pub fn carry_in(g: &mut GameState) {
     for &a in AXES {
         let s = g.career.ideology.get(a).copied().unwrap_or(Fx::ZERO);

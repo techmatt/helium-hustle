@@ -126,9 +126,11 @@ outputs, boredom tool, passive and milestones as built, generated from content:
   axis's boredom tool (a Dome purchase, a Dream or Theorize run) no longer nudges its score;
   only Fund commands move ideology (another axis's Fund still takes from it). A nudge back
   would be a talent.
-- **Refunds (2026-11-27; 129).** Each building type tracks its average price paid; selling a
-  bought copy refunds half of it (Matt: share 0.5, every resource), not of today's price. Land is refunded as before; free copies refund nothing. Not
-  shown in the UI.
+- **No score below 0 outlives a retirement (Matt, Dec 27; 532).** A retirement sets any axis below 0
+  to 0; those above fade as before. Friends Everywhere and the slower-decay talent kept negative
+  scores too, so earning them partly hurt. Fund within a run is unchanged.
+- **Refunds (129).** Selling a bought copy refunds half its type's average price paid (Matt),
+  not today's; free copies nothing. Not shown in the UI.
 - **Milestones (Matt, Dec 7; 283, replacing 2026-11-21's major ranks).** Milestones at 5 /
   10 / 15 / 20 per axis, each giving exactly one thing, beside the per-rank effects. Rank 10 is an Act 2 goal, 15 possible but not required, 20+ end-game. Rank 5: a
   timeline project (opens at best rank 5 this timeline, funds at floor(5/2) = 2; Matt, 288:

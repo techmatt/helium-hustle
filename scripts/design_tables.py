@@ -390,7 +390,7 @@ def earth_tech(d):
 # ---- achievements ----
 
 # A row reveal that waits on a flag, in words: the flag alone says nothing to a reader.
-REVEAL_FLAGS = {"swarm_revealed": "Act 2 starts"}
+REVEAL_FLAGS = {"swarm_revealed": "Act 2 starts", "metaprogramming": "Metaprogramming is owned"}
 
 
 def achievements(d):
@@ -406,8 +406,7 @@ def achievements(d):
             when = f"the quest {d.quest(v['quest'])} starts"
         else:
             raise ValueError(f"{r['id']}: a reveal this script doesn't word: {v}")
-        body = [[e["name"] + (" (fixed program challenge)" if e.get("fixed_program") else ""), e["description"]]
-                for e in entries if e["row"] == r["id"]]
+        body = [[e["name"], e["description"]] for e in entries if e["row"] == r["id"]]
         blocks.append(f"## {r['name']} ({r['stage']})\n\n**Reward:** {sentence(r['reward_description'])} "
                       f"**Shown when:** {when}.\n\n" + table(["Name", "Goal"], body))
     waves = [[w["name"], w["description"], join(shown(d.cards[f"wave_achievements:{w['id']}"]))
@@ -419,7 +418,7 @@ def achievements(d):
     return {"achievements.md": page(
         "Achievements",
         f"A row pays its reward once at most {p['row_missing_allowed']} of its entries is missing. A row also shows "
-        f"early once any of its entries is earned, or {p['reveal_after']} of the row before it. Rules: "
+        f"early once any of its entries is earned, and a numbered row once {p['reveal_after']} of the numbered row before it are. Rules: "
         "[../rules/achievements.md](../rules/achievements.md); rulings: "
         "[../rulings/achievements.md](../rulings/achievements.md). Edit: `content/achievements.json`, "
         "`content/achievement_rows.json`, `content/wave_achievements.json`.", *blocks)}

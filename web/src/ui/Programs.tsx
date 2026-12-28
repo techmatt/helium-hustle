@@ -15,7 +15,7 @@ import { runKey } from '../freshKeys';
 import { panelText } from '../panelText';
 import { act, held as clockHeld, parseProgramText, store, type Store } from '../store';
 import { navShown } from './common';
-import { HandsOffMarker } from './Story';
+import { HandsFreeMarker } from './Story';
 import { InstructionPanel } from './Instructions';
 import { Library } from './Library';
 import { indentRow, insertedAt, insertLine, linesKey, movedLine, withGaps } from './programEdit';
@@ -66,7 +66,7 @@ function ProgramsView({ s, program, setProgram }: { s: Store; program: number; s
           </button>
         ))}
       </div>
-      <HandsOffMarker s={s} short />
+      <HandsFreeMarker s={s} short />
     </>
   );
   // 352: the right column of both modes, top to bottom: Variables (328), the Library (344:

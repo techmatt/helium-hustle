@@ -179,7 +179,7 @@ export function passesDown(rec: RecordsView, ended: number, hints?: View['saga']
     const ax = capitalize(a.axis);
     if (a.rank > 0) out.push({ text: panelText('timeline.passes_axis', { axis: ax, record: sourced(a.invested, panelText('timeline.record_rank', { rank: a.rank })), others: otherFactions(rec.axes, a.axis), cut: percentLess(a.cross_factor) }), hint: hints?.axis });
   }
-  if (rec.insight.timeline > 0) out.push({ text: panelText('timeline.passes_insight', { record: sourced(rec.insight, panelText('timeline.record_insight', { amount: whole(n(rec.insight.value)) })), share: +(100 * n(rec.insight_carry)).toFixed(1), insight: whole(n(rec.insight_start)) }) });
+  if (rec.insight.timeline > 0) out.push({ text: panelText('timeline.passes_insight', { record: sourced(rec.insight, panelText('timeline.record_insight', { amount: whole(n(rec.insight.value)) })), share: +(100 * n(rec.insight_carry)).toFixed(1), insight: whole(n(rec.insight_start)) }), hint: rec.insight_carry_from.length ? panelText('timeline.insight_raised', { sources: rec.insight_carry_from.map((f) => `${f.label} ×${Number(f.value)}`).join(', ') }) : undefined });
   if (rec.earth_tech.timeline > 0) out.push({ text: panelText('timeline.passes_earth_tech', { record: sourced(rec.earth_tech, panelText('timeline.earth_tech_made', { amount: whole(n(rec.earth_tech.value)) })), share: sharePercent(rec.focus_base) }), hint: hints?.earth_tech });
   return out;
 }

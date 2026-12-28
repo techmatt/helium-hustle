@@ -88,7 +88,7 @@ fn at(r: &Rules, g: &GameState, text: &str, line: usize, word: &str) -> Option<(
     Some((card, words(&h)))
 }
 
-fn said(r: &Rules, g: &GameState, line: &str, word: &str) -> String {
+pub(super) fn said(r: &Rules, g: &GameState, line: &str, word: &str) -> String {
     on(r, g, line, word).unwrap_or_else(|| panic!("{line}: nothing on {word:?}")).1
 }
 

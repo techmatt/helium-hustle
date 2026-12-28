@@ -879,7 +879,7 @@ fn act(r: &Rules, g: &mut GameState, op: &Op, i: usize, short: &str, why: &mut O
             }
             ok(crate::modules::earth_tech::set_funnel(r, g, n))
         }
-        // 360: a saved talent setup by name; refused before the Cortex opens.
+        // 360: a saved talent setup by name; before the Cortex opens the line is locked (532).
         Verb::LoadTalents => {
             let named = crate::modules::cortex::setup_named(g, target);
             // 391: left on the empty library's placeholder: nothing to do, done.

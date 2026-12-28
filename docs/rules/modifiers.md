@@ -22,11 +22,12 @@ its keys while on (which and how much: [../tables/ideology.md](../tables/ideolog
 | `shipment_credit_mult` | Cortex, Rapid Cycling (research, from Earth Tech), Aerospace R5's Launch pay pick | shipment payouts |
 | `cargo_capacity_mult` | Earth Tech (Heavy Lift, the Aerospace Axiom's add-on) | a Load's cargo, a program's and a Mass Driver segment's |
 | `pad_capacity_mult` | Cortex | a pad's cargo when full ([shipments.md](shipments.md)) |
-| `ideology_gain_mult` | Achievements row 1 (282), Society R2's Ideology gain pick | every Fund's push to its own axis ([ideology.md](ideology.md)) |
+| `ideology_gain_mult` | Achievements row 3 (282, 532), Society R2's Ideology gain pick | every Fund's push to its own axis ([ideology.md](ideology.md)) |
+| `insight_carry_mult` | the Hands-free timelines row (532, [achievements.md](achievements.md)) | the share of the Insight record a new timeline starts with ([timeline-records.md](timeline-records.md)) |
 | `boredom_growth_mult` | the Abstract Theorems research (each tier, for its run, 367), Cortex | boredom growth |
 | `ideology_cross_mult` | Earth Tech (Unity), Cortex | Fund's cross-penalty on the other axes |
 | `credit_income_mult` | Fringe Dividends, Society Axiom (Earth Tech), Cortex | Every credit the rules pay |
-| `earth_production_mult` | Earth Tech (Total Mobilization, Industry's track passive), shipments ([production.md](production.md)), Cortex, the Nationalist rank-10 passive ([ideology.md](ideology.md)), Achievements row 5 | Earth's warship points a year |
+| `earth_production_mult` | Earth Tech (Total Mobilization, Industry's track passive), shipments ([production.md](production.md)), Cortex, the Nationalist rank-10 passive ([ideology.md](ideology.md)), Achievements row 4 | Earth's warship points a year |
 | `earth_concern_growth_mult`, `intel_growth_mult` | Cortex talents; Earth Tech (Society's and Fringe's track passives) | The alert level's and the swarm's intel growth ([scouts.md](scouts.md)) |
 | `warship_strength_mult` | Earth Tech (Aerospace's track passive) | human ships' hull and fire |
 | `science_output_mult` | Deep Space Telescope (global), Cortex, Earth Tech (Creative Frenzy, Fringe R9) | all the science made (499): Research Labs, projects, Theorize, Introspect's, the Cortex's and Scout Study's; never Buy Science's |

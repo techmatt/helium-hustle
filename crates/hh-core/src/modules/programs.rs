@@ -112,9 +112,9 @@ pub fn load_failed_why(g: &GameState, program: u32, line: u32) -> Option<String>
 }
 
 /// (416) Why a `load` line of tab `program` fails now, as the player reads it: no saved program or talent
-/// setup of its name, inline lines that don't read, lines its tab refuses, the Cortex not
-/// open. `None` when it wouldn't fail (or isn't a `load` line). Display only: it changes
-/// nothing.
+/// setup of its name, inline lines that don't read, lines its tab refuses. `None` when it wouldn't
+/// fail (or isn't a `load` line); a locked one never runs (532: `load talents` before the
+/// Cortex opens). Display only: it changes nothing.
 pub fn load_failure(r: &Rules, g: &GameState, program: u32, e: &Entry) -> Option<String> {
     let Op::Act { verb, target, tab, .. } = &e.op else {
         return None;
@@ -128,7 +128,6 @@ pub fn load_failure(r: &Rules, g: &GameState, program: u32, e: &Entry) -> Option
             }
             match named {
                 None => Some(format!("no saved talent setup named \"{}\"", target.unwrap_or("").trim())),
-                Some(_) if !crate::modules::cortex::unlocked(g) => Some("the Cortex isn't open yet".into()),
                 Some(at) => crate::modules::cortex::load_blocker(g, at),
             }
         }

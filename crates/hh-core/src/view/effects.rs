@@ -347,6 +347,7 @@ const KEYS: &[KeyLine] = &[
     k("gap_days_mult", Plain("Retirement"), None, "Length", false),
     k("ideology_gain_mult", Plain("Fund commands"), None, "Gain to its own ideology", true),
     k("earth_tech_gain_mult", Plain("Earth Tech"), Some("earth_tech_points"), "Every gain", true),
+    k("insight_carry_mult", Plain("Next timeline"), Some("insight"), "Insight carried", true),
 ];
 
 /// Every talent sum (`modules::cortex::TALENT_KEYS`): its target, icon, label, whether more

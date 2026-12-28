@@ -32,7 +32,7 @@ import { tally } from './setup.mjs';
 {
   const dpy = 365;
   const rec = (value, timeline, waves, bonus) => ({ value, timeline, waves, bonus });
-  const records = { credits: rec('33700', 2, 2, '1.2'), credit_mult: '1.02', insight: rec('0', 0, 0, '1'), insight_carry: '0.1', insight_start: '0', earth_tech: rec('500', 1, 0, '1'), focus_base: '0.0012', wave_step: '0.1', axes: [{ axis: 'humanist', invested: rec('0', 0, 0, '1'), rank: 0, cross_factor: '1' }] };
+  const records = { credits: rec('33700', 2, 2, '1.2'), credit_mult: '1.02', insight: rec('0', 0, 0, '1'), insight_carry: '0.1', insight_carry_from: [], insight_start: '0', earth_tech: rec('500', 1, 0, '1'), focus_base: '0.0012', wave_step: '0.1', axes: [{ axis: 'humanist', invested: rec('0', 0, 0, '1'), rank: 0, cross_factor: '1' }] };
   const run = (r, start, end, o = {}) => ({ run: r, start, end, days: 100, credits: '500', he3: '20', shipments: 4, best_launch: '90', peak_energy: '3', buildings: 10, ended: end ? 'retired' : null, ...o });
   const t1 = {
     act1_days: 200,

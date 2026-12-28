@@ -407,9 +407,9 @@ fn load_talents_and_pick_read_as_a_player_types_them() {
 }
 
 /// (360) `load talents "<name>"` loads the Talents library's setup of that name, as its Load
-/// button does; refused before the Cortex opens or with no such setup.
+/// button does; locked before the Cortex opens (532), refused with no such setup.
 #[test]
-fn load_talents_loads_the_named_setup_and_is_refused_without_one() {
+fn load_talents_loads_the_named_setup_and_fails_without_one() {
     let r = rules();
     let mut g = super::all_lines_open(&r);
     let setup = CortexSetup { order: vec!["serenity-cap".into()], ..CortexSetup::default() };
@@ -421,7 +421,7 @@ fn load_talents_loads_the_named_setup_and_is_refused_without_one() {
         r.advance(g, 1);
         super::outcomes(g)[0]
     };
-    assert_eq!(run(&mut g.clone(), "Main"), Some(O::Failed), "the Cortex isn't open yet");
+    assert_eq!(run(&mut g.clone(), "Main"), None, "locked until the Cortex opens");
     g.career.flags.insert(crate::modules::cortex::UNLOCK_FLAG.into());
     assert_eq!(run(&mut g.clone(), "Other"), Some(O::Failed), "no such setup");
     let mut h = g.clone();
