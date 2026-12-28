@@ -14,6 +14,7 @@ fn the_opening_unlocks_one_mechanic_at_a_time() {
     let v = r.view(&g);
     let open: Vec<&str> = v.buildings.iter().filter(|b| b.unlocked).map(|b| b.id).collect();
     assert_eq!(open, ["data_center", "solar_panel"]);
+    assert!(r.apply(&mut g.clone(), &buy("excavator")).is_err(), "the Excavator waits for First Light");
     assert!(!v.commands.iter().any(|c| c.id == "buy_science" && c.unlocked));
     own(&mut g, "solar_panel", 2);
     r.advance(&mut g, 1);
@@ -29,10 +30,19 @@ fn the_opening_unlocks_one_mechanic_at_a_time() {
     let shown: Vec<&str> = v.research.iter().filter(|x| x.visible).map(|x| x.id).collect();
     assert_eq!(shown, ["basic_blueprints"]);
     set(&mut g, "credits", "100");
-    assert!(r.apply(&mut g, &buy("excavator")).is_err(), "the excavator waits for Basic Blueprints");
+    // 544: 1.1 opens the Excavator, with no research; the Smelter waits for Basic Blueprints.
+    assert!(!r.view(&g).building("smelter").unwrap().unlocked);
+    r.apply(&mut g, &buy("excavator")).unwrap();
     set(&mut g, "science", "20");
     r.apply(&mut g, &Action::Research { research: "basic_blueprints".into() }).unwrap();
-    r.apply(&mut g, &buy("excavator")).unwrap();
+    // The Refinery waits for 1.3 too, and the research's card says so.
+    let opens = |g: &GameState| {
+        let v = r.view(g);
+        let card = v.research.iter().find(|x| x.id == "basic_blueprints").unwrap();
+        card.effects.iter().flat_map(|x| &x.items).map(|i| i.label.clone()).collect::<Vec<_>>()
+    };
+    assert!(!r.view(&g).building("refinery").unwrap().visible, "no Refinery before First Shipment");
+    assert_eq!(opens(&g), ["Smelter", "Refinery (after First Shipment)", "Launch Pad", "Storage Depot"]);
     r.advance(&mut g, 1);
     assert_eq!(r.view(&g).quest.unwrap().id, "qsmelting", "a Smelter, not an Excavator");
     set(&mut g, "credits", "100");
@@ -54,6 +64,46 @@ fn the_opening_unlocks_one_mechanic_at_a_time() {
     assert_eq!(r.view(&g).quest.unwrap().id, "qfull_load");
     assert!(r.view(&g).pad_goods.len() > 1, "every good after 1.3");
     assert!(r.view(&g).research.iter().any(|x| x.id == "advanced_blueprints" && x.visible));
+    assert!(r.view(&g).building("refinery").unwrap().unlocked, "1.3 opens the Refinery");
+    assert_eq!(opens(&g), ["Smelter", "Refinery", "Launch Pad", "Storage Depot"]);
+}
+
+/// 544 (Matt): from Act 2 on a run digs from day 0 with no research, and refines and launches
+/// Helium-3 on Basic Blueprints alone.
+#[test]
+fn an_act_2_run_digs_at_once_and_ships_helium_on_basic_blueprints() {
+    let r = rules();
+    let mut g = r.new_game(1);
+    g.career.flags.insert(crate::modules::timeline::REVEAL_FLAG.into());
+    for q in ["qpower_boot_sequence", "qsmelting", "qfirst_shipment"] {
+        g.career.seen_events.insert(q.into());
+        g.career.completed_quests.insert(q.into());
+    }
+    crate::modules::career::new_run(&r, &mut g);
+    assert!(g.run.day == 0 && g.run.research.is_empty());
+    // A Solar Panel makes 7 energy a day (Matt, Dec 28): 3 more than the Data Center uses.
+    let mut idle = g.clone();
+    r.advance(&mut idle, 1);
+    assert_eq!(idle.amount("energy") - g.amount("energy"), f("3"));
+    set(&mut g, "credits", "1000");
+    r.apply(&mut g, &buy("excavator")).unwrap();
+    for (res, n) in [("titanium", "20"), ("regolith", "50"), ("science", "10")] {
+        set(&mut g, res, n);
+    }
+    assert!(r.apply(&mut g, &buy("refinery")).is_err(), "the Refinery waits for Basic Blueprints");
+    r.apply(&mut g, &Action::Research { research: "basic_blueprints".into() }).unwrap();
+    r.apply(&mut g, &buy("refinery")).unwrap();
+    assert_eq!(g.run.research.len(), 1);
+    set(&mut g, "regolith", "50");
+    r.advance(&mut g, 1);
+    assert!(g.amount("he3") > Fx::ZERO, "it refines");
+    set(&mut g, "titanium", "20");
+    r.apply(&mut g, &buy("launch_pad")).unwrap();
+    r.apply(&mut g, &Action::SetPadGood { pad: 0, good: Some("he3".into()) }).unwrap();
+    g.run.pads[0].cargo = crate::modules::shipments::pad_capacity(&r, &g);
+    set(&mut g, "propellant", "30");
+    set(&mut g, "energy", "50");
+    r.apply(&mut g, &Action::Launch { pad: 0 }).unwrap();
 }
 
 /// The quest list a new game reads: 1.1-1.7 in Matt's order (1.4 Science deleted,

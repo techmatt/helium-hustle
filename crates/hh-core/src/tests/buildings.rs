@@ -192,16 +192,21 @@ fn the_vault_raises_every_cap_a_depot_does_many_times_over() {
 #[test]
 fn a_locked_building_names_its_requirement() {
     let r = rules();
-    let g = with_tech(&r, &[]);
+    let mut g = with_tech(&r, &[]);
     let reason =
         |g: &crate::GameState, id: &str| r.view(g).buildings.iter().find(|b| b.id == id).unwrap().lock_reason.clone();
     assert_eq!(reason(&g, "solar_panel"), None);
-    assert_eq!(reason(&g, "excavator").as_deref(), Some("Needs research: Basic Blueprints"));
+    assert_eq!(reason(&g, "excavator"), None, "First Light is done");
+    assert_eq!(reason(&g, "smelter").as_deref(), Some("Needs research: Basic Blueprints"));
+    // 544: of two needs, the first still unmet.
+    assert_eq!(reason(&g, "refinery").as_deref(), Some("Needs research: Basic Blueprints"));
+    let mut taught = g.clone();
+    taught.run.research.insert("basic_blueprints".into());
+    assert_eq!(reason(&taught, "refinery").as_deref(), Some("Opens once 1.3 — First Shipment is done"));
     assert_eq!(reason(&g, "lava_tube_vault").as_deref(), Some("Needs Earth Tech: Lava-Tube Vault"));
     assert_eq!(reason(&g, "fuel_cell").as_deref(), Some("Needs Earth Tech: Fuel Cell Array"));
-    let mut owned = g.clone();
-    own(&mut owned, "excavator", 2);
-    assert_eq!(reason(&owned, "excavator").as_deref(), Some("Needs research: Basic Blueprints"));
+    own(&mut g, "smelter", 2);
+    assert_eq!(reason(&g, "smelter").as_deref(), Some("Needs research: Basic Blueprints"));
     let g2 = with_tech(&r, &["lava_tube_vaults"]);
     assert_eq!(reason(&g2, "lava_tube_vault"), None);
 }

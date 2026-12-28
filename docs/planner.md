@@ -147,7 +147,7 @@ what the run earns over its days left, `score` the ideology score a day with Fun
 
 The yardstick for a sim player's credits a day (Matt, 2026-11-30): the author on a fixed
 script, `configs/sim/reference_opening.json` (a plan with `only`): two Solar Panels,
-Excavators, a Smelter, a Launch Pad, two Refineries, the two Blueprints; nothing bought past
+Excavators, a Smelter, a Launch Pad, two Refineries, Basic Blueprints; nothing bought past
 it, no project, Fund, market or construction program. `hh-sim axes --reference` plays it on
 a fork from the start of run 1 and of `--last-run`'s run, and prints both beside each other
 with 189's bars (the launch share and the arc need `--window DAYS --follow --last-run N`;

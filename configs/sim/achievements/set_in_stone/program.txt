@@ -2,6 +2,7 @@
 @targets set_in_stone
 # Set in Stone: Labs until Daydreaming is researched, then Dream whenever boredom is over 30%.
 @include plain_opening
+@include plain_advanced
 while dream_protocols not researched
   if credits < 200
     20x sell cloud compute

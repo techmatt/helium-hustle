@@ -61,7 +61,7 @@ pub const CASES: &[Case] = &[
     Case::Skip { building: "arbitrage_engine", why: "not for the bit of everything: bought by its own rule, when what it wins back from the speculators pays it back (310)" },
     Case::Skip { building: "fuel_cell", why: "eats propellant, every launch's fuel: not for the bit of everything (248: bought for its energy it starved shipping), only as energy's maker when cheapest per unit with its propellant priced (277)" },
     Case::Research { id: "recreation_dome_blueprints", why: "the Recreation Dome raises the boredom cap, so a run lasts long enough for a rank" },
-    Case::Grow { id: "panel_efficiency", why: "every Solar Panel owned makes 7 energy, not 6, and energy is what an Act 2 run is short of: its science costs two panels' price" },
+    Case::Grow { id: "panel_efficiency", why: "every Solar Panel owned makes 1 more energy a day, and energy is what an Act 2 run is short of: its science costs two panels' price" },
     Case::Grow { id: "regolith_processing", why: "half as much regolith again from the Excavators owned, whose sixth copy costs more than the science" },
     Case::Grow { id: "dream_protocols", why: "a Dream a day holds a run's boredom level for its last thousand days, where a retirement costs 8 years with nobody playing" },
     Case::Grow { id: "precision_lithography", why: "half as many Circuit Boards again, the good that pays most" },

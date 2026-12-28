@@ -21,6 +21,9 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
 - **Builds**, the first that applies (the full order: `Generalist::pick`,
   `generalist/pick.rs`): the quest's building, or a science maker while that building waits on
   research (2.1's Proving Grounds behind its Charter, which becomes the focus research);
+  a maker that needs no research for what waits on it (544, `ahead_of_research`: an Excavator while
+  the quest's building, or before a run's first launch every maker of a good the pads sell, waits
+  on its research; only once its price and its energy are there);
   energy storage while the Mass Driver's pulse is past the energy cap (Batteries); the
   bottleneck's cheapest maker (a resource consumed faster than made, the worst first: starve
   nothing; not one cheaper bought, [*Buy or make*](generalist-programs.md); of its makers, the cheapest per unit made, its

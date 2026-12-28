@@ -20,6 +20,24 @@ The order that keeps a worker busy (449):
   took ~45 min, 17 at one commit ~7).
 - No heavy build or test lane on the main box while a farm runs, where the order allows.
 
+**Plan around the bundle build (Matt, Dec 28; 544).** Each new state of the Rust, `content/` or
+`configs/` builds its own bundle: about 1m40 (293 builds, 1 to 3 min), half compile and half a one-thread
+`wasm-opt` pass that prints nothing, so it looks stuck. The main box waits 90 s, then starts
+without the laptop. So:
+
+- **Few commits, many calls.** 544's first call at a commit took 2m40 to 3m35, the next ones at it
+  30 to 60 s with the laptop doing half. Put every tier and batch at one sha, in one script.
+- **A change in a number needs no commit:** `--content-set FILE.ID.PATH=VALUE`, `--battle-config F`,
+  `--config F` or `--knobs` plays it on the bundle already built.
+- **Commit what a farm will read only when it is final:** a comment in `configs/` or `crates/` changes the key
+  too; docs don't. Farm before such an edit, or after all of them.
+- **Under about 2 minutes of play, stay local:** a build costs more than the laptop saves. Use the local
+  release `hh-sim` at a few threads.
+- **While a bundle builds, start nothing heavy.** With a program sweep beside
+  it, one of 544's took 2m57 on a box at 100% CPU. Edit docs or read results instead.
+- **To see that it moves:** conductor's `.conductor/remote/bundles/<key>.build.log`; its last line
+  "Optimizing wasm binaries" is the slow, silent half.
+
 The steps:
 
 1. Put any candidate files the read uses (a program set, a trial config, a `loadout=` or

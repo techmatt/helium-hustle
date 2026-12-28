@@ -117,6 +117,31 @@ impl Generalist {
             .map(|(b, _)| (b.to_string(), "a special case, each run"))
     }
 
+    /// (544) While the quest's building, or before a run's first launch every maker of what the pads
+    /// sell, waits on its research: a first open maker of what one of them is built of or eats, paid for
+    /// and powered now. (An Excavator needs no research; the player stood by until Basic Blueprints.)
+    fn ahead_of_research(&self, v: &View, aim: &Aim) -> Option<String> {
+        let waits = |b: &&BuildingView| !b.unlocked && building_research(v, b.id).is_some();
+        let sold = |b: &&BuildingView| b.produces.keys().any(|r| self.goods(v).contains(r));
+        let next: Vec<&BuildingView> = match aim {
+            Aim::Build(id) if !self.grows(v) => v.building(id).into_iter().filter(waits).collect(),
+            _ if self.opening(v) && !v.buildings.iter().any(|b| sold(&b) && b.unlocked) => {
+                v.buildings.iter().filter(sold).filter(waits).collect()
+            }
+            _ => return None,
+        };
+        let spare = flows(v).get("energy").map_or(Fx::ZERO, |(made, used)| *made - *used);
+        let ready = |m: &String| {
+            v.building(m).is_some_and(|b| {
+                b.cost.iter().all(|(r, n)| amount(v, r) >= *n) && b.upkeep.get("energy").is_none_or(|e| *e <= spare)
+            })
+        };
+        next.iter()
+            .flat_map(|b| b.cost.keys().chain(b.upkeep.keys()))
+            .filter(|r| !matches!(r.as_str(), "credits" | "energy") && !owns_maker(v, r))
+            .find_map(|r| cheapest_maker(v, r).filter(ready))
+    }
+
     /// The building to work toward now (before resolving), with why.
     pub(super) fn pick(&self, v: &View, r: &Rules, aim: &Aim) -> Option<(String, &'static str)> {
         let owned = |id: &str| v.building(id).map_or(0, |b| b.owned);
@@ -141,6 +166,9 @@ impl Generalist {
                     return Some((m, "the quest's research"));
                 }
             }
+        }
+        if let Some(m) = self.ahead_of_research(v, aim) {
+            return Some((m, "ahead of the research"));
         }
         // The Mass Driver's pulse (272): an energy cap under it never launches, so energy
         // storage comes first (Batteries).

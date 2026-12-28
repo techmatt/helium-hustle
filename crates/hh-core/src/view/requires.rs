@@ -32,6 +32,12 @@ pub fn quest(id: &str) -> String {
     content().event(id).map_or_else(|| id.to_string(), |e| e.title.clone())
 }
 
+/// A quest by its title without its number: "First Shipment".
+pub fn quest_name(id: &str) -> String {
+    let title = quest(id);
+    title.split_once(" — ").map_or(title.clone(), |(_, t)| t.to_string())
+}
+
 fn lower_first(s: &str) -> String {
     let mut ch = s.chars();
     ch.next().map_or_else(String::new, |f| f.to_lowercase().chain(ch).collect())
@@ -88,14 +94,15 @@ pub fn flag(r: &Rules, f: &str) -> String {
     f.replace('_', " ")
 }
 
-/// A content requirement's words.
-pub fn requirement(r: &Rules, req: &Requirement) -> String {
-    match req {
+/// A content requirement's words: an `all_of`'s first part that doesn't hold in `g`.
+pub fn requirement(r: &Rules, g: &GameState, req: &Requirement) -> String {
+    match crate::modules::economy::waits_on(g, req) {
         Requirement::None => "nothing".to_string(),
         Requirement::Building { building, count } => buildings(building, *count),
         Requirement::QuestCompleted { quest: q } => quest(q),
         Requirement::Research { research } => name(research),
         Requirement::Flag { flag: f } => flag(r, f),
+        Requirement::AllOf { .. } => "nothing".to_string(),
     }
 }
 
@@ -254,10 +261,10 @@ impl RankGate {
 /// enables it.
 pub fn building(r: &Rules, g: &GameState, b: &crate::content::Building) -> String {
     if !crate::modules::economy::requirement_met(g, &b.requires) {
-        return requirement(r, &b.requires);
+        return requirement(r, g, &b.requires);
     }
     let by = opens_building(&b.id);
-    by.map_or_else(|| requirement(r, &b.requires), |e| event_gate(r, e))
+    by.map_or_else(|| requirement(r, g, &b.requires), |e| event_gate(r, e))
 }
 
 /// What a hidden research item waits on: its `visible_when` (an earlier run's purchase

@@ -74,7 +74,7 @@ fn foundation_grant_starts_the_base() {
     assert_eq!(base(&g, "solar_panel"), 3);
     let start = g.amount("energy");
     r.advance(&mut g, 1);
-    assert_eq!(g.amount("energy") - start, f("5"), "a change to these buildings' energy rechecks the Grant");
+    assert_eq!(g.amount("energy") - start, f("8"), "a change to these buildings' energy rechecks the Grant");
 }
 
 /// 538 (Matt): Lunar Cartography makes an Excavator dig 15% more and land cost 20% less, each named
@@ -112,14 +112,16 @@ fn a_locked_line_names_what_its_thing_requires() {
     // An event-gated research item: the event's condition, not its title.
     let line = act(Verb::Research, Some(SYNTHESIS), None, None);
     assert_eq!(programs::thing_locked(&r, &g, &line), Some(format!("requires {n} shipments")));
-    // A building behind research: the item by name.
-    let build = Entry::new(Op::Build { building: "excavator".into(), up_to: None });
-    let need = content().building("excavator").unwrap();
-    let crate::content::Requirement::Research { research: x } = &need.requires else {
-        panic!("excavator needs research")
+    // A building behind research, a quest, or both (544: the first unmet): each by name.
+    let build = |g: &crate::GameState, id: &str| {
+        programs::thing_locked(&r, g, &Entry::new(Op::Build { building: id.into(), up_to: None }))
     };
-    let name = &content().research_item(x).unwrap().name;
-    assert_eq!(programs::thing_locked(&r, &g, &build), Some(format!("requires {name}")));
+    assert_eq!(build(&g, "smelter").as_deref(), Some("requires Basic Blueprints"));
+    assert_eq!(build(&g, "excavator").as_deref(), Some("requires 1.1 — First Light"));
+    assert_eq!(build(&g, "refinery").as_deref(), Some("requires Basic Blueprints"));
+    let mut taught = g.clone();
+    taught.run.research.insert("basic_blueprints".into());
+    assert_eq!(build(&taught, "refinery").as_deref(), Some("requires 1.3 — First Shipment"));
     // Seen once, the item waits on its group's gate: a building by name.
     let mut g = g;
     g.career.seen_events.insert(DISCOVERY.into());

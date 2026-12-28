@@ -4,7 +4,7 @@
     {
       "from": "start",
       "build": [["solar_panel", 2], ["excavator", 2], ["smelter", 1], ["launch_pad", 1], ["excavator", 5], ["refinery", 2]],
-      "research": ["basic_blueprints", "advanced_blueprints"],
+      "research": ["basic_blueprints"],
       "science": true,
       "hold": true,
       "only": true

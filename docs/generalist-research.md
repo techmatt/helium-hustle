@@ -25,7 +25,7 @@ less and held 266 less fleet (SE 14, seeds 6657-6680). A longer run is not worth
 
 **What it buys**, best return for its science first:
 
-- anything at 30 science or less (`cheap`) at once: the first two blueprints, on which the rest waits;
+- anything at 30 science or less (`cheap`) at once: the first two blueprints, on which most of the rest waits;
 - before a run's first launch nothing dearer than 20 (`opening`);
 - then an item that returns at least half its science's price (`return_at`).
   Under its whole price, since the estimate leaves out what a longer run does for Insight and the

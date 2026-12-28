@@ -598,13 +598,17 @@ impl Content {
             crate::modules::atlas::MET_FLAG,
         ]);
         for b in &self.buildings {
-            if let Requirement::Flag { flag } = &b.requires {
-                need(set.contains(flag.as_str()), format!("building {:?}: nothing sets flag {flag:?}", b.id));
+            for p in b.requires.parts() {
+                if let Requirement::Flag { flag } = p {
+                    need(set.contains(flag.as_str()), format!("building {:?}: nothing sets flag {flag:?}", b.id));
+                }
             }
         }
         for c in &self.commands {
-            if let Requirement::Flag { flag } = &c.requires {
-                need(set.contains(flag.as_str()), format!("command {:?}: nothing sets flag {flag:?}", c.id));
+            for p in c.requires.parts() {
+                if let Requirement::Flag { flag } = p {
+                    need(set.contains(flag.as_str()), format!("command {:?}: nothing sets flag {flag:?}", c.id));
+                }
             }
         }
         for p in &self.projects {

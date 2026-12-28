@@ -1,6 +1,7 @@
 # Economy (Program A, one processor). A run opens in four steps, each a `while` so that
 # nothing else takes its energy, titanium or science: three panels; the Cortex's first points
-# (timeline 1 only: the earner's BOOT); the two Blueprints; then one mine, one Depot, one Refinery,
+# (timeline 1 only: the earner's BOOT); the mines (they need no research) and the two
+# Blueprints; then one Depot, one Refinery,
 # one Smelter and one pad. The opening is over (OPENED) at the first launch or at OPEN_CREDITS.
 # Then a panel whenever the day's surplus is under SPARE, the research list, and a base of
 # three pads (two on He-3, one on circuits).
@@ -25,6 +26,7 @@ while insight < BOOT
     3x buy titanium
   build solar_panel up to 5
 while advanced_blueprints not researched
+  build excavator up to 3
   if science < 20 and credits > 100
     5x buy science
   research basic_blueprints

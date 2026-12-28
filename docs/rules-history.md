@@ -13,6 +13,7 @@ cap does its item move every row but the newest ten, as they are, to a new part
 
 | Revision | Item | What changed | Why |
 |---|---|---|---|
+| 237 | 544_excavator_free_refinery_basic | The Excavator needs no research, only First Light done once in the career; the Refinery needs Basic Blueprints (was Advanced) and First Shipment done once. A Solar Panel makes 7 energy a day (was 6). 236 → 237. | Matt (Dec 28): something meaningful to do before Advanced Blueprints; energy was too tightly tuned early on. |
 | 236 | 542_fleet_three_colors | Ships are three colors, light and heavy (Tender, Hornet, Cutter; Dreadnought, Ranger, Carrier), one price and strength a size; the Ark, counters and pairs go; the swarm gains Monoliths, each wave a third each type; a fleet short of a color loses strength; Earth builds its open types level; launches raise shipyard output up to 150%. 235 → 236. | Matt (Dec 28): simple to understand, diversity clearly good. |
 | 235 | 541_easier_early_launches | A Load places 4 cargo (was 3; Shipping Efficiency's stays 5 and costs 250 science, was 500); a pad launch burns 16 propellant (was 20), 8 with Momentum Tether; the Selene stipend gives 20 propellant beside its credits. 234 → 235. | Matt (Dec 28): getting the first launches out was too painful early in a run. |
 | 234 | 539_starter_projects_to_6k | The Foundation Grant (was 10,000) and Blueprint Archive (was 12,000) cost 6,000 credits; their other costs stay. 233 → 234. | Matt (Dec 28): a high price on the starters mostly delays the game. |

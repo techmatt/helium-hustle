@@ -2,6 +2,7 @@
 @targets standing_order
 # Standing Order: Labs make the science and one line, `research cheapest`, spends it.
 @include plain_opening
+@include plain_advanced
 while run day > 0
   if credits < 200
     20x sell cloud compute

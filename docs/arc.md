@@ -34,9 +34,9 @@ conditions' and rewards' numbers are content's (`content/events.json`).
 
 | Beat | Quest (id) | Trigger | Condition | Opens | Status |
 |---|---|---|---|---|---|
-| 1.1 First Light | `qpower_boot_sequence` | game start | Solar Panels owned | the Buy Science command and the research view (Basic Blueprints shows: the Excavator, Smelter, Launch Pad and Storage Depot; nothing asks for it); done, 20 Propellant once a career (a little over the first launch's) | aligned |
+| 1.1 First Light | `qpower_boot_sequence` | game start | Solar Panels owned | the Buy Science command, the Excavator and the research view (Basic Blueprints shows: the Smelter, Launch Pad and Storage Depot, and the Refinery once 1.3 is done; nothing asks for it); done, 20 Propellant once a career (a little over the first launch's) | aligned |
 | 1.2 Smelting | `qsmelting` | 1.1 | a Smelter owned | (pads carry Titanium only while it is active; no reward) | draft |
-| 1.3 First shipment | `qfirst_shipment` | 1.2 | one launch carrying titanium | while it is active pads carry Titanium only, and a partial pad launches by hand from its card; done, Advanced Blueprints (Battery, Refinery, Fabricator, Research Lab) goes on sale | aligned |
+| 1.3 First shipment | `qfirst_shipment` | 1.2 | one launch carrying titanium | while it is active pads carry Titanium only, and a partial pad launches by hand from its card; done, the Refinery opens for a run that has Basic Blueprints, and Advanced Blueprints (Battery, Fabricator, Research Lab) goes on sale | aligned |
 | 1.4 Full load | `qfull_load` | 1.3 | one launch carrying a full pad of He-3 | (teaches He-3, the claim's real export); the Launch Pads command | aligned |
 | 1.5 Supply Line | `qtrade` | 1.4 | credits from launches this run (from before the quest's start too) | nothing. Speculators come on their own (in waves sized by credits earned, [speculators.md](rules/speculators.md)) | draft |
 | 1.6 Friends in High Places | `qa_voice` | 1.5 | rank 5 on any ideology axis this run | on start, Geopolitical Intelligence (Fund, the Ideologies panel) and Programming (research, bought once for the career: the Programs view, the full editor; programs, Add to Program and loadouts are open from day 1) | draft |

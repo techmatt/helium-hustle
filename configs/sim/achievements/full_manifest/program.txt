@@ -4,6 +4,7 @@
 # Helium-3, titanium and bought propellant in turn, by base price, the dearest first. Each
 # `while` loads until a pad is away, then the next good goes on it.
 @include plain_opening
+@include plain_advanced
 40x sell cloud compute
 while returning pads = 0
   if propellant < 16

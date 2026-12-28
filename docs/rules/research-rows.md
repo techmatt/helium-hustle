@@ -18,8 +18,9 @@ shown with their Earth Tech row before a Lab):
 | Market Analysis | once the first speculator wave has landed this run (the one-off `speculators_arrive` fired); Threat Forecasting alone also once ATLAS is met (`atlas_arrives` fired this run) |
 
 The *Blueprints* category comes first: Basic Blueprints (always visible; no quest asks for it) unlocks the
-Excavator, Smelter, Launch Pad and Storage Depot, Advanced Blueprints (visible once
-quest 1.3 First Shipment is completed) the Battery, Refinery, Fabricator and Research Lab, and
+Smelter, Launch Pad and Storage Depot, and the Refinery once quest 1.3 First Shipment is completed
+in the career (until then its card lists "Refinery (after First Shipment)"); Advanced Blueprints (visible once
+1.3 is completed) the Battery, Fabricator and Research Lab; and
 Recreation Dome Blueprints (placeholder, visible from the first retirement, Act 1's end, once its run's
 Research Lab is built) the Recreation Dome, through those buildings' `requires`
 ([economy.md](economy.md)). Within a revealed group, items open by their `visible_when`

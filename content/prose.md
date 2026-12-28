@@ -16,9 +16,9 @@ First Light
 
 Build a second Solar Panel.
 
-### `events:qpower_boot_sequence.reward` faf0eddc
+### `events:qpower_boot_sequence.reward` c1898bb9
 
-You get the Buy Science command and 20 propellant.
+You get the Buy Science command and 20 propellant, and you can now build Excavators.
 
 ### `events:qpower_boot_sequence.story` 74bc6686
 

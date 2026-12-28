@@ -54,7 +54,7 @@ Lessons from 294's and 296's passes, all still true of the rules:
   first. Its 100 energy is rarely in store by chance: a `while` holds the economy tab for it.
 - **Open in steps (484):** a run without Head start (`logistics-head`) sits at 0 energy on one
   panel. Take it second, after `logic-root`, and open with `while` loops, each holding the tab
-  until its step is done: panels, the Blueprints, then one mine, Refinery, Smelter and pad.
+  until its step is done: panels, the mines and the Blueprints, then one Refinery, Smelter and pad.
 - **Buy the first science (519):** nothing is researched by itself (502), and an opening waits for
   the two Blueprints before it has a lab: with 0 science it waited for good, at 0 launches. The
   opening buys what the Blueprints cost, then builds on.

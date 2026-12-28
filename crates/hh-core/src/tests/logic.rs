@@ -481,11 +481,11 @@ fn the_days_rate_reads_demand_all_through_a_brownout() {
     own(&mut g, "data_center", 6);
     let rate = |g: &GameState| g.run.day_net.get("energy").copied().unwrap_or(Fx::ZERO);
     r.advance(&mut g, 1);
-    assert_eq!(rate(&g), f("-18"), "one panel's 6 against six Data Centers' 24");
+    assert_eq!(rate(&g), f("-17"), "one panel's 7 against six Data Centers' 24");
     let mut brownout_days = 0;
     for _ in 0..60 {
         r.advance(&mut g, 1);
-        assert_eq!(rate(&g), f("-18"), "the demand stays, met or not (day {})", g.run.day);
+        assert_eq!(rate(&g), f("-17"), "the demand stays, met or not (day {})", g.run.day);
         if g.amount("energy") < f("0.01") {
             brownout_days += 1;
         }
@@ -493,8 +493,8 @@ fn the_days_rate_reads_demand_all_through_a_brownout() {
     assert!(brownout_days > 30, "a steady brownout: {brownout_days} days at 0");
     // The panel shows the same quantity for the next day, with the stock's change beside it.
     let e = r.view(&g).resources.into_iter().find(|x| x.id == "energy").unwrap();
-    assert_eq!(e.per_day, f("-18"));
-    assert!(e.unmet > f("17.99") && e.change_per_day < f("0.01") && e.change_per_day > f("-0.01"), "{e:?}");
+    assert_eq!(e.per_day, f("-17"));
+    assert!(e.unmet > f("16.99") && e.change_per_day < f("0.01") && e.change_per_day > f("-0.01"), "{e:?}");
 }
 
 #[test]

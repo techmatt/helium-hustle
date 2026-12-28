@@ -35,11 +35,12 @@ the stock; a program's `build` (step 6) pays it before buildings' upkeep (step 7
 A `requires` (on a building or command, [commands.md](commands.md)) is one of: `none`;
 `building` (at least `count` owned);
 `quest_completed` (the quest completed in any run); `research` (bought this run); `flag`
-(a career flag, a live project `flag` reward's ([projects-rewards.md](projects-rewards.md)) or a held Earth Tech `flag`).
+(a career flag, a live project `flag` reward's ([projects-rewards.md](projects-rewards.md)) or a held Earth Tech `flag`);
+`all_of` (`all`: two or more of the others, all of them met: the Refinery's; a reason names the first one not met).
 
 **Visible:** unlocked, or (for a building-count requirement only, and not event-gated) owned
 in any run of the career. A locked card names what it needs (the view's `lock_reason`, 329):
-"Needs research: …", "Needs N …", "Needs Earth Tech: …" (the row, or
+"Needs research: …", "Opens once <quest> is done", "Needs N …", "Needs Earth Tech: …" (the row, or
 its part, that sets the flag), or for an event-gated one "Opened by … this run".
 
 **Rates a talent changes** (449). A building's `talent_rates` name a talent key, a resource and

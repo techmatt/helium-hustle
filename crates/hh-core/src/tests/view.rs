@@ -511,10 +511,10 @@ fn panel_efficiency_adds_one_energy_per_panel() {
         card.lines.iter().find(|l| l.kind == "produces" && l.resource == "energy").map(|l| l.math.clone()).unwrap()
     };
     let before = sun(&g);
-    assert_eq!((before.base, before.value, before.factors.len()), (f("6"), f("6"), 0));
+    assert_eq!((before.base, before.value, before.factors.len()), (f("7"), f("7"), 0));
     g.run.research.insert("panel_efficiency".into());
     let after = sun(&g);
-    assert_eq!((after.base, after.value), (f("6"), f("7")));
+    assert_eq!((after.base, after.value), (f("7"), f("8")));
     assert_eq!(after.factors.len(), 1);
     let fac = &after.factors[0];
     assert_eq!((fac.label.as_str(), fac.value, fac.add), ("Panel Efficiency", f("1"), true));
@@ -523,7 +523,7 @@ fn panel_efficiency_adds_one_energy_per_panel() {
     assert!(dig.building("excavator").unwrap().lines.iter().all(|l| l.math.factors.is_empty()));
     let n = i64::from(g.active("solar_panel"));
     r.advance(&mut g, 1);
-    assert_eq!(g.run.today.flows["energy"]["building:solar_panel"].produced, f("7").mul_int(n));
+    assert_eq!(g.run.today.flows["energy"]["building:solar_panel"].produced, f("8").mul_int(n));
 }
 
 #[test]

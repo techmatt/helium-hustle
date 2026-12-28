@@ -292,8 +292,8 @@ fn lock_reason(g: &GameState, b: &Building) -> Option<String> {
             _ => "Opened by an event this run".to_string(),
         });
     }
-    Some(match &b.requires {
-        R::None => return None,
+    Some(match economy::waits_on(g, &b.requires) {
+        R::None | R::AllOf { .. } => return None,
         R::Building { building, count } => format!("Needs {count} {}", name(building)),
         R::QuestCompleted { quest } => format!("Opens once {} is done", name(quest)),
         R::Research { research } => format!("Needs research: {}", name(research)),

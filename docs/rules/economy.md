@@ -151,10 +151,12 @@ bar, Recent Activity, Stats, Retirement, the run summary) is the calendar's inst
 `upkeep`, `effects` (`grant`, `store`, `store_as` resolved at load, buildings.md; `remove_speculators` for speculators.md) and
 `output_modifiers`, and a `description` no rule reads: empty (the card shows no line) except
 for flavor no stat or effect line carries (now only the Mass Driver's;
-docs/rulings/ui-cards.md, *Building lines*). A run opens with only the Solar Panel and Data Center buildable: the
-Excavator, Smelter, Launch Pad and Storage Depot require research Basic Blueprints,
-and the Battery, Refinery, Fabricator and Research Lab Advanced Blueprints ([research.md](research.md);
-quest 1.3 First Shipment needs the first, and its completion shows the second). The Recreation
+docs/rulings/ui-cards.md, *Building lines*). A new game opens with only the Solar Panel and Data Center buildable. The
+Excavator needs no research, only quest 1.1 First Light completed once in the career. The
+Smelter, Launch Pad and Storage Depot require research Basic Blueprints, and so does the
+Refinery, with quest 1.3 First Shipment completed once in the career; the Battery, Fabricator and
+Research Lab require Advanced Blueprints ([research.md](research.md); 1.3 needs the first
+research, and its completion shows the second). The Recreation
 Dome requires research Recreation Dome Blueprints, shown from the first retirement
 ([research.md](research.md)). Costs, land, output and upkeep:
 [costs.md](costs.md).

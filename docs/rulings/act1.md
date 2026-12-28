@@ -37,10 +37,15 @@ beats, quest line, side quests and unlocks, and its pads.
   axis; Geopolitical Intelligence and Programming open as it starts), 1.7 Deep Space
   Telescope. A quest's number comes from its place in the chain, never the data. No Science
   quest (deleted 2026-11-26): players find Research Labs useful on their own. Blueprints is no quest: players work it out
-  (Basic Blueprints shows from 1.1 and unlocks the Excavator, Smelter, Launch Pad
-  and Storage Depot; Advanced Blueprints, on sale once 1.3 is done: Battery, Refinery,
-  Fabricator and, from 2026-11-25, the Research Lab, no longer gated on 2 Data Centers). A new game builds only Solar Panels and Data Centers; 1.1 opens Buy Science
-  (credits and energy into science) and the research view. 1.1's completion
+  (Basic Blueprints shows from 1.1 and unlocks the Smelter, Launch Pad, Storage Depot and, once
+  1.3 is done, the Refinery; Advanced Blueprints, on sale once 1.3 is done: Battery,
+  Fabricator and Research Lab). **The Excavator needs no research, and the Refinery comes with Basic
+  Blueprints (Matt, Dec 28; 544),** so a run has something meaningful to do before Advanced Blueprints: it digs
+  from day one, and digs, refines and launches Helium-3 on 10 science. Two quest gates, each passed
+  for good, protect a new player only: the Excavator opens with 1.1 (before it, one takes scarce energy
+  while power is taught), the Refinery with 1.3 (before it, one starves the Smelter of Regolith for Helium-3 no
+  pad takes yet). *Default (544):* until 1.3 is done Basic Blueprints' card lists "Refinery (after First Shipment)". A new game builds only Solar Panels and Data Centers; 1.1 opens Buy Science
+  (credits and energy into science), the Excavator and the research view. 1.1's completion
   grants a pad launch's propellant once a career (Matt, 2026-11-27); pads carry Titanium only
   while 1.2 or 1.3 is active; a partial pad launches by
   hand from its card. Load Pads opens with the first pad. 1.5 never mentions

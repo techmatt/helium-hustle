@@ -7,7 +7,7 @@ use crate::modules::{programs, timeline};
 use crate::program_text::instructions;
 use crate::state::{Entry, Op, Verb};
 
-const BUILDING: &str = "refinery";
+const BUILDING: &str = "fabricator";
 const RESEARCH: &str = "advanced_blueprints";
 
 #[test]
@@ -29,12 +29,12 @@ fn a_building_unlocked_in_an_earlier_run_is_listed_grayed_and_its_line_passed_ov
     let run = v.verbs.iter().find(|x| x.verb == Verb::Run).unwrap();
     let c = run.targets.as_ref().unwrap().iter().find(|c| c.value == BUILDING).expect("listed");
     assert!(c.unavailable);
-    // The Text view's instruction panel lists `build refinery`, grayed.
+    // The Text view's instruction panel lists `build fabricator`, grayed.
     let groups = instructions(&r, &g, "", 0);
     let build = groups.iter().find(|x| x.name == "Build").unwrap();
-    let choice = build.items[0].choices.iter().find(|c| c.text.contains("refinery")).expect("listed");
+    let choice = build.items[0].choices.iter().find(|c| c.text.contains(BUILDING)).expect("listed");
     assert!(choice.unavailable);
-    assert!(!build.items[0].text.contains("refinery"), "the shape's line names one usable now");
+    assert!(!build.items[0].text.contains(BUILDING), "the shape's line names one usable now");
     // At run time the line is passed over (locked), as before.
     let line = Entry::new(Op::Build { building: BUILDING.into(), up_to: None });
     assert!(programs::locked(&r, &g, &line).is_some());

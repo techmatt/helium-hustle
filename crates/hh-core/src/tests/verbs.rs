@@ -49,9 +49,9 @@ fn run_sets_how_many_run_and_is_done_when_so() {
     own_free(&mut g, "excavator", 3);
     assert_eq!(run_line(&r, &mut g, act(Verb::Run, Some("excavator"), None, Some(Amount::N(1)))), None);
     assert_eq!(g.active("excavator"), 3);
-    // Researched, they run. (A Solar Panel has no upkeep, so it can't be switched off at
+    // First Light done, they run. (A Solar Panel has no upkeep, so it can't be switched off at
     // all, 269; stopping Data Centers would take the program's own processors.)
-    g.run.research.insert("basic_blueprints".into());
+    g.career.completed_quests.insert("qpower_boot_sequence".into());
     assert_eq!(run_one(&r, &mut g, act(Verb::Run, Some("excavator"), None, Some(Amount::N(1)))), O::Ran);
     assert_eq!(g.active("excavator"), 1, "exactly N run");
     assert_eq!(run_one(&r, &mut g, act(Verb::Run, Some("excavator"), None, Some(Amount::N(1)))), O::Done);

@@ -1,0 +1,6 @@
+# Advanced Blueprints, for the plain programs that build a Fabricator or a Lab (`@include
+# plain_advanced`): 300 credits is the price of the 20 science it takes.
+while credits < 300
+  20x sell cloud compute
+20x buy science
+research advanced_blueprints

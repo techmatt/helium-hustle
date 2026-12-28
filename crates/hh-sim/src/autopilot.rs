@@ -571,24 +571,25 @@ mod tests {
         // arrival at 2200 (80 years), each retirement 8 years of it (358); every later
         // timeline's runs from 2100 to the same arrival, Telescope or not.
         use hh_core::modules::projects::completed;
+        use std::collections::BTreeMap;
         let r = hh_core::Rules::new(&c).unwrap();
-        // A global project the drivers fund after the first timeline (below): the later
-        // timelines in which it stood complete at some tick. (541: the Blueprint Archive until
-        // then; at 6,000 credits, 539, these players pay for it only from timeline 5 on, or never.)
-        let later = ["artificial_cognition"];
+        // Global projects the drivers fund after the first timeline (below): the later timelines in
+        // which one of them stood complete at some tick. (Which one moves with every economy change:
+        // the Blueprint Archive until 541, Artificial Cognition until 544, first met in timeline 1 since.)
+        let later = ["artificial_cognition", "blueprint_archive", "foundation_grant"];
         struct Seen {
             prev: (Option<hh_core::state::Timeline>, u32),
             first: Option<u64>,
             retire_moves: u64,
             unbuilt_days: u64,
-            funded: Vec<BTreeSet<u32>>,
+            funded: BTreeMap<&'static str, BTreeSet<u32>>,
         }
         let mut seen = Seen {
             prev: (ap.state().saga.timeline.clone(), ap.state().career.retirements),
             first: None,
             retire_moves: 0,
             unbuilt_days: 0,
-            funded: vec![BTreeSet::new(); later.len()],
+            funded: BTreeMap::new(),
         };
         // Checked after every tick against the state after the one before (the player's
         // look between them included), as a loop of `step(1)` would, without a status a
@@ -596,9 +597,9 @@ mod tests {
         let check = |seen: &mut Seen, g: &GameState| {
             let (was, retirements) = std::mem::replace(&mut seen.prev, (g.saga.timeline.clone(), g.career.retirements));
             if let Some(t) = g.saga.timeline.as_ref().filter(|t| t.number > 1) {
-                for (k, id) in later.iter().enumerate() {
+                for id in later {
                     if completed(g, id) {
-                        seen.funded[k].insert(t.number);
+                        seen.funded.entry(id).or_default().insert(t.number);
                     }
                 }
             }
@@ -674,7 +675,7 @@ mod tests {
             let settled = seen.first.is_some()
                 && seen.retire_moves > 0
                 && seen.unbuilt_days > 0
-                && seen.funded.iter().all(|t| !t.is_empty())
+                && !seen.funded.is_empty()
                 && ap.state().saga.ended >= 2
                 && ap.state().career.completed_quests.contains("qartificial_cognition")
                 && main[..wall].iter().all(|x| !st.left.contains(&x.name));
@@ -708,8 +709,6 @@ mod tests {
         // Each fall is a temporal reset; the drivers still fund global projects after it (084).
         assert!(ap.state().saga.ended >= 2, "falls: {}", ap.state().saga.ended);
         println!("funded in later timelines: {funded:?}");
-        for (k, id) in later.iter().enumerate() {
-            assert!(!funded[k].is_empty(), "{id} funded in a later timeline");
-        }
+        assert!(!funded.is_empty(), "none of {later:?} funded in a later timeline");
     }
 }

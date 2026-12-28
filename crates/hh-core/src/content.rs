@@ -198,9 +198,29 @@ pub enum Requirement {
     Flag {
         flag: String,
     },
+    /// Every one of them holds (544: the Refinery's research and quest).
+    AllOf {
+        all: Vec<Requirement>,
+    },
 }
 
 impl Requirement {
+    /// What it asks for, one by one: an `all_of`'s parts, else itself.
+    pub fn parts(&self) -> &[Requirement] {
+        match self {
+            Requirement::AllOf { all } => all,
+            one => std::slice::from_ref(one),
+        }
+    }
+
+    /// The research it asks for, if any.
+    pub fn research(&self) -> Option<&str> {
+        self.parts().iter().find_map(|p| match p {
+            Requirement::Research { research } => Some(research.as_str()),
+            _ => None,
+        })
+    }
+
     /// Every id it names is in the content (`Content::check`).
     fn ids_ok(&self, c: &Content) -> bool {
         match self {
@@ -208,6 +228,10 @@ impl Requirement {
             Requirement::Building { building, .. } => c.building(building).is_some(),
             Requirement::QuestCompleted { quest: q } => c.event(q).is_some_and(|e| e.is_chain()),
             Requirement::Research { research: x } => c.research_item(x).is_some(),
+            // Two or more, none of them an `all_of` itself.
+            Requirement::AllOf { all } => {
+                all.len() > 1 && all.iter().all(|x| !matches!(x, Requirement::AllOf { .. }) && x.ids_ok(c))
+            }
         }
     }
 }

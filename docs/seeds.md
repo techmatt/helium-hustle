@@ -112,6 +112,7 @@ its `want_project=2` arms), and again (539's third side, revision 234: the same 
 price put back), and a third time (540: the Grant first until its goods are paid). 7169-7180 (540's fresh read: the same
 command, all three tiers, cc81e67c against the branch). 7181-7192 (541's before/after read, revision 235: the same command,
 all three tiers, 7a90f781 against 1ed8b12d). 7193-7204 (542's before/after read, revision 236: `timelines --timelines 4
---ideology nationalist --json`, all three tiers, 76296461 against the branch).
+--ideology nationalist --json`, all three tiers, 76296461 against the branch). 7205-7216 (544's before/after read, revision 237: the same command and
+`generalist --tiers skilled,medium,casual`, afa464a3 against 2fafae0d, d5a89834 and the branch).
 
-Next free: 7205
+Next free: 7217

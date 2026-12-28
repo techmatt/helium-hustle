@@ -164,7 +164,7 @@ pub(super) fn reachable(v: &View, b: &BuildingView) -> bool {
 }
 
 /// The unlocked maker of `res` cheapest in credits' worth per unit of `res` it makes a day
-/// (277: by the copy alone, a Solar Panel's 6 energy always beat a Fusion Plant's 60 and a
+/// (277: by the copy alone, a Solar Panel's few energy always beat a Fusion Plant's 60 and a
 /// Smelter's titanium Regolith Electrolysis's).
 pub(super) fn cheapest_maker(v: &View, res: &str) -> Option<String> {
     v.buildings
@@ -468,12 +468,8 @@ pub(super) fn building_research(v: &View, id: &str) -> Option<&'static str> {
     if v.building(id).is_some_and(|b| b.unlocked) {
         return None;
     }
-    match content().building(id).map(|b| &b.requires) {
-        Some(hh_core::content::Requirement::Research { research }) => {
-            v.research.iter().find(|r| r.id == research && !r.done).map(|r| r.id)
-        }
-        _ => None,
-    }
+    let research = content().building(id)?.requires.research()?;
+    v.research.iter().find(|r| r.id == research && !r.done).map(|r| r.id)
 }
 
 /// What owned buildings make of `res` a day (content rates, working copies).

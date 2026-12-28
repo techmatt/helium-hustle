@@ -824,6 +824,19 @@ pub fn research_card(r: &Rules, g: &GameState, item: &Research, act_2: bool) -> 
             }
         }
     }
+    // A building that waits on a quest too says so until the quest is done (Matt, 544).
+    for i in out.iter_mut().flat_map(|x| &mut x.items) {
+        let Some(b) = i.opens.as_ref().filter(|o| o.kind == "building").and_then(|o| content().building(o.id)) else {
+            continue;
+        };
+        let quest = b.requires.parts().iter().find_map(|p| match p {
+            Requirement::QuestCompleted { quest } if !g.career.completed_quests.contains(quest) => Some(quest),
+            _ => None,
+        });
+        if let Some(q) = quest {
+            i.label = format!("{} (after {})", b.name, super::requires::quest_name(q));
+        }
+    }
     out
 }
 
@@ -964,14 +977,14 @@ fn opened_by_research(id: &str, act_2: bool) -> Vec<EffectGroup> {
     out
 }
 
-/// The buildings and commands whose requirement is `req`.
+/// The buildings and commands whose requirement is `req`, alone or as one part of an `all_of`.
 fn opened_by(req: &Requirement) -> Vec<EffectGroup> {
     let c = content();
     let mut out = Vec::new();
     let bs: Vec<EffectItem> = c
         .buildings
         .iter()
-        .filter(|b| &b.requires == req)
+        .filter(|b| b.requires.parts().contains(req))
         .map(|b| EffectItem::opened("building", &b.id, &b.name))
         .collect();
     if !bs.is_empty() {
@@ -980,7 +993,7 @@ fn opened_by(req: &Requirement) -> Vec<EffectGroup> {
     let cs: Vec<EffectItem> = c
         .commands
         .iter()
-        .filter(|x| &x.requires == req)
+        .filter(|x| x.requires.parts().contains(req))
         .map(|x| EffectItem::opened("command", &x.id, &x.name))
         .collect();
     if !cs.is_empty() {

@@ -1525,7 +1525,7 @@ async function pass(seed, width, theme, others = []) {
       }
       const credits = s.res.credits ?? 0;
       let cmd = 'cloud_compute';
-      // Blueprints research (the Smelter's, then the Refinery's) and Programming (on sale from Friends in High Places),
+      // Blueprints research (the Smelter's, then the Fabricator's and the Lab's) and Programming (on sale from Friends in High Places),
       // bought with Buy Science (Programming opens the Programs view the pass looks at).
       const want = ['basic_blueprints', 'advanced_blueprints', 'programming'].find(
         (r) => s.nav.includes('research') && !doneResearch.has(r) && (r !== 'programming' || (!s.nav.includes('programs') && !!s.quest && !BEFORE_PROGRAMMING.includes(s.quest))),

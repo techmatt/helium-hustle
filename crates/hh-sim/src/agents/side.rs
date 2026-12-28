@@ -198,9 +198,9 @@ impl Side {
 /// Depth past which a requirement chain is not followed (content has short ones).
 const DEPTH: u32 = 8;
 
-/// Follows a building's or command's requirement.
+/// Follows a building's or command's requirement (of an `all_of`, the part still unmet).
 fn get_requirement(p: &mut Player, r: &Requirement, depth: u32) -> String {
-    match r {
+    match hh_core::modules::economy::waits_on(p.state(), r) {
         Requirement::Research { research } => get_research(p, research, depth + 1),
         Requirement::Building { building, count } => get_building(p, building, *count, depth + 1),
         _ => "waits on a requirement it can't buy".to_string(),

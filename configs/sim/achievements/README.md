@@ -23,8 +23,9 @@ $S handsfree --programs configs/sim/achievements/helium_flood --seeds 1,2,3 --ti
 $S handsfree --programs configs/sim/achievements/big_earner --vars CALM=20   # a variable swept
 ```
 
-Shared parts (`@include`): `plain_opening.txt`, the plain programs' start of a run (two panels, the
-Blueprints, mines, a Refinery and a pad, by about day 300); the `long_*.txt` files, the long-run set's tabs and
+Shared parts (`@include`): `plain_opening.txt`, the plain programs' start of a run (two panels, Basic
+Blueprints, mines, a Refinery and a pad, by about day 300); `plain_advanced.txt`, Advanced Blueprints for the
+plain programs that build a Fabricator or a Lab; the `long_*.txt` files, the long-run set's tabs and
 the stretches of its economy; `opening.txt` and `base.txt`, the older sets' hypervisor and economy starts. The
 `@targets` line names the entries a set plays for, by id.
 

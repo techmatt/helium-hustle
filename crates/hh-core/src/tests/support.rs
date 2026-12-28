@@ -4,8 +4,8 @@
 //! (`baseline`, `rules`, `revealed`, `logic_open`, ...) live in `tests/mod.rs`.
 //!
 //! What a new game holds shut, and what opens it in a test ([`play_ready`] opens all of it): the
-//! Smelter, Launch Pad and more by
-//! `g.run.research` `basic_blueprints`; the first research rows by `g.run.events`
+//! Excavator by `g.career.completed_quests` `qpower_boot_sequence`; the Smelter, Launch Pad and more by
+//! `g.run.research` `basic_blueprints` (the Refinery by it and `qfirst_shipment`); the first research rows by `g.run.events`
 //! `research_lab_built`; a pad's good other than titanium by `g.career.completed_quests`
 //! `qsmelting` and `qfirst_shipment`; a cost over its cap by a few `storage_depot`.
 

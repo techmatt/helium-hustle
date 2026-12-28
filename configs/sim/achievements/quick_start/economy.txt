@@ -16,16 +16,20 @@ if run day < OPENING
   # energy to build. Panels need no Blueprints.
   while run day < OPENING and solar_panel owned < 4
     build solar_panel
-  # A run starts with no science; the two Blueprints cost 30.
-  while run day < OPENING and science < 30
+  # A run starts with no science. Basic Blueprints (10) opens all but the Lab, Batteries and the
+  # Fabricator; Excavators need none.
+  while run day < OPENING and science < 10
     5x buy science
   research basic_blueprints
-  research advanced_blueprints
   # Cheapest copies first. The Lab reveals the cheap research (Regolith Processing 100,
   # Panel Efficiency 150, Liquid Cooling 200).
   # Ice Extractors and Electrolysis (25 and 50 credits, 1 land) wait on Propellant
   # Synthesis, on sale only after a career's 4th shipment.
   while run day < OPENING
+    # Advanced Blueprints (20) wait until day 41: the credits go to Basic's buildings first (544).
+    if run day > 40 and advanced_blueprints not researched
+      20x buy science
+      research advanced_blueprints
     build research_lab up to 1
     research cheapest
     build excavator up to 4

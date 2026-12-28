@@ -225,5 +225,5 @@ fn a_thing_bought_or_done_this_run_is_still_offered() {
     g.run.research.insert("basic_blueprints".into());
     r.advance(&mut g, 1);
     assert_eq!(tab_at(&r, &g, "research basic", 0).as_deref(), Some("research basic blueprints"));
-    assert_eq!(tab_at(&r, &g, "build exc", 0).as_deref(), Some("build excavator"));
+    assert_eq!(tab_at(&r, &g, "build sme", 0).as_deref(), Some("build smelter"));
 }

@@ -303,9 +303,9 @@ async function programOrder(fast) {
   await evaluate('window.__ob.disconnect()');
 }
 
-// The Act 1 opening, as a player would: two Solar Panels (qpower_boot_sequence), Buy Science
-// and Basic Blueprints, the extraction chain (qsmelting's Smelter), storage, the Launch Pad
-// and its titanium shipment (qfirst_shipment), then Advanced Blueprints, Refineries and a
+// The Act 1 opening, as a player would: two Solar Panels (qpower_boot_sequence), an Excavator,
+// Buy Science and Basic Blueprints, the Smelter (qsmelting), storage, the Launch Pad
+// and its titanium shipment (qfirst_shipment, which opens the Refinery), then Refineries and a
 // full pad of Helium-3 (qfull_load).
 const ORDER = [
   ['solar_panel', 2], ['excavator', 1], ['smelter', 1], ['solar_panel', 3], ['excavator', 2],
@@ -401,9 +401,8 @@ async function playOpening() {
       && document.querySelector('[data-testid="quest"]')?.dataset.quest === ${q(quest)}
       && !document.querySelector('[data-testid="story-modal"]'))()`);
     if (early) fullPads = true;
-    // Research: Basic Blueprints for the extraction chain (the Smelter, the pad), Advanced
-    // Blueprints for Full Load's Refinery.
-    const want = quest === 'qsmelting' || quest === 'qfirst_shipment' ? 'basic_blueprints' : quest === 'qfull_load' ? 'advanced_blueprints' : null;
+    // Research: Basic Blueprints for the Smelter and the pad (Full Load's Refinery too, 544).
+    const want = quest === 'qsmelting' || quest === 'qfirst_shipment' ? 'basic_blueprints' : null;
     let science = false;
     if (want && (await navVisible('research'))) {
       await panel('research');

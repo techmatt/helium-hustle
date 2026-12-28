@@ -185,6 +185,8 @@ fn a_partial_pass_building_that_ran_in_full_is_not_starved() {
 fn programs_are_paid_before_upkeep_and_the_breakdown_shows_who_went_short() {
     let r = rules();
     let mut g = r.start(1, Some(scenario("late_unlocks").unwrap()));
+    // One panel fewer than the scenario's six, whose 42 energy would feed everything.
+    own(&mut g, "solar_panel", 5);
     let v = r.view(&g);
     // Every Act 1 tile open; the later acts' four (draft) open with their quests, Space
     // with the first scout (225), the Cortex with 2.2 (290) and Achievements with Act 2 (337).
@@ -211,7 +213,7 @@ fn programs_are_paid_before_upkeep_and_the_breakdown_shows_who_went_short() {
     assert!(!starved.is_empty() && starved.iter().all(|s| s.ran < Fx::ONE && s.resource == "energy"));
     let energy = v.breakdown.iter().find(|b| b.resource == "energy").unwrap();
     let row = |src: &str| energy.rows.iter().find(|x| x.source == src).unwrap();
-    assert_eq!(row("building:solar_panel").produced, f("36"));
+    assert_eq!(row("building:solar_panel").produced, f("35"));
     // Load Pads' day: one run per processor (430), each its 2 energy.
     assert_eq!(row("program:0").consumed, f("2") * Fx::from_int(i64::from(g.run.programs[0].processors)));
     assert_eq!(energy.shorts.len(), starved.len());
@@ -287,11 +289,11 @@ fn scenario_by(id: &str) -> &'static Scenario {
 fn caps_bind_at_the_end_of_the_day_and_overflow_is_counted() {
     let r = rules();
     let mut g = r.new_game(1);
-    // Energy at its cap: the panel's 6 less the data center's 4 overflows.
+    // Energy at its cap: the panel's 7 less the data center's 4 overflows.
     set(&mut g, "energy", "100");
     r.advance(&mut g, 1);
     assert_eq!(g.amount("energy"), f("100"));
-    assert_eq!(g.run.today.overflow["energy"], f("2"));
+    assert_eq!(g.run.today.overflow["energy"], f("3"));
     // A battery raises the energy cap; a depot raises the others'.
     own(&mut g, "battery", 1);
     own(&mut g, "storage_depot", 1);

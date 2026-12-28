@@ -98,18 +98,21 @@ impl Model {
                 reveal.insert(item.id.clone(), b.to_string());
             }
         }
-        let research_open = |r: &Requirement| match r {
-            Requirement::Research { research } => v
-                .research
+        // The research that would open it: none while anything else it asks for isn't met.
+        let research_open = |r: &Requirement| {
+            let rest = |p: &Requirement| {
+                matches!(p, Requirement::Research { .. }) || hh_core::modules::economy::requirement_met(&s.state, p)
+            };
+            let research = r.research().filter(|_| r.parts().iter().all(rest))?;
+            v.research
                 .iter()
                 .find(|x| {
-                    x.id == research.as_str()
+                    x.id == research
                         && (x.visible || reveal.contains_key(research))
                         && !x.done
                         && !crate::agents::roles::only_a_flag(x.id)
                 })
-                .map(|x| x.id.to_string()),
-            _ => None,
+                .map(|x| x.id.to_string())
         };
         let amounts = |m: &hh_core::content::Amounts, f: Fx| -> Vec<(usize, Fx)> {
             m.iter().filter(|(k, _)| k.as_str() != "boredom").map(|(k, x)| (ix(k), *x * f)).collect()

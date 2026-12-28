@@ -12,7 +12,13 @@ pub fn requirement_met(g: &GameState, req: &Requirement) -> bool {
         Requirement::QuestCompleted { quest } => g.career.completed_quests.contains(quest),
         Requirement::Research { research } => g.run.research.contains(research),
         Requirement::Flag { flag } => crate::modules::career::flag_set(g, flag),
+        Requirement::AllOf { all } => all.iter().all(|x| requirement_met(g, x)),
     }
+}
+
+/// The part of `req` still waited on: the first unmet of an `all_of`, else `req` itself.
+pub fn waits_on<'a>(g: &GameState, req: &'a Requirement) -> &'a Requirement {
+    req.parts().iter().find(|x| !requirement_met(g, x)).unwrap_or(req)
 }
 
 /// Buyable now, prices aside: its requirement holds and, if an event gates it,

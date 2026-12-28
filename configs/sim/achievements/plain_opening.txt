@@ -16,11 +16,6 @@ until done:
   build solar_panel up to 3
   build excavator up to 3
   build storage_depot up to 1
-# 300 credits is the price of the 20 science the second Blueprint takes.
-while credits < 300
-  20x sell cloud compute
-20x buy science
-research advanced_blueprints
 until done:
   20x sell cloud compute
   build refinery up to 1

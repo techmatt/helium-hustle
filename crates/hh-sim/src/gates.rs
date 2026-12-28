@@ -62,7 +62,7 @@ fn flag(c: &Content, f: &str) -> Vec<String> {
             out.push(format!("    {what}: {}", items.join(", ")));
         }
     };
-    let needs = |r: &Requirement| matches!(r, Requirement::Flag { flag } if flag == f);
+    let needs = |r: &Requirement| r.parts().iter().any(|p| matches!(p, Requirement::Flag { flag } if flag == f));
     row(
         "research shown",
         c.research.iter().filter(|r| visible_with(&r.visible_when, f)).map(|r| r.id.clone()).collect(),
@@ -95,7 +95,8 @@ fn quest(c: &Content, q: &str) -> Vec<String> {
     };
     let e = c.event(q).expect("a quest id");
     row("on completion", e.unlocks.iter().chain(&e.on_complete).map(unlock).collect());
-    let done = |r: &Requirement| matches!(r, Requirement::QuestCompleted { quest } if quest == q);
+    let done =
+        |r: &Requirement| r.parts().iter().any(|p| matches!(p, Requirement::QuestCompleted { quest } if quest == q));
     row("buildings once done", c.buildings.iter().filter(|b| done(&b.requires)).map(|b| b.id.clone()).collect());
     row("commands once done", c.commands.iter().filter(|x| done(&x.requires)).map(|x| x.id.clone()).collect());
     row(

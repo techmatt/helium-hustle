@@ -14,7 +14,7 @@ and a run for commands (a line runs once per processor each day it is lit: [prog
 | Building | Cost | Step | Land | Makes a day | Upkeep a day |
 |---|---|---|---|---|---|
 | `data_center` | circuits 8, credits 150, titanium 20 | 1.5 | 2 | - | energy 4 |
-| `solar_panel` | credits 20, titanium 6 | 1.5 | 2 | energy 6 | - |
+| `solar_panel` | credits 20, titanium 6 | 1.5 | 2 | energy 7 | - |
 | `excavator` | credits 35 | 1.5 | 1 | regolith 2 | energy 1 |
 | `ice_extractor` | credits 25, regolith 10 | 1.6 | 1 | ice 1 | energy 2 |
 | `smelter` | credits 40, energy 25, regolith 20 | 1.5 | 2 | titanium 0.5 | energy 3, regolith 2 |

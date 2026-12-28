@@ -125,19 +125,11 @@ pub fn maker(res: &str) -> &'static str {
     building(|b| b.produces.get(res).is_some_and(|x| *x > Fx::ZERO)).unwrap_or("")
 }
 
-/// The research `r` names, if research is what it asks for.
-fn research_named(r: &'static Requirement) -> Option<&'static str> {
-    match r {
-        Requirement::Research { research } => Some(research.as_str()),
-        _ => None,
-    }
-}
-
 /// The research the Earth Tech maker (the building that makes Earth Tech points, today's
 /// Proving Grounds) requires: its charter (248); "" when it needs none.
 pub fn earth_tech_charter() -> &'static str {
     let maker = maker(hh_core::modules::earth_tech::EARTH_TECH_POINTS);
-    content().building(maker).and_then(|b| research_named(&b.requires)).unwrap_or("")
+    content().building(maker).and_then(|b| b.requires.research()).unwrap_or("")
 }
 
 /// The command that is an axis's boredom tool: tagged with the axis, and it dreams or
@@ -176,19 +168,19 @@ pub fn tool_buildings() -> Vec<&'static str> {
 pub fn tool_research(axis: &str) -> Option<&'static str> {
     let c = content();
     match tool_command(axis).and_then(|id| c.command(id)) {
-        Some(cmd) => research_named(&cmd.requires),
-        None => tool_building(axis).and_then(|id| c.building(id)).and_then(|b| research_named(&b.requires)),
+        Some(cmd) => cmd.requires.research(),
+        None => tool_building(axis).and_then(|id| c.building(id)).and_then(|b| b.requires.research()),
     }
 }
 
 /// The research a command asks for, if it asks for one.
 pub fn research_of(command_id: &str) -> Option<&'static str> {
-    content().command(command_id).and_then(|c| research_named(&c.requires))
+    content().command(command_id).and_then(|c| c.requires.research())
 }
 
 /// The research a building requires, if it is research (310: the Arbitrage Engine's).
 pub fn research_of_building(building_id: &str) -> Option<&'static str> {
-    content().building(building_id).and_then(|b| research_named(&b.requires))
+    content().building(building_id).and_then(|b| b.requires.research())
 }
 
 /// The research that makes Arbitrage Engines remove more speculators (Speculator Analysis,

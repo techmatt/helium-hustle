@@ -103,7 +103,7 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   worth the investment: its starting buildings are 2 Solar Panels (3 before 538), 2 Excavators, a Smelter
   and a Launch Pad. It is a starter (next line). Beside its credits it takes
   3,000 Regolith, 4,000 energy and 500 titanium, not 1,000, which stopped a casual player. **Its free panels keep a run's first day energy
-  positive with everything it gives running:** 2 leave +5 a day, 1 leaves -1. A change to those buildings' upkeep
+  positive with everything it gives running:** 2 leave +8 a day, 1 would leave +1 (+5 and -1 before a panel made 7; Matt keeps 2, 544). A change to those buildings' upkeep
   or output rechecks this (the test `foundation_grant_starts_the_base`). Its text (Matt, Dec 23; 474): the trust is for newcomers to the Moon in
   general, not a gift to the player's next self.
 - **The two starters are fine for everyone to always take, and priced to come early (Matt, Dec 28; 538-540).** The

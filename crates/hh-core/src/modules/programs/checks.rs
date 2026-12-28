@@ -671,7 +671,7 @@ pub fn thing_locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
         Op::Command { command, target, .. } => c
             .line_command(command, target.as_deref())
             .filter(|x| !unlocked(g, x))
-            .map(|x| needs_of(&x.name, requires::requirement(r, &x.requires))),
+            .map(|x| needs_of(&x.name, requires::requirement(r, g, &x.requires))),
         Op::Build { building: b, .. } | Op::Act { verb: Verb::Run, target: Some(b), .. } => building(b),
         Op::Act { verb: Verb::SetMassDriver, .. } => building(crate::modules::shipments::MASS_DRIVER),
         Op::Act { verb: Verb::Fund, target, .. } => {

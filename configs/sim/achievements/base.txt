@@ -1,5 +1,5 @@
 # The start of a run most achievement sets' economies share (`@include base`): three panels, the
-# two Blueprints, then one mine, Depot, Refinery, Smelter and pad. Each step is a `while`, so
+# mines (they need no research) and the two Blueprints, then one Depot, Refinery, Smelter and pad. Each step is a `while`, so
 # nothing later takes its energy, titanium or science. Science is bought: a run starts with none,
 # and nothing makes any before a Research Lab. The Depot comes before the Refinery, which eats the
 # regolith the Depot costs, and raises the titanium cap above the next panel's price.
@@ -8,6 +8,7 @@ while solar_panel owned < 3
     3x buy titanium
   build solar_panel
 while advanced_blueprints not researched
+  build excavator up to 3
   if science < 20 and credits > 100
     5x buy science
   research basic_blueprints
