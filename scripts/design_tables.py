@@ -407,7 +407,7 @@ def achievements(d):
         else:
             raise ValueError(f"{r['id']}: a reveal this script doesn't word: {v}")
         body = [[e["name"], e["description"]] for e in entries if e["row"] == r["id"]]
-        blocks.append(f"## {r['name']} ({r['stage']})\n\n**Reward:** {sentence(r['reward_description'])} "
+        blocks.append(f"## {r['name']} ({r['stage']})\n\n**Reward:** {sentence(d.cards['achievement_rows:' + r['id']]['text'])} "
                       f"**Shown when:** {when}.\n\n" + table(["Name", "Goal"], body))
     waves = [[w["name"], w["description"], join(shown(d.cards[f"wave_achievements:{w['id']}"]))
               + (" (placeholder)" if w.get("placeholder") else "")] for w in load("wave_achievements")]

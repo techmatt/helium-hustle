@@ -139,7 +139,7 @@ such a tree is refused.
 
 **What carries.** A retirement keeps all Insight (`career::new_run` carries the stock) and
 applies the queued build (above). A fall wipes Insight, the setup and the build with the career; the history
-entry records the timeline's Insight (`TimelineEnd.insight`), and the next timeline's first
+entry records the Insight made in it, none it started with (`TimelineEnd.insight`), and the next timeline's first
 run starts with `timeline_carry` × `insight_carry_mult` × the Insight record × its timeline's wave bonus (the
 Insight record, [timeline-records.md](timeline-records.md)).
 

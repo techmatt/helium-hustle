@@ -20,9 +20,9 @@ Talent point `n` (0-based) costs `a·rⁿ` Insight (`a` = `cortex.point_base`, `
   matches a processor on Introspect. Logic's Run Simulations talent likewise adds a share of `y` a
   run. The conservative player holds no talent, so neither moves a target here.
 - **The carry.** Each new timeline starts with `f·I*` Insight (`f` = `timeline_carry`, × 1.25 with the Hands-free timelines row (532), `I*`
-  the Insight record, its carry included, times its timeline's wave bonus, 324), worth the most `k` with
-  `a·(rᵏ − 1)/(r − 1) ≤ f·I*`. For a steady player `I*` tends to `P·y/(1 − f)`. The target:
-  at least a few points carried (about 3 at the first carry).
+  the Insight record, what one timeline made, its carry left out (534), times its timeline's wave bonus, 324),
+  worth the most `k` with `a·(rᵏ − 1)/(r − 1) ≤ f·I*`. For a steady player `I*` is `P·y`, so the carry
+  doesn't build on itself. The target: at least a few points carried (about 3).
 - **What a timeline spends** (449's read). A player's median peak is 8 to 10 points spent at
   once from timeline 2 on (casual from 3): one capstone (6 points) and part of a second
   branch, seldom two capstones (11). It sizes any talent order. Read it as

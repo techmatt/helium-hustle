@@ -30,8 +30,8 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
   ideology, same strip) carries f × the best timeline's Insight into each new timeline (in
   config; later Earth Tech upgrades raise it). *(Matt, Dec 8; 295, replacing 5%)* f = 20%, so
   at least a few of the pace's points carry into the next timeline (about 3).
-  - *(default, 223)* "The best timeline's Insight" is the Insight held when it ended, the
-    carried share included.
+  - "The best timeline's Insight" is the Insight **made** in it, none it started with (Matt, Dec 27;
+    534): [act2.md](act2.md), *Carried is never gained*.
 - **The unlock (Matt, Dec 5; 258).** The first completion of the
   Artificial Cognition global project (Act 2's quest 2.2) opens Introspect and the Cortex for
   good, kept through falls. The project is back every later timeline; rebuilt, it boosts the

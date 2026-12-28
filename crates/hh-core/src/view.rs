@@ -51,6 +51,7 @@ pub(crate) mod requires;
 mod saga;
 mod shown;
 mod stats;
+pub use stats::row_reward;
 mod stock;
 mod swarm;
 mod trade;
@@ -601,7 +602,7 @@ pub struct AchievementRowView {
     pub stage: Text,
     /// (532) A hands-free row, its entries done in one hands-free `run` or `timeline`.
     pub hands_free: Option<crate::content::HandsFree>,
-    pub reward: Text,
+    pub reward: Cow<'static, str>,
     /// Shown: its stage reached, an entry of it earned, or enough of the row before it.
     pub visible: bool,
     pub earned: u32,

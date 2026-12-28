@@ -64,7 +64,7 @@ play goes on from where it stands. It is no accelerator. While it is on:
   by-source tally) is put back before the day's rate is taken, so commands, Dream and the
   cheat building don't move it either; Burnout doesn't fire (Running on Fumes can, if a cap source is sold or idled) and the cap
   retires nothing. Insight is held the same way (Introspect, free with boredom held, would
-  otherwise feed the timeline's Insight record).
+  otherwise earn talent points for nothing).
   Boredom's clock (`boredom::clock`) is the run's day less its Sandbox days (`sandbox_days`,
   absent while 0), so the phase and escalation resume where they froze.
 - **The calendar is frozen.** The run's day goes on; the timeline's date doesn't, so no
@@ -76,7 +76,7 @@ play goes on from where it stands. It is no accelerator. While it is on:
 - **The run can't retire** (`career::retire_blocker`: the Retire button, a program's
   `retire` line, so no autoplayer's stale-run retirement either), but for Act 1's end: the
   Telescope's completion retires the run in Sandbox too.
-- **Nothing counts toward records:** the timeline's credits earned, Fund investment (its
+- **Nothing counts toward records:** the timeline's credits earned, Fund investment, Insight made (its
   records) and launches (shipyard output, [production.md](production.md)) don't grow, nor the best ideology ranks and scores (they track again once it is
   off: quests and projects read them). A run with any Sandbox day sets no best-run record (best run days, credits and shipments, peak power;
   `cheat::sandboxed`), even after it is switched off; its lifetime totals still count.

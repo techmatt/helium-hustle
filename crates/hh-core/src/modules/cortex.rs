@@ -2,7 +2,8 @@
 //! are spent in (docs/rules/cortex.md). Insight is a resource Introspect makes; points are
 //! a function of the Insight held, so spending one consumes nothing and a respec is free.
 //! The career holds the setup: a retirement keeps it and the Insight, a fall wipes both,
-//! and the next timeline starts with `timeline_carry` of the Insight record × its wave bonus.
+//! and the next timeline starts with `timeline_carry` of the Insight record (the
+//! Insight made in one timeline) × its wave bonus.
 //! Every talent's effect is a row of `content/cortex_effects.json` (Matt's tree, 266):
 //! modifier keys join `modifier`'s product through [`sources_in`], and
 //! talent keys ([`TALENT_KEYS`]) are sums the rule naming each reads through [`bonus`].

@@ -785,6 +785,10 @@ fn hands_free_timelines_raises_the_insight_carried() {
     earn_row(&mut g, "hands_free_timelines", 5);
     assert_eq!(cortex::carry_due(&r, &g), f("1250") * base);
     let v = r.view(&g);
+    // Matt's wording, its numbers from the params (534).
+    let crate::view::Shown::Built(a) = &v.achievements else { panic!("built") };
+    let row = a.rows.iter().find(|row| row.id == "hands_free_timelines").unwrap();
+    assert_eq!(row.reward, "Carry 25% of your Insight into the next timeline (was 20%)");
     let crate::view::Shown::Built(rec) = &v.saga.records else { panic!("built") };
     assert_eq!((rec.insight_carry, rec.insight_start), (base * f("1.25"), f("1250") * base));
     let from: Vec<(&str, Fx)> = rec.insight_carry_from.iter().map(|x| (x.label.as_str(), x.value)).collect();

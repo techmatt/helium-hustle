@@ -8,7 +8,9 @@ beside it (`timeline.rs`).
 ## Rules
 
 **What each record measures.** Each comes from an ended timeline's `TimelineEnd`; before the
-first end each is 0 and does nothing. Each formula is a placeholder, closed-form, its numbers
+first end each is 0 and does nothing. **What a timeline starts with never counts toward its own
+total** (Matt, 534): carried Insight, starting credits and stocks, a project's starting resources and
+wave 1's credits are given, not gained, so no record holds them. Each formula is a placeholder, closed-form, its numbers
 params:
 
 - *Credits:* credits earned in one timeline, `C`. Its term is `record_credit_bonus × C / (C +
@@ -27,8 +29,8 @@ params:
   Active), `E`, gives Earth Tech control a base of `record_focus_max × E / (E +
   record_focus_half)`, boosted, in every later timeline ([earth_tech.md](earth_tech.md),
   *Focus*). Boosted, it may pass `record_focus_max`; Focus's whole share stays at most 1.
-- *Insight* (223): the Insight one timeline ended with (`TimelineEnd.insight`, the carried
-  share included); each new timeline's first run starts with `cortex.timeline_carry` × `insight_carry_mult` × it
+- *Insight* (223; 534): the Insight made in one timeline (`TimelineEnd.insight`, from
+  `Timeline.insight_made`: less what ATLAS takes, none it started with); each new timeline's first run starts with `cortex.timeline_carry` × `insight_carry_mult` × it
   (`cortex::carry_share`; the modifier is the Hands-free timelines row's reward,
   [achievements.md](achievements.md)), boosted ([cortex.md](cortex.md)). The Timeline page's
   Insight record names the row in its hover; the timeline summary shows the two starts.

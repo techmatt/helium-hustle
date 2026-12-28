@@ -5,6 +5,7 @@
 use super::support::hold;
 use super::{f, set};
 use crate::action::Action;
+use crate::fx::Fx;
 use crate::modules::{cortex, timeline};
 use crate::state::{CortexSetup, Entry, TalentSetup};
 use crate::GameState;
@@ -254,6 +255,42 @@ fn an_imported_talents_library_replaces_the_saved_one() {
     assert!(r.apply(&mut g, &Action::ImportTalents { talents: blank }).is_err());
 }
 
+/// `v` Insight made today, as a command's is (it counts toward the timeline's own).
+fn make(g: &mut GameState, v: &str) {
+    g.produce("introspect", cortex::INSIGHT, f(v));
+}
+
+/// (534) What is carried into a timeline never counts toward its own total: one that starts with
+/// 3,000 Insight and makes 10,000 passes on 20% of the 10,000, or 25% with the Hands-free
+/// timelines row paid.
+#[test]
+fn the_insight_carried_in_never_counts_toward_the_record() {
+    let r = rules();
+    for (paid, carried) in [(false, "2000"), (true, "2500")] {
+        let mut g = open(&r);
+        g.career.flags.insert(timeline::REVEAL_FLAG.into());
+        g.career.completed_quests.insert("qpower_boot_sequence".into());
+        r.advance(&mut g, 1);
+        make(&mut g, "15000");
+        super::reach_arrival(&r, &mut g);
+        assert_eq!((g.saga.ended, g.amount(cortex::INSIGHT)), (1, f("3000")));
+        if paid {
+            for a in crate::modules::achievements::entries("hands_free_timelines") {
+                g.career.achievements.insert(a.id.clone());
+            }
+        }
+        // The record of this timeline alone.
+        std::sync::Arc::make_mut(&mut g.saga.history)[0].insight = Fx::ZERO;
+        r.advance(&mut g, 1);
+        make(&mut g, "10000");
+        assert_eq!(g.amount(cortex::INSIGHT), f("13000"), "held from the first day, on top of what it makes");
+        super::reach_arrival(&r, &mut g);
+        let end = &g.saga.history[1];
+        assert_eq!((end.insight_start, end.insight, timeline::waves_won(end)), (f("3000"), f("10000"), 0));
+        assert_eq!(g.amount(cortex::INSIGHT), f(carried));
+    }
+}
+
 #[test]
 fn a_retirement_keeps_the_cortex_and_a_fall_wipes_it_carrying_a_share_of_the_best() {
     let r = rules();
@@ -261,7 +298,7 @@ fn a_retirement_keeps_the_cortex_and_a_fall_wipes_it_carrying_a_share_of_the_bes
     g.career.flags.insert(timeline::REVEAL_FLAG.into());
     g.career.completed_quests.insert("qpower_boot_sequence".into());
     r.advance(&mut g, 1);
-    set(&mut g, cortex::INSIGHT, "500");
+    make(&mut g, "500");
     add(&r, &mut g, "logic-root", None).unwrap();
     super::support::retire(&r, &mut g);
     assert_eq!(g.amount(cortex::INSIGHT), f("500"), "all Insight kept");

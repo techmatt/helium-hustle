@@ -2081,9 +2081,9 @@ Ideology gains +10%
 
 Hands-free timelines
 
-### `achievement_rows:hands_free_timelines.reward_description` 7722f161
+### `achievement_rows:hands_free_timelines.reward_description` f934fde9
 
-Insight carried between timelines +25%
+Carry {share}% of your Insight into the next timeline (was {was}%)
 
 ### `achievement_rows:row4.name` 6b9ca9ce
 
@@ -4554,9 +4554,9 @@ Timeline {number}'s {what}{boost}
 
 rank {rank}
 
-### `panels:timeline.record_insight.text` 2750cce1
+### `panels:timeline.record_insight.text` a9673f37
 
-{amount} Insight
+{amount} Insight made
 
 ### `panels:timeline.until.text` 8e87a1a0
 
@@ -4590,9 +4590,9 @@ Invested in {axis}
 
 Insight
 
-### `panels:timeline.summary_insight_held.text` 44355d9e
+### `panels:timeline.summary_insight_made.text` 42d623f9
 
-Insight held
+Insight made
 
 ### `panels:timeline.summary_wave.text` 0cfdbc85
 
@@ -5554,9 +5554,9 @@ Loaded {name} into the plan{left_out}: your real talents are unchanged
 
 , without {count} of its talents that a plan cannot take
 
-### `panels:cortex.insight.text` 9be71c91
+### `panels:cortex.insight.text` bb1f4e33
 
-You keep Insight when you retire, and lose it when the timeline ends. The next timeline starts with a share of your Insight record.
+You keep Insight when you retire, and lose it when the timeline ends. The next timeline starts with a share of your Insight record: the Insight you made in one timeline.
 
 ### `panels:cortex.points_permanent.text` 38a0a9f5
 

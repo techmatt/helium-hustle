@@ -91,9 +91,11 @@ fn sandbox_counts_toward_no_record_but_achievements_count() {
     let t0 = g.saga.timeline.clone().unwrap();
     let run_credits = g.run.stats.credits_earned;
     g.produce_unboosted("test", CREDITS, Fx::from_int(100));
+    g.produce_unboosted("test", crate::modules::cortex::INSIGHT, Fx::from_int(5));
     timeline::invest(&mut g, AXES[0], Fx::from_int(5));
     let t = g.saga.timeline.as_ref().unwrap();
     assert_eq!((t.credits_earned, &t.invested), (t0.credits_earned, &t0.invested), "no timeline record moves");
+    assert_eq!(t.insight_made, t0.insight_made, "nor the Insight record");
     assert!(g.run.stats.credits_earned > run_credits, "the run's own totals still count");
 
     // 282 (Matt, Dec 7): cheats and the Sandbox run count toward achievements.
@@ -110,7 +112,7 @@ fn sandbox_holds_insight_and_shows_no_earth_tech_growth() {
     g.run.resources.insert(crate::modules::cortex::INSIGHT.into(), Fx::from_int(3));
     let before = g.amount(crate::modules::cortex::INSIGHT);
     r.advance(&mut g, 5);
-    assert_eq!(g.amount(crate::modules::cortex::INSIGHT), before, "Insight is held: no timeline record from Sandbox");
+    assert_eq!(g.amount(crate::modules::cortex::INSIGHT), before, "Insight is held");
     let v = r.view(&g);
     let et = v.earth_tech.as_ref().expect("Earth Tech runs in Act 2");
     assert_eq!(et.passive, Fx::ZERO, "no passive growth shown while it is paused");

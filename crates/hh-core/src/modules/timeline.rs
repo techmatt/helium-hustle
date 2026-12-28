@@ -305,8 +305,9 @@ fn arrive(r: &Rules, g: &mut GameState) -> bool {
     true
 }
 
-/// The record of the timeline ending now: its calendar, Earth Tech, credits
-/// earned and each axis's investment (both from its start: timeline 1's, the reveal).
+/// The record of the timeline ending now: its calendar, Earth Tech, credits earned, each axis's
+/// investment and Insight made (all from its start: timeline 1's, the reveal). Each counts only
+/// what this timeline gained, never what it started with (534).
 fn timeline_end(r: &Rules, g: &GameState, outcome: &str) -> TimelineEnd {
     let t = g.saga.timeline.clone().expect("a timeline");
     TimelineEnd {
@@ -329,7 +330,7 @@ fn timeline_end(r: &Rules, g: &GameState, outcome: &str) -> TimelineEnd {
         intel_rank: super::scouts::rank(r, t.swarm.intel),
         swarm_strength: super::scouts::arrival_strength(r, super::scouts::rank(r, t.swarm.intel)),
         scouts: super::scouts::record(&t.swarm, t.day),
-        insight: g.amount(super::cortex::INSIGHT),
+        insight: t.insight_made,
         insight_start: t.insight_start,
         launches: t.launches,
         chronicle: t.chronicle.clone(),
@@ -423,7 +424,7 @@ fn end_timeline(r: &Rules, g: &mut GameState, outcome: &str) {
 /// measure, the arrival waves it won and its wave bonus. `timeline` 0: none yet.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 pub struct Record {
-    /// The record's raw measure (credits earned, investment, Insight, Earth Tech made).
+    /// The record's raw measure (credits earned, investment, Insight made, Earth Tech made).
     pub value: Fx,
     /// The ended timeline it comes from (0 before one counts).
     pub timeline: u32,
@@ -439,7 +440,7 @@ impl Default for Record {
 }
 
 /// The timeline records (216): automatic, permanent pass-downs from the timelines ended:
-/// credits earned in one, per axis positive investment in one, the Insight one ended with
+/// credits earned in one, per axis positive investment in one, the Insight made in one
 /// (223: a new timeline starts with a share of it, `cortex::timeline_start`), and Earth Tech
 /// made in one (246: Earth Tech's base control, [`focus_base_for`]). Each is the timeline
 /// with the best effect times its wave bonus (324, [`wave_bonus`]).

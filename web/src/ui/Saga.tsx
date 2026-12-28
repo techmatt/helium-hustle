@@ -146,7 +146,7 @@ export function EndSummaryBody({ v, sum }: { v: View; sum: EndSummary }) {
             row(
               'insight',
               <>
-                <Chip id="insight" title={panelText('timeline.summary_insight')} /> <PanelLine id="timeline.summary_insight_held" />
+                <Chip id="insight" title={panelText('timeline.summary_insight')} /> <PanelLine id="timeline.summary_insight_made" />
               </>,
               e.insight,
               prior?.insight,

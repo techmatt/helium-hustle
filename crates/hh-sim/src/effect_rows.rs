@@ -728,7 +728,7 @@ fn dump(r: &Rules, config: &Value) -> Dump {
             }
             AchievementReward::BoredomCap { amount } => vec![row("Boredom cap", "add").value(*amount)],
         };
-        cards.push(card("achievement_rows", &a.id, &a.name, &a.reward_description, rows, &a.reward));
+        cards.push(card("achievement_rows", &a.id, &a.name, &hh_core::view::row_reward(r, a), rows, &a.reward));
     }
     for w in &c.wave_achievements {
         let rs = match &w.reward {

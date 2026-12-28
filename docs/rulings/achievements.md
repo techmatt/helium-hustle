@@ -86,7 +86,8 @@ generated from content: [tables/achievements.md](../tables/achievements.md).
   a save's earned status.
 - **Row rewards (Matt, Dec 26 and 27; 502, 532),** all for good: Hands-free runs +1 talent point in
   every timeline, row 1 boredom cap +200, row 2 retirement gaps −10%, row 3 ideology gains +10%,
-  Hands-free timelines Insight carried between timelines +25% (a placeholder size), row 4 shipyard
+  Hands-free timelines the share of Insight carried into the next timeline ×1.25 (a placeholder size; the
+  text names both shares, Matt's wording, 534), row 4 shipyard
   output +10%. Auto-research is gone (no rewards that need more UI). *Defaults (282):* the talent
   point is flat; "fleet cost" in ship points.
 - **Earned in a mode,** judged by their bonus alone (Dec 14; 366): [sim.md](sim.md).

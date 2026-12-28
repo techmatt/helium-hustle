@@ -136,7 +136,7 @@ pub fn text(r: &Read, c: &Career, timed: bool) -> String {
         let x = &f.cortex;
         let _ = writeln!(
             t,
-            "  cortex: Insight {} at the fall, at most {} points spent; retirements with a setup: {} kept it and the Insight, {} didn't; after the fall: setup {}, Insight {} (due {})",
+            "  cortex: Insight {} made, at most {} points spent; retirements with a setup: {} kept it and the Insight, {} didn't; after the fall: setup {}, Insight {} (due {})",
             e.insight,
             x.peak_spent,
             x.retirements_kept,

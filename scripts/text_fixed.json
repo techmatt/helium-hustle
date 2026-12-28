@@ -27,5 +27,6 @@
   {"id": "projects:swarm_jammer.description", "why": "he worded it (Dec 26; 510)"},
   {"id": "panels:speculators.promote.text", "why": "he worded it (Dec 26; 510)"},
   {"id": "panels:timeline.summary_axis.text", "why": "he approved the wording (Dec 27; 528)"},
-  {"id": "panels:retirement.last_credits.text", "why": "he worded it (Dec 27; 526)"}
+  {"id": "panels:retirement.last_credits.text", "why": "he worded it (Dec 27; 526)"},
+  {"id": "achievement_rows:hands_free_timelines.reward_description", "why": "he worded it (Dec 27; 534)"}
 ]

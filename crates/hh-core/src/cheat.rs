@@ -228,12 +228,12 @@ pub fn tick(g: &mut GameState) {
 /// `Run::sandbox` is on: boredom is frozen (the tick skips its growth and phase, and this
 /// puts its stock and its by-source tally back, so commands and relief don't move it either;
 /// no forced retirement) and its clock leaves the days out (`boredom::clock`); Insight is
-/// held too (Introspect, free with boredom held, would feed the timeline's Insight record);
+/// held too (Introspect, free with boredom held, would earn talent points for nothing);
 /// the calendar is frozen (`timeline::tick`: no scouts, waves, arrival, Earth production or
 /// concern; Earth Tech's own growth pauses, what is sent still counts); retiring is refused
 /// (`career::retire_blocker`, so no autoplayer's stale-run retirement either); the best
-/// ideology ranks and scores don't move; and nothing counts toward the timeline's credits
-/// and investment records. A run with any Sandbox day sets no best-run record
+/// ideology ranks and scores don't move; and nothing counts toward the timeline's credits,
+/// investment and Insight records. A run with any Sandbox day sets no best-run record
 /// ([`sandboxed`]); achievements still count (Matt, Dec 7; 282).
 pub fn sandbox_hold(
     g: &mut GameState,

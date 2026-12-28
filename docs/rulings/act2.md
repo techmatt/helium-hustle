@@ -60,6 +60,12 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
     from different timelines. The Timeline view and the records' help text show each
     record's bonus and source, "×1.2 (2 waves)", in full sentences (the timeline's end
     summary only what changed: Matt, 357).
+  - **Carried is never gained (Matt, Dec 27; 534).** What is carried into a timeline never counts
+    toward that timeline's own total: every record and achievement counts only what was gained in its
+    own run or timeline, because a carry that counts itself builds on itself. What a player does with
+    a carry does count: talents spent from carried Insight are spent in this timeline (Full Mind), and
+    a start that makes a goal easier is what timelines are for. Buildings granted at a run's start
+    count for Boomtown ([achievements.md](achievements.md)).
   - *(defaults, 324)* A boosted Earth Tech base may pass `record_focus_max` (Focus's whole
     share stays at most 1); on equal boosted effects the larger raw measure, then the
     earlier timeline, holds the record.

@@ -6,6 +6,7 @@ use crate::fx::Fx;
 use crate::modules::*;
 use crate::rules::Rules;
 use crate::state::GameState;
+use std::borrow::Cow;
 
 /// The next run if this one retired now.
 pub(super) fn next_run(r: &Rules, g: &GameState) -> NextRunView {
@@ -129,6 +130,20 @@ pub fn next_start(r: &Rules, g: &GameState) -> Vec<StartRow> {
     rows
 }
 
+/// A row's reward as the player reads it (534): `{share}` and `{was}` are the share of Insight
+/// carried into a new timeline with the row paid and without, from the row and the config.
+pub fn row_reward(r: &Rules, row: &'static crate::content::AchievementRow) -> Cow<'static, str> {
+    match &row.reward {
+        crate::content::AchievementReward::Modifier { key, value } if key == cortex::CARRY_KEY => {
+            let was = r.p.cortex.timeline_carry;
+            let percent = |x: Fx| super::numbers::hundredths(x.mul_int(100));
+            let text = row.reward_description.replace("{share}", &percent(was * *value));
+            Cow::Owned(text.replace("{was}", &percent(was)))
+        }
+        _ => Cow::Borrowed(&row.reward_description),
+    }
+}
+
 /// The achievements grid (282): every row in order, each entry's progress in its scope.
 pub(super) fn achievements(r: &Rules, g: &GameState) -> AchievementsView {
     let entry = |a: &'static crate::content::Achievement| {
@@ -150,7 +165,7 @@ pub(super) fn achievements(r: &Rules, g: &GameState) -> AchievementsView {
             name: &row.name,
             stage: &row.stage,
             hands_free: row.hands_free,
-            reward: &row.reward_description,
+            reward: row_reward(r, row),
             visible: achievements::row_visible(r, g, row),
             earned: achievements::earned_in(g, &row.id),
             needed: achievements::needed(r, &row.id),

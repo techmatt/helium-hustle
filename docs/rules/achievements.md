@@ -23,8 +23,8 @@ retirement*). A launch's own pay is read
 at the launch; a run-year's speculator share at the run-year's last day's step 13; an arrival
 wave's conditions when the wave is fought.
 
-**Scopes.** Each condition counts what was gained within its scope, never standing carried
-in from earlier runs: today's flows (from the day's step 1 to the check; a launch between
+**Scopes.** Each condition counts what was gained or done within its scope, never standing carried
+in from earlier runs (what a player does with a carry counts: rulings/act2.md, *Carried is never gained*): today's flows (from the day's step 1 to the check; a launch between
 days counts toward the day just played), this run's totals, or this timeline's.
 
 | `condition` | Holds when |

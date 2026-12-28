@@ -118,7 +118,7 @@ timeline into a super timeline. Inside one, each retirement keeps `super_carry` 
 those resources for the next run; only the credits it doesn't keep go to the shipyards (526).
 
 The Sandbox cheat freezes the date while on, Earth Tech's own growth with it, and keeps its
-days out of the timeline's credits and investment records ([cheats.md](cheats.md)).
+days out of the timeline's credits, investment and Insight records ([cheats.md](cheats.md)).
 
 ## Actions
 

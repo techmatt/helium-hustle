@@ -1340,7 +1340,7 @@ export interface TimelineEnd {
   swarm_strength: Fx;
   /** Its scouts, in the order they came. */
   scouts: ScoutGone[];
-  /** Insight held when it ended (the Insight record's measure, 223). */
+  /** Insight made in it, none it started with (the Insight record's measure, 534). */
   insight: Fx;
   /** Its runs, chart samples and milestones (243). */
   chronicle: Chronicle;

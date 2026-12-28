@@ -60,7 +60,7 @@ pub struct CortexView {
     pub axioms_earth_tech: u32,
     /// Insight yield now: every source of `insight_yield_mult`, and the Humanist rank (515).
     pub yield_mult: Fx,
-    /// The Insight record's raw Insight (a new timeline starts with a share of it times its
+    /// The Insight record's raw Insight made (a new timeline starts with a share of it times its
     /// wave bonus: `RecordsView.insight_carry`, 324).
     pub record: Fx,
     pub sectors: Vec<SectorView>,

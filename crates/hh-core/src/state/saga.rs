@@ -88,7 +88,8 @@ pub struct Timeline {
     /// (Conscience Vote) count only completions in this one. Absent while empty.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub projects_carried: BTreeMap<String, u32>,
-    /// (532) Insight made this timeline, across its runs (Self-Taught). Absent while 0.
+    /// (532) Insight made this timeline, across its runs, less what ATLAS takes (Self-Taught, and the
+    /// Insight record). Absent while 0.
     #[serde(default, skip_serializing_if = "is_default")]
     pub insight_made: Fx,
     /// (532) The Insight its first run started with, carried in from the record. Absent while 0.
@@ -375,7 +376,8 @@ pub struct TimelineEnd {
     /// Its scouts, in the order they came: each gone one's outcome, `here` for those
     /// still here at its end.
     pub scouts: Vec<ScoutGone>,
-    /// Insight held when it ended (the Insight record's measure, cortex.md).
+    /// Insight made in it, none it started with (534: `Timeline::insight_made`; the Insight
+    /// record's measure, cortex.md).
     pub insight: Fx,
     /// (532) What it started with ([`Timeline::insight_start`]). Absent while 0.
     #[serde(default, skip_serializing_if = "is_default")]

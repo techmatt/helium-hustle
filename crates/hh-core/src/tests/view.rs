@@ -167,6 +167,10 @@ fn the_view_fills_every_text_placeholder() {
     for c in &v.commands {
         assert!(!placeholder(&c.description), "{}: {}", c.id, c.description);
     }
+    let crate::view::Shown::Built(a) = &v.achievements else { panic!("built") };
+    for row in &a.rows {
+        assert!(!placeholder(&row.reward), "{}: {}", row.id, row.reward);
+    }
     // Burnout's `{rate}` (should its effect hold one) is phase 2's baseline 0.2 a day (no
     // modifiers yet).
     let b = v.event_texts.iter().find(|s| s.id == "boredom_bites").unwrap();
