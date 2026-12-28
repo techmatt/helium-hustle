@@ -18,8 +18,8 @@ Three columns, a status bar:
   hover their math.
   Research cards work the same way (no outline). Commands: a card per verb, a target
   dropdown. Pad cards tint their head: green Ready, yellow Paused or No cargo, red full but
-  short of fuel. Stats: a Boredom section (by source, then per day), then every other resource's
-  breakdown. Story (`Story.tsx`): the quest archive, a spine of main-story beats under
+  short of fuel. Stats: this run's tiles (`RunTiles.tsx`, Retirement's too) beside Boredom by source, every other
+  resource's breakdown in packed columns (`Packed.tsx`, `columnPack.ts`), Runs compared, Active modifiers. Story (`Story.tsx`): the quest archive, a spine of main-story beats under
   painted act bands, side quests off it (docs/rulings/story-ui.md, *Story cards*);
   Achievements: the grid (282), rows of six with each entry's progress and each row's reward. Acts 3 and 4 (`Saga.tsx`, DRAFT; `docs/arc.md`):
   Vault, Dyson (the outcome, once won).

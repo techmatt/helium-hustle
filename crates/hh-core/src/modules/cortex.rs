@@ -1109,6 +1109,17 @@ pub fn day(r: &Rules, g: &mut GameState) {
     }
 }
 
+/// (535) The branch of a talent Matt has not named, whose [`talent_name`] is its effect's text;
+/// none for a named one.
+pub fn unnamed_branch(talent: &str) -> Option<&'static str> {
+    let c = &content().cortex;
+    let (id, part) = talent.split_once('#').map_or((talent, None), |(id, k)| (id, k.parse::<usize>().ok()));
+    let n = c.node(id)?;
+    let named = part.map_or(n.name.is_some(), |k| n.parts.get(k).is_some_and(Option::is_some));
+    let branch = c.sectors.iter().find(|s| s.id == n.sector)?;
+    (!named).then_some(branch.name.as_str())
+}
+
 /// A talent's display name: its name ("Head start", "Epiphany"), a part's ("Overclock"), or for
 /// an unnamed one its effect's text ("Boredom cap +1000") or a pair's sectors ("Serenity + Logic").
 pub fn talent_name(talent: &str) -> String {

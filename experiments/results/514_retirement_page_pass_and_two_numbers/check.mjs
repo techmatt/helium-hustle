@@ -28,7 +28,7 @@ const measure = () =>
     const gaps = [];
     for (const r of p.querySelectorAll('.ret-start')) { const s = r.querySelector('strong'); if (s.textContent) gaps.push([gap(r.querySelector('.ret-start-name'), s), r.dataset.start]); }
     for (const r of p.querySelectorAll('.ret-rows > div')) gaps.push([gap(r.children[0], r.children[1]), r.textContent.slice(0, 40)]);
-    for (const r of p.querySelectorAll('.ret-tile')) gaps.push([gap(r.querySelector('strong'), r.querySelector('.muted')), r.textContent]);
+    for (const r of p.querySelectorAll('.run-tile')) gaps.push([gap(r.querySelector('strong'), r.querySelector('.muted')), r.textContent]);
     gaps.sort((x, y) => y[0] - x[0]);
     const mid = document.querySelector('.col-mid');
     const wide = [...p.querySelectorAll('*')].filter((e) => !e.closest('.ret-filler') && box(e).width && box(e).right > box(p).right + 1).map((e) => e.className || e.tagName);
@@ -38,7 +38,7 @@ const measure = () =>
       cardsBottom: Math.round(Math.max(...cards.map((c) => box(c).bottom))), end: Math.round(box(p).bottom),
       rows: new Set(cards.map((c) => Math.round(box(c).top))).size, cards: cards.map((c) => c.dataset.card + ' ' + Math.round(box(c).width) + 'x' + Math.round(box(c).height)),
       empty: cards.filter((c) => !c.querySelector('.ret-start')).length, worst: gaps[0], wide,
-      tiles: new Set([...p.querySelectorAll('.ret-tile')].map((c) => Math.round(box(c).top))).size,
+      tiles: new Set([...p.querySelectorAll('.run-tile')].map((c) => Math.round(box(c).top))).size,
     };
   })()`);
 

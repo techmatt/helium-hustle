@@ -256,7 +256,7 @@ fn kept(r: &Rules, g: &mut GameState, item: &str) {
     assert!(r.view(&played).programs[0].locked.iter().all(Option::is_none));
     r.advance(&mut played, 1);
     assert_eq!(super::outcomes(&played)[0], Some(crate::state::LineOutcome::Done));
-    assert!(research::holds_kept(g));
+    assert!(!r.view(g).kept_research.is_empty());
     through_resets(r, g, holds);
 }
 

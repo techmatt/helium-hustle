@@ -175,7 +175,8 @@ function ThingCard({ v, kind, id, note, locked }: { v: View; kind: string; id: s
     const b = v.buildings.find((x) => x.id === id);
     if (b) card = <BuildingCard v={v} b={b} fresh={none} readOnly />;
   } else if (kind === 'research') {
-    const r = v.research.find((x) => x.id === id);
+    // 535: one kept for good is gone from the panel's list (458), not from the hovers.
+    const r = v.research.find((x) => x.id === id) ?? v.kept_research.find((x) => x.id === id);
     if (r) card = <ResearchCard v={v} r={r} fresh={none} readOnly />;
   } else if (kind === 'project') {
     const p = v.projects.find((x) => x.id === id);
@@ -189,8 +190,7 @@ function ThingCard({ v, kind, id, note, locked }: { v: View; kind: string; id: s
     card = PartCard({ v, id });
   }
   if (card === null) {
-    // 458: a research kept for good has no row in the panel any more: its name and standing.
-    const what = [name(v, id), kind === 'research' ? panelText('resources.researched_for_good') : null, note].filter(Boolean).join('\n');
+    const what = [name(v, id), note].filter(Boolean).join('\n');
     return <TipCard text={locked ? `Locked: ${locked}` : what} />;
   }
   return (

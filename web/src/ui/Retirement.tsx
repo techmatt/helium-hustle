@@ -1,11 +1,12 @@
 // The Retirement panel (laid out in 514, Matt): the banner with the Retire button, this run's
-// totals as tiles, the next base's three cards, then the rest as cards in two columns. Every
-// figure sits beside its name. Shows what the view has.
+// totals as tiles, the next base's three cards, then the rest as cards filling the row (535). Every
+// figure sits beside its name, and what the next base starts with hovers to its own card. Shows
+// what the view has.
 
 import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import type { Fx, StartRow, View } from '../engine';
-import { andList, capitalize, held, num, otherFactions, perDay, percentLess, resistanceText, runDateText, sharePercent, signed, uptimeDays, uptimeText } from '../format';
+import { andList, capitalize, held, num, otherFactions, percentLess, resistanceText, runDateText, sharePercent, signed, uptimeDays } from '../format';
 import { runKey } from '../freshKeys';
 import { act, nextStart, type Store } from '../store';
 import { RETIRE_BANNER } from './art';
@@ -14,42 +15,14 @@ import { LastCredits, PanelHeader, PanelLine, ResChip, Section, modText, navShow
 import { trackNames } from './earthTechData';
 import { Chip, NavIcon, ResearchChip } from './icons';
 import { inPanelOrder } from './resourceOrder';
-import { tip } from './helpText';
+import { loadoutHelp, thingHelp, tip } from './helpText';
+import { RunTiles } from './RunTiles';
 import { retireHoverProps, setRetireHover, useRetireHoverCleared } from './retireHover';
 import { panelText } from '../panelText';
 
 /** A card's small faded picture, in its corner: decoration, art the game has. */
 function Filler({ src }: { src: string | undefined }) {
   return src ? <img class="ret-filler" src={src} alt="" draggable={false} /> : null;
-}
-
-/** One of This run's tiles: an icon and a big number, its label under them. */
-function Tile({ icon, value, label }: { icon: ComponentChildren; value: ComponentChildren; label: string }) {
-  return (
-    <div class="card ret-tile">
-      <div class="ret-tile-top">
-        {icon}
-        <strong>{value}</strong>
-      </div>
-      <span class="muted small">{label}</span>
-    </div>
-  );
-}
-
-function ThisRun({ v }: { v: View }) {
-  const x = v.run_stats;
-  return (
-    <div class="ret-tiles">
-      <Tile icon={<ResChip v={v} id="credits" size={22} />} value={num(x.credits_earned)} label={panelText('stats.credits_earned')} />
-      <Tile icon={<NavIcon id="launch_pads" />} value={x.shipments} label={panelText('stats.shipments_completed')} />
-      <Tile icon={<NavIcon id="buildings" />} value={x.buildings_built} label={panelText('stats.buildings_built')} />
-      <Tile icon={<ResChip v={v} id="energy" size={22} />} value={perDay(x.peak_energy)} label={panelText('retirement.peak_energy')} />
-      <Tile icon={<NavIcon id="research" />} value={x.research_completed} label={panelText('stats.research_completed')} />
-      {/* 445: the bottom bar's number, a program's `run day` (the days finished: the day being
-          run is not in it). */}
-      <Tile icon={<NavIcon id="timeline" />} value={<span {...tip(uptimeDays(v.day))}>{uptimeText(v.day, v.days_per_year)}</span>} label="Uptime" />
-    </div>
-  );
 }
 
 function NextRunRows({ v }: { v: View }) {
@@ -133,6 +106,12 @@ function NextStart({ v }: { v: View }) {
       </div>
     </div>
   );
+  /** A name that hovers to `help`'s card. */
+  const hovers = (help: object, name: ComponentChildren) => (
+    <span class="help-term" tabIndex={0} {...help}>
+      {name}
+    </span>
+  );
   const resources = inPanelOrder(v.resources, of('resource'), (x) => x.id);
   const buildings = of('building');
   const mind = [...of('ideology'), ...of('program')];
@@ -150,7 +129,7 @@ function NextStart({ v }: { v: View }) {
           <Filler src={projectArt('foundation_grant')} />
           <h3>{panelText('retirement.buildings')}</h3>
           <div class="ret-buildings">
-            {buildings.map((x) => line(`building:${x.id}`, <img class="ret-building" src={buildingArt(x.id)} alt="" draggable={false} />, x.name, `×${startAmount(v, x)}`, sources(x)))}
+            {buildings.map((x) => line(`building:${x.id}`, <img class="ret-building" src={buildingArt(x.id)} alt="" draggable={false} {...thingHelp('building', x.id)} />, hovers(thingHelp('building', x.id), x.name), `×${startAmount(v, x)}`, sources(x)))}
           </div>
         </div>
       )}
@@ -161,7 +140,7 @@ function NextStart({ v }: { v: View }) {
           {mind.map((x) =>
             x.kind === 'ideology'
               ? line(`ideology:${x.id}`, <Chip id={x.id} title={x.name} size={18} />, x.name, startAmount(v, x), sources(x))
-              : line(`program:${x.id}`, <NavIcon id="programs" size={18} />, panelText('retirement.startup_program', { name: x.name }), '', sources(x)),
+              : line(`program:${x.id}`, <NavIcon id="programs" size={18} />, <PanelLine id="retirement.startup_program" vars={{ name: v.startup === null ? x.name : hovers(loadoutHelp(v.startup), x.name) }} />, '', sources(x)),
           )}
           {[...research].map(([label, items]) =>
             line(
@@ -170,7 +149,7 @@ function NextStart({ v }: { v: View }) {
               items.flatMap((x, i) => [
                 i > 0 ? ' ' : '',
                 <span class="ret-research" key={x.id}>
-                  <ResearchChip id={x.id} category={x.category ?? ''} title={x.name} size={14} /> {x.name}
+                  <ResearchChip id={x.id} category={x.category ?? ''} title="" size={14} /> {hovers(thingHelp('research', x.id), x.name)}
                   {i < items.length - 1 ? ',' : ''}
                 </span>,
               ]),
@@ -190,7 +169,7 @@ function NextStart({ v }: { v: View }) {
  * 527: the variables that outlast a run, once variables are open. */
 function CarriesOver({ v }: { v: View }) {
   const items = panelText('retirement.carries_over', {
-    research: v.kept_research ? panelText('retirement.carries_research') : '',
+    research: v.kept_research.length > 0 ? panelText('retirement.carries_research') : '',
     cortex: navShown(v, 'cortex') ? panelText('retirement.carries_cortex') : '',
     earth_tech: navShown(v, 'earth_lab') ? panelText('retirement.carries_earth_tech') : '',
     ideology: panelText(v.next_run.ideology_fades ? 'retirement.carries_ideology' : 'retirement.carries_ideology_whole'),
@@ -267,20 +246,18 @@ export function Retirement({ s }: { s: Store }) {
         )}
       </div>
       <Section title={panelText('retirement.this_run', { time: runDateText(v, v.day) })}>
-        <ThisRun v={v} />
+        <RunTiles v={v} />
       </Section>
       <Section title={panelText('retirement.next_base')} testid="next-start-section">
         <NextStart v={v} />
       </Section>
       <div class="ret-cards">
-        <div class="ret-column">
-          <Section title={panelText('retirement.next_bonuses')} cls="card ret-card">
-            <Filler src={projectArt('starting_science')} />
-            <NextRunRows v={v} />
-          </Section>
-          <GapResearch v={v} />
-        </div>
-        <Section title={panelText('retirement.what_carries')} cls="card ret-card">
+        <Section title={panelText('retirement.next_bonuses')} cls="card ret-card">
+          <Filler src={projectArt('starting_science')} />
+          <NextRunRows v={v} />
+        </Section>
+        <GapResearch v={v} />
+        <Section title={panelText('retirement.what_carries')} cls="card ret-card ret-carries">
           <Filler src={projectArt('blueprint_archive')} />
           <CarriesOver v={v} />
           {navShown(v, 'ideologies') && v.ideology.some((a) => Number(a.score) < 0) && (

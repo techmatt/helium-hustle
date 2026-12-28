@@ -1,153 +1,232 @@
-// The Stats panel: this run, boredom by source, the resource breakdown, the career and the
-// active modifiers. Shows what the view has.
+// The Stats panel (laid out in 535, Matt): this run's tiles beside boredom by source, the resource
+// breakdown, this run against the timeline's others, and what modifies the numbers. Shows what the
+// view has.
 
-import type { View } from '../engine';
-import { mult, num, perDay, runDateText, uptimeDays, uptimeText } from '../format';
+import type { ComponentChildren } from 'preact';
+import type { EffectGroup, FlowRow, View } from '../engine';
+import { mult, num, perDay, runDateText, signedAt, uptimeDays, uptimeText } from '../format';
 import type { Store } from '../store';
-import { Breakdown, PanelHeader, PanelLine, ResChip, Rows, Section, name } from './common';
+import { Breakdown, BreakdownNotes, PanelHeader, PanelLine, ResChip, Section, name } from './common';
 import { EffectGroups } from './effectLines';
 import { tip } from './helpText';
+import { NavIcon } from './icons';
+import { Packed } from './Packed';
+import { RunTiles, Tile } from './RunTiles';
 import { panelText } from '../panelText';
 
-/** Stats' Boredom section: this run's boredom by source (the view's, signed, totaling the
- * current boredom), then the per-day sources, last day and rolling average. */
+/** Boredom by source in one table: this run (the view's, signed, totaling the current boredom),
+ * the last day and the rolling average, then the net of each and the boredom held now. */
 function BoredomStats({ v }: { v: View }) {
   const b = v.boredom;
+  const flow = v.breakdown.find((x) => x.resource === 'boredom');
+  const day = (r: FlowRow | undefined) => (r ? Number(r.produced) - Number(r.consumed) : 0);
+  const mean = (r: FlowRow | undefined) => (r ? Number(r.avg_produced) - Number(r.avg_consumed) : 0);
+  // The run's sources, largest first, then any only the last days have.
+  const rows = [
+    ...b.sources.map(([key, label, run]) => ({ key, label, run: Number(run), flow: flow?.rows.find((r) => r.source === key) })),
+    ...(flow?.rows ?? []).filter((r) => !b.sources.some(([key]) => key === r.source)).map((r) => ({ key: r.source, label: r.label, run: 0, flow: r })),
+  ].map((r) => ({ ...r, cells: [r.run, day(r.flow), mean(r.flow)] }));
+  const shown = rows.filter((r) => r.cells.some((x) => signedAt(x, 2)));
+  const net = [0, 1, 2].map((k) => rows.reduce((sum, r) => sum + r.cells[k], 0));
   // Boredom rising is bad news: a source adding it reads red, a reducer green.
-  const tone = (x: number) => (x > 0 ? 'neg' : x < 0 ? 'pos' : '');
-  const signed = (x: number) => `${x < 0 ? '−' : x > 0 ? '+' : ''}${num(Math.abs(x), 2)}`;
+  const cells = (xs: number[], zero = '') =>
+    xs.map((x, k) => (
+      <td key={k} class={`num ${!signedAt(x, 2) ? '' : x > 0 ? 'neg' : 'pos'}`}>
+        {signedAt(x, 2) || zero}
+      </td>
+    ));
   return (
-    <Section title="Boredom" testid="stats-boredom">
+    <Section title={<><ResChip v={v} id="boredom" /> Boredom</>} testid="stats-boredom" cls="card stats-card stats-boredom">
       {/* 337 (Matt): no intro paragraph; the escalation's state stays, once past the last phase. */}
       {Number(b.escalation) !== 1 && (
         <p class="muted hint">{panelText('stats.boredom_escalation', { growth: mult(b.escalation) })}</p>
       )}
-      <div class="breakdown-grid">
-        <div class="breakdown-card" data-testid="boredom-run-sources" data-res="boredom">
-          <h4>
-            <ResChip v={v} id="boredom" /> <PanelLine id="stats.boredom_run" />
-          </h4>
-          {b.sources.length === 0 ? (
-            <p class="muted breakdown-empty">
-              <PanelLine id="stats.boredom_empty" />
-            </p>
-          ) : (
-            <table class="breakdown-table">
-              <tbody>
-                {b.sources.map(([k, label, x]) => (
-                  <tr key={k} data-source={k}>
-                    <td>{label}</td>
-                    <td class={`num ${tone(Number(x))}`}>{signed(Number(x))}</td>
-                  </tr>
-                ))}
-              </tbody>
-              <tfoot>
-                <tr class="total" data-source="total">
-                  <td><PanelLine id="stats.boredom_total" /></td>
-                  <td class="num">{num(b.amount, 2)}</td>
+      {shown.length === 0 ? (
+        <p class="muted breakdown-empty">
+          <PanelLine id="stats.boredom_empty" />
+        </p>
+      ) : (
+        <table class="breakdown-table" data-testid="boredom-sources" data-res="boredom">
+          <thead>
+            <tr>
+              <th />
+              <th class="num"><PanelLine id="stats.boredom_run" /></th>
+              <th class="num"><PanelLine id="resources.last_day" /></th>
+              <th class="num">Avg {v.flow_average_days}d</th>
+            </tr>
+          </thead>
+          <tbody>
+            {shown.map((r) => (
+              <tr key={r.key} data-source={r.key}>
+                <td>{r.label}</td>
+                {cells(r.cells)}
+              </tr>
+            ))}
+          </tbody>
+          <tfoot>
+            <tr class="boredom-net" data-source="net">
+              <td>Net</td>
+              {cells(net, '0')}
+            </tr>
+            <tr data-source="total">
+              <td><PanelLine id="stats.boredom_total" /></td>
+              <td class="num">{num(b.amount, 2)}</td>
+              <td colSpan={2} class="muted">{b.cap !== null && panelText('stats.boredom_cap', { cap: num(b.cap) })}</td>
+            </tr>
+          </tfoot>
+        </table>
+      )}
+      {flow && <BreakdownNotes v={v} b={flow} />}
+    </Section>
+  );
+}
+
+/** This run against the timeline's best and total (`view.timeline_runs`): all of it starts again
+ * with a new timeline, so the one figure kept through a fall, the longest run, stands apart. No
+ * other run and no timeline to compare with before the calendar starts. */
+function RunsCompared({ v }: { v: View }) {
+  const x = v.run_stats;
+  const { best, total } = v.timeline_runs;
+  const c = v.career;
+  const first = !best && c.retirements === 0;
+  const uptime = (days: number) => <span {...tip(uptimeDays(days))}>{uptimeText(days, v.days_per_year)}</span>;
+  // This run, the best run, the total: a day's peak adds up to nothing over runs.
+  const rows: [string, ComponentChildren, ComponentChildren, ComponentChildren][] = [
+    [panelText('stats.credits_earned'), num(x.credits_earned), best && num(best.credits_earned), num(total.credits_earned)],
+    [panelText('stats.shipments_completed'), num(x.shipments), best && num(best.shipments), num(total.shipments)],
+    [panelText('stats.buildings_built'), num(x.buildings_built), best && num(best.buildings_built), num(total.buildings_built)],
+    [panelText('stats.research_completed'), num(x.research_completed), best && num(best.research_completed), num(total.research_completed)],
+    [panelText('retirement.peak_energy'), perDay(x.peak_energy), best && perDay(best.peak_energy), <span class="muted">—</span>],
+    [panelText('stats.uptime'), uptime(v.day), best && uptime(best.days), uptime(total.days)],
+  ];
+  return (
+    <Section title={panelText('stats.runs_compared')} testid="stats-runs">
+      <div class="runs-compared">
+        <div class="card stats-card">
+          <table class="runs-table">
+            <thead>
+              <tr>
+                <th />
+                <th><PanelLine id="stats.boredom_run" /></th>
+                <th><PanelLine id="stats.best_run" /></th>
+                <th><PanelLine id="stats.timeline_total" /></th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map(([label, run, top, sum], i) => (
+                <tr key={label}>
+                  <td class="muted">{label}</td>
+                  <td>{run}</td>
+                  {/* Words, never a total of 0, where there is no other run yet. */}
+                  {first ? (
+                    i === 0 && <td class="runs-none muted" colSpan={2} rowSpan={rows.length}><PanelLine id="stats.first_run" /></td>
+                  ) : (
+                    <>
+                      {best ? <td>{top}</td> : i === 0 && <td class="runs-none muted" rowSpan={rows.length}><PanelLine id="stats.none_yet" /></td>}
+                      <td>{sum}</td>
+                    </>
+                  )}
                 </tr>
-              </tfoot>
-            </table>
-          )}
+              ))}
+            </tbody>
+          </table>
         </div>
-        <div class="breakdown-card" data-testid="boredom-per-day">
-          <h4>
-            <ResChip v={v} id="boredom" /> Per day
-          </h4>
-          <Breakdown v={v} id="boredom" avg net />
-        </div>
+        <Tile icon={<NavIcon id="retirement" />} value={c.retirements || panelText('stats.none_yet')} label={panelText('stats.retirements')} />
+        <Tile icon={<NavIcon id="timeline" />} value={c.best_run_days > 0 ? uptime(c.best_run_days) : panelText('stats.none_yet')} label={panelText('stats.longest_kept')} />
       </div>
+    </Section>
+  );
+}
+
+/** The engine's areas (`EffectGroup.area`) and their cards' titles. */
+const AREA_TITLES: Record<string, string> = {
+  base: 'stats.area_base',
+  commands: 'stats.area_commands',
+  trade: 'stats.area_trade',
+  time: 'stats.area_time',
+  earth: 'stats.area_earth',
+  swarm: 'stats.area_swarm',
+};
+
+/** What modifies the numbers now, a card for each thing affected (the engine's areas, in its
+ * order), then what each completed project gives. */
+function Modifiers({ v }: { v: View }) {
+  const areas = new Map<string, EffectGroup[]>();
+  for (const g of v.active_modifiers) areas.set(g.area ?? 'base', [...(areas.get(g.area ?? 'base') ?? []), g]);
+  const card = (key: string, title: string, body: ComponentChildren) => ({ key, card: <><h4>{title}</h4>{body}</> });
+  const cards = [...areas].map(([area, groups]) => card(area, panelText(AREA_TITLES[area] ?? AREA_TITLES.base), <EffectGroups v={v} groups={groups} pctDigits={1} />));
+  if (v.overclocks.length > 0) {
+    cards.push(
+      card(
+        'overclocks',
+        panelText('stats.area_overclocks'),
+        <div class="effect-groups">
+          {v.overclocks.map((o) => (
+            <div class="effect-group" key={o.name}>
+              <div class="effect-target">{o.name}:</div>
+              <div class="flow effect-item pos">
+                {panelText(o.runs === 1 ? 'stats.overclock' : 'stats.overclocks', { bonus: num(Number(o.bonus) * 100), runs: o.runs, date: runDateText(v, o.until_day - 1) })}
+              </div>
+            </div>
+          ))}
+        </div>,
+      ),
+    );
+  }
+  return (
+    <Section title={panelText('stats.modifiers')} testid="stats-modifiers">
+      {cards.length === 0 ? (
+        <p class="muted">
+          <PanelLine id="stats.modifiers_empty" />
+        </p>
+      ) : (
+        <Packed cards={cards} min={280} max={520} most={3} />
+      )}
+      <h4 class="stats-rewards"><PanelLine id="stats.rewards" /></h4>
+      {v.live_rewards.length === 0 ? (
+        <p class="muted">
+          <PanelLine id="stats.rewards_empty" />
+        </p>
+      ) : (
+        <Packed testid="live-rewards" cards={v.live_rewards.map((p) => card(p.id, p.name, <EffectGroups v={v} groups={p.effects} sentences bullets />))} min={280} max={520} most={3} />
+      )}
     </Section>
   );
 }
 
 export function Stats({ s }: { s: Store }) {
   const v = s.view;
-  const c = v.career;
-  const years = num(Number(c.lifetime_days) / v.saga.days_per_year);
+  // Boredom's rows are in the Boredom card.
+  const resources = v.breakdown.filter((b) => b.resource !== 'boredom');
   return (
     <div class="panel" data-panel="stats">
       <PanelHeader title="Stats" help="stats.intro" />
-      <Section title={panelText('stats.this_run', { run: v.run, time: runDateText(v, v.day) })}>
-        <Rows
-          rows={[
-            [panelText('stats.credits_earned'), num(v.run_stats.credits_earned)],
-            ['Shipments', v.run_stats.shipments],
-            [panelText('stats.buildings_built'), v.run_stats.buildings_built],
-            [panelText('stats.research_completed'), v.run_stats.research_completed],
-            [panelText('retirement.peak_energy'), perDay(v.run_stats.peak_energy)],
-            [panelText('stats.boredom_base'), panelText('stats.phase', { rate: perDay(v.boredom.rate, 2), phase: v.boredom.phase, phases: v.boredom.phases })],
-          ]}
-        />
-      </Section>
-      <BoredomStats v={v} />
+      <div class="stats-top">
+        <section class="stats-run">
+          <h3>{panelText('stats.this_run', { run: v.run, time: runDateText(v, v.day) })}</h3>
+          <RunTiles v={v} boredom />
+        </section>
+        <BoredomStats v={v} />
+      </div>
       <Section title={panelText('stats.breakdown')} testid="stats-breakdown">
-        <div class="breakdown-grid">
-          {/* Boredom's table is in the Boredom section above. */}
-          {v.breakdown.filter((b) => b.resource !== 'boredom').map((b) => (
-            <div class="breakdown-card" key={b.resource}>
-              <h4>
-                <ResChip v={v} id={b.resource} /> {name(v, b.resource)}
-              </h4>
-              <Breakdown v={v} id={b.resource} avg net />
-            </div>
-          ))}
-        </div>
-      </Section>
-      <Section title="Career">
-        <Rows
-          rows={[
-            ['Retirements', c.retirements],
-            // Finished runs' totals; no qualifiers on the labels (Matt, Dec 14).
-            [panelText('stats.years_played'), `${years} ${years === '1' ? 'year' : 'years'}`],
-            [panelText('stats.credits_earned'), num(c.lifetime_credits_earned)],
-            ['Shipments', c.lifetime_shipments],
-            [panelText('stats.buildings_built'), c.lifetime_buildings_built],
-            [panelText('stats.research_completed'), c.lifetime_research_completed],
-          ]}
+        <Packed
+          min={280}
+          max={340}
+          cards={resources.map((b) => ({
+            key: b.resource,
+            card: (
+              <>
+                <h4>
+                  <ResChip v={v} id={b.resource} /> {name(v, b.resource)}
+                </h4>
+                <Breakdown v={v} id={b.resource} avg net />
+              </>
+            ),
+          }))}
         />
       </Section>
-      {/* Act 1's run sets no record (288): the bests are Act 2's runs (297), said once in the
-          heading, the labels plain (Matt, Dec 14; 398). The best run credits Act 1's end sets
-          (`act1_best_run_credits`) are no run's (489): the Retirement page says what they give. */}
-      <Section title={panelText('stats.career_bests')} testid="stats-bests">
-        <Rows
-          rows={[
-            [panelText('stats.longest_run'), <span {...tip(uptimeDays(c.best_run_days))}>{uptimeText(c.best_run_days, v.saga.days_per_year)}</span>],
-            [panelText('stats.best_credits'), c.best_from_act1 ? panelText('stats.none_yet') : num(c.best_run_credits)],
-            [panelText('stats.best_shipments'), c.best_run_shipments],
-            [panelText('retirement.peak_energy'), perDay(c.peak_power)],
-          ]}
-        />
-      </Section>
-      <Section title={panelText('stats.modifiers')}>
-        {v.active_modifiers.length === 0 ? (
-          <p class="muted">
-            <PanelLine id="stats.modifiers_empty" />
-          </p>
-        ) : (
-          // In display names (297: the keys showed).
-          <EffectGroups v={v} groups={v.active_modifiers} pctDigits={1} />
-        )}
-        {v.overclocks.length > 0 && (
-          <Rows rows={v.overclocks.map((o) => [o.name, panelText(o.runs === 1 ? 'stats.overclock' : 'stats.overclocks', { bonus: num(Number(o.bonus) * 100), runs: o.runs, date: runDateText(v, o.until_day - 1) })])} />
-        )}
-        <h4><PanelLine id="stats.rewards" /></h4>
-        {v.live_rewards.length === 0 ? (
-          <p class="muted">
-            <PanelLine id="stats.rewards_empty" />
-          </p>
-        ) : (
-          <ul class="plain" data-testid="live-rewards">
-            {v.live_rewards.map((p) => (
-              <li key={p.id}>
-                {p.name}
-                <EffectGroups v={v} groups={p.effects} sentences bullets />
-              </li>
-            ))}
-          </ul>
-        )}
-      </Section>
+      {v.saga.timeline && <RunsCompared v={v} />}
+      <Modifiers v={v} />
     </div>
   );
 }

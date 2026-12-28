@@ -1,11 +1,14 @@
 //! The Stats panel and retirement: the career's records, the next run's preview and the achievements.
 
-use super::{axes, AchievementRowView, AchievementView, AchievementsView, CareerView, NextRunView, ProgressView};
+use super::{
+    axes, AchievementRowView, AchievementView, AchievementsView, BestRunView, CareerView, NextRunView, ProgressView,
+    RunTotalsView, TimelineRunsView,
+};
 use crate::content::content;
 use crate::fx::Fx;
 use crate::modules::*;
 use crate::rules::Rules;
-use crate::state::GameState;
+use crate::state::{GameState, RunMark, When};
 use std::borrow::Cow;
 
 /// The next run if this one retired now.
@@ -204,17 +207,49 @@ pub(super) fn career(r: &Rules, g: &GameState) -> CareerView {
     CareerView {
         retirements: g.career.retirements,
         best_run_days: g.career.best_run_days,
-        best_run_credits: g.career.best_run_credits,
         best_from_act1: career::best_from_act1(r, g),
-        best_run_shipments: g.career.best_run_shipments,
-        peak_power: g.career.peak_power,
         starting_credits: career::starting_credits(r, g),
         boredom_resistance: career::boredom_resistance(r, g),
-        lifetime_shipments: g.career.lifetime.shipments,
-        lifetime_credits_earned: g.career.lifetime.credits_earned,
-        lifetime_days: g.career.lifetime.days,
-        lifetime_buildings_built: g.career.lifetime.buildings_built,
-        lifetime_research_completed: g.career.lifetime.research_completed,
         max_ideology_ranks: g.saga.ideology_record.clone(),
+    }
+}
+
+/// (535) This timeline's runs so far ([`TimelineRunsView`]).
+pub(super) fn timeline_runs(g: &GameState) -> TimelineRunsView {
+    let runs = g.saga.timeline.as_ref().map_or(&g.career.act1.runs, |t| &t.chronicle.runs);
+    // A Sandbox day moves the run's clock and not the calendar, so a run longer than its
+    // stretch of calendar had one (`cheat::sandbox_hold`).
+    // Longer by one alone is a run boredom ended, before its last day's calendar moved: so a
+    // single Sandbox day isn't told, nor any for a run begun before the calendar. A victory
+    // stops the calendar for good: from then on none is told.
+    let sandboxed =
+        |m: &RunMark, end: &When| !g.saga.victory && !m.start.act1 && m.days > end.day.saturating_sub(m.start.day) + 1;
+    let act1_end = Some(career::Ending::Act1End.kind());
+    let counted: Vec<&RunMark> = runs
+        .iter()
+        .filter(|m| m.ended.as_deref() != act1_end && m.end.as_ref().is_some_and(|e| !sandboxed(m, e)))
+        .collect();
+    // The chronicle keeps no research count: the log has each one, by run, since the last fall.
+    let researched = |run: u32| {
+        let log = g.career.log.iter().rev().take_while(|e| e.kind != "timeline_end");
+        log.filter(|e| e.kind == "research" && e.run == run).count() as u32
+    };
+    let (c, s) = (&g.career.lifetime, &g.run.stats);
+    TimelineRunsView {
+        best: (!counted.is_empty()).then(|| BestRunView {
+            credits_earned: counted.iter().map(|m| m.credits).max().unwrap_or_default(),
+            shipments: g.career.best_run_shipments,
+            buildings_built: counted.iter().map(|m| m.buildings).max().unwrap_or_default(),
+            research_completed: counted.iter().map(|m| researched(m.run)).max().unwrap_or_default(),
+            peak_energy: g.career.peak_power,
+            days: counted.iter().map(|m| m.days).max().unwrap_or_default(),
+        }),
+        total: RunTotalsView {
+            credits_earned: c.credits_earned.saturating_add(s.credits_earned),
+            shipments: c.shipments + s.shipments,
+            buildings_built: c.buildings_built + s.buildings_built,
+            research_completed: c.research_completed + s.research_completed,
+            days: c.days + g.run.day,
+        },
     }
 }

@@ -107,11 +107,6 @@ pub fn owned(g: &GameState, item: &Research) -> bool {
     g.run.research.contains(&item.id) || flag_held(g, item)
 }
 
-/// (458) Whether the career holds any item for good ([`kept`]; the Retirement panel says so).
-pub fn holds_kept(g: &GameState) -> bool {
-    content().research.iter().any(|item| kept(g, item))
-}
-
 /// A timeline's end (the temporal reset, 219): research goes back to its starting
 /// state. The career forgets what it bought (`researched`: no item shows or is
 /// discounted as bought before), but for a career-flag item's purchase

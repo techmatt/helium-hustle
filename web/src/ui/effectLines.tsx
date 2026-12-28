@@ -145,10 +145,10 @@ export function EffectGroups({
           {g.items.map((i, k) => {
             const how = i.math ? mathText(i.math, (x: Fx) => itemNumber({ ...i, value: x })) : undefined;
             const tone = i.form === 'name' ? 'name' : i.good ? 'pos' : 'neg';
-            // Its sources once, after the last item sharing them: one on the item's own line,
-            // several each on its own line under it (Matt, Dec 14).
-            const src = i.sources && i.sources.length > 0 && !sameSources(g.items[k + 1], i) ? i.sources : [];
-            const one = src.length === 1 && (k === 0 || !sameSources(g.items[k - 1], i));
+            // One source sits on the item's own line; several, each with its share, come once,
+            // under the last item sharing them (Matt, Dec 14; 535).
+            const one = i.sources?.length === 1;
+            const src = one || (i.sources && !sameSources(g.items[k + 1], i)) ? i.sources! : [];
             return (
               <Fragment key={k}>
                 <div class={`flow effect-item ${tone}${how ? ' modified' : ''}`} {...tip(how ?? i.hover)} data-effect-item={itemText(i)}>

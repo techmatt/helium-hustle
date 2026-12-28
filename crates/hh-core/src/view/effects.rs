@@ -35,6 +35,10 @@ pub struct EffectGroup {
     /// every project reward ([`project`]) but what it makes a day (495); none on other cards' groups.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sentence: Option<String>,
+    /// (535) What a live modifier affects, the card Stats lists it in ([`AREAS`]); absent on
+    /// every other group.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub area: Option<&'static str>,
 }
 
 /// How an item's number reads.
@@ -126,7 +130,7 @@ fn digits(x: Fx) -> u8 {
 }
 
 fn group(target: impl Into<String>, items: Vec<EffectItem>) -> EffectGroup {
-    EffectGroup { target: target.into(), when: None, items, sentence: None }
+    EffectGroup { target: target.into(), when: None, items, sentence: None, area: None }
 }
 
 // A number in a sentence: its size, grouped, decimals trimmed (`view::numbers`).
@@ -239,6 +243,30 @@ struct KeyLine {
     label: &'static str,
     higher_good: bool,
     form: Form,
+}
+
+/// (535) The cards of Stats' Active modifiers, in order, each titled by
+/// `content/panels.json`'s `stats.area_<id>`.
+pub const AREAS: &[&str] = &["base", "commands", "trade", "time", "earth", "swarm"];
+
+impl Target {
+    /// Which of [`AREAS`] it is in; none for a plain target not placed yet ([`unknown`]).
+    fn area(self) -> Option<&'static str> {
+        Some(match self {
+            Output | Production | Building(_) => "base",
+            Command(_) | Factor => "commands",
+            Plain(t) => match t {
+                "Every building" | "Land" | "Storage" => "base",
+                "Promote commands" | "Fund commands" => "commands",
+                "Income" | "Launches" | "Pad launches" | "Launch pads" | "Speculators" | "ATLAS" => "trade",
+                "Boredom" | "Yearly boredom escalation" | "Retirement" | "Next timeline" => "time",
+                "Projects" | "Research" | "Earth Tech" => "earth",
+                "Industry track" | "Aerospace track" | "Society track" | "Fringe track" => "earth",
+                "Shipyards" | "Warships" | "Alert level" | "Swarm" => "swarm",
+                _ => return None,
+            },
+        })
+    }
 }
 
 const fn k(
@@ -477,8 +505,9 @@ fn buildings_words(ids: &[&str], plural: bool) -> String {
 /// Every modifier off 1 now, as its group (Stats' Active modifiers, 297), groups with one
 /// target and condition merged; a key the renderer doesn't know (none: `unknown` holds it)
 /// reads its display name. Each item carries its key's sources other than ×1 (Matt, Dec 14).
+/// (535) In the order of [`AREAS`], what each affects.
 pub fn active_modifiers(r: &Rules, g: &GameState) -> Vec<EffectGroup> {
-    merged(
+    let mut groups = merged(
         crate::content::MODIFIER_KEYS
             .iter()
             // 493: Introspect's Insight only once the Cortex is open, as on Ideologies.
@@ -496,12 +525,13 @@ pub fn active_modifiers(r: &Rules, g: &GameState) -> Vec<EffectGroup> {
                         let label = crate::modifiers::display_name_or_words(k);
                         group(label, vec![EffectItem::new(None, Form::Pct, f - Fx::ONE, "", true)])
                     });
+                    grp.area = key_line(k).and_then(|kl| kl.target.area());
                     let ranked = if wave { crate::modules::speculators::rank_cuts(r, g) } else { Vec::new() };
                     let sources: Vec<SourceShare> = crate::modifiers::modifier_sources(r, g, k)
                         .into_iter()
                         .chain(ranked)
                         .filter(|&(_, x)| x != Fx::ONE)
-                        .map(|(s, x)| SourceShare { label: s.label(), value: x - Fx::ONE })
+                        .map(|(s, x)| SourceShare { label: s.short_label(), value: x - Fx::ONE })
                         .collect();
                     for item in &mut grp.items {
                         item.sources = sources.clone();
@@ -512,7 +542,9 @@ pub fn active_modifiers(r: &Rules, g: &GameState) -> Vec<EffectGroup> {
             })
             .chain(resistance_group(r, g))
             .collect(),
-    )
+    );
+    groups.sort_by_key(|x| AREAS.iter().position(|a| x.area == Some(a)));
+    groups
 }
 
 /// (462, Matt) What the yearly escalation adds with its modifier at `now` against at `was`:
@@ -535,8 +567,9 @@ fn escalation_hover(r: &Rules, now: Fx, was: Fx) -> String {
 fn resistance_group(r: &Rules, g: &GameState) -> Option<EffectGroup> {
     let change = crate::modules::career::boredom_resistance(r, g) - Fx::ONE;
     (change != Fx::ZERO).then(|| {
-        let item = EffectItem::new(Some("boredom"), Form::Pct, change, "Growth (longest run)", change < Fx::ZERO);
-        group("Boredom", vec![item])
+        let mut item = EffectItem::new(Some("boredom"), Form::Pct, change, "Growth", change < Fx::ZERO);
+        item.sources = vec![SourceShare { label: "Longest run".to_string(), value: change }];
+        EffectGroup { area: Plain("Boredom").area(), ..group("Boredom", vec![item]) }
     })
 }
 
@@ -1394,6 +1427,9 @@ pub fn unknown() -> Vec<String> {
     for key in crate::content::MODIFIER_KEYS {
         if key_line(key).is_none() {
             out.push(format!("modifier key {key:?} has no line"));
+        }
+        if key_line(key).is_some_and(|kl| kl.target.area().is_none_or(|a| !AREAS.contains(&a))) {
+            out.push(format!("modifier key {key:?} has no card in Stats' Active modifiers"));
         }
     }
     for key in crate::modules::cortex::TALENT_KEYS {

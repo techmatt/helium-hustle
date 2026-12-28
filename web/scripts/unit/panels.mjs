@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { navSlots } from '../../src/ui/navSlots.ts';
 import { grownSizes, packSections } from '../../src/ui/sectionPack.ts';
+import { bestColumns, holeOf, packColumns } from '../../src/ui/columnPack.ts';
 import { sentenceTone } from '../../src/ui/effectTone.ts';
 import { padState, padsShortOfFuel, shortOfFuelText, tileFlags } from '../../src/ui/padState.ts';
 import { besideList, placeCard } from '../../src/ui/helpPlace.ts';
@@ -112,6 +113,23 @@ tally.n += 4;
   grownSizes(seen, [{ id: 'battery', category: 'capacity' }, { id: 'storage_depot', category: 'capacity' }]);
   assert.equal(grownSizes(seen, [{ id: 'storage_depot', category: 'capacity' }]).get('capacity'), 2);
   tally.n += 6;
+}
+
+// 535: Stats' cards packed by height into columns.
+{
+  // Matt's picture: Energy long, the rest short. Four columns level out, the usual order kept
+  // across the top, every card in one column once.
+  const heights = [520, 250, 170, 170, 170, 170, 170, 200, 120];
+  const four = packColumns(heights, 4, 8);
+  assert.deepEqual(four.flat().sort((a, b) => a - b), heights.map((_, i) => i));
+  assert.deepEqual(four.map((c) => c[0]), [0, 1, 2, 3]);
+  assert.ok(four.every((c) => c.every((x, i) => i === 0 || c[i - 1] < x)), 'a column keeps the order');
+  assert.ok(holeOf(four, heights, 8) <= 80, `the columns end together: ${holeOf(four, heights, 8)}`);
+  // The most columns that leave no real hole; one long card and little else takes fewer.
+  assert.equal(bestColumns([200, 200, 200, 200], 1, 4, 8).length, 4);
+  assert.equal(bestColumns([600, 150, 150, 150, 150], 1, 4, 8).length, 2);
+  assert.deepEqual(bestColumns([200], 2, 4, 8), [[0]], 'never an empty column');
+  tally.n += 7;
 }
 
 // 341: a project card's merged sentence mixing a gain and a cost takes neither color.

@@ -157,6 +157,28 @@ impl Source {
             }
         }
     }
+
+    /// (535) Its name beside an effect already said (Stats' Active modifiers): a talent Matt
+    /// has not named goes by its branch, an upgrade or research named by its percent ("Building
+    /// energy −20%") by its track or group, since its label is the effect again.
+    pub fn short_label(self) -> String {
+        let c = content();
+        match self {
+            Source::EarthTech(id) if c.earth_tech_name(id).contains('%') => {
+                let track = c.earth_tech_any(id).and_then(|(t, _)| c.earth_tech_track(&t.track));
+                track.map_or_else(|| self.label(), |t| format!("{} track upgrade", t.name))
+            }
+            Source::Research(id) => match c.research_item(id) {
+                Some(x) if x.name.contains('%') => format!("{} research", x.category),
+                _ => self.label(),
+            },
+            Source::Cortex(id) => match crate::modules::cortex::unnamed_branch(id) {
+                Some(branch) => format!("{branch} talent (Cortex)"),
+                None => self.label(),
+            },
+            _ => self.label(),
+        }
+    }
 }
 
 /// Calls `f` with each live source of `key` and its factor, in the order

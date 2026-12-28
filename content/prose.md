@@ -4210,9 +4210,9 @@ Test modes
 
 {axis} record
 
-### `panels:stats.intro.text` b934a3ba
+### `panels:stats.intro.text` 91a7e272
 
-See each resource's income and spending, and how this run compares with your career.
+See each resource's income and spending, and how this run compares with your others.
 
 ### `panels:stats.boredom_escalation.text` 25a8a776
 
@@ -4238,29 +4238,77 @@ You have no modifiers yet: achievements, projects and career bests add them.
 
 None yet
 
-### `panels:stats.boredom_total.text` 5014eef1
+### `panels:stats.boredom_total.text` d7312020
 
-Total (current boredom)
+Current boredom
 
 ### `panels:stats.this_run.text` a933def3
 
 This run (run {run}, {time})
 
-### `panels:stats.boredom_base.text` c14c648c
+### `panels:stats.boredom_base.text` dd548a1a
 
-Base boredom growth (before commands)
+Base boredom growth (phase {phase} of {phases})
 
-### `panels:stats.career_bests.text` 67ae219d
+### `panels:stats.boredom_cap.text` 5e8ed43c
 
-Career bests (Act 2 runs)
+of {cap}
 
-### `panels:stats.best_credits.text` 6b7aa814
+### `panels:stats.uptime.text` d63ab471
 
-Best run credits
+Uptime
 
-### `panels:stats.best_shipments.text` ed776e67
+### `panels:stats.runs_compared.text` 8408826b
 
-Best run shipments
+Runs compared
+
+### `panels:stats.best_run.text` ec6f9372
+
+Best run this timeline
+
+### `panels:stats.timeline_total.text` 693dfa4c
+
+Timeline total so far
+
+### `panels:stats.first_run.text` 142dd4da
+
+This is your first run in this timeline.
+
+### `panels:stats.retirements.text` 41c45a0e
+
+Retirements this timeline
+
+### `panels:stats.longest_kept.text` e8202592
+
+Longest run, kept across timelines
+
+### `panels:stats.area_base.text` 479e679f
+
+Your base
+
+### `panels:stats.area_commands.text` b269dc4e
+
+Commands
+
+### `panels:stats.area_trade.text` a6a111b4
+
+Income and launches
+
+### `panels:stats.area_time.text` 30be8689
+
+Boredom and retirement
+
+### `panels:stats.area_earth.text` 373be666
+
+Earth Tech, research and projects
+
+### `panels:stats.area_swarm.text` 3cc9bf61
+
+Shipyards and defense
+
+### `panels:stats.area_overclocks.text` f8734960
+
+Overclocks
 
 ### `panels:stats.no_growth_cut.text` 56f6dc3a
 
@@ -4290,21 +4338,13 @@ Longest run
 
 Shipments completed
 
-### `panels:stats.phase.text` 84e7e694
-
-{rate} (phase {phase} of {phases})
-
 ### `panels:stats.breakdown.text` 648d2a19
 
 Resource breakdown
 
-### `panels:stats.years_played.text` 705b1f5f
+### `panels:stats.none_yet.text` adb85cf2
 
-Years played
-
-### `panels:stats.none_yet.text` 98ca0d51
-
-none yet
+None yet
 
 ### `panels:stats.modifiers.text` 59f2df8b
 
@@ -5781,10 +5821,6 @@ did not run
 ### `panels:resources.click.text` f0bd25c0
 
 Click to see where it comes from and where it goes.
-
-### `panels:resources.researched_for_good.text` dacda8a7
-
-Researched for good
 
 ### `panels:resources.row.text` a99b2a30
 

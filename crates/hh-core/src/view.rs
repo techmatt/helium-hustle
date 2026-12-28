@@ -807,22 +807,44 @@ pub struct BoredomView {
 pub struct CareerView {
     pub retirements: u32,
     pub best_run_days: u64,
-    pub best_run_credits: Fx,
-    /// (489) `best_run_credits` is what Act 1's end set, no run's.
+    /// (489) The best run's credits are what Act 1's end set, no run's.
     pub best_from_act1: bool,
-    pub best_run_shipments: u32,
-    pub peak_power: Fx,
     /// Credits the next run starts with (from the bests so far, this run excluded).
     pub starting_credits: Fx,
     /// The boredom growth multiplier from the career's longest run (371: boredom resistance).
     pub boredom_resistance: Fx,
-    pub lifetime_shipments: u32,
-    pub lifetime_credits_earned: Fx,
-    pub lifetime_days: u64,
-    pub lifetime_buildings_built: u32,
-    pub lifetime_research_completed: u32,
     /// (458) Over every timeline (`Saga::ideology_record`), not the timeline's bests of that name.
     pub max_ideology_ranks: BTreeMap<String, i64>,
+}
+
+/// (535) Stats' Runs compared: this timeline's runs so far. All of it starts again with a new
+/// timeline; the career's longest run ([`CareerView::best_run_days`]) alone is kept.
+#[derive(Debug, Clone, Serialize)]
+pub struct TimelineRunsView {
+    /// The best of each figure over the timeline's finished runs (each from whichever run did
+    /// best), Act 1's run and any with more than one Sandbox day left out; none before one ends.
+    pub best: Option<BestRunView>,
+    /// Every run of the timeline together, this one so far included.
+    pub total: RunTotalsView,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct BestRunView {
+    pub credits_earned: Fx,
+    pub shipments: u32,
+    pub buildings_built: u32,
+    pub research_completed: u32,
+    pub peak_energy: Fx,
+    pub days: u64,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct RunTotalsView {
+    pub credits_earned: Fx,
+    pub shipments: u32,
+    pub buildings_built: u32,
+    pub research_completed: u32,
+    pub days: u64,
 }
 
 /// What the next run would start with if this one retired now (forced or not).
@@ -930,8 +952,9 @@ pub struct View {
     pub talents: Vec<crate::state::TalentSetup>,
     /// The startup program's slot (293).
     pub startup: Option<u32>,
-    /// (458) The career holds a research kept for good ([`research::holds_kept`]).
-    pub kept_research: bool,
+    /// (458) The research the career keeps for good ([`research::kept`]), gone from `research`:
+    /// (535) its cards, for the hovers that name it.
+    pub kept_research: Shown<Vec<ResearchView>>,
     /// The longest name a saved program or talent setup takes (360: the libraries have no cap).
     pub loadout_name_max: usize,
     /// The readings a condition may use now.
@@ -1001,6 +1024,7 @@ pub struct View {
     /// (299) "Send excess production to projects" is on (the Projects screen's checkbox).
     pub excess_to_projects: bool,
     pub career: CareerView,
+    pub timeline_runs: Shown<TimelineRunsView>,
     pub next_run: Shown<NextRunView>,
     /// The last finished run's summary, if any.
     pub last_run: Option<LastRun>,
@@ -1231,7 +1255,7 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool, peek: bool) -> Vie
         library: g.career.library.clone(),
         talents: g.career.talents.clone(),
         startup: g.career.startup,
-        kept_research: crate::modules::research::holds_kept(g),
+        kept_research: Shown::new(skip, "kept_research", || lab::kept(r, g)),
         loadout_name_max: r.p.programs.loadout_name_max,
         readings,
         verbs,
@@ -1270,6 +1294,7 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool, peek: bool) -> Vie
         ideology_effects: Shown::new(skip, "ideology_effects", || ideology_effects::effects(r, g)),
         ideology_funding: Shown::new(skip, "ideology_funding", || ideology_effects::funding(r, g)),
         career: stats::career(r, g),
+        timeline_runs: Shown::new(skip, "timeline_runs", || stats::timeline_runs(g)),
         next_run,
         last_run: g.career.last_run.clone(),
         last_run_why: g.career.last_run.as_ref().map(|l| {

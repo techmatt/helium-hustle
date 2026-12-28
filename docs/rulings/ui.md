@@ -75,7 +75,7 @@ right panel and popups [story-popups.md](story-popups.md); art direction and ref
   Retirement view (Uptime, Longest run), the retirement summary (Longest run and, its run's
   first row, Uptime, the two alike after a record run: Matt, Dec 23; 475), Stats and the Timeline view's
   runs. Calendar dates and program readings keep theirs; *defaults:* so do the hands-free marker and the
-  achievements' progress (days), and Stats' "Years played" (a career's total).
+  achievements' progress (days).
 - **Program slots are letters (2026-11-27; 129).** Slots are A to E everywhere: tabs, hovers,
   loadouts and program text (`load "X" into B`, 360; a number reads too, `into 2`); a slot with no processor shows only its letter. Every card lists resources in the
   left Resources panel's order, land in its panel position (129, parked P2).
@@ -118,10 +118,23 @@ right panel and popups [story-popups.md](story-popups.md); art direction and ref
 - **The Menu (Options before 396) and cheats**: [ui-options.md](ui-options.md) (split in 375).
 - **Stats (Matt, Dec 14; 368).** Each resource's breakdown opens with a bold, ruled-off Net
   row (its sources summed, last day and average; Matt, Dec 24, 496: before the cap cuts it, as the
-  Resources list's rate; what the cap threw away is a gray, unsigned "At cap, lost" row under it); Career labels carry no qualifiers, "Years
-  played" in years; the four bests sit in their own section, "Career bests (Act 2 runs)",
-  the qualifier in the heading only (Matt via 398's prompt: Act 1's run sets no record); Active modifiers list each source and its own share under the total (one
+  Resources list's rate; what the cap threw away is a gray, unsigned "At cap, lost" row under it).
+  Active modifiers list each source and its own share under the total (one
   source on the same line), percents to at most one place.
+- **The Stats page's layout (Matt, Dec 27; 535).** Laid out as Retirement is, with no art, each figure
+  close to its label. Top down: this run's tiles, Retirement's own component (`RunTiles.tsx`), with base
+  boredom growth and its phase as a seventh, no fold; Boredom in one card beside them (this run, last day,
+  average; a row a source, the net, the current total); a card a resource, packed by height into columns
+  that leave no hole (`Packed.tsx`), **every source listed, none behind a "more"**; Runs compared, one
+  table (this run, the timeline's best, its total so far) in place of 368's and 398's Career and Career
+  bests; Active modifiers in two or three columns of cards by what they affect, then Project rewards alike.
+  A modifier's line is its effect and its source, never one thing twice. A column with nothing yet
+  says so in words, never 0. *Facts:* a fall resets every compared figure and the count of retirements;
+  only the longest run outlasts it, so that has its own tile, "kept across timelines". *Defaults (535):* the
+  best is per figure, over the timeline's finished runs, leaving out Act 1's and any with over one Sandbox day, while
+  the total counts Act 1's; no Runs compared before the calendar is revealed; the peak has no total; a
+  source whose name is only its effect goes by where it is from ("Serenity talent (Cortex)", "Industry
+  track upgrade"); packed cards stay put until a real hole opens.
 - **The autoplayer toolbar (Matt, 2026-11-28; 158):** [sim-debug.md](sim-debug.md), *The live autoplayer*.
 - **Screenshots stay out of git (2026-11-22; changed 2026-12-04, 245, 2026-12-08, 298,
   2026-12-22, 453, and 2026-12-27, 518).**

@@ -253,22 +253,6 @@ export function BoredomBar({ v, full = false }: { v: View; full?: boolean }) {
   return <Bar frac={Number(amount) / Number(v.boredom.cap)} tone="red" label={`${boredomAmount(amount)} / ${num(v.boredom.cap)}`} />;
 }
 
-/** A two-column key/value table (Stats, Retirement). */
-export function Rows({ rows }: { rows: [ComponentChildren, ComponentChildren][] }) {
-  return (
-    <table class="grid-table kv">
-      <tbody>
-        {rows.map(([k, val], i) => (
-          <tr key={i}>
-            <td>{k}</td>
-            <td class="num">{val}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}
-
 /** How long an open section must be on screen before its unread items count as read. */
 const READ_MS = 1000;
 
@@ -614,6 +598,15 @@ export function Breakdown({ v, id, avg = false, net = false }: { v: View; id: st
         </tbody>
       </table>
       )}
+      <BreakdownNotes v={v} b={b} />
+    </div>
+  );
+}
+
+/** What a breakdown says under its table: the rank that changes it, then who went short of it. */
+export function BreakdownNotes({ v, b }: { v: View; b: View['breakdown'][number] }) {
+  return (
+    <>
       {b.rank && (
         <p class="muted breakdown-rank" data-testid="breakdown-rank">
           <PanelLine id="resources.breakdown_rank" vars={{ rank: b.rank.label, change: percentChange(b.rank.value) }} />
@@ -629,7 +622,7 @@ export function Breakdown({ v, id, avg = false, net = false }: { v: View; id: st
           ))}
         </ul>
       )}
-    </div>
+    </>
   );
 }
 

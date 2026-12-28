@@ -243,8 +243,10 @@ fn the_language_opens_through_its_researches() {
     assert_eq!(g.amount("science"), f("0"), "500 science");
     assert_eq!(locked(&g), [None, meta.clone(), meta]);
     assert!(!shown(&g, "conditional_logic"), "bought for good");
-    // 458: any one of them, and the Retirement panel names the research kept for good.
-    assert!(r.view(&g).kept_research && !r.view(&r.new_game(7)).kept_research);
+    // 458: the view keeps the research kept for good apart, each with its card (535).
+    let kept: Vec<_> = r.view(&g).kept_research.iter().map(|x| (x.id, x.done)).collect();
+    assert_eq!(kept, [("programming", true), ("conditional_logic", true)]);
+    assert!(r.view(&r.new_game(7)).kept_research.is_empty());
     // The locked line is passed free: the program goes on, nothing loaded.
     let saved = vec![Entry::command("idle", 1)];
     g.career.library.push(Loadout::new("Late", saved.clone()));

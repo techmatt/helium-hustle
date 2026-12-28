@@ -120,6 +120,9 @@ export interface EffectGroup {
   /** (334) The group as a full sentence, which a project's card shows; absent elsewhere, and
    * (495) on what a project makes a day, whose `target` is empty: its items alone. */
   sentence?: string;
+  /** (535) What a live modifier affects: `stats.area_<area>` titles its card (Stats' Active
+   * modifiers; absent elsewhere). */
+  area?: string;
 }
 
 /** A building card's effect line, per working copy, lasting modifiers in, transient states out. */
@@ -1240,19 +1243,18 @@ export interface Activity {
 export interface CareerView {
   retirements: number;
   best_run_days: number;
-  best_run_credits: Fx;
-  /** (489) `best_run_credits` is what Act 1's end set, no run's. */
+  /** (489) The best run's credits are what Act 1's end set, no run's. */
   best_from_act1: boolean;
-  best_run_shipments: number;
-  peak_power: Fx;
   starting_credits: Fx;
   boredom_resistance: Fx;
-  lifetime_shipments: number;
-  lifetime_credits_earned: Fx;
-  lifetime_days: number;
-  lifetime_buildings_built: number;
-  lifetime_research_completed: number;
   max_ideology_ranks: Record<string, number>;
+}
+
+/** (535) This timeline's runs so far (hh-core `view::TimelineRunsView`): the best of each figure
+ * over its finished runs (null before one ends), and all of them with this one together. */
+export interface TimelineRuns {
+  best: { credits_earned: Fx; shipments: number; buildings_built: number; research_completed: number; peak_energy: Fx; days: number } | null;
+  total: { credits_earned: Fx; shipments: number; buildings_built: number; research_completed: number; days: number };
 }
 
 /** (489) One thing the next run starts with (hh-core `view::StartRow`) and its parts by source. */
@@ -1896,8 +1898,8 @@ export interface View {
   talents: { name: string; setup: unknown }[];
   /** The startup program's library slot (293). */
   startup: number | null;
-  /** (458) The career holds a research bought once for good (the Programs three, Accelerated Scheduling). */
-  kept_research: boolean;
+  /** (458) The research the career keeps for good, which `research` leaves out: its cards (535). */
+  kept_research: ResearchView[];
   /** The longest name a saved program or talent setup takes (360: no cap on either library). */
   loadout_name_max: number;
   readings: ReadingView[];
@@ -1953,6 +1955,7 @@ export interface View {
   /** "Send excess production to projects" is on (299). */
   excess_to_projects: boolean;
   career: CareerView;
+  timeline_runs: TimelineRuns;
   next_run: NextRunView;
   last_run: LastRun | null;
   /** Why it ended, the run summary's line (content/messages.json). */

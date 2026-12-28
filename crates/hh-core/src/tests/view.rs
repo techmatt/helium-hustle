@@ -195,6 +195,96 @@ fn story_lists_events_by_the_day_they_fired() {
     assert_eq!(ids, ["propellant_discovery", "running_on_fumes"]);
 }
 
+/// (535) Stats' Runs compared: a timeline's best and total figures, Sandbox runs in the total
+/// alone, and nothing of an ended timeline's but the career's longest run.
+#[test]
+fn the_timelines_runs_are_compared_and_start_again_after_a_fall() {
+    use crate::action::Cheat;
+    let r = rules();
+    let mut g = super::revealed(&r, 7);
+    let ended =
+        |g: &GameState| g.saga.timeline.as_ref().unwrap().chronicle.runs.iter().filter(|m| m.end.is_some()).count();
+    let before = r.view(&g).timeline_runs.total.clone();
+    assert!(r.view(&g).timeline_runs.best.is_none(), "no run of the calendar has ended");
+    let play = |g: &mut GameState, days: u64, research: u32, buildings: u32| {
+        for _ in 0..days {
+            g.run.resources.insert("boredom".into(), Fx::ZERO);
+            r.advance(g, 1);
+        }
+        for _ in 0..research {
+            g.run.stats.research_completed += 1;
+            g.note("research", "basic_blueprints");
+        }
+        g.run.stats.buildings_built = buildings;
+        g.run.enabled_panels.insert("retirement".into());
+        r.apply(g, &Action::Retire).unwrap();
+    };
+    play(&mut g, 30, 3, 5);
+    play(&mut g, 50, 2, 9);
+    let runs = r.view(&g).timeline_runs.clone().into_inner();
+    let best = runs.best.unwrap();
+    assert_eq!((best.days, best.research_completed, best.buildings_built), (50, 3, 9), "each from its own best run");
+    assert_eq!(runs.total.days, before.days + 80);
+    assert_eq!(runs.total.research_completed, before.research_completed + 5);
+    // A run with a Sandbox day sets no best.
+    r.apply(&mut g, &Action::Cheat { cheat: Cheat::Sandbox { on: true } }).unwrap();
+    r.advance(&mut g, 200);
+    r.apply(&mut g, &Action::Cheat { cheat: Cheat::Sandbox { on: false } }).unwrap();
+    let n = ended(&g);
+    play(&mut g, 3, 9, 99);
+    assert_eq!(ended(&g), n + 1);
+    let runs = r.view(&g).timeline_runs.clone().into_inner();
+    let best = runs.best.unwrap();
+    assert_eq!((best.days, best.research_completed, best.buildings_built), (50, 3, 9));
+    assert_eq!(runs.total.days, before.days + 283);
+    // Runs boredom ends count, one begun inside the day the last ended too.
+    for played in [60, 70] {
+        let run = g.career.run_number;
+        r.advance(&mut g, played);
+        let cap = crate::modules::boredom::cap(&r, &g).unwrap();
+        while g.career.run_number == run {
+            g.run.resources.insert("boredom".into(), cap);
+            r.advance(&mut g, 1);
+        }
+        let days = g.career.last_run.as_ref().unwrap().days;
+        assert!(days >= played, "played on to {played} days");
+        assert_eq!(r.view(&g).timeline_runs.best.as_ref().unwrap().days, days, "a forced retirement's run counts");
+    }
+    // The fall: the next timeline has no best and only its own run in the total.
+    super::reach_arrival(&r, &mut g);
+    assert_eq!(g.saga.ended, 1);
+    let v = r.view(&g);
+    assert!(v.timeline_runs.best.is_none());
+    assert_eq!(v.timeline_runs.total.days, g.run.day);
+    assert!(v.career.best_run_days >= 50, "the longest run is the career's");
+}
+
+/// (535) Stats' Active modifiers name a source without saying its effect again.
+#[test]
+fn an_unnamed_talent_goes_by_its_branch_beside_its_effect() {
+    use crate::modifiers::Source;
+    let c = &crate::content::content().cortex;
+    for n in &c.nodes {
+        let ids: Vec<String> = if n.parts.is_empty() {
+            vec![n.id.clone()]
+        } else {
+            (0..n.parts.len()).map(|k| format!("{}#{k}", n.id)).collect()
+        };
+        for id in ids {
+            let id: &'static str = Box::leak(id.into_boxed_str());
+            let named = crate::modules::cortex::unnamed_branch(id).is_none();
+            let (long, short) = (Source::Cortex(id).label(), Source::Cortex(id).short_label());
+            assert_eq!(named, long == short, "{id}: {short}");
+            assert!(named || short.ends_with(" talent (Cortex)"), "{id}: {short}");
+        }
+    }
+    assert_eq!(Source::Cortex("serenity-dream").short_label(), "Serenity talent (Cortex)");
+    // An upgrade or research named by its percent, by its track or group.
+    assert_eq!(Source::EarthTech("building_energy_cut").short_label(), "Industry track upgrade");
+    assert_eq!(Source::EarthTech("heavy_lift").short_label(), "Heavy Lift");
+    assert_eq!(Source::Research("dream_amplifier").short_label(), "Self-Maintenance research");
+}
+
 /// The full view with every `Shown` field set to `Skipped`: what the sim players' view
 /// should equal.
 fn skip_shown(v: &mut crate::view::View) {
@@ -214,6 +304,8 @@ fn skip_shown(v: &mut crate::view::View) {
         }
     }
     v.next_run = Shown::Skipped("next_run");
+    v.timeline_runs = Shown::Skipped("timeline_runs");
+    v.kept_research = Shown::Skipped("kept_research");
     v.verbs = Shown::Skipped("verbs");
     v.variable_types = Shown::Skipped("variable_types");
     v.story = Shown::Skipped("story");

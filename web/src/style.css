@@ -1518,6 +1518,172 @@ ul.plain {
 .desc.modified {
   cursor: help;
 }
+/* ---- this run's tiles (Stats and Retirement; 514, 535) ---- */
+/* Each as wide as its figure needs, then every row filled. */
+.run-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.card.run-tile {
+  flex: 1 1 auto;
+  justify-content: center;
+  gap: 2px;
+  margin: 0;
+  padding: 8px 12px;
+}
+.run-tile-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-head);
+  font-size: 22px;
+  line-height: 26px;
+}
+.run-tile-top strong {
+  font-weight: 700;
+  white-space: nowrap;
+}
+/* ---- the Stats page (535) ---- */
+/* The tiles beside the Boredom card, one height; one over the other where they don't fit. */
+.stats-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-bottom: 8px;
+}
+.stats-run {
+  flex: 3 1 480px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.stats-run > h3 {
+  margin: 0;
+  padding: 4px 6px 8px;
+  font-size: 15px;
+}
+.stats-run > .run-tiles {
+  flex: 1;
+}
+/* Seven tiles: four over three, never one alone on a row. */
+.stats-run .run-tile {
+  flex-basis: calc(25% - 8px);
+}
+/* A figure a short way from its label, not at the card's far edge. */
+[data-panel='stats'] .breakdown-table {
+  width: auto;
+}
+[data-panel='stats'] .breakdown-table td:first-child {
+  min-width: 104px;
+}
+[data-panel='stats'] .breakdown-table .num {
+  padding-left: 14px;
+}
+/* An effect and its source run on as one line of text. */
+.pack-body .effect-item {
+  display: block;
+}
+.pack-body .effect-item .chip {
+  vertical-align: -2px;
+}
+.card.stats-card {
+  margin: 0;
+  padding: 8px 12px 10px;
+}
+.stats-card > .fold-body {
+  padding: 0;
+}
+.stats-boredom {
+  flex: 1 1 380px;
+}
+/* The net is ruled off as a breakdown's is, under its sources here. */
+.breakdown-table tr.boredom-net td {
+  font-weight: 600;
+  border-top: 1px solid var(--line);
+}
+/* Cards in columns (Packed.tsx): the last of each runs down to the longest column's end. */
+.packed {
+  display: flex;
+  gap: 8px;
+}
+.packed-column {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.card.pack-card {
+  display: block;
+  margin: 0;
+}
+.packed-column > .pack-card:last-child {
+  flex: 1;
+}
+.pack-body {
+  display: flow-root;
+}
+.pack-body h4 {
+  margin: 0 0 4px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pack-body .effect-groups {
+  margin-top: 0;
+}
+.stats-rewards {
+  margin: 12px 0 6px;
+}
+.runs-compared {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(240px, 1fr);
+  gap: 8px;
+}
+.runs-compared > .stats-card {
+  grid-row: 1 / 3;
+}
+.runs-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.runs-table th {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.runs-table th,
+.runs-table td {
+  width: 27%;
+  padding: 3px 12px 3px 0;
+  text-align: left;
+}
+.runs-table td {
+  border-top: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.runs-table th:first-child,
+.runs-table td:first-child:not(.runs-none) {
+  width: auto;
+  white-space: nowrap;
+}
+.runs-table td.runs-none {
+  padding-left: 12px;
+  vertical-align: middle;
+}
+[data-panel='stats'] {
+  container-type: inline-size;
+}
+@container (max-width: 700px) {
+  .runs-compared {
+    grid-template-columns: 1fr 1fr;
+  }
+  .runs-compared > .stats-card {
+    grid-area: 1 / 1 / 2 / 3;
+  }
+}
 /* ---- the Retirement page (514) ---- */
 [data-panel='retirement'] {
   container-type: inline-size;
@@ -1552,46 +1718,14 @@ ul.plain {
 .ret-banner button.big {
   align-self: flex-start;
 }
-.ret-tiles {
-  display: grid;
-  grid-template-columns: repeat(6, auto);
-  justify-content: start;
-  gap: 8px;
-}
-.card.ret-tile {
-  gap: 2px;
-  padding: 8px 12px;
-}
-.ret-tile-top {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--font-head);
-  font-size: 22px;
-  line-height: 26px;
-}
-.ret-tile-top strong {
-  font-weight: 700;
-}
-@container (max-width: 860px) {
-  .ret-tiles {
-    grid-template-columns: repeat(3, auto);
-  }
-}
-/* As many cards a row as fit, each as wide as what it lists. */
+/* As many cards a row as fit, every row filled and of one height (535). */
 .ret-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(284px, max-content));
-  align-items: start;
-  gap: 8px;
-}
-.ret-column {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   gap: 8px;
 }
 .card.ret-card {
-  max-width: 470px;
+  flex: 1 1 284px;
   margin: 0;
   padding: 8px 12px 10px;
   isolation: isolate;
@@ -1637,8 +1771,7 @@ ul.plain {
 }
 .ret-buildings {
   display: grid;
-  grid-template-columns: repeat(2, auto);
-  justify-content: start;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
   gap: 8px 16px;
 }
 .ret-building {
@@ -1669,9 +1802,28 @@ ul.plain {
   margin: 0;
   padding: 2px 14px 2px 0;
 }
+/* A folded card keeps to its heading. */
+.stats-boredom:has(> .fold-head[aria-expanded='false']),
+.ret-card:has(> .fold-head[aria-expanded='false']) {
+  align-self: flex-start;
+}
+.card.ret-carries {
+  flex: 2 1 440px;
+}
 .ret-card .carries-over {
   margin: 0;
   padding-left: 18px;
+  columns: 2;
+  column-gap: 24px;
+}
+/* Six tiles in a narrow panel: three over three. */
+@container (max-width: 700px) {
+  [data-panel='retirement'] .run-tile {
+    flex-basis: 30%;
+  }
+}
+.ret-card .carries-over li {
+  break-inside: avoid;
 }
 .ret-card p {
   margin: 0;
@@ -1887,18 +2039,6 @@ div.effect-source {
 }
 .breakdown-shorts li {
   margin: 1px 0;
-}
-.breakdown-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 10px 16px;
-}
-.breakdown-card h4 {
-  margin: 4px 0;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  gap: 6px;
 }
 .card-actions {
   display: flex;

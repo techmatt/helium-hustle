@@ -614,7 +614,7 @@ pub struct Career {
     pub max_ideology_ranks: BTreeMap<String, i64>,
     pub max_ideology_scores: BTreeMap<String, Fx>,
     /// Most energy buildings made in one day in any finished run (folded in at retirement;
-    /// display only: the Retirement and Stats pages).
+    /// display only: the Stats page).
     pub peak_power: Fx,
     pub flags: BTreeSet<String>,
     pub researched: BTreeSet<String>,
