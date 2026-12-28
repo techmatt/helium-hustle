@@ -12,13 +12,13 @@ The grid and the tracks' levers: [earth-tech.md](earth-tech.md). A cost is a pro
 | 2 | Meditation Garden | Pick one: building or passive | Pick one of the parts below |  |
 | 2a | Meditation Garden | building | You set aside a quiet place to let your mind wander. Building Meditation Garden: every Dream's relief +0.5. |  |
 | 2b | Ideology gain +15% | passive | Fund commands: +15% Gain to its own ideology. |  |
-| 3 | Carrier-class | ship | Earth's yards build Carriers (big: missiles and flak). |  |
+| 3 | Cutter-class | ship | Earth's yards build Cutters (light). |  |
 | 4 | — | empty |  |  |
 | 5 | Broadcast Tower | project | Project Broadcast Tower (40,000 Credits, 2,000 Circuit Boards, 10,000 Energy): Every market's resting demand rises from 50% to 60%. | Promote commands: +10% Demand level gained. |
 | 6 | Mining Charter | project | Project Mining Charter (20,000 Credits, 1,500 Helium-3): You gain 25% more land at once, free. You gain 25% more land from each purchase and at each run's start, rounded down. |  |
 | 7 | Philanthropy Foundation | project | Project Philanthropy Foundation (20,000 Credits, 1,000 Science): Fund commands cost 50% less. |  |
 | 8 | Society Axiom | Axiom, passive | Cortex: +1 Serenity Axiom. Cortex: +1 Talent point. | Income: +10% Every credit earned. |
-| 9 | Ark-class | ship | Earth's yards build Arks (big: repair and flak). |  |
+| 9 | Carrier-class | ship | Earth's yards build Carriers (heavy). |  |
 | 10 | Fusion Accord | project | Project Fusion Accord (35,000 Credits, 1,500 Helium-3, 1,000 Science): Helium-3 launches pay 50% more. |  |
 | 11 | — | empty |  |  |
 | 12 | Unity | passive | Fund commands: −50% Cut to the other ideologies. |  |

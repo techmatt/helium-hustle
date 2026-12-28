@@ -69,7 +69,7 @@ its gain key, 1 with no talent), so by the arrival `passive_per_day × days_per_
 the timeline's years (timeline 1's from the reveal, a later one's from 2100): about 29% of a
 track in timeline 1 and 36% in a later one, up to 47% with the three projects standing from its first day, more with institutes and Knowledge Exchanges. Every track ends at its capstone (1,000,000, Fringe's too); points a track gets
 past its capstone stay on it and reach nothing.
-Shipyard output no longer reads the tracks ([production.md](production.md)). The second ship row of each track (Ranger, Dreadnought, Ark) lies
+Shipyard output no longer reads the tracks ([production.md](production.md)). The second ship row of each track (Dreadnought, Ranger, Carrier) lies
 in row 9, past half the track.
 
 **The funnel** is a setting, `set_earth_tech_funnel {percent}`: 0 to 100 in steps of

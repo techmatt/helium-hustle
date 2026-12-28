@@ -6,7 +6,7 @@
 //! production (ship points a year by the calendar, 255) times the fill of Earth
 //! concern's bar (226), which runs from every timeline's first day (timeline 1's: the
 //! reveal, 325), starts at `concern_start`, rises a day (more with scouts here) and never
-//! falls; the points are spent on ships, each drawn from the open types (236). Ships go after scouts automatically and
+//! falls; the points are spent on ships, an equal part on each open type (542). Ships go after scouts automatically and
 //! fire only where they are, at their scout's point; with no scout here they go home to
 //! Earth. Every scout alive raises the swarm's intel each day; each intel rank makes the
 //! swarm stronger against human ships. The unit types are rows of the battle config
@@ -29,10 +29,11 @@ use crate::state::{GameState, Point, Scout, ScoutGone, SentCredits, Swarm, Timel
 /// to hunt goes home to.
 pub const HOME: Point = Point { x: Fx::ZERO, y: Fx::ZERO };
 
-/// A new warship of type `kind`: at Earth, at full hull, on calendar day `day`.
-pub fn new_ship(kind: String, day: u64) -> Warship {
+/// A new warship of type `kind`: at Earth, at full hull, on calendar day `day`; `yours`: built
+/// by the player's own project.
+pub fn new_ship(kind: String, day: u64, yours: bool) -> Warship {
     let hull = super::arrival::full_hull(&kind);
-    Warship { kind, from: HOME, at: HOME, depart: day, land: day, target: None, hull }
+    Warship { kind, from: HOME, at: HOME, depart: day, land: day, target: None, hull, yours }
 }
 
 /// The flag the Swarm Jammer project's completion holds (248, Fringe's capstone): while it
@@ -89,13 +90,13 @@ pub static DEF: ModuleDef = ModuleDef {
             param("concern_per_scout_day", K::Fx, Some(("0", "1000000")), "alert level each scout alive adds a day"),
             param("production_base", K::Fx, Some(("0", "1000000000")), "shipyard output's ship points a year at 2100's start, before multipliers (warship output is shipyard output times the alert level's fill)"),
             param("production_growth", K::Fx, Some(("0", "1000000000")), "ship points a year shipyard output gains each calendar year from 2100 (by the calendar: a year's output is the same in every timeline)"),
-            param("launch_bonus_max", K::Fx, Some(("0", "100")), "shipments raise shipyard output (270): its most extra share from this timeline's launches (0.25 is +25%), approached, never reached"),
+            param("launch_bonus_max", K::Fx, Some(("0", "100")), "shipments raise shipyard output (270): its most extra share from this timeline's launches (1.5 is +150%), approached, never reached"),
             param("launch_bonus_half", K::Fx, Some(("0.000001", "1000000000")), "the timeline's launches (each weighted by how full it was) that give half of launch_bonus_max"),
-            param("last_credits_points", K::Fx, Some(("0", "1000000")), "ship points each credit left at a retirement gives Earth's shipyards (526; 528: about three quarters of what a credit's worth buys as the player's own ships, averaged over the classes)"),
+            param("last_credits_points", K::Fx, Some(("0", "1000000")), "ship points each credit left at a retirement gives Earth's shipyards (526; 528: about three quarters of what a credit's worth buys as the player's own ships, AEGIS aside)"),
             param("fight_seconds_per_day", K::Fx, Some(("0", "86400")), "a calendar day at a scout's point is this many seconds of a warship's battle fire (its attacks' strength over their targets, a second)"),
             param("travel_per_speed", K::Fx, Some(("0.000001", "1000000")), "field units a calendar day per unit of a unit's battle speed"),
         ],
-        rng: &[SCOUTS, battle::fleet::WARSHIPS],
+        rng: &[SCOUTS],
     }],
 };
 
@@ -370,10 +371,10 @@ pub fn wave_strength(r: &Rules, g: &GameState, wave: usize) -> Fx {
 /// A warship's damage a calendar day to a scout where they meet, before intel: the
 /// battle's fire at a coarse step (232, `battle::coarse_hit`): `fight_seconds_per_day` of
 /// its attacks on one target in reach, at combat strength `strength` (`combat_strength`:
-/// the config's times ship tech), with the battle's counter on the scout's type and the
-/// damage pairs of the types `beside` it there (238).
-fn ship_damage(r: &Rules, kind: &str, scout: &str, beside: &[&str], strength: Fx) -> Fx {
-    battle::coarse_hit(battle::shipped(), kind, scout, beside, strength, r.p.scouts.fight_seconds_per_day)
+/// the config's times ship tech), with the ship's color's multiplier on the
+/// scout's type (1: no color beats a scout).
+fn ship_damage(r: &Rules, kind: &str, scout: &str, strength: Fx) -> Fx {
+    battle::coarse_hit(battle::shipped(), kind, scout, strength, r.p.scouts.fight_seconds_per_day)
 }
 
 /// The warships fighting scout `s` on day `d`: those after it, at rest at its point, with
@@ -387,8 +388,7 @@ pub fn hunters_here<'a>(ships: &'a [Warship], s: &Scout, d: u64) -> Vec<&'a Wars
 
 /// The warships `here`'s damage a calendar day to a scout of type `scout`, before intel.
 pub fn hunters_hit(r: &Rules, here: &[&crate::state::Warship], scout: &str, strength: Fx) -> Fx {
-    let beside: Vec<&str> = here.iter().map(|w| w.kind.as_str()).collect();
-    here.iter().fold(Fx::ZERO, |h, w| h + ship_damage(r, &w.kind, scout, &beside, strength))
+    here.iter().fold(Fx::ZERO, |h, w| h + ship_damage(r, &w.kind, scout, strength))
 }
 
 /// Calendar days from point `a` to point `b` at battle speed `speed`: the distance over
@@ -561,15 +561,10 @@ pub fn day(r: &Rules, g: &mut GameState, in_gap: bool) {
         bank: sw.points,
         sent: sw.sent.as_ref().map_or(Fx::ZERO, |s| s.left),
         building: std::mem::take(&mut sw.building),
-        next: sw.next.take(),
+        spent: std::mem::take(&mut sw.spent),
     };
-    // The types open are read only when a ship is drawn (305: most days none is); only
-    // the draw's stream moves in between, which they don't read.
-    let done = yard.day(cfg, d, || {
-        let open = super::earth_tech::open_ships(g);
-        battle::fleet::draw(cfg, &open, g.stream(battle::fleet::WARSHIPS))
-    });
-    (sw.points, sw.building, sw.next) = (yard.bank, yard.building, yard.next);
+    let done = yard.day(cfg, d, || super::earth_tech::open_ships(g));
+    (sw.points, sw.building, sw.spent) = (yard.bank, yard.building, yard.spent);
     if let Some(s) = &mut sw.sent {
         s.left = yard.sent;
     }
@@ -580,7 +575,7 @@ pub fn day(r: &Rules, g: &mut GameState, in_gap: bool) {
         if told {
             g.note("warships", &format!("launched_{id}"));
         }
-        sw.ships.push(new_ship(id, d));
+        sw.ships.push(new_ship(id, d, false));
     }
     // Scouts: one whose dwell is up darts to a new point, away from its last and the
     // other scouts'.
@@ -624,7 +619,7 @@ pub fn day(r: &Rules, g: &mut GameState, in_gap: bool) {
         if w.land > d || w.at == goal {
             continue;
         }
-        let speed = cfg.ship(&w.kind).map(|s| s.speed).unwrap_or(Fx::ONE);
+        let speed = cfg.ship(&w.kind).map(|s| s.class.speed).unwrap_or(Fx::ONE);
         let land = d + travel_days(r, w.at, goal, speed);
         let w = &mut sw.ships[i];
         (w.from, w.at, w.depart, w.land) = (w.at, goal, d, land);

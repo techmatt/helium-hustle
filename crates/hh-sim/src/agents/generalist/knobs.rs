@@ -41,7 +41,6 @@ pub const KNOBS: &[&str] = &[
     "theorems",
     "dream_any",
     "ship_reach",
-    "ship_band",
     "theorem_max",
     "by_return",
     "ship_goods",
@@ -59,7 +58,6 @@ pub const KNOBS: &[&str] = &[
     "idle_reserve",
     "dream_procs",
     "boredom_value",
-    "roster_band",
     "ship_only",
     "ship_pref",
     "one_view",
@@ -232,11 +230,10 @@ pub struct Generalist {
     /// `plain=1` (433, casual's; off): plain-line programs only, so no `up to rank K` on the
     /// Fund line whatever `rank_line` says. Strategy, not a rule: what a tier knows to do (Matt, 2026-12-21).
     pub(super) plain: bool,
-    /// `simple_ships=1` (433, casual's and medium's; off): the simple ship rule. The open
-    /// class of most strength per price is funded (one already paid into is still finished
-    /// first, `ship_finish`), with no band or roster pick (`ship_band`, `roster_band`), no
-    /// late-run rule (`ship_day`) and no reach test
-    /// (`ship_reach`). Strategy, not a rule.
+    /// `simple_ships=1` (433, casual's and medium's; off): the simple ship rule. One
+    /// ship of the shortest color is funded (one already paid into is still finished first,
+    /// `ship_finish`), with no late-run rule (`ship_day`) and the reach test
+    /// (`ship_reach`) only for a heavy. Strategy, not a rule.
     pub(super) simple_ships: bool,
     /// `simple_talents=1` (449, casual's and medium's; off): the simple talent order in place of
     /// skilled's ([`cases::cortex_path`]). Strategy, not a rule.
@@ -256,9 +253,6 @@ pub struct Generalist {
     /// pick moved to late (a Dreadnought, the one least built) sat part paid at the arrival:
     /// 28% of the ship credits in the 378 baseline. Strategy, not a rule.
     pub(super) ship_reach: i64,
-    /// `ship_band=N` (378; percent, 80: 319's 4/5): a ship class within N% of the best
-    /// strength per price is as good a buy, and the one built least of those is funded.
-    pub(super) ship_band: i64,
     /// `theorem_max=N` (378; [`THEOREM_MAX`] by default): the dearest Abstract Theorems tier
     /// `theorems` makes the focus research, in science.
     pub(super) theorem_max: i64,
@@ -324,10 +318,6 @@ pub struct Generalist {
     /// at 100 the Nationalist's Dream almost never paid, so its tool never ran. Its read
     /// (with `dream_procs`): experiments/results/378_stronger_parameterized_generalist.
     pub(super) boredom_value: i64,
-    /// `roster_band=N` (378; percent, 33: 326's third): once the career has felled the
-    /// mothership and until Full Roster, a class not built this timeline within N% of the
-    /// best strength per price comes first.
-    pub(super) roster_band: i64,
     /// `ship_only=N` (385; the Ships group's Nth class in content order, 1-based; 0 off):
     /// only that class is funded (AEGIS, the table's project, aside).
     pub(super) ship_only: Option<&'static str>,
@@ -409,8 +399,7 @@ impl Generalist {
     pub fn new(k: &Knobs) -> Generalist {
         // (433: a look every `LOOK_GAP` days by default, was every 1 to 10.)
         let min_gap = k.get("min_gap", i64::from(crate::agents::LOOK_GAP)).max(1) as u64;
-        // `simple_ships` (433): the band, roster, late-run and reach rules off, whatever
-        // their own knobs say.
+        // `simple_ships` (433): the late-run rule off, whatever its own knob says.
         let simple = k.get("simple_ships", 0) > 0;
         let ship_knob = |name: &str, default: i64, off: i64| if simple { off } else { k.get(name, default) };
         Generalist {
@@ -465,8 +454,7 @@ impl Generalist {
             granting: None,
             judged: Vec::new(),
             rank_goal: None,
-            ship_reach: ship_knob("ship_reach", 50, 0).clamp(0, 10_000),
-            ship_band: ship_knob("ship_band", 80, 100).clamp(0, 100),
+            ship_reach: k.get("ship_reach", 50).clamp(0, 10_000),
             theorem_max: k.get("theorem_max", THEOREM_MAX).clamp(0, 1_000_000_000),
             by_return: k.get("by_return", 1) > 0,
             returns: k.get("returns", 4).clamp(0, 100),
@@ -489,7 +477,6 @@ impl Generalist {
             idle_reserve: k.get("idle_reserve", IDLE_RESERVE).clamp(0, 1_000_000_000),
             dream_procs: k.get("dream_procs", 8).clamp(0, 64) as u32,
             boredom_value: k.get("boredom_value", 300).clamp(0, 10_000),
-            roster_band: k.get("roster_band", 33).clamp(0, 100),
             ship_only: usize::try_from(k.get("ship_only", 0) - 1)
                 .ok()
                 .and_then(|i| content().projects.iter().filter(|p| p.group.as_deref() == Some("ships")).nth(i))

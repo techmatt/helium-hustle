@@ -88,7 +88,7 @@ pub struct SwarmView {
     pub combat_strength: Fx,
     /// Earth's fleet strength estimate at the hull it has now (258, 344, 348:
     /// `scouts::fleet_strength`, the rules' own) and the next wave's at today's intel
-    /// (`scouts::wave_strength`): counters and pairs ignored. `next_wave` is 1 until a wave
+    /// (`scouts::wave_strength`). `next_wave` is 1 until a wave
     /// is beaten, 0 once none is left to come.
     pub fleet_strength: Fx,
     pub next_wave: u32,
@@ -121,11 +121,60 @@ pub struct ArrivalView {
     pub begun: bool,
     pub next: Option<u64>,
     pub waves: u32,
+    /// What each wave would bring at today's intel (542), the first first.
+    pub makeup: Vec<WaveMakeup>,
     pub repair_days: i64,
     pub gap_days: u64,
     pub fights: Vec<WaveFight>,
     /// Each fight's battle summary (273, `battle_summary`), in the same order.
     pub summaries: Vec<super::BattleSummary>,
+}
+
+/// One arrival wave's units at today's intel (542): the types the colors fight, then the rest.
+#[derive(Debug, Clone, Serialize)]
+pub struct WaveMakeup {
+    pub wave: u32,
+    /// Its strength (`scouts::wave_strength`).
+    pub strength: Fx,
+    pub units: Vec<WaveUnitView>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct WaveUnitView {
+    pub kind: String,
+    pub name: String,
+    pub count: u32,
+    /// Its part of the wave's strength (0 to 1).
+    pub share: Fx,
+    /// The color that beats it (a track's id and name); none for the neutral ones.
+    pub beaten_by: Option<super::fleet_mix::ColorView>,
+}
+
+/// Wave `wave` (1-based) at today's intel.
+fn makeup(r: &Rules, g: &GameState, wave: usize, rank: u32) -> WaveMakeup {
+    let rules = battle::shipped();
+    let mut count: BTreeMap<&str, u32> = BTreeMap::new();
+    let extra = arrival::extra(r, rank);
+    for u in rules.cfg.waves.list[wave - 1].units.iter().chain(&extra) {
+        *count.entry(u.unit.as_str()).or_insert(0) += u.count;
+    }
+    let part = |id: &str, n: u32| battle::unit_strength(rules, id).mul_int(i64::from(n));
+    let total = count.iter().fold(Fx::ZERO, |s, (id, n)| s + part(id, *n));
+    let mut units: Vec<WaveUnitView> = rules
+        .cfg
+        .enemies
+        .iter()
+        .filter_map(|e| Some((e, *count.get(e.id.as_str())?)))
+        .map(|(e, n)| WaveUnitView {
+            kind: e.id.clone(),
+            name: e.name.clone(),
+            count: n,
+            share: if total > Fx::ZERO { part(&e.id, n) / total } else { Fx::ZERO },
+            beaten_by: super::fleet_mix::beats(&e.id),
+        })
+        .collect();
+    units.sort_by_key(|u| u.beaten_by.is_none());
+    WaveMakeup { wave: wave as u32, strength: scouts::wave_strength(r, g, wave), units }
 }
 
 /// One line of a breakdown: its label and amount.
@@ -204,7 +253,8 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
     let rank = scouts::rank(r, sw.intel);
     let strength = scouts::strength(r, rank);
     let dpy = r.p.economy.days_per_year;
-    let next_ship = sw.next.clone();
+    let open = earth_tech::open_ships(g);
+    let next_ship = battle::fleet::next_type(&open, &sw.spent).cloned();
     let ours = scouts::combat_strength(r, g);
     // The wave the arrival fights next (as `arrival::day` numbers it); 0 with none left.
     let next_wave = Some(t.battle.fights.len() as u32 + 1).filter(|&w| w as usize <= cfg.waves.list.len()).unwrap_or(0);
@@ -224,7 +274,7 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
             kind: k.kind.clone(),
             laid: k.laid,
             done: k.done,
-            cost: cfg.ship(&k.kind).map_or(Fx::ZERO, |s| s.cost),
+            cost: cfg.ship(&k.kind).map_or(Fx::ZERO, |s| s.class.cost),
             per_day,
             eta_days,
         })
@@ -340,11 +390,7 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
         production_growth_per_year: p.production_growth * crate::modifiers::modifier(r, g, "earth_production_mult"),
         production_mult_parts: parts("earth_production_mult"),
         building,
-        build_days: earth_tech::open_ships(g)
-            .into_iter()
-            .map(|s| (battle::fleet::build_days(cfg, &s), s))
-            .map(|(d, s)| (s, d))
-            .collect(),
+        build_days: open.iter().map(|s| (s.clone(), battle::fleet::build_days(cfg, s))).collect(),
         ship_tech: scouts::ship_tech(r, g),
         ship_tech_parts: parts("warship_strength_mult"),
         combat_strength: ours,
@@ -358,7 +404,7 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
         },
         intel_change_per_day: scouts::intel_after_day(r, g, sw.intel, sw.scouts.len()) - sw.intel,
         fleet,
-        open: earth_tech::open_ships(g),
+        open,
         area: AreaView { half_width: p.area_half_width, half_height: p.area_half_height, clear: p.area_clear },
         scouts: scouts_view,
         ships: sw
@@ -380,6 +426,7 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
             begun: t.battle.begun,
             next: t.battle.next,
             waves: cfg.waves.list.len() as u32,
+            makeup: (1..=cfg.waves.list.len()).map(|w| makeup(r, g, w, rank)).collect(),
             repair_days: r.p.arrival.repair_days,
             gap_days: arrival::gap_days(r),
             fights: t.battle.fights.clone(),

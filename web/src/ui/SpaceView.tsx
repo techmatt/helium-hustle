@@ -29,6 +29,7 @@ import type { Takeover } from './Takeover';
 import { Term } from './HelpCard';
 import { tip } from './helpText';
 import { fitCanvas } from './battleDraw';
+import { FleetMix, WaveMix } from './FleetMix';
 import { panelText } from '../panelText';
 
 /** The takeover the `space` nav tile opens (its tile shows from the career's first scout). */
@@ -419,8 +420,8 @@ function Matchup({ sw }: { sw: SwarmView }) {
       title={panelText('space.matchup')}
       term="fleet"
       big={
-        // 258: the fleet strength estimate (each ship's √(hull × fire) times its type's fitted
-        // worth, 319; at the hull it has now, 344) against the next wave at today's intel.
+        // 258: the fleet strength estimate (each ship's √(hull × fire) at the hull it has now, 344,
+        // times the fleet's mix, 542) against the next wave at today's intel.
         <span {...tip(panelText('space.strength_help'))}>
           <span class="space-earth-text" data-testid="space-fleet-strength"><PanelLine id="space.our_fleet" vars={{ strength: num(sw.fleet_strength, 0) }} />
           </span>
@@ -449,6 +450,7 @@ function Matchup({ sw }: { sw: SwarmView }) {
           ) : (
             <div class="muted"><PanelLine id="space.no_ship_tech" /></div>
           )}
+          {sw.battle.makeup.filter((w) => w.wave !== sw.next_wave).map((w) => <WaveMix key={w.wave} w={w} />)}
           <div class="space-swarm-text"><PanelLine id="space.intel_title" /></div>
           <Parts
             parts={[
@@ -462,6 +464,7 @@ function Matchup({ sw }: { sw: SwarmView }) {
         </>
       }
     >
+      {sw.battle.makeup.filter((w) => w.wave === sw.next_wave).map((w) => <WaveMix key={w.wave} w={w} />)}
       <Bar frac={intelFrac} tone="red" label={panelText('space.intel_bar', { intel: num(sw.intel, 0), next_rank_at: num(sw.next_rank_at, 0), rank: sw.rank + 1 })} />
     </Card>
   );
@@ -570,6 +573,7 @@ export function SpaceView({ s }: { s: Store }) {
   return (
     <div class="space" data-testid="space-view">
       <div class="space-cards">
+        <FleetMix m={v.fleet_mix} />
         <Production sw={sw} />
         <Shipyards sw={sw} />
         <Matchup sw={sw} />

@@ -6,7 +6,7 @@ Matt, Dec 25). Variables: [programs-variables.md](programs-variables.md); the te
 [../rulings/programs-lists.md](../rulings/programs-lists.md).
 
 ```
-PROJECT_LIST = [foundation grant, lunar cartography, picket]
+PROJECT_LIST = [foundation grant, lunar cartography, cutter]
 ACTIVE_PROJECT = PROJECT_LIST[run number]
 fund ACTIVE_PROJECT
 ```

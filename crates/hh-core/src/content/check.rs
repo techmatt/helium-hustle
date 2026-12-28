@@ -785,8 +785,8 @@ impl Content {
                     TechEffect::Ship { ship } => {
                         let cfg = &crate::battle::shipped().cfg;
                         need(
-                            cfg.ship(ship).is_some() && !cfg.warships.start.contains(ship),
-                            format!("{w}: ship {ship:?} must be a battle config ship type not open from the start"),
+                            cfg.ship(ship).is_some_and(|s| s.color.as_ref() == Some(&t.track)),
+                            format!("{w}: ship {ship:?} must be a battle config ship type in this track's color"),
                         )
                     }
                     TechEffect::Axiom { sector } => need(

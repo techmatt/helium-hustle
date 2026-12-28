@@ -126,16 +126,21 @@ fn a_wave_record_replays_exactly() {
     assert_eq!((res.outcome, res.fingerprint, res.ticks), (w.outcome, w.fingerprint, w.ticks));
 }
 
-/// Intel adds units to each wave, `intel_extra` a rank up to the cap.
+/// Intel adds units to each wave: `intel_extra` a rank, to the nearest unit, for the first
+/// `intel_extra_ranks` ranks.
 #[test]
 fn intel_adds_a_few_units_up_to_a_cap() {
     let r = rules();
     assert!(arrival::extra(&r, 0).is_empty());
-    let one: u32 = arrival::extra(&r, 1).iter().map(|u| u.count).sum();
     let p = &r.p.arrival;
-    assert_eq!(i64::from(one), p.intel_extra.values().sum::<i64>().min(p.intel_extra_cap));
-    let many: u32 = arrival::extra(&r, 1000).iter().map(|u| u.count).sum();
-    assert_eq!(i64::from(many), p.intel_extra_cap);
+    let of = |rank: u32| arrival::extra(&r, rank).iter().map(|u| (u.unit.clone(), u.count)).collect::<Vec<_>>();
+    let ranks = u32::try_from(p.intel_extra_ranks).unwrap();
+    for (unit, n) in of(ranks) {
+        let want = p.intel_extra[&unit].mul_int(i64::from(ranks)).round_whole();
+        assert_eq!(Fx::from_int(i64::from(n)), want, "{unit}");
+    }
+    assert!(of(1).len() < of(ranks).len(), "a rank adds too little of some type to make one");
+    assert_eq!(of(1000), of(ranks), "no more past the last rank");
 }
 
 /// A fought wave carries the intel rank's extra units.
@@ -168,7 +173,7 @@ fn ships_built_between_waves_join_the_next_at_full_hull() {
     // A head start (250: a ship takes its build time, longer than the gap): a keel all but
     // finished.
     let cfg = &crate::battle::shipped().cfg;
-    let cost = cfg.ship("picket").unwrap().cost;
+    let cost = cfg.ship("picket").unwrap().class.cost;
     let near = cost - crate::battle::fleet::keel_rate(cfg, "picket").mul_int(10);
     t.swarm.building.push(crate::state::Keel { kind: "picket".into(), laid: t.day - 900, done: near });
     r.advance(&mut g, arrival::gap_days(&r));
@@ -217,14 +222,11 @@ fn fleet_strength_sums_each_units_estimate_and_wave_1_grows_with_intel() {
     let r = rules();
     let mut g = revealed(&r, 3);
     let b = shipped();
-    // A Cutter's one beam: √(900 × 180) = 402.49 (337: 239's × 3); a Lancer's √(270 × 30) =
-    // 90; a Drone's burst √(36 × 12) = 20.78; a scout, with no weapon, nothing; each times the
-    // one display scale (281); a ship's also times its type's worth (319; 342: the Cutter's
-    // 1.28, so 515.19).
+    // A light's one beam: √(900 × 150) = 367.42; a Lancer's √(270 × 30) = 90; a Drone's burst
+    // √(36 × 12) = 20.78; a scout, with no weapon, nothing; each times the one display scale (281).
     let scale = b.cfg.waves.strength_scale;
     assert_eq!(unit_strength(b, "lancer"), Fx::from_int(90) * scale);
-    assert_eq!(b.cfg.ship("cutter").unwrap().worth, Fx::parse("1.28").unwrap());
-    assert_eq!((unit_strength(b, "cutter") / scale).floor_int(), 515);
+    assert_eq!((unit_strength(b, "cutter") / scale).floor_int(), 367);
     assert_eq!(unit_strength(b, "scout"), Fx::ZERO);
     assert_eq!(scouts::fleet_strength(&r, &g), Fx::ZERO, "no warships yet");
     let w1 = scouts::wave_strength(&r, &g, 1);
@@ -239,7 +241,17 @@ fn fleet_strength_sums_each_units_estimate_and_wave_1_grows_with_intel() {
     cheat(&r, &mut g, Cheat::Warships { count: 6 });
     let t = g.saga.timeline.as_ref().unwrap();
     let sum = t.swarm.ships.iter().fold(Fx::ZERO, |s, w| s + unit_strength(b, &w.kind));
+    let mix = scouts::ships_mix(&t.swarm.ships).factor(b);
+    assert_eq!(mix, Fx::ONE, "the cheat's fleet is even");
     assert_eq!(scouts::fleet_strength(&r, &g), sum * scouts::combat_strength(&r, &g));
+    // 542: one color alone fights at two thirds of it.
+    let mut one = g.clone();
+    for w in &mut one.saga.timeline.as_mut().unwrap().swarm.ships {
+        w.kind = "tender".into();
+    }
+    let even = unit_strength(b, "tender").mul_int(6) * scouts::combat_strength(&r, &one);
+    let share = scouts::fleet_strength(&r, &one) / even;
+    assert!((share.to_f64() - 2.0 / 3.0).abs() < 1e-4, "{share}");
     // The Timeline chart plots the same estimate (281, message 9200).
     assert_eq!(crate::chronicle::sample_now(&r, &g, true).unwrap().fleet, scouts::fleet_strength(&r, &g));
     // 348 (345's E1): one estimate, each ship at its hull now: a ship at a quarter hull counts
@@ -249,8 +261,10 @@ fn fleet_strength_sums_each_units_estimate_and_wave_1_grows_with_intel() {
     let kind = w0.kind.clone();
     w0.hull = crate::modules::arrival::full_hull(&kind) / Fx::from_int(4);
     let lost = unit_strength(b, &kind) / Fx::from_int(2) * scouts::combat_strength(&r, &hurt);
-    let gap = scouts::fleet_strength(&r, &g) - scouts::fleet_strength(&r, &hurt) - lost;
-    assert!(gap.max(-gap) <= Fx::parse("0.00001").unwrap(), "a quarter hull counts half: off by {gap:?}");
+    // Its color falls short by what it lost (542), so the mix is taken off both sides first.
+    let mixed = scouts::ships_mix(&hurt.saga.timeline.as_ref().unwrap().swarm.ships).factor(b);
+    let gap = scouts::fleet_strength(&r, &g) - scouts::fleet_strength(&r, &hurt) / mixed - lost;
+    assert!(gap.max(-gap) <= Fx::parse("0.001").unwrap(), "a quarter hull counts half: off by {gap:?}");
     hurt.career.flags.insert(scouts::SEEN_FLAG.into());
     let v = r.view(&hurt).swarm.into_inner().expect("the swarm view once a scout was seen");
     assert_eq!(v.fleet_strength, scouts::fleet_strength(&r, &hurt));
@@ -394,7 +408,7 @@ fn the_space_screens_strength_and_the_battle_summarys_are_one_figure() {
     );
     // And the hull share is the √ weighting: under the plain share of hull carried in.
     let full: Fx = fight.start.ships.iter().map(|k| crate::battle::unit_strength(crate::battle::shipped(), k)).sum();
-    let share = summary.earth.strength / fight.start.combat_strength / full;
+    let share = summary.earth.strength / summary.earth.mix / fight.start.combat_strength / full;
     let off = share - summary.earth.hull_share;
     assert!(off.max(-off) <= Fx::parse("0.00001").unwrap(), "{share:?} against {:?}", summary.earth.hull_share);
 }
@@ -569,6 +583,17 @@ fn a_losss_reason_is_what_decided_it() {
     let s = sum(&hurt);
     assert_eq!(s.why, Some("hull"));
     assert!(row(&s.earth.rows, "hull") < 0, "hull carried in is a loss: {:?}", s.earth.rows);
+    // 542: ships enough, but of one color: the mix decided it, by the points it took.
+    let mut one = at_rank(&r, &even, 0);
+    one.start.ships = vec!["hornet".into(); one.start.ships.len()];
+    one.start.hull.clear();
+    let one = at_ratio(&r, &one, "0.8");
+    let s = sum(&one);
+    assert_eq!((s.why, s.earth.mix), (Some("mix"), f_("0.666667")));
+    assert_eq!(s.earth.short.iter().map(|c| c.id.as_str()).collect::<Vec<_>>(), ["industry", "society"]);
+    // The row takes its place in a column that adds up, so the two may round a point apart.
+    let took = help(&s, "mix").expect("the mix would have helped").points;
+    assert!((took + row(&s.earth.rows, "mix")).abs() <= 1, "{took}: {:?}", s.earth.rows);
     // Ahead and lost: chance, and one more ship is the least that would have helped.
     let s = sum(&at_rank(&r, &at_ratio(&r, &fight, "1.4"), 0));
     assert_eq!((s.why, s.short, help(&s, "ships").map(|h| h.count)), (Some("chance"), 0, Some(1)));
@@ -646,8 +671,8 @@ fn a_loss_says_what_would_have_helped_in_points() {
     let points = |s: &crate::view::BattleSummary, key: &str| s.helps.iter().find(|h| h.key == key).map(|h| h.points);
     let whole = |x: Fx| x.round_whole().floor_int();
     assert_eq!(points(&s, "ship_tech"), Some(whole(s.earth.strength.mul_ratio(2, 10))));
-    assert_eq!(points(&s, "shipyard_output"), Some(whole(f_("10000") * per_point * combat)));
-    assert_eq!(points(&s, "alert_level"), Some(whole(f_("20000") * per_point * combat)));
+    assert_eq!(points(&s, "shipyard_output"), Some(whole(f_("10000") * per_point * s.earth.mix * combat)));
+    assert_eq!(points(&s, "alert_level"), Some(whole(f_("20000") * per_point * s.earth.mix * combat)));
     assert!(s.helps.windows(2).all(|w| w[0].points >= w[1].points), "most first: {:?}", s.helps);
     // Nothing left to raise: no line.
     let l = f.levers.as_mut().unwrap();
@@ -657,7 +682,7 @@ fn a_loss_says_what_would_have_helped_in_points() {
     (d.credits, d.cheapest_ship) = (f_("36000"), Some(f_("36000")));
     (d.jammer, d.vigilance) = (true, false);
     let s = crate::view::battle_summary(&r, &at_rank(&r, &f, 2));
-    assert_eq!(s.helps.iter().filter(|h| !["ships", "intel"].contains(&h.key)).count(), 0, "{:?}", s.helps);
+    assert_eq!(s.helps.iter().filter(|h| !["ships", "mix", "intel"].contains(&h.key)).count(), 0, "{:?}", s.helps);
     assert_eq!(s.swarm.intel_ways, ["swarm_jammer"], "only the way already met");
     assert_eq!(s.unspent, Some(f_("36000")));
     let d = f.levers.as_mut().unwrap().day.as_mut().unwrap();

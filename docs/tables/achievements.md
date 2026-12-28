@@ -54,7 +54,7 @@ A row pays its reward once at most 1 of its entries is missing. A row also shows
 | Arbitrageur | In one year of a run, have launches pay 12,000 credits while the speculators take under 6% of what those launches would pay. |
 | Broad Front | Reach 2 upgrades on every Earth Tech track by 2180. |
 | Iron Wall | Win the second arrival wave without losing a ship. |
-| Full Roster | Build ships of 3 different classes (AEGIS aside) in one timeline. |
+| Full Roster | Build 3 different types of ship (AEGIS aside) in one timeline. |
 
 ## Hands-free timelines (Act 2)
 

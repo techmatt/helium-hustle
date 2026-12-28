@@ -22,16 +22,14 @@ default lives and holds the generalist's other groups.
 
 **Ships**
 
-- `lead` (519, on; not with `simple_ships`): the goods the best class still owes are put by before the pads' loads take them, while their paid share is under its credits' (and ten points).
-- `ship_finish` (335, on): a ship class already paid into is funded to completion before another (skilled's best class comes first all the same, 484).
+- `lead` (519, on; not with `simple_ships`): the goods the leading class still owes are put by before the pads' loads take them, while their paid share is under its credits' (and ten points).
+- `ship_finish` (335, on): a ship class already paid into is funded to completion before another (skilled's shortest color comes first all the same, 484, 542).
 - `ship_day` (340, on): late in an Act 2 run, with a ship class open, the building pick gives way so credits gather for the ship. Late is boredom at 85% of its cap under `grow` (484; the number then only turns the rule on), this run day with `grow=0`.
 - `idle_ships` (330; on since 332): idle credits wait for a ship rather than buying science for Earth Tech while a class is open.
 - `fuel_line` (340, on): in Act 2 the first active pad's fuel is always wanted and its buy line always written.
 - `ship_reach` (378, 50): a ship class is funded (and a part-paid one finished first) only while the credits it still owes are within this percent of what the timeline's earning pace (credits earned over its days so far) brings by the arrival, plus the credits on hand; 0 off.
-- `ship_only` (385, off): only the Ships group's Nth class (content order, 1-based; 8 the Dreadnought) is funded, AEGIS aside.
+- `ship_only` (385, off): only the Ships group's Nth class (content order, 1-based; 1 the Tender) is funded, AEGIS aside.
 - `ship_pref` (385, off): `ship_only` holds only once its class is open; before, the usual pick.
-- `roster_band` (378; 326's third): once the career has felled the mothership and until Full Roster, a class not built this timeline within this percent of the best comes first.
-- `ship_band` (378; 319's 4/5): a ship class within this percent of the best strength per price is as good a buy; of those, the one built least is funded.
 - `idle_reserve` (378): credits kept on hand before idle credits buy science for Earth Tech.
 
 **Projects** ([../generalist-projects.md](../generalist-projects.md))

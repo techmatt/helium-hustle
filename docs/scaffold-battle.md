@@ -32,17 +32,14 @@ Rules: [rules/scouts.md](rules/scouts.md). `S.` is `modules.scouts.params.`; the
   production in calendar year `y` since `T.start_year` (255; level multipliers multiply it: Total Mobilization, Industry's track passive `1 + lever.per_node ×` its
   nodes, achievement row 4's modifier, a Cortex talent, the Nationalist rank-10 passive, and shipments `1 + S.launch_bonus_max · L / (L + S.launch_bonus_half)`, `L` the timeline's
   fullness-weighted launches, 270), the same in every timeline but for those; the output is `K·f(t)`. With
-  `c` the drawn ships' mean cost, at a full bar `r = K / c` ships a year; each takes
-  `b = warships.build_days / 365` years, its type's (255),
+  `c` the mean cost of the ships built (light and heavy by equal points, 542), at a full bar `r = K / c` ships a year; each takes
+  `b = build_days / 365` years, its class's (255),
   so `N(t) ≈ ⌊r·(t − b)⌋`; a ramp from `f(0)` costs `r·(1 − f(0))·t_full / 2` ships.
-  (337: each ship's hull, fire and `c` × 3, so `r` is a third and `d̄` below three times: `D·r`
-  and `h` hold, while `1/r`, the wait for the first ship, triples: wave 1's escape bound eases,
-  and more of wave 2's scouts escape. 225's read, seeds 1-20: wave 2 destroyed 16 of 49, median
-  4.0 years (main 22, 5.3); wave 3 46 of 49, 4.0 (main 44 of 53, 4.4). Picket and Cutter at
-  0.6 on the fast role let wave 2 destroy only 11 and moved the first fall a timeline later.)
+  `L`'s half is far past what a run launches (542: 600, at most 1.5), so the bonus keeps growing with
+  the economy: near `1 + S.launch_bonus_max · L / S.launch_bonus_half` while `L` is small.
 - **Fire.** A ship's hull a year on a lone scout: `D = 365 · S.fight_seconds_per_day · cs ·
-  d̄`, `cs` the combat strength (× ship tech, 250, and Aerospace's track passive, 270), `d̄` drawn ships' mean attack strength over targets ×
-  counter on the scout's row × the damage pairs fighting it (238).
+  d̄`, `cs` the combat strength (× ship tech, 250, and Aerospace's track passive, 270), `d̄` the ships' mean attack strength over targets
+  (a scout is neutral, so color changes nothing).
 - **A wave** of `k` scouts coming at `a` splits the fleet `k` ways; by `a + T` each has taken
   `η · D · r · ((a+T)² − a²) / (2 · k · m)`, `η` the share of days ships sit on it (trips
   take the rest), `m = S.intel_rank_mult^rank`. With `h = H / (D · r)` (`H`
@@ -63,8 +60,8 @@ A ship mends `H / R.repair_days` a day, `H` its full hull, so between waves it g
 `R.wave_gap_repairs · H` (339: a small share, so a wave's damage carries into the next). The fleet a wave meets is
 the last one's survivors plus `K·f·W / 365 / c` new ships. Intel at rank `n` makes the swarm
 `σ · S.intel_rank_mult^n` strong (`σ` = `waves.swarm_scale`, 327: every wave's units, hull and
-fire, and their estimate `W_i`, so the odds below hold) and adds `min(R.intel_extra_cap, n · Σ R.intel_extra)` units a
-wave. Targets (232's defaults; the read is `tests/arrival_read.rs`): timeline 1's own fleet
+fire, and their estimate `W_i`, so the odds below hold) and adds `min(n, R.intel_extra_ranks) · R.intel_extra` of each type a
+wave, a third of the added strength each (542). Targets (232's defaults; the read is `tests/arrival_read.rs`): timeline 1's own fleet
 falls in wave 1; a fleet of every type a few times its size wins (from timeline 2: in timeline
 1, wave 1 respawns in the same battle after every clear, the battle's `gap_ticks` on, until
 the fleet is gone, so `P = 0` there
@@ -83,17 +80,14 @@ bring skilled's own ships back into that band, the yards still building most of 
   `W_i` the wave's units' at intel, `T_i` its `threat`) is won about `P(ρ) = ρ^k / (1 + ρ^k)`,
   `k = ln 9 / ln R.ratio_for_90`, the spread the battle's own (no hidden fortune, 281):
   `R.ratio_for_90` is measured from the battle and set to match; `T_i` is fitted so that
-  `P(1) = ½` holds for each wave. A ship's strength is `√(hull · fire) · worth` (319), and
-  its `cost` that over a fixed points-per-strength (Picket and Cutter × 1.15), so `E` grows
-  with production's points whatever the draw.
+  `P(1) = ½` holds for each wave against an even fleet. A ship's strength is `√(hull · fire)`, and
+  `E` the sum × the **mix** (542): `1 − mix_cost · Σ max(0, ⅓ − share)` over the three colors, 1 at an
+  even fleet, 0.83 without one color, 0.67 with one alone. A heavy is 3.6 lights' strength for 3
+  lights' points, a Picket worse than either, so `E` grows with production's points, faster
+  once a heavy is open.
 - **The three waves** (319). Winning wave `i` at `ρ_i > 1` leaves about `E·√(1 − 1/ρ_i²)` (the
   square law), plus repair and the gap's new ships; at rank 0 `T_1·W_1 : T_2·W_2 : T_3·W_3` is about
-  100 : 112 : 215 (342's threats), so the mothership falls to a fleet well over twice wave 1's. Targets (Matt, Dec 9): the generalist never wins
-  wave 1 in timeline 1 (endless), first wins it in timeline 2 or 3; the expert progresses visibly slower. **`σ` now (Matt, Dec 22; 448):** sized so skilled wins as many waves in
-  timelines 2-4 as before 444 weakened its late rows: about the old `σ` × skilled's `E` now over
-  `E` then, and a little less, since wave 3 needs twice wave 1's `ρ` and the old fleet's
-  strength varied more. That stands in for the sizing that follows until Matt raises it. The mothership
-  (Matt, Dec 11; 331): `σ` alone is sized against the strongest sim player (the hands-free
-  set) so its median first fall is around timeline 4 and none falls it in timeline 2: the
-  carried records, Focus and Insight must add to a timeline before `E` reaches wave 3's
-  `T_3·W_3`. Skilled lands where that puts it.
+  100 : 112 : 216, so the mothership falls to a fleet well over twice wave 1's. Targets (Matt, Dec 9): the generalist never wins
+  wave 1 in timeline 1 (endless), first wins it in timeline 2 or 3; the expert progresses visibly slower. **When the Resonator falls (Matt, Dec 28; 542):** by about timeline 2 with
+  optimal play, 4 for an average player, 8 for a casual one; `σ` alone is sized to it, by a balance
+  run after 542.

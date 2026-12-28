@@ -5,17 +5,9 @@
 // calendar and its staged scout fights, `space.ts`); nothing here decides a fight.
 // Spec: docs/ui/battle-view.md, *The arrival's picture*.
 
-import { BATTLE_CONFIG, DEFS, LOOK, FIELD, type AbilityKind, type Def } from '../battleData';
-import { drawBackdrop } from '../battleDraw';
+import { DEFS, FIELD, defIndex, type AbilityKind, type Def } from '../battleData';
+import { drawBackdrop, drawUnit } from '../battleDraw';
 import { SPACE_ART } from '../spaceDraw';
-
-/** The Carrier's escort pair as the engine reads it (configs/battle.json `pairs`): its reach
- * and whether it boosts small ships. Read for the picture, not applied. */
-const ESCORT = (() => {
-  const pairs = (JSON.parse(BATTLE_CONFIG) as { pairs?: { list?: { from: string; to: string; reach: string }[] } }).pairs?.list ?? [];
-  const p = pairs.find((x) => x.from === 'carrier');
-  return { reach: p ? Number(p.reach) : 0, small: p?.to === 'small' };
-})();
 
 /** The flocks' look, fixed (Matt, Dec 11: no slider, no effects-quality setting). Craft a
  * flock at full hull: Earth's wings 8 (336's 6, grown with 337's ships three times stronger,
@@ -45,7 +37,7 @@ const STYLE: Record<string, Style> = {
   picket: 'wing',
   cutter: 'wing',
   hornet: 'wing',
-  ranger: 'wing',
+  tender: 'wing',
   drone: 'cloud',
   lancer: 'pack',
 };
@@ -54,14 +46,14 @@ const PX: Record<string, number> = {
   picket: 15,
   cutter: 16,
   hornet: 16,
-  ranger: 18,
-  tender: 24,
+  tender: 16,
+  ranger: 46,
   carrier: 46,
   dreadnought: 54,
-  ark: 46,
   aegis: 96,
   drone: 10,
   lancer: 15,
+  monolith: 34,
   mothership: 110,
   scout: 26,
   surveyor: 32,
@@ -122,7 +114,7 @@ type Craft = {
   jx: number;
   jy: number;
   hitAt: number;
-  /** A launched craft (Carrier, mothership): its sprite, life left, and whether it reached its flock. */
+  /** A craft the mothership launched: its sprite, life left, and whether it reached its flock. */
   extra?: { sprite: string; life: number; joined: boolean };
 };
 
@@ -631,34 +623,28 @@ export class World {
     }
   }
 
-  /** Carriers launch craft that join small ships within the engine's `carrier_escorts` reach
-   * (the pair the Carrier boosts, drawn: the boost itself is the engine's); the mothership
-   * releases drones into its clouds (drawn only: no rule spawns them). */
+  /** The mothership releases drones into its clouds (drawn only: no rule spawns them). */
   private launch(g: Group, dt: number): void {
-    const carrier = g.def.id === 'carrier';
-    const mother = g.def.boss;
-    if (!carrier && !mother) return;
+    if (!g.def.boss) return;
     g.launchIn -= dt;
     if (g.launchIn > 0) return;
-    g.launchIn = carrier ? rnd(1.0, 1.8) : rnd(0.5, 0.9);
+    g.launchIn = rnd(0.5, 0.9);
     let best: Group | null = null;
-    let bd = carrier ? ESCORT.reach : 600;
+    let bd = 600;
     for (const o of this.groups.values()) {
-      if (o === g || o.human !== g.human) continue;
-      if (carrier ? o.def.big || !ESCORT.small : o.style !== 'cloud') continue;
-      if (o.extras.length >= (carrier ? 3 : 5)) continue;
+      if (o === g || o.human !== g.human || o.style !== 'cloud' || o.extras.length >= 5) continue;
       const d = Math.hypot(o.ax - g.ax, o.ay - g.ay);
       if (d < bd) {
         bd = d;
         best = o;
       }
     }
-    const host = best ?? (mother ? g : null);
-    if (!host || (host === g && g.extras.length >= 6)) return;
-    const a = g.heading + rnd(-0.6, 0.6) + (carrier ? Math.PI / 2 * (Math.random() < 0.5 ? 1 : -1) : 0);
+    const host = best ?? g;
+    if (host === g && g.extras.length >= 6) return;
+    const a = g.heading + rnd(-0.6, 0.6);
     const c = g.craft[0];
     if (!c) return;
-    const v = carrier ? 160 : 120;
+    const v = 120;
     host.extras.push({
       x: c.x,
       y: c.y,
@@ -674,7 +660,7 @@ export class World {
       jx: 0,
       jy: 0,
       hitAt: -99,
-      extra: { sprite: carrier ? 'picket' : 'drone', life: carrier ? rnd(10, 14) : rnd(8, 12), joined: host === g },
+      extra: { sprite: 'drone', life: rnd(8, 12), joined: host === g },
     });
     this.parts.push(part(c.x, c.y, c.vx, c.vy, 0.15, 7 * this.unit, side(g.human).warp, 'flash'));
   }
@@ -1027,7 +1013,7 @@ export class World {
     const order = [...this.groups.values()].sort((a, b) => (b.style === 'single' ? 1 : 0) - (a.style === 'single' ? 1 : 0));
     for (const g of order) {
       for (const c of g.craft) this.craft(ctx, c, g.def.id, g.size, g);
-      for (const e of g.extras) this.craft(ctx, e, e.extra!.sprite, (e.extra!.sprite === 'drone' ? 9 : 10) * P.craftSize * this.sizeK, g, Math.min(1, e.extra!.life));
+      for (const e of g.extras) this.craft(ctx, e, e.extra!.sprite, 9 * P.craftSize * this.sizeK, g, Math.min(1, e.extra!.life));
     }
 
     // Weapons.
@@ -1239,14 +1225,8 @@ export class World {
       const k = size / Math.max(im.width, im.height);
       ctx.drawImage(im, (-im.width * k) / 2, (-im.height * k) / 2, im.width * k, im.height * k);
     } else {
-      ctx.fillStyle = LOOK[id]?.color ?? '#ccc';
-      ctx.beginPath();
-      ctx.moveTo(size / 2, 0);
-      ctx.lineTo(-size / 2, size / 3);
-      ctx.lineTo(-size / 3, 0);
-      ctx.lineTo(-size / 2, -size / 3);
-      ctx.closePath();
-      ctx.fill();
+      // No sprite (542: the Monolith's placeholder), or not loaded yet: its silhouette.
+      drawUnit(ctx, defIndex(id), size * 0.42, u, this.t * 1000, g.id);
     }
     // Engine glow behind, and the rolled side's sheen.
     ctx.globalCompositeOperation = 'lighter';

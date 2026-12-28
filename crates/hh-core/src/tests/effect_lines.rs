@@ -77,9 +77,9 @@ fn every_project_effect_but_production_reads_as_a_sentence() {
     assert_eq!(said("research_archive"), ["Research you bought earlier this timeline costs 50% less."]);
     let archive = all(&crate::view::effects::project(&r, content().project("research_archive").unwrap()));
     assert_eq!(archive[1], ": 2 Science/day");
-    // 341: "A Ark" and "A AEGIS" read with their article.
-    assert_eq!(said("ship_ark"), ["An Ark joins Earth's fleet."]);
-    assert_eq!(said("ship_picket"), ["A Picket joins Earth's fleet."]);
+    // 341: "A AEGIS" reads with its article.
+    assert_eq!(said("aegis"), ["An AEGIS joins Earth's fleet."]);
+    assert_eq!(said("ship_cutter"), ["A Cutter joins Earth's fleet."]);
 }
 
 /// Matt's examples: the Meditation Garden, Precision Lithography, Grid Recalibration, the

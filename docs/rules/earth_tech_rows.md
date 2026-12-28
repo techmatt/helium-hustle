@@ -46,8 +46,8 @@ Mobilization**: `earth_production_mult` on shipyard output's ship points a year,
 ([production.md](production.md)). Aerospace's **AEGIS Program** and Fringe's **Swarm Jammer**
 hold no effect of their own: each opens a global project whose unlock is the row held
 (`earth_tech {tech}`; AEGIS's also needs Earth's Armada started, 299: it is in the Ships
-group, [projects-ships.md](projects-ships.md)). **AEGIS** (a `ship` reward) puts one AEGIS, a battle config ship never
-drawn (weight 0), into the timeline's fleet at completion, once; a lost one isn't rebuilt. The
+group, [projects-ships.md](projects-ships.md)). **AEGIS** (a `ship` reward) puts one AEGIS, a battle config ship Earth
+never builds, into the timeline's fleet at completion, once; a lost one isn't rebuilt. The
 **Swarm Jammer** (a `flag` reward, `swarm_jammer`) takes `jammer_intel_per_day` off swarm intel
 every day while completed, never below 0 ([scouts.md](scouts.md), *Intel*). Society's
 **Unity**: `ideology_cross_mult`, so Fund lowers the other axes less while held

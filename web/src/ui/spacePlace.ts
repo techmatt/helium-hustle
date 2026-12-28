@@ -18,13 +18,13 @@ const SHOWN: Record<string, number> = {
   cutter: 72,
   hornet: 72,
   tender: 72,
-  ranger: 80,
+  ranger: 150,
   carrier: 150,
   dreadnought: 170,
   aegis: 340, // 261: twice the Dreadnought (Matt: humanity's one supership)
-  ark: 160,
   drone: 36,
   lancer: 64,
+  monolith: 100, // 542: a placeholder, drawn as its silhouette (no sprite yet)
   mothership: 280,
   scout: 56,
   surveyor: 84,

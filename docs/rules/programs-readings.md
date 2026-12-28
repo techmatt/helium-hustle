@@ -51,10 +51,10 @@ open with Conditional Logic:
 |---|---|---|---|
 | `researched` (`research`) | `class d theorems researched`, `... not researched` | 1 for an item held this run or kept for good (`research::owned`), else 0 | an unknown item |
 | `complete` (`project`) | `foundation grant complete`, `... not complete` | 1 for a project completed in its scope (`projects::completed`: this timeline, or ever for a `forever` one; a repeatable one at least once), else 0 | an unknown project |
-| `completed` (`project`) | `picket completed < 3` | A repeatable project's completions in its scope, the count `fund ... up to N` reads | a project built once (the error names `complete`) |
+| `completed` (`project`) | `cutter completed < 3` | A repeatable project's completions in its scope, the count `fund ... up to N` reads | a project built once (the error names `complete`) |
 
 A yes-or-no reading takes no comparison, number, variable or `%`: its clause is `eq` 1 (it is)
-or `eq` 0 (it isn't), and any other is refused, as is an `X = value` line's; `X = picket completed`
+or `eq` 0 (it isn't), and any other is refused, as is an `X = value` line's; `X = cutter completed`
 reads. An item or project not shown yet reads as not researched or not complete, and never locks the
 line. *Goals an `if` skips* ([programs-blocks.md](programs-blocks.md)) reads them as any other
 condition. There is no `if not done` (Matt).

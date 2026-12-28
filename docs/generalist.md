@@ -57,9 +57,7 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
   bought for research (idle credits still buy science for Earth Tech while the funnel is
   open; with `idle_ships`, not while a ship class is open).
 - **Earth Tech:** each "Pick one" takes the table's part (buildings' 20% less energy at Electrochemistry,
-  so no Fuel Cells; the Meditation Garden at its row), at the look it waits; from timeline 2
-  only Society is ticked until it opens Carrier-class (skilled alone:
-  [generalist-growth.md](generalist-growth.md)); then the tracks ticked are the first of the table's rows not yet reached (else the open passive track whose
+  so no Fuel Cells; the Meditation Garden at its row), at the look it waits; the tracks ticked are the first of the table's rows not yet reached (else the open passive track whose
   next row is nearest): Aerospace up to the Mass Driver, then Industry (519; from timeline 2 Industry alone before);
   plus Fringe until its first row, Fringe Dividends (it
   grows only while ticked), while half of what is directed a day would bring it within

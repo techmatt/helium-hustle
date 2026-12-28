@@ -6,17 +6,18 @@ rewards otherwise follow projects.md and [projects-rewards.md](projects-rewards.
 
 ## The Ships group
 
-One project row a warship class (`ship_picket` ... `ship_dreadnought`) and AEGIS, each with
+One project row for each colored ship (`ship_tender` ... `ship_carrier`; 542: none for the Picket, as a light is
+always better value) and AEGIS, each with
 `group: "ships"`: the Projects screen shows them in their own collapsible **Ships** group,
-between Global and Forever, as compact cards (the class, its ship's picture, its role, how many
-built this timeline, the funding rows). A Ships-group row is checked at load: one `ship` reward, scope
+between Global and Forever, as compact cards (its ship's picture, color and size, the types it beats and is weak to, "Most needed" while the
+fleet has the least of its color, how many built this timeline, the funding rows), under the fleet's mix strip
+([arrival-fleets.md](arrival-fleets.md), *The mix*). A Ships-group row is checked at load: one `ship` reward, scope
 `timeline`, and no cost growth.
 
 - **Opened** by `all_now` ([events-conditions.md](events-conditions.md)): `quest_active`
   2.4 Earth's Armada (it holds while Armada is active and for good once done, so in every
-  later timeline from day 0) and, for a class, `earth_builds` (Earth's yards build it this
-  timeline: the battle config's starting classes, Picket and Cutter, then each Earth Tech
-  "-class" row held). AEGIS keeps its Earth Tech row (AEGIS Program) beside Armada's start.
+  later timeline from day 0). That is all a light needs, whether or not Earth builds it (Matt, 542); a
+  heavy also needs `earth_builds`: its Earth Tech "-class" row held this timeline. AEGIS keeps its Earth Tech row (AEGIS Program) beside Armada's start.
   In timeline 1 the group may open before the first scouts (2160): ships built then wait
   at home.
 - **Repeatable at a flat price** (`repeat: {cost_growth: 1}`): every completion adds one
@@ -35,20 +36,18 @@ built this timeline, the funding rows). A Ships-group row is checked at load: on
   after an AEGIS the strongest open class by `battle::unit_strength`
   ([events.md](events.md)).
 
-Costs (Matt's placeholders, 299, raised in 300 so a strong run builds about one: three times
-299's, twice for the Carrier and Dreadnought so AEGIS stays the dearest; mostly proportional
-to strength, material-heavy classes cheaper in credits on purpose; × 3 again in 337 with
-each ship three times as strong, [arrival.md](arrival.md), *Scale*). The Picket and Cutter
-cost propellant in place of titanium, equal in trade value (Matt, Dec 23; 462). The rows' costs:
+Costs (Matt, 542): every ship of a size costs the same credits plus its color's own good,
+equal in trade value: titanium for Industry, circuit boards for Aerospace, propellant for Society. A heavy costs
+three lights and is 3.6 as strong. The rows' costs:
 [costs.md](costs.md), *Projects*; every cost the game charges is a row's times `projects.ship_price_mult` (327, Matt:
-one price per strength for every class, so Earth's yards build most of the fleet; 327 scaled
+one knob for every ship, so Earth's yards build most of the fleet; 327 scaled
 Earth's shipyard output with it, 339 lowered it alone: [production.md](production.md)).
 These prices are independent of Earth's yard `cost` (production points, `configs/battle.json`:
 [arrival-fleets.md](arrival-fleets.md), *Ship costs*): one is the player's price, the other
 Earth's.
 
 At the funding cap a class takes the longest of its costs over their caps, in days (its credits
-÷ `credits_per_day`, its largest material over a third of that, `other_divisor`), times `ship_price_mult`: years for
+÷ `credits_per_day`, its good over a third of that, `other_divisor`), times `ship_price_mult`: years for
 most, over several runs.
 
 ## Excess production

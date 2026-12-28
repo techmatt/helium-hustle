@@ -60,7 +60,7 @@ is one below another instruction. (527) `timeline var` and `forever var`, any ca
 lifetime. A line naming a variable neither declared nor lasting is red, saying to add a `var` line.
 A draft is read with its own `var` lines in place of its tab's (`parse_draft`).
 
-**Lists** (496, [programs-lists.md](programs-lists.md)). `PROJECT_LIST = [foundation grant, picket]`
+**Lists** (496, [programs-lists.md](programs-lists.md)). `PROJECT_LIST = [foundation grant, cutter]`
 and `X = PROJECT_LIST[run number]`, entries by name or id, any spacing, written back so: names as the
 game writes them, `, ` between entries, no space inside the brackets or before the key's. The name is in capitals. Not in braces.
 A list's name anywhere else is red, saying which line reads one. A red list line is kept whole,

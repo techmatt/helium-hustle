@@ -112,7 +112,7 @@ fn credits_a_super_timeline_carries_are_not_sent() {
 #[test]
 fn sent_points_fill_what_ships_under_construction_are_short_of() {
     let cfg = &crate::battle::shipped().cfg;
-    let picket = || Some("picket".to_string());
+    let picket = || vec!["picket".to_string()];
     let rate = keel_rate(cfg, "picket");
     let lump = rate.mul_int(50);
     let mut yard = Yard { bank: lump, sent: lump, ..Yard::default() };
@@ -160,14 +160,14 @@ fn to_launch(r: &Rules, g: &mut GameState) -> (u64, Vec<usize>) {
     (keels.len() as u64, keels)
 }
 
-/// Done-when (528): 12,400 credits give 3,348 points, no keel is laid because of them, and the
+/// Done-when (528): 12,400 credits give 2,604 points (542: at 0.21 each), no keel is laid because of them, and the
 /// ship being built launches years sooner.
 #[test]
 fn sent_credits_launch_the_oldest_ship_years_sooner() {
     let r = rules();
     let mut g = one_picket_in_2150(&r, "12400");
     let mut broke = g.clone();
-    assert_eq!(scouts::send_last_credits(&r, &mut g).unwrap().points, f("3348"));
+    assert_eq!(scouts::send_last_credits(&r, &mut g).unwrap().points, f("2604"));
     let ((sooner, with), (later, without)) = (to_launch(&r, &mut g), to_launch(&r, &mut broke));
     // The launch day itself: the ship is off the ways in both.
     let n = with.len() - 1;

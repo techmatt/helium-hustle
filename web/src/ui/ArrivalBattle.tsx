@@ -8,6 +8,7 @@ import { type BattleSummary, type SwarmView, type WaveFight } from '../engine';
 import { BattleSummaryPanel } from './BattleSummary';
 import { num } from '../format';
 import { DEFS, TICKS_PER_SECOND } from './battleData';
+import { ColorMark } from './FleetMix';
 import { Bar, PanelLine } from './common';
 import { AFTER_END_TICKS, Arrival, Ending, Readouts, TypeIcon, replayFailed } from './BattleView';
 import { tip } from './helpText';
@@ -216,9 +217,10 @@ export function ArrivalBattle({
             <Bar frac={start.ships.length > 0 ? shipsLeft / start.ships.length : 0} tone="blue" />
             <div class="space-strip-types">
               {ours.map(([d, n]) => (
-                <span key={d} class="space-strip-type" {...tip(DEFS[d].does)}>
+                <span key={d} class="space-strip-type" {...tip(`${DEFS[d].name}: ${DEFS[d].does}`)}>
                   <TypeIcon def={d} />
                   {n}
+                  {DEFS[d].color && <ColorMark id={DEFS[d].color} size={12} />}
                 </span>
               ))}
             </div>
@@ -249,6 +251,7 @@ export function ArrivalBattle({
                 <span key={d} class="space-strip-type" {...tip(DEFS[d].name)}>
                   <TypeIcon def={d} />
                   {n}
+                  {DEFS[d].color && <ColorMark id={DEFS[d].color} size={12} />}
                 </span>
               ))}
             </div>

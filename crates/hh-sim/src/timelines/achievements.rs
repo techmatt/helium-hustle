@@ -128,11 +128,7 @@ impl AchievementRead {
                     .max(),
                 // Read by `read_events`.
                 C::SpeculatorShareInYear { .. } | C::WaveWonKeepingShips { .. } | C::WaveWonAtRatio { .. } => None,
-                C::ShipClassesBuilt { .. } => {
-                    let (built, open) = ach::ship_classes(g);
-                    self.best(&format!("{}(open)", a.id), tl, Fx::from_int(i64::from(open)));
-                    Some(Fx::from_int(i64::from(built)))
-                }
+                C::ShipClassesBuilt { .. } => Some(Fx::from_int(i64::from(ach::ship_classes(g)))),
                 c => ach::standing(r, g, c).filter(|_| ach::window_open(r, g, c)).map(|s| s.0),
             };
             if let Some(v) = v {

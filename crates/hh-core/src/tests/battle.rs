@@ -1,9 +1,9 @@
 //! The space battle (209): repeatable, the config's budget rule, the formation, the fleet's
 //! closed form, and the bars (an early fleet falls early, a full one beats the mothership).
 
-use crate::battle::config::{AbilityKind, Size};
-use crate::battle::fleet::{build_fleet, drawn_ships, FleetInput};
-use crate::battle::{formation, new_battle, play, step, BattleStart, Outcome, Rules};
+use crate::battle::config::Size;
+use crate::battle::fleet::{build_fleet, first_ships as built_first, FleetInput};
+use crate::battle::{formation, new_battle, play, step, unit_strength, BattleStart, Mix, Outcome, Rules};
 use crate::fx::Fx;
 
 const BATTLE: &str = include_str!("../../../../configs/battle.json");
@@ -23,9 +23,14 @@ fn start_types(r: &Rules, more: &[&str]) -> Vec<String> {
     v
 }
 
-/// The first `n` ships production draws from `types` (seed 1).
+/// The first `n` ships production builds from `types`.
 fn first_ships(r: &Rules, types: &[String], n: usize) -> Vec<String> {
-    drawn_ships(&r.cfg, types, n, 1)
+    built_first(&r.cfg, types, n)
+}
+
+/// A fleet by type.
+fn ships(list: &[(&str, usize)]) -> Vec<String> {
+    list.iter().flat_map(|&(t, n)| std::iter::repeat_n(t.to_string(), n)).collect()
 }
 
 fn start(ships: Vec<String>, seed: u64) -> BattleStart {
@@ -53,37 +58,28 @@ fn same_start_same_battle() {
     assert_ne!(play(&r, &s).unwrap(), play(&r, &start(s.ships.clone(), 8)).unwrap(), "the seed matters");
 }
 
-/// Repair counts double in the budget rule below (209).
-const REPAIR_WEIGHT: i64 = 2;
-
-/// The default budget rule: within a size, every type's abilities sum to the same strength
-/// (and hull matches), so variety is in how a ship fights. Repair counts double (209's
-/// departure: at one for one, a fleet of tenders alone won the middle stage's sweep, a dull
-/// fight). Costs differ: they track each type's worth in the arrival battle (233,
-/// rules/arrival-fleets.md). The types production draws only: AEGIS (248), the one supership a
-/// project builds (draw weight 0), is deliberately far above any budget.
+/// 542 (Matt): color and size are the only differences between the ships Earth builds, so no
+/// ship is best by itself: each color has one light and one heavy, each size one class, a heavy
+/// costs three lights and is 3.6 times as strong, and the Picket is the worse value.
 #[test]
-fn a_size_shares_one_budget() {
+fn ships_differ_only_by_color_and_size() {
     let r = rules();
-    let drawn =
-        |s: &&crate::battle::config::ShipType| r.cfg.warships.draw.weight.get(&s.id).is_some_and(|w| *w > Fx::ZERO);
-    for size in [Size::Small, Size::Big] {
-        let of: Vec<_> = r.cfg.ships.iter().filter(|s| s.size == size).filter(drawn).collect();
-        let weight = |a: &crate::battle::config::Ability| if a.kind == AbilityKind::Repair { REPAIR_WEIGHT } else { 1 };
-        let sum =
-            |s: &crate::battle::config::ShipType| s.abilities.iter().map(|a| a.strength.mul_int(weight(a))).sum::<Fx>();
-        for s in &of {
-            assert_eq!(sum(s), sum(of[0]), "{}'s budget", s.id);
-            assert_eq!(s.hull, of[0].hull, "{}'s hull", s.id);
-        }
+    for c in &r.cfg.colors.list {
+        let of: Vec<_> = r.cfg.ships.iter().filter(|s| s.color.as_ref() == Some(&c.id)).collect();
+        let sizes: Vec<Size> = of.iter().map(|s| s.class.size).collect();
+        assert_eq!(sizes, [Size::Light, Size::Heavy], "{}", c.id);
     }
-    let count = |size| r.cfg.ships.iter().filter(|s| s.size == size).filter(drawn).count();
-    assert_eq!((count(Size::Small), count(Size::Big)), (5, 3), "five small types and three big drawn");
-    let aegis = r.cfg.ships.iter().find(|s| s.id == "aegis").expect("AEGIS");
-    assert!(!drawn(&aegis), "AEGIS is never drawn");
-    let kinds: std::collections::BTreeSet<AbilityKind> =
-        r.cfg.ships.iter().flat_map(|s| s.abilities.iter().map(|a| a.kind)).collect();
-    assert_eq!(kinds.len(), 5, "every ability kind in use");
+    let ship = |id: &str| r.cfg.ship(id).unwrap();
+    for (light, heavy) in [("hornet", "ranger"), ("cutter", "carrier")] {
+        assert_eq!(ship(light).class, ship("tender").class);
+        assert_eq!(ship(heavy).class, ship("dreadnought").class);
+    }
+    assert_eq!(ship("dreadnought").class.cost, ship("tender").class.cost.mul_int(3));
+    let strength = |id: &str| unit_strength(&r, id);
+    let times = strength("dreadnought") / strength("tender");
+    assert!((times.to_f64() - 3.6).abs() < 0.01, "{times}");
+    let value = |id: &str| strength(id) / ship(id).class.cost;
+    assert!(value("picket").mul_int(10) < value("tender").mul_int(9), "a tenth worse at least");
 }
 
 #[test]
@@ -108,21 +104,17 @@ fn the_fleet_follows_its_closed_form() {
     let r = rules();
     let unlocked = start_types(&r, &[]);
     // 337: ships cost three times 239's, so three times the industry.
-    let input = FleetInput { industry: Fx::from_int(6), combat_strength: Fx::ONE, days: 10_950, unlocked, seed: 1 };
+    let input = FleetInput { industry: Fx::from_int(6), combat_strength: Fx::ONE, days: 10_950, unlocked };
     let f = build_fleet(&r.cfg, &input).unwrap();
     // 250: below a ship's day's draw, one keel at a time takes every point, so the ships
     // finished cost the points made less those in the keel still building (and the few
     // banked before a keel is laid), and none took under the build time.
-    let build =
-        crate::battle::fleet::build_days(&r.cfg, "picket").min(crate::battle::fleet::build_days(&r.cfg, "cutter"));
-    let cost = |id: &str| r.cfg.ship(id).unwrap().cost;
+    let build = crate::battle::fleet::build_days(&r.cfg, "picket");
+    let cost = |id: &str| r.cfg.ship(id).unwrap().class.cost;
     let paid: Fx = f.ships.iter().map(|s| cost(&s.ship)).sum();
     assert!(f.building.len() <= 1, "one keel at a time");
     let open: Fx = f.building.iter().map(|k| k.done).sum();
-    assert!(
-        paid + open <= f.points && f.points - paid - open < cost("picket").max(cost("cutter")),
-        "every point drawn"
-    );
+    assert!(paid + open <= f.points && f.points - paid - open < cost("picket"), "every point drawn");
     assert!(f.ships.first().is_some_and(|s| s.day >= build), "a ship takes the build time at least");
     // More industry builds more ships at once, each in the build time exactly.
     let rich = FleetInput { industry: Fx::from_int(300), ..input.clone() };
@@ -130,38 +122,29 @@ fn the_fleet_follows_its_closed_form() {
     assert!(g.building.len() > 5 && g.ships.len() > 50, "{} building, {} ships", g.building.len(), g.ships.len());
     // Ships are listed as they join, so the fleet on any day is a prefix of the next day's:
     // a big ship built slower than the small ones after it doesn't take an earlier place.
-    // 239: fleets a third the size, so the first seed whose draw builds a big ship.
-    let m = (1..=10)
-        .map(|seed| {
-            let middle = FleetInput {
-                industry: Fx::from_int(60),
-                unlocked: start_types(&r, &["hornet", "tender", "carrier"]),
-                seed,
-                ..input.clone()
-            };
-            build_fleet(&r.cfg, &middle).unwrap()
-        })
-        .find(|m| m.ships.iter().any(|s| r.cfg.ship(&s.ship).unwrap().size == Size::Big))
-        .expect("a big ship is built");
+    let middle = FleetInput {
+        industry: Fx::from_int(60),
+        unlocked: start_types(&r, &["hornet", "tender", "carrier"]),
+        ..input.clone()
+    };
+    let m = build_fleet(&r.cfg, &middle).unwrap();
+    assert!(m.ships.iter().any(|s| r.cfg.ship(&s.ship).unwrap().class.size == Size::Heavy), "a heavy is built");
     assert!(m.ships.windows(2).all(|w| w[0].day <= w[1].day), "in the order they join");
     // Locked types are never built.
     let full = FleetInput { unlocked: all_types(&r), ..rich };
     let h = build_fleet(&r.cfg, &full).unwrap();
-    assert!(h.ships.iter().any(|s| r.cfg.ship(&s.ship).unwrap().size == Size::Big));
+    assert!(h.ships.iter().any(|s| r.cfg.ship(&s.ship).unwrap().class.size == Size::Heavy));
     assert!(g.ships.iter().all(|s| input.unlocked.contains(&s.ship)));
 }
 
-/// 255: each type its own build time, every small ship quicker than every big one, so a
-/// small and a big keel fed in full show different ETAs.
+/// 255: a class has its own build time, a light quicker than a heavy, so a light and a heavy
+/// keel fed in full show different ETAs.
 #[test]
-fn small_ships_build_quicker_than_big() {
+fn lights_build_quicker_than_heavies() {
     use crate::battle::fleet::{build_days, keel_etas, keel_rate};
     let r = rules();
-    let days = |size: Size| {
-        r.cfg.ships.iter().filter(move |s| s.size == size && s.id != "aegis").map(|s| build_days(&r.cfg, &s.id))
-    };
-    let (small_max, big_min) = (days(Size::Small).max().unwrap(), days(Size::Big).min().unwrap());
-    assert!(small_max < big_min, "small at most {small_max} days, big at least {big_min}");
+    assert!(build_days(&r.cfg, "picket") < build_days(&r.cfg, "tender"));
+    assert!(build_days(&r.cfg, "tender") < build_days(&r.cfg, "dreadnought"));
     let keels = vec![
         crate::state::Keel { kind: "picket".into(), laid: 0, done: Fx::ZERO },
         crate::state::Keel { kind: "dreadnought".into(), laid: 0, done: Fx::ZERO },
@@ -181,7 +164,7 @@ fn keels_share_production_and_take_the_build_time() {
     let r = rules();
     let build = u64::from(crate::battle::fleet::build_days(&r.cfg, "picket"));
     let rate = keel_rate(&r.cfg, "picket");
-    let picket = || Some("picket".to_string());
+    let picket = || vec!["picket".to_string()];
     let mut yard = Yard::default();
     let mut finished = Vec::new();
     for day in 1..=3 * build {
@@ -207,7 +190,7 @@ fn keels_share_production_and_take_the_build_time() {
     assert!(eta > build, "eta {eta}");
     // An older keel finishing passes its draw on: one keel's draw a day, the old keel a day
     // from done, the new one gets nothing today and finishes about a build time later.
-    let cost = r.cfg.ship("picket").unwrap().cost;
+    let cost = r.cfg.ship("picket").unwrap().class.cost;
     let two = vec![
         crate::state::Keel { kind: "picket".into(), laid: 1, done: cost - rate },
         crate::state::Keel { kind: "picket".into(), laid: 2, done: Fx::ZERO },
@@ -217,6 +200,38 @@ fn keels_share_production_and_take_the_build_time() {
     assert_eq!(etas[1].0, Fx::ZERO);
     let late = etas[1].1.expect("reached once the old keel is done");
     assert!((build..=build + 1).contains(&late), "eta {late}");
+}
+
+/// 542 (Matt): the yards build every type open to them in equal amounts by points, always the
+/// one they have spent least on; one opened later joins level with the least of the others and
+/// catches nothing up.
+#[test]
+fn the_yards_split_their_points_evenly_and_a_new_type_joins_level() {
+    use crate::battle::fleet::{next_type, Yard};
+    let r = rules();
+    let open = |list: &[&str]| list.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+    let mut yard = Yard::default();
+    let run = |yard: &mut Yard, types: &[String], days: std::ops::Range<u64>| {
+        for day in days {
+            yard.bank += Fx::from_int(100);
+            yard.day(&r.cfg, day, || types.to_vec());
+        }
+    };
+    let two = open(&["tender", "hornet"]);
+    run(&mut yard, &two, 1..6000);
+    let cost = |id: &str| r.cfg.ship(id).unwrap().class.cost;
+    let (t, h) = (yard.spent["tender"], yard.spent["hornet"]);
+    assert!(t > cost("tender").mul_int(8) && (t - h).max(h - t) <= cost("tender"), "even: {t} and {h}");
+    // The Carrier opens: level with the least, not from nothing.
+    let three = open(&["tender", "hornet", "carrier"]);
+    run(&mut yard, &three, 6000..12_000);
+    let new = |k: &str| yard.spent[k];
+    let apart = |a: Fx, b: Fx| (a - b).max(b - a);
+    assert!(apart(new("carrier"), new("tender")) <= cost("carrier"));
+    assert!(apart(new("hornet"), new("tender")) <= cost("carrier"));
+    assert!(new("carrier") - t.min(h) < (new("tender") - t) + cost("carrier") + cost("tender"), "no catching up");
+    assert_eq!(next_type(&three, &std::collections::BTreeMap::new()).unwrap(), "tender", "the first on a tie");
+    assert_eq!(next_type(&[], &yard.spent), None);
 }
 
 /// 262: `keel_etas` passes over the days that repeat and lands where playing every day
@@ -252,7 +267,7 @@ fn keel_etas_cases(checked: std::ops::Range<u32>) {
         let keels: Vec<crate::state::Keel> = (0..n)
             .map(|k| {
                 let kind = kinds[rng.below(kinds.len() as u32) as usize].clone();
-                let cost = r.cfg.ship(&kind).map_or(Fx::from_int(1000), |s| s.cost);
+                let cost = r.cfg.ship(&kind).map_or(Fx::from_int(1000), |s| s.class.cost);
                 let done = if rng.below(3) == 0 { Fx::ZERO } else { upto(&mut rng, cost) };
                 crate::state::Keel { kind, laid: k as u64, done }
             })
@@ -286,23 +301,29 @@ fn no_fleet_loses_at_once() {
     assert_eq!((res.outcome.as_str(), res.wave, res.ticks), ("lost", 0, 1));
 }
 
-/// The bars (209, 232's three waves played straight through, no repair between): 1 early
-/// ship falls in wave 1; 18 of the full set beat the mothership on most seeds (239: a third
-/// of 232's 10 and 160, every unit three times as strong; 337: Earth's a third again).
+/// The bars (209, 232's three waves played straight through, no repair between), at the swarm's
+/// arrival strength: 1 early ship falls in wave 1; 36 ships of the full set, about the most the
+/// battle is built for (239), beat the mothership on most seeds.
 #[test]
 fn the_bars_hold() {
     let r = rules();
+    let at = |ships: &[String], seed: u64| BattleStart {
+        swarm_strength: r.cfg.waves.swarm_scale,
+        ..start(ships.to_vec(), seed)
+    };
     let early = first_ships(&r, &start_types(&r, &[]), 1);
-    let full = first_ships(&r, &all_types(&r), 18);
+    let mut kinds = all_types(&r);
+    kinds.retain(|t| t != "aegis" && t != "picket");
+    let full = first_ships(&r, &kinds, 36);
     let (mut fell_early, mut won) = (0, 0);
-    for seed in 1..=20 {
-        let a = play(&r, &start(early.clone(), seed)).unwrap();
+    for seed in 1..=10 {
+        let a = play(&r, &at(&early, seed)).unwrap();
         fell_early += u32::from(a.outcome == "lost" && a.wave <= 1);
-        let b = play(&r, &start(full.clone(), seed)).unwrap();
+        let b = play(&r, &at(&full, seed)).unwrap();
         won += u32::from(b.outcome == "won");
     }
-    assert!(fell_early == 20, "1 early ship fell in wave 1 on {fell_early} of 20");
-    assert!(won >= 14, "18 ships of the full set won on {won} of 20");
+    assert!(fell_early == 10, "1 early ship fell in wave 1 on {fell_early} of 10");
+    assert!(won >= 8, "36 ships of the full set won on {won} of 10");
 }
 
 #[test]
@@ -327,34 +348,18 @@ fn a_lost_battle_plays_out_the_fall() {
     assert!(b.shots.is_empty());
 }
 
-/// 235: big ships screen the small (the enemy reckons a big ship `field.screen` times nearer)
-/// and the fleet closes at its slowest ship's pace. A one-size fleet of one type plays exactly as without the screen; a mixed one doesn't.
+/// 235: the fleet closes at its slowest ship's pace.
 #[test]
-fn big_ships_screen_and_the_fleet_closes_together() {
+fn the_fleet_closes_together() {
     let r = rules();
-    assert!(r.cfg.field.screen > Fx::ONE, "the shipped config screens");
-    let key = r#""screen": ""#;
-    let at = BATTLE.find(key).expect("field.screen") + key.len();
-    let end = at + BATTLE[at..].find('"').unwrap();
-    let unscreened = Rules::from_json(&format!("{}1{}", &BATTLE[..at], &BATTLE[end..])).unwrap();
-    assert_eq!(unscreened.cfg.field.screen, Fx::ONE);
-    let ships = |list: &[(&str, usize)]| {
-        list.iter().flat_map(|&(t, n)| std::iter::repeat_n(t.to_string(), n)).collect::<Vec<_>>()
-    };
-    for one in [ships(&[("picket", 40)]), ships(&[("dreadnought", 8)])] {
-        let s = start(one, 5);
-        assert_eq!(play(&r, &s).unwrap(), play(&unscreened, &s).unwrap(), "one size, one play");
-    }
-    let mixed = start(first_ships(&r, &all_types(&r), 60), 5);
-    assert_ne!(play(&r, &mixed).unwrap(), play(&unscreened, &mixed).unwrap(), "the screen bites");
     // Closing together: with the swarm on the field, no ship outpaces the fleet's slowest
-    // until an enemy is within `break_off` of its reach (319: then it closes at its own speed).
-    let mut b = new_battle(&r, &start(ships(&[("picket", 3), ("cutter", 3), ("dreadnought", 3)]), 2)).unwrap();
+    // until an enemy is in its reach.
+    let mut b = new_battle(&r, &start(ships(&[("picket", 3), ("cutter", 3), ("aegis", 1)]), 2)).unwrap();
     let (mut fast_moves, mut broke) = (0, 0);
-    // Near the swarm: an enemy within `break_off` reaches of (x, y), where it stood before the
+    // Near the swarm: an enemy in reach of (x, y), where it stood before the
     // step or after it (units move in turn).
     let near = |units: &[crate::battle::Unit], d: &crate::battle::Def, x: Fx, y: Fx| {
-        let reach = (d.engage * r.cfg.field.break_off).sq();
+        let reach = d.engage.sq();
         units.iter().any(|v| !v.human && (v.x - x).sq() + (v.y - y).sq() <= reach)
     };
     for _ in 0..160 {
@@ -396,33 +401,6 @@ fn big_ships_screen_and_the_fleet_closes_together() {
     }
     assert!(fast_moves > 0, "the fleet closed at all");
     assert!(broke > 0, "a ship near the swarm broke from the line at its own speed");
-    // The screen: a Drone with a Picket 50 off to one side and an Ark 100 off the other way
-    // (under `screen` times further) closes on the Ark; unscreened, on the Picket.
-    for (rules, toward_big) in [(&r, true), (&unscreened, false)] {
-        let mut b = new_battle(rules, &start(ships(&[("picket", 1), ("ark", 1)]), 2)).unwrap();
-        let at = |x: i64, y: i64| (Fx::from_int(x), Fx::from_int(y));
-        ((b.units[0].x, b.units[0].y), (b.units[1].x, b.units[1].y)) = (at(530, 50), at(430, 0));
-        let drone = rules.def_index("drone").unwrap();
-        let def = &rules.defs[drone];
-        b.units.push(crate::battle::Unit {
-            id: 99,
-            def: drone as u32,
-            human: false,
-            x: Fx::from_int(530),
-            y: Fx::ZERO,
-            // 337: a ship's shot now kills a Drone outright; this one only has to move.
-            hp: def.hull.mul_int(100),
-            max_hp: def.hull.mul_int(100),
-            wave: 1,
-            home_x: Fx::ZERO,
-            home_y: Fx::ZERO,
-            wake: 0,
-            ready: vec![0; def.abilities.len()],
-        });
-        step(rules, &mut b);
-        let d = b.units.iter().find(|u| u.id == 99).expect("the drone lives a tick");
-        assert_eq!((d.x < Fx::from_int(530), d.y > Fx::ZERO), (toward_big, !toward_big), "screened: {toward_big}");
-    }
 }
 
 /// A battle of `ships` with the swarm held off, each ship placed at its `at` with its `hp`
@@ -461,96 +439,149 @@ fn hull_of(b: &crate::battle::Battle, id: u32) -> Fx {
     b.units.iter().find(|u| u.id == id).map_or(Fx::ZERO, |u| u.hp)
 }
 
-/// The first attack's damage a shot to one of its targets, before counters and pairs.
+/// The first attack's damage a shot to one of its targets, before its color's multiplier.
 fn shot(r: &Rules, ship: &str) -> Fx {
     r.defs[r.def_index(ship).unwrap()].per_target[0]
 }
 
-/// 238: each ship type does its counter's multiple of its damage to each enemy type, and an
-/// attack takes the types it counters most first: a Cutter's beam passes over a nearer Lancer
-/// for a Drone (337: small ships lean toward Drones). The calendar's coarse hit takes the
-/// counter too.
+/// 542: a color does `strong_damage` times its damage to the type it beats, `weak_damage` times
+/// to the one it is weak to and its own to the rest, a ship with no color its own to all; and
+/// an attack takes the types it does most to first: a Cutter's beam passes over a nearer Lancer
+/// for a Drone. The calendar's coarse hit takes the same multiple (none on a scout).
 #[test]
-fn counters_set_damage_and_target_order() {
+fn colors_set_damage_and_target_order() {
     let r = rules();
-    let vs = |s: &str, e: &str| r.cfg.counters.factor(s, e);
-    assert!(vs("cutter", "drone") > vs("cutter", "lancer"), "the shipped Cutter counters Drones");
+    let (strong, weak) = (r.cfg.colors.strong_damage, r.cfg.colors.weak_damage);
+    let hull = |e: &str| r.defs[r.def_index(e).unwrap()].hull;
     let mut b = staged(&r, &[("cutter", 500, 0, None)], &[("lancer", 560, 0), ("drone", 620, 0)]);
-    let lancer = r.defs[r.def_index("lancer").unwrap()].hull;
-    let drone = r.defs[r.def_index("drone").unwrap()].hull;
     step(&r, &mut b);
-    assert_eq!(hull_of(&b, 100), lancer, "the nearer Lancer is passed over");
-    assert_eq!(
-        hull_of(&b, 101),
-        drone - shot(&r, "cutter") * vs("cutter", "drone"),
-        "the Drone takes it at its counter"
-    );
-    // Alone, the Lancer takes the beam at its counter.
-    let mut b = staged(&r, &[("cutter", 500, 0, None)], &[("lancer", 560, 0)]);
-    step(&r, &mut b);
-    assert_eq!(hull_of(&b, 100), lancer - shot(&r, "cutter") * vs("cutter", "lancer"));
-    let hit = |s: &str, e: &str| crate::battle::coarse_hit(&r, s, e, &[], Fx::ONE, Fx::ONE);
-    for (s, e) in [("picket", "drone"), ("picket", "scout"), ("ranger", "surveyor")] {
-        assert_eq!(hit(s, e), hit(s, "nothing") * vs(s, e), "{s} on {e}");
+    assert_eq!(hull_of(&b, 100), hull("lancer"), "the nearer Lancer is passed over");
+    assert_eq!(hull_of(&b, 101), hull("drone") - shot(&r, "cutter") * strong);
+    let rows = [
+        ("tender", ["monolith", "lancer", "drone"]),
+        ("hornet", ["lancer", "drone", "monolith"]),
+        ("cutter", ["drone", "monolith", "lancer"]),
+    ];
+    for (ship, foes) in rows {
+        for (foe, by) in foes.into_iter().zip([strong, Fx::ONE, weak]) {
+            let mut b = staged(&r, &[(ship, 500, 0, None)], &[(foe, 560, 0)]);
+            step(&r, &mut b);
+            assert_eq!(hull_of(&b, 100), hull(foe) - shot(&r, ship) * by, "{ship} on {foe}");
+            let hit = |e: &str| crate::battle::coarse_hit(&r, ship, e, Fx::ONE, Fx::ONE);
+            assert_eq!(hit(foe), hit("scout") * by);
+        }
     }
+    let mut b = staged(&r, &[("picket", 500, 0, None)], &[("drone", 560, 0)]);
+    step(&r, &mut b);
+    assert_eq!(hull_of(&b, 100), hull("drone") - shot(&r, "picket"));
 }
 
-/// 238: a damage pair (a Ranger near a Hornet) multiplies the Hornet's fire, also in the
-/// calendar's coarse hit when both are at the site; a repair pair (a Tender mending a big
-/// ship) multiplies its repair of that ship only.
+/// 542 (Matt): the mix rule. Every 2% of the fleet a color falls short of an even part costs 1%
+/// of its strength: 100% for three even colors, 83% for two, 67% for one. A ship with no
+/// color fills `neutral_fill` of an even mix's part, so a fleet of them counts as one color.
 #[test]
-fn signature_pairs_bite() {
+fn the_mix_rule() {
     let r = rules();
-    let pair = |id: &str| r.cfg.pairs.list.iter().find(|p| p.id == id).expect("shipped pair").factor;
-    let vs = r.cfg.counters.factor("hornet", "lancer");
-    let lancer = r.defs[r.def_index("lancer").unwrap()].hull;
-    // The Ranger 360 from the Hornet (within the pair's reach), 500 from the Lancer (out of its rail's).
-    for (with, f) in [(false, Fx::ONE), (true, pair("ranger_spots_hornets"))] {
-        let ships: Vec<(&str, i64, i64, Option<i64>)> = if with {
-            vec![("hornet", 500, 0, None), ("ranger", 300, -300, None)]
-        } else {
-            vec![("hornet", 500, 0, None)]
-        };
-        let mut b = staged(&r, &ships, &[("lancer", 700, 0)]);
-        step(&r, &mut b);
-        assert_eq!(hull_of(&b, 100), lancer - shot(&r, "hornet") * f * vs, "with a Ranger: {with}");
-    }
-    let hit = |beside: &[&str]| crate::battle::coarse_hit(&r, "hornet", "scout", beside, Fx::ONE, Fx::ONE);
-    assert_eq!(hit(&["hornet", "ranger"]), hit(&["hornet"]) * pair("ranger_spots_hornets"));
-    // A Tender's repair: the Dreadnought beside it at the pair's factor, the Picket at once.
-    let mut b =
-        staged(&r, &[("tender", 500, 0, None), ("dreadnought", 520, 0, Some(100)), ("picket", 540, 0, Some(50))], &[]);
-    let mend = r.defs[r.def_index("tender").unwrap()].per_target[0];
-    step(&r, &mut b);
-    assert_eq!(hull_of(&b, 2), Fx::from_int(100) + mend * pair("tender_mends_big"));
-    assert_eq!(hull_of(&b, 3), Fx::from_int(50) + mend);
+    let factor = |parts: &[(&str, i64)]| {
+        let mut m = Mix::new(&r);
+        parts.iter().for_each(|&(k, n)| m.add(&r, k, Fx::from_int(n)));
+        (m.factor(&r) * Fx::from_int(100)).round_whole().floor_int()
+    };
+    assert_eq!(factor(&[("tender", 10), ("hornet", 10), ("carrier", 10)]), 100);
+    assert_eq!(factor(&[("tender", 10), ("ranger", 10)]), 83);
+    assert_eq!(factor(&[("cutter", 10)]), 67);
+    assert_eq!(factor(&[("picket", 10)]), 67);
+    assert_eq!(factor(&[("aegis", 10), ("tender", 5), ("hornet", 5)]), 83);
+    // A color past its third takes nothing more than what the others lack.
+    assert_eq!(factor(&[("tender", 50), ("hornet", 25), ("cutter", 25)]), 92);
+    assert_eq!(Mix::new(&r).factor(&r), Fx::ONE, "no fleet has nothing to lose");
 }
 
-/// 238: the counter table keys every ship and enemy type and says it is a placeholder; a
-/// pair names real types.
+/// The smallest combat strength of a few at which `fleet` wins most of its fights against `r`'s wave 2.
+fn needs(r: &Rules, fleet: &[String]) -> Fx {
+    let wins = |cs: Fx| {
+        let win = |seed: &u64| {
+            let s = BattleStart {
+                swarm_strength: r.cfg.waves.swarm_scale,
+                wave: 2,
+                ..BattleStart::mock(fleet.to_vec(), cs, *seed)
+            };
+            play(r, &s).unwrap().outcome == "won"
+        };
+        (1..=7).filter(win).count() >= 4
+    };
+    let (mut low, mut high) = (Fx::ONE.mul_ratio(1, 5), Fx::from_int(5));
+    for _ in 0..7 {
+        let mid = (low * high).root();
+        if wins(mid) {
+            high = mid;
+        } else {
+            low = mid;
+        }
+    }
+    high
+}
+
+/// 542's bar: at equal strength before the mix, against wave 2, three even colors beat every
+/// even two, which beat a single color on average, and the mix rule is right within 7 points on
+/// average for two colors and for one; and each color does best against a wave of only the type it beats.
 #[test]
-fn counters_and_pairs_are_checked() {
-    let picket_row = r#""picket": { "drone": "#;
-    assert_eq!(BATTLE.matches(picket_row).count(), 1);
-    let at = BATTLE.find(picket_row).unwrap();
-    let end = at + BATTLE[at..].find('}').unwrap();
-    let short =
-        format!("{}{}", &BATTLE[..at], BATTLE[at..end].replace(r#", "surveyor": "#, r#", "zz": "#)) + &BATTLE[end..];
-    let Err(e) = Rules::from_json(&short) else { panic!("a row without the Surveyor loaded") };
-    assert!(e.contains("counters.table"), "{e}");
-    let labeled = r#""counters": {
-    "placeholder": true"#;
-    assert_eq!(BATTLE.matches(labeled).count(), 1);
-    let Err(e) = Rules::from_json(&BATTLE.replace(labeled, &labeled.replace("true", "false"))) else {
-        panic!("unlabeled")
-    };
-    assert!(e.contains("counters.placeholder"), "{e}");
-    let from = r#""from": "carrier", "to": "small""#;
-    assert_eq!(BATTLE.matches(from).count(), 1);
-    let Err(e) = Rules::from_json(&BATTLE.replace(from, r#""from": "carrier", "to": "nobody""#)) else {
-        panic!("a pair to nobody")
-    };
-    assert!(e.contains("pair"), "{e}");
+fn played_fights_bear_the_mix_rule_out() {
+    let r = rules();
+    let of = |list: &[(&str, usize)]| needs(&r, &ships(list)).to_f64();
+    let even = of(&[("tender", 4), ("hornet", 4), ("cutter", 4)]);
+    let two = [("tender", "hornet"), ("tender", "cutter"), ("hornet", "cutter")];
+    let two = two.map(|(a, b)| even / of(&[(a, 6), (b, 6)]));
+    let one = ["tender", "hornet", "cutter"].map(|a| even / of(&[(a, 12)]));
+    let mean = |x: [f64; 3]| x.iter().sum::<f64>() / 3.0;
+    assert!(two.iter().all(|x| *x < 0.97), "{two:?}");
+    assert!(mean(one) < mean(two) - 0.05, "{one:?} {two:?}");
+    assert!((mean(two) - 0.83).abs() < 0.07 && (mean(one) - 0.67).abs() < 0.07, "{one:?} {two:?}");
+    for (foe, n, best) in [("monolith", 9, "tender"), ("lancer", 18, "hornet"), ("drone", 78, "cutter")] {
+        let mut only = r.clone();
+        only.cfg.waves.list[1].units = vec![crate::battle::config::WaveUnits { unit: foe.into(), count: n }];
+        let need = |k: &str| needs(&only, &ships(&[(k, 12)]));
+        for other in ["tender", "hornet", "cutter"].into_iter().filter(|k| *k != best) {
+            assert!(need(best).mul_int(12) < need(other).mul_int(10), "{best} beats {other} on {foe}s");
+        }
+    }
+}
+
+/// 542: the config checks its colors: every one beats one type and is weak to another, and no
+/// two beat the same.
+#[test]
+fn colors_are_checked() {
+    for (from, to, says) in [
+        (r#""strong": "monolith", "weak": "drone""#, r#""strong": "nobody", "weak": "drone""#, "color \"industry\""),
+        (r#""strong": "monolith", "weak": "drone""#, r#""strong": "lancer", "weak": "drone""#, "color "),
+        (r#""class": "light", "color": "industry""#, r#""class": "light", "color": "nobody""#, "nobody"),
+        (r#""class": "light", "color": "industry""#, r#""class": "nobody", "color": "industry""#, "nobody"),
+        (r#""class": "light", "color": "industry""#, r#""class": "light""#, "missing field"),
+    ] {
+        assert_eq!(BATTLE.matches(from).count(), 1, "{from}");
+        let Err(e) = Rules::from_json(&BATTLE.replace(from, to)) else { panic!("{to}: loaded") };
+        assert!(e.contains(says), "{to}: {e}");
+    }
+}
+
+/// 542 (Matt): every wave is about a third Drones, a third Lancers and a third heavies by
+/// strength, intel's extra units included.
+#[test]
+fn every_wave_is_a_third_of_each_type() {
+    let r = rules();
+    let game = super::rules();
+    for w in &r.cfg.waves.list {
+        for rank in [0, 2, 4, 9] {
+            let extra = crate::modules::arrival::extra(&game, rank);
+            let of = |kind: &str| {
+                let n: u32 = w.units.iter().chain(&extra).filter(|u| u.unit == kind).map(|u| u.count).sum();
+                unit_strength(&r, kind).mul_int(i64::from(n)).to_f64()
+            };
+            let by = ["drone", "lancer", "monolith"].map(of);
+            let total: f64 = by.iter().sum();
+            assert!(by.iter().all(|x| (x / total - 1.0 / 3.0).abs() < 0.06), "rank {rank}: {by:?}");
+        }
+    }
 }
 
 /// A wave's entries must suit its pattern: one point, 2 to 3 vectors, a spread of 8 or more.
@@ -603,7 +634,7 @@ fn the_grid_plays_as_the_scan() {
     ];
     let mut ticks = 0;
     for (n, seed, cs, ss, wave) in cases {
-        let mut ships = drawn_ships(&r.cfg, &types, n, seed);
+        let mut ships = first_ships(&r, &types, n);
         if n >= 90 {
             ships.push("aegis".into());
         }
@@ -628,14 +659,14 @@ fn the_grid_plays_as_the_scan() {
         };
         ticks += same_with_and_without_grid(&r, new_battle(&r, &s).unwrap(), &format!("{n} ships, seed {seed}"));
     }
-    assert!(ticks > 1500, "the battles were played: {ticks} ticks");
+    assert!(ticks > 1200, "the battles were played: {ticks} ticks");
     // Ties: ships at equal distances round foes, and foes at equal distances from ships,
     // awake, so each side's picks and nearest foes tie on distance and fall to their order.
     let mut ring = Vec::new();
     for k in 0..8i64 {
         let (x, y) = [(1, 0), (0, 1), (-1, 0), (0, -1), (1, 1), (-1, 1), (-1, -1), (1, -1)][k as usize];
         ring.push((
-            ["picket", "cutter", "hornet", "tender", "ranger", "carrier", "dreadnought", "ark"][k as usize],
+            ["picket", "cutter", "hornet", "tender", "ranger", "carrier", "dreadnought", "aegis"][k as usize],
             90 * x,
             90 * y,
             None,
@@ -665,7 +696,7 @@ fn with_swarm_scale(value: &str) -> String {
 /// the battle and each unit's estimate never read it. Zero is refused.
 #[test]
 fn swarm_scale_is_read_by_the_arrival_not_the_battle() {
-    use crate::battle::{play_out, unit_strength};
+    use crate::battle::play_out;
     let one = Rules::from_json(&with_swarm_scale("1")).unwrap();
     let two = Rules::from_json(&with_swarm_scale("2")).unwrap();
     for unit in ["lancer", "drone", "mothership", "cutter"] {
@@ -673,7 +704,7 @@ fn swarm_scale_is_read_by_the_arrival_not_the_battle() {
     }
     assert!(Rules::from_json(&with_swarm_scale("0")).is_err(), "zero refused");
     let types = start_types(&one, &["hornet", "carrier"]);
-    let ships = drawn_ships(&one.cfg, &types, 22, 5);
+    let ships = first_ships(&one, &types, 22);
     let start = BattleStart { wave: 2, ..BattleStart::mock(ships, Fx::ONE, 5) };
     assert_eq!(play_out(&two, &start).unwrap().result(), play_out(&one, &start).unwrap().result());
 }

@@ -1,49 +1,44 @@
-# Rulings: mixed fleets and scale
+# Rulings: ship colors, the mix and scale
 
 Part of Matt's standing rulings ([index](../rulings-battle.md): what **locked** and **default** mean).
-Split from [battle.md](battle.md) (375), since that part was near the size margin: how Earth's
-fleet and the swarm mix types, and how many ships a battle fields. The rules as built:
-[rules/arrival-fleets.md](../rules/arrival-fleets.md), [rules/arrival.md](../rules/arrival.md).
+Split from [battle.md](battle.md) (375): what Earth's ships are, how a fleet's mix counts, what
+Earth and the player build, and how many ships a battle fields. The rules as built:
+[rules/arrival-fleets.md](../rules/arrival-fleets.md), [rules/arrival.md](../rules/arrival.md),
+[rules/production.md](../rules/production.md).
 
-- **Mixed fleets (Matt, 2026-12-04; 238; design doc, Storyline tab;
-  [rules/arrival-fleets.md](../rules/arrival-fleets.md)).** Mixed fleets beat single types in two ways.
-  **Counters:** each human ship type does extra damage to one or two swarm types and less to
-  the others; swarm waves field three or more types, so a single-type fleet always meets a
-  bad matchup and a mix covers them; the table is a placeholder, labeled as one in config.
-  **Signature pairs:** a few pairs help each other (examples: Tenders repair nearby ships;
-  Carriers launch small craft that fight beside escorts; big ships screen small ones, 235's
-  `field.screen`); which pairs is a placeholder, two or three new ones enough. Still: cost
-  tracks usefulness, except that the starter pair is noticeably worse, including in value
-  per industry (its penalty may move, a dramatic change fine); some ships are usually lost
-  unless superiority is overwhelming; scout fights use the same rules. *(defaults, 238)*
-  Counters multiply only humanity's fire, and an attack takes the types it counters most
-  first; the Carrier's craft are a fire boost to small ships near a Carrier, not units;
-  the new pairs are Carrier and small escorts, Ranger spotting for Hornets, and a Tender's
-  repair of big ships; in the calendar's scout fights the counter applies and a damage pair
-  counts when both types are at the site; the bar for "clearly fewer points" is 10% under
-  the best single type. **Leans (Matt, Dec 11; 337):** a mix pays off loosely, not by a
-  codified rule; capital ships (Dreadnought, Carrier, Ark, Tender) lean toward the mothership
-  and Lancers, small ships (Picket, Cutter, Hornet, Ranger) toward Drones. **(Matt, Dec 11;
-  337)** The Ranger, a scout and Resonator hunter, leans only a little toward Drones and more
-  toward the mothership and the fast role, and the Carrier's escort pair is × 2: on the full
-  lean a Ranger-only fleet beat every mix. *(defaults, 342)* the Ranger also weak on Lancers
-  (0.5), so a lone Ranger fleet meets a bad role; 238's bar holds at the shipped
-  `swarm_scale` and 0.1 over it. **Roles** (message 7719): "one or two" counts roles, not rows: swarm
-  (Drone), line (Lancer), heavy (mothership) and fast (the weaponless Scout and Surveyor), the
-  fast role on light, quick types, never a big hull such as the Dreadnought.
+- **Three colors, light and heavy (Matt, Dec 28; 542; replaces 238's counters, roles and
+  signature pairs, 337's leans, 342's Ranger rule and 319's fitted worth).** Fleets are simple to
+  understand and diversity is clearly good. Simpler is better: what the rules don't need goes.
+  - **Ships.** A rough rock-paper-scissors: each colored ship is an Earth Tech track's (Industry,
+    Aerospace, Society), light (row 3) or heavy (row 9). Ships of a size are identical in price, build time, hull
+    and strength, so no ship is best by itself; color and size are the only differences, with no
+    special abilities. A color deals double damage to one swarm type and half to another. The Picket and
+    AEGIS have no color and deal normal damage. Seven ships and AEGIS: the Ark is gone.
+  - **The swarm** is always diverse: every wave, intel's extra units included, is about a third
+    Drones, Lancers and heavies by strength. The mothership and the scouts are neutral. The heavy's
+    name, look and size are a placeholder (the Monolith).
+  - **The mix rule** is one closed form, shown to the player: every 2% a color falls short of a
+    third of the fleet's strength costs 1% of its strength. The shown strength, Armada's measure, the odds and the
+    battle summary all include it, and played fights must agree within a few points.
+  - **Earth** builds every type its tracks opened, equal amounts by ship points, always the one it
+    has spent least on; a newly opened type joins level, with no catching up; no Picket once any
+    colored type is open. **The player** fills the gap: from Armada on, any light of any color, whether
+    or not Earth builds it; a heavy only once its track opened it; no Picket project.
+  - **Prices:** equal credits within a size, each color its own good, equal in trade value. A light
+    is 40,500 credits before the ship price multiplier, with goods worth what the old Tender's were; a
+    heavy is three times that and 3.6 as strong (Matt's answer #19889, a start). The Picket is noticeably worse value.
+  - **The screen:** a mix strip, each ship card and each wave in the colors, always with a name or
+    an emblem beside a color, never color alone.
+  - *(defaults, 542)* A colorless ship fills a third of an even mix's part, so a fleet with no color
+    counts as one color (67%). Every attack reaches as far (600; AEGIS's
+    three too, from 280, 560 and 140) and a ship's one weapon is a beam, so a
+    color's bonus isn't lost to overkill or range. With every color level the strip names none as short.
 - **Scale (Matt, 2026-12-04; 239; design doc, Storyline tab;
   [rules/arrival.md](../rules/arrival.md)).** Swarms can be big, while Earth's ships are
   fewer, with more power per unit; the goal is a battle that looks beautiful and feels epic.
   **Placeholder budget:** Earth fields at most about 40 ships in any battle, a swarm wave at
   most about 150 units: a budget for counts, not a target. The budget binds played arrivals
-  and the winning mixes, not offline calibration grids (single-type fleets are a measuring
-  tool, reported; message 7750). No spatial index. *(defaults, 239)* One factor, 3, on both
-  sides: every ship's hull and fire, and the Drone's and Lancer's with a third as many a
-  wave; the one-off mothership, Scout and Surveyor unchanged; pair reaches × √3 (each ship
-  stands for three); ships and swarm units drawn about 1.2 times the size. **Fewer, stronger
+  and the winning mixes, not offline calibration grids (message 7750). No spatial index. **Fewer, stronger
   ships (Matt, Dec 11; 337):** about 10-20 Earth ships when the mothership first falls (the
-  strongest player's median), most types soon drawn as flocks so the screen stays full;
-  Earth's yards build 70% or more of them. *(defaults, 337)* k = 3 on Earth's side alone (that
-  fall's count on 336's rules over 15): each type's hull, fire and
-  cost and the Ships projects' prices × 3, pair reaches × √3; `build_days` kept (255's
-  ruling, by size); the swarm unchanged.
+  strongest player's median), most types drawn as flocks so the screen stays full;
+  Earth's yards build 70% or more of them.

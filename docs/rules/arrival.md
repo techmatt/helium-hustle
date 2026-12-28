@@ -22,7 +22,8 @@ comes back divided by it). The swarm's strength
 from intel ([scouts.md](scouts.md), *Intel*) times its own, `waves.swarm_scale` (327: one
 knob for every wave's difficulty, as `warships.combat_strength` is Earth's; the scouts on the
 calendar untouched), multiplies its hull and fire, and each intel rank
-adds `intel_extra` units of each named type to the wave, at most `intel_extra_cap` in all.
+adds `intel_extra` units of each named type to the wave, for at most `intel_extra_ranks` ranks (a third of
+each type by strength, as the waves are).
 Its seed is drawn from the game's seed, the timeline's number and the wave's (no hidden
 fortune since 281: [arrival-fleets.md](arrival-fleets.md), *Odds*). The battle ends
 when one side is wiped out (the mothership's fall ends its wave); one not over by the battle's
@@ -30,25 +31,22 @@ when one side is wiped out (the mothership's fall ends its wave); one not over b
 
 **Patterns.** Each wave's units come in at evenly spaced entry points round the field's edge,
 the first at a seeded angle and each nudged by up to a quarter of the spacing: `point` (one
-entry), `vectors` (2 or 3) or `spread` (8 or more). Wave 1 comes at one point (a Scout,
-10 Lancers and 30 Drones: the Scout since 236, so every wave fields three rows or more), wave 2
-spread over 12 (a Scout, 12 Lancers and 35 Drones), wave 3 down 3 vectors (a Surveyor, the
-mothership, 20 Lancers and 50 Drones). 319 cut waves 2 and 3 (from 20 and 60, 30 and 70;
-their strengths against wave 1's: [../scaffold-battle.md](../scaffold-battle.md), *The three waves*): winning a wave leaves a fleet about √(E² − W²) of
-its strength, so the fleet that beats waves 1 and 2 must still have the mothership's measure.
+entry), `vectors` (2 or 3) or `spread` (8 or more). Each wave is about a third Drones, a third
+Lancers and a third Monoliths by strength (Matt, 542), with one neutral ship or two beside them: wave 1 at one
+point (a Scout, 3 Monoliths, 6 Lancers, 26 Drones), wave 2 spread over 12 (a Scout, 3, 7 and 29),
+wave 3 down 3 vectors (a Surveyor, the mothership, 6, 12 and 52). Their strengths against wave 1's:
+[../scaffold-battle.md](../scaffold-battle.md), *The three waves*. Winning a wave leaves a fleet about
+√(E² − W²) of its strength, so the fleet that beats waves 1 and 2 must still have the mothership's
+measure. **The Monolith** (542), the swarm's heavy, is a placeholder in name, look and size
+(`placeholder: true` on its row).
 
 **Scale (239).** Matt's budget ([../rulings/battle-fleets.md](../rulings/battle-fleets.md), *Scale*): about
 40 Earth ships and 150 swarm units a battle at most. Each ship and each Drone and Lancer stands
 for three of 238's: three times the hull and fire, a third as many (the one-off mothership,
-Scout and Surveyor as they were), and each pair's reach × √3 so a ship covers as many partners.
-Intel's extra Lancers are whole units: 1 a rank, at most 4 (a third of 238's 2 and 12, rounded
-up, so ranks 1 to 5 add a little more than 238's did).
+Scout and Surveyor as they were). Intel's extra units are whole: each type's count at a rank rounds.
 **Fewer, stronger ships (337;** [../rulings/battle-fleets.md](../rulings/battle-fleets.md), *Scale*): Earth's
 side alone again by k = 3, the hands-free set's median ships at wave 3 of its first fall on 336's
-rules (45) over Matt's 15: each ship type's hull, every ability's strength (repair too) and
-`cost` × 3, each pair's reach × √3, and the Ships projects' prices × 3, so Earth's strength
-a point is unchanged and it fields about a third as many ships; the swarm, `build_days` and
-the draw's weights as they were. The battle draws most types as flocks of craft (338).
+rules (45) over Matt's 15: each ship's hull, fire and `cost` × 3, and the Ships projects' prices × 3. The battle draws most types as flocks of craft (338).
 
 **Earth falls** when its fleet is wiped out (an empty fleet loses at once) or a wave is
 unfinished: the timeline ends
@@ -65,8 +63,7 @@ day each warship mends `1 / repair_days` of its full hull (its row's), up to ful
 and at one rate. The next wave comes `wave_gap_repairs × repair_days` days later (rounded, at
 least one): a small share of a full repair (339, Matt: every wave costs something that
 carries forward), so a ship mends that share of its hull by the next wave, whole again only
-if it lost no more, and a wave's damage mostly meets the next one. The Tender's repair in a
-fight is the real way to heal.
+if it lost no more, and a wave's damage mostly meets the next one. Only AEGIS mends ships in a fight.
 
 **The mothership destroyed** (the last wave beaten): the timeline ends `won` (Matt, message
 7409: the Act 2 ending forces a temporal reset, as a fall does). The `battle_won` condition
@@ -78,9 +75,7 @@ timeline starts in Act 3, from 2100.
 **Fleet strength** (258, an estimate shown to the player and read by 2.4 Earth's Armada's
 `fleet_share`): a unit's is `√(hull × fire)`, fire its attacks' whole strength a second
 (278: every target an attack can take, as against a swarm; 258 divided each by its targets;
-`battle::unit_strength`; repair none; counters, pairs and reach ignored), times a ship type's
-`worth` (319: how it fights over its √(hull × fire), fitted on 25k random-mix fights so a
-mix's estimate matches its fight; refit in 342; AEGIS 1, not fitted; the swarm's 1), times one display
+`battle::unit_strength`; repair none; colors and reach ignored), times one display
 scale, `waves.strength_scale` in `configs/battle.json` (281, Matt: small numbers; 355, Matt: wave 1's
 base strength, at intel rank 0, reads 100, so rising intel shows as wave 1 above 100, and it is refit when `swarm_scale` moves; it moves no ratio, odds or
 outcome; estimates are kept unrounded), times its side's strength: Earth's combat strength
@@ -88,11 +83,12 @@ outcome; estimates are kept unrounded), times its side's strength: Earth's comba
 `scouts::arrival_strength`). A
 side's is its units' summed: Earth's fleet now (`scouts::fleet_strength`, one estimate for
 the rules and the Space screen since 348: each ship weighed by √ of its hull share now, as the
-battle summary weighs each by the share it began the wave with), a wave's its
+battle summary weighs each by the share it began the wave with), times the fleet's mix
+([arrival-fleets.md](arrival-fleets.md), *The mix*; 542), a wave's its
 units plus intel's extra ones at today's rank, times the wave's **threat**
 (`scouts::wave_strength`; 278, each wave row's `threat`: how it comes in and its numbers'
 worth past its units' strength, calibrated on played fights so an even ratio is an even
-fight: refit in 342 on its played starts; the battle never reads it). 2.5 First Encounter's `wave_won` reads the
+fight for an evenly mixed fleet: refit in 542; the battle never reads it). 2.5 First Encounter's `wave_won` reads the
 battle record: wave 1 beaten in this timeline or an ended one (met with Armada
 unfinished, it skips Armada silently: [events.md](events.md)). A wave's first win in any
 timeline earns its wave achievement ([achievements.md](achievements.md)). The timeline's end keeps
@@ -107,10 +103,9 @@ levers that day (`FightLevers`: the alert level's fill, shipyard output's level 
 and ship tech, each with the most the timeline could still reach: `scouts::levers`). The
 view replays each from its start and ends as the rules did.
 
-## Odds, mixed fleets and ship costs
+## Colors, the mix, odds and ship costs
 
-The shown odds (*Odds*), counters and signature pairs (*Mixed fleets: counters and pairs*),
-ship costs and production's draw (*Ship costs*): [arrival-fleets.md](arrival-fleets.md).
+The three colors, the mix rule, the shown odds and what a ship costs: [arrival-fleets.md](arrival-fleets.md).
 
 ## Actions
 
@@ -124,9 +119,9 @@ None. The debug timeline's cheats ([cheats.md](cheats.md)): `warships {count}` a
 |---|---|---|---|
 | `repair_days` | 3650 | 1 to 100000 | Calendar days a warship takes to mend from no hull to full after an arrival wave (every ship at once). |
 | `wave_gap_repairs` | 0.1 | 0 to 100 | The gap from one arrival wave to the next, in full repairs (repair_days): 0.1 mends a tenth of a hull by the next wave, at least a day. |
-| `intel_extra` | lancer 1 | 0 to 1000 | Units of each named enemy type each intel rank adds to every arrival wave. |
-| `intel_extra_cap` | 4 | 0 to 100000 | The most units intel adds to one arrival wave. |
-| `ratio_for_90` | 1.14 | 1.01 to 10 | The strength ratio (the battle summary's, Earth's over the wave's) an arrival wave is won at about 9 times in 10, as the battle measures on its own (no hidden luck; 342's re-fit of 319's read); ratio 1 is a coin flip. |
+| `intel_extra` | drone 1.44, lancer 0.33, monolith 0.17 | 0 to 1000 | Units of each named enemy type each intel rank adds to every arrival wave (a rank's total rounded to whole units; sized to add as much strength of each). |
+| `intel_extra_ranks` | 4 | 0 to 1000 | The most intel ranks that add units to an arrival wave. |
+| `ratio_for_90` | 1.1 | 1.01 to 10 | The strength ratio (the battle summary's, Earth's over the wave's) an arrival wave is won at about 9 times in 10, as the battle measures on its own (no hidden luck; 542's fit on played careers); ratio 1 is a coin flip. |
 <!-- /params -->
 
 ## Content
@@ -136,8 +131,8 @@ None. The debug timeline's cheats ([cheats.md](cheats.md)): `warships {count}` a
 Encounter's `wave_won` (1), 2.6 Silence the Resonator's `battle_won`. Fixed in code (`arrival.rs`): the `swarm_arrived` flag.
 
 **Tests pinned to battle numbers** (a rescale or cost refit checks these first, 233 and 239
-found them only in the full lane): `tests/battle.rs` (equal ability budget and hull within a
-size, five small and three big types drawn, the fleet's closed form and build time),
+found them only in the full lane): `tests/battle.rs` (ships of a size equal, the mix rule against played
+fights, every wave a third of each type, the fleet's closed form and build time),
 `tests/arrival.rs` (`STRONG` warships beat all three waves from timeline 2, 4 fall in wave 1;
 timeline 1 falls even with `STRONG`) and
-`tests/scouts.rs` (unlocks draw fewer starter ships; the scout-fight timing).
+`tests/scouts.rs` (what Earth builds with one track open and with two; the scout-fight timing).

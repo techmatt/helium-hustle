@@ -233,16 +233,16 @@ fn each_hand_action_is_told_by_its_kind() {
 /// program's `fund` line does not.
 #[test]
 fn a_hand_fund_ends_a_hands_free_run_and_a_fund_line_does_not() {
-    use super::fund_up_to::{day, game, rated, PICKET};
+    use super::fund_up_to::{day, game, rated, CUTTER};
     let r = rules();
     let mut g = game(&r);
     g.run.day = 0;
-    write(&r, &mut g, "fund picket max\n");
+    write(&r, &mut g, "fund cutter max\n");
     day(&r, &mut g);
     day(&r, &mut g);
-    assert!(rated(&g, PICKET), "the line funds it");
+    assert!(rated(&g, CUTTER), "the line funds it");
     assert!(marker(&r, &g).unwrap().run_ended.is_none());
-    let set = Action::SetProjectRate { project: PICKET.into(), resource: "credits".into(), rate: f("5") };
+    let set = Action::SetProjectRate { project: CUTTER.into(), resource: "credits".into(), rate: f("5") };
     r.apply(&mut g, &set).unwrap();
     let ended = marker(&r, &g).unwrap().run_ended.expect("ended");
     assert_eq!((ended.what, ended.day), (HandAct::Fund, g.run.day + 1));
@@ -627,65 +627,37 @@ fn a_rank_5_project_and_talent_points_spent() {
     assert!(earned(&g, "full_mind"));
 }
 
-/// Full Roster: Ships-group ships of the entry's count of classes this timeline (327: any of
-/// the classes Earth's yards build; was every one of them).
+/// Full Roster: Ships-group ships of the entry's count of types this timeline, any of them
+/// (542: the three lights are open to the player from Armada on).
 #[test]
 fn full_roster_needs_its_count_of_classes_built() {
     let r = rules();
     let mut g = act2(&r);
-    let open = crate::modules::earth_tech::open_ships(&g);
-    let class_project = |kind: &str| {
-        content()
-            .projects
-            .iter()
-            .find(|p| {
-                p.is_ship()
-                    && p.rewards
-                        .iter()
-                        .any(|x| matches!(x, crate::content::ProjectReward::Ship { ship } if ship == kind))
-            })
-            .unwrap()
-            .id
-            .clone()
-    };
     let C::ShipClassesBuilt { classes } = entry("full_roster").condition else { panic!() };
-    assert!((open.len() as u32) < classes, "the start's classes alone are under the floor");
-    for kind in &open {
-        g.career.projects.completions.insert(class_project(kind), 1);
+    let ids = ["ship_tender", "ship_hornet", "ship_cutter"];
+    assert_eq!(classes as usize, ids.len());
+    let built = |g: &mut GameState, id: &str| g.career.projects.completions.insert(id.into(), 1);
+    for id in &ids[..2] {
+        built(&mut g, id);
     }
-    assert_eq!(achievements::ship_classes(&g), (open.len() as u32, open.len() as u32));
+    // Two of one type are one type, and AEGIS is none.
+    g.career.projects.completions.insert(ids[0].into(), 2);
+    built(&mut g, "aegis");
+    assert_eq!(achievements::ship_classes(&g), 2);
     achievements::check(&r, &mut g);
-    assert!(!earned(&g, "full_roster"), "every open class built, but fewer than {classes}");
-    // Open classes up to the floor through their Earth Tech rows: one unbuilt, then built.
-    for (upgrade, kind) in [("tender_yards", "tender"), ("hornet_yards", "hornet"), ("carrier_yards", "carrier")] {
-        if (crate::modules::earth_tech::open_ships(&g).len() as u32) >= classes {
-            break;
-        }
-        cheat(&r, &mut g, Cheat::EarthTechRow { upgrade: upgrade.into() });
-        assert!(crate::modules::earth_tech::open_ships(&g).iter().any(|s| s == kind), "{upgrade} opens {kind}");
-    }
-    let open = crate::modules::earth_tech::open_ships(&g);
-    assert!(open.len() as u32 >= classes);
-    achievements::check(&r, &mut g);
-    assert!(!earned(&g, "full_roster"), "a newly open class unbuilt");
+    assert!(!earned(&g, "full_roster"), "two types built");
     // 322: a super timeline's carried ships were the timeline before's, not this one's.
     let mut carried = g.clone();
-    for kind in &open {
-        carried.career.projects.completions.insert(class_project(kind), 1);
-        carried.saga.timeline.as_mut().unwrap().projects_carried.insert(class_project(kind), 1);
+    for id in ids {
+        built(&mut carried, id);
+        carried.saga.timeline.as_mut().unwrap().projects_carried.insert(id.into(), 2);
     }
-    assert_eq!(achievements::ship_classes(&carried).0, 0, "carried ships count none");
+    assert_eq!(achievements::ship_classes(&carried), 0, "carried ships count none");
     achievements::check(&r, &mut carried);
     assert!(!earned(&carried, "full_roster"), "only carried ships");
-    // 327: any `classes` classes earn it, with an open class still unbuilt.
-    cheat(&r, &mut g, Cheat::EarthTechRow { upgrade: "dreadnought_yards".into() });
-    let open = crate::modules::earth_tech::open_ships(&g);
-    assert!(open.len() as u32 > classes, "a class past the count is open");
-    for kind in open.iter().take(classes as usize) {
-        g.career.projects.completions.insert(class_project(kind), 1);
-    }
+    built(&mut g, ids[2]);
     achievements::check(&r, &mut g);
-    assert!(earned(&g, "full_roster"), "{classes} classes built, one open class not");
+    assert!(earned(&g, "full_roster"));
 }
 
 /// The battle entries settle at a won wave: ships kept and the shown odds.

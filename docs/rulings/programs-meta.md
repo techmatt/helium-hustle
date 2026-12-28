@@ -29,7 +29,7 @@ The lines as implemented: [rules/programs-verbs.md](../rules/programs-verbs.md).
 - **`all` and `max` (Matt, Dec 26; 509).** **`all`** is for things you have and could count
   (processors, copies of a building, pads); **`max`** is the highest setting the game allows
   (funding rates). Each line is written with its one right word, and a line typed with the other
-  reads and is written back right (`fund picket all` → `fund picket max`, `run smelter max` → `run
+  reads and is written back right (`fund cutter all` → `fund cutter max`, `run smelter max` → `run
   smelter all`). `up to N`, `send science N%` and `pay atlas N%` stay. A new line that takes
   everything picks its word by this.
 - **Processors at a run's start (Matt, Dec 21; 436).** "At the start of every new run, one

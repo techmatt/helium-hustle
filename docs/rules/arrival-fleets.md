@@ -1,7 +1,58 @@
-# Arrival: odds, mixed fleets and ship costs (module `arrival`)
+# Arrival: the ships, the mix and the odds (module `arrival`)
 
 Part of the arrival's rules ([arrival.md](arrival.md): the waves, fleet strength, the record,
-params), split from it in 345: the shown odds, counters and pairs, and what a ship costs.
+params): the three ship colors, what a mixed fleet is worth, what a ship costs and the shown
+odds. Matt's rulings: [../rulings/battle-fleets.md](../rulings/battle-fleets.md). The rows are
+`configs/battle.json`'s; **every number is a placeholder**.
+
+## Three colors, light and heavy (542)
+
+A ship's **color** is an Earth Tech track and its **size** is light or heavy; nothing else tells two
+ships apart. Every ship of a size shares one `classes` row: price, build time, hull and fire.
+
+| Color | Light, track row 3 | Heavy, track row 9 | Double damage to | Half damage to |
+|---|---|---|---|---|
+| Industry | Tender | Dreadnought | Monoliths | Drones |
+| Aerospace | Hornet | Ranger | Lancers | Monoliths |
+| Society | Cutter | Carrier | Drones | Lancers |
+| none | Picket, Earth's starter | AEGIS (Aerospace's row 12) | - | - |
+
+A color does normal damage to the third type, and a colorless ship to every type
+(`colors.strong_damage`, `weak_damage`). An attack takes the types its ship does most damage to
+first, then its kind's own order ([../ui/battle.md](../ui/battle.md)). The swarm's fire has no
+color. The mothership, the Scout and the Surveyor are neutral: every color does normal damage.
+
+**Every wave is about a third of each type** by strength, intel's extra units included
+([arrival.md](arrival.md), *Patterns*), so each color meets one type it beats and one it is weak to.
+
+## The mix (Matt, 542; `battle::Mix`)
+
+**Every 2% a color falls short of a third of the fleet's strength costs 1% of its strength:**
+
+`factor = 1 − mix_cost × Σ over colors of max(0, 1/3 − share)`, `mix_cost` ½
+
+An even fleet fights at 100%, two even colors at 83%, one color at 67%. A colorless ship fills
+every color's share by `neutral_fill` (a third) of what the same strength in even colors would,
+so a fleet of Pickets or of AEGIS alone counts as one color does, 67%.
+
+The factor multiplies the fleet's strength wherever it is shown or read: the Space screen, Armada's
+`fleet_share`, the odds, the battle summary, the timeline's record. The battle itself never reads
+it: there the mix is the damage table's own work, and the rule is its closed form. Played
+fights at equal strength before the mix agree with it within about 4 points on average, and within
+15 for any one fleet and wave:
+[542's results](../../experiments/results/542_fleet_three_colors/README.md).
+
+**The strip** (`view::fleet_mix`; Projects' Ships group, Space) counts Earth's ships and the
+player's, and the ones Earth's yards have under construction, at their full strength. It names the
+colors with the least share, none when the fleet is even or every color has as much.
+
+## Ship costs
+
+A ship's `cost` is Earth's price in ship points. A light costs its strength at one fixed rate; a
+heavy costs 3 lights and is 3.6 as strong, so it is the better buy; the Picket costs
+an eighth more than a light for its strength (Matt: noticeably worse value). AEGIS's is a
+placeholder: Earth never builds one. What Earth builds: [production.md](production.md), *What Earth
+builds*. The player's prices: [projects-ships.md](projects-ships.md).
 
 ## Odds (278, 281)
 
@@ -13,57 +64,9 @@ and set to match, so the summary's odds are true: `arrival::win_odds(r) = r^k / 
 `k = ln 9 / ln ratio_for_90`. The odds are display only; no rule reads them.
 
 **Why the battle spreads at all.** A fight is decided by its start (fleet, hulls, seed), but
-the estimate is not exact: across real starts the summary's ratio misses the fight by fleet
-mix (less since 319's `worth`), by fleet size (a few ships against a big wave do a little better than estimated)
-and by the battle seed's formation and targeting. That error is the whole spread.
-
-**Measured** (`hh-sim odds read`, starts from played careers, each scaled to a range of
-ratios). 342's read (skilled careers' starts, 54k fights;
-[results](../../experiments/results/342_counter_refit_for_swarm_headroom/README.md)): against
-the mean of each fight's own shown odds over its bin (a bin spreads its ratios, so this is not
-the summary's odds at the bin's mean ratio), all waves together are within 3 points in every
-bin, each wave alone within 7 (wave 3 shown a little high near even); one `ratio_for_90`
-serves all three (342's re-fit; 319's method:
-[results](../../experiments/results/319_battle_overhaul/README.md)).
-
-## Mixed fleets: counters and pairs (238)
-
-Matt's ruling ([../rulings/battle-fleets.md](../rulings/battle-fleets.md), *Mixed fleets*): a mix beats
-single types. The battle's rules: [../ui/battle.md](../ui/battle.md), *Counters* and
-*Signature pairs*; both tables are placeholders in `configs/battle.json`.
-
-**Counters.** Each ship type does `counters.table[ship][enemy]` times its damage to each swarm
-type, and its attacks take the types it counters most first. The swarm's types fall in four
-roles (Matt, 238): swarm (Drone), line (Lancer), heavy (the mothership) and fast (the
-weaponless Scout and Surveyor). The leans (Matt, Dec 11; 337), loose, each type its own values:
-
-| Leans toward | Ship types |
-|---|---|
-| swarm (and fast: Hornet) | Picket, Cutter, Hornet (small) |
-| fast and heavy, a little swarm; weak on line | Ranger (small; 337, 342: the mix bar's exception) |
-| heavy and line | Tender, Carrier, Dreadnought, Ark (capital), AEGIS (248) |
-
-Every wave fields swarm, line and fast (a Scout or Surveyor in each since 236), wave 3 heavy
-too, so a fleet of small ships or of capitals alone meets a role it is weak on. 238's bar: the
-best mix beats all three waves on half the seeds for 10% fewer points than the best single
-type (342's read at rank 5: [results](../../experiments/results/342_counter_refit_for_swarm_headroom/README.md)).
-
-**Signature pairs** (`pairs`): a Carrier boosts the fire of small ships near it (its craft fight
-beside them; × 2 since 337), a Ranger the Hornets near it, and a Tender mends big ships near it faster. Big
-ships still screen the small (235).
-
-## Ship costs (233; 239; 319; 337; 342)
-
-A ship's `cost` (production points, `configs/battle.json`) tracks its strength in the arrival
-battle (319): every type's cost over its estimated strength (`worth` included) is the same
-but for the start's pair, Picket and Cutter, × 1.15 (Matt, 236 and 238: noticeably worse value;
-a placeholder), and AEGIS (never drawn; its cost and worth 1 are placeholders, not fitted).
-337 kept that constant: × 3 for the rescale, then each cost moved with its refit worth (again in 342). So a fleet's points
-buy about the same strength whatever the draw, and the strength predicts the fight. The
-worth fit, the costs it gave and the mixes read at equal strength:
-[342's results](../../experiments/results/342_counter_refit_for_swarm_headroom/README.md) (earlier fits: `337_fewer_stronger_ships_and_counters/`, `319_battle_overhaul/`,
-`239_fewer_stronger_ships/`, `238_mixed_fleets/`, `236_fleet_production/`).
-
-**Production** (236) draws each ship from the open types, cheap ones more often; a type a
-track opens joins the pool ([production.md](production.md)); the warships cheat draws
-from every type.
+the estimate is not exact: the ratio misses the fight by which colors the fleet holds (the mix rule
+treats them alike), by hurt ships, by fleet size and by the battle seed's formation and targeting.
+That error is the whole spread.
+542's fit on played careers' fights: the even point sits at 1.04, 0.94 and 0.93 of waves 1, 2 and 3's
+shown strength, so the odds read a little high on wave 1 and low on waves 2 and 3 near an even fight. The
+threats were left alone (each wave's strength is Matt's) for the balance run.

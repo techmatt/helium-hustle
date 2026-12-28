@@ -84,7 +84,7 @@ import { tally } from './setup.mjs';
   const item = (label, more = {}) => ({ label, text: label, card: null, ...more });
   const groups = [{ name: 'Metaprogramming', items: [
     item('assign processors <tab> <N | all>', { forms: [item('assign processors <tab> N, <tab> all')] }),
-    item('fund <project>', { choices: [{ name: 'Picket', text: 'fund picket', card: null }], forms: [item('fund <project> <N | max>', { choices: [{ name: 'Picket', text: 'fund picket max', card: null }] })] }),
+    item('fund <project>', { choices: [{ name: 'Cutter', text: 'fund cutter', card: null }], forms: [item('fund <project> <N | max>', { choices: [{ name: 'Cutter', text: 'fund cutter max', card: null }] })] }),
     item('retire'),
   ] }];
   const shown = (q, all) => rowsFor(groups, q, all).flatMap((g) => g.rows.map((r) => (r.form ? '> ' : '') + r.shown));
@@ -92,7 +92,7 @@ import { tally } from './setup.mjs';
   assert.deepEqual(shown('', true), ['assign processors <tab> <N | all>', '> assign processors <tab> N, <tab> all', 'fund <project>', '> fund <project> <N | max>', 'retire']);
   for (const all of [false, true]) {
     assert.deepEqual(shown('processors', all), ['assign processors <tab> <N | all>', '> assign processors <tab> N, <tab> all']);
-    assert.deepEqual(shown('picket', all), ['fund picket', 'fund picket max']);
+    assert.deepEqual(shown('cutter', all), ['fund cutter', 'fund cutter max']);
     // Found without its instruction: nothing above it to stand under.
     assert.deepEqual(shown('| max', all), ['fund <project> <N | max>']);
     // Still long, so the columns make room for it.

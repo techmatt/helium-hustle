@@ -325,8 +325,8 @@ pub const MEDIUM_GAP: u32 = 15;
 /// ticks apart. With casual's knobs alone it read within one SE of medium at the same looks,
 /// so its place under medium also rests on these (experiments/results/433_sim_player_overhaul).
 pub const CASUAL_GAP: u32 = 45;
-/// What medium does not know to do (433): the ship rules past the simple one (the best open
-/// class; no band, roster, late-run or reach rules: the generalist's `simple_ships`), and
+/// What medium does not know to do (433): the ship rules past the simple one (one ship of
+/// the shortest color; no late-run rule: the generalist's `simple_ships`), and
 /// skilled's talent order (449: a plain one, `simple_talents`), nor seats of its own for the pads'
 /// loads and launches (519, `quay`).
 pub const MEDIUM_KNOBS: &str = "simple_ships=1,simple_talents=1,quay=0,projects=2";

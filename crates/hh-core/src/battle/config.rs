@@ -1,5 +1,6 @@
-//! The space battle's config (`configs/battle.json`): the field, the ship types (eight drawn,
-//! and AEGIS) and the enemy's, the waves and the fleet's build rules. Every key is required (a missing one
+//! The space battle's config (`configs/battle.json`): the field, the ship classes and the
+//! types in them, the colors (which swarm type each beats), the enemy's types, the waves and
+//! the fleet's build rules. Every key is required (a missing one
 //! is a load error, never a default) and unknown keys are refused. Spec: docs/ui/battle.md.
 
 use serde::{Deserialize, Serialize};
@@ -27,8 +28,8 @@ pub enum AbilityKind {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Size {
-    Small,
-    Big,
+    Light,
+    Heavy,
 }
 
 /// One ability. `strength` is its throughput a second, all targets together (for a ship of
@@ -44,24 +45,43 @@ pub struct Ability {
     pub period: u32,
 }
 
-/// One of humanity's ship types.
+/// What a class of ships is (542, Matt): every ship of it is the same but for its color, so no
+/// ship is best by itself.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct ShipType {
-    pub id: String,
-    pub name: String,
+pub struct ShipClass {
     pub size: Size,
     pub hull: Fx,
     /// Distance a second.
     pub speed: Fx,
-    /// Industry points to build one.
+    /// Ship points to build one.
     pub cost: Fx,
-    /// (319) Its worth in battle over what the strength estimate's `√(hull × fire)` reads
-    /// (counters, reach, pairs and how it moves): the estimate's factor for the type,
-    /// measured (docs/rules/arrival-fleets.md, *Ship costs*) so a fleet's estimate predicts its
-    /// battle whatever its mix.
-    pub worth: Fx,
+    /// Calendar days to build one (255; `fleet::Yard::day`).
+    pub build_days: u32,
     pub abilities: Vec<Ability>,
+}
+
+/// One of humanity's ship types: a class in a color.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ShipType {
+    pub id: String,
+    pub name: String,
+    /// Its color, an Earth Tech track's id (`colors`); none: the Picket and AEGIS.
+    pub color: Option<String>,
+    /// Its class's row.
+    pub class: ShipClass,
+}
+
+/// A ship type as the config file writes it: its class by name.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ShipRow {
+    id: String,
+    name: String,
+    class: String,
+    /// Always written: `null` for a ship with no color (a missing key is a load error).
+    #[serde(deserialize_with = "Option::deserialize")]
+    color: Option<String>,
 }
 
 /// One of the enemy's unit types. The `boss` is the mothership: destroying it wins. A
@@ -76,6 +96,8 @@ pub struct EnemyType {
     pub speed: Fx,
     pub boss: bool,
     pub scout: bool,
+    /// Its name, look and size are a placeholder (542), labeled so in the config.
+    pub placeholder: bool,
     /// (319) Turns a second it circles the ship it attacks, at its own aim offset: a
     /// drone's strafing swarm. 0: it holds its spot once in reach.
     pub orbit: Fx,
@@ -105,19 +127,12 @@ pub struct Field {
     /// ...and this share of its formation slot's offset across the line of advance, so the
     /// fleet comes on abreast instead of in a clump.
     pub line: Fx,
-    /// A ship with its target within this many times its longest reach breaks from the
-    /// fleet's pace (235) and closes at its own speed.
-    pub break_off: Fx,
     /// An enemy stops closing once its nearest target is within this share of its shortest
     /// reach (319: one with `orbit` circles at that distance instead). Each aims at its own point within that distance of the target (a seeded draw),
     /// so a swarm spreads round what it attacks instead of piling onto one spot.
     pub close_in: Fx,
     /// A wave's group at one entry spreads over a disc of radius `swarm_spacing × √count`.
     pub swarm_spacing: Fx,
-    /// Big ships screen the small (235): the enemy reckons a big ship of humanity's this
-    /// many times nearer than it is, both in choosing what to close on and in its nearest-first
-    /// fire (flak, laser). At least 1 (1: no screen).
-    pub screen: Fx,
     /// A formation ring's k-th ship sits `k × slot_turn` of a turn round it (the golden
     /// angle, 0.381966, spreads any count evenly and never moves a ship as more arrive).
     pub slot_turn: Fx,
@@ -189,117 +204,108 @@ pub struct Waves {
     pub list: Vec<Wave>,
 }
 
-/// Earth's production draw (236): each new ship is drawn from the types open, type `t`
-/// with weight `weight[t] / cost[t]`, so cheap ships come more often (255: no track boost;
-/// each unlock still crowds out the start's pair by joining the pool).
-/// Every weight is a placeholder (`placeholder` must say so).
+/// The ships' colors (542, Matt; docs/rules/arrival-fleets.md): each beats one swarm type and is
+/// weak to another. A ship with no color, and an enemy no color names, take normal damage.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct Draw {
-    /// Always `true`: the weights are placeholders, labeled so in the config.
-    pub placeholder: bool,
-    /// Each ship type's base weight (every type keyed; 0 never draws it).
-    pub weight: BTreeMap<String, Fx>,
+pub struct Colors {
+    /// A color's damage to the type it beats, and to the one it is weak to (1: normal).
+    pub strong_damage: Fx,
+    pub weak_damage: Fx,
+    /// The mix rule: the share of its strength a fleet loses for each share (1: the whole fleet)
+    /// a color falls short of an even part.
+    pub mix_cost: Fx,
+    /// How much of a colorless ship's strength fills each color's part, over an even part (1: it
+    /// counts as an even mix; 0: as no color).
+    pub neutral_fill: Fx,
+    pub list: Vec<Color>,
 }
 
-/// Counters (238): each of humanity's ship types does `table[ship][enemy]` times its damage
-/// to each enemy type (every pair keyed). A placeholder table (`placeholder` must say so).
-/// The enemy's fire has no counters.
+/// One color: an Earth Tech track's id, and the swarm types it beats and is weak to.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct Counters {
-    /// Always `true`: the table is a placeholder, labeled so in the config.
-    pub placeholder: bool,
-    pub table: BTreeMap<String, BTreeMap<String, Fx>>,
-}
-
-impl Counters {
-    /// Ship type `ship`'s damage multiplier on enemy type `enemy` (1 for a pair not keyed,
-    /// which a checked config never has).
-    pub fn factor(&self, ship: &str, enemy: &str) -> Fx {
-        self.table.get(ship).and_then(|m| m.get(enemy)).copied().unwrap_or(Fx::ONE)
-    }
-}
-
-/// What a signature pair does (238).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum PairEffect {
-    /// A `to` ship with a `from` ship within `reach` deals `factor` times its damage.
-    Damage,
-    /// A `from` ship's repair of a `to` ship within `reach` is `factor` times.
-    Repair,
-}
-
-/// One signature pair (238): two of humanity's ship types that help each other. `from` is
-/// a ship type; `to` a ship type, or `small` or `big` (every ship of that size).
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Pair {
+pub struct Color {
     pub id: String,
-    pub from: String,
-    pub to: String,
-    pub effect: PairEffect,
-    pub reach: Fx,
-    pub factor: Fx,
+    pub strong: String,
+    pub weak: String,
 }
 
-impl Pair {
-    /// Whether ship type `ship` (of size `size`) is this pair's `to`.
-    pub fn takes(&self, ship: &str, size: Size) -> bool {
-        match self.to.as_str() {
-            "small" => size == Size::Small,
-            "big" => size == Size::Big,
-            t => t == ship,
+impl Colors {
+    /// A ship of `color`'s damage multiplier on enemy type `enemy`.
+    pub fn factor(&self, color: Option<&str>, enemy: &str) -> Fx {
+        match self.list.iter().find(|c| Some(c.id.as_str()) == color) {
+            Some(c) if c.strong == enemy => self.strong_damage,
+            Some(c) if c.weak == enemy => self.weak_damage,
+            _ => Fx::ONE,
         }
     }
 }
 
-/// The signature pairs (238). Which pairs, their reach and factor: placeholders.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Pairs {
-    /// Always `true`: the pairs are placeholders, labeled so in the config.
-    pub placeholder: bool,
-    pub list: Vec<Pair>,
-}
-
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct BattleConfig {
     pub name: String,
     pub ticks_per_second: u32,
     /// `play` gives up (unfinished) after this many ticks.
     pub max_ticks: u64,
     pub field: Field,
+    pub colors: Colors,
     pub ships: Vec<ShipType>,
     pub enemies: Vec<EnemyType>,
     pub waves: Waves,
     pub warships: Warships,
-    pub counters: Counters,
-    pub pairs: Pairs,
+}
+
+/// The config file's own shape.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ConfigFile {
+    name: String,
+    ticks_per_second: u32,
+    max_ticks: u64,
+    field: Field,
+    colors: Colors,
+    classes: BTreeMap<String, ShipClass>,
+    ships: Vec<ShipRow>,
+    enemies: Vec<EnemyType>,
+    waves: Waves,
+    warships: Warships,
 }
 
 /// Earth's warships in the game (225; 232): what its production builds from a
 /// timeline's first day on (the `scouts` module; timeline 1's: the reveal) and fights the arrival's waves with (the `arrival`
-/// module). Production builds by unlocks: the `start` types, and each type an Earth Tech
-/// upgrade opens (a `ship` effect), each new ship drawn by `draw`.
+/// module). Production builds each type an Earth Tech upgrade opens (a `ship` effect), or the
+/// `start` types while none is open (`earth_tech::open_ships`).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Warships {
     pub combat_strength: Fx,
-    /// Calendar days each ship type takes to build (255: one per type, small ships quicker
-    /// than big; every type keyed; `fleet::Yard::day`). Placeholders.
-    pub build_days: BTreeMap<String, u32>,
-    /// The types open from the start.
+    /// The types built until a track opens one.
     pub start: Vec<String>,
-    pub draw: Draw,
 }
 
 impl BattleConfig {
     /// Parses and checks a battle config.
     pub fn from_json(json: &str) -> Result<BattleConfig, String> {
-        let c: BattleConfig = serde_json::from_str(json).map_err(|e| format!("battle config: {e}"))?;
+        let f: ConfigFile = serde_json::from_str(json).map_err(|e| format!("battle config: {e}"))?;
+        let ships = f
+            .ships
+            .into_iter()
+            .map(|s| match f.classes.get(&s.class) {
+                Some(class) => Ok(ShipType { id: s.id, name: s.name, color: s.color, class: class.clone() }),
+                None => Err(format!("battle config: {}: no class {:?}", s.id, s.class)),
+            })
+            .collect::<Result<_, _>>()?;
+        let c = BattleConfig {
+            name: f.name,
+            ticks_per_second: f.ticks_per_second,
+            max_ticks: f.max_ticks,
+            field: f.field,
+            colors: f.colors,
+            ships,
+            enemies: f.enemies,
+            waves: f.waves,
+            warships: f.warships,
+        };
         c.check()?;
         Ok(c)
     }
@@ -334,7 +340,6 @@ impl BattleConfig {
             ("leash", f.leash),
             ("hold", f.hold),
             ("line", f.line),
-            ("break_off", f.break_off),
             ("close_in", f.close_in),
             ("swarm_spacing", f.swarm_spacing),
             ("slot_turn", f.slot_turn),
@@ -347,18 +352,15 @@ impl BattleConfig {
         if f.spacing <= Fx::ZERO || f.radius <= Fx::ZERO {
             errors.push("field.spacing and field.radius: must be positive".into());
         }
-        if f.screen < Fx::ONE {
-            errors.push("field.screen: must be at least 1".into());
-        }
         // The fleet closes at its slowest ship's pace (235): a ship that can't move would hold
         // every mixed fleet still.
-        for s in self.ships.iter().filter(|s| s.speed <= Fx::ZERO) {
+        for s in self.ships.iter().filter(|s| s.class.speed <= Fx::ZERO) {
             errors.push(format!("{}: a ship's speed must be positive", s.id));
         }
         let bodies = self
             .ships
             .iter()
-            .map(|s| (&s.id, s.hull, s.speed))
+            .map(|s| (&s.id, s.class.hull, s.class.speed))
             .chain(self.enemies.iter().map(|e| (&e.id, e.hull, e.speed)));
         for (id, hull, speed) in bodies {
             if hull <= Fx::ZERO || speed.is_negative() {
@@ -366,11 +368,14 @@ impl BattleConfig {
             }
         }
         // The calendar's production buys ships until its points run short (225).
-        for s in self.ships.iter().filter(|s| s.cost <= Fx::ZERO || s.worth <= Fx::ZERO) {
-            errors.push(format!("{}: cost and worth must be positive", s.id));
+        for s in self.ships.iter().filter(|s| s.class.cost <= Fx::ZERO || s.class.build_days == 0) {
+            errors.push(format!("{}: cost and build_days must be positive", s.id));
         }
-        let abilities =
-            self.ships.iter().map(|s| (&s.id, &s.abilities)).chain(self.enemies.iter().map(|e| (&e.id, &e.abilities)));
+        let abilities = self
+            .ships
+            .iter()
+            .map(|s| (&s.id, &s.class.abilities))
+            .chain(self.enemies.iter().map(|e| (&e.id, &e.abilities)));
         for (id, list) in abilities {
             let scout = self.enemies.iter().any(|e| &e.id == id && e.scout);
             if list.is_empty() != scout {
@@ -432,19 +437,6 @@ impl BattleConfig {
         if self.warships.start.is_empty() || self.warships.start.iter().any(|t| self.ship(t).is_none()) {
             errors.push("warships.start: ship types, at least one".into());
         }
-        let draw = &self.warships.draw;
-        if !draw.placeholder {
-            errors.push("warships.draw.placeholder: the draw's weights are placeholders (true)".into());
-        }
-        if draw.weight.keys().any(|t| self.ship(t).is_none()) {
-            errors.push("warships.draw.weight: names an unknown ship type".into());
-        }
-        if self.ships.iter().any(|s| !draw.weight.contains_key(&s.id)) || draw.weight.values().any(|w| *w < Fx::ZERO) {
-            errors.push("warships.draw.weight: every ship type, each at least zero".into());
-        }
-        if self.warships.start.iter().all(|t| draw.weight.get(t).is_none_or(|w| *w <= Fx::ZERO)) {
-            errors.push("warships.draw.weight: a start type needs a weight above zero".into());
-        }
         if self.waves.list.iter().any(|w| w.threat <= Fx::ZERO) {
             errors.push("waves.list: every wave's threat above zero".into());
         }
@@ -457,43 +449,34 @@ impl BattleConfig {
         if self.warships.combat_strength <= Fx::ZERO {
             errors.push("warships.combat_strength: must be positive".into());
         }
-        let bd = &self.warships.build_days;
-        if bd.len() != self.ships.len() || self.ships.iter().any(|s| bd.get(&s.id).is_none_or(|d| *d == 0)) {
-            errors.push("warships.build_days: every ship type keyed once, each positive".into());
+        let co = &self.colors;
+        if co.strong_damage < Fx::ONE || co.weak_damage > Fx::ONE || co.weak_damage.is_negative() {
+            errors.push("colors: strong_damage at least 1, weak_damage 0 to 1".into());
         }
-        let co = &self.counters;
-        if !co.placeholder {
-            errors.push("counters.placeholder: the counter table is a placeholder (true)".into());
+        if [co.mix_cost, co.neutral_fill].iter().any(|x| x.is_negative() || *x > Fx::ONE) {
+            errors.push("colors: mix_cost and neutral_fill 0 to 1".into());
         }
-        let keyed = co.table.len() == self.ships.len()
-            && self.ships.iter().all(|s| {
-                co.table.get(&s.id).is_some_and(|m| {
-                    m.len() == self.enemies.len()
-                        && self.enemies.iter().all(|e| m.get(&e.id).is_some_and(|f| *f >= Fx::ZERO))
-                })
-            });
-        if !keyed {
-            errors
-                .push("counters.table: every ship type, each keying every enemy type once, each at least zero".into());
-        }
-        if !self.pairs.placeholder {
-            errors.push("pairs.placeholder: the pairs are placeholders (true)".into());
-        }
-        let mut pair_ids = std::collections::BTreeSet::new();
-        for p in &self.pairs.list {
-            if !pair_ids.insert(&p.id) {
-                errors.push(format!("pair {:?} appears twice", p.id));
-            }
-            if self.ship(&p.from).is_none() || (self.ship(&p.to).is_none() && p.to != "small" && p.to != "big") {
-                errors.push(format!("pair {:?}: from a ship type, to a ship type, small or big", p.id));
-            }
-            if p.effect == PairEffect::Repair
-                && self.ship(&p.from).is_some_and(|s| !s.abilities.iter().any(|a| a.kind == AbilityKind::Repair))
+        let (mut seen, mut beaten) = (std::collections::BTreeSet::new(), std::collections::BTreeSet::new());
+        for c in &co.list {
+            let hunted = |e: &str| self.enemy(e).is_some_and(|e| !e.boss && !e.scout);
+            if !seen.insert(&c.id)
+                || !beaten.insert(&c.strong)
+                || c.strong == c.weak
+                || !hunted(&c.strong)
+                || !hunted(&c.weak)
             {
-                errors.push(format!("pair {:?}: a repair pair's from ship repairs", p.id));
+                errors.push(format!(
+                    "color {:?}: once, beating one armed enemy type no other color beats and weak to another, neither the boss",
+                    c.id
+                ));
             }
-            if p.reach < Fx::ZERO || p.factor < Fx::ZERO {
-                errors.push(format!("pair {:?}: reach and factor at least zero", p.id));
+        }
+        if co.list.is_empty() {
+            errors.push("colors.list: empty".into());
+        }
+        for s in &self.ships {
+            if s.color.as_ref().is_some_and(|c| !co.list.iter().any(|x| &x.id == c)) {
+                errors.push(format!("{}: unknown color {:?}", s.id, s.color));
             }
         }
         if errors.is_empty() {

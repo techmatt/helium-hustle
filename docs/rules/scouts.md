@@ -16,8 +16,8 @@ a wave, production, scouts' jumps, warships' targets and trips, fire, intel, the
 **Units are battle rows.** A scout type is an enemy row of `configs/battle.json` with `"scout":
 true` and no abilities: **Scout** (small and fast) and **Surveyor** (bigger, slower). A scout
 has no weapons: it never harms Earth or its ships. Earth's warships are the battle's ship rows:
-`warships.start` (Picket, Cutter) from the start, the others once an Earth Tech `ship` row
-opens them (232, [earth_tech.md](earth_tech.md)). The calendar reads these rows
+Earth builds `warships.start` (Picket) until an Earth Tech `ship` row opens a colored type
+([production.md](production.md)), and the player adds their own ([projects-ships.md](projects-ships.md)). The calendar reads these rows
 (`battle::shipped`, the file built in) by two conversions, below, so a scout fight and the
 arrival's battle play the same rows.
 
@@ -71,8 +71,7 @@ finishes its leg first.
 
 **Fire.** Each warship at rest at its landed scout's point takes off its hull a day: its attacks'
 strength over their targets (a second's fire on one target), times Earth's combat strength (ship tech's, [production.md](production.md))
-and `fight_seconds_per_day` and its counter on the scout's type, and by each damage pair it
-takes whose other type is also fighting that scout (238; positions aside), all divided by the swarm's
+and `fight_seconds_per_day` (every color does normal damage to a scout), divided by the swarm's
 strength (`battle::coarse_hit`, the battle's own numbers at a coarse step). A scout at 0 is
 destroyed. Scouts never fire back, so a
 warship's hull only falls at the arrival.
@@ -145,18 +144,17 @@ None: scouts, production and targeting run on their own.
 | `concern_per_scout_day` | 10 | 0 to 1000000 | Alert level each scout alive adds a day. |
 | `production_base` | 600 | 0 to 1000000000 | Shipyard output's ship points a year at 2100's start, before multipliers (warship output is shipyard output times the alert level's fill). |
 | `production_growth` | 24 | 0 to 1000000000 | Ship points a year shipyard output gains each calendar year from 2100 (by the calendar: a year's output is the same in every timeline). |
-| `launch_bonus_max` | 0.25 | 0 to 100 | Shipments raise shipyard output (270): its most extra share from this timeline's launches (0.25 is +25%), approached, never reached. |
-| `launch_bonus_half` | 60 | 0.000001 to 1000000000 | The timeline's launches (each weighted by how full it was) that give half of `launch_bonus_max`. |
-| `last_credits_points` | 0.27 | 0 to 1000000 | Ship points each credit left at a retirement gives Earth's shipyards (526; 528: about three quarters of what a credit's worth buys as the player's own ships, averaged over the classes). |
-| `fight_seconds_per_day` | 0.0075 | 0 to 86400 | A calendar day at a scout's point is this many seconds of a warship's battle fire (its attacks' strength over their targets, a second). |
+| `launch_bonus_max` | 1.5 | 0 to 100 | Shipments raise shipyard output (270): its most extra share from this timeline's launches (1.5 is +150%), approached, never reached. |
+| `launch_bonus_half` | 600 | 0.000001 to 1000000000 | The timeline's launches (each weighted by how full it was) that give half of `launch_bonus_max`. |
+| `last_credits_points` | 0.21 | 0 to 1000000 | Ship points each credit left at a retirement gives Earth's shipyards (526; 528: about three quarters of what a credit's worth buys as the player's own ships, AEGIS aside). |
+| `fight_seconds_per_day` | 0.0045 | 0 to 86400 | A calendar day at a scout's point is this many seconds of a warship's battle fire (its attacks' strength over their targets, a second). |
 | `travel_per_speed` | 0.35 | 0.000001 to 1000000 | Field units a calendar day per unit of a unit's battle speed. |
 <!-- /params -->
 
 ## Content
 
 `configs/battle.json`: the `scout` and `surveyor` enemy rows and `warships` (combat
-strength, each type's build days, the start's types, the production draw's placeholder
-weights);
+strength, the start's type);
 `content/scenes.json`: `scouts_first`, `scouts_return`, `scouts_wave`, `scout_first_kill`; `content/nav.json`: the
 `space` tile. Fixed in code (`scouts.rs`): the flags `scouts_seen`, `swarm_jammer`, `telescope_alert`
 and `yards_fed` ([production.md](production.md)), home at the origin, and a point's 64 draws (a search bound).

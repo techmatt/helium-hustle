@@ -2,7 +2,7 @@
 
 How the arrival's battle is drawn (`web/src/ui/ArrivalBattle.tsx` by `flock/`, its readouts
 and banners `BattleView.tsx`, shapes `battleDraw.ts`). Split from [battle.md](battle.md) in
-345: the model, the types, the counters and how the rules fight the arrival stay there.
+345: the model, the types and how the rules fight the arrival stay there.
 
 ## The view
 
@@ -10,18 +10,18 @@ The game's only battle view is the arrival's replay.
 
 - **Readouts and banners** (`BattleView.tsx`, the arrival takeover's side column): wave N
   of M, the share destroyed, the next wave's countdown, our ships left by type with each
-  type's icon and what it does, the enemy on the field, damage and repair a second; a wave's
+  type's icon, its color's mark and what it does, the enemy on the field, damage and repair a second; a wave's
   size as a banner as it enters; the end panel (Earth falls, the wave beaten or the
   Resonator destroyed) with the result's fingerprint (hh-sim's for the same inputs). On the
   Space screen the end panel is its own (`ArrivalBattle.tsx`).
-- **The arrival's picture (336's prototype, 338; `flock/`, display only):** Picket, Cutter,
-  Hornet and Ranger fly as wings of 8 craft, a Drone as a loose cloud of 8, a Lancer as a
-  pack of 3; Dreadnought, Carrier, Ark, Tender, the scouts and the Resonator as one ship
+- **The arrival's picture (336's prototype, 338; `flock/`, display only):** light ships and Pickets
+  fly as wings of 8 craft, a Drone as a loose cloud of 8, a Lancer as a
+  pack of 3; heavy ships, AEGIS, the Monolith, the scouts and the Resonator as one ship
   (`world.ts` `P`, fixed: no quality setting). Craft follow hull, so losses show.
   Earth's trails, shots and rings azure, the swarm's orange-red; wings hold a V and peel off
   for strafing runs, half a wing at most; a wing still closing weaves and sends craft ahead
-  on runs, a big ship in a fight wheels slowly (no flock idles); the Carrier launches craft that join nearby wings,
-  the Tender's repair is a beam, the Resonator releases drones. **A follow camera** (Matt, Dec
+  on runs, a big ship in a fight wheels slowly (no flock idles); AEGIS's repair is a beam, the Resonator releases drones. The Monolith has no
+  art yet: `drawUnit`'s silhouette stands in (542). **A follow camera** (Matt, Dec
   12; 339) frames Earth and every craft, eased (`World.draw`); craft keep their screen size
   (no 1.25×). Scout fights: [space.md](space.md). A wave plays at one speed (`WATCH_SPEED`, a sim second a second) whatever the game's, **Skip**
   ends it; a story page that day shows over it and the wave waits. **Continue** works from

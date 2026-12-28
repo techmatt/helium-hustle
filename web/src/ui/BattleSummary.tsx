@@ -13,6 +13,7 @@ import { alertPercent, held, mult, num, small } from '../format';
 import { panelText } from '../panelText';
 import type { Store } from '../store';
 import { DEFS } from './battleData';
+import { colorNames } from './FleetMix';
 import { PanelLine } from './common';
 import { Term } from './HelpCard';
 import { tip } from './helpText';
@@ -94,6 +95,8 @@ function whyText(s: BattleSummary): string {
       return panelText(s.even_without_intel ? 'battle.why_intel_even' : 'battle.why_intel_weaker');
     case 'hull':
       return panelText('battle.why_hull');
+    case 'mix':
+      return s.earth.short.length ? panelText('battle.why_mix', { colors: colorNames(s.earth.short) }) : panelText('battle.why_mix_none');
     case 'endless':
       return panelText('battle.why_endless');
     case 'chance':
@@ -117,6 +120,8 @@ function helpText(s: BattleSummary, h: BattleHelp): string {
       const more = ways.length === 2 ? 'battle.help_intel_both' : ways[0] === 'swarm_jammer' ? 'battle.help_intel_jammer' : ways[0] === 'vigilance' ? 'battle.help_intel_talent' : null;
       return panelText('battle.help_intel', { points, more: more ? ` ${panelText(more)}` : '' });
     }
+    case 'mix':
+      return s.earth.short.length ? panelText('battle.help_mix', { points, colors: colorNames(s.earth.short) }) : panelText('battle.help_mix_none', { points });
     case 'ship_tech':
       return panelText('battle.help_ship_tech', { points });
     case 'shipyard_output':
@@ -133,6 +138,10 @@ export function BattleSummaryPanel({ s, behind }: { s: BattleSummary; behind: Sw
   const most = Math.max(e.total, w.total);
   const earthRow = (x: BattleRow): { label: string; hover?: string } => {
     if (x.key === 'hull') return { label: panelText('battle.row_hull'), hover: panelText('battle.row_hull_help', { hull: hullPct(e.hull_share) }) };
+    if (x.key === 'mix') {
+      const percent = `${num(Number(e.mix) * 100, 0)}%`;
+      return { label: panelText('battle.row_mix'), hover: e.short.length ? panelText('battle.row_mix_help', { colors: colorNames(e.short), percent }) : panelText('battle.row_mix_help_none', { percent }) };
+    }
     if (x.key === 'ship_tech') return { label: panelText('battle.ship_tech'), hover: [mult(e.ship_tech), ...(built ? [partsText(built.ship_tech_parts)] : [])].join('\n') };
     return { label: `${e.ships} ${shipsWord(e.ships)}`, hover: typesText(e.by_type) };
   };

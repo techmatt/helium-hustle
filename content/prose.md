@@ -1587,69 +1587,47 @@ Fringe Institute
 
 Dr. Quinn's group gets a real lab and works on Fringe science full time.
 
-### `projects:ship_picket.name` b9a4751d
-
-Picket
-
-### `projects:ship_picket.description` 041ff69d
-
-The Picket is a fast escort, and its flak tears through drones.
-
 ### `projects:ship_tender.name` 9e5d19cb
 
 Tender
 
-### `projects:ship_tender.description` fe974b92
+### `projects:ship_tender.description` e3b0c442
 
-The Tender mends the ships near it, big ones fastest, and its flak favors lancers and the Resonator.
-
-### `projects:ship_cutter.name` 1a434e36
-
-Cutter
-
-### `projects:ship_cutter.description` bc090f50
-
-Its beam cuts down drones.
-
-### `projects:ship_ranger.name` e6cd637f
-
-Ranger
-
-### `projects:ship_ranger.description` 7a49ef79
-
-The Ranger is a slow railgun ship that hunts scouts and the Resonator.
 
 ### `projects:ship_hornet.name` 4936aac6
 
 Hornet
 
-### `projects:ship_hornet.description` 65ef3be4
+### `projects:ship_hornet.description` e3b0c442
 
-The Hornet fires missile pods at drones and scouts.
 
-### `projects:ship_ark.name` 8d88deda
+### `projects:ship_cutter.name` 1a434e36
 
-Ark
+Cutter
 
-### `projects:ship_ark.description` 1a8dd97c
+### `projects:ship_cutter.description` e3b0c442
 
-The Ark is a big ship that mends the fleet, and it is strongest against lancers and the Resonator.
-
-### `projects:ship_carrier.name` 271c5356
-
-Carrier
-
-### `projects:ship_carrier.description` 72fd093f
-
-The Carrier is a big ship that fights with missiles and flak, and it is strongest against lancers and the Resonator. The small ships near it hit harder.
 
 ### `projects:ship_dreadnought.name` 2f697ac8
 
 Dreadnought
 
-### `projects:ship_dreadnought.description` 248e2adf
+### `projects:ship_dreadnought.description` e3b0c442
 
-The Dreadnought is a big ship that fights with laser, railgun and flak, and it is strongest against lancers and the Resonator.
+
+### `projects:ship_ranger.name` e6cd637f
+
+Ranger
+
+### `projects:ship_ranger.description` e3b0c442
+
+
+### `projects:ship_carrier.name` 271c5356
+
+Carrier
+
+### `projects:ship_carrier.description` e3b0c442
+
 
 ### `projects:aegis.name` 53a75fad
 
@@ -1917,9 +1895,9 @@ Win the second arrival wave without losing a ship.
 
 Full Roster
 
-### `achievements:full_roster.description` c5b392d0
+### `achievements:full_roster.description` 475ca341
 
-Build ships of 3 different classes (AEGIS aside) in one timeline.
+Build 3 different types of ship (AEGIS aside) in one timeline.
 
 ### `achievements:perpetual_motion.name` 84c98672
 
@@ -2180,9 +2158,9 @@ Earth's engineers share how to run machines past their ratings.
 
 Tender-class
 
-### `earth_tech:tender_yards.description` 73a28144
+### `earth_tech:tender_yards.description` 854c4362
 
-Earth's yards build Tenders (repair and flak).
+Earth's yards build Tenders (light).
 
 ### `earth_tech:regolith_electrolysis_tech.name` 882b3774
 
@@ -2217,9 +2195,9 @@ Industry Axiom
 
 Dreadnought-class
 
-### `earth_tech:dreadnought_yards.description` a9221b63
+### `earth_tech:dreadnought_yards.description` ab05b93f
 
-Earth's yards build Dreadnoughts (big: laser, railgun, flak).
+Earth's yards build Dreadnoughts (heavy).
 
 ### `earth_tech:fusion_plant_tech.name` 96573e6c
 
@@ -2252,20 +2230,20 @@ Earth Grid Expansion
 
 Engineers on Earth extend the orbital power grid to reach the Moon.
 
+### `earth_tech:hornet_yards.name` af50485a
+
+Hornet-class
+
+### `earth_tech:hornet_yards.description` 4215661b
+
+Earth's yards build Hornets (light).
+
 ### `earth_tech:momentum_tether_tech.name` 09f56c44
 
 Momentum Tether
 
 ### `earth_tech:momentum_tether_tech.description` e3b0c442
 
-
-### `earth_tech:hornet_yards.name` af50485a
-
-Hornet-class
-
-### `earth_tech:hornet_yards.description` b3abcce5
-
-Earth's yards build Hornets (missile pods).
 
 ### `earth_tech:space_launch.name` a880a59d
 
@@ -2315,9 +2293,9 @@ Aerospace Axiom
 
 Ranger-class
 
-### `earth_tech:ranger_yards.description` dc98c8e0
+### `earth_tech:ranger_yards.description` 3d4545a1
 
-Earth's yards build Rangers (railguns).
+Earth's yards build Rangers (heavy).
 
 ### `earth_tech:rapid_cycling_tech.name` 0606fdd3
 
@@ -2365,13 +2343,13 @@ Ideology gain +15%
 ### `earth_tech:meditation_garden_tech.parts.ideology_gain.description` e3b0c442
 
 
-### `earth_tech:carrier_yards.name` 8dd0b668
+### `earth_tech:cutter_yards.name` 47d7284d
 
-Carrier-class
+Cutter-class
 
-### `earth_tech:carrier_yards.description` 14a7c0e3
+### `earth_tech:cutter_yards.description` 923720b9
 
-Earth's yards build Carriers (big: missiles and flak).
+Earth's yards build Cutters (light).
 
 ### `earth_tech:broadcast_tower_tech.name` 10a47aa4
 
@@ -2401,13 +2379,13 @@ Society Axiom
 ### `earth_tech:society_axiom.description` e3b0c442
 
 
-### `earth_tech:ark_yards.name` 59c79179
+### `earth_tech:carrier_yards.name` 8dd0b668
 
-Ark-class
+Carrier-class
 
-### `earth_tech:ark_yards.description` 6fae8cc0
+### `earth_tech:carrier_yards.description` 213b1301
 
-Earth's yards build Arks (big: repair and flak).
+Earth's yards build Carriers (heavy).
 
 ### `earth_tech:fusion_accord_tech.name` fa9b4774
 
@@ -3198,13 +3176,13 @@ This line buys the cheapest research item that costs less than N Science: resear
 
 This line funds a project at the most it can take each day: fund foundation grant. The line is done once the project is complete. For a project you can build again, such as a ship, the line is done after the first one but keeps funding more.
 
-### `panels:programs.fund_amount_help.text` 5faea489
+### `panels:programs.fund_amount_help.text` ba09f818
 
-This line sets how much of each cost a project takes a day, as the rate buttons on the project's card do: N a day, or max for the most the project can take. The line is done once the project is complete. A project you can build again, such as a ship, also takes up to N: fund picket max up to 5. That line is done, and the funding stops, once N are complete this timeline. Without up to N, the line is done after the first one but keeps funding more. A rate of 0 stops the funding.
+This line sets how much of each cost a project takes a day, as the rate buttons on the project's card do: N a day, or max for the most the project can take. The line is done once the project is complete. A project you can build again, such as a ship, also takes up to N: fund cutter max up to 5. That line is done, and the funding stops, once N are complete this timeline. Without up to N, the line is done after the first one but keeps funding more. A rate of 0 stops the funding.
 
-### `panels:programs.fund_resource_help.text` b1781ebf
+### `panels:programs.fund_resource_help.text` 61605c97
 
-This line sets how much of one cost a project takes a day and leaves the project's other costs as they are: fund ai consciousness act helium-3 2. The amount is N a day, or max for the most the project can take. The line is done once that cost is fully paid or the project is complete. Put the line after one that funds the whole project to hold a single cost to its own rate. A project you can build again also takes up to N here: fund picket propellant 2 up to 2. That line is done, and this cost's funding stops, once N are complete this timeline. A rate of 0 stops that cost's funding.
+This line sets how much of one cost a project takes a day and leaves the project's other costs as they are: fund ai consciousness act helium-3 2. The amount is N a day, or max for the most the project can take. The line is done once that cost is fully paid or the project is complete. Put the line after one that funds the whole project to hold a single cost to its own rate. A project you can build again also takes up to N here: fund cutter propellant 2 up to 2. That line is done, and this cost's funding stops, once N are complete this timeline. A rate of 0 stops that cost's funding.
 
 ### `panels:programs.fund_ideology_help.text` 68c1b67f
 
@@ -4398,9 +4376,9 @@ Earth Tech made
 
 {fleet} at the arrival
 
-### `panels:timeline.summary_fleet_help.text` c199def6
+### `panels:timeline.summary_fleet_help.text` 58f5aa7d
 
-An estimate from each warship's type, hull and fire
+An estimate from each warship's hull and fire, and the fleet's mix
 
 ### `panels:timeline.summary_achievements.text` 84bf65f5
 
@@ -5234,6 +5212,70 @@ Next wave
 
 {count} incoming
 
+### `panels:fleet.mix.text` 53588eaa
+
+Fleet mix {percent}
+
+### `panels:fleet.none.text` 5e0babe0
+
+Earth has no warships yet
+
+### `panels:fleet.short.text` 7da43dfa
+
+short of {colors}
+
+### `panels:fleet.and.text` 6201111b
+
+and
+
+### `panels:fleet.rule.text` efdf5c09
+
+A fleet fights at full strength when each color is a third of it. Every {step}% a color falls short costs the whole fleet 1% of its strength. Ships under construction are counted here.
+
+### `panels:fleet.rule_no_color.text` 730767d7
+
+A ship with no color counts {percent} of its strength toward the colors, split evenly.
+
+### `panels:fleet.split.text` eda8e9af
+
+{color}: Earth's {earth}, yours {yours}
+
+### `panels:fleet.next.text` 02d00878
+
+Earth's shipyards build a {ship} next.
+
+### `panels:fleet.no_color.text` e3a821f2
+
+No color
+
+### `panels:fleet.light.text` 99a70261
+
+light
+
+### `panels:fleet.heavy.text` 22d5925e
+
+heavy
+
+### `panels:fleet.needed.text` 534a26a1
+
+Most needed
+
+### `panels:fleet.beats.text` b5649f08
+
+Beats {strong}s, weak to {weak}s
+
+### `panels:fleet.damage.text` ca835bd4
+
+This ship does {up} damage to {strong}s and {down} to {weak}s.
+
+### `panels:fleet.beaten_by.text` 80e43dd0
+
+{color} ships beat {type}s.
+
+### `panels:fleet.neutral.text` e77c5574
+
+No color beats the {type}.
+
 ### `panels:space.no_scout.text` 45fecbcb
 
 No scout has come this timeline.
@@ -5318,13 +5360,13 @@ It grows {production_growth_per_year} a year by the calendar.
 
 Times the alert level ({alert}): {output} a year go to the shipyards.
 
-### `panels:space.build_times.text` bb84abd7
+### `panels:space.build_times.text` f1553fb2
 
-Each type has its own build time ({times} years); a new keel is laid whenever production can fund another.
+Build times in years: {times}. A new keel is laid whenever production can fund another.
 
-### `panels:space.earth_builds.text` 05e69e0f
+### `panels:space.earth_builds.text` c6cf8f1d
 
-Earth's yards build these types, the cheap ones more often: {ships}. Earth Tech opens more.
+Earth's yards split their ship points evenly between these types: {ships}. Earth Tech opens more.
 
 ### `panels:space.next_keel.text` 18128323
 
@@ -5346,9 +5388,9 @@ The ships pick their targets themselves and fight only where they are.
 
 None launched yet.
 
-### `panels:space.strength_help.text` e485ed79
+### `panels:space.strength_help.text` 6626dd65
 
-An estimate from each ship's type, its fire and the hull it has now
+An estimate from each ship's fire, the hull it has now and the fleet's mix
 
 ### `panels:space.intel_rank.text` ba77f30a
 
@@ -5358,9 +5400,9 @@ Swarm intel rank {rank}: {sign}{net} a day from {count} {scouts}{jammer}.
 
 and the Swarm Jammer
 
-### `panels:space.strength_estimate.text` 4309daec
+### `panels:space.strength_estimate.text` a2efc3b3
 
-Strength is an estimate from each ship's hull, fire and type. Our ships count at the hull they have now; the next wave's strength grows with the swarm's intel.
+Strength is an estimate from each ship's hull and fire, times the fleet's mix. Our ships count at the hull they have now; the next wave's strength grows with the swarm's intel.
 
 ### `panels:space.our_strength.text` 44be0e1b
 
@@ -6818,6 +6860,34 @@ Without its intel, the swarm would have been weaker than your fleet.
 
 Your ships came in damaged. At full hull they would have matched the swarm.
 
+### `panels:battle.row_mix.text` b10390ae
+
+Uneven colors
+
+### `panels:battle.row_mix_help.text` e8abfa72
+
+Your fleet was short of {colors}, so it fought at {percent} of its strength.
+
+### `panels:battle.row_mix_help_none.text` 095de813
+
+Too few of your ships had a color, so your fleet fought at {percent} of its strength.
+
+### `panels:battle.why_mix.text` 5a3ee7c2
+
+Your fleet was short of {colors}. The same strength in even colors would have matched the swarm.
+
+### `panels:battle.why_mix_none.text` 32f1fe8b
+
+Too few of your ships had a color. The same strength in even colors would have matched the swarm.
+
+### `panels:battle.help_mix_none.text` 80560d29
+
+Ships with a color: even colors would have added {points}
+
+### `panels:battle.help_mix.text` 220b20e6
+
+More {colors}: even colors would have added {points}
+
 ### `panels:battle.why_few.text` 0b708742
 
 You had too few ships for this wave.
@@ -6830,9 +6900,9 @@ You had too few ships: the swarm would have been stronger even without its intel
 
 You had no ships to meet this wave.
 
-### `panels:battle.why_chance.text` a6267116
+### `panels:battle.why_chance.text` b87f238c
 
-Your fleet was stronger and still lost, because some mixes of ships fight worse than their points.
+Your fleet was stronger and still lost, because strength is only an estimate.
 
 ### `panels:battle.why_endless.text` 64e04720
 

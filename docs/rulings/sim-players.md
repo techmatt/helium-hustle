@@ -37,12 +37,11 @@ split from [sim.md](sim.md) (188). What each knob named here is (`table_hold`, `
   of everything. Excess resources go toward the single current objective (the main quest's
   next step, or a project). Plain rules for research, retirement, ideology and programs.
   *(default, 299; the prompt asks for "a simple rule")* Ships: once the Ships group opens,
-  of the open classes within 4/5 (`ship_band`) of the best battle strength per whole price, the one
-  completed least (319, `ships::ship_project`), funded from what the projects that pay and the next purchase
+  the color the fleet's mix strip shows least of, its heavy if one can be finished, else its light (Matt, 542:
+  the new rule used plainly, no tuning; `ships::ship_project`), funded from what the projects that pay and the next purchase
   leave (no least share of income since 519), every completion again; excess funding left on. *(default, 378)*
   Only a class whose credits still owed the timeline's earning pace can pay by the arrival
-  (`ship_reach`). *(default, 326)* Once the career has felled the mothership and until it
-  holds Full Roster, a class within a third (`roster_band`) of the best not yet built this timeline comes first.
+  (`ship_reach`).
   **Special cases** for this game are allowed, kept in one short, readable table
   (*default, 221:* Rust, `agents/generalist/cases.rs`). The no-content-names rule binds the
   expert only.
@@ -73,13 +72,13 @@ split from [sim.md](sim.md) (188). What each knob named here is (`table_hold`, `
   2026-12-21; 433;** it replaces 200's "the handicap is sparser looks alone"**).** All three
   are the generalist, each looking at a pace a person could keep. **Casual:** plain-line
   programs only, no speculator counters (no Arbitrage Engines, no Promote, none of their
-  research; Market Awareness only outside Act 2, *default, 498*), the simple ship rule (the best open
-  class; no band, roster or late-run rules). **Medium:** casual plus Promote, Arbitrage Engines
+  research; Market Awareness only outside Act 2, *default, 498*), the simple ship rule (the shortest
+  color's ship, 542; no late-run rules). **Medium:** casual plus Promote, Arbitrage Engines
   and ATLAS appeasement (since 477 every tier pays him: 100% is the engine's default); both take the simple talent order (449: no War Footing). **Skilled:** everything (strong stays skilled). The tiers' measure:
   fleet battle strength held at the arrival, timelines 2-4, paired seeds, casual < medium <
   skilled, each step clear of one SE. *Defaults (433):* the knobs are
   `agents::CASUAL_KNOBS` and `MEDIUM_KNOBS` ([sim-knobs.md](sim-knobs.md), *Tiers*); the
-  simple ship rule also drops the late-run saving and the reach test (`ship_day`,
+  simple ship rule also drops the late-run saving and, for a light, the reach test (`ship_day`,
   `ship_reach`); skilled and medium look every 15 days (`LOOK_GAP`; skilled's 1 to 10 read no
   stronger), casual every 45 (`CASUAL_GAP`). *Open (433, put to Matt):* at medium's looks
   casual's missing knowledge alone read within one SE of medium, so casual's place under
@@ -88,7 +87,7 @@ split from [sim.md](sim.md) (188). What each knob named here is (`table_hold`, `
   research by what it returns (a fixed order left casual at an untouched player's fleet), so research
   is not what sets the tiers apart; skilled and medium keep paying ATLAS.
   *Defaults (484):* skilled and medium sell several goods by price at every look, casual one
-  (`steer=0`). Skilled alone opens the Carrier's yards first, pays the best class first and funds
+  (`steer=0`). Skilled alone pays its leading ship class first and funds
   several projects at once; medium and casual play the simple ship rule; medium may fund a second
   project once credits pile up, while it gains and the tiers stay in order (Matt, 2026-12-27; 519): a second ship
   class beside the first. Casual pays one at a time. *Default (537):* of the timeline's own projects that pay, skilled funds

@@ -6,9 +6,6 @@ use super::*;
 /// Credits piled up past what is held for each further project funded beside the first (484;
 /// strategy).
 const SHIP_PILE: i64 = 1500;
-/// A class worth less than this percent of the best open one at its price is not funded beside it
-/// (484; strategy).
-const BESIDE_BAND: i64 = 33;
 /// Launches a run makes, and credits past what is held, before a growing run pays the best class
 /// (484; strategy).
 const EARLY_LAUNCHES: u32 = 3;
@@ -37,7 +34,15 @@ impl Generalist {
         } else {
             Fx::MAX
         };
-        move |x: &hh_core::view::ProjectView| !on || (credits(&x.costs) - credits(&x.progress)) <= budget
+        // (542: the simple rule tests only the heavies, so a light is always there to build.)
+        let simple = self.simple_ships;
+        let heavy = |x: &hh_core::view::ProjectView| {
+            let ship = x.id.strip_prefix("ship_").and_then(|k| hh_core::battle::shipped().cfg.ship(k));
+            ship.is_some_and(|s| s.class.size == hh_core::battle::config::Size::Heavy)
+        };
+        move |x: &hh_core::view::ProjectView| {
+            !on || (simple && !heavy(x)) || (credits(&x.costs) - credits(&x.progress)) <= budget
+        }
     }
 
     /// Funds the objective's project from what is past the target's needs: a share of the
@@ -46,9 +51,6 @@ impl Generalist {
     /// class; under the growth rule (484) the best class first of the ships, with further classes while
     /// credits pile up, and nothing before the run's first launch.
     pub(super) fn fund_project(&mut self, p: &mut Player, aim: &Aim, target: Option<&str>) {
-        // 326: each class once first, only once the career has felled the mothership and
-        // until it holds the entry for building every class (Full Roster).
-        let roster = !self.simple_ships && !roster_earned(&p.session().state) && p.session().state.saga.repelled != 0;
         // `ship_reach` (378): the timeline's calendar day and the days to its arrival.
         let (tday, tleft, earned) = p
             .session()
@@ -76,14 +78,10 @@ impl Generalist {
         // The table's project, while open, or one that returns many times its price (537), comes first:
         // the objective's waits for it.
         let first = self.first_project(v);
-        // 299: once the Ships group is open, a class (319: by strength per price,
+        // 299: once the Ships group is open, a ship (542: of the shortest color,
         // `ship_project`) is funded beside the rest, from what the objective's project
         // doesn't still need (none while the table's runs).
-        let ship = if first.is_none() {
-            ship_project(v, roster.then_some(self.roster_band), &reach, self.ship_band)
-        } else {
-            None
-        };
+        let ship = if first.is_none() { ship_project(v, &reach) } else { None };
         // `ship_finish` (335): a class already paid into is finished first. Otherwise the pick
         // moved on as classes opened (each class once first) and left the
         // others part paid for good: on seed 4908's timeline 2 a Cutter sat with all its
@@ -226,7 +224,7 @@ impl Generalist {
         }
     }
 
-    /// The ship classes paid beside the projects, first first: the class worth most (`lead`), `ship`, and
+    /// The ship classes paid beside the projects, first first: the shortest color's (`lead`), `ship`, and
     /// while credits pile up (`piled`) further classes. `tabled`: the
     /// table's project is open.
     fn fleet_of<'v>(
@@ -239,15 +237,11 @@ impl Generalist {
     ) -> (Vec<&'v str>, Option<&'v str>, bool) {
         // (484: a project takes only so much a day; while credits pile up, the next classes too.)
         let mut fleet: Vec<&str> = ship.into_iter().collect();
-        // (484: the best class first, as it takes longest: at most so much a day; and none worth less
-        // than a third of it at its price, whose goods are the pads' and the best class's.)
+        // (484: the lead ship first, as it takes longest: at most so much a day.)
         let lone = self.grows(v) && !tabled && !self.simple_ships;
-        let classes = if lone { ships_worth(v, reach) } else { Vec::new() };
-        let best = classes.iter().max_by_key(|o| o.0).copied();
-        let floor = best.map_or(Fx::ZERO, |o| o.0.mul_ratio(BESIDE_BAND, 100));
-        let poor: Vec<&str> = classes.iter().filter(|o| o.0 < floor).map(|o| o.1).collect();
-        if let Some((_, id)) = best {
-            fleet.retain(|x| *x != id && !poor.contains(x));
+        let best = if lone { ship_project(v, reach) } else { None };
+        if let Some(id) = best {
+            fleet.retain(|x| *x != id);
             fleet.insert(0, id);
         }
         // (While the run grows, a ship takes only what is piled up past the next purchase.)
@@ -256,9 +250,8 @@ impl Generalist {
             let mut spare = self.idle_credits(v, target) - Fx::from_int(SHIP_PILE);
             while spare > Fx::ZERO {
                 let next = {
-                    let open =
-                        |x: &hh_core::view::ProjectView| !fleet.contains(&x.id) && !poor.contains(&x.id) && reach(x);
-                    started_ship(v, &open).or_else(|| ship_project(v, None, &open, self.ship_band))
+                    let open = |x: &hh_core::view::ProjectView| !fleet.contains(&x.id) && reach(x);
+                    started_ship(v, &open).or_else(|| ship_project(v, &open))
                 };
                 let Some(id) = next else { break };
                 fleet.push(id);
@@ -269,12 +262,12 @@ impl Generalist {
             for _ in 0..self.beside {
                 let next = {
                     let open = |x: &hh_core::view::ProjectView| !fleet.contains(&x.id) && reach(x);
-                    started_ship(v, &open).or_else(|| ship_project(v, None, &open, self.ship_band))
+                    started_ship(v, &open).or_else(|| ship_project(v, &open))
                 };
                 fleet.extend(next);
             }
         }
-        (fleet, best.map(|o| o.1), piled)
+        (fleet, best, piled)
     }
 }
 
@@ -286,13 +279,4 @@ fn aimed_at(aim: &Aim, id: &str) -> bool {
 /// A Ships-group class is open (299).
 pub(super) fn ships_open(v: &View) -> bool {
     v.projects.iter().any(|x| x.group == Some("ships") && x.repeatable && x.unlocked)
-}
-
-/// Whether the career holds an achievement for ships of several classes (Full Roster, 321), read
-/// off content by its condition (no entry named).
-pub(super) fn roster_earned(g: &hh_core::GameState) -> bool {
-    content().achievements.iter().any(|a| {
-        matches!(a.condition, hh_core::content::AchievementCondition::ShipClassesBuilt { .. })
-            && g.career.achievements.contains(&a.id)
-    })
 }

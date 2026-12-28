@@ -40,6 +40,14 @@ day, what built it and its fill); Esc, a click outside or a second click closes 
 
 ## The cards
 
+**The fleet mix strip** (Matt, Dec 28; 542; `FleetMix.tsx`), at the top of the cards and of the
+Projects page's Ships group: one bar in the three tracks' colors, each part with its color's
+mark and share by strength, the mix percent and the colors it has least of (none named when level). From
+the engine's `fleet_mix`: Earth's ships and yours, those under construction included. Its hover: each
+color's share split into Earth's and yours, the rule, and what Earth lays down next. **Ship cards**
+(`ShipColor`) wear their color, name the swarm type they deal double to and the one they deal half
+to, and the ones in the shortest color carry a "Most needed" tag.
+
 **The cards** (250, Matt's gravitas ruling, [rulings/ui-views.md](../rulings/ui-views.md)): a
 column left of the field, each a big headline, one sentence and a **Breakdown** dropdown;
 Earth's blue, the Swarm's red. Top down (355: the countdown and alert level moved to the
@@ -52,7 +60,8 @@ types, the next keel, the ship points retired runs' last credits gave, those uns
 [rules/arrival.md](../rules/arrival.md); Matt, Dec 12, 344: the fleet at the hull it has now, as
 a battle summary counts it, and the next wave to come, none once the last is beaten; quest 2.4's
 measure is the same fleet estimate (348) against wave 1; intel's rank, its bar and "+N a day
-from K scouts"; dropdown: how the estimate counts, our combat strength ×A, the swarm's at the arrival
+from K scouts"; the next wave's makeup by the three types, each in the color that beats it (542);
+dropdown: the other waves' makeup, how the estimate counts, our combat strength ×A, the swarm's at the arrival
 (its scale times intel rank's, the multiplier Wave 1's estimate uses, 329), ship tech's rows
 and intel's sources) and **Scouts here** (hull,
 status, time until each teleports away; dropdown: the scouts gone). Nothing on it is an

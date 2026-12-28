@@ -71,15 +71,15 @@ pub(super) fn grant_land(g: &mut GameState, p: &Project) {
 pub(super) fn grant_ships(g: &mut GameState, p: &Project) {
     for rw in &p.rewards {
         if let ProjectReward::Ship { ship } = rw {
-            add_ship(g, ship);
+            add_ship(g, ship, true);
         }
     }
 }
 
 /// One warship of `kind` joins the timeline's fleet at Earth, at full hull, today.
-fn add_ship(g: &mut GameState, kind: &str) {
+fn add_ship(g: &mut GameState, kind: &str, yours: bool) {
     let Some(t) = g.saga.timeline.as_mut() else { return };
-    let ship = crate::modules::scouts::new_ship(kind.to_string(), t.day);
+    let ship = crate::modules::scouts::new_ship(kind.to_string(), t.day, yours);
     t.swarm.ships.push(ship);
 }
 
@@ -90,26 +90,27 @@ pub fn ships_built(g: &GameState) -> u32 {
 
 /// (299, A Ship of Your Own's reward, once) A second ship of the class of this timeline's
 /// first Ships-group completion (the career log's, since the timeline's start) joins the
-/// fleet. A class Earth's yards can't build (AEGIS, opened by no "-class" row) gives the
-/// strongest class open instead (`battle::unit_strength`; the first in config order on a tie).
+/// fleet, from Earth's yards. AEGIS (the group's one project built once) gives the strongest
+/// class Earth's yards build instead (`battle::unit_strength`; the first in config order on a
+/// tie).
 pub fn bonus_ship(g: &mut GameState) {
     let start = g.career.log.iter().rposition(|e| e.kind == "timeline_end").map_or(0, |i| i + 1);
     let first = g.career.log[start..]
         .iter()
         .filter(|e| e.kind == "project")
         .find_map(|e| content().project(&e.id).filter(|p| p.is_ship()));
+    let again = first.is_some_and(|p| p.repeat.is_some());
     let Some(kind) = first.and_then(|p| {
         p.rewards.iter().find_map(|r| if let ProjectReward::Ship { ship } = r { Some(ship.clone()) } else { None })
     }) else {
         return;
     };
-    let open = crate::modules::earth_tech::open_ships(g);
-    let kind = if open.contains(&kind) {
+    let kind = if again {
         kind
     } else {
         let rules = crate::battle::shipped();
         let mut best: Option<(Fx, String)> = None;
-        for s in open {
+        for s in crate::modules::earth_tech::open_ships(g) {
             let v = crate::battle::unit_strength(rules, &s);
             if best.as_ref().is_none_or(|(b, _)| v > *b) {
                 best = Some((v, s));
@@ -118,7 +119,7 @@ pub fn bonus_ship(g: &mut GameState) {
         let Some((_, s)) = best else { return };
         s
     };
-    add_ship(g, &kind);
+    add_ship(g, &kind, false);
 }
 
 /// A live project reward holds the flag (a `flag` reward lives only while

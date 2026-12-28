@@ -26,7 +26,7 @@ its other half to the generalist's `KNOBS` list: a new knob gets its line in one
 **Tiers** (433; `agents::CASUAL_KNOBS`, `MEDIUM_KNOBS`, `SIMPLE_KNOBS`: what a tier does not know to do)
 
 - `plain` (433; casual's): plain-line programs only: no `up to rank K`, whatever `rank_line` says.
-- `simple_ships` (433; casual's and medium's): the simple ship rule. The open class of most strength per price is funded, one already paid into finished first (`ship_finish`); `ship_band`, `roster_band`, `ship_day` and `ship_reach` are off whatever their own knobs say; no `YardsFirst` row (484), and no further projects beside it but `beside`'s.
+- `simple_ships` (433; casual's and medium's): the simple ship rule. The shortest color's ship is funded (542), one already paid into finished first (`ship_finish`); `ship_day` is off whatever its own knob says, `ship_reach` tests only the heavies, and no further projects beside it but `beside`'s.
 - `beside` (519, 1; casual's and the simple player's 0): under `simple_ships`, once credits pile up, this many further ship classes are paid beside the first.
 - `simple_talents` (449; casual's and medium's): the simple talent order (`generalist/cases.rs`, `Case::Cortex`) in place of skilled's, which takes War Footing second.
 - `steer` (484, on; casual and the simple player `steer=0`): each empty pad takes the good that pays most for the days it waits on it; off, every pad carries the loading order's first (Helium-3).

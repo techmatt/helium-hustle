@@ -1,8 +1,7 @@
 @startup
 @targets iron_wall, overwhelming_force
 # Hypervisor for Iron Wall (win wave 2 losing no ship) and Overwhelming Force (win a wave at
-# x2.35 or more). All four tabs are the benchmark's (configs/sim/handsfree/): a Carrier done
-# before the arrival wins both, and a career where it comes late mostly earns neither.
+# x2.35 or more). All four tabs are the benchmark's (configs/sim/handsfree/).
 # Not kept: vigilance-intel (the swarm's intel grows 10% slower) taken early, before the
 # Rhetoric line: 2 careers of 4 where this order earns 3. The startup mark reloads this into
 # Program A at every run's start.

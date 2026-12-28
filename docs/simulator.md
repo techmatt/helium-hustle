@@ -60,7 +60,7 @@ from an older revision: [simulator-humans.md](simulator-humans.md).
 
 `battle arrival`: fleets through the arrival's waves by its rules (rank fixed, nothing built
 between; `--config` a trial config; `--per-wave` each type's ships left after each wave). On
-one thread an arrival of 200 ships takes ~0.07 s, of 1,000 ~0.2 s (262). Drivers: `scripts/shipcal/`.
+one thread an arrival of 200 ships takes ~0.07 s, of 1,000 ~0.2 s (262). `battle even` (542): each fleet's even fight against one wave ([experiments-costs-battle.md](experiments-costs-battle.md)).
 
 Each command refuses an option it doesn't read (`hh-sim help` lists each one's; `battle`,
 `timelines`, `handsfree`, `farm`, `ab`, `late-row`, `market`, `cortex-read` and `odds` keep theirs in

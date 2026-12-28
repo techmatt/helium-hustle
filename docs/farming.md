@@ -35,7 +35,7 @@ The steps:
    ```sh
    farm-seeds --at HEAD 1 6 out/<item>/set.jsonl handsfree --timelines 8 --programs experiments/results/<item>/farm/set
    farm-seeds --at HEAD 1 6 out/<item>/ref.jsonl handsfree --timelines 8 --reference
-   farm-seeds --at HEAD 4031 8 out/<item>/tl.jsonl timelines --timelines 3 --knobs ship_band=60
+   farm-seeds --at HEAD 4031 8 out/<item>/tl.jsonl timelines --timelines 3 --knobs ship_reach=60
    farm-seeds --at HEAD 1 48 out/<item>/act1.jsonl generalist --tiers skilled,casual   # Act 1's readout (519)
    ```
 
@@ -53,7 +53,7 @@ The steps:
    threads (311: 12 handsfree seeds × 8 timelines in 3 shards, ~130 s with no wins). With
    another item running beside you, pass it (330: 24 seeds at `--shard-seeds 8`, 3 threads;
    the default, a shard a seed, filled the box). A battle-config arm (a `swarm_scale`, a
-   rescale, a counter table) passes `--battle-config F` among the read's options (337; any
+   rescale, a color's damage) passes `--battle-config F` among the read's options (337; any
    hh-sim command takes it): the shards play F, a file in the farm's tree, in place of the
    compiled-in `configs/battle.json`, so no off-branch commit is needed. A baseline-config
    arm likewise passes `--config F`. **A `--from` read farms** (375): one saved state a seed,

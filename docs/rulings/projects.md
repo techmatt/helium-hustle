@@ -34,8 +34,8 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   A `fund` line or Max on a full line still stores the rate. "Not every cost is funded" counts
   only lines still filling.
 - **Resources per project (Matt, 2026-11-30; 177).** At most three resources per project,
-  except act-ending capstones such as the Deep Space Telescope, which may take four or five, and three more by name (Matt, Dec 27; 521): Artificial Cognition, the
-  Dreadnought and AEGIS, at four each.
+  except act-ending capstones such as the Deep Space Telescope, which may take four or five, and two more by name (Matt, Dec 27; 521): Artificial Cognition
+  and AEGIS, at four each (the Dreadnought asks for two since 542).
   *Matt, 2026-12-08 (300):* energy doesn't count toward the three.
 - **Power as a price (Matt, 2026-12-08; 300).** Making more power than you use is worth
   something to projects. A project may take up to 50 energy a day (`energy_per_day`; the credit and other limits unchanged), and energy works like any other
@@ -114,17 +114,15 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   20% cheaper, and Excavators make 15% more Regolith, on what they dig and never on Regolith bought.
 - **Projects left as they were on purpose (Matt, Dec 28; 538):** the late Earth Tech rows' (Fusion Accord,
   Broadcast Tower, Mining Charter, Swarm Jammer), for now.
-- **Player-built ships (Matt, Dec 8; 299).** One repeatable project per warship class in a
+- **Player-built ships (Matt, Dec 8; 299).** One repeatable project per colored ship in a
   collapsible Ships group: a flat price (no growth), each completion one ship of that class in
-  the timeline's fleet, offered while Earth can build the class this timeline. Built on the
+  the timeline's fleet; every light ship from Armada on, a heavy once Earth can build it, no Picket (Matt, 542). Built on the
   Moon, no building needed, apart from Shipyard output. The group opens when Earth's Armada
   starts and stays open for good (every later timeline from day 0); progress, counts and ships
   are the timeline's. AEGIS moves into it, still once a timeline and the
-  dearest project. Costs are placeholders, about proportional to strength: a strong run
-  builds about one (Matt, 2026-12-08; 300: 299's generalist built about three a run, so the
-  eight classes cost three times 299's, the Carrier and Dreadnought twice, AEGIS unchanged;
-  one common factor at most if a fresh read is clearly off one a run, the win timeline
-  reported, not tuned to). *(defaults, 299)* AEGIS needs both Armada's start and its Earth Tech row;
+  dearest project. **Prices (Matt, Dec 28; 542, message #19889):** a light is 40,500 credits plus one
+  good worth today's Tender's titanium: 4,500 titanium, 1,800 circuits or 6,750 propellant for Industry,
+  Aerospace and Society, before `ship_price_mult`; a heavy three times that. *(defaults, 299)* AEGIS needs both Armada's start and its Earth Tech row;
   funding caps unchanged (how long a ship takes at them: [rules/projects-ships.md](../rules/projects-ships.md)).
 - **Projects share a short resource evenly (Matt, Dec 26; 504).** When the stock can't cover what
   the funded projects ask for in a day, every one gets the same percentage of its rate, at most what it owes (516),

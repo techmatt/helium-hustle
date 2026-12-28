@@ -244,9 +244,9 @@ pub struct Swarm {
     /// (526) The part of them retired runs' last credits gave; absent while none did.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sent: Option<SentPoints>,
-    /// The warship production drew next (236), laid down once `points` (less `sent`'s part)
-    /// cover its day's draw.
-    pub next: Option<String>,
+    /// Ship points Earth's yards have spent on each type this timeline (542): each new ship is
+    /// of the open type with the fewest (`battle::fleet::next_type`).
+    pub spent: BTreeMap<String, Fx>,
     /// Ships under construction (250), oldest keel first.
     pub building: Vec<Keel>,
     /// Earth production (255, docs/rules/production.md): its ship points a year before level
@@ -323,6 +323,9 @@ pub struct Warship {
     /// mends it (arrival.md). Kept before Earth ship tech (250): a battle multiplies it by
     /// the tech's strength, so a later upgrade lifts ships already built.
     pub hull: Fx,
+    /// Built by the player's own project, not Earth's yards (542, the fleet mix's split).
+    /// Display only.
+    pub yours: bool,
 }
 
 /// One timeline's Earth Tech (earth_tech.md): each track's points (they never

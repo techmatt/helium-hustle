@@ -2,7 +2,7 @@
 //! sits beside an `up to N` line, and what the editors say (docs/rules/programs-fund.md, *Fund
 //! one resource*).
 
-use super::fund_up_to::{built, day, game, nearly, rated, PICKET};
+use super::fund_up_to::{built, day, game, nearly, rated, CUTTER};
 use super::support::{at, var, write};
 use super::{f, outcomes, rules, set, set_rank};
 use crate::content::content;
@@ -124,38 +124,38 @@ fn a_skipped_line_has_the_same_goal() {
     }
 }
 
-/// After an `up to 2` line: its rate alone changes, every rate ends at the second Picket, and the
+/// After an `up to 2` line: its rate alone changes, every rate ends at the second Cutter, and the
 /// line starts no third however often it runs, until that rate is set by hand.
 #[test]
 fn up_to_n_still_ends_every_rate() {
     let r = rules();
     for looping in [false, true] {
         let mut g = game(&r);
-        write(&r, &mut g, "fund picket max up to 2\nfund picket propellant 0\nfund picket propellant 2");
+        write(&r, &mut g, "fund cutter max up to 2\nfund cutter propellant 0\nfund cutter propellant 2");
         for _ in 0..3 {
             day(&r, &mut g);
         }
         let most = projects::max_rate(&r, &g, "credits");
-        assert_eq!((rate(&g, PICKET, "propellant"), rate(&g, PICKET, "credits")), (f("2"), most));
+        assert_eq!((rate(&g, CUTTER, "propellant"), rate(&g, CUTTER, "credits")), (f("2"), most));
         if !looping {
-            write(&r, &mut g, "fund picket propellant 2");
+            write(&r, &mut g, "fund cutter propellant 2");
         }
         for n in 1..=2 {
-            assert!(rated(&g, PICKET), "{n}");
-            nearly(&r, &mut g, PICKET);
+            assert!(rated(&g, CUTTER), "{n}");
+            nearly(&r, &mut g, CUTTER);
             // Looping, the pass has a day with propellant at 0: a few days each.
             for _ in 0..3 {
-                if built(&g, PICKET) < n {
+                if built(&g, CUTTER) < n {
                     day(&r, &mut g);
                 }
             }
-            assert_eq!(built(&g, PICKET), n);
+            assert_eq!(built(&g, CUTTER), n);
         }
         // The row's hover says why it sets nothing.
-        let why = "funding stopped after the 2nd Picket, so this line sets nothing";
+        let why = "funding stopped after the 2nd Cutter, so this line sets nothing";
         let mut said = false;
         for _ in 0..7 {
-            assert!(!rated(&g, PICKET), "looping: {looping}");
+            assert!(!rated(&g, CUTTER), "looping: {looping}");
             day(&r, &mut g);
             let v = r.view(&g);
             said |=
@@ -163,54 +163,54 @@ fn up_to_n_still_ends_every_rate() {
         }
         assert!(said, "looping: {looping}");
         // Funded again by hand, the line sets its rate again; each resource its own.
-        write(&r, &mut g, "fund picket propellant 2");
+        write(&r, &mut g, "fund cutter propellant 2");
         by_hand(&r, &mut g, "credits");
         day(&r, &mut g);
-        assert_eq!((rate(&g, PICKET, "propellant"), rate(&g, PICKET, "credits")), (Fx::ZERO, f("5")));
+        assert_eq!((rate(&g, CUTTER, "propellant"), rate(&g, CUTTER, "credits")), (Fx::ZERO, f("5")));
         by_hand(&r, &mut g, "propellant");
         day(&r, &mut g);
-        assert_eq!((rate(&g, PICKET, "propellant"), rate(&g, PICKET, "credits")), (f("2"), f("5")));
+        assert_eq!((rate(&g, CUTTER, "propellant"), rate(&g, CUTTER, "credits")), (f("2"), f("5")));
     }
 }
 
-/// The Picket's `res` at 5 a day, as the Projects panel sets it.
+/// The Cutter's `res` at 5 a day, as the Projects panel sets it.
 fn by_hand(r: &Rules, g: &mut GameState, res: &str) {
-    let set = Action::SetProjectRate { project: PICKET.into(), resource: res.into(), rate: f("5") };
+    let set = Action::SetProjectRate { project: CUTTER.into(), resource: res.into(), rate: f("5") };
     r.apply(g, &set).unwrap();
 }
 
-/// (Amendment #17447) One-resource lines each with their own `up to 2`: two Pickets, nothing toward
+/// (Amendment #17447) One-resource lines each with their own `up to 2`: two Cutters, nothing toward
 /// a third, and the block around them ends.
 #[test]
 fn one_resource_lines_with_up_to_build_two() {
     let r = rules();
     let mut g = game(&r);
-    let lines = "fund picket credits max up to 2\n  fund picket propellant 2 up to 2";
+    let lines = "fund cutter credits max up to 2\n  fund cutter propellant 2 up to 2";
     write(&r, &mut g, &format!("until done:\n  {lines}\nidle"));
-    let picket = content().project(PICKET).unwrap();
+    let cutter = content().project(CUTTER).unwrap();
     for n in 1..=2 {
         for _ in 0..4 {
             day(&r, &mut g);
-            assert_ne!(at(&g), 3, "{} of 2", built(&g, PICKET));
+            assert_ne!(at(&g), 3, "{} of 2", built(&g, CUTTER));
         }
         let most = projects::max_rate(&r, &g, "credits");
-        assert_eq!((rate(&g, PICKET, "propellant"), rate(&g, PICKET, "credits")), (f("2"), most));
+        assert_eq!((rate(&g, CUTTER, "propellant"), rate(&g, CUTTER, "credits")), (f("2"), most));
         // A cost paid is not the goal: the completions are.
-        let paid = projects::cost(&r, &g, picket, "propellant");
-        g.career.projects.progress.entry(PICKET.into()).or_default().insert("propellant".into(), paid);
+        let paid = projects::cost(&r, &g, cutter, "propellant");
+        g.career.projects.progress.entry(CUTTER.into()).or_default().insert("propellant".into(), paid);
         assert_eq!(r.view(&g).programs[0].targets_met[2], Some(false));
-        nearly(&r, &mut g, PICKET);
+        nearly(&r, &mut g, CUTTER);
         day(&r, &mut g);
-        assert_eq!(built(&g, PICKET), n);
+        assert_eq!(built(&g, CUTTER), n);
     }
     let mut left = false;
     for _ in 0..8 {
-        assert!(!rated(&g, PICKET));
+        assert!(!rated(&g, CUTTER));
         left |= outcomes(&g)[3].is_some();
         day(&r, &mut g);
     }
     assert!(left, "past the block");
-    assert!(projects::progress(&g, picket).is_none(), "the third gets nothing");
+    assert!(projects::progress(&g, cutter).is_none(), "the third gets nothing");
 }
 
 /// (478) An `up to N` line that ends funding says what it ended: one cost's, or the project's.
@@ -218,18 +218,18 @@ fn one_resource_lines_with_up_to_build_two() {
 fn an_up_to_line_says_what_it_stopped() {
     let r = rules();
     for (line, want) in [
-        ("fund picket credits 1 up to 1", "the 1st Picket is complete, so it stopped the Credits funding"),
-        ("fund picket max up to 1", "the 1st Picket is complete, so it stopped the funding"),
+        ("fund cutter credits 1 up to 1", "the 1st Cutter is complete, so it stopped the Credits funding"),
+        ("fund cutter max up to 1", "the 1st Cutter is complete, so it stopped the funding"),
     ] {
         let mut g = game(&r);
-        g.career.projects.completions.insert(PICKET.into(), 1);
+        g.career.projects.completions.insert(CUTTER.into(), 1);
         by_hand(&r, &mut g, "credits");
         by_hand(&r, &mut g, "propellant");
         write(&r, &mut g, line);
         day(&r, &mut g);
         let why = r.view(&g).programs[0].results[0].as_ref().and_then(|x| x.why.clone());
         assert_eq!(why.as_deref(), Some(want), "{line}");
-        assert_eq!(rate(&g, PICKET, "propellant") > Fx::ZERO, line.contains("credits"), "{line}");
+        assert_eq!(rate(&g, CUTTER, "propellant") > Fx::ZERO, line.contains("credits"), "{line}");
     }
 }
 
@@ -240,30 +240,30 @@ fn each_rate_has_its_own_end() {
     let mut g = game(&r);
     // The credits end at the first; the propellant, set by hand, goes on.
     by_hand(&r, &mut g, "propellant");
-    write(&r, &mut g, "fund picket credits max up to 1");
+    write(&r, &mut g, "fund cutter credits max up to 1");
     day(&r, &mut g);
-    write(&r, &mut g, "fund picket credits 3");
+    write(&r, &mut g, "fund cutter credits 3");
     day(&r, &mut g);
-    assert_eq!((rate(&g, PICKET, "credits"), rate(&g, PICKET, "propellant")), (f("3"), f("5")));
-    nearly(&r, &mut g, PICKET);
+    assert_eq!((rate(&g, CUTTER, "credits"), rate(&g, CUTTER, "propellant")), (f("3"), f("5")));
+    nearly(&r, &mut g, CUTTER);
     for _ in 0..3 {
         day(&r, &mut g);
-        assert_eq!((rate(&g, PICKET, "credits"), rate(&g, PICKET, "propellant")), (Fx::ZERO, f("5")));
+        assert_eq!((rate(&g, CUTTER, "credits"), rate(&g, CUTTER, "propellant")), (Fx::ZERO, f("5")));
     }
     // The propellant still funded, the hover names the cost that stopped.
     let why = r.view(&g).programs[0].results[0].as_ref().and_then(|x| x.why.clone());
-    assert_eq!(why.as_deref(), Some("Credits funding stopped after the 1st Picket, so this line sets nothing"));
+    assert_eq!(why.as_deref(), Some("Credits funding stopped after the 1st Cutter, so this line sets nothing"));
     // Setting the other cost's rate lifts nothing, nor does its own `up to` at its N, which ends
     // the rate still set.
-    write(&r, &mut g, "fund picket propellant 4\nfund picket credits 3\nfund picket propellant 4 up to 1");
+    write(&r, &mut g, "fund cutter propellant 4\nfund cutter credits 3\nfund cutter propellant 4 up to 1");
     for want in ["4", "4", "0", "0"] {
         day(&r, &mut g);
-        assert_eq!((rate(&g, PICKET, "credits"), rate(&g, PICKET, "propellant")), (Fx::ZERO, f(want)));
+        assert_eq!((rate(&g, CUTTER, "credits"), rate(&g, CUTTER, "propellant")), (Fx::ZERO, f(want)));
     }
     // A higher `up to` funds it again, to its own end.
-    write(&r, &mut g, "fund picket credits 3 up to 2");
+    write(&r, &mut g, "fund cutter credits 3 up to 2");
     day(&r, &mut g);
-    assert_eq!((rate(&g, PICKET, "credits"), rate(&g, PICKET, "propellant")), (f("3"), Fx::ZERO));
+    assert_eq!((rate(&g, CUTTER, "credits"), rate(&g, CUTTER, "propellant")), (f("3"), Fx::ZERO));
 }
 
 /// A variable at 0 on an `up to N` line lifts no end reached; an N at 0 stops the funding and leaves
@@ -273,21 +273,21 @@ fn a_variable_at_0_on_an_up_to_line() {
     let r = rules();
     let mut g = game(&r);
     var(&r, &mut g, "ZERO", Fx::ZERO);
-    write(&r, &mut g, "until done:\n  fund picket max up to ZERO\n  fund picket propellant 2\nidle");
+    write(&r, &mut g, "until done:\n  fund cutter max up to ZERO\n  fund cutter propellant 2\nidle");
     let mut left = false;
     for _ in 0..6 {
         day(&r, &mut g);
-        assert!(!rated(&g, PICKET));
+        assert!(!rated(&g, CUTTER));
         left |= outcomes(&g)[3].is_some();
     }
     assert!(left, "past the block");
     let mut g = game(&r);
     var(&r, &mut g, "ZERO", Fx::ZERO);
-    g.career.projects.completions.insert(PICKET.into(), 2);
-    write(&r, &mut g, "fund picket ZERO up to 2\nfund picket propellant 2");
+    g.career.projects.completions.insert(CUTTER.into(), 2);
+    write(&r, &mut g, "fund cutter ZERO up to 2\nfund cutter propellant 2");
     for _ in 0..4 {
         day(&r, &mut g);
-        assert!(!rated(&g, PICKET));
+        assert!(!rated(&g, CUTTER));
     }
 }
 
@@ -299,10 +299,10 @@ fn the_line_reads_writes_and_refuses() {
     for text in [
         "fund ai consciousness act helium-3 2",
         "fund ai consciousness act circuit boards max",
-        "fund picket propellant 0",
-        "fund picket propellant RATE",
-        "fund picket propellant max up to 2",
-        "fund picket propellant RATE up to RATE",
+        "fund cutter propellant 0",
+        "fund cutter propellant RATE",
+        "fund cutter propellant max up to 2",
+        "fund cutter propellant RATE up to RATE",
     ] {
         let p = parse(&r, &g, text);
         assert_eq!((p.lines[0].status, p.lines[0].warning), ("ok", None), "{text}: {:?}", p.lines);
@@ -323,24 +323,24 @@ fn the_line_reads_writes_and_refuses() {
             "AI Consciousness Act is built once, so it takes no up to N".into(),
         ),
         (
-            "fund picket propellant 0 up to 2",
-            "fund Picket Propellant 0 stops the funding, so it takes no up to N".into(),
+            "fund cutter propellant 0 up to 2",
+            "fund Cutter Propellant 0 stops the funding, so it takes no up to N".into(),
         ),
-        ("fund picket propellant up to 2", "fund Picket Propellant needs an amount: N a day, or max".into()),
-        ("fund picket propellant", "fund Picket Propellant needs an amount: N a day, or max".into()),
+        ("fund cutter propellant up to 2", "fund Cutter Propellant needs an amount: N a day, or max".into()),
+        ("fund cutter propellant", "fund Cutter Propellant needs an amount: N a day, or max".into()),
     ] {
         let p = parse(&r, &g, text);
         assert_eq!((p.lines[0].status, p.lines[0].reason.as_deref()), ("red", Some(why.as_str())), "{text}");
     }
     // The repeatable project's warning is the whole-project line's alone.
-    let p = parse(&r, &g, "until done:\n  fund picket propellant 2\n  fund picket max");
+    let p = parse(&r, &g, "until done:\n  fund cutter propellant 2\n  fund cutter max");
     assert_eq!([p.lines[1].warning, p.lines[2].warning], [None, Some(programs::FUND_ONCE)]);
     // The variable's value, and at 0 a stop.
     for (v, want) in [("3", "3"), ("0", "0")] {
         var(&r, &mut g, "RATE", f(v));
-        write(&r, &mut g, "fund picket propellant RATE");
+        write(&r, &mut g, "fund cutter propellant RATE");
         day(&r, &mut g);
-        assert_eq!(rate(&g, PICKET, "propellant"), f(want));
+        assert_eq!(rate(&g, CUTTER, "propellant"), f(want));
     }
 }
 
@@ -378,18 +378,18 @@ fn tab_and_all_instructions_offer_a_projects_costs() {
     for (text, rest) in [
         ("fund ai consciousness act h", "elium-3"),
         ("fund ai consciousness act ci", "rcuit boards"),
-        ("fund picket p", "ropellant"),
-        ("fund picket propellant R", "ATE"),
-        ("fund picket ", "up to "),
-        ("fund picket propellant 2 ", "up to "),
-        ("fund picket propellant max u", "p to "),
-        ("fund picket propellant RATE ", "up to "),
+        ("fund cutter p", "ropellant"),
+        ("fund cutter propellant R", "ATE"),
+        ("fund cutter ", "up to "),
+        ("fund cutter propellant 2 ", "up to "),
+        ("fund cutter propellant max u", "p to "),
+        ("fund cutter propellant RATE ", "up to "),
     ] {
         assert_eq!(shown(text).as_deref(), Some(rest), "{text}");
     }
     for text in [
         "fund ai consciousness act t",
-        "fund picket propellant ",
+        "fund cutter propellant ",
         "fund ai consciousness act helium-3 2 ",
         "fund ai consciousness act helium-3 2 u",
     ] {

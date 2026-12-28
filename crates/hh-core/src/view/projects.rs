@@ -22,6 +22,8 @@ pub struct ProjectView {
     pub scope: Text,
     /// (299) The screen's group it shows in instead of its scope's: `ships`, or none.
     pub group: Option<Text>,
+    /// A Ships-group row's ship (542): its color, size and what it beats.
+    pub ship: Shown<Option<super::fleet_mix::ShipCardView>>,
     /// Its scope icon: `eternal` (a `forever` project, from the reveal) or none (`keep.rs`).
     pub keep: Option<Text>,
     /// Fundable now (`projects::unlocked`): its unlock holds and it isn't done; a repeatable
@@ -93,6 +95,7 @@ pub(super) fn projects(r: &Rules, g: &GameState, skip: bool) -> Vec<ProjectView>
             description: &p.description,
             scope: p.scope.name(),
             group: p.group.as_deref(),
+            ship: Shown::new(skip, "ship", || super::fleet_mix::card(p)),
             keep: super::keep::project(g, p.scope),
             unlocked: projects::unlocked(r, g, p),
             completed: projects::completed(g, &p.id),

@@ -14,6 +14,8 @@ import { projectArt } from './cardArt';
 import { ScopeIcon } from './icons';
 import { tip } from './helpText';
 import { projectGroups } from './pickerGroups';
+import { color } from './EarthTechNode';
+import { FleetMix, ShipColor } from './FleetMix';
 import { panelText } from '../panelText';
 
 export function Projects({ s }: { s: Store }) {
@@ -55,6 +57,7 @@ export function Projects({ s }: { s: Store }) {
         const ships = group === 'ships';
         return (
           <Section key={group} title={`${title} (${items.length})`} dark testid={`projects-group-${group}`}>
+            {ships && <FleetMix m={v.fleet_mix} />}
             {note && <p class="muted small">{note}</p>}
             <div class={ships ? 'cards' : 'cards wide'}>
               {items.map((p) => (
@@ -124,7 +127,7 @@ function maxHow(p: ProjectView, max: string): string {
 }
 
 /** A project's card. A Ships-group one is `compact` on every surface (299): the class, its
- * ship's picture (480), its role, how many built this timeline and the funding rows, with no
+ * ship's picture (480), its color and what it beats (542), how many built this timeline and the funding rows, with no
  * effect lines. `readOnly` (401, a program row's hover card; 423, an Ideologies milestone's): no funding
  * buttons, and no Locked line (the hover card adds its own); one not open yet lists its costs. */
 export function Project({ v, p, fresh, readOnly = false, noRanks = false }: { v: View; p: ProjectView; fresh: Set<string>; readOnly?: boolean; noRanks?: boolean }) {
@@ -152,7 +155,7 @@ export function Project({ v, p, fresh, readOnly = false, noRanks = false }: { v:
   const state = p.completed && !p.unlocked ? ' done' : locked ? ' locked' : '';
   const art = projectArt(p.id);
   return (
-    <div class={`card project${compact ? ' compact' : ''}${state}${freshClass(fresh, key)}`} data-id={p.id} onMouseEnter={readOnly ? undefined : () => seen(key)}>
+    <div class={`card project${compact ? ' compact' : ''}${p.ship?.color ? ' fleet-card' : ''}${state}${freshClass(fresh, key)}`} style={p.ship?.color ? { '--fleet': color(p.ship.color.id) } : undefined} data-id={p.id} onMouseEnter={readOnly ? undefined : () => seen(key)}>
       <div class="card-head">
         <h3>{p.name}</h3>
         {p.completed && !p.repeatable && <span class="ok">✓ Complete</span>}
@@ -166,6 +169,7 @@ export function Project({ v, p, fresh, readOnly = false, noRanks = false }: { v:
         {art && <img class="card-art" src={art} alt="" width={96} height={96} draggable={false} />}
         <div class="card-text">
           {compact && p.description && <p class="desc">{p.description}</p>}
+          {p.ship && <ShipColor ship={p.ship} short={v.fleet_mix?.short ?? []} />}
           {/* 357 (Matt): before its first completion, one "When completed:" heading over its
               effects as bullets. */}
           {!compact && p.completions === 0 && p.effects.length > 0 && (

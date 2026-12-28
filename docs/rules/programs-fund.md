@@ -29,7 +29,7 @@ helium-3 2`) sets that cost's rate alone (`projects::fund_one`), at most its mos
 - **Each rate has its own end** (`Run.project_until`). This line keeps its rate's present end: one an
   `up to N` line set still ends at the N-th. Once that has ended the resource's funding
   (`projects::ended_at`: the entry stays) the line sets nothing and is done, its result's `why`
-  saying so ("funding stopped after the 2nd Picket, ..."; "Credits funding stopped ..." while
+  saying so ("funding stopped after the 2nd Cutter, ..."; "Credits funding stopped ..." while
   another of the project's costs is still funded), until that rate is set by hand, a
   whole-project line short of its N or any other line with a higher N runs, or the run ends.
 - **`... up to K`** (amendment #17447), on a repeatable project: sets that rate and its end, whoever

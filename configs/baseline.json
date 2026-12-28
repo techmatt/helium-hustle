@@ -217,10 +217,10 @@
         "concern_per_scout_day": "10",
         "production_base": "600",
         "production_growth": "24",
-        "launch_bonus_max": "0.25",
-        "launch_bonus_half": "60",
-        "last_credits_points": "0.27",
-        "fight_seconds_per_day": "0.0075",
+        "launch_bonus_max": "1.5",
+        "launch_bonus_half": "600",
+        "last_credits_points": "0.21",
+        "fight_seconds_per_day": "0.0045",
         "travel_per_speed": "0.35"
       }
     },
@@ -229,9 +229,9 @@
       "params": {
         "repair_days": 3650,
         "wave_gap_repairs": "0.1",
-        "intel_extra": { "lancer": 1 },
-        "intel_extra_cap": 4,
-        "ratio_for_90": "1.14"
+        "intel_extra": { "drone": "1.44", "lancer": "0.33", "monolith": "0.17" },
+        "intel_extra_ranks": 4,
+        "ratio_for_90": "1.1"
       }
     }
   }

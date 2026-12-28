@@ -66,24 +66,17 @@ seven for a thousand days), and a timeline's early runs could earn a third of wh
 
 **Its research:** [generalist-research.md](generalist-research.md).
 
-**Ships while it grows** (not with `simple_ships`): the class worth most for its whole price (the
-Carrier once Earth builds it) comes first and is paid even while the run grows, from what the next
+**Ships while it grows** (not with `simple_ships`): the shortest color's ship ([generalist-ships.md](generalist-ships.md))
+comes first and is paid even while the run grows, from what the next
 purchase and the launches' propellant leave, once three launches have paid. As a class takes no more credits a
 day than its funding cap, each further pile of credits (`SHIP_PILE`) funds one more
-class beside it; none worth less than a third of the best at its price
-(`BESIDE_BAND`: the Tender and the Hornet sat part paid at the arrival and ate the Carrier's
-titanium and circuits). The two rules together read +81 (SE 12) on seeds 6657-6680.
+class beside it: the same color's light after its heavy, then the next shortest color's.
 The timeline's own projects that pay come before the ships ([generalist-projects.md](generalist-projects.md)).
 Each project takes its goods from what those before it in the line leave: promised the same
 circuits, several of them took what the pads and the next building needed (+36, SE 12).
-The best class's goods come before the pads' loads too (`lead`, 519): its credits were paid and it
+That class's goods come before the pads' loads too (`lead`, 519): its credits were paid and it
 waited on circuits the pads flew off (+104, SE 14). Medium, on the simple ship rule, pays one more
 class beside the first once credits pile up (`beside`, 519: it held over half its credits; +252, SE 10).
-
-**The Carrier's yards first** (the table's `YardsFirst` row; not with `simple_ships`): from
-timeline 2 only Society is ticked until Carrier-class is reached. A Carrier holds about twice the
-fighting strength of any smaller ship for its whole price: on seeds 6657-6680 the fleet at the
-arrival read +110 (SE 9), from 444 to 554.
 
 **Tried and dropped** (seeds 6657-6680, timelines 2-4; arms:
 [484's write-up](../experiments/results/484_overnight_sim_players_and_balance/README.md)): engines

@@ -10,11 +10,15 @@ export const BATTLE_CONFIG: string = battleConfigText;
 
 export type AbilityKind = 'burst' | 'beam' | 'rail' | 'missiles' | 'repair';
 export type Ability = { kind: AbilityKind; strength: string; targets: number; reach: string; period: number };
-type ShipRow = { id: string; name: string; size: 'small' | 'big'; hull: string; speed: string; cost: string; abilities: Ability[] };
+type ClassRow = { size: 'light' | 'heavy'; hull: string; speed: string; cost: string; abilities: Ability[] };
+type ShipRow = { id: string; name: string; class: string; color: string | null };
+type ColorRow = { id: string; strong: string; weak: string };
 type EnemyRow = { id: string; name: string; hull: string; speed: string; boss: boolean; scout: boolean; abilities: Ability[] };
 type ConfigView = {
   ticks_per_second: number;
   field: Record<string, string>;
+  colors: { list: ColorRow[] };
+  classes: Record<string, ClassRow>;
   ships: ShipRow[];
   enemies: EnemyRow[];
   waves: { list: { entries: number; units: { unit: string; count: number }[] }[] };
@@ -32,6 +36,8 @@ export type Def = {
   /** A swarm scout (225): no weapons. */
   scout: boolean;
   abilities: Ability[];
+  /** A ship's color, or the color that beats a swarm type (542: an Earth Tech track's id). */
+  color: string | null;
   /** What it does, in a few words (the legend and the hover line). */
   does: string;
 };
@@ -45,19 +51,22 @@ const ABILITY_WORDS: Record<AbilityKind, (a: Ability) => string> = {
 };
 
 const abilityWords = (a: Ability): string => ABILITY_WORDS[a.kind](a);
+const enemyName = (id: string): string => battleConfig.enemies.find((e) => e.id === id)?.name ?? id;
 
 export const DEFS: Def[] = [
   ...battleConfig.ships.map((s) => ({
     id: s.id,
     name: s.name,
     human: true,
-    big: s.size === 'big',
+    big: battleConfig.classes[s.class].size === 'heavy',
     boss: false,
     scout: false,
-    abilities: s.abilities,
+    abilities: battleConfig.classes[s.class].abilities,
+    color: s.color,
     // Read when shown: this list is built before the engine (and so the text) loads.
     get does() {
-      return s.abilities.map(abilityWords).join(' + ');
+      const c = battleConfig.colors.list.find((x) => x.id === s.color);
+      return c ? panelText('fleet.beats', { strong: enemyName(c.strong), weak: enemyName(c.weak) }) : battleConfig.classes[s.class].abilities.map(abilityWords).join(' + ');
     },
   })),
   ...battleConfig.enemies.map((e) => ({
@@ -68,6 +77,7 @@ export const DEFS: Def[] = [
     boss: e.boss,
     scout: e.scout,
     abilities: e.abilities,
+    color: battleConfig.colors.list.find((c) => c.strong === e.id)?.id ?? null,
     get does() {
       return e.scout ? panelText('battle.no_weapons') : e.abilities.map(abilityWords).join(' + ');
     },
@@ -89,13 +99,13 @@ export const LOOK: Record<string, { color: string; trim: string; size: number }>
   cutter: { color: '#5fb0ff', trim: '#d8ecff', size: 14.5 },
   hornet: { color: '#ffd35f', trim: '#fff2c4', size: 14.5 },
   tender: { color: '#6fe08a', trim: '#e0ffe8', size: 14.5 },
-  ranger: { color: '#c39bff', trim: '#f0e6ff', size: 17 },
+  ranger: { color: '#c39bff', trim: '#f0e6ff', size: 32 },
   carrier: { color: '#4f8ff0', trim: '#cfe2ff', size: 33 },
   dreadnought: { color: '#b8c6dc', trim: '#ffffff', size: 38 },
-  ark: { color: '#47c46a', trim: '#d4ffe0', size: 32 },
   aegis: { color: '#e8d27a', trim: '#ffffff', size: 76 }, // 261: twice the Dreadnought (Matt)
   drone: { color: '#ff4d3d', trim: '#ff9a8a', size: 7 },
   lancer: { color: '#ff8a3d', trim: '#ffd2a8', size: 13.5 },
+  monolith: { color: '#c2361f', trim: '#ffb39a', size: 24 }, // 542: a placeholder look
   mothership: { color: '#5a0f14', trim: '#ff4d3d', size: 60 },
   scout: { color: '#ffb03d', trim: '#fff0c8', size: 10 },
   surveyor: { color: '#e06a3a', trim: '#ffd8b8', size: 16 },

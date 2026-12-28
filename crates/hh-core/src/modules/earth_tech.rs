@@ -393,14 +393,19 @@ pub fn flag_held(g: &GameState, flag: &str) -> bool {
     !none_held(g) && effects().flags.get(flag).is_some_and(|ids| ids.iter().any(|id| reached(g, id)))
 }
 
-/// The warship types Earth's production may build now (232): the battle config's
-/// `warships.start`, and each type a held upgrade opens (a `ship` effect), in the config's
-/// order of ship types.
+/// The warship types Earth's production builds now (232): each type a held upgrade opens (a
+/// `ship` effect), or the battle config's `warships.start` while none is open (542), in the
+/// config's order of ship types.
 pub fn open_ships(g: &GameState) -> Vec<String> {
     let cfg = &crate::battle::shipped().cfg;
     let held =
         |ship: &str| !none_held(g) && effects().ships.get(ship).is_some_and(|ids| ids.iter().any(|id| reached(g, id)));
-    cfg.ships.iter().filter(|s| cfg.warships.start.contains(&s.id) || held(&s.id)).map(|s| s.id.clone()).collect()
+    let open: Vec<String> = cfg.ships.iter().filter(|s| held(&s.id)).map(|s| s.id.clone()).collect();
+    if open.is_empty() {
+        cfg.warships.start.clone()
+    } else {
+        open
+    }
 }
 
 /// Adds `v` × the track's [`gain_mult`] to `track`; what was sent (`made`, not the passive

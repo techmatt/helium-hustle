@@ -134,14 +134,12 @@ titanium, science and circuit costs ([projects.md](projects.md), *Cost and the m
 | `science_institute_grant` | credits 25000, science 1000 | 1.25 |
 | `dyson_sphere` | credits 20000, dyson_material 1000 | - |
 | `fringe_institute` | credits 15000, science 800, titanium 1000 | - |
-| `ship_picket` | credits 36000, propellant 1350 | 1 |
-| `ship_tender` | credits 18000, titanium 4500 | 1 |
-| `ship_cutter` | credits 72000, propellant 2700 | 1 |
-| `ship_ranger` | credits 31500, titanium 8100 | 1 |
-| `ship_hornet` | circuits 7200, credits 40500 | 1 |
-| `ship_ark` | credits 72000, he3 9000, titanium 4500 | 1 |
-| `ship_carrier` | circuits 3000, credits 144000, titanium 3000 | 1 |
-| `ship_dreadnought` | circuits 6000, credits 150000, he3 6000, titanium 9000 | 1 |
+| `ship_tender` | credits 40500, titanium 4500 | 1 |
+| `ship_hornet` | circuits 1800, credits 40500 | 1 |
+| `ship_cutter` | credits 40500, propellant 6750 | 1 |
+| `ship_dreadnought` | credits 121500, titanium 13500 | 1 |
+| `ship_ranger` | circuits 5400, credits 121500 | 1 |
+| `ship_carrier` | credits 121500, propellant 20250 | 1 |
 | `aegis` | circuits 4500, credits 225000, energy 30000, he3 3000, titanium 6000 | - |
 | `swarm_jammer` | circuits 1500, credits 30000, energy 8000, science 3000 | - |
 | `microwave_receiver` | circuits 1000, credits 20000, titanium 2000 | - |

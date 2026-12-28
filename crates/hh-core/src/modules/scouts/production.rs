@@ -141,22 +141,17 @@ fn fight_day(r: &Rules, g: &GameState, sw: &Swarm) -> crate::state::FightDay {
 const JAMMER_PROJECT: &str = "swarm_jammer";
 const JAMMER_TECH: &str = "swarm_jammer_design";
 
-/// Fleet strength (before combat strength) a ship point buys from the yards on average (528): the
-/// `open` types' strength over their cost, each by its share of the points (a type drawn by
-/// weight ÷ cost takes points by its weight). 0 with no type open.
+/// Fleet strength (before combat strength and the mix) a ship point buys from the yards on
+/// average (528): the `open` types' strength over their cost, each an equal part of the points
+/// (`fleet::next_type`). 0 with no type open.
 pub fn strength_per_point(open: &[String]) -> Fx {
     let rules = battle::shipped();
-    let (mut sum, mut weights) = (Fx::ZERO, Fx::ZERO);
-    for s in rules.cfg.ships.iter().filter(|s| open.contains(&s.id) && s.cost > Fx::ZERO) {
-        let w = rules.cfg.warships.draw.weight.get(&s.id).copied().unwrap_or(Fx::ZERO);
-        sum += w * (battle::unit_strength(rules, &s.id) / s.cost);
-        weights += w;
+    let each = |id: &String| rules.cfg.ship(id).map(|s| battle::unit_strength(rules, id) / s.class.cost);
+    let rates: Vec<Fx> = open.iter().filter_map(each).collect();
+    if rates.is_empty() {
+        return Fx::ZERO;
     }
-    if weights > Fx::ZERO {
-        sum / weights
-    } else {
-        Fx::ZERO
-    }
+    rates.iter().copied().sum::<Fx>().mul_ratio(1, rates.len() as i64)
 }
 
 /// Human ships' combat strength now: the battle config's `combat_strength` times ship tech.
@@ -167,32 +162,41 @@ pub fn combat_strength(r: &Rules, g: &GameState) -> Fx {
 /// Earth's fleet strength estimate now (258; docs/rules/arrival.md, *Fleet strength*): each
 /// warship's [`battle::unit_strength`] at the hull it has now ([`strength_at_hull`]: times √
 /// of its hull share, as a battle summary counts a fleet going in; 348, one estimate for the
-/// rules and the Space screen alike), summed, times the combat strength; 0 with no timeline.
-/// Counters, pairs and repair are ignored: an estimate.
+/// rules and the Space screen alike), summed, times its mix (542, [`battle::Mix`]) and the
+/// combat strength; 0 with no timeline. Repair is ignored: an estimate.
 pub fn fleet_strength(r: &Rules, g: &GameState) -> Fx {
     let Some(t) = g.saga.timeline.as_ref() else { return Fx::ZERO };
+    ships_mix(&t.swarm.ships).strength(battle::shipped()) * combat_strength(r, g)
+}
+
+/// `ships` by color, each at the hull it has now, before the combat strength.
+pub fn ships_mix<'a>(ships: impl IntoIterator<Item = &'a crate::state::Warship>) -> battle::Mix {
     let rules = battle::shipped();
-    let sum = t.swarm.ships.iter().fold(Fx::ZERO, |s, w| {
-        s + strength_at_hull(rules, &w.kind, w.hull, crate::modules::arrival::full_hull(&w.kind))
-    });
-    sum * combat_strength(r, g)
+    let mut m = battle::Mix::new(rules);
+    for w in ships {
+        let full = crate::modules::arrival::full_hull(&w.kind);
+        m.add(rules, &w.kind, strength_at_hull(rules, &w.kind, w.hull, full));
+    }
+    m
 }
 
 /// A fought wave's fleet going in, as [`fleet_strength`] counts it: each ship at the hull it
-/// began with ([`start_units`]), times the start's combat strength. The battle summary's
-/// Earth strength is this figure (430: one function for both).
+/// began with ([`start_mix`]), its mix counted, times the start's combat strength. The battle
+/// summary's Earth strength is this figure (430: one function for both).
 pub fn start_strength(s: &battle::BattleStart) -> Fx {
-    start_units(s) * s.combat_strength
+    start_mix(s).strength(battle::shipped()) * s.combat_strength
 }
 
-/// A fought wave's ships going in, before the combat strength: each one's
-/// [`strength_at_hull`] at the hull it began with (none recorded: full), summed.
-pub fn start_units(s: &battle::BattleStart) -> Fx {
+/// A fought wave's ships going in by color, before the combat strength: each one's
+/// [`strength_at_hull`] at the hull it began with (none recorded: full).
+pub fn start_mix(s: &battle::BattleStart) -> battle::Mix {
     let rules = battle::shipped();
-    s.ships.iter().enumerate().fold(Fx::ZERO, |sum, (i, kind)| {
+    let mut m = battle::Mix::new(rules);
+    for (i, kind) in s.ships.iter().enumerate() {
         let full = battle::full_hull(rules, kind, s.combat_strength);
-        sum + strength_at_hull(rules, kind, s.hull.get(i).copied().unwrap_or(full), full)
-    })
+        m.add(rules, kind, strength_at_hull(rules, kind, s.hull.get(i).copied().unwrap_or(full), full));
+    }
+    m
 }
 
 /// A ship's [`battle::unit_strength`] at `hull` of its `full` hull: times √ of its hull

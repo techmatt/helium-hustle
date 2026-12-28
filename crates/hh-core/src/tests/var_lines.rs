@@ -49,7 +49,7 @@ fn the_type_comes_from_the_value() {
     let r = rules();
     let mut g = all_lines_open(&r);
     let all =
-        "# mine\nvar AXIS = rationalist\n\nvar RESERVE = 3000\n# more\nvar GOOD = titanium\nvar SHIP = picket\nidle\n";
+        "# mine\nvar AXIS = rationalist\n\nvar RESERVE = 3000\n# more\nvar GOOD = titanium\nvar SHIP = cutter\nidle\n";
     write(&r, &mut g, all);
     assert_eq!(text(&g, 0), all, "reads back as written");
     let kind = |n: &str| variables::kind(&g, n).unwrap();

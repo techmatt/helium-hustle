@@ -7,12 +7,10 @@
 # group and AEGIS); later timelines climb the Nationalists to rank RANK (their Alert makes
 # Earth's yards build warships), which Geopolitical Intelligence opens each run. CLIMBED tells
 # the economy its other research may start.
-# Ships: a project's rate lasts until it is set again, so every rate has an `else` that
+# Ships: one light of each color, so the fleet's mix stays even. A project's rate lasts until it is set again, so every rate has an `else` that
 # stops it. Credits go only above RICH; the Tender's titanium only while the base has enough
 # for its panels and pads; the Cutter's propellant 5 a day and only from a store over half full, as at
-# full rate it takes what the launches need. The Carrier opens with Carrier-class (Society's
-# row 3, reached about 2175 by Society's own growth); one is done about the arrival, some 110
-# more fleet strength.
+# full rate it takes what the launches need.
 var RANK = 3
 var CLIMBED = 0
 var ENERGY_FLOOR = 30
@@ -42,11 +40,11 @@ else
   if nationalist rank < RANK and credits > 1000
     10x fund nationalists
 if credits > RICH
-  fund ship_carrier max
+  fund ship_hornet max
   fund ship_cutter credits max
   fund ship_tender credits max
 else
-  fund ship_carrier 0
+  fund ship_hornet 0
   fund ship_cutter 0
   fund ship_tender 0
 if titanium > 60%

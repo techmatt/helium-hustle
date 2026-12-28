@@ -284,7 +284,7 @@ pub enum Cheat {
     /// row is untouched.
     ProjectCosts { project: String, costs: std::collections::BTreeMap<String, Fx> },
     /// Earth builds `count` warships at once, free, at full hull, home at Earth (232, a debug
-    /// timeline's strong fleet): each drawn by production's draw over every ship type,
+    /// timeline's strong fleet): each the type least spent on over every colored type,
     /// unlocks aside. Needs a timeline. Sets `scouts_seen`, so the Space screen shows them.
     /// Marks the game accelerated.
     Warships { count: u32 },

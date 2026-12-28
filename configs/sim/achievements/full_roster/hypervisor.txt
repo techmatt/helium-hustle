@@ -1,10 +1,9 @@
 @startup
 @targets full_roster
-# Hypervisor for Full Roster (ships of 3 classes in one timeline). All four tabs are the
-# benchmark's (configs/sim/handsfree/), which funds the Tender, the Cutter and the Carrier and
-# completes all three before timeline 2's arrival. What each needs besides credits: the Tender
-# titanium, the Cutter propellant (5 a day, only from a store over half full), the Carrier
-# Carrier-class (Society's row 3, which Society's own growth reaches about 2175). The startup mark reloads this into Program A at every run's start.
+# Hypervisor for Full Roster (3 types of ship in one timeline). All four tabs are the
+# benchmark's (configs/sim/handsfree/), which funds the Tender, the Hornet and the Cutter.
+# What each needs besides credits: the Tender titanium, the Hornet circuits, the Cutter
+# propellant (5 a day, only from a store over half full). The startup mark reloads this into Program A at every run's start.
 var SPACE_TIMELINE = 3
 var SPACE_RUN = 6
 

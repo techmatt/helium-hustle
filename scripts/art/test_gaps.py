@@ -24,15 +24,15 @@ class Gaps(unittest.TestCase):
     def test_own_id_kinds(self):
         c = content(
             buildings=[{"id": "smelter"}, {"id": "forge"}],
-            projects=[{"id": "ship_ark", "group": "ships"}],
+            projects=[{"id": "ship_tender", "group": "ships"}],
             research=[{"id": "programming"}],
         )
         found = gaps.gaps(c, files(buildings={"smelter"}, research={"programming"}))
         self.assertEqual(found["buildings"], ["forge: no art (buildings/forge.webp)"])
-        self.assertEqual(found["projects"], ["ship_ark: no art (projects/ship_ark.webp)"])
+        self.assertEqual(found["projects"], ["ship_tender: no art (projects/ship_tender.webp)"])
         self.assertEqual(found["research"], [])
         # P2 (311): a warship's project lends its ship's space art.
-        found = gaps.gaps(c, {**files(), "space": {"ark"}})
+        found = gaps.gaps(c, {**files(), "space": {"tender"}})
         self.assertEqual(found["projects"], [])
 
     def test_quests(self):

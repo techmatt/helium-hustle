@@ -466,9 +466,9 @@ fn science_institutes_raise_earths_research_and_focus_for_the_timeline() {
     let card = r.view(&g).projects.into_iter().find(|x| x.id == p.id).unwrap().effects;
     assert_eq!(card[1].sentence.as_deref(), Some("Focus +1%."), "the card's own: one completion's");
     let mut fleet = g.clone();
-    fleet.career.projects.completions.insert("ship_picket".into(), 3);
+    fleet.career.projects.completions.insert("ship_cutter".into(), 3);
     let told = rewards_told(&r.view(&fleet));
-    assert!(told.iter().any(|t| t.ends_with(": 3 Pickets join Earth's fleet.")), "{told:?}");
+    assert!(told.iter().any(|t| t.ends_with(": 3 Cutters join Earth's fleet.")), "{told:?}");
     // Through a retirement.
     super::support::retire(&r, &mut g);
     assert_eq!(read(&g), (own + f("4"), f("0.02")));
@@ -553,7 +553,7 @@ fn passive_alone_reaches_about_a_third_of_each_track_by_the_arrival() {
             if later {
                 let need = end / pts(&g, track);
                 assert!(need >= f("2.6") && need <= f("3.2"), "{track}: the whole track is {need}x Earth's own");
-                // The second ship row of each track (Ranger, Dreadnought, Ark) lies past it.
+                // The second ship row of each track (Ranger, Dreadnought, Carrier) lies past it.
                 let ships: Vec<_> = rows
                     .iter()
                     .filter(|u| u.effects.iter().any(|e| matches!(e, crate::content::TechEffect::Ship { .. })))

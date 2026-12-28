@@ -8,11 +8,11 @@ use crate::program_text::{complete, entry_text, inline_lines, instructions, pars
 use crate::state::{Entry, GameState, LineOutcome as O, Op, ResultKind, VarType, VarValue};
 use crate::{Action, Rules};
 
-const TWO: &str = "PROJECT_LIST = [foundation grant, lunar cartography, picket]\nACTIVE = PROJECT_LIST[run number]\n";
+const TWO: &str = "PROJECT_LIST = [foundation grant, lunar cartography, cutter]\nACTIVE = PROJECT_LIST[run number]\n";
 
 fn game(r: &Rules) -> GameState {
     let mut g = everything_open(r, &[]);
-    var(r, &mut g, "ACTIVE", VarValue::named(VarType::Project, "ship_picket").unwrap());
+    var(r, &mut g, "ACTIVE", VarValue::named(VarType::Project, "ship_cutter").unwrap());
     var(r, &mut g, "GOOD", VarValue::named(VarType::Resource, "titanium").unwrap());
     var(r, &mut g, "COUNT", f("2"));
     g
@@ -70,8 +70,8 @@ fn a_line_with_a_mistake_says_what_to_write() {
         ("a_list = [1]", "a list's name is in capitals (A_LIST)"),
         ("ENERGY = [1]", "can't be a list"),
         ("L = [1, 2]", "a list's name is capital letters"),
-        ("1ST_LIST = [picket]", "a list's name is capital letters"),
-        ("MY LIST = [picket]", "a list's name is capital letters"),
+        ("1ST_LIST = [cutter]", "a list's name is capital letters"),
+        ("MY LIST = [cutter]", "a list's name is capital letters"),
         ("X = A_LIST[1]", "a variable's name is capital letters"),
         ("X1 = A_LIST[", "no closing bracket"),
         ("X1 = A_LIST[]", "which entry?"),
@@ -101,16 +101,16 @@ fn a_mistake_across_lines_is_red_with_its_reason() {
     let r = rules();
     let mut g = game(&r);
     for (text, line, says) in [
-        ("NUMS = [1, picket, 3]\n", 0, "Picket is a project, and 1 is a number"),
-        ("NUMS = [picket, 1, 3]\n", 0, "Picket is a project, and 1 is a number"),
-        ("NUMS = [picket, titanium]\n", 0, "Titanium is a resource, and Picket is a project"),
+        ("NUMS = [1, cutter, 3]\n", 0, "Cutter is a project, and 1 is a number"),
+        ("NUMS = [cutter, 1, 3]\n", 0, "Cutter is a project, and 1 is a number"),
+        ("NUMS = [cutter, titanium]\n", 0, "Titanium is a resource, and Cutter is a project"),
         ("NUMS = [1, 2]\nACTIVE = NUMS[1]\n", 1, "ACTIVE is a project, and the entries of NUMS are numbers"),
         // No resource-to-stock conversion.
         ("GOODS = [titanium]\nCOUNT = GOODS[1]\n", 1, "COUNT is a number, and the entries of GOODS are resources"),
         ("NUMS = [1, 2]\nMISSING = NUMS[1]\n", 1, "no variable MISSING"),
         ("COUNT = NUMS[1]\n", 0, "no list NUMS in this program"),
         ("COUNT = GOOD[1]\n", 0, "GOOD is a variable, not a list"),
-        ("NUMS = [1, picket]\nCOUNT = NUMS[1]\n", 1, "the list NUMS on line 1 doesn't read"),
+        ("NUMS = [1, cutter]\nCOUNT = NUMS[1]\n", 1, "the list NUMS on line 1 doesn't read"),
         ("NUMS = [1]\nNUMS = [2]\n", 1, "already has a list NUMS, on line 1"),
         ("COUNT = [1]\n", 0, "COUNT is a variable: give the list another name"),
         ("NUMS = [1]\nCOUNT = NUMS\n", 1, "NUMS is a list"),
@@ -139,7 +139,7 @@ fn a_mistake_across_lines_is_red_with_its_reason() {
         Action::AddVariable { program: 1, name: "PROJECT_LIST".into(), value: f("0").into(), life: Default::default() };
     assert!(r.apply(&mut g, &add).unwrap_err().contains("is a list in Program A, line 1"));
     // A list in error keeps all its words, past `line_text_max`.
-    let long = format!("LONG = [{}, picket]", vec!["1"; 200].join(", "));
+    let long = format!("LONG = [{}, cutter]", vec!["1"; 200].join(", "));
     assert_eq!(to_text(&parse(&r, &g, &long).entries).trim_end(), long);
 }
 
@@ -148,7 +148,7 @@ fn the_lookup_takes_the_runs_entry_and_fails_past_the_end() {
     let r = rules();
     let mut g = game(&r);
     write(&r, &mut g, TWO);
-    for (run, id) in [(1, "foundation_grant"), (2, "lunar_cartography"), (3, "ship_picket")] {
+    for (run, id) in [(1, "foundation_grant"), (2, "lunar_cartography"), (3, "ship_cutter")] {
         g.career.run_number = run;
         r.advance(&mut g, 1);
         assert_eq!(outcomes(&g), [None, Some(O::Ran)]);
@@ -290,10 +290,10 @@ fn a_saved_program_carries_its_list_and_a_later_edit_is_read_next() {
     assert_eq!(to_text(&other.run.programs[1].entries), TWO);
 
     // The next lookup reads the list as edited.
-    let entries = parse(&r, &g, &TWO.replace("foundation grant", "picket")).entries;
+    let entries = parse(&r, &g, &TWO.replace("foundation grant", "cutter")).entries;
     r.apply(&mut g, &Action::EditProgram { program: 0, entries, from: vec![Some(0), Some(1)] }).unwrap();
     r.advance(&mut g, 1);
-    assert_eq!(holds(&g, "ACTIVE"), VarValue::named(VarType::Project, "ship_picket").unwrap());
+    assert_eq!(holds(&g, "ACTIVE"), VarValue::named(VarType::Project, "ship_cutter").unwrap());
     // The list's line taken away in Blocks: its lookup stays, red, and an undo brings both back.
     let lookup = g.run.programs[0].entries[1..].to_vec();
     r.apply(&mut g, &Action::EditProgram { program: 0, entries: lookup, from: vec![Some(1)] }).unwrap();
@@ -312,7 +312,7 @@ fn completion_offers_lists_entries_and_keys() {
         let typed = text.split('\n').next_back().unwrap();
         Some(format!("{}{}", &typed[..typed.len() - c.back], c.insert))
     };
-    let two = |line: &str| tab(&format!("PROJECT_LIST = [picket]\nNUMS = [1, 2]\n{line}"));
+    let two = |line: &str| tab(&format!("PROJECT_LIST = [cutter]\nNUMS = [1, 2]\n{line}"));
     for (typed, taken) in [
         ("ACTIVE = PRO", Some("ACTIVE = PROJECT_LIST[")),
         // Not a list of another type than X's.

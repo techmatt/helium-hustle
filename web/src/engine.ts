@@ -912,6 +912,49 @@ export interface IdeologyEffect {
   math: LineMath[];
 }
 
+/** `hh_core::view::ColorView` (542): a ship color, its Earth Tech track's id and name. */
+export interface ColorView {
+  id: string;
+  name: string;
+}
+
+/** `hh_core::view::FleetMixView` (542, docs/rules/arrival-fleets.md): the fleet by color, Earth's
+ * ships and yours, those under construction included. */
+export interface FleetMixView {
+  /** What the mix leaves of the fleet's strength (1: an even mix, or no fleet). */
+  factor: Fx;
+  /** The percent a color falls short of an even part for each 1% of strength lost. */
+  step: Fx;
+  /** The part of a colorless ship's strength that counts toward the colors, split evenly. */
+  neutral_fill: Fx;
+  /** Each color, then the colorless ships (null) if any: its share (0 to 1) and its strength. */
+  parts: { color: ColorView | null; share: Fx; earth: Fx; yours: Fx }[];
+  /** The colors with the least part; empty when even, or when every color has as much. */
+  short: ColorView[];
+  /** What Earth's yards build next. */
+  next_ship: string | null;
+}
+
+/** What a Ships-group card says of its ship (542). */
+export interface ShipCardView {
+  kind: string;
+  size: 'light' | 'heavy';
+  strength: Fx;
+  color: ColorView | null;
+  /** The swarm types it beats and is weak to, by name, and its damage to each (1: normal). */
+  strong: string | null;
+  weak: string | null;
+  strong_damage: Fx;
+  weak_damage: Fx;
+}
+
+/** One arrival wave at today's intel (542): its strength, and its types with the color that beats each. */
+export interface WaveMakeup {
+  wave: number;
+  strength: Fx;
+  units: { kind: string; name: string; count: number; share: Fx; beaten_by: ColorView | null }[];
+}
+
 export interface ProjectView {
   id: string;
   name: string;
@@ -920,6 +963,8 @@ export interface ProjectView {
   scope: 'timeline' | 'forever';
   /** The screen's group it shows in instead of its scope's (299): `ships`, or null. */
   group: string | null;
+  /** A Ships-group row's ship (542), or null. */
+  ship: ShipCardView | null;
   keep: Keep;
   /** Fundable now (its unlock holds and it is not done; a repeatable one is never done). */
   unlocked: boolean;
@@ -1870,6 +1915,8 @@ export interface View {
   earth_tech: EarthTechView | null;
   /** The swarm's scouts, intel and Earth's warships (225), from the career's first scout. */
   swarm: SwarmView | null;
+  /** (542) Null until the Ships group opens or the first scout comes. */
+  fleet_mix: FleetMixView | null;
   /** The Cortex, once the `introspect` flag is set (quest 2.2 Artificial Cognition's first completion, 258). */
   cortex: CortexView | null;
   resources: ResourceView[];
@@ -2225,8 +2272,8 @@ export interface SwarmView {
   ship_tech_parts: Part[];
   /** Human ships' combat strength: the battle config's times ship tech. */
   combat_strength: Fx;
-  /** Earth's fleet strength estimate at its hull now (258, 344; each ship's times its type's
-   * fitted worth, 319), and the next wave to come at today's intel: its number (1 until one
+  /** Earth's fleet strength estimate at its hull now (258, 344; times
+   * the fleet's mix, 542), and the next wave to come at today's intel: its number (1 until one
    * is beaten; 0 with none left) and strength. */
   fleet_strength: Fx;
   next_wave: number;
@@ -2250,6 +2297,8 @@ export interface SwarmView {
     begun: boolean;
     next: number | null;
     waves: number;
+    /** (542) Each wave at today's intel, the first first. */
+    makeup: WaveMakeup[];
     repair_days: number;
     gap_days: number;
     fights: WaveFight[];
@@ -2268,11 +2317,14 @@ export interface BattleSummary {
   earth: {
     strength: Fx;
     total: number;
-    /** `ships` (at full hull), `hull` (below 0), `ship_tech`. */
+    /** `ships` (at full hull), `hull` and `mix` (below 0), `ship_tech`. */
     rows: BattleRow[];
     ships: number;
     by_type: Record<string, number>;
     hull_share: Fx;
+    /** (542) What the mix left of its strength, and the colors it had the least of. */
+    mix: Fx;
+    short: ColorView[];
     ship_tech: Fx;
     /** Null for a fight from before 528. */
     built: {
@@ -2304,7 +2356,7 @@ export interface BattleSummary {
   /** The odds a fight at `ratio` is won (278). */
   odds: Fx;
   /** Why a loss was lost, by what decided it (`endless`: timeline 1's first wave, never beaten); null for a win. */
-  why: 'intel' | 'few' | 'hull' | 'chance' | 'endless' | null;
+  why: 'intel' | 'few' | 'hull' | 'mix' | 'chance' | 'endless' | null;
   even_without_intel: boolean;
   /** Points short of an even fight. */
   short: number;
@@ -2316,12 +2368,12 @@ export interface BattleSummary {
 
 /** One row of a side's column; never 0. */
 export interface BattleRow {
-  key: 'ships' | 'hull' | 'ship_tech' | 'wave' | 'intel_units' | 'intel_rank';
+  key: 'ships' | 'hull' | 'mix' | 'ship_tech' | 'wave' | 'intel_units' | 'intel_rank';
   points: number;
 }
 
 export interface BattleHelp {
-  key: 'ships' | 'intel' | 'ship_tech' | 'shipyard_output' | 'alert_level';
+  key: 'ships' | 'mix' | 'intel' | 'ship_tech' | 'shipyard_output' | 'alert_level';
   points: number;
   /** `ships`: how many more like the fleet's average. */
   count: number;

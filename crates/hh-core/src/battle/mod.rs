@@ -11,8 +11,7 @@
 //! unit's ready abilities fire on what is in their reach (damage is instant; a missile is
 //! only drawn), the dead are removed, then everyone moves: humanity's ships close together,
 //! at the pace of the fleet's slowest, until an enemy is in reach (never past the leash) and
-//! go home when none is left; the enemy closes on the nearest of humanity's ships, a big one
-//! reckoned `screen` times nearer (235: big ships screen the small). One loss: humanity's
+//! go home when none is left; the enemy closes on the nearest of humanity's ships. One loss: humanity's
 //! ships all gone. A win: the mothership destroyed, or (a one-wave battle) its wave wiped out.
 
 pub mod config;
@@ -51,13 +50,11 @@ pub struct Def {
     pub close: Fx,
     /// (319) An enemy's circling of its target, in [`TURN_STEPS`] a tick (0: none).
     pub orbit: Fx,
-    /// Its damage multiplier on each def (238, `counters`; 1 on humanity's own and for
-    /// the enemy's fire).
+    /// Its damage multiplier on each def (542, its color's; 1 on humanity's own and for the
+    /// enemy's fire).
     pub vs: Vec<Fx>,
-    /// The damage pairs it takes (238): `(from def, reach, factor)`.
-    pub boosts: Vec<(usize, Fx, Fx)>,
-    /// The repair pairs it gives (238): `(pair, factor)`, the pair's `to` and reach in `cfg`.
-    pub mends: Vec<(usize, Fx)>,
+    /// Its color's place in `colors.list`; none for a colorless ship and the enemy's.
+    pub color: Option<usize>,
 }
 
 /// A config made ready to play: its unit types indexed.
@@ -96,43 +93,32 @@ impl Rules {
                 orbit: orbit.mul_ratio(TURN_STEPS, tps),
                 abilities: abilities.to_vec(),
                 vs: Vec::new(),
-                boosts: Vec::new(),
-                mends: Vec::new(),
+                color: None,
             }
         };
         let mut defs: Vec<Def> = cfg
             .ships
             .iter()
-            .map(|s| def(&s.id, true, false, s.size, s.hull, s.speed, Fx::ZERO, &s.abilities))
+            .map(|s| (&s.class, s))
+            .map(|(c, s)| def(&s.id, true, false, c.size, c.hull, c.speed, Fx::ZERO, &c.abilities))
             .collect();
-        // The enemy's sizes are for drawing only: the boss is big.
+        // The enemy's sizes are for drawing only: the boss is heavy.
         defs.extend(cfg.enemies.iter().map(|e| {
-            let size = if e.boss { Size::Big } else { Size::Small };
+            let size = if e.boss { Size::Heavy } else { Size::Light };
             def(&e.id, false, e.boss, size, e.hull, e.speed, e.orbit, &e.abilities)
         }));
-        // 238: counters and signature pairs, indexed by def.
+        // 542: each ship's color, and what it does to each def.
         let ids: Vec<String> = defs.iter().map(|d| d.id.clone()).collect();
-        let index = |id: &str| ids.iter().position(|i| i == id);
-        for d in defs.iter_mut() {
+        for (d, s) in defs.iter_mut().zip(&cfg.ships) {
+            d.color = cfg.colors.list.iter().position(|c| Some(&c.id) == s.color.as_ref());
             d.vs = ids
                 .iter()
                 .enumerate()
-                .map(|(j, e)| if d.human && j >= cfg.ships.len() { cfg.counters.factor(&d.id, e) } else { Fx::ONE })
+                .map(|(j, e)| if j < cfg.ships.len() { Fx::ONE } else { cfg.colors.factor(s.color.as_deref(), e) })
                 .collect();
-            if !d.human {
-                continue;
-            }
-            for (k, p) in cfg.pairs.list.iter().enumerate() {
-                match p.effect {
-                    config::PairEffect::Damage if p.takes(&d.id, d.size) => {
-                        if let Some(f) = index(&p.from) {
-                            d.boosts.push((f, p.reach, p.factor));
-                        }
-                    }
-                    config::PairEffect::Repair if p.from == d.id => d.mends.push((k, p.factor)),
-                    _ => {}
-                }
-            }
+        }
+        for d in defs.iter_mut().filter(|d| !d.human) {
+            d.vs = vec![Fx::ONE; ids.len()];
         }
         let units = defs.iter().map(|d| unit_strength_of(&cfg, d)).collect();
         let turns = (0..TURN_STEPS).map(|k| math::on_circle(Fx::ONE, Fx::ONE.mul_ratio(k, TURN_STEPS))).collect();
@@ -313,7 +299,7 @@ pub fn formation(rules: &Rules, defs: &[usize]) -> Vec<(Fx, Fx)> {
     defs.iter()
         .map(|&d| {
             let size = rules.defs[d].size;
-            let first = if size == Size::Big { f.big_ring } else { f.small_ring };
+            let first = if size == Size::Heavy { f.big_ring } else { f.small_ring };
             let mut ring = 0u32;
             loop {
                 let radius = first + f.ring_gap.mul_int(i64::from(ring));
@@ -398,10 +384,9 @@ pub fn new_battle(rules: &Rules, start: &BattleStart) -> Result<Battle, String> 
 /// target, each attack's shot gives it `per_target` every `period` ticks, so over the step
 /// it deals `strength × seconds / targets` (its strength is spread over `targets`, and only
 /// one is there); repair deals nothing. The target is enemy type `target`: the ship's
-/// counter on it applies (238), and each damage pair it takes whose `from` type is in
-/// `beside` (the types fighting the same scout, this ship's among them; positions aside) multiplies it. The swarm's strength is
+/// color's multiplier on it applies (1 on a scout). The swarm's strength is
 /// the caller's (it makes the target that much tougher).
-pub fn coarse_hit(rules: &Rules, ship: &str, target: &str, beside: &[&str], combat_strength: Fx, seconds: Fx) -> Fx {
+pub fn coarse_hit(rules: &Rules, ship: &str, target: &str, combat_strength: Fx, seconds: Fx) -> Fx {
     let Some(d) = rules.def_index(ship).map(|d| &rules.defs[d]) else { return Fx::ZERO };
     let per_second = d
         .abilities
@@ -409,22 +394,13 @@ pub fn coarse_hit(rules: &Rules, ship: &str, target: &str, beside: &[&str], comb
         .filter(|a| a.kind != AbilityKind::Repair)
         .fold(Fx::ZERO, |sum, a| sum + a.strength.mul_ratio(1, i64::from(a.targets.max(1))));
     let vs = rules.def_index(target).map_or(Fx::ONE, |t| d.vs[t]);
-    let pairs = d
-        .boosts
-        .iter()
-        // `beside` holds this ship too: a pair from its own type needs another one there.
-        .filter(|(from, _, _)| {
-            let id = rules.defs[*from].id.as_str();
-            beside.iter().filter(|b| **b == id).count() > usize::from(id == ship)
-        })
-        .fold(Fx::ONE, |f, (_, _, factor)| f * *factor);
-    per_second * combat_strength * seconds * vs * pairs
+    per_second * combat_strength * seconds * vs
 }
 
 /// One unit's strength estimate (258; docs/rules/arrival.md, *Fleet strength*) at strength
 /// multiplier 1: `√(hull × fire a second)`, its fire each attack's whole strength a second
-/// (278: every target it can take, as against a swarm; repair none), no counters, pairs or
-/// reach. A side's strength multiplier scales hull and fire both, so the estimate by it once.
+/// (278: every target it can take, as against a swarm; repair none), no colors or
+/// reach (a fleet's mix is counted apart: [`Mix`]). A side's strength multiplier scales hull and fire both, so the estimate by it once.
 /// Times `waves.strength_scale` (281: one display scale for every estimate; 355: wave 1 at
 /// intel rank 0 reads 100; a ratio of two estimates doesn't move with it).
 pub fn unit_strength(rules: &Rules, id: &str) -> Fx {
@@ -434,9 +410,62 @@ pub fn unit_strength(rules: &Rules, id: &str) -> Fx {
 /// [`unit_strength`] worked out for `d`.
 fn unit_strength_of(cfg: &BattleConfig, d: &Def) -> Fx {
     let fire = d.abilities.iter().filter(|a| a.kind != AbilityKind::Repair).fold(Fx::ZERO, |sum, a| sum + a.strength);
-    // 319: a ship type's measured worth (the swarm's is its wave's threat).
-    let worth = if d.human { cfg.ship(&d.id).map_or(Fx::ONE, |s| s.worth) } else { Fx::ONE };
-    (d.hull * fire).root() * worth * cfg.waves.strength_scale
+    (d.hull * fire).root() * cfg.waves.strength_scale
+}
+
+/// A fleet's strength by color (542): what the mix rule reads.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Mix {
+    /// Each color's, in `colors.list`'s order, and the colorless ships'.
+    pub color: Vec<Fx>,
+    pub neutral: Fx,
+}
+
+impl Mix {
+    pub fn new(rules: &Rules) -> Mix {
+        Mix { color: vec![Fx::ZERO; rules.cfg.colors.list.len()], neutral: Fx::ZERO }
+    }
+
+    /// Counts a ship of type `kind` at `strength`.
+    pub fn add(&mut self, rules: &Rules, kind: &str, strength: Fx) {
+        match rules.def_index(kind).and_then(|d| rules.defs[d].color) {
+            Some(c) => self.color[c] += strength,
+            None => self.neutral += strength,
+        }
+    }
+
+    /// The fleet's strength before the mix.
+    pub fn total(&self) -> Fx {
+        self.color.iter().copied().sum::<Fx>() + self.neutral
+    }
+
+    /// Each color's part of the fleet (0 to 1), a colorless ship filling every color's part
+    /// `neutral_fill` as well as an even mix would. All 0 for no fleet.
+    pub fn shares(&self, rules: &Rules) -> Vec<Fx> {
+        let total = self.total();
+        if total <= Fx::ZERO {
+            return vec![Fx::ZERO; self.color.len()];
+        }
+        let n = self.color.len() as i64;
+        let fill = (self.neutral * rules.cfg.colors.neutral_fill).mul_ratio(1, n);
+        self.color.iter().map(|c| (*c + fill) / total).collect()
+    }
+
+    /// The mix rule (Matt, 542): what the fleet's strength is multiplied by, 1 less `mix_cost` ×
+    /// how far each color's part falls short of an even one. 1 for no fleet.
+    pub fn factor(&self, rules: &Rules) -> Fx {
+        if self.total() <= Fx::ZERO {
+            return Fx::ONE;
+        }
+        let even = Fx::ONE.mul_ratio(1, self.color.len() as i64);
+        let short: Fx = self.shares(rules).into_iter().map(|s| (even - s).max(Fx::ZERO)).sum();
+        (Fx::ONE - short * rules.cfg.colors.mix_cost).max(Fx::ZERO)
+    }
+
+    /// The fleet's strength with the mix counted.
+    pub fn strength(&self, rules: &Rules) -> Fx {
+        self.total() * self.factor(rules)
+    }
 }
 
 /// Wave `wave`'s (1-based) threat (278): what the strength estimate multiplies its units by,
@@ -536,23 +565,13 @@ fn dist2(a: &Unit, b: &Unit) -> Sq {
     (a.x - b.x).sq() + (a.y - b.y).sq()
 }
 
-/// How far unit `me` reckons unit `v`, as an ordering key (235: big ships screen the small):
-/// an enemy sees a big ship of humanity's `screen` times nearer than it is; otherwise the
-/// distance. Exact, with no rounding: every other target's distance² is scaled up by
-/// `screen²` instead of a big ship's scaled down, so targets of one size keep their order.
-/// Only for choosing among targets; reach is always the true distance.
-fn seen2(rules: &Rules, me: &Unit, v: &Unit) -> i128 {
-    let screened = !me.human && v.human && rules.defs[v.def as usize].size == Size::Big;
-    dist2(me, v).scaled(if screened { Fx::ONE } else { rules.cfg.field.screen })
-}
-
 /// The targets ability `ab` of unit `i` hits this tick, best first (none: it holds its shot).
 fn pick(rules: &Rules, units: &[Unit], i: usize, ab: &Ability, dmg: &[Fx], heal: &[Fx], near: Near) -> Vec<usize> {
     let me = &units[i];
     let reach2 = ab.reach.sq();
     let repair = ab.kind == AbilityKind::Repair;
-    // (index, distance² as `me` reckons it, hull left after this tick's fire so far, missing hull)
-    let mut c: Vec<(usize, i128, Fx, Fx)> = Vec::new();
+    // (index, distance², hull left after this tick's fire so far, missing hull)
+    let mut c: Vec<(usize, Sq, Fx, Fx)> = Vec::new();
     let mut consider = |j: usize| {
         let v = &units[j];
         if j == i || (v.human == me.human) != repair {
@@ -568,7 +587,7 @@ fn pick(rules: &Rules, units: &[Unit], i: usize, ab: &Ability, dmg: &[Fx], heal:
         if left <= Fx::ZERO || (repair && missing <= Fx::ZERO) {
             return;
         }
-        c.push((j, seen2(rules, me, v), left, missing));
+        c.push((j, d2, left, missing));
     };
     // The order candidates come in doesn't matter: the sort below ends on the unit id.
     match near {
@@ -582,10 +601,10 @@ fn pick(rules: &Rules, units: &[Unit], i: usize, ab: &Ability, dmg: &[Fx], heal:
         }),
     }
     let id = |j: usize| units[j].id;
-    // 238: a ship's attack takes the enemy types it counters most first, then its kind's
-    // own order.
+    // A ship's attack takes the enemy types it does the most damage to first (238; its
+    // color's, 542), then its kind's own order.
     let vs = &rules.defs[me.def as usize].vs;
-    let first = |a: &(usize, i128, Fx, Fx), b: &(usize, i128, Fx, Fx)| {
+    let first = |a: &(usize, Sq, Fx, Fx), b: &(usize, Sq, Fx, Fx)| {
         if repair || !me.human {
             std::cmp::Ordering::Equal
         } else {
@@ -604,54 +623,13 @@ fn pick(rules: &Rules, units: &[Unit], i: usize, ab: &Ability, dmg: &[Fx], heal:
     c.into_iter().map(|t| t.0).collect()
 }
 
-/// The damage pairs' multiplier on ship `i`'s fire this tick (238): each pair it takes
-/// whose `from` type has a ship (not `i`) within the pair's reach multiplies it once.
-fn pair_boost(rules: &Rules, units: &[Unit], i: usize, near: Near) -> Fx {
-    let me = &units[i];
-    rules.defs[me.def as usize].boosts.iter().fold(Fx::ONE, |f, &(from, reach, factor)| {
-        let r2 = reach.sq();
-        let partner = |j: usize| {
-            let v = &units[j];
-            j != i && v.human && v.def as usize == from && dist2(me, v) <= r2
-        };
-        let found = match near {
-            Near::All => (0..units.len()).any(partner),
-            Near::Grid(grid) => {
-                let mut any = false;
-                grid.near(true, me.x, me.y, reach, |j, _, _| any |= !any && partner(j));
-                any
-            }
-        };
-        if found {
-            f * factor
-        } else {
-            f
-        }
-    })
-}
-
-/// The repair pairs' multiplier on ship `i` mending ship `j` (238): each of `i`'s repair
-/// pairs that takes `j`'s type, `j` within its reach.
-fn mend_factor(rules: &Rules, units: &[Unit], i: usize, j: usize) -> Fx {
-    let d = &rules.defs[units[i].def as usize];
-    let t = &rules.defs[units[j].def as usize];
-    d.mends.iter().fold(Fx::ONE, |f, &(k, factor)| {
-        let p = &rules.cfg.pairs.list[k];
-        if p.takes(&t.id, t.size) && dist2(&units[i], &units[j]) <= p.reach.sq() {
-            f * factor
-        } else {
-            f
-        }
-    })
-}
-
 /// Every ready ability fires; returns each unit's damage and repair this tick.
 fn fire(rules: &Rules, b: &mut Battle, look: Look) -> (Vec<Fx>, Vec<Fx>) {
     let n = b.units.len();
     let mut dmg = vec![Fx::ZERO; n];
     let mut heal = vec![Fx::ZERO; n];
     // Nobody moves while they fire: the grid holds them where they are.
-    let grid = look.grid(b.units.len()).then(|| Grid::build(rules, &b.units, Fx::ZERO));
+    let grid = look.grid(b.units.len()).then(|| Grid::build(&b.units, Fx::ZERO));
     let near = grid.as_ref().map_or(Near::All, Near::Grid);
     for i in 0..n {
         if b.tick < b.units[i].wake {
@@ -666,15 +644,11 @@ fn fire(rules: &Rules, b: &mut Battle, look: Look) -> (Vec<Fx>, Vec<Fx>) {
             if targets.is_empty() {
                 continue;
             }
-            let mut amount =
-                def.per_target[a] * if def.human { b.start.combat_strength } else { b.start.swarm_strength };
-            if ab.kind != AbilityKind::Repair && !def.boosts.is_empty() {
-                amount = amount * pair_boost(rules, &b.units, i, near);
-            }
+            let amount = def.per_target[a] * if def.human { b.start.combat_strength } else { b.start.swarm_strength };
             for &j in &targets {
                 let tdef = b.units[j].def as usize;
                 if ab.kind == AbilityKind::Repair {
-                    heal[j] += amount * mend_factor(rules, &b.units, i, j);
+                    heal[j] += amount;
                 } else {
                     dmg[j] += amount * def.vs[tdef];
                 }
@@ -729,27 +703,23 @@ fn step_toward(u: &mut Unit, tx: Fx, ty: Fx, step: Fx) {
     }
 }
 
-/// The nearest unit of the other side to unit `i` as it reckons them (`seen2`): its index
-/// and true distance².
-fn nearest_foe(rules: &Rules, units: &[Unit], i: usize, near: Near) -> Option<(usize, Sq)> {
+/// The nearest unit of the other side to unit `i`: its index and distance².
+fn nearest_foe(units: &[Unit], i: usize, near: Near) -> Option<(usize, Sq)> {
     let me = &units[i];
     let found = match near {
         Near::All => {
-            units.iter().enumerate().filter(|(_, v)| v.human != me.human).map(|(j, v)| (seen2(rules, me, v), j)).min()
+            units.iter().enumerate().filter(|(_, v)| v.human != me.human).map(|(j, v)| (dist2(me, v), j)).min()
         }
-        // `seen2`'s factor on a group: 1 on humanity's big ships as the enemy sees them (the
-        // grid's own positions, kept current, stand for the units').
-        Near::Grid(grid) => {
-            grid.nearest(!me.human, me.x, me.y, |big| if big && !me.human { Fx::ONE } else { rules.cfg.field.screen })
-        }
+        // (The grid's own positions, kept current, stand for the units'.)
+        Near::Grid(grid) => grid.nearest(!me.human, me.x, me.y),
     };
-    found.map(|(_, j)| (j, dist2(me, &units[j])))
+    found.map(|(d2, j)| (j, d2))
 }
 
 /// (319) Where ship `u` forms up advancing on enemy `t`: `hold` of its longest reach short of
 /// it along the line from Earth to the enemy, so long-reach ships stand behind the short, and
 /// `line` of its formation slot's offset across that line, at most its reach, so the fleet
-/// comes on abreast. Within `break_off` reaches it leaves the line and closes straight in.
+/// comes on abreast.
 fn line_station(rules: &Rules, def: &Def, u: &Unit, t: &Unit) -> (Fx, Fx) {
     let f = &rules.cfg.field;
     // The line of advance: Earth to the enemy (or the ship to it, an enemy on Earth).
@@ -775,7 +745,7 @@ fn movement(rules: &Rules, b: &mut Battle, look: Look) {
     // Each unit moves at most a step (its own, or the fleet's pace, never more) and moves
     // once, so the grid of where they stood stays within that of where they are.
     let slack = rules.defs.iter().map(|d| d.step).max().unwrap_or(Fx::ZERO) + Fx::EPSILON.mul_int(4);
-    let mut grid = look.grid(b.units.len()).then(|| Grid::build(rules, &b.units, slack));
+    let mut grid = look.grid(b.units.len()).then(|| Grid::build(&b.units, slack));
     let f = &rules.cfg.field;
     let leash2 = f.leash.sq();
     // Humanity's ships close together (235): at the fleet's pace, its slowest ship's, so its
@@ -787,9 +757,9 @@ fn movement(rules: &Rules, b: &mut Battle, look: Look) {
         if !def.human && b.tick < b.units[i].wake {
             continue;
         }
-        let foe = nearest_foe(rules, &b.units, i, grid.as_ref().map_or(Near::All, Near::Grid));
+        let foe = nearest_foe(&b.units, i, grid.as_ref().map_or(Near::All, Near::Grid));
         let u = &b.units[i];
-        // The fleet's pace (235), or a ship's own speed once it breaks to attack (319).
+        // The fleet's pace (235), or a ship's own speed going home.
         let mut step = def.step;
         let (tx, ty) = match foe {
             // Humanity's ships with nothing left to fight go home.
@@ -800,12 +770,8 @@ fn movement(rules: &Rules, b: &mut Battle, look: Look) {
                     continue;
                 }
                 let t = &b.units[j];
-                if d2 <= (def.engage * f.break_off).sq() {
-                    (t.x, t.y)
-                } else {
-                    step = pace.min(def.step);
-                    line_station(rules, def, u, t)
-                }
+                step = pace.min(def.step);
+                line_station(rules, def, u, t)
             }
             Some((j, d2)) => {
                 if d2 <= def.close.sq() && def.orbit == Fx::ZERO {

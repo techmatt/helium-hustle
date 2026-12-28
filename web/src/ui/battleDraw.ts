@@ -46,12 +46,12 @@ function drawShape(ctx: CanvasRenderingContext2D, def: Def, s: number, px: numbe
   ctx.lineWidth = Math.min(1.2 * px, s * 0.12);
   ctx.lineJoin = 'round';
   switch (def.id) {
-    case 'picket': // a swept chevron: fast flak
+    case 'picket': // a swept chevron
       poly(ctx, [[s, 0], [-0.8 * s, 0.75 * s], [-0.35 * s, 0], [-0.8 * s, -0.75 * s]]);
       ctx.fill();
       ctx.stroke();
       break;
-    case 'cutter': // a long dart with a lens at the nose: the laser
+    case 'cutter': // a long dart with a lens at the nose
       poly(ctx, [[1.3 * s, 0], [-0.8 * s, 0.45 * s], [-0.55 * s, 0], [-0.8 * s, -0.45 * s]]);
       ctx.fill();
       ctx.stroke();
@@ -60,7 +60,7 @@ function drawShape(ctx: CanvasRenderingContext2D, def: Def, s: number, px: numbe
       ctx.arc(0.7 * s, 0, 0.16 * s, 0, Math.PI * 2);
       ctx.fill();
       break;
-    case 'hornet': // a box with fins and two pods: missiles
+    case 'hornet': // a box with fins and two pods
       ctx.fillRect(-0.7 * s, -0.42 * s, 1.4 * s, 0.84 * s);
       ctx.strokeRect(-0.7 * s, -0.42 * s, 1.4 * s, 0.84 * s);
       poly(ctx, [[-0.7 * s, -0.42 * s], [-1.05 * s, -0.8 * s], [-0.35 * s, -0.42 * s]]);
@@ -71,7 +71,7 @@ function drawShape(ctx: CanvasRenderingContext2D, def: Def, s: number, px: numbe
       ctx.fillRect(-0.2 * s, -0.7 * s, 0.7 * s, 0.24 * s);
       ctx.fillRect(-0.2 * s, 0.46 * s, 0.7 * s, 0.24 * s);
       break;
-    case 'tender': // a round hull with a cross: repair
+    case 'tender': // a round hull with a cross
       ctx.beginPath();
       ctx.arc(0, 0, 0.72 * s, 0, Math.PI * 2);
       ctx.fill();
@@ -85,7 +85,7 @@ function drawShape(ctx: CanvasRenderingContext2D, def: Def, s: number, px: numbe
       ctx.lineTo(0, 0.4 * s);
       ctx.stroke();
       break;
-    case 'ranger': // a needle: the railgun's long barrel
+    case 'ranger': // a needle with a long barrel
       ctx.strokeStyle = look.trim;
       ctx.lineWidth = 0.16 * s;
       ctx.beginPath();
@@ -95,7 +95,7 @@ function drawShape(ctx: CanvasRenderingContext2D, def: Def, s: number, px: numbe
       poly(ctx, [[0.3 * s, 0], [-0.3 * s, 0.42 * s], [-0.9 * s, 0], [-0.3 * s, -0.42 * s]]);
       ctx.fill();
       break;
-    case 'carrier': // a long deck with bays: missiles and flak
+    case 'carrier': // a long deck with bays
       roundRect(ctx, -1.1 * s, -0.5 * s, 2.2 * s, 1 * s, 0.25 * s);
       ctx.fill();
       ctx.stroke();
@@ -108,7 +108,7 @@ function drawShape(ctx: CanvasRenderingContext2D, def: Def, s: number, px: numbe
       }
       break;
     case 'aegis': // 248: the supership, drawn here as a Dreadnought twice its size (LOOK; 261: its phoenix sprite is the Space screen's)
-    case 'dreadnought': // a long hexagonal hull, a spine and a forward turret: laser, rail, flak
+    case 'dreadnought': // a long hexagonal hull, a spine and a forward turret
       poly(ctx, [[1.3 * s, 0], [0.8 * s, 0.42 * s], [-1 * s, 0.42 * s], [-1.2 * s, 0], [-1 * s, -0.42 * s], [0.8 * s, -0.42 * s]]);
       ctx.fill();
       ctx.stroke();
@@ -124,25 +124,6 @@ function drawShape(ctx: CanvasRenderingContext2D, def: Def, s: number, px: numbe
       ctx.arc(-0.35 * s, 0, 0.14 * s, 0, Math.PI * 2);
       ctx.fill();
       break;
-    case 'ark': // a ring with a cross at its hub: the fleet's repair yard
-      ctx.lineWidth = 0.3 * s;
-      ctx.strokeStyle = look.color;
-      ctx.beginPath();
-      ctx.arc(0, 0, 0.8 * s, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.lineWidth = 0.06 * s;
-      ctx.strokeStyle = look.trim;
-      ctx.stroke();
-      ctx.fillStyle = look.trim;
-      ctx.fillRect(-0.4 * s, -0.12 * s, 0.8 * s, 0.24 * s);
-      ctx.fillRect(-0.12 * s, -0.4 * s, 0.24 * s, 0.8 * s);
-      for (let k = 0; k < 4; k++) {
-        const a = (k / 4) * Math.PI * 2 + now / 2400;
-        ctx.beginPath();
-        ctx.arc(Math.cos(a) * 0.8 * s, Math.sin(a) * 0.8 * s, 0.14 * s, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      break;
     case 'drone':
       poly(ctx, [[s, 0], [-0.7 * s, 0.65 * s], [-0.7 * s, -0.65 * s]]);
       ctx.fill();
@@ -151,6 +132,13 @@ function drawShape(ctx: CanvasRenderingContext2D, def: Def, s: number, px: numbe
       poly(ctx, [[1.2 * s, 0], [0, 0.55 * s], [-0.9 * s, 0], [0, -0.55 * s]]);
       ctx.fill();
       ctx.stroke();
+      break;
+    case 'monolith': // 542, a placeholder: a tall slab with one bright seam
+      poly(ctx, [[0.45 * s, -s], [0.6 * s, 0], [0.45 * s, s], [-0.45 * s, s], [-0.6 * s, 0], [-0.45 * s, -s]]);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = look.trim;
+      ctx.fillRect(-0.08 * s, -0.7 * s, 0.16 * s, 1.4 * s);
       break;
     case 'scout': // a thin open ring round an eye: it watches, it has no weapons
     case 'surveyor': {

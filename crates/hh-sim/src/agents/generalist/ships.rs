@@ -3,15 +3,6 @@
 
 use super::*;
 
-/// Each open class within reach with its strength per 1,000 of its whole price (484).
-pub(super) fn ships_worth(v: &View, reach: &dyn Fn(&hh_core::view::ProjectView) -> bool) -> Vec<(Fx, &'static str)> {
-    v.projects
-        .iter()
-        .filter(|x| x.group == Some("ships") && x.repeatable && x.unlocked && reach(x))
-        .filter_map(|x| Some((strength_per_1000(x)?, x.id)))
-        .collect()
-}
-
 /// A ship project's battle strength for each 1,000 of its price ([`priced`]).
 pub(super) fn strength_per_1000(x: &hh_core::view::ProjectView) -> Option<Fx> {
     let strength = hh_core::battle::unit_strength(hh_core::battle::shipped(), x.id.strip_prefix("ship_")?);
@@ -39,48 +30,27 @@ pub(super) fn started_ship(v: &View, reach: &dyn Fn(&hh_core::view::ProjectView)
         .map(|o| o.1)
 }
 
-/// The Ships group's class to buy (299; 319): of the open repeatable ones (AEGIS aside, the
-/// table's), the most battle strength (the estimate's, its class's measured worth in it) per
-/// whole price at buy prices; among those within `band`% of the best (`ship_band`, 4/5 since 319), the one
-/// built least this timeline, since a mix beats one type (238's counters). The first in
-/// screen order on a tie. Strategy, not a rule.
+/// The ship type to buy (542): of the color the fleet has least of (its mix strip's), the heavy
+/// if it is open and can be finished, else the light; with neither open the next color's. AEGIS
+/// is the table's. The first in the strip's order on a tie. Strategy, not a rule.
 ///
-/// `roster` (326): a class not built this timeline within that percent (`roster_band`, a
-/// third since 326; 33 since 378) of the best
-/// comes first (the best of those), so every class Earth builds gets one (Full Roster, 321)
-/// and the fleet mixes. (Pricing a cost the run makes at [`MADE_SHARE`], as a building's
-/// is, fell the mothership in 2 careers of 24 against 22: 326's read.)
-///
-/// `reach` (378, the `ship_reach` knob): only a class it can still finish by the arrival
-/// counts as open ([`Generalist::ship_reachable`]).
-pub(super) fn ship_project(
-    v: &View,
-    roster: Option<i64>,
-    reach: &dyn Fn(&hh_core::view::ProjectView) -> bool,
-    band: i64,
-) -> Option<&'static str> {
-    let open: Vec<(Fx, u32, &'static str)> = v
-        .projects
-        .iter()
-        .filter(|x| x.group == Some("ships") && x.repeatable && x.unlocked && reach(x))
-        .filter_map(|x| Some((strength_per_1000(x)?, x.completions, x.id)))
-        .collect();
-    let best = open.iter().map(|o| o.0).max()?;
-    if let Some(band) = roster {
-        let floor = best.mul_ratio(band, 100);
-        let unbuilt = open.iter().filter(|o| o.1 == 0 && o.0 >= floor).max_by_key(|o| o.0);
-        if let Some(o) = unbuilt {
-            return Some(o.2);
-        }
-    }
-    let floor = best.mul_ratio(band, 100);
-    let mut pick: Option<&(Fx, u32, &'static str)> = None;
-    for o in open.iter().filter(|o| o.0 >= floor) {
-        if pick.is_none_or(|p| (o.1, std::cmp::Reverse(o.0)) < (p.1, std::cmp::Reverse(p.0))) {
-            pick = Some(o);
-        }
-    }
-    pick.map(|p| p.2)
+/// `reach` (378, the `ship_reach` knob): only a type it can still finish by the arrival counts
+/// as open ([`Generalist::ship_reachable`]).
+pub(super) fn ship_project(v: &View, reach: &dyn Fn(&hh_core::view::ProjectView) -> bool) -> Option<&'static str> {
+    use hh_core::battle::config::Size;
+    let cfg = &hh_core::battle::shipped().cfg;
+    let mut colors: Vec<(Fx, &str)> =
+        v.fleet_mix.as_ref()?.parts.iter().filter_map(|p| Some((p.share, p.color.as_ref()?.id.as_str()))).collect();
+    colors.sort_by_key(|c| c.0);
+    colors.iter().find_map(|(_, color)| {
+        v.projects
+            .iter()
+            .filter(|x| x.group == Some("ships") && x.repeatable && x.unlocked && reach(x))
+            .filter_map(|x| Some((cfg.ship(x.id.strip_prefix("ship_")?)?, x.id)))
+            .filter(|(s, _)| s.color.as_deref() == Some(*color))
+            .max_by_key(|(s, _)| s.class.size == Size::Heavy)
+            .map(|(_, id)| id)
+    })
 }
 
 /// The Earth Tech a day the player's ticks direct (447, the `fringe_years` knob): Focus's pool now

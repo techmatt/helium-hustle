@@ -1308,7 +1308,7 @@ fn reward_sentence(r: &Rules, reward: &ProjectReward, k: usize, g: &EffectGroup,
             if times > 1 {
                 return Some(format!("{times} {name}s join Earth's fleet."));
             }
-            // "An Ark", "An AEGIS" (341: "A Ark").
+            // "An AEGIS" (341).
             let a = if name.starts_with(['A', 'E', 'I', 'O', 'U']) { "An" } else { "A" };
             format!("{a} {name} joins Earth's fleet.")
         }

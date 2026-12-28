@@ -30,12 +30,14 @@ Promote, prices) doesn't enter it. It is the reward of the quest Feed the Yards 
 `yards_fed` flag, kept for good; `scouts::launches_count`): before that quest is done it is ×1
 and its line is hidden; once done, all the timeline's launches count at once, and every later
 timeline counts from day 0. `N` counts from the timeline's start (timeline 1's: the reveal),
-survives retirements and goes with a fall. Its line in the dropdown, "Shipments: N
+survives retirements and goes with a fall. At 1.5 and 600 (Matt, 542, a start) a career's launches
+keep raising it: 100 launches give +21%, 600 +75%, 1,800 +112%. This is how a bigger economy helps the
+fleet in every timeline; Earth never builds more for having lost. Its line in the dropdown, "Shipments: N
 launches this timeline" with its factor, shows once the quest is done (×1 before a launch);
 the Industry track's passive has its line too ("Industry track, N nodes reached").
-**The shipyards** (250, `battle::fleet::Yard::day`): each ship type takes its own
-`warships.build_days` (255; `configs/battle.json`, placeholders, small ships about 2-3 years
-and big about 3-4) to build, drawing `cost / build_days` a day. The day's points join the bank of points no ship has drawn
+**The shipyards** (250, `battle::fleet::Yard::day`): each ship takes its class's own
+`build_days` (255; `configs/battle.json`, placeholders: a light under 3 years, a heavy about 3.5)
+to build, drawing `cost / build_days` a day. The day's points join the bank of points no ship has drawn
 (`Swarm::points`); each ship under construction (`Swarm::building`), oldest keel first,
 draws its day's share from it (never past its cost, never more than the bank holds); then,
 while the bank covers the next ship's day's share, its keel is laid and draws that share at
@@ -57,12 +59,14 @@ they fill what the ships are still short of, each up to its own share. They lay 
 output lays none it would not have laid without them. Any left at the arrival are drawn between its waves, and go with the timeline. The
 Retirement page and the run summary say what is sent, the points on hover; the Shipyards card
 gives the timeline's total and what is unspent.
-**The next ship is drawn** (236; the player never chooses), seeded from the game's
-`warships` stream, from the open types: type `t` with weight `warships.draw.weight[t] /
-cost[t]` (`configs/battle.json`, every weight a placeholder; `battle::fleet::draw`). So cheap
-ships come more often than dear ones, and each type a track opens joins the pool, crowding
-out the start's pair (255: track points no longer weight the draw). The drawn ship waits (`Swarm::next`) for its
-keel, and the next is drawn once it is laid. The fleet is cumulative. AEGIS (248), never drawn (weight 0),
+**What Earth builds** (Matt, 542, in place of 236's draw; the player never chooses;
+`battle::fleet::next_type`): each new keel is of the open type the yards have spent the fewest
+ship points on this timeline, the first in the config's order on a tie (`Swarm::spent`, a ship's whole
+cost counted as its keel is laid). So every open type gets an equal part of the points: with
+one light open the yards build only it, and a heavy comes a third as often as a light. A type a
+track opens joins level with the least of the others, so it catches nothing up. Earth
+builds Pickets only until a colored type is open (`earth_tech::open_ships`): the type Picket is
+`warships.start`'s. The player's own ships don't count in it. The fleet is cumulative. AEGIS (248), which Earth never builds,
 joins only from its global project ([earth_tech_rows.md](earth_tech_rows.md), *Capstones*). A launch and
 a wave's close (its last scout gone, destroyed or teleported away) are noted (`warships
 launched_<type>`, `scouts cleared_<wave>`): the screen's banners (250). A launch before the

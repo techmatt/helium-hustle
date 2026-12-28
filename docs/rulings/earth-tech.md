@@ -39,7 +39,7 @@ Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md); the rows as built: 
 - **Earth Tech systems (Matt, Dec 5; 270).** **Aerospace:** the Space track is Aerospace
   everywhere players see it (its Axiom "Aerospace Axiom", hover cards, docs); the Space panel
   (the battle view) keeps its name. **Ship rows** are named "<Ship>-class" ("Tender-class:
-  Earth's yards build Tenders", and so for Hornet, Dreadnought, Ranger, Carrier and Ark).
+  Earth's yards build Tenders", and so for Hornet, Cutter, Dreadnought, Ranger and Carrier, 542).
   **Visibility:** each track's next unreached node always shows its name; later unseen nodes
   stay "??"; a per-row flag shows a node's name from the start (271: Artificial Cognition's).
   **Axioms tied to branches:** each Axiom node grants a specific Cortex branch's Axiom,
@@ -52,8 +52,8 @@ Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md); the rows as built: 
   stays `space` (saves and keys); a passive is additive, `1 + rate × nodes`, never below 0,
   a "Pick one" counting from when it is reached (picked or not); Placeholder nodes count
   (they were nodes, not blank rows; 271 removed them); a locked track's next node stays "??" (nothing upcoming
-  telegraphed); the next node shows its description too; a ship row keeps its weapons note
-  ("Earth's yards build Tenders (repair and flak).").
+  telegraphed); the next node shows its description too; a ship row names its size
+  ("Earth's yards build Tenders (light).", 542).
 - **Tracks and Fringe (Matt, Dec 4; 248; design doc, Earth Tech row).** Four tracks: Industry,
   Space (Aerospace since 270), Society, Fringe (a fifth, the Chorus, is Act 3+, not built). **Fringe** is tech
   humanity can do but that is sketchy: no passive growth; only Focus (444), what HELIOS sends

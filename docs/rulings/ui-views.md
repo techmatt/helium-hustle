@@ -65,9 +65,8 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
   matters; the model a graph (each unit attacks a subset of the other side, wider for longer
   range) that maps to a 2D picture round Earth.
   - **Design (Matt, 2026-12-02; 209).** The fleet comes from two factors, industry a day and
-    combat strength, over a build-up; humanity builds automatically (each ship drawn from the
-    unlocked types since 236, [battle.md](battle.md)). Eight ship types, 5 small and 3 big, each a fixed armament of abilities
-    (kind, strength, targets, reach); within a size they sum to one budget. The model in
+    combat strength, over a build-up; humanity builds automatically (what it
+    builds: [battle.md](battle.md)); its ship types since 542: [battle-fleets.md](battle-fleets.md). The model in
     hh-core, a pure seeded function in `Fx`, run by the view through wasm and by `hh-sim
     battle`. The Moon stays as scenery.
   - **At the arrival (Matt, 2026-12-02; 216; 232; 250).** Act 2's arrival is fought a wave at
@@ -77,9 +76,7 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
     placeholder controls, Join battle, its held-frame battle) are gone; the arrival's replay
     keeps the readouts, banners and icons.
   - **Defaults (208, 209).** A continuous plane, reach
-    a distance; the enemy closes to inside its reach. Repair counts double in the budget (at
-    par a tender-only fleet won). Mixes from sweeps: among mixes nearly as good as the best,
-    the one with the most ability kinds firing at once. The arrival in 2200 (storyline).
+    a distance; the enemy closes to inside its reach. The arrival in 2200 (storyline).
   - **One frame a battle (Matt, 2026-12-02; 213)** was the mock's; it went with it.
   - **Flock fights follow the action (Matt, Dec 12; 339), replacing 213's held frame.**
     Arrival waves, their replays (the fall's last wave too) and scout fights take 336's
@@ -118,10 +115,9 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
   closes when its last scout is gone (destroyed or teleported away).
 - **Flocks (Matt, Dec 11; 338; spec [ui/battle-view.md](../ui/battle-view.md), *The arrival's picture*;
   336's prototype approved).** The Space view draws arrival waves, scout fights and the fall's
-  wave as flocks. Picket, Cutter, Hornet and Ranger fly as a flock of craft; Dreadnought,
-  Carrier, Ark and Tender, the Scout, the Surveyor and the mothership as single ships; Drones
-  loose organic clouds, Lancers tight packs. The Carrier launches craft that join nearby
-  flocks, the Tender shows repair beams, the mothership releases drones. Craft a flock fixed
+  wave as flocks. Light ships fly as a flock of craft (542: the Tender too); heavy ones (the Ranger too),
+  the Scout, the Surveyor and the mothership as single ships; Drones
+  loose organic clouds, Lancers tight packs; the mothership releases drones. Craft a flock fixed
   (no slider), about 6 for Earth and 8 a Drone, grown to suit 337's stronger ships; craft
   follow hull, so losses show. One color for Earth's trails, shots and rings, the opposite
   for the swarm's, and distinct motion: disciplined wings peeling off for strafing runs

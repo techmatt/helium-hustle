@@ -229,7 +229,7 @@ fn a_line_does_what_the_same_line_with_the_name_does() {
     typed(&r, &mut base, "HE", VarType::Resource, "he3");
     typed(&r, &mut base, "BAD", VarType::Resource, "energy");
     typed(&r, &mut base, "FUEL", VarType::Resource, "propellant");
-    typed(&r, &mut base, "PICK", VarType::Project, super::fund_up_to::PICKET);
+    typed(&r, &mut base, "PICK", VarType::Project, super::fund_up_to::CUTTER);
     own(&mut base, "launch_pad", 3);
     own(&mut base, "data_center", 3);
     base.career.flags.insert("buy_power".into());
@@ -256,15 +256,15 @@ fn a_line_does_what_the_same_line_with_the_name_does() {
         ("set mass driver GOOD", "set mass driver titanium"),
         ("fund SHIP 1", "fund foundation grant 1"),
         ("fund SHIP credits 2", "fund foundation grant credits 2"),
-        ("fund PICK max up to 1", "fund picket max up to 1"),
-        ("fund PICK FUEL 1", "fund picket propellant 1"),
+        ("fund PICK max up to 1", "fund cutter max up to 1"),
+        ("fund PICK FUEL 1", "fund cutter propellant 1"),
         ("if GOOD demand > 10%\n  idle", "if titanium demand > 10%\n  idle"),
         ("if AXIS rank < 1\n  idle", "if humanist rank < 1\n  idle"),
         (
             "if GOOD per day < 1 and SHIP not complete\n  idle",
             "if titanium per day < 1 and foundation grant not complete\n  idle",
         ),
-        ("while PICK completed < 1\n  idle", "while picket completed < 1\n  idle"),
+        ("while PICK completed < 1\n  idle", "while cutter completed < 1\n  idle"),
         ("if GOOD > 399\n  idle", "if titanium > 399\n  idle"),
         ("COUNT = GOOD", "COUNT = titanium"),
         ("COUNT = GOOD demand", "COUNT = titanium demand"),

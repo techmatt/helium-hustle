@@ -13,7 +13,7 @@ that sets a variable from it (`X = LIST[key]`, 496): [programs-lists.md](program
 ## Rules
 
 **A `var` line declares a variable** (524, Matt): `var RESERVE = 3000`, `var AXIS = rationalist`,
-`var GOOD = titanium`, `var SHIP = picket` (`Op::Var`, JSON `{"op": "var", "name": ..., "value": ...}`, and `"life"` for a longer lifetime, below).
+`var GOOD = titanium`, `var SHIP = cutter` (`Op::Var`, JSON `{"op": "var", "name": ..., "value": ...}`, and `"life"` for a longer lifetime, below).
 The value is a constant, the variable's start value, and gives its type. The line is the only home of
 a start value: it saves, loads, exports and goes unsaved with its program.
 
@@ -87,7 +87,7 @@ line's JSON holds a variable where the id would go (`"target": "GOOD"`).
   verb's amount (`assign processors`, `run`, `set pads ... up to`, `fund`, `send science`,
   `pay atlas`), but not `all`, or the step of `X = X + STEP`;
 - for each tab's number on an `assign processors` line of several tabs (509; the share's `var`);
-- for a `fund` line's `up to` (466; the line's `up_to`), beside its amount: `fund picket RATE up to
+- for a `fund` line's `up to` (466; the line's `up_to`), beside its amount: `fund cutter RATE up to
   SHIPS`.
 
 A line's own number is read once a day, when the line takes the day, for all its runs: whole,
@@ -125,7 +125,7 @@ what the right side means:
 | `X = <reading>` | `reading` | a number: the reading's value now, an amount, or a percent with `%` (`X = energy%`), or another variable (`X = Y`; a resource variable's stock) |
 | `X = X + N`, `X = X - N` | `add`, `sub` | a number: itself plus or minus N (saturating); N a number or a variable |
 | `X = titanium` | `reading` | a number: titanium's amount; a resource: titanium itself |
-| `X = humanist`, `X = picket` | `name` | the ideology or project |
+| `X = humanist`, `X = cutter` | `name` | the ideology or project |
 | `X = Y` | `reading` | what Y, of the same type, holds now |
 | `X = LIST[key]` | its own `Op::Lookup` | that entry of the program's list ([programs-lists.md](programs-lists.md)) |
 

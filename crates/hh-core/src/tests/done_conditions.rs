@@ -1,7 +1,7 @@
 //! (472, Matt) Conditions on research and projects: `<research> [not] researched`, `<project>
 //! [not] complete` and `<repeatable project> completed <cmp> N` (docs/rules/programs-readings.md).
 
-use super::fund_up_to::{game, PICKET};
+use super::fund_up_to::{game, CUTTER};
 use super::support::{coloned, put, var, write};
 use super::{f, logic_open, rules};
 use crate::content::content;
@@ -50,7 +50,7 @@ fn a_program_restarts_until_its_research_is_bought() {
 fn the_lines_read_and_write_and_hold() {
     let r = rules();
     let mut g = game(&r);
-    for text in ["if foundation grant complete", "if picket completed < 3"] {
+    for text in ["if foundation grant complete", "if cutter completed < 3"] {
         assert_eq!(op_text(&parse_op(text).unwrap()), coloned(text));
     }
     let both = "while class d theorems not researched and credits > 1000";
@@ -63,9 +63,9 @@ fn the_lines_read_and_write_and_hold() {
     assert!(!holds(&r, &g, "else if foundation grant not complete"));
 
     for (n, less) in [(0, true), (2, true), (3, false)] {
-        g.career.projects.completions.insert(PICKET.into(), n);
-        assert_eq!(holds(&r, &g, "if picket completed < 3"), less, "{n}");
-        assert_eq!(holds(&r, &g, "if picket complete"), n > 0, "a repeatable one: at least once");
+        g.career.projects.completions.insert(CUTTER.into(), n);
+        assert_eq!(holds(&r, &g, "if cutter completed < 3"), less, "{n}");
+        assert_eq!(holds(&r, &g, "if cutter complete"), n > 0, "a repeatable one: at least once");
     }
 
     super::set(&mut g, "credits", "2000");
@@ -127,10 +127,10 @@ fn what_does_not_read_says_what_to_write() {
     for (text, want) in [
         ("if foundation grant completed < 3", "write foundation grant complete"),
         ("if foundation grant completed", "write foundation grant complete"),
-        ("if picket completed", "completed counts"),
+        ("if cutter completed", "completed counts"),
         ("if class d theorems researched = 1", "no comparison"),
         ("if dream relief +50% researched = 1", "no comparison"),
-        ("if picket complete > 0", "no comparison"),
+        ("if cutter complete > 0", "no comparison"),
         ("if class d theorems researched % 2 = 0", "no comparison"),
         ("if not class d theorems researched", "class d theorems not researched"),
         ("if foundation grant researched", "write foundation grant complete"),
@@ -162,11 +162,11 @@ fn completions_are_a_number() {
     let r = rules();
     let mut g = game(&r);
     var(&r, &mut g, "SHIPS", f("2"));
-    write(&r, &mut g, "if picket completed < SHIPS\n  idle\nSHIPS = picket completed");
+    write(&r, &mut g, "if cutter completed < SHIPS\n  idle\nSHIPS = cutter completed");
     let text = to_text(&g.run.programs[0].entries);
-    assert!(text.contains("if picket completed < SHIPS") && text.contains("SHIPS = picket completed"), "{text}");
+    assert!(text.contains("if cutter completed < SHIPS") && text.contains("SHIPS = cutter completed"), "{text}");
     r.apply(&mut g, &Action::SetProcessors { program: 0, processors: 1 }).unwrap();
-    g.career.projects.completions.insert(PICKET.into(), 5);
+    g.career.projects.completions.insert(CUTTER.into(), 5);
     r.advance(&mut g, 1);
     assert_eq!(g.run.programs[0].results.passed[0], Some(O::False));
     r.advance(&mut g, 1);
@@ -184,7 +184,7 @@ fn the_lists_and_completion_offer_them() {
     };
     assert!(of("Research").contains(&"Class D Theorems".to_string()));
     assert!(of("Project").contains(&"Foundation Grant".to_string()));
-    assert!(of("Times completed").contains(&"Picket".to_string()));
+    assert!(of("Times completed").contains(&"Cutter".to_string()));
     assert!(!of("Times completed").contains(&"Foundation Grant".to_string()));
     let groups = instructions(&r, &g, "", 0);
     let flow = groups.iter().find(|x| x.name == "Control flow").unwrap();
@@ -195,16 +195,16 @@ fn the_lists_and_completion_offer_them() {
     assert_eq!(text("if ", "Research: Class D Theorems").as_deref(), Some("if class d theorems researched:"));
     assert_eq!(text("while ", "Research: Class D Theorems").as_deref(), Some("while class d theorems not researched:"));
     assert_eq!(text("if ", "Projects: Foundation Grant").as_deref(), Some("if foundation grant complete:"));
-    assert_eq!(text("if ", "Projects: Times completed: Picket").as_deref(), Some("if picket completed > 0:"));
+    assert_eq!(text("if ", "Projects: Times completed: Cutter").as_deref(), Some("if cutter completed > 0:"));
     for (typed, rest) in [
         ("if class d th", "eorems researched"),
         ("if class d theorems n", "ot researched"),
         ("while credits > 5 and foundation g", "rant complete"),
         ("else if foundation grant not c", "omplete"),
         // `complete` first, and on from it to the count of one built again.
-        ("if picket c", "omplete"),
-        ("if picket complete", "d"),
-        ("if picket completed", ""),
+        ("if cutter c", "omplete"),
+        ("if cutter complete", "d"),
+        ("if cutter completed", ""),
         ("if foundation grant complete", ""),
     ] {
         // An `else if` needs its `if`.
@@ -219,13 +219,13 @@ fn a_ship_built_stays_on_offer() {
     let r = rules();
     let mut g = logic_open(&r);
     let grayed = |g: &GameState| -> Vec<bool> {
-        let picket = |x: &&crate::view::ReadingView| matches!(&x.reading, Reading::Complete { project } | Reading::Completed { project } if project == PICKET);
-        r.view(g).readings.iter().filter(picket).map(|x| x.unavailable).collect()
+        let cutter = |x: &&crate::view::ReadingView| matches!(&x.reading, Reading::Complete { project } | Reading::Completed { project } if project == CUTTER);
+        r.view(g).readings.iter().filter(cutter).map(|x| x.unavailable).collect()
     };
     assert_eq!(grayed(&g), [] as [bool; 0], "never shown");
-    g.career.unlocked.projects.insert(PICKET.into());
+    g.career.unlocked.projects.insert(CUTTER.into());
     assert_eq!(grayed(&g), [true, true]);
-    g.career.projects.completions.insert(PICKET.into(), 3);
+    g.career.projects.completions.insert(CUTTER.into(), 3);
     assert_eq!(grayed(&g), [false, false]);
 }
 
@@ -236,7 +236,7 @@ fn a_name_in_capitals_gets_the_plain_reason() {
         let why = crate::program_text::parse_line(text).expect_err(text);
         assert!(!why.contains("variable"), "{text}: {why}");
     }
-    let why = crate::program_text::parse_line("if credits > AEGIS and picket complete").unwrap_err();
+    let why = crate::program_text::parse_line("if credits > AEGIS and cutter complete").unwrap_err();
     assert!(why.contains("can't be a variable"), "{why}");
     // 478: compared with a variable too.
     let why = crate::program_text::parse_line("if AEGIS completed < LOW").unwrap_err();
@@ -250,10 +250,10 @@ fn a_name_in_capitals_gets_the_plain_reason() {
 fn not_completed_says_what_to_write() {
     for (text, want) in [
         ("if foundation grant not completed", "write foundation grant not complete"),
-        ("if picket not completed", "write picket not complete"),
+        ("if cutter not completed", "write cutter not complete"),
         ("if class d theorems not completed", "write class d theorems not researched"),
-        ("if not picket completed", "write picket not complete"),
-        ("IF PICKET NOT COMPLETED", "write picket not complete"),
+        ("if not cutter completed", "write cutter not complete"),
+        ("IF CUTTER NOT COMPLETED", "write cutter not complete"),
         ("if nonsense not completed", "no project \"nonsense\""),
     ] {
         assert_eq!(crate::program_text::parse_line(text).unwrap_err(), want, "{text}");
@@ -263,7 +263,7 @@ fn not_completed_says_what_to_write() {
 /// (478) A number that would read as a variable's mark is refused beside one, and reads alone.
 #[test]
 fn a_number_in_the_marks_range_is_no_variable() {
-    for text in ["if credits > 4000000000 and energy < LOW", "fund picket 4000000000 up to SHIPS"] {
+    for text in ["if credits > 4000000000 and energy < LOW", "fund cutter 4000000000 up to SHIPS"] {
         let why = crate::program_text::parse_line(text).expect_err(text);
         assert!(why.contains("write 3999999999 instead"), "{text}: {why}");
     }

@@ -6,11 +6,11 @@ built: [rules/production.md](../rules/production.md); the battle they feed:
 [battle.md](battle.md).
 
 - **Shipyards (Matt, Dec 4; 250; [rules/production.md](../rules/production.md)).**
-  **Build time per type (Matt, Dec 5; 255, replacing 250's one build time):** small ships
-  about 2-3 years, big ones about 3-4 (placeholders, by size); little effect on the overall
+  **Build time per type (Matt, Dec 5; 255, replacing 250's one build time):** light ships
+  about 2-3 years, heavy ones about 3-4 (placeholders, by size alone, 542); little effect on the overall
   game, it makes the yards more interesting. No shipyard count and no buying a yard: while building, a ship draws its cost ÷ build time
   a year from realized production, and a new keel is laid whenever unspent production can
-  fund another, so more production builds more ships at once. The type drawn stays 236's.
+  fund another, so more production builds more ships at once. What type is laid: [battle.md](battle.md), *Earth's ship production*.
   *(default, 250)* A bank of unspent production; a keel is laid while it covers the next
   ship's day's draw, and keels draw oldest first, so at most the newest is short and nothing
   sits idle; ships under construction keep building between arrival waves; `build_fleet`
@@ -35,14 +35,14 @@ built: [rules/production.md](../rules/production.md); the battle they feed:
   in both timelines; the investor 9 of 12 in timeline 2, and 1 of 12 in timeline 1 (open for
   Matt: "stays a loss").
 - **Shipments raise shipyard output (Matt, Dec 5; 270; [rules/production.md](../rules/production.md)).**
-  Shipyard output × (1 + 0.25 × L / (L + half)), L this timeline's launches, each weighted by
+  Shipyard output × (1 + 1.5 × L / (L + 600)), L this timeline's launches, each weighted by
   how full the pad was (a full pad counts 1). A bonus, never required; Promote and market
   prices don't affect it. Since 299 it is Feed the Yards' reward: nothing, line hidden, until
   then. Shown as its own line in the Space panel's Shipyard output
-  breakdown. *(default, 270)* `half` is 60, half a skilled player's weighted timeline-1 end
-  total (the sim's skilled player ends timeline 1 near 100-135, 4 seeds; the midpoint count
-  itself was not read),
-  so a skilled timeline 1 ends near two thirds of the most; Earth Tech's track passives
+  breakdown. **Launches raise it more (Matt, Dec 28; 542):** at most 1.5 (was 0.25), half of
+  that at 600 launches (was 60), since 270's bonus was full for every player; both are starting
+  points for a balance run. This is how a bigger economy helps the fleet, in every timeline.
+  Earth Tech's track passives
   (Industry output, Aerospace strength, Society alert level, Fringe intel) are its
   [earth-tech.md](earth-tech.md) entry.
 - **Earth ship tech (Matt, Dec 4; 250; [rules/production.md](../rules/production.md)).** A
@@ -56,10 +56,8 @@ built: [rules/production.md](../rules/production.md); the battle they feed:
   left. Leftover credits should still do something, while spending them yourself stays clearly
   better: a retirement, forced or by hand, turns them into ship points. **The rate** (Matt, Dec 27;
   528, was half): about three quarters of what a credit's worth buys as the player's own ships,
-  averaged over the classes, AEGIS aside: "wasted credits should feel properly used". Counting
-  the credits alone, spending them on ships yourself still gives about twice as many points per
-  credit or more in every class; at full trade value sending now beats the Tender too, as it
-  already did the Ranger and Hornet (accepted). Credits only, once the Ships
+  AEGIS aside: "wasted credits should feel properly used". On 542's ship prices 0.21 points a
+  credit (Matt, message #19905: the standing rule holds). Credits only, once the Ships
   group is open, never at the arrival or a timeline's end; the player chooses nothing. It is
   not a way round a project's daily limit: the points go to Earth's yards at less than full value, not
   to a project. **The sent points finish the ships being built,

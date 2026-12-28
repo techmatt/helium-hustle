@@ -32,9 +32,9 @@ pub static DEF: ModuleDef = ModuleDef {
         params: &[
             param("repair_days", K::Int, Some(("1", "100000")), "calendar days a warship takes to mend from no hull to full after an arrival wave (every ship at once)"),
             param("wave_gap_repairs", K::Fx, Some(("0", "100")), "the gap from one arrival wave to the next, in full repairs (repair_days): 0.1 mends a tenth of a hull by the next wave, at least a day"),
-            param("intel_extra", K::IntMap, Some(("0", "1000")), "units of each named enemy type each intel rank adds to every arrival wave"),
-            param("intel_extra_cap", K::Int, Some(("0", "100000")), "the most units intel adds to one arrival wave"),
-            param("ratio_for_90", K::Fx, Some(("1.01", "10")), "the strength ratio (the battle summary's, Earth's over the wave's) an arrival wave is won at about 9 times in 10, as the battle measures on its own (no hidden luck; 342's re-fit of 319's read); ratio 1 is a coin flip"),
+            param("intel_extra", K::FxMap, Some(("0", "1000")), "units of each named enemy type each intel rank adds to every arrival wave (a rank's total rounded to whole units; sized to add as much strength of each)"),
+            param("intel_extra_ranks", K::Int, Some(("0", "1000")), "the most intel ranks that add units to an arrival wave"),
+            param("ratio_for_90", K::Fx, Some(("1.01", "10")), "the strength ratio (the battle summary's, Earth's over the wave's) an arrival wave is won at about 9 times in 10, as the battle measures on its own (no hidden luck; 542's fit on played careers); ratio 1 is a coin flip"),
         ],
         rng: &[],
     }],
@@ -44,8 +44,8 @@ pub static DEF: ModuleDef = ModuleDef {
 pub struct Params {
     pub repair_days: i64,
     pub wave_gap_repairs: Fx,
-    pub intel_extra: BTreeMap<String, i64>,
-    pub intel_extra_cap: i64,
+    pub intel_extra: BTreeMap<String, Fx>,
+    pub intel_extra_ranks: i64,
     pub ratio_for_90: Fx,
 }
 
@@ -54,8 +54,8 @@ impl Params {
         let p = Params {
             repair_days: mc.int("repair_days"),
             wave_gap_repairs: mc.fx("wave_gap_repairs"),
-            intel_extra: mc.int_map("intel_extra"),
-            intel_extra_cap: mc.int("intel_extra_cap"),
+            intel_extra: mc.fx_map("intel_extra"),
+            intel_extra_ranks: mc.int("intel_extra_ranks"),
             ratio_for_90: mc.fx("ratio_for_90"),
         };
         if p.ratio_for_90 <= Fx::ONE {
@@ -83,20 +83,16 @@ pub fn gap_days(r: &Rules) -> u64 {
     (p.wave_gap_repairs.mul_int(p.repair_days)).round_whole().floor_int().max(1) as u64
 }
 
-/// The units intel adds to a wave at `rank`: `rank × per_rank` of each named type (in
-/// name order) until `intel_extra_cap` is used up.
+/// The units intel adds to a wave at `rank`: of each named type (in name order), its
+/// `intel_extra` times the rank, at most `intel_extra_ranks`, rounded.
 pub fn extra(r: &Rules, rank: u32) -> Vec<WaveUnits> {
     let p = &r.p.arrival;
-    let mut left = p.intel_extra_cap.max(0);
-    let mut v = Vec::new();
-    for (unit, per) in &p.intel_extra {
-        let n = per.saturating_mul(i64::from(rank)).min(left);
-        if n > 0 {
-            left -= n;
-            v.push(WaveUnits { unit: unit.clone(), count: n as u32 });
-        }
-    }
-    v
+    let ranks = i64::from(rank).min(p.intel_extra_ranks);
+    p.intel_extra
+        .iter()
+        .map(|(unit, per)| WaveUnits { unit: unit.clone(), count: per.mul_int(ranks).round_whole().floor_int() as u32 })
+        .filter(|u| u.count > 0)
+        .collect()
 }
 
 /// A warship's full hull: its row's, at the warships' combat strength.

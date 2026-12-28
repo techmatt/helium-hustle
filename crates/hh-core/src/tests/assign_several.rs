@@ -201,9 +201,9 @@ fn it_is_colored() {
 #[test]
 fn the_other_of_all_and_max_reads_as_the_right_one() {
     for (typed, written) in [
-        ("fund picket all", "fund picket max"),
-        ("fund picket all up to 3", "fund picket max up to 3"),
-        ("fund picket propellant all", "fund picket propellant max"),
+        ("fund cutter all", "fund cutter max"),
+        ("fund cutter all up to 3", "fund cutter max up to 3"),
+        ("fund cutter propellant all", "fund cutter propellant max"),
         ("assign processors C max", "assign processors C all"),
         ("run smelter max", "run smelter all"),
         ("RUN smelter MAX", "run smelter all"),

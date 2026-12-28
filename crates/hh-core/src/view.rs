@@ -36,6 +36,7 @@ mod commands;
 mod cortex;
 mod earth_tech;
 pub mod effects;
+mod fleet_mix;
 mod help;
 mod ideology_effects;
 mod keep;
@@ -63,6 +64,7 @@ pub use self::cortex::{
     planned as cortex_planned, CortexView, NodeView, Pending, PlanView, Planned, SetupSlot, TheoremView,
 };
 pub use self::earth_tech::{EarthTechView, TechPartView, TrackView, UpgradeView};
+pub use self::fleet_mix::{ColorView, FleetMixView, MixPartView, ShipCardView};
 pub use self::help::{HelpItem, HelpRow, ResourceHelp};
 pub use self::ideology_effects::{AxisFunding, IdeologyEffect};
 pub(crate) use self::programs::{reading_label, unread};
@@ -914,6 +916,8 @@ pub struct View {
     /// first scout while a timeline runs. No sim player reads it (262: its keels' ETAs
     /// were ~40% of a sim player's view).
     pub swarm: Shown<Option<SwarmView>>,
+    /// Earth's fleet by color (542), once the Ships group is open or the first scout has come.
+    pub fleet_mix: Option<FleetMixView>,
     /// The Cortex (cortex.md), once the unlock project is done.
     pub cortex: Option<CortexView>,
     pub resources: Vec<ResourceView>,
@@ -1236,6 +1240,7 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool, peek: bool) -> Vie
         saga: saga::build(r, g, skip),
         earth_tech: self::earth_tech::build(r, g, next.as_ref().filter(|_| same_run), skip),
         swarm: Shown::new(skip, "swarm", || swarm::build(r, g)),
+        fleet_mix: fleet_mix::build(r, g),
         cortex: self::cortex::build(r, g, skip),
         resources,
         buildings,

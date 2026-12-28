@@ -7,7 +7,7 @@ use crate::action::Action;
 use crate::config::ModuleConfig;
 use crate::content::{
     content, Achievement, AchievementCondition as C, AchievementReward, AchievementRow, HandsFree, Project,
-    ProjectReward, WaveAchievement, WaveReward, AXES,
+    WaveAchievement, WaveReward, AXES,
 };
 use crate::fx::Fx;
 use crate::rules::Rules;
@@ -293,24 +293,13 @@ fn completed_here(g: &GameState, p: &Project) -> bool {
     super::projects::completions(g, p) > carried
 }
 
-/// The classes Earth's yards build this timeline, and how many of them have a Ships-group
-/// ship built this timeline (321); none before a timeline.
-pub fn ship_classes(g: &GameState) -> (u32, u32) {
+/// The classes with a Ships-group ship built this timeline (321), AEGIS aside (the group's one
+/// project built once); none before a timeline.
+pub fn ship_classes(g: &GameState) -> u32 {
     if g.saga.timeline.is_none() {
-        return (0, 0);
+        return 0;
     }
-    let open = super::earth_tech::open_ships(g);
-    let built = open
-        .iter()
-        .filter(|kind| {
-            content().projects.iter().any(|p| {
-                p.is_ship()
-                    && completed_here(g, p)
-                    && p.rewards.iter().any(|x| matches!(x, ProjectReward::Ship { ship } if ship == *kind))
-            })
-        })
-        .count();
-    (built as u32, open.len() as u32)
+    content().projects.iter().filter(|p| p.is_ship() && p.repeat.is_some() && completed_here(g, p)).count() as u32
 }
 
 /// A condition's standing now: (have, target). `None` for one that only an
@@ -361,7 +350,7 @@ pub fn standing(r: &Rules, g: &GameState, c: &C) -> Option<(Fx, Fx)> {
         C::InsightInTimeline { at_least } => (g.saga.timeline.as_ref().map_or(Fx::ZERO, |t| t.insight_made), *at_least),
         C::TalentPointsSpent { at_least } => (count(super::cortex::spent(&g.career.cortex)), count(*at_least)),
         // 327: any `classes` classes.
-        C::ShipClassesBuilt { classes } => (count(ship_classes(g).0), count(*classes)),
+        C::ShipClassesBuilt { classes } => (count(ship_classes(g)), count(*classes)),
         C::EarthTechRows { rows, tracks } => (count(kth_rows(g, *tracks)), count(*rows)),
         C::EarthTechRowsByYear { rows, .. } => (count(min_rows(g)), count(*rows)),
         C::ShipmentRevenue { .. }
@@ -507,7 +496,9 @@ pub fn on_shipment(r: &Rules, g: &mut GameState, good: &str, revenue: Fx) {
 /// What a fleet of these ship types cost in ship points (the battle config's `cost`).
 pub fn fleet_cost<'a>(kinds: impl IntoIterator<Item = &'a String>) -> Fx {
     let cfg = &crate::battle::shipped().cfg;
-    kinds.into_iter().fold(Fx::ZERO, |s, k| s + cfg.ships.iter().find(|x| &x.id == k).map_or(Fx::ZERO, |x| x.cost))
+    kinds
+        .into_iter()
+        .fold(Fx::ZERO, |s, k| s + cfg.ships.iter().find(|x| &x.id == k).map_or(Fx::ZERO, |x| x.class.cost))
 }
 
 /// The share of the ships that met a wave still alive after it (0 for no fleet).

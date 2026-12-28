@@ -146,16 +146,14 @@ pub fn apply(r: &Rules, g: &mut GameState, c: &Cheat) -> Result<(), String> {
                 return Err("cheat: build at least one warship".into());
             }
             let cfg = &crate::battle::shipped().cfg;
-            let every: Vec<String> = cfg.ships.iter().map(|s| s.id.clone()).collect();
+            let every: Vec<String> = cfg.ships.iter().filter(|s| s.color.is_some()).map(|s| s.id.clone()).collect();
             let Some(d) = g.saga.timeline.as_ref().map(|t| t.day) else {
                 return Err("cheat: warships need a timeline (Act 2)".into());
             };
-            let mut ships = Vec::new();
-            for _ in 0..*count {
-                let kind = crate::battle::fleet::draw(cfg, &every, g.stream(crate::battle::fleet::WARSHIPS))
-                    .expect("a start type draws");
-                ships.push(crate::modules::scouts::new_ship(kind, d));
-            }
+            let ships: Vec<_> = crate::battle::fleet::first_ships(cfg, &every, *count as usize)
+                .into_iter()
+                .map(|kind| crate::modules::scouts::new_ship(kind, d, false))
+                .collect();
             g.saga.timeline.as_mut().expect("checked").swarm.ships.extend(ships);
             // The Space screen (and its tile) shows them, scouts or none yet.
             g.career.flags.insert(crate::modules::scouts::SEEN_FLAG.to_string());

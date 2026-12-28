@@ -401,10 +401,9 @@ fn scouts_are_weaponless_enemy_rows() {
     let scouts: Vec<&str> = cfg.enemies.iter().filter(|e| e.scout).map(|e| e.id.as_str()).collect();
     assert_eq!(scouts, ["scout", "surveyor"], "two types");
     assert!(cfg.enemies.iter().filter(|e| e.scout).all(|e| e.abilities.is_empty() && !e.boss));
-    let mut bad = cfg.clone();
-    bad.enemies.iter_mut().find(|e| e.scout).unwrap().abilities = cfg.enemies[0].abilities.clone();
-    let json = serde_json::to_string(&bad).unwrap();
-    assert!(battle::BattleConfig::from_json(&json).unwrap_err().contains("a scout has no abilities"));
+    let bad = include_str!("../../../../configs/battle.json")
+        .replace(r#""scout": false, "placeholder": true"#, r#""scout": true, "placeholder": true"#);
+    assert!(battle::BattleConfig::from_json(&bad).unwrap_err().contains("a scout has no abilities"));
 }
 
 /// The arrival's first wave plays the timeline's own warships against a swarm made
@@ -422,85 +421,50 @@ fn the_arrival_battle_is_the_timelines_fleet_and_intel() {
     assert_eq!((res.outcome.as_str(), res.fingerprint.as_str()), (first.outcome.as_str(), first.fingerprint.as_str()));
 }
 
-/// 236's bar: with the same seed and Earth production, a timeline with Aerospace's and Industry's
-/// ships unlocked arrives with fewer Pickets and Cutters, and more types, than one with
-/// nothing unlocked. Production draws each ship (seeded), so the same seed replays.
-#[test]
-fn unlocks_mean_fewer_starter_ships_and_more_types() {
-    // No passive growth, so nothing opens but what each sets (Earth production is the
-    // calendar's, 255; its growth multiplier has had no content source since 271).
+/// Timeline 1 at the arrival, nothing played, with `tracks` at row `row`: the ship points its
+/// yards spent on each type.
+fn spent_at_arrival(tracks: &[&str], row: u32) -> std::collections::BTreeMap<String, Fx> {
+    // No passive growth, so nothing opens but what each sets.
     let config = super::baseline_with(&[("earth_tech", "passive_per_day", serde_json::json!("0"))]);
     let r = Rules::new(&config).unwrap();
-    type Counts = std::collections::BTreeMap<String, u32>;
-    let at_arrival = |tracks: &[&str], seed: u64| -> Counts {
-        let mut g = revealed(&r, seed);
-        for t in tracks {
-            // Row 5: past each track's first ship row, short of its capstone (255: no draw
-            // boost; the unlocked types join the pool).
-            let row_5 = crate::modules::earth_tech::threshold(&r, 5);
-            g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert(t.to_string(), row_5);
-        }
-        r.advance(&mut g, 1);
-        if tracks.contains(&"industry") {
-            // Industry's first row is a "Pick one" (289): its rows past it wait for the pick.
-            let pick = Action::EarthTechPick { upgrade: "electrochemistry".into(), part: "building_energy_cut".into() };
-            r.apply(&mut g, &pick).unwrap();
-        }
-        let arrival = g.saga.timeline.as_ref().unwrap().arrival;
-        calendar_to(&r, &mut g, arrival - 1);
-        let mut by = Counts::new();
-        for w in &g.saga.timeline.as_ref().unwrap().swarm.ships {
-            *by.entry(w.kind.clone()).or_insert(0) += 1;
-        }
-        by
-    };
-    let starters = |by: &Counts| by.get("picket").copied().unwrap_or(0) + by.get("cutter").copied().unwrap_or(0);
-    // More types over the three seeds together (248: one seed's few ships can draw only two
-    // of the unlocked four, as many types as the start's two).
-    let (mut types_none, mut types_some) = (std::collections::BTreeSet::new(), std::collections::BTreeSet::new());
-    let (mut starters_none, mut starters_some) = (0, 0);
-    // The nine games side by side (286: one after another they took ~3 s).
-    let games: Vec<(u64, Counts, Counts, Counts)> = std::thread::scope(|sc| {
-        let at_arrival = &at_arrival;
-        let runs: Vec<_> = [3u64, 4, 5]
-            .into_iter()
-            .map(|seed| {
-                let play = |tracks: &'static [&'static str]| sc.spawn(move || at_arrival(tracks, seed));
-                (seed, play(&[]), play(&["space", "industry"]), play(&["space", "industry"]))
-            })
-            .collect();
-        runs.into_iter()
-            .map(|(seed, a, b, c)| (seed, a.join().unwrap(), b.join().unwrap(), c.join().unwrap()))
-            .collect()
-    });
-    for (seed, none, some, again) in games {
-        println!("seed {seed}: nothing unlocked {none:?}; Space and Industry {some:?}");
-        assert!(
-            none.keys().all(|k| k == "picket" || k == "cutter"),
-            "nothing unlocked builds the start's two: {none:?}"
-        );
-        // 337: with 5-7 ships a seed, the three seeds together (seed 3 draws a sixth starter).
-        starters_none += starters(&none);
-        starters_some += starters(&some);
-        // 342: no per-seed "an unlocked type": a seed's 4-7 ships can draw only the start's two
-        // (342's costs: one of the three did); the three together must, below.
-        assert_eq!(again, some, "the draw replays");
-        types_none.extend(none.into_keys());
-        types_some.extend(some.into_keys());
+    let mut g = revealed(&r, 3);
+    for t in tracks {
+        let at = crate::modules::earth_tech::threshold(&r, row);
+        g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert(t.to_string(), at);
     }
-    assert!(starters_some < starters_none, "fewer Pickets and Cutters: {starters_some} vs {starters_none}");
-    assert!(types_some.len() > types_none.len(), "more types: {types_some:?} vs {types_none:?}");
+    r.advance(&mut g, 1);
+    if tracks.contains(&"industry") {
+        // Industry's first row is a "Pick one" (289): its rows past it wait for the pick.
+        let pick = Action::EarthTechPick { upgrade: "electrochemistry".into(), part: "building_energy_cut".into() };
+        r.apply(&mut g, &pick).unwrap();
+    }
+    let arrival = g.saga.timeline.as_ref().unwrap().arrival;
+    calendar_to(&r, &mut g, arrival - 1);
+    let t = g.saga.timeline.as_ref().unwrap();
+    let cfg = &battle::shipped().cfg;
+    let mut by = std::collections::BTreeMap::new();
+    let kinds = t.swarm.ships.iter().map(|w| &w.kind).chain(t.swarm.building.iter().map(|k| &k.kind));
+    for kind in kinds {
+        *by.entry(kind.clone()).or_insert(Fx::ZERO) += cfg.ship(kind).unwrap().class.cost;
+    }
+    by
 }
 
-/// The draw (236): cheap ships come more often than dear ones.
+/// 542 (Matt): Earth builds what its tracks opened and nothing else, in equal parts by points:
+/// Pickets only with no colored type open, Tenders alone with Industry's row 3, and two types'
+/// points even with two tracks there.
 #[test]
-fn the_draw_favors_cheap_ships() {
-    let cfg = &battle::shipped().cfg;
-    let all: Vec<String> = cfg.ships.iter().map(|s| s.id.clone()).collect();
-    let ships = battle::fleet::drawn_ships(cfg, &all, 4000, 1);
-    let count = |id: &str| ships.iter().filter(|s| *s == id).count();
-    assert!(count("picket") > 2 * count("dreadnought"), "small more often than big");
-    assert!(battle::fleet::draw_weight(cfg, "picket") > battle::fleet::draw_weight(cfg, "dreadnought"));
+fn earth_builds_what_its_tracks_opened_in_equal_parts() {
+    assert_eq!(spent_at_arrival(&[], 0).into_keys().collect::<Vec<_>>(), ["picket"]);
+    let mut one = spent_at_arrival(&["industry"], 3);
+    // (The timeline's own first days, before the test opened the row, may have laid a Picket.)
+    one.remove("picket");
+    assert_eq!(one.keys().collect::<Vec<_>>(), ["tender"]);
+    let two = spent_at_arrival(&["industry", "society"], 3);
+    let light = battle::shipped().cfg.ship("tender").unwrap().class.cost;
+    let (t, c) = (two["tender"], two["cutter"]);
+    assert!((t - c).max(c - t) <= light, "even to a ship: {t} and {c}");
+    assert_eq!(spent_at_arrival(&["industry", "society"], 3), two, "it replays");
 }
 
 /// Earth production (Matt, 255): `production_base + production_growth × years since 2100` by the

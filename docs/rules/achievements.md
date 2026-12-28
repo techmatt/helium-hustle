@@ -50,7 +50,7 @@ days counts toward the day just played), this run's totals, or this timeline's.
 | `credits_in_timeline` | this timeline's credits made (its record's count) reach `at_least` |
 | `insight_in_timeline` | this timeline's Insight made (less what ATLAS takes; `Timeline.insight_made`, so none it started with) reaches `at_least` |
 | `talent_points_spent` | talent points held in the active Cortex setup (`Career.cortex`: a build queued for the next retirement counts once it takes over, [cortex.md](cortex.md), *Switching*) reach `at_least` |
-| `ship_classes_built` | a Ships-group ship ([projects-ships.md](projects-ships.md)) has been built this timeline (in a super timeline, not one carried in: 322) of `classes` classes, any Earth's yards build (`earth_builds`: Picket and Cutter, then each "-class" row held; AEGIS is no class; 327: was every one of them, at least `classes`) |
+| `ship_classes_built` | a Ships-group ship ([projects-ships.md](projects-ships.md)) has been built this timeline (in a super timeline, not one carried in: 322) of `classes` classes, any of the group's; AEGIS is no class |
 | `earth_tech_rows` | at least `tracks` Earth Tech tracks have each reached `rows` upgrades (rows) this timeline; the bar shows the short track's count |
 | `earth_tech_rows_by_year` | every Earth Tech track has reached `rows` rows, in a year up to `by_year` |
 | `wave_won_keeping_ships` | at an arrival wave won (wave `wave`, any wave if absent): at least `share_at_least` of the ships that met it are still alive |

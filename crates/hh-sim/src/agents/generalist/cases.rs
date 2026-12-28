@@ -42,9 +42,6 @@ pub enum Case {
     /// Earth Tech: tick the track of row `upgrade` until it is reached, rows in table order,
     /// ahead of the nearest next row (272).
     TrackFirst { upgrade: &'static str, why: &'static str },
-    /// Earth Tech: from timeline 2 only the track of row `upgrade` is ticked until it is
-    /// reached (484; not a player with the simple ship rule).
-    YardsFirst { upgrade: &'static str, why: &'static str },
     /// Own `upto` of `building` once it is open, ahead of the bit of everything (not under a
     /// project, 297; under the growth rule at most `pg_run`, 484).
     Build { building: &'static str, upto: u32, why: &'static str },
@@ -87,7 +84,6 @@ pub const CASES: &[Case] = &[
     Case::TrackFirst { upgrade: "mass_driver_tech", why: "opens the Mass Driver, an outlet for goods with no pad, propellant or Load; on the way there Aerospace gives Momentum Tether and Heavy Lift, which launches wait on (519: +19 to +44 fleet at every tier and axis over Industry first, 7-25 SE each)" },
     Case::TrackFirst { upgrade: "total_mobilization", why: "Industry to its capstone, then Aerospace to AEGIS: 296's winning set focuses those two, and every timeline that completed AEGIS won" },
     Case::TrackFirst { upgrade: "aegis_program", why: "see the row above" },
-    Case::YardsFirst { upgrade: "carrier_yards", why: "484: for its full price a Carrier is worth twice a Cutter to the fleet; with Industry ticked first a timeline built fewer than one, and the fleet held 110 less (SE 9, 24 careers)" },
     Case::Project { id: "aegis", why: "the supership AEGIS, Aerospace's last row's project: in 296's read every timeline that completed it won its battle" },
     Case::Build { building: "proving_grounds", upto: 12, why: "Earth Tech's own maker in Act 2 (2 a day each): 296's winning set made 10-15x the generalist's Earth Tech from them, where the bit of everything, judging by credits, never buys one" },
 ];
@@ -192,14 +188,6 @@ pub fn track_first() -> impl Iterator<Item = &'static str> {
     })
 }
 
-/// The Earth Tech rows ticked alone first from timeline 2, in order.
-pub fn yards_first() -> impl Iterator<Item = &'static str> {
-    CASES.iter().filter_map(|c| match c {
-        Case::YardsFirst { upgrade, .. } => Some(*upgrade),
-        _ => None,
-    })
-}
-
 /// The buildings the table owns a count of: (building, up to).
 pub fn builds() -> impl Iterator<Item = (&'static str, u32)> {
     CASES.iter().filter_map(|c| match c {
@@ -267,7 +255,6 @@ pub fn table() -> String {
             }
             Case::Pick { upgrade, part, why } => format!("pick {part} at {upgrade}: {why}"),
             Case::TrackFirst { upgrade, why } => format!("reach {upgrade} first: {why}"),
-            Case::YardsFirst { upgrade, why } => format!("reach {upgrade} alone first from timeline 2: {why}"),
             Case::Build { building, upto, why } => format!("own {upto} {building}: {why}"),
         })
         .collect::<Vec<_>>()
@@ -354,7 +341,7 @@ mod tests {
                     c.earth_tech.iter().any(|t| t.id == *upgrade && t.parts.iter().flatten().any(|p| p.id == *part)),
                     "{upgrade}/{part}"
                 ),
-                super::Case::TrackFirst { upgrade, .. } | super::Case::YardsFirst { upgrade, .. } => {
+                super::Case::TrackFirst { upgrade, .. } => {
                     assert!(c.earth_tech.iter().any(|t| t.id == *upgrade), "{upgrade}")
                 }
             }

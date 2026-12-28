@@ -71,14 +71,6 @@ impl Generalist {
                 .map(|(id, _)| id)
         });
         want.extend(passive);
-        // (484: the yards worth most for a ship's price come before the rest from timeline 2,
-        // nothing else ticked meanwhile; a ship rule, so not with `simple_ships`.)
-        if !self.simple_ships && number >= 2 {
-            let yard = cases::yards_first().find(|r| !reached(r)).and_then(track_of);
-            if let Some(t) = yard.filter(|t| open(t).is_some()) {
-                want = vec![t];
-            }
-        }
         // (537: the `want_row` read's track alone, until its row is reached.)
         let row = self.wanted_tech().and_then(|tech| {
             let part = |t: &&hh_core::content::EarthTech| t.parts.iter().flatten().any(|x| x.id == tech);

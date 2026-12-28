@@ -94,7 +94,8 @@ fn the_earth_tech_view_shows_the_building_nodes() {
     assert_eq!(at("space", 1).unwrap().0, "lava_tube_vaults");
     assert_eq!(at("space", 2).unwrap().0, "earth_grid_expansion_tech");
     assert_eq!(at("space", 7).unwrap().0, "mass_driver_tech");
-    assert_eq!(at("space", 4).unwrap().0, "hornet_yards");
+    assert_eq!(at("space", 3).unwrap().0, "hornet_yards");
+    assert_eq!(at("space", 4).unwrap().0, "momentum_tether_tech");
 }
 
 #[test]

@@ -6263,6 +6263,75 @@ button.big.popup-pause {
   border-top: 1px solid var(--line);
   font-weight: 600;
 }
+/* 542: the fleet's colors: the mix strip, a wave's makeup and a ship card's color line. */
+.fleet-mix,
+.fleet-wave {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+}
+.fleet-mix {
+  padding: 8px 10px;
+  margin-bottom: 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--card);
+}
+.space-cards .fleet-mix {
+  margin-bottom: 0;
+}
+.fleet-mix-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  align-items: baseline;
+}
+.fleet-bar {
+  display: flex;
+  gap: 2px;
+  height: 10px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--track);
+}
+.fleet-seg {
+  flex-basis: 0;
+  min-width: 2px;
+}
+.fleet-seg.plain {
+  background: var(--muted);
+}
+.fleet-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  font-size: 12px;
+}
+.fleet-key-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.fleet-mark {
+  flex: none;
+  vertical-align: -2px;
+}
+.fleet-mark .et-glyph {
+  fill: currentColor;
+}
+.card.fleet-card {
+  border-left: 4px solid var(--fleet);
+}
+.fleet-needed {
+  margin-left: 6px;
+  padding: 0 6px;
+  border: 1px solid var(--fleet);
+  border-radius: 8px;
+  font-size: 11px;
+  white-space: nowrap;
+}
 .space-keels {
   display: flex;
   flex-direction: column;
