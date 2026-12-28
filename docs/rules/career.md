@@ -94,6 +94,8 @@ first day. A forced retirement and a program's `retire` follow the day's own che
    end clears it), so a timeline's first run gets the least. Granted, not earned: no quest or
    record counts it. In a later timeline's first run, the wave 1
    achievement's credits on top ([achievements.md](achievements.md), *Wave achievements*).
+   With the credits come `stipend_propellant` (Matt, 541; `career::starting_propellant`), the same every
+   run, granted alike: never produced, on top of whatever else the run starts with.
 5. Bonus buildings from completed projects (`starting_buildings` rewards): owned and active, outside the cost curve
    ([buildings.md](buildings.md)), taking no land.
 6. Every building now held is recorded as owned in the career.
@@ -151,6 +153,7 @@ to run 1, keeping less than a retirement does: [timeline.md](timeline.md).
 |---|---|---|---|
 | `credits_bonus_fraction` | 0.1 | 0 to 10 | The Selene stipend: this fraction of the timeline's best run's credits earned (whole credits). |
 | `credits_bonus_min` | 1000 | 0 to 100000000 | The Selene stipend: the least it is, in every run after Act 1. |
+| `stipend_propellant` | 20 | 0 to 1000000 | The Selene stipend's propellant, the same in every run after Act 1. |
 | `boredom_resistance_max` | 0.25 | 0 to 1 | Boredom resistance's cut to boredom growth for a longest run lasting the whole timeline (0 at an idle run's length, linear between). |
 | `gap_days` | 2920 | 0 to 100000 | Days of the retirement gap, simulated day by day (slow systems only). |
 <!-- /params -->

@@ -4094,6 +4094,10 @@ Run {run} starts with
 
 Selene stipend
 
+### `panels:retirement.stipend_amounts.text` bd743168
+
+{credits} · {propellant}
+
 ### `panels:retirement.credit_mult.text` 92546aed
 
 {mult} on all credits

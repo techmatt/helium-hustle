@@ -8,8 +8,8 @@ while run day > 0
     20x sell cloud compute
   10x load pads
   launch pads
-  if propellant < 20
-    20x buy propellant
+  if propellant < 16
+    16x buy propellant
   if energy per day < 4
     build solar_panel
   else

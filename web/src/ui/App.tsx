@@ -25,7 +25,7 @@ import {
 } from '../store';
 import { QuestPicture, Sky, scenePanel } from './art';
 import { Buildings } from './Buildings';
-import { Bar, BoredomBar, Mechanics, PopupPause, RateCell, Section, isCapped, navShown, onPopupPause, surplusUsed, LastCredits, PanelLine } from './common';
+import { Bar, BoredomBar, Mechanics, PopupPause, RateCell, Section, isCapped, navShown, onPopupPause, surplusUsed, LastCredits, PanelLine, ResChip, name } from './common';
 import { projectArt } from './cardArt';
 import { EffectGroups } from './effectLines';
 import type { View } from '../engine';
@@ -668,8 +668,24 @@ function Summary({ s }: { s: Store }) {
               <tr>
                 <td><PanelLine id="retirement.stipend" /></td>
                 <td class="num" data-testid="summary-stipend">
-                  <span {...tip(v.career.starting_credits_rule)}>{num(v.career.starting_credits)}</span>
-                  <Delta now={v.career.starting_credits} was={base?.starting_credits} places={0} show={(d) => num(d)} />
+                  <PanelLine
+                    id="retirement.stipend_amounts"
+                    vars={{
+                      credits: (
+                        <>
+                          <span {...tip(v.career.starting_credits_rule)}>
+                            <ResChip v={v} id="credits" /> {num(v.career.starting_credits)} {name(v, 'credits')}
+                          </span>
+                          <Delta now={v.career.starting_credits} was={base?.starting_credits} places={0} show={(d) => num(d)} />
+                        </>
+                      ),
+                      propellant: (
+                        <span data-testid="summary-stipend-propellant">
+                          <ResChip v={v} id="propellant" /> {num(v.career.starting_propellant)} {name(v, 'propellant')}
+                        </span>
+                      ),
+                    }}
+                  />
                 </td>
               </tr>
               <tr>

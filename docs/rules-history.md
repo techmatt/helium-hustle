@@ -13,6 +13,7 @@ cap does its item move every row but the newest ten, as they are, to a new part
 
 | Revision | Item | What changed | Why |
 |---|---|---|---|
+| 235 | 541_easier_early_launches | A Load places 4 cargo (was 3; Shipping Efficiency's stays 5 and costs 250 science, was 500); a pad launch burns 16 propellant (was 20), 8 with Momentum Tether; the Selene stipend gives 20 propellant beside its credits. 234 → 235. | Matt (Dec 28): getting the first launches out was too painful early in a run. |
 | 234 | 539_starter_projects_to_6k | The Foundation Grant (was 10,000) and Blueprint Archive (was 12,000) cost 6,000 credits; their other costs stay. 233 → 234. | Matt (Dec 28): a high price on the starters mostly delays the game. |
 | 233 | 538_project_costs_round_2 | Six projects ([costs](rules/costs.md), *Projects*): the Foundation Grant costs more, Regolith among it, and gives 2 free Solar Panels (was 3); Lunar Cartography costs half, cuts land 20% (was 15%) and Excavators make 15% more; Blueprint Archive, Speculator Dossier and Universal Research Archive cost more, the AI Consciousness Act fewer circuits. 232 → 233. | Matt (Dec 28): his rulings on 537's proposal. |
 | 232 | 537_project_costs_and_sim_players | Thirteen projects cost more, mostly two to three times the credits ([costs](rules/costs.md), *Projects*); ships and the rest as they were. 231 → 232. | Matt (Dec 27): projects were too cheap; funding one should be a real tradeoff. |

@@ -247,20 +247,25 @@ fn starts_as_shown(r: &Rules, g: &GameState) -> Vec<StartRow> {
 
 /// (536) The Selene stipend: a tenth of the timeline's best run's credits, at least 1,000, in every
 /// run after Act 1, a later timeline's first included; none in Act 1. The run's credits, the
-/// view's figure and its rule agree, and none of it counts as earned.
+/// view's figure and its rule agree, and none of it counts as earned. (541) 20 propellant beside
+/// them, more than a launch burns, never produced.
 #[test]
 fn every_run_after_act_1_starts_with_the_selene_stipend() {
     let r = rules();
     let mut act1 = r.new_game(3);
     assert_eq!((act1.amount("credits"), r.view(&act1).career.starting_credits), (Fx::ZERO, Fx::ZERO));
     crate::modules::career::new_run(&r, &mut act1);
-    assert_eq!(act1.amount("credits"), Fx::ZERO);
+    assert_eq!((act1.amount("credits"), act1.amount("propellant")), (Fx::ZERO, Fx::ZERO));
+    assert_eq!(r.view(&act1).career.starting_propellant, Fx::ZERO);
     for (best, stipend) in [("0", "1000"), ("3000", "1000"), ("10009", "1000"), ("30000", "3000")] {
         let mut g = revealed(&r, 3);
         g.run.stats.credits_earned = f(best);
         crate::modules::career::retire(&r, &mut g, false);
         assert_eq!(g.amount("credits"), f(stipend), "after a best run of {best}");
         assert_eq!(r.view(&g).career.starting_credits, f(stipend));
+        assert_eq!((g.amount("propellant"), r.view(&g).career.starting_propellant), (f("20"), f("20")));
+        assert!(g.amount("propellant") >= crate::modules::shipments::fuel(&r, &g));
+        assert!(!g.run.today.produced.contains_key("propellant") && !g.run.today.flows.contains_key("propellant"));
         assert_eq!(g.run.stats.credits_earned, Fx::ZERO);
         assert_eq!(g.career.best_run_credits, f(best), "the stipend is in no record");
         assert_eq!(g.saga.timeline.as_ref().unwrap().credits_earned, Fx::ZERO);
@@ -273,7 +278,7 @@ fn every_run_after_act_1_starts_with_the_selene_stipend() {
         r.advance(&mut g, 1);
     }
     assert_eq!((g.career.best_run_credits, g.career.run_number, g.run.day), (Fx::ZERO, 1, 0));
-    assert_eq!(g.amount("credits"), f("1000"));
+    assert_eq!((g.amount("credits"), g.amount("propellant")), (f("1000"), f("20")));
 }
 
 /// Done-when: the Retirement page's list is what the next run really starts with, each part from
@@ -291,6 +296,8 @@ fn the_next_start_is_what_a_retirement_gives() {
         label(&rows, "credits"),
         ["Selene stipend (10% of your best run's credits this timeline, at least 1,000)"]
     );
+    assert_eq!(label(&rows, "propellant"), ["Selene stipend"]);
+    assert_eq!(rows.iter().find(|x| x.id == "propellant").unwrap().amount, r.p.career.stipend_propellant);
     assert_eq!(label(&rows, "land"), ["Every run"]);
     assert_eq!(label(&rows, "processors"), ["The buildings you start with"]);
     // This run beats it: the best run is this one.
@@ -322,7 +329,9 @@ fn the_next_start_is_what_a_retirement_gives() {
     assert_eq!(label(&rows, &kept), ["Researched for good"]);
     assert_eq!(label(&rows, "insight"), ["Carried over from this run"]);
     assert_eq!(label(&rows, "science").len(), 2, "the project's and 2.a's");
-    assert_eq!(label(&rows, "credits").len(), 2, "the stipend and the talent's");
+    for res in ["credits", "propellant"] {
+        assert_eq!(label(&rows, res).len(), 2, "the stipend's and the talent's {res}");
+    }
     assert!(rows.iter().any(|x| x.kind == "ideology" && x.id == "humanist"));
     // The scripted game's states, as they come.
     for g in super::script_game().iter().step_by(4) {

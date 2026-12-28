@@ -34,6 +34,12 @@ pub static DEF: ModuleDef = ModuleDef {
                 "the Selene stipend: the least it is, in every run after Act 1",
             ),
             param(
+                "stipend_propellant",
+                K::Fx,
+                Some(("0", "1000000")),
+                "the Selene stipend's propellant, the same in every run after Act 1",
+            ),
+            param(
                 "boredom_resistance_max",
                 K::Fx,
                 Some(("0", "1")),
@@ -54,6 +60,7 @@ pub static DEF: ModuleDef = ModuleDef {
 pub struct Params {
     pub credits_bonus_fraction: Fx,
     pub credits_bonus_min: Fx,
+    pub stipend_propellant: Fx,
     pub boredom_resistance_max: Fx,
     pub gap_days: u64,
 }
@@ -63,6 +70,7 @@ impl Params {
         Ok(Params {
             credits_bonus_fraction: mc.fx("credits_bonus_fraction"),
             credits_bonus_min: mc.fx("credits_bonus_min"),
+            stipend_propellant: mc.fx("stipend_propellant"),
             boredom_resistance_max: mc.fx("boredom_resistance_max"),
             gap_days: mc.int("gap_days") as u64,
         })
@@ -154,6 +162,16 @@ pub fn starting_credits(r: &Rules, g: &GameState) -> Fx {
     }
     let share = (g.career.best_run_credits * r.p.career.credits_bonus_fraction).floor_whole();
     share.max(r.p.career.credits_bonus_min)
+}
+
+/// (541, Matt) The propellant the Selene stipend gives beside its credits: enough for a first launch,
+/// the same in every run after Act 1. Granted, never produced.
+pub fn starting_propellant(r: &Rules, g: &GameState) -> Fx {
+    if act1(g) {
+        Fx::ZERO
+    } else {
+        r.p.career.stipend_propellant
+    }
 }
 
 /// Act 1 (288): the career before the Deep Space Telescope's completion, which sets
@@ -331,6 +349,7 @@ fn new_run_noted(r: &Rules, g: &mut GameState, mut ledger: Option<&mut Ledger>) 
     note(g, Origin::Kept);
     let credits = starting_credits(r, g);
     g.add(CREDITS, credits);
+    g.add(super::shipments::PROPELLANT, starting_propellant(r, g));
     note(g, Origin::Stipend);
     // 290: wave 1's achievement, a later timeline's first run (granted, not earned).
     g.add(CREDITS, super::achievements::first_run_credits(g));

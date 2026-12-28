@@ -38,6 +38,20 @@ No-cargo pads and why no pad launches itself: [act1.md](act1.md); speculators an
   (manual too); a pad can launch only with that much energy on hand, and Launch Pads
   checks pad by pad, so energy can run out partway (the pad keeps its cargo). A full
   pad's card shows an energy shortfall as it does a propellant one. Momentum Tether halves it (513).
-- **One Load, one pad (Matt, Dec 26; 513).** A Load Pads run places one Load in all, 3 cargo (5 with
+- **One Load, one pad (Matt, Dec 26; 513).** A Load Pads run places one Load in all, 4 cargo (541; 5 with
   Shipping Efficiency); what doesn't fit goes on to the next pad. The relation he wants: one
   processor keeps two full-size pads busy (20 Loads of 5, 20 days away).
+- **Easier early launches (Matt, Dec 28; 541).** The first launches of a run were too painful to get out. Loading and
+  fuel ease there, and the late game stays about as hard as 513 made it:
+
+  | What | Was | Now |
+  |---|---|---|
+  | Cargo a Load places | 3 | 4 |
+  | Shipping Efficiency's Load | 5 | 5 |
+  | Shipping Efficiency's cost | 500 science | 250 science |
+  | Propellant a pad launch burns | 20 | 16 |
+  | Momentum Tether | halves propellant and energy | the same, so 8 propellant |
+  | Selene stipend | credits | the same credits, and 20 propellant |
+
+  Shipping Efficiency is cheaper because it now adds 1 cargo a Load, not 2: half the price keeps its payback. 16 was
+  chosen so that half of it is a whole number. First Light's once-a-career 20 propellant stays, a little over one launch.

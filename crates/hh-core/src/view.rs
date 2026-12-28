@@ -811,6 +811,8 @@ pub struct CareerView {
     pub starting_credits: Fx,
     /// Its rule, for its hover.
     pub starting_credits_rule: String,
+    /// (541) The propellant the stipend gives beside them.
+    pub starting_propellant: Fx,
     /// The boredom growth multiplier from the career's longest run (371: boredom resistance).
     pub boredom_resistance: Fx,
     /// (458) Over every timeline (`Saga::ideology_record`), not the timeline's bests of that name.

@@ -3,7 +3,7 @@
 # shipped economy (Quick Study's five: the `quick_study` set).
 #
 # A run starts with a Data Center and a Solar Panel; the 20 others cost ~1,500 credits: the
-# Selene stipend's 1,000 or more (536), the Cortex's Head start's 500, and the rest from the
+# Selene stipend's 1,000 or more (536; and a launch's propellant, 541), the Cortex's Head start's 500, and the rest from the
 # earner's compute (5 a go, 3 processors). The opening leans on Head start's goods too (100
 # titanium, circuits, regolith and ice each run: hypervisor.txt), so it was not sized for runs
 # before that is taken (timeline 1's first). A run's 30 land holds ~20

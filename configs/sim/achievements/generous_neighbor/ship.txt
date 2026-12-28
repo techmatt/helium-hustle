@@ -2,5 +2,5 @@
 # propellant once a pad is built.
 load pads he3
 launch pads he3
-if launch_pad owned > 0 and propellant < 20
-  20x buy propellant
+if launch_pad owned > 0 and propellant < 16
+  16x buy propellant

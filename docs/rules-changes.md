@@ -53,7 +53,9 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   with its first candidate, before tuning on it: the tier, autopilot, live and hands-off tests
   play Act 1's one long run and show tutorial fallout first (310 gated its levers to Act 2).
   A change to a launch pad's size, return or fuel, or to anything else the first run is played
-  by, also runs `npm run e2e`: it plays that opening (501's 80-cargo pad stalled it).
+  by, also runs `npm run e2e`: it plays that opening (501's 80-cargo pad stalled it). `e2e.mjs` and
+  `qa.mjs` hold a launch's propellant and a Load's cargo as literals, and `e2e.mjs` the days Market
+  Cornering takes at full funding: a change to any of them edits those too.
   A change to how programs run reworks the generalist before any hands-free read: it plays
   every career up to the hand-over, so a set read behind a stalled generalist says nothing
   about the set (430). It also runs `npm run e2e` (~2.5-3.5 min; its program sections

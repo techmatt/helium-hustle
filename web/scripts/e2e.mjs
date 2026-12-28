@@ -369,7 +369,10 @@ async function playOpening() {
       for (const p of pages) if (p.kind === 'payoff') paid.add(p.quest);
       console.log(`     story modal (day ${d0}): ${pages.map((p) => `${p.quest}/${p.kind}`).join(', ')}; task "${last?.task ?? ''}"`);
       await sleep(100);
-      check(await exists('#speeds button[data-speed="10"][aria-pressed="true"]'), `the modal's last page resumes 10x (${last?.quest})`);
+      // At 10x the next day can open another story modal within that wait (Full Load's, then the
+      // speculators'), which holds the clock again: that the clock ran to it is the resume.
+      check(await exists('#speeds button[data-speed="10"][aria-pressed="true"]')
+        || (await exists('[data-testid="story-modal"]') && (await day()) > d0), `the modal's last page resumes 10x (${last?.quest})`);
       continue;
     }
     const s = await look();
@@ -451,9 +454,9 @@ async function playOpening() {
         continue;
       }
       if (pad.good === good && pad.cargo < need) {
-        if ((s.res[good] ?? 0) >= 3) cmd = 'load_pads';
+        if ((s.res[good] ?? 0) >= 4) cmd = 'load_pads';
         else if (good === 'titanium' && credits >= 25) cmd = 'buy_titanium';
-      } else if (pad.good === good && (s.res.propellant ?? 0) < 20 && credits >= 12) cmd = 'buy_propellant';
+      } else if (pad.good === good && (s.res.propellant ?? 0) < 16 && credits >= 12) cmd = 'buy_propellant';
     } else if (goal) cmd = shortCommand(b[goal[0]].short, credits) ?? cmd;
     await runOnly(cmd, s.lines);
     await sleep(60);
@@ -1698,7 +1701,7 @@ async function readability() {
   await checkAct(picked.value === 'he3' && !picked.dot,`picking He-3 clears No cargo and its dot: ${JSON.stringify(picked)}`);
   const lines = await evaluate(`[...document.querySelectorAll('.lines li')].map((li) => li.dataset.command)`);
   await runOnly('load_pads', lines);
-  // Helium-3 caps at 20 and a load moves 3: top it up and play 4 days, 9 times.
+  // Helium-3 caps at 20 and a load moves 4: top it up and play 4 days, 9 times.
   await debugMenu();
   for (let i = 0; i < 9; i++) {
     await grant('he3', '20');
@@ -1716,7 +1719,7 @@ async function readability() {
       status: p.querySelector('.pad-status').textContent, ready: p.classList.contains('ready'),
       go: p.querySelector('[data-testid="launch-0"]').classList.contains('go'), dot: !!document.querySelector('[data-testid="pads-ready"]') };
   })()`);
-  check(short.fuel.endsWith('19.4 / 20 Propellant') && short.fueled === 'false' && short.status !== 'Ready' && !short.ready && !short.go && !short.dot,
+  check(short.fuel.endsWith('15.4 / 16 Propellant') && short.fueled === 'false' && short.status !== 'Ready' && !short.ready && !short.go && !short.dot,
     `a full pad short on fuel: the shortage said, not Ready: ${JSON.stringify(short)}`);
   // The pads are the panel's first section: scroll only the middle column to them.
   const toPads = `document.querySelector('.col-mid').scrollTop = 0`;
@@ -1746,7 +1749,7 @@ async function readability() {
       status: p.querySelector('.pad-status').textContent, ready: p.classList.contains('ready'),
       go: p.querySelector('[data-testid="launch-0"]').classList.contains('go'), dot: !!document.querySelector('[data-testid="pads-ready"]') };
   })()`);
-  check(ready.fuel.trim() === '20 Propellant' && ready.fueled === 'true' && ready.status === 'Ready' && ready.ready && ready.go && ready.dot,
+  check(ready.fuel.trim() === '16 Propellant' && ready.fueled === 'true' && ready.status === 'Ready' && ready.ready && ready.go && ready.dot,
     `fuel enough: Ready, green Launch, green border, nav dot: ${JSON.stringify(ready)}`);
   // Unfold Events: its count clears after about a second on screen, with no click on an item.
   await click('[data-testid="events-list"] .fold-head');
@@ -2018,7 +2021,7 @@ async function everyPanel() {
   await evaluate(`[...document.querySelectorAll('.card.project[data-id="market_cornering"] button[data-tip^="Maximum project funding"]')].forEach((b) => b.click())`);
   await waitFor(`/Done in \\d+ days/.test(document.querySelector('.card.project[data-id="market_cornering"]')?.textContent ?? '')`, 'days to done', 5000);
   const fundedText = await evaluate(`document.querySelector('.card.project[data-id="market_cornering"]').textContent`);
-  check(/Done in 125 days/.test(fundedText), `a funded project shows its days to done: ${(fundedText.match(/Done in \d+ days?/) ?? ['none'])[0]}`);
+  check(/Done in 300 days/.test(fundedText), `a funded project shows its days to done: ${(fundedText.match(/Done in \d+ days?/) ?? ['none'])[0]}`);
   await shot('projects-funded');
   const tiles = await evaluate(`[...document.querySelectorAll('.nav-tile')].map((t) => t.dataset.nav)`);
   // The tiles that open a takeover (cdp.mjs's TAKEOVER_TILES: Programs, section 10, and

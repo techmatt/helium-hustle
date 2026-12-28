@@ -110,6 +110,7 @@ f00725af against c6ed4cfb, and ddd220a6 on the Nationalist), and 7109-7120 of th
 revision 233: `timelines --timelines 2 --ideology nationalist --json`, skilled, medium and casual, 53b1cc2f against the branch, and
 its `want_project=2` arms), and again (539's third side, revision 234: the same command, and casual and skilled with one
 price put back), and a third time (540: the Grant first until its goods are paid). 7169-7180 (540's fresh read: the same
-command, all three tiers, cc81e67c against the branch).
+command, all three tiers, cc81e67c against the branch). 7181-7192 (541's before/after read, revision 235: the same command,
+all three tiers, 7a90f781 against 1ed8b12d).
 
-Next free: 7181
+Next free: 7193

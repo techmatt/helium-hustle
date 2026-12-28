@@ -6,8 +6,8 @@
 @include plain_opening
 40x sell cloud compute
 while returning pads = 0
-  if propellant < 20
-    20x buy propellant
+  if propellant < 16
+    16x buy propellant
   10x load pads
   launch pads
 # Helium-3 has paid for the circuits' part of the base.
@@ -27,8 +27,8 @@ until done:
 while returning pads = 0
   if credits < 300
     20x sell cloud compute
-  if propellant < 20
-    20x buy propellant
+  if propellant < 16
+    16x buy propellant
   10x load pads
   launch pads
 until done:
@@ -39,6 +39,6 @@ while run day > 0
     20x sell cloud compute
   20x buy propellant
   if propellant > 40
-    7x load pads propellant
+    6x load pads propellant
   10x load pads circuits
   launch pads

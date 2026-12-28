@@ -68,7 +68,7 @@ pub const CASES: &[Case] = &[
     Case::Grow { id: "regolith_processing", why: "half as much regolith again from the Excavators owned, whose sixth copy costs more than the science" },
     Case::Grow { id: "dream_protocols", why: "a Dream a day holds a run's boredom level for its last thousand days, where a retirement costs 8 years with nobody playing" },
     Case::Grow { id: "precision_lithography", why: "half as many Circuit Boards again, the good that pays most" },
-    Case::Grow { id: "shipping_efficiency", why: "5 cargo a Load, not 3: a pad full in 20 of the program's days, not 34, and 27 less energy for it" },
+    Case::Grow { id: "shipping_efficiency", why: "5 cargo a Load, not 4: a pad full in 20 of the program's days, not 25, and 10 less energy for it" },
     Case::Grow { id: "rapid_cycling", why: "launches pay 20% more and pads are back in 10 days, not 20, once Aerospace opens it" },
     Case::Grow { id: "momentum_tether", why: "half the propellant and half the energy a launch, once Aerospace opens it" },
     Case::Earner { command: "run_simulations", why: "the expert's credits: no boredom a step where Sell Cloud Compute adds some, so a run lasts and earns far longer; its ice from extractors" },

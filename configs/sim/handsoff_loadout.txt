@@ -43,7 +43,7 @@ build storage_depot up to 1
 set pads he3 up to 1
 10x load_pads
 launch pads
-if propellant < 20 and owned refinery > 0
+if propellant < 16 and owned refinery > 0
   10x buy_propellant
 if credits > 1000
   build refinery up to 2

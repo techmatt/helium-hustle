@@ -50,6 +50,9 @@ pub struct MarketRead {
     pub research_days: [u32; 3],
     /// Times each was bought (research lasts a run, so each run buys it again).
     pub research_bought: [u32; 3],
+    /// (541) Each run's day of its first launch, in run order; none for a run without one. A
+    /// timeline that fell ends with the next one's first run, always none.
+    pub first_launch: Vec<Option<u64>>,
 }
 
 /// The research [`MarketRead::research_days`] counts.
@@ -114,6 +117,12 @@ impl Tracker {
         }
         if !counted {
             return;
+        }
+        if new_run || r.first_launch.is_empty() {
+            r.first_launch.push(None);
+        }
+        if let Some(day) = r.first_launch.last_mut().filter(|d| d.is_none() && s.shipments > 0) {
+            *day = Some(g.run.day);
         }
         r.credits += rise(now.0, c, new_run);
         r.launch_credits += rise(now.1, l, new_run);

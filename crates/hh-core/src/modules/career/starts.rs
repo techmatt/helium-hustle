@@ -30,7 +30,7 @@ pub enum Origin {
     EveryRun,
     /// The ended run's own, kept.
     Kept,
-    /// The Selene stipend (`career::starting_credits`).
+    /// The Selene stipend (`career::starting_credits`, `career::starting_propellant`).
     Stipend,
     /// A completed project.
     Project(&'static str),

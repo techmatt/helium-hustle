@@ -81,7 +81,9 @@ pub fn next_start(r: &Rules, g: &GameState) -> Vec<StartRow> {
             "Carried over, faded by retiring".to_string()
         }
         Origin::Kept => "Carried over from this run".to_string(),
-        Origin::Stipend => format!("Selene stipend ({})", stipend_rule(r, best)),
+        // The rule is the credits'; its propellant (541) is the same every run.
+        Origin::Stipend if p.id == economy::CREDITS => format!("Selene stipend ({})", stipend_rule(r, best)),
+        Origin::Stipend => "Selene stipend".to_string(),
         Origin::Project(id) | Origin::Event(id) => super::name(id),
         Origin::Wave => "Wave achievement".to_string(),
         Origin::Modifier(key) => {
@@ -213,6 +215,7 @@ pub(super) fn career(r: &Rules, g: &GameState) -> CareerView {
         best_run_days: g.career.best_run_days,
         starting_credits: career::starting_credits(r, g),
         starting_credits_rule: stipend_rule(r, g.career.best_run_credits),
+        starting_propellant: career::starting_propellant(r, g),
         boredom_resistance: career::boredom_resistance(r, g),
         max_ideology_ranks: g.saga.ideology_record.clone(),
     }

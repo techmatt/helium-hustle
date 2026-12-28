@@ -691,6 +691,7 @@ fn the_telescope_retires_act_1s_run_into_2120() {
     assert_eq!(g.career.best_run_credits, Fx::ZERO);
     assert_eq!(g.career.lifetime.credits_earned, lifetime + f("50000"), "lifetime counts it");
     assert_eq!(g.amount("credits"), f("1000"), "the stipend's least (536)");
+    assert_eq!(g.amount("propellant"), f("20"), "and its propellant (541)");
     assert_eq!(g.run.stats.credits_earned, Fx::ZERO, "granted, not earned");
     let t = g.saga.timeline.as_ref().expect("timeline 1 started");
     assert_eq!(crate::modules::timeline::year_of(&r, t.day), 2120, "the gap moves no calendar");

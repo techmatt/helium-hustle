@@ -282,11 +282,6 @@ pub(super) fn when(first: Clause, and: Option<Clause>) -> Entry {
     Entry::new(Op::If { when: Condition { first, rest } })
 }
 
-/// Propellant a launch burns and He-3 a load moves (mirror configs/baseline.json
-/// `fuel_per_pad` 20 and `load_per_execution` 3).
-pub(super) const FUEL: i64 = 20;
-pub(super) const LOAD: i64 = 3;
-
 /// The main program with conditions, written from the view: its numbers are
 /// percents of the caps now and its pad lines read the pads now, so the text
 /// changes (and is rewritten) when a cap or the pad count does. Every `if`
@@ -316,14 +311,15 @@ pub(super) fn ship_cycle(
     let idle = |cmp, n: i64| clause(Reading::IdlePads, cmp, n);
     let mut lines = Vec::new();
     let pads = v.pads.len() as i64;
-    if pads > 0 {
-        let batch = cap(v, "he3").map_or(Fx::from_int(LOAD * ship_loads), |c| c.min(Fx::from_int(LOAD * ship_loads)));
-        let loads = (batch.floor_int() / LOAD).max(1);
+    if let Some(pad) = v.pads.first() {
+        let load = pad.load.floor_int().max(1);
+        let batch = cap(v, "he3").map_or(Fx::from_int(load * ship_loads), |c| c.min(Fx::from_int(load * ship_loads)));
+        let loads = (batch.floor_int() / load).max(1);
         lines.extend([
-            when(stock_below(v, FUEL_RES, Fx::from_int(FUEL)), Some(idle(Cmp::Lt, pads))),
+            when(stock_below(v, FUEL_RES, pad.fuel), Some(idle(Cmp::Lt, pads))),
             e(roles::buy(FUEL_RES), 1).indent(),
             pad_line(true),
-            when(stock_at_least(v, "he3", Fx::from_int(LOAD * loads)), None),
+            when(stock_at_least(v, "he3", Fx::from_int(load * loads)), None),
         ]);
         // With no pad to take cargo (full, or returning from a launch) the line is done, a
         // day and no energy.

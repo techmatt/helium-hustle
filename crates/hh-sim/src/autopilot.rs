@@ -558,7 +558,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "slow lane: a career on the autopilot through two falls, ~16,000 ticks (~17 s)"]
+    #[ignore = "slow lane: a career on the autopilot through two falls, ~30,000 ticks"]
     fn a_fresh_career_on_the_autopilot_reaches_every_step() {
         let (c, ms, g) = fresh(2);
         let boost = Some(parse_boost(DEFAULT_BOOST).unwrap());
@@ -572,22 +572,23 @@ mod tests {
         // timeline's runs from 2100 to the same arrival, Telescope or not.
         use hh_core::modules::projects::completed;
         let r = hh_core::Rules::new(&c).unwrap();
-        // Each global project the drivers fund again after a timeline's end (below): the
-        // later timelines in which it stood complete at some tick.
-        let refund = ["blueprint_archive"];
+        // A global project the drivers fund after the first timeline (below): the later
+        // timelines in which it stood complete at some tick. (541: the Blueprint Archive until
+        // then; at 6,000 credits, 539, these players pay for it only from timeline 5 on, or never.)
+        let later = ["artificial_cognition"];
         struct Seen {
             prev: (Option<hh_core::state::Timeline>, u32),
             first: Option<u64>,
             retire_moves: u64,
             unbuilt_days: u64,
-            refunded: Vec<BTreeSet<u32>>,
+            funded: Vec<BTreeSet<u32>>,
         }
         let mut seen = Seen {
             prev: (ap.state().saga.timeline.clone(), ap.state().career.retirements),
             first: None,
             retire_moves: 0,
             unbuilt_days: 0,
-            refunded: vec![BTreeSet::new(); refund.len()],
+            funded: vec![BTreeSet::new(); later.len()],
         };
         // Checked after every tick against the state after the one before (the player's
         // look between them included), as a loop of `step(1)` would, without a status a
@@ -595,9 +596,9 @@ mod tests {
         let check = |seen: &mut Seen, g: &GameState| {
             let (was, retirements) = std::mem::replace(&mut seen.prev, (g.saga.timeline.clone(), g.career.retirements));
             if let Some(t) = g.saga.timeline.as_ref().filter(|t| t.number > 1) {
-                for (k, id) in refund.iter().enumerate() {
+                for (k, id) in later.iter().enumerate() {
                     if completed(g, id) {
-                        seen.refunded[k].insert(t.number);
+                        seen.funded[k].insert(t.number);
                     }
                 }
             }
@@ -656,7 +657,7 @@ mod tests {
         let wall =
             main.iter().position(|x| x.id.starts_with("quest:qearths_armada")).expect("Earth's Armada is a main step");
         // Played in chunks, stopping once everything asserted below holds: every main step
-        // before the wall met, the clock's checks seen, two falls (tick ~16,000 on seed 2).
+        // before the wall met, the clock's checks seen, two falls (tick ~30,000 on seed 2).
         // Until 346 a side step not yet met played on to the budget so the printed list
         // missed nothing a longer run meets; with side steps the autopilot never meets, every
         // run played all 60,000 ticks (~31 s), for a printout. The list is now "by the stop".
@@ -673,7 +674,7 @@ mod tests {
             let settled = seen.first.is_some()
                 && seen.retire_moves > 0
                 && seen.unbuilt_days > 0
-                && seen.refunded.iter().all(|t| !t.is_empty())
+                && seen.funded.iter().all(|t| !t.is_empty())
                 && ap.state().saga.ended >= 2
                 && ap.state().career.completed_quests.contains("qartificial_cognition")
                 && main[..wall].iter().all(|x| !st.left.contains(&x.name));
@@ -684,7 +685,7 @@ mod tests {
         if looked {
             check(&mut seen, ap.state());
         }
-        let Seen { first, retire_moves, unbuilt_days, refunded, .. } = seen;
+        let Seen { first, retire_moves, unbuilt_days, funded, .. } = seen;
         println!("stopped: tick {} after {} ticks played (budget 60,000)", st.tick, st.ticks_played);
         assert!(
             first.is_some_and(|d| (29_000..=29_200).contains(&d)),
@@ -704,12 +705,11 @@ mod tests {
         assert!(early.is_empty(), "main-quest steps before Earth's Armada left: {early:?}");
         assert!(!ap.state().saga.victory && !st.reached, "no ending: the battle is lost");
         assert!(ap.state().career.completed_quests.contains("qartificial_cognition"), "2.2 Artificial Cognition: met");
-        // Each fall is a temporal reset that takes the global projects' effects; the
-        // drivers fund them again (084) in some later timeline.
+        // Each fall is a temporal reset; the drivers still fund global projects after it (084).
         assert!(ap.state().saga.ended >= 2, "falls: {}", ap.state().saga.ended);
-        println!("re-funded in later timelines: {refunded:?}");
-        for (k, id) in refund.iter().enumerate() {
-            assert!(!refunded[k].is_empty(), "{id} re-funded in a later timeline");
+        println!("funded in later timelines: {funded:?}");
+        for (k, id) in later.iter().enumerate() {
+            assert!(!funded[k].is_empty(), "{id} funded in a later timeline");
         }
     }
 }

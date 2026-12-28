@@ -1246,6 +1246,8 @@ export interface CareerView {
   /** (536) The Selene stipend the next run starts with, and its rule. */
   starting_credits: Fx;
   starting_credits_rule: string;
+  /** (541) The propellant it gives beside them. */
+  starting_propellant: Fx;
   boredom_resistance: Fx;
   max_ideology_ranks: Record<string, number>;
 }

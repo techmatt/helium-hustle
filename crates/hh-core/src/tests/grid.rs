@@ -151,7 +151,7 @@ fn the_mass_driver_loads_by_segment_and_launches_on_an_energy_pulse() {
     assert!(lift > Fx::ONE);
     let two = (f("5") * lift).mul_int(2);
     let d = r.view(&h).mass_driver.unwrap();
-    assert_eq!((d.per_day, d.load_math.value, d.load_math.base), (two, two, f("3")));
+    assert_eq!((d.per_day, d.load_math.value, d.load_math.base), (two, two, r.p.shipments.load_per_execution));
     r.advance(&mut h, 1);
     assert_eq!(h.run.driver.cargo, two);
 }
@@ -170,6 +170,7 @@ fn no_cargo_stops_the_mass_driver_and_keeps_what_is_aboard() {
     g.career.flags.insert(crate::modules::programs::IF_FLAG.into());
     own(&mut g, "mass_driver", 2);
     own(&mut g, "storage_depot", 5);
+    let two = r.p.shipments.load_per_execution.mul_int(2);
     let day = |g: &mut GameState| {
         set(g, "he3", "100");
         r.advance(g, 1);
@@ -179,7 +180,7 @@ fn no_cargo_stops_the_mass_driver_and_keeps_what_is_aboard() {
     };
     good(&mut g, "he3");
     day(&mut g);
-    assert_eq!(g.run.driver.cargo, f("6"), "two segments' Loads, no program");
+    assert_eq!(g.run.driver.cargo, two, "two segments' Loads, no program");
     // The line stops it, once: then it is done.
     let line = Entry::new(crate::program_text::parse_op("set mass driver no cargo").unwrap());
     assert!(matches!(&line.op, crate::state::Op::Act { verb: Verb::SetMassDriver, target: Some(t), .. }
@@ -191,7 +192,7 @@ fn no_cargo_stops_the_mass_driver_and_keeps_what_is_aboard() {
     assert_eq!(crate::tests::outcomes(&g)[0], Some(O::Ran));
     day(&mut g);
     assert_eq!(crate::tests::outcomes(&g)[0], Some(O::Done));
-    assert_eq!(g.run.driver.cargo, f("6"), "stopped, its cargo kept");
+    assert_eq!(g.run.driver.cargo, two, "stopped, its cargo kept");
     let v = r.view(&g).mass_driver.unwrap();
     assert_eq!((v.good, v.aboard.as_deref()), (None, Some("he3")));
     // 516: why it doesn't launch: no storage for the pulse, or no segment working.
@@ -213,12 +214,12 @@ fn no_cargo_stops_the_mass_driver_and_keeps_what_is_aboard() {
     crate::tests::support::put_ok(&r, &mut g, Vec::new());
     good(&mut g, "he3");
     day(&mut g);
-    assert_eq!(g.run.driver.cargo, f("12"));
+    assert_eq!(g.run.driver.cargo, two.mul_int(2));
     // Stopped, then another good: the cargo returns.
     r.apply(&mut g, &Action::SetMassDriverGood { good: None }).unwrap();
     let held = g.amount("he3");
     good(&mut g, "titanium");
-    assert_eq!((g.amount("he3") - held, g.run.driver.cargo), (f("12"), Fx::ZERO));
+    assert_eq!((g.amount("he3") - held, g.run.driver.cargo), (two.mul_int(2), Fx::ZERO));
     // A save made before 513 holds no `stopped`.
     let old = serde_json::from_str::<crate::state::Driver>(r#"{"good":"he3","cargo":"4"}"#).unwrap();
     assert!(!old.stopped);
@@ -304,7 +305,7 @@ fn the_launch_research_cuts_energy_and_the_return() {
     let mut g = with_tech(&r, &[]);
     let read = |g: &GameState| (shipments::fuel(&r, g), shipments::launch_energy(&r, g), shipments::return_days(&r, g));
     let (fuel, energy, days) = read(&g);
-    assert_eq!(days, 20);
+    assert_eq!((fuel, days), (f("16"), 20));
     g.run.research.insert("momentum_tether".into());
     assert_eq!(read(&g), (fuel * f("0.5"), energy * f("0.5"), 20));
     g.run.research.insert("rapid_cycling".into());

@@ -47,8 +47,8 @@ fn shipments_load_launch_pay_and_cool_down() {
     r.apply(&mut g, &Action::SetPadGood { pad: 0, good: Some("he3".into()) }).unwrap();
     program(&r, &mut g, &[("load_pads", 1)]);
     r.advance(&mut g, 1);
-    assert_eq!(g.run.pads[0].cargo, f("3"));
-    assert_eq!(g.amount("he3"), f("17"));
+    assert_eq!(g.run.pads[0].cargo, f("4"));
+    assert_eq!(g.amount("he3"), f("16"));
     // A full pad with fuel launches for base value × demand × cargo.
     g.run.pads[0].cargo = r.p.shipments.pad_cargo_capacity;
     set(&mut g, "propellant", "25");
@@ -58,7 +58,7 @@ fn shipments_load_launch_pay_and_cool_down() {
     assert_eq!(pay, f("21") * demand * r.p.shipments.pad_cargo_capacity);
     r.apply(&mut g, &Action::Launch { pad: 0 }).unwrap();
     assert_eq!(g.amount("credits"), pay);
-    assert_eq!(g.amount("propellant"), f("5"));
+    assert_eq!(g.amount("propellant"), f("9"));
     // 405: a launch draws `energy_per_pad`.
     assert_eq!(g.amount("energy"), f("70") - r.p.shipments.energy_per_pad);
     let back = r.p.shipments.launch_cooldown;
@@ -102,7 +102,7 @@ fn a_returning_pad_neither_loads_nor_counts_idle_until_back() {
     assert_eq!(g.run.pads[0].cooldown, 0);
     assert_eq!(read(&g, Reading::ReturningPads), Some(Fx::ZERO));
     r.advance(&mut g, 1);
-    assert_eq!(g.run.pads[0].cargo, f("3"), "back: Load fills it again");
+    assert_eq!(g.run.pads[0].cargo, f("4"), "back: Load fills it again");
 }
 
 /// 513 (Matt): one Load places one Load's cargo in all: the highest-priority good's pads first,
@@ -133,23 +133,23 @@ fn one_load_fills_one_pad_and_passes_on_what_does_not_fit() {
     set(&mut g, "titanium", "50");
     // The fullest He-3 pad, the first of the two alike.
     load(&r, &mut g, None);
-    assert_eq!(cargo(&g), [Fx::ZERO, f("10"), f("23"), f("20")]);
-    // One short of full takes 1; the other 2 go on to the next fullest.
+    assert_eq!(cargo(&g), [Fx::ZERO, f("10"), f("24"), f("20")]);
+    // One short of full takes 1; the other 3 go on to the next fullest.
     g.run.pads[2].cargo = cap - Fx::ONE;
     load(&r, &mut g, None);
-    assert_eq!(cargo(&g), [Fx::ZERO, f("10"), cap, f("22")]);
+    assert_eq!(cargo(&g), [Fx::ZERO, f("10"), cap, f("23")]);
     // He-3 runs out after 1: the rest is Titanium's.
     set(&mut g, "he3", "1");
     load(&r, &mut g, None);
-    assert_eq!(cargo(&g), [f("2"), f("10"), cap, f("23")]);
+    assert_eq!(cargo(&g), [f("3"), f("10"), cap, f("24")]);
     // Titanium first, or named.
     place(&mut g, base);
     set(&mut g, "he3", "50");
     load(&r, &mut g, Some("titanium"));
-    assert_eq!(cargo(&g)[0], f("3"));
+    assert_eq!(cargo(&g)[0], f("4"));
     first(&mut g, "titanium");
     load(&r, &mut g, None);
-    assert_eq!(cargo(&g), [f("6"), f("10"), f("20"), f("20")]);
+    assert_eq!(cargo(&g), [f("8"), f("10"), f("20"), f("20")]);
 }
 
 /// 513 (Matt's bar): two full-size pads and Shipping Efficiency: one processor on `load pads`

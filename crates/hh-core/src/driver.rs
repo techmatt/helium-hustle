@@ -329,15 +329,13 @@ fn choose_command(v: &View, goal: Option<&str>, allowed: &Allowed) -> &'static s
         return "launch_pads";
     }
     let fuel = v.command_cost("buy_propellant", "credits");
-    // The 20 Propellant and 5 cargo below stay literal: they are this
-    // script's own thresholds, not rules, and reading the view's
-    // `pad.fuel` or `pad.load` instead would move the golden game.
-    if v.pads.iter().any(full) && v.amount("propellant") < Fx::from_int(20) && credits >= fuel && ok("buy_propellant") {
+    let unfueled = |p: &crate::view::PadView| full(p) && v.amount("propellant") < p.fuel;
+    if v.pads.iter().any(unfueled) && credits >= fuel && ok("buy_propellant") {
         return "buy_propellant";
     }
     // (403: not onto a returning pad, which takes nothing.)
     let loads = |p: &crate::view::PadView| {
-        !full(p) && p.cooldown == 0 && p.good.as_deref().is_some_and(|g| v.amount(g) >= Fx::from_int(5))
+        !full(p) && p.cooldown == 0 && p.good.as_deref().is_some_and(|g| v.amount(g) >= p.load)
     };
     if v.pads.iter().any(loads) && ok("load_pads") {
         return "load_pads";

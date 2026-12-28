@@ -101,7 +101,7 @@ and a run for commands (a line runs once per processor each day it is lit: [prog
 | `threat_forecasting` | 500 | - |
 | `speculator_analysis` | 540 | `market_awareness` |
 | `trade_promotion` | 1500 | - |
-| `shipping_efficiency` | 500 | - |
+| `shipping_efficiency` | 250 | - |
 | `geopolitical_intelligence` | 400 | - |
 | `programming` | 200 | - |
 | `conditional_logic` | 500 | `programming` |

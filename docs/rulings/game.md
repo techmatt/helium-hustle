@@ -87,7 +87,8 @@ launches theirs ([launches.md](launches.md)).
   getting off the ground with less is brutal for an inexperienced player. Act 1's one run gets
   nothing, for now: its quests teach earning the first credits. Wave 1's credits and Head start
   add on top. It is granted, never earned: no credit quest or record counts it. The player reads
-  that name wherever the amount shows, with its rule.
+  that name wherever the amount shows, with its rule. **And 20 propellant (Matt, Dec 28; 541)**, granted alike: Selene
+  sends you off with credits and the fuel for a first launch.
 - **Rules port picks (004, defaults).** The stipend's share is a fraction of the best run
   (`career.credits_bonus_fraction`), not the Godot build's /100: 0.02 from the data until 358's
   re-tune for the 8-year retirement gap set it (executor's tuning). Ideology ranks are geometric

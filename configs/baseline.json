@@ -103,9 +103,9 @@
       "params": {
         "base_values": { "he3": "21", "titanium": "12.6", "circuits": "31.5", "propellant": "8.4" },
         "pad_cargo_capacity": "100",
-        "fuel_per_pad": "20",
+        "fuel_per_pad": "16",
         "energy_per_pad": "50",
-        "load_per_execution": "3",
+        "load_per_execution": "4",
         "launch_cooldown": 20,
         "driver_capacity": "200",
         "driver_energy": "200"
@@ -144,6 +144,7 @@
       "params": {
         "credits_bonus_fraction": "0.1",
         "credits_bonus_min": "1000",
+        "stipend_propellant": "20",
         "boredom_resistance_max": "0.25",
         "gap_days": 2920
       }

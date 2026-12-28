@@ -153,9 +153,9 @@ carrying 20 titanium) and 1.4 Full Load (a full pad of He-3) teach.
 |---|---|---|---|
 | `base_values` | circuits 31.5, he3 21, propellant 8.4, titanium 12.6 | 0 to 1000000 | The tradeable goods and each one's credits per unit at demand 1. |
 | `pad_cargo_capacity` | 100 | 1 to 1000000 | Cargo a pad holds when full. |
-| `fuel_per_pad` | 20 | 0 to 1000000 | Propellant burned per launch. |
+| `fuel_per_pad` | 16 | 0 to 1000000 | Propellant burned per launch. |
 | `energy_per_pad` | 50 | 0 to 1000000 | Energy one pad launch draws, before `launch_energy_mult` (Matt, Dec 18). |
-| `load_per_execution` | 3 | 0 to 1000000 | Cargo one Load places, before research. |
+| `load_per_execution` | 4 | 0 to 1000000 | Cargo one Load places, before research. |
 | `launch_cooldown` | 20 | 0 to 100000 | Days a pad is returning after a launch, before pad_return_mult: it neither loads nor launches. |
 | `driver_capacity` | 200 | 1 to 1000000 | Cargo the Mass Driver launches at once. |
 | `driver_energy` | 200 | 0 to 1000000 | Energy one Mass Driver launch draws. |
