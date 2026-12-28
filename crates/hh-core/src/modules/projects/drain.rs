@@ -148,6 +148,9 @@ fn finish_paid(r: &Rules, g: &mut GameState, projects: &[&'static Project]) -> V
 /// `take` of `res` paid into `p`: consumed under `projects` and added to its progress.
 fn pay_in(g: &mut GameState, p: &Project, res: &str, take: Fx) {
     g.consume("projects", res, take);
+    if progress(g, p).is_none_or(|m| m.is_empty()) {
+        g.run.stats.projects_begun.insert(p.id.clone());
+    }
     let book = book_mut(g, p.scope);
     *book.progress.entry(p.id.clone()).or_default().entry(res.to_string()).or_insert(Fx::ZERO) += take;
 }
@@ -215,7 +218,9 @@ fn complete(g: &mut GameState, p: &Project) {
     let book = book_mut(g, p.scope);
     *book.completions.entry(p.id.clone()).or_insert(0) += 1;
     book.progress.remove(&p.id);
-    g.run.stats.projects_done.insert(p.id.clone());
+    if g.run.stats.projects_begun.remove(&p.id) {
+        g.run.stats.projects_done.insert(p.id.clone());
+    }
     if p.repeat.is_none() {
         end_rates(g, &p.id);
     } else {

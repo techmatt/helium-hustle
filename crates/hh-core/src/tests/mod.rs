@@ -267,10 +267,10 @@ pub(crate) fn outcomes(g: &crate::GameState) -> Vec<Option<crate::state::LineOut
 // The golden constants: update all four together on a `RULES_REVISION` bump
 // with `python scripts/set_golden.py` (it also sets `GOLDEN_*` in
 // scripts/wasm-smoke.mjs); never type them (docs/rules-changes.md).
-const GOLDEN_REVISION: u32 = 230;
-const GOLDEN_FINGERPRINT: &str = "c9cd510fa1657d44";
-const GOLDEN_CONTENT_HASH: &str = "728960e79e38141e";
-const GOLDEN_CONFIG_HASH: &str = "4a2361a8b712ced0";
+const GOLDEN_REVISION: u32 = 231;
+const GOLDEN_FINGERPRINT: &str = "317982374d17d94f";
+const GOLDEN_CONTENT_HASH: &str = "2f71db3f0a029242";
+const GOLDEN_CONFIG_HASH: &str = "a2642acd8d20ded0";
 
 /// The golden game, played once per test binary and shared by the tests that read it
 /// (286: each played its own, ~1.5 s apiece), with what its condition program did on the

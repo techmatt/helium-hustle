@@ -73,7 +73,7 @@ none in a retirement's gap; its Insight (per positive ideology rank) is flat, mu
 becomes 1 + (`s` − 1) × the key (`economy::cut_step`). A row may add a
 `grant` a rank (a **start-of-run talent**: Head start): paid at each run's start and when
 bought, at most once a run per rank (`Run.cortex_paid`), so one bought on a timeline's first
-day works at once. It is added as starting credits are (234): no credits earned (best run,
+day works at once. It is added as the Selene stipend is (234): no credits earned (best run,
 credit quests, the timeline record) and no production.
 
 Each key a talent may name and the one rule that reads it: [modifiers.md](modifiers.md),

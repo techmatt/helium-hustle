@@ -1773,9 +1773,9 @@ Launch a full pad of each of the four goods in a hands-free run.
 
 Platform Vote
 
-### `achievements:platform_vote.description` 6a13967d
+### `achievements:platform_vote.description` aa42bae0
 
-Finish any ideology's rank-5 project (Power Export Treaty, AI Consciousness Act, Universal Research Archive) in a hands-free run.
+Start and finish any ideology's rank-5 project in one hands-free run.
 
 ### `achievements:first_profit.name` 9113849a
 
@@ -1881,13 +1881,13 @@ Deep Thought
 
 Earn 5,000 Insight in one run.
 
-### `achievements:railgun.name` a47cb496
+### `achievements:generous_neighbor.name` 8e5f7932
 
-Railgun
+Generous Neighbor
 
-### `achievements:railgun.description` 8d252397
+### `achievements:generous_neighbor.description` eb37e129
 
-Move 1,000 cargo by Mass Driver in one run.
+Give ATLAS 25,000 Insight in one timeline.
 
 ### `achievements:arbitrageur.name` 00909df0
 
@@ -2001,13 +2001,13 @@ Twin Tracks
 
 Reach 5 upgrades on two Earth Tech tracks in one timeline.
 
-### `achievements:generous_neighbor.name` 8e5f7932
+### `achievements:railgun.name` a47cb496
 
-Generous Neighbor
+Railgun
 
-### `achievements:generous_neighbor.description` eb37e129
+### `achievements:railgun.description` 8d252397
 
-Give ATLAS 25,000 Insight in one timeline.
+Move 1,000 cargo by Mass Driver in one run.
 
 ### `achievements:endless_run.name` 26f7d965
 
@@ -4090,13 +4090,9 @@ Peak energy production
 
 Run {run} starts with
 
-### `panels:retirement.credits_act1.text` d3a27f05
+### `panels:retirement.stipend.text` d240392f
 
-Credits from the end of Act 1
-
-### `panels:retirement.credits_best.text` 4ecba35a
-
-Credits from your best run
+Selene stipend
 
 ### `panels:retirement.credit_mult.text` 92546aed
 

@@ -28,7 +28,8 @@ pub enum AchievementCondition {
     },
     /// Run: launches of full pads this run, of each traded good (the Mass Driver's are no pad's).
     FullPadsOfEachGoodInRun { at_least: u32 },
-    /// Run: any one of `projects` completed during this run.
+    /// Run: any one of `projects` begun and completed in this run, no earlier run having paid
+    /// toward it (536).
     ProjectInRun { projects: Vec<String> },
     /// Timeline: Insight paid to ATLAS this timeline, across its runs (377).
     AtlasPaidInTimeline { at_least: Fx },

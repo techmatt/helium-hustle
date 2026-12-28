@@ -1243,9 +1243,9 @@ export interface Activity {
 export interface CareerView {
   retirements: number;
   best_run_days: number;
-  /** (489) The best run's credits are what Act 1's end set, no run's. */
-  best_from_act1: boolean;
+  /** (536) The Selene stipend the next run starts with, and its rule. */
   starting_credits: Fx;
+  starting_credits_rule: string;
   boredom_resistance: Fx;
   max_ideology_ranks: Record<string, number>;
 }

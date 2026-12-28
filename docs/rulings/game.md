@@ -82,7 +82,13 @@ launches theirs ([launches.md](launches.md)).
   next day). *Defaults (035):* unmet demand counts only on an input that ran short; the rate
   counts everything the day's tick did to the stock (purchases by program lines, pad
   loading, boredom growth and Dream too).
-- **Rules port picks (004, defaults).** The starting-credits bonus is a fraction of the best run
+- **Selene stipend (Matt, Dec 27; 536).** Every run after Act 1, each later timeline's first
+  included, starts with 10% of the best run's credits this timeline, and at least 1,000. *Why:*
+  getting off the ground with less is brutal for an inexperienced player. Act 1's one run gets
+  nothing, for now: its quests teach earning the first credits. Wave 1's credits and Head start
+  add on top. It is granted, never earned: no credit quest or record counts it. The player reads
+  that name wherever the amount shows, with its rule.
+- **Rules port picks (004, defaults).** The stipend's share is a fraction of the best run
   (`career.credits_bonus_fraction`), not the Godot build's /100: 0.02 from the data until 358's
   re-tune for the 8-year retirement gap set it (executor's tuning). Ideology ranks are geometric
   ([rules/ideology.md](../rules/ideology.md)), not the data's `rank_thresholds`. Lunar

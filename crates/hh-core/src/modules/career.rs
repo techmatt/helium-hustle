@@ -25,13 +25,13 @@ pub static DEF: ModuleDef = ModuleDef {
                 "credits_bonus_fraction",
                 K::Fx,
                 Some(("0", "10")),
-                "starting credits: this fraction of the best run's credits earned (whole credits)",
+                "the Selene stipend: this fraction of the timeline's best run's credits earned (whole credits)",
             ),
             param(
-                "act1_best_run_credits",
+                "credits_bonus_min",
                 K::Fx,
                 Some(("0", "100000000")),
-                "the best run's credits record Act 1's end sets (its one run sets no record of its own)",
+                "the Selene stipend: the least it is, in every run after Act 1",
             ),
             param(
                 "boredom_resistance_max",
@@ -53,7 +53,7 @@ pub static DEF: ModuleDef = ModuleDef {
 #[derive(Clone)]
 pub struct Params {
     pub credits_bonus_fraction: Fx,
-    pub act1_best_run_credits: Fx,
+    pub credits_bonus_min: Fx,
     pub boredom_resistance_max: Fx,
     pub gap_days: u64,
 }
@@ -62,7 +62,7 @@ impl Params {
     pub fn new(mc: &ModuleConfig) -> Result<Params, String> {
         Ok(Params {
             credits_bonus_fraction: mc.fx("credits_bonus_fraction"),
-            act1_best_run_credits: mc.fx("act1_best_run_credits"),
+            credits_bonus_min: mc.fx("credits_bonus_min"),
             boredom_resistance_max: mc.fx("boredom_resistance_max"),
             gap_days: mc.int("gap_days") as u64,
         })
@@ -145,15 +145,15 @@ pub fn full_run_days(r: &Rules) -> u64 {
     super::timeline::day_of_year(r, r.p.timeline.arrival_year)
 }
 
-/// Starting credits from the best run: `floor(best_run_credits × fraction)`.
+/// The Selene stipend (536, Matt), the credits every run after Act 1 starts with:
+/// `max(credits_bonus_min, floor(best_run_credits × credits_bonus_fraction))`, the best run being
+/// this timeline's (0 before one ends). Act 1's one run gets none.
 pub fn starting_credits(r: &Rules, g: &GameState) -> Fx {
-    (g.career.best_run_credits * r.p.career.credits_bonus_fraction).floor_whole()
-}
-
-/// The best run's credits are still the ones Act 1's end set (`act1_best_run_credits`): no run
-/// of the player's has earned more. A timeline's end clears them.
-pub fn best_from_act1(r: &Rules, g: &GameState) -> bool {
-    g.saga.ended == 0 && !act1(g) && g.career.best_run_credits == r.p.career.act1_best_run_credits
+    if act1(g) {
+        return Fx::ZERO;
+    }
+    let share = (g.career.best_run_credits * r.p.career.credits_bonus_fraction).floor_whole();
+    share.max(r.p.career.credits_bonus_min)
 }
 
 /// Act 1 (288): the career before the Deep Space Telescope's completion, which sets
@@ -331,7 +331,7 @@ fn new_run_noted(r: &Rules, g: &mut GameState, mut ledger: Option<&mut Ledger>) 
     note(g, Origin::Kept);
     let credits = starting_credits(r, g);
     g.add(CREDITS, credits);
-    note(g, if best_from_act1(r, g) { Origin::Act1End } else { Origin::BestRun });
+    note(g, Origin::Stipend);
     // 290: wave 1's achievement, a later timeline's first run (granted, not earned).
     g.add(CREDITS, super::achievements::first_run_credits(g));
     note(g, Origin::Wave);
@@ -451,7 +451,7 @@ fn close_run(r: &Rules, g: &mut GameState, ending: Ending) {
     // ideology ranks gate quests and projects, so they track again once Sandbox is off; a
     // run retired with Sandbox on (only Act 1's end can do that, 288) records none, as its
     // days recorded none. A run with Sandbox days sets no best-run record
-    // (`cheat::sandboxed`), nor does Act 1's one run (288: its record is set below).
+    // (`cheat::sandboxed`), nor does Act 1's one run (288).
     if !g.run.sandbox {
         super::ideology::track(r, g);
     }
@@ -494,11 +494,6 @@ fn close_run(r: &Rules, g: &mut GameState, ending: Ending) {
         c.best_run_credits = c.best_run_credits.max(s.credits_earned);
         c.best_run_shipments = c.best_run_shipments.max(s.shipments);
         c.peak_power = c.peak_power.max(s.peak_energy);
-    }
-    if act1_end {
-        // 288: timeline 1's later runs start with credits from a mediocre run's record
-        // until one beats it (a timeline's end clears it, as every record).
-        c.best_run_credits = r.p.career.act1_best_run_credits;
     }
     c.retirements += 1;
     c.run_number += 1;

@@ -230,7 +230,12 @@ pub struct RunStats {
     /// (532) Full pads launched this run, by good (an achievement's count). Absent while empty.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub full_pads: BTreeMap<String, u32>,
-    /// (532) Projects completed during this run (an achievement's count). Absent while empty.
+    /// (536) Projects whose completion now being paid for had its first payment in this run.
+    /// Absent while empty.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub projects_begun: BTreeSet<String>,
+    /// (532) Projects both begun and completed in this run (an achievement's count; 536: no
+    /// earlier run paid toward them). Absent while empty.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub projects_done: BTreeSet<String>,
 }

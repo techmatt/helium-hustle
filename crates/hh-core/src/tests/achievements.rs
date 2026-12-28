@@ -319,8 +319,8 @@ fn a_hands_free_entry_needs_a_hands_free_run() {
     assert!(earned(&g, &a.id));
 }
 
-/// 532's run entries: research with no day limit, full pads of every good, a rank-5 project done
-/// in the run itself.
+/// 532's run entries: research with no day limit, full pads of every good, a rank-5 project begun
+/// and done in the run itself.
 #[test]
 fn the_hands_free_run_counts_settle_their_entries() {
     let r = rules();
@@ -348,7 +348,29 @@ fn the_hands_free_run_counts_settle_their_entries() {
     super::support::nearly_paid(&r, &mut g, "power_exchange");
     g.run.hand = None;
     r.advance(&mut g, 1);
-    assert!(g.run.stats.projects_done.contains("power_exchange"));
+    let done = |g: &GameState| g.career.projects.completions.get("power_exchange").copied();
+    assert_eq!(done(&g), Some(1));
+    assert!(!earned(&g, "platform_vote"), "an earlier run had paid toward it (536)");
+    // Paid from the first day to the last in this run.
+    g.career.projects.completions.remove("power_exchange");
+    for res in ["credits", "science", "titanium", "energy"] {
+        let rate = crate::modules::projects::max_rate(&r, &g, res);
+        r.apply(&mut g, &Action::SetProjectRate { project: "power_exchange".into(), resource: res.into(), rate })
+            .unwrap();
+    }
+    g.run.hand = None;
+    for _ in 0..200 {
+        if done(&g).is_some() {
+            break;
+        }
+        assert!(!earned(&g, "platform_vote"));
+        for res in ["credits", "science", "titanium", "energy"] {
+            set(&mut g, res, "100");
+        }
+        r.advance(&mut g, 1);
+    }
+    assert_eq!(done(&g), Some(1));
+    assert!(g.run.stats.projects_done.contains("power_exchange") && g.run.stats.projects_begun.is_empty());
     assert!(earned(&g, "platform_vote"));
 }
 

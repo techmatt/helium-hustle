@@ -49,10 +49,7 @@ runs) except: the one-off events whose conditions now hold fire at once
 (`events::fire_one_offs`, 297), so `first_retirement`'s Retirement and Projects are there on
 Act 2's day 0; `LastRun.act1_end` (and `forced`)
 is true, the message row is `act1_end` (`content/messages.json`), and it sets no best-run
-record (`best_run_days`, `best_run_credits`, `best_run_shipments`, `peak_power`); then it sets
-`best_run_credits` to `act1_best_run_credits` (5,000 in the baseline: 500 starting credits at
-0.1), so timeline 1's later runs start with credits from it until one beats it. Later
-timelines start with the record at 0, as every timeline end clears it. The calendar: no
+record (`best_run_days`, `best_run_credits`, `best_run_shipments`, `peak_power`). The calendar: no
 timeline exists when this retirement runs, so its gap moves no calendar
 (`timeline::on_retire` returns without one); step 17 then starts timeline 1 at `act2_year`
 and moves it a day, so the new run's day 0 reads 2120, day 1 ([timeline.md](timeline.md)).
@@ -91,9 +88,12 @@ first day. A forced retirement and a program's `retire` follow the day's own che
    Insight the career carries ([cortex.md](cortex.md)). Starting buildings take no land.
 3. Ideology: each axis's score is the career's carried score, decayed through the gap (0 in
    run 1 and after a timeline's end, [ideology.md](ideology.md)).
-4. Starting credits added: `floor(best_run_credits × credits_bonus_fraction)`, whole credits.
-   They are not counted as credits earned. In a later timeline's first run, the wave 1
-   achievement's credits too ([achievements.md](achievements.md), *Wave achievements*).
+4. The **Selene stipend** (Matt, 536; `career::starting_credits`), in every run but Act 1's:
+   `max(credits_bonus_min, floor(best_run_credits × credits_bonus_fraction))`, whole credits. The
+   record is this timeline's, 0 until one of its runs ends (Act 1's sets none, and a timeline's
+   end clears it), so a timeline's first run gets the least. Granted, not earned: no quest or
+   record counts it. In a later timeline's first run, the wave 1
+   achievement's credits on top ([achievements.md](achievements.md), *Wave achievements*).
 5. Bonus buildings from completed projects (`starting_buildings` rewards): owned and active, outside the cost curve
    ([buildings.md](buildings.md)), taking no land.
 6. Every building now held is recorded as owned in the career.
@@ -123,7 +123,7 @@ to run 1, keeping less than a retirement does: [timeline.md](timeline.md).
 
 **Career bonuses.** Derived from the career on demand, never stored:
 
-- *Starting credits*, above (applied once, at run start).
+- *The Selene stipend*, above (applied once, at run start).
 - *Boredom resistance* (371, Matt; shown on the Retirement view and in Stats' Active
   modifiers): `1 − max × clamp((best_run_days − idle) / (full − idle), 0, 1)`, `max`
   `boredom_resistance_max`, `idle` an idle run's length (`career::idle_run_days`: the base
@@ -149,8 +149,8 @@ to run 1, keeping less than a retirement does: [timeline.md](timeline.md).
 <!-- params:career -->
 | Param | Baseline | Range | Meaning |
 |---|---|---|---|
-| `credits_bonus_fraction` | 0.1 | 0 to 10 | Starting credits: this fraction of the best run's credits earned (whole credits). |
-| `act1_best_run_credits` | 5000 | 0 to 100000000 | The best run's credits record Act 1's end sets (its one run sets no record of its own). |
+| `credits_bonus_fraction` | 0.1 | 0 to 10 | The Selene stipend: this fraction of the timeline's best run's credits earned (whole credits). |
+| `credits_bonus_min` | 1000 | 0 to 100000000 | The Selene stipend: the least it is, in every run after Act 1. |
 | `boredom_resistance_max` | 0.25 | 0 to 1 | Boredom resistance's cut to boredom growth for a longest run lasting the whole timeline (0 at an idle run's length, linear between). |
 | `gap_days` | 2920 | 0 to 100000 | Days of the retirement gap, simulated day by day (slow systems only). |
 <!-- /params -->
@@ -166,7 +166,7 @@ enabled).
 
 ## Port notes
 
-- Conflict: starting credits. The handoffs say best run credits / 100; the data's
+- Conflict: starting credits (the Selene stipend's share). The handoffs say best run credits / 100; the data's
   `career_credits_bonus_fraction` is 0.02 (/50). The engine takes neither: its fraction is
   sized so each run's head start makes up for the retirement gap's fewer runs (358).
 - Starting land, milestones and quests' run filter: [economy.md](economy.md#port-notes),

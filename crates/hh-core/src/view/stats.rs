@@ -38,6 +38,18 @@ fn resistance_hint(r: &Rules) -> String {
     )
 }
 
+/// (536) The Selene stipend's rule (`career::starting_credits`), with the credits of the
+/// timeline's best run once there is one: read beside its amount wherever that shows.
+fn stipend_rule(r: &Rules, best: Fx) -> String {
+    let whole = |x: Fx| super::numbers::grouped(x.round_whole().floor_int());
+    let earned = if best > Fx::ZERO { format!("{} ", whole(best)) } else { String::new() };
+    format!(
+        "{}% of your best run's {earned}credits this timeline, at least {}",
+        super::numbers::trimmed(r.p.career.credits_bonus_fraction.mul_int(100)),
+        whole(r.p.career.credits_bonus_min),
+    )
+}
+
 /// One thing the next run starts with (489, the Retirement page), and where it comes from.
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct StartRow {
@@ -62,7 +74,6 @@ pub fn next_start(r: &Rules, g: &GameState) -> Vec<StartRow> {
     let c = content();
     let best =
         g.career.best_run_credits.max(if crate::cheat::sandboxed(g) { Fx::ZERO } else { g.run.stats.credits_earned });
-    let share = super::numbers::trimmed(r.p.career.credits_bonus_fraction.mul_int(100));
     let label = |p: &Part| match &p.origin {
         Origin::EveryRun => "Every run".to_string(),
         // 493: with no days to pass before the arrival, or from it on, nothing fades.
@@ -70,14 +81,7 @@ pub fn next_start(r: &Rules, g: &GameState) -> Vec<StartRow> {
             "Carried over, faded by retiring".to_string()
         }
         Origin::Kept => "Carried over from this run".to_string(),
-        Origin::BestRun => {
-            let best = super::numbers::grouped(best.round_whole().floor_int());
-            format!("{share}% of your best run's {best} credits")
-        }
-        Origin::Act1End => format!(
-            "From the end of Act 1, until one of your runs earns more than {} credits",
-            super::numbers::grouped(best.floor_int())
-        ),
+        Origin::Stipend => format!("Selene stipend ({})", stipend_rule(r, best)),
         Origin::Project(id) | Origin::Event(id) => super::name(id),
         Origin::Wave => "Wave achievement".to_string(),
         Origin::Modifier(key) => {
@@ -207,8 +211,8 @@ pub(super) fn career(r: &Rules, g: &GameState) -> CareerView {
     CareerView {
         retirements: g.career.retirements,
         best_run_days: g.career.best_run_days,
-        best_from_act1: career::best_from_act1(r, g),
         starting_credits: career::starting_credits(r, g),
+        starting_credits_rule: stipend_rule(r, g.career.best_run_credits),
         boredom_resistance: career::boredom_resistance(r, g),
         max_ideology_ranks: g.saga.ideology_record.clone(),
     }

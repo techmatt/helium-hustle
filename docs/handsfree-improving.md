@@ -95,6 +95,8 @@ Lessons from 294's and 296's passes, all still true of the rules:
 - **Run length is the big lever** for most entries: 328's calm tab (Dream
   and Humanists on extra Data Centers' processors, Serenity Cortex nodes) gives runs of
   4,000-6,600 days, which carried Freight Line and Railgun.
+- **A plain program (one processor) is a sum of days:** rank 5 alone is about 500 `fund` days, so write
+  long counts (`100x fund ...`), since every other line in the loop costs a day a pass (536).
 - **A locked `while` body stalls its tab** (its research not done): such loops go in a tab
   whose stall costs nothing. A new Data Center's processor starts unassigned (`assign
   processors N all`).

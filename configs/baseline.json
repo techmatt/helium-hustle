@@ -143,7 +143,7 @@
       "variant": "arc1",
       "params": {
         "credits_bonus_fraction": "0.1",
-        "act1_best_run_credits": "5000",
+        "credits_bonus_min": "1000",
         "boredom_resistance_max": "0.25",
         "gap_days": 2920
       }

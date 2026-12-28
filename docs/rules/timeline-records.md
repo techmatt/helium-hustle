@@ -9,7 +9,7 @@ beside it (`timeline.rs`).
 
 **What each record measures.** Each comes from an ended timeline's `TimelineEnd`; before the
 first end each is 0 and does nothing. **What a timeline starts with never counts toward its own
-total** (Matt, 534): carried Insight, starting credits and stocks, a project's starting resources and
+total** (Matt, 534): carried Insight, the Selene stipend, starting stocks, a project's starting resources and
 wave 1's credits are given, not gained, so no record holds them. Each formula is a placeholder, closed-form, its numbers
 params:
 

@@ -35,7 +35,7 @@ earned`), `achievements:` (each entry earned, with its timeline, run and day) an
 
 The goals and what each set reached on 8 careers of the average and the mediocre player, at the row's timeline
 and two later (533): [the table](../../../experiments/results/533_achievement_numbers_pass/README.md). A slow-lane
-test, `each_plain_program_earns_its_hands_free_run_entry`, plays each plain program on seed 1 from a new game.
+test, `each_plain_program_earns_its_hands_free_run_entry`, plays each plain program from a new game on seed 1 (`platform_vote` on seed 3: in one run it got there on 5 of seeds 1-8 by timeline 2, 536).
 
 | Set | Entries |
 |---|---|

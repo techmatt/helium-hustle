@@ -79,12 +79,8 @@ fn the_view_shows_nav_tiles_from_content_and_the_next_run() {
     g.run.enabled_panels.insert("retirement".into());
     let later = shown(&g);
     assert!(later.contains(&"launch_pads".to_string()) && later.contains(&"retirement".to_string()));
-    // The next run's starting credits count this run's credits.
-    g.run.stats.credits_earned = f("5000");
     let v = r.view(&g);
-    let start = crate::view::next_start(&r, &g);
-    assert_eq!(start.iter().find(|x| x.id == "credits").unwrap().amount, f("500"), "10% of 5,000 (358)");
-    assert_eq!(v.career.starting_credits, Fx::ZERO);
+    assert_eq!(v.career.starting_credits, Fx::ZERO, "no stipend in Act 1 (536)");
     assert!(v.last_run.is_none());
 }
 

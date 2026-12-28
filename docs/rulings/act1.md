@@ -18,10 +18,9 @@ beats, quest line, side quests and unlocks, and its pads.
   `first_retirement` and what it opens); its scene replaces the forced-retirement modal, so
   the player isn't told twice. **Records:** the Act 1 run sets no personal best (longest
   run, credits, shipments, peak power); lifetime totals count it, achievements don't (321:
-  earned from Act 2 on, [achievements.md](achievements.md)). At Act
-  1's end the best-run credits record is set to 5,000 (a mediocre run's worth), so timeline
-  1's later runs get starting credits from it until it is beaten; later timelines start at
-  0. **Moved to Act 2** (from its first run, and later timelines as before): side quests
+  earned from Act 2 on, [achievements.md](achievements.md)). The runs after it start with the
+  Selene stipend ([game.md](game.md); 536, in place of a made-up record set at Act 1's end); Act 1's
+  own gets none. **Moved to Act 2** (from its first run, and later timelines as before): side quests
   Full Cluster and Friends Everywhere (Act 2 side quests 2.a and 2.b; 2.b
   from timeline 2 since 489), projects Blueprint Archive and Foundation Grant, and the three rank-5
   ideology projects, held together so no axis looks better in Act 1; Big Launch too since 513

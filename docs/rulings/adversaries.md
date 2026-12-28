@@ -18,7 +18,7 @@ Split from [game.md](game.md) in 306. The Adversaries view and tracker are
     **Strength**, read from land, in code, view, UI and help.
   - **Waves on a fixed countdown,** with no randomness and no speed-up. A wave's size follows the
     credits earned this run over the days behind it (every credit that is earned: no grants,
-    refunds or starting credits); no growth a wave beyond that. One too small doesn't land.
+    refunds or the Selene stipend); no growth a wave beyond that. One too small doesn't land.
   - **Where they go:** 80% (Matt, Dec 27; 525; was 60%) by each good's share of launch pay since the
     last wave, the rest evenly over every good; all evenly with no launches.
   - **They leave** by a small share a day, always. Each working Arbitrage Engine removes a fixed

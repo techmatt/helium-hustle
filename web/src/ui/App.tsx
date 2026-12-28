@@ -666,9 +666,9 @@ function Summary({ s }: { s: Store }) {
                 </tr>
               )}
               <tr>
-                <td>{v.career.best_from_act1 ? panelText('retirement.credits_act1') : panelText('retirement.credits_best')}</td>
-                <td class="num">
-                  {num(v.career.starting_credits)}
+                <td><PanelLine id="retirement.stipend" /></td>
+                <td class="num" data-testid="summary-stipend">
+                  <span {...tip(v.career.starting_credits_rule)}>{num(v.career.starting_credits)}</span>
                   <Delta now={v.career.starting_credits} was={base?.starting_credits} places={0} show={(d) => num(d)} />
                 </td>
               </tr>

@@ -807,10 +807,10 @@ pub struct BoredomView {
 pub struct CareerView {
     pub retirements: u32,
     pub best_run_days: u64,
-    /// (489) The best run's credits are what Act 1's end set, no run's.
-    pub best_from_act1: bool,
-    /// Credits the next run starts with (from the bests so far, this run excluded).
+    /// The Selene stipend (536) the next run starts with (from the bests so far, this run excluded).
     pub starting_credits: Fx,
+    /// Its rule, for its hover.
+    pub starting_credits_rule: String,
     /// The boredom growth multiplier from the career's longest run (371: boredom resistance).
     pub boredom_resistance: Fx,
     /// (458) Over every timeline (`Saga::ideology_record`), not the timeline's bests of that name.

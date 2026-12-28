@@ -30,11 +30,8 @@ pub enum Origin {
     EveryRun,
     /// The ended run's own, kept.
     Kept,
-    /// The career's best run's credits.
-    BestRun,
-    /// The credits Act 1's end counts as a best run (`act1_best_run_credits`), while no run has
-    /// beaten them.
-    Act1End,
+    /// The Selene stipend (`career::starting_credits`).
+    Stipend,
     /// A completed project.
     Project(&'static str),
     /// A completed quest, or another event seen.

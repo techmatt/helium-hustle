@@ -4,7 +4,7 @@
   {"id": "autopilot_fortune", "name": "Autopilot Fortune", "row": "hands_free_runs", "description": "Earn 15,000 credits in a hands-free run.", "condition": {"type": "produced_in_run", "resource": "credits", "at_least": "15000"}},
   {"id": "standing_order", "name": "Standing Order", "row": "hands_free_runs", "description": "Finish 10 research items in a hands-free run.", "condition": {"type": "research_in_run", "at_least": 10}},
   {"id": "full_manifest", "name": "Full Manifest", "row": "hands_free_runs", "description": "Launch a full pad of each of the four goods in a hands-free run.", "condition": {"type": "full_pads_of_each_good_in_run", "at_least": 1}},
-  {"id": "platform_vote", "name": "Platform Vote", "row": "hands_free_runs", "description": "Finish any ideology's rank-5 project (Power Export Treaty, AI Consciousness Act, Universal Research Archive) in a hands-free run.", "condition": {"type": "project_in_run", "projects": ["power_exchange", "ai_consciousness", "research_archive"]}},
+  {"id": "platform_vote", "name": "Platform Vote", "row": "hands_free_runs", "description": "Start and finish any ideology's rank-5 project in one hands-free run.", "condition": {"type": "project_in_run", "projects": ["power_exchange", "ai_consciousness", "research_archive"]}},
   {"id": "first_profit", "name": "First Profit", "row": "row1", "description": "Complete a circuit-board shipment worth 2,750 credits.", "condition": {"type": "shipment_revenue", "at_least": "2750", "good": "circuits"}},
   {"id": "powerhouse", "name": "Powerhouse", "row": "row1", "description": "Have your programs spend 25 energy in one day (building purchases don't count).", "condition": {"type": "program_energy_in_a_day", "at_least": "25"}},
   {"id": "boomtown", "name": "Boomtown", "row": "row1", "description": "Own 15 buildings by day 100 of a run.", "condition": {"type": "buildings_by_day", "at_least": 15, "by_day": 100}},
@@ -18,7 +18,7 @@
   {"id": "full_mind", "name": "Full Mind", "row": "row2", "description": "Spend 13 talent points in one timeline.", "condition": {"type": "talent_points_spent", "at_least": 13}},
   {"id": "two_minds", "name": "Two Minds", "row": "row2", "description": "Reach rank 5 in two ideologies in one run. Only ranks gained this run count.", "condition": {"type": "ideology_rank", "rank": 5, "axes": 2}},
   {"id": "deep_thought", "name": "Deep Thought", "row": "row3", "description": "Earn 5,000 Insight in one run.", "condition": {"type": "produced_in_run", "resource": "insight", "at_least": "5000"}},
-  {"id": "railgun", "name": "Railgun", "row": "row3", "description": "Move 1,000 cargo by Mass Driver in one run.", "condition": {"type": "driver_cargo_in_run", "at_least": "1000"}},
+  {"id": "generous_neighbor", "name": "Generous Neighbor", "row": "row3", "description": "Give ATLAS 25,000 Insight in one timeline.", "condition": {"type": "atlas_paid_in_timeline", "at_least": "25000"}},
   {"id": "arbitrageur", "name": "Arbitrageur", "row": "row3", "description": "In one year of a run, have launches pay 12,000 credits while the speculators take under 6% of what those launches would pay.", "condition": {"type": "speculator_share_in_year", "share_under": "0.06", "pay_at_least": "12000"}},
   {"id": "broad_front", "name": "Broad Front", "row": "row3", "description": "Reach 2 upgrades on every Earth Tech track by 2180.", "condition": {"type": "earth_tech_rows_by_year", "rows": 2, "by_year": 2180}},
   {"id": "iron_wall", "name": "Iron Wall", "row": "row3", "description": "Win the second arrival wave without losing a ship.", "condition": {"type": "wave_won_keeping_ships", "share_at_least": "1", "wave": 2}},
@@ -33,6 +33,6 @@
   {"id": "overwhelming_force", "name": "Overwhelming Force", "row": "row4", "description": "Win an arrival wave with 2.35 times the swarm's strength.", "condition": {"type": "wave_won_at_ratio", "ratio_at_least": "2.35"}},
   {"id": "billionaire", "name": "Timeline Tycoon", "row": "row4", "description": "Earn 850,000 credits in a timeline.", "condition": {"type": "credits_in_timeline", "at_least": "850000"}},
   {"id": "twin_capstones", "name": "Twin Tracks", "row": "row4", "description": "Reach 5 upgrades on two Earth Tech tracks in one timeline.", "condition": {"type": "earth_tech_rows", "rows": 5, "tracks": 2}},
-  {"id": "generous_neighbor", "name": "Generous Neighbor", "row": "row4", "description": "Give ATLAS 25,000 Insight in one timeline.", "condition": {"type": "atlas_paid_in_timeline", "at_least": "25000"}},
+  {"id": "railgun", "name": "Railgun", "row": "row4", "description": "Move 1,000 cargo by Mass Driver in one run.", "condition": {"type": "driver_cargo_in_run", "at_least": "1000"}},
   {"id": "endless_run", "name": "Endless Run", "row": "row4", "description": "Have a single run last 20 years.", "condition": {"type": "run_days", "days": 7300}}
 ]

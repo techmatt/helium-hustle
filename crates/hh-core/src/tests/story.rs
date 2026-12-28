@@ -595,7 +595,7 @@ fn forced_retirement_starts_the_next_run_with_career_bonuses() {
     g.career.flags.insert(crate::modules::boredom::BURNOUT_FLAG.into());
     // Past Act 1 (288: Act 1 has no cap); the reveal flag alone, no calendar.
     g.career.flags.insert(crate::modules::timeline::REVEAL_FLAG.into());
-    g.run.stats.credits_earned = f("5000");
+    g.run.stats.credits_earned = f("30000");
     own(&mut g, "excavator", 1);
     set(&mut g, "boredom", "999.95");
     // The view says the next day retires the run (its rates read 0).
@@ -606,7 +606,7 @@ fn forced_retirement_starts_the_next_run_with_career_bonuses() {
     assert_eq!(g.career.retirements, 1);
     assert_eq!(g.run.day, 0);
     assert_eq!(g.owned("excavator"), 0, "buildings reset");
-    assert_eq!(g.amount("credits"), f("500"), "10% of the best run's credits (358)");
+    assert_eq!(g.amount("credits"), f("3000"), "10% of the best run's credits (358)");
     assert_eq!(g.career.log.iter().rev().find(|l| l.kind != "timeline").unwrap().kind, "forced_retirement");
     // Voluntary retirement waits for the first retirement.
     assert!(r.apply(&mut g, &Action::Retire).is_err());
@@ -631,9 +631,9 @@ fn the_script_reaches_the_first_shipment_and_plays_act_1_on() {
 }
 
 /// Act 1's end (288): the Telescope's completion retires the run at once, as no
-/// choice; the new run starts on 2120's first day, no personal best set, the best-run
-/// credits record at Act 1's value (500 starting credits at 0.1), the cap back, and the
-/// Act 2 side quests and projects open by their own conditions.
+/// choice; the new run starts on 2120's first day, no personal best set, the Selene stipend
+/// (536) at its least, the cap back, and the Act 2 side quests and projects open by their own
+/// conditions.
 #[test]
 fn the_telescope_retires_act_1s_run_into_2120() {
     let r = rules();
@@ -688,9 +688,10 @@ fn the_telescope_retires_act_1s_run_into_2120() {
     assert_eq!(g.career.best_run_days, 0, "Act 1's run sets no longest-run record");
     assert_eq!(g.career.best_run_shipments, 0);
     assert_eq!(g.career.peak_power, Fx::ZERO);
-    assert_eq!(g.career.best_run_credits, f("5000"), "Act 1's end sets the record");
+    assert_eq!(g.career.best_run_credits, Fx::ZERO);
     assert_eq!(g.career.lifetime.credits_earned, lifetime + f("50000"), "lifetime counts it");
-    assert_eq!(g.amount("credits"), f("500"), "10% of the 5,000 record (358)");
+    assert_eq!(g.amount("credits"), f("1000"), "the stipend's least (536)");
+    assert_eq!(g.run.stats.credits_earned, Fx::ZERO, "granted, not earned");
     let t = g.saga.timeline.as_ref().expect("timeline 1 started");
     assert_eq!(crate::modules::timeline::year_of(&r, t.day), 2120, "the gap moves no calendar");
     assert_eq!(t.day, crate::modules::timeline::day_of_year(&r, 2120), "the run's day 0 is 2120's day 1");

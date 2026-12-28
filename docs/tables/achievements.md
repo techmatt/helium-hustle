@@ -15,7 +15,7 @@ A row pays its reward once at most 1 of its entries is missing. A row also shows
 | Autopilot Fortune | Earn 15,000 credits in a hands-free run. |
 | Standing Order | Finish 10 research items in a hands-free run. |
 | Full Manifest | Launch a full pad of each of the four goods in a hands-free run. |
-| Platform Vote | Finish any ideology's rank-5 project (Power Export Treaty, AI Consciousness Act, Universal Research Archive) in a hands-free run. |
+| Platform Vote | Start and finish any ideology's rank-5 project in one hands-free run. |
 
 ## Row 1 (Act 2)
 
@@ -50,7 +50,7 @@ A row pays its reward once at most 1 of its entries is missing. A row also shows
 | Name | Goal |
 |---|---|
 | Deep Thought | Earn 5,000 Insight in one run. |
-| Railgun | Move 1,000 cargo by Mass Driver in one run. |
+| Generous Neighbor | Give ATLAS 25,000 Insight in one timeline. |
 | Arbitrageur | In one year of a run, have launches pay 12,000 credits while the speculators take under 6% of what those launches would pay. |
 | Broad Front | Reach 2 upgrades on every Earth Tech track by 2180. |
 | Iron Wall | Win the second arrival wave without losing a ship. |
@@ -79,7 +79,7 @@ A row pays its reward once at most 1 of its entries is missing. A row also shows
 | Overwhelming Force | Win an arrival wave with 2.35 times the swarm's strength. |
 | Timeline Tycoon | Earn 850,000 credits in a timeline. |
 | Twin Tracks | Reach 5 upgrades on two Earth Tech tracks in one timeline. |
-| Generous Neighbor | Give ATLAS 25,000 Insight in one timeline. |
+| Railgun | Move 1,000 cargo by Mass Driver in one run. |
 | Endless Run | Have a single run last 20 years. |
 
 ## Wave achievements

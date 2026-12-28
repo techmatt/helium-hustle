@@ -32,11 +32,14 @@ One tick is one day; a year is `modules.economy.params.days_per_year` days. Noth
 - **Act 1 is one run** (288): no boredom cap (so no clamp from above, no forced retirement,
   and `L` unbounded by boredom), no escalation (`e^Y` is 1) and no chosen retirement. The run
   ends, by a retirement, on the day quest 1.7's Deep Space Telescope completes; that run
-  sets no `best_run_*` record, then sets `best_run_credits = C.act1_best_run_credits`. Runs
+  sets no `best_run_*` record. Runs
   counted below are Act 2's and later. **Built.**
 - **A run** (from Act 2) starts at day 0 and ends at a retirement: forced on the day boredom
   reaches its cap, or chosen (legal once the game's first retirement, Act 1's end, has
   happened). **Built.**
+- **A run's starting credits** (from Act 2, the Selene stipend; 536): `max(C.credits_bonus_min,
+  C.credits_bonus_fraction × best_run_credits)`, the record this timeline's, so a timeline's first
+  run gets the least. The least decides until a run earns `credits_bonus_min / credits_bonus_fraction`. **Built.**
 - **Speculator waves in a run:** `floor(L / interval)`, less those too small to land. A wave's size
   at steady income climbs in step with the run's day until day `credit_days`, then holds, so a run
   shorter than that never meets a full-size wave. Crowds and demand levels restart with the run.

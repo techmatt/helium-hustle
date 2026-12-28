@@ -36,7 +36,7 @@ days counts toward the day just played), this run's totals, or this timeline's.
 | `promotes_in_run` | Promote commands run this run reach `at_least` |
 | `research_in_run` | research completed this run reaches `at_least`; with `by_day`, on or before that day of the run, the first day being day 1 (the run's `day` + 1; 322) |
 | `full_pads_of_each_good_in_run` | full pads launched this run reach `at_least` for each traded good (a part-full launch and the Mass Driver's don't count) |
-| `project_in_run` | any one of `projects` was completed during this run, whichever run paid for it |
+| `project_in_run` | any one of `projects` was begun and completed in this run: one an earlier run paid anything toward doesn't count, excess production sent to it included (`RunStats.projects_begun`; 536) |
 | `run_days` | this run has lasted `days` days, the day being run counted (the check comes before the day's increment) |
 | `buildings_by_day` | buildings owned, each counted once and the granted copies (the Foundation Grant's) included, reach `at_least` on or before the run's day `by_day` |
 | `produced_in_run` | `resource` made this run (before caps, as the run's `produced` counts it) reaches `at_least` (on or before `by_day`, if given): credits, science (less the funnel's share), Insight (less what ATLAS takes), Earth Tech (the funnel's points and Proving Grounds', before the track multipliers) |
@@ -117,7 +117,7 @@ any timeline (`achievements::on_wave_won`, at the fight, [arrival.md](arrival.md
 (`Saga.waves_beaten`), so a fall keeps them. Rewards (`reward`):
 
 - `first_run_credits` (wave 1): `amount` credits added at the start
-  of each later timeline's first run (`career::new_run`, after the starting credits; granted,
+  of each later timeline's first run (`career::new_run`, after the Selene stipend; granted,
   not earned), so from the next timeline on.
 - `modifier` (wave 2): `earth_tech_gain_mult`, live at once.
 - `opens_act3` (wave 3): shows "Opens: Act 3" and is a record that changes no
