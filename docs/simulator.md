@@ -46,12 +46,24 @@ there, B allowed and barred (the `bar` knob), and prints credits, copies, Earth 
 fleet strength per side: a late row judged without reaching it. Driver:
 `experiments/results/277_balance_economy_dec5_content/late_rows.py`.
 
+`market` (528): what a steady seller's launches pay, for price tuning, a row for each
+combination of the lists given: `$S market --goods he3 --launches 46 --days 2395 --engines 0,2,4
+--promotes 0,2 --credit-factor 1.25 --set speculators.engine_removal=0.5`. `--rate R` is full launches a
+day instead of a count. It prints the credits, those with no speculators, the share kept, and
+mean demand over the days and at the launches, through the engine's own rules and no others: no
+boredom, buildings or purchases, launches the only credits. About 0.3 s a row.
+
+`playlog LOG` (a human's log) also prints **a table of its runs** (528): timeline,
+years, days, credits earned, credits, science and Insight left, launches by good, Arbitrage
+Engines and the credit record's multiplier; `--json` has them as `runs`. The rest, and a log
+from an older revision: [simulator-humans.md](simulator-humans.md).
+
 `battle arrival`: fleets through the arrival's waves by its rules (rank fixed, nothing built
 between; `--config` a trial config; `--per-wave` each type's ships left after each wave). On
 one thread an arrival of 200 ships takes ~0.07 s, of 1,000 ~0.2 s (262). Drivers: `scripts/shipcal/`.
 
 Each command refuses an option it doesn't read (`hh-sim help` lists each one's; `battle`,
-`timelines`, `handsfree`, `farm`, `ab`, `late-row`, `cortex-read` and `odds` keep theirs in
+`timelines`, `handsfree`, `farm`, `ab`, `late-row`, `market`, `cortex-read` and `odds` keep theirs in
 `hh-sim <command> help`); a config, milestones, human-models or
 play-log file that won't load prints its cause alone (exit 2). Documented elsewhere: `checkpoints`
 ([checkpoints.md](checkpoints.md)), `generalist` ([generalist.md](generalist.md)), `handsfree`

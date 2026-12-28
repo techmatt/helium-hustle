@@ -2226,52 +2226,74 @@ export interface SwarmView {
   };
 }
 
-/** A wave's battle summary (273, hh-core `view::BattleSummary`): each side's combined
- * strength as it began (docs/rules/arrival.md's estimate), the factors behind it and, for a
- * loss, the likely cause. Display only. */
+/** A wave's battle summary (273, in points since 528; hh-core `view::BattleSummary`): each
+ * side's strength as it began (docs/rules/arrival.md's estimate), as rows of whole points
+ * adding up to `total`, and for a loss why and what would have helped. Display only. */
 export interface BattleSummary {
   wave: number;
   day: number;
   outcome: 'won' | 'lost' | 'unfinished';
   earth: {
     strength: Fx;
+    total: number;
+    /** `ships` (at full hull), `hull` (below 0), `ship_tech`. */
+    rows: BattleRow[];
     ships: number;
     by_type: Record<string, number>;
-    base: Fx;
     hull_share: Fx;
-    combat_strength: Fx;
-    config_strength: Fx;
     ship_tech: Fx;
+    /** Null for a fight from before 528. */
+    built: {
+      ship_tech_parts: Part[];
+      points_per_year: Fx;
+      shipyard_parts: Part[];
+      alert_fill: Fx;
+      concern: Fx;
+      concern_max: Fx;
+    } | null;
   };
   swarm: {
     strength: Fx;
+    total: number;
+    /** `wave`, `intel_units` (its extra ships), `intel_rank`. */
+    rows: BattleRow[];
     units: number;
+    /** The wave's own, and intel's extra ones. */
     by_type: Record<string, number>;
-    base: Fx;
+    extra_by_type: Record<string, number>;
     extra_units: number;
-    extra: Fx;
-    /** The wave's threat (278): `base` and `extra` include it. */
-    threat: Fx;
-    /** The waves' swarm scale (327), which `base` and `extra` include too (329: shown). */
-    scale: Fx;
     swarm_strength: Fx;
     intel_rank: number | null;
+    /** Ways to lower intel the player has met and wasn't using. */
+    intel_ways: ('swarm_jammer' | 'vigilance')[];
   };
   /** Earth's strength over the swarm's. */
   ratio: Fx;
-  /** The ratio's factors, ours over theirs, in order: numbers, hull, strength, intel_units. */
-  gaps: { key: 'numbers' | 'hull' | 'strength' | 'intel_units'; ours: Fx; theirs: Fx; ratio: Fx }[];
-  /** A loss's cause: a gap's key, or `estimate` when every factor favored Earth. */
-  cause: 'numbers' | 'hull' | 'strength' | 'intel_units' | 'estimate' | null;
   /** The odds a fight at `ratio` is won (278). */
   odds: Fx;
-  /** Production-side levers as the fight began (278), each now and the most reachable. */
-  levers: { key: LeverKey; now: Fx; most: Fx }[];
-  /** After a loss, the lever to build (278). */
-  build: LeverKey | null;
+  /** Why a loss was lost, by what decided it (`endless`: timeline 1's first wave, never beaten); null for a win. */
+  why: 'intel' | 'few' | 'hull' | 'chance' | 'endless' | null;
+  even_without_intel: boolean;
+  /** Points short of an even fight. */
+  short: number;
+  /** What would have helped after a loss, most points first. */
+  helps: BattleHelp[];
+  /** Credits still held after a loss that would have covered a ship's, or null. */
+  unspent: Fx | null;
 }
 
-export type LeverKey = 'alert_level' | 'shipyard_output' | 'ship_tech';
+/** One row of a side's column; never 0. */
+export interface BattleRow {
+  key: 'ships' | 'hull' | 'ship_tech' | 'wave' | 'intel_units' | 'intel_rank';
+  points: number;
+}
+
+export interface BattleHelp {
+  key: 'ships' | 'intel' | 'ship_tech' | 'shipyard_output' | 'alert_level';
+  points: number;
+  /** `ships`: how many more like the fleet's average. */
+  count: number;
+}
 
 export interface ScoutView {
   number: number;

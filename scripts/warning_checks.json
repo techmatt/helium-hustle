@@ -207,13 +207,13 @@
       },
       {
         "file": "crates/hh-core/src/view/battle_summary.rs",
-        "literal": "105",
-        "why": "display only: the least room (5%) a production lever needs to be named what to build after a loss (278)"
+        "literal": "5",
+        "why": "display only: about even is within 5%, and a lever under 5% of the fleet's points is not named (528)"
       },
       {
         "file": "crates/hh-core/src/view/battle_summary.rs",
         "literal": "100",
-        "why": "display only: with 105, the 5% room a lever needs to be named (278)"
+        "why": "display only: the 5 is a percent (528)"
       },
       {
         "file": "crates/hh-core/src/view/numbers.rs",

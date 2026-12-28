@@ -54,10 +54,15 @@ built: [rules/production.md](../rules/production.md); the battle they feed:
 - **A run's last credits fund the shipyards (Matt, Dec 27; 526; [rules/production.md](../rules/production.md)).**
   Skilled players spend everything before a run ends; newer ones often can't, and lose what is
   left. Leftover credits should still do something, while spending them yourself stays clearly
-  better: a retirement, forced or by hand, turns them into ship points at about half of what they
-  buy as the player's own ships (averaged over the classes, AEGIS aside). Credits only, once the Ships
+  better: a retirement, forced or by hand, turns them into ship points. **The rate** (Matt, Dec 27;
+  528, was half): about three quarters of what a credit's worth buys as the player's own ships,
+  averaged over the classes, AEGIS aside: "wasted credits should feel properly used". Counting
+  the credits alone, spending them on ships yourself still gives about twice as many points per
+  credit or more in every class; at full trade value sending now beats the Tender too, as it
+  already did the Ranger and Hornet (accepted). Credits only, once the Ships
   group is open, never at the arrival or a timeline's end; the player chooses nothing. It is
-  not a way round a project's daily limit: the points go to Earth's yards at half value, not
-  to a project. The sent points feed ships under construction first, at each ship's normal
-  daily rate; new keels are laid only from ordinary output, which the sent points free up (Matt,
-  message 19399). *(defaults, 526)* Whole credits; the rate rounded to two places.
+  not a way round a project's daily limit: the points go to Earth's yards at less than full value, not
+  to a project. **The sent points finish the ships being built,
+  not start more** (Matt, Dec 27; 528, was the reverse order): ordinary output is drawn first,
+  then they fill what the ships under construction are still short of, oldest first, each up to
+  its normal daily rate. They lay no keel and free no output to lay one. *(defaults, 526)* Whole credits; the rate rounded to two places.

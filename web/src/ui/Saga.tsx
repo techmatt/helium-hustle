@@ -5,7 +5,7 @@
 
 import type { ComponentChildren } from 'preact';
 import type { EndSummary, View } from '../engine';
-import { capitalize, num, sharePercent as pct } from '../format';
+import { capitalize, num, otherFactions, percentLess, sharePercent as pct } from '../format';
 import { panelEntries } from './resourceOrder';
 import { act, type Store } from '../store';
 import { paragraphsOf } from '../story';
@@ -86,8 +86,10 @@ export function EndSummaryBody({ v, sum }: { v: View; sum: EndSummary }) {
   push('credits', panelText('timeline.summary_credits'), modText(sum.after.credit_mult), modText(sum.before.credit_mult));
   sum.after.axes.forEach((a, i) => {
     const b = sum.before.axes[i];
-    const cross = modText(a.cross_factor);
-    push(`axis-${a.axis}`, panelText('timeline.summary_axis', { axis: capitalize(a.axis) }), cross, b ? modText(b.cross_factor) : cross);
+    const cut = percentLess(a.cross_factor);
+    const was = b ? percentLess(b.cross_factor) : cut;
+    // The figure sits inside the sentence.
+    if (cut !== was) changed.push({ key: `axis-${a.axis}`, label: panelText('timeline.summary_axis', { others: otherFactions(sum.after.axes, a.axis), axis: capitalize(a.axis), cut }), now: '', was });
   });
   push('focus', panelText('timeline.summary_control'), pct(sum.after.focus_base), pct(sum.before.focus_base));
   push('insight', panelText('timeline.summary_starting_insight'), num(sum.after.insight_start), num(sum.before.insight_start));
@@ -162,7 +164,7 @@ export function EndSummaryBody({ v, sum }: { v: View; sum: EndSummary }) {
           <ul class="summary-changes" data-testid="timeline-summary-records">
             {changed.map((c) => (
               <li key={c.key}>
-                {c.label} {c.now} <span class="muted"><PanelLine id="timeline.summary_was" vars={{ was: c.was }} /></span>
+                {c.label}{c.now && ` ${c.now}`} <span class="muted"><PanelLine id="timeline.summary_was" vars={{ was: c.was }} /></span>
               </li>
             ))}
           </ul>

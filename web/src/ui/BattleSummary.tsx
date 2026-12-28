@@ -1,19 +1,21 @@
-// The battle summary after an arrival wave (273): each side's combined strength as the
-// wave began, the multipliers behind it and, for a loss, the likely cause. The engine
-// computes every number (hh-core `view::battle_summary`); this only words them. The lines
-// on what built the fleet come from the swarm view of the battle's day (`behind`): the one
-// kept as a beaten wave came (`waveBehind`, 341: the calendar runs on beneath it), the
-// fallen timeline's last day behind a fall.
+// The battle summary after an arrival wave (273; in points since 528): each side's strength
+// as the wave began, as rows that add up to it, then after a loss why it was lost and what
+// would have helped, in the same points. The engine computes every number (hh-core
+// `view::battle_summary`); this only words them. What built the fleet is the fight's own
+// record; only the alert level's gains a day come from the swarm view kept from the day
+// (`behind`): the one kept as a beaten wave came (`waveBehind`, 341: the calendar runs on
+// beneath it), the fallen timeline's last day behind a fall.
 // Spec: docs/ui/battle-summary.md.
 
-import type { BattleSummary, Fx, Part, SwarmView, WaveFight } from '../engine';
-import { alertPercent, mult, num, small } from '../format';
+import type { ComponentChildren } from 'preact';
+import type { BattleHelp, BattleRow, BattleSummary, Fx, Part, SwarmView, WaveFight } from '../engine';
+import { alertPercent, held, mult, num, small } from '../format';
+import { panelText } from '../panelText';
 import type { Store } from '../store';
 import { DEFS } from './battleData';
-import { Term } from './HelpCard';
-import type { ComponentChildren } from 'preact';
-import { panelText } from '../panelText';
 import { PanelLine } from './common';
+import { Term } from './HelpCard';
+import { tip } from './helpText';
 
 const same = (x: BattleSummary, f: WaveFight) => x.wave === f.wave && x.day === f.day;
 
@@ -29,143 +31,162 @@ export function summaryFor(s: Store, fight: WaveFight): { summary: BattleSummary
 }
 
 const nameOf = (id: string): string => DEFS.find((d) => d.id === id)?.name ?? id;
+/** A side's ships by type, one a line: a hover. */
+const typesText = (by: Record<string, number>): string =>
+  Object.entries(by)
+    .map(([id, n]) => `${n} ${nameOf(id)}`)
+    .join('\n');
 /** The hull a fleet carried in, as a percent of its full strength: floored, so a hurt fleet
- * never reads 100% (the alert level is format.ts's alertPercent, as on the Space view). */
-const hullPct = (x: Fx | number): string => `${Math.floor(Number(x) * 100 + 1e-9)}%`;
+ * never reads 100%. */
+const hullPct = (x: Fx): string => `${Math.floor(Number(x) * 100 + 1e-9)}%`;
+const partsText = (parts: Part[]): string => parts.map((p) => `${p.label} ${mult(p.amount)}`).join('\n');
+const shipsWord = (n: number): string => (n === 1 ? 'ship' : 'ships');
 
-function Types({ by }: { by: Record<string, number> }) {
-  const parts = Object.entries(by).map(([id, n]) => `${n} ${nameOf(id)}`);
-  return <div class="bsum-types">{parts.join(' · ')}</div>;
-}
-
-function Line({ label, value, sub = false }: { label: ComponentChildren; value: string; sub?: boolean }) {
+function Line({ label, value, sub = false, hover }: { label: ComponentChildren; value: string; sub?: boolean; hover?: string }) {
   return (
-    <div class={`bsum-line${sub ? ' bsum-sub' : ''}`}>
+    <div class={`bsum-line${sub ? ' bsum-sub' : ''}`} {...tip(hover)}>
       <span>{label}</span>
       <span class="bsum-val">{value}</span>
     </div>
   );
 }
 
-function Parts({ parts, fmt }: { parts: Part[]; fmt: (x: Fx) => string }) {
+/** The odds in words (278: to the nearest 5%, less and more past its ends). */
+function oddsText(s: BattleSummary): string {
+  const p = Number(s.odds) * 100;
+  if (p < 5) return panelText('battle.odds_less');
+  if (p > 95) return panelText('battle.odds_more');
+  const n = Math.round(p / 5) * 5;
+  return panelText('battle.odds_about', { a: n === 80 || n === 85 ? 'an' : 'a', percent: n });
+}
+
+/** A side's column: its rows, then their total. A row below the first reads "+9" or "−6". */
+function Column({ side, rows, total, row }: { side: 'earth' | 'swarm'; rows: BattleRow[]; total: number; row: (x: BattleRow) => { label: string; hover?: string } }) {
+  return (
+    <div class={`bsum-side bsum-${side}`} data-testid={`battle-summary-${side}`}>
+      {rows.map((x, i) => (
+        <div key={x.key} data-row={x.key} data-points={x.points}>
+          <Line {...row(x)} value={i === 0 ? num(x.points) : `${x.points < 0 ? '−' : '+'}${num(Math.abs(x.points))}`} />
+        </div>
+      ))}
+      <div class="bsum-total" data-total={total}>
+        <Line label={panelText('battle.total')} value={num(total)} />
+      </div>
+    </div>
+  );
+}
+
+function Bar({ side, name, total, most }: { side: 'earth' | 'swarm'; name: string; total: number; most: number }) {
   return (
     <>
-      {parts.map((p) => (
-        <Line key={p.label} label={p.label} value={fmt(p.amount)} sub />
-      ))}
+      <span class="bsum-title">{name}</span>
+      <span class={`bsum-big bsum-big-${side}`} data-testid={`battle-summary-${side}-total`}>{num(total)}</span>
+      <span class="bsum-track">
+        <span class={`bsum-bar bsum-bar-${side}`} style={{ width: `${most > 0 ? (100 * total) / most : 0}%` }} />
+      </span>
     </>
   );
 }
 
-/** The ratio and its odds (278): "ahead 1.25× — about 90%". */
-function oddsText(s: BattleSummary): string {
-  const r = Number(s.ratio);
-  // Rounded down to hundredths, so a shown ratio never passes the real one (Overwhelming
-  // Force's 2.5 reads 2.50× only once it is earned): the Fx's millionths first, exactly.
-  const hundredths = Math.floor(Math.round(r * 1e6) / 1e4);
-  const side = hundredths === 100 ? 'even' : r > 1 ? 'ahead' : 'behind';
-  const p = Number(s.odds) * 100;
-  const odds = p < 5 ? 'under 5%' : p > 95 ? 'over 95%' : `about ${Math.round(p / 5) * 5}%`;
-  return `${side} ${(hundredths / 100).toFixed(2)}× — ${odds}`;
-}
-
-/** After a loss, what to build (278), from the engine's lever. */
-function buildText(s: BattleSummary): string {
-  const l = s.levers.find((x) => x.key === s.build);
-  if (!l) return '';
-  switch (l.key) {
-    case 'alert_level': {
-      // 329: a sliver of a level read "up to ×12195.1 as fast"; past ×100, "over ×100".
-      const times = Number(l.most) / Number(l.now);
-      return Number(l.now) > 0
-        ? panelText('battle.help_alert', { alert: alertPercent(l.now), times: times > 100 ? panelText('battle.over', { times: mult(100) }) : panelText('battle.up_to', { times: mult(Math.round(times * 10) / 10) }) })
-        : panelText('battle.help_alert_none');
-    }
-    case 'shipyard_output':
-      return panelText('battle.help_output', { now: mult(l.now), most: mult(l.most) });
-    case 'ship_tech':
-      return panelText('battle.help_tech', { now: mult(l.now), most: mult(l.most) });
+function whyText(s: BattleSummary): string {
+  switch (s.why) {
+    case 'intel':
+      return panelText(s.even_without_intel ? 'battle.why_intel_even' : 'battle.why_intel_weaker');
+    case 'hull':
+      return panelText('battle.why_hull');
+    case 'endless':
+      return panelText('battle.why_endless');
+    case 'chance':
+      return panelText('battle.why_chance');
+    case 'few':
+      if (s.earth.ships === 0) return panelText('battle.why_none');
+      return panelText(s.swarm.rows.length > 1 ? 'battle.why_few_intel' : 'battle.why_few');
     default:
       return '';
   }
 }
 
-/** A strength estimate as shown (281, 355: wave 1 at intel rank 0 reads 100): whole. */
-const est = (x: Fx | number) => num(x, 0);
-
-/** A loss's likely cause, worded from the engine's largest gap. */
-function causeText(s: BattleSummary): string {
-  const g = (k: string) => s.gaps.find((x) => x.key === k);
-  switch (s.cause) {
-    case 'numbers': {
-      const x = g('numbers');
-      return panelText('battle.lost_few', { ours: est(x?.ours ?? 0), theirs: est(x?.theirs ?? 0) });
+function helpText(s: BattleSummary, h: BattleHelp): string {
+  const points = num(h.points);
+  switch (h.key) {
+    case 'ships':
+      if (h.count === 0) return panelText('battle.help_ships_none');
+      return s.short > 0 ? panelText('battle.help_ships', { count: num(h.count) }) : panelText('battle.help_ships_each', { points });
+    case 'intel': {
+      const ways = s.swarm.intel_ways;
+      const more = ways.length === 2 ? 'battle.help_intel_both' : ways[0] === 'swarm_jammer' ? 'battle.help_intel_jammer' : ways[0] === 'vigilance' ? 'battle.help_intel_talent' : null;
+      return panelText('battle.help_intel', { points, more: more ? ` ${panelText(more)}` : '' });
     }
-    case 'hull':
-      return panelText('battle.lost_hurt', { hull: hullPct(s.earth.hull_share) });
-    case 'strength':
-      return panelText('battle.lost_strength', { ours: mult(s.earth.combat_strength), theirs: mult(s.swarm.swarm_strength) });
-    case 'intel_units':
-      return panelText('battle.lost_intel', { count: s.swarm.extra_units, units: s.swarm.extra_units === 1 ? 'unit' : 'units' });
-    case 'estimate':
-      return panelText('battle.lost_odds');
-    default:
-      return '';
+    case 'ship_tech':
+      return panelText('battle.help_ship_tech', { points });
+    case 'shipyard_output':
+      return panelText('battle.help_shipyards', { points });
+    case 'alert_level':
+      return panelText('battle.help_alert', { points });
   }
 }
 
 export function BattleSummaryPanel({ s, behind }: { s: BattleSummary; behind: SwarmView | null | undefined }) {
   const e = s.earth;
   const w = s.swarm;
-  const lost = s.outcome !== 'won';
+  const built = e.built;
+  const most = Math.max(e.total, w.total);
+  const earthRow = (x: BattleRow): { label: string; hover?: string } => {
+    if (x.key === 'hull') return { label: panelText('battle.row_hull'), hover: panelText('battle.row_hull_help', { hull: hullPct(e.hull_share) }) };
+    if (x.key === 'ship_tech') return { label: panelText('battle.ship_tech'), hover: [mult(e.ship_tech), ...(built ? [partsText(built.ship_tech_parts)] : [])].join('\n') };
+    return { label: `${e.ships} ${shipsWord(e.ships)}`, hover: typesText(e.by_type) };
+  };
+  const swarmRow = (x: BattleRow): { label: string; hover?: string } => {
+    if (x.key === 'intel_units') return { label: panelText('battle.intel_extra', { count: w.extra_units, ships: shipsWord(w.extra_units) }), hover: typesText(w.extra_by_type) };
+    if (x.key === 'intel_rank') return { label: w.intel_rank == null ? panelText('battle.intel_strength') : panelText('battle.intel_rank', { rank: w.intel_rank }), hover: panelText('battle.intel_rank_help', { mult: mult(w.swarm_strength) }) };
+    return { label: panelText('battle.wave_row', { wave: s.wave }), hover: typesText(w.by_type) };
+  };
   return (
     <div class="bsum" data-testid="battle-summary">
+      <div class="bsum-bars">
+        <Bar side="earth" name={panelText('battle.your_fleet')} total={e.total} most={most} />
+        <Bar side="swarm" name={panelText('arrival.the_swarm')} total={w.total} most={most} />
+      </div>
+      <div class="bsum-odds" data-testid="battle-summary-odds">
+        {oddsText(s)}
+      </div>
       <div class="bsum-sides">
-        <div class="bsum-side bsum-earth" data-testid="battle-summary-earth">
-          <div class="bsum-title">Earth</div>
-          <div class="bsum-big">{est(e.strength)}</div>
-          <Types by={e.by_type} />
-          <Line label={panelText('battle.fleet_ships', { count: e.ships, ships: e.ships === 1 ? 'ship' : 'ships' })} value={est(e.base)} />
-          {Number(e.hull_share) < 1 && <Line label={panelText('battle.hull_carried')} value={hullPct(e.hull_share)} />}
-          <Line label={panelText('battle.combat_strength')} value={mult(e.combat_strength)} />
-          {Number(e.config_strength) !== 1 && <Line label="Base" value={mult(e.config_strength)} sub />}
-          <Line label={panelText('battle.ship_tech')} value={mult(e.ship_tech)} sub />
-          {behind && <Parts parts={behind.ship_tech_parts} fmt={mult} />}
-          {behind && (
-            <>
-              <div class="bsum-head"><PanelLine id="battle.built_by" /></div>
-              {/* Full output (280): Space's Shipyard output card headlines it after the alert level. */}
-              <Line label={panelText('battle.full_output')} value={num(behind.points_per_year, 0)} />
-              <Parts parts={behind.production_mult_parts} fmt={mult} />
-              {/* Its parts are in the bar's own units (280: "+10 a day" read as points of the %). */}
-              <Line label={<Term id="alert" />} value={`${alertPercent(behind.concern_fill)} · ${num(behind.concern, 0)} of ${num(behind.concern_max, 0)}`} />
-              {/* As the Space view's alert breakdown shows them. */}
-              <Parts parts={behind.concern_parts} fmt={(x) => `+${small(x, 1)} a day`} />
-            </>
-          )}
-        </div>
-        <div class="bsum-side bsum-swarm" data-testid="battle-summary-swarm">
-          <div class="bsum-title"><PanelLine id="arrival.the_swarm" /></div>
-          <div class="bsum-big">{est(w.strength)}</div>
-          <Types by={w.by_type} />
-          <Line label={panelText('battle.wave_units', { wave: s.wave, count: w.units - w.extra_units, units: w.units - w.extra_units === 1 ? 'unit' : 'units' })} value={est(w.base)} />
-          {Number(w.threat) !== 1 && <Line label={panelText('battle.wave_strength')} value={mult(w.threat)} sub />}
-          {Number(w.scale) !== 1 && <Line label={panelText('battle.swarm_strength')} value={mult(w.scale)} sub />}
-          {w.extra_units > 0 && <Line label={panelText('battle.intel_extra', { count: w.extra_units, units: w.extra_units === 1 ? 'unit' : 'units' })} value={`+${est(w.extra)}`} />}
-          <Line label={w.intel_rank == null ? panelText('battle.intel_strength') : panelText('battle.intel_rank', { rank: w.intel_rank })} value={mult(w.swarm_strength)} />
-        </div>
+        <Column side="earth" rows={e.rows} total={e.total} row={earthRow} />
+        <Column side="swarm" rows={w.rows} total={w.total} row={swarmRow} />
       </div>
-      <div class="bsum-ratio"><PanelLine id="battle.ratio" vars={{ ours: est(e.strength), theirs: est(w.strength), ratio: <span data-testid="battle-summary-odds">{oddsText(s)}</span> }} />
-      </div>
-      {lost && s.cause && (
-        <div class="bsum-cause" data-testid="battle-summary-cause">
-          <span class="bsum-cause-head"><PanelLine id="battle.likely_cause" /></span> {causeText(s)}
-          {s.build && (
-            <div class="bsum-build" data-testid="battle-summary-build">
-              {buildText(s)}
-            </div>
-          )}
+      {s.why && (
+        <div class="bsum-why" data-testid="battle-summary-why" data-why={s.why}>
+          <span class="bsum-head"><PanelLine id="battle.why" /></span> {whyText(s)}
         </div>
+      )}
+      {s.helps.length > 0 && (
+        <div data-testid="battle-summary-helps">
+          <div class="bsum-head"><PanelLine id="battle.would_help" /></div>
+          {s.short > 0 && <div class="bsum-short"><PanelLine id="battle.short" vars={{ points: num(s.short), word: s.short === 1 ? 'point' : 'points' }} /></div>}
+          <ul class="bsum-helps">
+            {s.helps.map((h) => (
+              <li key={h.key} data-help={h.key} data-points={h.points}>{helpText(s, h)}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {s.unspent !== null && (
+        <div data-testid="battle-summary-unspent"><PanelLine id="battle.unspent" vars={{ credits: held(s.unspent) }} /></div>
+      )}
+      {built && (
+        <details class="bsum-built" data-testid="battle-summary-built">
+          <summary><PanelLine id="battle.built_by" /></summary>
+          {/* Full output (280): Space's Shipyard output card headlines it after the alert level. */}
+          <Line label={panelText('battle.full_output')} value={num(built.points_per_year, 0)} />
+          {built.shipyard_parts.map((p) => (
+            <Line key={p.label} label={p.label} value={mult(p.amount)} sub />
+          ))}
+          {/* Its parts are in the bar's own units (280: "+10 a day" read as points of the %). */}
+          <Line label={<Term id="alert" />} value={`${alertPercent(built.alert_fill)} · ${num(built.concern, 0)} of ${num(built.concern_max, 0)}`} />
+          {(behind?.concern_parts ?? []).map((p) => (
+            <Line key={p.label} label={p.label} value={`+${small(p.amount, 1)} a day`} sub />
+          ))}
+        </details>
       )}
     </div>
   );

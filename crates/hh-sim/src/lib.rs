@@ -27,6 +27,7 @@ pub mod human;
 pub mod lab;
 pub mod late_row;
 pub mod live;
+pub mod market;
 pub mod milestones;
 pub mod objectives;
 pub mod odds;
@@ -78,6 +79,7 @@ pub const USAGE: &str = "usage:
   hh-sim farm READ --seed F --games C [--out O] | --table FILE | --fingerprint   a read's careers, a JSON line a seed, for remote workers (308): `hh-sim farm help`
   hh-sim ab TARGET VALUE,VALUE[,...] [options]     an A/B read on paired seeds, from late fork states, stopping when clear (394): `hh-sim ab help`
   hh-sim late-row --row ROW --building B [options]   a late Earth Tech row's building from a timeline's start, buying against barring (277): `hh-sim late-row help`
+  hh-sim market [--goods G,..] [--launches N,.. --days D | --rate R,..] [--engines N,..] [options]   what a steady seller's launches pay and what speculators take (528): `hh-sim market help`
   hh-sim cortex-read [--seed S] [--days D] [--player P]   each Cortex talent's effect on a played state (266): `hh-sim cortex-read help`
   hh-sim odds collect|read ...                     an arrival wave's win rate against its strength ratio (278): `hh-sim odds` for its options
   hh-sim params [--config F] [--write]             each module's param table from the registry (--write: into docs/rules/)
@@ -100,7 +102,7 @@ pub const USAGE: &str = "usage:
               [--config F] [--set module.key=value]... [--threads T] [--fresh] [--window DAYS [--follow]] [--last-run N]
                                                    the ideology players (skilled: the skilled player committed to the axis; medium: the skilled player less what medium does not know to do, committed to it): run and day each first reaches rank 5, the parity bars (--fresh: medium from a new game; --window: then on to that run's retirement or DAYS, what it made; --follow: then on until the Telescope completes; --last-run N, with --window and --follow: play to run N's end, the Telescope done or not, and table what it paid and what run N made)
   hh-sim speed                                     native engine speed (ticks/s)
-  hh-sim playlog LOG.jsonl [--json] [--milestones F] [--human-models F] [--today]   replay and measure a human's play log (--today: best-effort on today's rules)
+  hh-sim playlog LOG.jsonl [--json] [--milestones F] [--human-models F] [--today]   replay and measure a human's play log, with a row a run (--today: best-effort on today's rules)
   hh-sim vs-human LOG.jsonl [--agents a,b] [--humans a,b] [--ticks N] [--json] [--threads T] [--milestones F] [--human-models F] [--include-accelerated] [--include-autoplayer] [--skilled [--agent SPEC]: the log's record beside the skilled player (or SPEC) alone, no replay]
                                                    the sim players on the log's game, beside the human
   hh-sim checkpoints make [--seed S | --find FIRST..LAST [--all] [--threads T]] [--dir D] [--root R]
@@ -351,6 +353,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
         "ab" => return ab::cli(rest),
         "odds" => return odds::run(rest),
         "late-row" => return late_row::run(rest),
+        "market" => return market::run(rest),
         "cortex-read" => return cortex_read::run(rest),
         "checkpoints" => return checkpoints::run(rest),
         "strategy" => return strategize::run(rest),
@@ -498,6 +501,7 @@ fn playlog_cmd(args: &[String]) -> Result<String, Fail> {
             "accelerated": log.accelerated,
             "game": r.game,
             "time": r.time,
+            "runs": r.runs,
         })
         .to_string()
             + "\n"

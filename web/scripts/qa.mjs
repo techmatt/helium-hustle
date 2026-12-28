@@ -30,7 +30,7 @@
 //              under an earlier quest's popup or a scene; Set current quest's scout letting
 //              a speed or Autoplay On through, or Stop during it unsaid
 //   text       (also) Act 2's ended arrival wave: no battle summary, its odds not in their form,
-//              a broken figure, a loss without a cause or what to build, a win with a cause;
+//              a column not adding up to its total, a broken figure, a loss without a reason or what would help, a win with either;
 //              every check (also) on each Cortex node's hover tip in scenario cortex
 //   text       (also) scenario speculator_crowd played to its next speculator wave: the wave's
 //              line, the card's countdown against the tracker, each market's speculators on
@@ -959,22 +959,30 @@ async function pass(seed, width, theme, others = []) {
         }
       } else if (kind === 'summary') await capture('act2-run-summary');
     };
-    /** The battle summary (273, 278) on an ended wave: shown, its odds in their form, a cause
-     * and what to build exactly when lost, no broken figure (415: no takeover Pause/Resume
-     * left to check beside a fight). */
+    /** The battle summary (273, 528) on an ended wave: shown, its odds in their form, each
+     * column adding up to its total and to its bar's figure, a reason and what would help
+     * exactly when lost, no broken figure (415: no takeover Pause/Resume left to check
+     * beside a fight). */
     const battleSummaryProbe = async () => {
       const r = await evaluate(`(() => {
         const t = (sel) => document.querySelector(sel)?.textContent ?? null;
+        const side = (id) => {
+          const el = document.querySelector('.bsum-side.bsum-' + id);
+          const n = (x) => Number((x ?? '').replace(/,/g, '').replace('−', '-'));
+          const vals = [...(el?.querySelectorAll('[data-row] .bsum-val') ?? [])].map((x) => n(x.textContent));
+          return { id, sum: vals.reduce((a, b) => a + b, 0), total: n(el?.querySelector('.bsum-total .bsum-val')?.textContent), big: n(t('.bsum-big-' + id)) };
+        };
         return { all: t('[data-testid="battle-summary"]'), odds: (t('[data-testid="battle-summary-odds"]') ?? '').trim(),
-          cause: t('[data-testid="battle-summary-cause"]'), build: t('[data-testid="battle-summary-build"]'),
+          sides: [side('earth'), side('swarm')], why: t('[data-testid="battle-summary-why"]'), helps: t('[data-testid="battle-summary-helps"]'),
           head: t('.space-result-head') ?? t('.battle-ending-head') };
       })()`);
       if (!r.all) return note('text', 'the battle summary: none on an ended wave');
-      if (!/^(ahead|behind|even) \d+\.\d\d× — (about \d+%|under 5%|over 95%)$/.test(r.odds)) note('text', `the battle summary's odds read "${r.odds}"`);
+      if (!/^You had (about an? \d+%|less than a 5%|more than a 95%) chance\.$/.test(r.odds)) note('text', `the battle summary's odds read "${r.odds}"`);
+      for (const x of r.sides) if (x.sum !== x.total || x.total !== x.big) note('text', `the battle summary: ${x.id}'s rows add to ${x.sum}, its total reads ${x.total}, its bar ${x.big}`);
       if (/undefined|NaN|\[object|Infinity/.test(r.all)) note('text', `the battle summary: a broken figure: ${r.all.slice(0, 160)}`);
       const lost = /falls/i.test(r.head ?? '');
-      if (lost && (!r.cause || !r.build)) note('text', `the battle summary: a lost wave without ${r.cause ? 'what to build' : 'a cause'}`);
-      if (!lost && r.cause) note('text', `the battle summary: a won wave names a cause: ${r.cause.slice(0, 120)}`);
+      if (lost && (!r.why || !r.helps)) note('text', `the battle summary: a lost wave without ${r.why ? 'what would help' : 'a reason'}`);
+      if (!lost && (r.why || r.helps)) note('text', `the battle summary: a won wave names a reason: ${(r.why ?? r.helps).slice(0, 120)}`);
     };
     const clear = (until) => page.clearModals({ until, on: onModal });
     const concern = async () => {

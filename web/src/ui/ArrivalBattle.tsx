@@ -16,10 +16,14 @@ import { playerPaused } from '../store';
 import { World } from './flock/world';
 import { fitCanvas } from './battleDraw';
 import { panelText } from '../panelText';
+import { DEV } from '../dev';
 
 /** Sim seconds a real second: a wave plays at this one watchable speed whatever the game's
  * (Matt, Dec 11), with Skip. */
 const WATCH_SPEED = 1;
+
+/** An arrival wave's place in words (there are three). */
+const ordinal = (wave: number): string => panelText(wave === 1 ? 'arrival.first' : wave === 2 ? 'arrival.second' : 'arrival.third');
 
 /** Continue's hover while the wave still plays (398). */
 const EARLY_CONTINUE = () => panelText('arrival.skip');
@@ -249,25 +253,27 @@ export function ArrivalBattle({
               ))}
             </div>
           </div>
-          <div class="space-card space-card-slim" data-testid="battle-matchup">
-            <div class="space-card-title">Strength</div>
-            {/* 344 (Matt): each side's combined strength as the wave began, the summary's
-                "1,142 vs 334". */}
-            {summary && (
-              <>
-                <div class="space-card-big space-matchup-slim">
-                  <span class="space-earth-text">{num(summary.earth.strength, 0)}</span>
-                  <span class="space-vs"> vs </span>
-                  <span class="space-swarm-text">{num(summary.swarm.strength, 0)}</span>
-                </div>
-                <div class="space-card-sentence"><PanelLine id="arrival.strength" /></div>
-              </>
-            )}
-          </div>
+          {/* 344 (Matt): each side's combined strength as the wave began, the summary's totals;
+              gone once the summary itself shows them (528). */}
+          {!(f?.outcome && summary) && (
+            <div class="space-card space-card-slim" data-testid="battle-matchup">
+              <div class="space-card-title">Strength</div>
+              {summary && (
+                <>
+                  <div class="space-card-big space-matchup-slim">
+                    <span class="space-earth-text">{num(summary.earth.total)}</span>
+                    <span class="space-vs"> vs </span>
+                    <span class="space-swarm-text">{num(summary.swarm.total)}</span>
+                  </div>
+                  <div class="space-card-sentence"><PanelLine id="arrival.strength" /></div>
+                </>
+              )}
+            </div>
+          )}
           <div class="space-card space-card-swarm space-card-slim" data-testid="battle-waves">
             <div class="space-card-title"><PanelLine id="arrival.waves_to_come" /></div>
             {/* Before the first frame the wave count isn't known yet. */}
-            <div class="space-card-big">{lost ? 0 : waves > 0 ? Math.max(0, waves - fight.wave) : '…'}</div>
+            <div class="space-card-big">{waves > 0 ? Math.max(0, waves - fight.wave) : '…'}</div>
             <div class="space-card-sentence">
               {lost ? (
                 <><PanelLine id="arrival.fell_on" vars={{ wave: fight.wave, of: waves > 0 ? ` of ${waves}` : '' }} /></>
@@ -296,10 +302,10 @@ export function ArrivalBattle({
                 {lost
                   ? fight.outcome === 'unfinished'
                     ? panelText('arrival.undecided', { wave: fight.wave, waves })
-                    : panelText('arrival.fleet_gone', { wave: fight.wave, waves })
+                    : panelText(start.ships.length > 0 ? 'arrival.fleet_gone' : 'arrival.no_ships', { wave: ordinal(fight.wave) })
                   : panelText('arrival.ships_left', { left: shipsLeft, ships: start.ships.length, next: last ? '' : ` ${panelText('arrival.next_wave', { wave: fight.wave + 1 })}` })}
               </div>
-              {result && (
+              {DEV && result && (
                 <div class="battle-ending-note" data-testid="battle-fingerprint">
                   result {result.fingerprint}
                 </div>

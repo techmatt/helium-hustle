@@ -6211,14 +6211,65 @@ button.big.popup-pause {
   font-size: 16px;
   padding: 6px 28px;
 }
-/* The battle summary (273, BattleSummary.tsx): both sides' strength, what's behind it, a loss's cause. */
+/* The battle summary (273, 528; BattleSummary.tsx): both sides' points as bars and as columns
+   that add up, then a loss's reason and what would have helped. */
 .bsum {
   width: min(640px, 80vw);
   text-align: left;
-  font-size: 13px;
+  font-size: 14px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
+}
+.bsum-bars {
+  display: grid;
+  grid-template-columns: max-content max-content 1fr;
+  align-items: center;
+  gap: 4px 12px;
+}
+.bsum-title,
+.bsum-head {
+  font-family: var(--font-head);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 13px;
+  color: #b8c0d4;
+}
+.bsum-why .bsum-head {
+  margin-right: 6px;
+}
+.bsum-big {
+  font-family: var(--font-head);
+  font-size: 26px;
+  font-weight: 700;
+  text-align: right;
+}
+.bsum-big-earth {
+  color: #8cbcff;
+}
+.bsum-big-swarm {
+  color: #ff8a7a;
+}
+.bsum-track {
+  height: 14px;
+  border-radius: 3px;
+  background: #ffffff14;
+  overflow: hidden;
+}
+.bsum-bar {
+  display: block;
+  height: 100%;
+}
+.bsum-bar-earth {
+  background: #6aa8ff;
+}
+.bsum-bar-swarm {
+  background: #ff6a5c;
+}
+.bsum-odds {
+  text-align: center;
+  font-weight: 600;
 }
 .bsum-sides {
   display: grid;
@@ -6226,6 +6277,8 @@ button.big.popup-pause {
   gap: 12px;
 }
 .bsum-side {
+  display: flex;
+  flex-direction: column;
   padding: 8px 10px;
   border-radius: 6px;
   background: #ffffff08;
@@ -6234,32 +6287,15 @@ button.big.popup-pause {
 .bsum-swarm {
   border-top-color: #ff6a5c;
 }
-.bsum-title,
-.bsum-head {
-  font-family: var(--font-head);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  font-size: 12px;
-  color: #b8c0d4;
+/* The totals level with each other, whichever column has more rows. */
+.bsum-total {
+  margin-top: auto;
+  padding-top: 2px;
+  font-weight: 600;
 }
-.bsum-head {
-  margin-top: 6px;
-}
-.bsum-big {
-  font-family: var(--font-head);
-  font-size: 26px;
-  font-weight: 700;
-}
-.bsum-earth .bsum-big {
-  color: #8cbcff;
-}
-.bsum-swarm .bsum-big {
-  color: #ff8a7a;
-}
-.bsum-types {
-  color: #b8c0d4;
-  margin-bottom: 4px;
+.bsum-total .bsum-line {
+  border-top: 1px solid #ffffff30;
+  padding-top: 2px;
 }
 .bsum-line {
   display: flex;
@@ -6274,23 +6310,18 @@ button.big.popup-pause {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.bsum-ratio {
-  text-align: center;
-  color: #b8c0d4;
-}
-.bsum-cause {
+.bsum-why {
   padding: 6px 10px;
   border-left: 4px solid #ff4d3d;
   background: #ff4d3d14;
 }
-.bsum-cause-head {
-  font-weight: 600;
-  color: #ff7a6a;
-  margin-right: 4px;
+.bsum-helps {
+  margin: 2px 0 0;
+  padding-left: 18px;
 }
-.bsum-build {
-  margin-top: 4px;
-  font-weight: 600;
+.bsum-built summary {
+  cursor: pointer;
+  color: #b8c0d4;
 }
 .battle-side .bsum {
   width: auto;
@@ -6302,16 +6333,20 @@ button.big.popup-pause {
    dark: its colors from the theme (280: the pale banner colors read 1.6:1 there). */
 .battle-side .bsum-title,
 .battle-side .bsum-head,
-.battle-side .bsum-types,
-.battle-side .bsum-sub,
-.battle-side .bsum-ratio {
+.battle-side .bsum-built summary,
+.battle-side .bsum-sub {
   color: var(--muted);
 }
-.battle-side .bsum-earth .bsum-big {
+.battle-side .bsum-track {
+  background: var(--line);
+}
+.battle-side .bsum-total .bsum-line {
+  border-top-color: var(--line);
+}
+.battle-side .bsum-big-earth {
   color: var(--info);
 }
-.battle-side .bsum-swarm .bsum-big,
-.battle-side .bsum-cause-head {
+.battle-side .bsum-big-swarm {
   color: var(--neg);
 }
 .kbeat-earth .kbeat-head {

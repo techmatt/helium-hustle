@@ -79,7 +79,11 @@ fn record_hints(r: &Rules) -> RecordHints {
     let p = &r.p.timeline;
     let percent = |x: Fx| two(x.mul_int(100));
     let half = Fx::ONE.mul_ratio(1, 2);
-    let cut = |rank: i64| two(Fx::ONE / (Fx::ONE + p.record_cross_per_rank.mul_int(rank)));
+    // The cut as the page shows a record's (528): a whole percent less.
+    let cut = |rank: i64| {
+        let factor = Fx::ONE / (Fx::ONE + p.record_cross_per_rank.mul_int(rank));
+        (Fx::ONE - factor).mul_int(100).round_whole().floor_int()
+    };
     RecordHints {
         credits: format!(
             "This bonus levels off. Before the bonus for waves won, {} credits earned in a timeline give ×{}, and no amount gives more than ×{}.",
@@ -88,7 +92,7 @@ fn record_hints(r: &Rules) -> RecordHints {
             two(Fx::ONE + p.record_credit_bonus),
         ),
         axis: format!(
-            "This bonus levels off. Before the bonus for waves won, a rank 5 record gives ×{}, a rank 10 one ×{}, and each further rank helps less.",
+            "This bonus levels off. Before the bonus for waves won, a rank 5 record gives {}% less, a rank 10 one {}% less, and each further rank helps less.",
             cut(5),
             cut(10),
         ),

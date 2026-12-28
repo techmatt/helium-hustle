@@ -9,7 +9,7 @@
 
 import { useState } from 'preact/hooks';
 import type { AxisFunding, AxisView, FundFactor, Fx, IdeologyEffect, LineMath, MilestoneView } from '../engine';
-import { boredomText, capitalize, fadeYears, num, percentChange, sharePercent, signed } from '../format';
+import { boredomText, capitalize, fadeYears, num, otherFactions, percentChange, percentLess, sharePercent, signed } from '../format';
 import { storageGet, storageSet } from '../save';
 import { IDEOLOGY_BREAKDOWN_KEY as BREAKDOWN_KEY } from '../storageKeys';
 import type { Store } from '../store';
@@ -69,15 +69,18 @@ function change(x: string | number): string {
   return Number(x) > 0 && t !== '0' ? `+${t}` : t;
 }
 
-/** A per-fund figure's named factors: " (record ×0.76, Unity ×0.50)", nothing with none. */
+/** A per-fund factor's name; the record's says what it cuts: "record: 15% less". */
+const factorName = (f: FundFactor): string => (f.label === 'record' ? panelText('ideologies.record_factor', { cut: percentLess(f.value) }) : f.label);
+
+/** A per-fund figure's named factors: " (record: 15% less, Unity ×0.50)", nothing with none. */
 function factorsText(fs: FundFactor[]): string {
-  return fs.length === 0 ? '' : ` (${fs.map((f) => `${f.label} ${modText(f.value)}`).join(', ')})`;
+  return fs.length === 0 ? '' : ` (${fs.map((f) => (f.label === 'record' ? factorName(f) : `${f.label} ${modText(f.value)}`)).join(', ')})`;
 }
 
-/** A per-fund figure's formula: "0.5 × 0.76 (record) = 0.38"; none with no factor on it. */
+/** A per-fund figure's formula: "0.5 × 0.85 (record: 15% less) = 0.425"; none with no factor on it. */
 export function fundFormula(base: string, fs: FundFactor[], result: string): string | null {
   if (fs.length === 0) return null;
-  return `${[exact(base), ...fs.map((f) => `${exact(f.value)} (${f.label})`)].join(' × ')} = ${exact(result)}`;
+  return `${[exact(base), ...fs.map((f) => `${exact(f.value)} (${factorName(f)})`)].join(' × ')} = ${exact(result)}`;
 }
 
 /** One line of a column or of the shared list, its formula under it with Show score
@@ -98,7 +101,8 @@ function Column({ a, f, effects, details, daysPerYear }: { a: AxisView; f: AxisF
   const who = capitalize(a.axis);
   // A loss's hover: its formula, then what "record" is when it is one of the factors.
   const lossFormula = f ? fundFormula(f.loss_base, f.loss_factors, f.loss) : null;
-  const lossTip = lossFormula && f?.loss_factors.some((x) => x.label === 'record') ? `${lossFormula}\n${panelText('ideologies.record_hint')}` : lossFormula;
+  const record = f?.loss_factors.find((x) => x.label === 'record');
+  const lossTip = lossFormula && record ? `${lossFormula}\n${panelText('ideologies.record_hint', { others: otherFactions(f!.losses, a.axis), cut: percentLess(record.value) })}` : lossFormula;
   const tone = (x: string | number) => (change(x).startsWith('+') ? ' pos' : change(x).startsWith('−') ? ' neg' : '');
   return (
     <div class={`ideo-col axis-tone-${a.axis}`} data-testid={`ideology-col-${a.axis}`} data-axis={a.axis}>

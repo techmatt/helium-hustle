@@ -1,15 +1,14 @@
-//! The battle summary after an arrival wave (273; docs/ui/battle-summary.md):
-//! each side's combined strength as the wave began, the multipliers behind it and, for a
-//! loss, the likely cause. Display only: it reads a fight's record (`WaveFight`, its
-//! `BattleStart`) with the fleet-strength estimate of docs/rules/arrival.md (*Fleet
-//! strength*), and decides nothing.
+//! The battle summary after an arrival wave (273, in points since 528; docs/ui/battle-summary.md):
+//! each side's strength as the wave began, as rows of whole points that add up to it, and for a
+//! loss why it was lost and what would have helped, in the same points. Display only: it reads a
+//! fight's record (`WaveFight`, its `BattleStart`) with the fleet-strength estimate of
+//! docs/rules/arrival.md (*Fleet strength*), and decides nothing.
 //!
 //! Earth's strength is `Σ s · √q`, times its combat strength: `s` a ship's
 //! [`battle::unit_strength`] and `q` the share of its full hull it began with (a unit's
 //! strength is `√(hull × fire)`, so a hull at `q` gives `√q` of it). The swarm's is its wave's
-//! units and intel's extra ones, times the wave's threat and the swarm's strength. The ratio of the two splits
-//! into four factors whose product it is (`gaps`); for a loss with Earth behind, the
-//! smallest below 1 is its likely cause.
+//! units and intel's extra ones, times the wave's threat, the waves' `swarm_scale` and intel's
+//! strength. Each multiplier's row is what it adds to the rows above it.
 
 use serde::Serialize;
 use std::collections::BTreeMap;
@@ -18,7 +17,7 @@ use crate::battle;
 use crate::fx::Fx;
 use crate::modules::scouts;
 use crate::rules::Rules;
-use crate::state::WaveFight;
+use crate::state::{FightLevers, WaveFight};
 
 #[derive(Debug, Clone, Serialize)]
 pub struct BattleSummary {
@@ -30,105 +29,116 @@ pub struct BattleSummary {
     pub swarm: SwarmSide,
     /// Earth's strength over the swarm's (0 when the swarm's is 0).
     pub ratio: Fx,
-    /// The ratio's factors, ours over theirs, in a fixed order (`numbers`, `hull`,
-    /// `strength`, `intel_units`); their product is `ratio`, up to rounding.
-    pub gaps: Vec<Gap>,
-    /// A loss's likely cause: with Earth behind on the estimate (`ratio` under 1), the key
-    /// of the smallest factor below 1; otherwise `estimate` (ahead and lost: the odds left
-    /// that chance, and the mix, counters and reach the estimate leaves out count too).
-    /// `None` for a wave won.
-    pub cause: Option<String>,
     /// The odds a fight at `ratio` is won (278, `arrival::win_odds`): the battle's own
-    /// measured spread (281).
+    /// measured spread (281); 0 against an endless wave.
     pub odds: Fx,
-    /// Earth's production-side levers as the fight began (278): `alert_level`,
-    /// `shipyard_output`, `ship_tech`, each now and the most this timeline could reach
-    /// (empty for a fight with none recorded).
-    pub levers: Vec<Lever>,
-    /// After a loss, the lever to build (278): for too few ships the alert level or shipyard
-    /// output, for strength ship tech, whichever has the most headroom (most over now) of at
-    /// least 5%; for any other cause, and failing those, the one of the three with the most.
-    /// `None` for a win, or no lever with room.
-    pub build: Option<String>,
+    /// Why a loss was lost (528), by what decided it: `chance` (ahead, and lost), `intel` (even or
+    /// ahead without it), `hull` (even or ahead at full hull), or `few`. With both intel and
+    /// hull deciding, the one worth more points. `endless` for timeline 1's first wave, which no
+    /// fleet beats (299). `None` for a wave won.
+    pub why: Option<&'static str>,
+    /// `intel`'s sentence: without it the wave would have been about even (within 5%), not weaker.
+    pub even_without_intel: bool,
+    /// Points Earth was short of an even fight, as the totals read (0 when it wasn't).
+    pub short: i64,
+    /// What would have helped after a loss (528), most points first; empty for a wave won, and for
+    /// an endless one, where nothing would.
+    pub helps: Vec<Help>,
+    /// The credits still held as the wave began, after a loss, when they would have covered
+    /// at least the credits of the cheapest ship open to the player.
+    pub unspent: Option<Fx>,
 }
 
-/// One production-side lever (278): now and the most this timeline could reach.
-#[derive(Debug, Clone, Serialize)]
-pub struct Lever {
-    pub key: String,
-    pub now: Fx,
-    pub most: Fx,
+/// One row of a side's column: whole points, each column's rows adding up to its `total`. Never 0.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Row {
+    pub key: &'static str,
+    pub points: i64,
 }
 
-impl Lever {
-    /// How much it could still rise: most over now (1 when it can't; a lever at 0 with room,
-    /// the shipyards idle, has the most there is).
-    pub fn headroom(&self) -> Fx {
-        if self.most <= self.now {
-            Fx::ONE
-        } else if self.now <= Fx::ZERO {
-            Fx::MAX
-        } else {
-            self.most / self.now
-        }
-    }
-}
-
-/// The least headroom a lever needs to be named what to build: 5%.
-fn lever_min() -> Fx {
-    Fx::ONE.mul_ratio(105, 100)
+/// Something that would have given Earth more points, or the swarm fewer.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Help {
+    /// `ships`, `intel`, `ship_tech`, `shipyard_output` or `alert_level`.
+    pub key: &'static str,
+    /// For `ships` what `count` more add; for `intel` what it added; for the rest the most the
+    /// timeline could still have added.
+    pub points: i64,
+    /// `ships`: how many like the fleet's average would have made it even (1 when it was ahead).
+    pub count: u32,
 }
 
 #[derive(Debug, Clone, Serialize)]
 pub struct EarthSide {
     /// Combined strength as the wave began (hull carried in, combat strength included).
     pub strength: Fx,
+    /// It as shown, and its rows: `ships` (at full hull), `hull` (lost before the wave, below 0)
+    /// and `ship_tech`.
+    pub total: i64,
+    pub rows: Vec<Row>,
     pub ships: u32,
     /// Ships by type id, alphabetical.
     pub by_type: BTreeMap<String, u32>,
-    /// The ships' summed unit strength at full hull, before any multiplier.
-    pub base: Fx,
     /// The hull carried in: the strength the ships began with over theirs at full hull.
     pub hull_share: Fx,
-    /// Combat strength: the battle config's times Earth ship tech.
-    pub combat_strength: Fx,
-    pub config_strength: Fx,
     pub ship_tech: Fx,
+    /// Where ship tech came from, and what built the fleet; `None` for a fight that kept none.
+    pub built: Option<Built>,
+}
+
+/// What built the fleet, as the wave began (528: the fight's own record).
+#[derive(Debug, Clone, Serialize)]
+pub struct Built {
+    pub ship_tech_parts: Vec<super::swarm::PartView>,
+    /// Full shipyard output a year, and its multiplier's sources.
+    pub points_per_year: Fx,
+    pub shipyard_parts: Vec<super::swarm::PartView>,
+    /// The alert level: its share, its points and the full bar's.
+    pub alert_fill: Fx,
+    pub concern: Fx,
+    pub concern_max: Fx,
 }
 
 #[derive(Debug, Clone, Serialize)]
 pub struct SwarmSide {
     /// Combined strength as the wave began (intel's strength included).
     pub strength: Fx,
+    /// It as shown, and its rows: `wave`, `intel_units` (intel's extra ones) and `intel_rank`.
+    pub total: i64,
+    pub rows: Vec<Row>,
     pub units: u32,
-    /// Units by type id, alphabetical, intel's extra ones included.
+    /// The wave's own units by type id, alphabetical, and intel's extra ones.
     pub by_type: BTreeMap<String, u32>,
-    /// The wave's own units' summed unit strength, and intel's extra units' (count and
-    /// strength), before intel's strength.
-    pub base: Fx,
+    pub extra_by_type: BTreeMap<String, u32>,
     pub extra_units: u32,
-    pub extra: Fx,
-    /// The wave's threat (278, `battle::wave_threat`): `base` and `extra` include it, and
-    /// the waves' `swarm_scale` (327).
-    pub threat: Fx,
-    /// The waves' `swarm_scale` the units' line counts (327):
-    /// its own row under the units, as the threat's (329: "41 units 190, threat ×0.7" didn't
-    /// multiply up).
-    pub scale: Fx,
     /// The swarm's strength from intel (the start's over `swarm_scale`), and the intel rank
     /// that gives it (`None` if no rank does, a record from other rules, or a rank
     /// multiplier of 1 makes them all alike).
     pub swarm_strength: Fx,
     pub intel_rank: Option<u32>,
+    /// After a loss with points from intel: the ways to lower it the player has met and wasn't
+    /// using (`swarm_jammer`, `vigilance`).
+    pub intel_ways: Vec<&'static str>,
 }
 
-/// One factor of the strength ratio: Earth's side of it, the swarm's, and ours over theirs.
-#[derive(Debug, Clone, Serialize)]
-pub struct Gap {
-    pub key: String,
-    pub ours: Fx,
-    pub theirs: Fx,
-    pub ratio: Fx,
+/// The rounding of every figure shown: a whole number of points.
+fn whole(x: Fx) -> i64 {
+    x.round_whole().floor_int()
+}
+
+/// Rows from a column's running totals: each row the rounded total with it less the rounded one
+/// before it, so what shows always adds up. Rows at 0 don't show.
+fn rows(steps: &[(&'static str, Fx)]) -> (Vec<Row>, i64) {
+    let mut at = 0;
+    let mut out = Vec::new();
+    for &(key, total) in steps {
+        let points = whole(total) - at;
+        at += points;
+        if points != 0 {
+            out.push(Row { key, points });
+        }
+    }
+    (out, at)
 }
 
 fn ratio(a: Fx, b: Fx) -> Fx {
@@ -139,11 +149,16 @@ fn ratio(a: Fx, b: Fx) -> Fx {
     }
 }
 
+/// About even: within 5% either way. Also the least a lever must add, of the fleet, to be named.
+fn five_percent() -> Fx {
+    Fx::ONE.mul_ratio(5, 100)
+}
+
 /// The summary of one wave fought, from its record alone.
 pub fn summarize(r: &Rules, f: &WaveFight) -> BattleSummary {
     let rules = battle::shipped();
     let s = &f.start;
-    let cs = s.combat_strength;
+    let lost = f.outcome != "won";
     // Earth: each ship's strength at full hull, and at the hull it began with: the one
     // fleet estimate (`scouts::start_strength`, the Space screen's `fleet_strength` at the
     // wave's start; a ship with no recorded hull counts at full).
@@ -153,22 +168,26 @@ pub fn summarize(r: &Rules, f: &WaveFight) -> BattleSummary {
         *by_type.entry(kind.clone()).or_insert(0) += 1;
         base += battle::unit_strength(rules, kind);
     }
-    let began = crate::modules::scouts::start_units(s);
-    let config_strength = rules.cfg.warships.combat_strength;
+    let began = scouts::start_units(s);
+    let config = rules.cfg.warships.combat_strength;
+    let strength = scouts::start_strength(s);
+    let (earth_rows, earth_total) =
+        rows(&[("ships", base * config), ("hull", began * config), ("ship_tech", strength)]);
     let earth = EarthSide {
         // Unrounded (281: at the rescaled estimate's small numbers a whole would move the
-        // ratio); the UI rounds what it shows.
-        strength: crate::modules::scouts::start_strength(s),
+        // ratio); `total` is what shows.
+        strength,
+        total: earth_total,
+        rows: earth_rows,
         ships: s.ships.len() as u32,
         by_type,
-        base,
         hull_share: if base > Fx::ZERO { ratio(began, base) } else { Fx::ONE },
-        combat_strength: cs,
-        config_strength,
-        ship_tech: ratio(cs, config_strength),
+        ship_tech: ratio(s.combat_strength, config),
+        built: f.levers.as_ref().and_then(|l| built(r, l)),
     };
     // The swarm: the wave's own units, then intel's extra ones.
     let mut units: BTreeMap<String, u32> = BTreeMap::new();
+    let mut extra_by_type: BTreeMap<String, u32> = BTreeMap::new();
     let sum = |list: &[battle::config::WaveUnits], units: &mut BTreeMap<String, u32>| {
         list.iter().fold((Fx::ZERO, 0u32), |(x, n), u| {
             *units.entry(u.unit.clone()).or_insert(0) += u.count;
@@ -178,7 +197,7 @@ pub fn summarize(r: &Rules, f: &WaveFight) -> BattleSummary {
     let own = f.wave.checked_sub(1).and_then(|i| rules.cfg.waves.list.get(i as usize));
     let threat = battle::wave_threat(rules, f.wave as usize);
     let (wave_base, wave_n) = own.map_or((Fx::ZERO, 0), |w| sum(&w.units, &mut units));
-    let (extra, extra_n) = sum(&s.extra, &mut units);
+    let (extra, extra_n) = sum(&s.extra, &mut extra_by_type);
     let ss = s.swarm_strength;
     // A rank multiplier of 1 gives every rank the same strength: no rank to read back.
     // Above 1 the strength rises with the rank (to `Fx::MAX`), so the walk ends at the
@@ -194,85 +213,118 @@ pub fn summarize(r: &Rules, f: &WaveFight) -> BattleSummary {
             .filter(|&(_, x)| x == ss)
             .map(|(k, _)| k)
     };
-    // The scale counts with the wave's units (its size, which only more ships answer),
-    // intel's part as the strength factor.
+    // The threat and the scale are the wave's own size: both sit inside its points.
     let intel = intel_rank.map_or_else(|| ss / scale, |k| scouts::strength(r, k));
     let (wave_base, extra) = (wave_base * threat * scale, extra * threat * scale);
+    let swarm_strength = (wave_base + extra) * intel;
+    let (swarm_rows, swarm_total) =
+        rows(&[("wave", wave_base), ("intel_units", wave_base + extra), ("intel_rank", swarm_strength)]);
+    let intel_points = swarm_total - whole(wave_base);
+    let day = f.levers.as_ref().and_then(|l| l.day.as_ref());
+    let mut intel_ways = Vec::new();
+    if let Some(d) = day.filter(|_| lost && intel_points > 0) {
+        intel_ways.extend(d.jammer.then_some("swarm_jammer"));
+        intel_ways.extend(d.vigilance.then_some("vigilance"));
+    }
     let swarm = SwarmSide {
-        strength: (wave_base + extra) * intel,
+        strength: swarm_strength,
+        total: swarm_total,
+        rows: swarm_rows,
         units: wave_n + extra_n,
         by_type: units,
-        base: wave_base,
+        extra_by_type,
         extra_units: extra_n,
-        extra,
-        threat,
-        scale,
         swarm_strength: intel,
         intel_rank,
+        intel_ways,
     };
-    let gaps = vec![
-        Gap { key: "numbers".into(), ours: base, theirs: wave_base, ratio: ratio(base, wave_base) },
-        Gap { key: "hull".into(), ours: earth.hull_share, theirs: Fx::ONE, ratio: earth.hull_share },
-        Gap { key: "strength".into(), ours: cs, theirs: intel, ratio: ratio(cs, intel) },
-        Gap {
-            key: "intel_units".into(),
-            ours: wave_base,
-            theirs: wave_base + extra,
-            ratio: ratio(wave_base, wave_base + extra),
-        },
-    ];
-    let overall = ratio(earth.strength, swarm.strength);
-    // A loss with Earth not behind on the estimate is the estimate's blind spot, whatever
-    // factor fell short; behind, the smallest factor below 1 is the largest gap.
-    let cause = (f.outcome != "won").then(|| {
-        if overall >= Fx::ONE {
-            return "estimate".to_string();
+    let overall = ratio(strength, swarm_strength);
+    let unhurt = base * s.combat_strength;
+    let hull_points = whole(unhurt) - whole(strength);
+    let without_intel = ratio(strength, wave_base);
+    let why = lost.then(|| {
+        if s.endless {
+            return "endless";
         }
-        gaps.iter()
-            .filter(|g| g.ratio < Fx::ONE)
-            .min_by_key(|g| g.ratio)
-            .map_or_else(|| "estimate".to_string(), |g| g.key.clone())
+        if overall >= Fx::ONE {
+            return "chance";
+        }
+        let intel = intel_points > 0 && without_intel >= Fx::ONE - five_percent();
+        let hull = hull_points > 0 && unhurt >= swarm_strength;
+        match (intel, hull) {
+            (true, true) if hull_points > intel_points => "hull",
+            (true, _) => "intel",
+            (false, true) => "hull",
+            (false, false) => "few",
+        }
     });
-    let levers: Vec<Lever> = f
-        .levers
-        .as_ref()
-        .map(|l| {
-            vec![
-                Lever { key: "alert_level".into(), now: l.alert_fill, most: Fx::ONE.max(l.alert_fill) },
-                Lever { key: "shipyard_output".into(), now: l.shipyard, most: l.shipyard_most },
-                Lever { key: "ship_tech".into(), now: l.ship_tech, most: l.ship_tech_most },
-            ]
-        })
-        .unwrap_or_default();
-    let build = cause.as_deref().and_then(|c| build_lever(c, &levers));
+    let beatable = lost && !s.endless;
+    let short = if s.endless { 0 } else { (swarm.total - earth.total).max(0) };
+    let helps =
+        if beatable { helps(&earth, short, intel_points, f.levers.as_ref(), s.combat_strength) } else { Vec::new() };
     BattleSummary {
         wave: f.wave,
         day: f.day,
         outcome: f.outcome.clone(),
         ratio: overall,
-        odds: crate::modules::arrival::win_odds(r, overall),
+        odds: if s.endless { Fx::ZERO } else { crate::modules::arrival::win_odds(r, overall) },
+        why,
+        even_without_intel: without_intel <= Fx::ONE + five_percent(),
+        short,
+        helps,
+        unspent: day.filter(|d| lost && d.cheapest_ship.is_some_and(|c| d.credits >= c)).map(|d| d.credits),
         earth,
         swarm,
-        gaps,
-        cause,
-        levers,
-        build,
     }
 }
 
-/// The lever to build after a loss whose cause is `cause` (278, [`BattleSummary::build`]).
-fn build_lever(cause: &str, levers: &[Lever]) -> Option<String> {
-    let family: &[&str] = match cause {
-        "numbers" => &["alert_level", "shipyard_output"],
-        "strength" => &["ship_tech"],
-        _ => &[],
+/// The fight's own record of what built the fleet, as the view's parts.
+fn built(r: &Rules, l: &FightLevers) -> Option<Built> {
+    let d = l.day.as_ref()?;
+    let parts = |p: &[(String, Fx)]| {
+        p.iter().map(|(label, amount)| super::swarm::PartView { label: label.clone(), amount: *amount }).collect()
     };
-    let best = |keys: &[&str]| {
-        levers
-            .iter()
-            .filter(|l| keys.contains(&l.key.as_str()) && l.headroom() >= lever_min())
-            .max_by_key(|l| l.headroom())
-            .map(|l| l.key.clone())
+    Some(Built {
+        ship_tech_parts: parts(&d.ship_tech_parts),
+        points_per_year: d.points_per_year,
+        shipyard_parts: parts(&d.shipyard_parts),
+        alert_fill: l.alert_fill,
+        concern: d.concern,
+        concern_max: r.p.scouts.concern_max,
+    })
+}
+
+/// What would have helped, most points first (528, [`BattleSummary::helps`]).
+fn helps(earth: &EarthSide, short: i64, intel: i64, levers: Option<&FightLevers>, combat: Fx) -> Vec<Help> {
+    let mut out = Vec::new();
+    // Ships like the fleet's average: as many as would have made it even.
+    if earth.ships > 0 && earth.strength > Fx::ZERO {
+        let each = earth.strength.mul_ratio(1, i64::from(earth.ships));
+        let count = (Fx::from_int(short) / each).ceil_int().clamp(1, i64::from(u32::MAX));
+        out.push(Help { key: "ships", points: whole(each.mul_int(count)), count: count as u32 });
+    } else {
+        out.push(Help { key: "ships", points: short, count: 0 });
+    }
+    if intel > 0 {
+        out.push(Help { key: "intel", points: intel, count: 0 });
+    }
+    // The levers, each at the most this timeline could reach, the rest as it was.
+    let least = whole(earth.strength * five_percent()).max(1);
+    let mut lever = |key: &'static str, more: Fx| {
+        let points = whole(more);
+        if points >= least {
+            out.push(Help { key, points, count: 0 });
+        }
     };
-    best(family).or_else(|| best(&["alert_level", "shipyard_output", "ship_tech"]))
+    if let Some(l) = levers {
+        lever("ship_tech", earth.strength * (ratio(l.ship_tech_most, l.ship_tech) - Fx::ONE).max(Fx::ZERO));
+        if let Some(d) = &l.day {
+            // Ship points more, as the ships they would have built.
+            let ships = |points: Fx| points.max(Fx::ZERO) * d.per_point * combat;
+            lever("shipyard_output", ships(d.made * (ratio(l.shipyard_most, l.shipyard) - Fx::ONE)));
+            lever("alert_level", ships(d.made_full - d.made));
+        }
+    }
+    out.sort_by_key(|h| std::cmp::Reverse(h.points));
+    out
 }

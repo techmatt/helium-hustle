@@ -85,9 +85,9 @@ fn cost_of(cfg: &BattleConfig, kind: &str) -> Fx {
 /// never left idle past a day's draw, and at most the newest keel is short of its share.
 ///
 /// `sent` is the part of `bank` that came from retired runs' last credits (526): ships under
-/// construction draw it before the rest, which frees that day's production for new keels, but
-/// it lays none itself. A lump laying keels would start dozens in a day, a day's draw in
-/// each, that production never finishes.
+/// construction draw production's part first and `sent` only for what their day's shares are
+/// still short of (528), so it finishes the ships being built. It lays no keel and frees no
+/// production to lay one.
 pub fn yard_day(
     cfg: &BattleConfig,
     bank: &mut Fx,
@@ -101,8 +101,9 @@ pub fn yard_day(
         let take = keel_rate(cfg, &k.kind).min(cost_of(cfg, &k.kind) - k.done).min(*bank).max(Fx::ZERO);
         k.done += take;
         *bank -= take;
-        *sent = (*sent - take).max(Fx::ZERO);
     }
+    // Production's part went first: `sent` gave only what the draws took past it.
+    *sent = (*sent).min(*bank);
     loop {
         if next.is_none() {
             *next = draw_next();

@@ -107,10 +107,10 @@ fn credits_a_super_timeline_carries_are_not_sent() {
     assert_eq!(g.amount("credits"), broke.amount("credits") + kept);
 }
 
-/// Matt (Dec 27): ships under construction draw the sent points at their normal rate, before
-/// production's; new keels are laid from production alone, never dozens from the lump.
+/// Matt (Dec 27; 528): ordinary output is drawn first; the sent points fill what the ships under
+/// construction are still short of, each up to its normal rate, and lay or free no keel.
 #[test]
-fn sent_points_feed_ships_under_construction_and_lay_no_keel() {
+fn sent_points_fill_what_ships_under_construction_are_short_of() {
     let cfg = &crate::battle::shipped().cfg;
     let picket = || Some("picket".to_string());
     let rate = keel_rate(cfg, "picket");
@@ -119,57 +119,113 @@ fn sent_points_feed_ships_under_construction_and_lay_no_keel() {
     let mut building: Vec<Keel> = Vec::new();
     yard_day(cfg, &mut bank, &mut sent, &mut building, &mut next, 1, picket);
     assert!(building.is_empty() && bank == lump, "the lump lays nothing");
-    // A day's draw from production lays one; it then draws the lump, and production stays.
+    // A day's draw from production lays one; the next day's production goes to it first, the
+    // lump fills the rest of its share, and nothing is left to lay another.
     bank += rate;
     yard_day(cfg, &mut bank, &mut sent, &mut building, &mut next, 2, picket);
     assert_eq!((building.len(), bank, sent), (1, lump, lump));
     bank += rate.mul_ratio(1, 4);
     yard_day(cfg, &mut bank, &mut sent, &mut building, &mut next, 3, picket);
-    assert_eq!((building.len(), sent), (1, lump - rate));
-    assert_eq!(bank - sent, rate.mul_ratio(1, 4), "production is freed for the next keel");
+    assert_eq!((building.len(), sent), (1, lump - (rate - rate.mul_ratio(1, 4))));
+    assert_eq!(bank, sent, "no production was freed");
     assert_eq!(building[0].done, rate.mul_int(2), "at its normal rate");
+    // Production past the ship's share lays the next keel, as it always did.
+    let before = sent;
+    bank += rate.mul_int(2);
+    yard_day(cfg, &mut bank, &mut sent, &mut building, &mut next, 4, picket);
+    assert_eq!((building.len(), sent, bank), (2, before, before));
 }
 
-/// The report's figure (Matt, #19399): how long 12,400 credits' worth lasts.
+/// 2150 at half alert, one Picket under construction and nothing banked (526's case).
+fn one_picket_in_2150(r: &Rules, credits: &str) -> GameState {
+    let mut g = armada(r, credits);
+    let t = g.saga.timeline.as_mut().unwrap();
+    t.day = 50 * r.p.economy.days_per_year as u64;
+    t.swarm.next_wave = u64::MAX;
+    t.swarm.concern = r.p.scouts.concern_max.mul_ratio(1, 2);
+    t.swarm.points = Fx::ZERO;
+    t.swarm.ships.clear();
+    t.swarm.building = vec![Keel { kind: "picket".into(), laid: t.day, done: Fx::ZERO }];
+    g
+}
+
+/// Days until the first ship launches, and each day's count of keels until then.
+fn to_launch(r: &Rules, g: &mut GameState) -> (u64, Vec<usize>) {
+    let mut keels = Vec::new();
+    while swarm(g).ships.is_empty() {
+        g.saga.timeline.as_mut().unwrap().day += 1;
+        scouts::day(r, g, true);
+        keels.push(swarm(g).building.len());
+        assert!(keels.len() < 30 * 365, "it launches");
+    }
+    (keels.len() as u64, keels)
+}
+
+/// Done-when (528): 12,400 credits give 3,348 points, no keel is laid because of them, and the
+/// ship being built launches years sooner.
 #[test]
-#[ignore = "a read, on request: HH_LAST_CREDITS=1 prints how long 12,400 credits' points last"]
+fn sent_credits_launch_the_oldest_ship_years_sooner() {
+    let r = rules();
+    let mut g = one_picket_in_2150(&r, "12400");
+    let mut broke = g.clone();
+    assert_eq!(scouts::send_last_credits(&r, &mut g).unwrap().points, f("3348"));
+    let ((sooner, with), (later, without)) = (to_launch(&r, &mut g), to_launch(&r, &mut broke));
+    // The launch day itself: the ship is off the ways in both.
+    let n = with.len() - 1;
+    assert_eq!(with[..n], without[..n], "no extra keel while it builds");
+    assert!(sooner + 2 * 365 < later, "{sooner} days against {later}");
+    assert_eq!(swarm(&g).sent.unwrap().left, Fx::ZERO, "all of it in that ship");
+}
+
+/// The report's figures (Matt, #19399; 528): how long last credits' points last, and what they do
+/// for the oldest ship.
+#[test]
+#[ignore = "a read, on request: HH_LAST_CREDITS=1 prints how long last credits' points last"]
 fn how_long_sent_points_last() {
     if std::env::var("HH_LAST_CREDITS").is_err() {
         return;
     }
     let r = rules();
-    for (year, fill) in [(40, "0.25"), (40, "0.5"), (50, "0.25"), (50, "0.5"), (60, "0.5"), (60, "1")] {
-        for sends in [false, true] {
-            let mut g = armada(&r, "12400");
-            let dpy = r.p.economy.days_per_year as u64;
-            let t = g.saga.timeline.as_mut().unwrap();
-            t.day = year * dpy;
-            t.swarm.next_wave = u64::MAX;
-            t.swarm.concern = r.p.scouts.concern_max * f(fill);
-            // The yards as they stand: a few years of ordinary days first.
-            for _ in 0..3 * dpy {
-                g.saga.timeline.as_mut().unwrap().day += 1;
-                scouts::day(&r, &mut g, true);
+    let day = |g: &mut GameState| {
+        g.saga.timeline.as_mut().unwrap().day += 1;
+        scouts::day(&r, g, true);
+    };
+    for (credits, year, fill) in [
+        ("12400", 50, "0.5"),
+        ("72700", 50, "0.5"),
+        ("72700", 50, "1"),
+        ("72700", 80, "0.5"),
+        ("72700", 80, "1"),
+        ("72700", 90, "1"),
+    ] {
+        let mut g = one_picket_in_2150(&r, credits);
+        let t = g.saga.timeline.as_mut().unwrap();
+        t.day = year * r.p.economy.days_per_year as u64;
+        t.swarm.concern = r.p.scouts.concern_max * f(fill);
+        // The yards as they stand after a few ordinary years, but for 2150's one Picket.
+        if (year, fill) != (50, "0.5") {
+            t.swarm.building.clear();
+            for _ in 0..3 * 365 {
+                day(&mut g);
             }
-            let (keels, ships) = (swarm(&g).building.len(), swarm(&g).ships.len());
-            let out = scouts::output_per_year(&r, &g);
-            if sends {
-                scouts::send_last_credits(&r, &mut g).unwrap();
-            }
-            let (mut days, mut most, mut at_end) = (0, 0, 0);
-            for d in 1..=20 * dpy {
-                g.saga.timeline.as_mut().unwrap().day += 1;
-                scouts::day(&r, &mut g, true);
-                let sw = swarm(&g);
-                most = most.max(sw.building.len());
-                if days == 0 && sw.sent.is_none_or(|s| s.left <= Fx::ZERO) {
-                    (days, at_end) = (d, sw.building.len());
-                }
-            }
-            println!(
-                "21{year} fill {fill} sends {sends}: output {out:?}/yr, spent in {days} days, keels {keels} -> {at_end} (most in 20 years {most}), ships {ships} -> {}",
-                swarm(&g).ships.len()
-            );
+            g.saga.timeline.as_mut().unwrap().swarm.ships.clear();
         }
+        let mut broke = g.clone();
+        let (out, keels) = (scouts::output_per_year(&r, &g), swarm(&g).building.len());
+        let points = scouts::send_last_credits(&r, &mut g).unwrap().points;
+        let mut used = None;
+        let (mut first, mut first_broke) = (None, None);
+        for d in 1..=30 * 365 {
+            day(&mut g);
+            day(&mut broke);
+            if used.is_none() && swarm(&g).sent.unwrap().left <= Fx::ZERO {
+                used = Some(d);
+            }
+            first = first.or((!swarm(&g).ships.is_empty()).then_some(d));
+            first_broke = first_broke.or((!swarm(&broke).ships.is_empty()).then_some(d));
+        }
+        println!(
+            "21{year} alert {fill} ({out:?}/yr, {keels} keels): {credits} credits = {points:?} points, used up after {used:?} days; first launch day {first:?}, {first_broke:?} with none sent"
+        );
     }
 }

@@ -27,6 +27,7 @@ use crate::human::{Clock, Humans};
 use crate::milestones::Milestones;
 use crate::playrecord::PlayRecord;
 
+pub mod runs;
 mod today;
 pub use today::{replay_today, today_report, Skip, Today};
 
@@ -77,6 +78,20 @@ pub struct Log {
     /// game back (its last move or switch-off, or a checkpoint log's `human_from_tick`).
     /// The human's play is read from there ([`Log::human_from`]).
     pub autoplayed_to: Option<u64>,
+    /// The page was reloaded onto another rules revision mid-career (a `rebased` line, 528):
+    /// the replay is this log's game only up to there.
+    pub rebased: Option<Rebased>,
+    /// Each finished run as the page logged it (528: the runs after a rebase).
+    pub ended: Vec<runs::Logged>,
+}
+
+/// Where a log's page first changed rules: the tick, the revision it went to, and the last
+/// fingerprint before it with its tick.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Rebased {
+    pub tick: u64,
+    pub revision: u64,
+    pub before: Option<(u64, String)>,
 }
 
 /// A logged config, read tolerantly (Matt, 2026-11-27): as it is if this build takes it;
@@ -237,6 +252,8 @@ impl Log {
             // A checkpoint's log: its record starts fresh at that tick, so the first tick's
             // observation lists every goal met before it, the autoplayer's too.
             autoplayed_to: h.get("human_from_tick").and_then(Value::as_u64).map(|t| t + 1),
+            rebased: None,
+            ended: Vec::new(),
         };
         let mut record = PlayRecord::default();
         let mut has_record = false;
@@ -244,6 +261,9 @@ impl Log {
         // before a send still in flight, so file order may swap neighbors (ticks
         // never fall within a career; the clock could step back).
         let mut parsed: Vec<(usize, u64, f64, Value)> = Vec::new();
+        // The first `rebased` line carries no tick: the next line that has one places it.
+        let mut rebased: Option<Rebased> = None;
+        let mut print: Option<(u64, String)> = None;
         // A line can reach the file twice (a send the page saw fail but the
         // server took): the second copy of an `id` is dropped.
         let mut seen = std::collections::BTreeSet::new();
@@ -271,9 +291,20 @@ impl Log {
                 continue;
             }
             let t = field(&v, "t", n)?.as_f64().ok_or(format!("line {n}: t"))?;
-            parsed.push((n, as_u64(&v, "tick", n)?, t, v));
+            let tick = as_u64(&v, "tick", n)?;
+            if rebased.is_none() && v.get("kind").and_then(Value::as_str) == Some("rebased") {
+                let revision = v.get("revision").and_then(Value::as_u64).unwrap_or(0);
+                rebased = Some(Rebased { tick: 0, revision, before: print.take() });
+            } else if let Some(r) = rebased.as_mut().filter(|r| r.tick == 0) {
+                r.tick = tick;
+            } else if let Some(f) = v.get("fingerprint").and_then(Value::as_str) {
+                print = Some((tick, f.to_string()));
+            }
+            parsed.push((n, tick, t, v));
         }
         parsed.sort_by(|a, b| a.1.cmp(&b.1).then(a.2.total_cmp(&b.2)));
+        log.rebased = rebased;
+        let mut held = Value::Null;
         let mut hidden = false;
         for (n, tick, t, v) in parsed {
             let kind = field(&v, "kind", n)?.as_str().ok_or(format!("line {n}: kind"))?.to_string();
@@ -286,6 +317,11 @@ impl Log {
                 "record_start" | "snapshot" | "landmark" | "event" | "run_end" => {
                     has_record = true;
                     record.read(&v);
+                    if kind == "run_end" {
+                        log.ended.push(runs::Logged::new(&v, &held));
+                    } else if kind == "snapshot" {
+                        held = v.clone();
+                    }
                 }
                 "action" => {
                     let a: Action = match serde_json::from_value(field(&v, "action", n)?.clone()) {
@@ -428,6 +464,8 @@ pub struct Replayed {
     /// The replayed state's career log (quests, research, projects, retirements),
     /// as `trace` prints a sim player's.
     pub career_log: String,
+    /// A row a run ([`runs`]).
+    pub runs: Vec<runs::RunRow>,
 }
 
 /// Replays the log tick by tick under a [`Meter`]; the career's real clock
@@ -453,6 +491,7 @@ pub fn replay(log: &Log, milestones: &Milestones) -> Result<Replayed, String> {
     let wall = std::time::Instant::now();
     let mut s = Session::new(&log.config, log.seed, log.scenario.as_ref())?;
     let mut meter = Meter::new(&s, milestones, &[]);
+    let mut watch = runs::RunWatch::new(&s);
     let active = log.active_s();
     // The real seconds at which the career reached tick k: between the last
     // point before k and the first point at or after it, in proportion.
@@ -480,6 +519,13 @@ pub fn replay(log: &Log, milestones: &Milestones) -> Result<Replayed, String> {
     // it fired). Seen after each tick and each tick's actions.
     let mut run_events: (u32, BTreeMap<String, u64>) = (s.state.career.run_number, s.state.run.events.clone());
     let mut ended_events: Vec<(u32, BTreeMap<String, u64>)> = Vec::new();
+    // A log whose page changed rules is checked where it did.
+    let before = log.rebased.as_ref().and_then(|x| x.before.as_ref());
+    let mut held = false;
+    let mut check = |s: &Session| {
+        held |= before.is_some_and(|(tick, f)| *tick == s.state.tick && !held && s.state.fingerprint() == *f);
+    };
+    check(&s);
     let mut see = |s: &Session, run_events: &mut (u32, BTreeMap<String, u64>)| {
         if s.state.career.run_number != run_events.0 {
             let next = (s.state.career.run_number, s.state.run.events.clone());
@@ -493,6 +539,8 @@ pub fn replay(log: &Log, milestones: &Milestones) -> Result<Replayed, String> {
         let mut acted = 0u32;
         while i < log.actions.len() && log.actions[i].tick == s.state.tick {
             s.apply(&log.actions[i].action).map_err(|e| format!("action {i} at tick {}: {e}", s.state.tick))?;
+            watch.see(&s);
+            check(&s);
             i += 1;
             acted += 1;
         }
@@ -510,6 +558,8 @@ pub fn replay(log: &Log, milestones: &Milestones) -> Result<Replayed, String> {
         let prev = clock.total();
         clock.points.push((k, reached(k).max(prev)));
         meter.tick(&mut s)?;
+        watch.see(&s);
+        check(&s);
         see(&s, &mut run_events);
     }
     ended_events.push(run_events);
@@ -519,7 +569,10 @@ pub fn replay(log: &Log, milestones: &Milestones) -> Result<Replayed, String> {
         clock.points.push((s.state.tick, end));
     }
     let fingerprint = s.state.fingerprint();
-    let matches = log.last_fingerprint.as_ref().map(|f| *f == fingerprint);
+    let matches = match &log.rebased {
+        Some(_) => before.map(|_| held),
+        None => log.last_fingerprint.as_ref().map(|f| *f == fingerprint),
+    };
     let mut game = meter.finish(&s, log.seed, "human", Vec::new(), wall.elapsed().as_secs_f64());
     game.real_s = Some(clock.total());
     game.own_clock = Some(clock);
@@ -533,7 +586,14 @@ pub fn replay(log: &Log, milestones: &Milestones) -> Result<Replayed, String> {
     }
     let p = &s.state.career.projects;
     let _ = writeln!(career_log, "projects at the end: done {:?}, progress {:?}", p.completions, p.progress);
-    Ok(Replayed { game, time: time_use(log), fingerprint, matches, career_log })
+    Ok(Replayed {
+        game,
+        time: time_use(log),
+        fingerprint,
+        matches,
+        career_log,
+        runs: runs::with_logged(watch.finish(), log),
+    })
 }
 
 /// One line on the log's play record: what it holds, or that the log has none.
@@ -587,11 +647,25 @@ pub fn report(path: &str, log: &Log, r: &Replayed, milestones: Milestones, human
         r.game.retirements,
         r.fingerprint,
         match r.matches {
+            _ if log.rebased.is_some() => "(not the log's: see below)".to_string(),
             Some(true) => "= the log's: final state reproduced".to_string(),
             Some(false) => format!("!= the log's {}: MISMATCH", log.last_fingerprint.as_deref().unwrap_or("")),
             None => "(the log has no fingerprint at its last tick to check)".to_string(),
         }
     );
+    if let Some(x) = &log.rebased {
+        let _ = writeln!(
+            t,
+            "REBASED: the page was reloaded onto rules revision {} at tick {}: only the runs that ended by then are this log's; {}",
+            x.revision,
+            x.tick,
+            match (r.matches, &x.before) {
+                (Some(true), Some((tick, _))) => format!("the state at tick {tick} is reproduced"),
+                (_, Some((tick, f))) => format!("the state at tick {tick} is not the log's {f}: MISMATCH"),
+                _ => "no fingerprint before it to check".to_string(),
+            }
+        );
+    }
     if log.accelerated {
         let _ =
             writeln!(t, "ACCELERATED: an accelerator (boost, autopilot or debug speed) was used: not a human's pace");
@@ -622,6 +696,8 @@ pub fn report(path: &str, log: &Log, r: &Replayed, milestones: Milestones, human
     let loaded = Loaded { spec, humans, milestones, objectives: Vec::new() };
     t.push('\n');
     t.push_str(&experiment::tables(&[sum], &loaded));
+    t.push('\n');
+    t.push_str(&runs::table(&r.runs, log.human_from()));
     let u = &r.time;
     let _ = writeln!(t, "\n## Where the real time went\n");
     let _ = writeln!(

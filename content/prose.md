@@ -3114,9 +3114,13 @@ Alert level +{n} a day
 
 While you are retired, every faction's score fades, halving every {years} years.
 
-### `panels:ideologies.record_hint.text` 8c11add1
+### `panels:ideologies.record_hint.text` b3625b16
 
-This faction's timeline record softens what funding the others takes from it.
+This faction's timeline record: funding {others} lowers it {cut} less.
+
+### `panels:ideologies.record_factor.text` 7eeaa25e
+
+record: {cut} less
 
 ### `panels:ideologies.effect_fade_talent.text` 9d9a0a84
 
@@ -3934,9 +3938,25 @@ This is wave {wave}.
 
 wave {wave} of {waves}: still undecided at the battle's time limit, and Earth falls
 
-### `panels:arrival.fleet_gone.text` 969dace5
+### `panels:arrival.fleet_gone.text` 2c5f02fe
 
-wave {wave} of {waves}: the fleet is gone
+The {wave} wave destroyed your fleet
+
+### `panels:arrival.no_ships.text` 5e528d9e
+
+The {wave} wave met no ships
+
+### `panels:arrival.first.text` a7937b64
+
+first
+
+### `panels:arrival.second.text` 16367aac
+
+second
+
+### `panels:arrival.third.text` b1e99324
+
+third
 
 ### `panels:arrival.ships_left.text` 926da91a
 
@@ -4034,65 +4054,137 @@ Share of new Insight for ATLAS
 
 no weapons: it watches
 
-### `panels:battle.help_alert.text` f3c5692d
+### `panels:battle.your_fleet.text` 883cc52f
 
-Raise the alert level: it stood at {alert} on the battle's day, and a full alert runs the shipyards {times} as fast.
+Your fleet
 
-### `panels:battle.help_alert_none.text` d05b8b03
+### `panels:battle.total.text` c9b3c382
 
-Raise the alert level: the shipyards stood idle (alert level 0%), so no ship was built for this wave.
+Total
 
-### `panels:battle.help_output.text` baf91d9b
+### `panels:battle.wave_row.text` 0cfdbc85
 
-Build up shipyard output (Industry track, Total Mobilization, shipments): its multiplier was {now}, and this timeline could reach {most}.
+Wave {wave}
 
-### `panels:battle.help_tech.text` 7b4f093c
+### `panels:battle.row_hull.text` 6b3bb0fa
 
-Raise ship tech (the Aerospace track): {now} now, and this timeline could reach {most}.
+Damaged hulls
 
-### `panels:battle.lost_few.text` 5fae1b41
+### `panels:battle.row_hull_help.text` 81e19b65
 
-Too few ships: before ship tech and intel the fleet counted {ours} against the wave's {theirs}.
+Your ships began this wave at {hull} of their full strength, after the last one.
 
-### `panels:battle.lost_hurt.text` 32dd3669
+### `panels:battle.intel_rank_help.text` 631bca2c
 
-Ships came in hurt: the fleet began with {hull} of its full strength after the last wave.
+The swarm's intel makes every ship of its wave stronger: {mult}.
 
-### `panels:battle.lost_strength.text` 0e584f39
+### `panels:battle.odds_less.text` ce0e8cb6
 
-Outmatched ship for ship: our combat strength {ours} against the swarm's {theirs} from intel.
+You had less than a 5% chance.
 
-### `panels:battle.lost_intel.text` c84f8ad3
+### `panels:battle.odds_more.text` 5df7641e
 
-Intel's reinforcements: the scouts' intel brought {count} extra {units}.
+You had more than a 95% chance.
 
-### `panels:battle.lost_odds.text` 1230849e
+### `panels:battle.odds_about.text` 7d0cbc9f
 
-You were ahead on the estimate and still lost: it is an average, and some mixes of ships do better or worse than it says.
+You had about {a} {percent}% chance.
 
-### `panels:battle.fleet_ships.text` eefe1f07
+### `panels:battle.why.text` d3ae14a5
 
-{count} {ships}, at full hull
+Why
 
-### `panels:battle.hull_carried.text` fe690eae
+### `panels:battle.why_intel_even.text` e41d1879
 
-Hull carried in
+Without its intel, the swarm would have been an even match for your fleet.
 
-### `panels:battle.built_by.text` 245bf520
+### `panels:battle.why_intel_weaker.text` ab571e0d
 
-What built the fleet
+Without its intel, the swarm would have been weaker than your fleet.
+
+### `panels:battle.why_hull.text` 0b99bfbe
+
+Your ships came in damaged. At full hull they would have matched the swarm.
+
+### `panels:battle.why_few.text` 0b708742
+
+You had too few ships for this wave.
+
+### `panels:battle.why_few_intel.text` 44a0d87a
+
+You had too few ships: the swarm would have been stronger even without its intel.
+
+### `panels:battle.why_none.text` 4573f367
+
+You had no ships to meet this wave.
+
+### `panels:battle.why_chance.text` a6267116
+
+Your fleet was stronger and still lost, because some mixes of ships fight worse than their points.
+
+### `panels:battle.why_endless.text` 64e04720
+
+More of the wave kept coming until your fleet was gone. No fleet could have won this one.
+
+### `panels:battle.would_help.text` 40e4c786
+
+What would help
+
+### `panels:battle.short.text` 536a0123
+
+You were {points} {word} short of an even fight.
+
+### `panels:battle.help_ships.text` 124a61e3
+
+More ships: about {count} more like yours
+
+### `panels:battle.help_ships_each.text` 64b965b9
+
+More ships: each one like yours adds about {points}
+
+### `panels:battle.help_ships_none.text` b078c52d
+
+More ships: you had none
+
+### `panels:battle.help_intel.text` 9a7540d6
+
+Less swarm intel: it added {points}. Destroy scouts faster.{more}
+
+### `panels:battle.help_intel_jammer.text` 929f4c18
+
+The Swarm Jammer lowers intel too.
+
+### `panels:battle.help_intel_talent.text` 61bb540a
+
+A Vigilance talent slows intel too.
+
+### `panels:battle.help_intel_both.text` c1b5461c
+
+The Swarm Jammer and a Vigilance talent help too.
+
+### `panels:battle.help_ship_tech.text` 3aa4d77c
+
+Ship tech: up to +{points} more in a timeline
+
+### `panels:battle.help_shipyards.text` 7c7c2db3
+
+Shipyard output: up to +{points} more, at its most all timeline
+
+### `panels:battle.help_alert.text` f01ad364
+
+Alert level: up to +{points} more, kept full all timeline
+
+### `panels:battle.unspent.text` ef77a5a9
+
+You still held {credits} credits.
+
+### `panels:battle.built_by.text` 8a326356
+
+What built your fleet
 
 ### `panels:battle.full_output.text` ff38c88b
 
 Full shipyard output a year
-
-### `panels:battle.wave_strength.text` 04be89fc
-
-Wave strength
-
-### `panels:battle.swarm_strength.text` 8a99ee00
-
-The swarm's own strength
 
 ### `panels:activity.flight_here.text` 93813c1d
 
@@ -5402,9 +5494,9 @@ Click to research
 
 {mult} on all credits
 
-### `panels:retirement.cross_factor.text` 7679f6e5
+### `panels:retirement.cross_factor.text` 47df901b
 
-{factor} on what other funding takes
+Funding {others} lowers it {cut} less
 
 ### `panels:retirement.earth_tech_record.text` 1480366f
 
@@ -5554,9 +5646,9 @@ Each day you play moves the calendar one day. Each retirement moves it years.
 
 retire now: back online {year}
 
-### `panels:timeline.summary_axis.text` 669e4fcd
+### `panels:timeline.summary_axis.text` 9af7c07f
 
-{axis} taken when funding another ideology
+Funding {others} lowers {axis} {cut} less
 
 ### `panels:timeline.summary_control.text` 3e01499d
 
@@ -5778,9 +5870,9 @@ Earth's yards build these types, the cheap ones more often: {ships}. Earth Tech 
 
 Next keel: {ship}, laid once the unspent points (now {points}) cover its first day's draw of {per_day}.
 
-### `panels:space.last_credits.text` 34177dbc
+### `panels:space.last_credits.text` 8bc8a2ff
 
-Your last credits gave the shipyards {total} ship points this timeline, and {left} are unspent. Ships under construction use these points first.
+Your last credits gave the shipyards {total} ship points this timeline, and {left} are unspent. Each day they top up the ships under construction, the oldest first.
 
 ### `panels:space.mending.text` 620a3a67
 
@@ -6178,9 +6270,9 @@ Each arrival wave won in a timeline makes its records count {share}% more. Each 
 
 Your credits record is {record}: every new timeline gets {mult} credits.
 
-### `panels:timeline.passes_axis.text` 897b0a91
+### `panels:timeline.passes_axis.text` cb4df127
 
-Your {axis} record is {record}: funding another ideology takes {factor} as much from {axis_again}.
+Your {axis} record is {record}: funding {others} lowers {axis} {cut} less.
 
 ### `panels:timeline.passes_insight.text` a365ce40
 
@@ -6754,14 +6846,6 @@ Drawn by
 
 Hide completed
 
-### `panels:battle.over.text` a93fde02
-
-over {times}
-
-### `panels:battle.up_to.text` adeff665
-
-up to {times}
-
 ### `panels:achievements.missing_one.text` f85a569f
 
 one entry
@@ -6862,33 +6946,21 @@ Lunar fracking
 
 nothing ahead
 
-### `panels:battle.combat_strength.text` c7c260d4
-
-Combat strength
-
 ### `panels:battle.ship_tech.text` d3489ab5
 
 Ship tech
 
-### `panels:battle.intel_extra.text` e8ef28c1
+### `panels:battle.intel_extra.text` f62d174f
 
-Intel's {count} extra {units}
+{count} extra {ships} from intel
 
-### `panels:battle.intel_strength.text` 4fcb8ef2
+### `panels:battle.intel_strength.text` 73a696ce
 
-Intel strength
+Intel: stronger
 
-### `panels:battle.intel_rank.text` 167f1ba1
+### `panels:battle.intel_rank.text` af26522c
 
-Intel rank {rank}
-
-### `panels:battle.ratio.text` 930de8d6
-
-Strength {ours} vs {theirs}: {ratio}
-
-### `panels:battle.likely_cause.text` 37df2883
-
-Likely cause
+Intel rank {rank}: stronger
 
 ### `panels:arrival.wave_of.text` 8a9a7e3e
 
@@ -7669,10 +7741,6 @@ demand is
 ### `panels:programs.running.text` 4a6f13a8
 
 , {count} running
-
-### `panels:battle.wave_units.text` bd57ee56
-
-Wave {wave}'s {count} {units}
 
 ### `panels:cortex.switched.text` 13ec42e8
 

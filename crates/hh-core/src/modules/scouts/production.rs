@@ -101,7 +101,62 @@ pub fn levers(r: &Rules, g: &GameState) -> Option<crate::state::FightLevers> {
         shipyard_most: shipyard * crate::modules::earth_tech::headroom(g, LAUNCH_KEY) * launches.max(Fx::ONE),
         ship_tech,
         ship_tech_most: ship_tech * crate::modules::earth_tech::headroom(g, "warship_strength_mult"),
+        day: Some(fight_day(r, g, &t.swarm)),
     })
+}
+
+/// What stands behind Earth's fleet today (528, the battle summary's).
+fn fight_day(r: &Rules, g: &GameState, sw: &Swarm) -> crate::state::FightDay {
+    use crate::modules::{career, cortex, earth_tech, economy, projects};
+    let parts = |key: &str| -> Vec<(String, Fx)> {
+        crate::modifiers::modifier_sources(r, g, key).into_iter().map(|(s, x)| (s.label(), x)).collect()
+    };
+    let content = crate::content::content();
+    let jammer_met = content.project(JAMMER_PROJECT).is_some_and(|p| projects::unlocked(r, g, p))
+        || g.saga.earth_tech.seen.contains_key(JAMMER_TECH);
+    crate::state::FightDay {
+        ship_tech_parts: parts("warship_strength_mult"),
+        shipyard_parts: parts(LAUNCH_KEY),
+        points_per_year: points_per_year(r, g),
+        concern: sw.concern,
+        made: sw.made,
+        made_full: sw.made_full,
+        per_point: strength_per_point(&earth_tech::open_ships(g)),
+        credits: g.amount(economy::CREDITS),
+        cheapest_ship: content
+            .projects
+            .iter()
+            .filter(|p| p.is_ship() && projects::unlocked(r, g, p))
+            .map(|p| projects::cost(r, g, p, economy::CREDITS))
+            .min(),
+        jammer: jammer_met && !career::flag_set(g, JAMMER_FLAG),
+        vigilance: cortex::unlocked(g)
+            && !crate::modifiers::modifier_sources(r, g, "intel_growth_mult")
+                .iter()
+                .any(|(s, _)| matches!(s, crate::modifiers::Source::Cortex(_))),
+    }
+}
+
+/// The project that builds the Swarm Jammer, and the Earth Tech row that opens it.
+const JAMMER_PROJECT: &str = "swarm_jammer";
+const JAMMER_TECH: &str = "swarm_jammer_design";
+
+/// Fleet strength (before combat strength) a ship point buys from the yards on average (528): the
+/// `open` types' strength over their cost, each by its share of the points (a type drawn by
+/// weight ÷ cost takes points by its weight). 0 with no type open.
+pub fn strength_per_point(open: &[String]) -> Fx {
+    let rules = battle::shipped();
+    let (mut sum, mut weights) = (Fx::ZERO, Fx::ZERO);
+    for s in rules.cfg.ships.iter().filter(|s| open.contains(&s.id) && s.cost > Fx::ZERO) {
+        let w = rules.cfg.warships.draw.weight.get(&s.id).copied().unwrap_or(Fx::ZERO);
+        sum += w * (battle::unit_strength(rules, &s.id) / s.cost);
+        weights += w;
+    }
+    if weights > Fx::ZERO {
+        sum / weights
+    } else {
+        Fx::ZERO
+    }
 }
 
 /// Human ships' combat strength now: the battle config's `combat_strength` times ship tech.

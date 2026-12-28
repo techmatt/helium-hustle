@@ -151,12 +151,12 @@ const PINNED: &[(&str, u64, &str)] = &[
     ("random", 2, "668aa3a377e8b61a"),
     ("greedy", 1, "a7fda5e3905a0216"),
     ("greedy", 2, "a5abe4ed8ad22593"),
-    ("author", 1, "679a6aeb7b88d714"),
-    ("author", 2, "0d09ec70c7edf671"),
-    ("casual", 1, "f6ceb7e7ad7398d6"),
-    ("casual", 2, "2c3f27dada243a72"),
-    ("handsoff", 1, "596bd2123c80cbba"),
-    ("handsoff", 2, "32ef69f78cad936e"),
+    ("author", 1, "c73b92ad1e5ca499"),
+    ("author", 2, "38aaf104b6718166"),
+    ("casual", 1, "1a3eef031ebfab13"),
+    ("casual", 2, "1d89d108cfc58e41"),
+    ("handsoff", 1, "86ad1cf1ece44f67"),
+    ("handsoff", 2, "a4118b57a8f909ee"),
 ];
 
 /// The view sim players read (`hh_sim::agents::set_full_view`) is process-wide, and tests run
@@ -314,7 +314,7 @@ fn full_view_child() {
 /// already open (Matt, 203: the golden start), 5 runs on seed 1, and checks the
 /// run after the one `if` was open in, where the loadout file plays, ships and
 /// buys. A new loadout file moves the pin: `python scripts/set_pins.py` copies it.
-const HANDSOFF_PIN: &str = "bfe56c8b64917246";
+const HANDSOFF_PIN: &str = "c4842b949f180d5f";
 
 #[test]
 #[ignore = "slow lane: a 5-run career (~1-4 s)"]
@@ -1000,11 +1000,34 @@ fn a_play_log_replays_to_its_final_state_and_measures_real_time() {
     let v: serde_json::Value = serde_json::from_str(j.trim()).unwrap();
     assert_eq!(v["reproduced"], true);
     assert_eq!(v["game"]["ticks"], 600);
+    // The table of runs: this log's one, still going, with what it holds.
+    assert!(out.contains("## Runs") && out.contains("| Act 1 | 1 | - |") && out.contains(", going |"), "{out}");
+    let row = &v["runs"][0];
+    assert_eq!((v["runs"].as_array().unwrap().len(), &row["going"], &row["timeline"]), (1, &true.into(), &0.into()));
+    assert_eq!((&row["credit_mult"], &row["tick"]), (&1.0.into(), &600.into()), "no record yet, to the last tick");
     let paused = v["time"]["at_speed_s"]["0"].as_f64().unwrap();
     assert!((paused - 60.0).abs() < 1e-6, "{paused}");
     // 600 ticks at 10x plus the pause, all played.
     let real = v["game"]["real_s"].as_f64().unwrap();
     assert!((real - 120.0).abs() < 1e-6, "{real}");
+    // 528: reloaded onto newer rules at the last tick: checked there, and the run that ended
+    // after it is read from the log's own lines.
+    let moved = format!("{dir}/play-moved.jsonl");
+    let more = [
+        serde_json::json!({"kind": "rebased", "tick": 0, "t": 200_000.0, "revision": 9999}),
+        serde_json::json!({"kind": "snapshot", "tick": 610, "run": 1, "day": 610, "t": 201_000.0, "speed": 10,
+            "resources": {"credits": 1234, "science": 56}, "buildings": {"arbitrage_engine": 3}, "ranks": {}, "boredom": 0, "earned": 7000}),
+        serde_json::json!({"kind": "run_end", "tick": 615, "run": 1, "day": 615, "t": 201_500.0, "speed": 10,
+            "earned": 7890, "per_day": 1.0, "summary": {"buildings_built": 1, "research": 0, "projects_done": 0, "shipments": 4}}),
+    ];
+    let text = std::fs::read_to_string(&path).unwrap() + &more.map(|l| format!("{l}\n")).concat();
+    std::fs::write(&moved, text).unwrap();
+    let out = run(&args(&["playlog", &moved, "--milestones", &ms, "--human-models", &pf])).unwrap();
+    assert!(
+        out.contains("rules revision 9999 at tick 610") && out.contains("the state at tick 600 is reproduced"),
+        "{out}"
+    );
+    assert!(out.contains("| Act 1† | 1 | - | 615 | 7,890 | 1,234 | 56 | 0 | 4 | 3 | - |"), "{out}");
     // The first batch sent twice (the page saw the send fail): its header repeats.
     let resent = format!("{dir}/play-resent.jsonl");
     write_playlog(&resent, false);

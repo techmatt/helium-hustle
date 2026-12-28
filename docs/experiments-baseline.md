@@ -29,6 +29,8 @@ rerun one tuning arm on the new code before the fresh read (330, 337).
 - **New rules, old agents:** `python scripts/baseline.py HEAD --agents-from main` lays main's
   `crates/hh-sim/src/agents/` over a copy of `HEAD`. Agents and engine must still compile
   together.
+- **An older play log:** `python scripts/baseline.py <rev> --playlog` lays this tree's `playlog`
+  sources over the copy ([simulator-humans.md](simulator-humans.md), *Old logs*; 528).
 - **A UI before/after:** `python scripts/baseline.py main --web` builds the copy's page
   (this tree's `web/node_modules` linked in, its own wasm, `vite build`; ~2 min cold) and
   prints its `vite preview` line: serve it on the item's port, beside this tree's preview

@@ -150,6 +150,35 @@ pub struct FightLevers {
     /// Earth ship tech (`warship_strength_mult`), and its most.
     pub ship_tech: Fx,
     pub ship_tech_most: Fx,
+    /// (528) The rest of what the battle summary says of the day, kept here since the day before
+    /// can differ (a retirement's gap may run up to the arrival); none in an older save's fight.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub day: Option<FightDay>,
+}
+
+/// What stood behind Earth's fleet as a wave began (528, docs/ui/battle-summary.md). Display only.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FightDay {
+    /// The sources of ship tech and of shipyard output's multiplier, by display name.
+    pub ship_tech_parts: Vec<(String, Fx)>,
+    pub shipyard_parts: Vec<(String, Fx)>,
+    /// Full shipyard output a year (`scouts::points_per_year`), and the alert level's points.
+    pub points_per_year: Fx,
+    pub concern: Fx,
+    /// Ship points Earth's output made this timeline, and what a full alert level all along
+    /// would have made (`Swarm::made`, `Swarm::made_full`).
+    pub made: Fx,
+    pub made_full: Fx,
+    /// The fleet strength a ship point buys, before combat strength (`scouts::strength_per_point`).
+    pub per_point: Fx,
+    /// Credits held, and the credits of the cheapest ship the player could build (none open: none).
+    pub credits: Fx,
+    pub cheapest_ship: Option<Fx>,
+    /// The Swarm Jammer was met before and doesn't stand; the Cortex is open and its talent on
+    /// intel isn't held.
+    pub jammer: bool,
+    pub vigilance: bool,
 }
 
 /// A place round Earth in the battle field's units, Earth at the origin (241: scouts and
@@ -194,6 +223,12 @@ pub struct Swarm {
     /// Ship points made and not yet drawn by a ship under construction (250: the bank a new
     /// keel is laid from).
     pub points: Fx,
+    /// (528) Ship points Earth's output made this timeline, and what it would have made with the
+    /// alert level full all along: the battle summary's alert line. Display only.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub made: Fx,
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub made_full: Fx,
     /// (526) The part of them retired runs' last credits gave; absent while none did.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sent: Option<SentPoints>,

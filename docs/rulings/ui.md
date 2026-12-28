@@ -37,8 +37,8 @@ right panel and popups [story-popups.md](story-popups.md); art direction and ref
   unlocked it, its hover how that is made up), one "This run" line with the run's net score change, and
   "Effects now" (or its "gives you nothing yet" line). "Show score breakdown", off by
   default, adds the change by source (your funding of it, +; the loss from funding each
-  other faction, −) with the per-fund rates and their factors named ("−0.38 per Humanist
-  fund (record ×0.76)", Unity when held) and every inline formula, the half-life's included;
+  other faction, −) with the per-fund rates and their factors named ("−0.43 per Humanist
+  fund (record: 15% less)", Unity when held) and every inline formula, the half-life's included;
   unticked, an effect's formula is on hover. Under the columns, always shown:
   the fade, in years ("halving every 1.6 years": the half-life in days over the game's
   days per year, one decimal). The effect lines are Matt's sentences in

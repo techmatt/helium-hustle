@@ -5,7 +5,7 @@
 import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import type { Fx, StartRow, View } from '../engine';
-import { andList, capitalize, held, num, perDay, resistanceText, runDateText, sharePercent, signed, uptimeDays, uptimeText } from '../format';
+import { andList, capitalize, held, num, otherFactions, perDay, percentLess, resistanceText, runDateText, sharePercent, signed, uptimeDays, uptimeText } from '../format';
 import { runKey } from '../freshKeys';
 import { act, nextStart, type Store } from '../store';
 import { RETIRE_BANNER } from './art';
@@ -79,7 +79,7 @@ function NextRunRows({ v }: { v: View }) {
   if (v.saga.ended > 0) {
     if (rec.credits.timeline > 0) rows.push([panelText('retirement.credits_record'), <span {...tip(hints.credits)}><PanelLine id="retirement.credit_mult" vars={{ mult: modText(rec.credit_mult) }} /></span>]);
     for (const a of rec.axes)
-      if (a.rank > 0) rows.push([panelText('retirement.axis_record', { axis: capitalize(a.axis) }), <span {...tip(hints.axis)}><PanelLine id="retirement.cross_factor" vars={{ factor: modText(a.cross_factor) }} /></span>]);
+      if (a.rank > 0) rows.push([panelText('retirement.axis_record', { axis: capitalize(a.axis) }), <span {...tip(hints.axis)}><PanelLine id="retirement.cross_factor" vars={{ others: otherFactions(rec.axes, a.axis), cut: percentLess(a.cross_factor) }} /></span>]);
     if (rec.earth_tech.timeline > 0)
       rows.push([panelText('retirement.earth_tech_record'), <span {...tip(hints.earth_tech)}><PanelLine id="retirement.focus_starts" vars={{ share: sharePercent(rec.focus_base) }} /></span>]);
   }

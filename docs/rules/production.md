@@ -52,9 +52,9 @@ are: neither the alert level nor the output's multipliers touch them. It takes t
 open ([projects-ships.md](projects-ships.md)) and no arrival yet; otherwise the credits are lost,
 as goods and science always are, and a timeline's end sends nothing. No record, achievement or
 speculator wave counts them. The points still unspent (`Swarm::sent`) are drawn by ships
-under construction before the day's output, each at its own share, which frees that output to
-lay new keels; they lay none themselves (a lump would start dozens in a day that output never
-finishes). Any left at the arrival are drawn between its waves, and go with the timeline. The
+under construction after the day's output (528): output is drawn first, oldest ship first, and
+they fill what the ships are still short of, each up to its own share. They lay no keel, and
+output lays none it would not have laid without them. Any left at the arrival are drawn between its waves, and go with the timeline. The
 Retirement page and the run summary say what is sent, the points on hover; the Shipyards card
 gives the timeline's total and what is unspent.
 **The next ship is drawn** (236; the player never chooses), seeded from the game's

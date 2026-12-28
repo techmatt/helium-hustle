@@ -38,4 +38,4 @@ Where the arrival is fought (250) and the swarm watched before it: [space.md](sp
 
 ## The battle summary
 
-Shown after each arrival wave (273, 278): [battle-summary.md](battle-summary.md).
+Shown after each arrival wave (273, 528): [battle-summary.md](battle-summary.md).

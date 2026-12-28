@@ -10,6 +10,7 @@ import { DEFS, SHIP_IDS, TICKS_PER_SECOND, defIndex } from './battleData';
 import { drawIcon } from './battleDraw';
 import { PanelLine } from './common';
 import { panelText } from '../panelText';
+import { DEV } from '../dev';
 
 /** Ticks the view keeps playing after the end (the fall, or the scatter). */
 export const AFTER_END_TICKS = 70;
@@ -67,7 +68,7 @@ export function Ending({ f, result }: { f: BattleFrame; result: BattleResult | n
           <div><PanelLine id="arrival.holds" vars={{ seconds: s, left: f.units.filter((u) => DEFS[u[1]].human).length, ships: f.ships_start }} /></div>
         </>
       )}
-      {result && (
+      {DEV && result && (
         <div class="battle-ending-note" data-testid="battle-fingerprint">
           result {result.fingerprint}
         </div>

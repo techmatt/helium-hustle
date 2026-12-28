@@ -2,6 +2,7 @@
 *Reads against another revision*: docs/experiments-baseline.md).
 
     python scripts/baseline.py <rev> [--agents-from <rev2>]
+    python scripts/baseline.py <rev> --playlog
     python scripts/baseline.py <rev> --web
 
 --web (a UI before/after) builds the copy's web page instead of hh-sim: its
@@ -10,6 +11,11 @@ package-lock differs needs its own), its wasm (`web/scripts/build-wasm.mjs`, tar
 `out/target-baseline-wasm`, ~80 s cold) and `vite build` into its `web/dist`, then prints
 the `vite preview` line (Git Bash) to serve it on a port of your choosing: its play logs
 go to the copy's `out/playlogs/`, stamped commit `unknown` (never this tree's).
+
+--playlog (an older play log's runs, 528) lays this tree's `hh-sim playlog` sources
+(`playlog.rs` and `playlog/`, uncommitted edits included) over the copy, so a log made on <rev>
+replays on its own rules and prints today's report. They read only state older revisions have;
+where <rev> is too old for them the build fails, naming what it lacks.
 
 Extracts <rev> (`git archive`, no worktree registered) to `out/baseline/<sha>/`
 (`<sha>-agents-<rev2>/` with --agents-from, `-web` appended with --web), replacing an
@@ -93,16 +99,18 @@ def web(dest):
 def main(argv):
     if not argv or argv[0].startswith("-"):
         sys.exit(__doc__)
-    rev, agents, page = argv[0], None, False
+    rev, agents, page, playlog = argv[0], None, False, False
     if len(argv) == 3 and argv[1] == "--agents-from":
         agents = argv[2]
     elif len(argv) == 2 and argv[1] == "--web":
         page = True
+    elif len(argv) == 2 and argv[1] == "--playlog":
+        playlog = True
     elif len(argv) != 1:
         sys.exit(__doc__)
     sha = subprocess.run(["git", "rev-parse", "--short", rev], cwd=ROOT, capture_output=True,
                          text=True, check=True).stdout.strip()
-    name = sha + (f"-agents-{agents.replace('/', '_')}" if agents else "") + ("-web" if page else "")
+    name = sha + (f"-agents-{agents.replace('/', '_')}" if agents else "") + ("-web" if page else "-playlog" if playlog else "")
     dest = ROOT / "out" / "baseline" / name
     if dest.exists():
         unlink_modules(dest)
@@ -115,6 +123,11 @@ def main(argv):
     if agents:
         shutil.rmtree(dest / "crates" / "hh-sim" / "src" / "agents")
         archive(agents, dest, ["crates/hh-sim/src/agents"])
+    if playlog:
+        src = Path("crates") / "hh-sim" / "src"
+        shutil.rmtree(dest / src / "playlog", ignore_errors=True)
+        shutil.copytree(ROOT / src / "playlog", dest / src / "playlog", copy_function=shutil.copyfile)
+        shutil.copyfile(ROOT / src / "playlog.rs", dest / src / "playlog.rs")
     env = dict(os.environ, CARGO_TARGET_DIR=str(ROOT / "out" / "target-baseline"), CARGO_BUILD_JOBS="3")
     build(["cargo", "build", "--release", "-q", "-p", "hh-sim"], dest, env, "the build")
     exe = ROOT / "out" / "target-baseline" / "release" / ("hh-sim.exe" if os.name == "nt" else "hh-sim")

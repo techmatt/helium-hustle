@@ -11,7 +11,12 @@ career with a sim player's `Meter` (`career.rs`), so its tables are the ladder's
 human row; its real time is
 the log's wall clock (time with the page closed doesn't count). Then where the time went,
 the replayed career log as `trace` prints it, each run's events, and the projects' progress
-at the end. `--json` prints the career's `GameResult` with the time use.
+at the end. `--json` prints the career's `GameResult` with the time use and the runs.
+**`## Runs`** (528, `playlog/runs.rs`), a row a run: *left* is what was held as the run ended, or
+as its last day began when the day itself ended it; a `*` marks runs played before the human
+took over; the last run is marked `going`. A log whose page was reloaded onto newer
+rules (`rebased` lines: any landing while Matt plays) replays exactly only to there: the report
+says where and checks the state then, and later runs' rows (`†`) come from the log's own lines.
 
 ## Against a human
 
@@ -49,6 +54,7 @@ its side. Logs land where web/README.md, *Play logs*, says (Matt's in
 
 Loading is tolerant: a header config key added since takes today's default
 (`configs/baseline.json`), one since removed is dropped, each with a `warning:` line. Exact replay is still the log's own revision's
-(`scripts/baseline.py`); **`playlog LOG --today`** plays the actions best-effort on today's
+(`python scripts/baseline.py <commit> --playlog`: that commit's rules under this tree's `playlog`, so its
+table of runs prints too; run it with `configs/sim/` paths from the copy's root); **`playlog LOG --today`** plays the actions best-effort on today's
 rules, skipping what today's game refuses, and prints where they first stop working
 ("run 2 day 412 (tick 1630): Buy Smelter skipped, 22 credits short") and the skips by action.

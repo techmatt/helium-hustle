@@ -139,6 +139,17 @@ export function sharePercent(x: Fx | number): string {
   return `${+(Number(x) * 100).toFixed(2)}%`;
 }
 
+/** What an investment record cuts (528): a factor as a whole percent less, "15%" for 0.85. The
+ * timeline summary, the Timeline view, Retirement and Ideologies all show it this way. */
+export function percentLess(factor: Fx | number): string {
+  return `${Math.round((1 - Number(factor)) * 100)}%`;
+}
+
+/** The ideologies other than `axis`, as funding names them: "Nationalists or Humanists". */
+export function otherFactions(axes: { axis: string }[], axis: string): string {
+  return axes.filter((a) => a.axis !== axis).map((a) => `${capitalize(a.axis)}s`).join(' or ');
+}
+
 /** A factor as a signed percent, up to two places: "+15%" for 1.15, "−4.5%" for 0.955. */
 export function percentChange(factor: Fx | number): string {
   const n = +((Number(factor) - 1) * 100).toFixed(2);

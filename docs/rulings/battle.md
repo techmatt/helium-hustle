@@ -81,16 +81,20 @@ battle model: [ui/battle.md](../ui/battle.md). Shipyards, their output and ship 
   at least as good as rank 0's; then the scale against the best play.
 - **Nothing wins at random (Matt, Dec 6; 273).** Fleet strength predicts the battle. Wave 1
   falls only to a strong economy, usually a ship-focused timeline, though an economically
-  overpowered player may win without ship focus. After each wave the battle summary shows
-  both sides' strength, what's behind it and a loss's likely cause
-  ([ui/battle-summary.md](../ui/battle-summary.md)).
+  overpowered player may win without ship focus.
+- **The battle summary in points (Matt, Dec 27; 528; [ui/battle-summary.md](../ui/battle-summary.md)).**
+  A new player must be able to read it: every row is points and each column adds up to its
+  total; no fixed calibration number shows; one sentence says why a wave was lost; what would
+  help is in the same points, and nothing that would not have been enough is presented as the
+  answer; ways to lower intel are named only once met. Replaces 273's likely cause and 278's what
+  to build. *(defaults, 528)* About even is within 5%; a lever under 5% of the fleet's points is
+  left out; the credits line counts only credits still held as the wave began.
 - **Odds (Matt, Dec 6; 278; [rules/arrival-fleets.md](../rules/arrival-fleets.md), *Odds*).** An even
   fight (ratio 1.0 as the summary computes it) is about a coin flip and the odds rise
   smoothly. **No hidden fortune (Matt, Dec 6; 281):** nothing wins by hidden luck; the
   spread is the battle's own, and `ratio_for_90` (the ratio won about 90%) is the value the
   battle measures, set so the summary's odds are true (replacing 278's 1.25 and its fortune).
-  The summary shows the odds ("ahead 1.20× — about 90%"); a loss's cause weighs shipyard
-  output, the alert level and ship tech. *(defaults, 278)* full fire in the estimate and a
+  The summary shows the odds. *(defaults, 278)* full fire in the estimate and a
   calibrated `threat` per wave (the even point at 1.0); wave 3 cut (resized again in 319);
   odds to 5%.
 - **The battle overhaul (Matt, Dec 9; 319; [rules/arrival.md](../rules/arrival.md)).**

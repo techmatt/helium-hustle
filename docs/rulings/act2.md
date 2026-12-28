@@ -46,7 +46,10 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
     and the wave bonus stay;
   - each axis's summed positive investment gives a rank that lowers that axis's loss factor,
     which Matt reads as the Fund cross-penalty it takes (message 6840: "fund rationalists,
-    then in the next timeline, rationalist 'downranking' won't hurt you as much");
+    then in the next timeline, rationalist 'downranking' won't hurt you as much"). 0.02 per rank
+    (Matt, Dec 27; 528; was 0.1): the record was too strong for too little effort, and playing
+    several ideologies should not be straightforward before Act 3. The page states it as a
+    percent less, naming the two other ideologies;
   - both formulas are placeholders, closed-form, with their params in config.
   - **The wave bonus (Matt, Dec 10; 324).** A timeline's wave bonus is `1 +
     record_wave_bonus × W` (0.1; W its arrival waves won, wave 1 lost: 0), additive, any
