@@ -7324,6 +7324,10 @@ at the cap
 
 {said} this pass{reason}
 
+### `panels:gutter.said_earlier.text` 86bfd9dd
+
+{said} on an earlier pass{reason}
+
 ### `panels:gutter.this_pass.text` 20365e5b
 
 {said} this pass
@@ -7503,6 +7507,10 @@ Done in part
 ### `panels:line.waiting.text` 72f8674e
 
 Waiting this pass: {why}
+
+### `panels:line.waiting_earlier.text` e51c16c8
+
+Waiting on an earlier pass: {why}
 
 ### `panels:line.jumped.text` 7f1ca300
 

@@ -93,6 +93,139 @@ fn a_locked_last_line_stays_red_through_the_wrap() {
     assert!(status.tip.contains("no lines to run"), "{}", status.tip);
 }
 
+fn notes(r: &Rules, g: &GameState) -> Vec<Option<K>> {
+    crate::view::build(r, g).programs[0].kept.iter().map(|x| x.as_ref().map(|v| v.kind)).collect()
+}
+
+fn unaffordable_build() -> Entry {
+    Entry::new(Op::Build { building: "solar_panel".into(), up_to: None })
+}
+
+/// (543) A failed line's note outlives the wrap (one through a trailing note too), is updated by
+/// the same trouble again, and goes when the line succeeds.
+#[test]
+fn a_failed_lines_note_stays_until_it_runs_again() {
+    let r = rules();
+    let mut g = logic_open(&r);
+    one_processor(&r, &mut g);
+    let day = |g: &mut GameState, titanium: &str| {
+        set(g, "energy", "100");
+        set(g, "credits", "10000");
+        set(g, "titanium", titanium);
+        r.advance(g, 1);
+    };
+    let note = Entry::new(Op::Note { text: "the end".into() });
+    put(&r, &mut g, vec![Entry::command("idle", 1), unaffordable_build(), note]).unwrap();
+    day(&mut g, "0");
+    assert_eq!(notes(&r, &g), [None; 3]);
+    day(&mut g, "2");
+    let had = |g: &GameState| {
+        let v = crate::view::build(&r, g);
+        v.programs[0].kept[1].as_ref().and_then(|x| x.short.as_ref()).map(|s| s.had)
+    };
+    let first = had(&g).expect("says what it had");
+    day(&mut g, "0");
+    assert_eq!(kinds(&r, &g), [Some(K::Success), None, None], "a new pass");
+    assert_eq!(notes(&r, &g), [None, Some(K::Failed), None], "its note stays past the wrap");
+    let mut bare = g.clone();
+    bare.run.programs[0].results = Default::default();
+    assert_eq!((bare.fingerprint(), bare.to_json()), (g.fingerprint(), g.to_json()), "never saved");
+    day(&mut g, "4");
+    assert_eq!(had(&g), Some(first + crate::Fx::from_int(2)), "the same trouble again: its numbers now");
+    day(&mut g, "0");
+    day(&mut g, "10000");
+    assert_eq!(kinds(&r, &g)[1], Some(K::Success));
+    assert_eq!(notes(&r, &g), [None; 3], "a success clears it");
+}
+
+/// (543) A repeated line's day in full clears the trouble of the day before.
+#[test]
+fn a_repeats_good_day_clears_its_note() {
+    let r = rules();
+    let mut g = logic_open(&r);
+    one_processor(&r, &mut g);
+    put(&r, &mut g, vec![Entry::command("buy_ice", 3), Entry::command("idle", 1)]).unwrap();
+    let mut seen = Vec::new();
+    for credits in ["0", "1000", "0"] {
+        set(&mut g, "energy", "100");
+        set(&mut g, "credits", credits);
+        r.advance(&mut g, 1);
+        seen.push(notes(&r, &g)[0]);
+    }
+    assert_eq!(seen, [Some(K::Failed), None, Some(K::Partial)]);
+}
+
+/// (543) Every round of an `until done:` keeps it, and so does a day a false `if` jumps the line.
+#[test]
+fn a_note_stays_through_loop_rounds_and_a_jump() {
+    let r = rules();
+    let mut g = logic_open(&r);
+    one_processor(&r, &mut g);
+    let until = Entry::new(Op::UntilDone {});
+    let body = |e: Entry| Entry { depth: 1, ..e };
+    let up_to = Entry::new(Op::Build { building: "solar_panel".into(), up_to: Some(50) });
+    put(&r, &mut g, vec![until, body(up_to), body(Entry::command("idle", 1))]).unwrap();
+    let mut seen = 0;
+    for _ in 0..12 {
+        set(&mut g, "energy", "100");
+        set(&mut g, "credits", "0");
+        r.advance(&mut g, 1);
+        let failed = notes(&r, &g)[1] == Some(K::Failed);
+        assert!(failed || seen == 0, "the note never goes between rounds");
+        seen += u32::from(failed);
+    }
+    assert!(seen > 6);
+    let cond = |n: i64| {
+        let credits = Reading::Amount { resource: "credits".into() };
+        super::support::when(Condition { first: Clause::new(credits, Cmp::Ge, crate::Fx::from_int(n)), rest: None })
+    };
+    put(&r, &mut g, vec![cond(1), body(unaffordable_build()), Entry::command("idle", 1)]).unwrap();
+    for credits in ["3", "3", "0", "0", "0"] {
+        set(&mut g, "credits", credits);
+        set(&mut g, "energy", "100");
+        r.advance(&mut g, 1);
+    }
+    let p = &crate::view::build(&r, &g).programs[0];
+    assert_eq!(p.passed[1], Some(crate::state::LineOutcome::Jumped));
+    assert_eq!(notes(&r, &g)[1], Some(K::Failed), "jumped, not run: its note stays");
+}
+
+/// (543) A partial is kept as a failure is; an edit to the line (its count too), Restart and a
+/// load into the tab clear a note, an edit to another line or this one's move doesn't.
+#[test]
+fn an_edit_to_the_line_a_restart_and_a_load_clear_a_note() {
+    let r = rules();
+    let mut g = logic_open(&r);
+    one_processor(&r, &mut g);
+    let start = |g: &mut GameState| {
+        put(&r, g, vec![Entry::command("buy_ice", 3), Entry::command("idle", 1)]).unwrap();
+        set(g, "energy", "100");
+        set(g, "credits", "1000");
+        r.advance(g, 1);
+        assert_eq!(notes(&r, g), [None, None]);
+        for _ in 0..2 {
+            set(g, "credits", "0");
+            r.advance(g, 1);
+        }
+        assert_eq!(notes(&r, g), [Some(K::Partial), None]);
+    };
+    let edit = |g: &mut GameState, entries: Vec<Entry>, from: Vec<Option<u32>>| {
+        r.apply(g, &Action::EditProgram { program: 0, entries, from }).unwrap();
+        notes(&r, g)
+    };
+    start(&mut g);
+    let moved = vec![Entry::command("idle", 2), Entry::command("buy_ice", 3)];
+    assert_eq!(edit(&mut g, moved, vec![Some(1), Some(0)]), [None, Some(K::Partial)]);
+    let raised = vec![Entry::command("idle", 2), Entry::command("buy_ice", 4)];
+    assert_eq!(edit(&mut g, raised, vec![Some(0), Some(1)]), [None, None]);
+    start(&mut g);
+    r.apply(&mut g, &Action::RestartProgram { program: 0 }).unwrap();
+    assert_eq!(notes(&r, &g), [None, None]);
+    start(&mut g);
+    put(&r, &mut g, vec![Entry::command("buy_ice", 3), Entry::command("idle", 1)]).unwrap();
+    assert_eq!(notes(&r, &g), [None, None]);
+}
+
 /// An edit: a line edited into another loses its result; one kept keeps it.
 #[test]
 fn an_edited_line_loses_its_result() {

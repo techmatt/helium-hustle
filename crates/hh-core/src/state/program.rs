@@ -1446,6 +1446,11 @@ pub struct LineResults {
     /// (468) Per line, what else the pass did at it, for the row's hover: a block line's last
     /// check, or [`LineOutcome::Jumped`] for a line passed over and not checked.
     pub passed: Vec<Option<LineOutcome>>,
+    /// (543) Per line, the trouble of its last run (failed, partial, or skipped as its output
+    /// would pass its cap or a `pick` or `fund` waits): the note shown beside it. Unlike
+    /// `lines` it outlives the pass: only the line running again or passed over locked
+    /// ([`LineResults::keep`]), an edit to it or fresh `LineResults` take it away.
+    pub kept: Vec<Option<LineResult>>,
     pub stale: bool,
 }
 
@@ -1470,6 +1475,14 @@ impl LineResults {
         self.lines[line] = Some(result);
     }
 
+    /// (543) Line `line`'s kept trouble is now `result`.
+    pub fn keep(&mut self, line: usize, result: Option<LineResult>) {
+        if self.kept.len() <= line {
+            self.kept.resize(line + 1, None);
+        }
+        self.kept[line] = result;
+    }
+
     /// (468) Notes a block line's check, or a jump over a line (never over a check it had).
     pub fn pass(&mut self, line: usize, outcome: LineOutcome) {
         if self.passed.len() <= line {
@@ -1480,7 +1493,7 @@ impl LineResults {
         }
     }
 
-    /// The pass is over: nothing has run in the next one yet.
+    /// The pass is over: nothing has run in the next one yet. What is `kept` stays.
     pub fn clear(&mut self) {
         self.lines.clear();
         self.passed.clear();

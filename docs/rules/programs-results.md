@@ -2,7 +2,7 @@
 
 Part of the `programs` module ([programs.md](programs.md): lines, processors, *Running*);
 split from it in 430. All of it is display only: no rule reads it. The results of *This
-pass* are never saved and never in a fingerprint; today's outcomes, the tab's tally and the
+pass* and *Kept* are never saved and never in a fingerprint; today's outcomes, the tab's tally and the
 gutter's record (`Program.repeats`) are saved with the state, so a fingerprint holds them.
 
 **Today.** Each line's outcome today (`state::LineOutcome`): it ran if any run
@@ -28,3 +28,10 @@ pass (`LineResult.why`): `set pads` short of its count ("you have 2 pads, and th
 its limit, no Mass Driver built, no timeline running, a load's ([programs-verbs.md](programs-verbs.md), *Load failures*). A repeated line's gutter record (`Program.repeats`) is by
 day: a day failed when no run did anything and one failed, skipped when every run was
 skipped at its cap, partial when only some runs did.
+
+**Kept.** (543; `LineResults::kept`, the view's `kept`) The note beside a line: its last result
+when that was failed, partial, or skipped as its output would pass its cap or a `pick` or `fund` waits. It
+outlives the pass, and goes by the day: a repeated line's day all in full clears it. The
+line's next run replaces or clears it, passing it over locked clears it, and a jump over the
+line leaves it. In an edit it moves with its line, and goes if the line changed in anything
+but its indent and blank lines.

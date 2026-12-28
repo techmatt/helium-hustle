@@ -15,10 +15,12 @@
   --muted: #625d55;
   --accent: #b86e00;
   --accent-text: #8f5600;
+  --accent-old: #7d6844;
   --pos: #1f7a42;
   /* Small green figures (the Resources rates): 7:1 on the panel. */
   --pos-text: #166235;
   --neg: #b4352c;
+  --neg-old: #8f5b55;
   --info: #1f5fa8;
   --sel-bg: #f4e3c4;
   --sel-text: #211f1b;
@@ -114,9 +116,11 @@
   --muted: #a39e96;
   --accent: #f5a524;
   --accent-text: #f7b955;
+  --accent-old: #b89a6c;
   --pos: #62d98b;
   --pos-text: #62d98b;
   --neg: #f28b82;
+  --neg-old: #bb8984;
   --info: #8ab4f8;
   --sel-bg: #3a2a10;
   --sel-text: #f7e6c8;
@@ -1040,6 +1044,23 @@ ul.plain {
 }
 .te-note-failed {
   color: var(--neg);
+}
+.te-note-partial {
+  color: var(--accent-text);
+}
+/* (543) A line's note from an earlier day, kept until the line runs again: softer than a fresh
+   one, in Text and in a program row's slot. */
+.te-note-failed.old-note,
+.line-status.why.old-note {
+  color: var(--neg-old);
+}
+.te-note-partial.old-note,
+.line-status.over-cap.old-note,
+.line-status.partial.old-note {
+  color: var(--accent-old);
+}
+.te-note-skipped.old-note {
+  color: var(--muted);
 }
 /* (416) The failed `load` line a break paused on, framed as the current line is in Blocks. */
 .te-row.te-break,
@@ -4229,6 +4250,7 @@ button.big.popup-pause {
 }
 .line-status.locked,
 .line-status.warns,
+.line-status.partial,
 .line-status.over-cap {
   color: var(--accent-text);
 }

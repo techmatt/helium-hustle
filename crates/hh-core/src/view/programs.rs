@@ -14,8 +14,8 @@ use crate::fx::Fx;
 use crate::modules::*;
 use crate::rules::Rules;
 use crate::state::{
-    same_lines, Clause, Condition as When, Declared, Entry, GameState, LineOutcome, Op, Program, ProgramAt, Reading,
-    Repeat, ResultKind, VarLife, VarType, VarValue, Verb,
+    same_lines, Clause, Condition as When, Declared, Entry, GameState, LineOutcome, LineResult, Op, Program, ProgramAt,
+    Reading, Repeat, ResultKind, VarLife, VarType, VarValue, Verb,
 };
 
 #[derive(Debug, Clone, Serialize)]
@@ -58,6 +58,9 @@ pub struct ProgramView {
     /// (413) Per line, its last result since the pointer last wrapped to the top (the grip's
     /// tint and hover); `None` not run this pass, and always for a block line.
     pub results: Vec<Option<ResultView>>,
+    /// (543) Per line, the trouble of its last run, kept until it runs again (`LineResults::kept`):
+    /// the note beside it.
+    pub kept: Vec<Option<ResultView>>,
     /// (468) Per line, what else this pass did at it (`LineResults::passed`): a block line's
     /// last check, or `jumped` for a line passed over; for the row's hover where `results` has none.
     pub passed: Vec<Option<LineOutcome>>,
@@ -108,12 +111,11 @@ pub struct ResultView {
     pub at_cap: bool,
 }
 
-/// (413) Program `i`'s line `l`'s result this pass, from its runs (`state::Runs`, 430: a
+/// (413) Program `i`'s line `l`'s result `res` (this pass's, or 543 the kept one), from its runs (`state::Runs`, 430: a
 /// line runs once per processor, a repeated command line on each of its days): every run in
 /// full, success; none that did something, failed (or skipped, with no failure; 417: success
 /// when every one was a `buy` at its cap); some, partial.
-fn result_view(r: &Rules, g: &GameState, i: usize, p: &Program, l: usize) -> Option<ResultView> {
-    let res = p.results.get(l)?;
+fn result_view(r: &Rules, g: &GameState, (i, l): (usize, usize), p: &Program, res: &LineResult) -> ResultView {
     let k = format!("program:{i}:{l}");
     let mut v = ResultView {
         kind: res.kind,
@@ -149,7 +151,7 @@ fn result_view(r: &Rules, g: &GameState, i: usize, p: &Program, l: usize) -> Opt
             v.so_far = left > 0;
         }
     }
-    Some(v)
+    v
 }
 
 /// A program tab's status light: how its runs went the last day played (430: its one line
@@ -666,7 +668,10 @@ pub(super) fn programs(r: &Rules, g: &GameState, running: &[u32]) -> Vec<Program
                     .collect()
             },
             repeats: (0..p.entries.len() as u32).map(|l| p.repeats.get(&l).copied()).collect(),
-            results: (0..p.entries.len()).map(|l| result_view(r, g, i, p, l)).collect(),
+            results: (0..p.entries.len()).map(|l| p.results.get(l).map(|x| result_view(r, g, (i, l), p, x))).collect(),
+            kept: (0..p.entries.len())
+                .map(|l| p.results.kept.get(l)?.as_ref().map(|x| result_view(r, g, (i, l), p, x)))
+                .collect(),
             passed: (0..p.entries.len()).map(|l| p.results.passed.get(l).copied().flatten()).collect(),
             status: status(r, g, i, running[i]),
             draft: p.draft,

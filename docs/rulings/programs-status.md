@@ -12,14 +12,14 @@ result this pass, the breaks, the tabs' lights and processor counts.
   (unaffordable, locked, refused: whatever the rules call a failure); not run yet this pass,
   none. Blocks that never fail (`if`, `while`, `until done`) get none of their own; inside
   Until done each pass overwrites the results of the lines it re-runs. All clear when the
-  pointer wraps to the top (and on a load or reset). Display only: never saved, never
+  pointer wraps to the top (and on a load or reset), but the visible notes (543, below). Display only: never saved, never
   changing the sim. Shown by tinting the row's existing ⠿ drag handle (green success, amber
   partial, red failed, its usual grey with none), its hover the reason; no new elements, borders
   or columns, so no row changes width; the orange current-line border and pink can't-run
   background stay.
   *The whole row says it (Matt, Dec 23; 468):* the row's own hover, in the right column and in Blocks,
   gives the same last result this pass and its reason ("Failed this pass: you have 2 pads, and this
-  line needs 3."), at every speed; a line not reached, "Not run yet this pass."; Text's gutter and
+  line needs 3."), at every speed; a line not reached, "Not run yet this pass." (543: unless its note is kept); Text's gutter and
   notes the same. A failure gives its real reason, never "couldn't run". *Matt, Dec 23
   (468, amendment #17392):* a block line's row says its last check ("Last check this pass: true."), its handle
   still grey; after a reload every row reads "Not run yet this pass." until its line runs.
@@ -31,6 +31,22 @@ result this pass, the breaks, the tabs' lights and processor counts.
   skipped); a run the tab light counts neither full nor failed (an
   output past its cap, no pad ready, a `load` held back) is amber "skipped"; a `pick` or
   `fund` waiting is success; a locked line passed over is red "failed: locked (...)".
+- **A line's visible note stays until the line runs again (Matt, Dec 28; 543; replaces 413's clearing at
+  the wrap for these notes).** A failed, partial or skipped line's note ("failed: needed 20 Titanium, had
+  19.5") stays until that line runs again: the same trouble only updates its text, with no blink in between; a
+  success clears it. It survives the wrap and each round of an `until done:` or `while` block. An edit
+  to that line, Restart, Reset, a load into the tab and a new run clear it. Full strength on the
+  day it happened, softer after that but still clearly readable. The same wherever a line's reason shows without hovering:
+  Text's notes and the rows' slot in Blocks and the right column; no row changes size. The dots,
+  tints and current-line marker keep showing the last day. Hovers agree with the note ("Failed on an
+  earlier pass: needed 20 Titanium, had 19.5."). Above 10x a line that failed and then succeeded
+  within the redraw shows none. *Matt (543, amendment #19903):* a partial line's note is amber
+  ("partial: bought 1 of 3, at cap"), in the rows only where its reason is a shortage; a build's reason keeps the
+  "have N" slot meanwhile, "Have N" in the hover. *Defaults (543):* a change to its count is an edit,
+  its indent or blank lines are not (its hover and handle still tell this pass's result: 458); a repeated
+  line's day all in full clears the day before's; a line jumped keeps its note; a locked line shows its lock
+  instead, and passing it over drops the old note; a line skipped with no note before (no pad ready, a load held
+  back) still has none; a reloaded save has none until its lines run.
 - **Breaks (Matt, Dec 20; 416).** *Break on load failure:* a global setting in Menu →
   Settings, on by default, kept with the other settings. A `load "<program>" into <tab>`,
   `load {lines} into <tab>` or `load talents` line whose result is failed (red, 413) triggers

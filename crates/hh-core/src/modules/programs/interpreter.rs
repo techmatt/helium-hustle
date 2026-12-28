@@ -1164,6 +1164,8 @@ fn pass_free(
             runs: Runs::default(),
         };
         g.run.programs[i].results.set(line, result);
+        // (543) It has its own standing note (`programs::locked`).
+        g.run.programs[i].results.keep(line, None);
         passed_locked.push(line);
     }
     // (456) A locked `else if` ends its chain with no branch run: the false ones above it count.
@@ -1201,7 +1203,7 @@ fn pass_free(
     // would otherwise never show red) stays.
     if to == p.top() {
         let kept: Vec<_> = passed_locked.iter().filter_map(|&l| p.results.get(l).cloned().map(|x| (l, x))).collect();
-        p.results = Default::default();
+        p.results.clear();
         for (l, x) in kept {
             p.results.set(l, x);
         }
@@ -1234,7 +1236,13 @@ fn note_runs(
     // What it was short of says more than the refusal's words.
     let why = why.filter(|_| short_of.is_none());
     let kind = runs.kind();
-    p.results.set(line, LineResult { kind, outcome: shown, short: short_of, locked: None, why, runs });
+    let result = LineResult { kind, outcome: shown, short: short_of, locked: None, why, runs };
+    // (543) The note beside it, until it runs again: this day's trouble (a repeated line's later
+    // day all in full clears an earlier day's), in the words of the pass so far.
+    let trouble = shown == LineOutcome::Skipped
+        || (matches!(kind, ResultKind::Failed | ResultKind::Partial) && day.failed + day.skipped + day.full > 0);
+    p.results.keep(line, trouble.then(|| result.clone()));
+    p.results.set(line, result);
     if count > 1 {
         // A pass's first day starts its record afresh.
         let rep = p.repeats.entry(line as u32).or_default();

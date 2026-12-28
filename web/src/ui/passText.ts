@@ -22,10 +22,11 @@ const SAID = {
 export type Said = keyof typeof SAID | 'waiting';
 
 /** A result and why (lineResult.tsx `resultText`; '' for no reason) as the hover's sentence, its
- * full stop left to the caller: "Failed this pass: you have 2 pads, …". */
-export function thisPass({ said, reason }: { said: Said; reason: string }): string {
-  if (said === 'waiting') return panelText('line.waiting', { why: reason });
-  return panelText('gutter.said', { said: SAID[said], reason: reason && `: ${reason}` });
+ * full stop left to the caller: "Failed this pass: you have 2 pads, …". `earlier` (543): kept
+ * from a pass before this one, "Failed on an earlier pass: …". */
+export function thisPass({ said, reason }: { said: Said; reason: string }, earlier = false): string {
+  if (said === 'waiting') return panelText(earlier ? 'line.waiting_earlier' : 'line.waiting', { why: reason });
+  return panelText(earlier ? 'gutter.said_earlier' : 'gutter.said', { said: SAID[said], reason: reason && `: ${reason}` });
 }
 
 /** What the pass did at a line with no result of its own: a block line's last check, or a

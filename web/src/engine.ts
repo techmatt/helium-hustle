@@ -564,6 +564,9 @@ export interface ProgramView {
   /** (413) Per line, its last result since the pointer last wrapped to the top (the grip's
    * tint, the row's hover); null not run this pass, and always for a block line. Display only. */
   results: (ResultView | null)[];
+  /** (543) Per line, the trouble its last run had (failed, partial or skipped), kept past the
+   * wrap until the line runs again: the note shown beside it. Null: none, or it went well. */
+  kept: (ResultView | null)[];
   /** (468) Per line, what else this pass did at it: a block line's last check, or `jumped` for
    * a line passed over. The row's hover where `results` has none. */
   passed: (LineOutcome | null)[];

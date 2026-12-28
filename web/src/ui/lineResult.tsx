@@ -3,7 +3,7 @@
 // (468) the whole row's, the gutter's and Text's do (`passSentence`).
 // The engine keeps the results (the view's `results`); this only words them.
 
-import type { Entry, ProgramView, ResultView, View } from '../engine';
+import type { Entry, LineOutcome, ProgramView, ResultView, View } from '../engine';
 import { num } from '../format';
 import { commandName, name, shortText } from './common';
 import { tip } from './helpText';
@@ -75,10 +75,38 @@ function reasonText(v: View, e: Entry, r: ResultView): string {
 
 /** (468) What this pass did at line `j` of `p`, for every hover that says it, its full stop left
  * out: its last result and why ("Failed this pass: needed 30 Regolith, had 12"), a block
- * line's last check, or that it hasn't run yet. */
+ * line's last check, or that it hasn't run yet; (543) a line not run this pass whose note is
+ * kept from an earlier one says that instead, then that this pass went past it, if it did. */
 export function passSentence(v: View, p: ProgramView, j: number): string {
+  const e = p.entries[j];
   const r = p.results?.[j];
-  return r ? thisPass(resultText(v, p.entries[j], r)) : passedText(p.entries[j], p.passed?.[j]);
+  if (r) return thisPass(resultText(v, e, r));
+  const kept = p.kept?.[j];
+  const passed = p.passed?.[j];
+  if (!kept) return passedText(e, passed);
+  return `${thisPass(resultText(v, e, kept), true)}${passed ? `. ${passedText(e, passed)}` : ''}`;
+}
+
+/** (543) The note beside line `j` of `p`: the trouble of its last run, there until it runs again.
+ * `fresh`: it ran on the last day (`outcome`; above 10x, by its last outcome in the
+ * redraw: a jump over the line is none); else the note is drawn softer (`.old-note`). */
+export function keptNote(v: View, p: ProgramView, j: number, outcome: LineOutcome | null): KeptNote | null {
+  const r = p.kept?.[j];
+  if (!r) return null;
+  const e = p.entries[j];
+  // A repeated line's last day may have skipped after days that ran (partial) or failed: the skip
+  // is what it says last.
+  const skipped = r.outcome === 'skipped';
+  const kind = r.kind === 'partial' || (r.kind === 'failed' && !skipped) ? r.kind : 'skipped';
+  const reason = kind === 'skipped' ? skipReason(e) : `${resultText(v, e, r).reason}${skipped ? `, ${skipReason(e)}` : ''}`;
+  return { kind, text: `${kind}: ${reason}`, result: r, fresh: outcome !== null && outcome !== 'jumped' };
+}
+
+export interface KeptNote {
+  kind: 'failed' | 'partial' | 'skipped';
+  text: string;
+  result: ResultView;
+  fresh: boolean;
 }
 
 /** The row's drag handle, tinted by `r` (none: its usual grey). */

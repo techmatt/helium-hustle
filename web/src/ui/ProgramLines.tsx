@@ -14,7 +14,7 @@ import { lineText } from './programWords';
 import { canIndent, chainLine, depthOf, moveLines, removeLine, rowOf, setIndent } from './programEdit';
 import { editProgram } from './programStore';
 import { tip, buttonTip, cardLockedLine, lineThing, thingHelp } from './helpText';
-import { Grip, passSentence } from './lineResult';
+import { Grip, keptNote, passSentence } from './lineResult';
 import { panelText } from '../panelText';
 
 /** Lines that never fail, so in the right column their status slot keeps no width of its own
@@ -132,12 +132,17 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
           };
           // 468: its last result this pass and why, as its ⠿ handle says, at every speed. A
           // shortage of the last day the result doesn't hold (after a reload) is added.
-          const why = outcome === 'failed' ? (p.shorts[i] ?? null) : null;
-          const short = why && !p.results?.[i] ? panelText('line.last_day', { why: shortText(v, why, true), cap: why.cap != null ? `. ${capText(v, why.resource, why.cap)}` : '' }) : '';
+          const lastDay = outcome === 'failed' && !p.results?.[i] && !p.kept?.[i] ? (p.shorts[i] ?? null) : null;
+          const short = lastDay ? panelText('line.last_day', { why: shortText(v, lastDay, true), cap: lastDay.cap != null ? `. ${capText(v, lastDay.resource, lastDay.cap)}` : '' }) : '';
           const ranText = `${passSentence(v, p, i)}${short}`;
+          // 543: the row's slot keeps the trouble of the line's last run until it runs again, a
+          // partial's (amber) only where it is a shortage; softer once it is from an earlier day.
+          const trouble = locked === null ? keptNote(v, p, i, outcome) : null;
+          const why = trouble && trouble.kind !== 'skipped' ? trouble.result.short : null;
           // 487: a failure that is no shortage says why on its row (`promote GOOD` while GOOD is
           // energy).
-          const failedWhy = outcome === 'failed' && !why ? (p.results?.[i]?.why ?? null) : null;
+          const failedWhy = trouble?.kind === 'failed' && !why ? (trouble.result.why ?? null) : null;
+          const whyTone = `${trouble?.kind === 'partial' ? 'partial' : 'why'}${trouble?.fresh ? '' : ' old-note'}`;
           // In or out of the block above (a drag onto a body line does the same; 311: blocks
           // nest, so a line may go one deeper or one out). An `else` stays at its `if`'s depth
           // (438: an `else if` too).
@@ -193,7 +198,7 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
                   ? ''
                   : free
                     ? free.slice(free.indexOf(':'))
-                    : `. ${ranText}${warning !== null ? `. ${warning.replace(/\.$/, '')}` : ''}${why || p.results?.[i]?.kind === 'failed' ? '' : have}.`;
+                    : `. ${ranText}${warning !== null ? `. ${warning.replace(/\.$/, '')}` : ''}${have}.`;
             // 401: a Build, Research or Fund row's hover is the card of what it names (its
             // panel's, read-only; 424: a Focus row's tracks' cards, a Pick row's part's, while
             // the view has Earth Tech), the status above it and "Locked: requires X" below; the
@@ -225,7 +230,7 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
                 <span class="line-main">
                   {varText !== null ? <VariableLine v={v} at={{ program, line: i }} text={varText} locked={cardLocked} /> : <LogicBody at={{ program, line: i }} v={v} e={e} now={p.conditions[i] ?? null} set={(x) => setLine(i, x)} />}
                   <span
-                    class={`line-status${brk?.line === i && brk.reason || error !== null ? ' why' : locked !== null ? ' locked' : over !== null ? ' over-cap' : why || failedWhy !== null ? ' why' : warning !== null ? ' warns' : ''}`}
+                    class={`line-status${brk?.line === i && brk.reason || error !== null ? ' why' : locked !== null ? ' locked' : over !== null ? ` over-cap${trouble?.fresh ? '' : ' old-note'}` : why || failedWhy !== null ? ` ${whyTone}` : warning !== null ? ' warns' : ''}`}
                     data-line-why={(brk?.line === i && brk.reason) || error !== null || locked !== null || why || failedWhy !== null || warning !== null ? '' : undefined}
                   >
                     {brk?.line === i && brk.reason ? (
@@ -272,7 +277,7 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
               outcome={outcome}
               current={current}
               step={p.step}
-              short={p.shorts[i] ?? null}
+              kept={trouble}
               result={p.results?.[i] ?? null}
               locked={locked}
               cardLocked={cardLocked}

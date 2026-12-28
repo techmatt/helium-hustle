@@ -32,6 +32,9 @@ const PAIRS = [
   ['accent-text', ['panel', 'card', 'banner', 'hover', 'warn-head', 'gold-tint', 'skip-tint', 'ok-tint']],
   ['pos', ['page', 'panel', 'card', 'ok-tint', 'skip-tint', 'hover']],
   ['neg', ['page', 'panel', 'card', 'bad-tint', 'hover', 'ok-tint', 'disabled']],
+  // 543: a program line's kept note, from an earlier day: Text's column, and a row on its tints.
+  ['neg-old', ['panel', 'card', 'hover', 'ok-tint', 'skip-tint', 'bad-tint']],
+  ['accent-old', ['panel', 'card', 'hover', 'ok-tint', 'skip-tint', 'bad-tint', 'gold-tint']],
   ['info', ['panel', 'card', 'banner']],
   // The mechanics lines' text and their muted labels (quest goals, rewards, event effects).
   ['text', ['mech-tint']],

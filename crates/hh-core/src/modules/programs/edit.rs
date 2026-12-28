@@ -355,11 +355,21 @@ pub fn edit_program(
         },
     };
     let mut results = std::mem::take(&mut p.results);
+    let old_kept = std::mem::take(&mut results.kept);
     let old = std::mem::take(&mut results.lines);
     for (k, r) in old.into_iter().enumerate() {
         if let (Some(r), Some(&j)) = (r, to.get(&(k as u32))) {
             if bare(&p.entries[k]) == bare(&entries[j as usize]) {
                 results.set(j as usize, r);
+            }
+        }
+    }
+    // (543) A line's kept trouble goes with any edit to it, its count included; its indent and
+    // blank lines aside.
+    for (k, r) in old_kept.into_iter().enumerate() {
+        if let (Some(r), Some(&j)) = (r, to.get(&(k as u32))) {
+            if flat(&p.entries[k]) == flat(&entries[j as usize]) {
+                results.keep(j as usize, Some(r));
             }
         }
     }

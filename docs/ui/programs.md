@@ -20,7 +20,8 @@ message ("needed 154 Credits, had 100", the engine's lock reason) is in the row'
 **The last result this pass** (468; `lineResult.tsx` `passSentence`, `passText.ts`) is one sentence
 wherever a line's result shows, at every speed: the row's hover, its ⠿ handle's, the gutter dot's
 and Text's notes' ("Failed this pass: you have 2 pads, and this line needs 3.", "Not run yet this
-pass."). The gutter's dots and the row tints still show the last day, or the redraw's days above 10x.
+pass."; 543: "Failed on an earlier pass: …"). **A line's visible note** (543; `keptNote`) stays
+until the line runs again, softer (`.old-note`) from the next day on. The gutter's dots and the row tints still show the last day, or the redraw's days above 10x.
 
 **What hovers in Text** (512; [programs-hovers.md](programs-hovers.md)): every name, reading, condition,
 variable, target (`up to N`), `all`, `max` and good, each on its own words, says what it is or comes to now; so do
@@ -69,8 +70,8 @@ pass: needed …") under the title, then its costs and gains as the Commands pan
 its axis), "Each run" then, for a count over 1, the totals of that many days on one processor. The one component for
 every hover naming a command (`helpText.ts`, `commandHelp`): Blocks and right-column rows,
 the row's name, the Text mode's note column, the Commands panel's Add button.
-In the narrow right column the slot keeps 3.5em on every row that can fail, and a longer
-reason gives way before the editors do, so they wrap the same whatever it says (341).
+In the narrow right column the slot keeps 3.5em on every row that can fail, a longer
+reason giving way before the editors (341).
 Below 1600 px that slot shows the icon and the amount alone, without "needs" or the cap
 (461; `.short-word`): the hover has the rest.
 

@@ -11,8 +11,8 @@ import { daysPerWake } from '../clock';
 import type { Entry, LineOutcome, ProgramView, Repeat, View } from '../engine';
 import { ifFired, type Store } from '../store';
 import { tip } from './helpText';
-import { padsLine, passSentence, resultText } from './lineResult';
-import { NOT_YET, skipReason } from './passText';
+import { keptNote, padsLine, passSentence, type KeptNote } from './lineResult';
+import { NOT_YET } from './passText';
 import { panelText } from '../panelText';
 
 /** A status dot: ran (green), skipped by its `if` or at its cap (gray), won't parse (red), not unlocked
@@ -23,6 +23,8 @@ export interface LineStatus {
   dot: Dot;
   /** The notes column's text: why it is red, amber or failed. */
   note: string | null;
+  /** (543) A line that runs: the kept trouble `note` words, its color and strength. */
+  kept?: KeptNote | null;
   title: string;
   /** (468) What this pass did at the line, a sentence: the hover of a line that runs (its
    * `title` too); null for a line that never does, or is flagged. */
@@ -135,7 +137,8 @@ export function flaggedStatus(dot: 'red' | 'amber', reason: string | null): Line
 
 /** Program line `j`'s status in the gutter: locked or unparsed as the view says, else a dot
  * for what it did on the last day (or over the redraw's days above 10x), its title what this
- * pass did at it (468: the same at every speed). */
+ * pass did at it (468: the same at every speed), its note the trouble of its last run (543:
+ * there until it runs again). */
 export function entryStatus(v: View, s: Store, program: number, j: number): LineStatus {
   const p = v.programs[program];
   const e = p.entries[j];
@@ -152,11 +155,7 @@ export function entryStatus(v: View, s: Store, program: number, j: number): Line
   const outcomes = span ? (s.lines?.lines[program] ?? []) : p.outcomes;
   const outcome = outcomes[j] ?? null;
   const dot: Dot = outcome ? DOT_OF[outcome] : 'none';
-  const result = p.results?.[j] ?? null;
-  // 468: the reason the line's result keeps; none once a later day of the redraw went better,
-  // or after a reload.
-  const failed = result?.kind === 'failed' ? `failed: ${resultText(v, e, result).reason}` : 'failed';
-  const note = dot === 'failed' ? failed : outcome === 'skipped' ? `skipped: ${skipReason(e)}` : null;
+  const kept = keptNote(v, p, j, outcome);
   // 438: an `else if` not checked (a branch above ran, or the chain wasn't reached) is free,
   // as an `else` is; checked, on the last day or (468) this pass, it shows as an `if` does.
   const checked = (o: LineOutcome | null | undefined) => o === 'true' || o === 'false';
@@ -167,7 +166,7 @@ export function entryStatus(v: View, s: Store, program: number, j: number): Line
   const of = e.op !== 'command' ? 0 : e.var ? varCount(v, e.var) : e.count;
   const repeat = e.op === 'command' && of > 1 ? { ...repeatOf(p, j, of), pads: padsLine(e) } : null;
   const pass = `${passSentence(v, p, j)}.`;
-  return { dot, note, title: pass, pass, fired, repeat };
+  return { dot, note: kept?.text ?? null, kept, title: pass, pass, fired, repeat };
 }
 
 /** Most days drawn as dots; past it, a bar. */
@@ -179,8 +178,8 @@ export function GutterMark({ st, line }: { st: LineStatus | null; line: number }
   // A red or amber line shows its status, never its runs.
   if (r && st && st.dot !== 'red' && st.dot !== 'amber') {
     // Not run on the last day (jumped with its `if`, or not reached): the last pass, muted.
-    // A gray with a note (skipped at its cap) was reached today: its pass is current.
-    const stale = (st.dot === 'gray' && st.note === null) || st.dot === 'none' ? ' rep-stale' : '';
+    // A gray with a fresh note (skipped at its cap) was reached today: its pass is current.
+    const stale = (st.dot === 'gray' && !st.kept?.fresh) || st.dot === 'none' ? ' rep-stale' : '';
     const title = `${r.done}/${r.of} days${r.failed > 0 ? panelText('gutter.failed', { count: r.failed }) : ''}${r.partial > 0 ? panelText('gutter.in_part', { count: r.partial }) : ''}${r.skipped > 0 ? panelText('gutter.skipped', { count: r.skipped, why: r.pads ? panelText('gutter.no_pad') : ` ${panelText('gutter.at_cap')}` }) : ''}${stale ? ` ${panelText('gutter.earlier')}` : ''}. ${st.title}`;
     if (r.of <= MAX_DOTS) {
       return (

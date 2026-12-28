@@ -168,6 +168,9 @@ tally.n += 8;
   assert.equal(thisPass({ said: 'waiting', reason: "its project isn't open yet" }), "Waiting this pass: its project isn't open yet");
   assert.equal(thisPass({ said: 'failed', reason: panelText('line.locked', { why: 'needs X' }) }), 'Failed this pass: locked (needs X)');
   assert.equal(thisPass({ said: 'partial', reason: 'sold 1 of 3' }), 'Done in part this pass: sold 1 of 3');
+  // 543: a reason kept from an earlier pass never reads as this one's.
+  assert.equal(thisPass({ said: 'failed', reason: 'needed 20 Titanium, had 19.5' }, true), 'Failed on an earlier pass: needed 20 Titanium, had 19.5');
+  assert.equal(thisPass({ said: 'waiting', reason: "its row isn't reached yet" }, true), "Waiting on an earlier pass: its row isn't reached yet");
   const row = { op: 'if' };
   assert.equal(passedText(row, null), NOT_YET());
   assert.equal(passedText(row, 'true'), 'Last check this pass: true');

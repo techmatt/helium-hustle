@@ -7,13 +7,13 @@
 import type { ComponentChildren, LiHTMLAttributes } from 'preact';
 import { useMemo, useState } from 'preact/hooks';
 import { engine } from '../engine';
-import type { Amount, Clause, ClauseView, Cmp, Condition, ConditionView, Entry, LineHover, LineOutcome, Reading, ResultView, ShortView, VariableKind, Verb, VerbView, View } from '../engine';
+import type { Amount, Clause, ClauseView, Cmp, Condition, ConditionView, Entry, LineHover, LineOutcome, Reading, ResultView, VariableKind, Verb, VerbView, View } from '../engine';
 import { capitalize, num, slotLetter, tabText } from '../format';
 import { inPanelOrder, panelEntries } from './resourceOrder';
 import { Bar, ResChip, ShortNote, commandName, lineCommand, name, PanelLine } from './common';
 import { clauseModulo, clauseValue, comparesNames, isYesNo, nameClause, otherUnit, readingVariable, startId, readingEntries, readingGroups, sameEntry, takesModulo, withReading, yesNo } from './programEdit';
 import { commandHelp, tip, buttonTip } from './helpText';
-import { Grip } from './lineResult';
+import { Grip, type KeptNote } from './lineResult';
 import { groupBuildings, groupTargets, type Grouped } from './pickerGroups';
 import { NO_TAB, act, parseProgramText, programLineHovers, setNotice } from '../store';
 import { LifePick, StartField, TypePick, idOf, kindOf } from './variableFields';
@@ -372,7 +372,8 @@ export function ProgramLine(props: {
   current: boolean;
   /** Runs done of the current line. */
   step: number;
-  short: ShortView | null;
+  /** (543) The trouble of its last run, kept until it runs again: the row's reason. */
+  kept: KeptNote | null;
   /** (413) Its last result this pass: the grip's tint and hover. */
   result: ResultView | null;
   /** Why the line isn't unlocked this run (the view's `locked`), if so. */
@@ -400,11 +401,11 @@ export function ProgramLine(props: {
   remove: () => void;
 }) {
   const at = { program: props.program, line: props.i };
-  const { v, e, i, outcome, current, step, short, ranText, rowClass, drag, indent, gutter, setCount, setTarget, setCommand, setRank, bump, remove } = props;
+  const { v, e, i, outcome, current, step, kept, ranText, rowClass, drag, indent, gutter, setCount, setTarget, setCommand, setRank, bump, remove } = props;
   const frac = current && step > 0 ? step / e.count : outcome ? 1 : 0;
-  // A failed line says why (today's last run of it); the tooltip has it in full. No
-  // command runs part way (rules 43), so a line that ran has nothing to say.
-  const why = outcome === 'failed' ? short : null;
+  // A failed or partial line says what its last run was short of, until it runs again (543); the
+  // tooltip has it in full.
+  const why = kept && kept.kind !== 'skipped' ? kept.result.short : null;
   // 351: a parameterized command's line (Buy, Promote) runs its target's row; the row's id
   // keys its card and the scripts' `data-command`.
   const command = lineCommand(v, e);
@@ -546,7 +547,7 @@ export function ProgramLine(props: {
             in its own slot beside the name (the name's ellipsis never cuts it); the hover has
             it whole. */}
         {(why || locked) && (
-          <span class={`line-status ${why ? (over !== null ? 'over-cap' : 'why') : 'locked'}`} data-line-why>
+          <span class={`line-status ${why ? `${over !== null ? 'over-cap' : kept?.kind === 'partial' ? 'partial' : 'why'}${kept?.fresh ? '' : ' old-note'}` : 'locked'}`} data-line-why>
             {'· '}
             {why ? <ShortNote v={v} s={why} compact cap={over} /> : 'locked'}
           </span>
