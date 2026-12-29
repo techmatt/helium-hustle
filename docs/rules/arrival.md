@@ -33,11 +33,11 @@ when one side is wiped out (the mothership's fall ends its wave); one not over b
 the first at a seeded angle and each nudged by up to a quarter of the spacing: `point` (one
 entry), `vectors` (2 or 3) or `spread` (8 or more). Each wave is about a third Drones, a third
 Lancers and a third Monoliths by strength (Matt, 542), with one neutral ship or two beside them: wave 1 at one
-point (a Scout, 3 Monoliths, 6 Lancers, 26 Drones), wave 2 spread over 12 (a Scout, 3, 7 and 29),
-wave 3 down 3 vectors (a Surveyor, the mothership, 6, 12 and 52). Their strengths against wave 1's:
-[../scaffold-battle.md](../scaffold-battle.md), *The three waves*. Winning a wave leaves a fleet about
-√(E² − W²) of its strength, so the fleet that beats waves 1 and 2 must still have the mothership's
-measure. **The Monolith** (542), the swarm's heavy, is a placeholder in name, look and size
+point (a Scout, 3 Monoliths, 6 Lancers, 26 Drones), wave 2 spread over 12 (a Scout, 5, 9 and 40),
+wave 3 down 3 vectors (a Surveyor, the mothership, 5, 8 and 45). Their strengths against wave 1's:
+[../scaffold-battle.md](../scaffold-battle.md), *The three waves*. Winning a wave costs a fleet
+strength ([arrival-fleets.md](arrival-fleets.md), *Strength left after a wave*), so the fleet that beats waves 1 and 2 must
+still have the mothership's measure. **The Monolith** (542), the swarm's heavy, is a placeholder in name, look and size
 (`placeholder: true` on its row).
 
 **Scale (239).** Matt's budget ([../rulings/battle-fleets.md](../rulings/battle-fleets.md), *Scale*): about
@@ -88,7 +88,8 @@ battle summary weighs each by the share it began the wave with), combined over i
 units plus intel's extra ones at today's rank, times the wave's **threat**
 (`scouts::wave_strength`; 278, each wave row's `threat`: how it comes in and its numbers'
 worth past its units' strength, calibrated on played fights so an even ratio is an even
-fight for an evenly mixed fleet: refit in 542; the battle never reads it). 2.5 First Encounter's `wave_won` reads the
+fight for an evenly mixed fleet: refit in 542, waves 2 and 3 again in 559,
+wave 1's left a little low by Matt: [arrival-fleets.md](arrival-fleets.md), *Strength left after a wave*; the battle never reads it). 2.5 First Encounter's `wave_won` reads the
 battle record: wave 1 beaten in this timeline or an ended one (met with Armada
 unfinished, it skips Armada silently: [events.md](events.md)). A wave's first win in any
 timeline earns its wave achievement ([achievements.md](achievements.md)). The timeline's end keeps

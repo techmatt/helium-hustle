@@ -83,7 +83,8 @@ takes at its cap.
   once a heavy is open.
 - **The three waves** (319). Winning wave `i` at `ρ_i > 1` leaves about `E·(1 − ρ_i^−e)^(1/e)`, `e` =
   `R.left_power` (2.4; 2 is the square law), plus repair and the gap's new ships; at rank 0 `T_1·W_1 : T_2·W_2 : T_3·W_3` is about
-  100 : 112 : 216, so the mothership falls to a fleet well over twice wave 1's. Targets (Matt, Dec 9): the generalist never wins
+  100 : 155 : 180 (559, Matt: beating wave 1 shouldn't make wave 2 easy), so waves 1 and 2 together take an even fleet of about 170
+  by the formula (157 played) and all three about 222 (213 played). Targets (Matt, Dec 9): the generalist never wins
   wave 1 in timeline 1 (endless), first wins it in timeline 2 or 3; the expert progresses visibly slower. **When the Resonator falls (Matt, Dec 28; 542):** by about timeline 2 with
-  optimal play, 4 for an average player, 8 for a casual one; `σ` alone is sized to it (545), the
-  average player's 4 first.
+  optimal play, 4 for an average player, 8 for a casual one; `σ` is sized to it (545), the
+  average player's 4 first, and wave 3's own units kept it there when wave 2 grew (559).

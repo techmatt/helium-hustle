@@ -31,6 +31,10 @@ fights) ~50 s on 3 threads. A
 `to_starts.py` on a kept skilled `timelines --json` read (342: 340's 48 careers, 843 starts × 8
 × 8, ~1-2 min on 3).
 
+**A wave's size** (559): replay the fleets a farm's careers brought through each trial config first
+(`experiments/results/559_wider_wave_two/fights.py replay`; 100 fleets × 5 configs × 16 seeds ~1 min on 2 threads),
+and farm careers only for the size it picks.
+
 **Arms of `configs/battle.json`** (337): any hh-sim read takes `--battle-config F`, farm
 reads too; no rebuild or off-branch commit. A `waves.swarm_scale` arm refits `strength_scale` (old scale × old strength ÷ new):
 `python scripts/battle_arms.py experiments/results/<item>/farm SCALE ...` writes one file a scale. 24 seeds × 6 timelines take ~3-4 min a player on

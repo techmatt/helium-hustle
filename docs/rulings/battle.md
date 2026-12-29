@@ -7,8 +7,8 @@ battle model: [ui/battle.md](../ui/battle.md). Shipyards, their output and ship 
 [shipyards.md](shipyards.md) (split in 319).
 
 - **Battle at the arrival (Matt, 2026-12-03; 232, replacing 216's unwinnable battle;
-  [rules/arrival.md](../rules/arrival.md)).** Three waves from 2200, each about twice the
-  last (placeholder sizes; resized in 319, *The battle overhaul*); the mothership comes in wave 3, and destroying it is
+  [rules/arrival.md](../rules/arrival.md)).** Three waves from 2200, each clearly stronger
+  than the last (Matt, Dec 29; 559, replacing "each about twice the last"; the sizes: [scaffold-battle.md](../scaffold-battle.md), *The three waves*); the mothership comes in wave 3, and destroying it is
   `battle_won`. Earth falls only when its fleet is wiped out; no forced loss. Waves 2
   and 3 come after a gap (a year); between waves the calendar runs production and a little
   repair. Patterns: one point, spread evenly round the field, or 2 to 3 vectors. Intel
@@ -51,7 +51,9 @@ battle model: [ui/battle.md](../ui/battle.md). Shipyards, their output and ship 
   `experiments/results/255_track_scale_earth_industry/`.
 - **Wave strength for strong play (Matt, Dec 10; 327).** The waves were too easy for strong
   play: better to err toward going a bit slower and getting benefits first. Every wave's
-  strength scales together with one general knob (`waves.swarm_scale`), never per wave. **When the Resonator falls (Matt, Dec 28; 542,
+  strength scales together with one general knob (`waves.swarm_scale`), the knob for overall difficulty. **One exception (Matt, Dec 29; 559):**
+  beating wave 1 shouldn't make wave 2 easy, so wave 2's own units were raised and wave 3's escorts cut to keep the Resonator's
+  first fall where it was; wave 1 stays, to be judged from play. **When the Resonator falls (Matt, Dec 28; 542,
   replacing 331's and 448's sizing):** by about timeline 2 with optimal play, 4 for an average
   player, 8 for a casual one. Guidance, not hard numbers. The average player's 4 comes first,
   then the optimal one's 2; a scale that suits them isn't bent for casual, whose fleet needs a way to grow instead
@@ -105,7 +107,7 @@ battle model: [ui/battle.md](../ui/battle.md). Shipyards, their output and ship 
   improved before the battle is softened. *(defaults, 319)* The battle line (ships form up
   short of the enemy by a share of their reach, abreast; near it they close at their own
   speed); drones circle what they attack; waves 2 and 3 cut for Lanchester's attrition (a won wave 2 left too little for
-  wave 3).
+  wave 3; 559 raised wave 2 again).
 - **The Space screen (Matt, Dec 4; 250):** in [ui-views.md](ui-views.md), *The Space screen*
   (moved in 338).
 - **The Resonator (Matt, Dec 5; 256, parked P1).** The swarm's mothership is named the

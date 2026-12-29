@@ -70,13 +70,13 @@ by √hull, so what is left grows by half that share, never past the fleet befor
 launch in the gap aren't counted.
 
 **In words** (`arrival::looks`), by `F / W`: a **clear win** from `looks_clear` (1.25), **likely lost** under
-`looks_lost` (0.95), **too close to call** between. Of 296 fleets tried, even or not, every one that read a clear win won
+`looks_lost` (0.95), **too close to call** between. On the waves before 559, of 296 fleets tried, even or not, every one that read a clear win won
 all of its fights with no intel; at intel ranks 2 and 5 the least sure won 13 in 16. Display only: no rule reads the estimate or its word.
 
 **Why the estimate is not exact.** A fight is decided by its start (fleet, hulls, seed; no hidden luck,
 281), and the ratio misses which colors the fleet holds (each is worth a little more or less than the others), hurt
-ships, fleet size and the battle seed's formation and targeting. The even point sits near 1.04, 0.94 and 0.93
-of waves 1, 2 and 3's shown strength (542); each wave's strength is Matt's, so the threats are left alone.
+ships, fleet size and the battle seed's formation and targeting. The even point sits near 1.07, 0.97 and 1.01
+of waves 1, 2 and 3's shown strength (559: six even fleets of 6 to 24 ships); wave 1's threat stays as it is (Matt, 559).
 
 **The battle ahead** (`view::battle_ahead`; [../ui/space.md](../ui/space.md), *The battle ahead*), from
 timeline 2: the fleet at Earth today by color, and each wave met in any timeline (`arrival::met`) at today's

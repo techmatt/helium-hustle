@@ -74,8 +74,8 @@
     "swarm_scale": "7.5",
     "list": [
       { "pattern": "point", "entries": 1, "units": [ { "unit": "scout", "count": 1 }, { "unit": "monolith", "count": 3 }, { "unit": "lancer", "count": 6 }, { "unit": "drone", "count": 26 } ], "threat": "0.3232" },
-      { "pattern": "spread", "entries": 12, "units": [ { "unit": "scout", "count": 1 }, { "unit": "monolith", "count": 3 }, { "unit": "lancer", "count": 7 }, { "unit": "drone", "count": 29 } ], "threat": "0.331" },
-      { "pattern": "vectors", "entries": 3, "units": [ { "unit": "surveyor", "count": 1 }, { "unit": "mothership", "count": 1 }, { "unit": "monolith", "count": 6 }, { "unit": "lancer", "count": 12 }, { "unit": "drone", "count": 52 } ], "threat": "0.300" }
+      { "pattern": "spread", "entries": 12, "units": [ { "unit": "scout", "count": 1 }, { "unit": "monolith", "count": 5 }, { "unit": "lancer", "count": 9 }, { "unit": "drone", "count": 40 } ], "threat": "0.320" },
+      { "pattern": "vectors", "entries": 3, "units": [ { "unit": "surveyor", "count": 1 }, { "unit": "mothership", "count": 1 }, { "unit": "monolith", "count": 5 }, { "unit": "lancer", "count": 8 }, { "unit": "drone", "count": 45 } ], "threat": "0.305" }
     ]
   },
   "warships": {

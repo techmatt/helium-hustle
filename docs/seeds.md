@@ -128,5 +128,7 @@ same command, all three tiers and both specialists, casual 12 timelines, the oth
 7339-7386 (551's second fresh read: the same at the shipped 7.5).
 7387-7398 (555's before/after read, revision 243: `timelines --timelines 4 --ideology nationalist --json`, all three tiers, dce9c3b9
 against the branch).
+6657-6704 again (559's tuning read, revision 245: the same command to 8 timelines with `--stop-won`, all three tiers, 9a90bad1
+against two sizes of arrival wave 3). 7399-7446 (559's fresh before/after read: the same command, 9a90bad1 against the branch).
 
-Next free: 7399
+Next free: 7447
