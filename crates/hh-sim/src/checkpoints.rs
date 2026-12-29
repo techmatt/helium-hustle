@@ -24,7 +24,8 @@ use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
 use hh_core::modules::{events, ideology, projects};
-use hh_core::{content, Action, Cheat, GameState, Record, Session, Stamped, RULES_REVISION};
+use hh_core::record::play_on;
+use hh_core::{content, Action, Cheat, GameState, Session, Stamped, RULES_REVISION};
 use serde::{Deserialize, Serialize};
 
 use crate::agents::{self, Player};
@@ -167,6 +168,54 @@ struct Maker<'a> {
     /// Why each `timeline` checkpoint passed over didn't fit, by id.
     misfits: BTreeMap<String, String>,
     failed: Option<String>,
+    /// The career every [`MARK`] ticks, for [`check_replays`].
+    marks: Vec<Mark>,
+}
+
+/// Ticks between a career's [`Mark`]s.
+const MARK: u64 = 4000;
+
+/// A career's state on the way, with how many of its actions came before it.
+struct Mark {
+    actions: usize,
+    state: GameState,
+}
+
+/// Checks that `cps` replay: that the seed and a checkpoint's actions give its state, which it
+/// returns for each. The replay goes mark by mark, side by side (547: whole and one after
+/// another, it was 12 s of a rebuild's 28): the new game must play to the first mark, each mark
+/// to the next, and the last mark before a checkpoint to it.
+fn check_replays(
+    config: &hh_core::Config,
+    seed: u64,
+    marks: &[Mark],
+    actions: &[Stamped],
+    cps: &[Checkpoint],
+) -> Result<Vec<GameState>, String> {
+    let r = hh_core::Rules::new(config)?;
+    let start = |k: usize| match k.checked_sub(1).map(|k| &marks[k]) {
+        Some(m) => (m.state.clone(), m.actions),
+        None => (r.start(seed, None), 0),
+    };
+    let one = |j: usize| -> Result<Option<GameState>, String> {
+        if let Some(m) = marks.get(j) {
+            let (mut g, from) = start(j);
+            play_on(&r, &mut g, &actions[from..m.actions], m.state.tick)
+                .map_err(|e| format!("to tick {}: replay failed: {e}", m.state.tick))?;
+            return if g == m.state { Ok(None) } else { Err(format!("tick {}: the career does not replay", g.tick)) };
+        }
+        let c = &cps[j - marks.len()];
+        // The marks whose actions the checkpoint's begin with (its overrides come after them).
+        let before = |m: &&Mark| m.state.tick <= c.tick && c.actions.get(..m.actions) == Some(&actions[..m.actions]);
+        let (mut g, from) = start(marks.iter().take_while(before).count());
+        play_on(&r, &mut g, &c.actions[from..], c.tick).map_err(|e| format!("{}: replay failed: {e}", c.id))?;
+        if g.to_json() != c.state {
+            return Err(format!("{}: its actions do not replay to its state", c.id));
+        }
+        Ok(Some(g))
+    };
+    let played = crate::pool::par_map(marks.len() + cps.len(), crate::THREADS, one);
+    Ok(played.into_iter().collect::<Result<Vec<_>, _>>()?.into_iter().flatten().collect())
 }
 
 impl Maker<'_> {
@@ -301,6 +350,9 @@ impl Watch for Maker<'_> {
     }
     fn tick(&mut self, s: &mut Session) -> Result<(), String> {
         s.advance(1);
+        if s.state.tick.is_multiple_of(MARK) {
+            self.marks.push(Mark { actions: s.actions().len(), state: s.state.clone() });
+        }
         self.see(s);
         Ok(())
     }
@@ -322,6 +374,9 @@ impl Watch for Maker<'_> {
 /// A career played for its checkpoints.
 struct Played {
     checkpoints: Vec<Checkpoint>,
+    /// The career's own actions, and its marks among them ([`check_replays`]).
+    actions: Vec<Stamped>,
+    marks: Vec<Mark>,
     /// The first rank 5, as (axis, run, day).
     rank5: Option<(String, u32, u64)>,
     /// The arc completed: the main quest moved past Act 1.
@@ -358,6 +413,7 @@ fn career(spec: &Spec, seed: u64, root: &Path) -> Result<Played, String> {
         act2_quest: false,
         misfits: BTreeMap::new(),
         failed: None,
+        marks: Vec::new(),
     };
     w.see(&s);
     drive(&mut s, agent.as_mut(), spec.max_ticks, &mut w)?;
@@ -371,7 +427,8 @@ fn career(spec: &Spec, seed: u64, root: &Path) -> Result<Played, String> {
     let side: Vec<&str> = side.map(|e| e.beat.as_deref().unwrap_or(&e.id)).collect();
     let story = format!("timelines (waves won) {past:?}, side quests {side:?}, misfits {:?}", w.misfits);
     let complete = past_act_1(g);
-    Ok(Played { checkpoints: w.out, rank5: w.rank5, complete, end: g.tick, story })
+    let actions = s.actions().to_vec();
+    Ok(Played { checkpoints: w.out, actions, marks: w.marks, rank5: w.rank5, complete, end: g.tick, story })
 }
 
 /// Why a career's checkpoints won't do, if so: its arc never completed, a named one never came
@@ -424,7 +481,7 @@ fn baseline(root: &Path) -> Result<hh_core::Config, String> {
 /// The sources that decide the skilled player's (the generalist's) play, compiled in (273):
 /// the generalist and its tables, the agents' shared seat and helpers it calls (`buy`,
 /// `roles`, the planner model's fuel constant), and the look loop (`career::drive`). A
-/// change to any of them, a comment too, makes the checkpoints stale.
+/// change to the code of any of them ([`code_lines`]) makes the checkpoints stale.
 const PLAYER_SOURCES: &[&str] = &[
     include_str!("agents/generalist.rs"),
     include_str!("agents/generalist/boredom.rs"),
@@ -454,12 +511,27 @@ const PLAYER_SOURCES: &[&str] = &[
     include_str!("career.rs"),
 ];
 
-/// The player's code version: a hash over [`PLAYER_SOURCES`] (carriage returns skipped, so
-/// a CRLF checkout hashes as LF), as 16 hex digits.
+/// A source's lines but the blank ones, those that are only a comment, and a test module that ends
+/// the file (547: a comment or a test edited there cost the full lane a ~20 s rebuild).
+fn code_lines(source: &str) -> impl Iterator<Item = &str> {
+    let mut lines: Vec<&str> = source.lines().collect();
+    if let Some(at) = lines.windows(2).rposition(|w| w[0] == "#[cfg(test)]" && w[1].starts_with("mod ")) {
+        // The module's own closing brace is the first in column 0; code after it keeps it all.
+        if lines[at..].iter().position(|l| *l == "}") == Some(lines.len() - 1 - at) {
+            lines.truncate(at);
+        }
+    }
+    lines.into_iter().map(str::trim).filter(|l| !l.is_empty() && !l.starts_with("//"))
+}
+
+/// The player's code version: a hash over [`PLAYER_SOURCES`]' [`code_lines`], as 16 hex digits.
 pub fn player_code() -> String {
     let mut bytes = Vec::new();
     for s in PLAYER_SOURCES {
-        bytes.extend(s.bytes().filter(|&b| b != b'\r'));
+        for l in code_lines(s) {
+            bytes.extend(l.bytes());
+            bytes.push(b'\n');
+        }
         bytes.push(0);
     }
     hh_core::hash::hex(hh_core::hash::fnv1a64(&bytes))
@@ -641,7 +713,7 @@ fn make(args: &[String]) -> Result<String, Fail> {
         let one = |seed: u64| -> Result<(bool, String), String> {
             let p = career(&spec, seed, &root)?;
             let why = misfit(&spec, &p, &root)?;
-            let Played { checkpoints: cps, rank5, complete, end, story } = &p;
+            let Played { checkpoints: cps, rank5, complete, end, story, .. } = &p;
             let line = format!(
                 "seed {seed}: first rank 5 {rank5:?}, arc complete {complete} (day {end}), {} checkpoints, {story}: {}",
                 cps.len(),
@@ -694,7 +766,7 @@ fn make(args: &[String]) -> Result<String, Fail> {
             (seed, played, why) = (s, p, None);
         }
     }
-    let Played { checkpoints: cps, rank5, complete, end, story } = played;
+    let Played { checkpoints: cps, actions, marks, rank5, complete, end, story } = played;
     let _ = writeln!(
         t,
         "seed {seed}, rules revision {RULES_REVISION}: first rank 5 {}, arc {} (career day {end})",
@@ -703,17 +775,9 @@ fn make(args: &[String]) -> Result<String, Fail> {
     );
     std::fs::create_dir_all(&dir).map_err(|e| Fail::Usage(format!("{dir}: {e}")))?;
     let mut index = Vec::new();
-    for c in &cps {
-        // The file must replay: the seed and its actions give its state.
-        let rec = Record {
-            actions: c.actions.clone(),
-            ticks: c.tick,
-            ..Session::new(&baseline(&root).map_err(Fail::Usage)?, seed, None).map_err(Fail::Usage)?.record()
-        };
-        let (g, _) = rec.replay().map_err(|e| Fail::Check(format!("{}: replay failed: {e}", c.id)))?;
-        if g.to_json() != c.state {
-            return Err(Fail::Check(format!("{}: its actions do not replay to its state", c.id)));
-        }
+    let config = baseline(&root).map_err(Fail::Usage)?;
+    let replayed = check_replays(&config, seed, &marks, &actions, &cps).map_err(Fail::Check)?;
+    for (c, g) in cps.iter().zip(&replayed) {
         let path = format!("{dir}/{}.json", c.id);
         let body = serde_json::to_string(c).expect("a checkpoint serializes") + "\n";
         std::fs::write(&path, &body).map_err(|e| Fail::Usage(format!("{path}: {e}")))?;
@@ -732,7 +796,7 @@ fn make(args: &[String]) -> Result<String, Fail> {
             m.remove("actions");
             m.remove("state");
             m.insert("rules_code".into(), rules_code().into());
-            m.insert("holds".into(), holds(&g));
+            m.insert("holds".into(), holds(g));
         }
         index.push(entry);
     }
@@ -792,6 +856,62 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// (547) Comments, blank lines and the closing test module are no player code; all else is.
+    #[test]
+    fn a_players_code_is_its_lines_but_comments_and_tests() {
+        let code = |s: &str| code_lines(s).map(String::from).collect::<Vec<_>>();
+        let plain = "fn a() {\n    b();\n}\n";
+        let tests = "#[cfg(test)]\nmod tests {\n    fn t() {\n    }\n}\n";
+        assert_eq!(code(plain), ["fn a() {", "b();", "}"]);
+        assert_eq!(code(&format!("//! c\n\n{plain}\n// d\n{tests}")), code(plain));
+        assert_ne!(code("fn a() {\n    c();\n}\n"), code(plain));
+        assert!(code(&format!("{tests}{plain}")).len() > 7, "code below a test module still counts");
+        assert!(PLAYER_SOURCES.iter().all(|s| code_lines(s).all(|l| l != "#[test]")), "a test counted as code");
+    }
+
+    /// (547) The replay check goes through every mark: a career that replays passes, and an action
+    /// changed before a mark, or a checkpoint's own state, fails it.
+    #[test]
+    fn a_checkpoint_that_does_not_replay_is_refused() {
+        let config = crate::test_config();
+        let mut s = Session::new(&config, 3, None).unwrap();
+        let mut marks = Vec::new();
+        for _ in 0..3 {
+            hh_core::driver::play(&mut s, 60, hh_core::driver::Policy::Script);
+            marks.push(Mark { actions: s.actions().len(), state: s.state.clone() });
+        }
+        hh_core::driver::play(&mut s, 20, hh_core::driver::Policy::Script);
+        let actions = s.actions().to_vec();
+        let spec: Spec = serde_json::from_str(include_str!("../../../configs/sim/checkpoints.json")).unwrap();
+        let mut w = Maker {
+            spec: &spec,
+            player: "script",
+            taken: BTreeSet::new(),
+            out: Vec::new(),
+            pending: BTreeMap::new(),
+            rank5: None,
+            act2_quest: false,
+            misfits: BTreeMap::new(),
+            failed: None,
+            marks: Vec::new(),
+        };
+        let laid = &spec.named.iter().find(|n| n.id == "act2_start").unwrap().overrides;
+        let mut cps = vec![
+            w.take(&s, "plain", "", false, false, &[]).unwrap(),
+            w.take(&s, "laid", "", false, false, laid).unwrap(),
+        ];
+        let got = check_replays(&config, 3, &marks, &actions, &cps).unwrap();
+        assert_eq!(got[0], s.state);
+        assert_eq!(got.len(), 2);
+        // An action moved a day later, before the second mark.
+        let mut late = actions.clone();
+        assert!(marks[0].actions < marks[1].actions, "the script acts between the marks");
+        late[marks[0].actions].tick += 1;
+        assert!(check_replays(&config, 3, &marks, &late, &cps).is_err());
+        cps[0].state = marks[0].state.to_json();
+        assert!(check_replays(&config, 3, &marks, &actions, &cps).unwrap_err().starts_with("plain:"));
+    }
 
     /// 484: a module added under `agents/generalist/` is in [`PLAYER_SOURCES`] too.
     #[test]

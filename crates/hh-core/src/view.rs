@@ -60,6 +60,8 @@ mod trade;
 pub(crate) use self::adversaries::speculators_met;
 pub use self::battle_summary::{summarize as battle_summary, BattleSummary, EarthSide, Help, Row, SwarmSide};
 pub use self::breakdown::{BreakdownView, FlowRow, ShortView};
+#[cfg(test)]
+pub(crate) use self::cortex::build as cortex_view;
 pub use self::cortex::{
     planned as cortex_planned, CortexView, NodeView, Pending, PlanView, Planned, SetupSlot, TheoremView,
 };

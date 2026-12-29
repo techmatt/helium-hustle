@@ -391,6 +391,7 @@ mod tests {
     }
 
     #[test]
+    #[ignore = "slow lane: three live games of 5,000 days (~1.5 s, on three threads)"]
     fn the_ideology_changes_what_it_plays() {
         let (r, g0) = fresh(7);
         // 497: far enough to fund an axis (Act 1's science is dearer, and medium slow to buy it).

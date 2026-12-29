@@ -122,8 +122,10 @@ pub(crate) fn baseline() -> Config {
     Config::from_json(BASELINE).expect("baseline loads")
 }
 
+/// The baseline's rules, loaded once per test binary: a copy shares the config and params (547).
 pub(crate) fn rules() -> crate::Rules {
-    crate::Rules::new(&baseline()).unwrap()
+    static R: std::sync::OnceLock<crate::Rules> = std::sync::OnceLock::new();
+    R.get_or_init(|| crate::Rules::new(&baseline()).unwrap()).clone()
 }
 
 /// A new game past the reveal (its flag and the boot quest set, one day played): timeline 1
@@ -390,6 +392,14 @@ fn golden_game_replays() {
     let (g, warnings) = crate::Record::from_json(&rec.to_json()).unwrap().replay().unwrap();
     assert!(warnings.is_empty(), "{warnings:?}");
     assert_eq!(g, s.state);
+}
+
+/// A save of the golden game's end parses back to it (547: hh-wasm's state cache test played
+/// the golden game again for this).
+#[test]
+fn the_golden_games_save_reloads() {
+    let g = &golden_session().state;
+    assert_eq!(&crate::GameState::from_json(&g.to_json()).unwrap(), g);
 }
 
 #[test]

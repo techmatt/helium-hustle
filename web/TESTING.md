@@ -18,7 +18,7 @@ before starting its game.
 which leaves the new run paused); `launch({ afterRetirement: null })` keeps the default.
 
 **When to run them** (light testing per item, CLAUDE.md): a `web/` change runs `npm test`,
-the web fast lane (`npm run check` then `npm run unit`, ~6 s: tsc ~2 s, `unit/pageLoads.mjs` ~2.5 s). e2e (~2.5-3.5 min)
+the web fast lane (`scripts/test.mjs`: tsc and `npm run unit`'s checks side by side, ~3 s). e2e (~2.5-3.5 min)
 runs after a rules change to how programs run or light (the only check that reads the page's
 program rows: four of its checks were stale after 430) or to what Act 1's first run is played by
 (it plays that opening; docs/rules-changes.md), else it and qa (three passes, ~20-30 min)
@@ -38,9 +38,9 @@ served page: `HH_URL`, required (it exits naming `vite preview` when unset; afte
 build once `cargo test-all` has rewritten the checkpoints: `dist/` holds its own copies),
 `HH_BROWSER` for a browser off the usual paths, `HH_SHOTS=<dir>` to save PNGs (in the
 item's `out/<item>/`: CLAUDE.md, *Files and wording*).
-About 2:30 (148 s in 383, a quiet box; each section prints its time): section 1 ~1:08
+About 3 min (187 s in 547, a quiet box; each section prints its time): section 1 ~1:08
 (Act 1's opening at 10x, its fastest, to Full Load, then the Telescope's checkpoint and the
-autopilot into Act 2), 3 and 6 ~19 s each, 10 ~10 s, the rest ~1-6 s each. Game time at the
+autopilot into Act 2), 3, 6 and 12 ~20 s each, 10 ~14 s, the rest ~1-12 s each. Game time at the
 page's speeds is most of it: what is left to cut is in 383's write-up.
 `HH_ONLY=<n>[,<n>...]` runs only those sections (what a skipped one leaves behind is set up
 directly): a changed check's own section first. **What each section checks is `scripts/e2e.mjs`'s header**; in short, run in the

@@ -240,7 +240,7 @@ fn a_line_does_what_the_same_line_with_the_name_does() {
         let mut g = g.clone();
         g.run.programs.iter_mut().for_each(|p| *p = Program { entries: vec![], ..p.clone() });
         g.run.today.lines.clear();
-        serde_json::to_value(&g).unwrap()
+        g
     };
     for (line, plain) in [
         ("fund AXIS", "fund humanists"),

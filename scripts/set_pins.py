@@ -26,7 +26,7 @@ from simbuild import ROOT
 CLI = ROOT / "crates" / "hh-sim" / "tests" / "cli.rs"
 GAMES = ROOT / "out" / "hh-sim-tests"
 # One test run writes its games files within seconds of each other (a built
-# `cargo test-all` takes ~30 s); a file this much older than the newest is an
+# `cargo test-all` takes ~20-35 s); a file this much older than the newest is an
 # earlier run's.
 STALE_S = 600
 # name -> its games file's modification time, for the files read.

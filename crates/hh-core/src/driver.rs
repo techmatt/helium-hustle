@@ -1,5 +1,6 @@
 //! Fixed play policies shared by the golden game, `hh-sim` and the wasm parity
-//! check (which runs this same code compiled to wasm). They read only the view
+//! check (which runs this same code compiled to wasm). They read only the sim players' view
+//! (`Rules::agent_view`, about half the full view's cost: they build one a tick; 547)
 //! and act only through actions, as any client must. Agents proper belong in
 //! `hh-sim`.
 
@@ -71,7 +72,7 @@ pub fn play_allowed(s: &mut Session, ticks: u64, policy: Policy, allowed: &Allow
             let end = s.state.tick + ticks;
             while s.state.tick < end {
                 s.advance(every.min(end - s.state.tick));
-                let mut view = s.rules.view(&s.state);
+                let mut view = s.rules.agent_view(&s.state);
                 for i in 0..view.buildings.len() {
                     let b = &view.buildings[i];
                     if b.affordable {
@@ -79,7 +80,7 @@ pub fn play_allowed(s: &mut Session, ticks: u64, policy: Policy, allowed: &Allow
                         s.apply(&buy).expect("the view said affordable");
                         // Re-read after a buy: it may have spent what a later one needs. Only
                         // then (286): the view is the state's, so with no buy it reads the same.
-                        view = s.rules.view(&s.state);
+                        view = s.rules.agent_view(&s.state);
                     }
                 }
             }
@@ -154,7 +155,7 @@ fn energy_surplus(v: &View) -> Fx {
 ///    when the credits beyond its price allow;
 /// 3. otherwise sell cloud compute (or idle without the energy).
 pub fn script_step(s: &mut Session, allowed: &Allowed) {
-    let mut v = s.rules.view(&s.state);
+    let mut v = s.rules.agent_view(&s.state);
     // The view is re-read only after an action that may change what it shows.
     let mut stale = false;
     // Once its second processor has worked (the career's `program_logic`; `if` alone is open from
@@ -199,7 +200,7 @@ pub fn script_step(s: &mut Session, allowed: &Allowed) {
         }
     }
     if std::mem::take(&mut stale) {
-        v = s.rules.view(&s.state);
+        v = s.rules.agent_view(&s.state);
     }
     if let Some((id, _)) = goal {
         let b = v.building(id).expect("found above");
@@ -209,7 +210,7 @@ pub fn script_step(s: &mut Session, allowed: &Allowed) {
         }
     }
     if stale {
-        v = s.rules.view(&s.state);
+        v = s.rules.agent_view(&s.state);
     }
     // A new pad has No cargo: the script points it at the first good a pad
     // may carry (Titanium during 1.2 and 1.3, then He-3 at baseline), and an empty
@@ -227,7 +228,7 @@ pub fn script_step(s: &mut Session, allowed: &Allowed) {
         for a in &picks {
             s.apply(a).expect("a good the pads may carry");
         }
-        v = s.rules.view(&s.state);
+        v = s.rules.agent_view(&s.state);
     }
     // Before Launch Pads opens (1.4's completion), a pad launches by hand: when full,
     // or with 20 titanium aboard (1.3's shipment; the script's own threshold).
@@ -245,7 +246,7 @@ pub fn script_step(s: &mut Session, allowed: &Allowed) {
             for pad in hand {
                 let _ = s.apply(&Action::Launch { pad });
             }
-            v = s.rules.view(&s.state);
+            v = s.rules.agent_view(&s.state);
         }
     }
     let pick = choose_command(&v, goal.map(|(id, _)| *id), allowed);

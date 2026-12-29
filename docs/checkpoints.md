@@ -80,8 +80,8 @@ less its prose (`checkpoints::PROSE_KEYS`), so a text edit rebuilds nothing. The
 `player_code` in each file and the index) is a hash over the sources compiled in that decide
 the generalist's play (`checkpoints::PLAYER_SOURCES`: the generalist and its tables, the
 agents' seat and helpers, `agents/buy.rs`, the builder's research list, the planner's
-`model.rs`, the look loop), so a change there under the same spec, a comment
-too, reads stale. The engine code (495, `rules_code`, in the index alone) is a hash over all of `hh-core`'s
+`model.rs`, the look loop), less their comments and closing test modules (547), so a change to
+that code under the same spec reads stale. The engine code (495, `rules_code`, in the index alone) is a hash over all of `hh-core`'s
 sources but its tests, comment lines left out (`crates/hh-sim/build.rs`), so a second engine edit under a
 revision already bumped reads stale (493's left the timeline 4 one a day off, unseen); where play didn't
 move, the rebuild changes the index only. The full lane (`cargo test-all`, the

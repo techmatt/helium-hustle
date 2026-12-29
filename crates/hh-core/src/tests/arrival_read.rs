@@ -1,6 +1,6 @@
 //! The arrival battle's read (232): how fleets fare against the three waves, played as the
 //! game plays them (repair and production between). A read, on request only: it plays
-//! nothing unless `HH_ARRIVAL_READ` is set, so the full lane's `--include-ignored` passes
+//! nothing unless `HH_ARRIVAL_READ` is set, so the full lane's `--ignored` passes
 //! over it. `HH_ARRIVAL_READ=1 cargo test -p hh-core --release arrival_read -- --ignored --nocapture`
 //! (`SEEDS=1,2`, `SIZES=10,40`, `TYPES=start|all|noheal`).
 

@@ -544,26 +544,27 @@ mod tests {
 
     /// The Epilogue is past anything a sim player reaches: it stops at a stall, long before
     /// the budget. (286: split from the test above, whose qtrade half takes 0.1 s; this
-    /// half plays the medium player until it stalls, ~17,000 ticks.)
+    /// half plays on until a stall. 547: greedy, which stalls in Act 1, not the medium player,
+    /// which played ~9,000 ticks more first: the giving up is the test, not the player.)
     #[test]
-    #[ignore = "slow lane: the medium player until it stalls, ~17,000 ticks (~4 s)"]
+    #[ignore = "slow lane: a player that stalls in Act 1, STALL ticks on (~2 s)"]
     fn current_gives_up_on_a_stall() {
         let (_, ms, g) = fresh(5);
-        let medium = crate::live::spec("medium", "none").unwrap();
         let target = Target::parse("current:qepilogue").unwrap();
-        let mut ap = Autopilot::new(g, ms, &medium, target, None, 1_000_000, &[]).unwrap();
+        let mut ap = Autopilot::new(g, ms, "greedy", target, None, 1_000_000, &[]).unwrap();
         let st = ap.step(u64::MAX);
         assert!(!st.reached && st.gave_up, "{st:?}");
-        assert!(st.ticks_played < 100_000, "{}", st.ticks_played);
+        assert!(st.hits.iter().any(|h| st.aim.contains(&h.id)), "an aimed step was met before the stall: {st:?}");
+        assert!((STALL + 1..100_000).contains(&st.ticks_played), "{}", st.ticks_played);
     }
 
     #[test]
-    #[ignore = "slow lane: a career on the autopilot through two falls, ~30,000 ticks"]
+    #[ignore = "slow lane: a career on the autopilot through two falls, ~11,000 ticks (~9 s)"]
     fn a_fresh_career_on_the_autopilot_reaches_every_step() {
         let (c, ms, g) = fresh(2);
         let boost = Some(parse_boost(DEFAULT_BOOST).unwrap());
         // The budget only bounds a failing run: a passing one stops as soon as all it
-        // asserts is settled (below; tick ~19,000 of seed 2 in 260, at the second fall).
+        // asserts is settled (below, at the second fall).
         // Until 260 it played all of a 200,000-tick budget, ~3 min, though nothing it
         // checks moved after the second fall and no step was met after tick ~4,500.
         let mut ap = Autopilot::new(g, ms.clone(), DEFAULT_AGENT, Target::End, boost, 60_000, &[]).unwrap();
@@ -581,6 +582,7 @@ mod tests {
             prev: (Option<hh_core::state::Timeline>, u32),
             first: Option<u64>,
             retire_moves: u64,
+            later_retires: u64,
             unbuilt_days: u64,
             funded: BTreeMap<&'static str, BTreeSet<u32>>,
         }
@@ -588,6 +590,7 @@ mod tests {
             prev: (ap.state().saga.timeline.clone(), ap.state().career.retirements),
             first: None,
             retire_moves: 0,
+            later_retires: 0,
             unbuilt_days: 0,
             funded: BTreeMap::new(),
         };
@@ -644,6 +647,7 @@ mod tests {
                         );
                     }
                     seen.retire_moves += retired;
+                    seen.later_retires += if b.number > 1 { retired } else { 0 };
                     if b.number > 1 && !completed(g, "deep_space_telescope") {
                         seen.unbuilt_days += 1;
                     }
@@ -658,13 +662,17 @@ mod tests {
         let wall =
             main.iter().position(|x| x.id.starts_with("quest:qearths_armada")).expect("Earth's Armada is a main step");
         // Played in chunks, stopping once everything asserted below holds: every main step
-        // before the wall met, the clock's checks seen, two falls (tick ~30,000 on seed 2).
+        // before the wall met, the clock's checks seen, two falls. Once timeline 2 has shown all
+        // that is asked of a later one (a retirement, days with no Telescope, a project funded),
+        // its countdown is jumped to the arrival's eve, and the second fall is played from there
+        // (547: ~5,000 ticks more of the same runs before).
         // Until 346 a side step not yet met played on to the budget so the printed list
         // missed nothing a longer run meets; with side steps the autopilot never meets, every
         // run played all 60,000 ticks (~31 s), for a printout. The list is now "by the stop".
         let mut looked = false;
+        let mut jumped = false;
         let st = loop {
-            let st = ap.step_watched(1000, |w, s| match w {
+            let st = ap.step_watched(200, |w, s| match w {
                 Watched::Look => looked = true,
                 Watched::AfterTick => {
                     looked = false;
@@ -673,14 +681,21 @@ mod tests {
                 Watched::BeforeTick => {}
             });
             let settled = seen.first.is_some()
-                && seen.retire_moves > 0
+                && seen.later_retires > 0
                 && seen.unbuilt_days > 0
                 && !seen.funded.is_empty()
-                && ap.state().saga.ended >= 2
                 && ap.state().career.completed_quests.contains("qartificial_cognition")
                 && main[..wall].iter().all(|x| !st.left.contains(&x.name));
-            if settled || st.reached || st.gave_up {
+            if (settled && ap.state().saga.ended >= 2) || st.reached || st.gave_up {
                 break st;
+            }
+            if settled && !jumped {
+                if std::mem::take(&mut looked) {
+                    check(&mut seen, ap.state());
+                }
+                ap.s.apply(&Action::Cheat { cheat: Cheat::ToArrival }).unwrap();
+                seen.prev = (ap.state().saga.timeline.clone(), ap.state().career.retirements);
+                jumped = true;
             }
         };
         if looked {

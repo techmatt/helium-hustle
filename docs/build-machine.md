@@ -74,7 +74,12 @@ When to run which lane: CLAUDE.md, *Working rules*; the commands and their times
   `target/debug/build/<crate>/<hash>/out/`, from its crate's folder. Per-test times: `RUSTC_BOOTSTRAP=1 <exe> -Z
   unstable-options --report-time`; set on `cargo` instead, the variable rebuilds everything.
 - **`cargo test`** runs its binaries one after another (their sum); the aliases run them at
-  once (`crates/xtask`).
+  once (`crates/xtask`). `test-all` starts each binary twice, its slow lane and its fast one, at
+  4 test threads each: libtest starts tests in name order, so a long one waited behind hundreds
+  of short ones, and 12 threads a binary was ~3 s slower on these 6 cores (547).
+- **The fast lane is short of cores, not of order:** what shortens it is less work in a test. A
+  player that reads a view a tick reads `Rules::agent_view` (about half the full view's cost), a
+  test of one part of the view builds that part (`cortex_view`), and `rules()` loads once (547).
 - **No test holds a lock:** `cli.rs` plays the full-view grid in a child process of itself
   (`full_view_child`), and the checkpoint rebuild is a binary of its own
   (`tests/checkpoints.rs`), so a stale checkpoint starts with the lane (383).

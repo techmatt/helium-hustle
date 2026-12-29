@@ -885,6 +885,7 @@ mod tiers {
     /// red calls for `the_guard_over_many_seeds`, then that read, never for tuning the
     /// players to seed 1. Casual also still buys research in run 1.
     #[test]
+    #[ignore = "slow lane: three careers of three runs (~2 s)"]
     fn no_tier_passes_the_one_above_it() {
         // Side by side (286): three independent careers, the test's time is its longest.
         let (c, m, s) = std::thread::scope(|sc| {

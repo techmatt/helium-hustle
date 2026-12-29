@@ -67,19 +67,7 @@ impl Record {
             s.check()?;
         }
         let mut g = rules.start(self.seed, self.scenario.as_ref());
-        for (i, s) in self.actions.iter().enumerate() {
-            if s.tick < g.tick {
-                return Err(format!("action {i}: tick {} is before tick {}", s.tick, g.tick));
-            }
-            let n = s.tick - g.tick;
-            rules.advance(&mut g, n);
-            rules.apply(&mut g, &s.action).map_err(|e| format!("action {i} at tick {}: {e}", s.tick))?;
-        }
-        if self.ticks < g.tick {
-            return Err(format!("ticks {} is before the last action's tick {}", self.ticks, g.tick));
-        }
-        let n = self.ticks - g.tick;
-        rules.advance(&mut g, n);
+        play_on(&rules, &mut g, &self.actions, self.ticks)?;
         let mut warnings = Vec::new();
         if self.rules_revision != RULES_REVISION {
             warnings.push(format!(
@@ -95,6 +83,25 @@ impl Record {
         }
         Ok((g, warnings))
     }
+}
+
+/// Plays `g` on through `actions`, each at its tick, to tick `ticks`; errors on an action that
+/// doesn't apply or a stamp out of order.
+pub fn play_on(rules: &Rules, g: &mut GameState, actions: &[Stamped], ticks: u64) -> Result<(), String> {
+    for (i, s) in actions.iter().enumerate() {
+        if s.tick < g.tick {
+            return Err(format!("action {i}: tick {} is before tick {}", s.tick, g.tick));
+        }
+        let n = s.tick - g.tick;
+        rules.advance(g, n);
+        rules.apply(g, &s.action).map_err(|e| format!("action {i} at tick {}: {e}", s.tick))?;
+    }
+    if ticks < g.tick {
+        return Err(format!("ticks {ticks} is before the last action's tick {}", g.tick));
+    }
+    let n = ticks - g.tick;
+    rules.advance(g, n);
+    Ok(())
 }
 
 /// A game in play with its record.

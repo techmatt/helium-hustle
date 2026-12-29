@@ -93,10 +93,10 @@ test*.
   through the aliases (`cargo test-fast`, `test-all`, `build-fast`): a bare `cargo test` or
   `build` rebuilds our crates whole (docs/build-machine.md).
 - **Testing is light by default** (docs/rulings/engine.md, *Testing*):
-  - After every change: the fast lane, `cargo test-fast`, and the checks for what you touched
-    (`npm test` in `web/`).
+  - After every change: the fast lane, `cargo test-fast` (~7 s; the default `cargo test`'s tests),
+    and the checks for what you touched (`npm test` in `web/`, ~3 s).
   - Before a commit that touches Rust, `content/` or `configs/`: also the full run,
-    `cargo test-all`. Commit the debug checkpoints it rebuilds in `web/public/checkpoints/`
+    `cargo test-all` (~22-35 s). Commit the debug checkpoints it rebuilds in `web/public/checkpoints/`
     (docs/checkpoints.md).
   - No full run for a commit of Markdown or `web/` alone.
   - Nor for one that edits only story, help or UI text in `content/` (fingerprint and

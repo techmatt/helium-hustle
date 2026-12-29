@@ -147,10 +147,10 @@ fn set_opt(mut a: Vec<String>, k: &str, v: &str) -> Vec<String> {
 /// The `author` rows are the generalist at medium's looks, not the expert
 /// ([`LADDER_PLAYERS`]): a generalist edit moves them with casual's.
 const PINNED: &[(&str, u64, &str)] = &[
-    ("random", 1, "f4dc3204646527d1"),
-    ("random", 2, "6369f862c5377de8"),
-    ("greedy", 1, "f5ede6524bc85147"),
-    ("greedy", 2, "d3a51830beee1107"),
+    ("random", 1, "a14637b8c28cf353"),
+    ("random", 2, "1dae46c44b9afcd0"),
+    ("greedy", 1, "21b7e746907df1b0"),
+    ("greedy", 2, "125d90a543b22beb"),
     ("author", 1, "220cc3ce0bf5bd37"),
     ("author", 2, "7ed6653a3f5b055a"),
     ("casual", 1, "36eac5afd9ca9ffe"),
@@ -166,6 +166,25 @@ const PINNED: &[(&str, u64, &str)] = &[
 const FULL_VIEW_CHILD: &str = "HH_FULL_VIEW_CHILD";
 
 const LADDER_PLAYERS: &str = "random,greedy,author=medium,casual=casual,handsoff";
+
+/// The pinned grid's tick cap (547: the small grid's 12,000 before). Only random and greedy, which
+/// never end Act 1's run, play to it, and they took two thirds of the grid's time; the others'
+/// careers end by tick ~5,000.
+const PINNED_TICKS: &str = "6000";
+
+/// The grid [`PINNED`] pins, or some of its players, on seeds 1 to `seeds`.
+fn pinned_grid(agents: &str, dir: &str, threads: &str, seeds: u64) -> Vec<String> {
+    let a = grid("experiment", agents, &["--out", dir, "--threads", threads]);
+    set_opt(set_opt(a, "--max-ticks", PINNED_TICKS), "--seeds", &seeds.to_string())
+}
+
+/// [`PINNED`]'s rows of the agents named, on seeds 1 to `seeds`.
+fn pinned(agents: &[&str], seeds: u64) -> Vec<(String, u64, String)> {
+    let rows = PINNED.iter().filter(|(a, s, _)| agents.contains(a) && *s <= seeds);
+    rows.map(|&(a, s, f)| (a.into(), s, f.into())).collect()
+}
+
+const PINNED_AGENTS: &[&str] = &["random", "greedy", "author", "casual", "handsoff"];
 
 /// The experiment specs name the tiers (`author=medium`, `casual=casual`: `agents::TIERS`),
 /// so a tier's knobs are spelled once, in `agents`; a spec spelled out would play a player no
@@ -217,10 +236,10 @@ fn played(dir: &str) -> Vec<(String, u64, String)> {
 /// [`the_full_view_plays_the_ladders_pinned_games`]. Both in the slow lane (383: ~6 s, a third
 /// of the fast lane's tests; the fast lane's agent pins are the generalist's and the planner's).
 #[test]
-#[ignore = "slow lane: the ladder's grid, 10 careers (~6 s)"]
+#[ignore = "slow lane: the ladder's grid, 10 careers (~3 s)"]
 fn the_ladder_writes_results_and_plays_the_pinned_games() {
     let dir = root("out/hh-sim-tests/ladder");
-    let out = run(&grid("experiment", LADDER_PLAYERS, &["--out", &dir, "--threads", "5"])).unwrap();
+    let out = run(&pinned_grid(LADDER_PLAYERS, &dir, "5", 2)).unwrap();
     for want in [
         "## Pace in game time",
         "## Milestones",
@@ -239,8 +258,7 @@ fn the_ladder_writes_results_and_plays_the_pinned_games() {
     }
     let games = std::fs::read_to_string(format!("{dir}/games.jsonl")).unwrap();
     assert_eq!(games.lines().count(), 10);
-    let pinned: Vec<(String, u64, String)> = PINNED.iter().map(|&(a, s, f)| (a.into(), s, f.into())).collect();
-    assert_eq!(played(&dir), pinned, "the ladder's players played other games (PINNED's doc says what to do; `python scripts/set_pins.py` copies it)");
+    assert_eq!(played(&dir), pinned(PINNED_AGENTS, 2), "the ladder's players played other games (PINNED's doc says what to do; `python scripts/set_pins.py` copies it)");
     for line in games.lines() {
         let v: serde_json::Value = serde_json::from_str(line).unwrap();
         assert_eq!(v["replay_ok"], true, "{line}");
@@ -275,14 +293,14 @@ fn the_ladder_writes_results_and_plays_the_pinned_games() {
 }
 
 /// The sim players' view (`Rules::agent_view`, docs/rulings/sim.md *View*) plays the same
-/// games as the full view: the ladder's grid on the full view plays `PINNED`, as the
+/// games as the full view: the ladder's grid (seed 1 of it, 547) on the full view plays `PINNED`, as the
 /// ladder's [`the_ladder_writes_results_and_plays_the_pinned_games`] does on their own.
 /// (A field the view leaves out that a player starts reading panics instead; hh-core's
 /// `the_sim_players_view_is_the_full_view_without_what_they_never_read` checks the fields.)
 /// Until 286 one test played both grids. The grid plays in a child process of this test
 /// binary ([`full_view_child`]), so it runs beside the other tests (383).
 #[test]
-#[ignore = "slow lane: the ladder's grid again, on the full view (~6-8 s)"]
+#[ignore = "slow lane: the ladder's grid again, on the full view, 5 careers (~4 s)"]
 fn the_full_view_plays_the_ladders_pinned_games() {
     let dir = root("out/hh-sim-tests/views-full");
     let _ = std::fs::remove_file(format!("{dir}/games.jsonl"));
@@ -294,8 +312,11 @@ fn the_full_view_plays_the_ladders_pinned_games() {
         .unwrap();
     let said = format!("{}{}", String::from_utf8_lossy(&child.stdout), String::from_utf8_lossy(&child.stderr));
     assert!(child.status.success() && said.contains("1 passed"), "the full-view child failed: {said}");
-    let pinned: Vec<(String, u64, String)> = PINNED.iter().map(|&(a, s, f)| (a.into(), s, f.into())).collect();
-    assert_eq!(played(&dir), pinned, "the full view played other games than PINNED (the sim players' view's)");
+    assert_eq!(
+        played(&dir),
+        pinned(PINNED_AGENTS, 1),
+        "the full view played other games than PINNED (the sim players' view's)"
+    );
 }
 
 /// The full-view grid, in the child process [`the_full_view_plays_the_ladders_pinned_games`]
@@ -305,7 +326,7 @@ fn the_full_view_plays_the_ladders_pinned_games() {
 fn full_view_child() {
     let Ok(dir) = std::env::var(FULL_VIEW_CHILD) else { return };
     hh_sim::agents::set_full_view(true);
-    run(&grid("experiment", LADDER_PLAYERS, &["--out", &dir, "--threads", "5"])).unwrap();
+    run(&pinned_grid(LADDER_PLAYERS, &dir, "5", 1)).unwrap();
 }
 
 /// The hands-off player's own play, pinned: PINNED's handsoff games are too short
@@ -338,11 +359,13 @@ fn the_handsoff_loadout_ships_and_buys_after_if_opens() {
 }
 
 #[test]
-#[ignore = "slow lane: medium's grid twice (~3 s)"]
+#[ignore = "slow lane: medium's career twice (~2 s)"]
 fn real_time_is_a_projection_that_changes_no_game() {
     let fp = |humans: &str| {
         let dir = root(&format!("out/hh-sim-tests/humans-{}", humans.replace(',', "-")));
-        let out = run(&set_opt(grid("experiment", MEDIUM, &["--out", &dir]), "--humans", humans)).unwrap();
+        // One seed (547: two): the clock is worked out from the game's log, the same way on each.
+        let a = set_opt(grid("experiment", MEDIUM, &["--out", &dir]), "--humans", humans);
+        let out = run(&set_opt(a, "--seeds", "1")).unwrap();
         let games = std::fs::read_to_string(format!("{dir}/games.jsonl")).unwrap();
         let fps: Vec<String> = games
             .lines()
@@ -360,31 +383,18 @@ fn real_time_is_a_projection_that_changes_no_game() {
     assert!(run1(&slow, "careful") > run1(&fast, "brisk"), "{slow}\n{fast}");
 }
 
+/// On one thread, random's and medium's games on seed 1 are the ones the ladder's test plays on five
+/// (547: this played both sides itself, two seeds each). A new pin moves both tests.
 #[test]
-#[ignore = "slow lane: the grid at two thread counts, side by side (~4 s)"]
+#[ignore = "slow lane: two pinned games on one thread (~3 s)"]
 fn a_game_is_the_same_whatever_the_thread_count() {
-    // Medium's careers end by tick ~5,300; the random player, which never ends Act 1's run,
-    // plays 6,000 ticks, not the grid's 12,000 (346: its two games were ~8 s of the ~10).
-    let fp = |threads: &str| {
-        let dir = root(&format!("out/hh-sim-tests/threads{threads}"));
-        let a = grid("experiment", &format!("{MEDIUM},random"), &["--out", &dir, "--threads", threads]);
-        run(&set_opt(a, "--max-ticks", "6000")).unwrap();
-        let games = std::fs::read_to_string(format!("{dir}/games.jsonl")).unwrap();
-        games
-            .lines()
-            .map(|l| {
-                let v: serde_json::Value = serde_json::from_str(l).unwrap();
-                format!("{} {} {}", v["agent"], v["seed"], v["fingerprint"])
-            })
-            .collect::<Vec<_>>()
-    };
-    // The two grids side by side (346: ~12 s to ~7 s wall).
-    let (one, four) = std::thread::scope(|s| {
-        let one = s.spawn(|| fp("1"));
-        let four = fp("4");
-        (one.join().unwrap(), four)
-    });
-    assert_eq!(one, four);
+    let dir = root("out/hh-sim-tests/threads1");
+    run(&pinned_grid(&format!("random,{MEDIUM}"), &dir, "1", 1)).unwrap();
+    assert_eq!(
+        played(&dir),
+        pinned(&["random", "author"], 1),
+        "one thread played other games than PINNED (five threads)"
+    );
 }
 
 #[test]

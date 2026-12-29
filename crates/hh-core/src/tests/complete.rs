@@ -182,12 +182,10 @@ fn offers_only_the_panels(r: &Rules, g: &GameState, probes: &[String]) -> usize 
     shown
 }
 
-#[test]
-fn a_new_game_is_offered_nothing_the_pickers_do_not_show() {
-    let r = rules();
-    // Every line the rich game can write, typed into a new game (with and without program lines).
+/// Every line the rich game can write, and more names it can't: what a poorer game must not offer.
+fn rich_probes(r: &Rules) -> Vec<String> {
     let mut probes: Vec<String> = Vec::new();
-    for i in instructions(&r, &rich(&r), "", 0).iter().flat_map(|x| x.all()) {
+    for i in instructions(r, &rich(r), "", 0).iter().flat_map(|x| x.all()) {
         probes.extend(std::iter::once(&i.text).chain(i.choices.iter().map(|c| &c.text)).cloned());
     }
     for (_, name) in crate::program_text::parts() {
@@ -197,12 +195,25 @@ fn a_new_game_is_offered_nothing_the_pickers_do_not_show() {
     probes.extend(c.buildings.iter().map(|b| format!("build {}", b.name.to_lowercase())));
     probes.extend(c.research.iter().map(|b| format!("research {}", b.name.to_lowercase())));
     probes.extend(c.projects.iter().map(|b| format!("fund {}", b.name.to_lowercase())));
+    probes
+}
+
+#[test]
+fn a_new_game_is_offered_nothing_the_pickers_do_not_show() {
+    let r = rules();
     let new = r.new_game(1);
-    assert!(offers_only_the_panels(&r, &new, &probes) > 0);
-    assert!(offers_only_the_panels(&r, &logic_open(&r), &probes) > 0);
+    assert!(offers_only_the_panels(&r, &new, &rich_probes(&r)) > 0);
     // Not named, though the words are the game's.
     assert_eq!(complete(&r, &new, "build cry", 0), None);
-    assert_eq!(complete(&r, &logic_open(&r), "build cry", 0), None);
+}
+
+/// The same with program lines open (547: apart from the new game's, side by side).
+#[test]
+fn a_new_game_with_logic_is_offered_nothing_the_pickers_do_not_show() {
+    let r = rules();
+    let g = logic_open(&r);
+    assert!(offers_only_the_panels(&r, &g, &rich_probes(&r)) > 0);
+    assert_eq!(complete(&r, &g, "build cry", 0), None);
 }
 
 #[test]

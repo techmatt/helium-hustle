@@ -508,7 +508,15 @@ fn needs(r: &Rules, fleet: &[String]) -> Fx {
             };
             play(r, &s).unwrap().outcome == "won"
         };
-        (1..=7).filter(win).count() >= 4
+        // Best of 7, stopped once it is settled.
+        let (mut won, mut lost) = (0, 0);
+        for seed in 1..=7 {
+            *(if win(&seed) { &mut won } else { &mut lost }) += 1;
+            if won == 4 || lost == 4 {
+                break;
+            }
+        }
+        won == 4
     };
     let (mut low, mut high) = (Fx::ONE.mul_ratio(1, 5), Fx::from_int(5));
     for _ in 0..7 {
@@ -526,6 +534,7 @@ fn needs(r: &Rules, fleet: &[String]) -> Fx {
 /// even two, which beat a single color on average, and the mix rule is right within 7 points on
 /// average for two colors and for one; and each color does best against a wave of only the type it beats.
 #[test]
+#[ignore = "slow lane: ~600 battles (~2 s)"]
 fn played_fights_bear_the_mix_rule_out() {
     let r = rules();
     let of = |list: &[(&str, usize)]| needs(&r, &ships(list)).to_f64();
@@ -541,8 +550,9 @@ fn played_fights_bear_the_mix_rule_out() {
         let mut only = r.clone();
         only.cfg.waves.list[1].units = vec![crate::battle::config::WaveUnits { unit: foe.into(), count: n }];
         let need = |k: &str| needs(&only, &ships(&[(k, 12)]));
+        let least = need(best);
         for other in ["tender", "hornet", "cutter"].into_iter().filter(|k| *k != best) {
-            assert!(need(best).mul_int(12) < need(other).mul_int(10), "{best} beats {other} on {foe}s");
+            assert!(least.mul_int(12) < need(other).mul_int(10), "{best} beats {other} on {foe}s");
         }
     }
 }

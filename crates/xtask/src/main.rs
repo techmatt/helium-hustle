@@ -5,9 +5,10 @@
 //!
 //! builds as `cargo test --no-run --workspace --tests <cargo test args>` would
 //! (`--tests` unless a target flag is given: no
-//! examples), then runs every test binary at once, each with
-//! `--include-ignored` (`--ignored` for `test-slow`, nothing for `test-fast`: the tests
-//! `cargo test --workspace` runs) and the test binary args. `cargo test` runs its binaries
+//! examples), then runs every test binary at once with the test binary args: as it is for
+//! `test-fast` (the tests `cargo test --workspace` runs), with `--ignored` for `test-slow`, and
+//! for `test-all` both, side by side, so its longest tests start first, not in their names'
+//! order behind hundreds of short ones (547), at 4 test threads a binary unless you give a number. `cargo test` runs its binaries
 //! one after another, so its time is their sum; side by side a lane takes about as long as
 //! its slowest binary. `-p <package>` picks which binaries run, never what is built: given to
 //! cargo it resolves features for that package alone and recompiles serde and hh-core whole
@@ -131,16 +132,16 @@ fn own_place(a: &str) -> bool {
 
 fn main() {
     let mut args = std::env::args().skip(1);
-    let lane = match args.next().as_deref() {
+    let lanes: &[Option<&str>] = match args.next().as_deref() {
         Some("build-sim") => build_sim(),
         Some("build-fast") => build_fast("fast", &["fast"], &["-p", "hh-sim"], args.collect()),
         Some("build-wasm") => {
             let what = ["-p", "hh-wasm", "--lib", "--target", "wasm32-unknown-unknown"];
             build_fast("wasm", &["wasm32-unknown-unknown/fast", "fast"], &what, args.collect())
         }
-        Some("test-fast") => None,
-        Some("test-all") => Some("--include-ignored"),
-        Some("test-slow") => Some("--ignored"),
+        Some("test-fast") => &[None][..],
+        Some("test-all") => &[Some("--ignored"), None],
+        Some("test-slow") => &[Some("--ignored")],
         other => {
             eprintln!(
                 "xtask: expected test-fast, test-all, test-slow, build-sim, build-fast or build-wasm, got {other:?}"
@@ -240,16 +241,23 @@ fn main() {
         let name = format!("{pkg} {kind} {}", json_str(target, "name").unwrap_or_default());
         bins.push((name, real(&exe), dir));
     }
-    let mut test_args: Vec<String> = filters;
-    if let Some(lane) = lane.filter(|l| !after.iter().any(|a| a == l)) {
-        test_args.push(lane.to_string());
-    }
-    test_args.extend(after.iter().cloned());
+    // The caller's own choice of tests stands alone.
+    let chosen = after.iter().any(|a| a == "--ignored" || a == "--include-ignored");
+    let lanes = if chosen { &[None][..] } else { lanes };
+    // Six busy binaries at a thread a core each only take turns: 4 each ran the whole ~3 s sooner.
+    const ALL_THREADS: &str = "--test-threads=4";
+    let own_threads = after.iter().any(|a| a.starts_with("--test-threads"));
+    let own_threads = own_threads || std::env::var_os("RUST_TEST_THREADS").is_some();
+    let threads = (lanes.len() > 1 && !own_threads).then(|| ALL_THREADS.to_string());
     let start = Instant::now();
     let (tx, rx) = std::sync::mpsc::channel();
     let count = bins.len();
-    for (name, exe, dir) in bins {
-        let (tx, test_args) = (tx.clone(), test_args.clone());
+    for (lane, (name, exe, dir)) in lanes.iter().flat_map(|l| bins.iter().cloned().map(move |b| (l, b))) {
+        let name = if lane.is_some() { format!("{name}, slow lane") } else { name };
+        let slow = lane.map(String::from);
+        let test_args: Vec<String> =
+            filters.iter().cloned().chain(slow).chain(threads.clone()).chain(after.iter().cloned()).collect();
+        let tx = tx.clone();
         std::thread::spawn(move || {
             let t = Instant::now();
             let out = Command::new(&exe).args(&test_args).current_dir(&dir).env("CARGO_MANIFEST_DIR", &dir).output();

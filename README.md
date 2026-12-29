@@ -50,15 +50,15 @@ Rust stable (nothing pins a version) with the `wasm32-unknown-unknown` target, w
 
 **After every change `cargo test-fast`; before a commit `cargo test-all`**, the full run
 (which commits need it: CLAUDE.md). Times are on this machine, quiet, at `-j 6`
-([459](experiments/results/459_test_cleanup/README.md)). An item's Rust builds and
+([547](experiments/results/547_test_cleanup/README.md)). An item's Rust builds and
 lanes run below normal priority at 6 jobs, 3 while another item runs alongside (CLAUDE.md):
 `nice -n 10 cargo test-fast -j 6` (the lanes pass `-j` to their build; conductor's `start`
 runs a job below normal already).
 
 ```sh
-cargo test-fast                              # the fast lane, its binaries side by side: ~9 s built, +8-13 s after a content or hh-core edit; a fresh worktree's first ~20 s (from the build cache; ~2.5 min cold)
+cargo test-fast                              # the fast lane, its binaries side by side: ~7 s built, +8-13 s after a content or hh-core edit; a fresh worktree's first ~20 s (from the build cache; ~2.5 min cold)
 cargo test --workspace                       # the same tests one binary after another (bare `cargo test` too, which also builds the examples), past the build cache: prefer the line above
-cargo test-all                               # the full run, slow lane too: ~34 s built, ~45 s when it rebuilds stale checkpoints
+cargo test-all                               # the full run, slow lane too: ~22 s built, ~35 s when it rebuilds stale checkpoints
 python scripts/set_golden.py                 # the golden pins, from the lanes' build: ~2 s built, ~10 s after a content edit
 cargo clippy --workspace --all-targets       # must stay clean; ~7 s, a fresh worktree's first ~30 s
 cargo fmt --all                              # rustfmt.toml: 120 wide, "Max" heuristics; `-- --check` to verify; ~1 s
@@ -69,7 +69,7 @@ node web/scripts/build-wasm.mjs              # -> web/src/wasm, the check build:
 node scripts/wasm-smoke.mjs                  # native = wasm on that build; ~1 s
 python scripts/warning_checks.py             # warning checks: ~1 s; after a Rust or content change the lanes' hh-sim and the wasm build, then parity, the effect audit and balance (~40 s once built; --help)
 cd web && npm ci && npm run wasm             # a fresh worktree, once: node_modules, then web/src/wasm (tsc and `npm test` need it)
-cd web && npm test                           # the web fast lane, ~6 s (tsc ~2 s of it)
+cd web && npm test                           # the web fast lane, ~3 s: tsc and every unit check, side by side
 cd web && npm run dev                        # the browser UI (web/README.md)
 ```
 
@@ -82,7 +82,7 @@ compiled into hh-core (`battle::SHIPPED_JSON`), and `strategies.json`, `handsoff
 blocks map one to one onto `battle/config.rs` structs with `deny_unknown_fields`: removing a
 block means removing its struct and field too.
 
-**Test lanes.** When to run which: CLAUDE.md, *Working rules*. A test over ~2 s is marked
+**Test lanes.** The default, bare `cargo test`, runs the fast lane's tests; when to run which: CLAUDE.md, *Working rules*. A test over ~2 s is marked
 `#[ignore = "slow lane: ..."]` and only `cargo test-all` (or `cargo test-slow`, those alone)
 runs it; a long seeded check splits its cases, a sample fast and the rest slow in parts that
 run side by side (`keel_etas`, the `*_fuzz.rs`). **Time a new test before it joins the fast
@@ -91,9 +91,10 @@ read, on request: HH_X=1 ..."]`, marks a read no lane plays: it returns at once 
 variable is set. A career test stops once all it
 asserts is settled (260, 346), a grid's player that never ends Act 1's run plays only as long
 as the test needs (346), and a game several tests read is played once (`golden_session`,
-hh-core's `script_game`).
+hh-core's `script_game`, hh-sim's `standing_order`); a late start is a saved checkpoint, not a
+career's lead-in (547: 24 s to under 1).
 The aliases (`.cargo/config.toml`) run `crates/xtask`: it builds as `cargo test --tests` does, then
-runs every test binary at once, each printed whole as it ends, then their times (a red
+runs every test binary at once (`test-all`: its slow lane apart, first), each printed whole as it ends, then their times (a red
 binary's panics sit above the times: don't tail the log short). A bare word filters:
 `cargo test-all -p hh-core golden`. Backgrounded, end the command `; echo EXIT $?` and wait
 for `^EXIT` (a guessed done-line may never print) with the pid beside it: a wait on the pid

@@ -1,6 +1,6 @@
 //! What speculators take from a steady seller's launch pay, year by year, against the same play
 //! with none (485's expectations: docs/rulings/adversaries.md). A read, on request only: it plays nothing unless
-//! `HH_SPECULATORS_READ` is set, so the full lane's `--include-ignored` passes over it.
+//! `HH_SPECULATORS_READ` is set, so the full lane's `--ignored` passes over it.
 //! `HH_SPECULATORS_READ=1 cargo test -p hh-core speculators_read -- --ignored --nocapture`
 //! (one steady seller's launches, any goods, rate and engines: `hh-sim market`)
 //! (`CREDITS=400,800`: other `credits_per_speculator`; `ENGINE=0.5,1`: other `engine_removal`;

@@ -1,6 +1,6 @@
 # Test lanes (README, "Build and test"): `cargo test-fast` is the fast lane, the tests
 # `cargo test --workspace` runs, side by side; `cargo test-all` also runs the slow lane's
-# #[ignore]d tests, `cargo test-slow` only them.
+# #[ignore]d tests, beside the fast lane's, `cargo test-slow` only them.
 # All three run crates/xtask, which puts cargo's flags (`-j 3`, `-p hh-sim`, a test-name filter)
 # before the `--` and the test binary's (`--test-threads=3`) after it: a plain alias only
 # appends, so its own `-- --include-ignored` sent every later flag to the test binary.

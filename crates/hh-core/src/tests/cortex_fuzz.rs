@@ -8,6 +8,7 @@ use super::support::{retire, Rand};
 use crate::content::{content, NodeKind};
 use crate::modules::{cortex, timeline};
 use crate::state::CortexSetup;
+use crate::view::cortex_view;
 use crate::{Action, GameState, Rules};
 
 /// The talents with a rank that the core reaches along lines through full ones.
@@ -58,7 +59,8 @@ fn check(r: &Rules, g: &GameState, what: &str) {
         assert!(s.ranks.keys().all(|id| split(id) == s.picks.contains_key(id)), "{what}: picks, {which}: {s:?}");
     }
     // The view agrees with the actions: a talent it calls removable is, one it calls open too.
-    let v = r.view(g).cortex.unwrap();
+    // (Only the Cortex's part of the view: the whole one took most of these tests' time, 547.)
+    let v = cortex_view(r, g, false).unwrap();
     assert_eq!(v.spent + v.free, v.points, "{what}");
     assert!(g.career.cortex_plan.is_some() || v.nodes.iter().all(|n| n.pending.is_none()), "{what}");
     let back = GameState::from_json(&g.to_json()).unwrap();
@@ -116,9 +118,7 @@ fn legal_tree(seeds: std::ops::RangeInclusive<u64>) {
                     r.apply(&mut g, &Action::CortexAdd { node: node.id.clone(), part }).is_ok()
                 }
                 10..=13 => {
-                    let said = r
-                        .view(&g)
-                        .cortex
+                    let said = cortex_view(&r, &g, false)
                         .unwrap()
                         .nodes
                         .iter()

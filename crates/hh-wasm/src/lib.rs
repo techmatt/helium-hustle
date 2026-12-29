@@ -738,8 +738,8 @@ mod tests {
 
     const BASELINE: &str = include_str!("../../../configs/baseline.json");
 
-    /// The state cache's premise: a state's JSON parses back to an equal state, early,
-    /// late and across a retirement (the golden game).
+    /// The state cache's premise: a state's JSON parses back to an equal state, early and late
+    /// (a played-out game's: hh-core's `the_golden_games_save_reloads`).
     #[test]
     fn cached_state_matches_a_fresh_parse() {
         let c = Config::from_json(BASELINE).unwrap();
@@ -753,7 +753,6 @@ mod tests {
         let mut late = r.start(1, Some(hh_core::scenario("everything").unwrap()));
         r.advance(&mut late, 60);
         states.push(late);
-        states.push(hh_core::driver::golden_session(&c).unwrap().state);
         for g in states {
             assert_eq!(GameState::from_json(&g.to_json()).unwrap(), g, "tick {}", g.tick);
         }

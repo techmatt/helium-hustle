@@ -318,6 +318,13 @@ struct Watcher {
     at: (u32, String),
     /// `--from` (533): a saved state played on.
     resumed: bool,
+    /// [`Opts::until`].
+    until: Option<&'static str>,
+}
+
+/// Whether `id` is among `earned` ([`Watcher::earned`]'s lines).
+fn has_earned(earned: &[String], id: &str) -> bool {
+    earned.iter().any(|e| e.split(' ').next() == Some(id))
 }
 
 /// `--stop-losing MEAN` (305): each seed's best possible score so far (a career not begun 1,
@@ -686,7 +693,9 @@ impl Watch for Watcher {
         Ok(())
     }
     fn done(&self, s: &Session) -> bool {
-        self.chron.done(s) || self.stop.as_ref().is_some_and(|(stop, _)| stop.stopped())
+        self.chron.done(s)
+            || self.stop.as_ref().is_some_and(|(stop, _)| stop.stopped())
+            || self.until.is_some_and(|id| has_earned(&self.earned, id))
     }
 }
 
@@ -797,6 +806,8 @@ pub struct Opts {
     pub save: Option<String>,
     /// `--from STATE` (533): the saved state the set takes over, in place of a new game.
     pub from: Option<String>,
+    /// Tests only (547): the career stops once this achievement entry is earned.
+    pub until: Option<&'static str>,
 }
 
 /// Plays one career: the generalist to Act 2, then the set, through `want` timelines or the
@@ -814,6 +825,7 @@ pub fn career(config: &hh_core::Config, seed: u64, set: &Set, o: &Opts) -> Resul
         ref knobs,
         ref save,
         ref from,
+        until,
     } = *o;
     #[cfg(not(target_arch = "wasm32"))]
     let clock = std::time::Instant::now();
@@ -875,6 +887,7 @@ pub fn career(config: &hh_core::Config, seed: u64, set: &Set, o: &Opts) -> Resul
         best: BTreeMap::new(),
         at: (0, String::new()),
         resumed: from.is_some(),
+        until,
     };
     // 533: entries the state already held are not the set's.
     let held = s.state.career.achievements.clone();
@@ -920,7 +933,7 @@ pub fn career(config: &hh_core::Config, seed: u64, set: &Set, o: &Opts) -> Resul
             .best
             .iter()
             .map(|(id, (have, target))| {
-                let star = if w.earned.iter().any(|e| e.split(' ').next() == Some(*id)) { "*" } else { "" };
+                let star = if has_earned(&w.earned, id) { "*" } else { "" };
                 format!("{id}{star} {}/{}", short(*have), short(*target))
             })
             .collect(),
@@ -1108,8 +1121,20 @@ pub fn parse(args: &[String]) -> Result<Option<Read>, Fail> {
     let config = load_config(&config_path)?;
     let rules = Rules::new(&config).map_err(Fail::Check)?;
     let stop_losing = stop_bar.map(|bar| Arc::new(StopLosing::new(bar, &seeds)));
-    let opts =
-        Opts { want, max_ticks: 4_000_000, trace, table, reference, start, without, stop_losing, knobs, save, from };
+    let opts = Opts {
+        want,
+        max_ticks: 4_000_000,
+        trace,
+        table,
+        reference,
+        start,
+        without,
+        stop_losing,
+        knobs,
+        save,
+        from,
+        until: None,
+    };
     Ok(Some(Read { seeds, threads, threads_given, quiet, json, set, config, rules, opts }))
 }
 
@@ -1245,46 +1270,83 @@ mod tests {
             knobs: String::new(),
             save: None,
             from: None,
+            until: None,
         }
     }
 
+    /// Where [`standing_order`] saves its career.
+    const FROM: &str = "../../out/hh-sim-tests/from";
+
+    /// Standing Order's plain program on seed 1 through timeline 1, saved in [`FROM`]: played once for
+    /// the two tests that read it (547).
+    fn standing_order() -> &'static Played {
+        static C: std::sync::OnceLock<Played> = std::sync::OnceLock::new();
+        C.get_or_init(|| {
+            let config = load_config(&format!("../../{BASELINE}")).unwrap();
+            let set = read_set("../../configs/sim/achievements/standing_order").unwrap();
+            career(&config, 1, &set, &Opts { save: Some(FROM.to_string()), ..quiet(1) }).unwrap()
+        })
+    }
+
     /// (532) Each Hands-free runs entry but Platform Vote has its plain program, and that program earns
-    /// it: placed on a run's first day in timeline 1, never touched again. Five careers (slow lane).
+    /// it: placed on a run's first day in timeline 1, never touched again. Five careers side by side
+    /// (slow lane), each stopped once its entry is earned but Standing Order's ([`standing_order`]).
     #[test]
-    #[ignore = "slow lane: plays five careers through Act 1 and timeline 1"]
+    #[ignore = "slow lane: plays five careers into timeline 1 (~3 s)"]
     fn each_plain_program_earns_its_hands_free_run_entry() {
         let config = load_config(&format!("../../{BASELINE}")).unwrap();
         let entries: Vec<_> = achievements::entries("hands_free_runs").filter(|e| e.id != "platform_vote").collect();
-        let results = crate::pool::par_map(entries.len(), 3, |i| {
+        let results = crate::pool::par_map(entries.len(), entries.len(), |i| {
             let id = entries[i].id.as_str();
             let set = read_set(&format!("../../configs/sim/achievements/{id}")).unwrap_or_else(|e| panic!("{e}"));
             assert!(set.plain() && set.targets().eq([id]), "{id}");
-            let c = career(&config, 1, &set, &quiet(1)).unwrap();
-            c.achievements.iter().any(|e| e.split(' ').next() == Some(id)).then_some(()).ok_or((id, c.bests))
+            let own;
+            let c = if id == "standing_order" {
+                standing_order()
+            } else {
+                own = career(&config, 1, &set, &Opts { until: Some(id), ..quiet(1) }).unwrap();
+                &own
+            };
+            has_earned(&c.achievements, id).then_some(()).ok_or((id, c.bests.clone()))
         });
         let missed: Vec<_> = results.into_iter().filter_map(Result::err).collect();
         assert!(missed.is_empty(), "{missed:?}");
     }
 
-    /// (537) Platform Vote's set earns it in the third timeline of one of three medium careers at least (538: 5
-    /// of seeds 1-8 get there at revision 233, all of 6-8). A run's credits have to pay a rank-5 project whole,
-    /// and a plain program's do not (experiments/results/537).
+    /// (537) Platform Vote's set earns it in a later timeline: a run's credits have to pay a rank-5 project
+    /// whole, and a plain program's do not (experiments/results/537). It takes over the Mid-Act 2
+    /// checkpoint's career on timeline 4's first day (547). That is one career, and a rules change can
+    /// make any one miss (538: 5 of seeds 1-8 got there), so only if it does miss are 537's three medium
+    /// careers played, two timelines and the set's third each (~24 s), one of which must earn it.
     #[test]
-    #[ignore = "slow lane: plays two timelines and a set's third, three careers"]
-    fn platform_votes_set_earns_it_in_timeline_3() {
+    #[ignore = "slow lane: a set plays into the Mid-Act 2 checkpoint's timeline (~2 s; it may rebuild stale checkpoints first)"]
+    fn platform_votes_set_earns_it_in_a_later_timeline() {
+        const ID: &str = "platform_vote";
         let config = load_config(&format!("../../{BASELINE}")).unwrap();
         let set = read_set("../../configs/sim/achievements/platform_vote").unwrap();
         let dir = "../../out/hh-sim-tests/platform_vote".to_string();
         std::fs::create_dir_all(&dir).unwrap();
+        let root = std::path::PathBuf::from("../..");
+        crate::checkpoints::current(&root).unwrap();
+        let cp = crate::checkpoints::load(&format!("../../{}", crate::checkpoints::DIR), "mid_act2").unwrap();
+        let from = format!("{dir}/mid_act2.json");
+        std::fs::write(&from, &cp.state).unwrap();
+        let last = Opts { until: Some(ID), ..quiet(1) };
+        let c = career(&config, 1, &set, &Opts { from: Some(from), ..last.clone() }).unwrap();
+        assert!(!c.held.contains(&ID.to_string()), "the checkpoint's career earned it itself: this tells nothing");
+        if has_earned(&c.achievements, ID) {
+            return;
+        }
+        eprintln!("not earned from the checkpoint ({:?}): three medium careers", c.bests);
         let play = |seed: u64| {
             let knobs = format!("commit=1,{}", agents::MEDIUM_KNOBS);
             let first = Opts { reference: true, knobs: knobs.clone(), save: Some(dir.clone()), ..quiet(2) };
             career(&config, seed, &set, &first).unwrap();
             let from = Some(format!("{dir}/{{seed}}.json"));
-            career(&config, seed, &set, &Opts { knobs, from, ..quiet(1) }).unwrap()
+            career(&config, seed, &set, &Opts { knobs, from, ..last.clone() }).unwrap()
         };
         let careers = crate::pool::par_map(3, 3, |i| play(i as u64 + 6));
-        let earned = |c: &Played| c.achievements.iter().any(|e| e.split(' ').next() == Some("platform_vote"));
+        let earned = |c: &Played| has_earned(&c.achievements, ID);
         assert!(careers.iter().any(earned), "{:?}", careers.iter().map(|c| &c.bests).collect::<Vec<_>>());
     }
 
@@ -1294,19 +1356,12 @@ mod tests {
     #[ignore = "slow lane: plays timeline 1 and a set's timeline 2"]
     fn a_set_takes_over_a_saved_career() {
         let config = load_config(&format!("../../{BASELINE}")).unwrap();
-        let read = |id: &str| read_set(&format!("../../configs/sim/achievements/{id}")).unwrap();
-        let dir = "../../out/hh-sim-tests/from".to_string();
-        std::fs::create_dir_all(&dir).unwrap();
-        let mut opts = Opts { save: Some(dir.clone()), ..quiet(1) };
-        let before = career(&config, 1, &read("standing_order"), &opts).unwrap();
-        let had = |c: &Played| -> Vec<String> {
-            c.achievements.iter().filter_map(|e| e.split(' ').next().map(String::from)).collect()
-        };
-        assert!(had(&before).contains(&"standing_order".to_string()), "{:?}", before.achievements);
-        opts.save = None;
-        opts.from = Some(format!("{dir}/{{seed}}.json"));
-        let after = career(&config, 1, &read("standing_order"), &opts).unwrap();
-        assert!(!had(&after).contains(&"standing_order".to_string()), "held already: {:?}", after.achievements);
+        let set = read_set("../../configs/sim/achievements/standing_order").unwrap();
+        let before = standing_order();
+        assert!(has_earned(&before.achievements, "standing_order"), "{:?}", before.achievements);
+        let opts = Opts { from: Some(format!("{FROM}/{{seed}}.json")), ..quiet(1) };
+        let after = career(&config, 1, &set, &opts).unwrap();
+        assert!(!has_earned(&after.achievements, "standing_order"), "held already: {:?}", after.achievements);
         let best = |id: &str| after.by_timeline.iter().find(|(e, tl, _)| e.starts_with(id) && *tl == 2).map(|b| b.2);
         assert!(best("standing_order").is_some_and(|b| b >= Fx::from_int(10)), "{:?}", after.by_timeline);
     }
