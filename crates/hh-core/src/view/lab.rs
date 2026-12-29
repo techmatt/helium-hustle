@@ -1,10 +1,53 @@
 //! The Research panel: each research item's price, state and scope icon.
 
-use super::{keep, ResearchDiscountView, ResearchView};
+use serde::Serialize;
+
+use super::effects::{self, EffectGroup};
+use super::{keep, Shown, Text};
 use crate::content::{content, Research};
+use crate::fx::Fx;
 use crate::modules::*;
 use crate::rules::Rules;
 use crate::state::GameState;
+
+/// A project's discount on a research price: the project's name and the price's multiplier.
+#[derive(Debug, Clone, Serialize)]
+pub struct ResearchDiscountView {
+    pub project: Text,
+    pub mult: Fx,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct ResearchView {
+    pub id: Text,
+    pub name: Text,
+    pub description: Text,
+    pub category: Text,
+    pub cost: Fx,
+    /// Its price before the project discounts (`research::full_price`); `cost` when none.
+    pub full_cost: Fx,
+    /// Each live project discount on its price, in the order applied (386: the Universal
+    /// Research Archive's, Blueprint Archive's; `research::discounts`).
+    pub discounts: Vec<ResearchDiscountView>,
+    /// Research it needs first, if any.
+    pub requires: Option<Text>,
+    pub done: bool,
+    pub visible: bool,
+    pub affordable: bool,
+    /// (398) The science still missing for its price, none once the stock covers it
+    /// (`research::short_of`).
+    pub short: Option<Fx>,
+    /// Resources whose cost exceeds their cap: refused until storage grows (267).
+    pub over_cap: Vec<String>,
+    /// Its scope icon: `legacy`, `eternal` or none (run-only; `keep.rs`).
+    pub keep: Option<Text>,
+    /// (431) It is the research that opens the 50x and 200x game speeds (its effect sets
+    /// [`FAST_SPEEDS_FLAG`]): the page's Cheats can show those speeds unbought, and its card
+    /// says so.
+    pub opens_fast_speeds: bool,
+    /// What it does, as effect lines (289, `effects::research_card`).
+    pub effects: Shown<Vec<EffectGroup>>,
+}
 
 /// The research items still on offer, in content order.
 pub(super) fn research(r: &Rules, g: &GameState, skip: bool) -> Vec<ResearchView> {
@@ -47,7 +90,7 @@ fn card(r: &Rules, g: &GameState, item: &'static Research, skip: bool) -> Resear
             Some(crate::content::ResearchEffect::CareerFlag { flag, .. }) if flag == super::FAST_SPEEDS_FLAG
         ),
         effects: super::Shown::new(skip, "effects", || {
-            super::effects::research_card(r, g, item, crate::modules::career::flag_set(g, timeline::REVEAL_FLAG))
+            effects::research_card(r, g, item, crate::modules::career::flag_set(g, timeline::REVEAL_FLAG))
         }),
     }
 }

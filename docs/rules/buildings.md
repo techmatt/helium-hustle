@@ -81,7 +81,7 @@ Lava-Tube Vault, Mass Driver and Meditation Garden), its card shows no run-fewer
 program's `run` line takes only buildings with upkeep ([programs-verbs.md](programs-verbs.md)).
 
 **The Lava-Tube Vault** (Matt, Dec 5; 269; numbers Matt's, Dec 26; 513). A sealed stretch of lava
-tube, opened by Earth Tech's Aerospace row 6 (550), Lava-Tube Vault (its flag `lava_tube_vaults`).
+tube, opened by Earth Tech's Lava-Tube Vault row (its flag `lava_tube_vaults`).
 Each raises every cap a Storage Depot raises by `times` (5) the Depot's own amount for it:
 its content effect `store_as {building, times}`, resolved into plain `store` effects when
 content loads (`Content::resolve_stores`), so it counts as storage everywhere a Depot's does
@@ -92,10 +92,10 @@ copy whose price passes the cap; the Vault lifts that ceiling with credits.
 
 **Earth Tech's buildings** (Matt's grid, Dec 5; 271; numbers from 277's read where named; card
 art since 275). Each is buildable while its row's flag is held ([earth_tech_rows.md](earth_tech_rows.md)).
-Numbers: [costs.md](costs.md). **Regolith Electrolysis** (Industry R4) makes titanium and propellant
-from regolith. **Cryo Data Center** (Industry R7) gives 3 processors for ice and energy.
-**Fusion Plant** (Industry R11) makes energy from Helium-3; the energy in its price is the ignition.
-**Mass Driver** (Aerospace R7): a segment of one launcher, no upkeep ([shipments.md](shipments.md), *The Mass
-Driver*). **Meditation Garden** (Society R2's pick, its Meditation Garden part): no upkeep; each working one adds `dream_relief` to every Dream's relief, its price rising per copy ([dream.md](dream.md)).
-**Fuel Cell Array** (Industry R1's pick, Electrochemistry's Fuel Cell Array part) makes energy from propellant;
+Numbers: [costs.md](costs.md). **Regolith Electrolysis** makes titanium and propellant
+from regolith. **Cryo Data Center** gives 3 processors for ice and energy.
+**Fusion Plant** makes energy from Helium-3; the energy in its price is the ignition.
+**Mass Driver**: a segment of one launcher, no upkeep ([shipments.md](shipments.md), *The Mass
+Driver*). **Meditation Garden** (its row's pick, the Meditation Garden part): no upkeep; each working one adds `dream_relief` to every Dream's relief, its price rising per copy ([dream.md](dream.md)).
+**Fuel Cell Array** (Electrochemistry's pick, its Fuel Cell Array part) makes energy from propellant;
 Rich Fuel Mix research makes both ×1.5 ([research.md](research.md)).

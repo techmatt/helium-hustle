@@ -1,11 +1,127 @@
 //! The Story panel: the active quest, side quests, acts, completed quests and this run's event texts.
 
-use super::{keep, ActView, ProgressView, QuestView, SideQuestView, StoryView, SubObjectiveView, Text};
+use serde::Serialize;
+
+use super::{keep, Text};
 use crate::content::{content, panels, Condition, Event, Trigger};
 use crate::fx::Fx;
 use crate::modules::*;
 use crate::rules::Rules;
 use crate::state::GameState;
+
+/// A countable condition's progress.
+#[derive(Debug, Clone, Serialize)]
+pub struct ProgressView {
+    pub now: Fx,
+    pub target: Fx,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct SubObjectiveView {
+    pub id: Text,
+    pub label: Text,
+    pub done: bool,
+    pub progress: Option<ProgressView>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct QuestView {
+    pub id: Text,
+    /// The condition's type (`building_owned`, `research_count`, ...).
+    pub kind: &'static str,
+    pub title: Text,
+    /// Its mechanics text: the task line and what completing it does.
+    pub goal: Text,
+    pub reward: Text,
+    /// (357) Its reward lasts the whole career (`Event::reward_permanent`): labeled
+    /// "Reward (permanent):".
+    pub reward_permanent: bool,
+    /// Its story's panels (`content::panels`), one modal page each, shown as it becomes active.
+    pub story: Vec<Text>,
+    pub progress: Option<ProgressView>,
+    pub sub_objectives: Vec<SubObjectiveView>,
+    /// Its number (`1.5`, from the chain), if it carries one.
+    pub beat: Option<Text>,
+    /// The act it belongs to (`content/acts.json`).
+    pub act: Option<u32>,
+    /// A later chain quest exists (false on the last, which never completes).
+    pub more: bool,
+    /// Its picture's file stem (display only; the UI's `src/assets/quests/`), if it has one.
+    pub picture: Option<Text>,
+}
+
+/// A side quest started (its trigger happened) or completed, for Story's timeline.
+#[derive(Debug, Clone, Serialize)]
+pub struct SideQuestView {
+    pub id: Text,
+    pub beat: Option<Text>,
+    pub title: Text,
+    /// Its mechanics text: the task line and what completing it does.
+    pub goal: Text,
+    pub reward: Text,
+    /// (357) Its reward lasts the whole career (`Event::reward_permanent`): labeled
+    /// "Reward (permanent):".
+    pub reward_permanent: bool,
+    /// Its story's panels (`content::panels`), one popup page each.
+    pub story: Vec<Text>,
+    /// Its payoff's panels once done (its Story card shows them after its story; its
+    /// completion modal reads the completed quest's `story` entry); empty while open.
+    pub payoff: Vec<Text>,
+    /// The chain quest whose completion started it (it branches off that beat).
+    pub parent: Option<Text>,
+    pub done: bool,
+    /// Its condition's progress, while not done.
+    pub progress: Option<ProgressView>,
+    /// Its picture's file stem (display only; the UI's `src/assets/quests/`), if it has one.
+    pub picture: Option<Text>,
+    /// Its reward's scope icon: `legacy`, `eternal` or none (no reward; `keep.rs`).
+    pub keep: Option<Text>,
+}
+
+/// An act the story has reached (its first quest is active or completed).
+#[derive(Debug, Clone, Serialize)]
+pub struct ActView {
+    pub act: u32,
+    pub name: Text,
+}
+
+/// An event's text (a completed quest or a fired one-off event).
+#[derive(Debug, Clone, Serialize)]
+pub struct StoryView {
+    pub id: Text,
+    pub title: Text,
+    /// A one-off event's one line (empty on a quest, and on a one-off without one).
+    pub summary: Text,
+    /// A quest's mechanics text (empty on a one-off event).
+    pub goal: Text,
+    pub reward: Text,
+    /// (357) Its reward lasts the whole career (`Event::reward_permanent`): labeled
+    /// "Reward (permanent):".
+    pub reward_permanent: bool,
+    /// A one-off event's mechanics text (empty on a quest).
+    pub effect: Text,
+    /// A one-off event's text (empty on a quest, and on a one-off with a `story`).
+    pub body: Text,
+    /// A chain quest (not a side quest or one-off event): its transition is
+    /// a story modal in the UI.
+    pub chain: bool,
+    /// A quest's (or `once` one-off's) story (shown as it became active) and a
+    /// quest's payoff (shown as it completed): their panels, one modal page each.
+    pub story: Vec<Text>,
+    pub payoff: Vec<Text>,
+    /// The design doc's beat id, on quests that carry one.
+    pub beat: Option<Text>,
+    /// A chain quest's act (`content/acts.json`); `None` for the rest.
+    pub act: Option<u32>,
+    /// Its picture's file stem (display only; the UI's `src/assets/quests/`), if it has one.
+    pub picture: Option<Text>,
+    /// (299) A chain quest a later one's goal skipped (`events::skip_to`): completed with
+    /// its rewards, but told by no popup or scene.
+    pub skipped: bool,
+    /// The day a one-off event fired this run (the Events list's order beside the
+    /// project completions); `None` on a quest.
+    pub day: Option<u64>,
+}
 
 /// The quest in progress, with its sub-objectives.
 pub(super) fn quest(r: &Rules, g: &GameState) -> Option<QuestView> {
@@ -108,7 +224,6 @@ fn story(e: &'static Event) -> StoryView {
         reward_permanent: e.reward_permanent,
         effect: &e.effect,
         body: &e.body,
-        rate: None,
         chain: e.is_chain(),
         story: panels(&e.story),
         payoff: panels(&e.payoff),
@@ -120,28 +235,16 @@ fn story(e: &'static Event) -> StoryView {
     }
 }
 
-/// An event's text with the number its `{rate}` takes: for a boredom-phase event
-/// (Burnout), that phase's boredom per day under this run's multiplier, and for the last
-/// phase its yearly escalation today, as Stats shows it (display only; the UI formats it).
-fn event_story(r: &Rules, g: &GameState, e: &'static Event) -> StoryView {
-    let mut s = story(e);
-    if let Trigger::BoredomPhase { phase } = e.trigger {
-        let i = (phase.max(1) as usize - 1).min(r.p.boredom.phase_rates.len() - 1);
-        s.rate = Some(boredom::phase_rate(r, g, i));
-    }
-    s
-}
-
 /// (363) The last run's warnings its forced retirement left unseen (`LastRun::unseen`:
 /// Running on Fumes fired on the day the cap retired it), for its summary.
-pub(super) fn last_run_unseen(r: &Rules, g: &GameState) -> Vec<StoryView> {
+pub(super) fn last_run_unseen(g: &GameState) -> Vec<StoryView> {
     let ids = g.career.last_run.as_ref().map(|l| l.unseen.as_slice()).unwrap_or_default();
-    ids.iter().filter_map(|id| content().event(id)).map(|e| event_story(r, g, e)).collect()
+    ids.iter().filter_map(|id| content().event(id)).map(story).collect()
 }
 
 /// The one-off events (not quests or side quests) fired this run, oldest first by the day
 /// each fired (content order within a day).
-pub(super) fn event_texts(r: &Rules, g: &GameState) -> Vec<StoryView> {
+pub(super) fn event_texts(g: &GameState) -> Vec<StoryView> {
     let mut fired: Vec<(u64, &'static Event)> = content()
         .events
         .iter()
@@ -150,12 +253,5 @@ pub(super) fn event_texts(r: &Rules, g: &GameState) -> Vec<StoryView> {
         .collect();
     // Stable: same-day events keep content order.
     fired.sort_by_key(|&(day, _)| day);
-    fired
-        .into_iter()
-        .map(|(day, e)| {
-            let mut s = event_story(r, g, e);
-            s.day = Some(day);
-            s
-        })
-        .collect()
+    fired.into_iter().map(|(day, e)| StoryView { day: Some(day), ..story(e) }).collect()
 }

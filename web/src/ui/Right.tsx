@@ -9,15 +9,12 @@ import type { Activity, View } from '../engine';
 import { num, runDateText, slotLetter } from '../format';
 import { storageGet, storageSet } from '../save';
 import { ACTIVITY_HIDDEN_KEY as HIDDEN_KEY } from '../storageKeys';
+import { eventItems, eventLines, unreadIn, type EventSection } from '../events';
 import {
-  eventItems,
-  eventLines,
   markRead,
   replayEvent,
   replayProject,
   showSideQuest,
-  unreadIn,
-  type EventSection,
   type Store,
 } from '../store';
 import { daysPerWake } from '../clock';

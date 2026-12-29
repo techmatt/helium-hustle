@@ -173,16 +173,27 @@ impl Key {
     }
 }
 
-/// The measures, in the table's order: name and what a higher value means.
-const METRICS: [(&str, &str); 7] = [
-    ("won", "share of the arm's timelines won"),
-    ("waves", "mean arrival waves won a timeline (0 to 3)"),
-    ("first_win", "the arm's first won timeline (none: one past its last)"),
-    ("ratio", "mean wave-1 strength ratio (1.0 an even fight)"),
-    ("fleet", "mean fleet strength at the arrival"),
-    ("player_fleet", "mean player-made fleet strength"),
-    ("credits", "mean credits earned a timeline"),
+/// The measures, in the table's order.
+const METRICS: [&str; 7] = [
+    "won",          // share of the arm's timelines won
+    "waves",        // mean arrival waves won a timeline (0 to 3)
+    "first_win",    // the arm's first won timeline (none: one past its last)
+    "ratio",        // mean wave-1 strength ratio (1.0 an even fight)
+    "fleet",        // mean fleet strength at the arrival
+    "player_fleet", // mean player-made fleet strength
+    "credits",      // mean credits earned a timeline
 ];
+
+/// An option's number above 0, if given.
+fn real(what: &str, v: Option<String>) -> Result<Option<f64>, Fail> {
+    v.map(|v| {
+        v.parse::<f64>()
+            .ok()
+            .filter(|x| x.is_finite() && *x > 0.0)
+            .ok_or_else(|| Fail::Usage(format!("{what}: a number above 0, not {v}")))
+    })
+    .transpose()
+}
 
 fn parse(args: &[String]) -> Result<Option<Opts>, Fail> {
     let (mut pos, mut given) = (Vec::new(), BTreeMap::new());
@@ -213,21 +224,11 @@ fn parse(args: &[String]) -> Result<Option<Opts>, Fail> {
         Some(v) => crate::number(&format!("ab: {k}"), &v),
         None => Ok(d),
     };
-    let real = |k: &str, v: Option<String>| match v {
-        Some(v) => v
-            .parse::<f64>()
-            .ok()
-            .filter(|x| x.is_finite() && *x > 0.0)
-            .map(Some)
-            .ok_or_else(|| Fail::Usage(format!("ab: {k}: a number above 0, not {v}"))),
-        None => Ok(None),
-    };
     let from_timeline = num("--from-timeline", take("--from-timeline"), 1)?.max(1) as u32;
     let timelines = num("--timelines", take("--timelines"), if from_timeline > 1 { 2 } else { 8 })?.max(1) as u32;
     let metric = take("--metric").unwrap_or_else(|| "won".into());
-    if !METRICS.iter().any(|m| m.0 == metric) {
-        let names: Vec<&str> = METRICS.iter().map(|m| m.0).collect();
-        return usage(format!("ab: --metric is one of {}, not {metric}", names.join(", ")));
+    if !METRICS.contains(&metric.as_str()) {
+        return usage(format!("ab: --metric is one of {}, not {metric}", METRICS.join(", ")));
     }
     let mut o = Opts {
         target,
@@ -244,8 +245,8 @@ fn parse(args: &[String]) -> Result<Option<Opts>, Fail> {
         min_seeds: num("--min-seeds", take("--min-seeds"), 24)?,
         max_seeds: num("--max-seeds", take("--max-seeds"), 48)?.max(2),
         metric,
-        z: real("--z", take("--z"))?.unwrap_or(2.5),
-        resolve: real("--resolve", take("--resolve"))?,
+        z: real("ab: --z", take("--z"))?.unwrap_or(2.5),
+        resolve: real("ab: --resolve", take("--resolve"))?,
         threads: num("--threads", take("--threads"), crate::THREADS as u64)?.max(1) as usize,
         farm: take("--farm").is_some(),
         full_watch: take("--full-watch").is_some(),
@@ -629,7 +630,7 @@ fn table(o: &Look, arms: &[Vec<Row>]) -> (String, Vec<Verdict>) {
     let col = |a: usize, k: usize| -> Vec<f64> {
         arms[a].iter().map(|r| if k < METRICS.len() { r.measures[k] } else { r.score.unwrap_or_default() }).collect()
     };
-    let names: Vec<&str> = METRICS.iter().map(|m| m.0).chain(scored.then_some("score")).collect();
+    let names: Vec<&str> = METRICS.into_iter().chain(scored.then_some("score")).collect();
     let n = arms[0].len();
     for a in 1..arms.len() {
         let differed = (0..n).filter(|&i| arms[a][i].career != arms[0][i].career).count();
@@ -822,24 +823,14 @@ fn read_files(args: &[String]) -> Result<String, Fail> {
         }
         None => None,
     };
-    let real = |k: &str, v: Option<String>| -> Result<Option<f64>, Fail> {
-        v.map(|v| {
-            v.parse::<f64>()
-                .ok()
-                .filter(|x| x.is_finite() && *x > 0.0)
-                .ok_or_else(|| Fail::Usage(format!("ab --read: {k}: a number above 0, not {v}")))
-        })
-        .transpose()
-    };
     let metric = take("--metric").unwrap_or_else(|| "won".into());
-    let z = real("--z", take("--z"))?.unwrap_or(2.5);
-    let resolve = real("--resolve", take("--resolve"))?;
+    let z = real("ab --read: --z", take("--z"))?.unwrap_or(2.5);
+    let resolve = real("ab --read: --resolve", take("--resolve"))?;
     if let Some(k) = given.keys().next() {
         return usage(format!("ab --read: unknown option {k}"));
     }
-    if !METRICS.iter().any(|m| m.0 == metric) && metric != "score" {
-        let names: Vec<&str> = METRICS.iter().map(|m| m.0).collect();
-        return usage(format!("ab --read: --metric is one of {}, score (handsfree), not {metric}", names.join(", ")));
+    if !METRICS.contains(&metric.as_str()) && metric != "score" {
+        return usage(format!("ab --read: --metric is one of {}, score (handsfree), not {metric}", METRICS.join(", ")));
     }
     let read: Vec<BTreeMap<u64, Row>> =
         files.iter().map(|f| read_arm(f, want, None).map(|r| r.into_iter().collect())).collect::<Result<_, _>>()?;

@@ -1,6 +1,6 @@
 # Rulings: Earth Tech
 
-Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean).
+Part of Matt's standing rulings ([index](../rulings-growth.md): what **locked** and **default** mean).
 Split from [act2.md](act2.md) in 248, that page near the size margin. The rules as built:
 [rules/earth_tech.md](../rules/earth_tech.md); the view: [ui/earth-tech.md](../ui/earth-tech.md).
 What goes in the rows (271's grid, the row grid, capstones, Fringe's first branch,
@@ -17,7 +17,7 @@ Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md); the rows as built: 
   +3 a day to Earth's own research once in every branch, Logistics too: since 449 its
   Knowledge Exchange talent, no longer the capstone ([cortex.md](cortex.md), *The connections*). **The Cortex Theorem's bonus per positive rank** multiplies the points
   Focus redirects as well as what the player sends, never the part of Earth's research left
-  where it was (Rationalist's own multiplier went in 515). The swarm is weaker meanwhile ([battle.md](battle.md), *Wave strength*).
+  where it was (Rationalist's own multiplier went in 515).
   *(defaults, 448)* The gap holds the multiplier with the share; the grant's card shows how
   many are funded, as any repeatable's.
 - **Earth's research ×10, Focus the main lever (Matt, Dec 21; 444).** Three Proving Grounds made

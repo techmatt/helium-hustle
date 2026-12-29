@@ -106,10 +106,7 @@ one-off's `summary` (its feed headline, optional) and its popup text, a `body` o
 one's) a `story`, never both, a quest's `story` and `payoff` (narrative only), and the
 mechanics fields, a quest's `goal` and `reward` (the reward lists only real grants and is
 absent, never "None.", on a quest that grants nothing; no `hints`) and a one-off's `effect`
-(rulings/story-ui.md, *Quest mechanics text*; checked at load). No field repeats another's. The view hands an event with a `boredom_phase` trigger
-(Burnout) its `rate`, the phase's boredom per day (the last phase's with today's yearly
-escalation, [boredom.md](boredom.md)), for the UI to fill an `{rate}` in its `effect` as
-Stats shows boredom growth (Burnout's has none since 309). The run records the day
+(rulings/story-ui.md, *Quest mechanics text*; checked at load). No field repeats another's. The run records the day
 each one-off fired (`Run.events`, display only); the view lists them by that day, content
 order within a day (side quests aside).
 

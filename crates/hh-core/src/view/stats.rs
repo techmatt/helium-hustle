@@ -1,15 +1,160 @@
 //! The Stats panel and retirement: the career's records, the next run's preview and the achievements.
 
-use super::{
-    axes, AchievementRowView, AchievementView, AchievementsView, BestRunView, CareerView, NextRunView, ProgressView,
-    RunTotalsView, TimelineRunsView,
-};
+use serde::Serialize;
+
+use super::{axes, AxisView, ProgressView, Text};
 use crate::content::content;
 use crate::fx::Fx;
 use crate::modules::*;
 use crate::rules::Rules;
-use crate::state::{GameState, RunMark, When};
+use crate::state::{GameState, RunMark, SentCredits, When};
 use std::borrow::Cow;
+use std::collections::BTreeMap;
+
+/// One entry of the achievements grid (282).
+#[derive(Debug, Clone, Serialize)]
+pub struct AchievementView {
+    pub id: Text,
+    pub name: Text,
+    pub description: Text,
+    pub earned: bool,
+    /// Its count now in its scope (today, this run or this timeline), against its target;
+    /// `None` for one only an event settles (a launch's pay or demand, a wave won).
+    pub progress: Option<ProgressView>,
+    /// Why it can't be earned now, though it can later (`achievements::closed`): "Not this
+    /// run" (a day limit passed, or the run is no longer hands-free), "Not this timeline" (a
+    /// year limit passed, or the timeline is no longer hands-free).
+    pub closed: Option<&'static str>,
+}
+
+/// One row of the achievements grid (282): it pays its reward once `needed` of its
+/// entries are earned (all but one at baseline).
+#[derive(Debug, Clone, Serialize)]
+pub struct AchievementRowView {
+    pub id: Text,
+    pub name: Text,
+    /// Its stage ("Act 1").
+    pub stage: Text,
+    /// (532) A hands-free row, its entries done in one hands-free `run` or `timeline`.
+    pub hands_free: Option<crate::content::HandsFree>,
+    pub reward: Cow<'static, str>,
+    /// Shown: its stage reached, an entry of it earned, or enough of the row before it.
+    pub visible: bool,
+    pub earned: u32,
+    pub needed: u32,
+    /// The reward is live (`earned >= needed`).
+    pub paid: bool,
+    pub entries: Vec<AchievementView>,
+}
+
+/// (532) What the hands-free marker shows: the run's state, and the timeline's once
+/// Metaprogramming is owned.
+#[derive(Debug, Clone, Serialize)]
+pub struct HandsFreeView {
+    /// The run's days so far, day 1 to the day being run.
+    pub days: u64,
+    /// What ended the run's, and when; `None` while it is hands-free.
+    pub run_ended: Option<crate::state::HandStep>,
+    /// The timeline's shows (Metaprogramming owned).
+    pub timeline: bool,
+    /// What ended the timeline's, and when; `None` while it is hands-free.
+    pub timeline_ended: Option<crate::state::HandStep>,
+}
+
+/// The Achievements view (282): the grid, and whether this run and timeline are still
+/// hands-free.
+#[derive(Debug, Clone, Serialize)]
+pub struct AchievementsView {
+    pub rows: Vec<AchievementRowView>,
+    /// (532) The hands-free marker, from Act 2 on.
+    pub hands_free: Option<HandsFreeView>,
+    /// Entries a row may miss and still pay.
+    pub missing_allowed: u32,
+    /// Entries earned in an ordinary row that reveal the next.
+    pub reveal_after: u32,
+    /// The wave achievements (290), apart from the grid; `waves_known` once the arrival
+    /// has been seen (before it the client shows "??", Cheats on shows them).
+    pub waves: Vec<WaveAchievementView>,
+    pub waves_known: bool,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct WaveAchievementView {
+    pub id: Text,
+    pub wave: u32,
+    pub name: Text,
+    pub description: Text,
+    pub earned: bool,
+    /// Its reward as effect lines (289, `effects::wave`).
+    pub lines: Vec<super::effects::EffectGroup>,
+}
+
+/// The career at a glance: bests and what the next run starts with.
+#[derive(Debug, Clone, Serialize)]
+pub struct CareerView {
+    pub retirements: u32,
+    pub best_run_days: u64,
+    /// The Selene stipend (536) the next run starts with (from the bests so far, this run excluded).
+    pub starting_credits: Fx,
+    /// Its rule, for its hover.
+    pub starting_credits_rule: String,
+    /// (541) The propellant the stipend gives beside them.
+    pub starting_propellant: Fx,
+    /// The boredom growth multiplier from the career's longest run (371: boredom resistance).
+    pub boredom_resistance: Fx,
+    /// (458) Over every timeline (`Saga::ideology_record`), not the timeline's bests of that name.
+    pub max_ideology_ranks: BTreeMap<String, i64>,
+}
+
+/// (535) Stats' Runs compared: this timeline's runs so far. All of it starts again with a new
+/// timeline; the career's longest run ([`CareerView::best_run_days`]) alone is kept.
+#[derive(Debug, Clone, Serialize)]
+pub struct TimelineRunsView {
+    /// The best of each figure over the timeline's finished runs (each from whichever run did
+    /// best), Act 1's run and any with more than one Sandbox day left out; none before one ends.
+    pub best: Option<BestRunView>,
+    /// Every run of the timeline together, this one so far included.
+    pub total: RunTotalsView,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct BestRunView {
+    pub credits_earned: Fx,
+    pub shipments: u32,
+    pub buildings_built: u32,
+    pub research_completed: u32,
+    pub peak_energy: Fx,
+    pub days: u64,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct RunTotalsView {
+    pub credits_earned: Fx,
+    pub shipments: u32,
+    pub buildings_built: u32,
+    pub research_completed: u32,
+    pub days: u64,
+}
+
+/// What the next run would start with if this one retired now (forced or not).
+#[derive(Debug, Clone, Serialize)]
+pub struct NextRunView {
+    /// The career's longest run after this one (371: what boredom resistance reads).
+    pub best_run_days: u64,
+    pub boredom_resistance: Fx,
+    /// (489) Where that resistance starts, its most, and what it covers, for its hover.
+    pub resistance_hint: String,
+    /// Each axis's starting score and rank (carried through the gap).
+    pub ideology: Vec<AxisView>,
+    /// (521) Days would pass before the next run, so the scores fade: false on the arrival's
+    /// eve and from the arrival on (`career::gap_passes`).
+    pub ideology_fades: bool,
+    /// (548) The least ideology score a run starts with: one under it starts at 0 (`ideology.carry_min`).
+    pub ideology_min: Fx,
+    /// (526) The credits a retirement now would send to Earth's shipyards and the ship points
+    /// they become; none when nothing would go or the run can't retire.
+    pub sent: Option<SentCredits>,
+}
 
 /// The next run if this one retired now.
 pub(super) fn next_run(r: &Rules, g: &GameState) -> NextRunView {
@@ -66,6 +211,10 @@ pub struct StartRow {
     pub parts: Vec<super::swarm::PartView>,
 }
 
+/// What the credits and propellant of `career.stipend_*` are called; `retirement.stipend` in
+/// `content/panels.json` names it too (a test holds the two together).
+pub(crate) const STIPEND: &str = "Selene stipend";
+
 /// Everything the next run starts with if this one retired now (489), by kind in the order
 /// `starts::Kind` lists them, each in content order. Plays a retirement on a copy
 /// (`career::starts::next`), so the page asks for it apart from the view, only while the
@@ -83,8 +232,8 @@ pub fn next_start(r: &Rules, g: &GameState) -> Vec<StartRow> {
         }
         Origin::Kept => "Carried over from this run".to_string(),
         // The rule is the credits'; its propellant (541) is the same every run.
-        Origin::Stipend if p.id == economy::CREDITS => format!("Selene stipend ({})", stipend_rule(r, best)),
-        Origin::Stipend => "Selene stipend".to_string(),
+        Origin::Stipend if p.id == economy::CREDITS => format!("{STIPEND} ({})", stipend_rule(r, best)),
+        Origin::Stipend => STIPEND.to_string(),
         Origin::Project(id) | Origin::Event(id) => super::name(id),
         Origin::Wave => "Wave achievement".to_string(),
         Origin::Modifier(key) => {

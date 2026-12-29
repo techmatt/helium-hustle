@@ -109,7 +109,7 @@ def is_label(text):
 def templates(source=lambda path: path.read_text(encoding='utf-8'), keep=is_sentence):
     """[(file, line, item, template)] in source order; `source` gives a path's text ('' for none)."""
     out = []
-    for path in [VIEW / 'view.rs', *sorted((VIEW / 'view').glob('*.rs'))]:
+    for path in [VIEW / 'view.rs', *sorted((VIEW / 'view').rglob('*.rs'))]:
         src = source(path)
         # A file's tests are its last module.
         cut = re.search(r'^#\[cfg\(test\)\]\s*\nmod ', src, re.M)

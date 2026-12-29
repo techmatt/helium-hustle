@@ -2,7 +2,7 @@
 
 How the generalist ([generalist.md](generalist.md)) grows an Act 2 run (`grow`, 60 by default;
 0 plays Act 2 as Act 1). Before 484 its Act 2 runs kept one Helium-3 pad and earned 20-30
-thousand credits; with these rules and [498's research](generalist-research.md) a skilled run earns about a million. The code:
+thousand credits; with these rules and [498's research](generalist-research.md) a skilled run earns about ten times that (551). The code:
 `agents/generalist/growth.rs` (what to buy), `energy.rs` (what runs), `markets.rs` (prices and rates) and `steer.rs` (the pads). Numbers are strategy, not rules; the knobs:
 [rulings/sim-knobs.md](rulings/sim-knobs.md) and [rulings/sim-knobs-act2.md](rulings/sim-knobs-act2.md).
 
@@ -18,7 +18,7 @@ share of a pad it fills) and compared on the days its sales take to pay that bac
 What a building makes and eats is read as its card shows it, this run's research, talents and ranks
 counted (519; the rows' plain numbers before, and still where the cheapest maker of an input is picked). A maker of what the programs keep buying (propellant, a
 ship's titanium) is also worth what it saves (`save`). The processor steps a good's Loads take are not
-priced (one Load fills one pad since 513): skilled gives them seats of their own instead (`quay`,
+priced (one Load fills one pad since 513): skilled gives them seats of their own instead (`quay`, only while something is promoted, seldom now: 551;
 [generalist-programs.md](generalist-programs.md)).
 
 - A purchase within `grow` days comes before everything but the quest's building when it can

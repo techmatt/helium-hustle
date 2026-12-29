@@ -2243,7 +2243,7 @@ div.effect-source {
   font-size: 11px;
   white-space: nowrap;
 }
-/* 480: its text lines sit close, so a short role leaves the picture setting the card's height. */
+/* 480: its text lines sit close, so the picture sets the card's height. */
 .card.project.compact .card-text p {
   margin: 0;
 }
@@ -2364,9 +2364,13 @@ div.effect-source {
   font-size: 12px;
   color: var(--muted);
 }
+/* The milestone's width is the room to its nearest neighbor (Ideologies.tsx); its label
+   fills it, never past 96 px, nor narrower than its longest word (centered, it stays clear of
+   its neighbor's: "Consciousness" beside "Helium-3" at 1280). */
 .axis-milestone {
   position: absolute;
   top: 2px;
+  max-width: 96px;
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
@@ -2374,6 +2378,7 @@ div.effect-source {
   cursor: help;
 }
 .axis-milestone-dot {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2395,9 +2400,6 @@ div.effect-source {
 }
 /* 437: the lock on an opened project's circle while it can't be funded: a small badge on
    the circle's lower right, in the card's own colors so it reads on the filled circle. */
-.axis-milestone-dot {
-  position: relative;
-}
 .axis-milestone-lock {
   position: absolute;
   right: -7px;
@@ -2420,12 +2422,6 @@ div.effect-source {
 .axis-milestone-act3 .axis-milestone-dot {
   border-style: dashed;
   border-color: var(--muted);
-}
-/* The milestone's width is the room to its nearest neighbor (Ideologies.tsx); its label
-   fills it, never past 96 px, nor narrower than its longest word (centered, it stays clear of
-   its neighbor's: "Consciousness" beside "Helium-3" at 1280). */
-.axis-milestone {
-  max-width: 96px;
 }
 .axis-milestone-label {
   margin-top: 4px;
@@ -5280,6 +5276,7 @@ button.big.popup-pause {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  outline: none;
 }
 .et-part + .et-part {
   border-left: 1px solid var(--line);
@@ -5583,9 +5580,6 @@ button.big.popup-pause {
   stroke: var(--et-hover);
   stroke-width: 2.6;
 }
-.et-part {
-  outline: none;
-}
 .et-waiting .et-halo {
   animation: et-pulse 2.4s ease-in-out infinite alternate;
 }
@@ -5643,6 +5637,7 @@ button.big.popup-pause {
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
   line-clamp: 3;
+  font-weight: 600;
 }
 .et-word {
   display: inline-block;
@@ -5675,27 +5670,20 @@ button.big.popup-pause {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-size: 10.5px;
+  color: var(--muted);
 }
 .et-togo {
   max-width: 100%;
-}
-.et-nname {
+  font-size: 10.5px;
   font-weight: 600;
+  color: color-mix(in srgb, var(--cat) var(--et-ink-mix), var(--text));
 }
 .et-seen .et-nname,
 .et-unknown .et-nname,
 .et-locked .et-nname {
   color: var(--muted);
   font-weight: 400;
-}
-.et-seen-in {
-  font-size: 10.5px;
-  color: var(--muted);
-}
-.et-togo {
-  font-size: 10.5px;
-  font-weight: 600;
-  color: color-mix(in srgb, var(--cat) var(--et-ink-mix), var(--text));
 }
 /* The hover card: the Cortex's tooltip. */
 .et-card {

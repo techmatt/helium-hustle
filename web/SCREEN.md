@@ -31,7 +31,7 @@ Three columns, a status bar:
   `programWords.ts`), dragged to reorder,
   tinted by today's outcome, the next line framed. Above 10x a redraw covers several days:
   each line shows its outcome over them (`advance_run`'s `lines`). Below the program:
-  Events (each one-off and project completion this run, `store.ts` `eventLines`, a click
+  Events (each one-off and project completion this run, `events.ts` `eventLines`, a click
   reopening its popup), Side Quests and Recent Activity, each fold with an unread count or
   progress (docs/rulings/story-popups.md, *Right panel*); at the foot the quest picture (else
   the horizon), Recent Activity filling the height above it (Show all).

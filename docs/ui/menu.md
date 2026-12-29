@@ -105,7 +105,7 @@ next run starts.
 The Programs Library and the Talents library are the player's, not a save's. The engine
 still holds them in the career's state (a program's `load` line reads them there, so replay
 stays exact); the page keeps the player's copy in browser storage and lays it over every game
-as it loads, by one `import_library` and one `import_talents` action (`store.ts` `refresh`).
+as it loads, by one `import_library` and one `import_talents` action (`store.ts` `layLibraries`).
 So loading a save, a restart point or a "New game from…" start never changes them, and each
 change made in play is copied back at once. The startup mark is the Programs Library's
 too (435): the page keeps the marked slot beside the library and puts it back on every

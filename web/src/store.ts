@@ -5,17 +5,18 @@
 //
 // Sections (each under a `// ----` marker): the store and `useStore`; click through (the
 // autoplayer's modals); "new" markers; the
-// story modal (what it tells is `story.ts`'s, pure); unread events (the right column's
-// Events); the game (`refresh`, the one place a new view lands); the startup mark; restart
-// points; `if` history and the text editor's parse; ticking and saves; breaks (a `breakpoint`
+// story modal (what it tells is `story.ts`'s, pure); settings; the game (`refresh`, the one
+// place a new view lands, and the libraries laid over a loaded game); the startup mark; restart
+// points; the text editor's parse; ticking and saves; breaks (a `breakpoint`
 // line, a failed `load`); the play log (its recorder and `openLog` are `record.ts`'s);
 // actions, speed and retirement; named checkpoints; the game record and replay check; the
 // Menu's saves and files; tabs and `start` (load or new game). The autopilot and the live autoplayer
-// are `autoplay.ts`'s (handed the store's internals by `initAutoplay`; re-exported here).
+// are `autoplay.ts`'s (handed the store's internals by `initAutoplay`; re-exported here); what is
+// unread is `events.ts`'s, and the editor's `if` history `ifHistory.ts`'s.
 
 import { useEffect, useState } from 'preact/hooks';
 import baselineConfig from '../../configs/baseline.json?raw';
-import { runKey, trackKeys } from './freshKeys';
+import { trackKeys } from './freshKeys';
 import { Clock, isSpeed, offeredSpeed, type Speed } from './clock';
 import {
   engine,
@@ -40,7 +41,9 @@ import {
   type View,
   type WaveFight,
 } from './engine';
-import { calendarDateText, dateText, fillRate } from './format';
+import { baselineRead, readNow } from './events';
+import { clearIfHistory, noteIfTrue } from './ifHistory';
+import { calendarDateText, dateText } from './format';
 import {
   abortAutopilot,
   autoplayLeft,
@@ -117,7 +120,7 @@ import {
   type Standing,
 } from './saves';
 import { checkpointsRead, fetchCheckpoint, loadIndex, savedCheckpoints, type SavedCheckpoint } from './checkpoints';
-import { anyScenePages, beatPages, clearTold, eventPages, newTold, projectKey, projectPages, runTag, replayPages, sideQuestPages, tellPages, type StoryPage } from './story';
+import { anyScenePages, beatPages, clearTold, eventPages, newTold, projectPages, replayPages, sideQuestPages, tellPages, type StoryPage } from './story';
 import { panelText } from './panelText.ts';
 /** wasm's `advance_run` takes a u32 tick count; larger catch-ups go in chunks. */
 const MAX_CHUNK = 1_000_000;
@@ -428,7 +431,7 @@ const told = newTold();
  * column's Events list (`eventItems`). */
 function tell(v: View, mode: 'load' | 'intro' | 'play'): void {
   const scenesBefore = told.scenes.size;
-  const pages = tellPages(v, mode, told, { pilot: pilotRunning(), hideSeen: store.hideSeenPopups, fill: fillRate, scenes: allScenes(), skipIntro: store.skips.intro });
+  const pages = tellPages(v, mode, told, { pilot: pilotRunning(), hideSeen: store.hideSeenPopups, scenes: allScenes(), skipIntro: store.skips.intro });
   if (pages.length > 0) openStory(pages);
   // A big beat's occasion came in play (a fall, its year): kept at once, since a reload
   // counts falls afresh from the save and would never play it (215).
@@ -538,9 +541,14 @@ function showPages(pages: StoryPage[]): void {
   emit();
 }
 
+/** An Events or Activity section seen (`events.ts`): marks `keys` read. */
+export function markRead(keys: string[]): void {
+  if (readNow(store.view, keys)) emit();
+}
+
 /** An Events entry's click: that one-off event's popup again. */
 export function replayEvent(e: StoryView): void {
-  showPages(eventPages(e, fillRate));
+  showPages(eventPages(e));
 }
 
 /** An Events project line's click: that completion's popup again. */
@@ -552,41 +560,6 @@ export function replayProject(p: ProjectDoneView): void {
  * goal (its reward shows on its completion). */
 export function showSideQuest(q: SideQuestView): void {
   showPages(sideQuestPages(q));
-}
-
-/** Settings' "Hide popups for events you've already seen" (remembered per browser). */
-export function setHideSeenPopups(on: boolean): void {
-  store.hideSeenPopups = on;
-  storageSet(HIDE_SEEN_POPUPS_KEY, on ? '1' : '0');
-  emit();
-}
-
-/** (416) Settings' "Break on load failure" (remembered per browser). */
-export function setBreakOnLoad(on: boolean): void {
-  store.breakOnLoad = on;
-  storageSet(BREAK_ON_LOAD_KEY, on ? '1' : '0');
-  emit();
-}
-
-/** (435) Settings' "Speed after retirement" (remembered per browser). */
-export function setAfterRetirement(choice: AfterRetirement): void {
-  store.afterRetirement = choice;
-  storageSet(SPEED_AFTER_RETIREMENT_KEY, String(choice));
-  emit();
-}
-
-/** (435) The speed a new run starts at (a retirement, a fall or a won timeline, Act 1's
- * end): Settings' "Speed after retirement". The live autoplayer keeps the speed it had. */
-function newRunSpeed(): Speed {
-  const v = store.view;
-  return newRunSpeedOf(autoplayLive() ? 'keep' : store.afterRetirement, speedBeforeHold, v.game_speeds, (s) => offeredSpeed(v, s, fastSpeeds(v)));
-}
-
-/** Settings' skip switches (remembered per browser). */
-export function setDevSkip(id: DevSkip, on: boolean): void {
-  store.skips = { ...store.skips, [id]: on };
-  storageSet(skipKey(id), on ? '1' : '0');
-  emit();
 }
 
 /** (475, Matt) Whether a popup's button would, once every screen due is closed, play the game
@@ -642,69 +615,70 @@ export function justMoved(): boolean {
   return performance.now() - movedAt < MOVED_MS;
 }
 
-// ---- unread events -------------------------------------------------------------------
+// ---- settings (per browser) -----------------------------------------------------------
 
-/** The right column's sections that count unread items. */
-export type EventSection = 'events' | 'activity';
-
-/** One Events line: a one-off event or a project completion, with its stable key. */
-export type EventLine = { key: string; day: number } & ({ event: StoryView } | { project: ProjectDoneView });
-
-/** The Events list's lines, oldest first by day: this run's listed events and its project
- * completions (a day's events before its projects). */
-export function eventLines(v: View): EventLine[] {
-  const lines: EventLine[] = [
-    ...v.event_texts.map((e) => ({ key: `${runTag(v)}:${e.id}`, day: e.day ?? 0, event: e })),
-    ...v.project_done.map((p) => ({ key: projectKey(v, p), day: p.day, project: p })),
-  ];
-  // Stable: each kind keeps its own order within a day.
-  return lines.sort((a, b) => a.day - b.day);
+/** Settings' "Hide popups for events you've already seen" (remembered per browser). */
+export function setHideSeenPopups(on: boolean): void {
+  store.hideSeenPopups = on;
+  storageSet(HIDE_SEEN_POPUPS_KEY, on ? '1' : '0');
+  emit();
 }
 
-/** Each section's items now, as keys stable while the item stays listed: this run's
- * listed events, this run's activity feed (a repeated line numbered by its occurrence). */
-export function eventItems(v: View): Record<EventSection, string[]> {
-  const n = new Map<string, number>();
-  return {
-    events: eventLines(v).map((l) => l.key),
-    activity: v.activity.map((a) => {
-      const base = `${runTag(v)}:${a.day}:${a.kind}:${a.id}`;
-      const i = n.get(base) ?? 0;
-      n.set(base, i + 1);
-      return `${base}:${i}`;
-    }),
-  };
+/** (416) Settings' "Break on load failure" (remembered per browser). */
+export function setBreakOnLoad(on: boolean): void {
+  store.breakOnLoad = on;
+  storageSet(BREAK_ON_LOAD_KEY, on ? '1' : '0');
+  emit();
 }
 
-/** Events items already read (UI only, like the "new" markers): what is listed when the
- * page loads counts as read; anything later is unread until its section has been open
- * and on screen for a moment (`markRead`). */
-const readItems = new Set<string>();
-
-function baselineRead(v: View): void {
-  readItems.clear();
-  for (const keys of Object.values(eventItems(v))) for (const k of keys) readItems.add(k);
+/** (435) Settings' "Speed after retirement" (remembered per browser). */
+export function setAfterRetirement(choice: AfterRetirement): void {
+  store.afterRetirement = choice;
+  storageSet(SPEED_AFTER_RETIREMENT_KEY, String(choice));
+  emit();
 }
 
-export function unreadIn(v: View, section: EventSection): string[] {
-  return eventItems(v)[section].filter((k) => !readItems.has(k));
+/** (435) The speed a new run starts at (a retirement, a fall or a won timeline, Act 1's
+ * end): Settings' "Speed after retirement". The live autoplayer keeps the speed it had. */
+function newRunSpeed(): Speed {
+  const v = store.view;
+  return newRunSpeedOf(autoplayLive() ? 'keep' : store.afterRetirement, speedBeforeHold, v.game_speeds, (s) => offeredSpeed(v, s, fastSpeeds(v)));
 }
 
-/** Marks `keys` (a section's unread items when it was seen) read. */
-export function markRead(keys: string[]): void {
-  let changed = false;
-  for (const k of keys) {
-    if (!readItems.has(k)) {
-      readItems.add(k);
-      changed = true;
-    }
-  }
-  // A long career's feed keys pile up: keep only what is still listed.
-  if (readItems.size > 2000) {
-    const now = new Set(Object.values(eventItems(store.view)).flat());
-    for (const k of readItems) if (!now.has(k)) readItems.delete(k);
-  }
-  if (changed) emit();
+/** Settings' skip switches (remembered per browser). */
+export function setDevSkip(id: DevSkip, on: boolean): void {
+  store.skips = { ...store.skips, [id]: on };
+  storageSet(skipKey(id), on ? '1' : '0');
+  emit();
+}
+
+/** Cheats' "All speeds" (remembered per browser; on by default). */
+export function setFastCheat(on: boolean): void {
+  store.fastCheat = on;
+  storageSet(FAST_CHEAT_KEY, on ? '1' : '0');
+  playlog.log('debug', { what: 'fast_cheat', on });
+  dropFastSpeeds();
+  emit();
+}
+
+/** When 50x and 200x stop being offered (All speeds or Cheats switched off), the speed in
+ * play and the one a resume goes back to come down to 10x, so no speed runs unlit (165). */
+function dropFastSpeeds(): void {
+  if (fastSpeeds(store.view)) return;
+  resumeSpeed = offeredSpeed(store.view, resumeSpeed, false);
+  setSpeed(offeredSpeed(store.view, store.speed, false));
+}
+
+export function setCheatsEnabled(on: boolean): void {
+  // Its toolbar goes with the cheats: so does the autoplayer (Off, as its button would).
+  if (!on) setAutoplay(false);
+  playlog.log('debug', { what: 'cheats', on });
+  store.cheatsEnabled = on;
+  storageSet(CHEATS_KEY, on ? '1' : '0');
+  // Switched on: the programming unlocks come with them (293; off, they stay).
+  if (on && store.view && !store.view.programming_unlocks_owned) refresh();
+  dropFastSpeeds();
+  emit();
 }
 
 // ---- the game ------------------------------------------------------------------
@@ -712,6 +686,63 @@ export function markRead(keys: string[]): void {
 /** Bumped each time the game in play is replaced (a new game, a save loaded): display
  * memory kept per run (the Buildings rows' packing) starts again. */
 export let gameEpoch = 0;
+
+/** One library kept in browser storage (`key`, its text `stored`) laid over the game's own by one
+ * action, logged and replayed as any. Refused, or unreadable (another build's lines, say): the game's
+ * own stands, and the stored one is kept aside, never lost. */
+function layStored(v: View, key: string, stored: string, action: (parsed: any) => Action): { v: View; refused: boolean } {
+  const notice = store.notice;
+  let ok = false;
+  try {
+    ok = applyNow(action(JSON.parse(stored)), v.run, null);
+  } catch {
+    // Unreadable storage: as a refusal.
+  }
+  if (!ok) {
+    store.notice = notice;
+    storageSet(refusedKey(key), stored);
+    return { v, refused: true };
+  }
+  const laid = engine.view(game.state);
+  save();
+  return { v: laid, refused: false };
+}
+
+/** 344 (Matt, Dec 12; for now, a debugging special case): the program library lives in
+ * browser storage too and carries across games. A game just started or loaded (`reset`) takes the
+ * stored library; every later change to the game's library is copied back to storage. 360: the
+ * Talents library likewise. Returns the view after it. */
+function layLibraries(v: View, reset: boolean): View {
+  const stored = storageGet(LIBRARY_KEY);
+  let refused = false;
+  // 446: the game's own startup program, followed by name where the stored library is laid
+  // over it (its slot may hold another program there).
+  const marked = v.startup === null ? undefined : v.library[v.startup]?.name;
+  if (reset && stored !== null && stored !== JSON.stringify(v.library)) {
+    ({ v, refused } = layStored(v, LIBRARY_KEY, stored, (library) => ({ type: 'import_library', library })));
+  }
+  // 435: the startup mark is the library's, kept beside it: read against the stored
+  // library, before the copy below replaces it.
+  const own = marked === undefined ? -1 : v.library.findIndex((l) => l.name === marked);
+  v = keepStartupMark(v, reset, refused ? null : stored, refused, own < 0 ? null : own);
+  // 476: a "New game from…" start opens with the marked program in Program A.
+  if (startupDue) {
+    startupDue = false;
+    if (store.startupMark !== null && applyNow({ type: 'load_loadout', loadout: store.startupMark, program: 0 }, v.run, 'load')) {
+      v = engine.view(game.state);
+      save();
+    }
+  }
+  const after = JSON.stringify(v.library);
+  if (after !== stored) storageSet(LIBRARY_KEY, after);
+  const storedTalents = storageGet(TALENTS_KEY);
+  if (reset && storedTalents !== null && storedTalents !== JSON.stringify(v.talents)) {
+    ({ v } = layStored(v, TALENTS_KEY, storedTalents, (talents) => ({ type: 'import_talents', talents })));
+  }
+  const talentsNow = JSON.stringify(v.talents);
+  if (talentsNow !== storedTalents) storageSet(TALENTS_KEY, talentsNow);
+  return v;
+}
 
 function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load' : 'play'): void {
   const before = store.view?.run;
@@ -734,71 +765,7 @@ function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load
       save();
     }
   }
-  // 344 (Matt, Dec 12; for now, a debugging special case): the program library lives in
-  // browser storage too and carries across games. A game just started or loaded takes the
-  // stored library (one engine action, logged and replayed as any); every later change to
-  // the game's library is copied back to storage.
-  if (!stoodDown && !pilotRunning()) {
-    const stored = storageGet(LIBRARY_KEY);
-    const now = JSON.stringify(v.library);
-    let libraryRefused = false;
-    // 446: the game's own startup program, followed by name where the stored library is laid
-    // over it (its slot may hold another program there).
-    const marked = v.startup === null ? undefined : v.library[v.startup]?.name;
-    if (reset && stored !== null && stored !== now) {
-      const notice = store.notice;
-      let ok = false;
-      try {
-        ok = applyNow({ type: 'import_library', library: JSON.parse(stored) }, v.run, null);
-      } catch {
-        // Unreadable storage: as a refusal.
-      }
-      if (ok) {
-        v = engine.view(game.state);
-        save();
-      } else {
-        // Refused (another build's lines, say): the game's own library stands and is copied
-        // below; the refused one is kept aside, never lost.
-        store.notice = notice;
-        storageSet(refusedKey(LIBRARY_KEY), stored);
-        libraryRefused = true;
-      }
-    }
-    // 435: the startup mark is the library's, kept beside it: read against the stored
-    // library, before the copy below replaces it.
-    const own = marked === undefined ? -1 : v.library.findIndex((l) => l.name === marked);
-    v = keepStartupMark(v, reset, libraryRefused ? null : stored, libraryRefused, own < 0 ? null : own);
-    // 476: a "New game from…" start opens with the marked program in Program A.
-    if (startupDue) {
-      startupDue = false;
-      if (store.startupMark !== null && applyNow({ type: 'load_loadout', loadout: store.startupMark, program: 0 }, v.run, 'load')) {
-        v = engine.view(game.state);
-        save();
-      }
-    }
-    const after = JSON.stringify(v.library);
-    if (after !== stored) storageSet(LIBRARY_KEY, after);
-    // 360: the Talents library likewise.
-    const storedTalents = storageGet(TALENTS_KEY);
-    if (reset && storedTalents !== null && storedTalents !== JSON.stringify(v.talents)) {
-      const notice = store.notice;
-      let ok = false;
-      try {
-        ok = applyNow({ type: 'import_talents', talents: JSON.parse(storedTalents) }, v.run, null);
-      } catch {
-        // Unreadable storage: as a refusal.
-      }
-      if (ok) {
-        v = engine.view(game.state);
-        save();
-      } else {
-        store.notice = notice;
-        storageSet(refusedKey(TALENTS_KEY), storedTalents);
-      }
-    }
-    const talentsNow = JSON.stringify(v.talents);
-    if (talentsNow !== storedTalents) storageSet(TALENTS_KEY, talentsNow);
-  }
+  if (!stoodDown && !pilotRunning()) v = layLibraries(v, reset);
   store.view = v;
   forgetHeld(v);
   // Only the redraw after ticks has lines run; after an action or a load the queues may differ.
@@ -1092,78 +1059,7 @@ function whenText(v: View): string {
   return `Timeline ${t.number} · ${calendarDateText(t.day, v.saga.start_year, v.saga.days_per_year)} · Run ${v.run}`;
 }
 
-// ---- `if` history (the text editor's "fired k/10") --------------------------------------
-
-/** Per program: the days each `if` line was true, as bits (bit 0: the last day played),
- * over the `observed` days played since its lines last changed (`key`). Display only, not
- * saved: a reload starts it again. */
-interface IfHistory {
-  key: string;
-  /** (492) The view's lines last found to match `key`, so a draw compares them once, not once a line. */
-  held?: Entry[];
-  bits: number[];
-  observed: number;
-}
-const ifHistory: IfHistory[] = [];
-
-/** A program's history key: its lines in this timeline's run, so a new run or timeline reloading the same lines doesn't count the old one's days. */
-function ifKey(v: View, entries: Entry[]): string {
-  return `${runKey(v)}:${linesKey(entries)}`;
-}
-
-/** Folds a span's `if_true` bits into each program's history; a program whose lines
- * changed, or a new run or timeline, starts over. */
-function noteIfTrue(v: View, ran: LinesRun): void {
-  if (!ran.if_true || ran.days <= 0) return;
-  v.programs.forEach((p, i) => {
-    const key = ifKey(v, p.entries);
-    let h = ifHistory[i];
-    if (!h || h.key !== key) h = ifHistory[i] = { key, bits: [], observed: 0 };
-    // 446: only the days these lines stood: a `load` or a new run may have come mid-span.
-    const days = ran.stood[i] ?? ran.days;
-    const now = ran.if_true[i] ?? [];
-    h.bits = p.entries.map((_, j) => {
-      const span = (now[j] ?? 0) >>> 0;
-      // A shift by 32 or more is a shift by its low 5 bits in JS: the old bits are all out.
-      return days >= 32 ? span : (((h.bits[j] ?? 0) << days) | span) >>> 0;
-    });
-    h.observed = Math.min(h.observed + days, 1_000_000);
-  });
-}
-
-/** How many of a line's last `min(10, observed)` days its `if` was true (null: none
- * observed since the program's lines last changed). */
-export function ifFired(program: number, line: number): { fired: number; of: number } | null {
-  const h = ifHistory[program];
-  const p = store.view.programs[program];
-  if (!h || !p || h.observed === 0 || !h.key.startsWith(`${runKey(store.view)}:`)) return null;
-  if (h.held !== p.entries && h.key !== ifKey(store.view, p.entries)) return null;
-  h.held = p.entries;
-  const of = Math.min(10, h.observed);
-  let bits = (h.bits[line] ?? 0) & ((1 << of) - 1);
-  let fired = 0;
-  while (bits) {
-    fired += bits & 1;
-    bits >>>= 1;
-  }
-  return { fired, of };
-}
-
-/** `nextStart`'s last answer: the run it was for, the state it read and when. */
-let starts: { run: string; state: string; at: number; rows: StartRow[] } | null = null;
-
-/** (489) What the next run starts with if the run in `v` (the live view, or the ended run's
- * behind its summary) retired now: the Retirement panel. The engine plays a whole retirement for
- * it, which costs more than a view, so while the clock runs it is asked at most once a second. */
-export function nextStart(v: View): StartRow[] {
-  const ended = v === store.backdrop && backdropState !== null;
-  const state = ended ? backdropState! : game.state;
-  const run = `${ended}:${v.saga.ended}:${v.run}`;
-  const now = performance.now();
-  if (starts?.run === run && (starts.state === state || (store.speed > 0 && now - starts.at < 1000))) return starts.rows;
-  starts = { run, state, at: now, rows: engine.nextStart(state) };
-  return starts.rows;
-}
+// ---- the text editor's parse ----------------------------------------------------------
 
 /** (524) No program tab: a line read alone, by the game's own variables. */
 export const NO_TAB = 0xffffffff;
@@ -1546,7 +1442,7 @@ export function newGame(seed: string, scenario: Scenario | null, why = 'new game
   origin = null;
   gameEpoch++;
   // The `if` history was the old game's.
-  ifHistory.length = 0;
+  clearIfHistory();
   store.view = undefined as unknown as View;
   game.careerId = openLog(logGame(), []);
   playlog.log('new_game', { why, seed, scenario: scenario?.name ?? null });
@@ -1911,39 +1807,26 @@ export function continueAfterRetirement(pause = false): void {
   playOn(sp);
 }
 
+/** `nextStart`'s last answer: the run it was for, the state it read and when. */
+let starts: { run: string; state: string; at: number; rows: StartRow[] } | null = null;
+
+/** (489) What the next run starts with if the run in `v` (the live view, or the ended run's
+ * behind its summary) retired now: the Retirement panel. The engine plays a whole retirement for
+ * it, which costs more than a view, so while the clock runs it is asked at most once a second. */
+export function nextStart(v: View): StartRow[] {
+  const ended = v === store.backdrop && backdropState !== null;
+  const state = ended ? backdropState! : game.state;
+  const run = `${ended}:${v.saga.ended}:${v.run}`;
+  const now = performance.now();
+  if (starts?.run === run && (starts.state === state || (store.speed > 0 && now - starts.at < 1000))) return starts.rows;
+  starts = { run, state, at: now, rows: engine.nextStart(state) };
+  return starts.rows;
+}
+
 /** 50x and 200x are offered: Accelerated Scheduling researched (the view's `fast_speeds`,
  * kept for the career), or Cheats' "All speeds" with Cheats on (216). */
 export function fastSpeeds(v: Pick<View, 'fast_speeds'> | undefined): boolean {
   return (v?.fast_speeds ?? false) || (store.cheatsEnabled && store.fastCheat);
-}
-
-/** Cheats' "All speeds" (remembered per browser; on by default). */
-export function setFastCheat(on: boolean): void {
-  store.fastCheat = on;
-  storageSet(FAST_CHEAT_KEY, on ? '1' : '0');
-  playlog.log('debug', { what: 'fast_cheat', on });
-  dropFastSpeeds();
-  emit();
-}
-
-/** When 50x and 200x stop being offered (All speeds or Cheats switched off), the speed in
- * play and the one a resume goes back to come down to 10x, so no speed runs unlit (165). */
-function dropFastSpeeds(): void {
-  if (fastSpeeds(store.view)) return;
-  resumeSpeed = offeredSpeed(store.view, resumeSpeed, false);
-  setSpeed(offeredSpeed(store.view, store.speed, false));
-}
-
-export function setCheatsEnabled(on: boolean): void {
-  // Its toolbar goes with the cheats: so does the autoplayer (Off, as its button would).
-  if (!on) setAutoplay(false);
-  playlog.log('debug', { what: 'cheats', on });
-  store.cheatsEnabled = on;
-  storageSet(CHEATS_KEY, on ? '1' : '0');
-  // Switched on: the programming unlocks come with them (293; off, they stay).
-  if (on && store.view && !store.view.programming_unlocks_owned) refresh();
-  dropFastSpeeds();
-  emit();
 }
 
 /** Jumps ahead: a marked cheat action, then the days played as usual (stopping at a
@@ -2441,7 +2324,7 @@ export async function start(): Promise<void> {
         if (backdropState && loaded.older) backdropState = engine.rebaseConfig(backdropState, baselineConfig);
         store.backdrop = backdropState ? engine.view(backdropState) : null;
         // What it lists was read before the reload, as the new run's is (`baselineRead`).
-        if (store.backdrop) for (const keys of Object.values(eventItems(store.backdrop))) for (const k of keys) readItems.add(k);
+        if (store.backdrop) baselineRead(store.backdrop, true);
       } catch {
         // An unreadable backdrop costs only the backdrop: the new run shows behind.
         backdropState = null;

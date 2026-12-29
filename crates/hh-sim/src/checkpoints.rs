@@ -40,8 +40,8 @@ use vs::vs;
 pub const FORMAT: &str = "hh-checkpoint/1";
 /// The seed and the named checkpoints.
 pub const SPEC: &str = "configs/sim/checkpoints.json";
-/// The seeds past the spec's own a rebuild tries when that one no longer fits (512, 521; about
-/// one in 25 fits, 515): the first that fits ends the search.
+/// The seeds past the spec's own a rebuild tries when that one no longer fits (512, 521; how
+/// many fit: docs/checkpoints.md): the first that fits ends the search.
 const SEARCH: u64 = 100;
 /// The checkpoint the slow tests play the expert on from (`live::expert_past_act_1`).
 const EXPERT_FROM: &str = "qdeep_space_telescope";
@@ -687,14 +687,14 @@ fn make(args: &[String]) -> Result<String, Fail> {
     while let Some(a) = it.next() {
         let mut val = || it.next().cloned().ok_or_else(|| Fail::Usage(format!("{a} needs a value")));
         match a.as_str() {
-            "--seed" => seed = Some(val()?.parse().map_err(|_| Fail::Usage("bad --seed".into()))?),
+            "--seed" => seed = Some(crate::number(a, &val()?)?),
             "--find" => {
                 let v = val()?;
                 let r = v.split_once("..").and_then(|(a, b)| Some((a.parse().ok()?, b.parse().ok()?)));
                 find = Some(r.ok_or_else(|| Fail::Usage("--find FIRST..LAST".into()))?);
             }
             "--all" => all = true,
-            "--threads" => threads = val()?.parse().map_err(|_| Fail::Usage("bad --threads".into()))?,
+            "--threads" => threads = crate::number(a, &val()?)? as usize,
             "--dir" => dir = Some(val()?),
             "--root" => root = PathBuf::from(val()?),
             f => return usage(format!("checkpoints make: unknown argument {f:?}")),

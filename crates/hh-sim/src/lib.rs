@@ -76,7 +76,7 @@ pub const USAGE: &str = "usage:
   hh-sim battle fleet|arrival ...                   the space battle (209, hh-core's `battle`): `hh-sim battle help` for its options
   hh-sim timelines [--seed S] [--timelines N] [--player P] [options]   a career through N timelines (216): `hh-sim timelines help`
   hh-sim handsfree [--programs DIR] [--seeds A,B] [--timelines N]   the hands-free benchmark (294): `hh-sim handsfree help`
-  hh-sim farm READ --seed F --games C [--out O] | --table FILE | --fingerprint   a read's careers, a JSON line a seed, for remote workers (308): `hh-sim farm help`
+  hh-sim farm [--threads T] [--disk] READ --seed F --games C [--out O] | --table FILE | --fingerprint   a read's careers, a JSON line a seed, for remote workers (308): `hh-sim farm help`
   hh-sim ab TARGET VALUE,VALUE[,...] [options]     an A/B read on paired seeds, from late fork states, stopping when clear (394): `hh-sim ab help`
   hh-sim late-row --row ROW --building B [options]   a late Earth Tech row's building from a timeline's start, buying against barring (277): `hh-sim late-row help`
   hh-sim market [--goods G,..] [--launches N,.. --days D | --rate R,..] [--engines N,..] [options]   what a steady seller's launches pay and what speculators take (528): `hh-sim market help`
@@ -89,7 +89,7 @@ pub const USAGE: &str = "usage:
   hh-sim compare [--config A] [--config-b B] [--set module.key=value]... [GRID]
   hh-sim balance [GRID]                            balance: lines for the judge's missed targets
   hh-sim trace [GRID] [--player P] [--knobs K] [--seed S] [--lines | --at T | --economy [--run N] [--timeline T] [--every D] | --refusals [--run N]]
-                                                   one career's actions and milestones (--lines: each day's program lines run;
+                                                   one career's actions and milestones (--lines: each day's program lines run, as <line number> <command> <outcome>;
                                                    --at T: the state at career tick T instead, what walls a run in;
                                                    --economy: stocks, rates and buildings every D days (default 50), each purchase with the player's note;
                                                    --timeline T: only timeline T's runs (0: Act 1; a run number restarts in each timeline), played past
@@ -293,11 +293,11 @@ fn parse(args: &[String]) -> Result<Opts, Fail> {
             "--config" => o.config = val("--config")?,
             "--seed" => {
                 let v = val("--seed")?;
-                o.seed = v.parse().map_err(|_| Fail::Usage(format!("bad --seed {v:?}")))?;
+                o.seed = number("--seed", &v)?;
             }
             "--ticks" => {
                 let v = val("--ticks")?;
-                o.ticks = v.parse().map_err(|_| Fail::Usage(format!("bad --ticks {v:?}")))?;
+                o.ticks = number("--ticks", &v)?;
                 o.ticks_given = true;
             }
             "--policy" => o.policy = Policy::parse(&val("--policy")?).map_err(Fail::Usage)?,

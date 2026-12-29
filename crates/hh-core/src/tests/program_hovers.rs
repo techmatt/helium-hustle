@@ -349,6 +349,11 @@ fn a_locked_line_says_why_and_no_value() {
         let now = said(&r, &g, "if industry tech level < 1:", word);
         assert!(now.starts_with("This line is locked: ") && !now.contains(".."), "{now}");
     }
+    // Inside braces only a hover can say it (532): so too a speed Accelerated Scheduling opens.
+    g.career.flags.remove(crate::view::FAST_SPEEDS_FLAG);
+    let now = said(&r, &g, "load {set speed 50x} into B", "50x");
+    assert!(now.starts_with("This line is locked: "), "{now}");
+    assert!(on(&r, &g, "load {set speed 10x} into B", "10x").is_none());
     // The good on a locked line isn't what is locked.
     g.run.pads.clear();
     g.run.buildings.remove("launch_pad");

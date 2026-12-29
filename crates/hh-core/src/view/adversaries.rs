@@ -1,15 +1,139 @@
 //! The adversaries: the speculators (their countdown, crowds and next wave) and ATLAS (his
 //! countdown, effects, price and timeline).
 
-use super::{
-    AtlasEffectView, AtlasSpikeView, AtlasTimelineView, AtlasView, CrowdView, SpeculatorsView, WaveShareView, WaveView,
-};
+use serde::Serialize;
+
+use super::Text;
 use crate::content::{content, Condition};
 use crate::fx::Fx;
 use crate::modules::adversaries::SPECULATORS;
 use crate::modules::{atlas, research, shipments, speculators as waves};
 use crate::rules::Rules;
 use crate::state::GameState;
+
+/// The speculators (483, speculators.md), once a wave has landed in the career.
+#[derive(Debug, Clone, Serialize)]
+pub struct SpeculatorsView {
+    /// A wave has landed this run.
+    pub landed: bool,
+    /// Days until the next wave, and from one to the next.
+    pub countdown: u64,
+    pub every: u64,
+    /// Each tradeable good's crowd and the share of its demand they take now, in the markets'
+    /// order.
+    pub markets: Vec<CrowdView>,
+    /// The share of every crowd that leaves each day, and what the working Arbitrage Engines
+    /// remove from each.
+    pub leave: Fx,
+    pub removed: Fx,
+    /// A crowd under this after a morning's leaving is gone (548).
+    pub crowd_min: Fx,
+    /// What each Promote removes from its good's (0 without the talent).
+    pub promote_removed: Fx,
+    /// The next wave as it stands today, with Threat Forecasting this run.
+    pub forecast: Option<WaveView>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct CrowdView {
+    pub good: String,
+    pub speculators: Fx,
+    /// Share of the good's demand they take (0 with none).
+    pub taken: Fx,
+}
+
+/// (483) The next wave as it would land today.
+#[derive(Debug, Clone, Serialize)]
+pub struct WaveView {
+    pub size: Fx,
+    /// Big enough to land, and the fewest that are.
+    pub lands: bool,
+    pub min: u32,
+    /// The credits earned that size it, over how many days, and how many bring one speculator.
+    pub credits: Fx,
+    pub credit_days: u64,
+    pub per_speculator: Fx,
+    /// What the talents leave of it (1: all).
+    pub mult: Fx,
+    /// How many go to each good, in the markets' order.
+    pub split: Vec<WaveShareView>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct WaveShareView {
+    pub good: String,
+    pub speculators: Fx,
+}
+
+/// ATLAS, Act 2's rival AI (306, 477, atlas.md), once met in the career.
+#[derive(Debug, Clone, Serialize)]
+pub struct AtlasView {
+    /// His strength at the land owned now, as a percent (0 until he has noticed the player this
+    /// timeline).
+    pub strength: Fx,
+    /// (307) He has noticed the player this timeline; the land owned at which he does, the
+    /// land where his strength starts and where it is full, and the land owned now.
+    pub noticed: bool,
+    pub notice_land: Fx,
+    pub stir_land: Fx,
+    pub full_land: Fx,
+    pub land_owned: Fx,
+    /// Days until his next action.
+    pub countdown: Option<u64>,
+    /// His actions landed with an effect this timeline.
+    pub acted: u32,
+    /// Each of his actions, in his cycle's order, with its effect now.
+    pub effects: Vec<AtlasEffectView>,
+    /// The Insight he wants before his next action (0: he asks nothing), what he has been paid
+    /// of it, what is left, and what a day would cover that in time (none: he acts before
+    /// any more comes in).
+    pub price: Fx,
+    pub paid: Fx,
+    pub owed: Fx,
+    pub a_day: Option<Fx>,
+    /// How much weaker his next action is for what has been paid, and paid in full (shares).
+    pub cut: Fx,
+    pub full_cut: Fx,
+    /// The percent of new Insight that goes to him until his price is met, and why the player
+    /// can't set it now ("Complete Artificial Cognition ..."), if so.
+    pub share: u32,
+    pub share_blocked: Option<Text>,
+    /// With Threat Forecasting done this run, his next action (`land_rush`,
+    /// `grid_disruption`, `lunar_fracking`) and his timeline.
+    pub next_action: Option<Text>,
+    pub timeline: Option<AtlasTimelineView>,
+}
+
+/// One of ATLAS's actions: the size of its effect now (a share; 0 when none is under way) and
+/// the days until it is gone.
+#[derive(Debug, Clone, Serialize)]
+pub struct AtlasEffectView {
+    pub action: Text,
+    pub size: Fx,
+    pub days: u64,
+}
+
+/// (477) ATLAS's effects and actions over the `days` ahead, soonest first
+/// (`atlas::timeline`).
+#[derive(Debug, Clone, Serialize)]
+pub struct AtlasTimelineView {
+    pub days: u64,
+    pub spikes: Vec<AtlasSpikeView>,
+}
+
+/// One spike: it lands `from` days from now (0: under way) at `size` and falls evenly to 0 at
+/// `to`; `full`, its size with nothing paid. The heights are both as a share of the most the
+/// action can be.
+#[derive(Debug, Clone, Serialize)]
+pub struct AtlasSpikeView {
+    pub action: Text,
+    pub from: u64,
+    pub to: u64,
+    pub size: Fx,
+    pub full: Fx,
+    pub height: Fx,
+    pub full_height: Fx,
+}
 
 /// The speculators, once a wave has landed in the career: this run, or its event seen.
 pub(super) fn speculators(r: &Rules, g: &GameState) -> Option<SpeculatorsView> {

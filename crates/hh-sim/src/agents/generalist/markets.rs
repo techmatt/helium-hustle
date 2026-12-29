@@ -27,6 +27,8 @@ pub(super) struct Markets {
     pub pad_days: Fx,
     /// Cargo one Load places in all, a Mass Driver segment's a day too (513).
     pub load: Fx,
+    /// The energy a Load costs, its command row's.
+    pub load_energy: Fx,
     /// What multiplies a Load's size (Heavy Lift's; a research's new size is before it).
     pub load_mult: Fx,
     /// The share of the day's energy ATLAS's Grid disruption takes now.
@@ -60,6 +62,11 @@ fn rates(r: &Rules, g: &hh_core::GameState) -> BTreeMap<&'static str, (Amounts, 
     content().buildings.iter().map(row).collect()
 }
 
+/// The energy one run of command `id` costs, by its row.
+pub(super) fn energy_cost(id: &str) -> Fx {
+    content().command(id).and_then(|c| c.costs.get("energy")).copied().unwrap_or(Fx::ZERO)
+}
+
 impl Markets {
     pub(super) fn read(r: &Rules, g: &hh_core::GameState) -> Markets {
         use hh_core::modules::{demand, shipments, speculators};
@@ -84,6 +91,7 @@ impl Markets {
             energy: shipments::launch_energy(r, g),
             pad_days: Fx::from_int(i64::from(shipments::return_days(r, g)) + PAD_LAG),
             load: shipments::load_amount(r, g),
+            load_energy: energy_cost(roles::load()),
             load_mult: hh_core::modifiers::modifier(r, g, "cargo_capacity_mult"),
             drained: hh_core::modules::atlas::effect(g, hh_core::modules::atlas::GRID_DISRUPTION).min(Fx::ONE),
             rates: rates(r, g),

@@ -66,10 +66,8 @@ fn rank_note(r: &Rules, g: &GameState, resource: &str, rows: &[FlowRow]) -> Opti
     let made = rows
         .iter()
         .any(|x| (x.produced > Fx::ZERO || x.avg_produced > Fx::ZERO) && takes_rank(r, g, resource, &x.source));
-    (rank != 0 && made).then(|| RankNote {
-        label: format!("{} rank {}", capitalize(axis), super::stock::signed_rank(rank)),
-        value: ideology::output_factor_at(r, rank),
-    })
+    (rank != 0 && made)
+        .then(|| RankNote { label: super::stock::rank_label(axis, rank), value: ideology::output_factor_at(r, rank) })
 }
 
 /// (516) Whether what `source` made of `resource` took the rank: what buildings, projects, the

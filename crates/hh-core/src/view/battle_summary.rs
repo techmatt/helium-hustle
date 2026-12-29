@@ -190,7 +190,7 @@ pub fn summarize(r: &Rules, f: &WaveFight) -> BattleSummary {
         mix: mix.factor(rules),
         short: super::fleet_mix::short(&mix),
         ship_tech: ratio(s.combat_strength, config),
-        built: f.levers.as_ref().and_then(|l| built(r, l)),
+        built: f.levers.as_ref().map(|l| built(r, l)),
     };
     // The swarm: the wave's own units, then intel's extra ones.
     let mut units: BTreeMap<String, u32> = BTreeMap::new();
@@ -227,7 +227,7 @@ pub fn summarize(r: &Rules, f: &WaveFight) -> BattleSummary {
     let (swarm_rows, swarm_total) =
         rows(&[("wave", wave_base), ("intel_units", wave_base + extra), ("intel_rank", swarm_strength)]);
     let intel_points = swarm_total - whole(wave_base);
-    let day = f.levers.as_ref().and_then(|l| l.day.as_ref());
+    let day = f.levers.as_ref().map(|l| &l.day);
     let mut intel_ways = Vec::new();
     if let Some(d) = day.filter(|_| lost && intel_points > 0) {
         intel_ways.extend(d.jammer.then_some("swarm_jammer"));
@@ -292,19 +292,19 @@ pub fn summarize(r: &Rules, f: &WaveFight) -> BattleSummary {
 }
 
 /// The fight's own record of what built the fleet, as the view's parts.
-fn built(r: &Rules, l: &FightLevers) -> Option<Built> {
-    let d = l.day.as_ref()?;
+fn built(r: &Rules, l: &FightLevers) -> Built {
+    let d = &l.day;
     let parts = |p: &[(String, Fx)]| {
         p.iter().map(|(label, amount)| super::swarm::PartView { label: label.clone(), amount: *amount }).collect()
     };
-    Some(Built {
+    Built {
         ship_tech_parts: parts(&d.ship_tech_parts),
         points_per_year: d.points_per_year,
         shipyard_parts: parts(&d.shipyard_parts),
         alert_fill: l.alert_fill,
         concern: d.concern,
         concern_max: r.p.scouts.concern_max,
-    })
+    }
 }
 
 /// What would have helped, most points first (528, [`BattleSummary::helps`]).
@@ -332,12 +332,11 @@ fn helps(earth: &EarthSide, short: i64, intel: i64, mix: i64, levers: Option<&Fi
     lever("mix", Fx::from_int(mix));
     if let Some(l) = levers {
         lever("ship_tech", earth.strength * (ratio(l.ship_tech_most, l.ship_tech) - Fx::ONE).max(Fx::ZERO));
-        if let Some(d) = &l.day {
-            // Ship points more, as the ships they would have built.
-            let ships = |points: Fx| points.max(Fx::ZERO) * d.per_point * earth.mix * combat;
-            lever("shipyard_output", ships(d.made * (ratio(l.shipyard_most, l.shipyard) - Fx::ONE)));
-            lever("alert_level", ships(d.made_full - d.made));
-        }
+        // Ship points more, as the ships they would have built.
+        let d = &l.day;
+        let ships = |points: Fx| points.max(Fx::ZERO) * d.per_point * earth.mix * combat;
+        lever("shipyard_output", ships(d.made * (ratio(l.shipyard_most, l.shipyard) - Fx::ONE)));
+        lever("alert_level", ships(d.made_full - d.made));
     }
     out.sort_by_key(|h| std::cmp::Reverse(h.points));
     out

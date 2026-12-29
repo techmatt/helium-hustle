@@ -7,35 +7,19 @@
 // Rules: docs/rules/scouts.md; spec: docs/ui/space.md.
 
 import type { Point, ScoutView, SwarmView, WarshipView } from '../engine';
+import { LOOK } from './battleData';
 import { lerp, type Pt } from './battleDraw';
 
-/** Each sprite's longest side as 240's picker showed it beside an Earth of 480 (its
- * `DISPLAY`): the field draws every one at that ratio to the Earth it draws. */
-const SHOWN: Record<string, number> = {
-  earth: 480,
-  moon: 150,
-  picket: 72,
-  cutter: 72,
-  hornet: 72,
-  tender: 72,
-  ranger: 150,
-  carrier: 150,
-  dreadnought: 170,
-  aegis: 340, // 261: twice the Dreadnought (Matt: humanity's one supership)
-  drone: 36,
-  lancer: 64,
-  monolith: 100, // 542: a placeholder, drawn as its silhouette (no sprite yet)
-  mothership: 280,
-  scout: 56,
-  surveyor: 84,
-};
+/** Earth's and the Moon's longest side as 240's picker showed them (its `DISPLAY`); a unit's is
+ * its look's `shown`. The field draws every sprite at that ratio to the Earth it draws. */
+const BODY: Record<string, number> = { earth: 480, moon: 150 };
 
 /** The frame's look (display only, nothing a rule reads): Earth drawn at this share of
  * the area's clear disc; the frame a margin past the area so a sprite at its edge shows
  * whole; the Moon's place as a share of the area's half-sizes (upper right); a scout's
  * drift round its point (field units, days a loop); the fleet's parking orbit (its first
  * ring past Earth, the gap between rings and a ship's room on one, all in 240's picker
- * pixels like `SHOWN`, and a lap in seconds). */
+ * pixels like a look's `shown`, and a lap in seconds). */
 const EARTH_SHARE = 0.88;
 const MARGIN = 1.08;
 const MOON_AT = { x: 0.8, y: -0.66 };
@@ -59,7 +43,7 @@ export function frameOf(sw: SwarmView, w: number, h: number): Frame {
   const scale = Math.min(w / (2 * a.half_width * MARGIN), h / (2 * a.half_height * MARGIN));
   const earth = a.clear * EARTH_SHARE;
   const moon = { x: a.half_width * MOON_AT.x, y: a.half_height * MOON_AT.y };
-  return { scale, earth, moon, unit: (2 * earth) / SHOWN.earth, hw: w / 2 / scale, hh: h / 2 / scale };
+  return { scale, earth, moon, unit: (2 * earth) / BODY.earth, hw: w / 2 / scale, hh: h / 2 / scale };
 }
 
 /** `p` kept `pad` inside the canvas, so what is drawn round a point near the area's edge (a
@@ -109,7 +93,7 @@ function travel(f: Frame, a: Pt, b: Pt, k: number): { p: Pt; face: number } {
 /** A type's sprite size in field units (its longest side): units drawn `UNIT_BOOST` times
  * 240's ratio to Earth, so each type reads at a glance (Matt, 241: ships big and real). */
 const UNIT_BOOST = 1.15;
-export const sizeOf = (f: Frame, id: string): number => (SHOWN[id] ?? 60) * f.unit * (id === 'earth' || id === 'moon' ? 1 : UNIT_BOOST);
+export const sizeOf = (f: Frame, id: string): number => (BODY[id] ?? LOOK[id].shown * UNIT_BOOST) * f.unit;
 
 const pt = (p: Point): Pt => ({ x: Number(p.x), y: Number(p.y) });
 const same = (a: Point, b: Point) => a.x === b.x && a.y === b.y;

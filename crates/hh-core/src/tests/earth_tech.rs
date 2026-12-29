@@ -962,7 +962,7 @@ fn the_capstones_end_each_track_and_do_what_they_say() {
     for res in aegis.costs.keys() {
         let rate = crate::modules::projects::max_rate(&r, &g, aegis, res);
         r.apply(&mut g, &Action::SetProjectRate { project: "aegis".into(), resource: res.clone(), rate }).unwrap();
-        // 299: 75,000 credits outlast a run at the funding cap, so all but a few days' worth
+        // AEGIS takes its `fund_days` at the most a day, so all but a few days' worth
         // is paid in already (a retirement would clear the rates).
         let cost = crate::modules::projects::cost(&r, &g, aegis, res);
         g.career.projects.progress.entry("aegis".into()).or_default().insert(res.clone(), cost - rate.mul_int(5));

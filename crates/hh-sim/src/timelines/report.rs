@@ -182,16 +182,14 @@ pub fn text(r: &Read, c: &Career, timed: bool) -> String {
         .collect();
     let _ = writeln!(t, "achievements: {}", if earned.is_empty() { "none".to_string() } else { earned.join(", ") });
     for a in &hh_core::content::content().achievements {
-        for id in [a.id.clone(), format!("{}(fixed)", a.id)] {
-            let by: Vec<String> = c
-                .bests
-                .iter()
-                .filter(|(x, _, _)| x == &id)
-                .map(|(_, tl, v)| format!("t{tl} {}", v.round_to(Fx::from_f64(0.01))))
-                .collect();
-            if !by.is_empty() {
-                let _ = writeln!(t, "  best {id}: {}", by.join(", "));
-            }
+        let by: Vec<String> = c
+            .bests
+            .iter()
+            .filter(|(x, _, _)| *x == a.id)
+            .map(|(_, tl, v)| format!("t{tl} {}", v.round_to(Fx::from_f64(0.01))))
+            .collect();
+        if !by.is_empty() {
+            let _ = writeln!(t, "  best {}: {}", a.id, by.join(", "));
         }
     }
     t

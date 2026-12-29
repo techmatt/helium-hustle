@@ -2,8 +2,8 @@
 
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { type Amounts, type CommandView, type FlowRow, type Fx, type LineMath, type ProgressView, type QuestView, type ResourceView, type SentCredits, type ShortView, type View } from '../engine';
-import { boredomAmount, capitalize, held, heldSome, num, perDay, percentChange, signed, signedAt } from '../format';
+import { type Amounts, type CommandView, type Fx, type LineMath, type ProgressView, type QuestView, type SentCredits, type ShortView, type View } from '../engine';
+import { boredomAmount, capitalize, held, heldSome, num, percentChange, signed } from '../format';
 import { fillParts, panelRow, panelText } from '../panelText';
 import { storageGet, storageSet } from '../save';
 import { justMoved, pauseOffered } from '../store';
@@ -340,81 +340,6 @@ export function Section({
   );
 }
 
-/** Where a full store's surplus goes besides what is lost: "; 5 a day goes to projects; 12 a
- * day is sold for credits". */
-function surplusUse(toProjects: Fx, sold: Fx): string[] {
-  return [
-    ...(Number(toProjects) > 0 ? [panelText('resources.to_projects', { amount: num(toProjects) })] : []),
-    ...(Number(sold) > 0 ? [panelText('resources.sold', { amount: num(sold) })] : []),
-  ];
-}
-
-/** A resource's net rate while it sits at its cap: muted, marked capped (the surplus the
- * cap throws away). `compact` (the narrow Resources column, where several can be capped
- * at once): "+6" and a small "cap" tag, no wider than an ordinary "+0.2/day". */
-function CappedRate({ net, lost, toProjects, sold, compact = false, spare = false }: { net: Fx; lost: Fx; toProjects: Fx; sold: Fx; compact?: boolean; spare?: boolean }) {
-  const rate = perDay(net);
-  const amt = num(lost);
-  const title = [spare ? panelText('resources.cap_power', { amount: amt }) : panelText('resources.cap_lost', { amount: amt }), ...surplusUse(toProjects, sold)].join('; ');
-  // (`lost` is the engine's overflow, also when the cap is reached within the day.)
-  return (
-    <span class={`capped-rate${compact ? ' compact' : ''}${spare ? ' spare' : ''}`} {...tip(title)} data-capped>
-      {compact ? rate.replace('/day', '') : rate} <span class="cap-mark">{compact ? 'cap' : '(capped)'}</span>
-    </span>
-  );
-}
-
-/** A resource's net rate while it sits at its cap and none of its surplus is lost: it funds
- * projects ("Send excess production to projects"), marked "to projects" (329; it read a plain
- * "+12/day" at 500/500), or sells for credits (the Power Export Treaty), marked "sold" (489). */
-function UsedRate({ net, toProjects, sold, compact = false }: { net: Fx; toProjects: Fx; sold: Fx; compact?: boolean }) {
-  const rate = perDay(net);
-  const selling = Number(sold) > 0;
-  const mark = selling ? (compact ? 'sold' : '(sold)') : compact ? 'proj' : panelText('resources.to_projects_tag');
-  return (
-    <span
-      class={`capped-rate${compact ? ' compact' : ''}${selling ? ' spare' : ''}`}
-      {...tip(panelText('resources.at_cap', { where: surplusUse(toProjects, sold).join('; ') }))}
-      data-to-projects={Number(toProjects) > 0 ? '' : undefined}
-      data-sold={selling ? '' : undefined}
-    >
-      {compact ? rate.replace('/day', '') : rate} <span class="cap-mark">{mark}</span>
-    </span>
-  );
-}
-
-/** A rate below the stock's change: demand the day leaves unmet (a brownout reads its
- * shortfall, not 0). The actual change is in the tooltip. */
-function ShortRate({ rate, unmet, change, compact = false }: { rate: Fx; unmet: Fx; change: Fx; compact?: boolean }) {
-  const shown = perDay(rate);
-  const title = panelText('resources.short', { unmet: num(unmet), change: perDay(change) });
-  return (
-    <span class={`short-rate${compact ? ' compact' : ''}`} {...tip(title)} data-short>
-      {compact ? shown.replace('/day', '') : shown} <span class="cap-mark">{compact ? 'short' : '(short)'}</span>
-    </span>
-  );
-}
-
-/** Whether a resource's rate reads as capped: production thrown away at its cap (never
- * boredom, whose cap ends the run). */
-export function isCapped(r: ResourceView): boolean {
-  return r.id !== 'boredom' && Number(r.overflow) > 0;
-}
-
-/** Whether a resource sits at its cap with its surplus going to projects or sold (489). */
-export function surplusUsed(r: ResourceView): boolean {
-  return r.id !== 'boredom' && (Number(r.to_projects) > 0 || Number(r.sold) > 0);
-}
-
-/** A resource's engine rate as shown in Resources and the status bar: capped (the
- * surplus, muted; Energy's green as spare power), short (demand left unmet) or plain. */
-export function RateCell({ r, compact = false }: { r: ResourceView; compact?: boolean }) {
-  if (isCapped(r)) return <CappedRate net={r.per_day} lost={r.overflow} toProjects={r.to_projects} sold={r.sold} compact={compact} spare={r.id === 'energy'} />;
-  if (surplusUsed(r)) return <UsedRate net={r.per_day} toProjects={r.to_projects} sold={r.sold} compact={compact} />;
-  if (Number(r.unmet) > 0) return <ShortRate rate={r.per_day} unmet={r.unmet} change={r.change_per_day} compact={compact} />;
-  return <>{perDay(r.per_day)}</>;
-}
-
 /** Whether the nav tile (and so the panel) `id` shows. */
 export function navShown(v: View, id: string): boolean {
   return v.nav.some((t) => t.id === id && t.visible);
@@ -547,109 +472,6 @@ export function shortText(v: View, s: ShortView, own = false): string {
   if (own) return Number(s.ran) > 0 ? panelText('resources.ran_at_needed', { share: ranPercent(s.ran), need }) : need;
   const ran = Number(s.ran) > 0 ? panelText('resources.ran_at', { share: ranPercent(s.ran) }) : panelText('resources.did_not_run');
   return `${s.label} ${ran}: ${need}`;
-}
-
-/** A resource's breakdown: each source (+) and sink (−) per day, net per source, the last
- * day's and (with `avg`) the rolling average's; then who went short of it. With `net`
- * (Stats, Matt Dec 14) the table opens with a Net row, the sum of each column's sources. (496,
- * Matt) What a full store threw away is no source: a gray row of its own, unsigned, above them. */
-export function Breakdown({ v, id, avg = false, net = false }: { v: View; id: string; avg?: boolean; net?: boolean }) {
-  const b = v.breakdown.find((x) => x.resource === id);
-  // Boredom at its rate's two places (format.ts, boredomRate): +0.01/day is growth, not nothing.
-  const signed = (x: number) => signedAt(x, id === 'boredom' ? 2 : 1);
-  const shows = (r: FlowRow) =>
-    !!signed(Number(r.produced) - Number(r.consumed)) || (avg && !!signed(Number(r.avg_produced) - Number(r.avg_consumed)));
-  const lost = b?.rows.find((r) => r.source === 'cap' && shows(r));
-  const unsigned = (x: number) => signed(x).replace(/^\+/, '');
-  if (!b || (!b.rows.some(shows) && b.shorts.length === 0)) return <p class="muted breakdown-empty">{panelText('resources.breakdown_empty')}</p>;
-  return (
-    <div class="breakdown" data-breakdown={id}>
-      {/* Only a shortfall to show (nothing moved): no empty table under its header. */}
-      {b.rows.some(shows) && (
-      <table class="breakdown-table">
-        <thead>
-          <tr>
-            <th />
-            <th class="num"><PanelLine id="resources.last_day" /></th>
-            {avg && <th class="num">Avg {v.flow_average_days}d</th>}
-          </tr>
-        </thead>
-        <tbody>
-          {net && <NetRow b={b} id={id} avg={avg} signed={signed} />}
-          {lost && (
-            <tr data-source="cap" class="lost">
-              <td>{lost.label}</td>
-              <td class="num">{unsigned(Number(lost.consumed) - Number(lost.produced))}</td>
-              {avg && <td class="num">{unsigned(Number(lost.avg_consumed) - Number(lost.avg_produced))}</td>}
-            </tr>
-          )}
-          {sourceRows(b.rows).map((r) => {
-            const day = Number(r.produced) - Number(r.consumed);
-            const mean = Number(r.avg_produced) - Number(r.avg_consumed);
-            // A row whose every shown cell rounds to nothing says nothing: left out.
-            if (!shows(r)) return null;
-            // Each cell its own color: a source's average can run the other way. Boredom
-            // rising is bad news, as its Resources rate reads.
-            const tone = (x: number) => ((risingIsBad(id) ? -x : x) > 0 ? 'pos' : 'neg');
-            return (
-              <tr key={r.source} data-source={r.source}>
-                <td>{r.label}</td>
-                <td class={`num ${tone(day)}`}>{signed(day)}</td>
-                {avg && <td class={`num ${tone(mean)}`}>{signed(mean)}</td>}
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-      )}
-      <BreakdownNotes v={v} b={b} />
-    </div>
-  );
-}
-
-/** What a breakdown says under its table: the rank that changes it, then who went short of it. */
-export function BreakdownNotes({ v, b }: { v: View; b: View['breakdown'][number] }) {
-  return (
-    <>
-      {b.rank && (
-        <p class="muted breakdown-rank" data-testid="breakdown-rank">
-          <PanelLine id="resources.breakdown_rank" vars={{ rank: b.rank.label, change: percentChange(b.rank.value) }} />
-        </p>
-      )}
-      {b.shorts.length > 0 && (
-        <ul class="plain breakdown-shorts">
-          {b.shorts.map((s) => (
-            <li key={s.source} {...tip(shortText(v, s))} data-short={s.source}>
-              <span class="neg">Short:</span> {s.label}
-              {Number(s.ran) > 0 ? ` at ${ranPercent(s.ran)}` : ''} · <ShortNote v={v} s={s} />
-            </li>
-          ))}
-        </ul>
-      )}
-    </>
-  );
-}
-
-/** (496) A breakdown's sources: its rows but what the cap threw away. */
-function sourceRows(rows: FlowRow[]): FlowRow[] {
-  return rows.filter((r) => r.source !== 'cap');
-}
-
-/** A breakdown's Net row: the sum of every source's last day and average (display only, the
- * engine's rows summed; 496: before the cap cuts it, as Resources' rate), set apart from the
- * rows under it. */
-function NetRow({ b, id, avg, signed }: { b: View['breakdown'][number]; id: string; avg: boolean; signed: (x: number) => string }) {
-  const rows = sourceRows(b.rows);
-  const day = rows.reduce((a, r) => a + Number(r.produced) - Number(r.consumed), 0);
-  const mean = rows.reduce((a, r) => a + Number(r.avg_produced) - Number(r.avg_consumed), 0);
-  const tone = (x: number) => ((risingIsBad(id) ? -x : x) > 0 ? 'pos' : x === 0 ? '' : 'neg');
-  return (
-    <tr class="breakdown-net" data-source="net">
-      <td>Net</td>
-      <td class={`num ${tone(day)}`}>{signed(day) || '0'}</td>
-      {avg && <td class={`num ${tone(mean)}`}>{signed(mean) || '0'}</td>}
-    </tr>
-  );
 }
 
 /** A card value's breakdown for its hover (the engine's math, display only): the base, one

@@ -36,7 +36,7 @@ impl Generalist {
     }
 
     /// A Fund line of `count` days; with `rank_line` (433), for a rank the run itself plays to
-    /// ([`Self::rank_goal`]: Act 2's `act2_rank`), `fund <axis> up to rank K`: Fund stops at
+    /// ([`Self::rank_goal`]: Act 2's `act2_rank`, or `alert`'s rank), `fund <axis> up to rank K`: Fund stops at
     /// the rank between looks, where the plain line funded on until the next look.
     pub(super) fn fund_line(&self, fund: &str, count: u32) -> Entry {
         Entry::new(Op::Command { command: fund.to_string(), target: None, count, up_to_rank: self.rank_goal })
@@ -323,7 +323,7 @@ impl Generalist {
         // The pads' fuel, when a pad half full or more waits on it (`shipper`, 335: in Act 2
         // whenever an active pad holds cargo, as the hands-free set's shipper keeps a launch's
         // propellant on hand once a pad is built).
-        let fuel = crate::agents::planner::model::FUEL;
+        let fuel = FUEL;
         let half = |x: &&hh_core::view::PadView| {
             x.cargo.mul_int(2) >= x.capacity
                 || (self.shipper && Self::act2(v) && x.cargo > Fx::ZERO && !self.opening(v))

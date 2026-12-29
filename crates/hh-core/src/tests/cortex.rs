@@ -50,7 +50,7 @@ fn points_follow_the_curve_and_spending_keeps_insight() {
     assert_eq!(g.amount(cortex::INSIGHT), f("21.5"), "a point costs no Insight");
     assert!(add(&r, &mut g, "logic-research", None).is_err(), "no free point");
     let v = r.view(&g).cortex.unwrap();
-    assert_eq!((v.points, v.spent, v.free), (2, 2, 0));
+    assert_eq!((v.points, v.free), (2, 0));
     assert_eq!(v.to_next, f("13.225"));
 }
 

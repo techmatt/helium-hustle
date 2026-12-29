@@ -193,6 +193,18 @@ pub enum Condition {
     ShipBuilt,
 }
 
+impl Condition {
+    /// The flags it reads, its parts' included.
+    pub(super) fn flags(&self) -> Vec<&str> {
+        match self {
+            Condition::FlagSet { flag } => vec![flag],
+            Condition::AllNow { all } => all.iter().flat_map(Condition::flags).collect(),
+            Condition::AllOf { sub_objectives } => sub_objectives.iter().flat_map(|s| s.condition.flags()).collect(),
+            _ => Vec::new(),
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Unlock {
@@ -301,8 +313,7 @@ pub struct Event {
     /// (display only, never read by a rule; the reward text itself says no "for good").
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub reward_permanent: bool,
-    /// A one-off event's mechanics text: what it does (may hold `{rate}`, filled for a
-    /// boredom-phase event: Burnout).
+    /// A one-off event's mechanics text: what it does.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub effect: String,
     /// A one-off event's text, its popup's (a quest has `story` instead; a `once` one-off

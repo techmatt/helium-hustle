@@ -24,7 +24,7 @@ program rows: four of its checks were stale after 430) or to what Act 1's first 
 (it plays that opening; docs/rules-changes.md), else it and qa (three passes, ~20-30 min)
 run only in a bug hunt or when the prompt asks; an item that changes a helper
 they read still fixes it, unrun. One browser at a time on this machine: several exhaust
-its memory.
+its memory. No cargo job beside e2e: section 10's checks of a line's dots and bar fail on a page that stalls (553).
 
 **The engine in Node, no browser**: import `src/wasm/hh_wasm.js` and initialize it with the
 bytes, `await m.default({ module_or_path: readFileSync('src/wasm/hh_wasm_bg.wasm') })` (after
@@ -45,7 +45,7 @@ page's speeds is most of it: what is left to cut is in 383's write-up.
 `HH_ONLY=<n>[,<n>...]` runs only those sections (what a skipped one leaves behind is set up
 directly): a changed check's own section first. **What each section checks is `scripts/e2e.mjs`'s header**; in short, run in the
 order 1, 2, 3, 6 to 12, 5, 4. Quests are named by id in content's order, never by number.
-Act 1 is one run (288): where a section needs a new run from an Act 1 scenario, `endRun()`
+Act 1 is one run (288): where a section needs a new run from an Act 1 scenario, the driver's `endRun()`
 completes the main quest by cheat through the Telescope, whose completion retires the run
 into Act 2 (as the driver's `toAct2` does from an Act 1 checkpoint).
 
@@ -80,70 +80,13 @@ earn nothing: screenshots that need real figures play on with the live autoplaye
 A story modal refuses every action and speed until read: `readStory()` reads one through
 (the driver's), `autoStory()` clicks every later one away until the page is left.
 
-- **What the game tells the player, as text:** `HH_URL=… node web/scripts/panels.mjs [START]` (~25 s)
-  writes each open panel's text and every hover card in it to `out/panels/<START>/<panel>.txt`
-  (START a named checkpoint, a quest id or a scenario; `mid_act2` by default). An audit or a
-  text pass starts from these, not from the sources.
-- **The page's handles:** a nav tile is `.nav-tile[data-nav="<panel id>"]` (`panel(id)`); `runOnly`
-  and `pickCommand` take a content command id (`cloud_compute`); a building is bought by clicking
-  its card, `.card.building[data-id="<id>"]`.
 - **A line's outcomes** are read over days with `overDays(read, days, until)`: a program lights
   one costed line a day (430), and a redraw can cover two days, so a check never counts redraws.
 - **Under load it flakes:** section 6's "guarded line built" outcome check fails beside a cargo
   build (once even with nothing beside it, then passing on a rerun). Section 1's double-click-on-Continue check has flaked once too.
-- **The driver's `speed()` repeats its click** (up to a second) until that speed shows
-  pressed: a popup opening as a pause lands refuses it, and `autoStory` reading it resumes
-  the speed before it.
-- **The late UI for screenshots:** `experiments/results/027_art_in_game/shots.mjs`
-  (`pad_loading`, cheats, ~20 s).
-- **The first speculator wave:** scenario `speculators_due` (no other scenario has pads that
-  load with the speculators unseen; He-3 caps at 20 and propellant at 30 without depots): pick
-  He-3 on both pads, launch by hand, grant He-3 and propellant as they run low (116's `check.mjs`).
-- **An item's check script** (`experiments/results/<item>/check.mjs`, 116's and 119's are
-  short) uses `cdp.mjs`'s `launch` and `driver` (its header lists the helpers: scenarios,
-  programs written and saved, real keys; `toArrival({ warships })` reaches the arrival battle; one a second script needs goes there). Start from a scenario's numbers: cheat
-  grants refuse negative amounts, so nothing can be lowered. One-offs fire only under real play (the
-  autopilot plays past popups): 112's `check_prop.mjs` takes two autopilot quest steps, then
-  launches by hand with grants and 4-day jumps. What each scenario reaches is its
-  `description` in `scenarios/<name>.json` (the Developer section's hover). Cheat grants clamp at
-  the resource's cap (boredom at its cap), so a stock above cap needs a cap building first
-  (it then stays over when the cap falls: over-cap stock, docs/rules/economy.md).
-  A popup holds the clock, so a check reads it away (`autoStory`) before timing days.
-- **An arrival wave by cheats** (273's `check.mjs`): `warships` (opens Space), `to_arrival`,
-  then a year's scene can stop the jump: read it away, jump a day until `arrival-battle`.
-- **Act 2 and First Contact:** the driver's routes. `checkpoint(quest)` loads a quest's saved
-  checkpoint (Set current quest), throwing on a stale one's `#notice`; `toAct2({ quest })`
-  reaches Act 2 paused, a day in (default 2.1's checkpoint, 2120; from an Act 1 one, such as
-  the Telescope's, its quests are completed by cheat until the Telescope's ends the run); `toFirstContact({ onRetire })` jumps to 2160 with one hand retirement from
-  2153; `clearModals({ until, on })` clicks away popups, scenes, summaries and the
-  arrival's battle (`on`: a hook per screen, qa's captures). qa's Act 2 phase uses all four.
-  These turn Cheats on, which grants the programming unlocks for good; `toAct2Plain({ inAct1 })`
-  keeps them off (new-player checks).
-  A scenario's top-level `projects` are completed, not opened (docs/scenarios.md); a project
-  the first retirement opens (the Blueprint Archive, Foundation Grant) is fundable only once
-  a run has retired, as in every state `toAct2()` reaches.
-- **Act 2 with ideology ranks** (no cheat sets them): `toAct2`, then the driver's
-  `setIdeology({ humanist: 510 })`; anything else in the state, its `editSave`.
-- **A program on Tech levels** (438's `check.mjs`): the `mid_act2` checkpoint, then the
-  cheats `{ kind: 'programming_unlocks' }` (Conditional Logic, Metaprogramming's `focus`) and
-  `{ kind: 'earth_tech_row', upgrade: '<row id>' }`, which puts a track's Tech level at that
-  row with no points; `hhDebug.program(0)` reads the pointer, outcomes and conditions per day.
-- **A programming unlock on a named checkpoint** (431): the *New game from…* starts draw only
-  with Cheats on, and Cheats own every unlock. Load the checkpoint, then switch Cheats off
-  from the reload on (`Page.addScriptToEvaluateOnNewDocument` setting `hh.cheats` to '0',
-  registered after the first load).
-- **A Cortex talent bought while paused is a draft** (376): play a day before reading
-  `view().processors`. A forced retirement can stop on a story page: to reach the next run,
-  retire by hand through `[data-testid="retire"]` (436).
-- **The Space screen's card dropdowns** are `<details data-testid="space-more-<id>">`: a
-  check script opens one by setting its `open`.
-- Edge needs an **absolute** `--user-data-dir` (the script resolves it).
-- Leaving a page fires `pagehide`, then `visibilitychange`; the page saves on both, so a
-  test editing the save does it after both, or edits `localStorage` then sets
-  `Storage.prototype.setItem = () => {}` before reloading (104's and 117's `check.mjs`),
-  or edits it, then dispatches `new StorageEvent('storage', { key: 'hh.save' })` in the
-  page: it stands down as if another tab took the career and writes nothing more, so the
-  reload reads the patch (155's `check.mjs`).
+
+Writing an item's own browser script (routes into Act 2, checkpoints, programs, saves, downloads):
+[CHECK-SCRIPTS.md](CHECK-SCRIPTS.md).
 
 `npm run unit` (Node, no page) runs `scripts/unit.mjs`, every part in `scripts/unit/` (a topic each; one runs alone too) over the client's
 pure helpers (what each group holds: `grep -n '^// ' web/scripts/unit/*.mjs`; that each picture and content row's
@@ -152,29 +95,9 @@ the text-on-background pairs in its hand-kept `PAIRS` list, in both themes, at
 4.5:1 (7:1 for `pos-text`, the Resources rates' green): a new token needs its pairs there;
 then `scripts/css.mjs`: no two top-level rules for one lone selector set the same property
 (124's second global `.card-body` restyled every card; a selector list or `@media` passes);
-then `scripts/testids.mjs`: every `data-testid` that qa.mjs, e2e.mjs, cdp.mjs and audit.mjs query is
+then `scripts/testids.mjs`: every `data-testid` that qa.mjs, qa-long.mjs, e2e.mjs, cdp.mjs and audit.mjs query is
 in `web/src` (literal or template; 250's `space-concern` went stale unseen); then `scripts/names.mjs`:
 no unused or undefined name in `web/scripts/*.mjs` or `scripts/unit/`, which `tsc`'s own run leaves out.
-
-## Driving Act 2 by hand (a one-off script)
-
-299's play-through (`experiments/results/299_ships_quests_excess_prose/`, `play.mjs`) on
-`driver()`: call `load()` before `toAct2()` (its `checkpoint()` needs the page up); a side
-quest gives no popup when it opens, only a right-column entry (`[data-side-quest]`, a click
-shows it); `hhDebug.swarm()` is null until `scouts_seen` (a `warships` cheat sets it); the
-Cortex's panel has no `data-panel` (wait on `[data-testid="cortex"]`, not `panel('cortex')`);
-a timeline-1 arrival can run to the battle's time limit, so `clearModals` clicks the battle's
-Skip (`battle-skip`, 338). An arrival wave holds no clock: `hhDebug.screens()` reads what
-holds or shows. `complete_quest` meets only the main quest; a
-goal already met (Armada's fleet share after a `warships` cheat) completes on the next day.
-
-A one-off driver feeding the page a file and catching one it offers (396's
-`experiments/results/396_menu_saves_restart_points_global_libraries/saves_check.mjs`):
-`Page.setInterceptFileChooserDialog`, click the button, then `DOM.setFileInputFiles` on the
-hidden `[data-testid="file-input"]`; a download is read by patching `URL.createObjectURL`
-through `Page.addScriptToEvaluateOnNewDocument`. A `content/panels.json` id is
-`<panel>.<line>` with one dot: a second dot fails only at engine load (the page's "Engine
-failed to load: unreachable"), so run `cargo test-fast` after adding rows.
 
 ## QA checker
 

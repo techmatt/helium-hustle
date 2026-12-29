@@ -96,7 +96,8 @@ pub struct EnemyType {
     pub speed: Fx,
     pub boss: bool,
     pub scout: bool,
-    /// Its name, look and size are a placeholder (542), labeled so in the config.
+    /// Its name, look and size are a placeholder (542), labeled so in the config: a note
+    /// for its reader, no code uses it.
     pub placeholder: bool,
     /// (319) Turns a second it circles the ship it attacks, at its own aim offset: a
     /// drone's strafing swarm. 0: it holds its spot once in reach.
@@ -113,7 +114,7 @@ pub struct Field {
     pub earth_radius: Fx,
     /// Waves arrive centered on this circle.
     pub entry_radius: Fx,
-    /// The formation: big ships on rings from `big_ring` out, small ships from `small_ring`
+    /// The formation: heavy ships on rings from `big_ring` out, light ships from `small_ring`
     /// out, each ring `ring_gap` beyond the last, ships at least `spacing` apart round it.
     pub big_ring: Fx,
     pub small_ring: Fx,

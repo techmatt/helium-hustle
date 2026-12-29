@@ -390,32 +390,29 @@ fn war_footing_raises_what_a_project_takes_a_day() {
     g.career.flags.insert(cortex::UNLOCK_FLAG.into());
     g.career.flags.insert(crate::modules::programs::LOGIC_FLAG.into());
     assert!(projects::unlocked(&r, &g, p));
-    let rate =
-        |credits: &str| Action::SetProjectRate { project: id.into(), resource: "credits".into(), rate: f(credits) };
+    let rate = |credits: Fx| Action::SetProjectRate { project: id.into(), resource: "credits".into(), rate: credits };
     let old = projects::max_rate(&r, &g, p, "credits");
-    assert_eq!(old, f("40"));
-    assert!(r.apply(&mut g, &rate("60")).is_err());
+    let raised = old * f("1.5");
+    assert!(r.apply(&mut g, &rate(old + Fx::EPSILON)).is_err());
     let energy = projects::max_rate(&r, &g, p, "energy");
-    assert_eq!(projects::max_rate(&r, &g, p, "science"), f("13.333333"));
+    let good = raised.mul_ratio(1, r.p.projects.other_divisor);
     add(&r, &mut g, "vigilance-footing").unwrap();
-    for (res, most) in
-        [("credits", f("60")), ("energy", energy * f("1.5")), ("science", f("20")), ("titanium", f("20"))]
-    {
+    for (res, most) in [("credits", raised), ("energy", energy * f("1.5")), ("science", good), ("titanium", good)] {
         assert_eq!(projects::max_rate(&r, &g, p, res), most, "{res}");
     }
     let most = |g: &GameState| r.view(g).projects.iter().find(|x| x.id == id).unwrap().max_rates["credits"];
-    assert_eq!(most(&g), f("60"), "the slider's most");
+    assert_eq!(most(&g), raised, "the slider's most");
     let paid = |g: &GameState| projects::progress(g, p).and_then(|m| m.get("credits")).copied().unwrap_or(Fx::ZERO);
     set(&mut g, "credits", "1000");
-    r.apply(&mut g, &rate("60")).unwrap();
+    r.apply(&mut g, &rate(raised)).unwrap();
     let before = paid(&g);
     r.advance(&mut g, 1);
-    assert_eq!(paid(&g) - before, f("60"), "a day at the raised most");
+    assert_eq!(paid(&g) - before, raised, "a day at the raised most");
     // The program line's `max`.
-    r.apply(&mut g, &rate("0")).unwrap();
+    r.apply(&mut g, &rate(Fx::ZERO)).unwrap();
     put(&r, &mut g, vec![act(Verb::Fund, Some(id), None, Some(Amount::All))]).unwrap();
     r.advance(&mut g, 1);
-    assert_eq!(g.run.project_rates[id]["credits"], f("60"), "`fund ... max`");
+    assert_eq!(g.run.project_rates[id]["credits"], raised, "`fund ... max`");
 }
 
 /// Passive Thermal Regeneration: each Battery makes 2 Energy a day, and its card says so.

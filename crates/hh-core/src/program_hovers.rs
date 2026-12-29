@@ -371,6 +371,8 @@ impl Line<'_> {
                     }
                     // 532: inside braces only a hover tells a line's lock (`push` words it).
                     Verb::LoadTalents if self.inline => self.push(span(&w[2..]), "thing", None, false, Vec::new()),
+                    Verb::SetGameSpeed if self.inline => self.push(span(&w[2..]), "thing", None, false, Vec::new()),
+                    Verb::PayAtlas if self.inline => self.push(span(&w[1..]), "thing", None, false, Vec::new()),
                     Verb::PayAtlas | Verb::LoadTalents | Verb::Retire | Verb::SetGameSpeed => {}
                 }
             }

@@ -13,8 +13,8 @@ level over `concern_max`.
 **Shipyard output** `K` (Matt, 255; `scouts::points_per_year`) is its own curve by the calendar,
 not Earth Tech's points: `K = (production_base + production_growth × years) × L` (327:
 255's 300 and 12 times 2, the player's ship price then; 339 lowered the player's price alone
-(Matt's option b of 337), so the yards keep their output and the player builds about a ship
-a timeline: [../scaffold-battle.md](../scaffold-battle.md), *Arrival*), `years`
+(Matt's option b of 337), so the yards keep their output:
+[../scaffold-battle.md](../scaffold-battle.md), *Arrival*), `years`
 the calendar years since 2100 (calendar day 0), and `L` the level multiplier
 (`earth_production_mult`: Total Mobilization, the Industry track's lever, the Orbital Drydock's copies
 ([projects-rows.md](projects-rows.md)), **shipments**, below, a Cortex talent, the Nationalist rank-10 passive, [ideology.md](ideology.md), [Achievements](achievements.md) row 4) applied at once. The state keeps the figure set on the timeline's first

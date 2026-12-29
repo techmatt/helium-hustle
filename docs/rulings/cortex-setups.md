@@ -1,6 +1,6 @@
 # Rulings: the Cortex's setups, switching and drafts
 
-Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean).
+Part of Matt's standing rulings ([index](../rulings-growth.md): what **locked** and **default** mean).
 Split from [cortex.md](cortex.md) (517): the Talents library, loading a setup in order, when a
 removed or added talent takes effect, and changes made while paused. The rules as built:
 [rules/cortex.md](../rules/cortex.md).

@@ -49,11 +49,8 @@ pub struct MixPartView {
 /// What a Ships-group card says of its ship.
 #[derive(Debug, Clone, Serialize)]
 pub struct ShipCardView {
-    pub kind: String,
     /// `light` or `heavy`.
     pub size: &'static str,
-    /// Before the combat strength and the mix.
-    pub strength: Fx,
     pub color: Option<ColorView>,
     /// The swarm types it beats and is weak to, by name (none for a colorless ship).
     pub strong: Option<String>,
@@ -137,12 +134,10 @@ pub(super) fn card(p: &Project) -> Option<ShipCardView> {
     let c = rules.cfg.colors.list.iter().find(|c| Some(&c.id) == s.color.as_ref());
     let enemy = |id: &str| rules.cfg.enemy(id).map(|e| e.name.clone());
     Some(ShipCardView {
-        kind: kind.clone(),
         size: match s.class.size {
             Size::Light => "light",
             Size::Heavy => "heavy",
         },
-        strength: battle::unit_strength(rules, kind),
         color: c.map(|c| color(&c.id)),
         strong: c.and_then(|c| enemy(&c.strong)),
         weak: c.and_then(|c| enemy(&c.weak)),

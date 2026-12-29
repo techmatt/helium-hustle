@@ -19,10 +19,11 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import type { Part, ScoutView, SwarmView, View } from '../engine';
 import { alertPercent, heldSome, mult, num, small, span, yearOf } from '../format';
-import { arrivalBattleDone, clickingThrough, playerPaused, waveBattleDone, type Store } from '../store';
+import { arrivalBattleDone, clickingThrough, playerPaused, type Store } from '../store';
 import { Bar, PanelLine, navShown, shipPoints } from './common';
 import { ArrivalBattle } from './ArrivalBattle';
 import { summaryFor } from './BattleSummary';
+import { WaveBattle } from './WaveBattle';
 import { artUrl, typeDoes, typeName } from './spaceDraw';
 import { SpaceFleet } from './flock/space';
 import type { Takeover } from './Takeover';
@@ -530,19 +531,7 @@ function Scouts({ sw, v }: { sw: SwarmView; v: View }) {
 
 /** The arrival wave being fought now, on this screen (250). */
 function Battle({ s }: { s: Store }) {
-  if (s.wave)
-    return (
-      <ArrivalBattle
-        key={`wave-${s.wave.wave}-${s.wave.day}`}
-        year={yearOf(s.wave.day, s.view.saga.start_year, s.view.saga.days_per_year)}
-        fight={s.wave}
-        onDone={waveBattleDone}
-        auto={clickingThrough()}
-        held={s.storyPages.length > 0}
-        embedded
-        {...summaryFor(s, s.wave)}
-      />
-    );
+  if (s.wave) return <WaveBattle s={s} embedded />;
   const end = s.fall?.summary.end;
   if (!end || end.battles.length === 0) return null;
   const fight = end.battles[end.battles.length - 1];

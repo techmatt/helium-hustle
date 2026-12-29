@@ -119,8 +119,8 @@ impl<'a> Player<'a> {
         self.watch.as_ref().expect("just built")
     }
 
-    /// The view with the rules and state (326: the generalist's Telescope worth reads the
-    /// alert level and the calendar's production off the state, as its prices do).
+    /// The view with the rules and state (326: the generalist's alert rank, project worths
+    /// and building pick read more than the view shows, as its prices do).
     pub fn view_rules_state(&mut self) -> (&View, &Rules, &hh_core::GameState) {
         self.view();
         (self.view.as_ref().expect("just built"), &self.s.rules, &self.s.state)
@@ -900,7 +900,7 @@ mod tiers {
 
     /// A regression guard, not the tiers' measure: on one seed and three runs, no tier gets
     /// farther than the one above it (ties pass). The measure is the fleet held at the
-    /// arrival over timelines 2-4 on paired seeds (433, Matt; `scripts/tiers.py`,
+    /// arrival over timelines 2-4 on paired seeds (433, Matt; `scripts/farm_pair.py`,
     /// docs/rulings/sim-players.md): too long for a test. An economy change that turns this
     /// red calls for `the_guard_over_many_seeds`, then that read, never for tuning the
     /// players to seed 1. Casual also still buys research in run 1.

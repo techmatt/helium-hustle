@@ -35,7 +35,7 @@ plays each file for the built-in `configs/sim/handsoff_loadout.txt` (no commas i
 skilled`, or a spec with `commit` 1 Nationalist, 2 Humanist, 3 Rationalist; the expert's
 `strat=` names its stored strategies). After 1.6: `axes --skills skilled --window DAYS`
 plays each case on from rank 5 (or DAYS) and tables what it made and when the Telescope
-finished (178). The three-run arc's bars (180) are gone with the arc: Act 1 is one run (288), ended by
+finished (178). Act 1 is one run (288), ended by
 the Telescope; `--follow --last-run N` still plays to run N's end, runs 2 on being Act 2's
 ([planner.md](planner.md), *The reference opening*). A funding wall: `trace --agents <spec> --at
 T` at a tick late in the Act 1 run (`progress:`).
@@ -79,7 +79,7 @@ each commit (a doc-only one too) waits for the bundle's build, ~100 s cold, ~36 
 90 s: farm a batch of reads after one commit; a read under a minute locally loses then.
 **A tier's fleet** (433): `timelines --timelines 4 --player TIER --ideology AXIS --json --lean`,
 the fleet that met each arrival in `falls[].end.fleet_strength` (its timeline `end.number`),
-paired by `python scripts/tiers.py BASE.jsonl ARM.jsonl ...`: 24 seeds farmed ~45-60 s,
+paired by `python scripts/farm_pair.py --mean 2-4 --keys strength BASE=F ARM=F ...`: 24 seeds farmed ~45-60 s,
 48 seeds ~90 s (a commit's first farm job 3-7 min; 484's grown careers: 24 seeds 75-210 s).
 
 **An adversary's cost to the player's fleet** (307): `hh-sim timelines --json` gives each
@@ -105,7 +105,7 @@ player's Ships-group completions by wave 1's day; N less P the yards'), each wav
 (b: the ships that met it); `timelines --json` has each timeline's `fleet.ships` and
 `own_ships`. `scripts/falls.py` reads either ([experiments.md](experiments.md), *Farm reads*).
 
-**Ship cost reads, Battle odds, Arms of `configs/battle.json`** (`scripts/shipcal/`, `hh-sim
+**What a mix is worth, battle odds, arms of `configs/battle.json`** (`hh-sim battle even`, `hh-sim
 odds`, `--battle-config F`): [experiments-costs-battle.md](experiments-costs-battle.md).
 
 **Achievement calibration** (321): `timelines --json` carries each entry's best per
@@ -131,8 +131,7 @@ debug build ([generalist-ships.md](generalist-ships.md)); `timelines --json` car
 `ship_funding` (credits by project, credits spent by source, days at the cap, the looks).
 Where a single timeline's credits went: `trace --agents skilled --first-seed S --at T` at a
 tick in that timeline, or `trace --economy --timeline T --max-ticks M` for its runs over time
-(345: a run number restarts in each timeline and a plain trace stops at its retirements, so
-340's `--economy --run N` printed nothing). 340's `summ.py` tables a `timelines --json` farm (falls, own ships, strength,
+(a run number restarts in each timeline, 345). 340's `summ.py` tables a `timelines --json` farm (falls, own ships, strength,
 launches, ship credits) and pairs it against a base; its first fall is any ending but `fell`
 (`super` and `victory` too), `scripts/falls.py`'s only `won`.
 
@@ -164,8 +163,7 @@ those axes read `waves` or `credits`. A measure near the changed number
 player's views (7% the day played on a copy), 9% its decisions, 11% `timelines`' own per-day
 reads (400's profile of a 3-timeline career); 96 seeds forked at timeline 3 for 2
 timelines, two arms, ~10 min on 6 threads.
-Before `ab` a content arm was a commit farmed whole (each new commit's first farm also builds
-it and its bundle, minutes). Times and the profile:
+Times and the profile:
 [394](../experiments/results/394_ab_eval_profiling_and_speed/README.md).
 
 **An audit of every rule against what the game shows** (488): five readers by area, then five

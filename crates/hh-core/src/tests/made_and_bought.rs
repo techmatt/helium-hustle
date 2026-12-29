@@ -154,17 +154,22 @@ fn only_science_is_made_by_commands_under_a_production_bonus() {
     }
 }
 
-/// Done-when: 40 credits a day and 40 / 3 of another good; War Footing's 60 and exactly 20, on
-/// the Projects panel with what raised it, and by its wording on the Cortex and in Stats.
+/// Done-when: the most a day of credits, another good and energy; War Footing's half as much
+/// again, on the Projects panel with what raised it, and by its wording on the Cortex and in Stats.
 #[test]
 fn war_footing_funds_half_again_as_much() {
     let r = rules();
     let mut g = super::revealed(&r, 7);
     let p = content().project("science_institute_grant").unwrap();
     let most = |g: &GameState| ["credits", "science", "energy"].map(|res| projects::max_rate(&r, g, p, res));
-    assert_eq!(most(&g), [f("40"), f("13.333333"), f("50")]);
+    let caps = |times: Fx| {
+        let p = &r.p.projects;
+        let credits = p.credits_per_day * times;
+        [credits, credits.mul_ratio(1, p.other_divisor), p.energy_per_day * times]
+    };
+    assert_eq!(most(&g), caps(Fx::ONE));
     hold(&mut g, "vigilance-footing", None);
-    assert_eq!(most(&g), [f("60"), f("20"), f("75")]);
+    assert_eq!(most(&g), caps(f("1.5")));
     let v = r.view(&g);
     let card = v.projects.iter().find(|x| x.id == p.id).unwrap();
     let from: Vec<_> = card.max_factors.iter().map(|x| (x.label.as_str(), x.value)).collect();

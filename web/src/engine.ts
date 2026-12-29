@@ -155,7 +155,6 @@ export interface BuildingView {
   produces: Amounts;
   upkeep: Amounts;
   stores: Amounts;
-  grants: Amounts;
   /** The card's effect lines at what one copy gives this run, with their math. */
   lines: EffectLine[];
   /** What one copy does beyond those (289): a command it upgrades, a system, what it opens. */
@@ -589,12 +588,10 @@ export interface ProgramView {
 }
 
 /** A program tab's light: green every run was in full, yellow some were short or
- * skipped, red nothing useful ran (`steps`: the day's runs, one per processor on its line).
+ * skipped, red nothing useful ran.
  * `tip` is the hover, written by the engine. */
 export interface ProgramStatus {
   light: 'green' | 'yellow' | 'red';
-  steps: number;
-  full: number;
   tip: string;
 }
 
@@ -942,9 +939,7 @@ export interface FleetMixView {
 
 /** What a Ships-group card says of its ship (542). */
 export interface ShipCardView {
-  kind: string;
   size: 'light' | 'heavy';
-  strength: Fx;
   color: ColorView | null;
   /** The swarm types it beats and is weak to, by name, and its damage to each (1: normal). */
   strong: string | null;
@@ -1047,13 +1042,10 @@ export interface StoryView {
   reward: string;
   /** Its reward lasts the whole career: "Reward (permanent):" (357). */
   reward_permanent?: boolean;
-  /** A one-off event's mechanics text: what it does (empty on a quest). May hold `{rate}`:
-   * fill it with `fillRate` (format.ts). */
+  /** A one-off event's mechanics text: what it does (empty on a quest). */
   effect: string;
   /** A one-off event's text (empty on a quest, and on a one-off with a `story`). */
   body: string;
-  /** A boredom-phase event's (Burnout's) boredom per day, for `{rate}`; null for the rest. */
-  rate?: Fx | null;
   /** A quest's (or a once one-off's) story panels, shown when it began. */
   story?: string[];
   /** A quest's payoff panels (chain or side), its completion modal's text (empty: that modal shows
@@ -1265,11 +1257,7 @@ export interface LastRun {
   forced: boolean;
   /** Act 1's end (288): the Telescope retired it; the act scene tells it, no run summary. */
   act1_end?: boolean;
-  /** (363) Warnings its forced retirement left unseen (Running on Fumes on its last day). */
-  unseen?: string[];
   stats: RunStats;
-  /** Each axis's rank as it ended. */
-  ideology_ranks?: Record<string, number>;
   /** (532) An ideology ended it below 0, so it went back to 0. */
   ideology_reset?: boolean;
   /** (526) Its last credits, sent to Earth's shipyards (absent: none went). */
@@ -1348,7 +1336,6 @@ export interface TimelineView {
   day: number;
   /** The calendar day the swarm arrives. */
   arrival: number;
-  strength: Fx;
   /** Earth Tech made this timeline: what was sent (funnel, Proving Grounds), not passive. */
   earth_tech_made: Fx;
   super_timeline: boolean;
@@ -1380,10 +1367,10 @@ export interface TimelineEnd {
   days: number;
   year: number;
   earth_tech_made: Fx;
-  strength: Fx;
   /** `fell`, `won` (232: the arrival's last wave beaten), `super` or `victory`. */
   outcome: string;
-  /** Credits earned in all its runs, and each axis's positive investment (the records' measures). */
+  /** Credits earned in all its runs (the credit record counts them without its own bonus, hh-core
+   * `TimelineEnd::credits_base`), and each axis's positive investment (the ideology records' measure). */
   credits_earned: Fx;
   invested: Record<string, Fx>;
   /** The arrival's waves fought (232; the battle view replays the last), Earth's warships
@@ -1715,10 +1702,9 @@ export interface CortexPlanView {
 /** The Cortex (hh-core `view::cortex`, docs/rules/cortex.md): null until its unlock. */
 export interface CortexView {
   insight: Fx;
-  /** Talent points earned, spent and free in the build (the queued plan, or the active
+  /** Talent points earned and free in the build (the queued plan, or the active
    * setup with none queued). */
   points: number;
-  spent: number;
   free: number;
   /** (408) Talents (ranks plus Theorems) active now; those the build adds and takes away at
    * the retirement (by rank; a draft's own additions start at Resume), split parts
@@ -2181,9 +2167,6 @@ export interface BattleStart {
   wave?: number;
   /** Units the swarm's intel adds to the wave (232). */
   extra?: { unit: string; count: number }[];
-  /** Timeline 1's wave 1 (299): the wave comes again each time it is wiped out, until
-   * Earth's fleet is gone. */
-  endless?: boolean;
 }
 
 /** `hh_core::state::WaveFight` (232): one arrival wave fought, its start (the view replays it). */
@@ -2196,8 +2179,6 @@ export interface WaveFight {
   ships_left: number;
   ticks: number;
   fingerprint: string;
-  /** Earth's production-side levers as it began (278). */
-  levers?: { alert_fill: Fx; shipyard: Fx; shipyard_most: Fx; ship_tech: Fx; ship_tech_most: Fx } | null;
 }
 
 /** One line of a breakdown (250). */
@@ -2364,9 +2345,7 @@ export interface BattleSummary {
     /** Ways to lower intel the player has met and wasn't using. */
     intel_ways: ('swarm_jammer' | 'vigilance')[];
   };
-  /** Earth's strength over the swarm's. */
-  ratio: Fx;
-  /** The odds a fight at `ratio` is won (278). */
+  /** The odds the fight is won (278). */
   odds: Fx;
   /** Why a loss was lost, by what decided it (`endless`: timeline 1's first wave, never beaten); null for a win. */
   why: 'intel' | 'few' | 'hull' | 'mix' | 'chance' | 'endless' | null;

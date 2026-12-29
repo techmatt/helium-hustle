@@ -16,8 +16,8 @@ excess production funding projects: [projects-ships.md](projects-ships.md).
   timeline's end unless a super timeline follows ([timeline.md](timeline.md)). Act 1 shares
   timeline 1's book: a `timeline` project completed in Act 1 (the Telescope) still counts as
   completed after the reveal, until timeline 1 ends.
-- `forever`: kept through every timeline end, progress and completions both (271: Fringe
-  R8's "Lasting research", no longer offered once completed).
+- `forever`: kept through every timeline end, progress and completions both (271: Earth
+  Tech's "Lasting research", no longer offered once completed).
 
 Funding rates always live in the run: every project's rates are zero at the start of each
 run, so a `timeline` project must be funded again after a retirement (its progress stays).
@@ -34,7 +34,7 @@ is refused), so one set of conditions serves quests and projects. Today's rows u
 | `research_completed` | the item is bought this run ([research.md](research.md)) |
 | `flag_set` | the flag holds: a career flag (the Science Institute Grant's `swarm_revealed`, 448; the Orbital Drydock's `yards_fed`, 550), a live `flag` reward's ([projects-rewards.md](projects-rewards.md)) or a held Earth Tech `flag` (its card reads "Needs <flag>") |
 | `earth_tech` | the timeline holds the Earth Tech upgrade or picked part `tech` (every project a row opens: [earth_tech_rows.md](earth_tech_rows.md)) |
-| `all_now` | the Ships group (299): Earth's Armada active or done, and `earth_builds` (Earth builds the class this timeline) or AEGIS's `earth_tech` |
+| `all_now` | several at once: a heavy ship and AEGIS (299, 542; a light ship is `quest_active` alone): Earth's Armada active or done, and `earth_builds` (Earth builds the class this timeline) or AEGIS's `earth_tech` |
 
 **Cost and the most a day.** The first completion costs `costs`. A repeatable row
 (`repeat: {cost_growth}`) multiplies every cost by `cost_growth` once per completion so
@@ -88,7 +88,7 @@ completes (466; `Run.project_until`), however it was paid.
 **Rewards** (`rewards` on the row, a list): each kind, how long it holds and how a repeatable
 row's stack: [projects-rewards.md](projects-rewards.md).
 
-Every Act 2 project is timeline-scoped (Matt, Dec 4), but Fringe R8's Lasting research (`forever`).
+Every Act 2 project is timeline-scoped (Matt, Dec 4), but Earth Tech's Lasting research (`forever`).
 
 **What the player sees.** Each project's view carries its unlock and its rewards as text,
 written by the engine from the row (a gated building shows as "Opens ..."); the Projects
@@ -129,7 +129,7 @@ waits. `fund <project> <resource> <N | max> [up to N]` (470) sets one cost's ([p
 
 ## Content
 
-`content/projects.json` (eight Ships-group classes: [projects-ships.md](projects-ships.md); the Dyson Sphere: draft, [timeline.md](timeline.md)); every
+`content/projects.json` (the Ships group, six ships and AEGIS: [projects-ships.md](projects-ships.md); the Dyson Sphere: draft, [timeline.md](timeline.md)); every
 row is `timeline` but one `forever`: Fringe's Lasting research. Each has `scope`, `unlock`, `costs`,
 `rewards` (only the Ships group's classes, the Science Institute Grant and the Orbital Drydock repeat).
 

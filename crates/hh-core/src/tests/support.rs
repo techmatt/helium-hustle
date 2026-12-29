@@ -15,6 +15,17 @@ use crate::modules::{economy, projects};
 use crate::state::{Amount, Condition, Entry, Holding, Op, Tab, VarValue, Verb};
 use crate::{Action, Fx, GameState, Rules};
 
+/// The baseline with four Data Centers at every run's start: four processors that a fall and
+/// a won timeline keep (they wipe the talents).
+pub(crate) fn four_data_centers() -> Rules {
+    let cfg = super::baseline_with(&[(
+        "economy",
+        "starting_buildings",
+        serde_json::json!({"solar_panel": 1, "data_center": 4}),
+    )]);
+    Rules::new(&cfg).unwrap()
+}
+
 /// `n` copies of `b`, owned and running, none free (a new game's starting copies are free:
 /// `verbs.rs`'s `own_free`).
 pub(crate) fn own(g: &mut GameState, b: &str, n: u32) {
@@ -111,6 +122,11 @@ pub(crate) fn rewards_told(v: &crate::view::View) -> Vec<String> {
         None => x.items.iter().map(|i| format!("{} {}", i.value, i.label)).collect::<Vec<_>>().join(", "),
     };
     v.live_rewards.iter().flat_map(|p| p.effects.iter().map(move |x| format!("{}: {}", p.name, line(x)))).collect()
+}
+
+/// Research `id`'s cost in its row.
+pub(crate) fn research_cost(id: &str) -> Fx {
+    content().research_item(id).unwrap().cost
 }
 
 /// `a` and `b` are no more than `within` apart.

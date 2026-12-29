@@ -769,8 +769,9 @@ fn load_named(line: &str) -> Result<Option<Op>, String> {
 
 /// One line (its text without indent, not blank, not a `#` note) as an instruction with
 /// no variable for its own number (a condition's variables are in the `Op`); `Err` says why
-/// it doesn't read. A line with one: [`parse_line`].
-pub fn parse_op(line: &str) -> Result<Op, String> {
+/// it doesn't read. The tests' own; the engine reads a line with [`parse_line`].
+#[cfg(test)]
+pub(crate) fn parse_op(line: &str) -> Result<Op, String> {
     match parse_line(line)? {
         (op, None) => Ok(op),
         (_, Some(v)) => Err(format!("{v} stands for the line's number: read it with its variable (parse_line)")),

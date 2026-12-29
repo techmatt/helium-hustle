@@ -1,6 +1,6 @@
 # Rulings: the Cortex, Insight and Introspect
 
-Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean).
+Part of Matt's standing rulings ([index](../rulings-growth.md): what **locked** and **default** mean).
 A new part (223). The rules as built: [rules/cortex.md](../rules/cortex.md); the talents as built,
 generated from content: [tables/talents.md](../tables/talents.md); the mock it grew
 from: [ui-views.md](ui-views.md), *Cortex mock*.

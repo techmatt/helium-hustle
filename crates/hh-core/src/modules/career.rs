@@ -199,6 +199,17 @@ impl Ending {
         Ending::ALL.iter().any(|e| e.kind() == kind)
     }
 
+    /// How the run `l` records ended.
+    pub fn of(l: &crate::state::LastRun) -> Ending {
+        if l.act1_end {
+            Ending::Act1End
+        } else if l.forced {
+            Ending::Forced
+        } else {
+            Ending::Chosen
+        }
+    }
+
     /// Its log and chronicle kind, and its `content/messages.json` row.
     pub fn kind(self) -> &'static str {
         match self {
@@ -301,7 +312,11 @@ pub fn track_known(r: &Rules, g: &GameState, t: &crate::content::EarthTechTrack)
 
 /// Starts a run on the current career (a new game, or after a retirement):
 /// the config's starting state, career bonuses, bonus buildings, the seen
-/// events' unlocks, live starting research, the program tabs as they were (549) and fresh markets.
+/// events' unlocks, live starting research and fresh markets.
+///
+/// What outlasts the old [`Run`]: the program tabs, rewound (549, `programs::new_programs`),
+/// `variables` and `kept` past `VarLife::Run` (527), Insight (`cortex::carried`) and, through the
+/// career, ideology (`ideology::carry_in`). Everything else starts from the config or `Run::default()`.
 pub fn new_run(r: &Rules, g: &mut GameState) {
     new_run_noted(r, g, None);
 }
@@ -320,8 +335,7 @@ fn new_run_noted(r: &Rules, g: &mut GameState, mut ledger: Option<&mut Ledger>) 
     let insight = super::cortex::carried(g);
     // 527: the variables that outlast a run keep their values.
     super::programs::variables::end(&mut g.run, VarLife::Run);
-    let (variables, kept) = (std::mem::take(&mut g.run.variables), std::mem::take(&mut g.run.kept));
-    let programs = std::mem::take(&mut g.run.programs);
+    let Run { variables, kept, programs, .. } = std::mem::take(&mut g.run);
     g.run = Run {
         variables,
         kept,
@@ -340,7 +354,7 @@ fn new_run_noted(r: &Rules, g: &mut GameState, mut ledger: Option<&mut Ledger>) 
         g.run.resources.insert(super::economy::LAND.to_string(), land);
         note(g, Origin::Modifier("land_gain_mult"));
     }
-    // 271: completed projects' `starting_resources` (Fringe row 8's), on top.
+    // 271: completed projects' `starting_resources` (Lasting research's), on top.
     for (p, res, v) in super::projects::starting_resources(g) {
         g.add(&res, v);
         note(g, Origin::Project(&p.id));
@@ -423,7 +437,7 @@ fn retire_noted(r: &Rules, g: &mut GameState, ending: Ending, ledger: Option<&mu
     }
     let mut told = g.run.activity.split_off(from);
     // The run's Earth Tech reaches Earth before the gap is measured (271: a row reached by
-    // the send, Fringe R5's `gap_days_mult`, then shortens the career's gap and the
+    // the send, the Retirement gaps row's `gap_days_mult`, then shortens the career's gap and the
     // calendar's alike; its upgrades date from the retirement).
     if !g.saga.victory && g.saga.timeline.is_some() {
         super::earth_tech::send(r, g);
@@ -583,7 +597,7 @@ fn gap(r: &Rules, g: &mut GameState) {
 }
 
 /// A retirement's days: `gap_days`, less the talents' `retirement_years_cut` in whole years
-/// (`days_per_year` each), never below 0, then × `gap_days_mult` (271: Fringe row 5),
+/// (`days_per_year` each), never below 0, then × `gap_days_mult` (271: the Retirement gaps row),
 /// rounded down to whole days.
 pub fn gap_len(r: &Rules, g: &GameState) -> u64 {
     let years = super::cortex::bonus(g, "retirement_years_cut").floor_int().max(0) as u64;

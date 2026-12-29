@@ -1,10 +1,19 @@
 //! The navigation tabs: each tab and whether it shows.
 
-use super::NavView;
+use serde::Serialize;
+
+use super::Text;
 use crate::content::{content, NavCondition};
 use crate::modules::{career, events};
 use crate::rules::Rules;
 use crate::state::GameState;
+
+#[derive(Debug, Clone, Serialize)]
+pub struct NavView {
+    pub id: Text,
+    pub name: Text,
+    pub visible: bool,
+}
 
 /// Every tab, in content order. A panel an event will enable at this tick's
 /// end (a research just bought, the clock paused) shows at once.

@@ -198,7 +198,7 @@ fn own_sources(r: &Rules, g: &GameState, tracks: &[TrackView], base: Fx) -> Vec<
         projects.iter().map(|(p, a)| (p.id.as_str(), p.name.clone(), *a)).collect();
     added.push(("cortex", "Knowledge Exchange (Cortex)".into(), et::cortex_research(g)));
     let axis = crate::modules::ideology::RESEARCH_AXIS;
-    let rank = format!("{} rank {}", super::numbers::capitalize(axis), crate::modules::ideology::rank(r, g, axis));
+    let rank = super::stock::rank_label(axis, crate::modules::ideology::rank(r, g, axis));
     added.push((axis, rank, crate::modules::ideology::research_added(r, g)));
     for (source, name, amount) in added.into_iter().filter(|x| x.2 > Fx::ZERO) {
         let per_day = if total == base { amount } else { total * (amount / base) };

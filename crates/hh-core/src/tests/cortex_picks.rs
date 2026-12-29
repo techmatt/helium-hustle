@@ -124,7 +124,6 @@ fn a_logic_talent_takes_a_fifth_off_every_research() {
     for (id, was) in before {
         assert_eq!(price(&g, id), was * f("0.8"), "{id}");
     }
-    assert_eq!(price(&g, "abstract_theorems_s"), f("32000"));
 }
 
 #[test]

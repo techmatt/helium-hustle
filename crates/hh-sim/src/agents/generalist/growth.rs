@@ -57,14 +57,14 @@ impl Generalist {
         if !self.grows(v) || (v.run_stats.shipments == 0 && !v.pads.iter().any(|x| x.cargo.mul_int(2) >= x.capacity)) {
             return Fx::ZERO;
         }
-        let fuel = crate::agents::planner::model::FUEL;
+        let fuel = FUEL;
         (self.fuel_stock(v) - amount(v, fuel)).max(Fx::ZERO) * unit_price(fuel)
     }
 
     /// A pad stands full and home (with the growth rule): the launch's energy comes first.
     pub(super) fn launch_due(&self, v: &View) -> bool {
         // (Each unit of propellant still to buy is a step eating 1 energy.)
-        let buys = (self.markets.fuel - amount(v, crate::agents::planner::model::FUEL)).max(Fx::ZERO);
+        let buys = (self.markets.fuel - amount(v, FUEL)).max(Fx::ZERO);
         // (519: a day's own power past two launches' has the launch's in it: a grown run shut every maker,
         // and loaded nothing, for each full pad.)
         self.grows(v)
@@ -76,7 +76,7 @@ impl Generalist {
     /// Propellant to keep on hand: a launch's for each active pad, and what the Fuel Cells
     /// burn to the next look and a few days past it.
     pub(super) fn fuel_stock(&self, v: &View) -> Fx {
-        let fuel = crate::agents::planner::model::FUEL;
+        let fuel = FUEL;
         let pads = v.pads.iter().filter(|x| x.active).count() as i64;
         let burnt = v
             .buildings
@@ -177,13 +177,13 @@ impl Generalist {
         let have = |r: &str| bal.get(r).copied().unwrap_or(Fx::ZERO);
         let m = &self.markets;
         let promotes = self.promotes(v);
-        let fuel = crate::agents::planner::model::FUEL;
+        let fuel = FUEL;
         let sells = |g: &str| self.goods(v).iter().any(|x| x == g);
         let sold: Fx =
             self.goods(v).iter().filter(|g| g.as_str() != fuel).fold(Fx::ZERO, |a, g| a + have(g).max(Fx::ZERO));
         // Energy a unit sold takes: its loading and its share of a launch's.
         let load = v.pads.iter().map(|p| p.load).max().filter(|l| *l > Fx::ZERO).unwrap_or(m.load);
-        let unit_energy = Fx::from_int(2) / load + m.energy / m.cargo;
+        let unit_energy = m.load_energy / load + m.energy / m.cargo;
         let steps = step_energy(v).mul_int(i64::from(v.processors.min(FED_STEPS)));
         let spare = have("energy") - sold * unit_energy - steps;
         let power = v
@@ -389,7 +389,7 @@ impl Generalist {
 
     /// Reads what the programs buy a day of each resource (519) into a running average of the looks.
     pub(super) fn read_buying(&mut self, v: &View) {
-        for res in ["titanium", crate::agents::planner::model::FUEL, "regolith", "ice"] {
+        for res in ["titanium", FUEL, "regolith", "ice"] {
             let buy = roles::buy(res);
             let made = v.commands.iter().find(|c| *c.id == *buy).and_then(|c| c.produces.get(res).copied());
             let steps =

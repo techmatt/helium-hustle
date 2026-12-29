@@ -368,7 +368,7 @@ fn points_ahead(r: &Rules, g: &hh_core::GameState, wait: Fx, year: i64) -> Fx {
     let to_come = t.arrival.saturating_sub(t.day) as i64;
     let left = (to_come - wait.floor_int()).max(0);
     let now = hh_core::modules::scouts::points_per_year(r, g);
-    let day = |h: &hh_core::state::TimelineEnd| h.battles.first()?.levers.as_ref()?.day.as_ref().map(|d| d.made);
+    let day = |h: &hh_core::state::TimelineEnd| Some(h.battles.first()?.levers.as_ref()?.day.made);
     let last = g.saga.history.last().and_then(day).unwrap_or(Fx::ZERO);
     let waited = now.mul_ratio(to_come - left, year);
     now.mul_ratio(left, year).max((last - t.swarm.made - waited).max(Fx::ZERO))
@@ -385,4 +385,58 @@ fn flag_strength(g: &hh_core::GameState, p: &hh_core::content::Project, wait: Fx
         .strength_scale
         .mul_int(FLAG_STRENGTH * n)
         .mul_ratio(left, t.arrival.max(1) as i64)
+}
+
+/// Battle strength (before the display scale, `waves.strength_scale`: √(hull × fire)) a row on a
+/// ticked track is worth to the fleet when it comes at a
+/// timeline's start (448; strategy): 444 took about 13 rows from the two tracks skilled ticks
+/// and about 1,950 from its fleet (447's fresh read).
+const ROW_STRENGTH: i64 = 150;
+
+/// What one more completion of project `id` that adds Earth Tech, `wait` days on, is worth to the fleet, as battle strength (448;
+/// strategy): its [`grant_points`] in rows, at [`ROW_STRENGTH`] × the share of the calendar left
+/// (a row late in a timeline has few years to build ships in). 0 with no timeline.
+fn grant_strength(r: &Rules, g: &hh_core::GameState, id: &str, wait: Fx) -> Fx {
+    let row = hh_core::modules::earth_tech::threshold(r, 1);
+    let Some(t) = g.saga.timeline.as_ref().filter(|_| row > Fx::ZERO) else { return Fx::ZERO };
+    let left = (t.arrival.saturating_sub(t.day) as i64 - wait.floor_int()).max(0);
+    let a_row = hh_core::battle::shipped().cfg.waves.strength_scale.mul_int(ROW_STRENGTH);
+    (grant_points(r, g, id, left) / row * a_row).mul_ratio(left, t.arrival.max(1) as i64)
+}
+
+/// The points one more completion of project `id` adds to the tracks by the arrival (448;
+/// strategy): a day's on the ticked tracks, those on the others at half (both its own research
+/// and what its Focus moves over, × a Theorem's part), over `left` days. 0 with no
+/// timeline.
+fn grant_points(r: &Rules, g: &hh_core::GameState, id: &str, left: i64) -> Fx {
+    use hh_core::modules::earth_tech as et;
+    let (Some(_), Some(p)) = (g.saga.timeline.as_ref(), content().project(id)) else { return Fx::ZERO };
+    let (mut own, mut share, mut direct) = (Fx::ZERO, Fx::ZERO, Fx::ZERO);
+    for reward in &p.rewards {
+        match reward {
+            ProjectReward::EarthResearchPerDay { amount } => own += *amount,
+            ProjectReward::FocusAdd { amount } => share += *amount,
+            ProjectReward::EarthTechPerDay { track, amount } => {
+                let on = et::checked(r, g).contains(&track.as_str());
+                direct += if on { *amount } else { amount.mul_ratio(1, 2) };
+            }
+            _ => {}
+        }
+    }
+    let focus = et::focus_now(r, g);
+    let (grow, ticked) = (et::passive_tracks(r, g), et::checked(r, g));
+    let n = (grow.len() as i64).max(1);
+    let k = grow.iter().filter(|t| ticked.contains(t)).count() as i64;
+    // Points a day, the unticked tracks' at half, with Earth making `e` and Focus's share `s`.
+    let day = |e: Fx, s: Fx| {
+        if ticked.is_empty() {
+            return e;
+        }
+        let s = s.min(Fx::ONE);
+        let kept = e * (Fx::ONE - s);
+        kept.mul_ratio(k, n) + kept.mul_ratio(n - k, 2 * n) + e * s * focus.mult
+    };
+    let earth = et::passive_split(r, g, et::Focus::NONE).iter().fold(Fx::ZERO, |a, x| a + x.1);
+    let gain = day(earth + own, focus.share + share) - day(earth, focus.share) + direct;
+    gain.mul_int(left)
 }

@@ -19,25 +19,25 @@ its keys while on (which and how much: [../tables/ideology.md](../tables/ideolog
 | `engine_removal_mult` | Speculator Analysis (research) | speculators each Arbitrage Engine removes a day |
 | `land_cost_mult` | Lunar Cartography (global, from Friends in High Places) | land price |
 | `storage_cap_mult` | Cortex | every cap but energy's (and boredom's) |
-| `shipment_credit_mult` | Cortex, Rapid Cycling (research, from Earth Tech), Aerospace R5's Launch pay pick | shipment payouts |
+| `shipment_credit_mult` | Cortex, Rapid Cycling (research, from Earth Tech), Earth Tech's Launch pay pick | shipment payouts |
 | `cargo_capacity_mult` | Earth Tech (Heavy Lift, the Aerospace Axiom's add-on) | a Load's cargo, a program's and a Mass Driver segment's |
 | `pad_capacity_mult` | Cortex | a pad's cargo when full ([shipments.md](shipments.md)) |
-| `ideology_gain_mult` | Achievements row 3 (282, 532), Society R2's Ideology gain pick | every Fund's push to its own axis ([ideology.md](ideology.md)) |
+| `ideology_gain_mult` | Achievements row 3 (282, 532), Earth Tech's Ideology gain pick | every Fund's push to its own axis ([ideology.md](ideology.md)) |
 | `insight_carry_mult` | the Hands-free timelines row (532, [achievements.md](achievements.md)) | the share of the Insight record a new timeline starts with ([timeline-records.md](timeline-records.md)) |
 | `boredom_growth_mult` | the Abstract Theorems research (each tier, for its run, 367), Cortex | boredom growth |
 | `ideology_cross_mult` | Earth Tech (Unity), Cortex | Fund's cross-penalty on the other axes |
 | `credit_income_mult` | Fringe Dividends, Society Axiom (Earth Tech), Cortex | Every credit the rules pay |
-| `earth_production_mult` | Earth Tech (Total Mobilization, Industry's track passive), shipments ([production.md](production.md)), Cortex, the Nationalist rank-10 passive ([ideology.md](ideology.md)), Achievements row 4 | Earth's warship points a year |
+| `earth_production_mult` | Earth Tech (Total Mobilization, Industry's track passive), shipments ([production.md](production.md)), the Orbital Drydock's copies ([projects-rows.md](projects-rows.md)), Cortex, the Nationalist rank-10 passive ([ideology.md](ideology.md)), Achievements row 4 | Earth's warship points a year |
 | `earth_concern_growth_mult`, `intel_growth_mult` | Cortex talents; Earth Tech (Society's and Fringe's track passives) | The alert level's and the swarm's intel growth ([scouts.md](scouts.md)) |
 | `warship_strength_mult` | Earth Tech (Aerospace's track passive) | human ships' hull and fire |
-| `science_output_mult` | Deep Space Telescope (global), Cortex, Earth Tech (Creative Frenzy, Fringe R8) | all the science made (499): Research Labs, projects, Theorize, Introspect's, the Cortex's and Scout Study's; never Buy Science's |
+| `science_output_mult` | Deep Space Telescope (global), Cortex, Earth Tech (Creative Frenzy, Lasting research) | all the science made (499): Research Labs, projects, Theorize, Introspect's, the Cortex's and Scout Study's; never Buy Science's |
 | `nationalist_growth_mult` | Cortex | a Fund Nationalist's push to its own axis |
 | `ideology_half_life_mult` | 2.b Friends Everywhere (Act 2 side quest) | the retirement gap's ideology half-life ([ideology.md](ideology.md)) |
 | `insight_yield_mult` | Cortex talents; Artificial Cognition and the AI Consciousness Act (global) | Insight made ([cortex.md](cortex.md)) |
 | `earth_tech_gain_mult` | Rationalist's rank-10 passive (283); Second Wave Broken (a wave achievement, [achievements.md](achievements.md)) | every point every Earth Tech track gains ([earth_tech.md](earth_tech.md)) |
 | the four `<track>_gain_mult` keys; `energy_output_mult`, `titanium_output_mult` | Cortex talents; Earth Tech (the Fringe Axioms' add-ons) | each its one rule: *Talent keys* below; [earth_tech.md](earth_tech.md) |
 | `escalation_excess_mult` | the Abstract Theorems research (each tier, for its run) | the yearly escalation's excess over ×1 ([boredom.md](boredom.md)) |
-| The rest (`humanist_growth_mult` to `land_cost_growth_mult` in `MODIFIER_KEYS`) | Cortex talents; Earth Tech's projects and research too for `fund_cost_mult`, `cloud_compute_credit_mult`, `dream_relief_mult`, and Industry R1's pick for `building_energy_upkeep_mult` | each its one rule: *Talent keys* below |
+| The rest (`humanist_growth_mult` to `land_cost_growth_mult` in `MODIFIER_KEYS`) | Cortex talents; Earth Tech's projects and research too for `fund_cost_mult`, `cloud_compute_credit_mult`, `dream_relief_mult`, and Electrochemistry's pick for `building_energy_upkeep_mult` | each its one rule: *Talent keys* below |
 | 271's keys (`run_simulations_credit_mult` to `gap_days_mult`) | Earth Tech's grid: its projects, research and rows; Achievements row 2 for `gap_days_mult` (282); a Cortex talent for `ice_extractor_output_mult` (455); the Humanist rank-10 passive for `dream_he3_mult` ([ideology.md](ideology.md)) | each its one rule: [earth_tech_rows.md](earth_tech_rows.md) |
 
 A building lists the keys that multiply its output (`output_modifiers`), and may list keys

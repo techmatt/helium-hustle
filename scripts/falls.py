@@ -27,7 +27,7 @@ only timelines 1-T (a first fall past T counts as never). `--json` prints one ro
 Standard library only. Replaces the per-item readers (326 ana.py, 330/337 falls.py, 339/340
 summ.py and the like), which stay with their write-ups; 339's `summ.py` also reads the battle
 achievements' bests. `first_fall` is the one first-fall rule: `scripts/tab.py` and
-`scripts/shipcal/bars.py` import it.
+`scripts/farm_pair.py` import it.
 """
 import argparse
 import json

@@ -353,19 +353,20 @@ fn the_hands_free_run_counts_settle_their_entries() {
     assert!(!earned(&g, "platform_vote"), "an earlier run had paid toward it (536)");
     // Paid from the first day to the last in this run.
     g.career.projects.completions.remove("power_exchange");
-    for res in ["credits", "science", "titanium", "energy"] {
-        let rate = crate::modules::projects::max_rate(&r, &g, content().project("power_exchange").unwrap(), res);
-        r.apply(&mut g, &Action::SetProjectRate { project: "power_exchange".into(), resource: res.into(), rate })
-            .unwrap();
+    let p = content().project("power_exchange").unwrap();
+    let mut days = 0;
+    for (res, cost) in &p.costs {
+        let rate = crate::modules::projects::max_rate(&r, &g, p, res);
+        days = days.max((*cost / rate).ceil_int());
+        r.apply(&mut g, &Action::SetProjectRate { project: p.id.clone(), resource: res.clone(), rate }).unwrap();
     }
     g.run.hand = None;
-    // (20,000 credits at the most a day.)
-    for _ in 0..600 {
+    for _ in 0..days + 2 {
         if done(&g).is_some() {
             break;
         }
         assert!(!earned(&g, "platform_vote"));
-        for res in ["credits", "science", "titanium", "energy"] {
+        for res in p.costs.keys() {
             set(&mut g, res, "100");
         }
         set(&mut g, "boredom", "0");

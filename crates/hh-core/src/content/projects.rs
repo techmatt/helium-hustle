@@ -99,7 +99,7 @@ pub enum ProjectReward {
     DemandNudge {
         amount: Fx,
     },
-    /// `resources` added at the start of every run while completed (271: Fringe row 8's
+    /// `resources` added at the start of every run while completed (271: Lasting research's
     /// project, a career-long `forever` one).
     StartingResources {
         resources: Amounts,

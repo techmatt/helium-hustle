@@ -8,7 +8,6 @@ import {
   decimalOf,
   delta,
   fadeYears,
-  fillRate,
   held,
   heldSome,
   mixPercent,
@@ -90,9 +89,6 @@ for (const [n, want] of heldCases) assert.equal(held(n), want, `held(${n})`);
 assert.equal(perDay(-2.5), '−2.5/day');
 assert.equal(perDay(0.001), '0/day');
 assert.equal(perDay(1500.4), '+1,500/day');
-// An event effect's `{rate}` reads as Stats shows boredom growth: 0.199 is +0.2, not a floored 0.19.
-assert.equal(fillRate('Current rate: {rate}.', '0.199'), 'Current rate: +0.2/day.');
-assert.equal(fillRate('No {rate} here.', null), 'No {rate} here.');
 // The Resources panel's order: energy, credits, land, boredom, processors, then the engine's
 // order; an id not a resource last, as given.
 {
@@ -119,7 +115,7 @@ for (const [typed, want] of [['.5', '0.5'], ['5.', '5'], ['+5', '5'], ['1e3', '1
 assert.equal(boredomText('0'), '');
 assert.equal(boredomText('-10'), '−10');
 // 423: the Ideologies fade's half-life in years, one decimal, by the game's days per year.
-assert.deepEqual([fadeYears('584.000000', 365), fadeYears(1168, 365), fadeYears(365, 365)], ['1.6', '3.2', '1.0']);
+assert.deepEqual([fadeYears('547.500000', 365), fadeYears(1168, 365), fadeYears(365, 365)], ['1.5', '3.2', '1.0']);
 // Ideology scores and ranks: a minus sign, none on a figure that shows as 0 (134).
 assert.deepEqual(['-12.5', '-0.01', '3', -2, 0].map((x) => signed(x)), ['−12.5', '0', '3', '−2', '0']);
 // A market's speculators too few to show are "<0.1", never "0" (165).

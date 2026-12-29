@@ -134,5 +134,6 @@ Encounter's `wave_won` (1), 2.6 Silence the Resonator's `battle_won`. Fixed in c
 found them only in the full lane): `tests/battle.rs` (ships of a size equal, the mix rule against played
 fights, every wave a third of each type, the fleet's closed form and build time),
 `tests/arrival.rs` (`STRONG` warships beat all three waves from timeline 2, 4 fall in wave 1;
-timeline 1 falls even with `STRONG`) and
+timeline 1 falls even with `STRONG`),
+`tests/battle_summary.rs` (the ships more a loss would have needed) and
 `tests/scouts.rs` (what Earth builds with one track open and with two; the scout-fight timing).

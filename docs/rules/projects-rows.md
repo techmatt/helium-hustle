@@ -20,8 +20,8 @@ In timeline 1 it stands from the reveal. The calendar runs without it, and what 
 opened stays: [timeline.md](timeline.md)). A capstone, it may take four or five resources, where
 most projects take at most three, energy not counted
 ([rulings/projects.md](../rulings/projects.md)).
-In a rebuild its progress carries across a timeline's runs. **Artificial Cognition** (258, Act 2's economic goal, offered while Earth Tech's Society R1
-is held, R1 since 289, R2 from 271): its first completion completes 2.2, whose `introspect` flag opens the Cortex for good
+In a rebuild its progress carries across a timeline's runs. **Artificial Cognition** (258, Act 2's economic goal, offered while its Earth Tech
+row is held): its first completion completes 2.2, whose `introspect` flag opens the Cortex for good
 ([cortex.md](cortex.md)); rebuilt each timeline for `insight_yield_mult` ×1.25 and 3 more Earth Tech a day of Earth's
 own research (444; the Laser Uplink adds 2).
 **Science Institute Grant** (Matt, Dec 22; 448): repeatable with no limit, open while the

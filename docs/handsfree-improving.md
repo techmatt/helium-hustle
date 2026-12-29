@@ -23,7 +23,8 @@ drop-one), confirm on fresh seeds. `--trace` prints the following:
 - **The same line at run days 100, 300 and 600.** Day 300 also lists the research done and
   every locked line with its reason.
 - **The 40 days after run day 600** (519): a line a day with the stocks and each program line that ran and what came of it.
-- **Each tab's lines at run day 600** with what each did that day, what it was short of, and
+  `--trace-days 780-820` lists those days instead, a program stuck on day 800, say.
+- **Each tab's lines at run day 600** (`--trace-days`' first day) with what each did that day, what it was short of, and
   how many processors run. This is where a stall shows: a Data Center unpaid, a line
   failing every pass.
 

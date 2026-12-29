@@ -170,9 +170,8 @@ pub struct FightLevers {
     pub ship_tech: Fx,
     pub ship_tech_most: Fx,
     /// (528) The rest of what the battle summary says of the day, kept here since the day before
-    /// can differ (a retirement's gap may run up to the arrival); none in an older save's fight.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub day: Option<FightDay>,
+    /// can differ (a retirement's gap may run up to the arrival).
+    pub day: FightDay,
 }
 
 /// What stood behind Earth's fleet as a wave began (528, docs/ui/battle-summary.md). Display only.

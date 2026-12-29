@@ -53,9 +53,7 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   with its first candidate, before tuning on it: the tier, autopilot, live and hands-off tests
   play Act 1's one long run and show tutorial fallout first (310 gated its levers to Act 2).
   A change to a launch pad's size, return or fuel, or to anything else the first run is played
-  by, also runs `npm run e2e`: it plays that opening (501's 80-cargo pad stalled it). `e2e.mjs` and
-  `qa.mjs` hold a launch's propellant and a Load's cargo as literals, and `e2e.mjs` the days Market
-  Cornering takes at full funding: a change to any of them edits those too.
+  by, also runs `npm run e2e`: it plays that opening (501's 80-cargo pad stalled it).
   A change to how programs run reworks the generalist before any hands-free read: it plays
   every career up to the hand-over, so a set read behind a stalled generalist says nothing
   about the set (430). It also runs `npm run e2e` (~2.5-3.5 min; its program sections
@@ -86,7 +84,10 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   -p hh-sim` (failing pins write their games to `out/hh-sim-tests/`), then `python
   scripts/set_pins.py` copies them in, whatever the build plays, so first say why each game
   moved: one that shouldn't have is a bug (457; a change to what the state holds moves them all, and
-  *Golden plays the same* in [experiments-baseline.md](experiments-baseline.md) shows play didn't) (it prints each games file's time and warns on one older
+  *Golden plays the same* in [experiments-baseline.md](experiments-baseline.md) shows play didn't).
+  A change to what a new run starts with (549: the program tabs kept) moves them with no player's code
+  touched: `scripts/farm_diff.py`, then `scripts/farm_pair.py`, on a few paired seeds tells changed play from
+  changed state. (`set_pins.py` prints each games file's time and warns on one older
   than the rest: the ladder's and hands-off files are written only by the slow lane). A red hands-off loadout test needs a new loadout, not a
   patch (a search: `experiments/results/113_handsoff_loadout_research/`): `hh-sim trace --agents handsoff --at T` shows the wall; report it.
   The tiers' guard (`agents::tiers::no_tier_passes_the_one_above_it`, slow lane: one seed, three
@@ -97,7 +98,7 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   before: the new rule stalls a player; `hh-sim trace --player medium --seed 1 --retirements 3
   --max-ticks 8000` on both sides shows where, and where the prompt allows a retune, the stall is fixed for every
   seed, never tuned to one (501: a lone pad left on a good hardly made). Either way take the tiers' measure
-  (`scripts/tiers.py`, [experiments-costs.md](experiments-costs.md), *A tier's fleet*) and report it.
+  (`scripts/farm_pair.py`, [experiments-costs.md](experiments-costs.md), *A tier's fleet*) and report it.
 - **The sim players need nothing regenerated** (Matt, 2026-12-03; 221): casual, medium and
   skilled are the generalist, plain heuristics with no stored strategy. The full lane
   rebuilds stale debug checkpoints into the tree (another revision, config, spec, player
@@ -113,10 +114,8 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
 - **A param** added, removed or re-ranged: `target/debug/hh-sim.exe params --write` (after a
   `cargo test-fast`) regenerates the `docs/rules/` param tables, before `cargo test-all` (a test
   checks the tables).
-- **A new `Unlock` or `Condition`** (`crates/hh-core/src/content/events.rs`): the compiler names
-  most places to add it (`content/check.rs`, `modules/events.rs`, `view/projects.rs`; in `hh-sim`,
-  `effect_rows.rs` and `gates.rs`). It can't name `quest_wants` in `agents/side.rs` (whether the side
-  layer pursues it) or the tables in `docs/rules/events.md` and `events-conditions.md`.
+- **A new `Unlock` or `Condition`:** the files it touches are in [extending.md](extending.md), under
+  *A new module*.
 - **Names outside `content/`:** content ids appear in `configs/sim/`, the sim agents, tests and
   `web/scripts/e2e.mjs`, and program text in write-ups that tests read: `git grep` before
   removing or renaming. A content change re-checks the scenarios tests assert on

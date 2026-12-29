@@ -1,14 +1,14 @@
 # Experiment costs and recipes: battle reads
 
-What a battle or ship-cost read costs on this machine and its recipe. Split from
+What a battle read costs on this machine and its recipe. Split from
 [experiments-costs.md](experiments-costs.md) (every other read's cost and recipe); the
 battle rules: [rules/arrival.md](rules/arrival.md).
 
 **What a mix is worth** (542): `hh-sim battle even --fleets F.json [--wave W] [--against
 drone=60]` finds, by halving, the size at which each fleet wins half its fights, and prints its
 strength before the mix against the wave's (its *worth*); 15 fleets a wave in ~3 s on 6
-threads. `scripts/shipcal/bars.py`: timeline 1's wave-1 wins, the first wave-1 win and the first
-fall from a farm's `timelines --json` records.
+threads. The first win and the first wave 1 won, from a farm's `timelines --json` records:
+`python scripts/farm_pair.py win NAME=FILE ...`.
 
 **Battle odds** (278): `hh-sim odds collect` keeps every arrival wave's start from skilled
 careers (`--knobs K=V`; 12 seeds × 4 timelines ~2 min on 6
@@ -28,6 +28,6 @@ fights) ~50 s on 3 threads. A
 
 **Arms of `configs/battle.json`** (337): any hh-sim read takes `--battle-config F`, farm
 reads too; no rebuild or off-branch commit. A `waves.swarm_scale` arm refits `strength_scale` (old scale × old strength ÷ new):
-[551's arms.py](../experiments/results/551_fleet_balance_two_ways/arms.py) writes one file a scale. 24 seeds × 6 timelines take ~3-4 min a player on
+`python scripts/battle_arms.py experiments/results/<item>/farm SCALE ...` writes one file a scale. 24 seeds × 6 timelines take ~3-4 min a player on
 this box; a step of 0.2 in the scale can move a median first win by a timeline, so 24 careers don't settle it (551). Threats and `strength_scale` move no fall (342:
 a threats-only arm replayed main's falls exactly); costs do.

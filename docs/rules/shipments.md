@@ -102,7 +102,7 @@ Load Pads serves pads in this order of their goods (within a good the fullest th
 short stockpile goes to the higher-priority good's pads first; each pad still loads only its
 own good. It doesn't pick a new pad's good (a new pad has No cargo).
 
-**The Mass Driver** (Matt's grid, Aerospace R7; 271, reworked in 513). One launcher,
+**The Mass Driver** (Earth Tech, Aerospace; 271, reworked in 513). One launcher,
 built in segments (the `mass_driver` building), carrying one good the player picks
 (`set_mass_driver_good`; refused with no segment, a good not tradeable or one the active quest
 holds pads off; switching to another good returns its cargo to the old good's stockpile). Each day
@@ -163,7 +163,7 @@ carrying 20 titanium) and 1.4 Full Load (a full pad of He-3) teach.
 
 Modifiers read ([modifiers.md](modifiers.md)): `launch_fuel_mult` and `launch_energy_mult`
 (Momentum Tether), `pad_return_mult` and `driver_energy_mult` (Rapid Cycling), `cargo_capacity_mult` (Earth Tech's Heavy Lift and the Aerospace Axiom's add-on),
-`shipment_credit_mult` (the Cortex's talents, [cortex.md](cortex.md); Rapid Cycling; Aerospace R5's Launch pay pick),
+`shipment_credit_mult` (the Cortex's talents, [cortex.md](cortex.md); Rapid Cycling; Aerospace's Launch pay pick),
 `pad_capacity_mult` (the Cortex's).
 
 ## Content

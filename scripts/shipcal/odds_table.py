@@ -1,8 +1,7 @@
 """`hh-sim odds read` rows tabled: per target ratio (and per wave), the measured win rate
 with its SE, against the mean of each fight's shown odds over the bin (r^k/(1+r^k) at
 each fight's own ratio, k = ln 9 / ln R90; not the odds at the bin's mean ratio). Also the
-max |measured - shown| over bins with 100+ fights. 319's odds_table.py
-(experiments/results/319_battle_overhaul/), unchanged but for reading UTF-8.
+max |measured - shown| over bins with 100+ fights.
 
 usage: python scripts/shipcal/odds_table.py ROWS.csv R90 [--markdown] [--scale a,b,c]
 --scale: preview new threats (each wave's ratio divided by its factor).

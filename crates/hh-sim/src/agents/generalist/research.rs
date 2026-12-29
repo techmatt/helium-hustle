@@ -118,14 +118,13 @@ impl Generalist {
         let energy = b.upkeep.get("energy").copied().unwrap_or(Fx::ZERO);
         let price = Self::worth(v, b) + (energy.mul_int(ENERGY_WORTH) * days);
         let saved = copies * price;
-        let promotes = Fx::ZERO;
         let bal = self.balance(v);
         let mut sells = Fx::ZERO;
         let mut other = false;
         for (r, x) in b.produces {
             if self.goods(v).iter().any(|g| g == r) {
                 let now = bal.get(r.as_str()).copied().unwrap_or(Fx::ZERO).max(Fx::ZERO);
-                sells += self.markets.sale(r, now + *x * copies, promotes) - self.markets.sale(r, now, promotes);
+                sells += self.markets.sale(r, now + *x * copies, Fx::ZERO) - self.markets.sale(r, now, Fx::ZERO);
             } else {
                 other = true;
             }
@@ -153,7 +152,7 @@ impl Generalist {
             match k {
                 "shipment_credit_mult" => pay * pace * (m - Fx::ONE) * days,
                 "launch_fuel_mult" => {
-                    let fuel = crate::agents::planner::model::FUEL;
+                    let fuel = FUEL;
                     launches * pace * self.markets.fuel * (Fx::ONE - m) * unit_price(fuel) * days
                 }
                 "launch_energy_mult" => {
@@ -203,9 +202,9 @@ impl Generalist {
                 let next = *value * self.markets.load_mult;
                 load.filter(|l| *l < next).map_or(Fx::ZERO, |l| {
                     let steps = launches * pace * self.markets.cargo * (Fx::ONE / l - Fx::ONE / next);
-                    // (A Load is a step and 2 energy.)
+                    // (A Load is a step and its energy.)
                     let step = earner_cmd(v).map_or(Fx::ONE, |c| step_worth(v, c, price)).max(Fx::ONE);
-                    steps * (step + Fx::from_int(2 * ENERGY_WORTH)) * days
+                    steps * (step + self.markets.load_energy.mul_int(ENERGY_WORTH)) * days
                 })
             }
             ResearchEffect::CommandCostOverride { command, resource, value } => {
@@ -253,7 +252,7 @@ impl Generalist {
                         let now = bal.get(good.as_str()).copied().unwrap_or(Fx::ZERO).max(Fx::ZERO);
                         let each = Fx::ONE / Fx::from_int(Self::shipped(v).len() as i64);
                         let more = self.markets.sale(good, now, each) - self.markets.sale(good, now, Fx::ZERO);
-                        out += (more - each * (earn + Fx::from_int(2 * ENERGY_WORTH))).max(Fx::ZERO) * days;
+                        out += (more - each * (earn + energy_cost(&k.id).mul_int(ENERGY_WORTH))).max(Fx::ZERO) * days;
                     }
                 }
                 continue;

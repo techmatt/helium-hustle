@@ -21,7 +21,7 @@ gap's length: [career.md](career.md)). The other keys rows use: [modifiers.md](m
 **Effect kinds a row may hold** beyond modifiers, flags, ships and Axioms
 ([earth_tech.md](earth_tech.md), *Upgrades*): a modifier `when` a condition holds (271:
 `boredom_above {share}` of the boredom cap; `project_completed {project}`,
-Fringe R8's once-done rule; 293: `all {all}`, every one of a list, no shipped row's since
+Lasting research's once-done rule; 293: `all {all}`, every one of a list, no shipped row's since
 295); `command_output_add {command, resource,
 value}`, more output on each execution (Theorize's Insight, `programs::flows`); `science_per_scout {value}`, science a
 run day per swarm scout alive, under the source `scout_study` (in the run's day after the
@@ -31,17 +31,20 @@ speculators' countdown, before the day's rate and clamp, so the funnel takes its
 
 ## Rows
 
-**Axiom nodes** (Matt, Dec 5; 268, typed in 270; row 9, and Fringe's second in row 10). Each held gives the Cortex one Axiom of the
+Which row each is on: [../tables/earth-tech.md](../tables/earth-tech.md), generated. Name a row in
+docs and comments, never by its number (550 swapped two).
+
+**Axiom nodes** (Matt, Dec 5; 268, typed in 270; one a track, Fringe two). Each held gives the Cortex one Axiom of the
 branch its `axiom` effect names (`earth_tech::axioms`, added to the tree's:
 [cortex.md](cortex.md)): each track's is the branch whose capstone boosts that track. Each also
 gives one talent point while held (Matt, Dec 26; 513), which the Cortex's points tooltip names. Both go
 with the timeline (a fall wipes them with the Cortex setup). Each node also carries a placeholder bonus as its add-on, never on its track's lever key (271).
 
-**Overclocking** (Industry R2, 350; the price growth cut before, now Modular Construction's
+**Overclocking** (Industry, 350; the price growth cut before, now Modular Construction's
 research, [research.md](research.md)): its flag opens both overclock commands ([commands.md](commands.md)),
 and holding it shows Overclock Boost (`visible_when: earth_tech`); none of them shows in Act 1.
 
-**Capstones** (248): each track's row 12, hard to reach and strong. Industry's **Total
+**Capstones** (248): each track's last row, hard to reach and strong. Industry's **Total
 Mobilization**: `earth_production_mult` on shipyard output's ship points a year, at once
 ([production.md](production.md)). Aerospace's **AEGIS Program** and Fringe's **Swarm Jammer**
 hold no effect of their own: each opens a global project whose unlock is the row held
@@ -53,39 +56,39 @@ every day while completed, never below 0 ([scouts.md](scouts.md), *Intel*). Soci
 **Unity**: `ideology_cross_mult`, so Fund lowers the other axes less while held
 ([ideology.md](ideology.md)).
 
-**Fringe's first branch** (248): First Results, "Pick one" at Fringe's row 1. **Fringe
+**Fringe's first branch** (248): First Results, "Pick one" at Fringe's first row. **Fringe
 Institute** opens the Fringe Institute global project ([earth_tech.md](earth_tech.md), *Project
 grants*); **Fringe Dividends** gives `credit_income_mult` on every credit the rules pay
 (`income::produce`, with the credit record's multiplier).
 
-**The building picks** (289): Electrochemistry (Industry R1) and Meditation Garden (Society
-R2) are each a "Pick one" that keeps the row's name: the part that opens the building (by its flag,
+**The building picks** (289): Electrochemistry (Industry) and Meditation Garden
+(Society) are each a "Pick one" that keeps the row's name: the part that opens the building (by its flag,
 `electrochemistry` or `meditation_garden`) or a bonus: 20% less building energy upkeep
 (`building_energy_upkeep_mult`), or 15% more ideology from every Fund (`ideology_gain_mult`). Every
 other building row opens its own outright.
 
-**Earth Grid Expansion** (Aerospace R2; 513): its flag (`buy_power`) opens the Buy Power command, and the row held
+**Earth Grid Expansion** (Aerospace; 513): its flag (`buy_power`) opens the Buy Power command, and the row held
 offers the **Microwave Receiver** project, which replaces Buy Power with a better one
 (`replace_command`: [projects-rewards.md](projects-rewards.md)).
 
-**The Broadcast Tower** (Society R5): its project's `demand_nudge` is said as what it does to the
+**The Broadcast Tower** (Society): its project's `demand_nudge` is said as what it does to the
 level a market rests at. Drift takes `level_drift` of the gap to `rest_level` each day, so adding
 `amount` a day is the same as resting at `rest_level + amount ÷ level_drift`
 (`demand::nudged_rest`; a test plays both): the card gives the two levels.
 
-**Artificial Cognition** (Society R1, 271; row 1 since 289, so quest 2.2 doesn't wait on a late row): the Earth Tech tutorial. Its global project
+**Artificial Cognition** (Society, 271; its first row since 289, so quest 2.2 doesn't wait on a late row): the Earth Tech tutorial. Its global project
 ([projects.md](projects.md)) unlocks while the row is held (no longer at quest 2.2's
 activation); quest 2.2 points the player to the row and completes on the project, which opens
 the Cortex for good. The row is `"shown": true`, named from the start.
 
-**Fringe R8, Lasting research** (271): the row opens a `forever` project (a career's:
+**Lasting research** (Fringe, 271): the row opens a `forever` project (a career's:
 kept through every fall) whose rewards are science at the start of every run
 (`starting_resources`) and, since 514, more of Earth's own research a day (`earth_research_per_day`,
 [earth_tech.md](earth_tech.md)), from the first day of every later timeline; once that project is completed, the row's modifier holds instead
 (`when: project_completed`, on all science made), and the project is no longer offered.
 
-**Fringe R4, Theorize gives Insight** (`theorize_insight`; 452: as soon as the row is reached,
+**Theorize gives Insight** (Fringe, `theorize_insight`; 452: as soon as the row is reached,
 with no project): Insight from each Theorize
-(`command_output_add`). **Fringe R7, Creative Frenzy**
-(`creative_frenzy`; plain since 295): `science_output_mult` held only `when` boredom is above a
+(`command_output_add`). **Creative Frenzy** (Fringe,
+`creative_frenzy`; plain since 295): `science_output_mult` held only `when` boredom is above a
 share of its cap.

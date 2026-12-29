@@ -2,7 +2,7 @@
 //! lasts*): the run, the timeline or for good, and what a line may name once no program declares it.
 
 use super::support::{put_ok, reds, retire, write};
-use super::{all_lines_open, f, fall, open_if, open_meta, revealed, rules};
+use super::{act_2_lines_open, all_lines_open, f, fall, rules};
 use crate::modules::career::new_run;
 use crate::modules::programs::variables::{self, value};
 use crate::program_text::{parse, parse_draft, to_text};
@@ -17,14 +17,6 @@ fn with(r: &Rules, mut g: GameState, saved: &[(&str, &str)]) -> GameState {
         g.career.library.push(Loadout::new(*name, entries));
     }
     r.apply(&mut g, &Action::SetStartup { loadout: Some(0) }).unwrap();
-    g
-}
-
-fn timeline_one(r: &Rules) -> GameState {
-    let mut g = revealed(r, 7);
-    g.career.flags.insert(crate::modules::programs::LOGIC_FLAG.into());
-    open_if(&mut g);
-    open_meta(&mut g);
     g
 }
 
@@ -90,7 +82,7 @@ fn a_timeline_var_lasts_the_timeline_and_a_forever_var_the_save() {
     };
     for (word, after_fall) in [("", "0"), ("timeline ", "0"), ("forever ", "4")] {
         let text = format!("{word}var COUNT = 0\nif run day = 0:\n  COUNT = COUNT + 1\nidle");
-        let mut g = with(&r, timeline_one(&r), &[("Counter", &text)]);
+        let mut g = with(&r, act_2_lines_open(&r), &[("Counter", &text)]);
         retire(&r, &mut g);
         for run in 0..4 {
             let kept = if word.is_empty() { 0 } else { run };
@@ -107,7 +99,7 @@ fn a_timeline_var_lasts_the_timeline_and_a_forever_var_the_save() {
         assert_eq!(g.run.day, 0, "the next timeline's first run");
         assert_eq!(value(&reload(&g), "COUNT"), f(after_fall), "{word}: past the fall");
         // Another game with this library starts at the line's value.
-        let mut other = timeline_one(&r);
+        let mut other = act_2_lines_open(&r);
         r.apply(&mut other, &Action::ImportLibrary { library: g.career.library.clone() }).unwrap();
         r.apply(&mut other, &Action::LoadLoadout { loadout: 0, program: 0 }).unwrap();
         assert_eq!(value(&other, "COUNT"), f("0"), "{word}: a new game");
@@ -216,7 +208,7 @@ fn a_renamed_program_declared_it_before() {
 #[test]
 fn a_timeline_var_passes_into_a_super_timeline() {
     let r = rules();
-    let mut g = timeline_one(&r);
+    let mut g = act_2_lines_open(&r);
     write(&r, &mut g, "timeline var COUNT = 0\nvar STEP = 0\nCOUNT = 6\nSTEP = 6\nidle");
     r.advance(&mut g, 2);
     assert_eq!((value(&g, "COUNT"), value(&g, "STEP")), (f("6"), f("6")));

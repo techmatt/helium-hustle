@@ -1,7 +1,7 @@
 // An act scene's slide, full screen (docs/rulings/story-ui.md, *Act scenes*): one painting
 // with a few lines in a band at its foot over a dark fade, or an act's card (its painting
 // and title, nothing else). A click, Enter or Space reads on; Esc skips the scene's slides
-// to its objective modal (the story modal, App.tsx). A big beat's last slide has a Pause
+// to its objective modal (the story modal, StoryModal.tsx). A big beat's last slide has a Pause
 // button (475). The clock is held as for any story page (store.ts `openStory`). A slide whose
 // painting is missing shows a plain dark slide.
 

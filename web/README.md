@@ -57,7 +57,8 @@ npm run deploy                               # build and publish to GitHub Pages
 ## Checks
 
 `npm run e2e` (the browser check) and `npm run qa` (the QA checker) against `vite preview`,
-`npm run unit` in Node: [TESTING.md](TESTING.md).
+`npm run unit` in Node: [TESTING.md](TESTING.md). An item's own check script:
+[CHECK-SCRIPTS.md](CHECK-SCRIPTS.md).
 
 ## The screen
 
@@ -164,12 +165,12 @@ career ids), `src/ui/` the panels; each file's header says the rest. The config 
 
 - **A new popup kind:** a `StoryPage` builder in `story.ts` (as `eventPages`,
   `projectPages`), its loop in `tellPages`, and, to list it under Events, a line kind in
-  `store.ts` `eventLines`. The flow: `tell` queues `tellPages`' pages, `openStory` shows
-  them, `ui/App.tsx` `StoryModal` renders them. Quest text comes in two view types,
+  `events.ts` `eventLines`. The flow: `tell` queues `tellPages`' pages, `openStory` shows
+  them, `ui/StoryModal.tsx` renders them. Quest text comes in two view types,
   `StoryView` (`v.story`, completed and chain quests) and `SideQuestView`
   (`v.side_quests`, open ones): a text change reaches both.
 - **Events' data path:** the view's `event_texts` (every one fired this
-  run), with `project_done`, → `store.ts` `eventLines` (one keyed line each) →
+  run), with `project_done`, → `events.ts` `eventLines` (one keyed line each) →
   `eventItems` (the keys, for unread counts) → `ui/Right.tsx`.
 - **Debug actions** go through `act()`, which refuses every action while a popup, the run
   summary or the autopilot is up; a refused cheat sets the notice line (jump ahead too).

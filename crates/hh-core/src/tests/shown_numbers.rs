@@ -32,8 +32,8 @@ fn with_record(r: &Rules) -> GameState {
     g
 }
 
-/// Done-when: the same launch pays the same in Act 1 and Act 2, and Act 2's pay is what 198's
-/// ×3.5 on the old base prices (10, 6, 15, 4) made it, ×0.8 (Matt, 513), ×0.75 (Matt, 525).
+/// Done-when: the same launch pays the same in Act 1 and Act 2: its base value, times demand,
+/// times cargo.
 #[test]
 fn a_launch_pays_the_same_in_every_act() {
     let r = rules();
@@ -42,13 +42,13 @@ fn a_launch_pays_the_same_in_every_act() {
     let mut h = g.clone();
     h.career.flags.insert(crate::modules::timeline::REVEAL_FLAG.into());
     assert!(!career::act1(&h));
-    for (good, old) in [("he3", "10"), ("titanium", "6"), ("circuits", "15"), ("propellant", "4")] {
+    for (good, base) in &r.p.shipments.base_values {
         for x in [&mut g, &mut h] {
             x.run.markets.get_mut(good).unwrap().demand = f("0.63");
         }
         let pay = shipments::pay(&r, &g, good, f("100"));
         assert_eq!(pay, shipments::pay(&r, &h, good, f("100")), "{good}");
-        assert_eq!(pay, f(old) * f("3.5") * f("0.8") * f("0.75") * f("0.63") * f("100"), "{good}");
+        assert_eq!(pay, *base * f("0.63") * f("100"), "{good}");
     }
 }
 
@@ -298,6 +298,9 @@ fn the_next_start_is_what_a_retirement_gives() {
         ["Selene stipend (10% of your best run's credits this timeline, at least 1,000)"]
     );
     assert_eq!(label(&rows, "propellant"), ["Selene stipend"]);
+    // The run summary's name for it is a content row: one name in both.
+    let row = crate::content::panel_texts().iter().find(|p| p.id == "retirement.stipend").unwrap();
+    assert_eq!(row.text, crate::view::STIPEND);
     assert_eq!(rows.iter().find(|x| x.id == "propellant").unwrap().amount, r.p.career.stipend_propellant);
     assert_eq!(label(&rows, "land"), ["Every run"]);
     assert_eq!(label(&rows, "processors"), ["The buildings you start with"]);

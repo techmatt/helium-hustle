@@ -93,7 +93,7 @@ pub fn levers(r: &Rules, g: &GameState) -> Option<crate::state::FightLevers> {
         shipyard_most: shipyard * crate::modules::earth_tech::headroom(g, LAUNCH_KEY),
         ship_tech,
         ship_tech_most: ship_tech * crate::modules::earth_tech::headroom(g, "warship_strength_mult"),
-        day: Some(fight_day(r, g, &t.swarm)),
+        day: fight_day(r, g, &t.swarm),
     })
 }
 

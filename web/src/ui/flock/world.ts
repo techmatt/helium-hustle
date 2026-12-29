@@ -5,23 +5,18 @@
 // calendar and its staged scout fights, `space.ts`); nothing here decides a fight.
 // Spec: docs/ui/battle-view.md, *The arrival's picture*.
 
-import { DEFS, FIELD, defIndex, type AbilityKind, type Def } from '../battleData';
+import { DEFS, FIELD, LOOK, defIndex, styleOf, type AbilityKind, type Def, type Style } from '../battleData';
 import { drawBackdrop, drawUnit } from '../battleDraw';
 import { SPACE_ART } from '../spaceDraw';
 
 /** The flocks' look, fixed (Matt, Dec 11: no slider, no effects-quality setting). Craft a
  * flock at full hull: Earth's wings 8 (336's 6, grown with 337's ships three times stronger,
  * so fewer of them), a Drone cloud 8, a Lancer pack 3. Display numbers, not rules. */
-export const P = {
+const P = {
   earthCraft: 8,
   droneCraft: 8,
   lancerCraft: 3,
-  inertia: 1,
   turn: 3.5,
-  cohesion: 1,
-  separation: 1,
-  particles: 1,
-  craftSize: 1,
 } as const;
 
 /** The most particles alive at once: the frame's cost stays flat in a big fight (200x). */
@@ -31,33 +26,6 @@ export type UnitIn = { id: number; def: number; x: number; y: number; share: num
 export type ShotIn = { from: number; to: number; kind: AbilityKind };
 /** A unit's end: destroyed, or (`away`) gone from the field unharmed. */
 export type DeathIn = { id: number; x: number; y: number; away?: boolean };
-
-type Style = 'wing' | 'cloud' | 'pack' | 'single';
-const STYLE: Record<string, Style> = {
-  picket: 'wing',
-  cutter: 'wing',
-  hornet: 'wing',
-  tender: 'wing',
-  drone: 'cloud',
-  lancer: 'pack',
-};
-/** A craft's drawn size in screen pixels (times `sizeK`). */
-const PX: Record<string, number> = {
-  picket: 15,
-  cutter: 16,
-  hornet: 16,
-  tender: 16,
-  ranger: 46,
-  carrier: 46,
-  dreadnought: 54,
-  aegis: 96,
-  drone: 10,
-  lancer: 15,
-  monolith: 34,
-  mothership: 110,
-  scout: 26,
-  surveyor: 32,
-};
 
 const TAU = Math.PI * 2;
 export const rnd = (a: number, b: number) => a + Math.random() * (b - a);
@@ -70,8 +38,7 @@ const BOX_HALF_H = 560;
 const wrap = (a: number) => a - TAU * Math.round(a / TAU);
 /** A whole count from a fractional expectation (particle density). */
 const many = (n: number) => {
-  const k = n * P.particles;
-  return Math.floor(k) + (Math.random() < k - Math.floor(k) ? 1 : 0);
+  return Math.floor(n) + (Math.random() < n - Math.floor(n) ? 1 : 0);
 };
 
 // ---------- sprites, scaled once into small canvases ----------
@@ -147,7 +114,7 @@ class Group {
     y: number,
   ) {
     this.def = DEFS[defIdx];
-    this.style = STYLE[this.def.id] ?? 'single';
+    this.style = styleOf(this.def);
     this.ax = x;
     this.ay = y;
     this.heading = Math.atan2(-y, -x) + (this.def.human ? Math.PI : 0);
@@ -158,7 +125,7 @@ class Group {
   /** Screen pixels (times the world's `sizeK`). */
   sizeK = 1;
   get size(): number {
-    return (PX[this.def.id] ?? 16) * (this.style === 'single' ? 1 : P.craftSize) * this.sizeK;
+    return LOOK[this.def.id].px * this.sizeK;
   }
   want(): number {
     if (this.style === 'single') return 1;
@@ -289,7 +256,7 @@ export class World {
   /** Drawn over the Space field (`space.ts`): no camera, backdrop or Earth of its own, in
    * the caller's transform at `scale`. */
   overlay = false;
-  /** Sprites this many times their `PX` (the Space field's closer framing). */
+  /** Sprites this many times their look's `px` (the Space field's closer framing). */
   sizeK = 1;
   /** The Earth view's box (357, Matt): units' places are eased inside it and craft near its
    * edges steer back in, so the camera never zooms out past it. Null: no box. */
@@ -480,7 +447,7 @@ export class World {
       const a = rnd(0, TAU);
       this.parts.push(part(x, y, vx * 0.3 + Math.cos(a) * 160, vy * 0.3 + Math.sin(a) * 160, rnd(0.1, 0.25), 1 * u, SIDE.human.spark, 'spark', 4));
     }
-    if (Math.random() < P.particles * 0.6) this.parts.push(part(x, y, vx * 0.2, vy * 0.2, rnd(0.6, 1.1), rnd(3, 5) * u, 'rgba(150,140,130,1)', 'smoke', 1.2));
+    if (Math.random() < 0.6) this.parts.push(part(x, y, vx * 0.2, vy * 0.2, rnd(0.6, 1.1), rnd(3, 5) * u, 'rgba(150,140,130,1)', 'smoke', 1.2));
   }
 
   /** A hit on a craft: sparks, its flash, and a big ship's shield. */
@@ -556,7 +523,7 @@ export class World {
         b.vy = Math.sin(na) * b.speed;
         b.smokeIn -= dt;
         if (b.smokeIn <= 0) {
-          b.smokeIn = 0.025 / Math.max(0.2, P.particles);
+          b.smokeIn = 0.025;
           this.parts.push(part(b.x, b.y, rnd(-5, 5), rnd(-5, 5), rnd(0.5, 0.9), rnd(1.5, 2.5) * u, 'rgba(200,200,210,1)', 'smoke', 1));
         }
       }
@@ -609,7 +576,7 @@ export class World {
     this.shake *= Math.exp(-dt * 4);
     this.fallen = clamp(this.fallen + (this.lost ? dt * 0.4 : -dt), 0, 1);
     // Earth falling: the swarm's fire lands on it, burst after burst on the side facing them.
-    if (this.lost && Math.random() < dt * 8 * Math.max(0.3, P.particles)) {
+    if (this.lost && Math.random() < dt * 8) {
       const swarm = [...this.groups.values()].filter((g) => !g.human);
       const g = swarm[(Math.random() * swarm.length) | 0];
       const a = (g ? Math.atan2(g.ay, g.ax) : rnd(0, TAU)) + rnd(-0.9, 0.9);
@@ -794,8 +761,8 @@ export class World {
       // Cohesion (to the flock's center) and separation (from its neighbors).
       if (g.style !== 'single') {
         const co = g.style === 'cloud' ? 1.2 : 0.4;
-        dx += (mx - c.x) * co * P.cohesion;
-        dy += (my - c.y) * co * P.cohesion;
+        dx += (mx - c.x) * co;
+        dy += (my - c.y) * co;
         const r = s * (g.style === 'cloud' ? 1.6 : 1.2);
         for (const o of g.craft) {
           if (o === c) continue;
@@ -804,7 +771,7 @@ export class World {
           const d2 = ex * ex + ey * ey;
           if (d2 < r * r && d2 > 1e-6) {
             const d = Math.sqrt(d2);
-            const f = ((r - d) / r) * 260 * P.separation;
+            const f = ((r - d) / r) * 260;
             dx += (ex / d) * f;
             dy += (ey / d) * f;
           }
@@ -855,11 +822,10 @@ export class World {
       wx *= maxSp / ws;
       wy *= maxSp / ws;
     }
-    const inertia = Math.max(0.05, P.inertia);
-    let ax = (wx - c.vx) * (3 / inertia) * agility;
-    let ay = (wy - c.vy) * (3 / inertia) * agility;
+    let ax = (wx - c.vx) * 3 * agility;
+    let ay = (wy - c.vy) * 3 * agility;
     const am = Math.hypot(ax, ay);
-    const amax = (700 / inertia) * agility;
+    const amax = 700 * agility;
     if (am > amax) {
       ax *= amax / am;
       ay *= amax / am;
@@ -887,7 +853,7 @@ export class World {
     c.x += vx * dt;
     c.y += vy * dt;
     c.trail.push(c.x, c.y);
-    const len = 2 * Math.round(clamp(6 + 10 * P.particles, 2, 26) * (g.style === 'single' ? 1.4 : 1));
+    const len = 2 * Math.round(16 * (g.style === 'single' ? 1.4 : 1));
     if (c.trail.length > len) c.trail.splice(0, c.trail.length - len);
   }
 
@@ -1013,7 +979,7 @@ export class World {
     const order = [...this.groups.values()].sort((a, b) => (b.style === 'single' ? 1 : 0) - (a.style === 'single' ? 1 : 0));
     for (const g of order) {
       for (const c of g.craft) this.craft(ctx, c, g.def.id, g.size, g);
-      for (const e of g.extras) this.craft(ctx, e, e.extra!.sprite, 9 * P.craftSize * this.sizeK, g, Math.min(1, e.extra!.life));
+      for (const e of g.extras) this.craft(ctx, e, e.extra!.sprite, 9 * this.sizeK, g, Math.min(1, e.extra!.life));
     }
 
     // Weapons.

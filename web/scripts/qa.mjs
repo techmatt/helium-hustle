@@ -97,6 +97,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { READY, TAKEOVER_TILES, driver, launch as launchBrowser, pageUrl, q, shortCommand, sleep } from './cdp.mjs';
 import { AUDIT, FRAMES, artIds } from './audit.mjs';
 import { content, storyQuests } from './content.mjs';
+import { FAST, FRAME_MS, HEAP_GROWTH_MB, longRun, pace } from './qa-long.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const url = pageUrl('qa');
@@ -105,12 +106,6 @@ const widths = (process.env.HH_WIDTHS ?? '1280,1920').split(',').map(Number).fil
 const outDir = resolve(process.env.HH_QA_OUT ?? resolve(here, '../../out/qa'));
 const RUN2_DAYS = Number(process.env.HH_RUN2 ?? 150);
 const themes = (process.env.HH_THEMES ?? 'light,dark').split(',').map((s) => s.trim()).filter(Boolean);
-/** Act 1's fastest speed: 50x and 200x wait for Accelerated Scheduling (docs/rulings/game.md,
- * *Speed*), which only scenario everything's career holds. */
-const FAST = 10;
-/** HH_LONG's player: '' (Sell Cloud Compute in a program) or the live autoplayer's Player
- * (HH_AUTOPLAY=strong|skilled|medium|casual: cheats on, Off and On again every 3 minutes). */
-const AUTOPLAY = process.env.HH_AUTOPLAY ?? '';
 /** HH_ACT2=only: each pass plays only the Act 2 phase (227). */
 const ACT2_ONLY = process.env.HH_ACT2 === 'only';
 /** HH_NEW=1: the 306-328 phase after Act 2's; HH_NEW=only: that phase alone each pass (322). */
@@ -130,10 +125,8 @@ const BEFORE_PROGRAMMING = STORY.slice(0, STORY.indexOf('qa_voice'));
 const padGood = (i) =>
   `(() => { const o = [...document.querySelectorAll('.card.pad[data-pad="${i}"] select option')].map((x) => x.value).filter(Boolean); return o.includes('he3') ? 'he3' : o[0] ?? ''; })()`;
 const INPUT_MS = 300;
-const FRAME_MS = 250;
 /** Screenshots on one contact sheet: 25 rows, ~9,800 px, under Chrome's 16,384 px capture. */
 const SHEET_SHOTS = 100;
-const HEAP_GROWTH_MB = 40;
 /** The heap with a finished career in the page (the autopilot's Everything: ~28,000 days,
  * the calendar and its timelines), from the pass's start. */
 const HEAP_ENDED_MB = 80;
@@ -244,7 +237,7 @@ async function pass(seed, width, theme, others = []) {
     if (ms > INPUT_MS) note('input', `${what} took ${Math.round(ms)} ms to show`);
   };
   const page = driver(b, { url, poll: 80, readyMs: 30000, click: timedClick });
-  const { waitFor, exists, text, year, day, run, click, setValue, speed, openText, clickAt } = page;
+  const { waitFor, exists, text, year, day, run, click, setValue, speed, openText, clickAt, noticeText } = page;
   /** The worst frame gap (ms) since the last reading, zeroed. */
   const worstFrame = () => evaluate(`(() => { const g = window.__qaFrames; const w = g ? g.worst : 0; if (g) g.worst = 0; return w; })()`);
   const resetFrames = () => evaluate('window.__qaFrames && (window.__qaFrames.worst = 0)');
@@ -1424,7 +1417,7 @@ async function pass(seed, width, theme, others = []) {
     await click('#new-game', 'new game');
     await capture('new-game');
     // Act 1's scene (172) stands before 1.1's objective modal: read through its slides.
-    for (let i = 0; i < 10 && (await exists('[data-testid="scene"]')); i++) await click('[data-testid="scene"]', 'scene slide');
+    await page.readScene();
     // The modal takes the focus a frame after the last slide goes (204: read at once, its
     // button "didn't have the keyboard"; with real keys it does, 204's probe.mjs).
     await sleep(300);
@@ -1544,7 +1537,7 @@ async function pass(seed, width, theme, others = []) {
         } else if (r.can) {
           await click(`[data-testid="research-${want}"]`, `research ${want}`);
           continue;
-        } else if (credits >= 20 && !(goal && bs[goal[0]].buyable)) {
+        } else if (credits >= 15 && !(goal && bs[goal[0]].buyable)) {
           await page.runOnly('buy_science', s.lines, { skipDisabled: true });
           await sleep(60);
           continue;
@@ -1578,8 +1571,9 @@ async function pass(seed, width, theme, others = []) {
         // (A forced retirement since the read takes the pad with it.)
         const good = await evaluate(`document.querySelector('[data-pad="0"] select')?.value ?? null`);
         if (good === null) continue;
-        if ((s.res.propellant ?? 0) < 16 && credits >= 12) cmd = 'buy_propellant';
-        else if ((s.res[good] ?? 0) >= 4 && (fullLoad ? !full : cargo < firstLoad)) cmd = 'load_pads';
+        const pads = await page.padNumbers();
+        if ((s.res.propellant ?? 0) < pads.fuel && credits >= 12) cmd = 'buy_propellant';
+        else if ((s.res[good] ?? 0) >= pads.load && (fullLoad ? !full : cargo < firstLoad)) cmd = 'load_pads';
       } else if (goal) cmd = shortCommand(bs[goal[0]].short, credits) ?? cmd;
       await page.runOnly(cmd, s.lines, { skipDisabled: true });
       await sleep(60);
@@ -1833,8 +1827,6 @@ async function pass(seed, width, theme, others = []) {
       // Reproduced, or not checkable yet (no checkpoint at the last tick so far): fine.
       if (!/final state reproduced|no fingerprint at its last tick/.test(r.stdout ?? '')) note('console', `hh-sim playlog ${file}: ${`${r.error ?? ''}${r.stdout ?? ''}${r.stderr ?? ''}`.slice(0, 300)}`);
     } else note('console', `play log not checked (career ${career || '-'}, dir ${logDir || '-'}, ${existsSync(sim) ? 'hh-sim found' : `no ${sim}`})`);
-    /** The notice line's text ('' when none). */
-    const noticeText = () => evaluate(`document.getElementById('notice')?.textContent ?? ''`);
     /** The live autoplayer (158; cheats on): its toolbar in the bottom bar, every option of
      * every select in Settings' Autoplayer section (249) taken without a refusal, On at 10x playing days, a jump ahead with it on
      * playing every day asked (165: it stopped at the first popup), Off saving a checkpoint
@@ -2037,7 +2029,7 @@ async function pass(seed, width, theme, others = []) {
       // the harness). Read through it, or it holds the clock: no day played, no breakdown,
       // and the autopilot's Everything refused (204).
       await capture(`scenario-${sc}-start`);
-      for (let i = 0; i < 10 && (await exists('[data-testid="scene"]')); i++) await click('[data-testid="scene"]', 'scene slide');
+      await page.readScene();
       await moments(await look());
       // A scenario's pads start with No cargo: point each at Helium-3 so they load.
       if (await exists('.nav-tile[data-nav="launch_pads"]')) {
@@ -2227,142 +2219,15 @@ async function pass(seed, width, theme, others = []) {
   for (const f of findings) console.log(`  ${f.kind.padEnd(8)} m${f.moment} d${f.day} ${f.what}${f.known ? ` [known: ${f.known}]` : ''}`);
 }
 
-/** HH_PACE=<seconds>: a first visit left at 1x for that long, untouched but for a story
- * page turned every 10 s, a screenshot every 15 s and the day each time: what a new
- * player sees while reading, at real speed. */
-async function pace(seconds) {
-  const dir = resolve(outDir, 'pace');
-  mkdirSync(dir, { recursive: true });
-  const b = await launch(widths[0]);
-  await b.send('Page.navigate', { url });
-  const t0 = Date.now();
-  const days = [];
-  // The opening's story modal holds the clock (074): a page turned every 10 s, as a reader
-  // would, so the clock gets to run (before 090 it sat at Day 0 throughout).
-  let lastTurn = Date.now();
-  for (let i = 0; Date.now() - t0 < seconds * 1000; i++) {
-    while (Date.now() - t0 < i * 15_000) {
-      await sleep(1000);
-      if (Date.now() - lastTurn >= 10_000) {
-        lastTurn = Date.now();
-        await b.evaluate(`document.querySelector('[data-testid="story-next"]')?.click()`).catch(() => {});
-      }
-    }
-    const d = await b.evaluate(`document.getElementById('day')?.textContent ?? ''`).catch(() => '');
-    days.push(`${Math.round((Date.now() - t0) / 1000)} s: ${d}`);
-    const r = await b.send('Page.captureScreenshot', { format: 'png' });
-    writeFileSync(resolve(dir, `${String(i).padStart(2, '0')}.png`), Buffer.from(r.result.data, 'base64'));
-  }
-  const errs = b.errors.splice(0);
-  b.close();
-  console.log(`pace: ${days.join(', ')}${errs.length ? `; errors: ${errs.join(' | ')}` : ''}`);
-  failures += errs.length;
-  report.pace = { days, errors: errs };
-}
+/** One of qa-long.mjs's looks, at the first width, into the report. */
+const longLook = async (name, look, amount) => {
+  const r = await look(amount, { launch: () => launch(widths[0]), outDir, url });
+  report[name] = r.report;
+  failures += r.failures;
+};
 
-/** HH_LONG=<minutes>: one career played that long at 10x (Sell Cloud Compute in Program
- * 1, every summary continued, a reload every 2 minutes, the theme flipped every 3): each
- * minute the JS heap, the DOM size, the save's size and the worst frame gap; a finding
- * on heap or DOM growth past the first minute's, a frame gap, a save over 2 MB or an error. */
-async function longRun(minutes) {
-  const dir = resolve(outDir, 'long');
-  mkdirSync(dir, { recursive: true });
-  const b = await launch(widths[0]);
-  const { evaluate, send } = b;
-  const findings = [];
-  const rows = [];
-  const until = async (expr, ms = 30000) => {
-    for (const end = Date.now() + ms; Date.now() < end; await sleep(100)) if (await evaluate(expr)) return true;
-    return false;
-  };
-  const js = (s) => evaluate(`(() => { ${s} })()`);
-  const open = async () => {
-    await evaluate('window.__stale = true');
-    await send('Page.navigate', { url });
-    await until('!window.__stale');
-    await until(READY);
-    await evaluate(FRAMES);
-  };
-  await open();
-  await js(`for (let i = 0; i < 40; i++) document.querySelector('[data-testid="story-next"]')?.click()`);
-  if (AUTOPLAY) {
-    // Cheats on (the toolbar's gate), the player picked; the loop below keeps it On.
-    await js(`document.querySelector('.nav-tile[data-nav="menu"]').click()`);
-    await sleep(200);
-    await js(`document.querySelector('[data-testid="menu-tab-settings"]')?.click()`);
-    await sleep(200);
-    await js(`document.querySelector('[data-testid="debug"] .fold-head')?.click()`);
-    await sleep(200);
-    await js(`const c = document.getElementById('cheats-toggle'); if (c && !c.checked) c.click();`);
-    await sleep(200);
-    await js(`const s = document.getElementById('autoplay-player'); if (s) { s.value = ${q(AUTOPLAY)}; s.dispatchEvent(new Event('change', { bubbles: true })); }`);
-  } else {
-    await js(`document.querySelector('.nav-tile[data-nav="commands"]').click()`);
-    await sleep(200);
-    await js(`document.querySelector('[data-testid="add-cloud_compute"]')?.click()`);
-  }
-  await js(`document.querySelector('#speeds button[data-speed="${FAST}"]').click()`);
-  const t0 = Date.now();
-  let lastReload = t0;
-  let lastTheme = t0;
-  let minute = 0;
-  while (Date.now() - t0 < minutes * 60_000) {
-    await sleep(2000);
-    // Story texts, summaries and an empty program: as a player would.
-    await js(`if (document.querySelector('[data-testid="scene"]')) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-      for (let i = 0; i < 40; i++) document.querySelector('[data-testid="story-next"]')?.click();
-      document.querySelector('[data-testid="continue"]')?.click();
-      if (${!AUTOPLAY}) {
-        if (!document.querySelector('.lines li') && document.querySelector('[data-panel="commands"]')) document.querySelector('[data-testid="add-cloud_compute"]')?.click();
-        if (!document.querySelector('[data-panel="commands"]')) document.querySelector('.nav-tile[data-nav="commands"]')?.click();
-      } else if (document.getElementById('autoplay')?.dataset.on === '0') document.getElementById('autoplay-toggle')?.click();
-      if (document.querySelector('#speeds button[aria-pressed="true"]')?.dataset.speed !== '${FAST}') document.querySelector('#speeds button[data-speed="${FAST}"]').click();`);
-    if (Date.now() - lastTheme > 180_000) {
-      lastTheme = Date.now();
-      await js(`localStorage.setItem('hh.theme', document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); document.documentElement.dataset.theme = localStorage.getItem('hh.theme')`);
-      // The autoplayer Off (a checkpoint saved) and the loop's next pass On again.
-      if (AUTOPLAY) await js(`document.getElementById('autoplay-toggle')?.click()`);
-    }
-    if (Date.now() - lastReload > 120_000) {
-      lastReload = Date.now();
-      await open();
-    }
-    if (Date.now() - t0 < (minute + 1) * 60_000) continue;
-    minute++;
-    await send('HeapProfiler.collectGarbage').catch(() => {});
-    const heap = (await send('Runtime.getHeapUsage')).result?.usedSize ?? 0;
-    const row = await evaluate(`(() => { const g = window.__qaFrames; const w = g ? g.worst : 0; if (g) g.worst = 0;
-      return { day: document.getElementById('day').textContent, run: document.getElementById('run').textContent,
-        nodes: document.getElementsByTagName('*').length, saveKb: Math.round((localStorage.getItem('hh.save') ?? '').length / 1024),
-        checkpointsKb: Math.round((localStorage.getItem('hh.checkpoints') ?? '').length / 1024), autoplay: document.getElementById('autoplay')?.dataset.on ?? '-',
-        notice: (document.getElementById('notice')?.textContent ?? '').slice(0, 80), worstFrame: Math.round(w) }; })()`);
-    rows.push({ minute, heapMb: Math.round(heap / 1e5) / 10, ...row });
-    const r = await send('Page.captureScreenshot', { format: 'png' });
-    writeFileSync(resolve(dir, `${String(minute).padStart(2, '0')}.png`), Buffer.from(r.result.data, 'base64'));
-    console.log(`long: ${JSON.stringify(rows.at(-1))}`);
-  }
-  const errs = b.errors.splice(0);
-  b.close();
-  const first = rows[0];
-  const last = rows.at(-1);
-  if (first && last) {
-    if (last.heapMb - first.heapMb > HEAP_GROWTH_MB / 2) findings.push(`heap grew ${first.heapMb} -> ${last.heapMb} MB`);
-    if (last.nodes > first.nodes * 2 + 200) findings.push(`DOM grew ${first.nodes} -> ${last.nodes} elements`);
-    if (last.saveKb > 2048) findings.push(`the save is ${last.saveKb} KB`);
-    // localStorage holds about 5 MB (UTF-16: ~2.5 M characters on some browsers).
-    for (const r of rows) if (r.saveKb + r.checkpointsKb > 4096) findings.push(`minute ${r.minute}: the save and checkpoints hold ${r.saveKb + r.checkpointsKb} KB`);
-    for (const r of rows) if (/could not|failed/i.test(r.notice)) findings.push(`minute ${r.minute}: notice "${r.notice}"`);
-    if (AUTOPLAY && rows.every((r) => r.day === first.day && r.run === first.run)) findings.push('the autoplayer never moved the day');
-    for (const r of rows) if (r.worstFrame > FRAME_MS) findings.push(`minute ${r.minute}: a ${r.worstFrame} ms frame gap`);
-  }
-  for (const e of errs) findings.push(`console: ${e}`);
-  report.long = { rows, findings };
-  failures += findings.length;
-  for (const f of findings) console.log(`  long: ${f}`);
-}
-
-if (process.env.HH_PACE) await pace(Number(process.env.HH_PACE));
-else if (process.env.HH_LONG) await longRun(Number(process.env.HH_LONG));
+if (process.env.HH_PACE) await longLook('pace', pace, Number(process.env.HH_PACE));
+else if (process.env.HH_LONG) await longLook('long', longRun, Number(process.env.HH_LONG));
 else {
   // One career per seed (126), each moment audited and shot at every width in the seed's
   // theme. The played width j and the theme cycle so that, with the defaults, the probes

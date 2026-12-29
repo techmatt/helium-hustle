@@ -1,5 +1,5 @@
 //! The generalist's special cases for this game (Matt, 2026-12-03; 221): the one place
-//! its code names content. Each row is a thing a skilled idle-game player would pick up
+//! its code names content (but for `projects.rs`'s `ALWAYS`). Each row is a thing a skilled idle-game player would pick up
 //! in a first session that the general rules (`generalist.rs`) don't see, with its why.
 //! Short and readable on purpose: a row is added when a read shows the general rules
 //! missing something, and removed when the rules change under it.
@@ -23,7 +23,7 @@ pub enum Case {
     /// its science bought.
     Grow { id: &'static str, why: &'static str },
     /// Fund project `id` from what is past the target's needs whenever it is open, ahead of
-    /// the main objective (its credits ahead of any building's); a rank's Fund waits for it.
+    /// the main objective (of the target building too with `table_hold=0`); a rank's Fund waits for it.
     Project { id: &'static str, why: &'static str },
     /// While the objective is a project, run `command` as the credit command, ahead of a
     /// dearer-looking one, once it is open and its inputs are made (their makers bought for
@@ -77,7 +77,7 @@ pub const CASES: &[Case] = &[
     Case::Cortex { simple: true, path: &["logic-root", "logistics-head", "serenity-cap", "rhetoric-income", "rhetoric-prices", "rhetoric-fund", "rhetoric-ranks#1", "rhetoric-exchange", "rhetoric-x", "rhetoric-cloud"], why: "medium's and casual's (449, `simple_talents`): what a player sees at once: processors, starting goods, a longer run, then credits, one branch to its end; without War Footing, whose worth shows only once ships are being paid for" },
     Case::Pick { upgrade: "electrochemistry", part: "building_energy_cut", why: "every building asks 20% less energy, where the Fuel Cell Array eats propellant the generalist keeps for launches (its Skip row)" },
     Case::Pick { upgrade: "meditation_garden_tech", part: "meditation_garden_build", why: "the Garden adds to every Dream's relief, the generalist's Act 2 boredom tool, where ideology gain +15% adds little to a rank's few Funds" },
-    Case::Pick { upgrade: "fringe_first", part: "fringe_dividends", why: "credits +10% at once, where the Fringe Institute is a global project the generalist never funds" },
+    Case::Pick { upgrade: "fringe_first", part: "fringe_dividends", why: "credits +10% at once, where the Fringe Institute is a project still to be paid for" },
     Case::Pick { upgrade: "space_launch", part: "heavy_lift", why: "a Load places twice the cargo, and so does each Mass Driver segment: loading is the step launches wait on (513), where launch pay is 20% more" },
     Case::TrackFirst { upgrade: "fringe_first", why: "Fringe grows only while ticked, and its first row (credits +10%) is the cheapest row in the grid" },
     Case::TrackFirst { upgrade: "artificial_cognition_tech", why: "opens Artificial Cognition, the quest's project, whose completion opens the Cortex" },

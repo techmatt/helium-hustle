@@ -1,7 +1,7 @@
 //! The game state: everything a saved game needs to reload to the same future.
 //!
 //! A game is a [`Career`] (what persists across retirements) and the current
-//! [`Run`] (everything a retirement resets), plus the RNG streams. Every map is
+//! [`Run`] (replaced at each retirement, but for what `career::new_run` passes on), plus the RNG streams. Every map is
 //! ordered, so its JSON is stable; the seed and RNG positions are decimal strings
 //! (too big for JavaScript numbers). Counts (buildings, days, ranks) are integers;
 //! every quantity is an `Fx`.
@@ -17,8 +17,10 @@ use crate::rng::Stream;
 
 mod program;
 mod saga;
+mod tab;
 pub use program::*;
 pub use saga::*;
+pub use tab::*;
 
 // The serde skip helper for a field at its type's default; keep it the one copy. Other fields
 // use the type's own (`BTreeMap::is_empty`, `Option::is_none`, `Not::not`).
@@ -432,7 +434,8 @@ pub struct Activity {
     pub quantity: Option<Fx>,
 }
 
-/// Everything a retirement resets.
+/// The current run: replaced at each retirement, but for the program tabs (549) and the variables
+/// that outlast a run (527), which `career::new_run` passes on.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Run {
@@ -650,7 +653,7 @@ pub struct Career {
     /// retirement summary). No rule reads it.
     pub last_run: Option<LastRun>,
     /// Saved programs (the loadout library), kept across retirements, as many as the player
-    /// saves (360). Loading one is how a program comes back in a new run.
+    /// saves (360).
     pub library: Vec<Loadout>,
     /// (360) Saved Cortex talent setups (the Cortex's Talents library), apart from the
     /// programs: kept across retirements and falls, as many as the player saves. Absent

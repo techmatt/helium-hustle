@@ -1,17 +1,153 @@
 //! The Resources and Buildings panels: each resource's amount, cap and rates, and each building's price, state and action.
 
+use serde::Serialize;
+
 use std::collections::BTreeMap;
 
-use super::breakdown::short_view;
+use super::breakdown::{short_view, ShortView};
+use super::effects::EffectGroup;
 use super::numbers::{capitalize, trimmed};
-use super::{name, BuildingView, EffectLine, Factor, LineMath, ResourceView, Shown, Text};
+use super::{name, Shown, Text};
 use crate::action::Action;
-use crate::content::{content, Building, BuildingEffect};
+use crate::content::{content, Amounts, Building, BuildingEffect, Requirement};
 use crate::fx::Fx;
 use crate::modifiers::modifier;
 use crate::modules::*;
 use crate::rules::Rules;
-use crate::state::{GameState, Run};
+use crate::state::{GameState, Run, Stall};
+
+#[derive(Debug, Clone, Serialize)]
+pub struct ResourceView {
+    pub id: Text,
+    pub name: Text,
+    pub amount: Fx,
+    /// Most that can be held, if capped.
+    pub cap: Option<Fx>,
+    /// The next day's rate if nothing else is done (`programs::note_day_net`),
+    /// before the cap's cut and with unmet demand counted.
+    pub per_day: Fx,
+    /// The stock's actual change over that day (after the cap, demand met
+    /// only as far as it was): what an ETA wants.
+    pub change_per_day: Fx,
+    /// What the cap throws away that day (`per_day` reads this far past the change).
+    pub overflow: Fx,
+    /// What the day's surplus over the cap gives projects ("Send excess production to
+    /// projects", `projects::fund_excess`): at its cap and not lost (329: it read a plain
+    /// "+12/day" while it sat at 500/500).
+    pub to_projects: Fx,
+    /// (489) What the day's surplus over the cap sold for credits (`projects::sell_excess`: the
+    /// Power Export Treaty's energy): not lost.
+    pub sold: Fx,
+    /// That day's demand left unmet (`per_day` reads this far below the change, the cap aside).
+    pub unmet: Fx,
+    pub visible: bool,
+    /// (376) Shown now or at any point this career (`Career.unlocked`): the Programs
+    /// editor's reading lists name it.
+    pub known: bool,
+}
+
+/// One factor in a card line's math: `× value` (`+` when `add`: a flat
+/// addition, applied where it is listed: to the base before the multipliers, or a price's
+/// research surcharge last, 289), named by its source
+/// ("Regolith Processing", "Nationalist rank 2", "1.5 per copy, 3 counted").
+#[derive(Debug, Clone, Serialize)]
+pub struct Factor {
+    pub label: String,
+    pub value: Fx,
+    pub add: bool,
+}
+
+/// A card value and its math: `base`, each lasting factor in turn, = `value` (the
+/// engine's own number, so it can't drift from the rules). No factors: unmodified.
+#[derive(Debug, Clone, Serialize)]
+pub struct LineMath {
+    pub base: Fx,
+    pub factors: Vec<Factor>,
+    pub value: Fx,
+}
+
+/// One effect line of a building card, per working copy, with every lasting modifier
+/// (research, achievements, projects, quests, Earth techs, its axis's rank) in and the
+/// day's transient states (overclocks, shortages, caps) out.
+#[derive(Debug, Clone, Serialize)]
+pub struct EffectLine {
+    /// `produces`, `upkeep`, `stores` (a cap), or `grants`.
+    pub kind: Text,
+    pub resource: Text,
+    #[serde(flatten)]
+    pub math: LineMath,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct BuildingView {
+    pub id: Text,
+    pub name: Text,
+    pub description: Text,
+    pub category: Text,
+    /// The ideology axis whose boredom tool it is (the Recreation Dome), if any.
+    pub ideology: Option<Text>,
+    pub owned: u32,
+    /// Switched on (the player's setting).
+    pub active: u32,
+    /// Active copies whose upkeep the last pass paid: the ones giving effects.
+    pub working: u32,
+    pub bonus: u32,
+    pub max_count: Option<u32>,
+    /// Price of the next one (`Fx::MAX` past the number range).
+    pub cost: BTreeMap<String, Fx>,
+    /// Each copy's price step now (`economy::cost_step`: `cost_scaling` after research's
+    /// and the talents' growth cuts).
+    pub cost_step: Fx,
+    /// Each price's math: its base, the per-copy scaling, its axis's discount.
+    pub cost_math: Shown<BTreeMap<String, LineMath>>,
+    pub land: u32,
+    /// What the next one needs that there isn't enough of now: cost
+    /// resources, and `land`.
+    pub short: Vec<String>,
+    /// What one active copy makes and uses per day (content rates, before
+    /// modifiers and overclocks).
+    pub produces: &'static Amounts,
+    pub upkeep: &'static Amounts,
+    /// The caps it raises: content amounts, before `storage_cap_mult`; boredom's alone has
+    /// its axis's rank in. `lines` has each as it counts.
+    pub stores: BTreeMap<Text, Fx>,
+    /// The card's effect lines at what one copy gives this run, with their math:
+    /// produces, upkeep, stores, then grants, each in resource order.
+    pub lines: Shown<Vec<EffectLine>>,
+    /// What one copy does beyond those lines, as effect lines (289, `effects::building`): a
+    /// command it upgrades (the Meditation Garden's Dream), a system, what owning one opens.
+    pub effects: Shown<Vec<EffectGroup>>,
+    /// What unlocks it (content).
+    pub requires: &'static Requirement,
+    /// Buyable now (unlocked, land, price, limit, no cost over a cap).
+    pub affordable: bool,
+    /// Resources whose price exceeds their cap: refused until storage grows (267).
+    pub over_cap: Vec<String>,
+    /// It owns as many as its limit allows.
+    pub at_limit: bool,
+    /// It can be switched off (it has upkeep, 269): the card's run-fewer/run-more buttons.
+    pub pausable: bool,
+    /// How many can be sold now (owned above its `min_count`).
+    pub sellable: u32,
+    /// Why none can be sold, the Sell buttons' hover (`economy::sell_blocker`), if owned
+    /// and at its floor ("Your last Solar Panel can't be sold."); none while any can.
+    pub sell_blocked: Shown<Option<String>>,
+    pub unlocked: bool,
+    /// Locked: what it still needs, named ("Needs research: Advanced Blueprints"; 329: a
+    /// building owned but locked, Foundation Grant's copies, said "Locked" with no why).
+    pub lock_reason: Option<String>,
+    pub visible: bool,
+    /// (376) Unlocked now or at any point this career (`Career.unlocked`): the Programs
+    /// editor lists it, grayed while not `unlocked`.
+    pub known: bool,
+    /// Its stall today, if any.
+    pub stall: Option<Stall>,
+    /// Ran below full capacity today: the input it was short of and the
+    /// fraction it ran at.
+    pub starved: Option<ShortView>,
+    /// The action that buys one.
+    pub buy: Action,
+}
 
 /// What of `resource`'s excess the run's projects took (`Run.project_excess`).
 fn to_projects(run: &Run, resource: &str) -> Fx {
@@ -124,11 +260,12 @@ pub(super) fn credit_factors(r: &Rules, g: &GameState) -> Vec<Factor> {
 
 /// Axis `axis`'s rank as a factor, `value` what it does here ("Nationalist rank 2"), none at ×1.
 fn rank_factor(r: &Rules, g: &GameState, axis: &str, value: Fx) -> Option<Factor> {
-    (value != Fx::ONE).then(|| Factor {
-        label: format!("{} rank {}", capitalize(axis), signed_rank(ideology::rank(r, g, axis))),
-        value,
-        add: false,
-    })
+    (value != Fx::ONE).then(|| Factor { label: rank_label(axis, ideology::rank(r, g, axis)), value, add: false })
+}
+
+/// An axis's rank as a label, "Nationalist rank 2".
+pub(super) fn rank_label(axis: &str, rank: i64) -> String {
+    format!("{} rank {}", capitalize(axis), signed_rank(rank))
 }
 
 /// A rank in a label, a negative one with a minus sign ("−3").
@@ -344,21 +481,19 @@ pub(super) fn buildings(r: &Rules, g: &GameState, skip: bool) -> Vec<BuildingVie
             if g.amount(economy::LAND) < Fx::from_int(b.land as i64) {
                 short.push(economy::LAND.to_string());
             }
-            let effect = |grant: bool| {
-                b.effects
-                    .iter()
-                    .filter_map(|e| match e {
-                        BuildingEffect::Store { resource, amount } if !grant => {
-                            // The Dome's boredom cap scales with its axis's rank.
-                            let scales = resource == economy::BOREDOM;
-                            let m = if scales { boredom::tool_factor(r, g, b) } else { Fx::ONE };
-                            Some((resource.as_str(), *amount * m))
-                        }
-                        BuildingEffect::Grant { resource, amount } if grant => Some((resource.as_str(), *amount)),
-                        _ => None,
-                    })
-                    .collect()
-            };
+            let stores = b
+                .effects
+                .iter()
+                .filter_map(|e| match e {
+                    BuildingEffect::Store { resource, amount } => {
+                        // The Dome's boredom cap scales with its axis's rank.
+                        let scales = resource == economy::BOREDOM;
+                        let m = if scales { boredom::tool_factor(r, g, b) } else { Fx::ONE };
+                        Some((resource.as_str(), *amount * m))
+                    }
+                    _ => None,
+                })
+                .collect();
             BuildingView {
                 cost_math: Shown::new(skip, "cost_math", || cost_math(r, g, b, &cost)),
                 lines: Shown::new(skip, "lines", || lines(r, g, b)),
@@ -379,8 +514,7 @@ pub(super) fn buildings(r: &Rules, g: &GameState, skip: bool) -> Vec<BuildingVie
                 produces: &b.produces,
                 upkeep: &b.upkeep,
                 requires: &b.requires,
-                stores: effect(false),
-                grants: effect(true),
+                stores,
                 affordable,
                 over_cap,
                 at_limit: economy::at_limit(g, b),

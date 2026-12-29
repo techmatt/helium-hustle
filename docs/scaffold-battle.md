@@ -67,11 +67,10 @@ the fleet is gone, so `P = 0` there
 whatever `ρ`; 299). **Player-built ships** (299) add to `E` at their class's strength: a class's
 flat price over its strength is its cost per strength
 ([rules/costs.md](rules/costs.md), *Projects*), times `P.ship_price_mult`.
-**Earth builds most of the fleet** (327, Matt; 550): about 20 Earth ships and 5 of the player's at the
-Resonator's first fall; with filling Alert critical. Two
-closed-form levers: `P.ship_price_mult = m` (the player's price per strength, `P.` the
+**Earth builds most of the fleet** (327, Matt; 550: how many, [rulings/battle.md](rulings/battle.md)),
+and filling Alert is critical. Two closed-form levers: `P.ship_price_mult = m` (the player's price per strength, `P.` the
 `projects` params) and Earth's output `S.production_base`, `S.production_growth` (255's curve
-times 2 since 327). `m` is ×4.9 of 542's since 551. A ship's most a day is its price ÷ `fund_days`, so `m` never changes how long one
+times 2 since 327). A ship's most a day is its price ÷ `fund_days`, so `m` never changes how long one
 takes at its cap.
 
 - **Odds** (278, 281). A wave at summary ratio `ρ = E / (T_i · W_i)` (`E` Earth's strength,

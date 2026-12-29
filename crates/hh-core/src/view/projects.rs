@@ -210,25 +210,9 @@ pub(super) fn live_rewards(r: &Rules, g: &GameState) -> Vec<LiveRewardView> {
         .collect()
 }
 
-/// A number to two places, trailing zeros dropped.
-pub(super) fn two_places(x: Fx) -> String {
-    let full = x.to_string();
-    match full.split_once('.') {
-        Some((whole, frac)) => {
-            let frac = frac[..frac.len().min(2)].trim_end_matches('0');
-            if frac.is_empty() {
-                whole.to_string()
-            } else {
-                format!("{whole}.{frac}")
-            }
-        }
-        None => full,
-    }
-}
-
 /// A condition as words (a project's unlock; display only).
 pub(super) fn condition_text(r: &Rules, c: &Condition) -> String {
-    let n = two_places;
+    let n = super::numbers::hundredths;
     match c {
         Condition::BuildingOwned { building, count } => format!("Own {count} {}", name(building)),
         Condition::ShipmentCompleted { count } => format!("Ship {count} times this run"),

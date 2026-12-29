@@ -800,7 +800,7 @@ pub(super) fn readings(r: &Rules, g: &GameState, resources: &[ResourceView], ski
         }
         // The countdown and the forecast as their card shows them.
         if super::adversaries::speculators_met(g) {
-            add_as(Reading::Countdown { adversary: "speculators".to_string() }, None);
+            add_as(Reading::Countdown { adversary: crate::modules::adversaries::SPECULATORS.to_string() }, None);
             if research::reveals_forecast(g) {
                 for res in shown().filter(|x| r.p.shipments.base_values.contains_key(x.id)) {
                     let reading = Reading::WaveTarget { good: res.id.to_string() };
@@ -810,7 +810,7 @@ pub(super) fn readings(r: &Rules, g: &GameState, resources: &[ResourceView], ski
         }
         // 306: ATLAS's, once he is met.
         if crate::modules::atlas::met(g) {
-            add_as(Reading::Countdown { adversary: "atlas".to_string() }, None);
+            add_as(Reading::Countdown { adversary: crate::modules::adversaries::ATLAS.to_string() }, None);
             add_as(Reading::AtlasAsk, None);
             if research::reveals_forecast(g) {
                 for a in crate::modules::atlas::ACTIONS {

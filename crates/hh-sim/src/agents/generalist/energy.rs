@@ -118,7 +118,7 @@ impl Generalist {
         }
         // (Fuel Cells burn what the launches fly on: only as many as the propellant past the
         // pads', what is made and what the processors can buy feed.)
-        let fuel = crate::agents::planner::model::FUEL;
+        let fuel = FUEL;
         for b in v.buildings.iter().filter(|b| b.owned > 0 && self.made(b).contains_key("energy")) {
             let Some(each) = self.eaten(b).get(fuel).filter(|x| **x > Fx::ZERO) else { continue };
             let pads = v.pads.iter().filter(|x| x.active).count() as i64;
@@ -181,7 +181,7 @@ impl Generalist {
             let spent = x.entries.iter().fold(Fx::ZERO, |a, e| a + costs(e).mul_int(i64::from(e.count())));
             a + spent.mul_int(i64::from(x.processors)) / Fx::from_int(days.max(1))
         });
-        let fuel = crate::agents::planner::model::FUEL;
+        let fuel = FUEL;
         let sold = self.goods(v).iter().filter(|g| g.as_str() != fuel).fold(Fx::ZERO, |a, g| a + have(g).max(Fx::ZERO));
         let launches = sold / self.markets.cargo.max(Fx::ONE);
         let drained = self.energy_gross(v) - self.energy_made(v);
@@ -192,9 +192,10 @@ impl Generalist {
     pub(super) fn spare_after_sales(&self, v: &View) -> Fx {
         let bal = self.balance(v);
         let have = |r: &str| bal.get(r).copied().unwrap_or(Fx::ZERO);
-        let fuel = crate::agents::planner::model::FUEL;
+        let fuel = FUEL;
         let sold = self.goods(v).iter().filter(|g| g.as_str() != fuel).fold(Fx::ZERO, |a, g| a + have(g).max(Fx::ZERO));
         let load = v.pads.iter().map(|p| p.load).max().filter(|l| *l > Fx::ZERO).unwrap_or(self.markets.load);
-        have("energy") - sold * (Fx::from_int(2) / load + self.markets.energy / self.markets.cargo.max(Fx::ONE))
+        have("energy")
+            - sold * (self.markets.load_energy / load + self.markets.energy / self.markets.cargo.max(Fx::ONE))
     }
 }

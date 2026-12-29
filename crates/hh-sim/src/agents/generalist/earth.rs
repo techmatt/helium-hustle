@@ -123,14 +123,7 @@ impl Generalist {
         let research_waits = self.next_research(v).is_some_and(|(id, cost)| {
             fits(cost) && (cost <= reach || Some(id) == focus || self.buys_science_for(v, aim, cost))
         });
-        let owes_science = |id: &str| {
-            v.projects.iter().any(|x| {
-                x.id == id
-                    && x.costs
-                        .get("science")
-                        .is_some_and(|n| x.progress.get("science").copied().unwrap_or(Fx::ZERO) < *n)
-            })
-        };
+        let owes_science = |id: &str| v.projects.iter().any(|x| x.id == id && owed(x, "science") > Fx::ZERO);
         // (Nor while the first of the timeline's own projects paid for does: 448, 537.)
         let project_science =
             matches!(aim, Aim::Project(id) if owes_science(id)) || self.granting.is_some_and(owes_science);
@@ -193,4 +186,20 @@ impl Generalist {
             p.refresh();
         }
     }
+}
+
+/// The Earth Tech a day the player's ticks direct (447, the `fringe_years` knob): Focus's pool now
+/// (its share of all Earth makes on its own), plus what was sent a day, this timeline's so far
+/// or the last one's, whichever is more (a timeline's first days have sent nothing yet). Both
+/// are over days from 2100, so what timeline 1 sent, from the reveal on, reads a fifth low.
+fn directed_a_day(r: &Rules, g: &hh_core::GameState) -> Fx {
+    use hh_core::modules::earth_tech as et;
+    let Some(t) = g.saga.timeline.as_ref() else { return Fx::ZERO };
+    let focus = et::focus_now(r, g);
+    let earth = et::passive_split(r, g, et::Focus::NONE).iter().fold(Fx::ZERO, |a, x| a + x.1);
+    let a_day = |made: Fx, days: u64| made.mul_ratio(1, days.max(1) as i64);
+    // (Over at least a tenth of the calendar, so one early burst doesn't read as a pace.)
+    let now = a_day(t.earth_tech_made, t.day.max(t.arrival / 10));
+    let last = g.saga.history.last().map_or(Fx::ZERO, |h| a_day(h.earth_tech_made, t.arrival));
+    earth * focus.share * focus.mult + now.max(last)
 }

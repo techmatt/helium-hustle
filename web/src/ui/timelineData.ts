@@ -78,7 +78,8 @@ export type TimelineRow = {
   points: ChartPoint[];
   /** A past timeline's end ("fell to wave 1, 2201"); null for the current one. */
   outcome: string | null;
-  /** Credits earned over it (the credit record's measure). */
+  /** Credits earned over it, the credit record's own bonus included (the record counts them
+   * without it: hh-core `TimelineEnd::credits_base`). */
   credits: number;
 };
 
@@ -97,8 +98,8 @@ export type TimelineData = {
   current: TimelineRow;
   /** Past timelines, oldest first. */
   past: TimelineRow[];
-  /** The past timeline Compare overlays: the most credits earned (raw, so not always the
-   * credits record's timeline, which is chosen on its wave-boosted effect: 324). */
+  /** The past timeline Compare overlays: the most credits earned (as earned, so not always the
+   * credits record's timeline, chosen on credits before the record's own bonus (550) times its wave bonus (324)). */
   best: TimelineRow | null;
   /** The ideology axes, in the engine's order. */
   axes: string[];
@@ -166,7 +167,7 @@ function sourced(rec: TimelineRecord, what: string): string {
 export type PassLine = { text: string; hint?: string };
 
 /** The timeline records, in plain words (243, 324: "Your credits record is Timeline 3's 800K
- * credits, boosted ×1.2 by its 2 waves won: every new timeline gets ×1.53 credits."); none
+ * credits, boosted ×1.2 by its 2 waves won: every new timeline gets ×N credits."); none
  * before the first end. */
 export function passesDown(rec: RecordsView, ended: number, hints?: View['saga']['record_hints']): PassLine[] {
   if (ended === 0) return [];

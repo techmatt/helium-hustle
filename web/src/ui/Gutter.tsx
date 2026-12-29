@@ -9,7 +9,8 @@
 
 import { daysPerWake } from '../clock';
 import type { Entry, LineOutcome, ProgramView, Repeat, View } from '../engine';
-import { ifFired, type Store } from '../store';
+import { ifFired } from '../ifHistory';
+import { store, type Store } from '../store';
 import { tip } from './helpText';
 import { keptNote, padsLine, passSentence, type KeptNote } from './lineResult';
 import { NOT_YET } from './passText';
@@ -160,7 +161,7 @@ export function entryStatus(v: View, s: Store, program: number, j: number): Line
   // as an `else` is; checked, on the last day or (468) this pass, it shows as an `if` does.
   const checked = (o: LineOutcome | null | undefined) => o === 'true' || o === 'false';
   if (e.op === 'else_if' && !checked(outcome) && !checked(p.passed?.[j])) return noteStatus(ELSE_IF_TITLE());
-  const fired = e.op === 'if' || e.op === 'else_if' || e.op === 'while' ? ifFired(program, j) : null;
+  const fired = e.op === 'if' || e.op === 'else_if' || e.op === 'while' ? ifFired(store.view, program, j) : null;
   // A count a variable stands for is its value now, whole and at least 0, as the engine
   // resolves it each time the line runs (328, `variables::count`).
   const of = e.op !== 'command' ? 0 : e.var ? varCount(v, e.var) : e.count;

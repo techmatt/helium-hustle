@@ -10,7 +10,7 @@ import type { ProjectDoneView, SceneView, SideQuestView, SlideView, Span, StoryV
  * blank line, `paragraphsOf`). A quest boundary is two modals (Matt, 2026-11-28, 139):
  * the finished quest's completion (`payoff` pages: its conclusion, if any, then its
  * reward) and the next quest's intro (`story` pages, its goal on the last); the modal
- * redraws fresh where the quest or the kind changes (App.tsx `StoryModal`). */
+ * redraws fresh where the quest or the kind changes (StoryModal.tsx). */
 export interface StoryPage {
   /** The quest it belongs to. */
   quest: string;
@@ -46,9 +46,6 @@ export interface StoryPage {
    * `scenePanel`), over its text. */
   panel?: string;
 }
-
-/** An event effect's `{rate}` filled in (`format.ts` `fillRate`). */
-export type Fill = (effect: string, rate?: string | null) => string;
 
 /** What this page session has told. */
 export interface Told {
@@ -127,11 +124,11 @@ function introPages(q: { id: string; title: string; goal?: string; story?: strin
 const EPILOGUE = 'qepilogue';
 
 /** A one-off event's popup: its story (its body when it has none), its effect. */
-export function eventPages(e: StoryView, fill: Fill): StoryPage[] {
+export function eventPages(e: StoryView): StoryPage[] {
   const texts = e.story && e.story.length > 0 ? e.story : [e.body || e.summary];
   const pages: StoryPage[] = texts.map((text) => ({ quest: e.id, title: e.title, kind: 'story', text, picture: e.picture ?? null }));
   pages[pages.length - 1].close = 'OK';
-  if (e.effect) pages[pages.length - 1].effect = fill(e.effect, e.rate);
+  if (e.effect) pages[pages.length - 1].effect = e.effect;
   return pages;
 }
 
@@ -329,7 +326,7 @@ export function tellPages(
   v: View,
   mode: 'load' | 'intro' | 'play',
   t: Told,
-  opts: { pilot: boolean; hideSeen: boolean; fill: Fill; scenes?: SceneView[]; skipIntro?: boolean; calendar?: (v: View) => number | null },
+  opts: { pilot: boolean; hideSeen: boolean; scenes?: SceneView[]; skipIntro?: boolean; calendar?: (v: View) => number | null },
 ): StoryPage[] {
   // Popups due together (Matt, 140): the trigger-based ones first (side quests, events,
   // project completions), then the main-quest boundary last and together, never split: the
@@ -372,7 +369,7 @@ export function tellPages(
     const seenBefore = t.seenPopups.has(e.id);
     t.seenPopups.add(e.id);
     if (seenBefore && opts.hideSeen) continue;
-    pages.push(...eventPages(e, opts.fill));
+    pages.push(...eventPages(e));
   }
   // A project completion pops up as a quest completion does: told once, never on a load,
   // never hidden as already seen (each completion is new).

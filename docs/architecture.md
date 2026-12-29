@@ -132,7 +132,7 @@ credits counted toward the speculators' waves.
 **Who plays the tick battle** (`battle/`): the game, one battle per arrival wave
 (`modules::arrival`); the page replays it (hh-wasm `BattleSession`);
 `hh-sim battle arrival` (the game's rules). From
-64 units a tick's targets, pair partners and nearest foes come from a grid of nearby cells
+64 units a tick's targets and nearest foes come from a grid of nearby cells
 (`battle/grid.rs`, 262), not a scan of every unit; the test `the_grid_plays_as_the_scan`
 holds the two tick for tick.
 
@@ -167,9 +167,9 @@ scene's path from content to the story modal, and what a view costs:
 
 ## State
 
-`GameState` (`state.rs`; a program's line types in `state/program.rs`, the saga's in `state/saga.rs`): the seed, the config, the career-wide `tick`, the RNG streams,
-the `career` (what persists across retirements) and the `run` (what a retirement resets,
-including the run's own `day`). Everything that affects play is in it; derived values
+`GameState` (`state.rs`; a program's line types in `state/program.rs`, its tab in `state/tab.rs`, the saga's in `state/saga.rs`): the seed, the config, the career-wide `tick`, the RNG streams,
+the `career` (what persists across retirements) and the `run` (replaced at a
+retirement, but for the program tabs and lasting variables; the run's own `day` is in it). Everything that affects play is in it; derived values
 (caps, modifiers, the active quest, processors' assignment limits) are recomputed from it.
 Granted resources (processors) are held in `run.resources` but are rewritten from the working (active, upkeep-paid)
 buildings by `economy::refresh` whenever buildings change, so set the buildings, not the

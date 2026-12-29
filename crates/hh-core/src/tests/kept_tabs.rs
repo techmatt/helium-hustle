@@ -1,30 +1,14 @@
 //! Program tabs across runs (549, Matt): a new run keeps every tab as it is, whatever ended the
 //! last one, and the startup program never loads over Program A's unsaved edits.
 
-use super::support::{act, cheat, lines, put, retire, write};
-use super::{baseline_with, complete_chain_before, f, later, open_if, open_meta, reach_arrival, revealed, rules};
+use super::support::{act, cheat, four_data_centers, lines, put, retire, write};
+use super::{act_2_lines_open, complete_chain_before, f, later, open_meta, reach_arrival, revealed, rules};
 use crate::action::{Action, Cheat};
 use crate::modules::programs::variables::value;
 use crate::modules::{career, programs};
 use crate::state::{Entry, GameState, Loadout, Saved, Verb};
 use crate::view::Light;
 use crate::Rules;
-
-/// The baseline with four Data Centers at every run's start, so a processor is free for each tab.
-fn four() -> Rules {
-    let cfg =
-        baseline_with(&[("economy", "starting_buildings", serde_json::json!({"solar_panel": 1, "data_center": 4}))]);
-    Rules::new(&cfg).unwrap()
-}
-
-/// Act 2, where a player can retire, with every programming research owned.
-fn act_2(r: &Rules) -> GameState {
-    let mut g = revealed(r, 7);
-    g.career.flags.insert(programs::LOGIC_FLAG.into());
-    open_if(&mut g);
-    open_meta(&mut g);
-    g
-}
 
 fn idles(n: u32) -> Vec<Entry> {
     vec![Entry::command("idle", n), Entry::command("cloud_compute", 1)]
@@ -67,7 +51,7 @@ fn kept(g: &GameState, how: &str) {
 
 #[test]
 fn every_ending_keeps_every_tab() {
-    let r = four();
+    let r = four_data_centers();
     let ready = || {
         let mut g = revealed(&r, 7);
         fill(&r, &mut g);
@@ -124,7 +108,7 @@ fn every_ending_keeps_every_tab() {
 #[test]
 fn a_retire_line_keeps_the_tabs() {
     let r = rules();
-    let mut g = act_2(&r);
+    let mut g = act_2_lines_open(&r);
     let text = "retire\nidle";
     let program = lines(&r, &g, text);
     put(&r, &mut g, program.clone()).unwrap();
@@ -143,7 +127,7 @@ fn a_retire_line_keeps_the_tabs() {
 
 /// The startup program marked ("Opening", slot 0) and "Other" (slot 1) in B.
 fn marked(r: &Rules) -> GameState {
-    let mut g = act_2(r);
+    let mut g = act_2_lines_open(r);
     g.career.library.push(Loadout::new("Opening", idles(7)));
     g.career.library.push(Loadout::new("Other", idles(4)));
     r.apply(&mut g, &Action::SetStartup { loadout: Some(0) }).unwrap();
@@ -232,7 +216,7 @@ fn a_tab_that_already_holds_the_startup_program_is_not_held_back() {
 #[test]
 fn a_tab_holding_a_startup_program_with_variables_is_not_held_back() {
     let r = rules();
-    let mut g = act_2(&r);
+    let mut g = act_2_lines_open(&r);
     write(&r, &mut g, "var STEP = 1\nSTEP = 5\nidle");
     r.apply(&mut g, &Action::SaveLoadout { program: 0, slot: None, name: "Opening".into() }).unwrap();
     r.apply(&mut g, &Action::SetStartup { loadout: Some(0) }).unwrap();
@@ -307,7 +291,7 @@ fn a_startup_mark_without_metaprogramming_loads_nothing() {
 #[test]
 fn a_kept_tabs_variables_start_over_or_last_as_their_lines_say() {
     let r = rules();
-    let mut g = act_2(&r);
+    let mut g = act_2_lines_open(&r);
     write(&r, &mut g, "var STEP = 1\ntimeline var COUNT = 1\nSTEP = 5\nCOUNT = 5\nidle");
     r.advance(&mut g, 2);
     assert_eq!((value(&g, "STEP"), value(&g, "COUNT")), (f("5"), f("5")));

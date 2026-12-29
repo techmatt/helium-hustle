@@ -255,7 +255,7 @@ fn overclocking_node_and_modular_construction() {
     let content = crate::content::content();
     assert!(content.research_item("overclock_protocols").is_none(), "Overclock Protocols is gone");
     let mc = content.research_item("modular_construction").unwrap();
-    assert_eq!((mc.cost, mc.category.as_str()), (f("1000"), "Blueprints"));
+    assert_eq!(mc.category, "Blueprints");
     // Act 1: the panel open, every quest to the Telescope done, no Modular Construction.
     let mut g = r.new_game(1);
     g.run.enabled_panels.insert(crate::modules::research::RESEARCH_PANEL.into());
@@ -487,6 +487,14 @@ fn full_load_opens_launch_full_pads() {
     assert_eq!(r.view(&g).quest.unwrap().id, "qtrade", "Supply Line follows 1.4");
 }
 
+/// The launch pay 1.5 Supply Line asks for.
+fn trade_target() -> Fx {
+    match crate::content::content().event("qtrade").unwrap().condition {
+        crate::content::Condition::TradeCredits { amount } => amount,
+        ref c => panic!("{c:?}"),
+    }
+}
+
 /// 1.5 Supply Line counts all of this run's launch pay, from before the quest's start
 /// too (Matt, 2026-11-26); a retirement starts the count over.
 #[test]
@@ -496,15 +504,16 @@ fn trade_counts_the_whole_run() {
     for q in ["qpower_boot_sequence", "qsmelting", "qfirst_shipment", "qfull_load"] {
         g.career.completed_quests.insert(q.into());
     }
-    g.run.stats.trade_credits = f("3900");
+    let short = trade_target() - f("100");
+    g.run.stats.trade_credits = short;
     r.advance(&mut g, 1);
     let q = r.view(&g).quest.unwrap();
-    assert_eq!((q.id, q.progress.map(|p| p.now)), ("qtrade", Some(f("3900"))), "pay before its start counts");
+    assert_eq!((q.id, q.progress.map(|p| p.now)), ("qtrade", Some(short)), "pay before its start counts");
     // An earlier run's pay doesn't.
     g.career.lifetime.trade_credits = f("9000");
     r.advance(&mut g, 1);
     assert_eq!(r.view(&g).quest.unwrap().id, "qtrade");
-    g.run.stats.trade_credits = f("4000");
+    g.run.stats.trade_credits = trade_target();
     r.advance(&mut g, 1);
     assert!(g.career.completed_quests.contains("qtrade"));
 }
@@ -591,18 +600,18 @@ fn playtest_batch_1_reads_as_ruled() {
     assert!(!g.run.enabled_panels.contains("adversaries"));
     // 1.5 counts this run's launch pay only (trade_counts_the_whole_run).
     r.advance(&mut g, 1);
-    g.run.stats.trade_credits = f("4000");
+    g.run.stats.trade_credits = trade_target();
     r.advance(&mut g, 1);
     assert_eq!(r.view(&g).quest.unwrap().id, "qa_voice");
-    // Friends in High Places' start opens Projects and Lunar Cartography at its costs (Matt,
+    // Friends in High Places' start opens Projects and Lunar Cartography (Matt,
     // 2026-11-27, 130; Blueprint Archive and Foundation Grant moved to Act 2, 288); Conditional
     // Logic waits for Programming (348: `if` never before the Programs view).
     assert!(g.run.enabled_panels.contains("projects"));
     let open = |g: &GameState| -> Vec<_> {
         let v = r.view(g);
-        v.projects.iter().filter(|p| p.unlocked).map(|p| (p.id, p.costs["credits"], p.costs["propellant"])).collect()
+        v.projects.iter().filter(|p| p.unlocked).map(|p| p.id).collect()
     };
-    assert_eq!(open(&g), [("lunar_cartography", f("4000"), f("500"))]);
+    assert_eq!(open(&g), ["lunar_cartography"]);
     let sides: Vec<_> = v.side_quests.iter().map(|s| (s.id, s.parent)).collect();
     assert!(sides.is_empty(), "no side quest hangs on a project (P1, 129): {sides:?}");
     // The first Research Lab opens its research silently; Full Cluster waits for Act 2 (288:

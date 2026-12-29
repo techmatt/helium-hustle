@@ -272,11 +272,13 @@ fn a_full_cost_line_draws_nothing_keeps_its_rate_and_the_next_ship_fills_at_it()
     let paid =
         |g: &GameState, res: &str| projects::progress(g, cutter).and_then(|m| m.get(res)).copied().unwrap_or(Fx::ZERO);
     let cost = |g: &GameState, res: &str| projects::cost(&r, g, cutter, res);
-    // Propellant paid in full, credits 100 short.
+    // Propellant paid in full, credits two and a half days short.
+    let day = projects::max_rate(&r, &g, cutter, "credits");
+    let short = day.mul_ratio(5, 2);
     let (pr, cr) = (cost(&g, "propellant"), cost(&g, "credits"));
     let book = g.career.projects.progress.entry(cutter.id.clone()).or_default();
     book.insert("propellant".into(), pr);
-    book.insert("credits".into(), cr - f("500"));
+    book.insert("credits".into(), cr - short);
     // A rate on the full line is stored all the same (Max, or a program's `fund`).
     for res in ["credits", "propellant"] {
         let rate = projects::max_rate(&r, &g, cutter, res);
@@ -285,8 +287,7 @@ fn a_full_cost_line_draws_nothing_keeps_its_rate_and_the_next_ship_fills_at_it()
     let set = g.run.project_rates[&cutter.id].clone();
     let pv = |g: &GameState| r.view(g).projects.into_iter().find(|p| p.id == "ship_cutter").unwrap();
     assert_eq!(*pv(&g).funded, vec!["propellant"], "only the full line shows Funded");
-    assert_eq!(*pv(&g).days_to_done, Some(3), "500 credits at about 186 a day; the full line counts no rate");
-    let day = projects::max_rate(&r, &g, cutter, "credits");
+    assert_eq!(*pv(&g).days_to_done, Some(3), "two and a half days' credits; the full line counts no rate");
     g.run.resources.insert("credits".into(), f("100000"));
     // Excess propellant skips the full line: it goes on to the Carrier.
     let cap = economy::cap(&r, &g, "propellant").unwrap();
@@ -299,7 +300,7 @@ fn a_full_cost_line_draws_nothing_keeps_its_rate_and_the_next_ship_fills_at_it()
     assert_eq!(projects::excess_rate(&g, carrier, "propellant"), f("5"));
     r.advance(&mut g, 1);
     assert_eq!(paid(&g, "propellant"), pr, "a full line draws nothing");
-    assert_eq!(paid(&g, "credits"), cr - f("500") + day);
+    assert_eq!(paid(&g, "credits"), cr - short + day);
     assert_eq!(g.run.project_rates[&cutter.id], set, "its rate is kept");
     r.advance(&mut g, 2);
     assert_eq!(projects::completions(&g, cutter), 1);

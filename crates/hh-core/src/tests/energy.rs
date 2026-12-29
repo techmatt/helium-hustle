@@ -65,21 +65,23 @@ fn a_smelter_whose_energy_price_is_past_the_cap_waits_for_a_battery() {
 }
 
 #[test]
-fn a_project_takes_at_most_50_energy_a_day() {
+fn a_project_takes_at_most_its_cap_of_energy_a_day() {
     let r = rules();
     let mut g = with_tech(&r, &["lunar_laser_uplink_tech"]);
     let p = content().project("lunar_laser_uplink").unwrap();
     assert!(projects::unlocked(&r, &g, p));
-    assert_eq!(projects::max_rate(&r, &g, p, "energy"), f("50"));
-    assert_eq!(projects::max_rate(&r, &g, p, "circuits"), f("13.333333"), "other resources keep theirs");
-    assert_eq!(projects::max_rate(&r, &g, p, "credits"), f("40"));
+    let (most, credits) = (r.p.projects.energy_per_day, r.p.projects.credits_per_day);
+    assert_eq!(projects::max_rate(&r, &g, p, "energy"), most);
+    let other = credits.mul_ratio(1, r.p.projects.other_divisor);
+    assert_eq!(projects::max_rate(&r, &g, p, "circuits"), other, "other resources keep theirs");
+    assert_eq!(projects::max_rate(&r, &g, p, "credits"), credits);
     let set_rate = |g: &mut GameState, rate: Fx| {
         r.apply(g, &Action::SetProjectRate { project: p.id.clone(), resource: "energy".into(), rate })
     };
-    assert!(set_rate(&mut g, f("50") + Fx::EPSILON).is_err());
-    set_rate(&mut g, f("50")).unwrap();
+    assert!(set_rate(&mut g, most + Fx::EPSILON).is_err());
+    set_rate(&mut g, most).unwrap();
     let v = r.view(&g);
-    assert_eq!(v.projects.iter().find(|x| x.id == p.id).unwrap().max_rates["energy"], f("50"), "the slider's most");
+    assert_eq!(v.projects.iter().find(|x| x.id == p.id).unwrap().max_rates["energy"], most, "the slider's most");
 }
 
 /// 329 (322's deferred row): a resource at its cap whose surplus a project takes says so in

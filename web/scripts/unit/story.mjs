@@ -1,6 +1,5 @@
 // Story, scenes, big beats and popups (story.ts), and that Act 1's quests carry pictures. A part of scripts/unit.mjs.
 import assert from 'node:assert/strict';
-import { fillRate } from '../../src/format.ts';
 import {
   anyScenePages,
   beatPages,
@@ -38,7 +37,7 @@ tally.n += act1.length;
   const slide = (id, o = {}) => ({ id, card: false, image: id, title: '', text: `${id} text`, view: null, pan: null, ...o });
   const sc = (id, act, quest) => ({ id, act, name: id, quest, title: quest, summary: ['Where.', 'Now.'], goal: 'Go.', picture: null, slides: [slide(`${id}_card`, { card: true, title: `Act ${act}`, text: '' }), slide(`${id}_1`)] });
   const scenes = [sc('act1', 1, 'q1'), sc('act2', 2, 'q2')];
-  const opts = { pilot: false, hideSeen: true, fill: fillRate, scenes };
+  const opts = { pilot: false, hideSeen: true, scenes };
   const q1 = { id: 'q1', title: 'Q1', goal: 'Do it.', story: ['Begin.'], picture: null, act: 1 };
   const fresh = { run: 1, day: 0, story: [], event_texts: [], project_done: [], quest: q1, completed_quests: [], saga: { ended: 0 } };
   const t = newTold();
@@ -48,7 +47,7 @@ tally.n += act1.length;
   assert.deepEqual([...t.scenes], ['act1']);
   const q2 = { ...q1, id: 'q2', act: 2 };
   const done1 = { id: 'q1', title: 'Q1', summary: '', goal: 'Do it.', reward: '', effect: '', body: '', chain: true, story: ['Begin.'], payoff: ['Paid.'], picture: null };
-  const boundary = { ...fresh, day: 9, quest: q2, story: [done1], event_texts: [{ id: 'e', title: 'E', summary: 'e line', goal: '', reward: '', effect: '', body: '', rate: null }], completed_quests: ['q1'] };
+  const boundary = { ...fresh, day: 9, quest: q2, story: [done1], event_texts: [{ id: 'e', title: 'E', summary: 'e line', goal: '', reward: '', effect: '', body: '' }], completed_quests: ['q1'] };
   const shift = tellPages(boundary, 'play', t, opts);
   assert.deepEqual(shift.map((p) => [p.quest, p.kind]), [['e', 'story'], ['q1', 'payoff'], ['act2', 'slide'], ['act2', 'slide'], ['q2', 'story']], 'a boundary: the trigger popups, the completion, then the scene alone');
   assert.equal(shift[1].close, 'Continue');
@@ -98,7 +97,7 @@ tally.n += act1.length;
   ];
   const fell = (n) => Array.from({ length: n }, () => ({ outcome: 'fell' }));
   const view = (falls, timeline = 1, extra = []) => ({ run: 3, day: 5, story: [], event_texts: [], project_done: [], quest: null, completed_quests: ['q0'], saga: { ended: falls, history: [...fell(falls), ...extra], timeline: { number: timeline } } });
-  const opts = (o = {}) => ({ pilot: false, hideSeen: true, fill: fillRate, scenes, ...o });
+  const opts = (o = {}) => ({ pilot: false, hideSeen: true, scenes, ...o });
   const t = newTold();
   assert.deepEqual(tellPages(view(0), 'load', t, opts()), [], 'a load: nothing');
   assert.equal(calendarYear(view(0)), null, 'Act 1: no calendar year');
@@ -178,14 +177,14 @@ tally.n += act1.length;
 // The story modal's popups (story.ts `tellPages`): each told once per run, a seen event hidden
 // with "Hide popups" on, nothing marked seen under the autopilot or at a load.
 {
-  const ev = (id) => ({ id, title: id, summary: `${id} line`, goal: '', reward: '', effect: 'Rate {rate}.', body: '', rate: '0.199' });
+  const ev = (id) => ({ id, title: id, summary: `${id} line`, goal: '', reward: '', effect: 'It grows.', body: '' });
   const view = (run, events, quest = null, done = [], ended = 0) => ({ run, day: 5, story: [], event_texts: events, project_done: done, quest, completed_quests: ['q0'], saga: { ended } });
-  const opts = (o = {}) => ({ pilot: false, hideSeen: true, fill: fillRate, ...o });
+  const opts = (o = {}) => ({ pilot: false, hideSeen: true, ...o });
   const t = newTold();
   const first = tellPages(view(1, [ev('burnout')]), 'play', t, opts());
   assert.equal(first.length, 1);
   assert.equal(first[0].text, 'burnout line');
-  assert.equal(first[0].effect, 'Rate +0.2/day.');
+  assert.equal(first[0].effect, 'It grows.');
   assert.equal(tellPages(view(1, [ev('burnout')]), 'play', t, opts()).length, 0, 'told once a run');
   assert.equal(tellPages(view(2, [ev('burnout')]), 'play', t, opts()).length, 0, 'seen: hidden with Hide popups on');
   assert.equal(tellPages(view(3, [ev('burnout')]), 'play', t, opts({ hideSeen: false })).length, 1, 'seen: shown with it off');
@@ -265,16 +264,16 @@ tally.n += act1.length;
 // One text per purpose (Matt, 141): Burnout's popup is both its story panels, the effect on the
 // last; a side quest's payoff (2.h, amendment #4248) heads its completion, its Reward under it.
 {
-  const burnout = { id: 'boredom_bites', title: 'Burnout', summary: 's', goal: '', reward: '', effect: 'Rate {rate}.', body: '', rate: '0.199', story: ['One.', 'Two.'] };
-  const pages = eventPages(burnout, fillRate);
+  const burnout = { id: 'boredom_bites', title: 'Burnout', summary: 's', goal: '', reward: '', effect: 'It grows.', body: '', story: ['One.', 'Two.'] };
+  const pages = eventPages(burnout);
   assert.deepEqual(pages.map((p) => p.text), ['One.', 'Two.']);
-  assert.ok(!pages[0].effect && pages[1].effect === 'Rate +0.2/day.');
+  assert.ok(!pages[0].effect && pages[1].effect === 'It grows.');
   const side = { id: 'qbig_launch', title: '2.h', summary: '', goal: 'Do.', reward: 'More pay.', effect: '', body: '', chain: false, story: ['Begin.'], payoff: ['Paid.'], picture: null };
   const done = completionPages(side, 'OK');
   assert.equal(done.length, 1);
   assert.deepEqual([done[0].kind, done[0].text, done[0].reward], ['payoff', 'Paid.', 'More pay.']);
   // Live: a side quest completed this tick pops its completion through tellPages.
-  const live = tellPages({ run: 1, day: 5, story: [side], event_texts: [], project_done: [], quest: null, completed_quests: ['qbig_launch'], saga: { ended: 0 } }, 'play', newTold(), { pilot: false, hideSeen: true, fill: fillRate });
+  const live = tellPages({ run: 1, day: 5, story: [side], event_texts: [], project_done: [], quest: null, completed_quests: ['qbig_launch'], saga: { ended: 0 } }, 'play', newTold(), { pilot: false, hideSeen: true });
   assert.deepEqual(live.map((p) => [p.quest, p.kind, p.text, p.reward]), [['qbig_launch', 'payoff', 'Paid.', 'More pay.']]);
   tally.n += 6;
 }

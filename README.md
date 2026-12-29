@@ -100,7 +100,7 @@ binary's panics sit above the times: don't tail the log short). A bare word filt
 for `^EXIT` (a guessed done-line may never print) with the pid beside it: a wait on the pid
 alone can outlast the tests by many minutes, the linker's `vctip.exe` still running (369). Timing single
 tests, how the lanes' binaries run, and why a cold build takes what it does (sccache, rust-lld
-and a shared target dir don't help): [docs/build-machine.md](docs/build-machine.md). In `web/`, e2e and qa are the browser lanes, on request only (when a rules change runs e2e: web/TESTING.md); qa, the bug
+and a shared target dir don't help): [docs/build-machine.md](docs/build-machine.md). In `web/`, e2e and qa are the browser lanes, on request only (when a rules change runs e2e: web/TESTING.md; an item's own script: web/CHECK-SCRIPTS.md); qa, the bug
 hunts' checker (`HH_NEW=1` adds ATLAS, `while`, program rows, the battle, variables and the fall), is [web/QA.md](web/QA.md).
 
 **A second target dir** (a parallel helper) is set absolute:
@@ -134,7 +134,7 @@ game, the sim players' pins), what moves which constant, renamed ids and params:
   one whose stdout is redirected to a file calls
   `sys.stdout.reconfigure(encoding='utf-8', newline='\n')` first. A CRLF `content/*.json`
   file moves the content hash (178: the build embeds its bytes). `subprocess` takes a binary
-  under `out/` by absolute path (`os.path.abspath`): a relative one with `/` is not found.
+  (under `out/` or `target/`) by absolute path (`os.path.abspath`): a relative one with `/` is not found.
 - Profiling (samply and WPT need elevation; the in-process sampler instead): [docs/build-machine.md](docs/build-machine.md).
 - Stopping an `npx vite preview` may leave the vite child on its port, serving the old build:
   stop the port's listener (`Get-NetTCPConnection -LocalPort N`) before a new round.

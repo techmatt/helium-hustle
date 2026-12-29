@@ -21,6 +21,11 @@ launch factor and Earth Tech multiply it, at ship tech 1). The player's ships (S
 completions × their kind's strength) and what shipments and Earth Tech add to the yards
 count as the player's; the bonus ship and Earth Tech's ship-type unlocks count as Earth's.
 
+**Every field of a timeline** (`timelines --json`, each record of `falls`): `timelines::Fall`
+(`crates/hh-sim/src/timelines.rs`; each field's comment says what it holds): `end` (the state's `TimelineEnd`:
+battles, chronicle, records), `done`, `launches`, `spent`, `fleet`, `earth_tech`, `science`, `market`, `cortex`,
+`ship_funding`, `projects_paid` and more.
+
 **What Focus gave a track** (447, `timelines --json` without `--lean`): each timeline's
 `falls[].earth_tech.focused`, by track, up to the arrival, gaps included; `tracks` beside it has
 the rows and points and `made` what the player sent. Side by side over farmed arms, with the
@@ -47,7 +52,7 @@ $S compare --config-b configs/other.json      # two configs, paired on the same 
 $S compare --set boredom.base_cap=500         # a param (or module.variant=name) against the base
 $S balance                                    # the judge's missed targets, as balance: lines
 $S trace --agents $SK --retirements 2         # one career (the first agent at --first-seed; --seeds 4,7 traces each seed named, in turn; --retirements at least 1): actions, notes (#), the career log, a table by run
-$S trace --lines                              # ... and each day's program lines run, in queue order
+$S trace --lines                              # ... and each day's program lines run, in queue order: "p1: 2 cloud_compute ran" is program 1's line 2 (its place, not a count)
 $S trace --agents $SK --first-seed 2 --at 1500   # the state at a tick: what walls a run in
 $S trace --economy --run 3 --every 50   # a run over time: stocks, rates, buys (each research named, 365), why
 $S trace --agents $SK --refusals --run 3   # refused actions per run by kind (hh_core::action::Refusal) and action: why a player stalls

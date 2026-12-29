@@ -1,9 +1,9 @@
 //! Projects, research and ideology.
 
-use super::support::retire;
-use super::{f, rules, set, set_rank};
+use super::support::{research_cost, retire};
+use super::{baseline_with, f, rules, set, set_rank};
 use crate::modules::ideology;
-use crate::{Action, Fx, GameState};
+use crate::{Action, Fx, GameState, Rules};
 
 #[test]
 fn ideology_ranks_are_geometric() {
@@ -39,7 +39,7 @@ fn research_needs_visibility_and_science() {
     g.run.events.insert("speculators_arrive".into(), 0);
     assert!(r.apply(&mut g, &res("market_awareness")).unwrap_err().contains("science"));
     assert!(r.apply(&mut g, &res("dream_protocols")).unwrap_err().contains("not available"));
-    set(&mut g, "science", "400");
+    g.run.resources.insert("science".into(), research_cost("market_awareness") + f("150"));
     r.apply(&mut g, &res("market_awareness")).unwrap();
     assert_eq!(g.amount("science"), f("150"));
     assert!(r.view(&g).markets[0].demand.is_some(), "market awareness shows demand");
@@ -56,7 +56,7 @@ fn the_dome_needs_its_blueprints_which_the_archive_discounts_once_bought() {
     let res = Action::Research { research: item.id.clone() };
     g.run.enabled_panels.insert(research::RESEARCH_PANEL.into());
     assert!(r.apply(&mut g, &res).unwrap_err().contains("not available"), "hidden before the first retirement");
-    // Run 2 (a retirement is Act 2's: 288): the blueprint shows at 1,500 science; the Dome
+    // Run 2 (a retirement is Act 2's: 288): the blueprint shows at its price; the Dome
     // waits for it.
     g.career.flags.insert(crate::modules::timeline::REVEAL_FLAG.into());
     retire(&r, &mut g);
@@ -70,15 +70,15 @@ fn the_dome_needs_its_blueprints_which_the_archive_discounts_once_bought() {
     super::support::own(&mut g, "research_lab", 1);
     r.advance(&mut g, 1);
     assert!(shown(&g).visible);
-    assert_eq!(shown(&g).cost, f("1500"));
-    set(&mut g, "science", "1500");
+    assert_eq!(shown(&g).cost, item.cost);
+    g.run.resources.insert("science".into(), item.cost);
     r.apply(&mut g, &res).unwrap();
     assert!(economy::unlocked(&g, dome()));
-    // Run 3 with the Archive done: its opening Blueprints, and this one at 1,200.
+    // Run 3 with the Archive done: its opening Blueprints, and this one a fifth off.
     r.apply(&mut g, &Action::Retire).unwrap();
     r.advance(&mut g, 1);
     assert!(!economy::unlocked(&g, dome()), "a new run needs it again");
-    assert_eq!(shown(&g).cost, f("1500"), "full price without the Archive");
+    assert_eq!(shown(&g).cost, item.cost, "full price without the Archive");
     let p = c.project("blueprint_archive").unwrap();
     for (rs, cost) in &p.costs {
         g.career.projects.progress.entry(p.id.clone()).or_default().insert(rs.clone(), *cost - f("1"));
@@ -88,8 +88,8 @@ fn the_dome_needs_its_blueprints_which_the_archive_discounts_once_bought() {
     r.advance(&mut g, 1);
     assert!(projects::completed(&g, "blueprint_archive"));
     assert!(g.run.research.contains("basic_blueprints") && g.run.research.contains("advanced_blueprints"));
-    assert_eq!(research::price(&r, &g, item), f("1200"));
-    assert_eq!(shown(&g).cost, f("1200"));
+    assert_eq!(research::price(&r, &g, item), item.cost * f("0.8"));
+    assert_eq!(shown(&g).cost, item.cost * f("0.8"));
     // Only Blueprints: other research bought before keeps its price.
     let other = c.research_item("regolith_processing").unwrap();
     g.career.researched.insert(other.id.clone());
@@ -114,17 +114,20 @@ fn projects_drain_at_their_rates_and_complete() {
     let mut g = r.new_game(1);
     g.run.research.insert("speculator_analysis".into());
     let id = "speculator_dossier";
-    let rate = |res: &str, v: &str| Action::SetProjectRate { project: id.into(), resource: res.into(), rate: f(v) };
-    // The funding cap: science at most 40 / 3 a day, credits 40.
-    assert!(r.apply(&mut g, &rate("science", "14")).is_err(), "over the most a day");
-    r.apply(&mut g, &rate("science", "10")).unwrap();
-    r.apply(&mut g, &rate("credits", "40")).unwrap();
-    assert!(r.apply(&mut g, &rate("credits", "41")).is_err(), "over the most a day");
-    r.apply(&mut g, &rate("credits", "20")).unwrap();
+    let row = crate::content::content().project(id).unwrap();
+    let rate = |res: &str, v: Fx| Action::SetProjectRate { project: id.into(), resource: res.into(), rate: v };
+    // The funding cap.
+    for res in ["science", "credits"] {
+        let most = crate::modules::projects::max_rate(&r, &g, row, res);
+        assert!(r.apply(&mut g, &rate(res, most + Fx::EPSILON)).is_err(), "over the most a day");
+        r.apply(&mut g, &rate(res, most)).unwrap();
+    }
+    r.apply(&mut g, &rate("science", f("10"))).unwrap();
+    r.apply(&mut g, &rate("credits", f("20"))).unwrap();
     set(&mut g, "science", "1000");
     set(&mut g, "credits", "1000");
     // The credits take longest: the row's cost over 20 a day.
-    let days = (crate::content::content().project(id).unwrap().costs["credits"] / f("20")).floor_int() as u64;
+    let days = (row.costs["credits"] / f("20")).floor_int() as u64;
     assert_eq!(*r.view(&g).projects.iter().find(|p| p.id == id).unwrap().days_to_done, Some(days));
     r.advance(&mut g, 5);
     assert!(crate::modules::projects::progress(&g, crate::content::content().project(id).unwrap())
@@ -150,7 +153,10 @@ fn projects_drain_at_their_rates_and_complete() {
     let done = &v.project_done;
     assert_eq!(done.len(), 1);
     assert_eq!((done[0].id, done[0].completion, done[0].day), (id, 1, g.run.day - 1), "the day it played");
-    assert_eq!((done[0].costs["science"], done[0].costs["credits"]), (f("500"), f("20") * Fx::from_int(days as i64)));
+    assert_eq!(
+        (done[0].costs["science"], done[0].costs["credits"]),
+        (row.costs["science"], f("20") * Fx::from_int(days as i64))
+    );
     assert_eq!(v.projects.iter().find(|p| p.id == id).unwrap().effects.len(), 1);
     // A timeline's end starts the next run 1 afresh: nothing from before it lists.
     g.note("timeline_end", "fell");
@@ -160,9 +166,15 @@ fn projects_drain_at_their_rates_and_complete() {
 /// Three projects an event opens, all of which cost credits.
 const THREE: [&str; 3] = ["lunar_cartography", "foundation_grant", "blueprint_archive"];
 
+/// The baseline with 40 credits a day the most a project takes: what the shares below are of.
+fn forty() -> Rules {
+    static R: std::sync::OnceLock<Rules> = std::sync::OnceLock::new();
+    R.get_or_init(|| Rules::new(&baseline_with(&[("projects", "credits_per_day", "40".into())])).unwrap()).clone()
+}
+
 /// A game with [`THREE`] open and `credits` on hand, each funded at its rate in the order given.
 fn funding(credits: &str, rates: &[(&str, &str)]) -> GameState {
-    let r = rules();
+    let r = forty();
     let mut g = r.new_game(1);
     g.run.enabled_projects.extend(THREE.map(String::from));
     set(&mut g, "credits", credits);
@@ -176,7 +188,7 @@ fn funding(credits: &str, rates: &[(&str, &str)]) -> GameState {
 /// All but `owed` of a project's credits are paid.
 fn owe(g: &mut GameState, id: &str, owed: &str) {
     let p = crate::content::content().project(id).unwrap();
-    let paid = crate::modules::projects::cost(&rules(), g, p, "credits") - f(owed);
+    let paid = crate::modules::projects::cost(&forty(), g, p, "credits") - f(owed);
     g.career.projects.progress.entry(id.into()).or_default().insert("credits".into(), paid);
 }
 
@@ -186,14 +198,14 @@ fn owed(g: &GameState) -> [Fx; 3] {
     THREE.map(|id| {
         let p = crate::content::content().project(id).unwrap();
         let paid = progress(g, p).and_then(|m| m.get("credits")).copied().unwrap_or(Fx::ZERO);
-        cost(&rules(), g, p, "credits") - paid
+        cost(&forty(), g, p, "credits") - paid
     })
 }
 
 /// Drains `g` and gives what each of [`THREE`] took.
 fn drained(g: &mut GameState) -> [Fx; 3] {
     let before = owed(g);
-    crate::modules::projects::drain(&rules(), g);
+    crate::modules::projects::drain(&forty(), g);
     let after = owed(g);
     [0, 1, 2].map(|i| before[i] - after[i])
 }
@@ -202,7 +214,7 @@ fn drained(g: &mut GameState) -> [Fx; 3] {
 /// still owes, and what that leaves goes to the rest).
 #[test]
 fn projects_share_a_short_stock_by_the_same_percentage() {
-    let r = rules();
+    let r = forty();
     let [a, b, c] = THREE;
     let mut g = funding("60", &[(a, "40"), (b, "40"), (c, "40")]);
     assert_eq!(drained(&mut g), ["20", "20", "20"].map(f), "60 on hand for three at 40");
@@ -247,7 +259,7 @@ fn projects_share_a_short_stock_by_the_same_percentage() {
 #[test]
 fn a_project_on_a_short_stock_finishes_when_its_card_says() {
     use crate::modules::projects::{completed, days_to_done};
-    let r = rules();
+    let r = forty();
     let [a, b, c] = THREE;
     let mut g = funding("0", &[(a, "40"), (b, "40"), (c, "40")]);
     let p = crate::content::content().project(c).unwrap();
@@ -273,7 +285,7 @@ fn a_project_on_a_short_stock_finishes_when_its_card_says() {
 #[test]
 fn a_crumb_of_a_stock_is_a_stall_not_a_date() {
     use crate::modules::projects::{days_to_done, drain, starved};
-    let r = rules();
+    let r = forty();
     let a = THREE[0];
     let p = crate::content::content().project(a).unwrap();
     for (stock, stalled) in [("0.00002", true), ("0", true), ("1", false)] {
@@ -312,7 +324,7 @@ fn the_days_funding_goes_by_id_not_by_the_content_files_order() {
 /// Each resource is shared alone: a project short of one takes its whole rate of the others.
 #[test]
 fn a_project_short_of_one_resource_takes_its_others_in_full() {
-    let r = rules();
+    let r = forty();
     let mut g = funding("40", &[("lunar_cartography", "40"), ("foundation_grant", "40")]);
     let other = "titanium";
     let p = crate::content::content().project("foundation_grant").unwrap();
@@ -358,11 +370,11 @@ fn two_projects_paid_up_the_same_day_both_complete() {
     let mut g = funding("80", &[("foundation_grant", "40"), ("blueprint_archive", "40")]);
     for id in ["foundation_grant", "blueprint_archive"] {
         let p = crate::content::content().project(id).unwrap();
-        let costs = crate::modules::projects::costs(&rules(), &g, p);
+        let costs = crate::modules::projects::costs(&forty(), &g, p);
         g.career.projects.progress.insert(id.into(), costs);
         owe(&mut g, id, "4");
     }
-    crate::modules::projects::drain(&rules(), &mut g);
+    crate::modules::projects::drain(&forty(), &mut g);
     assert!(["foundation_grant", "blueprint_archive"].iter().all(|id| crate::modules::projects::completed(&g, id)));
     assert_eq!(g.amount("credits"), f("72"));
 }
@@ -416,15 +428,15 @@ fn a_project_paid_in_full_with_no_rate_set_completes() {
     let mut g = r.new_game(1);
     g.run.research.insert("speculator_analysis".into());
     let id = "speculator_dossier";
-    let paid = |g: &mut GameState, science: &str| {
+    let paid = |g: &mut GameState, short: Fx| {
         let mut costs = crate::content::content().project(id).unwrap().costs.clone();
-        costs.insert("science".into(), f(science));
+        *costs.get_mut("science").unwrap() -= short;
         g.career.projects.progress.insert(id.into(), costs);
     };
-    paid(&mut g, "499");
+    paid(&mut g, Fx::ONE);
     r.advance(&mut g, 1);
-    assert!(!crate::modules::projects::completed(&g, id), "science: 499 of 500");
-    paid(&mut g, "500");
+    assert!(!crate::modules::projects::completed(&g, id), "1 science short");
+    paid(&mut g, Fx::ZERO);
     assert!(g.run.project_rates.is_empty(), "no rate set");
     r.advance(&mut g, 1);
     assert_eq!(g.career.projects.completions.get(id), Some(&1));
@@ -442,7 +454,11 @@ fn a_repeatable_project_grows_its_costs_and_keeps_its_rates() {
     assert_eq!(crate::modules::projects::cost(&r, &g, &p, "credits"), base.costs["credits"]);
     g.career.forever_projects.completions.insert(p.id.clone(), 2);
     assert_eq!(crate::modules::projects::cost(&r, &g, &p, "credits"), base.costs["credits"] * f("4"), "× 2²");
-    assert_eq!(crate::modules::projects::max_rate(&r, &g, &p, "credits"), f("40"), "the cap, whatever the cost");
+    assert_eq!(
+        crate::modules::projects::max_rate(&r, &g, &p, "credits"),
+        r.p.projects.credits_per_day,
+        "the cap, whatever the cost"
+    );
 }
 
 #[test]

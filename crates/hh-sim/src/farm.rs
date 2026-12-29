@@ -102,6 +102,9 @@ fn play(first: u64, count: u64, args: &[String], threads: usize) -> Result<Strin
     if let Some(a) = rest.iter().find(|a| *a == "--seed" || *a == "--seeds") {
         return usage(format!("farm: {a}: the seeds are the farm's (--seed F --games C)"));
     }
+    if rest.iter().any(|a| a == "--threads") {
+        return usage("farm: --threads goes before the read's name (hh-sim farm --threads T READ ...)");
+    }
     let mut out = String::new();
     match cmd.as_str() {
         "timelines" => {
@@ -125,9 +128,6 @@ fn play(first: u64, count: u64, args: &[String], threads: usize) -> Result<Strin
         }
         "handsfree" => {
             let Some(r) = handsfree::parse(rest)? else { return usage("farm: help is not a read") };
-            if r.threads_given {
-                return usage("farm: --threads goes before the read's name (hh-sim farm --threads T handsfree ...)");
-            }
             if r.opts.stop_losing.is_some() {
                 return usage("farm: --stop-losing stops every seed on the others' scores: not a farmable read");
             }
@@ -158,7 +158,7 @@ fn play(first: u64, count: u64, args: &[String], threads: usize) -> Result<Strin
         "generalist" => {
             let r = readout::parse(rest)?;
             if r.seeded {
-                return usage("farm: --seeds, --first-seed and --threads are the farm's (--seed F --games C)");
+                return usage("farm: --first-seed: the seeds are the farm's (--seed F --games C)");
             }
             let played = crate::pool::par_map(seeds.len(), threads, |j| r.play(seeds[j]));
             for (c, &seed) in played.into_iter().zip(&seeds) {

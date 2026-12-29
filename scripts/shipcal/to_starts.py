@@ -1,7 +1,6 @@
 """Every arrival wave fought in a farm's `timelines --json` records (a line a seed), as `hh-sim odds read` starts (what
 `odds collect` keeps), timeline 1's endless wave and timelines after a career's first win left
-out. 319's to_starts.py (experiments/results/319_battle_overhaul/), unchanged but for reading
-and writing UTF-8.
+out.
 
 usage: python scripts/shipcal/to_starts.py OUT.json FILE.jsonl [FILE.jsonl ...]
 """

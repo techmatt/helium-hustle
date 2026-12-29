@@ -15,10 +15,9 @@ use crate::state::GameState;
 #[derive(Debug, Clone, Serialize)]
 pub struct CortexView {
     pub insight: Fx,
-    /// Talent points earned (a function of Insight), spent and free in the build (the
+    /// Talent points earned (a function of Insight) and free in the build (the
     /// queued plan, or the active setup with none queued).
     pub points: u32,
-    pub spent: u32,
     pub free: u32,
     /// (408) Talents (ranks held plus learned Theorems) in the active setup; those the build
     /// adds to it and takes from it at the retirement (by rank; an open draft's own additions
@@ -400,7 +399,6 @@ pub fn build(r: &Rules, g: &GameState, skip: bool) -> Option<CortexView> {
     Some(CortexView {
         insight,
         points: pts.earned,
-        spent,
         free,
         active_talents: cortex::spent(active) + active.theorems.len() as u32,
         talents_added: talents_beyond(queued, works),

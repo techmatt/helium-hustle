@@ -26,7 +26,7 @@ target dir). Prints the copy's root and binary: run the binary from that root,
 since hh-sim reads `configs/`, `experiments/` and `reference/` from the working
 directory. Uncommitted changes are not in the copy: commit them first (a WIP commit:
 the stash stack is shared by every worktree).
-Builds at below-normal priority on 3 jobs; ~1 minute cold.
+Builds at below-normal priority on 3 jobs: 1 to 3 minutes cold, over 5 beside a farm (550).
 """
 import io
 import os

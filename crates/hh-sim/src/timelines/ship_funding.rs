@@ -13,8 +13,8 @@ use serde::Serialize;
 pub struct ShipFunding {
     /// Completions this timeline, by project (the most seen; the bonus ship aside).
     pub built: BTreeMap<String, u32>,
-    /// What was paid into Ships-group projects, by resource (completions × cost + progress,
-    /// its rises summed).
+    /// What was paid into Ships-group projects, by resource (each completion's own cost +
+    /// progress, its rises summed).
     pub paid: BTreeMap<String, Fx>,
     /// Credits paid into every project over the open days, ships and the rest, by project.
     pub credits_to: BTreeMap<String, Fx>,
@@ -66,8 +66,8 @@ fn rows() -> &'static [Row] {
     })
 }
 
-/// The Ships group's paid so far this timeline, one value per [`rows`] row, to `each`
-/// (completions × cost + progress; a project's book entries are looked up once for its rows,
+/// What every [`rows`] project was paid so far this timeline, one value per [`rows`] row, to `each`
+/// (each completion's own cost + progress; a project's book entries are looked up once for its rows,
 /// and its cost only once it has a completion).
 fn paid(r: &Rules, g: &GameState, mut each: impl FnMut(usize, &'static Row, Fx)) {
     // The last row's project, with its completions and progress.
@@ -76,8 +76,7 @@ fn paid(r: &Rules, g: &GameState, mut each: impl FnMut(usize, &'static Row, Fx))
         if of != row.p.id {
             (of, done, prog) = (row.p.id.as_str(), projects::completions(g, row.p), projects::progress(g, row.p));
         }
-        let mut n =
-            if done == 0 { Fx::ZERO } else { projects::cost_after(r, g, row.p, row.res, 0).mul_int(i64::from(done)) };
+        let mut n = super::copies_paid(r, g, row.p, row.res, done);
         n += prog.and_then(|m| m.get(row.res)).copied().unwrap_or(Fx::ZERO);
         each(i, row, n);
     }

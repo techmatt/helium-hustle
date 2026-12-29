@@ -1,6 +1,6 @@
 # Rulings: Earth Tech's grid
 
-Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean).
+Part of Matt's standing rulings ([index](../rulings-growth.md): what **locked** and **default** mean).
 Split from [earth-tech.md](earth-tech.md) in 271 (that page near the size margin): what goes in
 Earth Tech's rows and where. The rest of Earth Tech (tracks, pacing, control, the systems):
 [earth-tech.md](earth-tech.md). The rows as built: [tables/earth-tech.md](../tables/earth-tech.md),

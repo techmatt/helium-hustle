@@ -28,7 +28,9 @@ rerun one tuning arm on the new code before the fresh read (330, 337).
   committed files only.
 - **New rules, old agents:** `python scripts/baseline.py HEAD --agents-from main` lays main's
   `crates/hh-sim/src/agents/` over a copy of `HEAD`. Agents and engine must still compile
-  together.
+  together. The copy can't be farmed, as it is no commit (550: 36 careers took 8 minutes here); for more than a few,
+  commit main's `crates/hh-sim/src/agents/` on the branch, farm that sha with `farm-seeds --at <sha>`
+  and revert it (370 farmed content arms so).
 - **An older play log:** `python scripts/baseline.py <rev> --playlog` lays this tree's `playlog`
   sources over the copy ([simulator-humans.md](simulator-humans.md), *Old logs*; 528).
 - **A UI before/after:** `python scripts/baseline.py main --web` builds the copy's page

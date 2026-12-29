@@ -53,7 +53,6 @@ mod tool;
 mod view;
 pub(crate) use boredom::daily_relief;
 use boredom::*;
-use fund::*;
 pub use knobs::{Generalist, KNOBS};
 use markets::*;
 use numbers::*;
@@ -73,6 +72,11 @@ enum Aim {
     Build(String),
     Ship(String),
     Trade,
+    /// A rank: Act 1's quest ask, and in Act 2 the run's own goal with nothing else asked (`act2_rank`, whose look swaps
+    /// this in for [`Aim::Free`]). What it switches on in Act 2: the rank's processors in the pick (`pick.rs`), science
+    /// buying held back and seats on Fund (`programs.rs`), the worth of Fund's research (`research.rs`). With
+    /// `by_return=0` also the lab branch and the focus order. `alert` plays for a rank beside the aim instead, with the
+    /// Fund command's research and seats alone (545).
     Rank,
     Project(String),
     Free,
@@ -186,6 +190,7 @@ impl Agent for Generalist {
             let v = p.view();
             let rank = v.ideology.iter().find(|a| a.axis == self.axis).map_or(0, |a| a.rank);
             if self.aim == Aim::Free && v.earth_tech.is_some() && rank < self.act2_rank {
+                // (More than a Fund line: [`Aim::Rank`] lists what the swap switches on.)
                 self.aim = Aim::Rank;
                 // `rank_line` (433): the run's own goal, so its Fund line may stop there.
                 self.rank_goal = i32::try_from(self.act2_rank).ok().filter(|_| self.rank_line && !self.plain);

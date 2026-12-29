@@ -14,7 +14,8 @@ commands and this machine's traps: the [README](README.md).
 - **All player-facing text follows [docs/text-rules.md](docs/text-rules.md)** and lives in
   `content/`: a client's sentence is a `panels.json` row, never written in `web/src`.
 - **Matt's standing rulings**, executor defaults included, are indexed by area in
-  [docs/rulings.md](docs/rulings.md), [docs/rulings-battle.md](docs/rulings-battle.md),
+  [docs/rulings.md](docs/rulings.md), [docs/rulings-growth.md](docs/rulings-growth.md) (boredom, the
+  Cortex, Earth Tech), [docs/rulings-battle.md](docs/rulings-battle.md),
   [docs/rulings-programs.md](docs/rulings-programs.md) and
   [docs/rulings-tools.md](docs/rulings-tools.md). A new or changed ruling updates its line
   there in the same commit.

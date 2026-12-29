@@ -38,12 +38,12 @@ impl Generalist {
         kept
     }
 
-    /// (519, `lead`) The pad goods the best class of ship owes a larger share of than of its credits. A
-    /// project takes so much a day and no more, so a Carrier whose credits are paid waits on Circuit
+    /// (519, `lead`) The pad goods a project of `goods_first` (the best class of ship; since 551 all that is
+    /// begun) owes a larger share of than of its credits. A project takes so much a day and no more, so a Ranger whose credits are paid waits on Circuit
     /// Boards the pads sold for a fifth of what its strength is worth.
     pub(super) fn lead_goods<'v>(&self, v: &'v View) -> Vec<&'v str> {
         let ahead = Fx::from_int(LEAD_AHEAD) / Fx::from_int(100);
-        let line: Vec<_> = v.projects.iter().filter(|x| self.leading.contains(&x.id)).collect();
+        let line: Vec<_> = v.projects.iter().filter(|x| self.goods_first.contains(&x.id)).collect();
         v.pad_goods
             .iter()
             .map(String::as_str)
@@ -55,7 +55,7 @@ impl Generalist {
     /// Whether project `x` is one being paid whose `res` lags its credits (`owed`, 551): bought, not left for the end,
     /// as a project takes only so much of each a day.
     pub(super) fn lags(&self, x: &hh_core::view::ProjectView, res: &str) -> bool {
-        self.owed && self.leading.contains(&x.id) && paid_share(x, res) < paid_share(x, "credits")
+        self.owed && self.goods_first.contains(&x.id) && paid_share(x, res) < paid_share(x, "credits")
     }
 
     /// Each empty pad's good (`steer`): the one that pays most now for the days the pad would

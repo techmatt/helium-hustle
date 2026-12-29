@@ -1,6 +1,6 @@
 # Rulings: the Cortex's view and planner mode
 
-Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean).
+Part of Matt's standing rulings ([index](../rulings-growth.md): what **locked** and **default** mean).
 Split from [cortex.md](cortex.md) (434), which holds the Cortex's other rulings (setups and switching: [cortex-setups.md](cortex-setups.md)). What the view
 shows as built: [ui/cortex.md](../ui/cortex.md).
 

@@ -19,7 +19,7 @@ fixed seed, played natively, with a save written:
   moment that project is open in the run that completes it, whichever run that is) and its
   **overrides**, a list of cheat actions (`Action::Cheat`'s JSON) applied to the save. The Menu
   lists it under Saves' *New game from…* (Cheats on); a row with `"dev": true` is listed only behind the
-  developer switch (`?dev` in the page's URL, `web/src/dev.ts`). Matt's two (372):
+  developer switch (`?dev` in the page's URL, `web/src/dev.ts`). Matt's two (372) and a developer's:
   - `act2_start` ("Act 2 start", `when: {run: 2}`): right after the Telescope retires Act 1,
     at timeline 1's start (the same moment as 2.1's quest checkpoint).
     It owns Programming and Conditional Logic; Metaprogramming is left to buy.

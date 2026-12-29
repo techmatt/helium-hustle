@@ -8,7 +8,7 @@ right panel and popups: [story-popups.md](story-popups.md) (split in 375).
   text (text-rules.md, rule 17). A quest's `story` and `payoff` (and a one-off event's `summary`, `body` and
   `story`, amendment #3171) are narrative only: no instructions, no numbers. Goals, rewards
   and unlocks are their own content fields (a quest's `goal` and `reward`; a one-off's
-  `effect`, where `{rate}` now lives) and always show apart, in the
+  `effect`) and always show apart, in the
   mechanics style (`Mechanics` in common.tsx; 108): the normal UI font one size smaller, each
   line led by a small muted label inline ("Goal:", "Reward:", "Effect:"; a career-long
   reward's "Reward (permanent):", never "for good" in text: Matt, 357), on a faint
@@ -22,7 +22,7 @@ right panel and popups: [story-popups.md](story-popups.md) (split in 375).
   Research panel, naming Buy Science and the propellant, though the panel still opens); a quest that grants nothing shows no reward line at all (no
   "None."). No how-to hints (Matt, 2026-11-26): quests carry no `hints` and nothing shows
   a "How:" line, no handholding until playtests say what's needed. A one-off's Effect states
-  only the actual change, tersely ("Boredom now also grows by itself, every day: {rate}, on top of what commands add."), never explaining it
+  only the actual change, tersely ("Boredom now also grows by itself, every day, on top of what commands add."), never explaining it
   or telegraphing what comes later; the narrative carries the meaning (Matt, 2026-11-26). The
   popups (a quest's Reward on its completion's last page, its Goal on its intro's last page;
   a one-off's Effect) and Story cards use it. The right panel is the exception: the main-quest box (amendment

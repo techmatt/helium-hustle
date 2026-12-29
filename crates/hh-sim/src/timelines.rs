@@ -150,6 +150,17 @@ pub struct EarthTechRead {
 /// Tracks' ids and points.
 type TrackPoints = Vec<(&'static str, Fx)>;
 
+/// What `done` finished copies of project `p` cost in `res`, each at its own price.
+fn copies_paid(r: &hh_core::Rules, g: &hh_core::GameState, p: &hh_core::content::Project, res: &str, done: u32) -> Fx {
+    let cost = |k| hh_core::modules::projects::cost_after(r, g, p, res, k);
+    match &p.repeat {
+        // (The Orbital Drydock and the Science Institute Grant: each copy dearer.)
+        Some(x) if x.cost_growth != Fx::ONE => (0..done).fold(Fx::ZERO, |a, k| a.saturating_add(cost(k))),
+        _ if done == 0 => Fx::ZERO,
+        _ => cost(0).mul_int(i64::from(done)),
+    }
+}
+
 /// What each project has been paid this timeline (537): its completions at what each cost, and its progress.
 fn projects_paid(r: &hh_core::Rules, g: &hh_core::GameState) -> BTreeMap<String, BTreeMap<String, Fx>> {
     use hh_core::modules::projects;
@@ -163,7 +174,7 @@ fn projects_paid(r: &hh_core::Rules, g: &hh_core::GameState) -> BTreeMap<String,
             .costs
             .keys()
             .map(|res| {
-                let whole = (0..done).fold(Fx::ZERO, |a, k| a.saturating_add(projects::cost_after(r, g, p, res, k)));
+                let whole = copies_paid(r, g, p, res, done);
                 (res.clone(), whole.saturating_add(begun.and_then(|m| m.get(res)).copied().unwrap_or(Fx::ZERO)))
             })
             .collect();

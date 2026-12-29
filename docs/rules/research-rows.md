@@ -34,7 +34,7 @@ Research Lab is built) the Recreation Dome, through those buildings' `requires`
 | Market Awareness bought | Speculator Analysis and Trade Promotion |
 | 10 shipments over the career (`shipments_completed`) | Shipping Efficiency |
 | Quest 1.6 Friends in High Places starts | Geopolitical Intelligence, Programming |
-| Earth Tech's Overclocking held (Industry row 2, 350; it opens the overclock commands) | Overclock Boost |
+| Earth Tech's Overclocking held (350; it opens the overclock commands) | Overclock Boost |
 | Flag `swarm_revealed` (Act 2) | Accelerated Scheduling, Metaprogramming (once Conditional Logic is owned), Precision Lithography (once its group is revealed; both: [research.md](research.md)); Proving Grounds Charter (250, *Blueprints*, no effect: the Proving Grounds' `requires`, [earth_tech.md](earth_tech.md)) |
 | Never (`never`, 409: an Act 3 row, its gate not designed yet) | Modular Construction |
 

@@ -81,12 +81,13 @@ the starter fire one beam, a heavy two, all reaching across the fight, so ships 
 differ in nothing but what they beat. AEGIS keeps its own weapons,
 hull and cost, its three attacks reaching as far as the rest (542).
 
-The enemy: **drones** (hull 36, a sting at 40), **lancers** (hull 270, a laser at 160),
-**Monoliths** (hull 720, slow, a laser at 200; name, look and size a placeholder, 542) and
-the **mothership** (hull 2,000, laser, flak at 6 and missiles at 8, reach to 420). Waves:
+The enemy (numbers: `configs/battle.json`, `enemies`): **drones** (small, a sting up close),
+**lancers** (a mid-range laser), **Monoliths** (slow, a longer laser; name, look and size a
+placeholder, 542) and the **mothership** (by far the biggest hull; a laser, flak and
+long-reaching missiles). Waves:
 [rules/arrival.md](../rules/arrival.md), *Patterns*. **Scouts** (225) are enemy rows marked
-`scout`, with no abilities (a check): the **Scout** (hull 400, speed 260, an amber open ring round an eye) and
-the **Surveyor** (hull 800, speed 180, bigger, orange, a second ring). Waves 1 and 2 bring a scout, wave 3 a surveyor; on the calendar they come before the arrival ([rules/scouts.md](../rules/scouts.md)).
+`scout`, with no abilities (a check): the **Scout** (fast, an amber open ring round an eye) and
+the **Surveyor** (twice the hull, slower, bigger, orange, a second ring). Waves 1 and 2 bring a scout, wave 3 a surveyor; on the calendar they come before the arrival ([rules/scouts.md](../rules/scouts.md)).
 
 ## The fleet function
 

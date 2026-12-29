@@ -14,7 +14,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const SCRIPTS = ['qa.mjs', 'e2e.mjs', 'cdp.mjs', 'audit.mjs'];
+const SCRIPTS = ['qa.mjs', 'qa-long.mjs', 'e2e.mjs', 'cdp.mjs', 'audit.mjs'];
 /** Removed ids e2e checks stay gone (`!(await exists(...))`): no Text editor button in the
  * program panel (071), no Completed section in the right panel (112). */
 const GONE = new Set(['text-editor-open', 'events-completed']);

@@ -74,12 +74,13 @@ split from [sim.md](sim.md) (188). What each knob named here is (`table_hold`, `
   programs only, no speculator counters (no Arbitrage Engines, no Promote, none of their
   research; Market Awareness only outside Act 2, *default, 498*), the simple ship rule (the shortest
   color's ship, 542; no late-run rules). **Medium:** casual plus Promote, Arbitrage Engines
-  and ATLAS appeasement (since 477 every tier pays him: 100% is the engine's default); both take the simple talent order (449: no War Footing). **Skilled:** everything (strong stays skilled). The tiers' measure:
+  and ATLAS appeasement (since 477 every tier pays him: 100% is the engine's default); both take the simple talent order (449: no War Footing).
+  (Medium and skilled know Promote but seldom run it: they judge Trade Promotion's price a run not worth it; 551.) **Skilled:** everything (strong stays skilled). The tiers' measure:
   fleet battle strength held at the arrival, timelines 2-4, paired seeds, casual < medium <
   skilled, each step clear of one SE. *Defaults (433):* the knobs are
   `agents::CASUAL_KNOBS` and `MEDIUM_KNOBS` ([sim-knobs.md](sim-knobs.md), *Tiers*); the
-  simple ship rule also drops the late-run saving and, for a light, the reach test (`ship_day`,
-  `ship_reach`); skilled and medium look every 15 days (`LOOK_GAP`; skilled's 1 to 10 read no
+  simple ship rule also drops the late-run saving (`ship_day`); the reach test (`ship_reach`) is every tier's
+  since 550; skilled and medium look every 15 days (`LOOK_GAP`; skilled's 1 to 10 read no
   stronger), casual every 45 (`CASUAL_GAP`). *Open (433, put to Matt):* at medium's looks
   casual's missing knowledge alone read within one SE of medium, so casual's place under
   medium also rests on its looks.
@@ -94,7 +95,9 @@ split from [sim.md](sim.md) (188). What each knob named here is (`table_hold`, `
   *Default (545):* from timeline 2 every tier committed to the Nationalist plays for its rank 3 early in each run until the alert bar is full (`alert`): it is
   the plan any player is told, and a casual that knew it over a medium that didn't would cross the tiers. *Default (537):* of the timeline's own projects that pay, skilled funds
   all at once, medium two, casual one, and each the Foundation Grant first, before any of them, until all of its costs are paid (Matt, 538, 540) ([../generalist-projects.md](../generalist-projects.md)). *Defaults (519):* skilled alone gives the pads' loads
-  and launches seats of their own (`quay`) and puts its best class's goods first (`lead`); skilled and medium buy power
+  and launches seats of their own (`quay`, only while something is promoted, which is seldom now: 551) and puts its best
+  class's goods first (`lead`; since 551 `owed` does it for every ship and project already paid into, in every tier:
+  [../generalist-growth.md](../generalist-growth.md)); skilled and medium buy power
   daily, weigh a maker by what it saves (`grid`, `save`) and play a Humanist's free runs to rank 3 and a
   Rationalist's to rank 5 (`act2_rank`); every tier prices growth and energy at its buildings' real rates. Buying engines ahead of waves and resting a good, which 484's
   prompt expected of skilled, read level or worse, so no tier does either. The **simple** player
@@ -113,7 +116,7 @@ split from [sim.md](sim.md) (188). What each knob named here is (`table_hold`, `
   medium's looks (Nationalist) until `if` opens, and starts with it open (203: [sim.md](sim.md),
   *Hands-off*). With no ideology every tier commits to the Nationalist, as skilled does.
   *The tier tests (Matt, Dec 21, through the planner; 440; they replace 417's and 430's order
-  check):* the order's measure is 433's (above; `scripts/tiers.py`), a read, not a test. Two
+  check):* the order's measure is 433's (above; `scripts/farm_pair.py`), a read, not a test. Two
   tests stand beside it: each tier knows what the one below it does, and, on seed 1's first
   three runs, no tier gets farther than the one above it, ties allowed, counted in quests done and
   rank (*default, 537, open:* it counted projects paid, which a player may now decline or put off (all but the Foundation Grant, 538);

@@ -144,7 +144,7 @@ pub struct Generalist {
     /// not a rule.
     pub(super) fringe: u32,
     /// Fringe is ticked for its rows only while the next one is within this many calendar years
-    /// at half of what is directed now, Focus's pool and what is sent ([`directed_a_day`])
+    /// at half of what is directed now, Focus's pool and what is sent (`earth.rs`'s `directed_a_day`)
     /// (`fringe_years=N`, 447; 20 by default, 0 always): since 444 its first row is ten times
     /// as many points and what is sent isn't, so it took half of what Industry gets for a row
     /// it came to late or never. Strategy, not a rule; its read:
@@ -301,7 +301,7 @@ pub struct Generalist {
     pub(super) lead: bool,
     /// The projects whose goods come before the pads' loads, set as the projects are funded: the best class of
     /// ship, and with `owed` every ship and timeline's project already paid into.
-    pub(super) leading: Vec<&'static str>,
+    pub(super) goods_first: Vec<&'static str>,
     /// `owed` (551, on): the goods a ship or project still owes keep up with its credits
     /// ([`Generalist::lead_goods`]), bought where they can be.
     pub(super) owed: bool,
@@ -380,8 +380,8 @@ pub struct Generalist {
     pub(super) engine_removal: Fx,
     /// `grow=N` (484; 60 by default, 0 off): in Act 2 the export line, its inputs, energy and
     /// pads are bought by payback ([`Generalist::growth`]), ahead of everything but the quest's
-    /// building and a bottleneck while a purchase pays back within N days; Fund, the rank-5
-    /// project and every ship but the best class wait for it unless credits pile up. Strategy, not
+    /// building and a bottleneck while a purchase pays back within N days; Fund (but `alert`'s), the
+    /// timeline's own projects and every ship but the best class wait for it unless credits pile up. Strategy, not
     /// a rule.
     pub(super) grow: i64,
     /// `steer` (484, on): each empty pad takes the good that pays most for the days it waits on
@@ -500,7 +500,7 @@ impl Generalist {
             buying: BTreeMap::new(),
             beside: k.get("beside", 1).clamp(0, 9) as usize,
             lead: k.get("lead", 1) != 0,
-            leading: Vec::new(),
+            goods_first: Vec::new(),
             owed: k.get("owed", 1) != 0,
             yards: k.get("yards", projects::PAYS_AT).clamp(0, 10_000),
             style: k.get("style", 0).clamp(0, 2),

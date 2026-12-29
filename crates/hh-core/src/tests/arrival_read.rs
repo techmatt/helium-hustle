@@ -2,7 +2,7 @@
 //! game plays them (repair and production between). A read, on request only: it plays
 //! nothing unless `HH_ARRIVAL_READ` is set, so the full lane's `--ignored` passes
 //! over it. `HH_ARRIVAL_READ=1 cargo test -p hh-core --release arrival_read -- --ignored --nocapture`
-//! (`SEEDS=1,2`, `SIZES=10,40`, `TYPES=start|all|noheal`).
+//! (`SEEDS=1,2`, `SIZES=10,40`, `TYPES=start|colors|all`).
 
 use super::{later, revealed, rules};
 use crate::action::{Action, Cheat};
@@ -79,7 +79,8 @@ fn read() {
         .filter(|id| match types.as_str() {
             "start" => cfg.warships.start.contains(id),
             "colors" => id != "picket" && id != "aegis",
-            _ => true,
+            "all" => true,
+            other => panic!("TYPES={other}: start, colors or all"),
         })
         .collect();
     for n in list("SIZES", "10,20,40,80,120,160") {

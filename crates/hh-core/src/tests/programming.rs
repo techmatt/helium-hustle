@@ -46,7 +46,7 @@ fn programming_is_sold_from_friends_in_high_places_and_bought_once_for_the_caree
     assert_eq!(r.view(&g).quest.unwrap().id, "qa_voice");
     assert!(research_shown(&r, &g, FLAG), "on sale once Friends in High Places starts");
     r.apply(&mut g, &Action::Research { research: FLAG.into() }).unwrap();
-    assert_eq!(g.amount("science"), f("300"), "200 science");
+    assert_eq!(g.amount("science"), f("500") - super::support::research_cost(FLAG), "its price");
     assert!(career::flag_set(&g, FLAG));
     assert!(nav_shown(&r, &g, "programs"), "the Programs tile opens");
     assert!(!research_shown(&r, &g, FLAG), "never shown again once bought");

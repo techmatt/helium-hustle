@@ -9,7 +9,7 @@ branch and tier, with the bridges and Theorems, is generated from content:
 ## Rules
 
 **The unlock.** Quest 2.2 Artificial Cognition completes with the first completion of its
-global project ([projects-rows.md](projects-rows.md); opened by Earth Tech's Society R1) and sets the career flag `introspect`, which opens
+global project ([projects-rows.md](projects-rows.md); opened by its Earth Tech row) and sets the career flag `introspect`, which opens
 the Introspect command and the Cortex for every later run and timeline (258). The project is
 `timeline`-scoped: a timeline's end takes it, and while completed its reward,
 `insight_yield_mult` ×1.25 (placeholder), raises Introspect's yield.

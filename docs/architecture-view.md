@@ -35,7 +35,7 @@ replay.
 
 An act scene's objective travels `content/scenes.json` -> `Content::scenes_view`
 (`crates/hh-core/src/content/scenes.rs`, out through `hh-wasm`'s `scenes()`) ->
-`web/src/story.ts` `scenePages` -> the story modal (`StoryModal` in `web/src/ui/App.tsx`).
+`web/src/story.ts` `scenePages` -> the story modal (`web/src/ui/StoryModal.tsx`).
 
 `python scripts/unused_web.py` lists the view fields `web/src/engine.ts` carries that no page code
 reads (and unused CSS classes): run it after dropping a panel or a field's last reader.

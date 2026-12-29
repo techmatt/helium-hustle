@@ -32,10 +32,7 @@ fn days(r: &Rules, g: &mut GameState, credits: &[&str]) -> Vec<usize> {
 #[test]
 fn a_top_level_continue_restarts_the_program() {
     let r = rules();
-    let mut g = super::revealed(&r, 7);
-    g.career.flags.insert(programs::LOGIC_FLAG.into());
-    super::open_if(&mut g);
-    super::open_meta(&mut g);
+    let mut g = super::act_2_lines_open(&r);
     g.run.enabled_panels.insert(earth_tech::PANEL.into());
     write(&r, &mut g, "focus industry\nif industry tech level < 1\n  continue\nbuy land up to 120");
     assert_eq!(days(&r, &mut g, &["0"; 6]), [0, 1, 0, 1, 0, 1]);

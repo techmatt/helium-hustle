@@ -47,16 +47,21 @@ use crate::{load_config, usage, Fail, BASELINE};
 mod hand;
 mod report;
 mod set;
+mod stop_losing;
+mod trace;
 
 use hand::*;
 pub use report::*;
 pub use set::*;
+pub use stop_losing::StopLosing;
+pub use trace::ROW_HEAD;
+use trace::{rank_letters, run_line, run_row};
 
 /// The shipped set's folder.
 pub const DIR: &str = "configs/sim/handsfree";
 
 pub const USAGE: &str = "\
-  hh-sim handsfree [--programs DIR] [--seed S | --seeds A,B,...] [--timelines N] [--threads T] [--quiet] [--trace | --trace-table]
+  hh-sim handsfree [--programs DIR] [--seed S | --seeds A,B,...] [--timelines N] [--threads T] [--quiet] [--trace [--trace-days A-B] | --trace-table]
                    [--old-start | --reference [--granted]] [--config PATH] [--without metaprogramming,introspect]
                    [--stop-losing MEAN] [--vars NAME=V,...] [--knobs k=v,...] [--json] [--save DIR] [--from STATE]
                                                    the hands-free benchmark (294, 296; docs/handsfree.md): the programs in
@@ -66,6 +71,8 @@ pub const USAGE: &str = "\
                                                    specialized in, the records, the fleet and the arrival, the growth
                                                    table, then the score (timelines to the win) and the programs' length;
                                                    --quiet: the growth table and score lines only; --trace: a line per run, its first days' seats;
+                                                   --trace-days A-B (553): --trace, its day-by-day lines on a run's days A to B
+                                                   in place of 600 to 641;
                                                    --trace-table (345): a short row per run, under a header;
                                                    --old-start: 294's start (Programming and Conditional Logic only, the
                                                    rest earned, Metaprogramming's lines by hand until bought); --reference: the generalist
@@ -95,8 +102,8 @@ const HANDS_OFF_LOOK: u64 = 5;
 const PLAIN_LOOK: u64 = 100;
 /// `--trace` lists each tab's processors on a run's days up to this one (436).
 const START_DAYS: u64 = 6;
-/// `--trace` lists each tab's lines on this many days past a run's day 600 (519).
-const LINE_DAYS: u64 = 40;
+/// `--trace` lists each tab's lines on these days of a run (519; `--trace-days`: others).
+const LINE_DAYS: (u64, u64) = (600, 641);
 
 /// The hands-free player: the generalist until the hand-over, then the hand (`hand.rs`).
 pub struct HandsFree {
@@ -290,6 +297,8 @@ struct Watcher {
     done: Vec<Specialty>,
     /// `--trace`: each run's line as it ended, and the latest look at the running one.
     trace: Option<(Vec<String>, String)>,
+    /// The run days whose lines the trace lists, first and last.
+    trace_days: (u64, u64),
     /// `--trace-table` (345): each run's line is a short table row ([`run_row`]), with no
     /// mid-run lines.
     table: bool,
@@ -324,50 +333,6 @@ fn has_earned(earned: &[String], id: &str) -> bool {
     earned.iter().any(|e| e.split(' ').next() == Some(id))
 }
 
-/// `--stop-losing MEAN` (305): each seed's best possible score so far (a career not begun 1,
-/// one playing the timeline after its last ended, one done its score); once their mean is
-/// above `bar` no career can bring it back, and every career stops.
-#[derive(Debug)]
-pub struct StopLosing {
-    pub bar: f64,
-    best: std::sync::Mutex<std::collections::BTreeMap<u64, u32>>,
-    stop: AtomicBool,
-}
-
-impl StopLosing {
-    pub fn new(bar: f64, seeds: &[u64]) -> Self {
-        StopLosing {
-            bar,
-            best: std::sync::Mutex::new(seeds.iter().map(|&s| (s, 1)).collect()),
-            stop: AtomicBool::new(false),
-        }
-    }
-
-    /// Seed `seed` can score no better than `score` now: stops every career once the mean of
-    /// the bests is above the bar.
-    fn bound(&self, seed: u64, score: u32) {
-        let mut best = self.best.lock().expect("no career panicked holding it");
-        best.insert(seed, score);
-        if mean_of(&best) > self.bar {
-            self.stop.store(true, Ordering::Relaxed);
-        }
-    }
-
-    pub fn stopped(&self) -> bool {
-        self.stop.load(Ordering::Relaxed)
-    }
-
-    /// The bests' mean as it stands.
-    pub fn mean(&self) -> f64 {
-        mean_of(&self.best.lock().expect("no career panicked holding it"))
-    }
-}
-
-/// The mean of the seeds' bests.
-fn mean_of(best: &std::collections::BTreeMap<u64, u32>) -> f64 {
-    best.values().map(|&v| f64::from(v)).sum::<f64>() / best.len().max(1) as f64
-}
-
 /// The player's own ships (337): the timeline's Ships-group completions (AEGIS too) on or
 /// before wave 1's day (the timeline's end when no wave was fought), from its chronicle.
 /// The fleet line's `fleet N ships` less these is what Earth's yards built.
@@ -380,100 +345,6 @@ pub fn own_ships(e: &hh_core::state::TimelineEnd) -> usize {
         .filter(|p| p.kind == "project" && !p.at.act1 && p.at.day <= by)
         .filter(|p| c.project(&p.id).is_some_and(|row| row.group.as_deref() == Some("ships")))
         .count()
-}
-
-/// A fall's ideology ranks in letter form (`N3`: the axis's initial, upper case, and its
-/// rank), axes at rank 0 left out when `skip_zero`.
-fn rank_letters(ranks: &std::collections::BTreeMap<String, i64>, skip_zero: bool) -> Vec<String> {
-    ranks
-        .iter()
-        .filter(|(_, k)| !skip_zero || **k != 0)
-        .map(|(a, k)| format!("{}{k}", a.chars().next().unwrap_or('?').to_ascii_uppercase()))
-        .collect()
-}
-
-/// A run as it stands (`--trace`): its timeline, number and day, credits and science on hand,
-/// credits earned, science made this run, Earth Tech made (the timeline's total, then the run's
-/// own funnel output), the buildings owned and the projects done.
-fn run_line(r: &Rules, g: &hh_core::GameState) -> String {
-    let tl = g.saga.timeline.as_ref();
-    let mut owned: Vec<String> =
-        g.run.buildings.iter().filter(|(_, h)| h.owned > 0).map(|(id, h)| format!("{id} {}", h.owned)).collect();
-    owned.sort();
-    format!(
-        "t{} run {} day {} (calendar day {}): credits {} (earned {}), science {} (made {}), ET made {} (run {}), research {}, boredom {}, energy {}, regolith {}, He-3 {}, N rank {} (score {}), alert {}%, launches {} (run's shipments {}), ships {}, rows in{}+sp{}, processors {}, Insight {}, talents {}, AEGIS paid {} | {}",
-        tl.map_or(0, |t| t.number),
-        g.career.run_number,
-        g.run.day,
-        tl.map_or(0, |t| t.day),
-        g.amount("credits").floor_int(),
-        g.run.stats.credits_earned.floor_int(),
-        g.amount("science").floor_int(),
-        g.run.stats.produced.get("science").map_or(0, |x| x.floor_int()),
-        tl.map_or(0, |t| t.earth_tech_made.floor_int()),
-        g.run.stats.produced.get("earth_tech_points").map_or(0, |x| x.floor_int()),
-        g.run.research.iter().map(|x| x.as_str()).collect::<Vec<_>>().join("+"),
-        g.amount("boredom").floor_int(),
-        g.amount("energy").floor_int(),
-        g.amount("regolith").floor_int(),
-        g.amount("he3").floor_int(),
-        hh_core::modules::ideology::rank(r, g, "nationalist"),
-        hh_core::modules::ideology::score(g, "nationalist").floor_int(),
-        tl.map_or(0, |t| (hh_core::modules::scouts::fill(r, &t.swarm) * Fx::from_int(100)).floor_int()),
-        tl.map_or(0, |t| t.launches.floor_int()),
-        g.run.stats.shipments,
-        tl.map_or(0, |t| t.swarm.ships.len()),
-        hh_core::modules::earth_tech::rows_reached(g, "industry"),
-        hh_core::modules::earth_tech::rows_reached(g, "space"),
-        g.amount("processors").floor_int(),
-        g.amount("insight").floor_int(),
-        hh_core::modules::cortex::spent(&g.career.cortex),
-        aegis_paid(g),
-        owned.join(", ")
-    )
-}
-
-/// (345) `--trace-table`'s header, and a run as one short row: timeline, run and day, credits
-/// earned, Earth Tech made (the timeline's, then the run's), the Nationalist rank, alert,
-/// launches (the timeline's) and shipments (the run's), ships, the Industry and Aerospace
-/// rows, Insight.
-pub const ROW_HEAD: &str =
-    "  t  run   day   earned   ET tl/run      N  alert  launches  shipments  ships  rows in+sp  Insight";
-
-fn run_row(r: &Rules, g: &hh_core::GameState) -> String {
-    let tl = g.saga.timeline.as_ref();
-    format!(
-        "{:>3} {:>4} {:>5} {:>8} {:>7}/{:<6} {:>2} {:>5}% {:>9} {:>10} {:>6} {:>7}+{:<3} {:>8}",
-        tl.map_or(0, |t| t.number),
-        g.career.run_number,
-        g.run.day,
-        g.run.stats.credits_earned.floor_int(),
-        tl.map_or(0, |t| t.earth_tech_made.floor_int()),
-        g.run.stats.produced.get("earth_tech_points").map_or(0, |x| x.floor_int()),
-        hh_core::modules::ideology::rank(r, g, "nationalist"),
-        tl.map_or(0, |t| (hh_core::modules::scouts::fill(r, &t.swarm) * Fx::from_int(100)).floor_int()),
-        tl.map_or(0, |t| t.launches.floor_int()),
-        g.run.stats.shipments,
-        tl.map_or(0, |t| t.swarm.ships.len()),
-        hh_core::modules::earth_tech::rows_reached(g, "industry"),
-        hh_core::modules::earth_tech::rows_reached(g, "space"),
-        g.amount("insight").floor_int(),
-    )
-}
-
-/// AEGIS's progress, each cost paid so far (`-` when nothing is paid or it is done).
-fn aegis_paid(g: &hh_core::GameState) -> String {
-    let c = hh_core::content::content();
-    let Some(p) = c.project("aegis") else { return "-".into() };
-    if hh_core::modules::projects::completed(g, "aegis") {
-        return "done".into();
-    }
-    match hh_core::modules::projects::progress(g, p) {
-        Some(m) if !m.is_empty() => {
-            m.iter().map(|(k, v)| format!("{k} {}", v.floor_int())).collect::<Vec<_>>().join(" ")
-        }
-        _ => "-".into(),
-    }
 }
 
 impl Watcher {
@@ -614,11 +485,12 @@ impl Watch for Watcher {
                     .collect();
                 tr.0.push(format!("  day {} seats: {}; free {}", g.run.day, tabs.join(", "), prog::free(g)));
             }
-            if matches!(s.state.run.day, 100 | 300 | 600) {
+            let (first, last) = self.trace_days;
+            if matches!(s.state.run.day, 100 | 300) || s.state.run.day == first {
                 tr.0.push(format!("  {}", run_line(&s.rules, &s.state)));
             }
             // (519) The days after: the lines that ran, stocks beside them (what a stalled tab turns over).
-            if (601..=601 + LINE_DAYS).contains(&s.state.run.day) {
+            if s.state.run.day > first && s.state.run.day <= last {
                 let v = s.rules.view(&s.state);
                 let ran: Vec<String> = v
                     .programs
@@ -642,7 +514,7 @@ impl Watch for Watcher {
                 tr.0.push(format!("    day {}: {} | {}", v.day, stocks.join(" "), ran.join("; ")));
             }
             // Each tab's lines and what they did today (a stall's cause), mid-run.
-            if s.state.run.day == 600 {
+            if s.state.run.day == first {
                 let v = s.rules.view(&s.state);
                 for (i, p) in v.programs.iter().enumerate().filter(|(_, p)| p.processors > 0) {
                     let lines: Vec<String> = p
@@ -786,6 +658,8 @@ pub struct Opts {
     pub max_ticks: u64,
     /// `--trace`: a line per run, and each tab's processors on a run's first days (436).
     pub trace: bool,
+    /// `--trace-days` (none: [`LINE_DAYS`]).
+    pub trace_days: Option<(u64, u64)>,
     /// `--trace-table` (345): with `trace`, each run as a short row.
     pub table: bool,
     /// `--reference`: the generalist plays on.
@@ -814,6 +688,7 @@ pub fn career(config: &hh_core::Config, seed: u64, set: &Set, o: &Opts) -> Resul
         want,
         max_ticks,
         trace,
+        trace_days,
         table,
         reference,
         start,
@@ -874,6 +749,7 @@ pub fn career(config: &hh_core::Config, seed: u64, set: &Set, o: &Opts) -> Resul
         now: Specialty::default(),
         done: Vec::new(),
         trace: trace.then(Default::default),
+        trace_days: trace_days.unwrap_or(LINE_DAYS),
         table,
         reference,
         old_start: start == Start::Old || set.plain(),
@@ -949,7 +825,6 @@ pub fn career(config: &hh_core::Config, seed: u64, set: &Set, o: &Opts) -> Resul
 pub struct Read {
     pub seeds: Vec<u64>,
     pub threads: usize,
-    pub threads_given: bool,
     pub quiet: bool,
     /// `--json` (345): a JSON line a career (`CareerJson`); in a farm record, beside the text.
     pub json: bool,
@@ -1025,7 +900,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
 pub fn parse(args: &[String]) -> Result<Option<Read>, Fail> {
     let (mut seeds, mut want, mut threads, mut quiet, mut trace) = (vec![1u64], 20u32, 1usize, false, false);
     let (mut json, mut table) = (false, false);
-    let mut threads_given = false;
+    let mut trace_days = None;
     let (mut reference, mut old_start, mut granted) = (false, false, false);
     let mut config_path = BASELINE.to_string();
     let mut without: Vec<String> = Vec::new();
@@ -1048,12 +923,21 @@ pub fn parse(args: &[String]) -> Result<Option<Read>, Fail> {
                     .filter(|&w| w >= 1)
                     .ok_or_else(|| Fail::Usage(format!("{a}: 1 or more")))?
             }
-            "--threads" => (threads, threads_given) = (num(&val()?)?.max(1) as usize, true),
+            "--threads" => threads = num(&val()?)?.max(1) as usize,
             "--programs" => dir = val()?,
             "--quiet" => quiet = true,
             "--json" => json = true,
             "--trace" => trace = true,
             "--trace-table" => (trace, table) = (true, true),
+            "--trace-days" => {
+                let v = val()?;
+                let (from, to) = v.split_once('-').unwrap_or((&v, &v));
+                let days = (num(from)?, num(to)?);
+                if days.0 > days.1 {
+                    return usage(format!("{a}: A-B, A no later than B: got {v}"));
+                }
+                (trace, trace_days) = (true, Some(days));
+            }
             "--reference" => reference = true,
             "--old-start" => old_start = true,
             "--granted" => granted = true,
@@ -1122,6 +1006,7 @@ pub fn parse(args: &[String]) -> Result<Option<Read>, Fail> {
         want,
         max_ticks: 4_000_000,
         trace,
+        trace_days,
         table,
         reference,
         start,
@@ -1132,7 +1017,7 @@ pub fn parse(args: &[String]) -> Result<Option<Read>, Fail> {
         from,
         until: None,
     };
-    Ok(Some(Read { seeds, threads, threads_given, quiet, json, set, config, rules, opts }))
+    Ok(Some(Read { seeds, threads, quiet, json, set, config, rules, opts }))
 }
 
 /// A standing for the `bests:` line: whole numbers bare, others to two places.
@@ -1145,265 +1030,4 @@ fn short(v: Fx) -> String {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    /// Notes, directives and indents read; an unknown directive is refused.
-    #[test]
-    fn a_program_file_reads() {
-        let (p, startup) = parse_program(
-            "x",
-            "@startup\n@cortex a, b#1\n# a note\n\nif credits > 5  # trailing note\n  10x cloud_compute\nretire\n",
-        )
-        .unwrap();
-        assert!(startup);
-        assert_eq!(p.cortex, Some(vec!["a".to_string(), "b#1".to_string()]));
-        assert_eq!(p.lines, 3);
-        assert_eq!(p.entries.iter().map(|e| e.depth).collect::<Vec<_>>(), [0, 1, 0]);
-        assert!(parse_program("x", "@nope\n").is_err());
-        // 440: the entries a set is for, by content id.
-        let (p, _) = parse_program("x", "@targets railgun, iron_wall\nretire\n").unwrap();
-        assert_eq!(p.targets, ["railgun", "iron_wall"]);
-        assert!(parse_program("x", "@targets Railgun\n").unwrap_err().contains("no achievement"));
-        // 524: `var` lines declare the set's variables and aren't counted; `--vars` overrides them.
-        let text = "@startup\nvar RESERVE = 3000\nvar GOOD = titanium\nRESERVE = 9\nretire\n";
-        let (p, _) = parse_program("y", text).unwrap();
-        let number = |n| hh_core::state::VarValue::Number(Fx::from_int(n));
-        let vars = prog::variables::var_lines(&p.entries);
-        assert_eq!((vars[0].line, vars[0].name.as_str(), &vars[0].value), (0, "RESERVE", &number(3000)));
-        assert_eq!((vars.len(), p.entries.len(), p.lines), (2, 4, 2));
-        assert!(parse_program("y", "retire\nvar RESERVE = 3000\n").unwrap_err().contains("below"));
-        let mut set = Set { programs: vec![p] };
-        set.override_vars(&[("RESERVE".into(), "5".into()), ("GOOD".into(), "he3".into())]).unwrap();
-        assert_eq!(prog::variables::var_lines(&set.programs[0].entries)[0].value, number(5));
-        assert!(set.override_vars(&[("NOPE".into(), "1".into())]).is_err());
-        assert!(set.override_vars(&[("GOOD".into(), "1".into())]).is_err());
-    }
-
-    /// The shipped set reads, its startup program first, and every program it loads is in it.
-    #[test]
-    fn the_shipped_set_reads_and_loads_only_its_own_programs() {
-        let set = read_set(&format!("../../{DIR}")).unwrap();
-        assert_eq!(set.programs[0].name, "hypervisor");
-        let names: BTreeSet<&str> = set.programs.iter().map(|p| p.name.as_str()).collect();
-        for p in &set.programs {
-            for e in &p.entries {
-                if let Op::Act { verb: Verb::LoadProgram, target: Some(t), .. } = &e.op {
-                    assert!(names.contains(t.as_str()), "{}: loads {t}, not in the set", p.name);
-                }
-            }
-        }
-        assert!(set.length() > 0);
-        opens_in_turn(&set);
-    }
-
-    /// (449) The set's saved talent setups each open in turn, so none waits on a talent it
-    /// doesn't reach.
-    fn opens_in_turn(set: &Set) {
-        for p in &set.programs {
-            let order = p.cortex.iter().flatten().map(String::as_str);
-            assert_eq!(crate::agents::generalist::cases::first_stuck(order), None, "{}", p.name);
-        }
-    }
-
-    /// (440) `@include NAME` puts `NAME.txt`'s lines, from the folder above the set's, in its place.
-    #[test]
-    fn a_set_includes_the_lines_it_shares() {
-        let tree = crate::files::Tree(
-            [
-                ("configs/s/open.txt", "# shared\nassign processors 2 1\nidle"),
-                ("configs/s/one/hyper.txt", "@startup\n@include open\n\nretire\n"),
-            ]
-            .map(|(k, v)| (k.to_string(), v.to_string()))
-            .into(),
-        );
-        crate::files::with_tree(Some(Arc::new(tree)), || {
-            let lines: Vec<String> =
-                read_set("configs/s/one/").unwrap().programs[0].entries.iter().map(Entry::describe).collect();
-            assert_eq!(lines, ["assign_processors program B 1", "idle x1", "retire"]);
-        });
-    }
-
-    /// (397) Every achievement program set (`configs/sim/achievements/<entry>/`, examples no
-    /// routine read plays) still reads: its lines parse, one program is its startup and (524) the game
-    /// takes it, every variable declared.
-    #[test]
-    fn every_achievement_set_reads() {
-        let s = Session::new(&load_config(&format!("../../{BASELINE}")).unwrap(), 1, None).unwrap();
-        let root = "../../configs/sim/achievements".to_string();
-        let mut sets = 0;
-        for d in std::fs::read_dir(&root).unwrap() {
-            let d = d.unwrap().path();
-            if d.is_dir() {
-                let set = read_set(d.to_str().unwrap()).unwrap_or_else(|e| panic!("{}: {e}", d.display()));
-                assert!(set.length() > 0, "{}", d.display());
-                opens_in_turn(&set);
-                assert!(set.targets().next().is_some(), "{}: no @targets", d.display());
-                let mut g = s.state.clone();
-                let taken = hand_over(&s.rules, &mut g, &set, set.plain(), &[]);
-                assert!(taken.is_ok(), "{}: {taken:?}", d.display());
-                // 532: a plain program holds no line Metaprogramming opens.
-                let meta = |e: &&Entry| prog::locked(&s.rules, &g, e).as_deref() == Some(prog::META_LOCKED);
-                if set.plain() {
-                    assert_eq!(set.programs[0].entries.iter().find(meta), None, "{}", d.display());
-                }
-                sets += 1;
-            }
-        }
-        assert!(sets > 10, "{sets} sets under {root}");
-    }
-
-    /// A new game played through `want` timelines at most, nothing printed, saved or added.
-    fn quiet(want: u32) -> Opts {
-        Opts {
-            want,
-            max_ticks: 4_000_000,
-            trace: false,
-            table: false,
-            reference: false,
-            start: Start::New,
-            without: Vec::new(),
-            stop_losing: None,
-            knobs: String::new(),
-            save: None,
-            from: None,
-            until: None,
-        }
-    }
-
-    /// Where [`standing_order`] saves its career.
-    const FROM: &str = "../../out/hh-sim-tests/from";
-
-    /// Standing Order's plain program on seed 1 through timeline 1, saved in [`FROM`]: played once for
-    /// the two tests that read it (547).
-    fn standing_order() -> &'static Played {
-        static C: std::sync::OnceLock<Played> = std::sync::OnceLock::new();
-        C.get_or_init(|| {
-            let config = load_config(&format!("../../{BASELINE}")).unwrap();
-            let set = read_set("../../configs/sim/achievements/standing_order").unwrap();
-            career(&config, 1, &set, &Opts { save: Some(FROM.to_string()), ..quiet(1) }).unwrap()
-        })
-    }
-
-    /// (532) Each Hands-free runs entry but Platform Vote has its plain program, and that program earns
-    /// it: placed on a run's first day in timeline 1, never touched again. Five careers side by side
-    /// (slow lane), each stopped once its entry is earned but Standing Order's ([`standing_order`]).
-    #[test]
-    #[ignore = "slow lane: plays five careers into timeline 1 (~3 s)"]
-    fn each_plain_program_earns_its_hands_free_run_entry() {
-        let config = load_config(&format!("../../{BASELINE}")).unwrap();
-        let entries: Vec<_> = achievements::entries("hands_free_runs").filter(|e| e.id != "platform_vote").collect();
-        let results = crate::pool::par_map(entries.len(), entries.len(), |i| {
-            let id = entries[i].id.as_str();
-            let set = read_set(&format!("../../configs/sim/achievements/{id}")).unwrap_or_else(|e| panic!("{e}"));
-            assert!(set.plain() && set.targets().eq([id]), "{id}");
-            let own;
-            let c = if id == "standing_order" {
-                standing_order()
-            } else {
-                own = career(&config, 1, &set, &Opts { until: Some(id), ..quiet(1) }).unwrap();
-                &own
-            };
-            has_earned(&c.achievements, id).then_some(()).ok_or((id, c.bests.clone()))
-        });
-        let missed: Vec<_> = results.into_iter().filter_map(Result::err).collect();
-        assert!(missed.is_empty(), "{missed:?}");
-    }
-
-    /// (537) Platform Vote's set earns it in a later timeline: a run's credits have to pay a rank-5 project
-    /// whole, and a plain program's do not (experiments/results/537). It takes over the Mid-Act 2
-    /// checkpoint's career on timeline 4's first day (547). That is one career, and a rules change can
-    /// make any one miss (538: 5 of seeds 1-8 got there), so only if it does miss are 537's three medium
-    /// careers played, two timelines and the set's third each (~24 s), one of which must earn it.
-    #[test]
-    #[ignore = "slow lane: a set plays into the Mid-Act 2 checkpoint's timeline (~2 s; it may rebuild stale checkpoints first)"]
-    fn platform_votes_set_earns_it_in_a_later_timeline() {
-        const ID: &str = "platform_vote";
-        let config = load_config(&format!("../../{BASELINE}")).unwrap();
-        let set = read_set("../../configs/sim/achievements/platform_vote").unwrap();
-        let dir = "../../out/hh-sim-tests/platform_vote".to_string();
-        std::fs::create_dir_all(&dir).unwrap();
-        let root = std::path::PathBuf::from("../..");
-        crate::checkpoints::current(&root).unwrap();
-        let cp = crate::checkpoints::load(&format!("../../{}", crate::checkpoints::DIR), "mid_act2").unwrap();
-        let from = format!("{dir}/mid_act2.json");
-        std::fs::write(&from, &cp.state).unwrap();
-        let last = Opts { until: Some(ID), ..quiet(1) };
-        let c = career(&config, 1, &set, &Opts { from: Some(from), ..last.clone() }).unwrap();
-        assert!(!c.held.contains(&ID.to_string()), "the checkpoint's career earned it itself: this tells nothing");
-        if has_earned(&c.achievements, ID) {
-            return;
-        }
-        eprintln!("not earned from the checkpoint ({:?}): three medium careers", c.bests);
-        let play = |seed: u64| {
-            let knobs = format!("commit=1,{}", agents::MEDIUM_KNOBS);
-            let first = Opts { reference: true, knobs: knobs.clone(), save: Some(dir.clone()), ..quiet(2) };
-            career(&config, seed, &set, &first).unwrap();
-            let from = Some(format!("{dir}/{{seed}}.json"));
-            career(&config, seed, &set, &Opts { knobs, from, ..last.clone() }).unwrap()
-        };
-        let careers = crate::pool::par_map(3, 3, |i| play(i as u64 + 6));
-        let earned = |c: &Played| has_earned(&c.achievements, ID);
-        assert!(careers.iter().any(earned), "{:?}", careers.iter().map(|c| &c.bests).collect::<Vec<_>>());
-    }
-
-    /// (533) `--from`: a set takes over a saved career for one more timeline, on its first day, and
-    /// what the career had earned is not the set's.
-    #[test]
-    #[ignore = "slow lane: plays timeline 1 and a set's timeline 2"]
-    fn a_set_takes_over_a_saved_career() {
-        let config = load_config(&format!("../../{BASELINE}")).unwrap();
-        let set = read_set("../../configs/sim/achievements/standing_order").unwrap();
-        let before = standing_order();
-        assert!(has_earned(&before.achievements, "standing_order"), "{:?}", before.achievements);
-        let opts = Opts { from: Some(format!("{FROM}/{{seed}}.json")), ..quiet(1) };
-        let after = career(&config, 1, &set, &opts).unwrap();
-        assert!(!has_earned(&after.achievements, "standing_order"), "held already: {:?}", after.achievements);
-        let best = |id: &str| after.by_timeline.iter().find(|(e, tl, _)| e.starts_with(id) && *tl == 2).map(|b| b.2);
-        assert!(best("standing_order").is_some_and(|b| b >= Fx::from_int(10)), "{:?}", after.by_timeline);
-    }
-
-    /// (527) A program the startup one loads over its own tab may name the variables it declared.
-    #[test]
-    fn a_loaded_program_names_the_startup_ones_variables() {
-        let s = Session::new(&load_config(&format!("../../{BASELINE}")).unwrap(), 1, None).unwrap();
-        let programs =
-            [("hyper", "@startup\nvar LAB = 0\nload \"economy\" into this"), ("economy", "if LAB = 1\n  idle")];
-        let set = Set { programs: programs.map(|(n, t)| parse_program(n, t).unwrap().0).into() };
-        let taken = hand_over(&s.rules, &mut s.state.clone(), &set, false, &[]);
-        assert!(taken.is_ok(), "{taken:?}");
-    }
-
-    /// The new start owns every programming unlock and the Cortex (its free point too); the
-    /// old start only Programming and Conditional Logic; nothing is granted twice.
-    #[test]
-    fn the_starts_grant_their_unlocks_once() {
-        let config = load_config(&format!("../../{BASELINE}")).unwrap();
-        let mut s = Session::new(&config, 1, None).unwrap();
-        let mut old = s.state.clone();
-        assert_eq!(grant(&mut old, true), ["programming", prog::LOGIC_FLAG, prog::IF_FLAG]);
-        assert!(!prog::meta_open(&old) && !hh_core::modules::cortex::unlocked(&old));
-        assert_eq!(grant(&mut s.state, false).len(), 5);
-        assert!(prog::meta_open(&s.state) && hh_core::modules::cortex::unlocked(&s.state));
-        assert_eq!(hh_core::modules::cortex::bonus_points(&s.rules, &s.state), 1);
-        assert!(grant(&mut s.state, false).is_empty(), "nothing is granted twice");
-    }
-
-    /// (509) The hand plays a several-tab `assign processors` line whole in one look, though the
-    /// line takes its own tab's last processor.
-    #[test]
-    fn the_hand_plays_a_several_tab_line_whole() {
-        let config = load_config(&format!("../../{BASELINE}")).unwrap();
-        let mut s = Session::new(&config, 1, None).unwrap();
-        grant(&mut s.state, true);
-        for (k, n) in [3, 0, 0, 1, 0].into_iter().enumerate() {
-            s.state.run.programs[k].processors = n;
-        }
-        let read = hh_core::program_text::parse(&s.rules, &s.state, "assign processors A 0, C all, D 0");
-        s.state.run.programs[0].entries = read.entries;
-        let todo = hand_actions(&s.rules, &s.state);
-        let set = |program, processors| Action::SetProcessors { program, processors };
-        assert!(todo.len() == 3 && todo[2] == set(2, 4 + prog::free(&s.state)), "{todo:?}");
-        assert!(todo.contains(&set(0, 0)) && todo.contains(&set(3, 0)), "{todo:?}");
-    }
-}
+mod tests;

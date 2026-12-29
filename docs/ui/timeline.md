@@ -44,7 +44,7 @@ the bottom bar no longer shows years until arrival.
   why it ended. Clicking a row lights that run's years down the bar and chart.
 - **What passes down:** the timeline records in full sentences, each naming its source
   timeline and wave bonus (324), e.g. "Your credits record is Timeline 3's 800K credits,
-  boosted ×1.2 by its 2 waves won: every new timeline gets ×1.53 credits", after a line on
+  boosted ×1.2 by its 2 waves won: every new timeline gets ×N credits", after a line on
   how waves boost records, an ideology's record as "N% less" (528, as the timeline summary says
   it), and the Earth Tech record's base control (246); each record's hover says how its bonus grows or levels
   off (489). Hidden before the

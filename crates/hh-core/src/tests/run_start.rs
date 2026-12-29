@@ -2,20 +2,12 @@
 //! in every new run (a retirement by hand, forced or by a program's `retire`, a fall, a won
 //! timeline, Act 2's first run); a program takes more with its own `assign processors` line.
 
-use super::support::{act, cheat, put, retire};
+use super::support::{act, cheat, four_data_centers, put, retire};
 use super::{baseline_with, complete_chain_before, f, later, reach_arrival, revealed, rules};
 use crate::action::{Action, Cheat};
 use crate::modules::{cortex, programs};
 use crate::state::{Amount, Entry, GameState, Verb};
 use crate::Rules;
-
-/// The baseline with four Data Centers at every run's start: four processors that a fall and
-/// a won timeline keep (they wipe the talents).
-fn four() -> Rules {
-    let cfg =
-        baseline_with(&[("economy", "starting_buildings", serde_json::json!({"solar_panel": 1, "data_center": 4}))]);
-    Rules::new(&cfg).unwrap()
-}
 
 /// (on Program A, on the other tabs, free, the view's free count).
 fn seats(r: &Rules, g: &GameState) -> (u32, u32, u32, u32) {
@@ -64,7 +56,7 @@ fn a_startup_programs_assign_line_takes_the_free_processors() {
 /// program's `retire` line, a forced one, a fall and a won timeline.
 #[test]
 fn every_new_run_starts_one_on_a_and_the_rest_free() {
-    let r = four();
+    let r = four_data_centers();
     let want = (1, 0, 3, 3);
     assert_eq!(seats(&r, &r.new_game(7)), want, "a new game");
 
@@ -115,7 +107,7 @@ fn every_new_run_starts_one_on_a_and_the_rest_free() {
 /// Act 2's first run (the Telescope retires Act 1's): one on A, the rest free.
 #[test]
 fn act_2s_first_run_starts_one_on_a() {
-    let r = four();
+    let r = four_data_centers();
     let mut g = r.new_game(1);
     complete_chain_before(&mut g, "qdeep_space_telescope");
     r.apply(&mut g, &Action::SetProcessors { program: 0, processors: 4 }).unwrap();

@@ -144,13 +144,10 @@ fn the_view_fills_every_text_placeholder() {
                 .is_some_and(|n| !n.is_empty() && n.chars().all(|c| c.is_ascii_lowercase() || c == '_'))
         })
     };
-    // `{rate}` is the UI's to fill (with Stats' formatting), from the view's `rate`.
-    let unfilled = |s: &crate::view::StoryView| {
-        placeholder(s.body) || placeholder(&s.effect.replace("{rate}", if s.rate.is_some() { "" } else { "{rate}" }))
-    };
     for s in v.event_texts.iter().chain(&v.story) {
         assert!(
-            !unfilled(s)
+            !placeholder(s.body)
+                && !placeholder(s.effect)
                 && !placeholder(s.title)
                 && !placeholder(s.summary)
                 && !placeholder(s.goal)
@@ -167,10 +164,6 @@ fn the_view_fills_every_text_placeholder() {
     for row in &a.rows {
         assert!(!placeholder(&row.reward), "{}: {}", row.id, row.reward);
     }
-    // Burnout's `{rate}` (should its effect hold one) is phase 2's baseline 0.2 a day (no
-    // modifiers yet).
-    let b = v.event_texts.iter().find(|s| s.id == "boredom_bites").unwrap();
-    assert_eq!(b.rate, Some(f("0.2")));
 }
 
 #[test]
@@ -497,14 +490,12 @@ fn rich_fuel_mix_makes_a_fuel_cell_make_and_burn_half_again() {
     assert_eq!((flow("energy").produced, flow("propellant").consumed), (f("22.5"), f("1.5")));
 }
 
-/// Panel Efficiency (195): 150 science, each Solar Panel makes 1 more energy, on the
-/// card (a `+` factor) and in the day; Propellant Synthesis costs 75.
+/// Panel Efficiency (195): each Solar Panel makes 1 more energy, on the card (a `+` factor)
+/// and in the day.
 #[test]
 fn panel_efficiency_adds_one_energy_per_panel() {
     let r = rules();
     let mut g = r.new_game(1);
-    let cost = |id: &str| crate::content().research_item(id).unwrap().cost;
-    assert_eq!((cost("panel_efficiency"), cost("propellant_synthesis")), (f("150"), f("75")));
     let sun = |g: &GameState| {
         let v = r.view(g);
         let card = v.building("solar_panel").unwrap();

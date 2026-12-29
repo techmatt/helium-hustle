@@ -2,8 +2,8 @@
 //! `retire`, `focus`, `pick`, `send science`, the run number and timeline readings, `%`, the
 //! startup program; the Cheats-on programming unlocks.
 
-use super::support::{act, cheat, retire};
-use super::{f, reach_arrival, revealed, rules, set};
+use super::support::{act, cheat, research_cost, retire};
+use super::{f, reach_arrival, revealed, rules};
 use crate::action::{Action, Cheat};
 use crate::modules::{cortex, earth_tech, programs, research, timeline};
 use crate::state::{
@@ -233,14 +233,15 @@ fn the_language_opens_through_its_researches() {
     ];
     let locked = |g: &GameState| r.view(g).programs[0].locked.clone();
     let (if_first, meta) = (Some(programs::IF_LOCKED.to_string()), Some(programs::META_LOCKED.to_string()));
-    set(&mut g, "science", "500");
+    let holds = |g: &mut GameState, id: &str| g.run.resources.insert("science".into(), research_cost(id));
+    holds(&mut g, "conditional_logic");
     assert!(!shown(&g, "conditional_logic") && buy(&mut g, "conditional_logic").is_err(), "Programming first");
     g.career.flags.insert("programming".into());
     r.apply(&mut g, &Action::SetProgram { program: 0, entries: lines.clone() }).unwrap();
     assert_eq!(locked(&g), [if_first, meta.clone(), meta.clone()]);
     assert!(shown(&g, "conditional_logic"));
     buy(&mut g, "conditional_logic").unwrap();
-    assert_eq!(g.amount("science"), f("0"), "500 science");
+    assert_eq!(g.amount("science"), f("0"), "its price");
     assert_eq!(locked(&g), [None, meta.clone(), meta]);
     assert!(!shown(&g, "conditional_logic"), "bought for good");
     // 458: the view keeps the research kept for good apart, each with its card (535).
@@ -253,7 +254,7 @@ fn the_language_opens_through_its_researches() {
     g.run.programs[0].processors = 1;
     r.advance(&mut g, 2);
     assert!(g.run.programs[1].entries.is_empty() && g.career.run_number == 1);
-    set(&mut g, "science", "2000");
+    holds(&mut g, "metaprogramming");
     assert!(!shown(&g, "metaprogramming") && buy(&mut g, "metaprogramming").is_err(), "not in Act 1");
     // Act 2 without Conditional Logic: neither on sale nor noted as seen (the pickers' gray rows).
     let mut without = super::revealed(&r, 7);
@@ -266,7 +267,7 @@ fn the_language_opens_through_its_researches() {
     retire(&r, &mut g);
     g.run.enabled_panels.insert(research::RESEARCH_PANEL.into());
     assert!(shown(&g, "metaprogramming"), "from Act 2's start");
-    set(&mut g, "science", "2000");
+    holds(&mut g, "metaprogramming");
     r.apply(&mut g, &Action::SetProgram { program: 0, entries: lines[..2].to_vec() }).unwrap();
     buy(&mut g, "metaprogramming").unwrap();
     assert_eq!(locked(&g), [None, None]);

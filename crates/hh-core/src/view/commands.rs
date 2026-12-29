@@ -1,15 +1,75 @@
 //! The Commands list: each command's verb, flows, boredom cost and description with its numbers filled in.
 
+use serde::Serialize;
+
 use std::borrow::Cow;
 use std::collections::BTreeMap;
 
-use super::CommandView;
+use super::{LineMath, Shown, Text};
 use crate::content::{content, CommandEffect};
 use crate::fx::Fx;
 use crate::modules::programs as program_rules;
 use crate::modules::*;
 use crate::rules::Rules;
 use crate::state::GameState;
+
+#[derive(Debug, Clone, Serialize)]
+pub struct CommandView {
+    pub id: Text,
+    pub name: Text,
+    /// Owned only when a placeholder was filled in: an overclock's `{days}`, a Fund command's
+    /// `{gain}` and `{losses}`, a Promote's `{gain}`, Load Pads' `{load}` (the last three left as they stand in the sim
+    /// players' view).
+    pub description: Cow<'static, str>,
+    pub unlocked: bool,
+    pub visible: bool,
+    /// (376) Unlocked now or at any point this career (`Career.unlocked`): the Programs
+    /// editor lists it, grayed while not `unlocked`.
+    pub known: bool,
+    pub costs: BTreeMap<String, Fx>,
+    pub produces: BTreeMap<String, Fx>,
+    /// What one run does to boredom now, signed (negative: it relieves),
+    /// Dream's relief at the Humanist rank.
+    pub boredom: Fx,
+    /// A boredom tool's `boredom` as its math (289; Theorize's 499): the base relief, each
+    /// upgrade (Dream's Meditation Gardens and the Humanist rank, the talents on it), = the
+    /// total. None for every other command.
+    pub boredom_math: Shown<Option<LineMath>>,
+    /// (489) The credits one run pays as the card shows them: `produces`' credits × the factor
+    /// every credit takes (`income::credit_factor`), with the math. None for a command that
+    /// makes no credits.
+    pub pays: Shown<Option<LineMath>>,
+    /// (499) The science one run makes (`produces`' own figure) as its math: its content amount,
+    /// what talents add, Theorize's rank (522), then the production bonuses, the Rationalist rank's last. None for Buy Science
+    /// and every command that makes none.
+    pub science_math: Shown<Option<LineMath>>,
+    /// (489) What one Promote adds to its good's demand today, in percentage points, with the
+    /// math; none before Market Awareness and for every other command.
+    pub promote_math: Shown<Option<LineMath>>,
+    /// (513) Buy Power's credits and energy a run, each with its math; (515) the Insight any
+    /// command makes, with the Humanist rank on it. Empty for every other.
+    pub flow_math: Shown<BTreeMap<String, LineMath>>,
+    /// The axis whose boredom tool it is, if any.
+    pub ideology: Option<Text>,
+    /// (522) What that axis's rank scales here (`programs::tool_scales`): `boredom` for Dream,
+    /// `science` for Theorize. None with no `ideology`.
+    pub tool_scales: Option<Text>,
+    /// A per-target command folded into one card (docs/rulings/programs.md, the flat
+    /// template): its verb (`Buy`, `Promote`, `Fund`, `Overclock`) and its
+    /// target's label (the name past the verb). `None` for the rest.
+    pub verb: Option<Text>,
+    pub target: Option<Text>,
+    /// (351) A parameterized command's row (Buy, Promote): its group and target, what a
+    /// program line names (`{"command": "buy", "target": "ice"}`). `None` for the rest.
+    pub group: Option<Text>,
+    pub target_id: Option<Text>,
+    /// (393) A pad command (Load Pads, Launch Pads): its program line may name one traded
+    /// good (`{"command": "load_pads", "target": "he3"}`), none for every pad.
+    pub pads: bool,
+    /// (431) A Fund command: its program line may carry `up to rank K`
+    /// (`{"command": "fund_humanist", "count": 1, "up_to_rank": 2}`).
+    pub rank_target: bool,
+}
 
 /// (376) Unlocked now or at any point this career.
 pub(super) fn known(g: &GameState, cmd: &crate::content::Command) -> bool {

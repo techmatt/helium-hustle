@@ -124,7 +124,7 @@ const b = await launch({ width: 1600, height: 900, profileRoot: process.env.HH_P
 const { send, evaluate } = b;
 const pageErrors = b.errors;
 // settle: a dev server just after an edit may reload the page once more.
-const { waitFor, exists, click, setValue, load: loadPage, day, run, speed, panel, debugMenu, cheats, setCheats, grant, setBoredom, completeResearch, jump, autopilot, runOnly, readStory, autoStory, buildings, checkpoint, clearModals, cheat, toAct2, openText, clickAt, press } = driver(b, { url, settle: 700 });
+const { waitFor, exists, click, setValue, load: loadPage, day, run, speed, panel, debugMenu, cheats, setCheats, grant, setBoredom, completeResearch, jump, autopilot, runOnly, readStory, autoStory, buildings, checkpoint, clearModals, toAct2, openText, clickAt, press, startScenario, readScene, noticeText, padNumbers, endRun } = driver(b, { url, settle: 700 });
 /** Past section 1's opening, story modals are clicked through as they open, after every load too. */
 let storyAuto = false;
 const load = async (u = url) => {
@@ -133,7 +133,6 @@ const load = async (u = url) => {
 };
 /** The text editor's status line. */
 const editorStatus = () => evaluate(`document.querySelector('[data-testid="text-editor-status"]').textContent`);
-const noticeText = () => evaluate(`document.getElementById('notice')?.textContent ?? ''`);
 const enabled = (sel) => evaluate(`(() => { const b = document.querySelector(${q(sel)}); return !!b && !b.disabled; })()`);
 const navVisible = (id) => exists(`.nav-tile[data-nav="${id}"]`);
 /** With HH_SHOTS=<dir>, saves a PNG of the page at each named moment. */
@@ -165,42 +164,14 @@ const area = () => evaluate(`document.querySelector(${q(AREA)}).value`);
 /** A scenario (cheats on) played at 1x until program logic opens (the first day two
  * processors work), then paused. */
 async function freshLogicGame(scenario = 'everything') {
-  await debugMenu();
   await speed(0);
-  await setValue('#scenario', scenario);
-  await click('#start-scenario');
+  await startScenario(scenario);
   await speed(1);
   await waitFor(`window.hhDebug.logic()`, 'the instructions to unlock', 8000);
   await speed(0);
 }
-/** Ends the run the way the game allows there (cheats on). In Act 1 (288: no Retire, no
- * boredom cap) the debug cheat completes the main quest through the Telescope, whose
- * completion retires the run into Act 2, as `toAct2` does; in Act 2, a Retire press. Every
- * popup after it is read; leaves the new run paused. Returns the run summary's text, if
- * one showed. */
-async function endRun() {
-  const r0 = await run();
-  let summary = '';
-  const on = async (kind) => {
-    if (kind === 'summary') summary = await evaluate(`document.querySelector('[data-testid="summary"]')?.textContent ?? ''`);
-  };
-  if (await exists('[data-testid="calendar-year"]')) {
-    await panel('retirement');
-    await click('[data-testid="retire"]');
-    await click('[data-testid="retire-confirm"]');
-    await waitFor(`!!document.querySelector('[data-testid="summary"]')`, 'the retirement', 8000);
-  } else {
-    for (let i = 0; i < 6 && (await run()) === r0; i++) {
-      await cheat({ kind: 'complete_quest' });
-      await clearModals({ on });
-      await jump(1);
-      await clearModals({ on });
-    }
-  }
-  await clearModals({ on });
-  await speed(0);
-  return summary;
-}
+/** Scenario pad_loading's propellant, a little short of a launch. */
+const PAD_LOADING_FUEL = Number(JSON.parse(readFileSync(resolve(here, '../../scenarios/pad_loading.json'), 'utf-8')).start.resources.propellant);
 
 /** Every processor onto the program shown. */
 const maxProcs = async () => {
@@ -448,14 +419,15 @@ async function playOpening() {
         continue;
       }
       const need = good === 'titanium' ? 20 : pad.full;
+      const pads = await padNumbers();
       if (pad.good === good && pad.cargo >= need && pad.launch) {
         await click('[data-testid="launch-0"]');
         continue;
       }
       if (pad.good === good && pad.cargo < need) {
-        if ((s.res[good] ?? 0) >= 4) cmd = 'load_pads';
+        if ((s.res[good] ?? 0) >= pads.load) cmd = 'load_pads';
         else if (good === 'titanium' && credits >= 25) cmd = 'buy_titanium';
-      } else if (pad.good === good && (s.res.propellant ?? 0) < 16 && credits >= 12) cmd = 'buy_propellant';
+      } else if (pad.good === good && (s.res.propellant ?? 0) < pads.fuel && credits >= 12) cmd = 'buy_propellant';
     } else if (goal) cmd = shortCommand(b[goal[0]].short, credits) ?? cmd;
     await runOnly(cmd, s.lines);
     await sleep(60);
@@ -1035,9 +1007,7 @@ async function instructionPanel() {
   await setCheats(false);
   await speed(0);
   // A fresh career with Programming bought (a new game has no Programs view until then).
-  await setValue('#scenario', 'rich');
-  await click('#start-scenario');
-  await sleep(500);
+  await startScenario('rich');
   await click('.prog-tabs button[data-program="0"]');
   await openText();
   await sleep(300);
@@ -1679,9 +1649,8 @@ async function readability() {
   await shot('parked-land-resources-capped');
 
   // A pad short on fuel, then Ready; a boredom beat fires on the way (day 200).
-  await debugMenu();
-  await setValue('#scenario', 'pad_loading');
-  await click('#start-scenario');
+  await startScenario('pad_loading');
+  const { fuel, capacity } = await padNumbers();
   const quest = await evaluate(`document.querySelector('[data-testid="quest-pin"] [data-testid="quest"]')?.dataset.quest ?? null`);
   check(!!quest, `the main quest has its pinned slot: ${quest}`);
   // Fold Events: a folded section keeps its count.
@@ -1703,7 +1672,7 @@ async function readability() {
   await checkAct(picked.value === 'he3' && !picked.dot,`picking He-3 clears No cargo and its dot: ${JSON.stringify(picked)}`);
   const lines = await evaluate(`[...document.querySelectorAll('.lines li')].map((li) => li.dataset.command)`);
   await runOnly('load_pads', lines);
-  // Helium-3 caps at 20 and a load moves 4: top it up and play 4 days, 9 times.
+  // Helium-3 caps low and a load moves a few: top it up and play 4 days, 9 times.
   await debugMenu();
   for (let i = 0; i < 9; i++) {
     await grant('he3', '20');
@@ -1713,7 +1682,7 @@ async function readability() {
     await readStory();
   }
   await panel('launch_pads');
-  await waitFor(`Number(document.querySelector('[data-pad="0"]')?.dataset.cargo ?? 0) >= 100`, 'the pad full', 3000);
+  await waitFor(`Number(document.querySelector('[data-pad="0"]')?.dataset.cargo ?? 0) >= ${capacity}`, 'the pad full', 3000);
   await sleep(200);
   const short = await evaluate(`(() => {
     const p = document.querySelector('[data-pad="0"]');
@@ -1721,7 +1690,7 @@ async function readability() {
       status: p.querySelector('.pad-status').textContent, ready: p.classList.contains('ready'),
       go: p.querySelector('[data-testid="launch-0"]').classList.contains('go'), dot: !!document.querySelector('[data-testid="pads-ready"]') };
   })()`);
-  check(short.fuel.endsWith('15.4 / 16 Propellant') && short.fueled === 'false' && short.status !== 'Ready' && !short.ready && !short.go && !short.dot,
+  check(short.fuel.endsWith(`${PAD_LOADING_FUEL} / ${fuel} Propellant`) && short.fueled === 'false' && short.status !== 'Ready' && !short.ready && !short.go && !short.dot,
     `a full pad short on fuel: the shortage said, not Ready: ${JSON.stringify(short)}`);
   // The pads are the panel's first section: scroll only the middle column to them.
   const toPads = `document.querySelector('.col-mid').scrollTop = 0`;
@@ -1741,7 +1710,7 @@ async function readability() {
     `a boredom beat fired: the quest stays pinned, Events counts it unread: ${JSON.stringify(beat)}`);
   await shot('read-pad-short-story-unread');
   await debugMenu();
-  await grant('propellant', '0.6');
+  await grant('propellant', (fuel - PAD_LOADING_FUEL).toFixed(1));
   await panel('launch_pads');
   await evaluate(toPads);
   await sleep(200);
@@ -1751,7 +1720,7 @@ async function readability() {
       status: p.querySelector('.pad-status').textContent, ready: p.classList.contains('ready'),
       go: p.querySelector('[data-testid="launch-0"]').classList.contains('go'), dot: !!document.querySelector('[data-testid="pads-ready"]') };
   })()`);
-  check(ready.fuel.trim() === '16 Propellant' && ready.fueled === 'true' && ready.status === 'Ready' && ready.ready && ready.go && ready.dot,
+  check(ready.fuel.trim() === `${fuel} Propellant` && ready.fueled === 'true' && ready.status === 'Ready' && ready.ready && ready.go && ready.dot,
     `fuel enough: Ready, green Launch, green border, nav dot: ${JSON.stringify(ready)}`);
   // Unfold Events: its count clears after about a second on screen, with no click on an item.
   await click('[data-testid="events-list"] .fold-head');
@@ -1808,7 +1777,7 @@ async function freshGame() {
     // objective modal (the scene stands in for 1.1's intro).
     const card = await evaluate(`document.querySelector('[data-testid="scene"]')?.dataset.slide ?? null`);
     check(card === 'a1_card', `a new game opens on the Act 1 card: ${card}`);
-    for (let i = 0; i < 10 && (await exists('[data-testid="scene"]')); i++) await click('[data-testid="scene"]', 'scene slide');
+    await readScene();
     await shot('story-modal-intro');
     // 1.1's picture (earthrise) above the modal's paragraph and at the right
     // panel's foot; the split-glow title; no Earth globe over the middle column.
@@ -2027,7 +1996,9 @@ async function everyPanel() {
   await evaluate(`[...document.querySelectorAll('.card.project[data-id="market_cornering"] button[data-tip^="Maximum project funding"]')].forEach((b) => b.click())`);
   await waitFor(`/Done in \\d+ days/.test(document.querySelector('.card.project[data-id="market_cornering"]')?.textContent ?? '')`, 'days to done', 5000);
   const fundedText = await evaluate(`document.querySelector('.card.project[data-id="market_cornering"]').textContent`);
-  check(/Done in 300 days/.test(fundedText), `a funded project shows its days to done: ${(fundedText.match(/Done in \d+ days?/) ?? ['none'])[0]}`);
+  const days = await evaluate(`(() => { const p = window.hhDebug.view().projects.find((x) => x.id === 'market_cornering');
+    return Math.max(...Object.entries(p.costs).map(([res, cost]) => Math.ceil(Number(cost) / Number(p.max_rates[res])))); })()`);
+  check(new RegExp(`Done in ${days} days`).test(fundedText), `a funded project shows its days to done: ${(fundedText.match(/Done in \d+ days?/) ?? ['none'])[0]}`);
   await shot('projects-funded');
   const tiles = await evaluate(`[...document.querySelectorAll('.nav-tile')].map((t) => t.dataset.nav)`);
   // The tiles that open a takeover (cdp.mjs's TAKEOVER_TILES: Programs, section 10, and
@@ -2204,9 +2175,7 @@ async function speedsAndSaves() {
 
 // ---- 5. readability: capped income, affordable headers, pad readiness, quest pin ----
 async function readabilitySection() {
-  await debugMenu();
-  await setValue('#scenario', 'at_cap');
-  await click('#start-scenario');
+  await startScenario('at_cap');
   await readability();
 }
 

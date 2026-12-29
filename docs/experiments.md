@@ -104,7 +104,10 @@ text records and `timelines --json` records alike: each read's careers that fell
 (a timeline ending `won`), the first fall's median and mean (never = `--never`, default 9),
 Earth's ships and the player's own ships at it, own ships a timeline, and each arm's paired
 first fall against the first file with its SE; `--upto T` reads timelines 1-T, `--json` gives
-the rows.
+the rows. **Which of two reads is better**, timeline by timeline (credits, launches, strength, ships,
+Drydocks, Alert, waves, projects paid), paired by seed with SEs: `python scripts/farm_pair.py BASE=F
+ARM=F ...`; `farm_pair.py win NAME=F ...` tables each read's first win. Its `MEASURES` say where each
+number sits in a `falls` record: add one there, not in a script of the item's own.
 
 **From a frozen state** (366): `hh-sim handsfree --seeds A,B --save DIR` writes each career's
 state as it stops (the set stops at its first win: the next timeline's day 0) to
@@ -116,18 +119,11 @@ its first tick, by the cheat (537: what a late row returns once reached). A stat
 saved is tried as it is; nothing converts one (464). A set's state keeps its startup program, so Metaprogramming would load
 the set's hypervisor each run: set `career.startup` to null before a generalist plays it.
 `{seed}` in F is the seed, so `--from DIR/{seed}.json` plays each seed's own state and farms
-with the states under `experiments/results/<item>/farm/` ([farming.md](farming.md)). 366's boredom-tools read played
-each tool hard with the generalist's measuring knobs: Domes `cap_at=0`; Dream (any axis, its
-Gardens bought as the Dome is, once Dream is open) `dream_tool=1,tool_at=0,tool_procs=8`;
-Theorize (Rationalist) `dream_tool=0,tool_at=0,tool_procs=8`; the Abstract Theorems as focus
-research once the table's rows are bought `theorems=1`; its table:
-`experiments/results/366_winning_generalist/tools_tab.py`. Since 367 `theorems` is on by
-default and `dream_tool` for the Humanist (498: and the Rationalist), and Dream takes seats for the day's growth;
-367's arms turn them off for the base (`experiments/results/367_dream_and_theorems_boost/`).
-370 added `dream_any=0` (no off-axis Dream; with `theorems=0,dream_tool=0,cap_at=100,tool_at=100`
-a player with no tool at all: the Humanist needs `tool_at=100`, Dream being its own tool).
-Its arms, the content back-offs it
-farmed with `farm-seeds --at` on a commit made and reverted:
+with the states under `experiments/results/<item>/farm/` ([farming.md](farming.md)). The generalist's knobs that play one boredom
+tool hard, to measure it: Domes `cap_at=0`; Dream (any axis, its Gardens bought as the Dome is, once
+Dream is open) `dream_tool=1,tool_at=0,tool_procs=8`; Theorize (Rationalist) `dream_tool=0,tool_at=0,tool_procs=8`;
+no Abstract Theorems `theorems=0`; no tool at all `dream_any=0,theorems=0,dream_tool=0,cap_at=100,tool_at=100`.
+A content arm farms with `farm-seeds --at` on a commit made and reverted. Example arms:
 `experiments/results/370_break_boredom_tools_overnight/`. Any read's arms table, paired by
 seed against its first file: `python scripts/tab.py careers BASE.jsonl ARM.jsonl …` (370's
 `tab.py`; its `runs` and `left` modes in [experiments-costs.md](experiments-costs.md)).
@@ -135,8 +131,8 @@ seed against its first file: `python scripts/tab.py careers BASE.jsonl ARM.jsonl
 ## Costs and recipes
 
 What a read costs, and the recipes (tuning a sim player, past run 1, Act 2, which build
-reads configs when): [experiments-costs.md](experiments-costs.md); ship cost reads and battle
-odds: [experiments-costs-battle.md](experiments-costs-battle.md).
+reads configs when): [experiments-costs.md](experiments-costs.md); battle reads (a mix's worth, odds,
+`swarm_scale` arms): [experiments-costs-battle.md](experiments-costs-battle.md).
 
 ## Reads against another revision
 

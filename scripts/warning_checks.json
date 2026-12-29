@@ -16,6 +16,7 @@
       "crates/hh-core/src/program_highlight.rs":"display only, no rules: the Text mode's colors (387), word positions and word lists' lengths",
       "crates/hh-core/src/content/scenes.rs": "display only, no rules: a pan's two crops and a crop's percent bounds",
       "crates/hh-core/src/view/effects.rs": "display only, no rules: the effect lines' shown places and a share shown as a percent (289)",
+      "crates/hh-core/src/view/effects/sentences.rs": "display only, no rules: a reward's sentence, a share shown as a percent (split from effects.rs, 553)",
       "crates/hh-core/src/view/help.rs": "display only, no rules: how many names a help card's row shows before folding to kinds (302)",
       "crates/hh-core/src/battle/grid.rs": "speed only, no rules: the battle grid's group indexes, cell size and scan cutoff narrow candidates, and play is the same whatever they are (the_grid_plays_as_the_scan, 262)"
     },
@@ -114,11 +115,6 @@
         "file": "crates/hh-core/src/view/numbers.rs",
         "literal": "100",
         "why": "display only: `hundredths` shows a number to two decimal places"
-      },
-      {
-        "file": "crates/hh-core/src/view/projects.rs",
-        "literal": "2",
-        "why": "display only: `two_places` shows a number to two decimal places (event texts' {rate}, project texts)"
       },
       {
         "file": "crates/hh-core/src/modules/boredom.rs",

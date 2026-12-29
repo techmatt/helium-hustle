@@ -90,7 +90,10 @@ The steps:
    each career as `career` (its `wall_s` 0): read the JSON lines directly. With `--json`, a
    handsfree record also carries `falls` (each timeline as `timelines --json` writes it),
    `achievements` and `bests` beside its text (345). `scripts/falls.py` reads either shape;
-   `scripts/farm_diff.py A B` lists where two reads of the same careers differ, field by field.
+   `scripts/farm_diff.py A B` lists where two reads of the same careers differ, field by field;
+   `hh-sim ab --read BASE.jsonl ARM.jsonl` says which is better: waves, wins, fleet and credits,
+   paired by seed with their standard errors; `scripts/farm_pair.py BASE=FILE ARM=FILE ...` says so
+   timeline by timeline, for any measure in the records (`win NAME=FILE ...`: each read's first win).
    A career that ran out of ticks short of the timelines asked for (a stalled one) carries `stopped`
    (513): the table and `falls.py` both count these and list each one's timeline, day and quest.
 
@@ -100,10 +103,11 @@ A read that needs every seed's score at once (`handsfree --stop-losing`) can't f
 ## The command
 
 `hh-sim farm [--threads T] READ [its options] --seed F --games C [--out O]` plays seeds
-F .. F + C of READ (`timelines` or `handsfree`, with any of their options but seeds), one career
+F .. F + C of READ (`timelines`, `handsfree` or `generalist`, with any of their options but seeds), one career
 a seed, and writes a JSON line a seed in seed order: `seed`, `cmd`, `text` (the seed's text as
 the plain command prints it, less the wall time), and for handsfree `score`, `cap` (the no-win
-score) and `length` (the mean line's). `--threads` spreads the careers natively; the bytes are
+score) and `length` (the mean line's); for generalist `players` (name and spec) and `act1` (a career a player, in
+that order, `ticks` its days played) in place of `text`. `--threads`, before the read's name only, spreads the careers natively; the bytes are
 the same on any count. `hh-sim farm --table FILE` prints the read; `hh-sim farm --fingerprint`
 the native reference: rules revision, content hash, the file tree's hash, and the hashes of a
 short generalist career and a short program career (~1 s).

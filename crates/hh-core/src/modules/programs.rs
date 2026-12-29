@@ -319,12 +319,7 @@ pub fn trim_processors(g: &mut GameState) {
 fn put_entries(g: &mut GameState, program: u32, entries: &[Entry]) -> Result<(), String> {
     let p = program_mut(g, program)?;
     p.entries = entries.to_vec();
-    p.entry = p.top() as u32;
-    p.step = 0;
-    p.repeats.clear();
-    p.unfinished.clear();
-    p.else_if = None;
-    p.results = Default::default();
+    p.rewind();
     // Today's line outcomes named the old lines.
     g.run.today.lines.remove(&program);
     // (446) So did the lines the page stops on: it still stops, on no line.

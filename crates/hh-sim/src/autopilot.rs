@@ -407,12 +407,12 @@ pub fn cli(args: &[String]) -> Result<String, crate::Fail> {
         let mut val = || it.next().cloned().ok_or_else(|| Fail::Usage(format!("{a} needs a value")));
         match a.as_str() {
             "--config" => config = val()?,
-            "--seed" => seed = val()?.parse().map_err(|_| Fail::Usage("bad --seed".into()))?,
+            "--seed" => seed = crate::number(a, &val()?)?,
             "--agent" => agent = val()?,
             "--boost" => boost = Some(val()?),
             "--no-boost" => boost = None,
             "--target" => target = val()?,
-            "--budget" => budget = val()?.parse().map_err(|_| Fail::Usage("bad --budget".into()))?,
+            "--budget" => budget = crate::number(a, &val()?)?,
             "--save" => save = Some(val()?),
             s => return usage(format!("accelerate: unknown argument {s}")),
         }

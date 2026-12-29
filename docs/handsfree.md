@@ -4,7 +4,7 @@ A sim benchmark for the program language (Matt, Dec 7; 294, 296). A set of saved
 takes over at Act 2's first run and plays the career on its own. A startup program (the
 "hypervisor") is reloaded every run and chains in the rest. The goal is to destroy the
 mothership. Players never get these programs: they measure what the language can say, and
-whatever a good program can't say is a finding. Code: `crates/hh-sim/src/handsfree.rs` (the set, the hand and the report in `handsfree/`).
+whatever a good program can't say is a finding. Code: `crates/hh-sim/src/handsfree.rs` (the set, the hand, the traces and the report in `handsfree/`).
 Programs: `configs/sim/handsfree/`. Its catch-up to rules 401-405 and the trial of the newer
 instructions on it: `experiments/results/406_players_catch_up_and_instruction_trial/`. The current set's
 rebuild: `experiments/results/484_overnight_sim_players_and_balance/` (331's retune:
@@ -79,9 +79,8 @@ ratio (1.0 is an even fight), waves won and how far the arrival got.
 rules later (502 took out automatic research), and 519 got them launching again, 147 to 287 a timeline on seeds 1-6,
 without a new read of the score):** the shipped set (four programs, 123 lines) destroys the
 mothership in 24 of 24 careers within 3 timelines at `swarm_scale` 2.2 (fresh seeds
-6945-6968: timeline 2 in 20, timeline 3 in four; mean score 2.17). That is sooner than the
-ruling's median first fall about timeline 4, none in 2
-([rulings/battle.md](rulings/battle.md)). Its variables: `BOOT` (Insight that timeline 1's
+6945-6968: timeline 2 in 20, timeline 3 in four; mean score 2.17). Its main variables (the rest
+are at the head of each file): `BOOT` (Insight that timeline 1's
 first runs gather for Head start), `OPENED` (the opening is over), `CLIMBED` (the earner's
 flag that frees the economy's research), `PG_WAIT` (how long timeline 1 waits for a Proving
 Grounds), `FUNNEL_DAY` (all science to Earth from that day), `RICH` (ships are funded only

@@ -7,11 +7,12 @@
 //   driver(b, opts)  page helpers on it (no `evaluate` or `send`: those are `launch()`'s; `load`
 //                    opens `opts.url` as given, so pass `pageUrl()`'s for `?dev`): waitFor, load, click, panel (a panel or a takeover:
 //                    TAKEOVER_TILES), debugMenu, cheats, setCheats, grant...,
-//                    startScenario, closeTakeover, the Programs view's openText, programTab, writeProgram and
+//                    startScenario, readScene, noticeText, padNumbers (a launch's fuel, a Load, a pad's capacity), closeTakeover, the Programs view's openText, programTab, writeProgram and
 //                    saveProgram, a real click and keys: clickAt, press and type,
 //                    and the Act 2 routes: clearModals, checkpoint (a quest id:
 //                    `qpower_boot_sequence`), namedCheckpoint (the id of an index.json row with `named: true`:
-//                    `act2_start`, `mid_act2`), toAct2, toAct2Plain (Cheats off), toFirstContact, toArrival
+//                    `act2_start`, `mid_act2`), toAct2, toAct2Plain (Cheats off), toFirstContact, toArrival,
+//                    retire (to the run summary), endRun (either act, to the next run)
 //                    and the saved game's state changed: editSave (a function's source), setIdeology (ranks)
 //                    (a checkpoint the engine can't read any more, as after a config param is removed (524), loads
 //                    only once `hh-sim checkpoints make` has run and `npm run build` has copied them into `dist/`)
@@ -19,6 +20,14 @@
 //                    before it to career.completed_quests; the Space tile also needs career.flags' scouts_seen)
 //   shortCommand     the buy for a building's short resource (both first-shipment loops)
 //   HH_BROWSER       a browser off the usual paths
+// A check, in the usual order (more: CHECK-SCRIPTS.md; experiments/results/549_programs_stay_across_runs/check.mjs is a short one):
+//   const b = await launch({ width: 1600, height: 950, emulate: true, profileRoot });
+//   const d = driver(b, { url: pageUrl('check') });
+//   await d.load();
+//   await d.namedCheckpoint('mid_act2');   // or checkpoint(quest), startScenario(id)
+//   await d.autoStory(); await d.clearModals(); await d.speed(0);
+//   await d.openText(); await d.writeProgram(...); await d.jump(days); await d.endRun();
+//   read b.evaluate('window.hhDebug.view()'), print b.errors, b.close()
 // A program's rows are drawn twice, the game screen's right column behind the Programs view: select
 // the view's own inside `.block-lines`. For a check of the Programs view (461): a line's shortfall shows only on the day it ran, so
 // jump a day at a time until `programs[i].outcomes[k]` is 'failed'; `load ... into this` is
@@ -263,6 +272,8 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
       }
       return out;
     })()`);
+  /** The run's number. */
+  const run = () => number('run');
   const number = async (id) => Number((await evaluate(`document.getElementById('${id}').textContent`)).replace(/\D/g, ''));
   /** Opens a nav tile's screen: its panel, or its takeover (TAKEOVER_TILES; left as it is
    * when already open). */
@@ -616,6 +627,47 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
     await speed(0);
     await waitFor(`!!document.querySelector('[data-testid="calendar-year"]')`, 'the calendar', 10000);
   };
+  /** Act 2's Retire and its confirm, up to the run summary (read it, or `clearModals()`). */
+  const retire = async () => {
+    await panel('retirement');
+    await click('[data-testid="retire"]', 'retire');
+    await click('[data-testid="retire-confirm"]', 'retire confirm');
+    await waitFor(`!!document.querySelector('[data-testid="summary"]')`, 'the retirement', 8000);
+  };
+  /** Ends the run the way the game allows there (cheats on). In Act 1 (288: no Retire, no
+   * boredom cap) the debug cheat completes the main quest through the Telescope, whose
+   * completion retires the run into Act 2, as `toAct2` does; in Act 2, a Retire press. Every
+   * popup after it is read; leaves the new run paused. Returns the run summary's text, if
+   * one showed. */
+  const endRun = async () => {
+    const r0 = await run();
+    let summary = '';
+    const on = async (kind) => {
+      if (kind === 'summary') summary = await evaluate(`document.querySelector('[data-testid="summary"]')?.textContent ?? ''`);
+    };
+    if (await exists('[data-testid="calendar-year"]')) {
+      await retire();
+    } else {
+      for (let i = 0; i < 6 && (await run()) === r0; i++) {
+        await cheat({ kind: 'complete_quest' });
+        await clearModals({ on });
+        await jump(1);
+        await clearModals({ on });
+      }
+    }
+    await clearModals({ on });
+    await speed(0);
+    return summary;
+  };
+  /** The notice line's text ('' when none). */
+  const noticeText = () => evaluate(`document.getElementById('notice')?.textContent ?? ''`);
+  /** Reads an act's or a beat's slides through to what follows them. */
+  const readScene = async () => {
+    for (let i = 0; i < 10 && (await exists('[data-testid="scene"]')); i++) await click('[data-testid="scene"]', 'scene slide');
+  };
+  /** What a launch burns, one Load places and a pad holds now, from the page's view. */
+  const padNumbers = () =>
+    evaluate(`(() => { const v = window.hhDebug.view(); return { fuel: Number(v.pad_math.fuel.value), load: Number(v.pad_math.load.value), capacity: Number(v.pads[0]?.capacity ?? 0) }; })()`);
   /** First Contact's scene on screen, by its id (381: its first slide's "nobody built",
    * matched here until 357 rewrote it, left qa's Act 2 phase short of First Contact). */
   const atFirstContact = () => exists('[data-testid="scene"][data-scene="scouts_first"]');
@@ -667,9 +719,12 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
     buildings,
     editSave,
     setIdeology,
+    noticeText,
+    readScene,
+    padNumbers,
     // The day count itself (`data-day`; the bar shows the year alone).
     day: async () => Number(await evaluate(`document.getElementById('day').dataset.day`)),
-    run: () => number('run'),
+    run,
     speed,
     panel,
     debugMenu,
@@ -702,5 +757,7 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
     type,
     atFirstContact,
     toFirstContact,
+    retire,
+    endRun,
   };
 }

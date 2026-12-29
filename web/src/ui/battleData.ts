@@ -89,24 +89,36 @@ export const defIndex = (id: string): number => DEFS.findIndex((d) => d.id === i
 export const TICKS_PER_SECOND = battleConfig.ticks_per_second;
 export const FIELD = Object.fromEntries(Object.entries(battleConfig.field).map(([k, v]) => [k, Number(v)])) as Record<string, number>;
 
-/** How each type is drawn: its color (humanity's in cool and green families, the enemy's in
+/** How a battle unit is drawn: a wing or cloud or pack of small craft, or one big ship. */
+export type Style = 'wing' | 'cloud' | 'pack' | 'single';
+
+/** `px`: a craft's sprite in screen pixels in the flock picture (`flock/world.ts`, times its `sizeK`).
+ * `shown`: its sprite's longest side beside an Earth of 480, as 240's picker had it (`spacePlace.ts`).
+ * `style`: a swarm type's flock; one big ship without it. */
+type Look = { color: string; trim: string; size: number; px: number; shown: number; style?: Style };
+
+/** How each type is drawn, a row for every ship and enemy of configs/battle.json (web/scripts/unit/
+ * battleLook.mjs checks it): its color (humanity's in cool and green families, the enemy's in
  * reds and ambers) and its silhouette's size in field units. Since 239 every ship and every
  * Drone and Lancer is three times 238's (fewer, stronger units), drawn about 1.2 times the
  * size (Picket 11 → 13.5; larger crowds the formation's slots); the Scout and Surveyor are
  * unchanged, and the mothership grew (48 → 60) to stay well above the Dreadnought. */
-export const LOOK: Record<string, { color: string; trim: string; size: number }> = {
-  picket: { color: '#7fe3ff', trim: '#e8fbff', size: 13.5 },
-  cutter: { color: '#5fb0ff', trim: '#d8ecff', size: 14.5 },
-  hornet: { color: '#ffd35f', trim: '#fff2c4', size: 14.5 },
-  tender: { color: '#6fe08a', trim: '#e0ffe8', size: 14.5 },
-  ranger: { color: '#c39bff', trim: '#f0e6ff', size: 32 },
-  carrier: { color: '#4f8ff0', trim: '#cfe2ff', size: 33 },
-  dreadnought: { color: '#b8c6dc', trim: '#ffffff', size: 38 },
-  aegis: { color: '#e8d27a', trim: '#ffffff', size: 76 }, // 261: twice the Dreadnought (Matt)
-  drone: { color: '#ff4d3d', trim: '#ff9a8a', size: 7 },
-  lancer: { color: '#ff8a3d', trim: '#ffd2a8', size: 13.5 },
-  monolith: { color: '#c2361f', trim: '#ffb39a', size: 24 }, // 542: a placeholder look
-  mothership: { color: '#5a0f14', trim: '#ff4d3d', size: 60 },
-  scout: { color: '#ffb03d', trim: '#fff0c8', size: 10 },
-  surveyor: { color: '#e06a3a', trim: '#ffd8b8', size: 16 },
+export const LOOK: Record<string, Look> = {
+  picket: { color: '#7fe3ff', trim: '#e8fbff', size: 13.5, px: 15, shown: 72 },
+  cutter: { color: '#5fb0ff', trim: '#d8ecff', size: 14.5, px: 16, shown: 72 },
+  hornet: { color: '#ffd35f', trim: '#fff2c4', size: 14.5, px: 16, shown: 72 },
+  tender: { color: '#6fe08a', trim: '#e0ffe8', size: 14.5, px: 16, shown: 72 },
+  ranger: { color: '#c39bff', trim: '#f0e6ff', size: 32, px: 46, shown: 150 },
+  carrier: { color: '#4f8ff0', trim: '#cfe2ff', size: 33, px: 46, shown: 150 },
+  dreadnought: { color: '#b8c6dc', trim: '#ffffff', size: 38, px: 54, shown: 170 },
+  aegis: { color: '#e8d27a', trim: '#ffffff', size: 76, px: 96, shown: 340 }, // 261: twice the Dreadnought (Matt)
+  drone: { color: '#ff4d3d', trim: '#ff9a8a', size: 7, px: 10, shown: 36, style: 'cloud' },
+  lancer: { color: '#ff8a3d', trim: '#ffd2a8', size: 13.5, px: 15, shown: 64, style: 'pack' },
+  monolith: { color: '#c2361f', trim: '#ffb39a', size: 24, px: 34, shown: 100 }, // 542: a placeholder, drawn as its silhouette (no sprite yet)
+  mothership: { color: '#5a0f14', trim: '#ff4d3d', size: 60, px: 110, shown: 280 },
+  scout: { color: '#ffb03d', trim: '#fff0c8', size: 10, px: 26, shown: 56 },
+  surveyor: { color: '#e06a3a', trim: '#ffd8b8', size: 16, px: 32, shown: 84 },
 };
+
+/** A light ship flies as a wing and a heavy one alone; a swarm type as its look says. */
+export const styleOf = (d: Def): Style => (d.human ? (d.big ? 'single' : 'wing') : (LOOK[d.id].style ?? 'single'));

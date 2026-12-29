@@ -7,12 +7,12 @@ use crate::modules::programs::{self, CHEAPEST};
 use crate::modules::research;
 use crate::program_text::{complete, entry_text, instructions, parse, parse_line};
 use crate::state::{Amount, Entry, GameState, LineOutcome as O, Verb};
-use crate::{Action, Rules};
+use crate::{Action, Fx, Rules};
 
 const NEAR: &str = "market_awareness";
 const DEAR: &str = "threat_forecasting";
 
-/// Everything open, and two items on sale: 250 and 500 science.
+/// Everything open, and two items on sale, `NEAR` cheaper than `DEAR` ([`prices`]).
 fn game(r: &Rules) -> GameState {
     let mut g = everything_open(r, &[]);
     for it in &crate::content::content().research {
@@ -22,10 +22,15 @@ fn game(r: &Rules) -> GameState {
     }
     g.run.research.remove(NEAR);
     g.run.research.remove(DEAR);
-    let c = crate::content::content();
-    let prices: Vec<_> = [NEAR, DEAR].map(|id| research::price(r, &g, c.research_item(id).unwrap())).into();
-    assert_eq!(prices, [f("250"), f("500")]);
+    let [near, dear] = prices(r, &g);
+    assert!(1 < near && near + 1 < dear, "{near} {dear}");
     g
+}
+
+/// What [`NEAR`] and [`DEAR`] cost now.
+fn prices(r: &Rules, g: &GameState) -> [i64; 2] {
+    let c = crate::content::content();
+    [NEAR, DEAR].map(|id| research::price(r, g, c.research_item(id).unwrap()).floor_int())
 }
 
 /// The outcome of `e` alone in program A, run once.
@@ -45,36 +50,39 @@ fn line(text: &str) -> Entry {
 fn it_buys_what_costs_less_and_leaves_the_dearer() {
     let r = rules();
     let mut g = game(&r);
+    let [near, dear] = prices(&r, &g);
+    let below = |n: i64| line(&format!("research cheapest below {n}"));
     // Short of science: failed, and it says why, whatever is dearer.
-    set(&mut g, "science", "50");
-    assert_eq!(run_one(&r, &mut g, line("research cheapest below 500")), O::Failed);
+    set(&mut g, "science", &(near - 1).to_string());
+    assert_eq!(run_one(&r, &mut g, below(dear)), O::Failed);
     let said = r.view(&g).programs[0].results[0].clone().unwrap();
     let short = said.short.expect("what it was short of");
-    assert_eq!((short.resource.as_str(), short.need), ("science", f("250")));
-    // Nothing costs less than 250: 250 itself is not below it.
-    set(&mut g, "science", "1000");
-    assert_eq!(run_one(&r, &mut g, line("research cheapest below 250")), O::Done);
-    assert_eq!(run_one(&r, &mut g, line("research cheapest below 500")), O::Ran);
+    assert_eq!((short.resource.as_str(), short.need), ("science", Fx::from_int(near)));
+    // Nothing costs less than the cheapest: its own price is not below itself.
+    set(&mut g, "science", &(near + dear).to_string());
+    assert_eq!(run_one(&r, &mut g, below(near)), O::Done);
+    assert_eq!(run_one(&r, &mut g, below(dear)), O::Ran);
     assert!(g.run.research.contains(NEAR));
     // Then done, the dearer one left though the stock covers it.
-    assert_eq!(run_one(&r, &mut g, line("research cheapest below 500")), O::Done);
-    assert!(!g.run.research.contains(DEAR) && g.amount("science") >= f("500"));
-    assert_eq!(run_one(&r, &mut g, line("research cheapest below 501")), O::Ran);
+    assert_eq!(run_one(&r, &mut g, below(dear)), O::Done);
+    assert!(!g.run.research.contains(DEAR) && g.amount("science") >= Fx::from_int(dear));
+    assert_eq!(run_one(&r, &mut g, below(dear + 1)), O::Ran);
     assert!(g.run.research.contains(DEAR));
-    assert_eq!(run_one(&r, &mut g, line("research cheapest below 501")), O::Done, "none on sale");
+    assert_eq!(run_one(&r, &mut g, below(dear + 1)), O::Done, "none on sale");
 }
 
 #[test]
 fn a_variable_stands_for_the_number() {
     let r = rules();
     let mut g = game(&r);
+    let [near, dear] = prices(&r, &g);
     open_meta(&mut g);
     var(&r, &mut g, "MOST", f("0"));
-    set(&mut g, "science", "1000");
+    set(&mut g, "science", &(near + dear).to_string());
     let e = line("research cheapest below MOST");
     assert_eq!(entry_text(&e), "research cheapest below MOST");
     assert_eq!(run_one(&r, &mut g, e.clone()), O::Done, "nothing costs less than 0");
-    var(&r, &mut g, "MOST", f("251"));
+    var(&r, &mut g, "MOST", Fx::from_int(near + 1));
     assert_eq!(run_one(&r, &mut g, e), O::Ran);
     assert!(g.run.research.contains(NEAR) && !g.run.research.contains(DEAR));
 }
@@ -84,8 +92,9 @@ fn a_variable_stands_for_the_number() {
 fn until_done_ends_with_the_dearer_left() {
     let r = rules();
     let mut g = game(&r);
-    set(&mut g, "science", "1000");
-    write(&r, &mut g, "until done:\n  research cheapest below 500\nidle");
+    let [near, dear] = prices(&r, &g);
+    set(&mut g, "science", &(near + dear).to_string());
+    write(&r, &mut g, &format!("until done:\n  research cheapest below {dear}\nidle"));
     r.apply(&mut g, &Action::SetProcessors { program: 0, processors: 1 }).unwrap();
     for _ in 0..6 {
         r.advance(&mut g, 1);

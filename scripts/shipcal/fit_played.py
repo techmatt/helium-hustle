@@ -1,8 +1,6 @@
 """Per-wave threat correction c_w and one slope k from `hh-sim odds read` rows:
 won ~ logistic(k (ln ratio - ln c_w)). New threat = threat x c_w makes ratio 1 even;
-ratio_for_90 = 9^(1/k). Also a per-wave k, for information. 319's fit_played.py
-(experiments/results/319_battle_overhaul/), unchanged but for reading UTF-8. Needs numpy and
-scipy.
+ratio_for_90 = 9^(1/k). Also a per-wave k, for information. Needs numpy and scipy.
 
 usage: python scripts/shipcal/fit_played.py ROWS.csv [ROWS2.csv ...]
 """

@@ -346,9 +346,8 @@ fn timeline_end(r: &Rules, g: &GameState, outcome: &str) -> TimelineEnd {
 /// hard-resets to run 1 of a new timeline. What a retirement wipes goes, and
 /// with it the calendar, ideology, ATLAS's cycle, Earth Tech and
 /// `timeline`-scope projects, and research back to its start (219:
-/// only career-flag items' purchases and flags stay). The mind keeps
-/// quests and flags, the library (programs and loadouts), achievements and what
-/// it has seen; the timeline records pass down from `history`.
+/// only career-flag items' purchases and flags stay). What the mind keeps is the
+/// *Kept* list in docs/rules/timeline.md; the timeline records pass down from `history`.
 fn end_timeline(r: &Rules, g: &mut GameState, outcome: &str) {
     crate::chronicle::run_end(r, g, outcome);
     let end = timeline_end(r, g, outcome);

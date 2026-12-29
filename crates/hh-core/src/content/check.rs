@@ -618,9 +618,10 @@ impl Content {
                 }
             }
         }
-        for p in &self.projects {
-            if let Condition::FlagSet { flag } = &p.unlock {
-                need(set.contains(flag.as_str()), format!("project {:?}: nothing sets flag {flag:?}", p.id));
+        let unlocks = self.projects.iter().map(|p| ("project", &p.id, &p.unlock));
+        for (what, id, c) in unlocks.chain(self.events.iter().map(|e| ("event", &e.id, &e.condition))) {
+            for flag in c.flags() {
+                need(set.contains(flag), format!("{what} {id:?}: nothing sets flag {flag:?}"));
             }
         }
         for e in &self.events {

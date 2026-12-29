@@ -82,13 +82,12 @@ count as bought from day 0 of every run while the project counts as completed ([
 - `building_cost_add` (`buildings`, `resource`, `value`): each new copy of each named building
   costs `value` more of the resource, flat ([buildings.md](buildings.md), *Price*).
 - `building_growth_cut` (`amount`, `except`): Modular Construction (*Blueprints*,
-  `visible_when: never` since 409, kept for an Act 3 gate not designed yet; 350, Earth Tech's
-  Industry row 2 before):
+  `visible_when: never` since 409, kept for an Act 3 gate not designed yet; 350):
   `amount` off every reached building's price step, never below the floor
   ([buildings.md](buildings.md), *Price growth*).
 - `all` (`effects`): several effects at once, each as on its own; never nested, never a
   `career_flag` (a flag is read only as a row's whole effect). Grid
-  Recalibration (*Extraction*, shown while Earth Tech's Industry row 5 is held; 289):
+  Recalibration (*Extraction*, shown while its Earth Tech row is held; 289):
   `power_plant_output_mult` (Solar Panels, Fuel Cell Arrays and Fusion Plants) and a
   credits `building_cost_add` on each new one.
 - `building_output_add` (`building`, `resource`, `value`): each copy of the building makes

@@ -9,16 +9,23 @@
 //!   running), `later` (timeline 2), `with_tech` (Earth Tech upgrades reached), `th` (an
 //!   upgrade's row threshold), `reach_arrival`, `fall`, `ended` (an ended timeline's
 //!   record), `set_rank`, `complete_chain_before`,
-//!   `logic_open`, `all_lines_open`, `open_if`, `open_meta`, `f`, `set`, `outcomes`, `golden_session`, `script_game` and
+//!   `logic_open`, `all_lines_open`, `act_2_lines_open`, `open_if`, `open_meta`, `f`, `set`, `outcomes`, `golden_session`, `script_game` and
 //!   `script_state` (one scripted game's states every 25 ticks, played once);
 //! - `support.rs`: `own` (paid copies), `program`, `put` (its result), `put_ok`,
 //!   `lines` and `write` (from text that must read), `coloned` (its block lines given their
 //!   colons), `play_ready`, `at` and
 //!   `at_step` (where program 0 stands), the lines `build`, `when` (an `if`), `until`, `act` and
 //!   `act_this` (naming `this`), `buy`, `cheat`, `retire`, `nearly_paid` (a project one step
-//!   from done), `var` (a program variable), `red` (why a line is), `hold` (a talent), `near`
+//!   from done), `var` (a program variable), `red` (why a line is), `reds` (a program's red lines with their
+//!   reasons), `rewards_told` (Stats' Project rewards as text), `research_cost` (a row's price),
+//!   `four_data_centers` (rules with four at every run's start), `hold` (a talent), `near`
 //!   (within a tolerance), `everything_open` (the `everything` scenario, every line open),
 //!   `Rand` (the fuzz tests' generator).
+//!
+//! Which act a fixture stands in: `logic_open`, `all_lines_open` and `script_state` in Act 1, where
+//! nothing can retire; `revealed`, `with_tech` and `act_2_lines_open` in timeline 1; `later` in
+//! timeline 2 (a winnable wave 1); `ships::armada` in timeline 1 with the Ships group open. End a run
+//! with `support::retire`, a timeline with `fall` or `reach_arrival`.
 
 mod achievements;
 mod arrival;
@@ -27,6 +34,7 @@ mod art;
 mod assign_several;
 mod atlas;
 mod battle;
+mod battle_summary;
 mod blank_lines;
 mod boredom;
 mod buildings;
@@ -232,9 +240,18 @@ pub(crate) fn logic_open(r: &crate::Rules) -> crate::GameState {
 }
 
 /// [`logic_open`] with Metaprogramming's lines open too. In Act 1, so nothing can retire: a test
-/// that ends a run starts from [`revealed`] (`kept_tabs.rs`'s `act_2`).
+/// that ends a run starts from [`act_2_lines_open`].
 pub(crate) fn all_lines_open(r: &crate::Rules) -> crate::GameState {
     let mut g = logic_open(r);
+    open_meta(&mut g);
+    g
+}
+
+/// Act 2 ([`revealed`] on seed 7), where a run can retire, with every program line open.
+pub(crate) fn act_2_lines_open(r: &crate::Rules) -> crate::GameState {
+    let mut g = revealed(r, 7);
+    g.career.flags.insert(crate::modules::programs::LOGIC_FLAG.into());
+    open_if(&mut g);
     open_meta(&mut g);
     g
 }
@@ -253,12 +270,11 @@ pub(crate) fn f(s: &str) -> crate::Fx {
     crate::Fx::parse(s).unwrap()
 }
 
-/// Sets `res`'s amount in the run. Caps don't bind here but in the day's
-/// clamp: a new game's caps are each resource's `cap` in
-/// `content/resources.json` (energy 100, regolith 50, ice and propellant 30,
-/// titanium and He-3 20, circuits 10) plus storage buildings, so a `set` past
-/// one is cut at the next tick's end. Energy in a brownout can sit a few
-/// 10^-6 above 0, not at 0: assert it with a tolerance.
+/// Sets `res`'s amount in the run, past its cap too: a stock over its cap stays and only gets no
+/// production (267), but energy and boredom are cut to theirs at the day's end
+/// (`economy::clamp`). A new game's caps are each resource's `cap` in `content/resources.json`
+/// plus storage buildings. Energy in a brownout can sit a few 10^-6 above 0, not at 0: assert
+/// it with a tolerance.
 pub(crate) fn set(g: &mut crate::GameState, res: &str, v: &str) {
     g.run.resources.insert(res.into(), f(v));
 }

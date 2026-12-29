@@ -277,7 +277,7 @@ pub(super) fn glutted(v: &View, b: &BuildingView, horizon: u32) -> bool {
 /// the pads' fuel while a pad runs, or science (research).
 pub(super) fn eaten(v: &View, res: &str) -> bool {
     res == "science"
-        || (res == crate::agents::planner::model::FUEL && v.pads.iter().any(|x| x.active))
+        || (res == FUEL && v.pads.iter().any(|x| x.active))
         || v.mass_driver.as_ref().is_some_and(|d| d.good.as_deref() == Some(res))
         || v.buildings.iter().any(|x| x.owned > 0 && x.upkeep.contains_key(res))
         || v.projects.iter().any(|x| crate::agents::fundable(x) && x.rates.get(res).is_some_and(|q| *q > Fx::ZERO))

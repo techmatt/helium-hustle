@@ -156,7 +156,7 @@ pub(super) fn vs(args: &[String]) -> Result<String, Fail> {
     while let Some(a) = it.next() {
         let mut val = || it.next().cloned().ok_or_else(|| Fail::Usage(format!("{a} needs a value")));
         match a.as_str() {
-            "--days" => days = Some(val()?.parse().map_err(|_| Fail::Usage("bad --days".into()))?),
+            "--days" => days = Some(crate::number(a, &val()?)?),
             "--every" => {
                 every = val()?.parse().ok().filter(|d| *d > 0).ok_or_else(|| Fail::Usage("bad --every".into()))?
             }

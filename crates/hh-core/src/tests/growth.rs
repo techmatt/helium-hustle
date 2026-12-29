@@ -80,10 +80,11 @@ fn a_ships_most_a_day_follows_its_price() {
         assert_eq!(at(light, good).1, most.mul_ratio(1, 3), "a third of the credits', as any project's");
         assert_eq!(at(heavy, good).0, at(light, good).0.mul_int(3));
     }
-    // AEGIS's energy as many times the usual 50 as its credits are of the usual 40.
+    // AEGIS's energy as many times the usual energy as its credits are of the usual credits.
+    let (credits, energy) = (r.p.projects.credits_per_day, r.p.projects.energy_per_day);
     let aegis = a_day("aegis");
-    assert_eq!((at("aegis", "credits").1, at("aegis", "energy").1), (aegis, f("50") * (aegis / f("40"))));
-    assert_eq!(at("science_institute_grant", "credits").1, f("40"), "every other project's as it was");
+    assert_eq!((at("aegis", "credits").1, at("aegis", "energy").1), (aegis, energy * (aegis / credits)));
+    assert_eq!(at("science_institute_grant", "credits").1, credits, "every other project's as it was");
 }
 
 /// Orbital Drydock (amendment #20176) is the timeline's, like the Science Institute Grant: copies

@@ -1,6 +1,6 @@
 # Rulings: boredom and ideology
 
-Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean).
+Part of Matt's standing rulings ([index](../rulings-growth.md): what **locked** and **default** mean).
 The game's other rulings are in [game.md](game.md); the rules themselves in
 [rules/boredom.md](../rules/boredom.md) and [rules/ideology.md](../rules/ideology.md). Each axis's
 outputs, boredom tool, passive and milestones as built, generated from content:

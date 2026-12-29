@@ -12,14 +12,16 @@ else a forced one, else a voluntary one a program's `retire` line asked for that
 ## Rules
 
 **Persists and resets.** Game state is a `Career` (kept across retirements) and a `Run`
-(replaced whole at each retirement):
+(replaced at each retirement, but for what *Passed on* names):
 
 - *Run (resets):* the run's day, every resource (boredom included) but Insight, which a
   retirement carries whole ([cortex.md](cortex.md)), buildings, land bought,
-  programs, launch pads, loading priority, markets and their speculators, the wave
+  launch pads, loading priority, markets and their speculators, the wave
   countdown and the credits it counts, overclocks, research bought, every project's funding rates (every
   scope's), events fired and the buildings, panels and projects they enabled, the
   boredom phase, run stats (best launch and best cargo per good among them). The run's ideology scores are replaced by the carried ones.
+- *Passed on to the next run:* the program tabs, each from its top with its processors placed
+  afresh (549), and the values of `timeline var` and `forever var` variables (527).
 - *Career (persists):* run number, retirements, lifetime totals (credits earned, shipments,
   days, buildings built, research completed, launch pay as `trade_credits`), personal bests (longest run in days, most
   credits earned in a run, most shipments in a run), each axis's best ideology rank and best
@@ -56,7 +58,7 @@ and moves it a day, so the new run's day 0 reads 2120, day 1 ([timeline.md](time
 
 **The retirement gap** (draft). Between runs `gap_days` days pass (eight years, Matt, 358), less a year
 (`days_per_year`) for each of the Cortex's `retirement_years_cut` (`career::gap_len`, at least 0;
-[cortex.md](cortex.md), *Effects*), then × `gap_days_mult` rounded down (Earth Tech's Fringe R5, 271, counted
+[cortex.md](cortex.md), *Effects*), then × `gap_days_mult` rounded down (Earth Tech's Retirement gaps row, 271, counted
 when the retirement's own send reaches it; achievement row 2), cut short at the arrival's eve
 (`career::gap_passes`, 521), so the swarm still comes on its date, the next day. No boredom or run day passes in
 it; only the slow systems run, a day at a time:

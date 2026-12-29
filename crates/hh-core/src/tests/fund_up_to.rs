@@ -2,9 +2,9 @@
 //! its rate ends, and what the editors say (docs/rules/programs-fund.md, *Fund up to N*).
 
 use super::support::{at, var, write};
-use super::{complete_chain_before, f, open_if, open_meta, outcomes, revealed, rules, set};
+use super::{f, open_if, open_meta, outcomes, rules, set};
 use crate::content::content;
-use crate::modules::{events, programs, projects};
+use crate::modules::{programs, projects};
 use crate::program_text::{complete, entry_text, parse, to_text};
 use crate::state::{GameState, LineOutcome as O, Op};
 use crate::{Action, Fx, Rules};
@@ -14,9 +14,7 @@ pub(super) const CUTTER: &str = "ship_cutter";
 
 /// Act 2 from Earth's Armada on: the Ships group and the grant are open.
 pub(super) fn game(r: &Rules) -> GameState {
-    let mut g = revealed(r, 3);
-    complete_chain_before(&mut g, "qearths_armada");
-    events::check(r, &mut g);
+    let mut g = super::ships::armada(r);
     g.career.flags.insert(programs::LOGIC_FLAG.into());
     open_if(&mut g);
     open_meta(&mut g);

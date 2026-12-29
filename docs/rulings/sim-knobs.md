@@ -38,8 +38,9 @@ its other half to the generalist's `KNOBS` list: a new knob gets its line in one
 
 **Programs** (433; the main program's other lines: [../generalist-programs.md](../generalist-programs.md), *Programs*)
 
-- `rank_line` (433, on): a Fund line for a rank the run itself plays to (`act2_rank`) is `fund <axis> up to rank K`.
-- `quay` (519, 3; 0 for every tier below skilled): the market tab launches and loads between its Promotes, on this many processors; 0, it only promotes, on one.
+- `rank_line` (433, on): a Fund line for a rank the run itself plays to (`act2_rank`, or `alert`'s rank) is `fund <axis> up to rank K`.
+- `quay` (519, 3; 0 for every tier below skilled): the market tab launches and loads between its Promotes, on this many processors, so only while something is promoted
+  (seldom now, 551); 0, it only promotes, on one.
 
 **Building and growth**
 

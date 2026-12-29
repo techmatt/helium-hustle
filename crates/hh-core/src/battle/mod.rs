@@ -290,7 +290,7 @@ pub struct Battle {
     rng: Stream,
 }
 
-/// The formation: each ship's place round Earth, big ships on the inner rings and small
+/// The formation: each ship's place round Earth, heavy ships on the inner rings and light
 /// ones outside, a ring's k-th ship at `k × slot_turn` of a turn round it, so a growing
 /// fleet fills in without moving a ship already there.
 pub fn formation(rules: &Rules, defs: &[usize]) -> Vec<(Fx, Fx)> {

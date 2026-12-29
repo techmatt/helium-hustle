@@ -217,9 +217,10 @@ mod tests {
         let cfg = crate::test_config();
         let s = hh_core::Session::new(&cfg, 1, None).unwrap();
         let v = s.rules.view(&s.state);
+        let most = cfg.module("programs").unwrap().int("max_entries") as usize;
         for (t, e) in &l.programs {
             assert!(*t < v.programs.len(), "tab {}", t + 1);
-            assert!(e.len() <= v.max_program_lines, "tab {}: {} lines", t + 1, e.len());
+            assert!(e.len() <= most, "tab {}: {} lines", t + 1, e.len());
         }
     }
 

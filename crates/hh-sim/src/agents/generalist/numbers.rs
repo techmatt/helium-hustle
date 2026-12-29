@@ -1,6 +1,9 @@
 //! The generalist's shared numbers: program slots, prices, bars and days (strategy, not rules:
 //! docs/rulings/sim.md). One a single file uses is in that file.
 
+/// Propellant's id.
+pub(super) use crate::agents::planner::model::FUEL;
+
 /// The main program's slot, the Fund program's and the boredom tool's.
 pub(super) const MAIN: u32 = 0;
 pub(super) const FUND: u32 = 1;

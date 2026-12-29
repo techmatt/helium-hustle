@@ -61,7 +61,7 @@ fn check(r: &Rules, g: &GameState, what: &str) {
     // The view agrees with the actions: a talent it calls removable is, one it calls open too.
     // (Only the Cortex's part of the view: the whole one took most of these tests' time, 547.)
     let v = cortex_view(r, g, false).unwrap();
-    assert_eq!(v.spent + v.free, v.points, "{what}");
+    assert_eq!(cortex::spent(target) + v.free, v.points, "{what}");
     assert!(g.career.cortex_plan.is_some() || v.nodes.iter().all(|n| n.pending.is_none()), "{what}");
     let back = GameState::from_json(&g.to_json()).unwrap();
     assert_eq!(&back, g, "{what}: reloaded");

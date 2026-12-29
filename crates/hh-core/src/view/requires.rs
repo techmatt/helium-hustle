@@ -176,7 +176,7 @@ pub fn condition(r: &Rules, c: &Condition) -> String {
         Condition::ProjectCompleted { project } => name(project),
         Condition::EarthTech { tech } => content().earth_tech_name(tech).to_string(),
         Condition::EarthTechPoints { amount } => {
-            format!("{} Earth Tech this timeline", super::projects::two_places(*amount))
+            format!("{} Earth Tech this timeline", super::numbers::hundredths(*amount))
         }
         Condition::CalendarYear { year } => format!("the year {year}"),
         Condition::SuperTimeline => "a super timeline".to_string(),

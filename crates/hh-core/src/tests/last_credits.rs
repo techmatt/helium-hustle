@@ -160,14 +160,13 @@ fn to_launch(r: &Rules, g: &mut GameState) -> (u64, Vec<usize>) {
     (keels.len() as u64, keels)
 }
 
-/// Done-when (528): 65,100 credits give 2,604 points (550: at 0.04 each), no keel is laid because of them, and the
-/// ship being built launches years sooner.
+/// Done-when (528): 65,100 credits' points lay no keel, and the ship being built launches years sooner.
 #[test]
 fn sent_credits_launch_the_oldest_ship_years_sooner() {
     let r = rules();
     let mut g = one_picket_in_2150(&r, "65100");
     let mut broke = g.clone();
-    assert_eq!(scouts::send_last_credits(&r, &mut g).unwrap().points, f("2604"));
+    assert_eq!(scouts::send_last_credits(&r, &mut g), Some(worth(&r, "65100")));
     let ((sooner, with), (later, without)) = (to_launch(&r, &mut g), to_launch(&r, &mut broke));
     // The launch day itself: the ship is off the ways in both.
     let n = with.len() - 1;

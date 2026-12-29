@@ -201,12 +201,6 @@ export function boredomRate(x: Fx | number): string {
   return perDay(x, 2);
 }
 
-/** An event's mechanics text (`effect`) with its `{rate}` filled as the Stats panel shows
- * boredom growth. */
-export function fillRate(text: string, rate?: Fx | null): string {
-  return rate == null ? text : text.replaceAll('{rate}', boredomRate(rate));
-}
-
 /** A multiplier: "×1.05". */
 export function mult(x: Fx | number): string {
   const n = typeof x === 'number' ? x : Number(x);
@@ -317,7 +311,7 @@ export function thisTabText(e: { op: string; verb?: string; target?: string | nu
 }
 
 /** A span of days as years at one decimal, by the game's days per year (423, the Ideologies
- * fade's half-life): 584 days of 365 is "1.6". */
+ * fade's half-life): 730 days of 365 is "2.0". */
 export function fadeYears(days: Fx | number, daysPerYear: number): string {
   return (Number(days) / daysPerYear).toFixed(1);
 }

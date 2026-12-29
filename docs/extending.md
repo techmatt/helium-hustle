@@ -15,7 +15,10 @@ the day), `configs/baseline.json`, `docs/rules/README.md` (*Modules*), `docs/rul
 `docs/rules/<id>.md` page whose `<!-- params:<id> -->` block
 `hh-sim params --write` fills; a new event condition (quests and project unlocks share
 them), `content/events.rs` (`Condition`), `content/check.rs` (`condition_ok`), `modules/events.rs` (`holds`, `progress`, `kind`),
-`view/projects.rs` (`condition_text`) and `hh-sim`'s `agents/planner/under/goal.rs`.
+`view/projects.rs` (`condition_text`), in `hh-sim` `effect_rows.rs`, `gates.rs`,
+`agents/planner/under/goal.rs` and `quest_wants` in `agents/side.rs` (whether the side layer
+pursues it: the compiler can't name this one), and the tables in `docs/rules/events.md` and
+`events-conditions.md`.
 
 **A new content file** is a top-level array, one row per line (`parse`; `python
 scripts/format_content.py` lays a file out so, `--check` lists files that aren't; no header row, so a
@@ -58,7 +61,7 @@ attributes in `helpText.ts` (`resHelp`, `<Term>`, and
 `docs/rules/earth_tech_rows.md` (271's `when`, `command_output_add`, `science_per_scout`).
 Content ids are one namespace across buildings, projects, research and Earth Tech: a row
 opening a same-named building takes a `_tech` suffix (271). **A Cortex talent that changes one building's own rate** is a `talent_rates` row on the
-building (449); a new key also goes in `cortex::TALENT_KEYS`, `view/effects.rs` (`TALENT_KEYS`) and modifiers.md, *Talent keys*. **A new building effect kind** touches `content.rs`
+building (449); a new key also goes in `cortex::TALENT_KEYS`, `view/effects/keys.rs` (`TALENT_KEYS`) and modifiers.md, *Talent keys*. **A new building effect kind** touches `content.rs`
 (`BuildingEffect`), `content/check.rs`, and every reader of `store`/`grant`: `economy::stored`,
 `boredom::cap`, `view/stock.rs` (`lines`, the card's `stores`), `view/ideology_effects.rs`; or
 resolve it into existing kinds at load, as `store_as` does (`Content::resolve_stores`). To hold
@@ -72,7 +75,7 @@ an Earth Tech row in a test: `t.earth_tech.reached.insert(id, t.day)` on a revea
 **A new source of an existing modifier key** is a `Source` variant (`modifiers.rs`) plus a
 branch in `modifiers::each_source`; **a new factor on a command's flows** (a talent's or Earth
 Tech's) is a row in its `factors` in `content/commands.json` (398; checked in
-`content/check.rs`), and its key's line in `view/effects.rs` is an `f(key, label, good)` row:
+`content/check.rs`), and its key's line in `view/effects/keys.rs` is an `f(key, label, good)` row:
 the card takes the command and icon from the factor row (411); a source of a command factor's key
 (`programs::guarded_factor_keys`) that can be live in Act 1 also widens
 `command_factors_may_be_live` (its test says so). A key whose words don't read from the key
@@ -105,7 +108,7 @@ instruction goes in its entry's `forms` (`with_forms`), not beside it.
 only some of the sites: start from `git grep "Op::Else"` (blocks) or the kind nearest the new one. In `hh-core`:
 
 - `state/program.rs`: the `Op`; `describe`, `is_text`, `is_free_control`, `opens_block`; `uses` and `things` if it
-  names things or variables; `Program::top` if it stands only at the top (`var`).
+  names things or variables; `Program::top` (`state/tab.rs`) if it stands only at the top (`var`).
 - `modules/programs/`: `checks.rs` (`check_line`, `names_exist`, `feature_locked`, `locked`; `Block`, its
   `place_error` and `settle` if it opens or joins a block or has a fixed place), `interpreter.rs` (`pass_free` for a
   free line, `run_line` for one that costs a day, `step`), `blocks.rs` (`jump_loop`, `check_block`, `pass_done`; a
@@ -122,7 +125,7 @@ only some of the sites: start from `git grep "Op::Else"` (blocks) or the kind ne
 
 In `web/src`: `Op` (`engine.ts`), `ui/programWords.ts` (`lineText`), `ui/ProgramLogic.tsx` (`LogicBody`),
 `ui/ProgramLines.tsx` (the row; `NEVER_FAIL`), `ui/programEdit.ts` (block shapes, `insertLine`), `ui/Gutter.tsx`
-(`entryStatus`, `freeTitle`), `ui/Instructions.tsx` (`HELP_CARDS`), `store.ts` (`ifFired`) and
+(`entryStatus`, `freeTitle`), `ui/Instructions.tsx` (`HELP_CARDS`), `ifHistory.ts` (`ifFired`) and
 `content/panels.json`. In `hh-sim`: `agents/loadout.rs` (`line`), `handsfree/set.rs` (`parse_program`),
 `handsfree/hand.rs` (`hand_actions`; `hand_over` for an unlock flag), `timelines.rs` (`program_entries`, a program's length). Docs:
 `rules/programs.md`, `rules/programs-actions.md` (what `set_program` refuses). `scenario.rs` takes command lines only.

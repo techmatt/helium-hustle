@@ -39,7 +39,7 @@ Earth and the player build, and how many ships a battle fields. The rules as bui
   fewer, with more power per unit; the goal is a battle that looks beautiful and feels epic.
   **Placeholder budget:** Earth fields at most about 40 ships in any battle, a swarm wave at
   most about 150 units: a budget for counts, not a target. The budget binds played arrivals
-  and the winning mixes, not offline calibration grids (message 7750). No spatial index. **Fewer, stronger
+  and the winning mixes, not offline calibration grids (message 7750). **Fewer, stronger
   ships (Matt, Dec 11; 337):** about 10-20 Earth ships when the mothership first falls (the
   strongest player's median), most types drawn as flocks so the screen stays full;
   Earth's yards build 70% or more of them. **At the first fall (Matt, Dec 28; 550):** about 20 Earth ships and 5 of the player's.

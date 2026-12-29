@@ -1,0 +1,231 @@
+"""Which of two reads is better, timeline by timeline: farmed `timelines --json` lines (or `handsfree
+--json`'s, or `hh-sim timelines --json`'s own output), paired by seed.
+
+    python scripts/farm_pair.py BASE=FILE ARM=FILE ...           each arm against the first side
+    python scripts/farm_pair.py win NAME=FILE ...                each side's first win
+
+The first prints a table an arm, a row a measure and a column a timeline: the base's mean, the arm's
+difference from it and, in brackets, that difference's SE. It pairs the careers that both reached the
+timeline (after `--stop-won` they are fewer each time: the `careers` row).
+
+    -t A-B       only timelines A to B
+    --mean A-B   one column: each career's mean over timelines A to B (`--mean 2-4` with `--keys strength`
+                 is the sim tiers' measure, 433)
+    --keys K,K   only the measures whose names hold K; also `paid:PROJECT` or `paid:PROJECT:GOOD` (what a
+                 timeline paid into a project, credits unless GOOD is named) and `day:PROJECT` (the
+                 timeline's day its first copy finished, over the pairs in which both sides finished it)
+
+`win` prints the first timeline won (the Resonator beaten): the median, the 10th to 90th percentile, how
+many never won, the count by timeline, and the first timeline whose wave 1 was won.
+
+The measures are `MEASURES`, each read off one record of `falls` (hh-sim's `timelines::Fall`), so it is
+also the list of where a number sits in that JSON. Whether two reads are the same careers at all:
+scripts/farm_diff.py. Ships at the first win: scripts/falls.py.
+"""
+
+import argparse
+import json
+import sys
+from pathlib import Path
+from statistics import mean, median, stdev
+
+from falls import first_fall
+from farm_diff import careers
+
+NEVER = 99
+PROJECTS = Path(__file__).resolve().parent.parent / "content" / "projects.json"
+# What a `--lean` read leaves empty: blank in the table, never a false 0.
+LEAN_EMPTY = ("market", "ship_funding", "projects_paid")
+
+
+def alert(f):
+    """The percent of the shipyards' most that the alert level let them make, by wave 1."""
+    levers = f["end"]["battles"][0].get("levers") if f["end"]["battles"] else None
+    if not levers:
+        return None
+    full = float(levers["day"]["made_full"])
+    return 100 * float(levers["day"]["made"]) / full if full else None
+
+
+def drydocks(f):
+    """Orbital Drydocks finished before the arrival (`done` holds the year)."""
+    arrival = f["battles"][0]["year"] if f["battles"] else 9999
+    return sum(what == "project:orbital_drydock" and year < arrival for what, year in f["done"])
+
+
+MEASURES = {
+    "credits k": lambda f: float(f["end"]["credits_earned"]) / 1000,
+    "command credits k": lambda f: float(f["market"]["command_credits"]) / 1000,
+    "launches": lambda f: float(f["end"]["launches"]),
+    "first launch day": lambda f: f["market"]["first_launch"][0] if f["market"]["first_launch"] else None,
+    "runs": lambda f: f["runs"],
+    "strength": lambda f: f["end"]["fleet_strength"],
+    "player-made strength": lambda f: f["fleet"]["player_made"],
+    "Earth's ships": lambda f: f["fleet"]["ships"] - f["fleet"]["own_ships"],
+    "own ships": lambda f: f["fleet"]["own_ships"],
+    "unfinished ships k": lambda f: sum(map(float, f["ship_funding"]["left"].values())) / 1000,
+    "mix %": lambda f: 100 * float(f["fleet"]["mix"]),
+    "launch bonus": lambda f: f["fleet"]["launch_bonus"],
+    "drydocks": drydocks,
+    "alert %": alert,
+    "intel rank": lambda f: f["end"]["intel_rank"],
+    "Earth Tech made": lambda f: f["end"]["earth_tech_made"],
+    "Insight gained": lambda f: float(f["end"]["insight"]) - float(f["end"]["insight_start"]),
+    "waves won": lambda f: sum(b["outcome"] == "won" for b in f["end"]["battles"]),
+    "timeline won": lambda f: f["end"]["outcome"] == "won",
+}
+
+
+def project_measure(key):
+    """`paid:PROJECT[:GOOD]` or `day:PROJECT`; None for any other key."""
+    kind, _, rest = key.partition(":")
+    project, _, good = rest.partition(":")
+    if kind in ("paid", "day") and all(p["id"] != project for p in json.loads(PROJECTS.read_text(encoding="utf-8"))):
+        sys.exit(f"--keys: {key}: no project {project!r} in content/projects.json")
+    if kind == "paid":
+        return lambda f: f["projects_paid"].get(project, {}).get(good or "credits", 0)
+    if kind == "day":
+        return lambda f: next(
+            (p["at"]["day"] for p in f["end"]["chronicle"]["pins"] if p["kind"] == "project" and p["id"] == project), None
+        )
+    return None
+
+
+def measures(keys):
+    """The measures `keys` (comma-separated) name, all of them for None."""
+    if keys is None:
+        return MEASURES
+    out = {}
+    for key in keys.split(","):
+        own = project_measure(key)
+        found = {key: own} if own else {k: g for k, g in MEASURES.items() if key.lower() in k.lower()}
+        if not found:
+            sys.exit(f"--keys: no measure holds {key!r}; they are: {', '.join(MEASURES)}, paid:PROJECT[:GOOD], day:PROJECT")
+        out.update(found)
+    return out
+
+
+def load(arg):
+    """NAME=FILE: the name, and each seed's timelines by number."""
+    name, eq, path = arg.partition("=")
+    if not eq:
+        sys.exit(f"{arg}: give NAME=FILE")
+    out = {}
+    for seed, r in careers(Path(path)).items():
+        career = r.get("career") or r
+        falls = career.get("falls")
+        if falls is None:
+            sys.exit(f"{path}: seed {seed} has no `falls`: farm the read with --json")
+        if career.get("lean"):
+            falls = [{k: v for k, v in f.items() if k not in LEAN_EMPTY} for f in falls]
+        # The engine leaves out a start of 0: timeline 1's, or any where another timeline has one. In none at
+        # all, the build may not have written it (before 532), so those stay blank.
+        writes = any("insight_start" in f["end"] for f in falls)
+        for f in falls:
+            if writes or f["end"]["number"] == 1:
+                f["end"].setdefault("insight_start", 0)
+        out[seed] = {f["end"]["number"]: f for f in falls}
+    return name, out
+
+
+def span(text):
+    a, _, b = text.partition("-")
+    return range(int(a), int(b or a) + 1)
+
+
+def number(x):
+    return f"{x:,.0f}" if abs(x) >= 100 else f"{x:.1f}" if abs(x) >= 10 else f"{x:.2f}"
+
+
+def value(career, timelines, get):
+    """The measure's mean over those of `timelines` that have it, None if none does (or if the read
+    doesn't hold the field: a `--lean` one, or an older build's)."""
+    vs = []
+    for t in timelines:
+        try:
+            vs.append(get(career[t]))
+        except KeyError:
+            pass
+    vs = [v for v in vs if v is not None]
+    return mean(map(float, vs)) if vs else None
+
+
+def cell(pairs):
+    if not pairs:
+        return ""
+    d = [y - x for x, y in pairs]
+    diff = number(mean(d))
+    se = f" ({number(stdev(d) / len(d) ** 0.5)})" if len(d) > 1 else ""
+    return f"{number(mean(x for x, _ in pairs))} {diff if diff.startswith('-') else '+' + diff}{se}"
+
+
+def compare(base, arm, columns, wanted):
+    """The table of one arm. A column is the timelines it averages over, those both careers played."""
+    (base_name, xs), (arm_name, ys) = base, arm
+    seeds = sorted(set(xs) & set(ys))
+    if not seeds:
+        sys.exit(f"{arm_name} and {base_name} share no seed")
+    print(f"\n{arm_name} against {base_name}: {len(seeds)} seeds")
+    for name, only in ((base_name, set(xs) - set(ys)), (arm_name, set(ys) - set(xs))):
+        if only:
+            print(f"left out, only in {name}: {', '.join(map(str, sorted(only)))}")
+    both = {c: [(xs[s], ys[s], ts) for s in seeds if (ts := [t for t in c if t in xs[s] and t in ys[s]])] for c in columns}
+    heads = [f"t{c[0]}" if len(c) == 1 else f"t{c[0]}-{c[-1]}" for c in columns]
+    print("\n| Measure | " + " | ".join(heads) + " |\n|" + "---|" * (len(columns) + 1))
+    print("| careers | " + " | ".join(str(len(both[c])) for c in columns) + " |")
+    for name, get in wanted.items():
+        cells = []
+        for c in columns:
+            found = [(value(x, ts, get), value(y, ts, get)) for x, y, ts in both[c]]
+            cells.append(cell([p for p in found if None not in p]))
+        print(f"| {name} | " + " | ".join(cells) + " |")
+
+
+def wins(sides):
+    print("| Read | careers | first win, median | 10th to 90th | never | by timeline | wave 1 first won, median |")
+    print("|" + "---|" * 7)
+
+    def show(t):
+        return "never" if t > NEVER / 2 else f"{t:g}"
+
+    def middle(ts):
+        """The median; between a win and a career that never won, a range, not their mean."""
+        ts = sorted(ts)
+        low, high = ts[(len(ts) - 1) // 2], ts[len(ts) // 2]
+        return f"{low} to never" if low < NEVER == high else show(median(ts))
+
+    for name, cs in sides:
+        won, wave1 = [], []
+        for c in cs.values():
+            falls = [c[t] for t in sorted(c)]
+            won.append(first_fall((f["end"]["number"], f["end"]["outcome"]) for f in falls) or NEVER)
+            wave1.append(next((f["end"]["number"] for f in falls for b in f["end"]["battles"]
+                               if b["wave"] == 1 and b["outcome"] == "won"), NEVER))
+        won.sort()
+        ends = [won[min(len(won) - 1, int(p * len(won)))] for p in (0.1, 0.9)]
+        by = ", ".join(f"t{t}: {won.count(t)}" for t in sorted(set(won)) if t != NEVER)
+        print(f"| {name} | {len(won)} | {middle(won)} | {show(ends[0])} to {show(ends[1])} | {won.count(NEVER)} | {by} | "
+              f"{middle(wave1)} |")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("sides", nargs="+", metavar="NAME=FILE", help="or `win`, then NAME=FILE ...")
+    ap.add_argument("-t", type=span, metavar="A-B")
+    ap.add_argument("--mean", type=span, metavar="A-B")
+    ap.add_argument("--keys")
+    args = ap.parse_args()
+    sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+    if args.sides[0] == "win":
+        return wins([load(s) for s in args.sides[1:]])
+    if len(args.sides) < 2:
+        ap.error("give a base and at least one arm")
+    base, *arms = [load(s) for s in args.sides]
+    for arm in arms:
+        last = max(t for side in (base, arm) for c in side[1].values() for t in c)
+        columns = [args.mean] if args.mean else [range(t, t + 1) for t in args.t or range(1, last + 1)]
+        compare(base, arm, columns, measures(args.keys))
+
+
+if __name__ == "__main__":
+    main()

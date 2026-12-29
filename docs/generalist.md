@@ -62,7 +62,7 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
   open; with `idle_ships`, not while a ship class is open).
 - **Earth Tech:** each "Pick one" takes the table's part (buildings' 20% less energy at Electrochemistry,
   so no Fuel Cells; the Meditation Garden at its row), at the look it waits; the tracks ticked are the first of the table's rows not yet reached (else the open passive track whose
-  next row is nearest): Aerospace up to the Mass Driver, then Industry (519; from timeline 2 Industry alone before);
+  next row is nearest): Society to its first row (Artificial Cognition), Aerospace up to the Mass Driver, then Industry (519; from timeline 2 Industry alone before);
   plus Fringe until its first row, Fringe Dividends (it
   grows only while ticked), while half of what is directed a day would bring it within
   `fringe_years` calendar years (never, at 444's numbers).
