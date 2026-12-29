@@ -64,7 +64,9 @@ generated from content: [tables/achievements.md](../tables/achievements.md).
   One name everywhere a player reads: hands-free (it was "fixed programs" and "hands off").
 - **How the hands-free rows look (Matt, Dec 27; 532).** Each has a color of its own, on the row's
   frame and heading, never on the earned state, which must read at a glance; the marker on the
-  Achievements and Programs pages (only those) uses the same two. The two rows are named, not
+  Achievements and Programs pages (only those) uses the same two. The timeline's marker shows
+  exactly when the Hands-free timelines row does (Matt, Dec 29; 566), reading the row's own shown
+  state; the run's shows from Act 2 on. The two rows are named, not
   numbered; ordinary rows stay neutral. *Default (429, 532):* the Programs tab row shows the
   marker short, so Program E fits beside it at 1280.
 - **Single entries.** Platform Vote is a rank-5 project started and finished in one hands-free run,

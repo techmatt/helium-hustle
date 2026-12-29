@@ -84,8 +84,8 @@ on a later run's first day the same action ends the timeline and not the run. An
 action that ended each is kept with its run and day (`Run.hand`, `Timeline.hand`).
 
 **The marker** (321, 532): from Act 2 on, the Achievements and Programs pages (only those) show the
-run's state with its days to the day being run, and, once Metaprogramming is owned, the
-timeline's, each in its row's color; its hover says the rule or, once ended, what was done by hand and when. The Programs tab
+run's state with its days to the day being run, and, exactly while the Hands-free timelines row
+shows (*Rows*, below; 566), the timeline's, each in its row's color; its hover says the rule or, once ended, what was done by hand and when. The Programs tab
 row shows it short. There is no locked mode.
 
 **The list** (every entry, each row's reward and when it shows, the wave achievements) is a table

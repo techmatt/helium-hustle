@@ -353,8 +353,8 @@ const HANDS_FREE_RULE = {
   timeline: 'achievements.hands_free_timeline_rule',
 };
 
-/** (532) The hands-free marker: whether this run still is and, once Metaprogramming is owned,
- * this timeline, each in its row's color (`--hf-run`, `--hf-timeline`), muted once ended; the
+/** (532) The hands-free marker: whether this run still is and, while the Hands-free timelines
+ * row shows (566), this timeline, each in its row's color (`--hf-run`, `--hf-timeline`), muted once ended; the
  * hover says the rule, or what ended it and when. On the Achievements and Programs pages
  * only, from Act 2 on. `short` (the Programs tab row, where a long line pushes Program E to a
  * second row at 1280: 429) reads "Hands-free: ✓ run ✓ timeline", each one's full words leading its hover. */

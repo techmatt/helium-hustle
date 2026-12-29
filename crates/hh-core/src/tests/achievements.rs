@@ -108,8 +108,8 @@ fn a_rank_entry_counts_only_the_runs_own_gain() {
     assert!(earned(&g, "two_minds"));
 }
 
-/// 532's reveal points: Hands-free runs and row 1 at Act 2's start, (563) Hands-free timelines at
-/// Feed the Yards, each later ordinary row at its quest or by the ordinary row before it.
+/// 532's reveal points: Hands-free runs and row 1 at Act 2's start, (564) Hands-free timelines at
+/// Earth's Armada, each later ordinary row at its quest or by the ordinary row before it.
 #[test]
 fn rows_reveal_by_stage_by_an_entry_or_by_the_row_before() {
     let r = rules();
@@ -160,7 +160,7 @@ fn a_hand_action_a_program_could_do_ends_a_hands_free_run() {
     let mut g = act2(&r);
     assert_eq!(g.run.day, 1, "the first day is over");
     let m = marker(&r, &g).expect("the marker shows in Act 2");
-    assert_eq!((m.days, m.run_ended, m.timeline), (2, None, false), "no timeline's before Metaprogramming");
+    assert_eq!((m.days, m.run_ended, m.timeline), (2, None, false), "no timeline's before its row shows");
     // The first day is setup, for the run and for the timeline.
     let mut first = g.clone();
     first.run.day = 0;
@@ -187,7 +187,13 @@ fn a_hand_action_a_program_could_do_ends_a_hands_free_run() {
     // The first one stands.
     r.apply(&mut g, &Action::SetProcessors { program: 0, processors: 0 }).unwrap();
     assert_eq!(g.run.hand, Some(step));
+    // 566: the timeline's shows with its row, by either way the row does, never with Metaprogramming.
     open_meta(&mut g);
+    assert!(!marker(&r, &g).unwrap().timeline, "Metaprogramming doesn't show it");
+    let mut early = g.clone();
+    earn_row(&mut early, "hands_free_timelines", 1);
+    assert!(marker(&r, &early).unwrap().timeline, "an entry earned shows the row, and so the marker");
+    super::complete_chain_before(&mut g, "qearths_armada");
     let m = marker(&r, &g).unwrap();
     assert_eq!((m.run_ended, m.timeline, m.timeline_ended), (Some(step), true, Some(step)));
     // A new run starts hands-free again; the timeline doesn't.

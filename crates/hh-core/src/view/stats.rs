@@ -47,15 +47,15 @@ pub struct AchievementRowView {
     pub entries: Vec<AchievementView>,
 }
 
-/// (532) What the hands-free marker shows: the run's state, and the timeline's once
-/// Metaprogramming is owned.
+/// (532) What the hands-free marker shows: the run's state, and the timeline's while the
+/// Hands-free timelines row shows (566).
 #[derive(Debug, Clone, Serialize)]
 pub struct HandsFreeView {
     /// The run's days so far, day 1 to the day being run.
     pub days: u64,
     /// What ended the run's, and when; `None` while it is hands-free.
     pub run_ended: Option<crate::state::HandStep>,
-    /// The timeline's shows (Metaprogramming owned).
+    /// The timeline's shows: its row does (`AchievementRowView::visible`).
     pub timeline: bool,
     /// What ended the timeline's, and when; `None` while it is hands-free.
     pub timeline_ended: Option<crate::state::HandStep>,
@@ -316,7 +316,7 @@ pub(super) fn achievements(r: &Rules, g: &GameState) -> AchievementsView {
             closed: achievements::closed(r, g, a),
         }
     };
-    let rows = content()
+    let rows: Vec<AchievementRowView> = content()
         .achievement_rows
         .iter()
         .map(|row| AchievementRowView {
@@ -332,12 +332,13 @@ pub(super) fn achievements(r: &Rules, g: &GameState) -> AchievementsView {
             entries: achievements::entries(&row.id).map(entry).collect(),
         })
         .collect();
+    let timeline = rows.iter().any(|row| row.visible && row.hands_free == Some(crate::content::HandsFree::Timeline));
     AchievementsView {
         rows,
         hands_free: achievements::open_to_earn(g).then(|| super::HandsFreeView {
             days: g.run.day + 1,
             run_ended: g.run.hand,
-            timeline: crate::modules::programs::meta_open(g),
+            timeline,
             timeline_ended: g.saga.timeline.as_ref().and_then(|t| t.hand),
         }),
         missing_allowed: r.p.achievements.row_missing_allowed as u32,

@@ -1268,7 +1268,7 @@ export interface HandsFreeView {
   days: number;
   /** What ended the run's; null while it is hands-free. */
   run_ended: HandStep | null;
-  /** The timeline's shows (Metaprogramming owned). */
+  /** The timeline's shows: the Hands-free timelines row does (566). */
   timeline: boolean;
   timeline_ended: HandStep | null;
 }
