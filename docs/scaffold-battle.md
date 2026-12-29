@@ -71,7 +71,7 @@ flat price over its strength is its cost per strength
 Resonator's first fall; with filling Alert critical. Two
 closed-form levers: `P.ship_price_mult = m` (the player's price per strength, `P.` the
 `projects` params) and Earth's output `S.production_base`, `S.production_growth` (255's curve
-times 2 since 327). 550 moved `m` alone, ×5. A ship's most a day is its price ÷ `fund_days`, so `m` never changes how long one
+times 2 since 327). `m` is ×4.9 of 542's since 551. A ship's most a day is its price ÷ `fund_days`, so `m` never changes how long one
 takes at its cap.
 
 - **Odds** (278, 281). A wave at summary ratio `ρ = E / (T_i · W_i)` (`E` Earth's strength,

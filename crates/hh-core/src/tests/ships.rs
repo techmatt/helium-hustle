@@ -285,7 +285,8 @@ fn a_full_cost_line_draws_nothing_keeps_its_rate_and_the_next_ship_fills_at_it()
     let set = g.run.project_rates[&cutter.id].clone();
     let pv = |g: &GameState| r.view(g).projects.into_iter().find(|p| p.id == "ship_cutter").unwrap();
     assert_eq!(*pv(&g).funded, vec!["propellant"], "only the full line shows Funded");
-    assert_eq!(*pv(&g).days_to_done, Some(3), "500 credits at 202.5 a day; the full line counts no rate");
+    assert_eq!(*pv(&g).days_to_done, Some(3), "500 credits at about 186 a day; the full line counts no rate");
+    let day = projects::max_rate(&r, &g, cutter, "credits");
     g.run.resources.insert("credits".into(), f("100000"));
     // Excess propellant skips the full line: it goes on to the Carrier.
     let cap = economy::cap(&r, &g, "propellant").unwrap();
@@ -298,7 +299,7 @@ fn a_full_cost_line_draws_nothing_keeps_its_rate_and_the_next_ship_fills_at_it()
     assert_eq!(projects::excess_rate(&g, carrier, "propellant"), f("5"));
     r.advance(&mut g, 1);
     assert_eq!(paid(&g, "propellant"), pr, "a full line draws nothing");
-    assert_eq!(paid(&g, "credits"), cr - f("297.5"));
+    assert_eq!(paid(&g, "credits"), cr - f("500") + day);
     assert_eq!(g.run.project_rates[&cutter.id], set, "its rate is kept");
     r.advance(&mut g, 2);
     assert_eq!(projects::completions(&g, cutter), 1);

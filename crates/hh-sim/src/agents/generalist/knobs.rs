@@ -53,6 +53,10 @@ pub const KNOBS: &[&str] = &[
     "beside",
     "lead",
     "goal_goods",
+    "owed",
+    "yards",
+    "style",
+    "style_at",
     "returns",
     "return_at",
     "cheap",
@@ -295,8 +299,22 @@ pub struct Generalist {
     /// `lead` (519, on): the goods the best class of ship still owes come before the pads' loads while
     /// they are paid behind its credits (not with `simple_ships`, which names no best class).
     pub(super) lead: bool,
-    /// The best class of ship being paid, set as the projects are funded.
-    pub(super) leading: Option<&'static str>,
+    /// The projects whose goods come before the pads' loads, set as the projects are funded: the best class of
+    /// ship, and with `owed` every ship and timeline's project already paid into.
+    pub(super) leading: Vec<&'static str>,
+    /// `owed` (551, on): the goods a ship or project still owes keep up with its credits
+    /// ([`Generalist::lead_goods`]), bought where they can be.
+    pub(super) owed: bool,
+    /// `yards=N` (551; [`projects::PAYS_AT`], 0 never): the percent of its price a project raising shipyard output
+    /// must return to be paid for. Strategy.
+    pub(super) yards: i64,
+    /// A read's arm (551), not strategy: in run `style_at=TR` alone (timeline T's Rth run; 0 none) the processors go
+    /// mostly on one income: `style=1` the credit commands (two thirds of them on the market tab, the rest at the player's
+    /// own programs), `style=2` Loads (half of them on the market tab's loads and launches). Neither Introspects.
+    pub(super) style: i64,
+    pub(super) style_at: i64,
+    /// The style this look plays, 0 the player's own.
+    pub(super) styled: i64,
     /// Energy a day the yard buys, set at each look.
     pub(super) bought: Fx,
     /// `goal_goods=1` (498): in Act 2 a maker of the objective project's slowest good comes first once its
@@ -482,7 +500,12 @@ impl Generalist {
             buying: BTreeMap::new(),
             beside: k.get("beside", 1).clamp(0, 9) as usize,
             lead: k.get("lead", 1) != 0,
-            leading: None,
+            leading: Vec::new(),
+            owed: k.get("owed", 1) != 0,
+            yards: k.get("yards", projects::PAYS_AT).clamp(0, 10_000),
+            style: k.get("style", 0).clamp(0, 2),
+            style_at: k.get("style_at", 0),
+            styled: 0,
             bought: Fx::ZERO,
             goal_goods: k.get("goal_goods", 1) != 0,
             fleet: Vec::new(),

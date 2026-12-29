@@ -42,25 +42,20 @@ impl Generalist {
     /// project takes so much a day and no more, so a Carrier whose credits are paid waits on Circuit
     /// Boards the pads sold for a fifth of what its strength is worth.
     pub(super) fn lead_goods<'v>(&self, v: &'v View) -> Vec<&'v str> {
-        let Some(x) = self.leading.filter(|_| self.lead).and_then(|id| v.projects.iter().find(|x| x.id == id)) else {
-            return Vec::new();
-        };
-        let share = |r: &str| {
-            let need = x.costs.get(r).copied().unwrap_or(Fx::ZERO);
-            let paid = x.progress.get(r).copied().unwrap_or(Fx::ZERO);
-            if need > Fx::ZERO {
-                paid / need
-            } else {
-                Fx::ONE
-            }
-        };
-        let credits = (share("credits") + Fx::from_int(LEAD_AHEAD) / Fx::from_int(100)).min(Fx::ONE);
+        let ahead = Fx::from_int(LEAD_AHEAD) / Fx::from_int(100);
+        let line: Vec<_> = v.projects.iter().filter(|x| self.leading.contains(&x.id)).collect();
         v.pad_goods
             .iter()
             .map(String::as_str)
             .filter(|g| roles::buy(g).is_empty() || *g == "titanium")
-            .filter(|g| share(g) < credits)
+            .filter(|g| line.iter().any(|x| paid_share(x, g) < (paid_share(x, "credits") + ahead).min(Fx::ONE)))
             .collect()
+    }
+
+    /// Whether project `x` is one being paid whose `res` lags its credits (`owed`, 551): bought, not left for the end,
+    /// as a project takes only so much of each a day.
+    pub(super) fn lags(&self, x: &hh_core::view::ProjectView, res: &str) -> bool {
+        self.owed && self.leading.contains(&x.id) && paid_share(x, res) < paid_share(x, "credits")
     }
 
     /// Each empty pad's good (`steer`): the one that pays most now for the days the pad would

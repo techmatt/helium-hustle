@@ -27,5 +27,7 @@ fights) ~50 s on 3 threads. A
 × 8, ~1-2 min on 3).
 
 **Arms of `configs/battle.json`** (337): any hh-sim read takes `--battle-config F`, farm
-reads too; no rebuild or off-branch commit. Threats and `strength_scale` move no fall (342:
+reads too; no rebuild or off-branch commit. A `waves.swarm_scale` arm refits `strength_scale` (old scale × old strength ÷ new):
+[551's arms.py](../experiments/results/551_fleet_balance_two_ways/arms.py) writes one file a scale. 24 seeds × 6 timelines take ~3-4 min a player on
+this box; a step of 0.2 in the scale can move a median first win by a timeline, so 24 careers don't settle it (551). Threats and `strength_scale` move no fall (342:
 a threats-only arm replayed main's falls exactly); costs do.

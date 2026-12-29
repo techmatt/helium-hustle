@@ -562,11 +562,11 @@ fn a_losss_reason_is_what_decided_it() {
     assert_eq!(help(&s, "intel").map(|h| h.points), Some(intel));
     assert!(!sum(&at_rank(&r, &at_ratio(&r, &fight, "1.2"), 4)).even_without_intel, "well ahead without it");
     // Behind the wave itself: too few ships, whatever the intel; at rank 0 no intel row or line.
-    let behind = at_ratio(&r, &fight, "0.6");
+    let behind = at_ratio(&r, &fight, "0.61");
     assert_eq!(sum(&at_rank(&r, &behind, 4)).why, Some("few"));
     let s = sum(&at_rank(&r, &behind, 0));
     assert_eq!((s.why, s.swarm.rows.len(), help(&s, "intel")), (Some("few"), 1, None));
-    // As many more like them as it took: 24 ships at 60, so 16 more (39 of them reach only 97.5).
+    // As many more like them as it took: 24 ships at 61, so 16 more (39 of them reach only 99).
     assert_eq!(help(&s, "ships").map(|h| h.count), Some(16));
     // Hurt ships that would have won it whole.
     let mut hurt = at_rank(&r, &even, 0);
@@ -585,8 +585,8 @@ fn a_losss_reason_is_what_decided_it() {
     assert!(row(&s.earth.rows, "hull") < 0, "hull carried in is a loss: {:?}", s.earth.rows);
     // 542: ships enough, but of one color: the mix decided it, by the points it took.
     let mut one = at_rank(&r, &even, 0);
-    // (Half as many, so ship tech is near ×1 at this ratio and the two figures compare.)
-    one.start.ships = vec!["hornet".into(); one.start.ships.len() / 2];
+    // (About half as many, so ship tech is near ×1 at this ratio and the two figures compare.)
+    one.start.ships = vec!["hornet".into(); one.start.ships.len() / 2 + 1];
     one.start.hull.clear();
     let one = at_ratio(&r, &one, "0.8");
     let s = sum(&one);

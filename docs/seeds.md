@@ -122,5 +122,9 @@ fresh read: the same command, all three tiers, 0d743639 against the branch, with
 6657-6659 also `handsfree --timelines 4` on the ship sets).
 7279-7290 (550's before/after read: `timelines --timelines 4 --ideology nationalist --json`, all three tiers, be819670 against the
 branch, with the old players' arm).
+6657-6680 an eleventh time (551's tuning reads, revision 241 and 242: the same command, about 40 `swarm_scale`, price and player arms, 6657-6662 also 24 timelines and its
+commands-against-Loads arms), 6681-6704 again (551's shipped numbers on more careers). 7291-7338 (551's fresh read, revision 242: the
+same command, all three tiers and both specialists, casual 12 timelines, the others 6 to 8, `swarm_scale` 7.7).
+7339-7386 (551's second fresh read: the same at the shipped 7.5).
 
-Next free: 7291
+Next free: 7387

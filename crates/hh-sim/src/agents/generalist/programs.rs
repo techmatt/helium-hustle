@@ -89,7 +89,9 @@ impl Generalist {
         // The axis's tool command (245), on seats past one for main and Fund's.
         let on_tool = self.tool_seats(v, aim, total.saturating_sub(on_fund + 1));
         // `grow` (484): one seat promotes the goods shipped, turn by turn, all day.
-        let promoted: Vec<Entry> = if self.grows(v) && self.promote && !hold && total > on_fund + on_tool + 1 {
+        let promoted: Vec<Entry> = if self.styled == COMMANDS {
+            credit_command(v).map(|c| Entry::command(c, 1)).into_iter().collect()
+        } else if self.grows(v) && self.promote && !hold && total > on_fund + on_tool + 1 {
             Self::shipped(v)
                 .into_iter()
                 .map(roles::promote)
@@ -100,7 +102,9 @@ impl Generalist {
             Vec::new()
         };
         let mut promoted = promoted;
-        if self.quay > 0 && !promoted.is_empty() {
+        // (The Loads read's tab works the pads whether or not anything is promoted.)
+        let docks = self.styled == LOADS && !hold && total > on_fund + on_tool + 1;
+        if docks || (self.quay > 0 && self.styled != COMMANDS && !promoted.is_empty()) {
             // (519: the pads' work between the main tab's passes, which last weeks.)
             let kept = self.kept_goods(v, target);
             promoted.push(Entry::command(roles::launch(), 1));
@@ -115,7 +119,12 @@ impl Generalist {
                 );
             }
         }
-        let on_market = u32::from(!promoted.is_empty()) * self.quay.max(1).min(total - on_fund - on_tool - 1);
+        let quay = match self.styled {
+            COMMANDS => total * 2 / 3,
+            LOADS => self.quay.max(total / 2),
+            _ => self.quay.max(1),
+        };
+        let on_market = u32::from(!promoted.is_empty()) * quay.min(total.saturating_sub(on_fund + on_tool + 1));
         let (on_grid, grid) = self.grid_tab(v, total.saturating_sub(on_fund + on_tool + on_market + 1));
         // Main's processors (at least one: a line's days are counted as if it had one).
         let per_day = i64::from(total.saturating_sub(on_fund + on_tool + on_market + on_grid).max(1));
@@ -143,7 +152,9 @@ impl Generalist {
         // The table's Introspect share against the earner's days (rounded down, at least one).
         let introspect = cases::introspect().map(|(c, s)| (c, if self.introspect > 0 { self.introspect } else { s }));
         // (Not under `energy_hold`: 2 energy a step.)
-        if let Some((cmd, share)) = introspect.filter(|(c, _)| !hold && !self.broke(v) && command_unlocked(v, c)) {
+        if let Some((cmd, share)) =
+            introspect.filter(|(c, _)| !hold && self.styled == 0 && !self.broke(v) && command_unlocked(v, c))
+        {
             let n = (i64::from(earn) * share / (100 - share).max(1)).max(1) as u32;
             lines.push(Entry::command(cmd, n));
         }
@@ -337,8 +348,10 @@ impl Generalist {
         };
         let paying = |x: &hh_core::view::ProjectView| x.rates.get("credits").is_some_and(|r| *r > Fx::ZERO);
         if rich || self.ship_goods {
-            for x in v.projects.iter().filter(|x| (rich && paying(x)) || paid(x)) {
-                for (res, need) in x.costs.iter().filter(|(r, _)| r.as_str() != "credits") {
+            for x in &v.projects {
+                let all = (rich && paying(x)) || paid(x);
+                let due = |r: &str| r != "credits" && (all || (spare && self.lags(x, r)));
+                for (res, need) in x.costs.iter().filter(|(r, _)| due(r)) {
                     let owed = (*need - x.progress.get(res).copied().unwrap_or(Fx::ZERO)).max(Fx::ZERO);
                     let most = x.max_rates.get(res).copied().unwrap_or(Fx::ZERO).mul_int(self.gap.max(1) as i64);
                     if owed > Fx::ZERO && !roles::buy(res).is_empty() {

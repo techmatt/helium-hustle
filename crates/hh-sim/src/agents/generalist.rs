@@ -63,6 +63,10 @@ use ships::*;
 pub use view::unit_price;
 use view::*;
 
+/// The `style` read's two (551).
+const COMMANDS: i64 = 1;
+const LOADS: i64 = 2;
+
 /// What the main quest asks for, read from its content condition.
 #[derive(Debug, Clone, PartialEq)]
 enum Aim {
@@ -143,6 +147,18 @@ impl Agent for Generalist {
             self.engine_removal = hh_core::modules::speculators::engine_removal(r, g);
             self.markets = Markets::read(r, g);
         }
+        self.styled = {
+            // (The run under way is in the list once it has a mark of its own, else one past it.)
+            let at = p.session().state.saga.timeline.as_ref().map_or(0, |t| {
+                let ended = t.chronicle.runs.iter().filter(|x| x.end.is_some()).count() as i64;
+                i64::from(t.number) * 10 + ended + 1
+            });
+            if at > 0 && at == self.style_at {
+                self.style
+            } else {
+                0
+            }
+        };
         let grows = self.grows(p.view());
         set_fed_steps(if grows { growth::FED_STEPS } else { u32::MAX });
         if self.broke(p.view()) {

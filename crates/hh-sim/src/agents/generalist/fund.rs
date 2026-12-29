@@ -201,9 +201,18 @@ impl Generalist {
         let ships = |id: &&&str| v.projects.iter().any(|x| x.id == **id && x.group == Some("ships"));
         let fleet: Vec<&'static str> =
             fleet.iter().filter(ships).filter_map(|id| content().project(id)).map(|p| p.id.as_str()).collect();
-        self.leading = lead.and_then(|id| content().project(id)).map(|p| p.id.as_str());
+        // (551: and everything already paid into: medium and casual paid a ship's credits, and a project's, and
+        // sold the goods it still owed.)
+        let begun = |id: &str| v.projects.iter().any(|x| x.id == id && x.progress.values().any(|n| *n > Fx::ZERO));
+        let mut leading: Vec<&str> = lead.into_iter().filter(|_| self.lead).collect();
+        if self.owed && !self.opening(v) {
+            let line = first.into_iter().chain(picks.iter().copied()).chain(fleet.iter().copied());
+            leading.extend(line.filter(|id| Some(*id) != lead && begun(id)));
+        }
+        let leading = leading.into_iter().filter_map(|id| content().project(id)).map(|p| p.id.as_str()).collect();
         drop(reach);
         self.fleet = fleet;
+        self.leading = leading;
         self.granting = first.or(picks.first().copied());
         self.side_note = self
             .judged

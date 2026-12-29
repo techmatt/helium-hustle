@@ -15,6 +15,7 @@ Each player has one job (131): balance work reads the tiers, the fixtures guard 
 | `casual` (`agents::casual(k)`: skilled's spec plus `min_gap=45` and `CASUAL_KNOBS`) | **Casual tier** (200, 221; by knowledge since 433): the generalist with plain programs, no speculator counters, every good sold by price (Matt, Dec 28; 545), the simple ship rule and the simple talent order (449), no bought power (519), no rank but the early one every tier plays for (545), a look every 45 days | ladder, the judge (`balance.json`), the live autoplayer, `hh-sim generalist` |
 | `simple` (`agents::simple(k)`: skilled's spec plus `SIMPLE_KNOBS`) | **A player like Matt's own** (484): two pads on Helium-3, one processor on Promote, no Arbitrage Engines, the rest as casual, at medium's looks; not a tier | `hh-sim timelines --player simple` |
 | `medium` (`agents::medium(k)`: skilled's spec plus `MEDIUM_KNOBS`) | **Medium tier** (200, 221; by knowledge since 433): the generalist with the simple ship rule (a second class once credits pile up, 519), the simple talent order (449) and no seats of its own for the pads' loads (519), at skilled's looks | ladder, the judge, `axes` medium, the live autoplayer, `hh-sim generalist` |
+| `earth-first`, `own-ships` (skilled plus `EARTH_FIRST_KNOBS`, `OWN_SHIPS_KNOBS`) | **Specialists** (551), not tiers: [generalist-ships.md](generalist-ships.md), *The two specialists* | `hh-sim timelines --player` |
 | `handsoff` | **Measure**: Act 1's exit, automation alone ([rulings/sim.md](rulings/sim.md)); the expert at medium's looks (Nationalist) until `if` opens; its own read starts with `if` open (`experiments/handsoff.json`, 203) | `handsoff.json`'s *Hands-off* (the ladder's reads it against the generalist medium), `HANDSOFF_PIN` |
 | skilled (`agents::skilled(k)`: `generalist:commit=k`) | **Skilled tier** (Matt, 2026-12-03; 221), the generalist at full strength (below), a look every 15 days (433): the default player everywhere | `axes` skilled, `vs-human --skilled`, the live autoplayer's skilled, Set current quest and the checkpoints (Nationalist when no axis is named), `hh-sim generalist` |
 | expert (`agents::expert(k)`: `author:econ=1,cond=0,commit=k,fund_procs=3,plan=econ_arc,strat=<start>`) | **The expert** (Matt, 191; on request since 221): the planner under the author ([planner.md](planner.md)) on its stored strategies ([strategies.md](strategies.md)); `tool=0,promote=0` plays it with no boredom tool and no Promote | the live autoplayer's last choice, `ECON_PIN`, `strategy`, `--agent` |
@@ -29,7 +30,7 @@ careers (`vs-human --skilled` sets one beside it).
 **Gaps to skilled** (326's proposal, read on fresh seeds 4843-4866, 8 timelines; the gap is
 the paired mean first mothership fall behind skilled's, never counted as timeline 9;
 [326's write-up](../experiments/results/326_telescope_rate_and_player_pass/README.md). The mothership's fall is now sized to timeline 2 for skilled, 4 for medium and 8 for casual ([rulings/battle.md](rulings/battle.md)); at
-545 skilled took 2, medium 4 and casual none in 10: [545's write-up](../experiments/results/545_fleet_balance_run/README.md)):
+551 skilled took 2, medium 4 and casual none in 12: [551's write-up](../experiments/results/551_fleet_balance_two_ways/README.md)):
 
 | Player | Gap it should keep | Revision 121 |
 |---|---|---|

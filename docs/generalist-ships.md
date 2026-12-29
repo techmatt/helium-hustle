@@ -39,6 +39,20 @@ rules (docs/rulings/sim.md); each knob in one line:
   it in 16 careers against 12 without (within noise) and medium in 18 against 3. The arms:
   [340's write-up](../experiments/results/340_skilled_spending_and_launches/README.md).
 
+- **`owed`** (551, on): the goods of every ship and project under way that a look is funding keep up with its credits, and come before the
+  pads' loads, where 519's `lead` covered the leading class alone. Programs buy a good whose paid share is
+  behind. Before, players paid a ship's credits and left its goods owed: medium held 181,000 credits
+  in unfinished ships at the end of timeline 2, and 30,000 with it
+  ([551's write-up](../experiments/results/551_fleet_balance_two_ways/README.md)).
+
+**The two specialists** (551; `agents::EARTH_FIRST_KNOBS`, `OWN_SHIPS_KNOBS`; `timelines --player earth-first` or
+`own-ships`): skilled leaning one way, to read whether Act 2 can be won either way. They lean, and no more: Earth first still pays
+more for ships of its own than for Drydocks, and own ships first still flies beside a fleet Earth mostly built. Measuring players, not tiers.
+**Earth first** ticks Industry alone all timeline, Fringe's own rule aside (`deep=1`) and buys the Orbital Drydock while it returns three quarters
+of its price (`yards=75`); its own ships get what is left. **Own ships first** never buys the Drydock
+(`yards=0`), so its credits go to ships. Both launch, as launches are the income, and both keep
+the alert level up, as it costs a few thousand credits a timeline.
+
 **The ship-funding read.** `hh-sim timelines` prints a `ship funding:` line per timeline
 (`--json`: `ship_funding`), and `handsfree` prints a `ships tN:` line. Each shows ships built,
 credits paid in, the days a class was open, funded, with one ship at its cap, or begun with

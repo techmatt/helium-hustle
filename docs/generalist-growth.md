@@ -75,7 +75,7 @@ The timeline's own projects that pay come before the ships ([generalist-projects
 Each project takes its goods from what those before it in the line leave: promised the same
 circuits, several of them took what the pads and the next building needed (+36, SE 12).
 That class's goods come before the pads' loads too (`lead`, 519): its credits were paid and it
-waited on circuits the pads flew off (+104, SE 14). Medium and casual, on the simple ship rule, pay one more
+waited on circuits the pads flew off (+104, SE 14). Since 551 so do those of every ship and project being funded that is already paid into (`owed`). Medium and casual, on the simple ship rule, pay one more
 class beside the first once credits pile up (`beside`, 519: it held over half its credits; +252, SE 10).
 
 **Tried and dropped** (seeds 6657-6680, timelines 2-4; arms:

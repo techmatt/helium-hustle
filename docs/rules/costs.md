@@ -132,7 +132,7 @@ titanium, science and circuit costs ([projects.md](projects.md), *Cost and the m
 | `deep_space_telescope` | circuits 500, credits 20000, science 1000, titanium 1000 | - |
 | `artificial_cognition` | circuits 1000, credits 25000, science 2000, titanium 1000 | - |
 | `science_institute_grant` | credits 25000, science 1000 | 1.25 |
-| `orbital_drydock` | credits 50000, propellant 4000, titanium 2750 | 1.25 |
+| `orbital_drydock` | credits 25000, propellant 2000, titanium 1300 | 1.3 |
 | `dyson_sphere` | credits 20000, dyson_material 1000 | - |
 | `fringe_institute` | credits 15000, science 800, titanium 1000 | - |
 | `ship_tender` | credits 40500, titanium 4500 | 1 |

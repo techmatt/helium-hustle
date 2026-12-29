@@ -52,8 +52,8 @@ fn the_same_timeline_twice_leaves_the_credits_record_equal() {
     assert_eq!((timeline::records(&r, &g).credits, timeline::credit_mult(&r, &g)), (first, mult));
 }
 
-/// A light costs 149,850 credits and is paid in 740 days at the most a day; a heavy is three
-/// lights, at the same most a day.
+/// A ship costs its row's price times `ship_price_mult` and is paid in its `fund_days` at the most a day;
+/// a heavy is three lights, at the same most a day.
 #[test]
 fn a_ships_most_a_day_follows_its_price() {
     let r = rules();
@@ -63,18 +63,26 @@ fn a_ships_most_a_day_follows_its_price() {
         let p = c.project(id).unwrap();
         (projects::cost(&r, &g, p, res), projects::max_rate(&r, &g, p, res))
     };
+    // (Off the rows, so a price moves no test.)
+    let a_day = |id: &str| {
+        let p = c.project(id).unwrap();
+        (p.costs["credits"] * r.p.projects.ship_price_mult).mul_ratio(1, i64::from(p.fund_days.unwrap()))
+    };
+    let most = a_day("ship_tender");
     for (light, heavy, good) in [
         ("ship_tender", "ship_dreadnought", "titanium"),
         ("ship_hornet", "ship_ranger", "circuits"),
         ("ship_cutter", "ship_carrier", "propellant"),
     ] {
-        assert_eq!(at(light, "credits"), (f("149850"), f("202.5")));
-        assert_eq!(at(heavy, "credits"), (f("449550"), f("202.5")));
-        assert_eq!(at(light, good).1, f("67.5"), "a third of the credits', as any project's");
+        let price = c.project(light).unwrap().costs["credits"] * r.p.projects.ship_price_mult;
+        assert_eq!(at(light, "credits"), (price, most));
+        assert_eq!(at(heavy, "credits"), (price.mul_int(3), most));
+        assert_eq!(at(light, good).1, most.mul_ratio(1, 3), "a third of the credits', as any project's");
         assert_eq!(at(heavy, good).0, at(light, good).0.mul_int(3));
     }
     // AEGIS's energy as many times the usual 50 as its credits are of the usual 40.
-    assert_eq!((at("aegis", "credits").1, at("aegis", "energy").1), (f("225"), f("281.25")));
+    let aegis = a_day("aegis");
+    assert_eq!((at("aegis", "credits").1, at("aegis", "energy").1), (aegis, f("50") * (aegis / f("40"))));
     assert_eq!(at("science_institute_grant", "credits").1, f("40"), "every other project's as it was");
 }
 
@@ -93,7 +101,10 @@ fn orbital_drydock_copies_add_up_through_a_retirement_and_go_with_a_fall() {
         let v = r.view(g).swarm.into_inner().unwrap();
         v.production_mult_parts.iter().find(|x| x.label.starts_with("Orbital")).map(|x| (x.label.clone(), x.amount))
     };
-    assert_eq!((next(&g), line(&g)), ((f("50000"), f("50")), None));
+    let (price, days) = (p.costs["credits"], i64::from(p.fund_days.unwrap()));
+    let growth = p.repeat.as_ref().unwrap().cost_growth;
+    let third = (price * growth * growth, (price * growth * growth).mul_ratio(1, days));
+    assert_eq!((next(&g), line(&g)), ((price, price.mul_ratio(1, days)), None));
     let before = scouts::points_per_year(&r, &g);
     for n in 1..=2 {
         assert!(projects::unlocked(&r, &g, p));
@@ -103,15 +114,15 @@ fn orbital_drydock_copies_add_up_through_a_retirement_and_go_with_a_fall() {
     }
     // Copies add: +10%, one line of its own; the most a day grows with the price.
     let two = Some(("Orbital Drydock ×2".to_string(), f("1.1")));
-    assert_eq!((line(&g), next(&g)), (two.clone(), (f("78125"), f("78.125"))));
+    assert_eq!((line(&g), next(&g)), (two.clone(), third));
     assert!(scouts::points_per_year(&r, &g) >= before * f("1.1"));
     g.career.projects.progress.insert(YARDS.into(), [("credits".to_string(), f("5000"))].into());
     crate::modules::career::retire(&r, &mut g, false);
-    assert_eq!((line(&g), next(&g).0), (two, f("78125")), "through a retirement");
+    assert_eq!((line(&g), next(&g).0), (two, third.0), "through a retirement");
     assert!(projects::progress(&g, p).is_some());
     reach_arrival(&r, &mut g);
     assert_eq!(g.saga.ended, 1);
-    assert_eq!((projects::completions(&g, p), line(&g), next(&g).0), (0, None, f("50000")), "a fall takes them");
+    assert_eq!((projects::completions(&g, p), line(&g), next(&g).0), (0, None, price), "a fall takes them");
     assert_eq!(projects::progress(&g, p), None, "and what was paid toward the next");
     assert!(projects::unlocked(&r, &g, p), "open again from the first day");
 }
@@ -130,5 +141,7 @@ fn a_rate_left_at_max_rises_with_the_next_copys_price() {
     r.advance(&mut g, 1);
     assert_eq!(projects::completions(&g, p), 1);
     let rate = |res: &str| g.run.project_rates[YARDS][res];
-    assert_eq!((rate("credits"), rate("titanium")), (f("62.5"), f("2")));
+    let next = p.costs["credits"] * p.repeat.as_ref().unwrap().cost_growth;
+    let most = next.mul_ratio(1, i64::from(p.fund_days.unwrap()));
+    assert_eq!((rate("credits"), rate("titanium")), (most, f("2")));
 }

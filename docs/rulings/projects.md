@@ -38,7 +38,7 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   and AEGIS, at four each (the Dreadnought asks for two since 542).
   *Matt, 2026-12-08 (300):* energy doesn't count toward the three.
 - **Power as a price (Matt, 2026-12-08; 300).** Making more power than you use is worth
-  something to projects. A project may take up to 50 energy a day (`energy_per_day`; AEGIS 281 since 550, in step with its credits; the credit and other limits unchanged), and energy works like any other
+  something to projects. A project may take up to 50 energy a day (`energy_per_day`; AEGIS more, in step with its credits, 550; the credit and other limits unchanged), and energy works like any other
   project resource: set rates, `fund <project> max`, and excess sending (the limit covers
   set rates and excess together). Over-cap energy goes to projects first; the Power Export
   Treaty sells what is left (299's default, agreed). He gave the Power Export Treaty an energy
@@ -122,7 +122,7 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   are the timeline's. AEGIS moves into it, still once a timeline and the
   dearest project. **Prices (Matt, Dec 28; 542, message #19889):** a light is 40,500 credits plus one
   good worth today's Tender's titanium: 4,500 titanium, 1,800 circuits or 6,750 propellant for Industry,
-  Aerospace and Society, before `ship_price_mult` (3.7, so near 150,000 credits a light; Matt, 550); a heavy three times that. *(defaults, 299)* AEGIS needs both Armada's start and its Earth Tech row;
+  Aerospace and Society, before `ship_price_mult` (3.4 since 551, so 137,700 credits a light; Matt, 550); a heavy three times that. *(defaults, 299)* AEGIS needs both Armada's start and its Earth Tech row;
   how long a ship takes at its cap (550: the cap rises with the price, so about two years for a light, as before): [rules/projects-ships.md](../rules/projects-ships.md).
 - **Projects share a short resource evenly (Matt, Dec 26; 504).** When the stock can't cover what
   the funded projects ask for in a day, every one gets the same percentage of its rate, at most what it owes (516),

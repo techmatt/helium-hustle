@@ -7,7 +7,7 @@ use super::*;
 
 /// Percent of its price a project's return must reach to be paid for (strategy: at 100 skilled's fleet read
 /// 30 less, SE 16).
-const PAYS_AT: i64 = 150;
+pub(super) const PAYS_AT: i64 = 150;
 /// The project every tier pays for first once it is open, whatever it returns, until its goods are paid too (Matt,
 /// 538, 540: everyone is meant to take it; docs/rulings/projects.md).
 const ALWAYS: &str = "foundation_grant";
@@ -108,25 +108,27 @@ impl Generalist {
             x.costs.keys().all(|r| come_by(r) || owed(x, r) <= amount(v, r))
         };
         let day = g.saga.timeline.as_ref().map_or(0, |t| t.day);
-        let mut out: Vec<Judged> =
-            v.projects
-                .iter()
-                .filter(|x| crate::agents::fundable(x) && x.group != Some("ships") && !cases::shunned(x.id))
-                .filter(|x| !matches!(&self.aim, Aim::Project(id) if id == x.id) && had(x))
-                .filter_map(|x| self.judged(v, r, g, &ahead, x))
-                .filter(|j| {
-                    if self.asked(v, j.id) {
-                        day >= self.want_from
-                    } else {
-                        j.id == ALWAYS || j.percent() >= PAYS_AT
-                    }
-                })
-                .collect();
+        let mut out: Vec<Judged> = v
+            .projects
+            .iter()
+            .filter(|x| crate::agents::fundable(x) && x.group != Some("ships") && !cases::shunned(x.id))
+            .filter(|x| !matches!(&self.aim, Aim::Project(id) if id == x.id) && had(x))
+            .filter_map(|x| self.judged(v, r, g, &ahead, x))
+            .filter(|j| if self.asked(v, j.id) { day >= self.want_from } else { j.id == ALWAYS || self.pays(j) })
+            .collect();
         // (Of equals, the content's order.)
         out.sort_by_key(|j| (!self.asked(v, j.id), j.id != ALWAYS, std::cmp::Reverse(j.percent())));
         let most = self.projects + out.iter().filter(|j| self.wants(v, j.id)).count();
         out.truncate(most);
         out
+    }
+
+    /// Whether a project returns enough of its price to be paid for: [`PAYS_AT`], or the `yards` knob's for one
+    /// raising shipyard output.
+    fn pays(&self, j: &Judged) -> bool {
+        let yard = content().project(j.id).is_some_and(|p| yard_gain(p).is_some());
+        let least = if yard { self.yards } else { PAYS_AT };
+        least > 0 && j.percent() >= least
     }
 
     /// Whether the `want_project` knob asks for project `id`: once, where it repeats.
@@ -341,24 +343,35 @@ fn best_strength(v: &View) -> Fx {
 }
 
 /// What one more completion of a project raising shipyard output (550: Orbital Drydock) adds to the
-/// fleet by the arrival: the ships its share more of today's output builds over the calendar left
-/// `wait` days on, or the last timeline's ship points over that share of its calendar if more (early
-/// in a timeline the alert level has yet to rise).
+/// fleet by the arrival: its share more of the ship points Earth's yards still make ([`points_ahead`]).
 fn yard_strength(r: &Rules, g: &hh_core::GameState, p: &hh_core::content::Project, wait: Fx, year: i64) -> Fx {
     use hh_core::modules::{earth_tech, projects, scouts};
-    let gain = p.rewards.iter().find_map(|w| match w {
-        ProjectReward::Modifier { key, value } if key == scouts::LAUNCH_KEY => Some(*value),
-        _ => None,
-    });
-    let (Some(value), Some(t)) = (gain, g.saga.timeline.as_ref()) else { return Fx::ZERO };
+    let Some(value) = yard_gain(p) else { return Fx::ZERO };
     let done = projects::completions(g, p);
     let more = projects::stacked(value, done + 1) / projects::stacked(value, done) - Fx::ONE;
-    let left = (t.arrival.saturating_sub(t.day) as i64 - wait.floor_int()).max(0);
-    let now = scouts::output_per_year(r, g).mul_ratio(left, year);
+    points_ahead(r, g, wait, year) * more * scouts::strength_per_point(&earth_tech::open_ships(g))
+}
+
+/// The multiplier one completion of `p` puts on shipyard output, if it raises it.
+fn yard_gain(p: &hh_core::content::Project) -> Option<Fx> {
+    p.rewards.iter().find_map(|w| match w {
+        ProjectReward::Modifier { key, value } if key == hh_core::modules::scouts::LAUNCH_KEY => Some(*value),
+        _ => None,
+    })
+}
+
+/// The ship points Earth's yards still make by the arrival, from `wait` days on: at today's output with the alert
+/// level full, as every tier fills it, or what the last timeline made in all less what this one has, if more (551:
+/// the yards make most of theirs late, so today's own output read an early Drydock too low).
+fn points_ahead(r: &Rules, g: &hh_core::GameState, wait: Fx, year: i64) -> Fx {
+    let Some(t) = g.saga.timeline.as_ref() else { return Fx::ZERO };
+    let to_come = t.arrival.saturating_sub(t.day) as i64;
+    let left = (to_come - wait.floor_int()).max(0);
+    let now = hh_core::modules::scouts::points_per_year(r, g);
     let day = |h: &hh_core::state::TimelineEnd| h.battles.first()?.levers.as_ref()?.day.as_ref().map(|d| d.made);
     let last = g.saga.history.last().and_then(day).unwrap_or(Fx::ZERO);
-    let points = now.max(last.mul_ratio(left, t.arrival.max(1) as i64));
-    points * more * scouts::strength_per_point(&earth_tech::open_ships(g))
+    let waited = now.mul_ratio(to_come - left, year);
+    now.mul_ratio(left, year).max((last - t.swarm.made - waited).max(Fx::ZERO))
 }
 
 /// What project `p`'s flags add to the fleet by the arrival, by the share of the calendar left `wait` days on.

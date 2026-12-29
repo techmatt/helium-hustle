@@ -58,12 +58,13 @@ battle model: [ui/battle.md](../ui/battle.md). Shipyards, their output and ship 
   then the optimal one's 2; a scale that suits them isn't bent for casual, whose fleet needs a way to grow instead
   (Matt, Dec 28; 545). Timeline 1 still always falls. **Earth builds most ships** (amendment #11590; the numbers Matt, Dec 28, 550):
   filling Alert is critical; at the Resonator's first fall about 20 Earth ships and about 5 of the
-  player's, by the player's price per strength (`projects.ship_price_mult`, every class together: near
-  150,000 credits a light, about five times 542's) and shipyard output together, both closed-form
+  player's, by the player's price per strength (`projects.ship_price_mult`, every class together:
+  137,700 credits a light since 551) and shipyard output together, both closed-form
   params; then Nationalist Alert per rank so the rank-5 play's first fall is
   at least as good as rank 0's; then the scale against the best play.
 - **Two ways to win Act 2 (Matt, Dec 28; 550).** In Act 2 it should be possible to win either by helping Earth build or by
-  building one's own ships; needing both is for Act 3 on.
+  building one's own ships; needing both is for Act 3 on. *(default, 551)* read by two specialists of skilled, each to win within about a
+  timeline of it ([generalist-ships.md](../generalist-ships.md), *The two specialists*).
 - **Growth without ceilings (Matt, Dec 28; 550).** What makes the player and Earth stronger keeps
   growing through Act 5, more slowly but without leveling off, and no formula switches from act to act: the credits record
   ([act2.md](act2.md)), launches and the Orbital Drydock ([shipyards.md](shipyards.md)).

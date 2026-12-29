@@ -377,6 +377,23 @@ pub fn strong(commit: Option<usize>) -> String {
     skilled(commit)
 }
 
+/// Skilled leaning on helping Earth build (551): Industry alone ticked, the Orbital Drydock
+/// while it returns three quarters of its price, and ships of its own with what is left. A measuring player, not a tier (docs/generalist-ships.md, *The two specialists*).
+pub const EARTH_FIRST_KNOBS: &str = "deep=1,yards=75";
+/// Skilled leaning on ships of its own (551): no Drydock, the credits it saves going to
+/// ships. A measuring player, not a tier.
+pub const OWN_SHIPS_KNOBS: &str = "yards=0";
+
+/// The Earth-first specialist ([`EARTH_FIRST_KNOBS`]).
+pub fn earth_first(commit: Option<usize>) -> String {
+    format!("{},{EARTH_FIRST_KNOBS}", skilled(commit))
+}
+
+/// The own-ships specialist ([`OWN_SHIPS_KNOBS`]).
+pub fn own_ships(commit: Option<usize>) -> String {
+    format!("{},{OWN_SHIPS_KNOBS}", skilled(commit))
+}
+
 /// The players by name, each a spec for an axis (`None`: the first): what `simple`, `casual`, `medium`,
 /// `skilled`, `strong` and `expert` mean wherever a player is named (the autoplayer, `hh-sim
 /// generalist --tiers`, and a bare tier name as an `--agents` spec, [`build`]).
@@ -386,6 +403,8 @@ pub const TIERS: &[(&str, Tier)] = &[
     ("medium", medium),
     ("skilled", skilled),
     ("strong", strong),
+    ("earth-first", earth_first),
+    ("own-ships", own_ships),
     ("expert", expert),
 ];
 

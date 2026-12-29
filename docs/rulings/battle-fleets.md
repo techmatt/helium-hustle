@@ -25,7 +25,7 @@ Earth and the player build, and how many ships a battle fields. The rules as bui
     colored type is open. **The player** fills the gap: from Armada on, any light of any color, whether
     or not Earth builds it; a heavy only once its track opened it; no Picket project.
   - **Prices:** equal credits within a size, each color its own good, equal in trade value. A light
-    is 40,500 credits before the ship price multiplier (3.7 since 550, so near 150,000), with goods worth what the old Tender's were; a
+    is 40,500 credits before the ship price multiplier (3.4 since 551, so 137,700), with goods worth what the old Tender's were; a
     heavy is three times that and 3.6 as strong (Matt's answer #19889, a start; kept by 545: one open from timeline 2's first day adds nothing to
     the arrival's fleet strength and takes nothing, so Focus on one track and on two come out about even). The Picket is noticeably worse value.
   - **The screen:** a mix strip, each ship card and each wave in the colors, always with a name or

@@ -409,6 +409,16 @@ pub(super) fn owed(x: &hh_core::view::ProjectView, r: &str) -> Fx {
     x.costs.get(r).copied().unwrap_or(Fx::ZERO) - x.progress.get(r).copied().unwrap_or(Fx::ZERO)
 }
 
+/// The share of its `r` project `x` has been paid; 1 where it costs none.
+pub(super) fn paid_share(x: &hh_core::view::ProjectView, r: &str) -> Fx {
+    let need = x.costs.get(r).copied().unwrap_or(Fx::ZERO);
+    if need > Fx::ZERO {
+        x.progress.get(r).copied().unwrap_or(Fx::ZERO) / need
+    } else {
+        Fx::ONE
+    }
+}
+
 /// Of the materials project `x` still needs past what is on hand, the one an owned maker
 /// makes that would take longest at what the owned makers spare of it (the working-or-idle,
 /// not glutted, copies' output less what [`flows`] has eaten; a copy short of an input
@@ -583,6 +593,15 @@ pub(super) fn earner_cmd(v: &View) -> Option<&'static hh_core::content::Command>
 /// a step less its non-energy costs at their prices.
 pub(super) fn earner(v: &View) -> Option<&'static str> {
     earner_at(v, false)
+}
+
+/// The credit command that pays most a step, of those open whose inputs the base makes (551's `style` read:
+/// [`earner`] with no price on boredom).
+pub(super) fn credit_command(v: &View) -> Option<&'static str> {
+    let pays = |c: &hh_core::content::Command| c.produces.get("credits").copied().unwrap_or(Fx::ZERO);
+    let fed = |c: &hh_core::content::Command| c.costs.keys().all(|r| r == "energy" || owns_maker(v, r));
+    let open = content().commands.iter().filter(|c| c.effect.is_none() && c.produces.len() == 1 && pays(c) > Fx::ZERO);
+    open.filter(|c| command_unlocked(v, &c.id) && fed(c)).max_by_key(|c| pays(c)).map(|c| c.id.as_str())
 }
 
 /// [`earner`], with `no_energy` only one that eats no energy (`energy_hold`, 335).
