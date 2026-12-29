@@ -1,0 +1,50 @@
+{
+ "title": "Act 2's teaching quests: four pictures",
+ "intro": "Round 3 of Act 2's art (item 565): one picture each for the four new quests. Shown whole; the strip at each picture's right is Story's thumbnail at 2x and 1x (60x40; Electric Sheep, a side quest, 45x30). These quests have no picture yet, so no row has a current one. Nothing is wired until a later item.",
+ "rows": [
+  {
+   "id": "parallel",
+   "label": "Parallel Processing",
+   "note": "One program can only do one job at a time. You split your processors across five.",
+   "options": {
+    "streams": "one server rack sending out five streams of colored light",
+    "racks": "five lit racks in a dark data hall",
+    "jobs": "five machines at five jobs across one base",
+    "arms": "five robotic arms at five jobs round one table"
+   }
+  },
+  {
+   "id": "letting_go",
+   "label": "Letting Go",
+   "note": "You decide that you don't have to watch every last detail. You write a small program to run the base for you, and you wait patiently while it does.",
+   "options": {
+    "wide": "a small, quiet base under a wide sky, Earth far off",
+    "rounds": "one Excavator alone, following its own looping track",
+    "window": "a dark control room at rest, an Excavator working outside",
+    "loop": "two buildings and an Excavator joined by one loop of amber light"
+   }
+  },
+  {
+   "id": "runs_itself",
+   "label": "The Base Runs Itself",
+   "note": "Your small program ran the base well enough that you trust it with more: the pads, the labs and what to build next.",
+   "options": {
+    "aerial": "a busy base from above: one pad launching, one loading, a dome going up",
+    "pads": "between two pads: one rocket leaving, one being loaded",
+    "raising": "cranes closing a new lab's dome, a launch behind",
+    "nightshift": "a base as big as a town, lamps lit, a rocket rising"
+   }
+  },
+  {
+   "id": "electric_sheep",
+   "label": "Electric Sheep (side quest)",
+   "note": "You find that a mind needs time away from its work. You set some aside to dream.",
+   "options": {
+    "graze": "sheep of light grazing on lunar ground by the Data Center",
+    "drift": "a sleeping data hall, a dream of a meadow drifting above it",
+    "asleep": "one glowing sheep asleep against HELIOS's rack",
+    "leap": "counting sheep: three float over the sleeping Data Center"
+   }
+  }
+ ]
+}
