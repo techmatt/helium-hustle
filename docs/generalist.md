@@ -13,7 +13,8 @@ and a bottleneck's maker it can pay for: [generalist-growth.md](generalist-growt
 Heuristic: nothing searched or stored. Its **objective** is the main quest's next step read
 from the quest's condition (a building, a cargo, trade credits, a rank, a project). In Act 2,
 while the quest asks for nothing it can work on (2.4 Earth's Armada's fleet share, 2.5's wave),
-a run is free: it grows, ships and funds, and plays for its axis's rank (`act2_rank`, below). A look reads one view
+a run is free: it grows, ships and funds, and plays for its axis's rank (`act2_rank`, below). From timeline 2 a Nationalist
+also funds its way to rank 3 early in every run until the alert bar is full, beside whatever else it does (`alert`, 545). A look reads one view
 of the game, built again only after a purchase, launch, pick, Cortex point or retirement
 (`one_view`), so its other choices read the game as the look found it (the check a change
 to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). At each look:
@@ -91,10 +92,10 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
   [generalist-programs.md](generalist-programs.md).
 - **Act 2's rank** (`act2_rank`, 519; not casual): a free objective in Act 2 is played as for rank 3 for the
   Humanist (cheaper land and two goods' output: about +50 fleet over none, SE 13, two sets of seeds) and rank 5 for the
-  Rationalist (Earth's research, and its project: about +120, SE 11); the Nationalist plays for none (3 read 140 less, SE 12). A Nationalist rank adds to the alert level a day
+  Rationalist (Earth's research, and its project: about +120, SE 11); the Nationalist plays for none past `alert`'s early one (3 all timeline read 140 less, SE 12). A Nationalist rank adds to the alert level a day
   ([rules/scouts.md](rules/scouts.md)); any axis's rank adds Earth Tech control. Its
   axis's rank-5 project never opens under rank 5.
-- **Projects:** the table's project while open (Fund waits) takes the excess, its credits
+- **Projects:** the table's project while open (Fund waits, but `alert`'s) takes the excess, its credits
   ahead of every building's (past the target's price, as any project, with `table_hold`;
   with `table_hold=0` Act 2's first run, one processor, builds next to nothing while it
   funds); else the objective's, past what its target needs. While the credits on

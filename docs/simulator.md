@@ -67,7 +67,7 @@ Each command refuses an option it doesn't read (`hh-sim help` lists each one's; 
 `hh-sim <command> help`); a config, milestones, human-models or
 play-log file that won't load prints its cause alone (exit 2). Documented elsewhere: `checkpoints`
 ([checkpoints.md](checkpoints.md)), `generalist` ([generalist.md](generalist.md)), `handsfree`
-([handsfree.md](handsfree.md)), `farm` ([farming.md](farming.md)), `cortex-read`
+([handsfree.md](handsfree.md); `--from` hands a mid-career state to a program set), `farm` ([farming.md](farming.md)), `cortex-read`
 ([experiments-costs.md](experiments-costs.md)) and `odds`
 ([experiments-costs-battle.md](experiments-costs-battle.md)).
 

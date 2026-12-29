@@ -334,7 +334,7 @@ struct Played {
 }
 
 /// The player whose career the checkpoints are: the casual tier (519). Skilled and medium destroy the
-/// mothership in timeline 2, and "Mid-Act 2 (Timeline 4)" is a career that has beaten a wave and not yet
+/// mothership too soon, and "Mid-Act 2 (Timeline 4)" is a career that has beaten a wave and not yet
 /// done so (Matt, 372). (484 to 519: skilled with `grow=0`, which since 502 or so earned next to
 /// nothing in Act 2 and beat a wave only by luck: none of 134 seeds.)
 fn checkpoint_player() -> String {

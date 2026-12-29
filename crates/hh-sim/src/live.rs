@@ -50,7 +50,7 @@ impl Seat {
 /// `agents::CASUAL_KNOBS`, `MEDIUM_KNOBS`); strong (354, the page's default) is skilled itself
 /// since 369 (`agents::strong`).
 pub const PLAYERS: &[(&str, &str)] = &[
-    ("casual", "the generalist as a casual player: a look every 45 days, plain programs, one good sold, no speculator counters, the simple ship rule (with an ideology: committed to it; with none: to the Nationalist)"),
+    ("casual", "the generalist as a casual player: a look every 45 days, plain programs, no speculator counters, the simple ship rule (with an ideology: committed to it; with none: to the Nationalist)"),
     ("medium", "the generalist as a medium player: a look every 15 days, with Promote and Arbitrage Engines, the simple ship rule (with an ideology: committed to it; with none: to the Nationalist)"),
     ("skilled", "the generalist: a plain heuristic player, no search, a look every 15 days (with an ideology: committed to it; with none: to the Nationalist)"),
     ("strong", "the generalist as skilled: the default (with an ideology: committed to it; with none: to the Nationalist)"),
@@ -223,7 +223,7 @@ mod tests {
         assert_eq!(spec("skilled", "none").unwrap(), "generalist:commit=1,acts=9");
         assert_eq!(
             spec("casual", "none").unwrap(),
-            "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,projects=1,beside=0,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0,steer=0,acts=9"
+            "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,projects=1,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0,acts=9"
         );
         assert_eq!(
             spec("medium", "humanist").unwrap(),

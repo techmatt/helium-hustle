@@ -43,7 +43,7 @@ const GRANT: &str = "science_institute_grant";
 pub const USAGE: &str = "\
   hh-sim timelines [--seed S] [--timelines N] [--player casual|medium|skilled|strong|expert|simple] [--ideology AXIS|none] [--spec SPEC]
                    [--max-ticks T] [--config F] [--set module.key=value]... [--json] [--earth-tech PERCENT,PG[,TRACK+TRACK]] [--knobs k=v,...]
-                   [--from STATE [--row ROW]] [--save STATE] [--lean]
+                   [--from STATE [--row ROW]] [--save STATE] [--lean] [--stop-won]
                                                    a career from a new game through N timelines (default 3): each fall's
                                                    calendar, runs, credits, investment, arrival battle and the records after;
                                                    --knobs: more of the player's knobs (the generalist's, `generalist::KNOBS`),
@@ -60,7 +60,8 @@ pub const USAGE: &str = "\
                                                    --row ROW: an Earth Tech row given at its first tick, by the cheat (537);
                                                    --lean (with --json only): the watch skips its ship-funding, achievement,
                                                    Earth Tech, market and science reads (429: `ab` passes it for its arms): the same
-                                                   career, its record marked `lean` with those parts left empty
+                                                   career, its record marked `lean` with those parts left empty;
+                                                   --stop-won: the career ends with its first won timeline (545)
 ";
 
 /// One fall, as the command prints it.
@@ -859,6 +860,8 @@ pub struct Frozen {
     /// `--lean` (429): the watch without its ship-funding, achievement, Earth Tech, market and science
     /// reads: the same career, those parts of its record left empty.
     pub lean: bool,
+    /// `--stop-won` (545): the career ends with its first won timeline.
+    pub stop_won: bool,
 }
 
 /// `path` with `{seed}` as `seed`.
@@ -898,6 +901,7 @@ pub fn career_from(
     let (mut s, want) = start(config, seed, want, frozen)?;
     let mut agent = agents::build(spec, seed)?;
     let mut w = falls(&s, want, send);
+    w.stop_won = frozen.stop_won;
     if frozen.lean {
         (w.lean, w.achievements) = (true, None);
     }
@@ -997,6 +1001,7 @@ pub fn parse(args: &[String]) -> Result<Option<Read>, Fail> {
             }
             "--json" => json = true,
             "--lean" => frozen.lean = true,
+            "--stop-won" => frozen.stop_won = true,
             "--knobs" => knobs = Some(val()?),
             "--set" => sets.push(val()?),
             "--from" => frozen.from = Some(val()?),

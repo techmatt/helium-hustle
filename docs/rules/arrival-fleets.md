@@ -69,4 +69,5 @@ treats them alike), by hurt ships, by fleet size and by the battle seed's format
 That error is the whole spread.
 542's fit on played careers' fights: the even point sits at 1.04, 0.94 and 0.93 of waves 1, 2 and 3's
 shown strength, so the odds read a little high on wave 1 and low on waves 2 and 3 near an even fight. The
-threats were left alone (each wave's strength is Matt's) for the balance run.
+threats are left alone (each wave's strength is Matt's), and at 545's three times stronger swarm the same fights read
+within half a point of these.

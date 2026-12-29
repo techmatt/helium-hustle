@@ -153,8 +153,8 @@ const PINNED: &[(&str, u64, &str)] = &[
     ("greedy", 2, "d3a51830beee1107"),
     ("author", 1, "220cc3ce0bf5bd37"),
     ("author", 2, "7ed6653a3f5b055a"),
-    ("casual", 1, "5821a5c5eeb93eea"),
-    ("casual", 2, "44c7d9fef5f8f8eb"),
+    ("casual", 1, "36eac5afd9ca9ffe"),
+    ("casual", 2, "41501f9d471ae7b7"),
     ("handsoff", 1, "3f2b9782a40a2889"),
     ("handsoff", 2, "864dbe427c61eb40"),
 ];
@@ -314,7 +314,7 @@ fn full_view_child() {
 /// already open (Matt, 203: the golden start), 5 runs on seed 1, and checks the
 /// run after the one `if` was open in, where the loadout file plays, ships and
 /// buys. A new loadout file moves the pin: `python scripts/set_pins.py` copies it.
-const HANDSOFF_PIN: &str = "ff2dc45d197fe74c";
+const HANDSOFF_PIN: &str = "fdd16cdf3915d3c2";
 
 #[test]
 #[ignore = "slow lane: a 5-run career (~1-4 s)"]

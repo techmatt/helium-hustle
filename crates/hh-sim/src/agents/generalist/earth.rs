@@ -79,6 +79,11 @@ impl Generalist {
         if let Some(t) = row.filter(|t| !reached(&t.id) && open(&t.track).is_some()) {
             want = vec![t.track.as_str()];
         }
+        // (545: the `deep` and `broad` knobs' tracks alone.)
+        let own: Vec<&str> = self.tracks.iter().copied().filter(|t| open(t).is_some()).collect();
+        if !own.is_empty() {
+            want = own;
+        }
         // A track with no passive growth (Fringe) grows only while ticked: ticked until
         // its first table row (Fringe Dividends) is reached, or when nothing else is (297:
         // ticked always, it took half of what was sent from the table's Industry and

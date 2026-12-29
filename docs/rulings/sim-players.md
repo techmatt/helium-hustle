@@ -86,11 +86,13 @@ split from [sim.md](sim.md) (188). What each knob named here is (`table_hold`, `
   *Defaults (498; [../generalist-research.md](../generalist-research.md)):* every tier prices Act 2's
   research by what it returns (a fixed order left casual at an untouched player's fleet), so research
   is not what sets the tiers apart; skilled and medium keep paying ATLAS.
-  *Defaults (484):* skilled and medium sell several goods by price at every look, casual one
-  (`steer=0`). Skilled alone pays its leading ship class first and funds
+  **Every tier sells whatever pays best (Matt, Dec 28; 545):** casual too, at its own looks, still with no Promote and
+  no Arbitrage Engines; only `simple` sells Helium-3 alone (`steer=0`). *Defaults (484):* Skilled alone pays its leading ship class first and funds
   several projects at once; medium and casual play the simple ship rule; medium may fund a second
   project once credits pile up, while it gains and the tiers stay in order (Matt, 2026-12-27; 519): a second ship
-  class beside the first. Casual pays one at a time. *Default (537):* of the timeline's own projects that pay, skilled funds
+  class beside the first, and since 545 casual's does too.
+  *Default (545):* from timeline 2 every tier committed to the Nationalist plays for its rank 3 early in each run until the alert bar is full (`alert`): it is
+  the plan any player is told, and a casual that knew it over a medium that didn't would cross the tiers. *Default (537):* of the timeline's own projects that pay, skilled funds
   all at once, medium two, casual one, and each the Foundation Grant first, before any of them, until all of its costs are paid (Matt, 538, 540) ([../generalist-projects.md](../generalist-projects.md)). *Defaults (519):* skilled alone gives the pads' loads
   and launches seats of their own (`quay`) and puts its best class's goods first (`lead`); skilled and medium buy power
   daily, weigh a maker by what it saves (`grid`, `save`) and play a Humanist's free runs to rank 3 and a

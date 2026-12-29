@@ -44,7 +44,7 @@ boredom's Recreation Dome [boredom.md](boredom.md). The rules: [../rules/buildin
   cut comes before the Cortex's percentage cut (`1 + (s − 0.05 − 1) × m`); the floor is a config
   param and binds only buildings the cut reaches.
 - **A Solar Panel makes 7 energy a day (Matt, Dec 28; 544; was 6).** Why: energy was too tightly tuned early
-  on; advanced players can deal with it, and the balance run after 544 strengthens the swarm anyway. Nothing
+  on; advanced players can deal with it, and the balance run after it (545) strengthened the swarm. Nothing
   else about energy moved: Panel Efficiency still adds 1, and upkeeps, Buy Power and the Fuel Cell stay. A new
   run gains 3 a day before anything is built.
 - **The Storage Depot's stores (Matt, Dec 20; 428).** A depot stores titanium 40 (was 30) and

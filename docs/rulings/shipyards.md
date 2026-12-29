@@ -40,8 +40,8 @@ built: [rules/production.md](../rules/production.md); the battle they feed:
   prices don't affect it. Since 299 it is Feed the Yards' reward: nothing, line hidden, until
   then. Shown as its own line in the Space panel's Shipyard output
   breakdown. **Launches raise it more (Matt, Dec 28; 542):** at most 1.5 (was 0.25), half of
-  that at 600 launches (was 60), since 270's bonus was full for every player; both are starting
-  points for a balance run. This is how a bigger economy helps the fleet, in every timeline.
+  that at 600 launches (was 60), since 270's bonus was full for every player; both were starting
+  points for a balance run, which kept them (545: at most 3 gave casual 21 fleet strength where it lacks over 100). This is how a bigger economy helps the fleet, in every timeline.
   Earth Tech's track passives
   (Industry output, Aerospace strength, Society alert level, Fringe intel) are its
   [earth-tech.md](earth-tech.md) entry.

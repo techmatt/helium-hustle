@@ -17,6 +17,8 @@ No-cargo pads and why no pad launches itself: [act1.md](act1.md); speculators an
   Command credits don't fade with what a run has sold (Matt, Dec 24; 488): Sell Cloud Compute (0.5 boredom) and Run Simulations (none) pay their card's
   number, times the credit factor all credits take, the whole run; both are weak beside normal play
   as they are. No hidden factor holds the share up ([../rulings.md](../rulings.md)).
+- **Credits are meant to be hard to get (Matt),** and about 90% of his own come from launches. **Loading is meant to be the
+  limit on launches:** the processors a player gives to Loads (513).
 - **Base prices ×0.75 (Matt, Dec 27; 525):** Helium-3 21, Titanium 12.6, Circuit Boards 31.5, Propellant 8.4, in
   every act, and the goals counted in credits with them (quest 1.5 and six achievements). *Why:* a loose
   first run of timeline 4 earned 97.9K credits; credits should take more investment, so that projects stay

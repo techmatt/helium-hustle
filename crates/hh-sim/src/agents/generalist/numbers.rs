@@ -47,7 +47,8 @@ pub(super) const BUY_COVER_DAYS: i64 = 10;
 pub(super) const IDLE_RESERVE: i64 = 1000; // the `idle_reserve` knob's default since 378
 pub(super) const MAX_SEND: i64 = 200;
 /// The rank on the committed axis an Act 2 run plays for when the main quest asks nothing
-/// it can work on, by [`hh_core::content::AXES`] (strategy, 519). A Nationalist rank costs more ships than the
+/// it can work on, by [`hh_core::content::AXES`] (strategy, 519; `alert` plays for a rank early on besides).
+/// A Nationalist rank held all timeline costs more ships than the
 /// warships its Alert brings (3 read 140 less fleet, SE 12); a Humanist's few make land cheap
 /// and lift two goods (3: about +50, SE 13, over two sets of seeds; 5 ties it); a Rationalist's five add to
 /// Earth's research and open the Archive (5: about +120, SE 11; 3: +32; 7 ties it).

@@ -70,15 +70,15 @@ impl Generalist {
         // the target's own credits (so the one processor still earns toward a second).
         // (Saving for a processor pauses it: the rank's engine first.)
         let saving = target.is_some_and(grants) && amount(v, "credits") <= held;
-        // (Nor while the table's project is open: it comes first.)
+        // (Nor while the table's project is open: it comes first, but for `alert`'s rank.)
         // (Nor under `energy_hold`: Fund eats 2 energy a step.)
-        let funding = *aim == Aim::Rank
+        let funding = (*aim == Aim::Rank || self.alerting.is_some())
             && command_unlocked(v, fund)
             && !saving
             && !hold
-            && !self.growing
+            && (!self.growing || self.alerting.is_some())
             && !self.broke(v)
-            && self.first_project(v).is_none()
+            && (self.first_project(v).is_none() || self.alerting.is_some())
             && (v.processors >= 2 || amount(v, "credits") > held);
         let total = v.processors;
         let on_fund = if funding && total >= 2 {

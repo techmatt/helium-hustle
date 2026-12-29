@@ -27,6 +27,9 @@ pub const KNOBS: &[&str] = &[
     "engine_days",
     "introspect_share",
     "act2_rank",
+    "alert",
+    "deep",
+    "broad",
     "idle_ships",
     "funnel_day",
     "pg_run",
@@ -119,6 +122,14 @@ pub struct Generalist {
     /// (`act2_rank=N`, 326; [`ACT2_RANK`] by axis by default, 519; 0 for casual and the simple player).
     /// Strategy, not a rule; its reads: experiments/results/519_sim_players_adapt_to_new_rules.
     pub(super) act2_rank: i64,
+    /// `alert=N` (545; 3, 0 off): from timeline 2, while its axis's rank raises the alert level and the bar isn't
+    /// full, it funds its way to rank N of it beside whatever else it plays for ([`Self::alert_rank`]). Strategy.
+    pub(super) alert: i64,
+    /// That rank while it is wanted, set at every look.
+    pub(super) alerting: Option<i64>,
+    /// `deep=N` (545; 0 off): the Nth Earth Tech track (content's order, 1-based) alone is ticked, all timeline.
+    /// `broad=NM`: the Nth and the Mth are. Both in place of the table's rows. Strategy.
+    pub(super) tracks: Vec<&'static str>,
     /// Idle credits wait for a ship rather than going to Earth Tech as science while a ship
     /// class is open (`idle_ships`, 330; on by default since 332, `idle_ships=0` off;
     /// [`Self::programs`]): the hands-free set's Cutters from spare credits. Strategy, not a
@@ -279,7 +290,7 @@ pub struct Generalist {
     pub(super) save: bool,
     /// Units a day the programs buy of each resource, averaged over the run's looks.
     pub(super) buying: BTreeMap<&'static str, Fx>,
-    /// `beside=N` (519; 1, casual 0): under the simple ship rule, with credits piled up, up to N further
+    /// `beside=N` (519; 1, the simple player 0): under the simple ship rule, with credits piled up, up to N further
     /// classes are paid beside the first (a project takes only so much a day).
     pub(super) beside: usize,
     /// `lead` (519, on): the goods the best class of ship still owes come before the pads' loads while
@@ -422,6 +433,13 @@ impl Generalist {
                 .map(|b| b.id.as_str()),
             introspect: k.get("introspect_share", 0).clamp(0, 90),
             act2_rank: k.get("act2_rank", ACT2_RANK[(k.get("commit", 1).clamp(1, 3) - 1) as usize]).clamp(0, 1000),
+            alert: k.get("alert", 3).clamp(0, 1000),
+            alerting: None,
+            tracks: [k.get("deep", 0) % 10, k.get("broad", 0) / 10 % 10, k.get("broad", 0) % 10]
+                .into_iter()
+                .filter_map(|n| usize::try_from(n - 1).ok().and_then(|i| content().earth_tech_tracks.get(i)))
+                .map(|t| t.id.as_str())
+                .collect(),
             idle_ships: k.get("idle_ships", 1) > 0,
             funnel_day: k.get("funnel_day", 600).max(0) as u64,
             pg_run: k.get("pg_run", 0).clamp(0, 1000) as u32,

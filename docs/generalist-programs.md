@@ -21,7 +21,7 @@ knob in one line: [rulings/sim-knobs.md](rulings/sim-knobs.md) (`launch_first`:
   Fund, buys but the fuel's and the target's own, an energy-eating credit command; the
   boredom tool's seat runs on), so its energy gathers; (405) the same pause, any act, before
   Launch Pads opens while a pad's launch waits on its energy. For a rank, Fund takes `fund_share` percent of the processors, paused while it
-  saves for a processor; for Act 2's own rank its line is `fund <axis> up to rank K`
+  saves for a processor; for Act 2's own rank and `alert`'s its line is `fund <axis> up to rank K`
   (`rank_line`). The boredom tool runs from `tool_at`% of boredom's
   cap on seats past main's and Fund's: Dream for the Humanist and
   the Rationalist (`dream_tool`: seats for the day's growth, a buyable Meditation Garden instead of

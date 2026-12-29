@@ -114,5 +114,8 @@ command, all three tiers, cc81e67c against the branch). 7181-7192 (541's before/
 all three tiers, 7a90f781 against 1ed8b12d). 7193-7204 (542's before/after read, revision 236: `timelines --timelines 4
 --ideology nationalist --json`, all three tiers, 76296461 against the branch). 7205-7216 (544's before/after read, revision 237: the same command and
 `generalist --tiers skilled,medium,casual`, afa464a3 against 2fafae0d, d5a89834 and the branch).
+6657-6680 a ninth time and 6681-6704 again (545's tuning reads, revision 237 and 238: `timelines --timelines 4 to 10
+--ideology nationalist --json --stop-won`, about 60 player, `swarm_scale`, heavy and launch bonus arms). 7217-7264 (545's
+fresh read: the same command, all three tiers, 0d743639 against the branch, with the old players and the deep and broad arms).
 
-Next free: 7217
+Next free: 7265

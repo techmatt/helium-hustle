@@ -27,9 +27,9 @@ its other half to the generalist's `KNOBS` list: a new knob gets its line in one
 
 - `plain` (433; casual's): plain-line programs only: no `up to rank K`, whatever `rank_line` says.
 - `simple_ships` (433; casual's and medium's): the simple ship rule. The shortest color's ship is funded (542), one already paid into finished first (`ship_finish`); `ship_day` is off whatever its own knob says, `ship_reach` tests only the heavies, and no further projects beside it but `beside`'s.
-- `beside` (519, 1; casual's and the simple player's 0): under `simple_ships`, once credits pile up, this many further ship classes are paid beside the first.
+- `beside` (519, 1; the simple player's 0, and casual's until 545): under `simple_ships`, once credits pile up, this many further ship classes are paid beside the first.
 - `simple_talents` (449; casual's and medium's): the simple talent order (`generalist/cases.rs`, `Case::Cortex`) in place of skilled's, which takes War Footing second.
-- `steer` (484, on; casual and the simple player `steer=0`): each empty pad takes the good that pays most for the days it waits on it; off, every pad carries the loading order's first (Helium-3).
+- `steer` (484, on; the simple player `steer=0`, casual's too until 545): each empty pad takes the good that pays most for the days it waits on it; off, every pad carries the loading order's first (Helium-3).
 - `resteer` (501, on): with `steer`, a pad whose good is hardly made picks again, its cargo back in the store.
 - `pads` (484, off; the simple player's `pads=2`): under `grow`, no more than this many Launch Pads, no Mass Driver and no maker of more than they carry.
 - Casual also plays `engines=0` and `promote=0` (Adversaries), the simple player `engines=0` and `cheap=100` (498).
@@ -43,7 +43,7 @@ its other half to the generalist's `KNOBS` list: a new knob gets its line in one
 
 **Building and growth**
 
-- `grow` (484, 60): in Act 2, purchases are ranked by the days their sales take to pay back, those within this many days ahead of nearly everything; Fund and every ship but skilled's best class wait for them unless credits pile up ([../generalist-growth.md](../generalist-growth.md)); 0 off.
+- `grow` (484, 60): in Act 2, purchases are ranked by the days their sales take to pay back, those within this many days ahead of nearly everything; Fund (but `alert`'s) and every ship but skilled's best class wait for them unless credits pile up ([../generalist-growth.md](../generalist-growth.md)); 0 off.
 - `grid` (519, on; casual and the simple player 0): Buy Power, once open, is a daily source of energy with a tab of its own, for the makers that earn more than it costs; growth prices energy at it when that is cheapest.
 - `save` (519, on; casual and the simple player 0): growth counts what a maker saves on goods the programs keep buying, at their buy price.
 - `payback`: under a rank, the bit of everything buys only buildings paying back within this many days; also bounds an Arbitrage Engine's payback.
@@ -60,6 +60,7 @@ its other half to the generalist's `KNOBS` list: a new knob gets its line in one
 - `fund_share`: the share of processors Fund takes under a rank.
 - `rank_procs` (378): the processors a rank objective buys whatever they cost; past them, only within `patience`.
 - `act2_rank` (326; by axis since 519: Nationalist 0, Humanist 3, Rationalist 5; casual and the simple player 0): the rank an Act 2 run plays for on its axis while the quest asks nothing it can work on.
+- `alert` (545, 3; 0 off): from timeline 2, once the run has launched and until the alert bar is full, it funds its way to this rank of an axis whose ranks raise the alert level (the Nationalist), each run again, beside what else it plays for; its Fund research is the focus unless the objective is a building.
 - `introspect_share` (326): Introspect's share of the main program's steps (0: the table's `Introspect` row decides).
 
 **Research and science in Act 2** (498; [../generalist-research.md](../generalist-research.md))

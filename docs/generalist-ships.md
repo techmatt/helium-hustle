@@ -8,8 +8,8 @@ rules (docs/rulings/sim.md); each knob in one line:
 - **Skilled's order in Act 2** (484; not with `simple_ships`): behind the projects that pay, the shortest color's ship
   within `ship_reach` leads, and while credits pile up the next (the same color's light, then the next color's) are funded beside
   it, as each takes at most its funding cap a day ([generalist-growth.md](generalist-growth.md)). The rules below
-  choose those next classes, and are the whole rule for casual; medium pays a second class beside the
-  first once credits pile up (`beside`, 519).
+  choose those next classes, and are the whole rule for medium and casual, which pay a second class beside the
+  first once credits pile up (`beside`, 519; casual since 545).
 - **Ships** (299): once the Ships group is open and the table's project is not, an open
   repeatable class is funded (542, `ships::ship_project`: of the color the fleet's mix strip shows
   least of, its heavy if that is open and can be finished, else its light) from what the objective's project, the projects that pay and the next purchase leave, every

@@ -54,8 +54,9 @@ battle model: [ui/battle.md](../ui/battle.md). Shipyards, their output and ship 
   strength scales together with one general knob (`waves.swarm_scale`), never per wave; shown
   odds keep reading the strength ratio. **When the Resonator falls (Matt, Dec 28; 542,
   replacing 331's and 448's sizing):** by about timeline 2 with optimal play, 4 for an average
-  player, 8 for a casual one. 542 kept each wave's strength; a balance run sizes it to this.
-  Timeline 1 still always falls. **Earth builds most ships** (amendment #11590): filling
+  player, 8 for a casual one. Guidance, not hard numbers. The average player's 4 comes first,
+  then the optimal one's 2; a scale that suits them isn't bent for casual, whose fleet needs a way to grow instead
+  (Matt, Dec 28; 545). Timeline 1 still always falls. **Earth builds most ships** (amendment #11590): filling
   Alert is critical; at the arrival Earth's warships are about two-thirds or more of skilled's
   fleet strength and skilled builds about 2-4 ships a timeline (in strength terms, Matt Dec
   12, #12549: 2-4 of the ships before 337's ×3, so about 0.7-1.3 ships now), by the player's price per

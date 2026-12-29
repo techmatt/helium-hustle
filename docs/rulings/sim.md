@@ -115,6 +115,15 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   measured on what that faction serves, with it against without it, not by Nationalist wave
   wins. A sim player's failure to win on an axis is a finding about that player's play, never
   worded as the axis being weak.
+- **A mechanic is viable** when a specialist that uses it wins at least half the generalist's timelines (385;
+  its reads predate 513's Earth Tech, prices and loading).
+- **Checkpoints go stale** on any edit to their sources and any `hh-core` edit past a comment (495,
+  [checkpoints.md](../checkpoints.md)): batch edits to the generalist, and never run two engine items side by side.
+- **`ab`'s content arms run on the main box only.** A question about wins goes to the strong player's timelines 3-4
+  from a fork; credits or waves are read instead where they settle sooner.
+- **The sim baseline** is `experiments/results/537_project_costs_and_sim_players/`, or a later item's that replaced it: since
+  545, `experiments/results/545_fleet_balance_run/`.
+- **Boredom is calibrated in Matt's own play:** he thinks the sim players are bad at breaking Dream.
 - **Warning checks.** Surfaced, never gating; which are on: `scripts/warning_checks.py`'s docstring.
 - **The effect audit (Matt, 2026-12-20; 428).** `python scripts/effect_audit.py`
   ([effect-audit.md](../effect-audit.md)) covers everything reasonable to audit: projects, Cortex

@@ -12,7 +12,7 @@ Each player has one job (131): balance work reads the tiers, the fixtures guard 
 |---|---|---|
 | `random` | **Fixture**: uniform actions; replay, refusal and robustness floor | ladder, `PINNED` |
 | `greedy` | **Fixture**: the builder alone (no programs, projects or retirement) | ladder, `PINNED` |
-| `casual` (`agents::casual(k)`: skilled's spec plus `min_gap=45` and `CASUAL_KNOBS`) | **Casual tier** (200, 221; by knowledge since 433): the generalist with plain programs, no speculator counters, one good sold (Helium-3, 484), the simple ship rule and the simple talent order (449), no rank, bought power or second ship (519), a look every 45 days | ladder, the judge (`balance.json`), the live autoplayer, `hh-sim generalist` |
+| `casual` (`agents::casual(k)`: skilled's spec plus `min_gap=45` and `CASUAL_KNOBS`) | **Casual tier** (200, 221; by knowledge since 433): the generalist with plain programs, no speculator counters, every good sold by price (Matt, Dec 28; 545), the simple ship rule and the simple talent order (449), no bought power (519), no rank but the early one every tier plays for (545), a look every 45 days | ladder, the judge (`balance.json`), the live autoplayer, `hh-sim generalist` |
 | `simple` (`agents::simple(k)`: skilled's spec plus `SIMPLE_KNOBS`) | **A player like Matt's own** (484): two pads on Helium-3, one processor on Promote, no Arbitrage Engines, the rest as casual, at medium's looks; not a tier | `hh-sim timelines --player simple` |
 | `medium` (`agents::medium(k)`: skilled's spec plus `MEDIUM_KNOBS`) | **Medium tier** (200, 221; by knowledge since 433): the generalist with the simple ship rule (a second class once credits pile up, 519), the simple talent order (449) and no seats of its own for the pads' loads (519), at skilled's looks | ladder, the judge, `axes` medium, the live autoplayer, `hh-sim generalist` |
 | `handsoff` | **Measure**: Act 1's exit, automation alone ([rulings/sim.md](rulings/sim.md)); the expert at medium's looks (Nationalist) until `if` opens; its own read starts with `if` open (`experiments/handsoff.json`, 203) | `handsoff.json`'s *Hands-off* (the ladder's reads it against the generalist medium), `HANDSOFF_PIN` |
@@ -28,7 +28,8 @@ careers (`vs-human --skilled` sets one beside it).
 
 **Gaps to skilled** (326's proposal, read on fresh seeds 4843-4866, 8 timelines; the gap is
 the paired mean first mothership fall behind skilled's, never counted as timeline 9;
-[326's write-up](../experiments/results/326_telescope_rate_and_player_pass/README.md)):
+[326's write-up](../experiments/results/326_telescope_rate_and_player_pass/README.md). The mothership's fall is now sized to timeline 2 for skilled, 4 for medium and 8 for casual ([rulings/battle.md](rulings/battle.md)); at
+545 skilled took 2, medium 4 and casual none in 10: [545's write-up](../experiments/results/545_fleet_balance_run/README.md)):
 
 | Player | Gap it should keep | Revision 121 |
 |---|---|---|

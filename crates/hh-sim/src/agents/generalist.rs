@@ -81,6 +81,20 @@ impl Generalist {
         v.earth_tech.is_some()
     }
 
+    /// The rank the `alert` knob plays for now (545): from timeline 2, once the run has launched, while the axis's
+    /// ranks raise the alert level, the bar isn't full and the rank isn't reached.
+    fn alert_rank(&self, p: &mut Player) -> Option<i64> {
+        let (v, r, g) = p.view_rules_state();
+        let t = g.saga.timeline.as_ref().filter(|t| self.alert > 0 && t.number >= 2)?;
+        let raises = r
+            .config
+            .module("scouts")
+            .is_some_and(|m| m.fx_map("concern_per_rank").get(self.axis).is_some_and(|n| *n > Fx::ZERO));
+        let full = hh_core::modules::scouts::fill(r, &t.swarm) >= Fx::ONE;
+        let rank = v.ideology.iter().find(|a| a.axis == self.axis).map_or(0, |a| a.rank);
+        (raises && !self.opening(v) && !full && rank < self.alert).then_some(self.alert)
+    }
+
     /// What says the run is moving: buildings owned, research done, the objective's
     /// progress.
     fn signature(v: &View) -> Vec<i64> {
@@ -160,6 +174,10 @@ impl Agent for Generalist {
                 // `rank_line` (433): the run's own goal, so its Fund line may stop there.
                 self.rank_goal = i32::try_from(self.act2_rank).ok().filter(|_| self.rank_line && !self.plain);
             }
+        }
+        self.alerting = self.alert_rank(p);
+        if let Some(rank) = self.alerting.filter(|_| self.rank_line && !self.plain) {
+            self.rank_goal = i32::try_from(rank).ok();
         }
         let aim = self.aim.clone();
         self.weigh_research(p.view());

@@ -7,7 +7,7 @@ tool: no rule or content reads one.
 ## What they are
 
 One career of the generalist (Matt, 2026-12-03; 221) as the casual tier (`agents::casual`, committed to the
-Nationalist; 519, `checkpoint_player`: skilled and medium destroy the mothership in timeline 2), on one
+Nationalist; 519, `checkpoint_player`: skilled and medium destroy the mothership too soon), on one
 fixed seed, played natively, with a save written:
 
 - **as each Act 1 quest becomes current, and Act 2's first** (2.1 The Lunar Frontier, 234;

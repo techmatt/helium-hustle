@@ -9,6 +9,8 @@ default lives and holds the generalist's other groups.
 
 - `fringe` (447, 1): Fringe is ticked until this many of its rows are reached; 0 only when no other track is worth ticking.
 - `fringe_years` (447, 20): Fringe is ticked for its rows only while the next one is within this many years at half of what is directed now (Focus's pool and what is sent); 0 always. At 444's numbers it never is, so Fringe stays unticked; shorter tracks or more Focus bring it back.
+- `deep` (545, 0): the Nth track (1 Industry, 2 Aerospace, 3 Society, 4 Fringe) alone is ticked, all timeline, in place of the table's rows; Fringe's own rule stands.
+- `broad` (545, 0): the two tracks its digits name are (`broad=12`: Industry and Aerospace).
 - `charter` (248; on since 272; since 498 with `by_return=0` alone, as the Charter is otherwise the quest's): saves science for the Proving Grounds Charter first in Act 2, once the run has launched and the `Grow` research is done (484).
 - `charter_wait` (335, on; with `by_return=0` alone): from timeline 2 the funnel stays shut while the run's Charter shows undone.
 - `et` (272, on): sets the funnel and ticks itself; `et=0` only takes the picks (`timelines --earth-tech` sets the rest).

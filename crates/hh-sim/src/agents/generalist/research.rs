@@ -433,6 +433,13 @@ impl Generalist {
         if let Aim::Build(id) = &self.aim {
             return building_research(v, id);
         }
+        // `alert` (545): the Fund command that raises the alert level.
+        if self.alerting.is_some() {
+            let fund = roles::research_of(roles::fund(self.axis));
+            if let Some(f) = fund.filter(|f| v.research.iter().any(|r| r.id == *f && researchable(r))) {
+                return Some(f);
+            }
+        }
         // `by_return` (498): what returns most for its price.
         if self.by_return(v) {
             return self.choices.first().map(|c| c.id);

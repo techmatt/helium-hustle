@@ -551,7 +551,7 @@ fn a_losss_reason_is_what_decided_it() {
         adds_up(&s);
         s
     };
-    let fight = lost_fight(&r, 8);
+    let fight = lost_fight(&r, 24);
     // Even with the wave itself, then intel rank 4: intel decided it, as in Matt's picture.
     let even = at_ratio(&r, &fight, "1.03");
     let s = sum(&at_rank(&r, &even, 4));
@@ -566,8 +566,8 @@ fn a_losss_reason_is_what_decided_it() {
     assert_eq!(sum(&at_rank(&r, &behind, 4)).why, Some("few"));
     let s = sum(&at_rank(&r, &behind, 0));
     assert_eq!((s.why, s.swarm.rows.len(), help(&s, "intel")), (Some("few"), 1, None));
-    // As many more like them as it took: 8 ships at 60, so 6 more (13 of them reach only 97.5).
-    assert_eq!(help(&s, "ships").map(|h| h.count), Some(6));
+    // As many more like them as it took: 24 ships at 60, so 16 more (39 of them reach only 97.5).
+    assert_eq!(help(&s, "ships").map(|h| h.count), Some(16));
     // Hurt ships that would have won it whole.
     let mut hurt = at_rank(&r, &even, 0);
     for h in &mut hurt.start.hull {

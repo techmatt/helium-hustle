@@ -42,7 +42,7 @@ priced (one Load fills one pad since 513): skilled gives them seats of their own
 - With `pads=N` (the simple player) it stops at N Launch Pads and buys no maker of more than
   they carry, and no Mass Driver.
 
-**What the pads carry** (`steer`, on; off for casual and the simple player, who sell the loading
+**What the pads carry** (`steer`, on; off for the simple player, who sells the loading
 order's first good alone): each empty pad takes the good that pays most for the days it waits
 on it, its return and the filling, each pad already on a good counted as one more dip in its
 demand. A good a program buys ships only from a pile past what is saved for, and one the next
@@ -75,7 +75,7 @@ The timeline's own projects that pay come before the ships ([generalist-projects
 Each project takes its goods from what those before it in the line leave: promised the same
 circuits, several of them took what the pads and the next building needed (+36, SE 12).
 That class's goods come before the pads' loads too (`lead`, 519): its credits were paid and it
-waited on circuits the pads flew off (+104, SE 14). Medium, on the simple ship rule, pays one more
+waited on circuits the pads flew off (+104, SE 14). Medium and casual, on the simple ship rule, pay one more
 class beside the first once credits pile up (`beside`, 519: it held over half its credits; +252, SE 10).
 
 **Tried and dropped** (seeds 6657-6680, timelines 2-4; arms:

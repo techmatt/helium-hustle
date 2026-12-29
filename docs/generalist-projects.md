@@ -43,7 +43,7 @@ fixed order, and any other project dear, late or poor in reward is skipped.
 
 - One that returns 400% of its price (`LEAD_AT`) comes ahead of the run's growth, the objective and the ships,
   like the table's own project (AEGIS), until its credits are paid; its goods then come in beside the ships. So does the Foundation Grant,
-  whatever it returns, but until its goods are paid too (540): AEGIS aside, no other project or ship gets credits before then, nor does the rank's Fund program run, while the Grant can still be paid in time. With the Grant dropped once its
+  whatever it returns, but until its goods are paid too (540): AEGIS aside, no other project or ship gets credits before then, nor does the rank's Fund program run (but the alert plan's, from timeline 2: `alert`, 545), while the Grant can still be paid in time. With the Grant dropped once its
   credits were in, casual turned to the Blueprint Archive and three careers of twelve finished the Grant decades late
   ([540](../experiments/results/540_casual_grant_first_until_paid/README.md)). The next building, launch fuel and research still keep their own credits first, and nothing is paid before a
   run's first launch.
