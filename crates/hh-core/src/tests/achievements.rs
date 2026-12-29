@@ -137,8 +137,10 @@ fn rows_reveal_by_stage_by_an_entry_or_by_the_row_before() {
     assert_eq!(shown(&g).len(), 5, "Metaprogramming shows no row");
     let mut yards = new_game(&r);
     yards.career.flags.insert(crate::modules::timeline::REVEAL_FLAG.into());
-    super::complete_chain_before(&mut yards, "qfeed_the_yards");
-    assert!(shown(&yards).contains(&"hands_free_timelines"), "Feed the Yards' start does");
+    super::complete_chain_before(&mut yards, "qletting_go");
+    assert!(!shown(&yards).contains(&"hands_free_timelines"), "nor does Feed the Yards, or Letting Go");
+    super::complete_chain_before(&mut yards, "qearths_armada");
+    assert!(shown(&yards).contains(&"hands_free_timelines"), "Earth's Armada's start does");
     let quests: Vec<Option<&str>> = rows
         .iter()
         .map(|row| match &row.reveal {
@@ -147,7 +149,7 @@ fn rows_reveal_by_stage_by_an_entry_or_by_the_row_before() {
         })
         .collect();
     let (two, three, four) = ("qartificial_cognition", "qfeed_the_yards", "qearths_armada");
-    assert_eq!(quests, [None, None, Some(two), Some(three), Some(three), Some(four)]);
+    assert_eq!(quests, [None, None, Some(two), Some(three), Some(four), Some(four)]);
 }
 
 /// A run past its first day: what the player does by hand that a program line can do ends its
@@ -719,7 +721,7 @@ fn hands_free_runs_adds_a_talent_point() {
     assert_eq!(kept(&g), kept_before + 1, "told as permanent (458)");
 }
 
-/// Row 1 raises the boredom cap by 200 at once, in later runs and in later timelines, and
+/// Row 1 raises the boredom cap by 100 at once, in later runs and in later timelines, and
 /// Boredom's card names Achievements among the cap's sources (502).
 #[test]
 fn row_1_raises_the_boredom_cap_for_good() {
@@ -732,7 +734,7 @@ fn row_1_raises_the_boredom_cap_for_good() {
     assert_eq!(boredom::cap(&r, &g), Some(base));
     assert!(!named(&g));
     earn_row(&mut g, "row1", 5);
-    let raised = Some(base + Fx::from_int(200));
+    let raised = Some(base + Fx::from_int(100));
     assert_eq!(boredom::cap(&r, &g), raised, "at once");
     assert_eq!(r.view(&g).boredom.cap, raised);
     assert!(named(&g), "a source on Boredom's card");

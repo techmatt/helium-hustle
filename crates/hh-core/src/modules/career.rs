@@ -220,6 +220,9 @@ impl Ending {
     }
 }
 
+/// The career has retired within Act 2 (564, set by [`close_run`]): Act 1's end doesn't count.
+pub const ACT2_RETIRED_FLAG: &str = "retired_in_act2";
+
 /// A flag holds: a career flag (an event's, a research's or the engine's, kept for the
 /// career), a live project reward's (held while its project counts as
 /// completed: docs/rules/projects-rewards.md), or a held Earth Tech upgrade's
@@ -537,6 +540,10 @@ fn close_run(r: &Rules, g: &mut GameState, ending: Ending) {
     }
     c.retirements += 1;
     c.run_number += 1;
+    // 564: not Act 1's end, a retirement too.
+    if !act1_end {
+        c.flags.insert(ACT2_RETIRED_FLAG.to_string());
+    }
     // 532: a score below 0 ends with the run; the gap fades the others.
     for v in g.run.ideology.values_mut() {
         *v = (*v).max(Fx::ZERO);

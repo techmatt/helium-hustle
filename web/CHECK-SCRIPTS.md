@@ -47,7 +47,8 @@ header. The repo's own checks, when each runs, and the driver's ground rules: [T
   held name asks to overwrite, and marking it again unmarks it, so use a profile a start. A running
   `set speed` line overrides a speed key: clear the program before testing the keys.
 - **Act 2 with ideology ranks** (no cheat sets them): `toAct2`, then the driver's
-  `setIdeology({ humanist: 510 })`; anything else in the state, its `editSave`.
+  `setIdeology({ humanist: 510 })`; anything else in the state, its `editSave`. That writes the state as given: data
+  centers added there run no programs until `run.resources.processors` is raised too.
 - **A program on Tech levels** (438's `check.mjs`): the `mid_act2` checkpoint, then the
   cheat (it owns the program language already) `{ kind: 'earth_tech_row', upgrade: '<row id>' }`, which puts a track's Tech level at that
   row with no points; `hhDebug.program(0)` reads the pointer, outcomes and conditions per day.

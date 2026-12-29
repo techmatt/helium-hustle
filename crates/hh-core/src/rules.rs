@@ -94,7 +94,7 @@ impl Rules {
         // put back, whatever moved it so far, before the day's rate is taken (a quest's one-time
         // relief comes after, with the events, and counts).
         let sandbox = g.run.sandbox;
-        let sources = sandbox.then(|| g.run.boredom_sources.clone());
+        let sources = sandbox.then(|| (g.run.boredom_sources.clone(), g.run.stats.boredom_relief));
         if !sandbox {
             boredom::grow(self, g);
         }
@@ -178,7 +178,7 @@ impl Rules {
             Action::SetVariableLife { name, life } => programs::variables::set_life(self, &mut h, name, *life),
             Action::RemoveVariable { name } => programs::variables::remove_variable(self, &mut h, name),
             Action::SaveLoadout { program, slot, name } => programs::save_loadout(self, &mut h, *program, *slot, name),
-            Action::LoadLoadout { loadout, program } => programs::load_loadout(self, &mut h, *loadout, *program),
+            Action::LoadLoadout { loadout, program } => programs::load_by_hand(self, &mut h, *loadout, *program),
             Action::RenameLoadout { loadout, name } => programs::rename_loadout(self, &mut h, *loadout, name),
             Action::DeleteLoadout { loadout } => programs::delete_loadout(self, &mut h, *loadout),
             Action::ImportLibrary { library } => programs::import_library(self, &mut h, library),

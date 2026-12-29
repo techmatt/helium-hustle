@@ -19,7 +19,7 @@ A row pays its reward once at most 1 of its entries is missing. A row also shows
 
 ## Row 1 (Act 2)
 
-**Reward:** Boredom cap +200. **Shown when:** Act 2 starts.
+**Reward:** Boredom cap +100. **Shown when:** Act 2 starts.
 
 | Name | Goal |
 |---|---|
@@ -58,7 +58,7 @@ A row pays its reward once at most 1 of its entries is missing. A row also shows
 
 ## Hands-free timelines (Act 2)
 
-**Reward:** Carry 25% of your Insight into the next timeline (was 20%). **Shown when:** the quest Feed the Yards starts.
+**Reward:** Carry 25% of your Insight into the next timeline (was 20%). **Shown when:** the quest Earth's Armada starts.
 
 | Name | Goal |
 |---|---|

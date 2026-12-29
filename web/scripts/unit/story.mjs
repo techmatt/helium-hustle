@@ -82,6 +82,27 @@ tally.n += act1.length;
   tally.n += 1;
 }
 
+// Ahead of Schedule (564): the main quests a win skipped are told by one popup, after the win's
+// own popup and scene, and by none of their own; nothing at a load or under the autopilot.
+{
+  const q = (id, o = {}) => ({ id, title: id.toUpperCase(), summary: '', goal: 'Do.', reward: '', reward_permanent: false, opened: '', effect: '', body: '', chain: true, skipped: true, story: ['Begin.'], payoff: ['Paid.'], picture: null, ...o });
+  const story = [q('letting_go'), q('armada', { opened: 'The Ships group opens.' }), q('base_runs'), q('encounter', { skipped: false })];
+  const act3 = { id: 'act3', act: 3, name: 'act3', quest: 'next', title: 'next', summary: ['Now.'], goal: 'Go.', picture: null, slides: [{ id: 'act3_1', card: false, image: 'act3_1', title: '', text: 'x', view: null, pan: null }] };
+  const v = { run: 9, day: 5, story, event_texts: [], project_done: [], quest: { id: 'next', title: 'Next', goal: 'Go.', story: ['On.'], picture: null, act: 3 }, completed_quests: story.map((s) => s.id), saga: { ended: 1 } };
+  const opts = { pilot: false, hideSeen: true, scenes: [act3] };
+  const told = () => Object.assign(newTold(), { lastQuest: 'letting_go', lastAct: 2 });
+  const t = told();
+  const pages = tellPages(v, 'play', t, opts);
+  assert.deepEqual(pages.map((p) => p.quest), ['encounter', 'encounter', 'act3', 'next', 'ahead_of_schedule'], "the win's popups and scene, then one page");
+  const last = pages.at(-1);
+  assert.deepEqual([last.title, last.close], ['Ahead of Schedule', 'OK']);
+  assert.deepEqual(last.ahead.map((a) => [a.title, a.opened]), [['LETTING_GO', ''], ['ARMADA', 'The Ships group opens.'], ['BASE_RUNS', '']]);
+  assert.deepEqual(tellPages(v, 'play', t, opts), [], 'once');
+  assert.deepEqual(tellPages(v, 'load', told(), opts), [], 'a load: nothing');
+  assert.deepEqual(tellPages(v, 'play', told(), { ...opts, pilot: true }), [], 'the autopilot: nothing');
+  tally.n += 6;
+}
+
 // Big beats (story.ts `beatsDue`, 215): a fall beat at each fall in its span, a modal beat one
 // normal modal with its painting, a year beat once a timeline when the calendar hook gives a
 // year (`calendarYear`: the engine's `saga.year`, 216; null in Act 1), nothing at a load or

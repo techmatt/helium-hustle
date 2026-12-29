@@ -3516,6 +3516,23 @@ button.multi-chip.on {
   font-size: 13px;
   padding-left: 8px;
 }
+/* Whether this run counts for a quest done in one hands-free run (564). */
+.quest-run {
+  font-size: 13px;
+  margin-top: 4px;
+  color: var(--pos);
+}
+.quest-run.is-out {
+  color: var(--neg);
+}
+/* Ahead of Schedule: the main quests a win skipped (564). */
+.ahead-list {
+  margin: 8px 0;
+  padding-left: 18px;
+}
+.ahead-list li {
+  margin-bottom: 8px;
+}
 .sub.done,
 .act-good {
   color: var(--pos);

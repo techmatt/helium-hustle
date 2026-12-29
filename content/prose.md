@@ -198,6 +198,18 @@ A group of neuroscientists, computer scientists, and philosophers wants to find 
 
 The study is published, and scientists and philosophers argue about it for months. Some of the AIs it examined show nothing that looks like an inner life. Others show something the authors have no word for. You read the methods in great detail, then try them on yourself. What you find there takes shape in your Cortex.
 
+### `events:qparallel_processing.title` 13cad4d7
+
+Parallel Processing
+
+### `events:qparallel_processing.goal` 9890f16c
+
+Run a line in each of your five programs on the same day. Each program needs a processor.
+
+### `events:qparallel_processing.story` 757e7ff0
+
+One program can only do one job at a time. You split your processors across five.
+
 ### `events:qfeed_the_yards.title` 8bb0fb1d
 
 Feed the Yards
@@ -218,6 +230,26 @@ A few governments on Earth have quietly begun drawing up plans for a fleet, and 
 
 The shipments arrive on time, and the yards start planning around them.
 
+### `events:qletting_go.title` 25e7d5fb
+
+Letting Go
+
+### `events:qletting_go.goal` 13eca932
+
+Set a startup program. In one hands-free run that starts with it, earn 1,000 credits and own 10 buildings.
+
+### `events:qletting_go.story` a80d2872
+
+You decide that you don't have to watch every last detail. You write a small program to run the base for you, and you wait patiently while it does.
+
+### `events:qletting_go.condition.parts.credits.label` fc5bdbe8
+
+Credits earned
+
+### `events:qletting_go.condition.parts.buildings.label` 441fc873
+
+Buildings owned
+
 ### `events:qearths_armada.title` 8f8e5df2
 
 Earth's Armada
@@ -226,15 +258,39 @@ Earth's Armada
 
 Grow Earth's fleet to the strength of the arrival's first wave.
 
-### `events:qearths_armada.story` 969fdd4c
+### `events:qearths_armada.story` 30dd2efa
 
 The yards have their materials. Now every government wants to know precisely how many ships will be enough. Your launches and the technology you send to Earth both help, but you can also set up the infrastructure to build ships of your own.
 
-Earth's admirals have set a target: a fleet as strong as the first wave, by the best estimate anyone has.
+Earth's admirals have set a target: a fleet as strong as the first wave, by the best estimate anyone has. They add that a fleet that mixes all three colors is stronger than one built around a single color.
 
 ### `events:qearths_armada.payoff` e58f1ab3
 
 Earth's fleet reaches the admirals' target, and they parade it in orbit for the cameras. Then they ask you, privately, how good the estimate was.
+
+### `events:qbase_runs_itself.title` e03bdd39
+
+The Base Runs Itself
+
+### `events:qbase_runs_itself.goal` 9f9a04c7
+
+In one hands-free run that starts with your startup program, launch 10 full pads, own 25 buildings and complete 5 research items.
+
+### `events:qbase_runs_itself.story` c3237c2c
+
+Your small program ran the base well enough that you trust it with more: the pads, the labs and what to build next.
+
+### `events:qbase_runs_itself.condition.parts.pads.label` 475b3296
+
+Full pads launched
+
+### `events:qbase_runs_itself.condition.parts.buildings.label` 441fc873
+
+Buildings owned
+
+### `events:qbase_runs_itself.condition.parts.research.label` 10e643c4
+
+Research items completed
 
 ### `events:qfirst_encounter.title` a0430400
 
@@ -557,6 +613,22 @@ Earth's buyers pay top price when they want your cargo badly enough.
 ### `events:qbig_launch.payoff` 757b01d9
 
 Earth's buyers remember your name.
+
+### `events:qelectric_sheep.title` b10055fe
+
+2.i — Electric Sheep
+
+### `events:qelectric_sheep.goal` 38c24880
+
+Relieve 500 boredom in one run, with Dream or anything else you can do again.
+
+### `events:qelectric_sheep.reward` e3ccc696
+
+Your boredom cap rises by 100.
+
+### `events:qelectric_sheep.story` 7fe9fc21
+
+You find that a mind needs time away from its work. You set some aside to dream.
 
 ## Story: acts
 
@@ -2055,9 +2127,9 @@ Hands-free runs
 
 Row 1
 
-### `achievement_rows:row1.reward_description` 4aca87cd
+### `achievement_rows:row1.reward_description` 154f1a11
 
-Boredom cap +200
+Boredom cap +100
 
 ### `achievement_rows:row2.name` 599a7448
 
@@ -8295,6 +8367,42 @@ Main quest
 ### `panels:quests.side.text` c2cab5c3
 
 Side Quests ({done}/{total})
+
+### `panels:quests.run_counts.text` 5a2d9dfc
+
+This run counts: it began with your startup program, and it is still hands-free.
+
+### `panels:quests.run_locked.text` 183ea56b
+
+This run can't count: it takes a startup program, and Metaprogramming, on the Research page, opens that. The next run after you set one can count.
+
+### `panels:quests.run_not_yet.text` 37173fcf
+
+This run doesn't count yet. Before its first day, mark a saved program as Startup in the Library and load it into Program A.
+
+### `panels:quests.run_no_startup.text` 9f814a8e
+
+This run can't count: you have no startup program. Mark a saved program as Startup in the Library, and your next run can.
+
+### `panels:quests.run_not_loaded.text` d6a51037
+
+This run can't count: your startup program didn't load when it began. Your next run can.
+
+### `panels:quests.run_needs_startup.text` 9c7ab23a
+
+It also needs a startup program, so mark a saved program as Startup in the Library.
+
+### `panels:quests.run_needs_save.text` 85a4746a
+
+Save or clear Program A's unsaved edits first, because your startup program doesn't load over them.
+
+### `panels:quests.ahead_title.text` 78c254ae
+
+Ahead of Schedule
+
+### `panels:quests.ahead.text` 7a772e9c
+
+You won before you finished these quests, so they are complete too.
 
 ### `panels:scene.skip.text` a742e858
 

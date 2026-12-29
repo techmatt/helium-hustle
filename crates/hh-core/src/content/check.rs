@@ -50,7 +50,19 @@ impl Content {
                 !all.is_empty() && all.iter().all(|c| !matches!(c, Condition::AllOf { .. }) && self.condition_ok(c))
             }
             Condition::EarthBuilds { ship } => crate::battle::shipped().cfg.ship(ship).is_some(),
-            Condition::QuestLaunches { .. } | Condition::TalentsSpent { .. } | Condition::ShipBuilt => true,
+            Condition::QuestLaunches { .. }
+            | Condition::TalentsSpent { .. }
+            | Condition::ShipBuilt
+            | Condition::BoredomRelieved { .. }
+            | Condition::ProgramsSameDay { .. }
+            | Condition::CreditsMade { .. }
+            | Condition::BuildingsTotal { .. }
+            | Condition::FullPads { .. }
+            | Condition::ResearchDone { .. } => true,
+            Condition::HandsFreeRun { parts } => {
+                let nested = |c: &Condition| matches!(c, Condition::AllOf { .. } | Condition::HandsFreeRun { .. });
+                !parts.is_empty() && parts.iter().all(|s| !nested(&s.condition) && self.condition_ok(&s.condition))
+            }
         }
     }
 
@@ -335,6 +347,7 @@ impl Content {
                         u,
                         Unlock::Modifier { .. }
                             | Unlock::TalentPoints { .. }
+                            | Unlock::BoredomCap { .. }
                             | Unlock::FirstFullLaunch
                             | Unlock::KeepResearch { .. }
                             | Unlock::StartWith { .. }
@@ -343,7 +356,7 @@ impl Content {
             need(
                 modifier_ok,
                 format!(
-                    "{w}: modifier, talent_points, first_full_launch, keep_research and start_with unlocks are a quest's (read while completed)"
+                    "{w}: modifier, talent_points, boredom_cap, first_full_launch, keep_research and start_with unlocks are a quest's (read while completed)"
                 ),
             );
             need(
@@ -351,6 +364,10 @@ impl Content {
                 format!("{w}: bonus_ship and relieve_boredom are an on_complete (once)"),
             );
             need(!e.skips_earlier || e.is_chain(), format!("{w}: skips_earlier is a chain quest's"));
+            need(
+                e.opened.is_empty() || (e.is_chain() && e.reward.is_empty()),
+                format!("{w}: opened is for a chain quest with no reward"),
+            );
             if let Some(p) = &e.picture {
                 let slug =
                     !p.is_empty() && p.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_');
@@ -599,11 +616,12 @@ impl Content {
         ] {
             need(set.contains(flag), format!("engine flag {flag:?}: nothing in content sets it"));
         }
-        // The engine sets these itself (programs.md, *Unlock*; scouts.md; atlas.md).
+        // The engine sets these itself (programs.md, *Unlock*; scouts.md; atlas.md; career.md).
         set.extend([
             crate::modules::programs::LOGIC_FLAG,
             crate::modules::scouts::SEEN_FLAG,
             crate::modules::atlas::MET_FLAG,
+            crate::modules::career::ACT2_RETIRED_FLAG,
         ]);
         for b in &self.buildings {
             for p in b.requires.parts() {

@@ -1,0 +1,371 @@
+//! 564: Act 2's quests that teach programs, hands-free play and dreaming (2.3 Parallel
+//! Processing, 2.5 Letting Go, 2.7 The Base Runs Itself, the side quest 2.i Electric Sheep),
+//! and the skip past them.
+
+use super::support::{buy, cheat, lines, own, retire};
+use super::{act_2_lines_open, complete_chain_before, f, fall, later, open_meta, revealed, rules, set};
+use crate::action::{Action, Cheat};
+use crate::content::content;
+use crate::modules::events::{active_quest, complete_for_sim, falls, force_complete, run_standing, RunStanding};
+use crate::modules::{boredom, career, programs, projects};
+use crate::state::{Entry, HandAct, HandStep, Loadout};
+use crate::{Fx, GameState, Rules};
+
+const PARALLEL: &str = "qparallel_processing";
+const LETTING_GO: &str = "qletting_go";
+const BASE_RUNS: &str = "qbase_runs_itself";
+const SHEEP: &str = "qelectric_sheep";
+
+fn done(g: &GameState, id: &str) -> bool {
+    g.career.completed_quests.contains(id)
+}
+
+fn active(g: &GameState) -> &'static str {
+    active_quest(g).map_or("", |q| q.id.as_str())
+}
+
+fn idles(n: u32) -> Vec<Entry> {
+    vec![Entry::command("idle", n)]
+}
+
+/// Sets `program`'s lines and its processors.
+fn run_tab(r: &Rules, g: &mut GameState, program: u32, entries: Vec<Entry>, processors: u32) {
+    r.apply(g, &Action::SetProgram { program, entries }).unwrap();
+    r.apply(g, &Action::SetProcessors { program, processors }).unwrap();
+}
+
+/// Data centers for five programs and more, with the energy to run them.
+fn processors(g: &mut GameState) {
+    own(g, "data_center", 8);
+    own(g, "solar_panel", 100);
+    set(g, "energy", "100");
+}
+
+/// `id` the main quest, Metaprogramming owned, and `opening` the startup program.
+fn at(r: &Rules, id: &str, opening: Vec<Entry>) -> GameState {
+    let mut g = act_2_lines_open(r);
+    open_meta(&mut g);
+    complete_chain_before(&mut g, id);
+    g.career.library.push(Loadout::new("Opening", opening));
+    r.apply(&mut g, &Action::SetStartup { loadout: Some(0) }).unwrap();
+    g
+}
+
+/// [`at`] a run later, so the run began on the startup program, a day played.
+fn started(r: &Rules, id: &str) -> GameState {
+    let mut g = at(r, id, idles(1));
+    retire(r, &mut g);
+    r.advance(&mut g, 1);
+    assert_eq!((active(&g), run_standing(&g)), (id, RunStanding::Counts));
+    g
+}
+
+/// The main quest's standing and its parts done, as the view tells them.
+fn shown(r: &Rules, g: &GameState) -> (&'static str, Vec<bool>) {
+    let q = r.view(g).quest.unwrap();
+    (q.run.unwrap().standing, q.sub_objectives.iter().map(|s| s.done).collect())
+}
+
+/// Past both of 2.5's numbers.
+fn pass_letting_go(g: &mut GameState) {
+    g.run.stats.credits_earned = f("5000");
+    own(g, "solar_panel", 12);
+}
+
+#[test]
+fn parallel_processing_wants_a_line_that_takes_a_day_in_each_of_five_programs() {
+    let r = rules();
+    let mut g = revealed(&r, 3);
+    complete_chain_before(&mut g, PARALLEL);
+    processors(&mut g);
+    for p in 0..5 {
+        run_tab(&r, &mut g, p, idles(1), u32::from(p < 4));
+    }
+    r.advance(&mut g, 1);
+    assert!(!done(&g, PARALLEL), "Program E has no processor");
+    let p = r.view(&g).quest.unwrap().progress.unwrap();
+    assert_eq!((p.now, p.target), (f("4"), f("5")));
+    let note = lines(&r, &g, "# later");
+    run_tab(&r, &mut g, 4, note, 1);
+    r.advance(&mut g, 2);
+    assert!(!done(&g, PARALLEL), "a note is free");
+    run_tab(&r, &mut g, 4, idles(1), 1);
+    r.advance(&mut g, 1);
+    assert!(done(&g, PARALLEL), "five on one day");
+    assert_eq!(active(&g), "qfeed_the_yards");
+}
+
+/// Five programs already running as the quest opens complete it at once.
+#[test]
+fn parallel_processing_counts_programs_already_running() {
+    let r = rules();
+    let mut g = revealed(&r, 3);
+    complete_chain_before(&mut g, "qartificial_cognition");
+    processors(&mut g);
+    for p in 0..5 {
+        run_tab(&r, &mut g, p, idles(1), 1);
+    }
+    r.advance(&mut g, 2);
+    assert_eq!(active(&g), "qartificial_cognition");
+    force_complete(&r, &mut g).unwrap();
+    r.advance(&mut g, 1);
+    assert_eq!(active(&g), "qfeed_the_yards");
+}
+
+/// Parts met in two different runs don't complete 2.5; both in one do.
+#[test]
+fn letting_go_wants_both_parts_in_one_run() {
+    let r = rules();
+    let mut g = started(&r, LETTING_GO);
+    assert_eq!(shown(&r, &g), ("counts", vec![false, false]));
+    g.run.stats.credits_earned = f("1000");
+    r.advance(&mut g, 1);
+    assert_eq!(shown(&r, &g), ("counts", vec![true, false]));
+    retire(&r, &mut g);
+    own(&mut g, "solar_panel", 12);
+    r.advance(&mut g, 1);
+    assert!(!done(&g, LETTING_GO), "the last run's credits are gone");
+    assert_eq!(shown(&r, &g), ("counts", vec![false, true]));
+    g.run.stats.credits_earned = f("1000");
+    r.advance(&mut g, 1);
+    assert!(done(&g, LETTING_GO));
+    assert_eq!(active(&g), "qearths_armada");
+}
+
+/// A run already past the numbers completes 2.5 as it opens; one that ended before doesn't.
+#[test]
+fn letting_go_counts_the_run_it_opens_in_and_none_before() {
+    let r = rules();
+    let mut g = started(&r, "qfeed_the_yards");
+    pass_letting_go(&mut g);
+    r.advance(&mut g, 1);
+    let mut ended = g.clone();
+    force_complete(&r, &mut g).unwrap();
+    r.advance(&mut g, 1);
+    assert!(done(&g, LETTING_GO), "as it opens");
+    retire(&r, &mut ended);
+    force_complete(&r, &mut ended).unwrap();
+    r.advance(&mut ended, 1);
+    assert_eq!(active(&ended), LETTING_GO, "that run is over");
+}
+
+/// Each reason a run can't count, and what lifts it.
+#[test]
+fn a_run_says_why_it_cannot_count() {
+    let r = rules();
+    let mut g = revealed(&r, 3);
+    complete_chain_before(&mut g, LETTING_GO);
+    assert_eq!(shown(&r, &g).0, "locked", "no Metaprogramming");
+    open_meta(&mut g);
+    assert_eq!(shown(&r, &g).0, "no_startup");
+    let needs = |g: &GameState| r.view(g).quest.unwrap().run.unwrap().needs;
+    assert_eq!(needs(&g), None);
+    let mut g = at(&r, LETTING_GO, idles(1));
+    // Both goals met in a run that can't count complete nothing.
+    pass_letting_go(&mut g);
+    r.advance(&mut g, 1);
+    assert_eq!(shown(&r, &g), ("not_loaded", vec![false, false]), "marked after the run began");
+    // Program A's unsaved edits hold the startup program back.
+    r.apply(&mut g, &Action::SetProgram { program: 0, entries: idles(9) }).unwrap();
+    assert_eq!(needs(&g), Some("save"));
+    retire(&r, &mut g);
+    assert_eq!(shown(&r, &g).0, "not_yet");
+    // Loaded by hand before the first day, into A, it counts (Matt); a day later it doesn't.
+    let load = |g: &mut GameState, program| r.apply(g, &Action::LoadLoadout { loadout: 0, program }).unwrap();
+    let mut late = g.clone();
+    load(&mut g, 1);
+    assert_eq!(shown(&r, &g).0, "not_yet", "into Program B");
+    load(&mut g, 0);
+    r.advance(&mut g, 1);
+    assert_eq!(shown(&r, &g).0, "counts");
+    r.advance(&mut late, 1);
+    assert_eq!((shown(&r, &late).0, needs(&late)), ("not_loaded", Some("save")));
+    load(&mut late, 0);
+    assert_eq!((shown(&r, &late).0, needs(&late)), ("not_loaded", None));
+}
+
+/// Before the first day, what Program A holds decides: marked after the load counts, another
+/// program loaded over it doesn't.
+#[test]
+fn before_the_first_day_program_a_decides_what_the_run_begins_on() {
+    let r = rules();
+    let mut g = started(&r, LETTING_GO);
+    g.career.library.push(Loadout::new("Other", idles(4)));
+    retire(&r, &mut g);
+    assert_eq!(shown(&r, &g).0, "counts");
+    r.apply(&mut g, &Action::LoadLoadout { loadout: 1, program: 0 }).unwrap();
+    assert_eq!(shown(&r, &g).0, "not_yet");
+    r.apply(&mut g, &Action::SetStartup { loadout: Some(1) }).unwrap();
+    assert_eq!(shown(&r, &g).0, "counts");
+    r.apply(&mut g, &Action::SetStartup { loadout: None }).unwrap();
+    assert_eq!(shown(&r, &g).0, "not_yet");
+}
+
+/// An action by hand after the first day stops the run from counting, and the quest says which
+/// and when; the next run counts again.
+#[test]
+fn an_action_by_hand_ends_a_run_for_letting_go_and_is_named() {
+    let r = rules();
+    let mut g = started(&r, LETTING_GO);
+    for res in ["credits", "titanium", "land"] {
+        set(&mut g, res, "50");
+    }
+    r.apply(&mut g, &buy("solar_panel")).unwrap();
+    let run = r.view(&g).quest.unwrap().run.unwrap();
+    let step = HandStep { what: HandAct::Building, run: g.career.run_number, day: 2 };
+    assert_eq!((run.standing, run.ended), ("by_hand", Some(step)));
+    pass_letting_go(&mut g);
+    r.advance(&mut g, 1);
+    assert_eq!(shown(&r, &g), ("by_hand", vec![false, false]));
+    assert!(!done(&g, LETTING_GO));
+    let needs = |g: &GameState| r.view(g).quest.unwrap().run.unwrap().needs;
+    assert_eq!(needs(&g), None);
+    let mut unmarked = g.clone();
+    r.apply(&mut unmarked, &Action::SetStartup { loadout: None }).unwrap();
+    assert_eq!((shown(&r, &unmarked).0, needs(&unmarked)), ("by_hand", Some("startup")));
+    retire(&r, &mut g);
+    assert_eq!(shown(&r, &g).0, "counts");
+}
+
+/// 2.7 opens in timeline 1 as Armada completes, its three parts hold in one run, and First
+/// Encounter follows it once Earth has fallen.
+#[test]
+fn the_base_runs_itself_opens_in_timeline_1_and_first_encounter_follows() {
+    let r = rules();
+    let mut g = started(&r, "qearths_armada");
+    force_complete(&r, &mut g).unwrap();
+    assert_eq!((active(&g), falls(&g)), (BASE_RUNS, 0), "in timeline 1");
+    g.run.stats.full_pads.insert("he3".into(), 6);
+    g.run.stats.full_pads.insert("titanium".into(), 4);
+    own(&mut g, "solar_panel", 30);
+    g.run.stats.research_completed = 4;
+    r.advance(&mut g, 1);
+    assert_eq!(shown(&r, &g), ("counts", vec![true, true, false]));
+    g.run.stats.research_completed = 5;
+    r.advance(&mut g, 1);
+    assert!(done(&g, BASE_RUNS));
+    assert_eq!(active(&g), "", "First Encounter waits for Earth's first fall");
+    fall(&r, &mut g);
+    r.advance(&mut g, 1);
+    assert_eq!(active(&g), "qfirst_encounter");
+}
+
+/// Beating wave 1 with 2.5 to 2.7 unfinished completes them, marked as skipped with no note,
+/// and opens the Ships group. (The page's one popup: web/scripts/unit/story.mjs.)
+#[test]
+fn a_won_wave_1_skips_the_teaching_quests_and_opens_the_ships_group() {
+    let r = rules();
+    let mut g = revealed(&r, 3);
+    complete_chain_before(&mut g, LETTING_GO);
+    cheat(&r, &mut g, Cheat::Warships { count: 4 });
+    cheat(&r, &mut g, Cheat::ToArrival);
+    r.advance(&mut g, 1);
+    assert_eq!((falls(&g), active(&g)), (1, LETTING_GO), "a fall skips nothing");
+    let cutter = content().project("ship_cutter").unwrap();
+    assert!(!projects::unlocked(&r, &g, cutter));
+    let notes = g.career.log.len();
+    cheat(&r, &mut g, Cheat::Warships { count: super::arrival::STRONG });
+    cheat(&r, &mut g, Cheat::ToArrival);
+    r.advance(&mut g, 2);
+    assert_eq!(active(&g), "qsilenced");
+    assert!(projects::unlocked(&r, &g, cutter), "the Ships group is open");
+    let log = g.career.log[notes..].iter().filter(|e| e.kind == "quest");
+    assert_eq!(log.map(|e| e.id.as_str()).collect::<Vec<_>>(), ["qfirst_encounter"]);
+    let story = r.view(&g).story.into_inner();
+    let skipped: Vec<(&str, &str)> = story.iter().filter(|s| s.skipped).map(|s| (s.id, s.opened)).collect();
+    let ships = "The Ships group opens on the Projects screen.";
+    assert_eq!(skipped, [(LETTING_GO, ""), ("qearths_armada", ships), (BASE_RUNS, "")]);
+}
+
+/// 2.i opens at the first retirement within Act 2 (not Act 1's end: story.rs), counts what a
+/// repeatable source really took off, and its cap holds for good.
+#[test]
+fn electric_sheep_opens_at_a_retirement_in_act_2_and_keeps_its_cap() {
+    let r = rules();
+    let open = |g: &GameState| r.view(g).side_quests.iter().any(|q| q.id == SHEEP);
+    let relief = |g: &GameState| g.run.stats.boredom_relief;
+    let mut g = later(&r, 3);
+    complete_chain_before(&mut g, "qexperiments_service");
+    r.advance(&mut g, 1);
+    assert!(!open(&g), "not before a retirement");
+    retire(&r, &mut g);
+    r.advance(&mut g, 1);
+    assert!(open(&g));
+    let cap = boredom::cap(&r, &g).unwrap();
+    // A Dream worth more than what is left takes what is left.
+    g.run.research.insert("dream_protocols".into());
+    set(&mut g, "boredom", "0.4");
+    set(&mut g, "energy", "100");
+    set(&mut g, "he3", "10");
+    let was = relief(&g);
+    let dream = content().commands.iter().find(|c| c.id == "dream").unwrap();
+    programs::execute(&r, &mut g, dream, "program:0", "program:0:0", Default::default());
+    assert_eq!((relief(&g) - was, g.amount("boredom")), (f("0.4"), Fx::ZERO));
+    g.run.stats.boredom_relief = f("499");
+    r.advance(&mut g, 1);
+    assert!(!done(&g, SHEEP));
+    g.run.stats.boredom_relief = f("500");
+    r.advance(&mut g, 1);
+    assert!(done(&g, SHEEP));
+    let raised = Some(cap + f("100"));
+    assert_eq!(boredom::cap(&r, &g), raised);
+    retire(&r, &mut g);
+    assert_eq!(boredom::cap(&r, &g), raised, "after a retirement");
+    assert_eq!(relief(&g), Fx::ZERO, "a new run counts from 0");
+    fall(&r, &mut g);
+    assert_eq!(boredom::cap(&r, &g), raised, "after a fall");
+}
+
+/// The Lunar Frontier's one-time 400 never counts, nor does a day in Sandbox.
+#[test]
+fn electric_sheep_ignores_the_lunar_frontier_and_sandbox() {
+    let r = rules();
+    let mut g = revealed(&r, 3);
+    g.career.flags.insert(career::ACT2_RETIRED_FLAG.into());
+    complete_chain_before(&mut g, "qexperiments_service");
+    set(&mut g, "boredom", "700");
+    force_complete(&r, &mut g).unwrap();
+    assert_eq!(g.amount("boredom"), f("300"), "400 off");
+    assert_eq!(g.run.stats.boredom_relief, Fx::ZERO);
+    own(&mut g, "recreation_dome", 2);
+    own(&mut g, "solar_panel", 40);
+    set(&mut g, "energy", "100");
+    cheat(&r, &mut g, Cheat::Sandbox { on: true });
+    r.advance(&mut g, 3);
+    assert_eq!(g.run.stats.boredom_relief, Fx::ZERO, "frozen");
+    cheat(&r, &mut g, Cheat::Sandbox { on: false });
+    r.advance(&mut g, 1);
+    assert!(g.run.stats.boredom_relief > Fx::ZERO, "the domes' cut");
+}
+
+/// The sim players' special case completes the three teaching quests and refuses any other.
+#[test]
+fn a_sim_player_skips_only_the_teaching_quests() {
+    let r = rules();
+    let teaching = [PARALLEL, LETTING_GO, BASE_RUNS];
+    for id in ["qartificial_cognition", PARALLEL, "qfeed_the_yards", LETTING_GO, "qearths_armada", BASE_RUNS] {
+        let mut g = revealed(&r, 3);
+        complete_chain_before(&mut g, id);
+        let takes = teaching.contains(&id);
+        assert_eq!((complete_for_sim(&mut g).is_ok(), done(&g, id)), (takes, takes), "{id}");
+        assert!(!g.cheated, "a sim player's game stays unmarked");
+    }
+}
+
+/// A startup program of a few lines finishes 2.5 in a run nobody touches.
+#[test]
+fn a_small_startup_program_finishes_letting_go() {
+    let r = rules();
+    let text = "6x sell cloud compute\n2x buy titanium\nbuild solar panel\nbuild excavator";
+    let opening = lines(&r, &act_2_lines_open(&r), text);
+    let mut g = at(&r, LETTING_GO, opening);
+    retire(&r, &mut g);
+    for _ in 0..1500 {
+        r.advance(&mut g, 1);
+        if done(&g, LETTING_GO) {
+            return;
+        }
+        assert_eq!(run_standing(&g), RunStanding::Counts);
+    }
+    panic!("{:?} credits made, {:?}", g.run.stats.credits_earned, g.run.buildings);
+}

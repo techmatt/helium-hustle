@@ -62,6 +62,11 @@ pub struct Player<'a> {
 
 impl<'a> Player<'a> {
     pub fn new(s: &'a mut Session) -> Self {
+        // 564 (Matt): no sim player plays for the main quests that teach a person to run the base
+        // by program: one completes as the player next looks.
+        while hh_core::modules::events::active_quest(&s.state).is_some_and(hh_core::modules::events::sim_completes) {
+            s.apply(&Action::Cheat { cheat: hh_core::Cheat::SimQuest }).expect("the main quest is one it completes");
+        }
         Player { s, view: None, applied: 0, refused: None, hold: false, no_peek: false, stale: false, watch: None }
     }
 

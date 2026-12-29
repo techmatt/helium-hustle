@@ -60,7 +60,7 @@ beats, quest line, side quests and unlocks, and its pads.
   is appeasement ([adversaries.md](adversaries.md)). Speculators are Act 1's adversary.
 - **Side quests give permanent rewards (2026-11-25, placeholders).** They outlive every reset,
   as completions do (goals and rewards' numbers: `content/events.json`). Act 1 has none since
-  Big Launch moved to Act 2 (Matt, Dec 26; 513: [act2.md](act2.md)). 2.a Full Cluster (Act 2 since 288): research 12
+  Big Launch moved to Act 2 (Matt, Dec 26; 513: [act2-quests.md](act2-quests.md)). 2.a Full Cluster (Act 2 since 288): research 12
   items in one run (Matt, 2026-11-26); every run starts with some science. 2.b Friends
   Everywhere (Matt, Dec 24; 489): it starts in timeline 2 and asks for rank 5 on each axis in a
   single timeline, any runs of it; a save that completed it keeps it; ideology

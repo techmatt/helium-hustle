@@ -48,7 +48,7 @@ built: [rules/production.md](../rules/production.md); the battle they feed:
 - **The Orbital Drydock (Matt, Dec 28; 550; [rules/projects-rows.md](../rules/projects-rows.md)).** A repeatable
   project, +5% shipyard output a copy, copies adding to each other, ×1.3 a copy in price (×1.25 until 551). It belongs to
   the timeline, like the Science Institute Grant: copies and grown price last through retirements and go
-  with a fall. The idea is to buy a few early in a timeline, before they get too dear: about 3 to 5 for skilled, 1 or 2 for casual, later ones losing to a ship of one's own (Matt, Dec 28; 551). Open once 2.3 Feed
+  with a fall. The idea is to buy a few early in a timeline, before they get too dear: about 3 to 5 for skilled, 1 or 2 for casual, later ones losing to a ship of one's own (Matt, Dec 28; 551). Open once 2.4 Feed
   the Yards is done, and from day 0 of every later timeline. Its price binds, not the daily limit: any copy can be paid
   in about three years. In the story the player builds the drydock and hands it to Earth; the text needn't go into the
   handing over. It is bought, never given, so "Earth never gets stronger from losing" ([battle.md](battle.md)) stands.

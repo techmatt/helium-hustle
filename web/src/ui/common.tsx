@@ -2,7 +2,7 @@
 
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { type Amounts, type CommandView, type Fx, type LineMath, type ProgressView, type QuestView, type SentCredits, type ShortView, type View } from '../engine';
+import { type Amounts, type CommandView, type Fx, type HandAct, type HandStep, type LineMath, type ProgressView, type QuestRunView, type QuestView, type SentCredits, type ShortView, type View } from '../engine';
 import { boredomAmount, capitalize, held, heldSome, num, percentChange, signed } from '../format';
 import { fillParts, panelRow, panelText } from '../panelText';
 import { storageGet, storageSet } from '../save';
@@ -202,7 +202,60 @@ export function QuestTitle({ q }: { q: QuestView }) {
   );
 }
 
-/** The main-story quest's progress: its bar, or its sub-objectives. */
+/** What the player did by hand, as a `panels.json` row's id. */
+export const HAND_TEXT: Record<HandAct, string> = {
+  program: 'achievements.hand_program',
+  load: 'achievements.hand_load',
+  processors: 'achievements.hand_processors',
+  variable: 'achievements.hand_variable',
+  building: 'achievements.hand_building',
+  running: 'achievements.hand_running',
+  land: 'achievements.hand_land',
+  research: 'achievements.hand_research',
+  fund: 'achievements.hand_fund',
+  atlas: 'achievements.hand_atlas',
+  earth_tech: 'achievements.hand_earth_tech',
+  talents: 'achievements.hand_talents',
+  launch: 'achievements.hand_launch',
+  pads: 'achievements.hand_pads',
+  loading_priority: 'achievements.hand_loading_priority',
+  mass_driver: 'achievements.hand_mass_driver',
+  retire: 'achievements.hand_retire',
+};
+
+/** What ended a hands-free run, when, and that the next can be one: the marker's hover (532). */
+export function handRunText(step: HandStep): string {
+  return panelText('achievements.run_ended_why', { what: panelText(HAND_TEXT[step.what]), day: step.day });
+}
+
+/** Each standing of a run toward such a quest, but `by_hand`, as a `panels.json` row's id. */
+const RUN_TEXT: Record<Exclude<QuestRunView['standing'], 'by_hand'>, string> = {
+  counts: 'quests.run_counts',
+  locked: 'quests.run_locked',
+  not_yet: 'quests.run_not_yet',
+  no_startup: 'quests.run_no_startup',
+  not_loaded: 'quests.run_not_loaded',
+};
+
+const NEEDS_TEXT: Record<NonNullable<QuestRunView['needs']>, string> = {
+  startup: 'quests.run_needs_startup',
+  save: 'quests.run_needs_save',
+};
+
+/** (564) Under a quest done in one hands-free run on the startup program: whether this run
+ * counts, or why it can't and that a later one can. */
+function QuestRun({ run }: { run: QuestRunView }) {
+  const text = run.standing === 'by_hand' ? handRunText(run.ended!) : panelText(RUN_TEXT[run.standing]);
+  return (
+    <div class={`quest-run${run.standing === 'counts' ? '' : ' is-out'}`} data-testid="quest-run" data-standing={run.standing}>
+      {run.standing === 'counts' ? '✓' : run.standing === 'not_yet' ? '○' : '✗'} {text}
+      {run.needs && ` ${panelText(NEEDS_TEXT[run.needs])}`}
+    </div>
+  );
+}
+
+/** The main-story quest's progress: its bar, or its sub-objectives, and whether this run counts
+ * where the goal takes a hands-free one (564). */
 export function QuestProgress({ q }: { q: QuestView }) {
   const subs = q.sub_objectives;
   return (
@@ -221,6 +274,7 @@ export function QuestProgress({ q }: { q: QuestView }) {
           )}
         </div>
       ))}
+      {q.run && <QuestRun run={q.run} />}
     </>
   );
 }

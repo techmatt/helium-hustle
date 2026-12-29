@@ -1063,6 +1063,8 @@ export interface QuestView {
   story: string[];
   progress: ProgressView | null;
   sub_objectives: { id: string; label: string; done: boolean; progress: ProgressView | null }[];
+  /** (564) A quest done in one hands-free run on the startup program: whether this run counts. */
+  run: QuestRunView | null;
   /** The design doc's beat id (`1.6`), if it carries one. */
   beat: string | null;
   /** The act it belongs to. */
@@ -1071,6 +1073,15 @@ export interface QuestView {
   more: boolean;
   /** Its picture's file stem in `src/assets/quests/` (`questPicture`), null when it has none. */
   picture: string | null;
+}
+
+/** (564) Whether this run counts for such a quest, or why it can't. */
+export interface QuestRunView {
+  standing: 'counts' | 'locked' | 'not_yet' | 'no_startup' | 'not_loaded' | 'by_hand';
+  /** What the player did by hand, on `by_hand`. */
+  ended: HandStep | null;
+  /** What the next run needs besides: a startup program, or Program A's edits saved. */
+  needs: 'startup' | 'save' | null;
 }
 
 export interface StoryView {
@@ -1100,8 +1111,11 @@ export interface StoryView {
   act?: number | null;
   /** A quest's picture's file stem (`questPicture`), null when it has none. */
   picture?: string | null;
-  /** A chain quest a later quest's goal skipped (299): completed, told by no popup. */
+  /** A chain quest a later quest's goal skipped (299): completed, told by no popup of its own but
+   * listed in Ahead of Schedule (564). */
   skipped?: boolean;
+  /** What a chain quest with no reward opened, for that popup (empty: nothing). */
+  opened?: string;
   /** The day a one-off event fired this run; null on a quest. */
   day?: number | null;
 }

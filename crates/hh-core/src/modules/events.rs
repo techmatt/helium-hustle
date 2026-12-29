@@ -8,6 +8,9 @@ use crate::fx::Fx;
 use crate::rules::Rules;
 use crate::state::GameState;
 
+/// The flow source of what a quest or event gives or takes.
+pub const SOURCE: &str = "event";
+
 pub static DEF: ModuleDef = ModuleDef {
     id: "events",
     variants: &[VariantDef {
@@ -61,7 +64,7 @@ fn wave_won(g: &GameState, wave: u32) -> bool {
 
 /// The active quest: the first quest in file order not yet completed whose
 /// trigger has happened. None while the next one's `fell` trigger waits for a timeline to
-/// end (2.5 First Encounter in timeline 1).
+/// end (2.8 First Encounter in timeline 1).
 pub fn active_quest(g: &GameState) -> Option<&'static Event> {
     content()
         .events
@@ -149,6 +152,78 @@ pub fn holds(r: &Rules, g: &GameState, quest: &str, c: &Condition) -> bool {
         Condition::QuestLaunches { count } => g.saga.timeline.as_ref().is_some_and(|t| t.quest_launches >= *count),
         Condition::TalentsSpent { count } => super::cortex::spent(&g.career.cortex) >= *count,
         Condition::ShipBuilt => super::projects::ships_built(g) > 0,
+        Condition::ProgramsSameDay { count } => programs_today(g) >= *count,
+        Condition::HandsFreeRun { parts } => {
+            run_standing(g) == RunStanding::Counts && parts.iter().all(|s| holds(r, g, quest, &s.condition))
+        }
+        Condition::BoredomRelieved { amount } => g.run.stats.boredom_relief >= *amount,
+        Condition::CreditsMade { amount } => g.run.stats.credits_earned >= *amount,
+        Condition::BuildingsTotal { count } => buildings_total(g) >= u64::from(*count),
+        Condition::FullPads { count } => full_pads(g) >= u64::from(*count),
+        Condition::ResearchDone { count } => g.run.stats.research_completed >= *count,
+    }
+}
+
+/// (564) What stands between a run that can't count and the next one, beyond its own reason: no
+/// startup program (`startup`), or edits in Program A it won't load over (`save`).
+pub fn next_run_needs(r: &Rules, g: &GameState) -> Option<&'static str> {
+    use RunStanding as S;
+    let standing = run_standing(g);
+    if matches!(standing, S::Counts | S::Locked | S::NotYet) {
+        None
+    } else if g.career.startup.is_none() && standing != S::NoStartup {
+        Some("startup")
+    } else {
+        super::programs::startup_blocked(r, g).then_some("save")
+    }
+}
+
+/// (564) The programs that each ran, today, a line that takes its program's day: a free line
+/// (a note, a locked line, an `else`) never enters the tally, a line that fails does.
+fn programs_today(g: &GameState) -> u32 {
+    g.run.today.steps.values().filter(|t| t.taken > 0).count() as u32
+}
+
+/// Every building owned now, granted ones included (in u64: a scenario's counts may sit near
+/// `u32::MAX`).
+pub(super) fn buildings_total(g: &GameState) -> u64 {
+    g.run.buildings.values().map(|h| u64::from(h.owned)).sum()
+}
+
+/// Pads launched full this run, every good's.
+fn full_pads(g: &GameState) -> u64 {
+    g.run.stats.full_pads.values().map(|&n| u64::from(n)).sum()
+}
+
+/// (564) Whether this run counts for a `hands_free_run` quest and, when it can't, why.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RunStanding {
+    Counts,
+    /// Metaprogramming, which opens the startup program, isn't owned.
+    Locked,
+    /// Before the run's first day, the startup program not in Program A: loading it there still counts.
+    NotYet,
+    /// No saved program is marked as the startup program.
+    NoStartup,
+    /// The run didn't begin on the startup program.
+    NotLoaded,
+    /// What the player did by hand after the run's first day.
+    ByHand(crate::state::HandStep),
+}
+
+/// The run's [`RunStanding`]: it counts while it began on the startup program
+/// (`Run::startup_loaded`) and is still hands-free (`achievements::run_hands_free`).
+pub fn run_standing(g: &GameState) -> RunStanding {
+    if g.run.startup_loaded {
+        g.run.hand.map_or(RunStanding::Counts, RunStanding::ByHand)
+    } else if !super::programs::meta_open(g) {
+        RunStanding::Locked
+    } else if g.run.day == 0 {
+        RunStanding::NotYet
+    } else if g.career.startup.is_none() {
+        RunStanding::NoStartup
+    } else {
+        RunStanding::NotLoaded
     }
 }
 
@@ -202,6 +277,12 @@ pub fn progress(r: &Rules, g: &GameState, c: &Condition) -> Option<(Fx, Fx)> {
         Condition::TalentsSpent { count } => {
             Some((n(super::cortex::spent(&g.career.cortex).into()), n((*count).into())))
         }
+        Condition::ProgramsSameDay { count } => Some((n(programs_today(g).into()), n((*count).into()))),
+        Condition::BoredomRelieved { amount } => Some((g.run.stats.boredom_relief, *amount)),
+        Condition::CreditsMade { amount } => Some((g.run.stats.credits_earned, *amount)),
+        Condition::BuildingsTotal { count } => Some((n(buildings_total(g)), n((*count).into()))),
+        Condition::FullPads { count } => Some((n(full_pads(g)), n((*count).into()))),
+        Condition::ResearchDone { count } => Some((n(g.run.stats.research_completed.into()), n((*count).into()))),
         _ => None,
     }
 }
@@ -248,6 +329,13 @@ pub fn kind(c: &Condition) -> &'static str {
         Condition::QuestLaunches { .. } => "quest_launches",
         Condition::TalentsSpent { .. } => "talents_spent",
         Condition::ShipBuilt => "ship_built",
+        Condition::ProgramsSameDay { .. } => "programs_same_day",
+        Condition::HandsFreeRun { .. } => "hands_free_run",
+        Condition::BoredomRelieved { .. } => "boredom_relieved",
+        Condition::CreditsMade { .. } => "credits_made",
+        Condition::BuildingsTotal { .. } => "buildings_total",
+        Condition::FullPads { .. } => "full_pads",
+        Condition::ResearchDone { .. } => "research_done",
     }
 }
 
@@ -275,7 +363,7 @@ fn one_off_done(g: &GameState, e: &Event) -> bool {
 /// An event's grant of `amount` of `resource` (its flow tracked as the event's).
 fn grant(g: &mut GameState, resource: &str, amount: Fx) {
     g.add(resource, amount);
-    g.track("event", resource, amount, Fx::ZERO);
+    g.track(SOURCE, resource, amount, Fx::ZERO);
 }
 
 /// A quest's one-time relief (548, The Lunar Frontier's): `amount` off the run's boredom, never
@@ -283,7 +371,7 @@ fn grant(g: &mut GameState, resource: &str, amount: Fx) {
 fn relieve_boredom(g: &mut GameState, amount: Fx) {
     let off = amount.min(g.amount(super::economy::BOREDOM)).max(Fx::ZERO);
     g.add(super::economy::BOREDOM, -off);
-    g.track("event", super::economy::BOREDOM, Fx::ZERO, off);
+    g.track(SOURCE, super::economy::BOREDOM, Fx::ZERO, off);
 }
 
 /// The lowest of the career's best ranks over the axes.
@@ -331,8 +419,8 @@ pub fn apply_unlocks(g: &mut GameState, e: &Event) {
                 grant(g, resource, *amount);
             }
             Unlock::KeepResearch { research } => super::projects::grant_research(g, research),
-            // Read live while the quest is completed (modifiers.rs; `talent_points`).
-            Unlock::Modifier { .. } | Unlock::TalentPoints { .. } => {}
+            // Read live while the quest is completed (modifiers.rs; `talent_points`; `boredom_cap_add`).
+            Unlock::Modifier { .. } | Unlock::TalentPoints { .. } | Unlock::BoredomCap { .. } => {}
             // A run's start's alone ([`reapply`]).
             Unlock::StartWith { .. } | Unlock::FirstFullLaunch => {}
             // An `on_complete`'s, once ([`complete`]).
@@ -390,6 +478,24 @@ pub fn talent_points(g: &GameState) -> u32 {
             .collect()
     });
     give.iter().filter(|(id, _)| g.career.completed_quests.contains(*id)).map(|&(_, n)| n).sum()
+}
+
+/// What completed quests' `boredom_cap` unlocks add to the boredom cap (564: Electric Sheep), for
+/// good, as [`talent_points`].
+pub fn boredom_cap_add(g: &GameState) -> Fx {
+    // Found once: the cap is asked several times a day.
+    static GIVE: std::sync::OnceLock<Vec<(&'static str, Fx)>> = std::sync::OnceLock::new();
+    let give = GIVE.get_or_init(|| {
+        let of = |e: &'static Event| {
+            e.unlocks.iter().filter_map(move |u| match u {
+                Unlock::BoredomCap { amount } => Some((e.id.as_str(), *amount)),
+                _ => None,
+            })
+        };
+        content().events.iter().flat_map(of).collect()
+    });
+    let held = give.iter().filter(|(id, _)| g.career.completed_quests.contains(*id));
+    held.fold(Fx::ZERO, |sum, &(_, n)| sum + n)
 }
 
 /// The quest whose reward sells a run's first full launch at 100% demand (513: Big Launch).
@@ -451,9 +557,10 @@ fn skipper(r: &Rules, g: &GameState, q: &Event) -> Option<&'static Event> {
         })
 }
 
-/// Every unfinished chain quest before `s` completes silently (299): completed
-/// with its rewards and unlocks, but no note, so no popup, scene or Events line;
-/// each is marked skipped for the view. `s` then completes in play as usual.
+/// Every unfinished chain quest before `s` completes (299): completed with its rewards and
+/// unlocks, but no note, so no popup or scene of its own and no Events line; each is marked
+/// skipped for the view, whose page lists them in one popup (564: Ahead of Schedule). `s` then
+/// completes in play as usual.
 fn skip_to(r: &Rules, g: &mut GameState, s: &Event) {
     for e in content().events.iter().filter(|e| e.is_chain()).take_while(|e| e.id != s.id) {
         if g.career.completed_quests.contains(&e.id) {
@@ -498,6 +605,23 @@ pub(crate) fn force_complete(r: &Rules, g: &mut GameState) -> Result<(), String>
         super::timeline::tick(r, g);
     }
     Ok(())
+}
+
+/// (564, `Cheat::SimQuest`) The active main quest completes if it is one the sim players don't
+/// play for: a `programs_same_day` or `hands_free_run` goal. Refused on any other.
+pub(crate) fn complete_for_sim(g: &mut GameState) -> Result<(), String> {
+    match active_quest(g).filter(|q| sim_completes(q)) {
+        Some(q) => {
+            complete(g, q);
+            Ok(())
+        }
+        None => Err("cheat: the main quest is none a sim player skips".into()),
+    }
+}
+
+/// A quest [`complete_for_sim`] completes: one that teaches a person to run the base by program.
+pub fn sim_completes(q: &Event) -> bool {
+    matches!(q.condition, Condition::ProgramsSameDay { .. } | Condition::HandsFreeRun { .. })
 }
 
 /// End of tick: the active quest completes if its condition holds (and the

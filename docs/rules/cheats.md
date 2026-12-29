@@ -32,8 +32,12 @@ or before the one it builds on): how the saved Act 2 starts own the five of [res
 its lasting reward holds from now, as on a run's day 0; what a completion gives once (2.d's ship)
 is not given; nothing for one already completed, refused on any other event. The "Mid-Act 2"
 start's override, no accelerator.
+**Sim quest** (564, `sim_quest`) completes the main quest if its goal is `programs_same_day` or
+`hands_free_run` (2.3, 2.5, 2.7), refused on any other: the sim players', and the live autoplayer's
+while it plays, at the player's next look after each opens (`agents::Player::new`). It is no
+accelerator, and the one cheat that doesn't set `cheated`.
 The cheats' numbers are debug constants in
-`cheat.rs`, not config. Any cheat sets the
+`cheat.rs`, not config. Any cheat but Sim quest sets the
 state's `cheated` mark for good (absent from an honest game's JSON; shown only in the
 debug info); no rule reads it.
 
@@ -46,7 +50,7 @@ where a sim player took over toward a target; its actions follow as any others. 
 also sets `accelerated` (absent while false), which `hh-sim vs-human` refuses; so do the
 cheat building, complete research and quest, and the debug timeline's warships and jump
 (`cheat::accelerates`, the one list). No honest
-game, the golden or a report uses a cheat, so none moves `RULES_REVISION`.
+game, the golden or a report uses a cheat (but the sim players' Sim quest), so none moves `RULES_REVISION`.
 
 ## Sandbox
 

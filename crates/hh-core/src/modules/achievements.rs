@@ -327,8 +327,7 @@ pub fn standing(r: &Rules, g: &GameState, c: &C) -> Option<(Fx, Fx)> {
         }
         C::RunDays { days } => (whole(g.run.day as i64), whole(*days as i64)),
         C::BuildingsByDay { at_least, .. } => {
-            // `owned` counts the granted copies too. In u64: a scenario's counts may sit near u32::MAX.
-            let owned: u64 = g.run.buildings.values().map(|h| u64::from(h.owned)).sum();
+            let owned = super::events::buildings_total(g);
             (whole(i64::try_from(owned).unwrap_or(i64::MAX)), count(*at_least))
         }
         C::ProducedInRun { resource, at_least, .. } => (flow(&g.run.stats.produced, resource), *at_least),

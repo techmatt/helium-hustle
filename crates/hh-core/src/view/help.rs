@@ -14,7 +14,7 @@ use crate::content::{content, BuildingEffect, CommandEffect, ProjectReward, Rese
 use crate::fx::Fx;
 use crate::modules::economy::{self, BOREDOM};
 use crate::modules::programs as program_rules;
-use crate::modules::{achievements, boredom, cortex, projects, research};
+use crate::modules::{achievements, boredom, cortex, events, projects, research};
 use crate::rules::Rules;
 use crate::state::GameState;
 
@@ -303,7 +303,8 @@ fn boredom_rows(m: &Met) -> Vec<Option<HelpRow>> {
     }
 
     // The cap's sources (`boredom::cap_value`), only while it has one: each building
-    // storing boredom, the Cortex once a talent adds to it, and Achievements once a row does.
+    // storing boredom, the Cortex once a talent adds to it, Achievements once a row does and Story
+    // once a quest does.
     let mut cap = Vec::new();
     if boredom::cap(m.r, m.g).is_some() {
         for b in m.buildings() {
@@ -316,6 +317,10 @@ fn boredom_rows(m: &Met) -> Vec<Option<HelpRow>> {
         }
         if achievements::boredom_cap_add(m.r, m.g) > Fx::ZERO {
             cap.extend(m.tile("achievements"));
+        }
+        // 564: a completed quest's `boredom_cap` (Electric Sheep's).
+        if events::boredom_cap_add(m.g) > Fx::ZERO {
+            cap.extend(m.tile("story"));
         }
     }
     vec![row("Raised by", raised), row("Eased by", eased), row("Cap from", cap)]

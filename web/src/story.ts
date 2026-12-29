@@ -5,6 +5,7 @@
 // pages.
 
 import type { ProjectDoneView, SceneView, SideQuestView, SlideView, Span, StoryView, View } from './engine';
+import { panelText } from './panelText.ts';
 
 /** One page of the story modal: one panel of a story or payoff (its paragraphs split by a
  * blank line, `paragraphsOf`). A quest boundary is two modals (Matt, 2026-11-28, 139):
@@ -40,6 +41,8 @@ export interface StoryPage {
   /** A project completion's popup (`text` empty): the project, whose card's picture,
    * description and effects it draws. */
   project?: { id: string };
+  /** (564) Ahead of Schedule's: the main quests a win skipped, and what each gave or opened. */
+  ahead?: { id: string; title: string; reward: string; permanent: boolean; opened: string }[];
   /** An act scene's slide (`kind: 'slide'`; `quest` is the scene's id). */
   slide?: SlideView;
   /** A modal beat's or an objective modal's painting (a scene panel's stem, art.tsx
@@ -135,6 +138,20 @@ export function eventPages(e: StoryView): StoryPage[] {
 /** A project completion's popup: one page, its name and what it gives. */
 export function projectPages(p: ProjectDoneView): StoryPage[] {
   return [{ quest: p.id, title: p.name, kind: 'payoff', text: '', picture: null, close: 'OK', project: { id: p.id } }];
+}
+
+/** (564, Matt) Ahead of Schedule: one popup listing the main quests a win completed unplayed
+ * (`skipped`), in place of their own popups and scenes. */
+function aheadPage(quests: StoryView[]): StoryPage {
+  return {
+    quest: 'ahead_of_schedule',
+    title: panelText('quests.ahead_title'),
+    kind: 'story',
+    text: panelText('quests.ahead'),
+    picture: null,
+    close: 'OK',
+    ahead: quests.map((q) => ({ id: q.id, title: q.title, reward: q.reward, permanent: !!q.reward_permanent, opened: q.opened ?? '' })),
+  };
 }
 
 /** An act scene (docs/rulings/story-ui.md, *Act scenes*): its slides, one full-screen page
@@ -320,7 +337,10 @@ export function sideQuestPages(q: SideQuestView): StoryPage[] {
  * doesn't count as seen. With `skipIntro` a brand-new game's scene and first intro don't
  * play (the scene counts as seen).
  *
- * A big beat (a scene with a `trigger`, `beatsDue`) plays last of all, once an occasion;
+ * The quests a win skipped (564) are one popup, Ahead of Schedule, after everything the win
+ * itself tells.
+ *
+ * A big beat (a scene with a `trigger`, `beatsDue`) plays after everything else but that, once an occasion;
  * `calendar` stands in for the `calendarYear` hook (the unit checks). */
 export function tellPages(
   v: View,
@@ -334,6 +354,7 @@ export function tellPages(
   const pages: StoryPage[] = [];
   const boundary: StoryPage[] = [];
   const scene: StoryPage[] = [];
+  const ahead: StoryView[] = [];
   const quest = v.quest;
   const fresh = mode === 'intro' && v.run === 1 && v.day === 0 && v.completed_quests.length === 0;
   const entering = !!quest && quest.id !== t.lastQuest && !t.opened.has(quest.id);
@@ -346,8 +367,12 @@ export function tellPages(
   for (const q of v.story) {
     if (t.stories.has(q.id)) continue;
     t.stories.add(q.id);
-    // 299: a quest a later one skipped is told by nothing (no completion, no intro, no scene).
-    if (mode !== 'play' || q.skipped) continue;
+    if (mode !== 'play') continue;
+    // 299: a quest a later one skipped has no completion, intro or scene; 564: one popup lists them.
+    if (q.skipped) {
+      ahead.push(q);
+      continue;
+    }
     if (!q.chain) {
       pages.push(...completionPages(q, 'OK'));
       continue;
@@ -395,6 +420,7 @@ export function tellPages(
   // A big beat plays alone, after everything else due this tick (as an act scene does).
   const beats = beatsDue(v, mode, t, opts.scenes ?? [], opts.pilot, opts.calendar ?? calendarYear).flatMap(beatPages);
   pages.push(...boundary, ...scene, ...beats);
+  if (ahead.length > 0) pages.push(aheadPage(ahead));
   // A chain completion nothing follows ends the chain: its button closes it.
   const end = pages.at(-1);
   if (end?.kind === 'payoff' && end.close === 'Continue') end.close = 'OK';

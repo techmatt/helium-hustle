@@ -219,6 +219,11 @@ pub struct RunStats {
     /// Boredom Dream relieved this run (282: an achievement's count). Absent while 0.
     #[serde(default, skip_serializing_if = "is_default")]
     pub dream_relief: Fx,
+    /// (564) Boredom taken off this run by every source that can do it again (Dream, Theorize,
+    /// Domes, talents, project effects), as much as it really removed: not a quest's one-time
+    /// relief, nor the cheat building's. Absent while 0.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub boredom_relief: Fx,
     /// Cargo the Mass Driver launched this run (282). Absent while 0.
     #[serde(default, skip_serializing_if = "is_default")]
     pub driver_cargo: Fx,
@@ -330,8 +335,9 @@ pub struct Today {
     /// `held_loads` or `failed_loads`: the line's number names another line now.
     #[serde(skip)]
     pub replaced: LinesPassed<u32>,
-    /// Display only (a program tab's light): per program, the runs its
-    /// processors made today (one line a day, a run per processor) and how they went.
+    /// Per program, the runs its processors made today (one line a day, a run per processor) and
+    /// how they went: a program tab's light, and (564) which programs ran at all, which Parallel
+    /// Processing's goal reads.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub steps: BTreeMap<u32, StepTally>,
     /// Every flow by resource, then by source (display: the resource
@@ -561,6 +567,10 @@ pub struct Run {
     /// do: the run is no longer hands-free (`achievements::run_hands_free`). Absent while it is.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub hand: Option<HandStep>,
+    /// (564) The run began on the startup program: it loaded into Program A at the run's start, or
+    /// by hand before its first day (`programs::settle_start`). Absent while not.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub startup_loaded: bool,
 }
 
 /// One scope's projects: progress toward the next completion, and how many
@@ -631,8 +641,8 @@ pub struct Career {
     pub used_commands: BTreeSet<String>,
     pub seen_events: BTreeSet<String>,
     pub completed_quests: BTreeSet<String>,
-    /// (299) Chain quests completed silently by a later quest's skip (`events::skip_to`): their
-    /// rewards given, no popup or scene. Display only.
+    /// (299) Chain quests completed by a later quest's skip (`events::skip_to`): their rewards
+    /// given, one popup for all of them (564). Display only.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub skipped_quests: BTreeSet<String>,
     /// (299) The player turned "Send excess production to projects" off (on by default; kept
@@ -983,6 +993,10 @@ impl GameState {
         if resource == crate::modules::economy::BOREDOM {
             let t = slot(&mut self.run.boredom_sources, source);
             *t = t.saturating_add(produced).saturating_add(-consumed);
+            if ![crate::modules::events::SOURCE, crate::cheat::CHEAT_SOURCE].contains(&source) {
+                let relief = &mut self.run.stats.boredom_relief;
+                *relief = relief.saturating_add(consumed);
+            }
         }
     }
 

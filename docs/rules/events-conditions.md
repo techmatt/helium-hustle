@@ -26,7 +26,7 @@ same conditions through `events::holds`.
 | `launch_demand` | one full launch this run, a pad's or the Mass Driver's, sold at a demand of at least `at_least`: the good's market demand then, speculators counted, a completed project's multiplier (the Fusion Accord's) not; 1 for a first full launch sold at 100% ([shipments.md](shipments.md); 513) |
 | `launch_cargo` | one launch this run carried at least `amount` of `resource` |
 | `launch_full` | one launch this run carried a full pad (the pad capacity, [shipments.md](shipments.md)) of `resource` |
-| `quest_launches` | (363; 299's `timeline_launches`) the launches made this timeline while the active quest's condition is this one, each weighted by how full it was and the Mass Driver's included (`Timeline::quest_launches`, [shipments.md](shipments.md)), reach `count`; launches before the quest opened don't count, and a fall starts the count again (2.3 Feed the Yards) |
+| `quest_launches` | (363; 299's `timeline_launches`) the launches made this timeline while the active quest's condition is this one, each weighted by how full it was and the Mass Driver's included (`Timeline::quest_launches`, [shipments.md](shipments.md)), reach `count`; launches before the quest opened don't count, and a fall starts the count again (2.4 Feed the Yards) |
 | `research_count` | at least `count` research items are bought this run (any, the Blueprint Archive's included) |
 | `ideology_rank_each` | this timeline's best rank on every axis is at least `rank` (a timeline's end clears the bests) |
 | `ideology_ranks_now` | (501) the run's rank on every axis is at least `rank` now, on one day; bests don't count (2.e Known on Earth) |
@@ -35,6 +35,20 @@ same conditions through `events::holds`.
 | `project_completed` | the project is completed ([projects.md](projects.md)) |
 | `ship_built` | (299) a Ships-group project has completed this timeline (2.d A Ship of Your Own) |
 | `earth_builds` | (299) Earth's yards build the warship class `ship` this timeline: each a held Earth Tech `ship` effect opens, or the battle config's starting one while none is (`earth_tech::open_ships`) |
+| `programs_same_day` | (564) today, at least `count` programs each ran a line that takes its program's day, a line that failed included; a note or another free line doesn't count, nor a program with no processor (2.3 Parallel Processing) |
+| `hands_free_run` | (564) every condition in `parts` holds now and the run counts (*A run that counts*, below); nothing latched (2.5 Letting Go, 2.7 The Base Runs Itself) |
+| `credits_made` | (564) at least `amount` credits made this run (`stats.credits_earned`: before spending, a run's starting credits aside) |
+| `buildings_total` | (564) at least `count` buildings owned now, every kind, free starting ones included |
+| `full_pads` | (564) at least `count` full pads launched this run, every good's (the Mass Driver's launches aside) |
+| `research_done` | (564) at least `count` research items completed this run (`stats.research_completed`) |
+| `boredom_relieved` | (564) at least `amount` boredom taken off this run (`stats.boredom_relief`): what each source that can do it again really removed (Dream, Theorize, Domes, talents, project effects); a quest's one-time relief (2.1's 400), a cheat's and days in Sandbox don't count (2.i Electric Sheep) |
 | `talents_spent` | (299) at least `count` talent points are spent in the Cortex's active build (2.c Know Thyself; [cortex.md](cortex.md)) |
 | `calendar_year`, `battle_won`, `earth_tech_points`, `earth_tech`, `swarm_repelled`, `vault_holds`, `super_timeline`, `victory` | the later acts': [timeline.md](timeline.md), [earth_tech.md](earth_tech.md). `calendar_year` holds once a calendar runs and reads `year` or later (`act2_opened`'s 2100); `battle_won`: a timeline ended `won` ([arrival.md](arrival.md)) |
 | `fleet_share`, `wave_won` | 258: Earth's fleet strength at least `share` of wave 1's; the arrival's wave `wave` beaten, this timeline or an ended one ([arrival.md](arrival.md)) |
+
+**A run that counts** (564; `events::run_standing`): it began on the startup program
+([programs-startup.md](programs-startup.md)) and is still hands-free, as the achievements mean it
+([achievements.md](achievements.md)). When it doesn't, the quest gives the reason, the first that
+fits: Metaprogramming isn't owned; the run's first day hasn't come, so loading it by hand still counts; no startup program is set; it didn't load this run; what the
+player did by hand, and when. The view carries it as the quest's `run`, with each part's progress and what the next run needs
+besides (`needs`: a startup program, or Program A's unsaved edits saved or cleared).

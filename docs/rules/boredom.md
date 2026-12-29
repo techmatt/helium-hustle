@@ -73,8 +73,8 @@ Theorize that would pass the science cap is skipped and relieves nothing).
 (`boredom_sources`, the Stats view's Boredom section): `growth`, `command:<id>` per
 command (Dream's included), `building:<id>` for a daily cut and `full_launch` for full pads' launches.
 
-**Cap** (from Act 2 on; `boredom::cap_value`). `cap = base_cap + Σ store(boredom) × t + c + a` over *working* buildings (active, upkeep
-paid), `c` the Cortex's `boredom_cap_add` ([cortex.md](cortex.md), *Effects*), `a` a paid achievement row's `boredom_cap` ([achievements.md](achievements.md), *Rewards*), `t` its axis's boredom-tool factor: each working Recreation Dome
+**Cap** (from Act 2 on; `boredom::cap_value`). `cap = base_cap + Σ store(boredom) × t + c + a + q` over *working* buildings (active, upkeep
+paid), `c` the Cortex's `boredom_cap_add` ([cortex.md](cortex.md), *Effects*), `a` a paid achievement row's `boredom_cap` ([achievements.md](achievements.md), *Rewards*), `q` a completed quest's (`events::boredom_cap_add`: 2.i Electric Sheep's 100, 564), `t` its axis's boredom-tool factor: each working Recreation Dome
 adds its content `store` of 100 × the Nationalist factor, besides its daily cut. The `storage_cap_mult` modifier does not apply to
 boredom. The cap is computed on demand, so buying, selling or idling a dome moves it at once.
 

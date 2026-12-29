@@ -303,6 +303,11 @@ pub enum Cheat {
     /// override): its lasting reward holds from now, nothing given once (a ship) is. Nothing
     /// for one already completed. Not an accelerator.
     SideQuest { quest: String },
+    /// (564) A sim player's: the active main quest completes, if it is one that teaches a person
+    /// to run the base by program (`events::sim_completes`), which no sim player plays for. Refused
+    /// on any other. `hh-sim`'s `Player::new` sends it, never the page for a person. Not an
+    /// accelerator.
+    SimQuest,
     /// Switches Sandbox on or off for the current run, at once (256, `cheat::sandbox_hold`):
     /// while on, boredom and the calendar are frozen, the run can't retire, and nothing
     /// counts toward career bests or timeline records (achievements still count, 282).

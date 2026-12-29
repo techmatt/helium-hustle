@@ -10,13 +10,13 @@
 
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { AchievementView, HandAct, HandStep, SideQuestView, StoryView, View } from '../engine';
+import type { AchievementView, HandStep, SideQuestView, StoryView, View } from '../engine';
 import { daysText, num } from '../format';
 import { justMoved, playedBeats, replayScene, replayStory, sceneForAct, type Store } from '../store';
 import { paragraphsOf } from '../story';
 import { QuestPicture, actBand, scenePanel } from './art';
 import { ScopeIcon } from './icons';
-import { Mechanics, PanelHeader, PanelLine, ProgressBar, QuestProgress, QuestTitle, numBelow } from './common';
+import { Mechanics, PanelHeader, PanelLine, ProgressBar, QuestProgress, QuestTitle, HAND_TEXT, handRunText, numBelow } from './common';
 import { EffectGroups } from './effectLines';
 import { tip } from './helpText';
 import { panelText } from '../panelText';
@@ -346,27 +346,6 @@ function AchievementProgress({ a }: { a: AchievementView }) {
   );
 }
 
-/** What the player did by hand, as a `panels.json` row's id. */
-const HAND_TEXT: Record<HandAct, string> = {
-  program: 'achievements.hand_program',
-  load: 'achievements.hand_load',
-  processors: 'achievements.hand_processors',
-  variable: 'achievements.hand_variable',
-  building: 'achievements.hand_building',
-  running: 'achievements.hand_running',
-  land: 'achievements.hand_land',
-  research: 'achievements.hand_research',
-  fund: 'achievements.hand_fund',
-  atlas: 'achievements.hand_atlas',
-  earth_tech: 'achievements.hand_earth_tech',
-  talents: 'achievements.hand_talents',
-  launch: 'achievements.hand_launch',
-  pads: 'achievements.hand_pads',
-  loading_priority: 'achievements.hand_loading_priority',
-  mass_driver: 'achievements.hand_mass_driver',
-  retire: 'achievements.hand_retire',
-};
-
 /** What hands-free means for each scope, as a `panels.json` row's id: under its row's heading and
  * on its standing marker. */
 const HANDS_FREE_RULE = {
@@ -397,7 +376,7 @@ export function HandsFreeMarker({ s, short = false }: { s: Store; short?: boolea
         run,
         panelText('achievements.hands_free_short_run'),
         run ? panelText('achievements.hands_free_run_ended') : panelText('achievements.hands_free_run', { days: daysText(h.days) }),
-        run ? panelText('achievements.run_ended_why', { what: panelText(HAND_TEXT[run.what]), day: run.day }) : panelText(HANDS_FREE_RULE.run),
+        run ? handRunText(run) : panelText(HANDS_FREE_RULE.run),
       )}
       {h.timeline &&
         mark(

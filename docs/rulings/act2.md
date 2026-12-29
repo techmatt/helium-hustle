@@ -5,7 +5,8 @@ A new part (216), since [game.md](game.md) was near the size margin. The rules a
 [rules/timeline.md](../rules/timeline.md); the story: [storyline.md](../storyline.md). The
 battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tech:
 [earth-tech.md](earth-tech.md) (248). Scouts and intel, the alert level and the Space view:
-[scouts.md](scouts.md) (345).
+[scouts.md](scouts.md) (345). The quests that teach and the lasting side quests:
+[act2-quests.md](act2-quests.md) (564).
 
 - **Act 2's projects (Matt, Dec 4; message 8082).** Every Act 2 project is timeline-scoped
   (global): a fall takes it; eternal projects come in Act 3+.
@@ -87,13 +88,14 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   **Artificial Cognition** (a global project, sized as a deliberate economic goal; its first
   completion opens Introspect and the Cortex for good, replacing Earth Tech's Introspection
   row; back every later timeline, rebuilt it boosts the Cortex: placeholder Insight +25%),
+  **Parallel Processing** (564: [act2-quests.md](act2-quests.md)),
   **Feed the Yards** (363's prompt: only launches made while it is open count, 12 full pads;
   299 counted the whole timeline's, 50, so a steady shipper finished it the day it opened; 12
   keeps the strong player's pace on main, about 2 years from Artificial Cognition, seeds
   5455-5470; its reward, for good, is the
   shipments bonus to shipyard output, which gives nothing and hides its line until then),
-  **Earth's Armada** (Earth's fleet strength a share of the first wave's: placeholder; since 281 all of it, an even fight on 278's
-  estimate, about where half fell on the old one; since 299 it opens the Ships group),
+  **Letting Go** (564), **Earth's Armada** (Earth's fleet strength a share of the first wave's: placeholder; since 281 all of it, an even fight on 278's
+  estimate, about where half fell on the old one; since 299 it opens the Ships group), **The Base Runs Itself** (564),
   **First Encounter** (beat wave 1; opens after the first fall, so timeline 2+'s goal),
   **Silence the Resonator** (destroy the mothership; ends Act 2). **Wave achievements (Matt,
   Dec 7; 290; placeholders):** one a wave, their rewards in
@@ -103,43 +105,31 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   first win in any timeline; wave 1's credits apply from the next timeline's first run. **Fleet strength** shown is
   an estimate (since 555 its three colors combined, [battle-fleets.md](battle-fleets.md)): the Space screen's strength card "Our fleet N ·
   Wave K ≈ M" (344), the timeline summary the fleet's at the arrival. **One estimate (Matt
-  approved 345's E1; 348):** each ship at its hull now (√ of its hull share), for 2.4's
+  approved 345's E1; 348):** each ship at its hull now (√ of its hull share), for 2.6's
   `fleet_share`, the chart, the summary and the Space screen alike. **The Countdown modal** (HELIOS's
   voice) ends Act 2's opening scene; the rule that retirements cost years is the Timeline
   view's text. Its narrative says "in eighty years" and the modal shows the date as a UI line
   (amendment 8409: narrative carries no digits). *(defaults, 258)* Fleet strength: Σ √(hull ×
   fire a second) a unit at its side's multiplier, wave 1 at today's intel with intel's extra
   units; **small numbers (Matt, Dec 6; 281):** one display scale on every estimate, wave 1's
-  base strength (intel rank 0) reads 100 (Matt, Dec 13; 355; a pure rescale: ratios and outcomes unchanged); no main quest open between Earth's Armada and timeline 1's fall; quest ids
+  base strength (intel rank 0) reads 100 (Matt, Dec 13; 355; a pure rescale: ratios and outcomes unchanged); no main quest open between The Base Runs Itself and timeline 1's fall; quest ids
   `qexperiments_service` and `qsilenced` kept, retitled; the Drones text a modal beat in 2199,
   timeline 1; the +25% on every completion, the first's too.
 - **Act 2's steps to the fleet (Matt, Dec 8; 299).** Side quests **Know Thyself** (after
   Artificial Cognition: 3 talent points spent; +1 talent point for good) and **A Ship of Your
   Own** (beside Earth's Armada: one Ships project completed; once, a second ship of that class,
   or after an AEGIS the strongest other open class). Side rewards like these happen once: no
-  small standing bonuses filling hover text (but 501's three conveniences, below). **Skipping a main quest:** when a later main
+  small standing bonuses filling hover text (but 501's three conveniences and Electric Sheep: [act2-quests.md](act2-quests.md)). **Skipping a main quest:** when a later main
   quest's goal is met, every unfinished main quest before it in the same act completes too,
-  silently (no modal or scene; rewards and unlocks given), then the later one completes as
-  usual; only goals ordinary earlier play can't meet skip, and a fall alone skips nothing.
+  with its rewards and unlocks and no modal or scene of its own, then the later one completes as
+  usual; one popup after the win's own, **Ahead of Schedule**, lists them and what each gave or
+  opened (Matt, Dec 29; 564; silent until then); only goals ordinary earlier play can't meet skip, and a fall alone skips nothing.
   *(default, 299)* Only First Encounter and Silence the Resonator skip (`skips_earlier`);
   Armada's fleet share does not, since ordinary fleet growth can meet it early.
   **Timeline 1's loss is certain:** in timeline 1 only, wave 1 keeps spawning until Earth's
   fleet is gone; the repeats stay out of the displayed strength and Armada's goal.
-- **Three side quests give small conveniences for good (Matt, Dec 26; 501).** **Known on Earth**
-  (rank 5 in all three ideologies on one day, its text plain about how 2.b differs) keeps
-  Geopolitical Intelligence; **Early Warning** (250 land, free and built on, ATLAS's measure)
-  keeps Threat Forecasting; **Charged Start** (600 Energy at once) starts every run with 100
-  Energy. All hold through falls. *(default, 501)* They appear in timeline 2, once ATLAS is met
-  and from Act 2's start; Charged Start pays nothing on the day it completes; a kept item leaves
-  the Research panel and counts as researched, 2.a's count too.
-- **Big Launch is an Act 2 side quest (Matt, Dec 26; 513).** 2.h, open from Act 2's start: a full
-  launch at 90% demand or more, any good, at the demand the launch is paid at, speculators counted;
-  meant to need aggressive Promote and few speculators. For good, the first full launch of every
-  run sells at 100% demand, whatever the level, swing or speculators; the Fusion Accord's multiplier
-  goes on top, and the good's level then drops as after any launch. A smaller launch by hand
-  neither gets it nor uses it up; completed mid-run, it starts with the next run. A save that
-  finished the old quest (credits from one launch, +20 cargo) keeps it finished, with this
-  reward. *(default, 513)* The 90% reads the market's demand without the Accord's multiplier.
+- **The teaching quests and the side quests with lasting rewards** (564, 501, 513):
+  [act2-quests.md](act2-quests.md).
 - **Act 2's yardsticks (Matt, Dec 6; 273).** Timeline 1 is a tutorial; **timeline 2 is the
   barometer** for Act 2: sim bars and pacing reads are judged on timeline 2. A reasonably
   skilled player beats the first mothership in **about 4 timelines** (a few pushing the

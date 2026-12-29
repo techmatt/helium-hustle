@@ -79,7 +79,7 @@ pub fn cap(r: &Rules, g: &GameState) -> Option<Fx> {
 }
 
 /// The boredom cap as Act 2 on has it: the base, plus the talents' `boredom_cap_add`, plus
-/// the achievement rows' (502), plus
+/// the achievement rows' (502) and completed quests' (564), plus
 /// every working (active, upkeep-paid) building's `store` on boredom, each × its axis's
 /// boredom-tool factor (the Recreation Dome).
 pub fn cap_value(r: &Rules, g: &GameState) -> Fx {
@@ -87,7 +87,8 @@ pub fn cap_value(r: &Rules, g: &GameState) -> Fx {
         r.p.boredom
             .base_cap
             .saturating_add(super::cortex::bonus(g, "boredom_cap_add"))
-            .saturating_add(super::achievements::boredom_cap_add(r, g));
+            .saturating_add(super::achievements::boredom_cap_add(r, g))
+            .saturating_add(super::events::boredom_cap_add(g));
     for b in &content().buildings {
         let n = g.working(&b.id) as i64;
         if n == 0 {

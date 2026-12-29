@@ -39,7 +39,11 @@ pub struct QuestView {
     /// Its story's panels (`content::panels`), one modal page each, shown as it becomes active.
     pub story: Vec<Text>,
     pub progress: Option<ProgressView>,
+    /// Its parts: an `all_of`'s sub-objectives, latched, or a `hands_free_run`'s, each done only
+    /// while it holds in a run that counts.
     pub sub_objectives: Vec<SubObjectiveView>,
+    /// (564) A `hands_free_run` quest's: whether this run counts for it.
+    pub run: Option<QuestRunView>,
     /// Its number (`1.5`, from the chain), if it carries one.
     pub beat: Option<Text>,
     /// The act it belongs to (`content/acts.json`).
@@ -48,6 +52,31 @@ pub struct QuestView {
     pub more: bool,
     /// Its picture's file stem (display only; the UI's `src/assets/quests/`), if it has one.
     pub picture: Option<Text>,
+}
+
+/// (564) Whether this run counts for a `hands_free_run` quest (`events::RunStanding`).
+#[derive(Debug, Clone, Serialize)]
+pub struct QuestRunView {
+    /// `counts`, `not_yet` (before its first day), or why it can't: `locked` (no Metaprogramming),
+    /// `no_startup`, `not_loaded` or `by_hand`.
+    pub standing: &'static str,
+    /// What the player did by hand, and when, on `by_hand`.
+    pub ended: Option<crate::state::HandStep>,
+    /// What the next run needs besides (`events::next_run_needs`): `startup` or `save`.
+    pub needs: Option<&'static str>,
+}
+
+fn quest_run(r: &Rules, g: &GameState) -> QuestRunView {
+    use events::RunStanding as S;
+    let (standing, ended) = match events::run_standing(g) {
+        S::Counts => ("counts", None),
+        S::Locked => ("locked", None),
+        S::NotYet => ("not_yet", None),
+        S::NoStartup => ("no_startup", None),
+        S::NotLoaded => ("not_loaded", None),
+        S::ByHand(step) => ("by_hand", Some(step)),
+    };
+    QuestRunView { standing, ended, needs: events::next_run_needs(r, g) }
 }
 
 /// A side quest started (its trigger happened) or completed, for Story's timeline.
@@ -116,8 +145,10 @@ pub struct StoryView {
     /// Its picture's file stem (display only; the UI's `src/assets/quests/`), if it has one.
     pub picture: Option<Text>,
     /// (299) A chain quest a later one's goal skipped (`events::skip_to`): completed with
-    /// its rewards, but told by no popup or scene.
+    /// its rewards, but told by no popup or scene of its own: Ahead of Schedule lists it (564).
     pub skipped: bool,
+    /// (564) What a chain quest with no reward opened, for that popup.
+    pub opened: Text,
     /// The day a one-off event fired this run (the Events list's order beside the
     /// project completions); `None` on a quest.
     pub day: Option<u64>,
@@ -145,8 +176,21 @@ pub(super) fn quest(r: &Rules, g: &GameState) -> Option<QuestView> {
                     progress: progress(events::progress(r, g, &s.condition)),
                 })
                 .collect(),
+            Condition::HandsFreeRun { parts } => {
+                let counts = events::run_standing(g) == events::RunStanding::Counts;
+                parts
+                    .iter()
+                    .map(|s| SubObjectiveView {
+                        id: &s.id,
+                        label: &s.label,
+                        done: counts && events::holds(r, g, &q.id, &s.condition),
+                        progress: progress(events::progress(r, g, &s.condition)),
+                    })
+                    .collect()
+            }
             _ => Vec::new(),
         },
+        run: matches!(q.condition, Condition::HandsFreeRun { .. }).then(|| quest_run(r, g)),
         beat: q.beat.as_deref(),
         act: c.act_of(&q.id),
         more: c.events.iter().filter(|e| e.is_chain()).skip_while(|e| e.id != q.id).nth(1).is_some(),
@@ -231,6 +275,7 @@ fn story(e: &'static Event) -> StoryView {
         act: content().act_of(&e.id),
         picture: e.picture.as_deref(),
         skipped: false,
+        opened: &e.opened,
         day: None,
     }
 }

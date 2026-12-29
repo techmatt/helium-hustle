@@ -19,7 +19,7 @@ generated from content: [tables/achievements.md](../tables/achievements.md).
 - **Two hands-free rows and four ordinary ones (Matt, Dec 27; 532).** Until then each row's first
   entry was a fixed program challenge, so nobody saw them as a theme; they have rows of their own.
   In order: Hands-free runs (from Act 2's start), rows 1 to 3, Hands-free timelines (at
-  Feed the Yards' start: Matt, Dec 29; 563; until then once Metaprogramming was owned), row 4. Ordinary rows show at a main quest Matt chose (321; the
+  Earth's Armada's start, as Letting Go ends: Matt, Dec 29; 564), row 4. Ordinary rows show at a main quest Matt chose (321; the
   table), once any entry of the row is earned, or once 4 of the **ordinary** row before are; a
   hands-free row neither reveals another nor is revealed by one.
   Hands-free runs each teach one thing a program can do and are reasonably straightforward (one
@@ -89,7 +89,7 @@ generated from content: [tables/achievements.md](../tables/achievements.md).
   Overwhelming Force (a wave won at a shown strength ratio; no odds entry: no luck); kept ids keep
   a save's earned status.
 - **Row rewards (Matt, Dec 26 and 27; 502, 532),** all for good: Hands-free runs +1 talent point in
-  every timeline, row 1 boredom cap +200, row 2 retirement gaps −10%, row 3 ideology gains +10%,
+  every timeline, row 1 boredom cap +100 (Matt, Dec 29; 564: +200 until Electric Sheep gave the other 100), row 2 retirement gaps −10%, row 3 ideology gains +10%,
   Hands-free timelines the share of Insight carried into the next timeline ×1.25 (a placeholder size; the
   text names both shares, Matt's wording, 534), row 4 shipyard
   output +10%. Auto-research is gone (no rewards that need more UI). *Defaults (282):* the talent

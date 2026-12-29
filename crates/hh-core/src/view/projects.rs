@@ -278,5 +278,14 @@ pub(super) fn condition_text(r: &Rules, c: &Condition) -> String {
         Condition::QuestLaunches { count } => format!("Launch {} full pads", n(*count)),
         Condition::TalentsSpent { count } => format!("Spend {count} talent points in the Cortex"),
         Condition::ShipBuilt => "Build a ship in the Ships group".to_string(),
+        Condition::ProgramsSameDay { count } => format!("Run {count} programs on one day"),
+        Condition::HandsFreeRun { parts } => {
+            parts.iter().map(|s| condition_text(r, &s.condition)).collect::<Vec<_>>().join("; ")
+        }
+        Condition::BoredomRelieved { amount } => format!("Relieve {} boredom in one run", n(*amount)),
+        Condition::CreditsMade { amount } => format!("Make {} credits in one run", n(*amount)),
+        Condition::BuildingsTotal { count } => format!("Own {count} buildings"),
+        Condition::FullPads { count } => format!("Launch {count} full pads in one run"),
+        Condition::ResearchDone { count } => format!("Complete {count} research items in one run"),
     }
 }

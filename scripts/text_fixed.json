@@ -28,5 +28,9 @@
   {"id": "panels:speculators.promote.text", "why": "he worded it (Dec 26; 510)"},
   {"id": "panels:timeline.summary_axis.text", "why": "he approved the wording (Dec 27; 528)"},
   {"id": "panels:retirement.last_credits.text", "why": "he worded it (Dec 27; 526)"},
-  {"id": "achievement_rows:hands_free_timelines.reward_description", "why": "he worded it (Dec 27; 534)"}
+  {"id": "achievement_rows:hands_free_timelines.reward_description", "why": "he worded it (Dec 27; 534)"},
+  {"id": "events:qparallel_processing.story", "why": "he worded it (Dec 29; 564)"},
+  {"id": "events:qletting_go.story", "why": "he worded it (Dec 29; 564)"},
+  {"id": "events:qbase_runs_itself.story", "why": "he worded it (Dec 29; 564)"},
+  {"id": "events:qelectric_sheep.story", "why": "he worded it (Dec 29; 564)"}
 ]

@@ -67,12 +67,12 @@ if it lost no more, and a wave's damage mostly meets the next one. Only AEGIS me
 
 **The mothership destroyed** (the last wave beaten): the timeline ends `won` (Matt, message
 7409: the Act 2 ending forces a temporal reset, as a fall does). The `battle_won` condition
-holds from then on (2.6 Silence the Resonator, [events.md](events.md)), so the next
+holds from then on (2.9 Silence the Resonator, [events.md](events.md)), so the next
 timeline starts in Act 3, from 2100.
 
 **No retirement from the arrival** (a retired AI is brought back online).
 
-**Fleet strength** (258, an estimate shown to the player and read by 2.4 Earth's Armada's
+**Fleet strength** (258, an estimate shown to the player and read by 2.6 Earth's Armada's
 `fleet_share`): a unit's is `√(hull × fire)`, fire its attacks' whole strength a second
 (278: every target an attack can take, as against a swarm; 258 divided each by its targets;
 `battle::unit_strength`; repair none; colors and reach ignored), times one display
@@ -89,9 +89,9 @@ units plus intel's extra ones at today's rank, times the wave's **threat**
 (`scouts::wave_strength`; 278, each wave row's `threat`: how it comes in and its numbers'
 worth past its units' strength, calibrated on played fights so an even ratio is an even
 fight for an evenly mixed fleet: refit in 542, waves 2 and 3 again in 559,
-wave 1's left a little low by Matt: [arrival-fleets.md](arrival-fleets.md), *Strength left after a wave*; the battle never reads it). 2.5 First Encounter's `wave_won` reads the
+wave 1's left a little low by Matt: [arrival-fleets.md](arrival-fleets.md), *Strength left after a wave*; the battle never reads it). 2.8 First Encounter's `wave_won` reads the
 battle record: wave 1 beaten in this timeline or an ended one (met with Armada
-unfinished, it skips Armada silently: [events.md](events.md)). A wave's first win in any
+unfinished, it skips the ones left before it: [events.md](events.md)). A wave's first win in any
 timeline earns its wave achievement ([achievements.md](achievements.md)). The timeline's end keeps
 the fleet's strength as it met wave 1 (`TimelineEnd.fleet_strength`).
 `retire` is refused while the swarm is here; a forced retirement (boredom at its cap) still
@@ -130,8 +130,8 @@ None. The debug timeline's cheats ([cheats.md](cheats.md)): `warships {count}` a
 ## Content
 
 `configs/battle.json`: the waves (`waves.list`, each a `pattern`, `entries`, units and `threat`) and the
-`warships` block. `content/events.json`: 2.4 Earth's Armada's `fleet_share` (1: an even fight, 281), 2.5 First
-Encounter's `wave_won` (1), 2.6 Silence the Resonator's `battle_won`. Fixed in code (`arrival.rs`): the `swarm_arrived` flag.
+`warships` block. `content/events.json`: 2.6 Earth's Armada's `fleet_share` (1: an even fight, 281), 2.8 First
+Encounter's `wave_won` (1), 2.9 Silence the Resonator's `battle_won`. Fixed in code (`arrival.rs`): the `swarm_arrived` flag.
 
 **Tests pinned to battle numbers** (a rescale or cost refit checks these first, 233 and 239
 found them only in the full lane): `tests/battle.rs` (ships of a size equal, the combined strength against played

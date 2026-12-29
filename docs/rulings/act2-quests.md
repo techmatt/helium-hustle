@@ -1,0 +1,35 @@
+# Rulings: Act 2's teaching quests and side quests
+
+Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean).
+Split from [act2.md](act2.md) in 564, which keeps the main quest line, the skip rule, Know
+Thyself and A Ship of Your Own. The rules as built: [rules/events.md](../rules/events.md).
+
+- **Quests that teach programs, hands-free play and dreaming (Matt, Dec 29; 564; numbers and story
+  lines placeholders).** **Parallel Processing** (Programs A to E each run a line that takes a day,
+  on one day), **Letting Go** (one hands-free run that starts with the startup program makes 1,000
+  credits and owns 10 buildings) and **The Base Runs Itself** (10 full pads, 25 buildings, 5
+  research items, likewise) give nothing. All of a goal holds in one run, hands-free as the
+  achievements mean it; goals already met count, a run that ended before the quest opened doesn't;
+  once met the player may take over again. The last opens in timeline 1 and holds nothing back: a won
+  wave 1 skips it. Wherever the goal shows, the quest says whether the run still counts or why
+  not, in the hands-free marker's words. The startup program loaded by hand into Program A
+  before the run's first day counts. Sim players, the live autoplayer while it plays included,
+  don't play for them: each completes at the player's next look after it opens. **Electric Sheep** (2.i, from the first
+  retirement within Act 2; 500 boredom relieved in one run, every repeatable source at what it
+  really removed, never The Lunar Frontier's 400) gives boredom cap +100 for good, a deliberate
+  exception as 501's are.
+- **Three side quests give small conveniences for good (Matt, Dec 26; 501).** **Known on Earth**
+  (rank 5 in all three ideologies on one day, its text plain about how 2.b differs) keeps
+  Geopolitical Intelligence; **Early Warning** (250 land, free and built on, ATLAS's measure)
+  keeps Threat Forecasting; **Charged Start** (600 Energy at once) starts every run with 100
+  Energy. All hold through falls. *(default, 501)* They appear in timeline 2, once ATLAS is met
+  and from Act 2's start; Charged Start pays nothing on the day it completes; a kept item leaves
+  the Research panel and counts as researched, 2.a's count too.
+- **Big Launch is an Act 2 side quest (Matt, Dec 26; 513).** 2.h, open from Act 2's start: a full
+  launch at 90% demand or more, any good, at the demand the launch is paid at, speculators counted;
+  meant to need aggressive Promote and few speculators. For good, the first full launch of every
+  run sells at 100% demand, whatever the level, swing or speculators; the Fusion Accord's multiplier
+  goes on top, and the good's level then drops as after any launch. A smaller launch by hand
+  neither gets it nor uses it up; completed mid-run, it starts with the next run. A save that
+  finished the old quest (credits from one launch, +20 cargo) keeps it finished, with this
+  reward. *(default, 513)* The 90% reads the market's demand without the Accord's multiplier.

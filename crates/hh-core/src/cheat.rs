@@ -1,7 +1,7 @@
 //! Debug cheats (what the page offers of them: docs/rules/cheats.md; the rest serve tests and
 //! the browser scripts' `window.hhDebug`). They are actions like
-//! any other, so a cheated game replays exactly; any cheat marks the game
-//! (`GameState::cheated`) for good. No rule reads the mark. The accelerators
+//! any other, so a cheated game replays exactly; any cheat but the sim players' `SimQuest`
+//! marks the game (`GameState::cheated`) for good. No rule reads the mark. The accelerators
 //! ([`accelerates`]) also mark it `accelerated`; the boost is read through
 //! [`boosted`] and the boredom multiplier, the cheat building through [`tick`]. Sandbox
 //! (256) is a test mode, not an accelerator: [`sandbox_hold`].
@@ -50,7 +50,8 @@ pub fn accelerates(c: &Cheat) -> bool {
         | Cheat::EarthTechRow { .. }
         | Cheat::Sandbox { .. }
         | Cheat::KeptResearch { .. }
-        | Cheat::SideQuest { .. } => false,
+        | Cheat::SideQuest { .. }
+        | Cheat::SimQuest => false,
     }
 }
 
@@ -170,8 +171,10 @@ pub fn apply(r: &Rules, g: &mut GameState, c: &Cheat) -> Result<(), String> {
         Cheat::Sandbox { on } => g.run.sandbox = *on,
         Cheat::KeptResearch { research } => crate::modules::research::grant_kept(g, research)?,
         Cheat::SideQuest { quest } => crate::modules::events::grant_side_quest(g, quest)?,
+        Cheat::SimQuest => crate::modules::events::complete_for_sim(g)?,
     }
-    g.cheated = true;
+    // 564: the sim players' own rule, no cheat of the player's.
+    g.cheated |= *c != Cheat::SimQuest;
     g.accelerated |= accelerates(c);
     Ok(())
 }
@@ -216,13 +219,14 @@ pub fn tick(g: &mut GameState) {
 pub fn sandbox_hold(
     g: &mut GameState,
     start: &std::collections::BTreeMap<String, Fx>,
-    boredom_sources: std::collections::BTreeMap<String, Fx>,
+    (boredom_sources, relief): (std::collections::BTreeMap<String, Fx>, Fx),
 ) {
     for id in [BOREDOM, crate::modules::cortex::INSIGHT] {
         let v = start.get(id).copied().unwrap_or(Fx::ZERO);
         g.run.resources.insert(id.to_string(), v);
     }
     g.run.boredom_sources = boredom_sources;
+    g.run.stats.boredom_relief = relief;
 }
 
 /// This run was in Sandbox at some point (on now, or a day played in it): it sets no

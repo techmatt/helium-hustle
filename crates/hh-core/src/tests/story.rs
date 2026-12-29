@@ -139,10 +139,13 @@ fn act_1_reads_1_1_to_1_7() {
         [
             "2.1 — The Lunar Frontier",
             "2.2 — Artificial Cognition",
-            "2.3 — Feed the Yards",
-            "2.4 — Earth's Armada",
-            "2.5 — First Encounter",
-            "2.6 — Silence the Resonator",
+            "2.3 — Parallel Processing",
+            "2.4 — Feed the Yards",
+            "2.5 — Letting Go",
+            "2.6 — Earth's Armada",
+            "2.7 — The Base Runs Itself",
+            "2.8 — First Encounter",
+            "2.9 — Silence the Resonator",
         ]
     );
     for e in c.events.iter().filter(|e| e.is_chain() && c.act_of(&e.id) == Some(2)) {
@@ -162,7 +165,7 @@ fn act_1_reads_1_1_to_1_7() {
     let side: Vec<&str> = c.events.iter().filter(|e| e.is_side()).filter_map(|e| e.beat.as_deref()).collect();
     assert_eq!(
         side,
-        ["2.a", "2.b", "2.c", "2.d", "2.e", "2.f", "2.g", "2.h"],
+        ["2.a", "2.b", "2.c", "2.d", "2.e", "2.f", "2.g", "2.h", "2.i"],
         "Act 1 has none (513: Big Launch is 2.h)"
     );
 }
@@ -793,6 +796,12 @@ fn the_telescope_retires_act_1s_run_into_2120() {
     assert!(r.view(&g).nav.iter().any(|t| t.id == "retirement" && t.visible), "the Retirement tile on day 0");
     let last = g.career.last_run.as_ref().unwrap();
     assert!(last.act1_end && last.forced);
+    // 564: Act 1's end is a retirement, but not one within Act 2: Electric Sheep waits.
+    let sheep = |g: &GameState| r.view(g).side_quests.iter().any(|q| q.id == "qelectric_sheep");
+    let mut later = g.clone();
+    r.advance(&mut later, 2);
+    assert!(later.career.flags.contains("act2") && !later.career.flags.contains("retired_in_act2"));
+    assert!(!sheep(&g) && !sheep(&later));
     assert_eq!(g.career.log.iter().rev().find(|l| l.kind != "timeline").unwrap().kind, "act1_end");
     assert_eq!(g.career.best_run_days, 0, "Act 1's run sets no longest-run record");
     assert_eq!(g.career.best_run_shipments, 0);

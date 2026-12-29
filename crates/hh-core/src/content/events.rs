@@ -191,6 +191,38 @@ pub enum Condition {
     },
     /// (299) A project of the Ships group (`group: "ships"`) has completed this timeline.
     ShipBuilt,
+    /// (564) At least `count` programs each ran, the same day, a line that takes its program's
+    /// day, on a processor working there (`events::programs_today`; notes and other free lines
+    /// don't count).
+    ProgramsSameDay {
+        count: u32,
+    },
+    /// (564) Every part holds now, in this run, begun on the startup program and still
+    /// hands-free (`events::run_standing`). Nothing latches: parts met in two runs don't add up.
+    HandsFreeRun {
+        parts: Vec<SubObjective>,
+    },
+    /// (564) Credits made this run, before spending, reach `amount`.
+    CreditsMade {
+        amount: Fx,
+    },
+    /// (564) At least `count` buildings of any kind owned now, granted ones included.
+    BuildingsTotal {
+        count: u32,
+    },
+    /// (564) Pads launched full this run, any good, reach `count` (not the Mass Driver's launches).
+    FullPads {
+        count: u32,
+    },
+    /// (564) Boredom taken off this run by every source that can do it again reaches `amount`
+    /// (`RunStats::boredom_relief`).
+    BoredomRelieved {
+        amount: Fx,
+    },
+    /// (564) Research completed this run reaches `count` (none that a run starts with).
+    ResearchDone {
+        count: u32,
+    },
 }
 
 impl Condition {
@@ -199,7 +231,9 @@ impl Condition {
         match self {
             Condition::FlagSet { flag } => vec![flag],
             Condition::AllNow { all } => all.iter().flat_map(Condition::flags).collect(),
-            Condition::AllOf { sub_objectives } => sub_objectives.iter().flat_map(|s| s.condition.flags()).collect(),
+            Condition::AllOf { sub_objectives: parts } | Condition::HandsFreeRun { parts } => {
+                parts.iter().flat_map(|s| s.condition.flags()).collect()
+            }
             _ => Vec::new(),
         }
     }
@@ -237,6 +271,11 @@ pub enum Unlock {
     TalentPoints {
         count: u32,
     },
+    /// (564) `amount` more boredom cap while the quest counts as completed (Electric Sheep; read
+    /// live, `boredom::cap_value`).
+    BoredomCap {
+        amount: Fx,
+    },
     /// (513) The first full launch of each later run sells at 100% demand (Big Launch;
     /// `run.top_price`). Nothing as the quest completes.
     FirstFullLaunch,
@@ -273,6 +312,7 @@ impl Unlock {
             Unlock::Grant { resource, amount } => c.resource(resource).is_some() && *amount > Fx::ZERO,
             Unlock::Modifier { key, value } => MODIFIER_KEYS.contains(&key.as_str()) && *value > Fx::ZERO,
             Unlock::TalentPoints { count } => *count > 0,
+            Unlock::BoredomCap { amount } => *amount > Fx::ZERO,
             // A career-flag item is already kept once bought: nothing here gives its flag.
             Unlock::KeepResearch { research } => c
                 .research_item(research)
@@ -313,6 +353,10 @@ pub struct Event {
     /// (display only, never read by a rule; the reward text itself says no "for good").
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub reward_permanent: bool,
+    /// (564) A chain quest with no `reward` that opens something: what, for Ahead of Schedule, the
+    /// popup that lists the quests a win skipped (display only).
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub opened: String,
     /// A one-off event's mechanics text: what it does.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub effect: String,
@@ -347,7 +391,7 @@ pub struct Event {
     pub once: bool,
     /// (299) A chain quest whose goal no ordinary earlier play meets (a wave beaten): met while
     /// an earlier quest of its act is still open, it completes every unfinished chain quest
-    /// before it silently (`events::skip_to`), then completes itself.
+    /// before it (`events::skip_to`; one popup lists them, 564), then completes itself.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub skips_earlier: bool,
     pub trigger: Trigger,

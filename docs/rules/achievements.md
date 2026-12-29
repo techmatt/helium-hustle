@@ -92,7 +92,7 @@ row shows it short. There is no locked mode.
 generated from content: [../tables/achievements.md](../tables/achievements.md).
 
 **Rows.** A row shows on the Achievements view once its stage is reached (its `reveal`, a
-[visibility](README.md) condition: Act 2's start for Hands-free runs and row 1, a quest, active or done, for the others: 2.3 Feed the Yards for row 3 and, 563, Hands-free timelines),
+[visibility](README.md) condition: Act 2's start for Hands-free runs and row 1, a quest, active or done, for the others: 2.4 Feed the Yards for row 3, 2.6 Earth's Armada for row 4 and, 564, Hands-free timelines),
 once any of its entries is earned, or, among the ordinary rows only, once `reveal_after` (4) entries of the ordinary row before it
 are earned; the reveal is display only. A shown row shows every entry.
 
@@ -107,7 +107,7 @@ timeline:
   of Insight a timeline hands the next ([timeline-records.md](timeline-records.md)).
 - `talent_points` (Hands-free runs): `count` talent points on top of those the Insight held earns
   ([cortex.md](cortex.md)), in every timeline.
-- `boredom_cap` (row 1): `amount` added to the boredom cap, flat ([boredom.md](boredom.md),
+- `boredom_cap` (row 1, +100 since 564): `amount` added to the boredom cap, flat ([boredom.md](boredom.md),
   *Cap*); Boredom's help card names Achievements among the cap's sources.
 
 **Wave achievements** (Matt, Dec 7; 290; `content/wave_achievements.json`, every row
@@ -122,7 +122,7 @@ any timeline (`achievements::on_wave_won`, at the fight, [arrival.md](arrival.md
 - `modifier` (wave 2): `earth_tech_gain_mult`, live at once.
 - `opens_act3` (wave 3): shows "Opens: Act 3" and is a record that changes no
   play itself: Act 3 (a draft) opens through the quest chain on the same win, as `battle_won`
-  completes 2.6 Silence the Resonator.
+  completes 2.9 Silence the Resonator.
 
 The Achievements view shows them in their own section; each is "??" until the arrival has been
 seen this career (the `swarm_arrived` flag) or while cheats are on.

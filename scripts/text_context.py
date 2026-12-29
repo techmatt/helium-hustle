@@ -40,7 +40,8 @@ ALIAS = {
     'speculators': "Adversaries, the speculators' card", 'line': 'Programs', 'gutter': 'Programs', 'library': 'Programs',
     'activity': 'Recent Activity',
 }
-FLAGS = {'act2': 'in Act 2', 'later_timeline': 'in timeline 2', 'atlas_met': 'once ATLAS is met'}
+FLAGS = {'act2': 'in Act 2', 'later_timeline': 'in timeline 2', 'atlas_met': 'once ATLAS is met',
+         'retired_in_act2': 'at the first retirement within Act 2'}
 SCOPES = {'timeline': "a card; bought again each timeline", 'forever': "a card; bought once a career"}
 
 

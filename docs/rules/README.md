@@ -1,6 +1,6 @@
 # Rules
 
-The rules as implemented, rules revision **248** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
+The rules as implemented, rules revision **249** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
 History: [../rules-history.md](../rules-history.md).
 
 Act 1 is the Godot build's **Arc 1** ported into `hh-core` (revisions 2 and 3; where its
@@ -51,7 +51,7 @@ The order of a tick's steps and where each lives in code: [day.md](day.md).
 ## Content
 
 `content/*.json`, embedded in `hh-core`: resources (17), buildings (25), commands (23), their groups (2, `command_groups.json`: Buy and Promote, 351),
-research (35), events (41: 22 the quest chain, 8 side quests), projects (29), 6 of them the Ships group's warship classes,
+research (35), events (45: 25 the quest chain, 9 side quests), projects (29), 6 of them the Ships group's warship classes,
 achievements (36) in 6 rows (`achievement_rows.json`), wave achievements (3, `wave_achievements.json`), Earth Tech upgrades (41, `earth_tech*.json`), the Cortex
 (`cortex*.json`), the UI's nav tiles (`nav.json`, 19: when each panel's tile
 shows; display only) and the acts (`acts.json`, 5: each act's name and opening chain quest,
@@ -71,7 +71,7 @@ resources `energy`, `credits`, `land`, `processors`, `boredom`, `science`;
 [programs.md](programs.md) the flags `programming`, `program_logic`, `logic_if`, `metaprogramming`;
 [boredom.md](boredom.md) the flag `burnout`; [speculators.md](speculators.md) and [atlas.md](atlas.md) the adversaries
 `speculators` and `atlas`, `regolith` (Lunar fracking), the flag `atlas_met`; [ideology.md](ideology.md) the
-`ideologies` panel, the axes, each one's growth key (`ideology::growth_key`), which cuts land and which adds research (`LAND_AXIS`, `RESEARCH_AXIS`); [timeline.md](timeline.md) the flag `swarm_revealed`,
+`ideologies` panel, the axes, each one's growth key (`ideology::growth_key`), which cuts land and which adds research (`LAND_AXIS`, `RESEARCH_AXIS`); [timeline.md](timeline.md) the flag `swarm_revealed`, [career.md](career.md) the flag `retired_in_act2`,
 `tachyon`, the project `dyson_sphere`, the flag `vault`;
 [cortex.md](cortex.md) `insight`, the flag `introspect`, `insight_yield_mult`;
 [earth_tech.md](earth_tech.md) the `earth_lab` panel, the tracks' ids, `earth_tech_points`, `proving_grounds`, `scout_study`; [scouts.md](scouts.md) the flags `scouts_seen`, `swarm_jammer`, `telescope_alert`, `yards_fed` (production.md); [arrival.md](arrival.md) the flag `swarm_arrived`; the modifier keys
@@ -98,5 +98,5 @@ disclosure (`visible` flags, nav tiles); the "new" markers are the UI's own, not
 
 Debug actions (`Action::Cheat`, `cheat.rs`), offered only while Cheats are on, among them
 the accelerators and Sandbox (step 2): their own
-page, [cheats.md](cheats.md). No honest game, the golden or a report uses a cheat, so none
-moves `RULES_REVISION`.
+page, [cheats.md](cheats.md). No honest game, the golden or a report uses a cheat (but the sim players' *Sim
+quest*), so none moves `RULES_REVISION`.

@@ -21,14 +21,14 @@ of every run.
 | `quest_complete` | the quest is completed (in any run) |
 | `boredom_phase` | the run's boredom phase is at least `phase` ([boredom.md](boredom.md)) |
 | `flag` | the career flag `flag` is set and the chain quest `beside` is active or done (a side quest hangs beside it in Story, below, so it never runs unseen) |
-| `fell` | the quest `after` is completed and a timeline has ended (a fall or a won arrival; 258: 2.5 First Encounter) |
+| `fell` | the quest `after` is completed and a timeline has ended (a fall or a won arrival; 258: 2.8 First Encounter) |
 
 **Conditions** (`condition` on the row, and on each sub-objective): the table is
 [events-conditions.md](events-conditions.md).
 
 **The quest chain.** The active quest is the first `story` row in file order that is not
 completed and whose trigger has happened; the last quest's condition is `never`. One may be
-none: in timeline 1 between 2.4 Earth's Armada and its end, 2.5's `fell` trigger waits (the
+none: in timeline 1 between 2.7 The Base Runs Itself and its end, 2.8's `fell` trigger waits (the
 complete-quest cheat completes the waiting quest). Each check:
 
 1. For the active quest, if its condition is `all_of`, each sub-objective whose condition
@@ -36,20 +36,24 @@ complete-quest cheat completes the waiting quest). Each check:
    across retirements. Sub-objectives latch only while their quest is active.
 2. If the active quest's condition holds, it completes: recorded in the career, fired
    (below) and logged. The next quest becomes active and is checked at once, so several
-   can complete the same day.
+   can complete the same day. A `hands_free_run` (2.5, 2.7; 564) latches nothing: its parts
+   hold together, in this run, while the run counts ([events-conditions.md](events-conditions.md)).
 3. **A skip** (299, rare). If the active quest's condition doesn't hold but a later chain
    quest of the same act marked `skips_earlier` is not completed, its condition holds and,
    if its trigger is `fell`, any timeline has ended (its `after` quest aside; any other
-   trigger is not checked), every unfinished chain quest before it completes silently: latched, fired and its `on_complete` applied, so its rewards and unlocks are
-   given, but with no log note, so no popup, scene or Events line (career `skipped_quests`;
-   the view marks each `skipped`). The later quest then completes in play as in 2. Only
-   goals no ordinary earlier play meets carry the mark: 2.5 First Encounter (wave 1 beaten)
-   and 2.6 Silence the Resonator; never a later act's draft. A fall alone skips nothing.
+   trigger is not checked), every unfinished chain quest before it completes: latched, fired and its `on_complete` applied, so its rewards and unlocks are
+   given, but with no log note, so no popup, scene or Events line of its own (career `skipped_quests`;
+   the view marks each `skipped`). The page tells them all in one popup, Ahead of Schedule, after the
+   win's own (564; each with its `reward`, or what it `opened`). The later quest then completes in play as in 2. Only
+   goals no ordinary earlier play meets carry the mark: 2.8 First Encounter (wave 1 beaten)
+   and 2.9 Silence the Resonator; never a later act's draft. A fall alone skips nothing.
 4. The chain stops at the first active quest whose condition doesn't hold and that no
    later quest skips to.
 
 Quests complete once per career. Their conditions read this run, so progress that isn't
-latched (cumulative He-3, shipments, science made) starts over after a retirement. A
+latched (cumulative He-3, shipments, science made) starts over after a retirement. The sim
+players and the live autoplayer don't play for 2.3, 2.5 and 2.7: a cheat of theirs completes each at
+their next look after it opens ([cheats.md](cheats.md), *Sim quest*). A
 scenario may name only its last completed quest: `events::fill_chain`, at its start, completes
 every chain quest before that one.
 
@@ -91,9 +95,10 @@ completed earlier in the same check can fire that same day.
 | `talent_points` (`count`) | (299) nothing when fired: while the quest counts as completed (for good), `count` more talent points ([cortex.md](cortex.md)); 2.c Know Thyself's one |
 | `first_full_launch` | (513) nothing when fired: each run begun while the quest counts as completed (for good) sells its first full launch at 100% demand ([shipments.md](shipments.md), *A launch*); 2.h Big Launch's |
 | `keep_research` (`research`) | (501) the item is owned from now and from day 0 of every later run, through falls, and never on sale again ([research.md](research.md), *Kept for good*); 2.e's and 2.f's. Refused at load on an item with a `career_flag` |
+| `boredom_cap` (`amount`) | (564) nothing when fired: while the quest counts as completed (for good), `amount` more boredom cap ([boredom.md](boredom.md), *Cap*); 2.i Electric Sheep's |
 | `start_with` (`resource`, `amount`) | (501) nothing when fired: each later run starts with `amount` in place of `starting_resources`' (the difference added, never below it); 2.g Charged Start's |
 
-The last five are a quest's only (a load error on a one-off).
+The last six are a quest's only (a load error on a one-off).
 
 **Run start.** Every event the career has seen (quests and one-offs alike) re-applies its
 unlocks at the start of each run, so an unlocked building, panel or project stays unlocked
@@ -105,7 +110,7 @@ the activity feed and the view's event list (display only). Text no rule reads: 
 one-off's `summary` (its feed headline, optional) and its popup text, a `body` or (a `once`
 one's) a `story`, never both, a quest's `story` and `payoff` (narrative only), and the
 mechanics fields, a quest's `goal` and `reward` (the reward lists only real grants and is
-absent, never "None.", on a quest that grants nothing; no `hints`) and a one-off's `effect`
+absent, never "None.", on a quest that grants nothing; a chain quest without one may say in `opened` what it opened, for Ahead of Schedule; no `hints`) and a one-off's `effect`
 (rulings/story-ui.md, *Quest mechanics text*; checked at load). No field repeats another's. The run records the day
 each one-off fired (`Run.events`, display only); the view lists them by that day, content
 order within a day (side quests aside).
@@ -142,18 +147,18 @@ Triggers, conditions and unlocks are content (`content/events.json`).
 
 - **`story`:** Act 1's beats 1.1 First Light, 1.2 Smelting, ... 1.7 Deep Space
   Telescope (the swarm's reveal, which ends Act 1's one run: [career.md](career.md);
-  [../arc.md](../arc.md)), Act 2's 2.1 to 2.6 ([../arc-act2.md](../arc-act2.md); 2.3 Feed the Yards' `set_flag` `yards_fed`
+  [../arc.md](../arc.md)), Act 2's 2.1 to 2.9 ([../arc-act2.md](../arc-act2.md); 2.4 Feed the Yards' `set_flag` `yards_fed`
   turns launches into shipyard output, [production.md](production.md)), then the draft 3.1
   to 5.2 and the Epilogue.
 - **`side`**, each with a reward: 2.h Big Launch a `first_full_launch`, 2.b Friends Everywhere a
   `modifier`, 2.a Full Cluster a `grant` (50 Science, so every later run starts with it),
   2.c Know Thyself a `talent_points` (one), 2.d A Ship of Your Own a `bonus_ship`, once, 2.e
   Known on Earth and 2.f Early Warning a `keep_research` (Geopolitical Intelligence, Threat
-  Forecasting) and 2.g Charged Start a `start_with` (Energy).
+  Forecasting), 2.g Charged Start a `start_with` (Energy) and 2.i Electric Sheep a `boredom_cap`.
   Act 1 has none (513). 2.a and 2.h hang beside 2.1 on
-  `act2` (288, 513), 2.b beside it on `later_timeline`, so it starts in timeline 2 (489); 2.c opens with 2.2's completion, 2.d beside 2.4 Earth's
+  `act2` (288, 513), 2.b beside it on `later_timeline`, so it starts in timeline 2 (489); 2.c opens with 2.2's completion, 2.d beside 2.6 Earth's
   Armada on `act2` (299). 2.e, 2.f and 2.g hang beside 2.1 on `later_timeline`, `atlas_met` and
-  `act2` (501).
+  `act2` (501), 2.i on `retired_in_act2`, set by any retirement but Act 1's end (564).
 - **`ongoing`:** five silent ones that set flags and open panels and projects
   (`research_lab_built`; `act2_opened`, setting `act2` once a calendar runs, so never on Act
   1's last day, as the calendar starts after the events' check; `later_timeline`, setting `later_timeline` once a

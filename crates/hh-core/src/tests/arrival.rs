@@ -279,23 +279,23 @@ fn fleet_strength_sums_each_units_estimate_and_wave_1_grows_with_intel() {
     );
     g.saga.timeline.as_mut().unwrap().swarm.intel = r.p.scouts.intel_per_rank.mul_int(2);
     assert!(scouts::wave_strength(&r, &g, 1) > w1, "intel's extra units and strength raise it");
-    // Earth's Armada (2.4) holds at its share of wave 1's.
+    // Earth's Armada (2.6) holds at its share of wave 1's.
     let armada = crate::content::content().event("qearths_armada").unwrap();
-    let Condition::FleetShare { share } = armada.condition else { panic!("2.4 reads the estimate") };
+    let Condition::FleetShare { share } = armada.condition else { panic!("2.6 reads the estimate") };
     let met = scouts::fleet_strength(&r, &g) >= scouts::wave_strength(&r, &g, 1) * share;
     assert_eq!(events::holds(&r, &g, &armada.id, &armada.condition), met);
     cheat(&r, &mut g, Cheat::Warships { count: STRONG });
     assert!(events::holds(&r, &g, &armada.id, &armada.condition), "a strong fleet passes wave 1");
 }
 
-/// Act 2's chain (258): after Earth's Armada nothing is open until Earth's first fall; then
+/// Act 2's chain (258): after The Base Runs Itself nothing is open until Earth's first fall; then
 /// First Encounter, won by beating wave 1, and Silence the Resonator.
 #[test]
 fn first_encounter_opens_after_a_fall_and_completes_when_wave_1_is_beaten() {
     let r = rules();
     let mut g = revealed(&r, 3);
     complete_chain_before(&mut g, "qfirst_encounter");
-    assert!(events::active_quest(&g).is_none(), "timeline 1: nothing open between 2.4 and the fall");
+    assert!(events::active_quest(&g).is_none(), "timeline 1: nothing open between 2.7 and the fall");
     cheat(&r, &mut g, Cheat::Warships { count: 4 });
     cheat(&r, &mut g, Cheat::ToArrival);
     r.advance(&mut g, 1);
@@ -417,9 +417,9 @@ fn the_space_screens_strength_and_the_battle_summarys_are_one_figure() {
     assert!(off.max(-off) <= Fx::parse("0.00001").unwrap(), "{share:?} against {:?}", summary.earth.hull_share);
 }
 
-/// 299: beating wave 1 in timeline 2 with Earth's Armada unfinished skips it (and Feed the
-/// Yards): both complete silently, with their rewards and no note, First Encounter completes
-/// as usual and Silence the Resonator is the quest.
+/// 299: beating wave 1 in timeline 2 with Feed the Yards to The Base Runs Itself unfinished
+/// skips them: each completes with its rewards and no note (the page's Ahead of Schedule popup
+/// lists them, 564), First Encounter completes as usual and Silence the Resonator is the quest.
 #[test]
 fn a_won_wave_1_skips_an_unfinished_armada_to_silence_the_resonator() {
     let r = rules();
@@ -435,10 +435,11 @@ fn a_won_wave_1_skips_an_unfinished_armada_to_silence_the_resonator() {
     cheat(&r, &mut g, Cheat::Warships { count: STRONG });
     cheat(&r, &mut g, Cheat::ToArrival);
     r.advance(&mut g, 2);
-    for q in ["qfeed_the_yards", "qearths_armada", "qfirst_encounter"] {
-        assert!(g.career.completed_quests.contains(q), "{q} completed");
+    let passed = ["qfeed_the_yards", "qletting_go", "qearths_armada", "qbase_runs_itself"];
+    for q in passed {
+        assert!(g.career.completed_quests.contains(q) && g.career.skipped_quests.contains(q), "{q} completed");
     }
-    assert!(g.career.skipped_quests.contains("qfeed_the_yards") && g.career.skipped_quests.contains("qearths_armada"));
+    assert!(g.career.completed_quests.contains("qfirst_encounter"));
     assert!(!g.career.skipped_quests.contains("qfirst_encounter"), "the skipper completes in play");
     assert!(g.career.flags.contains(crate::modules::scouts::LAUNCH_BONUS_FLAG), "Feed the Yards' reward given");
     let quest_notes: Vec<&str> =
@@ -447,7 +448,7 @@ fn a_won_wave_1_skips_an_unfinished_armada_to_silence_the_resonator() {
     assert_eq!(events::active_quest(&g).map(|e| e.id.as_str()), Some("qsilenced"));
     let v = r.view(&g);
     let skipped: Vec<&str> = v.story.into_inner().iter().filter(|s| s.skipped).map(|s| s.id).collect();
-    assert_eq!(skipped, ["qfeed_the_yards", "qearths_armada"]);
+    assert_eq!(skipped, passed);
 }
 
 /// 528: the ways to lower intel a fight records are those met and not yet used: the Vigilance

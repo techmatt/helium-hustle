@@ -27,7 +27,7 @@ Split from [sim.md](sim.md) in 372: the tools that start or play a game for Matt
   Telescope run there: **Act 2 start** (right after the Telescope retires Act 1, at timeline
   1's start) and **Mid-Act 2 (Timeline 4)** (Matt, Dec 26; 501: timeline 4's start as a good
   player would have it, a baseline Matt iterates toward strong and exploiting play from). Wave 1
-  is truly beaten in an earlier timeline, the mothership never; 2.6 is the main quest; side
+  is truly beaten in an earlier timeline, the mothership never; 2.9 is the main quest; side
   quests 2.a, 2.c, 2.d and 2.h are done (granted where the career didn't, 2.d with no ship), 2.b
   and 2.e to 2.g are not; achievements are the career's own. Both rebuild with the rest.
   When the seed stops fitting, the rebuild sets the next that does (512).

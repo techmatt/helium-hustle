@@ -89,14 +89,14 @@ aren't built yet):
 
 ## Act 2: the arrival (phase 1 built, draft)
 
-The calendar, the main quest line (2.1-2.6) and side quests (2.a-2.h), what Act 2's first run
+The calendar, the main quest line (2.1-2.9) and side quests (2.a-2.i), what Act 2's first run
 opens and the story's beats as built: [arc-act2.md](arc-act2.md).
 
 ## Acts 3-5: unaligned with the design doc
 
 The 042 scaffolding: rough mechanics, placeholder numbers and art, and working-draft text
 (plain and short, in the story voice of rulings/story-ui.md), kept running so the
-autopilot reaches the ending. **Unaligned with the design doc.** Act 3 opens after 2.6
+autopilot reaches the ending. **Unaligned with the design doc.** Act 3 opens after 2.9
 Silence the Resonator: the next timeline after the mothership falls. The false victory's entangled swarm comes
 sooner in later timelines (by `entangle_mult`); a super timeline's is its own
 `super_arrival_days`.

@@ -78,6 +78,34 @@ pub fn load_loadout(r: &Rules, g: &mut GameState, loadout: u32, program: u32) ->
     Ok(())
 }
 
+/// The player's [`load_loadout`]. (564) The startup program loaded into the first tab before the
+/// run's first day counts as the run beginning on it (`Run::startup_loaded`): a "New game from…"
+/// start's load, which the page sends, is this action too.
+pub fn load_by_hand(r: &Rules, g: &mut GameState, loadout: u32, program: u32) -> Result<(), String> {
+    load_loadout(r, g, loadout, program)?;
+    settle_start(g);
+    Ok(())
+}
+
+/// (564) Before the run's first day, after a load by hand or a new startup mark: the run begins on
+/// the startup program if the first tab holds it, saved.
+fn settle_start(g: &mut GameState) {
+    if g.run.day == 0 {
+        let first = g.run.programs.first();
+        g.run.startup_loaded = super::meta_open(g)
+            && g.career.startup.is_some()
+            && first.is_some_and(|p| p.source == g.career.startup && !p.unsaved());
+    }
+}
+
+/// (564) The first tab's unsaved edits would keep the startup program from loading over them at the
+/// next run's start ([`load_startup`]).
+pub fn startup_blocked(r: &Rules, g: &GameState) -> bool {
+    g.run.programs.first().is_some_and(|p| {
+        p.unsaved() && (p.draft || !g.career.startup.is_some_and(|l| super::holds_loadout(r, g, l, 0)))
+    })
+}
+
 /// A run's start (293): the startup program, once one is marked and Metaprogramming owned, loads
 /// into the first tab as a program's `load` line would (549): never over unsaved edits
 /// ([`Program::unsaved`]), which stay and run, the tab's light saying so (`Program::startup_held`);
@@ -88,14 +116,16 @@ pub fn load_startup(r: &Rules, g: &mut GameState) {
         if g.run.programs.first().is_some_and(Program::unsaved) {
             // The tab stays, so its variables are declared before its lines are compared.
             super::variables::refresh(r, g);
-            if !g.run.programs[0].draft && super::holds_loadout(r, g, loadout, 0) {
-                super::interpreter::held_source(r, g, &super::Loading::Library(loadout), 0);
-            } else {
+            if startup_blocked(r, g) {
                 g.run.programs[0].startup_held = true;
+            } else {
+                super::interpreter::held_source(r, g, &super::Loading::Library(loadout), 0);
+                g.run.startup_loaded = true;
             }
         } else {
             let mut h = g.clone();
             if load_loadout(r, &mut h, loadout, 0).is_ok() {
+                h.run.startup_loaded = true;
                 *g = h;
             }
         }
@@ -183,5 +213,6 @@ pub fn set_startup(g: &mut GameState, loadout: Option<u32>) -> Result<(), String
         loadout_mut(g, l)?;
     }
     g.career.startup = loadout;
+    settle_start(g);
     Ok(())
 }

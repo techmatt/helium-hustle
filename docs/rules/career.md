@@ -51,7 +51,8 @@ runs) except: the one-off events whose conditions now hold fire at once
 (`events::fire_one_offs`, 297), so `first_retirement`'s Retirement and Projects are there on
 Act 2's day 0; `LastRun.act1_end` (and `forced`)
 is true, the message row is `act1_end` (`content/messages.json`), and it sets no best-run
-record (`best_run_days`, `best_run_credits`, `best_run_shipments`, `peak_power`). The calendar: no
+record (`best_run_days`, `best_run_credits`, `best_run_shipments`, `peak_power`) and not the flag
+`retired_in_act2`, which every other retirement sets (564: 2.i Electric Sheep). The calendar: no
 timeline exists when this retirement runs, so its gap moves no calendar
 (`timeline::on_retire` returns without one); step 17 then starts timeline 1 at `act2_year`
 and moves it a day, so the new run's day 0 reads 2120, day 1 ([timeline.md](timeline.md)).
