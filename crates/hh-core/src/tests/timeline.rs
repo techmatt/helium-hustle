@@ -479,14 +479,14 @@ fn artificial_cognition_opens_the_cortex_for_good_and_boosts_insight_while_built
 }
 
 #[test]
-fn a_timeline_end_clears_timeline_projects_and_what_they_replace_but_keeps_forever_ones() {
+fn a_timeline_end_clears_timeline_projects_and_what_they_replace_but_keeps_finished_forever_ones() {
     let r = rules();
     let mut g = revealed(&r);
     let replaced = |g: &GameState| crate::modules::projects::replaced_command(g, "buy_power").is_some();
     assert!(!replaced(&g));
     g.career.projects.completions.insert("microwave_receiver".into(), 1);
     assert!(replaced(&g), "the Microwave Receiver replaces Buy Power");
-    // A forever book's progress and completions (no forever row yet: the book itself).
+    // A forever book's progress and completions (the book itself, by an id no row has).
     g.career.forever_projects.completions.insert("some_forever".into(), 3);
     g.career.forever_projects.progress.insert("some_forever".into(), [("credits".to_string(), f("5"))].into());
     reach_arrival(&r, &mut g);
@@ -494,7 +494,58 @@ fn a_timeline_end_clears_timeline_projects_and_what_they_replace_but_keeps_forev
     assert!(g.career.projects.completions.is_empty(), "timeline projects reset");
     assert!(!replaced(&g), "Buy Power is back to its own with the timeline");
     assert_eq!(g.career.forever_projects.completions.get("some_forever"), Some(&3));
-    assert_eq!(g.career.forever_projects.progress["some_forever"]["credits"], f("5"), "forever progress survives");
+    assert!(g.career.forever_projects.progress.is_empty(), "part-paid progress goes (558)");
+}
+
+/// 558 (Matt): no project is funded across timelines. Lasting research part paid is lost at a
+/// timeline's end, kept by a retirement and into a super timeline; completed, it stays for good.
+/// Its card warns until then.
+#[test]
+fn a_forever_project_must_be_finished_in_one_timeline() {
+    use crate::modules::{career, projects};
+    let r = rules();
+    let id = "starting_science";
+    let p = crate::content::content().project(id).unwrap();
+    let paid = |g: &GameState| projects::progress(g, p).and_then(|m| m.get("credits").copied()).unwrap_or_default();
+    let card = |g: &GameState| r.view(g).projects.into_iter().find(|x| x.id == id).unwrap();
+    let part_paid = || {
+        let mut g = super::with_tech(&r, &["starting_science_tech"]);
+        set(&mut g, "credits", "1000");
+        let rate = Action::SetProjectRate { project: id.into(), resource: "credits".into(), rate: f("10") };
+        r.apply(&mut g, &rate).unwrap();
+        r.advance(&mut g, 1);
+        assert_eq!(paid(&g), f("10"));
+        g
+    };
+
+    let mut g = part_paid();
+    assert!(card(&g).one_timeline && card(&g).keep == Some("eternal"), "tagged, and warned about");
+    assert!(!r.view(&g).projects.iter().any(|x| x.scope == "timeline" && x.one_timeline), "by its scope");
+    super::support::retire(&r, &mut g);
+    assert_eq!(paid(&g), f("10"), "a retirement keeps it");
+    super::fall(&r, &mut g);
+    assert_eq!(g.saga.history.last().unwrap().outcome, "fell");
+    assert_eq!(paid(&g), f("0"), "a fall takes it");
+    assert!(card(&g).progress.is_empty());
+
+    // A super timeline keeps projects' progress.
+    let mut g = part_paid();
+    g.career.flags.insert("vault".into());
+    g.career.completed_quests.insert("qfilling_vault".into());
+    set(&mut g, "tachyon", "3000");
+    r.apply(&mut g, &Action::Deposit { resource: "tachyon".into() }).unwrap();
+    r.apply(&mut g, &Action::BeginSuperTimeline).unwrap();
+    assert_eq!(paid(&g), f("10"), "a super timeline keeps it");
+
+    let mut g = part_paid();
+    finish(&r, &mut g, id);
+    assert!(!card(&g).one_timeline, "finished: no warning");
+    super::fall(&r, &mut g);
+    assert!(projects::completed(&g, id) && !card(&g).one_timeline);
+    g.saga.timeline.as_mut().unwrap().earth_tech.reached.insert("starting_science_tech".into(), 0);
+    assert!(!projects::unlocked(&r, &g, p), "not offered again");
+    assert!(g.amount("science") >= f("100"), "its science starts the next timeline's first run");
+    assert!(career::flag_set(&g, timeline::REVEAL_FLAG));
 }
 
 /// Completes a project honestly: paid all but its last step (`nearly_paid`), then a day.

@@ -643,7 +643,8 @@ pub struct Career {
     /// `timeline`-scoped projects' progress and completions (a timeline's end
     /// clears them, unless a super timeline follows).
     pub projects: ProjectBook,
-    /// `forever`-scoped projects': kept through every timeline end.
+    /// `forever`-scoped projects': completions kept through every timeline end, progress only into
+    /// a super timeline (558).
     pub forever_projects: ProjectBook,
     /// Achievement entries earned (282's grid; an id not in the content counts for nothing).
     pub achievements: BTreeSet<String>,

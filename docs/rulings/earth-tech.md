@@ -112,7 +112,7 @@ Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md); the rows as built: 
 - **Permanent unlocks (Matt, 2026-12-05; 264).** Earth Tech has no `forever` rows and no
   replacement nodes (both deleted, with their career state): every row goes with a fall.
   One deliberate exception (452: row 4's went), a row whose `forever` project replaces it once
-  built: Fringe row 8 ("Lasting research", 271). A
+  built, within one timeline (558): Fringe row 8 ("Lasting research", 271). A
   permanent unlock is a global project that grants its timeline buff every time it is built,
   the first build included, with no first-build special case beyond registering the
   permanent unlock (as Artificial Cognition does: its first completion opens the Cortex for

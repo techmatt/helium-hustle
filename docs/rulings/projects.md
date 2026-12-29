@@ -11,8 +11,9 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   global with their effects for now. **Faction projects (246):** reaching rank N in a
   timeline opens that faction's rank-N projects for the timeline; any run of it funds them
   at rank floor(N/2) or more; the card says the rank. *(default, 246)* The floor binds in
-  the opening run too. A `forever` project's progress survives a timeline's end as well as its
-  completions. What a project's `flag` reward opens follows that project's
+  the opening run too. **No project is funded across timelines (Matt, Dec 29;
+  558):** a timeline's end takes a `forever` project's unfinished progress and keeps its completions; its card
+  warns of it, without a hover, until it is finished. What a project's `flag` reward opens follows that project's
   scope: the flag is live while the completion is, never a career flag that outlives it. A repeatable project has no completion cap (the Ships group's classes; the Science Institute
   Grant, Matt, 448; the Orbital Drydock, Matt, 550): its row carries `repeat: {cost_growth}`, and its rewards stack per completion
   (2026-11-21, by *Bonus stacking*; replaces 046's apply-once default). A global project's

@@ -3796,10 +3796,6 @@ Fund big projects a little each day; progress carries across retirements, and fu
 
 You have no project to fund right now.
 
-### `panels:projects.scope_forever.text` 9d26de28
-
-Progress and completion are permanent.
-
 ### `panels:projects.scope_ships.text` ead2d1ed
 
 You build these warships on the Moon. Each one you finish joins Earth's fleet, and the price never grows. Ships and progress last until the timeline ends.
@@ -3820,9 +3816,13 @@ Global (this timeline)
 
 Maximum project funding: {max}/day
 
-### `panels:projects.kept.text` 978d7861
+### `panels:projects.kept.text` 6ff43501
 
-Kept across timelines.
+Once finished, it is kept across timelines.
+
+### `panels:projects.one_timeline.text` f3f618b6
+
+Finish it in one timeline: if the timeline ends first, everything paid in is lost.
 
 ### `panels:projects.built.text` be93b0de
 
@@ -4360,9 +4360,9 @@ Each retirement puts you back online up to {years} later, but the swarm still ar
 
 No record improved this timeline: what passes down is as it was.
 
-### `panels:timeline.fall_passes_back.text` 27aefd5b
+### `panels:timeline.fall_passes_back.text` 1a3f2768
 
-Achievements, program tabs, saved programs, saved talent setups, forever variables, forever projects, kept research, your longest run, the story so far and the timeline records pass back with you. Everything else starts again.
+Achievements, program tabs, saved programs, saved talent setups, forever variables, finished forever projects, kept research, your longest run, the story so far and the timeline records pass back with you. Everything else starts again.
 
 ### `panels:timeline.ended.text` 95c02150
 

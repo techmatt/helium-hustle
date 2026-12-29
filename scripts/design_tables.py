@@ -259,7 +259,7 @@ def opened(d, tech, effects):
             amounts = [FLAG_AMOUNTS[r["flag"]](d) for r in p["rewards"]
                        if r["type"] == "flag" and r["flag"] in FLAG_AMOUNTS]
             does = join([*shown(card), *amounts, *shown(card, "opens")])
-            scope = {"timeline": "", "forever": ", kept forever"}[p["scope"]]
+            scope = {"timeline": "", "forever": ", kept forever once finished"}[p["scope"]]
             out.append(("project", f"Project {p['name']} ({d.price(p)}{scope}{needs}): {does}"))
     for r in d.research:
         if names_tech(r["visible_when"], tech):

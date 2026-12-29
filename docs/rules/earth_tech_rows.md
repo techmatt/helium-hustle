@@ -81,8 +81,8 @@ level a market rests at. Drift takes `level_drift` of the gap to `rest_level` ea
 activation); quest 2.2 points the player to the row and completes on the project, which opens
 the Cortex for good. The row is `"shown": true`, named from the start.
 
-**Lasting research** (Fringe, 271): the row opens a `forever` project (a career's:
-kept through every fall) whose rewards are science at the start of every run
+**Lasting research** (Fringe, 271): the row opens a `forever` project (once
+completed, kept through every fall; part paid, lost with the timeline, 558) whose rewards are science at the start of every run
 (`starting_resources`) and, since 514, more of Earth's own research a day (`earth_research_per_day`,
 [earth_tech.md](earth_tech.md)), from the first day of every later timeline; once that project is completed, the row's modifier holds instead
 (`when: project_completed`, on all science made), and the project is no longer offered.

@@ -6,8 +6,8 @@
 //! Projects are the exception (352): every one outlasts a retirement, so only a
 //! `forever` one is tagged, `eternal`, and only from the reveal.
 
-use crate::content::{Event, Research, ResearchEffect, Scope};
-use crate::modules::{career, timeline};
+use crate::content::{Event, Project, Research, ResearchEffect, Scope};
+use crate::modules::{career, projects, timeline};
 use crate::state::GameState;
 
 pub const LEGACY: &str = "legacy";
@@ -39,6 +39,13 @@ pub fn project(g: &GameState, scope: Scope) -> Option<&'static str> {
         Scope::Forever if career::flag_set(g, timeline::REVEAL_FLAG) => Some(ETERNAL),
         _ => None,
     }
+}
+
+/// (558) Whether a project's card warns that it must be finished within one timeline: a `forever`
+/// one, tagged [`ETERNAL`], keeps its completion past a timeline's end but not what is part paid.
+/// The other projects go with the timeline anyway and carry no tag to contradict.
+pub fn one_timeline(g: &GameState, p: &Project) -> bool {
+    project(g, p.scope) == Some(ETERNAL) && !projects::finished(g, p)
 }
 
 /// A side quest with a reward: its completion outlives every reset and its unlocks

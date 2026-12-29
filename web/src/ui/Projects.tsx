@@ -23,8 +23,8 @@ export function Projects({ s }: { s: Store }) {
   // The screen's groups (`projectGroups`: Global, Ships, Forever in the engine's order;
   // shared with Blocks' Fund dropdown, 402). Timelines go unnamed until the swarm's reveal:
   // nothing upcoming is telegraphed (ui.md). A group's note is for special behavior only:
-  // Global has none (353).
-  const notes: Record<string, string> = { ships: panelText('projects.scope_ships'), forever: panelText('projects.scope_forever') };
+  // Global has none (353), nor Forever (558: its cards say it).
+  const notes: Record<string, string> = { ships: panelText('projects.scope_ships') };
   const groups: [string, (p: ProjectView) => boolean, string, string | null][] = projectGroups(v).map(([k, member, title]) => [k, member, title, notes[k] ?? null]);
   // Finished one-offs show as done cards unless hidden (the default).
   const hide = useHideCompleted(HIDE_COMPLETED_PROJECTS_KEY, true);
@@ -197,6 +197,12 @@ export function Project({ v, p, fresh, readOnly = false, noRanks = false }: { v:
                 Completed {p.completions} {p.completions === 1 ? 'time' : 'times'}
               </p>
             )
+          )}
+          {/* 558 (Matt): said on the card itself, hover cards included, before anything is paid. */}
+          {p.one_timeline && (
+            <p class="small one-timeline" data-testid="project-one-timeline">
+              <PanelLine id="projects.one_timeline" />
+            </p>
           )}
           {/* Always there on a card that can be funded, so the first step doesn't grow the
               card and move its rows (and the button being pressed) down. */}

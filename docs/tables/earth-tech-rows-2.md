@@ -36,7 +36,7 @@ The grid and the tracks' levers: [earth-tech.md](earth-tech.md). A cost is a pro
 | 5 | Retirement gaps −40% | passive | Retirement: −40% Length. |  |
 | 6 | Dream relief +50% | research | Research Dream relief +50% (3,000 Science): Dream upgrade: +100% Helium-3 cost, +50% Boredom relief. |  |
 | 7 | Creative Frenzy | passive | Income: +25% Science gain (while boredom is above 75% of its cap). |  |
-| 8 | Lasting research | project, passive | Project Lasting research (50,000 Credits, 5,000 Science, 2,000 Circuit Boards, kept forever): Every run starts with 100 Science. Earth's scientists make 2 more Earth Tech a day. Income: +10% Science gain (once Lasting research is complete). |  |
+| 8 | Lasting research | project, passive | Project Lasting research (50,000 Credits, 5,000 Science, 2,000 Circuit Boards, kept forever once finished): Every run starts with 100 Science. Earth's scientists make 2 more Earth Tech a day. Income: +10% Science gain (once Lasting research is complete). |  |
 | 9 | Fringe Axiom I | Axiom, passive | Cortex: +1 Rhetoric Axiom. Cortex: +1 Talent point. | Production: +10% Energy. |
 | 10 | Fringe Axiom II | Axiom, passive | Cortex: +1 Logistics Axiom. Cortex: +1 Talent point. | Production: +10% Titanium. |
 | 11 | — | empty |  |  |

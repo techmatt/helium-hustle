@@ -11,7 +11,7 @@ use crate::config::ModuleConfig;
 use crate::content::{content, AXES};
 use crate::fx::Fx;
 use crate::rules::Rules;
-use crate::state::{Career, GameState, Timeline, TimelineEnd, VarLife};
+use crate::state::{Career, GameState, ProjectBook, Timeline, TimelineEnd, VarLife};
 use std::collections::BTreeMap;
 
 /// The flag 1.7 (the Deep Space Telescope) sets: the swarm is discovered and
@@ -391,10 +391,13 @@ fn end_timeline(r: &Rules, g: &mut GameState, outcome: &str) {
         talents: c.talents,
         variables: (),
         startup: c.startup,
-        // `timeline` projects survive into a super timeline; `forever` ones,
-        // progress and completions, into every timeline.
+        // A super timeline keeps every project, progress and completions. Any other end keeps
+        // only the `forever` ones' completions: no project is funded across timelines (558).
         projects: if super_timeline { c.projects } else { Default::default() },
-        forever_projects: c.forever_projects,
+        forever_projects: ProjectBook {
+            progress: if super_timeline { c.forever_projects.progress } else { Default::default() },
+            completions: c.forever_projects.completions,
+        },
         // Reset with the timeline, named so a new career field must pick a side (246: the
         // best ideology ranks are a timeline's, not the career's).
         retirements: 0,

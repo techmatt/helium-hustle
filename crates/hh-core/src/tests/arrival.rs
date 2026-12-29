@@ -96,8 +96,12 @@ fn a_strong_fleet_beats_two_waves_repairs_partway_and_destroying_the_mothership_
     assert_eq!((second.wave, second.outcome.as_str()), (2, "won"), "wave 2 beaten");
     assert_eq!(g.saga.ended, 0);
 
+    // 558: a win takes a `forever` project's part-paid progress as a fall does.
+    let paid = [("credits".to_string(), Fx::from_int(5))].into();
+    g.career.forever_projects.progress.insert("starting_science".into(), paid);
     r.advance(&mut g, gap);
     assert_eq!(g.saga.ended, 1, "the last wave won ends the timeline (message 7409)");
+    assert!(g.career.forever_projects.progress.is_empty(), "no project is funded across timelines");
     let end = &g.saga.history[0];
     assert_eq!(end.outcome, "won");
     assert_eq!(end.battles.len(), 3);

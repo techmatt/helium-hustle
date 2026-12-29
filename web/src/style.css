@@ -2805,6 +2805,12 @@ div.effect-source {
 .side-title {
   font-weight: 600;
 }
+/* 558: a Forever project's card, until it is finished. */
+.project .one-timeline {
+  margin: 0;
+  color: var(--gold-text);
+}
+
 /* Scope icons (icons.tsx ScopeIcon): the card's top-right corner, after its title row. */
 .scope-icon {
   flex: none;

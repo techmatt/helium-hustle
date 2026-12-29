@@ -16,8 +16,10 @@ excess production funding projects: [projects-ships.md](projects-ships.md).
   timeline's end unless a super timeline follows ([timeline.md](timeline.md)). Act 1 shares
   timeline 1's book: a `timeline` project completed in Act 1 (the Telescope) still counts as
   completed after the reveal, until timeline 1 ends.
-- `forever`: kept through every timeline end, progress and completions both (271: Earth
-  Tech's "Lasting research", no longer offered once completed).
+- `forever`: its completions are kept through every timeline end (271: Earth Tech's "Lasting
+  research", no longer offered once completed). Its unfinished progress is not (Matt, Dec 29;
+  558): a retirement keeps it, a fall or a win loses it, and only a super timeline carries it
+  on. Until it is finished its card says so (the view's `one_timeline`).
 
 Funding rates always live in the run: every project's rates are zero at the start of each
 run, so a `timeline` project must be funded again after a retirement (its progress stays).

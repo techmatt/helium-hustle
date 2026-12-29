@@ -9,7 +9,7 @@ use super::*;
 pub enum Scope {
     /// Kept across retirements, reset at a timeline's end (kept into a super timeline).
     Timeline,
-    /// Kept for good, timeline ends included.
+    /// Completions kept for good, timeline ends included; progress as a `timeline` one's (558).
     Forever,
 }
 

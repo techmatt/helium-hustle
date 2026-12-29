@@ -26,6 +26,9 @@ pub struct ProjectView {
     pub ship: Shown<Option<super::fleet_mix::ShipCardView>>,
     /// Its scope icon: `eternal` (a `forever` project, from the reveal) or none (`keep.rs`).
     pub keep: Option<Text>,
+    /// (558) A `forever` project not finished yet: a timeline's end loses what is paid into it, and
+    /// its card says so (`keep::one_timeline`).
+    pub one_timeline: bool,
     /// Fundable now (`projects::unlocked`): its unlock holds and it isn't done; a repeatable
     /// one is never done.
     pub unlocked: bool,
@@ -97,6 +100,7 @@ pub(super) fn projects(r: &Rules, g: &GameState, skip: bool) -> Vec<ProjectView>
             group: p.group.as_deref(),
             ship: Shown::new(skip, "ship", || super::fleet_mix::card(p)),
             keep: super::keep::project(g, p.scope),
+            one_timeline: super::keep::one_timeline(g, p),
             unlocked: projects::unlocked(r, g, p),
             completed: projects::completed(g, &p.id),
             completions: projects::completions(g, p),

@@ -993,8 +993,10 @@ export interface ProjectView {
   id: string;
   name: string;
   description: string;
-  /** Where its progress and completions live: this timeline, or forever. */
+  /** How long its completions last: this timeline, or forever. */
   scope: 'timeline' | 'forever';
+  /** (558) Unfinished, and a timeline's end loses what is paid in: its card says so. */
+  one_timeline: boolean;
   /** The screen's group it shows in instead of its scope's (299): `ships`, or null. */
   group: string | null;
   /** A Ships-group row's ship (542), or null. */

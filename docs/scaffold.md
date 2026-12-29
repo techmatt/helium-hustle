@@ -75,7 +75,7 @@ One tick is one day; a year is `modules.economy.params.days_per_year` days. Noth
   `Career` state restarts at run 1, so retirements, career days and gap days go (the longest
   run stays, 371), and `timeline` projects with them (a super timeline keeps
   them), and the timeline's Earth Tech ends, and the Cortex's setup with them (its boredom talents). Flags (Burnout's among them: boredom grows from day 0), seen events (so
-  voluntary retirement stays legal), quests, the library and `forever` projects stay
+  voluntary retirement stays legal), quests, the library and finished `forever` projects stay
   (timeline.md). **Draft.**
 - **A career** in the rules pages is the whole game ("career-long"); the `Career` state's
   counters above are per timeline. Before the discovery there is no calendar (Act 1 is shown
