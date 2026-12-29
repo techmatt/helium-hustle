@@ -19,7 +19,7 @@ fn burnt(r: &Rules) -> GameState {
 
 fn run(r: &Rules, g: &mut GameState, id: &str) {
     let c = content().commands.iter().find(|c| c.id == id).unwrap();
-    programs::execute(r, g, c, "program:0", "program:0:0", None);
+    programs::execute(r, g, c, "program:0", "program:0:0", Default::default());
 }
 
 #[test]
@@ -80,7 +80,7 @@ fn using_a_boredom_tool_leaves_every_ideology_score_unchanged() {
     for id in ["dream", "theorize"] {
         let c = content().commands.iter().find(|c| c.id == id).unwrap();
         let bored = g.amount("boredom");
-        let ran = programs::execute(&r, &mut g, c, "program:0", "program:0:0", None);
+        let ran = programs::execute(&r, &mut g, c, "program:0", "program:0:0", Default::default());
         assert!(matches!(ran, crate::state::LineOutcome::Ran) && g.amount("boredom") < bored, "{id} ran and relieved");
     }
     own(&mut g, "storage_depot", 1);

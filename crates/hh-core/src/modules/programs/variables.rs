@@ -758,7 +758,7 @@ pub fn named<'a>(g: &GameState, e: &'a Entry) -> Cow<'a, Entry> {
     let mut out = e.clone();
     // An ideology's Fund line is a command's.
     let funds = match &e.op {
-        Op::Command { command, target: Some(t), count, up_to_rank } if command == FUND => {
+        Op::Command { command, target: Some(t), count, up_to_rank, .. } if command == FUND => {
             Some((t, *count, *up_to_rank))
         }
         Op::Act { verb: Verb::Fund, target: Some(t), .. } if kind(g, t) == Some(VarType::Ideology) => {
@@ -768,7 +768,7 @@ pub fn named<'a>(g: &GameState, e: &'a Entry) -> Cow<'a, Entry> {
     };
     if let Some((t, count, up_to_rank)) = funds {
         if let Some(c) = id(g, t).and_then(ideology::fund_command) {
-            out.op = Op::Command { command: c.id.clone(), target: None, count, up_to_rank };
+            out.op = Op::Command { command: c.id.clone(), target: None, count, up_to_rank, above: None };
         }
         return Cow::Owned(out);
     }

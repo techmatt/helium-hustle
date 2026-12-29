@@ -72,9 +72,15 @@ fn the_cap_wins_over_a_shortage_of_credits_or_energy() {
     set(&mut g, "credits", "0");
     set(&mut g, "energy", "0");
     let c = crate::content::content().command("buy_titanium").unwrap();
-    assert_eq!(crate::modules::programs::execute(&r, &mut g, c, "program:0", "program:0:1", None), O::Done);
+    assert_eq!(
+        crate::modules::programs::execute(&r, &mut g, c, "program:0", "program:0:1", Default::default()),
+        O::Done
+    );
     set(&mut g, "titanium", "0");
-    assert_eq!(crate::modules::programs::execute(&r, &mut g, c, "program:0", "program:0:1", None), O::Failed);
+    assert_eq!(
+        crate::modules::programs::execute(&r, &mut g, c, "program:0", "program:0:1", Default::default()),
+        O::Failed
+    );
 }
 
 /// `3x buy titanium` with room for one: buys one, then finds Titanium full: partial ("bought
@@ -137,7 +143,8 @@ fn buy_power_buys_and_pays_for_what_fits() {
     // Nothing makes or draws energy, so the line meets exactly what is on hand.
     g.run.buildings.clear();
     let c = crate::content::content().command("buy_power").unwrap();
-    let run = |g: &mut GameState| crate::modules::programs::execute(&r, g, c, "program:0", "program:0:0", None);
+    let run =
+        |g: &mut GameState| crate::modules::programs::execute(&r, g, c, "program:0", "program:0:0", Default::default());
     let with = |g: &GameState, energy: &str, credits: &str| {
         let mut g = g.clone();
         set(&mut g, "energy", energy);
@@ -200,7 +207,7 @@ fn another_command_past_its_cap_is_still_skipped() {
     let mut c = crate::content::content().command("cloud_compute").unwrap().clone();
     c.produces = [("titanium".to_string(), super::f("1"))].into_iter().collect();
     let run = |g: &mut GameState, c: &crate::content::Command| {
-        crate::modules::programs::execute(&r, g, c, "program:0", "program:0:0", None)
+        crate::modules::programs::execute(&r, g, c, "program:0", "program:0:0", Default::default())
     };
     assert_eq!(run(&mut g, &c), O::Skipped);
     c.group = Some("promote".into());

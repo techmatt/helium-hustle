@@ -110,7 +110,7 @@ fn a_returning_pad_neither_loads_nor_counts_idle_until_back() {
 /// good has run out goes on to the next pad. `load pads <good>` keeps to that good's pads.
 #[test]
 fn one_load_fills_one_pad_and_passes_on_what_does_not_fit() {
-    use crate::modules::shipments::load;
+    use crate::modules::shipments::{load, PadWork};
     let r = rules();
     let mut g = r.new_game(1);
     own(&mut g, "launch_pad", 4);
@@ -132,23 +132,23 @@ fn one_load_fills_one_pad_and_passes_on_what_does_not_fit() {
     set(&mut g, "he3", "50");
     set(&mut g, "titanium", "50");
     // The fullest He-3 pad, the first of the two alike.
-    load(&r, &mut g, None);
+    load(&r, &mut g, PadWork::default());
     assert_eq!(cargo(&g), [Fx::ZERO, f("10"), f("24"), f("20")]);
     // One short of full takes 1; the other 3 go on to the next fullest.
     g.run.pads[2].cargo = cap - Fx::ONE;
-    load(&r, &mut g, None);
+    load(&r, &mut g, PadWork::default());
     assert_eq!(cargo(&g), [Fx::ZERO, f("10"), cap, f("23")]);
     // He-3 runs out after 1: the rest is Titanium's.
     set(&mut g, "he3", "1");
-    load(&r, &mut g, None);
+    load(&r, &mut g, PadWork::default());
     assert_eq!(cargo(&g), [f("3"), f("10"), cap, f("24")]);
     // Titanium first, or named.
     place(&mut g, base);
     set(&mut g, "he3", "50");
-    load(&r, &mut g, Some("titanium"));
+    load(&r, &mut g, PadWork { good: Some("titanium"), above: None });
     assert_eq!(cargo(&g)[0], f("4"));
     first(&mut g, "titanium");
-    load(&r, &mut g, None);
+    load(&r, &mut g, PadWork::default());
     assert_eq!(cargo(&g), [f("8"), f("10"), f("20"), f("20")]);
 }
 
@@ -177,9 +177,9 @@ fn one_processor_on_load_pads_keeps_two_big_pads_cycling() {
     let mut twice = g.clone();
     let all = |g: &crate::state::GameState| g.run.pads.iter().fold(Fx::ZERO, |a, p| a + p.cargo);
     fill(&mut twice);
-    crate::modules::shipments::load(&r, &mut twice, None);
+    crate::modules::shipments::load(&r, &mut twice, Default::default());
     assert_eq!(all(&twice), f("5"));
-    crate::modules::shipments::load(&r, &mut twice, None);
+    crate::modules::shipments::load(&r, &mut twice, Default::default());
     assert_eq!(all(&twice), f("10"));
     // One processor loads; the launches are by hand as a pad fills.
     program(&r, &mut g, &[("load_pads", 1)]);
@@ -261,10 +261,10 @@ fn a_new_pad_has_no_cargo_and_loads_nothing_until_one_is_picked() {
     assert_eq!(g.run.pads[0].good, None);
     let v = r.view(&g);
     assert_eq!(v.pads[0].good, None);
-    crate::modules::shipments::load(&r, &mut g, None);
+    crate::modules::shipments::load(&r, &mut g, Default::default());
     assert_eq!((g.run.pads[0].cargo, g.amount("he3")), (Fx::ZERO, f("20")), "Load skips a No-cargo pad");
     r.apply(&mut g, &Action::SetPadGood { pad: 0, good: Some("he3".into()) }).unwrap();
-    crate::modules::shipments::load(&r, &mut g, None);
+    crate::modules::shipments::load(&r, &mut g, Default::default());
     assert!(g.run.pads[0].cargo > Fx::ZERO);
     assert!(r.apply(&mut g, &Action::SetPadGood { pad: 0, good: Some("energy".into()) }).is_err());
 }

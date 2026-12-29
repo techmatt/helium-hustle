@@ -39,7 +39,13 @@ impl Generalist {
     /// ([`Self::rank_goal`]: Act 2's `act2_rank`, or `alert`'s rank), `fund <axis> up to rank K`: Fund stops at
     /// the rank between looks, where the plain line funded on until the next look.
     pub(super) fn fund_line(&self, fund: &str, count: u32) -> Entry {
-        Entry::new(Op::Command { command: fund.to_string(), target: None, count, up_to_rank: self.rank_goal })
+        Entry::new(Op::Command {
+            command: fund.to_string(),
+            target: None,
+            count,
+            up_to_rank: self.rank_goal,
+            above: None,
+        })
     }
 
     /// Of a pass's `full` days of the credit command on `seats` processors, those the energy

@@ -82,15 +82,18 @@ result this pass, the breaks, the tabs' lights and processor counts.
   number, dimmed. A tab with processors has a status light left of the number, judged on
   the last day played, by its runs (430): green, every run in full; yellow, some runs were short, failed
   or skipped; red, nothing useful ran (empty, no runs today, every run failed, or a line
-  that doesn't read); yellow too on Program A while its unsaved edits hold the startup program back (549). Its hover says why ("2 processors · 6 of 8 runs in full · Load
-  Pads: short on energy"). The engine judges it (the view's `status`, from a per-day
+  that doesn't read); yellow too on Program A while its unsaved edits hold the startup program back (549). Its hover says why ("2 processors · 6 of 8 runs in full · Buy
+  Regolith: short on credits"). The engine judges it (the view's `status`, from a per-day
   tally of runs); the open tab's "N assigned (M free)" line stays. *Defaults (114):* skipped
   is an output that would pass its cap or `load`/`launch pads` with no pad ready (another verb with its goal
-  met is done, in full); a
+  met is done, in full; so is `load pads above N` with no good over N, 561); a
   failed run is short (no command runs part way); a locked line or a processor not running (Data Centers unpaid)
   makes it yellow too; no runs (also before the first day with processors) is red; an
   edit keeps the day's tally; the hover names the first line in trouble, in line order. *Default (393, replacing 114's "counts as run"):* every pad line with nothing to load or
-  launch is that skip, the old command lines too.
+  launch is that skip, the old command lines too (but 561's at its reserve, above). *Matt (561, amendment
+  #20569):* a pad line short of energy or propellant is that skip too, not a failure, and the light's hover and
+  the line's result name what was short ("Load Pads: short on energy"), not "no pad ready". *Defaults (561):* no
+  note beside a line that only skipped, as with no pad ready; pads left full after a launch that ran are not named.
   *Default (293):* `pick` on a row not reached yet is gray "skipped", counted in full and
   not named as trouble in the hover.
 - **Processors on the Programs view's tab row (Matt, Dec 20; 418).** Each Programs-view tab

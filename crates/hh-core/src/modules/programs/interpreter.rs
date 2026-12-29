@@ -6,6 +6,7 @@
 
 use super::*;
 use crate::content::FactorOn;
+use crate::modules::shipments::PadWork;
 use crate::state::{LineResult, Named, ResultKind, Runs, UpTo, VarType, VarValue};
 
 /// The command's unlock holds now.
@@ -207,9 +208,8 @@ pub fn group_full_is_done(group: &str) -> bool {
 /// Runs one execution of a command (docs/rules/commands.md, *Running a
 /// command*). `src` names the program for the breakdown; a run short of an
 /// input notes it under `short`.
-/// `only`: a `launch pads` or `load pads` line's good (its effect touches
-/// only that good's pads).
-pub fn execute(r: &Rules, g: &mut GameState, c: &Command, src: &str, short: &str, only: Option<&str>) -> LineOutcome {
+/// `work`: what a `launch pads` or `load pads` line narrows its effect to.
+pub fn execute(r: &Rules, g: &mut GameState, c: &Command, src: &str, short: &str, work: PadWork) -> LineOutcome {
     if !unlocked(g, c) {
         return LineOutcome::Failed;
     }
@@ -270,8 +270,8 @@ pub fn execute(r: &Rules, g: &mut GameState, c: &Command, src: &str, short: &str
     g.career.used_commands.insert(c.id.clone());
     match &c.effect {
         None => {}
-        Some(CommandEffect::LoadPads) => crate::modules::shipments::load(r, g, only),
-        Some(CommandEffect::LaunchFullPads) => crate::modules::shipments::launch_full(r, g, only),
+        Some(CommandEffect::LoadPads) => crate::modules::shipments::load(r, g, work),
+        Some(CommandEffect::LaunchFullPads) => crate::modules::shipments::launch_full(r, g, work.good),
         Some(CommandEffect::Dream) => crate::modules::dream::dream(r, g),
         Some(CommandEffect::Overclock { target, bonus, duration }) => {
             // Live from today's building pass (after programs).
@@ -645,7 +645,7 @@ pub fn warning(g: &GameState, entries: &[Entry], line: usize) -> Option<&'static
 }
 
 /// (456) A line's goal met now, for `until done`: [`held`]'s targets, and `research <item>`
-/// once researched; `None` for a line with no goal (a plain command, a plain `build`, a load,
+/// once researched; `None` for a line with no goal (a plain command, a plain `build`, a load, a pad line,
 /// the other verbs, `research cheapest`, a command whose count is a variable at 0). One test for
 /// a line that ran ([`pass_done`]) and one an `if` skipped ([`goals_unmet`]). `op` has its
 /// variables' values in it ([`resolved`]).
@@ -800,22 +800,37 @@ fn note_for_page(g: &mut GameState, (program, line): (u32, u32), shown: LineOutc
     }
 }
 
-/// (393) One run of a pad command's program line (`load pads [good]`, `launch pads [good]`;
-/// `only` its good, none for every pad): with no pad to load or launch, done, the step only,
-/// no costs or boredom; else the command's row as the command runs it, on those pads.
-fn pad_line(r: &Rules, g: &mut GameState, c: &Command, only: Option<&str>, src: &str, short: &str) -> LineOutcome {
+/// (393) One run of a pad command's program line (`load pads [good] [above N]`, `launch pads
+/// [good]`): with no pad to load or launch, or (561) no good over the line's reserve, done, the step
+/// only, no costs or boredom; else the command's row as the command runs it, on those pads.
+/// (561, Matt, #20569) Short of what it takes, it is done the same way, never failed, the
+/// shortage noted under `short`.
+fn pad_line(r: &Rules, g: &mut GameState, c: &Command, work: PadWork, src: &str, short: &str) -> LineOutcome {
     if !unlocked(g, c) {
         return LineOutcome::Failed;
     }
-    let busy = if matches!(c.effect, Some(CommandEffect::LaunchFullPads)) {
-        crate::modules::shipments::would_launch(r, g, only)
+    let launch = matches!(c.effect, Some(CommandEffect::LaunchFullPads));
+    let busy = if launch {
+        crate::modules::shipments::would_launch(r, g, work.good)
     } else {
-        crate::modules::shipments::would_load(r, g, only)
+        crate::modules::shipments::would_load(r, g, work)
     };
-    if !busy {
-        return LineOutcome::Done;
+    let short_of = if busy {
+        let (costs, _) = flows(r, g, c);
+        if crate::modules::economy::input_fraction(g, &costs) >= Fx::ONE {
+            return execute(r, g, c, src, short, work);
+        }
+        crate::modules::economy::note_unmet(g, &costs, Fx::ZERO);
+        crate::modules::economy::scarcest(g, &costs, Fx::ZERO)
+    } else if launch {
+        crate::modules::shipments::launch_short(r, g, work.good)
+    } else {
+        None
+    };
+    if let Some(s) = short_of {
+        g.run.today.shorts.insert(short.to_string(), s);
     }
-    execute(r, g, c, src, short, only)
+    LineOutcome::Done
 }
 
 /// Runs one `act` line (docs/rules/programs-verbs.md). `Done`: nothing was
@@ -1063,9 +1078,22 @@ fn act(r: &Rules, g: &mut GameState, op: &Op, i: usize, short: &str, why: &mut O
 }
 
 /// A `load pads` or `launch pads` line: its `Done` is a pad not ready, a
-/// skip (display: the tab's light), not a goal met.
+/// skip (display: the tab's light), not a goal met (561: but [`at_reserve`]'s).
 pub fn pads_line(op: &Op) -> bool {
     matches!(op, Op::Command { command, .. } if content().command(command).is_some_and(|c| c.pads()))
+}
+
+/// A `load pads` line (not `launch pads`).
+fn loads_pads(op: &Op) -> bool {
+    matches!(op, Op::Command { command, .. }
+        if content().command(command).is_some_and(|c| matches!(c.effect, Some(CommandEffect::LoadPads))))
+}
+
+/// (561) A `load pads ... above` line with every good it could load at or under its reserve: its
+/// `Done` is a goal met, as `build ... up to N`'s at N is.
+fn at_reserve(r: &Rules, g: &GameState, op: &Op) -> bool {
+    matches!(op, Op::Command { target, above: Some(a), .. }
+        if crate::modules::shipments::at_reserve(r, g, PadWork { good: target.as_deref(), above: Some(a) }))
 }
 
 /// One run of a line that repeats (any costed line but a block line): its outcome, or
@@ -1127,15 +1155,15 @@ fn run_line(
         Op::Command { count: 0, .. } => LineOutcome::Done,
         // 431: `fund <axis> up to rank K` with the axis at K or above: done, the day only.
         Op::Command { up_to_rank: Some(_), .. } if held(r, g, op) == Some(true) => LineOutcome::Done,
-        Op::Command { command, target, .. } => {
+        Op::Command { command, target, above, .. } => {
             // 351: a grouped command runs its target's row.
             let c = content()
                 .line_command(command, target.as_deref())
                 .expect("set_program checked; `locked` passes over a removed one");
             if c.pads() {
-                pad_line(r, g, c, target.as_deref(), src, short)
+                pad_line(r, g, c, PadWork { good: target.as_deref(), above: above.as_ref() }, src, short)
             } else {
-                execute(r, g, c, src, short, None)
+                execute(r, g, c, src, short, PadWork::default())
             }
         }
     })
@@ -1240,8 +1268,14 @@ fn note_runs(
     runs.failed += day.failed;
     runs.skipped += day.skipped;
     runs.full += day.full;
+    runs.met += day.met;
     runs.per_day = day.per_day;
-    let short_of = g.run.today.shorts.get(short).cloned();
+    // (561) A pad line keeps an earlier day's shortage for its pass: no failure says it.
+    let earlier = match p.results.get(line) {
+        Some(was) if runs.runs > day.runs && pads_line(&p.entries[line].op) => was.short.clone(),
+        _ => None,
+    };
+    let short_of = g.run.today.shorts.get(short).cloned().or(earlier);
     // What it was short of says more than the refusal's words.
     let why = why.filter(|_| short_of.is_none());
     let kind = runs.kind();
@@ -1262,14 +1296,14 @@ fn note_runs(
         if day.did() == 0 && day.failed > 0 {
             rep.failed += 1;
             rep.first_fails |= bit;
-        } else if day.did() == 0 {
+        } else if day.did() == 0 && day.met < day.runs {
             // Every run skipped at its cap (417: a `buy`'s done, drawn with the cap's skips).
             if day.full == day.runs {
                 rep.full += 1;
             }
             rep.skipped += 1;
             rep.first_skips |= bit;
-        } else if day.did() < day.runs {
+        } else if day.did() + day.met < day.runs {
             rep.partial += 1;
             rep.first_partials |= bit;
         }
@@ -1324,7 +1358,7 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
         // A run's outcome, and the tab's tally of runs (display: its light):
         // a failure; a skip (an output would pass its cap, but 417 a `buy`'s is done and
         // counts in full, `load`/`launch pads`
-        // with no pad ready, or 395 a `load` into a tab with unsaved edits) or a run that noted a short, neither; anything else in full (a verb with its
+        // with no pad ready or (561) short of what it takes, or 395 a `load` into a tab with unsaved edits) or a run that noted a short, neither; anything else in full (a verb with its
         // goal already met is done, like `build ... up to N`).
         // (395) A `load` held back by its tab's unsaved edits likewise: its `Done` is no load.
         let held_by = load_blocked(r, g, i as u32, &op);
@@ -1340,6 +1374,7 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
         // counts it).
         let mark = |g: &mut GameState, o: LineOutcome| {
             let short_of = g.run.today.shorts.contains_key(&short);
+            let unready = verb && !at_reserve(r, g, &op);
             let t = g.run.today.steps.entry(i as u32).or_default();
             t.taken += 1;
             match o {
@@ -1352,7 +1387,7 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
                     ResultKind::Success
                 }
                 LineOutcome::Skipped => ResultKind::Skipped,
-                LineOutcome::Done if verb => ResultKind::Skipped,
+                LineOutcome::Done if unready => ResultKind::Skipped,
                 _ if !short_of => {
                     t.full += 1;
                     ResultKind::Success
@@ -1433,7 +1468,16 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
             let at_rank = ranked && outcome == LineOutcome::Done && held(r, g, &op) == Some(true);
             let ends = (outcome == LineOutcome::Done && (!buy || at_rank)) || spent;
             if ends && day.runs > 0 {
-                break;
+                // 561: a Load short of energy after one that ran is a run skipped, and counted;
+                // pads left full by a Launch that ran are not named, as with one processor.
+                let short_now = pads_line(&op) && g.run.today.shorts.contains_key(&short);
+                if !short_now {
+                    break;
+                }
+                if !loads_pads(&op) {
+                    g.run.today.shorts.remove(&short);
+                    break;
+                }
             }
             let kind = mark(g, outcome);
             day.runs += 1;
@@ -1445,6 +1489,9 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
                     // 417: a `buy` at its cap (done, nothing bought).
                     if buy && outcome == LineOutcome::Done && !at_rank {
                         day.full += 1;
+                    }
+                    if outcome == LineOutcome::Done && matches!(&op, Op::Command { above: Some(_), count: 1.., .. }) {
+                        day.met += 1;
                     }
                 }
             }
@@ -1518,7 +1565,8 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
 }
 
 /// (328, 466, 487) The line's instruction with its variables' values now in it: its target's
-/// ([`variables::named`]), its own number's ([`with_var`]) and a `fund` line's `up to`. A
+/// ([`variables::named`]), its own number's ([`with_var`]), a `fund` line's `up to` and (561) a
+/// `load pads` line's `above`. A
 /// condition's and an `X = value` line's readings keep theirs ([`reading`] reads them).
 pub fn resolved<'a>(r: &Rules, g: &GameState, e: &'a Entry) -> Cow<'a, Op> {
     let mut op = match variables::named(g, e) {
@@ -1533,6 +1581,11 @@ pub fn resolved<'a>(r: &Rules, g: &GameState, e: &'a Entry) -> Cow<'a, Op> {
             *up_to = Some(UpTo::N(variables::count(g, v)));
         }
     }
+    if let Op::Command { above: Some(a), .. } = &e.op {
+        if let (Some(v), Op::Command { above: Some(now), .. }) = (a.var(), op.to_mut()) {
+            *now.number_mut() = UpTo::N(variables::count(g, v));
+        }
+    }
     op
 }
 
@@ -1542,7 +1595,9 @@ pub fn resolved<'a>(r: &Rules, g: &GameState, e: &'a Entry) -> Cow<'a, Op> {
 fn with_var(r: &Rules, g: &GameState, op: Op, v: &str) -> Op {
     let n = variables::count(g, v);
     match op {
-        Op::Command { command, target, up_to_rank, .. } => Op::Command { command, target, count: n, up_to_rank },
+        Op::Command { command, target, up_to_rank, above, .. } => {
+            Op::Command { command, target, count: n, up_to_rank, above }
+        }
         Op::Build { building, up_to: Some(_) } => Op::Build { building, up_to: Some(n) },
         Op::BuyLand { up_to: Some(_) } => Op::BuyLand { up_to: Some(n) },
         Op::Act { verb, target, resource, tab, amount: Some(Amount::N(_)), up_to } => {

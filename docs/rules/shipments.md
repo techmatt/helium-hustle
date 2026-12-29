@@ -26,11 +26,12 @@ cargo to place in all, whatever the number of pads. It goes to the active, unpau
 good that are not returning, in the loading-priority order of their goods, within a good the
 fullest pad that isn't full first (ties by pad order), each taking
 
-`take = min(what is left of the Load, pad capacity − cargo, stockpile)` (never below 0)
+`take = min(what is left of the Load, pad capacity − cargo, stockpile − reserve)` (never below 0)
 
 What doesn't fit a pad, or whose good has run out, goes on to the next, so nothing is wasted. A
 line naming a good places its Load among that good's pads. Two processors on the line place two
-Loads.
+Loads. The **reserve** (Matt, Dec 29; 561) is a program line's `above <N | N%>`: N of each good it loads, or
+N% of that good's storage now; 0 without one. A good down to its reserve counts as run out.
 
 A Load is `load_per_execution × cargo_capacity_mult` (`shipments::load_amount`). Bought research with a
 `load_per_execution` effect replaces the config value (Shipping Efficiency: 5). So a full pad of
@@ -139,7 +140,7 @@ unpaused, not returning) and the default loading priority.
   holds every tradeable good exactly once.
 
 Pad indices are 0-based. The commands Load Pads and Launch Pads (393)
-run through programs, on every pad or one good's (`load pads [good]`,
+run through programs, on every pad or one good's (`load pads [good] [above N | N%]`,
 [programs-verbs.md](programs-verbs.md), *Pad lines*); they need their full cost to run (Load
 Pads costs energy; Launch Pads has no cost of its own, the propellant is the launch's). The
 Launch Pads command is locked until quest 1.4

@@ -299,6 +299,9 @@ impl Entry {
                 if let Op::Act { up_to: Some(UpTo::Var(v)), .. } = op {
                     out.push((v, Slot::Number));
                 }
+                if let Op::Command { above: Some(a), .. } = op {
+                    out.extend(a.var().map(|v| (v, Slot::Number)));
+                }
             }
         }
         out
@@ -354,10 +357,11 @@ impl Entry {
     /// The line as terse text with content ids (traces and logs, not the UI).
     pub fn describe(&self) -> String {
         let text = match &self.op {
-            Op::Command { command, target, count, up_to_rank } => {
+            Op::Command { command, target, count, up_to_rank, above } => {
                 let t = target.as_ref().map(|t| format!(" {t}")).unwrap_or_default();
                 let k = up_to_rank.map(|k| format!(" up to rank {k}")).unwrap_or_default();
-                format!("{command}{t} x{count}{k}")
+                let a = above.as_ref().map(|a| format!(" above {}", a.text())).unwrap_or_default();
+                format!("{command}{t} x{count}{k}{a}")
             }
             Op::Build { building, up_to: None } => format!("build {building}"),
             Op::Build { building, up_to: Some(n) } => format!("build {building} up to {n}"),
@@ -550,6 +554,10 @@ pub enum Op {
         /// above, as `build <building> up to N` is. Absent for a line with no target.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         up_to_rank: Option<i32>,
+        /// (561) `load pads [good] above <N | N%>`, a Load Pads line's only: what it leaves of
+        /// each good it loads. Absent: the whole stock may go.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        above: Option<Above>,
     },
     /// Buy one `building` (the day; one per run, once per running processor). With `up_to`,
     /// done (the day only; mid-day the runs stop) once that many are owned.
@@ -669,7 +677,13 @@ impl Op {
     /// A command line, `count` days, on `target` where the command takes one, with no `up to
     /// rank`: the one place a plain one is spelled out, so a new field is one edit.
     pub fn command(command: impl Into<String>, target: Option<&str>, count: u32) -> Op {
-        Op::Command { command: command.into(), target: target.map(str::to_string), count, up_to_rank: None }
+        Op::Command {
+            command: command.into(),
+            target: target.map(str::to_string),
+            count,
+            up_to_rank: None,
+            above: None,
+        }
     }
 
     /// An `act` line with no `up to` and no resource: the one place a plain one is spelled out.
@@ -1072,8 +1086,46 @@ pub enum Amount {
     All,
 }
 
-/// (466) A `fund` line's `up to`: a whole number (JSON `3`), or the program variable standing
-/// for it (JSON `"SHIPS"`; the line's own `var` is its amount's), read when the line runs.
+/// (561) A `load pads` line's reserve: a whole number of each good (JSON `{"n": 100}`), or a
+/// percent of the good's storage (`{"percent": 25}`), a program variable's name for either
+/// (`{"n": "RESERVE"}`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Above {
+    N(UpTo),
+    Percent(UpTo),
+}
+
+impl Above {
+    fn number(&self) -> &UpTo {
+        let (Above::N(x) | Above::Percent(x)) = self;
+        x
+    }
+
+    /// Its number, to put another in its place.
+    pub fn number_mut(&mut self) -> &mut UpTo {
+        let (Above::N(x) | Above::Percent(x)) = self;
+        x
+    }
+
+    /// The variable standing for its number, if one does.
+    pub fn var(&self) -> Option<&str> {
+        match self.number() {
+            UpTo::Var(v) => Some(v),
+            UpTo::N(_) => None,
+        }
+    }
+
+    /// As a line writes it.
+    pub fn text(&self) -> String {
+        let pct = if matches!(self, Above::Percent(_)) { "%" } else { "" };
+        format!("{}{pct}", self.number().text())
+    }
+}
+
+/// (466, 561) A `fund` line's `up to`, or the number in a `load pads` line's `above`: a whole number
+/// (JSON `3`), or the program variable standing for it (JSON `"SHIPS"`; the line's own `var` is its
+/// amount's or count's), read when the line runs.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum UpTo {

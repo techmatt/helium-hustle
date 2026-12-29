@@ -335,9 +335,13 @@ fn ways<'a>(items: impl Iterator<Item = &'a Instruction> + Clone, typed: &str, b
             continue;
         }
         let up_to = ["up to rank K", "up to N"].into_iter().find(|t| i.label.contains(t));
-        let tail = up_to.map(|t| format!(" {} ", t.trim_end_matches([' ', 'N', 'K'])));
+        // 561: `load pads` goes on to its `above`, a good named or not.
+        let reserve = i.label.contains("[above ");
+        let tail = up_to
+            .map(|t| format!(" {} ", t.trim_end_matches([' ', 'N', 'K'])))
+            .or_else(|| reserve.then(|| " above ".to_string()));
         let mut whole: Vec<String> = Vec::new();
-        if i.choices.is_empty() {
+        if i.choices.is_empty() || reserve {
             whole.push(head.to_string());
         }
         for c in &i.choices {

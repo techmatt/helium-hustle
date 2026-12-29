@@ -23,7 +23,8 @@ that bought only what fits (525) is a success. A move to the top marks the pass 
 the next day's step clears the results first (one that wraps while passing free lines goes on
 into the new pass and clears them at once, keeping the locked lines it passed itself; an edit
 wrapping the pointer past the end marks the pass over too). A failed `build` or `buy land` notes what it was short of, as a command does (a
-price past its cap: that storage). (468) Any other failure keeps its reason as it failed, for the rest of the
+price past its cap: that storage), and so does a pad line skipped short of energy or propellant (561; kept for
+its pass over a repeated line's later days). (468) Any other failure keeps its reason as it failed, for the rest of the
 pass (`LineResult.why`): `set pads` short of its count ("you have 2 pads, and this line needs 3"), a building at
 its limit, no Mass Driver built, no timeline running, a load's ([programs-verbs.md](programs-verbs.md), *Load failures*). A repeated line's gutter record (`Program.repeats`) is by
 day: a day failed when no run did anything and one failed, skipped when every run was

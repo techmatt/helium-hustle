@@ -12,7 +12,14 @@ pointer goes and locked lines. The rules as built: [rules/programs.md](../rules/
   can't fail; a false `if` skips its whole body at once, however long. Notes and locked lines
   are free. *`set pads <good> up to N` switches the pads it needs (Matt, Dec 23; 468)*, loaded and
   returning ones too: [rules/programs-verbs.md](../rules/programs-verbs.md). Two lines asking for
-  more pads than there are take them from each other, the player's to fix. *Default (038):* `load pads` is done when no pad of the good would take cargo.
+  more pads than there are take them from each other, the player's to fix. *Default (038):* `load pads` is done when no pad of the good would take cargo; with `above`, when no good is over its reserve too (561).
+- **Pad lines never fail and never hold up an `until done:` (Matt, Dec 29; 561, amendment #20569).** In every
+  form, `load pads` and `launch pads` count as done, whatever they loaded or launched. Short of energy a Load
+  costs its day and no resources or boredom, as a launch short of energy or propellant does. A line holds the
+  block only when it names something to reach (`build ... up to N`, `research X`); loading and launching are
+  chores done each time round. Other commands short of energy still fail and hold it.
+  *Default (561):* a variable's value the line can't take (`load pads GOOD`, GOOD energy) still shows as failed,
+  and doesn't hold the block.
 - **Processors repeat, they do not speed up (Matt, Dec 20; 430).** "A program's pointer moves
   at most one costed line a day, whatever its processor count. That line runs once per
   processor running on the program that day. Processors multiply what a line does; they
@@ -32,7 +39,7 @@ pointer goes and locked lines. The rules as built: [rules/programs.md](../rules/
   count; a `load` into its own tab ends them, its lines starting the next day. A variable
   standing for a number is read once for the day. A `while` around a line is checked again
   once, after the day's runs. In an `until done:` body a line with any run failed or skipped
-  is not done; a failure still moves on at the day's end. A line's result this pass is from
+  is not done (but a pad line's, above); a failure still moves on at the day's end. A line's result this pass is from
   its runs; the tab light counts runs, the gutter's repeat dots days, a mixed day an amber
   "partial" dot ([programs-status.md](programs-status.md)).
 - **Editing never moves the pointer (Matt, 2026-11-28; 140).** Only Reset, Clear (and its

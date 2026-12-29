@@ -1376,6 +1376,7 @@ async function programsBlocks() {
   await partialDay();
   await click('.nav-tile[data-nav="programs"]');
   await prioritizeLine();
+  await loadAboveLine();
 }
 
 /** 560: a `prioritize` line made in Blocks with two goods in a chosen order reads the same in Text
@@ -1414,6 +1415,47 @@ async function prioritizeLine() {
   await speed(0);
   const rest = before.split(',').filter((x) => x !== 'propellant' && x !== 'titanium');
   check((await order()) === ['propellant', 'titanium', ...rest].join(), `the pads screen shows the line's order: ${before} → ${await order()}`);
+}
+
+/** 561: a `load pads` line made in Blocks with and without a good, with `N` and `N%`, reads the same
+ * in Text and back; a wrong number reverts. */
+async function loadAboveLine() {
+  await click('.nav-tile[data-nav="programs"]');
+  await click('.prog-procs button[data-tip="Clear this program"]');
+  await click('[data-testid="mode-blocks"]');
+  await waitFor(`!!document.querySelector('[data-testid="block-editor"]')`, 'the Blocks mode', 3000);
+  await click('[data-group="Pads"] [data-instruction^="load pads"]');
+  await sleep(250);
+  const row = '[data-testid="block-lines"] [data-command="load_pads"]';
+  const now = () => evaluate(`[document.querySelector(${q(`${row} [data-testid="line-target"]`)}).value, document.querySelector(${q(`${row} [data-testid="load-above"]`)}).value]`);
+  // As a player leaves the box: `change`, which sends it.
+  const type = async (text) => {
+    await evaluate(`(() => { const el = document.querySelector(${q(`${row} [data-testid="load-above"]`)}); el.value = ${q(text)}; el.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+    await sleep(250);
+  };
+  const seen = [];
+  for (const [good, above, text] of [
+    ['', '25%', 'load pads above 25%'],
+    ['', '100', 'load pads above 100'],
+    ['titanium', '100', 'load pads titanium above 100'],
+    ['titanium', '25%', 'load pads titanium above 25%'],
+    ['titanium', '', 'load pads titanium'],
+  ]) {
+    await setValue(`${row} [data-testid="line-target"]`, good);
+    await type(above);
+    if (above === '25%') {
+      await type('x');
+      check((await now())[1] === above, 'a reserve that is no number reverts');
+      await shot(`load-above-${good || 'any'}`);
+    }
+    await openText();
+    const read = await evaluate(`document.querySelector('[data-testid="text-editor-area"]').value.trim()`);
+    await click('[data-testid="mode-blocks"]');
+    await waitFor(`!!document.querySelector('[data-testid="block-editor"]')`, 'the Blocks mode', 3000);
+    const back = await now();
+    if (read !== text || back.join() !== [good, above].join()) seen.push(`${text}: Text ${read}, Blocks ${back.join(' above ')}`);
+  }
+  check(seen.length === 0, `load pads above reads the same in Text and back${seen.length ? `: ${seen.join('; ')}` : ''}`);
 }
 
 /** Section 12 (492): blank lines, colons and indents in the text editor, from scenario

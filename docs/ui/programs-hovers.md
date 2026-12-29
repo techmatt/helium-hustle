@@ -19,6 +19,8 @@ their height*.
 | A variable, wherever it stands | Its value now; if it holds a resource or a project the player has met, that card too |
 | A list's name | Its entries, and the one in use in a line that looks one up |
 | `up to N` | "Have 6 of 10 now", "Rank 2 of 5 now", or "Completed 1 of 3 now" |
+| `above N`, `above N%` (`load pads`; 561) | What it keeps in reserve: of the good named, or of each good; for a percent, then the amount now of each good a pad carries |
+| `load pads` naming no good | That it loads any good, in the loading priority's order, on the command's card |
 | `all`, `max` | The number it comes to now: runs, processors, pads, or the daily rate of each cost |
 | A good (`set pads`, `load pads`, `prioritize`, `set mass driver`; not its `no cargo`) | Its Resource card, with its stock and its demand |
 | A resource a `fund` line names, or a name a variable is set to or compared with | Its card, a resource's with its stock |

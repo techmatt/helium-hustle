@@ -44,8 +44,9 @@ interface RepeatState {
   failed: number;
   /** Bit k: day k (of the first 8) failed. */
   bits: number;
-  /** (493) A pads line: a skipped day had no pad ready. */
-  pads?: boolean;
+  /** (493) A pads line: why its days were skipped: no pad ready, or (561) '' where the pass's own
+   * sentence says it was short, or nothing says why. */
+  pads?: string;
   /** Days skipped (at their cap, or no pad ready), and bit k: day k (of the first 8) skipped (gray). */
   skipped: number;
   skips: number;
@@ -165,7 +166,9 @@ export function entryStatus(v: View, s: Store, program: number, j: number): Line
   // A count a variable stands for is its value now, whole and at least 0, as the engine
   // resolves it each time the line runs (328, `variables::count`).
   const of = e.op !== 'command' ? 0 : e.var ? varCount(v, e.var) : e.count;
-  const repeat = e.op === 'command' && of > 1 ? { ...repeatOf(p, j, of), pads: padsLine(e) } : null;
+  const now = p.results?.[j];
+  const skippedPads = now && !now.short ? panelText('gutter.no_pad') : '';
+  const repeat = e.op === 'command' && of > 1 ? { ...repeatOf(p, j, of), pads: padsLine(e) ? skippedPads : undefined } : null;
   const pass = `${passSentence(v, p, j)}.`;
   return { dot, note: kept?.text ?? null, kept, title: pass, pass, fired, repeat };
 }
@@ -181,7 +184,7 @@ export function GutterMark({ st, line }: { st: LineStatus | null; line: number }
     // Not run on the last day (jumped with its `if`, or not reached): the last pass, muted.
     // A gray with a fresh note (skipped at its cap) was reached today: its pass is current.
     const stale = (st.dot === 'gray' && !st.kept?.fresh) || st.dot === 'none' ? ' rep-stale' : '';
-    const title = `${r.done}/${r.of} days${r.failed > 0 ? panelText('gutter.failed', { count: r.failed }) : ''}${r.partial > 0 ? panelText('gutter.in_part', { count: r.partial }) : ''}${r.skipped > 0 ? panelText('gutter.skipped', { count: r.skipped, why: r.pads ? panelText('gutter.no_pad') : ` ${panelText('gutter.at_cap')}` }) : ''}${stale ? ` ${panelText('gutter.earlier')}` : ''}. ${st.title}`;
+    const title = `${r.done}/${r.of} days${r.failed > 0 ? panelText('gutter.failed', { count: r.failed }) : ''}${r.partial > 0 ? panelText('gutter.in_part', { count: r.partial }) : ''}${r.skipped > 0 ? panelText('gutter.skipped', { count: r.skipped, why: r.pads ?? ` ${panelText('gutter.at_cap')}` }) : ''}${stale ? ` ${panelText('gutter.earlier')}` : ''}. ${st.title}`;
     if (r.of <= MAX_DOTS) {
       return (
         <span class={`rep-dots${stale}`} data-line={line} data-line-status={st.dot} data-repeat={`${r.done}/${r.of}`} data-repeat-failed={r.failed} data-repeat-skipped={r.skipped} {...tip(title)}>

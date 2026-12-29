@@ -33,8 +33,9 @@ pub fn entry_text(e: &Entry) -> String {
     let mut op = e.op.clone();
     match &mut op {
         // `BATCH x sell cloud compute`: the name, a spaced `x`, the command.
-        Op::Command { command, target, up_to_rank, .. } => {
-            return format!("{v} x {}{}", command_name(command, target.as_deref()), rank_text(*up_to_rank))
+        Op::Command { command, target, up_to_rank, above, .. } => {
+            let end = format!("{}{}", rank_text(*up_to_rank), above_text(above));
+            return format!("{v} x {}{end}", command_name(command, target.as_deref()));
         }
         Op::Build { up_to: Some(n), .. } | Op::BuyLand { up_to: Some(n) } => *n = MARK,
         Op::Act { amount: Some(Amount::N(n)), .. } => *n = MARK,
@@ -180,14 +181,18 @@ fn rank_text(up_to_rank: Option<i32>) -> String {
     up_to_rank.map(|k| format!(" up to rank {k}")).unwrap_or_default()
 }
 
+/// (561) A `load pads` line's ` above N`, empty for a line with none.
+fn above_text(above: &Option<Above>) -> String {
+    above.as_ref().map(|a| format!(" above {}", a.text())).unwrap_or_default()
+}
+
 /// One line's text, without its indent.
 pub fn op_text(op: &Op) -> String {
     match op {
-        Op::Command { command, target, count: 1, up_to_rank } => {
-            format!("{}{}", command_name(command, target.as_deref()), rank_text(*up_to_rank))
-        }
-        Op::Command { command, target, count, up_to_rank } => {
-            format!("{count}x {}{}", command_name(command, target.as_deref()), rank_text(*up_to_rank))
+        Op::Command { command, target, count, up_to_rank, above } => {
+            let times = if *count == 1 { String::new() } else { format!("{count}x ") };
+            let name = command_name(command, target.as_deref());
+            format!("{times}{name}{}{}", rank_text(*up_to_rank), above_text(above))
         }
         Op::Build { building, up_to: None } => format!("build {}", name_of(building)),
         Op::Build { building, up_to: Some(n) } => format!("build {} up to {n}", name_of(building)),

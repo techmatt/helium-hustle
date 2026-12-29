@@ -3319,10 +3319,14 @@ button.multi-chip.on {
   white-space: nowrap;
 }
 .line-logic .clause,
+.line-name .up-to,
 .line-logic .up-to {
   display: inline-flex;
   align-items: center;
   gap: 3px;
+}
+.line-name .up-to {
+  margin-left: 4px;
 }
 /* A clause with its reading's value can be wider than a narrow row: let it wrap. */
 .line-logic .clause {

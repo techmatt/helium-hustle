@@ -3128,9 +3128,9 @@ You have no saved programs yet. Your saved programs stay with you across retirem
 
 Write, save and reuse longer programs.
 
-### `panels:programs.until_done_help.text` 99ec52bd
+### `panels:programs.until_done_help.text` e249c696
 
-This line runs the lines under it again and again, and stops after a pass where every line is done. A line with an up to is done once it reaches its number or rank, a fund line once its project is complete (or its one cost is paid), a buy line once it runs or its resource is full, and any other line once it runs. Goals skipped by an if still have to be met. A line that fails moves on to the next. If a line can never be done, the block never ends. A break line in the block leaves it early.
+This line runs the lines under it again and again, and stops after a pass where every line is done. A line with an up to is done once it reaches its number or rank, a fund line once its project is complete (or its one cost is paid), a buy line once it runs or its resource is full, a load pads or launch pads line every time, and any other line once it runs. Goals skipped by an if still have to be met. A line that fails moves on to the next. If a line can never be done, the block never ends. A break line in the block leaves it early.
 
 ### `panels:programs.continue_help.text` 3a81fa09
 
@@ -3239,6 +3239,10 @@ This line writes a list that the program's other lines can read: PROJECT_LIST = 
 ### `panels:programs.lookup_help.text` 3821b624
 
 This line gives a variable one entry of a list in this program: ACTIVE_PROJECT = PROJECT_LIST[run number] takes the first project on run 1 and the second on run 2. The counting starts at 1. When the list has no such entry, the line fails and the variable keeps the value it had. The variable must hold the same type as the list's entries.
+
+### `panels:programs.load_pads_help.text` 3b1485ef
+
+This line loads any good onto your pads, in the order of the loading priority. Name a good to load only that one: load pads titanium. Add above to keep some of each good in reserve: load pads above 25% keeps 25% of storage in reserve, and load pads above 100 keeps 100. With nothing over the reserve, the line loads nothing.
 
 ### `panels:programs.prioritize_help.text` 0f4e82b4
 
@@ -3403,6 +3407,10 @@ Stop once this many are owned (empty: build one every pass)
 ### `panels:programs.land_up_to.text` a9ecd5bd
 
 Stop once this much land is owned in all, free plus built on (empty: buy one every pass)
+
+### `panels:programs.above_field.text` 4e25da1f
+
+Keep this much in reserve: a number, or a percent of storage such as 25% (empty: keep none)
 
 ### `panels:programs.edit_in_text.text` db7c811a
 
@@ -3583,6 +3591,10 @@ Buy land
 ### `panels:programs.card_prioritize_several.text` 7e3b490f
 
 Prioritize several goods
+
+### `panels:programs.card_load_pads.text` 3c07f2bd
+
+Load pads
 
 ### `panels:programs.card_set_pads.text` 89b082e4
 
@@ -7644,6 +7656,10 @@ no pad ready
 
 already at {target}
 
+### `panels:line.at_reserve.text` 80e4601d
+
+nothing over the reserve to load
+
 ### `panels:line.nothing.text` 86fcff13
 
 nothing to do
@@ -8155,6 +8171,22 @@ Rank {have} of {target} now
 ### `panels:now.have_built.text` f8bbb464
 
 Completed {have} of {target} now
+
+### `panels:now.reserve.text` 590cfa25
+
+Keeps {amount} {good} in reserve now
+
+### `panels:now.reserve_each.text` 6b9e9fb2
+
+Keeps {amount} of each good in reserve
+
+### `panels:now.reserve_each_percent.text` 1792c9f9
+
+Keeps {percent} of each good's storage in reserve
+
+### `panels:now.any_good.text` 9b17f584
+
+Loads any good, in the order of the loading priority. Name a good to load only that one.
 
 ### `panels:now.all.text` 5a064650
 

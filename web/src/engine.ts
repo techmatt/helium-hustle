@@ -370,13 +370,18 @@ export interface Condition {
   rest: { join: 'and' | 'or'; clause: Clause } | null;
 }
 
+/** (561) What a Load Pads line keeps of each good it loads: a number, or a percent of the good's
+ * storage (hh-core `state::Above`); a string is the program variable standing for it. */
+export type Above = { n: number | string } | { percent: number | string };
+
 /** A program instruction (hh-core `state::Op`). */
 export type Op =
   /** `target` (351): for a parameterized command (Buy, Promote) `command` is its group and
    * `target` the resource, which picks the row that runs. */
   /** (431) `up_to_rank`: a Fund command's line funds while its axis's rank is below it, and is
    * done at it or above (absent: it funds every time). */
-  | { op: 'command'; command: string; target?: string; count: number; up_to_rank?: number | null }
+  /** (561) `above`: a Load Pads line's reserve (absent: the whole stock may go). */
+  | { op: 'command'; command: string; target?: string; count: number; up_to_rank?: number | null; above?: Above | null }
   | { op: 'build'; building: string; up_to: number | null }
   /** (388) `up_to`: done once that much land is owned in all (absent: buy one every pass). */
   | { op: 'buy_land'; up_to?: number | null }

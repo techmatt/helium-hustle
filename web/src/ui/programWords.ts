@@ -7,7 +7,7 @@ import type { AtlasAction, Clause, Cmp, Condition, Entry, Reading, Share, Verb, 
 import { ATLAS_ACTIONS } from './AtlasCard';
 import { capitalize, num, tabText } from '../format';
 import { commandName, name } from './common';
-import { isVariable, isYesNo, namesVariable, readingVariable, sameEntry, yesNoText } from './programEdit';
+import { aboveText, isVariable, isYesNo, namesVariable, readingVariable, sameEntry, yesNoText } from './programEdit';
 import { multiValues } from './multiTarget';
 import { panelText } from '../panelText';
 
@@ -226,7 +226,7 @@ export function lineText(v: View, e: Entry): string {
   switch (e.op) {
     case 'command': {
       // 431: a Fund line's `up to rank K`.
-      const what = `${commandName(v, e)}${e.up_to_rank != null ? ` ${panelText('programs.up_to_rank', { rank: e.up_to_rank })}` : ''}`;
+      const what = `${commandName(v, e)}${e.up_to_rank != null ? ` ${panelText('programs.up_to_rank', { rank: e.up_to_rank })}` : ''}${e.above ? ` above ${aboveText(e.above)}` : ''}`;
       return e.count > 1 ? `${e.count}x ${what}` : what;
     }
     case 'build':

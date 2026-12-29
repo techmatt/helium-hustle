@@ -90,14 +90,14 @@ pub enum ResultKind {
     /// command line's days, or 430 one day's runs on several processors).
     Partial,
     /// Neither done nor failed, as the tab's light counts it: an output would pass its cap,
-    /// a pad line with no pad ready, a `load` held back by unsaved edits.
+    /// a pad line with no pad ready or short of energy or propellant (561), a `load` held back by unsaved edits.
     Skipped,
     /// Failed: unaffordable, locked, refused.
     Failed,
 }
 
 /// (413) One line's last result this pass: its kind, the outcome it came from, what it was
-/// short of (a failure that noted one) and why it is locked (a locked line passed over).
+/// short of (a failure, or 561 a skipped pad line, that noted one) and why it is locked (a locked line passed over).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LineResult {
     pub kind: ResultKind,
@@ -126,14 +126,16 @@ pub struct Runs {
     pub skipped: u32,
     /// (417) Of `ok`, a `buy`'s with its resource already full: done, nothing bought.
     pub full: u32,
+    /// (561) Of `ok`, a `load pads ... above` line's at its reserve: done, nothing loaded.
+    pub met: u32,
     /// The runs of its last day (the processors that ran it).
     pub per_day: u32,
 }
 
 impl Runs {
-    /// Runs that did something: in full, and not a `buy` found full.
+    /// Runs that did something: in full, and not a `buy` found full or a load at its reserve.
     pub fn did(&self) -> u32 {
-        self.ok - self.full
+        self.ok - self.full - self.met
     }
 
     /// The line's result from its runs: all in full, success (417: a `buy` that bought some

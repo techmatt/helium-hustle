@@ -210,7 +210,7 @@ fn fringe_row_4_gives_theorize_insight_as_soon_as_it_is_reached() {
     g.run.resources.insert("energy".into(), f("10"));
     g.run.resources.insert("science".into(), crate::fx::Fx::ZERO);
     let had = g.amount("insight");
-    programs::execute(&r, &mut g, theorize, "program:0", "program:0:0", None);
+    programs::execute(&r, &mut g, theorize, "program:0", "program:0:0", Default::default());
     assert_eq!((g.amount("science"), g.amount("insight") - had), (f("0.5"), f("0.1")));
 }
 

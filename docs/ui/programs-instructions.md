@@ -19,7 +19,7 @@ group never split between them.
   `if`. The filter searches every form either way (`instructionRows.ts` `rowsFor`).
 - **One entry per instruction shape**, so the list's length doesn't grow with buildings,
   research or projects, an optional part in brackets on its one entry (359):
-  `build <building> [up to N]`, `buy land [up to N]` (388: inserts plain `buy land`), `load pads [good]`, `launch pads [good]` (393: each inserts the plain line, every pad),
+  `build <building> [up to N]`, `buy land [up to N]` (388: inserts plain `buy land`), `load pads [good] [above N | N%]` (561), `launch pads [good]` (393: each inserts the plain line, every pad),
   `set pads <good> [up to N]` (shorthand: it inserts `up to 2`, N being required), `prioritize <good>` (560; form: `prioritize <good>, <good>`), `run <building> <N | all>`, `set mass driver <good | no cargo>`,
   `focus <track>` (form: `focus <track>, <track>`), `pick <part>`, `send science N%`, `pay atlas [N%]`,
   `research <research>` (forms: `research cheapest`; `research cheapest below N`, 523: inserts 500),
@@ -35,7 +35,7 @@ group never split between them.
   commands, which are the Pads group's two entries, and a family's: `overclock <mining |
   factories>` in Commands and `fund <ideology>` (form: `fund <ideology> up to rank K`) beside `fund <project>`, each inserting its
   first command's line (`fund nationalists`). In Blocks a pad row has a good dropdown
-  (all, or one good, once program logic is open) and a Fund or Overclock row a dropdown
+  (all, or one good, once program logic is open), Load Pads' with an "above" box after it (561: `100`, `25%` or empty), and a Fund or Overclock row a dropdown
   of its family's commands. The shorter forms Text reads are not listed
   ([rules/programs-text.md](../rules/programs-text.md)).
 - **Inserting a shape** adds its line filled with defaults: the first thing it can name,
@@ -60,11 +60,11 @@ group never split between them.
   line: a note, "Insert below the cursor: <the line>", and under it the entry's card. A
   shape with a thing slot shows its verb's own card (420; the engine's `help:<id>`, a title
   and the panels row `programs.<id>_help`): what the verb does, whatever it names, never one
-  choice's card; an entry naming no thing with a card (424: `buy land`, `set pads`, `prioritize`, `pay
+  choice's card; an entry naming no thing with a card (424: `buy land`, `load pads`, `set pads`, `prioritize`, `pay
   atlas`, `load "<program>"`, `assign processors`, `set speed`, `if`, `while`) has one too,
   its filter matches with it. A filled-in line (a plain command, a filter match such as `focus industry`)
   shows the card of what it names (the Commands, Buildings, Research or Projects panel's,
-  live; a track's, a part's: `earthTechCards.tsx`). `load pads`, `launch pads` and `set mass driver` keep their one
+  live; a track's, a part's: `earthTechCards.tsx`). `launch pads` and `set mass driver` keep their one
   card (the command's, the Mass Driver's: the same whatever good is named). Measured after each
   draw and kept inside the window, a tall card near the bottom shifted up
   (`helpPlace.ts`, `besideList`). A project's card is the Projects panel's width, every

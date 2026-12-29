@@ -218,7 +218,7 @@ fn a_short_stock_loads_the_first_good_and_the_rest_goes_on() {
     set(&mut g, "titanium", "1");
     let load = shipments::load_amount(&r, &g);
     assert!(load > Fx::ONE);
-    shipments::load(&r, &mut g, None);
+    shipments::load(&r, &mut g, Default::default());
     assert_eq!((g.run.pads[1].cargo, g.run.pads[0].cargo), (Fx::ONE, load - Fx::ONE));
     assert_eq!((g.amount("titanium"), g.amount("he3")), (f("0"), f("50") - (load - Fx::ONE)));
 }

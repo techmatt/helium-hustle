@@ -55,18 +55,26 @@ function reasonText(v: View, e: Entry, r: ResultView): string {
   }
   if (r.kind === 'success' && r.at_cap && !r.ran) return panelText('line.full', { so_far: r.so_far ? ` ${panelText('line.so_far')}` : '' });
   if (r.kind === 'skipped') {
+    // 561: a pad line short of energy or propellant says so, not "no pad ready".
+    if (r.short) {
+      const s = r.short;
+      const lack = s.cap != null ? panelText('line.failed_storage', { resource: name(v, s.resource), cap: num(s.cap) }) : shortText(v, s, true);
+      return runs ? `${runs}, ${lack}` : lack;
+    }
     if (runs) return `${runs}${padsLine(e) ? panelText('line.no_pad') : ''}`;
-    if (r.short) return shortText(v, r.short, true);
     if (r.outcome === 'skipped') return skipReason(e);
     // 395: a `load` held back, by the tab the engine names (442: `this` its own).
     if (r.why) return r.why;
     return panelText('line.skipped_no_pad');
   }
+  // 561: a repeated Load Pads line that reached its reserve partway, or was there from the start.
+  if (runs && e.op === 'command' && e.above && (r.ran ?? 0) < (r.done ?? 0)) return `${runs}, ${panelText('line.at_reserve')}`;
   if (runs) return runs;
   if (r.outcome === 'done') {
     // 470: "funding stopped after the 2nd Picket, so this line sets nothing".
     if (r.why) return r.why;
     if ((e.op === 'build' || e.op === 'buy_land') && e.up_to != null) return panelText('line.already_at', { target: e.var ?? e.up_to });
+    if (e.op === 'command' && e.above) return panelText('line.at_reserve');
     return panelText('line.nothing');
   }
   // 509: an `assign processors` line that moved some, with too few for all its numbers.

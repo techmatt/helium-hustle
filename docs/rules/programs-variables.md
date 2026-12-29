@@ -94,7 +94,8 @@ line's JSON holds a variable where the id would go (`"target": "GOOD"`).
 
 A line's own number is read once a day, when the line takes the day, for all its runs: whole,
 rounded down, at least 0 (the step of `X = X + STEP` as it is). A count or `up to` of 0 is **done** (the
-day, nothing else). `send
+day, nothing else). (561) A `load pads` line's reserve may be one too, beside its count's (`BATCH x load pads above
+RESERVE`, `above LOW%`). `send
 science`'s amount is also rounded down to the funnel's step, at most 100; `pay atlas`'s is at
 most 100.
 

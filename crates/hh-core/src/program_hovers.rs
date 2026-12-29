@@ -10,7 +10,7 @@ use std::collections::BTreeMap;
 
 use serde::Serialize;
 
-use crate::content::{content, Research};
+use crate::content::{content, CommandEffect, Research};
 use crate::fx::Fx;
 use crate::modules::{
     adversaries, atlas, career, demand, earth_tech, economy, ideology, programs, projects, research, shipments,
@@ -18,7 +18,7 @@ use crate::modules::{
 use crate::program_text::{clause_text, entry_text, norm, parse_line, thing_named};
 use crate::rules::Rules;
 use crate::state::{
-    slot_letter, Amount, Clause, Condition, Entry, GameState, ListKey, Op, Reading, SetValue, ShareAmount, Tab,
+    slot_letter, Above, Amount, Clause, Condition, Entry, GameState, ListKey, Op, Reading, SetValue, ShareAmount, Tab,
     VarValue, Verb, THIS_TAB,
 };
 
@@ -98,6 +98,10 @@ pub const ROWS: &[(&str, &[&str])] = &[
     ("now.have", &["have", "target"]),
     ("now.have_rank", &["have", "target"]),
     ("now.have_built", &["have", "target"]),
+    ("now.reserve", &["amount", "good"]),
+    ("now.reserve_each", &["amount"]),
+    ("now.reserve_each_percent", &["percent"]),
+    ("now.any_good", &[]),
     ("now.all", &["n", "word"]),
     ("now.all_rate", &["n", "resource", "word"]),
     ("now.demand", &["demand"]),
@@ -271,9 +275,17 @@ impl Line<'_> {
         let now = programs::resolved(self.r, self.g, &e).into_owned();
         match &e.op {
             Op::If { when } | Op::ElseIf { when } | Op::While { when } => self.condition(when, &w, to),
-            Op::Command { count, target, up_to_rank, .. } => {
-                let end = w.len() - if up_to_rank.is_some() { 4 } else { 0 };
-                self.up_to(&now, &w[end..], "now.have_rank");
+            Op::Command { count, target, up_to_rank, above, .. } => {
+                let end = match above {
+                    // `above 25%`, or `above 25 %`.
+                    Some(_) => w.len() - if w.last().is_some_and(|x| x.low == "%") { 3 } else { 2 },
+                    None => w.len() - if up_to_rank.is_some() { 4 } else { 0 },
+                };
+                if above.is_some() {
+                    self.above(&now, &w[end..]);
+                } else {
+                    self.up_to(&now, &w[end..], "now.have_rank");
+                }
                 self.command(&now, target.is_some(), *count, &w[..end]);
             }
             Op::Build { building, up_to } => {
@@ -510,6 +522,29 @@ impl Line<'_> {
         self.push(span(words), "up_to", None, false, vec![said]);
     }
 
+    /// (561) A `load pads` line's `above <N | N%>`: what it keeps of the good it names, or of each
+    /// good, and then for a percent what that is now of each good a pad carries.
+    fn above(&mut self, now: &Op, words: &[Word]) {
+        let Op::Command { target, above: Some(a), .. } = now else { return };
+        let kept = |good: &str| {
+            let name = content().resource(good).map_or(good, |x| x.name.as_str());
+            let amount = Fill::Amount(shipments::reserve(self.r, self.g, good, a));
+            say("now.reserve", [("amount", amount), ("good", text(name))])
+        };
+        let said = match (target.as_deref(), a) {
+            (Some(good), _) => vec![kept(good)],
+            (None, Above::N(_)) => vec![say("now.reserve_each", [("amount", text(a.text()))])],
+            (None, Above::Percent(_)) => {
+                let carried = |x: &&String| shipments::pads_on(self.g, x) > 0;
+                let goods = self.g.run.loading_priority.iter().filter(carried);
+                std::iter::once(say("now.reserve_each_percent", [("percent", text(a.text()))]))
+                    .chain(goods.map(|x| kept(x)))
+                    .collect()
+            }
+        };
+        self.push(span(words), "up_to", None, false, said);
+    }
+
     /// A command's name (its repeat count before it), and a pad line's good after it.
     fn command(&mut self, now: &Op, targeted: bool, count: u32, w: &[Word]) {
         // `4x`, `BATCHx`, or the `x` on its own.
@@ -534,7 +569,10 @@ impl Line<'_> {
             }
         }
         let mut said = Vec::new();
-        if c.group.is_some() {
+        if matches!(c.effect, Some(CommandEffect::LoadPads)) && !targeted {
+            // 561 (Matt): what the line with no good does.
+            said.push(say("now.any_good", []));
+        } else if c.group.is_some() {
             // What a Buy adds to, or a Promote raises the demand of.
             if let Some(t) = &c.target {
                 said.push(self.stock(t));

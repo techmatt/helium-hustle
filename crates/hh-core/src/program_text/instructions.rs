@@ -278,7 +278,9 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
         let things = std::iter::once(("all".to_string(), line(None), card(&c.id), true))
             .chain(goods.iter().map(|(id, name)| (name.clone(), line(Some(id)), card(&c.id), false)))
             .collect();
-        pads.push(shape(&format!("{} [good]", norm(&c.name)), None, things));
+        // 561: Load Pads' optional reserve, with a text card of its own.
+        let (end, help) = if launch { ("", None) } else { (" [above N | N%]", Some("load_pads")) };
+        pads.push(shape(&format!("{} [good]{end}", norm(&c.name)), help, things));
     }
     if !pads.is_empty() {
         let things =
@@ -427,7 +429,7 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
         .filter(|x| fam(x) == Some(FUND_VERB))
         .map(|x| {
             let rank = i32::try_from(DEFAULT_N).ok();
-            let op = Op::Command { command: x.id.to_string(), target: None, count: 1, up_to_rank: rank };
+            let op = Op::Command { command: x.id.to_string(), target: None, count: 1, up_to_rank: rank, above: None };
             (x.target.unwrap_or(x.name).to_string(), op, card(x.id), true)
         })
         .collect();

@@ -70,8 +70,8 @@ body is jumped, not passed). Inside `load {…}` braces it is allowed (429) and 
 line of the tab like any other.
 
 **Until done** (374, Matt). `until done:` runs its body in passes and ends after a pass in
-which every line was done. The day's line is *not done* when any of its runs fails or is skipped (a
-command short of its energy or past its cap, a `buy` short of credits, an unaffordable build, a
+which every line was done. The day's line is *not done* when any of its runs fails or is skipped (but a
+pad line's, below; a command short of its energy or past its cap, a `buy` short of credits, an unaffordable build, a
 `set pads <good> up to N` short of N, a `pick` on a row not reached), or when it is a `build ... up to N` or `buy land up to N` that ran but still
 leaves less than N owned (388: land owned in all, free plus built on), a `fund <ideology> up to rank K` that ran with the rank still below K (431), or a `fund <project>`
 (not `fund P 0`) whose project is not completed yet, run or not (405; 466: for a repeatable one,
@@ -87,8 +87,9 @@ done (none outside `buy` makes a capped output now: credits and science have no 
 `set pads`, a Fund line's `up to rank`) whose target is held, or a `fund` line whose project is completed (`up to N` times), now by the
 same test (`programs::target_met`); Blocks tints it. A not-done line marks
 every `until done` around it (`Program.unfinished`). A goal an `if` skips counts too (*Skipped goals*); lines
-jumped any other way don't; free lines (a locked one too) check nothing; a verb with nothing to do (no pad ready)
-is done. Inside the body a failure moves on to the next line at the day's end, an `Nx` line's too, so cheaper
+jumped any other way don't; free lines (a locked one too) check nothing; a verb with nothing to do
+is done. A `load pads` or `launch pads` line, in every form, is always done, whatever it loaded or launched
+(Matt, 561: `above N` is a limit, not a goal). Inside the body a failure moves on to the next line at the day's end, an `Nx` line's too, so cheaper
 lines still go ahead. At the body's end (the move leaving it, *Loops*'
 go-round point): a marked pass goes back to the body's first line (free; the light's hover
 says `looping: until done (line N)`), a fresh pass; an unmarked one ends the block (its line's

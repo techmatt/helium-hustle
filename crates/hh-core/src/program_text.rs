@@ -13,8 +13,8 @@ use crate::fx::Fx;
 use crate::modules::programs;
 use crate::rules::Rules;
 use crate::state::{
-    same_lines, Amount, Clause, Cmp, Condition, Entry, GameState, Join, Joined, ListKey, Op, Reading, SetValue, Share,
-    ShareAmount, Tab, UpTo, VarValue, Verb, FUND, THIS_TAB,
+    same_lines, Above, Amount, Clause, Cmp, Condition, Entry, GameState, Join, Joined, ListKey, Op, Reading, SetValue,
+    Share, ShareAmount, Tab, UpTo, VarValue, Verb, FUND, THIS_TAB,
 };
 
 mod complete;
@@ -262,6 +262,71 @@ fn trailing_count(w: &[&str]) -> Option<String> {
     Some(command_name(&c, target.as_deref()))
 }
 
+/// (561) The pad command `w` (its repeat count aside) names and its words after: `true` for Launch
+/// Pads.
+fn pad_words<'a, 'b>(w: &'a [&'b str]) -> Option<(bool, &'a [&'b str])> {
+    let w = lead_count(w).map_or(w, |(_, rest)| rest);
+    [false, true].into_iter().find_map(|launch| {
+        let x = content().pad_command(launch)?;
+        let name = norm(&x.name);
+        let at = [name.as_str(), x.id.as_str()]
+            .iter()
+            .map(|n| n.split(' ').count())
+            .find(|n| w.get(..*n).is_some_and(|head| head.join(" ") == name || head.join(" ") == x.id))?;
+        Some((launch, &w[at..]))
+    })
+}
+
+/// (561) A `load pads` line's words before its `above <N | N%>`, and the reserve. A bare number at
+/// the end is told the `above` it wants.
+fn split_above<'a, 'b>(w: &'a [&'b str]) -> Result<(&'a [&'b str], Option<Above>), String> {
+    let Some((launch, rest)) = pad_words(w) else {
+        // `launch` alone is short for `launch pads`.
+        let launch = lead_count(w).map_or(w, |(_, rest)| rest).first() == Some(&"launch");
+        return if launch && w.contains(&"above") { Err(ABOVE_LINE.to_string()) } else { Ok((w, None)) };
+    };
+    if let Some(at) = w.iter().position(|x| *x == "above") {
+        if launch {
+            return Err(ABOVE_LINE.to_string());
+        }
+        // `25 %` too, as a condition reads it.
+        let (n, percent) = match &w[at + 1..] {
+            [n, "%"] => (*n, true),
+            [n] => n.strip_suffix('%').map_or((*n, false), |n| (n, true)),
+            _ => ("", false),
+        };
+        if n.is_empty() {
+            return Err(
+                "above takes one number or percent of storage, last on the line: above 100, above 25%".to_string()
+            );
+        }
+        let n = UpTo::N(count(n)?);
+        return Ok((&w[..at], Some(if percent { Above::Percent(n) } else { Above::N(n) })));
+    }
+    let bare = match rest {
+        [head @ .., n, "%"] => Some((format!("{n}%"), head)),
+        [head @ .., n] => Some((n.to_string(), head)),
+        [] => None,
+    };
+    if let (false, Some((last, head))) = (launch, bare) {
+        let n = last.strip_suffix('%').unwrap_or(&last);
+        // A variable's mark alone is the good it holds.
+        let named = head.is_empty() && mark_word(&last).is_some();
+        if n.parse::<u32>().is_ok() && !named {
+            if let Ok(g) = good(&head.join(" ")) {
+                let line = command_name(&content().pad_command(false).expect("just read").id, g.as_deref());
+                let repeat = if n == last && lead_count(w).is_none() {
+                    format!("; a repeat count goes first: {n}x {line}")
+                } else {
+                    String::new()
+                };
+                return Err(format!("a number to keep in reserve goes after above: {line} above {last}{repeat}"));
+            }
+        }
+    }
+    Ok((w, None))
+}
+
 /// (509) The words for "as many as there are": `all` for what the player has and could count,
 /// `max` for the highest setting the game allows. A line is written with its one right word
 /// (`op_text`) and reads with either.
@@ -347,6 +412,9 @@ fn assign_processors(rest: &[&str]) -> Result<Op, String> {
 
 /// (431) Why a line ending `up to rank K` that is no Fund command's doesn't read.
 const RANK_LINE: &str = "only a Fund line takes up to rank: fund <ideology> up to rank K";
+
+/// (561) Why another command's line takes no `above`.
+pub(crate) const ABOVE_LINE: &str = "above belongs to load pads: load pads above 100 loads only what you hold over 100";
 
 /// `pay atlas`'s offered amount: all of new Insight (477).
 const ATLAS_PERCENT: u32 = crate::modules::atlas::WHOLE;
@@ -943,6 +1011,9 @@ fn parse_plain(line: &str) -> Result<Op, String> {
             _ => Op::If { when },
         });
     }
+    // 561: a `load pads` line's `above`, its last words.
+    let (plain, above) = split_above(&w)?;
+    let w = plain.to_vec();
     // A command's name (or id), its repeat count first: `4x sell cloud compute`; one with
     // targets, its target after it (351): `promote titanium`.
     // 431: a Fund command's line may end `up to rank K` (`fund humanists up to rank 2`).
@@ -961,7 +1032,7 @@ fn parse_plain(line: &str) -> Result<Op, String> {
         if up_to_rank.is_some() && !fund {
             return Err(RANK_LINE.to_string());
         }
-        Ok(Op::Command { command: c, target, count, up_to_rank })
+        Ok(Op::Command { command: c, target, count, up_to_rank, above: above.clone() })
     };
     // 487: `fund AXIS` with a count or a rank is an ideology variable's; run once with no rank
     // (`1x` typed or not), it is the line a project's variable makes too.
@@ -970,7 +1041,7 @@ fn parse_plain(line: &str) -> Result<Op, String> {
             (1, None) => {
                 Op::Act { verb: Verb::Fund, target: Some(v), resource: None, tab: None, amount: None, up_to: None }
             }
-            _ => Op::Command { command: FUND.to_string(), target: Some(v), count, up_to_rank },
+            _ => Op::Command { command: FUND.to_string(), target: Some(v), count, up_to_rank, above: None },
         }),
         _ => None,
     };

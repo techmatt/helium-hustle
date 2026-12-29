@@ -53,7 +53,8 @@ pub(super) const KEYWORDS: [&str; 41] = [
 
 /// (494) The grammar's words past [`KEYWORDS`], for a reason alone: a lowercase one before `=` is
 /// still a variable's name to write in capitals.
-pub(super) const GRAMMAR: [&str; 19] = [
+pub(super) const GRAMMAR: [&str; 20] = [
+    "above",
     "mass",
     "driver",
     "pay",
@@ -196,10 +197,18 @@ pub(super) fn unmark(mut op: Op, names: &[String]) -> Result<(Op, Option<String>
                 }
             }
         }
-        Op::Command { count, .. } => {
+        Op::Command { count, above, .. } => {
             if let Some(v) = marked(*count, names) {
                 var = Some(v);
                 *count = 1;
+            }
+            // 561: a reserve names its own.
+            if let Some(x) = above.as_mut().map(Above::number_mut) {
+                if let UpTo::N(n) = *x {
+                    if let Some(v) = marked(n, names) {
+                        *x = UpTo::Var(v);
+                    }
+                }
             }
         }
         Op::Build { up_to: Some(n), .. } | Op::BuyLand { up_to: Some(n) } => {

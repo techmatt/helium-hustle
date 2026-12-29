@@ -337,16 +337,19 @@ pub fn edit_program(
     // (413) This pass's results move with their lines; a line edited into another has none. (458)
     // Its repeat count and its indent aside: a repeat raised or lowered goes on with its days.
     let bare = |e: &Entry| match &e.op {
-        Op::Command { command, target, up_to_rank, .. } => {
-            let op =
-                Op::Command { command: command.clone(), target: target.clone(), count: 0, up_to_rank: *up_to_rank };
-            Entry { op, var: None, ..flat(e) }
+        Op::Command { .. } => {
+            let mut bare = flat(e);
+            if let Op::Command { count, .. } = &mut bare.op {
+                *count = 0;
+            }
+            Entry { var: None, ..bare }
         }
         // (487) `fund AXIS`, as `3x fund AXIS` with its count aside.
         op => match funds_variable(op) {
             Some(v) => {
                 let (command, target) = (FUND.to_string(), Some(v.to_string()));
-                Entry { op: Op::Command { command, target, count: 0, up_to_rank: None }, var: None, ..flat(e) }
+                let op = Op::Command { command, target, count: 0, up_to_rank: None, above: None };
+                Entry { op, var: None, ..flat(e) }
             }
             None => flat(e),
         },

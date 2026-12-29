@@ -32,6 +32,7 @@ to do or not:
 |---|---|---|
 | a command | `command` (`command`, `count`) | Runs it (below) once per running processor, on each of `count` days. |
 | `fund <ideology> up to rank K` | `command` (`up_to_rank` K) | A Fund command (431): the same while that ideology's rank is below K; at K or above it is **done**: the day, nothing else (mid-day too: the runs stop at K). Any other command refuses `up to rank`. |
+| `load pads [good] above <N \| N%>` | `command` (`above`) | (561) Load Pads, never taking a good below its reserve: [programs-verbs.md](programs-verbs.md), *Pad lines*. |
 | `build <building>` | `build` (`building`, `up_to` null) | Each run buys one, as the Buy action would (buildings.md); refused there, it fails. |
 | `build <building> up to N` | `build` (`up_to` N) | The same while fewer than N are owned; with N owned it is **done**: the day, nothing else (mid-day too: the runs stop at N). |
 | `buy land` | `buy_land` | Each run buys land, as the Buy Land action would; unaffordable, it fails. |

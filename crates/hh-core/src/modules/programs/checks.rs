@@ -391,7 +391,7 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
                 return Err(format!("fund {t} runs 0 times"));
             }
         }
-        Op::Command { command, target, count, up_to_rank } => {
+        Op::Command { command, target, count, up_to_rank, above } => {
             // 351: a parameterized command (Buy, Promote) runs on one of its targets; the
             // rest take none.
             let x = match (c.command_group(command), target) {
@@ -419,6 +419,10 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
             // 431: `up to rank K` goes on a Fund command's line only.
             if up_to_rank.is_some() && crate::modules::ideology::fund_axis(x).is_none() {
                 return Err(format!("{} takes no up to rank: only a Fund line does", x.name));
+            }
+            // 561: `above` on Load Pads' line only.
+            if above.is_some() && !matches!(x.effect, Some(crate::content::CommandEffect::LoadPads)) {
+                return Err(crate::program_text::ABOVE_LINE.to_string());
             }
         }
         Op::Build { building, up_to } => {
@@ -553,14 +557,16 @@ pub fn feature_locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
         // 416: a `breakpoint` is open as a note is: it changes no play.
         Op::Note { .. } | Op::Unparsed { .. } | Op::Breakpoint {} => return None,
         // 351: a grouped command's row is its target's.
-        Op::Command { command, target, .. } => {
+        Op::Command { command, target, above, .. } => {
             return match c.line_command(command, target.as_deref()) {
                 None => Some(format!("no command {command}")),
-                // 328: a count from a variable is Metaprogramming's (452).
-                Some(_) if e.var.is_some() && !meta_open(g) => Some(META_LOCKED.to_string()),
-                // 393: a pad line naming a good is program logic's (as the pad verbs were);
-                // the plain command stays open before it.
-                Some(x) if x.pads() && target.is_some() && !logic_unlocked(g) => Some(logic_locked(r)),
+                // 328: a count (561: or a reserve) from a variable is Metaprogramming's (452).
+                Some(_) if needs_meta(e) && !meta_open(g) => Some(META_LOCKED.to_string()),
+                // 393: a pad line naming a good is program logic's (as the pad verbs were), and
+                // (561, Matt) one with a reserve; the plain command stays open before it.
+                Some(x) if x.pads() && (target.is_some() || above.is_some()) && !logic_unlocked(g) => {
+                    Some(logic_locked(r))
+                }
                 Some(_) => None,
             };
         }

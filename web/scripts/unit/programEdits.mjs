@@ -2,6 +2,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
+  aboveText,
+  readAbove,
   blockHalfTyped,
   blockLen,
   canIndent,
@@ -87,6 +89,17 @@ edit(setIndent(lines(['if X', '  b', '  c', 'd']), 1, false), ['if X', '  c', 'b
   const fund = [{ op: 'command', command: 'fund_humanists', count: 5 }];
   assert.deepEqual(matchOrigins(fund, [{ ...fund[0], up_to_rank: 3 }]), [0]);
   assert.deepEqual(matchOrigins(fund, [{ ...fund[0], count: 1, var: 'BATCH' }]), [0]);
+  // 561: a reserve added or changed keeps it too, and the box reads what the line writes.
+  const load = [{ op: 'command', command: 'load_pads', count: 1 }];
+  assert.deepEqual(matchOrigins(load, [{ ...load[0], above: { percent: 25 } }]), [0]);
+  for (const [text, above] of [['100', { n: 100 }], ['25%', { percent: 25 }], ['0', { n: 0 }]]) {
+    assert.deepEqual(readAbove(text), above);
+    assert.equal(aboveText(above), text);
+  }
+  assert.deepEqual(readAbove(' 25 % '), { percent: 25 });
+  assert.equal(readAbove(''), null);
+  for (const text of ['x', '-1', '2.5', '%', 'RESERVE']) assert.equal(readAbove(text), undefined, text);
+  assert.equal(aboveText({ percent: 'LOW' }), 'LOW%');
   // 487: `fund AXIS` is a verb's line, `3x fund AXIS` a command's.
   const axis = { op: 'act', verb: 'fund', target: 'AXIS' };
   assert.deepEqual(matchOrigins([axis], [{ op: 'command', command: 'fund', target: 'AXIS', count: 3 }]), [0]);

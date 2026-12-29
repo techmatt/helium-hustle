@@ -7,11 +7,11 @@
 import type { ComponentChildren, LiHTMLAttributes } from 'preact';
 import { useMemo, useState } from 'preact/hooks';
 import { engine } from '../engine';
-import type { Amount, Clause, ClauseView, Cmp, Condition, ConditionView, Entry, LineHover, LineOutcome, Reading, ResultView, VariableKind, Verb, VerbView, View } from '../engine';
+import type { Above, Amount, Clause, ClauseView, Cmp, Condition, ConditionView, Entry, LineHover, LineOutcome, Reading, ResultView, VariableKind, Verb, VerbView, View } from '../engine';
 import { capitalize, num, slotLetter, tabText } from '../format';
 import { inPanelOrder, panelEntries } from './resourceOrder';
 import { Bar, ResChip, ShortNote, commandName, lineCommand, name, PanelLine } from './common';
-import { clauseModulo, clauseValue, comparesNames, isYesNo, nameClause, otherUnit, readingVariable, startId, readingEntries, readingGroups, sameEntry, takesModulo, withReading, yesNo } from './programEdit';
+import { aboveText, clauseModulo, clauseValue, comparesNames, isYesNo, nameClause, otherUnit, readAbove, readingVariable, startId, readingEntries, readingGroups, sameEntry, takesModulo, withReading, yesNo } from './programEdit';
 import { commandHelp, tip, buttonTip } from './helpText';
 import { Grip, type KeptNote } from './lineResult';
 import { groupBuildings, groupTargets, type Grouped } from './pickerGroups';
@@ -140,6 +140,28 @@ function Below({ at, value, set }: { at?: LineAt; value: number | null; set: (n:
         commit={(text) => {
           if (text === '') set(null);
           else if (/^\d{1,9}$/.test(text) && Number(text) >= 1) set(Number(text));
+        }}
+      />
+    </label>
+  );
+}
+
+/** (561) A Load Pads line's "above" box: `100`, `25%`, or empty (`null`) for no reserve; anything
+ * else reverts (a variable's name, set in Text, shows as it is). */
+function Reserve({ at, value, set }: { at: LineAt; value: Above | null; set: (above: Above | null) => void }) {
+  return (
+    <label class="up-to" {...nowTip(at, 'up_to', { tail: panelText('programs.above_field') })}>
+      above
+      <NumberField
+        inputMode="text"
+        size={5}
+        placeholder="–"
+        aria-label="Above"
+        data-testid="load-above"
+        value={value === null ? '' : aboveText(value)}
+        commit={(text) => {
+          const above = readAbove(text);
+          if (above !== undefined) set(above);
         }}
       />
     </label>
@@ -394,6 +416,8 @@ export function ProgramLine(props: {
   setCommand?: (command: string) => void;
   /** Blocks mode, a Fund command (431): its `up to rank K` is a number field (null: none). */
   setRank?: (rank: number | null) => void;
+  /** Blocks mode, Load Pads (561): its `above` is a field (null: none). */
+  setAbove?: (above: Above | null) => void;
   /** (431) A Fund line's `up to rank K` is held now: the row's `target-met` tint, as an
    * `up to N` line's. */
   targetMet?: boolean;
@@ -401,7 +425,7 @@ export function ProgramLine(props: {
   remove: () => void;
 }) {
   const at = { program: props.program, line: props.i };
-  const { v, e, i, outcome, current, step, kept, ranText, rowClass, drag, indent, gutter, setCount, setTarget, setCommand, setRank, bump, remove } = props;
+  const { v, e, i, outcome, current, step, kept, ranText, rowClass, drag, indent, gutter, setCount, setTarget, setCommand, setRank, setAbove, bump, remove } = props;
   const frac = current && step > 0 ? step / e.count : outcome ? 1 : 0;
   // A failed or partial line says what its last run was short of, until it runs again (543); the
   // tooltip has it in full.
@@ -523,8 +547,9 @@ export function ProgramLine(props: {
           ) : setCount ? (
             commandName(v, e)
           ) : (
-            `${commandName(v, e)}${e.up_to_rank != null ? ` ${panelText('programs.up_to_rank', { rank: e.up_to_rank })}` : ''} (x${e.count})`
+            `${commandName(v, e)}${e.up_to_rank != null ? ` ${panelText('programs.up_to_rank', { rank: e.up_to_rank })}` : ''}${e.above ? ` above ${aboveText(e.above)}` : ''} (x${e.count})`
           )}
+          {setAbove && command?.id === 'load_pads' && (v.program_logic || e.above) && <Reserve at={at} value={e.above ?? null} set={setAbove} />}
           {setRank && command?.rank_target && (
             // 431: `fund <axis> up to rank K`: empty funds every time.
             <label class="up-to" {...nowTip(at, 'up_to', { tail: panelText('programs.up_to_rank_help') })}><PanelLine id="programs.up_to_rank_label" /><NumberField

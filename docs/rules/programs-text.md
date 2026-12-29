@@ -13,7 +13,7 @@ counts two spaces), `#` for a note, `else:` alone on its line, `else if <conditi
 a command as `[Nx] <name>`, its repeat count first, a Fund command's with an optional `up to rank K` last (431: `5x fund humanists up to rank 3`; red on any other command) (351: Buy and Promote as the group and
 the target, written as the target's row's name, `buy ice`, `promote helium-3`; read also by
 the target resource's name or id, `buy energy`, `promote he3`; bare `buy` is red, and so is a
-target not its own; 393: a pad command as `load pads [good]`, `launch pads [good]`, none or `all` every pad, written without it); `buy land [up to N]` as `build`'s `up to` (388); `fund <project> [N | max] [up to N]`, `up to` last (466; red on a project built once, on a rate of 0, and at 0); `fund <project> <resource> <N | max> [up to N]` (470: the longest project name that reads, then one of its costs by name or id; no project's name is another's and a resource's, a test); a trailing number is always an
+target not its own; 393: a pad command as `load pads [good]`, `launch pads [good]`, none or `all` every pad, written without it; 561: `load pads` with an optional `above <N | N%>` last, red on `launch pads`; a bare number there, `load pads 100`, is red, its error giving the `above` form); `buy land [up to N]` as `build`'s `up to` (388); `fund <project> [N | max] [up to N]`, `up to` last (466; red on a project built once, on a rate of 0, and at 0); `fund <project> <resource> <N | max> [up to N]` (470: the longest project name that reads, then one of its costs by name or id; no project's name is another's and a resource's, a test); a trailing number is always an
 argument (a verb's), so `sell cloud compute 10` is red:
 
 ```
@@ -46,7 +46,7 @@ else: no restart, no program edit ([achievements.md](achievements.md)), no order
 digits and underscores (two characters or more, no game name) where a number goes is a
 variable: `while credits < RESERVE`, `if energy < LOW%`, `if MODE = 2` (on the left, a
 reading), `if run day % CYCLE = 0`, `BATCH x sell cloud compute` (a count: the name, a spaced
-`x`), `build solar panel up to PANELS`, `buy land up to ACRES`, `send science SHARE%`. A game name in capitals where
+`x`), `build solar panel up to PANELS`, `load pads above LOW%`, `buy land up to ACRES`, `send science SHARE%`. A game name in capitals where
 a number goes is red, saying so. A line is read as written first; only one that doesn't
 read so is read again with its capital words as variables: all of them, then fewer, so a
 word the parser knows in capitals (`IF`, `pay ATLAS`) still reads as itself.
@@ -123,7 +123,7 @@ it). For a text line with the caret at its end, the rest of the word being typed
   count the commands alone) from the second letter; a thing after its verb, a reading after
   `if`, `else if`, `while`, `and` or `or`, and a further track or good after `focus`'s or `prioritize`'s comma, from the
   first; `up to ` (a Fund command's `up to rank `) once a space follows a whole thing on a line
-  that takes it (466: after a repeatable project's name or its amount); 470: a project's cost resources after its name, from the first letter; a saved program in `load "`, its quote and ` into ` with it, and a talent setup
+  that takes it (466: after a repeatable project's name or its amount), `above ` after `load pads` or its good (561); 470: a project's cost resources after its name, from the first letter; a saved program in `load "`, its quote and ` into ` with it, and a talent setup
   in `load talents "`; a variable anywhere the line reads with it and its type fits; (487) after `X = `, the names X's type
   takes, or for a number what a reading may be, then the program's lists of X's type; (524) after a `var` line's `=`, any name a variable may hold; (496) inside a
   list's brackets the things its other entries' type has (any type for the first), ones not in it yet

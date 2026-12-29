@@ -192,7 +192,8 @@ fn line_name(e: &Entry) -> String {
         _ if programs::variables::names_things(e) => crate::program_text::entry_text(e),
         // 351: a grouped command by its target's row ("Buy Ice"). 393: a pad line naming a
         // good by its text ("Load pads helium-3").
-        Op::Command { target, .. } if target.is_none() || !programs::pads_line(&e.op) => {
+        // 561: or with a reserve.
+        Op::Command { target, above, .. } if (target.is_none() && above.is_none()) || !programs::pads_line(&e.op) => {
             return name(e.command_id().unwrap_or_default())
         }
         Op::Build { building, .. } => return format!("Build {}", name(building)),
@@ -264,8 +265,11 @@ fn status(r: &Rules, g: &GameState, i: usize, running: u32) -> Option<ProgramSta
                 (Some(LineOutcome::Skipped), None) => "output would pass its cap".to_string(),
                 (Some(LineOutcome::Done), None) if held_back.is_some() => held_back.unwrap_or_default(),
                 // (393) Not a pad line whose count is a variable at 0: done as any command's.
+                // (561) Nor one whose goods are all at or under its reserve: its goal is met.
                 (Some(LineOutcome::Done), None)
                     if programs::pads_line(&e.op)
+                        && p.results.get(l).is_none_or(|x| x.kind != ResultKind::Success)
+                        && tally.full < tally.taken
                         && !e.var.as_ref().is_some_and(|v| programs::variables::count(g, v) == 0) =>
                 {
                     "no pad ready".to_string()

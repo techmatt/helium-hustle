@@ -135,7 +135,14 @@ fn no_bonus_reaches_a_buy_command() {
     set(&mut g, "credits", "1000");
     set(&mut g, "energy", "100");
     set(&mut g, "science", "0");
-    programs::execute(&r, &mut g, content().command("buy_science").unwrap(), "program:0", "program:0:0", None);
+    programs::execute(
+        &r,
+        &mut g,
+        content().command("buy_science").unwrap(),
+        "program:0",
+        "program:0:0",
+        Default::default(),
+    );
     assert_eq!(g.amount("science"), Fx::ONE);
 }
 
