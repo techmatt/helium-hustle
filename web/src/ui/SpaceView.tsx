@@ -18,9 +18,9 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import type { Part, ScoutView, SwarmView, View } from '../engine';
-import { alertPercent, held, mult, num, small, span, yearOf } from '../format';
+import { alertPercent, heldSome, mult, num, small, span, yearOf } from '../format';
 import { arrivalBattleDone, clickingThrough, playerPaused, waveBattleDone, type Store } from '../store';
-import { Bar, PanelLine, navShown } from './common';
+import { Bar, PanelLine, navShown, shipPoints } from './common';
 import { ArrivalBattle } from './ArrivalBattle';
 import { summaryFor } from './BattleSummary';
 import { artUrl, typeDoes, typeName } from './spaceDraw';
@@ -362,12 +362,12 @@ function Shipyards({ sw }: { sw: SwarmView }) {
       sentence={panelText('space.build_times', { times })}
       more={
         <>
-          <div data-testid="space-open-types"><PanelLine id="space.earth_builds" vars={{ ships: sw.open.map(typeName).join(', ') }} /></div>
+          <div data-testid="space-open-types"><PanelLine id="space.earth_builds" vars={{ ships: sw.open.map(typeName).join(', '), more: sw.more_to_open && ` ${panelText('space.earth_builds_more')}` }} /></div>
           {sw.next_ship && (
             <div class="muted"><PanelLine id="space.next_keel" vars={{ ship: typeName(sw.next_ship), points: num(sw.points, 0), per_day: num(sw.next_ship_per_day, 1) }} /></div>
           )}
           {sw.sent && (
-            <div class="muted" data-testid="space-sent"><PanelLine id="space.last_credits" vars={{ total: held(sw.sent.total), left: held(sw.sent.left) }} /></div>
+            <div class="muted" data-testid="space-sent"><PanelLine id="space.last_credits" vars={{ total: heldSome(sw.sent.total), ship_points: shipPoints(heldSome(sw.sent.total)), left: heldSome(sw.sent.left) }} /></div>
           )}
           {hurt > 0 && <div class="muted"><PanelLine id="space.mending" vars={{ ships: hurt, are: hurt === 1 ? 'ship' : 'ships' }} /></div>}
           <div class="muted"><PanelLine id="space.ships_fight" /></div>

@@ -91,7 +91,8 @@ impl Rules {
         // The stock as the day begins: the day's rate is the day's change.
         let start = g.run.resources.clone();
         // Sandbox (`cheat.rs`) freezes boredom: no growth, no phase change, and its stock
-        // put back, whatever moved it, before the day's rate is taken.
+        // put back, whatever moved it so far, before the day's rate is taken (a quest's one-time
+        // relief comes after, with the events, and counts).
         let sandbox = g.run.sandbox;
         let sources = sandbox.then(|| g.run.boredom_sources.clone());
         if !sandbox {

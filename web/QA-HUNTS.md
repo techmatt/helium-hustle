@@ -14,6 +14,7 @@ steps check; 399's leaves out F and G.
 
 | Script (under `experiments/results/`) | Steps, time | What it drives |
 |---|---|---|
+| `552_bug_hunt/hunt.mjs` | A-I, ~5 min | 536-551: the Drydock over three copies and a retirement (A), ideology's cutoff (B), the opening's cards (C), fleets of one, two and three colors, a wave lost and one won (D), every tile late in a timeline (E), program tabs through each way a run ends (F, G), the stipend, the starter projects and their popups (H), a new game at real speed (I) |
 | `516_bug_hunt/hunt.mjs` | A-H, ~1 min | 494-515: ideology ranks at +12, −4, −15 and 0 on five pages (A), land's price and the Mining Charter (B), Retirement's rows against the run that begins (C), pads and the Mass Driver's states (D), Earth Tech's hovers and names (E), several-tab `assign` and the boxes' hovers in Blocks (F), a short resource's shares (G), a drafted talent's notice, Earth Tech's gains, the Timeline chart's label and Space's clock (H) |
 | `493_bug_hunt/hunt.mjs` | A-G, ~2.5 min | 480-492: typed variables and blank lines (A), programs changing each other (B), Act 1's market (C), the shown numbers against what they give (D), Earth Tech's hovers (E), random typing (F), "code…" (G) |
 | `478_bug_hunt/hunt.mjs` | A-D, ~3 min | 461-477: ATLAS's card, price, effects and retirement, every panel naming them (A); Pause on a scene, two at once, a summary, a fall, a reload (B); "New game from…" with a startup program (C); every new program line in Text and Blocks, its pickers changed (D) |

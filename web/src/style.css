@@ -2227,8 +2227,16 @@ div.effect-source {
 }
 /* 299: the Ships group's compact cards (no effect lines; a narrower name column). */
 .card.project.compact .proj-row {
-  grid-template-columns: 78px 1fr minmax(48px, auto) auto auto auto;
+  grid-template-columns: 84px 1fr minmax(48px, auto) auto auto auto;
   gap: 4px;
+}
+/* 552: a name that wraps ("Circuit Boards") stays beside its icon, and "Propellant" fits. */
+.card.project.compact .proj-res {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  line-height: 1.15;
 }
 /* 446: a funded line's mark is small, or the bar beside it is too narrow for "1,260 / 1,260". */
 .card.project.compact .proj-funded {

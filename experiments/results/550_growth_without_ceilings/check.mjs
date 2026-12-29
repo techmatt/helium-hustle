@@ -61,7 +61,7 @@ try {
   check(dock !== null, `B: the Drydock's card: ${dock}`);
   say(`     Science Institute Grant's card: ${await card('science_institute_grant')}`);
   const tender = await card('ship_tender');
-  check(/149[.,]?8|150K|149,850/.test(tender ?? ''), `B: the Tender's card: ${tender}`);
+  check(/137[.,]?7|138K/.test(tender ?? ''), `B: the Tender's card: ${tender}`);
   const uplink = await card('lunar_laser_uplink');
   check(/6,?000|6K/.test(uplink ?? '') && /400/.test(uplink ?? '') && /2,?000|2K/.test(uplink ?? ''), `B: the Uplink's card: ${uplink}`);
   await evaluate(`document.querySelector('.project[data-id="orbital_drydock"]').scrollIntoView({ block: 'center' })`);

@@ -35,7 +35,7 @@ later prune folds it here.
 Guards that cover them: hh-core's tests, `npm run unit`, e2e, contrast.mjs, 398's `storage_check.mjs`, qa's checks (its header
 lists them; `HH_NEW` adds *battle* and *rows*) and the hunts' `hunt.mjs` scripts ([web/QA-HUNTS.md](../web/QA-HUNTS.md)).
 
-New fixed rows go in a table here (the next is 531): `| # | Finding | Fix | Guard |`.
+New fixed rows go in a table here (the next is 540): `| # | Finding | Fix | Guard |`.
 
 | # | Finding | Fix | Guard |
 |---|---|---|---|
@@ -56,6 +56,15 @@ New fixed rows go in a table here (the next is 531): `| # | Finding | Fix | Guar
 | 528 | A goal met while paused was lost if the player retired before another day ran | Checked once more at the retirement (revision 220) | `a_goal_met_while_paused_…` |
 | 529 | "Rapid Cycling … requires Rapid Cycling", the second its Earth Tech row | "(Earth Tech)" after the row's name | `an_earth_tech_row_of_the_same_name_…` |
 | 530 | A gap the arrival cut short still faded ideology by the full gap | By the days that pass (revision 220) | `a_gap_the_arrival_cuts_short_…` |
+| 531 | The mix strip read "Fleet mix 100%" beside "short of Aerospace" | At most 99% while a color is short | `npm run unit` (`mixPercent`) |
+| 532 | Space said "Earth Tech opens more" ship types with all six open | Only while a row can open one | `space_offers_more_ship_types_only_while_there_are_some` |
+| 533 | A 2nd or later Orbital Drydock's popup said "Now: Shipyard output is 5% higher" when it was 10% or more; its card read as a total too (the Science Institute Grant alike) | The popup sums the copies; the card says "Each completion:" | 552's hunt.mjs H |
+| 534 | "What would help" promised shipyard output "with every Earth Tech row … all timeline" but counts only the rows not reached | It says so | none |
+| 535 | A Mass Driver's card showed 100 energy a launch, not naming Rapid Cycling | The hover names it | `rapid_cycling_halves_…` |
+
+Also fixed, rows 536-539 (552), wording and rare cases: an endless wave "until your fleet was gone" with ships left;
+Aerospace's description naming ship tech; "0 ship points" for a retirement's last 1 or 2 credits, and "1 credits";
+"Propellant" under its icon on a ship card.
 
 Also fixed, rows 504-511 (516), wording and rare cases: Blocks' typed boxes without their hovers; a brace in a quoted
 name inside `load {…}`; a demand cell rounded up to 90%; the alert level's formula; the Rationalist's Earth research

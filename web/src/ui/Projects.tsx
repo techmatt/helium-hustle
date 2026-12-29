@@ -171,11 +171,14 @@ export function Project({ v, p, fresh, readOnly = false, noRanks = false }: { v:
           {compact && p.description && <p class="desc">{p.description}</p>}
           {p.ship && <ShipColor ship={p.ship} short={v.fleet_mix?.short ?? []} />}
           {/* 357 (Matt): before its first completion, one "When completed:" heading over its
-              effects as bullets. */}
-          {!compact && p.completions === 0 && p.effects.length > 0 && (
-            <div class="effect-heading" data-testid="project-when-completed"><PanelLine id="projects.when_completed" /></div>
+              effects as bullets. (552) A repeatable one's stay what one completion gives, so
+              after its first they stand under "Each completion:". */}
+          {!compact && (p.completions === 0 || p.repeatable) && p.effects.length > 0 && (
+            <div class="effect-heading" data-testid="project-when-completed">
+              <PanelLine id={p.completions === 0 ? 'projects.when_completed' : 'projects.each_completion'} />
+            </div>
           )}
-          {!compact && <EffectGroups v={v} groups={p.effects} sentences bullets={p.completions === 0} />}
+          {!compact && <EffectGroups v={v} groups={p.effects} sentences bullets={p.completions === 0 || p.repeatable} />}
           {/* 437: a faction project opened this timeline says both ranks, and the player's
               own while under the funding rank (locked then), in the milestone hover's words. */}
           {locked && !readOnly && !p.fund_text && <p class="muted small">Locked: {p.unlock_text}</p>}

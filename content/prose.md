@@ -2105,9 +2105,9 @@ Aerospace
 
 Warships fight 2% harder
 
-### `earth_tech_tracks:space.description` 8be746ca
+### `earth_tech_tracks:space.description` 9df343c8
 
-Earth's scientists work on the fleet and the launchers. This track's upgrades cover warship types, ship tech, cargo and what a launch pays.
+Earth's scientists work on the fleet and the launchers. This track's upgrades cover power, storage, warship types, launches and what your computing commands pay.
 
 ### `earth_tech_tracks:society.name` d5acfd83
 
@@ -3856,6 +3856,10 @@ Hide completed
 
 When completed:
 
+### `panels:projects.each_completion.text` 1948ea8d
+
+Each completion:
+
 ### `panels:projects.not_funded.text` 6862c44c
 
 Not funded
@@ -4144,13 +4148,13 @@ The program {name} on Program A
 
 The swarm is here. You can't retire now.
 
-### `panels:retirement.last_credits.text` 94b8528a
+### `panels:retirement.last_credits.text` 6f892015
 
-You send your last {n} credits to Earth to fund the shipyards.
+You send your last {n} {credits} to Earth to fund the shipyards.
 
-### `panels:retirement.last_credits_points.text` e67350f3
+### `panels:retirement.last_credits_points.text` ba5af847
 
-Earth's shipyards turn these credits into {points} ship points.
+Earth's shipyards turn this into {points} {ship_points}.
 
 ### `panels:retirement.confirm.text` 58e993ab
 
@@ -5384,17 +5388,21 @@ Times the alert level ({alert}): {output} a year go to the shipyards.
 
 Build times in years: {times}. A new keel is laid whenever production can fund another.
 
-### `panels:space.earth_builds.text` c6cf8f1d
+### `panels:space.earth_builds.text` f8c6333e
 
-Earth's yards split their ship points evenly between these types: {ships}. Earth Tech opens more.
+Earth's yards split their ship points evenly between these types: {ships}.{more}
+
+### `panels:space.earth_builds_more.text` 2b09d26a
+
+Earth Tech opens more.
 
 ### `panels:space.next_keel.text` 18128323
 
 Next keel: {ship}, laid once the unspent points (now {points}) cover its first day's draw of {per_day}.
 
-### `panels:space.last_credits.text` 8bc8a2ff
+### `panels:space.last_credits.text` a6ddbf07
 
-Your last credits gave the shipyards {total} ship points this timeline, and {left} are unspent. Each day they top up the ships under construction, the oldest first.
+Your last credits gave the shipyards {total} {ship_points} this timeline, with {left} unspent. Each day they top up the ships under construction, the oldest first.
 
 ### `panels:space.mending.text` 620a3a67
 
@@ -6924,9 +6932,9 @@ You had no ships to meet this wave.
 
 Your fleet was stronger and still lost, because strength is only an estimate.
 
-### `panels:battle.why_endless.text` 64e04720
+### `panels:battle.why_endless.text` 1b5b388a
 
-More of the wave kept coming until your fleet was gone. No fleet could have won this one.
+More of the wave kept coming, however much of it was destroyed. No fleet could have won this one.
 
 ### `panels:battle.would_help.text` 40e4c786
 
@@ -6968,9 +6976,9 @@ The Swarm Jammer and a Vigilance talent help too.
 
 Ship tech: up to +{points} more in a timeline
 
-### `panels:battle.help_shipyards.text` e06e3955
+### `panels:battle.help_shipyards.text` 6b8e2c5a
 
-Shipyard output: up to +{points} more, with every Earth Tech row that raises it all timeline
+Shipyard output: up to +{points} more, with the Earth Tech upgrades you hadn't reached held all timeline
 
 ### `panels:battle.help_alert.text` f01ad364
 

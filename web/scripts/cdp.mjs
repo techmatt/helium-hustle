@@ -478,6 +478,8 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
    * `[data-checkpoint=id]`) and waits for the page there, as `checkpoint`. A `dev` one draws only behind `?dev` (pageUrl adds it). */
   const namedCheckpoint = async (id, { ms = 30000 } = {}) => {
     await menuTab('saves');
+    // The page fetches the list after its first draw.
+    await waitFor(`!!document.querySelector('.saved-checkpoint[data-checkpoint=${q(id)}]')`, `${id} in the Saves tab`);
     await reloadTo(() => click(`.saved-checkpoint[data-checkpoint=${q(id)}]`, `start from ${id}`), `checkpoint ${id}`, ms);
   };
   /** Runs `go` (a pick that reloads the page to a saved checkpoint) and waits for the page

@@ -511,11 +511,16 @@ function StoryModal({ s }: { s: Store }) {
 
 /** A project completion's popup body: its card's description (Matt, 150), then its card
  * picture beside what it gives, under one "Now:" as bullets (357, Matt: no Cost line; the card
- * keeps it): the card's own sentences, drawn from the same `effects` (471, Matt). */
+ * keeps it): the card's own sentences, drawn from the same `effects` (471, Matt); a repeatable
+ * project's are all its copies together. */
 function ProjectDone({ v, p }: { v: View; p: NonNullable<StoryPage['project']> }) {
   const art = projectArt(p.id);
   const card = v.projects.find((x) => x.id === p.id);
   const body = card?.description ?? '';
+  // A later copy of a repeatable project (552): "Now:" is all its copies together, as Stats has
+  // it. A ship's popup is about the one that joins.
+  const live = card?.repeatable && !card.ship ? v.live_rewards.find((x) => x.id === p.id)?.effects : undefined;
+  const now = live?.length ? live : (card?.effects ?? []);
   return (
     <>
       {body && (
@@ -526,10 +531,10 @@ function ProjectDone({ v, p }: { v: View; p: NonNullable<StoryPage['project']> }
       <div class="project-done" data-testid="project-done">
         {art && <img class="card-art" src={art} alt="" width={128} height={128} draggable={false} />}
         <span class="mechanics" data-testid="mechanics">
-          {card && card.effects.length > 0 && (
+          {now.length > 0 && (
             <>
               <span class="mech-line mech-key">Now:</span>
-              <EffectGroups v={v} groups={card.effects} sentences bullets />
+              <EffectGroups v={v} groups={now} sentences bullets />
             </>
           )}
         </span>

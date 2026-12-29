@@ -2296,6 +2296,8 @@ export interface SwarmView {
   fleet: Record<string, number>;
   /** The types production may build now (232: the start's and those Earth Tech opened). */
   open: string[];
+  /** (552) An Earth Tech row not reached yet opens another type. */
+  more_to_open: boolean;
   /** The box scouts' points are drawn from (the screen frames it whole) and Earth's clear
    * disc in it, in field units. */
   area: { half_width: number; half_height: number; clear: number };

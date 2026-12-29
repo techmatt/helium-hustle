@@ -114,6 +114,13 @@ export function held(x: Fx | number, digits = 1): string {
   return num(Math.floor(n / step + 1e-9) * step, digits);
 }
 
+/** `held`, but an amount above 0 that it rounds down to 0 shows as "<0.1" (552): 2 credits sent
+ * to Earth are 0.08 ship points, not none. */
+export function heldSome(x: Fx | number): string {
+  const s = held(x);
+  return s === '0' && Number(x) > 0 ? '<0.1' : s;
+}
+
 /** A signed figure (an ideology score or rank) with a minus sign (U+2212), none when it
  * shows as 0: −12.5, 3, 0 for −0.01 (134: "−0", and "-2" beside "−124"). */
 export function signed(x: Fx | number, digits = 1): string {
@@ -161,6 +168,12 @@ export function percentChange(factor: Fx | number): string {
  * multiply out (Space view). */
 export function alertPercent(fill: Fx | number): string {
   return `${num(Number(fill) * 100, 1)}%`;
+}
+
+/** What an uneven fleet's mix leaves of its strength: "67%", and under 1 never "100%" (552). */
+export function mixPercent(factor: Fx | number): string {
+  const x = Number(factor);
+  return `${x < 1 ? Math.min(99, Math.round(x * 100)) : 100}%`;
 }
 
 /** Boredom's amount, the status bar's format: `num`'s. The left column's Resources row alone reads it `compact` (398). */

@@ -625,6 +625,8 @@ async function pass(seed, width, theme, others = []) {
       }
     }
     await b.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 1, y: 1 });
+    // A story popup that came up meanwhile takes the key.
+    await page.clearModals();
     await resetFrames();
     await evaluate(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`);
     // Closing it takes one slow frame too (the whole page drawn back; 122 found it, earlier
@@ -981,7 +983,9 @@ async function pass(seed, width, theme, others = []) {
       for (const x of r.sides) if (x.sum !== x.total || x.total !== x.big) note('text', `the battle summary: ${x.id}'s rows add to ${x.sum}, its total reads ${x.total}, its bar ${x.big}`);
       if (/undefined|NaN|\[object|Infinity/.test(r.all)) note('text', `the battle summary: a broken figure: ${r.all.slice(0, 160)}`);
       const lost = /falls/i.test(r.head ?? '');
-      if (lost && (!r.why || !r.helps)) note('text', `the battle summary: a lost wave without ${r.why ? 'what would help' : 'a reason'}`);
+      // An endless wave (rules/arrival.md) says that no fleet could have won, so nothing would help.
+      const endless = /No fleet could have won/.test(r.why ?? '');
+      if (lost && (!r.why || (!r.helps && !endless))) note('text', `the battle summary: a lost wave without ${r.why ? 'what would help' : 'a reason'}`);
       if (!lost && (r.why || r.helps)) note('text', `the battle summary: a won wave names a reason: ${(r.why ?? r.helps).slice(0, 120)}`);
     };
     const clear = (until) => page.clearModals({ until, on: onModal });

@@ -26,3 +26,5 @@ findings list before a hunt, and never re-report an item on it.
 | A talent plan saved before 449 can keep an entry the new tree has no place for: the Cortex reads "Plan: 1 to take" and never takes it (458) | No compatibility code for old saves; a respec clears it |
 | Timeline pins kept from before a rename show the raw id (458) | Old saves only; unpin it |
 | A run saved before revision 194 shows its speculator lines in Recent Activity as bare names (493) | Old saves only; the lines go when that run ends |
+| Sandbox freezes boredom, yet quest 2.1's one-time relief still lowers it (552) | A cheats-only mode; the relief comes once a career, and would be lost otherwise |
+| The Startup hovers say the program loads "at the start of every run", though Program A's unsaved edits hold it back (552) | Text rule 19: a general line doesn't list its exceptions; the tab's yellow light gives the reason |

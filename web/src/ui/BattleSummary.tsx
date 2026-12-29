@@ -9,7 +9,7 @@
 
 import type { ComponentChildren } from 'preact';
 import type { BattleHelp, BattleRow, BattleSummary, Fx, Part, SwarmView, WaveFight } from '../engine';
-import { alertPercent, held, mult, num, small } from '../format';
+import { alertPercent, held, mixPercent, mult, num, small } from '../format';
 import { panelText } from '../panelText';
 import type { Store } from '../store';
 import { DEFS } from './battleData';
@@ -139,7 +139,7 @@ export function BattleSummaryPanel({ s, behind }: { s: BattleSummary; behind: Sw
   const earthRow = (x: BattleRow): { label: string; hover?: string } => {
     if (x.key === 'hull') return { label: panelText('battle.row_hull'), hover: panelText('battle.row_hull_help', { hull: hullPct(e.hull_share) }) };
     if (x.key === 'mix') {
-      const percent = `${num(Number(e.mix) * 100, 0)}%`;
+      const percent = mixPercent(e.mix);
       return { label: panelText('battle.row_mix'), hover: e.short.length ? panelText('battle.row_mix_help', { colors: colorNames(e.short), percent }) : panelText('battle.row_mix_help_none', { percent }) };
     }
     if (x.key === 'ship_tech') return { label: panelText('battle.ship_tech'), hover: [mult(e.ship_tech), ...(built ? [partsText(built.ship_tech_parts)] : [])].join('\n') };

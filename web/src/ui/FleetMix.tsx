@@ -5,7 +5,7 @@
 // Spec: docs/ui/space.md, *Fleet mix*.
 
 import type { ColorView, FleetMixView, ShipCardView, WaveMakeup } from '../engine';
-import { mult, num } from '../format';
+import { mixPercent, mult, num } from '../format';
 import { panelText } from '../panelText';
 import { typeName } from './spaceDraw';
 import { color, emblem } from './EarthTechNode';
@@ -66,7 +66,7 @@ export function FleetMix({ m }: { m: FleetMixView | null }) {
   return (
     <div class="fleet-mix" data-testid="fleet-mix" data-mix={m.factor} data-short={m.short.map((c) => c.id).join(',')} {...tip(hover)}>
       <div class="fleet-mix-head">
-        <b>{any ? panelText('fleet.mix', { percent: percent(m.factor) }) : panelText('fleet.none')}</b>
+        <b>{any ? panelText('fleet.mix', { percent: mixPercent(m.factor) }) : panelText('fleet.none')}</b>
         {m.short.length > 0 && <span data-testid="fleet-short">{panelText('fleet.short', { colors: colorNames(m.short) })}</span>}
       </div>
       <Cut segs={m.parts.map((p) => ({ key: p.color?.id ?? 'none', id: p.color?.id ?? null, label: name(p), share: p.share, hover }))} />

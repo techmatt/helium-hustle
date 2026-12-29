@@ -7,6 +7,9 @@ fixed, to qa-findings.md's; declined, to [qa-wont-fix.md](qa-wont-fix.md).
 
 | Finding | Recommendation |
 |---|---|
+| (552) The battle odds are far too high for a one-color fleet: 20 Tenders read "more than a 95% chance" and won 1 of 16; 17 read 79% and won 0; 5 Dreadnoughts 93%, 0; 30 Pickets 97%, 6. Even fleets read right | Give no percent under a mix of about 75% ("an uneven fleet: hard to say"); else a steeper mix rule, a balance change |
+| (552) A `fund orbital drydock 10` line that ran once, its rate cut to the most a day, follows the next copies' most past 10 until it runs again | Keep the N with the rate (new saved state, a revision); rare, since a line in a loop resets it daily |
+| (552) Text open across a run's end: Clear, other lines applied, then two undos in the next run bring the first program back without its name | Reset the editor's undo marks only when the startup program loaded into the tab; rare |
 | At 10x a late wake runs two days per redraw and the frame skips a line (an e2e flake under load) | Frame from the days actually run |
 | "Output at cap" beside its resource at 0: the stall is judged before production | A rules item for the balance work (Matt) |
 | After a timeline ends, Blueprint Archive (and the Telescope) is offered again; funding it gives nothing new | Hide a project whose effects are all spent, or say so on its card |

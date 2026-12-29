@@ -103,6 +103,8 @@ pub struct SwarmView {
     /// The warship types production may build now (232: the start's and those Earth Tech
     /// opened), in the battle config's order.
     pub open: Vec<String>,
+    /// (552) An Earth Tech row not reached yet opens a type `open` lacks.
+    pub more_to_open: bool,
     /// The box scouts' points are drawn from (the screen frames it whole) and Earth's
     /// clear disc in it, in field units.
     pub area: AreaView,
@@ -404,6 +406,7 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
         },
         intel_change_per_day: scouts::intel_after_day(r, g, sw.intel, sw.scouts.len()) - sw.intel,
         fleet,
+        more_to_open: earth_tech::more_ships(&open),
         open,
         area: AreaView { half_width: p.area_half_width, half_height: p.area_half_height, clear: p.area_clear },
         scouts: scouts_view,

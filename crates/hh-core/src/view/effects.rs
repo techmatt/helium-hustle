@@ -1425,13 +1425,20 @@ pub fn building(r: &Rules, g: &GameState, b: &Building) -> Vec<EffectGroup> {
             "Each launch",
             vec![
                 EffectItem::new(None, Form::Num, s.driver_capacity, "Cargo", true),
-                EffectItem::new(
-                    Some("energy"),
-                    Form::Add,
-                    -crate::modules::shipments::driver_energy(r, g),
-                    res_name("energy"),
-                    false,
-                ),
+                EffectItem {
+                    math: Some(LineMath {
+                        base: -s.driver_energy,
+                        factors: super::stock::key_factors(r, g, &["driver_energy_mult"]),
+                        value: -crate::modules::shipments::driver_energy(r, g),
+                    }),
+                    ..EffectItem::new(
+                        Some("energy"),
+                        Form::Add,
+                        -crate::modules::shipments::driver_energy(r, g),
+                        res_name("energy"),
+                        false,
+                    )
+                },
             ],
         ));
     }

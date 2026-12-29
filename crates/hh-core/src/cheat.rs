@@ -228,7 +228,7 @@ pub fn tick(g: &mut GameState) {
 
 /// Sandbox (256, `Cheat::Sandbox`), a test mode for the base's economy alone. While
 /// `Run::sandbox` is on: boredom is frozen (the tick skips its growth and phase, and this
-/// puts its stock and its by-source tally back, so commands and relief don't move it either;
+/// puts its stock and its by-source tally back, so commands and their relief don't move it either (a quest's one-time relief does);
 /// no forced retirement) and its clock leaves the days out (`boredom::clock`); Insight is
 /// held too (Introspect, free with boredom held, would earn talent points for nothing);
 /// the calendar is frozen (`timeline::tick`: no scouts, waves, arrival, Earth production or

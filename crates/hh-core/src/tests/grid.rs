@@ -344,6 +344,11 @@ fn rapid_cycling_halves_the_mass_drivers_energy() {
     assert_eq!(g.run.driver.cargo, r.p.shipments.driver_capacity, "short of 200");
     let d = r.view(&fast).mass_driver.unwrap();
     assert_eq!((d.energy, d.energy_math.base, d.energy_math.value, d.powered), (f("100"), full, f("100"), true));
+    // 552: the building's card names what halved it, as the pads' panel does.
+    let card = r.view(&fast).buildings.iter().find(|b| b.id == "mass_driver").unwrap().effects.clone();
+    let line = card.iter().find(|x| x.target == "Each launch").unwrap().items.iter().find(|x| x.math.is_some());
+    let math = line.unwrap().math.as_ref().unwrap();
+    assert_eq!((math.base, math.value, math.factors[0].label.as_str()), (-full, f("-100"), "Rapid Cycling"));
     let shipped = fast.run.stats.shipments;
     r.advance(&mut fast, 1);
     assert_eq!(fast.run.stats.shipments, shipped + 1);

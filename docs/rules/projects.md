@@ -47,7 +47,8 @@ view's sliders, Max and `fund ... max` read the same `projects::max_rate`).
 A row with **`fund_days`** (550: the Ships group and the Orbital Drydock) has its own most a day in place
 of `credits_per_day`: its next copy's credits ÷ `fund_days`, so its credits take that many days whatever
 the copy costs, its other goods and energy in the same proportion. A rate at the most a day when a copy
-completes goes to the next copy's (`projects::funding::raise_kept`); any other set rate stays.
+completes goes to the next copy's (`projects::funding::raise_kept`), one a `fund <project> N` line set
+and the most a day cut short included, until that line runs again; any other set rate stays.
 So a run's stockpile can't be dumped into a project on its last day.
 
 **Drain** (each day; 504, Matt). Every unlocked project with a rate set asks, for each resource it

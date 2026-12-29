@@ -437,6 +437,11 @@ pub fn open_ships(g: &GameState) -> Vec<String> {
     }
 }
 
+/// Whether an Earth Tech row not reached yet opens a warship type `open` ([`open_ships`]) lacks.
+pub fn more_ships(open: &[String]) -> bool {
+    effects().ships.keys().any(|s| !open.iter().any(|o| o == s))
+}
+
 /// Adds `v` × the track's [`gain_mult`] to `track`; what was sent (`made`, not the passive
 /// growth) also counts toward the timeline's Earth Tech made.
 fn grow(r: &Rules, g: &mut GameState, track: &str, v: Fx, made: bool) {

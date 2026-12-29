@@ -3,7 +3,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { type Amounts, type CommandView, type FlowRow, type Fx, type LineMath, type ProgressView, type QuestView, type ResourceView, type SentCredits, type ShortView, type View } from '../engine';
-import { boredomAmount, capitalize, held, num, perDay, percentChange, signed, signedAt } from '../format';
+import { boredomAmount, capitalize, held, heldSome, num, perDay, percentChange, signed, signedAt } from '../format';
 import { fillParts, panelRow, panelText } from '../panelText';
 import { storageGet, storageSet } from '../save';
 import { justMoved, pauseOffered } from '../store';
@@ -11,13 +11,17 @@ import { Chip } from './icons';
 import { inPanelOrder, panelEntries } from './resourceOrder';
 import { tip } from './helpText';
 
+/** The unit after a shown amount of ship points. */
+export const shipPoints = (shown: string) => (shown === '1' ? 'ship point' : 'ship points');
+
 /** (526) "You send your last N credits to Earth…", the ship points on hover; nothing when none went. */
 export function LastCredits({ sent, testid }: { sent: SentCredits | null | undefined; testid: string }) {
   if (!sent) return null;
+  const [n, points] = [held(sent.credits), heldSome(sent.points)];
   return (
     <p data-testid={testid}>
-      <span {...tip(panelText('retirement.last_credits_points', { points: held(sent.points) }))}>
-        <PanelLine id="retirement.last_credits" vars={{ n: held(sent.credits) }} />
+      <span {...tip(panelText('retirement.last_credits_points', { points, ship_points: shipPoints(points) }))}>
+        <PanelLine id="retirement.last_credits" vars={{ n, credits: n === '1' ? 'credit' : 'credits' }} />
       </span>
     </p>
   );

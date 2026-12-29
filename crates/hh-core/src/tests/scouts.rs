@@ -4,7 +4,7 @@
 
 use super::support::{near, retire};
 use super::{f, revealed, rules, set_rank};
-use crate::action::Action;
+use crate::action::{Action, Cheat};
 use crate::battle;
 use crate::modules::{scouts, timeline};
 use crate::state::ScoutGone;
@@ -465,6 +465,21 @@ fn earth_builds_what_its_tracks_opened_in_equal_parts() {
     let (t, c) = (two["tender"], two["cutter"]);
     assert!((t - c).max(c - t) <= light, "even to a ship: {t} and {c}");
     assert_eq!(spent_at_arrival(&["industry", "society"], 3), two, "it replays");
+}
+
+/// 552: Space's "Earth Tech opens more." goes once every type an Earth Tech row opens is open.
+#[test]
+fn space_offers_more_ship_types_only_while_there_are_some() {
+    let r = rules();
+    let mut g = revealed(&r, 3);
+    let more = |g: &GameState| crate::view::build(&r, g).swarm.as_ref().map(|s| (s.open.len(), s.more_to_open));
+    g.career.flags.insert(scouts::SEEN_FLAG.to_string());
+    assert_eq!(more(&g), Some((1, true)), "the Picket alone");
+    for t in crate::content::content().earth_tech.iter().filter(|t| t.id.ends_with("_yards")) {
+        assert!(more(&g).unwrap().1, "before {}", t.id);
+        r.apply(&mut g, &Action::Cheat { cheat: Cheat::EarthTechRow { upgrade: t.id.clone() } }).unwrap();
+    }
+    assert_eq!(more(&g), Some((6, false)));
 }
 
 /// Earth production (Matt, 255): `production_base + production_growth × years since 2100` by the

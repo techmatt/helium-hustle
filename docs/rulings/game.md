@@ -124,7 +124,7 @@ launches theirs ([launches.md](launches.md)).
   clock, so it resumes in the phase it froze in; a run with any Sandbox day sets no
   best-run record (the best ideology ranks, which gate quests, track
   again once off); sends count toward the timeline's Earth Tech made; boredom's stock is held
-  exactly (commands and Dream don't move it), and Insight with it; turning Cheats off leaves
+  exactly (commands and Dream don't move it; a quest's one-time relief does), and Insight with it; turning Cheats off leaves
   Sandbox on, tag showing.
   Rules: [rules/cheats.md](../rules/cheats.md).
 - **Over-cap stock (Matt, Dec 5; 267).** Replaces the end-of-day clamp. A stock may sit above
