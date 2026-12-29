@@ -63,4 +63,6 @@ of the price read 30 less (SE 16); leading from 200% read level, from 800% 16 to
 `want_project=N` pays for it first whatever it returns (once, where it repeats), from `want_year=Y` years into each timeline, and with
 `want_row=1` ticks its Earth Tech row's track until it is reached. In Act 1 only an arm
 pays for Lunar Cartography. 537's `worth.py` plays the arms from careers saved at a timeline's start, 12 seeds an arm
-in 20-30 s on 6 threads (`worth.py given`: the project's Earth Tech row given on day 0, `timelines --row`).
+in 20-30 s on 6 threads (`worth.py given`: the project's Earth Tech row given on day 0, `timelines --row`). Arms from timelines 2 and 3 say nothing
+about timeline 1, where a run earns 10-25k until late: a cost change is also played from a new game (`timelines --timelines 2`), as
+[538](../experiments/results/538_project_costs_round_2/README.md) did, where a milder form of 537's proposal cost skilled 187k of 311k.

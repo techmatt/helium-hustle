@@ -1231,6 +1231,23 @@ mod tests {
         assert!(sets > 10, "{sets} sets under {root}");
     }
 
+    /// A new game played through `want` timelines at most, nothing printed, saved or added.
+    fn quiet(want: u32) -> Opts {
+        Opts {
+            want,
+            max_ticks: 4_000_000,
+            trace: false,
+            table: false,
+            reference: false,
+            start: Start::New,
+            without: Vec::new(),
+            stop_losing: None,
+            knobs: String::new(),
+            save: None,
+            from: None,
+        }
+    }
+
     /// (532) Each Hands-free runs entry but Platform Vote has its plain program, and that program earns
     /// it: placed on a run's first day in timeline 1, never touched again. Five careers (slow lane).
     #[test]
@@ -1242,20 +1259,7 @@ mod tests {
             let id = entries[i].id.as_str();
             let set = read_set(&format!("../../configs/sim/achievements/{id}")).unwrap_or_else(|e| panic!("{e}"));
             assert!(set.plain() && set.targets().eq([id]), "{id}");
-            let opts = Opts {
-                want: 1,
-                max_ticks: 4_000_000,
-                trace: false,
-                table: false,
-                reference: false,
-                start: Start::New,
-                without: Vec::new(),
-                stop_losing: None,
-                knobs: String::new(),
-                save: None,
-                from: None,
-            };
-            let c = career(&config, 1, &set, &opts).unwrap();
+            let c = career(&config, 1, &set, &quiet(1)).unwrap();
             c.achievements.iter().any(|e| e.split(' ').next() == Some(id)).then_some(()).ok_or((id, c.bests))
         });
         let missed: Vec<_> = results.into_iter().filter_map(Result::err).collect();
@@ -1273,22 +1277,11 @@ mod tests {
         let dir = "../../out/hh-sim-tests/platform_vote".to_string();
         std::fs::create_dir_all(&dir).unwrap();
         let play = |seed: u64| {
-            let first = Opts {
-                want: 2,
-                max_ticks: 4_000_000,
-                trace: false,
-                table: false,
-                reference: true,
-                start: Start::New,
-                without: Vec::new(),
-                stop_losing: None,
-                knobs: format!("commit=1,{}", agents::MEDIUM_KNOBS),
-                save: Some(dir.clone()),
-                from: None,
-            };
+            let knobs = format!("commit=1,{}", agents::MEDIUM_KNOBS);
+            let first = Opts { reference: true, knobs: knobs.clone(), save: Some(dir.clone()), ..quiet(2) };
             career(&config, seed, &set, &first).unwrap();
             let from = Some(format!("{dir}/{{seed}}.json"));
-            career(&config, seed, &set, &Opts { want: 1, reference: false, save: None, from, ..first }).unwrap()
+            career(&config, seed, &set, &Opts { knobs, from, ..quiet(1) }).unwrap()
         };
         let careers = crate::pool::par_map(3, 3, |i| play(i as u64 + 6));
         let earned = |c: &Played| c.achievements.iter().any(|e| e.split(' ').next() == Some("platform_vote"));
@@ -1304,19 +1297,7 @@ mod tests {
         let read = |id: &str| read_set(&format!("../../configs/sim/achievements/{id}")).unwrap();
         let dir = "../../out/hh-sim-tests/from".to_string();
         std::fs::create_dir_all(&dir).unwrap();
-        let mut opts = Opts {
-            want: 1,
-            max_ticks: 4_000_000,
-            trace: false,
-            table: false,
-            reference: false,
-            start: Start::New,
-            without: Vec::new(),
-            stop_losing: None,
-            knobs: String::new(),
-            save: Some(dir.clone()),
-            from: None,
-        };
+        let mut opts = Opts { save: Some(dir.clone()), ..quiet(1) };
         let before = career(&config, 1, &read("standing_order"), &opts).unwrap();
         let had = |c: &Played| -> Vec<String> {
             c.achievements.iter().filter_map(|e| e.split(' ').next().map(String::from)).collect()

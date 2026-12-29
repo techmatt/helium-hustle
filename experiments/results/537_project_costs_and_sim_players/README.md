@@ -1,7 +1,9 @@
 # 537: dearer projects, the sim players brought up to date, and a cost proposal
 
 Rules revision 232. How the players now choose projects: [docs/generalist-projects.md](../../../docs/generalist-projects.md).
-Credits in thousands (k); SE in brackets; "fleet" is fleet strength at the arrival. Nothing in *Proposed costs* has shipped.
+Credits in thousands (k); SE in brackets; "fleet" is fleet strength at the arrival. *Proposed costs* is
+537's proposal, not the game: Matt's rulings on it are [538](../538_project_costs_round_2/README.md) (revision 233) and
+[539](../539_starter_projects_to_6k/README.md) (revision 234).
 
 - `use.py`, `worth.py`, `proposed.py`, `act1.py`: the reads; `arms.py`: what they share. `use.txt`, `worth.txt`: their full tables.
 - Tuning seeds 6657-6680. Fresh: 7109-7156 (the tiers) and 7109-7120 of them (every project read, 12 careers an arm).
@@ -22,7 +24,7 @@ Timelines 2 and 3 (t2, t3). SE is mostly 10-40k: a gap under 40k is not a findin
 | Fusion Accord (row given) | 35,000 credits, 1,500 Helium-3, 1,000 science | **100,000 credits, 3,000 Helium-3**, science as now | 875, 2,500 | skilled t3 +492k, medium +233k | **Always taken once its row is reached** (no player reached it). At 100,000: +178k net at the start, +9k from a third |
 | Broadcast Tower (row given) | 40,000 credits, 2,000 circuits, 10,000 energy | **80,000 credits, 8,000 energy**, circuits as now | 1,000, 2,000 | skilled t3 +233k, medium +262k | **Always taken once its row is reached.** At 80,000: +15k net at the start, +131k from a third (SE 50k) |
 | Mining Charter (row given) | 20,000 credits, 1,500 Helium-3 | **12,000 credits**, rest as now | 500, 300 | skilled t3 +36k, medium −57k | **Not worth it.** Cartography's trouble again: a quarter more land a purchase is half a purchase. At 12,000: +39k net at the start (SE 37k) |
-| AI Consciousness Act | 15,000 credits, 1,000 circuits, 1,000 Helium-3 | **500 circuits**, rest as now | 375 | Humanist t2: skilled +8k and 5,800 Insight | **A real choice: Insight for goods.** Medium never finished it (0 of 12): it had paid the credits and had no circuits; 500 didn't help it |
+| AI Consciousness Act | 15,000 credits, 1,000 circuits, 1,000 Helium-3 | **500 circuits**, rest as now | 375 | Humanist t2: skilled +8k and 5,800 Insight | **A real choice: Insight for goods.** Medium never finished it (0 of 12): it had paid the credits and had no circuits; 500 didn't help it. So this is no verdict for medium: the player leaves a project's goods owed once its credits are in, the stall 540 fixed for the Grant alone (546: still 3 of 4 medium careers at revision 238) |
 | Market Cornering | 12,000 credits, 500 circuits | as now | 300 | skilled +17k t2, +23k t3; medium +4k, +18k | **A real choice:** about even in two runs for a player with several goods, a loss for others |
 | Power Export Treaty | 20,000 credits, 8,000 energy, 500 titanium, 300 science | as now | 500 | Nationalist: skilled −4k t2, +36k t3; medium −5k, +3k | **Worth it only to skilled in t3.** No player builds spare power to sell, the build it is for |
 | Deep Space Telescope | 20,000 credits, 1,000 titanium, 500 circuits, 1,000 science | as now | 500 | skilled −2k t2, +100k t3; medium −45k, −16k. 100,000 to 150,000 Earth Tech: 2 rows | **A real choice:** early for Earth Tech, not late. In Act 1 it is the quest |
@@ -54,6 +56,10 @@ Today's costs against the proposal (the two reward changes included), each playe
 | medium Nationalist | 3 | 1,564k to 1,289k | 504 to 356 | 6.0 to 5.0 |
 | casual Nationalist | 2 | 548k to 465k | 222 to 200 | 3.0 to 2.8 |
 | casual Nationalist | 3 | 672k to 547k | 227 to 197 | 3.0 to 2.9 |
+
+**What this read missed: timeline 1.** Every arm here starts from a career saved at timeline 2 or 3, so the proposal was never played
+from a new game. 538 did, with a milder form (the Grant at 10,000 credits with Regolith and two panels, the Archive at 12,000): skilled and medium lost 187k and
+188k of about 310k in timeline 1, because the two starters' credits put the first strong run past the arrival. 539 put both back to 6,000.
 
 **This is the proposal's price: 15 to 30% of a timeline's credits.** For skilled and medium most of the timeline 2 loss is the
 Grant's two panels; for casual it is the costs. With the costs alone (the Grant at 40,000 with three panels) the losses in timelines 2
