@@ -552,7 +552,7 @@ export function replayProject(p: ProjectDoneView): void {
 }
 
 /** An open side quest's click (the right column): its intro popup, its story with its
- * goal (its reward shows on its completion). */
+ * goal (its reward shows in the cell's hover and on its completion). */
 export function showSideQuest(q: SideQuestView): void {
   showPages(sideQuestPages(q));
 }

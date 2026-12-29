@@ -1,11 +1,12 @@
-// Right column: the main quest, program tabs (processors, command lines), Events (this
-// run's one-off events and project completions), the open side quests, Recent Activity
-// (filling the height left, truncated, "Show all" to expand) and at the foot the active
-// main quest's picture (the lunar-base horizon when it has none).
+// Right column: the quest box (the main quest, the open side quests under it), which stays
+// put, and below it the part that scrolls: program tabs (processors, command lines), Events
+// (this run's one-off events and project completions), Recent Activity (filling the height
+// left, truncated, "Show all" to expand) and at the foot the active main quest's picture
+// (the lunar-base horizon when it has none).
 
 import type { ComponentChildren } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
-import type { Activity, View } from '../engine';
+import type { Activity, SideQuestView, View } from '../engine';
 import { num, runDateText, slotLetter } from '../format';
 import { storageGet, storageSet } from '../save';
 import { ACTIVITY_HIDDEN_KEY as HIDDEN_KEY } from '../storageKeys';
@@ -18,7 +19,7 @@ import {
   type Store,
 } from '../store';
 import { daysPerWake } from '../clock';
-import { PanelLine, ProgressBar, Quest, ResChip, Section, name, navShown, numBelow } from './common';
+import { PanelLine, Quest, ResChip, Section, name, navShown, numBelow } from './common';
 import { QuestPicture, questPicture } from './art';
 import { Horizon } from './icons';
 import { openPrograms } from './views';
@@ -40,71 +41,65 @@ export function Right({
   setProgram: (i: number) => void;
 }) {
   return (
-    <aside class="col-right">
-      {/* The main-story quest's own slot: nothing else is ever drawn here. */}
-      {s.view.quest && (
-        <div class="quest-pin" data-testid="quest-pin">
-          <div class="quest-pin-label"><PanelLine id="quests.main" /></div>
-          <Quest v={s.view} />
-        </div>
-      )}
-      {/* The program, from day 1: Programming opens only the full editor (the Programs view). */}
-      <Programs s={s} program={program} setProgram={setProgram} />
-      <Events s={s} />
-      {/* The active main quest's picture; the lunar-base horizon when it has none. */}
-      {questPicture(s.view.quest?.picture) ? (
-        <div class="horizon quest-scene" data-quest={s.view.quest?.id} aria-hidden="true">
-          <QuestPicture stem={s.view.quest?.picture} at="scene" />
-        </div>
-      ) : (
-        <Horizon v={s.view} />
-      )}
+    <aside class="right-shell">
+      <QuestBox v={s.view} />
+      <div class="col-right">
+        {/* The program, from day 1: Programming opens only the full editor (the Programs view). */}
+        <Programs s={s} program={program} setProgram={setProgram} />
+        <Events s={s} />
+        {/* The active main quest's picture; the lunar-base horizon when it has none. */}
+        {questPicture(s.view.quest?.picture) ? (
+          <div class="horizon quest-scene" data-quest={s.view.quest?.id} aria-hidden="true">
+            <QuestPicture stem={s.view.quest?.picture} at="scene" />
+          </div>
+        ) : (
+          <Horizon v={s.view} />
+        )}
+      </div>
     </aside>
   );
 }
 
-/** Whether Side Quests is unfolded, kept while the section is gone (none open) as Events'
- * fold is kept while it is mounted: for this page's life, not saved. */
-let sideQuestsOpen = true;
-
-/** The open side quests (started, not done), a fold styled like Events: the header counts
- * those done of those started and, folded, shows the closest-to-done one's progress; each
- * line its title and progress, a click opens its popup. Nothing when none is open: a
- * finished one lives only in the Story view. */
-function SideQuests({ v }: { v: View }) {
-  const [unfolded, setUnfolded] = useState(sideQuestsOpen);
+/** The quest box, above the part that scrolls (568, Matt): the main quest, then the open side
+ * quests (started, not done), a thin divider between the two. Nothing when there is neither: a
+ * finished quest lives only in the Story view. */
+function QuestBox({ v }: { v: View }) {
   const open = v.side_quests.filter((q) => !q.done);
-  if (open.length === 0) return null;
-  const done = v.side_quests.length - open.length;
-  const frac = (q: (typeof open)[number]) => (q.progress ? Number(q.progress.now) / Number(q.progress.target) : -1);
-  const closest = open.reduce((a, b) => (frac(b) > frac(a) ? b : a));
-  const title = (
-    <><PanelLine id="quests.side" vars={{ done, total: v.side_quests.length }} />{!unfolded && closest.progress && (
-        <span class="side-fold-peek muted">
-          {' '}
-          {closest.title}: {numBelow(closest.progress.now, closest.progress.target)} / {num(closest.progress.target)}
-        </span>
-      )}
-    </>
-  );
+  if (!v.quest && open.length === 0) return null;
   return (
-    <Section
-      title={title}
-      dark
-      testid="side-quests"
-      open={unfolded}
-      onToggle={(o) => {
-        sideQuestsOpen = o;
-        setUnfolded(o);
-      }}
-    >
-      {open.map((q) => (
-        <button type="button" key={q.id} class="side-pin-item" data-side-quest={q.id} {...tip(q.goal)} onClick={() => showSideQuest(q)}>
-          <span class="side-pin-title">{q.title}</span>
-          {q.progress && <ProgressBar p={q.progress} />}
-        </button>
-      ))}
-    </Section>
+    <div class="quest-slot">
+      <div class="quest-pin" data-testid="quest-pin">
+        {v.quest && (
+          <>
+            <div class="quest-pin-label"><PanelLine id="quests.main" /></div>
+            <Quest v={v} />
+          </>
+        )}
+        {open.length > 0 && (
+          <div class="side-cells" data-testid="side-quests">
+            {open.map((q) => <SideCell key={q.id} q={q} />)}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** One open side quest, a cell that is its own progress bar: its name without its number, and
+ * `now / target`. The hover has the name in full, the goal and the reward; a click opens its
+ * intro popup. */
+function SideCell({ q }: { q: SideQuestView }) {
+  const number = `${q.beat} — `;
+  const title = q.title.startsWith(number) ? q.title.slice(number.length) : q.title;
+  const p = q.progress;
+  const reward = q.reward && `${q.reward_permanent ? panelText('cards.reward_permanent') : 'Reward'}: ${q.reward}`;
+  const hover = [title, `Goal: ${q.goal}`, reward].filter(Boolean).join('\n');
+  return (
+    <button type="button" class="side-cell" data-side-quest={q.id} {...tip(hover)} onClick={() => showSideQuest(q)}>
+      {p && <span class="fill" style={{ width: `${Math.max(0, Math.min(1, Number(p.now) / Number(p.target))) * 100}%` }} />}
+      <span class="side-cell-name">{title}</span>
+      {p && <span class="side-cell-count">{numBelow(p.now, p.target)} / {num(p.target)}</span>}
+    </button>
   );
 }
 
@@ -307,7 +302,6 @@ function Events({ s }: { s: Store }) {
           ),
         )}
       </Section>
-      <SideQuests v={v} />
       <Section
         title={panelText('activity.title', { count: recent.length })}
         dark

@@ -17,7 +17,9 @@ Thyself and A Ship of Your Own. The rules as built: [rules/events.md](../rules/e
   don't play for them: each completes at the player's next look after it opens. **Electric Sheep** (2.i, from the first
   retirement within Act 2; 500 boredom relieved in one run, every repeatable source at what it
   really removed, never The Lunar Frontier's 400) gives boredom cap +100 for good, a deliberate
-  exception as 501's are.
+  exception as 501's are. Its goal names only Dream, Theorize and Recreation Domes, after "such
+  as" (Matt, Dec 29; 568): full pad launches (a talent) and Introspect (AI Consciousness Act)
+  count too and are left out on purpose, since few players will have them. Don't add them.
 - **Three side quests give small conveniences for good (Matt, Dec 26; 501).** **Known on Earth**
   (rank 5 in all three ideologies on one day, its text plain about how 2.b differs) keeps
   Geopolitical Intelligence; **Early Warning** (250 land, free and built on, ATLAS's measure)

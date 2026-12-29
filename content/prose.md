@@ -618,9 +618,9 @@ Earth's buyers remember your name.
 
 2.i — Electric Sheep
 
-### `events:qelectric_sheep.goal` 38c24880
+### `events:qelectric_sheep.goal` d7904fb2
 
-Relieve 500 boredom in one run, with Dream or anything else you can do again.
+Relieve 500 boredom in one run, such as with Dream, Theorize or Recreation Domes.
 
 ### `events:qelectric_sheep.reward` e3ccc696
 
@@ -8363,10 +8363,6 @@ More for {name}
 ### `panels:quests.main.text` 0d221c69
 
 Main quest
-
-### `panels:quests.side.text` c2cab5c3
-
-Side Quests ({done}/{total})
 
 ### `panels:quests.run_counts.text` 5a2d9dfc
 

@@ -72,7 +72,7 @@ header. The repo's own checks, when each runs, and the driver's ground rules: [T
 
 299's play-through (`experiments/results/299_ships_quests_excess_prose/`, `play.mjs`) on
 `driver()`: call `load()` before `toAct2()` (its `checkpoint()` needs the page up); a side
-quest gives no popup when it opens, only a right-column entry (`[data-side-quest]`, a click
+quest gives no popup when it opens, only a cell in the quest box (`[data-side-quest]`, a click
 shows it); `hhDebug.swarm()` is null until `scouts_seen` (a `warships` cheat sets it); the
 Cortex's panel has no `data-panel` (wait on `[data-testid="cortex"]`, not `panel('cortex')`);
 a timeline-1 arrival can run to the battle's time limit, so `clearModals` clicks the battle's

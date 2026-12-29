@@ -25,9 +25,10 @@ right panel and popups: [story-popups.md](story-popups.md) (split in 375).
   only the actual change, tersely ("Boredom now also grows by itself, every day, on top of what commands add."), never explaining it
   or telegraphing what comes later; the narrative carries the meaning (Matt, 2026-11-26). The
   popups (a quest's Reward on its completion's last page, its Goal on its intro's last page;
-  a one-off's Effect) and Story cards use it. The right panel is the exception: the main-quest box (amendment
+  a one-off's Effect) and Story cards use it. The right panel is the exception: the main quest in the quest box (amendment
   #3203: its title, its goal as one plain line in the UI font, and its progress), the
-  side-quest lines and the Events lines carry no mechanics text. A content test
+  side quests' cells (their goal and reward are in the hover: story-popups.md, *The quest box*) and the
+  Events lines carry no mechanics text. A content test
   keeps digits, `{rate}` and UI instructions out of narrative; new quests are written so.
 - **Story voice and page breaks (Matt, 2026-11-28; 150).** Wording and page breaks:
   [text-rules.md](../text-rules.md) (rules 1-11, 14, 16, 17, 24, 25). *Matt, Dec 26 (504):* the

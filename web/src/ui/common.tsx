@@ -172,7 +172,7 @@ export function Mechanics({
   );
 }
 
-/** The main-quest box at the upper right: the quest's title, its goal as one plain line in
+/** The main quest in the quest box (Right.tsx): its title, its goal as one plain line in
  * the UI font, and its progress; no reward, no how-to steps (Matt, docs/rulings/story-ui.md,
  * *Quest mechanics text*). */
 export function Quest({ v }: { v: View }) {

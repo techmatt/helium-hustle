@@ -1308,7 +1308,6 @@
   {"id": "lists.new_name", "place": "A saved item's rename box, its name for a screen reader", "text": "New name"},
   {"id": "lists.more_for", "place": "A saved item's menu, its name for a screen reader", "text": "More for {name}", "vars": ["name"]},
   {"id": "quests.main", "place": "Right column, the quest", "text": "Main quest"},
-  {"id": "quests.side", "place": "Right column, a heading", "text": "Side Quests ({done}/{total})", "vars": ["done", "total"]},
   {"id": "quests.run_counts", "place": "Right column's quest panel and Story's card: under a quest that needs a hands-free run on the startup program, while this run counts", "text": "This run counts: it began with your startup program, and it is still hands-free."},
   {"id": "quests.run_locked", "place": "Right column's quest panel and Story's card: under a quest that needs a hands-free run on the startup program, without Metaprogramming", "text": "This run can't count: it takes a startup program, and Metaprogramming, on the Research page, opens that. The next run after you set one can count."},
   {"id": "quests.run_not_yet", "place": "Right column's quest panel and Story's card: under a quest that needs a hands-free run on the startup program, before the run's first day, when the program isn't in Program A", "text": "This run doesn't count yet. Before its first day, mark a saved program as Startup in the Library and load it into Program A."},

@@ -23,7 +23,8 @@ Three columns, a status bar:
   painted act bands, side quests off it (docs/rulings/story-ui.md, *Story cards*);
   Achievements: the grid (282), rows of six with each entry's progress and each row's reward. Acts 3 and 4 (`Saga.tsx`, DRAFT; `docs/arc.md`):
   Vault, Dyson (the outcome, once won).
-- **Right** (`Right.tsx`): the main quest in its own top slot; program tabs A to E (each
+- **Right** (`Right.tsx`): the quest box, the main quest with the open side quests as small progress
+  cells under it, which stays put while the rest (`.col-right`) scrolls; program tabs A to E (each
   the engine's status light, and a ⚙ count with processors: "B ⚙1") with processors −/+,
   Reset and an Editor link to the Programs view (whose Library panel, `Library.tsx`, saves and
   loads programs, 344); a line per
@@ -32,8 +33,7 @@ Three columns, a status bar:
   tinted by today's outcome, the next line framed. Above 10x a redraw covers several days:
   each line shows its outcome over them (`advance_run`'s `lines`). Below the program:
   Events (each one-off and project completion this run, `events.ts` `eventLines`, a click
-  reopening its popup), Side Quests and Recent Activity, each fold with an unread count or
-  progress (docs/rulings/story-popups.md, *Right panel*); at the foot the quest picture (else
+  reopening its popup) and Recent Activity, each fold with an unread count (docs/rulings/story-popups.md, *Right panel*); at the foot the quest picture (else
   the horizon), Recent Activity filling the height above it (Show all).
 - **Bottom:** the calendar line ("Timeline 4 · 2124 · Run 2 · Uptime: 9 years, 113 days", the full
   date and the uptime in days in its hover; before the reveal "Year 2 · Run 1 · Uptime: …"; years until arrival only in Space and the Timeline view, 258), Boredom and Energy with their rates

@@ -4,16 +4,22 @@ Part of Matt's standing rulings ([index](../rulings-tools.md): what **locked** a
 mean). Split from [story-ui.md](story-ui.md) (375), since that part was near the size margin;
 quest text, scenes, Story cards and quest pictures stay there.
 
-- **Right panel (Matt, 2026-11-26; 112).** Top to bottom: the main-quest box (pinned); the program;
+- **Right panel (Matt, 2026-11-26; 112).** Top to bottom: the quest box; the program;
   **Events**, one line per one-off event fired this run (title and its one-line summary, if any; no
   body or Effect) and per project completion this run ("Project complete."; 124), newest
-  first, a click reopening its popup; **Side Quests** (Matt,
-  2026-11-26), a fold like Events, "Side Quests (done/started)", folded showing the
-  closest-to-done one's progress, the open ones only (title and progress bar; a click opens its
-  intro popup: story, goal), hidden when none is open; Recent Activity, open, filling only the
+  first, a click reopening its popup; Recent Activity, open, filling only the
   height left above the scene art at the panel's foot (newest first, cut off, a "Show all" that
   expands it; long programs shrink it: Matt, 2026-11-28; 155). The boredom phases raise no
   event (309: [boredom.md](boredom.md)). No "Completed" section and no side-quest banner: Story is the quest archive.
+- **The quest box (Matt, Dec 29; 568).** It stays at the top of the right panel while the program and
+  the rest scroll beneath it: the main quest (title, goal, progress), then, under a thin divider,
+  every open side quest, so a long program never hides them. No header, fold, done count or "2.a"
+  number there (Story and the popups keep the numbers); with no main quest the side quests stand
+  alone, without the Main Quest label. Each is one thin cell that is its own progress bar, name left
+  and "now / target" right, two a row; a long name is cut with an ellipsis, the count never. Its
+  hover has the full name, goal and reward, never the box itself; a click opens its intro popup
+  (story, goal). *Default (568):* in a window too short for both, the box takes at most 60% of the
+  panel's height and the main quest's text scrolls inside it, every side quest still in view.
 - **Popups (Matt, 2026-11-26; 112).** Every one-off event (Propellant discovery, Political
   Currents, Burnout, Running on Fumes, each adversary's arrival: Matt, 2026-11-26, P7) and every main and side quest completion opens a
   popup when it fires (the story modal, the clock held until its last button). A side quest's

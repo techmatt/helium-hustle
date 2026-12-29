@@ -422,13 +422,35 @@ ul.plain {
 .col-mid > :not(.sky) {
   position: relative;
 }
+/* The right column (568): the quest box, which stays put, over the part that scrolls. */
+.right-shell {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border-left: 1px solid var(--line);
+  padding-top: 10px;
+}
+/* The scrollbar's room, as .col-right keeps it, so the box and the program line up. In a
+   window too short for the box and a few program lines the main quest's text scrolls inside
+   the box, the side quests' cells all still showing. */
+.quest-slot {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  max-height: 60%;
+  overflow: hidden;
+  scrollbar-gutter: stable;
+  padding: 0 10px;
+  margin-bottom: 6px;
+}
 .col-right {
+  flex: 1;
   /* Room for the scrollbar always: Recent Activity growing past the window must not
      narrow the column mid-play and move the program lines. */
   scrollbar-gutter: stable;
-  background: var(--panel);
-  border-left: 1px solid var(--line);
-  padding: 10px 10px 0;
+  /* The top 2px: a focused program tab's outline. */
+  padding: 2px 10px 0;
   /* Recent Activity fills the height left above the scene art at the foot; long programs
      shrink it, and "Show all" lets it run long (the column scrolls). */
   display: flex;
@@ -630,7 +652,7 @@ ul.plain {
 /* ---- takeover views (Takeover.tsx): over the middle and right columns, which stay
    mounted but hidden, so their state survives and the game runs on behind ---- */
 .app.taking-over > .col-mid,
-.app.taking-over > .col-right {
+.app.taking-over > .right-shell {
   display: none;
 }
 .takeover {
@@ -3463,7 +3485,7 @@ button.multi-chip.on {
 .quest-title {
   font-weight: 600;
 }
-/* The main-quest box's goal (common.tsx Quest): one plain line in the UI font. */
+/* The main quest's goal in the quest box (common.tsx Quest): one plain line in the UI font. */
 .quest-goal {
   color: var(--muted);
   margin-bottom: 4px;
@@ -3569,13 +3591,23 @@ button.multi-chip.on {
 }
 
 /* ---- readability: quest pin, unread counts, pad readiness, capped rates ---- */
-/* The main quest's own slot at the top of the right column. */
+/* The quest box at the top of the right column: the main quest, the open side quests. */
 .quest-pin {
   border: 1px solid var(--line);
   border-left: 4px solid var(--accent);
   border-radius: 4px;
   background: var(--banner);
-  margin-bottom: 8px;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.quest-pin > * {
+  flex: none;
+}
+.quest-pin > .quest {
+  flex: 0 1 auto;
+  min-height: 3.5em;
+  overflow-y: auto;
 }
 .quest-pin-label {
   font-family: var(--font-head);
@@ -3619,31 +3651,52 @@ button.multi-chip.on {
 .event-item:hover {
   background: var(--card);
 }
-/* Side Quests, a fold between Events and Recent Activity: a line each, a click opens its
-   popup. Folded, its header carries the closest-to-done quest's progress. */
-.side-fold-peek {
-  font-weight: normal;
-  font-size: 12px;
+/* The open side quests in the quest box (Right.tsx, SideCell): thin cells, each its own
+   progress bar, two a row at any width (one only where two of 140px don't fit). */
+.side-cells {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(140px, calc(50% - 2px)), 1fr));
+  gap: 3px;
+  padding: 4px 6px;
 }
-.side-pin-item {
-  display: block;
-  width: 100%;
+.quest + .side-cells {
+  border-top: 1px solid var(--line);
+}
+.side-cell {
+  position: relative;
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  padding: 1px 5px;
+  border: 1px solid var(--btn-line);
+  border-radius: 2px;
+  overflow: hidden;
+  background: var(--track);
+  color: var(--text);
+  font: 12px/16px var(--font-body);
   text-align: left;
-  font: inherit;
-  color: inherit;
-  background: none;
-  border: none;
-  border-radius: 0;
-  padding: 2px 6px;
+  white-space: nowrap;
   cursor: pointer;
 }
-.side-pin-item:hover {
-  background: var(--card);
+.side-cell .fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--fill-green);
 }
-.side-pin-title {
-  display: block;
-  font-size: 13px;
-  font-weight: 600;
+/* Over the fill. */
+.side-cell-name,
+.side-cell-count {
+  position: relative;
+}
+.side-cell-name {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.side-cell-count {
+  flex: none;
+  font-variant-numeric: tabular-nums;
 }
 .event-item + .event-item {
   border-top: 1px solid var(--line);

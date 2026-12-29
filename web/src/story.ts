@@ -310,8 +310,8 @@ export function replayPages(q: StoryView): StoryPage[] {
 }
 
 /** An open side quest's popup (the right column): its intro, one page a panel (one with
- * no text when it has no story), its goal on the last; its reward shows on its
- * completion and its Story card. */
+ * no text when it has no story), its goal on the last; its reward shows in its
+ * cell's hover, on its completion and on its Story card. */
 export function sideQuestPages(q: SideQuestView): StoryPage[] {
   const pages = introPages(q);
   if (pages.length === 0) pages.push({ quest: q.id, title: q.title, kind: 'story', text: '', picture: q.picture ?? null, task: q.goal || undefined });
