@@ -130,5 +130,7 @@ same command, all three tiers and both specialists, casual 12 timelines, the oth
 against the branch).
 6657-6704 again (559's tuning read, revision 245: the same command to 8 timelines with `--stop-won`, all three tiers, 9a90bad1
 against two sizes of arrival wave 3). 7399-7446 (559's fresh before/after read: the same command, 9a90bad1 against the branch).
+6657-6680 a twelfth time (562's check of 550's Aerospace order, revision 247: `timelines --timelines 3 --player medium
+--ideology nationalist --json`, three arms).
 
 Next free: 7447

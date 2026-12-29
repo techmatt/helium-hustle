@@ -36,8 +36,8 @@ Skilled's timeline 4 is mixed on both sides: most careers have won by then.
 Timeline 1 falls in every career of every tier, and none wins its first wave.
 
 Credits fall from timeline 3 on: medium −146 ± 16 and −190 ± 38 thousand (paired, standard error), skilled
-−262 ± 48. The record after timeline 4 pays
-medium ×1.37, not ×1.44. On the same credits the new curve pays more than the old one (before the wave bonus, ×1.39
+−262 ± 48. The record after timeline 4 pays medium
+×1.37, not ×1.44. On the same credits the new curve pays more than the old one (before the wave bonus, ×1.39
 against ×1.35 at 1.6 million), but it counts them less the record's own bonus, about a quarter of them. The Vault at row
 6 costs launch income too (below).
 
@@ -56,6 +56,8 @@ Drydock when it returns its price and check that a light can be finished before 
 | | 3 | 1,420 → 1,417 | −3 ± 27 | 233 → 231 | −1 ± 2 |
 
 First wins: medium's median is 4 and skilled's 2 with either. The change above is the rules', not the players'.
+One effect this read didn't look for: the players stopped Promoting ([551](../551_fleet_balance_two_ways/README.md),
+*The players no longer Promote*).
 
 ## The swarm's scale
 
@@ -74,8 +76,22 @@ Casual had no win in 7 timelines (its aim is 8).
 - The Laser Uplink's 2,000 energy is paid in timeline 1 by nearly every career of every tier, so it stays.
 - It adds 6 credits to a Run Simulations. Two processors on it earn back the 6,000 credits in 500 days, and the
   400 circuits as well (31.5 credits each at base value) in about 1,550: about one early run.
-- The Vault at row 6 costs the sim players about 13% of their launch income (medium's timeline 2, spent seeds:
-  1,203 → 1,042 thousand). Never funding the Uplink doesn't recover it (1,239 thousand credits against 1,261 with it).
+- **The Vault at row 6 costs medium about a tenth of its credits; the Uplink adds nothing after timeline 1.** Read
+  again at revision 247 (562: seeds 6657-6680, 24 paired careers, standard error in brackets), one thing changed at a
+  time:
+
+| Change | Timeline | Credits, thousands | Launches | From commands, thousands | Strength |
+|---|---|---|---|---|---|
+| The Vault at row 6, not 1 (Uplink never paid for) | 1 | 647, −64 (4) | 706, −115 (8) | 11, +1 | 90, −5 (1) |
+| | 2 | 1,280, −114 (13) | 1,111, −103 (16) | 20, +1 | 206, −11 (3) |
+| | 3 | 1,416, −155 (17) | 1,084, −131 (14) | 21, +3 | 225, −21 (4) |
+| The Uplink paid for, against never | 1 | 583, +36 (4) | 591, +57 (7) | 12, +36 | 84, +5 (2) |
+| | 2 | 1,165, −3 (16) | 1,008, −25 (18) | 21, +79 | 195, −4 (3) |
+| | 3 | 1,260, 0 (16) | 953, +3 (17) | 24, +78 | 203, +2 (2) |
+
+550 blamed the Vault on weaker evidence: a before and after that moved both rows and the price, and a 12-career read of
+never paying for the Uplink, of which it gave only timeline 2. (In timeline 3 those careers earned more without it,
+1,475 against 1,371 thousand; the 24 above don't repeat that.)
 
 ## Achievements earned in the four timelines, of 12
 
