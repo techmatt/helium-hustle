@@ -12,7 +12,7 @@ how it grows an Act 2 run, which comes ahead of all of *Builds* below but the qu
 and a bottleneck's maker it can pay for: [generalist-growth.md](generalist-growth.md).
 Heuristic: nothing searched or stored. Its **objective** is the main quest's next step read
 from the quest's condition (a building, a cargo, trade credits, a rank, a project). In Act 2,
-while the quest asks for nothing it can work on (2.6 Earth's Armada's fleet share, 2.8's wave),
+while the quest asks for nothing it can work on (Earth's Armada's fleet share, First Encounter's wave),
 a run is free: it grows, ships and funds, and plays for its axis's rank (`act2_rank`, below). From timeline 2 a Nationalist
 also funds its way to rank 3 early in every run until the alert bar is full, beside whatever else it does (`alert`, 545). A look reads one view
 of the game, built again only after a purchase, launch, pick, Cortex point or retirement
@@ -21,7 +21,7 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
 
 - **Builds**, the first that applies (the full order: `Generalist::pick`,
   `generalist/pick.rs`): the quest's building, or a science maker while that building waits on
-  research (2.1's Proving Grounds behind its Charter, which becomes the focus research);
+  research (The Lunar Frontier's Proving Grounds behind its Charter, which becomes the focus research);
   a maker that needs no research for what waits on it (544, `ahead_of_research`: an Excavator while
   the quest's building, or before a run's first launch every maker of a good the pads sell, waits
   on its research; only once its price and its energy are there);
@@ -56,8 +56,9 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
 - **Research:** in Act 2 what returns most for its science
   ([generalist-research.md](generalist-research.md)). In Act 1 cheap research first, then the objective's (a rank's Fund research, then
   its axis's tool's; the quest building's), then the table's, then the cheapest. Only research whose
-  prerequisite is done this run counts. Never Programming or Grid Recalibration (`NEVER_BUY`: it buys power
-  plants by price and would pay the surcharge on each). While a rank is funded, no science is
+  prerequisite is done this run counts. Never one that only sets a career flag (the program
+  language, the fast speeds) nor Grid Recalibration (it buys power plants by price and would pay the surcharge on
+  each): `agents::buys_research`. While a rank is funded, no science is
   bought for research (idle credits still buy science for Earth Tech while the funnel is
   open; with `idle_ships`, not while a ship class is open).
 - **Earth Tech:** each "Pick one" takes the table's part (buildings' 20% less energy at Electrochemistry,
@@ -93,7 +94,7 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
 - **Act 2's rank** (`act2_rank`, 519; not casual): a free objective in Act 2 is played as for rank 3 for the
   Humanist (cheaper land and two goods' output: about +50 fleet over none, SE 13, two sets of seeds) and rank 5 for the
   Rationalist (Earth's research, and its project: about +120, SE 11); the Nationalist plays for none past `alert`'s early one (3 all timeline read 140 less, SE 12). A Nationalist rank adds to the alert level a day
-  ([rules/scouts.md](rules/scouts.md)); any axis's rank adds Earth Tech control. Its
+  ([rules/scouts.md](rules/scouts.md)). Its
   axis's rank-5 project never opens under rank 5.
 - **Projects:** the table's project while open (Fund waits, but `alert`'s) takes the excess, its credits
   ahead of every building's (past the target's price, as any project, with `table_hold`;
@@ -125,7 +126,7 @@ are behaviors, never its counts or days, and frozen: nothing regenerated per rul
 **What it buys of Earth Tech's buildings:** Meditation Gardens while it dreams (Society's
 second row: the `TrackFirst` rows take Society only to its first), Mass Driver segments, Regolith Electrolysis, Vaults; the Fusion Plant and Cryo Data Center
 when granted at a timeline's start (`hh-sim late-row`); Proving Grounds (above). AEGIS is
-funded once open (a `Project` row), Artificial Cognition as quest 2.2's objective, and the other projects by
+funded once open (a `Project` row), Artificial Cognition as its quest's objective, and the other projects by
 their return ([generalist-projects.md](generalist-projects.md)). The table's rows each won a read
 (`experiments/results/297_paged_fixes/` for the first ones).
 

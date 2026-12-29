@@ -93,7 +93,7 @@ model's demand; a credit command pays its content credits (317's read:
 `experiments/results/317_sim_player_update/`). A run's days left grow boredom as the engine
 does, past the last phase by `boredom::escalation` too.
 The author also pays ATLAS as the generalist does (`appease`, `agents::appease_atlas`).
-Priced so, Act 2's first timeline built a launch-only economy, and quest 2.1's chain began
+Priced so, Act 2's first timeline built a launch-only economy, and The Lunar Frontier's chain began
 with a Research Lab whose circuits nothing made and no command buys (the model, not seeing
 circuits, never chained a Fabricator): the author now buys such a part's maker when the
 pick waits on it, the maker the look's target until bought so its bought inputs are

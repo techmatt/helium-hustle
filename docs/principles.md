@@ -38,7 +38,7 @@ credits, a building count) is not seen.
 
 | Id | Name (design) | Measurable definition | Rule | Target |
 |---|---|---|---|---|
-| M1 | First Light: self-sustaining energy | 2 Solar Panels owned (quest 1.1 First Light) | capability | run 1, day 0–350 |
+| M1 | First Light: self-sustaining energy | 2 Solar Panels owned (the quest First Light) | capability | run 1, day 0–350 |
 | M2 | First Shipment: full pipeline working | first shipment launched | event | run 1, day 250–700 |
 | M3 | Program Awakening: first meaningful automation | 2 Data Centers owned: a second processor (no quest asks for it) | capability | runs 1–2 |
 | M4 | First Retirement | first retirement (since 288 always Act 1's end, at the Telescope) | event | end of run 1 (its day: run 1's length bands, below) |
@@ -51,7 +51,7 @@ credits, a building count) is not seen.
 | M11 | First Major Project (persistent) | a global (`timeline`) project completed | event | run 1 (Act 1 is one run) |
 | M12 | Adversary Subverted: speculators managed | an Arbitrage Engine owned | capability | runs 8–15 (design doc; not re-set) |
 | M13 | Ideology Influence: rank 3+ in an axis | the career's best rank on any axis ≥ 3 | counter | run 1 (Act 1 is one run) |
-| M14 | Timeline Unlocked: Arc 1 → Arc 2 | quest 1.7 Deep Space Telescope completed (the swarm's reveal) | event | end of run 1 (Act 1 is one run) |
+| M14 | Timeline Unlocked: Arc 1 → Arc 2 | the quest Deep Space Telescope completed (the swarm's reveal) | event | end of run 1 (Act 1 is one run) |
 
 M11, M13 and M14's targets follow Act 1 as one run (rulings/act1.md, 288: the Telescope's
 completion retires run 1, so M4 and M14 fall on the same day), which replaced the three-run
@@ -61,7 +61,7 @@ paused (*The judge*), so nothing reads them until the judge is rebased.
 
 **Judgment calls** (candidates; the data may move them):
 
-- **M1** reads "self-sustaining" as quest 1.1 First Light's two panels, not an energy-rate
+- **M1** reads "self-sustaining" as the quest First Light's two panels, not an energy-rate
   threshold: at two panels a run's energy runs positive with the opening buildings.
 - **M3** reads "meaningful automation" as the second processor, not as a
   program of a given shape: a program is the agent's choice, a processor is the game's.

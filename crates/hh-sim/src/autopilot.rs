@@ -28,7 +28,7 @@ use crate::milestones::{Milestones, Tracker};
 /// Nationalist on its stored strategies, with the layer that goes after open side quests and
 /// milestones (since 200 nothing else plays side content). Then the same expert without that
 /// layer (489: it was first until Act 1's launches paid Act 2's prices; under the boost it
-/// then saved for quest 1.6 at one processor and met no step until the stall moved on).
+/// then saved for Friends in High Places at one processor and met no step until the stall moved on).
 /// Then the author uncommitted, kept on in a run while it lasts and dreaming from
 /// the first boredom (the boost's slow boredom never reaches its usual threshold),
 /// shipping every good made (`diversify`); then the expert committed to each other
@@ -568,7 +568,7 @@ mod tests {
         // Until 260 it played all of a 200,000-tick budget, ~3 min, though nothing it
         // checks moved after the second fall and no step was met after tick ~4,500.
         let mut ap = Autopilot::new(g, ms.clone(), DEFAULT_AGENT, Target::End, boost, 60_000, &[]).unwrap();
-        // The calendar, tick by tick (216): nothing before 1.7 is done; then 2120 to the
+        // The calendar, tick by tick (216): nothing before the Telescope is done; then 2120 to the
         // arrival at 2200 (80 years), each retirement 8 years of it (358); every later
         // timeline's runs from 2100 to the same arrival, Telescope or not.
         use hh_core::modules::projects::completed;
@@ -654,7 +654,7 @@ mod tests {
                 }
             }
         };
-        // Every main-quest step before 2.6 Earth's Armada is met; Armada and all after it are
+        // Every main-quest step before Earth's Armada is met; Armada and all after it are
         // not: the autopilot's fleets reach neither wave 1's strength (281) nor a win over
         // the arrival (232's placeholder sizes; the wall is the first step its fleet can't
         // reach, 258), so the career goes on in later timelines. Side steps missed are printed.
@@ -720,7 +720,7 @@ mod tests {
         );
         assert!(early.is_empty(), "main-quest steps before Earth's Armada left: {early:?}");
         assert!(!ap.state().saga.victory && !st.reached, "no ending: the battle is lost");
-        assert!(ap.state().career.completed_quests.contains("qartificial_cognition"), "2.2 Artificial Cognition: met");
+        assert!(ap.state().career.completed_quests.contains("qartificial_cognition"), "Artificial Cognition: met");
         // Each fall is a temporal reset; the drivers still fund global projects after it (084).
         assert!(ap.state().saga.ended >= 2, "falls: {}", ap.state().saga.ended);
         println!("funded in later timelines: {funded:?}");

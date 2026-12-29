@@ -38,7 +38,7 @@ pub struct Directives {
     /// one used (Dream for Humanist, Theorize for Rationalist, held as
     /// `sustain` holds Dream; Recreation Domes for Nationalist, bought from
     /// half the boredom cap; a plan's `sustain` makes it Dream on any axis, 180), its tool's research comes first,
-    /// and while 1.6 Friends in High Places is under way no run
+    /// and while Friends in High Places is under way no run
     /// retires for being stale (boredom ends it: `retires_stale`).
     /// It is also the axis funded, on `fund_procs` processors.
     pub commit: Option<String>,
@@ -66,7 +66,7 @@ pub struct Directives {
     /// every credit on hand.
     pub buy_science: bool,
     /// Played from a plan, any plan (148): a committed player's 131 run-1 rule (two
-    /// labs, the bank during 1.4, [`PARALLEL`] side by side) gives way to the plan's phases.
+    /// labs, the bank during Supply Line, [`PARALLEL`] side by side) gives way to the plan's phases.
     pub planned: bool,
     /// A plan's `share` (183): an open capstone takes this percent of each resource's
     /// surplus (what is on hand, spread over the capstone days) from the first day; unset, the
@@ -82,12 +82,12 @@ pub struct Directives {
     pub no_promote: bool,
 }
 
-/// Quest 1.5 Supply Line, whose completion starts 1.6 Friends in High Places (rank 5 on any
+/// The quest Supply Line, whose completion starts Friends in High Places (rank 5 on any
 /// axis this run), content/events.json.
 pub(crate) const TRADE_QUEST: &str = "qtrade";
-/// Quest 1.6 Friends in High Places (rank 5 on any axis): the quests profile's ideology stretch.
+/// The quest Friends in High Places (rank 5 on any axis): the quests profile's ideology stretch.
 pub(crate) const VOICE_QUEST: &str = "qa_voice";
-/// Quest 1.4 Full Load: its completion starts 1.5 Supply Line.
+/// The quest Full Load: its completion starts Supply Line.
 const FULL_LOAD_QUEST: &str = "qfull_load";
 /// The projects a committed player with no plan banks for and funds side by side at the
 /// cap once open (131: those Friends in High Places' start opened; since 288 the Archive
@@ -225,7 +225,7 @@ impl Directives {
         (own && left > 2) || (self.market && left > 1)
     }
 
-    /// Committed, what it banks while 1.5 Supply Line is under way (Friends in High Places' start
+    /// Committed, what it banks while Supply Line is under way (Friends in High Places' start
     /// opens Blueprint Archive and Lunar Cartography): their credits and
     /// regolith not yet paid, so both fund at the cap from the day they open
     /// (131). From the view's project costs (both listed before they open).
@@ -280,7 +280,7 @@ impl Directives {
     }
 
     /// Whether a run that has bought nothing for `stale_days` retires: not
-    /// while holding boredom down; committed, not while 1.6 Friends in High Places (rank 5
+    /// while holding boredom down; committed, not while Friends in High Places (rank 5
     /// this run) is under way: each such run plays out until boredom ends it.
     pub fn retires_stale(&self, v: &View) -> bool {
         if self.hold {

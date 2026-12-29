@@ -83,7 +83,7 @@ pub struct Timeline {
     /// wiped by a fall.
     pub launches: Fx,
     /// (363) Of `launches`, those made while the active quest's condition was
-    /// `quest_launches` (2.4 Feed the Yards): what that condition counts. Kept through
+    /// `quest_launches` (Feed the Yards): what that condition counts. Kept through
     /// retirements, wiped by a fall. Absent while 0.
     #[serde(default, skip_serializing_if = "is_default")]
     pub quest_launches: Fx,

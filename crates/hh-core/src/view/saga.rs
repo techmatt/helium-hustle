@@ -18,7 +18,7 @@ pub struct SagaView {
     /// The swarm is revealed: the calendar shows.
     pub revealed: bool,
     pub timeline: Shown<Option<Timeline>>,
-    /// Calendar days left to the swarm (`None` before the discovery, 1.7).
+    /// Calendar days left to the swarm (`None` before the discovery, the Telescope's).
     pub days_left: Option<u64>,
     /// The calendar year now, and the swarm's arrival year (`None` before the reveal).
     pub year: Option<i64>,

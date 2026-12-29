@@ -115,8 +115,7 @@ impl From<StoredEntry> for Entry {
             // 420: a `focus` line's tracks in their own order, each once, however a client
             // or a file listed them (one target for one set of tracks).
             Op::Act { verb: Verb::Focus, target: Some(t), resource, tab, amount, up_to } => {
-                use crate::modules::earth_tech::{focus_target, focus_tracks};
-                let target = focus_target(focus_tracks(&t)).unwrap_or(t);
+                let target = crate::modules::earth_tech::focus_target(target_names(&t)).unwrap_or(t);
                 Op::Act { verb: Verb::Focus, target: Some(target), resource, tab, amount, up_to }
             }
             op => op,
@@ -534,7 +533,7 @@ impl Condition {
     }
 }
 
-/// A program instruction. The set grows: a new kind touches every place docs/extending.md,
+/// A program instruction. The set grows: a new kind touches every place docs/extending-programs.md,
 /// *A new program line kind*, lists (a variant here and its arm in the interpreter's `run_line` or `pass_free` first).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
@@ -674,16 +673,15 @@ pub enum Op {
 }
 
 impl Op {
-    /// A command line, `count` days, on `target` where the command takes one, with no `up to
-    /// rank`: the one place a plain one is spelled out, so a new field is one edit.
+    /// A command line, `count` days, on `target` where the command takes one.
     pub fn command(command: impl Into<String>, target: Option<&str>, count: u32) -> Op {
-        Op::Command {
-            command: command.into(),
-            target: target.map(str::to_string),
-            count,
-            up_to_rank: None,
-            above: None,
-        }
+        Op::fund_to(command, target, count, None)
+    }
+
+    /// A Fund command's line with its `up to rank`, if any. With [`Op::command`], the one place a
+    /// command line is spelled out, so a new optional field is one edit here.
+    pub fn fund_to(command: impl Into<String>, target: Option<&str>, count: u32, up_to_rank: Option<i32>) -> Op {
+        Op::Command { command: command.into(), target: target.map(str::to_string), count, up_to_rank, above: None }
     }
 
     /// An `act` line with no `up to` and no resource: the one place a plain one is spelled out.
@@ -700,7 +698,7 @@ impl Op {
             Op::Act { verb: Verb::SetPads | Verb::SetMassDriver, target: Some(t), .. } => vec![(t, Slot::Resource)],
             // 560: each of its goods.
             Op::Act { verb: Verb::Prioritize, target: Some(t), .. } => {
-                crate::modules::shipments::named_goods(t).map(|x| (x, Slot::Resource)).collect()
+                target_names(t).map(|x| (x, Slot::Resource)).collect()
             }
             // Alone, either: what it funds is the name's.
             Op::Act { verb: Verb::Fund, target: Some(t), resource: None, amount: None, up_to: None, .. } => {
@@ -726,8 +724,7 @@ impl Op {
             Op::Command { target: Some(t), .. } => put(t),
             Op::Act { verb: Verb::SetPads | Verb::SetMassDriver, target: Some(t), .. } => put(t),
             Op::Act { verb: Verb::Prioritize, target: Some(t), .. } => {
-                use crate::modules::shipments::{goods_target, named_goods};
-                *t = goods_target(named_goods(t).map(|x| to(x).unwrap_or_else(|| x.to_string())));
+                *t = join_target(target_names(t).map(|x| to(x).unwrap_or_else(|| x.to_string())));
             }
             Op::Act { verb: Verb::Fund, target: Some(t), resource, .. } => {
                 put(t);
@@ -827,6 +824,32 @@ pub enum Verb {
 /// (`variables::named`). Without either, the line is [`Verb::Fund`]'s until it runs: the variable
 /// may be a project's.
 pub const FUND: &str = "fund";
+
+/// Between the names of a line's target that holds several (420 `focus`, 560 `prioritize`).
+const TARGET_SEP: char = ',';
+
+/// The names a line's target holds, as written: the one place a several-name target is split.
+pub fn target_names(target: &str) -> impl Iterator<Item = &str> {
+    target.split(TARGET_SEP)
+}
+
+/// A line's target from the names it holds, in their order: [`target_names`] reads it back.
+pub fn join_target<S: AsRef<str>>(names: impl IntoIterator<Item = S>) -> String {
+    let mut out = String::new();
+    for (i, name) in names.into_iter().enumerate() {
+        if i > 0 {
+            out.push(TARGET_SEP);
+        }
+        out.push_str(name.as_ref());
+    }
+    out
+}
+
+/// The first name a target holds twice.
+pub fn repeated_name(target: &str) -> Option<&str> {
+    let named: Vec<&str> = target_names(target).collect();
+    named.iter().enumerate().find(|(i, x)| named[..*i].contains(x)).map(|(_, x)| *x)
+}
 
 /// (487) A program variable's type (docs/rules/programs-variables.md).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]

@@ -70,39 +70,52 @@ body is jumped, not passed). Inside `load {…}` braces it is allowed (429) and 
 line of the tab like any other.
 
 **Until done** (374, Matt). `until done:` runs its body in passes and ends after a pass in
-which every line was done. The day's line is *not done* when any of its runs fails or is skipped (but a
-pad line's, below; a command short of its energy or past its cap, a `buy` short of credits, an unaffordable build, a
-`set pads <good> up to N` short of N, a `pick` on a row not reached), or when it is a `build ... up to N` or `buy land up to N` that ran but still
-leaves less than N owned (388: land owned in all, free plus built on), a `fund <ideology> up to rank K` that ran with the rank still below K (431), or a `fund <project>`
-(not `fund P 0`) whose project is not completed yet, run or not (405; 466: for a repeatable one,
-not once this timeline, or with `up to N` fewer than N times; 470: a line for one resource with no `up to` is done too once that cost is paid; one not open yet is a skip);
-anything else is done: a line with no target (a plain `build`, a command, a verb) once it
-runs, an `up to N` once N are owned, an `up to rank K` once the rank is K, a `fund` once its project is completed (or `up to N` times), an `if` or
-`while` once decided, and (417, Matt) a `buy <resource>` run with that resource at its cap
-(no room for one more buy: held + output > cap, but Buy Power, which buys what fits, only at or over it: 525; its outcome `done`, nothing bought: the cap is checked before the costs, so one short of
-credits or energy too; commands.md, *Running a command*). An `Nx` buy that fills up partway is
-done (its result partial, "bought 1 of 3, at cap"); one that buys some and then runs short
-of credits is not (partial, a failure). Any other command past its cap is still skipped, not
-done (none outside `buy` makes a capped output now: credits and science have no cap). The view's `targets_met` marks an `up to` line (`build`, `buy land`,
-`set pads`, a Fund line's `up to rank`) whose target is held, or a `fund` line whose project is completed (`up to N` times), now by the
-same test (`programs::target_met`); Blocks tints it. A not-done line marks
-every `until done` around it (`Program.unfinished`). A goal an `if` skips counts too (*Skipped goals*); lines
-jumped any other way don't; free lines (a locked one too) check nothing; a verb with nothing to do
-is done. A `load pads` or `launch pads` line, in every form, is always done, whatever it loaded or launched
-(Matt, 561: `above N` is a limit, not a goal). Inside the body a failure moves on to the next line at the day's end, an `Nx` line's too, so cheaper
+which every line was done. In code: `pass_done` (`modules/programs/blocks.rs`) for a line that ran, `goal_met` for a goal
+read without running, `note_skipped` for an `if` chain with no branch run.
+
+A line is **not done** when:
+- any of the day's runs fails or is skipped (a pad line's never counts): a command short of its energy or past its cap, a `buy` short
+  of credits, an unaffordable build, a `set pads <good> up to N` short of N, a `pick` on a row not reached;
+- it is a `build ... up to N` or `buy land up to N` that ran but still leaves less than N owned (388: land
+  owned in all, free plus built on);
+- it is a `fund <ideology> up to rank K` that ran with the rank still below K (431);
+- it is a `fund <project>` (not `fund P 0`) whose project is not completed yet, run or not (405). A repeatable one (466) is not
+  done until it completes once this timeline, or N times with `up to N`; a line for one resource with no `up to` (470) is done
+  too once that cost is paid; a project not open yet is a skip;
+- it is an `Nx` buy that bought some and then ran short of credits (partial, a failure).
+
+Anything else is **done**:
+- a line with no target (a plain `build`, a command, a verb) once it runs, and a verb with nothing to do;
+- an `up to N` once N are owned, an `up to rank K` once the rank is K, a `fund` once its project is completed (or `up to N` times);
+- an `if` or `while` once decided;
+- a `buy <resource>` run with that resource at its cap (417, Matt; outcome `done`, nothing bought). At its cap: no room for one
+  more buy (held + output > cap), but for Buy Power, which buys what fits, only at or over it (525). The cap is
+  checked before the costs, so a buy short of credits or energy too is done (commands.md, *Running a command*). Any other command past its cap is still skipped, not
+  done (none outside `buy` makes a capped output now: credits and science have no cap);
+- an `Nx` buy that fills up partway (its result partial, "bought 1 of 3, at cap");
+- a `load pads` or `launch pads` line, in every form, whatever it loaded or launched (Matt, 561: `above N` is a limit, not a goal).
+
+Free lines (a locked one too) check nothing. A goal an `if` skips counts too (*Skipped goals*); lines jumped any other way don't.
+The view's `targets_met` marks an `up to` line (`build`, `buy land`, `set pads`, a Fund line's `up to rank`) whose target
+is held, or a `fund` line whose project is completed (`up to N` times), now by the same test (`programs::target_met`); Blocks tints it.
+
+**How a pass goes.** A not-done line marks every `until done` around it (`Program.unfinished`). Inside the body a failure
+moves on to the next line at the day's end, an `Nx` line's too, so cheaper
 lines still go ahead. At the body's end (the move leaving it, *Loops*'
 go-round point): a marked pass goes back to the body's first line (free; the light's hover
 says `looping: until done (line N)`), a fresh pass; an unmarked one ends the block (its line's
 outcome `done`) and the move goes on, through any loop around it. Reaching the `until done`
-line starts a fresh pass. An edit mid-pass (458): a body line above the pointer that is new,
-changed, or moved up from below it or under another block line, hasn't been done this pass, so the block goes round for it (so
-does a block line newly put around lines already passed; a note, `continue`, `break` or `breakpoint` asks for nothing); a
-waiting `else if` deleted ends its chain with no branch run (*Skipped goals*). The body's last line
-deleted under the pointer, or its count lowered to the days done, ends the pass there, as a step's
-move does: a marked pass, or a true `while`, goes back to the body's first line (its
-whole body deleted, a true `while` waits on its own line and an `until done` ends). A block that can never finish is the player's to fix, as a
-`while`'s. It nests like `if` and `while`, takes no `else` or `else if`, and opens with Conditional
-Logic.
+line starts a fresh pass.
+- **An edit mid-pass** (458): a body line above the pointer that is new,
+  changed, or moved up from below it or under another block line, hasn't been done this pass, so the block goes round for it (so
+  does a block line newly put around lines already passed; a note, `continue`, `break` or `breakpoint` asks for nothing); a
+  waiting `else if` deleted ends its chain with no branch run (*Skipped goals*). The body's last line
+  deleted under the pointer, or its count lowered to the days done, ends the pass there, as a step's
+  move does: a marked pass, or a true `while`, goes back to the body's first line (its
+  whole body deleted, a true `while` waits on its own line and an `until done` ends).
+- A block that can never finish is the player's to fix, as a
+  `while`'s. It nests like `if` and `while`, takes no `else` or `else if`, and opens with Conditional
+  Logic.
 
 **Skipped goals** (456, Matt). When an `if` chain ends with no branch run, each line under it with
 an unmet goal marks the pass not done, as if it had run and fallen short. So a block can go round

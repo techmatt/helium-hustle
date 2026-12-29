@@ -10,9 +10,9 @@ One career of the generalist (Matt, 2026-12-03; 221) as the casual tier (`agents
 Nationalist; 519, `checkpoint_player`: skilled and medium destroy the mothership too soon), on one
 fixed seed, played natively, with a save written:
 
-- **as each Act 1 quest becomes current, and Act 2's first** (2.1 The Lunar Frontier, 234;
+- **as each Act 1 quest becomes current, and Act 2's first** (The Lunar Frontier, 234;
   no later quest's, 372; file `<quest id>.json`): Cheats' *Set current quest* loads it,
-  and qa's Act 2 phase starts from 2.1's. A quest with no checkpoint (the later ones) is
+  and qa's Act 2 phase starts from The Lunar Frontier's. A quest with no checkpoint (the later ones) is
   still played live in the page (`gameAtQuest`, `web/src/autoplay.ts`).
 - **for each named checkpoint** in `configs/sim/checkpoints.json`: a moment in that same
   career (`when`: the first moment of run `run` or a later one, or with `finishes` the first
@@ -21,14 +21,14 @@ fixed seed, played natively, with a save written:
   lists it under Saves' *New game from…* (Cheats on); a row with `"dev": true` is listed only behind the
   developer switch (`?dev` in the page's URL, `web/src/dev.ts`). Matt's two (372) and a developer's:
   - `act2_start` ("Act 2 start", `when: {run: 2}`): right after the Telescope retires Act 1,
-    at timeline 1's start. 2.1's quest checkpoint is the same moment and takes the same
+    at timeline 1's start. The Lunar Frontier's quest checkpoint is the same moment and takes the same
     overrides (its `as_quest`, 563). It owns the five researches kept for good that open the
     program language and the fast speeds ([rules/research.md](rules/research.md)), as `mid_act2` does; an
     Act 1 quest's save owns only what the player bought.
   - `mid_act2` ("Mid-Act 2 (Timeline 4)", `when: {timeline: 4, quest, open}`; 501): the first
     moment of timeline 4, the career played on through three timelines by the same player; due
     only if no timeline was won before it (the mothership never destroyed), the main quest then
-    is `quest` (2.9 Silence the Resonator, so wave 1 was beaten) and no quest of `open` (2.b, 2.e,
+    is `quest` (Silence the Resonator, so wave 1 was beaten) and no quest of `open` (2.b, 2.e,
     2.f, 2.g) is done: a seed where any fails doesn't fit. It owns the same five researches;
     side quests 2.a, 2.c, 2.d and 2.h the career didn't finish are granted (`side_quest`).
     The career then runs on to its third fall, and `make` takes ~20 s; this file is the big one (~1 MB).
@@ -63,7 +63,7 @@ to its state. It reports the career's first rank 5 (run and day). It names any f
 that the index no longer lists (delete it).
 
 **The seed moves on by itself** (512). A career fits when its arc completes (the main quest moves past Act
-1), every named checkpoint comes due, and the expert played on from its 1.7 file does an Act 2 quest
+1), every named checkpoint comes due, and the expert played on from its Deep Space Telescope file does an Act 2 quest
 (`live::expert_past_act_1`, which the slow test `the_live_players_play_past_act_1` asks too). When the spec's
 seed no longer does, `make`, and so the full lane's rebuild, tries up to the next 100 seeds (521), sets the first that fits in
 `configs/sim/checkpoints.json` and says so in one line; commit that file too. About one seed in 20 fits (519: 2 of 40), so that search

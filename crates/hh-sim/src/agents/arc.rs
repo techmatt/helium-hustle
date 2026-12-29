@@ -1,7 +1,7 @@
 //! The later acts (draft, 042) for the author: just enough play to get
 //! through them, not to play them well. It runs only under `acts` > 1
 //! (`Brain::later_acts`), and engages only once the swarm is
-//! revealed (the Deep Space Telescope, 1.7) and the calendar runs, so Act 1
+//! revealed (the Deep Space Telescope) and the calendar runs, so Act 1
 //! play, the ladder and the balance reads never meet it. Player strategy: its
 //! numbers are knobs' kind, not rules (docs/rulings/sim.md).
 
@@ -34,9 +34,10 @@ pub fn act(p: &mut Player) {
         }
         return;
     }
-    // Earth Tech: Act 2 leaves it alone (funnel 0, only 2.1's one Proving Grounds: 224, 258);
-    // from Act 3 (2.9 Silence the Resonator done: 3.1, 3.2 and 4.1 ask for Earth Tech made) it ticks Fringe alone, sends
-    // half its science and builds Proving Grounds. (Fringe itself opens in Act 2 since 248.)
+    // Earth Tech: Act 2 leaves it alone (funnel 0, only The Lunar Frontier's one Proving Grounds: 224, 258);
+    // from Act 3 (Silence the Resonator done: Catastrophic Success, Rules for Building and The Vault ask for
+    // Earth Tech made) it ticks Fringe alone, sends half its science and builds Proving Grounds.
+    // (Fringe itself opens in Act 2 since 248.)
     let act3 = p.view().completed_quests.contains(&"qsilenced");
     let fringe_open = act3
         && p.view()
@@ -52,7 +53,7 @@ pub fn act(p: &mut Player) {
         }
         let _ = p.apply(&Action::Research { research: "proving_grounds_charter".into() });
     }
-    // 2.1 The Lunar Frontier asks for one Proving Grounds (258): research it and build one,
+    // The Lunar Frontier asks for one Proving Grounds (258): research it and build one,
     // the funnel left at 0.
     let lunar_frontier = p.view().quest.as_ref().is_some_and(|q| q.id == "qexperiments_service");
     if lunar_frontier {

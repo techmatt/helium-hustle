@@ -21,14 +21,14 @@ of every run.
 | `quest_complete` | the quest is completed (in any run) |
 | `boredom_phase` | the run's boredom phase is at least `phase` ([boredom.md](boredom.md)) |
 | `flag` | the career flag `flag` is set and the chain quest `beside` is active or done (a side quest hangs beside it in Story, below, so it never runs unseen) |
-| `fell` | the quest `after` is completed and a timeline has ended (a fall or a won arrival; 258: 2.8 First Encounter) |
+| `fell` | the quest `after` is completed and a timeline has ended (a fall or a won arrival; 258: First Encounter) |
 
 **Conditions** (`condition` on the row, and on each sub-objective): the table is
 [events-conditions.md](events-conditions.md).
 
 **The quest chain.** The active quest is the first `story` row in file order that is not
 completed and whose trigger has happened; the last quest's condition is `never`. One may be
-none: in timeline 1 between 2.7 The Base Runs Itself and its end, 2.8's `fell` trigger waits (the
+none: in timeline 1 between The Base Runs Itself and its end, First Encounter's `fell` trigger waits (the
 complete-quest cheat completes the waiting quest). Each check:
 
 1. For the active quest, if its condition is `all_of`, each sub-objective whose condition
@@ -36,7 +36,7 @@ complete-quest cheat completes the waiting quest). Each check:
    across retirements. Sub-objectives latch only while their quest is active.
 2. If the active quest's condition holds, it completes: recorded in the career, fired
    (below) and logged. The next quest becomes active and is checked at once, so several
-   can complete the same day. A `hands_free_run` (2.5, 2.7; 564) latches nothing: its parts
+   can complete the same day. A `hands_free_run` (564) latches nothing: its parts
    hold together, in this run, while the run counts ([events-conditions.md](events-conditions.md)).
 3. **A skip** (299, rare). If the active quest's condition doesn't hold but a later chain
    quest of the same act marked `skips_earlier` is not completed, its condition holds and,
@@ -45,14 +45,14 @@ complete-quest cheat completes the waiting quest). Each check:
    given, but with no log note, so no popup, scene or Events line of its own (career `skipped_quests`;
    the view marks each `skipped`). The page tells them all in one popup, Ahead of Schedule, after the
    win's own (564; each with its `reward`, or what it `opened`). The later quest then completes in play as in 2. Only
-   goals no ordinary earlier play meets carry the mark: 2.8 First Encounter (wave 1 beaten)
-   and 2.9 Silence the Resonator; never a later act's draft. A fall alone skips nothing.
+   goals no ordinary earlier play meets carry the mark: First Encounter (wave 1 beaten)
+   and Silence the Resonator; never a later act's draft. A fall alone skips nothing.
 4. The chain stops at the first active quest whose condition doesn't hold and that no
    later quest skips to.
 
 Quests complete once per career. Their conditions read this run, so progress that isn't
 latched (cumulative He-3, shipments, science made) starts over after a retirement. The sim
-players and the live autoplayer don't play for 2.3, 2.5 and 2.7: a cheat of theirs completes each at
+players and the live autoplayer don't play for Parallel Processing, Letting Go and The Base Runs Itself: a cheat of theirs completes each at
 their next look after it opens ([cheats.md](cheats.md), *Sim quest*). A
 scenario may name only its last completed quest: `events::fill_chain`, at its start, completes
 every chain quest before that one.
@@ -60,13 +60,13 @@ every chain quest before that one.
 **Quest completion:** a
 quest's `on_complete` grants are added as it completes, once a career (unlike its `unlocks`,
 a new run doesn't re-apply them; a scenario's starting quests don't: its resources are its
-file's). Three quests have one: 1.1 First Light 20 Propellant, a little over the first launch's; 2.1 The
+file's). Three quests have one: First Light 20 Propellant, a little over the first launch's; The
 Lunar Frontier a `relieve_boredom` (548, Matt), its amount off the run's boredom as it completes, never below 0,
 no modifier on it, the rest lost; 2.d A Ship of Your Own a `bonus_ship` (299): a second warship of the class of the timeline's first
 Ships-group completion joins the fleet, or after an AEGIS the strongest class Earth's yards
 build ([projects-ships.md](projects-ships.md)).
-While a chain quest naming `pad_goods` is active, a pad may be set only to those goods (1.2
-Smelting and 1.3 First Shipment: Titanium; [shipments.md](shipments.md)).
+While a chain quest naming `pad_goods` is active, a pad may be set only to those goods (Smelting
+and First Shipment: Titanium; [shipments.md](shipments.md)).
 
 **Side quests.** After the one-off events (so a flag one sets starts a side quest the same
 day), each `side` row in file order that is not completed completes if its trigger has
@@ -145,19 +145,19 @@ Triggers, conditions and unlocks are content (`content/events.json`).
 
 `content/events.json`; the file holds each row's trigger, condition and unlocks.
 
-- **`story`:** Act 1's beats 1.1 First Light, 1.2 Smelting, ... 1.7 Deep Space
+- **`story`:** Act 1's beats First Light, Smelting, ... Deep Space
   Telescope (the swarm's reveal, which ends Act 1's one run: [career.md](career.md);
-  [../arc.md](../arc.md)), Act 2's 2.1 to 2.9 ([../arc-act2.md](../arc-act2.md); 2.4 Feed the Yards' `set_flag` `yards_fed`
-  turns launches into shipyard output, [production.md](production.md)), then the draft 3.1
-  to 5.2 and the Epilogue.
+  [../arc.md](../arc.md)), Act 2's from The Lunar Frontier to Silence the Resonator ([../arc-act2.md](../arc-act2.md); Feed the Yards' `set_flag` `yards_fed`
+  turns launches into shipyard output, [production.md](production.md)), then the drafts
+  of Acts 3 to 5, the Epilogue last.
 - **`side`**, each with a reward: 2.h Big Launch a `first_full_launch`, 2.b Friends Everywhere a
   `modifier`, 2.a Full Cluster a `grant` (50 Science, so every later run starts with it),
   2.c Know Thyself a `talent_points` (one), 2.d A Ship of Your Own a `bonus_ship`, once, 2.e
   Known on Earth and 2.f Early Warning a `keep_research` (Geopolitical Intelligence, Threat
   Forecasting), 2.g Charged Start a `start_with` (Energy) and 2.i Electric Sheep a `boredom_cap`.
-  Act 1 has none (513). 2.a and 2.h hang beside 2.1 on
-  `act2` (288, 513), 2.b beside it on `later_timeline`, so it starts in timeline 2 (489); 2.c opens with 2.2's completion, 2.d beside 2.6 Earth's
-  Armada on `act2` (299). 2.e, 2.f and 2.g hang beside 2.1 on `later_timeline`, `atlas_met` and
+  Act 1 has none (513). 2.a and 2.h hang beside The Lunar Frontier on
+  `act2` (288, 513), 2.b beside it on `later_timeline`, so it starts in timeline 2 (489); 2.c opens with Artificial Cognition's completion, 2.d beside Earth's
+  Armada on `act2` (299). 2.e, 2.f and 2.g hang beside The Lunar Frontier on `later_timeline`, `atlas_met` and
   `act2` (501), 2.i on `retired_in_act2`, set by any retirement but Act 1's end (564).
 - **`ongoing`:** five silent ones that set flags and open panels and projects
   (`research_lab_built`; `act2_opened`, setting `act2` once a calendar runs, so never on Act
@@ -178,6 +178,6 @@ Triggers, conditions and unlocks are content (`content/events.json`).
 ## Port notes
 
 - Candidate: quests ignore a `game_start` run filter, so the chain picks up where the
-  career left it (1.1's `run_number` 1 would otherwise strand the chain after run 1).
+  career left it (First Light's `run_number` 1 would otherwise strand the chain after run 1).
 - Candidate: one-off events fire once per run; `shipment_completed` counts this run's
   shipments.

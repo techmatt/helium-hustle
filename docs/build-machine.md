@@ -24,6 +24,10 @@ faster than the default linker here, and sccache can't cache incremental units o
 - The test profile keeps line tables only, the lanes build no examples, and `set_golden.py` and
   the warning checks run the lanes' `target/debug/hh-sim.exe`: an item's routine needs no
   release build. The test, `--release` and `fast` builds share no artifacts.
+- `cargo build-fast` sets its own profile, so `--release` after it conflicts: a release build is
+  `cargo build --release -p hh-sim`.
+- The platform-float ban is clippy's (`crates/hh-core/clippy.toml`), which neither lane runs: after writing float math, a test's too,
+  run clippy before the full run.
 - Bare cargo's `-p <crate>` resolves features unlike `--workspace`, recompiling proc-macro deps
   and hh-core (~1.5 min). The lanes' `-p` only picks whose tests run (473), so it costs nothing;
   for one test, `cargo test-fast <filter>`.

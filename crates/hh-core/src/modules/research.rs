@@ -15,7 +15,7 @@ use crate::visibility::shows;
 
 use super::economy::SCIENCE;
 
-/// The panel an event opens before any research can be bought (1.1 First Light's
+/// The panel an event opens before any research can be bought (First Light's
 /// completion).
 pub const RESEARCH_PANEL: &str = "research";
 

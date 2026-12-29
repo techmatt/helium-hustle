@@ -34,7 +34,7 @@ Per pass:
   `public/checkpoints/index.json` loaded (Set current quest, New game from…) lands on its row's
   quest, run and day, paused, under no earlier popup or scene; Set current quest to the
   chain's last quest refuses a speed and Autoplay On while its scout plays, and Stop ends it.
-- **Act 2** (227, every pass, ~2 min): from 2.1's checkpoint (2120; 234),
+- **Act 2** (227, every pass, ~2 min): from The Lunar Frontier's checkpoint (2120; 234),
   the calendar jumped (boredom held at 0, one hand retirement) through First Contact, the
   arrival's battle and the fall to timeline 2 in 2100: every panel and takeover audited at
   the start, after First Contact and in timeline 2; each scene, story page, run summary, the
@@ -47,7 +47,7 @@ Per pass:
   launches, a won wave, picks and capstones: the hunts' scripts drive those
   ([QA-HUNTS.md](QA-HUNTS.md)).
 - **306-328** (322, 329; opt-in: `HH_NEW=1` after the Act 2 phase, `HH_NEW=only` alone, a fresh
-  page a pass, ~2.5 min), each from 2.1's checkpoint with cheats on, each sub-step timed out
+  page a pass, ~2.5 min), each from The Lunar Frontier's checkpoint with cheats on, each sub-step timed out
   into a finding: ATLAS met by land bought (his slides, his Adversaries card Active once
   noticed, ~360 days in 30-day jumps, then his next actions by the card's countdown: no
   zero-sized Recent Activity line, an action's line and the card agreeing on its size and days on
@@ -70,7 +70,7 @@ Per pass:
   pad, 10-day jumps to the next speculator wave, its line, the card against the tracker and
   Launch Pads' Markets, ~15 s). A career short of Friends in High Places is played
   on by the autopilot's quest step; after the scenarios its *end* (`window.hhDebug`) plays
-  on until 2.6 Earth's Armada (~30 s; the autopilot's fleets don't reach its strength, so it
+  on until Earth's Armada (~30 s; the autopilot's fleets don't reach its strength, so it
   is stopped there: `ended: "wall"`) and every later-act panel is audited. The late panels again in the other theme; every
   building's card (`?all-cards`) in both. Cards with placeholder art are not findings.
 

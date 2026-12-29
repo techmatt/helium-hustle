@@ -511,7 +511,7 @@ def ideology(d):
         "Ideology ranks and milestones",
         "Every per-rank effect is linear in the rank; a passive line does nothing at a negative rank. An output is what "
         "is made of the resource, never what is bought. Rules: [../rules/ideology.md](../rules/ideology.md); "
-        "rulings: [../rulings/boredom.md](../rulings/boredom.md). Edit: `configs/baseline.json` (`ideology`), the "
+        "rulings: [../rulings/ideology.md](../rulings/ideology.md). Edit: `configs/baseline.json` (`ideology`), the "
         "`ideology` field in `content/resources.json` (outputs), `content/buildings.json` and `content/commands.json` "
         "(boredom tools), and `content/projects.json`.", *blocks)}
 

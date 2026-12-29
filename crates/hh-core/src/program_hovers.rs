@@ -311,7 +311,7 @@ impl Line<'_> {
                     // 560: each good's name opens its own card.
                     Verb::Prioritize => {
                         let pieces = w[1..].split(|x| x.low == ",");
-                        for (good, words) in target.iter().flat_map(|t| shipments::named_goods(t)).zip(pieces) {
+                        for (good, words) in target.iter().flat_map(|t| crate::state::target_names(t)).zip(pieces) {
                             self.good(Some(good), words);
                         }
                     }

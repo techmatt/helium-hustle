@@ -17,7 +17,7 @@ Split from [sim.md](sim.md) in 372: the tools that start or play a game for Matt
 - **Debug checkpoints (Matt, 2026-12-01; 193;** [checkpoints.md](../checkpoints.md)**).** A
   checkpoint is a saved game at the moment a quest becomes current, made natively by the
   skilled player (`agents::skilled`, the generalist since 221, committed to the Nationalist)
-  on one fixed seed: one career, a save as each Act 1 quest starts and at 2.1 (234; 563: owning what Act 2 start does); the seed's arc
+  on one fixed seed: one career, a save as each Act 1 quest starts and at The Lunar Frontier (234; 563: owning what Act 2 start does); the seed's arc
   completes. Each records the rules revision, config and player it was made with; the full
   lane rebuilds them when one moves (Matt, 2026-12-03; 221), and Cheats marks one
   from another revision stale and still loads it if the save loads. A checkpoint may also
@@ -27,7 +27,7 @@ Split from [sim.md](sim.md) in 372: the tools that start or play a game for Matt
   Telescope run there: **Act 2 start** (right after the Telescope retires Act 1, at timeline
   1's start) and **Mid-Act 2 (Timeline 4)** (Matt, Dec 26; 501: timeline 4's start as a good
   player would have it, a baseline Matt iterates toward strong and exploiting play from). Wave 1
-  is truly beaten in an earlier timeline, the mothership never; 2.9 is the main quest; side
+  is truly beaten in an earlier timeline, the mothership never; Silence the Resonator is the main quest; side
   quests 2.a, 2.c, 2.d and 2.h are done (granted where the career didn't, 2.d with no ship), 2.b
   and 2.e to 2.g are not; achievements are the career's own. Both rebuild with the rest.
   When the seed stops fitting, the rebuild sets the next that does (512).
@@ -56,7 +56,7 @@ Split from [sim.md](sim.md) in 372: the tools that start or play a game for Matt
   screen that holds the clock (run summaries, popups and scenes, a fall's battle and timeline
   summary), then resumes the speed set before it, so timelines loop unattended.
 - **The autopilot's every-step test (Matt, 042_1; 203_1; 206).** A fresh career on the
-  autopilot meets every main quest through the ending and prints the side steps it missed
-  (203_1); while it meets every step, it requires them all (206: the side driver,
+  autopilot must meet every main quest before Earth's Armada, whose fleet strength its fleets can't reach
+  (258, 281), and prints the side steps it missed (203_1; 206: the side driver,
   [simulator-measuring.md](../simulator-measuring.md), *Accelerators*, plays side content; the autopilot's
-  only, never a tier). A side step it stops reaching drops back to the printed list.
+  only, never a tier). Nothing plays the quests past it to the ending.

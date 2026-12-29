@@ -53,7 +53,7 @@
 //              Everything; past HEAP_ENDED_MB with its finished career), a save over 2 MB
 //   ending     the pass never reached the ending (it stopped, or the autopilot fell short):
 //              its summary line says NEVER REACHED THE ENDING, report.json `ended: false`;
-//              while the autopilot's fleets don't reach 2.6's strength (258), the end is 2.6 Earth's Armada,
+//              while the autopilot's fleets don't reach its strength (258), the end is Earth's Armada,
 //              where the autopilot is stopped (`ended: "wall"`)
 // It writes `<out>/report.json`, one PNG per moment in `<out>/<seed>-<width>-<theme>/`, and
 // `<out>/contact-<seed>-<width>-<theme>-<n>.png` (that pass's contact sheets, 100 shots each). Exits 1 on any
@@ -127,8 +127,8 @@ const padGood = (i) =>
 const INPUT_MS = 300;
 /** Screenshots on one contact sheet: 25 rows, ~9,800 px, under Chrome's 16,384 px capture. */
 const SHEET_SHOTS = 100;
-/** The heap with a finished career in the page (the autopilot's Everything: ~28,000 days,
- * the calendar and its timelines), from the pass's start. */
+/** The heap after the autopilot's Everything (its long career in the page, the calendar and
+ * its timelines), from the pass's start. */
 const HEAP_ENDED_MB = 80;
 const HEIGHT = Number(process.env.HH_HEIGHT ?? 900);
 /** A program in every form the text grammar writes (program_text::to_text's canonical
@@ -211,7 +211,8 @@ async function pass(seed, width, theme, others = []) {
   let moment = 0;
   /** Heap samples before the autopilot's Everything (all of them until it runs). */
   let heapBeforeEnd = Infinity;
-  /** The pass reached the ending (the debug autopilot's Everything showed it). */
+  /** How the pass's Everything ended: true at the ending, 'wall' when stopped at Earth's
+   * Armada, false if it reached neither. */
   let ended = false;
   /** Clicks and times how long the screen takes to change (a render after the click). */
   const timedClick = async (sel, what = sel) => {
@@ -907,7 +908,7 @@ async function pass(seed, width, theme, others = []) {
     if (r !== null && now - r > 1) note('input', `story modal: it came ${now - r} days after its quest completed (day ${r} -> ${now})`);
   };
 
-  /** Act 2 (227): from 2.1's saved checkpoint (234; the calendar from 2120), the calendar jumped as a player's years go by (boredom held at 0, one hand
+  /** Act 2 (227): from The Lunar Frontier's saved checkpoint (234; the calendar from 2120), the calendar jumped as a player's years go by (boredom held at 0, one hand
    * retirement), each screen audited on the way: every panel and takeover in Act 2, First
    * Contact's slides, Space (scouts, intel, the alert level), Earth Tech (the funnel), the
    * arrival's battle, the timeline summary and timeline 2 from 2100. */
@@ -990,7 +991,7 @@ async function pass(seed, width, theme, others = []) {
       return { pct: m ? Number(m[1]) : -1, text: t };
     };
     try {
-      // 2.1's saved checkpoint (234): the skilled player's own Act 1, the calendar running;
+      // The Lunar Frontier's saved checkpoint (234): the skilled player's own Act 1, the calendar running;
       // a day jumped, paused.
       await page.toAct2({ quest: 'qexperiments_service', onLoad: () => evaluate(FRAMES), on: onModal, jump });
       const y0 = await year();
@@ -1076,7 +1077,7 @@ async function pass(seed, width, theme, others = []) {
     } catch {}
   };
 
-  /** HH_NEW (322): what 306-328 added, each from 2.1's checkpoint with cheats on, every
+  /** HH_NEW (322): what 306-328 added, each from The Lunar Frontier's checkpoint with cheats on, every
    * sub-step bounded by a timeout and its failure a finding: (a) ATLAS met by land bought
    * past his notice, his slides, his Adversaries card (Active once noticed), ~360 days of
    * his actions (no zero-sized Recent Activity line; an action's line as his card has it on
@@ -1415,7 +1416,7 @@ async function pass(seed, width, theme, others = []) {
     await setValue('#seed', seed);
     await click('#new-game', 'new game');
     await capture('new-game');
-    // Act 1's scene (172) stands before 1.1's objective modal: read through its slides.
+    // Act 1's scene (172) stands before First Light's objective modal: read through its slides.
     await page.readScene();
     // The modal takes the focus a frame after the last slide goes (204: read at once, its
     // button "didn't have the keyboard"; with real keys it does, 204's probe.mjs).
@@ -2064,14 +2065,14 @@ async function pass(seed, width, theme, others = []) {
       }
     }
     phase("the autopilot's Everything");
-    // The later acts (the Saga draft): the debug autopilot's "Everything" plays this game
-    // to the ending, then every panel it opened is audited (16 tiles and the calendar in
-    // the left column).
+    // The later acts (the Saga draft): the debug autopilot's "Everything" plays this game on
+    // to Earth's Armada, where it is stopped (below), then every panel it opened is audited
+    // (16 tiles and the calendar in the left column).
     try {
       heapBeforeEnd = heap.length;
       const t0 = Date.now();
       await page.autopilot('end');
-      // The autopilot's fleets don't reach half of wave 1's strength (258): 2.6 Earth's Armada is the
+      // The autopilot's fleets don't reach half of wave 1's strength (258): Earth's Armada is the
       // wall the autopilot plays against until its budget (~8 minutes of falls in the page;
       // 227). Reaching it is the game's end for now: the autopilot is stopped there.
       const WALL = 'qearths_armada';
@@ -2214,7 +2215,7 @@ async function pass(seed, width, theme, others = []) {
   // Known won't-fix rows print but don't fail the run.
   const counted = findings.filter((f) => !f.known).length;
   failures += counted;
-  console.log(`${tag}${also.map((a) => ` (+${a.width} ${a.theme})`).join('')}: ${elapsed()} (captures ${Math.round(captureMs / 1000)} s${views.length ? `, at the other widths ${Math.round(otherMs / 1000)} s` : ''}), ${ended === 'wall' ? 'reached 2.4 Earth\'s Armada (the fleet short of it)' : ended ? 'reached the ending' : 'NEVER REACHED THE ENDING'}, ${shots.length} moments, heap ${heapMb[0]}..${Math.max(...heapMb)} MB, card art ${art.length}/${artIds.length} seen, ${counted} findings${findings.length > counted ? ` (+${findings.length - counted} known)` : ''}`);
+  console.log(`${tag}${also.map((a) => ` (+${a.width} ${a.theme})`).join('')}: ${elapsed()} (captures ${Math.round(captureMs / 1000)} s${views.length ? `, at the other widths ${Math.round(otherMs / 1000)} s` : ''}), ${ended === 'wall' ? 'reached Earth\'s Armada (the fleet short of it)' : ended ? 'reached the ending' : 'NEVER REACHED THE ENDING'}, ${shots.length} moments, heap ${heapMb[0]}..${Math.max(...heapMb)} MB, card art ${art.length}/${artIds.length} seen, ${counted} findings${findings.length > counted ? ` (+${findings.length - counted} known)` : ''}`);
   for (const f of findings) console.log(`  ${f.kind.padEnd(8)} m${f.moment} d${f.day} ${f.what}${f.known ? ` [known: ${f.known}]` : ''}`);
 }
 

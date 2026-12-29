@@ -8,39 +8,27 @@ and gutter: [programs-editor.md](programs-editor.md); the instructions panel:
 
 - **Variables (Matt, Dec 10; 328; types: Dec 24; 487; `var` lines: Dec 27; 524;
   lifetimes: Dec 27; 527).** Named values make programs readable and let one
-  program steer the others (a director tab). Kept simple: names in capitals (digits and
-  underscores too); shared by all programs; no general expressions. **Types:** number,
-  ideology, resource, project (ships are projects); room for
-  more later (building, track, saved program).
-  **One home for a start value (524): a line in the program's text,** `var AXIS = rationalist`, a constant whose
-  type is the variable's. `var` lines stand at the top of a program, before any other instruction (blank lines
-  and notes among them); one lower down is red, saying to move it up; none in `load {…}`'s braces. They take no
-  day and nothing lands on one. **The variables** are those the tabs' programs declare, and every saved
-  program their `load "<program>"` lines name, through chains: no career table, no copy beside a saved
-  program. Of two programs declaring one name the first in load order gives value, type and lifetime. No conversion of old programs: their lines are red, saying to add a `var` line.
+  program steer the others (a director tab). How they work:
+  [rules/programs-variables.md](../rules/programs-variables.md); the panel and Blocks:
+  [ui/programs-variables.md](../ui/programs-variables.md). Kept simple: names in capitals, shared by
+  all programs, no general expressions. **Types:** number, ideology, resource, project (ships are
+  projects); room for more later (building, track, saved program).
+  **One home for a start value (524): a line in the program's text,** `var AXIS = rationalist`, at the
+  top of the program, taking no day. No career table and no copy beside a saved program: the
+  variables are those the lines declare, a saved program's that a `load` line names too. No
+  conversion of old programs: their lines are red, saying to add a `var` line.
   **How long a value lasts (527):** `var` to the run's end, `timeline var` to the timeline's, as a timeline
-  project's progress does, `forever var` for good, in this save. It takes its start value once, when it
-  first appears in that time; then only an `X = value` line or an edit of its start changes it: no load,
-  reload or clear, no retirement for the last two, no fall for `forever`. While it lasts every program may name it,
-  whether or not one that declares it is loaded (replacing 524's "no leftovers" for reading lines). Declared again it
-  keeps its value and lasts as the new line says; another type takes its own start. The values are the save's,
-  never the Library's: a new game starts from the lines. *Why (Matt):* a startup program that loads another over
+  project's progress does, `forever var` for good, in this save. While it lasts no load, reload or clear
+  resets it, and every program may name it, whether or not one that declares it is loaded. The values
+  are the save's, never the Library's. *Why (Matt):* a startup program that loads another over
   its own tab is a natural way to play, and took its variables with it; and a player wants to remember what
   happened (how far a plan got, which option was tried) from one run or timeline to the next.
-  **The Variables panel** (352: atop the right column) is a view of those lines: name, type, lasts, start, now. Its start
-  or type rewrites the line that gives the value and sets the current value too: in a tab an unsaved edit, only in the Library at
-  once. A type change writes the type's default, refused while any other line names the variable; × is refused while a line uses it. Add
-  writes a line at the top of the open program. A row's hover names the program that declares it, those that use
-  it, and any that declares another value. In Blocks a `var` line is a row with the panel's fields.
-  (A list is no variable: 496, [programs-lists.md](programs-lists.md).)
+  **The Variables panel** (352: atop the right column) is a view of those lines, and an edit there
+  rewrites the line. (A list is no variable: 496, [programs-lists.md](programs-lists.md).)
   **One rule:** a line with a variable in its target does exactly what the same line would with that
-  name typed in, by its value when the line runs; what an earlier pass set stays. `fund X` funds by
-  X's type. Readings of an ideology, resource or project take one; names compare by `=` only. The
-  wrong type is red, naming the type; the right type with the wrong value fails as it runs, the
-  reason beside the line. **`X = value`** (no `SET`, no alias: it reads red with the new form) costs its
-  day and repeats per processor; X's type says what the right side means; `+` and `-` for numbers.
-  A line naming a variable neither declared nor lasting (527) is red, saying to add a `var` line; lines another
-  type doesn't fit are red. Blocks shows a line naming a variable read-only, except an `if` or `while`
+  name typed in, by its value when the line runs. The wrong type is red; the right type with the wrong
+  value fails as it runs, the reason beside the line. **`X = value`** has no `SET` and no alias (it reads
+  red with the new form). Blocks shows a line naming a variable read-only, except an `if` or `while`
   (Dec 12) and a `var` line. Unlock: Metaprogramming (Dec 22; 452). The sim's files declare
   theirs by the same lines.
   *Defaults (524; Matt, Dec 27: "all six are right"):* a saved program's old `variables` key is skipped, so the library
@@ -59,7 +47,7 @@ and gutter: [programs-editor.md](programs-editor.md); the instructions panel:
   hands-free run alone, a panel edit after day 0 breaks it; a name is at least two characters and
   never a game name (`AEGIS`); editing a start value sets the current value too; a line whose
   reading reads nothing fails and leaves the variable; a count or `up to` at 0 or less is done; the panel
-  shows once variables are open or while any exist.
+  shows once variables are open or while it lists any.
   *Defaults (487):* a wrong value is one failed run a day, at no cost; the dropdowns list the resources
   and projects seen this career; a red line reads by itself once its variable is added;
   a resource variable beside a number is its stock.

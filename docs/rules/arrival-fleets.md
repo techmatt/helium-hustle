@@ -75,8 +75,8 @@ all of its fights with no intel; at intel ranks 2 and 5 the least sure won 13 in
 
 **Why the estimate is not exact.** A fight is decided by its start (fleet, hulls, seed; no hidden luck,
 281), and the ratio misses which colors the fleet holds (each is worth a little more or less than the others), hurt
-ships, fleet size and the battle seed's formation and targeting. The even point sits near 1.07, 0.97 and 1.01
-of waves 1, 2 and 3's shown strength (559: six even fleets of 6 to 24 ships); wave 1's threat stays as it is (Matt, 559).
+ships, fleet size and the battle seed's formation and targeting. The even point is near each wave's shown strength, not on it: a little over it on wave 1,
+whose threat stays as it is (Matt, 559). The played points: [../scaffold-battle.md](../scaffold-battle.md), *The three waves*.
 
 **The battle ahead** (`view::battle_ahead`; [../ui/space.md](../ui/space.md), *The battle ahead*), from
 timeline 2: the fleet at Earth today by color, and each wave met in any timeline (`arrival::met`) at today's

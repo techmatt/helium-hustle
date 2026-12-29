@@ -616,11 +616,11 @@ pub fn appease_atlas(p: &mut Player, percent: u32) {
 
 /// Every sim player's fixed hand on pads (the golden script, `hh_core::driver`,
 /// keeps its own, deliberately unlike this one; see its comment there): a No-cargo pad carries the first
-/// good a pad may carry now (`pad_goods`: Titanium during 1.2 and 1.3, then the
+/// good a pad may carry now (`pad_goods`: Titanium during Smelting and First Shipment, then the
 /// loading priority's first, He-3 at baseline), and so does a first pad on
-/// another good (their Titanium pad turns to He-3 after 1.3): empty, or loaded when its cargo fits back in the stockpile
+/// another good (their Titanium pad turns to He-3 after First Shipment): empty, or loaded when its cargo fits back in the stockpile
 /// (a switch returns it; a pad reloaded with Titanium in the look that
-/// launched 1.3's shipment otherwise kept it all run, buying Titanium to ship
+/// launched First Shipment's otherwise kept it all run, buying Titanium to ship
 /// it: 121). Player strategy, not a rule (docs/agents.md).
 pub fn pick_cargo(p: &mut Player) {
     let v = p.view();
@@ -664,7 +664,7 @@ pub fn pick_branches(p: &mut Player) {
     }
 }
 
-/// (405) Before Launch Pads opens (the hand launches of 1.3 and 1.4, [`hand_launch`]), a pad
+/// (405) Before Launch Pads opens (the hand launches of First Shipment and Full Load, [`hand_launch`]), a pad
 /// holds what it would launch (full, or the active `launch_cargo` quest's ask) and its fuel,
 /// but the energy on hand is short of a launch's draw: the player lets energy gather for it.
 /// Later, on every full pad, the same pause cost the skilled player Act 1's Telescope (405's
@@ -710,9 +710,9 @@ fn energy_waiting(p: &hh_core::view::PadView) -> bool {
 /// (player strategy).
 const LAUNCH_ENERGY_DAYS: u64 = 10;
 
-/// Before Launch Pads opens (1.4 Full Load's completion), a player launches pads by
+/// Before Launch Pads opens (Full Load's completion), a player launches pads by
 /// hand from their cards: a full one, or one carrying what the active
-/// `launch_cargo` quest asks for (1.3's 20 titanium). Player strategy.
+/// `launch_cargo` quest asks for (First Shipment's 20 titanium). Player strategy.
 pub fn hand_launch(p: &mut Player) {
     let v = p.view();
     if command_unlocked(v, roles::launch()) {
@@ -739,10 +739,10 @@ pub fn hand_launch(p: &mut Player) {
     }
 }
 
-// Research lists in `builder.rs`, kept out of the name-tested files: `NEVER_BUY` (no sim
-// player buys it) and `BLUEPRINTS` (the committed author's Fund research check,
+// Research lists in `builder.rs`, kept out of the name-tested files: `buys_research` (what a sim
+// player may buy) and `BLUEPRINTS` (the committed author's Fund research check,
 // `Directives::fund_research`).
-pub use builder::{buys_research, BLUEPRINTS, NEVER_BUY};
+pub use builder::{buys_research, BLUEPRINTS};
 
 // Shared view readers (`amount` and `command_cost` wrap `View`'s own, shared with
 // `driver.rs`).

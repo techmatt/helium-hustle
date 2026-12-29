@@ -3,7 +3,8 @@
 Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean).
 The story side (quest text, Story cards, quest pictures) is [story-ui.md](story-ui.md), the
 right panel and popups [story-popups.md](story-popups.md); art direction and reference looks,
-[art.md](art.md); the Menu and cheats, [ui-options.md](ui-options.md).
+[art.md](art.md); the Menu and cheats, [ui-options.md](ui-options.md). Where everything sits on
+the screen: [web/SCREEN.md](../../web/SCREEN.md).
 
 - **Effect lines, building lines and building card values:** [ui-cards.md](ui-cards.md)
   (split in 289).
@@ -14,8 +15,8 @@ right panel and popups [story-popups.md](story-popups.md); art direction and ref
   the run's (the Arbitrage Engine waits for Market Awareness: Matt, 2026-11-26). ATLAS's card and tracker row wait until he is met in the career (307: his
   first notice). Projects never shows a locked card, but for one case (Matt, Dec 21; 437): a
   faction project opened this timeline and under its funding rank shows locked, with its
-  ranks sentence ([boredom.md](boredom.md)) and progress, no rate buttons. No player-facing text names timelines before
-  the swarm's reveal (1.7): the global projects' section reads "Global" until then.
+  ranks sentence ([ideology.md](ideology.md)) and progress, no rate buttons. No player-facing text names timelines before
+  the swarm's reveal (Deep Space Telescope): the global projects' section reads "Global" until then.
 - **Adversaries view and tracker (Matt, 2026-11-28; 155):** [ui-adversaries.md](ui-adversaries.md)
   (split in 362).
 - **Hide completed (Matt, 2026-11-25).** Research and Projects each have a "Hide completed"
@@ -47,7 +48,7 @@ right panel and popups [story-popups.md](story-popups.md); art direction and ref
   effect text moved into the columns; the engine's `view.ideology_effects` and
   `view.ideology_funding` rows (a per-run tally, display only, saved and out of the
   fingerprint); only what the player has seen is named. The emblem is decorative (no alt beside the
-  heading). Milestones: [boredom.md](boredom.md) (349's track; 423's hover; 437's lock).
+  heading). Milestones: [ideology.md](ideology.md) (349's track; 423's hover; 437's lock).
 - **Panel text (Matt, 2026-12-04; 242; headers rewritten Dec 20, 415).** Every panel intro
   and help line lives in `content/panels.json` (one row each, `place` says where). Every
   panel's and takeover's header is one row (`PanelHeader`, common.tsx): **Title** · its help

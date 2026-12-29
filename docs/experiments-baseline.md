@@ -41,6 +41,8 @@ rerun one tuning arm on the new code before the fresh read (330, 337).
 - **A content or config what-if** (a readonly item included): a copy as above, edit its
   `content/` or `configs/`, rebuild there with an absolute `CARGO_TARGET_DIR`
   ([README](../README.md#build-and-test)), run from it. A `--set` is enough for a param.
+  **Two moves are two copies** (562): a row's place and another's price each get a copy with that edit
+  alone, played on the same seeds, so a cause is shown and not guessed (550 moved both at once and blamed the wrong one).
 - **Another plan file, same binary:** `econ_arc` is built in (`agents/plan.rs`); the
   `author` knob `plan=<path>.json` plays a plan file instead (the path from the working
   directory; a farm read's from its file tree, docs/farming.md), with no rebuild.

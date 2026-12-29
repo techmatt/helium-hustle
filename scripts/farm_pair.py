@@ -5,7 +5,8 @@
     python scripts/farm_pair.py win NAME=FILE ...                each side's first win
 
 The first prints a table an arm, a row a measure and a column a timeline: the base's mean, the arm's
-difference from it and, in brackets, that difference's SE. It pairs the careers that both reached the
+difference from it and, in brackets, that difference's SE. A last line names every measure that moved by
+more than 3 SE, those `--keys` leaves out of the table too. It pairs the careers that both reached the
 timeline (after `--stop-won` they are fewer each time: the `careers` row).
 
     -t A-B       only timelines A to B
@@ -33,6 +34,7 @@ from falls import first_fall
 from farm_diff import careers
 
 NEVER = 99
+MOVED_SE = 3
 PROJECTS = Path(__file__).resolve().parent.parent / "content" / "projects.json"
 # What a `--lean` read leaves empty: blank in the table, never a false 0.
 LEAN_EMPTY = ("market", "ship_funding", "projects_paid")
@@ -55,6 +57,7 @@ def drydocks(f):
 
 MEASURES = {
     "credits k": lambda f: float(f["end"]["credits_earned"]) / 1000,
+    "Promotes": lambda f: f["market"]["promotes"],
     "command credits k": lambda f: float(f["market"]["command_credits"]) / 1000,
     "launches": lambda f: float(f["end"]["launches"]),
     "first launch day": lambda f: f["market"]["first_launch"][0] if f["market"]["first_launch"] else None,
@@ -159,6 +162,14 @@ def cell(pairs):
     return f"{number(mean(x for x, _ in pairs))} {diff if diff.startswith('-') else '+' + diff}{se}"
 
 
+def moved(pairs):
+    """Whether the mean difference is more than `MOVED_SE` of its SEs from 0 (the same change on every seed is)."""
+    if len(pairs) < 2:
+        return False
+    d = [y - x for x, y in pairs]
+    return abs(mean(d)) > MOVED_SE * stdev(d) / len(d) ** 0.5
+
+
 def compare(base, arm, columns, wanted):
     """The table of one arm. A column is the timelines it averages over, those both careers played."""
     (base_name, xs), (arm_name, ys) = base, arm
@@ -173,12 +184,15 @@ def compare(base, arm, columns, wanted):
     heads = [f"t{c[0]}" if len(c) == 1 else f"t{c[0]}-{c[-1]}" for c in columns]
     print("\n| Measure | " + " | ".join(heads) + " |\n|" + "---|" * (len(columns) + 1))
     print("| careers | " + " | ".join(str(len(both[c])) for c in columns) + " |")
-    for name, get in wanted.items():
-        cells = []
-        for c in columns:
-            found = [(value(x, ts, get), value(y, ts, get)) for x, y, ts in both[c]]
-            cells.append(cell([p for p in found if None not in p]))
-        print(f"| {name} | " + " | ".join(cells) + " |")
+    far = []
+    for name, get in {**MEASURES, **wanted}.items():
+        pairs = [[p for x, y, ts in both[c] if None not in (p := (value(x, ts, get), value(y, ts, get)))] for c in columns]
+        if name in wanted:
+            print(f"| {name} | " + " | ".join(map(cell, pairs)) + " |")
+        at = [h for h, ps in zip(heads, pairs) if moved(ps)]
+        if at:
+            far.append(f"{name} ({', '.join(at)})")
+    print(f"\nMoved by more than {MOVED_SE} SE: {'; '.join(far) or 'nothing'}")
 
 
 def wins(sides):

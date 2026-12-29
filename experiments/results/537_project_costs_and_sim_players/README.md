@@ -90,21 +90,14 @@ prices by a quarter) ran at about 820,000 credits: 51% now, 72% as proposed.
 
 ## Who buys what, when
 
-Share of 48 careers that finish it, with the median year and run (full table, every player: `use.txt`). Always 1 to 2% of a
-timeline's credits each from timeline 2, 2 to 10% in timeline 1.
+Each project's share of 48 careers, median year and run: `use.txt`. Mostly 2% of a timeline's credits or
+less from timeline 2 (casual up to 4%), 2 to 9% in timeline 1 (casual up to 19%).
 
-| Project | skilled Nationalist t2, t3 | medium Nationalist t2, t3 | casual t2, t3 |
-|---|---|---|---|
-| Foundation Grant | all, year 4, run 1; all, year 3, run 1 | all, year 4, run 1; all, year 3, run 1 | all, year 5, run 1; all, year 6, run 1 |
-| Blueprint Archive | all, year 5, run 1; all, year 4, run 1 | all, year 4, run 1; all, year 3, run 1 | all, year 16, run 2; all, year 4, run 1 |
-| Deep Space Telescope | all, year 17, run 2; all, year 25, run 2 | all, year 24, run 2; all, year 29, run 2 | all, year 35, run 3; all, year 23, run 2 |
-| Market Cornering | 98%, year 24, run 2; all, year 29, run 2 | 98%, year 27, run 2; all, year 32, run 2 | none |
-| Speculator Dossier | all, year 48, run 3; all, year 31, run 2 | all, year 50, run 3; all, year 28, run 2 | none |
-| Lunar Cartography | 94%, year 51, run 3; 96%, year 33, run 2 | 81%, year 54, run 3; all, year 32, run 2 | none |
-
+- Everyone finishes the Grant, the Blueprint Archive and the Telescope from timeline 2, the first two mostly in run 1.
+- In timelines 2 and 3, 81% or more of skilled and medium Nationalists add Market Cornering, the Dossier and Cartography, in run 2 or 3; casual none.
 - The Research Archive: 98 to 100% of Rationalists from timeline 2 (year 55, run 4, then year 43, run 3). The Treaty and the Consciousness Act: no player.
 - Artificial Cognition: 98 to 100% in timeline 1 (year 74, run 6; casual year 86, run 7), then almost never.
-- No player finishes any of the other nine.
+- No player finishes any of the other ten.
 
 ## Project achievements
 
@@ -134,23 +127,18 @@ casual −14 (5).
 
 ### What changed since 519, and what each asked of the players
 
-| Rules change | What the players needed |
-|---|---|
-| Prices ×0.75, waves every 45 days, engines slower (525); land ×1.5 (520) | nothing: they read prices, takes, engines and land off the rules |
-| Projects 1.5 to 80 times dearer (537) | the judge: a project is bought by its return over the time left, or skipped. Before, a fixed list came first and the rest went cheapest first |
-| Buy Power 30 for 20, the Receiver 40 for 40 (521) | the Receiver's saving counted on the power programs buy, not on all energy made |
-| Theorize as the Rationalist's tool, linear ranks (521, 522) | more science work in a run, which showed the science deadlock below |
-| The stipend (536), last credits to the shipyards (526, 528), variables (524, 527), achievements (532, 533, 534) | nothing in play |
-
+- **Projects 1.5 to 80 times dearer (537):** the judge: a project is bought by its return over the time left, or skipped. Before,
+  a fixed list came first, then the cheapest.
+- **Buy Power 30 for 20, the Receiver 40 for 40 (521):** the Receiver's saving counted on the power programs buy, not on all energy made.
+- **Theorize as the Rationalist's tool, linear ranks (521, 522):** more science work, which showed the science deadlock.
+- **Nothing** for 520, 524-528, 532-534 and 536: prices, takes, engines and land are read off the rules.
 - **The science deadlock** was most of the Rationalist's and Humanist's loss. A project two science short, with four
   processors, asked for less than a day's Buy Science, which rounded to none; the run then waited to its end. It hit 43% of a
   skilled Humanist's runs in timeline 2.
 - **An Insight** was counted at 20 credits, now 1: Artificial Cognition was rebought every timeline for 33 fleet less.
-- Tried again under these rules and left as they were: the share of Promotes and of engines, the growth pace, one to four projects
-  at once for medium.
+- **Tried, left as they were:** the share of Promotes and of engines, growth pace, medium's one to four projects at once.
 
 ### The tiers' guard
 
-It counted projects finished by run 3 and was red on 12 of 16 seeds, and on all four tried at part 1's commit with the old players. No
-stall: casual, which counts only credits, finishes the Grant at the end of run 3, medium and skilled early in run 4.
+It counted projects finished by run 3 and was red on 12 of 16 seeds with no stall: casual finishes the Grant late in run 3, the rest early in run 4.
 It now counts quests done (a default; Matt's ruling to make). Red on 0 of 16, but all 16 tie, so it only catches a tier that stalls.

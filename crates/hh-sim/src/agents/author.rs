@@ -108,7 +108,7 @@ pub(crate) const PROJECTS: &[&str] = &[
 /// Act-ending capstones (177), each with the quest it completes: while that quest
 /// is not yet done, funded before the other non-`run` projects, from what is on
 /// hand. A later timeline's rebuild is not one.
-/// 258: Artificial Cognition, Act 2's economic goal (2.2), is funded the same way.
+/// 258: Artificial Cognition, Act 2's economic goal, is funded the same way.
 pub(crate) const CAPSTONES: &[(&str, &str)] =
     &[("deep_space_telescope", "qdeep_space_telescope"), ("artificial_cognition", "qartificial_cognition")];
 
@@ -404,7 +404,7 @@ impl Author {
     /// else at full. At sparse looks (`sparse`) it also pauses a building whose
     /// every product sits at its cap, with no pad taking it and no building
     /// eating it, while another building is short of an input it eats: three
-    /// Smelters at a full titanium store ate the regolith 1.3's Refinery needed
+    /// Smelters at a full titanium store ate the regolith Full Load's Refinery needed
     /// for a whole look (154). Never a power maker.
     /// (406) While `hold` (a launch waits on its energy, `launch_energy_short`), every maker
     /// with energy upkeep pauses too, so the launch's energy gathers.
@@ -569,8 +569,8 @@ impl Author {
                 continue;
             }
             // A price part no owned building makes and no command buys: its maker first
-            // (317: a Research Lab's circuits in a launch-only Act 2 economy walled quest
-            // 2.1 for a whole timeline, the planner's model not seeing circuits unmade).
+            // (317: a Research Lab's circuits in a launch-only Act 2 economy walled The
+            // Lunar Frontier for a whole timeline, the planner's model not seeing circuits unmade).
             let wall = {
                 let v = p.view();
                 v.building(&t).and_then(|b| {
@@ -743,7 +743,7 @@ impl Author {
                     match res.as_str() {
                         // The planner's research waiting keeps the science (170: a
                         // project's share of it over a casual gap left run 1 at the
-                        // Blueprints wherever 1.4 opened the projects first).
+                        // Blueprints wherever Supply Line opened the projects first).
                         "science" if plan_research_waits => Fx::ZERO,
                         "science" => max,
                         // All on hand, at most the cap (they come before the next

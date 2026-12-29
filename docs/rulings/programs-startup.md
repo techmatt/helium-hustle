@@ -51,7 +51,7 @@ The lines as implemented: [rules/programs-verbs.md](../rules/programs-verbs.md).
   A stays as the start has it. Only these: a named save, an autosave, a restart point, an import,
   a backup and Set current quest keep the Program A they hold. **The saved Act 2 starts own the three
   program researches and both fast speeds (Matt, Dec 29; 563)**, for good: Act 2 start, Mid-Act 2 and
-  Set current quest's 2.1 (the same moment as Act 2 start), so Metaprogramming's lines run on them from
+  Set current quest's The Lunar Frontier (the same moment as Act 2 start), so Metaprogramming's lines run on them from
   the first day. Granted on the saved game only; the generalist, its career, an Act 1 quest's
   checkpoint (it owns what its player bought) and `telescope_run` don't change. *Defaults (476):* the grant is a cheat
   action, `kept_research`; the developer's Telescope run loads no startup program.

@@ -63,7 +63,7 @@ below zero: the Recreation Dome's small cut × the Nationalist factor, well unde
 **Other sources.** Each command execution adds its flat `boredom` (or the replacement a
 completed project gives it: the AI Consciousness Act's small relief on Introspect, 283), and Dream and Theorize
 take boredom away, never
-below zero; see [commands.md](commands.md) and [dream.md](dream.md). Quest 2.1 The Lunar Frontier takes a
+below zero; see [commands.md](commands.md) and [dream.md](dream.md). The quest The Lunar Frontier takes a
 flat amount off once a career ([events.md](events.md), *Quest completion*). With its Serenity talent (497)
 each full pad's launch does too, a flat amount ([shipments.md](shipments.md), *A launch*). Boredom is never a
 command product, so it never causes the output-cap skip (Theorize's science can: a

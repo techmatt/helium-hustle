@@ -114,7 +114,7 @@ impl Generalist {
         // asks for science.
         // (Research waits when the labs make its science within [`RESEARCH_REACH_DAYS`], when
         // the main program would buy its science ([`Self::buys_science_for`]), or when it is
-        // the objective's own (2.1's Proving Grounds Charter, before any lab). Any research
+        // the objective's own (The Lunar Frontier's Proving Grounds Charter, before any lab). Any research
         // left open held the funnel shut for good; the funnel open over cheap research
         // starved the first research.)
         let reach = amount(v, "science") + made_a_day(v, "science").mul_int(RESEARCH_REACH_DAYS);

@@ -31,7 +31,7 @@ One tick is one day; a year is `modules.economy.params.days_per_year` days. Noth
 
 - **Act 1 is one run** (288): no boredom cap (so no clamp from above, no forced retirement,
   and `L` unbounded by boredom), no escalation (`e^Y` is 1) and no chosen retirement. The run
-  ends, by a retirement, on the day quest 1.7's Deep Space Telescope completes; that run
+  ends, by a retirement, on the day the Deep Space Telescope completes; that run
   sets no `best_run_*` record. Runs
   counted below are Act 2's and later. **Built.**
 - **A run** (from Act 2) starts at day 0 and ends at a retirement: forced on the day boredom
@@ -61,7 +61,7 @@ One tick is one day; a year is `modules.economy.params.days_per_year` days. Noth
 - **The calendar.** `t` is the calendar day: days since the first day of `T.start_year`, so
   the year is `T.start_year + floor(t / days_per_year)`. `day_of(y) = (y − T.start_year) ×
   days_per_year`. **Draft.**
-- **A timeline** starts the day quest 1.7's Deep Space Telescope first completes (timeline 1,
+- **A timeline** starts the day the Deep Space Telescope first completes (timeline 1,
   after that tick's Act 1 retirement, at `t0 = day_of(T.act2_year) − 1`, then +1 that tick,
   so Act 2's first run's day 0 is `day_of(T.act2_year)`, 2120's day 1), and afterward on the tick the one before ends (at
   `t0 = 0`). On the first tick with `t ≥ A` (`timeline::tick`, the day's last step, after
@@ -146,7 +146,7 @@ day `rate(d*) > ρ`, `L` solves
 Bor(L) − Bor(d*) − ρ × (L − d*) = cap
 ```
 
-**One-time relief** (548; 2.1's `relieve_boredom`, 400, once a career): in the run that completes it, what it
+**One-time relief** (548; The Lunar Frontier's `relieve_boredom`, 400, once a career): in the run that completes it, what it
 removes, `min(400, boredom held)`, counts as that much more cap.
 
 Relief holds a run at zero until growth outruns it, then loses to the escalation. **The relief

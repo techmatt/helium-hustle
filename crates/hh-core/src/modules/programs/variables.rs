@@ -768,21 +768,20 @@ pub fn named<'a>(g: &GameState, e: &'a Entry) -> Cow<'a, Entry> {
     };
     if let Some((t, count, up_to_rank)) = funds {
         if let Some(c) = id(g, t).and_then(ideology::fund_command) {
-            out.op = Op::Command { command: c.id.clone(), target: None, count, up_to_rank, above: None };
+            out.op = Op::fund_to(&c.id, None, count, up_to_rank);
         }
         return Cow::Owned(out);
     }
     out.op.map_things(|t| id(g, t).map(str::to_string));
     // 560: a variable holding a good the line names already is ignored: the first place stands.
     if let Op::Act { verb: Verb::Prioritize, target: Some(t), .. } = &mut out.op {
-        use crate::modules::shipments::{goods_target, named_goods};
         let mut once: Vec<String> = Vec::new();
-        for x in named_goods(t) {
+        for x in crate::state::target_names(t) {
             if !once.iter().any(|o| o == x) {
                 once.push(x.to_string());
             }
         }
-        *t = goods_target(once);
+        *t = crate::state::join_target(once);
     }
     Cow::Owned(out)
 }

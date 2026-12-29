@@ -114,7 +114,7 @@ Retire), each axis's best rank and best score in the career are raised to the cu
 Despite the name they are a timeline's: a timeline's end clears them (`timeline::end_timeline`).
 Three `timeline` (global) projects open on the best rank (rank 5 on an axis opens its
 project for the timeline, funded at rank 2 or more: [projects.md](projects.md)), and Act 2's side quest 2.b Friends Everywhere, from timeline 2 on, needs a best rank of 5
-on each axis, so separate runs of one timeline can reach it ([events.md](events.md)). Quest 1.6 Friends in High Places reads
+on each axis, so separate runs of one timeline can reach it ([events.md](events.md)). The quest Friends in High Places reads
 this run's rank instead: 5 on any axis.
 
 **Carried scores and the gap.** A retirement keeps the run's scores in the career, one
@@ -171,7 +171,7 @@ Ideologies panel is open ([programs-readings.md](programs-readings.md)).
 The three axes are fixed ids in code (`content::AXES`), named by content rows:
 `content/commands.json` `fund` effects and `ideology` (Dream, Theorize);
 `content/buildings.json` `ideology` (the Recreation Dome); `content/resources.json` `ideology` (outputs); `content/projects.json` `ideology_rank` unlocks; `content/events.json`
-`ideology_rank_any` (1.6) and `ideology_rank_each` (2.b) conditions and the `ideologies`
+`ideology_rank_any` (Friends in High Places) and `ideology_rank_each` (2.b) conditions and the `ideologies`
 panel (Political Currents event).
 The passives are config (`passive_<axis>`); the milestone projects are content rows.
 

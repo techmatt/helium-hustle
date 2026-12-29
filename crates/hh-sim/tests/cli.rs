@@ -90,7 +90,8 @@ fn root(p: &str) -> String {
 }
 
 /// Medium's spec under the `author` label: the tables' player that ends Act 1's run (288:
-/// the bare `author`, committed to no axis, never funds 1.6's rank and plays on to the cap).
+/// the bare `author`, committed to no axis, never funds Friends in High Places'
+/// rank and plays on to the cap).
 const MEDIUM: &str = "author=medium";
 
 /// A small grid: the given players, the mixed human model, 2 seeds, careers

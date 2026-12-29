@@ -25,7 +25,7 @@ pub use setups::*;
 
 /// The resource Introspect makes (fixed in code).
 pub const INSIGHT: &str = "insight";
-/// The career flag quest 2.2 Artificial Cognition sets on completion (258,
+/// The career flag the quest Artificial Cognition sets on completion (258,
 /// `content/events.json`): Introspect and the Cortex open, for good.
 pub const UNLOCK_FLAG: &str = "introspect";
 /// The modifier key every source of Insight yield names.
@@ -346,7 +346,7 @@ pub fn run_start(g: &mut GameState, mut after: impl FnMut(&GameState, &str)) {
     }
 }
 
-/// Introspect and the Cortex are open: the career flag 2.2 Artificial Cognition sets holds.
+/// Introspect and the Cortex are open: the career flag Artificial Cognition sets holds.
 pub fn unlocked(g: &GameState) -> bool {
     super::career::flag_set(g, UNLOCK_FLAG)
 }

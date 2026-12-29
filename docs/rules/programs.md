@@ -24,7 +24,7 @@ repeat, they never speed a program up (430): its pointer moves at most one coste
 and that line runs once per processor running on it (*Running*).
 
 **Instructions** (`state::Op`; flat, `<verb> <target> [amount]`: docs/rulings/programs.md; every file a new
-kind of line touches: [../extending.md](../extending.md), *A new program line kind*). Every line
+kind of line touches: [../extending-programs.md](../extending-programs.md), *A new program line kind*). Every line
 but the two text lines, a `var` line, `else`, a passed `else if`, `continue`, `break`, `breakpoint` and locked ones (*Locked lines*) costs the program's day, with something
 to do or not:
 

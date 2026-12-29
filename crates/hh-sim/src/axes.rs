@@ -1,6 +1,6 @@
 //! `hh-sim axes`: the committed ideology players (130; on plans, 148), one per axis
 //! at each skill, each playing a career until this run's rank on its axis first
-//! reaches 5 (quest 1.6 Friends in High Places' bar) or `--runs` runs end.
+//! reaches 5 (the bar of the quest Friends in High Places) or `--runs` runs end.
 //!
 //! - **skilled**: the generalist committed to the axis (`agents::skilled`:
 //!   `generalist:commit=k`; 221), from a new game; `--knobs` are the generalist's.
@@ -10,7 +10,7 @@
 //!
 //! Each case prints the run and day rank 5 was first reached, the projects
 //! completed by then, and each run's length and best score on the axis as a
-//! share of the rank-5 score, with the days 1.5 Supply Line was done (`trade@`), Fund
+//! share of the rank-5 score, with the days Supply Line was done (`trade@`), Fund
 //! opened (`fund@`) and each project completed that run (`ba@1012`, from the
 //! career log), then the global projects done at its end (`[ba lc]`). Cases run
 //! in parallel (`--threads`). `--window DAYS` (178) plays each case on from rank 5 to the
@@ -36,7 +36,7 @@ use tables::*;
 /// The rank the players race to.
 const RANK: i64 = career::LANDMARK_RANK;
 
-/// Quest 1.5 Supply Line, whose completion starts 1.6 Friends in High Places.
+/// The quest Supply Line, whose completion starts Friends in High Places.
 const TRADE: &str = "qtrade";
 
 /// A project's initials, for the runs column (`blueprint_archive`: `ba`).
@@ -94,7 +94,7 @@ pub(crate) struct Run {
     pub(crate) cut: bool,
     /// The day its Fund command was first open at a look.
     fund_day: Option<u64>,
-    /// The day quest 1.5 Supply Line was first seen done at a look (Friends in High Places' start).
+    /// The day Supply Line was first seen done at a look (Friends in High Places' start).
     trade_day: Option<u64>,
     /// Global projects completed in the career at its end.
     projects: Vec<String>,
@@ -145,8 +145,8 @@ fn capstone_paid(g: &hh_core::state::GameState) -> BTreeMap<String, Fx> {
         .collect()
 }
 
-/// What a case's run made from rank 5 (1.5 done, 1.6 open) to the retirement that ends
-/// that run (178: the skilled economy the Telescope is sized from), or to its cap.
+/// What a case's run made from rank 5 (Supply Line done, Friends in High Places open) to the
+/// retirement that ends that run (178: the skilled economy the Telescope is sized from), or to its cap.
 #[derive(Debug, Clone, Default)]
 pub(crate) struct Window {
     /// Run day the window began (rank 5 reached).

@@ -35,8 +35,13 @@
 // keeps its tabs, less what the startup program loads over (549): over several runs, save it and mark it
 // (`loadout-menu-N`, then `loadout-startup-N`).
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+
+/** The research kept for good (the program language, the fast speeds): content's rows that set a career flag. */
+const KEPT = JSON.parse(readFileSync(new URL('../../content/research.json', import.meta.url), 'utf8'))
+  .filter((r) => r.effect?.type === 'career_flag')
+  .map((r) => r.id);
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 /** A value quoted for an evaluated expression. */
@@ -222,6 +227,8 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
     if (!ok) throw new Error(`nothing to click at ${sel}`);
   };
   const click = clickWith ?? plainClick;
+  // Sets a field and fires `input` (a select: `change`). A NumberField commits on `change`, so it never
+  // takes this value: dispatch a `change` on it after.
   const setValue = (sel, value) =>
     evaluate(`(() => {
       const el = document.querySelector(${q(sel)});
@@ -325,7 +332,7 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
   /** Owns the program language and both fast speeds for good, free, as the saved Act 2 starts
    * do (563): for a check of program lines or of 50x and 200x in any other game. */
   const ownKept = async () => {
-    for (const research of ['programming', 'conditional_logic', 'metaprogramming', 'accelerated_scheduling', 'priority_scheduling'])
+    for (const research of KEPT)
       if (!(await cheat({ kind: 'kept_research', research }))) throw new Error(`the kept_research cheat refused ${research}`);
   };
   /** Sets boredom to `amount`. */
@@ -514,8 +521,8 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
     await sleep(settle);
     await waitFor(READY, `the page at ${what}`, readyMs);
   };
-  /** Into Act 2 with the calendar running, paused: `quest`'s saved checkpoint (default 2.1
-   * The Lunar Frontier, 2120; an Act 1 one, such as the Telescope's `qdeep_space_telescope`,
+  /** Into Act 2 with the calendar running, paused: `quest`'s saved checkpoint (default The
+   * Lunar Frontier, 2120; an Act 1 one, such as the Telescope's `qdeep_space_telescope`,
    * has its quests completed by cheat until the Telescope's ends Act 1's run), everything over it cleared, a day jumped. `onLoad` runs once the checkpoint
    * is up; `on` and `jump` (default `heldJump`) as for `clearModals` and `toFirstContact`. */
   const toAct2 = async ({ quest = 'qexperiments_service', onLoad = async () => {}, on, jump: jumpBy = heldJump } = {}) => {
@@ -614,7 +621,7 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
     await sleep(60);
   };
   /** Into Act 2 with Cheats off, paused, for a check of what a player has not unlocked yet:
-   * every other route starts from 2.1's checkpoint, which owns the program language (563).
+   * every other route starts from The Lunar Frontier's checkpoint, which owns the program language (563).
    * Starts `scenario`, runs `inAct1` once its first quest is done (Research open), then
    * completes quests through the debug hook until the calendar shows. */
   const toAct2Plain = async ({ scenario = 'rich', inAct1 = async () => {}, on } = {}) => {

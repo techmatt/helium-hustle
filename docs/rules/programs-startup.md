@@ -7,7 +7,7 @@ Rulings: [rulings/programs-startup.md](../rulings/programs-startup.md).
 
 **A run that starts with it** (564; `Run.startup_loaded`): the startup program loaded into Program A at
 the run's start, or Program A holding it, saved, after a Load by hand or a new Startup mark before the
-run's first day (Matt; a "New game from…" start's load is one). The quests 2.5 and 2.7 ask for it ([events-conditions.md](events-conditions.md)).
+run's first day (Matt; a "New game from…" start's load is one). The quests Letting Go and The Base Runs Itself ask for it ([events-conditions.md](events-conditions.md)).
 
 With Metaprogramming researched, the player may mark one saved program as **startup**
 (`Career.startup`, a library slot; absent while none; action `set_startup {loadout}`, null

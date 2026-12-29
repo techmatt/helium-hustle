@@ -130,8 +130,8 @@ pub(super) fn standing_cycle(
     // next look (154: a look leaves no input for the next one), `loads` capping
     // the overbuy a cycle.
     // Not held to the credits past the price at the look, as the hand plan's
-    // are: the cycle buys from what it earns during the gap (capped that way, 1.3
-    // came a look later under `loads` 30-60 on seeds 0, 100-103; 154).
+    // are: the cycle buys from what it earns during the gap (capped that way, Full
+    // Load came a look later under `loads` 30-60 on seeds 0, 100-103; 154).
     if let Some(b) = target.and_then(|t| v.building(t)) {
         for (res, cmd) in roles::input_bridges() {
             let rate = if made(v, res) { rate(v, res).max(Fx::ZERO) } else { Fx::ZERO };

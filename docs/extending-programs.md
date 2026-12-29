@@ -1,0 +1,65 @@
+# Extending the program language
+
+What a new reading, line, comparison, field or verb of the program language touches, split from
+[extending.md](extending.md) (567; everything else a change to the engine touches, and how paths are written here). The rules:
+[rules/programs.md](rules/programs.md).
+
+**A new program reading** touches `state::Reading` (`describe`, and `researched` for a
+research-gated one), `programs/checks.rs` (`check_line`; `locked` for a gated one) and
+`programs/interpreter.rs` (`reading`), `program_text.rs` and `program_text/write.rs` (its text both ways), `view/programs.rs` (`readings`, the editor's
+list), the web
+`Reading` type (`engine.ts`) and `readingLabel` (`ui/programWords.ts`), and
+`docs/rules/programs-readings.md`; `npm run check` is the only check on the web two.
+
+**A new program line's words.** `all` for what the player has and could count, `max` for the
+highest setting allowed ([rulings/programs-meta.md](rulings/programs-meta.md)); a longer form of a listed
+instruction goes in its entry's `forms` (`with_forms`), not beside it.
+
+**A new program line kind** (as `else`). Many `match`es on `Op` end in a wildcard arm, so the compiler names
+only some of the sites: start from `git grep "Op::Else"` (blocks) or the kind nearest the new one. In `hh-core`:
+
+- `state/program.rs`: the `Op`; `describe`, `is_text`, `is_free_control`, `opens_block`; `uses` and `things` if it
+  names things or variables; `Program::top` (`state/tab.rs`) if it stands only at the top (`var`).
+- `modules/programs/`: `checks.rs` (`check_line`, `names_exist`, `feature_locked`, `locked`; `Block`, its
+  `place_error` and `settle` if it opens or joins a block or has a fixed place), `interpreter.rs` (`pass_free` for a
+  free line, `run_line` for one that costs a day, `step`), `blocks.rs` (`jump_loop`, `check_block`, `pass_done`; a
+  block line also `body_end`, `loops_around`, `land`, `jump_body`; the pointer keeps no record of how it
+  reached a line, so one that must know saves it, as `Program.else_if` does), `edit.rs` (`edit_program`),
+  `variables.rs` and `lists.rs` if it names or sets a variable or a list.
+- `program_text.rs` (`read_line`, `parse_plain`, `inline_lines`) and `program_text/`: `names.rs` (`unmark`; a
+  `NAME = ...` or `var` form's parser), `write.rs` (`op_text`), `complete.rs`, `instructions.rs`.
+- `program_highlight.rs` (`CONTROL` or `VERBS`), `program_hovers.rs` (`read`), `view/programs.rs` (`condition_view`
+  for one with a condition, `line_name`, `status`, `texts`), `cheat.rs` `PROGRAMMING_FLAGS` for its own unlock flag.
+- Tests: `tests/block_shapes.json` (a block's shapes) and `var_line_words.json` (which lines are `var` lines) hold
+  the page's copy of the rule to the engine's, read by `web/scripts/unit/programEdits.mjs` too (its `lines()` writes
+  the kinds it knows).
+
+In `web/src`: `Op` (`engine.ts`), `ui/programWords.ts` (`lineText`), `ui/ProgramLogic.tsx` (`LogicBody`),
+`ui/ProgramLines.tsx` (the row; `NEVER_FAIL`), `ui/programEdit.ts` (block shapes, `insertLine`), `ui/Gutter.tsx`
+(`entryStatus`, `freeTitle`), `ui/Instructions.tsx` (`HELP_CARDS`), `ifHistory.ts` (`ifFired`) and
+`content/panels.json`. In `hh-sim`: `agents/loadout.rs` (`line`), `handsfree/set.rs` (`parse_program`),
+`handsfree/hand.rs` (`hand_actions`; `hand_over` for an unlock flag), `timelines.rs` (`program_entries`, a program's length). Docs:
+`rules/programs.md`, `rules/programs-actions.md` (what `set_program` refuses). `scenario.rs` takes command lines only.
+
+**A variable's view** (`VariableView`): the page reads `start` and `by` in `ui/VariablesPanel.tsx`, `by` and
+`start_name` in `ui/ProgramLogic.tsx`, `start` in `ui/programEdit.ts`.
+
+**A new comparison** touches `state::Cmp` (`symbol`), `program_text.rs` (`clause`'s
+`cmp_of`), `Cmp::test`, the comparison loop in `crates/hh-core/src/tests/logic.rs`,
+the web `Cmp` (`engine.ts`) and `CMPS` (`ui/programWords.ts`), the form line in
+`agents/loadout.rs`'s doc, and `docs/rules/programs-readings.md`.
+
+**A new optional field on a line** (as 561's `above` on `Op::Command`): build lines with `Op::command`, or
+`Op::fund_to` for an `up to rank`, never a literal, so a field is added in one place. Then `program_text.rs` and `write.rs`, `complete.rs`,
+`checks.rs`, `edit.rs`, `variables.rs`, `program_hovers.rs`, and the page files a line kind touches (above).
+
+**A new program verb** (as 560's `prioritize`): the compiler finds the matches on `Verb`; these it doesn't.
+A verb of several targets keeps them in one string through `target_names`, `join_target` and `repeated_name` (`state/program.rs`):
+- **Engine** (`crates/hh-core/src`): `Op::things` and `map_things` (`state/program.rs`) if it names a
+  thing a variable may hold; `parse_plain` (`program_text.rs`); in `program_text/`, `KEYWORDS`
+  (`names.rs`), `instructions.rs` and, for several targets, `complete.rs`; `VERBS`
+  (`program_highlight.rs`); `verbs` (`view/programs.rs`); `hand_act` (`modules/achievements.rs`), if it
+  does what a player could only do by hand.
+- **Page** (`web/src`): `Verb` in `engine.ts`; `ui/programWords.ts`, `ui/programEdit.ts`
+  (`namesVariable`), and its card in `ui/Instructions.tsx` with a `programs.<id>_help` row in
+  `content/panels.json`.

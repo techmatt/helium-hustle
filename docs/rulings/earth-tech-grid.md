@@ -22,9 +22,9 @@ generated from content; how the special ones work: [rules/earth_tech_rows.md](..
   checked against the params (Matt, Dec 15; 374); per-run bonuses on cheap commands stay
   tiny. **Names:** nothing is named that the design doesn't name. **Off limits:** the Tachyon
   Condenser, Neodymium Mine and Dyson Foundry (Act 3+ placeholders until designed). **Artificial Cognition**
-  (Society R1 since 289, swapped with the Meditation Garden at R2 so main quest 2.2 doesn't
+  (Society R1 since 289, swapped with the Meditation Garden at R2 so its main quest doesn't
   wait on a late row; Matt, 2026-12-07) is the Earth Tech tutorial: its project's unlock moves from the quest to the
-  row, the quest (2.2, "Know thyself") points there and still completes on the project, and
+  row, the quest Artificial Cognition points there and still completes on the project, and
   the row shows its name from the start (270's flag). *(defaults, 271, open to Matt)* A
   "[research]" row opens a science-priced research item (Research panel, kept per run as all
   research is) rather than giving the effect itself; Fringe R8 is a `forever` project whose

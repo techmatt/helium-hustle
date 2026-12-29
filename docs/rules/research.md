@@ -47,7 +47,7 @@ in an earlier run of this timeline (`career.researched`), each live `research_di
 Research Archive's, any category). Research known only from an ended timeline gets no discount. Each product is floored once (the [rounding rule](numbers.md#rounding)). The
 Research card shows the price before these discounts struck through, its cut on hover.
 
-**Buying** checks, in order: the `research` panel is enabled this run (quest 1.1 First Light's completion opens
+**Buying** checks, in order: the `research` panel is enabled this run (First Light's completion opens
 it, [events.md](events.md); the nav's Research tile shows with it); not already bought this
 run; visible; its `requires` item
 bought this run, or, one kept for good (`career_flag`), in any run (452), if it names one; science at least the price. Then science falls by the
@@ -100,9 +100,8 @@ count as bought from day 0 of every run while the project counts as completed ([
   shown while Earth Tech's Fuel Cell Array part is held): Fuel Cell Arrays ×1.5.
 - `career_flag` (`flag`): buying it sets the career flag `flag`, which retirements and a
   timeline's end keep (research lasts a run or forever, never a timeline: Matt, Dec 4;
-  message 8082); while the flag holds the item never shows. Programming (visible once quest 1.6
-  Friends in High Places starts, from then on, category *Programs*) sets
-  `programming`. The `programming` flag shows
+  message 8082); while the flag holds the item never shows. Programming (visible once Friends in High
+  Places starts, from then on, category *Programs*) sets `programming`. The `programming` flag shows
   the Programs nav tile (`nav.json`, a `flag` condition) and with it the Programs view (the
   text and block editors, the all-instructions panel), and Conditional Logic needs it; the right
   column's program, Add to Program and loadouts are open without it.
@@ -115,8 +114,8 @@ count as bought from day 0 of every run while the project counts as completed ([
   opens 50x; **Priority Scheduling** (placeholder name; visible once that is set, `requires` it)
   sets `fastest_speed`, which opens 200x. `programs::SPEED_FLAGS` pairs each speed with its flag;
   the view's `speed_max` is the fastest open now, for the speed buttons, their keys and `set
-  speed` (display only; no rule of play reads it). So all five are on sale in Act 1 from quest
-  1.6, for science alone, and stay on sale until bought. Electrochemistry is
+  speed` (display only; no rule of play reads it). So all five are on sale in Act 1 from
+  Friends in High Places' start, for science alone, and stay on sale until bought. Electrochemistry is
   an Industry Earth Tech row since 248 ([earth_tech.md](earth_tech.md)). The UI marks every
   career-flag item with the gold ∞ Kept chip.
 

@@ -427,7 +427,7 @@ impl Generalist {
     /// The research the objective needs: a rank's Fund command's, then (once that is done)
     /// its axis's tool command's (245).
     pub(super) fn focus(&self, v: &View) -> Option<&'static str> {
-        // The quest's building behind research (272: 2.1's Proving Grounds behind its
+        // The quest's building behind research (272: The Lunar Frontier's Proving Grounds behind its
         // Charter): that research.
         if let Aim::Build(id) = &self.aim {
             return building_research(v, id);

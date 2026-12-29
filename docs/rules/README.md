@@ -1,7 +1,7 @@
 # Rules
 
 The rules as implemented, rules revision **249** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
-History: [../rules-history.md](../rules-history.md).
+History: [../rules-history.md](../rules-history.md). The page's layout: [web/SCREEN.md](../../web/SCREEN.md); its views: `docs/ui/`.
 
 Act 1 is the Godot build's **Arc 1** ported into `hh-core` (revisions 2 and 3; where its
 data and prose disagreed the data won: each page's *Port notes*,

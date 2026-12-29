@@ -12,8 +12,9 @@ threads. The first win and the first wave 1 won, from a farm's `timelines --json
 
 **What a wave leaves** (555): `hh-sim battle left --fleets F.json [--at 1.0,1.2,1.5] [--rank R] [--seeds N]`
 plays each fleet, sized to each ratio, against each wave: strength left played against
-the estimate, and its word; 9 fleets × 3 waves × 3 ratios × 24 seeds in seconds. Whole arrivals, the word against the wins:
-`experiments/results/555_fleet_strength_and_battle_view/chain.py`.
+the estimate, and its word; 9 fleets × 3 waves × 3 ratios × 24 seeds in seconds. Whole arrivals:
+`hh-sim battle arrival --fleets F.json --rank R --per-wave [--at 1.0,1.5,2.0]` prints each wave's estimate and word
+beside the fights, each fleet sized to those multiples of wave 1's strength, so no script restates the formulas (567).
 
 **Win rates by ratio** (278): `hh-sim odds collect` keeps every arrival wave's start from skilled
 careers (`--knobs K=V`; 12 seeds × 4 timelines ~2 min on 6
@@ -33,7 +34,9 @@ fights) ~50 s on 3 threads. A
 
 **A wave's size** (559): replay the fleets a farm's careers brought through each trial config first
 (`experiments/results/559_wider_wave_two/fights.py replay`; 100 fleets × 5 configs × 16 seeds ~1 min on 2 threads),
-and farm careers only for the size it picks.
+and farm careers only for the size it picks. The same script's `arm` writes a trial config, `even` reads each wave's
+even point and the `threat` that puts it at 1, `chain` the fleet needed, by the formula and played (30 seeds a point in 559).
+The results go in [scaffold-battle.md](scaffold-battle.md), *The three waves*, alone.
 
 **Arms of `configs/battle.json`** (337): any hh-sim read takes `--battle-config F`, farm
 reads too; no rebuild or off-branch commit. A `waves.swarm_scale` arm refits `strength_scale` (old scale × old strength ÷ new):

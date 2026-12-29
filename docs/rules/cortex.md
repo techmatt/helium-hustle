@@ -8,7 +8,7 @@ branch and tier, with the bridges and Theorems, is generated from content:
 
 ## Rules
 
-**The unlock.** Quest 2.2 Artificial Cognition completes with the first completion of its
+**The unlock.** The quest Artificial Cognition completes with the first completion of its
 global project ([projects-rows.md](projects-rows.md); opened by its Earth Tech row) and sets the career flag `introspect`, which opens
 the Introspect command and the Cortex for every later run and timeline (258). The project is
 `timeline`-scoped: a timeline's end takes it, and while completed its reward,
@@ -172,7 +172,7 @@ Insight record, [timeline-records.md](timeline-records.md)).
 ## Content
 
 `content/cortex.json` (sectors, nodes, Theorems), `content/cortex_effects.json`; the
-`insight` resource, the Introspect command, the Artificial Cognition project and quest 2.2. Fixed in code
+`insight` resource, the Introspect command, the Artificial Cognition project and quest. Fixed in code
 (`cortex.rs`): `insight`, the `introspect` flag, `insight_yield_mult` and the
 talent keys; in
 `earth_tech::gain_mult`, the four track keys.

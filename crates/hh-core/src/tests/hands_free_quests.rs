@@ -1,5 +1,5 @@
-//! 564: Act 2's quests that teach programs, hands-free play and dreaming (2.3 Parallel
-//! Processing, 2.5 Letting Go, 2.7 The Base Runs Itself, the side quest 2.i Electric Sheep),
+//! 564: Act 2's quests that teach programs, hands-free play and dreaming (Parallel
+//! Processing, Letting Go, The Base Runs Itself, the side quest 2.i Electric Sheep),
 //! and the skip past them.
 
 use super::support::{buy, cheat, lines, own, retire};
@@ -66,7 +66,7 @@ fn shown(r: &Rules, g: &GameState) -> (&'static str, Vec<bool>) {
     (q.run.unwrap().standing, q.sub_objectives.iter().map(|s| s.done).collect())
 }
 
-/// Past both of 2.5's numbers.
+/// Past both of Letting Go's numbers.
 fn pass_letting_go(g: &mut GameState) {
     g.run.stats.credits_earned = f("5000");
     own(g, "solar_panel", 12);
@@ -112,7 +112,7 @@ fn parallel_processing_counts_programs_already_running() {
     assert_eq!(active(&g), "qfeed_the_yards");
 }
 
-/// Parts met in two different runs don't complete 2.5; both in one do.
+/// Parts met in two different runs don't complete Letting Go; both in one do.
 #[test]
 fn letting_go_wants_both_parts_in_one_run() {
     let r = rules();
@@ -132,7 +132,7 @@ fn letting_go_wants_both_parts_in_one_run() {
     assert_eq!(active(&g), "qearths_armada");
 }
 
-/// A run already past the numbers completes 2.5 as it opens; one that ended before doesn't.
+/// A run already past the numbers completes Letting Go as it opens; one that ended before doesn't.
 #[test]
 fn letting_go_counts_the_run_it_opens_in_and_none_before() {
     let r = rules();
@@ -227,8 +227,8 @@ fn an_action_by_hand_ends_a_run_for_letting_go_and_is_named() {
     assert_eq!(shown(&r, &g).0, "counts");
 }
 
-/// 2.7 opens in timeline 1 as Armada completes, its three parts hold in one run, and First
-/// Encounter follows it once Earth has fallen.
+/// The Base Runs Itself opens in timeline 1 as Armada completes, its three parts hold in one
+/// run, and First Encounter follows it once Earth has fallen.
 #[test]
 fn the_base_runs_itself_opens_in_timeline_1_and_first_encounter_follows() {
     let r = rules();
@@ -250,8 +250,8 @@ fn the_base_runs_itself_opens_in_timeline_1_and_first_encounter_follows() {
     assert_eq!(active(&g), "qfirst_encounter");
 }
 
-/// Beating wave 1 with 2.5 to 2.7 unfinished completes them, marked as skipped with no note,
-/// and opens the Ships group. (The page's one popup: web/scripts/unit/story.mjs.)
+/// Beating wave 1 with Letting Go to The Base Runs Itself unfinished completes them, marked as
+/// skipped with no note, and opens the Ships group. (The page's one popup: web/scripts/unit/story.mjs.)
 #[test]
 fn a_won_wave_1_skips_the_teaching_quests_and_opens_the_ships_group() {
     let r = rules();
@@ -352,7 +352,7 @@ fn a_sim_player_skips_only_the_teaching_quests() {
     }
 }
 
-/// A startup program of a few lines finishes 2.5 in a run nobody touches.
+/// A startup program of a few lines finishes Letting Go in a run nobody touches.
 #[test]
 fn a_small_startup_program_finishes_letting_go() {
     let r = rules();

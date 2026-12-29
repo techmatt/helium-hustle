@@ -1,5 +1,5 @@
 // Saved debug checkpoints (Matt, 2026-12-01; 193): games the skilled sim player played
-// natively, one as each Act 1 quest starts and Act 2's first (2.1, 234), and a few named
+// natively, one as each Act 1 quest starts and Act 2's first (The Lunar Frontier, 234), and a few named
 // ones with debug overrides,
 // written by `hh-sim checkpoints make` into `public/checkpoints/` (docs/checkpoints.md).
 // The Menu loads one (New game from…, Set current quest) instead of playing to it in the page. No rules here: a file is

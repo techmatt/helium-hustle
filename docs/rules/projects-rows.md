@@ -9,19 +9,19 @@ group: [projects-ships.md](projects-ships.md).
 ## The rows
 
 Draft rows (049): the
-Deep Space Telescope, Act 1's capstone (offered once quest 1.7 is active; its first
-completion completes 1.7 and ends Act 1's one run, [career.md](career.md); rebuilt each
+Deep Space Telescope, Act 1's capstone (offered once its quest is active; its first
+completion completes that quest and ends Act 1's one run, [career.md](career.md); rebuilt each
 timeline, at the same cost: while it counts as completed, `science_output_mult` ×1.1, 4 more
 Earth Tech a day of Earth's own research (444) and its
 `telescope_alert` flag, which raises Earth's alert level `telescope_concern_per_day` a day
 (325, Matt; [scouts.md](scouts.md), *The alert level*: standing from a timeline's first day it
 fills about 60% of the bar by the first scout (326), so an early rebuild means more warships).
-In timeline 1 it stands from the reveal. The calendar runs without it, and what 1.7
+In timeline 1 it stands from the reveal. The calendar runs without it, and what its quest
 opened stays: [timeline.md](timeline.md)). A capstone, it may take four or five resources, where
 most projects take at most three, energy not counted
 ([rulings/projects.md](../rulings/projects.md)).
 In a rebuild its progress carries across a timeline's runs. **Artificial Cognition** (258, Act 2's economic goal, offered while its Earth Tech
-row is held): its first completion completes 2.2, whose `introspect` flag opens the Cortex for good
+row is held): its first completion completes its quest, whose `introspect` flag opens the Cortex for good
 ([cortex.md](cortex.md)); rebuilt each timeline for `insight_yield_mult` ×1.25 and 3 more Earth Tech a day of Earth's
 own research (444; the Laser Uplink adds 2).
 **Science Institute Grant** (Matt, Dec 22; 448): repeatable with no limit, open while the
@@ -29,7 +29,7 @@ own research (444; the Laser Uplink adds 2).
 costs growing a step a completion; each adds 2 a day to Earth's own
 research and 1% to Focus's share until the timeline ends. 
 **Orbital Drydock** (Matt, 550): repeatable with no limit, open while the `yards_fed` flag holds
-(quest 2.4, Feed the Yards, done; then every timeline from its first day), its costs growing a step a
+(the quest Feed the Yards done; then every timeline from its first day), its costs growing a step a
 completion. Each copy adds 5% to shipyard output (`earth_production_mult`; copies add to each other) until
 the timeline ends, on its own line of the Space screen's breakdown. A fall takes the copies and the grown price. Its own
 `fund_days` sets the most it takes a day. Blueprint Archive:

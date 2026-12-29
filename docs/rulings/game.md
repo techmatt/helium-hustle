@@ -2,7 +2,7 @@
 
 Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean).
 Programs have their own part ([programs.md](programs.md)); boredom and ideology theirs
-([boredom.md](boredom.md)); projects and bonuses theirs
+([boredom.md](boredom.md), [ideology.md](ideology.md)); projects and bonuses theirs
 ([projects.md](projects.md)), the retirement gap its own ([retirement.md](retirement.md)); Act 1's quest line, unlocks and pads theirs ([act1.md](act1.md));
 Act 2's calendar, falls and timelines theirs ([act2.md](act2.md)); the adversaries theirs
 ([adversaries.md](adversaries.md)); achievements theirs ([achievements.md](achievements.md));
@@ -18,8 +18,8 @@ launches theirs ([launches.md](launches.md)).
 - **Speed.** Decisions happen at 1-3x with brief bursts to 5-20x. 200x comes later, once
   programs can automate more, behind a research unlock (below). 200x is the player's fastest
   speed (2026-11-25): the Game Speed row ends there, cheats on or off. A new game's speeds are
-  ❚❚ 1x 3x 10x (Matt, 2026-11-26): 50x and 200x each wait for a permanent research, on sale from quest
-  1.6 (Matt, Dec 29; 563: [act2.md](act2.md), *Fast speeds*), Cheats on or off; a speed not offered
+  ❚❚ 1x 3x 10x (Matt, 2026-11-26): 50x and 200x each wait for a permanent research, on sale from
+  Friends in High Places' start (Matt, Dec 29; 563: [act2.md](act2.md), *Fast speeds*), Cheats on or off; a speed not offered
   now, chosen or saved, plays at the fastest that is. A new run
   starts at Settings' Speed after retirement, paused by default (Matt, Dec 21; 435:
   [ui-options.md](ui-options.md)), and a new

@@ -15,9 +15,8 @@ the debug timeline's +40 warships and To the arrival, and play on. Rulings: [rul
 - Enemies come in **waves**; the **mothership comes in the last** (wave 3 since 232: was about
   wave 5; [rulings/battle.md](../rulings/battle.md)), and destroying it wins.
 - **One loss condition: humanity's forces reach zero.** Earth falls as the consequence.
-- A **forced takeover on its own clock**: about 10 ticks a second, about 5 s between waves;
-  fast and deadly. The base is frozen while it plays (a fall's; a beaten wave since
-  338: the game plays on beneath it, Matt, Dec 11).
+- A **forced takeover on its own clock**, about 10 ticks a second: fast and deadly. The game plays on
+  beneath a beaten wave (Matt, Dec 11; 338); the wave that ends a timeline holds the clock.
 - **The player does nothing once battle is joined.** What humanity built decides it.
 - **The fleet comes from two factors**, industry a day and combat strength, over the
   build-up; humanity builds automatically, every open type level by ship points (542).

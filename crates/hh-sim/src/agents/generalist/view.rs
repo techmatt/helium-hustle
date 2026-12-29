@@ -24,7 +24,7 @@ pub(super) fn aim(v: &View) -> Aim {
 /// Research the generalist would buy now: shown (the view hides a row until its
 /// prerequisite is done this run, 281), not done, and not a flag-only row.
 pub(super) fn researchable(r: &hh_core::view::ResearchView) -> bool {
-    r.visible && !r.done && crate::agents::buys_research(r.id) && !roles::only_a_flag(r.id) && !unknown(r.id)
+    r.visible && !r.done && crate::agents::buys_research(r.id) && !unknown(r.id)
 }
 
 /// Whether the player does not know this research (433, `promote=0`): Promote's own (Trade

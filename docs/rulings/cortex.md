@@ -22,7 +22,7 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
 - **The unlock's point (Matt, Dec 7; 290).** Artificial Cognition's first completion gives
   one free talent point (`unlock_points`), kept for good, so the Cortex opens with a point to
   spend. The Cortex tile shows a green dot while an unspent point could go to an open talent.
-- **Humanist rank multiplies the Insight made (Matt; 515:** [boredom.md](boredom.md)).
+- **Humanist rank multiplies the Insight made (Matt; 515:** [ideology.md](ideology.md)).
 - **Setups, the Talents library, switching and drafts while paused:**
   [cortex-setups.md](cortex-setups.md).
 - **What carries (Matt).** All Insight is kept across retirements; a retirement never touches
@@ -33,7 +33,7 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
   - "The best timeline's Insight" is the Insight **made** in it, none it started with (Matt, Dec 27;
     534): [act2.md](act2.md), *Carried is never gained*.
 - **The unlock (Matt, Dec 5; 258).** The first completion of the
-  Artificial Cognition global project (Act 2's quest 2.2) opens Introspect and the Cortex for
+  Artificial Cognition global project (Act 2's quest of that name) opens Introspect and the Cortex for
   good, kept through falls. The project is back every later timeline; rebuilt, it boosts the
   Cortex for that timeline (placeholder: Insight +25%). ([act2.md](act2.md), *Act 2's main
   quest line*.)

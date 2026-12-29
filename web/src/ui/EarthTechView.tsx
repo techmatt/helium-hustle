@@ -21,7 +21,7 @@ import { recordSource } from './timelineData';
 import { panelText } from '../panelText';
 import { Node, NodeCard, color, emblem, type Cal, type Open, type SetOpen } from './EarthTechNode';
 
-/** The takeover the `earth_lab` nav tile opens (its tile shows from quest 1.7, the reveal). */
+/** The takeover the `earth_lab` nav tile opens (its tile shows from the reveal, Deep Space Telescope's completion). */
 export const earthTechTakeover: Takeover = {
   id: 'earth_lab',
   label: 'Earth Tech',

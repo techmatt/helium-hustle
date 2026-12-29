@@ -214,7 +214,7 @@ pub fn op_text(op: &Op) -> String {
             match verb {
                 Verb::SetPads => format!("set pads {} up to{}", t(), n()),
                 Verb::Prioritize => {
-                    let goods = target.iter().flat_map(|t| crate::modules::shipments::named_goods(t));
+                    let goods = target.iter().flat_map(|t| crate::state::target_names(t));
                     format!("prioritize {}", goods.map(name_of).collect::<Vec<_>>().join(", "))
                 }
                 Verb::Run => format!("run {}{}", t(), n()),
@@ -223,7 +223,7 @@ pub fn op_text(op: &Op) -> String {
                 Verb::Focus => format!(
                     "focus {}",
                     target.as_deref().map_or(String::new(), |t| {
-                        crate::modules::earth_tech::focus_tracks(t).map(name_of).collect::<Vec<_>>().join(", ")
+                        crate::state::target_names(t).map(name_of).collect::<Vec<_>>().join(", ")
                     })
                 ),
                 Verb::Pick => format!("pick {}", t()),

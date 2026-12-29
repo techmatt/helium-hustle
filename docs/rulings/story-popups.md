@@ -21,7 +21,7 @@ quest text, scenes, Story cards and quest pictures stay there.
   then it leaves the right panel. **Each quest boundary
   is two modals** (Matt, 2026-11-28, 139; main and side): the finished quest's *completion*
   (its title marked complete, its conclusion text (`payoff`) if any, then its Reward, no line
-  when it has none: 1.2, 1.6, 1.7), then the next quest's *intro* (its story panels, then its
+  when it has none: Smelting, Friends in High Places, Deep Space Telescope), then the next quest's *intro* (its story panels, then its
   Goal only, never another quest's reward; a side quest's popup from the right panel too; an
   act's first quest gets its act scene instead: [story-ui.md](story-ui.md), *Act scenes*).
   A quest with neither payoff nor reward still gets its completion, its title alone

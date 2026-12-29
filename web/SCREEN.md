@@ -46,7 +46,7 @@ Three columns, a status bar:
   opens one through `ui/views.ts` (`openPrograms`, `openSpace`: the swarm card's Space link). Users: the Cortex
   (`Cortex.tsx`, `CortexSocket.tsx`, `CortexTheorems.tsx`, its hover `CortexTip.tsx`; layout, decoration, CSS: `cortex*.ts`; its Talents library of saved setups,
   `TalentsLibrary.tsx`, 360; planner mode, `cortexPlanner.ts`, 432: [docs/ui/cortex.md](../docs/ui/cortex.md); its nav tile, with the green point
-  dot, shows once quest 2.2 Artificial Cognition is done), Earth Tech (`EarthTechView.tsx`, `EarthTechNode.tsx`, its nav tile), the
+  dot, shows once the quest Artificial Cognition is done), Earth Tech (`EarthTechView.tsx`, `EarthTechNode.tsx`, its nav tile), the
   Timeline (`TimelineView.tsx`, its nav tile), the Space screen (`SpaceView.tsx`, its nav
   tile; arrival waves in `ArrivalBattle.tsx`; both drawn as flocks by `ui/flock/`: `world.ts`
   the picture, `wave.ts` a wave's replay, `space.ts` the field's fleet; the readouts

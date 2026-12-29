@@ -87,7 +87,7 @@ the generalist tiers play none. What a plan is and how the author follows it:
 Knobs and defaults: each rung's `KNOBS` and `k.get(name, default)` calls (`hh-sim agents`).
 
 Research (the expert's): the planner's pick (handsoff inherits it), never an item that
-only sets a career flag (`roles::only_a_flag`).
+only sets a career flag (`roles::only_a_flag`; the other players': `buys_research`).
 
 ## The builder (`builder.rs`)
 
@@ -98,10 +98,10 @@ author reads none of it: it buys the planner's pick through `buy.rs`'s `try_buy`
 
 Every player (random, greedy, the generalist, the author and those built on it) has one fixed hand on pads:
 a pad with No cargo, or a first pad on another good (empty, or its cargo fits back in the
-stockpile), carries the first good a pad may carry now (`pad_goods`: Titanium during 1.2 and 1.3,
+stockpile), carries the first good a pad may carry now (`pad_goods`: Titanium during Smelting and First Shipment,
 then He-3; `agents::pick_cargo`, each look; the golden script re-points every empty pad
-likewise). Until the Launch Pads command opens (1.4), every player hand-launches a full pad or one
-holding a `launch_cargo` quest's amount (`agents::hand_launch`; so 1.4, a full pad of He-3,
+likewise). Until the Launch Pads command opens (Full Load done), every player hand-launches a full pad or one
+holding a `launch_cargo` quest's amount (`agents::hand_launch`; so Full Load, a full pad of He-3,
 always needs a Refinery and a hand look), and a pad it empties takes
 its cargo pick in the same look (else the standing cycle reloads the old good). The hands-off loadout
 sets `set pads he3 up to 1`.

@@ -346,11 +346,7 @@ pub fn edit_program(
         }
         // (487) `fund AXIS`, as `3x fund AXIS` with its count aside.
         op => match funds_variable(op) {
-            Some(v) => {
-                let (command, target) = (FUND.to_string(), Some(v.to_string()));
-                let op = Op::Command { command, target, count: 0, up_to_rank: None, above: None };
-                Entry { op, var: None, ..flat(e) }
-            }
+            Some(v) => Entry { op: Op::command(FUND, Some(v), 0), var: None, ..flat(e) },
             None => flat(e),
         },
     };

@@ -18,9 +18,9 @@ shown with their Earth Tech row before a Lab):
 | Market Analysis | once the first speculator wave has landed this run (the one-off `speculators_arrive` fired); Threat Forecasting alone also once ATLAS is met (`atlas_arrives` fired this run) |
 
 The *Blueprints* category comes first: Basic Blueprints (always visible; no quest asks for it) unlocks the
-Smelter, Launch Pad and Storage Depot, and the Refinery once quest 1.3 First Shipment is completed
+Smelter, Launch Pad and Storage Depot, and the Refinery once the quest First Shipment is completed
 in the career (until then its card lists "Refinery (after First Shipment)"); Advanced Blueprints (visible once
-1.3 is completed) the Battery, Fabricator and Research Lab; and
+First Shipment is completed) the Battery, Fabricator and Research Lab; and
 Recreation Dome Blueprints (placeholder, visible from the first retirement, Act 1's end, once its run's
 Research Lab is built) the Recreation Dome, through those buildings' `requires`
 ([economy.md](economy.md)). Within a revealed group, items open by their `visible_when`
@@ -33,7 +33,7 @@ Research Lab is built) the Recreation Dome, through those buildings' `requires`
 | The research it builds on owned (its flag) | Conditional Logic after Programming, Metaprogramming after Conditional Logic, Priority Scheduling after Accelerated Scheduling ([research.md](research.md)) |
 | Market Awareness bought | Speculator Analysis and Trade Promotion |
 | 10 shipments over the career (`shipments_completed`) | Shipping Efficiency |
-| Quest 1.6 Friends in High Places starts | Geopolitical Intelligence, Programming, Accelerated Scheduling |
+| The quest Friends in High Places starts | Geopolitical Intelligence, Programming, Accelerated Scheduling |
 | Earth Tech's Overclocking held (350; it opens the overclock commands) | Overclock Boost |
 | Flag `swarm_revealed` (Act 2) | Precision Lithography (once its group is revealed: [research.md](research.md)); Proving Grounds Charter (250, *Blueprints*, no effect: the Proving Grounds' `requires`, [earth_tech.md](earth_tech.md)) |
 | Never (`never`, 409: an Act 3 row, its gate not designed yet) | Modular Construction |

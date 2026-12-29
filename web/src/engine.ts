@@ -1809,7 +1809,7 @@ export interface CortexView {
 export interface SagaView {
   revealed: boolean;
   timeline: TimelineView | null;
-  /** Days left to the swarm (null before the discovery, 1.6). */
+  /** Days left to the swarm (null before the discovery, the Telescope's). */
   days_left: number | null;
   /** The calendar year now and the swarm's arrival year (null before the reveal: Act 1 has no calendar). */
   year: number | null;
@@ -1966,7 +1966,7 @@ export interface View {
   swarm: SwarmView | null;
   /** (542) Null until the Ships group opens or the first scout comes. */
   fleet_mix: FleetMixView | null;
-  /** The Cortex, once the `introspect` flag is set (quest 2.2 Artificial Cognition's first completion, 258). */
+  /** The Cortex, once the `introspect` flag is set (the first completion of the quest Artificial Cognition, 258). */
   cortex: CortexView | null;
   resources: ResourceView[];
   buildings: BuildingView[];

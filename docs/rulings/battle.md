@@ -8,7 +8,7 @@ battle model: [ui/battle.md](../ui/battle.md). Shipyards, their output and ship 
 
 - **Battle at the arrival (Matt, 2026-12-03; 232, replacing 216's unwinnable battle;
   [rules/arrival.md](../rules/arrival.md)).** Three waves from 2200, each clearly stronger
-  than the last (Matt, Dec 29; 559, replacing "each about twice the last"; the sizes: [scaffold-battle.md](../scaffold-battle.md), *The three waves*); the mothership comes in wave 3, and destroying it is
+  than the last (Matt, Dec 29; 559, replacing "each about twice the last"; the sizes and the fleet each takes: [scaffold-battle.md](../scaffold-battle.md), *The three waves*); the mothership comes in wave 3, and destroying it is
   `battle_won`. Earth falls only when its fleet is wiped out; no forced loss. Waves 2
   and 3 come after a gap (a year); between waves the calendar runs production and a little
   repair. Patterns: one point, spread evenly round the field, or 2 to 3 vectors. Intel

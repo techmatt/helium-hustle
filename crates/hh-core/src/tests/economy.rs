@@ -189,7 +189,7 @@ fn programs_are_paid_before_upkeep_and_the_breakdown_shows_who_went_short() {
     own(&mut g, "solar_panel", 5);
     let v = r.view(&g);
     // Every Act 1 tile open; the later acts' four (draft) open with their quests, Space
-    // with the first scout (225), the Cortex with 2.2 (290) and Achievements with Act 2 (337).
+    // with the first scout (225), the Cortex with Artificial Cognition (290) and Achievements with Act 2 (337).
     assert_eq!(v.nav.iter().filter(|t| t.visible).count(), v.nav.len() - 7, "every Act 1 tile open");
     // A scenario's pads start with No cargo, like a new run's.
     assert!(g.run.pads.iter().all(|p| p.good.is_none()));

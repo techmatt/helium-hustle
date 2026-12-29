@@ -292,7 +292,7 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
         pads.push(shape("set pads <good> [up to N]", Some("set_pads"), things));
         // 560: the loading priority, one good or (a longer form) several.
         let line = |ids: &[&String]| {
-            let target = crate::modules::shipments::goods_target(ids.iter().map(|x| x.to_string()));
+            let target = crate::state::join_target(ids);
             act(Verb::Prioritize, Some(&target), None, None)
         };
         let things = goods.iter().map(|(id, name)| (name.clone(), line(&[id]), None, true)).collect();
@@ -432,7 +432,7 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
         .filter(|x| fam(x) == Some(FUND_VERB))
         .map(|x| {
             let rank = i32::try_from(DEFAULT_N).ok();
-            let op = Op::Command { command: x.id.to_string(), target: None, count: 1, up_to_rank: rank, above: None };
+            let op = Op::fund_to(x.id, None, 1, rank);
             (x.target.unwrap_or(x.name).to_string(), op, card(x.id), true)
         })
         .collect();
@@ -665,7 +665,7 @@ fn known_thing(r: &Rules, v: &crate::view::View, g: &GameState, op: &Op) -> bool
             Verb::SetMassDriver => building(crate::modules::shipments::MASS_DRIVER),
             Verb::Research => u.research.contains(t),
             Verb::Fund => content().project(t).is_some_and(|p| crate::modules::career::project_known(r, g, p)),
-            Verb::Focus => crate::modules::earth_tech::focus_tracks(t)
+            Verb::Focus => crate::state::target_names(t)
                 .all(|x| content().earth_tech_track(x).is_some_and(|t| crate::modules::career::track_known(r, g, t))),
             _ => false,
         },

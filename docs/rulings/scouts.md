@@ -17,8 +17,8 @@ built: [rules/scouts.md](../rules/scouts.md); the battle at the arrival and Eart
   panel. **Movement** (241: random points, below, replaced 225's named sites): a scout dwells
   a few months at one point, then darts to another; Earth ships fight only where they are and
   travel by ship speed; targeting is automatic, the player never directs ships. **Escape:** a scout not destroyed within 7
-  years teleports away. **First contact:** timeline 1's first scout gets story slides (it
-  destroys a batch of Earth's cargo and trade ships, story only; humanity calls it hostile
+  years teleports away. **First contact:** timeline 1's first scout gets story slides (story only: it
+  fires nothing, and every ship that comes near goes dark; humanity calls it hostile
   and starts building warships) and opens the battle screen; every later scout, any
   timeline, a modal. **Production:** K ship points a year from shipyard output (its own
   curve), scaled by the alert level (below, 226, replacing 225's start at the first scout); each type takes its own build time (255), keels laid as production funds them
@@ -51,8 +51,8 @@ built: [rules/scouts.md](../rules/scouts.md); the battle at the arrival and Eart
   A18141, replacing 327's 10 years beside the Telescope); the Telescope and the scouts go on
   filling the bar through a retirement's gap, like the rest of the calendar.
 - **The Space view and random points (Matt, 2026-12-04; 241; design doc, Storyline tab;
-  replaces 225's named sites).** One fixed, close framing: no camera moves,
-  no big empty starfield; Earth fills a large part of the frame, the Moon off to one side, every
+  replaces 225's named sites).** One fixed, close framing, but for a staged fight, which the camera follows
+  (Matt, Dec 12; 339, [ui-views.md](ui-views.md)); no big empty starfield; Earth fills a large part of the frame, the Moon off to one side, every
   place a scout can go inside the frame. Ships big and real, the picked sprites (`space_art`;
   the swarm's from `swarm_art`, since 261 crystal: [art.md](art.md)), each type readable at a glance. Nothing extra unless useful:
   no labeled places (L1-L5, high and low orbit) or rings. **Scouts move to random points:** a

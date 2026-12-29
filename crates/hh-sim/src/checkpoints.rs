@@ -2,8 +2,8 @@
 //! A checkpoint is a saved game the web Menu loads instead of playing
 //! there: `make` plays one career of the generalist (Matt 2026-12-03) as the casual tier
 //! ([`checkpoint_player`]) on one seed and writes a save at the
-//! moment each Act 1 quest becomes current and Act 2's first (2.1, the career's last
-//! moment: 234), and one for each named checkpoint in
+//! moment each Act 1 quest becomes current and Act 2's first (The Lunar Frontier, the
+//! career's last moment: 234), and one for each named checkpoint in
 //! `configs/sim/checkpoints.json` (a moment in the same career, with debug overrides: cheat
 //! actions applied to the save, so they hold only in games started from it; the career plays
 //! on into Act 2 for one at a later timeline, 372). Each file
@@ -232,7 +232,7 @@ impl Maker<'_> {
                 self.rank5 = Some((a.to_string(), g.career.run_number, g.run.day));
             }
         }
-        // Act 1's quests, and Act 2's first (2.1, 234); the career plays on past it only for
+        // Act 1's quests, and Act 2's first (The Lunar Frontier, 234); the career plays on past it only for
         // a named checkpoint later in Act 2 (372), whose quests take none.
         let act = quest.and_then(|q| content().act_of(&q.id));
         let first_of_act2 = act == Some(2) && !self.act2_quest;
@@ -437,7 +437,7 @@ fn career(spec: &Spec, seed: u64, root: &Path) -> Result<Played, String> {
 }
 
 /// Why a career's checkpoints won't do, if so: its arc never completed, a named one never came
-/// due, or (512) the expert played on from its 1.7 does no Act 2 quest, which the slow tests ask.
+/// due, or (512) the expert played on from its Telescope quest does no Act 2 quest, which the slow tests ask.
 fn misfit(spec: &Spec, p: &Played, root: &Path) -> Result<Option<String>, String> {
     if !p.complete {
         return Ok(Some(format!("the arc not complete by day {}", p.end)));
@@ -509,7 +509,7 @@ const PLAYER_SOURCES: &[&str] = &[
     include_str!("agents/generalist/view.rs"),
     include_str!("agents/mod.rs"),
     include_str!("agents/buy.rs"),
-    // `buys_research` and `NEVER_BUY`, re-exported by `agents/mod.rs`.
+    // `buys_research`, re-exported by `agents/mod.rs`.
     include_str!("agents/builder.rs"),
     include_str!("agents/roles.rs"),
     include_str!("agents/planner/model.rs"),
@@ -995,6 +995,26 @@ mod tests {
             if let Some(p) = &n.when.finishes {
                 assert!(content().project(p).is_some(), "{}: unknown project {p}", n.id);
             }
+        }
+    }
+
+    /// (563) A named checkpoint that lays research kept for good lays all of it: content's rows that
+    /// set a career flag, in its order (the browser checks' `ownKept` reads the same rows).
+    #[test]
+    fn a_checkpoint_that_keeps_research_keeps_all_of_it() {
+        let spec: Spec = serde_json::from_str(include_str!("../../../configs/sim/checkpoints.json")).unwrap();
+        let mut all: Vec<&str> =
+            content().research.iter().map(|x| x.id.as_str()).filter(|id| agents::roles::only_a_flag(id)).collect();
+        all.sort();
+        for n in &spec.named {
+            let mut laid: Vec<&str> = Vec::new();
+            for c in &n.overrides {
+                if let Cheat::KeptResearch { research } = c {
+                    laid.push(research);
+                }
+            }
+            laid.sort();
+            assert!(laid.is_empty() || laid == all, "{}: keeps {laid:?} of {all:?}", n.id);
         }
     }
 }

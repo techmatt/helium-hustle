@@ -9,7 +9,8 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
 [act2-quests.md](act2-quests.md) (564).
 
 - **Act 2's projects (Matt, Dec 4; message 8082).** Every Act 2 project is timeline-scoped
-  (global): a fall takes it; eternal projects come in Act 3+.
+  (global): a fall takes it; eternal projects come in Act 3+. One exception, ruled later: Lasting
+  research is kept for good ([earth-tech.md](earth-tech.md), *Permanent unlocks*).
 - **Calendar (Matt, 2026-12-02; 216).** 365 days a year; a day is still a tick. A retirement
   costs 8 years (Matt, 2026-12-14; 358: was 5, his placeholder); Serenity's talent cuts 1 year,
   Fringe ×0.6 and achievement row 2 ×0.9 stay. Ideology's half-life is set with the gap
@@ -23,7 +24,7 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   every later timeline, Telescope or not. Story's `calendarYear` gives the real year, so Dr.
   Quinn's forum scene fires at 2140 on its own ([story-ui.md](story-ui.md), *Big beats*).
 - **Fast speeds (Matt, 2026-12-02; 216; Dec 29; 563).** 50x and 200x are two permanent research
-  unlocks, on sale from quest 1.6 in Act 1: Accelerated Scheduling (500 science) for 50x, then Priority
+  unlocks, on sale from Friends in High Places in Act 1: Accelerated Scheduling (500 science) for 50x, then Priority
   Scheduling (1,000; placeholder name) for 200x, the prices placeholders. Cheats offer neither: a
   toggle did until 563 ([game.md](game.md), *Speed*).
 - **Fall and temporal reset (Matt, 2026-12-02; 216).** When Earth falls the mind is sent back.
@@ -37,7 +38,7 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   row since 248). If later timelines play worse, the sim's timelines play or loadouts
   may be re-tuned. What passes back in phase 1: achievements, programs and
   loadouts, and **timeline records**, the first two:
-  - automatic, permanent pass-downs, each with diminishing returns (the credit record without a ceiling, Matt, 550; the
+  - automatic, permanent pass-downs, each with diminishing returns but the Insight record, a flat share (the credit record without a ceiling, Matt, 550; the
     investment record with no rank limit since Matt, Dec 8, 295, its factor leveling off by
     itself), named apart from a run's bests, and shown as their own strip on the Timeline view;
   - both count from the timeline's start: timeline 1's from the Act 2 reveal, not Act 1's
@@ -77,7 +78,7 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
 - **No Act 3+ draft in Act 2 (Matt, 2026-12-03; 219).** Acts 3 to 5's draft content stays out
   of Act 2's reach (the Chorus, a fifth Earth Tech track, is Act 3+: [earth-tech.md](earth-tech.md)).
 - **Act 2 alignment (Matt, 2026-12-02; 216).** [arc-act2.md](../arc-act2.md) maps Act 2's story
-  beats (The countdown to Silenced, listed in [storyline-beats.md](../storyline-beats.md)) to
+  beats (the design doc's, The countdown to Silenced) to
   what phase 1 builds; a beat with no mechanic yet is marked unbuilt.
 - **The Lunar Frontier removes 400 boredom, once ever (Matt, Dec 28; 548),** to help a player who
   struggles in the first Act 2 run. Flat: no rank, talent or modifier changes it. What is left over
@@ -95,7 +96,7 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   5455-5470; its reward, for good, is the
   shipments bonus to shipyard output, which gives nothing and hides its line until then),
   **Letting Go** (564), **Earth's Armada** (Earth's fleet strength a share of the first wave's: placeholder; since 281 all of it, an even fight on 278's
-  estimate, about where half fell on the old one; since 299 it opens the Ships group), **The Base Runs Itself** (564),
+  estimate, about where half fell on the old one; since 299 its start opens the Ships group), **The Base Runs Itself** (564),
   **First Encounter** (beat wave 1; opens after the first fall, so timeline 2+'s goal),
   **Silence the Resonator** (destroy the mothership; ends Act 2). **Wave achievements (Matt,
   Dec 7; 290; placeholders):** one a wave, their rewards in
@@ -105,7 +106,7 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   first win in any timeline; wave 1's credits apply from the next timeline's first run. **Fleet strength** shown is
   an estimate (since 555 its three colors combined, [battle-fleets.md](battle-fleets.md)): the Space screen's strength card "Our fleet N ·
   Wave K ≈ M" (344), the timeline summary the fleet's at the arrival. **One estimate (Matt
-  approved 345's E1; 348):** each ship at its hull now (√ of its hull share), for 2.6's
+  approved 345's E1; 348):** each ship at its hull now (√ of its hull share), for Earth's Armada's
   `fleet_share`, the chart, the summary and the Space screen alike. **The Countdown modal** (HELIOS's
   voice) ends Act 2's opening scene; the rule that retirements cost years is the Timeline
   view's text. Its narrative says "in eighty years" and the modal shows the date as a UI line

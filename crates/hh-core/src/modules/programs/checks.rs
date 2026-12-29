@@ -2,7 +2,7 @@
 //! still locks ([`locked`]): docs/rules/programs.md.
 
 use super::*;
-use crate::state::VarValue;
+use crate::state::{repeated_name, target_names, VarValue};
 
 /// (524) Why a `var` line below another instruction can't stand there.
 const VAR_TOP: &str = "var lines go at the top of a program, above every other instruction: move it up";
@@ -142,7 +142,7 @@ pub(super) fn var_below(entries: &[Entry]) -> bool {
 /// ATLAS's share is at most 100%: a saved line that fails it is kept as text (`state::stored`).
 /// Ids only otherwise: what a name may be used for is [`check_line`]'s.
 pub fn names_exist(op: &Op) -> bool {
-    use crate::modules::earth_tech::{focus_target, focus_tracks};
+    use crate::modules::earth_tech::focus_target;
     let c = content();
     // 487: a variable's name may stand for any of them; `check_line` says whether a program declares
     // it, with the right type.
@@ -199,9 +199,9 @@ pub fn names_exist(op: &Op) -> bool {
         Op::Act { verb, target: Some(t), resource: one, .. } => match verb {
             Verb::SetMassDriver if t == NO_CARGO => true,
             Verb::SetPads | Verb::SetMassDriver => resource(t),
-            Verb::Prioritize => crate::modules::shipments::named_goods(t).all(resource),
+            Verb::Prioritize => target_names(t).all(resource),
             Verb::Run => c.building(t).is_some(),
-            Verb::Focus => focus_target(focus_tracks(t)).is_some(),
+            Verb::Focus => focus_target(target_names(t)).is_some(),
             Verb::Pick => c.earth_tech_any(t).is_some(),
             Verb::Research => t == CHEAPEST || c.research_item(t).is_some(),
             // 470: and the one cost it names, which the project may no longer have.
@@ -720,7 +720,7 @@ pub fn thing_locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
             (!crate::modules::cortex::unlocked(g)).then(|| needs("the Cortex".to_string()))
         }
         // 495: a `focus` line naming a track not open yet waits for it, as a locked line does.
-        Op::Act { verb: Verb::Focus, target: Some(tracks), .. } => crate::modules::earth_tech::focus_tracks(tracks)
+        Op::Act { verb: Verb::Focus, target: Some(tracks), .. } => target_names(tracks)
             .filter_map(|t| c.earth_tech_track(t))
             .find_map(|t| crate::modules::earth_tech::track_closed(r, g, t))
             .map(|x| x.map_or_else(|name| format!("{name} is not open yet"), |quest| needs(requires::quest(quest)))),
@@ -764,17 +764,13 @@ fn check_act(
     let (target_ok, wants_tab, amount_rule) = match verb {
         Verb::SetPads => (target.is_some_and(traded), false, Takes::Required),
         // 560: one good or several.
-        Verb::Prioritize => {
-            (target.is_some_and(|t| crate::modules::shipments::named_goods(t).all(traded)), false, Takes::No)
-        }
+        Verb::Prioritize => (target.is_some_and(|t| target_names(t).all(traded)), false, Takes::No),
         Verb::Run => (target.is_some_and(|b| c.building(b).is_some()), false, Takes::Required),
         Verb::SetMassDriver => (target.is_some_and(|t| t == NO_CARGO || traded(t)), false, Takes::No),
         // 420: one track or several, each a track and named once.
         Verb::Focus => (
             target.is_some_and(|t| {
-                let named: Vec<&str> = crate::modules::earth_tech::focus_tracks(t).collect();
-                named.iter().all(|x| c.earth_tech_track(x).is_some())
-                    && named.iter().enumerate().all(|(i, x)| !named[..i].contains(x))
+                target_names(t).all(|x| c.earth_tech_track(x).is_some()) && repeated_name(t).is_none()
             }),
             false,
             Takes::No,
@@ -808,7 +804,7 @@ fn check_act(
         return Err(match target {
             Some(t) if matches!(verb, Verb::SetPads | Verb::SetMassDriver) => format!("{what}: {}", not_traded(t)),
             Some(t) if verb == Verb::Prioritize => {
-                let bad = crate::modules::shipments::named_goods(t).find(|x| !traded(x)).unwrap_or(t);
+                let bad = target_names(t).find(|x| !traded(x)).unwrap_or(t);
                 format!("{what}: {}", not_traded(bad))
             }
             Some(t) => format!("{what}: no such target {t:?}"),
@@ -817,8 +813,7 @@ fn check_act(
     }
     // 560: a good, or a variable's name, written twice.
     if let (Verb::Prioritize, Some(t)) = (verb, target) {
-        let named: Vec<&str> = crate::modules::shipments::named_goods(t).collect();
-        if let Some((_, x)) = named.iter().enumerate().find(|(i, x)| named[..*i].contains(x)) {
+        if let Some(x) = repeated_name(t) {
             return Err(format!("{what}: {} is written twice", variables::thing_name(x)));
         }
     }

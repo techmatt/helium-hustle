@@ -5,32 +5,22 @@ Split from [cortex.md](cortex.md) (434), which holds the Cortex's other rulings 
 shows as built: [ui/cortex.md](../ui/cortex.md).
 
 - **Planner mode (Matt, Dec 20; 432).** Goal: plan a talent build and save it for later,
-  before the points exist. A "Planner mode" checkbox up by Respec. On, the tree shows a
-  scratch plan, starting empty, and the center shows "∞" with the points the plan uses
-  under it. The real talents are untouched and nothing in the game changes: leaving the
-  mode shows the real tree exactly as it was; the plan is display state only until a setup
-  is loaded for real. Same rules, no budget: the tree's lines, pick-one sockets and bridges
-  apply as on the real tree, so a plan is always a legal tree; only the point limit is
-  lifted. Left-click adds, right-click removes. The Grand Theorems panel previews the
-  plan's Theorems. Save in planner mode saves the plan as a setup of any size; Load there
-  pulls a saved setup into the plan to edit and does not change the real talents. Every
-  talent is plannable: nothing is hidden for not being reached yet (the Cortex has no
-  hiding rule; if the tree ever hides or gates a talent, planner mode shows it and says so). Each placed talent
-  shows its number; removing one renumbers the rest; reordering is remove and re-place.
-  Plain numbers only, nothing marking which the player can afford now (Matt chose the
-  simpler UI). The setups list shows a setup's size as before; the hint box and
-  [ui/cortex.md](../ui/cortex.md) say what the mode does and how a too-large setup loads.
+  before the points exist. How it works: [ui/cortex.md](../ui/cortex.md), *Planner mode*. A checkbox
+  up by Respec turns the tree into a scratch plan. Decided with it: the real talents are
+  untouched and nothing in the game changes until a setup is loaded for real; the real tree's
+  rules with no budget, so a plan is always a legal tree; Save and Load there work on the plan, a
+  setup of any size. Every talent is plannable: if the tree ever hides or gates a talent, planner
+  mode shows it and says so. Placed talents are numbered in order, reordered by removing and
+  placing again, with plain numbers only, nothing marking which the player can afford now (Matt
+  chose the simpler UI). The hint box says what the mode does.
   *(defaults, 432)* A Theorem goes in a plan with a number, paid by the plan's own
-  capstone Axioms (never Earth Tech's, so a plan is legal in any timeline); in planner
-  mode a right-click takes it out. Respec there reads "Clear plan" and empties the plan.
-  An empty plan saves. A node of several ranks would show one number a rank.
-  **It switches itself off (Matt, Dec 21; 434):** planner mode turns off once the player
-  has left the Cortex view and time is running (both: paused on another panel keeps it on;
-  so does time running while the Cortex is open). Turning off, by this rule or by the
-  checkbox, keeps the scratch plan: ticking the box again shows it as it was. Only Clear
-  plan or a page reload empties it; a retirement or a timeline reset does not (the plan is
-  page state, in no save). *(default, 434)* Time is running at any speed above 0, so a
-  modal holding the clock counts as paused.
+  capstone Axioms (never Earth Tech's, so a plan is legal in any timeline); a right-click takes
+  it out. Respec there reads "Clear plan". An empty plan saves. A node of several ranks
+  (none today) would show one number a rank.
+  **It switches itself off (Matt, Dec 21; 434)** once the player has left the Cortex view and
+  time is running, both; the scratch plan is kept, and only Clear plan or a page reload empties
+  it. *(default, 434)* Time is running at any speed above 0, so a modal holding the clock counts
+  as paused.
 - **The view (Matt).** The Cortex mock becomes the real takeover view, keeping its look, wired
   to the engine's state; Insight shows in Resources with an "Insight to next talent point" meter (Matt, Dec 13; 355), and under it "N unspent points" while any are free in the build (Matt, Dec 15; 373: nothing at 0).
   **Less text (Matt, Dec 15; 373):** a talent's tooltip heads with its name only, in its

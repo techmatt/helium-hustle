@@ -73,7 +73,7 @@ pub fn ideology_says(id: &str) -> String {
 /// The agent spec for a player and an ideology (player strategy, docs/rulings/sim.md):
 /// the player's tier (`agents::{casual, medium, skilled, strong, expert, simple}`) committed to the axis,
 /// as `hh-sim axes`. With none it commits to the default axis: uncommitted it funds no rank
-/// and stalls at 1.5.
+/// and stalls at Friends in High Places.
 pub fn spec(player: &str, ideology: &str) -> Result<String, String> {
     let Some(tier) = crate::agents::tier(player) else {
         return Err(format!("autoplayer: unknown player {player:?} (casual, medium, skilled, strong, expert, simple)"));
@@ -175,7 +175,7 @@ fn play_page(r: &hh_core::Rules, live: &mut Live, g: &mut GameState, ticks: u64)
     Ok(acted)
 }
 
-/// (204) The expert played on from `g0`, a game on 1.7, past the reveal: the Act 2 quests it has
+/// (204) The expert played on from `g0`, a game on Deep Space Telescope, past the reveal: the Act 2 quests it has
 /// done 3,000 days on (none where the Telescope isn't done within 8,000 days). An error is a fault
 /// in the play ([`play_page`]).
 /// `the_live_players_play_past_act_1` holds the checkpoints to one done, and so does the search
@@ -194,7 +194,7 @@ pub(crate) fn expert_past_act_1(r: &hh_core::Rules, g0: &GameState) -> Result<Ve
         return Ok(Vec::new());
     }
     play_page(r, &mut live, &mut g, 3000)?;
-    // Since `g0` (258: 2.1's Proving Grounds can land in the reveal's own 500 days), Act 2's
+    // Since `g0` (258: The Lunar Frontier's Proving Grounds can land in the reveal's own 500 days), Act 2's
     // quests only.
     const ACT2: &[&str] =
         &["qexperiments_service", "qartificial_cognition", "qearths_armada", "qfirst_encounter", "qsilenced"];
@@ -242,22 +242,25 @@ mod tests {
         }
     }
 
-    /// 204: from 1.7's checkpoint, the expert plays on past the reveal: an Act 2 quest done
-    /// within 3,000 days. Without `acts`
+    /// 204: from Deep Space Telescope's checkpoint, the expert plays on past the reveal: an Act 2
+    /// quest done within 3,000 days. Without `acts`
     /// (200 to 203) the planner had no goal past Act 1 and its later-act hand was off. (221:
-    /// the checkpoint is the generalist's now, run 4, and from it the expert does 2.1 alone in
-    /// that time, where from the expert's own run-3 checkpoint it did 2.2 too; the generalist
+    /// the checkpoint is the generalist's now, run 4, and from it the expert does The Countdown, then
+    /// Act 2's first quest, alone in that time, where from the expert's own run-3 checkpoint it did
+    /// Experiments as a Service, then its second, too; the generalist
     /// need only get through Act 1, Matt 2026-12-03. 222: the checkpoint is run 3 now, and
-    /// from it the expert does 2.1 but builds no Experiment Lab, so no Earth Tech, even in
+    /// from it the expert does The Countdown but builds no Experiment Lab, so no Earth Tech, even in
     /// 6,000 days; the Earth Tech clause is dropped until the expert's Act 2 hand builds labs.
     /// 232: the control (without acts, fewer quests) is dropped, so this no longer tells the
-    /// hand's effect from the planner's: with Earth Tech growing in the gap both seats do 2.1
-    /// alone. The Proving Grounds that made 2.2 was never the hand's goal (`agents/arc.rs`
+    /// hand's effect from the planner's: with Earth Tech growing in the gap both seats do The
+    /// Countdown alone. The Proving Grounds that made Experiments as a Service was never the
+    /// hand's goal (`agents/arc.rs`
     /// builds them only once Fringe opens): likely the planner's, on land the hand bought
     /// trying Act 3's locked buildings. What stands: the seat with acts does an Act 2 quest.
-    /// 258: 2.1 is a Proving Grounds now, which the hand builds while 2.1 is active.)
+    /// 258: Act 2's first quest is The Lunar Frontier now, a Proving Grounds, which the hand builds
+    /// while it is active.)
     #[test]
-    #[ignore = "slow lane: a career from 1.7's checkpoint past the reveal (~2 s; it may rebuild stale checkpoints first)"]
+    #[ignore = "slow lane: a career from the Telescope's checkpoint past the reveal (~2 s; it may rebuild stale checkpoints first)"]
     fn the_live_players_play_past_act_1() {
         let (r, _) = fresh(5);
         // Current first: the full lane may be rebuilding them beside this test (229).

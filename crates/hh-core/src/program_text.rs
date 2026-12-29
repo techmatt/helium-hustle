@@ -1041,7 +1041,7 @@ fn parse_plain(line: &str) -> Result<Op, String> {
             (1, None) => {
                 Op::Act { verb: Verb::Fund, target: Some(v), resource: None, tab: None, amount: None, up_to: None }
             }
-            _ => Op::Command { command: FUND.to_string(), target: Some(v), count, up_to_rank, above: None },
+            _ => Op::fund_to(FUND, Some(&v), count, up_to_rank),
         }),
         _ => None,
     };
@@ -1117,7 +1117,7 @@ fn parse_plain(line: &str) -> Result<Op, String> {
             for piece in rest.join(" ").split(',') {
                 ids.push(good(piece.trim())?.ok_or("prioritize <good>[, <good>...]")?);
             }
-            act(Verb::Prioritize, Some(crate::modules::shipments::goods_target(ids)), None, None)
+            act(Verb::Prioritize, Some(crate::state::join_target(ids)), None, None)
         }
         ["run", rest @ ..] => {
             let (b, a) = tail_amount(rest);

@@ -1,4 +1,4 @@
-//! Programming (089, 091): a research-view item on sale once 1.6 Friends in High Places starts
+//! Programming (089, 091): a research-view item on sale once Friends in High Places starts
 //! (111), bought once for the career (a career flag), opening the Programs nav
 //! tile (the editors) and nothing else: programs run from day 1.
 
@@ -18,7 +18,7 @@ fn research_shown(r: &crate::Rules, g: &GameState, id: &str) -> bool {
     r.view(g).research.iter().any(|x| x.id == id && x.visible)
 }
 
-/// The chain quests before 1.6 Friends in High Places.
+/// The chain quests before Friends in High Places.
 const BEFORE_FRIENDS: [&str; 5] = ["qpower_boot_sequence", "qsmelting", "qfirst_shipment", "qfull_load", "qtrade"];
 
 /// A game with the research panel open and Friends in High Places started, science to spare.

@@ -128,7 +128,7 @@ unpaused, not returning) and the default loading priority.
   propellant below its fuel, or energy on hand below its energy).
 - **`set_pad_good { pad, good }`**: sets the good a pad carries; `good` null returns it to
   No cargo. Illegal if the good is not tradeable, the pad doesn't exist, or the active
-  quest's `pad_goods` list doesn't name the good (1.3 First Shipment allows only Titanium;
+  quest's `pad_goods` list doesn't name the good (First Shipment allows only Titanium;
   a pad already on another good keeps it; the view's `pad_goods` lists the goods a pad may
   be set to now, [events.md](events.md)); setting the same
   choice again does nothing. A loaded pad
@@ -143,10 +143,9 @@ Pad indices are 0-based. The commands Load Pads and Launch Pads (393)
 run through programs, on every pad or one good's (`load pads [good] [above N | N%]`,
 [programs-verbs.md](programs-verbs.md), *Pad lines*); they need their full cost to run (Load
 Pads costs energy; Launch Pads has no cost of its own, the propellant is the launch's). The
-Launch Pads command is locked until quest 1.4
-Full Load is completed (`requires: quest_completed`, [commands.md](commands.md)); before
-then a pad launches by hand (`launch`, from its card), which 1.3 First Shipment (one launch
-carrying 20 titanium) and 1.4 Full Load (a full pad of He-3) teach.
+Launch Pads command is locked until the quest Full Load is completed
+(`requires: quest_completed`, [commands.md](commands.md)); before then a pad launches by hand (`launch`, from its card), which First Shipment (one launch
+carrying 20 titanium) and Full Load (a full pad of He-3) teach.
 
 ## Params
 
@@ -188,6 +187,6 @@ Modifiers read ([modifiers.md](modifiers.md)): `launch_fuel_mult` and `launch_en
 - Ruling (revision 4; 267): a loaded pad may switch goods; its cargo returns to the stockpile,
   past the cap if need be (an unload is a one-off transfer).
 - Ruling (Matt, 2026-11-23; revision 22): players must learn to pick a pad's cargo, so a new
-  pad, and every pad a run starts with, has No cargo; quest 1.3 teaches it.
+  pad, and every pad a run starts with, has No cargo; the quest First Shipment teaches it.
 - Candidate: `shipment_completed` events and the shipments-this-run achievement count this
   run's shipments.

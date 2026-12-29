@@ -110,7 +110,7 @@ does, then why you want it when that isn't obvious (rule 18). A button's or navi
 
 **16. A story claim is set up earlier** (story, card). Not asserted out of nowhere.
 - Bad: Your old friend the harbor master writes again. (No text has named one.)
-- Good: Dr. Quinn writes again. (She was introduced at the Telescope.)
+- Good: Dr. Quinn writes again. (Her forum scene introduced her.)
 
 **17. No game mechanics in story text** (story). No game terms, instructions or numbers: goals,
 rewards and effects have their own fields.

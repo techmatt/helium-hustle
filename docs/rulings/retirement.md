@@ -20,7 +20,7 @@ Split from [projects.md](projects.md) (538) when that part reached the docs size
   their numbers. A carried score under 5 becomes 0, judged after the fade as the new run starts, at
   every run start; ranks held during the gap are unaffected. Epiphany's fade and demand's drift have no cutoff.
 - **The swarm's clock (2026-11-24; the calendar since 2026-12-02, [act2.md](act2.md)).** The
-  calendar starts when 1.7's Deep Space Telescope completes; before that nothing counts toward
+  calendar starts when the Deep Space Telescope completes; before that nothing counts toward
   the swarm, so a player who hasn't finished it never reaches a timeline's end. The discovery
   is career-long (2026-11-24, 086): from then on every timeline, super timelines too, runs its
   calendar and meets the swarm on its date whether or not the Telescope has been rebuilt (same

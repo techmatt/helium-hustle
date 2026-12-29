@@ -64,7 +64,7 @@ fn wave_won(g: &GameState, wave: u32) -> bool {
 
 /// The active quest: the first quest in file order not yet completed whose
 /// trigger has happened. None while the next one's `fell` trigger waits for a timeline to
-/// end (2.8 First Encounter in timeline 1).
+/// end (First Encounter in timeline 1).
 pub fn active_quest(g: &GameState) -> Option<&'static Event> {
     content()
         .events

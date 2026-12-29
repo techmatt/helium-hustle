@@ -11,7 +11,7 @@ findings list before a hunt, and never re-report an item on it.
 | Starting a debug scenario takes a 0.3-1.3 s frame | Developer section only: a new game built and its first view drawn |
 | The autopilot's Everything from scenario story_acts never reaches the ending | Debug only: a display scenario whose quests are marked done with no game behind them |
 | The first panel opened after Story takes a 100-160 ms frame (likely the act bands' decoding) | Once a visit, under the 250 ms bar on a quiet box; `<img decoding="async">` bands if it grows |
-| The debug autopilot's *Everything* ends on a 1.3-1.4 s frame (~28,000 days in ~12 s) | Debug only: its last chunk and the ending drawn at once |
+| The debug autopilot's *Everything* ended on a 1.3-1.4 s frame when it still reached the ending (~28,000 days in ~12 s); it now stops at Earth's Armada (258), and qa still tags a slow frame there as known | Debug only: its last chunk and the ending drawn at once |
 | A held project −/+ keeps stepping when the pointer drifts off it (122) | Captured on purpose, so a reflow can't end the hold; release ends it, and it stops at 0 or the cap |
 | A Nationalist rank lost to Fund's cross penalty shrinks the Dome's cap, which can retire the run (134) | The rule: the Dome's cap follows the rank, and a cap below boredom retires |
 | A debug scenario's start notice, cleared by the first action, moves the panel up ~150 px under the pointer | Debug only; a real refusal notice is the deferred row above |
@@ -26,5 +26,5 @@ findings list before a hunt, and never re-report an item on it.
 | A talent plan saved before 449 can keep an entry the new tree has no place for: the Cortex reads "Plan: 1 to take" and never takes it (458) | No compatibility code for old saves; a respec clears it |
 | Timeline pins kept from before a rename show the raw id (458) | Old saves only; unpin it |
 | A run saved before revision 194 shows its speculator lines in Recent Activity as bare names (493) | Old saves only; the lines go when that run ends |
-| Sandbox freezes boredom, yet quest 2.1's one-time relief still lowers it (552) | A cheats-only mode; the relief comes once a career, and would be lost otherwise |
+| Sandbox freezes boredom, yet The Lunar Frontier's one-time relief still lowers it (552) | A cheats-only mode; the relief comes once a career, and would be lost otherwise |
 | The Startup hovers say the program loads "at the start of every run", though Program A's unsaved edits hold it back (552) | Text rule 19: a general line doesn't list its exceptions; the tab's yellow light gives the reason |

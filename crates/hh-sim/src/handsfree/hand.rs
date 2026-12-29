@@ -109,7 +109,7 @@ pub(super) fn hand_action(r: &Rules, g: &hh_core::GameState, tab: u32, op: &Op) 
     match verb {
         Verb::Focus => {
             // 420: one track or several.
-            let named: Vec<&str> = hh_core::modules::earth_tech::focus_tracks(target?).collect();
+            let named: Vec<&str> = hh_core::state::target_names(target?).collect();
             let c = hh_core::content::content();
             let open: Vec<_> =
                 c.earth_tech_tracks.iter().filter(|x| hh_core::modules::earth_tech::track_open(r, g, x)).collect();

@@ -6,9 +6,9 @@ beats, quests and what its first run opens. Split from arc.md in 345.
 ## Act 2: the arrival (phase 1 built, draft)
 
 Act 2 starts when the Telescope (1.7) is finished, on a fresh base: Act 1's run retires at
-once. Its story beats are in
-[storyline.md](storyline.md); phase 1 (216) builds the loop's spine, and the beats with no
-mechanic yet are unbuilt.
+once. Its story as the game tells it: [storyline.md](storyline.md). The beats themselves are in the
+design doc's Storyline tab (linked there); phase 1 (216) builds the loop's spine, and the beats with
+no mechanic yet are unbuilt (named at the end of this page).
 
 **The calendar** ([rules/timeline.md](rules/timeline.md)). Finishing the Telescope starts
 it: timeline 1 runs from 2120 (Act 1, uncounted, spans 2100 to 2120), every later timeline
@@ -37,7 +37,7 @@ text is a modal beat in 2199 (timeline 1). Fleet strength is an estimate
 | 2.3 Parallel Processing `qparallel_processing` (564) | five programs each run a line that takes a day, on one day | | draft |
 | 2.4 Feed the Yards `qfeed_the_yards` (299) | 12 full pads launched while it is open (363; earlier launches don't count) | for good: launches raise shipyard output | draft |
 | 2.5 Letting Go `qletting_go` (564) | in one hands-free run that starts with the startup program: 1,000 credits made, 10 buildings owned | | draft |
-| 2.6 Earth's Armada `qearths_armada` | Earth's fleet strength at wave 1's (at today's intel; an even fight, 281) | the Ships group (player-built warships, [rules/projects-ships.md](rules/projects-ships.md)) | draft |
+| 2.6 Earth's Armada `qearths_armada` | Earth's fleet strength at wave 1's (at today's intel; an even fight, 281) | on start, for good: the Ships group (player-built warships, [rules/projects-ships.md](rules/projects-ships.md)) | draft |
 | 2.7 The Base Runs Itself `qbase_runs_itself` (564) | in one such run: 10 full pads launched, 25 buildings owned, 5 research items completed. Opens in timeline 1 | | draft |
 | 2.8 First Encounter `qfirst_encounter` | wave 1 beaten (timeline 1's fall is certain, so a later timeline's goal); met early, it skips what is left before it, told in one popup | | draft |
 | 2.9 Silence the Resonator `qsilenced` | destroy the mothership (`battle_won`: a timeline ended `won`, the Act 2 ending scene) | Act 3, from the next timeline | draft |
@@ -58,7 +58,7 @@ Recreation Dome Blueprints (the Dome needs them) once each run's Lab is built; `
 (flag `act2`, once the calendar runs): the side quests 2.a, 2.g and 2.h; Running on Fumes (309,
 by the boredom cap Act 2 has); and the three rank-5 ideology projects, together.
 
-The story's beats ([storyline-beats.md](storyline-beats.md#act-2-beats)) as built: Pressure valve, Rules, not orders
+The design doc's story beats as built: Pressure valve, Rules, not orders
 and Packing light are unbuilt (no boredom sink; the control program and compression ruled
 Act 3 or later). Know thyself is Artificial Cognition's project and 2.c. Scouts: from 2160
 ([rules/scouts.md](rules/scouts.md)), First Contact's slides at timeline 1's first wave,

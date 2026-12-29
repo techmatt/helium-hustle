@@ -4,7 +4,7 @@
 //! (the mind sent back), the timeline records passed down; the startup program's
 //! load at a run's start (293), the vault, the super timeline and the Dyson-sphere ending (Earth
 //! Tech, which the timeline holds, is `earth_tech`). Everything here waits on the
-//! swarm's reveal (the flag 1.7 Deep Space Telescope sets), so Act 1 never meets it.
+//! swarm's reveal (the flag the quest Deep Space Telescope sets), so Act 1 never meets it.
 
 use super::{param, ModuleDef, ParamKind as K, VariantDef};
 use crate::config::ModuleConfig;
@@ -14,7 +14,7 @@ use crate::rules::Rules;
 use crate::state::{Career, GameState, ProjectBook, Timeline, TimelineEnd, VarLife};
 use std::collections::BTreeMap;
 
-/// The flag 1.7 (the Deep Space Telescope) sets: the swarm is discovered and
+/// The flag the quest Deep Space Telescope sets: the swarm is discovered and
 /// the calendar starts. A career flag: every later timeline runs its calendar
 /// from its first day, Telescope rebuilt or not (the rebuild gives only its passive).
 pub const REVEAL_FLAG: &str = "swarm_revealed";
@@ -102,7 +102,7 @@ impl Params {
     }
 }
 
-/// The vault is open: its flag, set by its quest (4.1 The Vault), holds.
+/// The vault is open: its flag, set by its quest (The Vault), holds.
 pub fn vault_open(g: &GameState) -> bool {
     super::career::flag_set(g, VAULT_FLAG)
 }
@@ -226,7 +226,7 @@ fn start_timeline(r: &Rules, g: &mut GameState, number: u32, super_timeline: boo
     g.note("timeline", &format!("timeline_{number}"));
 }
 
-/// The last step of the day: the calendar starts at the discovery (1.7),
+/// The last step of the day: the calendar starts at the discovery (the Telescope),
 /// Earth Tech has its day (`earth_tech::day`), the calendar advances and
 /// meets the swarm on its day (not in Sandbox: the date stands).
 pub fn tick(r: &Rules, g: &mut GameState) {

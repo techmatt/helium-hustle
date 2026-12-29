@@ -6,7 +6,7 @@
 //! This file is *how*: the scores ([`Builder::ranked`]), what a
 //! target gives way to ([`Builder::resolve`]); the purchase itself is `buy.rs`'s
 //! ([`try_buy`]). It also holds the fixtures'
-//! research lists ([`NEVER_BUY`], [`BLUEPRINTS`], [`science_short`]), kept here so
+//! research lists ([`buys_research`], [`BLUEPRINTS`], [`science_short`]), kept here so
 //! `agents/mod.rs` names no content id (197).
 //!
 //! **Scoring.** Each unlocked building scores its base weight ([`WEIGHTS`])
@@ -70,16 +70,14 @@ const MAKERS: &[(&str, &str)] = &[
     ("propellant", "electrolysis"),
 ];
 
-/// Research no sim player buys for its own play: Programming, Conditional Logic and
-/// Metaprogramming open the UI's Programs view and lines these players don't write
-/// (docs/rulings/programs.md; [`learn_if`] is the exception); Grid Recalibration
+/// Research no sim player buys though it changes play: Grid Recalibration
 /// (289, a trade-off: power plants +15% energy, each new one 2,000 credits more) is skipped,
 /// not priced in: the sim players buy power plants by price and would pay the surcharge on
 /// every one.
-pub const NEVER_BUY: &[&str] = &["programming", "conditional_logic", "metaprogramming", "grid_recalibration"];
+const NEVER_BUY: &[&str] = &["grid_recalibration"];
 
 /// The research that opens `if`, in the order it is bought (452): the hands-off player's,
-/// the one exception to [`NEVER_BUY`].
+/// the one exception to [`buys_research`].
 const IF_RESEARCH: &[&str] = &["programming", "conditional_logic"];
 
 /// Buys [`IF_RESEARCH`], each once it shows and the science is there.
@@ -93,9 +91,10 @@ pub fn learn_if(p: &mut super::Player) {
     }
 }
 
-/// Research a sim player may buy (not in [`NEVER_BUY`]).
+/// Research a sim player may buy: none that only sets a career flag (the program language's lines
+/// and the fast speeds, [`super::roles::only_a_flag`]), none in [`NEVER_BUY`].
 pub fn buys_research(id: &str) -> bool {
-    !NEVER_BUY.contains(&id)
+    !NEVER_BUY.contains(&id) && !super::roles::only_a_flag(id)
 }
 
 /// The Blueprints (Act 1's research of buildings), bought first.

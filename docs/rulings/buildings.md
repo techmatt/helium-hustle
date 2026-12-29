@@ -13,6 +13,8 @@ boredom's Recreation Dome [boredom.md](boredom.md). The rules: [../rules/buildin
   (Fabricators +50%, Act 2) took its place. Grid Recalibration left Act 1 for Earth Tech's
   Industry row 5: power plants +15% energy, each new one a flat 2,000 credits more. *Exception (default, 538):*
   Excavators get a second, as Matt's Lunar Cartography reward gives +15% ([projects.md](projects.md)).
+  Grid Recalibration is a second on Solar Panels (after Panel Efficiency) and Fuel Cells (after Rich Fuel Mix),
+  with its own price: the surcharge on each new plant.
 - **No switching off a building with no upkeep (Matt, Dec 5; 269).** The card has no toggle
   for one, and any action or program verb that would switch it off is refused for it. *Default
   (269):* switching it on is refused too, so the program verb (`run` since 293, which
@@ -35,7 +37,8 @@ boredom's Recreation Dome [boredom.md](boredom.md). The rules: [../rules/buildin
   none yet; meant to be a poor buy until very late game),
   takes 0.05 off every building's price growth (×1.5 → ×1.45), for each building whose growth is
   above ×1.1, but not Proving Grounds. It was Earth Tech's Industry row
-  2 until 350 (now Overclocking, [earth-tech-grid.md](earth-tech-grid.md)). **Floor:** price growth never goes below ×1.1. Hitting the floor is a
+  2 until 350 (now Overclocking, [earth-tech-grid.md](earth-tech-grid.md)). **Floor:** the price growth of a building the cut reaches never goes below ×1.1 (Proving Grounds start at ×1.1,
+  so neither the cut nor the floor applies to them, and the Cortex's percentage cut still does). Hitting the floor is a
   design bug: a check (a test) holds that no building reaches it under every research cut and
   the full Cortex stack; if one does, record it, and don't change content to avoid it. The Tachyon
   Condenser, Neodymium Mine and Dyson Foundry are Act 3+ content, placeholders until designed
@@ -52,7 +55,7 @@ boredom's Recreation Dome [boredom.md](boredom.md). The rules: [../rules/buildin
   build otherwise. The Vault's share moves with it.
 - **Land's price growth (Matt, Dec 27; 520, replacing 515's ×1.3).** ×1.5 a purchase in every act, the
   first 200 credits. Why: at ×1.3 land was too cheap, and at ×1.5 Humanist's discount
-  ([boredom.md](boredom.md), *What a rank does*) is worth far more credits, so it is the way to a
+  ([ideology.md](ideology.md), *What a rank does*) is worth far more credits, so it is the way to a
   large base.
 - **The Lava-Tube Vault (Matt, Dec 5; 269).** A sealed stretch of lava tube, opened by an
   Earth Tech node, Aerospace row 6 since 550 (row 1 before) ([earth-tech-grid.md](earth-tech-grid.md)). Each adds to every cap the Storage Depot raises 5 × the Depot's own gain

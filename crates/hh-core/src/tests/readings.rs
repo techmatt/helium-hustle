@@ -285,13 +285,7 @@ fn funding(r: &Rules, n: u32) -> GameState {
 }
 
 fn fund_up_to(rank: i32, count: u32) -> Entry {
-    Entry::new(Op::Command {
-        command: "fund_humanist".into(),
-        target: None,
-        count,
-        up_to_rank: Some(rank),
-        above: None,
-    })
+    Entry::new(Op::fund_to("fund_humanist", None, count, Some(rank)))
 }
 
 /// The item's bar: `fund humanists up to rank 2` stops funding the day Humanist reaches rank
@@ -405,8 +399,7 @@ fn fund_up_to_rank_reads_and_writes_as_text() {
     // On any other command the line is refused.
     let r = rules();
     let mut g = funding(&r, 1);
-    let idle =
-        Entry::new(Op::Command { command: "idle".into(), target: None, count: 1, up_to_rank: Some(2), above: None });
+    let idle = Entry::new(Op::fund_to("idle", None, 1, Some(2)));
     assert!(put(&r, &mut g, vec![idle]).unwrap_err().contains("only a Fund line"));
     // 446: the reason names the mistake, not the Fund line's shape or a keyword in capitals.
     let why = |line: &str| crate::program_text::parse_line(line).unwrap_err();

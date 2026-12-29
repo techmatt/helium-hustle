@@ -7,9 +7,9 @@ view only: the calendar, the timeline records and each timeline's **chronicle**
 ([rules/timeline.md](../rules/timeline.md), *The chronicle*); no rule lives in the client.
 
 Calendar time is Act 2's scarce resource, because every retirement costs years. At a glance the
-view answers how much time is left and what retiring now costs. Years only on screen. The
+view answers how much time is left and what retiring now costs. Dates show the year only; a run's length adds its days. The
 view's help line on its title row, `timeline.intro`, says what a retirement costs and that
-the swarm's year holds (moved there from the old 2.1 quest, 258; to the title row in 415);
+the swarm's year holds (moved there from The Countdown, a quest dropped in 258; to the title row in 415);
 the bottom bar no longer shows years until arrival.
 
 ## Layout, top to bottom
@@ -28,7 +28,7 @@ the bottom bar no longer shows years until arrival.
   timeline 1, Act 1 is a shaded band, 2100–2120, marked "before the calendar", its runs and
   gaps placed in proportion to their days (a gap's width is the gap's days: 243's default).
 - **One chart** under the bar: Earth Tech (default; every track summed, one line), Fleet
-  strength (Matt, Dec 6; 281: the same estimate as quest 2.6, the Space view and the
+  strength (Matt, Dec 6; 281: the same estimate as the quest Earth's Armada, the Space view and the
   battle summary, [rules/arrival.md](../rules/arrival.md), *Fleet strength*; 243's chart
   summed the warships' costs), Ideology (one line per axis in its
   color; through a gap the line runs from the scores a run ended with to the carried scores

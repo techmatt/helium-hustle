@@ -31,9 +31,9 @@ bare tier name takes no knobs) plus the knob tried:
 no tier). Hands-off loadouts the same way: `--agents "a=handsoff:loadout=out/x/a.txt,..."`
 plays each file for the built-in `configs/sim/handsoff_loadout.txt` (no commas in a path).
 
-**Act 1's late quests** (1.6, 1.7, the Telescope) read a player on an axis (`trace --agents
+**Act 1's late quests** (Friends in High Places, Deep Space Telescope) read a player on an axis (`trace --agents
 skilled`, or a spec with `commit` 1 Nationalist, 2 Humanist, 3 Rationalist; the expert's
-`strat=` names its stored strategies). After 1.6: `axes --skills skilled --window DAYS`
+`strat=` names its stored strategies). After Friends in High Places: `axes --skills skilled --window DAYS`
 plays each case on from rank 5 (or DAYS) and tables what it made and when the Telescope
 finished (178). Act 1 is one run (288), ended by
 the Telescope; `--follow --last-run N` still plays to run N's end, runs 2 on being Act 2's

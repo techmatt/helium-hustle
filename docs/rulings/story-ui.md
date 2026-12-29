@@ -15,10 +15,10 @@ right panel and popups: [story-popups.md](story-popups.md) (split in 375).
   warm tan tint with no border. No monospace and no blue strip, anywhere. "Goal: …" reads the
   same done or not (no "Done" label: a ✓ on the card's title says it). A reward is a
   headline, not an inventory: only what the player actually gets (a granted command,
-  building, resource or lasting bonus; 1.4: "You get the Launch Pads command.", a sentence since 421), never research
+  building, resource or lasting bonus; Full Load: "You get the Launch Pads command.", a sentence since 421), never research
   merely appearing on the market (players find it by the unread dots; Matt, 2026-11-26);
-  secondary effects go unlisted; panels aren't rewards (Matt, 2026-11-28, 136: 1.7 opens the
-  Timeline and Earth Tech views with no Reward line; 138: 1.1's line drops the
+  secondary effects go unlisted; panels aren't rewards (Matt, 2026-11-28, 136: Deep Space Telescope opens the
+  Timeline and Earth Tech views with no Reward line; 138: First Light's line drops the
   Research panel, naming Buy Science and the propellant, though the panel still opens); a quest that grants nothing shows no reward line at all (no
   "None."). No how-to hints (Matt, 2026-11-26): quests carry no `hints` and nothing shows
   a "How:" line, no handholding until playtests say what's needed. A one-off's Effect states
@@ -32,8 +32,7 @@ right panel and popups: [story-popups.md](story-popups.md) (split in 375).
 - **Story voice and page breaks (Matt, 2026-11-28; 150).** Wording and page breaks:
   [text-rules.md](../text-rules.md) (rules 1-11, 14, 16, 17, 24, 25). *Matt, Dec 26 (504):* the
   company may act in a sentence HELIOS tells (rule 7), and a quest's story never states an effect: its
-  reward line does (rule 12). 1.7's payoff closing "You know this
-  is no random event…" is the model of a reveal that takes its own page. No content text (quests,
+  reward line does (rule 12). No content text (quests,
   events, cards, names) carries a "DRAFT" marker: later acts' text is a plain, short working draft until
   they are designed. The later-act panels' DRAFT header badge stays (their mechanics are
   still rough; amendment #4496).
@@ -48,7 +47,7 @@ right panel and popups: [story-popups.md](story-popups.md) (split in 375).
   is followed by that act's intro slides. The scene replaces the act's story modal. It ends in
   one short modal that sums up where things stand and states the act's mechanical objective,
   then the normal UI. Act 1's scene opens a new game. Each scene can be rewatched from a Scenes
-  entry. Placeholder lengths: 1-3 intro slides after a card, 3-8 at an act's end." Scenes are
+  entry [replaced below, *Replays*]. Placeholder lengths: 1-3 intro slides after a card, 3-8 at an act's end." Scenes are
   content (`content/scenes.json`); the seen set is in the save. *Replays (Matt, 2026-11-29;
   173):* an act's band in Story plays its scene: Act 1's the new game's, a later act's the
   boundary into it (Act 2's: the end of Act 1, the Act 2 card, the objective modal). Only
@@ -112,7 +111,7 @@ right panel and popups: [story-popups.md](story-popups.md) (split in 375).
   medium above its story modal's paragraph, at the right panel's foot (Matt, 2026-11-28;
   155: it was the left column's) while it is the active main quest (replacing the lunar-base scene, which stays the fallback for a quest without
   one), and as a thumbnail beside a beat's title in Story. Layouts must look right without
-  one. Act 1's are Matt's picks from `quest_pictures_act1_r1` (080), 1.1's `earthrise`; Act
+  one. Act 1's are Matt's picks from `quest_pictures_act1_r1` (080), First Light's `earthrise`; Act
   2's from `act2_pictures_r1`, Earth's Armada's from `act2_pictures_r2` (304), its four teaching
   quests' ([act2-quests.md](act2-quests.md)) from `act2_pictures_r3` (566); a
   picture's stem is a word, never a quest number (099). A

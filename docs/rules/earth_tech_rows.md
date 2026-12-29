@@ -76,9 +76,9 @@ level a market rests at. Drift takes `level_drift` of the gap to `rest_level` ea
 `amount` a day is the same as resting at `rest_level + amount ÷ level_drift`
 (`demand::nudged_rest`; a test plays both): the card gives the two levels.
 
-**Artificial Cognition** (Society, 271; its first row since 289, so quest 2.2 doesn't wait on a late row): the Earth Tech tutorial. Its global project
-([projects.md](projects.md)) unlocks while the row is held (no longer at quest 2.2's
-activation); quest 2.2 points the player to the row and completes on the project, which opens
+**Artificial Cognition** (Society, 271; its first row since 289, so its quest doesn't wait on a late row): the Earth Tech tutorial. Its global project
+([projects.md](projects.md)) unlocks while the row is held (no longer at the quest's
+activation); the quest points the player to the row and completes on the project, which opens
 the Cortex for good. The row is `"shown": true`, named from the start.
 
 **Lasting research** (Fringe, 271): the row opens a `forever` project (once

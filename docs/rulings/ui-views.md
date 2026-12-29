@@ -61,7 +61,7 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
   model carries a picture worth watching; spec [ui/battle.md](../ui/battle.md). Waves, the
   mothership in the last (about wave 5; wave 3 since 232, [battle.md](battle.md)) (destroying it wins); one loss condition, humanity's forces at
   zero (Earth falls with them); a forced takeover on its own clock (about 10 ticks a second,
-  about 5 s between waves) with the base frozen; nothing the player does once it is joined
+  about 5 s between waves; the base frozen until 338, *Flocks* below); nothing the player does once it is joined
   matters; the model a graph (each unit attacks a subset of the other side, wider for longer
   range) that maps to a 2D picture round Earth.
   - **Design (Matt, 2026-12-02; 209).** The fleet comes from two factors, industry a day and

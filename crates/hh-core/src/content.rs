@@ -889,7 +889,7 @@ impl Content {
     }
 
     /// Numbers the chain quests from their order: the `k`th quest of act `a` is `a.k`, its
-    /// `beat` and the head of its displayed title (`1.2 — First Shipment`), so a reorder or a
+    /// `beat` and the head of its displayed title (`1.3 — First Shipment`), so a reorder or a
     /// deletion touches only the chain. The data carries neither (a side quest keeps its own
     /// `beat`, `2.a`, and title).
     fn number_chain(&mut self) -> Result<(), String> {

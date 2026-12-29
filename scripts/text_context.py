@@ -42,7 +42,16 @@ ALIAS = {
 }
 FLAGS = {'act2': 'in Act 2', 'later_timeline': 'in timeline 2', 'atlas_met': 'once ATLAS is met',
          'retired_in_act2': 'at the first retirement within Act 2'}
-SCOPES = {'timeline': "a card; bought again each timeline", 'forever': "a card; bought once a career"}
+
+
+def flag_words(flag):
+    """When a side quest opened by this flag opens."""
+    if flag not in FLAGS:
+        raise SystemExit(f"scripts/text_context.py: no words for the trigger flag {flag!r}: add a row to FLAGS")
+    return FLAGS[flag]
+
+
+SCOPES = {'timeline':"a card; bought again each timeline", 'forever': "a card; bought once a career"}
 
 
 def words(node):
@@ -97,7 +106,7 @@ def quests(texts):
             out[e['id']] = f'main quest {beats[e["id"]]}, once a career'
         elif cat == 'side':
             t = e['trigger']
-            since = f'after {beats.get(t["quest"], t["quest"])}' if 'quest' in t else f'opens {FLAGS[t["flag"]]}'
+            since = f'after {beats.get(t["quest"], t["quest"])}' if 'quest' in t else f'opens {flag_words(t["flag"])}'
             out[e['id']] = f'side quest {e["beat"]}, once a career, {since}'
         else:
             when = e['trigger'] if e['condition']['type'] == 'immediate' else e['condition']

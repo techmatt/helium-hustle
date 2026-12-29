@@ -20,8 +20,8 @@ import { tally } from './setup.mjs';
 
 // That every quest picture and every building, project, research, nav and resource row has
 // its file under src/assets/ is hh-core's fast-lane test (crates/hh-core/src/tests/art.rs, 362).
-// Every Act 1 quest (1.1-1.7: the chain before Act 2's opener, numbered by the engine, 1.2
-// Smelting since 288; no side quest since 513: 1.c, Blueprints for Everyone, went in 129, and 288
+// Every Act 1 quest (the chain before Act 2's opener, numbered by the engine, with Smelting
+// since 288; no side quest since 513: 1.c, Blueprints for Everyone, went in 129, and 288
 // moved 1.b and 1.d to Act 2 as 2.a and 2.b) carries one.
 const act1 = act1Quests();
 assert.equal(act1.length, 7, 'Act 1 has 7 quests');

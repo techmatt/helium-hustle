@@ -90,7 +90,7 @@ Readings and the basic gauges: [programs-readings.md](programs-readings.md) (345
 - **Commands run only as program lines (2026-11-25).** No command is runnable by clicking:
   there is no Run button and no by-hand action. From day 1 the right column's program, every
   "Add to Program" button and the loadout Save/Load buttons are there, as are processors
-  (the Processors row). 1.1's hint (mechanics text, never its story: story-ui.md,
+  (the Processors row). First Light's hint (mechanics text, never its story: story-ui.md,
   *Quest mechanics text*) names Add to Program on Sell Cloud Compute as the way to earn credits. A player can play Act 1 up to the first Research Lab with the right
   column's program alone (add, drag to reorder, remove, −/+ counts; Build from its Commands
   card and other logic lines from the Programs view once they open, 348).
@@ -105,7 +105,7 @@ Readings and the basic gauges: [programs-readings.md](programs-readings.md) (345
   30, or 8 of the Receiver's 40), done at no cost at or over the cap. Short of the credits for that part it
   fails: it never shrinks to what the player can afford. Several runs in a day each read the room left.
 - **Programming (2026-11-25, replacing 2026-11-24's).** **Programming** is a research-view
-  item (placeholder price), on sale from quest 1.6 Friends in High Places' start on (Matt, 2026-11-26); not a quest
+  item (placeholder price), on sale from Friends in High Places' start on (Matt, 2026-11-26); not a quest
   task. Buying it is permanent: a career flag (`programming`) that survives retirement and
   a timeline's end, like `swarm_revealed`; once bought it never shows again. It hides
   the Programs nav tile and its view (Text | Blocks, the all-instructions panel), and Conditional

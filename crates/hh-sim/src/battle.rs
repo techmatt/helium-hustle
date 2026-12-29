@@ -17,13 +17,16 @@ pub const BATTLE_CONFIG: &str = "configs/battle.json";
 
 pub const USAGE: &str = "\
   hh-sim battle fleet [FLEET] [--json]  the fleet the two factors build: ships, the day each joins, those under construction
-  hh-sim battle arrival --fleets FILE.json --rank R [--config F] [--game-config G] [--seeds N] [--first-seed S] [--threads T] [--json] [--per-wave]
+  hh-sim battle arrival --fleets FILE.json --rank R [--config F] [--game-config G] [--seeds N] [--first-seed S] [--threads T] [--json] [--per-wave] [--at 1.0,1.2,1.5]
                                                    the arrival by its rules (arrival.md): each fleet (FILE: a JSON list of
                                                    {\"name\", \"fleet\": {type: count}}) against the shipped waves in turn at intel rank R
                                                    (its strength and extra units, fixed for all waves), survivors keep their hull and
                                                    mend over the gap; no production between waves. Prints wins, the wave lost on, progress (waves
                                                    beaten plus the share of the losing wave destroyed) and ships left; --per-wave adds
-                                                   each type's mean ships left after each wave (0 on a seed that lost it);
+                                                   each type's mean ships left after each wave (0 on a seed that lost it) and
+                                                   the page's chain of estimates (each wave's strength, the fleet's, what it would
+                                                   have left and the word); --at sizes each fleet, by combat strength, to those
+                                                   multiples of wave 1's strength, a row each (default: the config's combat strength);
                                                    --game-config (345): the game config the repair and intel come from
                                                    (default configs/baseline.json)
   hh-sim battle even --fleets FILE.json [--wave W] [--against drone=60,lancer=5] [--rank R] [--config F]
@@ -61,7 +64,7 @@ struct Opts {
     /// `battle even`: the wave fought, and units in place of its own.
     wave: usize,
     against: Vec<WaveUnits>,
-    /// `battle left`: the strength ratios fought at.
+    /// `battle left` and `battle arrival`: the strength ratios fought at.
     at: Vec<Fx>,
     /// The options given, for refusing one a subcommand doesn't read.
     given: Vec<String>,
@@ -203,6 +206,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
                 "--threads",
                 "--json",
                 "--per-wave",
+                "--at",
             ],
         )?,
         "even" => refuse_unread(
@@ -325,11 +329,11 @@ fn arrival_order(cfg: &hh_core::battle::config::BattleConfig, fleet: &BTreeMap<S
 /// nothing is built between waves, and Earth ship tech stays 1 (250: no Aerospace-track rows).
 /// `rules` (238: `--config`) play the battles and give the full hulls mended to (253);
 /// repair days and intel's extra units are the game config's (`--game-config`, default
-/// `configs/baseline.json`).
-fn arrival_run(rules: &Rules, game: &hh_core::Rules, ships: &[String], rank: u32, seed: u64) -> ArrivalRun {
+/// `configs/baseline.json`). The ships fight at combat strength `cs`.
+fn arrival_run(rules: &Rules, game: &hh_core::Rules, ships: &[String], cs: Fx, rank: u32, seed: u64) -> ArrivalRun {
     use hh_core::modules::{arrival, scouts};
     let waves = rules.cfg.waves.list.len() as u32;
-    let full = |k: &str| hh_core::battle::full_hull(rules, k, rules.cfg.warships.combat_strength);
+    let full = |k: &str| hh_core::battle::full_hull(rules, k, cs);
     let mut kinds: Vec<String> = ships.to_vec();
     let mut hull: Vec<Fx> = kinds.iter().map(|k| full(k)).collect();
     let (mut firing_ticks, mut kinds_sum) = (0u64, 0u64);
@@ -341,7 +345,7 @@ fn arrival_run(rules: &Rules, game: &hh_core::Rules, ships: &[String], rank: u32
             swarm_strength: rules.cfg.waves.swarm_scale * scouts::strength(game, rank),
             wave,
             extra: arrival::extra(game, rank),
-            ..BattleStart::mock(kinds.clone(), rules.cfg.warships.combat_strength, arrival::wave_seed(seed, 1, wave))
+            ..BattleStart::mock(kinds.clone(), cs, arrival::wave_seed(seed, 1, wave))
         };
         let p = play_one(rules, &start).expect("ships checked");
         firing_ticks += p.firing_ticks;
@@ -493,6 +497,44 @@ fn combined<'a>(rules: &Rules, cs: Fx, ships: impl Iterator<Item = (&'a String, 
     m.strength(rules) * cs
 }
 
+/// The combined strength of `ships`, all at full hull, at combat strength `cs`.
+fn whole(rules: &Rules, cs: Fx, ships: &[String]) -> Fx {
+    combined(rules, cs, ships.iter().map(|k| (k, hh_core::battle::full_hull(rules, k, cs))))
+}
+
+/// The combat strength at which `ships` are together `strength` strong.
+fn sized_to(rules: &Rules, ships: &[String], strength: Fx) -> Fx {
+    strength / whole(rules, Fx::ONE, ships).max(Fx::EPSILON)
+}
+
+/// Wave `n`'s strength (from 1) with intel's `extra` units, at swarm strength `swarm`.
+fn wave_strength(rules: &Rules, n: usize, extra: &[WaveUnits], swarm: Fx) -> Fx {
+    let units = rules.cfg.waves.list[n - 1].units.iter().chain(extra);
+    units.fold(Fx::ZERO, |s, u| s + hh_core::battle::unit_strength(rules, &u.unit).mul_int(i64::from(u.count)))
+        * swarm
+        * hh_core::battle::wave_threat(rules, n)
+}
+
+/// What the page would say of each wave in turn for a fleet of `fleet` that has met them all
+/// (`view/battle_ahead.rs`): the wave's strength, the fleet's as it comes to it, what it would
+/// have left and the word. No fleet, and so no more than the wave's strength, past an estimate of 0.
+fn estimates(rules: &Rules, game: &hh_core::Rules, fleet: Fx, rank: u32) -> Vec<serde_json::Value> {
+    use hh_core::modules::{arrival, scouts};
+    let swarm = rules.cfg.waves.swarm_scale * scouts::strength(game, rank);
+    let extra = arrival::extra(game, rank);
+    let mut fleet = Some(fleet);
+    (1..=rules.cfg.waves.list.len())
+        .map(|n| {
+            let wave = wave_strength(rules, n, &extra, swarm);
+            let ours = fleet;
+            let left = ours.map(|f| arrival::strength_left(game, f, wave));
+            fleet = ours.zip(left).filter(|(_, l)| *l > Fx::ZERO).map(|(f, l)| arrival::strength_mended(game, l, f));
+            serde_json::json!({"wave": n, "swarm": wave.to_f64(), "fleet": ours.map(Fx::to_f64),
+                "left": left.map(Fx::to_f64), "looks": ours.map(|f| arrival::looks(game, f, wave))})
+        })
+        .collect()
+}
+
 /// `battle left` (555): the strength a fleet has left after a wave, played beside the estimate.
 fn left(o: &Opts, rules: &Rules) -> Result<String, Fail> {
     use hh_core::modules::{arrival, scouts};
@@ -518,13 +560,8 @@ fn left(o: &Opts, rules: &Rules) -> Result<String, Fail> {
     let rows = crate::pool::par_map(jobs.len(), o.threads, |j| {
         let (f, w, a) = jobs[j];
         let ships = arrival_order(&rules.cfg, &fleets[f].fleet);
-        let units = rules.cfg.waves.list[w].units.iter().chain(&extra);
-        let wave = units
-            .fold(Fx::ZERO, |s, u| s + hh_core::battle::unit_strength(rules, &u.unit).mul_int(i64::from(u.count)))
-            * swarm
-            * hh_core::battle::wave_threat(rules, w + 1);
-        let whole = |cs: Fx| combined(rules, cs, ships.iter().map(|k| (k, hh_core::battle::full_hull(rules, k, cs))));
-        let cs = wave * o.at[a] / whole(Fx::ONE).max(Fx::EPSILON);
+        let wave = wave_strength(rules, w + 1, &extra, swarm);
+        let cs = sized_to(rules, &ships, wave * o.at[a]);
         let (mut won, mut sum, mut mended) = (0u64, 0.0, 0.0);
         for s in 0..o.seeds {
             let start = BattleStart {
@@ -545,7 +582,7 @@ fn left(o: &Opts, rules: &Rules) -> Result<String, Fail> {
             mended += combined(rules, cs, p.survivors.iter().map(|&(i, hp)| (&ships[i], mend(&ships[i], hp)))).to_f64();
         }
         let n = o.seeds.max(1) as f64;
-        let fleet = whole(cs);
+        let fleet = whole(rules, cs, &ships);
         let estimate = arrival::strength_left(&game, fleet, wave);
         serde_json::json!({"name": fleets[f].name, "wave": w + 1, "at": o.at[a].to_f64(), "fleet": fleet.to_f64(),
             "swarm": wave.to_f64(), "won": won as f64 / n, "left": sum / n, "mended": mended / n,
@@ -577,7 +614,17 @@ fn left(o: &Opts, rules: &Rules) -> Result<String, Fail> {
     Ok(out)
 }
 
+/// One row of `battle arrival`: a fleet at one size.
+struct ArrivalRow<'a> {
+    fleet: &'a ArrivalFleet,
+    /// The multiple of wave 1's strength (`--at`), or None at the config's combat strength.
+    at: Option<Fx>,
+    cs: Fx,
+    ships: Vec<String>,
+}
+
 fn arrival(o: &Opts, rules: &Rules) -> Result<String, Fail> {
+    use hh_core::modules::{arrival, scouts};
     let (Some(file), Some(rank)) = (&o.fleets, o.rank) else {
         return usage("battle arrival: give --fleets FILE.json and --rank R");
     };
@@ -586,26 +633,34 @@ fn arrival(o: &Opts, rules: &Rules) -> Result<String, Fail> {
     let config = hh_core::Config::from_json(&read(&o.game_config)?).map_err(Fail::Usage)?;
     let game = hh_core::Rules::new(&config).map_err(Fail::Usage)?;
     let cfg = &rules.cfg;
-    let mut jobs: Vec<(usize, u64, Vec<String>)> = Vec::new();
-    for (f, fl) in fleets.iter().enumerate() {
+    let sizes: Vec<Option<Fx>> =
+        if o.given.iter().any(|a| a == "--at") { o.at.iter().copied().map(Some).collect() } else { vec![None] };
+    let first =
+        wave_strength(rules, 1, &arrival::extra(&game, rank), cfg.waves.swarm_scale * scouts::strength(&game, rank));
+    let mut sized: Vec<ArrivalRow> = Vec::new();
+    for fl in &fleets {
         if let Some(t) = fl.fleet.keys().find(|t| cfg.ship(t).is_none()) {
             return usage(format!("fleet {}: unknown ship type {t:?}", fl.name));
         }
         let ships = arrival_order(cfg, &fl.fleet);
-        for s in 0..o.seeds {
-            jobs.push((f, o.first_seed + s, ships.clone()));
+        for &at in &sizes {
+            let cs = at.map_or(cfg.warships.combat_strength, |x| sized_to(rules, &ships, first * x));
+            sized.push(ArrivalRow { fleet: fl, at, cs, ships: ships.clone() });
         }
     }
+    let jobs: Vec<(usize, u64)> =
+        (0..sized.len()).flat_map(|f| (0..o.seeds).map(move |s| (f, o.first_seed + s))).collect();
     let threads = o.threads.min(jobs.len().max(1));
     let started = std::time::Instant::now();
     let results: Vec<(usize, ArrivalRun)> = crate::pool::par_map(jobs.len(), threads, |i| {
-        let (f, seed, ships) = &jobs[i];
-        (*f, arrival_run(rules, &game, ships, rank, *seed))
+        let (f, seed) = jobs[i];
+        (f, arrival_run(rules, &game, &sized[f].ships, sized[f].cs, rank, seed))
     });
     let wall = started.elapsed().as_secs_f64();
     let mut rows = Vec::new();
     let mut out = String::new();
-    for (f, fl) in fleets.iter().enumerate() {
+    for (f, row) in sized.iter().enumerate() {
+        let fl = row.fleet;
         let mine: Vec<&ArrivalRun> = results.iter().filter(|r| r.0 == f).map(|r| &r.1).collect();
         let n = mine.len().max(1) as f64;
         let wins = mine.iter().filter(|r| r.lost_on.is_none()).count();
@@ -636,27 +691,46 @@ fn arrival(o: &Opts, rules: &Rules) -> Result<String, Fail> {
                     .collect()
             })
             .collect();
+        let ahead =
+            if o.per_wave { estimates(rules, &game, whole(rules, row.cs, &row.ships), rank) } else { Vec::new() };
         if o.json {
-            let mut row = serde_json::json!({
+            let mut json = serde_json::json!({
                 "name": fl.name, "fleet": fl.fleet, "ships": ships, "seeds": mine.len(), "wins": wins,
                 "lost_on_wave": lost_on, "unfinished": unfinished, "progress": progress, "ships_left": left,
                 "kinds_at_once": at_once,
             });
             if o.per_wave {
-                row["left_by_wave"] = serde_json::json!(per_wave);
+                json["left_by_wave"] = serde_json::json!(per_wave);
+                json["estimates"] = serde_json::json!(ahead);
             }
-            rows.push(row);
+            if let Some(at) = row.at {
+                json["at"] = serde_json::json!(at.to_f64());
+            }
+            rows.push(json);
             continue;
         }
         let lost: Vec<String> = lost_on.iter().map(|(w, c)| format!("w{w}:{c}")).collect();
         let _ = writeln!(
             out,
-            "{:<24} ships {ships:>3}  wins {wins:>3}/{:<3} lost {:<16} unfinished {unfinished:>2}  progress {progress:.2}  left {left:>5.1}  kinds {at_once:.2}",
+            "{:<24} ships {ships:>3}  wins {wins:>3}/{:<3} lost {:<16} unfinished {unfinished:>2}  progress {progress:.2}  left {left:>5.1}  kinds {at_once:.2}{}",
             fl.name,
             mine.len(),
             if lost.is_empty() { "-".to_string() } else { lost.join(" ") },
+            row.at.map_or(String::new(), |at| format!("  at {:.2}x wave 1", at.to_f64())),
         );
         if o.per_wave {
+            for e in &ahead {
+                let n = |k: &str| e[k].as_f64().map_or("-".to_string(), |x| format!("{x:.1}"));
+                let _ = writeln!(
+                    out,
+                    "  wave {} at {}: fleet {}, estimate {} left, looks {}",
+                    e["wave"],
+                    n("swarm"),
+                    n("fleet"),
+                    n("left"),
+                    e["looks"].as_str().unwrap_or("-"),
+                );
+            }
             for (w, by) in per_wave.iter().enumerate() {
                 let cells: Vec<String> = by.iter().map(|(t, m)| format!("{t} {:.1}/{}", m, fl.fleet[*t])).collect();
                 let _ = writeln!(out, "  after wave {}: {}", w + 1, cells.join(", "));

@@ -151,14 +151,14 @@ pub struct GameResult {
     pub own_clock: Option<Clock>,
     /// When each long goal was first met (131, `vs-human --skilled`):
     /// `project:<id>` a global project's first completion, `rank5:<axis>` an
-    /// axis's this-run rank first at 5 (1.6 Friends in High Places' bar).
+    /// axis's this-run rank first at 5 (Friends in High Places' bar).
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub landmarks: BTreeMap<String, Hit>,
 }
 
 /// The this-run rank the reads race to: `vs-human --skilled`'s landmark, `axes`' bar,
-/// the checkpoints' first rank 5 (mirrors content/events.json 1.6 Friends in High
-/// Places' `ideology_rank_any` 5).
+/// the checkpoints' first rank 5 (mirrors Friends in High Places'
+/// `ideology_rank_any` 5 in content/events.json).
 pub const LANDMARK_RANK: i64 = 5;
 
 /// A main quest of a later act than Act 1 is current (none current is not past it).
@@ -183,7 +183,7 @@ impl GameResult {
 }
 
 /// Whether anything is buyable now: a building or research (not research no sim
-/// player buys, `agents::NEVER_BUY`: Programming would otherwise hide idle time).
+/// player buys, `agents::buys_research`: Programming would otherwise hide idle time).
 fn something_to_buy(s: &Session) -> bool {
     let c = content();
     let (r, g) = (&s.rules, &s.state);

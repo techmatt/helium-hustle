@@ -30,27 +30,27 @@ beats, quest line, side quests and unlocks, and its pads.
   [arc.md](../arc.md) is the beat → quest → status map, current state only. Performance
   tests (Open Horizons, Signal Detected) belong in achievements, not the quest line (not
   built yet; candidates in arc.md).
-- **Act 1's main quest line (2026-11-26, numbers placeholders, in `content/`).** 1.1 First
-  Light (Solar Panels), 1.2 Smelting (a Smelter; Matt's parked edit, 288), 1.3 First
-  Shipment (a titanium launch), 1.4 Full Load (a full He-3 pad; the Launch Pads command opens), 1.5
-  Supply Line (credits from launches this run), 1.6 Friends in High Places (rank 5 on any
-  axis; Geopolitical Intelligence and Programming open as it starts), 1.7 Deep Space
+- **Act 1's main quest line (2026-11-26, numbers placeholders, in `content/`).** First
+  Light (Solar Panels), Smelting (a Smelter; Matt's parked edit, 288), First
+  Shipment (a titanium launch), Full Load (a full He-3 pad; the Launch Pads command opens),
+  Supply Line (credits from launches this run), Friends in High Places (rank 5 on any
+  axis; Geopolitical Intelligence and Programming open as it starts), Deep Space
   Telescope. A quest's number comes from its place in the chain, never the data. No Science
   quest (deleted 2026-11-26): players find Research Labs useful on their own. Blueprints is no quest: players work it out
-  (Basic Blueprints shows from 1.1 and unlocks the Smelter, Launch Pad, Storage Depot and, once
-  1.3 is done, the Refinery; Advanced Blueprints, on sale once 1.3 is done: Battery,
+  (Basic Blueprints shows from First Light and unlocks the Smelter, Launch Pad, Storage Depot and, once
+  First Shipment is done, the Refinery; Advanced Blueprints, on sale from then too: Battery,
   Fabricator and Research Lab). **The Excavator needs no research, and the Refinery comes with Basic
   Blueprints (Matt, Dec 28; 544),** so a run has something meaningful to do before Advanced Blueprints: it digs
   from day one, and digs, refines and launches Helium-3 on 10 science. Two quest gates, each passed
-  for good, protect a new player only: the Excavator opens with 1.1 (before it, one takes scarce energy
-  while power is taught), the Refinery with 1.3 (before it, one starves the Smelter of Regolith for Helium-3 no
-  pad takes yet). *Default (544):* until 1.3 is done Basic Blueprints' card lists "Refinery (after First Shipment)". A new game builds only Solar Panels and Data Centers; 1.1 opens Buy Science
-  (credits and energy into science), the Excavator and the research view. 1.1's completion
+  for good, protect a new player only: the Excavator opens with First Light (before it, one takes scarce energy
+  while power is taught), the Refinery with First Shipment (before it, one starves the Smelter of Regolith for Helium-3 no
+  pad takes yet). *Default (544):* until then Basic Blueprints' card lists "Refinery (after First Shipment)". A new game builds only Solar Panels and Data Centers; First Light opens Buy Science
+  (credits and energy into science), the Excavator and the research view. First Light's completion
   grants a pad launch's propellant once a career (Matt, 2026-11-27); pads carry Titanium only
-  while 1.2 or 1.3 is active; a partial pad launches by
-  hand from its card. Load Pads opens with the first pad. 1.5 never mentions
-  speculators, who arrive on their own (playtest batch 1, 2026-11-25). *Default (095):* 1.6
-  reads this run's rank.
+  while Smelting or First Shipment is active; a partial pad launches by
+  hand from its card. Load Pads opens with the first pad. Supply Line never mentions
+  speculators, who arrive on their own (playtest batch 1, 2026-11-25). *Default (095):* Friends in High
+  Places reads this run's rank.
 - **Burnout and the rival AI leave the line (2026-11-25).** Burnout: the first time boredom bites is
   a modal story event (*default (095):* boredom's phase 2, once a career, `boredom_bites`);
   every forced retirement (Act 2 on) is a modal saying why the AI retired and that years
@@ -71,7 +71,7 @@ beats, quest line, side quests and unlocks, and its pads.
   timeline's end, back when re-funded), and every blueprint research ever bought in the
   career is cheaper (its `research_discount`). *Defaults (095, 288):* 2.a counts every item
   bought this run, the Archive's Blueprints too; it hangs beside
-  2.1 once Act 2 has begun (flag `act2`).
+  The Lunar Frontier once Act 2 has begun (flag `act2`).
 - **Staggered unlocks (2026-11-26).** Research groups reveal by this run's triggers, so every
   run unfolds like run 1 (Matt, 117; research.md). Each run's first Research Lab opens
   Self-Maintenance and Extraction: Regolith Processing (more excavator output),
@@ -99,11 +99,11 @@ beats, quest line, side quests and unlocks, and its pads.
   get no count or rate readings before research unlocks them (059's default stands).
 - **Pads start with No cargo (2026-11-23).** Players must learn to pick a pad's cargo: a new
   Launch Pad mid-run and every pad a run starts with has No cargo, idle until a good is picked
-  (Load skips it, `idle_pads` counts it); No cargo stays one of a pad's choices. Every sim player and script picks a cargo. *Defaults (069, 074):* quest 1.3
+  (Load skips it, `idle_pads` counts it); No cargo stays one of a pad's choices. Every sim player and script picks a cargo. *Defaults (069, 074):* First Shipment
   teaches it; the sim players' pick is one fixed hand, the first good a pad may carry now
-  (`agents::pick_cargo`: Titanium during 1.2 and 1.3, else the loading priority's first); the Launch Pads tile shows a red dot while a working pad has No cargo.
-- **No self-launching pads (Matt, 2026-11-28).** No self-launching pads and no extra pre-1.4
-  launch automation for idle play; playtests decide if anything is needed. Design goal:
+  (`agents::pick_cargo`: Titanium during Smelting and First Shipment, else the loading priority's first); the Launch Pads tile shows a red dot while a working pad has No cargo.
+- **No self-launching pads (Matt, 2026-11-28).** No self-launching pads and no extra
+  launch automation before Full Load is done for idle play; playtests decide if anything is needed. Design goal:
   self-launching should be unwise, since adversaries (speculators) can drive a good's value so
-  low that launching blindly is unprofitable. Casual's pre-1.4 sensitivity (154) is accepted,
+  low that launching blindly is unprofitable. Casual's sensitivity before Full Load is done (154) is accepted,
   not a rules problem.

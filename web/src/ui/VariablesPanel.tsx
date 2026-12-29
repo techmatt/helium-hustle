@@ -29,7 +29,7 @@ function edit(action: Parameters<typeof act>[0]): boolean {
   return act(action);
 }
 
-/** Shown once variables are open (Metaprogramming), or while any exist. `program`: the
+/** Shown once variables are open (Metaprogramming), or while it lists any. `program`: the
  * tab open in the editor, which Add writes to. */
 export function VariablesPanel({ v, program }: { v: View; program: number }) {
   const [open, toggle] = useFold('variables');

@@ -446,7 +446,7 @@ fn a_wave_run_with_fewer_credits_takes_the_credits_record_on_its_boosted_effect(
     assert_eq!(s.after.insight.timeline, 1);
 }
 
-/// Artificial Cognition (258, 2.2): its first completion opens Introspect and the Cortex for
+/// Artificial Cognition (258): its first completion opens Introspect and the Cortex for
 /// good (its quest's flag); every completion gives Introspect +25% Insight for its timeline,
 /// and a timeline's end takes the completion, so a later timeline rebuilds it.
 #[test]

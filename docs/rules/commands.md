@@ -93,9 +93,8 @@ only, with no pad to work on, nothing over the reserve, or too little energy (st
 Matt, 561) ([programs-verbs.md](programs-verbs.md), *Pad lines*).
 
 **Act 1 gates** (`requires`, kinds in [buildings.md](buildings.md)): Buy Science (credits and a
-little energy for 1 science, the only science before a Research Lab) opens with quest 1.1
-First Light's completion, and Launch Pads with 1.4 Full Load's (`quest_completed`); before
-then pads launch by hand ([shipments.md](shipments.md)). Run Simulations needs research Liquid Cooling. Theorize (Rationalist's boredom
+little energy for 1 science, the only science before a Research Lab) opens with First
+Light's completion, and Launch Pads with Full Load's (`quest_completed`); before then pads launch by hand ([shipments.md](shipments.md)). Run Simulations needs research Liquid Cooling. Theorize (Rationalist's boredom
 tool: science and a small flat boredom cut for energy; Matt, 361, 499, 522) needs research Thought Experiments ([research.md](research.md)); it has no page of its own:
 its science is steps 2 and 7 above, its relief step 6, what a rank does to its science [ideology.md](ideology.md), its place among
 boredom's sources [boredom.md](boredom.md), *Other sources*. The Buy commands for goods cost 1 energy and credits

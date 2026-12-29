@@ -33,7 +33,7 @@ its lasting reward holds from now, as on a run's day 0; what a completion gives 
 is not given; nothing for one already completed, refused on any other event. The "Mid-Act 2"
 start's override, no accelerator.
 **Sim quest** (564, `sim_quest`) completes the main quest if its goal is `programs_same_day` or
-`hands_free_run` (2.3, 2.5, 2.7), refused on any other: the sim players', and the live autoplayer's
+`hands_free_run` (Parallel Processing, Letting Go, The Base Runs Itself), refused on any other: the sim players', and the live autoplayer's
 while it plays, at the player's next look after each opens (`agents::Player::new`). It is no
 accelerator, and the one cheat that doesn't set `cheated`.
 The cheats' numbers are debug constants in
@@ -61,7 +61,7 @@ play goes on from where it stands. It is no accelerator. While it is on:
 
 - **Boredom is frozen.** The day skips its growth and phase step, and its stock (and its
   by-source tally) is put back before the day's rate is taken, so commands, Dream and the
-  cheat building don't move it either (a quest's one-time relief, 2.1's, still does: it is paid once a career); Burnout doesn't fire (Running on Fumes can, if a cap source is sold or idled) and the cap
+  cheat building don't move it either (a quest's one-time relief, The Lunar Frontier's, still does: it is paid once a career); Burnout doesn't fire (Running on Fumes can, if a cap source is sold or idled) and the cap
   retires nothing. Insight is held the same way (Introspect, free with boredom held, would
   otherwise earn talent points for nothing).
   Boredom's clock (`boredom::clock`) is the run's day less its Sandbox days (`sandbox_days`,

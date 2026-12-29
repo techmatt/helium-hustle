@@ -1,6 +1,6 @@
 # The arc
 
-A map from the design doc's beats (Acts 1-2 copied in [storyline-beats.md](storyline-beats.md)) to the quests that carry them (`story` and `side` rows in
+A map from the design doc's beats (the story as told: [storyline.md](storyline.md)) to the quests that carry them (`story` and `side` rows in
 `content/events.json`; a side quest carries its `beat` id, a chain quest's number comes from its
 place in the chain) and their status. It records the current state
 only. Status: **aligned** (matches the design), **draft** (the beat's trigger and opens are
@@ -9,9 +9,11 @@ scaffolding, not yet aligned with the design doc). The rules are in [rules/](rul
 [events.md](rules/events.md) for quests, [speculators.md](rules/speculators.md) and
 [atlas.md](rules/atlas.md) for the adversaries, [career.md](rules/career.md) for retirement, [timeline.md](rules/timeline.md) for
 Acts 2-5. A chain quest's number (`act.k`, the `k`th quest of its act) is derived at load
-(`Content::number_chain`), so a reorder or deletion touches only the chain; numbers are still
-written out in docs, code comments, tests and web/scripts: a renumbering greps each moved
-number (`git grep -n '\b1\.5\b'`).
+(`Content::number_chain`), so a reorder or deletion touches only the chain. Docs and comments name
+a chain quest by its title (567). Numbers are still written out here, in [arc-act2.md](arc-act2.md)
+and in some tests, web/scripts, scenario descriptions, two refusals in `modules/timeline.rs` and
+the `vault.locked` row of `content/panels.json`: a renumbering greps each moved number
+(`git grep -n '\b4\.1\b'`).
 
 The acts are the design doc's five, by name (`content/acts.json`, display only: Story's
 chapter bands and the scene cards): Act 1 First Light (1.1), Act 2 The Arrival (2.1 The
@@ -95,8 +97,7 @@ opens and the story's beats as built: [arc-act2.md](arc-act2.md).
 ## Acts 3-5: unaligned with the design doc
 
 The 042 scaffolding: rough mechanics, placeholder numbers and art, and working-draft text
-(plain and short, in the story voice of rulings/story-ui.md), kept running so the
-autopilot reaches the ending. **Unaligned with the design doc.** Act 3 opens after 2.9
+(plain and short, in the story voice of rulings/story-ui.md), kept playable. **Unaligned with the design doc.** Act 3 opens after 2.9
 Silence the Resonator: the next timeline after the mothership falls. The false victory's entangled swarm comes
 sooner in later timelines (by `entangle_mult`); a super timeline's is its own
 `super_arrival_days`.

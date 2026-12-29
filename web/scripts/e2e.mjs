@@ -3,7 +3,7 @@
 //   1. A fresh game through the normal UI only (no debug menu): only Solar Panel and Data
 //      Center offered, the right-column program and Add to Program but no Run,
 //      Programs tile or Editor link (Programming isn't bought, Cheats on or not: 563), two
-//      quick adds both land, Act 1's scene, then 1.1's objective modal alone,
+//      quick adds both land, Act 1's scene, then First Light's objective modal alone,
 //      then the opening through Full Load (`qfull_load`; quests by id, in content's order; each
 //      quest change a modal chain holding the clock; the first pad offers Titanium only;
 //      Launch Pads never shown), no Retirement tile and boredom with no cap (Act 1 is
@@ -60,7 +60,7 @@
 //  11. (Run before 5.) Story and Achievements: a new game played by the debug autopilot's
 //      quest steps to Friends in High Places (`qa_voice`; it never buys Programming: the program shows, the Programs tile doesn't); Story shows the Act 1 band, every finished beat
 //      lit, the active one glowing with its task, one "???" below and no achievements; a lit beat's click expands it (Reward line) and its Replay replays its modal; the
-//      Achievements tile is absent in Act 1 (337), and from 2.1's checkpoint shows the
+//      Achievements tile is absent in Act 1 (337), and from The Lunar Frontier's checkpoint shows the
 //      hands-free runs' row, then row 1, and the hands-free marker (532). Shots story-qa_voice.png, achievements-act2.png,
 //      side-quest-popup.png.
 //  12. (Run before 5.) Blank lines, colons and indents (492), from scenario everything, with real
@@ -1127,7 +1127,7 @@ async function numberBox(rows) {
  * lit with its picture's thumbnail, the active beat glowing with its task, one "???" below
  * it and no achievements or event texts; a finished beat's click expands it to its story
  * and its Reward line, and its Replay button replays its story modal.
- * No Achievements tile in Act 1 (337). Then from 2.1's
+ * No Achievements tile in Act 1 (337). Then from The Lunar Frontier's
  * checkpoint (Act 2): the hands-free runs' row above row 1, with the hands-free marker, and 2.a Full Cluster's completion
  * popup shows its picture. Shots story-qa_voice.png, achievements-act2.png,
  * side-quest-popup.png. */
@@ -1232,10 +1232,10 @@ async function storyView() {
   );
   await autoStory();
   // Achievements (337, Matt): no tile in Act 1, where none can be earned; it appears at
-  // Act 2's start (checked from 2.1's checkpoint below).
+  // Act 2's start (checked from The Lunar Frontier's checkpoint below).
   check(!(await navVisible('achievements')), 'no Achievements nav tile in Act 1');
   // A side quest's completion popup carries its picture. Full Cluster
-  // (2.a, Act 2's since 288) opens with Act 2: from 2.1's checkpoint (toAct2), Complete all
+  // (2.a, Act 2's since 288) opens with Act 2: from The Lunar Frontier's checkpoint (toAct2), Complete all
   // research finishes it (12 research in one run).
   await evaluate(`window.__autoStory?.disconnect(); window.__autoStory = undefined`);
   await toAct2();
@@ -1848,13 +1848,13 @@ async function freshGame() {
     const d0 = await day();
     await sleep(400);
     const held = (await day()) === d0;
-    // Act 1's scene first (172): its card, then its slides, clicked through to 1.1's
-    // objective modal (the scene stands in for 1.1's intro).
+    // Act 1's scene first (172): its card, then its slides, clicked through to First
+    // Light's objective modal (the scene stands in for its intro).
     const card = await evaluate(`document.querySelector('[data-testid="scene"]')?.dataset.slide ?? null`);
     check(card === 'a1_card', `a new game opens on the Act 1 card: ${card}`);
     await readScene();
     await shot('story-modal-intro');
-    // 1.1's picture (earthrise) above the modal's paragraph and at the right
+    // First Light's picture (earthrise) above the modal's paragraph and at the right
     // panel's foot; the split-glow title; no Earth globe over the middle column.
     const pic = await evaluate(`(() => {
       const m = document.querySelector('[data-testid="story-modal"] [data-testid="quest-pic-modal"]');
@@ -1877,7 +1877,7 @@ async function freshGame() {
       held && pages.length >= 1 && pages.every((p) => p.quest === 'qpower_boot_sequence' && p.kind === 'story' && p.paused) && !!pages.at(-1).task && pages.at(-1).button === 'Begin',
       `a new game opens only 1.1's story modal, paused, its task last: ${JSON.stringify(pages)}`,
     );
-    // On 1.1, Story's active beat carries 1.1's thumbnail.
+    // On First Light, Story's active beat carries its thumbnail.
     await panel('story');
     const thumb = await evaluate(`document.querySelector('[data-testid="story-beat-active"] [data-testid="quest-pic-thumb"]')?.dataset.picture ?? null`);
     check(thumb === 'earthrise', `on 1.1 the active beat shows its thumbnail: ${thumb}`);

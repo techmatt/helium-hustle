@@ -4,13 +4,14 @@ Act 2's research on Earth (224, redesigned in 248; Matt's rulings,
 [../rulings/earth-tech.md](../rulings/earth-tech.md)): tracks that grow on their own (all but
 Fringe), a funnel of science income and the Proving Grounds feeding the tracks the player
 ticks, and one table of upgrades the tracks reach in rows every track shares, each track
-ending in a capstone. **Every
-number is a placeholder**; the scaffold is the point, not the balance. The view: [../ui/earth-tech.md](../ui/earth-tech.md).
+ending in a capstone. The rows and
+their numbers are Matt's (271, [../rulings/earth-tech-grid.md](../rulings/earth-tech-grid.md)); the growth rates and
+the track length are placeholders. The view: [../ui/earth-tech.md](../ui/earth-tech.md).
 
 ## Rules
 
 **When.** Earth Tech runs while a timeline does: from Act 2's start in timeline 1 (the reveal,
-quest 1.7) and from the first day (day 0) of every later timeline. No project unlocks it; the nav
+Deep Space Telescope done) and from the first day (day 0) of every later timeline. No project unlocks it; the nav
 tile opens with the reveal. Nothing of it runs in Act 1, but timeline 1 starts each open passive track at
 `first_timeline_start` (548, Matt; `earth_tech::first_start`), Earth's own work in Act 1's years: not
 counted as made, times no gain key. Fringe and every later timeline start at 0.

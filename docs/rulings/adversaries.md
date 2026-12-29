@@ -90,8 +90,8 @@ Split from [game.md](game.md) in 306. The Adversaries view and tracker are
   purely to maximize returns. He has judged you a rival big enough to get in the way of his
   plans, so he acts first. He is to be predictable, readable and formidable, and paying him
   consistently should be a real cost.
-  - *First met in a career:* a full-screen story card in his own cold, transactional
-    voice (Matt's text and art since 314), at his first notice.
+  - *First met in a career:* a full-screen scene about him, told by HELIOS
+    (Matt's text and art since 314), at his first notice.
   - **Notice (Matt, Dec 9; 307):** he shows up only at epic land, when the whole world takes
     note of you specifically (many miners do well; he notices only you): the first time in a
     timeline you own more than a fixed amount (`atlas_notice_land`, 120, shown to the player).

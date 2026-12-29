@@ -4,13 +4,13 @@ Act 2's loop (216, phase 1: the calendar, the arrival, the temporal reset and th
 records; the arrival's battle is [arrival.md](arrival.md)) and, still **draft**, Acts 3 to 5's mechanics (the repel, entanglement, the
 vault, the super timeline, the ending): placeholder numbers and text, for Matt to keep, cut
 or rewrite. The story they serve is [../arc.md](../arc.md) and
-[../storyline.md](../storyline.md). Nothing here runs before the swarm's reveal (quest 1.7),
+[../storyline.md](../storyline.md). Nothing here runs before the swarm's reveal (the quest Deep Space Telescope),
 so Act 1 doesn't see it.
 
 ## Rules
 
-**The reveal.** Act 1's last beat, quest 1.7 Deep Space Telescope, completes when the Deep
-Space Telescope global project first does ([events.md](events.md)). It sets the career flag
+**The reveal.** Act 1's last beat, the quest Deep Space Telescope, completes when the
+global project of that name first does ([events.md](events.md)). It sets the career flag
 `swarm_revealed`, opens the Timeline and Earth Tech panels, retires Act 1's one run at once
 ([career.md](career.md), *Act 1's end*), and Act 2 begins; all of that stays for the career. The Telescope itself is a `timeline` project: a timeline's end
 takes it, and re-funding it brings back its passive and its Alert ([projects-rows.md](projects-rows.md)).
@@ -105,8 +105,8 @@ reveal with Act 1's length. The view adds
 when a retirement now comes back online (the gap stopped on the arrival's eve), each pin's
 name and what it opened, and the chart's figures now.
 
-**The draft features** are career flags their quests set: `vault` (4.1 The Vault), its goal
-an amount of Earth Tech made in one timeline ([../arc.md](../arc.md)). Quest 3.2 Rules for
+**The draft features** are career flags their quests set: `vault` (The Vault), its goal
+an amount of Earth Tech made in one timeline ([../arc.md](../arc.md)). The quest Rules for
 Building keeps its place with no unlock until Act 3 is designed (293: the Meta panel's reset
 plan is gone; the startup program, Metaprogramming's, replaces it:
 [programs-startup.md](programs-startup.md)). **Run start** (`timeline::run_start`, a
@@ -149,10 +149,10 @@ days out of the timeline's credits, investment and Insight records ([cheats.md](
 
 ## Content
 
-Resources `tachyon`, `neodymium`, `dyson_material`; buildings Tachyon Condenser, Neodymium Mine, Dyson Foundry; the Dyson Sphere project; Act 2's quests 2.1 The
-Lunar Frontier (a Proving Grounds), 2.2 Artificial Cognition (its project), 2.3 Parallel Processing (`programs_same_day`), 2.4 Feed the
-Yards (`quest_launches`), 2.5 Letting Go and 2.7 The Base Runs Itself (`hands_free_run`), 2.6 Earth's Armada (`fleet_share`), 2.8 First Encounter (after a
-fall, `wave_won`), 2.9 Silence the Resonator
+Resources `tachyon`, `neodymium`, `dyson_material`; buildings Tachyon Condenser, Neodymium Mine, Dyson Foundry; the Dyson Sphere project; Act 2's quests, in order:
+The Lunar Frontier (a Proving Grounds), Artificial Cognition (its project), Parallel Processing (`programs_same_day`), Feed the
+Yards (`quest_launches`), Letting Go (`hands_free_run`), Earth's Armada (`fleet_share`), The Base Runs Itself (`hands_free_run`),
+First Encounter (after a fall, `wave_won`), Silence the Resonator
 (`battle_won`: the mothership destroyed), then Acts 3 to 5's draft quests and the
 Epilogue ([../arc.md](../arc.md)); nav tiles `timeline`, `earth_lab`, `vault`,
 `dyson`. Fixed in code (`timeline.rs`):

@@ -33,11 +33,11 @@ header. The repo's own checks, when each runs, and the driver's ground rules: [T
   then a year's scene can stop the jump: read it away, jump a day until `arrival-battle`.
 - **Act 2 and First Contact:** the driver's routes. `checkpoint(quest)` loads a quest's saved
   checkpoint (Set current quest), throwing on a stale one's `#notice`; `toAct2({ quest })`
-  reaches Act 2 paused, a day in (default 2.1's checkpoint, 2120; from an Act 1 one, such as
+  reaches Act 2 paused, a day in (default The Lunar Frontier's checkpoint, 2120; from an Act 1 one, such as
   the Telescope's, its quests are completed by cheat until the Telescope's ends the run); `toFirstContact({ onRetire })` jumps to 2160 with one hand retirement from
   2153; `clearModals({ until, on })` clicks away popups, scenes, summaries and the
   arrival's battle (`on`: a hook per screen, qa's captures). qa's Act 2 phase uses all four.
-  These turn Cheats on. 2.1's checkpoint and the two Act 2 starts own the program language and both
+  These turn Cheats on. The Lunar Frontier's checkpoint and the two Act 2 starts own the program language and both
   fast speeds (563); an Act 1 checkpoint and a new game own none: the driver's `ownKept()` grants all
   five (`kept_research`), `toAct2Plain({ inAct1 })` reaches Act 2 without them.
   A scenario's top-level `projects` are completed, not opened (docs/scenarios.md); a project
@@ -46,6 +46,9 @@ header. The repo's own checks, when each runs, and the driver's ground rules: [T
 - **Several starts in one browser profile share the Library** (563): saving a second program under a
   held name asks to overwrite, and marking it again unmarks it, so use a profile a start. A running
   `set speed` line overrides a speed key: clear the program before testing the keys.
+- **e2e's `partialDay` leaves Programs in Text mode:** a check added after it clicks
+  `[data-testid="mode-blocks"]` first.
+- **The driver's `setValue` fires only `input`:** a NumberField commits on `change`, so dispatch one after it.
 - **Act 2 with ideology ranks** (no cheat sets them): `toAct2`, then the driver's
   `setIdeology({ humanist: 510 })`; anything else in the state, its `editSave`. That writes the state as given: data
   centers added there run no programs until `run.resources.processors` is raised too.

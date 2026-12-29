@@ -173,7 +173,7 @@ fn a_verb_with_its_goal_held_ends_the_days_runs() {
     let set_pads = |n: u32| Entry::new(Op::act(Verb::SetPads, Some("titanium"), None, Some(Amount::N(n))));
     for (up_to, pointed, kind) in [(1, 1, K::Success), (3, 2, K::Failed)] {
         let mut g = game(&r, 3);
-        // Launch Pads opens with 1.4 Full Load.
+        // Launch Pads opens with Full Load.
         g.career.completed_quests.insert("qfull_load".into());
         own(&mut g, "launch_pad", 2);
         assert_eq!(g.run.pads.len(), 2);

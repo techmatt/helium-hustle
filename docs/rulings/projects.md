@@ -22,7 +22,7 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   The Deep Space Telescope is rebuilt each timeline for a passive while completed
   (placeholder science bonus, and since 325 Earth's Alert level rising a day,
   [scouts.md](scouts.md), *Alert level*); what it revealed (the swarm,
-  the calendar, what 1.7 opened) stays for the career, and completing it again replays no
+  the calendar, what its quest opened) stays for the career, and completing it again replays no
   story. Its science bonus multiplies all the science made (499, *Made, never bought* below). *Defaults (046):* a
   repeatable row keeps its rates across completions (but a `fund ... up to N` line's, Matt, 466). **Funding cap (Matt, 2026-11-26):** a
   project takes at most a set amount of credits a day and of each other resource (global

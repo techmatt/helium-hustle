@@ -92,7 +92,7 @@ row shows it short. There is no locked mode.
 generated from content: [../tables/achievements.md](../tables/achievements.md).
 
 **Rows.** A row shows on the Achievements view once its stage is reached (its `reveal`, a
-[visibility](README.md) condition: Act 2's start for Hands-free runs and row 1, a quest, active or done, for the others: 2.4 Feed the Yards for row 3, 2.6 Earth's Armada for row 4 and, 564, Hands-free timelines),
+[visibility](README.md) condition: Act 2's start for Hands-free runs and row 1, a quest, active or done, for the others: Feed the Yards for row 3, Earth's Armada for row 4 and, 564, Hands-free timelines),
 once any of its entries is earned, or, among the ordinary rows only, once `reveal_after` (4) entries of the ordinary row before it
 are earned; the reveal is display only. A shown row shows every entry.
 
@@ -122,7 +122,7 @@ any timeline (`achievements::on_wave_won`, at the fight, [arrival.md](arrival.md
 - `modifier` (wave 2): `earth_tech_gain_mult`, live at once.
 - `opens_act3` (wave 3): shows "Opens: Act 3" and is a record that changes no
   play itself: Act 3 (a draft) opens through the quest chain on the same win, as `battle_won`
-  completes 2.9 Silence the Resonator.
+  completes Silence the Resonator.
 
 The Achievements view shows them in their own section; each is "??" until the arrival has been
 seen this career (the `swarm_arrived` flag) or while cheats are on.
@@ -149,14 +149,10 @@ Conditions, rows and rewards are content (`content/achievements.json`, `content/
 321; the hands-free rows, 532), each with its `row`, one `condition` and a `description` (display text). The hands-free
 entries: `experiments/results/532_handsfree_achievement_rows_and_ideology_floor/`. Every number but the four
 battle entries' is aimed at a timeline, one a row ([rulings](../rulings/achievements.md)), as read in
-`experiments/results/533_achievement_numbers_pass/`; the battle entries' (Iron Wall, Full Roster, Unmanned Defense,
-Overwhelming Force) were set to 327's
-wave scale and ship prices (Full Roster's condition to any classes), by 321's targets:
-`experiments/results/327_wave_strength_scale/`, and to 330's and 331's scales (Iron Wall,
-Overwhelming Force; 331 on the hands-free set's careers, skilled winning no wave 3 at its scale):
-`experiments/results/330_skilled_learns_from_handsfree/`, `experiments/results/331_handsfree_retune_and_skilled_fallback/`;
-to 337's fewer, stronger ships (Iron Wall back to no ship lost; Full Roster kept at 3 classes,
-its set earning it at 339's ship price; 559 raised wave 2, making Iron Wall harder, and retuned nothing): `experiments/results/339_player_ship_price_and_battle_achievements/`. A
+`experiments/results/533_achievement_numbers_pass/`. The battle entries: Iron Wall (no ship lost) and Full Roster
+(3 types) stand as `experiments/results/339_player_ship_price_and_battle_achievements/` left them; Overwhelming Force's
+2.35 is from `experiments/results/330_skilled_learns_from_handsfree/` (331 kept it); Unmanned Defense (any wave won, no
+number to tune) came with 532. The changes to ships and waves since retuned none of them. A
 program set for each entry with what it earns: `configs/sim/achievements/`,
 `experiments/results/328_program_variables_and_achievement_programs/`.
 
