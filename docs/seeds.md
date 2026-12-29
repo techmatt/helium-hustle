@@ -118,4 +118,4 @@ all three tiers, 7a90f781 against 1ed8b12d). 7193-7204 (542's before/after read,
 --ideology nationalist --json --stop-won`, about 60 player, `swarm_scale`, heavy and launch bonus arms). 7217-7264 (545's
 fresh read: the same command, all three tiers, 0d743639 against the branch, with the old players and the deep and broad arms).
 
-Next free: 7265
+Next free: 7271

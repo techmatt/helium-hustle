@@ -74,6 +74,40 @@ fn a_score_below_0_returns_to_0_at_a_retirement() {
     assert!(ends[0] > Fx::ZERO && ends[1] > ends[0], "Friends Everywhere keeps more: {ends:?}");
 }
 
+/// Done-when (548, Matt): over one full gap with no modifiers a score at rank 5 carries about half
+/// of rank 1's; one that fades to under `carry_min` starts the next run at 0, one above it is
+/// kept, the preview agrees, and a retirement with no gap follows the same rule.
+#[test]
+fn a_carried_score_under_the_least_starts_the_next_run_at_0() {
+    let r = rules();
+    let least = r.p.ideology.carry_min;
+    let base = revealed(&r, 7);
+    let days = career::gap_len(&r, &base);
+    let carried = |g: &GameState, score: Fx| {
+        let mut g = g.clone();
+        g.run.ideology.insert("humanist".into(), score);
+        let told = r.view(&g).next_run.ideology.iter().find(|a| a.axis == "humanist").unwrap().score;
+        retire(&r, &mut g);
+        assert_eq!(ideology::score(&g, "humanist"), told, "the page shows what comes");
+        assert_eq!(g.career.ideology["humanist"], told, "the run's change counts from it");
+        told
+    };
+    let five = carried(&base, ideology::score_for_rank(&r, 5));
+    assert!(five >= Fx::from_int(19) && five <= Fx::from_int(20), "{five}");
+    // The least whole score that fades to `least` or more, and the one under it.
+    let over = (1..1000).map(Fx::from_int).find(|&s| faded(&r, &base, s, days) >= least).unwrap();
+    let under = over - Fx::ONE;
+    assert!(faded(&r, &base, under, days) > least - Fx::ONE, "just under");
+    assert_eq!(carried(&base, under), Fx::ZERO);
+    assert_eq!(carried(&base, over), faded(&r, &base, over, days));
+    // On the arrival's eve no day passes: the same rule.
+    let mut eve = base.clone();
+    let t = eve.saga.timeline.as_mut().unwrap();
+    t.day = t.arrival - 1;
+    assert_eq!(carried(&eve, least - Fx::EPSILON), Fx::ZERO);
+    assert_eq!(carried(&eve, least), least);
+}
+
 /// Done-when (521): a goal met while paused, then a retirement with no day between, counts, and
 /// the next run's first day tells it. The page's preview knows it.
 #[test]

@@ -341,7 +341,8 @@ pub const CASUAL_KNOBS: &str =
     "simple_ships=1,simple_talents=1,quay=0,projects=1,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0";
 /// The deliberately simple player like Matt's own (484): two pads on the loading order's first
 /// good (Helium-3), one processor on Promote, no Arbitrage Engines, one ship at a time;
-/// the rest as casual, at medium's looks. (`cheap=100`: Market Awareness, behind which Promote's research shows.)
+/// the rest as casual, at medium's looks. (`cheap=100` buys the small items before growing on; 250, Market
+/// Awareness's price, starves its growth.)
 pub const SIMPLE_KNOBS: &str =
     "simple_ships=1,simple_talents=1,quay=0,projects=1,beside=0,save=0,grid=0,act2_rank=0,plain=1,engines=0,steer=0,pads=2,cheap=100";
 

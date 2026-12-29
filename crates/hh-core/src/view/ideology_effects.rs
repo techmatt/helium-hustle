@@ -35,6 +35,8 @@ use crate::state::GameState;
 ///   Retirement is open.
 /// - `fade_talent`: beside `fade` while the Cortex's `ideology_gap_decay_mult` isn't 1: each
 ///   gap day's loss × `value`; no axis.
+/// - `carry_min`: closing the fade's lines, a carried score under `value` starts the next run at
+///   0; no axis.
 #[derive(Debug, Clone, Serialize)]
 pub struct IdeologyEffect {
     pub axis: Option<Text>,
@@ -155,6 +157,9 @@ pub(super) fn effects(r: &Rules, g: &GameState) -> Vec<IdeologyEffect> {
         let talents = crate::modifiers::modifier(r, g, "ideology_gap_decay_mult");
         if talents != Fx::ONE {
             v.push(row(None, "fade_talent", None, talents, 0, Fx::ZERO));
+        }
+        if p.carry_min > Fx::ZERO {
+            v.push(row(None, "carry_min", None, p.carry_min, 0, Fx::ZERO));
         }
     }
     v

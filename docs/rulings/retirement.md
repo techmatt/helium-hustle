@@ -13,6 +13,11 @@ Split from [projects.md](projects.md) (538) when that part reached the docs size
   (`career.gap_days`), which from Act 2 on also moves the calendar; no year counter or
   calendar in Act 1. *(default, 232, overriding this for one case)* From the swarm's arrival
   a (forced) retirement has no gap ([battle.md](battle.md), *Battle at the arrival*).
+- **A softer fade, and small leftovers go to 0 (Matt, Dec 28; 548).** Over a whole gap a run ending at
+  rank 5 carries about half of rank 1's score; rank 10 carrying somewhat above rank 2 is accepted. One
+  proportional fade, never one that varies with rank; Friends Everywhere and the Cortex's slower-decay talent keep
+  their numbers. A carried score under 5 becomes 0, judged after the fade as the new run starts, at
+  every run start; ranks held during the gap are unaffected. Epiphany's fade and demand's drift have no cutoff.
 - **The swarm's clock (2026-11-24; the calendar since 2026-12-02, [act2.md](act2.md)).** The
   calendar starts when 1.7's Deep Space Telescope completes; before that nothing counts toward
   the swarm, so a player who hasn't finished it never reaches a timeline's end. The discovery

@@ -65,6 +65,45 @@ fn market(g: &mut GameState, good: &str, demand: &str) {
     g.run.markets.get_mut(good).unwrap().demand = f(demand);
 }
 
+/// Done-when (548, Matt): The Lunar Frontier takes 400 boredom off the run it completes in, once
+/// a career and never below 0, whatever ranks and talents say; its reward line says so.
+#[test]
+fn the_lunar_frontier_removes_400_boredom_once() {
+    const QUEST: &str = "qexperiments_service";
+    let r = rules();
+    let left = |boredom: &str| {
+        let mut g = revealed(&r, 3);
+        complete_chain_before(&mut g, QUEST);
+        super::set_rank(&r, &mut g, "humanist", 5);
+        set(&mut g, "boredom", boredom);
+        let line = r.view(&g).quest.map(|q| (q.id, q.reward, q.reward_permanent));
+        assert_eq!(line, Some((QUEST, "Removes 400 boredom, once.", false)));
+        own(&mut g, "proving_grounds", 1);
+        let mut without = g.clone();
+        without.career.completed_quests.insert(QUEST.into());
+        r.advance(&mut g, 1);
+        r.advance(&mut without, 1);
+        assert!(done(&g, QUEST));
+        (g.clone(), g.run.resources["boredom"], without.run.resources["boredom"])
+    };
+    let (mut g, now, plain) = left("600");
+    assert_eq!(plain - now, f("400"), "flat");
+    assert!(now >= f("200") && now < f("202"), "200 and the day's growth: {now}");
+    assert_eq!(left("100").1, Fx::ZERO, "the rest is lost");
+    let told = r.view(&g).story.into_iter().find(|q| q.id == QUEST).unwrap();
+    assert_eq!((told.reward, told.reward_permanent), ("Removes 400 boredom, once.", false));
+    // A later timeline: the same goal met again pays nothing.
+    super::fall(&r, &mut g);
+    set(&mut g, "boredom", "600");
+    own(&mut g, "proving_grounds", 1);
+    r.advance(&mut g, 2);
+    assert!(done(&g, QUEST) && g.run.resources["boredom"] >= f("600"));
+    // The line's amount is the reward's.
+    let e = crate::content::content().event(QUEST).unwrap();
+    assert!(matches!(&e.on_complete[..], [crate::content::Unlock::RelieveBoredom { amount }]
+        if e.reward.contains(&format!(" {} ", amount.floor_int()))));
+}
+
 const BIG: &str = "qbig_launch";
 
 /// 513 (Matt): Big Launch opens at Act 2's start and asks for a full launch at 90% demand or

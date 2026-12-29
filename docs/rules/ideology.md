@@ -124,10 +124,10 @@ of the retirement gap ([career.md](career.md), *The retirement gap*) multiplies 
 to 10^-6): decay toward 0, one half-life for all axes. The modifier is
 side quest 2.b Friends Everywhere's reward (×2 once it is completed). The Cortex's
 `ideology_gap_decay_mult` then scales the day's loss, 1 minus that factor. A new run starts
-each axis at its carried score.
+each axis at its carried score, or at 0 if that is under `carry_min` (548; `ideology::carry_in`: every
+run start, one with no gap before it too; ranks held during the gap are unaffected).
 After a whole gap a run keeps `0.5^(gap_days / half-life)` of the last run's scores above 0 (more with Friends
-Everywhere or the Cortex's decay talent). The half-life is set with the gap (358, Matt): it
-scales with `gap_days`, so a retirement fades the share it did at the 5-year gap.
+Everywhere or the Cortex's decay talent), set so rank 5 carries about half of rank 1's score (548, Matt).
 Run 1, and the first run after a timeline's end (the career resets), start every axis at 0.
 
 ## Actions
@@ -162,7 +162,8 @@ Ideologies panel is open ([programs-readings.md](programs-readings.md)).
 | `passive_nationalist` | earth_production_mult 1.2 | 0 to 100 | Nationalist's milestone passive: modifier keys and their factors. |
 | `passive_humanist` | dream_he3_mult 0.5 | 0 to 100 | Humanist's milestone passive: modifier keys and their factors. |
 | `passive_rationalist` | earth_tech_gain_mult 1.2 | 0 to 100 | Rationalist's milestone passive: modifier keys and their factors. |
-| `half_life_days` | 584 | 1 to 1000000 | Days of the retirement gap that halve every score (proportional decay toward 0). |
+| `half_life_days` | 620 | 1 to 1000000 | Days of the retirement gap that halve every score (proportional decay toward 0). |
+| `carry_min` | 5 | 0 to 1000000 | A carried score under this is 0 as the new run starts, after the gap's fade. |
 <!-- /params -->
 
 ## Content

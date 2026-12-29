@@ -2005,10 +2005,14 @@ async function everyPanel() {
   check(await navVisible('research') && await navVisible('projects') && await navVisible('ideologies'), 'late_unlocks opens Research, Projects and Ideologies');
   await panel('research');
   await click('[data-testid="research-market_awareness"]');
+  await panel('projects');
+  check(!(await exists('.card.project[data-id="market_cornering"]')), 'Market Cornering stays closed after Market Awareness (548)');
+  await panel('research');
+  await click('[data-testid="research-trade_promotion"]');
   // Quests and events check at the end of a day: let days pass.
   await speed(1);
   await panel('projects');
-  await waitFor(`!!document.querySelector('.card.project[data-id="market_cornering"]:not(.locked)')`, 'Market Cornering unlocked by Market Awareness', 5000);
+  await waitFor(`!!document.querySelector('.card.project[data-id="market_cornering"]:not(.locked)')`, 'Market Cornering unlocked by Trade Promotion', 5000);
   await speed(0);
   // Only fundable projects show (096: no locked cards); a funded one shows its days to done
   // (the engine's text).

@@ -60,6 +60,10 @@ Split from [game.md](game.md) in 306. The Adversaries view and tracker are
   One speculator per 600 credits stays (twice the waves is already twice the speculators), as do the engine's
   cost and its 2 energy upkeep (Matt may raise the upkeep later). A casual player losing more of timelines
   2 to 4 is accepted.
+- **Small crowds go, and the market gates (Matt, Dec 28; 548).** A crowd under 1 becomes 0, judged in
+  the morning when the crowds thin; the split stays, though a small wave's even share can be under 1. Market
+  Awareness costs 250 science, since it opens the potent Arbitrage Engines. Market Cornering
+  Analysis opens with Trade Promotion: it only strengthens Promote.
 - **Speculators in Act 2 (Matt, Dec 9; 310).** Speculators stay a real, scaling problem in
   Act 2 that counters help with but never solve, and launches stay the main income. They follow
   all credits earned (met early), so a richer run needs more engines. Disrupt Speculators is

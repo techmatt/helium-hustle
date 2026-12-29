@@ -345,7 +345,7 @@ fn new_run_noted(r: &Rules, g: &mut GameState, mut ledger: Option<&mut Ledger>) 
         note(g, Origin::Project(&p.id));
     }
     g.run.resources.insert(super::cortex::INSIGHT.to_string(), insight);
-    super::ideology::carry_in(g);
+    super::ideology::carry_in(r, g);
     note(g, Origin::Kept);
     let credits = starting_credits(r, g);
     g.add(CREDITS, credits);
@@ -458,7 +458,7 @@ pub fn next_run_preview(r: &Rules, g: &GameState) -> GameState {
         last_goals(r, &mut h);
     }
     close_run(r, &mut h, Ending::Chosen);
-    super::ideology::carry_in(&mut h);
+    super::ideology::carry_in(r, &mut h);
     h
 }
 

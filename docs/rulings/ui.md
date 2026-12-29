@@ -40,8 +40,8 @@ right panel and popups [story-popups.md](story-popups.md); art direction and ref
   other faction, −) with the per-fund rates and their factors named ("−0.43 per Humanist
   fund (record: 15% less)", Unity when held) and every inline formula, the half-life's included;
   unticked, an effect's formula is on hover. Under the columns, always shown:
-  the fade, in years ("halving every 1.6 years": the half-life in days over the game's
-  days per year, one decimal). The effect lines are Matt's sentences in
+  the fade, in years ("halving every N years": the half-life in days over the game's
+  days per year, one decimal), and the least score a run starts with (548). The effect lines are Matt's sentences in
   `panels.json` (2026-12-09; 309). *Default (423, confirmed #15964):* the cards stay under
   the columns with emblem, name, rank, bar, milestone track and career best, their one-line
   effect text moved into the columns; the engine's `view.ideology_effects` and

@@ -41,6 +41,12 @@ pub static DEF: ModuleDef = ModuleDef {
                 "Earth Tech each open track with passive growth gains a day on its own",
             ),
             param(
+                "first_timeline_start",
+                K::Fx,
+                Some(("0", "100000000")),
+                "Earth Tech each open track with passive growth starts timeline 1 with (Act 1's years of Earth's own work)",
+            ),
+            param(
                 "funnel_step",
                 K::Int,
                 Some(("1", "100")),
@@ -67,6 +73,7 @@ pub static DEF: ModuleDef = ModuleDef {
 #[derive(Clone)]
 pub struct Params {
     pub passive_per_day: Fx,
+    pub first_timeline_start: Fx,
     pub funnel_step: u32,
     /// Each row's threshold (268), row 1 first: `track_total × (k / rows)^row_exponent`.
     pub thresholds: Vec<Fx>,
@@ -89,7 +96,12 @@ impl Params {
         if let Some(t) = content().earth_tech.iter().find(|t| t.row as usize > thresholds.len()) {
             return Err(format!("config: earth_tech.rows is {rows}, but {:?} sits in row {}", t.id, t.row));
         }
-        Ok(Params { passive_per_day: mc.fx("passive_per_day"), funnel_step: funnel_step as u32, thresholds })
+        Ok(Params {
+            passive_per_day: mc.fx("passive_per_day"),
+            first_timeline_start: mc.fx("first_timeline_start"),
+            funnel_step: funnel_step as u32,
+            thresholds,
+        })
     }
 }
 
@@ -210,6 +222,23 @@ pub fn checked(r: &Rules, g: &GameState) -> Vec<&'static str> {
 /// The open tracks with passive growth (248: not Fringe), in content order.
 pub fn passive_tracks(r: &Rules, g: &GameState) -> Vec<&'static str> {
     content().earth_tech_tracks.iter().filter(|t| t.passive && track_open(r, g, t)).map(|t| t.id.as_str()).collect()
+}
+
+/// Timeline 1 begins (548, Matt; `timeline::start_timeline`): each open track with passive growth
+/// starts with `first_timeline_start`, Earth's own work through Act 1's years. Not counted as
+/// made, and no gain multiplier applies; the day's end reaches any row it comes to.
+pub fn first_start(r: &Rules, g: &mut GameState) {
+    let start = r.p.earth_tech.first_timeline_start;
+    if start <= Fx::ZERO {
+        return;
+    }
+    let tracks = passive_tracks(r, g);
+    if let Some(t) = g.saga.timeline.as_mut() {
+        for id in tracks {
+            let p = crate::state::slot(&mut t.earth_tech.tracks, id);
+            *p = p.saturating_add(start);
+        }
+    }
 }
 
 /// One day of Earth's own research, as it lands (before each track's gain multiplier):

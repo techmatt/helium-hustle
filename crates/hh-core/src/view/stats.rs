@@ -20,6 +20,7 @@ pub(super) fn next_run(r: &Rules, g: &GameState) -> NextRunView {
         resistance_hint: resistance_hint(r),
         ideology: axes(r, &after),
         ideology_fades: career::gap_passes(r, g) > 0,
+        ideology_min: r.p.ideology.carry_min,
         sent: after.career.last_run.and_then(|l| l.sent).filter(|_| career::retire_blocker(g).is_none()),
     }
 }

@@ -14,6 +14,15 @@ use crate::state::GameState;
 /// The flow source Proving Grounds' Earth Tech comes from (the rest of the stock's is the funnel's).
 const PROVING_GROUNDS: &str = "building:proving_grounds";
 
+/// (548) What timeline 1 started with, for the view's Earth's own research.
+#[derive(Debug, Clone, Serialize)]
+pub struct StartView {
+    pub points: Fx,
+    /// The calendar year it had been made by, Act 2's first.
+    pub year: i64,
+    pub tracks: Vec<Text>,
+}
+
 #[derive(Debug, Clone, Serialize)]
 pub struct EarthTechView {
     /// The funnel's percent of science income, and the step it moves in.
@@ -28,6 +37,8 @@ pub struct EarthTechView {
     /// each project's (444), the Cortex's (448) and the Rationalist rank's (515). They add up to the tracks' `from_passive`
     /// and `from_focus`.
     pub own_sources: Vec<OwnSource>,
+    /// (548) In timeline 1, the Earth Tech each of Earth's own tracks started with; none later.
+    pub start: Option<StartView>,
     pub from_funnel: Fx,
     pub from_proving_grounds: Fx,
     /// Focus (237; Earth Tech control, 246): its share of passive (the Earth Tech record's
@@ -368,6 +379,11 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>, skip: bool) -> 
         funnel_step: r.p.earth_tech.funnel_step,
         passive: base,
         own_sources: own_sources(r, h, &tracks, base),
+        start: (t.number == 1 && r.p.earth_tech.first_timeline_start > Fx::ZERO).then(|| StartView {
+            points: r.p.earth_tech.first_timeline_start,
+            year: r.p.timeline.act2_year,
+            tracks: c.earth_tech_tracks.iter().filter(|x| x.passive).map(|x| x.name.as_str()).collect(),
+        }),
         from_funnel,
         from_proving_grounds,
         focus_record: crate::modules::timeline::records(r, h).earth_tech,

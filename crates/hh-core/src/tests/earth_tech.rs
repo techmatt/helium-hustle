@@ -48,6 +48,48 @@ fn earth_tech_runs_from_act_2s_start_and_each_open_track_grows_on_its_own() {
     assert!(v.tracks.iter().find(|t| t.id == "fringe").unwrap().locked.is_some());
 }
 
+/// Done-when (548, Matt): timeline 1 starts Earth's own tracks with `first_timeline_start`, not
+/// counted as made nor multiplied; Fringe and every later timeline start at 0.
+#[test]
+fn timeline_1_starts_earths_own_tracks_with_act_1s_years_of_work() {
+    let r = rules();
+    let start = r.p.earth_tech.first_timeline_start;
+    assert_eq!(start, f("50000"));
+    let mut g = act2(&r);
+    for track in ["industry", "space", "society"] {
+        assert_eq!(pts(&g, track), start + r.p.earth_tech.passive_per_day, "{track}: and the first day's own");
+    }
+    assert_eq!(pts(&g, "fringe"), Fx::ZERO);
+    assert_eq!(g.saga.timeline.as_ref().unwrap().earth_tech_made, Fx::ZERO, "Earth's work, not the player's");
+    let told = r.view(&g).earth_tech.unwrap().start.unwrap();
+    assert_eq!((told.points, told.year, told.tracks), (start, 2120, vec!["Industry", "Aerospace", "Society"]));
+    super::fall(&r, &mut g);
+    let t = g.saga.timeline.as_ref().unwrap();
+    assert_eq!((t.number, t.earth_tech.tracks.values().all(|&v| v == Fx::ZERO)), (2, true));
+    assert!(r.view(&g).earth_tech.unwrap().start.is_none());
+}
+
+/// 548: with nothing sent and the Telescope standing, the year of timeline 1 each row is reached
+/// (printed), row 1's in the retirement gap after a first Act 2 run, row 4 before the arrival.
+#[test]
+fn with_nothing_sent_timeline_1_reaches_row_1_in_its_first_gap_and_row_4_before_the_arrival() {
+    let r = rules();
+    let mut g = act2(&r);
+    g.career.projects.completions.insert("deep_space_telescope".into(), 1);
+    let year = r.p.economy.days_per_year as u64;
+    let (start, arrival) = g.saga.timeline.as_ref().map(|t| (t.day, t.arrival)).unwrap();
+    let mut came = Vec::new();
+    for day in start..arrival {
+        earth_tech::day(&r, &mut g);
+        while earth_tech::threshold(&r, came.len() as u32 + 1) <= pts(&g, "industry") {
+            came.push(day + 1 - start);
+            println!("row {}: day {} ({} years)", came.len(), day + 1 - start, (day + 1 - start) / year);
+        }
+    }
+    assert!((6 * year..9 * year).contains(&came[0]), "{came:?}");
+    assert_eq!(came.len(), 4, "{came:?}");
+}
+
 /// The done-when's first bar: a 50% funnel halves science income, and what it takes grows
 /// the ticked tracks (and only those), 1:1.
 #[test]
@@ -510,7 +552,8 @@ fn each_knowledge_exchange_raises_earths_research_and_a_capstone_keeps_its_bonus
 /// Matt's ruling (246, replacing 237's half): without player intervention (funnel 0, no Proving
 /// Grounds, nothing checked: passive alone) about a third of each track is reached by the arrival, in
 /// timeline 1 (from 2120) and in a later timeline (from 2100). Passive alone reaches
-/// `passive_per_day × days` by the arrival, the gap's days included. Finishing every track takes about
+/// `passive_per_day × days` by the arrival, the gap's days included, on top of timeline 1's
+/// `first_timeline_start` (548). Finishing every track takes about
 /// three times that.
 #[test]
 fn passive_alone_reaches_about_a_third_of_each_track_by_the_arrival() {
@@ -535,7 +578,8 @@ fn passive_alone_reaches_about_a_third_of_each_track_by_the_arrival() {
         }
         let days = g.saga.timeline.as_ref().unwrap().day - start;
         for track in ["industry", "space", "society"] {
-            let own = r.p.earth_tech.passive_per_day.mul_int(days as i64);
+            let first = if later { Fx::ZERO } else { r.p.earth_tech.first_timeline_start };
+            let own = first + r.p.earth_tech.passive_per_day.mul_int(days as i64);
             assert_eq!(pts(&g, track), own, "{track}: the closed form");
             let rows: Vec<_> = crate::content::content().earth_tech.iter().filter(|u| u.track == track).collect();
             let reached = rows.iter().filter(|u| earth_tech::held(&g, &u.id) || earth_tech::waiting(&g, u)).count();

@@ -464,6 +464,7 @@ fn unlock(u: &Unlock) -> Row {
             row(format!("every run starts with: {}", res(resource)), "set").value(*amount).unit("yield")
         }
         Unlock::BonusShip => row("a second ship of the first class built", "flag"),
+        Unlock::RelieveBoredom { amount } => row("boredom, once", "add").value(-*amount),
     }
 }
 

@@ -41,10 +41,11 @@ export function waveText(w: WaveView, daysPerYear: number, day: number): string 
   return panelText('speculators.wave_small', { size: speculators(w.size), from, min: w.min, talents });
 }
 
-/** How the speculators on every market leave: their daily share and the working engines'. */
+/** How the speculators on every market leave: their daily share, the working engines', and the
+ * last of them (548). */
 export function leaveText(s: SpeculatorsView): string {
   const engines = Number(s.removed) > 0 ? ` ${panelText('speculators.engines_remove', { amount: num(s.removed, 4) })}` : '';
-  return panelText('speculators.leave', { share: percent(s.leave), engines });
+  return panelText('speculators.leave', { share: percent(s.leave), engines, last: panelText('speculators.last_leave', { least: speculators(s.crowd_min) }) });
 }
 
 /** What a Promote removes with the Rhetoric talent, as a counter. */

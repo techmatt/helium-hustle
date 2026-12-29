@@ -172,7 +172,7 @@ function CarriesOver({ v }: { v: View }) {
     research: v.kept_research.length > 0 ? panelText('retirement.carries_research') : '',
     cortex: navShown(v, 'cortex') ? panelText('retirement.carries_cortex') : '',
     earth_tech: navShown(v, 'earth_lab') ? panelText('retirement.carries_earth_tech') : '',
-    ideology: panelText(v.next_run.ideology_fades ? 'retirement.carries_ideology' : 'retirement.carries_ideology_whole'),
+    ideology: panelText(v.next_run.ideology_fades ? 'retirement.carries_ideology' : 'retirement.carries_ideology_whole', { min: num(v.next_run.ideology_min) }),
     atlas: v.atlas ? panelText('retirement.carries_atlas') : '',
     swarm: v.swarm ? panelText('retirement.carries_swarm') : '',
     variables: v.meta_open ? panelText('retirement.carries_variables') : '',

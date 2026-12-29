@@ -162,6 +162,10 @@ The Lunar Frontier
 
 Build a Proving Grounds.
 
+### `events:qexperiments_service.reward` 700c333c
+
+Removes 400 boredom, once.
+
 ### `events:qexperiments_service.story` ef5a66cf
 
 The telescope's first images have made astronomy fashionable again, and every lab with a grant wants a piece of the Moon. Few can get an instrument here, and none of them soon. They would rather rent yours: they send you an experiment, you run it on lunar ground, and you beam the results home.
@@ -3904,6 +3908,10 @@ record: {cut} less
 
 Your Cortex talents slow that fade by {pct}.
 
+### `panels:ideologies.effect_carry_min.text` d49026e5
+
+Any score under {min} when your next run starts becomes 0.
+
 ### `panels:ideologies.effect_dome.text` d9886bf9
 
 Each {building} adds {cap} to the boredom cap and removes {cut} boredom a day.
@@ -4028,13 +4036,13 @@ Cortex points and talents
 
 Earth Tech progress
 
-### `panels:retirement.carries_ideology.text` c7a74296
+### `panels:retirement.carries_ideology.text` 846cc030
 
-Ideology above 0, faded by retiring
+Ideology, faded by retiring, if {min} or more is left
 
-### `panels:retirement.carries_ideology_whole.text` e99892ca
+### `panels:retirement.carries_ideology_whole.text` 4a0598f0
 
-Ideology above 0
+Ideology of {min} or more
 
 ### `panels:retirement.carries_atlas.text` af923b61
 
@@ -4827,6 +4835,10 @@ Earth's scientists make {amount}{between}.
 ### `panels:earth_tech.own_between.text` 846aea1d
 
 , distributing their research between {tracks}
+
+### `panels:earth_tech.start.text` 9852eb2d
+
+Earth's scientists had already made {points} Earth Tech for each of {tracks} by {year}.
 
 ### `panels:earth_tech.directed_title.text` e4ff5335
 
@@ -7712,9 +7724,13 @@ Today it would be too small to land: {size}, {from}. A wave needs at least {min}
 
 Your working Arbitrage Engines remove {amount} more from each market a day.
 
-### `panels:speculators.leave.text` d0d93c8c
+### `panels:speculators.leave.text` 86893686
 
-{share} of the speculators on each market leave every day.{engines}
+{share} of the speculators on each market leave every day.{engines} {last}
+
+### `panels:speculators.last_leave.text` 0ac69e6a
+
+Once less than {least} is left on a market, the rest leaves too.
 
 ### `panels:speculators.promote.text` 78e7bbf9
 

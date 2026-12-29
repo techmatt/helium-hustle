@@ -903,7 +903,7 @@ export interface AxisFunding {
  * how each `kind` reads `value`, `rank`, `step` and `factor`). */
 export interface IdeologyEffect {
   axis: string | null;
-  kind: 'output' | 'land' | 'research' | 'dome' | 'relief' | 'science' | 'passive' | 'concern' | 'fade' | 'fade_talent';
+  kind: 'output' | 'land' | 'research' | 'dome' | 'relief' | 'science' | 'passive' | 'concern' | 'fade' | 'fade_talent' | 'carry_min';
   subject: string | null;
   value: Fx;
   rank: number;
@@ -1333,6 +1333,8 @@ export interface NextRunView {
   ideology: AxisView[];
   /** Days would pass before the next run, so the scores fade. */
   ideology_fades: boolean;
+  /** (548) The least ideology score a run starts with: one under it starts at 0. */
+  ideology_min: string;
   /** (526) What a retirement now would send to Earth's shipyards; null when nothing would go. */
   sent: SentCredits | null;
 }
@@ -1576,6 +1578,8 @@ export interface EarthTechView {
    * first (`source` own), then each project's (its id), the Cortex's (448: cortex) and the
    * Rationalist rank's (515: rationalist). */
   own_sources: { source: string; name: string; per_day: Fx }[];
+  /** (548) Timeline 1: the Earth Tech each of `tracks` (names) started with, made by `year`. */
+  start: { points: Fx; year: number; tracks: string[] } | null;
   from_funnel: Fx;
   from_proving_grounds: Fx;
   /** Focus (237; Earth Tech control, 246): its share of passive (the record's base, `focus_record`
@@ -1816,6 +1820,8 @@ export interface SpeculatorsView {
    * Engines remove from each. */
   leave: Fx;
   removed: Fx;
+  /** Fewer than this left on a market after a morning's leaving: none are (548). */
+  crowd_min: Fx;
   /** How many each Promote removes from its good (0 without the talent). */
   promote_removed: Fx;
   /** The next wave as it stands today, with Threat Forecasting this run. */

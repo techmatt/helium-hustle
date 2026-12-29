@@ -347,8 +347,8 @@ impl Content {
                 ),
             );
             need(
-                !e.unlocks.iter().any(|u| matches!(u, Unlock::BonusShip)),
-                format!("{w}: bonus_ship is an on_complete (once)"),
+                !e.unlocks.iter().any(|u| matches!(u, Unlock::BonusShip | Unlock::RelieveBoredom { .. })),
+                format!("{w}: bonus_ship and relieve_boredom are an on_complete (once)"),
             );
             need(!e.skips_earlier || e.is_chain(), format!("{w}: skips_earlier is a chain quest's"));
             if let Some(p) = &e.picture {
@@ -360,11 +360,14 @@ impl Content {
                 us.iter()
                     .all(|u| matches!(u, Unlock::Grant { resource, amount } if res(resource) && *amount > Fx::ZERO))
             };
-            let completes =
-                e.on_complete.iter().all(|u| matches!(u, Unlock::BonusShip) || grants(std::slice::from_ref(u)));
+            let completes = e.on_complete.iter().all(|u| match u {
+                Unlock::BonusShip => true,
+                Unlock::RelieveBoredom { amount } => *amount > Fx::ZERO,
+                _ => grants(std::slice::from_ref(u)),
+            });
             need(
                 completes && (e.on_complete.is_empty() || !e.is_one_off()),
-                format!("{w}: on_complete takes grants and bonus_ship, on quests"),
+                format!("{w}: on_complete takes grants, bonus_ship and relieve_boredom, on quests"),
             );
             if let Some(goods) = &e.pad_goods {
                 need(e.is_chain() && !goods.is_empty() && goods.iter().all(|g| res(g)), format!("{w}: bad pad_goods"));

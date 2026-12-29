@@ -22,6 +22,7 @@ pub static DEF: ModuleDef = ModuleDef {
             param("wave_min", K::Int, Some(("1", "1000000")), "a wave of fewer speculators doesn't land"),
             param("wave_pay_share", K::Fx, Some(("0", "1")), "share of a wave split by what each good's launches paid since the last one; the rest is split evenly"),
             param("daily_leave", K::Fx, Some(("0", "1")), "share of each crowd that leaves every day"),
+            param("crowd_min", K::Fx, Some(("0", "1000000")), "a crowd under this after the morning's leaving is gone"),
             param("engine_removal", K::Fx, Some(("0", "1000")), "speculators each working (active, upkeep paid) Arbitrage Engine removes from every crowd a day, before engine_removal_mult"),
             param("crowd_half", K::Fx, Some(("0.000001", "1000000")), "the crowd that halves its good's demand (demand ÷ (1 + crowd ÷ this))"),
         ],
@@ -37,6 +38,7 @@ pub struct Params {
     pub wave_min: u32,
     pub wave_pay_share: Fx,
     pub daily_leave: Fx,
+    pub crowd_min: Fx,
     pub engine_removal: Fx,
     pub crowd_half: Fx,
 }
@@ -50,6 +52,7 @@ impl Params {
             wave_min: mc.int("wave_min") as u32,
             wave_pay_share: mc.fx("wave_pay_share"),
             daily_leave: mc.fx("daily_leave"),
+            crowd_min: mc.fx("crowd_min"),
             engine_removal: mc.fx("engine_removal"),
             crowd_half: mc.fx("crowd_half"),
         })
@@ -186,9 +189,16 @@ pub fn promote_removal(g: &GameState) -> Fx {
     super::cortex::bonus(g, "promote_speculators_add")
 }
 
-/// A crowd a day on: `daily_leave` of it has left and the engines have removed `engines`.
+/// A crowd a day on: `daily_leave` of it has left and the engines have removed `engines`; what
+/// is left, if under `crowd_min`, has left too (548).
 pub fn after_a_day(r: &Rules, crowd: Fx, engines: Fx) -> Fx {
-    (crowd - crowd * r.p.speculators.daily_leave - engines).max(Fx::ZERO)
+    let p = &r.p.speculators;
+    let left = (crowd - crowd * p.daily_leave - engines).max(Fx::ZERO);
+    if left < p.crowd_min {
+        Fx::ZERO
+    } else {
+        left
+    }
 }
 
 /// The day begins (before demand is set): a share of every crowd leaves and the engines remove

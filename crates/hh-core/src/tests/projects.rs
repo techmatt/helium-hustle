@@ -39,7 +39,7 @@ fn research_needs_visibility_and_science() {
     g.run.events.insert("speculators_arrive".into(), 0);
     assert!(r.apply(&mut g, &res("market_awareness")).unwrap_err().contains("science"));
     assert!(r.apply(&mut g, &res("dream_protocols")).unwrap_err().contains("not available"));
-    set(&mut g, "science", "250");
+    set(&mut g, "science", "400");
     r.apply(&mut g, &res("market_awareness")).unwrap();
     assert_eq!(g.amount("science"), f("150"));
     assert!(r.view(&g).markets[0].demand.is_some(), "market awareness shows demand");

@@ -32,7 +32,8 @@ since then all of it is split evenly. The shares aren't rounded, so a crowd can 
 landing wave clears that launch pay and lowers each good's demand at once.
 
 **Leaving.** Each morning, before demand is set, every crowd loses `daily_leave` of itself and
-what the Arbitrage Engines remove, never below 0: each working engine (active, its upkeep paid the
+what the Arbitrage Engines remove, and one left under `crowd_min` is gone (548), so a small crowd
+ends at exactly 0, and a good whose share of a wave is under that loses it the next morning: each working engine (active, its upkeep paid the
 day before) removes `engine_removal × engine_removal_mult` from every good's crowd. Speculator
 Analysis raises `engine_removal_mult`. A Promote removes none, unless the Rhetoric talent
 `rhetoric-promote` is held: each then removes `promote_speculators_add` from its own good's crowd,
@@ -57,7 +58,7 @@ wave is too small to land ([programs-readings.md](programs-readings.md)).
 
 **Display.** The view's `speculators`, once a wave has landed this run or `speculators_arrive` has
 been seen in the career: `landed` (this run), `countdown`, `every` (the interval now), each
-market's crowd and the share of its demand they take (`markets`), `leave`, and `removed` (what the
+market's crowd and the share of its demand they take (`markets`), `leave`, `crowd_min`, and `removed` (what the
 engines remove from each crowd a day), `promote_removed` (what each Promote removes from its good's).
 With Threat Forecasting this run, `forecast`: the next wave
 as it would land today, its size, whether it lands and the fewest that do, the credits behind it,
@@ -69,7 +70,7 @@ UI: [../rulings/ui-adversaries.md](../rulings/ui-adversaries.md).
 For steady play: `C` credits earned a day, `G` tradeable goods, `T` the interval in days,
 `s = daily_leave`, and `R` what leaves a good's crowd each day beside its own share: working
 engines × `engine_removal × engine_removal_mult`, plus, with the talent, that good's Promotes a day ×
-`promote_speculators_add`.
+`promote_speculators_add`. They leave out `crowd_min`, which ends a crowd a little sooner.
 
 **A wave**, once the run is `credit_days` old (before that, the run's days so far take its place):
 
@@ -117,6 +118,7 @@ None of its own.
 | `wave_min` | 5 | 1 to 1000000 | A wave of fewer speculators doesn't land. |
 | `wave_pay_share` | 0.8 | 0 to 1 | Share of a wave split by what each good's launches paid since the last one; the rest is split evenly. |
 | `daily_leave` | 0.01 | 0 to 1 | Share of each crowd that leaves every day. |
+| `crowd_min` | 1 | 0 to 1000000 | A crowd under this after the morning's leaving is gone. |
 | `engine_removal` | 0.15 | 0 to 1000 | Speculators each working (active, upkeep paid) Arbitrage Engine removes from every crowd a day, before `engine_removal_mult`. |
 | `crowd_half` | 100 | 0.000001 to 1000000 | The crowd that halves its good's demand (demand ÷ (1 + crowd ÷ this)). |
 <!-- /params -->

@@ -11,9 +11,8 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   (global): a fall takes it; eternal projects come in Act 3+.
 - **Calendar (Matt, 2026-12-02; 216).** 365 days a year; a day is still a tick. A retirement
   costs 8 years (Matt, 2026-12-14; 358: was 5, his placeholder); Serenity's talent cuts 1 year,
-  Fringe ×0.6 and achievement row 2 ×0.9 stay. Per-retirement fading stays as at 5 years:
-  ideology's half-life runs 1.6× slower in
-  the gap (ATLAS runs by the calendar: Matt, Dec 23; 477). Act 1 always spans 2100 to 2120 and
+  Fringe ×0.6 and achievement row 2 ×0.9 stay. Ideology's half-life is set with the gap
+  ([retirement.md](retirement.md), 548; ATLAS runs by the calendar: Matt, Dec 23; 477). Act 1 always spans 2100 to 2120 and
   is one run (Matt, 2026-12-07; 288): the calendar is hidden in it, and the retirement at its
   end moves no calendar. Act 2's start sets the date to 2120 on Act 2's first run's first
   day in timeline 1, which runs to the arrival; every later timeline runs from 2100. The
@@ -78,6 +77,9 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
 - **Act 2 alignment (Matt, 2026-12-02; 216).** [arc-act2.md](../arc-act2.md) maps Act 2's story
   beats (The countdown to Silenced, listed in [storyline-beats.md](../storyline-beats.md)) to
   what phase 1 builds; a beat with no mechanic yet is marked unbuilt.
+- **The Lunar Frontier removes 400 boredom, once ever (Matt, Dec 28; 548),** to help a player who
+  struggles in the first Act 2 run. Flat: no rank, talent or modifier changes it. What is left over
+  under 400 is lost, accepted: never banked, and the cap isn't raised for it.
 - **Act 2's main quest line (Matt, Dec 5; 258).** It holds only what the player must achieve;
   beats that come with time (the countdown, scouts, the arrival, Dr. Quinn's scenes) are
   scenes and banners, never quests. The chain: **The Lunar Frontier** (a Proving Grounds),

@@ -32,7 +32,7 @@ its other half to the generalist's `KNOBS` list: a new knob gets its line in one
 - `steer` (484, on; the simple player `steer=0`, casual's too until 545): each empty pad takes the good that pays most for the days it waits on it; off, every pad carries the loading order's first (Helium-3).
 - `resteer` (501, on): with `steer`, a pad whose good is hardly made picks again, its cargo back in the store.
 - `pads` (484, off; the simple player's `pads=2`): under `grow`, no more than this many Launch Pads, no Mass Driver and no maker of more than they carry.
-- Casual also plays `engines=0` and `promote=0` (Adversaries), the simple player `engines=0` and `cheap=100` (498).
+- Casual also plays `engines=0` and `promote=0` (Adversaries), the simple player `engines=0` and `cheap=100` (498; 250, Market Awareness's price, cost it most of its credits: 548).
 - `talents` (450; for an A/B, not in `KNOBS`): its talent points go along this order
   (`id+id#k+...`) in place of the table's; refused when an entry can't open.
 

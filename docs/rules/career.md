@@ -86,8 +86,8 @@ first day. A forced retirement and a program's `retire` follow the day's own che
 2. The config's `starting_resources` (economy: 20 energy, 30 land; land × `land_gain_mult`,
    [economy.md](economy.md)), completed projects' `starting_resources` (271), then the
    Insight the career carries ([cortex.md](cortex.md)). Starting buildings take no land.
-3. Ideology: each axis's score is the career's carried score, decayed through the gap (0 in
-   run 1 and after a timeline's end, [ideology.md](ideology.md)).
+3. Ideology: each axis's score is the career's carried score, decayed through the gap, or 0 if under
+   `carry_min` (0 in run 1 and after a timeline's end, [ideology.md](ideology.md)).
 4. The **Selene stipend** (Matt, 536; `career::starting_credits`), in every run but Act 1's:
    `max(credits_bonus_min, floor(best_run_credits × credits_bonus_fraction))`, whole credits. The
    record is this timeline's, 0 until one of its runs ends (Act 1's sets none, and a timeline's

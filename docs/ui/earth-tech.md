@@ -33,7 +33,8 @@ open, says "Grows only from Focus, its own project and the Earth Tech you direct
   Industry, Aerospace and Society." (the open tracks that grow on their own, and Fringe while Focus sends it a share); once a
   project (444), a Cortex Knowledge Exchange (449) or a Rationalist rank (515) adds to it, a line per source, the engine's
   `own_sources` ("Earth's scientists: +33.0/day", "Science Institute Grant: +4.4/day", "Knowledge
-  Exchange (Cortex): +3.3/day", "Rationalist rank 5: +2.5/day").
+  Exchange (Cortex): +3.3/day", "Rationalist rank 5: +2.5/day"). In timeline 1 a line under it names what
+  those tracks started with (548; the view's `start`): 50,000 each, by 2120.
   **Directed by you:** **Focus** (its share, "of Earth's own research goes to the tracks you
   tick", what it sends a day, the "Theorem ×1.02" chip while a Cortex Theorem multiplies it (448), and one line per
   source: your Earth Tech record, each project's

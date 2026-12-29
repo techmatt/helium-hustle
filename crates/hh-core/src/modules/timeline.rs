@@ -219,6 +219,9 @@ fn start_timeline(r: &Rules, g: &mut GameState, number: u32, super_timeline: boo
             .collect();
     }
     g.saga.timeline = Some(t);
+    if number == 1 {
+        super::earth_tech::first_start(r, g);
+    }
     crate::chronicle::timeline_start(r, g);
     g.note("timeline", &format!("timeline_{number}"));
 }

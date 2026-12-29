@@ -278,6 +278,14 @@ fn grant(g: &mut GameState, resource: &str, amount: Fx) {
     g.track("event", resource, amount, Fx::ZERO);
 }
 
+/// A quest's one-time relief (548, The Lunar Frontier's): `amount` off the run's boredom, never
+/// below 0, whatever no boredom is left to take lost (its flow tracked as the event's).
+fn relieve_boredom(g: &mut GameState, amount: Fx) {
+    let off = amount.min(g.amount(super::economy::BOREDOM)).max(Fx::ZERO);
+    g.add(super::economy::BOREDOM, -off);
+    g.track("event", super::economy::BOREDOM, Fx::ZERO, off);
+}
+
 /// The lowest of the career's best ranks over the axes.
 fn each_axis_best(g: &GameState) -> i64 {
     crate::content::AXES.iter().map(|a| best_rank(g, a)).min().unwrap_or(0)
@@ -328,7 +336,7 @@ pub fn apply_unlocks(g: &mut GameState, e: &Event) {
             // A run's start's alone ([`reapply`]).
             Unlock::StartWith { .. } | Unlock::FirstFullLaunch => {}
             // An `on_complete`'s, once ([`complete`]).
-            Unlock::BonusShip => {}
+            Unlock::BonusShip | Unlock::RelieveBoredom { .. } => {}
         }
     }
 }
@@ -359,6 +367,7 @@ fn complete_quietly(g: &mut GameState, q: &Event) {
         match u {
             Unlock::Grant { resource, amount } => grant(g, resource, *amount),
             Unlock::BonusShip => super::projects::bonus_ship(g),
+            Unlock::RelieveBoredom { amount } => relieve_boredom(g, *amount),
             _ => {}
         }
     }

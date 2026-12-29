@@ -12,7 +12,7 @@ use crate::{Action, Rules};
 const NEAR: &str = "market_awareness";
 const DEAR: &str = "threat_forecasting";
 
-/// Everything open, and two items on sale: 100 and 500 science.
+/// Everything open, and two items on sale: 250 and 500 science.
 fn game(r: &Rules) -> GameState {
     let mut g = everything_open(r, &[]);
     for it in &crate::content::content().research {
@@ -24,7 +24,7 @@ fn game(r: &Rules) -> GameState {
     g.run.research.remove(DEAR);
     let c = crate::content::content();
     let prices: Vec<_> = [NEAR, DEAR].map(|id| research::price(r, &g, c.research_item(id).unwrap())).into();
-    assert_eq!(prices, [f("100"), f("500")]);
+    assert_eq!(prices, [f("250"), f("500")]);
     g
 }
 
@@ -50,10 +50,10 @@ fn it_buys_what_costs_less_and_leaves_the_dearer() {
     assert_eq!(run_one(&r, &mut g, line("research cheapest below 500")), O::Failed);
     let said = r.view(&g).programs[0].results[0].clone().unwrap();
     let short = said.short.expect("what it was short of");
-    assert_eq!((short.resource.as_str(), short.need), ("science", f("100")));
-    // Nothing costs less than 100: 100 itself is not below it.
+    assert_eq!((short.resource.as_str(), short.need), ("science", f("250")));
+    // Nothing costs less than 250: 250 itself is not below it.
     set(&mut g, "science", "1000");
-    assert_eq!(run_one(&r, &mut g, line("research cheapest below 100")), O::Done);
+    assert_eq!(run_one(&r, &mut g, line("research cheapest below 250")), O::Done);
     assert_eq!(run_one(&r, &mut g, line("research cheapest below 500")), O::Ran);
     assert!(g.run.research.contains(NEAR));
     // Then done, the dearer one left though the stock covers it.
@@ -74,7 +74,7 @@ fn a_variable_stands_for_the_number() {
     let e = line("research cheapest below MOST");
     assert_eq!(entry_text(&e), "research cheapest below MOST");
     assert_eq!(run_one(&r, &mut g, e.clone()), O::Done, "nothing costs less than 0");
-    var(&r, &mut g, "MOST", f("101"));
+    var(&r, &mut g, "MOST", f("251"));
     assert_eq!(run_one(&r, &mut g, e), O::Ran);
     assert!(g.run.research.contains(NEAR) && !g.run.research.contains(DEAR));
 }

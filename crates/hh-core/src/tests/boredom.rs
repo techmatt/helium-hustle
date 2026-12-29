@@ -120,8 +120,8 @@ fn the_view_lists_each_ideology_effect_in_force_and_only_what_was_seen() {
     assert!(!rows.iter().any(|r| r.1 == "fade"));
     g.run.enabled_panels.insert("retirement".into());
     let v = r.view(&g);
-    let last = v.ideology_effects.last().unwrap();
-    assert_eq!((last.kind, last.value), ("fade", r.p.ideology.half_life_days));
+    let shared: Vec<_> = v.ideology_effects.iter().rev().take(2).map(|e| (e.kind, e.value)).collect();
+    assert_eq!(shared, [("carry_min", r.p.ideology.carry_min), ("fade", r.p.ideology.half_life_days)]);
 }
 
 /// The Ideologies panel's effect list (`view/ideology_effects.rs`) is written by hand, so

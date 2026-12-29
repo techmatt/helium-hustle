@@ -97,7 +97,7 @@ and a run for commands (a line runs once per processor each day it is lit: [prog
 | `abstract_theorems_a` | 15000 | - |
 | `abstract_theorems_s` | 40000 | - |
 | `overclock_boost` | 1000 | - |
-| `market_awareness` | 100 | - |
+| `market_awareness` | 250 | - |
 | `threat_forecasting` | 500 | - |
 | `speculator_analysis` | 540 | `market_awareness` |
 | `trade_promotion` | 1500 | - |

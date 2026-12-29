@@ -673,6 +673,8 @@ pub struct SpeculatorsView {
     /// remove from each.
     pub leave: Fx,
     pub removed: Fx,
+    /// A crowd under this after a morning's leaving is gone (548).
+    pub crowd_min: Fx,
     /// What each Promote removes from its good's (0 without the talent).
     pub promote_removed: Fx,
     /// The next wave as it stands today, with Threat Forecasting this run.
@@ -866,6 +868,8 @@ pub struct NextRunView {
     /// (521) Days would pass before the next run, so the scores fade: false on the arrival's
     /// eve and from the arrival on (`career::gap_passes`).
     pub ideology_fades: bool,
+    /// (548) The least ideology score a run starts with: one under it starts at 0 (`ideology.carry_min`).
+    pub ideology_min: Fx,
     /// (526) The credits a retirement now would send to Earth's shipyards and the ship points
     /// they become; none when nothing would go or the run can't retire.
     pub sent: Option<SentCredits>,

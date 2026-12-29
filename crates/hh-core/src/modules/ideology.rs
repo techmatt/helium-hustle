@@ -37,6 +37,7 @@ pub static DEF: ModuleDef = ModuleDef {
             param("passive_humanist", K::FxMap, Some(("0", "100")), "Humanist's milestone passive: modifier keys and their factors"),
             param("passive_rationalist", K::FxMap, Some(("0", "100")), "Rationalist's milestone passive: modifier keys and their factors"),
             param("half_life_days", K::Fx, Some(("1", "1000000")), "days of the retirement gap that halve every score (proportional decay toward 0)"),
+            param("carry_min", K::Fx, Some(("0", "1000000")), "a carried score under this is 0 as the new run starts, after the gap's fade"),
         ],
         rng: &[],
     }],
@@ -63,6 +64,7 @@ pub struct Params {
     /// Each axis's passive, by axis id: modifier key -> factor.
     pub passives: BTreeMap<String, BTreeMap<String, Fx>>,
     pub half_life_days: Fx,
+    pub carry_min: Fx,
     /// [`score_for_rank`] for ranks 0 to `max_rank`, worked out once (305: `rank` is asked
     /// by every modifier with a passive, and each ask stepped every rank's power).
     rank_scores: Vec<Fx>,
@@ -93,6 +95,7 @@ impl Params {
             passive_rank: mc.int("passive_rank"),
             passives: AXES.iter().map(|&a| (a.to_string(), mc.fx_map(&format!("passive_{a}")))).collect(),
             half_life_days: mc.fx("half_life_days"),
+            carry_min: mc.fx("carry_min"),
             rank_scores: Vec::new(),
             rank_scores_end: false,
             passive_keys: BTreeMap::new(),
@@ -415,8 +418,14 @@ pub fn track(r: &Rules, g: &mut GameState) {
 
 /// A new run's starting scores: the ones the career carried out of the last
 /// run, one below 0 set to 0 (`career::close_run`, 532), decayed through the gap (none in run 1
-/// or a timeline's first run).
-pub fn carry_in(g: &mut GameState) {
+/// or a timeline's first run). One under `carry_min` after that is 0 (548), in the career's
+/// record too, which the run's change is told against.
+pub fn carry_in(r: &Rules, g: &mut GameState) {
+    for v in g.career.ideology.values_mut() {
+        if *v < r.p.ideology.carry_min {
+            *v = Fx::ZERO;
+        }
+    }
     for &a in AXES {
         let s = g.career.ideology.get(a).copied().unwrap_or(Fx::ZERO);
         g.run.ideology.insert(a.to_string(), s);

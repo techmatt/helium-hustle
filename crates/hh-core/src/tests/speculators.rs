@@ -223,6 +223,28 @@ fn a_crowd_loses_its_daily_share_and_what_the_engines_remove() {
     assert_eq!(sum_crowds(&g), Fx::ZERO, "never below none");
 }
 
+/// Done-when (548, Matt): with no engine and no new wave a small crowd reaches exactly 0: under
+/// `crowd_min` after a morning's leaving, the rest is gone.
+#[test]
+fn a_crowd_under_one_is_gone_the_next_morning() {
+    let r = rules();
+    let p = &r.p.speculators;
+    let mut g = r.new_game(1);
+    let (big, small) = (p.crowd_min.mul_int(2), p.crowd_min);
+    g.run.markets.get_mut("he3").unwrap().speculators = big;
+    g.run.markets.get_mut("titanium").unwrap().speculators = small;
+    speculators::day(&r, &mut g);
+    assert_eq!(g.run.markets["titanium"].speculators, Fx::ZERO, "just under it, gone");
+    assert_eq!(g.run.markets["he3"].speculators, big - big * p.daily_leave, "over it, kept");
+    let mut days = 1;
+    while g.run.markets["he3"].speculators > Fx::ZERO {
+        assert!(g.run.markets["he3"].speculators >= p.crowd_min);
+        speculators::day(&r, &mut g);
+        days += 1;
+        assert!(days < 100, "{}", g.run.markets["he3"].speculators);
+    }
+}
+
 /// The talents multiply, and only a positive Nationalist rank counts; the Dossier's longer
 /// interval starts with the next countdown.
 #[test]

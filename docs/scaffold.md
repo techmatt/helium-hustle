@@ -50,11 +50,11 @@ One tick is one day; a year is `modules.economy.params.days_per_year` days. Noth
   **gap**, `G = ⌊(C.gap_days − days_per_year·⌊c⌋) × m⌋` (`c` the Cortex's
   `retirement_years_cut`, `G` ≥ 0; `m` the `gap_days_mult` modifier, from Earth Tech and an
   achievement row): but with a calendar only `min(G, A − 1 − t)` days
-  pass (`career::gap_passes`, 521). Ideology scores above 0 decay through the days that pass (one below 0 is 0 from the retirement, 532)
+  pass (`career::gap_passes`, 521). Ideology scores above 0 decay through the days that pass (one below 0 is 0 from the retirement, 532; one under `ideology.carry_min` after them starts the run at 0, 548)
   (`career::gap`), and they are added to the timeline day (`timeline::on_retire`). So **the gap of Act 1's end is only a decay interval (no timeline
   exists yet), and every later gap spends calendar time**. What runs in it:
   [rules/career.md](rules/career.md), *The retirement gap*; Earth Tech's tracks gain its days. Passive alone gives a
-  track `passive_per_day · days_per_year · Y` by the arrival, `Y` the timeline's years, of its
+  track `passive_per_day · days_per_year · Y` by the arrival (timeline 1: plus `first_timeline_start`), `Y` the timeline's years, of its
   `track_total`; each source added on day `d` (a project, an institute, a Knowledge Exchange) adds its
   amount × the days left after `d`, over the passive tracks (earth_tech.md). From the arrival `G = 0` and only a forced retirement
   happens. **Draft.**
@@ -145,6 +145,9 @@ day `rate(d*) > ρ`, `L` solves
 ```
 Bor(L) − Bor(d*) − ρ × (L − d*) = cap
 ```
+
+**One-time relief** (548; 2.1's `relieve_boredom`, 400, once a career): in the run that completes it, what it
+removes, `min(400, boredom held)`, counts as that much more cap.
 
 Relief holds a run at zero until growth outruns it, then loses to the escalation. **The relief
 for a run of `k × L0`**, `ρ(k)`, is the root of that line at `L = k × L0`. It is bounded by

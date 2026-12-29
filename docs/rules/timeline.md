@@ -21,7 +21,7 @@ calendar day, `Timeline.day`, counted from the first day of `start_year` (2100).
 `start_year + day / days_per_year` (economy's 365): a day is still a tick. Timeline 1 starts
 at the reveal (step 17 of the reveal's tick, after Act 1's end retired the run) on the eve
 of `act2_year` (2120), then moves a day as every timeline start does, so Act 2's first
-run's day 0 reads 2120, day 1; every later timeline starts on day 0, 2100. (A CompleteQuest
+run's day 0 reads 2120, day 1, with Earth's tracks begun ([earth_tech.md](earth_tech.md), *When*); every later timeline starts on day 0, 2100. (A CompleteQuest
 cheat that finishes the Telescope runs that last step itself, so the same holds.) Act 1 has no
 calendar (the UI dates it 2100 to 2120): its end's gap moves none, as no timeline exists yet
 (`timeline::on_retire` returns), and a player who never finishes the Telescope never reaches

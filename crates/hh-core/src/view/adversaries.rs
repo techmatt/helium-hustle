@@ -49,6 +49,7 @@ pub(super) fn speculators(r: &Rules, g: &GameState) -> Option<SpeculatorsView> {
             })
             .collect(),
         leave: p.daily_leave,
+        crowd_min: p.crowd_min,
         removed: waves::removed_a_day(r, g),
         promote_removed: waves::promote_removal(g),
         forecast,

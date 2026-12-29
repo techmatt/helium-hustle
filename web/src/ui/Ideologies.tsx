@@ -53,6 +53,8 @@ function effectText(e: IdeologyEffect, daysPerYear: number): string {
       return panelText('ideologies.effect_fade', { years: fadeYears(e.value, daysPerYear) });
     case 'fade_talent':
       return panelText('ideologies.effect_fade_talent', { pct: sharePercent(1 - Number(e.value)) });
+    case 'carry_min':
+      return panelText('ideologies.effect_carry_min', { min: num(e.value) });
   }
 }
 
@@ -87,9 +89,9 @@ export function fundFormula(base: string, fs: FundFactor[], result: string): str
  * breakdown on and on hover without. */
 function Line({ text, formula, details, kind }: { text: string; formula: string; details: boolean; kind: string }) {
   return (
-    <li data-kind={kind} {...(details ? {} : tip(formula))}>
+    <li data-kind={kind} {...(details || !formula ? {} : tip(formula))}>
       {text}
-      {details && <div class="ideo-formula muted">{formula}</div>}
+      {details && formula && <div class="ideo-formula muted">{formula}</div>}
     </li>
   );
 }
@@ -206,6 +208,8 @@ function formula(e: IdeologyEffect): string {
       return panelText('ideologies.math_half_life', { step: num(e.step), factor: exact(e.factor), days: num(e.value), days_again: num(e.value) });
     case 'fade_talent':
       return panelText('ideologies.math_loss', { value: exact(e.value) });
+    case 'carry_min':
+      return '';
   }
 }
 

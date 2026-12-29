@@ -198,6 +198,11 @@ function Header({ v, et, tracks }: { v: View; et: ETView; tracks: EarthTechTrack
       <div class="et-group" data-group="own">
         <h3 class="xv-kicker"><PanelLine id="earth_tech.own_title" /></h3>
         <p data-testid="et-own"><PanelLine id="earth_tech.own" vars={{ amount: rate(tot.own), between: own && panelText('earth_tech.own_between', { tracks: own }) }} /></p>
+        {et.start && (
+          <p class="muted small" data-testid="et-start">
+            <PanelLine id="earth_tech.start" vars={{ points: num(n(et.start.points)), tracks: andList(et.start.tracks), year: String(et.start.year) }} />
+          </p>
+        )}
         {et.own_sources.length > 1 && (
           <ul class="et-sources muted small" data-testid="et-own-sources">
             {et.own_sources.map((x) => (

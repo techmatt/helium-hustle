@@ -26,6 +26,7 @@ fn unlock(u: &Unlock) -> String {
             format!("runs start with {} {resource}", crate::effect_lines::num(*amount))
         }
         Unlock::BonusShip => "bonus ship".to_string(),
+        Unlock::RelieveBoredom { amount } => format!("boredom -{}, once", crate::effect_lines::num(*amount)),
     }
 }
 

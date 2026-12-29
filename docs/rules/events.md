@@ -56,8 +56,9 @@ every chain quest before that one.
 **Quest completion:** a
 quest's `on_complete` grants are added as it completes, once a career (unlike its `unlocks`,
 a new run doesn't re-apply them; a scenario's starting quests don't: its resources are its
-file's). 1.1 First Light's 20 Propellant, a little over the first launch's, is one; 2.d A Ship of Your
-Own's `bonus_ship` the other (299): a second warship of the class of the timeline's first
+file's). Three quests have one: 1.1 First Light 20 Propellant, a little over the first launch's; 2.1 The
+Lunar Frontier a `relieve_boredom` (548, Matt), its amount off the run's boredom as it completes, never below 0,
+no modifier on it, the rest lost; 2.d A Ship of Your Own a `bonus_ship` (299): a second warship of the class of the timeline's first
 Ships-group completion joins the fleet, or after an AEGIS the strongest class Earth's yards
 build ([projects-ships.md](projects-ships.md)).
 While a chain quest naming `pad_goods` is active, a pad may be set only to those goods (1.2

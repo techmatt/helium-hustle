@@ -36,6 +36,10 @@ Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md); the rows as built: 
   *(defaults, 444)* The "every Fund
   adds Society Earth Tech" talent moved too (0.05 to 0.5). No save conversion (Matt, Dec 22; 448). Broad Front and Twin Capstones kept their goals (until 533),
   though sending now fills a tenth as much of a track.
+- **Timeline 1's start (Matt, Dec 28; 548).** Industry, Aerospace and Society start Act 2 with 50,000 in
+  timeline 1, for Act 1's 20 years; Fringe and later timelines start at 0. It is Earth's own work: not
+  counted as made, times no gain key. *Aim:* with nothing sent, row 1 comes in the first Act 2 run's
+  retirement gap, so the second run opens with its picks. Timeline 1 still always falls.
 - **Earth Tech systems (Matt, Dec 5; 270).** **Aerospace:** the Space track is Aerospace
   everywhere players see it (its Axiom "Aerospace Axiom", hover cards, docs); the Space panel
   (the battle view) keeps its name. **Ship rows** are named "<Ship>-class" ("Tender-class:

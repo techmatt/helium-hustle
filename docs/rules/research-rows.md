@@ -40,8 +40,8 @@ Research Lab is built) the Recreation Dome, through those buildings' `requires`
 
 Propellant Synthesis shows once the career has seen the propellant discovery event (`event_seen`, 401), once its group is. The event fires once a career (`once`), on its shipment count (`content/events.json`) in whichever run first reaches it (in practice Act 1); from then on the item shows from the start of every run (its group once revealed), still bought each run, and the event's card never shows again. A save that already saw it counts. Act 2's side quest 2.a
 Full Cluster's `research_count` counts the items bought this run (Archive-granted Blueprints
-included); Market Awareness's one effect reveals demand, and it opens the Arbitrage Engine and the
-Market Cornering Analysis project ([projects.md](projects.md)); Speculator Analysis makes each
+included); Market Awareness's one effect reveals demand, and it opens the Arbitrage Engine; Trade Promotion opens Promote and the
+Market Cornering Analysis project, which only strengthens it ([projects.md](projects.md)); Speculator Analysis makes each
 Arbitrage Engine remove more speculators and opens Speculator Dossier ([speculators.md](speculators.md)). The `research` panel
 id is fixed in code (`research::RESEARCH_PANEL`). Unlocks live on the unlocked rows'
 `requires` (`content/commands.json`, `content/buildings.json`), not here.
