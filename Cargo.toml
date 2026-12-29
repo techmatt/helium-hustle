@@ -44,5 +44,15 @@ lto = "off"
 incremental = true
 codegen-units = 256
 
+# The farm's bundle (557; scripts/farm/build.mjs): release, incremental. Unlike `fast` it keeps
+# rustc's default LTO between a crate's own codegen units: an engine edit builds in ~14 s, not
+# ~7, and plays ~15% faster, within 2% of release. A farm tree keeps its path, so the
+# incremental cache carries from commit to commit.
+[profile.farm]
+inherits = "release"
+lto = false
+incremental = true
+codegen-units = 256
+
 [profile.release.package.hh-wasm]
 opt-level = "s"

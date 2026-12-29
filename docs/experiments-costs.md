@@ -75,12 +75,13 @@ main box's 6 slots): 12 seeds × 8 timelines in 25 s (shipped set) and 70 s (`--
 against 89 s and 211 s locally on 3 threads. A career on the laptop's wasm ~15 s (set) and
 ~57 s (reference), native with the 6 slots busy ~23 s and ~66 s; `timelines --timelines 2`
 ~14 s and ~10 s (12 seeds ~18 s farmed, 37 s locally three at a time). The first farm of
-each commit (a doc-only one too) waits for the bundle's build, ~100 s cold, ~36 s warm, up to
-90 s: farm a batch of reads after one commit; a read under a minute locally loses then.
+a commit that changes Rust, `content/` or `configs/` waits for its builds
+([farming.md](farming.md), *Plan around the bundle build*): farm a batch of reads after one commit; a read
+under a minute locally loses then.
 **A tier's fleet** (433): `timelines --timelines 4 --player TIER --ideology AXIS --json --lean`,
 the fleet that met each arrival in `falls[].end.fleet_strength` (its timeline `end.number`),
 paired by `python scripts/farm_pair.py --mean 2-4 --keys strength BASE=F ARM=F ...`: 24 seeds farmed ~45-60 s,
-48 seeds ~90 s (a commit's first farm job 3-7 min; 484's grown careers: 24 seeds 75-210 s).
+48 seeds ~90 s (a commit's first farm job ~2 min more; 484's grown careers: 24 seeds 75-210 s).
 
 **An adversary's cost to the player's fleet** (307): `hh-sim timelines --json` gives each
 timeline's `fleet` (`player_made`: the fleet less Earth's own yards, [simulator-measuring.md](simulator-measuring.md)),
@@ -89,7 +90,7 @@ generalist career of 8 timelines takes ~1 min on one thread (48 `--player strong
 through `farm-seeds`, one browser worker beside the main box: 7-9 min, 371; the main box
 alone, 6 slots: 9-10 min, 378; 385: 6.5 min with the laptop, 11 alone on a loaded box. A
 content cost arm (a price ×M): `scale.py` in 385's folder on a commit reverted at once,
-farmed with `--at <sha>`, its first farm waiting ~90 s for the bundle; 9-10 runs a timeline of
+farmed with `--at <sha>`, its first farm waiting for the builds; 9-10 runs a timeline of
 ~2,300-3,400 ticks, the arrival ~day 36,500). Arms diverge chaotically: a toothless change
 moves one timeline's player fleet ±12-22%, so 12 seeds × 6 timelines read the arm mean to SE
 ~2.7%. Wins confound later timelines: a won timeline resets, and the generalist's

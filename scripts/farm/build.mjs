@@ -1,7 +1,7 @@
 // Builds the farm's wasm bundle (crates/hh-farm) into BUNDLE: conductor's `[remote] build`
 // (docs/farming.md).
 //   node scripts/farm/build.mjs BUNDLE
-// Writes hh_farm.js and hh_farm_bg.wasm (wasm-pack, --target web, release); files.mjs, the
+// Writes hh_farm.js and hh_farm_bg.wasm (wasm-pack, --target web, cargo's `farm` profile); files.mjs, the
 // farm's file tree (every .json and .txt under configs/ and experiments/results/*/farm/, the
 // folders `hh_sim::files::Tree::from_disk` walks natively); then farm.mjs, the bundle's ES
 // module (`bundle_js`): default export init(), and fingerprint(), engine() and run(first, count, args).
@@ -58,7 +58,8 @@ const env = { ...process.env };
 if (env.CARGO_TARGET_DIR && !isAbsolute(env.CARGO_TARGET_DIR)) env.CARGO_TARGET_DIR = resolve(root, env.CARGO_TARGET_DIR);
 const build = spawnSync(
   'wasm-pack',
-  ['build', join(root, 'crates', 'hh-farm'), '--target', 'web', '--release', '--out-dir', out,
+  // No wasm-opt (557): it took 57 s and the bundle plays within 2% of as fast without it.
+  ['build', join(root, 'crates', 'hh-farm'), '--target', 'web', '--profile', 'farm', '--no-opt', '--out-dir', out,
     '--out-name', 'hh_farm', '--no-pack', '--no-typescript'],
   // No shell: a path with a space stays one argument (libuv finds wasm-pack.exe on PATH).
   { stdio: 'inherit', env },

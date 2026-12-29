@@ -14,6 +14,11 @@ faster than the default linker here, and sccache can't cache incremental units o
   crate's own codegen units re-optimized most of them after any edit that changed code: 22 s
   for one hh-core function, 42 s for a content text, 66 s for the revision constant; off, 8,
   10 and 13 s. The binaries run 17-25% slower.
+- **The farm's bundle has a profile of its own, `farm`** (557): release, incremental, with that LTO on and
+  no `wasm-opt`. After an engine edit ~14 s, not ~143 s, and it plays within 2% of the old bundle. `fast` builds
+  ~6 s sooner but plays 14-17% slower. `wasm-opt` was worth 2-5% of play on the release build and nothing on this one.
+  A farm tree keeps its path, so rustc's incremental cache carries from commit to commit there. Natively
+  (`cargo build --profile farm -p hh-sim`) it plays as fast as `--release` and rebuilds in about a tenth of the time.
 - **Time an edit loop with an edit that changes code.** An appended comment reads the same
   7.6 s with LTO on or off, which is why 346 and 383 missed this.
 - The test profile keeps line tables only, the lanes build no examples, and `set_golden.py` and

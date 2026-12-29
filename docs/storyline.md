@@ -2,7 +2,10 @@
 
 The canonical story is the Storyline tab of the design doc, "Helium Hustle — Design"
 (https://claude.ai/artifact/Kujg6rarYRw9TgWpnLbKda, a Claude Doc, not a Drive file). Open it only when a
-prompt names a tab to read. The updates owed to it are in the
+prompt names a tab to read. **To read it, export it:** when the docs connector offers `export`, export
+the doc as markdown to a file outside git (your `out/<item>/`) and search that. Reading tabs through the
+connector returns markup with ids (551 spent ~60,000 tokens on five tabs): read a tab directly only
+for the ids an edit needs. The updates owed to it are in the
 control folder's `design-doc-updates.md`, `C:\Code\helium-hustle-control\`: conductor's, to read, never to edit. This page copies the parts that bear on
 Acts 1 and 2. Acts 3-5 are in the design doc only. Anything marked placeholder is one. The
 acts' beats, quest by quest: [storyline-beats.md](storyline-beats.md).

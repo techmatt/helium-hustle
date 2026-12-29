@@ -20,23 +20,27 @@ The order that keeps a worker busy (449):
   took ~45 min, 17 at one commit ~7).
 - No heavy build or test lane on the main box while a farm runs, where the order allows.
 
-**Plan around the bundle build (Matt, Dec 28; 544).** Each new state of the Rust, `content/` or
-`configs/` builds its own bundle: about 1m40 (293 builds, 1 to 3 min), half compile and half a one-thread
-`wasm-opt` pass that prints nothing, so it looks stuck. The main box waits 90 s, then starts
+**Plan around the bundle build (Matt, Dec 28; 544, 557).** Each new state of the Rust, `content/` or
+`configs/` builds twice in the farm tree, one after the other: conductor's `native_build` (a release
+`hh-sim`, ~100 s after an engine edit), then the bundle (cargo's `farm` profile, incremental, no `wasm-opt`:
+~14 s after an engine edit, up to ~40 s after one to content or the revision, ~100 s in a farm tree that has never
+built one or after `Cargo.toml` or the compiler changes). The main box waits up to 90 s for the bundle, then starts
 without the laptop. So:
 
-- **Few commits, many calls.** 544's first call at a commit took 2m40 to 3m35, the next ones at it
-  30 to 60 s with the laptop doing half. Put every tier and batch at one sha, in one script.
+- **Few commits, many calls.** The first call at a commit with an engine edit spends ~2 min before play
+  (557: 190 s for 12 seeds, ~310 s with the old bundle build), the next ones at it none. Put every tier and
+  batch at one sha, in one script.
 - **A change in a number needs no commit:** `--content-set FILE.ID.PATH=VALUE`, `--battle-config F`,
   `--config F` or `--knobs` plays it on the bundle already built.
 - **Commit what a farm will read only when it is final:** a comment in `configs/` or `crates/` changes the key
   too; docs don't. Farm before such an edit, or after all of them.
-- **Under about 2 minutes of play, stay local:** a build costs more than the laptop saves. Use the local
+- **Under about 2 minutes of play, stay local:** the two builds cost more than the laptop saves. Use the local
   release `hh-sim` at a few threads.
-- **While a bundle builds, start nothing heavy.** With a program sweep beside
-  it, one of 544's took 2m57 on a box at 100% CPU. Edit docs or read results instead.
-- **To see that it moves:** conductor's `.conductor/remote/bundles/<key>.build.log`; its last line
-  "Optimizing wasm binaries" is the slow, silent half.
+- **While they build, start nothing heavy.** Edit docs or read results instead.
+- **To see that the bundle moves:** conductor's `.conductor/remote/bundles/<key>.build.log`. The native build
+  comes first and prints nothing.
+
+Why this build, against the others tried: [557](../experiments/results/557_faster_farm_bundle/README.md).
 
 The steps:
 
@@ -117,7 +121,7 @@ short generalist career and a short program career (~1 s).
 files under `configs/` and `experiments/results/*/farm/`, natively walked from disk, in wasm
 the copy the bundle was built with. A path outside it fails on every worker alike.
 
-**The wasm bundle** (`crates/hh-farm`, built by `node scripts/farm/build.mjs BUNDLE`, ~1-2 min):
+**The wasm bundle** (`crates/hh-farm`, built by `node scripts/farm/build.mjs BUNDLE`, ~14 s warm, ~100 s cold):
 `farm.mjs` (`init()`, `fingerprint()`, `run(first, count, args)`, `engine()`), the wasm, and
 `files.mjs`, the tree. A panic prints its message to the console before wasm's `unreachable`.
 `node scripts/farm/run.mjs BUNDLE FIRST COUNT OUT [--fingerprint] -- READ...` plays a shard in
@@ -132,11 +136,10 @@ keeps a small job local, and the first rate guess); the planner owns both.
   main box: placement gives a shard to the slot expected to finish it first, by the rates it
   has measured. A read sized past that reaches the laptop.
 - **The first farm of a commit** builds the bundle first; the main box waits a while for it,
-  then starts alone; a commit that changes Rust also builds the native `hh-sim` in the farm
-  tree before its job starts (394: ~8 min a commit on a loaded box, so arms that differ by a
-  number go through `hh-sim ab`, one commit). Later jobs on that commit start at once, until a
+  then starts alone; a commit that changes a build input first builds the native `hh-sim` in the farm
+  tree, before its job starts (so arms that differ by a number go through `hh-sim ab`, one commit). Later jobs on that commit start at once, until a
   call at another commit re-syncs the free farm tree: a switch between commits whose build
-  inputs differ rebuilds, going back included (449: 2-4 min each). The bundle's key hashes the
+  inputs differ rebuilds, going back included (~2 min each). The bundle's key hashes the
   build inputs, `experiments/results/*/farm/` among them: commit every arm config of a sweep
   together, before its first farm, or each commit rebuilds it.
 - **Run one job at a time.** Two jobs started together split the shards, and the second's go
