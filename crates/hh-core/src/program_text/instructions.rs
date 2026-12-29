@@ -285,6 +285,18 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
             goods.iter().map(|(id, name)| (name.clone(), act(Verb::SetPads, Some(id), None, n), None, true)).collect();
         // Shorthand (Matt, #13476): the label needn't match the line; it inserts `up to 2`.
         pads.push(shape("set pads <good> [up to N]", Some("set_pads"), things));
+        // 560: the loading priority, one good or (a longer form) several.
+        let line = |ids: &[&String]| {
+            let target = crate::modules::shipments::goods_target(ids.iter().map(|x| x.to_string()));
+            act(Verb::Prioritize, Some(&target), None, None)
+        };
+        let things = goods.iter().map(|(id, name)| (name.clone(), line(&[id]), None, true)).collect();
+        let several = match goods.as_slice() {
+            [(a, _), (b, _), ..] => plain(line(&[a, b]), help("prioritize_several"))
+                .map(|i| Instruction { label: "prioritize <good>, <good>".into(), ..i }),
+            _ => None,
+        };
+        pads.extend(with_forms(shape("prioritize <good>", Some("prioritize"), things), vec![several]));
     }
     group("Pads", pads);
 

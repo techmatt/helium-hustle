@@ -27,6 +27,8 @@ export function isVariable(id: string | null | undefined): boolean {
 export function namesVariable(e: Entry): boolean {
   if (e.op === 'var' || e.op === 'set' || e.op === 'list' || e.op === 'lookup' || e.var) return true;
   if (e.op === 'command') return isVariable(e.target);
+  // 560: any of the goods it names.
+  if (e.op === 'act' && e.verb === 'prioritize') return (e.target ?? '').split(',').some(isVariable);
   if (e.op !== 'act' || (e.verb !== 'fund' && e.verb !== 'set_pads' && e.verb !== 'set_mass_driver')) return false;
   return isVariable(e.target) || isVariable(e.resource) || typeof e.up_to === 'string';
 }

@@ -97,7 +97,8 @@ again only a day after that. The intent: one pad ships at most a pad's cargo
 per timer plus its filling days, so shipping all a good makes takes several pads of it, about
 `1 + rate × return days / pad capacity`.
 
-**Loading priority** is an ordering of every tradeable good, reset to content order each run.
+**Loading priority** is an ordering of every tradeable good, reset to content order each run, set by hand or
+by a program's `prioritize` line ([programs-verbs.md](programs-verbs.md)).
 Load Pads serves pads in this order of their goods (within a good the fullest that isn't full, then pad order), so a
 short stockpile goes to the higher-priority good's pads first; each pad still loads only its
 own good. It doesn't pick a new pad's good (a new pad has No cargo).

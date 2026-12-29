@@ -323,6 +323,7 @@ export type SetValue = { number: Fx } | { reading: Reading } | { add: Fx } | { s
 /** The verbs of an `act` line (hh-core `state::Verb`). */
 export type Verb =
   | 'set_pads'
+  | 'prioritize'
   | 'run'
   | 'set_mass_driver'
   | 'focus'
@@ -360,6 +361,8 @@ export interface VerbView {
   speeds?: { value: string; label: string }[];
   /** (420) The target names one or more of `targets` (`focus`): their values, `,` between. */
   multi?: boolean;
+  /** (560) A `multi` target whose order counts (`prioritize`): its values as the player ordered them. */
+  ordered?: boolean;
 }
 
 export interface Condition {
@@ -1233,7 +1236,7 @@ export interface AchievementRowView {
 /** hh-core `state::HandAct`: what the player did by hand that a program line can do. */
 export type HandAct =
   | 'program' | 'load' | 'processors' | 'variable' | 'building' | 'running' | 'land' | 'research'
-  | 'fund' | 'atlas' | 'earth_tech' | 'talents' | 'launch' | 'pads' | 'mass_driver' | 'retire';
+  | 'fund' | 'atlas' | 'earth_tech' | 'talents' | 'launch' | 'pads' | 'loading_priority' | 'mass_driver' | 'retire';
 
 /** hh-core `state::HandStep`: the hand action that ended a hands-free run or timeline. */
 export interface HandStep {

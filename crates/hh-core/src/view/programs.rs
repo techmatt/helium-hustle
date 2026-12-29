@@ -943,6 +943,10 @@ pub struct VerbView {
     /// values with `,` between, in the list's order); absent when false.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub multi: bool,
+    /// (560) A `multi` target whose order counts (`prioritize`): its values stay in the order the
+    /// player gave them; absent when false.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub ordered: bool,
 }
 
 /// Every verb of an `act` line, with its slots' choices (visible buildings, the traded
@@ -1003,9 +1007,16 @@ pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec
         amount,
         speeds: None,
         multi: false,
+        ordered: false,
     };
     let mut out = vec![
         v(Verb::SetPads, "Set pads", Some(goods.clone()), false, "up_to"),
+        // 560: one good or several, in the player's order.
+        VerbView {
+            multi: true,
+            ordered: true,
+            ..v(Verb::Prioritize, "Prioritize", Some(goods.clone()), false, "none")
+        },
         v(Verb::Run, "Run", Some(blds), false, "n_or_all"),
         v(Verb::Research, "Research", Some(research), false, "none"),
     ];

@@ -68,8 +68,8 @@ only then** (`achievements::hand_act`, which sorts every action):
 - **Ends it:** a program edit, clear or its undo; a load; a processor change; a variable added, changed or removed;
   buying a building, land or research; switching buildings on or off; a project's funding; the share of
   Insight ATLAS gets; an Earth Tech funnel, focus or pick; a talent choice, respec or setup load;
-  a launch; a pad's good or the Mass Driver's; retiring (the timeline's only: the run is over).
-- **Leaves it:** selling a building, setting a pad to No cargo or pausing it, unticking the last focused track, the loading priority, the switch that sends excess
+  a launch; a pad's good or the Mass Driver's; the loading priority; retiring (the timeline's only: the run is over).
+- **Leaves it:** selling a building, setting a pad to No cargo or pausing it, unticking the last focused track, the switch that sends excess
   production to projects, a program's Restart (377), an edit of blank lines alone (492), a
   Text draft, the startup mark, saving, renaming, deleting or importing in the Library and the talents library,
   a Cortex draft, a deposit in the vault, beginning a super timeline, and cheats.

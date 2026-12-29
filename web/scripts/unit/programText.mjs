@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { panelText } from '../../src/panelText.ts';
 import { rowsFor } from '../../src/ui/instructionRows.ts';
-import { multiValues, toggleMulti } from '../../src/ui/multiTarget.ts';
+import { multiValues, toggleMulti, toggleOrdered } from '../../src/ui/multiTarget.ts';
 import { backspaceKey, enterKey, indentText, insertLine, linesPutIn, numberHalfTyped, withColons } from '../../src/ui/programEdit.ts';
 import { tally } from './setup.mjs';
 
@@ -110,6 +110,11 @@ import { tally } from './setup.mjs';
   assert.equal(toggleMulti(order, 'society', 'society'), null);
   assert.equal(toggleMulti(order, 'gone', 'space'), 'space,gone');
   assert.equal(toggleMulti(order, null, 'fringe'), 'fringe');
+  // 560: `prioritize`'s goods stay in the player's order.
+  assert.equal(toggleOrdered('titanium', 'he3'), 'titanium,he3');
+  assert.equal(toggleOrdered('titanium,he3,circuits', 'titanium'), 'he3,circuits');
+  assert.equal(toggleOrdered('titanium', 'titanium'), null);
+  assert.equal(toggleOrdered(null, 'he3'), 'he3');
 }
 
 // The instruction panel's insert, both Programs modes: below the cursor's line with its

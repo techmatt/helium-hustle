@@ -157,3 +157,13 @@ step, which reads his card and Recent Activity lines as text.
 `cmp_of`), `Cmp::test`, the comparison loop in `crates/hh-core/src/tests/logic.rs`,
 the web `Cmp` (`engine.ts`) and `CMPS` (`ui/programWords.ts`), the form line in
 `agents/loadout.rs`'s doc, and `docs/rules/programs-readings.md`.
+
+**A new program verb** (as 560's `prioritize`): the compiler finds the matches on `Verb`; these it doesn't:
+- **Engine** (`crates/hh-core/src`): `Op::things` and `map_things` (`state/program.rs`) if it names a
+  thing a variable may hold; `parse_plain` (`program_text.rs`); in `program_text/`, `KEYWORDS`
+  (`names.rs`), `instructions.rs` and, for several targets, `complete.rs`; `VERBS`
+  (`program_highlight.rs`); `verbs` (`view/programs.rs`); `hand_act` (`modules/achievements.rs`), if it
+  does what a player could only do by hand.
+- **Page** (`web/src`): `Verb` in `engine.ts`; `ui/programWords.ts`, `ui/programEdit.ts`
+  (`namesVariable`), and its card in `ui/Instructions.tsx` with a `programs.<id>_help` row in
+  `content/panels.json`.

@@ -3240,6 +3240,14 @@ This line writes a list that the program's other lines can read: PROJECT_LIST = 
 
 This line gives a variable one entry of a list in this program: ACTIVE_PROJECT = PROJECT_LIST[run number] takes the first project on run 1 and the second on run 2. The counting starts at 1. When the list has no such entry, the line fails and the variable keeps the value it had. The variable must hold the same type as the list's entries.
 
+### `panels:programs.prioritize_help.text` 0f4e82b4
+
+This line puts one good first in the loading priority, so a Load fills its pads before the others: prioritize titanium. The other goods keep their current order behind it, and the order resets each run.
+
+### `panels:programs.prioritize_several_help.text` 6ecaf013
+
+This line puts several goods first in the loading priority, in the order you write them: prioritize propellant, titanium. The other goods keep their current order behind them, and the order resets each run.
+
 ### `panels:programs.set_pads_help.text` 530c997b
 
 This line switches launch pads to one good until N of them carry it, as the Cargo choice on a pad does: set pads helium-3 up to 2. Cargo on a pad it switches goes back to your stockpile. The line is done once N pads carry the good, and fails while you own fewer than N pads.
@@ -3408,6 +3416,14 @@ clears the tab
 
 Plain lines, a semicolon between them; Enter to apply. Left empty, it clears the tab and frees its processors.
 
+### `panels:programs.add_last.text` ba28d694
+
+Add {label} last
+
+### `panels:programs.add_one.text` 511a3a5d
+
+Add {label}
+
 ### `panels:programs.names_one.text` bc9e1828
 
 The line names at least one
@@ -3563,6 +3579,10 @@ Load talents
 ### `panels:programs.card_buy_land.text` e7aac605
 
 Buy land
+
+### `panels:programs.card_prioritize_several.text` 7e3b490f
+
+Prioritize several goods
 
 ### `panels:programs.card_set_pads.text` 89b082e4
 
@@ -6303,6 +6323,10 @@ You launched a pad by hand
 ### `panels:achievements.hand_pads.text` 6ca761f2
 
 You changed a launch pad's cargo by hand
+
+### `panels:achievements.hand_loading_priority.text` 8a5a778c
+
+You changed the loading priority by hand
 
 ### `panels:achievements.hand_mass_driver.text` 6df2e843
 

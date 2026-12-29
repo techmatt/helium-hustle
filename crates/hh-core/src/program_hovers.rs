@@ -296,6 +296,13 @@ impl Line<'_> {
                         self.up_to(&now, &w[end..], "now.have");
                         self.good(target, &w[2..end]);
                     }
+                    // 560: each good's name opens its own card.
+                    Verb::Prioritize => {
+                        let pieces = w[1..].split(|x| x.low == ",");
+                        for (good, words) in target.iter().flat_map(|t| shipments::named_goods(t)).zip(pieces) {
+                            self.good(Some(good), words);
+                        }
+                    }
                     Verb::Run => {
                         let Some(b) = target else { return };
                         let (name, last) = w.split_at(w.len() - 1);

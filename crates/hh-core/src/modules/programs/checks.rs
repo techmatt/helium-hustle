@@ -199,6 +199,7 @@ pub fn names_exist(op: &Op) -> bool {
         Op::Act { verb, target: Some(t), resource: one, .. } => match verb {
             Verb::SetMassDriver if t == NO_CARGO => true,
             Verb::SetPads | Verb::SetMassDriver => resource(t),
+            Verb::Prioritize => crate::modules::shipments::named_goods(t).all(resource),
             Verb::Run => c.building(t).is_some(),
             Verb::Focus => focus_target(focus_tracks(t)).is_some(),
             Verb::Pick => c.earth_tech_any(t).is_some(),
@@ -745,6 +746,10 @@ fn check_act(
     // (target ok, tab wanted, amount)
     let (target_ok, wants_tab, amount_rule) = match verb {
         Verb::SetPads => (target.is_some_and(traded), false, Takes::Required),
+        // 560: one good or several.
+        Verb::Prioritize => {
+            (target.is_some_and(|t| crate::modules::shipments::named_goods(t).all(traded)), false, Takes::No)
+        }
         Verb::Run => (target.is_some_and(|b| c.building(b).is_some()), false, Takes::Required),
         Verb::SetMassDriver => (target.is_some_and(|t| t == NO_CARGO || traded(t)), false, Takes::No),
         // 420: one track or several, each a track and named once.
@@ -785,9 +790,20 @@ fn check_act(
     if !target_ok {
         return Err(match target {
             Some(t) if matches!(verb, Verb::SetPads | Verb::SetMassDriver) => format!("{what}: {}", not_traded(t)),
+            Some(t) if verb == Verb::Prioritize => {
+                let bad = crate::modules::shipments::named_goods(t).find(|x| !traded(x)).unwrap_or(t);
+                format!("{what}: {}", not_traded(bad))
+            }
             Some(t) => format!("{what}: no such target {t:?}"),
             None => format!("{what} needs a target"),
         });
+    }
+    // 560: a good, or a variable's name, written twice.
+    if let (Verb::Prioritize, Some(t)) = (verb, target) {
+        let named: Vec<&str> = crate::modules::shipments::named_goods(t).collect();
+        if let Some((_, x)) = named.iter().enumerate().find(|(i, x)| named[..*i].contains(x)) {
+            return Err(format!("{what}: {} is written twice", variables::thing_name(x)));
+        }
     }
     // Only a building that can be switched off (269: one with upkeep).
     if let (Verb::Run, Some(b)) = (verb, target.and_then(|t| c.building(t))) {

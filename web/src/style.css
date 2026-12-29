@@ -3283,7 +3283,7 @@ option.unavailable,
 .line-logic input {
   width: 58px;
 }
-/* 420: a multi verb's target (`focus`): one toggle per choice on the row's line, the ticked
+/* 420: a multi verb's target (`focus`, 560: `prioritize`): one toggle per choice on the row's line, the ticked
    ones filled. */
 .multi-target {
   display: inline-flex;

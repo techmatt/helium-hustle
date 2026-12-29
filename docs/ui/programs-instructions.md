@@ -20,7 +20,7 @@ group never split between them.
 - **One entry per instruction shape**, so the list's length doesn't grow with buildings,
   research or projects, an optional part in brackets on its one entry (359):
   `build <building> [up to N]`, `buy land [up to N]` (388: inserts plain `buy land`), `load pads [good]`, `launch pads [good]` (393: each inserts the plain line, every pad),
-  `set pads <good> [up to N]` (shorthand: it inserts `up to 2`, N being required), `run <building> <N | all>`, `set mass driver <good | no cargo>`,
+  `set pads <good> [up to N]` (shorthand: it inserts `up to 2`, N being required), `prioritize <good>` (560; form: `prioritize <good>, <good>`), `run <building> <N | all>`, `set mass driver <good | no cargo>`,
   `focus <track>` (form: `focus <track>, <track>`), `pick <part>`, `send science N%`, `pay atlas [N%]`,
   `research <research>` (forms: `research cheapest`; `research cheapest below N`, 523: inserts 500),
   `fund <project>` (inserts the plain line; forms: `fund <project> <N | max> [up to N]`, which inserts `max`, 466: `up to N` on a project that can be built again, and `fund <project> <resource> <N | max> [up to N]`, 470: a choice per project and cost), `load "<program>" into <tab>` (inserts Program A; `this` is typed or picked;
@@ -60,7 +60,7 @@ group never split between them.
   line: a note, "Insert below the cursor: <the line>", and under it the entry's card. A
   shape with a thing slot shows its verb's own card (420; the engine's `help:<id>`, a title
   and the panels row `programs.<id>_help`): what the verb does, whatever it names, never one
-  choice's card; an entry naming no thing with a card (424: `buy land`, `set pads`, `pay
+  choice's card; an entry naming no thing with a card (424: `buy land`, `set pads`, `prioritize`, `pay
   atlas`, `load "<program>"`, `assign processors`, `set speed`, `if`, `while`) has one too,
   its filter matches with it. A filled-in line (a plain command, a filter match such as `focus industry`)
   shows the card of what it names (the Commands, Buildings, Research or Projects panel's,

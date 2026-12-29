@@ -1375,6 +1375,45 @@ async function programsBlocks() {
   check(/^\d+\/12 days(, \d+ failed)?\. .* this pass/.test(barTitle) && !(await exists('[data-testid="block-lines"] > li:last-child .rep-dot')), `a 12x line shows a bar, not dots: "${barTitle}"`);
   await partialDay();
   await click('.nav-tile[data-nav="programs"]');
+  await prioritizeLine();
+}
+
+/** 560: a `prioritize` line made in Blocks with two goods in a chosen order reads the same in Text
+ * and back, and running it changes the order the pads screen shows. */
+async function prioritizeLine() {
+  await click('.prog-procs button[data-tip="Clear this program"]');
+  await click('.nav-tile[data-nav="programs"]');
+  await click('[data-testid="mode-blocks"]');
+  await waitFor(`!!document.querySelector('[data-testid="block-editor"]')`, 'the Blocks mode', 3000);
+  await click('[data-group="Pads"] [data-instruction^="prioritize "]');
+  await sleep(250);
+  const target = () => evaluate(`document.querySelector('[data-testid="block-lines"] [data-multi-target]')?.dataset.multiTarget ?? null`);
+  const chip = async (good) => {
+    await click(`[data-testid="block-lines"] .multi-chip[data-value="${good}"]`);
+    await sleep(250);
+  };
+  // Propellant, then Titanium, whatever the entry put in first.
+  await chip('propellant');
+  for (const good of (await target()).split(',').filter((x) => x !== 'propellant')) await chip(good);
+  await chip('titanium');
+  const chips = await evaluate(`[...document.querySelectorAll('[data-testid="block-lines"] .multi-chip.on')].map((c) => c.textContent.trim())`);
+  check((await target()) === 'propellant,titanium' && chips.join() === 'Propellant,Titanium', `Blocks shows the goods in the chosen order: ${chips.join(', ')}`);
+  await shot('prioritize-blocks');
+  await openText();
+  const text = await evaluate(`document.querySelector('[data-testid="text-editor-area"]').value.trim()`);
+  check(text === 'prioritize propellant, titanium', `Text reads the same: ${text}`);
+  await click('[data-testid="mode-blocks"]');
+  await waitFor(`!!document.querySelector('[data-testid="block-editor"]')`, 'the Blocks mode', 3000);
+  check((await target()) === 'propellant,titanium', 'and Blocks again');
+  await click('.nav-tile[data-nav="programs"]');
+  const order = () => evaluate(`[...document.querySelectorAll('.priority [data-good]')].map((l) => l.dataset.good).join()`);
+  await panel('launch_pads');
+  const before = await order();
+  await speed(1);
+  await waitFor(`document.querySelector('.priority [data-good]')?.dataset.good === 'propellant'`, 'the line to run', 8000);
+  await speed(0);
+  const rest = before.split(',').filter((x) => x !== 'propellant' && x !== 'titanium');
+  check((await order()) === ['propellant', 'titanium', ...rest].join(), `the pads screen shows the line's order: ${before} → ${await order()}`);
 }
 
 /** Section 12 (492): blank lines, colons and indents in the text editor, from scenario

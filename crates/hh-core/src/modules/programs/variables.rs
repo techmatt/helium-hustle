@@ -772,10 +772,17 @@ pub fn named<'a>(g: &GameState, e: &'a Entry) -> Cow<'a, Entry> {
         }
         return Cow::Owned(out);
     }
-    for t in out.op.things_mut() {
-        if let Some(id) = id(g, t) {
-            *t = id.to_string();
+    out.op.map_things(|t| id(g, t).map(str::to_string));
+    // 560: a variable holding a good the line names already is ignored: the first place stands.
+    if let Op::Act { verb: Verb::Prioritize, target: Some(t), .. } = &mut out.op {
+        use crate::modules::shipments::{goods_target, named_goods};
+        let mut once: Vec<String> = Vec::new();
+        for x in named_goods(t) {
+            if !once.iter().any(|o| o == x) {
+                once.push(x.to_string());
+            }
         }
+        *t = goods_target(once);
     }
     Cow::Owned(out)
 }

@@ -352,15 +352,17 @@ fn ways<'a>(items: impl Iterator<Item = &'a Instruction> + Clone, typed: &str, b
             if named.trim().is_empty() || name.is_empty() || number {
                 continue;
             }
-            // `focus` names several, a comma between: the last one, not one named already.
-            match typed.rfind(',').filter(|_| head == "focus") {
+            // `focus` and (560) `prioritize` name several, a comma between: the last one, not one
+            // named already.
+            match typed.rfind(',').filter(|_| matches!(head, "focus" | "prioritize")) {
                 Some(at) => {
                     let (lead, last) = (&typed[..=at], &typed[at + 1..]);
-                    let had = lead["focus".len()..].split(',').any(|x| x.trim() == name);
+                    let had = lead[head.len()..].split(',').any(|x| x.trim() == name);
                     if !had && !last.trim().is_empty() {
                         let space = if last.starts_with(' ') { " " } else { "" };
-                        let full = format!("{lead}{space}{name}");
-                        out.push(way(&full, &full));
+                        // The sample as typed: a variable before it (560) reads only in capitals.
+                        let kept = body.rsplit_once(',').map_or("", |(x, _)| x);
+                        out.push(way(&format!("{lead}{space}{name}"), &format!("{kept}, {name}")));
                     }
                 }
                 None => out.push(way(full, &c.text)),
@@ -401,13 +403,13 @@ fn is_command(text: &str) -> bool {
 }
 
 /// The word at the end of `body` that could be a variable's start: a letter first, nothing
-/// but a space or a sign before it.
+/// but a space, a comma or a sign before it.
 fn last_word(body: &str) -> Option<&str> {
     let at = body
         .rfind(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
         .map_or(0, |i| i + body[i..].chars().next().map_or(0, char::len_utf8));
     let before = body[..at].chars().next_back();
-    let open = before.is_none_or(|c| c.is_whitespace() || matches!(c, '<' | '>' | '=' | '%' | '+' | '-'));
+    let open = before.is_none_or(|c| c.is_whitespace() || matches!(c, ',' | '<' | '>' | '=' | '%' | '+' | '-'));
     (open && body[at..].starts_with(|c: char| c.is_ascii_alphabetic())).then(|| &body[at..])
 }
 

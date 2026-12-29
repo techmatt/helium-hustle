@@ -67,6 +67,12 @@ Readings and the basic gauges: [programs-readings.md](programs-readings.md) (345
   reads the command `Run Simulations`.
 - **New lines (Matt, 2026-12-07; 293),** open with normal programming: `set mass driver
   <good>`, the good the Mass Driver carries (513: or `no cargo`, as pads have); `=` beside `>`, `<`, `>=`, `<=`.
+- **`prioritize <good>[, <good>...]` (Matt, Dec 29; 560)** sets the loading priority, which only the hand
+  could: the named goods first, in the order written, the rest behind in their current order; done, costing its
+  day as `set pads` does, when they already stand so. Any traded good may be named, made yet or not, so one
+  startup program works from the first run. A good written twice is an error; one repeated through a variable is
+  ignored. It reads no list: the goods are written out. The order still resets each run. *Default (560):* only
+  commas go between goods (`focus` reads `+` too, but its order doesn't count).
 - **The startup program and its lines (Matt, 2026-12-07; 293):** [programs-startup.md](programs-startup.md).
 - **How a program runs** (every line costs the day, processors repeat, the pointer, Restart, locked
   lines): [programs-running.md](programs-running.md).

@@ -362,6 +362,7 @@ const HAND_TEXT: Record<HandAct, string> = {
   talents: 'achievements.hand_talents',
   launch: 'achievements.hand_launch',
   pads: 'achievements.hand_pads',
+  loading_priority: 'achievements.hand_loading_priority',
   mass_driver: 'achievements.hand_mass_driver',
   retire: 'achievements.hand_retire',
 };

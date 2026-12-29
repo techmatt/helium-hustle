@@ -100,7 +100,7 @@ most 100.
 
 **Where a name goes** (487, Matt), a variable of its type may: in a line's target (`fund AXIS up
 to rank 5`, `promote GOOD`, `buy GOOD`, `launch pads GOOD`, `load pads GOOD`, `set pads GOOD up to 4`,
-`set mass driver GOOD`, `fund SHIP 10 up to 2`, `fund SHIP GOOD 5`) and in a reading (`GOOD
+`set mass driver GOOD`, `prioritize GOOD, titanium`, `fund SHIP 10 up to 2`, `fund SHIP GOOD 5`) and in a reading (`GOOD
 demand`, `AXIS rank`, `GOOD per day`, `GOOD speculators`, `wave target GOOD`, `SHIP complete`, `SHIP completed`; `GOOD`
 alone is its stock, `GOOD%` its fill). **One rule:** the line does exactly what the same line
 would with the name typed in, whatever it is asked: locks, skips, failures, costs, `up to`,

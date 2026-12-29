@@ -684,6 +684,10 @@ impl Op {
             Op::Command { command, target: Some(t), .. } if command == FUND => vec![(t, Slot::Ideology)],
             Op::Command { target: Some(t), .. } => vec![(t, Slot::Resource)],
             Op::Act { verb: Verb::SetPads | Verb::SetMassDriver, target: Some(t), .. } => vec![(t, Slot::Resource)],
+            // 560: each of its goods.
+            Op::Act { verb: Verb::Prioritize, target: Some(t), .. } => {
+                crate::modules::shipments::named_goods(t).map(|x| (x, Slot::Resource)).collect()
+            }
             // Alone, either: what it funds is the name's.
             Op::Act { verb: Verb::Fund, target: Some(t), resource: None, amount: None, up_to: None, .. } => {
                 vec![(t, Slot::Fund)]
@@ -697,15 +701,25 @@ impl Op {
         }
     }
 
-    /// [`Op::things`], to put others in their place.
-    pub fn things_mut(&mut self) -> Vec<&mut String> {
-        match self {
-            Op::Command { target: Some(t), .. } => vec![t],
-            Op::Act { verb: Verb::SetPads | Verb::SetMassDriver, target: Some(t), .. } => vec![t],
-            Op::Act { verb: Verb::Fund, target: Some(t), resource, .. } => {
-                std::iter::once(t).chain(resource.as_mut()).collect()
+    /// Puts what `to` gives for each of [`Op::things`] in its place; `None` leaves it.
+    pub fn map_things(&mut self, to: impl Fn(&str) -> Option<String>) {
+        let put = |t: &mut String| {
+            if let Some(x) = to(t) {
+                *t = x;
             }
-            _ => Vec::new(),
+        };
+        match self {
+            Op::Command { target: Some(t), .. } => put(t),
+            Op::Act { verb: Verb::SetPads | Verb::SetMassDriver, target: Some(t), .. } => put(t),
+            Op::Act { verb: Verb::Prioritize, target: Some(t), .. } => {
+                use crate::modules::shipments::{goods_target, named_goods};
+                *t = goods_target(named_goods(t).map(|x| to(x).unwrap_or_else(|| x.to_string())));
+            }
+            Op::Act { verb: Verb::Fund, target: Some(t), resource, .. } => {
+                put(t);
+                resource.iter_mut().for_each(put);
+            }
+            _ => {}
         }
     }
 
@@ -750,6 +764,9 @@ impl Verb {
 pub enum Verb {
     /// `set pads <good> up to N`: switches pads to the good till N carry it.
     SetPads,
+    /// `prioritize <good>[, <good>...]` (560): those goods first in the loading priority, in the
+    /// order written (the target their ids with `,` between).
+    Prioritize,
     /// `run <building> <N | all>` (293): exactly N of it
     /// running, or all owned when N is more; 0 stops them.
     Run,

@@ -51,10 +51,10 @@ generated from content: [tables/achievements.md](../tables/achievements.md).
 
   *Default (533):* read on Act 2's calendar (to 2200), not the shorter one after the draft repel. How each goal was read: [533's results](../../experiments/results/533_achievement_numbers_pass/README.md).
 - **What hands-free means (Matt, Dec 27; 532).** One rule for both rows, with no exceptions either
-  way: **an action by hand breaks it only if a program line can do it.** So pausing a pad, setting it to
-  No cargo and changing the loading priority don't; only the pad and Mass Driver settings a line can set do, and
-  launching by hand does. What programs can't do is rare and niche, and new program lines for it
-  would only pollute the instruction set, so none are added for this. *Defaults:* selling a
+  way: **an action by hand breaks it only if a program line can do it.** So pausing a pad and setting it to
+  No cargo don't; only the pad and Mass Driver settings a line can set do, the loading priority among them since
+  `prioritize` (Matt, Dec 29; 560), and launching by hand does. What programs can't do is rare and niche, and new
+  program lines for it would only pollute the instruction set, so none are added for this alone. *Defaults:* selling a
   building and the switch that sends excess production don't break it either.
   A **run** is hands-free from the end of its first day, a **timeline** from the end of the first
   day of its first run (in timeline 1, Act 2's first): later runs get no setup day, and retiring by

@@ -46,7 +46,8 @@ held back names the tab with the unsaved edits.
 
 A Focus row's target in Blocks (420; the view's `multi`) is one toggle per track on the row's
 line, the ticked ones filled (`ProgramLogic.tsx` `MultiTarget`, `multiTarget.ts`); the last
-ticked one stays, since the line names at least one.
+ticked one stays, since the line names at least one. A Prioritize row's (560; the view's `ordered`) is the same, but its
+ticked goods come first, in the line's order: a click adds a good last, or takes a ticked one out.
 
 In Blocks (388) an `up to` line whose target is held now (`build ... up to N`, `buy land up
 to N`, `set pads ... up to N`, a Fund row's "up to rank" box, 431, a `fund` row's project complete, or `up to N` times, 466; the view's `targets_met`, the test `until done` uses) has its

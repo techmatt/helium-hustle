@@ -203,7 +203,7 @@ fn each_hand_action_is_told_by_its_kind() {
         (Action::SetPadGood { pad: 0, good: Some(s()) }, Some(HandAct::Pads)),
         (Action::SetPadGood { pad: 0, good: None }, None),
         (Action::SetMassDriverGood { good: None }, Some(HandAct::MassDriver)),
-        (Action::SetLoadingPriority { goods: Vec::new() }, None),
+        (Action::SetLoadingPriority { goods: Vec::new() }, Some(HandAct::LoadingPriority)),
         (Action::SetExcessFunding { on: false }, None),
         (Action::SetActive { building: s(), active: 0 }, Some(HandAct::Running)),
         (Action::SetAtlasShare { percent: 0 }, Some(HandAct::Atlas)),

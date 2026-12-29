@@ -840,6 +840,11 @@ fn act(r: &Rules, g: &mut GameState, op: &Op, i: usize, short: &str, why: &mut O
             // 468: short of N once every pad it could switch has: failed, whatever it switched.
             ok(crate::modules::shipments::point_pads(r, g, good, n))
         }
+        Verb::Prioritize => match target.map(|t| crate::modules::shipments::prioritize(g, t)) {
+            Some(true) => LineOutcome::Ran,
+            Some(false) => LineOutcome::Done,
+            None => LineOutcome::Failed,
+        },
         // 293: exactly N running (all owned when N is more; 0 stops them).
         Verb::Run => {
             let Some(b) = target else {

@@ -16,7 +16,7 @@ The panel's hovers and the right column: [programs-panels.md](programs-panels.md
   `this`. **The filter searches every form, box or no box.** Each form has its own hover; completion
   and errors know them all. `else`, `else if` and `break` still show only where they'd read at the
   cursor; `fund <project>` inserts the plain line, the longer form `max`. *Defaults (509):* `focus
-  <track>, <track>` is a longer form too; remembered per browser.
+  <track>, <track>` is a longer form too (Matt, Dec 29; 560: and `prioritize <good>, <good>`); remembered per browser.
 - **All instructions panel (2026-11-23; compact, Matt, Dec 11, 334).** Right of the program
   in both modes, the one place to add there (Blocks has no Add bar, nor since 348 the right
   column): a click adds a line in Text, a block in Blocks, below the caret's or selected

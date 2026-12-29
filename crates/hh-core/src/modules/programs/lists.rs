@@ -66,6 +66,10 @@ impl Lists {
             }
             _ => {
                 if let Some(n) = e.variables().into_iter().find(|n| self.0.get(*n).is_some_and(|d| d.kind.is_some())) {
+                    // 560: an order of goods is what a player may try a list for.
+                    if matches!(e.op, Op::Act { verb: Verb::Prioritize, .. }) {
+                        return Some(format!("{n} is a list: {}", crate::program_text::WRITE_GOODS));
+                    }
                     return Some(format!("{n} is a list: only a line VARIABLE = {n}[key] reads one"));
                 }
                 // 503: in a `load {...}` line's braces too.

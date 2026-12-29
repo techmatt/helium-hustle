@@ -86,7 +86,7 @@ joined by `; `, a variable's name kept; a block line, `var` line, note, list or 
 braces, spaces inside or not, read and are written `load {} into B` (a `;` alone in them is red).
 
 **Verbs** ([programs-verbs.md](programs-verbs.md)), written: `run <building> <N | all>` (the
-count required), `set mass driver <good | no cargo>`, `focus <track>[, <track>...]` (420: a comma between tracks,
+count required), `set mass driver <good | no cargo>`, `prioritize <good>[, <good>...]` (560: commas alone between, the order kept; a list, its name or in brackets, is red, saying to write the goods out), `focus <track>[, <track>...]` (420: a comma between tracks,
 `focus industry, society`; `+` reads as a comma, `industry + society`; written back with
 commas in the tracks' own order, a track named twice once; an empty piece is red), `pick
 <option>` (a part's name or id; the row is inferred), `send science <N>%` (the `%` optional), `pay atlas` or `pay
@@ -121,7 +121,7 @@ saying what to write.
 it). For a text line with the caret at its end, the rest of the word being typed, or nothing:
 - **From where:** the words that start a line (commands, verbs, block words; after a repeat
   count the commands alone) from the second letter; a thing after its verb, a reading after
-  `if`, `else if`, `while`, `and` or `or`, and a further track after `focus`'s comma, from the
+  `if`, `else if`, `while`, `and` or `or`, and a further track or good after `focus`'s or `prioritize`'s comma, from the
   first; `up to ` (a Fund command's `up to rank `) once a space follows a whole thing on a line
   that takes it (466: after a repeatable project's name or its amount); 470: a project's cost resources after its name, from the first letter; a saved program in `load "`, its quote and ` into ` with it, and a talent setup
   in `load talents "`; a variable anywhere the line reads with it and its type fits; (487) after `X = `, the names X's type

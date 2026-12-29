@@ -206,6 +206,10 @@ const HELP_CARDS: Record<string, { title: string; text: string }> = {
   set_pads: { get title() {
     return panelText('programs.card_set_pads');
   }, text: 'programs.set_pads_help' },
+  prioritize: { title: 'Prioritize', text: 'programs.prioritize_help' },
+  prioritize_several: { get title() {
+    return panelText('programs.card_prioritize_several');
+  }, text: 'programs.prioritize_several_help' },
   pay_atlas: { get title() {
     return panelText('programs.card_pay_atlas');
   }, text: 'programs.pay_atlas_help' },

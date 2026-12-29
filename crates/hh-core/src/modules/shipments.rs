@@ -638,6 +638,35 @@ pub fn set_loading_priority(r: &Rules, g: &mut GameState, order: &[String]) -> R
     Ok(())
 }
 
+/// Between the goods of a `prioritize` line's target (560).
+const GOOD_SEP: char = ',';
+
+/// The goods a `prioritize` line's target names, in the order written.
+pub fn named_goods(target: &str) -> impl Iterator<Item = &str> {
+    target.split(GOOD_SEP)
+}
+
+/// A `prioritize` line's target from the goods it names, in their order.
+pub fn goods_target(goods: impl IntoIterator<Item = String>) -> String {
+    goods.into_iter().collect::<Vec<_>>().join(&GOOD_SEP.to_string())
+}
+
+/// `prioritize <good>[, <good>...]` (560): the named goods first in the loading priority, in the
+/// order written (one named again keeps its first place), the rest behind them in the order they
+/// had. `false`: already so (done).
+pub fn prioritize(g: &mut GameState, target: &str) -> bool {
+    let now = &g.run.loading_priority;
+    let mut order: Vec<String> = Vec::with_capacity(now.len());
+    for good in named_goods(target).filter(|x| now.iter().any(|n| n == x)).chain(now.iter().map(String::as_str)) {
+        if !order.iter().any(|x| x == good) {
+            order.push(good.to_string());
+        }
+    }
+    let moved = order != *now;
+    g.run.loading_priority = order;
+    moved
+}
+
 /// Each day, returning pads' timers run down.
 pub fn tick(g: &mut GameState) {
     for p in &mut g.run.pads {

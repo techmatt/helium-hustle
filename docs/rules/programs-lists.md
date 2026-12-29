@@ -37,7 +37,7 @@ and it never holds an `until done:` open. It sets nothing and never changes whil
 
 `Op::Lookup`, JSON `{"op": "lookup", "variable": ..., "list": ..., "key": {"number": N}}` or
 `{"reading": ...}`: an `X = value` line like any other (its day, once per processor running). It is
-the only line that reads a list: not a target, a condition, a count or an `up to`.
+the only line that reads a list: not a target (560: nor `prioritize`'s goods, which are written out), a condition, a count or an `up to`.
 
 - **The key** is a whole number, a number variable or any reading an `X = <reading>` line takes,
   rounded down. Counting starts at 1. A written number with a fraction is red, and so is a variable of

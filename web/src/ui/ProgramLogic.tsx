@@ -17,7 +17,7 @@ import { Grip, type KeptNote } from './lineResult';
 import { groupBuildings, groupTargets, type Grouped } from './pickerGroups';
 import { NO_TAB, act, parseProgramText, programLineHovers, setNotice } from '../store';
 import { LifePick, StartField, TypePick, idOf, kindOf } from './variableFields';
-import { multiValues, toggleMulti } from './multiTarget';
+import { multiValues, toggleMulti, toggleOrdered } from './multiTarget';
 import { panelText } from '../panelText';
 import { hoverHelp, nowTip, type LineAt } from './programHovers';
 import { CMPS, VERB_LABELS, loadVerb, CODE, percentVerb, readingLabel, toggles, unit, verbLabel, targetWords, ALL_WORDS, allWord, targetLabel, sharesText, actText, thingLabel, lineText } from './programWords';
@@ -933,16 +933,19 @@ function ReadField({ at, role, label, placeholder, hint, now, of, line: lineOf, 
 
 /** (420) A multi verb's target (`focus`): one toggle per choice, the ticked ones the line's
  * target; the last one ticked stays (the line names at least one). A named thing the list
- * lacks (not on offer now) shows first, ticked. */
-function MultiTarget({ v, e, targets, set }: { v: View; e: Extract<Entry, { op: 'act' }>; targets: { value: string; label: string; unavailable?: boolean }[]; set: (e: Entry) => void }) {
+ * lacks (not on offer now) shows first, ticked. (560) `ordered` (`prioritize`): the ticked ones
+ * come first, in the line's order, and a click adds one after them. */
+function MultiTarget({ v, e, targets, ordered, set }: { ordered: boolean; v: View; e: Extract<Entry, { op: 'act' }>; targets: { value: string; label: string; unavailable?: boolean }[]; set: (e: Entry) => void }) {
   const named = multiValues(e.target);
   const extra = named.filter((x) => !targets.some((t) => t.value === x)).map((x) => ({ value: x, label: targetWords(v, x), unavailable: true }));
   const order = targets.map((t) => t.value);
+  const all = [...extra, ...targets];
+  const chips = ordered ? [...named.flatMap((x) => all.find((t) => t.value === x) ?? []), ...all.filter((t) => !named.includes(t.value))] : all;
   return (
     <span class="multi-target" role="group" aria-label="Target" data-multi-target={named.join(',')}>
-      {[...extra, ...targets].map((t) => {
+      {chips.map((t) => {
         const on = named.includes(t.value);
-        const next = toggleMulti(order, e.target, t.value);
+        const next = ordered ? toggleOrdered(e.target, t.value) : toggleMulti(order, e.target, t.value);
         return (
           <button
             key={t.value}
@@ -950,7 +953,7 @@ function MultiTarget({ v, e, targets, set }: { v: View; e: Extract<Entry, { op: 
             class={`multi-chip${on ? ' on' : ''}${t.unavailable ? ' unavailable' : ''}`}
             aria-pressed={on}
             data-value={t.value}
-            {...buttonTip(next === null ? panelText('programs.names_one') : t.unavailable ? panelText('programs.not_available') : on ? panelText('programs.leave_out', { label: t.label }) : `Add ${t.label}`)}
+            {...buttonTip(next === null ? panelText('programs.names_one') : t.unavailable ? panelText('programs.not_available') : on ? panelText('programs.leave_out', { label: t.label }) : ordered ? panelText('programs.add_last', { label: t.label }) : panelText('programs.add_one', { label: t.label }))}
             onClick={() => next !== null && set({ ...e, target: next })}
           >
             {t.label}
@@ -1010,7 +1013,7 @@ function ActEdit({ v, e, set, at }: { v: View; e: Extract<Entry, { op: 'act' }>;
           );
         })}
       </select>
-      {options && spec?.multi && <MultiTarget v={v} e={e} targets={targets ?? []} set={set} />}
+      {options && spec?.multi && <MultiTarget v={v} e={e} targets={targets ?? []} ordered={!!spec.ordered} set={set} />}
       {options && !spec?.multi && (
         <select
           aria-label="Target"

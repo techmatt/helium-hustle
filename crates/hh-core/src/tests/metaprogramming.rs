@@ -506,7 +506,8 @@ fn focus_ticks_exactly_the_tracks_it_names() {
     assert!(earth_tech::focus(&r, &mut none, "industry,society").is_err());
     // The editor's verb takes several; a line naming two known tracks is kept in the list.
     let v = r.view(&g);
-    assert!(v.verbs.iter().all(|x| x.multi == (x.verb == Verb::Focus)));
+    assert!(v.verbs.iter().all(|x| x.multi == matches!(x.verb, Verb::Focus | Verb::Prioritize)));
+    assert!(v.verbs.iter().all(|x| x.ordered == (x.verb == Verb::Prioritize)));
 }
 
 /// (420) All instructions: a shape whose choices' cards differ shows the verb's own card
@@ -545,6 +546,7 @@ fn a_shape_shows_its_verbs_card_and_each_choice_its_own() {
     for (label, help) in [
         ("buy land [up to N]", "help:buy_land"),
         ("set pads <good> [up to N]", "help:set_pads"),
+        ("prioritize <good>", "help:prioritize"),
         ("pay atlas [N%]", "help:pay_atlas"),
         ("load \"<program>\" into <tab>", "help:load_program"),
         ("assign processors <tab> <N | all>", "help:assign_processors"),
@@ -554,7 +556,8 @@ fn a_shape_shows_its_verbs_card_and_each_choice_its_own() {
     ] {
         // An entry the game hasn't opened here is not listed.
         let Some(i) = items.iter().find(|i| i.label == label) else {
-            assert!(matches!(label, "pay atlas [N%]" | "set pads <good> [up to N]"), "no entry {label}");
+            let shut = matches!(label, "pay atlas [N%]" | "set pads <good> [up to N]" | "prioritize <good>");
+            assert!(shut, "no entry {label}");
             continue;
         };
         assert_eq!(i.card.as_deref(), Some(help), "{label}");

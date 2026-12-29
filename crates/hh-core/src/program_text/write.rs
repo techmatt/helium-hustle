@@ -208,6 +208,10 @@ pub fn op_text(op: &Op) -> String {
             let p = || tab.unwrap_or(Tab::At(0)).text();
             match verb {
                 Verb::SetPads => format!("set pads {} up to{}", t(), n()),
+                Verb::Prioritize => {
+                    let goods = target.iter().flat_map(|t| crate::modules::shipments::named_goods(t));
+                    format!("prioritize {}", goods.map(name_of).collect::<Vec<_>>().join(", "))
+                }
                 Verb::Run => format!("run {}{}", t(), n()),
                 Verb::SetMassDriver => format!("set mass driver {}", t()),
                 // 420: each track's name, a comma between.

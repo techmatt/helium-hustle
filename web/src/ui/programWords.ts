@@ -22,6 +22,7 @@ export const CMPS: [Cmp, string][] = [
 /** Verbs' labels for a line whose verb isn't on offer now (a locked line, kept amber). */
 export const VERB_LABELS: Record<Verb, string> = {
   set_pads: 'Set pads',
+  prioritize: 'Prioritize',
   run: 'Run',
   set_mass_driver: 'Set mass driver',
   focus: 'Focus',
@@ -151,9 +152,10 @@ export function allWord(verb: Verb): string {
 }
 
 /** (420) A verb whose target names several things (`focus industry, society`): the view's
- * `multi`, or `focus` itself while the verb isn't on offer (a locked line, kept amber). */
+ * `multi`, or `focus` or (560) `prioritize` itself while the verb isn't on offer (a locked line, kept
+ * amber). */
 function multiVerb(spec: VerbView | undefined, verb: Verb): boolean {
-  return spec ? !!spec.multi : verb === 'focus';
+  return spec ? !!spec.multi : verb === 'focus' || verb === 'prioritize';
 }
 
 /** An `act` line's target in words: its choice's label, each one's for a multi target. */

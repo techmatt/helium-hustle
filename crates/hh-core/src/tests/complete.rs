@@ -7,7 +7,7 @@ use crate::state::{Entry, GameState};
 use crate::{Action, Rules};
 
 /// Line `line` of `text` once Tab takes its completion; `None` with none showing.
-fn tab_at(r: &Rules, g: &GameState, text: &str, line: usize) -> Option<String> {
+pub(super) fn tab_at(r: &Rules, g: &GameState, text: &str, line: usize) -> Option<String> {
     let c = complete(r, g, text, line)?;
     let typed = text.split('\n').nth(line).unwrap();
     assert!(!c.show.trim().is_empty(), "{text:?}: {c:?}");

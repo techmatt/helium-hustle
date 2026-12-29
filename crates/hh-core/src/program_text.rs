@@ -803,6 +803,10 @@ pub fn parse_line(line: &str) -> Result<(Op, Option<String>), String> {
 /// (492) Why a colon ends no other line.
 const COLON: &str = "only a line that opens a block (if, else if, else, while, until done) ends in a colon";
 
+/// (560) Why a `prioritize` line takes no list.
+pub(crate) const WRITE_GOODS: &str =
+    "a prioritize line reads no list, so write the goods out: prioritize titanium, propellant";
+
 /// [`parse_line`], but for a block line's colon.
 fn read_line(line: &str) -> Result<(Op, Option<String>), String> {
     // 410: inline code first, its own lines read, and their variables marked, one by one.
@@ -821,6 +825,9 @@ fn read_line(line: &str) -> Result<(Op, Option<String>), String> {
     }
     // 496: a list anywhere else (`fund LIST[1]`, `if X = [a, b]`).
     if names_a_list(line) {
+        if line.split_whitespace().next().is_some_and(|w| w.eq_ignore_ascii_case("prioritize")) {
+            return Err(WRITE_GOODS.to_string());
+        }
         return Err(LIST_LINES.to_string());
     }
     // An ALL-CAPS game name (PROVING_GROUNDS) never reads as a variable: say so, rather
@@ -1032,6 +1039,14 @@ fn parse_plain(line: &str) -> Result<Op, String> {
                 }
             };
             act(Verb::SetPads, Some(good(&g)?.ok_or("set pads names one good")?), None, Some(Amount::N(n)))
+        }
+        ["prioritize", rest @ ..] => {
+            // 560: in the order written, commas between.
+            let mut ids = Vec::new();
+            for piece in rest.join(" ").split(',') {
+                ids.push(good(piece.trim())?.ok_or("prioritize <good>[, <good>...]")?);
+            }
+            act(Verb::Prioritize, Some(crate::modules::shipments::goods_target(ids)), None, None)
         }
         ["run", rest @ ..] => {
             let (b, a) = tail_amount(rest);

@@ -7,7 +7,7 @@ use crate::state::VarLife;
 
 /// The words the text form itself reads, any case: never what a mistake is about when typed in
 /// capitals (`parse_line`'s reasons).
-pub(super) const KEYWORDS: [&str; 40] = [
+pub(super) const KEYWORDS: [&str; 41] = [
     "not",
     "researched",
     "complete",
@@ -22,6 +22,7 @@ pub(super) const KEYWORDS: [&str; 40] = [
     "set",
     "speed",
     "pads",
+    "prioritize",
     "load",
     "launch",
     "talents",
@@ -152,9 +153,14 @@ pub(super) fn mark_names(line: &str, only: &[&str]) -> (String, Vec<String>) {
     (out, names)
 }
 
-/// (487) A mark standing as a thing's id becomes its variable's name.
+/// (487) The variable's name a mark standing as a thing's id is for.
+fn unmarked(id: &str, names: &[String]) -> Option<String> {
+    id.parse::<u32>().ok().and_then(|n| marked(n, names))
+}
+
+/// A mark standing as a thing's id becomes its variable's name.
 fn unmark_id(id: &mut String, names: &[String]) {
-    if let Some(name) = id.parse::<u32>().ok().and_then(|n| marked(n, names)) {
+    if let Some(name) = unmarked(id, names) {
         *id = name;
     }
 }
@@ -173,7 +179,7 @@ fn unmark_reading(w: &mut Reading, names: &[String]) {
 pub(super) fn unmark(mut op: Op, names: &[String]) -> Result<(Op, Option<String>), String> {
     let mut var = None;
     let left = |op: &Op| format!("{} doesn't read with a variable there", op_text(op));
-    op.things_mut().into_iter().for_each(|t| unmark_id(t, names));
+    op.map_things(|t| unmarked(t, names));
     match &mut op {
         Op::If { when } | Op::ElseIf { when } | Op::While { when } => {
             for c in std::iter::once(&mut when.first).chain(when.rest.as_mut().map(|j| &mut j.clause)) {

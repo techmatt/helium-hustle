@@ -562,7 +562,10 @@ fn the_instruction_panel_lists_only_the_short_forms() {
     let groups = instructions(&r, &g, "", 0);
     let group = |name: &str| groups.iter().find(|x| x.name == name).unwrap_or_else(|| panic!("{name}: {groups:?}"));
     let labels = |name: &str| group(name).items.iter().map(|i| i.label.as_str()).collect::<Vec<_>>();
-    assert_eq!(labels("Pads"), ["load pads [good]", "launch pads [good]", "set pads <good> [up to N]"]);
+    assert_eq!(
+        labels("Pads"),
+        ["load pads [good]", "launch pads [good]", "set pads <good> [up to N]", "prioritize <good>"]
+    );
     let load = &group("Pads").items[0];
     assert_eq!((load.text.as_str(), load.card.as_deref()), ("load pads", Some("command:load_pads")));
     // A choice per traded good seen so far (titanium, on a new game), after every pad.

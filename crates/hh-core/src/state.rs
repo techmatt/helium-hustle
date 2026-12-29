@@ -269,6 +269,7 @@ pub enum HandAct {
     Launch,
     /// A pad's good.
     Pads,
+    LoadingPriority,
     MassDriver,
     Retire,
 }
