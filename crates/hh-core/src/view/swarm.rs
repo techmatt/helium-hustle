@@ -88,11 +88,11 @@ pub struct SwarmView {
     pub combat_strength: Fx,
     /// Earth's fleet strength estimate at the hull it has now (258, 344, 348:
     /// `scouts::fleet_strength`, the rules' own) and the next wave's at today's intel
-    /// (`scouts::wave_strength`). `next_wave` is 1 until a wave
-    /// is beaten, 0 once none is left to come.
+    /// (`scouts::wave_strength`; none for a wave not known yet, [`known`]). `next_wave` is 1
+    /// until a wave is beaten, 0 once none is left to come.
     pub fleet_strength: Fx,
     pub next_wave: u32,
-    pub next_wave_strength: Fx,
+    pub next_wave_strength: Option<Fx>,
     /// Intel the Swarm Jammer takes a day (250; 0 unless complete).
     pub jammer_per_day: Fx,
     /// What intel will change by in a day as things stand (252): the scouts' gain less the
@@ -123,8 +123,10 @@ pub struct ArrivalView {
     pub begun: bool,
     pub next: Option<u64>,
     pub waves: u32,
-    /// What each wave would bring at today's intel (542), the first first.
+    /// What each wave [`known`] would bring at today's intel (542), the first first.
     pub makeup: Vec<WaveMakeup>,
+    /// (555) Today's fleet against the waves met, once timeline 1 is over.
+    pub ahead: Option<super::BattleAhead>,
     pub repair_days: i64,
     pub gap_days: u64,
     pub fights: Vec<WaveFight>,
@@ -150,6 +152,12 @@ pub struct WaveUnitView {
     pub share: Fx,
     /// The color that beats it (a track's id and name); none for the neutral ones.
     pub beaten_by: Option<super::fleet_mix::ColorView>,
+}
+
+/// (555, Matt) The player is told of a wave once it has been fought in some timeline; of the
+/// first from the start, since Earth's Armada asks for its strength.
+fn known(g: &GameState, wave: u32) -> bool {
+    wave == 1 || arrival::met(g, wave)
 }
 
 /// Wave `wave` (1-based) at today's intel.
@@ -398,7 +406,7 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
         combat_strength: ours,
         fleet_strength: scouts::fleet_strength(r, g),
         next_wave,
-        next_wave_strength: scouts::wave_strength(r, g, next_wave as usize),
+        next_wave_strength: known(g, next_wave).then(|| scouts::wave_strength(r, g, next_wave as usize)),
         jammer_per_day: if crate::modules::career::flag_set(g, scouts::JAMMER_FLAG) {
             p.jammer_intel_per_day
         } else {
@@ -429,7 +437,8 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
             begun: t.battle.begun,
             next: t.battle.next,
             waves: cfg.waves.list.len() as u32,
-            makeup: (1..=cfg.waves.list.len()).map(|w| makeup(r, g, w, rank)).collect(),
+            makeup: (1..=cfg.waves.list.len()).filter(|&w| known(g, w as u32)).map(|w| makeup(r, g, w, rank)).collect(),
+            ahead: super::battle_ahead::build(r, g),
             repair_days: r.p.arrival.repair_days,
             gap_days: arrival::gap_days(r),
             fights: t.battle.fights.clone(),

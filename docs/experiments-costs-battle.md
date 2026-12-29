@@ -6,22 +6,27 @@ battle rules: [rules/arrival.md](rules/arrival.md).
 
 **What a mix is worth** (542): `hh-sim battle even --fleets F.json [--wave W] [--against
 drone=60]` finds, by halving, the size at which each fleet wins half its fights, and prints its
-strength before the mix against the wave's (its *worth*); 15 fleets a wave in ~3 s on 6
+strength before the colors combine against the wave's (its *worth*); 15 fleets a wave in ~3 s on 6
 threads. The first win and the first wave 1 won, from a farm's `timelines --json` records:
 `python scripts/farm_pair.py win NAME=FILE ...`.
 
-**Battle odds** (278): `hh-sim odds collect` keeps every arrival wave's start from skilled
+**What a wave leaves** (555): `hh-sim battle left --fleets F.json [--at 1.0,1.2,1.5] [--rank R] [--seeds N]`
+plays each fleet, sized to each ratio, against each wave: strength left played against
+the estimate, and its word; 9 fleets × 3 waves × 3 ratios × 24 seeds in seconds. Whole arrivals, the word against the wins:
+`experiments/results/555_fleet_strength_and_battle_view/chain.py`.
+
+**Win rates by ratio** (278): `hh-sim odds collect` keeps every arrival wave's start from skilled
 careers (`--knobs K=V`; 12 seeds × 4 timelines ~2 min on 6
 threads); `odds read --starts F` replays each at target ratios (`--waves all`; 33k fights
 ~25 s on 6 threads); the scripts in 278's results table them, 281's `at_ratio.py` the narrow
-bins at `ratio_for_90`. The reader drops a battle-start field this revision lacks (a pre-281
+bins. The reader drops a battle-start field this revision lacks (a pre-281
 file's `fortune`) and names it on stderr; any other changed field still refuses to load.
 319: `odds collect` is a seeded career batch (farm it); instead farm `timelines --json` and turn
 its fights into starts (`scripts/shipcal/to_starts.py`); 207 starts × 10 ratios × 8 battles (16.6k
 fights) ~50 s on 3 threads. A
 `hh-sim timelines --json` farm of 24 generalist seeds × 8 timelines ~4-6 min. The threat re-fit (319, 337): `odds read --starts F --targets
 0.7,…,1.5 --battles 8 --waves own`, then `scripts/shipcal/fit_played.py` (each wave's threat
-× c, and `ratio_for_90`) and `odds_table.py ROWS R90` (shown odds against won); 417 starts × 8
+× c); 417 starts × 8
 × 8 (27k fights) ~1 min on 3 threads. Threat starts need no farm:
 `to_starts.py` on a kept skilled `timelines --json` read (342: 340's 48 careers, 843 starts × 8
 × 8, ~1-2 min on 3).

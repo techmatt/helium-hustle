@@ -923,18 +923,52 @@ export interface ColorView {
 /** `hh_core::view::FleetMixView` (542, docs/rules/arrival-fleets.md): the fleet by color, Earth's
  * ships and yours, those under construction included. */
 export interface FleetMixView {
-  /** What the mix leaves of the fleet's strength (1: an even mix, or no fleet). */
-  factor: Fx;
-  /** The percent a color falls short of an even part for each 1% of strength lost. */
-  step: Fx;
-  /** The part of a colorless ship's strength that counts toward the colors, split evenly. */
-  neutral_fill: Fx;
-  /** Each color, then the colorless ships (null) if any: its share (0 to 1) and its strength. */
-  parts: { color: ColorView | null; share: Fx; earth: Fx; yours: Fx }[];
-  /** The colors with the least part; empty when even, or when every color has as much. */
+  /** The strength its colors combine to (0: no ship). */
+  strength: Fx;
+  /** Ships Earth's yards are building, counted in it. */
+  building: number;
+  /** Each color: the fleet's strength in it, and Earth's ships' and yours of that. */
+  parts: { color: ColorView; strength: Fx; earth: Fx; yours: Fx }[];
+  /** A ship of no color is in the fleet, and what one adds to each color, over its own strength. */
+  plain: boolean;
+  neutral_strength: Fx;
+  /** The colors with the least strength; empty when even, or when every color has as much. */
   short: ColorView[];
   /** What Earth's yards build next. */
   next_ship: string | null;
+}
+
+/** `hh_core::view::ColorStrength` (555): a fleet's strength in one color. */
+export interface ColorStrength {
+  color: ColorView;
+  strength: Fx;
+}
+
+/** `hh_core::modules::arrival::Looks` (555): how a wave looks for a fleet. */
+export type Looks = 'clear' | 'close' | 'lost';
+
+/** `hh_core::view::BattleAhead` (555, docs/ui/space.md): today's fleet against the arrival's waves. */
+export interface BattleAhead {
+  ships: number;
+  colors: ColorStrength[];
+  strength: Fx;
+  /** Ships under construction, not counted. */
+  building: number;
+  waves: WaveAhead[];
+}
+
+export interface WaveAhead {
+  wave: number;
+  /** `unknown`: never fought in any timeline, everything below null; `beaten`: in this one. */
+  state: 'unknown' | 'beaten' | 'ahead';
+  /** Its strength at today's intel, and how much of that is intel's. */
+  strength: Fx | null;
+  intel: Fx | null;
+  /** The fleet's strength as it would meet the wave (null: it wouldn't get this far), what it
+   * would have left, and how the fight looks. */
+  fleet: Fx | null;
+  left: Fx | null;
+  looks: Looks | null;
 }
 
 /** What a Ships-group card says of its ship (542). */
@@ -2264,12 +2298,12 @@ export interface SwarmView {
   ship_tech_parts: Part[];
   /** Human ships' combat strength: the battle config's times ship tech. */
   combat_strength: Fx;
-  /** Earth's fleet strength estimate at its hull now (258, 344; times
-   * the fleet's mix, 542), and the next wave to come at today's intel: its number (1 until one
-   * is beaten; 0 with none left) and strength. */
+  /** Earth's fleet strength estimate at its hull now (258, 344), combined over its colors (555), and
+   * the next wave to come at today's intel: its number (1 until one is beaten; 0 with none left)
+   * and strength (null: a wave past the first never fought in any timeline). */
   fleet_strength: Fx;
   next_wave: number;
-  next_wave_strength: Fx;
+  next_wave_strength: Fx | null;
   /** Intel the Swarm Jammer takes a day (0 unless complete). */
   jammer_per_day: Fx;
   /** What intel changes by in a day as things stand (252; the Jammer's take stops at 0). */
@@ -2291,8 +2325,10 @@ export interface SwarmView {
     begun: boolean;
     next: number | null;
     waves: number;
-    /** (542) Each wave at today's intel, the first first. */
+    /** (542) Each wave known (the first, and any fought) at today's intel, the first first. */
     makeup: WaveMakeup[];
+    /** (555) Null in timeline 1. */
+    ahead: BattleAhead | null;
     repair_days: number;
     gap_days: number;
     fights: WaveFight[];
@@ -2316,8 +2352,10 @@ export interface BattleSummary {
     ships: number;
     by_type: Record<string, number>;
     hull_share: Fx;
-    /** (542) What the mix left of its strength, and the colors it had the least of. */
+    /** (542) Its combined strength over its ships' summed, its strength in each color (555), and
+     * the colors it had the least of. */
     mix: Fx;
+    colors: ColorStrength[];
     short: ColorView[];
     ship_tech: Fx;
     /** Null for a fight from before 528. */
@@ -2345,8 +2383,10 @@ export interface BattleSummary {
     /** Ways to lower intel the player has met and wasn't using. */
     intel_ways: ('swarm_jammer' | 'vigilance')[];
   };
-  /** The odds the fight is won (278). */
-  odds: Fx;
+  /** (555) The strength it was expected to have left, and how the wave looked beforehand; null
+   * against timeline 1's endless wave. */
+  left: Fx;
+  looks: Looks | null;
   /** Why a loss was lost, by what decided it (`endless`: timeline 1's first wave, never beaten); null for a win. */
   why: 'intel' | 'few' | 'hull' | 'mix' | 'chance' | 'endless' | null;
   even_without_intel: boolean;

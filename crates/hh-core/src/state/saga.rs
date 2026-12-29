@@ -145,7 +145,7 @@ pub struct WaveFight {
     pub ticks: u64,
     pub fingerprint: String,
     /// What built the fleet, as the fight began (278: the battle summary's production-side
-    /// levers); none in a fight played outside a timeline (the odds').
+    /// levers); none in a fight played outside a timeline (`hh-sim odds`).
     pub levers: Option<FightLevers>,
 }
 

@@ -661,7 +661,7 @@ fn full_roster_needs_its_count_of_classes_built() {
     assert!(earned(&g, "full_roster"));
 }
 
-/// The battle entries settle at a won wave: ships kept and the shown odds.
+/// The battle entries settle at a won wave: ships kept and the shown strength ratio.
 #[test]
 fn a_won_wave_settles_the_battle_entries() {
     let r = rules();

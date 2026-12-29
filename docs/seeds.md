@@ -126,5 +126,7 @@ branch, with the old players' arm).
 commands-against-Loads arms), 6681-6704 again (551's shipped numbers on more careers). 7291-7338 (551's fresh read, revision 242: the
 same command, all three tiers and both specialists, casual 12 timelines, the others 6 to 8, `swarm_scale` 7.7).
 7339-7386 (551's second fresh read: the same at the shipped 7.5).
+7387-7398 (555's before/after read, revision 243: `timelines --timelines 4 --ideology nationalist --json`, all three tiers, dce9c3b9
+against the branch).
 
-Next free: 7387
+Next free: 7399

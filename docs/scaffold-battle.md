@@ -59,7 +59,7 @@ A ship mends `H / R.repair_days` a day, `H` its full hull, so between waves it g
 `R.wave_gap_repairs · H` (339: a small share, so a wave's damage carries into the next). The fleet a wave meets is
 the last one's survivors plus `K·f·W / 365 / c` new ships. Intel at rank `n` makes the swarm
 `σ · S.intel_rank_mult^n` strong (`σ` = `waves.swarm_scale`, 327: every wave's units, hull and
-fire, and their estimate `W_i`, so the odds below hold) and adds `min(n, R.intel_extra_ranks) · R.intel_extra` of each type a
+fire, and their estimate `W_i`, so the estimate below holds) and adds `min(n, R.intel_extra_ranks) · R.intel_extra` of each type a
 wave, a third of the added strength each (542). Targets (232's defaults; the read is `tests/arrival_read.rs`): timeline 1's own fleet
 falls in wave 1; a fleet of every type a few times its size wins (from timeline 2: in timeline
 1, wave 1 respawns in the same battle after every clear, the battle's `gap_ticks` on, until
@@ -73,17 +73,16 @@ and filling Alert is critical. Two closed-form levers: `P.ship_price_mult = m` (
 times 2 since 327). A ship's most a day is its price ÷ `fund_days`, so `m` never changes how long one
 takes at its cap.
 
-- **Odds** (278, 281). A wave at summary ratio `ρ = E / (T_i · W_i)` (`E` Earth's strength,
-  `W_i` the wave's units' at intel, `T_i` its `threat`) is won about `P(ρ) = ρ^k / (1 + ρ^k)`,
-  `k = ln 9 / ln R.ratio_for_90`, the spread the battle's own (no hidden fortune, 281):
-  `R.ratio_for_90` is measured from the battle and set to match; `T_i` is fitted so that
-  `P(1) = ½` holds for each wave against an even fleet. A ship's strength is `√(hull · fire)`, and
-  `E` the sum × the **mix** (542): `1 − mix_cost · Σ max(0, ⅓ − share)` over the three colors, 1 at an
-  even fleet, 0.83 without one color, 0.67 with one alone. A heavy is 3.6 lights' strength for 3
+- **Fleet against wave** (278, 281, 555). A wave is met at the ratio `ρ = E / (T_i · W_i)` (`E` Earth's
+  strength, `W_i` the wave's units' at intel, `T_i` its `threat`), `T_i` fitted so that an even fleet
+  wins about half its fights at `ρ = 1`; the spread is the battle's own (no hidden fortune, 281). A ship's
+  strength is `√(hull · fire)`, and `E` the soft mean of the three **colors**' strengths:
+  `((I^p + A^p + C^p)/3)^(1/p)`, `p` = 2/3, each color 3 times its ships' sum: all of it at an even fleet, 0.82
+  with two even colors, 0.58 with one alone, 0.62 for colorless ships. A heavy is 3.6 lights' strength for 3
   lights' points, a Picket worse than either, so `E` grows with production's points, faster
   once a heavy is open.
-- **The three waves** (319). Winning wave `i` at `ρ_i > 1` leaves about `E·√(1 − 1/ρ_i²)` (the
-  square law), plus repair and the gap's new ships; at rank 0 `T_1·W_1 : T_2·W_2 : T_3·W_3` is about
+- **The three waves** (319). Winning wave `i` at `ρ_i > 1` leaves about `E·(1 − ρ_i^−e)^(1/e)`, `e` =
+  `R.left_power` (2.4; 2 is the square law), plus repair and the gap's new ships; at rank 0 `T_1·W_1 : T_2·W_2 : T_3·W_3` is about
   100 : 112 : 216, so the mothership falls to a fleet well over twice wave 1's. Targets (Matt, Dec 9): the generalist never wins
   wave 1 in timeline 1 (endless), first wins it in timeline 2 or 3; the expert progresses visibly slower. **When the Resonator falls (Matt, Dec 28; 542):** by about timeline 2 with
   optimal play, 4 for an average player, 8 for a casual one; `σ` alone is sized to it (545), the

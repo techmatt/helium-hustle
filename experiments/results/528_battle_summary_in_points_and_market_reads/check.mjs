@@ -101,7 +101,7 @@ const read = () => evaluate(`(() => {
     total: n(el.querySelector('.bsum-' + id + ' .bsum-total .bsum-val').textContent),
     big: n(el.querySelector('.bsum-big-' + id).textContent),
   });
-  return { all: el.innerText, head: t('.space-result-head'), odds: t('[data-testid="battle-summary-odds"]'), why: t('[data-testid="battle-summary-why"]'),
+  return { all: el.innerText, head: t('.space-result-head'), looked: t('[data-testid="battle-summary-looked"]'), why: t('[data-testid="battle-summary-why"]'),
     helps: [...el.querySelectorAll('.bsum-helps li')].map((x) => x.textContent), short: t('.bsum-short'), unspent: t('[data-testid="battle-summary-unspent"]'),
     earth: side('earth'), swarm: side('swarm'), folded: el.querySelector('details.bsum-built')?.open === false,
     matchup: !!document.querySelector('[data-testid="battle-matchup"]'), waves: document.querySelector('[data-testid="battle-waves"]')?.innerText.replace(/\\s+/g, ' ') ?? null,

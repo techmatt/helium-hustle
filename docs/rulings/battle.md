@@ -40,7 +40,7 @@ battle model: [ui/battle.md](../ui/battle.md). Shipyards, their output and ship 
   timeline leaves behind raises the next fleet by itself, or idling would become the best plan.
   A bigger economy is what helps, in every timeline, through launches
   ([shipyards.md](shipyards.md)).
-- **The three colors, the mix rule and scale** (542, 239, 337): [battle-fleets.md](battle-fleets.md) (split in 375).
+- **The three colors, strength by color and scale** (542, 239, 337): [battle-fleets.md](battle-fleets.md) (split in 375).
 - **Arrival-wave difficulty (Matt, Dec 4; 248, parked P2).** Beating timeline 1's first
   arrival wave takes a significant, deliberate investment and never happens by accident; the
   second and third waves take more. No tuning in 248. Its first fresh read (seeds 3983-3988)
@@ -51,8 +51,7 @@ battle model: [ui/battle.md](../ui/battle.md). Shipyards, their output and ship 
   `experiments/results/255_track_scale_earth_industry/`.
 - **Wave strength for strong play (Matt, Dec 10; 327).** The waves were too easy for strong
   play: better to err toward going a bit slower and getting benefits first. Every wave's
-  strength scales together with one general knob (`waves.swarm_scale`), never per wave; shown
-  odds keep reading the strength ratio. **When the Resonator falls (Matt, Dec 28; 542,
+  strength scales together with one general knob (`waves.swarm_scale`), never per wave. **When the Resonator falls (Matt, Dec 28; 542,
   replacing 331's and 448's sizing):** by about timeline 2 with optimal play, 4 for an average
   player, 8 for a casual one. Guidance, not hard numbers. The average player's 4 comes first,
   then the optimal one's 2; a scale that suits them isn't bent for casual, whose fleet needs a way to grow instead
@@ -78,23 +77,31 @@ battle model: [ui/battle.md](../ui/battle.md). Shipyards, their output and ship 
   answer; ways to lower intel are named only once met. Replaces 273's likely cause and 278's what
   to build. *(defaults, 528)* About even is within 5%; a lever under 5% of the fleet's points is
   left out; the credits line counts only credits still held as the wave began.
-- **Odds (Matt, Dec 6; 278; [rules/arrival-fleets.md](../rules/arrival-fleets.md), *Odds*).** An even
-  fight (ratio 1.0 as the summary computes it) is about a coin flip and the odds rise
-  smoothly. **No hidden fortune (Matt, Dec 6; 281):** nothing wins by hidden luck; the
-  spread is the battle's own, and `ratio_for_90` (the ratio won about 90%) is the value the
-  battle measures, set so the summary's odds are true (replacing 278's 1.25 and its fortune).
-  The summary shows the odds. *(defaults, 278)* full fire in the estimate and a
-  calibrated `threat` per wave (the even point at 1.0); wave 3 cut (resized again in 319);
-  odds to 5%.
+- **Strength left, not odds (Matt, Dec 29; 555; replaces 278's and 281's shown odds;
+  [rules/arrival-fleets.md](../rules/arrival-fleets.md), *Strength left after a wave*).** No screen shows a
+  percent chance: 552 found it badly wrong for uneven fleets. In its place the strength the fleet would have left
+  after a wave, from the square law or one fitted exponent, with a plain word whose bands are params.
+  The words hold for lopsided fleets: one that loses most of its fights never reads as a clear win. **Kept:**
+  an even fight (ratio 1.0) is about a coin flip (278), and nothing wins by hidden luck (281). *(defaults,
+  278)* full fire in the estimate and a calibrated `threat` per wave (the even point at 1.0). *(defaults,
+  555)* exponent 2.4; a clear win from 1.25 times the wave, likely lost under 0.95, else too close to call;
+  repair between waves adds half the hull share it mends.
+- **The battle ahead (Matt, Dec 29; 555; [ui/space.md](../ui/space.md), *The battle ahead*).** A second
+  view inside Space, not a left-nav entry, from timeline 1's fall: the fleet "if the swarm came today" by color
+  and combined; each wave fought in any timeline at today's intel, with the strength left after it carried
+  through the repairs into the next; a wave never fought is "?", with nothing estimated past it. Timeline 1's
+  endless wave is never shown as winnable. Plain and small: numbers and simple bars. *(defaults, 555)* Ships under
+  construction aren't counted, and it says so; during the arrival, beaten waves read "Beaten" and the rest
+  are estimated from the fleet as it stands; Space's matchup card gives a never-fought wave after the first
+  no strength either.
 - **The battle overhaul (Matt, Dec 9; 319; [rules/arrival.md](../rules/arrival.md)).**
   **Clear progression:** timeline 1's wave 1 never won (299's endless wave keeps it
   certain); the first wave-1 win in timeline 2 or 3; the mothership's fall as above; the expert (author+planner) progresses visibly slower than the
-  generalist; within a timeline more ships or more Earth Tech raise the shown odds. The
-  summary's odds match the measured win rate within a few points across ratios; the battle looks
+  generalist; within a timeline more ships or more Earth Tech raise the shown strength; the battle looks
   cool and is fun to watch. **Kept:** Dec 2's structure ([ui/battle.md](../ui/battle.md)),
   fleet strength the one number the game reads. **Free:** movement, targeting, abilities
   and budgets, wave composition, the visuals, the strength scale, wave strength, ship costs,
-  `ratio_for_90`, the Ships projects' and Earth Tech ship rows' prices; the generalist
+  the Ships projects' and Earth Tech ship rows' prices; the generalist
   improved before the battle is softened. *(defaults, 319)* The battle line (ships form up
   short of the enemy by a share of their reach, abreast; near it they close at their own
   speed); drones circle what they attack; waves 2 and 3 cut for Lanchester's attrition (a won wave 2 left too little for

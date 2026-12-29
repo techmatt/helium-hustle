@@ -105,7 +105,7 @@ player's Ships-group completions by wave 1's day; N less P the yards'), each wav
 (b: the ships that met it); `timelines --json` has each timeline's `fleet.ships` and
 `own_ships`. `scripts/falls.py` reads either ([experiments.md](experiments.md), *Farm reads*).
 
-**What a mix is worth, battle odds, arms of `configs/battle.json`** (`hh-sim battle even`, `hh-sim
+**What a mix is worth, what a wave leaves, win rates by ratio, arms of `configs/battle.json`** (`hh-sim battle even` and `left`, `hh-sim
 odds`, `--battle-config F`): [experiments-costs-battle.md](experiments-costs-battle.md).
 
 **Achievement calibration** (321): `timelines --json` carries each entry's best per

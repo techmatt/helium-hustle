@@ -233,7 +233,9 @@
         "wave_gap_repairs": "0.1",
         "intel_extra": { "drone": "1.44", "lancer": "0.33", "monolith": "0.17" },
         "intel_extra_ranks": 4,
-        "ratio_for_90": "1.1"
+        "left_power": "2.4",
+        "looks_clear": "1.25",
+        "looks_lost": "0.95"
       }
     }
   }

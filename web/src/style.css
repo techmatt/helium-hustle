@@ -6281,6 +6281,99 @@ button.big.popup-pause {
   border-top: 1px solid var(--line);
   font-weight: 600;
 }
+/* 555: Space's right side: its two views' tabs over the field or the battle ahead. */
+.space-right {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ahead {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--card);
+}
+.ahead section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 760px;
+}
+.ahead h3 {
+  margin: 0;
+}
+.ahead-line {
+  display: grid;
+  grid-template-columns: 110px 1fr 56px;
+  align-items: center;
+  gap: 10px;
+}
+.ahead-total {
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+  font-weight: 700;
+}
+.ahead-track {
+  display: flex;
+  height: 12px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--track);
+}
+.ahead-bar {
+  flex: none;
+  height: 100%;
+}
+.ahead-earth {
+  background: var(--space-earth);
+}
+.ahead-spent {
+  background: var(--space-earth);
+  opacity: 0.3;
+}
+.ahead-swarm {
+  background: var(--space-swarm);
+}
+.ahead-intel {
+  background: var(--space-swarm);
+  opacity: 0.55;
+}
+.ahead-wave {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.ahead-wave-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+}
+.ahead-looks {
+  margin-left: auto;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-weight: 600;
+}
+.ahead-looks-clear {
+  border-color: var(--space-earth);
+  color: var(--space-earth);
+}
+.ahead-looks-lost {
+  border-color: var(--space-swarm);
+  color: var(--space-swarm);
+}
 /* 542: the fleet's colors: the mix strip, a wave's makeup and a ship card's color line. */
 .fleet-mix,
 .fleet-wave {
@@ -6538,7 +6631,7 @@ button.big.popup-pause {
 .bsum-bar-swarm {
   background: #ff6a5c;
 }
-.bsum-odds {
+.bsum-looked {
   text-align: center;
   font-weight: 600;
 }

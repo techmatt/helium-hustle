@@ -100,7 +100,7 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   Achievements section, "??" until the arrival has been seen, shown by cheats
   ([rules/achievements.md](../rules/achievements.md)). *(defaults, 290)* Earned on the wave's
   first win in any timeline; wave 1's credits apply from the next timeline's first run. **Fleet strength** shown is
-  an estimate (since 542 times the fleet's mix, [battle-fleets.md](battle-fleets.md)): the Space screen's strength card "Our fleet N ·
+  an estimate (since 555 its three colors combined, [battle-fleets.md](battle-fleets.md)): the Space screen's strength card "Our fleet N ·
   Wave K ≈ M" (344), the timeline summary the fleet's at the arrival. **One estimate (Matt
   approved 345's E1; 348):** each ship at its hull now (√ of its hull share), for 2.4's
   `fleet_share`, the chart, the summary and the Space screen alike. **The Countdown modal** (HELIOS's
@@ -109,7 +109,7 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   (amendment 8409: narrative carries no digits). *(defaults, 258)* Fleet strength: Σ √(hull ×
   fire a second) a unit at its side's multiplier, wave 1 at today's intel with intel's extra
   units; **small numbers (Matt, Dec 6; 281):** one display scale on every estimate, wave 1's
-  base strength (intel rank 0) reads 100 (Matt, Dec 13; 355; a pure rescale: ratios, odds and outcomes unchanged); no main quest open between Earth's Armada and timeline 1's fall; quest ids
+  base strength (intel rank 0) reads 100 (Matt, Dec 13; 355; a pure rescale: ratios and outcomes unchanged); no main quest open between Earth's Armada and timeline 1's fall; quest ids
   `qexperiments_service` and `qsilenced` kept, retitled; the Drones text a modal beat in 2199,
   timeline 1; the +25% on every completion, the first's too.
 - **Act 2's steps to the fleet (Matt, Dec 8; 299).** Side quests **Know Thyself** (after
@@ -123,7 +123,7 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   *(default, 299)* Only First Encounter and Silence the Resonator skip (`skips_earlier`);
   Armada's fleet share does not, since ordinary fleet growth can meet it early.
   **Timeline 1's loss is certain:** in timeline 1 only, wave 1 keeps spawning until Earth's
-  fleet is gone; the repeats stay out of the displayed strength, the odds and Armada's goal.
+  fleet is gone; the repeats stay out of the displayed strength and Armada's goal.
 - **Three side quests give small conveniences for good (Matt, Dec 26; 501).** **Known on Earth**
   (rank 5 in all three ideologies on one day, its text plain about how 2.b differs) keeps
   Geopolitical Intelligence; **Early Warning** (250 land, free and built on, ATLAS's measure)

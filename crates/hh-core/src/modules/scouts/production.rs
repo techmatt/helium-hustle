@@ -133,7 +133,7 @@ fn fight_day(r: &Rules, g: &GameState, sw: &Swarm) -> crate::state::FightDay {
 const JAMMER_PROJECT: &str = "swarm_jammer";
 const JAMMER_TECH: &str = "swarm_jammer_design";
 
-/// Fleet strength (before combat strength and the mix) a ship point buys from the yards on
+/// Fleet strength (before combat strength and the fleet's colors) a ship point buys from the yards on
 /// average (528): the `open` types' strength over their cost, each an equal part of the points
 /// (`fleet::next_type`). 0 with no type open.
 pub fn strength_per_point(open: &[String]) -> Fx {
@@ -154,7 +154,7 @@ pub fn combat_strength(r: &Rules, g: &GameState) -> Fx {
 /// Earth's fleet strength estimate now (258; docs/rules/arrival.md, *Fleet strength*): each
 /// warship's [`battle::unit_strength`] at the hull it has now ([`strength_at_hull`]: times √
 /// of its hull share, as a battle summary counts a fleet going in; 348, one estimate for the
-/// rules and the Space screen alike), summed, times its mix (542, [`battle::Mix`]) and the
+/// rules and the Space screen alike), combined over the three colors (555, [`battle::Mix`]), times the
 /// combat strength; 0 with no timeline. Repair is ignored: an estimate.
 pub fn fleet_strength(r: &Rules, g: &GameState) -> Fx {
     let Some(t) = g.saga.timeline.as_ref() else { return Fx::ZERO };
@@ -173,7 +173,7 @@ pub fn ships_mix<'a>(ships: impl IntoIterator<Item = &'a crate::state::Warship>)
 }
 
 /// A fought wave's fleet going in, as [`fleet_strength`] counts it: each ship at the hull it
-/// began with ([`start_mix`]), its mix counted, times the start's combat strength. The battle
+/// began with ([`start_mix`]), its colors combined, times the start's combat strength. The battle
 /// summary's Earth strength is this figure (430: one function for both).
 pub fn start_strength(s: &battle::BattleStart) -> Fx {
     start_mix(s).strength(battle::shipped()) * s.combat_strength

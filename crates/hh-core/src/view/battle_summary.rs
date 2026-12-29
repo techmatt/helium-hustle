@@ -4,8 +4,8 @@
 //! fight's record (`WaveFight`, its `BattleStart`) with the fleet-strength estimate of
 //! docs/rules/arrival.md (*Fleet strength*), and decides nothing.
 //!
-//! Earth's strength is `Σ s · √q`, times its mix (542, `battle::Mix`) and its combat strength: `s` a ship's
-//! [`battle::unit_strength`] and `q` the share of its full hull it began with (a unit's
+//! Earth's strength is its ships' `s · √q` combined over the three colors (555, `battle::Mix`), times
+//! its combat strength: `s` a ship's [`battle::unit_strength`] and `q` the share of its full hull it began with (a unit's
 //! strength is `√(hull × fire)`, so a hull at `q` gives `√q` of it). The swarm's is its wave's
 //! units and intel's extra ones, times the wave's threat, the waves' `swarm_scale` and intel's
 //! strength. Each multiplier's row is what it adds to the rows above it.
@@ -29,9 +29,10 @@ pub struct BattleSummary {
     pub swarm: SwarmSide,
     /// Earth's strength over the swarm's (0 when the swarm's is 0).
     pub ratio: Fx,
-    /// The odds a fight at `ratio` is won (278, `arrival::win_odds`): the battle's own
-    /// measured spread (281); 0 against an endless wave.
-    pub odds: Fx,
+    /// The strength the fleet was expected to have left (555, `arrival::strength_left`), and how the
+    /// wave looked; `None` against an endless wave, which no fleet beats.
+    pub left: Fx,
+    pub looks: Option<crate::modules::arrival::Looks>,
     /// Why a loss was lost (528), by what decided it: `chance` (ahead, and lost), `intel` (even or
     /// ahead without it), `hull` (even or ahead at full hull), `mix` (even or ahead with an even
     /// mix of colors), or `few`. With several deciding, the one worth the most points. `endless` for timeline 1's first wave, which no
@@ -74,7 +75,7 @@ pub struct EarthSide {
     /// Combined strength as the wave began (hull carried in, combat strength included).
     pub strength: Fx,
     /// It as shown, and its rows: `ships` (at full hull), `hull` (lost before the wave, below 0),
-    /// `mix` (what uneven colors take, below 0) and `ship_tech`.
+    /// `mix` (what uneven colors take off, below 0) and `ship_tech`.
     pub total: i64,
     pub rows: Vec<Row>,
     pub ships: u32,
@@ -82,8 +83,10 @@ pub struct EarthSide {
     pub by_type: BTreeMap<String, u32>,
     /// The hull carried in: the strength the ships began with over theirs at full hull.
     pub hull_share: Fx,
-    /// What the mix left of the fleet's strength (542), and the colors it had the least of.
+    /// Its combined strength over its ships' summed (542), its strength in each color (555), and
+    /// the colors it had the least of.
     pub mix: Fx,
+    pub colors: Vec<super::ColorStrength>,
     pub short: Vec<super::ColorView>,
     pub ship_tech: Fx,
     /// Where ship tech came from, and what built the fleet; `None` for a fight that kept none.
@@ -167,11 +170,12 @@ pub fn summarize(r: &Rules, f: &WaveFight) -> BattleSummary {
     // fleet estimate (`scouts::start_strength`, the Space screen's `fleet_strength` at the
     // wave's start; a ship with no recorded hull counts at full).
     let mut by_type: BTreeMap<String, u32> = BTreeMap::new();
-    let mut base = Fx::ZERO;
+    let mut whole_mix = battle::Mix::new(rules);
     for kind in &s.ships {
         *by_type.entry(kind.clone()).or_insert(0) += 1;
-        base += battle::unit_strength(rules, kind);
+        whole_mix.add(rules, kind, battle::unit_strength(rules, kind));
     }
+    let base = whole_mix.total();
     let mix = scouts::start_mix(s);
     let (began, mixed) = (mix.total(), mix.strength(rules));
     let config = rules.cfg.warships.combat_strength;
@@ -188,6 +192,7 @@ pub fn summarize(r: &Rules, f: &WaveFight) -> BattleSummary {
         by_type,
         hull_share: if base > Fx::ZERO { ratio(began, base) } else { Fx::ONE },
         mix: mix.factor(rules),
+        colors: super::fleet_mix::color_strengths(&mix, s.combat_strength),
         short: super::fleet_mix::short(&mix),
         ship_tech: ratio(s.combat_strength, config),
         built: f.levers.as_ref().map(|l| built(r, l)),
@@ -246,7 +251,7 @@ pub fn summarize(r: &Rules, f: &WaveFight) -> BattleSummary {
         intel_ways,
     };
     let overall = ratio(strength, swarm_strength);
-    let unhurt = base * mix.factor(rules) * s.combat_strength;
+    let unhurt = whole_mix.strength(rules) * s.combat_strength;
     let hull_points = whole(unhurt) - whole(strength);
     let even_mix = began * s.combat_strength;
     let mix_points = whole(even_mix) - whole(strength);
@@ -280,7 +285,8 @@ pub fn summarize(r: &Rules, f: &WaveFight) -> BattleSummary {
         day: f.day,
         outcome: f.outcome.clone(),
         ratio: overall,
-        odds: if s.endless { Fx::ZERO } else { crate::modules::arrival::win_odds(r, overall) },
+        left: if s.endless { Fx::ZERO } else { crate::modules::arrival::strength_left(r, strength, swarm_strength) },
+        looks: (!s.endless).then(|| crate::modules::arrival::looks(r, strength, swarm_strength)),
         why,
         even_without_intel: without_intel <= Fx::ONE + five_percent(),
         short,

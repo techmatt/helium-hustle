@@ -28,7 +28,7 @@ import {
 import { inPanelOrder, panelEntries } from '../../src/ui/resourceOrder.ts';
 import { tally } from './setup.mjs';
 
-// 552: an uneven fleet's strip never reads 100% beside the color it is short of.
+// 552: an uneven fleet never fought at "100%" (the battle summary's hover).
 assert.deepEqual(['1.000000', '0.998348', '0.666667', 0.666666].map(mixPercent), ['100%', '99%', '67%', '67%']);
 
 // 552: 2 credits sent to Earth are 0.08 ship points, not 0; a true 0 stays 0.

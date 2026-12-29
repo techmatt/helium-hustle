@@ -28,6 +28,7 @@ use breakdown::breakdown;
 pub const FAST_SPEEDS_FLAG: &str = "fast_speeds";
 
 mod adversaries;
+mod battle_ahead;
 mod battle_summary;
 mod breakdown;
 mod commands;
@@ -59,6 +60,7 @@ pub(crate) use self::adversaries::speculators_met;
 pub use self::adversaries::{
     AtlasEffectView, AtlasSpikeView, AtlasTimelineView, AtlasView, CrowdView, SpeculatorsView, WaveShareView, WaveView,
 };
+pub use self::battle_ahead::{BattleAhead, WaveAhead};
 pub use self::battle_summary::{summarize as battle_summary, BattleSummary, EarthSide, Help, Row, SwarmSide};
 pub use self::breakdown::{BreakdownView, FlowRow, ShortView};
 pub use self::commands::CommandView;
@@ -68,7 +70,7 @@ pub use self::cortex::{
     planned as cortex_planned, CortexView, NodeView, Pending, PlanView, Planned, SetupSlot, TheoremView,
 };
 pub use self::earth_tech::{EarthTechView, TechPartView, TrackView, UpgradeView};
-pub use self::fleet_mix::{ColorView, FleetMixView, MixPartView, ShipCardView};
+pub use self::fleet_mix::{ColorStrength, ColorView, FleetMixView, MixPartView, ShipCardView};
 pub use self::help::{HelpItem, HelpRow, ResourceHelp};
 pub use self::ideology_effects::{AxisFunding, IdeologyEffect};
 pub use self::lab::{ResearchDiscountView, ResearchView};

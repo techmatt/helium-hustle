@@ -1,7 +1,7 @@
-# Rulings: ship colors, the mix and scale
+# Rulings: ship colors, fleet strength and scale
 
 Part of Matt's standing rulings ([index](../rulings-battle.md): what **locked** and **default** mean).
-Split from [battle.md](battle.md) (375): what Earth's ships are, how a fleet's mix counts, what
+Split from [battle.md](battle.md) (375): what Earth's ships are, how a fleet's strength combines, what
 Earth and the player build, and how many ships a battle fields. The rules as built:
 [rules/arrival-fleets.md](../rules/arrival-fleets.md), [rules/arrival.md](../rules/arrival.md),
 [rules/production.md](../rules/production.md).
@@ -17,9 +17,12 @@ Earth and the player build, and how many ships a battle fields. The rules as bui
   - **The swarm** is always diverse: every wave, intel's extra units included, is about a third
     Drones, Lancers and heavies by strength. The mothership and the scouts are neutral. The heavy's
     name, look and size are a placeholder (the Monolith).
-  - **The mix rule** is one closed form, shown to the player: every 2% a color falls short of a
-    third of the fleet's strength costs 1% of its strength. The shown strength, Armada's measure, the odds and the
-    battle summary all include it, and played fights must agree within a few points.
+  - **Strength by color (Matt, Dec 29; 555; replaces 542's mix rule, "every 2% short costs 1%").** A
+    fleet has a strength in each color and one combined, `((I^p + A^p + C^p)/3)^(1/p)`, `p` about 2/3: an
+    even fleet reads what its ships sum to, two even colors about 82%, one about 58%. A colorless ship counts a
+    bit under two thirds, spread over the three. No color special-cased; room kept to weigh the colors by
+    a wave's shares. The shown strength, Armada's measure, the battle summary and the sim players' picks all
+    read it; the battle never does. Don't over-tune the fit: the battle will keep changing.
   - **Earth** builds every type its tracks opened, equal amounts by ship points, always the one it
     has spent least on; a newly opened type joins level, with no catching up; no Picket once any
     colored type is open. **The player** fills the gap: from Armada on, any light of any color, whether
@@ -30,10 +33,11 @@ Earth and the player build, and how many ships a battle fields. The rules as bui
     the arrival's fleet strength and takes nothing, so Focus on one track and on two come out about even). The Picket is noticeably worse value.
   - **The screen:** a mix strip, each ship card and each wave in the colors, always with a name or
     an emblem beside a color, never color alone.
-  - *(defaults, 542)* A colorless ship fills a third of an even mix's part, so a fleet with no color
-    counts as one color (67%). Every attack reaches as far (600; AEGIS's
+  - *(defaults, 542)* Every attack reaches as far (600; AEGIS's
     three too, from 280, 560 and 140) and a ship's one weapon is a beam, so a
     color's bonus isn't lost to overkill or range. With every color level the strip names none as short.
+    *(defaults, 555)* A color shows at the scale where each color of an even fleet reads the whole fleet's
+    strength; `neutral_strength` 0.62, what Pickets were worth in play.
 - **Scale (Matt, 2026-12-04; 239; design doc, Storyline tab;
   [rules/arrival.md](../rules/arrival.md)).** Swarms can be big, while Earth's ships are
   fewer, with more power per unit; the goal is a battle that looks beautiful and feels epic.

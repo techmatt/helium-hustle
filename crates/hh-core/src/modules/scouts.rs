@@ -353,9 +353,13 @@ pub fn arrival_strength(r: &Rules, rank: u32) -> Fx {
 /// and intel's extra ones (`arrival::extra`), times the wave's threat (278) and the swarm's
 /// arrival strength at the rank ([`arrival_strength`]). Unrounded (281: the rescaled estimate's numbers are small).
 pub fn wave_strength(r: &Rules, g: &GameState, wave: usize) -> Fx {
+    wave_strength_at(r, wave, g.saga.timeline.as_ref().map_or(0, |t| rank(r, t.swarm.intel)))
+}
+
+/// [`wave_strength`] at intel rank `rank`.
+pub fn wave_strength_at(r: &Rules, wave: usize, rank: u32) -> Fx {
     let rules = battle::shipped();
     let Some(w) = wave.checked_sub(1).and_then(|i| rules.cfg.waves.list.get(i)) else { return Fx::ZERO };
-    let rank = g.saga.timeline.as_ref().map_or(0, |t| rank(r, t.swarm.intel));
     let sum = w
         .units
         .iter()

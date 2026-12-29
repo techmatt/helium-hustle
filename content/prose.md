@@ -4396,9 +4396,9 @@ Earth Tech made
 
 {fleet} at the arrival
 
-### `panels:timeline.summary_fleet_help.text` 58f5aa7d
+### `panels:timeline.summary_fleet_help.text` 7963781d
 
-An estimate from each warship's hull and fire, and the fleet's mix
+An estimate from each warship's hull and fire, combined over the fleet's three colors
 
 ### `panels:timeline.summary_achievements.text` 84bf65f5
 
@@ -5236,9 +5236,13 @@ Next wave
 
 {count} incoming
 
-### `panels:fleet.mix.text` 53588eaa
+### `panels:fleet.strength.text` 7d1d89f8
 
-Fleet mix {percent}
+Strength {strength}
+
+### `panels:fleet.strength_building.text` c23e9db0
+
+Strength {strength} with ships being built
 
 ### `panels:fleet.none.text` 5e0babe0
 
@@ -5252,13 +5256,17 @@ short of {colors}
 
 and
 
-### `panels:fleet.rule.text` efdf5c09
+### `panels:fleet.rule.text` 5847a6c7
 
-A fleet fights at full strength when each color is a third of it. Every {step}% a color falls short costs the whole fleet 1% of its strength. Ships under construction are counted here.
+The three colors combine into one strength. An uneven fleet is worth less than an even one, so ships of its weakest color add the most.
 
-### `panels:fleet.rule_no_color.text` 730767d7
+### `panels:fleet.built.text` f6f4b6ab
 
-A ship with no color counts {percent} of its strength toward the colors, split evenly.
+Ships under construction are counted here.
+
+### `panels:fleet.rule_no_color.text` 08313c8f
+
+A ship with no color counts for {percent} of a colored one, spread evenly over the three colors.
 
 ### `panels:fleet.split.text` eda8e9af
 
@@ -5267,10 +5275,6 @@ A ship with no color counts {percent} of its strength toward the colors, split e
 ### `panels:fleet.next.text` 02d00878
 
 Earth's shipyards build a {ship} next.
-
-### `panels:fleet.no_color.text` e3a821f2
-
-No color
 
 ### `panels:fleet.light.text` 99a70261
 
@@ -5416,9 +5420,9 @@ The ships pick their targets themselves and fight only where they are.
 
 None launched yet.
 
-### `panels:space.strength_help.text` 6626dd65
+### `panels:space.strength_help.text` a86fdb0d
 
-An estimate from each ship's fire, the hull it has now and the fleet's mix
+An estimate from each ship's fire and the hull it has now, combined over the three colors
 
 ### `panels:space.intel_rank.text` ba77f30a
 
@@ -5428,9 +5432,9 @@ Swarm intel rank {rank}: {sign}{net} a day from {count} {scouts}{jammer}.
 
 and the Swarm Jammer
 
-### `panels:space.strength_estimate.text` a2efc3b3
+### `panels:space.strength_estimate.text` adfdccfa
 
-Strength is an estimate from each ship's hull and fire, times the fleet's mix. Our ships count at the hull they have now; the next wave's strength grows with the swarm's intel.
+Strength is an estimate from each ship's hull and fire, combined over the fleet's three colors. Our ships count at the hull they have now; the next wave's strength grows with the swarm's intel.
 
 ### `panels:space.our_strength.text` 44be0e1b
 
@@ -5455,6 +5459,22 @@ No ship tech yet: each row the Aerospace track reaches raises it.
 ### `panels:space.intel_bar.text` 3a685b13
 
 intel {intel} / {next_rank_at} to rank {rank}
+
+### `panels:space.tab_watch.text` a71e7573
+
+Watch
+
+### `panels:space.tab_ahead.text` e07fd918
+
+Battle ahead
+
+### `panels:space.wave_known.text` 4b32f784
+
+Wave {wave} ≈ {strength}
+
+### `panels:space.wave_unknown.text` a44795df
+
+Wave {wave}: ?
 
 ### `panels:space.on_the_way.text` 7a79db37
 
@@ -5531,6 +5551,82 @@ Scouts here
 ### `panels:space.ships_fighting.text` 28542a1b
 
 {ships} fighting
+
+### `panels:ahead.fleet.text` fb37023d
+
+Your fleet, if the swarm came today
+
+### `panels:ahead.fleet_now.text` 3750b296
+
+Your fleet as it stands
+
+### `panels:ahead.ships.text` 3e2b3e22
+
+{ships} {word} at Earth now.
+
+### `panels:ahead.no_ships.text` 340c48b5
+
+Earth has no warships yet.
+
+### `panels:ahead.building.text` 8ff7a880
+
+The {building} under construction {are} not counted.
+
+### `panels:ahead.combined.text` 8036ed37
+
+Combined
+
+### `panels:ahead.waves.text` 8541af1c
+
+The arrival's waves
+
+### `panels:ahead.estimate.text` 99a13099
+
+These are estimates. Each wave has the strength the swarm's intel gives it today.
+
+### `panels:ahead.no_intel.text` 7d1d89f8
+
+Strength {strength}
+
+### `panels:ahead.intel.text` bad7a7b6
+
+Strength {strength}, {intel} of it from intel
+
+### `panels:ahead.unknown.text` dcda47ce
+
+You haven't fought this wave yet.
+
+### `panels:ahead.beaten.text` 3dbd0423
+
+Beaten
+
+### `panels:ahead.clear.text` 49a196f3
+
+Clear win
+
+### `panels:ahead.close.text` fa5db0f0
+
+Too close to call
+
+### `panels:ahead.lost.text` 077828c0
+
+Likely lost
+
+### `panels:ahead.left.text` 92685949
+
+If you win, about {left} of your {fleet} strength would be left.
+
+### `panels:ahead.none_left.text` 30b22049
+
+Your fleet meets it at {fleet}, with nothing expected to be left.
+
+### `panels:ahead.mended.text` 5282ccc0
+
+This counts the repairs your ships make before the wave comes.
+
+### `panels:ahead.not_reached.text` 398c5fd8
+
+Your fleet isn't expected to get this far.
 
 ### `panels:cortex.help.text` bdc790d5
 
@@ -6860,17 +6956,21 @@ Your ships began this wave at {hull} of their full strength, after the last one.
 
 The swarm's intel makes every ship of its wave stronger: {mult}.
 
-### `panels:battle.odds_less.text` ce0e8cb6
+### `panels:battle.looked_clear.text` e773bced
 
-You had less than a 5% chance.
+This looked like a clear win, with about {left} strength left.
 
-### `panels:battle.odds_more.text` 5df7641e
+### `panels:battle.looked_close.text` 93b42c7e
 
-You had more than a 95% chance.
+This looked too close to call, with about {left} strength left if you won.
 
-### `panels:battle.odds_about.text` 7d0cbc9f
+### `panels:battle.looked_even.text` 63f7714c
 
-You had about {a} {percent}% chance.
+This looked too close to call.
+
+### `panels:battle.looked_lost.text` b291fed7
+
+This looked likely to be lost.
 
 ### `panels:battle.why.text` d3ae14a5
 
@@ -6892,13 +6992,13 @@ Your ships came in damaged. At full hull they would have matched the swarm.
 
 Uneven colors
 
-### `panels:battle.row_mix_help.text` e8abfa72
+### `panels:battle.row_mix_help.text` aaf6dd7a
 
-Your fleet was short of {colors}, so it fought at {percent} of its strength.
+Your fleet was short of {colors}, so its colors combined to {percent} of what an even fleet's would.
 
-### `panels:battle.row_mix_help_none.text` 095de813
+### `panels:battle.row_mix_help_none.text` d4639443
 
-Too few of your ships had a color, so your fleet fought at {percent} of its strength.
+Too few of your ships had a color, so your fleet was worth {percent} of an even one.
 
 ### `panels:battle.why_mix.text` 5a3ee7c2
 

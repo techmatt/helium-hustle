@@ -1,6 +1,6 @@
-//! Earth's fleet by color (542; docs/rules/arrival-fleets.md, *The mix*): the strip on the
-//! Projects and Space screens, and what a ship's card says of its color. Display only: the mix
-//! is `battle::Mix`'s, the next ship the yards' own (`battle::fleet::next_type`).
+//! Earth's fleet by color (542, 555; docs/rules/arrival-fleets.md, *Strength by color*): the strip on the
+//! Projects and Space screens, and what a ship's card says of its color. Display only: the strengths
+//! are `battle::Mix`'s, the next ship the yards' own (`battle::fleet::next_type`).
 
 use serde::Serialize;
 
@@ -18,19 +18,28 @@ pub struct ColorView {
     pub name: String,
 }
 
-/// The fleet's mix: Earth's ships, those its yards are building, and the player's.
+/// A fleet's strength in one color (`battle::Mix::colors`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct ColorStrength {
+    pub color: ColorView,
+    pub strength: Fx,
+}
+
+/// The fleet by color: Earth's ships, those its yards are building, and the player's.
 #[derive(Debug, Clone, Serialize)]
 pub struct FleetMixView {
-    /// What the mix leaves of the fleet's strength (1: an even mix, or no fleet).
-    pub factor: Fx,
-    /// The percent a color falls short of an even part for each 1% of strength lost.
-    pub step: Fx,
-    /// The part of a colorless ship's strength that counts toward the colors, split evenly.
-    pub neutral_fill: Fx,
-    /// Each color, in the config's order, then the colorless ships (none with no such ship).
+    /// The strength its colors combine to (0: no ship).
+    pub strength: Fx,
+    /// Ships Earth's yards are building, counted in it.
+    pub building: u32,
+    /// Each color, in the config's order.
     pub parts: Vec<MixPartView>,
-    /// The colors with the least part; empty for an even fleet, for no fleet and when every color
-    /// has as much.
+    /// A ship of no color (Picket, AEGIS) is in the fleet, and what one adds to each color, over
+    /// its own strength.
+    pub plain: bool,
+    pub neutral_strength: Fx,
+    /// The colors with the least strength; empty for an even fleet, for no fleet and when every
+    /// color has as much.
     pub short: Vec<ColorView>,
     /// What Earth's yards build next.
     pub next_ship: Option<String>,
@@ -38,10 +47,9 @@ pub struct FleetMixView {
 
 #[derive(Debug, Clone, Serialize)]
 pub struct MixPartView {
-    /// `None`: the colorless ships.
-    pub color: Option<ColorView>,
-    /// Its part of the fleet's strength (0 to 1), and its strength, Earth's and the player's.
-    pub share: Fx,
+    pub color: ColorView,
+    /// The fleet's strength in it, and Earth's ships' and the player's parts of that.
+    pub strength: Fx,
     pub earth: Fx,
     pub yours: Fx,
 }
@@ -68,6 +76,13 @@ fn color(id: &str) -> ColorView {
 /// The color that beats enemy type `enemy`.
 pub(super) fn beats(enemy: &str) -> Option<ColorView> {
     battle::shipped().cfg.colors.list.iter().find(|c| c.strong == enemy).map(|c| color(&c.id))
+}
+
+/// `mix`'s strength in each color, at combat strength `combat`.
+pub(super) fn color_strengths(mix: &Mix, combat: Fx) -> Vec<ColorStrength> {
+    let rules = battle::shipped();
+    let list = rules.cfg.colors.list.iter().zip(mix.colors(rules));
+    list.map(|(c, x)| ColorStrength { color: color(&c.id), strength: x * combat }).collect()
 }
 
 /// The colors `mix` has the least of: none when the mix is even, or every color has as much.
@@ -97,30 +112,24 @@ pub fn build(r: &Rules, g: &GameState) -> Option<FleetMixView> {
         color: earth.color.iter().zip(&yours.color).map(|(a, b)| *a + *b).collect(),
         neutral: earth.neutral + yours.neutral,
     };
-    let total = all.total();
     let combat = scouts::combat_strength(r, g);
-    let part = |color: Option<ColorView>, e: Fx, y: Fx| MixPartView {
-        color,
-        share: if total > Fx::ZERO { (e + y) / total } else { Fx::ZERO },
-        earth: e * combat,
-        yours: y * combat,
-    };
-    let mut parts: Vec<MixPartView> = rules
-        .cfg
-        .colors
-        .list
-        .iter()
-        .enumerate()
-        .map(|(i, c)| part(Some(color(&c.id)), earth.color[i], yours.color[i]))
+    let (each, ours) = (color_strengths(&earth, combat), color_strengths(&yours, combat));
+    let parts = each
+        .into_iter()
+        .zip(ours)
+        .map(|(e, y)| MixPartView {
+            color: e.color,
+            strength: e.strength + y.strength,
+            earth: e.strength,
+            yours: y.strength,
+        })
         .collect();
-    if all.neutral > Fx::ZERO {
-        parts.push(part(None, earth.neutral, yours.neutral));
-    }
     Some(FleetMixView {
-        factor: all.factor(rules),
-        step: if rules.cfg.colors.mix_cost > Fx::ZERO { Fx::ONE / rules.cfg.colors.mix_cost } else { Fx::ZERO },
-        neutral_fill: rules.cfg.colors.neutral_fill,
+        strength: all.strength(rules) * combat,
+        building: t.swarm.building.len() as u32,
         parts,
+        plain: all.neutral > Fx::ZERO,
+        neutral_strength: rules.cfg.colors.neutral_strength,
         short: short(&all),
         next_ship: battle::fleet::next_type(&earth_tech::open_ships(g), &t.swarm.spent).cloned(),
     })

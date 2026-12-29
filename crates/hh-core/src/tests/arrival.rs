@@ -244,14 +244,14 @@ fn fleet_strength_sums_each_units_estimate_and_wave_1_grows_with_intel() {
     let mix = scouts::ships_mix(&t.swarm.ships).factor(b);
     assert_eq!(mix, Fx::ONE, "the cheat's fleet is even");
     assert_eq!(scouts::fleet_strength(&r, &g), sum * scouts::combat_strength(&r, &g));
-    // 542: one color alone fights at two thirds of it.
+    // 555: one color alone is worth (1/3)^(3/2) of it.
     let mut one = g.clone();
     for w in &mut one.saga.timeline.as_mut().unwrap().swarm.ships {
         w.kind = "tender".into();
     }
     let even = unit_strength(b, "tender").mul_int(6) * scouts::combat_strength(&r, &one);
     let share = scouts::fleet_strength(&r, &one) / even;
-    assert!((share.to_f64() - 2.0 / 3.0).abs() < 1e-4, "{share}");
+    assert!((share.to_f64() - 0.57735).abs() < 1e-4, "{share}");
     // The Timeline chart plots the same estimate (281, message 9200).
     assert_eq!(crate::chronicle::sample_now(&r, &g, true).unwrap().fleet, scouts::fleet_strength(&r, &g));
     // 348 (345's E1): one estimate, each ship at its hull now: a ship at a quarter hull counts
@@ -261,7 +261,7 @@ fn fleet_strength_sums_each_units_estimate_and_wave_1_grows_with_intel() {
     let kind = w0.kind.clone();
     w0.hull = crate::modules::arrival::full_hull(&kind) / Fx::from_int(4);
     let lost = unit_strength(b, &kind) / Fx::from_int(2) * scouts::combat_strength(&r, &hurt);
-    // Its color falls short by what it lost (542), so the mix is taken off both sides first.
+    // Its color falls behind by what it lost, so the uneven colors' cost is taken off both sides first.
     let mixed = scouts::ships_mix(&hurt.saga.timeline.as_ref().unwrap().swarm.ships).factor(b);
     let gap = scouts::fleet_strength(&r, &g) - scouts::fleet_strength(&r, &hurt) / mixed - lost;
     assert!(gap.max(-gap) <= Fx::parse("0.001").unwrap(), "a quarter hull counts half: off by {gap:?}");
@@ -270,7 +270,7 @@ fn fleet_strength_sums_each_units_estimate_and_wave_1_grows_with_intel() {
     assert_eq!(v.fleet_strength, scouts::fleet_strength(&r, &hurt));
     assert_eq!(
         (v.next_wave, v.next_wave_strength),
-        (1, scouts::wave_strength(&r, &hurt, 1)),
+        (1, Some(scouts::wave_strength(&r, &hurt, 1))),
         "no wave fought: wave 1 next"
     );
     g.saga.timeline.as_mut().unwrap().swarm.intel = r.p.scouts.intel_per_rank.mul_int(2);

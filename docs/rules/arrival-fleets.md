@@ -1,8 +1,8 @@
-# Arrival: the ships, the mix and the odds (module `arrival`)
+# Arrival: the ships and fleet strength by color (module `arrival`)
 
 Part of the arrival's rules ([arrival.md](arrival.md): the waves, fleet strength, the record,
-params): the three ship colors, what a mixed fleet is worth, what a ship costs and the shown
-odds. Matt's rulings: [../rulings/battle-fleets.md](../rulings/battle-fleets.md). The rows are
+params): the three ship colors, a fleet's strength by color, what a ship costs and the strength a
+fleet has left after a wave. Matt's rulings: [../rulings/battle-fleets.md](../rulings/battle-fleets.md). The rows are
 `configs/battle.json`'s; **every number is a placeholder**.
 
 ## Three colors, light and heavy (542)
@@ -25,26 +25,29 @@ color. The mothership, the Scout and the Surveyor are neutral: every color does 
 **Every wave is about a third of each type** by strength, intel's extra units included
 ([arrival.md](arrival.md), *Patterns*), so each color meets one type it beats and one it is weak to.
 
-## The mix (Matt, 542; `battle::Mix`)
+## Strength by color (Matt, 542, 555; `battle::Mix`)
 
-**Every 2% a color falls short of a third of the fleet's strength costs 1% of its strength:**
+A fleet has a strength in each color and **one combined strength**, the only one a rule reads:
 
-`factor = 1 − mix_cost × Σ over colors of max(0, 1/3 − share)`, `mix_cost` ½
+`S = ((I^p + A^p + C^p) / 3)^(1/p)`, `p` = `colors.mix_power`, 2/3
 
-An even fleet fights at 100%, two even colors at 83%, one color at 67%. A colorless ship fills
-every color's share by `neutral_fill` (a third) of what the same strength in even colors would,
-so a fleet of Pickets or of AEGIS alone counts as one color does, 67%.
+A color's strength is 3 times its ships' summed strength, so an even fleet of strength 100 reads
+100, 100, 100 and combines to 100, exactly the sum of its ships. Off even the same ships are worth less:
+150, 150, 0 combines to 82; 200, 100, 0 to 80; 300, 0, 0 to 58. No color is special. The mean takes a
+weight a color (`math::soft_mean`), all a third now, so a wave that isn't an even mix could weigh them.
 
-The factor multiplies the fleet's strength wherever it is shown or read: the Space screen, Armada's
-`fleet_share`, the odds, the battle summary, the timeline's record. The battle itself never reads
-it: there the mix is the damage table's own work, and the rule is its closed form. Played
-fights at equal strength before the mix agree with it within about 4 points on average, and within
-15 for any one fleet and wave:
-[542's results](../../experiments/results/542_fleet_three_colors/README.md).
+A **colorless ship** counts `colors.neutral_strength` (0.62) of its strength, spread evenly over the
+three colors: a fleet of Pickets or AEGIS alone reads 62 for 100.
+
+The combined strength is the fleet's strength wherever it is shown or read: the Space screen, Armada's
+`fleet_share`, the battle summary, the timeline's record, Overwhelming Force. The battle itself never
+reads it: there a mix is the damage table's own work, and this is a closed form of it. Played, 100 of
+strength in two colors was worth 74 to 87 (shown 82), in one color 56 to 73 (shown 58), Pickets 62:
+[555's results](../../experiments/results/555_fleet_strength_and_battle_view/README.md).
 
 **The strip** (`view::fleet_mix`; Projects' Ships group, Space) counts Earth's ships and the
 player's, and the ones Earth's yards have under construction, at their full strength. It names the
-colors with the least share, none when the fleet is even or every color has as much.
+colors with the least strength, none when the fleet is even or every color has as much.
 
 ## Ship costs
 
@@ -54,20 +57,27 @@ an eighth more than a light for its strength (Matt: noticeably worse value). AEG
 placeholder: Earth never builds one. What Earth builds: [production.md](production.md), *What Earth
 builds*. The player's prices: [projects-ships.md](projects-ships.md).
 
-## Odds (278, 281)
+## Strength left after a wave (Matt, 555)
 
-Matt's ruling ([../rulings/battle.md](../rulings/battle.md), *Odds*): an even fight (the
-battle summary's ratio, Earth's strength over the wave's, 1.0) is about a coin flip and the
-odds rise smoothly with the ratio; nothing wins by hidden luck (281: the spread is the
-battle's own). `ratio_for_90` is the ratio the battle itself wins about 9 in 10, measured
-and set to match, so the summary's odds are true: `arrival::win_odds(r) = r^k / (1 + r^k)`,
-`k = ln 9 / ln ratio_for_90`. The odds are display only; no rule reads them.
+No odds are shown. The estimate is what a fleet of strength `F` has left after a wave of `W`:
 
-**Why the battle spreads at all.** A fight is decided by its start (fleet, hulls, seed), but
-the estimate is not exact: the ratio misses the fight by which colors the fleet holds (the mix rule
-treats them alike), by hurt ships, by fleet size and by the battle seed's formation and targeting.
-That error is the whole spread.
-542's fit on played careers' fights: the even point sits at 1.04, 0.94 and 0.93 of waves 1, 2 and 3's
-shown strength, so the odds read a little high on wave 1 and low on waves 2 and 3 near an even fight. The
-threats are left alone (each wave's strength is Matt's), and at 545's three times stronger swarm the same fights read
-within half a point of these.
+`left = (F^e − W^e)^(1/e)`, 0 when `W` is as large; `e` = `left_power`, 2.4
+
+(`arrival::strength_left`). 2 is the square law; on played fights with even fleets it read up to 15% of the
+fleet too low, so one exponent was fitted. It still reads high for a narrow win (1.1 times the wave),
+most on wave 1. **Into the next wave** (`strength_mended`): the gap mends `wave_gap_repairs` of a hull, and strength goes
+by √hull, so what is left grows by half that share, never past the fleet before the fight. Ships that
+launch in the gap aren't counted.
+
+**In words** (`arrival::looks`), by `F / W`: a **clear win** from `looks_clear` (1.25), **likely lost** under
+`looks_lost` (0.95), **too close to call** between. Of 296 fleets tried, even or not, every one that read a clear win won
+all of its fights with no intel; at intel ranks 2 and 5 the least sure won 13 in 16. Display only: no rule reads the estimate or its word.
+
+**Why the estimate is not exact.** A fight is decided by its start (fleet, hulls, seed; no hidden luck,
+281), and the ratio misses which colors the fleet holds (each is worth a little more or less than the others), hurt
+ships, fleet size and the battle seed's formation and targeting. The even point sits near 1.04, 0.94 and 0.93
+of waves 1, 2 and 3's shown strength (542); each wave's strength is Matt's, so the threats are left alone.
+
+**The battle ahead** (`view::battle_ahead`; [../ui/space.md](../ui/space.md), *The battle ahead*), from
+timeline 2: the fleet at Earth today by color, and each wave met in any timeline (`arrival::met`) at today's
+intel, the fleet carried through each. A wave never met gives nothing but its number.

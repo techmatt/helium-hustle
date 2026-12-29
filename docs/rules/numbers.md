@@ -19,4 +19,4 @@ escalation, talent points, intel rank strength, a repeatable project's cost
 growth). A negative power is `1 / x^|n|`, floored once. Only float factors use floats,
 through `libm` (`crate::math`): the retirement
 gap's daily ideology decay, Epiphany's fade, Earth Tech's row thresholds; the
-arrival's win odds; the battle's points round a circle.
+arrival's combined strength and strength left; the battle's points round a circle.

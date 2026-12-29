@@ -1,6 +1,6 @@
 """Per-wave threat correction c_w and one slope k from `hh-sim odds read` rows:
 won ~ logistic(k (ln ratio - ln c_w)). New threat = threat x c_w makes ratio 1 even;
-ratio_for_90 = 9^(1/k). Also a per-wave k, for information. Needs numpy and scipy.
+the ratio won 9 times in 10 = 9^(1/k). Also a per-wave k, for information. Needs numpy and scipy.
 
 usage: python scripts/shipcal/fit_played.py ROWS.csv [ROWS2.csv ...]
 """
@@ -36,10 +36,10 @@ def nll(p, sel=None, one=None):
 
 res = minimize(nll, np.array([math.log(10), 0, 0, 0]), method='L-BFGS-B')
 k = math.exp(res.x[0])
-print(f"{len(Y)} fights; common k = {k:.2f}, ratio_for_90 = {9 ** (1 / k):.3f}")
+print(f"{len(Y)} fights; common k = {k:.2f}, won 90% at {9 ** (1 / k):.3f}")
 print("threat x c per wave:", [f"{math.exp(c):.3f}" for c in res.x[1:4]])
 for w in range(3):
     sel = W == w
     r = minimize(lambda p: nll(p, sel, True), np.array([math.log(10), 0]), method='L-BFGS-B')
     kw = math.exp(r.x[0])
-    print(f"  wave {w + 1} alone: k = {kw:.2f} (ratio_for_90 {9 ** (1 / kw):.3f}), c = {math.exp(r.x[1]):.3f}, n = {sel.sum()}")
+    print(f"  wave {w + 1} alone: k = {kw:.2f} (won 90% at {9 ** (1 / kw):.3f}), c = {math.exp(r.x[1]):.3f}, n = {sel.sum()}")

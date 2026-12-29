@@ -183,13 +183,8 @@
       },
       {
         "file": "crates/hh-core/src/math.rs",
-        "literal": "9.0",
-        "why": "a definition, not a tunable: 9 to 1 is the 90% that `ratio_for_90` names (278, arrival-fleets.md *Odds*)"
-      },
-      {
-        "file": "crates/hh-core/src/math.rs",
         "literal": "1.0",
-        "why": "arithmetic: r^k/(1 + r^k) (278)"
+        "why": "arithmetic: a power and its inverse, 1/p and 1 - x^p (555)"
       },
       {
         "file": "crates/hh-core/src/view/battle_summary.rs",
@@ -219,7 +214,10 @@
       {"file": "crates/hh-core/src/modules/programs.rs", "literal": "6", "why": "359: the length of the speed buttons' list (GAME_SPEEDS)"},
       {"file": "crates/hh-core/src/modules/programs.rs", "literal": "10", "why": "359: the fastest speed before Accelerated Scheduling, and one of the speed buttons' (GAME_SPEEDS)"},
       {"file": "crates/hh-core/src/modules/programs.rs", "literal": "50", "why": "359: one of the speed buttons' speeds (GAME_SPEEDS)"},
-      {"file": "crates/hh-core/src/modules/programs.rs", "literal": "200", "why": "359: one of the speed buttons' speeds (GAME_SPEEDS)"}
+      {"file": "crates/hh-core/src/modules/programs.rs", "literal": "200", "why": "359: one of the speed buttons' speeds (GAME_SPEEDS)"},
+      {"file": "crates/hh-core/src/battle/config.rs", "literal": "10", "why": "a load check, not a tunable: `mix_power` may not go under a tenth, where its inverse overflows a mean (555)"},
+      {"file": "crates/hh-core/src/math.rs", "literal": "0.0", "why": "arithmetic: no weight, no mean (555)"},
+      {"file": "crates/hh-core/src/modules/arrival.rs", "literal": "2", "why": "arithmetic: a unit's strength goes by the square root of its hull, so a small repair adds half its share (555)"}
     ]
   }
 }

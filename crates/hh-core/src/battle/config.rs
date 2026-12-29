@@ -200,7 +200,7 @@ pub struct Waves {
     /// (327) The swarm's own strength in an arrival battle, as `warships.combat_strength` is
     /// Earth's: the game's `BattleStart::swarm_strength` is it times the intel rank's
     /// (`scouts::arrival_strength`), so it scales every wave's hull and fire and its estimate
-    /// alike, and the shown ratio and odds still read the fight. Never a unit's estimate.
+    /// alike, and the shown ratio still reads the fight. Never a unit's estimate.
     pub swarm_scale: Fx,
     pub list: Vec<Wave>,
 }
@@ -213,12 +213,12 @@ pub struct Colors {
     /// A color's damage to the type it beats, and to the one it is weak to (1: normal).
     pub strong_damage: Fx,
     pub weak_damage: Fx,
-    /// The mix rule: the share of its strength a fleet loses for each share (1: the whole fleet)
-    /// a color falls short of an even part.
-    pub mix_cost: Fx,
-    /// How much of a colorless ship's strength fills each color's part, over an even part (1: it
-    /// counts as an even mix; 0: as no color).
-    pub neutral_fill: Fx,
+    /// (555, Matt) The power of the soft average that combines a fleet's three color strengths
+    /// into one (`battle::Mix::strength`): 1 a plain average, lower the more an uneven fleet loses.
+    /// The battle never reads it.
+    pub mix_power: Fx,
+    /// What a colorless ship adds to each color's strength, over its own.
+    pub neutral_strength: Fx,
     pub list: Vec<Color>,
 }
 
@@ -454,8 +454,11 @@ impl BattleConfig {
         if co.strong_damage < Fx::ONE || co.weak_damage > Fx::ONE || co.weak_damage.is_negative() {
             errors.push("colors: strong_damage at least 1, weak_damage 0 to 1".into());
         }
-        if [co.mix_cost, co.neutral_fill].iter().any(|x| x.is_negative() || *x > Fx::ONE) {
-            errors.push("colors: mix_cost and neutral_fill 0 to 1".into());
+        if co.mix_power < Fx::ONE.mul_ratio(1, 10) || co.mix_power > Fx::ONE {
+            errors.push("colors: mix_power 0.1 to 1".into());
+        }
+        if co.neutral_strength.is_negative() || co.neutral_strength > Fx::ONE {
+            errors.push("colors: neutral_strength 0 to 1".into());
         }
         let (mut seen, mut beaten) = (std::collections::BTreeSet::new(), std::collections::BTreeSet::new());
         for c in &co.list {

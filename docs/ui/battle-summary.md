@@ -1,8 +1,8 @@
 # The battle summary
 
 Split from [battle.md](battle.md) (the battle model, its view and its integration).
-Rulings: [rulings/battle.md](../rulings/battle.md), *Nothing wins at random*, *Odds* and *The
-battle summary in points*.
+Rulings: [rulings/battle.md](../rulings/battle.md), *Nothing wins at random*, *Strength left, not odds* and
+*The battle summary in points*.
 
 After each arrival wave (273; in points since 528) the result banner on the Space screen (in
 the takeover, its side panel) shows a summary, display only: hh-core's `view::battle_summary`
@@ -12,12 +12,13 @@ and the ended timeline's (`saga.last_end.battle_summaries`). The engine computes
 
 - **Both sides' strength** as the wave began, whole points and two bars on one scale, by the
   fleet-strength estimate ([rules/arrival.md](../rules/arrival.md), *Fleet strength*).
-- **The odds** (278): "You had about a 25% chance.", from `arrival::win_odds`
-  ([rules/arrival-fleets.md](../rules/arrival-fleets.md), *Odds*), to the nearest 5%, "less than
-  a 5%" and "more than a 95%" past the ends.
+- **How the wave looked** (555): "This looked like a clear win, with about 75 strength left.", "too close to
+  call" or "likely to be lost", from `arrival::strength_left` and `looks`
+  ([rules/arrival-fleets.md](../rules/arrival-fleets.md), *Strength left after a wave*). Never a percent
+  chance. No line on timeline 1's endless wave.
 - **Two columns of points, each adding up to its total.** A row is the rounded running total
   less the one before it, so what shows always adds up; a row at 0 doesn't show. Yours: the
-  ships at full hull, damaged hulls (below zero), what the fleet's mix costs (below zero, 542; its hover the colors it was short of and the percent it fought at), ship tech. The swarm's: the wave, intel's
+  ships at full hull, damaged hulls (below zero), what an uneven fleet costs (below zero, 542; its hover the colors it was short of and the percent it fought at), ship tech. The swarm's: the wave, intel's
   extra ships, intel's rank. The wave's threat and the swarm's own scale are inside the wave's
   points. Hovers: the ships by class, the multipliers and where ship tech comes from.
 
@@ -28,7 +29,7 @@ After a loss, also:
   full hull; *the mix* (542), even or ahead had the fleet been even in the three colors, naming the color it
   was shortest of (of these, the one worth more points); else *too few ships*. Timeline 1's first
   wave, which no fleet beats ([rules/arrival.md](../rules/arrival.md)), says so instead, with
-  odds under 5% and nothing under *What would help*.
+  nothing under *What would help*.
 - **What would help,** after how many points short of even the fleet was, biggest first, each in
   points, so a small one reads as small. *More ships:* how many like the fleet's average make it
   even. *Less swarm intel:* what it added; the Swarm Jammer and the Vigilance talents are named only

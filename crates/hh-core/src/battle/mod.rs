@@ -198,7 +198,7 @@ pub struct BattleStart {
 }
 
 impl BattleStart {
-    /// A start outside the game (`hh-sim battle`, the odds, tests): every ship whole, the swarm
+    /// A start outside the game (`hh-sim battle` and `odds`, tests): every ship whole, the swarm
     /// at strength 1, every wave in turn, no intel extras. The game's own start
     /// (`arrival`) sets every field itself; others override fields with `..`.
     pub fn mock(ships: Vec<String>, combat_strength: Fx, seed: u64) -> Self {
@@ -413,10 +413,10 @@ fn unit_strength_of(cfg: &BattleConfig, d: &Def) -> Fx {
     (d.hull * fire).root() * cfg.waves.strength_scale
 }
 
-/// A fleet's strength by color (542): what the mix rule reads.
+/// A fleet's strength by color (542, 555): what its combined strength is made of.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Mix {
-    /// Each color's, in `colors.list`'s order, and the colorless ships'.
+    /// Each color's ships, summed, in `colors.list`'s order, and the colorless ships'.
     pub color: Vec<Fx>,
     pub neutral: Fx,
 }
@@ -434,37 +434,36 @@ impl Mix {
         }
     }
 
-    /// The fleet's strength before the mix.
+    /// Its ships' strength summed, colors ignored: what an even fleet of them is worth.
     pub fn total(&self) -> Fx {
         self.color.iter().copied().sum::<Fx>() + self.neutral
     }
 
-    /// Each color's part of the fleet (0 to 1), a colorless ship filling every color's part
-    /// `neutral_fill` as well as an even mix would. All 0 for no fleet.
-    pub fn shares(&self, rules: &Rules) -> Vec<Fx> {
+    /// The fleet's strength in each color (555, Matt), in `colors.list`'s order: its ships' summed
+    /// times the number of colors, so an even fleet's colors each read what the whole does, plus
+    /// the colorless ships' (`neutral_strength` of theirs, spread evenly).
+    pub fn colors(&self, rules: &Rules) -> Vec<Fx> {
+        let n = self.color.len() as i64;
+        let plain = self.neutral * rules.cfg.colors.neutral_strength;
+        self.color.iter().map(|c| c.mul_int(n) + plain).collect()
+    }
+
+    /// The fleet's one combined strength (555, Matt): the soft average ([`crate::math::soft_mean`],
+    /// power `mix_power`) of its strength in each color. Every wave is an even mix of the types the
+    /// colors beat, so every color weighs the same; a wave that weren't would give its shares here.
+    pub fn strength(&self, rules: &Rules) -> Fx {
+        let colors = self.colors(rules);
+        crate::math::soft_mean(&colors, &vec![Fx::ONE; colors.len()], rules.cfg.colors.mix_power)
+    }
+
+    /// The combined strength over the ships' own summed: 1 for even colors and for no fleet.
+    pub fn factor(&self, rules: &Rules) -> Fx {
         let total = self.total();
         if total <= Fx::ZERO {
-            return vec![Fx::ZERO; self.color.len()];
+            Fx::ONE
+        } else {
+            self.strength(rules) / total
         }
-        let n = self.color.len() as i64;
-        let fill = (self.neutral * rules.cfg.colors.neutral_fill).mul_ratio(1, n);
-        self.color.iter().map(|c| (*c + fill) / total).collect()
-    }
-
-    /// The mix rule (Matt, 542): what the fleet's strength is multiplied by, 1 less `mix_cost` ×
-    /// how far each color's part falls short of an even one. 1 for no fleet.
-    pub fn factor(&self, rules: &Rules) -> Fx {
-        if self.total() <= Fx::ZERO {
-            return Fx::ONE;
-        }
-        let even = Fx::ONE.mul_ratio(1, self.color.len() as i64);
-        let short: Fx = self.shares(rules).into_iter().map(|s| (even - s).max(Fx::ZERO)).sum();
-        (Fx::ONE - short * rules.cfg.colors.mix_cost).max(Fx::ZERO)
-    }
-
-    /// The fleet's strength with the mix counted.
-    pub fn strength(&self, rules: &Rules) -> Fx {
-        self.total() * self.factor(rules)
     }
 }
 

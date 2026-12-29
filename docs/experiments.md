@@ -131,7 +131,7 @@ seed against its first file: `python scripts/tab.py careers BASE.jsonl ARM.jsonl
 ## Costs and recipes
 
 What a read costs, and the recipes (tuning a sim player, past run 1, Act 2, which build
-reads configs when): [experiments-costs.md](experiments-costs.md); battle reads (a mix's worth, odds,
+reads configs when): [experiments-costs.md](experiments-costs.md); battle reads (a mix's worth, what a wave leaves, win rates,
 `swarm_scale` arms): [experiments-costs-battle.md](experiments-costs-battle.md).
 
 ## Reads against another revision

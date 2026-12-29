@@ -1,11 +1,12 @@
 //! The battle summary (273, in points since 528; docs/ui/battle-summary.md): its rows, why a wave
-//! was lost, the odds shown and what would have helped.
+//! was lost, how the wave looked and what would have helped; and the battle ahead (555).
 
 use super::arrival::{later, revealed, STRONG};
 use super::support::cheat;
 use super::{f as f_, rules};
 use crate::action::Cheat;
-use crate::modules::arrival;
+use crate::modules::arrival::{self, Looks};
+use crate::modules::scouts;
 use crate::{Fx, Rules};
 
 /// Each column's rows add up to its total, which is the strength as shown (528).
@@ -91,7 +92,8 @@ fn the_battle_summary_adds_up_and_says_why_a_wave_was_lost() {
     assert_eq!((won.outcome.as_str(), won.why, won.unspent), ("won", None, None));
     assert!(won.helps.is_empty(), "a win names nothing to do");
     assert!(won.earth.strength > won.swarm.strength);
-    assert!(won.odds > Fx::ONE.mul_ratio(95, 100), "far ahead: the odds near certain");
+    assert_eq!(won.looks, Some(Looks::Clear), "far ahead");
+    assert!(won.left > won.earth.strength.mul_ratio(9, 10) && won.left < won.earth.strength, "{:?}", won.left);
 }
 
 /// 528: the sentence follows what decided the loss: intel when the wave without it was even or
@@ -139,7 +141,13 @@ fn a_losss_reason_is_what_decided_it() {
     one.start.ships = vec!["hornet".into(); one.start.ships.len()];
     let one = at_ratio(&r, &one, "0.8");
     let s = sum(&one);
-    assert_eq!((s.why, s.earth.mix), (Some("mix"), f_("0.666667")));
+    assert_eq!(s.why, Some("mix"));
+    assert!(super::support::near(s.earth.mix, f_("0.57735"), f_("0.00001")), "{:?}", s.earth.mix);
+    // Its strength in each color combines to its total (555).
+    let colors: Vec<Fx> = s.earth.colors.iter().map(|c| c.strength).collect();
+    assert_eq!((colors[0], colors[2]), (Fx::ZERO, Fx::ZERO));
+    let combined = crate::math::soft_mean(&colors, &[Fx::ONE; 3], full.cfg.colors.mix_power);
+    assert!(super::support::near(combined, s.earth.strength, f_("0.001")), "{colors:?} {:?}", s.earth.strength);
     assert_eq!(s.earth.short.iter().map(|c| c.id.as_str()).collect::<Vec<_>>(), ["industry", "society"]);
     // The row is before ship tech and the help line after it, each rounded to a point.
     let took = help(&s, "mix").expect("the mix would have helped").points;
@@ -149,11 +157,11 @@ fn a_losss_reason_is_what_decided_it() {
     // Ahead and lost: chance, and one more ship is the least that would have helped.
     let s = sum(&at_rank(&r, &at_ratio(&r, &fight, "1.4"), 0));
     assert_eq!((s.why, s.short, help(&s, "ships").map(|h| h.count)), (Some("chance"), 0, Some(1)));
-    // Timeline 1's endless wave: no odds, and nothing named that would have won it.
+    // Timeline 1's endless wave: no word on how it looked, and nothing named that would have won it.
     let mut endless = at_rank(&r, &at_ratio(&r, &fight, "1.4"), 4);
     endless.start.endless = true;
     let s = sum(&endless);
-    assert_eq!((s.why, s.odds, s.short, s.helps.len()), (Some("endless"), Fx::ZERO, 0, 0));
+    assert_eq!((s.why, s.looks, s.left, s.short, s.helps.len()), (Some("endless"), None, Fx::ZERO, 0, 0));
     // The wave's own ships and intel's are listed apart.
     assert_eq!(s.swarm.extra_by_type.values().sum::<u32>(), s.swarm.extra_units);
     assert_eq!(s.swarm.by_type.values().sum::<u32>() + s.swarm.extra_units, s.swarm.units);
@@ -165,22 +173,35 @@ fn a_losss_reason_is_what_decided_it() {
     }
 }
 
-/// 278: the odds are even at ratio 1 and 9 in 10 at `ratio_for_90` (281: the battle's own
-/// spread, no hidden luck).
+/// 555 (Matt): a wave leaves `(F^e − W^e)^(1/e)` of a fleet, none when it is as strong, and its word
+/// goes by the ratio of the two; the gap's repair adds a little, never past the fleet as it was.
 #[test]
-fn odds_follow_the_ratio() {
+fn a_wave_leaves_less_of_a_fleet_the_closer_it_is() {
     let r = rules();
     let p = &r.p.arrival;
-    let near = |a: Fx, b: Fx| super::support::near(a, b, Fx::ONE.mul_ratio(5, 10_000));
-    assert!(near(arrival::win_odds(&r, Fx::ONE), Fx::ONE.mul_ratio(1, 2)));
-    assert!(near(arrival::win_odds(&r, p.ratio_for_90), Fx::ONE.mul_ratio(9, 10)));
-    assert!(arrival::win_odds(&r, Fx::ONE.mul_ratio(4, 5)) < Fx::ONE.mul_ratio(2, 10));
+    let w = Fx::from_int(100);
+    let left = |f: i64| arrival::strength_left(&r, Fx::from_int(f), w);
+    assert_eq!([left(0), left(90), left(100)], [Fx::ZERO; 3]);
+    assert!(left(101) > Fx::ZERO && left(110) < left(120) && left(300) < Fx::from_int(300));
+    let e = p.left_power.to_f64();
+    let want = libm::pow(libm::pow(150.0, e) - libm::pow(100.0, e), 1.0 / e);
+    assert!((left(150).to_f64() - want).abs() < 0.001, "{:?} {want}", left(150));
+    // The plain square law, for the shape: 125 against 100 leaves 75.
+    assert_eq!(crate::math::strength_left(Fx::from_int(125), w, Fx::from_int(2)).round_whole(), Fx::from_int(75));
+    assert_eq!(arrival::strength_left(&r, w, Fx::ZERO), w, "no wave takes nothing");
+    let looks = |x: Fx| arrival::looks(&r, w * x, w);
+    assert_eq!([looks(p.looks_clear), looks(p.looks_lost)], [Looks::Clear, Looks::Close]);
+    assert_eq!([looks(p.looks_clear - Fx::EPSILON), looks(p.looks_lost - f_("0.01"))], [Looks::Close, Looks::Lost]);
+    assert_eq!(arrival::looks(&r, Fx::ZERO, Fx::ZERO), Looks::Lost, "no fleet wins nothing");
+    let mended = arrival::strength_mended(&r, left(150), Fx::from_int(150));
+    assert!(mended > left(150) && mended < Fx::from_int(150));
+    assert_eq!(arrival::strength_mended(&r, f_("99.9"), w), w);
 }
 
 /// 319 (Matt, Dec 9: skill shows): within a timeline, one more ship of any type, or more ship
-/// tech, raises the summary's shown odds.
+/// tech, raises the strength shown.
 #[test]
-fn more_ships_or_ship_tech_raise_the_shown_odds() {
+fn more_ships_or_ship_tech_raise_the_shown_strength() {
     let r = rules();
     let mut g = revealed(&r, 3);
     cheat(&r, &mut g, Cheat::Warships { count: 8 });
@@ -188,22 +209,77 @@ fn more_ships_or_ship_tech_raise_the_shown_odds() {
     r.advance(&mut g, 1);
     let mut f = g.saga.history[0].battles[0].clone();
     f.start.hull.clear();
-    // A later timeline's: timeline 1's shows no odds.
-    f.start.endless = false;
-    // The same fleet at the combat strength that makes it an even fight.
-    let even = crate::view::battle_summary(&r, &f).ratio;
-    f.start.combat_strength = f.start.combat_strength / even;
-    let base = crate::view::battle_summary(&r, &f);
-    assert!(base.odds > Fx::ONE.mul_ratio(4, 10) && base.odds < Fx::ONE.mul_ratio(6, 10), "even: {:?}", base.odds);
+    let base = crate::view::battle_summary(&r, &f).earth.strength;
     for t in crate::battle::shipped().cfg.ships.iter().map(|s| &s.id) {
         let mut more = f.clone();
         more.start.ships.push(t.clone());
-        let s = crate::view::battle_summary(&r, &more);
-        assert!(s.odds > base.odds, "one more {t} raises the odds");
+        assert!(crate::view::battle_summary(&r, &more).earth.strength > base, "one more {t}");
     }
-    let mut tech = f.clone();
-    tech.start.combat_strength = tech.start.combat_strength.mul_ratio(11, 10);
-    assert!(crate::view::battle_summary(&r, &tech).odds > base.odds, "ship tech raises the odds");
+    f.start.combat_strength = f.start.combat_strength.mul_ratio(11, 10);
+    assert!(crate::view::battle_summary(&r, &f).earth.strength > base, "ship tech");
+}
+
+/// 555 (Matt): the battle ahead: none in timeline 1; after its fall wave 1 with its strength at
+/// today's intel and what it would leave, waves 2 and 3 unknown and nothing past them; a wave met in
+/// any timeline carries what the one before left; a wave beaten this timeline is only beaten.
+#[test]
+fn the_battle_ahead_shows_the_waves_met_and_no_other() {
+    let r = rules();
+    let mut g = revealed(&r, 3);
+    g.career.flags.insert(scouts::SEEN_FLAG.into());
+    let swarm = |g: &crate::GameState| r.view(g).swarm.into_inner().expect("the swarm view");
+    let ahead = |g: &crate::GameState| swarm(g).battle.ahead.expect("the battle ahead");
+    cheat(&r, &mut g, Cheat::Warships { count: 4 });
+    assert!(swarm(&g).battle.ahead.is_none(), "timeline 1: its wave can't be won");
+    cheat(&r, &mut g, Cheat::ToArrival);
+    r.advance(&mut g, 1);
+    assert_eq!(g.saga.ended, 1);
+    cheat(&r, &mut g, Cheat::Warships { count: 12 });
+    let a = ahead(&g);
+    assert_eq!(a.waves.iter().map(|w| w.state).collect::<Vec<_>>(), ["ahead", "unknown", "unknown"]);
+    assert_eq!((a.ships, a.strength), (12, scouts::fleet_strength(&r, &g)));
+    let w1 = &a.waves[0];
+    assert_eq!(
+        (w1.strength, w1.intel, w1.fleet),
+        (Some(scouts::wave_strength(&r, &g, 1)), Some(Fx::ZERO), Some(a.strength))
+    );
+    assert_eq!(w1.left, Some(arrival::strength_left(&r, a.strength, w1.strength.unwrap())));
+    for w in &a.waves[1..] {
+        assert_eq!((w.strength, w.intel, w.fleet, w.left, w.looks), (None, None, None, None, None));
+    }
+    let sw = swarm(&g);
+    assert_eq!(sw.battle.makeup.iter().map(|m| m.wave).collect::<Vec<_>>(), [1], "nor does the matchup tell of them");
+    // Intel makes the wave shown stronger, and says by how much.
+    let mut known = g.clone();
+    known.saga.timeline.as_mut().unwrap().swarm.intel = r.p.scouts.intel_per_rank.mul_int(2);
+    let w = &ahead(&known).waves[0];
+    assert_eq!(w.strength.unwrap() - w.intel.unwrap(), w1.strength.unwrap());
+    assert!(w.intel.unwrap() > Fx::ZERO);
+    // Every wave met in an earlier timeline: each meets what the last left, repaired.
+    let history = std::sync::Arc::make_mut(&mut g.saga.history);
+    for wave in [2, 3] {
+        let mut f = history[0].battles[0].clone();
+        f.wave = wave;
+        history[0].battles.push(f);
+    }
+    cheat(&r, &mut g, Cheat::Warships { count: 12 });
+    let a = ahead(&g);
+    assert!(a.waves.iter().all(|w| w.state == "ahead"));
+    let mended = arrival::strength_mended(&r, a.waves[0].left.unwrap(), a.strength);
+    assert_eq!(a.waves[1].fleet, Some(mended));
+    // A fleet too weak for the first: no estimate past it, but the waves' strengths stay.
+    let mut weak = g.clone();
+    weak.saga.timeline.as_mut().unwrap().swarm.ships.truncate(1);
+    let a = ahead(&weak);
+    assert_eq!((a.waves[0].left, a.waves[0].looks), (Some(Fx::ZERO), Some(Looks::Lost)));
+    assert!(a.waves[1..].iter().all(|w| w.strength.is_some() && w.fleet.is_none() && w.left.is_none()));
+    // The arrival itself: a wave beaten is only that, the next meets the fleet as it stands.
+    cheat(&r, &mut g, Cheat::Warships { count: STRONG });
+    cheat(&r, &mut g, Cheat::ToArrival);
+    r.advance(&mut g, 1);
+    let a = ahead(&g);
+    assert_eq!((a.waves[0].state, a.waves[0].strength), ("beaten", None));
+    assert_eq!(a.waves[1].fleet, Some(scouts::fleet_strength(&r, &g)));
 }
 
 /// 528: each lever's line is the points it could still have added, most first, left out when

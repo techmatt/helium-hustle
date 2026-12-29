@@ -2,10 +2,10 @@
 // screen, a ship card's color line, and a wave's makeup. A color is an Earth Tech track's, always
 // drawn with its emblem and name. The engine computes every number (hh-core `view::fleet_mix`,
 // `view::swarm`'s makeup); this only words them. Rules: docs/rules/arrival-fleets.md.
-// Spec: docs/ui/space.md, *Fleet mix*.
+// Spec: docs/ui/space.md, *The cards*.
 
 import type { ColorView, FleetMixView, ShipCardView, WaveMakeup } from '../engine';
-import { mixPercent, mult, num } from '../format';
+import { mult, num } from '../format';
 import { panelText } from '../panelText';
 import { typeName } from './spaceDraw';
 import { color, emblem } from './EarthTechNode';
@@ -25,9 +25,9 @@ const percent = (x: string) => `${num(Number(x) * 100, 0)}%`;
 /** "Aerospace", "Aerospace and Society". */
 export const colorNames = (list: ColorView[]): string => list.map((c) => c.name).join(` ${panelText('fleet.and')} `);
 
-type Seg = { key: string; id: string | null; label: string; share: string; hover: string };
+type Seg = { key: string; id: string | null; label: string; share: string; value: string; hover: string };
 
-/** One bar cut by share, each piece in its color, over its key: each color's emblem, name and share. */
+/** One bar cut by share, each piece in its color, over its key: each color's emblem, name and value. */
 function Cut({ segs }: { segs: Seg[] }) {
   return (
     <>
@@ -41,7 +41,7 @@ function Cut({ segs }: { segs: Seg[] }) {
       <div class="fleet-key">
         {segs.map((s) => (
           <span key={s.key} class="fleet-key-item" data-key={s.id ?? 'none'} data-share={s.share} {...tip(s.hover)}>
-            {s.id && <ColorMark id={s.id} />} {s.label} {percent(s.share)}
+            {s.id && <ColorMark id={s.id} />} {s.label} {s.value}
           </span>
         ))}
       </div>
@@ -49,27 +49,27 @@ function Cut({ segs }: { segs: Seg[] }) {
   );
 }
 
-/** The strip: the mix percent, the color the fleet is short of, and the fleet's three colors by
- * strength (Earth's ships and yours, those under construction included). */
+/** The strip: the fleet's combined strength, the color it is short of, and its strength in each
+ * color (Earth's ships and yours, those under construction included). */
 export function FleetMix({ m }: { m: FleetMixView | null }) {
   if (!m) return null;
-  const any = m.parts.some((p) => Number(p.share) > 0);
-  const name = (p: FleetMixView['parts'][number]) => p.color?.name ?? panelText('fleet.no_color');
-  const split = m.parts.map((p) => panelText('fleet.split', { color: name(p), earth: num(p.earth, 0), yours: num(p.yours, 0) }));
+  const any = Number(m.strength) > 0;
+  const split = m.parts.map((p) => panelText('fleet.split', { color: p.color.name, earth: num(p.earth, 0), yours: num(p.yours, 0) }));
   const hover = [
-    panelText('fleet.rule', { step: num(m.step) }),
-    ...(m.parts.some((p) => !p.color) ? [panelText('fleet.rule_no_color', { percent: percent(m.neutral_fill) })] : []),
+    panelText('fleet.rule'),
+    ...(m.plain ? [panelText('fleet.rule_no_color', { percent: percent(m.neutral_strength) })] : []),
+    ...(m.building > 0 ? [panelText('fleet.built')] : []),
     '',
     ...(any ? [...split, ''] : []),
     ...(m.next_ship ? [panelText('fleet.next', { ship: typeName(m.next_ship) })] : []),
   ].join('\n');
   return (
-    <div class="fleet-mix" data-testid="fleet-mix" data-mix={m.factor} data-short={m.short.map((c) => c.id).join(',')} {...tip(hover)}>
+    <div class="fleet-mix" data-testid="fleet-mix" data-strength={m.strength} data-short={m.short.map((c) => c.id).join(',')} {...tip(hover)}>
       <div class="fleet-mix-head">
-        <b>{any ? panelText('fleet.mix', { percent: mixPercent(m.factor) }) : panelText('fleet.none')}</b>
+        <b>{!any ? panelText('fleet.none') : m.building > 0 ? panelText('fleet.strength_building', { strength: num(m.strength, 0) }) : panelText('fleet.strength', { strength: num(m.strength, 0) })}</b>
         {m.short.length > 0 && <span data-testid="fleet-short">{panelText('fleet.short', { colors: colorNames(m.short) })}</span>}
       </div>
-      <Cut segs={m.parts.map((p) => ({ key: p.color?.id ?? 'none', id: p.color?.id ?? null, label: name(p), share: p.share, hover }))} />
+      <Cut segs={m.parts.map((p) => ({ key: p.color.id, id: p.color.id, label: p.color.name, share: p.strength, value: num(p.strength, 0), hover }))} />
     </div>
   );
 }
@@ -106,6 +106,7 @@ export function WaveMix({ w }: { w: WaveMakeup }) {
       id: u.beaten_by?.id ?? null,
       label: `${u.count} ${u.name}${u.count === 1 ? '' : 's'}`,
       share: u.share,
+      value: percent(u.share),
       hover: u.beaten_by ? panelText('fleet.beaten_by', { type: u.name, color: u.beaten_by.name }) : panelText('fleet.neutral', { type: u.name }),
     }));
   return (

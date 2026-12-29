@@ -20,8 +20,8 @@
   "colors": {
     "strong_damage": "2",
     "weak_damage": "0.5",
-    "mix_cost": "0.5",
-    "neutral_fill": "0.333333",
+    "mix_power": "0.666667",
+    "neutral_strength": "0.62",
     "list": [
       { "id": "industry", "strong": "monolith", "weak": "drone" },
       { "id": "space", "strong": "lancer", "weak": "monolith" },

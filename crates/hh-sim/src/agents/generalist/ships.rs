@@ -109,7 +109,7 @@ pub(super) fn started_ship(v: &View, reach: &dyn Fn(&hh_core::view::ProjectView)
         .map(|o| o.1)
 }
 
-/// The ship type to buy (542): of the color the fleet has least of (its mix strip's), the heavy
+/// The ship type to buy (542): of the color the fleet is weakest in (its mix strip's), the heavy
 /// if it is open and can be finished, else the light; with neither open the next color's. AEGIS
 /// is the table's. The first in the strip's order on a tie. Strategy, not a rule.
 ///
@@ -119,7 +119,7 @@ pub(super) fn ship_project(v: &View, reach: &dyn Fn(&hh_core::view::ProjectView)
     use hh_core::battle::config::Size;
     let cfg = &hh_core::battle::shipped().cfg;
     let mut colors: Vec<(Fx, &str)> =
-        v.fleet_mix.as_ref()?.parts.iter().filter_map(|p| Some((p.share, p.color.as_ref()?.id.as_str()))).collect();
+        v.fleet_mix.as_ref()?.parts.iter().map(|p| (p.strength, p.color.id.as_str())).collect();
     colors.sort_by_key(|c| c.0);
     colors.iter().find_map(|(_, color)| {
         v.projects

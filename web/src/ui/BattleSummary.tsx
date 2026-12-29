@@ -52,13 +52,12 @@ function Line({ label, value, sub = false, hover }: { label: ComponentChildren; 
   );
 }
 
-/** The odds in words (278: to the nearest 5%, less and more past its ends). */
-function oddsText(s: BattleSummary): string {
-  const p = Number(s.odds) * 100;
-  if (p < 5) return panelText('battle.odds_less');
-  if (p > 95) return panelText('battle.odds_more');
-  const n = Math.round(p / 5) * 5;
-  return panelText('battle.odds_about', { a: n === 80 || n === 85 ? 'an' : 'a', percent: n });
+/** How the wave looked beforehand, with the strength expected to be left (555). */
+function lookedText(s: BattleSummary): string {
+  const left = num(s.left, 0);
+  if (s.looks === 'clear') return panelText('battle.looked_clear', { left });
+  if (s.looks === 'close') return left === '0' ? panelText('battle.looked_even') : panelText('battle.looked_close', { left });
+  return panelText('battle.looked_lost');
 }
 
 /** A side's column: its rows, then their total. A row below the first reads "+9" or "−6". */
@@ -140,7 +139,9 @@ export function BattleSummaryPanel({ s, behind }: { s: BattleSummary; behind: Sw
     if (x.key === 'hull') return { label: panelText('battle.row_hull'), hover: panelText('battle.row_hull_help', { hull: hullPct(e.hull_share) }) };
     if (x.key === 'mix') {
       const percent = mixPercent(e.mix);
-      return { label: panelText('battle.row_mix'), hover: e.short.length ? panelText('battle.row_mix_help', { colors: colorNames(e.short), percent }) : panelText('battle.row_mix_help_none', { percent }) };
+      const each = e.colors.map((c) => `${c.color.name} ${num(c.strength, 0)}`).join(', ');
+      const says = e.short.length ? panelText('battle.row_mix_help', { colors: colorNames(e.short), percent }) : panelText('battle.row_mix_help_none', { percent });
+      return { label: panelText('battle.row_mix'), hover: `${says}\n${each}` };
     }
     if (x.key === 'ship_tech') return { label: panelText('battle.ship_tech'), hover: [mult(e.ship_tech), ...(built ? [partsText(built.ship_tech_parts)] : [])].join('\n') };
     return { label: `${e.ships} ${shipsWord(e.ships)}`, hover: typesText(e.by_type) };
@@ -156,9 +157,11 @@ export function BattleSummaryPanel({ s, behind }: { s: BattleSummary; behind: Sw
         <Bar side="earth" name={panelText('battle.your_fleet')} total={e.total} most={most} />
         <Bar side="swarm" name={panelText('arrival.the_swarm')} total={w.total} most={most} />
       </div>
-      <div class="bsum-odds" data-testid="battle-summary-odds">
-        {oddsText(s)}
-      </div>
+      {s.looks && (
+        <div class="bsum-looked" data-testid="battle-summary-looked" data-looks={s.looks}>
+          {lookedText(s)}
+        </div>
+      )}
       <div class="bsum-sides">
         <Column side="earth" rows={e.rows} total={e.total} row={earthRow} />
         <Column side="swarm" rows={w.rows} total={w.total} row={swarmRow} />

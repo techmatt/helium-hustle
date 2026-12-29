@@ -25,7 +25,7 @@ calendar untouched), multiplies its hull and fire, and each intel rank
 adds `intel_extra` units of each named type to the wave, for at most `intel_extra_ranks` ranks (a third of
 each type by strength, as the waves are).
 Its seed is drawn from the game's seed, the timeline's number and the wave's (no hidden
-fortune since 281: [arrival-fleets.md](arrival-fleets.md), *Odds*). The battle ends
+fortune since 281: [arrival-fleets.md](arrival-fleets.md), *Strength left after a wave*). The battle ends
 when one side is wiped out (the mothership's fall ends its wave); one not over by the battle's
 `max_ticks` (600 s) counts as lost. The survivors keep their hull; the dead leave the fleet.
 
@@ -54,7 +54,7 @@ unfinished: the timeline ends
 **Timeline 1's loss is certain** (Matt, 299): in timeline 1 only, wave 1 never ends while
 Earth has a ship: each time its field is cleared, it spawns again after the wave gap
 (`BattleStart.endless`, `battle::step_by`), until Earth's fleet is gone. The repeats are not
-in the wave's displayed strength, the odds or Armada's `fleet_share`, and never come in a later
+in the wave's displayed strength or Armada's `fleet_share`, and never come in a later
 timeline; the replay rebuilds them from the same `BattleStart`.
 
 **A wave beaten**: the calendar runs on. Production goes on as before the arrival (ships
@@ -77,14 +77,14 @@ timeline starts in Act 3, from 2100.
 (278: every target an attack can take, as against a swarm; 258 divided each by its targets;
 `battle::unit_strength`; repair none; colors and reach ignored), times one display
 scale, `waves.strength_scale` in `configs/battle.json` (281, Matt: small numbers; 355, Matt: wave 1's
-base strength, at intel rank 0, reads 100, so rising intel shows as wave 1 above 100, and it is refit when `swarm_scale` moves; it moves no ratio, odds or
+base strength, at intel rank 0, reads 100, so rising intel shows as wave 1 above 100, and it is refit when `swarm_scale` moves; it moves no ratio or
 outcome; estimates are kept unrounded), times its side's strength: Earth's combat strength
 (ship tech included) or the swarm's at its intel rank (`swarm_scale` times intel's,
 `scouts::arrival_strength`). A
 side's is its units' summed: Earth's fleet now (`scouts::fleet_strength`, one estimate for
 the rules and the Space screen since 348: each ship weighed by √ of its hull share now, as the
-battle summary weighs each by the share it began the wave with), times the fleet's mix
-([arrival-fleets.md](arrival-fleets.md), *The mix*; 542), a wave's its
+battle summary weighs each by the share it began the wave with), combined over its three colors
+([arrival-fleets.md](arrival-fleets.md), *Strength by color*; 542, 555), a wave's its
 units plus intel's extra ones at today's rank, times the wave's **threat**
 (`scouts::wave_strength`; 278, each wave row's `threat`: how it comes in and its numbers'
 worth past its units' strength, calibrated on played fights so an even ratio is an even
@@ -103,9 +103,9 @@ levers that day (`FightLevers`: the alert level's fill, shipyard output's level 
 and ship tech, each with the most the timeline could still reach: `scouts::levers`). The
 view replays each from its start and ends as the rules did.
 
-## Colors, the mix, odds and ship costs
+## Colors, strength left and ship costs
 
-The three colors, the mix rule, the shown odds and what a ship costs: [arrival-fleets.md](arrival-fleets.md).
+The three colors, how they combine, the strength left after a wave and what a ship costs: [arrival-fleets.md](arrival-fleets.md).
 
 ## Actions
 
@@ -121,7 +121,9 @@ None. The debug timeline's cheats ([cheats.md](cheats.md)): `warships {count}` a
 | `wave_gap_repairs` | 0.1 | 0 to 100 | The gap from one arrival wave to the next, in full repairs (repair_days): 0.1 mends a tenth of a hull by the next wave, at least a day. |
 | `intel_extra` | drone 1.44, lancer 0.33, monolith 0.17 | 0 to 1000 | Units of each named enemy type each intel rank adds to every arrival wave (a rank's total rounded to whole units; sized to add as much strength of each). |
 | `intel_extra_ranks` | 4 | 0 to 1000 | The most intel ranks that add units to an arrival wave. |
-| `ratio_for_90` | 1.1 | 1.01 to 10 | The strength ratio (the battle summary's, Earth's over the wave's) an arrival wave is won at about 9 times in 10, as the battle measures on its own (no hidden luck; 542's fit on played careers); ratio 1 is a coin flip. |
+| `left_power` | 2.4 | 1 to 10 | The power of the estimate of a fleet's strength left after an arrival wave: (fleet^power - wave^power)^(1/power); display only, the battle never reads it. |
+| `looks_clear` | 1.25 | 1 to 10 | A wave shows as a clear win from this many times its strength up. |
+| `looks_lost` | 0.95 | 0 to 1 | A wave shows as likely lost below this many times its strength. |
 <!-- /params -->
 
 ## Content
@@ -131,7 +133,7 @@ None. The debug timeline's cheats ([cheats.md](cheats.md)): `warships {count}` a
 Encounter's `wave_won` (1), 2.6 Silence the Resonator's `battle_won`. Fixed in code (`arrival.rs`): the `swarm_arrived` flag.
 
 **Tests pinned to battle numbers** (a rescale or cost refit checks these first, 233 and 239
-found them only in the full lane): `tests/battle.rs` (ships of a size equal, the mix rule against played
+found them only in the full lane): `tests/battle.rs` (ships of a size equal, the combined strength against played
 fights, every wave a third of each type, the fleet's closed form and build time),
 `tests/arrival.rs` (`STRONG` warships beat all three waves from timeline 2, 4 fall in wave 1;
 timeline 1 falls even with `STRONG`),

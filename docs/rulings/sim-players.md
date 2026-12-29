@@ -37,7 +37,7 @@ split from [sim.md](sim.md) (188). What each knob named here is (`table_hold`, `
   of everything. Excess resources go toward the single current objective (the main quest's
   next step, or a project). Plain rules for research, retirement, ideology and programs.
   *(default, 299; the prompt asks for "a simple rule")* Ships: once the Ships group opens,
-  the color the fleet's mix strip shows least of, its heavy if one can be finished, else its light (Matt, 542:
+  the color the fleet strip shows weakest, its heavy if one can be finished, else its light (Matt, 542:
   the new rule used plainly, no tuning; `ships::ship_project`), funded from what the projects that pay and the next purchase
   leave (no least share of income since 519), every completion again; excess funding left on. *(default, 378)*
   Only a class whose credits still owed the timeline's earning pace can pay by the arrival

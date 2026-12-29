@@ -190,7 +190,7 @@ steps.D = async () => {
   for (const [name, kinds] of Object.entries(FLEETS)) {
     await edited('mid_act2', `(g) => { ${base} g.saga.timeline.swarm.ships = ${q(kinds)}.map((k, i) => ship(k, '500.000000', i === 0)); g.run.resources.credits = '50000.000000'; }`);
     const mix = await view('v.fleet_mix');
-    note('D', `${name} mix`, [mix.factor, mix.short.map((c) => c.id), mix.parts.map((p) => [p.color?.id ?? null, p.share])]);
+    note('D', `${name} mix`, [mix.strength, mix.short.map((c) => c.id), mix.parts.map((p) => [p.color.id, p.strength])]);
     note('D', `${name} strip`, await evaluate(`(() => { const e = document.querySelector('[data-testid="fleet-mix"]'); return e ? [e.innerText, e.dataset.tip] : null; })()`));
     await d.panel('space');
     await sleep(300);

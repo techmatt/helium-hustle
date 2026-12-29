@@ -476,25 +476,44 @@ fn colors_set_damage_and_target_order() {
     assert_eq!(hull_of(&b, 100), hull("drone") - shot(&r, "picket"));
 }
 
-/// 542 (Matt): the mix rule. Every 2% of the fleet a color falls short of an even part costs 1%
-/// of its strength: 100% for three even colors, 83% for two, 67% for one. A ship with no
-/// color fills `neutral_fill` of an even mix's part, so a fleet of them counts as one color.
+/// 555 (Matt): a fleet has a strength in each color and one combined, their soft average: three
+/// colors of 100 make 100, two of 150 make 82, 200 and 100 make 80, one of 300 makes 58. A ship with no
+/// color adds to every color alike.
 #[test]
-fn the_mix_rule() {
+fn three_colors_combine_into_one_strength() {
     let r = rules();
-    let factor = |parts: &[(&str, i64)]| {
+    let whole = |x: Fx| x.round_whole().floor_int();
+    // Ships' strength by type, to each color's strength and the combined one.
+    let read = |parts: &[(&str, i64)]| {
         let mut m = Mix::new(&r);
         parts.iter().for_each(|&(k, n)| m.add(&r, k, Fx::from_int(n)));
-        (m.factor(&r) * Fx::from_int(100)).round_whole().floor_int()
+        (m.colors(&r).into_iter().map(whole).collect::<Vec<_>>(), whole(m.strength(&r)))
     };
-    assert_eq!(factor(&[("tender", 10), ("hornet", 10), ("carrier", 10)]), 100);
-    assert_eq!(factor(&[("tender", 10), ("ranger", 10)]), 83);
-    assert_eq!(factor(&[("cutter", 10)]), 67);
-    assert_eq!(factor(&[("picket", 10)]), 67);
-    assert_eq!(factor(&[("aegis", 10), ("tender", 5), ("hornet", 5)]), 83);
-    // A color past its third takes nothing more than what the others lack.
-    assert_eq!(factor(&[("tender", 50), ("hornet", 25), ("cutter", 25)]), 92);
-    assert_eq!(Mix::new(&r).factor(&r), Fx::ONE, "no fleet has nothing to lose");
+    let of = |industry: i64, space: i64, society: i64| {
+        let mut m = Mix::new(&r);
+        m.color = [industry, space, society].map(|x| Fx::ONE.mul_ratio(x, 3)).to_vec();
+        whole(m.strength(&r))
+    };
+    assert_eq!([of(100, 100, 100), of(150, 150, 0), of(200, 100, 0), of(300, 0, 0)], [100, 82, 80, 58]);
+    // No color is special.
+    assert_eq!([of(0, 300, 0), of(0, 0, 300), of(0, 200, 100), of(100, 0, 200)], [58, 58, 80, 80]);
+    assert_eq!(read(&[("tender", 40), ("ranger", 40), ("cutter", 40)]), (vec![120; 3], 120));
+    let plain = whole(r.cfg.colors.neutral_strength.mul_int(100));
+    assert_eq!(read(&[("picket", 100)]), (vec![plain; 3], plain), "no color: a bit under two thirds, spread evenly");
+    assert_eq!(read(&[]), (vec![0; 3], 0));
+    // An even fleet reads its ships' own strength exactly.
+    let mut even = Mix::new(&r);
+    ["dreadnought", "hornet", "carrier"].iter().for_each(|k| even.add(&r, k, Fx::parse("12.345678").unwrap()));
+    assert_eq!((even.strength(&r), even.factor(&r)), (even.total(), Fx::ONE));
+    // Another ship of any type always adds, most in the weakest color.
+    let with = |k: &str| {
+        let mut m = Mix::new(&r);
+        [("tender", 60), ("hornet", 30), ("cutter", 10), (k, 5)]
+            .iter()
+            .for_each(|&(k, n)| m.add(&r, k, Fx::from_int(n)));
+        m.strength(&r)
+    };
+    assert!(with("cutter") > with("hornet") && with("hornet") > with("tender") && with("tender") > with("picket"));
 }
 
 /// The smallest combat strength of a few at which `fleet` wins most of its fights against `r`'s wave 2.
@@ -531,11 +550,11 @@ fn needs(r: &Rules, fleet: &[String]) -> Fx {
 }
 
 /// 542's bar: at equal strength before the mix, against wave 2, three even colors beat every
-/// even two, which beat a single color on average, and the mix rule is right within 7 points on
+/// even two, which beat a single color on average, and the soft average (555) is right within 8 points on
 /// average for two colors and for one; and each color does best against a wave of only the type it beats.
 #[test]
 #[ignore = "slow lane: ~600 battles (~2 s)"]
-fn played_fights_bear_the_mix_rule_out() {
+fn played_fights_bear_the_combined_strength_out() {
     let r = rules();
     let of = |list: &[(&str, usize)]| needs(&r, &ships(list)).to_f64();
     let even = of(&[("tender", 4), ("hornet", 4), ("cutter", 4)]);
@@ -545,7 +564,7 @@ fn played_fights_bear_the_mix_rule_out() {
     let mean = |x: [f64; 3]| x.iter().sum::<f64>() / 3.0;
     assert!(two.iter().all(|x| *x < 0.97), "{two:?}");
     assert!(mean(one) < mean(two) - 0.05, "{one:?} {two:?}");
-    assert!((mean(two) - 0.83).abs() < 0.07 && (mean(one) - 0.67).abs() < 0.07, "{one:?} {two:?}");
+    assert!((mean(two) - 0.82).abs() < 0.08 && (mean(one) - 0.58).abs() < 0.08, "{one:?} {two:?}");
     for (foe, n, best) in [("monolith", 9, "tender"), ("lancer", 18, "hornet"), ("drone", 78, "cutter")] {
         let mut only = r.clone();
         only.cfg.waves.list[1].units = vec![crate::battle::config::WaveUnits { unit: foe.into(), count: n }];

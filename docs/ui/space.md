@@ -40,11 +40,11 @@ day, what built it and its fill); Esc, a click outside or a second click closes 
 
 ## The cards
 
-**The fleet mix strip** (Matt, Dec 28; 542; `FleetMix.tsx`), at the top of the cards and of the
-Projects page's Ships group: one bar in the three tracks' colors, each part with its color's
-mark and share by strength, the mix percent and the colors it has least of (none named when level). From
+**The fleet strip** (Matt, Dec 28; 542, 555; `FleetMix.tsx`), at the top of the cards and of the
+Projects page's Ships group: the combined strength ("with ships being built" while there are some), one bar in the three tracks'
+colors, each part with its color's mark and strength, and the colors it has least of (none named when level). From
 the engine's `fleet_mix`: Earth's ships and yours, those under construction included. Its hover: each
-color's share split into Earth's and yours, the rule, and what Earth lays down next. **Ship cards**
+color's strength split into Earth's and yours, how they combine, and what Earth lays down next. **Ship cards**
 (`ShipColor`) wear their color, name the swarm type they deal double to and the one they deal half
 to, and the ones in the shortest color carry a "Most needed" tag.
 
@@ -58,10 +58,10 @@ type, progress, ETA at today's output, so small and big ships show different ETA
 sentence lists each open type's build time; the fleet as art by type; dropdown: the open
 types, the next keel, the ship points retired runs' last credits gave, those unspent and that they top up the ships under construction, 526, 528), **Strength matchup** ("Our fleet N · Wave K ≈ M", the strength estimates of
 [rules/arrival.md](../rules/arrival.md); Matt, Dec 12, 344: the fleet at the hull it has now, as
-a battle summary counts it, and the next wave to come, none once the last is beaten; quest 2.4's
+a battle summary counts it, and the next wave to come, none once the last is beaten; a wave after the first that was never fought is "Wave K: ?", 555; quest 2.4's
 measure is the same fleet estimate (348) against wave 1; intel's rank, its bar and "+N a day
 from K scouts"; the next wave's makeup by the three types, each in the color that beats it (542);
-dropdown: the other waves' makeup, how the estimate counts, our combat strength ×A, the swarm's at the arrival
+dropdown: the makeup of the other waves already fought, how the estimate counts, our combat strength ×A, the swarm's at the arrival
 (its scale times intel rank's, the multiplier Wave 1's estimate uses, 329), ship tech's rows
 and intel's sources) and **Scouts here** (hull,
 status, time until each teleports away; dropdown: the scouts gone). Nothing on it is an
@@ -69,6 +69,23 @@ action. **Key beats** (`Beats.tsx`): a scout flight's coming (355: "flight" for 
 battle starting show a banner across the top of every view (about 6 s, three at most;
 clicks pass through to the controls under it, 297), from the engine's activity notes, dropped while a scene, story page or summary tells
 the moment (252); the Space tile pulses while scouts are here.
+
+## The battle ahead
+
+From timeline 2 two small buttons over the field, **Watch** and **Battle ahead** (Matt, Dec 29; 555;
+`BattleAhead.tsx`, from the engine's `swarm.battle.ahead`), swap the field for a page of numbers and still bars;
+the cards stay. In timeline 1 there are no buttons, since its wave can't be won.
+
+- **Your fleet, if the swarm came today:** the ships at Earth now, a line saying that the ones under construction aren't
+  counted, a bar for each color and one for the combined strength.
+- **A row for each wave.** Met in any timeline: its strength at today's intel, how much of it is intel's, the word (clear
+  win, too close to call, likely lost) and the strength the fleet would have left if it won; the next row starts from that,
+  mended. Past a wave it isn't expected to survive: "Your fleet isn't expected to get this far." Never met: "?",
+  and no estimate past it.
+- **During the arrival,** between waves: beaten waves read "Beaten" and the rest are estimated from
+  the fleet as it stands. While a wave plays, the fight takes the screen as below.
+
+Browser check: `experiments/results/555_fleet_strength_and_battle_view/check.mjs`.
 
 ## The arrival
 

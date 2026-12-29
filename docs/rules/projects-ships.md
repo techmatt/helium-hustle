@@ -11,7 +11,7 @@ always better value) and AEGIS, each with
 `group: "ships"`: the Projects screen shows them in their own collapsible **Ships** group,
 between Global and Forever, as compact cards (its ship's picture, color and size, the types it beats and is weak to, "Most needed" while the
 fleet has the least of its color, how many built this timeline, the funding rows), under the fleet's mix strip
-([arrival-fleets.md](arrival-fleets.md), *The mix*). A Ships-group row is checked at load: one `ship` reward, scope
+([arrival-fleets.md](arrival-fleets.md), *Strength by color*). A Ships-group row is checked at load: one `ship` reward, scope
 `timeline`, and no cost growth.
 
 - **Opened** by `quest_active`

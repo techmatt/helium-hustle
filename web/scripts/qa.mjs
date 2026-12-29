@@ -29,7 +29,7 @@
 //              one loading off its index row's quest, run or day, unpaused, marked stale or
 //              under an earlier quest's popup or a scene; Set current quest's scout letting
 //              a speed or Autoplay On through, or Stop during it unsaid
-//   text       (also) Act 2's ended arrival wave: no battle summary, its odds not in their form,
+//   text       (also) Act 2's ended arrival wave: no battle summary, how it looked not in its form,
 //              a column not adding up to its total, a broken figure, a loss without a reason or what would help, a win with either;
 //              every check (also) on each Cortex node's hover tip in scenario cortex
 //   text       (also) scenario speculator_crowd played to its next speculator wave: the wave's
@@ -954,7 +954,7 @@ async function pass(seed, width, theme, others = []) {
         }
       } else if (kind === 'summary') await capture('act2-run-summary');
     };
-    /** The battle summary (273, 528) on an ended wave: shown, its odds in their form, each
+    /** The battle summary (273, 528) on an ended wave: shown, how it looked in its form, each
      * column adding up to its total and to its bar's figure, a reason and what would help
      * exactly when lost, no broken figure (415: no takeover Pause/Resume left to check
      * beside a fight). */
@@ -967,18 +967,19 @@ async function pass(seed, width, theme, others = []) {
           const vals = [...(el?.querySelectorAll('[data-row] .bsum-val') ?? [])].map((x) => n(x.textContent));
           return { id, sum: vals.reduce((a, b) => a + b, 0), total: n(el?.querySelector('.bsum-total .bsum-val')?.textContent), big: n(t('.bsum-big-' + id)) };
         };
-        return { all: t('[data-testid="battle-summary"]'), odds: (t('[data-testid="battle-summary-odds"]') ?? '').trim(),
+        return { all: t('[data-testid="battle-summary"]'), looked: (t('[data-testid="battle-summary-looked"]') ?? '').trim(),
           sides: [side('earth'), side('swarm')], why: t('[data-testid="battle-summary-why"]'), helps: t('[data-testid="battle-summary-helps"]'),
           head: t('.space-result-head') ?? t('.battle-ending-head') };
       })()`);
       if (!r.all) return note('text', 'the battle summary: none on an ended wave');
-      if (!/^You had (about an? \d+%|less than a 5%|more than a 95%) chance\.$/.test(r.odds)) note('text', `the battle summary's odds read "${r.odds}"`);
       for (const x of r.sides) if (x.sum !== x.total || x.total !== x.big) note('text', `the battle summary: ${x.id}'s rows add to ${x.sum}, its total reads ${x.total}, its bar ${x.big}`);
       if (/undefined|NaN|\[object|Infinity/.test(r.all)) note('text', `the battle summary: a broken figure: ${r.all.slice(0, 160)}`);
       const lost = /falls/i.test(r.head ?? '');
       // An endless wave (rules/arrival.md) says that no fleet could have won, so nothing would help.
       const endless = /No fleet could have won/.test(r.why ?? '');
       if (lost && (!r.why || (!r.helps && !endless))) note('text', `the battle summary: a lost wave without ${r.why ? 'what would help' : 'a reason'}`);
+      // 555: how the wave looked beforehand; nothing on an endless one.
+      if (endless ? r.looked : !/^This looked (like a clear win, with about [\d,]+ strength left|too close to call(, with about [\d,]+ strength left if you won)?|likely to be lost)\.$/.test(r.looked)) note('text', `the battle summary: how it looked reads "${r.looked}"`);
       if (!lost && (r.why || r.helps)) note('text', `the battle summary: a won wave names a reason: ${(r.why ?? r.helps).slice(0, 120)}`);
     };
     const clear = (until) => page.clearModals({ until, on: onModal });

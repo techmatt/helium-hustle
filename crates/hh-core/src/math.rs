@@ -36,16 +36,30 @@ pub fn on_circle(radius: Fx, turns: Fx) -> (Fx, Fx) {
     (Fx::from_f64(r * libm::cos(a)), Fx::from_f64(r * libm::sin(a)))
 }
 
-/// The odds a battle at strength ratio `ratio` is won (278, arrival-fleets.md *Odds*): `r^k / (1 +
-/// r^k)`, `k = ln 9 / ln ratio_for_90`, so ratio 1 is even and `ratio_for_90` wins 9 in 10.
-/// `ratio_for_90` must be above 1; a ratio of 0 or less has no chance.
-pub fn win_odds(ratio: Fx, ratio_for_90: Fx) -> Fx {
-    if ratio <= Fx::ZERO {
+/// The soft average of `xs` (555, arrival-fleets.md *Strength by color*):
+/// `(Σ w·x^power / Σ w) ^ (1 / power)`, 0 when every `x` is 0 (none may be below it). Equal ones
+/// average to themselves exactly.
+pub fn soft_mean(xs: &[Fx], weights: &[Fx], power: Fx) -> Fx {
+    let most = xs.iter().copied().fold(Fx::ZERO, Fx::max);
+    let all: f64 = weights.iter().map(|w| w.to_f64()).sum();
+    if most <= Fx::ZERO || all <= 0.0 {
         return Fx::ZERO;
     }
-    let k = libm::log(9.0) / libm::log(ratio_for_90.to_f64());
-    let rk = libm::pow(ratio.to_f64(), k);
-    Fx::try_from_f64(rk / (1.0 + rk)).unwrap_or(Fx::ONE).min(Fx::ONE)
+    let p = power.to_f64();
+    // Each over the greatest, so equal ones are 1 whatever the power.
+    let sum: f64 = xs.iter().zip(weights).map(|(x, w)| w.to_f64() * libm::pow(x.to_f64() / most.to_f64(), p)).sum();
+    most * Fx::try_from_f64(libm::pow(sum / all, 1.0 / p)).unwrap_or(Fx::ONE).min(Fx::ONE)
+}
+
+/// The strength a fleet of `fleet` has left after beating a wave of `wave` (555, arrival-fleets.md
+/// *Strength left after a wave*): `(fleet^power − wave^power) ^ (1 / power)`, 0 when the wave is as strong.
+pub fn strength_left(fleet: Fx, wave: Fx, power: Fx) -> Fx {
+    if fleet <= wave || fleet <= Fx::ZERO {
+        return Fx::ZERO;
+    }
+    let p = power.to_f64();
+    let share = libm::pow(1.0 - libm::pow(wave.max(Fx::ZERO).to_f64() / fleet.to_f64(), p), 1.0 / p);
+    fleet * Fx::try_from_f64(share).unwrap_or(Fx::ONE).min(Fx::ONE)
 }
 
 /// How many points fit round a circle of `radius` at least `spacing` apart along its

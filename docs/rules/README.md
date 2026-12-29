@@ -1,6 +1,6 @@
 # Rules
 
-The rules as implemented, rules revision **242** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
+The rules as implemented, rules revision **243** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
 History: [../rules-history.md](../rules-history.md).
 
 Act 1 is the Godot build's **Arc 1** ported into `hh-core` (revisions 2 and 3; where its
@@ -39,7 +39,7 @@ as are content's base costs of buildings, commands, research and projects ([cost
 | `cortex` | `placeholder` | [cortex.md](cortex.md) | Insight from Introspect, talent points, the Cortex tree and its talents, the Talents library. |
 | `earth_tech` | `placeholder` | [earth_tech.md](earth_tech.md), [earth_tech_rows.md](earth_tech_rows.md) | Act 2's Earth Tech: tracks, the funnel, Proving Grounds, track levers, upgrades; how the special rows work (the grid: [../tables/earth-tech.md](../tables/earth-tech.md)). |
 | `scouts` | `draft` | [scouts.md](scouts.md), [production.md](production.md) | The swarm's scouts before the arrival, its intel, the alert level; shipyard output, the shipyards and ship tech. |
-| `arrival` | `waves` | [arrival.md](arrival.md), [arrival-fleets.md](arrival-fleets.md) | The arrival's three waves, repair between them, the fall or the mothership destroyed; the shown odds, the ships' colors and the mix, ship costs. |
+| `arrival` | `waves` | [arrival.md](arrival.md), [arrival-fleets.md](arrival-fleets.md) | The arrival's three waves, repair between them, the fall or the mothership destroyed; a fleet's strength by color and what a wave leaves of it, ship costs. |
 
 **The design lists** (Cortex talents, the Earth Tech grid, achievements, ideology milestones) are
 generated tables: [../tables/](../tables/README.md). The module pages hold the mechanics only.

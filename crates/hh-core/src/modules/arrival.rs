@@ -12,6 +12,7 @@
 //! (`career::retire_blocker`); a forced one brings the AI back online with no gap. Every
 //! number is a placeholder.
 
+use serde::Serialize;
 use std::collections::BTreeMap;
 
 use super::{param, ModuleDef, ParamKind as K, VariantDef};
@@ -34,7 +35,9 @@ pub static DEF: ModuleDef = ModuleDef {
             param("wave_gap_repairs", K::Fx, Some(("0", "100")), "the gap from one arrival wave to the next, in full repairs (repair_days): 0.1 mends a tenth of a hull by the next wave, at least a day"),
             param("intel_extra", K::FxMap, Some(("0", "1000")), "units of each named enemy type each intel rank adds to every arrival wave (a rank's total rounded to whole units; sized to add as much strength of each)"),
             param("intel_extra_ranks", K::Int, Some(("0", "1000")), "the most intel ranks that add units to an arrival wave"),
-            param("ratio_for_90", K::Fx, Some(("1.01", "10")), "the strength ratio (the battle summary's, Earth's over the wave's) an arrival wave is won at about 9 times in 10, as the battle measures on its own (no hidden luck; 542's fit on played careers); ratio 1 is a coin flip"),
+            param("left_power", K::Fx, Some(("1", "10")), "the power of the estimate of a fleet's strength left after an arrival wave: (fleet^power - wave^power)^(1/power); display only, the battle never reads it"),
+            param("looks_clear", K::Fx, Some(("1", "10")), "a wave shows as a clear win from this many times its strength up"),
+            param("looks_lost", K::Fx, Some(("0", "1")), "a wave shows as likely lost below this many times its strength"),
         ],
         rng: &[],
     }],
@@ -46,7 +49,9 @@ pub struct Params {
     pub wave_gap_repairs: Fx,
     pub intel_extra: BTreeMap<String, Fx>,
     pub intel_extra_ranks: i64,
-    pub ratio_for_90: Fx,
+    pub left_power: Fx,
+    pub looks_clear: Fx,
+    pub looks_lost: Fx,
 }
 
 impl Params {
@@ -56,11 +61,10 @@ impl Params {
             wave_gap_repairs: mc.fx("wave_gap_repairs"),
             intel_extra: mc.fx_map("intel_extra"),
             intel_extra_ranks: mc.int("intel_extra_ranks"),
-            ratio_for_90: mc.fx("ratio_for_90"),
+            left_power: mc.fx("left_power"),
+            looks_clear: mc.fx("looks_clear"),
+            looks_lost: mc.fx("looks_lost"),
         };
-        if p.ratio_for_90 <= Fx::ONE {
-            return Err("config: arrival: ratio_for_90 must be above 1".into());
-        }
         let cfg = &battle::shipped().cfg;
         if p.intel_extra.keys().any(|k| !cfg.enemy(k).is_some_and(|e| !e.boss)) {
             return Err(
@@ -119,10 +123,46 @@ pub fn wave_seed(seed: u64, timeline: u32, wave: u32) -> u64 {
     u64::from(crate::hash::fnv1a64(format!("{seed}:battle:{timeline}:{wave}").as_bytes()) as u32)
 }
 
-/// The odds of winning a wave at strength ratio `ratio` (the battle summary's, 278): the
-/// battle's own measured spread (281), with no hidden luck added.
-pub fn win_odds(r: &Rules, ratio: Fx) -> Fx {
-    crate::math::win_odds(ratio, r.p.arrival.ratio_for_90)
+/// The strength a fleet of combined strength `fleet` would have left after a wave of `wave`
+/// (555, Matt): an estimate, 0 when the wave is as strong. Display only.
+pub fn strength_left(r: &Rules, fleet: Fx, wave: Fx) -> Fx {
+    crate::math::strength_left(fleet, wave, r.p.arrival.left_power)
+}
+
+/// `left`, the strength a fleet of `fleet` has after a wave, as the next wave would find it (555):
+/// the gap mends `wave_gap_repairs` of every hull, and strength goes by a hull's square root, so
+/// it adds about half that share of what is left, up to the fleet as it was.
+pub fn strength_mended(r: &Rules, left: Fx, fleet: Fx) -> Fx {
+    (left + left * r.p.arrival.wave_gap_repairs.mul_ratio(1, 2)).min(fleet)
+}
+
+/// How a wave looks for a fleet, in a word (555, Matt; the page's words: `panels.json`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Looks {
+    Clear,
+    Close,
+    Lost,
+}
+
+/// How a wave of strength `wave` looks for a fleet of `fleet`: by the ratio of the two, against
+/// `looks_clear` and `looks_lost`. Display only.
+pub fn looks(r: &Rules, fleet: Fx, wave: Fx) -> Looks {
+    let p = &r.p.arrival;
+    if fleet > Fx::ZERO && fleet >= wave * p.looks_clear {
+        Looks::Clear
+    } else if fleet > Fx::ZERO && fleet >= wave * p.looks_lost {
+        Looks::Close
+    } else {
+        Looks::Lost
+    }
+}
+
+/// Wave `wave` has been fought in this timeline or an ended one, won or lost.
+pub fn met(g: &GameState, wave: u32) -> bool {
+    let is = |f: &WaveFight| f.wave == wave;
+    g.saga.timeline.as_ref().is_some_and(|t| t.battle.fights.iter().any(is))
+        || g.saga.history.iter().any(|h| h.battles.iter().any(is))
 }
 
 /// The swarm arrives today (`timeline::arrive`, when no draft victory or repel takes the

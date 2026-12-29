@@ -31,6 +31,7 @@ import { Term } from './HelpCard';
 import { tip } from './helpText';
 import { fitCanvas } from './battleDraw';
 import { FleetMix, WaveMix } from './FleetMix';
+import { BattleAheadView } from './BattleAhead';
 import { panelText } from '../panelText';
 
 /** The takeover the `space` nav tile opens (its tile shows from the career's first scout). */
@@ -422,7 +423,7 @@ function Matchup({ sw }: { sw: SwarmView }) {
       term="fleet"
       big={
         // 258: the fleet strength estimate (each ship's √(hull × fire) at the hull it has now, 344,
-        // times the fleet's mix, 542) against the next wave at today's intel.
+        // combined over the fleet's three colors, 555) against the next wave at today's intel.
         <span {...tip(panelText('space.strength_help'))}>
           <span class="space-earth-text" data-testid="space-fleet-strength"><PanelLine id="space.our_fleet" vars={{ strength: num(sw.fleet_strength, 0) }} />
           </span>
@@ -430,7 +431,7 @@ function Matchup({ sw }: { sw: SwarmView }) {
             <>
               <span class="space-vs"> · </span>
               <span class="space-swarm-text" data-testid="space-next-wave-strength">
-                Wave {sw.next_wave} ≈ {num(sw.next_wave_strength, 0)}
+                {sw.next_wave_strength === null ? panelText('space.wave_unknown', { wave: sw.next_wave }) : panelText('space.wave_known', { wave: sw.next_wave, strength: num(sw.next_wave_strength, 0) })}
               </span>
             </>
           )}
@@ -550,6 +551,8 @@ function Battle({ s }: { s: Store }) {
 }
 
 export function SpaceView({ s }: { s: Store }) {
+  // 555: the field, or the battle ahead (once timeline 1 is over).
+  const [wantAhead, setWantAhead] = useState(false);
   if (battleNow(s)) return <Battle s={s} />;
   const v = s.view;
   const sw = v.swarm;
@@ -559,6 +562,8 @@ export function SpaceView({ s }: { s: Store }) {
         <PanelLine id="space.no_scout" />
       </p>
     );
+  const ahead = sw.battle.ahead;
+  const showAhead = wantAhead && ahead !== null;
   return (
     <div class="space" data-testid="space-view">
       <div class="space-cards">
@@ -568,9 +573,24 @@ export function SpaceView({ s }: { s: Store }) {
         <Matchup sw={sw} />
         <Scouts sw={sw} v={v} />
       </div>
-      <div class="space-main">
-        <Field sw={sw} />
-        <Overlay sw={sw} v={v} />
+      <div class="space-right">
+        {ahead && (
+          <div class="mode-toggle" role="tablist" aria-label="Space">
+            {([false, true] as const).map((x) => (
+              <button type="button" key={String(x)} role="tab" data-testid={x ? 'space-tab-ahead' : 'space-tab-watch'} aria-selected={showAhead === x} class={showAhead === x ? 'active' : ''} onClick={() => setWantAhead(x)}>
+                {panelText(x ? 'space.tab_ahead' : 'space.tab_watch')}
+              </button>
+            ))}
+          </div>
+        )}
+        {showAhead ? (
+          <BattleAheadView a={ahead} begun={sw.battle.begun} />
+        ) : (
+          <div class="space-main">
+            <Field sw={sw} />
+            <Overlay sw={sw} v={v} />
+          </div>
+        )}
       </div>
     </div>
   );

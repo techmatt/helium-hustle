@@ -11,7 +11,7 @@ rules (docs/rulings/sim.md); each knob in one line:
   choose those next classes, and are the whole rule for medium and casual, which pay a second class beside the
   first once credits pile up (`beside`, 519; casual since 545).
 - **Ships** (299): once the Ships group is open and the table's project is not, an open
-  repeatable class is funded (542, `ships::ship_project`: of the color the fleet's mix strip shows
+  repeatable class is funded (542, `ships::ship_project`: of the color the fleet strip shows
   least of, its heavy if that is open and can be finished, else its light) from what the objective's project, the projects that pay and the next purchase leave, every
   completion again (299).
   `ship_finish` (335, on): a class already paid into is funded until done before another,

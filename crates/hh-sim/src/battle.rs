@@ -32,6 +32,12 @@ pub const USAGE: &str = "\
                                                    fights against wave W (default 2; --against: these units in place of the wave's),
                                                    its own strength and mix, the wave's, and its worth: the wave's strength over the
                                                    even one
+  hh-sim battle left --fleets FILE.json [--at 1.0,1.2,1.5] [--rank R] [--config F] [--game-config G]
+                     [--seeds N] [--first-seed S] [--threads T] [--json]
+                                                   (555) each fleet against each wave alone, whole, at each ratio of its combined
+                                                   strength to the wave's (reached by combat strength): the share won, the strength
+                                                   left as played (its mean, a loss 0) beside `arrival::strength_left`'s, both again
+                                                   after the gap's repair, and how the page words the fight (`arrival::looks`)
 FLEET: [--config F (default configs/battle.json)] [--cs X (combat strength, default 1)]
        --industry I --days D [--unlocked a,b]: what I points a day build in D days (unlocked default: every colored type)
 ";
@@ -55,6 +61,8 @@ struct Opts {
     /// `battle even`: the wave fought, and units in place of its own.
     wave: usize,
     against: Vec<WaveUnits>,
+    /// `battle left`: the strength ratios fought at.
+    at: Vec<Fx>,
     /// The options given, for refusing one a subcommand doesn't read.
     given: Vec<String>,
 }
@@ -76,6 +84,7 @@ fn parse(args: &[String]) -> Result<Opts, Fail> {
         game_config: crate::BASELINE.into(),
         wave: 2,
         against: Vec::new(),
+        at: vec![Fx::ONE, Fx::ONE.mul_ratio(12, 10), Fx::ONE.mul_ratio(15, 10)],
         given: Vec::new(),
     };
     let mut it = args.iter();
@@ -102,6 +111,12 @@ fn parse(args: &[String]) -> Result<Opts, Fail> {
                     let bad = || Fail::Usage(format!("--against: {one:?} is not unit=count"));
                     let (unit, n) = one.split_once('=').ok_or_else(bad)?;
                     o.against.push(WaveUnits { unit: unit.into(), count: n.parse().map_err(|_| bad())? });
+                }
+            }
+            "--at" => {
+                o.at = crate::list(&val()?).into_iter().map(fx).collect::<Result<_, _>>()?;
+                if o.at.iter().any(|x| *x <= Fx::ZERO) {
+                    return usage("--at: ratios above 0");
                 }
             }
             "--per-wave" => o.per_wave = true,
@@ -169,7 +184,7 @@ fn play_one(rules: &Rules, start: &BattleStart) -> Result<Played, String> {
 
 pub fn run(args: &[String]) -> Result<String, Fail> {
     let Some((sub, rest)) = args.split_first() else {
-        return usage("battle: fleet, arrival or even");
+        return usage("battle: fleet, arrival, even or left");
     };
     let o = parse(rest)?;
     let rules = Rules::from_json(&read(&o.config)?).map_err(|e| Fail::Usage(format!("{}: {e}", o.config)))?;
@@ -200,6 +215,21 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
                 "--rank",
                 "--wave",
                 "--against",
+                "--seeds",
+                "--first-seed",
+                "--threads",
+                "--json",
+            ],
+        )?,
+        "left" => refuse_unread(
+            &o,
+            sub,
+            &[
+                "--config",
+                "--game-config",
+                "--fleets",
+                "--rank",
+                "--at",
                 "--seeds",
                 "--first-seed",
                 "--threads",
@@ -237,6 +267,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
         }
         "arrival" => arrival(&o, &rules),
         "even" => even(&o, rules),
+        "left" => left(&o, &rules),
         other => usage(format!("battle: unknown subcommand {other:?}")),
     }
 }
@@ -448,6 +479,100 @@ fn even(o: &Opts, mut rules: Rules) -> Result<String, Fail> {
     }
     if o.json {
         return Ok(serde_json::to_string(&rows).expect("serializable") + "\n");
+    }
+    Ok(out)
+}
+
+/// The combined strength of `ships` at the hulls given, at combat strength `cs`, under `rules`.
+fn combined<'a>(rules: &Rules, cs: Fx, ships: impl Iterator<Item = (&'a String, Fx)>) -> Fx {
+    let mut m = hh_core::battle::Mix::new(rules);
+    for (k, hull) in ships {
+        let full = hh_core::battle::full_hull(rules, k, cs);
+        m.add(rules, k, hh_core::modules::scouts::strength_at_hull(rules, k, hull, full));
+    }
+    m.strength(rules) * cs
+}
+
+/// `battle left` (555): the strength a fleet has left after a wave, played beside the estimate.
+fn left(o: &Opts, rules: &Rules) -> Result<String, Fail> {
+    use hh_core::modules::{arrival, scouts};
+    let Some(file) = &o.fleets else { return usage("battle left: give --fleets FILE.json") };
+    let fleets: Vec<ArrivalFleet> =
+        serde_json::from_str(&read(file)?).map_err(|e| Fail::Usage(format!("{file}: {e}")))?;
+    if let Some(t) = fleets.iter().flat_map(|f| f.fleet.keys()).find(|t| rules.cfg.ship(t).is_none()) {
+        return usage(format!("unknown ship type {t:?}"));
+    }
+    let config = hh_core::Config::from_json(&read(&o.game_config)?).map_err(Fail::Usage)?;
+    let game = hh_core::Rules::new(&config).map_err(Fail::Usage)?;
+    let rank = o.rank.unwrap_or(0);
+    let swarm = rules.cfg.waves.swarm_scale * scouts::strength(&game, rank);
+    let extra = arrival::extra(&game, rank);
+    let mut jobs = Vec::new();
+    for f in 0..fleets.len() {
+        for w in 0..rules.cfg.waves.list.len() {
+            for a in 0..o.at.len() {
+                jobs.push((f, w, a));
+            }
+        }
+    }
+    let rows = crate::pool::par_map(jobs.len(), o.threads, |j| {
+        let (f, w, a) = jobs[j];
+        let ships = arrival_order(&rules.cfg, &fleets[f].fleet);
+        let units = rules.cfg.waves.list[w].units.iter().chain(&extra);
+        let wave = units
+            .fold(Fx::ZERO, |s, u| s + hh_core::battle::unit_strength(rules, &u.unit).mul_int(i64::from(u.count)))
+            * swarm
+            * hh_core::battle::wave_threat(rules, w + 1);
+        let whole = |cs: Fx| combined(rules, cs, ships.iter().map(|k| (k, hh_core::battle::full_hull(rules, k, cs))));
+        let cs = wave * o.at[a] / whole(Fx::ONE).max(Fx::EPSILON);
+        let (mut won, mut sum, mut mended) = (0u64, 0.0, 0.0);
+        for s in 0..o.seeds {
+            let start = BattleStart {
+                swarm_strength: swarm,
+                wave: w as u32 + 1,
+                extra: extra.clone(),
+                ..BattleStart::mock(ships.clone(), cs, arrival::wave_seed(o.first_seed + s, 1, w as u32 + 1))
+            };
+            let p = play_one(rules, &start).expect("ships checked");
+            if !p.won {
+                continue;
+            }
+            won += 1;
+            sum += combined(rules, cs, p.survivors.iter().map(|&(i, hp)| (&ships[i], hp))).to_f64();
+            let mend = |k: &str, hp: Fx| {
+                arrival::mend(&game, hh_core::battle::full_hull(rules, k, cs), hp, arrival::gap_days(&game))
+            };
+            mended += combined(rules, cs, p.survivors.iter().map(|&(i, hp)| (&ships[i], mend(&ships[i], hp)))).to_f64();
+        }
+        let n = o.seeds.max(1) as f64;
+        let fleet = whole(cs);
+        let estimate = arrival::strength_left(&game, fleet, wave);
+        serde_json::json!({"name": fleets[f].name, "wave": w + 1, "at": o.at[a].to_f64(), "fleet": fleet.to_f64(),
+            "swarm": wave.to_f64(), "won": won as f64 / n, "left": sum / n, "mended": mended / n,
+            "estimate": estimate.to_f64(), "looks": arrival::looks(&game, fleet, wave),
+            "estimate_mended": arrival::strength_mended(&game, estimate, fleet).to_f64()})
+    });
+    if o.json {
+        return Ok(serde_json::to_string(&rows).expect("serializable") + "\n");
+    }
+    let mut out = String::new();
+    for r in &rows {
+        let f = |k: &str| r[k].as_f64().unwrap_or(0.0);
+        let _ = writeln!(
+            out,
+            "{:<26} wave {}  {:>5.2}x  fleet {:>6.1}  swarm {:>6.1}  won {:>4.0}%  left {:>6.1}  estimate {:>6.1}  mended {:>6.1}  estimate {:>6.1}  looks {}",
+            r["name"].as_str().unwrap_or(""),
+            r["wave"],
+            f("at"),
+            f("fleet"),
+            f("swarm"),
+            100.0 * f("won"),
+            f("left"),
+            f("estimate"),
+            f("mended"),
+            f("estimate_mended"),
+            r["looks"].as_str().unwrap_or(""),
+        );
     }
     Ok(out)
 }
