@@ -26,7 +26,7 @@ try {
   await d.speed(0);
   await d.clearModals();
   // `until done` opens with Conditional Logic: every programming unlock, as the Cheats menu gives.
-  check(await d.cheat({ kind: 'programming_unlocks' }), 'the programming unlocks cheat');
+  await d.ownKept();
   await d.clearModals();
   const res = (id) => evaluate(`(() => { const r = window.hhDebug.view().resources.find((x) => x.id === ${q(id)}); return r ? { amount: Number(r.amount), cap: r.cap == null ? null : Number(r.cap) } : null; })()`);
   const text = 'until done:\n  buy titanium\nidle';

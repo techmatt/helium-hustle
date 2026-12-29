@@ -56,7 +56,7 @@ lanes run below normal priority at 6 jobs, 3 while another item runs alongside (
 runs a job below normal already).
 
 ```sh
-cargo test-fast                              # the fast lane, its binaries side by side: ~7 s built, +8-13 s after a content or hh-core edit; a fresh worktree's first ~20 s (from the build cache; ~2.5 min cold)
+cargo test-fast                              # (`--no-run` refused) the fast lane, its binaries side by side: ~7 s built, +8-13 s after a content or hh-core edit; a fresh worktree's first ~20 s (from the build cache; ~2.5 min cold)
 cargo test --workspace                       # the same tests one binary after another (bare `cargo test` too, which also builds the examples), past the build cache: prefer the line above
 cargo test-all                               # the full run, slow lane too: ~22 s built, ~35 s when it rebuilds stale checkpoints
 python scripts/set_golden.py                 # the golden pins, from the lanes' build: ~2 s built, ~10 s after a content edit

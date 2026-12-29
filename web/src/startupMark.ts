@@ -68,7 +68,7 @@ export function readAfterRetirement(text: string | null): AfterRetirement {
 
 /** The speed a new run starts at: the choice, `before` (the speed before the run ended) for
  * `keep`; a speed the game does not have pauses, and one not offered now (`offered`: 50x
- * and 200x before Accelerated Scheduling) falls to the fastest that is. */
+ * or 200x before its research) falls to the fastest that is. */
 export function newRunSpeedOf(choice: AfterRetirement, before: number, speeds: readonly number[], offered: (s: number) => number): number {
   if (choice === 'keep') return before;
   if (choice === 'pause' || !speeds.includes(choice)) return 0;

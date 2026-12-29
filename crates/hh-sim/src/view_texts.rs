@@ -77,12 +77,13 @@ impl Reader {
 
     fn try_programs(&mut self, s: &Session) {
         let research = Action::Cheat { cheat: Cheat::CompleteResearch };
-        let logic = Action::Cheat { cheat: Cheat::ProgrammingUnlocks };
+        let kept = |id: &str| Action::Cheat { cheat: Cheat::KeptResearch { research: id.to_string() } };
+        let logic: Vec<Action> = ["programming", "conditional_logic", "metaprogramming"].map(kept).to_vec();
         for text in PROGRAMS {
             // Once as the run stands (what isn't researched can't be read), once with all of it.
-            for with in [&[logic.clone()][..], &[logic.clone(), research.clone()][..]] {
+            for with in [logic.clone(), [&logic[..], std::slice::from_ref(&research)].concat()] {
                 let mut t = s.fork();
-                for a in with {
+                for a in &with {
                     let _ = t.apply(a);
                 }
                 let entries = hh_core::program_text::parse(&t.rules, &t.state, text).entries;

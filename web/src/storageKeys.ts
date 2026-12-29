@@ -41,8 +41,6 @@ export const refusedKey = (library: string) => `${library}.refused`;
 // ---- settings -----------------------------------------------------------------------------
 
 export const CHEATS_KEY = 'hh.cheats';
-/** Cheats' "All speeds" (216): on unless switched off. */
-export const FAST_CHEAT_KEY = 'hh.cheats.fast';
 /** Settings' "Hide popups for events you've already seen" ('0': off; on by default). */
 export const HIDE_SEEN_POPUPS_KEY = 'hh-hide-seen-popups';
 /** (416) Settings' "Break on load failure" ('0': off; on by default). */

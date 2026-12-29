@@ -82,6 +82,9 @@ const LOOKUP: &str = "<variable> = <list>[<number>]";
 /// The number a shape's count or amount slot starts at (334: Matt, "N = 2").
 const DEFAULT_N: u32 = 2;
 
+/// The speed the `set speed` entry starts at.
+const DEFAULT_SPEED: u32 = 10;
+
 /// (523) The science `research cheapest below N` starts at, its card's example.
 const DEFAULT_BELOW: u32 = 500;
 
@@ -476,7 +479,7 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
         .map(|&s| {
             let op = act(Verb::SetGameSpeed, None, None, Some(Amount::N(s)));
             let name = if s == 0 { "pause".to_string() } else { format!("{s}x") };
-            (name, op, None, s == programs::SLOW_SPEED_MAX)
+            (name, op, None, s == DEFAULT_SPEED)
         })
         .collect();
     // 524: a variable to fill in, under a name nothing has yet, and so a list's below.
@@ -487,9 +490,15 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
         let taken = |n: &String| programs::variables::known(g, n) || lists.named().any(|(x, _)| x == n);
         names.into_iter().find(|n| !taken(n))
     };
+    // 563: Act 1 has no timeline and one run: no `timeline var`, and cards and examples without them.
+    let act1 = crate::modules::career::act1(g);
     let var = |life: VarLife| {
+        if !crate::view::variable_lives(g).contains(&life) {
+            return None;
+        }
         let op = Op::Var { name: free("VARIABLE")?, value: VarValue::Number(Fx::ZERO), life };
-        plain(op, help("var")).map(|i| Instruction { label: format!("{}{VAR}", life.lead()), ..i })
+        plain(op, help(if act1 { "var_act1" } else { "var" }))
+            .map(|i| Instruction { label: format!("{}{VAR}", life.lead()), ..i })
     };
     // 328, 487: one line a variable, giving it the value it starts at; with none declared, a line to
     // fill in, grayed.
@@ -522,15 +531,16 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
         let line = |var: &str, list: &str| Op::Lookup {
             var: var.to_string(),
             list: list.to_string(),
-            key: ListKey::Reading(Reading::RunNumber),
+            key: if act1 { ListKey::Number(Fx::ONE) } else { ListKey::Reading(Reading::RunNumber) },
         };
         let fits = |k| v.variables.iter().filter(move |x| x.kind == k).map(|x| &x.name);
         let things = lists
             .named()
             .flat_map(|(l, k)| fits(k).map(move |v| (format!("{v}: {l}"), line(v, l), None, true)))
             .collect();
-        shape(LOOKUP, Some("lookup"), things).or_else(|| {
-            plain(line("VARIABLE", "LIST"), help("lookup")).map(|i| Instruction {
+        let card = if act1 { "lookup_act1" } else { "lookup" };
+        shape(LOOKUP, Some(card), things).or_else(|| {
+            plain(line("VARIABLE", "LIST"), help(card)).map(|i| Instruction {
                 label: LOOKUP.into(),
                 unavailable: true,
                 ..i

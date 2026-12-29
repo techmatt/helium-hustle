@@ -57,12 +57,15 @@ Readings and the basic gauges: [programs-readings.md](programs-readings.md) (345
   Programming, shown once it is owned): `if`, `else if`, `else`, `while`, `until done:`, `continue`, `break` and
   every reading but the run and timeline numbers; a reading is offered only for something the
   player has met and keeps its own source (Market Awareness, Threat Forecasting, an open
-  panel). **Metaprogramming** (2,000, needs Conditional Logic, shown from Act 2's start beside
-  Accelerated Scheduling): the lines that load a program or talent setup, assign processors, set
+  panel). **Metaprogramming** (1,000, was 2,000; needs Conditional Logic, shown once it is
+  owned, in any act: Matt, Dec 29; 563, so an experienced player can buy all of it in Act 1, where a line
+  needing something not met stays locked for its own reason): the lines that load a program or talent setup, assign processors, set
   the speed and retire; variables and the Variables panel; the startup program, the run
   and timeline numbers and `%`; `focus`, `pick`, `send science`. A saved program loads
-  unchanged, its lines running once their research is owned. *Defaults (452, staging questions
-  unanswered):* Metaprogramming stays hidden until Conditional Logic is owned; a `load` only locked never pauses the page; `research
+  unchanged, its lines running once their research is owned. The prices are placeholders. Cheats grant none of them (563); the
+  saved Act 2 starts own them ([programs-startup.md](programs-startup.md)). *Defaults (563):* in Act 1
+  `retire`, `focus`, `pick`, `send science`, `timeline var` and a line reading Timeline read "requires Act 2"; the editors
+  don't list them there, nor Run number. *Default (452):* a `load` only locked never pauses the page; `research
   cheapest` is Conditional Logic's. The `if`'s day cost exists so a player can watch a program
   run line by line.
 - **Verbs are safe to loop (Matt, 2026-12-07; 293).** A program loops, so a line whose goal

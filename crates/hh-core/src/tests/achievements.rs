@@ -108,8 +108,8 @@ fn a_rank_entry_counts_only_the_runs_own_gain() {
     assert!(earned(&g, "two_minds"));
 }
 
-/// 532's reveal points: Hands-free runs and row 1 at Act 2's start, Hands-free timelines with
-/// Metaprogramming, each later ordinary row at its quest or by the ordinary row before it.
+/// 532's reveal points: Hands-free runs and row 1 at Act 2's start, (563) Hands-free timelines at
+/// Feed the Yards, each later ordinary row at its quest or by the ordinary row before it.
 #[test]
 fn rows_reveal_by_stage_by_an_entry_or_by_the_row_before() {
     let r = rules();
@@ -134,7 +134,11 @@ fn rows_reveal_by_stage_by_an_entry_or_by_the_row_before() {
     earn_row(&mut g, "row3", 4);
     assert_eq!(shown(&g), ["hands_free_runs", "row1", "row2", "row3", "row4"], "past the hands-free row between");
     open_meta(&mut g);
-    assert_eq!(shown(&g), ids, "Metaprogramming shows Hands-free timelines");
+    assert_eq!(shown(&g).len(), 5, "Metaprogramming shows no row");
+    let mut yards = new_game(&r);
+    yards.career.flags.insert(crate::modules::timeline::REVEAL_FLAG.into());
+    super::complete_chain_before(&mut yards, "qfeed_the_yards");
+    assert!(shown(&yards).contains(&"hands_free_timelines"), "Feed the Yards' start does");
     let quests: Vec<Option<&str>> = rows
         .iter()
         .map(|row| match &row.reveal {
@@ -143,7 +147,7 @@ fn rows_reveal_by_stage_by_an_entry_or_by_the_row_before() {
         })
         .collect();
     let (two, three, four) = ("qartificial_cognition", "qfeed_the_yards", "qearths_armada");
-    assert_eq!(quests, [None, None, Some(two), Some(three), None, Some(four)]);
+    assert_eq!(quests, [None, None, Some(two), Some(three), Some(three), Some(four)]);
 }
 
 /// A run past its first day: what the player does by hand that a program line can do ends its

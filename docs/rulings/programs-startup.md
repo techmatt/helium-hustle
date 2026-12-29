@@ -47,13 +47,11 @@ The lines as implemented: [rules/programs-verbs.md](../rules/programs-verbs.md).
 - **"New game from…" starts with the startup program in Program A (Matt, Dec 23; 476).** Act 2
   start and Mid-Act 2 (Timeline 4) load it as they open, before the first day, replacing whatever the
   tab held, as the Library's Load does (the tab counts as saved); the game
-  still lands paused. On Act 2 start it loads though Metaprogramming isn't owned: those lines are
-  locked and skipped, and the mark itself still waits for the research. With none marked, Program
+  still lands paused. With none marked, Program
   A stays as the start has it. Only these: a named save, an autosave, a restart point, an import,
-  a backup and Set current quest keep the Program A they hold. The starts own the program
-  researches a player there would, for good: all three on Mid-Act 2, Programming and
-  Conditional Logic on Act 2 start (Metaprogramming opens in Act 2), granted on the saved game
-  only; the generalist, its career, the quest checkpoints and `telescope_run` don't change.
-  Cheats on still own every programming unlock (293, [ui-options.md](ui-options.md)), so there
-  Act 2 start has Metaprogramming's lines open too. *Defaults (476):* the grant is a cheat
+  a backup and Set current quest keep the Program A they hold. **The saved Act 2 starts own the three
+  program researches and both fast speeds (Matt, Dec 29; 563)**, for good: Act 2 start, Mid-Act 2 and
+  Set current quest's 2.1 (the same moment as Act 2 start), so Metaprogramming's lines run on them from
+  the first day. Granted on the saved game only; the generalist, its career, an Act 1 quest's
+  checkpoint (it owns what its player bought) and `telescope_run` don't change. *Defaults (476):* the grant is a cheat
   action, `kept_research`; the developer's Telescope run loads no startup program.

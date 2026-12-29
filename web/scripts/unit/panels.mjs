@@ -85,14 +85,15 @@ import { tally } from './setup.mjs';
   // 337: Achievements opens with Act 2.
   assert.deepEqual(ids(early), ['buildings', 'commands', ...utility.slice(1)], 'a new game packs its open tiles');
 }
-// 50x and 200x wait for Accelerated Scheduling (amendment #3261); a faster speed drops to 10x.
-// 398: the speeds are the view's (`game_speeds`, `slow_speed_max`).
-const sv = { game_speeds: [0, 1, 3, 10, 50, 200], slow_speed_max: 10 };
-assert.deepEqual(speedsOffered(sv, false), [0, 1, 3, 10]);
-assert.deepEqual(speedsOffered(sv, true), [0, 1, 3, 10, 50, 200]);
-assert.deepEqual([offeredSpeed(sv, 200, false), offeredSpeed(sv, 50, false), offeredSpeed(sv, 3, false), offeredSpeed(sv, 200, true)], [10, 10, 3, 200]);
-assert.deepEqual([isSpeed(sv, 3), isSpeed(sv, 2000), isSpeed(sv, '3')], [true, false, false]);
-tally.n += 4;
+// 563: 50x and 200x each wait for a research; a faster speed drops to the fastest open.
+// 398: the speeds are the view's (`game_speeds`, `speed_max`).
+const sv = (speed_max) => ({ game_speeds: [0, 1, 3, 10, 50, 200], speed_max });
+assert.deepEqual(speedsOffered(sv(10)), [0, 1, 3, 10]);
+assert.deepEqual(speedsOffered(sv(50)), [0, 1, 3, 10, 50]);
+assert.deepEqual(speedsOffered(sv(200)), [0, 1, 3, 10, 50, 200]);
+assert.deepEqual([offeredSpeed(sv(10), 200), offeredSpeed(sv(50), 200), offeredSpeed(sv(10), 3), offeredSpeed(sv(200), 200)], [10, 50, 3, 200]);
+assert.deepEqual([isSpeed(sv(10), 3), isSpeed(sv(10), 2000), isSpeed(sv(10), '3')], [true, false, false]);
+tally.n += 5;
 
 // The Buildings view's rows (144): sections packed by fit, sizes that only grow.
 {

@@ -18,8 +18,8 @@ generated from content: [tables/achievements.md](../tables/achievements.md).
   timeline scope), no luck, counting what is gained in the scope. No ideology rank cap.
 - **Two hands-free rows and four ordinary ones (Matt, Dec 27; 532).** Until then each row's first
   entry was a fixed program challenge, so nobody saw them as a theme; they have rows of their own.
-  In order: Hands-free runs (from Act 2's start), rows 1 to 3, Hands-free timelines (once
-  Metaprogramming is owned), row 4. Ordinary rows show at a main quest Matt chose (321; the
+  In order: Hands-free runs (from Act 2's start), rows 1 to 3, Hands-free timelines (at
+  Feed the Yards' start: Matt, Dec 29; 563; until then once Metaprogramming was owned), row 4. Ordinary rows show at a main quest Matt chose (321; the
   table), once any entry of the row is earned, or once 4 of the **ordinary** row before are; a
   hands-free row neither reveals another nor is revealed by one.
   Hands-free runs each teach one thing a program can do and are reasonably straightforward (one

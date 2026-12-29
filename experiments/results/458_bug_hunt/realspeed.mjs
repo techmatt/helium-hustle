@@ -123,7 +123,7 @@ const plays = {
     await d.namedCheckpoint('act2_timeline4');
     await d.clearModals();
     await d.speed(0);
-    await d.cheat({ kind: 'programming_unlocks' });
+    await d.ownKept();
     await d.panel('programs');
     await d.click('[data-testid="mode-text"]');
     await sleep(400);

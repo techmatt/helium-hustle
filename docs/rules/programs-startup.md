@@ -32,8 +32,8 @@ save, an autosave, a restart point, "New game from…", an imported save, a back
 sends one `set_startup` when that game's mark differs. So the program chosen last stays
 the startup program, none included; what the loaded run's Program A holds stays at least until the
 next run's start, but for a **"New game from…" start** (476: Act 2 start, Mid-Act 2): as it opens, before its first day, the page loads the marked program into Program A
-by one `load_loadout`, the Library's Load (the tab counts as saved), also
-with no Metaprogramming (its Metaprogramming lines locked and skipped); with none marked,
+by one `load_loadout`, the Library's Load (the tab counts as saved); both starts own
+Metaprogramming (563), so its lines run; with none marked,
 Program A stays as the start has it. A loaded game with no Metaprogramming takes no mark (the action is
 refused): the page's waits, its Library row still tagged and able to unmark it, moved with
 the library as the engine moves its own (`startupMark.ts` `markAfterChange`), and is sent

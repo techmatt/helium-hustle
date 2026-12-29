@@ -330,18 +330,23 @@ fn a_load_line_never_replaces_a_tab_with_an_unapplied_text_draft() {
 fn retire_fails_until_retiring_is_allowed_then_retires_at_the_days_end() {
     let r = rules();
     let mut g = game(&r);
-    assert_eq!(run_one(&r, &mut g, act(Verb::Retire, None, None, None)), O::Failed);
+    let line = || act(Verb::Retire, None, None, None);
+    // Never in Act 1 (288), its panel open or not: the line is locked (563).
+    assert_eq!(run_line(&r, &mut g, line()), None);
     g.run.enabled_panels.insert(career::RETIREMENT_PANEL.into());
-    // Never in Act 1 (288), its panel open or not.
+    assert_eq!(run_line(&r, &mut g, line()), None);
     assert!(career::retire_blocker(&g).is_some());
     g.career.flags.insert(crate::modules::timeline::REVEAL_FLAG.into());
+    g.run.enabled_panels.remove(career::RETIREMENT_PANEL);
+    assert_eq!(run_one(&r, &mut g, line()), O::Failed);
+    g.run.enabled_panels.insert(career::RETIREMENT_PANEL.into());
     put(&r, &mut g, vec![act(Verb::Retire, None, None, None)]).unwrap();
     let run = g.career.run_number;
     r.advance(&mut g, 1);
     assert_eq!(g.career.run_number, run + 1);
     let last = g.career.last_run.as_ref().unwrap();
     assert!(!last.forced, "a voluntary retirement, summary and all");
-    assert_eq!(last.days, 2, "the day it ran, played out");
+    assert_eq!(last.days, 4, "the day it ran, played out");
 }
 
 #[test]
@@ -483,7 +488,7 @@ fn an_act_line_is_flat_json() {
 }
 
 /// 359: `set speed <speed | pause>` runs as a step and is the day's ask
-/// (`speed_asked`); 50x and 200x wait for Accelerated Scheduling (locked, skipped free).
+/// (`speed_asked`); 50x and 200x wait each for its research (locked, skipped free).
 #[test]
 fn set_game_speed_is_the_days_ask_and_only_speeds_the_player_has() {
     use crate::program_text::{op_text, parse_op};
@@ -510,9 +515,18 @@ fn set_game_speed_is_the_days_ask_and_only_speeds_the_player_has() {
     let fast = Entry::new(parse_op("set speed 50x").unwrap());
     assert_eq!(run_line(&r, &mut g, fast.clone()), None, "locked: skipped free");
     assert_eq!(programs::speed_asked(&g), None);
-    g.career.flags.insert(crate::view::FAST_SPEEDS_FLAG.into());
+    let faster = Entry::new(parse_op("set speed 200x").unwrap());
+    let why = |g: &crate::GameState, e: &Entry| programs::locked(&r, g, e);
+    assert_eq!(why(&g, &fast).as_deref(), Some("requires Accelerated Scheduling"));
+    assert_eq!(why(&g, &faster).as_deref(), Some("requires Priority Scheduling"));
+    super::support::own_kept(&r, &mut g, &["accelerated_scheduling"]);
     assert_eq!(run_one(&r, &mut g, fast), O::Ran);
     assert_eq!(programs::speed_asked(&g), Some(50));
+    // 563: 200x is a second research.
+    assert_eq!(run_line(&r, &mut g, faster.clone()), None);
+    super::support::own_kept(&r, &mut g, &["priority_scheduling"]);
+    assert_eq!(run_one(&r, &mut g, faster), O::Ran);
+    assert_eq!(programs::speed_asked(&g), Some(200));
 }
 
 /// 359: a saved program's name is quoted in a line (`load "Program A, run 1" into C`).

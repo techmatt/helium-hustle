@@ -125,7 +125,7 @@ startup program loaded (unless Program A has unsaved edits, 549) and no line run
 
 - **Keep previous** is the speed set before the summary held the clock; a pause stays one
   (a `breakpoint` on the run's last day does not count as one).
-- **A chosen speed not offered now** (50x or 200x without Accelerated Scheduling) plays at
+- **A chosen speed not offered now** (50x or 200x before its research) plays at
   the fastest that is, and stays listed in the row.
 - **Under Pause**, Resume goes back to the last speed played.
 - **A Pause button beside those Continues** (475; not shown when the new run would start paused

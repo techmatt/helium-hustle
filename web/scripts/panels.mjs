@@ -4,7 +4,7 @@
 //   HH_URL=http://localhost:<port>/ node web/scripts/panels.mjs [START] [--cheats-off] [--out DIR]
 // START: a named checkpoint (mid_act2, the default; act2_start), a quest id with a saved
 // checkpoint (qpower_boot_sequence) or a scenario (late_unlocks). --cheats-off switches Cheats
-// off once there (what Cheats already granted stays). Out: out/panels/<START>/<panel>.txt, a
+// off once there. Out: out/panels/<START>/<panel>.txt, a
 // hover as "[its target] card text", each text once a file. Exits 1 when a panel had no text.
 // It reads what is drawn: a list behind a dropdown, a popup, or a card's other pick isn't in it.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';

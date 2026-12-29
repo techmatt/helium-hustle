@@ -146,6 +146,10 @@ const HELP_CARDS: Record<string, { title: string; text: string }> = {
   var: { get title() {
     return panelText('programs.card_var');
   }, text: 'programs.var_help' },
+  // 563: in Act 1, which has one run and no timeline.
+  var_act1: { get title() {
+    return panelText('programs.card_var');
+  }, text: 'programs.var_act1_help' },
   assign: { get title() {
     return panelText('programs.card_change');
   }, text: 'programs.assign_help' },
@@ -155,6 +159,9 @@ const HELP_CARDS: Record<string, { title: string; text: string }> = {
   lookup: { get title() {
     return panelText('programs.card_read_list');
   }, text: 'programs.lookup_help' },
+  lookup_act1: { get title() {
+    return panelText('programs.card_read_list');
+  }, text: 'programs.lookup_act1_help' },
   until_done: { title: 'Until done', text: 'programs.until_done_help' },
   continue: { title: 'Continue', text: 'programs.continue_help' },
   break: { title: 'Break', text: 'programs.break_help' },

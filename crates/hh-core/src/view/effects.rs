@@ -517,15 +517,10 @@ fn when_text(w: &TechWhen) -> String {
     }
 }
 
-/// A research item's effects and what it opens.
-pub fn research(item: &Research) -> Vec<EffectGroup> {
-    research_now(item, true)
-}
-
-/// [`research_now`] on its card, with what its escalation cut comes to this run on the line's
+/// [`research`] on its card, with what its escalation cut comes to this run on the line's
 /// hover: against the tiers held now, or for one bought this run against the others held.
-pub fn research_card(r: &Rules, g: &GameState, item: &Research, act_2: bool) -> Vec<EffectGroup> {
-    let mut out = research_now(item, act_2);
+pub fn research_card(r: &Rules, g: &GameState, item: &Research) -> Vec<EffectGroup> {
+    let mut out = research(item);
     let cut = item.effects().iter().find_map(|e| match e {
         ResearchEffect::Modifier { key, value } if key == ESCALATION_KEY => Some(*value),
         ResearchEffect::Modifiers { values } => values.get(ESCALATION_KEY).copied(),
@@ -557,9 +552,8 @@ pub fn research_card(r: &Rules, g: &GameState, item: &Research, act_2: bool) -> 
     out
 }
 
-/// [`research`] on its card: before Act 2 (`act_2` false) it names no research that waits for it
-/// (458: Conditional Logic is bought in Act 1, Metaprogramming opens in Act 2).
-pub fn research_now(item: &Research, act_2: bool) -> Vec<EffectGroup> {
+/// A research item's effects and what it opens.
+pub fn research(item: &Research) -> Vec<EffectGroup> {
     let c = content();
     let mut out = Vec::new();
     for e in item.effects() {
@@ -635,7 +629,7 @@ pub fn research_now(item: &Research, act_2: bool) -> Vec<EffectGroup> {
         }
     }
     out.extend(opened_by(&Requirement::Research { research: item.id.clone() }));
-    out.extend(opened_by_research(&item.id, act_2));
+    out.extend(opened_by_research(&item.id));
     merged(out)
 }
 
@@ -657,19 +651,10 @@ fn shown_by_research(v: &Visibility, id: &str) -> bool {
     }
 }
 
-/// `v` waits for the flag Act 1's end sets.
-fn waits_for_act_2(v: &Visibility) -> bool {
-    match v {
-        Visibility::Flag { flag } => flag == crate::modules::timeline::REVEAL_FLAG,
-        Visibility::AllOf { all } => all.iter().any(waits_for_act_2),
-        _ => false,
-    }
-}
-
 /// (429) What buying research `id` opens beside buildings and commands, as an Earth Tech row
 /// lists them ([`opened_by_tech`]): the projects whose unlock is having it, and the research
 /// it is a requirement of or makes visible.
-fn opened_by_research(id: &str, act_2: bool) -> Vec<EffectGroup> {
+fn opened_by_research(id: &str) -> Vec<EffectGroup> {
     let c = content();
     let mut out = Vec::new();
     let pj: Vec<EffectItem> = c
@@ -685,7 +670,6 @@ fn opened_by_research(id: &str, act_2: bool) -> Vec<EffectGroup> {
         .research
         .iter()
         .filter(|x| x.requires.as_deref() == Some(id) || shown_by_research(&x.visible_when, id))
-        .filter(|x| act_2 || !waits_for_act_2(&x.visible_when))
         .map(|x| EffectItem::opened("research", &x.id, &x.name))
         .collect();
     if !rs.is_empty() {

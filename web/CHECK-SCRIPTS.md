@@ -37,21 +37,20 @@ header. The repo's own checks, when each runs, and the driver's ground rules: [T
   the Telescope's, its quests are completed by cheat until the Telescope's ends the run); `toFirstContact({ onRetire })` jumps to 2160 with one hand retirement from
   2153; `clearModals({ until, on })` clicks away popups, scenes, summaries and the
   arrival's battle (`on`: a hook per screen, qa's captures). qa's Act 2 phase uses all four.
-  These turn Cheats on, which grants the programming unlocks for good; `toAct2Plain({ inAct1 })`
-  keeps them off (new-player checks).
+  These turn Cheats on. 2.1's checkpoint and the two Act 2 starts own the program language and both
+  fast speeds (563); an Act 1 checkpoint and a new game own none: the driver's `ownKept()` grants all
+  five (`kept_research`), `toAct2Plain({ inAct1 })` reaches Act 2 without them.
   A scenario's top-level `projects` are completed, not opened (docs/scenarios.md); a project
   the first retirement opens (the Blueprint Archive, Foundation Grant) is fundable only once
   a run has retired, as in every state `toAct2()` reaches.
+- **Several starts in one browser profile share the Library** (563): saving a second program under a
+  held name asks to overwrite, and marking it again unmarks it, so use a profile a start. A running
+  `set speed` line overrides a speed key: clear the program before testing the keys.
 - **Act 2 with ideology ranks** (no cheat sets them): `toAct2`, then the driver's
   `setIdeology({ humanist: 510 })`; anything else in the state, its `editSave`.
 - **A program on Tech levels** (438's `check.mjs`): the `mid_act2` checkpoint, then the
-  cheats `{ kind: 'programming_unlocks' }` (Conditional Logic, Metaprogramming's `focus`) and
-  `{ kind: 'earth_tech_row', upgrade: '<row id>' }`, which puts a track's Tech level at that
+  cheat (it owns the program language already) `{ kind: 'earth_tech_row', upgrade: '<row id>' }`, which puts a track's Tech level at that
   row with no points; `hhDebug.program(0)` reads the pointer, outcomes and conditions per day.
-- **A programming unlock on a named checkpoint** (431): the *New game from…* starts draw only
-  with Cheats on, and Cheats own every unlock. Load the checkpoint, then switch Cheats off
-  from the reload on (`Page.addScriptToEvaluateOnNewDocument` setting `hh.cheats` to '0',
-  registered after the first load).
 - **A Cortex talent bought while paused is a draft** (376): play a day before reading
   `view().processors`. A forced retirement can stop on a story page: to reach the next run,
   retire by hand through `[data-testid="retire"]` (436).

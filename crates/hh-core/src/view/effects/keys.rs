@@ -231,7 +231,8 @@ pub(super) const TALENT_KEYS: &[KeyLine] = &[
 /// other flag an effect sets must open a building, command, panel or project the renderer
 /// finds ([`opened_by_flag`]).
 pub(super) const PROSE_FLAGS: &[&str] = &[
-    crate::view::FAST_SPEEDS_FLAG,
+    crate::modules::programs::SPEED_FLAGS[0].1,
+    crate::modules::programs::SPEED_FLAGS[1].1,
     crate::modules::scouts::JAMMER_FLAG,
     crate::modules::scouts::TELESCOPE_FLAG,
     "dyson_complete",

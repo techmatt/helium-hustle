@@ -6,9 +6,13 @@
       "id": "act2_start",
       "name": "Act 2 start",
       "when": {"run": 2},
+      "as_quest": "qexperiments_service",
       "overrides": [
         {"kind": "kept_research", "research": "programming"},
-        {"kind": "kept_research", "research": "conditional_logic"}
+        {"kind": "kept_research", "research": "conditional_logic"},
+        {"kind": "kept_research", "research": "metaprogramming"},
+        {"kind": "kept_research", "research": "accelerated_scheduling"},
+        {"kind": "kept_research", "research": "priority_scheduling"}
       ]
     },
     {
@@ -23,6 +27,8 @@
         {"kind": "kept_research", "research": "programming"},
         {"kind": "kept_research", "research": "conditional_logic"},
         {"kind": "kept_research", "research": "metaprogramming"},
+        {"kind": "kept_research", "research": "accelerated_scheduling"},
+        {"kind": "kept_research", "research": "priority_scheduling"},
         {"kind": "side_quest", "quest": "qbig_launch"},
         {"kind": "side_quest", "quest": "qfull_cluster"},
         {"kind": "side_quest", "quest": "qknow_thyself"},

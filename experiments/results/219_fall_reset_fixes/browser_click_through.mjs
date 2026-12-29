@@ -45,7 +45,7 @@ const saved = () =>
       run: g.career.run_number,
       researched: [...(g.career.researched ?? [])],
       runResearch: [...(g.run.research ?? [])],
-      flags: [...(g.career.flags ?? [])].filter((f) => ['programming', 'fast_speeds', 'electrochemistry'].includes(f)),
+      flags: [...(g.career.flags ?? [])].filter((f) => ['programming', 'fast_speeds', 'fastest_speed', 'electrochemistry'].includes(f)),
       techs: Object.keys(g.saga?.techs ?? {}),
     };
   })()`);

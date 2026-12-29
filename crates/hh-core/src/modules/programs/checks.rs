@@ -604,6 +604,11 @@ pub fn feature_locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
         Op::Set { value: SetValue::Reading(w), .. } | Op::Lookup { key: ListKey::Reading(w), .. } => panel_locked(g, w),
         Op::Act { verb: Verb::Fund, .. } => (!r.p.programs.fund_verb).then(|| "the fund verb is off".to_string()),
         Op::Act { verb: Verb::PayAtlas, .. } => crate::modules::atlas::share_blocker(g).map(str::to_string),
+        // 563: Metaprogramming is on sale in Act 1, which has no retirement by choice, no timeline
+        // and no Earth Tech.
+        Op::Act { verb: Verb::Retire | Verb::Focus | Verb::Pick | Verb::SendScience, .. } => act_2_locked(g),
+        // Nor a value that lasts one: locked, as without Metaprogramming, the line still declares its variable.
+        Op::Var { life: crate::state::VarLife::Timeline, .. } => act_2_locked(g),
         Op::Act { verb: Verb::Research, target: Some(item), .. } if item == CHEAPEST => {
             (!if_unlocked(g)).then(|| IF_LOCKED.to_string())
         }
@@ -613,11 +618,8 @@ pub fn feature_locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
         return own;
     }
     match &e.op {
-        // 359: the speeds the player has (50x and 200x with Accelerated Scheduling, as the
-        // speed buttons).
-        Op::Act { verb: Verb::SetGameSpeed, amount: Some(Amount::N(s)), .. } => (*s > SLOW_SPEED_MAX
-            && !crate::modules::career::flag_set(g, crate::view::FAST_SPEEDS_FLAG))
-        .then(|| FAST_SPEEDS_LOCKED.to_string()),
+        // 359: the speeds the player has, as the speed buttons.
+        Op::Act { verb: Verb::SetGameSpeed, amount: Some(Amount::N(s)), .. } => speed_locked(g, *s),
         _ => None,
     }
 }
@@ -649,8 +651,17 @@ pub fn panel_open(g: &GameState, reading: &Reading) -> bool {
     reading.panel().is_none_or(|p| g.run.enabled_panels.contains(p))
 }
 
-/// (431) Why a line reading `reading` is locked while its panel isn't open, if it is.
+/// (563) Why a line waits for Act 2, in Act 1.
+fn act_2_locked(g: &GameState) -> Option<String> {
+    crate::modules::career::act1(g).then(|| ACT_2_LOCKED.to_string())
+}
+
+/// (431) Why a line reading `reading` is locked while its panel isn't open, if it is; (563) the
+/// timeline's number waits for Act 2, which has the first.
 fn panel_locked(g: &GameState, reading: &Reading) -> Option<String> {
+    if matches!(reading, Reading::Timeline) {
+        return act_2_locked(g);
+    }
     let panel = reading.panel().filter(|_| !panel_open(g, reading))?;
     let name = content().nav.iter().find(|t| t.id == panel).map_or(panel, |t| t.name.as_str());
     Some(format!("its reading opens with {name}"))
@@ -1002,6 +1013,9 @@ pub fn built_once(name: &str) -> String {
 
 /// Why a Metaprogramming line ([`needs_meta`]) waits.
 pub const META_LOCKED: &str = "requires Metaprogramming";
+
+/// (563) Why `retire`, `focus`, `pick`, `send science` and the timeline's number wait in Act 1.
+pub const ACT_2_LOCKED: &str = "requires Act 2";
 
 /// Metaprogramming is researched (452): programs run other programs and plan across runs. It
 /// opens its lines ([`needs_meta`]), the Variables panel and the startup program.

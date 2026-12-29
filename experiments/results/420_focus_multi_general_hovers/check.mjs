@@ -60,7 +60,7 @@ try {
   await d.speed(0);
   await d.clearModals();
   await sleep(500);
-  if (!(await evaluate(`window.hhDebug.view().verbs.some((x) => x.verb === 'focus')`))) await d.cheat({ kind: 'programming_unlocks' });
+  if (!(await evaluate(`window.hhDebug.view().verbs.some((x) => x.verb === 'focus')`))) await d.ownKept();
   const verb = await evaluate(`window.hhDebug.view().verbs.find((x) => x.verb === 'focus') ?? null`);
   log.verb = verb;
   check(!!verb && verb.multi === true, `the view offers Focus as a multi verb (${JSON.stringify(verb?.targets?.map((t) => t.value))})`);

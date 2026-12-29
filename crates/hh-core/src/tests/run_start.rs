@@ -2,7 +2,7 @@
 //! in every new run (a retirement by hand, forced or by a program's `retire`, a fall, a won
 //! timeline, Act 2's first run); a program takes more with its own `assign processors` line.
 
-use super::support::{act, cheat, four_data_centers, put, retire};
+use super::support::{act, cheat, four_data_centers, own_kept, put, retire, LANGUAGE};
 use super::{baseline_with, complete_chain_before, f, later, reach_arrival, revealed, rules};
 use crate::action::{Action, Cheat};
 use crate::modules::{cortex, programs};
@@ -38,7 +38,7 @@ fn a_retirement_with_the_processors_talent_starts_one_on_a_and_three_free() {
 fn a_startup_programs_assign_line_takes_the_free_processors() {
     let r = rules();
     let mut g = revealed(&r, 7);
-    cheat(&r, &mut g, Cheat::ProgrammingUnlocks);
+    own_kept(&r, &mut g, LANGUAGE);
     g.career.flags.insert(cortex::UNLOCK_FLAG.into());
     r.apply(&mut g, &Action::CortexAdd { node: "logic-root".into(), part: None }).unwrap();
     let lines = vec![act(Verb::AssignProcessors, None, Some(0), Some(Amount::N(4))), Entry::command("idle", 1)];

@@ -209,13 +209,13 @@ fn unlocks_are_staggered() {
     // 350: Overclock Boost waits for Earth Tech's Overclocking; Modular Construction for Act 3
     // (409).
     assert!(!shown(&r, &g).contains(&"overclock_boost") && !shown(&r, &g).contains(&"modular_construction"));
-    // 452: Conditional Logic waits for Programming; Metaprogramming for Conditional Logic and
-    // Act 2, as Accelerated Scheduling does.
+    // 452, 563: each waits for the one it builds on alone, in Act 1 too.
     assert!(!shown(&r, &g).contains(&"conditional_logic"));
     g.career.flags.insert("programming".into());
     assert!(shown(&r, &g).contains(&"conditional_logic"));
     super::open_if(&mut g);
-    assert!(!shown(&r, &g).contains(&"metaprogramming") && !shown(&r, &g).contains(&"accelerated_scheduling"));
+    assert!(shown(&r, &g).contains(&"metaprogramming") && shown(&r, &g).contains(&"accelerated_scheduling"));
+    assert!(!shown(&r, &g).contains(&"priority_scheduling"), "Accelerated Scheduling first");
     // A scenario starting with Programming doesn't get the other two free: bought, not given.
     let rich = r.start(1, Some(crate::scenario::scenario("rich").unwrap()));
     assert!(rich.career.flags.contains("programming") && !rich.career.flags.contains("logic_if"));
@@ -311,7 +311,8 @@ fn research_groups_reveal_by_this_runs_triggers() {
         r.view(g).research.into_iter().filter(|x| x.visible).map(|x| x.category).collect()
     };
     let day0: Vec<_> = groups(&g).into_iter().collect();
-    assert_eq!(day0, ["Blueprints", "Political Influence", "Programs"]);
+    // 563: Accelerated Scheduling, from quest 1.6 on, waits for no Lab.
+    assert_eq!(day0, ["Blueprints", "Political Influence", "Programs", "Self-Maintenance"]);
     own(&mut g, "research_lab", 1);
     r.advance(&mut g, 1);
     let lab: Vec<_> = groups(&g).into_iter().collect();
@@ -393,23 +394,72 @@ fn growth_waits_for_burnout_and_command_boredom_does_not() {
     assert!(g.amount("boredom") > Fx::ZERO);
 }
 
-/// Accelerated Scheduling is out of Act 1 (never shown until Act 2 places it);
-/// its `fast_speeds` flag still opens the fast speeds for the career.
+/// 563: with Cheats' grants gone, a new game owns none of the five researches kept for good; from
+/// quest 1.6's start science alone buys them all, each opening its speed or lines, and they
+/// outlast the Telescope's retirement and a fall.
 #[test]
-fn accelerated_scheduling_waits_for_act_2() {
+fn act_1_buys_the_language_and_the_speeds_from_quest_1_6() {
+    use crate::modules::programs;
     let r = rules();
     let mut g = r.new_game(1);
-    let listed = |g: &GameState| r.view(g).research.iter().any(|x| x.id == "accelerated_scheduling" && x.visible);
-    assert!(!listed(&g) && !r.view(&g).fast_speeds);
+    let all = ["programming", "conditional_logic", "metaprogramming", "accelerated_scheduling", "priority_scheduling"];
+    let on_sale = |g: &GameState| -> Vec<&str> {
+        let v = r.view(g);
+        all.into_iter().filter(|id| v.research.iter().any(|x| x.id == *id && x.visible && !x.done)).collect()
+    };
     for q in ["qpower_boot_sequence", "qsmelting", "qfirst_shipment", "qfull_load"] {
         g.career.completed_quests.insert(q.into());
     }
     g.run.enabled_panels.insert(crate::modules::research::RESEARCH_PANEL.into());
-    set(&mut g, "science", "30");
+    assert!(on_sale(&g).is_empty(), "not while learning pads and launches");
+    assert_eq!(r.view(&g).speed_max, 10);
+    super::complete_chain_before(&mut g, "qa_voice");
+    assert_eq!(on_sale(&g), ["programming", "accelerated_scheduling"], "no Research Lab needed");
+    let mut spent = Fx::ZERO;
+    for (id, price, speed, open) in [
+        ("programming", "200", 10, (false, false)),
+        ("conditional_logic", "500", 10, (true, false)),
+        ("metaprogramming", "1000", 10, (true, true)),
+        ("accelerated_scheduling", "500", 50, (true, true)),
+        ("priority_scheduling", "1000", 200, (true, true)),
+    ] {
+        g.run.resources.insert("science".into(), f(price));
+        assert!(on_sale(&g).contains(&id), "{id}");
+        r.apply(&mut g, &Action::Research { research: id.into() }).unwrap();
+        assert_eq!(g.amount("science"), Fx::ZERO, "{id}'s price");
+        spent += f(price);
+        let v = r.view(&g);
+        assert_eq!((v.speed_max, (v.if_open, v.meta_open)), (speed, open), "{id}");
+    }
+    assert!(on_sale(&g).is_empty(), "each bought once");
+    assert_eq!(spent, f("3200"));
+    let owned = |g: &GameState| r.view(g).speed_max == 200 && programs::if_unlocked(g) && programs::meta_open(g);
+    // 1.6, then the Telescope, whose completion retires the run.
+    for _ in 0..2 {
+        super::support::cheat(&r, &mut g, crate::Cheat::CompleteQuest);
+        r.advance(&mut g, 1);
+    }
+    assert!(g.saga.timeline.is_some() && !crate::modules::career::act1(&g), "Act 2");
+    assert!(owned(&g) && on_sale(&g).is_empty(), "through the Telescope's retirement");
+    super::reach_arrival(&r, &mut g);
+    assert_eq!(g.saga.ended, 1);
+    assert!(owned(&g), "through a fall");
+}
+
+/// The scheduling researches wait for quest 1.6, whatever science there is.
+#[test]
+fn accelerated_scheduling_waits_for_quest_1_6() {
+    let r = rules();
+    let mut g = r.new_game(1);
+    let listed = |g: &GameState| r.view(g).research.iter().any(|x| x.id == "accelerated_scheduling" && x.visible);
+    assert!(!listed(&g));
+    for q in ["qpower_boot_sequence", "qsmelting", "qfirst_shipment", "qfull_load"] {
+        g.career.completed_quests.insert(q.into());
+    }
+    g.run.enabled_panels.insert(crate::modules::research::RESEARCH_PANEL.into());
+    set(&mut g, "science", "5000");
     assert!(!listed(&g));
     assert!(r.apply(&mut g, &Action::Research { research: "accelerated_scheduling".into() }).is_err());
-    g.career.flags.insert(crate::view::FAST_SPEEDS_FLAG.into());
-    assert!(r.view(&g).fast_speeds);
 }
 
 /// Liquid Cooling opens Run Simulations: 3 energy and 1 ice into 6 credits, no

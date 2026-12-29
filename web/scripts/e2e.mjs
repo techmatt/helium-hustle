@@ -1,8 +1,8 @@
 // Browser check: drives headless Edge or Chrome over the DevTools protocol (no
 // packages) against a served page.
 //   1. A fresh game through the normal UI only (no debug menu): only Solar Panel and Data
-//      Center offered, the right-column program, Add to Program and its Editor link but no
-//      Run, the Programs tile (Cheats, on by default, own Programming from day 0: 293), two
+//      Center offered, the right-column program and Add to Program but no Run,
+//      Programs tile or Editor link (Programming isn't bought, Cheats on or not: 563), two
 //      quick adds both land, Act 1's scene, then 1.1's objective modal alone,
 //      then the opening through Full Load (`qfull_load`; quests by id, in content's order; each
 //      quest change a modal chain holding the clock; the first pad offers Titanium only;
@@ -124,7 +124,7 @@ const b = await launch({ width: 1600, height: 900, profileRoot: process.env.HH_P
 const { send, evaluate } = b;
 const pageErrors = b.errors;
 // settle: a dev server just after an edit may reload the page once more.
-const { waitFor, exists, click, setValue, load: loadPage, day, run, speed, panel, debugMenu, cheats, setCheats, grant, setBoredom, completeResearch, jump, autopilot, runOnly, readStory, autoStory, buildings, checkpoint, clearModals, toAct2, openText, clickAt, press, startScenario, readScene, noticeText, padNumbers, endRun } = driver(b, { url, settle: 700 });
+const { waitFor, exists, click, setValue, load: loadPage, day, run, speed, panel, debugMenu, cheats, ownKept, grant, setBoredom, completeResearch, jump, autopilot, runOnly, readStory, autoStory, buildings, checkpoint, clearModals, toAct2, openText, clickAt, press, startScenario, readScene, noticeText, padNumbers, endRun } = driver(b, { url, settle: 700 });
 /** Past section 1's opening, story modals are clicked through as they open, after every load too. */
 let storyAuto = false;
 const load = async (u = url) => {
@@ -166,6 +166,7 @@ const area = () => evaluate(`document.querySelector(${q(AREA)}).value`);
 async function freshLogicGame(scenario = 'everything') {
   await speed(0);
   await startScenario(scenario);
+  await ownKept();
   await speed(1);
   await waitFor(`window.hhDebug.logic()`, 'the instructions to unlock', 8000);
   await speed(0);
@@ -437,12 +438,10 @@ async function playOpening() {
   return reached;
 }
 
-/** Section 6, from scenario late_unlocks (two processors; cheats off until the readings,
- * 297): the instructions unlock after a day, a program of the shape `if` / `build` / `buy land` / `if` is
+/** Section 6, from scenario late_unlocks (two processors): the instructions unlock after a day, a program of the shape `if` / `build` / `buy land` / `if` is
  * written through the editor, shows live values and builds unattended; verb lines;
  * a done line costs its step and a false `if` takes one and jumps its body. Shot `program-logic.png`. */
 async function programLogic() {
-  await setCheats(false);
   await speed(0);
   // Programming alone; late_unlocks owns Conditional Logic, which opens these lines itself (452).
   await setValue('#scenario', 'rich');
@@ -520,13 +519,13 @@ async function programLogic() {
   await sleep(60);
   const asPercent = await evaluate(`document.querySelector(${q(line(1))}).dataset.tip.split('. ')[0]`);
   check(asPercent === 'If Energy < 50%', `and back to a percent: ${asPercent}`);
-  // Cheats on (the default) owns every programming unlock (293, Matt's ruling 6): every
-  // reading is offered in Act 1 too. Their locks are checked in hh-core's tests.
-  await setCheats(true);
+  // With the whole language owned, the gauges are offered in Act 1 too. Their locks are
+  // checked in hh-core's tests.
+  await ownKept();
   await sleep(100);
   const readingOptions = () => evaluate(`[...document.querySelectorAll(${q(`${clause(1, 1)} select[aria-label="Reading"] option`)})].map((o) => o.textContent.trim())`);
   const offered = await readingOptions();
-  check(offered.includes('Daily rate') && offered.includes('Buildings owned') && !offered.includes('Days since a purchase'), `Cheats on: the gauges are offered, and no Days since a purchase (431) (${offered.length} entries)`);
+  check(offered.includes('Daily rate') && offered.includes('Buildings owned') && !offered.includes('Days since a purchase'), `the language owned: the gauges are offered, and no Days since a purchase (431) (${offered.length} entries)`);
   // 295: a per-thing gauge is one entry with a dropdown of the thing.
   await pick(`${clause(1, 1)} select[aria-label="Reading"]`, 'Daily rate');
   await sleep(60);
@@ -1003,8 +1002,6 @@ async function instructionPanel() {
     check(under === `${ifs[0].text}\n  ${cmd.text}\n  ${cmd.text}`, `below an if line, into its body: ${JSON.stringify(under)}`);
   };
 
-  // Cheats off (297): on, they own every programming unlock, so nothing would be fresh.
-  await setCheats(false);
   await speed(0);
   // A fresh career with Programming bought (a new game has no Programs view until then).
   await startScenario('rich');
@@ -1023,7 +1020,6 @@ async function instructionPanel() {
   await shot('instructions-fresh');
   await click('.nav-tile[data-nav="programs"]');
   await sleep(100);
-  await setCheats(true);
 
   await freshLogicGame();
   await click('.prog-tabs button[data-program="0"]');
@@ -1156,15 +1152,13 @@ async function storyView() {
   check(at === STOP, `the autopilot reaches Friends in High Places (stops at ${at})`);
   /** The active beat's number in Act 1's chain (1-based). */
   const n = ACT1.indexOf(at) + 1;
-  // The autopilot never buys Programming (091): the program shows, the Programs tile doesn't.
-  // But the steps above switch Cheats on, and on they own every programming unlock (293), so
-  // the tile follows them.
+  // The autopilot never buys Programming (091): the program shows, the Programs tile doesn't,
+  // Cheats on or off (563).
   const tileShown = await exists('.nav-tile[data-nav="programs"]');
   const programShown = await exists('[data-testid="programs"]');
-  const cheatsOn = await evaluate(`localStorage.getItem('hh.cheats') !== '0'`);
   check(
-    tileShown === cheatsOn && programShown,
-    `after the autopilot the right-column program shows, the Programs tile only with Cheats on (program ${programShown}, tile ${tileShown}, cheats ${cheatsOn})`,
+    !tileShown && programShown,
+    `after the autopilot the right-column program shows, the Programs tile doesn't (program ${programShown}, tile ${tileShown})`,
   );
   await panel('story');
   await sleep(300);
@@ -1888,9 +1882,9 @@ async function freshGame() {
     const thumb = await evaluate(`document.querySelector('[data-testid="story-beat-active"] [data-testid="quest-pic-thumb"]')?.dataset.picture ?? null`);
     check(thumb === 'earthrise', `on 1.1 the active beat shows its thumbnail: ${thumb}`);
   }
-  // Programs from day 1 (091): the right column's program, Add to Program and the loadout
-  // buttons; no Run anywhere; the Programs tile (the full editor) only once Programming,
-  // which Cheats (on by default) own from day 0 (293).
+  // Programs from day 1 (091): the right column's program and Add to Program; no Run anywhere;
+  // the Programs tile (the full editor) and the program's Editor link only once Programming
+  // is bought, Cheats on (the default) or off (563).
   await panel('commands');
   const day1 = await evaluate(`({
     tile: !!document.querySelector('.nav-tile[data-nav="programs"]'),
@@ -1899,7 +1893,7 @@ async function freshGame() {
     loadout: !!document.querySelector('[data-testid="open-editor"]'),
     run: [...document.querySelectorAll('button')].some((b) => /^run-/.test(b.dataset.testid ?? '') || b.textContent.trim() === 'Run'),
   })`);
-  check(day1.tile && day1.program && day1.add && day1.loadout && !day1.run, `a new game (Cheats on): program, Add and loadouts, no Run, the Programs tile: ${JSON.stringify(day1)}`);
+  check(!day1.tile && day1.program && day1.add && !day1.loadout && !day1.run, `a new game (Cheats on): program and Add, no Run, no Programs tile or Editor link: ${JSON.stringify(day1)}`);
   await shot('day1-program');
   // Two quick clicks (no render between them) both land.
   await evaluate(`['add-cloud_compute', 'add-idle'].forEach((t) => document.querySelector('[data-testid="' + t + '"]').click())`);
@@ -2161,15 +2155,10 @@ async function speedsAndSaves() {
   await setValue('#scenario', 'rich');
   await click('#start-scenario');
   check((await day()) === 0 && /Started scenario rich/.test(await noticeText()), 'debug menu starts scenario rich');
-  // Act 1's speeds (Matt, 2026-11-26): 50x and 200x wait for Accelerated Scheduling. The
-  // Cheats menu's fast-speeds switch (216, on by default with cheats) offers them too: off
-  // for this check, back on after (227: e2e read 0,1,3,10,50,200 since 216).
-  const fastCheat = await evaluate(`document.getElementById('fast-cheat')?.checked ?? false`);
-  if (fastCheat) await click('#fast-cheat');
+  // 50x and 200x each wait for their research, Cheats on too (563).
   const offered = () => evaluate(`[...document.querySelectorAll('#speeds button')].map((b) => b.dataset.speed).join(',')`);
   const slow = await offered();
-  check(slow === '0,1,3,10', `without Accelerated Scheduling the speeds are pause, 1x, 3x and 10x: ${slow}`);
-  if (fastCheat) await click('#fast-cheat');
+  check(slow === '0,1,3,10', `with neither fast speed researched the speeds are pause, 1x, 3x and 10x: ${slow}`);
   await programOrder(false);
   await speedRates([[1, 3], [3, 2], [10, 2]]);
   const paused = await day();
@@ -2237,7 +2226,7 @@ async function speedsAndSaves() {
   await setValue('#scenario', 'everything');
   await click('#start-scenario');
   const fastOffered = await offered();
-  check(fastOffered === '0,1,3,10,50,200', `with Accelerated Scheduling's flag 50x and 200x are offered: ${fastOffered}`);
+  check(fastOffered === '0,1,3,10,50,200', `with both speeds' flags 50x and 200x are offered: ${fastOffered}`);
   await programOrder(true);
   await speedRates([[50, 1], [200, 1]]);
   await debugMenu();

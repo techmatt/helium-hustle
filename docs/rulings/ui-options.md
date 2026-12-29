@@ -45,8 +45,7 @@ as built: [rules/cheats.md](../rules/cheats.md); the Menu as built: [ui/menu.md]
   asked for or needs for play: the settings (Theme, Hide popups for events you've seen, Break
   on load failure (Dec 20; 416: [programs-status.md](programs-status.md), *Breaks*), Speed
   after retirement (Dec 21; 435, below), Skip intro) and Cheats (the switch; Set current
-  quest; All speeds (*default, 431:* while it shows 50x and 200x, the unbought Accelerated
-  Scheduling card says the speeds come from Cheats); Play scene; the autoplayer's Player and Ideology), and the saves set
+  quest; Play scene; the autoplayer's Player and Ideology), and the saves set
   aside whenever there is one (Matt, Dec 18; 401: where the set-aside notice sends every
   player). Executors' tools (scenarios, seed and replay check, the engine line, the play-log line,
   the debug timeline, Insight grants, saved autoplayer checkpoints, Telescope run) sit behind
@@ -80,10 +79,7 @@ as built: [rules/cheats.md](../rules/cheats.md); the Menu as built: [ui/menu.md]
   texts, pick options) and a track not open yet: display only, nothing recorded, not
   cheated; an undesigned milestone stays "??". **Unmarked (Matt, Dec 14; 368):** a reveal
   shows exactly as a player sees it once unlocked: no "(cheats)" tags, "cheats: ??" labels
-  or cheat dimming in any view; Matt checks the real hidden states with Cheats off. **Cheats on owns every programming unlock (Matt,
-  2026-12-07; 293)**, free, from day 1 and in existing saves: Programming, Conditional
-  Logic and Metaprogramming, so Matt can test them at once. Turning
-  Cheats off needn't take them back. It does not mark the game `accelerated` (his play logs
-  stay readable). *Defaults (293):* it is a cheat action, so it sets `cheated` like every
-  cheat ([rules/cheats.md](../rules/cheats.md)); e2e and browser scripts switch Cheats off
-  where they test locked program lines.
+  or cheat dimming in any view; Matt checks the real hidden states with Cheats off. **Cheats on gives no research and no
+  speed (Matt, Dec 29; 563; it replaces 293's programming unlocks and 216's fast-speeds toggle):** a new
+  game with Cheats on starts at 10x with no programs until they are bought; the saved Act 2 starts
+  own them ([programs-startup.md](programs-startup.md)).

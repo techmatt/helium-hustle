@@ -889,6 +889,8 @@ fn every_reading_but_the_run_and_timeline_numbers_opens_with_conditional_logic()
     assert!(has(&g, "Energy per day") && has(&g, "Helium-3 speculators") && !has(&g, "Run number"));
     assert_eq!(r.view(&g).programs[0].locked, [None, None, Some(programs::META_LOCKED.to_string())]);
     super::open_meta(&mut g);
+    assert!(!has(&g, "Run number") && !has(&g, "Timeline"), "Act 1 is one run (563)");
+    g.career.flags.insert(crate::modules::timeline::REVEAL_FLAG.into());
     assert!(has(&g, "Run number") && !has(&g, "Timeline"), "no timeline before the calendar");
     assert_eq!(r.view(&g).programs[0].locked, [None, None, None]);
     // Before this run's first wave, the markets' speculators aren't offered.

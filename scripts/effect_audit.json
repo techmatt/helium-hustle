@@ -9,9 +9,9 @@
     },
     {
       "kind": "number",
-      "source": "research:accelerated_scheduling",
+      "source": "research:priority_scheduling",
       "match": "says 200,",
-      "why": "the 200x speed is the engine's (`programs::GAME_SPEEDS`), opened by this item's `fast_speeds` flag: no content number holds it"
+      "why": "the 200x speed is the engine's (`programs::GAME_SPEEDS`), opened by this item's `fastest_speed` flag: no content number holds it"
     },
     {
       "kind": "number",

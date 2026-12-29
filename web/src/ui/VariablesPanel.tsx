@@ -29,7 +29,7 @@ function edit(action: Parameters<typeof act>[0]): boolean {
   return act(action);
 }
 
-/** Shown once variables are open (Metaprogramming, or Cheats), or while any exist. `program`: the
+/** Shown once variables are open (Metaprogramming), or while any exist. `program`: the
  * tab open in the editor, which Add writes to. */
 export function VariablesPanel({ v, program }: { v: View; program: number }) {
   const [open, toggle] = useFold('variables');
@@ -57,13 +57,13 @@ export function VariablesPanel({ v, program }: { v: View; program: number }) {
                 </thead>
                 <tbody>
                   {rows.map((x) => (
-                    <VariableRow key={x.name} x={x} types={v.variable_types} />
+                    <VariableRow key={x.name} x={x} types={v.variable_types} lives={v.variable_lives} />
                   ))}
                 </tbody>
               </table>
             </div>
           )}
-          {v.meta_open && v.programs.length > 0 && <AddVariable max={v.variable_name_max} types={v.variable_types} program={program} />}
+          {v.meta_open && v.programs.length > 0 && <AddVariable max={v.variable_name_max} types={v.variable_types} lives={v.variable_lives} program={program} />}
         </>
       )}
     </section>
@@ -82,7 +82,7 @@ export function variablePrograms(x: VariableView): string {
   ].join(' ');
 }
 
-function VariableRow({ x, types }: { x: VariableView; types: VariableTypeView[] }) {
+function VariableRow({ x, types, lives }: { x: VariableView; types: VariableTypeView[]; lives: VariableLife[] }) {
   const number = x.kind === 'number';
   const { start } = x;
   const changed = start !== null && (number ? Number(x.current) !== Number(start) : idOf(x.current) !== idOf(start));
@@ -102,8 +102,8 @@ function VariableRow({ x, types }: { x: VariableView; types: VariableTypeView[] 
           <TypePick types={types} now={x.kind} label={`${x.name} type`} cls="variable-type" pick={(kind) => kind !== x.kind && edit({ type: 'set_variable_type', name: x.name, kind })} />
         )}
       </td>
-      <td {...tip(fixed ? where : panelText('variables.life', { name: x.name }))}>
-        {fixed ? capitalize(x.life) : <LifePick now={x.life} label={panelText('variables.life_of', { name: x.name })} cls="variable-life" pick={(life) => edit({ type: 'set_variable_life', name: x.name, life })} />}
+      <td {...tip(fixed ? where : panelText(lives.includes('timeline') ? 'variables.life' : 'variables.life_act1', { name: x.name }))}>
+        {fixed ? capitalize(x.life) : <LifePick now={x.life} lives={lives} label={panelText('variables.life_of', { name: x.name })} cls="variable-life" pick={(life) => edit({ type: 'set_variable_life', name: x.name, life })} />}
       </td>
       <td {...tip(fixed ? where : `${panelText('variables.start', { name: x.name })} ${where}`)}>
         {fixed || start === null ? <span class="variable-start-text">{start === null ? '–' : number ? num(start as string, 2) : x.start_name}</span> : <StartField start={start} startName={x.start_name} types={types} label={panelText('variables.start_value', { name: x.name })} set={(value) => edit({ type: 'set_variable', name: x.name, value })} />}
@@ -120,7 +120,7 @@ function VariableRow({ x, types }: { x: VariableView; types: VariableTypeView[] 
   );
 }
 
-function AddVariable({ max, types, program }: { max: number; types: VariableTypeView[]; program: number }) {
+function AddVariable({ max, types, lives, program }: { max: number; types: VariableTypeView[]; lives: VariableLife[]; program: number }) {
   const [name, setName] = useState('');
   const [kind, setKind] = useState<VariableKind>('number');
   const [life, setLife] = useState<VariableLife>('run');
@@ -152,7 +152,7 @@ function AddVariable({ max, types, program }: { max: number; types: VariableType
         onKeyDown={(ev) => ev.key === 'Enter' && add()}
       />
       <TypePick types={types} now={kind} label={panelText('variables.new_type')} cls="variable-new-type" pick={setKind} />
-      <LifePick now={life} label={panelText('variables.new_life')} cls="variable-new-life" pick={setLife} />
+      <LifePick now={life} lives={lives} label={panelText('variables.new_life')} cls="variable-new-life" pick={setLife} />
       {kind === 'number' ? (
         <NumberStart value={number} label={panelText('variables.new_start')} cls="variable-new-value" input={setNumber} enter={add} />
       ) : (

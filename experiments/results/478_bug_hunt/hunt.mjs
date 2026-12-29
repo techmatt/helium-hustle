@@ -74,7 +74,7 @@ const fresh = async (from = 'act2_timeline4', { auto = true } = {}) => {
   await d.speed(0);
   await d.clearModals();
   await sleep(300);
-  await d.cheat({ kind: 'programming_unlocks' });
+  await d.ownKept();
   if (auto) await d.autoStory();
 };
 const retire = async () => {

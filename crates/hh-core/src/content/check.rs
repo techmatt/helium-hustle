@@ -594,7 +594,8 @@ impl Content {
             crate::modules::scouts::JAMMER_FLAG,
             crate::modules::scouts::TELESCOPE_FLAG,
             crate::modules::scouts::LAUNCH_BONUS_FLAG,
-            crate::view::FAST_SPEEDS_FLAG,
+            crate::modules::programs::SPEED_FLAGS[0].1,
+            crate::modules::programs::SPEED_FLAGS[1].1,
         ] {
             need(set.contains(flag), format!("engine flag {flag:?}: nothing in content sets it"));
         }

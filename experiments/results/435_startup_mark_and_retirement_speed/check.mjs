@@ -256,13 +256,11 @@ try {
     await d.speed(0);
   } else say('NOTE', 'the Retirement panel does not allow a retirement by hand here: not checked');
 
-  // A speed the run lacks: 200x chosen, All speeds off (no Accelerated Scheduling here).
+  // A speed the run lacks: 200x chosen, neither fast speed researched here.
   await setAfter('200');
   await d.cheats();
-  const fastOwned = await ev(`window.hhDebug.view().fast_speeds`);
+  const fastOwned = await ev(`window.hhDebug.view().speed_max > 10`);
   if (!fastOwned) {
-    if (await ev(`document.getElementById('fast-cheat').checked`)) await d.click('#fast-cheat', 'All speeds off');
-    await sleep(200);
     const kept = await ev(`[...document.querySelectorAll('[data-testid="speed-after-retirement"] option')].map((o) => o.value)`);
     check(kept.includes('200') && !kept.includes('50'), 'with 50x and 200x not offered the chosen 200x stays listed, 50x does not', kept);
     await forceRetirement(10);
@@ -272,9 +270,7 @@ try {
     await d.speed(0);
     await d.clearModals();
     await d.speed(0);
-    await d.cheats();
-    await d.click('#fast-cheat', 'All speeds on');
-  } else say('NOTE', 'Accelerated Scheduling owned here: the fall to 10x not checked');
+  } else say('NOTE', 'a fast speed owned here: the fall to 10x not checked');
   await setAfter('pause');
 
   // ---- 1: a game with no Bootstrap -------------------------------------------------------

@@ -49,7 +49,6 @@ pub fn accelerates(c: &Cheat) -> bool {
         | Cheat::ProjectCosts { .. }
         | Cheat::EarthTechRow { .. }
         | Cheat::Sandbox { .. }
-        | Cheat::ProgrammingUnlocks
         | Cheat::KeptResearch { .. }
         | Cheat::SideQuest { .. } => false,
     }
@@ -169,35 +168,12 @@ pub fn apply(r: &Rules, g: &mut GameState, c: &Cheat) -> Result<(), String> {
         }
         Cheat::EarthTechRow { upgrade } => crate::modules::earth_tech::grant_row(g, upgrade)?,
         Cheat::Sandbox { on } => g.run.sandbox = *on,
-        Cheat::ProgrammingUnlocks => grant_programming(g),
         Cheat::KeptResearch { research } => crate::modules::research::grant_kept(g, research)?,
         Cheat::SideQuest { quest } => crate::modules::events::grant_side_quest(g, quest)?,
     }
     g.cheated = true;
     g.accelerated |= accelerates(c);
     Ok(())
-}
-
-/// The career flags the programming unlocks set (293, ruling 6): the three researches' (452)
-/// and program logic.
-const PROGRAMMING_FLAGS: &[&str] = &[
-    "programming",
-    crate::modules::programs::LOGIC_FLAG,
-    crate::modules::programs::IF_FLAG,
-    crate::modules::programs::META_FLAG,
-];
-
-/// Every programming unlock is owned (the view's `programming_unlocks_owned`: the client's
-/// cue to send [`Cheat::ProgrammingUnlocks`] while Cheats are on).
-pub fn programming_owned(g: &GameState) -> bool {
-    PROGRAMMING_FLAGS.iter().all(|f| g.career.flags.contains(*f))
-}
-
-/// Grants every programming unlock for the career, free.
-fn grant_programming(g: &mut GameState) {
-    for f in PROGRAMMING_FLAGS {
-        g.career.flags.insert(f.to_string());
-    }
 }
 
 /// After boredom grows each day: each cheat building makes `CHEAT_BUILDING_RATE`

@@ -41,10 +41,6 @@ pub struct ResearchView {
     pub over_cap: Vec<String>,
     /// Its scope icon: `legacy`, `eternal` or none (run-only; `keep.rs`).
     pub keep: Option<Text>,
-    /// (431) It is the research that opens the 50x and 200x game speeds (its effect sets
-    /// [`FAST_SPEEDS_FLAG`]): the page's Cheats can show those speeds unbought, and its card
-    /// says so.
-    pub opens_fast_speeds: bool,
     /// What it does, as effect lines (289, `effects::research_card`).
     pub effects: Shown<Vec<EffectGroup>>,
 }
@@ -85,12 +81,6 @@ fn card(r: &Rules, g: &GameState, item: &'static Research, skip: bool) -> Resear
         short: research::short_of(g, cost),
         over_cap,
         keep: keep::research(g, item),
-        opens_fast_speeds: matches!(
-            &item.effect,
-            Some(crate::content::ResearchEffect::CareerFlag { flag, .. }) if flag == super::FAST_SPEEDS_FLAG
-        ),
-        effects: super::Shown::new(skip, "effects", || {
-            effects::research_card(r, g, item, crate::modules::career::flag_set(g, timeline::REVEAL_FLAG))
-        }),
+        effects: super::Shown::new(skip, "effects", || effects::research_card(r, g, item)),
     }
 }

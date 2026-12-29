@@ -556,6 +556,6 @@ fn a_draft_stands_in_its_tab() {
         let all: Vec<_> = groups.iter().flat_map(|x| x.all().cloned()).collect();
         all.into_iter().find(|i| i.label == "var <NAME> = <value>").unwrap()
     };
-    assert_eq!((item("").text.as_str(), item("").card.as_deref()), ("var VARIABLE = 0", Some("help:var")));
+    assert_eq!((item("").text.as_str(), item("").card.as_deref()), ("var VARIABLE = 0", Some("help:var_act1")));
     assert_eq!(item("var VARIABLE = 1").text, "var VARIABLE_2 = 0");
 }

@@ -71,7 +71,7 @@ reading of what it holds now, or nothing where that can't be read (the clause fa
 | Reading | Reads | Refused for |
 |---|---|---|
 | `run_number` | The run's number in its timeline (`career.run_number`, 1 the first). | |
-| `timeline` | The timeline's number; nothing before the calendar. | |
+| `timeline` | The timeline's number. A line reading it is locked in Act 1 (563). | |
 
 **`%`** (`Clause.modulo`, JSON `modulo`, absent when none; Metaprogramming's): on `run_day`,
 `run_number` and `timeline` only, `<reading> % N` reads the remainder of the reading's
@@ -89,7 +89,7 @@ earlier this career (`Career.owned_buildings`), the ideology ranks once the Ideo
 is open and a Tech level for each track the Earth Tech screen shows once that panel is open;
 Year, Years to the arrival and Alert level once there is a timeline; demand once it is shown; each traded good's speculators once a wave has landed this run; the speculators' countdown once
 one has landed in the career, with Threat Forecasting a wave target per traded good; ATLAS's countdown and ask once
-he is met, with Threat Forecasting his next action per action; with Metaprogramming, Run number, and Timeline with a timeline; (472) each research item and project shown now, done, or shown earlier this career (grayed when neither shown nor done), a repeatable project also by its completions. **A per-thing
+he is met, with Threat Forecasting his next action per action; with Metaprogramming, from Act 2, Run number, and Timeline with a timeline; (472) each research item and project shown now, done, or shown earlier this career (grayed when neither shown nor done), a repeatable project also by its completions. **A per-thing
 gauge is one entry** (295): each reading carries its group (`view::reading_group`: Daily
 rate, Buildings owned, Ideology rank, Tech level, Demand, Speculators, Wave target, Research, Project, Times completed) and the thing's name; Blocks' reading list
 shows the group once, with a dropdown of its things. **Each reading carries a section** (431;

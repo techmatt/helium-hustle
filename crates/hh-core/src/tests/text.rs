@@ -468,7 +468,7 @@ fn the_instruction_panel_lists_what_is_revealed_and_each_line_reads() {
     assert_eq!(names.last(), Some(&"Control flow"));
     // Every entry and every filled choice reads back as a line, none red at the top level (496: but
     // a list's lookup, grayed while the program has no list to read).
-    let forms = |i: &&crate::program_text::Instruction| i.card.as_deref() != Some("help:lookup") || !i.unavailable;
+    let forms = |i: &&crate::program_text::Instruction| i.label != "<variable> = <list>[<number>]" || !i.unavailable;
     for item in groups.iter().flat_map(|x| x.all()).filter(forms) {
         for text in std::iter::once(&item.text).chain(item.choices.iter().map(|c| &c.text)) {
             let p = parse(&r, &g, text);
@@ -596,7 +596,7 @@ fn the_instruction_panel_lists_only_the_short_forms() {
             }
         }
         // 496: a list's lookup is grayed while the program has no list to read.
-        if item.card.as_deref() == Some("help:lookup") && item.unavailable {
+        if item.label == "<variable> = <list>[<number>]" && item.unavailable {
             continue;
         }
         for text in std::iter::once(&item.text).chain(item.choices.iter().map(|c| &c.text)) {

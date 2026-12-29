@@ -37,7 +37,7 @@ const timeline4 = async () => {
   await d.namedCheckpoint('act2_timeline4');
   await d.clearModals();
   await d.speed(0);
-  await d.cheat({ kind: 'programming_unlocks' });
+  await d.ownKept();
 };
 
 const steps = {};
@@ -84,7 +84,7 @@ steps.P = async () => {
   await d.startScenario('rich');
   await d.clearModals();
   await d.speed(0);
-  await d.cheat({ kind: 'programming_unlocks' });
+  await d.ownKept();
   await d.writeProgram(0, 'build solar panel up to 4\nif credits < 1\n  idle\nuntil done:\n  buy land\nidle');
   const ops = () => view('v.programs[0].entries.map((e) => e.op)');
   is('P', 'written and applied', await ops(), ['build', 'if', 'command', 'until_done', 'buy_land', 'command']);

@@ -87,8 +87,8 @@ keep its box.
 
 ## Using it
 
-- **Speed:** Pause, 1x to 10x, and 50x and 200x once Accelerated Scheduling is bought
-  (or Cheats' All speeds; else a pick or save drops to 10x); at 1x a day a
+- **Speed:** Pause, 1x to 10x, and 50x once Accelerated Scheduling is bought and 200x once
+  Priority Scheduling is (a pick or save past the fastest open drops to it); at 1x a day a
   second. Each timer wake (100 ms) runs the ticks owed since the last, so a throttled tab
   catches up (stopping at a retirement, fall, wave or beat); a closed page is paused. Keys: space
   pauses or resumes, 1 to 5 pick 1x to 200x; a card reached with Tab buys on Enter.
@@ -96,7 +96,7 @@ keep its box.
   engine's reason in the notice line.
 - **The game in play:** `localStorage` `hh.save`, written at most once a second while
   ticking, on every action and speed change, and when the page is hidden or closed: the
-  state, the record and the speed (50x or 200x without Accelerated Scheduling reloads as 10x, a speed the game no longer has as 1x), tagged with the
+  state, the record and the speed (one not open reloads as the fastest that is, a speed the game no longer has as 1x), tagged with the
   rules revision and config hash. One from another revision or config is tried as it is; one
   the engine can't read is set aside with a notice (290). Its action list (398,
   `src/gameActions.ts`) is in IndexedDB's `actions` store, in chunks of 1,000 under a key per

@@ -87,7 +87,6 @@ import {
   BREAK_ON_LOAD_KEY,
   CHEATS_KEY,
   CLAIM_KEY,
-  FAST_CHEAT_KEY,
   HIDE_SEEN_POPUPS_KEY,
   LIBRARY_KEY,
   NOT_SETTINGS,
@@ -233,9 +232,6 @@ export interface Store {
   /** Settings' skip switches (`DEV_SKIPS`; per browser). */
   skips: Record<DevSkip, boolean>;
   cheatsEnabled: boolean;
-  /** Cheats' "All speeds" (Matt, 216): 50x and 200x without Accelerated Scheduling while
-   * Cheats is on; on by default, for debugging. */
-  fastCheat: boolean;
   seed: string;
   scenario: Scenario | null;
   actionCount: number;
@@ -323,7 +319,6 @@ export const store: Store = {
   skips: Object.fromEntries(DEV_SKIPS.map((k) => [k.id, (storageGet(skipKey(k.id)) ?? (k.on ? '1' : '0')) === '1'])) as Record<DevSkip, boolean>,
   // On unless switched off (Matt, 289: on by default for now).
   cheatsEnabled: storageGet(CHEATS_KEY) !== '0',
-  fastCheat: storageGet(FAST_CHEAT_KEY) !== '0',
   seed: '0',
   scenario: null,
   actionCount: 0,
@@ -642,7 +637,7 @@ export function setAfterRetirement(choice: AfterRetirement): void {
  * end): Settings' "Speed after retirement". The live autoplayer keeps the speed it had. */
 function newRunSpeed(): Speed {
   const v = store.view;
-  return newRunSpeedOf(autoplayLive() ? 'keep' : store.afterRetirement, speedBeforeHold, v.game_speeds, (s) => offeredSpeed(v, s, fastSpeeds(v)));
+  return newRunSpeedOf(autoplayLive() ? 'keep' : store.afterRetirement, speedBeforeHold, v.game_speeds, (s) => offeredSpeed(v, s));
 }
 
 /** Settings' skip switches (remembered per browser). */
@@ -652,32 +647,12 @@ export function setDevSkip(id: DevSkip, on: boolean): void {
   emit();
 }
 
-/** Cheats' "All speeds" (remembered per browser; on by default). */
-export function setFastCheat(on: boolean): void {
-  store.fastCheat = on;
-  storageSet(FAST_CHEAT_KEY, on ? '1' : '0');
-  playlog.log('debug', { what: 'fast_cheat', on });
-  dropFastSpeeds();
-  emit();
-}
-
-/** When 50x and 200x stop being offered (All speeds or Cheats switched off), the speed in
- * play and the one a resume goes back to come down to 10x, so no speed runs unlit (165). */
-function dropFastSpeeds(): void {
-  if (fastSpeeds(store.view)) return;
-  resumeSpeed = offeredSpeed(store.view, resumeSpeed, false);
-  setSpeed(offeredSpeed(store.view, store.speed, false));
-}
-
 export function setCheatsEnabled(on: boolean): void {
   // Its toolbar goes with the cheats: so does the autoplayer (Off, as its button would).
   if (!on) setAutoplay(false);
   playlog.log('debug', { what: 'cheats', on });
   store.cheatsEnabled = on;
   storageSet(CHEATS_KEY, on ? '1' : '0');
-  // Switched on: the programming unlocks come with them (293; off, they stay).
-  if (on && store.view && !store.view.programming_unlocks_owned) refresh();
-  dropFastSpeeds();
   emit();
 }
 
@@ -757,14 +732,6 @@ function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load
     store.programBreak = null;
   }
   let v = engine.view(game.state);
-  // Cheats on (Matt, 293 ruling 6): every programming unlock owned, free, from day 1 and in
-  // a save already played. Applied as it is (a story modal may hold `act`); no accelerator.
-  if (store.cheatsEnabled && !v.programming_unlocks_owned && !stoodDown && !replaying && !pilotRunning()) {
-    if (applyNow({ type: 'cheat', cheat: { kind: 'programming_unlocks' } }, v.run, null)) {
-      v = engine.view(game.state);
-      save();
-    }
-  }
   if (!stoodDown && !pilotRunning()) v = layLibraries(v, reset);
   store.view = v;
   forgetHeld(v);
@@ -1462,12 +1429,11 @@ export function newGame(seed: string, scenario: Scenario | null, why = 'new game
   refresh(true, 'intro');
   // 396: a new game's first day is its run's and its timeline's restart point.
   capturePoints(true);
-  // 50x and 200x wait for Accelerated Scheduling: a new game (a debug scenario has no
-  // intro to hold the clock) started at one without it plays at 10x (165: it ran on at
-  // 200x with no speed button lit).
-  const fast = fastSpeeds(store.view);
-  resumeSpeed = offeredSpeed(store.view, resumeSpeed, fast);
-  const sp = offeredSpeed(store.view, store.speed, fast);
+  // 50x and 200x each wait for a research: a new game (a debug scenario has no intro to hold
+  // the clock) started at one not open plays at the fastest that is (165: it ran on at 200x
+  // with no speed button lit).
+  resumeSpeed = offeredSpeed(store.view, resumeSpeed);
+  const sp = offeredSpeed(store.view, store.speed);
   if (store.storyPages.length === 0 && sp !== store.speed) {
     clock.setSpeed(sp);
     playlog.log('speed', { from: store.speed, speed: sp });
@@ -1626,8 +1592,8 @@ export function shownCalendarDay(s: Store): number | null {
 }
 
 export function setSpeed(want: Speed): void {
-  // 50x and 200x wait for Accelerated Scheduling (the view's `fast_speeds`).
-  const s = offeredSpeed(store.view, want, fastSpeeds(store.view));
+  // 50x and 200x each wait for a research (the view's `speed_max`).
+  const s = offeredSpeed(store.view, want);
   if (stoodDown) return;
   if (s !== 0 && pilotBusy()) return;
   // Settle the ticks owed at the old speed first: they may end the run, and then the
@@ -1821,12 +1787,6 @@ export function nextStart(v: View): StartRow[] {
   if (starts?.run === run && (starts.state === state || (store.speed > 0 && now - starts.at < 1000))) return starts.rows;
   starts = { run, state, at: now, rows: engine.nextStart(state) };
   return starts.rows;
-}
-
-/** 50x and 200x are offered: Accelerated Scheduling researched (the view's `fast_speeds`,
- * kept for the career), or Cheats' "All speeds" with Cheats on (216). */
-export function fastSpeeds(v: Pick<View, 'fast_speeds'> | undefined): boolean {
-  return (v?.fast_speeds ?? false) || (store.cheatsEnabled && store.fastCheat);
 }
 
 /** Jumps ahead: a marked cheat action, then the days played as usual (stopping at a
@@ -2242,7 +2202,6 @@ export async function start(): Promise<void> {
         s.configHash = configHash;
       }
       const loadedView = engine.view(s.state); // throws if the engine can't read it
-      const fast = fastSpeeds(loadedView);
       game = { state: s.state, seed: s.seed, scenario: s.scenario, actions: s.actions, careerId: s.careerId ?? '' };
       // A game with no log yet (a Menu load, a checkpoint): it starts now, carrying the actions so far.
       const fresh = !game.careerId;
@@ -2269,9 +2228,9 @@ export async function start(): Promise<void> {
       startRecorder(game.state, fresh ? null : (s.record ?? null), true);
       how = 'save';
       // A speed the game does not offer reloads as 1x;
-      // 50x or 200x without Accelerated Scheduling as 10x.
+      // one not open (50x and 200x each wait for a research) as the fastest that is.
       const normal = (x: unknown): x is Speed => isSpeed(loadedView, x);
-      const offered = (x: Speed) => offeredSpeed(loadedView, x, fast);
+      const offered = (x: Speed) => offeredSpeed(loadedView, x);
       const speed = offered(normal(s.speed) ? s.speed : 1);
       clock.speed = speed;
       store.speed = speed;

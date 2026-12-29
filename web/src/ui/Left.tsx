@@ -5,7 +5,7 @@ import { Fragment, type ComponentChildren } from 'preact';
 import type { CortexView } from '../engine';
 import { speedsOffered } from '../clock';
 import { boredomRate, capitalize, compact, held, num, perDay, signed } from '../format';
-import { fastSpeeds, navHasNews, playerSetSpeed, seen, type Store } from '../store';
+import { navHasNews, playerSetSpeed, seen, type Store } from '../store';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Breakdown } from './Breakdown';
 import { Section, navShown, risingIsBad, PanelLine } from './common';
@@ -123,7 +123,7 @@ export function Left({
       <div class="speed">
         <div class="label"><PanelLine id="speed.title" /></div>
         <div class="speeds" id="speeds" role="group" aria-label="Speed">
-          {speedsOffered(v, fastSpeeds(v)).map((sp) => (
+          {speedsOffered(v).map((sp) => (
             <button
               type="button"
               key={sp}

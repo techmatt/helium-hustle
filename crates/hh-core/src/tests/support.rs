@@ -33,6 +33,16 @@ pub(crate) fn own(g: &mut GameState, b: &str, n: u32) {
     economy::refresh(g);
 }
 
+/// Owns each research kept for good in `ids`, free (`Cheat::KeptResearch`).
+pub(crate) fn own_kept(r: &Rules, g: &mut GameState, ids: &[&str]) {
+    for id in ids {
+        cheat(r, g, Cheat::KeptResearch { research: id.to_string() });
+    }
+}
+
+/// The three researches that open the program language, in the order they build on each other.
+pub(crate) const LANGUAGE: &[&str] = &["programming", "conditional_logic", "metaprogramming"];
+
 /// Opens what a new game holds shut that a test of `build`, `set pads` or `research` lines
 /// needs: Basic Blueprints' buildings, the first research rows, a pad's other goods (past First
 /// Shipment), and four Storage Depots, so a common price fits its cap.

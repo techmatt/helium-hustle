@@ -106,14 +106,17 @@ count as bought from day 0 of every run while the project counts as completed ([
   the Programs nav tile (`nav.json`, a `flag` condition) and with it the Programs view (the
   text and block editors, the all-instructions panel), and Conditional Logic needs it; the right
   column's program, Add to Program and loadouts are open without it.
-  Accelerated Scheduling (2,000 science, Matt: about 2,000; category *Self-Maintenance*,
-  visible once `swarm_revealed` is set, so from Act 2) sets `fast_speeds`, a career flag a
-  timeline's end keeps: the view's `fast_speeds` opens the 50x and 200x game speeds in the UI
-  (display only; no rule reads it; the web Cheats menu's toggle, on by default, offers them too).
   Two more open the program language ([programs.md](programs.md), *Unlock*; 452, Matt: three
   researches, each bought once), category *Programs*: **Conditional Logic** (visible once
   `programming` is set, `requires` Programming) sets `logic_if`; **Metaprogramming** (visible
-  once `swarm_revealed` and `logic_if` are set, `requires` Conditional Logic) sets `metaprogramming`. Electrochemistry is
+  once `logic_if` is set, in any act (563), `requires` Conditional Logic) sets `metaprogramming`.
+  Two open the fast game speeds (563, Matt: two tiers), category *Self-Maintenance*, no Research
+  Lab needed: **Accelerated Scheduling** (visible as Programming is) sets `fast_speeds`, which
+  opens 50x; **Priority Scheduling** (placeholder name; visible once that is set, `requires` it)
+  sets `fastest_speed`, which opens 200x. `programs::SPEED_FLAGS` pairs each speed with its flag;
+  the view's `speed_max` is the fastest open now, for the speed buttons, their keys and `set
+  speed` (display only; no rule of play reads it). So all five are on sale in Act 1 from quest
+  1.6, for science alone, and stay on sale until bought. Electrochemistry is
   an Industry Earth Tech row since 248 ([earth_tech.md](earth_tech.md)). The UI marks every
   career-flag item with the gold ∞ Kept chip.
 

@@ -296,7 +296,7 @@ await step('B pickers', async () => {
   const notKnownButUnlocked = await view(`[...v.buildings.filter((b) => b.unlocked && !b.known).map((b) => b.id), ...v.commands.filter((c) => c.unlocked && !c.known).map((c) => c.id)]`);
   note(`B known, locked now: buildings ${greyB.join(' ')} | commands ${greyC.join(' ')}`);
   check(notKnownButUnlocked.length === 0, `B: everything unlocked now is known (${notKnownButUnlocked.join(' ')})`);
-  await cheat({ kind: 'programming_unlocks' });
+  await page.ownKept();
   await settle();
   await closeTakeover();
   await panel('commands');
@@ -346,7 +346,7 @@ await step('B pickers', async () => {
 // ---- C: Restart --------------------------------------------------------------------------
 await step('C restart', async () => {
   await fresh();
-  await cheat({ kind: 'programming_unlocks' });
+  await page.ownKept();
   await cheat({ kind: 'grant', resource: 'credits', amount: '100000' });
   await settle();
   await openTile('programs');
@@ -404,7 +404,7 @@ await step('C restart', async () => {
 // ---- G: Text Apply against the Variables panel (312's neighbors) --------------------------
 await step('G text and variables', async () => {
   await fresh();
-  await cheat({ kind: 'programming_unlocks' });
+  await page.ownKept();
   await settle();
   await openTile('programs');
   if (!(await exists('[data-testid="text-editor"]'))) await click('[data-testid="mode-text"]', 'Text');
@@ -544,7 +544,7 @@ await step('F player page', async () => {
     note(`F notice after Off: "${flat(await text('#notice'), 200)}"`);
   }
   // Restart under a story page (the clock held): the press does nothing, silently (377)?
-  await cheat({ kind: 'programming_unlocks' });
+  await page.ownKept();
   await cheat({ kind: 'complete_quest' });
   await sleep(500);
   if (await exists('[data-testid="story-modal"]')) {

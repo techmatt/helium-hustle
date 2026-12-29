@@ -77,7 +77,8 @@ and a run for commands (a line runs once per processor each day it is lit: [prog
 |---|---|---|
 | `basic_blueprints` | 10 | - |
 | `advanced_blueprints` | 20 | - |
-| `accelerated_scheduling` | 2000 | - |
+| `accelerated_scheduling` | 500 | - |
+| `priority_scheduling` | 1000 | `accelerated_scheduling` |
 | `proving_grounds_charter` | 250 | - |
 | `modular_construction` | 1000 | - |
 | `recreation_dome_blueprints` | 1500 | - |
@@ -105,7 +106,7 @@ and a run for commands (a line runs once per processor each day it is lit: [prog
 | `geopolitical_intelligence` | 400 | - |
 | `programming` | 200 | - |
 | `conditional_logic` | 500 | `programming` |
-| `metaprogramming` | 2000 | `conditional_logic` |
+| `metaprogramming` | 1000 | `conditional_logic` |
 | `momentum_tether` | 1000 | - |
 | `rapid_cycling` | 5000 | - |
 | `dream_amplifier` | 3000 | - |

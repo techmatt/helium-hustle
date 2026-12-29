@@ -631,7 +631,7 @@ function DeclareLine({ v, e, set, at }: { v: View; e: Extract<Entry, { op: 'var'
   };
   return (
     <span class="line-logic line-declare" data-declares={e.name}>
-      <LifePick now={e.life ?? 'run'} label={panelText('variables.life_of', { name: e.name })} cls="variable-life" pick={(life) => set({ ...e, life: life === 'run' ? undefined : life })} />
+      <LifePick now={e.life ?? 'run'} lives={v.variable_lives} label={panelText('variables.life_of', { name: e.name })} cls="variable-life" pick={(life) => set({ ...e, life: life === 'run' ? undefined : life })} />
       <b>var</b>
       <input
         type="text"

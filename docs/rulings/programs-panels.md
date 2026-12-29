@@ -41,7 +41,7 @@ and gutter: [programs-editor.md](programs-editor.md); the instructions panel:
   day and repeats per processor; X's type says what the right side means; `+` and `-` for numbers.
   A line naming a variable neither declared nor lasting (527) is red, saying to add a `var` line; lines another
   type doesn't fit are red. Blocks shows a line naming a variable read-only, except an `if` or `while`
-  (Dec 12) and a `var` line. Unlock: Metaprogramming (Dec 22; 452), always with Cheats. The sim's files declare
+  (Dec 12) and a `var` line. Unlock: Metaprogramming (Dec 22; 452). The sim's files declare
   theirs by the same lines.
   *Defaults (524; Matt, Dec 27: "all six are right"):* a saved program's old `variables` key is skipped, so the library
   still loads, with no conversion and no notice; a tab holding a saved program, edits and all, stands for it

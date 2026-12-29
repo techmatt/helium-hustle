@@ -21,16 +21,17 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   player sees the arrival date clearly from Act 2's start in timeline 1 and from the first day (day 0) of
   every later timeline, Telescope or not. Story's `calendarYear` gives the real year, so Dr.
   Quinn's forum scene fires at 2140 on its own ([story-ui.md](story-ui.md), *Big beats*).
-- **Fast speeds (Matt, 2026-12-02; 216).** 50x and 200x are a permanent research unlock
-  (Accelerated Scheduling) costing about 2,000 science; a Cheats toggle, on by default,
-  enables them for Matt's debugging ([game.md](game.md), *Speed*).
+- **Fast speeds (Matt, 2026-12-02; 216; Dec 29; 563).** 50x and 200x are two permanent research
+  unlocks, on sale from quest 1.6 in Act 1: Accelerated Scheduling (500 science) for 50x, then Priority
+  Scheduling (1,000; placeholder name) for 200x, the prices placeholders. Cheats offer neither: a
+  toggle did until 563 ([game.md](game.md), *Speed*).
 - **Fall and temporal reset (Matt, 2026-12-02; 216).** When Earth falls the mind is sent back.
   The temporal reset wipes what the design doc's reset table says: everything a retirement
   wipes, plus the calendar, ideology, ATLAS's cycle, Earth Tech and persistent
   projects. Funding never survives. **Research goes back to its starting state** (Matt,
   2026-12-03; 219): the career forgets every item bought, kept (career-flag) items and their
   unlocks included, but for the permanent unlocks a ruling makes career-long: the three program
-  researches ([programs.md](programs.md)) and Accelerated Scheduling (above): research lasts a run or
+  researches ([programs.md](programs.md)) and the two fast speeds' (above): research lasts a run or
   forever, never a timeline ([game.md](game.md), *Research*; Electrochemistry is an Earth Tech
   row since 248). If later timelines play worse, the sim's timelines play or loadouts
   may be re-tuned. What passes back in phase 1: achievements, programs and

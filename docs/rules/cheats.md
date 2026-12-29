@@ -6,7 +6,7 @@ the UI offers them only while Cheats are on (the Menu's Settings).
 The cheats are actions (`Action::Cheat`, `cheat.rs`), so a cheated game replays exactly
 (Settings' Cheats offers Set current quest, the Menu's Saves the checkpoint starts; the
 Retirement page's Test modes box, Sandbox; the Developer section, `?dev`, warships, to arrival and
-Insight grants; Programming unlocks and Kept research, below, are sent by the page itself; the rest are for tests and the browser scripts, web/README.md): **grant** adds to a resource up to its cap (not processors or boredom),
+Insight grants; the rest are for tests and the browser scripts, web/README.md): **grant** adds to a resource up to its cap (not processors or boredom),
 **set boredom** sets it up to its cap (at the cap the run retires on the next tick; Act 1
 has no cap, so any amount), and
 **jump ahead** marks a jump whose days then pass as usual, **complete research** finishes
@@ -22,17 +22,12 @@ a day off boredom, down to 0 (`cheat::tick`, after boredom grows). The **debug t
 points on every colored type as the yards build, at full hull (and `scouts_seen`, for the Space screen), and **to arrival** moves the calendar to the arrival's eve. **Earth Tech row** (277; needs a
 timeline) reaches one Earth Tech row, or a "Pick one" part and its row, at once with no
 points added: `hh-sim late-row`'s override, a late row's building read from a timeline's
-start. **Programming unlocks** (293, `programming_unlocks`) owns every programming unlock,
-free: the career flags `programming`, `program_logic`, `logic_if` (Conditional Logic's) and
-`metaprogramming` (no note, no other reward). It is no accelerator: it sets `cheated`, not `accelerated`. The
-view's `programming_unlocks_owned` says whether all are owned; the web store sends it
-on a redraw whenever Cheats are on and they aren't (a new game, a loaded save, Cheats
-switched on), except while another tab holds the game, a Story replay shows or the autopilot
-plays (then on the next redraw after), so with Cheats on (the browser's default) a game owns them from day 1;
-switching Cheats off takes nothing back.
+start. Cheats on gives a game no research and no speed (563): the program language and 50x and 200x
+are bought ([research.md](research.md)).
 **Kept research** (476, `kept_research {research}`) owns one research kept for good, free, as
 one bought in an earlier run (its career flag, and `researched`; refused on any other research,
-or before the one it builds on): the "New game from…" starts' override, no accelerator.
+or before the one it builds on): how the saved Act 2 starts own the five of [research.md](research.md)
+(*Effects*, `career_flag`), no accelerator.
 **Side quest** (501, `side_quest {quest}`) counts one side quest as completed in an earlier run:
 its lasting reward holds from now, as on a run's day 0; what a completion gives once (2.d's ship)
 is not given; nothing for one already completed, refused on any other event. The "Mid-Act 2"

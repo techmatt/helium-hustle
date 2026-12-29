@@ -21,13 +21,15 @@ fixed seed, played natively, with a save written:
   lists it under Saves' *New game from…* (Cheats on); a row with `"dev": true` is listed only behind the
   developer switch (`?dev` in the page's URL, `web/src/dev.ts`). Matt's two (372) and a developer's:
   - `act2_start` ("Act 2 start", `when: {run: 2}`): right after the Telescope retires Act 1,
-    at timeline 1's start (the same moment as 2.1's quest checkpoint).
-    It owns Programming and Conditional Logic; Metaprogramming is left to buy.
+    at timeline 1's start. 2.1's quest checkpoint is the same moment and takes the same
+    overrides (its `as_quest`, 563). It owns the five researches kept for good that open the
+    program language and the fast speeds ([rules/research.md](rules/research.md)), as `mid_act2` does; an
+    Act 1 quest's save owns only what the player bought.
   - `mid_act2` ("Mid-Act 2 (Timeline 4)", `when: {timeline: 4, quest, open}`; 501): the first
     moment of timeline 4, the career played on through three timelines by the same player; due
     only if no timeline was won before it (the mothership never destroyed), the main quest then
     is `quest` (2.6 Silence the Resonator, so wave 1 was beaten) and no quest of `open` (2.b, 2.e,
-    2.f, 2.g) is done: a seed where any fails doesn't fit. It owns the three program researches;
+    2.f, 2.g) is done: a seed where any fails doesn't fit. It owns the same five researches;
     side quests 2.a, 2.c, 2.d and 2.h the career didn't finish are granted (`side_quest`).
     The career then runs on to its third fall, and `make` takes ~20 s; this file is the big one (~1 MB).
   - `telescope_run` ("Telescope run", dev only; Matt's P1 ruling,

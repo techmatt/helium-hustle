@@ -1,37 +1,94 @@
 //! The program language's three researches (452) and what Metaprogramming opens: the loads,
 //! `retire`, `focus`, `pick`, `send science`, the run number and timeline readings, `%`, the
-//! startup program; the Cheats-on programming unlocks.
+//! startup program; and what of it waits in Act 1 (563).
 
-use super::support::{act, cheat, research_cost, retire};
+use super::support::{act, cheat, own_kept, research_cost, retire, LANGUAGE};
 use super::{f, reach_arrival, revealed, rules};
 use crate::action::{Action, Cheat};
 use crate::modules::{cortex, earth_tech, programs, research, timeline};
 use crate::state::{
-    Amount, Clause, Cmp, Condition, CortexSetup, Entry, GameState, LineOutcome as O, Loadout, Op, Reading, Verb,
+    Amount, Clause, Cmp, Condition, CortexSetup, Entry, GameState, LineOutcome as O, Loadout, Op, Reading, VarLife,
+    Verb,
 };
 use crate::Rules;
 
-/// An Act 2 game with every programming unlock owned, as Cheats on gives it (ruling 6).
+/// An Act 2 game that owns the whole program language.
 fn booted(r: &Rules) -> GameState {
     let mut g = revealed(r, 7);
-    cheat(r, &mut g, Cheat::ProgrammingUnlocks);
+    own_kept(r, &mut g, LANGUAGE);
     g
 }
 
-/// Ruling 6: Cheats on own every programming unlock, free, and mark nothing accelerated.
+/// (563) Metaprogramming owned in Act 1: a line or reading that needs an Act 2 system stays locked
+/// for its own reason and is offered nowhere, none ends Act 1's run, and the rest run. The same
+/// lines open with Act 2.
 #[test]
-fn the_programming_unlocks_cheat_owns_every_unlock_without_accelerating() {
+fn metaprogramming_in_act_1_opens_no_act_2_system() {
     let r = rules();
-    let mut g = revealed(&r, 7);
-    assert!(!r.view(&g).programming_unlocks_owned);
-    assert!(!r.view(&g).if_open && !r.view(&g).meta_open);
-    cheat(&r, &mut g, Cheat::ProgrammingUnlocks);
+    let mut g = r.new_game(7);
+    own_kept(&r, &mut g, LANGUAGE);
+    g.run.enabled_panels.insert("retirement".into());
+    let act_2 = [
+        "retire",
+        "focus industry",
+        "pick fuel cell array",
+        "send science 50%",
+        "if timeline % 2 = 1:\n  idle",
+        "var TIMES = 1\nTIMES = timeline",
+    ];
+    let last_line = |g: &GameState, text: &str| {
+        let p = crate::program_text::parse(&r, g, text);
+        assert!(p.lines.iter().all(|l| l.status != "red"), "{text}: {:?}", p.lines);
+        p.entries.into_iter().find(|e| !matches!(e.op, Op::Var { .. })).unwrap()
+    };
+    for text in act_2 {
+        let e = last_line(&g, text);
+        assert_eq!(programs::locked(&r, &g, &e).as_deref(), Some(programs::ACT_2_LOCKED), "{text}");
+        super::support::put_ok(&r, &mut g, vec![e, Entry::command("idle", 1)]);
+        r.advance(&mut g, 2);
+        assert_eq!((g.career.run_number, super::outcomes(&g)[0]), (1, None), "{text}: passed over");
+    }
+    let var = |g: &GameState| crate::program_text::parse(&r, g, "timeline var LAPS = 1").entries.remove(0);
+    assert_eq!(programs::locked(&r, &g, &var(&g)).as_deref(), Some(programs::ACT_2_LOCKED));
+    let talents = last_line(&g, "load talents \"Late\"");
+    assert_eq!(programs::locked(&r, &g, &talents).as_deref(), Some("requires the Cortex"));
+    // Neither editor offers them, nor names a timeline.
     let v = r.view(&g);
-    assert!(v.programming_unlocks_owned && v.if_open && v.meta_open);
-    assert!(g.cheated && !g.accelerated, "a cheat, not an accelerator");
-    // A fall keeps them: career flags.
-    reach_arrival(&r, &mut g);
-    assert!(r.view(&g).programming_unlocks_owned);
+    let gone = [Verb::Retire, Verb::Focus, Verb::Pick, Verb::SendScience, Verb::LoadTalents];
+    assert!(v.verbs.iter().all(|x| !gone.contains(&x.verb)));
+    assert!(v.readings.iter().all(|x| !matches!(x.reading, Reading::RunNumber | Reading::Timeline)));
+    assert_eq!(v.variable_lives, [VarLife::Run, VarLife::Forever]);
+    let groups = crate::program_text::instructions(&r, &g, "", 0);
+    let listed: Vec<String> = groups
+        .iter()
+        .flat_map(|x| x.all())
+        .flat_map(|i| [i.label.clone(), i.text.clone()].into_iter().chain(i.choices.iter().map(|c| c.text.clone())))
+        .collect();
+    for word in ["retire", "timeline", "run number", "focus ", "pick ", "send science", "talents"] {
+        assert!(!listed.iter().any(|x| x.contains(word)), "{word}: {listed:?}");
+    }
+    for word in ["load \"", "load {", "assign processors", "set speed", "forever var", "var "] {
+        assert!(listed.iter().any(|x| x.starts_with(word)), "{word}: {listed:?}");
+    }
+    // The rest run: a load, processors, the speed, variables, `%`.
+    g.career.library.push(Loadout::new("Late", vec![Entry::command("idle", 1)]));
+    let text = "var STEP = 1\nSTEP = STEP + 1\nload \"Late\" into B\nassign processors A 1\nset speed 10x\n\
+                if run day % 1 = 0:\n  idle";
+    let entries = crate::program_text::parse(&r, &g, text).entries;
+    super::support::put_ok(&r, &mut g, entries);
+    assert!(r.view(&g).programs[0].locked.iter().all(Option::is_none), "{:?}", r.view(&g).programs[0].locked);
+    r.advance(&mut g, 5);
+    assert_eq!(programs::variables::value(&g, "STEP"), f("2"));
+    assert!(!g.run.programs[1].entries.is_empty(), "loaded");
+    // Act 2 opens them, and lists them.
+    let mut later = booted(&r);
+    r.advance(&mut later, 1);
+    for text in act_2.into_iter().filter(|t| !t.starts_with("focus")) {
+        let e = last_line(&later, text);
+        assert_eq!(programs::locked(&r, &later, &e), None, "{text}");
+    }
+    assert_eq!(programs::locked(&r, &later, &var(&later)), None);
+    assert_eq!(r.view(&later).variable_lives, VarLife::ALL);
 }
 
 /// (476) A debug checkpoint's override owns one kept research at a time, in order, for good;
@@ -215,7 +272,7 @@ fn fringe_row_4_gives_theorize_insight_as_soon_as_it_is_reached() {
 }
 
 /// 452's done-when path: `if` right after buying Conditional Logic in Act 1; `load` and
-/// `retire` locked there, naming Metaprogramming; bought in Act 2 the same lines run and a
+/// `retire` locked until Metaprogramming, on sale then (563); bought in Act 2 the same lines run and a
 /// program marked as the startup program loads at the next run; both last through a
 /// retirement and a fall.
 #[test]
@@ -254,8 +311,7 @@ fn the_language_opens_through_its_researches() {
     g.run.programs[0].processors = 1;
     r.advance(&mut g, 2);
     assert!(g.run.programs[1].entries.is_empty() && g.career.run_number == 1);
-    holds(&mut g, "metaprogramming");
-    assert!(!shown(&g, "metaprogramming") && buy(&mut g, "metaprogramming").is_err(), "not in Act 1");
+    assert!(shown(&g, "metaprogramming"), "in Act 1 too (563)");
     // Act 2 without Conditional Logic: neither on sale nor noted as seen (the pickers' gray rows).
     let mut without = super::revealed(&r, 7);
     without.career.flags.insert("programming".into());
@@ -331,17 +387,6 @@ fn a_line_made_another_instruction_keeps_nothing_of_the_old_one() {
     };
     assert_eq!(edit(&mut g, "4x idle\nidle"), (true, true), "a count changed");
     assert_eq!(edit(&mut g, "4x sell cloud compute\nidle"), (false, false), "another command");
-}
-
-/// (458) In Act 1 Conditional Logic's card doesn't name the Act 2 research it is a step to.
-#[test]
-fn conditional_logic_names_metaprogramming_only_from_act_2() {
-    let item = crate::content::content().research_item("conditional_logic").unwrap();
-    let names = |act_2: bool| {
-        let gs = crate::view::effects::research_now(item, act_2);
-        gs.iter().flat_map(|g| g.items.iter()).any(|i| i.label == "Metaprogramming")
-    };
-    assert!(names(true) && !names(false));
 }
 
 /// (452) No text a player can be shown names an unlock that is gone.

@@ -17,7 +17,7 @@ Split from [sim.md](sim.md) in 372: the tools that start or play a game for Matt
 - **Debug checkpoints (Matt, 2026-12-01; 193;** [checkpoints.md](../checkpoints.md)**).** A
   checkpoint is a saved game at the moment a quest becomes current, made natively by the
   skilled player (`agents::skilled`, the generalist since 221, committed to the Nationalist)
-  on one fixed seed: one career, a save as each Act 1 quest starts and at 2.1 (234); the seed's arc
+  on one fixed seed: one career, a save as each Act 1 quest starts and at 2.1 (234; 563: owning what Act 2 start does); the seed's arc
   completes. Each records the rules revision, config and player it was made with; the full
   lane rebuilds them when one moves (Matt, 2026-12-03; 221), and Cheats marks one
   from another revision stale and still loads it if the save loads. A checkpoint may also

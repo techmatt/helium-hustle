@@ -302,7 +302,10 @@ fn what_the_game_hasnt_shown_has_no_number() {
             continue;
         }
         let (card, said) = on(&r, &g, line, word).unwrap_or_else(|| panic!("{line}: nothing"));
-        assert!(card.is_empty() && !said.is_empty() && !digits(&said.replace("-3", "")), "{line}: {card} {said}");
+        assert!(
+            card.is_empty() && !said.is_empty() && !digits(&said.replace("-3", "").replace("Act 2", "")),
+            "{line}: {card} {said}"
+        );
         assert!(said.contains("no value") || said.contains("locked"), "{line}: {said}");
     }
     // Nor does `if` tell whether a value the interpreter has, and the game hasn't shown, passes.
@@ -353,7 +356,7 @@ fn a_locked_line_says_why_and_no_value() {
         assert!(now.starts_with("This line is locked: ") && !now.contains(".."), "{now}");
     }
     // Inside braces only a hover can say it (532): so too a speed Accelerated Scheduling opens.
-    g.career.flags.remove(crate::view::FAST_SPEEDS_FLAG);
+    g.career.flags.remove(crate::modules::programs::SPEED_FLAGS[0].1);
     let now = said(&r, &g, "load {set speed 50x} into B", "50x");
     assert!(now.starts_with("This line is locked: "), "{now}");
     assert!(on(&r, &g, "load {set speed 10x} into B", "10x").is_none());

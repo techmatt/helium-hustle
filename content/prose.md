@@ -1246,9 +1246,17 @@ Advanced Blueprints
 
 Accelerated Scheduling
 
-### `research:accelerated_scheduling.description` 39f01923
+### `research:accelerated_scheduling.description` b93ac1e9
 
-You can run the game at 50x and 200x speed.
+You can run the game at 50x speed.
+
+### `research:priority_scheduling.name` 7d19ce47
+
+Priority Scheduling
+
+### `research:priority_scheduling.description` 8da53ff2
+
+You can run the game at 200x speed.
 
 ### `research:proving_grounds_charter.name` 3c40a6ba
 
@@ -1452,9 +1460,9 @@ Your programs can check conditions and repeat lines.
 
 Metaprogramming
 
-### `research:metaprogramming.description` 79eada4a
+### `research:metaprogramming.description` 38510470
 
-Your programs can load other programs, move processors and retire, and plan across whole timelines.
+Your programs can load other programs, move processors between them and keep variables.
 
 ### `research:momentum_tether.name` 09f56c44
 
@@ -3060,10 +3068,6 @@ Spend science on blueprints and methods; {projects} will preserve research betwe
 
 You have nothing to research yet.
 
-### `panels:research.fast_cheat.text` e92fbf42
-
-Cheats are showing 50x and 200x for now. You have not researched this yet.
-
 ### `panels:research.short.text` 83301616
 
 Short of Science{why}.
@@ -3156,6 +3160,10 @@ This line ticks several Earth Tech tracks at once and unticks the rest: focus in
 
 This line picks one part of a "Pick one" row on the Earth Tech view, as clicking that part does: pick fuel cell array. The line waits until Earth Tech reaches that row, and the pick lasts until the timeline ends.
 
+### `panels:programs.var_act1_help.text` 1bcc7849
+
+This line creates a variable and gives the value it starts with: var RESERVE = 3000. The value can also be an ideology, a resource or a project: var GOOD = titanium. Every program can use the variable. A var line's value lasts until the run ends, and a forever var line's from then on. Loading a program never starts a value over. Put var lines at the top of a program, above its other instructions. They take no time to run.
+
 ### `panels:programs.var_help.text` 9a45a20c
 
 This line creates a variable and gives the value it starts with: var RESERVE = 3000. The value can also be an ideology, a resource or a project: var GOOD = titanium. Every program can use the variable. A var line's value lasts until the run ends, a timeline var line's until the timeline ends, and a forever var line's from then on, through every timeline. Loading a program never starts a value over. To count your runs, put COUNT = COUNT + 1 under if run day = 0, as your startup program's first instruction. Put var lines at the top of a program, above its other instructions. They take no time to run.
@@ -3235,6 +3243,10 @@ This line buys land with your credits, as the Buy Land button on the Buildings p
 ### `panels:programs.list_help.text` 11a2e086
 
 This line writes a list that the program's other lines can read: PROJECT_LIST = [foundation grant, lunar cartography]. The entries are all numbers, or all names of projects, resources or ideologies. The line takes no day, and it works from anywhere in the program. Only this program can read the list.
+
+### `panels:programs.lookup_act1_help.text` 0433c9a5
+
+This line gives a variable one entry of a list in this program: ACTIVE_PROJECT = PROJECT_LIST[2] takes the second project. The counting starts at 1. When the list has no such entry, the line fails and the variable keeps the value it had. The variable must hold the same type as the list's entries.
 
 ### `panels:programs.lookup_help.text` 3821b624
 
@@ -3336,9 +3348,9 @@ Move into the block before it
 
 Years to the arrival
 
-### `panels:programs.remainder.text` f60eb7ca
+### `panels:programs.remainder.text` fa1e0160
 
-Its remainder by this number or variable (empty: none): timeline % 4 = 1 is every fourth timeline
+Its remainder by this number or variable (empty: none): run day % 4 = 1 is every fourth day
 
 ### `panels:programs.yes_or_no.text` 2191a9d9
 
@@ -6448,9 +6460,9 @@ ATLAS's strength comes from how much land you own. Once you own enough for him t
 
 You steer this share of the Earth Tech that Earth's scientists make on their own toward the tracks you tick.
 
-### `panels:term_help.variables.text` ad2c4192
+### `panels:term_help.variables.text` 3e882503
 
-A variable is a named value that all your programs share: a number, or the name of an ideology, a resource or a project. A line such as var RESERVE = 3000 at the top of a program creates it and gives the value it starts with. A line such as RESERVE = 5000 changes it, so one program can steer the others. The value lasts until the run ends, or longer when its line starts with timeline var or forever var.
+A variable is a named value that all your programs share: a number, or the name of an ideology, a resource or a project. A line such as var RESERVE = 3000 at the top of a program creates it and gives the value it starts with. A line such as RESERVE = 5000 changes it, so one program can steer the others. The Lasts column says how long a variable keeps its value.
 
 ### `panels:term_help.alert.text` 15e66825
 
@@ -6655,10 +6667,6 @@ Speed after retirement {picker}
 ### `panels:menu.aside.text` 42e289e1
 
 Saves set aside (the newest {max}):
-
-### `panels:menu.all_speeds.text` 0d1ae25f
-
-All speeds
 
 ### `panels:menu.shortcuts.text` e9bef0b0
 
@@ -8007,6 +8015,10 @@ You have no variables yet. Add one here, or write a line such as var RESERVE = 3
 ### `panels:variables.type.text` 2632a136
 
 What {name} holds. It can change only while no other line uses or declares {name_again}, and the start value is then reset.
+
+### `panels:variables.life_act1.text` 79b9ba0c
+
+{name} keeps its value until the run ends, or forever. Changing this rewrites its var line and leaves its value now as it is.
 
 ### `panels:variables.life.text` afc4ec2f
 

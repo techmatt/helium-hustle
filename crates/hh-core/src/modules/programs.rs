@@ -51,11 +51,24 @@ pub fn empty_library_line(target: Option<&str>, name: &str, named: Option<u32>) 
 /// (359) The speeds `set speed` takes, 0 being `pause`, and the speed buttons' (the view's
 /// `game_speeds`, 398; Matt, docs/rulings/game.md, *Speed*).
 pub const GAME_SPEEDS: [u32; 6] = [0, 1, 3, 10, 50, 200];
-/// The fastest speed before Accelerated Scheduling (`view::FAST_SPEEDS_FLAG`) opens 50x and
-/// 200x (the view's `slow_speed_max`).
-pub const SLOW_SPEED_MAX: u32 = 10;
-/// Why a `set speed` line past 10x waits.
-pub const FAST_SPEEDS_LOCKED: &str = "50x and 200x need Accelerated Scheduling";
+/// (563) The speeds a research opens, slowest first, each with the career flag its item sets
+/// (`content/research.json`); every other speed is open from the start.
+pub const SPEED_FLAGS: &[(u32, &str)] = &[(50, "fast_speeds"), (200, "fastest_speed")];
+
+/// (563) The fastest speed open now (the view's `speed_max`): the buttons, the keys and `set speed`
+/// go no faster. Display only: no rule of play reads it.
+pub fn speed_max(g: &GameState) -> u32 {
+    let closed = SPEED_FLAGS.iter().find(|(_, flag)| !g.career.flags.contains(*flag)).map(|(speed, _)| *speed);
+    GAME_SPEEDS.into_iter().filter(|s| closed.is_none_or(|c| *s < c)).max().unwrap_or(0)
+}
+
+/// (563) Why a `set speed` line to `speed` waits: "requires " and the research that opens it.
+pub fn speed_locked(g: &GameState, speed: u32) -> Option<String> {
+    let (_, flag) = SPEED_FLAGS.iter().find(|(s, _)| *s == speed).filter(|_| speed > speed_max(g))?;
+    let opens = |x: &&crate::content::Research| matches!(&x.effect, Some(crate::content::ResearchEffect::CareerFlag { flag: f, .. }) if f == flag);
+    let item = crate::content::content().research.iter().find(opens);
+    Some(format!("requires {}", item.map_or(*flag, |x| x.name.as_str())))
+}
 
 /// (359) The game speed a `set speed` line asked for on the day just played
 /// (`Today.speeds`), 0 for `pause`; `None` when no such line ran. The engine keeps no speed:

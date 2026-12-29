@@ -443,7 +443,6 @@ export type VariableKind = 'number' | 'ideology' | 'resource' | 'project';
 
 /** (527) How long a variable's value lasts (hh-core `state::VarLife`), in the order they are listed. */
 export type VariableLife = 'run' | 'timeline' | 'forever';
-export const VARIABLE_LIVES: VariableLife[] = ['run', 'timeline', 'forever'];
 
 /** (487) A variable's value: a number, or a name's id under its type. */
 export type VariableValue = Fx | { ideology: string } | { resource: string } | { project: string };
@@ -825,8 +824,6 @@ export interface ResearchView {
   /** Resources whose cost exceeds their cap: refused until storage grows (267). */
   over_cap: string[];
   keep: Keep;
-  /** (431) It opens the 50x and 200x game speeds: Cheats can show them unbought, and its card says so. */
-  opens_fast_speeds: boolean;
   /** What it does, as effect lines (289). */
   effects: EffectGroup[];
 }
@@ -1943,9 +1940,6 @@ export interface View {
   cheated: boolean;
   /** An accelerator (boost or autopilot) was used. */
   accelerated: boolean;
-  /** Every programming unlock is owned (293): while Cheats are on, the store sends the
-   * `programming_unlocks` cheat until it is. */
-  programming_unlocks_owned: boolean;
   /** The debug boost's factors, if set. */
   boost: { production: Fx; research: Fx; boredom: Fx } | null;
   /** Sandbox is on (256, a cheat): the bottom bar's SANDBOX tag, with Cheats on or off. */
@@ -1979,6 +1973,8 @@ export interface View {
   variables: VariableView[];
   /** (487) The types a new variable may have; empty until variables are open. */
   variable_types: VariableTypeView[];
+  /** (563) How long a new variable may last. */
+  variable_lives: VariableLife[];
   /** Metaprogramming is open: variables and the startup program (293, 328). */
   meta_open: boolean;
   variable_name_max: number;
@@ -2070,12 +2066,10 @@ export interface View {
   nav: { id: string; name: string; visible: boolean }[];
   /** Each shown resource's help card rows (302), naming only what the player has met. */
   help: ResourceHelp[];
-  /** The 50x and 200x speeds are open (Accelerated Scheduling, bought once a career). */
-  fast_speeds: boolean;
-  /** (398) Every game speed, 0 being pause, and the fastest open before Accelerated
-   * Scheduling: the speed buttons and keys read them here (speeds.ts). */
+  /** (398) Every game speed, 0 being pause, and (563) the fastest open now (50x and 200x each
+   * wait for a research): the speed buttons and keys read them here (speeds.ts). */
   game_speeds: number[];
-  slow_speed_max: number;
+  speed_max: number;
   can_retire: boolean;
   /** The next day ends this run by a retirement (boredom at its cap): the per-day rates read 0.
    * A fall next day is not one (its rates are the day's with the swarm held off, 234). */

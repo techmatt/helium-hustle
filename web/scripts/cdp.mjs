@@ -6,7 +6,7 @@
 //   capture(b, file) a screenshot of the page to a file
 //   driver(b, opts)  page helpers on it (no `evaluate` or `send`: those are `launch()`'s; `load`
 //                    opens `opts.url` as given, so pass `pageUrl()`'s for `?dev`): waitFor, load, click, panel (a panel or a takeover:
-//                    TAKEOVER_TILES), debugMenu, cheats, setCheats, grant...,
+//                    TAKEOVER_TILES), debugMenu, cheats, setCheats, grant, ownKept (the program language and fast speeds, free)...,
 //                    startScenario, readScene, noticeText, padNumbers (a launch's fuel, a Load, a pad's capacity), closeTakeover, the Programs view's openText, programTab, writeProgram and
 //                    saveProgram, a real click and keys: clickAt, press and type,
 //                    and the Act 2 routes: clearModals, checkpoint (a quest id:
@@ -305,10 +305,9 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
     await debugMenu();
     if (!(await exists('[data-testid="cheats"]'))) await click('#cheats-toggle', 'cheats');
   };
-  /** Cheats on or off (the debug menu's toggle). On by default since 289, and on they own
-   * every programming unlock from day 0 (293, kept as career flags), so a check of those
-   * unlocks switches them off before starting its game (297), or sets localStorage
-   * `hh.cheats` to '0' through `Page.addScriptToEvaluateOnNewDocument` before the first load. */
+  /** Cheats on or off (the debug menu's toggle). On by default since 289; they own nothing by
+   * themselves (563: see `ownKept`). To load with them off, set localStorage `hh.cheats` to '0'
+   * through `Page.addScriptToEvaluateOnNewDocument` before the first load. */
   const setCheats = async (on) => {
     await debugMenu();
     if ((await evaluate(`!!document.getElementById('cheats-toggle')?.checked`)) !== on) await click('#cheats-toggle', `cheats ${on ? 'on' : 'off'}`);
@@ -323,6 +322,12 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
   };
   /** Grants `amount` of `res`. */
   const grant = (res, amount) => cheat({ kind: 'grant', resource: res, amount: String(amount) });
+  /** Owns the program language and both fast speeds for good, free, as the saved Act 2 starts
+   * do (563): for a check of program lines or of 50x and 200x in any other game. */
+  const ownKept = async () => {
+    for (const research of ['programming', 'conditional_logic', 'metaprogramming', 'accelerated_scheduling', 'priority_scheduling'])
+      if (!(await cheat({ kind: 'kept_research', research }))) throw new Error(`the kept_research cheat refused ${research}`);
+  };
   /** Sets boredom to `amount`. */
   const setBoredom = (amount) => cheat({ kind: 'set_boredom', amount: String(amount) });
   /** Completes all research. */
@@ -609,7 +614,7 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
     await sleep(60);
   };
   /** Into Act 2 with Cheats off, paused, for a check of what a player has not unlocked yet:
-   * every other route turns Cheats on, which grants the programming unlocks for good (457).
+   * every other route starts from 2.1's checkpoint, which owns the program language (563).
    * Starts `scenario`, runs `inAct1` once its first quest is done (Research open), then
    * completes quests through the debug hook until the calendar shows. */
   const toAct2Plain = async ({ scenario = 'rich', inAct1 = async () => {}, on } = {}) => {
@@ -733,6 +738,7 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
     setCheats,
     cheat,
     grant,
+    ownKept,
     setBoredom,
     completeResearch,
     jump,

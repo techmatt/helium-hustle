@@ -58,7 +58,7 @@ A row pays its reward once at most 1 of its entries is missing. A row also shows
 
 ## Hands-free timelines (Act 2)
 
-**Reward:** Carry 25% of your Insight into the next timeline (was 20%). **Shown when:** Metaprogramming is owned.
+**Reward:** Carry 25% of your Insight into the next timeline (was 20%). **Shown when:** the quest Feed the Yards starts.
 
 | Name | Goal |
 |---|---|

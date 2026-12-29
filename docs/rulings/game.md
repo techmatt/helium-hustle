@@ -16,11 +16,11 @@ launches theirs ([launches.md](launches.md)).
   boring" (idling, waiting it out, repeating the last run) must never work well. Every gate and
   quest condition states which boring strategies it rules out.
 - **Speed.** Decisions happen at 1-3x with brief bursts to 5-20x. 200x comes later, once
-  programs can automate more, behind a research unlock (Accelerated Scheduling, below). 200x is the player's fastest
-  speed (2026-11-25): the Game Speed row ends there, cheats on or off. Act 1's speeds are
-  ❚❚ 1x 3x 10x (Matt, 2026-11-26): 50x and 200x wait for Accelerated Scheduling, a permanent
-  research unlock from Act 2 for about 2,000 science; a Cheats toggle, on by default, offers
-  them for debugging ([act2.md](act2.md)); a save at 50x or 200x without it reloads at 10x. A new run
+  programs can automate more, behind a research unlock (below). 200x is the player's fastest
+  speed (2026-11-25): the Game Speed row ends there, cheats on or off. A new game's speeds are
+  ❚❚ 1x 3x 10x (Matt, 2026-11-26): 50x and 200x each wait for a permanent research, on sale from quest
+  1.6 (Matt, Dec 29; 563: [act2.md](act2.md), *Fast speeds*), Cheats on or off; a speed not offered
+  now, chosen or saved, plays at the fastest that is. A new run
   starts at Settings' Speed after retirement, paused by default (Matt, Dec 21; 435:
   [ui-options.md](ui-options.md)), and a new
   career at 1x (Matt, Dec 14; 368).

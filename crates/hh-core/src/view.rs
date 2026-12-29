@@ -23,10 +23,6 @@ use crate::state::{Activity, GameState, LastRun, Loadout, Overclock, RunStats};
 use crate::modules::programs as program_rules;
 use breakdown::breakdown;
 
-/// The career flag that opens the 50x and 200x game speeds (Accelerated Scheduling's
-/// `career_flag`, `content/research.json`).
-pub const FAST_SPEEDS_FLAG: &str = "fast_speeds";
-
 mod adversaries;
 mod battle_ahead;
 mod battle_summary;
@@ -75,7 +71,7 @@ pub use self::help::{HelpItem, HelpRow, ResourceHelp};
 pub use self::ideology_effects::{AxisFunding, IdeologyEffect};
 pub use self::lab::{ResearchDiscountView, ResearchView};
 pub use self::nav::NavView;
-pub(crate) use self::programs::{reading_label, unread};
+pub(crate) use self::programs::{reading_label, unread, variable_lives};
 pub use self::programs::{
     reading_section, Choice, ClauseView, ConditionView, Light, LinesRun, ProgramStatus, ProgramView, ReadingView,
     VariableTypeView, VariableView, VerbView, READING_SECTIONS, VARIABLES_SECTION,
@@ -163,9 +159,6 @@ pub struct View {
     pub cheated: bool,
     /// An accelerator was used (`GameState::accelerated`).
     pub accelerated: bool,
-    /// Every programming unlock is owned (293: while Cheats are on, the client sends
-    /// `Cheat::ProgrammingUnlocks` until it is).
-    pub programming_unlocks_owned: bool,
     /// The debug boost now, if set.
     pub boost: Option<crate::action::Boost>,
     /// Sandbox is on (`Cheat::Sandbox`): the bottom bar's SANDBOX tag, with Cheats on or off.
@@ -208,6 +201,8 @@ pub struct View {
     pub variables: Vec<VariableView>,
     /// (487) The types a variable may have, and the names one of each can hold.
     pub variable_types: Shown<Vec<VariableTypeView>>,
+    /// (563) How long a new variable may last ([`variable_lives`]).
+    pub variable_lives: Vec<crate::state::VarLife>,
     /// Metaprogramming is open: variables (328; their panel shows) and the startup program (293).
     pub meta_open: bool,
     /// (328) A variable's longest name.
@@ -307,14 +302,11 @@ pub struct View {
     /// Each shown resource's help card rows (302: made by, used for, stored in; Boredom's
     /// raised by, eased by, cap from), naming only what the player has met.
     pub help: Shown<Vec<ResourceHelp>>,
-    /// The 50x and 200x game speeds are open: the career flag Accelerated Scheduling
-    /// sets (display only; no rule reads it).
-    pub fast_speeds: bool,
-    /// (398) Every game speed, 0 being pause (`programs::GAME_SPEEDS`), and the fastest open
-    /// before Accelerated Scheduling (`programs::SLOW_SPEED_MAX`): the page's speed buttons
-    /// and keys read them here, never from a copy.
+    /// (398) Every game speed, 0 being pause (`programs::GAME_SPEEDS`), and (563) the fastest
+    /// open now (`programs::speed_max`): the page's speed buttons and keys read them here, never
+    /// from a copy.
     pub game_speeds: Vec<u32>,
-    pub slow_speed_max: u32,
+    pub speed_max: u32,
     pub can_retire: bool,
     /// The next day ends this run by a retirement (boredom reaches its cap, or Act 1's end
     /// in Act 1, 288, which has no cap): the per-day
@@ -493,7 +485,6 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool, peek: bool) -> Vie
         day: g.run.day,
         run: g.career.run_number,
         cheated: g.cheated,
-        programming_unlocks_owned: crate::cheat::programming_owned(g),
         accelerated: g.accelerated,
         boost: g.boost,
         sandbox: g.run.sandbox,
@@ -516,6 +507,7 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool, peek: bool) -> Vie
         if_open: program_rules::if_unlocked(g),
         variables: programs::variables(r, g, skip),
         variable_types: Shown::new(skip, "variable_types", || programs::variable_types(r, g)),
+        variable_lives: programs::variable_lives(g),
         meta_open: crate::modules::programs::meta_open(g),
         variable_name_max: r.p.programs.variable_name_max,
         library: g.career.library.clone(),
@@ -578,9 +570,8 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool, peek: bool) -> Vie
         days_per_year: r.p.economy.days_per_year,
         nav,
         help,
-        fast_speeds: g.career.flags.contains(FAST_SPEEDS_FLAG),
         game_speeds: crate::modules::programs::GAME_SPEEDS.to_vec(),
-        slow_speed_max: crate::modules::programs::SLOW_SPEED_MAX,
+        speed_max: crate::modules::programs::speed_max(g),
         can_retire: career::retire_blocker(g).is_none(),
         retires_next: !same_run,
         activity: Shown::new(skip, "activity", || g.run.activity.clone()),

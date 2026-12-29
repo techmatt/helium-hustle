@@ -1,7 +1,7 @@
 // The Menu's Settings tab (396; Options before it, 372, Matt: only what he asked for or needs
 // for play): the settings (theme, seen popups, 416's break on load failure, 435's Speed after
 // retirement, Skip intro), Cheats (the switch; with it on,
-// Set current quest, All speeds, Play scene and the autoplayer's Player and Ideology), the
+// Set current quest, Play scene and the autoplayer's Player and Ideology), the
 // saves set aside when there are any (401: for every player) and Wipe everything, behind a
 // confirmation. A new career and the saved starts are the Saves tab's "New game from…" (Saves.tsx). Cheats
 // are engine actions, so replay stays exact; switched on, the Earth Tech and Ideologies
@@ -22,11 +22,9 @@ import {
   newGame,
   pilotStatus,
   setCheatsEnabled,
-  setFastCheat,
   setHideSeenPopups,
   setBreakOnLoad,
   setAfterRetirement,
-  fastSpeeds,
   setDevSkip,
   DEV_SKIPS,
   act,
@@ -52,7 +50,6 @@ const BREAK_TIP =
   () => panelText('menu.break_help');
 const AFTER_RETIREMENT_TIP =
   () => panelText('menu.speed_help');
-const FAST_TIP = '50x and 200x without Accelerated Scheduling (a display switch, nothing in the replay).';
 
 export function Settings({ s }: { s: Store }) {
   const [confirm, setConfirm] = useState(false);
@@ -106,10 +103,6 @@ export function Settings({ s }: { s: Store }) {
         {s.cheatsEnabled && (
           <div class="cheats" data-testid="cheats">
             <SetQuest />
-            <label class="opt-row" {...tip(FAST_TIP)}>
-              <input type="checkbox" id="fast-cheat" checked={s.fastCheat} onChange={(e) => setFastCheat((e.target as HTMLInputElement).checked)} />{' '}
-              <PanelLine id="menu.all_speeds" />
-            </label>
             <PlayScene />
             {/* The autoplayer's Player and Ideology (249); On/Off and Click through are on the bottom bar. */}
             <div data-testid="autoplayer">
@@ -153,7 +146,7 @@ export function Settings({ s }: { s: Store }) {
  * the speed bar offers now. A stored speed not offered now stays listed, since it is the
  * choice; a new run then starts at the fastest speed offered (store.ts `newRunSpeed`). */
 function AfterRetirementPick({ s }: { s: Store }) {
-  const offered = speedsOffered(s.view, fastSpeeds(s.view)).filter((x) => x > 0);
+  const offered = speedsOffered(s.view).filter((x) => x > 0);
   const now = s.afterRetirement;
   const speeds = typeof now === 'number' && !offered.includes(now) ? [...offered, now] : offered;
   return (

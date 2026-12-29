@@ -2,7 +2,6 @@
 // panel's rows and (524) a `var` line's row in Blocks draw the same ones.
 
 import { useState } from 'preact/hooks';
-import { VARIABLE_LIVES } from '../engine';
 import type { VariableKind, VariableLife, VariableTypeView, VariableValue } from '../engine';
 import { capitalize, decimalOf } from '../format';
 
@@ -75,8 +74,8 @@ export function TypePick({ types, now, label, cls, pick }: { types: VariableType
   );
 }
 
-/** (527) How long the value lasts. */
-export function LifePick({ now, label, cls, pick }: { now: VariableLife; label: string; cls: string; pick: (life: VariableLife) => void }) {
+/** (527) How long the value lasts: (563) one of `lives`, or the one it has. */
+export function LifePick({ now, lives, label, cls, pick }: { now: VariableLife; lives: VariableLife[]; label: string; cls: string; pick: (life: VariableLife) => void }) {
   return (
     <select
       class={cls}
@@ -89,7 +88,7 @@ export function LifePick({ now, label, cls, pick }: { now: VariableLife; label: 
         if (to !== now) pick(to);
       }}
     >
-      {VARIABLE_LIVES.map((life) => (
+      {(lives.includes(now) ? lives : [...lives, now]).map((life) => (
         <option key={life} value={life}>
           {capitalize(life)}
         </option>

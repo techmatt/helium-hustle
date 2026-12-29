@@ -1269,7 +1269,7 @@ async function pass(seed, width, theme, others = []) {
       if (!(await exists('[data-testid="calendar-year"]'))) await toAct2();
       await clear();
       await panel('programs');
-      if (!(await exists('[data-testid="variables-panel"]'))) return note('input', 'HH_NEW variables: no Variables panel with Cheats on');
+      if (!(await exists('[data-testid="variables-panel"]'))) return note('input', "HH_NEW variables: no Variables panel from 2.1's checkpoint");
       for (const [name, value] of [['HALF', '.5'], ['KILO', '1e3'], ['RESERVE', '3000']]) {
         await setValue('.variable-new-name', name);
         await setValue('.variable-new-value', value);
@@ -1409,9 +1409,7 @@ async function pass(seed, width, theme, others = []) {
     // The pass's theme, picked from the Menu's Settings as a player would.
     if (theme !== 'light') await click(`#theme [data-theme-pick="${theme}"]`, `theme ${theme}`);
     if ((await evaluate('document.documentElement.dataset.theme')) !== theme) note('input', `the Menu's theme toggle did not switch to ${theme}`);
-    // Cheats off before the new game (381): on by default, they own every programming unlock
-    // from day 0 (293), and run 1's loop, which ends once the Programs tile shows, ended on
-    // day 0 with nothing played.
+    // Cheats off before the new game (381), as a player's.
     await page.setCheats(false);
     if (!(await exists('#seed'))) await click('[data-testid="debug"] .fold-head', 'debug fold');
     await setValue('#seed', seed);

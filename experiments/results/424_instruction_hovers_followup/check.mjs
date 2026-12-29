@@ -95,7 +95,7 @@ try {
   await d.speed(0);
   await d.clearModals();
   await sleep(500);
-  if (!(await evaluate(`window.hhDebug.view().verbs.some((x) => x.verb === 'focus')`))) await d.cheat({ kind: 'programming_unlocks' });
+  if (!(await evaluate(`window.hhDebug.view().verbs.some((x) => x.verb === 'focus')`))) await d.ownKept();
   await evaluate(`document.querySelector('#notice button')?.click()`);
   await d.click('.nav-tile[data-nav="programs"]');
   await d.waitFor(`!!document.querySelector('[data-testid="mode-text"]')`, 'the Programs view', 3000);

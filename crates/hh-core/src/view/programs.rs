@@ -454,6 +454,13 @@ pub(super) fn variables(r: &Rules, g: &GameState, skip: bool) -> Vec<VariableVie
         .collect()
 }
 
+/// (563) How long a new variable may last, as the editors offer it: `timeline` once there is one
+/// (Act 2 on).
+pub fn variable_lives(g: &GameState) -> Vec<VarLife> {
+    let met = |life: &VarLife| *life != VarLife::Timeline || !career::act1(g);
+    VarLife::ALL.iter().copied().filter(met).collect()
+}
+
 /// (487) The types a variable may have; none while no variable can be made.
 pub(super) fn variable_types(r: &Rules, g: &GameState) -> Vec<VariableTypeView> {
     let types = VarType::ALL.iter().copied().filter(|_| programs::meta_open(g));
@@ -844,8 +851,8 @@ pub(super) fn readings(r: &Rules, g: &GameState, resources: &[ResourceView], ski
             add_as(reading, Some(&p.name));
         }
     }
-    // Metaprogramming's readings (293, 452).
-    if programs::meta_open(g) {
+    // Metaprogramming's readings (293, 452); 563: not in Act 1, one run with no timeline.
+    if programs::meta_open(g) && !career::act1(g) {
         add_as(Reading::RunNumber, None);
         if g.saga.timeline.is_some() {
             add_as(Reading::Timeline, None);
@@ -1029,12 +1036,15 @@ pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec
     if meta {
         out.push(v(Verb::LoadProgram, "Load", Some(saved), true, "none"));
         out.push(v(Verb::AssignProcessors, "Assign processors", None, true, "n_or_all"));
-        out.push(v(Verb::Retire, "Retire", None, false, "none"));
-        // 359: the speeds the player has (50x and 200x with Accelerated Scheduling), and pause.
-        let fast = crate::modules::career::flag_set(g, crate::view::FAST_SPEEDS_FLAG);
+        // 563: Act 1's run ends only by the Telescope.
+        if !career::act1(g) {
+            out.push(v(Verb::Retire, "Retire", None, false, "none"));
+        }
+        // 359: the speeds the player has, and pause.
+        let fastest = programs::speed_max(g);
         let speeds = programs::GAME_SPEEDS
             .iter()
-            .filter(|&&s| fast || s <= programs::SLOW_SPEED_MAX)
+            .filter(|&&s| s <= fastest)
             .map(|&s| Choice::new(s.to_string(), if s == 0 { "Pause".to_string() } else { format!("{s}x") }))
             .collect();
         out.push(VerbView { speeds: Some(speeds), ..v(Verb::SetGameSpeed, "Set speed", None, false, "speed") });

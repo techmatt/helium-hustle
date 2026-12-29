@@ -108,7 +108,7 @@ const fresh = async ({ checkpoint = 'act2_timeline4' } = {}) => {
   await d.speed(0);
   await d.clearModals();
   await sleep(300);
-  await d.cheat({ kind: 'programming_unlocks' });
+  await d.ownKept();
   await d.grant('credits', 200000);
   await evaluate(`document.querySelector('#notice button')?.click()`);
   await d.autoStory();

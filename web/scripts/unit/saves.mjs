@@ -126,7 +126,7 @@ import { tally } from './setup.mjs';
   assert.deepEqual([readAfterRetirement(null), readAfterRetirement('pause'), readAfterRetirement('keep'), readAfterRetirement('200'), readAfterRetirement('junk')], ['pause', 'pause', 'keep', 200, 'pause']);
   {
     const speeds = [0, 1, 3, 10, 50, 200];
-    const slow = (x) => offeredSpeed({ game_speeds: speeds, slow_speed_max: 10 }, x, false);
+    const slow = (x) => offeredSpeed({ game_speeds: speeds, speed_max: 10 }, x);
     const fast = (x) => x;
     assert.equal(newRunSpeedOf('pause', 50, speeds, fast), 0, 'Pause, whatever the speed before');
     assert.equal(newRunSpeedOf('keep', 50, speeds, fast), 50, 'Keep previous');

@@ -77,7 +77,7 @@ const act2 = async () => {
   await d.clearModals();
   await d.speed(0);
   await d.clearModals();
-  await d.cheat({ kind: 'programming_unlocks' });
+  await d.ownKept();
   await d.autoStory();
   await sleep(200);
 };

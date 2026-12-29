@@ -305,7 +305,9 @@ fn a_saved_program_carries_its_list_and_a_later_edit_is_read_next() {
 #[test]
 fn completion_offers_lists_entries_and_keys() {
     let r = rules();
-    let g = game(&r);
+    let mut g = game(&r);
+    // 563: Act 1's lists leave out the run's number.
+    g.career.flags.insert(crate::modules::timeline::REVEAL_FLAG.into());
     let tab = |text: &str| {
         let line = text.split('\n').count() - 1;
         let c = complete(&r, &g, text, line)?;
@@ -350,8 +352,14 @@ fn the_instruction_list_has_an_entry_for_each() {
     assert!(!list.unavailable && lookup.unavailable);
     let (list, lookup) = items(&g, &format!("{TWO}LIST = [1]\n"));
     assert_eq!(list.unwrap().text, "LIST_2 = [1, 2, 3]");
-    let texts: Vec<String> = lookup.unwrap().choices.into_iter().map(|c| c.text).collect();
-    assert_eq!(texts, ["COUNT = LIST[run number]", "ACTIVE = PROJECT_LIST[run number]"]);
+    let texts = |x: Option<crate::program_text::Instruction>| -> Vec<String> {
+        x.unwrap().choices.into_iter().map(|c| c.text).collect()
+    };
+    // 563: Act 1 is one run, so its example is a plain number.
+    assert_eq!(texts(lookup), ["COUNT = LIST[1]", "ACTIVE = PROJECT_LIST[1]"]);
+    g.career.flags.insert(crate::modules::timeline::REVEAL_FLAG.into());
+    let (_, lookup) = items(&g, &format!("{TWO}LIST = [1]\n"));
+    assert_eq!(texts(lookup), ["COUNT = LIST[run number]", "ACTIVE = PROJECT_LIST[run number]"]);
     g.career.flags.remove(crate::modules::programs::META_FLAG);
     assert_eq!(items(&g, ""), (None, None));
 }

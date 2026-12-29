@@ -5,6 +5,7 @@
     "tick": 0,
     "flags": [
       "fast_speeds",
+      "fastest_speed",
       "logic_if",
       "introspect"
     ],

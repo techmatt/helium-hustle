@@ -210,19 +210,20 @@ fn the_battle_is_lost_and_the_temporal_reset_wipes_what_the_ruling_lists() {
 
 /// Matt (219): a fall wipes research back to its starting state, the career's
 /// memory of it included (no item shows or is discounted as bought before);
-/// only the kept (eternal) career-flag items (Programming, 452's two, Accelerated Scheduling)
+/// only the kept (eternal) career-flag items (the three program researches, the two speeds')
 /// stay: research lasts a run or forever, never a timeline (Matt, Dec 4).
 #[test]
 fn a_fall_wipes_research_but_the_eternal_unlocks() {
     let r = rules();
     let mut g = revealed(&r);
     let fresh = r.new_game(7);
-    let eternal = ["accelerated_scheduling", "conditional_logic", "metaprogramming", "programming"];
+    let eternal =
+        ["accelerated_scheduling", "conditional_logic", "metaprogramming", "priority_scheduling", "programming"];
     for id in ["basic_blueprints", "regolith_processing"].into_iter().chain(eternal) {
         g.run.research.insert(id.into());
         g.career.researched.insert(id.into());
     }
-    let flags = ["programming", "logic_if", "metaprogramming", "fast_speeds"];
+    let flags = ["programming", "logic_if", "metaprogramming", "fast_speeds", "fastest_speed"];
     for flag in flags {
         g.career.flags.insert(flag.into());
     }
@@ -234,7 +235,7 @@ fn a_fall_wipes_research_but_the_eternal_unlocks() {
     let kept: Vec<&str> = g.career.researched.iter().map(String::as_str).collect();
     assert_eq!(kept, eternal, "only the eternal purchases stay");
     assert!(flags.iter().all(|f| g.career.flags.contains(*f)), "the language and the fast speeds stay");
-    assert!(r.view(&g).fast_speeds);
+    assert_eq!(r.view(&g).speed_max, 200);
 }
 
 /// A retirement close to the arrival can't carry the calendar past it: the

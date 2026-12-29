@@ -74,7 +74,7 @@ rank, swarm strength and scouts. Then:
   Archive's Blueprints included, and a `forever` project's unfinished progress (558; a super timeline keeps both), and the values of
   `timeline var` variables with them (527). Research goes
   back to its start (`research::timeline_reset`, 219): the career's `researched` empties
-  but for the career-flag items (Programming, Conditional Logic, Metaprogramming, Accelerated Scheduling: purchase and flag
+  but for the career-flag items (Programming, Conditional Logic, Metaprogramming, Accelerated and Priority Scheduling: purchase and flag
   kept). The calendar
   starts over in a new timeline, and with it its Earth Tech (every row, earth_tech.md) and its scouts, intel and warships ([scouts.md](scouts.md)). Funding never survives (it is the run's). The Cortex's setup goes
   with the career, and the run's Insight with the run ([cortex.md](cortex.md)).

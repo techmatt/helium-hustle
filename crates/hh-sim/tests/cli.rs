@@ -149,8 +149,8 @@ fn set_opt(mut a: Vec<String>, k: &str, v: &str) -> Vec<String> {
 const PINNED: &[(&str, u64, &str)] = &[
     ("random", 1, "a14637b8c28cf353"),
     ("random", 2, "1dae46c44b9afcd0"),
-    ("greedy", 1, "21b7e746907df1b0"),
-    ("greedy", 2, "125d90a543b22beb"),
+    ("greedy", 1, "ca7f04be4a35d23a"),
+    ("greedy", 2, "1b775ce9079f2ffd"),
     ("author", 1, "f8732b2da0d839e7"),
     ("author", 2, "beba849de0e59bc9"),
     ("casual", 1, "48e7095fdfb1e378"),
@@ -510,7 +510,7 @@ fn the_planner_under_the_author_is_pinned() {
 /// The generalist's own play, pinned (221): 1,000 days of run 1 on seed 1. A refactor of
 /// `agents/generalist.rs` or its cases table keeps it; a change to how it plays moves it:
 /// `python scripts/set_pins.py` copies the new one.
-const GENERALIST_PIN: &str = "ee13fcf7aa329ebe";
+const GENERALIST_PIN: &str = "d240a63b1736ba8e";
 
 #[test]
 fn the_generalist_is_pinned() {

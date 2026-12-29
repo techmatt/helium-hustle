@@ -78,7 +78,7 @@ try {
   await sleep(500);
   await evaluate(`document.querySelector('#notice button')?.click()`);
   // Conditional Logic, Bootstrap (`focus`) and the readings, by the cheat a client sends.
-  log.unlocks = await d.cheat({ kind: 'programming_unlocks' });
+  await d.ownKept();
   await sleep(300);
 
   // 1. Pasted into Text, it applies without error.

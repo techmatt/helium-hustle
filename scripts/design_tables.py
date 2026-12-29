@@ -390,7 +390,7 @@ def earth_tech(d):
 # ---- achievements ----
 
 # A row reveal that waits on a flag, in words: the flag alone says nothing to a reader.
-REVEAL_FLAGS = {"swarm_revealed": "Act 2 starts", "metaprogramming": "Metaprogramming is owned"}
+REVEAL_FLAGS = {"swarm_revealed": "Act 2 starts"}
 
 
 def achievements(d):

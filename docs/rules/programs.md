@@ -98,7 +98,10 @@ from the start, whatever else it waits for:
   `load {...}`, `load talents`, `assign processors`, `set speed`, `retire`, `focus`, `pick`
   and `send science` (`Verb::meta`), a `var` line, a variable anywhere in a line, the readings Run
   number and Timeline (`Reading::meta`), any `%` on a reading, and the startup program.
-  Reason: "requires Metaprogramming".
+  Reason: "requires Metaprogramming". Owned in Act 1 (563), `retire`, `focus`, `pick`, `send
+  science`, `timeline var` and a line reading Timeline stay locked until Act 2 ("requires Act 2",
+  `checks::ACT_2_LOCKED`) and `load talents` until the Cortex; the editors list none of them there,
+  nor Run number (the view's `variable_lives` leaves out the timeline). The rest run.
 
 The view's `if_open` says whether Conditional Logic is open.
 

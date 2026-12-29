@@ -258,9 +258,8 @@ fn variables_wait_for_metaprogramming() {
     // The Fringe Institute only gives Fringe Earth Tech (452).
     crate::modules::projects::mark_completed(&mut g, "fringe_institute");
     assert!(!r.view(&g).meta_open);
-    // Cheats on own every programming unlock: variables too.
-    super::support::cheat(&r, &mut g, crate::Cheat::ProgrammingUnlocks);
-    assert!(r.view(&g).meta_open && crate::cheat::programming_owned(&g));
+    super::support::own_kept(&r, &mut g, super::support::LANGUAGE);
+    assert!(r.view(&g).meta_open);
 }
 
 #[test]

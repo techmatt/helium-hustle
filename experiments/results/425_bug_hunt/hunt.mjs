@@ -106,7 +106,7 @@ const fresh = async ({ procs = 4 } = {}) => {
   await d.speed(0);
   await d.clearModals();
   await sleep(400);
-  if (!(await view(`v.verbs.some((x) => x.verb === 'focus')`))) await d.cheat({ kind: 'programming_unlocks' });
+  if (!(await view(`v.verbs.some((x) => x.verb === 'focus')`))) await d.ownKept();
   if (procs > 1) await d.grant('processors', procs - 1);
   await d.grant('credits', 200000);
   await dismissNotice();

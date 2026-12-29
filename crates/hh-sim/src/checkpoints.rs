@@ -66,6 +66,9 @@ struct Named {
     id: String,
     name: String,
     when: When,
+    /// (563) The main quest whose own checkpoint is this same moment: it takes these overrides too.
+    #[serde(default)]
+    as_quest: Option<String>,
     overrides: Vec<Cheat>,
     /// A developer's checkpoint (372): the page lists it under New game from… only behind its
     /// developer switch (`?dev`), kept for the tools that read it.
@@ -236,7 +239,9 @@ impl Maker<'_> {
         if let Some(q) = quest.filter(|_| act == Some(1) || first_of_act2) {
             self.act2_quest |= first_of_act2;
             if self.taken.insert(q.id.clone()) {
-                if let Some(c) = self.take(s, &q.id, &q.title, false, false, &[]) {
+                let same = self.spec.named.iter().find(|n| n.as_quest.as_ref() == Some(&q.id));
+                let laid = same.map_or(&[][..], |n| &n.overrides);
+                if let Some(c) = self.take(s, &q.id, &q.title, false, false, laid) {
                     self.out.push(c);
                 }
             }
@@ -630,6 +635,11 @@ pub fn stale(root: &Path) -> Result<Option<String>, String> {
         let laid = serde_json::to_value(&n.overrides).expect("overrides serialize");
         if entry.is_none_or(|c| c["dev"].as_bool().unwrap_or(false) != n.dev || c["overrides"] != laid) {
             return Ok(Some(format!("{}: in {SPEC} but not in the index as written", n.id)));
+        }
+        // 563: and the quest checkpoint that takes them.
+        let same = |c: &&serde_json::Value| c["id"].as_str() == n.as_quest.as_deref();
+        if n.as_quest.is_some() && index.iter().find(same).is_none_or(|c| c["overrides"] != laid) {
+            return Ok(Some(format!("{:?}: without the overrides of {} in {SPEC}", n.as_quest, n.id)));
         }
     }
     // 512: an index made before it said what each game holds.

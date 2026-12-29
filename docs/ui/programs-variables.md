@@ -12,7 +12,7 @@ both modes (Text and Blocks; 352), above the Library and All instructions, so th
 in view while any tab is edited. A compact table, it scrolls on its own past about 6 rows;
 its header folds it (`SidePanel.tsx`, a browser preference) and shows the count
 ("Variables 7"). It shows once the
-view's `meta_open` holds (Metaprogramming, or Cheats) or while there is any
+view's `meta_open` holds (Metaprogramming) or while there is any
 variable. Its title is the `Variables` term, whose help card is `term_help.variables`
 (`content/panels.json`).
 

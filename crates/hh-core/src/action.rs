@@ -295,10 +295,6 @@ pub enum Cheat {
     /// added (277: a late row's worth read from a checkpoint, buying against barring). Needs
     /// a timeline; the row holds as a reached one does, for the rest of the timeline.
     EarthTechRow { upgrade: String },
-    /// Every programming unlock owned, free, for the career (293, Matt's ruling 6: the
-    /// client sends it while Cheats are on): Programming, program logic, Conditional Logic
-    /// and Metaprogramming. Not an accelerator.
-    ProgrammingUnlocks,
     /// One research kept for good (a career-flag item: Programming, say) owned free, as one
     /// bought in an earlier run is (476, a debug checkpoint's override). Refused on any other
     /// research, or before the one it builds on. Not an accelerator.

@@ -148,8 +148,7 @@ for removing one or changing its type, and for an unknown name or a
 wrong type, said on the `load` line ("in the braces, line 2: …").
 
 **Unlock.** Variables open for the career with the Metaprogramming research ([programs.md](programs.md),
-*Unlock*; 452). Cheats on grant it
-with the other programming unlocks (`Cheat::ProgrammingUnlocks`). Until then a `var` line, and a line naming a variable,
+*Unlock*; 452). Until then a `var` line, and a line naming a variable,
 is locked (passed over free: [programs.md](programs.md), *Locked
 lines*). What `var` lines declare is there all the same: the Variables panel shows while it lists any.
 

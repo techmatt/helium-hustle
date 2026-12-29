@@ -6,7 +6,7 @@ import { resolve } from 'node:path';
 import { READY, q, sleep } from './cdp.mjs';
 import { FRAMES } from './audit.mjs';
 
-/** Act 1's fastest speed: 50x and 200x wait for Accelerated Scheduling (docs/rulings/game.md,
+/** Act 1's fastest speed: 50x and 200x wait for their researches (docs/rulings/game.md,
  * *Speed*), which only scenario everything's career holds. */
 export const FAST = 10;
 /** The longest frame gap, in ms, while the page shows. */

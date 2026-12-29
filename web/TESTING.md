@@ -9,9 +9,9 @@ handing `driver(b, { url })` its own `url` passes `pageUrl()`'s or adds `?dev` i
 opens `url` as given), or `debugMenu` and `cheats` find no section; `driver()` returns page
 helpers only: `evaluate` and `send` are on `launch()`'s object; `checkpoint(quest)` loads a quest's saved checkpoint and
 `namedCheckpoint(id)` a New game from… one, `[data-checkpoint="<id>"]`, each waiting out the
-reload): a UI change a helper reads is fixed there once. **Cheats are on by default** (289) and own every programming
-unlock from day 0 (293): a check of those unlocks calls the driver's `setCheats(false)`
-before starting its game.
+reload): a UI change a helper reads is fixed there once. **Cheats are on by default** (289) and own no
+research (563): a check of program lines or of 50x and 200x calls the driver's `ownKept()`, or starts
+from an Act 2 checkpoint, which owns them.
 
 **A summary's Continue plays on at 1x in every lane** (435): `launch()` stores Settings'
 "Speed after retirement" as 1x where a script stores none (the page's default is Pause,

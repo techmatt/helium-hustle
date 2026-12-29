@@ -13,7 +13,7 @@ shown with their Earth Tech row before a Lab):
 
 | Group | Revealed |
 |---|---|
-| Blueprints, Political Influence, Programs, Overclock Algorithms | always (their `visible_when` gates them) |
+| Blueprints, Political Influence, Programs, Overclock Algorithms, and Accelerated and Priority Scheduling (*Self-Maintenance*) | always (their `visible_when` gates them) |
 | Self-Maintenance, Extraction, Abstract Theorems, and Recreation Dome Blueprints | once a Research Lab is built this run (the silent one-off `research_lab_built` fired) |
 | Market Analysis | once the first speculator wave has landed this run (the one-off `speculators_arrive` fired); Threat Forecasting alone also once ATLAS is met (`atlas_arrives` fired this run) |
 
@@ -30,12 +30,12 @@ Research Lab is built) the Recreation Dome, through those buildings' `requires`
 |---|---|
 | Its group revealed | Regolith Processing, Panel Efficiency, Liquid Cooling (*Self-Maintenance*; no effect of its own: Run Simulations `requires` it, [commands.md](commands.md)), Market Awareness, Threat Forecasting |
 | First retirement (flag `retired`; Act 1's end, so from Act 2's first run, 288) | Daydreaming (Dream Protocols) and Thought Experiments (*Self-Maintenance*: Theorize, [commands.md](commands.md)); Efficient Dreaming once Daydreaming is bought; Class D Theorems once Thought Experiments is, each later tier (C, B, A, S) once the one before is (361, [boredom.md](boredom.md)) |
-| Programming owned (its flag) | Conditional Logic ([research.md](research.md)) |
+| The research it builds on owned (its flag) | Conditional Logic after Programming, Metaprogramming after Conditional Logic, Priority Scheduling after Accelerated Scheduling ([research.md](research.md)) |
 | Market Awareness bought | Speculator Analysis and Trade Promotion |
 | 10 shipments over the career (`shipments_completed`) | Shipping Efficiency |
-| Quest 1.6 Friends in High Places starts | Geopolitical Intelligence, Programming |
+| Quest 1.6 Friends in High Places starts | Geopolitical Intelligence, Programming, Accelerated Scheduling |
 | Earth Tech's Overclocking held (350; it opens the overclock commands) | Overclock Boost |
-| Flag `swarm_revealed` (Act 2) | Accelerated Scheduling, Metaprogramming (once Conditional Logic is owned), Precision Lithography (once its group is revealed; both: [research.md](research.md)); Proving Grounds Charter (250, *Blueprints*, no effect: the Proving Grounds' `requires`, [earth_tech.md](earth_tech.md)) |
+| Flag `swarm_revealed` (Act 2) | Precision Lithography (once its group is revealed: [research.md](research.md)); Proving Grounds Charter (250, *Blueprints*, no effect: the Proving Grounds' `requires`, [earth_tech.md](earth_tech.md)) |
 | Never (`never`, 409: an Act 3 row, its gate not designed yet) | Modular Construction |
 
 Propellant Synthesis shows once the career has seen the propellant discovery event (`event_seen`, 401), once its group is. The event fires once a career (`once`), on its shipment count (`content/events.json`) in whichever run first reaches it (in practice Act 1); from then on the item shows from the start of every run (its group once revealed), still bought each run, and the event's card never shows again. A save that already saw it counts. Act 2's side quest 2.a
