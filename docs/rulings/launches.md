@@ -5,12 +5,11 @@ Split from [game.md](game.md) (517). The rules as built: [rules/shipments.md](..
 No-cargo pads and why no pad launches itself: [act1.md](act1.md); speculators and demand:
 [adversaries.md](adversaries.md).
 
-- **Launches are the main income (Matt, Dec 9; 310, #10636, #10639).** Launches are 60%+ of a
-  skilled player's credits (the Act 2 generalist's, speculators on and both counters played,
-  up to each seed's first win). Reach it by cutting other income (Cloud Compute first: early-run
-  bootstrap income, not the main earner; Proving Grounds, the Power Export Treaty's energy sales, other
-  command credits) or raising launch pay, demand, pads or shipments, in any mix; improve the
-  generalist's launching before cutting further. **Prices don't differ by act (Matt,
+- **Launches and command credits are both viable (Matt, Dec 28; 550, softening 310's "launches are the main
+  income").** Command credits are more than a way to get started: good play may use them at
+  times. Neither launches nor command credits should fully eclipse the other; each should be a viable
+  strategy in some situations. Launches' share of a skilled player's credits (310's 60%+: the Act 2
+  generalist's, speculators on and both counters played, up to each seed's first win) is tracked, not a target. **Prices don't differ by act (Matt,
   Dec 24; 489):** launches pay the same base prices in Act 1 and Act 2, with no act factor. Act 1 is just a
   tutorial: where its own numbers lose their meaning at a new price, they move (quest 1.5). *310's mix:* Treaty energy
   cut to 0.1 credits (0.25 since 486, Matt); Rhetoric's credits halved; Proving Grounds unchanged.
@@ -29,7 +28,7 @@ No-cargo pads and why no pad launches itself: [act1.md](act1.md); speculators an
   `launch_cooldown` days: it neither loads nor launches (one timer, both effects), keeps its good,
   and is not idle. Intent: shipping all a good makes takes several pads of it (pads ≈ 1 + rate ×
   timer / pad capacity). A pad holds 100 from the start, in
-  every act (Matt, Dec 26; 513), and returns in 20 days (501), 10 with Rapid Cycling (513). The Mass Driver has none; fuel, manual launches and
+  every act (Matt, Dec 26; 513), and returns in 20 days (501), 10 with Rapid Cycling (513). The Mass Driver has none (Rapid Cycling halves its launch's energy instead, Matt, 550); fuel, manual launches and
   new runs (pads start ready) are unchanged.
 - **A Mass Driver launch is a launch (Matt, Dec 26; 513).** It counts wherever a rule or text says
   "launch": Big Launch's goal and reward (it can use the first-launch price up), the +20% launch pay

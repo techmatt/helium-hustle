@@ -97,7 +97,7 @@
     },
     "projects": {
       "variant": "drain",
-      "params": { "credits_per_day": "40", "other_divisor": 3, "energy_per_day": "50", "rank_fund_divisor": 2, "ship_price_mult": "0.7" }
+      "params": { "credits_per_day": "40", "other_divisor": 3, "energy_per_day": "50", "rank_fund_divisor": 2, "ship_price_mult": "3.7" }
     },
     "shipments": {
       "variant": "arc1",
@@ -163,8 +163,8 @@
         "super_tachyon": "3000",
         "super_arrival_days": 36500,
         "super_carry": { "dyson_material": "1", "neodymium": "1", "credits": "0.25" },
-        "record_credit_bonus": "1",
-        "record_credit_half": "3000000",
+        "record_credit_scale": "1000000",
+        "record_credit_power": "0.35",
         "record_cross_per_rank": "0.02",
         "record_focus_max": "0.25",
         "record_focus_half": "100000",
@@ -220,9 +220,8 @@
         "concern_per_scout_day": "10",
         "production_base": "600",
         "production_growth": "24",
-        "launch_bonus_max": "1.5",
-        "launch_bonus_half": "600",
-        "last_credits_points": "0.21",
+        "launches_per_percent": "8",
+        "last_credits_points": "0.04",
         "fight_seconds_per_day": "0.0045",
         "travel_per_speed": "0.35"
       }

@@ -24,7 +24,7 @@ usage: hh-sim market [--goods he3,circuits] [--launches N,.. --days D | --rate R
   --days           the days played, one run (default 2395)
   --engines        working Arbitrage Engines (default 0)
   --promotes       Promotes of each good a day, whole (default 0)
-  --credit-factor  the credit record's multiplier, from 1 to its ceiling (default 1)
+  --credit-factor  the credit record's multiplier, 1 or more (default 1)
   --set            a config value changed, as compare's (repeats)
   --seeds          markets averaged over (default 20)";
 
@@ -52,16 +52,17 @@ struct Paid {
 /// solved for its credits): none for 1.
 fn record(r: &Rules, factor: Fx) -> Result<Option<TimelineEnd>, String> {
     let p = r.config.module("timeline").expect("Rules::new needs it");
-    let (most, half) = (p.fx("record_credit_bonus"), p.fx("record_credit_half"));
-    let term = factor - Fx::ONE;
-    if term == Fx::ZERO {
+    let (scale, power) = (p.fx("record_credit_scale"), p.fx("record_credit_power"));
+    if factor == Fx::ONE {
         return Ok(None);
     }
-    if term < Fx::ZERO || term >= most {
-        return Err(format!("--credit-factor {factor}: the credit record gives from 1 to under {}", Fx::ONE + most));
+    if factor < Fx::ONE || power == Fx::ZERO {
+        return Err(format!("--credit-factor {factor}: the credit record gives 1 or more"));
     }
-    let credits_earned = half * (term / (most - term));
-    Ok(Some(TimelineEnd { number: 1, credits_earned, ..TimelineEnd::default() }))
+    let credits_base = hh_core::math::pow_frac(factor, Fx::ONE / power)
+        .and_then(|x| (x - Fx::ONE).checked_mul(scale))
+        .ok_or_else(|| format!("--credit-factor {factor}: more credits than a timeline can hold"))?;
+    Ok(Some(TimelineEnd { number: 1, credits_base, ..TimelineEnd::default() }))
 }
 
 fn play(r: &Rules, s: &Seller, seeds: u64) -> Result<Paid, String> {
@@ -242,7 +243,7 @@ mod tests {
         // Two goods share the launches, and a rate gives the same count.
         let two = run(&args("--goods he3,circuits --rate 0.05 --days 800 --seeds 1")).unwrap();
         assert_eq!(column(&two, 0), [40.0]);
-        for bad in ["--goods ice", "--credit-factor 5", "--launches 4 --rate 1", "--sett x"] {
+        for bad in ["--goods ice", "--credit-factor 0.5", "--launches 4 --rate 1", "--sett x"] {
             assert!(run(&args(bad)).is_err(), "{bad}");
         }
     }

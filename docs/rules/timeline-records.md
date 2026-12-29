@@ -13,10 +13,13 @@ total** (Matt, 534): carried Insight, the Selene stipend, starting stocks, a pro
 wave 1's credits are given, not gained, so no record holds them. Each formula is a placeholder, closed-form, its numbers
 params:
 
-- *Credits:* credits earned in one timeline, `C`. Its term is `record_credit_bonus × C / (C +
-  record_credit_half)`, and every credit the rules pay is multiplied by 1 + the term, boosted
-  (below), in `income::produce` (buildings, commands, launches; the cheat building's
-  credits skip it). A launch's pay as its activity line and the Launch Pads panel show it is after
+- *Credits* (550): `C`, one timeline's credits **before this record's own multiplier**
+  (`Timeline.credits_base`, `TimelineEnd.credits_base`), so playing the same timeline again never
+  raises it. Its term is `(1 + C / record_credit_scale) ^ record_credit_power − 1`, with no
+  ceiling, and every credit the rules pay is multiplied by 1 + the term, boosted (below), in
+  `income::produce` (buildings, commands, launches; the cheat building's credits skip it, and count
+  as they are). At 1,000,000 and 0.35: ×1.26 at 950,000 credits, ×2.31 at 10,000,000. Every other count of credits
+  earned (quests, achievements, speculator waves, run bests) is of what was paid. A launch's pay as its activity line and the Launch Pads panel show it is after
   the multiplier.
 - *Investment, per axis:* positive investment in the axis in one timeline (each Fund's push
   to it, counted in `Timeline.invested`; what funding another axis takes from it is ignored),
@@ -49,7 +52,7 @@ timelines. On an equal effect the larger raw measure holds it, then the earlier 
 record with no effect (rank 0, say) still shows its best raw measure.
 
 **What the player sees.** Each record's hover, on the Timeline view and the Retirement panel, says
-how its bonus levels off (489; `view::saga::RecordHints`, from the params). The Timeline view carries the records and what each does, each
+how its bonus grows or levels off (489; `view::saga::RecordHints`, from the params); the credits record's also says its count leaves out its own bonus. The Timeline view carries the records and what each does, each
 with its source timeline and bonus, e.g. "×1.2 (2 waves)", under a line on how waves boost
 them, and what passes back at a timeline's end. The timeline summary (357: terse) sets the
 last end against the one before it (its rows include the fleet's strength estimate as it
@@ -60,6 +63,6 @@ records ([cheats.md](cheats.md)).
 
 ## Params
 
-`record_credit_bonus`, `record_credit_half`, `record_cross_per_rank`, `record_focus_max`,
+`record_credit_scale`, `record_credit_power`, `record_cross_per_rank`, `record_focus_max`,
 `record_focus_half` and `record_wave_bonus`: the `timeline` module's *Params* table,
 [timeline.md](timeline.md#params).

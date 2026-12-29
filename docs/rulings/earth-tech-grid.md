@@ -14,7 +14,7 @@ generated from content; how the special ones work: [rules/earth_tech_rows.md](..
   Policy, Fire Control, Quiet Mind, Assembly Lines, the old Mass Driver cargo node, every
   Placeholder). **Layout rules:** the 12 shared rows and their thresholds stay; the empty slots are
   Industry 6 and 10, Aerospace 10, Society 4 and 11, Fringe 3 and 11 (Matt, Dec 26; 513), scattered: never the same pair twice, never R1, R2 or R12, never a whole
-  empty column; capstones at R12, Axioms in R8-R11, second ship rows at R9. **Content rules:**
+  empty column; capstones at R12, Axioms in R9-R11, second ship rows at R8 (Matt, Dec 28; 550: rows 8 and 9 swapped on all four tracks, thresholds staying by row). **Content rules:**
   buildings, projects and research come only from Earth Tech; upgrades increase scale and
   never replace a function, unless deliberately; an either/or is a tough choice, never one
   with an obvious winner; no foresight effects; Axiom add-ons and nodes don't repeat their
@@ -27,7 +27,7 @@ generated from content; how the special ones work: [rules/earth_tech_rows.md](..
   row, the quest (2.2, "Know thyself") points there and still completes on the project, and
   the row shows its name from the start (270's flag). *(defaults, 271, open to Matt)* A
   "[research]" row opens a science-priced research item (Research panel, kept per run as all
-  research is) rather than giving the effect itself; Fringe R9 is a `forever` project whose
+  research is) rather than giving the effect itself; Fringe R8 is a `forever` project whose
   completion turns the row into the +10% science passive from then on (Matt's grid over 264's
   "no replacement nodes" for this one row); a row the design leaves unnamed shows a short
   effect label; **Industry row 2 is Overclocking (Matt, Dec 13; 350)**: reaching it opens
@@ -45,14 +45,16 @@ generated from content; how the special ones work: [rules/earth_tech_rows.md](..
   fewer buildings. No number here is retuned to make a sim player or a test pass.
   - **Industry:** R1's other pick is 20% less building energy upkeep; R7 is the Cryo Data Center alone
     (the Ice Extractors' research went); R6 is empty.
-  - **Aerospace:** R1 the Vault ([buildings.md](buildings.md)); R2 **Earth Grid Expansion**, which opens Buy Power and
+  - **Aerospace** (order Matt, Dec 28; 550): R1 the Laser Uplink, its price cut to suit row 1 (6,000 credits, 400
+    circuit boards, 2,000 energy), aiming at a payback in about one early run with two processors on Run Simulations; R6 the
+    Vault ([buildings.md](buildings.md)); R2 **Earth Grid Expansion**, which opens Buy Power and
     offers the Microwave Receiver project; R4 Momentum Tether (R3 until 542: every track's first ship is at R3) halves a pad launch's propellant and its
-    energy; R5 Heavy Lift or launches pay 20% more; R7 the Mass Driver; R11 Rapid Cycling, launches +20% pay
-    and pads back in 10 days, not 20.
+    energy; R5 Heavy Lift or launches pay 20% more; R7 the Mass Driver; R11 Rapid Cycling, launches +20% pay,
+    pads back in 10 days, not 20, and Mass Driver launches at half the energy (Matt, 550).
   - **Society:** R2's other pick is +15% ideology gain on every axis; R5 the Broadcast Tower says its nudge as every
     market's resting demand, 50% to 60%, read from the params; R6 the Mining Charter and R10 the Fusion
     Accord (they changed places); R7 the Philanthropy Foundation.
-  - **Fringe:** R4 Theorize gives 0.1 Insight; R5 the shorter retirement gaps; R9's project, Lasting research, adds 2 a day to
+  - **Fringe:** R4 Theorize gives 0.1 Insight; R5 the shorter retirement gaps; R8's project, Lasting research, adds 2 a day to
     Earth's own research, for good (Matt, Dec 26; 514, in place of 513's daily science). He chose 2 over 3 so
     that Acts 3 to 5 have room to make the player feel powerful.
   - **Axiom nodes** each also give one talent point while held, gone with the timeline as the Axiom is; the Cortex names
@@ -101,7 +103,7 @@ generated from content; how the special ones work: [rules/earth_tech_rows.md](..
 - **Fringe row 4: Theorize gives Insight (Matt, Dec 22; 452, replacing 293's and 295's project
   there).** The row gives its effect as soon as it is reached, with no project first; what the
   project opened is the Metaprogramming research's ([programs.md](programs.md), *Three
-  researches*). Row 7 is plain Creative Frenzy. That leaves row 9 the only row whose project
+  researches*). Row 7 is plain Creative Frenzy. That leaves row 8 the only row whose project
   replaces it.
 - **Tech level (Matt, Dec 20; 431).** Each Earth Tech track has a Tech level: the nodes
   reached on it this timeline, 0 before the first. Level equals position, 1 to 12: an empty

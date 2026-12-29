@@ -325,15 +325,14 @@ fn timeline_records_pass_down_a_credit_multiplier_and_softer_cross_penalties() {
     assert!(!inv.contains_key("humanist") && !inv.contains_key("nationalist"));
     // Credits earned count from the reveal (234): Act 1's lifetime total is not in it.
     g.career.lifetime.credits_earned = f("5000000");
-    g.produce("test", "credits", f("1000000"));
+    crate::modules::income::produce(&r, &mut g, "test", "credits", f("1000000"));
     reach_arrival(&r, &mut g);
     let end = g.saga.history[0].clone();
-    assert_eq!(end.credits_earned, f("1000000"));
-    // 1 + bonus × C / (C + half): a third of the half pays ×1.25 (525).
+    assert_eq!((end.credits_earned, end.credits_base), (f("1000000"), f("1000000")));
+    // (1 + C / 1,000,000) ^ 0.35 (550): 2 ^ 0.35.
     let p = &r.p.timeline;
-    let want = f("1") + p.record_credit_bonus * (f("1000000") / (f("1000000") + p.record_credit_half));
-    assert_eq!(timeline::credit_mult(&r, &g), want);
-    assert_eq!(want, f("1.25"));
+    let want = timeline::credit_mult(&r, &g);
+    assert_eq!(want.round_to(f("0.001")), f("1.275"));
     let t = g.saga.timeline.as_ref().unwrap();
     assert!(t.invested.is_empty() && t.credits_earned == f("0"), "the new timeline's records start at 0");
     let rank = timeline::record_rank_for(&r, f("600"));
@@ -399,13 +398,13 @@ fn a_wave_run_with_fewer_credits_takes_the_credits_record_on_its_boosted_effect(
     {
         let h = std::sync::Arc::make_mut(&mut g.saga.history);
         // Timeline 1, the metrics run: more credits and Insight, no wave won.
-        h[0].credits_earned = f("1000000");
+        h[0].credits_base = f("1000000");
         h[0].insight = f("100");
         h[0].earth_tech_made = f("10000");
         h[0].invested.insert("rationalist".into(), f("600"));
         h[0].battles.iter_mut().for_each(|w| w.outcome = "lost".into());
         // Timeline 2, the wave run: fewer credits, waves 1 and 2 won, wave 3 lost.
-        h[1].credits_earned = f("800000");
+        h[1].credits_base = f("900000");
         h[1].insight = f("50");
         h[1].earth_tech_made = f("10000");
         h[1].invested.insert("rationalist".into(), f("600"));
@@ -420,12 +419,12 @@ fn a_wave_run_with_fewer_credits_takes_the_credits_record_on_its_boosted_effect(
     let bonus = f("1.2");
     assert_eq!(timeline::wave_bonus(&r, 2), bonus);
     let rec = timeline::records(&r, &g);
-    // Credits: 1 × 1M / 4M = 0.25 raw against 1 × 0.8M / 3.8M × 1.2 = 0.253 boosted.
-    let raw_a = p.record_credit_bonus * (f("1000000") / (f("1000000") + p.record_credit_half));
-    let boosted_b = p.record_credit_bonus * (f("800000") / (f("800000") + p.record_credit_half)) * bonus;
-    assert!(boosted_b > raw_a && f("800000") < f("1000000"));
+    // Credits: 2 ^ 0.35 − 1 = 0.275 raw against (1.9 ^ 0.35 − 1) × 1.2 = 0.302 boosted.
+    let term = |c: &str| timeline::credit_term(&r, &timeline::Record { value: f(c), ..Default::default() });
+    let boosted_b = term("900000") * bonus;
+    assert!(boosted_b > term("1000000") && term("900000") < term("1000000"));
     assert_eq!((rec.credits.timeline, rec.credits.waves, rec.credits.bonus), (2, 2, bonus));
-    assert_eq!(rec.credits.value, f("800000"), "the stored value is raw");
+    assert_eq!(rec.credits.value, f("900000"), "the stored value is raw");
     assert_eq!(timeline::credit_mult(&r, &g), f("1") + boosted_b, "the leading 1 unboosted");
     // Insight: 100 against 50 × 1.2 = 60: the metrics run keeps it, so records part ways.
     assert_eq!((rec.insight.timeline, rec.insight.bonus), (1, f("1")));

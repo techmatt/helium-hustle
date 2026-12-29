@@ -123,7 +123,7 @@ fn excess_production_at_a_cap_funds_an_open_project_and_the_stock_stays_at_its_c
     assert_eq!(pv.excess_rates.get("propellant").copied(), Some(f("2.5")), "the card shows it");
     // The daily limit covers the set rate and the excess together: a rate 2 under it leaves
     // room for 2, which the funded Cutter gets before the Carrier gets any (506).
-    let most = projects::max_rate(&r, &g, "propellant");
+    let most = projects::max_rate(&r, &g, cutter, "propellant");
     let fund = |g: &mut GameState, project: &str, resource: &str, rate: Fx| {
         r.apply(g, &Action::SetProjectRate { project: project.into(), resource: resource.into(), rate }).unwrap();
     };
@@ -276,16 +276,16 @@ fn a_full_cost_line_draws_nothing_keeps_its_rate_and_the_next_ship_fills_at_it()
     let (pr, cr) = (cost(&g, "propellant"), cost(&g, "credits"));
     let book = g.career.projects.progress.entry(cutter.id.clone()).or_default();
     book.insert("propellant".into(), pr);
-    book.insert("credits".into(), cr - f("100"));
+    book.insert("credits".into(), cr - f("500"));
     // A rate on the full line is stored all the same (Max, or a program's `fund`).
     for res in ["credits", "propellant"] {
-        let rate = projects::max_rate(&r, &g, res);
+        let rate = projects::max_rate(&r, &g, cutter, res);
         r.apply(&mut g, &Action::SetProjectRate { project: cutter.id.clone(), resource: res.into(), rate }).unwrap();
     }
     let set = g.run.project_rates[&cutter.id].clone();
     let pv = |g: &GameState| r.view(g).projects.into_iter().find(|p| p.id == "ship_cutter").unwrap();
     assert_eq!(*pv(&g).funded, vec!["propellant"], "only the full line shows Funded");
-    assert_eq!(*pv(&g).days_to_done, Some(3), "100 credits at 40 a day; the full line counts no rate");
+    assert_eq!(*pv(&g).days_to_done, Some(3), "500 credits at 202.5 a day; the full line counts no rate");
     g.run.resources.insert("credits".into(), f("100000"));
     // Excess propellant skips the full line: it goes on to the Carrier.
     let cap = economy::cap(&r, &g, "propellant").unwrap();
@@ -298,13 +298,13 @@ fn a_full_cost_line_draws_nothing_keeps_its_rate_and_the_next_ship_fills_at_it()
     assert_eq!(projects::excess_rate(&g, carrier, "propellant"), f("5"));
     r.advance(&mut g, 1);
     assert_eq!(paid(&g, "propellant"), pr, "a full line draws nothing");
-    assert_eq!(paid(&g, "credits"), cr - f("60"));
+    assert_eq!(paid(&g, "credits"), cr - f("297.5"));
     assert_eq!(g.run.project_rates[&cutter.id], set, "its rate is kept");
     r.advance(&mut g, 2);
     assert_eq!(projects::completions(&g, cutter), 1);
     assert!(pv(&g).funded.is_empty(), "the next ship's lines start empty");
     // The next ship fills at the kept rates, nobody re-funding it.
     r.advance(&mut g, 1);
-    assert_eq!(paid(&g, "propellant"), set["propellant"]);
+    assert_eq!(paid(&g, "propellant"), cap.min(set["propellant"]), "its rate, or all the stock holds");
     assert_eq!(paid(&g, "credits"), set["credits"]);
 }

@@ -35,14 +35,14 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   row since 248). If later timelines play worse, the sim's timelines play or loadouts
   may be re-tuned. What passes back in phase 1: achievements, programs and
   loadouts, and **timeline records**, the first two:
-  - automatic, permanent pass-downs, each leveling off (the credit record by its ceiling; the
+  - automatic, permanent pass-downs, each with diminishing returns (the credit record without a ceiling, Matt, 550; the
     investment record with no rank limit since Matt, Dec 8, 295, its factor leveling off by
     itself), named apart from a run's bests, and shown as their own strip on the Timeline view;
   - both count from the timeline's start: timeline 1's from the Act 2 reveal, not Act 1's
     runs (Matt, Dec 3; 234);
-  - the best timeline's total credits give a credit multiplier: half its bonus at 3,000,000 credits in
-    one timeline (Matt, Dec 27; 525; was 1,000,000), since credits came too easily; its ceiling (×2)
-    and the wave bonus stay;
+  - the best timeline's total credits give a credit multiplier, `(1 + C / 1,000,000) ^ 0.35` with no
+    ceiling (Matt, Dec 28; 550; replaces 525's half at 3,000,000 and ×2 ceiling), `C` counted before the
+    record's own multiplier, so repeating a timeline never raises it; the wave bonus stays;
   - each axis's summed positive investment gives a rank that lowers that axis's loss factor,
     which Matt reads as the Fund cross-penalty it takes (message 6840: "fund rationalists,
     then in the next timeline, rationalist 'downranking' won't hurt you as much"). 0.02 per rank

@@ -10,7 +10,7 @@ Earth and the player build, and how many ships a battle fields. The rules as bui
   signature pairs, 337's leans, 342's Ranger rule and 319's fitted worth).** Fleets are simple to
   understand and diversity is clearly good. Simpler is better: what the rules don't need goes.
   - **Ships.** A rough rock-paper-scissors: each colored ship is an Earth Tech track's (Industry,
-    Aerospace, Society), light (row 3) or heavy (row 9). Ships of a size are identical in price, build time, hull
+    Aerospace, Society), light (row 3) or heavy (row 8, Matt, 550; was 9). Ships of a size are identical in price, build time, hull
     and strength, so no ship is best by itself; color and size are the only differences, with no
     special abilities. A color deals double damage to one swarm type and half to another. The Picket and
     AEGIS have no color and deal normal damage. Seven ships and AEGIS: the Ark is gone.
@@ -25,7 +25,7 @@ Earth and the player build, and how many ships a battle fields. The rules as bui
     colored type is open. **The player** fills the gap: from Armada on, any light of any color, whether
     or not Earth builds it; a heavy only once its track opened it; no Picket project.
   - **Prices:** equal credits within a size, each color its own good, equal in trade value. A light
-    is 40,500 credits before the ship price multiplier, with goods worth what the old Tender's were; a
+    is 40,500 credits before the ship price multiplier (3.7 since 550, so near 150,000), with goods worth what the old Tender's were; a
     heavy is three times that and 3.6 as strong (Matt's answer #19889, a start; kept by 545: one open from timeline 2's first day adds nothing to
     the arrival's fleet strength and takes nothing, so Focus on one track and on two come out about even). The Picket is noticeably worse value.
   - **The screen:** a mix strip, each ship card and each wave in the colors, always with a name or
@@ -42,4 +42,4 @@ Earth and the player build, and how many ships a battle fields. The rules as bui
   and the winning mixes, not offline calibration grids (message 7750). No spatial index. **Fewer, stronger
   ships (Matt, Dec 11; 337):** about 10-20 Earth ships when the mothership first falls (the
   strongest player's median), most types drawn as flocks so the screen stays full;
-  Earth's yards build 70% or more of them.
+  Earth's yards build 70% or more of them. **At the first fall (Matt, Dec 28; 550):** about 20 Earth ships and 5 of the player's.

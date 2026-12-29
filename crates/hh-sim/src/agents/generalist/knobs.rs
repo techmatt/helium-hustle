@@ -243,8 +243,7 @@ pub struct Generalist {
     pub(super) plain: bool,
     /// `simple_ships=1` (433, casual's and medium's; off): the simple ship rule. One
     /// ship of the shortest color is funded (one already paid into is still finished first,
-    /// `ship_finish`), with no late-run rule (`ship_day`) and the reach test
-    /// (`ship_reach`) only for a heavy. Strategy, not a rule.
+    /// `ship_finish`), with no late-run rule (`ship_day`). Strategy, not a rule.
     pub(super) simple_ships: bool,
     /// `simple_talents=1` (449, casual's and medium's; off): the simple talent order in place of
     /// skilled's ([`cases::cortex_path`]). Strategy, not a rule.

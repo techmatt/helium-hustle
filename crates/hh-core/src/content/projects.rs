@@ -99,7 +99,7 @@ pub enum ProjectReward {
     DemandNudge {
         amount: Fx,
     },
-    /// `resources` added at the start of every run while completed (271: Fringe row 9's
+    /// `resources` added at the start of every run while completed (271: Fringe row 8's
     /// project, a career-long `forever` one).
     StartingResources {
         resources: Amounts,
@@ -151,6 +151,10 @@ pub struct Project {
     /// Absent: completes once. Present: repeatable.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub repeat: Option<Repeat>,
+    /// (550) Days its credits take at the most a day, so its most a day follows its price
+    /// (`projects::max_rate`). Absent: the most a day is the config's, whatever it costs.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fund_days: Option<u32>,
     /// Live while the project counts as completed (at least once).
     pub rewards: Vec<ProjectReward>,
     /// (299) The Projects screen's group it shows in instead of its scope's: `ships` (the

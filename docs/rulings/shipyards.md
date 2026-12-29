@@ -8,7 +8,7 @@ built: [rules/production.md](../rules/production.md); the battle they feed:
 - **Shipyards (Matt, Dec 4; 250; [rules/production.md](../rules/production.md)).**
   **Build time per type (Matt, Dec 5; 255, replacing 250's one build time):** light ships
   about 2-3 years, heavy ones about 3-4 (placeholders, by size alone, 542); little effect on the overall
-  game, it makes the yards more interesting. No shipyard count and no buying a yard: while building, a ship draws its cost ÷ build time
+  game, it makes the yards more interesting. No shipyard count and no buying a yard (the Orbital Drydock, 550 below, raises output; it adds no yard to manage): while building, a ship draws its cost ÷ build time
   a year from realized production, and a new keel is laid whenever unspent production can
   fund another, so more production builds more ships at once. What type is laid: [battle.md](battle.md), *Earth's ship production*.
   *(default, 250)* A bank of unspent production; a keel is laid while it covers the next
@@ -35,16 +35,23 @@ built: [rules/production.md](../rules/production.md); the battle they feed:
   in both timelines; the investor 9 of 12 in timeline 2, and 1 of 12 in timeline 1 (open for
   Matt: "stays a loss").
 - **Shipments raise shipyard output (Matt, Dec 5; 270; [rules/production.md](../rules/production.md)).**
-  Shipyard output × (1 + 1.5 × L / (L + 600)), L this timeline's launches, each weighted by
+  Shipyard output × (1 + L / 800), L this timeline's launches, each weighted by
   how full the pad was (a full pad counts 1). A bonus, never required; Promote and market
   prices don't affect it. Since 299 it is Feed the Yards' reward: nothing, line hidden, until
   then. Shown as its own line in the Space panel's Shipyard output
-  breakdown. **Launches raise it more (Matt, Dec 28; 542):** at most 1.5 (was 0.25), half of
-  that at 600 launches (was 60), since 270's bonus was full for every player; both were starting
-  points for a balance run, which kept them (545: at most 3 gave casual 21 fleet strength where it lacks over 100). This is how a bigger economy helps the fleet, in every timeline.
+  breakdown. **No ceiling (Matt, Dec 28; 550):** +1% for every 8 full launches, in place of 270's and 542's bonuses
+  that leveled off: there is room to improve through Act 5, and no formula switches from act to act.
+  This is how a bigger economy helps the fleet, in every timeline.
   Earth Tech's track passives
   (Industry output, Aerospace strength, Society alert level, Fringe intel) are its
   [earth-tech.md](earth-tech.md) entry.
+- **The Orbital Drydock (Matt, Dec 28; 550; [rules/projects-rows.md](../rules/projects-rows.md)).** A repeatable
+  project, +5% shipyard output a copy, copies adding to each other, ×1.25 a copy in price. It belongs to
+  the timeline, like the Science Institute Grant: copies and grown price last through retirements and go
+  with a fall. The idea is to buy a few early in a timeline, before they get too dear. Open once 2.3 Feed
+  the Yards is done, and from day 0 of every later timeline. Its price binds, not the daily limit: any copy can be paid
+  in about three years. In the story the player builds the drydock and hands it to Earth; the text needn't go into the
+  handing over. It is bought, never given, so "Earth never gets stronger from losing" ([battle.md](battle.md)) stands.
 - **Earth ship tech (Matt, Dec 4; 250; [rules/production.md](../rules/production.md)).** A
   combat-strength multiplier for human ships, mirroring Swarm intel's: a few Space-track
   Earth Tech rows each give a placeholder +10%. Space becomes the combat track; the rows sit
@@ -56,8 +63,8 @@ built: [rules/production.md](../rules/production.md); the battle they feed:
   left. Leftover credits should still do something, while spending them yourself stays clearly
   better: a retirement, forced or by hand, turns them into ship points. **The rate** (Matt, Dec 27;
   528, was half): about three quarters of what a credit's worth buys as the player's own ships,
-  AEGIS aside: "wasted credits should feel properly used". On 542's ship prices 0.21 points a
-  credit (Matt, message #19905: the standing rule holds). Credits only, once the Ships
+  AEGIS aside: "wasted credits should feel properly used". It falls as ship prices rise: 0.04 points a
+  credit on 550's (Matt, message #19905: the standing rule holds). Credits only, once the Ships
   group is open, never at the arrival or a timeline's end; the player chooses nothing. It is
   not a way round a project's daily limit: the points go to Earth's yards at less than full value, not
   to a project. **The sent points finish the ships being built,

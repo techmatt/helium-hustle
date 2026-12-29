@@ -56,13 +56,17 @@ battle model: [ui/battle.md](../ui/battle.md). Shipyards, their output and ship 
   replacing 331's and 448's sizing):** by about timeline 2 with optimal play, 4 for an average
   player, 8 for a casual one. Guidance, not hard numbers. The average player's 4 comes first,
   then the optimal one's 2; a scale that suits them isn't bent for casual, whose fleet needs a way to grow instead
-  (Matt, Dec 28; 545). Timeline 1 still always falls. **Earth builds most ships** (amendment #11590): filling
-  Alert is critical; at the arrival Earth's warships are about two-thirds or more of skilled's
-  fleet strength and skilled builds about 2-4 ships a timeline (in strength terms, Matt Dec
-  12, #12549: 2-4 of the ships before 337's ×3, so about 0.7-1.3 ships now), by the player's price per
-  strength (`projects.ship_price_mult`, every class together) and shipyard output together,
-  both closed-form params (339: the player's price lowered alone, Matt's option b of 337); then Nationalist Alert per rank so the rank-5 play's first fall is
+  (Matt, Dec 28; 545). Timeline 1 still always falls. **Earth builds most ships** (amendment #11590; the numbers Matt, Dec 28, 550):
+  filling Alert is critical; at the Resonator's first fall about 20 Earth ships and about 5 of the
+  player's, by the player's price per strength (`projects.ship_price_mult`, every class together: near
+  150,000 credits a light, about five times 542's) and shipyard output together, both closed-form
+  params; then Nationalist Alert per rank so the rank-5 play's first fall is
   at least as good as rank 0's; then the scale against the best play.
+- **Two ways to win Act 2 (Matt, Dec 28; 550).** In Act 2 it should be possible to win either by helping Earth build or by
+  building one's own ships; needing both is for Act 3 on.
+- **Growth without ceilings (Matt, Dec 28; 550).** What makes the player and Earth stronger keeps
+  growing through Act 5, more slowly but without leveling off, and no formula switches from act to act: the credits record
+  ([act2.md](act2.md)), launches and the Orbital Drydock ([shipyards.md](shipyards.md)).
 - **Nothing wins at random (Matt, Dec 6; 273).** Fleet strength predicts the battle. Wave 1
   falls only to a strong economy, usually a ship-focused timeline, though an economically
   overpowered player may win without ship focus.

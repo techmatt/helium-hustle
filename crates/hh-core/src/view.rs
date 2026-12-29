@@ -349,6 +349,8 @@ pub struct DriverView {
     pub load_math: LineMath,
     /// Energy one launch draws.
     pub energy: Fx,
+    /// (550) `energy`'s math: Rapid Cycling halves it.
+    pub energy_math: LineMath,
     /// The energy on hand covers a launch's pulse now.
     pub powered: bool,
     /// (516) The energy cap is under a launch's pulse: it can't launch until there is storage.

@@ -65,7 +65,7 @@ Split from [game.md](game.md) in 306. The Adversaries view and tracker are
   Awareness costs 250 science, since it opens the potent Arbitrage Engines. Market Cornering
   Analysis opens with Trade Promotion: it only strengthens Promote.
 - **Speculators in Act 2 (Matt, Dec 9; 310).** Speculators stay a real, scaling problem in
-  Act 2 that counters help with but never solve, and launches stay the main income. They follow
+  Act 2 that counters help with but never solve, and launches stay a main income. They follow
   all credits earned (met early), so a richer run needs more engines. Disrupt Speculators is
   removed. No trivial solve; Act 1 is a tutorial, not a balance target.
 - **Adversaries by act (Matt, Dec 6; 273).** Adversaries stay light in Act 2 and are a real

@@ -61,7 +61,8 @@ arrival day is divided by its strength, `entangle_mult`; a super timeline's is
 
 **A timeline ends** (the temporal reset; or a super timeline begins). The timeline goes to
 the history (`TimelineEnd`): number, calendar day and year, Earth Tech made,
-outcome, its credits earned and each axis's investment (both counted from its start in
+outcome, its credits earned, and the same before the credits record's multiplier
+(`credits_base`, what that record reads; 550), and each axis's investment (all counted from its start in
 `Timeline`: timeline 1's from the reveal, so Act 1's runs are not in them; 234),
 the arrival's waves fought (`battles`), and its warships (those that met the arrival), intel
 rank, swarm strength and scouts. Then:
@@ -138,8 +139,8 @@ days out of the timeline's credits, investment and Insight records ([cheats.md](
 | `super_tachyon` | 3000 | 0 to 100000000 | Tachyon in the vault a super timeline spends. |
 | `super_arrival_days` | 36500 | 1 to 10000000 | Calendar days to the swarm in a super timeline. |
 | `super_carry` | credits 0.25, dyson_material 1, neodymium 1 | 0 to 1 | Fraction of each resource a super timeline's retirement keeps for the next run. |
-| `record_credit_bonus` | 1 | 0 to 100 | The credit record's most extra credits: its multiplier approaches 1 + this. |
-| `record_credit_half` | 3000000 | 1 to 1000000000000 | A timeline's credits earned that give half the credit record's bonus. |
+| `record_credit_scale` | 1000000 | 1 to 1000000000000 | The credit record's multiplier is (1 + C / this) ^ `record_credit_power`, C a timeline's credits before the record's own multiplier. |
+| `record_credit_power` | 0.35 | 0 to 1 | The power the credit record grows by: it slows, and never stops. |
 | `record_cross_per_rank` | 0.02 | 0 to 100 | Per record rank: the axis's Fund cross-penalty is divided by 1 + this × rank. |
 | `record_focus_max` | 0.25 | 0 to 1 | The Earth Tech record's most base control (Focus share): its base approaches this. |
 | `record_focus_half` | 100000 | 1 to 1000000000000 | A timeline's Earth Tech made that gives half the Earth Tech record's most base control. |

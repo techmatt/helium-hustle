@@ -442,7 +442,7 @@ fn a_repeatable_project_grows_its_costs_and_keeps_its_rates() {
     assert_eq!(crate::modules::projects::cost(&r, &g, &p, "credits"), base.costs["credits"]);
     g.career.forever_projects.completions.insert(p.id.clone(), 2);
     assert_eq!(crate::modules::projects::cost(&r, &g, &p, "credits"), base.costs["credits"] * f("4"), "× 2²");
-    assert_eq!(crate::modules::projects::max_rate(&r, &g, "credits"), f("40"), "the cap, whatever the cost");
+    assert_eq!(crate::modules::projects::max_rate(&r, &g, &p, "credits"), f("40"), "the cap, whatever the cost");
 }
 
 #[test]

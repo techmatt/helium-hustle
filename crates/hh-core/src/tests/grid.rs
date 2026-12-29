@@ -323,6 +323,34 @@ fn the_launch_research_cuts_energy_and_the_return() {
     assert_eq!(v.pad_math.energy.value, energy * f("0.5"));
 }
 
+/// 550 (Matt): Rapid Cycling halves a Mass Driver launch's energy too: what it draws, what its card
+/// says and what it must have on hand. Momentum Tether, a pad launch's, leaves it.
+#[test]
+fn rapid_cycling_halves_the_mass_drivers_energy() {
+    let r = rules();
+    let mut g = with_tech(&r, &["mass_driver_tech"]);
+    own(&mut g, "mass_driver", 1);
+    own(&mut g, "battery", 6);
+    g.run.driver.good = Some("he3".into());
+    g.run.driver.cargo = r.p.shipments.driver_capacity;
+    g.run.research.insert("momentum_tether".into());
+    let full = r.p.shipments.driver_energy;
+    assert_eq!(shipments::driver_energy(&r, &g), full);
+    // Between half the pulse and all of it: it waits, and with Rapid Cycling it goes.
+    set(&mut g, "energy", "120");
+    let mut fast = g.clone();
+    fast.run.research.insert("rapid_cycling".into());
+    r.advance(&mut g, 1);
+    assert_eq!(g.run.driver.cargo, r.p.shipments.driver_capacity, "short of 200");
+    let d = r.view(&fast).mass_driver.unwrap();
+    assert_eq!((d.energy, d.energy_math.base, d.energy_math.value, d.powered), (f("100"), full, f("100"), true));
+    let shipped = fast.run.stats.shipments;
+    r.advance(&mut fast, 1);
+    assert_eq!(fast.run.stats.shipments, shipped + 1);
+    // The day's own upkeep aside, 100.
+    assert_eq!(fast.run.today.consumed["energy"] - g.run.today.consumed["energy"], f("100"));
+}
+
 /// 290: selling the last Mass Driver segment returns the cargo aboard to its good's
 /// stockpile, past the cap if need be; selling one of two keeps it aboard.
 #[test]
@@ -517,7 +545,7 @@ fn the_grids_projects_open_with_their_rows_and_do_what_they_say() {
     assert_eq!(economy::land_per_purchase(&r, &grant), f("18"));
     retire(&r, &mut grant);
     assert_eq!(economy::land_owned(&grant), f("37"), "30, +25%, whole");
-    // Fringe row 9's career project: every run starts with 100 more science (its Earth Tech:
+    // Fringe row 8's career project: every run starts with 100 more science (its Earth Tech:
     // `lasting_research_raises_earths_own_for_good`); once built, the row is a +10% science
     // passive instead.
     let mut g = with_tech(&r, &["starting_science_tech"]);

@@ -183,7 +183,9 @@ impl Generalist {
             .iter()
             .fold(Fx::ZERO, |a, w| a.saturating_add(self.reward_worth(v, ahead, w, (here, days, runs))));
         // Points for Earth Tech come back as ships: at what the best class's strength costs.
-        let points = grant_strength(r, g, x.id, wait) + flag_strength(g, p, wait);
+        let points = grant_strength(r, g, x.id, wait)
+            + flag_strength(g, p, wait)
+            + yard_strength(r, g, p, wait, v.saga.days_per_year);
         if points > Fx::ZERO {
             let per = best_strength(v).max(Fx::EPSILON);
             worth = worth.saturating_add((points * Fx::from_int(1000)).checked_div(per).unwrap_or(Fx::ZERO));
@@ -336,6 +338,27 @@ fn best_strength(v: &View) -> Fx {
             .max()
     };
     best(true).or_else(|| best(false)).unwrap_or(Fx::ZERO)
+}
+
+/// What one more completion of a project raising shipyard output (550: Orbital Drydock) adds to the
+/// fleet by the arrival: the ships its share more of today's output builds over the calendar left
+/// `wait` days on, or the last timeline's ship points over that share of its calendar if more (early
+/// in a timeline the alert level has yet to rise).
+fn yard_strength(r: &Rules, g: &hh_core::GameState, p: &hh_core::content::Project, wait: Fx, year: i64) -> Fx {
+    use hh_core::modules::{earth_tech, projects, scouts};
+    let gain = p.rewards.iter().find_map(|w| match w {
+        ProjectReward::Modifier { key, value } if key == scouts::LAUNCH_KEY => Some(*value),
+        _ => None,
+    });
+    let (Some(value), Some(t)) = (gain, g.saga.timeline.as_ref()) else { return Fx::ZERO };
+    let done = projects::completions(g, p);
+    let more = projects::stacked(value, done + 1) / projects::stacked(value, done) - Fx::ONE;
+    let left = (t.arrival.saturating_sub(t.day) as i64 - wait.floor_int()).max(0);
+    let now = scouts::output_per_year(r, g).mul_ratio(left, year);
+    let day = |h: &hh_core::state::TimelineEnd| h.battles.first()?.levers.as_ref()?.day.as_ref().map(|d| d.made);
+    let last = g.saga.history.last().and_then(day).unwrap_or(Fx::ZERO);
+    let points = now.max(last.mul_ratio(left, t.arrival.max(1) as i64));
+    points * more * scouts::strength_per_point(&earth_tech::open_ships(g))
 }
 
 /// What project `p`'s flags add to the fleet by the arrival, by the share of the calendar left `wait` days on.

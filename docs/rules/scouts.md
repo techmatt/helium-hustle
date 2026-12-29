@@ -144,9 +144,8 @@ None: scouts, production and targeting run on their own.
 | `concern_per_scout_day` | 10 | 0 to 1000000 | Alert level each scout alive adds a day. |
 | `production_base` | 600 | 0 to 1000000000 | Shipyard output's ship points a year at 2100's start, before multipliers (warship output is shipyard output times the alert level's fill). |
 | `production_growth` | 24 | 0 to 1000000000 | Ship points a year shipyard output gains each calendar year from 2100 (by the calendar: a year's output is the same in every timeline). |
-| `launch_bonus_max` | 1.5 | 0 to 100 | Shipments raise shipyard output (270): its most extra share from this timeline's launches (1.5 is +150%), approached, never reached. |
-| `launch_bonus_half` | 600 | 0.000001 to 1000000000 | The timeline's launches (each weighted by how full it was) that give half of `launch_bonus_max`. |
-| `last_credits_points` | 0.21 | 0 to 1000000 | Ship points each credit left at a retirement gives Earth's shipyards (526; 528: about three quarters of what a credit's worth buys as the player's own ships, AEGIS aside). |
+| `launches_per_percent` | 8 | 0.0001 to 1000000 | Shipments raise shipyard output (270, 550): 1% for every this many of the timeline's launches (each weighted by how full it was), with no ceiling. |
+| `last_credits_points` | 0.04 | 0 to 1000000 | Ship points each credit left at a retirement gives Earth's shipyards (526; 528: about three quarters of what a credit's worth buys as the player's own ships, AEGIS aside). |
 | `fight_seconds_per_day` | 0.0045 | 0 to 86400 | A calendar day at a scout's point is this many seconds of a warship's battle fire (its attacks' strength over their targets, a second). |
 | `travel_per_speed` | 0.35 | 0.000001 to 1000000 | Field units a calendar day per unit of a unit's battle speed. |
 <!-- /params -->

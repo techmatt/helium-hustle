@@ -83,7 +83,7 @@ fn each_kind_of_word_completes() {
         assert_eq!(tab_at(&r, &act2, typed, 0).as_deref(), Some(taken), "{typed:?}");
     }
     assert_eq!(complete(&r, &act2, "focus industry, ind", 0), None, "named already");
-    // Fringe row 9's project (513: its name; it began with a number before).
+    // Fringe row 8's project (513: its name; it began with a number before).
     let mut late = g.clone();
     late.career.unlocked.projects.insert("starting_science".into());
     assert_eq!(tab_at(&r, &late, "fund las", 0).as_deref(), Some("fund lasting research"));

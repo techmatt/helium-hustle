@@ -109,7 +109,7 @@ holds pads off; switching to another good returns its cargo to the old good's st
 after the buildings' day every working segment does one free Load: a Load Pads run's amount
 (`load_amount`, so all that raises a Load raises it) × working segments from the good's
 stockpile, up to `driver_capacity`; once full it launches when the energy on hand, counted at most to the energy cap (so
-Batteries hold the pulse; `energy_on_hand`), covers `driver_energy`, drawing that energy. No
+Batteries hold the pulse; `energy_on_hand`), covers `driver_energy × driver_energy_mult` (Rapid Cycling halves it, 550), drawing that energy. No
 processor, pad, propellant, upkeep or return wait; the launch pays and counts as a pad's (steps 2-4 and 6, a full launch for
 the timeline, Big Launch and the first-launch price). On **No cargo** (`good` null, or a program's `set mass driver no cargo`) it neither loads nor launches and keeps
 what is aboard (`Driver.stopped`): picking the same good goes on from there. The view's `mass_driver` and the Launch Pads panel show it. Selling the last
@@ -158,11 +158,11 @@ carrying 20 titanium) and 1.4 Full Load (a full pad of He-3) teach.
 | `load_per_execution` | 4 | 0 to 1000000 | Cargo one Load places, before research. |
 | `launch_cooldown` | 20 | 0 to 100000 | Days a pad is returning after a launch, before pad_return_mult: it neither loads nor launches. |
 | `driver_capacity` | 200 | 1 to 1000000 | Cargo the Mass Driver launches at once. |
-| `driver_energy` | 200 | 0 to 1000000 | Energy one Mass Driver launch draws. |
+| `driver_energy` | 200 | 0 to 1000000 | Energy one Mass Driver launch draws, before `driver_energy_mult`. |
 <!-- /params -->
 
 Modifiers read ([modifiers.md](modifiers.md)): `launch_fuel_mult` and `launch_energy_mult`
-(Momentum Tether), `pad_return_mult` (Rapid Cycling), `cargo_capacity_mult` (Earth Tech's Heavy Lift and the Aerospace Axiom's add-on),
+(Momentum Tether), `pad_return_mult` and `driver_energy_mult` (Rapid Cycling), `cargo_capacity_mult` (Earth Tech's Heavy Lift and the Aerospace Axiom's add-on),
 `shipment_credit_mult` (the Cortex's talents, [cortex.md](cortex.md); Rapid Cycling; Aerospace R5's Launch pay pick),
 `pad_capacity_mult` (the Cortex's).
 

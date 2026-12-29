@@ -21,6 +21,11 @@
     },
     "exceptions": [
       {
+        "file": "crates/hh-core/src/modules/scouts/production.rs",
+        "literal": "100",
+        "why": "a unit, not a tunable: launches_per_percent is launches for each percent of shipyard output, and 100 percent is the whole (550)"
+      },
+      {
         "file": "crates/hh-core/src/battle/mod.rs",
         "literal": "72",
         "why": "a table's resolution, not a tunable: TURN_STEPS points round the circle for an orbiting enemy's aim (319); the turn rate is each def's `orbit` in configs/battle.json"

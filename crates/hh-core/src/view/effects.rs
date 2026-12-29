@@ -174,6 +174,7 @@ fn modifier_sentence(key: &str, f: Fx) -> Option<String> {
         "speculator_wave_interval_mult" => {
             format!("Speculator waves come {p} {} apart.", if up { "further" } else { "less far" })
         }
+        "earth_production_mult" => format!("Shipyard output is {p} {}.", if up { "higher" } else { "lower" }),
         // 499: all the science the player makes, Buy Science's never.
         "science_output_mult" => format!("You make {p} {more} Science."),
         "excavator_output_mult" | "fabricator_output_mult" | "power_plant_output_mult" => {
@@ -258,7 +259,13 @@ impl Target {
             Plain(t) => match t {
                 "Every building" | "Land" | "Storage" => "base",
                 "Promote commands" | "Fund commands" => "commands",
-                "Income" | "Launches" | "Pad launches" | "Launch pads" | "Speculators" | "ATLAS" => "trade",
+                "Income"
+                | "Launches"
+                | "Pad launches"
+                | "Mass Driver launches"
+                | "Launch pads"
+                | "Speculators"
+                | "ATLAS" => "trade",
                 "Boredom" | "Yearly boredom escalation" | "Retirement" | "Next timeline" => "time",
                 "Projects" | "Research" | "Earth Tech" => "earth",
                 "Industry track" | "Aerospace track" | "Society track" | "Fringe track" => "earth",
@@ -370,6 +377,7 @@ const KEYS: &[KeyLine] = &[
     k("launch_fuel_mult", Plain("Pad launches"), Some("propellant"), "Propellant a launch", false),
     k("launch_energy_mult", Plain("Pad launches"), Some("energy"), "Energy a launch", false),
     k("pad_return_mult", Plain("Launch pads"), None, "Days to return after a launch", false),
+    k("driver_energy_mult", Plain("Mass Driver launches"), Some("energy"), "Energy a launch", false),
     k("ice_extractor_output_mult", Output, None, "", true),
     k("land_gain_mult", Plain("Land"), Some("land"), "Land gained", true),
     k("gap_days_mult", Plain("Retirement"), None, "Length", false),
@@ -1417,7 +1425,13 @@ pub fn building(r: &Rules, g: &GameState, b: &Building) -> Vec<EffectGroup> {
             "Each launch",
             vec![
                 EffectItem::new(None, Form::Num, s.driver_capacity, "Cargo", true),
-                EffectItem::new(Some("energy"), Form::Add, -s.driver_energy, res_name("energy"), false),
+                EffectItem::new(
+                    Some("energy"),
+                    Form::Add,
+                    -crate::modules::shipments::driver_energy(r, g),
+                    res_name("energy"),
+                    false,
+                ),
             ],
         ));
     }

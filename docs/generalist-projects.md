@@ -31,6 +31,7 @@ fixed order, and any other project dear, late or poor in reward is skipped.
 | Cheaper or more land | the cut on what this run has spent on land, a run, and once more for this one (in the last run, on what it still should) |
 | More Regolith from Excavators (Lunar Cartography, 538) | the share more of what they dig now, a day, at the price a cost in Regolith is counted at; nothing with Regolith at its cap |
 | A good's demand, or every good's | the share of launch pay it lifts, a day (a nudge: beside the good's own Promotes) |
+| More shipyard output (the Orbital Drydock, 550) | its share of the ship points Earth's yards still make by the arrival (at today's output or at the last timeline's, the larger), as fleet strength at what the best ship class's strength costs |
 | Rarer speculator waves | the same share of what speculators take, a day |
 | Stronger Promotes | what the launches sell for with them, less without, a day, at one Promote a day in all |
 | Cheaper Buy Power | what it saves on the power programs buy, at most 1/40 of the credits earned |

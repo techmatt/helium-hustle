@@ -34,8 +34,9 @@ After a loss, also:
   even. *Less swarm intel:* what it added; the Swarm Jammer and the Vigilance talents are named only
   when the player has met them and wasn't using them. *Ship tech, shipyard output, the alert
   level:* the most each could still have added in the timeline (ship points made more, as the
-  fleet's own points per ship point), left out below 5% of the fleet's strength. Output's is a
-  ceiling, as its line says: every row and the launches at their most from the first day.
+  fleet's own points per ship point), left out below 5% of the fleet's strength. Output's is
+  every Earth Tech row that raises it, held from the first day, as its line says: launches have no most, so
+  it leaves them out.
 - **Credits unspent:** the credits held as the wave began, when they covered at least the
   credits of the cheapest ship the player could build. Credits a retirement already sent to the
   shipyards aren't held.

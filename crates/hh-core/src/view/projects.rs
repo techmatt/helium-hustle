@@ -104,7 +104,7 @@ pub(super) fn projects(r: &Rules, g: &GameState, skip: bool) -> Vec<ProjectView>
             costs: projects::costs(r, g, p),
             progress: projects::progress(g, p).cloned().unwrap_or_default(),
             rates: g.run.project_rates.get(&p.id).cloned().unwrap_or_default(),
-            max_rates: p.costs.keys().map(|res| (res.clone(), projects::max_rate(r, g, res))).collect(),
+            max_rates: p.costs.keys().map(|res| (res.clone(), projects::max_rate(r, g, p, res))).collect(),
             max_factors: Shown::new(skip, "max_factors", || super::stock::key_factors(r, g, &[projects::RATE_KEY])),
             actual_rates: Shown::new(skip, "actual_rates", || {
                 g.run

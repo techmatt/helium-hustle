@@ -30,13 +30,12 @@ Rules: [rules/scouts.md](rules/scouts.md). `S.` is `modules.scouts.params.`; the
   `K · (f(0)·Y_tel/2 + ramp saved) / c` more.
 - **Fleet.** `K(y) = S.production_base + S.production_growth · y` ship points a year of Earth
   production in calendar year `y` since `T.start_year` (255; level multipliers multiply it: Total Mobilization, Industry's track passive `1 + lever.per_node ×` its
-  nodes, achievement row 4's modifier, a Cortex talent, the Nationalist rank-10 passive, and shipments `1 + S.launch_bonus_max · L / (L + S.launch_bonus_half)`, `L` the timeline's
-  fullness-weighted launches, 270), the same in every timeline but for those; the output is `K·f(t)`. With
+  nodes, achievement row 4's modifier, a Cortex talent, the Nationalist rank-10 passive, the Orbital Drydock's 5% a copy and shipments `1 + L / (100 · S.launches_per_percent)`, `L` the timeline's
+  fullness-weighted launches, 270, no ceiling since 550), the same in every timeline but for those; the output is `K·f(t)`. With
   `c` the mean cost of the ships built (light and heavy by equal points, 542), at a full bar `r = K / c` ships a year; each takes
   `b = build_days / 365` years, its class's (255),
   so `N(t) ≈ ⌊r·(t − b)⌋`; a ramp from `f(0)` costs `r·(1 − f(0))·t_full / 2` ships.
-  `L`'s half is far past what a run launches (542: 600, at most 1.5), so the bonus keeps growing with
-  the economy: near `1 + S.launch_bonus_max · L / S.launch_bonus_half` while `L` is small.
+  The bonus is a straight line in `L`, so it keeps growing with the economy (550).
 - **Fire.** A ship's hull a year on a lone scout: `D = 365 · S.fight_seconds_per_day · cs ·
   d̄`, `cs` the combat strength (× ship tech, 250, and Aerospace's track passive, 270), `d̄` the ships' mean attack strength over targets
   (a scout is neutral, so color changes nothing).
@@ -68,13 +67,12 @@ the fleet is gone, so `P = 0` there
 whatever `ρ`; 299). **Player-built ships** (299) add to `E` at their class's strength: a class's
 flat price over its strength is its cost per strength
 ([rules/costs.md](rules/costs.md), *Projects*), times `P.ship_price_mult`.
-**Earth builds most of the fleet** (327, Matt): at the arrival Earth's yards' ships are about
-two-thirds or more of skilled's `E` and the player builds about 2-4 pre-337 ships' strength a
-timeline (about 0.7-1.3 ships at 337's ×3; 339, #12549); with filling Alert critical. Two
+**Earth builds most of the fleet** (327, Matt; 550): about 20 Earth ships and 5 of the player's at the
+Resonator's first fall; with filling Alert critical. Two
 closed-form levers: `P.ship_price_mult = m` (the player's price per strength, `P.` the
 `projects` params) and Earth's output `S.production_base`, `S.production_growth` (255's curve
-times 2 since 327). 327 moved them together; 339 moved `m` alone (Matt's option b of 337) to
-bring skilled's own ships back into that band, the yards still building most of the fleet.
+times 2 since 327). 550 moved `m` alone, ×5. A ship's most a day is its price ÷ `fund_days`, so `m` never changes how long one
+takes at its cap.
 
 - **Odds** (278, 281). A wave at summary ratio `ρ = E / (T_i · W_i)` (`E` Earth's strength,
   `W_i` the wave's units' at intel, `T_i` its `threat`) is won about `P(ρ) = ρ^k / (1 + ρ^k)`,

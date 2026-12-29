@@ -140,7 +140,7 @@ fn finish_paid(r: &Rules, g: &mut GameState, projects: &[&'static Project]) -> V
     let done: Vec<&'static Project> =
         projects.iter().copied().filter(|p| p.costs.keys().all(|res| funded(r, g, p, res))).collect();
     for p in &done {
-        complete(g, p);
+        complete(r, g, p);
     }
     done
 }
@@ -185,7 +185,7 @@ pub fn fund_excess(r: &Rules, g: &mut GameState, over: &BTreeMap<String, Fx>) ->
             let owed = cost(r, g, project, res) - paid(g, project, res);
             let took = g.run.today.project_took.get(&project.id).and_then(|m| m.get(res)).copied();
             let used = actual_rate(g, project, res).max(took.unwrap_or(Fx::ZERO));
-            let rate = max_rate(r, g, res) - used;
+            let rate = max_rate(r, g, project, res) - used;
             if rate.min(owed) > Fx::ZERO {
                 asks.entry(res).or_default().push(Ask { project, rate, owed });
             }
@@ -213,8 +213,10 @@ pub fn fund_excess(r: &Rules, g: &mut GameState, over: &BTreeMap<String, Fx>) ->
 
 /// One more completion: the count rises, progress starts over, a project done
 /// for good drops its rates (a repeatable one keeps them, but 466 for those a `fund ... up to
-/// N` line set, which end with the N-th), and its starting research counts as bought at once.
-fn complete(g: &mut GameState, p: &Project) {
+/// N` line set, which end with the N-th; one at the most a day goes up with it, [`raise_kept`]),
+/// and its starting research counts as bought at once.
+fn complete(r: &Rules, g: &mut GameState, p: &Project) {
+    let at_most = rates_at_most(r, g, p);
     let book = book_mut(g, p.scope);
     *book.completions.entry(p.id.clone()).or_insert(0) += 1;
     book.progress.remove(&p.id);
@@ -225,6 +227,7 @@ fn complete(g: &mut GameState, p: &Project) {
         end_rates(g, &p.id);
     } else {
         end_until(g, &p.id, completions(g, p));
+        raise_kept(r, g, p, &at_most);
     }
     grant_starting_research(g);
     grant_ships(g, p);

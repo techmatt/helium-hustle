@@ -223,7 +223,8 @@ fn up_to_and_all_say_what_the_step_does() {
     );
     let this = said(&r, &g, "assign processors B 1, this all", "this");
     assert!(this.contains("here, Program A") && this.contains("Processors on Program A"), "{this}");
-    let max = crate::program_text::number(crate::modules::projects::max_rate(&r, &g, "credits"));
+    let grant = content().project("foundation_grant").unwrap();
+    let max = crate::program_text::number(crate::modules::projects::max_rate(&r, &g, grant, "credits"));
     assert_eq!(
         said(&r, &g, "fund foundation grant credits max", "max"),
         format!("max comes to {max} Credits a day now")

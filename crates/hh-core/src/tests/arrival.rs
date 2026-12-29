@@ -585,7 +585,8 @@ fn a_losss_reason_is_what_decided_it() {
     assert!(row(&s.earth.rows, "hull") < 0, "hull carried in is a loss: {:?}", s.earth.rows);
     // 542: ships enough, but of one color: the mix decided it, by the points it took.
     let mut one = at_rank(&r, &even, 0);
-    one.start.ships = vec!["hornet".into(); one.start.ships.len()];
+    // (Half as many, so ship tech is near ×1 at this ratio and the two figures compare.)
+    one.start.ships = vec!["hornet".into(); one.start.ships.len() / 2];
     one.start.hull.clear();
     let one = at_ratio(&r, &one, "0.8");
     let s = sum(&one);

@@ -78,7 +78,7 @@ fn modular_construction_takes_a_twentieth_off_each_building_it_reaches() {
 }
 
 /// The Earth Tech view shows Overclocking at Industry row 2 (350; no add-on since 271), the
-/// Vault's node at Aerospace row 1, Earth Grid Expansion's at row 2 and the Mass Driver's at row 7 (513).
+/// Vault's node at Aerospace row 6 (550; the Laser Uplink's at row 1), Earth Grid Expansion's at row 2 and the Mass Driver's at row 7 (513).
 #[test]
 fn the_earth_tech_view_shows_the_building_nodes() {
     let r = rules();
@@ -91,7 +91,8 @@ fn the_earth_tech_view_shows_the_building_nodes() {
     let (id, no_addon) = at("industry", 2).unwrap();
     assert_eq!(id, "overclocking");
     assert!(no_addon);
-    assert_eq!(at("space", 1).unwrap().0, "lava_tube_vaults");
+    assert_eq!(at("space", 1).unwrap().0, "lunar_laser_uplink_tech");
+    assert_eq!(at("space", 6).unwrap().0, "lava_tube_vaults");
     assert_eq!(at("space", 2).unwrap().0, "earth_grid_expansion_tech");
     assert_eq!(at("space", 7).unwrap().0, "mass_driver_tech");
     assert_eq!(at("space", 3).unwrap().0, "hornet_yards");

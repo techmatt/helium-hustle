@@ -72,7 +72,7 @@ the timeline's years (timeline 1's from the reveal, on top of its start; a later
 track in timeline 1 and 36% in a later one, up to 47% with the three projects standing from its first day, more with institutes and Knowledge Exchanges. Every track ends at its capstone (1,000,000, Fringe's too); points a track gets
 past its capstone stay on it and reach nothing.
 Shipyard output no longer reads the tracks ([production.md](production.md)). The second ship row of each track (Dreadnought, Ranger, Carrier) lies
-in row 9, past half the track.
+in row 8, past half the track.
 
 **The funnel** is a setting, `set_earth_tech_funnel {percent}`: 0 to 100 in steps of
 `funnel_step` (a slider; with Metaprogramming a program's `send science` line sets it too, and
@@ -179,7 +179,7 @@ build (Artificial Cognition, [projects-rows.md](projects-rows.md); the rule: [ru
 `content/earth_tech_tracks.json` (4 tracks), `content/earth_tech.json` (12
 rows of upgrades, 11 in Aerospace and 10 in each other track, Matt's grid of 271, rebalanced in 513: [earth_tech_rows.md](earth_tech_rows.md); four "Pick one"
 rows, five Axiom nodes; the six `*_yards` rows, named "<Ship>-class" (270), unlock warship
-types, the second of each track in row 9); the global projects the rows open; the
+types, the second of each track in row 8); the global projects the rows open; the
 resource `earth_tech_points` (Earth Tech's stock, emptied each day), the Proving Grounds
 building and its Charter research.
 Fixed in code (`earth_tech.rs`): `earth_tech_points`, the flow source `scout_study`; the view's Proving

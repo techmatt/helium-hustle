@@ -46,7 +46,7 @@ function NextRunRows({ v }: { v: View }) {
       ),
     ],
   ];
-  // 489: the timeline records at work, each with how its bonus levels off on hover.
+  // 489: the timeline records at work, each with how its bonus grows or levels off on hover.
   const rec = v.saga.records;
   const hints = v.saga.record_hints;
   if (v.saga.ended > 0) {

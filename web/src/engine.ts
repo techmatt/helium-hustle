@@ -708,6 +708,8 @@ export interface DriverView {
   /** (513) `per_day`'s math: one Load, each working segment. */
   load_math: LineMath;
   energy: Fx;
+  /** (550) `energy`'s math: Rapid Cycling halves it. */
+  energy_math: LineMath;
   powered: boolean;
   /** (516) The energy cap is under a launch's pulse. */
   storage_short: boolean;
@@ -1803,7 +1805,7 @@ export interface SagaView {
   pins: Record<string, { name: string; opened: string; effects: EffectGroup[] }>;
   /** The chart's figures now: the Timeline view's live point. */
   chart_now: ChartSample | null;
-  /** (489) How each record's bonus levels off, for its hover. */
+  /** (489) How each record's bonus grows or levels off, for its hover. */
   record_hints: { credits: string; axis: string; earth_tech: string };
 }
 

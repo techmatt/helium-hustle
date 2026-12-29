@@ -3,7 +3,7 @@
 Split from [programs-verbs.md](programs-verbs.md) (470; its table has the plain `fund <project>
 [N | max]`): a `fund` line's `up to N`, its line for one resource, and a Fund command's `up to rank K`.
 
-**Fund up to N** (466, Matt). A repeatable project (a ship class, the Science Institute Grant) never
+**Fund up to N** (466, Matt). A repeatable project (a ship class, the Science Institute Grant, the Orbital Drydock) never
 counts as finished, so its line has its own end, the one test (`goal_met`) wherever a goal is read:
 - **`fund <project> [N | max] up to N`** is done once the project has completed N times this
   timeline (`projects::completions`). The last to set a rate wins, per resource: the line takes over every rate of

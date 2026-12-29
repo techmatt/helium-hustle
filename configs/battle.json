@@ -70,8 +70,8 @@
     "gap_ticks": 50,
     "max_wave_ticks": 200,
     "stagger_ticks": 20,
-    "strength_scale": "0.013447",
-    "swarm_scale": "14.2",
+    "strength_scale": "0.027278",
+    "swarm_scale": "7",
     "list": [
       { "pattern": "point", "entries": 1, "units": [ { "unit": "scout", "count": 1 }, { "unit": "monolith", "count": 3 }, { "unit": "lancer", "count": 6 }, { "unit": "drone", "count": 26 } ], "threat": "0.3232" },
       { "pattern": "spread", "entries": 12, "units": [ { "unit": "scout", "count": 1 }, { "unit": "monolith", "count": 3 }, { "unit": "lancer", "count": 7 }, { "unit": "drone", "count": 29 } ], "threat": "0.331" },

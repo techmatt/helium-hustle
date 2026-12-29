@@ -14,14 +14,14 @@ earth_tech`). A row the design leaves unnamed shows an effect label.
 
 **Keys added for the grid** (271; the values are content's): `run_simulations_credit_mult` (Run Simulations' pay), `dream_he3_mult` (Dream's Helium-3:
 [dream.md](dream.md)), `launch_fuel_mult`, `launch_energy_mult` and `pad_return_mult` (513; a pad
-launch's propellant and energy, and the days it returns: [shipments.md](shipments.md)), `ice_extractor_output_mult`,
+launch's propellant and energy, and the days it returns), `driver_energy_mult` (550; a Mass Driver launch's energy: [shipments.md](shipments.md)), `ice_extractor_output_mult`,
 `land_gain_mult` (every land gain: [economy.md](economy.md)), `gap_days_mult` (the retirement
 gap's length: [career.md](career.md)). The other keys rows use: [modifiers.md](modifiers.md).
 
 **Effect kinds a row may hold** beyond modifiers, flags, ships and Axioms
 ([earth_tech.md](earth_tech.md), *Upgrades*): a modifier `when` a condition holds (271:
 `boredom_above {share}` of the boredom cap; `project_completed {project}`,
-Fringe R9's once-done rule; 293: `all {all}`, every one of a list, no shipped row's since
+Fringe R8's once-done rule; 293: `all {all}`, every one of a list, no shipped row's since
 295); `command_output_add {command, resource,
 value}`, more output on each execution (Theorize's Insight, `programs::flows`); `science_per_scout {value}`, science a
 run day per swarm scout alive, under the source `scout_study` (in the run's day after the
@@ -31,7 +31,7 @@ speculators' countdown, before the day's rate and clamp, so the funnel takes its
 
 ## Rows
 
-**Axiom nodes** (Matt, Dec 5; 268, typed in 270; row 8, and Fringe's second in row 10). Each held gives the Cortex one Axiom of the
+**Axiom nodes** (Matt, Dec 5; 268, typed in 270; row 9, and Fringe's second in row 10). Each held gives the Cortex one Axiom of the
 branch its `axiom` effect names (`earth_tech::axioms`, added to the tree's:
 [cortex.md](cortex.md)): each track's is the branch whose capstone boosts that track. Each also
 gives one talent point while held (Matt, Dec 26; 513), which the Cortex's points tooltip names. Both go
@@ -78,7 +78,7 @@ level a market rests at. Drift takes `level_drift` of the gap to `rest_level` ea
 activation); quest 2.2 points the player to the row and completes on the project, which opens
 the Cortex for good. The row is `"shown": true`, named from the start.
 
-**Fringe R9, Lasting research** (271): the row opens a `forever` project (a career's:
+**Fringe R8, Lasting research** (271): the row opens a `forever` project (a career's:
 kept through every fall) whose rewards are science at the start of every run
 (`starting_resources`) and, since 514, more of Earth's own research a day (`earth_research_per_day`,
 [earth_tech.md](earth_tech.md)), from the first day of every later timeline; once that project is completed, the row's modifier holds instead

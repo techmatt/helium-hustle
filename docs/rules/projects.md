@@ -17,7 +17,7 @@ excess production funding projects: [projects-ships.md](projects-ships.md).
   timeline 1's book: a `timeline` project completed in Act 1 (the Telescope) still counts as
   completed after the reveal, until timeline 1 ends.
 - `forever`: kept through every timeline end, progress and completions both (271: Fringe
-  R9's "Lasting research", no longer offered once completed).
+  R8's "Lasting research", no longer offered once completed).
 
 Funding rates always live in the run: every project's rates are zero at the start of each
 run, so a `timeline` project must be funded again after a retirement (its progress stays).
@@ -32,7 +32,7 @@ is refused), so one set of conditions serves quests and projects. Today's rows u
 | `ideology_rank` | never in Act 1 (288). Then opened and held (Matt, 246): this timeline's best rank on `axis` (the career's best, which a timeline's end clears; recorded at step 14, so the day after) reached `rank`, and the run's rank on it now is at least `rank / rank_fund_divisor` (2) rounded down. The faction projects open at 5 and fund at 2 or more in any run of the timeline, the opening run included; a new timeline must reach 5 again. Its card is on the Projects panel only once opened; what it and the milestone say: [ideology.md](ideology.md), *The milestone record*; under the funding rank the card stays, locked, with the player's rank ("; yours is 0"), its progress and no rate buttons. A program's `fund` row hover names the ranks in its "Locked: requires …" line |
 | `quest_active` | the quest is active now or completed in any run |
 | `research_completed` | the item is bought this run ([research.md](research.md)) |
-| `flag_set` | the flag holds: a career flag (the Science Institute Grant's `swarm_revealed`, 448), a live `flag` reward's ([projects-rewards.md](projects-rewards.md)) or a held Earth Tech `flag` (its card reads "Needs <flag>") |
+| `flag_set` | the flag holds: a career flag (the Science Institute Grant's `swarm_revealed`, 448; the Orbital Drydock's `yards_fed`, 550), a live `flag` reward's ([projects-rewards.md](projects-rewards.md)) or a held Earth Tech `flag` (its card reads "Needs <flag>") |
 | `earth_tech` | the timeline holds the Earth Tech upgrade or picked part `tech` (every project a row opens: [earth_tech_rows.md](earth_tech_rows.md)) |
 | `all_now` | the Ships group (299): Earth's Armada active or done, and `earth_builds` (Earth builds the class this timeline) or AEGIS's `earth_tech` |
 
@@ -44,6 +44,10 @@ far (`Fx::pow_int`, no float). A titanium, science or circuits cost is ÷ the Co
 credits' most ÷ `other_divisor` (params), each × the Cortex's `project_rate_mult` (449: War Footing, on
 ships too; divided last, so 60 and exactly 20 with it, 499). The player reads it as **Maximum funding** (the
 view's sliders, Max and `fund ... max` read the same `projects::max_rate`).
+A row with **`fund_days`** (550: the Ships group and the Orbital Drydock) has its own most a day in place
+of `credits_per_day`: its next copy's credits ÷ `fund_days`, so its credits take that many days whatever
+the copy costs, its other goods and energy in the same proportion. A rate at the most a day when a copy
+completes goes to the next copy's (`projects::funding::raise_kept`); any other set rate stays.
 So a run's stockpile can't be dumped into a project on its last day.
 
 **Drain** (each day; 504, Matt). Every unlocked project with a rate set asks, for each resource it
@@ -83,7 +87,7 @@ completes (466; `Run.project_until`), however it was paid.
 **Rewards** (`rewards` on the row, a list): each kind, how long it holds and how a repeatable
 row's stack: [projects-rewards.md](projects-rewards.md).
 
-Every Act 2 project is timeline-scoped (Matt, Dec 4), but Fringe R9's Lasting research (`forever`).
+Every Act 2 project is timeline-scoped (Matt, Dec 4), but Fringe R8's Lasting research (`forever`).
 
 **What the player sees.** Each project's view carries its unlock and its rewards as text,
 written by the engine from the row (a gated building shows as "Opens ..."); the Projects
@@ -115,18 +119,18 @@ waits. `fund <project> <resource> <N | max> [up to N]` (470) sets one cost's ([p
 <!-- params:projects -->
 | Param | Baseline | Range | Meaning |
 |---|---|---|---|
-| `credits_per_day` | 40 | 0.000001 to 1000000 | The most credits a project takes a day. |
+| `credits_per_day` | 40 | 0.000001 to 1000000 | The most credits a project takes a day (a row with `fund_days` has its own). |
 | `other_divisor` | 3 | 1 to 1000 | The most of each other resource (not credits or energy) a project takes a day is the most credits (War Footing's in it) over this. |
 | `energy_per_day` | 50 | 0.000001 to 1000000 | The most energy a project takes a day. |
 | `rank_fund_divisor` | 2 | 1 to 100 | A project opened at ideology rank N funds at rank N over this, rounded down. |
-| `ship_price_mult` | 0.7 | 0.000001 to 1000 | Every Ships-group project's every cost is its row's times this (327: one price per strength for the player's ships). |
+| `ship_price_mult` | 3.7 | 0.000001 to 1000 | Every Ships-group project's every cost is its row's times this (327: one price per strength for the player's ships). |
 <!-- /params -->
 
 ## Content
 
 `content/projects.json` (eight Ships-group classes: [projects-ships.md](projects-ships.md); the Dyson Sphere: draft, [timeline.md](timeline.md)); every
 row is `timeline` but one `forever`: Fringe's Lasting research. Each has `scope`, `unlock`, `costs`,
-`rewards` (only the Ships group's classes and the Science Institute Grant repeat).
+`rewards` (only the Ships group's classes, the Science Institute Grant and the Orbital Drydock repeat).
 
 **The rows**: what each draft row (the Telescope, Artificial Cognition, Blueprint Archive and
 the rest) does, [projects-rows.md](projects-rows.md); what every row costs, [costs.md](costs.md), *Projects*.

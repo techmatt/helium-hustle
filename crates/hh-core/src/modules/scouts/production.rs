@@ -63,20 +63,15 @@ pub fn launches_count(g: &GameState) -> bool {
 
 /// Shipments build Earth's industry (270): Earth production's factor from this timeline's
 /// launches `L` (a pad's or the Mass Driver's, each weighted by how full it was: `shipments::record_launch`),
-/// `1 + launch_bonus_max × L / (L + launch_bonus_half)`. A source of `earth_production_mult`
-/// (`modifiers::Source::Launches`); 1 with no timeline. Payouts, demand and Promote don't
-/// touch it.
+/// `1 + L / (100 × launches_per_percent)`: 1% for every so many full launches, with no ceiling
+/// (550). A source of `earth_production_mult` (`modifiers::Source::Launches`); 1 with no timeline.
+/// Payouts, demand and Promote don't touch it.
 pub fn launch_factor(r: &Rules, g: &GameState) -> Fx {
     let Some(t) = g.saga.timeline.as_ref() else { return Fx::ONE };
     if !launches_count(g) {
         return Fx::ONE;
     }
-    let p = &r.p.scouts;
-    let l = t.launches;
-    if l <= Fx::ZERO {
-        return Fx::ONE;
-    }
-    Fx::ONE + p.launch_bonus_max * (l / (l + p.launch_bonus_half))
+    Fx::ONE.saturating_add(t.launches.max(Fx::ZERO) / r.p.scouts.launches_per_percent.mul_int(100))
 }
 
 /// Earth ship tech (250): the multiplier on human ships' hull and fire, the product of the
@@ -86,19 +81,16 @@ pub fn ship_tech(r: &Rules, g: &GameState) -> Fx {
 }
 
 /// Earth's production-side levers now (278, the battle summary's): the alert level's fill;
-/// shipyard output's level multiplier and its most (Earth Tech's headroom on it, and the
-/// launches' factor at its most); ship tech and its most. `None` with no timeline.
+/// shipyard output's level multiplier and its most (Earth Tech's headroom on it: launches have
+/// no most, 550); ship tech and its most. `None` with no timeline.
 pub fn levers(r: &Rules, g: &GameState) -> Option<crate::state::FightLevers> {
     let t = g.saga.timeline.as_ref()?;
     let shipyard = crate::modifiers::modifier(r, g, LAUNCH_KEY);
-    // Before Feed the Yards (299) launches give nothing, and their headroom isn't shown.
-    let launches =
-        if launches_count(g) { (Fx::ONE + r.p.scouts.launch_bonus_max) / launch_factor(r, g) } else { Fx::ONE };
     let ship_tech = ship_tech(r, g);
     Some(crate::state::FightLevers {
         alert_fill: fill(r, &t.swarm).min(Fx::ONE),
         shipyard,
-        shipyard_most: shipyard * crate::modules::earth_tech::headroom(g, LAUNCH_KEY) * launches.max(Fx::ONE),
+        shipyard_most: shipyard * crate::modules::earth_tech::headroom(g, LAUNCH_KEY),
         ship_tech,
         ship_tech_most: ship_tech * crate::modules::earth_tech::headroom(g, "warship_strength_mult"),
         day: Some(fight_day(r, g, &t.swarm)),

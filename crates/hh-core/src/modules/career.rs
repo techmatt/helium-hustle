@@ -340,7 +340,7 @@ fn new_run_noted(r: &Rules, g: &mut GameState, mut ledger: Option<&mut Ledger>) 
         g.run.resources.insert(super::economy::LAND.to_string(), land);
         note(g, Origin::Modifier("land_gain_mult"));
     }
-    // 271: completed projects' `starting_resources` (Fringe row 9's), on top.
+    // 271: completed projects' `starting_resources` (Fringe row 8's), on top.
     for (p, res, v) in super::projects::starting_resources(g) {
         g.add(&res, v);
         note(g, Origin::Project(&p.id));

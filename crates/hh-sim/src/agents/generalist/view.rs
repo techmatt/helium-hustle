@@ -69,7 +69,7 @@ pub(super) fn export_line(v: &View) -> Option<(String, &'static str)> {
 }
 
 /// Whether the run builds an export line under `aim` ([`cases::Rule::NoExportForRankOrProject`],
-/// Act 1 only: in Act 2 launches are the main income, so it ships under every aim).
+/// Act 1 only: in Act 2 launches pay far more, so it ships under every aim).
 pub(super) fn shipping(aim: &Aim, act2: bool) -> bool {
     act2 || !(cases::rule(cases::Rule::NoExportForRankOrProject) && matches!(aim, Aim::Rank | Aim::Project(_)))
 }

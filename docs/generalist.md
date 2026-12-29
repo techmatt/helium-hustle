@@ -33,7 +33,7 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
   at `cap_at`% of it; the objective's line (a pad and its good's maker for a cargo; for a rank,
   processors and labs while its Fund research is locked; for a project, a second processor);
   the export line (Act 1: not under a rank or a project aim; Act 2: under every aim, as
-  launches are the main income; with `shipper`, in Act 2 right after the
+  launches pay far more there; with `shipper`, in Act 2 right after the
   bottleneck's maker, once the pad's materials are made); in Act 2 the table's `Build` counts
   up to `pg_run` Proving Grounds in a run that has their Charter (with `by_return`, only once the quest
   asks for one), a project too (0 by default since 484: at 2 Earth Tech

@@ -217,6 +217,10 @@ pub fn tick(g: &mut GameState) {
             continue;
         }
         g.produce_unboosted(CHEAT_SOURCE, &res.id, if res.id == CREDITS { credits } else { v });
+        if res.id == CREDITS {
+            // (No record's multiplier is in them.)
+            g.count_base_credits(credits);
+        }
     }
     let off = v.min(g.amount(BOREDOM).max(Fx::ZERO));
     g.consume(CHEAT_SOURCE, BOREDOM, off);

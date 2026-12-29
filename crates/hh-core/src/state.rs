@@ -1006,7 +1006,7 @@ impl GameState {
         *s = s.saturating_add(v);
         if resource == crate::modules::economy::CREDITS {
             self.run.stats.credits_earned = self.run.stats.credits_earned.saturating_add(v);
-            // The timeline's credits record counts nothing made in Sandbox.
+            // The timeline counts nothing made in Sandbox.
             if let Some(t) = self.counted_timeline() {
                 t.credits_earned = t.credits_earned.saturating_add(v);
             }
@@ -1014,6 +1014,14 @@ impl GameState {
             if let Some(t) = self.counted_timeline() {
                 t.insight_made = t.insight_made.saturating_add(v);
             }
+        }
+    }
+
+    /// (550) Credits made, as they were before the credit record's multiplier: what that record
+    /// counts. Nothing with no timeline or in Sandbox.
+    pub(crate) fn count_base_credits(&mut self, v: Fx) {
+        if let Some(t) = self.counted_timeline().filter(|_| v > Fx::ZERO) {
+            t.credits_base = t.credits_base.saturating_add(v);
         }
     }
 

@@ -82,7 +82,7 @@ pub enum TechEffect {
     Modifier {
         key: String,
         value: Fx,
-        /// Held only while this holds too (271): Creative Frenzy's boredom, Fringe row 9's
+        /// Held only while this holds too (271): Creative Frenzy's boredom, Fringe row 8's
         /// project. Absent: whenever the row is held.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         when: Option<TechWhen>,
@@ -111,7 +111,7 @@ pub enum TechEffect {
 pub enum TechWhen {
     /// Boredom is above `share` of its cap (Creative Frenzy).
     BoredomAbove { share: Fx },
-    /// Project `project` has been completed in its scope (Fringe row 9's once-done rule).
+    /// Project `project` has been completed in its scope (Fringe row 8's once-done rule).
     ProjectCompleted { project: String },
     /// Every one of `all` holds (293; none of the shipped rows uses it since 295).
     All { all: Vec<TechWhen> },

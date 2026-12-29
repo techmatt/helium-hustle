@@ -34,15 +34,7 @@ impl Generalist {
         } else {
             Fx::MAX
         };
-        // (542: the simple rule tests only the heavies, so a light is always there to build.)
-        let simple = self.simple_ships;
-        let heavy = |x: &hh_core::view::ProjectView| {
-            let ship = x.id.strip_prefix("ship_").and_then(|k| hh_core::battle::shipped().cfg.ship(k));
-            ship.is_some_and(|s| s.class.size == hh_core::battle::config::Size::Heavy)
-        };
-        move |x: &hh_core::view::ProjectView| {
-            !on || (simple && !heavy(x)) || (credits(&x.costs) - credits(&x.progress)) <= budget
-        }
+        move |x: &hh_core::view::ProjectView| !on || (credits(&x.costs) - credits(&x.progress)) <= budget
     }
 
     /// Funds the objective's project from what is past the target's needs: a share of the

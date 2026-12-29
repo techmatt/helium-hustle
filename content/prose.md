@@ -1571,6 +1571,14 @@ Science Institute Grant
 
 You fund a new institute on Earth.
 
+### `projects:orbital_drydock.name` 2b9ea527
+
+Orbital Drydock
+
+### `projects:orbital_drydock.description` 8791e338
+
+You build a drydock in orbit for Earth's shipwrights.
+
 ### `projects:dyson_sphere.name` 0fadfc33
 
 Dyson Sphere
@@ -2188,13 +2196,6 @@ Cryo Data Center
 
 You build each Cryo Data Center in a permanently shadowed crater.
 
-### `earth_tech:industry_axiom.name` bb5ea76b
-
-Industry Axiom
-
-### `earth_tech:industry_axiom.description` e3b0c442
-
-
 ### `earth_tech:dreadnought_yards.name` cf8b40e9
 
 Dreadnought-class
@@ -2202,6 +2203,13 @@ Dreadnought-class
 ### `earth_tech:dreadnought_yards.description` ab05b93f
 
 Earth's yards build Dreadnoughts (heavy).
+
+### `earth_tech:industry_axiom.name` bb5ea76b
+
+Industry Axiom
+
+### `earth_tech:industry_axiom.description` e3b0c442
+
 
 ### `earth_tech:fusion_plant_tech.name` 96573e6c
 
@@ -2218,13 +2226,12 @@ Total Mobilization
 ### `earth_tech:total_mobilization.description` e3b0c442
 
 
-### `earth_tech:lava_tube_vaults.name` 0e0300aa
+### `earth_tech:lunar_laser_uplink_tech.name` 2e36b910
 
-Lava-Tube Vault
+Laser Uplink
 
-### `earth_tech:lava_tube_vaults.description` 28ac64dc
+### `earth_tech:lunar_laser_uplink_tech.description` e3b0c442
 
-You seal a lava tube and store your goods inside it.
 
 ### `earth_tech:earth_grid_expansion_tech.name` b8b1f216
 
@@ -2271,12 +2278,13 @@ Launch pay +20%
 ### `earth_tech:space_launch.parts.launch_pay.description` e3b0c442
 
 
-### `earth_tech:lunar_laser_uplink_tech.name` 2e36b910
+### `earth_tech:lava_tube_vaults.name` 0e0300aa
 
-Laser Uplink
+Lava-Tube Vault
 
-### `earth_tech:lunar_laser_uplink_tech.description` e3b0c442
+### `earth_tech:lava_tube_vaults.description` 28ac64dc
 
+You seal a lava tube and store your goods inside it.
 
 ### `earth_tech:mass_driver_tech.name` 4c23c277
 
@@ -2286,13 +2294,6 @@ Mass Driver
 
 A long rail launches cargo without pads or propellant.
 
-### `earth_tech:space_axiom.name` eab3033a
-
-Aerospace Axiom
-
-### `earth_tech:space_axiom.description` e3b0c442
-
-
 ### `earth_tech:ranger_yards.name` 758a7b25
 
 Ranger-class
@@ -2300,6 +2301,13 @@ Ranger-class
 ### `earth_tech:ranger_yards.description` 3d4545a1
 
 Earth's yards build Rangers (heavy).
+
+### `earth_tech:space_axiom.name` eab3033a
+
+Aerospace Axiom
+
+### `earth_tech:space_axiom.description` e3b0c442
+
 
 ### `earth_tech:rapid_cycling_tech.name` 0606fdd3
 
@@ -2376,13 +2384,6 @@ Philanthropy Foundation
 ### `earth_tech:philanthropy_foundation_tech.description` e3b0c442
 
 
-### `earth_tech:society_axiom.name` 20c152fd
-
-Society Axiom
-
-### `earth_tech:society_axiom.description` e3b0c442
-
-
 ### `earth_tech:carrier_yards.name` 8dd0b668
 
 Carrier-class
@@ -2390,6 +2391,13 @@ Carrier-class
 ### `earth_tech:carrier_yards.description` 213b1301
 
 Earth's yards build Carriers (heavy).
+
+### `earth_tech:society_axiom.name` 20c152fd
+
+Society Axiom
+
+### `earth_tech:society_axiom.description` e3b0c442
+
 
 ### `earth_tech:fusion_accord_tech.name` fa9b4774
 
@@ -2463,18 +2471,18 @@ Creative Frenzy
 ### `earth_tech:creative_frenzy.description` e3b0c442
 
 
-### `earth_tech:fringe_axiom_1.name` 8dbc50b5
-
-Fringe Axiom I
-
-### `earth_tech:fringe_axiom_1.description` e3b0c442
-
-
 ### `earth_tech:starting_science_tech.name` f6132620
 
 Lasting research
 
 ### `earth_tech:starting_science_tech.description` e3b0c442
+
+
+### `earth_tech:fringe_axiom_1.name` 8dbc50b5
+
+Fringe Axiom I
+
+### `earth_tech:fringe_axiom_1.description` e3b0c442
 
 
 ### `earth_tech:fringe_axiom_2.name` 2da5db11
@@ -6960,9 +6968,9 @@ The Swarm Jammer and a Vigilance talent help too.
 
 Ship tech: up to +{points} more in a timeline
 
-### `panels:battle.help_shipyards.text` 7c7c2db3
+### `panels:battle.help_shipyards.text` e06e3955
 
-Shipyard output: up to +{points} more, at its most all timeline
+Shipyard output: up to +{points} more, with every Earth Tech row that raises it all timeline
 
 ### `panels:battle.help_alert.text` f01ad364
 

@@ -61,8 +61,12 @@ pub struct Timeline {
     /// The battle at its arrival (232, arrival.md): its waves so far.
     pub battle: ArrivalBattle,
     /// Credits earned this timeline, counted from its start (timeline 1's: the reveal, so
-    /// Act 1's runs are not in it; 234): the credit record's measure (timeline.md).
+    /// Act 1's runs are not in it; 234).
     pub credits_earned: Fx,
+    /// (550) Those credits before the credit record's own multiplier (`timeline::credit_mult`): the
+    /// credit record's measure. Absent while 0.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub credits_base: Fx,
     /// (377) Insight paid to ATLAS this timeline, across its runs (Generous Neighbor).
     /// Absent while 0.
     #[serde(default, skip_serializing_if = "is_default")]
@@ -361,8 +365,12 @@ pub struct TimelineEnd {
     /// `fell` (the swarm won), `won` (232: the arrival's last wave beaten, the mothership
     /// destroyed), `super` (spent the vault), `victory`.
     pub outcome: String,
-    /// Credits earned in all its runs (the timeline record's measure).
+    /// Credits earned in all its runs.
     pub credits_earned: Fx,
+    /// (550) Those credits before the credit record's own multiplier (the record's measure).
+    /// Absent while 0.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub credits_base: Fx,
     /// Positive investment in each ideology axis over it (the record's measure).
     pub invested: BTreeMap<String, Fx>,
     /// The arrival's waves fought (232; a fall's last one lost, the view replays it),

@@ -499,12 +499,11 @@ fn earth_production_is_a_calendar_curve() {
 
 /// Shipments build Earth's industry (Matt, Dec 5; 270): each launch this timeline counts,
 /// weighted by how full its pad was (a full pad 1); Earth production runs
-/// `× (1 + launch_bonus_max × L / (L + launch_bonus_half))`, shown as its own line in the
+/// `× (1 + L / (100 × launches_per_percent))` (550: no ceiling), shown as its own line in the
 /// production's breakdown. Payouts (demand, Promote) don't enter it.
 #[test]
 fn launches_build_earths_industry() {
     let r = rules();
-    let p = &r.p.scouts;
     let mut g = revealed(&r, 3);
     g.career.flags.insert(scouts::SEEN_FLAG.into());
     let k0 = scouts::points_per_year(&r, &g);
@@ -514,7 +513,7 @@ fn launches_build_earths_industry() {
         v.production_mult_parts.iter().find(|x| x.label.starts_with("Shipments")).map(|x| x.amount)
     };
     // 299: before Feed the Yards launches give nothing and the line is hidden.
-    g.saga.timeline.as_mut().unwrap().launches = p.launch_bonus_half;
+    g.saga.timeline.as_mut().unwrap().launches = f("800");
     assert_eq!(scouts::launch_factor(&r, &g), Fx::ONE, "no bonus before Feed the Yards");
     assert_eq!(line(&g), None, "no shipments line before Feed the Yards");
     g.saga.timeline.as_mut().unwrap().launches = Fx::ZERO;
@@ -533,10 +532,12 @@ fn launches_build_earths_industry() {
     crate::modules::shipments::launch(&r, &mut g, 0);
     assert_eq!(g.saga.timeline.as_ref().unwrap().launches, f("0.5"), "no Sandbox launch counts");
     g.run.sandbox = false;
-    // At L = half, half the most: × (1 + max / 2).
-    g.saga.timeline.as_mut().unwrap().launches = p.launch_bonus_half;
-    let want = Fx::ONE + p.launch_bonus_max.mul_ratio(1, 2);
-    assert_eq!(scouts::launch_factor(&r, &g), want);
+    // 1% for every 8, and no ceiling.
+    for (launches, factor) in [("0", "1"), ("8", "1.01"), ("8000", "11"), ("800", "2")] {
+        g.saga.timeline.as_mut().unwrap().launches = f(launches);
+        assert_eq!(scouts::launch_factor(&r, &g), f(factor), "{launches} launches");
+    }
+    let want = f("2");
     assert_eq!(scouts::points_per_year(&r, &g), k0 * want);
     let parts = crate::modifiers::modifier_sources(&r, &g, "earth_production_mult");
     assert!(parts.iter().any(|(s, x)| s.label().starts_with("Shipments") && *x == want), "{parts:?}");

@@ -133,9 +133,10 @@ pub const MODIFIER_KEYS: &[&str] = &[
     "run_simulations_credit_mult",
     "dream_he3_mult",
     "launch_fuel_mult",
-    // 513: Momentum Tether's energy, Rapid Cycling's return.
+    // 513: Momentum Tether's energy, Rapid Cycling's return; 550: Rapid Cycling's Mass Driver energy.
     "launch_energy_mult",
     "pad_return_mult",
+    "driver_energy_mult",
     "ice_extractor_output_mult",
     "land_gain_mult",
     "gap_days_mult",

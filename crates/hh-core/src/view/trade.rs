@@ -153,7 +153,7 @@ pub(super) fn driver(r: &Rules, g: &GameState) -> Option<DriverView> {
     }
     let d = &g.run.driver;
     let capacity = r.p.shipments.driver_capacity;
-    let energy = r.p.shipments.driver_energy;
+    let energy = shipments::driver_energy(r, g);
     let pays = d.good.as_deref().map_or(crate::fx::Fx::ZERO, |good| {
         shipments::full_pay(r, g, good, capacity) * crate::modules::income::credit_factor(r, g)
     });
@@ -174,6 +174,11 @@ pub(super) fn driver(r: &Rules, g: &GameState) -> Option<DriverView> {
         capacity,
         per_day: shipments::driver_per_day(r, g),
         energy,
+        energy_math: LineMath {
+            base: r.p.shipments.driver_energy,
+            factors: super::stock::key_factors(r, g, &["driver_energy_mult"]),
+            value: energy,
+        },
         powered: shipments::energy_on_hand(r, g) >= energy,
         storage_short: economy::cap(r, g, economy::ENERGY).is_some_and(|cap| cap < energy),
         idle: working == 0,

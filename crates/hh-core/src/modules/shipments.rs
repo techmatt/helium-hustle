@@ -45,7 +45,12 @@ pub static DEF: ModuleDef = ModuleDef {
                 "days a pad is returning after a launch, before pad_return_mult: it neither loads nor launches",
             ),
             param("driver_capacity", K::Fx, Some(("1", "1000000")), "cargo the Mass Driver launches at once"),
-            param("driver_energy", K::Fx, Some(("0", "1000000")), "energy one Mass Driver launch draws"),
+            param(
+                "driver_energy",
+                K::Fx,
+                Some(("0", "1000000")),
+                "energy one Mass Driver launch draws, before driver_energy_mult",
+            ),
         ],
         rng: &[],
     }],
@@ -224,6 +229,11 @@ pub fn launch_energy(r: &Rules, g: &GameState) -> Fx {
 pub fn return_days(r: &Rules, g: &GameState) -> u32 {
     let days = Fx::from_int(i64::from(r.p.shipments.launch_cooldown)) * modifier(r, g, "pad_return_mult");
     u32::try_from(days.floor_int()).unwrap_or(0)
+}
+
+/// Energy one Mass Driver launch draws: `driver_energy` × `driver_energy_mult` (550: Rapid Cycling).
+pub fn driver_energy(r: &Rules, g: &GameState) -> Fx {
+    r.p.shipments.driver_energy * modifier(r, g, "driver_energy_mult")
 }
 
 /// (405) The energy on hand covers a pad launch's draw ([`energy_on_hand`]).
@@ -477,7 +487,7 @@ pub fn driver_ready(r: &Rules, g: &GameState) -> bool {
 /// The Mass Driver's day (271; after the buildings' day, so today's energy is in): with a
 /// good and a segment working, it loads [`driver_per_day`] from the good's stockpile up to
 /// `driver_capacity`; once full ([`driver_ready`]), it launches if the energy on hand covers its pulse
-/// (`driver_energy`), paying as a pad launch does (a full launch for the timeline's count).
+/// ([`driver_energy`]), paying as a pad launch does (a full launch for the timeline's count).
 /// No pad, no processor, no propellant, no return wait. On No cargo ([`driver_good`]) it does
 /// neither and keeps what is aboard.
 pub fn driver_day(r: &Rules, g: &mut GameState) {
@@ -491,7 +501,7 @@ pub fn driver_day(r: &Rules, g: &mut GameState) {
         g.consume(MASS_DRIVER, &good, take);
         g.run.driver.cargo += take;
     }
-    let pulse = r.p.shipments.driver_energy;
+    let pulse = driver_energy(r, g);
     if driver_ready(r, g) && energy_on_hand(r, g) >= pulse {
         g.consume(MASS_DRIVER, super::economy::ENERGY, pulse);
         let cargo = std::mem::take(&mut g.run.driver.cargo);

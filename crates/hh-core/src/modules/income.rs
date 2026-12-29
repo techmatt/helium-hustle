@@ -23,13 +23,19 @@ pub fn produce(r: &Rules, g: &mut GameState, source: &str, resource: &str, v: Fx
     let before = g.amount(resource);
     // The timeline credit record multiplies every credit paid (timeline.md), and so does
     // `credit_income_mult` (248: Fringe's income branch).
-    let v = if resource == super::economy::CREDITS { v * credit_factor(r, g) } else { v };
+    let credits = resource == super::economy::CREDITS;
+    if credits {
+        // 550: the record counts them without its own multiplier.
+        let base = v * crate::modifiers::modifier(r, g, "credit_income_mult");
+        g.count_base_credits(crate::cheat::boosted(g, resource, base));
+    }
+    let v = if credits { v * credit_factor(r, g) } else { v };
     // The Earth Tech funnel takes its share of science income first (earth_tech.md).
     let v = if resource == super::economy::SCIENCE { super::earth_tech::funnel(g, source, v) } else { v };
     // 306: ATLAS's share of new Insight is sent before it reaches the stock.
     let v = if resource == super::cortex::INSIGHT { super::atlas::pay(g, source, v) } else { v };
     g.produce(source, resource, v);
-    if resource == super::economy::CREDITS {
+    if credits {
         // What was actually added (the debug boost included), never below 0.
         super::speculators::earned(g, (g.amount(resource) - before).max(Fx::ZERO));
     }

@@ -161,7 +161,7 @@ fn war_footing_funds_half_again_as_much() {
     let r = rules();
     let mut g = super::revealed(&r, 7);
     let p = content().project("science_institute_grant").unwrap();
-    let most = |g: &GameState| ["credits", "science", "energy"].map(|res| projects::max_rate(&r, g, res));
+    let most = |g: &GameState| ["credits", "science", "energy"].map(|res| projects::max_rate(&r, g, p, res));
     assert_eq!(most(&g), [f("40"), f("13.333333"), f("50")]);
     hold(&mut g, "vigilance-footing", None);
     assert_eq!(most(&g), [f("60"), f("20"), f("75")]);

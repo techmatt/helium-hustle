@@ -61,12 +61,12 @@ pub struct SagaView {
     pub pins: Shown<BTreeMap<String, PinInfo>>,
     /// The chart's figures now (243): the Timeline view's live point.
     pub chart_now: Shown<Option<crate::state::Sample>>,
-    /// (489) How each record's bonus levels off, a sentence each for its hover.
+    /// (489) How each record's bonus grows or levels off, for its hover.
     pub record_hints: Shown<RecordHints>,
 }
 
-/// (489) How each timeline record's bonus levels off, from the params
-/// (docs/rules/timeline-records.md). The Insight record's share doesn't.
+/// (489) How each timeline record's bonus grows, from the params (docs/rules/timeline-records.md):
+/// the credits' without end (550), the rest leveling off. The Insight record's share is a plain one.
 #[derive(Debug, Clone, Serialize)]
 pub struct RecordHints {
     pub credits: String,
@@ -85,12 +85,17 @@ fn record_hints(r: &Rules) -> RecordHints {
         (Fx::ONE - factor).mul_int(100).round_whole().floor_int()
     };
     RecordHints {
-        credits: format!(
-            "This bonus levels off. Before the bonus for waves won, {} credits earned in a timeline give ×{}, and no amount gives more than ×{}.",
-            grouped(p.record_credit_half.floor_int()),
-            two(Fx::ONE + p.record_credit_bonus * half),
-            two(Fx::ONE + p.record_credit_bonus),
-        ),
+        credits: {
+            let at = |times: i64| {
+                let value = p.record_credit_scale.mul_int(times);
+                let mult = timeline::credit_mult_for(r, &Record { value, ..Default::default() });
+                (grouped(value.floor_int()), two(mult))
+            };
+            let ((few, low), (many, high)) = (at(1), at(10));
+            format!(
+                "This bonus never levels off, but each credit adds a little less than the one before. Before the bonus for waves won, {few} credits made in a timeline give ×{low}, and {many} give ×{high}. The credits counted leave out this bonus itself, so playing the same timeline again doesn't raise it."
+            )
+        },
         axis: format!(
             "This bonus levels off. Before the bonus for waves won, a rank 5 record gives {}% less, a rank 10 one {}% less, and each further rank helps less.",
             cut(5),

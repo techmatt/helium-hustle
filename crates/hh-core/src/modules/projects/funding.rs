@@ -6,21 +6,32 @@ use super::*;
 /// The modifier key on the most a project takes a day (War Footing's).
 pub const RATE_KEY: &str = "project_rate_mult";
 
-/// The funding cap at multiplier `mult`: `credits_per_day` for credits, `energy_per_day` for
-/// energy (300), and for every other resource the credits' most over `other_divisor`. Divided
-/// last (499), so 40 / 3 a day at +50% is 20 exactly, not a step under.
-pub fn funding_cap(r: &Rules, resource: &str, mult: Fx) -> Fx {
-    match resource {
-        CREDITS => r.p.projects.credits_per_day * mult,
-        ENERGY => r.p.projects.energy_per_day * mult,
-        _ => (r.p.projects.credits_per_day * mult).mul_ratio(1, r.p.projects.other_divisor),
+/// The most credits `p`'s next copy takes a day, before `project_rate_mult`: `credits_per_day`, or
+/// for a row with `fund_days` (550: the ships, Orbital Drydock) the copy's price in credits over
+/// them, so at the most a day it is paid in that many days whatever it costs. (The rules' own
+/// price: a debug override of it moves nothing here.)
+fn credits_a_day(r: &Rules, g: &GameState, p: &Project) -> Fx {
+    match p.fund_days {
+        None => r.p.projects.credits_per_day,
+        Some(days) => grown(p, row_cost(r, p, CREDITS), completions(g, p)).mul_ratio(1, i64::from(days)),
     }
 }
 
-/// The most of a resource a project may take a day: the funding cap
-/// ([`funding_cap`] × `project_rate_mult`: War Footing).
-pub fn max_rate(r: &Rules, g: &GameState, resource: &str) -> Fx {
-    funding_cap(r, resource, crate::modifiers::modifier(r, g, RATE_KEY))
+/// The most of a resource project `p` may take a day, the funding cap: its credits' most
+/// ([`credits_a_day`]), `energy_per_day` for energy (300; as many times that as its credits' most is
+/// of `credits_per_day`), and for every other resource the credits' most over `other_divisor`; each
+/// × `project_rate_mult` (War Footing). Divided last (499), so 40 / 3 a day at +50% is 20 exactly,
+/// not a step under.
+pub fn max_rate(r: &Rules, g: &GameState, p: &Project, resource: &str) -> Fx {
+    let mult = crate::modifiers::modifier(r, g, RATE_KEY);
+    let credits = credits_a_day(r, g, p);
+    let ours = &r.p.projects;
+    match resource {
+        CREDITS => credits * mult,
+        ENERGY if p.fund_days.is_some() => ours.energy_per_day * (credits / ours.credits_per_day) * mult,
+        ENERGY => ours.energy_per_day * mult,
+        _ => (credits * mult).mul_ratio(1, ours.other_divisor),
+    }
 }
 
 /// The rate set on `resource` of project `p` this run (0 when none).
@@ -198,6 +209,23 @@ pub(super) fn end_until(g: &mut GameState, id: &str, n: u32) {
     }
 }
 
+/// The resources `p` is set to take the most a day of ([`max_rate`]).
+pub(super) fn rates_at_most(r: &Rules, g: &GameState, p: &Project) -> Vec<String> {
+    let Some(rates) = g.run.project_rates.get(&p.id) else { return Vec::new() };
+    rates.iter().filter(|(res, rate)| **rate == max_rate(r, g, p, res)).map(|(res, _)| res.clone()).collect()
+}
+
+/// (550) A copy just completed: the rates that stood at the last one's most a day and are still
+/// set go to the next one's, which a grown price raises (`fund_days`).
+pub(super) fn raise_kept(r: &Rules, g: &mut GameState, p: &Project, at_most: &[String]) {
+    for res in at_most {
+        let most = max_rate(r, g, p, res);
+        if let Some(rate) = g.run.project_rates.get_mut(&p.id).and_then(|m| m.get_mut(res)) {
+            *rate = most;
+        }
+    }
+}
+
 /// Sets how much of `resource` a project takes per day (0 stops it). The rate has no end: a
 /// `fund ... up to N` line's on it goes (466).
 pub fn set_rate(r: &Rules, g: &mut GameState, id: &str, resource: &str, rate: Fx) -> Result<(), String> {
@@ -209,7 +237,7 @@ pub fn set_rate(r: &Rules, g: &mut GameState, id: &str, resource: &str, rate: Fx
         let shown = content().resource(resource).map_or(resource, |x| x.name.as_str());
         return Err(format!("project {}: takes no {shown}", p.name));
     }
-    let max = max_rate(r, g, resource);
+    let max = max_rate(r, g, p, resource);
     if rate.is_negative() || rate > max {
         return Err(format!("project {}: rate must be 0..={max}", p.name));
     }

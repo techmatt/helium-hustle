@@ -376,7 +376,7 @@ fn a_pick_one_branch_waits_for_its_pick_and_holds_up_nothing() {
     assert!(earth_tech::waiting(&g, row), "Aerospace's row 5 waits for its pick");
     assert!(!held(&g, "heavy_lift") && !held(&g, "launch_pay"), "unpicked, it gives nothing");
     // 293 (Matt's ruling 4): the rows after it are reached at their thresholds as usual.
-    assert!(held(&g, "lunar_laser_uplink_tech") && held(&g, "space_axiom"), "the rows after it don't wait");
+    assert!(held(&g, "lava_tube_vaults") && held(&g, "space_axiom"), "the rows after it don't wait");
     assert!(r.view(&g).earth_tech.unwrap().waiting, "the nav's dot");
     let pick = |u: &str, p: &str| Action::EarthTechPick { upgrade: u.into(), part: p.into() };
     assert!(r.apply(&mut g, &pick("space_launch", "superconductive_data_center_tech")).is_err(), "not its part");
@@ -757,7 +757,7 @@ fn projects_raise_earths_own_research() {
     assert_eq!(own(&g), base, "a new timeline starts without them");
 }
 
-/// 514 (Matt): Fringe row 9's Lasting research adds 2 a day to Earth's own research as Artificial
+/// 514 (Matt): Fringe row 8's Lasting research adds 2 a day to Earth's own research as Artificial
 /// Cognition's does, but for good: split over the tracks, Focus taking its share, through a
 /// retirement's gap, named on the view, and on from the first day of every later timeline.
 #[test]
@@ -960,7 +960,7 @@ fn the_capstones_end_each_track_and_do_what_they_say() {
         g.run.resources.insert(res.clone(), *amt);
     }
     for res in aegis.costs.keys() {
-        let rate = crate::modules::projects::max_rate(&r, &g, res);
+        let rate = crate::modules::projects::max_rate(&r, &g, aegis, res);
         r.apply(&mut g, &Action::SetProjectRate { project: "aegis".into(), resource: res.clone(), rate }).unwrap();
         // 299: 75,000 credits outlast a run at the funding cap, so all but a few days' worth
         // is paid in already (a retirement would clear the rates).
@@ -1059,8 +1059,8 @@ fn every_track_shares_the_rows_and_their_thresholds() {
 }
 
 /// Matt's rulings on the grid (Dec 5; 268, the layout rules 271): capstones at row 12; each
-/// track's second ship row at row 9; five Axiom nodes (one each in Industry, Aerospace and
-/// Society, two in Fringe) in rows 8-11, their add-ons never on their track's lever key; the
+/// track's second ship row at row 8 (550); five Axiom nodes (one each in Industry, Aerospace and
+/// Society, two in Fringe) in rows 9-11, their add-ons never on their track's lever key; the
 /// empty rows are 513's, never R1, R2 or R12, never the same rows as another track, and no row
 /// is empty in every track; no Placeholder is left.
 #[test]
@@ -1075,7 +1075,7 @@ fn the_grid_keeps_matts_row_rulings() {
             .filter(|u| u.effects.iter().any(|e| matches!(e, crate::content::TechEffect::Ship { .. })))
             .collect();
         if ships.len() == 2 {
-            assert_eq!(ships[1].row, 9, "{}: the second ship row at row 9", tr.id);
+            assert_eq!(ships[1].row, 8, "{}: the second ship row at row 8", tr.id);
         }
         let axioms: Vec<_> = rows
             .iter()
@@ -1083,7 +1083,7 @@ fn the_grid_keeps_matts_row_rulings() {
             .collect();
         assert_eq!(axioms.len(), if tr.id == "fringe" { 2 } else { 1 }, "{}: its Axiom nodes", tr.id);
         for a in &axioms {
-            assert!((8..=11).contains(&a.row), "{}: rows 8-11", a.id);
+            assert!((9..=11).contains(&a.row), "{}: rows 9-11", a.id);
             let addon = a.addon.as_ref().expect("its passive bonus, an add-on");
             for e in &addon.effects {
                 if let crate::content::TechEffect::Modifier { key, .. } = e {

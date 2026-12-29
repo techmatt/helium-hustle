@@ -162,7 +162,7 @@ function sourced(rec: TimelineRecord, what: string): string {
   return panelText('timeline.record_sourced', { number: rec.timeline, what, boost });
 }
 
-/** One line of what passes down, and how its bonus levels off (489, the engine's sentence). */
+/** One line of what passes down, and how its bonus grows or levels off (489, the engine's sentence). */
 export type PassLine = { text: string; hint?: string };
 
 /** The timeline records, in plain words (243, 324: "Your credits record is Timeline 3's 800K

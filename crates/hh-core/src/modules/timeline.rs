@@ -42,8 +42,8 @@ pub static DEF: ModuleDef = ModuleDef {
             param("super_tachyon", K::Fx, Some(("0", "100000000")), "tachyon in the vault a super timeline spends"),
             param("super_arrival_days", K::Int, Some(("1", "10000000")), "calendar days to the swarm in a super timeline"),
             param("super_carry", K::FxMap, Some(("0", "1")), "fraction of each resource a super timeline's retirement keeps for the next run"),
-            param("record_credit_bonus", K::Fx, Some(("0", "100")), "the credit record's most extra credits: its multiplier approaches 1 + this"),
-            param("record_credit_half", K::Fx, Some(("1", "1000000000000")), "a timeline's credits earned that give half the credit record's bonus"),
+            param("record_credit_scale", K::Fx, Some(("1", "1000000000000")), "the credit record's multiplier is (1 + C / this) ^ record_credit_power, C a timeline's credits before the record's own multiplier"),
+            param("record_credit_power", K::Fx, Some(("0", "1")), "the power the credit record grows by: it slows, and never stops"),
             param("record_cross_per_rank", K::Fx, Some(("0", "100")), "per record rank: the axis's Fund cross-penalty is divided by 1 + this × rank"),
             param("record_focus_max", K::Fx, Some(("0", "1")), "the Earth Tech record's most base control (Focus share): its base approaches this"),
             param("record_focus_half", K::Fx, Some(("1", "1000000000000")), "a timeline's Earth Tech made that gives half the Earth Tech record's most base control"),
@@ -64,8 +64,8 @@ pub struct Params {
     pub super_tachyon: Fx,
     pub super_arrival_days: u64,
     pub super_carry: BTreeMap<String, Fx>,
-    pub record_credit_bonus: Fx,
-    pub record_credit_half: Fx,
+    pub record_credit_scale: Fx,
+    pub record_credit_power: Fx,
     pub record_cross_per_rank: Fx,
     pub record_focus_max: Fx,
     pub record_focus_half: Fx,
@@ -88,8 +88,8 @@ impl Params {
             super_tachyon: mc.fx("super_tachyon"),
             super_arrival_days: mc.int("super_arrival_days") as u64,
             super_carry,
-            record_credit_bonus: mc.fx("record_credit_bonus"),
-            record_credit_half: mc.fx("record_credit_half"),
+            record_credit_scale: mc.fx("record_credit_scale"),
+            record_credit_power: mc.fx("record_credit_power"),
             record_cross_per_rank: mc.fx("record_cross_per_rank"),
             record_focus_max: mc.fx("record_focus_max"),
             record_focus_half: mc.fx("record_focus_half"),
@@ -320,6 +320,7 @@ fn timeline_end(r: &Rules, g: &GameState, outcome: &str) -> TimelineEnd {
         earth_tech_made: t.earth_tech_made,
         outcome: outcome.into(),
         credits_earned: t.credits_earned,
+        credits_base: t.credits_base,
         invested: t.invested.clone(),
         battles: t.battle.fights.clone(),
         fleet: match t.battle.fights.first() {
@@ -427,7 +428,8 @@ fn end_timeline(r: &Rules, g: &mut GameState, outcome: &str) {
 /// measure, the arrival waves it won and its wave bonus. `timeline` 0: none yet.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 pub struct Record {
-    /// The record's raw measure (credits earned, investment, Insight made, Earth Tech made).
+    /// The record's raw measure (credits before the record's own multiplier, investment, Insight
+    /// made, Earth Tech made).
     pub value: Fx,
     /// The ended timeline it comes from (0 before one counts).
     pub timeline: u32,
@@ -443,7 +445,8 @@ impl Default for Record {
 }
 
 /// The timeline records (216): automatic, permanent pass-downs from the timelines ended:
-/// credits earned in one, per axis positive investment in one, the Insight made in one
+/// credits made in one (550: before this record's own multiplier, so playing the same timeline
+/// again never raises it), per axis positive investment in one, the Insight made in one
 /// (223: a new timeline starts with a share of it, `cortex::timeline_start`), and Earth Tech
 /// made in one (246: Earth Tech's base control, [`focus_base_for`]). Each is the timeline
 /// with the best effect times its wave bonus (324, [`wave_bonus`]).
@@ -482,7 +485,7 @@ pub fn records_of(r: &Rules, g: &GameState, n: usize) -> Records {
         let waves = waves_won(h);
         let bonus = wave_bonus(r, waves);
         let of = |value: Fx| Record { value, timeline: h.number, waves, bonus };
-        pick(&mut rec.credits, of(h.credits_earned), |x| credit_term(r, x));
+        pick(&mut rec.credits, of(h.credits_base), |x| credit_term(r, x));
         pick(&mut rec.insight, of(h.insight), |x| x.value * x.bonus);
         pick(&mut rec.earth_tech, of(h.earth_tech_made), |x| focus_base_for(r, x));
         for (a, v) in &h.invested {
@@ -496,15 +499,16 @@ pub fn records(r: &Rules, g: &GameState) -> Records {
     records_of(r, g, g.saga.history.len())
 }
 
-/// The credit record's boosted term: `record_credit_bonus × C / (C + half) × bonus`, `C` its
-/// credits (0 with none).
+/// The credit record's boosted term: `((1 + C / record_credit_scale) ^ record_credit_power − 1) ×
+/// bonus`, `C` its credits (0 with none; 550: no ceiling).
 pub fn credit_term(r: &Rules, rec: &Record) -> Fx {
     let p = &r.p.timeline;
     let c = rec.value;
     if c <= Fx::ZERO {
         return Fx::ZERO;
     }
-    p.record_credit_bonus * (c / (c + p.record_credit_half)) * rec.bonus
+    let grown = crate::math::pow_frac(Fx::ONE.saturating_add(c / p.record_credit_scale), p.record_credit_power);
+    (grown.unwrap_or(Fx::MAX) - Fx::ONE).checked_mul(rec.bonus).unwrap_or(Fx::MAX)
 }
 
 /// The credit record's multiplier on every credit the rules pay: 1 + its boosted term (the

@@ -10,7 +10,7 @@ odds. Matt's rulings: [../rulings/battle-fleets.md](../rulings/battle-fleets.md)
 A ship's **color** is an Earth Tech track and its **size** is light or heavy; nothing else tells two
 ships apart. Every ship of a size shares one `classes` row: price, build time, hull and fire.
 
-| Color | Light, track row 3 | Heavy, track row 9 | Double damage to | Half damage to |
+| Color | Light, track row 3 | Heavy, track row 8 | Double damage to | Half damage to |
 |---|---|---|---|---|
 | Industry | Tender | Dreadnought | Monoliths | Drones |
 | Aerospace | Hornet | Ranger | Lancers | Monoliths |

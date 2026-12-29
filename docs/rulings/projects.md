@@ -14,7 +14,7 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   the opening run too. A `forever` project's progress survives a timeline's end as well as its
   completions. What a project's `flag` reward opens follows that project's
   scope: the flag is live while the completion is, never a career flag that outlives it. A repeatable project has no completion cap (the Ships group's classes; the Science Institute
-  Grant, Matt, 448): its row carries `repeat: {cost_growth}`, and its rewards stack per completion
+  Grant, Matt, 448; the Orbital Drydock, Matt, 550): its row carries `repeat: {cost_growth}`, and its rewards stack per completion
   (2026-11-21, by *Bonus stacking*; replaces 046's apply-once default). A global project's
   effects live on its completion, never on a career flag or quest reward (2026-11-24): a
   timeline's end takes them, the project is offered again and re-funding brings them back.
@@ -26,7 +26,7 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   repeatable row keeps its rates across completions (but a `fund ... up to N` line's, Matt, 466). **Funding cap (Matt, 2026-11-26):** a
   project takes at most a set amount of credits a day and of each other resource (global
   params, `projects` in `configs/baseline.json`; Matt, Dec 26, 499: another resource's is a third of the
-  credits', and War Footing's +50% raises both), so a run's
+  credits', and War Footing's +50% raises both; 550: a ship or an Orbital Drydock copy its price ÷ `fund_days`, and a rate left at Max follows it), so a run's
   stockpile can't be dumped in on the last day.
 - **A funded cost line (Matt, Dec 19; 409).** A cost line paid in full shows a plain green
   "✓ Funded" in place of its rate and −/+/Max buttons, draws nothing, and excess skips it; its
@@ -38,8 +38,8 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   and AEGIS, at four each (the Dreadnought asks for two since 542).
   *Matt, 2026-12-08 (300):* energy doesn't count toward the three.
 - **Power as a price (Matt, 2026-12-08; 300).** Making more power than you use is worth
-  something to projects. A project may take up to 50 energy a day (`energy_per_day`; the credit and other limits unchanged), and energy works like any other
-  project resource: set rates, `fund <project> max`, and excess sending (the 50 a day covers
+  something to projects. A project may take up to 50 energy a day (`energy_per_day`; AEGIS 281 since 550, in step with its credits; the credit and other limits unchanged), and energy works like any other
+  project resource: set rates, `fund <project> max`, and excess sending (the limit covers
   set rates and excess together). Over-cap energy goes to projects first; the Power Export
   Treaty sells what is left (299's default, agreed). He gave the Power Export Treaty an energy
   cost for half its titanium, and the Laser Uplink and the Broadcast Tower one for all of theirs,
@@ -122,8 +122,8 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   are the timeline's. AEGIS moves into it, still once a timeline and the
   dearest project. **Prices (Matt, Dec 28; 542, message #19889):** a light is 40,500 credits plus one
   good worth today's Tender's titanium: 4,500 titanium, 1,800 circuits or 6,750 propellant for Industry,
-  Aerospace and Society, before `ship_price_mult`; a heavy three times that. *(defaults, 299)* AEGIS needs both Armada's start and its Earth Tech row;
-  funding caps unchanged (how long a ship takes at them: [rules/projects-ships.md](../rules/projects-ships.md)).
+  Aerospace and Society, before `ship_price_mult` (3.7, so near 150,000 credits a light; Matt, 550); a heavy three times that. *(defaults, 299)* AEGIS needs both Armada's start and its Earth Tech row;
+  how long a ship takes at its cap (550: the cap rises with the price, so about two years for a light, as before): [rules/projects-ships.md](../rules/projects-ships.md).
 - **Projects share a short resource evenly (Matt, Dec 26; 504).** When the stock can't cover what
   the funded projects ask for in a day, every one gets the same percentage of its rate, at most what it owes (516),
   ships included, each resource on its own; the rates set the priorities and no project comes before

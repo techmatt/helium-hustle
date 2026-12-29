@@ -15,7 +15,7 @@ rules (docs/rulings/sim.md); each knob in one line:
   least of, its heavy if that is open and can be finished, else its light) from what the objective's project, the projects that pay and the next purchase leave, every
   completion again (299).
   `ship_finish` (335, on): a class already paid into is funded until done before another,
-  while what it still owes can be had. `ship_reach` (378; 50 by default, 0 off): a class counts as open (for
+  while what it still owes can be had. `ship_reach` (378; 50 by default, 0 off; every tier's, on every class, since 550): a class counts as open (for
   the pick and for `ship_finish`) only while the credits it still owes are within that
   percent of what the timeline's earning pace brings by the arrival (its credits earned so
   far over its calendar days, gaps counted) plus the credits on hand. Before it, the pick

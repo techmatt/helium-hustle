@@ -294,7 +294,7 @@ function MassDriver({ v }: { v: View }) {
               <PanelLine id="launch_pads.driver_keeps" vars={{ cargo: num(d.cargo), good: name(v, d.aboard) }} />
             </div>
           )}
-          <div class={`pad-fuel ${d.powered ? 'pos' : 'neg'}`}>
+          <div class={`pad-fuel ${d.powered ? 'pos' : 'neg'}`} data-testid="driver-energy" {...tip(mathText(d.energy_math, (x) => num(x, 2)))}>
             <PanelLine id="launch_pads.driver_draws" vars={{ icon: <ResChip v={v} id="energy" />, energy: num(d.energy) }} /></div>
           {d.good !== null && (
             <div class="muted small" data-testid="driver-loads" {...tip(mathText(d.load_math, (x) => `${num(x)} cargo`))}><PanelLine id="launch_pads.driver_loads" vars={{ per_day: num(d.per_day) }} /></div>

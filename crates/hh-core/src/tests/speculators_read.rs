@@ -104,7 +104,7 @@ fn speculators_read() {
         talent: false,
     };
     let talented = |s: Seller| Seller { talent: true, ..s };
-    // Launches are the main income, not the only one (docs/rulings/launches.md: 60% or more), so the
+    // Launches are not the only income (docs/rulings/launches.md), so the
     // sellers earn something besides: 35 credits a day beside two pads, about 30%.
     let sellers = [
         seller("two He-3 pads, 1 Promote, no engines", 2, 1, 1, 0, 35),

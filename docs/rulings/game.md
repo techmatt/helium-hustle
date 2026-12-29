@@ -75,7 +75,7 @@ launches theirs ([launches.md](launches.md)).
   pass comes much later.
 - **Adversaries** (the speculators and demand, adversaries by act, the countdown, Threat Forecasting, ATLAS): [adversaries.md](adversaries.md).
 - **Achievements** (real time only to check automation, the achievements grid): [achievements.md](achievements.md).
-- **Launches** (the main income, prices by act, pads' return and energy, one Load, the Mass Driver): [launches.md](launches.md).
+- **Launches** (beside command credits, prices by act, pads' return and energy, one Load, the Mass Driver): [launches.md](launches.md).
 - **The day's rate is production less demand (2026-11-20).** What buildings and programs
   wanted counts, met or not, so Energy reads negative all through a brownout; a capped
   resource's rate is its uncapped rate. It is the Resources panel's per-day number (for the

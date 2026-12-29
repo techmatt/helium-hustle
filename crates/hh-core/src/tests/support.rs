@@ -204,7 +204,7 @@ pub(crate) fn nearly_paid(r: &Rules, g: &mut GameState, id: &str) {
         };
         store.progress.entry(id.into()).or_default().insert(res.clone(), c - Fx::EPSILON);
         g.run.resources.insert(res.clone(), Fx::from_int(1));
-        let rate = projects::max_rate(r, g, res);
+        let rate = projects::max_rate(r, g, p, res);
         r.apply(g, &Action::SetProjectRate { project: id.into(), resource: res.clone(), rate }).unwrap();
     }
 }

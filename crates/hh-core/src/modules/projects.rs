@@ -27,7 +27,7 @@ pub static DEF: ModuleDef = ModuleDef {
     variants: &[VariantDef {
         name: "drain",
         params: &[
-            param("credits_per_day", K::Fx, Some(("0.000001", "1000000")), "the most credits a project takes a day"),
+            param("credits_per_day", K::Fx, Some(("0.000001", "1000000")), "the most credits a project takes a day (a row with fund_days has its own)"),
             param(
                 "other_divisor",
                 K::Int,
@@ -153,15 +153,17 @@ pub fn contribution_mult(r: &Rules, g: &GameState, resource: &str) -> Fx {
 /// The first completion's cost of one resource: the row's (a Ships-group row's times
 /// `ship_price_mult`, 327), or the debug override's (`Cheat::ProjectCosts`).
 fn base_cost(r: &Rules, g: &GameState, p: &Project, resource: &str) -> Fx {
-    let row = || {
-        let c = p.costs.get(resource).copied().unwrap_or(Fx::ZERO);
-        if p.is_ship() {
-            c * r.p.projects.ship_price_mult
-        } else {
-            c
-        }
-    };
-    g.cost_overrides.get(&p.id).and_then(|m| m.get(resource)).copied().unwrap_or_else(row)
+    g.cost_overrides.get(&p.id).and_then(|m| m.get(resource)).copied().unwrap_or_else(|| row_cost(r, p, resource))
+}
+
+/// The row's cost of one resource, a Ships-group row's times `ship_price_mult`.
+fn row_cost(r: &Rules, p: &Project, resource: &str) -> Fx {
+    let c = p.costs.get(resource).copied().unwrap_or(Fx::ZERO);
+    if p.is_ship() {
+        c * r.p.projects.ship_price_mult
+    } else {
+        c
+    }
 }
 
 /// One resource's cost of the completion that follows `done` completions:

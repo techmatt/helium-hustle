@@ -39,14 +39,14 @@ the bottom bar no longer shows years until arrival.
   hover. Research and project pins show only with **Details**, off by default.
 - **Compare,** off by default and shown once a timeline has ended: overlays the best past
   timeline's bar (under the current one) and its chart curve, dashed. Best: the most credits
-  earned, the credit record's measure (243's default).
+  earned (243's default; the credits record counts them before its own bonus, 550).
 - **Run table:** run, years, length (years and days, 445), credits, He-3 shipped, bests (best launch, launches),
   why it ended. Clicking a row lights that run's years down the bar and chart.
 - **What passes down:** the timeline records in full sentences, each naming its source
   timeline and wave bonus (324), e.g. "Your credits record is Timeline 3's 800K credits,
   boosted ×1.2 by its 2 waves won: every new timeline gets ×1.53 credits", after a line on
   how waves boost records, an ideology's record as "N% less" (528, as the timeline summary says
-  it), and the Earth Tech record's base control (246); each record's hover says how its bonus levels
+  it), and the Earth Tech record's base control (246); each record's hover says how its bonus grows or levels
   off (489). Hidden before the
   first end. Under it, what passes back at a timeline's end (357: moved here from the
   timeline summary, which lists only the bonuses that changed and points here;

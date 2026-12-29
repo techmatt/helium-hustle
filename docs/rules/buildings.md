@@ -81,7 +81,7 @@ Lava-Tube Vault, Mass Driver and Meditation Garden), its card shows no run-fewer
 program's `run` line takes only buildings with upkeep ([programs-verbs.md](programs-verbs.md)).
 
 **The Lava-Tube Vault** (Matt, Dec 5; 269; numbers Matt's, Dec 26; 513). A sealed stretch of lava
-tube, opened by Earth Tech's Aerospace row 1, Lava-Tube Vault (its flag `lava_tube_vaults`).
+tube, opened by Earth Tech's Aerospace row 6 (550), Lava-Tube Vault (its flag `lava_tube_vaults`).
 Each raises every cap a Storage Depot raises by `times` (5) the Depot's own amount for it:
 its content effect `store_as {building, times}`, resolved into plain `store` effects when
 content loads (`Content::resolve_stores`), so it counts as storage everywhere a Depot's does

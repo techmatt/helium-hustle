@@ -45,7 +45,7 @@ generated from content: [tables/achievements.md](../tables/achievements.md).
   - Skill goals (Boomtown, Quick Study, Squeeze Play, Endless Run, Long Haul and the like) are
     medium, leaning high: bonuses barely help and players focus on them and get them some day. No
     player should have to over-optimize.
-  - Credit goals separate late timelines weakly, since the credit record levels off: in the last
+  - Credit goals separate late timelines weakly, since the credit record grows slowly: in the last
     row a clear step up beats a fine one.
   - Fleet and wave entries wait for the battles to be final.
 

@@ -55,7 +55,7 @@ boredom's Recreation Dome [boredom.md](boredom.md). The rules: [../rules/buildin
   ([boredom.md](boredom.md), *What a rank does*) is worth far more credits, so it is the way to a
   large base.
 - **The Lava-Tube Vault (Matt, Dec 5; 269).** A sealed stretch of lava tube, opened by an
-  Earth Tech node, Aerospace row 1 since 271 ([earth-tech-grid.md](earth-tech-grid.md)). Each adds to every cap the Storage Depot raises 5 × the Depot's own gain
+  Earth Tech node, Aerospace row 6 since 550 (row 1 before) ([earth-tech-grid.md](earth-tech-grid.md)). Each adds to every cap the Storage Depot raises 5 × the Depot's own gain
   for that cap; it costs 3,000 credits and 150 titanium, ×1.7 a copy (Matt, Dec 26; 513),
   takes no land (it's underground) and has no upkeep (so no switching off). Why: Storage Depots
   cost regolith against a regolith cap they raise, so with no talents they stop at 8; the Vault

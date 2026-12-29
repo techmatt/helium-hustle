@@ -385,6 +385,10 @@ impl Content {
             need(p.costs.keys().all(|r| res(r)), format!("{w}: unknown cost resource"));
             need(p.repeat.as_ref().is_none_or(|x| x.cost_growth >= Fx::ONE), format!("{w}: cost_growth below 1"));
             need(
+                p.fund_days.is_none_or(|d| d > 0 && p.costs.contains_key("credits")),
+                format!("{w}: fund_days needs a day or more and a cost in credits"),
+            );
+            need(
                 self.condition_ok(&p.unlock) && !matches!(p.unlock, Condition::AllOf { .. }),
                 format!("{w}: bad unlock"),
             );

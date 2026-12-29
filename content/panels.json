@@ -979,7 +979,7 @@
   {"id": "battle.help_intel_talent", "place": "The battle summary, what would help, after the intel line", "text": "A Vigilance talent slows intel too."},
   {"id": "battle.help_intel_both", "place": "The battle summary, what would help, after the intel line", "text": "The Swarm Jammer and a Vigilance talent help too."},
   {"id": "battle.help_ship_tech", "place": "The battle summary, what would help", "text": "Ship tech: up to +{points} more in a timeline", "vars": ["points"]},
-  {"id": "battle.help_shipyards", "place": "The battle summary, what would help", "text": "Shipyard output: up to +{points} more, at its most all timeline", "vars": ["points"]},
+  {"id": "battle.help_shipyards", "place": "The battle summary, what would help", "text": "Shipyard output: up to +{points} more, with every Earth Tech row that raises it all timeline", "vars": ["points"]},
   {"id": "battle.help_alert", "place": "The battle summary, what would help", "text": "Alert level: up to +{points} more, kept full all timeline", "vars": ["points"]},
   {"id": "battle.unspent", "place": "The battle summary, after a loss", "text": "You still held {credits} credits.", "vars": ["credits"]},
   {"id": "battle.built_by", "place": "The battle summary, a folded section's title", "text": "What built your fleet"},

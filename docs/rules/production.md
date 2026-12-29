@@ -16,22 +16,22 @@ not Earth Tech's points: `K = (production_base + production_growth × years) × 
 (Matt's option b of 337), so the yards keep their output and the player builds about a ship
 a timeline: [../scaffold-battle.md](../scaffold-battle.md), *Arrival*), `years`
 the calendar years since 2100 (calendar day 0), and `L` the level multiplier
-(`earth_production_mult`: Total Mobilization, the Industry track's lever, **shipments**,
-below, a Cortex talent, the Nationalist rank-10 passive, [ideology.md](ideology.md), [Achievements](achievements.md) row 4) applied at once. The state keeps the figure set on the timeline's first
+(`earth_production_mult`: Total Mobilization, the Industry track's lever, the Orbital Drydock's copies
+([projects-rows.md](projects-rows.md)), **shipments**, below, a Cortex talent, the Nationalist rank-10 passive, [ideology.md](ideology.md), [Achievements](achievements.md) row 4) applied at once. The state keeps the figure set on the timeline's first
 day (`Swarm::production`, `production_day`) and adds `production_growth` a year from there
 (`scouts::production_before_levels`). The Space screen shows the output `K × fill`, and in its
 dropdown the base, the years' growth, the growth a year now, and the level multiplier's
 sources, each a line.
 **Shipments raise shipyard output** (Matt, Dec 5; 270; `scouts::launch_factor`): one of `L`'s
-sources is `1 + launch_bonus_max × N / (N + launch_bonus_half)`, `N` the timeline's launches
+sources is `1 + N / (100 × launches_per_percent)`, with no ceiling (550), `N` the timeline's launches
 (`Timeline::launches`), a pad's or the Mass Driver's, each weighted by how full it was (its cargo over a full load, at most
 1: [shipments.md](shipments.md); none in Sandbox). A bonus, never required: what a launch pays (demand,
 Promote, prices) doesn't enter it. It is the reward of the quest Feed the Yards (299, 2.3: the
 `yards_fed` flag, kept for good; `scouts::launches_count`): before that quest is done it is ×1
 and its line is hidden; once done, all the timeline's launches count at once, and every later
 timeline counts from day 0. `N` counts from the timeline's start (timeline 1's: the reveal),
-survives retirements and goes with a fall. At 1.5 and 600 (Matt, 542, a start) a career's launches
-keep raising it: 100 launches give +21%, 600 +75%, 1,800 +112%. This is how a bigger economy helps the
+survives retirements and goes with a fall. At 8 (Matt, 550) every 8 full
+launches give +1%: 800 double the output, 8,000 give ×11. This is how a bigger economy helps the
 fleet in every timeline; Earth never builds more for having lost. Its line in the dropdown, "Shipments: N
 launches this timeline" with its factor, shows once the quest is done (×1 before a launch);
 the Industry track's passive has its line too ("Industry track, N nodes reached").

@@ -40,15 +40,14 @@ Costs (Matt, 542): every ship of a size costs the same credits plus its color's 
 equal in trade value: titanium for Industry, circuit boards for Aerospace, propellant for Society. A heavy costs
 three lights and is 3.6 as strong. The rows' costs:
 [costs.md](costs.md), *Projects*; every cost the game charges is a row's times `projects.ship_price_mult` (327, Matt:
-one knob for every ship, so Earth's yards build most of the fleet; 327 scaled
-Earth's shipyard output with it, 339 lowered it alone: [production.md](production.md)).
+one knob for every ship, so Earth's yards build most of the fleet; 3.7 since 550, about five times the price before it:
+near 150,000 credits a light).
 These prices are independent of Earth's yard `cost` (production points, `configs/battle.json`:
 [arrival-fleets.md](arrival-fleets.md), *Ship costs*): one is the player's price, the other
 Earth's.
 
-At the funding cap a class takes the longest of its costs over their caps, in days (its credits
-÷ `credits_per_day`, its good over a third of that, `other_divisor`), times `ship_price_mult`: years for
-most, over several runs.
+At the funding cap a ship takes its row's `fund_days` (550, [projects.md](projects.md), *Cost and the most a
+day*), whatever its price: about two years for a light, six for a heavy, over several runs.
 
 ## Excess production
 

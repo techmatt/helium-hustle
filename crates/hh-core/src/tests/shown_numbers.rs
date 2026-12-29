@@ -26,7 +26,7 @@ fn worked(m: &LineMath) -> Fx {
 /// Act 2, timeline 2, after a timeline that earned credits: a credits record on every credit.
 fn with_record(r: &Rules) -> GameState {
     let mut g = revealed(r, 7);
-    g.saga.timeline.as_mut().unwrap().credits_earned = f("600000");
+    g.saga.timeline.as_mut().unwrap().credits_base = f("600000");
     fall(r, &mut g);
     assert!(income::credit_factor(r, &g) > Fx::ONE, "a record multiplies credits");
     g
@@ -340,7 +340,8 @@ fn the_next_start_is_what_a_retirement_gives() {
     }
 }
 
-/// The hovers on what levels off (rows 15 and 16) state the rules' own numbers.
+/// The hovers on what levels off (rows 15 and 16), and on the credits record, which doesn't (550), state
+/// the rules' own numbers.
 #[test]
 fn the_level_off_hovers_state_the_params() {
     let r = rules();
@@ -349,7 +350,7 @@ fn the_level_off_hovers_state_the_params() {
     let h = &v.saga.record_hints;
     assert_eq!(
         h.credits,
-        "This bonus levels off. Before the bonus for waves won, 3,000,000 credits earned in a timeline give ×1.5, and no amount gives more than ×2."
+        "This bonus never levels off, but each credit adds a little less than the one before. Before the bonus for waves won, 1,000,000 credits made in a timeline give ×1.27, and 10,000,000 give ×2.31. The credits counted leave out this bonus itself, so playing the same timeline again doesn't raise it."
     );
     assert_eq!(
         h.axis,

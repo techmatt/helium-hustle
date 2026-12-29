@@ -132,6 +132,7 @@ titanium, science and circuit costs ([projects.md](projects.md), *Cost and the m
 | `deep_space_telescope` | circuits 500, credits 20000, science 1000, titanium 1000 | - |
 | `artificial_cognition` | circuits 1000, credits 25000, science 2000, titanium 1000 | - |
 | `science_institute_grant` | credits 25000, science 1000 | 1.25 |
+| `orbital_drydock` | credits 50000, propellant 4000, titanium 2750 | 1.25 |
 | `dyson_sphere` | credits 20000, dyson_material 1000 | - |
 | `fringe_institute` | credits 15000, science 800, titanium 1000 | - |
 | `ship_tender` | credits 40500, titanium 4500 | 1 |
@@ -143,7 +144,7 @@ titanium, science and circuit costs ([projects.md](projects.md), *Cost and the m
 | `aegis` | circuits 4500, credits 225000, energy 30000, he3 3000, titanium 6000 | - |
 | `swarm_jammer` | circuits 1500, credits 30000, energy 8000, science 3000 | - |
 | `microwave_receiver` | circuits 1000, credits 20000, titanium 2000 | - |
-| `lunar_laser_uplink` | circuits 1500, credits 25000, energy 8000 | - |
+| `lunar_laser_uplink` | circuits 400, credits 6000, energy 2000 | - |
 | `broadcast_tower` | circuits 2000, credits 40000, energy 10000 | - |
 | `fusion_accord` | credits 35000, he3 1500, science 1000 | - |
 | `lunar_land_grant` | credits 20000, he3 1500 | - |

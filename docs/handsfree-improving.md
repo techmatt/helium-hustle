@@ -46,8 +46,8 @@ Lessons from 294's and 296's passes, all still true of the rules:
   `fund artificial_cognition max` in timeline 1 opens them for the career.
 - **Warships from spare credits (317):** funded past a reserve of credits; with no reserve, or
   a low one, the economy starves. A funding rate lasts until it is set again, so give each an
-  `else` that sets it to 0. A Cutter's propellant at full rate takes what the launches need:
-  fund that resource alone, 5 a day, from a store over half full.
+  `else` that sets it to 0. One class at a time (550): a timeline's spare credits pay for about one
+  ship, so split over three colors none is finished (Tenders alone: fleet strength 94, not 80).
 - **One Proving Grounds in timeline 1 (484):** The Lunar Frontier asks for it, and the quests
   that open the ships come after. A timeline 1 with none leaves them shut through timeline 2
   too, as Artificial Cognition is a project of its timeline and the set pays for it only in the
