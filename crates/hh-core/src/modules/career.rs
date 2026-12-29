@@ -301,7 +301,7 @@ pub fn track_known(r: &Rules, g: &GameState, t: &crate::content::EarthTechTrack)
 
 /// Starts a run on the current career (a new game, or after a retirement):
 /// the config's starting state, career bonuses, bonus buildings, the seen
-/// events' unlocks, live starting research, empty programs and fresh markets.
+/// events' unlocks, live starting research, the program tabs as they were (549) and fresh markets.
 pub fn new_run(r: &Rules, g: &mut GameState) {
     new_run_noted(r, g, None);
 }
@@ -321,6 +321,7 @@ fn new_run_noted(r: &Rules, g: &mut GameState, mut ledger: Option<&mut Ledger>) 
     // 527: the variables that outlast a run keep their values.
     super::programs::variables::end(&mut g.run, VarLife::Run);
     let (variables, kept) = (std::mem::take(&mut g.run.variables), std::mem::take(&mut g.run.kept));
+    let programs = std::mem::take(&mut g.run.programs);
     g.run = Run {
         variables,
         kept,
@@ -369,16 +370,22 @@ fn new_run_noted(r: &Rules, g: &mut GameState, mut ledger: Option<&mut Ledger>) 
     if let Some(l) = ledger.as_deref_mut() {
         l.note_processors(g);
     }
-    // 436: one processor on Program A (`start_processors`), the rest free.
+    // 549: every tab stays as it was, from its top. 436: one processor on Program A
+    // (`start_processors`), the rest free.
     let procs = super::programs::start_processors(r, g);
-    g.run.programs = super::programs::new_programs(r, procs);
+    g.run.programs = super::programs::new_programs(r, programs, procs);
     super::demand::init(r, g);
     super::speculators::init(r, g);
     g.run.boredom_phase = super::boredom::phase(r, 0);
     super::timeline::run_start(r, g);
     if let Some(l) = ledger.as_deref_mut() {
         l.note(g, Origin::SuperTimeline);
-        let startup = g.career.startup.filter(|_| g.run.programs.first().is_some_and(|p| !p.entries.is_empty()));
+        // The startup program, where Program A holds it: not where unsaved edits kept it out (549).
+        let held = g.run.programs.first().is_some_and(|p| p.startup_held);
+        let startup = g
+            .career
+            .startup
+            .filter(|&i| !held && super::programs::meta_open(g) && super::programs::holds_loadout(r, g, i, 0));
         if let Some(saved) = startup.and_then(|i| g.career.library.get(i as usize)) {
             l.note_program(&saved.name);
         }

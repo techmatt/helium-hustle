@@ -82,6 +82,5 @@ The lines as implemented: [rules/programs-verbs.md](../rules/programs-verbs.md).
   Nested, in `load {load "X" into this} into D`, `this` is D. Otherwise exactly as naming that
   tab's letter (the unsaved-edits block and 441's break on it included); notices and reasons
   name the actual tab. Blocks' tab picker offers it, Text reads and colors it, the line's card
-  says in a full sentence what it means; no unlock of its own. A new run's start is unchanged
-  (tabs empty, then the startup program). *Defaults (442):* a new line still starts on
+  says in a full sentence what it means; no unlock of its own. *Defaults (442):* a new line still starts on
   Program A; a line whose braces hold `this` says which tab that is.

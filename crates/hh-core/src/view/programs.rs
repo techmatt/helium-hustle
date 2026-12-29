@@ -286,7 +286,12 @@ fn status(r: &Rules, g: &GameState, i: usize, running: u32) -> Option<ProgramSta
     // A `breakpoint` is free like a note (416; 463: `continue` and `break` too): a tab of those
     // alone has no line to run.
     let runnable = p.entries.iter().any(|e| !e.op.is_text() && !e.op.is_free_control());
-    let light = if errored || !runnable || tally.taken == 0 || tally.failed == tally.taken {
+    // 549: the startup program held back by the tab's unsaved edits: yellow as a held-back `load`,
+    // from the run's first day, before a line has run.
+    let held = p.startup_held && p.unsaved();
+    let light = if held && !errored && (tally.taken == 0 || tally.failed < tally.taken) {
+        Light::Yellow
+    } else if errored || !runnable || tally.taken == 0 || tally.failed == tally.taken {
         Light::Red
     } else if tally.full < tally.taken || skipped {
         Light::Yellow
@@ -302,6 +307,9 @@ fn status(r: &Rules, g: &GameState, i: usize, running: u32) -> Option<ProgramSta
         parts.push("no runs today".to_string());
     } else {
         parts.push(format!("{} of {} runs in full", tally.full, tally.taken));
+    }
+    if held {
+        parts.push(programs::load_held_why(i as u32));
     }
     if let Some(why) = problem {
         parts.push(why);
@@ -1115,7 +1123,7 @@ impl LinesRun {
     pub fn note(&mut self, g: &GameState) {
         self.days += 1;
         let programs = &g.run.programs;
-        // A retirement in the span leaves new (empty) programs: fit to the queues now.
+        // A new game in the span may have more programs: fit to the queues now.
         self.lines.resize(programs.len(), Vec::new());
         self.if_true.resize(programs.len(), Vec::new());
         self.stood.resize(programs.len(), 0);

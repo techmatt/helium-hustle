@@ -8,7 +8,7 @@ The lines as implemented: [rules/programs-verbs.md](../rules/programs-verbs.md).
   Metaprogramming research (452, [programs.md](programs.md), *Three researches*; before, with a
   project at Fringe row 4). **The startup program** is one saved program the player marks,
   loaded into the first tab at the start of every run (after a retirement, a fall or a won
-  timeline alike), costing its processor like any program, no free runs. The **readings** run
+  timeline alike) unless that tab has unsaved edits (549, below), costing its processor like any program, no free runs. The **readings** run
   number (in the timeline) and timeline number, and on these and run day only `%` (`if
   timeline % 4 = 1`; after `%` a number or, 328, a variable). `focus <track>[, <track>...]`
   (Matt, Dec 20; 420: ticks exactly the named Earth Tech
@@ -23,6 +23,13 @@ The lines as implemented: [rules/programs-verbs.md](../rules/programs-verbs.md).
   startup program replaced the Meta panel and its reset plan. *Defaults (293):* `pick` names the
   part by name or id, the row inferred; the startup program is a library slot (renaming it
   keeps the mark, deleting it clears it).
+- **The startup program never replaces unsaved work (Matt, Dec 28; 549).** While Program A has unsaved
+  edits (395's definition, a draft included) at a new run's start, it does not load: A keeps the
+  player's version and runs it, and A's light goes yellow with "Program A has unsaved edits", as for
+  a held-back `load` (441). With none marked, A runs what it holds. No setting, no warning on the
+  Retirement panel. *Defaults (549):* the light stays yellow until A has no unsaved edits (red while
+  every run fails); it doesn't pause the page as 441's break does; A holding the startup program's own lines unsaved
+  (no draft over them) is not held back, as for `load`.
 - **The startup mark belongs to the Program library, not the save (Matt, Dec 21; 435).**
   The latest-chosen startup program stays the startup program across every load (a named
   save, an autosave, a restart point, "New game from…", a one-save import). In a loaded

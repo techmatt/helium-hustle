@@ -695,7 +695,8 @@ async function programLogic() {
     `guarded by a false if: the if takes a day's step and jumps its body, Idle the next (${guarded.join('; ')})`);
 
   // The loadout library (344: the Programs view's Library panel, opened by the right
-  // column's Editor link): a program saved in this run loads in the next and runs.
+  // column's Editor link): a program saved in this run loads in the next and runs. The tab keeps
+  // its lines into the new run (549), so it is cleared before the Load.
   await click('.prog-tabs button[data-program="0"]');
   const saved = await shapeOf();
   await click('[data-testid="open-editor"]');
@@ -708,7 +709,9 @@ async function programLogic() {
   await endRun();
   check((await run()) > runBefore, `a new run: ${await run()}`);
   await click('.prog-tabs button[data-program="0"]');
-  check((await evaluate(`document.querySelectorAll('.lines li').length`)) === 0, 'programs start empty in the new run');
+  check((await shapeOf()) === saved, 'the program is still in its tab in the new run');
+  await click('.prog-procs button[data-tip="Clear this program"]');
+  check((await evaluate(`document.querySelectorAll('.lines li').length`)) === 0, 'cleared');
   await click('[data-testid="open-editor"]');
   const listed = await evaluate(`document.querySelector('[data-loadout="0"] .loadout-name')?.textContent ?? ''`);
   check(listed === 'Builder', `the library kept the saved program across retirement: ${listed}`);

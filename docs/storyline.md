@@ -78,7 +78,7 @@ with `waves`, `scout_kills` with `kills`, `atlas_met`): the forum comes in 2140,
 
 | Reset | Arrives | Takes | Wipes | Survives |
 |---|---|---|---|---|
-| Retirement (factory reset) | Act 2 (Act 1 is one run, retired at once when the Telescope completes; Matt, 288) | 8 years (Matt, 358), simulated day by day; talents shorten it | buildings, resources (but Insight), research, active programs, the markets and their speculators | loadouts, the Cortex and all Insight, bests and firsts, achievements, storyline progress, persistent projects, ideology (decaying through the gap) and ATLAS; from Act 2 the calendar date and Earth Tech |
+| Retirement (factory reset) | Act 2 (Act 1 is one run, retired at once when the Telescope completes; Matt, 288) | 8 years (Matt, 358), simulated day by day; talents shorten it | buildings, resources (but Insight), research, the markets and their speculators | loadouts, the program tabs (Matt, 549), the Cortex and all Insight, bests and firsts, achievements, storyline progress, persistent projects, ideology (decaying through the gap) and ATLAS; from Act 2 the calendar date and Earth Tech |
 | Temporal reset (Earth falls, mind sent back) | Act 2, every time Earth is overwhelmed until the final victory | none: back to first consciousness | everything a retirement wipes, plus the calendar, ideology, ATLAS's cycle, Earth Tech, persistent projects, the Cortex and Insight | the above, plus what is sent back (the timeline records, a share of the most Insight made in one timeline among them; open: Earth's head start, compressed resources, scaled by the faction that sends you); from Act 4 the vault in Haven; from Act 5 Dyson segments |
 
 Achievements and storyline progress survive everything. Creativity is the one quantity a

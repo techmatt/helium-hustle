@@ -2304,7 +2304,7 @@ async function longRun(minutes) {
   let minute = 0;
   while (Date.now() - t0 < minutes * 60_000) {
     await sleep(2000);
-    // Story texts, summaries and an empty program after a new run: as a player would.
+    // Story texts, summaries and an empty program: as a player would.
     await js(`if (document.querySelector('[data-testid="scene"]')) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
       for (let i = 0; i < 40; i++) document.querySelector('[data-testid="story-next"]')?.click();
       document.querySelector('[data-testid="continue"]')?.click();

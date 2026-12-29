@@ -4016,9 +4016,9 @@ Retire to start a new run, which resets your buildings and most of your research
 
 Boredom and the date stand still and the run can't retire; nothing counts toward bests or timeline records (achievements still count). Switch it off to play on from here.
 
-### `panels:retirement.carries_over.text` 183eb60d
+### `panels:retirement.carries_over.text` cbb5f3e2
 
-Quests; Achievements; Global projects; Career bests; Saved programs (Load, in the Programs view's Library); {variables}; {research}; {cortex}; {earth_tech}; {ideology}; {atlas}; {swarm}; Everything you have seen
+Quests; Achievements; Global projects; Career bests; Program tabs, saved or not; Saved programs (Load, in the Programs view's Library); {variables}; {research}; {cortex}; {earth_tech}; {ideology}; {atlas}; {swarm}; Everything you have seen
 
 ### `panels:retirement.carries_variables.text` 10ac46d3
 
@@ -4348,9 +4348,9 @@ Each retirement puts you back online up to {years} later, but the swarm still ar
 
 No record improved this timeline: what passes down is as it was.
 
-### `panels:timeline.fall_passes_back.text` 5fead93b
+### `panels:timeline.fall_passes_back.text` 27aefd5b
 
-Achievements, saved programs, saved talent setups, forever variables, forever projects, kept research, your longest run, the story so far and the timeline records pass back with you. Everything else starts again.
+Achievements, program tabs, saved programs, saved talent setups, forever variables, forever projects, kept research, your longest run, the story so far and the timeline records pass back with you. Everything else starts again.
 
 ### `panels:timeline.ended.text` 95c02150
 

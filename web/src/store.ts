@@ -1878,7 +1878,7 @@ export function continueAfterFall(pause = false): void {
 }
 
 /** Drops a standing break and its notice: when play goes on (`setSpeed`), and (435) with the
- * run that ended: the new run may start paused, and its tab (the startup program again) would
+ * run that ended: the new run may start paused, and its tab (the same lines, 549) would
  * frame the old break's line. */
 function dropBreak(): void {
   if (!store.programBreak) return;
@@ -1887,7 +1887,7 @@ function dropBreak(): void {
 }
 
 /** Closes the retirement summary: the new run starts at Settings' "Speed after retirement"
- * (435: paused by default, on its first day, the startup program loaded and no line run;
+ * (435: paused by default, on its first day, the programs at their tops and no line run;
  * `newRunSpeed`. 1x before: Matt, 117), or paused by its Pause (`pause`, 475). */
 export function continueAfterRetirement(pause = false): void {
   if (stoodDown) return;

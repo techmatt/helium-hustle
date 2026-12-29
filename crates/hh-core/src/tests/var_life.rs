@@ -69,10 +69,12 @@ fn a_program_loaded_over_the_one_that_declares_keeps_the_variable() {
     assert_eq!(why, "no loaded program declares AXIS");
     assert!(r.apply(&mut g, &life("AXIS", VarLife::Forever)).is_err());
     assert_eq!(r.apply(&mut g, &remove("AXIS")).unwrap_err(), "AXIS is used by Program A (PhaseB), line 1");
-    // The next run starts it over.
+    // The next run starts it over, the startup program loaded over saved lines (549).
+    r.apply(&mut g, &Action::LoadLoadout { loadout: 1, program: 0 }).unwrap();
     new_run(&r, &mut g);
     assert_eq!(variables::id(&g, "AXIS"), Some("nationalist"));
     r.apply(&mut g, &Action::SetStartup { loadout: None }).unwrap();
+    r.apply(&mut g, &Action::SetProgram { program: 0, entries: Vec::new() }).unwrap();
     new_run(&r, &mut g);
     assert!(g.run.variables.is_empty() && g.run.kept.is_empty());
 }
@@ -176,6 +178,7 @@ fn changing_a_lifetime_keeps_the_value() {
     let typed = parse_draft(&r, &g, "var PLAN = 1\nidle", 0).entries;
     put_ok(&r, &mut g, typed);
     assert_eq!((value(&g, "PLAN"), g.run.kept["PLAN"].life), (f("1"), VarLife::Run));
+    write(&r, &mut g, "idle");
     new_run(&r, &mut g);
     assert!(g.run.variables.is_empty());
 }
@@ -224,7 +227,7 @@ fn a_timeline_var_passes_into_a_super_timeline() {
     r.apply(&mut g, &Action::BeginSuperTimeline).unwrap();
     assert!(g.saga.timeline.as_ref().unwrap().super_timeline);
     assert_eq!(g.run.variables.get("COUNT"), Some(&f("6").into()));
-    assert_eq!(g.run.variables.get("STEP"), None);
+    assert_eq!(g.run.variables.get("STEP"), Some(&f("0").into()), "started over by the tab kept (549)");
 }
 
 /// × takes the value with the line, unless another program's line declares the name.

@@ -250,12 +250,15 @@ pub fn start_processors(r: &Rules, g: &GameState) -> u32 {
     capacity(g).min(r.p.programs.start_processors)
 }
 
-/// Empty programs for a new run (436): `processors` ([`start_processors`]) on the first,
-/// the run's others free for a program's `assign processors` line or the player to place.
-pub fn new_programs(r: &Rules, processors: u32) -> Vec<Program> {
-    let mut ps = vec![Program::default(); r.p.programs.program_count];
-    if let Some(p) = ps.first_mut() {
-        p.processors = processors;
+/// A new run's programs: the last run's tabs `ps` as they are (549; a new game has none, so empty
+/// ones), each from its top ([`Program::rewind`]), `processors` ([`start_processors`]) on the first
+/// (436), the run's others free for a program's `assign processors` line or the player to place.
+pub fn new_programs(r: &Rules, mut ps: Vec<Program>, processors: u32) -> Vec<Program> {
+    ps.resize(r.p.programs.program_count, Program::default());
+    for (i, p) in ps.iter_mut().enumerate() {
+        p.rewind();
+        p.startup_held = false;
+        p.processors = if i == 0 { processors } else { 0 };
     }
     ps
 }

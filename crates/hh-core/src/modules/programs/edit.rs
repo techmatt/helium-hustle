@@ -80,6 +80,7 @@ fn respace(p: &mut Program, entries: &[Entry]) -> bool {
     if only {
         p.editing();
         p.entries = entries.to_vec();
+        p.settle_startup();
     }
     only
 }
@@ -115,6 +116,7 @@ pub fn undo_clear(r: &Rules, g: &mut GameState, program: u32, at: Option<u32>) -
     p.saved = c.saved;
     p.source = c.source;
     p.inline = c.inline;
+    p.settle_startup();
     variables::refresh(r, g);
     Ok(())
 }
@@ -122,7 +124,9 @@ pub fn undo_clear(r: &Rules, g: &mut GameState, program: u32, at: Option<u32>) -
 /// (398) The page's Text draft of a tab stands (`draft`) or is gone (applied or discarded):
 /// [`Program::unsaved`] counts it, so a program's `load` into the tab is held back.
 pub fn set_draft(g: &mut GameState, program: u32, draft: bool) -> Result<(), String> {
-    program_mut(g, program)?.draft = draft;
+    let p = program_mut(g, program)?;
+    p.draft = draft;
+    p.settle_startup();
     Ok(())
 }
 
@@ -130,14 +134,7 @@ pub fn set_draft(g: &mut GameState, program: u32, draft: bool) -> Result<(), Str
 /// line's pass and `until done` mark cleared, so each line runs fresh from the next step
 /// (paused: the next tick). Its lines and today's outcomes stay; today's loop mark goes.
 pub fn restart(g: &mut GameState, program: u32) -> Result<(), String> {
-    let p = program_mut(g, program)?;
-    p.entry = p.top() as u32;
-    p.step = 0;
-    p.repeats.clear();
-    p.unfinished.clear();
-    p.else_if = None;
-    // (413) A fresh pass: no line has a result.
-    p.results = Default::default();
+    program_mut(g, program)?.rewind();
     if let Some(t) = g.run.today.steps.get_mut(&program) {
         t.looped = None;
     }

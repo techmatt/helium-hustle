@@ -82,7 +82,7 @@ result this pass, the breaks, the tabs' lights and processor counts.
   number, dimmed. A tab with processors has a status light left of the number, judged on
   the last day played, by its runs (430): green, every run in full; yellow, some runs were short, failed
   or skipped; red, nothing useful ran (empty, no runs today, every run failed, or a line
-  that doesn't read). Its hover says why ("2 processors · 6 of 8 runs in full · Load
+  that doesn't read); yellow too on Program A while its unsaved edits hold the startup program back (549). Its hover says why ("2 processors · 6 of 8 runs in full · Load
   Pads: short on energy"). The engine judges it (the view's `status`, from a per-day
   tally of runs); the open tab's "N assigned (M free)" line stays. *Defaults (114):* skipped
   is an output that would pass its cap or `load`/`launch pads` with no pad ready (another verb with its goal

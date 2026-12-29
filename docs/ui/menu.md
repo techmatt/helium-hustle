@@ -121,7 +121,7 @@ speed every new run starts at. The run summary still holds the clock; its Contin
 a retirement by hand, a forced one or a program's `retire` line), the timeline summary's
 Continue (a fall or a won timeline) and the last page of Act 1's end scene take the
 setting, where they played 1x before. The new run then stands on its first day, the
-startup program loaded and no line run.
+startup program loaded (unless Program A has unsaved edits, 549) and no line run.
 
 - **Keep previous** is the speed set before the summary held the clock; a pause stays one
   (a `breakpoint` on the run's last day does not count as one).

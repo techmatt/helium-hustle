@@ -7,6 +7,13 @@ program. The Library's rows: [programs-panels.md](programs-panels.md); the
 tabs' lights: [programs-status.md](programs-status.md).
 The `load` line itself: [programs-meta.md](programs-meta.md).
 
+- **A new run never clears a program tab (Matt, Dec 28; 549).** After every kind of ending (a
+  retirement by hand, a forced one, a program's `retire` line, a fall, a won timeline, Act 1's end)
+  every tab keeps its lines, saved or not, with its source program and its unsaved mark; an
+  unapplied Text draft survives too. Still reset: processors (one on Program A, the rest free: 436),
+  each program back to its first line with no pass results or notes, and run variables (527). The
+  startup program: [programs-startup.md](programs-startup.md). *Default (549):* a tab's undoable
+  clears (443) stay with it.
 - **A program's `load` never replaces unsaved work (Matt, Dec 17; 395).** If the tab a
   `load "<program>" into <tab>` line names has unsaved edits (its text differs from what was
   last loaded into or saved from that tab; an empty tab never counts; text written from

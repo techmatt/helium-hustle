@@ -55,6 +55,7 @@ mod highlight;
 mod ideology_ranks;
 mod inline_load;
 mod inline_variables;
+mod kept_tabs;
 mod last_credits;
 mod lasting_quests;
 mod line_results;
@@ -229,7 +230,8 @@ pub(crate) fn logic_open(r: &crate::Rules) -> crate::GameState {
     g
 }
 
-/// [`logic_open`] with Metaprogramming's lines open too.
+/// [`logic_open`] with Metaprogramming's lines open too. In Act 1, so nothing can retire: a test
+/// that ends a run starts from [`revealed`] (`kept_tabs.rs`'s `act_2`).
 pub(crate) fn all_lines_open(r: &crate::Rules) -> crate::GameState {
     let mut g = logic_open(r);
     open_meta(&mut g);
@@ -269,7 +271,7 @@ pub(crate) fn outcomes(g: &crate::GameState) -> Vec<Option<crate::state::LineOut
 // The golden constants: update all four together on a `RULES_REVISION` bump
 // with `python scripts/set_golden.py` (it also sets `GOLDEN_*` in
 // scripts/wasm-smoke.mjs); never type them (docs/rules-changes.md).
-const GOLDEN_REVISION: u32 = 239;
+const GOLDEN_REVISION: u32 = 240;
 const GOLDEN_FINGERPRINT: &str = "de028bd6c03fba32";
 const GOLDEN_CONTENT_HASH: &str = "a0f52b8b27f37bf3";
 const GOLDEN_CONFIG_HASH: &str = "2e1bd02ddb90cd1d";

@@ -23,7 +23,7 @@
 // the view's own inside `.block-lines`. For a check of the Programs view (461): a line's shortfall shows only on the day it ran, so
 // jump a day at a time until `programs[i].outcomes[k]` is 'failed'; `load ... into this` is
 // skipped while the tab has unsaved edits, so save it to the Library first (saveProgram). A new run
-// starts with empty tabs but for the startup program: over several runs, save it and mark it
+// keeps its tabs, less what the startup program loads over (549): over several runs, save it and mark it
 // (`loadout-menu-N`, then `loadout-startup-N`).
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';

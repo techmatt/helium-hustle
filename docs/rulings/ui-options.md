@@ -56,7 +56,7 @@ as built: [rules/cheats.md](../rules/cheats.md); the Menu as built: [ui/menu.md]
   previous, and each game speed the speed bar offers (1x, 3x, 10x, 50x, 200x; only those
   unlocked). It applies at the start of every new run (a retirement by hand, forced, or by
   a program's `retire` line; a fall or a won timeline alike), on the new run's first day
-  with the startup program already loaded and before any line runs. A chosen speed the new
+  with the startup program already loaded (549: unless Program A has unsaved edits) and before any line runs. A chosen speed the new
   run does not have falls to the fastest it has. The live autoplayer ignores the setting
   (it keeps its speed). A program's later `set speed` line works as before. Stored as the
   other Settings are. *Defaults (435):* the run summary still shows, and its Continue

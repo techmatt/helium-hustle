@@ -57,6 +57,8 @@ other end. All programs share them.
   it takes the new line's start value.
 - **The values are the save's**, never the Library's or an exported program's: a new game starts from
   the lines.
+- **A new run's tabs still hold their `var` lines** (549), so a plain `var` starts over at its start value
+  at once, its program loaded again or not.
 - **To do something once a run** (`COUNT = COUNT + 1`), a line needs a condition: `if run day = 0`, a
   run's first day being day 0, as the startup program's first instruction, which runs that day.
 

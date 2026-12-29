@@ -7,8 +7,12 @@ run, and overclocks, are in [commands.md](commands.md); when programs run: [the 
 
 **Programs.** There are `program_count` programs (0-based in actions). Each holds a queue of
 lines (one instruction each, below), a pointer (line, and days done on a repeated command
-line) and a number of assigned processors. A new run gives every program an empty queue
-and puts `start_processors` on the first (436); the rest start free.
+line) and a number of assigned processors.
+
+**Across runs** (549, Matt). A new run, however the last one ended, keeps every tab: its lines, how they
+stand against the Library, its source or inline mark, its draft flag and its undoable clears. Each program starts
+from its top (`Program::rewind`: no days done, no pass results or notes), `start_processors` go on
+the first (436) and the rest start free. A kept line this run has locked is skipped as any locked line.
 
 **Processors.** All programs together may hold at most the processors the *active* Data
 Centers grant (1 each, a Cryo Data Center 3, paid or not) plus the Cortex's `processors_add`. When that drops (a Data Center sold or set inactive),
@@ -62,7 +66,7 @@ panel readings (Ideology rank, Tech level), Metaprogramming's and `research chea
 standing where such a value goes, declared by `var` lines at the top of a program, set by `X = value` lines, opened by Metaprogramming: [programs-variables.md](programs-variables.md).
 
 **Startup program** (Metaprogramming): one saved program loaded into the first tab at the start of
-every run: [programs-startup.md](programs-startup.md).
+every run, unless that tab has unsaved edits (549): [programs-startup.md](programs-startup.md).
 
 **The library** (saved programs, a tab's unsaved edits, and the editor's career-wide lists):
 [programs-library.md](programs-library.md).

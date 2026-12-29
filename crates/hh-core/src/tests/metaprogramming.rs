@@ -62,7 +62,7 @@ fn a_kept_research_is_owned_for_good_and_metaprogramming_is_left_to_buy() {
     assert!(r.view(&g).if_open, "kept through a fall");
 }
 
-/// The startup program loads into the first tab at every run's start: after a retirement
+/// The startup program loads into the first tab (no unsaved edits in it) at every run's start: after a retirement
 /// and after a fall alike; before Metaprogramming none can be marked.
 #[test]
 fn the_startup_program_loads_after_a_retirement_and_after_a_fall() {
@@ -274,6 +274,8 @@ fn the_language_opens_through_its_researches() {
     r.advance(&mut g, 2);
     assert_eq!(g.run.programs[1].entries, saved, "the same line loads");
     r.apply(&mut g, &Action::SetStartup { loadout: Some(0) }).unwrap();
+    // 549: it never loads over unsaved edits.
+    r.apply(&mut g, &Action::SaveLoadout { program: 0, slot: None, name: "Main".into() }).unwrap();
     retire(&r, &mut g);
     assert_eq!(g.run.programs[0].entries, saved, "the startup program");
     reach_arrival(&r, &mut g);

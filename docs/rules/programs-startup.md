@@ -13,8 +13,13 @@ earlier slot moves it up with its slot.
 
 At the start of every run (`timeline::run_start`, a new run's step 13 in
 [career.md](career.md): after a retirement, a fall or a won timeline alike) with Metaprogramming, the startup program loads
-into the first tab (Program A), as `load_loadout` does (a load the tab can't take leaves it
-empty). Processors are as in any new run (436: one on Program A, the rest free,
+into the first tab (Program A), as `load_loadout` does (a load the tab can't take leaves it as it
+was). **Never over unsaved edits** (549, Matt; `programs::load_startup`): while Program A has some (395's, a Text
+draft included), it keeps and runs its own lines, and its light is yellow with "Program A has
+unsaved edits" from the run's first day until it has none (saved, loaded over, cleared or edited
+back: `Program.startup_held`); a program failing every run still shows red, with that reason too. Unsaved lines that are the startup
+program's own, with no draft over them, aren't held back, as for a `load` line. With none marked, Program A runs what it
+holds. The Retirement panel lists the startup program only where it will load. Processors are as in any new run (436: one on Program A, the rest free,
 [programs.md](programs.md)), so a startup program that wants more takes them with its own
 `assign processors A <N>` line, its first, say; its lines take their days like any program's. The view's `startup` and `meta_open`; the Library's Load/Save list shows a
 Startup button per saved program once Metaprogramming is researched and a "startup" tag on the marked
@@ -25,8 +30,8 @@ engine's rule above unchanged). The page keeps the marked slot beside its librar
 (`hh.library.startup`; `store.ts` `keepStartupMark`) and, on every game it loads (a named
 save, an autosave, a restart point, "New game from…", an imported save, a backup's game),
 sends one `set_startup` when that game's mark differs. So the program chosen last stays
-the startup program, none included; what the loaded run's Program A holds stays until the
-next run's start loads it, but for a **"New game from…" start** (476: Act 2 start, Mid-Act 2): as it opens, before its first day, the page loads the marked program into Program A
+the startup program, none included; what the loaded run's Program A holds stays at least until the
+next run's start, but for a **"New game from…" start** (476: Act 2 start, Mid-Act 2): as it opens, before its first day, the page loads the marked program into Program A
 by one `load_loadout`, the Library's Load (the tab counts as saved), also
 with no Metaprogramming (its Metaprogramming lines locked and skipped); with none marked,
 Program A stays as the start has it. A loaded game with no Metaprogramming takes no mark (the action is

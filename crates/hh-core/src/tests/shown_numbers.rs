@@ -237,7 +237,8 @@ fn starts_as_shown(r: &Rules, g: &GameState) -> Vec<StartRow> {
         content().research.iter().filter(|x| crate::modules::research::owned(&h, x)).map(|x| x.id.clone()).collect();
     assert_eq!(of("research").into_keys().collect::<std::collections::BTreeSet<_>>(), researched);
     assert_eq!(of("ideology"), held(&h.run.ideology));
-    assert_eq!(of("program").len(), usize::from(!h.run.programs[0].entries.is_empty()));
+    let started = h.career.startup.is_some() && h.run.programs[0].source == h.career.startup;
+    assert_eq!(of("program").len(), usize::from(started));
     for row in &rows {
         assert_eq!(row.parts.iter().fold(Fx::ZERO, |a, p| a + p.amount), row.amount, "{row:?}");
         assert!(row.parts.iter().all(|p| !p.label.is_empty() && !p.label.contains('_')), "{row:?}");

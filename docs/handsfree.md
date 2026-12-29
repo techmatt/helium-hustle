@@ -106,7 +106,7 @@ Industry to Aerospace).
 - **The old start (`--old-start`, 294's)** grants only Programming and Conditional Logic;
   the rest must be earned. The hand buys Metaprogramming once it has the science. Until then
   it does only what that research's lines would do. At each run's start it loads the startup
-  program into Program A, its processors as the run started (one on A). At each look it plays
+  program into Program A and empties the other tabs (549), its processors as the run started (one on A). At each look it plays
   the lines Metaprogramming still locks, as if open: `focus`, `pick`, `send science`, the
   loads (but not inline code), `assign processors` and `retire`, and the `research` lines of a locked `if` (or its
   `else`) reading the timeline, the run number, a `%` or a variable. A command or a `build` in

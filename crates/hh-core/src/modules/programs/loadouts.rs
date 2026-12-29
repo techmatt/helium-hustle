@@ -61,8 +61,8 @@ pub fn save_loadout(r: &Rules, g: &mut GameState, program: u32, slot: Option<u32
 
 /// Replaces a program's lines with a loadout's ([`super::set_program`]: what this run
 /// hasn't unlocked yet loads, and is passed over free when run). (524) The variables its `var` lines
-/// declare are read with it. This is the Library's Load and a run's startup load, which
-/// replace whatever the tab holds; a program's `load` line asks [`super::load_blocked`] first.
+/// declare are read with it. This is the Library's Load, which replaces whatever the tab holds; a
+/// program's `load` line asks [`super::load_blocked`] first, and a run's start [`load_startup`].
 pub fn load_loadout(r: &Rules, g: &mut GameState, loadout: u32, program: u32) -> Result<(), String> {
     let l = loadout_mut(g, loadout)?.clone();
     // (487) A line whose variable has another type here loads as text, red.
@@ -76,6 +76,31 @@ pub fn load_loadout(r: &Rules, g: &mut GameState, loadout: u32, program: u32) ->
     p.cleared.clear();
     super::variables::refresh(r, g);
     Ok(())
+}
+
+/// A run's start (293): the startup program, once one is marked and Metaprogramming owned, loads
+/// into the first tab as a program's `load` line would (549): never over unsaved edits
+/// ([`Program::unsaved`]), which stay and run, the tab's light saying so (`Program::startup_held`);
+/// one whose lines are the startup program's all the same, with no Text draft over them, is not held back. One the
+/// tab can't take (a malformed line) loads nothing. Then every tab's variables are read, the kept tabs' too.
+pub fn load_startup(r: &Rules, g: &mut GameState) {
+    if let Some(loadout) = g.career.startup.filter(|_| super::meta_open(g)) {
+        if g.run.programs.first().is_some_and(Program::unsaved) {
+            // The tab stays, so its variables are declared before its lines are compared.
+            super::variables::refresh(r, g);
+            if !g.run.programs[0].draft && super::holds_loadout(r, g, loadout, 0) {
+                super::interpreter::held_source(r, g, &super::Loading::Library(loadout), 0);
+            } else {
+                g.run.programs[0].startup_held = true;
+            }
+        } else {
+            let mut h = g.clone();
+            if load_loadout(r, &mut h, loadout, 0).is_ok() {
+                *g = h;
+            }
+        }
+    }
+    super::variables::refresh(r, g);
 }
 
 /// (410) Replaces a program's lines with inline lines (an inline `load {...} into` line),
@@ -149,7 +174,7 @@ pub fn import_library(r: &Rules, g: &mut GameState, library: &[Loadout]) -> Resu
 }
 
 /// Marks a saved program as the startup program (`None`: none), which loads into the first
-/// tab at every run's start (293). Needs Metaprogramming.
+/// tab at every run's start (293), unless the tab has unsaved edits (549). Needs Metaprogramming.
 pub fn set_startup(g: &mut GameState, loadout: Option<u32>) -> Result<(), String> {
     if !super::meta_open(g) {
         return Err(format!("startup program: {}", super::META_LOCKED));

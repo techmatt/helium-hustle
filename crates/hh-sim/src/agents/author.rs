@@ -1076,9 +1076,10 @@ impl Author {
         p.set_seats(&cur, &procs);
     }
 
-    /// At a new run (its side programs still empty), loads each saved side
-    /// program into its slot: the Dream watch, fund, market, and the build
-    /// order unless the last run rewrote it. Processors come as it gains them.
+    /// At a new run, loads each saved side program into its slot if that tab is
+    /// empty (549: a tab keeps last run's lines, so one never written yet): the
+    /// Dream watch, fund, market, and the build order unless the last run
+    /// rewrote it. Processors come as it gains them.
     fn load_at_reset(&self, p: &mut Player) {
         // The slots `programs` uses (a directive can move main and Dream).
         let (main, dream) = self.dir.program_slots(p.view().programs.len());

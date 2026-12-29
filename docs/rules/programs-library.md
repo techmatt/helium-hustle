@@ -22,8 +22,9 @@ own and stays unsaved, 493: any other takes the load's); `set_program` and
 `edit_program` are edits. (398) A tab also has unsaved edits, empty or not, while
 `Program.draft` is set: the page's Text editor holds a draft of it not applied yet
 (`set_program_draft`, sent when that changes; no program edit). The `load` verb never replaces unsaved edits
-([programs-verbs.md](programs-verbs.md)), its inline form (410) and a load into `this` (442, the line's own tab) included; `load_loadout` always replaces. A new run's tabs
-start empty, `never`.
+([programs-verbs.md](programs-verbs.md)), its inline form (410) and a load into `this` (442, the line's own tab) included; `load_loadout` always replaces, and a run's
+start loads the startup program over saved lines only (549, [programs-startup.md](programs-startup.md)). A new run's tabs
+stand as they did; a new game's start empty, `never`.
 
 **An emptied tab is a cleared tab (443).** An edit (`set_program`, `edit_program`), or a program's
 `load {} into` line (491, which also sets its processors to 0), that takes a tab's last lines leaves it as if nothing was ever loaded: `never`, no source, no inline mark;

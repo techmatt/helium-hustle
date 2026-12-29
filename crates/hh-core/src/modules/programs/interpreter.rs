@@ -747,7 +747,7 @@ fn load_lines(r: &Rules, g: &mut GameState, what: &Loading, tab: u32) -> Result<
 /// load's lines, so the tab is saved, as if loaded. (492) Where only the blank lines differ, a tab with
 /// unsaved edits keeps them, still unsaved; (493) one without takes the load's, and stays saved.
 /// (491) `load {}` changes nothing: a cleared tab has no source, no mark and nothing saved.
-fn held_source(r: &Rules, g: &mut GameState, what: &Loading, t: u32) {
+pub(super) fn held_source(r: &Rules, g: &mut GameState, what: &Loading, t: u32) {
     if matches!(what, Loading::Inline(lines) if lines.is_empty()) {
         return;
     }
@@ -764,7 +764,11 @@ fn held_source(r: &Rules, g: &mut GameState, what: &Loading, t: u32) {
     if !p.unsaved() {
         p.entries.clone_from(&copy);
     }
-    p.saved = if p.entries == copy { Saved::Same } else { Saved::Was(copy) };
+    if p.entries == copy {
+        p.mark_saved();
+    } else {
+        p.saved = Saved::Was(copy);
+    }
     match what {
         _ if kept => {}
         Loading::Library(at) => {

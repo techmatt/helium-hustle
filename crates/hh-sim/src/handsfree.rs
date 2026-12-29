@@ -118,7 +118,7 @@ pub struct HandsFree {
 
 impl HandsFree {
     /// (532) A plain set's one act a run, on its first day: the program into Program A, every
-    /// processor on it, the other tabs left empty.
+    /// processor on it, none on the other tabs.
     fn place(&mut self, p: &mut Player) {
         let g = p.state();
         let key = Self::run_key(g);
@@ -181,8 +181,8 @@ impl Agent for HandsFree {
         }
         let key = Self::run_key(g);
         if self.loaded != Some(key) {
-            // A run's start: the startup program into Program A, the other tabs empty (a new
-            // run's are; at the hand-over they are cleared to be sure). Processors as the game
+            // A run's start: the startup program into Program A, the other tabs emptied (549: a
+            // new run keeps them). Processors as the game
             // starts a run (436): `start_processors` on A, the rest free for the set's own
             // `assign processors` lines. A new run has them so already; the hand-over's run,
             // which the generalist seated, is set to it.
@@ -190,13 +190,10 @@ impl Agent for HandsFree {
             self.loaded = Some(key);
             let at = prog::loadout_named(p.state(), Some(self.startup.as_str()))
                 .expect("the startup program is in the library");
-            if first {
-                let n = p.state().run.programs.len() as u32;
-                for t in 1..n {
-                    let _ = p.apply(&Action::SetProcessors { program: t, processors: 0 });
-                    p.apply(&Action::SetProgram { program: t, entries: Vec::new() })
-                        .expect("an empty program is taken");
-                }
+            let n = p.state().run.programs.len() as u32;
+            for t in 1..n {
+                let _ = p.apply(&Action::SetProcessors { program: t, processors: 0 });
+                p.apply(&Action::SetProgram { program: t, entries: Vec::new() }).expect("an empty program is taken");
             }
             p.apply(&Action::LoadLoadout { loadout: at, program: 0 }).expect("the startup program loads");
             if first {

@@ -2,8 +2,9 @@
 # Hypervisor: the startup mark reloads it into Program A at every run's start, one processor on
 # it. It loads its Cortex setup, sets Focus, shuts the science funnel the last run left open
 # (the economy opens it again at FUNNEL_DAY) and chains the earner (B), the shipper (C) and
-# the economy (A). A program moves one line a day, so the seats come first, then the tab that
-# takes every spare processor. C takes one processor, B the rest of those the run opens with; C
+# the economy (A). A program moves one line a day, so the earner comes first, then the seats, in
+# one line: C keeps the last run's lines (549), and seated alone it would take every free
+# processor. C takes one processor, B the rest of those the run opens with; C
 # then takes every one the run gains.
 # Cortex: logic-root's processors, then logistics-head: its 500 credits and 100 of each good at
 # every run's start are what a run opens on (without them a run sits at 0 energy on one panel).
@@ -15,9 +16,8 @@ var SPACE_RUN = 6
 
 @cortex logic-root, logistics-head, serenity-cap, vigilance-nationalist, rhetoric-income, rhetoric-prices, logistics-steady, vigilance-titanium, vigilance-concern, logistics-gather, logistics-power#0, rhetoric-cloud, rhetoric-fund, rhetoric-ranks#1, logic-research, logic-rational, logic-science#0, serenity-humanist
 load talents "hypervisor"
-assign processors 3 1
 load "earn" into 2
-assign processors 2 all
+assign processors 3 1, 2 all
 load "ship" into 3
 if timeline >= SPACE_TIMELINE and run number >= SPACE_RUN
   focus space

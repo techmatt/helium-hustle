@@ -8,8 +8,8 @@ panel and its rows: [programs-panels.md](programs-panels.md).
   in the Programs view's Library panel, the right column an Editor link; the library is the
   player's, not a save's, since 396: [ui/programs.md](../ui/programs.md), [ui-options.md](ui-options.md)).
   A saved program goes into a library that persists across retirements (career state), so a player keeps
-  programs for different stages and loads one into any program tab. Programs still empty on
-  retirement; loading is how they come back. **No cap (Matt, Dec 14; 360):** programs (and
+  programs for different stages and loads one into any program tab. The tabs themselves stay too
+  (549, [programs-tabs.md](programs-tabs.md)). **No cap (Matt, Dec 14; 360):** programs (and
   talent setups) save without limit, the list scrolling. *Defaults (035):* a display-name
   length (`loadout_name_max`), loading leaves processors as assigned; the buttons are open from run 1.
 - **Saving under a held name overwrites (Matt, Dec 17; 389).** In the program library and

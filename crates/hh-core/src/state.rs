@@ -661,7 +661,7 @@ pub struct Career {
     #[serde(default, skip_serializing, deserialize_with = "dropped")]
     pub variables: (),
     /// The startup program (293; Metaprogramming's): the library slot that loads into the first
-    /// tab at every run's start. Kept across retirements and timelines; absent while none.
+    /// tab at every run's start, unless the tab has unsaved edits (549). Kept across retirements and timelines; absent while none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub startup: Option<u32>,
     /// Ideology scores carried into the next run: a retirement keeps them,

@@ -495,7 +495,10 @@ fn the_list_always_matches_the_programs() {
             if rng.below(20) == 0 {
                 variables::end(&mut g.run, if rng.below(2) == 0 { VarLife::Run } else { VarLife::Timeline });
                 new_run(&r, &mut g);
-                assert!(g.run.kept.values().all(|k| k.life != VarLife::Run));
+                // 549: the kept tabs declare theirs again, from the start value.
+                for (n, _) in g.run.kept.iter().filter(|(_, k)| k.life == VarLife::Run) {
+                    assert_eq!(g.run.variables[n], g.run.declared[n].start, "{n}");
+                }
             }
             let at = format!("seed {seed}, step {step}, {act:?}");
             assert_eq!(g.run.declared, variables::walk(&r, &g, &[]).declared, "{at}");

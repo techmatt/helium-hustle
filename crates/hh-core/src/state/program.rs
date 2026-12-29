@@ -1334,6 +1334,11 @@ pub struct Program {
     /// that puts lines in the tab drops them.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub cleared: Vec<Cleared>,
+    /// (549) Display only: the startup program did not load over this tab's unsaved edits at the
+    /// run's start (`programs::load_startup`), so its light is yellow and says why while it has
+    /// them. Gone once it has none ([`Program::settle_startup`]).
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub startup_held: bool,
     /// (413) Display only, never saved and never compared: each line's last result this
     /// pass ([`LineResults`]).
     #[serde(skip)]
@@ -1590,6 +1595,13 @@ impl Program {
             self.unload();
             self.cleared.push(c);
         }
+        self.settle_startup();
+    }
+
+    /// (549) After an edit, an undo or a draft's end: a tab with no unsaved edits left no longer
+    /// holds the startup program back.
+    pub fn settle_startup(&mut self) {
+        self.startup_held &= self.unsaved();
     }
 
     /// The tab's source and its undoable clears' (443), to follow the Library's slots.
@@ -1600,6 +1612,19 @@ impl Program {
     /// (395) The lines now are the ones last loaded or saved.
     pub fn mark_saved(&mut self) {
         self.saved = Saved::Same;
+        self.startup_held = false;
+    }
+
+    /// Back to the top with nothing done and no line's result: Restart (377) and (549) a new
+    /// run's start. The lines and how they stand against the Library stay.
+    pub fn rewind(&mut self) {
+        self.entry = self.top() as u32;
+        self.step = 0;
+        self.repeats.clear();
+        self.unfinished.clear();
+        self.else_if = None;
+        // (413) A fresh pass: no line has a result.
+        self.results = LineResults::default();
     }
 }
 

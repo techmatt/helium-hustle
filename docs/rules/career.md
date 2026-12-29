@@ -104,10 +104,11 @@ first day. A forced retirement and a program's `retire` follow the day's own che
 8. Live `starting_research` project rewards' items counted as bought
    (`projects::starting_research`; [research.md](research.md)).
 9. Derived resources and pads refreshed (processors from Data Centers, a pad per Launch Pad).
-10. Empty programs, one processor on Program A (`start_processors`) and the rest free
-    (436, [programs.md](programs.md)), in every new run: a retirement by hand, forced or by
+10. The program tabs stay as they were (549, [programs.md](programs.md), *Across runs*), each
+    from its top, with one processor on Program A (`start_processors`) and the rest free
+    (436), in every new run: a retirement by hand, forced or by
     a program's `retire`, a fall, a won timeline, Act 2's first run. Program variables start
-    over (328), each taking its `var` line's value when its program is first there, but (527) a
+    over (328), each taking its `var` line's value, but (527) a
     `timeline var`'s and a `forever var`'s value stays
     ([programs-variables.md](programs-variables.md)).
 11. Fresh markets: a new swing each, every demand level at rest ([demand.md](demand.md)), no
@@ -116,7 +117,7 @@ first day. A forced retirement and a program's `retire` follow the day's own che
 12. Boredom phase 1.
 13. The later acts' run start (`timeline::run_start`, [timeline.md](timeline.md)): a super
     timeline's carried resources (draft), then, once Metaprogramming is researched, the startup program
-    loaded into Program A ([programs-startup.md](programs-startup.md)).
+    loaded into Program A unless it has unsaved edits (549, [programs-startup.md](programs-startup.md)).
 14. The Cortex: every active start-of-run talent pays (`cortex::run_start`), then waiting
     additions start (`cortex::promote`, [cortex.md](cortex.md)).
 

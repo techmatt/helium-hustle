@@ -553,8 +553,9 @@ fn a_loadout_saved_in_one_run_loads_and_runs_in_the_next() {
     save(&mut g, None, "  Opening  ").unwrap();
     assert_eq!(g.career.library[0].name, "Opening", "trimmed");
     crate::modules::career::retire(&r, &mut g, false);
-    assert!(g.run.programs[0].entries.is_empty(), "programs still empty on retirement");
+    assert_eq!(g.run.programs[0].entries, lines, "549: the tab stays");
     assert_eq!(r.view(&g).library.len(), 1, "the library is career state");
+    r.apply(&mut g, &Action::SetProgram { program: 0, entries: Vec::new() }).unwrap();
     r.apply(&mut g, &Action::LoadLoadout { loadout: 0, program: 0 }).unwrap();
     assert_eq!(g.run.programs[0].entries, lines);
     r.advance(&mut g, 2);
@@ -908,7 +909,6 @@ fn the_unlock_is_a_career_first_kept_across_retirement() {
     crate::modules::career::retire(&r, &mut g, false);
     assert_eq!(g.owned("data_center"), 1);
     assert!(r.view(&g).program_logic, "kept in run 2");
-    assert!(g.run.programs.iter().all(|p| p.entries.is_empty()), "programs still empty on retirement");
 }
 
 #[test]
