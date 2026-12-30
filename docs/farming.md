@@ -7,17 +7,31 @@ less each career's wall time. The contract is `[remote]` in the control folder's
 `conductor.toml` (conductor's `docs/remote-workers.md`, *The project contract*); this page is
 the repo's side of it (308).
 
+## A before/after read: all of one side, then the other
+
+**Never alternate two commits.** Each switch, going back included, rebuilds the farm tree where their build inputs
+differ: 587's 12 farms took ~27 min for ~10 min of play, 430's 33 alternating calls ~45 min against ~7 for 17 at one
+commit. Copy this to `out/<item>/pair.sh`, put **every** call of the read (each tier, ideology and batch) in `calls`,
+and run it once, `sh out/<item>/pair.sh before=SHA after=SHA` (shas, never `HEAD`):
+
+```sh
+calls() {  # $1 the sha, $2 its side's name
+  farm-seeds --at $1 1 12 out/<item>/$2.medium.jsonl timelines --timelines 2 --player medium --json &&
+  farm-seeds --at $1 1 12 out/<item>/$2.skilled.jsonl timelines --timelines 2 --player skilled --json
+}
+for side; do calls ${side#*=} ${side%%=*} || exit 1; done
+```
+
+- The change isn't committed yet: the before side needs nothing from it, so farm it now, in the background
+  (`before=SHA` alone), and `after=SHA` once its commit is final. A fix after the read reruns only `after=SHA`.
+- Two sides that differ by a number or a knob need no second commit (below).
+
 ## How a tuning item farms a read
 
 The order that keeps a worker busy (449):
 
-- A before/after read's before side depends on nothing in the item: farm it first, in the
-  background, while the change is written.
-- Right after a commit you will farm, fire a two-seed farm of it before the tests, so its bundle
-  is built when the real read starts.
-- Farm all of one commit's calls, then the other's, never alternating: a call at a different
-  commit switches the farm tree and its build (430: 33 one-seed calls alternating two commits
-  took ~45 min, 17 at one commit ~7).
+- Right after a commit you will farm, and once no farm at another commit is left to run, fire a
+  two-seed farm of it before the tests, so its bundle is built when the real read starts.
 - No heavy build or test lane on the main box while a farm runs, where the order allows.
 
 **Plan around the bundle build (Matt, Dec 28; 544, 557).** Each new state of the Rust, `content/` or
@@ -28,8 +42,7 @@ built one or after `Cargo.toml` or the compiler changes). The main box waits up 
 without the laptop. So:
 
 - **Few commits, many calls.** The first call at a commit with an engine edit spends ~2 min before play
-  (557: 190 s for 12 seeds, ~310 s with the old bundle build), the next ones at it none. Put every tier and
-  batch at one sha, in one script.
+  (557: 190 s for 12 seeds), the next ones at it none.
 - **A change in a number needs no commit:** `--content-set FILE.ID.PATH=VALUE`, `--battle-config F`,
   `--config F` or `--knobs` plays it on the bundle already built.
   A `--set` or `--knobs` arm shares the laptop; a `--content-set` arm must be `--native-only` (576: 24 medium or skilled seeds of
@@ -65,14 +78,12 @@ The steps:
 
    Plain `farm-seeds` (no `--at`) farms the **working tree as it stands at each call**,
    uncommitted edits copied in (with a warning): an edit made while a script of several farms
-   runs reaches its later arms (327; 363 reran a farm for it), and each call on a changed tree
+   runs reaches its later arms (327), and each call on a changed tree
    waits for a new wasm bundle (340). With `--at HEAD` the working tree may be edited while a
-   farm runs, but HEAD is read as each farm starts: a script of several farms passes one sha
-   (`--at $(git rev-parse HEAD)`), or a commit made mid-script reaches its later arms (385).
-   Use plain `farm-seeds` only to farm an uncommitted change on purpose. (Making
-   the last commit conductor's default is conductor's change, not the repo's.)
-   Its last stderr line says where the shards ran. `farm-seeds --at <commit> …` farms another
-   commit (a paired read's old side); `--native-only` keeps a job off the browsers;
+   farm runs, but HEAD is read as each farm starts: a script of several farms reads the sha once,
+   at its top, or a commit made mid-script reaches its later arms (385).
+   Use plain `farm-seeds` only to farm an uncommitted change on purpose.
+   Its last stderr line says where the shards ran. `--native-only` keeps a job off the browsers;
    `--shard-seeds N` puts N seeds in a shard, so a batch on the main box alone takes fewer
    threads (311: 12 handsfree seeds × 8 timelines in 3 shards, ~130 s with no wins). With
    another item running beside you, pass it (330: 24 seeds at `--shard-seeds 8`, 3 threads;
@@ -85,8 +96,7 @@ The steps:
    --timelines 2`; seeds with no state fail), each played on under its own saved config or,
    with `--config F`, under F; `--save` can't farm. Every file under a `farm/` folder goes
    into each later bundle, and a late-timeline state runs to megabytes (a debug checkpoint's
-   ~2 MB): commit only the states the read uses, and with many, `--native-only`. Compare a player's variants as knob arms (`--knobs`)
-   farmed from one commit, not as commits apart: one bundle, one build (325, 330).
+   ~2 MB): commit only the states the read uses, and with many, `--native-only`.
    `farm-seeds --cancel` stops this item's farms. Run it after conductor's `stop` on a multi-arm farm
    script too: the script ends, the farm-seeds job it was on goes on (335, 519).
 3. Print the table: `hh-sim farm --table out/<item>/set.jsonl`. For handsfree that is each
@@ -139,13 +149,8 @@ keeps a small job local, and the first rate guess); the planner owns both.
 - **A job of no more shards than the main box's slots** (`main_slots`) can stay whole on the
   main box: placement gives a shard to the slot expected to finish it first, by the rates it
   has measured. A read sized past that reaches the laptop.
-- **The first farm of a commit** builds the bundle first; the main box waits a while for it,
-  then starts alone; a commit that changes a build input first builds the native `hh-sim` in the farm
-  tree, before its job starts (so arms that differ by a number go through `hh-sim ab`, one commit). Later jobs on that commit start at once, until a
-  call at another commit re-syncs the free farm tree: a switch between commits whose build
-  inputs differ rebuilds, going back included (~2 min each). The bundle's key hashes the
-  build inputs, `experiments/results/*/farm/` among them: commit every arm config of a sweep
-  together, before its first farm, or each commit rebuilds it.
+- **The bundle's key** hashes the build inputs, `experiments/results/*/farm/` among them: commit
+  every arm config of a sweep together, before its first farm, or each commit rebuilds it.
 - **Run one job at a time.** Two jobs started together split the shards, and the second's go
   to the main box while the laptop is busy (339). `--shard-seeds 3` keeps a 24-seed read
   mostly on the laptop.
