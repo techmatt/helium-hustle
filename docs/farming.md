@@ -100,6 +100,8 @@ The steps:
    timeline by timeline, for any measure in the records (`win NAME=FILE ...`: each read's first win).
    A career that ran out of ticks short of the timelines asked for (a stalled one) carries `stopped`
    (513): the table and `falls.py` both count these and list each one's timeline, day and quest.
+   A `timelines` table and `farm_pair.py` end with the tools a tier stopped using, if any (575;
+   [simulator.md](simulator.md)).
 
 Seeds are spent as in any read: a fresh read takes them from the ledger ([seeds.md](seeds.md)).
 A read that needs every seed's score at once (`handsfree --stop-losing`) can't farm.

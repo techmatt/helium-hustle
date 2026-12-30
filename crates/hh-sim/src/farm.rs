@@ -46,6 +46,9 @@ struct Record<'a> {
     /// `career` holds its own).
     #[serde(skip_serializing_if = "Option::is_none")]
     stopped: Option<timelines::Stopped>,
+    /// timelines (575): how much the career used of each tool its tier knows (a `career` holds its own).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    tools: Vec<timelines::ToolUse>,
     /// generalist (519): the players, by name and spec, and each one's career on the seed.
     #[serde(skip_serializing_if = "Option::is_none")]
     players: Option<&'a [(String, String)]>,
@@ -63,6 +66,8 @@ struct Line {
     cap: Option<u32>,
     length: Option<String>,
     stopped: Option<timelines::Stopped>,
+    #[serde(default)]
+    tools: Vec<timelines::ToolUse>,
     players: Option<Vec<(String, String)>>,
     act1: Option<Vec<readout::Career>>,
 }
@@ -122,6 +127,7 @@ fn play(first: u64, count: u64, args: &[String], threads: usize) -> Result<Strin
                 } else {
                     rec.text = Some(timelines::text(&r, &c, false));
                     rec.stopped = c.stopped;
+                    rec.tools = c.tools;
                 }
                 out.push_str(&line(&rec));
             }
@@ -173,7 +179,8 @@ fn play(first: u64, count: u64, args: &[String], threads: usize) -> Result<Strin
 
 /// The read's records as the plain command prints them: each seed's text in order,
 /// handsfree's mean-score line after more than one (`handsfree::mean_line`, the same code), and
-/// (513) the careers that fell short of the timelines asked for, each with where it stopped.
+/// (513) the careers that fell short of the timelines asked for, each with where it stopped, then
+/// (575) the tools a tier knows and the whole read never used, or hardly.
 pub fn table(text: &str) -> Result<String, String> {
     let mut out = String::new();
     let mut lines = Vec::new();
@@ -213,6 +220,7 @@ pub fn table(text: &str) -> Result<String, String> {
     if !short.is_empty() {
         out.push_str(&format!("{} of {} careers fell short:\n{}", short.len(), lines.len(), short.concat()));
     }
+    out.push_str(&timelines::warnings(lines.iter().map(|l| l.tools.as_slice())));
     Ok(out)
 }
 
@@ -357,6 +365,28 @@ mod tests {
         let json = run_text(3, 1, &args(&format!("{a} --json")), 1, t.clone()).unwrap();
         assert!(json.contains("\"career\":{") && json.contains("\"wall_s\":0.0"));
         assert!(table(&json).is_err(), "json records have no text");
+    }
+
+    /// 575: a timelines table ends with one line for a tool the whole read's careers never used,
+    /// however many seeds, and none for one some seeds used enough.
+    #[test]
+    fn a_timelines_table_ends_with_the_unused_tools() {
+        let rec = |seed: u64, ships: i64| {
+            let u = |tool: &str, used: i64| timelines::ToolUse {
+                tier: "medium".into(),
+                tool: tool.into(),
+                unit: "built".into(),
+                used: hh_core::Fx::from_int(used),
+                least: hh_core::Fx::from_int(3),
+                timelines: 3,
+            };
+            let tools = vec![u("Arbitrage Engines", 0), u("ships", ships)];
+            line(&Record { seed, cmd: "timelines", text: Some(format!("seed {seed}\n")), tools, ..Record::default() })
+        };
+        assert_eq!(
+            table(&format!("{}{}", rec(1, 0), rec(2, 8))).unwrap(),
+            "seed 1\nseed 2\nwarning: Arbitrage Engines never used by medium: 0 built in 6 timelines\n"
+        );
     }
 
     /// Seeds, --stop-losing and unknown reads are refused; a file outside the tree is too.

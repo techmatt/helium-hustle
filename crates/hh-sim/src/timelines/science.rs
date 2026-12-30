@@ -32,6 +32,8 @@ pub struct ScienceRead {
     /// Full pad launches that removed boredom (the talent's), and the boredom they removed.
     pub eased: u32,
     pub eased_boredom: Fx,
+    /// Boredom Dream and Theorize removed (575).
+    pub relieved: Fx,
     /// The most Research Labs owned at once.
     pub labs_peak: u32,
 }
@@ -72,6 +74,11 @@ impl Tracker {
                 } else {
                     s.other += f.produced;
                 }
+            }
+        }
+        if let Some(by) = g.run.today.flows.get("boredom") {
+            for f in ["command:dream", "command:theorize"].iter().filter_map(|c| by.get(*c)) {
+                s.relieved += f.consumed;
             }
         }
         // (Steps are the day's relief over a step's; a step that found less boredom than it relieves goes

@@ -20,13 +20,16 @@ timeline (after `--stop-won` they are fewer each time: the `careers` row).
 many never won, the count by timeline, and the first timeline whose wave 1 was won.
 
 The measures are `MEASURES`, each read off one record of `falls` (hh-sim's `timelines::Fall`), so it is
-also the list of where a number sits in that JSON. Whether two reads are the same careers at all:
+also the list of where a number sits in that JSON. Both end with a line for each
+tool a side's tier knows and never used in the whole file, or hardly (docs/simulator.md, *A tool a tier
+stopped using*). Whether two reads are the same careers at all:
 scripts/farm_diff.py. Ships at the first win: scripts/falls.py.
 """
 
 import argparse
 import json
 import sys
+from math import ceil
 from pathlib import Path
 from statistics import mean, median, stdev
 
@@ -108,14 +111,30 @@ def measures(keys):
     return out
 
 
+# The lines `main` ends with, a side at a time.
+UNUSED = []
+
+
+def unused(name, tools):
+    """hh-sim's own lines (timelines/tools.rs's `warnings`), of a farmed `--json` file."""
+    for (tier, tool, unit), (used, least, timelines) in tools.items():
+        if used < least:
+            how = "hardly" if used else "never"
+            yield f"warning: {name}: {tool} {how} used by {tier}: {ceil(used)} {unit} in {timelines:g} timelines"
+
+
 def load(arg):
     """NAME=FILE: the name, and each seed's timelines by number."""
     name, eq, path = arg.partition("=")
     if not eq:
         sys.exit(f"{arg}: give NAME=FILE")
-    out = {}
+    out, tools = {}, {}
     for seed, r in careers(Path(path)).items():
         career = r.get("career") or r
+        for u in career.get("tools", []):
+            t = tools.setdefault((u["tier"], u["tool"], u["unit"]), [0, 0, 0])
+            for i, key in enumerate(("used", "least", "timelines")):
+                t[i] += float(u[key])
         falls = career.get("falls")
         if falls is None:
             sys.exit(f"{path}: seed {seed} has no `falls`: farm the read with --json")
@@ -128,6 +147,7 @@ def load(arg):
             if writes or f["end"]["number"] == 1:
                 f["end"].setdefault("insight_start", 0)
         out[seed] = {f["end"]["number"]: f for f in falls}
+    UNUSED.extend(unused(name, tools))
     return name, out
 
 
@@ -231,7 +251,9 @@ def main():
     args = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     if args.sides[0] == "win":
-        return wins([load(s) for s in args.sides[1:]])
+        wins([load(s) for s in args.sides[1:]])
+        print(*UNUSED, sep="\n", end="\n" if UNUSED else "")
+        return
     if len(args.sides) < 2:
         ap.error("give a base and at least one arm")
     base, *arms = [load(s) for s in args.sides]
@@ -239,6 +261,7 @@ def main():
         last = max(t for side in (base, arm) for c in side[1].values() for t in c)
         columns = [args.mean] if args.mean else [range(t, t + 1) for t in args.t or range(1, last + 1)]
         compare(base, arm, columns, measures(args.keys))
+    print(*UNUSED, sep="\n", end="\n" if UNUSED else "")
 
 
 if __name__ == "__main__":

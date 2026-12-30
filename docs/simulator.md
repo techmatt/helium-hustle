@@ -42,18 +42,8 @@ reached, quests, scout waves, research, projects), by calendar day: a retirement
 the calendar with no ticks played. Timeline 1's `ticks` start at the reveal, so a `trace` of
 the same career needs Act 1's ticks added to its `--max-ticks`.
 
-`late-row --row ROW --building B` (277) plays to timeline `--timeline` (2)'s start, grants
-Earth Tech row (or pick part) ROW by the `EarthTechRow` cheat, then plays `--days` twice from
-there, B allowed and barred (the `bar` knob), and prints credits, copies, Earth Tech made and
-fleet strength per side: a late row judged without reaching it. Driver:
-`experiments/results/277_balance_economy_dec5_content/late_rows.py`.
-
-`market` (528): what a steady seller's launches pay, for price tuning, a row for each
-combination of the lists given: `$S market --goods he3 --launches 46 --days 2395 --engines 0,2,4
---promotes 0,2 --credit-factor 1.25 --set speculators.engine_removal=0.5`. `--rate R` is full launches a
-day instead of a count. It prints the credits, those with no speculators, the share kept, and
-mean demand over the days and at the launches, through the engine's own rules and no others: no
-boredom, buildings or purchases, launches the only credits. About 0.3 s a row.
+`late-row` (277), a late Earth Tech row judged without reaching it, and `market` (528), what a steady
+seller's launches pay: [simulator-measuring.md](simulator-measuring.md), *A late row* and *A steady seller*.
 
 `playlog LOG` (a human's log) also prints **a table of its runs** (528): timeline,
 years, days, credits earned, credits, science and Insight left, launches by good, Arbitrage
@@ -78,6 +68,23 @@ play-log file that won't load prints its cause alone (exit 2). Documented elsewh
 less its wall times.
 `timelines` reads farm the same way (`--from` too, one state a seed by `{seed}`, 375), and so does `generalist` (519); candidate files go under `experiments/results/<item>/farm/`,
 committed first. The recipe, the records and the file tree: [farming.md](farming.md).
+
+## A tool a tier stopped using
+
+A `timelines` read of casual, medium, skilled or strong ends with a line for each tool the tier knows and the
+whole read never used, or hardly (575); nothing when all is well:
+
+    warning: Arbitrage Engines never used by skilled: 0 built in 3 timelines
+
+**Suspect weak play first:** a rules change moved a price or an estimate and the player stopped, as Promote did in 550;
+or its estimate was wrong, as the engines' was until 574. Look there before reading anything else. The tools, how each is counted, the least use and
+the disuse that is a finding (Promote, the Industry and Fringe tracks), each with its reason, are in
+`timelines/tools.rs`; clear a reason there once it stops holding. What a tier knows is read off its own knobs, so `--knobs engines=0`
+warns too. A `--from` state saved mid-timeline may warn falsely. Nothing gates on it.
+
+Farmed, `farm --table` prints the lines for the whole read, and `scripts/farm_pair.py` for each `--json`
+file (one alone: `win NAME=FILE`); a plain `--json` read prints them to stderr. `--lean` counts only what it keeps. **Disuse in an `ab` read goes
+unwarned:** read a player change once with `timelines` too.
 
 ## An A/B read (`ab`)
 

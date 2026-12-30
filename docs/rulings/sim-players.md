@@ -104,6 +104,8 @@ split from [sim.md](sim.md) (188). What each knob named here is (`table_hold`, `
   skilled, read level or worse, so no tier does. The **simple** player
   (`agents::SIMPLE_KNOBS`: two Helium-3 pads, one processor on Promote, no engines) is a measuring
   player for `hh-sim`, not a tier and not in the live autoplayer.
+  *Default (575):* a `timelines` read warns of a tool a tier knows and stopped using; weak play is the first suspect
+  ([../simulator.md](../simulator.md), *A tool a tier stopped using*).
 - **Programs in the current language (Matt, 2026-12-21; 433).** The players write programs
   with what the language now has where a line earns its place (processors repeat, `until
   done:`, `fund <x> up to rank K`, `buy land up to N`; `if` and `while` for medium and skilled

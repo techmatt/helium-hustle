@@ -132,3 +132,20 @@ recipes for reads against another revision: [experiments.md](experiments.md).
 
 The **seed ledger** (fresh seeds for a read that must not be tuned on, the spent ranges
 and the dev seeds): [seeds.md](seeds.md), read and moved by `python scripts/seeds.py`.
+
+## A late row
+
+`late-row --row ROW --building B` (277) plays to timeline `--timeline` (2)'s start, grants
+Earth Tech row (or pick part) ROW by the `EarthTechRow` cheat, then plays `--days` twice from
+there, B allowed and barred (the `bar` knob), and prints credits, copies, Earth Tech made and
+fleet strength per side: a late row judged without reaching it. Driver:
+`experiments/results/277_balance_economy_dec5_content/late_rows.py`.
+
+## A steady seller
+
+`market` (528): what a steady seller's launches pay, for price tuning, a row for each
+combination of the lists given: `$S market --goods he3 --launches 46 --days 2395 --engines 0,2,4
+--promotes 0,2 --credit-factor 1.25 --set speculators.engine_removal=0.5`. `--rate R` is full launches a
+day instead of a count. It prints the credits, those with no speculators, the share kept, and
+mean demand over the days and at the launches, through the engine's own rules and no others: no
+boredom, buildings or purchases, launches the only credits. About 0.3 s a row.

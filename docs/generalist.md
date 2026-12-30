@@ -49,7 +49,7 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
   eaten; for a material whose owned makers starve, the missing input's maker).
 - **Processors:** the granting building cheapest per processor granted, valued at the credit
   command's credits a step a processor.
-- **The Mass Driver** (opened in timeline 3 by nearly every skilled career since 519, built by under a third): a segment is worth its one free Load a day of the goods the pads leave
+- **The Mass Driver** (opened by timeline 3 in about a third of skilled careers since 574, whose engines leave less science for Earth Tech, and seldom built by then): a segment is worth its one free Load a day of the goods the pads leave
   lying, at their price (513). It carries the good the
   owned buildings make most of in credits (re-pointed when its good stops being made); its
   launch energy spread over a load counts as use.

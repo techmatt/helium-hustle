@@ -28,8 +28,10 @@ mod science;
 pub use science::ScienceRead;
 mod player_fleet;
 mod ship_funding;
+mod tools;
 pub use player_fleet::{AtlasRead, FleetRead, RunLand};
 pub use ship_funding::ShipFunding;
+pub use tools::{warnings, ToolUse};
 
 /// The projects a fall's `done` line reports by year: Artificial Cognition (258) and the
 /// rank-5 ideology projects (291), AEGIS (296: the hands-free programs fund it) and the Deep
@@ -145,6 +147,8 @@ pub struct EarthTechRead {
     /// day's share as the day began, a gap's days at the last day's. The rest of a track's
     /// points is what Earth kept there, what was sent and what projects and Funds granted.
     pub focused: BTreeMap<String, Fx>,
+    /// Days up to the arrival each track was ticked (575).
+    pub ticked: BTreeMap<String, u32>,
 }
 
 /// Tracks' ids and points.
@@ -285,6 +289,9 @@ pub struct Career {
     /// record were not read and hold their empty values. Written only when true.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub lean: bool,
+    /// (575) How much it used of each tool its tier knows ([`tools`]); empty for a player that is no tier.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub tools: Vec<ToolUse>,
     /// (513) Where it stopped, when it fell short of the timelines asked for.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub stopped: Option<Stopped>,
@@ -551,6 +558,14 @@ impl Watch for Falls {
             if !self.lean {
                 earth_tech_read_into(&s.rules, &s.state, &mut self.earth_tech.tracks);
                 self.earth_tech.intervened |= intervening(&s.state);
+                for t in &s.state.saga.earth_tech.ticked {
+                    match self.earth_tech.ticked.get_mut(t) {
+                        Some(days) => *days += 1,
+                        None => {
+                            self.earth_tech.ticked.insert(t.clone(), 1);
+                        }
+                    }
+                }
                 self.earth_tech.made = s.state.saga.timeline.as_ref().map_or(Fx::ZERO, |t| t.earth_tech_made);
                 self.earth_tech.control = hh_core::modules::earth_tech::focus_share(&s.rules, &s.state);
                 self.earth_tech.control_peak = self.earth_tech.control_peak.max(self.earth_tech.control);
@@ -956,6 +971,7 @@ pub fn career_from(
         achievements,
         bests,
         lean: frozen.lean,
+        tools: Vec::new(),
         stopped,
     })
 }
@@ -967,6 +983,8 @@ pub struct Read {
     pub want: u32,
     pub max_ticks: u64,
     pub player: String,
+    /// The player when it is a tier, whose tools the read watches (575); none under `--spec`.
+    pub tier: Option<&'static str>,
     pub config: hh_core::Config,
     pub spec: String,
     pub json: bool,
@@ -979,18 +997,24 @@ impl Read {
     /// One seed's career. A bad spec (an unknown knob) is bad input, found before it plays.
     pub fn play(&self, seed: u64) -> Result<Career, Fail> {
         agents::build(&self.spec, seed).map_err(Fail::Usage)?;
-        career_from(&self.config, seed, &self.spec, self.want, self.max_ticks, self.send.clone(), &self.frozen)
-            .map_err(Fail::Check)
+        let mut c =
+            career_from(&self.config, seed, &self.spec, self.want, self.max_ticks, self.send.clone(), &self.frozen)
+                .map_err(Fail::Check)?;
+        c.tools = tools::uses(self, &c.falls);
+        Ok(c)
     }
 }
 
 pub fn run(args: &[String]) -> Result<String, Fail> {
     let Some(r) = parse(args)? else { return Ok(USAGE.into()) };
     let c = r.play(r.seed)?;
+    let unused = warnings([c.tools.as_slice()]);
     if r.json {
+        // Beside the JSON, never in it.
+        eprint!("{unused}");
         return Ok(serde_json::to_string_pretty(&c).expect("serializes"));
     }
-    Ok(text(&r, &c, true))
+    Ok(text(&r, &c, true) + &unused)
 }
 
 /// `timelines`' options; `None` for `help`.
@@ -1057,6 +1081,7 @@ pub fn parse(args: &[String]) -> Result<Option<Read>, Fail> {
             return usage(format!("--earth-tech: PERCENT must be a multiple of {step}, 0 to 100, not {p}"));
         }
     }
+    let tier = tools::TIERS.into_iter().find(|t| *t == player && spec_given.is_none());
     let mut spec = match spec_given {
         Some(s) => s,
         None => live::spec(&player, &ideology).map_err(Fail::Usage)?,
@@ -1073,7 +1098,7 @@ pub fn parse(args: &[String]) -> Result<Option<Read>, Fail> {
     if frozen.lean && !json {
         return Err(Fail::Usage("--lean needs --json: the text report would print the reads it skips as zeros".into()));
     }
-    Ok(Some(Read { seed, want, max_ticks, player, config, spec, json, send, frozen }))
+    Ok(Some(Read { seed, want, max_ticks, player, tier, config, spec, json, send, frozen }))
 }
 
 #[cfg(test)]
