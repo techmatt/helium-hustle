@@ -155,7 +155,7 @@ pub struct WaveUnitView {
 }
 
 /// (555, Matt) The player is told of a wave once it has been fought in some timeline; of the
-/// first from the start, since Earth's Armada asks for its strength.
+/// first from the start, since Busy Skies asks for its strength.
 fn known(g: &GameState, wave: u32) -> bool {
     wave == 1 || arrival::met(g, wave)
 }

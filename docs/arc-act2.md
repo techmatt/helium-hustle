@@ -36,8 +36,8 @@ text is a modal beat in 2199 (timeline 1). Fleet strength is an estimate
 | 2.2 Artificial Cognition `qartificial_cognition` | the Artificial Cognition global project (an economic goal; opened by its Earth Tech row) | for good: Introspect, Insight and the Cortex ([rules/cortex.md](rules/cortex.md)); the project returns every timeline, +25% Insight while built | draft |
 | 2.3 Parallel Processing `qparallel_processing` (564) | five programs each run a line that takes a day, on one day | once: 500 Insight (582) | draft |
 | 2.4 Letting Go `qletting_go` (564) | in one hands-free run that starts with the startup program: 1,000 credits made, 10 buildings owned | once: 5,000 credits (582) | draft |
-| 2.5 Feed the Shipyards `qfeed_the_yards` (299) | 12 full pads launched while it is open (363; earlier launches don't count) | for good: launches raise shipyard output; the Orbital Drydock | draft |
-| 2.6 Earth's Armada `qearths_armada` | Earth's fleet strength at wave 1's (at today's intel; an even fight, 281) | on start, for good: the Ships group (player-built warships, [rules/projects-ships.md](rules/projects-ships.md)) | draft |
+| 2.5 Feed the Shipyards `qfeed_the_yards` (299) | 30 full pads launched while it is open (363; earlier launches don't count) | for good: launches raise shipyard output; the Orbital Drydock | draft |
+| 2.6 Busy Skies `qearths_armada` | Earth's fleet strength at wave 1's (at today's intel; an even fight, 281) | on start, for good: the Ships group (player-built warships, [rules/projects-ships.md](rules/projects-ships.md)) | draft |
 | 2.7 The Base Runs Itself `qbase_runs_itself` (564) | in one such run: 10 full pads launched, 25 buildings owned, 5 research items completed. Opens in timeline 1 | once: 1,000 Science (582) | draft |
 | 2.8 First Encounter `qfirst_encounter` | wave 1 beaten (timeline 1's fall is certain, so a later timeline's goal); met early, it skips what is left before it, told in one popup | | draft |
 | 2.9 Silence the Resonator `qsilenced` | destroy the mothership (`battle_won`: a timeline ended `won`, the Act 2 ending scene) | Act 3, from the next timeline | draft |

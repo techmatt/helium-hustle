@@ -159,8 +159,8 @@ Triggers, conditions and unlocks are content (`content/events.json`).
   Known on Earth and 2.f Early Warning a `keep_research` (Geopolitical Intelligence, Threat
   Forecasting), 2.g Charged Start a `start_with` (Energy) and 2.i Electric Sheep a `boredom_cap`.
   Act 1 has none (513). 2.a and 2.h hang beside The Lunar Frontier on
-  `act2` (288, 513), 2.b beside it on `later_timeline`, so it starts in timeline 2 (489); 2.c opens with Artificial Cognition's completion, 2.d beside Earth's
-  Armada on `act2` (299). 2.e, 2.f and 2.g hang beside The Lunar Frontier on `later_timeline`, `atlas_met` and
+  `act2` (288, 513), 2.b beside it on `later_timeline`, so it starts in timeline 2 (489); 2.c opens with Artificial Cognition's completion, 2.d beside Busy
+  Skies on `act2` (299). 2.e, 2.f and 2.g hang beside The Lunar Frontier on `later_timeline`, `atlas_met` and
   `act2` (501), 2.i on `retired_in_act2`, set by any retirement but Act 1's end (564).
 - **`ongoing`:** five silent ones that set flags and open panels and projects
   (`research_lab_built`; `act2_opened`, setting `act2` once a calendar runs, so never on Act

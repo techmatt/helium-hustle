@@ -178,7 +178,7 @@ pub enum Condition {
     },
     Victory,
     /// (299) Every condition holds now (nothing latched, unlike `all_of`): a project unlock
-    /// that needs two things (a Ships-group row: Earth's Armada started and the class open).
+    /// that needs two things (a Ships-group row: Busy Skies started and the class open).
     AllNow {
         all: Vec<Condition>,
     },

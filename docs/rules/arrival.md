@@ -54,7 +54,7 @@ unfinished: the timeline ends
 **Timeline 1's loss is certain** (Matt, 299): in timeline 1 only, wave 1 never ends while
 Earth has a ship: each time its field is cleared, it spawns again after the wave gap
 (`BattleStart.endless`, `battle::step_by`), until Earth's fleet is gone. The repeats are not
-in the wave's displayed strength or Armada's `fleet_share`, and never come in a later
+in the wave's displayed strength or Busy Skies' `fleet_share`, and never come in a later
 timeline; the replay rebuilds them from the same `BattleStart`.
 
 **A wave beaten**: the calendar runs on. Production goes on as before the arrival (ships
@@ -72,7 +72,7 @@ timeline starts in Act 3, from 2100.
 
 **No retirement from the arrival** (a retired AI is brought back online).
 
-**Fleet strength** (258, an estimate shown to the player and read by Earth's Armada's
+**Fleet strength** (258, an estimate shown to the player and read by Busy Skies'
 `fleet_share`): a unit's is `√(hull × fire)`, fire its attacks' whole strength a second
 (278: every target an attack can take, as against a swarm; 258 divided each by its targets;
 `battle::unit_strength`; repair none; colors and reach ignored), times one display
@@ -90,7 +90,7 @@ units plus intel's extra ones at today's rank, times the wave's **threat**
 worth past its units' strength, calibrated on played fights so an even ratio is an even
 fight for an evenly mixed fleet: refit in 542, waves 2 and 3 again in 559,
 wave 1's left a little low by Matt: [arrival-fleets.md](arrival-fleets.md), *Strength left after a wave*; the battle never reads it). First
-Encounter's `wave_won` reads the battle record: wave 1 beaten in this timeline or an ended one (met with Armada
+Encounter's `wave_won` reads the battle record: wave 1 beaten in this timeline or an ended one (met with Busy Skies
 unfinished, it skips the ones left before it: [events.md](events.md)). A wave's first win in any
 timeline earns its wave achievement ([achievements.md](achievements.md)). The timeline's end keeps
 the fleet's strength as it met wave 1 (`TimelineEnd.fleet_strength`).
@@ -130,7 +130,7 @@ None. The debug timeline's cheats ([cheats.md](cheats.md)): `warships {count}` a
 ## Content
 
 `configs/battle.json`: the waves (`waves.list`, each a `pattern`, `entries`, units and `threat`) and the
-`warships` block. `content/events.json`: Earth's Armada's `fleet_share` (1: an even fight, 281), First
+`warships` block. `content/events.json`: Busy Skies' `fleet_share` (1: an even fight, 281), First
 Encounter's `wave_won` (1), Silence the Resonator's `battle_won`. Fixed in code (`arrival.rs`): the `swarm_arrived` flag.
 
 **Resizing a wave.** The waves' strengths, even points and needed fleets are restated in one place,

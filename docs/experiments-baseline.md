@@ -26,8 +26,8 @@ rerun one tuning arm on the new code before the fresh read (330, 337).
   worktree registered) to `out/baseline/<sha>/` (the 7-character short sha), builds its release `hh-sim` in its own
   target dir and prints the copy's root and binary: run the binary from that root. It sees
   committed files only.
-- **Farmed, both sides:** no copy needed; all of the before side, then all of the after, by the script in
-  [farming.md](farming.md), *A before/after read*.
+- **Farmed, both sides:** no copy needed, the two sides in any order: [farming.md](farming.md),
+  *A before/after read*.
 - **New rules, old agents:** `python scripts/baseline.py HEAD --agents-from main` lays main's
   `crates/hh-sim/src/agents/` over a copy of `HEAD`. Agents and engine must still compile
   together. The copy can't be farmed, as it is no commit (550: 36 careers took 8 minutes here); for more than a few,

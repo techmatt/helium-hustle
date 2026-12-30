@@ -127,7 +127,7 @@ pub fn unlocked(r: &Rules, g: &GameState, p: &Project) -> bool {
     (p.repeat.is_some() || completions(g, p) == 0) && super::events::holds(r, g, &p.id, &p.unlock)
 }
 
-/// The Ships group is open (Earth's Armada active or done): some class is fundable now.
+/// The Ships group is open (Busy Skies active or done): some class is fundable now.
 pub fn ships_open(r: &Rules, g: &GameState) -> bool {
     content().projects.iter().any(|p| p.is_ship() && p.repeat.is_some() && unlocked(r, g, p))
 }

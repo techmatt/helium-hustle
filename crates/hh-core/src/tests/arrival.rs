@@ -279,7 +279,7 @@ fn fleet_strength_sums_each_units_estimate_and_wave_1_grows_with_intel() {
     );
     g.saga.timeline.as_mut().unwrap().swarm.intel = r.p.scouts.intel_per_rank.mul_int(2);
     assert!(scouts::wave_strength(&r, &g, 1) > w1, "intel's extra units and strength raise it");
-    // Earth's Armada holds at its share of wave 1's.
+    // Busy Skies holds at its share of wave 1's.
     let armada = crate::content::content().event("qearths_armada").unwrap();
     let Condition::FleetShare { share } = armada.condition else { panic!("2.6 reads the estimate") };
     let met = scouts::fleet_strength(&r, &g) >= scouts::wave_strength(&r, &g, 1) * share;

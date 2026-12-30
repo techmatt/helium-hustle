@@ -58,7 +58,7 @@ type, progress, ETA at today's output, so small and big ships show different ETA
 sentence lists each open type's build time; the fleet as art by type; dropdown: the open
 types, the next keel, the ship points retired runs' last credits gave, those unspent and that they top up the ships under construction, 526, 528), **Strength matchup** ("Our fleet N · Wave K ≈ M", the strength estimates of
 [rules/arrival.md](../rules/arrival.md); Matt, Dec 12, 344: the fleet at the hull it has now, as
-a battle summary counts it, and the next wave to come, none once the last is beaten; a wave after the first that was never fought is "Wave K: ?", 555; Earth's Armada's
+a battle summary counts it, and the next wave to come, none once the last is beaten; a wave after the first that was never fought is "Wave K: ?", 555; Busy Skies'
 measure is the same fleet estimate (348) against wave 1; intel's rank, its bar and "+N a day
 from K scouts"; the next wave's makeup by the three types, each in the color that beats it (542);
 dropdown: the makeup of the other waves already fought, how the estimate counts, our combat strength ×A, the swarm's at the arrival

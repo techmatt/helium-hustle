@@ -58,7 +58,7 @@ A row pays its reward once at most 1 of its entries is missing. A row also shows
 
 ## Hands-free timelines (Act 2)
 
-**Reward:** Carry 25% of your Insight into the next timeline (was 20%). **Shown when:** the quest Earth's Armada starts.
+**Reward:** Carry 25% of your Insight into the next timeline (was 20%). **Shown when:** the quest Busy Skies starts.
 
 | Name | Goal |
 |---|---|
@@ -71,7 +71,7 @@ A row pays its reward once at most 1 of its entries is missing. A row also shows
 
 ## Row 4 (Act 2)
 
-**Reward:** Shipyard output +10%. **Shown when:** the quest Earth's Armada starts.
+**Reward:** Shipyard output +10%. **Shown when:** the quest Busy Skies starts.
 
 | Name | Goal |
 |---|---|

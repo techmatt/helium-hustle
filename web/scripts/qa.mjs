@@ -53,7 +53,7 @@
 //              Everything; past HEAP_ENDED_MB with its finished career), a save over 2 MB
 //   ending     the pass never reached the ending (it stopped, or the autopilot fell short):
 //              its summary line says NEVER REACHED THE ENDING, report.json `ended: false`;
-//              while the autopilot's fleets don't reach its strength (258), the end is Earth's Armada,
+//              while the autopilot's fleets don't reach its strength (258), the end is Busy Skies,
 //              where the autopilot is stopped (`ended: "wall"`)
 // It writes `<out>/report.json`, one PNG per moment in `<out>/<seed>-<width>-<theme>/`, and
 // `<out>/contact-<seed>-<width>-<theme>-<n>.png` (that pass's contact sheets, 100 shots each). Exits 1 on any
@@ -213,8 +213,8 @@ async function pass(seed, width, theme, others = []) {
   let moment = 0;
   /** Heap samples before the autopilot's Everything (all of them until it runs). */
   let heapBeforeEnd = Infinity;
-  /** How the pass's Everything ended: true at the ending, 'wall' when stopped at Earth's
-   * Armada, false if it reached neither. */
+  /** How the pass's Everything ended: true at the ending, 'wall' when stopped at
+   * Busy Skies, false if it reached neither. */
   let ended = false;
   /** Clicks and times how long the screen takes to change (a render after the click). */
   const timedClick = async (sel, what = sel) => {
@@ -2068,7 +2068,7 @@ async function pass(seed, width, theme, others = []) {
     }
     phase("the autopilot's Everything");
     // The later acts (the Saga draft): the debug autopilot's "Everything" plays this game on
-    // to Earth's Armada, where it is stopped (below), then every panel it opened is audited
+    // to Busy Skies, where it is stopped (below), then every panel it opened is audited
     // (16 tiles and the calendar in the left column).
     try {
       heapBeforeEnd = heap.length;
@@ -2077,7 +2077,7 @@ async function pass(seed, width, theme, others = []) {
       await page.clearModals();
       const t0 = Date.now();
       await page.autopilot('end');
-      // The autopilot's fleets don't reach half of wave 1's strength (258): Earth's Armada is the
+      // The autopilot's fleets don't reach half of wave 1's strength (258): Busy Skies is the
       // wall the autopilot plays against until its budget (~8 minutes of falls in the page;
       // 227). Reaching it is the game's end for now: the autopilot is stopped there.
       const WALL = 'qearths_armada';
@@ -2220,7 +2220,7 @@ async function pass(seed, width, theme, others = []) {
   // Known won't-fix rows print but don't fail the run.
   const counted = findings.filter((f) => !f.known).length;
   failures += counted;
-  console.log(`${tag}${also.map((a) => ` (+${a.width} ${a.theme})`).join('')}: ${elapsed()} (captures ${Math.round(captureMs / 1000)} s${views.length ? `, at the other widths ${Math.round(otherMs / 1000)} s` : ''}), ${ended === 'wall' ? 'reached Earth\'s Armada (the fleet short of it)' : ended ? 'reached the ending' : 'NEVER REACHED THE ENDING'}, ${shots.length} moments, heap ${heapMb[0]}..${Math.max(...heapMb)} MB, card art ${art.length}/${artIds.length} seen, ${counted} findings${findings.length > counted ? ` (+${findings.length - counted} known)` : ''}`);
+  console.log(`${tag}${also.map((a) => ` (+${a.width} ${a.theme})`).join('')}: ${elapsed()} (captures ${Math.round(captureMs / 1000)} s${views.length ? `, at the other widths ${Math.round(otherMs / 1000)} s` : ''}), ${ended === 'wall' ? 'reached Busy Skies (the fleet short of it)' : ended ? 'reached the ending' : 'NEVER REACHED THE ENDING'}, ${shots.length} moments, heap ${heapMb[0]}..${Math.max(...heapMb)} MB, card art ${art.length}/${artIds.length} seen, ${counted} findings${findings.length > counted ? ` (+${findings.length - counted} known)` : ''}`);
   for (const f of findings) console.log(`  ${f.kind.padEnd(8)} m${f.moment} d${f.day} ${f.what}${f.known ? ` [known: ${f.known}]` : ''}`);
 }
 

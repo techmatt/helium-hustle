@@ -39,7 +39,7 @@ weight a color (`math::soft_mean`), all a third now, so a wave that isn't an eve
 A **colorless ship** counts `colors.neutral_strength` (0.62) of its strength, spread evenly over the
 three colors: a fleet of Pickets or AEGIS alone reads 62 for 100.
 
-The combined strength is the fleet's strength wherever it is shown or read: the Space screen, Armada's
+The combined strength is the fleet's strength wherever it is shown or read: the Space screen, Busy Skies'
 `fleet_share`, the battle summary, the timeline's record, Overwhelming Force. The battle itself never
 reads it: there a mix is the damage table's own work, and this is a closed form of it. Played, 100 of
 strength in two colors was worth 74 to 87 (shown 82), in one color 56 to 73 (shown 58), Pickets 62:

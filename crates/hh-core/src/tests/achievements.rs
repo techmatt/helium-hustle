@@ -109,7 +109,7 @@ fn a_rank_entry_counts_only_the_runs_own_gain() {
 }
 
 /// 532's reveal points: Hands-free runs and row 1 at Act 2's start, (564) Hands-free timelines at
-/// Earth's Armada, each later ordinary row at its quest or by the ordinary row before it.
+/// Busy Skies, each later ordinary row at its quest or by the ordinary row before it.
 #[test]
 fn rows_reveal_by_stage_by_an_entry_or_by_the_row_before() {
     let r = rules();
@@ -140,7 +140,7 @@ fn rows_reveal_by_stage_by_an_entry_or_by_the_row_before() {
     super::complete_chain_before(&mut yards, "qfeed_the_yards");
     assert!(!shown(&yards).contains(&"hands_free_timelines"), "nor does Feed the Shipyards, right after Letting Go");
     super::complete_chain_before(&mut yards, "qearths_armada");
-    assert!(shown(&yards).contains(&"hands_free_timelines"), "Earth's Armada's start does");
+    assert!(shown(&yards).contains(&"hands_free_timelines"), "Busy Skies' start does");
     let quests: Vec<Option<&str>> = rows
         .iter()
         .map(|row| match &row.reveal {
@@ -669,7 +669,7 @@ fn a_rank_5_project_and_talent_points_spent() {
 }
 
 /// Full Roster: Ships-group ships of the entry's count of types this timeline, any of them
-/// (542: the three lights are open to the player from Armada on).
+/// (542: the three lights are open to the player from Busy Skies on).
 #[test]
 fn full_roster_needs_its_count_of_classes_built() {
     let r = rules();

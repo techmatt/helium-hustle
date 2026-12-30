@@ -7,12 +7,13 @@ less each career's wall time. The contract is `[remote]` in the control folder's
 `conductor.toml` (conductor's `docs/remote-workers.md`, *The project contract*); this page is
 the repo's side of it (308).
 
-## A before/after read: all of one side, then the other
+## A before/after read
 
-**Never alternate two commits.** Each switch, going back included, rebuilds the farm tree where their build inputs
-differ: 587's 12 farms took ~27 min for ~10 min of play, 430's 33 alternating calls ~45 min against ~7 for 17 at one
-commit. Copy this to `out/<item>/pair.sh`, put **every** call of the read (each tier, ideology and batch) in `calls`,
-and run it once, `sh out/<item>/pair.sh before=SHA after=SHA` (shas, never `HEAD`):
+**Two revisions may be farmed in any order after each one's first build:** conductor keeps two built, each in its
+own farm tree, so going back to either skips both builds (~8 s to extract and compare files stays). Three or more in
+rotation still rebuild, so farm those one at a time, all of a revision's calls together. A handy form: copy this to
+`out/<item>/pair.sh`, put the read's calls (each tier, ideology and batch) in `calls`,
+and run `sh out/<item>/pair.sh before=SHA after=SHA` (shas, never `HEAD`):
 
 ```sh
 calls() {  # $1 the sha, $2 its side's name
@@ -30,8 +31,8 @@ for side; do calls ${side#*=} ${side%%=*} || exit 1; done
 
 The order that keeps a worker busy (449):
 
-- Right after a commit you will farm, and once no farm at another commit is left to run, fire a
-  two-seed farm of it before the tests, so its bundle is built when the real read starts.
+- Right after a commit you will farm, fire a two-seed farm of it before the tests, so its bundle is built when
+  the real read starts.
 - No heavy build or test lane on the main box while a farm runs, where the order allows.
 
 **Plan around the bundle build (Matt, Dec 28; 544, 557).** Each new state of the Rust, `content/` or

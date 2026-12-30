@@ -250,9 +250,9 @@ Buildings owned
 
 Feed the Shipyards
 
-### `events:qfeed_the_yards.goal` 6e3458c4
+### `events:qfeed_the_yards.goal` 094d4391
 
-Launch 12 full pads while this quest is open (part-full pads count their share, and the Mass Driver's launches count).
+Launch 30 full pads while this quest is open (part-full pads count their share, and the Mass Driver's launches count).
 
 ### `events:qfeed_the_yards.reward` d710befc
 
@@ -266,23 +266,23 @@ Most governments on Earth still treat your arrival date as a curiosity. Their sh
 
 The shipments arrive on time, and the yards start planning around them.
 
-### `events:qearths_armada.title` 8f8e5df2
+### `events:qearths_armada.title` 2eb96e7e
 
-Earth's Armada
+Busy Skies
 
 ### `events:qearths_armada.goal` f25fe90a
 
 Grow Earth's fleet to the strength of the arrival's first wave.
 
-### `events:qearths_armada.story` 30dd2efa
+### `events:qearths_armada.story` 1531b37a
 
-The yards have their materials. Now every government wants to know precisely how many ships will be enough. Your launches and the technology you send to Earth both help, but you can also set up the infrastructure to build ships of your own.
+With the yards supplied, governments bring out plans they had put off for years: larger stations, regular flights to the Moon, and ships to travel farther out. Each plan needs patrol ships to go with it, and every admiral asks for a few more than the last one did.
 
-Earth's admirals have set a target: a fleet as strong as the first wave, by the best estimate anyone has. They add that a fleet that mixes all three colors is stronger than one built around a single color.
+You encourage all of them. Your launches and the technology you send to Earth keep the yards busy, and you could also build ships of your own on the Moon.
 
-### `events:qearths_armada.payoff` e58f1ab3
+### `events:qearths_armada.payoff` f72b05f4
 
-Earth's fleet reaches the admirals' target, and they parade it in orbit for the cameras. Then they ask you, privately, how good the estimate was.
+The patrol ships take up their routes between Earth, the stations and the Moon. You can see several of them from the base.
 
 ### `events:qbase_runs_itself.title` e03bdd39
 

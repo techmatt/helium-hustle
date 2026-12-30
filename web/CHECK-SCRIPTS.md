@@ -83,7 +83,7 @@ Cortex's panel has no `data-panel` (wait on `[data-testid="cortex"]`, not `panel
 a timeline-1 arrival can run to the battle's time limit, so `clearModals` clicks the battle's
 Skip (`battle-skip`, 338). An arrival wave holds no clock: `hhDebug.screens()` reads what
 holds or shows. `complete_quest` meets only the main quest; a
-goal already met (Armada's fleet share after a `warships` cheat) completes on the next day.
+goal already met (Busy Skies' fleet share after a `warships` cheat) completes on the next day.
 
 A one-off driver feeding the page a file and catching one it offers (396's
 `experiments/results/396_menu_saves_restart_points_global_libraries/saves_check.mjs`):

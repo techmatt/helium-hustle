@@ -7,7 +7,7 @@ use crate::modules::{boredom, career, scouts};
 use crate::state::{Keel, SentCredits, Swarm};
 use crate::{Fx, GameState, Rules};
 
-/// Timeline 1 with Earth's Armada started, so the Ships group is open, holding `credits`.
+/// Timeline 1 with Busy Skies started, so the Ships group is open, holding `credits`.
 fn armada(r: &Rules, credits: &str) -> GameState {
     let mut g = super::ships::armada(r);
     // The fundable side quests' credits and the like settle first.
@@ -25,7 +25,7 @@ fn worth(r: &Rules, credits: &str) -> SentCredits {
     SentCredits { credits: f(credits), points: f(credits) * r.p.scouts.last_credits_points }
 }
 
-/// Done-when: with Armada open, 12,400 credits join the bank once at the rate, for a retirement
+/// Done-when: with Busy Skies open, 12,400 credits join the bank once at the rate, for a retirement
 /// by hand and a forced one alike; the page tells it beforehand and the summary after, and the
 /// next run starts with its usual credits.
 #[test]
@@ -71,7 +71,7 @@ fn last_credits_join_the_shipyards_bank_once_forced_or_by_hand() {
     }
 }
 
-/// Done-when: before Armada nothing goes and no line shows; nor from the arrival on, where a
+/// Done-when: before Busy Skies nothing goes and no line shows; nor from the arrival on, where a
 /// forced retirement still ends a run, nor under one credit.
 #[test]
 fn last_credits_are_lost_before_armada_and_from_the_arrival_on() {
@@ -82,7 +82,7 @@ fn last_credits_are_lost_before_armada_and_from_the_arrival_on() {
     early.run.enabled_panels.insert("retirement".into());
     let mut arrived = armada(&r, "12400");
     arrived.saga.timeline.as_mut().unwrap().battle.begun = true;
-    for (g, why) in [(early, "before Armada"), (arrived, "arrived"), (armada(&r, "0.9"), "under a credit")] {
+    for (g, why) in [(early, "before Busy Skies"), (arrived, "arrived"), (armada(&r, "0.9"), "under a credit")] {
         assert_eq!(r.view(&g).next_run.sent, None, "{why}");
         let mut h = g.clone();
         career::retire(&r, &mut h, true);

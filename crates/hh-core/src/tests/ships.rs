@@ -7,7 +7,7 @@ use crate::content::content;
 use crate::modules::{economy, events, projects, scouts};
 use crate::{Action, Fx, GameState, Rules};
 
-/// Timeline 1 with Earth's Armada started (its quests before it completed): the Ships group
+/// Timeline 1 with Busy Skies started (its quests before it completed): the Ships group
 /// is open.
 pub(super) fn armada(r: &Rules) -> GameState {
     let mut g = revealed(r, 3);
@@ -35,9 +35,9 @@ fn the_ships_group_opens_with_earths_armada_and_each_completion_adds_a_ship_at_a
     let mut g = revealed(&r, 3);
     let cutter = content().project("ship_cutter").unwrap();
     assert!(cutter.is_ship());
-    assert!(!projects::unlocked(&r, &g, cutter), "not before Earth's Armada starts");
+    assert!(!projects::unlocked(&r, &g, cutter), "not before Busy Skies starts");
     let mut g2 = armada(&r);
-    assert!(projects::unlocked(&r, &g2, cutter), "open from Armada's start");
+    assert!(projects::unlocked(&r, &g2, cutter), "open from Busy Skies' start");
     // Any light, whether or not Earth's yards build it; a heavy once its row opens it (542).
     let open: Vec<&str> = content()
         .projects

@@ -375,7 +375,7 @@ fn an_action_by_hand_ends_a_run_for_letting_go_and_is_named() {
     assert_eq!(shown(&r, &g).0, "counts");
 }
 
-/// The Base Runs Itself opens in timeline 1 as Armada completes, its three parts hold in one
+/// The Base Runs Itself opens in timeline 1 as Busy Skies completes, its three parts hold in one
 /// run, and First Encounter follows it once Earth has fallen.
 #[test]
 fn the_base_runs_itself_opens_in_timeline_1_and_first_encounter_follows() {
@@ -569,7 +569,7 @@ fn a_career_from_the_old_quest_order_carries_on() {
     assert_eq!(r.view(&g).quest.unwrap().progress.unwrap().now, f("2"));
     force_complete(&r, &mut g).unwrap();
     assert_eq!(active(&g), "qearths_armada");
-    // At Letting Go, Feed the Shipyards done: on to Earth's Armada.
+    // At Letting Go, Feed the Shipyards done: on to Busy Skies.
     let mut g = revealed(&r, 3);
     complete_chain_before(&mut g, LETTING_GO);
     g.career.completed_quests.insert(FEED.into());

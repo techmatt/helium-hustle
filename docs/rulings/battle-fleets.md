@@ -21,10 +21,10 @@ Earth and the player build, and how many ships a battle fields. The rules as bui
     fleet has a strength in each color and one combined, `((I^p + A^p + C^p)/3)^(1/p)`, `p` about 2/3: an
     even fleet reads what its ships sum to, two even colors about 82%, one about 58%. A colorless ship counts a
     bit under two thirds, spread over the three. No color special-cased; room kept to weigh the colors by
-    a wave's shares. The shown strength, Armada's measure, the battle summary and the sim players' picks all
+    a wave's shares. The shown strength, Busy Skies' measure, the battle summary and the sim players' picks all
     read it; the battle never does. Don't over-tune the fit: the battle will keep changing.
   - **Earth** builds every type its tracks opened, level by ship points ([battle.md](battle.md),
-    *Earth's ship production*). **The player** fills the gap: from Armada on, any light of any color, whether
+    *Earth's ship production*). **The player** fills the gap: from Busy Skies on, any light of any color, whether
     or not Earth builds it; a heavy only once its track opened it; no Picket project.
   - **Prices:** equal credits within a size, each color its own good, equal in trade value. A light
     is 40,500 credits before the ship price multiplier (3.4 since 551, so 137,700), with goods worth what the old Tender's were; a

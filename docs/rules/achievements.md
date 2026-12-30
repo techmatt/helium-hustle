@@ -91,7 +91,7 @@ row shows it short. There is no locked mode.
 generated from content: [../tables/achievements.md](../tables/achievements.md).
 
 **Rows.** A row shows on the Achievements view once its stage is reached (its `reveal`, a
-[visibility](README.md) condition: Act 2's start for Hands-free runs and row 1, a quest, active or done, for the others: Feed the Shipyards for row 3, Earth's Armada for row 4 and, 564, Hands-free timelines),
+[visibility](README.md) condition: Act 2's start for Hands-free runs and row 1, a quest, active or done, for the others: Feed the Shipyards for row 3, Busy Skies for row 4 and, 564, Hands-free timelines),
 once any of its entries is earned, or, among the ordinary rows only, once `reveal_after` (4) entries of the ordinary row before it
 are earned; the reveal is display only. A shown row shows every entry.
 

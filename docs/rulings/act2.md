@@ -90,19 +90,22 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   completion opens Introspect and the Cortex for good, replacing Earth Tech's Introspection
   row; back every later timeline, rebuilt it boosts the Cortex: placeholder Insight +25%),
   **Parallel Processing** and **Letting Go** (564: [act2-quests.md](act2-quests.md)),
-  **Feed the Shipyards** (363's prompt: only launches made while it is open count, 12 full pads;
-  299 counted the whole timeline's, 50, so a steady shipper finished it the day it opened; 12
-  keeps the strong player's pace on main, about 2 years from Artificial Cognition, seeds
-  5455-5470; its reward, for good, is the
-  shipments bonus to shipyard output, which gives nothing and hides its line until then), **Earth's Armada** (Earth's fleet strength a share of the first wave's: placeholder; since 281 all of it, an even fight on 278's
+  **Feed the Shipyards** (only launches made while it is open count, 363: counting the whole
+  timeline's, a steady shipper finished it the day it opened; 30 full pads, any cargo: Matt, Dec 30; 590:
+  at 12, Matt's own play opened the next quest in 2152, years before the first scouts;
+  exact timing isn't critical, as players will be at vastly different stages; its reward, for good, is the
+  shipments bonus to shipyard output, which gives nothing and hides its line until then), **Busy Skies** (Earth's fleet strength a share of the first wave's: placeholder; since 281 all of it, an even fight on 278's
   estimate, about where half fell on the old one; since 299 its start opens the Ships group), **The Base Runs Itself** (564),
   **First Encounter** (beat wave 1; opens after the first fall, so timeline 2+'s goal),
   **Silence the Resonator** (destroy the mothership; ends Act 2). *Feed the Shipyards (Matt, Dec 29;
   582; was Feed the Yards, before Letting Go):* a player can reach it around 2151 in timeline 1, when
   almost nobody believes the date, so its story is freighters and stations short of metal and fuel,
-  not a fleet. Letting Go first, since it usually costs a retirement: the calendar is then near the
-  first scouts, and Earth's Armada follows on the yards having their materials. Never locked to a year: a
-  fast player would have no main quest for years. What each quest opens stays with it. **Wave achievements (Matt,
+  not a fleet. Letting Go first, since it usually costs a retirement: the calendar is then nearer the
+  first scouts, and Busy Skies follows on the yards being supplied. Never locked to a year: a fast player would have no main quest for years. *Busy Skies (Matt,
+  Dec 30; 590; was Earth's Armada, renamed; id `qearths_armada`):* it can open around 2110 in timeline 2 or
+  decades later, so its story and payoff must be true in any year and any timeline: shipyards and space expansion
+  (stations, Moon flights, patrol ships), not war, scouts or the arrival. No hint about mixing colors: the
+  Ships group and the Space screen explain it. What each quest opens stays with it. **Wave achievements (Matt,
   Dec 7; 290; placeholders):** one a wave, their rewards in
   [tables/achievements.md](../tables/achievements.md) (wave 3's Act 3 is none yet: a record); their own
   Achievements section, "??" until the arrival has been seen, shown by cheats
@@ -110,7 +113,7 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   first win in any timeline; wave 1's credits apply from the next timeline's first run. **Fleet strength** shown is
   an estimate (since 555 its three colors combined, [battle-fleets.md](battle-fleets.md)): the Space screen's strength card "Our fleet N ·
   Wave K ≈ M" (344), the timeline summary the fleet's at the arrival. **One estimate (Matt
-  approved 345's E1; 348):** each ship at its hull now (√ of its hull share), for Earth's Armada's
+  approved 345's E1; 348):** each ship at its hull now (√ of its hull share), for Busy Skies'
   `fleet_share`, the chart, the summary and the Space screen alike. **The Countdown modal** (HELIOS's
   voice) ends Act 2's opening scene; the rule that retirements cost years is the Timeline
   view's text. Its narrative says "in eighty years" and the modal shows the date as a UI line
@@ -122,7 +125,7 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   timeline 1; the +25% on every completion, the first's too.
 - **Act 2's steps to the fleet (Matt, Dec 8; 299).** Side quests **Know Thyself** (after
   Artificial Cognition: 3 talent points spent; +1 talent point for good) and **A Ship of Your
-  Own** (beside Earth's Armada: one Ships project completed; once, a second ship of that class,
+  Own** (beside Busy Skies: one Ships project completed; once, a second ship of that class,
   or after an AEGIS the strongest other open class). Side rewards like these happen once: no
   small standing bonuses filling hover text (but 501's three conveniences and Electric Sheep: [act2-quests.md](act2-quests.md)). **Skipping a main quest:** when a later main
   quest's goal is met, every unfinished main quest before it in the same act completes too,
@@ -130,9 +133,9 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   usual; one popup after the win's own, **Ahead of Schedule**, lists them and what each gave or
   opened (Matt, Dec 29; 564; silent until then); only goals ordinary earlier play can't meet skip, and a fall alone skips nothing.
   *(default, 299)* Only First Encounter and Silence the Resonator skip (`skips_earlier`);
-  Armada's fleet share does not, since ordinary fleet growth can meet it early.
+  Busy Skies' fleet share does not, since ordinary fleet growth can meet it early.
   **Timeline 1's loss is certain:** in timeline 1 only, wave 1 keeps spawning until Earth's
-  fleet is gone; the repeats stay out of the displayed strength and Armada's goal.
+  fleet is gone; the repeats stay out of the displayed strength and Busy Skies' goal.
 - **The teaching quests and the side quests with lasting rewards** (564, 501, 513):
   [act2-quests.md](act2-quests.md).
 - **Act 2's yardsticks (Matt, Dec 6; 273).** Timeline 1 is a tutorial; **timeline 2 is the

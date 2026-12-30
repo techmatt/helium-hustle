@@ -15,9 +15,9 @@ fleet has the least of its color, how many built this timeline, the funding rows
 `timeline`, and no cost growth.
 
 - **Opened** by `quest_active`
-  Earth's Armada (it holds while Armada is active and for good once done, so in every
+  Busy Skies (it holds while Busy Skies is active and for good once done, so in every
   later timeline from day 0). That is all a light needs, whether or not Earth builds it (Matt, 542); a
-  heavy also needs (`all_now`, [events-conditions.md](events-conditions.md)) `earth_builds`: its Earth Tech "-class" row held this timeline. AEGIS keeps its Earth Tech row (AEGIS Program) beside Armada's start.
+  heavy also needs (`all_now`, [events-conditions.md](events-conditions.md)) `earth_builds`: its Earth Tech "-class" row held this timeline. AEGIS keeps its Earth Tech row (AEGIS Program) beside Busy Skies' start.
   In timeline 1 the group may open before the first scouts (2160): ships built then wait
   at home.
 - **Repeatable at a flat price** (`repeat: {cost_growth: 1}`): every completion adds one

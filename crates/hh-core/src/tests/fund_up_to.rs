@@ -12,7 +12,7 @@ use crate::{Action, Fx, Rules};
 const GRANT: &str = "science_institute_grant";
 pub(super) const CUTTER: &str = "ship_cutter";
 
-/// Act 2 from Earth's Armada on: the Ships group and the grant are open.
+/// Act 2 from Busy Skies on: the Ships group and the grant are open.
 pub(super) fn game(r: &Rules) -> GameState {
     let mut g = super::ships::armada(r);
     g.career.flags.insert(programs::LOGIC_FLAG.into());

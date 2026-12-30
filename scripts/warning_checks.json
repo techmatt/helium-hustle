@@ -69,7 +69,7 @@
       {
         "file": "crates/hh-core/src/view/projects.rs",
         "literal": "100",
-        "why": "a definition, not a tunable: Earth's Armada's fleet share shown as a percent (258)"
+        "why": "a definition, not a tunable: Busy Skies' fleet share shown as a percent (258)"
       },
       {
         "file": "crates/hh-core/src/view/projects.rs",

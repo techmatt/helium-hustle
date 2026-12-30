@@ -654,13 +654,13 @@ mod tests {
                 }
             }
         };
-        // Every main-quest step before Earth's Armada is met; Armada and all after it are
+        // Every main-quest step before Busy Skies is met; Busy Skies and all after it are
         // not: the autopilot's fleets reach neither wave 1's strength (281) nor a win over
         // the arrival (232's placeholder sizes; the wall is the first step its fleet can't
         // reach, 258), so the career goes on in later timelines. Side steps missed are printed.
         let main: Vec<Step> = steps(&ms).into_iter().filter(|x| is_main(&x.id)).collect();
         let wall =
-            main.iter().position(|x| x.id.starts_with("quest:qearths_armada")).expect("Earth's Armada is a main step");
+            main.iter().position(|x| x.id.starts_with("quest:qearths_armada")).expect("Busy Skies is a main step");
         // Played in chunks, stopping once everything asserted below holds: every main step
         // before the wall met, the clock's checks seen, two falls. Once timeline 2 has shown all
         // that is asked of a later one (a retirement, days with no Telescope, a project funded),
@@ -718,7 +718,7 @@ mod tests {
             "side steps not reached by the stop: {}",
             if side_left.is_empty() { "none".to_string() } else { side_left.join("; ") }
         );
-        assert!(early.is_empty(), "main-quest steps before Earth's Armada left: {early:?}");
+        assert!(early.is_empty(), "main-quest steps before Busy Skies left: {early:?}");
         assert!(!ap.state().saga.victory && !st.reached, "no ending: the battle is lost");
         assert!(ap.state().career.completed_quests.contains("qartificial_cognition"), "Artificial Cognition: met");
         // Each fall is a temporal reset; the drivers still fund global projects after it (084).

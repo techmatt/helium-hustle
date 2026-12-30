@@ -117,13 +117,13 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   Broadcast Tower, Mining Charter, Swarm Jammer), for now.
 - **Player-built ships (Matt, Dec 8; 299).** One repeatable project per colored ship in a
   collapsible Ships group: a flat price (no growth), each completion one ship of that class in
-  the timeline's fleet; every light ship from Armada on, a heavy once Earth can build it, no Picket (Matt, 542). Built on the
-  Moon, no building needed, apart from Shipyard output. The group opens when Earth's Armada
+  the timeline's fleet; every light ship from Busy Skies on, a heavy once Earth can build it, no Picket (Matt, 542). Built on the
+  Moon, no building needed, apart from Shipyard output. The group opens when Busy Skies
   starts and stays open for good (every later timeline from day 0); progress, counts and ships
   are the timeline's. AEGIS moves into it, still once a timeline and the
   dearest project. **Prices (Matt, Dec 28; 542, message #19889):** a light is 40,500 credits plus one
   good worth today's Tender's titanium: 4,500 titanium, 1,800 circuits or 6,750 propellant for Industry,
-  Aerospace and Society, before `ship_price_mult` (3.4 since 551, so 137,700 credits a light; Matt, 550); a heavy three times that. *(defaults, 299)* AEGIS needs both Armada's start and its Earth Tech row;
+  Aerospace and Society, before `ship_price_mult` (3.4 since 551, so 137,700 credits a light; Matt, 550); a heavy three times that. *(defaults, 299)* AEGIS needs both Busy Skies' start and its Earth Tech row;
   how long a ship takes at its cap (550: the cap rises with the price, so about two years for a light, as before): [rules/projects-ships.md](../rules/projects-ships.md).
 - **Projects share a short resource evenly (Matt, Dec 26; 504).** When the stock can't cover what
   the funded projects ask for in a day, every one gets the same percentage of its rate, at most what it owes (516),

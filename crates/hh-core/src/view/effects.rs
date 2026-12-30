@@ -412,7 +412,7 @@ fn opened_by_flag(flag: &str) -> Vec<EffectGroup> {
 }
 
 /// `c` is holding Earth Tech row or part `id`, alone or as one part of an `all_now` (428:
-/// AEGIS needs its capstone row and Earth's Armada started).
+/// AEGIS needs its capstone row and Busy Skies started).
 fn needs_tech(c: &Condition, id: &str) -> bool {
     match c {
         Condition::EarthTech { tech } => tech == id,

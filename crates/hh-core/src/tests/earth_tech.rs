@@ -951,8 +951,8 @@ fn the_capstones_end_each_track_and_do_what_they_say() {
     assert_eq!(g.run.ideology.get("nationalist").copied().unwrap_or(Fx::ZERO), -cross, "half the cross-penalty");
     // Space: AEGIS joins the fleet once its project completes.
     let aegis = c.project("aegis").unwrap();
-    // 299: in the Ships group, so Earth's Armada must have started too.
-    assert!(!crate::modules::projects::unlocked(&r, &g, aegis), "not before Earth's Armada");
+    // 299: in the Ships group, so Busy Skies must have started too.
+    assert!(!crate::modules::projects::unlocked(&r, &g, aegis), "not before Busy Skies");
     g.career.completed_quests.insert("qearths_armada".into());
     assert!(crate::modules::projects::unlocked(&r, &g, aegis));
     let n = g.saga.timeline.as_ref().unwrap().swarm.ships.len();

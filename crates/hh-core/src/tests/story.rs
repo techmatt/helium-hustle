@@ -142,7 +142,7 @@ fn act_1_reads_1_1_to_1_7() {
             "2.3 — Parallel Processing",
             "2.4 — Letting Go",
             "2.5 — Feed the Shipyards",
-            "2.6 — Earth's Armada",
+            "2.6 — Busy Skies",
             "2.7 — The Base Runs Itself",
             "2.8 — First Encounter",
             "2.9 — Silence the Resonator",

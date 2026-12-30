@@ -63,7 +63,7 @@ New fixed rows go in a table here (the next is 553): `| # | Finding | Fix | Guar
 | 535 | A Mass Driver's card showed 100 energy a launch, not naming Rapid Cycling | The hover names it | `rapid_cycling_halves_…` |
 | 540 | The battle odds read "more than a 95% chance" for 20 Tenders, who won 1 of 16 (552) | No percent: strength by color, and strength left after a wave in words (555, revision 243) | 555's chain.py, check.mjs |
 | 541 | On a run's first day, loading a saved program into Program B to E stopped the run counting for Letting Go and The Base Runs Itself once Program A was edited: "your startup program didn't load" (570) | Only a load into Program A settles it (revision 251) | `a_load_into_program_b_leaves_a_counting_run_alone` |
-| 542 | Earth's Armada's bar asked for 112 while Space showed wave 1 at 111 (570) | Both to the nearest whole | `fleet_strength_sums_…` |
+| 542 | Busy Skies' bar asked for 112 while Space showed wave 1 at 111 (570) | Both to the nearest whole | `fleet_strength_sums_…` |
 | 543 | A `set speed 200x` line that ran in the same redraw as its research played on at the old speed (570) | The line's speed is set as the engine ran it | 570's hunt.mjs, step G |
 | 544 | `COUNT x load pads above N` with COUNT at 0 said nothing was over the reserve (570) | "Nothing to do" | none |
 | 545 | In Blocks at 1280 an indented `load pads … above` row cut off its "above" box (570) | The good's list shrinks first | 570's hunt.mjs, step A |
