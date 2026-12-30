@@ -157,7 +157,7 @@ const LINE_KINDS: Record<EffectLine['kind'], { sign: '+' | '−'; suffix: string
 };
 
 /** A card's effect lines (the engine's `lines`): what one copy gives this run, lasting
- * modifiers in (145). A modified line carries a small ▲ and its math on hover; a day's
+ * modifiers (145) and its overclock (577) in. A modified line carries a small ▲ and its math on hover; a day's
  * stall keeps its own chip below and never changes these numbers. */
 function EffectLines({ v, b }: { v: View; b: BuildingView }) {
   const kinds = Object.keys(LINE_KINDS) as EffectLine['kind'][];

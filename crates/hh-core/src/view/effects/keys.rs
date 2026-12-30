@@ -195,7 +195,7 @@ pub(super) const TALENT_KEYS: &[KeyLine] = &[
     k("insight_per_day_per_rank", Plain("Income"), Some("insight"), "Insight a day per positive ideology rank", true),
     k("fund_society_add", Plain("Fund commands"), Some("earth_tech_points"), "Society Earth Tech each", true),
     k("fund_nationalist_concern_add", Command("fund_nationalist"), None, "Alert level each", true),
-    k("overclock_days_add", Plain("Overclock commands"), None, "Days", true),
+    k("overclock_bonus_add", Plain("Overclock commands"), None, "Bonus each run", true).reads(Form::Pct),
     // Shares of a multiplier (`speculators::wave_mult`, `earth_tech::active_mult`).
     k(
         "speculator_wave_cut_per_nationalist_rank",

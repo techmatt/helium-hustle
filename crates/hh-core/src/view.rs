@@ -342,6 +342,16 @@ pub struct OverclockView {
     pub until_day: u64,
 }
 
+/// The name of the command that overclocks building category `target` ("Overclock Mining"), or
+/// the category with none.
+fn overclock_name(target: &str) -> String {
+    let by = content()
+        .commands
+        .iter()
+        .find(|c| matches!(&c.effect, Some(crate::content::CommandEffect::Overclock { target: t, .. }) if t == target));
+    by.map_or_else(|| target.to_string(), |c| c.name.clone())
+}
+
 /// Only those the next day still applies: one whose last day has passed lingers in state until the
 /// next tick drops it.
 fn overclock_views(r: &Rules, g: &GameState) -> Vec<OverclockView> {
@@ -349,16 +359,11 @@ fn overclock_views(r: &Rules, g: &GameState) -> Vec<OverclockView> {
     for o in g.run.overclocks.iter().filter(|o| o.until_day > g.run.day) {
         by_target.entry(&o.target).or_default().push(o);
     }
-    let view = |(id, live): (&str, Vec<&Overclock>)| {
-        let by = content().commands.iter().find(
-            |c| matches!(&c.effect, Some(crate::content::CommandEffect::Overclock { target, .. }) if target == id),
-        );
-        OverclockView {
-            name: by.map_or_else(|| id.to_string(), |c| c.name.clone()),
-            bonus: program_rules::overclock_factor(r, g, id) - Fx::ONE,
-            runs: live.len(),
-            until_day: live.iter().map(|o| o.until_day).max().unwrap_or(0),
-        }
+    let view = |(id, live): (&str, Vec<&Overclock>)| OverclockView {
+        name: overclock_name(id),
+        bonus: program_rules::overclock_factor(r, g, id) - Fx::ONE,
+        runs: live.len(),
+        until_day: live.iter().map(|o| o.until_day).max().unwrap_or(0),
     };
     by_target.into_iter().map(view).collect()
 }

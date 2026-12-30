@@ -60,7 +60,9 @@ fn rates(r: &Rules, g: &hh_core::GameState) -> BTreeMap<&'static str, (Amounts, 
             .upkeep
             .iter()
             .map(|(res, x)| {
-                let x = economy::base_upkeep(&changes, b, res, *x) * economy::upkeep_factor(r, g, res);
+                let x = economy::base_upkeep(&changes, b, res, *x)
+                    * economy::upkeep_factor(r, g, res)
+                    * economy::upkeep_overclock(r, g, b, res);
                 (res.clone(), x)
             })
             .collect();

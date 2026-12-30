@@ -17,7 +17,7 @@ use crate::state::GameState;
 pub struct CommandView {
     pub id: Text,
     pub name: Text,
-    /// Owned only when a placeholder was filled in: an overclock's `{days}`, a Fund command's
+    /// Owned only when a placeholder was filled in: an overclock's `{days}` and `{bonus}`, a Fund command's
     /// `{gain}` and `{losses}`, a Promote's `{gain}`, Load Pads' `{load}` (the last three left as they stand in the sim
     /// players' view).
     pub description: Cow<'static, str>,
@@ -288,7 +288,7 @@ fn promote_math(r: &Rules, g: &GameState, cmd: &crate::content::Command) -> Opti
 
 /// A boredom tool's relief as its math (289; negative: boredom removed). Dream's
 /// (`dream::relief`): the base relief, each building adding to every Dream (the Meditation
-/// Gardens, all copies working), the Humanist rank and `dream_relief_mult`'s sources, = the
+/// Gardens, those working), the Humanist rank and `dream_relief_mult`'s sources, = the
 /// total. Theorize's (499; `programs::flat_boredom`): its row's and its `boredom` factor's
 /// sources, no rank (522). None for a command that relieves none, or whose relief nothing scales.
 pub(super) fn relief_math(r: &Rules, g: &GameState, cmd: &crate::content::Command) -> Option<super::LineMath> {
@@ -317,7 +317,7 @@ pub(super) fn relief_math(r: &Rules, g: &GameState, cmd: &crate::content::Comman
 }
 
 /// A command's description with its numbers filled in: an overclock's `{days}`, its fixed
-/// duration ("4 days", "1 day"); a Fund's `{gain}` and `{losses}`, what one run adds and
+/// duration ("4 days", "1 day"), and `{bonus}`, what one run is worth now ("5%"); a Fund's `{gain}` and `{losses}`, what one run adds and
 /// takes now (489, Matt; the Ideologies panel's figures: `ideology::fund_push`, `fund_taken`);
 /// a Promote's `{gain}`, the points of demand one run adds now; Load Pads' `{load}`, the cargo one
 /// Load places. `skip`: the sim players' view keeps those three templates as they are.
@@ -350,10 +350,10 @@ fn command_description(
             let text = cmd.description.replace("{gain}", &gain);
             Cow::Owned(if gain == "1" { text.replace("percentage points", "percentage point") } else { text })
         }
-        Some(CommandEffect::Overclock { duration, .. }) => {
-            let n = program_rules::overclock_days(g, *duration);
-            let days = if n == 1 { "1 day".to_string() } else { format!("{n} days") };
-            Cow::Owned(cmd.description.replace("{days}", &days))
+        Some(CommandEffect::Overclock { bonus, duration, .. }) => {
+            let days = if *duration == 1 { "1 day".to_string() } else { format!("{duration} days") };
+            let bonus = super::numbers::trimmed(program_rules::overclock_bonus(g, *bonus).mul_int(100));
+            Cow::Owned(cmd.description.replace("{days}", &days).replace("{bonus}", &format!("{bonus}%")))
         }
         // 513: what one Load places in all.
         Some(CommandEffect::LoadPads) if !skip => {

@@ -448,10 +448,10 @@ fn electric_sheep_opens_at_a_retirement_in_act_2_and_keeps_its_cap() {
     let dream = content().commands.iter().find(|c| c.id == "dream").unwrap();
     programs::execute(&r, &mut g, dream, "program:0", "program:0:0", Default::default());
     assert_eq!((relief(&g) - was, g.amount("boredom")), (f("0.4"), Fx::ZERO));
-    g.run.stats.boredom_relief = f("499");
+    g.run.stats.boredom_relief = f("999");
     r.advance(&mut g, 1);
     assert!(!done(&g, SHEEP));
-    g.run.stats.boredom_relief = f("500");
+    g.run.stats.boredom_relief = f("1000");
     r.advance(&mut g, 1);
     assert!(done(&g, SHEEP));
     let raised = Some(cap + f("100"));

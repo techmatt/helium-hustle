@@ -2,13 +2,13 @@
 //! and the rolling average, and who went short of it, with display labels.
 
 use serde::Serialize;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use super::numbers::capitalize;
 use super::{names, Text};
 use crate::content::content;
 use crate::fx::Fx;
-use crate::modules::{economy, ideology};
+use crate::modules::{economy, ideology, programs};
 use crate::rules::Rules;
 use crate::state::{Flow, GameState, Op, Short};
 
@@ -50,6 +50,42 @@ pub struct BreakdownView {
     /// (515) The faction rank moving what is made of it, already counted in `rows`: none at
     /// rank 0, for a resource of no axis, or while nothing brings any in.
     pub rank: Option<RankNote>,
+    /// (577) The overclocks that raised what buildings made or used of it on the last day,
+    /// already counted in `rows`.
+    pub overclocks: Vec<OverclockNote>,
+}
+
+/// An overclock behind a resource's last day: `label` its command's name, `value` its
+/// multiplier (`programs::overclock_factor_played`); `used`: on what the buildings used as a
+/// material, otherwise on what they made.
+#[derive(Debug, Clone, Serialize)]
+pub struct OverclockNote {
+    pub label: String,
+    pub value: Fx,
+    pub used: bool,
+}
+
+/// `resource`'s [`OverclockNote`]s: a category's with a building of it in the last day's flows.
+fn overclock_notes(r: &Rules, g: &GameState, resource: &str, rows: &[FlowRow]) -> Vec<OverclockNote> {
+    let mut out = Vec::new();
+    let targets: BTreeSet<&str> = g.run.overclocks.iter().map(|o| o.target.as_str()).collect();
+    for target in targets {
+        let value = programs::overclock_factor_played(r, g, target);
+        let flowed = |of: fn(&FlowRow) -> Fx| {
+            rows.iter().filter(|x| of(x) > Fx::ZERO).any(|x| {
+                let building = x.source.strip_prefix("building:").and_then(|id| content().building(id));
+                building.is_some_and(|b| b.category == target)
+            })
+        };
+        let mut note = |used: bool| out.push(OverclockNote { label: super::overclock_name(target), value, used });
+        if flowed(|x| x.produced) {
+            note(false);
+        }
+        if resource != economy::ENERGY && flowed(|x| x.consumed) {
+            note(true);
+        }
+    }
+    out
 }
 
 /// The rank behind a resource's output: `label` "Rationalist rank 5", `value` its multiplier
@@ -225,7 +261,8 @@ pub(super) fn breakdown(r: &Rules, g: &GameState) -> Vec<BreakdownView> {
                 .collect();
             (!rows.is_empty() || !shorts.is_empty()).then(|| {
                 let rank = rank_note(r, g, &res.id, &rows);
-                BreakdownView { resource: &res.id, rows, shorts, rank }
+                let overclocks = overclock_notes(r, g, &res.id, &rows);
+                BreakdownView { resource: &res.id, rows, shorts, rank, overclocks }
             })
         })
         .collect()

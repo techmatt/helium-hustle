@@ -138,7 +138,7 @@ fn rule_numbers(r: &Rules, g: &GameState) -> Numbers {
     put(&mut m, "full pad launch boredom cut", cortex::bonus(g, "pad_launch_boredom_cut"));
     let fund = programs::flows(r, g, cmd("fund_humanist")).0;
     put(&mut m, "Fund cost", fund.values().fold(Fx::ZERO, |a, x| a.saturating_add(*x)));
-    put(&mut m, "overclock days", Fx::from_int(programs::overclock_days(g, 5) as i64));
+    put(&mut m, "added to each overclock's bonus", programs::overclock_bonus(g, Fx::ZERO));
     put(&mut m, "retirement days", Fx::from_int(career::gap_len(r, g) as i64));
     put(&mut m, "ideology gap decay factor", ideology::gap_decay_factor(r, g));
     put(&mut m, "speculator wave factor", speculators::wave_mult(r, g));

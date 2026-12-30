@@ -273,8 +273,9 @@ pub fn execute(r: &Rules, g: &mut GameState, c: &Command, src: &str, short: &str
         Some(CommandEffect::Dream) => crate::modules::dream::dream(r, g),
         Some(CommandEffect::Overclock { target, bonus, duration }) => {
             // Live from today's building pass (after programs).
-            let days = overclock_days(g, *duration);
-            g.run.overclocks.push(Overclock { target: target.clone(), bonus: *bonus, until_day: g.run.day + days });
+            let bonus = overclock_bonus(g, *bonus);
+            let until_day = g.run.day + u64::from(*duration);
+            g.run.overclocks.push(Overclock { target: target.clone(), bonus, until_day });
         }
         Some(CommandEffect::Promote { good }) => crate::modules::demand::promote(r, g, good),
         Some(CommandEffect::Fund { axis }) => crate::modules::ideology::fund(r, g, axis),

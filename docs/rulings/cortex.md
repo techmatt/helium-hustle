@@ -70,6 +70,9 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
   beat Overclock's Energy for launch-heavy and Fuel Cell builds and lose otherwise. **Raised to +50%
   (Matt, Dec 23; 472)** so a base of many Fuel Cells gets a lot of power cheaply, with propellant to
   spare; Overclock stays.
+- **The Overclock talent makes each run worth 10%, not 5% (Matt, Dec 29; 577; was 2 days longer).** On
+  output and materials alike, for each run made while it is held; the limits stay, so it saves
+  processors: three runs reach +30%. Overclock itself: [buildings.md](buildings.md).
 - **Weak talents get stronger (Matt, Dec 25; 497).** With science scarcer
   ([game.md](game.md), *Research is potent but costly*), rows of Logic, Rhetoric, Serenity and
   Vigilance changed in place, no line, cost or capstone moved. Two picks are new: Science gain **or** a cheaper Buy

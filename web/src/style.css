@@ -2074,7 +2074,8 @@ div.effect-source {
   border-bottom: 1px solid var(--line);
   padding-bottom: 2px;
 }
-.breakdown-rank {
+.breakdown-rank,
+.breakdown-overclock {
   margin: 4px 0 0;
 }
 .breakdown-shorts {

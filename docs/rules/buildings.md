@@ -77,7 +77,7 @@ step (`cost_math`).
 **Switching off** (Matt, Dec 5; 269). Only a building with upkeep can run fewer than it
 owns (`economy::pausable`): `set_active` below the count owned is refused for one with no
 upkeep (the Solar Panel, Battery, Storage Depot, Recreation Dome,
-Lava-Tube Vault, Mass Driver and Meditation Garden), its card shows no run-fewer/run-more buttons (the view's `pausable`), and a
+Lava-Tube Vault and Mass Driver), its card shows no run-fewer/run-more buttons (the view's `pausable`), and a
 program's `run` line takes only buildings with upkeep ([programs-verbs.md](programs-verbs.md)).
 
 **The Lava-Tube Vault** (Matt, Dec 5; 269; numbers Matt's, Dec 26; 513). A sealed stretch of lava
@@ -96,6 +96,7 @@ Numbers: [costs.md](costs.md). **Regolith Electrolysis** makes titanium and prop
 from regolith. **Cryo Data Center** gives 3 processors for ice and energy.
 **Fusion Plant** makes energy from Helium-3; the energy in its price is the ignition.
 **Mass Driver**: a segment of one launcher, no upkeep ([shipments.md](shipments.md), *The Mass
-Driver*). **Meditation Garden** (its row's pick, the Meditation Garden part): no upkeep; each working one adds `dream_relief` to every Dream's relief, its price rising per copy ([dream.md](dream.md)).
+Driver*). **Meditation Garden** (its row's pick, the Meditation Garden part): each working one adds `dream_relief` to every Dream's relief
+([dream.md](dream.md)); its upkeep is energy, so one switched off or short of energy adds nothing.
 **Fuel Cell Array** (Electrochemistry's pick, its Fuel Cell Array part) makes energy from propellant;
 Rich Fuel Mix research makes both ×1.5 ([research.md](research.md)).

@@ -49,7 +49,7 @@ text is a modal beat in 2199 (timeline 1). Fleet strength is an estimate
 | 2.f Early Warning `qearly_warning` (side, beside 2.1 on flag `atlas_met`; 501) | 250 land owned, free and built on (Matt) | for good: Threat Forecasting owned from day 0 | draft |
 | 2.g Charged Start `qcharged_start` (side, beside 2.1 on flag `act2`; 501) | 600 Energy held at once (Matt) | for good: every run starts with 100 Energy | draft |
 | 2.h Big Launch `qbig_launch` (side, beside 2.1 on flag `act2`; 513) | a full launch, by pad or Mass Driver, at 90% demand or more, after the speculators' cut (Matt) | for good: each run's first full launch sells at 100% demand | draft |
-| 2.i Electric Sheep `qelectric_sheep` (side, beside 2.1 on flag `retired_in_act2`: from the first retirement within Act 2; 564) | 500 boredom relieved in one run, by anything repeatable (Matt) | for good: boredom cap +100 | draft |
+| 2.i Electric Sheep `qelectric_sheep` (side, beside 2.1 on flag `retired_in_act2`: from the first retirement within Act 2; 564) | 1,000 boredom relieved in one run, by anything repeatable (Matt) | for good: boredom cap +100 | draft |
 
 **Act 2's first run opens** (288, what Act 1 no longer has): the first retirement's
 `first_retirement` (flag `retired`): the Retirement panel (voluntary retirement), Blueprint

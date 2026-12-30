@@ -28,13 +28,13 @@ Every talent costs 1 point a rank, and has 1 rank unless its row says more. A bl
 | 2 |  | Buy Power gives 25% more Energy | Head start or Passive Thermal Regeneration |
 | 2 |  | Regolith, Ice and Helium-3 gathering +10% | Head start or Steady supply or "Launch pads are 25% bigger" or "Overclock / Propellant output +50%" |
 | 2 | Cold Fabrication | Circuit Board output +20%, and each Fabricator uses 1 less Energy a day | Steady supply or "Overclock / Propellant output +50%" |
-| 3 | Passive Thermal Regeneration | Each Battery makes 2 Energy a day | "Buy Power gives 25% more Energy" or the bridge Calm industry or "Overclock Mining and Overclock Factories last 2 days longer" |
-| 3 |  | Launch pads are 25% bigger | "Regolith, Ice and Helium-3 gathering +10%" or "Overclock Mining and Overclock Factories last 2 days longer" or "Every storage cap but Energy's +25% / Ice Extractors produce 50% more Ice" |
+| 3 | Passive Thermal Regeneration | Each Battery makes 2 Energy a day | "Buy Power gives 25% more Energy" or the bridge Calm industry or "Each Overclock is worth 10% instead of 5%" |
+| 3 |  | Launch pads are 25% bigger | "Regolith, Ice and Helium-3 gathering +10%" or "Each Overclock is worth 10% instead of 5%" or "Every storage cap but Energy's +25% / Ice Extractors produce 50% more Ice" |
 | 3 |  | Pick one: **Overclock**: Energy production +10% **or** Propellant output +50% | "Regolith, Ice and Helium-3 gathering +10%" or Cold Fabrication or the bridge Lean grid or "Every storage cap but Energy's +25% / Ice Extractors produce 50% more Ice" or "Titanium contributions to global projects +25%" |
-| 4 |  | Overclock Mining and Overclock Factories last 2 days longer | Passive Thermal Regeneration or "Launch pads are 25% bigger" or Knowledge Exchange |
+| 4 |  | Each Overclock is worth 10% instead of 5% | Passive Thermal Regeneration or "Launch pads are 25% bigger" or Knowledge Exchange |
 | 4 |  | Pick one: Every storage cap but Energy's +25% **or** Ice Extractors produce 50% more Ice | "Launch pads are 25% bigger" or "Overclock / Propellant output +50%" or Knowledge Exchange |
 | 4 |  | Titanium contributions to global projects +25% | "Overclock / Propellant output +50%" or Knowledge Exchange |
-| 5 | Knowledge Exchange | Earth's scientists make 3 more Earth Tech a day | "Overclock Mining and Overclock Factories last 2 days longer" or "Every storage cap but Energy's +25% / Ice Extractors produce 50% more Ice" or "Titanium contributions to global projects +25%" or "Shipyard output +5%" |
+| 5 | Knowledge Exchange | Earth's scientists make 3 more Earth Tech a day | "Each Overclock is worth 10% instead of 5%" or "Every storage cap but Energy's +25% / Ice Extractors produce 50% more Ice" or "Titanium contributions to global projects +25%" or "Shipyard output +5%" |
 | 6 | Capstone | Shipyard output +5%; gives 1 Logistics Axiom | Knowledge Exchange |
 
 ## Logic

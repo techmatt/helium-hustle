@@ -56,8 +56,8 @@ pub const TALENT_KEYS: &[&str] = &[
     // Each Fund execution (ideology.rs).
     "fund_society_add",
     "fund_nationalist_concern_add",
-    // Days added to an overclock (programs.rs).
-    "overclock_days_add",
+    // Added to what each Overclock run is worth (programs.rs, `overclock_bonus`).
+    "overclock_bonus_add",
     // A speculator wave's size cut a positive Nationalist rank (speculators.rs).
     "speculator_wave_cut_per_nationalist_rank",
     // Speculators each Promote removes from its good (speculators.rs).

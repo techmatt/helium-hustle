@@ -618,9 +618,9 @@ Earth's buyers remember your name.
 
 2.i — Electric Sheep
 
-### `events:qelectric_sheep.goal` d7904fb2
+### `events:qelectric_sheep.goal` 77c29ed7
 
-Relieve 500 boredom in one run, such as with Dream, Theorize or Recreation Domes.
+Relieve 1,000 boredom in one run, such as with Dream, Theorize or Recreation Domes.
 
 ### `events:qelectric_sheep.reward` e3ccc696
 
@@ -1204,17 +1204,17 @@ Work a puzzle worth solving.
 
 Overclock Mining
 
-### `commands:overclock_mining.description` a87115a1
+### `commands:overclock_mining.description` 8230bc9f
 
-Your extractors put out 5% more for {days}. Repeat uses multiply together, up to +50% (+100% with Overclock Boost).
+Your extractors put out {bonus} more for {days}. Repeat uses multiply together, up to +30% (+50% with Overclock Boost).
 
 ### `commands:overclock_factories.name` c29211f9
 
 Overclock Factories
 
-### `commands:overclock_factories.description` 7b1b6592
+### `commands:overclock_factories.description` d036d1fd
 
-Your processing buildings put out 5% more for {days}. Repeat uses multiply together, up to +50% (+100% with Overclock Boost).
+Your processing buildings make {bonus} more and use {bonus} more materials for {days}. Repeat uses multiply together, up to +30% (+50% with Overclock Boost).
 
 ### `commands:promote_he3.name` 372ab092
 
@@ -1463,9 +1463,9 @@ Class S Theorems
 
 Overclock Boost
 
-### `research:overclock_boost.description` 85ccd7a9
+### `research:overclock_boost.description` 1c0cff51
 
-Overclock commands can push output up to +100%.
+Overclock commands can push output up to +50%.
 
 ### `research:market_awareness.name` 27027ca7
 
@@ -2772,9 +2772,9 @@ Every storage cap but Energy's +25%
 
 Ice Extractors produce 50% more Ice
 
-### `cortex_effects:logistics-overclock.text` 90ac0d7d
+### `cortex_effects:logistics-overclock.text` 891bf423
 
-Overclock Mining and Overclock Factories last 2 days longer
+Each Overclock is worth 10% instead of 5%
 
 ### `cortex_effects:logistics-buy.text` b4689d07
 
@@ -3292,9 +3292,9 @@ This line buys a resource with your credits, as the Buy command for that resourc
 
 This line raises the demand level of one of the goods you launch, as the Promote command for that good does: promote helium-3. Put a count first to promote several times.
 
-### `panels:programs.overclock_help.text` 5e664633
+### `panels:programs.overclock_help.text` 8dd345c0
 
-This line boosts one kind of building for a few days, as the Overclock command of that name does: overclock mining raises your extractors' output, overclock factories raises your processing buildings' output. Each time a program runs the line the boost grows, up to the command's limit.
+This line boosts one kind of building for several days, as the Overclock command of that name does: overclock mining raises your extractors' output, overclock factories raises your processing buildings' output and the materials they use. Each time a program runs the line the boost grows, up to the command's limit.
 
 ### `panels:programs.load_talents_help.text` 3c883289
 
@@ -6067,6 +6067,14 @@ Nothing changed this resource on the last day.
 ### `panels:resources.breakdown_rank.text` 4e58ee17
 
 {rank}: output {change}, counted above
+
+### `panels:resources.breakdown_overclock_made.text` 81270248
+
+{command}: output {change}, counted above
+
+### `panels:resources.breakdown_overclock_used.text` 50c15f1d
+
+{command}: material use {change}, counted above
 
 ### `panels:resources.to_projects.text` 7bf4f151
 

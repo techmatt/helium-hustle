@@ -125,7 +125,7 @@ export interface EffectGroup {
   area?: string;
 }
 
-/** A building card's effect line, per working copy, lasting modifiers in, transient states out. */
+/** A building card's effect line, per working copy, lasting modifiers and its overclock in, shortages and caps out. */
 export interface EffectLine extends LineMath {
   kind: 'produces' | 'upkeep' | 'stores' | 'grants';
   resource: string;
@@ -209,6 +209,8 @@ export interface BreakdownView {
   shorts: ShortView[];
   /** The faction rank moving what is made of it ("Rationalist rank 5"), counted in `rows`; `value` its multiplier. */
   rank: { label: string; value: Fx } | null;
+  /** The overclocks that raised what buildings made of it (or `used`, as a material) on the last day, counted in `rows`. */
+  overclocks: { label: string; value: Fx; used: boolean }[];
 }
 
 export interface CommandView {

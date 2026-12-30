@@ -508,6 +508,12 @@ fn command_rows(x: &hh_core::content::Command) -> Vec<Row> {
     match &x.effect {
         Some(CommandEffect::Overclock { target, bonus, duration }) => {
             v.push(row(format!("{target} output for {duration} days"), "mult").value(Fx::ONE + *bonus).unit("yield"));
+            // 577: the materials its buildings use rise with it (`economy::upkeep_overclock`).
+            let material = |b: &Building| b.category == *target && b.upkeep.keys().any(|r| r != "energy");
+            if content().buildings.iter().any(material) {
+                let what = format!("{target} materials used for {duration} days");
+                v.push(row(what, "mult").value(Fx::ONE + *bonus).unit("cost"));
+            }
         }
         Some(CommandEffect::Promote { good }) => v.push(row(format!("lifts {} demand", res(good)), "flag")),
         Some(CommandEffect::Fund { axis }) => v.push(row(format!("pushes {axis}"), "flag")),

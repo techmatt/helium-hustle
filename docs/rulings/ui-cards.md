@@ -15,7 +15,7 @@ Split from [ui.md](ui.md) in 289. The rest of the UI rulings are there.
   description the lines make redundant goes. Prose stays only for what lines can't say: conditions and story (the cards still carrying
   it are listed in 289's report). A building's per-copy item is its current value, bonuses
   in, with the math on hover; the target's own card shows its total with every upgrade in,
-  each source on hover (Dream's relief counts the Gardens built).
+  each source on hover (Dream's relief counts the working Gardens).
 - **No duplicate effect sentences (Matt, Dec 20; 421).** Wording:
   [text-rules.md](../text-rules.md), rules 12 (descriptions only: Matt, Dec 26; 504) and 13. *Default (421):* where part of a sentence is
   unprinted, that part stays, unless every such card could say it (the Axiom upgrades' "lasts until the timeline ends" went: Matt, Dec 26; 510).
@@ -45,9 +45,9 @@ Split from [ui.md](ui.md) in 289. The rest of the UI rulings are there.
   this run, every lasting modifier in (research, achievements, projects, quests, Earth Tech,
   its axis's rank): an Excavator's regolith line includes Regolith Processing's bonus once
   bought. A modified line carries a small ▲, raised or lowered (no ▼; Matt, 165), and its
-  hover gives the base, one line per modifier naming its source, then the result. Transient
-  states stay out of the number: stalls and shortages keep their chips, and an overclock (a
-  few days) is left out (*default*, 145). A price's hover breaks it down too: base, × per
+  hover gives the base, one line per modifier naming its source, then the result. Stalls and
+  shortages stay out of the number and keep their chips; a live overclock is in (Matt, 577;
+  145 left it out). A price's hover breaks it down too: base, × per
   copy counted, × a talent's cut (Lean grid's), + a research surcharge (Grid Recalibration's, 289). The engine's
   view computes it all (`BuildingView::lines`, `cost_math`, `effects`).
 

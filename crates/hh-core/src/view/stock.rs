@@ -67,8 +67,8 @@ pub struct LineMath {
 }
 
 /// One effect line of a building card, per working copy, with every lasting modifier
-/// (research, achievements, projects, quests, Earth techs, its axis's rank) in and the
-/// day's transient states (overclocks, shortages, caps) out.
+/// (research, achievements, projects, quests, Earth techs, its axis's rank) and its live overclock
+/// in (577), and the day's transient states (shortages, caps) out.
 #[derive(Debug, Clone, Serialize)]
 pub struct EffectLine {
     /// `produces`, `upkeep`, `stores` (a cap), or `grants`.
@@ -294,14 +294,18 @@ pub(super) fn output_factor(r: &Rules, g: &GameState, resource: &str) -> Option<
 
 /// A card's effect lines, each one copy's value this run as the sim computes it
 /// (`economy::resolve_stage`, `economy::cap`, `boredom::cap`),
-/// overclocks left out: a day's state, not a lasting modifier.
+/// what its live overclock makes of its output and its materials included (577).
 fn lines(r: &Rules, g: &GameState, b: &'static Building) -> Vec<EffectLine> {
     let mut out = Vec::new();
     let mut line = |kind: Text, resource: Text, base: Fx, factors: Vec<Factor>, value: Fx| {
         out.push(EffectLine { kind, resource, math: LineMath { base, factors, value } });
     };
     let keys: Vec<&str> = b.output_modifiers.iter().map(String::as_str).collect();
-    let output = keys.iter().fold(Fx::ONE, |f, k| f * modifier(r, g, k));
+    // Its category's overclock, by its command's name.
+    let clocked = programs::overclock_factor(r, g, &b.category);
+    let overclock =
+        |value: Fx| (value != Fx::ONE).then(|| Factor { label: super::overclock_name(&b.category), value, add: false });
+    let output = keys.iter().fold(clocked, |f, k| f * modifier(r, g, k));
     let adds = economy::base_changes(g);
     let flat = |c: &economy::RateChange, value: Fx| Factor { label: c.source.label(), value, add: true };
     for (res, base) in adds.made(b) {
@@ -320,6 +324,7 @@ fn lines(r: &Rules, g: &GameState, b: &'static Building) -> Vec<EffectLine> {
         }
         // 515: its ideology axis's rank.
         factors.extend(output_factor(r, g, res));
+        factors.extend(overclock(clocked));
         let mut value = economy::base_output(&adds, b, res, base) * output * economy::resource_factor(r, g, res);
         // 489: the credits as paid (`income::produce`).
         if res == economy::CREDITS {
@@ -337,7 +342,9 @@ fn lines(r: &Rules, g: &GameState, b: &'static Building) -> Vec<EffectLine> {
         let mut factors: Vec<Factor> = adds.cuts_to(b, res).map(|c| flat(c, -c.value)).collect();
         factors.extend(scale_factors(&adds, b));
         factors.extend(key_factors(r, g, keys));
-        let value = economy::base_upkeep(&adds, b, res, base) * economy::upkeep_factor(r, g, res);
+        let used = economy::upkeep_overclock(r, g, b, res);
+        factors.extend(overclock(used));
+        let value = economy::base_upkeep(&adds, b, res, base) * economy::upkeep_factor(r, g, res) * used;
         line("upkeep", res, base, factors, value);
     }
     for e in &b.effects {

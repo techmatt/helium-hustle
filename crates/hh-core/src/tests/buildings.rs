@@ -144,6 +144,51 @@ fn growth_floor_never_reached() {
     assert!(hits.is_empty(), "buildings at the growth floor under the full stack (a design bug): {hits:?}");
 }
 
+/// 577 (Matt): a Meditation Garden costs 400 credits and 60 regolith, ×1.5 a copy, and uses 2 energy
+/// a day, so it switches off like any building with upkeep; only the working ones add to a Dream.
+#[test]
+fn a_garden_uses_energy_and_only_the_working_ones_help_a_dream() {
+    let r = rules();
+    let mut g = with_tech(&r, &["meditation_garden_build"]);
+    let costs = |g: &crate::GameState| {
+        let c = r.view(g).building("meditation_garden").unwrap().cost.clone();
+        (c["credits"], c["regolith"])
+    };
+    assert_eq!(costs(&g), (f("400"), f("60")));
+    own(&mut g, "meditation_garden", 1);
+    assert_eq!(costs(&g), (f("600"), f("90")));
+    own(&mut g, "meditation_garden", 4);
+    let v = r.view(&g);
+    let card = v.building("meditation_garden").unwrap();
+    assert!(card.pausable);
+    assert!(card.lines.iter().any(|l| l.kind == "upkeep" && l.resource == "energy" && l.math.value == f("2")));
+    let pv = crate::view::build(&r, &g);
+    let run = pv.verbs.iter().find(|x| x.verb == Verb::Run).unwrap();
+    assert!(run.targets.as_ref().unwrap().iter().any(|c| c.value == "meditation_garden"));
+    // Each working one: 0.5 × the Humanist rank's factor, on Dream's card and in the rule.
+    let relief = |g: &crate::GameState| crate::modules::dream::relief(&r, g);
+    let named = |g: &crate::GameState| {
+        let v = r.view(g);
+        let math = v.commands.iter().find(|c| c.id == "dream").unwrap().boredom_math.as_ref().unwrap().clone();
+        assert_eq!(math.value, -relief(g));
+        math.factors.into_iter().find(|x| x.label.contains("Meditation Garden")).map(|x| (x.label, x.value))
+    };
+    assert_eq!(named(&g), Some(("4 Meditation Gardens".into(), f("-2"))));
+    let each = f("0.5") * crate::modules::ideology::tool_factor(&r, &g, "humanist");
+    let all = relief(&g);
+    r.apply(&mut g, &Action::SetActive { building: "meditation_garden".into(), active: 3 }).unwrap();
+    assert_eq!(all - relief(&g), each);
+    assert_eq!(named(&g), Some(("3 Meditation Gardens".into(), f("-1.5"))));
+    // A shortage: 3 of 6 energy pays for one whole copy of three.
+    for b in ["solar_panel", "data_center"] {
+        own(&mut g, b, 0);
+    }
+    set(&mut g, "energy", "3");
+    r.advance(&mut g, 1);
+    assert_eq!(g.working("meditation_garden"), 1);
+    assert_eq!(named(&g), Some(("1 Meditation Garden".into(), f("-0.5"))));
+}
+
 #[test]
 fn the_vault_raises_every_cap_a_depot_does_many_times_over() {
     let r = rules();

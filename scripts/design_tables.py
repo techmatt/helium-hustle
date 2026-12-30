@@ -248,7 +248,9 @@ def opened(d, tech, effects):
             out.append(("building", f"Building {b['name']}: {building_does(d, b)}"))
     for c in d.commands:
         if held(c["requires"]):
-            text = c["description"].replace("{days}", f"{(c['effect'] or {}).get('duration')} days")
+            does = c["effect"] or {}
+            text = c["description"].replace("{days}", f"{does.get('duration')} days")
+            text = text.replace("{bonus}", f"{float(does.get('bonus', 0)) * 100:g}%")
             if "{" in text:
                 raise ValueError(f"{c['id']}: a placeholder this script doesn't fill: {text}")
             out.append(("commands", f"Command {c['name']}: {text}"))

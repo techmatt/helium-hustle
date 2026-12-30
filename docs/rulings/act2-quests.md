@@ -20,9 +20,10 @@ Thyself and A Ship of Your Own. The rules as built: [rules/events.md](../rules/e
   (undone, edited back, a Text draft dropped); an emptied Program A still needs a load; a program's
   own `load` line on that day isn't the player's step. Sim players, the live autoplayer while it plays included,
   don't play for them: each completes at the player's next look after it opens. **Electric Sheep** (2.i, from the first
-  retirement within Act 2; 500 boredom relieved in one run, every repeatable source at what it
+  retirement within Act 2; 1,000 boredom relieved in one run, every repeatable source at what it
   really removed, never The Lunar Frontier's 400) gives boredom cap +100 for good, a deliberate
-  exception as 501's are. Its goal names only Dream, Theorize and Recreation Domes, after "such
+  exception as 501's are. *Why 1,000 (Matt, Dec 29; 577; was 500):* one processor dreaming for most
+  of a run should do it, and 500 came by accident. A career that already finished it keeps it. Its goal names only Dream, Theorize and Recreation Domes, after "such
   as" (Matt, Dec 29; 568): full pad launches (a talent) and Introspect (AI Consciousness Act)
   count too and are left out on purpose, since few players will have them. Don't add them.
 - **Three side quests give small conveniences for good (Matt, Dec 26; 501).** **Known on Earth**

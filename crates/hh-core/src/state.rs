@@ -153,7 +153,7 @@ pub struct Waves {
     pub credits: VecDeque<Fx>,
 }
 
-/// An Overclock command's boost, live until `until_day`.
+/// One run of an Overclock command, live until `until_day`; `bonus` as it was when run.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Overclock {

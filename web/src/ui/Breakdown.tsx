@@ -64,7 +64,7 @@ export function Breakdown({ v, id, avg = false, net = false }: { v: View; id: st
   );
 }
 
-/** What a breakdown says under its table: the rank that changes it, then who went short of it. */
+/** What a breakdown says under its table: the rank and the overclocks that change it, then who went short of it. */
 export function BreakdownNotes({ v, b }: { v: View; b: View['breakdown'][number] }) {
   return (
     <>
@@ -73,6 +73,14 @@ export function BreakdownNotes({ v, b }: { v: View; b: View['breakdown'][number]
           <PanelLine id="resources.breakdown_rank" vars={{ rank: b.rank.label, change: percentChange(b.rank.value) }} />
         </p>
       )}
+      {b.overclocks.map((o) => (
+        <p key={`${o.label}:${o.used}`} class="muted breakdown-overclock" data-testid="breakdown-overclock">
+          <PanelLine
+            id={o.used ? 'resources.breakdown_overclock_used' : 'resources.breakdown_overclock_made'}
+            vars={{ command: o.label, change: percentChange(o.value) }}
+          />
+        </p>
+      ))}
       {b.shorts.length > 0 && (
         <ul class="plain breakdown-shorts">
           {b.shorts.map((s) => (

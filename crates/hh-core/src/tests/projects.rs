@@ -533,14 +533,13 @@ fn overclock_cards_say_the_days_a_run_lasts() {
         let v = r.view(g);
         v.commands.iter().find(|c| c.id == "overclock_mining").unwrap().description.to_string()
     };
-    assert!(text(&g).contains("for 5 days."), "{}", text(&g));
-    // Rank no longer touches it (ruling 3, 129): a negative Rationalist rank keeps 5 days.
+    assert!(text(&g).contains("for 10 days."), "{}", text(&g));
+    // Rank no longer touches it (ruling 3, 129): a negative Rationalist rank keeps 10 days.
     let mut score = Fx::ZERO;
     while crate::modules::ideology::rank(&r, &g, "rationalist") >= 0 {
         score -= Fx::ONE;
         g.run.ideology.insert("rationalist".into(), score);
     }
     assert_eq!(crate::modules::ideology::rank(&r, &g, "rationalist"), -1);
-    assert!(text(&g).contains("for 5 days."), "{}", text(&g));
-    assert_eq!(crate::modules::programs::overclock_days(&r.new_game(1), 5), 5);
+    assert!(text(&g).contains("for 10 days."), "{}", text(&g));
 }

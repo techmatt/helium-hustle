@@ -391,6 +391,16 @@ fn upkeep_factor_in(m: &mut Memo, resource: &str) -> Fx {
     }
 }
 
+/// The multiplier `b`'s overclock puts on its upkeep of `resource`: a material rises as its
+/// output does, Energy never (577, Matt: the energy saved is much of the reason to overclock).
+pub fn upkeep_overclock(r: &Rules, g: &GameState, b: &Building, resource: &str) -> Fx {
+    if resource == ENERGY {
+        Fx::ONE
+    } else {
+        super::programs::overclock_factor(r, g, &b.category)
+    }
+}
+
 /// One live flat change to a copy's rate of `resource`, before every factor: more made
 /// (research's `building_output_add`, Panel Efficiency; a talent's `output` rate, 449), or
 /// less used (a talent's `upkeep` rate).
@@ -562,7 +572,7 @@ fn resolve_stage(r: &Rules, g: &mut GameState, free: bool) -> Fx {
                 .iter()
                 .map(|(res, &v)| {
                     let uf = *upk_f.entry(res.as_str()).or_insert_with(|| upkeep_factor_in(&mut m, res));
-                    (res.as_str(), base_upkeep(&adds, b, res, v).mul_int(n) * uf)
+                    (res.as_str(), base_upkeep(&adds, b, res, v).mul_int(n) * uf * upkeep_overclock(r, g, b, res))
                 })
                 .collect();
             if !prod.is_empty() && prod.iter().all(|&(res, _)| cap_in(&mut m, res).is_some_and(|c| g.amount(res) >= c))

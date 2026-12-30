@@ -64,13 +64,15 @@ Theorize's Insight: [../tables/earth-tech.md](../tables/earth-tech.md)).
 
 **Overclock.** Overclock Mining and Overclock Factories open with Earth Tech's Overclocking
 (its `overclocking` flag; 350), so never in Act 1. Each execution adds its own stack on its `target` building category for
-its `duration` days (plus the Cortex's `overclock_days_add`), live from the same
+its `duration` days, worth its `bonus` plus the Cortex's `overclock_bonus_add` as held when it runs, live from the same
 day's pass of the buildings that take upkeep: a stack run on day `d` lasts while the day is
 below `d + days`. A category's overclock factor is the product of `1 + bonus` over its live
 stacks, capped at the overclock cap: `overclock_base_cap`, or the highest `overclock_cap`
 among researched items if higher. The factor multiplies production of every building of that
-category (economy.md). The view fills a description's `{days}` with those days ("4 days",
-"1 day").
+category, and (Matt, 577) its upkeep of every good but energy (economy.md), so factories make more and use
+as much more material; extractors use none. The view fills a description's `{days}` with those days ("4 days",
+"1 day") and `{bonus}` with what a run made now is worth ("5%"); a building's card has the factor in its
+output and material lines, named by the command, and a resource's breakdown names it under the last day's flows.
 
 **Visible:** a command is shown when unlocked or used in any run.
 
@@ -116,9 +118,9 @@ panel's `buy <resource>`). `content/research.json`:
 
 ## Port notes
 
-- Conflicts, the engine's pick: the overclock cap is 1.5, 2 with Overclock Boost (the text
+- Conflicts, the engine's pick: the overclock cap is `overclock_base_cap`, raised by Overclock Boost (the text
   said "+200%"); Buy Ice needs nothing (handoffs wanted an Ice Extractor); research
   `unlocks_commands` is dropped for each command's `requires`.
 - Candidates (Godot port): a repeat count; the output-cap skip, on any product its output
-  would pass (Matt); every command needs its full cost, conversions too (Matt); one x1.05 overclock stack per execution for 5 days; AI Consciousness Act's
+  would pass (Matt); every command needs its full cost, conversions too (Matt); one x1.05 overclock stack per execution; AI Consciousness Act's
   boredom values replace the commands'.

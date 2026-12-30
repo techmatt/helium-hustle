@@ -57,6 +57,17 @@ boredom's Recreation Dome [boredom.md](boredom.md). The rules: [../rules/buildin
   first 200 credits. Why: at ×1.3 land was too cheap, and at ×1.5 Humanist's discount
   ([ideology.md](ideology.md), *What a rank does*) is worth far more credits, so it is the way to a
   large base.
+- **Overclock (Matt, Dec 29; 577).** A run lasts 10 days and costs 3 energy and 1 science (was 5 days, 6
+  energy); +5% each, multiplying, up to +30%, or +50% with Overclock Boost (was +50% and +100%). Nobody used
+  it: holding both groups at the limit took about 3.6 processors. *The reasoning:* its cost is flat while its
+  worth grows with the buildings it covers, so in upkeep it should break even with building more extractors
+  at about 20 of them and pull ahead beyond. Factories break even earlier but are limited by what feeds
+  them. **Overclocked factories use as much more material as they make more**, never more energy: the
+  energy saved is much of the reason to overclock a mid-sized base. One rule for both groups; extractors use
+  no material. A shortage applies to the raised upkeep with no special case. If it proves too strong late,
+  charging building energy is the first thing to add. Its talent makes each run worth 10%
+  ([cortex.md](cortex.md)). *Default (577):* the card's output and material lines both include it
+  ([ui-cards.md](ui-cards.md), *Building card values*).
 - **The Lava-Tube Vault (Matt, Dec 5; 269).** A sealed stretch of lava tube, opened by an
   Earth Tech node, Aerospace row 6 since 550 (row 1 before) ([earth-tech-grid.md](earth-tech-grid.md)). Each adds to every cap the Storage Depot raises 5 × the Depot's own gain
   for that cap; it costs 3,000 credits and 150 titanium, ×1.7 a copy (Matt, Dec 26; 513),

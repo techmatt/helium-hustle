@@ -37,7 +37,7 @@ and a run for commands (a line runs once per processor each day it is lit: [prog
 | `superconductive_data_center` | circuits 20, credits 600, energy 100, titanium 40 | 1.5 | 2 | - | energy 2, ice 3 |
 | `fusion_plant` | circuits 100, credits 5000, energy 200, titanium 300 | 1.5 | 3 | energy 60 | he3 1 |
 | `mass_driver` | circuits 150, credits 2000, titanium 200 | 1.6 | 6 | - | - |
-| `meditation_garden` | credits 200, regolith 30 | 1.3 | 2 | - | - |
+| `meditation_garden` | credits 400, regolith 60 | 1.5 | 2 | - | energy 2 |
 <!-- /params -->
 
 ## Commands
@@ -57,8 +57,8 @@ and a run for commands (a line runs once per processor each day it is lit: [prog
 | `launch_pads` | - | - | 0 |
 | `dream` | energy 5, he3 0.25 | - | 0 |
 | `theorize` | energy 2 | science 0.5 | -0.2 |
-| `overclock_mining` | energy 6, science 1 | - | 0 |
-| `overclock_factories` | energy 6, science 1 | - | 0 |
+| `overclock_mining` | energy 3, science 1 | - | 0 |
+| `overclock_factories` | energy 3, science 1 | - | 0 |
 | `promote_he3` | credits 3, energy 2 | - | 0 |
 | `promote_titanium` | credits 3, energy 2 | - | 0 |
 | `promote_circuits` | credits 3, energy 2 | - | 0 |

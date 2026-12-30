@@ -201,7 +201,7 @@ pub static DEF: ModuleDef = ModuleDef {
                 "overclock_base_cap",
                 K::Fx,
                 Some(("1", "100")),
-                "the most an overclock multiplies output, before research",
+                "the most an overclock multiplies output and materials used, before research",
             ),
             param(
                 "logic_unlock_processors",
@@ -433,19 +433,30 @@ fn overclock_cap(r: &Rules, g: &GameState) -> Fx {
     cap
 }
 
-/// Days an overclock run lasts: its `duration`, plus the talents' `overclock_days_add`
-/// (the command cards' `{days}`).
-pub fn overclock_days(g: &GameState, duration: u32) -> u64 {
-    let more = super::cortex::bonus(g, "overclock_days_add").floor_int().max(0) as u64;
-    u64::from(duration) + more
+/// What an overclock run made now is worth: its row's `bonus`, plus the talents'
+/// `overclock_bonus_add` (577; the command cards' `{bonus}`). The run keeps it until it ends.
+pub fn overclock_bonus(g: &GameState, bonus: Fx) -> Fx {
+    bonus + super::cortex::bonus(g, "overclock_bonus_add")
 }
 
-/// The output multiplier for buildings of `category` today: each live
-/// overclock on it multiplies by `1 + bonus`, up to the cap.
+/// The multiplier on what buildings of `category` make and on the materials they use
+/// (`economy::upkeep_overclock`) today: each live overclock on it multiplies by `1 + bonus`,
+/// up to the cap.
 pub fn overclock_factor(r: &Rules, g: &GameState, category: &str) -> Fx {
+    overclocked(r, g, category, g.run.day)
+}
+
+/// [`overclock_factor`] as the last played day had it, for a view of that day's flows: the runs
+/// that ended with it are still held ([`expire_overclocks`] drops them as the next day starts).
+pub fn overclock_factor_played(r: &Rules, g: &GameState, category: &str) -> Fx {
+    overclocked(r, g, category, 0)
+}
+
+/// The overclocks on `category` that last past `day`, multiplied together, up to the cap.
+fn overclocked(r: &Rules, g: &GameState, category: &str, day: u64) -> Fx {
     let mut f = Fx::ONE;
     for o in &g.run.overclocks {
-        if o.target == category && o.until_day > g.run.day {
+        if o.target == category && o.until_day > day {
             f = f * (Fx::ONE + o.bonus);
         }
     }

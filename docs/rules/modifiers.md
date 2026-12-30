@@ -92,7 +92,7 @@ modifier key among them also takes the sources in the table above.
 | `promote_speculators_add` (485) | speculators each Promote removes from its good ([speculators.md](speculators.md), *Leaving*) |
 | `project_titanium_mult`, `project_science_mult`, `project_circuits_mult` | what a unit contributes to a project: its titanium, science or circuits cost ÷ the key |
 | `research_cost_mult` | every research cost |
-| `overclock_days_add` | days an overclock lasts |
+| `overclock_bonus_add` | added to what each overclock run made while it is held is worth |
 | `retirement_years_cut` | whole years off the retirement's `gap_days` (`career::gap_len`) |
 | `speculator_wave_mult` | a speculator wave's size (`speculators::wave_mult`) |
 | `speculator_wave_cut_per_nationalist_rank` | a wave's size again × (1 − it × the positive Nationalist rank), never below 0 |
