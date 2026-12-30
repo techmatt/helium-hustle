@@ -140,6 +140,7 @@ pub fn apply(r: &Rules, g: &mut GameState, c: &Cheat) -> Result<(), String> {
         }
         Cheat::CompleteQuest => {
             crate::modules::events::force_complete(r, g)?;
+            crate::modules::events::fire_cards(r, g);
         }
         Cheat::Warships { count } => {
             if *count == 0 {
@@ -166,6 +167,7 @@ pub fn apply(r: &Rules, g: &mut GameState, c: &Cheat) -> Result<(), String> {
                 return Err("cheat: the arrival is here already".into());
             }
             t.day = t.arrival - 1;
+            crate::modules::events::fire_cards(r, g);
         }
         Cheat::EarthTechRow { upgrade } => crate::modules::earth_tech::grant_row(g, upgrade)?,
         Cheat::Sandbox { on } => g.run.sandbox = *on,

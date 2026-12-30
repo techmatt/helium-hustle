@@ -173,8 +173,8 @@ fn the_battle_is_lost_and_the_temporal_reset_wipes_what_the_ruling_lists() {
     g.career.best_run_days = 900;
     g.career.achievements.insert("first_profit".into());
     g.career.ideology.insert("humanist".into(), f("40"));
-    let rush = crate::state::AtlasEffect { peak: f("1"), full: f("1"), left: 50, days: 100 };
-    g.career.atlas.effects.insert("land_rush".into(), rush);
+    let tax = crate::state::AtlasEffect { peak: f("0.5"), full: f("0.5"), left: 50, days: 100 };
+    g.career.atlas.effects.insert("land_tax".into(), tax);
     g.career.atlas.share = Some(20);
     // Past the Broadcast Tower (row 5), the Garden's "Pick one" (row 2) picked on the way.
     g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("society".into(), th(&r, "broadcast_tower_tech"));

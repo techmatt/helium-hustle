@@ -77,3 +77,7 @@ if energy per day > 2 or energy > 60%
   build arbitrage_engine up to ENGINES
   build storage_depot up to 8
   build lava_tube_vault up to 1
+# ATLAS gets all new Insight until his price is met: his share is 0% unless set, and he can come mid-run.
+# Only early in each of his cycles, since a line that does nothing new still takes a day.
+if atlas countdown > 160
+  pay atlas

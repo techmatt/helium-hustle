@@ -44,7 +44,7 @@ same conditions through `events::holds`.
 | `boredom_relieved` | (564) at least `amount` boredom taken off this run (`stats.boredom_relief`): what each source that can do it again really removed (Dream, Theorize, Domes, talents, project effects); a quest's one-time relief (The Lunar Frontier's 400), a cheat's and days in Sandbox don't count (2.i Electric Sheep) |
 | `talents_spent` | (299) at least `count` talent points are spent in the Cortex's active build (2.c Know Thyself; [cortex.md](cortex.md)) |
 | `calendar_year`, `battle_won`, `earth_tech_points`, `earth_tech`, `swarm_repelled`, `vault_holds`, `super_timeline`, `victory` | the later acts': [timeline.md](timeline.md), [earth_tech.md](earth_tech.md). `calendar_year` holds once a calendar runs and reads `year` or later (`act2_opened`'s 2100); `battle_won`: a timeline ended `won` ([arrival.md](arrival.md)) |
-| `scene_year` | (582) the `year` scene `scene` has come in this timeline: its number within the trigger's span, the calendar at its year (`timeline::scene_year_come`; the year stays on the scene row). Fringe Research |
+| `scene_come` | (582, 594) the scene `scene` has come in this career, now or before (`timeline::scene_come`): an act's once its first quest opened, ATLAS's once he is met, a `year` or `scouts` one from its first occasion on, every later timeline past it (the moment stays on the scene row). The new systems' cards |
 | `fleet_share`, `wave_won` | 258: Earth's fleet strength at least `share` of wave 1's; the arrival's wave `wave` beaten, this timeline or an ended one ([arrival.md](arrival.md)) |
 
 **A run that counts** (564; `events::run_standing`): it began on the startup program

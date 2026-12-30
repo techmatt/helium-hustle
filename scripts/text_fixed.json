@@ -47,5 +47,17 @@
   {"id": "events:qletting_go.payoff", "why": "he approved it word for word (Dec 29; 582)"},
   {"id": "events:qletting_go.reward", "why": "he approved it word for word (Dec 29; 582)"},
   {"id": "events:qbase_runs_itself.payoff", "why": "he approved it word for word (Dec 29; 582)"},
-  {"id": "events:qbase_runs_itself.reward", "why": "he approved it word for word (Dec 29; 582)"}
+  {"id": "events:qbase_runs_itself.reward", "why": "he approved it word for word (Dec 29; 582)"},
+  {"id": "events:atlas_card.title", "why": "he approved it word for word (Dec 30; 594)"},
+  {"id": "events:atlas_card.body", "why": "he approved it word for word (Dec 30; 594)"},
+  {"id": "events:space_card.title", "why": "he approved it word for word (Dec 30; 594)"},
+  {"id": "events:space_card.body", "why": "he approved it word for word (Dec 30; 594)"},
+  {"id": "events:cortex_card.title", "why": "he approved it word for word (Dec 30; 594)"},
+  {"id": "events:cortex_card.body", "why": "he approved it word for word (Dec 30; 594)"},
+  {"id": "events:earth_tech_card.title", "why": "he approved it word for word (Dec 30; 594)"},
+  {"id": "events:earth_tech_card.body", "why": "he approved it word for word (Dec 30; 594)"},
+  {"id": "events:speculators_arrive.body", "why": "he approved it word for word (Dec 30; 594)"},
+  {"id": "events:ideology_unlock.body", "why": "he approved it word for word (Dec 30; 594)"},
+  {"id": "scenes:atlas_first.slides.atlas_1.text", "why": "he approved it word for word (Dec 30; 594)"},
+  {"id": "panels:atlas.land_tax.text", "why": "he approved it word for word (Dec 30; 594)"}
 ]

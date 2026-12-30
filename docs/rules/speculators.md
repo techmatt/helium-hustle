@@ -17,7 +17,7 @@ countdown on. A program can read it ([programs-readings.md](programs-readings.md
 
 **Credits counted** (`run.waves.credits`): what the run earned on each of the last `credit_days`
 days, the landing day included. Every credit through `income::produce` counts, at what the stock
-gained: a launch's, a command's, a building's or a talent's daily credits.
+gained (after ATLAS's Land tax): a launch's, a command's, a building's or a talent's daily credits.
 Grants, rewards, refunds and the Selene stipend don't.
 
 **A wave's size** is `credits counted ÷ credits_per_speculator × wave_mult`, to the nearest whole

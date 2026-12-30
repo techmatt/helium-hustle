@@ -139,7 +139,7 @@ export function LaunchPads({ s }: { s: Store }) {
                 {/* 497: the Serenity talent. */}
                 {Number(p.boredom_cut) > 0 && ` ${panelText('launch_pads.full_launch_boredom', { boredom: num(p.boredom_cut) })}`}
               </div>
-              <div data-testid={`pays-${i}`}>
+              <div data-testid={`pays-${i}`} {...tip(payTip(v, p.good))}>
                 <PanelLine id="launch_pads.would_pay" vars={{ icon: <ResChip v={v} id="credits" />, credits: num(p.pays) }} />
                 {Number(p.cargo) > 0 && !full && ` ${panelText('launch_pads.full_pays', { credits: num(p.pays_full) })}`}
                 <TopPrice math={p.top_price} />
@@ -259,6 +259,12 @@ export function LaunchPads({ s }: { s: Store }) {
 }
 
 /** (513, Big Launch) What the run's first full launch sells for and why, until it is used; its math on hover. */
+/** What multiplies a launch's pay now, each named (594: ATLAS's Land tax among them). */
+function payTip(v: View, good: string | null): string | undefined {
+  const m = v.markets.find((x) => x.good === good);
+  return m && m.pay.bonuses.length > 0 ? bonusTip(m) : undefined;
+}
+
 function TopPrice({ math }: { math: LineMath | null }) {
   if (!math) return null;
   return (
@@ -300,7 +306,7 @@ function MassDriver({ v }: { v: View }) {
             <div class="muted small" data-testid="driver-loads" {...tip(mathText(d.load_math, (x) => `${num(x)} cargo`))}><PanelLine id="launch_pads.driver_loads" vars={{ per_day: num(d.per_day) }} /></div>
           )}
           {d.good !== null && (
-            <div><PanelLine id="launch_pads.driver_pays" vars={{ icon: <ResChip v={v} id="credits" />, credits: num(d.pays) }} /><TopPrice math={d.top_price} /></div>
+            <div data-testid="driver-pays" {...tip(payTip(v, d.good))}><PanelLine id="launch_pads.driver_pays" vars={{ icon: <ResChip v={v} id="credits" />, credits: num(d.pays) }} /><TopPrice math={d.top_price} /></div>
           )}
         </div>
       </div>

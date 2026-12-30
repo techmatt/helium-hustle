@@ -93,19 +93,20 @@ Split from [game.md](game.md) in 306. The Adversaries view and tracker are
   beside the countdown; for speculators, the next wave's size as it stands today and its split
   across the goods (Matt, Dec 23; 483; it may change before the wave). Programs can read it once Conditional Logic is owned (452).
   *Default (306):* it opens on either `speculators_arrive` or `atlas_arrives` this run.
-- **ATLAS (Matt, Dec 9, 306; his cycle and price, Matt, Dec 23, 477).** A rival mining AI driven
+- **ATLAS (Matt, Dec 9, 306; his cycle and price, Matt, Dec 23, 477; his tax and his share, Matt, Dec 30, 594).** A rival mining AI driven
   purely to maximize returns. He has judged you a rival big enough to get in the way of his
   plans, so he acts first. He is to be predictable, readable and formidable, and paying him
   consistently should be a real cost.
   - *First met in a career:* a full-screen scene about him, told by HELIOS
-    (Matt's text and art since 314), at his first notice.
+    (Matt's text and art since 314), at his first notice, then his card
+    ([story-ui.md](story-ui.md), *A card for each new system*).
   - **Notice (Matt, Dec 9; 307):** he shows up only at epic land, when the whole world takes
     note of you specifically (many miners do well; he notices only you): the first time in a
     timeline you own more than a fixed amount (`atlas_notice_land`, 120, shown to the player).
     He stays noticed for the timeline. No entity count: the left panel shows his countdown.
-  - **A fixed cycle (Matt, Dec 23; 477):** Land rush, then Grid disruption, then Lunar fracking,
+  - **A fixed cycle (Matt, Dec 23; 477):** Land tax, then Grid disruption, then Lunar fracking,
     then round again, with no randomness, one action every six months. More land never changes
-    how often he acts. The cycle starts at his notice, Land rush landing a full interval later,
+    how often he acts. The cycle starts at his notice, the Land tax landing a full interval later,
     and runs on through retirements and their gaps by the calendar, never shifting. A fall
     clears it.
   - **Fixed when announced (Matt, Dec 23; 477):** as each action lands (and at the notice) the
@@ -114,24 +115,27 @@ Split from [game.md](game.md) in 306. The Adversaries view and tracker are
     His strength runs evenly from 0 at 90 land to 1 at 300, and no talent weakens it (Matt, Dec 23;
     483); a Serenity talent cuts the price as it is announced. Announced under 90 land, an action has no price and no effect: his turn passes.
   - **Effects (Matt, Dec 23; 477):** a peak on the landing day, falling evenly to 0 over its
-    duration; one effect a type, two types may overlap. Land rush is a plain percentage on the
-    land price; Grid disruption takes a share of every energy source's output (Matt, Dec 15;
+    duration; one effect a type, two types may overlap. Land tax (Matt, Dec 30; 594: it bites every day it lasts and grows with
+    your land, where a dearer land price could be waited out) takes a share of every credit the run earns,
+    never of a grant, a one-time reward, a refund, the Selene stipend or credits held, and everything that
+    counts credits earned counts them after it, so a speculator wave gets a little smaller; Grid disruption takes a share of every energy source's output (Matt, Dec 15;
     377); Lunar fracking cuts regolith production, bought regolith untouched. *Matt's numbers:*
-    1 Insight a day at 90 land and 8 at 300; the other sizes and the durations are
+    1 Insight a day at 90 land and 8 at 300; the Land tax's peak 25% at 90 land and 60% at 300, as Grid disruption's; the other sizes and the durations are
     placeholders ([rules/atlas.md](../rules/atlas.md)).
   - **Paying him (Matt, Dec 23; 477):** the player sets the share of new Insight that goes to
-    him, 100% unless changed, paid before the stock and never from it, until the price is met;
+    him, 0% unless set (Matt, Dec 30; 594: the player learns to raise it), paid before the stock and never from it, until the price is met;
     then all new Insight is the player's until he names the next price. The setting doesn't
     move. Paid in full, the action is 90% weaker, and a part counts in proportion. Paying
     shortens nothing, there is no overpaying, and it can be caught up any time before he acts.
-    The setting is the career's; a fall returns it to 100%. A program's `pay atlas <variable>` over
+    The setting is the career's; a fall returns it to 0%. `pay atlas` with no percent means 100%. A program's `pay atlas <variable>` over
     100 is capped at 100, as `send science <variable>` is (Matt, Dec 23; 483).
   - **He acts whether or not Insight is open (Matt, Dec 9; amendment #10402).** Until it is (the
     Artificial Cognition project's first build opens Introspect), his appeasement control shows
     the requirement in its place ("Complete Artificial Cognition to share Insight with ATLAS").
   - *Neutralizing him for good* is Act 3+: nothing for it now.
-  - *The generalist* and every written set pay him 100% unless a knob or line says otherwise
-    (Matt, Dec 23; 477).
+  - *The generalist* and every written set that makes Insight pay him 100% unless a knob or line says otherwise
+    (Matt, Dec 23; 477), by setting it themselves (594): the generalist at a look, a set by its
+    economy tab's `pay atlas` line, early in each of his cycles.
   - *Defaults (477):* six months are 183 days, 4 and 9 months 122 and 274; land owned is the free
     land plus the land under paid copies (307); he acts before the landing day's Insight is
     made; Grid disruption takes up to the energy there after the upkeep-free buildings produce,

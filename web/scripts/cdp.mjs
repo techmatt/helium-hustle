@@ -250,20 +250,24 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
   };
   /** Changes the game in play and reloads the page to it, paused. `edit`: a function's source,
    * given the parsed state (`(g) => { g.run.research.push('...') }`; research is a sorted list).
-   * The changed game no longer replays from its seed. */
+   * The changed game no longer replays from its seed. Throws if the page came back to another
+   * game: it starts a new one, without a word, from a save it can't read (a field missing or unknown). */
   const editSave = async (edit) => {
     await speed(0);
     await sleep(1500); // The save is written at most once a second.
     // The storage event makes the page stand down as for another tab, so leaving it can't save over this.
-    await evaluate(`(() => {
+    const tick = await evaluate(`(() => {
       const save = JSON.parse(localStorage.getItem('hh.save'));
       const g = JSON.parse(save.state);
       (${edit})(g);
       save.state = JSON.stringify(g);
       localStorage.setItem('hh.save', JSON.stringify(save));
       window.dispatchEvent(new StorageEvent('storage', { key: 'hh.save' }));
+      return g.tick;
     })()`);
     await load();
+    const now = await evaluate('window.hhDebug.view().tick');
+    if (now !== tick) throw new Error(`the edited save didn't load: tick ${now}, not ${tick}`);
     await clearModals();
     await speed(0);
   };

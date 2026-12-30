@@ -87,3 +87,7 @@ if energy per day > 2 or energy > 60%
   build lava_tube_vault up to 1
   if run day > 600
     build proving_grounds up to 6
+# ATLAS gets all new Insight until his price is met: his share is 0% unless set, and he can come mid-run.
+# Only early in each of his cycles, since a line that does nothing new still takes a day.
+if atlas countdown > 160
+  pay atlas

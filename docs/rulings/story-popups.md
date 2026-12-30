@@ -23,7 +23,7 @@ quest text, scenes, Story cards and quest pictures stay there.
   (story, goal). *Default (568):* in a window too short for both, the two together take at most 60% of the
   panel's height and the main quest's text scrolls inside its block, every side quest still in view.
 - **Popups (Matt, 2026-11-26; 112).** Every one-off event (Propellant discovery, Political
-  Currents, Burnout, Running on Fumes, Fringe Research, each adversary's arrival: Matt, 2026-11-26, P7) and every main and side quest completion opens a
+  Currents, Burnout, Running on Fumes, a new system's card, each adversary's arrival: Matt, 2026-11-26, P7) and every main and side quest completion opens a
   popup when it fires (the story modal, the clock held until its last button). Every quest's
   completion popup, main or side, shows its goal met under its title ("Goal: … ✓"; side quests 357, main
   quests Matt, Dec 29, 582: it reminds the player what they just did, and no main quest finishes with a
@@ -38,7 +38,7 @@ quest text, scenes, Story cards and quest pictures stay there.
   (Matt, 2026-11-28; 140): popups due together show the trigger-based ones first (events,
   research and feasibility beats, side quests, project completions), then the main-quest
   boundary last and together (the completion, then the next quest's intro), never split by
-  another popup. A big beat's scene comes after them all, then the card that explains it (Fringe Research; 582). Main quests a win skips get one popup, **Ahead of Schedule**, last of all (Matt, Dec 29; 564). **"Hide popups for
+  another popup. A big beat's scene comes after them all. A new system's card comes right after the scene or the quest's completion that introduces it, and only with it (582, 594; [story-ui.md](story-ui.md), *A card for each new system*). Main quests a win skips get one popup, **Ahead of Schedule**, last of all (Matt, Dec 29; 564). **"Hide popups for
   events you've already seen"**, a checkbox in the Menu's Settings (Matt, 2026-11-26), on by default, remembered per browser
   (`localStorage`): when on, an event whose popup this career has shown before (any earlier
   run; the set is kept in the save) doesn't pop up again but still lands in Events and Recent

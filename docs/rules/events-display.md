@@ -17,8 +17,16 @@ A big beat in the same file has a `trigger` (a calendar year, or a wave of scout
 ([scouts.md](scouts.md)), within a span of timelines, Earth's falls within a span, a scout
 kill, or ATLAS met, `atlas_met` (his first notice of the land owned), once a career: his story card, `atlas_first`, two painted slides;
 [atlas.md](atlas.md)) instead of an act and an objective, and may be one normal
-modal (`modal`). When they play: rulings/story-ui.md. A one-off
-waiting on a scene (`scene_year`) carries it as `after_scene`, and the page shows its popup after that scene (582).
+modal (`modal`). When they play: rulings/story-ui.md. 
+**Cards** (582, 594). A new system's card is a one-off, `once` a career, that unlocks nothing and
+waits on a scene (`scene_come`, in the view as `after_scene`) or names a chain quest (`after_quest`):
+Fringe Research (`quinn_forum`), Earth Tech (`act2`), The Cortex (Artificial Cognition), The Space
+Page (`scouts_first`), ATLAS (`atlas_first`). The page shows its popup right after that scene (an
+act's: after its objective) or that quest's completion popup (a quest a win skipped: after Ahead of
+Schedule), and only when both are due together. One fired on a run's last day fires again on the new run (`events::recall_cards`), as its scene shows there.
+A career already past the moment gets the event the next day, listed in Events with no popup.
+After First Contact's card the Space screen still opens, as after the scene.
+
 Act 2's scene (`act2`, 288): `a1_end1` to `a1_end4`, `a1_retire` (its own image, 304),
 the Act 2 card, `a2_wake` (image `a1_3`, kept by Matt's pick in 304), then the Countdown objective; the web
 skips the run summary for an `act1_end` retirement, which the scene tells. The
@@ -30,7 +38,7 @@ achievements, their rows and the wave achievements, projects, research, Earth Te
 warships launched, the arrival's battle, a timeline's start and end), each fired non-silent one-off event, each shipment (good, cargo,
 credits), speculator wave (`speculator_wave`: the good hit most, the wave's size, how many went to
 that good; [speculators.md](speculators.md)), ATLAS's
-meeting (`atlas_met`) and actions (`atlas_land_rush`, `atlas_grid_disruption`,
+meeting (`atlas_met`) and actions (`atlas_land_tax`, `atlas_grid_disruption`,
 `atlas_lunar_fracking`) ([atlas.md](atlas.md)). At the end of each day
 and after each action the oldest lines beyond `activity_kept` are dropped; a new run starts
 it empty. The view also gives each quest's countable progress beside its condition.

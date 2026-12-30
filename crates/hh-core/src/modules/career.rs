@@ -442,6 +442,8 @@ fn retire_noted(r: &Rules, g: &mut GameState, ending: Ending, ledger: Option<&mu
     let from = g.run.activity.len();
     if ending == Ending::Chosen && !g.run.retire_asked {
         last_goals(r, g);
+    } else {
+        super::events::recall_cards(g);
     }
     let mut told = g.run.activity.split_off(from);
     // The run's Earth Tech reaches Earth before the gap is measured (271: a row reached by
@@ -467,8 +469,9 @@ fn retire_noted(r: &Rules, g: &mut GameState, ending: Ending, ledger: Option<&mu
         // is there on Act 2's first day, not after it (297).
         super::events::fire_one_offs(r, g);
     }
-    // 582: a year beat the gap crossed plays as the new run opens, its card with it.
-    super::events::fire_dated(r, g);
+    // 582: a beat the gap crossed plays as the new run opens, its card with it (594: so does one of
+    // the ended run's last day).
+    super::events::fire_cards(r, g);
 }
 
 /// (521) The goals a day's end checks, once more as the player retires by hand: one met while

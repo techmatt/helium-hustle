@@ -15,8 +15,8 @@ import { panelText } from '../panelText';
 /** ATLAS's actions in words (306): his card here, and the `atlas_next` reading's label
  * (programWords.ts). */
 export const ATLAS_ACTIONS: Record<AtlasAction, string> = {
-  get land_rush() {
-    return panelText('atlas.land_rush');
+  get land_tax() {
+    return panelText('atlas.land_tax');
   },
   get grid_disruption() {
     return panelText('atlas.grid_disruption');
@@ -28,8 +28,8 @@ export const ATLAS_ACTIONS: Record<AtlasAction, string> = {
 
 /** What each does, for *What he does*. */
 const DOES: Record<AtlasAction, string> = {
-  get land_rush() {
-    return panelText('atlas.does_land_rush');
+  get land_tax() {
+    return panelText('atlas.does_land_tax');
   },
   get grid_disruption() {
     return panelText('atlas.does_grid');
@@ -45,13 +45,14 @@ function percent(x: string): string {
   return p > 0 && p < 1 ? `${num(Math.max(p, 0.1), 1)}%` : `${num(p, 0)}%`;
 }
 
-/** An effect's size as the player meets it: "land +170%", "energy −34%", "regolith −50%". */
+/** An effect's size as the player meets it: "credits −60%", "energy −34%", "regolith −50%". */
 function atlasEffectText(action: AtlasAction, size: string): string {
-  return `${{ land_rush: 'land', grid_disruption: 'energy', lunar_fracking: 'regolith' }[action]} ${signed(action, size)}`;
+  return `${{ land_tax: 'credits', grid_disruption: 'energy', lunar_fracking: 'regolith' }[action]} ${signed(size)}`;
 }
 
-function signed(action: AtlasAction, size: string): string {
-  return `${action === 'land_rush' ? '+' : '−'}${percent(size)}`;
+/** What an effect takes, as a share off. */
+function signed(size: string): string {
+  return `−${percent(size)}`;
 }
 
 /** ATLAS's card body, under his portrait and beside it (`adversaries.tsx` lays out the card). */
@@ -95,7 +96,7 @@ export function AtlasBody({ v }: { v: View }) {
           {a.effects.map((e) => (
             <div key={e.action} data-action={e.action} data-size={e.size}>
               {ATLAS_ACTIONS[e.action]}: {DOES[e.action]}
-              {e.days > 0 ? ` ${panelText('atlas.effect_now', { size: signed(e.action, e.size), days: days(e.days) })}` : ''}.
+              {e.days > 0 ? ` ${panelText('atlas.effect_now', { size: signed(e.size), days: days(e.days) })}` : ''}.
             </div>
           ))}
         </dd>

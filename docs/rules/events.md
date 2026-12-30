@@ -81,8 +81,8 @@ for the chain's active quest).
 this run fires if its trigger has happened and its condition holds. Each fires at most once
 per run, and again in the next run (its fired mark is per run); one marked `once` fires at most
 once a career (it is skipped once the career has seen it). One triggered by a quest
-completed earlier in the same check can fire that same day. One on a `scene_year` (582: Fringe
-Research) is also checked as the calendar moves (a day's last step, a retirement's gap), so it fires with its scene.
+completed earlier in the same check can fire that same day. One on a `scene_come` (a
+new system's card, 594) is also checked as the calendar moves (a day's last step, a retirement's gap), so it fires with its scene.
 
 **Firing** records the event as fired this run (research `event_completed` reads it,
 [research.md](research.md)) and as seen by the career, then applies its unlocks:
@@ -174,8 +174,8 @@ Triggers, conditions and unlocks are content (`content/events.json`).
   401: Propellant Synthesis's `event_seen`, [research-rows.md](research-rows.md));
   Running on Fumes (`running_on_fumes`, 309: once a run, the day boredom reaches the
   boredom module's `fumes_share` of its cap, condition `boredom_near_cap`, so never in Act 1,
-  which has no cap; it unlocks nothing); Fringe Research (`fringe_research`, 582: `once`, with Dr.
-  Quinn's forum scene in timeline 1; it unlocks nothing). The boredom phases raise no event of their own
+  which has no cap; it unlocks nothing); the new systems' cards (594: [events-display.md](events-display.md),
+  *Cards*). The boredom phases raise no event of their own
   (309). All but Burnout and `later_timeline` (a `fell` trigger) trigger at `game_start` in any run; once seen, each re-applies its
   unlocks from each run's day 0 (*Run start*).
 

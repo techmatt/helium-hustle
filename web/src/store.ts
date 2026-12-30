@@ -585,7 +585,7 @@ export function nextStoryPage(pause = false): void {
   if (p && store.storyPages.length === 0) {
     playlog.log('story_read', { id: p.quest });
     storyDone();
-    storyEnded(p.quest);
+    storyEnded(p.follows ?? p.quest);
     return;
   }
   // Kept at once: a reload under the next popup still ends paused.

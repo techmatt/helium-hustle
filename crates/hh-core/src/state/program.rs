@@ -1330,7 +1330,7 @@ pub enum Reading {
     Countdown { adversary: String },
     /// (477) The Insight ATLAS still wants before his next action (nothing before he is met).
     AtlasAsk,
-    /// (306) 1 when ATLAS's next action is `action` (`land_rush`, `grid_disruption`,
+    /// (306) 1 when ATLAS's next action is `action` (`land_tax`, `grid_disruption`,
     /// `lunar_fracking`), else 0; nothing without Threat Forecasting this run.
     AtlasNext { action: String },
     /// (306, 483) 1 when `good` would get the most of the next speculator wave as it stands,

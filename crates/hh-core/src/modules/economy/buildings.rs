@@ -306,7 +306,7 @@ pub fn grant_bonus(g: &mut GameState, id: &str, n: u32) {
 
 /// The next land purchase's price in credits: the base × the step per purchase this run ×
 /// `land_cost_mult` × the Humanist rank's cut (515; read now, so land already owned never
-/// changes) × ATLAS's Land rush (477).
+/// changes).
 pub fn land_price(r: &Rules, g: &GameState) -> Fx {
     let p = &r.p.economy;
     let factor =
@@ -314,7 +314,6 @@ pub fn land_price(r: &Rules, g: &GameState) -> Fx {
     factor
         .and_then(|f| p.land_base_cost.checked_mul(f))
         .and_then(|v| v.checked_mul(crate::modules::ideology::land_factor(r, g)))
-        .and_then(|v| v.checked_mul(crate::modules::atlas::land_price_factor(g)))
         .unwrap_or(Fx::MAX)
 }
 

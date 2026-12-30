@@ -6,7 +6,7 @@ right panel and popups: [story-popups.md](story-popups.md) (split in 375).
 
 - **Quest mechanics text (Matt, 2026-11-25; locked).** Mechanics never live in narrative
   text (text-rules.md, rule 17). A quest's `story` and `payoff` (and a one-off event's `summary`, `body` and
-  `story`, amendment #3171; but Fringe Research's, *Big beats* below) are narrative only: no instructions, no numbers. Goals, rewards
+  `story`, amendment #3171; but a new system's card's, *A card for each new system* below) are narrative only: no instructions, no numbers. Goals, rewards
   and unlocks are their own content fields (a quest's `goal` and `reward`; a one-off's
   `effect`) and always show apart, in the
   mechanics style (`Mechanics` in common.tsx; 108): the normal UI font one size smaller, each
@@ -22,7 +22,7 @@ right panel and popups: [story-popups.md](story-popups.md) (split in 375).
   secondary effects go unlisted; panels aren't rewards (Matt, 2026-11-28, 136: Deep Space Telescope opens the
   Timeline and Earth Tech views with no Reward line; 138: First Light's line drops the
   Research panel, naming Buy Science and the propellant, though the panel still opens); a quest that grants nothing shows no reward line at all (no
-  "None."). No how-to hints (Matt, 2026-11-26): quests carry no `hints` and nothing shows
+  "None."). No how-to hints (Matt, 2026-11-26; a new system's card aside): quests carry no `hints` and nothing shows
   a "How:" line, no handholding until playtests say what's needed. A one-off's Effect states
   only the actual change, tersely ("Boredom now also grows by itself, every day, on top of what commands add."), never explaining it
   or telegraphing what comes later; the narrative carries the meaning (Matt, 2026-11-26). The
@@ -83,15 +83,22 @@ right panel and popups: [story-popups.md](story-popups.md) (split in 375).
   default (215), a section at the foot of Story, one painted tile a beat, a click replaying
   it. Act scenes keep their bands, no Scenes line. Panels: Matt's picks from
   `quinn_scenes_r1` (215); The Forum's third shows three or four people at work
-  together, Dr. Quinn one of them (Matt, Dec 30; 591): `quinn_forum_r2`, "table" the executor's until he picks.
+  together, Dr. Quinn one of them (Matt, Dec 30; 591): his pick, `table` from `quinn_forum_r2`.
   **The Forum says why she needs you, a card says how Fringe works (Matt, Dec 29; 582).** Slide 3:
-  nobody on Earth will pay for her group's work, so HELIOS backs it. Right after the scene closes, an
-  ordinary one-off popup, *Fringe Research*, tells how the Fringe track differs from the other three;
-  until then only a small line under its points did. Once a career, timeline 1 only, listed in Events, never
-  before or over the scene nor with a replay. It never says "fund": Fringe takes no credits, and Fund is
-  a command. Its approved text stands in the popup's plain body though it explains mechanics, an
-  exception to *Quest mechanics text* above *(default, 582)*. *(default, 582)* A career past 2140 before
-  the card existed gets it once, on the next day played in timeline 1, without the scene.
+  nobody on Earth will pay for her group's work, so HELIOS backs it. The card, *Fringe Research*, tells how
+  the Fringe track differs from the other three. It never says "fund": Fringe takes no credits, and Fund is
+  a command.
+- **A card for each new system (Matt, Dec 30; 594).** When a scene or quest introduces a new system,
+  one ordinary card (a one-off popup, no picture) follows it, the first time in a career only. In
+  three to five plain sentences it says where the system is and how it works. Story text stays free
+  of mechanics. For these cards only, this overrides *no how-to hints* and *an Effect states only the
+  actual change* (*Quest mechanics text* above). The cards: Fringe Research (after The Forum), Earth
+  Tech (Act 2's start, after The Countdown), The Cortex (after Artificial Cognition's completion
+  popup), The Space Page (after First Contact), ATLAS (after his scene); Speculators and Political Currents, which
+  open their own panels, say it in a second paragraph. A card never shows before or over its scene or
+  popup, never with a replay, and never keeps a page from opening that the scene ends on (First
+  Contact ends on the Space page). Each is listed in Events. A career already past the moment gets no popup: the card is
+  just in its Events list.
 - **Act 1's faint transits (Matt, 2026-11-30; 175; replaces 173's subtle void).** The
   telescope doesn't see a void. It sees a scatter of faint transits: tiny dips in starlight,
   the way exoplanets are found, across a handful of distant stars in one region of the sky.

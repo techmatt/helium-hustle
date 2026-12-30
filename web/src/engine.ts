@@ -1139,8 +1139,10 @@ export interface StoryView {
   skipped?: boolean;
   /** What a chain quest with no reward opened, for that popup (empty: nothing). */
   opened?: string;
-  /** The scene a one-off's popup comes after (582); null for the rest. */
+  /** A new system's card (582, 594): the scene, or the main quest whose completion popup, its
+   * own popup comes right after, and only then; null for the rest. */
   after_scene?: string | null;
+  after_quest?: string | null;
   /** The day a one-off event fired this run; null on a quest. */
   day?: number | null;
 }
@@ -1918,7 +1920,7 @@ export interface WaveView {
 }
 
 /** ATLAS's next action (306). */
-export type AtlasAction = 'land_rush' | 'grid_disruption' | 'lunar_fracking';
+export type AtlasAction = 'land_tax' | 'grid_disruption' | 'lunar_fracking';
 
 /** ATLAS (hh-core `view::AtlasView`, 306, 477). */
 export interface AtlasView {

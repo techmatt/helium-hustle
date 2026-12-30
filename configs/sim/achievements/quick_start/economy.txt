@@ -73,3 +73,7 @@ if energy per day > 3 and run number < 8
   build proving_grounds up to 12
 if free land < 3
   buy land
+# ATLAS gets all new Insight until his price is met: his share is 0% unless set, and he can come mid-run.
+# Only early in each of his cycles, since a line that does nothing new still takes a day.
+if atlas countdown > 160
+  pay atlas

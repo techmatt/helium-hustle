@@ -164,7 +164,9 @@ impl ShipFunding {
             self.command_spend += (start_credits + earned - g.amount("credits") - credits - other).max(Fx::ZERO);
         }
         if let Some(f) = g.run.today.flows.get("credits") {
-            for (src, x) in f.iter().filter(|(_, x)| x.consumed > Fx::ZERO) {
+            // (594: ATLAS's Land tax is taken, not spent.)
+            let spent = |src: &str| src != hh_core::modules::atlas::TAX_SOURCE;
+            for (src, x) in f.iter().filter(|(src, x)| spent(src) && x.consumed > Fx::ZERO) {
                 bump(&mut self.spent_by, src, x.consumed);
             }
         }

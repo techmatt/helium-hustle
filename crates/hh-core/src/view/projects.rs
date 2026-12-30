@@ -265,9 +265,8 @@ pub(super) fn condition_text(r: &Rules, c: &Condition) -> String {
             format!("Hold {}", content().earth_tech_name(tech))
         }
         Condition::CalendarYear { year } => format!("Reach {year}"),
-        Condition::SceneYear { scene } => {
-            let year = crate::modules::earth_tech::opening_trigger(content(), scene).map_or(0, |(year, _)| year);
-            format!("Reach {year}")
+        Condition::SceneCome { scene } => {
+            format!("Reach {}", content().scenes.iter().find(|s| s.id == *scene).map_or("", |s| s.name.as_str()))
         }
         Condition::BattleWon => "Win the battle at the arrival".to_string(),
         Condition::SwarmRepelled => "Repel the swarm".to_string(),

@@ -34,7 +34,8 @@ Lessons from 294's and 296's passes, all still true of the rules:
   (its extra processors): a set without it collapses to one processor and ~0-900 credits a run.
   A run starts with one processor on Program A and the rest free (436), so the hypervisor
   seats the shipper and gives the earner the rest with its own `assign processors` lines,
-  before anything else that can wait; a line setting A to 1 is a wasted day.
+  before anything else that can wait; a line setting A to 1 is a wasted day. It runs once: a line
+  for something met mid-run (`pay atlas`) is still locked then, so it goes in a looping tab.
 - **Days are the economy.** Every line costs its tab a day, done or not, whatever the tab's
   processors: they repeat the day's line, they never read faster (430). Put processors on
   tabs of lines worth repeating (the earner), keep a tab of one-off lines (builds at a
@@ -89,7 +90,7 @@ Lessons from 294's and 296's passes, all still true of the rules:
   `energy per day`. 328's sets found more: selling compute and Introspect hold energy at 0
   early in a run, so a Smelter's 25 energy or the next panel never comes (the shipped set
   sits there in timeline 1's runs 2-3); Proving Grounds draw 3 a day each, and their land
-  past ~120 owned brings ATLAS (Land rush, then Grid disruption); a buy priced over its resource's cap (titanium
+  past ~120 owned brings ATLAS (Land tax, then Grid disruption); a buy priced over its resource's cap (titanium
   20, propellant 30 before Depots) is refused, so a threshold above a cap never fires.
   Programs are paid before building upkeep: a tab that Introspects or Dreams every pass
   leaves refineries and Data Centers unpaid.

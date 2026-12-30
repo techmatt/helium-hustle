@@ -17,7 +17,7 @@ params:
   (`Timeline.credits_base`, `TimelineEnd.credits_base`), so playing the same timeline again never
   raises it. Its term is `(1 + C / record_credit_scale) ^ record_credit_power − 1`, with no
   ceiling, and every credit the rules pay is multiplied by 1 + the term, boosted (below), in
-  `income::produce` (buildings, commands, launches; the cheat building's credits skip it, and count
+  `income::produce` (buildings, commands, launches; less ATLAS's Land tax, which `C` is after too; the cheat building's credits skip it, and count
   as they are). At 1,000,000 and 0.35: ×1.26 at 950,000 credits, ×2.31 at 10,000,000. Every other count of credits
   earned (quests, achievements, speculator waves, run bests) is of what was paid. A launch's pay as its activity line and the Launch Pads panel show it is after
   the multiplier.

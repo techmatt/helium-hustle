@@ -1,6 +1,6 @@
 //! **ATLAS**, Act 2's rival AI (docs/rules/atlas.md; Matt, Dec 23; 477).
 //! He notices the player the first time in a timeline its land owned passes
-//! `atlas_notice_land`. From then he acts on a fixed cycle, Land rush, Grid disruption, Lunar
+//! `atlas_notice_land`. From then he acts on a fixed cycle, Land tax, Grid disruption, Lunar
 //! fracking, one action every `atlas_interval_days`, through retirements and their gaps.
 //! Each action is announced when the one before it lands: its price in Insight, its peak and
 //! its duration are fixed then, from the land owned at that moment. New Insight pays the
@@ -28,8 +28,8 @@ pub static DEF: ModuleDef = ModuleDef {
             param("atlas_price_max", K::Fx, Some(("0", "1000000")), "Insight ATLAS asks per day of the interval at strength 1 (Matt)"),
             param("atlas_duration_min", K::Fx, Some(("1", "100000")), "placeholder: days an action's effect lasts at strength 0 (four months)"),
             param("atlas_duration_max", K::Fx, Some(("1", "100000")), "placeholder: days an action's effect lasts at strength 1 (nine months; at most one round of his cycle)"),
-            param("atlas_land_rush_min", K::Fx, Some(("0", "1000")), "placeholder: Land rush's peak at strength 0, a share added to the land price"),
-            param("atlas_land_rush_max", K::Fx, Some(("0", "1000")), "placeholder: Land rush's peak at strength 1"),
+            param("atlas_land_tax_min", K::Fx, Some(("0", "1")), "Land tax's peak at strength 0, the share of every credit earned taken (Matt: as Grid disruption's)"),
+            param("atlas_land_tax_max", K::Fx, Some(("0", "1")), "Land tax's peak at strength 1 (Matt: as Grid disruption's)"),
             param("atlas_grid_min", K::Fx, Some(("0", "1")), "placeholder: Grid disruption's peak at strength 0, the share of each day's energy output taken (every energy building's, 377)"),
             param("atlas_grid_max", K::Fx, Some(("0", "1")), "placeholder: Grid disruption's peak at strength 1"),
             param("atlas_frack_min", K::Fx, Some(("0", "1")), "placeholder: Lunar fracking's peak at strength 0, the share of regolith production cut"),
@@ -49,16 +49,16 @@ pub const FROM_FLAG: &str = super::timeline::REVEAL_FLAG;
 pub const MET_FLAG: &str = "atlas_met";
 
 /// His actions, in the order of his cycle.
-pub const LAND_RUSH: &str = "land_rush";
+pub const LAND_TAX: &str = "land_tax";
 pub const GRID_DISRUPTION: &str = "grid_disruption";
 pub const LUNAR_FRACKING: &str = "lunar_fracking";
-pub const ACTIONS: &[&str] = &[LAND_RUSH, GRID_DISRUPTION, LUNAR_FRACKING];
+pub const ACTIONS: &[&str] = &[LAND_TAX, GRID_DISRUPTION, LUNAR_FRACKING];
 
 /// The energy his Grid disruption drains each day is taken from.
 const ENERGY: &str = super::economy::ENERGY;
 /// The resource whose production Lunar fracking cuts.
 const REGOLITH: &str = "regolith";
-/// All of new Insight, the share he gets unless the player sets another.
+/// All of new Insight: the most he can be given, and what a bare `pay atlas` gives him.
 pub const WHOLE: u32 = 100;
 /// How many actions ahead his timeline shows (five six-month intervals: two and a half
 /// years). Display only.
@@ -87,7 +87,7 @@ pub struct Params {
     pub price: Span,
     /// Days.
     pub duration: Span,
-    pub land_rush: Span,
+    pub land_tax: Span,
     pub grid: Span,
     pub frack: Span,
     pub pay_cut: Fx,
@@ -104,7 +104,7 @@ impl Params {
             interval_days: mc.int("atlas_interval_days") as u32,
             price: span("price"),
             duration: span("duration"),
-            land_rush: span("land_rush"),
+            land_tax: span("land_tax"),
             grid: span("grid"),
             frack: span("frack"),
             pay_cut: k("pay_cut"),
@@ -116,7 +116,7 @@ impl Params {
         for (name, s) in [
             ("price", p.price),
             ("duration", p.duration),
-            ("land_rush", p.land_rush),
+            ("land_tax", p.land_tax),
             ("grid", p.grid),
             ("frack", p.frack),
         ] {
@@ -138,11 +138,11 @@ impl Params {
         }
     }
 
-    /// The size span of `action`: a share of the land price added, of energy output taken,
-    /// or of regolith production cut.
+    /// The size span of `action`: a share of the credits earned or of energy output taken, or
+    /// of regolith production cut.
     pub fn size(&self, action: &str) -> Span {
         match action {
-            LAND_RUSH => self.land_rush,
+            LAND_TAX => self.land_tax,
             GRID_DISRUPTION => self.grid,
             _ => self.frack,
         }
@@ -239,10 +239,15 @@ pub fn effect(g: &GameState, action: &str) -> Fx {
     g.career.atlas.effects.get(action).map_or(Fx::ZERO, |e| fallen(e.peak, e.left, e.days))
 }
 
-/// What the land price is multiplied by: 1 + Land rush's share.
-pub fn land_price_factor(g: &GameState) -> Fx {
-    Fx::ONE + effect(g, LAND_RUSH)
+/// What every credit earned is multiplied by: 1 less the Land tax's share (594). Part of
+/// `income::credit_factor`, so a grant, a reward, a refund or the Selene stipend, none of them
+/// earned, isn't taxed.
+pub fn credit_factor(g: &GameState) -> Fx {
+    (Fx::ONE - effect(g, LAND_TAX)).max(Fx::ZERO)
 }
+
+/// The flow source the credits' breakdown shows what the Land tax took under (594).
+pub const TAX_SOURCE: &str = "atlas_land_tax";
 
 /// What every building's output of `resource` is multiplied by: 1 less Lunar fracking's
 /// share for regolith, 1 for the rest. Bought regolith is no building's output.
@@ -280,9 +285,10 @@ pub fn owed(g: &GameState) -> Fx {
     g.career.atlas.next.as_ref().map_or(Fx::ZERO, |m| (m.price - m.paid).max(Fx::ZERO))
 }
 
-/// The percent of new Insight that goes to him until his price is met.
+/// The percent of new Insight that goes to him until his price is met: none unless the player
+/// sets it (594, Matt).
 pub fn share(g: &GameState) -> u32 {
-    g.career.atlas.share.unwrap_or(WHOLE)
+    g.career.atlas.share.unwrap_or(0)
 }
 
 /// Why the player can't share Insight with him now, if so.
@@ -304,7 +310,7 @@ pub fn set_share(g: &mut GameState, percent: u32) -> Result<(), String> {
     if percent > WHOLE {
         return Err(OVER.to_string());
     }
-    g.career.atlas.share = (percent != WHOLE).then_some(percent);
+    g.career.atlas.share = (percent != 0).then_some(percent);
     Ok(())
 }
 
@@ -371,7 +377,8 @@ fn step(r: &Rules, g: &mut GameState, days: u64, land: Fx) -> Option<String> {
 
 /// His day: in Act 2, he notices the player the first time this timeline its land owned
 /// passes the notice mark (the first time in a career he is met: the flag, his story card)
-/// and announces Land rush, a full interval away. From the next day his cycle runs a day.
+/// and announces the Land tax, a full interval away. From the next day his cycle runs a day.
+/// A save whose next action is none of his [`ACTIONS`] (one from before 594) has his cycle start again.
 pub fn day(r: &Rules, g: &mut GameState) {
     let land = super::economy::land_owned(g);
     if active(g) && !noticed(g) && land > p(r).notice_land {
@@ -382,7 +389,7 @@ pub fn day(r: &Rules, g: &mut GameState) {
     if !noticed(g) {
         return;
     }
-    if g.career.atlas.next.is_none() {
+    if g.career.atlas.next.as_ref().is_none_or(|m| !ACTIONS.contains(&m.action.as_str())) {
         let first = announce(r, g, ACTIONS[0], land);
         let a = &mut g.career.atlas;
         a.asked_total = a.asked_total.saturating_add(first.price);

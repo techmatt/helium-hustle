@@ -98,7 +98,7 @@ pub struct AtlasView {
     /// can't set it now ("Complete Artificial Cognition ..."), if so.
     pub share: u32,
     pub share_blocked: Option<Text>,
-    /// With Threat Forecasting done this run, his next action (`land_rush`,
+    /// With Threat Forecasting done this run, his next action (`land_tax`,
     /// `grid_disruption`, `lunar_fracking`) and his timeline.
     pub next_action: Option<Text>,
     pub timeline: Option<AtlasTimelineView>,

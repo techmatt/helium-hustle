@@ -1,4 +1,7 @@
 [
+  {"id": "events:earth_tech_card.body", "rule": 8, "why": "Matt's own text (594)."},
+  {"id": "events:earth_tech_card.body", "rule": 17, "why": "Matt's own text (594): a new system's card says how it works (rule 17's exception)."},
+  {"id": "events:cortex_card.body", "rule": 17, "why": "Matt's own text (594): a new system's card says how it works (rule 17's exception)."},
   {"id": "earth_tech:artificial_cognition_tech.description", "rule": 13, "why": "Matt's own example of an effect sentence that stays (421): the card prints only Opens project."},
   {"id": "panels:earth_tech.directed_mult.text", "rule": 15, "why": "A full sentence: What you direct is its subject, counts its verb."},
   {"id": "cortex_effects:theorem-unified.text", "rule": 19, "why": "Kept in Matt's review of 508's batches: the exception is what the talent does, not a footnote to it."},

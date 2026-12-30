@@ -135,7 +135,7 @@ pub fn holds(r: &Rules, g: &GameState, quest: &str, c: &Condition) -> bool {
         Condition::EarthTechPoints { amount } => g.saga.timeline.as_ref().is_some_and(|t| t.earth_tech_made >= *amount),
         Condition::EarthTech { tech } => super::earth_tech::held(g, tech),
         Condition::CalendarYear { year } => super::timeline::year(r, g).is_some_and(|y| y >= *year),
-        Condition::SceneYear { scene } => super::timeline::scene_year_come(r, g, scene),
+        Condition::SceneCome { scene } => super::timeline::scene_come(r, g, scene),
         Condition::BattleWon => g.saga.history.iter().any(|h| h.outcome == "won"),
         Condition::SwarmRepelled => g.saga.repelled >= 1,
         Condition::FleetShare { share } => {
@@ -325,7 +325,7 @@ pub fn kind(c: &Condition) -> &'static str {
         Condition::EarthTechPoints { .. } => "earth_tech_points",
         Condition::EarthTech { .. } => "earth_tech",
         Condition::CalendarYear { .. } => "calendar_year",
-        Condition::SceneYear { .. } => "scene_year",
+        Condition::SceneCome { .. } => "scene_come",
         Condition::BattleWon => "battle_won",
         Condition::SwarmRepelled => "swarm_repelled",
         Condition::FleetShare { .. } => "fleet_share",
@@ -691,11 +691,23 @@ pub fn fire_one_offs(r: &Rules, g: &mut GameState) {
     fire_where(r, g, |_| true);
 }
 
-/// (582) The one-offs that wait on a year beat (`scene_year`), right as the calendar moves (a day's
-/// last step; a retirement's gap, on the new run): the day's [`check`] has passed by then, and the
-/// popup belongs right after the scene, not a day later.
-pub(super) fn fire_dated(r: &Rules, g: &mut GameState) {
-    fire_where(r, g, |e| matches!(e.condition, Condition::SceneYear { .. }));
+/// (582, 594) The new systems' cards, right as the calendar and the scouts move (a day's last step;
+/// a retirement's gap, on the new run): the day's [`check`] has passed by then, and the popup belongs
+/// right after its scene, not a day later.
+pub(crate) fn fire_cards(r: &Rules, g: &mut GameState) {
+    fire_where(r, g, Event::is_card);
+}
+
+/// (594) A card fired on the very day that ends its run, so not seen yet, goes with the new run, where
+/// [`fire_cards`] fires it again: the page draws the new run alone, its scene with it (Earth Tech's, on Act
+/// 1's last day). One fired as the day before closed (the scouts' first wave) was seen, but reads the same
+/// here: the new run's Events lists it again, with no second popup.
+pub(super) fn recall_cards(g: &mut GameState) {
+    for e in content().events.iter().filter(|e| e.is_card()) {
+        if g.run.events.get(&e.id).is_some_and(|&d| d + 1 >= g.run.day) {
+            g.career.seen_events.remove(&e.id);
+        }
+    }
 }
 
 fn fire_where(r: &Rules, g: &mut GameState, which: impl Fn(&Event) -> bool) {

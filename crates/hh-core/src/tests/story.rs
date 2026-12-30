@@ -910,7 +910,7 @@ fn one_text_per_purpose() {
 /// Mechanics never live in narrative (docs/rulings/story-ui.md, *Quest mechanics text*): every
 /// quest has a goal and a reward only if it grants something (never "None."), and every event's narrative (a one-off's summary, body,
 /// story and payoff) carries no numbers (the digits in a name excepted: He-3, HELIOS-1), no `{rate}` and no
-/// UI instructions.
+/// UI instructions. A new system's card says how it works, so it may point at one (594).
 #[test]
 fn narrative_carries_no_mechanics() {
     for e in crate::content::content().events.iter().filter(|e| !e.silent) {
@@ -921,7 +921,7 @@ fn narrative_carries_no_mechanics() {
             assert!(!t.contains("{rate}"), "{}: a rate in its narrative: {t}", e.id);
             assert!(!t.bytes().any(|b| b.is_ascii_digit()), "{}: a number in its narrative: {t}", e.id);
             for word in ["press ", "Press ", "click", "Click", "Add to Program", "Reward:", "on its card", "'s card"] {
-                assert!(!t.contains(word), "{}: an instruction ({word:?}) in its narrative: {t}", e.id);
+                assert!(e.is_card() || !t.contains(word), "{}: an instruction ({word:?}) in its narrative: {t}", e.id);
             }
         }
     }
@@ -1033,7 +1033,7 @@ fn an_event_records_the_day_it_fired() {
 
 /// 582: Fringe Research, the card after Dr. Quinn's forum scene, fires the day the calendar reaches the
 /// scene's year in timeline 1, Fringe open by then, by a day's end or across a retirement's gap; once
-/// a career, and never in a later timeline.
+/// a career. A career already past it has it listed the next day (594).
 #[test]
 fn the_fringe_card_comes_with_dr_quinns_scene_once_in_timeline_1() {
     const CARD: &str = "fringe_research";
@@ -1066,9 +1066,79 @@ fn the_fringe_card_comes_with_dr_quinns_scene_once_in_timeline_1() {
     let mut g = start.clone();
     super::support::retire(&r, &mut g);
     assert!(fired(&g) && g.run.day == 0 && fringe_open(&g));
-    // Timeline 2: Fringe is open from its first day, with no card.
+    // Timeline 2: Fringe is open from its first day; the card is listed (the page pops up none
+    // without its scene).
     let mut g = start.clone();
     g.saga.timeline.as_mut().unwrap().number = 2;
     r.advance(&mut g, 2);
-    assert!(!fired(&g) && fringe_open(&g));
+    assert!(fired(&g) && fringe_open(&g));
+}
+
+/// 594 (Matt): a new system's card fires the day its scene or quest introduces it, linked to it for
+/// the page's popup order, once a career; a career past every moment has them all listed the next day.
+#[test]
+fn each_new_systems_card_comes_with_what_introduces_it() {
+    let r = rules();
+    let card = |g: &GameState, id: &str| r.view(g).event_texts.into_iter().find(|e| e.id == id);
+    let follows = |g: &GameState, id: &str| card(g, id).map(|e| (e.title, e.after_scene, e.after_quest));
+    let all = ["earth_tech_card", "cortex_card", "space_card", "atlas_card"];
+
+    // Earth Tech's, as Act 1's last day opens Act 2 on a new run: there, not in the run that ended.
+    let mut g = r.new_game(3);
+    super::complete_chain_before(&mut g, "qdeep_space_telescope");
+    let done = g.career.run_number;
+    g.run.enabled_projects.insert("deep_space_telescope".into());
+    super::support::nearly_paid(&r, &mut g, "deep_space_telescope");
+    r.advance(&mut g, 1);
+    assert_eq!(g.career.run_number, done + 1, "the Telescope ends the run");
+    assert_eq!(follows(&g, "earth_tech_card"), Some(("Earth Tech", Some("act2"), None)));
+
+    // The scouts' first wave in timeline 1, the day it comes.
+    let mut g = super::revealed(&r, 3);
+    r.advance(&mut g, 1);
+    assert!(all[1..].iter().all(|id| card(&g, id).is_none()));
+    let until = |g: &mut GameState, met: &dyn Fn(&GameState) -> bool| {
+        g.run.resources.insert("boredom".into(), Fx::ZERO);
+        for _ in 0..800 {
+            if met(g) {
+                return;
+            }
+            r.advance(g, 1);
+        }
+        panic!("it never came");
+    };
+    let year = crate::modules::timeline::day_of_year(&r, r.p.scouts.first_year);
+    g.saga.timeline.as_mut().unwrap().day = year - 2;
+    assert!(g.saga.timeline.as_ref().unwrap().swarm.waves == 0);
+    until(&mut g, &|g| g.saga.timeline.as_ref().unwrap().swarm.waves > 0);
+    assert_eq!(follows(&g, "space_card"), Some(("The Space Page", Some("scouts_first"), None)), "the same day");
+
+    // ATLAS's first notice, the same day.
+    g.run.resources.insert("land".into(), f("200"));
+    r.advance(&mut g, 1);
+    assert!(crate::modules::atlas::met(&g));
+    assert_eq!(follows(&g, "atlas_card"), Some(("ATLAS", Some("atlas_first"), None)));
+
+    // Artificial Cognition's completion, the same day; the popup follows the quest's.
+    super::complete_chain_before(&mut g, "qartificial_cognition");
+    assert!(card(&g, "cortex_card").is_none());
+    let t = g.saga.timeline.as_mut().unwrap();
+    t.earth_tech.reached.insert("artificial_cognition_tech".into(), t.day);
+    super::support::nearly_paid(&r, &mut g, "artificial_cognition");
+    r.advance(&mut g, 1);
+    assert_eq!(follows(&g, "cortex_card"), Some(("The Cortex", None, Some("qartificial_cognition"))));
+
+    // Once a career.
+    super::support::retire(&r, &mut g);
+    r.advance(&mut g, 2);
+    assert!(all.iter().all(|id| !g.run.events.contains_key(*id)), "{:?}", g.run.events);
+
+    // A career past them all, in timeline 2: listed the next day.
+    let mut g = super::revealed(&r, 3);
+    g.saga.timeline.as_mut().unwrap().number = 2;
+    g.career.flags.insert("introspect".into());
+    g.career.flags.insert("atlas_met".into());
+    g.career.completed_quests.insert("qexperiments_service".into());
+    r.advance(&mut g, 1);
+    assert!(all.iter().all(|id| card(&g, id).is_some()));
 }

@@ -439,7 +439,7 @@ pub struct Activity {
     /// `speculator_wave` (id: the good hit most, amount: the wave's speculators, quantity: how
     /// many of them went to that good),
     /// ATLAS's `atlas_met` (he noticed the player, each timeline: amount, the land owned;
-    /// the first in a career brings his story card), `atlas_land_rush`,
+    /// the first in a career brings his story card), `atlas_land_tax`,
     /// `atlas_grid_disruption` and `atlas_lunar_fracking` (amount: the effect's size as it
     /// landed, a share; quantity: its days), `event` (a one-off event),
     /// and the
@@ -766,8 +766,8 @@ pub struct Atlas {
     /// His effects under way, by action: one of each at most.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub effects: BTreeMap<String, AtlasEffect>,
-    /// The percent of new Insight the player gives him until his price is met; absent: all
-    /// of it (the default).
+    /// The percent of new Insight the player gives him until his price is met; absent: none
+    /// (the default, 594).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub share: Option<u32>,
     /// The share of the last price that was paid (his timeline's later actions).

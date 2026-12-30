@@ -155,13 +155,22 @@ impl Tracker {
             }
         }
         if let Some(by) = g.run.today.flows.get("credits") {
+            // 594: flows show credits before ATLAS's Land tax. The commands' go in net; the rest's
+            // tax is an entry of its own.
+            use hh_core::modules::atlas;
+            let kept = atlas::credit_factor(g);
+            let mut taxed = by.get(atlas::TAX_SOURCE).map_or(Fx::ZERO, |f| f.consumed);
             for (src, f) in by {
                 if src.starts_with("program:") {
-                    r.command_credits += f.produced;
+                    r.command_credits += f.produced * kept;
+                    taxed -= f.produced - f.produced * kept;
                     r.command_costs += f.consumed;
                 } else if f.produced > Fx::ZERO {
                     *r.by_source.entry(src.clone()).or_default() += f.produced;
                 }
+            }
+            if taxed > Fx::ZERO {
+                *r.by_source.entry(atlas::TAX_SOURCE.into()).or_default() += Fx::ZERO - taxed;
             }
         }
         if let Some(f) = g.run.today.flows.get("energy").and_then(|by| by.get(ENGINE_SRC)) {

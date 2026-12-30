@@ -147,11 +147,11 @@ pub enum Condition {
     CalendarYear {
         year: i64,
     },
-    /// (582) The `year` beat `scene` has come in this timeline: its number within the trigger's span
-    /// and the calendar at its year (`timeline::scene_year_come`; the year lives on the scene row). A
-    /// one-off with it also fires the moment the calendar gets there (`events::fire_dated`), and the
-    /// page shows its popup after the scene (`after_scene`).
-    SceneYear {
+    /// (582, 594) The scene `scene` has come in this career, now or before (`timeline::scene_come`):
+    /// an act scene, or a beat on a year, a wave of scouts or ATLAS met (the moment lives on the
+    /// scene row). A one-off with it also fires the moment the calendar gets there
+    /// (`events::fire_cards`), and the page shows its popup after the scene (`after_scene`).
+    SceneCome {
         scene: String,
     },
     /// An arrival's last wave was won: the mothership destroyed (232: a timeline ended `won`).
@@ -355,7 +355,7 @@ pub struct Event {
     /// A quest's mechanics text (docs/rulings/story-ui.md, *Quest mechanics text*): what to do,
     /// and what completing it does (no how-to steps: Matt, 2026-11-26). Display only, never
     /// read by a rule; the narrative (`body`, `story`, `payoff`) carries no instructions or
-    /// numbers, the Fringe Research card's `body` excepted (582).
+    /// numbers, but for a card's `body` ([`Event::is_card`]; 594).
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub goal: String,
     #[serde(default, skip_serializing_if = "String::is_empty")]
@@ -390,6 +390,10 @@ pub struct Event {
     /// `unlocks`, a new run doesn't re-apply it.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub on_complete: Vec<Unlock>,
+    /// (594) A one-off's popup comes right after this chain quest's completion popup, and only then
+    /// (display only: when it fires is its condition's).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub after_quest: Option<String>,
     /// While the quest is active, the only goods a pad may be set to.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pad_goods: Option<Vec<String>>,
@@ -415,6 +419,12 @@ impl Event {
     /// A side quest: completes once a career, beside the chain.
     pub fn is_side(&self) -> bool {
         self.category == "side"
+    }
+
+    /// (594, Matt) A new system's card: a one-off that follows the scene or the quest that
+    /// introduces the system, and says where it is and how it works.
+    pub fn is_card(&self) -> bool {
+        self.after_quest.is_some() || matches!(self.condition, Condition::SceneCome { .. })
     }
 
     /// A one-off event: neither a chain quest nor a side quest.

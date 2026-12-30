@@ -31,7 +31,7 @@ marked Metaprogramming's (452); a line using one not open yet is locked ([progra
 | `speculators` (`good`) | The speculators on the good's market ([speculators.md](speculators.md)), 0 before a wave. | a good not traded |
 | `countdown` (`adversary`) | Days until the adversary's next action: `speculators` their next wave ([speculators.md](speculators.md)); `atlas` his next action ([atlas.md](atlas.md)), nothing until he has noticed the player this timeline. | an unknown adversary |
 | `atlas_ask` | Insight ATLAS still wants before his next action (0 once his price is met, or with no price); nothing before he is met. | |
-| `atlas_next` (`action`) | 1 when ATLAS's next action is `action` (`land_rush`, `grid_disruption`, `lunar_fracking`), else 0; nothing before he is met or without Threat Forecasting this run (`research::reveals_forecast`). | an unknown action |
+| `atlas_next` (`action`) | 1 when ATLAS's next action is `action` (`land_tax`, `grid_disruption`, `lunar_fracking`), else 0; nothing before he is met or without Threat Forecasting this run (`research::reveals_forecast`). | an unknown action |
 | `wave_target` (`good`) | 1 when the good would get the most of the next speculator wave as it stands today (`speculators::wave`), else 0; 0 for every good while the wave is too small to land; nothing without Threat Forecasting this run. | a good not traded |
 
 **Panel readings** (431; `Reading::panel`): open once `if` is and their panel is open this run

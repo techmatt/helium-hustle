@@ -9,7 +9,11 @@ impl Content {
         match c {
             Condition::BuildingOwned { building, .. } => self.building(building).is_some(),
             Condition::ResearchCompleted { research } => self.research_item(research).is_some(),
-            Condition::SceneYear { scene } => crate::modules::earth_tech::opening_trigger(self, scene).is_some(),
+            Condition::SceneCome { scene } => {
+                use SceneTrigger as T;
+                let known = |t: &T| matches!(t, T::Year { .. } | T::Scouts { .. } | T::AtlasMet);
+                self.scenes.iter().any(|s| s.id == *scene && s.trigger.as_ref().map_or(s.act.is_some(), known))
+            }
             Condition::AllOf { sub_objectives } => sub_objectives.iter().all(|s| self.condition_ok(&s.condition)),
             Condition::ShipmentCompleted { .. }
             | Condition::Immediate
@@ -363,6 +367,14 @@ impl Content {
             need(
                 !e.unlocks.iter().any(|u| matches!(u, Unlock::BonusShip | Unlock::RelieveBoredom { .. })),
                 format!("{w}: bonus_ship and relieve_boredom are an on_complete (once)"),
+            );
+            need(
+                e.after_quest.as_ref().is_none_or(|q| self.event(q).is_some_and(Event::is_chain)),
+                format!("{w}: after_quest names no chain quest"),
+            );
+            need(
+                !e.is_card() || (e.is_one_off() && e.once && !e.silent),
+                format!("{w}: a card (after a scene or a quest) is a shown one-off, once a career"),
             );
             need(!e.skips_earlier || e.is_chain(), format!("{w}: skips_earlier is a chain quest's"));
             need(

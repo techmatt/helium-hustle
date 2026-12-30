@@ -165,8 +165,8 @@ beside the expert.
 
 Not built. What the player would need for Act 2 and later:
 
-- **Adversaries.** Land owned past his mark in Act 2 draws ATLAS, whose Land rush raises its price; the
-  model prices land at today's price and knows no adversary. It would need ATLAS's Strength and
+- **Adversaries.** Land owned past his mark in Act 2 draws ATLAS, whose Land tax takes a share of every credit earned; the
+  model knows no adversary. It would need ATLAS's Strength and
   the speculators' waves as states it forecasts, and ATLAS's Insight price as a recipe.
 - **Timing.** Demand is one expected number. The calendar, the swarm's clock and a hard
   reset's date need the run's days left to come from the timeline, not from boredom alone.

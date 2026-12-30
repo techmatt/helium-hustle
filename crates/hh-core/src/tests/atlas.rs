@@ -35,7 +35,7 @@ fn interval(r: &Rules) -> u64 {
     u64::from(r.p.atlas.interval_days)
 }
 
-/// He noticed the player (at 121 land) and the first Land rush, announced then, has landed
+/// He noticed the player (at 121 land) and the first Land tax, announced then, has landed
 /// with `land` owned: the Grid disruption announced by it is priced at `land`. Insight is open.
 fn cycling(r: &Rules, land: &str) -> GameState {
     let mut g = act2(r, f("121"));
@@ -52,7 +52,7 @@ fn near(a: Fx, b: Fx) -> bool {
 }
 
 #[test]
-fn he_notices_past_the_mark_and_announces_land_rush_an_interval_away() {
+fn he_notices_past_the_mark_and_announces_the_land_tax_an_interval_away() {
     let r = rules();
     let mut g = r.new_game(1);
     set_land(&mut g, f("1000"));
@@ -66,12 +66,12 @@ fn he_notices_past_the_mark_and_announces_land_rush_an_interval_away() {
     assert!(atlas::met(&g) && atlas::noticed(&g));
     assert!(g.run.activity.iter().any(|a| a.kind == "atlas_met"));
     let next = g.career.atlas.next.clone().unwrap();
-    assert_eq!((next.action.as_str(), next.until), (atlas::LAND_RUSH, interval(&r)));
+    assert_eq!((next.action.as_str(), next.until), (atlas::LAND_TAX, interval(&r)));
     days(&r, &mut g, interval(&r) - 1);
     assert_eq!((atlas::countdown(&g), g.career.atlas.landed), (Some(1), 0));
     days(&r, &mut g, 1);
     assert_eq!(g.career.atlas.landed, 1, "it lands a full interval after the notice");
-    assert!(atlas::effect(&g, atlas::LAND_RUSH) > Fx::ZERO);
+    assert!(atlas::effect(&g, atlas::LAND_TAX) > Fx::ZERO);
 }
 
 /// The three actions land in order, an interval apart, at the table's sizes, prices and
@@ -79,16 +79,16 @@ fn he_notices_past_the_mark_and_announces_land_rush_an_interval_away() {
 #[test]
 fn the_cycle_lands_in_order_at_the_tables_sizes_and_fades_on_time() {
     let r = rules();
-    // Land, price a day, days, land rush, grid, fracking.
+    // Land, price a day, days, land tax, grid, fracking.
     let table = [
-        ("90", "1", 122u64, "1", "0.25", "0.5"),
-        ("195", "4.5", 198, "2", "0.425", "0.65"),
-        ("300", "8", 274, "3", "0.6", "0.8"),
-        ("900", "8", 274, "3", "0.6", "0.8"),
+        ("90", "1", 122u64, "0.25", "0.25", "0.5"),
+        ("195", "4.5", 198, "0.425", "0.425", "0.65"),
+        ("300", "8", 274, "0.6", "0.6", "0.8"),
+        ("900", "8", 274, "0.6", "0.6", "0.8"),
     ];
-    for (land, price, lasts, rush, grid, frack) in table {
+    for (land, price, lasts, tax, grid, frack) in table {
         let mut g = cycling(&r, land);
-        let order = [(atlas::GRID_DISRUPTION, grid), (atlas::LUNAR_FRACKING, frack), (atlas::LAND_RUSH, rush)];
+        let order = [(atlas::GRID_DISRUPTION, grid), (atlas::LUNAR_FRACKING, frack), (atlas::LAND_TAX, tax)];
         for (action, size) in order.iter().chain(&order) {
             let next = g.career.atlas.next.clone().unwrap();
             assert_eq!(next.action, *action, "land {land}: his cycle's order");
@@ -156,7 +156,7 @@ fn paying_weakens_the_action_by_the_share_of_the_price_paid() {
     for (paid, left) in [("1", "0.1"), ("0.5", "0.55"), ("0", "1")] {
         let mut g = cycling(&r, "300");
         let price = g.career.atlas.next.as_ref().unwrap().price;
-        assert_eq!(atlas::share(&g), 100, "all of it by default");
+        r.apply(&mut g, &Action::SetAtlasShare { percent: 100 }).unwrap();
         g.run.resources.insert(INSIGHT.into(), f("5000"));
         income::produce(&r, &mut g, "test", INSIGHT, price * f(paid));
         assert_eq!(g.amount(INSIGHT), f("5000"), "from new Insight, not the stock");
@@ -179,6 +179,11 @@ fn the_share_is_set_from_0_to_100_and_waits_for_insight() {
     let r = rules();
     let mut g = cycling(&r, "300");
     let set = |g: &mut GameState, percent| r.apply(g, &Action::SetAtlasShare { percent });
+    assert_eq!((atlas::share(&g), r.view(&g).atlas.unwrap().share), (0, 0), "594: nothing until the player sets it");
+    let had = g.amount(INSIGHT);
+    income::produce(&r, &mut g, "test", INSIGHT, f("40"));
+    assert_eq!((g.amount(INSIGHT) - had, g.career.atlas.next.as_ref().unwrap().paid), (f("40"), Fx::ZERO));
+    g.run.resources.insert(INSIGHT.into(), had);
     set(&mut g, 25).unwrap();
     income::produce(&r, &mut g, "test", INSIGHT, f("40"));
     assert_eq!((g.amount(INSIGHT), g.career.atlas.next.as_ref().unwrap().paid), (f("30"), f("10")));
@@ -187,7 +192,7 @@ fn the_share_is_set_from_0_to_100_and_waits_for_insight() {
     assert_eq!(g.amount(INSIGHT), f("70"));
     assert!(set(&mut g, 101).is_err());
     set(&mut g, 100).unwrap();
-    assert_eq!(g.career.atlas.share, None);
+    assert_eq!(g.career.atlas.share, Some(100));
     g.career.flags.remove(crate::modules::cortex::UNLOCK_FLAG);
     assert!(set(&mut g, 50).unwrap_err().contains("Artificial Cognition"));
     let v = r.view(&g).atlas.unwrap();
@@ -280,7 +285,7 @@ fn the_cycle_runs_through_the_gap_with_no_land() {
     assert_eq!(atlas::share(&g), 40, "the setting is the career's");
 }
 
-/// Land rush multiplies the land price; Grid disruption takes its share of every energy
+/// The Land tax leaves the land price alone; Grid disruption takes its share of every energy
 /// source's output, up to the energy there; Lunar fracking cuts what Excavators make, not
 /// bought regolith; the Excavator's card shows it.
 #[test]
@@ -290,8 +295,8 @@ fn each_effect_bites_its_part_of_the_economy() {
     g.career.atlas.effects.clear();
     let effect = |v: &str| crate::state::AtlasEffect { peak: f(v), full: f(v), left: 100, days: 100 };
     let price = economy::land_price(&r, &g);
-    g.career.atlas.effects.insert(atlas::LAND_RUSH.into(), effect("1.7"));
-    assert_eq!(economy::land_price(&r, &g), price * f("2.7"));
+    g.career.atlas.effects.insert(atlas::LAND_TAX.into(), effect("0.6"));
+    assert_eq!(economy::land_price(&r, &g), price);
 
     g.run.buildings.insert("excavator".into(), Holding::starting(4));
     let made = |g: &GameState| {
@@ -318,6 +323,101 @@ fn each_effect_bites_its_part_of_the_economy() {
     g.run.resources.insert(economy::ENERGY.into(), f("1"));
     atlas::drain(&mut g, f("20"));
     assert_eq!(g.amount(economy::ENERGY), Fx::ZERO, "up to the energy there");
+}
+
+/// 594 (Matt): an unpaid Land tax announced at 300 land takes 60% of every credit earned the day
+/// it lands and 30% half its duration on: a launch's, a building's, a command's. Every count of
+/// credits earned is after it; a grant pays in full. The breakdown shows what it took and every
+/// price's math names it.
+#[test]
+fn the_land_tax_takes_a_share_of_every_credit_earned() {
+    let r = rules();
+    let mut g = super::revealed(&r, 3);
+    super::fall(&r, &mut g); // Timeline 2, for a credits record.
+    g.run.buildings.clear();
+    g.career.atlas = Default::default();
+    set_land(&mut g, f("300"));
+    days(&r, &mut g, 1 + interval(&r));
+    assert_eq!(atlas::effect(&g, atlas::LAND_TAX), f("0.6"));
+    let mut free = g.clone();
+    free.career.atlas.effects.clear();
+    let paid = |g: &GameState, src: &str| {
+        let mut g = g.clone();
+        g.run.today = Default::default();
+        let (had, stats) = (g.amount(economy::CREDITS), g.run.stats.credits_earned);
+        let (t, waves) = (g.saga.timeline.clone().unwrap(), crate::modules::speculators::recent_credits(&g));
+        income::produce(&r, &mut g, src, economy::CREDITS, f("1000"));
+        let got = g.amount(economy::CREDITS) - had;
+        let now = g.saga.timeline.as_ref().unwrap();
+        assert_eq!(g.run.stats.credits_earned - stats, got, "the run's count");
+        assert_eq!(now.credits_earned - t.credits_earned, got, "the timeline's");
+        assert_eq!(crate::modules::speculators::recent_credits(&g) - waves, got, "the waves'");
+        let flows = &g.run.today.flows[economy::CREDITS];
+        let took = flows.get(atlas::TAX_SOURCE).copied().unwrap_or_default().consumed;
+        assert_eq!(flows[src].produced - took, got, "the breakdown nets to it");
+        if took > Fx::ZERO {
+            let v = r.view(&g);
+            let rows = &v.breakdown.iter().find(|b| b.resource == economy::CREDITS).unwrap().rows;
+            assert!(rows.iter().any(|x| x.label == "ATLAS: Land tax" && x.consumed == took));
+        }
+        (got, now.credits_base - t.credits_base)
+    };
+    let (whole, base) = paid(&free, "launch");
+    for (left, days_on) in [("0.4", 0), ("0.7", 137)] {
+        let mut now = g.clone();
+        days(&r, &mut now, days_on);
+        for src in ["launch", "building:proving_grounds", "cortex"] {
+            let (got, counted) = paid(&now, src);
+            assert!(near(got, whole * f(left)) && near(counted, base * f(left)), "{src} on day {days_on}");
+        }
+    }
+    // A launch, as the game plays it and as the pads' table shows it.
+    let launch = |g: &GameState| {
+        let mut g = g.clone();
+        g.run.resources.insert("propellant".into(), f("100"));
+        g.run.resources.insert(economy::ENERGY.into(), f("1000"));
+        g.run.buildings.insert("launch_pad".into(), Holding::starting(1));
+        let cargo = crate::modules::shipments::pad_capacity(&r, &g);
+        g.run.pads = vec![crate::state::Pad { good: Some("he3".into()), cargo, paused: false, cooldown: 0 }];
+        let shown = r.view(&g).pads[0].pays;
+        let had = g.amount(economy::CREDITS);
+        crate::modules::shipments::launch(&r, &mut g, 0, false);
+        assert_eq!((g.amount(economy::CREDITS) - had, g.run.stats.best_launch), (shown, shown));
+        shown
+    };
+    assert!(near(launch(&g), launch(&free) * f("0.4")));
+    // Every price of credits names it.
+    let named =
+        |x: &crate::view::LineMath| x.factors.iter().any(|x| x.label == "ATLAS: Land tax" && x.value == f("0.4"));
+    let v = r.view(&g);
+    assert!(v.markets.iter().all(|m| m.pay.bonuses.iter().any(|x| x.label == "ATLAS: Land tax")));
+    assert!(v.commands.iter().filter_map(|c| c.pays.as_ref()).all(named));
+    let lines = v.buildings.iter().flat_map(|b| b.lines.iter());
+    assert!(lines.filter(|l| l.kind == "produces" && l.resource == "credits").all(|l| named(&l.math)));
+    // A quest's grant is no income.
+    let grants = |g: &GameState| {
+        let mut g = g.clone();
+        super::complete_chain_before(&mut g, "qletting_go");
+        let had = g.amount(economy::CREDITS);
+        super::support::cheat(&r, &mut g, crate::action::Cheat::CompleteQuest);
+        g.amount(economy::CREDITS) - had
+    };
+    assert_eq!((grants(&g), grants(&free)), (f("5000"), f("5000")), "in full");
+}
+
+/// A save from before 594 whose next action is one he no longer has: his cycle starts again at
+/// his next day.
+#[test]
+fn a_next_action_he_no_longer_has_starts_his_cycle_again() {
+    let r = rules();
+    let mut g = cycling(&r, "300");
+    g.career.atlas.next.as_mut().unwrap().action = "gone".into();
+    let g: GameState = serde_json::from_value(serde_json::to_value(&g).unwrap()).unwrap();
+    let mut g = g;
+    r.view(&g);
+    days(&r, &mut g, 1);
+    let next = g.career.atlas.next.as_ref().unwrap();
+    assert_eq!((next.action.as_str(), next.until), (atlas::LAND_TAX, interval(&r)));
 }
 
 /// No talent weakens him; Serenity's cuts the Insight he asks for by a quarter, set when an
@@ -363,9 +463,9 @@ fn his_timeline_follows_what_is_paid() {
         [atlas::ACTIONS[1], atlas::ACTIONS[2], atlas::ACTIONS[0]]
     );
     assert!(s.iter().all(|x| x.height == Fx::ONE && x.full_height == Fx::ONE && x.to == x.from + 274));
-    // The Land rush under way: from today, what is left of it.
+    // The Land tax under way: from today, what is left of it.
     let now = &spikes(&g)[0];
-    assert_eq!((now.action, now.from, now.size), (atlas::LAND_RUSH, 0, atlas::effect(&g, atlas::LAND_RUSH)));
+    assert_eq!((now.action, now.from, now.size), (atlas::LAND_TAX, 0, atlas::effect(&g, atlas::LAND_TAX)));
 
     r.apply(&mut g, &Action::SetAtlasShare { percent: 10 }).unwrap();
     assert_eq!(ahead(&g)[0].size, f("0.6"), "never the slider");
@@ -376,7 +476,7 @@ fn his_timeline_follows_what_is_paid() {
     assert!(near(s[1].size, f("0.44")), "the later ones at this price's share, once higher");
     days(&r, &mut g, i);
     assert!(near(ahead(&g)[0].size, f("0.8")), "nothing paid yet toward the next");
-    assert!(near(ahead(&g)[1].size, f("1.65")), "the last price's share");
+    assert!(near(ahead(&g)[1].size, f("0.33")), "the last price's share");
     set_land(&mut g, f("50"));
     assert_eq!(ahead(&g).len(), 1, "too little land today: only the one announced");
 }
@@ -386,6 +486,7 @@ fn his_timeline_follows_what_is_paid() {
 fn the_card_says_what_would_cover_the_price() {
     let r = rules();
     let mut g = cycling(&r, "300");
+    r.apply(&mut g, &Action::SetAtlasShare { percent: 100 }).unwrap();
     income::produce(&r, &mut g, "test", INSIGHT, f("732"));
     let v = r.view(&g).atlas.unwrap();
     assert_eq!((v.price, v.paid, v.owed), (f("1464"), f("732"), f("732")));
@@ -432,6 +533,7 @@ fn grid_disruption_drains_every_source_and_the_timeline_counts_insight() {
     g.career.flags.insert(crate::modules::cortex::UNLOCK_FLAG.into());
     set_land(&mut g, f("300"));
     days(&r, &mut g, 1);
+    r.apply(&mut g, &Action::SetAtlasShare { percent: 100 }).unwrap();
     let owed = atlas::owed(&g);
     assert!(owed > Fx::ZERO);
     income::produce(&r, &mut g, "test", INSIGHT, owed * f("2"));

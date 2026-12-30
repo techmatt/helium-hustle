@@ -257,7 +257,7 @@ const ACTIVITY_KINDS: Record<string, { group: string; tone?: 'bad' | 'info' }> =
   wave_achievement: { group: 'achievements' },
   speculator_wave: { group: 'adversaries', tone: 'bad' },
   atlas_met: { group: 'adversaries', tone: 'bad' },
-  atlas_land_rush: { group: 'adversaries', tone: 'bad' },
+  atlas_land_tax: { group: 'adversaries', tone: 'bad' },
   atlas_grid_disruption: { group: 'adversaries', tone: 'bad' },
   atlas_lunar_fracking: { group: 'adversaries', tone: 'bad' },
 };
@@ -420,8 +420,8 @@ function describe(v: View, a: Activity): ComponentChildren {
     // ATLAS (306): met, then his three actions.
     case 'atlas_met':
       return panelText('activity.atlas_notices', { land: num(a.amount ?? '0', 0) });
-    case 'atlas_land_rush':
-      return panelText('activity.atlas_land_rush', { share: atlasSize(a), days: num(a.quantity ?? '0', 0) });
+    case 'atlas_land_tax':
+      return panelText('activity.atlas_land_tax', { share: atlasSize(a), days: num(a.quantity ?? '0', 0) });
     case 'atlas_grid_disruption':
       return panelText('activity.atlas_grid', { share: atlasSize(a), days: num(a.quantity ?? '0', 0) });
     case 'atlas_lunar_fracking':

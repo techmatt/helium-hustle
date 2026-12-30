@@ -197,8 +197,7 @@ fn fund_and_promote_cards_show_what_they_do_now() {
     assert!(text.contains(&format!("adds {shown} percentage points today")), "{text}");
 }
 
-/// The land price's math multiplies to the price, purchases, talents, the Humanist rank and
-/// Land rush in.
+/// The land price's math multiplies to the price, purchases, talents and the Humanist rank in.
 #[test]
 fn the_land_price_shows_its_math() {
     let r = rules();
@@ -208,11 +207,9 @@ fn the_land_price_shows_its_math() {
         set(&mut g, "credits", "100000");
         r.apply(&mut g, &Action::BuyLand).unwrap();
     }
-    let rush = crate::state::AtlasEffect { peak: f("0.4"), full: f("0.4"), left: 50, days: 100 };
-    g.career.atlas.effects.insert("land_rush".into(), rush);
     let v = r.view(&g);
     assert!(nearly(worked(&v.land_math), v.land_price), "{:?}", *v.land_math);
-    assert_eq!(v.land_math.factors.len(), 2, "{:?}", *v.land_math);
+    assert_eq!(v.land_math.factors.len(), 1, "{:?}", *v.land_math);
     super::set_rank(&r, &mut g, "humanist", 3);
     let v = r.view(&g);
     assert!(nearly(worked(&v.land_math), v.land_price), "{:?}", *v.land_math);

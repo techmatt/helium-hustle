@@ -44,12 +44,11 @@ ones' grants, paid or not (programs.md). Launch Pads owned and pads are matched
 switching off, the Lava-Tube Vault): [buildings.md](buildings.md).
 
 **Land.** The next land purchase costs
-`land_base_cost × step ^ land_bought × land_cost_mult × humanist × (1 + rush)`
+`land_base_cost × step ^ land_bought × land_cost_mult × humanist`
 credits and gives `land_per_purchase × land_gain_mult` land, rounded down (the Mining
 Charter's ×1.25, 271; `economy::land_gain`, every land gain), where `step` is
-1 + (`land_cost_scaling` − 1) × `land_cost_growth_mult` (`land_step`), `humanist` the Humanist
-rank's cut now (515; [ideology.md](ideology.md), *What a rank does*) and `rush` the share ATLAS's
-Land rush adds now ([atlas.md](atlas.md), *Effects*). The Charter's completion also grants a
+1 + (`land_cost_scaling` − 1) × `land_cost_growth_mult` (`land_step`), and `humanist` the Humanist
+rank's cut now (515; [ideology.md](ideology.md), *What a rank does*). The Charter's completion also grants a
 quarter of the land owned that day ([projects-rewards.md](projects-rewards.md), `land_owned_add`). The land owned
 (`economy::land_owned`: the free land plus the land under paid copies) is what ATLAS notices
 and grows with (307). `land_bought` counts this run's purchases.

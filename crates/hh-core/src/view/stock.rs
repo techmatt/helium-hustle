@@ -253,7 +253,8 @@ pub(super) fn key_factors(r: &Rules, g: &GameState, keys: &[&str]) -> Vec<Factor
         .collect()
 }
 
-/// `income::credit_factor` by source: the timeline's credits record, then `credit_income_mult`'s.
+/// `income::credit_factor` by source: the timeline's credits record, `credit_income_mult`'s, then
+/// ATLAS's Land tax (594).
 pub(super) fn credit_factors(r: &Rules, g: &GameState) -> Vec<Factor> {
     let record = timeline::credit_mult(r, g);
     let mut out = Vec::new();
@@ -261,8 +262,15 @@ pub(super) fn credit_factors(r: &Rules, g: &GameState) -> Vec<Factor> {
         out.push(Factor { label: "Credits record".into(), value: record, add: false });
     }
     out.extend(key_factors(r, g, &["credit_income_mult"]));
+    let taxed = atlas::credit_factor(g);
+    if taxed != Fx::ONE {
+        out.push(Factor { label: LAND_TAX.into(), value: taxed, add: false });
+    }
     out
 }
+
+/// ATLAS's Land tax as a factor and as a breakdown's row (594).
+pub(super) const LAND_TAX: &str = "ATLAS: Land tax";
 
 /// Axis `axis`'s rank as a factor, `value` what it does here ("Nationalist rank 2"), none at ×1.
 fn rank_factor(r: &Rules, g: &GameState, axis: &str, value: Fx) -> Option<Factor> {
@@ -454,8 +462,7 @@ fn lock_reason(g: &GameState, b: &Building) -> Option<String> {
 }
 
 /// The land price's math (`economy::land_price`), as a building's ([`cost_math`]): its base, ×
-/// its step per purchase this run, × `land_cost_mult`, × the Humanist rank's cut (515), × ATLAS's
-/// Land rush.
+/// its step per purchase this run, × `land_cost_mult`, × the Humanist rank's cut (515).
 pub(super) fn land_math(r: &Rules, g: &GameState) -> LineMath {
     let bought = g.run.land_bought;
     let mut factors = Vec::new();
@@ -469,10 +476,6 @@ pub(super) fn land_math(r: &Rules, g: &GameState) -> LineMath {
     }
     factors.extend(key_factors(r, g, &["land_cost_mult"]));
     factors.extend(rank_factor(r, g, ideology::LAND_AXIS, ideology::land_factor(r, g)));
-    let rush = atlas::land_price_factor(g);
-    if rush != Fx::ONE {
-        factors.push(Factor { label: "ATLAS: Land rush".into(), value: rush, add: false });
-    }
     LineMath { base: r.p.economy.land_base_cost, factors, value: economy::land_price(r, g) }
 }
 

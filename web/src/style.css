@@ -59,7 +59,7 @@
   /* Adversary text, one hue each (159's palette). */
   --adv-speculators: #8a6200;
   --adv-atlas: #7b2d9e;
-  /* ATLAS's timeline (477), told apart by the color-blind too: Land rush, Grid disruption, Lunar
+  /* ATLAS's timeline (477), told apart by the color-blind too: Land tax, Grid disruption, Lunar
      fracking. */
   --atlas-land: #c77700;
   --atlas-grid: #2f6bc9;
@@ -4789,7 +4789,7 @@ button.big.popup-pause {
 }
 /* ATLAS's timeline (477): one color per action, each spike a translucent fill under a solid
  * line, so two that overlap both read; its unpaid size a dashed outline. */
-.atlas-land_rush {
+.atlas-land_tax {
   --spike: var(--atlas-land);
 }
 .atlas-grid_disruption {

@@ -139,11 +139,34 @@ tally.n += act1.length;
   assert.deepEqual(order, ['burnout', 'forum', 'forum', 'fringe_research'], 'the scene, then its card');
   assert.deepEqual(tellPages(both, 'play', met, opts({ calendar: calendarYear })), [], 'once');
   assert.deepEqual(tellPages(both, 'load', newTold(), opts({ calendar: calendarYear })), [], 'not at a load');
-  // Its scene not due (a career already past 2140): before another beat, which keeps the chain's last page.
+  assert.equal(tellPages(both, 'play', (() => { const n = newTold(); tellPages(at(2139), 'load', n, opts({ calendar: calendarYear })); return n; })(), opts({ calendar: calendarYear })).at(-1).follows, 'forum', "the chain's end leads where the scene's does");
+  // Its scene not due (a career already past it): no popup, now or later (594).
   const late = { ...at(2140), event_texts: [text('fringe_research', 'elsewhere')] };
   const past = newTold();
   tellPages(at(2139), 'load', past, opts({ calendar: calendarYear }));
-  assert.deepEqual(tellPages(late, 'play', past, opts({ calendar: calendarYear })).map((p) => p.quest), ['fringe_research', 'forum', 'forum'], 'a late card goes first');
+  assert.deepEqual(tellPages(late, 'play', past, opts({ calendar: calendarYear })).map((p) => p.quest), ['forum', 'forum'], 'a late card is only listed');
+  assert.deepEqual(tellPages(late, 'play', past, opts({ calendar: calendarYear })), [], '...for good');
+  // After a quest's completion popup, before the next quest's intro, and only then (594: The Cortex's).
+  const ac = { ...text('cortex_card', null), after_quest: 'qac' };
+  const qac = { ...text('qac', null), chain: true, story: ['S.'], payoff: ['P.'], goal: 'G.' };
+  const done = { id: 'ac', name: 'AC', day: 3, completion: 1, costs: {} };
+  const other = { id: 'b', name: 'B', day: 3, completion: 1, costs: {} };
+  const withProject = { ...at(2130), story: [qac], event_texts: [ac], project_done: [done, other] };
+  const fresh = () => { const n = newTold(); tellPages(at(2130), 'load', n, opts()); return n; };
+  const names = (x) => tellPages(x, 'play', fresh(), opts()).map((p) => p.quest).filter((q, i, all) => q !== all[i - 1]);
+  assert.deepEqual(names(withProject), ['ac', 'b', 'qac', 'cortex_card'], "the project's, the quest's, its card");
+  assert.deepEqual(names({ ...withProject, quest: { ...qac, id: 'qnext', act: null } }), ['ac', 'b', 'qac', 'cortex_card', 'qnext'], "before the next quest's intro");
+  assert.deepEqual(names({ ...withProject, story: [], project_done: [] }), [], 'no quest due: only listed');
+  // The quest skipped by a win: after Ahead of Schedule, still once.
+  const skipped = names({ ...at(2130), story: [{ ...qac, skipped: true }], event_texts: [ac] });
+  assert.equal(skipped.length, 2);
+  assert.equal(skipped[1], 'cortex_card', 'after Ahead of Schedule');
+  // After an act scene's objective modal (594: Earth Tech's).
+  const act = { id: 'act2', act: 2, trigger: null, modal: false, name: 'A', quest: 'q2', title: 'The Countdown', summary: ['S.'], goal: 'G.', picture: null, slides: [slide('x')] };
+  const inAct = (n, extra = {}) => ({ ...view(0), quest: { id: `q${n}`, act: n, title: 'Q', goal: 'G.', story: ['T.'] }, ...extra });
+  const crossing = newTold();
+  tellPages(inAct(1), 'load', crossing, opts({ scenes: [act] }));
+  assert.deepEqual(tellPages(inAct(2, { event_texts: [text('earth_tech_card', 'act2')] }), 'play', crossing, opts({ scenes: [act] })).map((p) => p.quest), ['act2', 'q2', 'earth_tech_card'], "the act's scene, its objective, the card");
   tally.n += 4;
   const first = tellPages(view(1, 2), 'play', t, opts());
   assert.deepEqual(first.map((p) => [p.quest, p.kind]), [['first_fall', 'slide'], ['first_fall', 'slide']], 'the first fall: its scene, no objective');

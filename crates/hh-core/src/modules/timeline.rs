@@ -137,13 +137,25 @@ pub fn year(r: &Rules, g: &GameState) -> Option<i64> {
     g.saga.timeline.as_ref().map(|t| year_of(r, t.day))
 }
 
-/// (582) The `year` beat `scene` has come in this timeline: its number is in the trigger's span and
-/// the calendar has reached its year.
-pub fn scene_year_come(r: &Rules, g: &GameState, scene: &str) -> bool {
-    let (Some((at, span)), Some(t)) = (super::earth_tech::opening_trigger(content(), scene), &g.saga.timeline) else {
-        return false;
+/// (582, 594) The scene `scene` has come in this career, now or before: an act scene once its act's
+/// first quest opened; ATLAS's once he is met; a `year` or `scouts` beat from its first occasion on (the
+/// calendar at its year, or its wave of scouts here, in the first timeline of its span; every later
+/// timeline is past it). The content check allows no other kind.
+pub fn scene_come(r: &Rules, g: &GameState, scene: &str) -> bool {
+    use crate::content::SceneTrigger as T;
+    let Some(s) = content().scenes.iter().find(|s| s.id == scene) else { return false };
+    let since = |from: u32, now: &dyn Fn(&Timeline) -> bool| {
+        g.saga.timeline.as_ref().is_some_and(|t| t.number > from || (t.number == from && now(t)))
     };
-    t.number >= span.from && span.to.is_none_or(|to| t.number <= to) && year_of(r, t.day) >= at
+    match &s.trigger {
+        None => {
+            content().acts.iter().any(|a| Some(a.act) == s.act && super::events::quest_open_or_done(g, &a.opens_with))
+        }
+        Some(T::AtlasMet) => super::atlas::met(g),
+        Some(T::Year { year, timelines }) => since(timelines.from, &|t| year_of(r, t.day) >= i64::from(*year)),
+        Some(T::Scouts { waves, timelines, .. }) => since(timelines.from, &|t| t.swarm.waves >= waves.from),
+        Some(T::Fall { .. } | T::ScoutKills { .. }) => false,
+    }
 }
 
 /// How many occasions of the big beats (content scenes' triggers, `content::SceneTrigger`)
@@ -255,10 +267,10 @@ pub fn tick(r: &Rules, g: &mut GameState) {
         return;
     }
     g.saga.timeline.as_mut().expect("started above").day += 1;
-    super::events::fire_dated(r, g);
     crate::chronicle::fresh_run(g);
     crate::chronicle::day(r, g, false);
     super::scouts::day(r, g, false);
+    super::events::fire_cards(r, g);
     let t = g.saga.timeline.as_ref().expect("started above");
     if !t.battle.begun && (t.day < t.arrival || !arrive(r, g)) {
         return;
@@ -430,7 +442,9 @@ fn end_timeline(r: &Rules, g: &mut GameState, outcome: &str) {
     };
     super::research::timeline_reset(g);
     start_timeline(r, g, number + 1, super_timeline);
+    super::events::recall_cards(g);
     super::career::new_run(r, g);
+    super::events::fire_cards(r, g);
     super::cortex::timeline_start(r, g);
 }
 

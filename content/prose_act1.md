@@ -257,9 +257,11 @@ Speculators on Earth have started betting on your goods.
 
 The Adversaries panel opens, and you can research Market Analysis.
 
-### `events:speculators_arrive.body` 56fba69a
+### `events:speculators_arrive.body` f701a891
 
 You now earn enough to move Earth's markets. Speculators trade ahead of your launches, and the price your buyers pay drops.
+
+They come in waves, and the more you have earned lately, the bigger the wave. Most of them bet on whatever you sell most. They leave slowly on their own, and Arbitrage Engines drive them off faster.
 
 ### `events:ideology_unlock.title` bcdc8c01
 
@@ -273,9 +275,11 @@ Earth's factions start watching the Moon.
 
 The Ideologies panel opens.
 
-### `events:ideology_unlock.body` c0142417
+### `events:ideology_unlock.body` bbb54a9c
 
 Your Helium-3 has reached Earth's parliaments. The Nationalists, Humanists and Rationalists each want a say in where it goes, and each would welcome a friend on the Moon.
+
+Funding a faction raises your rank with it and lowers your rank with the other two. Each faction's rank makes you better at the things it cares about, and a rank below zero makes you worse.
 
 ### `events:propellant_discovery.title` 00c204c1
 
@@ -300,3 +304,43 @@ Fringe Research
 ### `events:fringe_research.body` 540859bd
 
 Dr. Quinn's group now has its own track on the Earth Tech page: Fringe. Earth's scientists make steady progress on the other three tracks without your help, but they won't work on Fringe. Fringe grows only from your Focus and the Earth Tech you send by ticking the Fringe track.
+
+### `events:earth_tech_card.title` b6fe9af2
+
+Earth Tech
+
+### `events:earth_tech_card.body` e288277a
+
+The Earth Tech page shows what Earth's scientists are working on. Their tracks advance on their own, and the upgrades they reach open new buildings, research and projects for you.
+
+You can speed them up by building Proving Grounds or by sending some of your Science. It goes to the tracks you tick. What Earth has learned stays when you retire.
+
+### `events:cortex_card.title` f6b7a2e7
+
+The Cortex
+
+### `events:cortex_card.body` c89185c8
+
+The Cortex page has opened. The Introspect command makes Insight, and the Insight you hold earns talent points to spend there. Spending a point never uses up Insight.
+
+Talents last when you retire. You can take a point back for free, but it returns at your next retirement.
+
+### `events:space_card.title` f13ef4c2
+
+The Space Page
+
+### `events:space_card.body` ae24293d
+
+The Space page shows Earth's fleet and the swarm's scouts. The scouts carry no weapons, but the longer each one survives, the stronger the swarm will be when it arrives. Earth's warships hunt them without orders from you.
+
+Earth's alert level sets how much of the shipyards' output becomes warships. The Deep Space Telescope, the scouts and your Nationalist rank all raise it.
+
+### `events:atlas_card.title` e14b2e0a
+
+ATLAS
+
+### `events:atlas_card.body` 27282cd2
+
+ATLAS now has a card on the Adversaries page. Every six months he acts against you, always in the same order: he taxes the credits you earn, takes part of your energy, then cuts your regolith. The more land you own, the stronger each action is.
+
+You can weaken an action by giving him Insight before it lands. Set how much of your new Insight he gets on his card.

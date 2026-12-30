@@ -1,7 +1,7 @@
 # ATLAS (module `atlas`, variant `cycle`): DRAFT
 
 **Draft.** Act 2's rival mining AI (the other adversary: [speculators.md](speculators.md)). Matt
-set the price a day (1 to 8 Insight), the six months, the order and the shape; every other number
+set the price a day (1 to 8 Insight), the six months, the order, the shape and the Land tax's size; every other number
 is a placeholder ([../rulings/adversaries.md](../rulings/adversaries.md), *ATLAS*). His state is the
 career's, `career.atlas`.
 
@@ -10,12 +10,12 @@ career's, `career.atlas`.
 **Notice.** In Act 2 (`swarm_revealed`), the first day in a timeline the player's land owned
 (`economy::land_owned`: the free land plus the land under the paid copies of every building)
 is more than `atlas_notice_land` (120), he notices the player: `career.atlas.noticed` is set to
-that day and his cycle starts, Land rush announced and a full interval away. The first time in
+that day and his cycle starts, the Land tax announced and a full interval away. The first time in
 a career he is also met: the career flag `atlas_met` is set (his story card, the scene
-`atlas_first`; [events-display.md](events-display.md)). He is *present* (the
+`atlas_first`, then the *ATLAS* card; [events-display.md](events-display.md)). He is *present* (the
 `adversary_present` condition) once met. He stays noticed until the timeline ends.
 
-**The cycle.** Land rush, Grid disruption, Lunar fracking, then round again, one action every
+**The cycle.** Land tax, Grid disruption, Lunar fracking, then round again, one action every
 `atlas_interval_days` (183: six months). Nothing in it is random, and land never changes how
 often he acts. It runs by the calendar, a day at a time on played days
 and through every day a retirement moves the calendar ([career.md](career.md); fewer than a whole gap
@@ -34,7 +34,7 @@ and duration are set from the land owned at that moment and stay fixed until it 
 |---|---|---|---|
 | Price for each day of the interval | 1 Insight | 8 Insight | `atlas_price_*` |
 | Duration | 122 days | 274 days | `atlas_duration_*` |
-| Land rush: added to the land price | +100% | +300% | `atlas_land_rush_*` |
+| Land tax: credits earned taken | 25% | 60% | `atlas_land_tax_*` |
 | Grid disruption: energy output taken | 25% | 60% | `atlas_grid_*` |
 | Lunar fracking: regolith production cut | 50% | 80% | `atlas_frack_*` |
 
@@ -54,7 +54,13 @@ duration (`size × days left / duration`), on gap days too. The longest is over 
 type's turn comes round again (a config check: `atlas_duration_max` is at most three
 intervals), so a type never overlaps itself; two types can.
 
-- *Land rush*: the land price × (1 + its share) ([economy.md](economy.md), *Land*).
+- *Land tax* (594) takes its share of every credit earned: every one through `income::produce`
+  (a launch's, a command's, a building's, a talent's daily credits), as one factor of
+  `income::credit_factor`, 1 − its share. Grants, one-time rewards, refunds, the Selene stipend
+  and the credits held aren't earned, so aren't taxed. Every count of credits earned (quests,
+  achievements, the best run, the timeline's credit record, the speculators' waves) is after it.
+  The day's flows show each source before the tax and what it took as "ATLAS: Land tax", which every
+  shown credit pay names among its factors too.
 - *Grid disruption* takes its share of every energy building's output, each time up to the
   energy there: after the upkeep-free buildings produce (step 5), before programs and upkeep
   pay; and after the buildings that take upkeep run (Fuel Cells, Fusion Plants), of the energy
@@ -63,13 +69,13 @@ intervals), so a type never overlaps itself; two types can.
   resource's output factors ([economy.md](economy.md), *Daily resolution*). Upkeep and bought
   regolith are untouched.
 
-**Appeasement.** The player sets the share of new Insight that goes to him, 0 to 100%, 100%
-unless set (`set_atlas_share`, the `pay atlas N%` verb). It is taken from new Insight before
+**Appeasement.** The player sets the share of new Insight that goes to him, 0 to 100%, 0%
+unless set (594; `set_atlas_share`, the `pay atlas N%` verb). It is taken from new Insight before
 that reaches the stock (`atlas::pay`; Insight's day flows show it, made by its source and
 "Paid to ATLAS"), until the announced action's price is met; from then on all new Insight is
 the player's until he names the next price. He never takes from the stock and never takes more
 than the price. The setting doesn't move when the price is met. It is the career's: a
-retirement keeps it, a fall puts it back to 100%.
+retirement keeps it, a fall puts it back to 0%.
 
 It can't be set before he is met ("ATLAS has not shown himself yet") or before the Cortex is
 unlocked ("Complete Artificial Cognition to share Insight with ATLAS"); his cycle waits for
@@ -81,7 +87,7 @@ it (never by the share set); then the later ones, announced as if at today's lan
 by the share of the last price that was paid, or of this one's once that is higher.
 
 **Activity.** Recent Activity lines: `atlas_met` (he noticed the player, each timeline; the land
-owned); `atlas_land_rush`, `atlas_grid_disruption` and `atlas_lunar_fracking` (the effect's size as
+owned); `atlas_land_tax`, `atlas_grid_disruption` and `atlas_lunar_fracking` (the effect's size as
 it lands, a share, and the days it lasts). An action announced under `atlas_stir_land` writes no
 line, nor does one that lands in a retirement gap.
 
@@ -119,8 +125,8 @@ his next action ([programs-readings.md](programs-readings.md)). The UI:
 | `atlas_price_max` | 8 | 0 to 1000000 | Insight ATLAS asks per day of the interval at strength 1 (Matt). |
 | `atlas_duration_min` | 122 | 1 to 100000 | Placeholder: days an action's effect lasts at strength 0 (four months). |
 | `atlas_duration_max` | 274 | 1 to 100000 | Placeholder: days an action's effect lasts at strength 1 (nine months; at most one round of his cycle). |
-| `atlas_land_rush_min` | 1 | 0 to 1000 | Placeholder: Land rush's peak at strength 0, a share added to the land price. |
-| `atlas_land_rush_max` | 3 | 0 to 1000 | Placeholder: Land rush's peak at strength 1. |
+| `atlas_land_tax_min` | 0.25 | 0 to 1 | Land tax's peak at strength 0, the share of every credit earned taken (Matt: as Grid disruption's). |
+| `atlas_land_tax_max` | 0.6 | 0 to 1 | Land tax's peak at strength 1 (Matt: as Grid disruption's). |
 | `atlas_grid_min` | 0.25 | 0 to 1 | Placeholder: Grid disruption's peak at strength 0, the share of each day's energy output taken (every energy building's, 377). |
 | `atlas_grid_max` | 0.6 | 0 to 1 | Placeholder: Grid disruption's peak at strength 1. |
 | `atlas_frack_min` | 0.5 | 0 to 1 | Placeholder: Lunar fracking's peak at strength 0, the share of regolith production cut. |
@@ -131,4 +137,4 @@ his next action ([programs-readings.md](programs-readings.md)). The UI:
 ## Content
 
 `content/events.json`: `atlas_arrives`. `content/scenes.json`: `atlas_first` (trigger `atlas_met`,
-two painted slides). `content/research.json`: Threat Forecasting.
+two painted slides). `content/events.json`: `atlas_card`. `content/research.json`: Threat Forecasting.

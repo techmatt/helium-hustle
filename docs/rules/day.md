@@ -46,7 +46,7 @@ counts it. Before each tick `Rules::advance` commits an open Cortex draft (376,
     does), the run **retires as Act 1's end**, Sandbox or not. Otherwise boredom at its cap
     **forces retirement**, or a program's `retire` line that ran today retires the run voluntarily. In a timeline each sends the run's Earth Tech first. The next run starts at once (career).
 17. **Timeline** (after the reveal): Earth Tech's day (earth_tech), the calendar moves a day,
-    a card dated by a scene's year fires (`events::fire_dated`), the swarm's scouts and Earth's warships have it (scouts); from the arrival date, repair
+    the swarm's scouts and Earth's warships have it (scouts), a card waiting on a scene fires (`events::fire_cards`); from the arrival date, repair
     and the wave due: Earth falls with its fleet, the timeline is won with the mothership (arrival).
     A quest a timeline's end completes is checked at step 12 of the next tick, so it lands in
     the next timeline.
@@ -82,8 +82,8 @@ ticks (a hand Launch) counts in the day just ended.
    `earth_tech::gap_day`, the calendar moves, `scouts::day`. Then a super timeline sets its `super_carry` aside.
 5. `new_run_noted`: the new run ([career.md](career.md), *A new run*).
 6. What steps 1 and 4 told opens the new run's feed, dated its day 0.
-7. At Act 1's end only, `events::fire_one_offs`; then, after any retirement, `events::fire_dated` (a
-   card whose scene's year the gap passed).
+7. At Act 1's end only, `events::fire_one_offs`; then, after any retirement, `events::fire_cards` (a
+   card whose scene the gap or the ended run's last day brought).
 
 `next_run_preview` (the Retirement panel's next-run numbers) runs only steps 1 and 3 and `ideology::carry_in`, on a copy.
 
