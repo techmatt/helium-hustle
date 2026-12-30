@@ -59,10 +59,10 @@ and a run for commands (a line runs once per processor each day it is lit: [prog
 | `theorize` | energy 2 | science 0.5 | -0.2 |
 | `overclock_mining` | energy 3, science 1 | - | 0 |
 | `overclock_factories` | energy 3, science 1 | - | 0 |
-| `promote_he3` | credits 3, energy 2 | - | 0 |
-| `promote_titanium` | credits 3, energy 2 | - | 0 |
-| `promote_circuits` | credits 3, energy 2 | - | 0 |
-| `promote_propellant` | credits 3, energy 2 | - | 0 |
+| `promote_he3` | credits 2, energy 1 | - | 0 |
+| `promote_titanium` | credits 2, energy 1 | - | 0 |
+| `promote_circuits` | credits 2, energy 1 | - | 0 |
+| `promote_propellant` | credits 2, energy 1 | - | 0 |
 | `fund_nationalist` | credits 5, energy 2 | - | 0 |
 | `fund_humanist` | credits 5, energy 2 | - | 0 |
 | `fund_rationalist` | credits 5, energy 2 | - | 0 |
@@ -101,7 +101,7 @@ and a run for commands (a line runs once per processor each day it is lit: [prog
 | `market_awareness` | 250 | - |
 | `threat_forecasting` | 500 | - |
 | `speculator_analysis` | 540 | `market_awareness` |
-| `trade_promotion` | 1500 | - |
+| `trade_promotion` | 1000 | - |
 | `shipping_efficiency` | 250 | - |
 | `geopolitical_intelligence` | 400 | - |
 | `programming` | 200 | - |

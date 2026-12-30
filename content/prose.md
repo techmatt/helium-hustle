@@ -622,13 +622,13 @@ You've learned how to squeeze every last joule out of Selene Mining's standard-i
 
 2.h — Big Launch
 
-### `events:qbig_launch.goal` 310306ee
+### `events:qbig_launch.goal` 8cf04a29
 
-Make a full launch at 90% demand or more, after the speculators' cut.
+Make a full launch at 110% demand or more, after the speculators' cut.
 
-### `events:qbig_launch.reward` d4e031f4
+### `events:qbig_launch.reward` edd71440
 
-The first full launch of every run sells at 100% demand.
+The first full launch of every run sells at 125% demand.
 
 ### `events:qbig_launch.story` 80f807ed
 
@@ -3916,13 +3916,13 @@ Loads {per_day} a day by itself; launches when full and the energy is on hand
 
 The Mass Driver keeps the {cargo} {good} aboard until you pick a good.
 
-### `panels:launch_pads.top_price.text` 83043c58
+### `panels:launch_pads.top_price.text` 9623c0f4
 
-This run's first full launch sells at 100% demand.
+This run's first full launch sells at 125% demand.
 
-### `panels:launch_pads.top_price_table.text` 13697622
+### `panels:launch_pads.top_price_table.text` 64bf0baa
 
-This run's first full launch sells at 100% demand, whatever the demand here.
+This run's first full launch sells at 125% demand, whatever the demand here.
 
 ### `panels:launch_pads.credits.text` 5819804c
 

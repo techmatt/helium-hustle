@@ -59,8 +59,8 @@ is checked, so propellant or energy can run out partway through (a pad left keep
    times the credit factor every credit takes (the timeline's credit record and
    `credit_income_mult`, Fringe Dividends' among them; `income::credit_factor`). Each
    mark below reads those credits paid (297). **The run's first full launch** (Matt, 513), once
-   quest 2.h Big Launch was done before the run began (`run.top_price`), sells at 100% demand
-   whatever the market's, speculators taking nothing; the rest still multiplies it. A part-full
+   quest 2.h Big Launch was done before the run began (`run.top_price`), sells at the quest's
+   `first_full_launch` demand whatever the market's, speculators taking nothing; the rest still multiplies it. A part-full
    launch neither gets that nor uses it up. Until it is used, a pad's and the Mass Driver's
    full-launch pay show it, with its math.
 3. Counts a shipment for the run, raises the run's best launch (the most credits one launch

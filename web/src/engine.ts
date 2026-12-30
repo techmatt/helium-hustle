@@ -766,7 +766,7 @@ export interface PadView {
   pays: Fx;
   /** (503) What a full launch of its good would pay at today's price; 0 with no cargo picked. */
   pays_full: Fx;
-  /** (513) `pays_full`'s math while the run's first full launch sells at 100% demand (Big Launch); else null. */
+  /** (513) `pays_full`'s math while the run's first full launch sells at Big Launch's demand; else null. */
   top_price: LineMath | null;
   can_launch: boolean;
   /** The shared Propellant pool holds a launch's `fuel`. */

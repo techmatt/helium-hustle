@@ -205,6 +205,7 @@
       {"file": "crates/hh-core/src/view/commands.rs", "literal": "1000", "why": "display only: the least remainder (0.001) a card's breakdown names (489)"},
       {"file": "crates/hh-core/src/modules/events.rs", "literal": "100", "why": "a definition, not a tunable: Big Launch's progress, a demand shown as a percent (513)"},
       {"file": "crates/hh-core/src/view/commands.rs", "literal": "2", "why": "an array's length: Buy Power's costs and its produce (513)"},
+      {"file": "crates/hh-core/src/view/trade.rs", "literal": "100", "why": "display only: Big Launch's demand as a percent in its math (586)"},
       {"file": "crates/hh-core/src/view/saga.rs", "literal": "100", "why": "display only: the record hovers' percents, to two places (489)"},
       {"file": "crates/hh-core/src/view/saga.rs", "literal": "5", "why": "display only: a rank the ideology record's hover quotes as an example (489)"},
       {"file": "crates/hh-core/src/view/saga.rs", "literal": "10", "why": "display only: a rank the ideology record's hover quotes as an example (489)"},

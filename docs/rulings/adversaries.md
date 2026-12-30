@@ -32,7 +32,7 @@ Split from [game.md](game.md) in 306. The Adversaries view and tracker are
     spaces waves further apart, Threat Forecasting shows the next wave and its split.
   - *Defaults (483):* demand moves at once after each launch and each Promote, so launches of a good
     on one day pay less each; the reading `wave target <good>` replaces `burst target`; the
-    Broadcast Tower's nudge is a flat rise in every level each day, the level at most 1; a Speculator
+    Broadcast Tower's nudge is a flat rise in every level each day, never lifting one past 1; a Speculator
     Dossier finished mid-countdown doesn't move the wave already coming; the talents' ids keep the
     word `attention` (a talent setup names them), which no player sees.
 - **Promote lifts demand, only engines remove speculators (Matt, Dec 24; 485).** *Why:* a Promote that
@@ -52,6 +52,14 @@ Split from [game.md](game.md) in 306. The Adversaries view and tracker are
     demand level.
   - *Default (485):* the speculators' card lists Promote among its counters only while the talent is
     held, with what each removes.
+- **Promote is worth doing in Act 2, never a must (Matt, Dec 30; 586).** Each closes 1.5% of the gap (was
+  1%) to a ceiling of 125% (was 100%), the demand cap with it, for 2 credits and 1 energy (was 3 and 2);
+  Trade Promotion costs 1,000 science (was 1,500). *Why:* milder than
+  [576's read](../../experiments/results/576_promote_balance_read/README.md) recommended (2%, 500 science): close to neutral is fine in
+  Act 2, because Act 3 and later need room to scale. The two together are accepted unread. Only
+  Promote takes a level past 100%; the level a good drifts back to doesn't rise. *(default, 586)* The
+  market swing still multiplies the level up to the same cap, so demand itself can touch 100% on a
+  high swing at any level near it.
 - **Stronger speculators (Matt, Dec 27; 525).** Waves every 45 days (was 90), 80% of each by launch pay (was
   60%), and an engine removes 0.15 a day (was 0.5). *Why:* a loose first run of timeline 4 (two Helium-3
   pads, two engines, no Promote) earned 97.9K credits, so few projects stayed worth saving for. Selling

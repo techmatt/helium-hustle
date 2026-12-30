@@ -75,7 +75,7 @@ split from [sim.md](sim.md) (188). What each knob named here is (`table_hold`, `
   research; Market Awareness only outside Act 2, *default, 498*), the simple ship rule (the shortest
   color's ship, 542; no late-run rules). **Medium:** casual plus Promote, Arbitrage Engines
   and ATLAS appeasement (since 477 every tier pays him: 100% is the engine's default); both take the simple talent order (449: no War Footing).
-  (Medium and skilled know Promote but seldom run it: bought every run, Trade Promotion's science left their fleets of timelines 2 and 3 weaker, engines built; 574.) **Skilled:** everything (strong stays skilled). The tiers' measure:
+  (Medium and skilled know Promote but seldom run it: bought every run, Trade Promotion's science left their fleets of timelines 2 and 3 weaker, engines built; 574, before 586 made Promote stronger, which the players aren't yet taught.) **Skilled:** everything (strong stays skilled). The tiers' measure:
   fleet battle strength held at the arrival, timelines 2-4, paired seeds, casual < medium <
   skilled, each step clear of one SE. *Defaults (433):* the knobs are
   `agents::CASUAL_KNOBS` and `MEDIUM_KNOBS` ([sim-knobs.md](sim-knobs.md), *Tiers*); the

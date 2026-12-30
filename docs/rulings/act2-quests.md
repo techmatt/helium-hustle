@@ -42,10 +42,10 @@ Thyself and A Ship of Your Own. The rules as built: [rules/events.md](../rules/e
   and from Act 2's start; Charged Start pays nothing on the day it completes; a kept item leaves
   the Research panel and counts as researched, 2.a's count too.
 - **Big Launch is an Act 2 side quest (Matt, Dec 26; 513).** 2.h, open from Act 2's start: a full
-  launch at 90% demand or more, any good, at the demand the launch is paid at, speculators counted;
+  launch at 110% demand or more (Matt, Dec 30; 586; was 90%), any good, at the demand the launch is paid at, speculators counted;
   meant to need aggressive Promote and few speculators. For good, the first full launch of every
-  run sells at 100% demand, whatever the level, swing or speculators; the Fusion Accord's multiplier
+  run sells at 125% demand (586; was 100%), whatever the level, swing or speculators; the Fusion Accord's multiplier
   goes on top, and the good's level then drops as after any launch. A smaller launch by hand
   neither gets it nor uses it up; completed mid-run, it starts with the next run. A save that
   finished the old quest (credits from one launch, +20 cargo) keeps it finished, with this
-  reward. *(default, 513)* The 90% reads the market's demand without the Accord's multiplier.
+  reward. *(default, 513)* The 110% reads the market's demand without the Accord's multiplier.

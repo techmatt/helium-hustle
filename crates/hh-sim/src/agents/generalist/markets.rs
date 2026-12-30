@@ -9,7 +9,7 @@ const PAD_LAG: i64 = 7;
 /// Equally likely market swings, percent: 20,000 days of the shipped noise in five parts (576; strategy).
 const SWINGS: [i64; 5] = [78, 92, 100, 108, 122];
 
-/// How a market pays, off the rules: each pad good's credits a unit at full demand, and what
+/// How a market pays, off the rules: each pad good's credits a unit at 100% demand, and what
 /// moves its demand level.
 #[derive(Debug, Clone, Default)]
 pub(super) struct Markets {

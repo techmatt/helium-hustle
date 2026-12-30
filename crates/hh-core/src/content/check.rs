@@ -349,7 +349,7 @@ impl Content {
                         Unlock::Modifier { .. }
                             | Unlock::TalentPoints { .. }
                             | Unlock::BoredomCap { .. }
-                            | Unlock::FirstFullLaunch
+                            | Unlock::FirstFullLaunch { .. }
                             | Unlock::KeepResearch { .. }
                             | Unlock::StartWith { .. }
                     )

@@ -33,8 +33,8 @@ pub struct PadView {
     pub pays: Fx,
     /// (503) The credits it would pay full now; 0 with No cargo.
     pub pays_full: Fx,
-    /// (513) `pays_full`'s math while the run's first full launch is to come and sells at 100%
-    /// demand (Big Launch); none otherwise, or with No cargo.
+    /// (513) `pays_full`'s math while the run's first full launch is to come and sells at Big
+    /// Launch's demand; none otherwise, or with No cargo.
     pub top_price: Option<LineMath>,
     pub can_launch: bool,
     /// The shared Propellant pool holds a launch's `fuel`.
@@ -187,12 +187,13 @@ fn pay_bonuses(r: &Rules, g: &GameState, good: &str) -> Vec<Factor> {
     bonuses
 }
 
-/// (513) What a full launch of `cargo` of `good` pays while the run's first one sells at 100%
-/// demand, and why; none once it has.
+/// (513) What a full launch of `cargo` of `good` pays while the run's first one sells at Big
+/// Launch's demand, and why; none once it has.
 fn top_price(r: &Rules, g: &GameState, good: Option<&str>, cargo: Fx) -> Option<LineMath> {
     let good = good.filter(|_| g.run.top_price)?;
-    let why = events::first_full_launch_quest().map_or("", |e| e.title.as_str());
-    let mut factors = vec![Factor { label: format!("100% demand: {why}"), value: Fx::ONE, add: false }];
+    let (why, demand) = events::first_full_launch()?;
+    let percent = crate::program_text::number(demand.mul_int(100));
+    let mut factors = vec![Factor { label: format!("{percent}% demand: {}", why.title), value: demand, add: false }];
     factors.extend(pay_bonuses(r, g, good));
     Some(LineMath {
         base: r.p.shipments.base_values.get(good).copied().unwrap_or(Fx::ZERO) * cargo,

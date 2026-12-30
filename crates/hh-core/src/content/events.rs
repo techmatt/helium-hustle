@@ -284,9 +284,11 @@ pub enum Unlock {
     BoredomCap {
         amount: Fx,
     },
-    /// (513) The first full launch of each later run sells at 100% demand (Big Launch;
-    /// `run.top_price`). Nothing as the quest completes.
-    FirstFullLaunch,
+    /// (513) The first full launch of each later run sells at a demand of `demand`, whatever its
+    /// market's (Big Launch; `run.top_price`). Nothing as the quest completes.
+    FirstFullLaunch {
+        demand: Fx,
+    },
     /// (501) The research item is owned at once and from day 0 of every later run, through
     /// falls (`research::kept`).
     KeepResearch {
@@ -327,7 +329,8 @@ impl Unlock {
                 .is_some_and(|x| !x.effects().iter().any(|e| matches!(e, ResearchEffect::CareerFlag { .. }))),
             Unlock::StartWith { resource, amount } => c.resource(resource).is_some() && *amount > Fx::ZERO,
             Unlock::RelieveBoredom { amount } => *amount > Fx::ZERO,
-            Unlock::BonusShip | Unlock::FirstFullLaunch => true,
+            Unlock::FirstFullLaunch { demand } => *demand > Fx::ZERO,
+            Unlock::BonusShip => true,
         }
     }
 }

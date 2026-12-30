@@ -456,7 +456,9 @@ fn unlock(u: &Unlock) -> Row {
         Unlock::Modifier { key, value } => modifier_row(key, *value),
         Unlock::TalentPoints { count } => row("talent points", "add").value(Fx::from_int(i64::from(*count))),
         Unlock::BoredomCap { amount } => row("Boredom cap", "add").value(*amount),
-        Unlock::FirstFullLaunch => row("the first full launch of every run sells at 100% demand", "flag"),
+        Unlock::FirstFullLaunch { demand } => {
+            row("demand the first full launch of every run sells at", "set").value(*demand).unit("yield")
+        }
         Unlock::KeepResearch { research } => {
             let name = content().research_item(research).map_or(research.as_str(), |x| x.name.as_str());
             row(format!("every run starts with {name} researched"), "flag")

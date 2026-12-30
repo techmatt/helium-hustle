@@ -96,7 +96,7 @@ Research) is also checked as the calendar moves (a day's last step, a retirement
 | `grant` (`resource`, `amount`) | adds the amount to this run's stock; re-applied at each run start (below), a starting bonus from then on |
 | `modifier` (`key`, `value`) | nothing when fired: while the quest counts as completed (for good: completions outlive every reset), the modifier key is multiplied by `value` ([modifiers.md](modifiers.md)). A side quest's permanent reward |
 | `talent_points` (`count`) | (299) nothing when fired: while the quest counts as completed (for good), `count` more talent points ([cortex.md](cortex.md)); 2.c Know Thyself's one |
-| `first_full_launch` | (513) nothing when fired: each run begun while the quest counts as completed (for good) sells its first full launch at 100% demand ([shipments.md](shipments.md), *A launch*); 2.h Big Launch's |
+| `first_full_launch` | (513) nothing when fired: each run begun while the quest counts as completed (for good) sells its first full launch at a demand of `demand` ([shipments.md](shipments.md), *A launch*); 2.h Big Launch's |
 | `keep_research` (`research`) | (501) the item is owned from now and from day 0 of every later run, through falls, and never on sale again ([research.md](research.md), *Kept for good*); 2.e's and 2.f's. Refused at load on an item with a `career_flag` |
 | `boredom_cap` (`amount`) | (564) nothing when fired: while the quest counts as completed (for good), `amount` more boredom cap ([boredom.md](boredom.md), *Cap*); 2.i Electric Sheep's |
 | `start_with` (`resource`, `amount`) | (501) nothing when fired: each later run starts with `amount` in place of `starting_resources`' (the difference added, never below it); 2.g Charged Start's |

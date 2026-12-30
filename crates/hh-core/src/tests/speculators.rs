@@ -49,11 +49,11 @@ fn demand_is_level_times_swing_over_the_crowd_between_its_bounds() {
     assert_eq!(m.demand, p.min_demand);
     (m.level, m.swing, m.speculators) = (Fx::ONE, f("1.9"), Fx::ZERO);
     demand::set(&r, m);
-    assert_eq!(m.demand, p.max_demand);
+    assert_eq!((m.demand, p.max_demand), (f("1.25"), f("1.25")), "586");
 }
 
-/// A launch lowers its good's level after paying, a Promote closes part of its gap to 1 and
-/// leaves its crowd alone, a day drifts it toward the resting level; no other good moves.
+/// A launch lowers its good's level after paying, a Promote closes part of its gap to the ceiling
+/// and leaves its crowd alone, a day drifts it toward the resting level; no other good moves.
 #[test]
 fn a_launch_lowers_the_level_and_a_promote_raises_it() {
     let r = rules();
@@ -67,7 +67,7 @@ fn a_launch_lowers_the_level_and_a_promote_raises_it() {
     g.run.markets.get_mut("he3").unwrap().speculators = f("10");
     demand::promote(&r, &mut g, "he3");
     let m = &g.run.markets["he3"];
-    let raised = low + (Fx::ONE - low) * p.promote_gap_share;
+    let raised = low + (p.promote_level_max - low) * p.promote_gap_share;
     assert_eq!(m.level, raised);
     assert_eq!(m.speculators, f("10"), "a Promote removes none");
     demand::update(&r, &mut g);
@@ -78,19 +78,13 @@ fn a_launch_lowers_the_level_and_a_promote_raises_it() {
     let plain = demand::promote_share(&r, &g);
     g.career.projects.completions.insert("market_cornering".into(), 1);
     assert!(demand::promote_share(&r, &g) > plain);
-    // However many Promotes, the level never passes 1.
-    for _ in 0..5000 {
-        demand::promote(&r, &mut g, "he3");
-    }
-    let level = g.run.markets["he3"].level;
-    assert!(level <= Fx::ONE && level > f("0.99"), "{level}");
 }
 
-/// With `promote_level_max` past 1 (576), a Promote alone takes a level there: a nudge neither lifts one
+/// A Promote alone takes a level past 1, never past `promote_level_max` (586): a nudge neither lifts one
 /// past 1 nor lowers one above it, and the drift brings it back.
 #[test]
 fn only_a_promote_takes_a_level_past_one() {
-    let r = Rules::new(&super::baseline_with(&[("demand", "promote_level_max", "1.25".into())])).unwrap();
+    let r = rules();
     let mut g = r.new_game(1);
     g.career.projects.completions.insert("broadcast_tower".into(), 1);
     assert!(crate::modules::projects::demand_nudge(&g) > Fx::ZERO);

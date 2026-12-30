@@ -246,7 +246,7 @@ impl Generalist {
         // Promote each good shipped every cycle (310), once for each pad carrying it: every
         // launch lowers its good's demand level, so more pads need more Promotes. Act 1 too,
         // once Trade Promotion is had (its research and the engines wait for Act 2). (Not under
-        // `energy_hold`: 2 energy a step.)
+        // `energy_hold`: each costs energy.)
         if self.promote && !hold && !self.grows(v) {
             for good in Self::shipped(v) {
                 let cmd = roles::promote(good);

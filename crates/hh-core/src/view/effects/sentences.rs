@@ -21,7 +21,7 @@ pub(super) fn modifier_sentence(key: &str, f: Fx) -> Option<String> {
         "land_gain_mult" => {
             format!("You gain {p} {more} land from each purchase and at each run's start, rounded down.")
         }
-        // The share of its gap to full demand each Promote closes (`demand::promote_share`).
+        // The share of its gap to the ceiling each Promote closes (`demand::promote_share`).
         "promote_effectiveness_mult" => format!("Each Promote raises demand {p} {more}."),
         "speculator_wave_interval_mult" => {
             format!("Speculator waves come {p} {} apart.", if up { "further" } else { "less far" })

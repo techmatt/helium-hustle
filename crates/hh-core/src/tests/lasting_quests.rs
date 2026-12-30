@@ -106,10 +106,10 @@ fn the_lunar_frontier_removes_400_boredom_once() {
 
 const BIG: &str = "qbig_launch";
 
-/// 513 (Matt): Big Launch opens at Act 2's start and asks for a full launch at 90% demand or
-/// more, any good, by a pad or the Mass Driver; a part-full one or a lower demand doesn't count.
+/// 513 (Matt): Big Launch opens at Act 2's start and asks for a full launch at 110% demand (586)
+/// or more, any good, by a pad or the Mass Driver; a part-full one or a lower demand doesn't count.
 #[test]
-fn big_launch_asks_for_a_full_launch_at_90_percent_demand() {
+fn big_launch_asks_for_a_full_launch_at_110_percent_demand() {
     let r = rules();
     let mut g = r.new_game(1);
     for q in ["qpower_boot_sequence", "qsmelting", "qfirst_shipment", "qfull_load", "qtrade"] {
@@ -126,37 +126,39 @@ fn big_launch_asks_for_a_full_launch_at_90_percent_demand() {
     let shown = |g: &GameState| crate::modules::events::progress(&r, g, c).unwrap();
     let launch = |g: &mut GameState| r.apply(g, &crate::Action::Launch { pad: 0 }).unwrap();
     full(&r, &mut g, "titanium");
-    market(&mut g, "titanium", "0.899");
+    market(&mut g, "titanium", "1.05");
     launch(&mut g);
-    assert_eq!(shown(&g), (f("89"), f("90")));
+    r.advance(&mut g, 1);
+    assert!(!done(&g, BIG), "105% is short");
+    assert_eq!(shown(&g), (f("105"), f("110")));
     full(&r, &mut g, "titanium");
     g.run.pads[0].cargo = f("99");
-    market(&mut g, "titanium", "1");
+    market(&mut g, "titanium", "1.2");
     launch(&mut g);
-    assert_eq!(shown(&g), (f("89"), f("90")), "not full");
+    assert_eq!(shown(&g), (f("105"), f("110")), "not full");
     let mut driver = g.clone();
     full(&r, &mut g, "titanium");
-    market(&mut g, "titanium", "0.9");
+    market(&mut g, "titanium", "1.1");
     launch(&mut g);
     r.advance(&mut g, 1);
     assert!(done(&g, BIG) && !g.run.top_price, "by a pad; its reward waits for the next run");
-    // By the Mass Driver, at the day's own demand: a level that settles at 100%, the swing up.
+    // By the Mass Driver.
     own(&mut driver, "mass_driver", 1);
     own(&mut driver, "battery", 10);
     driver.run.driver.good = Some("titanium".into());
     driver.run.driver.cargo = f("200");
     set(&mut driver, "energy", "300");
-    market(&mut driver, "titanium", "0.95");
+    market(&mut driver, "titanium", "1.15");
     shipments::driver_day(&r, &mut driver);
     assert_eq!(driver.run.driver.cargo, Fx::ZERO, "launched");
     assert!(crate::modules::events::holds(&r, &driver, BIG, c));
 }
 
-/// 513 (Matt): from the run after Big Launch, each run's first full launch sells at 100% demand
+/// 513 (Matt): from the run after Big Launch, each run's first full launch sells at 125% demand (586)
 /// whatever the level or the speculators, the Fusion Accord still on top; a part-full launch
 /// neither gets it nor uses it up, the Mass Driver's does; the level then drops as after any.
 #[test]
-fn the_first_full_launch_of_a_run_sells_at_100_percent_demand() {
+fn the_first_full_launch_of_a_run_sells_at_125_percent_demand() {
     let r = rules();
     let mut g = later(&r, 3);
     g.career.completed_quests.insert(BIG.into());
@@ -166,6 +168,13 @@ fn the_first_full_launch_of_a_run_sells_at_100_percent_demand() {
     assert!(g.run.top_price, "each run");
     own(&mut g, "launch_pad", 1);
     let base = r.p.shipments.base_values["titanium"];
+    let top = shipments::top_demand(&g).unwrap();
+    assert_eq!(top, f("1.25"));
+    // The notes and the reward say the row's number.
+    let says = |t: &str| t.contains(" 125% demand");
+    assert!(says(&crate::content::content().event(BIG).unwrap().reward));
+    let notes = crate::content::panel_texts().iter().filter(|p| p.id.starts_with("launch_pads.top_price"));
+    assert_eq!(notes.filter(|p| says(&p.text)).count(), 2);
     let credits = |g: &mut GameState| {
         let was = g.amount("credits");
         r.apply(g, &crate::Action::Launch { pad: 0 }).unwrap();
@@ -179,15 +188,21 @@ fn the_first_full_launch_of_a_run_sells_at_100_percent_demand() {
     market(&mut g, "titanium", "0.5");
     assert_eq!(credits(&mut g), base * f("0.5") * f("50") * b);
     assert!(g.run.top_price);
-    // Full: 100%, shown first with why, and the level drops as after any launch.
+    // Full: 125%, shown first with why, and the level drops as after any launch.
     full(&r, &mut g, "titanium");
     let m = g.run.markets.get_mut("titanium").unwrap();
     (m.level, m.demand, m.speculators) = (f("0.4"), f("0.2"), f("50"));
     let mut driver = g.clone();
     let card = r.view(&g).pads.remove(0);
     let math = card.top_price.clone().unwrap();
-    assert_eq!((card.pays, card.pays_full, math.value), (base * f("100") * b, base * f("100") * b, card.pays));
-    assert!(math.base == base * f("100") && math.factors[0].label.contains("Big Launch"), "{math:?}");
+    let sold = base * top * f("100") * b;
+    assert_eq!((card.pays, card.pays_full, math.value), (sold, sold, card.pays));
+    assert!(
+        math.base == base * f("100")
+            && math.factors[0].label.starts_with("125% demand: ")
+            && math.factors[0].value == top,
+        "{math:?}"
+    );
     assert_eq!(credits(&mut g), card.pays);
     assert_eq!(g.run.markets["titanium"].level, f("0.4") * r.p.demand.launch_level_mult);
     assert_eq!(g.run.stats.speculator_take, Fx::ZERO, "speculators take nothing off it");
@@ -202,13 +217,13 @@ fn the_first_full_launch_of_a_run_sells_at_100_percent_demand() {
     driver.run.driver.good = Some("titanium".into());
     driver.run.driver.cargo = f("200");
     set(&mut driver, "energy", "300");
-    assert_eq!(r.view(&driver).mass_driver.unwrap().top_price.unwrap().value, base * f("200") * b);
+    assert_eq!(r.view(&driver).mass_driver.unwrap().top_price.unwrap().value, base * top * f("200") * b);
     let mut stopped = driver.clone();
     r.apply(&mut stopped, &crate::Action::SetMassDriverGood { good: None }).unwrap();
     assert!(r.view(&stopped).mass_driver.unwrap().top_price.is_none(), "No cargo");
     let was = driver.amount("credits");
     shipments::driver_day(&r, &mut driver);
-    assert_eq!(driver.amount("credits") - was, base * f("200") * b);
+    assert_eq!(driver.amount("credits") - was, base * top * f("200") * b);
     assert!(!driver.run.top_price);
     // The Fusion Accord's multiplier stays on top.
     let mut accord = later(&r, 3);

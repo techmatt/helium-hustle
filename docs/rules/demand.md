@@ -18,7 +18,8 @@ kept   = 1 / (1 + crowd / crowd_half)
 one of its parts changes (`demand::set`): at once after each launch and each Promote, and when a
 wave lands. So a second launch of a good the same day pays less than the first.
 
-**The level**, 0 to `promote_level_max` (1, so nothing passes 100% today):
+**The level**, 0 to `promote_level_max`. Only Promote takes it past 1 (586). Demand is the level
+times the swing, so a high swing can also lift a level under 1 past 100%, up to `max_demand`:
 
 - **The morning** ([the day](day.md), step 4, after the crowds thin): `level += (rest_level −
   level) × level_drift`, then completed projects' `demand_nudge` is added (the Broadcast
@@ -105,12 +106,12 @@ None of its own. Promote (`promote_*`, after Trade Promotion) is a command run b
 | Param | Baseline | Range | Meaning |
 |---|---|---|---|
 | `min_demand` | 0.05 | 0 to 10 | Demand floor. |
-| `max_demand` | 1 | 0 to 10 | The demand ceiling. |
+| `max_demand` | 1.25 | 0 to 10 | The demand ceiling. |
 | `rest_level` | 0.5 | 0 to 1 | The demand level a market starts a run at and drifts back to. |
 | `level_drift` | 0.02 | 0 to 1 | Share of its gap to `rest_level` a level closes each day. |
 | `launch_level_mult` | 0.85 | 0 to 1 | Each launch of a good multiplies its level by this, after paying. |
-| `promote_gap_share` | 0.01 | 0 to 1 | Share of its gap to `promote_level_max` a level closes with each Promote, before `promote_effectiveness_mult`. |
-| `promote_level_max` | 1 | 1 to 10 | The level a Promote pulls toward; nothing else takes a level past 1. |
+| `promote_gap_share` | 0.015 | 0 to 1 | Share of its gap to `promote_level_max` a level closes with each Promote, before `promote_effectiveness_mult`. |
+| `promote_level_max` | 1.25 | 1 to 10 | The level a Promote pulls toward; nothing else takes a level past 1. |
 | `swing_amplitude` | 0.9 | 0 to 1 | The market swing's largest move either way, as a share of demand. |
 | `noise_freq_min` | 0.018 | 0 to 100 | Lowest per-good swing frequency (cycles per day). |
 | `noise_freq_max` | 0.05 | 0 to 100 | Highest per-good swing frequency. |

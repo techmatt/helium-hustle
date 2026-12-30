@@ -15,11 +15,6 @@
     },
     {
       "kind": "number",
-      "source": "events:qbig_launch",
-      "why": "Matt's rule (513): the reward replaces the market's demand with 1, which is no tunable number: no content row holds it"
-    },
-    {
-      "kind": "number",
       "source": "projects:broadcast_tower",
       "match": "says 50,",
       "why": "the resting demand is read from the params (`demand.rest_level`, and the nudge over `level_drift`: `demand::nudged_rest`), as Matt asked (513): no content number holds it"

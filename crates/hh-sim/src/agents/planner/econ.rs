@@ -73,7 +73,7 @@ pub(super) struct Econ {
     /// its resting level.
     pub(super) sell_rate: Fx,
     /// What moves a demand level (the demand config): its daily drift, a Promote's share of the
-    /// gap to 1, and what a launch takes off it. `demand` and `promoted` are levels no launch
+    /// gap to `promote_level_max`, and what a launch takes off it. `demand` and `promoted` are levels no launch
     /// lowers; [`Econ::flow_seated`] takes off what the launches do.
     pub(super) drift: Fx,
     pub(super) promote_share: Fx,

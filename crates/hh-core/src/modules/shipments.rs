@@ -488,14 +488,19 @@ pub fn pay(r: &Rules, g: &GameState, good: &str, cargo: Fx) -> Fx {
 }
 
 /// What a full launch of `cargo` fetches now ([`pay`]): the run's first, once Big Launch is
-/// done, sells at 100% demand whatever the market's (513, Matt), the Fusion Accord's multiplier
-/// still on top.
+/// done, sells at [`top_demand`] whatever the market's (513, Matt), the Fusion Accord's
+/// multiplier still on top.
 pub fn full_pay(r: &Rules, g: &GameState, good: &str, cargo: Fx) -> Fx {
-    if g.run.top_price {
-        pay_at(r, g, good, cargo, super::projects::demand_mult(g, good))
-    } else {
-        pay(r, g, good, cargo)
+    match top_demand(g) {
+        Some(top) => pay_at(r, g, good, cargo, top * super::projects::demand_mult(g, good)),
+        None => pay(r, g, good, cargo),
     }
+}
+
+/// The demand the run's first full launch sells at (Big Launch's reward) while it is still to
+/// come (`run.top_price`); none otherwise.
+pub fn top_demand(g: &GameState) -> Option<Fx> {
+    super::events::first_full_launch().filter(|_| g.run.top_price).map(|(_, demand)| demand)
 }
 
 fn pay_at(r: &Rules, g: &GameState, good: &str, cargo: Fx, demand: Fx) -> Fx {
@@ -554,10 +559,10 @@ fn record_launch(r: &Rules, g: &mut GameState, src: &str, good: &str, cargo: Fx,
     let pay = if whole { full_pay(r, g, good, cargo) } else { pay(r, g, good, cargo) };
     let paid = pay * super::income::credit_factor(r, g);
     let demand = market_demand(g, good);
-    let top = whole && std::mem::take(&mut g.run.top_price);
+    let top = top_demand(g).filter(|_| whole);
     if whole {
-        let sold_at = if top { Fx::ONE } else { demand };
-        g.run.stats.best_demand = g.run.stats.best_demand.max(sold_at);
+        g.run.top_price = false;
+        g.run.stats.best_demand = g.run.stats.best_demand.max(top.unwrap_or(demand));
     }
     super::income::produce(r, g, src, CREDITS, pay);
     g.run.stats.shipments += 1;
@@ -575,9 +580,9 @@ fn record_launch(r: &Rules, g: &mut GameState, src: &str, good: &str, cargo: Fx,
     g.run.stats.trade_credits = g.run.stats.trade_credits.saturating_add(paid);
     g.run.stats.year_pay = g.run.stats.year_pay.saturating_add(paid);
     // 310's read: what the speculators took off this launch (its pay with none on the market,
-    // less what it paid; the demand multipliers cancel). Nothing off one sold at 100% demand.
+    // less what it paid; the demand multipliers cancel). Nothing off one sold at `top_demand`.
     let clean = g.run.markets.get(good).map_or(Fx::ZERO, |m| super::demand::without_speculators(r, m));
-    if !top && demand > Fx::ZERO && clean > demand {
+    if top.is_none() && demand > Fx::ZERO && clean > demand {
         let take = (paid * clean / demand - paid).max(Fx::ZERO);
         g.run.stats.speculator_take = g.run.stats.speculator_take.saturating_add(take);
         g.run.stats.year_take = g.run.stats.year_take.saturating_add(take);

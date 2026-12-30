@@ -432,7 +432,7 @@ pub fn apply_unlocks(g: &mut GameState, e: &Event) {
             // Read live while the quest is completed (modifiers.rs; `talent_points`; `boredom_cap_add`).
             Unlock::Modifier { .. } | Unlock::TalentPoints { .. } | Unlock::BoredomCap { .. } => {}
             // A run's start's alone ([`reapply`]).
-            Unlock::StartWith { .. } | Unlock::FirstFullLaunch => {}
+            Unlock::StartWith { .. } | Unlock::FirstFullLaunch { .. } => {}
             // An `on_complete`'s, once ([`complete`]).
             Unlock::BonusShip | Unlock::RelieveBoredom { .. } => {}
         }
@@ -508,9 +508,15 @@ pub fn boredom_cap_add(g: &GameState) -> Fx {
     held.fold(Fx::ZERO, |sum, &(_, n)| sum + n)
 }
 
-/// The quest whose reward sells a run's first full launch at 100% demand (513: Big Launch).
-pub fn first_full_launch_quest() -> Option<&'static Event> {
-    content().events.iter().find(|e| e.unlocks.iter().any(|u| matches!(u, Unlock::FirstFullLaunch)))
+/// The quest whose reward sets what a run's first full launch sells at, and that demand (513:
+/// Big Launch).
+pub fn first_full_launch() -> Option<(&'static Event, Fx)> {
+    content().events.iter().find_map(|e| {
+        e.unlocks.iter().find_map(|u| match u {
+            Unlock::FirstFullLaunch { demand } => Some((e, *demand)),
+            _ => None,
+        })
+    })
 }
 
 /// A completed quest keeps research `id` for good (501, `keep_research`).
@@ -538,7 +544,7 @@ pub(crate) fn grant_side_quest(g: &mut GameState, id: &str) -> Result<(), String
     if g.career.completed_quests.insert(e.id.clone()) {
         g.career.seen_events.insert(e.id.clone());
         apply_unlocks(g, e);
-        if e.unlocks.contains(&Unlock::FirstFullLaunch) {
+        if e.unlocks.iter().any(|u| matches!(u, Unlock::FirstFullLaunch { .. })) {
             g.run.top_price = true;
         }
     }
@@ -749,7 +755,7 @@ pub fn reapply(r: &Rules, g: &mut GameState, mut after: impl FnMut(&GameState, &
                         let has = r.p.economy.starting_resources.get(resource).copied().unwrap_or(Fx::ZERO);
                         g.add(resource, (*amount - has).max(Fx::ZERO));
                     }
-                    Unlock::FirstFullLaunch => g.run.top_price = true,
+                    Unlock::FirstFullLaunch { .. } => g.run.top_price = true,
                     _ => {}
                 }
             }

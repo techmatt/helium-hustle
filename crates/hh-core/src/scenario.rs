@@ -177,7 +177,7 @@ impl Scenario {
             }
             crate::modules::events::fire(g, e);
             // The scenario's run begins with it completed (513).
-            g.run.top_price |= e.unlocks.contains(&crate::content::Unlock::FirstFullLaunch);
+            g.run.top_price |= e.unlocks.iter().any(|u| matches!(u, crate::content::Unlock::FirstFullLaunch { .. }));
         }
         crate::modules::events::fill_chain(g);
         // A scenario past Friends in High Places' start starts with Programming bought.

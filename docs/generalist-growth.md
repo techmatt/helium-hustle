@@ -6,7 +6,7 @@ thousand credits; with these rules and [498's research](generalist-research.md) 
 [rulings/sim-knobs.md](rulings/sim-knobs.md) and [rulings/sim-knobs-act2.md](rulings/sim-knobs-act2.md).
 
 **What a launch sells for** (`Markets`): read off the rules at each look, each pad good's
-credits a unit at full demand with the speculators' cut now, and what moves its demand: the
+credits a unit at 100% demand with the speculators' cut now, and what moves its demand: the
 drift to rest, a launch's dip, a Promote's push. `sale` is the credits a day that many units a
 day of a good settle at, so a second maker of the same good is worth less than the first and a
 second good is worth a pad.

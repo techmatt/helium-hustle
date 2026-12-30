@@ -490,7 +490,7 @@ pub struct Run {
     #[serde(default, skip_serializing_if = "is_default")]
     pub driver: Driver,
     /// (513, Big Launch) This run's first full launch, a pad's or the Mass Driver's, is still to
-    /// come and sells at 100% demand. Absent when not.
+    /// come and sells at `shipments::top_demand`. Absent when not.
     #[serde(default, skip_serializing_if = "is_default")]
     pub top_price: bool,
     /// The tradeable goods in loading priority.

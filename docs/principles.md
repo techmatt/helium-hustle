@@ -137,7 +137,7 @@ a balance item starts here:
   it.
 - **Demand stopped binding under Promote.** One processor promoting what ships held He-3 and
   circuits at the demand ceiling; the oracle researched Trade Promotion first in most
-  runs. No longer so: each Promote closes only a share of a good's gap to full demand, each launch
+  runs. No longer so: each Promote closes only a share of a good's gap to the ceiling, each launch
   lowers it, and speculators divide what is left ([rules/demand.md](rules/demand.md), *Closed
   forms*).
 - **Dream stretches a run but no longer holds it:** flat relief is strong in the early
