@@ -20,8 +20,8 @@ pointer goes and locked lines. The rules as built: [rules/programs.md](../rules/
 - **Pad lines never fail and never hold up an `until done:` (Matt, Dec 29; 561, amendment #20569).** In every
   form, `load pads` and `launch pads` count as done, whatever they loaded or launched. Short of energy a Load
   costs its day and no resources or boredom, as a launch short of energy or propellant does. A line holds the
-  block only when it names something to reach (`build ... up to N`, `research X`); loading and launching are
-  chores done each time round. Other commands short of energy still fail and hold it.
+  block only when it names something to reach (`build ... up to N`, `research X`, `research cheapest`); loading and launching are
+  chores done each time round. A `set pads` line skipped by an `if` doesn't hold it either (Matt, Dec 30; 592). Other commands short of energy still fail and hold it.
   *Default (561):* a variable's value the line can't take (`load pads GOOD`, GOOD energy) still shows as failed,
   and doesn't hold the block.
 - **Processors repeat, they do not speed up (Matt, Dec 20; 430).** "A program's pointer moves

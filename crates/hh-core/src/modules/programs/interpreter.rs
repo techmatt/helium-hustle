@@ -233,16 +233,19 @@ fn build(r: &Rules, g: &mut GameState, building: &str, short: &str, why: &mut Op
     outcome_of(crate::modules::economy::buy(r, g, building), why)
 }
 
-/// (388) An `up to` line's target held now: `Some(true)` with `build <b> up to N` at N
+/// (388) A line's target held now, for the Blocks tint and most of [`goal_met`]: `Some(true)` with `build <b> up to N` at N
 /// owned, `buy land up to N` at N land owned in all, or (569) a `set pads` line that would switch
-/// no pad, short of its N or not (the step's own tests, so `until done` and the Blocks tint agree);
+/// no pad, short of its N or not (a tint alone: no goal, 592);
 /// (405) `fund <project>` (not `fund P 0`) with the project completed (466: a repeatable one
 /// at least once this timeline, or with `up to N` N times; 470: a one-resource line with no `up to` also
 /// once that cost is paid in full, or an `up to N` has ended its funding); (431) `fund <axis> up to rank K` with the axis at rank K or
-/// above; `None` for a line with no target.
+/// above; (592) `research cheapest [below N]` with nothing it could buy on sale; `None` for a line with no target.
 fn held(r: &Rules, g: &GameState, op: &Op) -> Option<bool> {
     if let Op::Act { verb: Verb::SetPads, target, amount: Some(Amount::N(n)), .. } = op {
         return Some(crate::modules::shipments::pad_switches(g, target.as_deref(), *n).is_empty());
+    }
+    if let Op::Act { verb: Verb::Research, target: Some(item), amount, .. } = op {
+        return (item == CHEAPEST).then(|| crate::modules::research::cheapest(r, g, below(*amount)).is_none());
     }
     let Progress { have, target } = progress(r, g, op)?;
     // 470: a one-resource `fund` line's own ends.
@@ -329,9 +332,13 @@ pub fn fund_rate(r: &Rules, g: &GameState, p: &crate::content::Project, res: &st
     }
 }
 
-/// (388) Per line of the view: an `up to` line's target held now, its number from its
-/// variable when one stands in it (`held`); `None` for a line with no target.
+/// (388) Per line of the view: its target held now, its number from its
+/// variable when one stands in it (`held`); `None` for a line with no target, and (592) for a
+/// locked `research cheapest`, which finds nothing on sale before the Research panel opens.
 pub fn target_met(r: &Rules, g: &GameState, e: &Entry) -> Option<bool> {
+    if matches!(e.op, Op::Act { verb: Verb::Research, .. }) && locked(r, g, e).is_some() {
+        return None;
+    }
     held(r, g, &resolved(r, g, e))
 }
 
@@ -360,9 +367,10 @@ pub fn warning(g: &GameState, entries: &[Entry], line: usize) -> Option<&'static
     (*amount != Some(Amount::N(0)) && repeats && inside()).then_some(FUND_ONCE)
 }
 
-/// (456) A line's goal met now, for `until done`: [`held`]'s targets, and `research <item>`
-/// once researched; `None` for a line with no goal (a plain command, a plain `build`, a load, a pad line,
-/// the other verbs, `research cheapest`, a command whose count is a variable at 0). One test for
+/// (456) A line's goal met now, for `until done`: [`held`]'s targets, `research <item>`
+/// once researched, and (592) `pick <part>` once its row is picked, either part; `None` for a line with no
+/// goal (a plain command, a plain `build`, a load, a pad line, 592 `set pads` among them: a setting,
+/// the other verbs, a command whose count is a variable at 0). One test for
 /// a line that ran ([`pass_done`]) and one an `if` skipped ([`goals_unmet`]). `op` has its
 /// variables' values in it ([`resolved`]).
 pub(super) fn goal_met(r: &Rules, g: &GameState, op: &Op) -> Option<bool> {
@@ -371,6 +379,11 @@ pub(super) fn goal_met(r: &Rules, g: &GameState, op: &Op) -> Option<bool> {
         Op::Act { verb: Verb::Research, target: Some(item), .. } if item != CHEAPEST => {
             content().research_item(item).map(|it| crate::modules::research::owned(g, it))
         }
+        Op::Act { verb: Verb::Pick, target: Some(part), .. } => {
+            let (row, _) = content().earth_tech_any(part)?;
+            Some(crate::modules::earth_tech::picked(g, row).is_some())
+        }
+        Op::Act { verb: Verb::SetPads, .. } => None,
         _ => held(r, g, op),
     }
 }

@@ -48,7 +48,7 @@ pub(super) fn loops_around(entries: &[Entry], line: usize) -> Vec<usize> {
 
 /// (374) Whether a step's line counts as done for an `until done` pass: run or done with its
 /// goal, if it has one, met now ([`goal_met`]: 405, a `fund <project>` line only once its
-/// project is completed, 466, N times with `up to N`; 569, a `set pads` line that did what it can is, short of its N or not), or an
+/// project is completed, 466, N times with `up to N`; 592, a `research cheapest` line only once nothing it could buy is on sale), or an
 /// `if`/`while` decided; not failed or skipped. (561, Matt, #20569) A pad line always is: loading
 /// and launching are chores done each time round, not something to reach.
 fn pass_done(r: &Rules, g: &GameState, op: &Op, outcome: LineOutcome) -> bool {

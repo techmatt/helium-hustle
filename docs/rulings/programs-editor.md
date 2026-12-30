@@ -91,7 +91,9 @@ off in 426). Variables and the right column (Variables, Library, All instruction
   than waits. An If or While row in Blocks shows only a small filled box for its condition
   now, dark green true, dark red false (Matt, Dec 17; 388; was ✓ / ✗, Dec 14), no live value
   (360: the value in its hover); Build's "have N" stays. An `up to` line with its target held
-  (the `until done` test) is tinted light green, in a block or not (Matt, Dec 17; 388).
+  is tinted light green, in a block or not (Matt, Dec 17; 388); so is a `research cheapest` with nothing it could buy
+  on sale (Matt, Dec 30; 592). `research <item>` and `pick` have no tint. Every line tinted:
+  [docs/ui/programs.md](../ui/programs.md).
   Spec: [docs/ui/programs.md](../ui/programs.md).
 - **Hovers across the program text (Matt, Dec 26; 512):** in Text, every name, reading, condition,
   variable, target and good says what it is, or what it comes to now, each on its own words; Blocks says the

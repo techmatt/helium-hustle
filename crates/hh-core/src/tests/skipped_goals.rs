@@ -1,7 +1,7 @@
 //! (456) Goals an `if` skips hold the `until done:` block around it
 //! (docs/rules/programs-blocks.md, *Skipped goals*).
 
-use super::support::{at, own, play_ready, retire, write};
+use super::support::{at, own, own_kept, play_ready, retire, write, LANGUAGE};
 use super::{all_lines_open, logic_open, open_meta, outcomes, rules, set, set_rank};
 use crate::state::{GameState, LineOutcome as O};
 use crate::Rules;
@@ -195,6 +195,7 @@ fn which_skipped_lines_have_a_goal() {
     let mut g = game(&r, 2);
     g.run.events.insert("research_lab_built".into(), 0);
     g.run.research.insert("basic_blueprints".into());
+    g.run.enabled_panels.insert("research".into());
     own(&mut g, "solar_panel", 1);
     let skipped = |line: &str| format!("until done:\n  if credits < 1\n    {line}");
     let land = crate::modules::economy::land_owned(&g).floor_int();
@@ -203,8 +204,6 @@ fn which_skipped_lines_have_a_goal() {
         ("5x sell cloud compute", true),
         ("build solar panel", true),
         ("buy land", true),
-        ("research cheapest", true),
-        ("research cheapest below 500", true),
         ("run smelter 1", true),
         ("fund lunar cartography 0", true),
         ("idle", true),
@@ -214,8 +213,10 @@ fn which_skipped_lines_have_a_goal() {
         ("build solar panel up to 2", false),
         ("research regolith processing", false),
         ("fund lunar cartography max", false),
-        // 569: with no pad to switch, met.
-        ("set pads helium-3 1", true),
+        // 592: something to buy on sale; nothing that cheap.
+        ("research cheapest", false),
+        ("research cheapest below 100000", false),
+        ("research cheapest below 1", true),
         // Locked: neither way.
         ("build fusion plant up to 1", true),
         ("research propellant synthesis", true),
@@ -238,8 +239,8 @@ fn which_skipped_lines_have_a_goal() {
     assert!(ends(&r, &mut g, &skipped(fund)));
 }
 
-/// (569) A `set pads` line that has done what it can is done, short of its N or not, as the same line
-/// skipped is.
+/// (569) A `set pads` line that has done what it can is done, short of its N or not. (592) Skipped, it is
+/// a setting with no goal, pads to switch or not; the tint still says whether it would switch one.
 #[test]
 fn a_set_pads_line_short_of_its_count_is_done() {
     let r = rules();
@@ -250,14 +251,47 @@ fn a_set_pads_line_short_of_its_count_is_done() {
         r.apply(&mut g, &super::support::buy("launch_pad")).unwrap();
     }
     let skipped = |line: &str| format!("until done:\n  if credits < 1\n    {line}");
-    assert!(!ends(&r, &mut g, &skipped("set pads helium-3 3")), "two pads could switch");
+    for line in ["set pads helium-3 3", "set pads all 1"] {
+        write(&r, &mut g, line);
+        assert_eq!(r.view(&g).programs[0].targets_met[0], Some(false), "{line}: two pads could switch");
+        assert!(ends(&r, &mut g, &skipped(line)), "{line}");
+    }
     write(&r, &mut g, "until done:\n  set pads helium-3 3\nidle");
     stock(&r, &mut g, 80);
     r.advance(&mut g, 2);
     assert_eq!(at(&g), 2, "both pads switched: the block is over");
-    assert!(ends(&r, &mut g, &skipped("set pads helium-3 3")));
-    assert!(!ends(&r, &mut g, &skipped("set pads helium-3 0")));
-    assert!(!ends(&r, &mut g, &skipped("set pads all 1")));
+    for line in ["set pads helium-3 3", "set pads helium-3 0", "set pads all 1"] {
+        assert!(ends(&r, &mut g, &skipped(line)), "{line}");
+    }
+}
+
+/// (592) A `pick` an `if` skips holds the block until its row is picked, either part, its row reached or
+/// not; locked, it counts neither way. It has no tint.
+#[test]
+fn a_skipped_pick_holds_the_block_until_its_row_is_picked() {
+    let r = rules();
+    let block = "until done:\n  if credits < 1\n    pick fringe dividends";
+    let mut g = game(&r, 2);
+    write(&r, &mut g, "pick fringe dividends");
+    let line = g.run.programs[0].entries[0].clone();
+    assert!(crate::modules::programs::locked(&r, &g, &line).is_some(), "no timeline yet");
+    assert!(ends(&r, &mut g, block), "locked");
+
+    let mut g = super::revealed(&r, 7);
+    own_kept(&r, &mut g, LANGUAGE);
+    assert_eq!(crate::modules::programs::locked(&r, &g, &line), None);
+    let row = crate::content::content().earth_tech("fringe_first").unwrap();
+    let parts: Vec<&str> = row.parts.iter().flatten().map(|p| p.id.as_str()).collect();
+    assert_eq!(parts.len(), 2);
+    assert!(!ends(&r, &mut g, block), "its row not reached");
+    r.apply(&mut g, &crate::Action::Cheat { cheat: crate::Cheat::EarthTechRow { upgrade: row.id.clone() } }).unwrap();
+    assert!(!ends(&r, &mut g, block), "reached, not picked");
+    assert_eq!(r.view(&g).programs[0].targets_met[2], None);
+    for part in parts {
+        let mut g = g.clone();
+        r.apply(&mut g, &crate::Action::EarthTechPick { upgrade: row.id.clone(), part: part.into() }).unwrap();
+        assert!(ends(&r, &mut g, block), "{part} picked");
+    }
 }
 
 /// (458) An edit that deletes the `else if` waiting to be checked ends its chain with no branch

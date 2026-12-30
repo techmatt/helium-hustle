@@ -87,20 +87,97 @@ fn a_variable_stands_for_the_number() {
     assert!(g.run.research.contains(NEAR) && !g.run.research.contains(DEAR));
 }
 
-/// An `until done` pass counts it as `research cheapest`: done once nothing costs less.
+/// Runs `text`, then an `idle` line, with plenty of science; what it bought before the `idle` ran, in order,
+/// or `None` if it never did.
+fn bought_by(r: &Rules, g: &mut GameState, text: &str) -> Option<Vec<String>> {
+    write(r, g, &format!("{text}\nidle"));
+    assign(r, g, 0, 1);
+    let last = g.run.programs[0].entries.len() - 1;
+    let mut bought = Vec::new();
+    for _ in 0..60 {
+        set(g, "science", "10000000");
+        let before = g.run.research.clone();
+        r.advance(g, 1);
+        bought.extend(g.run.research.difference(&before).cloned());
+        if outcomes(g)[last].is_some() {
+            return Some(bought);
+        }
+    }
+    None
+}
+
+/// (592, Matt) An `until done` stays until nothing it could buy is on sale: every item under N, one after
+/// another, the dearer left; with no `below`, every item.
 #[test]
-fn until_done_ends_with_the_dearer_left() {
+fn until_done_buys_every_one_it_could_and_leaves_the_dearer() {
+    let r = rules();
+    let start = game(&r);
+    let [_, dear] = prices(&r, &start);
+    let loops = |tail: &str| bought_by(&r, &mut start.clone(), &format!("until done:\n  research cheapest{tail}"));
+    assert_eq!(loops(&format!(" below {dear}")).unwrap(), [NEAR]);
+    assert_eq!(loops(&format!(" below {}", dear + 1)).unwrap(), [NEAR, DEAR]);
+    assert_eq!(loops("").unwrap(), [NEAR, DEAR]);
+    // A variable N, read as the line reads it.
+    let mut g = start.clone();
+    open_meta(&mut g);
+    var(&r, &mut g, "MOST", Fx::from_int(dear + 1));
+    assert_eq!(bought_by(&r, &mut g, "until done:\n  research cheapest below MOST").unwrap(), [NEAR, DEAR]);
+}
+
+/// (592) An item a purchase opens holds the block too; one not shown yet never does.
+#[test]
+fn what_a_purchase_opens_counts_and_what_is_not_shown_does_not() {
+    let r = rules();
+    let mut g = game(&r);
+    let c = crate::content::content();
+    // An item whose prerequisite alone is on sale beside it.
+    let (req, next) = c
+        .research
+        .iter()
+        .filter_map(|it| Some((it.requires.clone()?, it)))
+        .find(|(req, it)| {
+            let mut g = g.clone();
+            g.run.research.extend([NEAR.to_string(), DEAR.to_string()]);
+            g.run.research.remove(req);
+            g.run.research.remove(&it.id);
+            let first = research::cheapest(&r, &g, None).is_some_and(|x| x.id == *req);
+            g.run.research.insert(req.clone());
+            first && research::cheapest(&r, &g, None).is_some_and(|x| x.id == it.id)
+        })
+        .expect("a chain of two");
+    g.run.research.extend([NEAR.to_string(), DEAR.to_string()]);
+    g.run.research.remove(&req);
+    g.run.research.remove(&next.id);
+    let all = bought_by(&r, &mut g.clone(), "until done:\n  research cheapest").unwrap();
+    assert_eq!(all, [req.clone(), next.id.clone()]);
+    // Two items unbought but not shown before their events: nothing on sale, and the block ends.
+    let mut g = game(&r);
+    g.run.events.remove("speculators_arrive");
+    g.run.events.remove("atlas_arrives");
+    assert!(!g.run.research.contains(NEAR) && !g.run.research.contains(DEAR));
+    assert_eq!(bought_by(&r, &mut g, "until done:\n  research cheapest"), Some(vec![]));
+}
+
+/// Short of science it fails and the block waits, as before; the view says whether its target is met.
+#[test]
+fn short_of_science_it_waits_and_the_view_shows_its_target() {
     let r = rules();
     let mut g = game(&r);
     let [near, dear] = prices(&r, &g);
-    set(&mut g, "science", &(near + dear).to_string());
     write(&r, &mut g, &format!("until done:\n  research cheapest below {dear}\nidle"));
     assign(&r, &mut g, 0, 1);
-    for _ in 0..6 {
+    for _ in 0..8 {
+        set(&mut g, "science", &(near - 1).to_string());
         r.advance(&mut g, 1);
+        assert_eq!(outcomes(&g)[2], None, "the block holds");
     }
-    assert!(g.run.research.contains(NEAR) && !g.run.research.contains(DEAR));
-    assert_eq!(outcomes(&g)[2], Some(O::Ran), "the loop ended");
+    let met = |g: &GameState| r.view(g).programs[0].targets_met[1];
+    assert_eq!(met(&g), Some(false));
+    g.run.research.insert(NEAR.into());
+    assert_eq!(met(&g), Some(true));
+    // Locked, it has none.
+    g.career.flags.remove(programs::IF_FLAG);
+    assert_eq!(met(&g), None);
 }
 
 #[test]
@@ -171,15 +248,19 @@ fn the_list_and_the_completion_know_it() {
     assert_eq!(shows("research cheapest below 5"), None);
 }
 
-/// Skipped by an `if`, it counts neither way, as `research cheapest` does.
+/// (592, Matt) Skipped by an `if`, it holds the block while something it could buy is on sale.
 #[test]
-fn skipped_it_has_no_goal() {
+fn skipped_it_holds_the_block_while_it_could_buy() {
     let r = rules();
-    let mut g = game(&r);
-    write(&r, &mut g, "until done:\n  if credits < 0\n    research cheapest below 500\nidle");
-    assign(&r, &mut g, 0, 1);
-    for _ in 0..3 {
-        r.advance(&mut g, 1);
+    let start = game(&r);
+    let [near, _] = prices(&r, &start);
+    for tail in [String::new(), format!(" below {}", near + 1)] {
+        let text = format!("until done:\n  if credits < 0\n    research cheapest{tail}");
+        assert_eq!(bought_by(&r, &mut start.clone(), &text), None, "{text}");
+        let mut g = start.clone();
+        g.run.research.extend([NEAR.to_string(), DEAR.to_string()]);
+        assert_eq!(bought_by(&r, &mut g, &text), Some(vec![]), "{text}: none on sale");
     }
-    assert_eq!(outcomes(&g)[3], Some(O::Ran), "the loop ended");
+    let dearer = format!("until done:\n  if credits < 0\n    research cheapest below {near}");
+    assert_eq!(bought_by(&r, &mut start.clone(), &dearer), Some(vec![]));
 }

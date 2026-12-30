@@ -401,7 +401,7 @@ export type Op =
   /** (311) A step on reaching it; its body loops while it holds, checked after each step. */
   | { op: 'while'; when: Condition }
   /** (374) `until done:` A step on reaching it; its body runs in passes until one where every
-   * line was done (an `up to N` line with N owned, any other line run). */
+   * line was done (run, and its goal, if it has one, met). */
   | { op: 'until_done' }
   /** (466) `up_to`, a Fund line's on a repeatable project: done once that many have completed
    * this timeline (a string: the program variable standing for it). (470) `resource`, a Fund
@@ -557,8 +557,8 @@ export interface ProgramView {
   shorts: (ShortView | null)[];
   /** Per line, an `if` line's condition as it reads now. */
   conditions: (ConditionView | null)[];
-  /** (388) Per line, an `up to` line's target held now (the test `until done` uses; null: no
-   * target). Blocks tints a held one. */
+  /** (388) Per line, its target held now (the test `until done` uses, but for `set pads`, which
+   * has no goal, 592; null: no target). Blocks tints a held one. */
   targets_met: (boolean | null)[];
   /** (328) Per line naming a program variable, its text (Blocks shows it read-only). */
   texts: (string | null)[];

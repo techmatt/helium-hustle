@@ -3426,8 +3426,7 @@ button.multi-chip.on {
 .cond-now.is-false {
   background: var(--cond-false);
 }
-/* 388: an `up to` line whose target is held now (the engine's `targets_met`, the test
-   `until done` uses): its editor box (446: a Fund row's name with its rank box) a light
+/* 388: a line whose target is held now (the engine's `targets_met`): its editor box (446: a Fund row's name with its rank box) a light
    green, whatever the row's outcome. */
 .block-lines .line.target-met .line-logic,
 .block-lines .line.target-met .line-main > .line-name {

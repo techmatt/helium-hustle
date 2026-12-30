@@ -3252,9 +3252,9 @@ You have no saved programs yet. Your saved programs stay with you across retirem
 
 Write, save and reuse longer programs.
 
-### `panels:programs.until_done_help.text` e249c696
+### `panels:programs.until_done_help.text` a786a7a0
 
-This line runs the lines under it again and again, and stops after a pass where every line is done. A line with an up to is done once it reaches its number or rank, a fund line once its project is complete (or its one cost is paid), a buy line once it runs or its resource is full, a load pads or launch pads line every time, and any other line once it runs. Goals skipped by an if still have to be met. A line that fails moves on to the next. If a line can never be done, the block never ends. A break line in the block leaves it early.
+This line runs the lines under it again and again, and stops after a pass where every line is done. A line with an up to is done once it reaches its number or rank, a fund line once its project is complete (or its one cost is paid), a buy line once it runs or its resource is full, a research cheapest line once nothing is left on sale for it to buy, a load pads or launch pads line every time, and any other line once it runs. Goals skipped by an if still have to be met. A line that fails moves on to the next. If a line can never be done, the block never ends. A break line in the block leaves it early.
 
 ### `panels:programs.continue_help.text` 3a81fa09
 

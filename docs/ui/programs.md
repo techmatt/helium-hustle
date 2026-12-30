@@ -50,10 +50,10 @@ line, the ticked ones filled (`ProgramLogic.tsx` `MultiTarget`, `multiTarget.ts`
 ticked one stays, since the line names at least one. A Prioritize row's (560; the view's `ordered`) is the same, but its
 ticked goods come first, in the line's order: a click adds a good last, or takes a ticked one out.
 
-In Blocks (388) an `up to` line whose target is held now (`build ... up to N`, `buy land up
-to N`, a `set pads` line that would switch no pad (569), a Fund row's "up to rank" box, 431, a `fund` row's project complete, or `up to N` times, 466; the view's `targets_met`, the test `until done` uses) has its
-editor box tinted light green, in an `until done` block or not; other lines never are (their
-done is per pass). Buy Land's row has Build's "up to" field (empty: buy every pass) and a
+In Blocks (388) a line whose target is held now (`build ... up to N`, `buy land up
+to N`, a `set pads` line that would switch no pad (569), a Fund row's "up to rank" box, 431, a `fund` row's project complete, or `up to N` times, 466, a `research cheapest` with nothing it could buy on sale, 592; the view's `targets_met`) has its
+editor box tinted light green, in an `until done` block or not; other lines never are, `research
+<item>` and `pick` among them. Buy Land's row has Build's "up to" field (empty: buy every pass) and a
 "have N" slot, the land owned in all. An `if` or `while` clause's state now is a small filled
 box, dark green true, dark red false (its value in the hover).
 

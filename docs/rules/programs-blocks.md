@@ -82,11 +82,14 @@ A line is **not done** when:
 - it is a `fund <project>` (not `fund P 0`) whose project is not completed yet, run or not (405). A repeatable one (466) is not
   done until it completes once this timeline, or N times with `up to N`; a line for one resource with no `up to` (470) is done
   too once that cost is paid; a project not open yet is a skip;
+- it is a `research cheapest [below N]` that ran with an item it could buy still on sale, one the purchase opened
+  included (592, Matt);
 - it is an `Nx` buy that bought some and then ran short of credits (partial, a failure).
 
 Anything else is **done**:
 - a line with no target (a plain `build`, a command, a verb) once it runs, and a verb with nothing to do;
-- an `up to N` once N are owned, an `up to rank K` once the rank is K, a `fund` once its project is completed (or `up to N` times);
+- an `up to N` once N are owned, an `up to rank K` once the rank is K, a `fund` once its project is completed (or `up to N` times),
+  a `research cheapest` once nothing it could buy is on sale: locked items, and those behind a prerequisite, never hold it;
 - an `if` or `while` once decided;
 - a `buy <resource>` run with that resource at its cap (417, Matt; outcome `done`, nothing bought). At its cap: no room for one
   more buy (held + output > cap), but for Buy Power, which buys what fits, only at or over it (525). The cap is
@@ -97,7 +100,9 @@ Anything else is **done**:
 
 Free lines (a locked one too) check nothing. A goal an `if` skips counts too (*Skipped goals*); lines jumped any other way don't.
 The view's `targets_met` marks an `up to` line (`build`, `buy land`, a Fund line's `up to rank`) whose target
-is held, a `set pads` line that would switch no pad (569: short of its N or not), or a `fund` line whose project is completed (`up to N` times), now by the same test (`programs::target_met`); Blocks tints it.
+is held, a `fund` line whose project is completed (`up to N` times), or a `research cheapest` line, unless locked, with nothing it could
+buy on sale (592), now by the same test (`programs::target_met`), and a `set pads` line that would switch no pad (569: short of its
+N or not), a mark only, no goal; Blocks tints it. `research <item>` and `pick` have none.
 
 **How a pass goes.** A not-done line marks every `until done` around it (`Program.unfinished`). Inside the body a failure
 moves on to the next line at the day's end, an `Nx` line's too, so cheaper
@@ -122,12 +127,14 @@ an unmet goal marks the pass not done, as if it had run and fallen short. So a b
 for good on an `if` that never comes true: the player's to fix, by writing what is optional as a
 line without a goal.
 - **A goal** is a target read without running the line (`goal_met`, the test a line that ran takes
-  too): `build` and `buy land up to N`, `set pads` (569: met when running it would switch no pad, short of its N or not), `fund <ideology> up to rank K`,
+  too): `build` and `buy land up to N`, `fund <ideology> up to rank K`,
   `fund <project> [up to N]` (not `fund P 0`; a repeatable project's, a ship or the Science
   Institute Grant, is met by one completion this timeline, or by N; 470: with a
-  resource and no `up to`, by that cost paid too) and `research
-  <item>` (met once researched, this run or for good). Any other line (a command, a plain `build`, a load, another verb,
-  `research cheapest`, `below N` or not) counts neither way skipped.
+  resource and no `up to`, by that cost paid too), `research
+  <item>` (met once researched, this run or for good), `research cheapest [below N]` (592: met with nothing it could buy on
+  sale) and `pick <part>` (592: met once its row is picked, either part; a row not reached is unmet). Any other line (a command,
+  a plain `build`, a load, another verb) counts neither way skipped; nor does `set pads`, in both forms: a setting, as `run`
+  and `focus` are (592).
 - **The chain.** One that ran a branch, an `else` included (an empty one too), counts that branch
   only. With none run, every branch's goals count. *Default (456):* an `else if` locked on its own
   ends its chain: the false branches above it count, it and the rest don't.

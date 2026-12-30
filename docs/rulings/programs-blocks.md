@@ -52,14 +52,23 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   failure still moves on to the next line at the day's end.
 - **Goals an `if` skips hold the block (Matt, Dec 22; 456).** When an `if` chain skips everything
   under it, each line there with an unmet goal marks the pass not done, as if it had run and
-  fallen short: `up to N`, `up to rank K`, `research X` or `fund <project>` (a repeatable one's: 466, below). A line without
+  fallen short: `up to N`, `up to rank K`, `research X`, `research cheapest`, `pick <part>` or `fund <project>` (a repeatable one's: 466, below). A line without
   a goal counts neither way, nor does a locked line, a false `while`'s body, or what an `if` on the
   run or timeline number skips (joined to another reading: only if the other part alone is false).
   A chain that ran a branch, `else` included, counts that branch only. A block may now loop for
-  good: accepted. A `set pads` line's goal is met when running it would switch no pad, short of its N or not (Matt, Dec 29; 569).
+  good: accepted.
   *Defaults (456's staging, unanswered):* `run = 1 or <reading>` counts, since the reading may come
-  true; a nested `while` that holds counts its body's goals; other verbs and `research cheapest`
+  true; a nested `while` that holds counts its body's goals; other verbs
   have no goal; an `else if` locked on its own leaves the false branches above it counting.
+- **Three goals settled (Matt, Dec 30; 592).** `research cheapest`, `below N` or not, is done only when nothing it could buy
+  is on sale, so `until done:` over it buys them one after another; skipped by an `if`, it holds the block till then. What
+  counts as on sale is what the line buys from: locked items and those behind a prerequisite don't hold it, one a purchase
+  opens does. `pick <part>` skipped by an `if` holds the block until its row is picked, either part, as `research X` does.
+  `set pads` is a setting, like `run`, `focus` and `prioritize`: skipped, it has no goal, in both forms (over 569, and as 561
+  has pad lines never hold a block). Left as they are on purpose: locked lines count neither way (holding would jam a saved
+  program in a timeline where the thing never opens); `buy <resource>` is done after one buy or at its cap; `run X N` and
+  `assign processors` that fall short are done. Blocks tints a `research cheapest` with nothing to buy, and a `set pads`
+  that would switch no pad; `research <item>` and `pick` have no tint.
 - **`fund <repeatable project> up to N` (Matt, Dec 23; 466).** Players write `until done:` around a
   `fund` line to mean "until this is funded", so a repeatable project's line has an end. With `up to
   N` it is done once N have been completed this timeline (completions, so a ship that comes another

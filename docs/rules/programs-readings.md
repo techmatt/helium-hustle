@@ -114,4 +114,5 @@ content order breaking ties. It fails as `research <item>` does when the science
 and is done when nothing is on sale. **`research cheapest below N`** (523, opened with it) buys that same item
 only when its price now, discounts included, is less than N (a whole number from 1, or a number variable). It
 fails while the science for it is short, and is done when nothing on sale costs less than N, dearer
-items left or not.
+items left or not. In an `until done:` both forms hold the block until then
+([programs-blocks.md](programs-blocks.md), *Until done*; 592).

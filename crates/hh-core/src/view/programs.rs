@@ -38,8 +38,8 @@ pub struct ProgramView {
     pub shorts: Vec<Option<ShortView>>,
     /// Per line, an `if` line's condition as it reads now.
     pub conditions: Vec<Option<ConditionView>>,
-    /// (388) Per line, an `up to` line's target held now (`programs::target_met`, the test
-    /// `until done` uses): Blocks tints it; `None` for a line with no target.
+    /// (388) Per line, its target held now (`programs::target_met`; `until done` uses the same test, but
+    /// 592 for `set pads`, no goal): Blocks tints it; `None` for a line with no target.
     pub targets_met: Vec<Option<bool>>,
     /// (328) Per line, its text as the Text mode writes it, for a line naming a program
     /// variable (Blocks shows it read-only); `None` for any other line.

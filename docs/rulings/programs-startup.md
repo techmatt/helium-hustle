@@ -19,7 +19,7 @@ The lines as implemented: [rules/programs-verbs.md](../rules/programs-verbs.md).
   track named twice once; the multi-select is a row of toggles, never the last one off). `pick
   <option>` (takes that part of a "Pick one" row; a row not reached does nothing and the
   program moves on; a row already picked, either part, is done; a pick still holds for the
-  timeline). `send science <N>%` (the funnel in the slider's steps; the slider stays). The
+  timeline; skipped by an `if`, it holds an `until done:` until then, 592). `send science <N>%` (the funnel in the slider's steps; the slider stays). The
   startup program replaced the Meta panel and its reset plan. *Defaults (293):* `pick` names the
   part by name or id, the row inferred; the startup program is a library slot (renaming it
   keeps the mark, deleting it clears it).

@@ -589,8 +589,8 @@ pub enum Op {
     /// pointer goes back to its first line. An empty body waits on the `while` line.
     While { when: Condition },
     /// (374) `until done:` The day when the pointer reaches it; its body runs in
-    /// passes and ends after a pass in which every line was done (an `up to N` line with N
-    /// owned, any other line run, none of its runs failed or skipped), the goals an `if`
+    /// passes and ends after a pass in which every line was done (run, none of its runs
+    /// failed or skipped, and its goal, if it has one, met: `goal_met`), the goals an `if`
     /// skipped (456) met too. A pass with a line not done goes
     /// back to the body's first line. An empty body is done at once. A struct variant, so
     /// a stray key is refused.

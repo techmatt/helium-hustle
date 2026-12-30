@@ -69,7 +69,7 @@ A verb of several targets keeps them in one string through `target_names`, `join
   `content/panels.json`.
 
 **A changed form of a verb** (as 569's exact `set pads`), which no compiler error points to:
-- **Engine:** the amounts it takes and its reasons (`programs/checks.rs`), `held` and `act`
+- **Engine:** the amounts it takes and its reasons (`programs/checks.rs`), `held`, `goal_met` and `act`
   (`programs/interpreter.rs`), `parse_plain`, `write.rs`, `instructions.rs`, its hover
   (`program_hovers.rs`) and the amount kind Blocks draws (`verbs` in `view/programs.rs`).
 - **Page:** the amount field in `ui/ProgramLogic.tsx`, `lineText` (`ui/programWords.ts`), and the lines in
