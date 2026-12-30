@@ -70,11 +70,14 @@ header. The repo's own checks, when each runs, and the driver's ground rules: [T
   page: it stands down as if another tab took the career and writes nothing more, so the
   reload reads the patch (155's `check.mjs`).
 
+- **A row dragged for real** (578's `check.mjs`, `dragRow`): `Input.setInterceptDrags`, then
+  `Input.dispatchDragEvent`; plain mouse events start the drag but a headless browser never drops it. The browser scrolls a list held at its edge.
+
 ## Driving Act 2 by hand (a one-off script)
 
 299's play-through (`experiments/results/299_ships_quests_excess_prose/`, `play.mjs`) on
 `driver()`: call `load()` before `toAct2()` (its `checkpoint()` needs the page up); a side
-quest gives no popup when it opens, only a cell in the quest box (`[data-side-quest]`, a click
+quest gives no popup when it opens, only a cell in the side quests' block (`[data-side-quest]`, a click
 shows it); `hhDebug.swarm()` is null until `scouts_seen` (a `warships` cheat sets it); the
 Cortex's panel has no `data-panel` (wait on `[data-testid="cortex"]`, not `panel('cortex')`);
 a timeline-1 arrival can run to the battle's time limit, so `clearModals` clicks the battle's

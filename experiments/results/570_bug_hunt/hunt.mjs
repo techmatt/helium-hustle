@@ -200,7 +200,7 @@ steps.A = async () => {
 
 const box = () =>
   evaluate(`(() => {
-    const pin = document.querySelector('[data-testid="quest-pin"]');
+    const pin = document.querySelector('.quest-slot');
     if (!pin) return null;
     const r = pin.getBoundingClientRect();
     return { h: Math.round(r.height), text: pin.innerText.replace(/\\s+/g, ' ').trim(), cells: [...pin.querySelectorAll('[data-side-quest]')].map((e) => e.innerText.replace(/\\s+/g, ' ')), right: innerWidth - r.right, bottom: innerHeight - r.bottom };

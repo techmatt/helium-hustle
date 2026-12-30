@@ -16,7 +16,7 @@ import { justMoved, playedBeats, replayScene, replayStory, sceneForAct, type Sto
 import { paragraphsOf } from '../story';
 import { QuestPicture, actBand, scenePanel } from './art';
 import { ScopeIcon } from './icons';
-import { Mechanics, PanelHeader, PanelLine, ProgressBar, QuestProgress, QuestTitle, HAND_TEXT, handRunText, numBelow } from './common';
+import { MechKey, Mechanics, PanelHeader, PanelLine, ProgressBar, QuestProgress, QuestTitle, HAND_TEXT, handRunText, numBelow } from './common';
 import { EffectGroups } from './effectLines';
 import { tip } from './helpText';
 import { panelText } from '../panelText';
@@ -182,7 +182,7 @@ function Side({ x }: { x: SideQuestView }) {
             </span>
           }
         >
-          <Mechanics goal={x.goal} reward={x.reward} permanent={x.reward_permanent}>
+          <Mechanics goal={x.goal} reward={x.reward}>
             {bar}
           </Mechanics>
         </Card>
@@ -233,7 +233,7 @@ export function Story({ s }: { s: Store }) {
                           </span>
                         }
                       >
-                        <Mechanics goal={q.goal} reward={q.reward} permanent={q.reward_permanent} />
+                        <Mechanics goal={q.goal} reward={q.reward} />
                         <button type="button" class="link replay" data-testid="story-replay"
                           // Not the second click of a double-click on a modal's last button.
                           onClick={(e) => (e.detail > 0 && justMoved() ? undefined : replayStory(q))}
@@ -263,7 +263,7 @@ export function Story({ s }: { s: Store }) {
                         </span>
                       }
                     >
-                      <Mechanics goal={active.goal} reward={active.reward} permanent={active.reward_permanent}>
+                      <Mechanics goal={active.goal} reward={active.reward}>
                         <QuestProgress q={active} />
                       </Mechanics>
                     </Card>
@@ -427,8 +427,8 @@ export function Achievements({ s }: { s: Store }) {
               {row.paid ? ` ${panelText('achievements.reward_earned')}` : ` ${panelText('achievements.needed', { count: row.needed })}`}
             </span>
           </h3>
-          <div class={`row-reward${row.paid ? ' is-paid' : ''}`}>
-            {row.paid ? '✓ ' : ''}Reward: {row.reward}
+          <div class="row-reward">
+            {row.paid ? '✓ ' : ''}<MechKey of="reward" /> {row.reward}
           </div>
           {row.hands_free && (
             <p class="muted hands-free-rule">

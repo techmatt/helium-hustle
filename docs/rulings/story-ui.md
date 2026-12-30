@@ -10,9 +10,11 @@ right panel and popups: [story-popups.md](story-popups.md) (split in 375).
   and unlocks are their own content fields (a quest's `goal` and `reward`; a one-off's
   `effect`) and always show apart, in the
   mechanics style (`Mechanics` in common.tsx; 108): the normal UI font one size smaller, each
-  line led by a small muted label inline ("Goal:", "Reward:", "Effect:"; a career-long
-  reward's "Reward (permanent):", never "for good" in text: Matt, 357), on a faint
-  warm tan tint with no border. No monospace and no blue strip, anywhere. "Goal: …" reads the
+  line led by its label inline, on a faint warm tan tint with no border. **"Goal:" is bold in the quest
+  amber and "Reward:" bold in the green of gains** (Matt, Dec 29; 578), so both are found at a glance; the text after them is plain, each
+  starts its own line, a small gap between. So everywhere the two show (popups and Story cards; a side quest's hover and the
+  achievement rows, on their own ground); "Effect:" stays small and muted. No label says that a reward lasts (578; it was "Reward
+  (permanent):", 357): where its words leave that unclear, they say it ("in every run", "From now on, …"), never "for good". No monospace and no blue strip, anywhere. "Goal: …" reads the
   same done or not (no "Done" label: a ✓ on the card's title says it). A reward is a
   headline, not an inventory: only what the player actually gets (a granted command,
   building, resource or lasting bonus; Full Load: "You get the Launch Pads command.", a sentence since 421), never research

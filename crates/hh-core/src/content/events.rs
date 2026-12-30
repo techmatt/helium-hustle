@@ -350,10 +350,6 @@ pub struct Event {
     pub goal: String,
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub reward: String,
-    /// (357) Its reward lasts the whole career: the UI labels it "Reward (permanent):"
-    /// (display only, never read by a rule; the reward text itself says no "for good").
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub reward_permanent: bool,
     /// (564) A chain quest with no `reward` that opens something: what, for Ahead of Schedule, the
     /// popup that lists the quests a win skipped (display only).
     #[serde(default, skip_serializing_if = "String::is_empty")]

@@ -71,12 +71,12 @@ export function StoryModal({ s }: { s: Store }) {
             {p.ahead.map((q) => (
               <li key={q.id} data-quest={q.id}>
                 <b>{q.title}</b>
-                {(q.reward || q.opened) && <Mechanics reward={q.reward} permanent={q.permanent} effect={q.opened} />}
+                {(q.reward || q.opened) && <Mechanics reward={q.reward} effect={q.opened} />}
               </li>
             ))}
           </ul>
         )}
-        {(p.reward || p.effect) && <Mechanics reward={p.reward} permanent={p.rewardPermanent} effect={p.effect} />}
+        {(p.reward || p.effect) && <Mechanics reward={p.reward} effect={p.effect} />}
         {p.arrival && s.view.saga.arrival_year !== null && (
           <div class="story-arrival" data-testid="story-arrival"><PanelLine id="story.arrival" vars={{ year: s.view.saga.arrival_year, day: s.view.saga.arrival_day }} />
           </div>

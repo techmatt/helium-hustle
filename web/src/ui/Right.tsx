@@ -1,4 +1,4 @@
-// Right column: the quest box (the main quest, the open side quests under it), which stays
+// Right column: the quest box (the main quest's block, the open side quests' under it), which stays
 // put, and below it the part that scrolls: program tabs (processors, command lines), Events
 // (this run's one-off events and project completions), Recent Activity (filling the height
 // left, truncated, "Show all" to expand) and at the foot the active main quest's picture
@@ -9,9 +9,10 @@ import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Activity, SideQuestView, View } from '../engine';
 import { num, runDateText, slotLetter } from '../format';
 import { storageGet, storageSet } from '../save';
-import { ACTIVITY_HIDDEN_KEY as HIDDEN_KEY } from '../storageKeys';
+import { ACTIVITY_HIDDEN_KEY as HIDDEN_KEY, COMPACT_PROGRAM_KEY } from '../storageKeys';
 import { eventItems, eventLines, unreadIn, type EventSection } from '../events';
 import {
+  breakLine,
   markRead,
   replayEvent,
   replayProject,
@@ -19,7 +20,7 @@ import {
   type Store,
 } from '../store';
 import { daysPerWake } from '../clock';
-import { PanelLine, Quest, ResChip, Section, name, navShown, numBelow, rewardLabel } from './common';
+import { PanelLine, Quest, ResChip, Section, name, navShown, numBelow, sideQuestName } from './common';
 import { QuestPicture, questPicture } from './art';
 import { Horizon } from './icons';
 import { openPrograms } from './views';
@@ -28,7 +29,7 @@ import { ProgramLines } from './ProgramLines';
 import { ProcBadge, ProcControl } from './Processors';
 import { typeName } from './spaceDraw';
 import { waveLine } from './speculatorText';
-import { tip } from './helpText';
+import { questHelp, tip } from './helpText';
 import { panelText } from '../panelText';
 
 export function Right({
@@ -60,27 +61,28 @@ export function Right({
   );
 }
 
-/** The quest box, above the part that scrolls (568, Matt): the main quest, then the open side
- * quests (started, not done), a thin divider between the two. Nothing when there is neither: a
- * finished quest lives only in the Story view. */
+/** The quest box, above the part that scrolls (568, Matt): the main quest's amber block, then
+ * the open side quests (started, not done) in a gray block of their own (578, Matt). Nothing when
+ * there is neither: a finished quest lives only in the Story view. */
 function QuestBox({ v }: { v: View }) {
   const open = v.side_quests.filter((q) => !q.done);
   if (!v.quest && open.length === 0) return null;
   return (
     <div class="quest-slot">
-      <div class="quest-pin" data-testid="quest-pin">
-        {v.quest && (
-          <>
-            <div class="quest-pin-label"><PanelLine id="quests.main" /></div>
-            <Quest v={v} />
-          </>
-        )}
-        {open.length > 0 && (
-          <div class="side-cells" data-testid="side-quests">
+      {v.quest && (
+        <div class="quest-pin" data-testid="quest-pin">
+          <div class="quest-pin-label"><PanelLine id="quests.main" /></div>
+          <Quest v={v} />
+        </div>
+      )}
+      {open.length > 0 && (
+        <div class="quest-pin side-pin" data-testid="side-quests">
+          <div class="quest-pin-label"><PanelLine id="quests.side" /></div>
+          <div class="side-cells">
             {open.map((q) => <SideCell key={q.id} q={q} />)}
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -89,18 +91,64 @@ function QuestBox({ v }: { v: View }) {
  * `now / target`. The hover has the name in full, the goal and the reward; a click opens its
  * intro popup. */
 function SideCell({ q }: { q: SideQuestView }) {
-  const number = `${q.beat} — `;
-  const title = q.title.startsWith(number) ? q.title.slice(number.length) : q.title;
   const p = q.progress;
-  const reward = q.reward && `${rewardLabel(q.reward_permanent)}: ${q.reward}`;
-  const hover = [title, `Goal: ${q.goal}`, reward].filter(Boolean).join('\n');
   return (
-    <button type="button" class="side-cell" data-side-quest={q.id} {...tip(hover)} onClick={() => showSideQuest(q)}>
+    <button type="button" class="side-cell" data-side-quest={q.id} {...questHelp(q.id)} onClick={() => showSideQuest(q)}>
       {p && <span class="fill" style={{ width: `${Math.max(0, Math.min(1, Number(p.now) / Number(p.target))) * 100}%` }} />}
-      <span class="side-cell-name">{title}</span>
+      <span class="side-cell-name">{sideQuestName(q)}</span>
       {p && <span class="side-cell-count">{numBelow(p.now, p.target)} / {num(p.target)}</span>}
     </button>
   );
+}
+
+/** Compact's height in plain rows (a row with its gap is `PLAIN_ROW` px), and at most this share
+ * of the panel's height. */
+const COMPACT_ROWS = 8;
+const PLAIN_ROW = 34;
+const COMPACT_SHARE = 1 / 3;
+
+/** (578, Matt) The program's lines in a short window that scrolls, for every tab, a browser
+ * preference. `tall`: the lines are taller than that window, so the button shows. The window
+ * opens on the running line (`running`; the top for -1) at a tab switch, when Compact goes on
+ * and when the page loads, then stays where the player leaves it. */
+function useCompact(program: number, running: number) {
+  const [compact, setCompact] = useState(() => storageGet(COMPACT_PROGRAM_KEY) === '1');
+  const [tall, setTall] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const line = useRef(running);
+  line.current = running;
+  useLayoutEffect(() => {
+    const el = box.current;
+    const lines = el?.firstElementChild;
+    const panel = el?.closest('.right-shell');
+    if (!el || !lines || !panel) return;
+    // Under a takeover the column has no size: the running line is found once it shows again.
+    let toLine = compact;
+    const measure = () => {
+      if (panel.clientHeight === 0) return;
+      const limit = Math.floor(Math.min(COMPACT_ROWS * PLAIN_ROW, panel.clientHeight * COMPACT_SHARE));
+      el.style.setProperty('--compact-height', `${limit}px`);
+      // The scrollbar goes in the column's side padding (10px), so rows keep their width; one drawn
+      // over the page takes no room.
+      el.style.setProperty('--compact-bar', `${Math.min(10, el.offsetWidth - el.clientWidth)}px`);
+      setTall(lines.getBoundingClientRect().height > limit);
+      if (!toLine) return;
+      toLine = false;
+      const row = lines.children[line.current]?.getBoundingClientRect();
+      el.scrollTop = row ? row.top - lines.getBoundingClientRect().top - (el.clientHeight - row.height) / 2 : 0;
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(panel);
+    ro.observe(lines);
+    return () => ro.disconnect();
+  }, [program, compact]);
+  const toggle = () => {
+    setCompact(!compact);
+    // A private window may refuse storage: the choice still applies until reload.
+    storageSet(COMPACT_PROGRAM_KEY, compact ? '0' : '1');
+  };
+  return { compact, tall, box, toggle };
 }
 
 function Programs({
@@ -114,6 +162,8 @@ function Programs({
 }) {
   const v = s.view;
   const p = v.programs[program];
+  // The line a break holds, else the one that runs next (no frame shows it above 10x).
+  const { compact, tall, box, toggle } = useCompact(program, breakLine(s, program)?.line ?? (p && p.running > 0 ? p.entry : -1));
   if (!p) return null;
   const entries = p.entries;
   const perRedraw = daysPerWake(s.speed);
@@ -142,12 +192,17 @@ function Programs({
         ))}
       </div>
       <div class="prog-procs">
-        {/* 348 (Matt): −/+ sit with the count they change (Processors.tsx); Reset and Editor,
-            the program's own actions, stay on the right. */}
+        {/* 348 (Matt): −/+ sit with the count they change (Processors.tsx); the program's own
+            actions (Reset, Compact, Editor) stay on the right. */}
         <ProcControl v={v} program={program} testid="proc" />
         <button type="button" class="tiny prog-reset" {...tip(panelText('programs.clear'))} disabled={entries.length === 0} onClick={() => editProgram(program, () => [])}>
           Reset
         </button>
+        {tall && (
+          <button type="button" class="tiny prog-compact" data-testid="prog-compact" {...tip(panelText(compact ? 'programs.full_help' : 'programs.compact_help'))} onClick={toggle}>
+            {panelText(compact ? 'programs.full' : 'programs.compact')}
+          </button>
+        )}
         {/* 344 (Matt): saving and loading live in the Programs view's Library panel; this
             opens the view on this program's tab. 458: not before Programming opens it. */}
         {navShown(v, 'programs') && (
@@ -167,7 +222,9 @@ function Programs({
         </p>
       )}
       {/* 348 (Matt): no Add row here; Build is on Commands, the rest in the Programs view. */}
-      <ProgramLines key={program} s={s} program={program} />
+      <div class={`prog-window${compact ? ' is-compact' : ''}`} ref={box} data-testid="prog-window">
+        <ProgramLines key={program} s={s} program={program} />
+      </div>
     </div>
   );
 }

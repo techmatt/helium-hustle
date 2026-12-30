@@ -1,7 +1,7 @@
 [
   {
     "config_hash": "1c729f399f951816",
-    "content_code": "d1a4e4698bcbea89",
+    "content_code": "d7c68aef1433ccad",
     "day": 0,
     "format": "hh-checkpoint/1",
     "holds": {
@@ -17,7 +17,7 @@
     "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,projects=1,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0",
     "player_code": "ddb47459a2f97b7a",
     "quest": "qpower_boot_sequence",
-    "rules_code": "055699015e667f0e",
+    "rules_code": "4cde59e91538ad8c",
     "rules_revision": 253,
     "run": 1,
     "seed": "193142",
@@ -25,7 +25,7 @@
   },
   {
     "config_hash": "1c729f399f951816",
-    "content_code": "d1a4e4698bcbea89",
+    "content_code": "d7c68aef1433ccad",
     "day": 136,
     "format": "hh-checkpoint/1",
     "holds": {
@@ -43,7 +43,7 @@
     "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,projects=1,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0",
     "player_code": "ddb47459a2f97b7a",
     "quest": "qsmelting",
-    "rules_code": "055699015e667f0e",
+    "rules_code": "4cde59e91538ad8c",
     "rules_revision": 253,
     "run": 1,
     "seed": "193142",
@@ -51,7 +51,7 @@
   },
   {
     "config_hash": "1c729f399f951816",
-    "content_code": "d1a4e4698bcbea89",
+    "content_code": "d7c68aef1433ccad",
     "day": 271,
     "format": "hh-checkpoint/1",
     "holds": {
@@ -70,7 +70,7 @@
     "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,projects=1,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0",
     "player_code": "ddb47459a2f97b7a",
     "quest": "qfirst_shipment",
-    "rules_code": "055699015e667f0e",
+    "rules_code": "4cde59e91538ad8c",
     "rules_revision": 253,
     "run": 1,
     "seed": "193142",
@@ -78,7 +78,7 @@
   },
   {
     "config_hash": "1c729f399f951816",
-    "content_code": "d1a4e4698bcbea89",
+    "content_code": "d7c68aef1433ccad",
     "day": 406,
     "format": "hh-checkpoint/1",
     "holds": {
@@ -98,7 +98,7 @@
     "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,projects=1,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0",
     "player_code": "ddb47459a2f97b7a",
     "quest": "qfull_load",
-    "rules_code": "055699015e667f0e",
+    "rules_code": "4cde59e91538ad8c",
     "rules_revision": 253,
     "run": 1,
     "seed": "193142",
@@ -106,7 +106,7 @@
   },
   {
     "config_hash": "1c729f399f951816",
-    "content_code": "d1a4e4698bcbea89",
+    "content_code": "d7c68aef1433ccad",
     "day": 676,
     "format": "hh-checkpoint/1",
     "holds": {
@@ -127,7 +127,7 @@
     "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,projects=1,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0",
     "player_code": "ddb47459a2f97b7a",
     "quest": "qtrade",
-    "rules_code": "055699015e667f0e",
+    "rules_code": "4cde59e91538ad8c",
     "rules_revision": 253,
     "run": 1,
     "seed": "193142",
@@ -135,7 +135,7 @@
   },
   {
     "config_hash": "1c729f399f951816",
-    "content_code": "d1a4e4698bcbea89",
+    "content_code": "d7c68aef1433ccad",
     "day": 958,
     "format": "hh-checkpoint/1",
     "holds": {
@@ -157,7 +157,7 @@
     "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,projects=1,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0",
     "player_code": "ddb47459a2f97b7a",
     "quest": "qa_voice",
-    "rules_code": "055699015e667f0e",
+    "rules_code": "4cde59e91538ad8c",
     "rules_revision": 253,
     "run": 1,
     "seed": "193142",
@@ -165,7 +165,7 @@
   },
   {
     "config_hash": "1c729f399f951816",
-    "content_code": "d1a4e4698bcbea89",
+    "content_code": "d7c68aef1433ccad",
     "day": 1953,
     "format": "hh-checkpoint/1",
     "holds": {
@@ -188,7 +188,7 @@
     "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,projects=1,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0",
     "player_code": "ddb47459a2f97b7a",
     "quest": "qdeep_space_telescope",
-    "rules_code": "055699015e667f0e",
+    "rules_code": "4cde59e91538ad8c",
     "rules_revision": 253,
     "run": 1,
     "seed": "193142",
@@ -196,7 +196,7 @@
   },
   {
     "config_hash": "1c729f399f951816",
-    "content_code": "d1a4e4698bcbea89",
+    "content_code": "d7c68aef1433ccad",
     "day": 0,
     "format": "hh-checkpoint/1",
     "holds": {
@@ -246,7 +246,7 @@
     "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,projects=1,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0",
     "player_code": "ddb47459a2f97b7a",
     "quest": "qexperiments_service",
-    "rules_code": "055699015e667f0e",
+    "rules_code": "4cde59e91538ad8c",
     "rules_revision": 253,
     "run": 2,
     "seed": "193142",
@@ -254,7 +254,7 @@
   },
   {
     "config_hash": "1c729f399f951816",
-    "content_code": "d1a4e4698bcbea89",
+    "content_code": "d7c68aef1433ccad",
     "day": 0,
     "format": "hh-checkpoint/1",
     "holds": {
@@ -304,7 +304,7 @@
     "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,projects=1,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0",
     "player_code": "ddb47459a2f97b7a",
     "quest": "qexperiments_service",
-    "rules_code": "055699015e667f0e",
+    "rules_code": "4cde59e91538ad8c",
     "rules_revision": 253,
     "run": 2,
     "seed": "193142",
@@ -312,7 +312,7 @@
   },
   {
     "config_hash": "1c729f399f951816",
-    "content_code": "d1a4e4698bcbea89",
+    "content_code": "d7c68aef1433ccad",
     "day": 1953,
     "dev": true,
     "format": "hh-checkpoint/1",
@@ -347,7 +347,7 @@
     "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,projects=1,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0",
     "player_code": "ddb47459a2f97b7a",
     "quest": "qdeep_space_telescope",
-    "rules_code": "055699015e667f0e",
+    "rules_code": "4cde59e91538ad8c",
     "rules_revision": 253,
     "run": 1,
     "seed": "193142",
@@ -355,7 +355,7 @@
   },
   {
     "config_hash": "1c729f399f951816",
-    "content_code": "d1a4e4698bcbea89",
+    "content_code": "d7c68aef1433ccad",
     "day": 0,
     "format": "hh-checkpoint/1",
     "holds": {
@@ -463,7 +463,7 @@
     "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,projects=1,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0",
     "player_code": "ddb47459a2f97b7a",
     "quest": "qsilenced",
-    "rules_code": "055699015e667f0e",
+    "rules_code": "4cde59e91538ad8c",
     "rules_revision": 253,
     "run": 1,
     "seed": "193142",

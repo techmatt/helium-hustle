@@ -28,8 +28,6 @@ export interface StoryPage {
   arrival?: boolean;
   /** The quest's own reward, on its completion's last page (mechanics text). */
   reward?: string;
-  /** That reward lasts the whole career: "Reward (permanent):" (357). */
-  rewardPermanent?: boolean;
   /** A side quest's completion: its goal, met, under the title (357, Matt). */
   doneGoal?: string;
   /** A one-off event's effect, on its last page (mechanics text). */
@@ -42,7 +40,7 @@ export interface StoryPage {
    * description and effects it draws. */
   project?: { id: string };
   /** (564) Ahead of Schedule's: the main quests a win skipped, and what each gave or opened. */
-  ahead?: { id: string; title: string; reward: string; permanent: boolean; opened: string }[];
+  ahead?: { id: string; title: string; reward: string; opened: string }[];
   /** An act scene's slide (`kind: 'slide'`; `quest` is the scene's id). */
   slide?: SlideView;
   /** A modal beat's or an objective modal's painting (a scene panel's stem, art.tsx
@@ -108,7 +106,6 @@ export function completionPages(q: StoryView, close: string): StoryPage[] {
   const last = pages[pages.length - 1];
   last.close = close;
   if (q.reward) last.reward = q.reward;
-  if (q.reward && q.reward_permanent) last.rewardPermanent = true;
   return pages;
 }
 
@@ -150,7 +147,7 @@ function aheadPage(quests: StoryView[]): StoryPage {
     text: panelText('quests.ahead'),
     picture: null,
     close: 'OK',
-    ahead: quests.map((q) => ({ id: q.id, title: q.title, reward: q.reward, permanent: !!q.reward_permanent, opened: q.opened ?? '' })),
+    ahead: quests.map((q) => ({ id: q.id, title: q.title, reward: q.reward, opened: q.opened ?? '' })),
   };
 }
 

@@ -433,11 +433,12 @@ ul.plain {
 }
 /* The scrollbar's room, as .col-right keeps it, so the box and the program line up. In a
    window too short for the box and a few program lines the main quest's text scrolls inside
-   the box, the side quests' cells all still showing. */
+   its block, the side quests' cells all still showing. */
 .quest-slot {
   flex: none;
   display: flex;
   flex-direction: column;
+  gap: 4px;
   max-height: 60%;
   overflow: hidden;
   scrollbar-gutter: stable;
@@ -2995,11 +2996,6 @@ div.effect-source {
 .row-reward {
   font-size: 13px;
   margin: -4px 0 8px;
-  color: var(--muted);
-}
-.row-reward.is-paid {
-  color: var(--accent-text);
-  font-weight: 600;
 }
 /* 532: a hands-free row's frame and heading in its own color; gold stays the earned mark's. */
 .hands-free-row {
@@ -3507,8 +3503,8 @@ button.multi-chip.on {
   font-weight: 600;
 }
 /* A quest's mechanics text (common.tsx Mechanics; story-ui.md, *Quest mechanics text*): the UI
-   font one size smaller on a faint warm tint, no border, each line led by its small muted
-   label inline ("Reward: …"), never the narrative's look. */
+   font one size smaller on a faint warm tint, no border, each line led by its label inline
+   ("Reward: …"), never the narrative's look. */
 .mechanics {
   display: block;
   margin: 4px 0;
@@ -3525,10 +3521,25 @@ button.multi-chip.on {
 .mech-line {
   display: block;
 }
+.mech-goal ~ .mech-reward {
+  margin-top: 5px;
+}
 .mech-key {
   color: var(--muted);
   font-size: 0.9em;
   font-weight: 600;
+}
+/* 578 (Matt): the goal and the reward found at a glance, wherever the two labels show. */
+.mech-key.is-goal,
+.mech-key.is-reward {
+  font-size: inherit;
+  font-weight: 700;
+}
+.mech-key.is-goal {
+  color: var(--accent-text);
+}
+.mech-key.is-reward {
+  color: var(--pos);
 }
 .mechanics .bar {
   width: 100%;
@@ -3602,7 +3613,8 @@ button.multi-chip.on {
 }
 
 /* ---- readability: quest pin, unread counts, pad readiness, capped rates ---- */
-/* The quest box at the top of the right column: the main quest, the open side quests. */
+/* The quest box at the top of the right column: the main quest's block; the open side quests'
+   under it (.side-pin), which never gives up height. */
 .quest-pin {
   border: 1px solid var(--line);
   border-left: 4px solid var(--accent);
@@ -3614,6 +3626,11 @@ button.multi-chip.on {
 }
 .quest-pin > * {
   flex: none;
+}
+.quest-pin.side-pin {
+  flex: none;
+  border-left-color: var(--muted);
+  background: var(--panel);
 }
 .quest-pin > .quest {
   flex: 0 1 auto;
@@ -3668,10 +3685,7 @@ button.multi-chip.on {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(max(140px, calc(50% - 2px)), 1fr));
   gap: 3px;
-  padding: 4px 6px;
-}
-.quest + .side-cells {
-  border-top: 1px solid var(--line);
+  padding: 1px 6px 4px;
 }
 .side-cell {
   position: relative;
@@ -3894,6 +3908,37 @@ button.go:hover:not(:disabled) {
 }
 .prog-editor-link {
   margin-left: auto;
+}
+/* 578: as wide as its longer word, so Compact turning Full moves nothing beside it. */
+.prog-procs > .prog-compact {
+  min-width: 58px;
+  padding-inline: 2px;
+}
+/* Room at 1280 for "12 assigned (12 free)" on one line beside the three. */
+@media (max-width: 1599px) {
+  .prog-procs {
+    gap: 3px;
+  }
+  .prog-procs > .prog-reset,
+  .prog-procs > .prog-compact {
+    padding-inline: 2px;
+  }
+  .prog-procs > .prog-compact {
+    min-width: 54px;
+  }
+}
+/* 578 (Matt): Compact's window on the lines (Right.tsx sets the height and the scrollbar's
+   width, which the margin gives back to the rows); the 2px are the framed row's edge. */
+.prog-window.is-compact {
+  max-height: var(--compact-height);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-gutter: stable;
+  margin: 0 calc(-1 * var(--compact-bar, 0px)) 12px -2px;
+  padding: 0 0 0 2px;
+}
+.prog-window.is-compact > .lines {
+  margin-bottom: 0;
 }
 .library-list li {
   padding: 1px 0;
@@ -7084,6 +7129,8 @@ button.big.popup-pause {
 .hc-code { font-family: var(--font-mono); font-size: 11.5px; white-space: pre-wrap; }
 .hc-tip { white-space: pre-wrap; }
 .hc-tip.hc-math { font-family: var(--font-mono); font-size: 11.5px; }
+/* 578: a side quest's hover: its Goal and Reward lines on the card's own ground. */
+.hc-tip .mechanics { margin: 0; padding: 0; background: none; font-size: inherit; }
 .hc-tip-head {
   font-family: var(--font-body);
   font-weight: 600;

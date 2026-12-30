@@ -184,9 +184,9 @@ Artificial Cognition
 
 Complete the Artificial Cognition project. Society's Artificial Cognition upgrade, on the Earth Tech page, opens it.
 
-### `events:qartificial_cognition.reward` 7414eb8a
+### `events:qartificial_cognition.reward` 41d936a9
 
-You get the Introspect command and the Cortex.
+From now on, every run has the Introspect command and the Cortex.
 
 ### `events:qartificial_cognition.story` 3807d06a
 
@@ -218,9 +218,9 @@ Feed the Yards
 
 Launch 12 full pads while this quest is open (part-full pads count their share, and the Mass Driver's launches count).
 
-### `events:qfeed_the_yards.reward` 2a4094e6
+### `events:qfeed_the_yards.reward` d710befc
 
-Launches raise Shipyard output.
+From now on, launches raise Shipyard output.
 
 ### `events:qfeed_the_yards.story` 8d4d18a1
 
@@ -482,9 +482,9 @@ The research market opens a standing account in your name.
 
 Reach rank 5 in each ideology in a single timeline.
 
-### `events:qthree_voices.reward` 7890fd80
+### `events:qthree_voices.reward` 9421b51d
 
-Ideology fades half as fast while you are retired.
+From now on, ideology fades half as fast while you are retired.
 
 ### `events:qthree_voices.story` 9f644de8
 
@@ -622,9 +622,9 @@ Earth's buyers remember your name.
 
 Relieve 1,000 boredom in one run, such as with Dream, Theorize or Recreation Domes.
 
-### `events:qelectric_sheep.reward` e3ccc696
+### `events:qelectric_sheep.reward` bcbcf403
 
-Your boredom cap rises by 100.
+Your boredom cap is 100 higher in every run.
 
 ### `events:qelectric_sheep.story` 7fe9fc21
 
@@ -3591,6 +3591,22 @@ Program {program}: no processors
 ### `panels:programs.clear.text` d9625fba
 
 Clear this program
+
+### `panels:programs.compact.text` 99452646
+
+Compact
+
+### `panels:programs.compact_help.text` b89b91a5
+
+Show every program's lines in a short list that scrolls, so Events and Recent Activity move up
+
+### `panels:programs.full.text` 008dacb6
+
+Full
+
+### `panels:programs.full_help.text` ce53b730
+
+Show every line of every program
 
 ### `panels:programs.edit.text` 90a34163
 
@@ -8436,6 +8452,10 @@ More for {name}
 
 Main quest
 
+### `panels:quests.side.text` 901f8a93
+
+Side quests
+
 ### `panels:quests.run_counts.text` 5a2d9dfc
 
 This run counts: it began with your startup program, and it is still hands-free.
@@ -8503,7 +8523,3 @@ Esc skips
 ### `panels:cards.scaled_by.text` 4e82b8cb
 
 Scaled by {axis}{share}
-
-### `panels:cards.reward_permanent.text` 8d15605c
-
-Reward (permanent)

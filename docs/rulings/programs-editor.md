@@ -101,8 +101,17 @@ off in 426). Variables and the right column (Variables, Library, All instruction
   what it sells as its status line. Spec: [docs/ui/programs-hovers.md](../ui/programs-hovers.md).
 - **Program tabs at a glance (Matt, 2026-11-26):** the right column's tab lights, in
   [programs-status.md](programs-status.md) (moved in 402).
+- **Compact (Matt, Dec 29; 578).** A long program pushes Events and Recent Activity out of sight, and
+  some players only glance at its lines while others use them, so it is a choice: a **Compact** button beside Reset
+  and Editor in the right column's panel, **Full** while it is on; one choice for all five tabs, a browser preference, off for a new
+  player. The button shows only while the tab's program is taller than the compact height: about 8 plain rows or a
+  third of the panel, whichever is less (a program that fits shows at its natural size). The lines scroll inside
+  that height; the tabs, the processors and the buttons stay outside it. Switching tabs or turning
+  Compact on scrolls to the running line (the top if none is); after that it stays put and never follows the
+  line. Rows work as in Full, a drag scrolling the list at its edges, and scrolling past the list's end
+  carries on to the panel. The Programs view has none of it. *Default (578):* a page load counts as a tab switch.
 - **The program panel and Commands (Matt, Dec 12; 348).** The right column's panel: −/+ sit
-  next to "⚙ N assigned (M free)" as part of it; Reset and Editor stay on the right as the
+  next to "⚙ N assigned (M free)" as part of it; Reset, Compact (578) and Editor stay on the right as the
   program's own actions. No Add row there: existing `if`/`while` lines stay editable in it
   (dropdowns, values, delete, reorder). Commands is the beginner page: Build is a card there
   (a building dropdown, once program instructions open), with a hint line pointing to

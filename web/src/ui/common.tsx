@@ -2,7 +2,7 @@
 
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { type Amounts, type CommandView, type Fx, type HandAct, type HandStep, type LineMath, type ProgressView, type QuestRunView, type QuestView, type SentCredits, type ShortView, type View } from '../engine';
+import { type Amounts, type CommandView, type Fx, type HandAct, type HandStep, type LineMath, type ProgressView, type QuestRunView, type QuestView, type SentCredits, type ShortView, type SideQuestView, type View } from '../engine';
 import { boredomAmount, capitalize, held, heldSome, num, percentChange, signed } from '../format';
 import { fillParts, panelRow, panelText } from '../panelText';
 import { storageGet, storageSet } from '../save';
@@ -136,44 +136,52 @@ export function risingIsBad(id: string): boolean {
 }
 
 /** A quest's mechanics text, apart from its narrative in the mechanics style (the UI font
- * one size smaller on a faint warm tint, each line led by a small muted label, "Reward: …" ("Reward (permanent): …" for a reward
- * that lasts the whole career, `permanent`, 357);
+ * one size smaller on a faint warm tint, each line led by its label (`MechKey`);
  * docs/rulings/story-ui.md, *Quest mechanics text*): its goal (the same "Goal:" done or not: a ✓
  * on the card's title says it) and what completing it does; or a one-off event's effect.
  * `children` (a progress bar, sub-objectives) sit under the goal. */
 export function Mechanics({
   goal,
   reward,
-  permanent,
   effect,
   children,
 }: {
   goal?: string;
   reward?: string;
-  /** The reward lasts the whole career (the view's `reward_permanent`). */
-  permanent?: boolean;
   /** A one-off event's: what it does. */
   effect?: string;
   children?: ComponentChildren;
 }) {
   if (!goal && !reward && !effect) return null;
-  const line = (cls: string, key: string, text: string) => (
-    <span class={`mech-line ${cls}`}>
-      <span class="mech-key">{key}:</span> {text}
+  const line = (of: MechKind, text: string) => (
+    <span class={`mech-line mech-${of}`}>
+      <MechKey of={of} /> {text}
     </span>
   );
   return (
     <span class="mechanics" data-testid="mechanics">
-      {goal && line('mech-goal', 'Goal', goal)}
+      {goal && line('goal', goal)}
       {children}
-      {reward && line('mech-reward', rewardLabel(permanent), reward)}
-      {effect && line('mech-effect', 'Effect', effect)}
+      {reward && line('reward', reward)}
+      {effect && line('effect', effect)}
     </span>
   );
 }
 
-/** What a quest's reward is labeled: a permanent one says so. */
-export const rewardLabel = (permanent?: boolean): string => (permanent ? panelText('cards.reward_permanent') : 'Reward');
+const MECH_LABEL = { goal: 'Goal', reward: 'Reward', effect: 'Effect' };
+type MechKind = keyof typeof MECH_LABEL;
+
+/** A mechanics line's label, colon included: "Goal:" in the quest amber and "Reward:" in the gains'
+ * green, both bold (578, Matt); "Effect:" small and muted. */
+export function MechKey({ of }: { of: MechKind }) {
+  return <span class={`mech-key is-${of}`}>{MECH_LABEL[of]}:</span>;
+}
+
+/** A side quest's name without its number ("2.i — Electric Sheep"). */
+export function sideQuestName(q: SideQuestView): string {
+  const number = `${q.beat} — `;
+  return q.title.startsWith(number) ? q.title.slice(number.length) : q.title;
+}
 
 /** An adversary card's chip: whether it is here. */
 export function AdvStatus({ active }: { active: boolean }) {

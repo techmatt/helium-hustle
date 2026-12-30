@@ -36,9 +36,12 @@ const PAIRS = [
   ['neg-old', ['panel', 'card', 'hover', 'ok-tint', 'skip-tint', 'bad-tint']],
   ['accent-old', ['panel', 'card', 'hover', 'ok-tint', 'skip-tint', 'bad-tint', 'gold-tint']],
   ['info', ['panel', 'card', 'banner']],
-  // The mechanics lines' text and their muted labels (quest goals, rewards, event effects).
+  // The mechanics lines' text, Effect's muted label, and Goal's and Reward's colors (578; the
+  // achievement rows' and the side quests' hover, on page and card, are in the lists above).
   ['text', ['mech-tint']],
   ['muted', ['mech-tint']],
+  ['accent-text', ['mech-tint']],
+  ['pos', ['mech-tint']],
   ['sel-text', ['sel-bg', 'sel-hover']],
   // An earned achievement's star on its medal.
   ['panel', ['accent-text']],

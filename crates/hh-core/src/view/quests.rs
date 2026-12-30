@@ -33,9 +33,6 @@ pub struct QuestView {
     /// Its mechanics text: the task line and what completing it does.
     pub goal: Text,
     pub reward: Text,
-    /// (357) Its reward lasts the whole career (`Event::reward_permanent`): labeled
-    /// "Reward (permanent):".
-    pub reward_permanent: bool,
     /// Its story's panels (`content::panels`), one modal page each, shown as it becomes active.
     pub story: Vec<Text>,
     pub progress: Option<ProgressView>,
@@ -89,9 +86,6 @@ pub struct SideQuestView {
     /// Its mechanics text: the task line and what completing it does.
     pub goal: Text,
     pub reward: Text,
-    /// (357) Its reward lasts the whole career (`Event::reward_permanent`): labeled
-    /// "Reward (permanent):".
-    pub reward_permanent: bool,
     /// Its story's panels (`content::panels`), one popup page each.
     pub story: Vec<Text>,
     /// Its payoff's panels once done (its Story card shows them after its story; its
@@ -125,9 +119,6 @@ pub struct StoryView {
     /// A quest's mechanics text (empty on a one-off event).
     pub goal: Text,
     pub reward: Text,
-    /// (357) Its reward lasts the whole career (`Event::reward_permanent`): labeled
-    /// "Reward (permanent):".
-    pub reward_permanent: bool,
     /// A one-off event's mechanics text (empty on a quest).
     pub effect: Text,
     /// A one-off event's text (empty on a quest, and on a one-off with a `story`).
@@ -164,7 +155,6 @@ pub(super) fn quest(r: &Rules, g: &GameState) -> Option<QuestView> {
         title: &q.title,
         goal: &q.goal,
         reward: &q.reward,
-        reward_permanent: q.reward_permanent,
         story: panels(&q.story),
         progress: progress(events::progress(r, g, &q.condition)),
         sub_objectives: match &q.condition {
@@ -213,7 +203,6 @@ pub(super) fn side_quests(r: &Rules, g: &GameState) -> Vec<SideQuestView> {
                 title: &e.title,
                 goal: &e.goal,
                 reward: &e.reward,
-                reward_permanent: e.reward_permanent,
                 story: panels(&e.story),
                 payoff: if done { panels(&e.payoff) } else { Vec::new() },
                 parent: match &e.trigger {
@@ -266,7 +255,6 @@ fn story(e: &'static Event) -> StoryView {
         summary: &e.summary,
         goal: &e.goal,
         reward: &e.reward,
-        reward_permanent: e.reward_permanent,
         effect: &e.effect,
         body: &e.body,
         chain: e.is_chain(),

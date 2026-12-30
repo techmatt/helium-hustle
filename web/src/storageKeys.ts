@@ -63,6 +63,8 @@ export const PROGRAMS_MODE_KEY = 'hh-programs-mode';
 export const ALL_FORMS_KEY = 'hh-programs-all-forms';
 /** Recent Activity's hidden groups. */
 export const ACTIVITY_HIDDEN_KEY = 'hh-activity-hidden';
+/** (578) The right column's program shown Compact ('1': on; off by default). */
+export const COMPACT_PROGRAM_KEY = 'hh-program-compact';
 /** A folded panel of the Programs view's right column (ui/SidePanel.tsx): `hh-fold-<panel>`. */
 export const foldKey = (panel: string) => `hh-fold-${panel}`;
 /** Hide completed, on Projects and on Research. */

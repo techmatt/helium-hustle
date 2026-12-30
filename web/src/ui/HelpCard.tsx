@@ -4,8 +4,8 @@
 // (`cmd:<id>`, 344: drawn as its Commands card), a building, research item or project
 // (`building:<id>`, `research:<id>`, `project:<id>`, 401: a program row's, drawn as its panel's
 // card, read-only; `data-help-locked` adds "Locked: …"), a Focus line's tracks or a Pick line's
-// part (`track:<id>[,<id>...]`, `part:<id>`, 424), a saved program (`loadout:<slot>`) or a
-// Cortex branch's Axiom (`axiom:<branch>`, 404); `data-tip`
+// part (`track:<id>[,<id>...]`, `part:<id>`, 424), a saved program (`loadout:<slot>`), an open
+// side quest (`quest:<id>`, 578) or a Cortex branch's Axiom (`axiom:<branch>`, 404); `data-tip`
 // carries a number hover's text (base, modifiers, result) as its `title` did. One layer at
 // the app's root watches the pointer and keyboard focus and draws the innermost target's
 // card: quickly on hover, at once on focus, beside its target and never over it, inside the
@@ -18,7 +18,7 @@ import type { HelpItem, Opened, View } from '../engine';
 import { Card as BuildingCard } from './Buildings';
 import { buildingArt } from './cardArt';
 import { CommandFlows } from './Commands';
-import { name, PanelLine } from './common';
+import { Mechanics, name, PanelLine, sideQuestName } from './common';
 import { Project } from './Projects';
 import { ResearchCard } from './Research';
 import { PartCard, TrackCards } from './earthTechCards';
@@ -284,6 +284,18 @@ function AxiomCard({ v, id }: { v: View; id: string }) {
   );
 }
 
+/** (578) An open side quest's hover (`questHelp`): its name in full, its goal and its reward. */
+function QuestCard({ v, id }: { v: View; id: string }) {
+  const q = v.side_quests.find((x) => x.id === id);
+  if (!q) return <TipCard text={id} />;
+  return (
+    <div class="hc-body hc-tip" data-quest-card={id}>
+      <div class="hc-tip-head">{sideQuestName(q)}</div>
+      <Mechanics goal={q.goal} reward={q.reward} />
+    </div>
+  );
+}
+
 /** (512) A target's data with what its part of a program line says now (`data-now`, `nowTip`),
  * read as the card is drawn: under a card's status line, between a tip's own lines, or the
  * part's own card where it has nothing else to say. */
@@ -311,6 +323,7 @@ function Body({ v, t }: { v: View; t: HTMLElement }) {
     if (kind === 'building' || kind === 'research' || kind === 'project' || kind === 'track' || kind === 'part') return <ThingCard v={v} kind={kind} id={id} note={d.helpNote} locked={d.helpLocked} />;
     if (kind === 'loadout') return <LoadoutCard v={v} slot={Number(id)} />;
     if (kind === 'axiom') return <AxiomCard v={v} id={id} />;
+    if (kind === 'quest') return <QuestCard v={v} id={id} />;
   }
   // 512: a part with nothing to say now has no card.
   return d.tip ? <TipCard text={d.tip} /> : null;

@@ -95,6 +95,11 @@ export function axiomHelp(branch: string): HelpAttrs {
   return { 'data-help': `axiom:${branch}` };
 }
 
+/** (578) An open side quest's card: its name, goal and reward. */
+export function questHelp(id: string): HelpAttrs {
+  return { 'data-help': `quest:${id}` };
+}
+
 /** A resource's card, where content has text for it; otherwise nothing. */
 export function resHelp(id: string): HelpAttrs {
   return helpText(`resource_help.${id}`) === undefined ? {} : { 'data-help': `res:${id}` };

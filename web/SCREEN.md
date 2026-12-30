@@ -23,10 +23,10 @@ Three columns, a status bar:
   painted act bands, side quests off it (docs/rulings/story-ui.md, *Story cards*);
   Achievements: the grid (282), rows of six with each entry's progress and each row's reward. Acts 3 and 4 (`Saga.tsx`, DRAFT; `docs/arc.md`):
   Vault, Dyson (the outcome, once won).
-- **Right** (`Right.tsx`): the quest box, the main quest with the open side quests as small progress
-  cells under it, which stays put while the rest (`.col-right`) scrolls; program tabs A to E (each
+- **Right** (`Right.tsx`): the quest box, the main quest's block over the open side quests' (small progress
+  cells), which stays put while the rest (`.col-right`) scrolls; program tabs A to E (each
   the engine's status light, and a ⚙ count with processors: "B ⚙1") with processors −/+,
-  Reset and an Editor link to the Programs view (whose Library panel, `Library.tsx`, saves and
+  Reset, Compact (a long program's lines in a short window, `useCompact`; Full turns it off) and an Editor link to the Programs view (whose Library panel, `Library.tsx`, saves and
   loads programs, 344); a line per
   instruction (`ProgramLines.tsx`, row editors in `ProgramLogic.tsx`, their wording in
   `programWords.ts`), dragged to reorder,
