@@ -718,6 +718,10 @@ pub struct Career {
     /// cleared by a fall or a respec; absent while the player places points.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cortex_auto: Option<Vec<String>>,
+    /// (598) The name of the saved setup `cortex_auto` was loaded from, for the view. Absent with no
+    /// list, and in a list loaded before 598.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cortex_auto_name: Option<String>,
     /// (376) A Cortex draft is open: Cortex edits made while the game is paused (the
     /// `cortex_draft` action opens it) change only the build and work nothing until the next day played commits
     /// them (`cortex::commit_draft`). Holds the build as it stood when the draft opened, so

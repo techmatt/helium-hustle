@@ -44,8 +44,8 @@ pub struct Timeline {
     /// 1-based.
     pub number: u32,
     /// The calendar day: days since the first day of `timeline.start_year`
-    /// (timeline 1 starts at `act2_year`'s, the discovery; each later one at
-    /// day 0); each retirement's gap counts too.
+    /// (every timeline starts at `act2_year`'s, timeline 1 at the discovery); each
+    /// retirement's gap counts too.
     pub day: u64,
     /// The calendar day the swarm arrives.
     pub arrival: u64,

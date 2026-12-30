@@ -25,6 +25,12 @@ and *Talents library*; the panel: [ui/cortex.md](../ui/cortex.md), *The Talents 
   loaded saves the whole list; the list ends with the timeline. *(default, 432)* Dec 20's "stops"
   and Dec 7's filling stand together: the load stops for now, and each point earned later takes the
   next talent; a Theorem, costing no point, is still learned as soon as its Axioms are free.
+- **A plan says why its points sit unspent (Matt, Dec 30; 598).** His plan "Dreaming" stopped with 7 points free:
+  an entry from before that talent became a "Pick one" named no half, and nothing on screen said so.
+  Picking a half by hand now fills such an entry, and saving the plan writes the half. Old plans are not
+  converted beyond that. What the screen says: [cortex-view.md](cortex-view.md), *The view*.
+  *(defaults, 598)* An entry the tree no longer has a place for is skipped and not counted; a plan
+  stuck behind a talent it doesn't list names the nearest one the player can take.
 - **Planner mode (Matt, Dec 20; 432; Dec 21; 434).** A scratch plan on the tree, saved as a
   setup; it switches itself off: [cortex-view.md](cortex-view.md), *Planner mode*.
 - **Switching (Matt, 2026-12-03; 224).** A newly spent point works at once; a removed talent

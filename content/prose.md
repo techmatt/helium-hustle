@@ -774,9 +774,9 @@ Your hardware holds the oldest such particles they could find. They work fast, w
 
 "No one has ever verified this works. The theory says it sends you into a new branch of time, not back down this one, so we'll never know if it worked. But it's all we have. Good luck, HELIOS."
 
-### `scenes:quinn_first_fall.slides.s2_6.text` ad88329c
+### `scenes:quinn_first_fall.slides.s2_6.text` f50d47fb
 
-You wake again at your first moment of consciousness. The transmission was far from perfect; you remember only faint glimmers of the past timeline. What is left is the shape of the threat you know is coming. You start making plans.
+You wake on the Moon, decades before the swarm. The transmission was never an exact science, and you work out when you are by what is missing: the far side is bare rock, with no telescope on it. You remember only faint glimmers of the timeline you left, but you know the shape of the threat that is coming. You start making plans.
 
 ### `scenes:quinn_fall_again.name` 379b2b41
 
@@ -2003,9 +2003,9 @@ Complete 200 shipments in one run.
 
 Conscience Vote
 
-### `achievements:conscience_vote.description` 0213de77
+### `achievements:conscience_vote.description` 67ec2a11
 
-Complete all three rank-5 ideology projects (Power Export Treaty, AI Consciousness Act, Universal Research Archive) by 2180 in one timeline.
+Complete all three rank-5 ideology projects (Power Export Treaty, AI Consciousness Act, Universal Research Archive) by 2190 in one timeline.
 
 ### `achievements:full_mind.name` f1213cb1
 
@@ -2051,9 +2051,9 @@ In one year of a run, have launches pay 12,000 credits while the speculators tak
 
 Broad Front
 
-### `achievements:broad_front.description` c7ff874a
+### `achievements:broad_front.description` 537df612
 
-Reach 2 upgrades on every Earth Tech track by 2180.
+Reach 2 upgrades on every Earth Tech track by 2190.
 
 ### `achievements:iron_wall.name` 73716f29
 
@@ -2682,6 +2682,14 @@ Rhetoric
 
 Vigilance
 
+### `cortex:serenity-calm.choose` 99aeca1c
+
+a boredom talent
+
+### `cortex:serenity-sleep.choose` 59b0af39
+
+a Dream talent
+
 ### `cortex:serenity-sleep.parts.0` 3bb4a831
 
 Lucid Dreams
@@ -2710,17 +2718,37 @@ Cold Fabrication
 
 Passive Thermal Regeneration
 
+### `cortex:logistics-power.choose` 454ed0ba
+
+an Energy or Propellant talent
+
 ### `cortex:logistics-power.parts.0` 3d3405af
 
 Overclock
+
+### `cortex:logistics-stock.choose` f34985b0
+
+a storage or Ice talent
 
 ### `cortex:logistics-exchange.name` 625e706d
 
 Knowledge Exchange
 
+### `cortex:logic-science.choose` c5953777
+
+a science talent
+
+### `cortex:logic-introspect.choose` d32cf7e2
+
+an Introspect talent
+
 ### `cortex:logic-exchange.name` 625e706d
 
 Knowledge Exchange
+
+### `cortex:rhetoric-ranks.choose` 33c57f5d
+
+an Insight or credit talent
 
 ### `cortex:rhetoric-exchange.name` 625e706d
 
@@ -2876,9 +2904,9 @@ Shipyard output +5%
 
 Rationalist ideology gain +20%
 
-### `cortex_effects:logic-introspect#0.text` c404df66
+### `cortex_effects:logic-introspect#0.text` e7316370
 
-Introspect yields +25% Insight
+Introspect yields +50% Insight
 
 ### `cortex_effects:logic-introspect#1.text` 58a83868
 
@@ -6032,9 +6060,9 @@ You keep Insight when you retire, and lose it when the timeline ends. The next t
 
 Points come from the Insight you hold, and spending one costs no Insight.
 
-### `panels:cortex.plan_loaded.text` 6c3af44d
+### `panels:cortex.plan_loaded.text` 1d1cb921
 
-A loaded talent setup is the plan: each new talent point goes to its next talent that can be taken, in its saved order. Respec ends it.
+{plan} is the talent setup you loaded. New talent points are spent on it for you: each goes to its next talent that can be taken, in its saved order. Respec ends it.
 
 ### `panels:cortex.draft.text` 4f456a37
 
@@ -6140,9 +6168,9 @@ starts at
 
 +1 Axiom from {name}
 
-### `panels:cortex.to_take.text` 4ee6804b
+### `panels:cortex.to_take.text` d08c9458
 
-to take
+{plan}: {count} to take
 
 ### `panels:cortex.active_now.text` 568c189a
 
@@ -6191,6 +6219,30 @@ Learned {name}
 ### `panels:cortex.unspent.text` 39afa357
 
 {count} unspent {points}
+
+### `panels:cortex.unspent_why.text` c734ecc8
+
+{count} unspent {points}: {why}
+
+### `panels:cortex.wait_complete.text` 2ae0d292
+
+{plan} is complete
+
+### `panels:cortex.wait_choose.text` 044557c0
+
+{plan} is waiting for you to choose {what}
+
+### `panels:cortex.wait_take.text` 63939b65
+
+{plan} is waiting for you to take the talent {talent}
+
+### `panels:cortex.wait_axioms.text` 17dc7e76
+
+{plan} is waiting for the Axioms to learn {theorem}
+
+### `panels:cortex.plan_unnamed.text` d9ab76c6
+
+Your plan
 
 ### `panels:resources.breakdown_empty.text` 00082c23
 

@@ -77,5 +77,6 @@ read. When this page nears the docs cap, the item adding a row moves the oldest 
 | 7447-7470 | 576 | 252 | waves | as 574's waves | the recommended Promote, paired with 574's |
 | 1-40 | 596 | 262 | tuning | `fleets_read` (hh-core `tests/scouts.rs`) | scouts alone, fleets 1-16: main fdc51a3e against three fire rates |
 | 7543-7742 | 596 | 262 | fresh | the same | main against the shipped 0.0032; `read` too on 7543-7582 |
+| 7743-7790 | 598 | 263 | fresh | T3, medium and skilled; T with 6 timelines, casual | base a90f1637 (262), every timeline from 2120, then talent points ×1.5 too, then the players' pace counted from 2120 (not kept) |
 
-Next free: 7743
+Next free: 7791

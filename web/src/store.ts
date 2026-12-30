@@ -793,7 +793,7 @@ function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load
     store.fall = { phase: v.saga.last_end.end.battles.length > 0 ? 'battle' : 'summary', summary: v.saga.last_end };
     store.wave = null;
     // Behind its battle and story the screen keeps the fallen timeline's last day, as a run
-    // summary keeps its run's (252: the new timeline's 2100, day 1 showed under the fight).
+    // summary keeps its run's (252: the new timeline's first day showed under the fight).
     // A run retired on the fall's tick has set it already.
     if (!store.backdrop && endedState) {
       backdropState = endedState;

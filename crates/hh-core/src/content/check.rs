@@ -868,6 +868,10 @@ impl Content {
                 (n.kind == NodeKind::Split) == (n.parts.len() >= 2),
                 format!("{w}: a split, and only a split, has parts"),
             );
+            need(
+                (n.kind == NodeKind::Split) == n.choose.is_some(),
+                format!("{w}: a split, and only a split, has `choose`"),
+            );
             if n.kind == NodeKind::Bridge {
                 let ends: Vec<_> = n.req.iter().filter_map(|r| cx.node(r)).collect();
                 need(

@@ -60,6 +60,10 @@ pub struct CortexNode {
     /// A split socket's parts' names (`null`: unnamed): one is picked.
     #[serde(default)]
     pub parts: Vec<Option<String>>,
+    /// A split socket in a few words, as "waiting for you to choose ..." reads it ("a science
+    /// talent", 598).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub choose: Option<String>,
     /// What messages call it: its name, or for an unnamed node its effect's text (built at load).
     #[serde(skip)]
     pub label: String,

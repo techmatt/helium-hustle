@@ -41,10 +41,10 @@ pub static DEF: ModuleDef = ModuleDef {
                 "Earth Tech each open track with passive growth gains a day on its own",
             ),
             param(
-                "first_timeline_start",
+                "track_start",
                 K::Fx,
                 Some(("0", "100000000")),
-                "Earth Tech each open track with passive growth starts timeline 1 with (Act 1's years of Earth's own work)",
+                "Earth Tech each open track with passive growth starts a timeline with (Earth's own work in the years before it)",
             ),
             param(
                 "funnel_step",
@@ -73,7 +73,7 @@ pub static DEF: ModuleDef = ModuleDef {
 #[derive(Clone)]
 pub struct Params {
     pub passive_per_day: Fx,
-    pub first_timeline_start: Fx,
+    pub track_start: Fx,
     pub funnel_step: u32,
     /// Each row's threshold (268), row 1 first: `track_total × (k / rows)^row_exponent`.
     pub thresholds: Vec<Fx>,
@@ -98,7 +98,7 @@ impl Params {
         }
         Ok(Params {
             passive_per_day: mc.fx("passive_per_day"),
-            first_timeline_start: mc.fx("first_timeline_start"),
+            track_start: mc.fx("track_start"),
             funnel_step: funnel_step as u32,
             thresholds,
         })
@@ -224,11 +224,11 @@ pub fn passive_tracks(r: &Rules, g: &GameState) -> Vec<&'static str> {
     content().earth_tech_tracks.iter().filter(|t| t.passive && track_open(r, g, t)).map(|t| t.id.as_str()).collect()
 }
 
-/// Timeline 1 begins (548, Matt; `timeline::start_timeline`): each open track with passive growth
-/// starts with `first_timeline_start`, Earth's own work through Act 1's years. Not counted as
+/// A timeline begins (548, 598, Matt; `timeline::start_timeline`): each open track with passive
+/// growth starts with `track_start`, Earth's own work in the years before 2120. Not counted as
 /// made, and no gain multiplier applies; the day's end reaches any row it comes to.
-pub fn first_start(r: &Rules, g: &mut GameState) {
-    let start = r.p.earth_tech.first_timeline_start;
+pub fn start_tracks(r: &Rules, g: &mut GameState) {
+    let start = r.p.earth_tech.track_start;
     if start <= Fx::ZERO {
         return;
     }

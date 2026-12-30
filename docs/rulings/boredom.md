@@ -84,7 +84,7 @@ rules themselves in [rules/boredom.md](../rules/boredom.md) and [rules/dream.md]
 - **Boredom resistance (Matt, 2026-12-15; 371).** It reads the **longest run ever in the career**, kept
   through falls and resets. Its cut to boredom growth is linear, 0% at the length of an idle run (no
   boredom tools, from the boredom phases in closed form) rising to 25% (Matt, Dec 15; 372) for a
-  run lasting the whole timeline to the arrival, clamped between. It is sized for the long arc
+  run lasting the whole timeline to the arrival (80 years since every timeline starts in 2120; Matt, 598), clamped between. It is sized for the long arc
   through Act 5, so it doing little in Act 2 is intended. It cuts all daily growth, base and commands', and stacks
   with the Theorems. Shown on the Retirement view ("Longest run: N years, M days · boredom growth
   −X%", its hover saying where it starts, its most and that it covers commands: 489) and in Stats' Active modifiers.

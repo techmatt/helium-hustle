@@ -425,7 +425,9 @@ fn entry_node(e: &str) -> &str {
 }
 
 /// The entries of `list` that `setup` doesn't hold, in order: a node's `k`th entry is held
-/// while the setup has `k` of its ranks; a Theorem's while it is learned.
+/// while the setup has `k` of its ranks; a Theorem's while it is learned. An entry the tree has
+/// no place for (no such talent, or past its ranks) is not one (598), nor is a split's that
+/// names no part where a later one does (a half picked by hand and saved before 598).
 pub fn unmet(list: &[String], setup: &CortexSetup) -> Vec<String> {
     let mut out = Vec::new();
     each_unmet(list, setup, |e| {
@@ -451,7 +453,7 @@ fn first_unmet(list: &[String], setup: &CortexSetup, mut pick: impl FnMut(&str) 
 /// Calls `f` with each of [`unmet`] in order until it returns true.
 fn each_unmet(list: &[String], setup: &CortexSetup, mut f: impl FnMut(&str) -> bool) {
     let mut seen: BTreeMap<&str, u32> = BTreeMap::new();
-    for e in list {
+    for (i, e) in list.iter().enumerate() {
         if content().cortex.theorem(e).is_some() {
             if !setup.theorems.contains(e) && f(e) {
                 return;
@@ -459,9 +461,13 @@ fn each_unmet(list: &[String], setup: &CortexSetup, mut f: impl FnMut(&str) -> b
             continue;
         }
         let id = entry_node(e);
+        let Some(n) = content().cortex.node(id) else { continue };
+        if names_no_part(n, e) && list[i + 1..].iter().any(|x| entry_node(x) == id && !names_no_part(n, x)) {
+            continue;
+        }
         let k = seen.entry(id).or_default();
         *k += 1;
-        if setup.rank(id) < *k && f(e) {
+        if setup.rank(id) < *k && *k <= n.ranks && f(e) {
             return;
         }
     }
@@ -735,6 +741,13 @@ fn swap_entries(list: &mut [String], from: &str, to: &str) {
     list.iter_mut().filter(|e| *e == from).for_each(|e| *e = to.to_string());
 }
 
+/// Whether entry `e` is split `n`'s and names none of its parts (598): one saved before `n`
+/// became a "Pick one", which no point can take until the player picks.
+fn names_no_part(n: &CortexNode, e: &str) -> bool {
+    let (id, part) = parse_entry(e);
+    n.kind == NodeKind::Split && id == n.id && part.is_none_or(|p| p as usize >= n.parts.len())
+}
+
 /// Adds a rank to a node in the build, or picks or switches a split socket's part (free
 /// once owned). A rank beyond the active one works as soon as it can ([`promote`]: now, or
 /// the first day a point frees); else it waits for the next retirement, funded by the
@@ -746,8 +759,13 @@ pub fn add(r: &Rules, g: &mut GameState, id: &str, part: Option<u32>) -> Result<
     }
     let n = node(id)?;
     // A switch of part changes its entries in place (290), in the build and the list.
-    if let (Some((from, to)), Some(l)) = (add_in(target_mut(g), n, part), g.career.cortex_auto.as_mut()) {
-        swap_entries(l, &from, &to);
+    let swap = add_in(target_mut(g), n, part);
+    if let Some(l) = g.career.cortex_auto.as_mut() {
+        if let Some((from, to)) = swap {
+            swap_entries(l, &from, &to);
+        }
+        // (598) The half picked fills the entry that named none: it isn't left waiting beside it.
+        l.iter_mut().filter(|e| names_no_part(n, e)).for_each(|e| *e = entry(n, part));
     }
     relist(g);
     promote(r, g);
@@ -965,6 +983,7 @@ pub fn respec(g: &mut GameState) -> Result<(), String> {
     *target_mut(g) = CortexSetup::default();
     g.career.cortex_plan_waits = true;
     g.career.cortex_auto = None;
+    g.career.cortex_auto_name = None;
     settle(g);
     Ok(())
 }

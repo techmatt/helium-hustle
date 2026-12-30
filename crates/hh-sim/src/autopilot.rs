@@ -570,7 +570,7 @@ mod tests {
         let mut ap = Autopilot::new(g, ms.clone(), DEFAULT_AGENT, Target::End, boost, 60_000, &[]).unwrap();
         // The calendar, tick by tick (216): nothing before the Telescope is done; then 2120 to the
         // arrival at 2200 (80 years), each retirement 8 years of it (358); every later
-        // timeline's runs from 2100 to the same arrival, Telescope or not.
+        // timeline's runs over the same years (598), Telescope or not.
         use hh_core::modules::projects::completed;
         use std::collections::BTreeMap;
         let r = hh_core::Rules::new(&c).unwrap();
@@ -617,10 +617,14 @@ mod tests {
                 if was.as_ref().is_some_and(|a| a.number != b.number) {
                     // 0 when the swarm ended the last at the day's end; 1 when
                     // the vault was spent during the day (that day counts).
-                    assert!(b.day <= 1, "a new timeline's countdown starts on its first day: {}", b.day);
+                    let day = b.day - hh_core::modules::timeline::first_day(&r);
+                    assert!(day <= 1, "a new timeline's countdown starts on its first day: {day}");
                     println!(
                         "clock: tick {} timeline {} begins (day {}): swarm in {} days",
-                        g.tick, b.number, b.day, b.arrival
+                        g.tick,
+                        b.number,
+                        b.day,
+                        b.arrival - b.day
                     );
                 }
             }

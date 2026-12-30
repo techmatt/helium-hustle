@@ -158,6 +158,8 @@ def contexts(texts):
             return FIELDS[f'messages:{row["id"]}']
         if stem == 'earth_tech_tracks':
             return FIELDS.get(f'{stem}:{rest.split(".", 1)[1]}', '')
+        if stem == 'cortex' and rest.endswith('.choose'):
+            return 'after "is waiting for you to choose", in the left column'
         if stem == 'cortex' and '.parts.' not in rest:
             return ''  # a talent's own name
         return PLAIN.get(stem, '')

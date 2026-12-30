@@ -71,6 +71,9 @@ export const CHART_MODES: { id: ChartMode; name: string }[] = [
 export type TimelineRow = {
   number: number;
   current: boolean;
+  /** The first year it draws: Act 1's (timeline 1), else its first run's (598: 2120; 2100 in one
+   * begun before that). */
+  from: number;
   segments: Segment[];
   /** Timeline 1's Act 1 band (before the calendar), else null. */
   act1: { from: number; to: number } | null;
@@ -84,7 +87,8 @@ export type TimelineRow = {
 };
 
 export type TimelineData = {
-  /** Every timeline begins in this year (the axis's start). */
+  /** The first year any timeline here draws (the past timelines' axis; the chart's starts at the
+   * earliest it draws: 598). */
   start: number;
   /** The swarm's arrival: one year, the same in every timeline. */
   arrival: number;
@@ -260,6 +264,7 @@ function rowOf(
   return {
     number,
     current: live !== null,
+    from: c.act1_days ? k.act1From : Math.floor(segs[0]?.start ?? k.act1To),
     segments: segs,
     act1: c.act1_days ? { from: k.act1From, to: k.act1To } : null,
     pins,
@@ -297,7 +302,7 @@ export function timelineFromView(v: View): TimelineData | null {
   const best = past.reduce<TimelineRow | null>((b, r) => (b === null || r.credits > b.credits ? r : b), null);
   const last = Math.max(now, ...[current, ...past].flatMap((r) => r.segments.map((s) => s.end)));
   return {
-    start: g.start_year,
+    start: Math.min(...[current, ...past].map((r) => r.from)),
     arrival: g.arrival_year,
     end: Math.max(g.arrival_year, Math.ceil(last)),
     now,

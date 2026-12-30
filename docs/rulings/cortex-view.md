@@ -23,6 +23,9 @@ shows as built: [ui/cortex.md](../ui/cortex.md).
   as paused.
 - **The view (Matt).** The Cortex mock becomes the real takeover view, keeping its look, wired
   to the engine's state; Insight shows in Resources with an "Insight to next talent point" meter (Matt, Dec 13; 355), and under it "N unspent points" while any are free in the build (Matt, Dec 15; 373: nothing at 0).
+  **With a plan loaded the line says why (Matt, Dec 30; 598):** "1 unspent point: Dreaming is complete", or the
+  talent the player must act on ("Dreaming is waiting for you to choose a science talent"). The Cortex's
+  "Dreaming: 6 to take" names the plan, and its hover says new points are spent on it for you.
   **Less text (Matt, Dec 15; 373):** a talent's tooltip heads with its name only, in its
   sector's color (no sector or layout line); an end node's cost line says it grants an Axiom.
   **Axioms shown by branch (Matt, Dec 18; 404; Dec 19; 408):** an **Available Axioms** box

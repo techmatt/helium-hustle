@@ -437,7 +437,7 @@ fn conscience_vote_has_a_year_and_three_platforms_none() {
     let r = rules();
     let mut g = act2(&r);
     let C::ProjectsCompleted { projects, by_year: Some(by) } = &entry("conscience_vote").condition else { panic!() };
-    assert_eq!(*by, 2180);
+    assert_eq!(*by, 2190);
     for p in projects {
         g.career.projects.completions.insert(p.clone(), 1);
     }

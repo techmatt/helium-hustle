@@ -41,9 +41,9 @@ export function TimelineSummary({ s }: { s: Store }) {
           <p><PanelLine id="timeline.super_next" vars={{ number: sum.end.number + 1 }} /></p>
         ) : sum.end.outcome === 'won' ? (
           // 232 (Matt, message 7409): the mothership's fall ends the timeline too.
-          <p><PanelLine id="timeline.won_next" vars={{ number: sum.end.number + 1, start_year: v.saga.start_year }} /></p>
+          <p><PanelLine id="timeline.won_next" vars={{ number: sum.end.number + 1, start_year: v.saga.act2_year }} /></p>
         ) : (
-          <p><PanelLine id="timeline.fell_next" vars={{ number: sum.end.number + 1, start_year: v.saga.start_year }} /></p>
+          <p><PanelLine id="timeline.fell_next" vars={{ number: sum.end.number + 1, start_year: v.saga.act2_year }} /></p>
         )}
         <EndSummaryBody v={v} sum={sum} />
         {/* Read before it goes: the second click of a double-click on the arrival's Continue

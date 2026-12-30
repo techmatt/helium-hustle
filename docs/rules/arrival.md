@@ -68,7 +68,7 @@ if it lost no more, and a wave's damage mostly meets the next one. Only AEGIS me
 **The mothership destroyed** (the last wave beaten): the timeline ends `won` (Matt, message
 7409: the Act 2 ending forces a temporal reset, as a fall does). The `battle_won` condition
 holds from then on (Silence the Resonator, [events.md](events.md)), so the next
-timeline starts in Act 3, from 2100.
+timeline starts in Act 3.
 
 **No retirement from the arrival** (a retired AI is brought back online).
 

@@ -1412,7 +1412,7 @@ export interface NextRunView {
 /** A timeline (hh-core `state::Timeline`): the calendar and the swarm's arrival. */
 export interface TimelineView {
   number: number;
-  /** The calendar day: days since the first day of the start year (timeline 1 starts at Act 2's year); each retirement's gap counts too. */
+  /** The calendar day: days since the first day of the start year (every timeline starts at Act 2's year); each retirement's gap counts too. */
   day: number;
   /** The calendar day the swarm arrives. */
   arrival: number;
@@ -1647,7 +1647,7 @@ export interface EarthTechView {
    * first (`source` own), then each project's (its id), the Cortex's (448: cortex) and the
    * Rationalist rank's (515: rationalist). */
   own_sources: { source: string; name: string; per_day: Fx }[];
-  /** (548) Timeline 1: the Earth Tech each of `tracks` (names) started with, made by `year`. */
+  /** (548) The Earth Tech each of `tracks` (names) started the timeline with, made by `year`; null in one begun from 2100. */
   start: { points: Fx; year: number; tracks: string[] } | null;
   from_funnel: Fx;
   from_proving_grounds: Fx;
@@ -1779,6 +1779,13 @@ export interface CortexPlanView {
   theorems: { id: string; learned: boolean; can_learn: boolean; number: number | null }[];
 }
 
+/** (598) Why the loaded talent setup spends none of the free points (hh-core `PlanWait`). */
+export type PlanWait =
+  | { kind: 'complete' }
+  | { kind: 'choose'; what: string }
+  | { kind: 'take'; talent: string }
+  | { kind: 'axioms'; theorem: string };
+
 /** The Cortex (hh-core `view::cortex`, docs/rules/cortex.md): null until its unlock. */
 export interface CortexView {
   insight: Fx;
@@ -1810,8 +1817,9 @@ export interface CortexView {
   earth_tech_points: { name: string; points: number }[];
   /** A free point some open talent could take: the nav tile's green dot (290). */
   spendable: boolean;
-  /** A loaded loadout's list is the plan (290): entries not yet taken, the next one's name. */
-  auto: { waiting: number; next: string | null } | null;
+  /** A loaded setup's list is the plan (290): `waiting` entries not yet taken, the `next` one's name,
+   * the `name` of the setup it was loaded from and why free points stay unspent (`wait`; 598). */
+  auto: { name: string | null; wait: PlanWait | null; waiting: number; next: string | null } | null;
   next_cost: Fx;
   next_progress: Fx;
   to_next: Fx;
@@ -1841,9 +1849,9 @@ export interface SagaView {
   arrival_year: number | null;
   /** The arrival's day in its year, 1-based (258: the Countdown's date line). */
   arrival_day: number | null;
-  /** The calendar's first year (every later timeline starts on it). */
+  /** The calendar's first year (calendar day 0; Act 1 spans it to `act2_year`). */
   start_year: number;
-  /** The year timeline 1's calendar starts in (Act 1 spans the years before). */
+  /** The year every timeline starts in. */
   act2_year: number;
   days_per_year: number;
   /** Years a retirement costs. */

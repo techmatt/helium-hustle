@@ -48,8 +48,8 @@ Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md); the rows as built: 
   room for later acts to escalate, so Earth's base, `track_total`, `record_focus_max`
   and `record_focus_half` stay as they are (447's pick, a higher Focus
   maximum and shorter tracks, refused).
-- **Timeline 1's start (Matt, Dec 28; 548).** Industry, Aerospace and Society start Act 2 with 50,000 in
-  timeline 1, for Act 1's 20 years; Fringe and later timelines start at 0. It is Earth's own work: not
+- **Every timeline's start (Matt, Dec 28; 548; every timeline since Dec 30, 598).** Industry, Aerospace and
+  Society start with 50,000, for the 20 years before 2120; Fringe starts at 0. It is Earth's own work: not
   counted as made, times no gain key. *Aim:* with nothing sent, row 1 comes in the first Act 2 run's
   retirement gap, so the second run opens with its picks. Timeline 1 still always falls.
 

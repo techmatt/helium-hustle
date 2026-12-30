@@ -25,15 +25,14 @@ Humanist's rank-5 project) adds circuits to its cost and a small boredom relief,
 **Insight** is a resource (uncapped, `insight`). Nothing spends it; once ATLAS is met,
 the share of new Insight the player sets (0% unless set) goes to his price first ([atlas.md](atlas.md), *Appeasement*). **Talent points** are a
 function of the Insight held: point *n* (0-based) costs `point_base` × `point_growth`ⁿ
-(`Fx::pow_int`, exact; the base set from a timeline's played days, 295:
+(`Fx::pow_int`, exact; the pace:
 [../scaffold-cortex.md](../scaffold-cortex.md)), and the points earned are the most whose costs sum to at most the
 Insight held (at most 1,000, fixed in code: far past the tree's ranks), plus a paid
 achievement row's `talent_points` (Hands-free runs' +1, every timeline: [achievements.md](achievements.md)),
 plus one for each Axiom node held (513: `earth_tech::talent_points`, gone with the timeline),
-plus `unlock_points` (1) once the Cortex is open: Artificial Cognition's first completion
-leaves a point to spend at once, kept for good (`cortex::bonus_points`), plus each completed
-quest's `talent_points` unlock (299: Know Thyself's +1, kept for good, counted even while the
-Cortex is locked: [events.md](events.md)). Spending a point
+plus `unlock_points` (1) once the Cortex is open: kept for good
+(`cortex::bonus_points`), plus each completed quest's `talent_points` unlock (299: Know Thyself's +1,
+kept for good, counted even while the Cortex is locked: [events.md](events.md)). Spending a point
 consumes nothing, so any respec is free (it waits for the retirement: *Switching*).
 
 **The tree** (`content/cortex.json`, rows of `type` sector, node or theorem): five sectors,
@@ -122,8 +121,11 @@ setup; a setup bigger than the points held loads. It empties the build
 its first entry the build can take is taken, entries skipped earlier tried again each time
 (`cortex::fill`, at each Cortex action, a run's start and each day step 14); each added rank then works by
 *Switching*'s rule. When a point is earned later the next entry is taken by itself. A hand take after a load appends to
-the list, a hand removal drops its entry, a respec empties it and ends auto-spending; the list
-ends with the timeline.
+the list, or fills an entry that named no half of its "Pick one" (598; saving then writes the half); a hand removal drops its
+entry, a respec empties it and ends auto-spending; the list
+ends with the timeline. An entry the tree has no place for is skipped and not counted (598). While points sit
+free and the list can take nothing, `cortex::plan_wait` says why: the plan is complete, or it waits for a half
+to be picked (the row's `choose`), for a talent it doesn't list (the nearest one toward its next entry), or for Axioms.
 
 **Planner** (432; the view: [../ui/cortex.md](../ui/cortex.md)). A plan is a setup the client
 holds, in no game state. `cortex::plan_edit` (wasm `cortex_plan`) applies one edit (add,
@@ -164,7 +166,7 @@ Insight record, [timeline-records.md](timeline-records.md)).
 | Param | Baseline | Range | Meaning |
 |---|---|---|---|
 | `point_base` | 875 | 0.000001 to 1000000000 | Insight the first talent point costs (a in a × r^n). |
-| `point_growth` | 1.15 | 1 to 10 | Each talent point costs this times the one before (r in a × r^n). |
+| `point_growth` | 1.5 | 1 to 10 | Each talent point costs this times the one before (r in a × r^n). |
 | `unlock_points` | 1 | 0 to 100 | Talent points Artificial Cognition's first completion gives, kept for good (every later timeline has them from its start). |
 | `timeline_carry` | 0.2 | 0 to 1 | Fraction of the Insight record (times its timeline's wave bonus) a new timeline starts with. |
 <!-- /params -->
@@ -172,9 +174,6 @@ Insight record, [timeline-records.md](timeline-records.md)).
 ## Content
 
 `content/cortex.json` (sectors, nodes, Theorems), `content/cortex_effects.json`; the
-`insight` resource, the Introspect command, the Artificial Cognition project and quest. Fixed in code
-(`cortex.rs`): `insight`, the `introspect` flag, `insight_yield_mult` and the
-talent keys; in
-`earth_tech::gain_mult`, the four track keys.
+`insight` resource, the Introspect command, the Artificial Cognition project and quest.
 The web view draws each node from `web/src/ui/cortexLayout.ts` by id (a check in
 `npm test`, not the Rust lanes, holds its ids and lines to content's: run it after a tree edit).

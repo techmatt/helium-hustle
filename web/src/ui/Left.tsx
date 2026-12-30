@@ -15,6 +15,7 @@ import { Chip, NavIcon } from './icons';
 import { navSlots } from './navSlots';
 import { DOT_TEXT, shortOfFuelText, tileFlags } from './padState';
 import { resHelp, tip, buttonTip } from './helpText';
+import { planWaitText } from './planWait';
 import { FIRST_GROUP } from './resourceOrder';
 import { panelText } from '../panelText';
 
@@ -254,9 +255,12 @@ export function Left({
 
 /** Under Insight in Resources: the Insight still to go to the next talent point, as a meter
  * (the engine's numbers, View.cortex; 223), and under it the unspent points when there are
- * any (Matt, Dec 15; 373: "4 unspent points", nothing at 0). */
+ * any (Matt, Dec 15; 373: "4 unspent points", nothing at 0), with why while a talent setup is
+ * loaded (598). */
 function InsightMeter({ cx }: { cx: CortexView }) {
   const cost = Number(cx.next_cost);
+  const unspent = { count: cx.free, points: cx.free === 1 ? 'point' : 'points' };
+  const why = planWaitText(cx);
   const pct = cost > 0 ? Math.min(100, (100 * Number(cx.next_progress)) / cost) : 0;
   return (
     <tr class="res-meter" data-res-meter="insight" {...tip(panelText('resources.talent_points', { free: cx.free, points: cx.points }))}>
@@ -267,7 +271,7 @@ function InsightMeter({ cx }: { cx: CortexView }) {
         </span>
         {cx.free > 0 && (
           <div class="res-meter-unspent small" data-testid="insight-unspent">
-            <PanelLine id="cortex.unspent" vars={{ count: cx.free, points: cx.free === 1 ? 'point' : 'points' }} />
+            {why ? <PanelLine id="cortex.unspent_why" vars={{ ...unspent, why }} /> : <PanelLine id="cortex.unspent" vars={unspent} />}
           </div>
         )}
       </td>

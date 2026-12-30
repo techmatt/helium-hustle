@@ -43,12 +43,12 @@ Every talent costs 1 point a rank, and has 1 rank unless its row says more. A bl
 |---|---|---|---|
 | 1 |  | +3 processors | the core |
 | 1 |  | +2 Science a day | the core |
-| 2 |  | Rationalist ideology gain +20% | "+3 processors" or "Introspect yields +25% Insight / Introspect also produces 0.1 Science" |
-| 2 |  | Pick one: Science gain +20% **or** Buy Science costs 10 credits | "+3 processors" or "+2 Science a day" or "Introspect yields +25% Insight / Introspect also produces 0.1 Science" or "All research costs 20% less" |
-| 3 |  | Pick one: Introspect yields +25% Insight **or** Introspect also produces 0.1 Science | "Rationalist ideology gain +20%" or "Science gain +20% / Buy Science costs 10 credits" or the bridge Lean grid or "Run Simulations also yields 0.25 Insight" or "Science and Circuit Board contributions to global projects +25%" |
+| 2 |  | Rationalist ideology gain +20% | "+3 processors" or "Introspect yields +50% Insight / Introspect also produces 0.1 Science" |
+| 2 |  | Pick one: Science gain +20% **or** Buy Science costs 10 credits | "+3 processors" or "+2 Science a day" or "Introspect yields +50% Insight / Introspect also produces 0.1 Science" or "All research costs 20% less" |
+| 3 |  | Pick one: Introspect yields +50% Insight **or** Introspect also produces 0.1 Science | "Rationalist ideology gain +20%" or "Science gain +20% / Buy Science costs 10 credits" or the bridge Lean grid or "Run Simulations also yields 0.25 Insight" or "Science and Circuit Board contributions to global projects +25%" |
 | 3 |  | All research costs 20% less | "Science gain +20% / Buy Science costs 10 credits" or the bridge Peer review or "Science and Circuit Board contributions to global projects +25%" |
-| 4 |  | Run Simulations also yields 0.25 Insight | "Introspect yields +25% Insight / Introspect also produces 0.1 Science" or Knowledge Exchange |
-| 4 |  | Science and Circuit Board contributions to global projects +25% | "Introspect yields +25% Insight / Introspect also produces 0.1 Science" or "All research costs 20% less" or Knowledge Exchange |
+| 4 |  | Run Simulations also yields 0.25 Insight | "Introspect yields +50% Insight / Introspect also produces 0.1 Science" or Knowledge Exchange |
+| 4 |  | Science and Circuit Board contributions to global projects +25% | "Introspect yields +50% Insight / Introspect also produces 0.1 Science" or "All research costs 20% less" or Knowledge Exchange |
 | 5 | Knowledge Exchange | Earth's scientists make 3 more Earth Tech a day | "Run Simulations also yields 0.25 Insight" or "Science and Circuit Board contributions to global projects +25%" or "Industry gain +10%" |
 | 6 | Capstone | Industry gain +10%; gives 1 Logic Axiom | Knowledge Exchange |
 
@@ -88,7 +88,7 @@ Each joins two neighboring branches: the talent at either end opens it, and it t
 | Name | Effect | One end | Other end |
 |---|---|---|---|
 | Calm industry | Building Energy upkeep 15% lower | Serenity's "ATLAS asks for 25% less Insight" | Logistics' Passive Thermal Regeneration |
-| Lean grid | Data Centers cost 25% less | Logistics' "Overclock / Propellant output +50%" | Logic's "Introspect yields +25% Insight / Introspect also produces 0.1 Science" |
+| Lean grid | Data Centers cost 25% less | Logistics' "Overclock / Propellant output +50%" | Logic's "Introspect yields +50% Insight / Introspect also produces 0.1 Science" |
 | Peer review | Funding ideologies costs 20% less | Logic's "All research costs 20% less" | Rhetoric's "Every Fund also adds 0.5 Society Earth Tech" |
 | Patriotic cover | Speculator waves are 3% smaller per positive Nationalist rank | Rhetoric's "Each Promote also removes 0.2 speculators from that good" | Vigilance's "Proving Grounds make 0.5 more Earth Tech a day" |
 | Long watch | Alert level grows 25% faster during a retirement | Vigilance's "Alert level grows 10% faster" | Serenity's "Introspect costs 50% less Energy" |

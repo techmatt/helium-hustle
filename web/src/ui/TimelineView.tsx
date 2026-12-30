@@ -236,9 +236,10 @@ function Chart({
   const W = Math.max(width, 400);
   const x0 = GUTTER;
   const x1 = W - PAD_R;
-  const X = (y: number) => yearX(y, d.start, d.end, x0, x1);
   const cur = d.current;
   const best = compare ? d.best : null;
+  const from = Math.min(cur.from, best?.from ?? cur.from);
+  const X = (y: number) => yearX(y, from, d.end, x0, x1);
   const cmpY = BAR_Y + BAR_H + 4;
   const chartY = cmpY + (best ? CMP_H + 10 : 4) + 8;
   const pinY = chartY + CHART_H + 14 + PIN_H / 2;
@@ -254,7 +255,7 @@ function Chart({
   const nowBeside = nowX + (nowText.length * CHAR_W) / 2 + 6 > arrivalLeft;
   const step = W < 700 ? 20 : 10;
   const ticks: number[] = [];
-  for (let t = d.start; t <= d.arrival; t += step) ticks.push(t);
+  for (let t = from; t <= d.arrival; t += step) ticks.push(t);
   // The chart: the mode's lines over the current timeline (and the best past one, dashed).
   const series = (r: TimelineRow) => {
     const k = mode === 'ideology' ? d.axes.length : 1;
@@ -283,7 +284,7 @@ function Chart({
     const svg = (e.currentTarget as SVGElement).ownerSVGElement;
     if (!svg) return;
     const px = e.clientX - svg.getBoundingClientRect().left;
-    const year = d.start + ((px - x0) / (x1 - x0)) * (d.end - d.start);
+    const year = from + ((px - x0) / (x1 - x0)) * (d.end - from);
     const p = pointAt(cur.points, year);
     if (!p || Math.abs(X(p.year) - px) > 30) return setHover(null);
     setHover({ card: { kind: 'point', p, best: best ? pointAt(best.points, p.year) : null }, ...at(e) });

@@ -10,15 +10,17 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
 - **Introspect (Matt).** A program instruction: a small Insight yield and an energy cost each
   run (one per processor running it, 430). Its rate comes from how many processors point at it, so it competes with
   programs.
-- **Insight is the raw resource (Matt).** Talent point n costs a·rⁿ Insight (placeholders,
-  r = 1.15). Talent points are a function of total Insight: spending them never consumes
+- **Insight is the raw resource (Matt).** Talent point n costs a·rⁿ Insight (a = 875;
+  r = 1.5, Matt, Dec 30; 598). Talent points are a function of total Insight: spending them never consumes
   Insight, so respec is free. Each node costs 1 point per rank.
-- **The point pace (Matt, Dec 8; 295).** About 10 talent points a
-  timeline under conservative assumptions: one processor running only Introspect through
-  every played day of a full timeline, no yield bonuses (the unlock's point on top). `a` is
-  set so that much Insight buys 10 points, measured on the sim player's timelines 2 and 3 and
-  rounded to a clean number ([scaffold-cortex.md](../scaffold-cortex.md)). If it proves
-  too strong, Matt nerfs it later.
+- **The point pace (Matt, Dec 30; 598, replacing 295's about 10 points).** Each point costs 50% more
+  than the last. One processor on Introspect through every played day of a timeline, no yield bonuses,
+  earns about 5 points, 7 with the two free ones (the unlock's and Know Thyself's); Matt's own timeline 1 (69,800
+  Insight, about three processors with +80% yield: 20 points at the old price) would have had 11.
+  *Why:* 20 points by 2197 of timeline 1 took him little effort. The relations:
+  [scaffold-cortex.md](../scaffold-cortex.md).
+- **Logic's Insight talent gives +50% (Matt, Dec 30; 598; was +25%):** with each point half as dear again,
+  ×1.5 Insight buys about one more point at any income, which is what the talent costs.
 - **The unlock's point (Matt, Dec 7; 290).** Artificial Cognition's first completion gives
   one free talent point (`unlock_points`), kept for good, so the Cortex opens with a point to
   spend. The Cortex tile shows a green dot while an unspent point could go to an open talent.
@@ -28,8 +30,8 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
 - **What carries (Matt).** All Insight is kept across retirements; a retirement never touches
   the Cortex. A fall resets the Cortex and Insight. A third timeline record (beside credits and
   ideology, same strip) carries f × the best timeline's Insight into each new timeline (in
-  config; later Earth Tech upgrades raise it). *(Matt, Dec 8; 295, replacing 5%)* f = 20%, so
-  at least a few of the pace's points carry into the next timeline (about 3).
+  config; later Earth Tech upgrades raise it). *(Matt, Dec 8; 295, replacing 5%)* f = 20%:
+  at the pace above about 2 points carry into the next timeline.
   - "The best timeline's Insight" is the Insight **made** in it, none it started with (Matt, Dec 27;
     534): [act2.md](act2.md), *Carried is never gained*.
 - **The unlock (Matt, Dec 5; 258).** The first completion of the

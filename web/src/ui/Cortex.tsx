@@ -29,6 +29,7 @@ import { CSS } from './cortexCss';
 import { BEZEL_IN, BEZEL_OUT, CORONA, CORONA_IN, FIELD, TICKS, f1, pt } from './cortexDecor';
 import { axiomHelp, tip } from './helpText';
 import { TalentsLibrary } from './TalentsLibrary';
+import { planName, planWaitText } from './planWait';
 import { overlay, planEdit, planNumbers, planView, planner } from './cortexPlanner';
 import { Diamond } from './icons';
 
@@ -353,9 +354,9 @@ function Cortex({ s }: { s: Store }) {
           <span
             class="cx-queued"
             data-testid="cortex-plan"
-            {...tip(panelText('cortex.plan_loaded'))}
+            {...tip([planWaitText(cx), panelText('cortex.plan_loaded', { plan: planName(cx) })].filter(Boolean).join('\n'))}
           >
-            Plan: <b>{cx.auto.waiting}</b> <span class="cx-dim"><PanelLine id="cortex.to_take" /></span>
+            <PanelLine id="cortex.to_take" vars={{ plan: planName(cx), count: <b>{cx.auto.waiting}</b> }} />
             {cx.auto.next ? (
               <>
                 <span class="cx-dim">, next</span> {cx.auto.next}

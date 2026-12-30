@@ -17,7 +17,7 @@ built: [rules/production.md](../rules/production.md); the battle they feed:
   (`hh-sim battle`'s fleets) builds by the same rule.
 - **Shipyard output (Matt, Dec 5; 255; [rules/production.md](../rules/production.md)).**
   Its own curve, X + Y × (years since 2100), by the calendar, so a given year's production is
-  the same in every timeline; it no longer comes from Earth Tech track points. The alert level
+  the same in every timeline (kept when timelines moved to 2120: Matt, 598); it no longer comes from Earth Tech track points. The alert level
   still sets the warship share. **Upgrades are level multipliers** on the whole figure at once
   (Total Mobilization ×1.5): production = (X + Y × years) × level multipliers, each source a line
   in the Space screen's production dropdown (255's growth rows, which multiplied Y from the day

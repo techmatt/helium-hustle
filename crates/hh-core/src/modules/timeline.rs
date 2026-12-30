@@ -33,8 +33,8 @@ pub static DEF: ModuleDef = ModuleDef {
     variants: &[VariantDef {
         name: "draft",
         params: &[
-            param("start_year", K::Int, Some(("0", "100000")), "the calendar's first year: every timeline after the first starts on its first day"),
-            param("act2_year", K::Int, Some(("0", "100000")), "the year Act 2 starts in timeline 1 (Act 1, uncounted, spans the years before it)"),
+            param("start_year", K::Int, Some(("0", "100000")), "the calendar's first year: Act 1, uncounted, spans it to act2_year, and shipyard output grows from it"),
+            param("act2_year", K::Int, Some(("0", "100000")), "the year every timeline starts in, on its first day (timeline 1's: the reveal, Act 2's start)"),
             param("arrival_year", K::Int, Some(("0", "100000")), "the swarm arrives on the first day of this year, the same date in every timeline (before entanglement)"),
             param("entangle_mult", K::Fx, Some(("1", "100")), "the swarm's strength once it learns entanglement (after the first false victory)"),
             param("repel_science", K::Fx, Some(("0", "100000000")), "Earth Tech made this timeline that repels the swarm once, from Act 3"),
@@ -122,6 +122,11 @@ pub fn day_of_year(r: &Rules, year: i64) -> u64 {
     ((year - r.p.timeline.start_year).max(0) * r.p.economy.days_per_year) as u64
 }
 
+/// The calendar day every timeline starts on: `act2_year`'s first (598, Matt).
+pub fn first_day(r: &Rules) -> u64 {
+    day_of_year(r, r.p.timeline.act2_year)
+}
+
 /// `days` days as fractional years (`days_per_year` to the year, floored to an `Fx`).
 pub fn years(r: &Rules, days: u64) -> Fx {
     Fx::from_int(days as i64).mul_ratio(1, r.p.economy.days_per_year)
@@ -205,19 +210,19 @@ pub fn beats_met(r: &Rules, g: &GameState) -> usize {
         .sum()
 }
 
-/// Starts timeline `number`. Its calendar runs from `start_year`'s first day,
-/// but timeline 1's, which starts at the reveal in `act2_year`. The swarm
+/// Starts timeline `number`. Its calendar runs from `act2_year`'s first day ([`first_day`];
+/// 598), timeline 1's from the reveal. The swarm
 /// arrives on `arrival_year`'s first day, every timeline: nothing pushes it.
 /// Only entanglement (after the draft false victory) brings it sooner, by its
-/// strength; a super timeline's is its own `super_arrival_days`.
+/// strength; a super timeline's comes its own `super_arrival_days` after its start.
 fn start_timeline(r: &Rules, g: &mut GameState, number: u32, super_timeline: bool) {
     let p = &r.p.timeline;
     let strength = strength(r, g);
     // Timeline 1 starts the eve of `act2_year`: the tick that starts it moves it a day, so
-    // the run Act 1's end opens reads 2120, day 1 on its day 0 (288).
-    let day = if number == 1 { day_of_year(r, p.act2_year).saturating_sub(1) } else { 0 };
+    // the run Act 1's end opens reads 2120, day 1 on its day 0 (288), as every later one's does.
+    let day = if number == 1 { first_day(r).saturating_sub(1) } else { first_day(r) };
     let arrival = if super_timeline {
-        p.super_arrival_days
+        day.saturating_add(p.super_arrival_days)
     } else {
         let base = Fx::from_int(day_of_year(r, p.arrival_year) as i64);
         (base / strength).floor_int().max(0) as u64
@@ -240,9 +245,7 @@ fn start_timeline(r: &Rules, g: &mut GameState, number: u32, super_timeline: boo
             .collect();
     }
     g.saga.timeline = Some(t);
-    if number == 1 {
-        super::earth_tech::first_start(r, g);
-    }
+    super::earth_tech::start_tracks(r, g);
     crate::chronicle::timeline_start(r, g);
     g.note("timeline", &format!("timeline_{number}"));
 }
@@ -364,7 +367,7 @@ fn timeline_end(r: &Rules, g: &GameState, outcome: &str) -> TimelineEnd {
     }
 }
 
-/// The mind goes back to its first moment (the temporal reset): the career
+/// The mind goes back to 2120 (the temporal reset): the career
 /// hard-resets to run 1 of a new timeline. What a retirement wipes goes, and
 /// with it the calendar, ideology, ATLAS's cycle, Earth Tech and
 /// `timeline`-scope projects, and research back to its start (219:
@@ -436,6 +439,7 @@ fn end_timeline(r: &Rules, g: &mut GameState, outcome: &str) {
         cortex_plan: None,
         cortex_plan_waits: false,
         cortex_auto: None,
+        cortex_auto_name: None,
         cortex_draft: None,
         // 376: what the Programs editor lists, kept through falls as the library is.
         unlocked: c.unlocked,

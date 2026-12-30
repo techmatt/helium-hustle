@@ -362,7 +362,7 @@ fn the_level_off_hovers_state_the_params() {
     );
     assert_eq!(
         v.next_run.resistance_hint,
-        "Your longest run cuts boredom once it passes 4.6 years, and by 25% at most, at 100 years. The cut covers both the daily growth and what your commands add."
+        "Your longest run cuts boredom once it passes 4.6 years, and by 25% at most, at 80 years. The cut covers both the daily growth and what your commands add."
     );
 }
 

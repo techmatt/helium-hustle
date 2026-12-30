@@ -18,10 +18,11 @@ takes it, and re-funding it brings back its passive and its Alert ([projects-row
 **The calendar.** From the reveal a **timeline** runs: its number, its Earth Tech
 ([earth_tech.md](earth_tech.md)) and its
 calendar day, `Timeline.day`, counted from the first day of `start_year` (2100). The year is
-`start_year + day / days_per_year` (economy's 365): a day is still a tick. Timeline 1 starts
-at the reveal (step 17 of the reveal's tick, after Act 1's end retired the run) on the eve
-of `act2_year` (2120), then moves a day as every timeline start does, so Act 2's first
-run's day 0 reads 2120, day 1, with Earth's tracks begun ([earth_tech.md](earth_tech.md), *When*); every later timeline starts on day 0, 2100. (A CompleteQuest
+`start_year + day / days_per_year` (economy's 365): a day is still a tick. **Every timeline
+starts in `act2_year` (2120, day 1; 598, Matt; `timeline::first_day`)**, 80 years before the arrival, with
+Earth's tracks begun ([earth_tech.md](earth_tech.md), *When*). Timeline 1 starts at the reveal (step 17
+of the reveal's tick, after Act 1's end retired the run) on the eve, then moves a day as that step does,
+so Act 2's first run's day 0 reads 2120, day 1. (A CompleteQuest
 cheat that finishes the Telescope runs that last step itself, so the same holds.) Act 1 has no
 calendar (the UI dates it 2100 to 2120): its end's gap moves none, as no timeline exists yet
 (`timeline::on_retire` returns), and a player who never finishes the Telescope never reaches
@@ -41,7 +42,7 @@ arrival's day (repair, the wave due: arrival.md).
 **The arrival** is a fixed date: `arrival_year`'s (2200) first day, the same in every
 timeline. Nothing pushes it. Once the swarm has learned entanglement (draft, below) the
 arrival day is divided by its strength, `entangle_mult`; a super timeline's is
-`super_arrival_days`. It is never before the timeline's first day plus one.
+`super_arrival_days` after its first day. It is never before the timeline's first day plus one.
 
 **The swarm arrives.**
 
@@ -130,14 +131,14 @@ days out of the timeline's credits, investment and Insight records ([cheats.md](
 <!-- params:timeline -->
 | Param | Baseline | Range | Meaning |
 |---|---|---|---|
-| `start_year` | 2100 | 0 to 100000 | The calendar's first year: every timeline after the first starts on its first day. |
-| `act2_year` | 2120 | 0 to 100000 | The year Act 2 starts in timeline 1 (Act 1, uncounted, spans the years before it). |
+| `start_year` | 2100 | 0 to 100000 | The calendar's first year: Act 1, uncounted, spans it to act2_year, and shipyard output grows from it. |
+| `act2_year` | 2120 | 0 to 100000 | The year every timeline starts in, on its first day (timeline 1's: the reveal, Act 2's start). |
 | `arrival_year` | 2200 | 0 to 100000 | The swarm arrives on the first day of this year, the same date in every timeline (before entanglement). |
 | `entangle_mult` | 1.5 | 1 to 100 | The swarm's strength once it learns entanglement (after the first false victory). |
 | `repel_science` | 3000 | 0 to 100000000 | Earth Tech made this timeline that repels the swarm once, from Act 3. |
 | `return_days` | 600 | 1 to 10000000 | Calendar days until a repelled swarm returns. |
 | `super_tachyon` | 3000 | 0 to 100000000 | Tachyon in the vault a super timeline spends. |
-| `super_arrival_days` | 36500 | 1 to 10000000 | Calendar days to the swarm in a super timeline. |
+| `super_arrival_days` | 29200 | 1 to 10000000 | Calendar days to the swarm in a super timeline. |
 | `super_carry` | credits 0.25, dyson_material 1, neodymium 1 | 0 to 1 | Fraction of each resource a super timeline's retirement keeps for the next run. |
 | `record_credit_scale` | 1000000 | 1 to 1000000000000 | The credit record's multiplier is (1 + C / this) ^ `record_credit_power`, C a timeline's credits before the record's own multiplier. |
 | `record_credit_power` | 0.35 | 0 to 1 | The power the credit record grows by: it slows, and never stops. |

@@ -10,11 +10,12 @@ use crate::modules::{cortex, timeline};
 use crate::state::{CortexSetup, Entry, TalentSetup};
 use crate::GameState;
 
-/// The curve these tests count Insight on (a = 10, the baseline's before 290) and no unlock
+/// The curve these tests count Insight on (a = 10, r = 1.15, the baseline's before 290) and no unlock
 /// point, so each count is the Insight's alone; the baseline's own numbers are tested below.
 fn rules() -> crate::Rules {
     let cfg = super::baseline_with(&[
         ("cortex", "point_base", serde_json::json!("10")),
+        ("cortex", "point_growth", serde_json::json!("1.15")),
         ("cortex", "unlock_points", serde_json::json!(0)),
     ]);
     crate::Rules::new(&cfg).unwrap()
@@ -81,7 +82,7 @@ fn introspect_yields_insight_scaled_by_talents_not_its_cost() {
     add(&r, &mut g, "logic-introspect", Some(0)).unwrap();
     let c = crate::content().command("introspect").unwrap();
     let (costs, made) = crate::modules::programs::flows(&r, &g, c);
-    assert_eq!(made["insight"], f("1.25"), "Introspect yields +25% Insight");
+    assert_eq!(made["insight"], f("1.5"), "Introspect yields +50% Insight");
     assert_eq!(costs["energy"], f("2"), "the yield, not the cost");
     add(&r, &mut g, "serenity-cap", None).unwrap();
     add(&r, &mut g, "serenity-humanist", None).unwrap();
@@ -455,8 +456,8 @@ fn start_of_run_talents_pay_once_a_run_and_a_readd_cancels_a_removal() {
     assert!(e.text.contains("Each run starts"), "{}", e.text);
 }
 
-/// The baseline's curve (Matt, Dec 7; 290; re-based Dec 8, 295, so a steady Introspect's
-/// played days buy about 10 points): the first point costs 875 Insight, and
+/// The baseline's curve (Matt, Dec 7; 290; 598: each point costs half as much again as the
+/// last, so his 69,800 Insight buys 9): the first point costs 875 Insight, and
 /// Artificial Cognition's first completion (the Cortex's unlock flag) gives one point for
 /// good, so the Cortex opens with something to spend (the nav tile's green dot).
 #[test]
@@ -475,6 +476,11 @@ fn the_unlock_gives_a_point_and_points_come_slowly() {
     set(&mut g, cortex::INSIGHT, "875");
     assert_eq!(cortex::points(&r, &g).earned, 2);
     assert!(r.view(&g).cortex.unwrap().spendable);
+    // Done-when (598): 69,800 Insight and the two free points (Know Thyself's is the second) are 11.
+    g.career.completed_quests.insert("qknow_thyself".into());
+    set(&mut g, cortex::INSIGHT, "69800");
+    let v = r.view(&g).cortex.unwrap();
+    assert_eq!((v.points, v.bonus_points), (11, 2));
 }
 
 /// 290: a setup keeps the order its talents were taken in; a removal drops its entry and a
@@ -576,6 +582,106 @@ fn a_hand_take_appends_to_the_loaded_list() {
     assert_eq!(list(&g), ["logic-root", "logic-rational", "logic-research"]);
     // The freed point goes to the list's next entry.
     assert_eq!(cortex::target(&g).order, ["logic-root", "logic-rational"]);
+}
+
+fn wait(r: &crate::Rules, g: &GameState) -> Option<cortex::PlanWait> {
+    r.view(g).cortex.unwrap().auto.unwrap().wait
+}
+
+/// Done-when (598, Matt's saved "Dreaming"): `logic-science` was saved before it was a "Pick one",
+/// so the plan names no half and stops there. The view says which talent it waits for; a half
+/// picked by hand fills the entry, the plan goes on by itself, and saving writes the half.
+#[test]
+fn a_plan_that_names_no_half_says_so_and_goes_on_once_one_is_picked() {
+    let r = super::rules();
+    let mut g = open(&r);
+    let order = [
+        "logic-root",
+        "logistics-steady",
+        "logistics-gather",
+        "logistics-power#0",
+        "serenity-cap",
+        "logistics-stock#0",
+        "logistics-exchange",
+        "serenity-dream",
+        "serenity-sleep#0",
+        "serenity-introspect",
+        "serenity-retire",
+        "serenity-exchange",
+        "serenity-x",
+        "logic-science",
+        "logic-introspect#0",
+        "logic-contrib",
+        "logic-exchange",
+        "logic-x",
+        "theorem-serenity-logic",
+    ];
+    let setup = CortexSetup { order: order.map(String::from).to_vec(), ..Default::default() };
+    g.career.talents = vec![TalentSetup { name: "Dreaming".into(), setup }];
+    // Enough for all 18 talents and one point more.
+    let all = (0..18).fold(Fx::ZERO, |s, n| s + cortex::point_cost(&r, n));
+    g.run.resources.insert(cortex::INSIGHT.into(), all);
+    r.apply(&mut g, &Action::LoadTalents { setup: 0 }).unwrap();
+    let auto = r.view(&g).cortex.unwrap().auto.unwrap();
+    assert_eq!((auto.name.as_deref(), auto.waiting, auto.next), (Some("Dreaming"), 6, None));
+    assert_eq!(auto.wait, Some(cortex::PlanWait::Choose { what: "a science talent" }));
+    r.advance(&mut g, 1);
+    assert_eq!(cortex::spent(&g.career.cortex), 13, "a day doesn't move it");
+    // Its name follows the saved setup's.
+    r.apply(&mut g, &Action::RenameTalents { setup: 0, name: "Dreams".into() }).unwrap();
+    assert_eq!(r.view(&g).cortex.unwrap().auto.unwrap().name.as_deref(), Some("Dreams"));
+    // Picked: the rest follows at once, the Theorem too, and the point left over says why.
+    add(&r, &mut g, "logic-science", Some(1)).unwrap();
+    assert_eq!(cortex::spent(&g.career.cortex), 18);
+    assert!(g.career.cortex.theorems.contains("theorem-serenity-logic"));
+    let v = r.view(&g).cortex.unwrap();
+    assert_eq!((v.free, v.auto.unwrap().waiting), (1, 0));
+    assert_eq!(wait(&r, &g), Some(cortex::PlanWait::Complete));
+    // It is still the plan of the setup it was loaded from: a `load talents` line reloads nothing.
+    assert!(cortex::following(&g, 0));
+    r.apply(&mut g, &Action::SaveTalents { slot: Some(0), name: "Dreams".into(), plan: None }).unwrap();
+    let mut want = order.map(String::from).to_vec();
+    want[13] = "logic-science#1".into();
+    assert_eq!(g.career.talents[0].setup.order, want, "the half, once, in its place");
+    r.apply(&mut g, &Action::CortexRespec).unwrap();
+    assert_eq!(g.career.cortex_auto_name, None);
+}
+
+/// (598) The other reasons a loaded plan leaves points unspent, and none while it can spend or no
+/// point is free. An entry the tree has no place for isn't left to take.
+#[test]
+fn a_loaded_plan_says_why_its_points_stay_unspent() {
+    let r = rules();
+    let load = |order: &[&str], insight: &str| {
+        let mut g = open(&r);
+        g.career.talents =
+            vec![saved(CortexSetup { order: order.iter().map(|e| e.to_string()).collect(), ..Default::default() })];
+        set(&mut g, cortex::INSIGHT, insight);
+        r.apply(&mut g, &Action::LoadTalents { setup: 0 }).unwrap();
+        g
+    };
+    assert_eq!(wait(&r, &load(&["logic-rational"], "0")), None, "no point free");
+    // A half picked by hand and saved before 598 stands after the entry that named none: it is taken.
+    let g = load(&["logic-root", "logic-science", "logic-introspect#0", "logic-science#1"], "1000");
+    assert_eq!(cortex::target(&g).picks.get("logic-science"), Some(&1));
+    assert_eq!((cortex::spent(cortex::target(&g)), wait(&r, &g)), (3, Some(cortex::PlanWait::Complete)));
+    // Shut, and nothing on the way to it listed: the nearest talent that can be taken.
+    let take = |id: &str| Some(cortex::PlanWait::Take { talent: cortex::talent_name(id) });
+    let mut g = load(&["logic-rational"], "10");
+    assert_eq!(wait(&r, &g), take("logic-root"));
+    set(&mut g, cortex::INSIGHT, "21.5");
+    add(&r, &mut g, "logic-root", None).unwrap();
+    assert!(cortex::target(&g).rank("logic-rational") == 1, "and it goes on by itself");
+    assert_eq!(
+        wait(&r, &load(&["serenity-attention", "serenity-cap"], "50")),
+        Some(cortex::PlanWait::Choose { what: "a boredom talent" })
+    );
+    // Only a Theorem left.
+    let theorem = cortex::talent_name("theorem-unified");
+    assert_eq!(wait(&r, &load(&["theorem-unified"], "10")), Some(cortex::PlanWait::Axioms { theorem }));
+    // Dead entries: no such talent, and a rank past the talent's.
+    let g = load(&["no-such-talent", "logic-root", "logic-root"], "50");
+    assert_eq!((r.view(&g).cortex.unwrap().auto.unwrap().waiting, wait(&r, &g)), (0, Some(cortex::PlanWait::Complete)));
 }
 
 /// Loading a different build mid-run fills open slots now and swaps the rest at the

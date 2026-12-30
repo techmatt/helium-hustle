@@ -76,7 +76,8 @@ fn act_1_runs_pass_to_timeline_1_and_a_fall_archives_the_chronicle() {
     assert_eq!(end.chronicle.act1_days, act1_days);
     let c = &g.saga.timeline.as_ref().unwrap().chronicle;
     assert_eq!(c.runs.len(), 1, "timeline 2 opens with its run 1");
-    assert_eq!((c.runs[0].run, c.runs[0].start, c.act1_days), (1, When { day: 0, act1: false }, 0));
+    let day = timeline::first_day(&r);
+    assert_eq!((c.runs[0].run, c.runs[0].start, c.act1_days), (1, When { day, act1: false }, 0));
 }
 
 #[test]

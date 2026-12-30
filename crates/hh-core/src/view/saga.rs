@@ -25,9 +25,9 @@ pub struct SagaView {
     pub arrival_year: Option<i64>,
     /// The arrival's day in its year, 1-based (258: the Countdown's date line).
     pub arrival_day: Option<u64>,
-    /// The calendar's first year (every later timeline starts on its first day).
+    /// The calendar's first year (calendar day 0; Act 1 spans it to `act2_year`).
     pub start_year: i64,
-    /// The year timeline 1's calendar starts in (Act 1, uncounted, spans the years before).
+    /// The year every timeline starts in (Act 1, uncounted, spans the years before).
     pub act2_year: i64,
     /// Days in a calendar year.
     pub days_per_year: i64,

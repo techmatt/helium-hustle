@@ -913,7 +913,7 @@ async function pass(seed, width, theme, others = []) {
   /** Act 2 (227): from The Lunar Frontier's saved checkpoint (234; the calendar from 2120), the calendar jumped as a player's years go by (boredom held at 0, one hand
    * retirement), each screen audited on the way: every panel and takeover in Act 2, First
    * Contact's slides, Space (scouts, intel, the alert level), Earth Tech (the funnel), the
-   * arrival's battle, the timeline summary and timeline 2 from 2100. */
+   * arrival's battle, the timeline summary and timeline 2 from 2120. */
   const act2Probe = async () => {
     phase('Act 2');
     const timeline = () => evaluate(`Number((document.querySelector('[data-testid="calendar-strip"]')?.textContent ?? '').match(/Timeline (\\d+)/)?.[1] ?? -1)`);
@@ -1052,7 +1052,7 @@ async function pass(seed, width, theme, others = []) {
       await clear();
       const t2 = await timeline();
       const y2 = await year();
-      if (t2 !== 2 || y2 !== 2100) note('text', `after the fall: timeline ${t2}, ${y2} (timeline 2 in 2100 expected)`);
+      if (t2 !== 2 || y2 !== 2120) note('text', `after the fall: timeline ${t2}, ${y2} (timeline 2 in 2120 expected)`);
       await capture('act2-timeline-2');
       seen.clear();
       await looks('t2');
@@ -1068,7 +1068,7 @@ async function pass(seed, width, theme, others = []) {
       await waitFor(`!!document.querySelector('[data-testid="space-view"]')`, 'Space', 3000);
       const c2 = await concern();
       // 325: every timeline starts at `concern_start`, 0 in the shipped config.
-      if (Math.round(c2.pct) !== 0) note('text', `timeline 2's alert level reads "${c2.text}" in 2100 (0% expected)`);
+      if (Math.round(c2.pct) !== 0) note('text', `timeline 2's alert level reads "${c2.text}" in 2120 (0% expected)`);
       await key('Escape');
     } catch (e) {
       note('input', `the Act 2 probe: ${String(e).slice(0, 200)}`);

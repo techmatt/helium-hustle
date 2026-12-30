@@ -12,7 +12,7 @@ strand and what a Theorem costs all come from the engine.
 ## The view
 
 - **The bar:** Insight and its yield, talent points free of those earned, the lines for a
-  loaded setup ("Plan: N to take"), an open draft and what the next retirement changes, the
+  loaded setup ("Dreaming: 6 to take"; its hover says why it waits, 598: `web/src/ui/planWait.ts`), an open draft and what the next retirement changes, the
   meter to the next point, then the **Planner mode** checkbox and **Respec**.
 - **The tree** (449, 455): five sectors around the core, each laid out tier by tier outward: two
   entrances, tiers 2 to 4, Knowledge Exchange (one open book in all five), the capstone at the

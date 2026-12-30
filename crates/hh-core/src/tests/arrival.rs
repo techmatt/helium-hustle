@@ -109,7 +109,8 @@ fn a_strong_fleet_beats_two_waves_repairs_partway_and_destroying_the_mothership_
     assert_eq!((third.wave, third.outcome.as_str()), (3, "won"), "the mothership destroyed");
     assert!(events::holds(&r, &g, "qsilenced", &Condition::BattleWon), "battle_won");
     let t = g.saga.timeline.as_ref().unwrap();
-    assert_eq!((t.number, t.day, t.battle.begun), (3, 0, false), "a new timeline from 2100");
+    let first = crate::modules::timeline::first_day(&r);
+    assert_eq!((t.number, t.day, t.battle.begun), (3, first, false), "a new timeline from 2120");
 }
 
 /// Each wave's record replays to the result the rules got (the view's replay).

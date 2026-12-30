@@ -39,7 +39,7 @@ A row pays its reward once at most 1 of its entries is missing. A row also shows
 | Helium Flood | Ship 400 Helium-3 in a single day. |
 | Long Haul | Have a single run last 15 years. |
 | Freight Line | Complete 200 shipments in one run. |
-| Conscience Vote | Complete all three rank-5 ideology projects (Power Export Treaty, AI Consciousness Act, Universal Research Archive) by 2180 in one timeline. |
+| Conscience Vote | Complete all three rank-5 ideology projects (Power Export Treaty, AI Consciousness Act, Universal Research Archive) by 2190 in one timeline. |
 | Full Mind | Spend 13 talent points in one timeline. |
 | Two Minds | Reach rank 5 in two ideologies in one run. Only ranks gained this run count. |
 
@@ -52,7 +52,7 @@ A row pays its reward once at most 1 of its entries is missing. A row also shows
 | Deep Thought | Earn 5,000 Insight in one run. |
 | Generous Neighbor | Give ATLAS 25,000 Insight in one timeline. |
 | Arbitrageur | In one year of a run, have launches pay 12,000 credits while the speculators take under 6% of what those launches would pay. |
-| Broad Front | Reach 2 upgrades on every Earth Tech track by 2180. |
+| Broad Front | Reach 2 upgrades on every Earth Tech track by 2190. |
 | Iron Wall | Win the second arrival wave without losing a ship. |
 | Full Roster | Build 3 different types of ship (AEGIS aside) in one timeline. |
 

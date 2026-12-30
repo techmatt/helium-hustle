@@ -28,5 +28,5 @@ Split from [projects.md](projects.md) (538) when that part reached the docs size
   ([act2.md](act2.md), *Calendar*), replacing the countdown and its pushes. No per-timeline
   shortening or arrival floor (escalation is an Act 4 idea); the false victory's entanglement
   still shortens later timelines (Matt, question 085_1: the draft's intended escalation), and
-  the other draft swarm mechanics stand. *Default (085):* a super timeline's
-  `super_arrival_days` equals the old countdown's span (`arrival_days`, removed in 216).
+  the other draft swarm mechanics stand. *Default (598):* a super timeline's
+  `super_arrival_days`, counted from its first day, is every timeline's 80 years.

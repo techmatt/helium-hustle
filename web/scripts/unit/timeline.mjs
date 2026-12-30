@@ -114,6 +114,11 @@ import { tally } from './setup.mjs';
   // and the best for Compare.
   const later = timelineFromView(view(2, { runs: [run(1, { day: 0 }, null)], samples: [], pins: [] }, [pastEnd]));
   assert.equal(later.current.act1, null);
+  // 598: the chart starts at the first year it draws. A past timeline from 2100 keeps its years.
+  assert.deepEqual([later.current.from, later.past[0].from, later.start], [2100, 2100, 2100], 'one begun from 2100');
+  const from2120 = timelineFromView(view(2, { runs: [run(1, { day: 7300 }, null)], samples: [], pins: [] }, [pastEnd]));
+  assert.deepEqual([from2120.current.from, from2120.past[0].from, from2120.start], [2120, 2100, 2100]);
+  assert.deepEqual([d.current.from, d.start], [2100, 2100], "timeline 1 draws Act 1's years");
   assert.equal(later.past[0].outcome, 'fell to wave 1, 2200');
   assert.equal(later.best.number, 1);
   assert.equal(later.past[0].segments[0].ended, 'Earth fell');

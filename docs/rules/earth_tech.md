@@ -11,10 +11,10 @@ the track length are placeholders. The view: [../ui/earth-tech.md](../ui/earth-t
 ## Rules
 
 **When.** Earth Tech runs while a timeline does: from Act 2's start in timeline 1 (the reveal,
-Deep Space Telescope done) and from the first day (day 0) of every later timeline. No project unlocks it; the nav
-tile opens with the reveal. Nothing of it runs in Act 1, but timeline 1 starts each open passive track at
-`first_timeline_start` (548, Matt; `earth_tech::first_start`), Earth's own work in Act 1's years: not
-counted as made, times no gain key. Fringe and every later timeline start at 0.
+Deep Space Telescope done) and from the first day of every later timeline. No project unlocks it; the nav
+tile opens with the reveal. Nothing of it runs in Act 1, but every timeline starts each open passive track at
+`track_start` (598, Matt; `earth_tech::start_tracks`), Earth's own work from 2100 to 2120: not
+counted as made, times no gain key. Fringe starts at 0.
 
 **Tracks** (`content/earth_tech_tracks.json`): Industry, Aerospace (id `space`), Society and Fringe. A track
 is locked until it opens: it gains nothing and can't be ticked. A `requires` quest opens it
@@ -69,8 +69,8 @@ the arrival, and Focus is the main lever on the tracks: what the player sends is
 investment in the Earth Tech record, which raises Focus in later timelines. Passive alone
 gives each open passive track `passive_per_day × days` by a day, the gap's days included (×
 its gain key, 1 with no talent), so by the arrival `passive_per_day × days_per_year × Y`, `Y`
-the timeline's years (timeline 1's from the reveal, on top of its start; a later one's from 2100): about 34% of a
-track in timeline 1 and 36% in a later one, up to 47% with the three projects standing from its first day, more with institutes and Knowledge Exchanges. Every track ends at its capstone (1,000,000, Fringe's too); points a track gets
+the timeline's 80 years, on top of its start: about 34% of a
+track, up to 43% with the three projects standing from its first day, more with institutes and Knowledge Exchanges. Every track ends at its capstone (1,000,000, Fringe's too); points a track gets
 past its capstone stay on it and reach nothing.
 Shipyard output no longer reads the tracks ([production.md](production.md)). The second ship row of each track (Dreadnought, Ranger, Carrier) lies
 in row 8, past half the track.
@@ -168,7 +168,7 @@ build (Artificial Cognition, [projects-rows.md](projects-rows.md); the rule: [ru
 | Param | Baseline | Range | Meaning |
 |---|---|---|---|
 | `passive_per_day` | 10 | 0 to 1000000 | Earth Tech each open track with passive growth gains a day on its own. |
-| `first_timeline_start` | 50000 | 0 to 100000000 | Earth Tech each open track with passive growth starts timeline 1 with (Act 1's years of Earth's own work). |
+| `track_start` | 50000 | 0 to 100000000 | Earth Tech each open track with passive growth starts a timeline with (Earth's own work in the years before it). |
 | `funnel_step` | 10 | 1 to 100 | The funnel's step, in percent: its setting is a multiple of this, 0 to 100. |
 | `rows` | 12 | 1 to 100 | The rows every track shares: an upgrade names its row, 1 to this. |
 | `track_total` | 1000000 | 1 to 100000000 | The last row's threshold, a track's end. |

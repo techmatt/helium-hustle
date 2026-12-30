@@ -25,7 +25,7 @@ One tick is one day; a year is `modules.economy.params.days_per_year` days. Noth
 | Gap days | `career.gap_days` | +the days that pass (at most `G`, below) at each retirement | 0 | draft |
 | Retirements | `career.retirements`, `run_number` | +1 at each retirement | 0, run 1 | built |
 | Longest run | `career.best_run_days` | max with `L` at each retirement but Act 1's end, and at a timeline's end (371) | kept | built |
-| Timeline day `t` (calendar) | `saga.timeline.day` | +1 a tick, and +`G` at each retirement (at most to `A` − 1) | `t0` = 0 | draft |
+| Timeline day `t` (calendar) | `saga.timeline.day` | +1 a tick, and +`G` at each retirement (at most to `A` − 1) | `t0` | draft |
 | Arrival day `A` | `saga.timeline.arrival` | set at the timeline's start; a repel moves it | set anew | draft |
 | Days to the next speculator wave | `run.waves.left` | −1 a tick; at 0 and at each retirement, back to the interval (`modules.speculators.params.wave_days` × its modifier) | full | built |
 
@@ -54,23 +54,22 @@ One tick is one day; a year is `modules.economy.params.days_per_year` days. Noth
   (`career::gap`), and they are added to the timeline day (`timeline::on_retire`). So **the gap of Act 1's end is only a decay interval (no timeline
   exists yet), and every later gap spends calendar time**. What runs in it:
   [rules/career.md](rules/career.md), *The retirement gap*; Earth Tech's tracks gain its days. Passive alone gives a
-  track `passive_per_day · days_per_year · Y` by the arrival (timeline 1: plus `first_timeline_start`), `Y` the timeline's years, of its
+  track `passive_per_day · days_per_year · Y` by the arrival, plus `track_start`, `Y` the timeline's years, of its
   `track_total`; each source added on day `d` (a project, an institute, a Knowledge Exchange) adds its
   amount × the days left after `d`, over the passive tracks (earth_tech.md). From the arrival `G = 0` and only a forced retirement
   happens. **Draft.**
 - **The calendar.** `t` is the calendar day: days since the first day of `T.start_year`, so
   the year is `T.start_year + floor(t / days_per_year)`. `day_of(y) = (y − T.start_year) ×
   days_per_year`. **Draft.**
-- **A timeline** starts the day the Deep Space Telescope first completes (timeline 1,
-  after that tick's Act 1 retirement, at `t0 = day_of(T.act2_year) − 1`, then +1 that tick,
-  so Act 2's first run's day 0 is `day_of(T.act2_year)`, 2120's day 1), and afterward on the tick the one before ends (at
-  `t0 = 0`). On the first tick with `t ≥ A` (`timeline::tick`, the day's last step, after
+- **A timeline** starts at `t0 = day_of(T.act2_year)` (598): the first the day the Deep Space Telescope first
+  completes (after that tick's Act 1 retirement, at `t0 − 1`, then +1 that tick), each later one on the tick
+  the one before ends. On the first tick with `t ≥ A` (`timeline::tick`, the day's last step, after
   retirement) the swarm arrives, unless that arrival is repelled (once a game, from Act 3: `A`
   becomes `t + T.return_days`) or is a super timeline's victory; the timeline then ends at the
   arrival (below): fallen, or won by `A + 2W`. The player's `begin_super_timeline` also ends
   it, between ticks. At a timeline's start `A = day_of(T.arrival_year) / strength`,
   strength 1, or `T.entangle_mult` in timelines after the repel; a super timeline's is
-  `T.super_arrival_days`; never below `t0 + 1`. Nothing else moves `A`. **Draft.**
+  `t0 + T.super_arrival_days`; never below `t0 + 1`. Nothing else moves `A`. **Draft.**
 - **A temporal reset** (a timeline's end: a fall or a win) sets the clocks as the table says: the
   `Career` state restarts at run 1, so retirements, career days and gap days go (the longest
   run stays, 371), and `timeline` projects with them (a super timeline keeps
@@ -99,9 +98,7 @@ retirements), and the gap alone caps it: `R ≤ S / G + 1` however short the run
 (S + G) / (n + 1) − G  <  L  ≤  (S + G) / n − G
 ```
 
-Timeline 1's span is the shorter, `day_of(T.arrival_year) − day_of(T.act2_year)`, all of it
-Act 2's runs (Act 1's run ends as the timeline starts); every later timeline's is
-`day_of(T.arrival_year)`.
+Every timeline's span is `S = day_of(T.arrival_year) − day_of(T.act2_year)`, 80 years (598).
 
 ## Boredom: what sets run length
 

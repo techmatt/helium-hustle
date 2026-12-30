@@ -136,7 +136,7 @@ to run 1, keeping less than a retirement does: [timeline.md](timeline.md).
   modifiers): `1 − max × clamp((best_run_days − idle) / (full − idle), 0, 1)`, `max`
   `boredom_resistance_max`, `idle` an idle run's length (`career::idle_run_days`: the base
   growth alone from 0 to `base_cap`, phase by phase and the last phase year by year with the
-  escalation, in closed form) and `full` the whole timeline to the arrival (`start_year` to
+  escalation, in closed form) and `full` the whole timeline to the arrival (`act2_year` to
   `arrival_year`). It multiplies the daily growth and every command's added boredom
   ([boredom.md](boredom.md)), stacking with the Abstract Theorems. `best_run_days` is the
   career's: a timeline's end keeps it ([timeline.md](timeline.md)) and counts the run it cuts short.

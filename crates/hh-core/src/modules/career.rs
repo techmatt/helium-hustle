@@ -147,10 +147,10 @@ pub fn idle_run_days(r: &Rules) -> u64 {
     full
 }
 
-/// The whole timeline to the arrival (371): `start_year`'s first day to `arrival_year`'s, the
-/// longest a run can last (later timelines start at `start_year`).
+/// The whole timeline to the arrival (371): its first day (`timeline::first_day`) to
+/// `arrival_year`'s, the longest a run can last.
 pub fn full_run_days(r: &Rules) -> u64 {
-    super::timeline::day_of_year(r, r.p.timeline.arrival_year)
+    super::timeline::day_of_year(r, r.p.timeline.arrival_year) - super::timeline::first_day(r)
 }
 
 /// The Selene stipend (536, Matt), the credits every run after Act 1 starts with:

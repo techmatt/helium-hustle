@@ -94,7 +94,8 @@ fn random_cortex_play_keeps_a_legal_tree_4() {
 
 fn legal_tree(seeds: std::ops::RangeInclusive<u64>) {
     let games = (seeds.end() - seeds.start() + 1) as u32;
-    let r = super::rules();
+    // The price curve before 598: its Insight reaches the whole tree, so Theorems are met.
+    let r = Rules::new(&super::baseline_with(&[("cortex", "point_growth", serde_json::json!("1.15"))])).unwrap();
     let c = &content().cortex;
     let mut done = [0u32; 5];
     for seed in seeds {

@@ -17,7 +17,9 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   ([retirement.md](retirement.md), 548; ATLAS runs by the calendar: Matt, Dec 23; 477). Act 1 always spans 2100 to 2120 and
   is one run (Matt, 2026-12-07; 288): the calendar is hidden in it, and the retirement at its
   end moves no calendar. Act 2's start sets the date to 2120 on Act 2's first run's first
-  day in timeline 1, which runs to the arrival; every later timeline runs from 2100. The
+  day in timeline 1, which runs to the arrival. **Every later timeline starts in 2120 too (Matt, Dec 30;
+  598):** the game is a lot to plan, so this cuts about a run from each, and leaves one rule: the
+  player always has eighty years. The
   arrival is a fixed date, about 2200, replacing the draft's countdown from the Telescope and
   the push from Earth Tech and research; it does not move between timelines in Act 2. The
   player sees the arrival date clearly from Act 2's start in timeline 1 and from the first day (day 0) of
@@ -74,7 +76,7 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
 
   After each fall a **timeline summary**, like the retirement summary, shows what improved
   against the prior timeline and what that does; it follows the first-fall scene or the
-  later-falls modal. Timeline 2 then starts at 2100.
+  later-falls modal. Timeline 2 then starts in 2120.
 - **No Act 3+ draft in Act 2 (Matt, 2026-12-03; 219).** Acts 3 to 5's draft content stays out
   of Act 2's reach (the Chorus, a fifth Earth Tech track, is Act 3+: [earth-tech.md](earth-tech.md)).
 - **Act 2 alignment (Matt, 2026-12-02; 216).** [arc-act2.md](../arc-act2.md) maps Act 2's story

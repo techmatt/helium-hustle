@@ -47,7 +47,8 @@ pub struct CortexView {
     /// tile's green dot.
     pub spendable: bool,
     /// A loaded loadout's list is the plan (290): each new point goes to its first entry
-    /// the build can take. `waiting` counts its entries not yet taken, `next` names the first.
+    /// the build can take. `waiting` counts its entries not yet taken, `next` names the first;
+    /// (598) `name` is the setup's it was loaded from, `wait` why free points stay unspent.
     pub auto: Option<AutoView>,
     /// Insight the next point costs, how much of it is held, and how much is still to go.
     pub next_cost: Fx,
@@ -79,6 +80,8 @@ pub struct TechPoints {
 
 #[derive(Debug, Clone, Serialize)]
 pub struct AutoView {
+    pub name: Option<String>,
+    pub wait: Option<cortex::PlanWait>,
     pub waiting: u32,
     pub next: Option<String>,
 }
@@ -419,7 +422,12 @@ pub fn build(r: &Rules, g: &GameState, skip: bool) -> Option<CortexView> {
         auto: g.career.cortex_auto.as_ref().map(|l| {
             let left = cortex::unmet(l, setup);
             let next = cortex::next_take(g, l, setup);
-            AutoView { waiting: left.len() as u32, next: next.as_deref().map(cortex::talent_name) }
+            AutoView {
+                name: cortex::plan_name(g).map(str::to_string),
+                wait: cortex::plan_wait(r, g),
+                waiting: left.len() as u32,
+                next: next.as_deref().map(cortex::talent_name),
+            }
         }),
         next_cost: pts.next_cost,
         next_progress: (insight - pts.reached).max(Fx::ZERO),

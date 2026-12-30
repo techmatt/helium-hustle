@@ -110,8 +110,8 @@ keep its box.
   (`src/savedb.ts`, `src/saves.ts`); every load reloads the page to the loaded game, paused,
   after autosaving the game in play. The Programs and Talents libraries are the player's,
   laid over every game as it loads. Files: the libraries, one save, everything. In the
-  view, a run's first day is `day === 0`; `saga.timeline` is null through Act 1, and timeline
-  1's `day` starts at `act2_year`'s first calendar day (a later timeline's at 0).
+  view, a run's first day is `day === 0`; `saga.timeline` is null through Act 1, and every
+  timeline's `day` starts at `act2_year`'s first calendar day (0 in one begun before 598).
 - **Storage keys:** every localStorage key is declared in `src/storageKeys.ts`, with the
   list of those that are no setting (`NOT_SETTINGS`: a backup's settings are every other
   `hh*` key), and the two sessionStorage keys (`hh.reloadNotice`, 429; `hh.leaving`, 465). index.html and the browser scripts name theirs as plain strings.

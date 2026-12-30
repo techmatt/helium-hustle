@@ -20,9 +20,9 @@ Rules: [rules/scouts.md](rules/scouts.md). `S.` is `modules.scouts.params.`; the
   passive, `1 + lever.per_node ×` its nodes, a negative `per_node`, slows it; the levers:
   `content/earth_tech_tracks.json`). At the first wave (`t = 0`) the fill is
   `f(0) = 365 · S.telescope_concern_per_day · Y_tel / S.concern_max` (+ any Nationalist rank's
-  share, rank 5 alone filling the bar in 15 years of runs), `Y_tel` the years the Telescope stood before it: ≈ 0.6 for a later timeline's day-0
-  Telescope (`Y_tel = S.first_year − start_year` = 60, the param's sizing, 326), ≈ 0.4 for timeline
-  1's from the reveal (40), 0 with none. From there with one scout, full after
+  share, rank 5 alone filling the bar in 15 years of runs), `Y_tel` the years the Telescope stood before it: ≈ 0.5 for a
+  Telescope standing from a timeline's first day (`Y_tel = S.first_year − T.act2_year` = 40, the param's sizing, 598;
+  timeline 1's always does), 0 with none. From there with one scout, full after
   `(1 − f(0)) · S.concern_max / g` years (≈ 2.7 at `n = 1`, no Telescope). Once `f` reaches 1 well before the arrival, a faster `g`
   (`S.concern_per_rank` included) only shortens the ramp below, so it adds few ships: the
   lever saturates (283's per-rank sweep left the Nationalist's timeline-2 fleet unchanged).
@@ -92,4 +92,6 @@ takes at its cap.
   [experiments-costs-battle.md](experiments-costs-battle.md), *A wave's size*. Targets (Matt, Dec 9): the generalist never wins
   wave 1 in timeline 1 (endless), first wins it in timeline 2 or 3; the expert progresses visibly slower. **When the Resonator falls (Matt, Dec 28; 542):** by about timeline 2 with
   optimal play, 4 for an average player, 8 for a casual one; `σ` is sized to it (545), the
-  average player's 4 first, and wave 3's own units kept it there when wave 2 grew (559).
+  average player's 4 first, and wave 3's own units kept it there when wave 2 grew (559). Since every timeline starts in 2120
+  and points cost ×1.5 the last (598), no sim tier meets it: none wins by timeline 3 (casual by 6)
+  ([read](../experiments/results/598_timelines_from_2120_and_talent_prices/README.md)); nothing was resized.

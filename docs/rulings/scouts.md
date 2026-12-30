@@ -43,8 +43,8 @@ built: [rules/scouts.md](../rules/scouts.md); the battle at the arrival and Eart
   Telescope stands); the bar, timeline 1's warship launch lines and banners and Ideologies'
   alert line first *show* at the first scout (display only; Dec 11, 330). **Growth:**
   no base rate (removed); the Deep Space Telescope adds a steady rate a day while it counts as
-  completed, sized so one standing from day 0 fills about 60% of the bar by the first
-  scout year (326, Matt, Dec 10: was a third; room under the bar keeps Nationalist worthwhile); Nationalist rank adds
+  completed, sized so one standing from a timeline's first day fills about 50% of the bar by the first
+  scout year (Matt, Dec 30; 598: was 60% over 60 years; room under the bar keeps Nationalist worthwhile); Nationalist rank adds
   rank × a rate a day, only while a run is being played (Matt, Dec 24; 489: nothing on a
   retirement gap's days; what it added stays); each scout alive adds 10 a day. The
   Telescope's passive keeps science ×1.1 and lost Nationalist gain ×1.1; its card and the

@@ -28,7 +28,7 @@
   {"talent": "logistics-x", "text": "Shipyard output +5%", "effects": [{"key": "earth_production_mult", "per_rank": "0.05"}]},
   {"talent": "logic-root", "text": "+3 processors", "effects": [{"key": "processors_add", "per_rank": "3"}]},
   {"talent": "logic-rational", "text": "Rationalist ideology gain +20%", "effects": [{"key": "rationalist_growth_mult", "per_rank": "0.2"}]},
-  {"talent": "logic-introspect#0", "text": "Introspect yields +25% Insight", "effects": [{"key": "insight_yield_mult", "per_rank": "0.25"}]},
+  {"talent": "logic-introspect#0", "text": "Introspect yields +50% Insight", "effects": [{"key": "insight_yield_mult", "per_rank": "0.5"}]},
   {"talent": "logic-introspect#1", "text": "Introspect also produces 0.1 Science", "effects": [{"key": "introspect_science_add", "per_rank": "0.1"}]},
   {"talent": "logic-research", "text": "+2 Science a day", "effects": [{"key": "science_per_day", "per_rank": "2"}]},
   {"talent": "logic-science#0", "text": "Science gain +20%", "effects": [{"key": "science_output_mult", "per_rank": "0.2"}]},

@@ -42,7 +42,7 @@ SCREENS = [
 # The content files read and written: SCREENS' stems, each once, in its order.
 FILES = list(dict.fromkeys(stem.split(':')[0] for stem, _ in SCREENS))
 TEXT = {'name', 'title', 'summary', 'goal', 'reward', 'effect', 'body', 'story', 'payoff',
-        'description', 'reward_description', 'label', 'text'}
+        'description', 'reward_description', 'label', 'text', 'choose'}
 # Keys holding a list of player-facing strings (a Cortex split node's `parts`).
 TEXT_LISTS = {'parts'}
 

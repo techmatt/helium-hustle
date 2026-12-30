@@ -36,10 +36,10 @@ Per pass:
   chain's last quest refuses a speed and Autoplay On while its scout plays, and Stop ends it.
 - **Act 2** (227, every pass, ~2 min): from The Lunar Frontier's checkpoint (2120; 234),
   the calendar jumped (boredom held at 0, one hand retirement) through First Contact, the
-  arrival's battle and the fall to timeline 2 in 2100: every panel and takeover audited at
+  arrival's battle and the fall to timeline 2 in 2120: every panel and takeover audited at
   the start, after First Contact and in timeline 2; each scene, story page, run summary, the
   battle and the timeline summary shot; Earth Tech's funnel stepped up and back; the alert
-  level a share 0-100% with the first scout and 0% in 2100 (325's start; 329); the Cortex in timeline 2; the ended wave's
+  level a share 0-100% with the first scout and 0% in 2120 (325's start; 329); the Cortex in timeline 2; the ended wave's
   battle summary (280, 528: how the wave looked in its form, each column adding up to its total, a reason and what would help
   exactly on a loss).
   `HH_ACT2=only` plays this phase alone (each pass a fresh page, in its theme), ~1:45 a pass.

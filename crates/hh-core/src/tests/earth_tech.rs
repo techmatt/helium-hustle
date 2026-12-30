@@ -48,12 +48,13 @@ fn earth_tech_runs_from_act_2s_start_and_each_open_track_grows_on_its_own() {
     assert!(v.tracks.iter().find(|t| t.id == "fringe").unwrap().locked.is_some());
 }
 
-/// Done-when (548, Matt): timeline 1 starts Earth's own tracks with `first_timeline_start`, not
-/// counted as made nor multiplied; Fringe and every later timeline start at 0.
+/// Done-when (548, 598, Matt): every timeline starts Earth's own tracks with `track_start`, not
+/// counted as made nor multiplied; Fringe starts at 0. A later timeline begun before 598, from
+/// 2100, had none, and its view says none.
 #[test]
-fn timeline_1_starts_earths_own_tracks_with_act_1s_years_of_work() {
+fn every_timeline_starts_earths_own_tracks_with_the_years_of_work_before_it() {
     let r = rules();
-    let start = r.p.earth_tech.first_timeline_start;
+    let start = r.p.earth_tech.track_start;
     assert_eq!(start, f("50000"));
     let mut g = act2(&r);
     for track in ["industry", "space", "society"] {
@@ -65,7 +66,15 @@ fn timeline_1_starts_earths_own_tracks_with_act_1s_years_of_work() {
     assert_eq!((told.points, told.year, told.tracks), (start, 2120, vec!["Industry", "Aerospace", "Society"]));
     super::fall(&r, &mut g);
     let t = g.saga.timeline.as_ref().unwrap();
-    assert_eq!((t.number, t.earth_tech.tracks.values().all(|&v| v == Fx::ZERO)), (2, true));
+    assert_eq!((t.number, t.earth_tech_made), (2, Fx::ZERO));
+    for track in ["industry", "space", "society"] {
+        assert_eq!(pts(&g, track), start, "{track}: timeline 2's first day");
+    }
+    assert_eq!(pts(&g, "fringe"), Fx::ZERO, "open from the first day, and at 0");
+    assert_eq!(r.view(&g).earth_tech.unwrap().start.unwrap().points, start);
+    // A timeline 2 begun from 2100: its first sample is calendar day 0's.
+    let t = g.saga.timeline.as_mut().unwrap();
+    std::sync::Arc::make_mut(&mut t.chronicle.samples)[0].day = 0;
     assert!(r.view(&g).earth_tech.unwrap().start.is_none());
 }
 
@@ -338,7 +347,7 @@ fn a_retirement_keeps_earth_tech_and_a_fall_wipes_it_but_not_the_settings() {
     assert!(earth_tech::held(&g, "momentum_tether_tech"), "upgrades kept through the retirement");
     super::reach_arrival(&r, &mut g);
     assert_eq!(g.saga.ended, 1, "the fall");
-    assert_eq!(pts(&g, "space"), Fx::ZERO, "wiped");
+    assert_eq!(pts(&g, "space"), r.p.earth_tech.track_start, "wiped, back to what a timeline starts with");
     assert_eq!(g.saga.timeline.as_ref().unwrap().number, 2);
     assert!(!earth_tech::held(&g, "momentum_tether_tech"), "its upgrades go too");
     assert_eq!(g.saga.earth_tech.funnel, 30, "the funnel setting is kept");
@@ -551,9 +560,9 @@ fn each_knowledge_exchange_raises_earths_research_and_a_capstone_keeps_its_bonus
 
 /// Matt's ruling (246, replacing 237's half): without player intervention (funnel 0, no Proving
 /// Grounds, nothing checked: passive alone) about a third of each track is reached by the arrival, in
-/// timeline 1 (from 2120) and in a later timeline (from 2100). Passive alone reaches
-/// `passive_per_day × days` by the arrival, the gap's days included, on top of timeline 1's
-/// `first_timeline_start` (548). Finishing every track takes about
+/// every timeline (from 2120, 598). Passive alone reaches
+/// `passive_per_day × days` by the arrival, the gap's days included, on top of
+/// `track_start` (548). Finishing every track takes about
 /// three times that.
 #[test]
 fn passive_alone_reaches_about_a_third_of_each_track_by_the_arrival() {
@@ -561,10 +570,7 @@ fn passive_alone_reaches_about_a_third_of_each_track_by_the_arrival() {
     for later in [false, true] {
         let mut g = act2(&r);
         if later {
-            let t = g.saga.timeline.as_mut().unwrap();
-            t.day = 0;
-            t.number = 2;
-            t.earth_tech = Default::default();
+            super::fall(&r, &mut g);
         }
         // Timeline 1's first day (the reveal's) has played: count from the day it began.
         let start = g.saga.timeline.as_ref().unwrap().day - u64::from(!later);
@@ -578,8 +584,7 @@ fn passive_alone_reaches_about_a_third_of_each_track_by_the_arrival() {
         }
         let days = g.saga.timeline.as_ref().unwrap().day - start;
         for track in ["industry", "space", "society"] {
-            let first = if later { Fx::ZERO } else { r.p.earth_tech.first_timeline_start };
-            let own = first + r.p.earth_tech.passive_per_day.mul_int(days as i64);
+            let own = r.p.earth_tech.track_start + r.p.earth_tech.passive_per_day.mul_int(days as i64);
             assert_eq!(pts(&g, track), own, "{track}: the closed form");
             let rows: Vec<_> = crate::content::content().earth_tech.iter().filter(|u| u.track == track).collect();
             let reached = rows.iter().filter(|u| earth_tech::held(&g, &u.id) || earth_tech::waiting(&g, u)).count();
@@ -591,8 +596,7 @@ fn passive_alone_reaches_about_a_third_of_each_track_by_the_arrival() {
                 rows.len(),
                 days
             );
-            // About a third: timeline 1 (from the reveal, 2120) a little under, a later one
-            // (from 2100) a little over (444: passive 10 a day puts it near 0.37).
+            // About a third (598: near 0.34 in every timeline).
             assert!(share >= f("0.25") && share <= f("0.38"), "{track}: {share} of the track by passive alone");
             if later {
                 let need = end / pts(&g, track);
@@ -822,7 +826,7 @@ fn fringe_is_open_from_day_0_of_a_later_timeline() {
     let mut g = act2(&r);
     super::reach_arrival(&r, &mut g);
     assert_eq!(g.saga.timeline.as_ref().unwrap().number, 2);
-    assert_eq!(timeline::year(&r, &g), Some(r.p.timeline.start_year));
+    assert_eq!(timeline::year(&r, &g), Some(r.p.timeline.act2_year));
     r.apply(&mut g, &Action::SetEarthTechTrack { track: "fringe".into(), on: true }).unwrap();
 }
 

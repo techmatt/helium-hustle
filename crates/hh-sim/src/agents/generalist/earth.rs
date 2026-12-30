@@ -182,7 +182,8 @@ impl Generalist {
 /// The Earth Tech a day the player's ticks direct (447, the `fringe_years` knob): Focus's pool now
 /// (its share of all Earth makes on its own), plus what was sent a day, this timeline's so far
 /// or the last one's, whichever is more (a timeline's first days have sent nothing yet). Both
-/// are over days from 2100, so what timeline 1 sent, from the reveal on, reads a fifth low.
+/// are over days from 2100 though every timeline starts in 2120 (598), so a whole timeline's reads a
+/// fifth low and this one's, early on, much lower.
 fn directed_a_day(r: &Rules, g: &hh_core::GameState) -> Fx {
     use hh_core::modules::earth_tech as et;
     let Some(t) = g.saga.timeline.as_ref() else { return Fx::ZERO };
