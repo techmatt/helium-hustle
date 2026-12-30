@@ -49,6 +49,7 @@ same conditions through `events::holds`.
 **A run that counts** (564; `events::run_standing`): it began on the startup program
 ([programs-startup.md](programs-startup.md)) and is still hands-free, as the achievements mean it
 ([achievements.md](achievements.md)). When it doesn't, the quest gives the reason, the first that
-fits: Metaprogramming isn't owned; the run's first day hasn't come, so loading it by hand still counts; no startup program is set; it didn't load this run; what the
-player did by hand, and when. The view carries it as the quest's `run`, with each part's progress and what the next run needs
+fits: Metaprogramming isn't owned; it is the run's first day, so it still can (573: `needs` is then the step that does it from where the player stands,
+`programs::first_day_step`, never one already done); no startup program is set; it didn't load this run; what the
+player did by hand, and when. The view carries it as the quest's `run`, with each part's progress and, once it can't count, what the next run needs
 besides (`needs`: a startup program, or Program A's unsaved edits saved or cleared).

@@ -217,6 +217,137 @@ fn a_load_into_program_b_leaves_a_counting_run_alone() {
     assert_eq!(shown(&r, &g).0, "counts");
 }
 
+/// (573) What the quest says of this run: its standing, and the step it names.
+fn told(r: &Rules, g: &GameState) -> (&'static str, Option<&'static str>) {
+    let run = r.view(g).quest.unwrap().run.unwrap();
+    (run.standing, run.needs)
+}
+
+/// (573) `id`'s run on its first day, the startup program kept out by an edit of its lines.
+fn held_back(r: &Rules, id: &str) -> GameState {
+    let mut g = started(r, id);
+    r.apply(&mut g, &Action::SetProgram { program: 0, entries: idles(9) }).unwrap();
+    retire(r, &mut g);
+    assert!(g.run.programs[0].startup_held);
+    assert_eq!(told(r, &g), ("not_yet", Some("save_over")));
+    g
+}
+
+/// (573) On the first day, any step that leaves Program A holding the saved startup program lets
+/// the run count, for both quests; the same step a day later doesn't.
+#[test]
+fn any_first_day_step_that_leaves_the_startup_program_in_a_counts() {
+    let r = rules();
+    let set = |n| Action::SetProgram { program: 0, entries: idles(n) };
+    let steps: [(&str, Vec<Action>); 5] = [
+        ("saved over it", vec![Action::SaveLoadout { program: 0, slot: Some(0), name: "Opening".into() }]),
+        ("saved under its name", vec![Action::SaveLoadout { program: 0, slot: None, name: "Opening".into() }]),
+        ("edited back", vec![set(1)]),
+        ("loaded", vec![Action::LoadLoadout { loadout: 0, program: 0 }]),
+        (
+            "saved apart and marked",
+            vec![
+                Action::SaveLoadout { program: 0, slot: None, name: "New".into() },
+                Action::SetStartup { loadout: Some(1) },
+            ],
+        ),
+    ];
+    for id in [LETTING_GO, BASE_RUNS] {
+        for (how, actions) in &steps {
+            let mut g = held_back(&r, id);
+            let mut late = g.clone();
+            for a in actions {
+                r.apply(&mut g, a).unwrap();
+            }
+            assert_eq!(told(&r, &g), ("counts", None), "{id}: {how}");
+            r.advance(&mut g, 1);
+            assert_eq!(told(&r, &g), ("counts", None), "{id}: {how}, a day on");
+            r.advance(&mut late, 1);
+            for a in actions {
+                r.apply(&mut late, a).unwrap();
+            }
+            assert_eq!(told(&r, &late).0, "not_loaded", "{id}: {how}, on day two");
+        }
+    }
+}
+
+/// (573) A Text draft over the startup program keeps the run from counting until it is gone, and a
+/// cleared tab until its clear is undone; an edit in a run that counts changes nothing.
+#[test]
+fn on_the_first_day_a_draft_and_a_clear_count_once_undone() {
+    let r = rules();
+    let draft = |draft| Action::SetProgramDraft { program: 0, draft };
+    let mut g = started(&r, LETTING_GO);
+    r.apply(&mut g, &draft(true)).unwrap();
+    retire(&r, &mut g);
+    assert_eq!(told(&r, &g), ("not_yet", Some("save_over")));
+    r.apply(&mut g, &draft(false)).unwrap();
+    assert_eq!(told(&r, &g), ("counts", None));
+    r.apply(&mut g, &draft(true)).unwrap();
+    assert_eq!(told(&r, &g), ("counts", None));
+
+    let mut g = started(&r, LETTING_GO);
+    r.apply(&mut g, &draft(true)).unwrap();
+    retire(&r, &mut g);
+    r.apply(&mut g, &Action::SetProgram { program: 0, entries: vec![] }).unwrap();
+    r.apply(&mut g, &draft(false)).unwrap();
+    assert_eq!(told(&r, &g), ("not_yet", Some("load")), "an emptied Program A holds nothing");
+    r.apply(&mut g, &Action::UndoClear { program: 0, at: None }).unwrap();
+    assert_eq!(told(&r, &g), ("counts", None));
+}
+
+/// (573) From each place the player can stand on the first day, the step named is one still to do,
+/// and doing it makes the run count.
+#[test]
+fn the_first_day_step_named_works_from_where_the_player_stands() {
+    let r = rules();
+    let mark = |l| Action::SetStartup { loadout: Some(l) };
+    let load = |loadout| Action::LoadLoadout { loadout, program: 0 };
+    let save = || Action::SaveLoadout { program: 0, slot: None, name: "New".into() };
+    let check = |g: &GameState, step: &str, actions: &[Action]| {
+        let mut g = g.clone();
+        assert_eq!(told(&r, &g), ("not_yet", Some(step)));
+        for a in actions {
+            assert_eq!(told(&r, &g).0, "not_yet", "{step}: before {a:?}");
+            r.apply(&mut g, a).unwrap();
+        }
+        assert_eq!(told(&r, &g), ("counts", None), "{step}");
+    };
+    // Nothing saved.
+    let mut g = revealed(&r, 3);
+    complete_chain_before(&mut g, LETTING_GO);
+    open_meta(&mut g);
+    g.career.library.clear();
+    g.run.programs[0] = Default::default();
+    retire(&r, &mut g);
+    let write = Action::SetProgram { program: 0, entries: idles(2) };
+    check(&g, "write", &[write.clone(), save(), mark(0)]);
+    r.apply(&mut g, &write).unwrap();
+    check(&g, "save_mark", &[save(), mark(0)]);
+    // Saved, not marked.
+    r.apply(&mut g, &save()).unwrap();
+    check(&g, "mark", &[mark(0)]);
+    let mut deleted = g.clone();
+    r.apply(&mut deleted, &Action::DeleteLoadout { loadout: 0 }).unwrap();
+    assert!(!deleted.run.programs[0].unsaved());
+    check(&deleted, "save_mark", &[save(), mark(0)]);
+    // The same lines typed, not loaded.
+    let mut typed = g.clone();
+    typed.run.programs[0] = Default::default();
+    r.apply(&mut typed, &write).unwrap();
+    assert!(typed.run.programs[0].unsaved());
+    check(&typed, "mark", &[mark(0)]);
+    r.apply(&mut g, &Action::SetProgram { program: 0, entries: idles(3) }).unwrap();
+    check(&g, "mark_load", &[mark(0), load(0)]);
+    // Marked, with Program A on its edits, then on another program.
+    r.apply(&mut g, &mark(0)).unwrap();
+    check(&g, "save_over", &[Action::SaveLoadout { program: 0, slot: Some(0), name: "New".into() }]);
+    check(&g, "save_over", &[load(0)]);
+    g.career.library.push(Loadout::new("Other", idles(4)));
+    r.apply(&mut g, &load(1)).unwrap();
+    check(&g, "load", &[load(0)]);
+}
+
 /// An action by hand after the first day stops the run from counting, and the quest says which
 /// and when; the next run counts again.
 #[test]

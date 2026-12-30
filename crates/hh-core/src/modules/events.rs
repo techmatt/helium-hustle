@@ -164,13 +164,16 @@ pub fn holds(r: &Rules, g: &GameState, quest: &str, c: &Condition) -> bool {
     }
 }
 
-/// (564) What stands between a run that can't count and the next one, beyond its own reason: no
-/// startup program (`startup`), or edits in Program A it won't load over (`save`).
-pub fn next_run_needs(r: &Rules, g: &GameState) -> Option<&'static str> {
+/// (564) What a run that doesn't count needs, beyond its own reason: (573) on its first day the step
+/// that lets it count (`programs::first_day_step`); once it can't, what stands before the next run,
+/// no startup program (`startup`) or edits in Program A it won't load over (`save`).
+pub fn run_needs(r: &Rules, g: &GameState) -> Option<&'static str> {
     use RunStanding as S;
     let standing = run_standing(g);
-    if matches!(standing, S::Counts | S::Locked | S::NotYet) {
+    if matches!(standing, S::Counts | S::Locked) {
         None
+    } else if standing == S::NotYet {
+        Some(super::programs::first_day_step(r, g))
     } else if g.career.startup.is_none() && standing != S::NoStartup {
         Some("startup")
     } else {
@@ -201,7 +204,7 @@ pub enum RunStanding {
     Counts,
     /// Metaprogramming, which opens the startup program, isn't owned.
     Locked,
-    /// Before the run's first day, the startup program not in Program A: loading it there still counts.
+    /// On the run's first day, with Program A not holding the saved startup program: it still can.
     NotYet,
     /// No saved program is marked as the startup program.
     NoStartup,

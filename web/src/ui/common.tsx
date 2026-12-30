@@ -246,6 +246,12 @@ const RUN_TEXT: Record<Exclude<QuestRunView['standing'], 'by_hand'>, string> = {
 };
 
 const NEEDS_TEXT: Record<NonNullable<QuestRunView['needs']>, string> = {
+  save_over: 'quests.run_first_day_save_over',
+  load: 'quests.run_first_day_load',
+  mark: 'quests.run_first_day_mark',
+  mark_load: 'quests.run_first_day_mark_load',
+  save_mark: 'quests.run_first_day_save_mark',
+  write: 'quests.run_first_day_write',
   startup: 'quests.run_needs_startup',
   save: 'quests.run_needs_save',
 };

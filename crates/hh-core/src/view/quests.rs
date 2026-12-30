@@ -57,12 +57,13 @@ pub struct QuestView {
 /// (564) Whether this run counts for a `hands_free_run` quest (`events::RunStanding`).
 #[derive(Debug, Clone, Serialize)]
 pub struct QuestRunView {
-    /// `counts`, `not_yet` (before its first day), or why it can't: `locked` (no Metaprogramming),
+    /// `counts`, `not_yet` (on its first day, when it still can), or why it can't: `locked` (no Metaprogramming),
     /// `no_startup`, `not_loaded` or `by_hand`.
     pub standing: &'static str,
     /// What the player did by hand, and when, on `by_hand`.
     pub ended: Option<crate::state::HandStep>,
-    /// What the next run needs besides (`events::next_run_needs`): `startup` or `save`.
+    /// What it takes besides (`events::run_needs`): on `not_yet` the step that lets this run count
+    /// (`programs::first_day_step`), else what the next run needs, `startup` or `save`.
     pub needs: Option<&'static str>,
 }
 
@@ -76,7 +77,7 @@ fn quest_run(r: &Rules, g: &GameState) -> QuestRunView {
         S::NotLoaded => ("not_loaded", None),
         S::ByHand(step) => ("by_hand", Some(step)),
     };
-    QuestRunView { standing, ended, needs: events::next_run_needs(r, g) }
+    QuestRunView { standing, ended, needs: events::run_needs(r, g) }
 }
 
 /// A side quest started (its trigger happened) or completed, for Story's timeline.

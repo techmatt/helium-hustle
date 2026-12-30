@@ -1,5 +1,6 @@
 //! The loadout library (the career's saved programs): save, load, rename, delete.
 
+use crate::action::Action;
 use crate::rules::Rules;
 use crate::state::{slot_letter, Entry, GameState, Loadout, Program};
 
@@ -78,26 +79,45 @@ pub fn load_loadout(r: &Rules, g: &mut GameState, loadout: u32, program: u32) ->
     Ok(())
 }
 
-/// The player's [`load_loadout`]. (564) The startup program loaded into the first tab before the
-/// run's first day counts as the run beginning on it (`Run::startup_loaded`): a "New game from…"
-/// start's load, which the page sends, is this action too.
-pub fn load_by_hand(r: &Rules, g: &mut GameState, loadout: u32, program: u32) -> Result<(), String> {
-    load_loadout(r, g, loadout, program)?;
-    // 570: a load into another tab says nothing of what the first one began on.
-    if program == 0 {
-        settle_start(g);
+/// (564, 573) After each player action `a`, on the run's first day (day 0): the run counts as begun
+/// on the startup program (`Run::startup_loaded`) once the first tab holds it with no Text draft over
+/// it, whatever step left it so (a save over it, its edits undone, a load, a new startup mark),
+/// compared as a run's start does ([`load_startup`]). Only a load into the first tab (a "New game
+/// from…" start's, which the page sends, too) or a change of the mark takes that back: an edit, or
+/// (570) a load into another tab, says nothing of what the run began on.
+pub fn settle_start(r: &Rules, g: &mut GameState, a: &Action) {
+    if g.run.day != 0 {
+        return;
     }
-    Ok(())
+    let holds = super::meta_open(g)
+        && g.run.programs.first().is_some_and(|p| !p.draft)
+        && g.career.startup.is_some_and(|l| super::holds_loadout(r, g, l, 0));
+    if holds {
+        g.run.startup_loaded = true;
+    } else if matches!(a, Action::LoadLoadout { program: 0, .. } | Action::SetStartup { .. }) {
+        g.run.startup_loaded = false;
+    }
 }
 
-/// (564) Before the run's first day, after a load by hand or a new startup mark: the run begins on
-/// the startup program if the first tab holds it, saved.
-fn settle_start(g: &mut GameState) {
-    if g.run.day == 0 {
-        let first = g.run.programs.first();
-        g.run.startup_loaded = super::meta_open(g)
-            && g.career.startup.is_some()
-            && first.is_some_and(|p| p.source == g.career.startup && !p.unsaved());
+/// (573) On the run's first day, what still lets it count, from where the player stands
+/// ([`settle_start`]): with a startup program marked, `save_over` (the first tab's unsaved edits
+/// saved over it, or it loaded there) or `load`; with none, `mark` (the first tab holds a saved
+/// program), `mark_load` (another one is saved), `save_mark` (the first tab's lines, nothing
+/// saved yet) or `write` (no lines there either).
+pub fn first_day_step(r: &Rules, g: &GameState) -> &'static str {
+    let first = g.run.programs.first();
+    if g.career.startup.is_some() {
+        return if first.is_some_and(Program::unsaved) { "save_over" } else { "load" };
+    }
+    let draft = first.is_some_and(|p| p.draft);
+    if !draft && (0..g.career.library.len() as u32).any(|l| super::holds_loadout(r, g, l, 0)) {
+        "mark"
+    } else if !g.career.library.is_empty() {
+        "mark_load"
+    } else if draft || first.is_some_and(|p| !p.entries.is_empty()) {
+        "save_mark"
+    } else {
+        "write"
     }
 }
 
@@ -216,6 +236,5 @@ pub fn set_startup(g: &mut GameState, loadout: Option<u32>) -> Result<(), String
         loadout_mut(g, l)?;
     }
     g.career.startup = loadout;
-    settle_start(g);
     Ok(())
 }

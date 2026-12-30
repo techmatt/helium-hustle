@@ -7,7 +7,6 @@ fixed, to qa-findings.md's; declined, to [qa-wont-fix.md](qa-wont-fix.md).
 
 | Finding | Recommendation |
 |---|---|
-| (570) On a run's first day, with the startup program held back by Program A's unsaved edits, saving those edits over it leaves the run not counting for Letting Go and The Base Runs Itself: only a Load or a new Startup mark counts. The quest then says to mark a program, already done | (Matt's call) Let any first-day step that leaves Program A holding the saved startup program count, and word the reason as "save or load it" |
 | (552) A `fund orbital drydock 10` line that ran once, its rate cut to the most a day, follows the next copies' most past 10 until it runs again | Keep the N with the rate (new saved state, a revision); rare, since a line in a loop resets it daily |
 | (552) Text open across a run's end: Clear, other lines applied, then two undos in the next run bring the first program back without its name | Reset the editor's undo marks only when the startup program loaded into the tab; rare |
 | At 10x a late wake runs two days per redraw and the frame skips a line (an e2e flake under load) | Frame from the days actually run |

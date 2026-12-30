@@ -12,8 +12,13 @@ Thyself and A Ship of Your Own. The rules as built: [rules/events.md](../rules/e
   achievements mean it; goals already met count, a run that ended before the quest opened doesn't;
   once met the player may take over again. The last opens in timeline 1 and holds nothing back: a won
   wave 1 skips it. Wherever the goal shows, the quest says whether the run still counts or why
-  not, in the hands-free marker's words. The startup program loaded by hand into Program A
-  before the run's first day counts. Sim players, the live autoplayer while it plays included,
+  not, in the hands-free marker's words. **Any step on the run's first day that leaves
+  Program A holding the saved startup program lets the run count (Matt, Dec 29; 573):** saving the
+  edits over it, clearing them, loading it, or a new Startup mark. The reason, wherever the goal
+  shows, names only steps that work from where the player stands, never one already done. From day
+  two on nothing changes. *Defaults (573):* clearing the edits means going back to the saved program
+  (undone, edited back, a Text draft dropped); an emptied Program A still needs a load; a program's
+  own `load` line on that day isn't the player's step. Sim players, the live autoplayer while it plays included,
   don't play for them: each completes at the player's next look after it opens. **Electric Sheep** (2.i, from the first
   retirement within Act 2; 500 boredom relieved in one run, every repeatable source at what it
   really removed, never The Lunar Frontier's 400) gives boredom cap +100 for good, a deliberate

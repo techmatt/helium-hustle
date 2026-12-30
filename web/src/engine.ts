@@ -1080,8 +1080,9 @@ export interface QuestRunView {
   standing: 'counts' | 'locked' | 'not_yet' | 'no_startup' | 'not_loaded' | 'by_hand';
   /** What the player did by hand, on `by_hand`. */
   ended: HandStep | null;
-  /** What the next run needs besides: a startup program, or Program A's edits saved. */
-  needs: 'startup' | 'save' | null;
+  /** What it takes besides: on `not_yet` the step that lets this run count (573), else what the
+   * next run needs, a startup program or Program A's edits saved. */
+  needs: 'save_over' | 'load' | 'mark' | 'mark_load' | 'save_mark' | 'write' | 'startup' | 'save' | null;
 }
 
 export interface StoryView {

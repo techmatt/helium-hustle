@@ -178,7 +178,7 @@ impl Rules {
             Action::SetVariableLife { name, life } => programs::variables::set_life(self, &mut h, name, *life),
             Action::RemoveVariable { name } => programs::variables::remove_variable(self, &mut h, name),
             Action::SaveLoadout { program, slot, name } => programs::save_loadout(self, &mut h, *program, *slot, name),
-            Action::LoadLoadout { loadout, program } => programs::load_by_hand(self, &mut h, *loadout, *program),
+            Action::LoadLoadout { loadout, program } => programs::load_loadout(self, &mut h, *loadout, *program),
             Action::RenameLoadout { loadout, name } => programs::rename_loadout(self, &mut h, *loadout, name),
             Action::DeleteLoadout { loadout } => programs::delete_loadout(self, &mut h, *loadout),
             Action::ImportLibrary { library } => programs::import_library(self, &mut h, library),
@@ -216,6 +216,7 @@ impl Rules {
             Action::DeleteTalents { setup } => cortex::delete_setup(&mut h, *setup),
             Action::ImportTalents { talents } => cortex::import_setups(self, &mut h, talents),
         }?;
+        programs::settle_start(self, &mut h, a);
         events::trim_activity(self, &mut h);
         *g = h;
         Ok(())

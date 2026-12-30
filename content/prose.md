@@ -8436,9 +8436,33 @@ This run counts: it began with your startup program, and it is still hands-free.
 
 This run can't count: it takes a startup program, and Metaprogramming, on the Research page, opens that. The next run after you set one can count.
 
-### `panels:quests.run_not_yet.text` 37173fcf
+### `panels:quests.run_not_yet.text` 2335ba21
 
-This run doesn't count yet. Before its first day, mark a saved program as Startup in the Library and load it into Program A.
+This run doesn't count yet, but it can until its first day ends.
+
+### `panels:quests.run_first_day_save_over.text` be8c6068
+
+Save Program A's edits over your startup program in the Library, or load that program into Program A.
+
+### `panels:quests.run_first_day_load.text` 2cff8e2c
+
+Load your startup program into Program A from the Library.
+
+### `panels:quests.run_first_day_mark.text` 5ce0cdb9
+
+Mark the saved program in Program A as Startup in the Library.
+
+### `panels:quests.run_first_day_mark_load.text` 95e6e860
+
+Mark a saved program as Startup in the Library, then load it into Program A.
+
+### `panels:quests.run_first_day_save_mark.text` fffe20ec
+
+Save Program A to the Library, then mark it as Startup.
+
+### `panels:quests.run_first_day_write.text` e52421a4
+
+Write a program in Program A, save it to the Library, then mark it as Startup.
 
 ### `panels:quests.run_no_startup.text` 9f814a8e
 

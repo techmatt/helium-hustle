@@ -568,7 +568,7 @@ pub struct Run {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub hand: Option<HandStep>,
     /// (564) The run began on the startup program: it loaded into Program A at the run's start, or
-    /// by hand before its first day (`programs::settle_start`). Absent while not.
+    /// the player left it there on the first day (`programs::settle_start`). Absent while not.
     #[serde(default, skip_serializing_if = "is_default")]
     pub startup_loaded: bool,
 }
