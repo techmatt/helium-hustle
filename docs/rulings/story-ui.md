@@ -82,7 +82,8 @@ right panel and popups: [story-popups.md](story-popups.md) (split in 375).
   from Cheats' *Play scene*, and once played (either way) shows in **Scenes**, Matt's choice:
   default (215), a section at the foot of Story, one painted tile a beat, a click replaying
   it. Act scenes keep their bands, no Scenes line. Panels: Matt's picks from
-  `quinn_scenes_r1` (215); The Forum's third, `quinn_forum_r1` (582), is the executor's until he picks.
+  `quinn_scenes_r1` (215); The Forum's third shows three or four people at work
+  together, Dr. Quinn one of them (Matt, Dec 30; 591): `quinn_forum_r2`, "table" the executor's until he picks.
   **The Forum says why she needs you, a card says how Fringe works (Matt, Dec 29; 582).** Slide 3:
   nobody on Earth will pay for her group's work, so HELIOS backs it. Right after the scene closes, an
   ordinary one-off popup, *Fringe Research*, tells how the Fringe track differs from the other three;

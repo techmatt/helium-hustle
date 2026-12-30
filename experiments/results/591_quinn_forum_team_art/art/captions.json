@@ -1,0 +1,16 @@
+{
+ "title": "The Forum's third slide: Dr. Quinn's team at work",
+ "intro": "Item 591. Dr. Quinn and the same three colleagues in six settings. Each picture is cropped as the game shows it, with the slide's text over it. The game shows \"table\" until you pick.",
+ "row": {
+  "id": "s1_3",
+  "label": "The Forum, slide 3",
+  "options": {
+   "table": "arguing over a table covered in sketched plans (in the game now)",
+   "lift": "carrying one section of the machine to the gap it fills",
+   "night": "late night with takeaway: two at the whiteboard, two building the model of what it shows",
+   "test": "a test about to start, all four behind a barrier of a door, a mattress and sandbags",
+   "van": "unloading secondhand parts from an old van in the rain",
+   "pool": "bolting a huge ring together in a drained swimming pool, morning light"
+  }
+ }
+}

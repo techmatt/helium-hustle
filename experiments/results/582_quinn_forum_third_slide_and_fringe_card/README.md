@@ -6,7 +6,7 @@
   prompt, not read from `content/`.
 - `art/`: the third slide's painting. `process.py`'s docstring says how the four candidates were drawn and
   shipped; `prompts.json` holds the prompts, `captions.json` the picker's captions. The picker is
-  `art/pickers/quinn_forum_r1/`; "ring" ships as `web/src/assets/scenes/s1_3.webp` until Matt picks.
+  `art/pickers/quinn_forum_r1/`; 591's round (`../591_quinn_forum_team_art/`) replaced it.
 
 ## Two timelines, main against this item
 

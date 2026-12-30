@@ -46,6 +46,8 @@ wrinkled" (212), and never with a cane (Matt).
 
 - Each recipe has one `body` (one prompt shape), so a round that mixes slides and sprites uses
   two recipe folders.
+- `picker.py` shows a slide's bare crop; to show the slide's text over it as the game does:
+  `experiments/results/591_quinn_forum_team_art/art/compose.mjs`.
 - `picker.py` has no sprite layout: a ship round composes its own sheet (e.g.
   `experiments/results/240_space_art_round/compose.py`).
 - Shipped sprites are `web/src/assets/space/*.webp`, their display sizes in
