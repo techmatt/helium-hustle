@@ -44,6 +44,8 @@ export function programsTakeover(program: number, setProgram: (i: number) => voi
     title: 'Programs',
     intro: 'programs.intro',
     bleed: true,
+    // 593: on the title line, so the tab row has its whole width for the tabs.
+    controls: (s) => <HandsFreeMarker s={s} short />,
     // Open once Programming is bought (the engine's nav tile says so).
     shown: (s) => navShown(s.view, 'programs'),
     render: (s) => <ProgramsView s={s} program={program} setProgram={setProgram} />,
@@ -58,16 +60,13 @@ function ProgramsView({ s, program, setProgram }: { s: Store; program: number; s
     storageSet(MODE_KEY, m);
   };
   const toggle = (
-    <>
-      <div class="mode-toggle" role="group" aria-label={panelText('programs.edit_as')}>
-        {(['text', 'blocks'] as const).map((m) => (
-          <button type="button" key={m} data-testid={`mode-${m}`} aria-pressed={mode === m} class={mode === m ? 'active' : ''} onClick={() => mode !== m && pick(m)}>
-            {m === 'text' ? 'Text' : 'Blocks'}
-          </button>
-        ))}
-      </div>
-      <HandsFreeMarker s={s} short />
-    </>
+    <div class="mode-toggle" role="group" aria-label={panelText('programs.edit_as')}>
+      {(['text', 'blocks'] as const).map((m) => (
+        <button type="button" key={m} data-testid={`mode-${m}`} aria-pressed={mode === m} class={mode === m ? 'active' : ''} onClick={() => mode !== m && pick(m)}>
+          {m === 'text' ? 'Text' : 'Blocks'}
+        </button>
+      ))}
+    </div>
   );
   // 352: the right column of both modes, top to bottom: Variables (328), the Library (344:
   // saving the tab open here and loading into it), then All instructions; the main area

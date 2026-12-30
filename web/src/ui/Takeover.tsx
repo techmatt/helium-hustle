@@ -27,6 +27,8 @@ export type Takeover = {
   chip?: (s: Store) => ComponentChildren;
   /** The chip's hover text. */
   chipTip?: (s: Store) => string | undefined;
+  /** What stands at the header row's right end, if anything (Programs' hands-free marker). */
+  controls?: (s: Store) => ComponentChildren;
   /** The view draws edge to edge: no padding, and it fits itself to the body (no scrolling). */
   bleed?: boolean;
   shown: (s: Store) => boolean;
@@ -67,7 +69,9 @@ export function TakeoverView({
   return (
     <section class="takeover" data-takeover={t.id} aria-label={t.label}>
       <div class="takeover-head">
-        <PanelHeader title={t.title} help={t.intro} vars={t.introVars?.(s)} chip={t.chip?.(s)} chipTip={t.chipTip?.(s)} />
+        <PanelHeader title={t.title} help={t.intro} vars={t.introVars?.(s)} chip={t.chip?.(s)} chipTip={t.chipTip?.(s)}>
+          {t.controls?.(s)}
+        </PanelHeader>
       </div>
       {/* The notice, which the hidden middle column would hold. */}
       <div class="takeover-banners">{banners}</div>

@@ -1,7 +1,7 @@
 // 532's browser check of the Achievements page's six rows and the hands-free marker, against a
 // `vite preview` (HH_URL), from the Mid-Act 2 checkpoint: the rows' order, each hands-free row's
-// color, the marker before and after a project is funded by hand (and its hover), the Programs tab
-// row at 1280, and a retirement with an ideology below 0. Both themes. Shots in out/<item>/shots.
+// color, the marker before and after a project is funded by hand (and its hover), the Programs tabs
+// and title line at 1280 (593 moved the marker there), and a retirement with an ideology below 0. Both themes. Shots in out/<item>/shots.
 // Run from web/, after `npm run build`:
 //   HH_URL=http://localhost:55375/ node ../experiments/results/532_handsfree_achievement_rows_and_ideology_floor/check.mjs
 import { mkdirSync } from 'node:fs';
@@ -73,9 +73,9 @@ await d.panel('programs');
 for (const mode of ['text', 'blocks']) {
   await d.click(`[data-testid="mode-${mode}"]`, mode).catch(() => {});
   await sleep(300);
-  const bar = await evaluate(`(() => { const bar = document.querySelector('[data-takeover="programs"] .te-bar'); const tabs = [...bar.querySelectorAll('.te-tabs button')]; const m = bar.querySelector('.hands-free-marker');
+  const bar = await evaluate(`(() => { const bar = document.querySelector('[data-takeover="programs"] .te-bar'); const tabs = [...bar.querySelectorAll('.te-tabs button')]; const m = document.querySelector('[data-takeover="programs"] .takeover-head .hands-free-marker');
     return { tops: [...new Set(tabs.map((x) => Math.round(x.getBoundingClientRect().top)))], tabs: tabs.length, marker: m?.textContent, h: Math.round(m?.getBoundingClientRect().height ?? 0) }; })()`);
-  check(`1280 ${mode}: the program tabs on one row beside the marker`, bar.tops.length === 1 && !!bar.marker, JSON.stringify(bar));
+  check(`1280 ${mode}: the program tabs on one row, the marker on the title line`, bar.tops.length === 1 && !!bar.marker, JSON.stringify(bar));
   await shot(`programs-1280-${mode}`);
 }
 await size(1600, 1400);

@@ -710,6 +710,21 @@ ul.plain {
   min-width: 0;
   margin: 0;
 }
+/* 593: the Programs view's title line holds the hands-free marker at its right end and stays
+   one line: short of room, the help line is cut with "…", down to nothing, before the marker
+   (both fit whole at the page's 1200 px floor). */
+.takeover[data-takeover='programs'] .panel-head {
+  flex-wrap: nowrap;
+}
+.takeover[data-takeover='programs'] .panel-help {
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.takeover-head .hands-free-marker {
+  margin: 0;
+}
 .takeover-body {
   flex: 1;
   min-height: 0;
@@ -739,7 +754,7 @@ ul.plain {
 .te-bar {
   display: flex;
   align-items: center;
-  /* 429: 8px (was 12) keeps Program E on the first row at 1280 beside the hands-free marker. */
+  /* 429: 8px (was 12), room for the tabs at 1280. */
   gap: 8px;
 }
 /* 352: the Programs view's right column, top to bottom: Variables and the Library (each
@@ -3050,8 +3065,7 @@ div.effect-source {
 .hands-free-marker {
   display: inline-flex;
   gap: 8px;
-  /* 429: each part one line always. On the Programs tab row it wrapped to two at 1280 and, taller,
-     pushed Program E to a second row. */
+  /* 429: each part one line always. */
   white-space: nowrap;
   flex-shrink: 0;
   margin: 0 8px 12px 0;
@@ -3068,14 +3082,8 @@ div.effect-source {
   color: var(--muted);
   font-weight: 400;
 }
-/* 429: on the Programs tab row the bar's gap spaces it (Program E kept on the first row at
-   1280, with the short text: HandsFreeMarker). */
-.te-bar > .hands-free-marker {
-  margin: 0;
-  gap: 5px;
-}
-/* 429: under the wide layout the tab row's buttons sit closer, so Text's row (one button more,
-   Apply) also keeps Program E beside the marker at 1280, a four-digit day count included. */
+/* 429: under the wide layout the tab row's buttons sit closer, for Text's row (one button more,
+   Apply) at 1280. */
 @media (max-width: 1599px) {
   .te-bar button {
     padding-left: 5px;
@@ -3083,17 +3091,6 @@ div.effect-source {
   }
   .te-tabs {
     gap: 2px;
-  }
-  /* 532: two marks beside five tabs: the marker's "Hands-free:" goes above them. */
-  .te-bar > .hands-free-marker {
-    display: grid;
-    grid-template-columns: auto auto;
-    gap: 0 5px;
-    font-size: 11px;
-    line-height: 14px;
-  }
-  .te-bar > .hands-free-marker > .muted {
-    grid-column: 1 / -1;
   }
 }
 .badge-progress {

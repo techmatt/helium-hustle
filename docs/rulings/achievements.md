@@ -67,8 +67,9 @@ generated from content: [tables/achievements.md](../tables/achievements.md).
   Achievements and Programs pages (only those) uses the same two. The timeline's marker shows
   exactly when the Hands-free timelines row does (Matt, Dec 29; 566), reading the row's own shown
   state; the run's shows from Act 2 on. The two rows are named, not
-  numbered; ordinary rows stay neutral. *Default (429, 532):* the Programs tab row shows the
-  marker short, so Program E fits beside it at 1280.
+  numbered; ordinary rows stay neutral. On the Programs view the marker, in its short form, is at the
+  right end of the title line, not on the tab row (Matt, Dec 30; 593); in a narrow window the
+  title's description is cut before the marker is.
 - **Single entries.** Platform Vote is a rank-5 project started and finished in one hands-free run,
   none an earlier run paid toward (Matt, Dec 27; 536: one is doable when it is all a run does; he
   tests it himself). Railgun is in the last row (Matt, Dec 27; 536; Generous Neighbor took its
