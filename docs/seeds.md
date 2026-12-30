@@ -79,5 +79,6 @@ read. When this page nears the docs cap, the item adding a row moves the oldest 
 | 7543-7742 | 596 | 262 | fresh | the same | main against the shipped 0.0032; `read` too on 7543-7582 |
 | 7743-7790 | 598 | 263 | fresh | T3, medium and skilled; T with 6 timelines, casual | base a90f1637 (262), every timeline from 2120, then talent points ×1.5 too, then the players' pace counted from 2120 (not kept) |
 | 7791-7814 | 599 | 264 | fresh | T3 | all tiers, 28f92663 (263) against the branch: intel ×1.14 a rank and no added ships |
+| 7815-7862 | 600 | 264 | fresh | `--timelines 4`, medium and skilled; T with 6 timelines, casual | base e4c7bc16 (264) against cheaper ships (`ship_price_mult` 2.04), busier yards (`production_base` 750, `production_growth` 30) and both, by `--config` |
 
-Next free: 7815
+Next free: 7863

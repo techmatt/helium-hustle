@@ -21,7 +21,8 @@ built: [rules/production.md](../rules/production.md); the battle they feed:
   still sets the warship share. **Upgrades are level multipliers** on the whole figure at once
   (Total Mobilization ×1.5): production = (X + Y × years) × level multipliers, each source a line
   in the Space screen's production dropdown (255's growth rows, which multiplied Y from the day
-  reached, went with 271's grid). X and Y are calibrated (no upgrades) to [battle.md](battle.md), *Arrival-wave difficulty*.
+  reached, went with 271's grid). X and Y are calibrated (no upgrades) to [battle.md](battle.md), *Arrival-wave difficulty*; both
+  +25% for the eighty-year timelines (Matt, Dec 30; 600).
   **The investment lever (Matt, Dec 5; message 8310):** X and Y stay the base (passive never
   wins wave 1); rows that strengthen the fleet sit past passive's third of the track,
   so only what HELIOS sends reaches them (or Focus, itself bought by sends' record
@@ -61,8 +62,9 @@ built: [rules/production.md](../rules/production.md); the battle they feed:
   left. Leftover credits should still do something, while spending them yourself stays clearly
   better: a retirement, forced or by hand, turns them into ship points. **The rate** (Matt, Dec 27;
   528, was half): about three quarters of what a credit's worth buys as the player's own ships,
-  AEGIS aside: "wasted credits should feel properly used". It falls as ship prices rise: 0.04 points a
-  credit on 550's (Matt, message #19905: the standing rule holds). Credits only, once the Ships
+  AEGIS aside (a light's ship points over its price, goods at `base_values`): "wasted credits should feel properly used". It falls as ship prices rise: 0.04 points a
+  credit on 550's (Matt, message #19905: the standing rule holds). Since 600's cheaper ships it is only about 41%, and
+  the rule would give about 0.07: reported, not moved. Credits only, once the Ships
   group is open, never at the arrival or a timeline's end; the player chooses nothing. It is
   not a way round a project's daily limit: the points go to Earth's yards at less than full value, not
   to a project. **The sent points finish the ships being built,

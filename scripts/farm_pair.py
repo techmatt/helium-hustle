@@ -70,6 +70,9 @@ MEASURES = {
     "runs": lambda f: f["runs"],
     "strength": lambda f: f["end"]["fleet_strength"],
     "player-made strength": lambda f: f["fleet"]["player_made"],
+    # (By builder, before the color mix; "player-made" also counts what the player added to Earth's yards.)
+    "own ships' strength": lambda f: f["fleet"]["units_player"],
+    "yards' ships' strength": lambda f: f["fleet"]["units_yard"],
     "Earth's ships": lambda f: f["fleet"]["ships"] - f["fleet"]["own_ships"],
     "own ships": lambda f: f["fleet"]["own_ships"],
     "unfinished ships k": lambda f: sum(map(float, f["ship_funding"]["left"].values())) / 1000,

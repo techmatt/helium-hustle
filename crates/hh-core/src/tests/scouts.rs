@@ -665,7 +665,7 @@ fn earth_production_is_a_calendar_curve() {
     let dpy = r.p.economy.days_per_year;
     let at = |g: &GameState| scouts::points_per_year(&r, g);
     // The curve on the calendar day now, to its rounding (2120's first day, where timeline 1
-    // starts since 288, is 0.000024 off at 327's doubled output).
+    // starts since 288, is off by the growth times a step of `Fx`).
     let on_curve = |g: &GameState| {
         let day = g.saga.timeline.as_ref().unwrap().day as i64;
         let want = p.production_base + p.production_growth * Fx::from_int(day).mul_ratio(1, dpy);

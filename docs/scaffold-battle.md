@@ -71,7 +71,7 @@ flat price over its strength is its cost per strength
 **Earth builds most of the fleet** (327, Matt; 550: how many, [rulings/battle.md](rulings/battle.md)),
 and filling Alert is critical. Two closed-form levers: `P.ship_price_mult = m` (the player's price per strength, `P.` the
 `projects` params) and Earth's output `S.production_base`, `S.production_growth` (255's curve
-times 2 since 327). A ship's most a day is its price ÷ `fund_days`, so `m` never changes how long one
+times 2 since 327, times 2.5 since 600). A ship's most a day is its price ÷ `fund_days`, so `m` never changes how long one
 takes at its cap.
 
 - **Fleet against wave** (278, 281, 555). A wave is met at the ratio `ρ = E / (T_i · W_i)` (`E` Earth's
@@ -93,5 +93,6 @@ takes at its cap.
   wave 1 in timeline 1 (endless), first wins it in timeline 2 or 3; the expert progresses visibly slower. **When the Resonator falls (Matt, Dec 28; 542):** by about timeline 2 with
   optimal play, 4 for an average player, 8 for a casual one; `σ` is sized to it (545), the
   average player's 4 first, and wave 3's own units kept it there when wave 2 grew (559). Since every timeline starts in 2120
-  and points cost ×1.5 the last (598), no sim tier meets it: none wins by timeline 3 (casual by 6)
-  ([read](../experiments/results/598_timelines_from_2120_and_talent_prices/README.md)); nothing was resized.
+  and points cost ×1.5 the last (598), no sim tier meets it, even with 600's cheaper ships and busier yards: a few medium careers win by
+  timeline 4, no skilled one does, and no casual one by 6
+  ([read](../experiments/results/600_fleets_for_eighty_years/README.md)). The waves were not resized; the final sizing is to come.

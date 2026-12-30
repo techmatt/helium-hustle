@@ -19,7 +19,9 @@ strong the same (369), medium plus `agents::MEDIUM_KNOBS`, casual plus `min_gap=
 fleet at the arrival less Earth's own (its yards' ships at the yards' base output, before the
 launch factor and Earth Tech multiply it, at ship tech 1). The player's ships (Ships and AEGIS project
 completions × their kind's strength) and what shipments and Earth Tech add to the yards
-count as the player's; the bonus ship and Earth Tech's ship-type unlocks count as Earth's.
+count as the player's; the bonus ship and Earth Tech's ship-type unlocks count as Earth's. So it is not the player's ships
+alone: those are `units_player`, beside the yards' `units_yard` (before the color mix). Before 600 the record was read once
+more after wave 1, so in older reads a timeline that beat wave 1 and then fell holds only what that wave left.
 
 **Every field of a timeline** (`timelines --json`, each record of `falls`): `timelines::Fall`
 (`crates/hh-sim/src/timelines.rs`; each field's comment says what it holds): `end` (the state's `TimelineEnd`:

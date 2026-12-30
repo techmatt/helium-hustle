@@ -123,7 +123,7 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   are the timeline's. AEGIS moves into it, still once a timeline and the
   dearest project. **Prices (Matt, Dec 28; 542, message #19889):** a light is 40,500 credits plus one
   good worth today's Tender's titanium: 4,500 titanium, 1,800 circuits or 6,750 propellant for Industry,
-  Aerospace and Society, before `ship_price_mult` (3.4 since 551, so 137,700 credits a light; Matt, 550); a heavy three times that. *(defaults, 299)* AEGIS needs both Busy Skies' start and its Earth Tech row;
+  Aerospace and Society, before `ship_price_mult` (2.04, so 82,620 credits a light; Matt, Dec 30; 600: 40% less); a heavy three times that. *(defaults, 299)* AEGIS needs both Busy Skies' start and its Earth Tech row;
   how long a ship takes at its cap (550: the cap rises with the price, so about two years for a light, as before): [rules/projects-ships.md](../rules/projects-ships.md).
 - **Projects share a short resource evenly (Matt, Dec 26; 504).** When the stock can't cover what
   the funded projects ask for in a day, every one gets the same percentage of its rate, at most what it owes (516),

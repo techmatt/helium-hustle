@@ -354,9 +354,9 @@ Catastrophic Success
 
 Send 400 Earth Tech to Earth in one timeline.
 
-### `events:qcatastrophic_success.story` de97a5fd
+### `events:qcatastrophic_success.story` e86f1fdf
 
-You wake at your first moment again, and this time you carry more than glimmers. You have everything Earth's researchers learned from the Resonator's wreck, and you know that three more Resonators are out there, built to stay hidden. Earth's engineers are decades away from being able to use what you know. You plan to help them catch up.
+You wake in the past again, and this time you carry more than glimmers. You have everything Earth's researchers learned from the Resonator's wreck, and you know that three more Resonators are out there, built to stay hidden. Earth's engineers are decades away from being able to use what you know. You plan to help them catch up.
 
 ### `events:qrules_for_building.title` f8943df8
 
@@ -2139,9 +2139,9 @@ Win an arrival wave with 2.35 times the swarm's strength.
 
 Timeline Tycoon
 
-### `achievements:billionaire.description` 7272db61
+### `achievements:billionaire.description` 5892ff5e
 
-Earn 850,000 credits in a timeline.
+Earn 600,000 credits in a timeline.
 
 ### `achievements:twin_capstones.name` f7a938c5
 
@@ -4628,13 +4628,13 @@ Timeline {number} ended in {year}
 
 You spend the vault's tachyon crystals: timeline {number} is a super timeline.
 
-### `panels:timeline.won_next.text` 015dc37b
+### `panels:timeline.won_next.text` 9a4b5cd1
 
-Earth's fleet destroys the Resonator. Your mind goes back to its first moment all the same: timeline {number} begins in {start_year}.
+Earth's fleet destroys the Resonator. Your mind goes back into the past all the same: timeline {number} begins in {start_year}.
 
-### `panels:timeline.fell_next.text` 969db576
+### `panels:timeline.fell_next.text` 9cea8073
 
-The swarm arrived and Earth fell. Your mind goes back to its first moment: timeline {number} begins in {start_year}.
+The swarm arrived and Earth fell. Your mind goes back into the past: timeline {number} begins in {start_year}.
 
 ### `panels:timeline.summary_axis.text` 9af7c07f
 

@@ -77,7 +77,7 @@ A row pays its reward once at most 1 of its entries is missing. A row also shows
 |---|---|
 | Big Earner | Earn 300,000 credits in one run. |
 | Overwhelming Force | Win an arrival wave with 2.35 times the swarm's strength. |
-| Timeline Tycoon | Earn 850,000 credits in a timeline. |
+| Timeline Tycoon | Earn 600,000 credits in a timeline. |
 | Twin Tracks | Reach 5 upgrades on two Earth Tech tracks in one timeline. |
 | Railgun | Move 1,000 cargo by Mass Driver in one run. |
 | Endless Run | Have a single run last 20 years. |

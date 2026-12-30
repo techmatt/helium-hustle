@@ -31,7 +31,7 @@
   {"id": "long_research", "name": "Long Research", "row": "hands_free_timelines", "description": "Reach 6 upgrades on any one Earth Tech track in a hands-free timeline.", "condition": {"type": "earth_tech_rows", "rows": 6, "tracks": 1}},
   {"id": "millionaire", "name": "Big Earner", "row": "row4", "description": "Earn 300,000 credits in one run.", "condition": {"type": "produced_in_run", "resource": "credits", "at_least": "300000"}},
   {"id": "overwhelming_force", "name": "Overwhelming Force", "row": "row4", "description": "Win an arrival wave with 2.35 times the swarm's strength.", "condition": {"type": "wave_won_at_ratio", "ratio_at_least": "2.35"}},
-  {"id": "billionaire", "name": "Timeline Tycoon", "row": "row4", "description": "Earn 850,000 credits in a timeline.", "condition": {"type": "credits_in_timeline", "at_least": "850000"}},
+  {"id": "billionaire", "name": "Timeline Tycoon", "row": "row4", "description": "Earn 600,000 credits in a timeline.", "condition": {"type": "credits_in_timeline", "at_least": "600000"}},
   {"id": "twin_capstones", "name": "Twin Tracks", "row": "row4", "description": "Reach 5 upgrades on two Earth Tech tracks in one timeline.", "condition": {"type": "earth_tech_rows", "rows": 5, "tracks": 2}},
   {"id": "railgun", "name": "Railgun", "row": "row4", "description": "Move 1,000 cargo by Mass Driver in one run.", "condition": {"type": "driver_cargo_in_run", "at_least": "1000"}},
   {"id": "endless_run", "name": "Endless Run", "row": "row4", "description": "Have a single run last 20 years.", "condition": {"type": "run_days", "days": 7300}}

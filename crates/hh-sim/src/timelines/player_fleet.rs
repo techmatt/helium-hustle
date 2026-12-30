@@ -17,7 +17,7 @@ use serde::Serialize;
 /// The fleet at the arrival's day, split by who made it.
 #[derive(Debug, Clone, Default, Serialize)]
 pub struct FleetRead {
-    /// Earth's fleet strength estimate (`production::fleet_strength`) as the arrival's day began: what
+    /// Earth's fleet strength estimate (`production::fleet_strength`) on the arrival's eve: what
     /// `player_made` and `earth_own` split. The fleet that met wave 1, that day's changes in, is
     /// `end.fleet_strength`, the one to compare reads by.
     pub strength: Fx,
@@ -33,7 +33,8 @@ pub struct FleetRead {
     /// Yard points made over the timeline: in all, and from the calendar curve alone.
     pub points: Fx,
     pub points_base: Fx,
-    /// What Earth would have made alone, and the rest (the player's).
+    /// What Earth would have made alone, and the rest: the player's own ships and what launches, Drydocks and the
+    /// like added to the yards (`units_player` is the player's ships alone).
     pub earth_own: Fx,
     pub player_made: Fx,
     /// (337) Ships in the fleet, and the player's own among them.
@@ -92,7 +93,7 @@ impl Reads {
         self.atlas.paid = a.paid_total;
     }
 
-    /// Each tick up to the arrival's day (its start): the yard points and the fleet now.
+    /// Each tick before the arrival's day (600: that day starts with wave 1 already fought): the yard points and the fleet now.
     pub fn before_arrival(&mut self, r: &Rules, g: &GameState) {
         use hh_core::modules::scouts as sc;
         let Some(t) = g.saga.timeline.as_ref() else { return };

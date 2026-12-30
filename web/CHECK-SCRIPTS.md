@@ -88,6 +88,7 @@ a timeline-1 arrival can run to the battle's time limit, so `clearModals` clicks
 Skip (`battle-skip`, 338). A paused game holds the battle: call `speed(1)` once it opens. An arrival wave holds no clock: `hhDebug.screens()` reads what
 holds or shows. `complete_quest` meets only the main quest; a
 goal already met (Busy Skies' fleet share after a `warships` cheat) completes on the next day.
+A card shortens a number from 10,000 up ("82.6K"), so read an exact cost from `hhDebug.view().projects` (600).
 
 A one-off driver feeding the page a file and catching one it offers (396's
 `experiments/results/396_menu_saves_restart_points_global_libraries/saves_check.mjs`):

@@ -44,6 +44,9 @@ Three timelines can't show a median first win of 4, so medium's place against th
 | | calendar | 393 / 669 / 704 | 69 / 108 / 107 | 21 / 43 / 42 | 19,054 / 22,876 / 17,741 | 12 / 15 / 14 |
 | | both | 371 / 618 / 636 | 65 / 95 / 100 | 19 / 39 / 40 | 18,674 / 22,625 / 18,518 | 8 / 9 / 9 |
 
+(Item 600: "player-made" isn't the player's own ships alone. It counts what launches and Drydocks add to Earth's yards, and for a
+career that beat wave 1 and then fell it is read after that wave. The split by builder: [600](../600_fleets_for_eighty_years/README.md).)
+
 An even fleet needs about 213 strength to beat all three waves and about 157 for the first two (played, 559).
 
 **Everything else past 3 SE in timelines 2 and 3, both against base** (the calendar alone moves nearly all of it):

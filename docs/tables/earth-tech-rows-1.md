@@ -40,4 +40,4 @@ The grid and the tracks' levers: [earth-tech.md](earth-tech.md). A cost is a pro
 | 9 | Aerospace Axiom | Axiom, passive | Cortex: +1 Vigilance Axiom. Cortex: +1 Talent point. | Load Pads upgrade: +10% Cargo a Load. |
 | 10 | — | empty |  |  |
 | 11 | Rapid Cycling | research | Research Rapid Cycling (5,000 Science): Mass Driver launches: −50% Energy a launch. Launch pads: −50% Days to return after a launch. Launches: +20% Credits a launch pays. |  |
-| 12 | AEGIS Program | project | Earth's yards plan humanity's one supership, worth several Dreadnoughts in the battle. Project AEGIS (765,000 Credits, 20,400 Titanium, 15,300 Circuit Boards, 10,200 Helium-3, 102,000 Energy, also needs the quest Busy Skies): An AEGIS joins Earth's fleet. |  |
+| 12 | AEGIS Program | project | Earth's yards plan humanity's one supership, worth several Dreadnoughts in the battle. Project AEGIS (459,000 Credits, 12,240 Titanium, 9,180 Circuit Boards, 6,120 Helium-3, 61,200 Energy, also needs the quest Busy Skies): An AEGIS joins Earth's fleet. |  |

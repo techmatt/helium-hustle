@@ -553,8 +553,12 @@ impl Watch for Falls {
         snapshot_into(&mut before, &s.state);
         self.reads.start(&s.state);
         // Read up to the arrival's day (the waves after it fight on for a while).
-        if s.state.saga.timeline.as_ref().is_some_and(|t| t.day <= t.arrival) {
-            self.reads.before_arrival(&s.rules, &s.state);
+        if let Some((day, arrival)) = s.state.saga.timeline.as_ref().map(|t| (t.day, t.arrival)).filter(|(d, a)| d <= a)
+        {
+            // The arrival's own day starts after wave 1 is fought: the fleet read stops the day before (600).
+            if day < arrival {
+                self.reads.before_arrival(&s.rules, &s.state);
+            }
             if !self.lean {
                 earth_tech_read_into(&s.rules, &s.state, &mut self.earth_tech.tracks);
                 self.earth_tech.intervened |= intervening(&s.state);
