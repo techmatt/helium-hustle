@@ -35,6 +35,7 @@
         "level_drift": "0.02",
         "launch_level_mult": "0.85",
         "promote_gap_share": "0.01",
+        "promote_level_max": "1",
         "swing_amplitude": "0.9",
         "noise_freq_min": "0.018",
         "noise_freq_max": "0.05",

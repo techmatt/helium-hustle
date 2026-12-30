@@ -134,5 +134,8 @@ against two sizes of arrival wave 3). 7399-7446 (559's fresh before/after read: 
 --ideology nationalist --json`, three arms), and a thirteenth (574's tuning reads: the same command, medium and skilled, about 40
 engine, Promote and price arms). 7447-7494 (574's fresh before/after read: the same command, all three tiers, and to 8 timelines
 (skilled 4) with `--stop-won`, e6322b17 against the branch).
+6657-6680 a fourteenth time (576's Promote screen, revision 252: the same command, medium and skilled, about 30 `--set`,
+`--content-set` and knob arms, and casual). 7495-7542 (576's fresh read: the same command, today's Promote against the
+recommended one and those either side). 7447-7470 again (576's arrival waves at the recommended Promote, paired with 574's).
 
-Next free: 7495
+Next free: 7543

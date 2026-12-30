@@ -149,3 +149,6 @@ combination of the lists given: `$S market --goods he3 --launches 46 --days 2395
 day instead of a count. It prints the credits, those with no speculators, the share kept, and
 mean demand over the days and at the launches, through the engine's own rules and no others: no
 boredom, buildings or purchases, launches the only credits. About 0.3 s a row.
+`--batch N` holds due launches until N wait, then sends N on one day; `--hold-at X` starts a batch only at
+demand X or more (576). `Most waiting` is the pads that takes; what still waits on the last day is never
+sold. Neither a launch's fuel and energy nor Promote's own costs are taken off.

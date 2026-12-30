@@ -34,6 +34,16 @@ pub struct MarketRead {
     /// Driver...), programs' aside.
     pub by_command: BTreeMap<String, Fx>,
     pub by_source: BTreeMap<String, Fx>,
+    /// (576) Times each command ran, by id.
+    #[serde(default)]
+    pub command_runs: BTreeMap<String, u32>,
+    /// (576) Launches, and the sums of their goods' levels and demand as they launched.
+    #[serde(default)]
+    pub sales: u32,
+    #[serde(default)]
+    pub sold_level: Fx,
+    #[serde(default)]
+    pub sold_demand: Fx,
     /// Credits speculators took from launches.
     pub take: Fx,
     /// Promote commands run, and the engines' energy upkeep.
@@ -128,6 +138,19 @@ impl Tracker {
         r.launch_credits += rise(now.1, l, new_run);
         r.take += rise(now.2, t, new_run);
         r.promotes += rise(now.3, p, new_run);
+        for &(level, demand) in &g.run.today.sold_at.0 {
+            r.sales += 1;
+            r.sold_level += level;
+            r.sold_demand += demand;
+        }
+        for id in &g.run.today.ran.0 {
+            match r.command_runs.get_mut(id) {
+                Some(n) => *n += 1,
+                None => {
+                    r.command_runs.insert(id.clone(), 1);
+                }
+            }
+        }
         if let Some(by) = g.run.today.flows.get("credits") {
             for (src, f) in by {
                 if src.starts_with("program:") {

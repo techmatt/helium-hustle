@@ -120,12 +120,14 @@ impl Econ {
         let pay = modifier("shipment_credit_mult");
         let d = Fx::ONE.mul_ratio(demand, 100);
         // A promoted good's expected demand, percent: where one Promote a day holds a level no
-        // launch lowers (the resting level and 1, weighed by the drift and the Promote's share),
+        // launch lowers (the resting level and the most a Promote pulls to, weighed by the drift and the Promote's share),
         // unless the `promoted` knob names one.
         let (drift, share) = (dm.fx("level_drift"), dm.fx("promote_gap_share"));
         let promoted = promoted
             .unwrap_or_else(|| {
-                let held = (drift * dm.fx("rest_level") + share).checked_div(drift + share).unwrap_or(Fx::ONE);
+                let held = (drift * dm.fx("rest_level") + share * dm.fx("promote_level_max"))
+                    .checked_div(drift + share)
+                    .unwrap_or(Fx::ONE);
                 held.mul_int(100).floor_int()
             })
             .max(demand);

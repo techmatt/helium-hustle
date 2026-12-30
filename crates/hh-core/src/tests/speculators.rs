@@ -86,6 +86,30 @@ fn a_launch_lowers_the_level_and_a_promote_raises_it() {
     assert!(level <= Fx::ONE && level > f("0.99"), "{level}");
 }
 
+/// With `promote_level_max` past 1 (576), a Promote alone takes a level there: a nudge neither lifts one
+/// past 1 nor lowers one above it, and the drift brings it back.
+#[test]
+fn only_a_promote_takes_a_level_past_one() {
+    let r = Rules::new(&super::baseline_with(&[("demand", "promote_level_max", "1.25".into())])).unwrap();
+    let mut g = r.new_game(1);
+    g.career.projects.completions.insert("broadcast_tower".into(), 1);
+    assert!(crate::modules::projects::demand_nudge(&g) > Fx::ZERO);
+    g.run.markets.get_mut("he3").unwrap().level = f("1.2");
+    g.run.markets.get_mut("titanium").unwrap().level = Fx::ONE;
+    let p = &r.p.demand;
+    demand::update(&r, &mut g);
+    let drifted = f("1.2") + (p.rest_level - f("1.2")) * p.level_drift;
+    assert_eq!(g.run.markets["he3"].level, drifted, "the nudge does nothing above 1");
+    assert!(g.run.markets["titanium"].level <= Fx::ONE);
+    demand::promote(&r, &mut g, "he3");
+    assert_eq!(g.run.markets["he3"].level, drifted + (f("1.25") - drifted) * demand::promote_share(&r, &g));
+    for _ in 0..5000 {
+        demand::promote(&r, &mut g, "he3");
+    }
+    let level = g.run.markets["he3"].level;
+    assert!(level <= f("1.25") && level > f("1.24"), "{level}");
+}
+
 /// The Rhetoric talent has each Promote remove 0.2 speculators from its good alone, never below
 /// none; it leaves the lift as it was, and what raises the lift leaves the 0.2.
 #[test]

@@ -255,7 +255,7 @@ fn promoted(r: &Rules, g: &GameState, good: &str) -> Option<(crate::state::Marke
     Some((was.clone(), demand::promoted(r, g, was)))
 }
 
-/// A Promote's gain in points as math: the level's gain (`promote_gap_share` of its gap to 1),
+/// A Promote's gain in points as math: the level's gain (`promote_gap_share` of its gap to `promote_level_max`),
 /// the talents on it, the market's swing and what the speculators leave, then what the ones it
 /// removes give back or a demand limit takes.
 fn promote_math(r: &Rules, g: &GameState, cmd: &crate::content::Command) -> Option<super::LineMath> {
@@ -265,7 +265,7 @@ fn promote_math(r: &Rules, g: &GameState, cmd: &crate::content::Command) -> Opti
     }
     let (was, now) = promoted(r, g, good)?;
     let points = |x: Fx| x.mul_int(100);
-    let base = points((Fx::ONE - was.level) * r.p.demand.promote_gap_share);
+    let base = points((r.p.demand.promote_level_max - was.level) * r.p.demand.promote_gap_share);
     let mut factors = super::stock::key_factors(r, g, &["promote_effectiveness_mult"]);
     let mut factor = |label: &str, value: Fx, add: bool| {
         factors.push(super::Factor { label: label.into(), value, add });

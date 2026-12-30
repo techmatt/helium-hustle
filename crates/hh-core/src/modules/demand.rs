@@ -1,5 +1,5 @@
 //! **demand**: what Earth pays for each tradeable good. Each good's market has one number of
-//! its own, its demand level: a launch lowers it, a Promote closes part of its gap to 1, and it
+//! its own, its demand level: a launch lowers it, a Promote closes part of its gap to `promote_level_max`, and it
 //! drifts back to its resting level. Demand is that level × the day's market swing, divided
 //! among the speculators on the market (docs/rules/demand.md; the crowds: `speculators`).
 
@@ -37,7 +37,13 @@ pub static DEF: ModuleDef = ModuleDef {
                 "promote_gap_share",
                 K::Fx,
                 Some(("0", "1")),
-                "share of its gap to 1 a level closes with each Promote, before promote_effectiveness_mult",
+                "share of its gap to promote_level_max a level closes with each Promote, before promote_effectiveness_mult",
+            ),
+            param(
+                "promote_level_max",
+                K::Fx,
+                Some(("1", "10")),
+                "the level a Promote pulls toward; nothing else takes a level past 1",
             ),
             param(
                 "swing_amplitude",
@@ -68,6 +74,7 @@ pub struct Params {
     pub level_drift: Fx,
     pub launch_level_mult: Fx,
     pub promote_gap_share: Fx,
+    pub promote_level_max: Fx,
     pub swing_amplitude: Fx,
     pub noise_freq_min: Fx,
     pub noise_freq_max: Fx,
@@ -85,6 +92,7 @@ impl Params {
             level_drift: mc.fx("level_drift"),
             launch_level_mult: mc.fx("launch_level_mult"),
             promote_gap_share: mc.fx("promote_gap_share"),
+            promote_level_max: mc.fx("promote_level_max"),
             swing_amplitude: mc.fx("swing_amplitude"),
             noise_freq_min: mc.fx("noise_freq_min"),
             noise_freq_max: mc.fx("noise_freq_max"),
@@ -188,14 +196,14 @@ pub fn init(r: &Rules, g: &mut GameState) {
 
 /// The day's demand (before any building or program runs, after the crowds thin): each level
 /// drifts toward `rest_level` and gains completed projects' `demand_nudge` (the Broadcast
-/// Tower's, up to 1), the swing moves on, and demand is set.
+/// Tower's: never lifted past 1, never lowered), the swing moves on, and demand is set.
 pub fn update(r: &Rules, g: &mut GameState) {
     let p = &r.p.demand;
     let nudge = super::projects::demand_nudge(g);
     let day = g.run.day;
     for m in g.run.markets.values_mut() {
         m.level += (p.rest_level - m.level) * p.level_drift;
-        m.level = (m.level + nudge).min(Fx::ONE);
+        m.level = m.level.max((m.level + nudge).min(Fx::ONE));
         m.swing = swing(r, m, day);
         set(r, m);
     }
@@ -215,19 +223,20 @@ pub fn nudged_rest(r: &Rules, amount: Fx) -> (Fx, Fx) {
 /// the pay counts toward the next wave's split.
 pub fn on_launch(r: &Rules, g: &mut GameState, good: &str, pay: Fx) {
     if let Some(m) = g.run.markets.get_mut(good) {
+        g.run.today.sold_at.0.push((m.level, m.demand));
         m.level = m.level * r.p.demand.launch_level_mult;
         m.revenue = m.revenue.saturating_add(pay);
         set(r, m);
     }
 }
 
-/// The share of its gap to 1 a level closes with one Promote: `promote_gap_share ×
+/// The share of its gap to `promote_level_max` a level closes with one Promote: `promote_gap_share ×
 /// promote_effectiveness_mult`, at most all of it.
 pub fn promote_share(r: &Rules, g: &GameState) -> Fx {
     (r.p.demand.promote_gap_share * modifier(r, g, "promote_effectiveness_mult")).min(Fx::ONE)
 }
 
-/// Promote: the good's level closes a share of its gap to 1 ([`promote_share`]). Its
+/// Promote: the good's level closes a share of its gap to `promote_level_max` ([`promote_share`]). Its
 /// speculators stay, but for what a talent removes (`speculators::promote_removal`).
 pub fn promote(r: &Rules, g: &mut GameState, good: &str) {
     g.run.stats.promotes += 1;
@@ -239,7 +248,7 @@ pub fn promote(r: &Rules, g: &mut GameState, good: &str) {
 
 /// Market `m` after one Promote of its good ([`promote`]; the command card's gain).
 pub fn promoted(r: &Rules, g: &GameState, mut m: Market) -> Market {
-    m.level += (Fx::ONE - m.level) * promote_share(r, g);
+    m.level += (r.p.demand.promote_level_max - m.level) * promote_share(r, g);
     m.speculators = (m.speculators - super::speculators::promote_removal(g)).max(Fx::ZERO);
     set(r, &mut m);
     m

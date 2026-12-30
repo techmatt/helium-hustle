@@ -6,6 +6,8 @@ use hh_core::content::Amounts;
 
 /// Days a pad waits past its return for each launch, at least: the looks' lag (strategy).
 const PAD_LAG: i64 = 7;
+/// Equally likely market swings, percent: 20,000 days of the shipped noise in five parts (576; strategy).
+const SWINGS: [i64; 5] = [78, 92, 100, 108, 122];
 
 /// How a market pays, off the rules: each pad good's credits a unit at full demand, and what
 /// moves its demand level.
@@ -17,8 +19,13 @@ pub(super) struct Markets {
     pub drift: Fx,
     /// The share of its level a launch takes off.
     pub dip: Fx,
-    /// The share of its gap to 1 one Promote closes.
+    /// The share of its gap to `promote_to` one Promote closes.
     pub promote: Fx,
+    /// The level a Promote pulls toward, and the most demand pays.
+    pub promote_to: Fx,
+    pub most: Fx,
+    /// What the speculators leave of each good's demand now.
+    pub kept: BTreeMap<String, Fx>,
     /// A pad's cargo, and the propellant and energy a launch burns.
     pub cargo: Fx,
     pub fuel: Fx,
@@ -86,6 +93,9 @@ impl Markets {
             drift: fx("demand", "level_drift"),
             dip: Fx::ONE - fx("demand", "launch_level_mult"),
             promote: demand::promote_share(r, g),
+            promote_to: fx("demand", "promote_level_max"),
+            most: fx("demand", "max_demand"),
+            kept: g.run.markets.iter().map(|(good, m)| (good.clone(), speculators::kept(r, m.speculators))).collect(),
             cargo: shipments::pad_capacity(r, g).max(Fx::ONE),
             fuel: shipments::fuel(r, g),
             energy: shipments::launch_energy(r, g),
@@ -102,10 +112,24 @@ impl Markets {
     /// `promotes` a day make up what the launches take off.
     pub(super) fn sale(&self, good: &str, units: Fx, promotes: Fx) -> Fx {
         let price = self.price.get(good).copied().unwrap_or(Fx::ZERO);
+        units * price * self.level(units, promotes)
+    }
+
+    /// The level `units` a day and `promotes` a day hold a good at.
+    fn level(&self, units: Fx, promotes: Fx) -> Fx {
         let push = self.promote * promotes;
-        let level =
-            (self.drift * self.rest + push) / (self.drift + push + self.dip * units / self.cargo).max(Fx::EPSILON);
-        units * price * level
+        (self.drift * self.rest + push * self.promote_to)
+            / (self.drift + push + self.dip * units / self.cargo).max(Fx::EPSILON)
+    }
+
+    /// [`Self::sale`] with what the demand cap takes off the market's high swings
+    /// (`promote_costs`, 576; strategy): the mean over [`SWINGS`].
+    pub(super) fn sale_capped(&self, good: &str, units: Fx, promotes: Fx) -> Fx {
+        let price = self.price.get(good).copied().unwrap_or(Fx::ZERO);
+        let kept = self.kept.get(good).copied().unwrap_or(Fx::ONE).max(Fx::EPSILON);
+        let level = self.level(units, promotes);
+        let paid = SWINGS.iter().fold(Fx::ZERO, |a, &s| a + (level * Fx::ONE.mul_ratio(s, 100)).min(self.most / kept));
+        units * price * paid / Fx::from_int(SWINGS.len() as i64)
     }
 }
 

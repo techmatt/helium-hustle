@@ -130,7 +130,7 @@ impl Agent for Generalist {
         cases::set_barred(self.bar);
         cases::set_shunned(self.no_project);
         set_boredom_value(self.boredom_value);
-        set_no_promote(!self.promote);
+        set_no_promote(!self.promote, !self.promote || self.trade == 0);
         if self.prices.is_empty() {
             // The pad goods, from the config's base values (each priced below).
             self.prices =

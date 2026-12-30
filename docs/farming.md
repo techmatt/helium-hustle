@@ -32,6 +32,8 @@ without the laptop. So:
   batch at one sha, in one script.
 - **A change in a number needs no commit:** `--content-set FILE.ID.PATH=VALUE`, `--battle-config F`,
   `--config F` or `--knobs` plays it on the bundle already built.
+  A `--set` or `--knobs` arm shares the laptop; a `--content-set` arm must be `--native-only` (576: 24 medium or skilled seeds of
+  3 timelines, 105-145 s against 160-200 s).
 - **Commit what a farm will read only when it is final:** a comment in `configs/` or `crates/` changes the key
   too; docs don't. Farm before such an edit, or after all of them.
 - **Under about 2 minutes of play, stay local:** the two builds cost more than the laptop saves. Use the local

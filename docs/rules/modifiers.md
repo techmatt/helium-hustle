@@ -14,7 +14,7 @@ its keys while on (which and how much: [../tables/ideology.md](../tables/ideolog
 | `fabricator_output_mult` | Precision Lithography (research), Cortex (449: Cold Fabrication) | Fabricator output |
 | `power_plant_output_mult` | Grid Recalibration (research, from Earth Tech) | Solar Panel, Fuel Cell Array and Fusion Plant output |
 | `building_upkeep_mult` | Earth Tech (the Industry Axiom's add-on) | every building's upkeep |
-| `promote_effectiveness_mult` | Market Cornering (global), Earth Tech (the Broadcast Tower's add-on) | the share of its gap to 1 a demand level closes with each Promote ([demand.md](demand.md)) |
+| `promote_effectiveness_mult` | Market Cornering (global), Earth Tech (the Broadcast Tower's add-on) | the share of its gap to `promote_level_max` a demand level closes with each Promote ([demand.md](demand.md)) |
 | `speculator_wave_interval_mult` | Speculator Dossier (global) | days between speculator waves ([speculators.md](speculators.md)) |
 | `engine_removal_mult` | Speculator Analysis (research) | speculators each Arbitrage Engine removes a day |
 | `land_cost_mult` | Lunar Cartography (global, from Friends in High Places) | land price |

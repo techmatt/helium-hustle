@@ -9,6 +9,8 @@ use hh_core::content::ResearchEffect;
 
 /// Credits a unit of energy is worth when research saves or makes it (strategy).
 const ENERGY_WORTH: i64 = 3;
+/// What Trade Promotion counts as returning under `trade=2` (576), past anything else on sale.
+const TRADE_ALWAYS: i64 = 100_000_000;
 /// Copies of a building that lengthens the run counted at most when its research is priced
 /// (strategy).
 const COPIES: u32 = 4;
@@ -224,7 +226,12 @@ impl Generalist {
     fn opens_worth(&self, v: &View, id: &str, days: Fx) -> Fx {
         let c = content();
         let price = boredom_price(v);
-        let earn = earner_cmd(v).map_or(Fx::ONE, |e| step_worth(v, e, price)).max(Fx::ONE);
+        // (`command_energy`, 576: a credit command's step less the energy it eats.)
+        let step = |c: &hh_core::content::Command| {
+            let energy = if self.command_energy { energy_cost(&c.id).mul_int(ENERGY_WORTH) } else { Fx::ZERO };
+            step_worth(v, c, price) - energy
+        };
+        let earn = earner_cmd(v).map_or(Fx::ONE, step).max(Fx::ONE);
         let mut out = Fx::ZERO;
         for b in &c.buildings {
             if roles::research_of_building(&b.id) != Some(id) {
@@ -251,8 +258,18 @@ impl Generalist {
                         let bal = self.balance(v);
                         let now = bal.get(good.as_str()).copied().unwrap_or(Fx::ZERO).max(Fx::ZERO);
                         let each = Fx::ONE / Fx::from_int(Self::shipped(v).len() as i64);
-                        let more = self.markets.sale(good, now, each) - self.markets.sale(good, now, Fx::ZERO);
-                        out += (more - each * (earn + energy_cost(&k.id).mul_int(ENERGY_WORTH))).max(Fx::ZERO) * days;
+                        if self.trade >= 2 {
+                            return Fx::from_int(TRADE_ALWAYS);
+                        }
+                        let energy = energy_cost(&k.id).mul_int(ENERGY_WORTH);
+                        let (more, own) = if self.promote_costs {
+                            let m = &self.markets;
+                            let more = m.sale_capped(good, now, each) - m.sale_capped(good, now, Fx::ZERO);
+                            (more, k.costs.get("credits").copied().unwrap_or(Fx::ZERO))
+                        } else {
+                            (self.markets.sale(good, now, each) - self.markets.sale(good, now, Fx::ZERO), Fx::ZERO)
+                        };
+                        out += (more - each * (earn + energy + own)).max(Fx::ZERO) * days;
                     }
                 }
                 continue;
@@ -272,7 +289,7 @@ impl Generalist {
                     out += (relief * price - cost - earn).max(Fx::ZERO).mul_int(seats) * days;
                 }
             } else if k.produces.contains_key("credits") {
-                out += (step_worth(v, k, price) - earn).max(Fx::ZERO) * Fx::from_int(i64::from(v.processors)) * days;
+                out += (step(k) - earn).max(Fx::ZERO) * Fx::from_int(i64::from(v.processors)) * days;
             }
         }
         out

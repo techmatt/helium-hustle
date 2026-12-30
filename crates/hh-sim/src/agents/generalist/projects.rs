@@ -277,7 +277,7 @@ impl Generalist {
                 let m = &self.markets;
                 let shipped = Self::shipped(v);
                 let lift = shipped.iter().fold(Fx::ZERO, |a, good| {
-                    let push = m.drift * m.rest + m.promote * programmed(v, roles::promote(good));
+                    let push = m.drift * m.rest + m.promote * m.promote_to * programmed(v, roles::promote(good));
                     a + (*amount).checked_div(push.max(Fx::EPSILON)).unwrap_or(Fx::ZERO).min(Fx::ONE)
                 });
                 pay * scale * lift.mul_ratio(1, shipped.len().max(1) as i64) * days

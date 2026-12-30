@@ -132,7 +132,7 @@ pub struct Market {
     pub noise_key: u64,
     /// The day's market swing, a factor around 1.
     pub swing: Fx,
-    /// The demand level, 0 to 1: launches lower it, Promote raises it, and it drifts back to
+    /// The demand level, 0 to `promote_level_max`: launches lower it, Promote raises it, and it drifts back to
     /// `rest_level`.
     pub level: Fx,
     /// The speculators on this market.
@@ -328,6 +328,13 @@ pub struct Today {
     /// they fail, since a later line may load over their tab the same day.
     #[serde(skip)]
     pub failed_loads: LinesPassed<(u32, u32, Option<String>)>,
+    /// (576) The commands that ran today, by id, once a run: as `breakpoints`, a read only (hh-sim's
+    /// market read counts them), never saved.
+    #[serde(skip)]
+    pub ran: LinesPassed<String>,
+    /// (576) Each launch today: its good's level and the market's demand as it launched. As `ran`.
+    #[serde(skip)]
+    pub sold_at: LinesPassed<(Fx, Fx)>,
     /// (446) The `set speed` lines that ran today, each with its speed, as `failed_loads`.
     #[serde(skip)]
     pub speeds: LinesPassed<(u32, u32, u32)>,

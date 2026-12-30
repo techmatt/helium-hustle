@@ -252,6 +252,7 @@ pub fn execute(r: &Rules, g: &mut GameState, c: &Command, src: &str, short: &str
         let t = crate::state::slot(&mut g.run.stats.command_credits, &c.id);
         *t = t.saturating_add(made);
     }
+    g.run.today.ran.0.push(c.id.clone());
     // Boredom counts by command, not program (the Stats view's Boredom section).
     let bsrc = format!("command:{}", c.id);
     let b = flat_boredom(r, g, c);

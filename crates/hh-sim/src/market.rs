@@ -16,6 +16,7 @@ use crate::{experiment, list, load_config, number, usage, Fail, BASELINE};
 pub const USAGE: &str = "\
 usage: hh-sim market [--goods he3,circuits] [--launches N,.. --days D | --rate R,.. [--days D]]
                      [--engines N,..] [--promotes N,..] [--credit-factor X,..]
+                     [--batch N,..] [--hold-at X,..]
                      [--set module.key=value]... [--config F] [--seeds N]
   what a steady seller's launches pay: a row for each combination of the lists
   --goods          the goods sold, the full launches taken in turn over them (default he3)
@@ -25,6 +26,8 @@ usage: hh-sim market [--goods he3,circuits] [--launches N,.. --days D | --rate R
   --engines        working Arbitrage Engines (default 0)
   --promotes       Promotes of each good a day, whole (default 0)
   --credit-factor  the credit record's multiplier, 1 or more (default 1)
+  --batch          due launches wait until N are, then N go on one day (default 1)
+  --hold-at        a batch waits for the demand of its first good to be X or more (default 0)
   --set            a config value changed, as compare's (repeats)
   --seeds          markets averaged over (default 20)";
 
@@ -37,6 +40,8 @@ struct Seller<'a> {
     engines: u32,
     promotes: u32,
     factor: Fx,
+    batch: u64,
+    hold_at: Fx,
 }
 
 /// What a combination's games made, averaged over the seeds.
@@ -46,6 +51,8 @@ struct Paid {
     /// Mean demand over the days and the goods sold, and at the launches.
     demand: f64,
     at_launch: f64,
+    /// The most launches waiting at once, averaged over the markets: the pads a hold ties up.
+    waiting: f64,
 }
 
 /// An ended timeline whose credit record multiplies credits by `factor` (`timeline::credit_term`
@@ -67,14 +74,14 @@ fn record(r: &Rules, factor: Fx) -> Result<Option<TimelineEnd>, String> {
 
 fn play(r: &Rules, s: &Seller, seeds: u64) -> Result<Paid, String> {
     let past = record(r, s.factor)?;
-    let mut paid = Paid { credits: 0.0, launches: 0.0, demand: 0.0, at_launch: 0.0 };
+    let mut paid = Paid { credits: 0.0, launches: 0.0, demand: 0.0, at_launch: 0.0, waiting: 0.0 };
     for seed in 1..=seeds {
         let mut g: GameState = r.new_game(seed);
         g.saga.history = std::sync::Arc::new(past.iter().cloned().collect());
         g.run.buildings.insert("arbitrage_engine".into(), Holding::starting(s.engines));
         let cargo = shipments::pad_capacity(r, &g);
         let start = g.run.stats.credits_earned;
-        let mut sold = 0u64;
+        let (mut sold, mut waiting) = (0u64, 0u64);
         for day in 1..=s.days {
             g.run.day = day;
             speculators::day(r, &mut g);
@@ -87,8 +94,18 @@ fn play(r: &Rules, s: &Seller, seeds: u64) -> Result<Paid, String> {
             }
             // Spread evenly; a whole number of launches lands on the last day.
             let due = (day as f64 * s.rate + 1e-9).floor() as u64;
+            waiting = waiting.max(due - sold);
+            let mut going = 0;
             while sold < due {
                 let good = &s.goods[sold as usize % s.goods.len()];
+                // (A batch begun is sold whole, whatever each launch takes off demand.)
+                if going == 0 {
+                    if due - sold < s.batch || shipments::demand_at_launch(&g, good) < s.hold_at {
+                        break;
+                    }
+                    going = s.batch;
+                }
+                going -= 1;
                 paid.at_launch += shipments::demand_at_launch(&g, good).to_f64();
                 let pay = shipments::pay(r, &g, good, cargo);
                 let got = pay * income::credit_factor(r, &g);
@@ -100,11 +117,13 @@ fn play(r: &Rules, s: &Seller, seeds: u64) -> Result<Paid, String> {
         }
         paid.credits += (g.run.stats.credits_earned - start).to_f64();
         paid.launches += sold as f64;
+        paid.waiting += waiting as f64;
     }
     let n = seeds as f64;
     paid.at_launch /= paid.launches.max(1.0);
     paid.credits /= n;
     paid.launches /= n;
+    paid.waiting /= n;
     paid.demand /= n * s.days as f64 * s.goods.len() as f64;
     Ok(paid)
 }
@@ -112,6 +131,7 @@ fn play(r: &Rules, s: &Seller, seeds: u64) -> Result<Paid, String> {
 pub fn run(args: &[String]) -> Result<String, Fail> {
     let (mut goods, mut launches, mut rates) = (vec!["he3".to_string()], None, None);
     let (mut engines, mut promotes, mut factors) = (vec![0u32], vec![0u32], vec![Fx::ONE]);
+    let (mut batches, mut holds) = (vec![1u32], vec![Fx::ZERO]);
     let (mut days, mut seeds, mut config, mut set) = (2395u64, 20u64, BASELINE.to_string(), Vec::new());
     let mut it = args.iter();
     while let Some(a) = it.next() {
@@ -148,6 +168,12 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
                     list(v).iter().map(|x| Fx::parse(x).map_err(|e| Fail::Usage(format!("{a} {x}: {e}")))).collect();
                 factors = xs?;
             }
+            "--batch" => batches = whole(v)?,
+            "--hold-at" => {
+                let xs: Result<Vec<Fx>, Fail> =
+                    list(v).iter().map(|x| Fx::parse(x).map_err(|e| Fail::Usage(format!("{a} {x}: {e}")))).collect();
+                holds = xs?;
+            }
             "--set" => set.push(v.clone()),
             "--config" => config = v.clone(),
             "--seeds" => seeds = number(a, v)?,
@@ -157,8 +183,8 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     if launches.is_some() && rates.is_some() {
         return usage("market: --launches or --rate, not both");
     }
-    if days == 0 || seeds == 0 {
-        return usage("market: --days and --seeds are at least 1");
+    if days == 0 || seeds == 0 || batches.contains(&0) {
+        return usage("market: --days, --seeds and --batch are at least 1");
     }
     let base: Config = experiment::apply_set(&load_config(&config)?, &set).map_err(Fail::Input)?;
     let r = Rules::new(&base).map_err(Fail::Input)?;
@@ -181,13 +207,19 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
         goods.join(", "),
         if set.is_empty() { String::new() } else { format!(" ({})", set.join(", ")) }
     );
-    t.push_str("| Launches | Engines | Promotes a day | Credit factor | Credits | With no speculators | Kept | Mean demand | At launch |\n");
-    t.push_str("|---:|---:|---:|---:|---:|---:|---:|---:|---:|\n");
+    t.push_str("| Launches | Engines | Promotes a day | Credit factor | Credits | With no speculators | Kept | Mean demand | At launch | Batch | Hold at | Most waiting |\n");
+    t.push_str("|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|\n");
+    let mut ways: Vec<(Fx, u64, Fx)> = Vec::new();
+    for &factor in &factors {
+        for &batch in &batches {
+            ways.extend(holds.iter().map(|&hold_at| (factor, u64::from(batch), hold_at)));
+        }
+    }
     for &rate in &rates {
         for &engines in &engines {
             for &promotes in &promotes {
-                for &factor in &factors {
-                    let s = Seller { goods: &goods, rate, days, engines, promotes, factor };
+                for &(factor, batch, hold_at) in &ways {
+                    let s = Seller { goods: &goods, rate, days, engines, promotes, factor, batch, hold_at };
                     let got = play(&r, &s, seeds).map_err(Fail::Input)?;
                     let clean = play(&none, &s, seeds).map_err(Fail::Input)?;
                     let kept = if clean.credits > 0.0 {
@@ -197,13 +229,14 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
                     };
                     let _ = writeln!(
                         t,
-                        "| {:.0} | {engines} | {promotes} | ×{:.2} | {:.0} | {:.0} | {kept} | {:.3} | {:.3} |",
+                        "| {:.0} | {engines} | {promotes} | ×{:.2} | {:.0} | {:.0} | {kept} | {:.3} | {:.3} | {batch} | {hold_at} | {:.1} |",
                         got.launches,
                         factor.to_f64(),
                         got.credits,
                         clean.credits,
                         got.demand,
-                        got.at_launch
+                        got.at_launch,
+                        got.waiting
                     );
                 }
             }

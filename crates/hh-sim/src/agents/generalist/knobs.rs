@@ -24,6 +24,9 @@ pub const KNOBS: &[&str] = &[
     "appease",
     "engines",
     "promote",
+    "trade",
+    "promote_costs",
+    "command_energy",
     "introspect_share",
     "act2_rank",
     "alert",
@@ -373,6 +376,15 @@ pub struct Generalist {
     /// for each good shipped, a Promote for each pad carrying it.
     pub(super) engines: bool,
     pub(super) promote: bool,
+    /// `trade` (576; a read's arm, 1 by default): 0, never buys Trade Promotion (nor then opens `quay`'s seats);
+    /// 1, when its estimate says it pays; 2, every Act 2 run, as soon as it is on sale and a good ships.
+    pub(super) trade: i64,
+    /// `promote_costs=1` (576, off): Trade Promotion's estimate also charges a Promote's credits and
+    /// counts what the demand cap takes off high swings.
+    pub(super) promote_costs: bool,
+    /// `command_energy=1` (576, off; Matt): Promote's, Dream's and the credit commands' research count
+    /// the energy a credit command's step eats (a bigger Load's doesn't).
+    pub(super) command_energy: bool,
     /// What one Arbitrage Engine removes from each good's speculators a day, set at every look.
     pub(super) engine_removal: Fx,
     /// `grow=N` (484; 60 by default, 0 off): in Act 2 the export line, its inputs, energy and
@@ -526,6 +538,9 @@ impl Generalist {
             no_peek: k.get("no_peek", 0) > 0,
             engines: k.get("engines", 1) > 0,
             promote: k.get("promote", 1) > 0,
+            trade: k.get("trade", 1).clamp(0, 2),
+            promote_costs: k.get("promote_costs", 0) > 0,
+            command_energy: k.get("command_energy", 0) > 0,
             engine_removal: Fx::ZERO,
             grow: k.get("grow", 60).clamp(0, 100_000),
             steer: k.get("steer", 1) > 0,

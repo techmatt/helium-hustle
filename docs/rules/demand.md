@@ -18,16 +18,16 @@ kept   = 1 / (1 + crowd / crowd_half)
 one of its parts changes (`demand::set`): at once after each launch and each Promote, and when a
 wave lands. So a second launch of a good the same day pays less than the first.
 
-**The level**, 0 to 1:
+**The level**, 0 to `promote_level_max` (1, so nothing passes 100% today):
 
 - **The morning** ([the day](day.md), step 4, after the crowds thin): `level += (rest_level −
   level) × level_drift`, then completed projects' `demand_nudge` is added (the Broadcast
-  Tower's: the same as a higher `rest_level`, [earth_tech_rows.md](earth_tech_rows.md)), up to 1.
+  Tower's: the same as a higher `rest_level`, [earth_tech_rows.md](earth_tech_rows.md)); a nudge never lifts a level past 1, nor lowers one above it.
 - **A launch** of the good, after it is paid: `level ×= launch_level_mult`. The Mass Driver's
   launches count as any other. The pay also adds to the good's launch pay since the last wave,
   which splits the next one ([speculators.md](speculators.md)).
-- **A Promote** (a command naming a good): `level += (1 − level) × min(1, promote_gap_share ×
-  promote_effectiveness_mult)`. Its speculators stay, unless a talent has each Promote remove some
+- **A Promote** (a command naming a good): `level += (promote_level_max − level) × min(1,
+  promote_gap_share × promote_effectiveness_mult)`. Its speculators stay, unless a talent has each Promote remove some
   ([speculators.md](speculators.md), *Leaving*). The other goods don't move. `promotes` counts the
   Promotes run.
 
@@ -56,36 +56,36 @@ has landed this run.
 ## Closed forms
 
 For a good with steady play: `d = level_drift`, `r = rest_level`, `k = launch_level_mult`, `g` the
-share a Promote closes, `n` the nudge a day; `p` Promotes a day and `l` launches a day (a
+share a Promote closes, `m = promote_level_max`, `n` the nudge a day; `p` Promotes a day and `l` launches a day (a
 fraction when they are days apart).
 
 **The resting point, small rates.** Each force pulls the level toward its own target: Promote
-toward the maximum 1, the drift toward `rest_level` (0.5), launches toward 0. The level rests at
+toward `m`, the drift toward `rest_level` (0.5), launches toward 0. The level rests at
 their average, weighted by how hard each pulls in a day:
 
 ```
-level ≈ (p·g × 1  +  d × r  +  l·(1 − k) × 0  +  n) / (p·g + d + l·(1 − k))
+level ≈ (p·g × m  +  d × r  +  l·(1 − k) × 0  +  n) / (p·g + d + l·(1 − k))
 ```
 
 It holds while each weight is well below 1, with the launches spread out. With launches many days
 apart the level saws around it: higher when a pad launches, lower after.
 
 **Exact.** `N` launches on one day in every `T`, every day's Promotes run before its launches, the
-level never cut at 1. With `q = (1 − g)^p`, `a = k^N`:
+nudge never cut (the level under 1 when it is added). With `q = (1 − g)^p`, `a = k^N`:
 
 ```
 b = q·(1 − d)                         what a day keeps of the level
-M = ((1 − q) + q·(d·r + n)) / (1 − b)       the resting point with no launches
+M = ((1 − q)·m + q·(d·r + n)) / (1 − b)       the resting point with no launches
 level at the day's first launch  B = M × (1 − b^T) / (1 − a·b^T)
 level after its last             a × B
 mean level the N launches pay at     B × (1 − a) / (N·(1 − k))
 ```
 
-At `T = 1` with no nudge this is the same weighted average, exactly: B's weights are `1 − q` on 1,
+At `T = 1` with no nudge this is the same weighted average, exactly: B's weights are `1 − q` on `m`,
 `q·d` on `rest_level` and `q·(1 − d)·(1 − a)` on 0. Promotes after the launches of their day
 instead count toward the next.
 
-**Holding a level `x`** takes, in small rates, `p = (l·(1 − k)·x − d·(r − x) − n) / (g·(1 − x))`
+**Holding a level `x`** takes, in small rates, `p = (l·(1 − k)·x − d·(r − x) − n) / (g·(m − x))`
 Promotes a day. At `x = rest_level` the drift drops out and, with no nudge, the Promotes needed
 are in step with the launches: five times the pads need five times the Promotes.
 
@@ -109,7 +109,8 @@ None of its own. Promote (`promote_*`, after Trade Promotion) is a command run b
 | `rest_level` | 0.5 | 0 to 1 | The demand level a market starts a run at and drifts back to. |
 | `level_drift` | 0.02 | 0 to 1 | Share of its gap to `rest_level` a level closes each day. |
 | `launch_level_mult` | 0.85 | 0 to 1 | Each launch of a good multiplies its level by this, after paying. |
-| `promote_gap_share` | 0.01 | 0 to 1 | Share of its gap to 1 a level closes with each Promote, before `promote_effectiveness_mult`. |
+| `promote_gap_share` | 0.01 | 0 to 1 | Share of its gap to `promote_level_max` a level closes with each Promote, before `promote_effectiveness_mult`. |
+| `promote_level_max` | 1 | 1 to 10 | The level a Promote pulls toward; nothing else takes a level past 1. |
 | `swing_amplitude` | 0.9 | 0 to 1 | The market swing's largest move either way, as a share of demand. |
 | `noise_freq_min` | 0.018 | 0 to 100 | Lowest per-good swing frequency (cycles per day). |
 | `noise_freq_max` | 0.05 | 0 to 100 | Highest per-good swing frequency. |
