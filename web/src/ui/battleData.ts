@@ -98,19 +98,20 @@ export type Style = 'wing' | 'cloud' | 'pack' | 'single';
 type Look = { color: string; trim: string; size: number; px: number; shown: number; style?: Style };
 
 /** How each type is drawn, a row for every ship and enemy of configs/battle.json (web/scripts/unit/
- * battleLook.mjs checks it): its color (humanity's in cool and green families, the enemy's in
- * reds and ambers) and its silhouette's size in field units. Since 239 every ship and every
+ * battleLook.mjs checks it): its silhouette's hull and trim colors (583, Matt's pick: the six
+ * ships in their track's hue, a light one a dim hull outlined in it, a heavy one solid; the enemy's
+ * in reds and ambers) and its size in field units. Since 239 every ship and every
  * Drone and Lancer is three times 238's (fewer, stronger units), drawn about 1.2 times the
  * size (Picket 11 → 13.5; larger crowds the formation's slots); the Scout and Surveyor are
  * unchanged, and the mothership grew (48 → 60) to stay well above the Dreadnought. */
 export const LOOK: Record<string, Look> = {
   picket: { color: '#7fe3ff', trim: '#e8fbff', size: 13.5, px: 15, shown: 72 },
-  cutter: { color: '#5fb0ff', trim: '#d8ecff', size: 14.5, px: 16, shown: 72 },
-  hornet: { color: '#ffd35f', trim: '#fff2c4', size: 14.5, px: 16, shown: 72 },
-  tender: { color: '#6fe08a', trim: '#e0ffe8', size: 14.5, px: 16, shown: 72 },
-  ranger: { color: '#c39bff', trim: '#f0e6ff', size: 32, px: 46, shown: 150 },
-  carrier: { color: '#4f8ff0', trim: '#cfe2ff', size: 33, px: 46, shown: 150 },
-  dreadnought: { color: '#b8c6dc', trim: '#ffffff', size: 38, px: 54, shown: 170 },
+  cutter: { color: '#17683a', trim: '#62d98b', size: 14.5, px: 16, shown: 72 },
+  hornet: { color: '#2c4f8f', trim: '#8ab4f8', size: 14.5, px: 16, shown: 72 },
+  tender: { color: '#5c3a00', trim: '#f5a524', size: 14.5, px: 16, shown: 72 },
+  ranger: { color: '#8ab4f8', trim: '#c9dcfd', size: 32, px: 46, shown: 150 },
+  carrier: { color: '#62d98b', trim: '#e2ffec', size: 33, px: 46, shown: 150 },
+  dreadnought: { color: '#f5a524', trim: '#fff0cf', size: 38, px: 54, shown: 170 },
   aegis: { color: '#e8d27a', trim: '#ffffff', size: 76, px: 96, shown: 340 }, // 261: twice the Dreadnought (Matt)
   drone: { color: '#ff4d3d', trim: '#ff9a8a', size: 7, px: 10, shown: 36, style: 'cloud' },
   lancer: { color: '#ff8a3d', trim: '#ffd2a8', size: 13.5, px: 15, shown: 64, style: 'pack' },

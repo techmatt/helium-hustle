@@ -16,6 +16,14 @@ Split from [ui.md](ui.md) (219) at its size margin; the UI's own rulings stay th
   text; the funding rows run full width below). Research cards lead their title with a 22 px
   chip in the item's category color. An affordable research shows it as a building card
   does, its name row tinted green, with no outline (Matt, 2026-11-27; 124).
+- **The last copied pictures and off-color icons (Matt, Dec 29; 583, picker `placeholders_r1`).**
+  The Orbital Drydock's picture is a tower with a hull in each of two bays and a small Earth
+  (`slips`); the Science Institute Grant's a modern glass campus with a pool (`campus`). Priority
+  Scheduling's glyph is one big arrow trailing speed lines (`streak`), also on the 200x speed
+  button *(default, 583: beside the number; 50x's button stays text)*. The ship classes'
+  code-drawn silhouettes wear their track's hue (`outline`: Industry orange, Aerospace blue,
+  Society green), a light ship a dim hull with a bright outline, a heavy one solid. AEGIS's and the
+  swarm's silhouettes, and every painted ship sprite, keep their looks.
 - **The Deep Space Telescope's look (Matt, 2026-11-30; 177).** `docs/art/deep_space_telescope.png`
   (a vast hexagon mirror in a crater, seen from the rim) is canonical for now: every draw
   that shows the Telescope uses it as its reference image.

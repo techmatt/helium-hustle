@@ -8,7 +8,7 @@ Three columns, a status bar:
 
 - **Left** (`Left.tsx`): the title, the nav grid (`content/nav.json`, by `navSlots.ts`; a dot marks a tile new this run or
   its panel holding something new; Launch Pads' green while a pad is ready, red while one
-  has No cargo, yellow while one is full but short of propellant), the speed buttons, Resources (amount / cap and the rate a day; "+9 CAP"
+  has No cargo, yellow while one is full but short of propellant), the speed buttons (200x's with Priority Scheduling's glyph), Resources (amount / cap and the rate a day; "+9 CAP"
   muted, "−7 SHORT" red; a click opens the last day's sources and sinks), the ideology
   ranks once Ideologies is unlocked, then the Adversaries tracker (`adversaries.tsx`).
 - **Middle:** a starry sky, then the active panel. Buildings (`Buildings.tsx`): the Land bar,

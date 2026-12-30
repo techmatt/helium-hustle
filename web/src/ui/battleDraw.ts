@@ -55,7 +55,7 @@ function drawShape(ctx: CanvasRenderingContext2D, def: Def, s: number, px: numbe
       poly(ctx, [[1.3 * s, 0], [-0.8 * s, 0.45 * s], [-0.55 * s, 0], [-0.8 * s, -0.45 * s]]);
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = look.trim;
       ctx.beginPath();
       ctx.arc(0.7 * s, 0, 0.16 * s, 0, Math.PI * 2);
       ctx.fill();
@@ -67,7 +67,7 @@ function drawShape(ctx: CanvasRenderingContext2D, def: Def, s: number, px: numbe
       ctx.fill();
       poly(ctx, [[-0.7 * s, 0.42 * s], [-1.05 * s, 0.8 * s], [-0.35 * s, 0.42 * s]]);
       ctx.fill();
-      ctx.fillStyle = '#ff9a3d';
+      ctx.fillStyle = look.trim;
       ctx.fillRect(-0.2 * s, -0.7 * s, 0.7 * s, 0.24 * s);
       ctx.fillRect(-0.2 * s, 0.46 * s, 0.7 * s, 0.24 * s);
       break;
@@ -76,7 +76,6 @@ function drawShape(ctx: CanvasRenderingContext2D, def: Def, s: number, px: numbe
       ctx.arc(0, 0, 0.72 * s, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
-      ctx.strokeStyle = '#0b3d1a';
       ctx.lineWidth = 0.22 * s;
       ctx.beginPath();
       ctx.moveTo(-0.4 * s, 0);
@@ -99,26 +98,26 @@ function drawShape(ctx: CanvasRenderingContext2D, def: Def, s: number, px: numbe
       roundRect(ctx, -1.1 * s, -0.5 * s, 2.2 * s, 1 * s, 0.25 * s);
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = '#0d1f3d';
+      ctx.fillStyle = '#0b4a26';
       ctx.fillRect(-0.85 * s, -0.12 * s, 1.6 * s, 0.24 * s);
-      ctx.fillStyle = '#ffd35f';
+      ctx.fillStyle = '#ffffff';
       for (const x of [-0.6, -0.1, 0.4]) {
         ctx.fillRect(x * s, -0.42 * s, 0.22 * s, 0.14 * s);
         ctx.fillRect(x * s, 0.28 * s, 0.22 * s, 0.14 * s);
       }
       break;
-    case 'aegis': // 248: the supership, drawn here as a Dreadnought twice its size (LOOK; 261: its phoenix sprite is the Space screen's)
+    case 'aegis': // 248: the supership, drawn here as a Dreadnought twice its size (LOOK; 261: its phoenix sprite is the Space screen's), in its own colors
     case 'dreadnought': // a long hexagonal hull, a spine and a forward turret
       poly(ctx, [[1.3 * s, 0], [0.8 * s, 0.42 * s], [-1 * s, 0.42 * s], [-1.2 * s, 0], [-1 * s, -0.42 * s], [0.8 * s, -0.42 * s]]);
       ctx.fill();
       ctx.stroke();
-      ctx.strokeStyle = '#5b6b84';
+      ctx.strokeStyle = def.id === 'aegis' ? '#5b6b84' : '#7a4500';
       ctx.lineWidth = 0.1 * s;
       ctx.beginPath();
       ctx.moveTo(-0.9 * s, 0);
       ctx.lineTo(1.6 * s, 0);
       ctx.stroke();
-      ctx.fillStyle = '#e8f6ff';
+      ctx.fillStyle = def.id === 'aegis' ? '#e8f6ff' : '#ffffff';
       ctx.beginPath();
       ctx.arc(0.55 * s, 0, 0.18 * s, 0, Math.PI * 2);
       ctx.arc(-0.35 * s, 0, 0.14 * s, 0, Math.PI * 2);

@@ -1382,8 +1382,9 @@ ul.plain {
   gap: 4px;
   flex-wrap: wrap;
 }
-/* Six even buttons on one line, even in the 270 px column beside its scrollbar: a
-   second line would push a late career's column into scrolling. */
+/* Six buttons on one line, even in the narrowest column (`--left`) beside its scrollbar: a
+   second line would push a late career's column into scrolling. Even, but for 200x's
+   room for its glyph (583). */
 .speeds button {
   flex: 1 1 0;
   min-width: 0;
@@ -1396,6 +1397,14 @@ ul.plain {
 }
 .speeds:has(> :nth-child(6)) button {
   font-size: 12px;
+}
+.speeds button:has(.speed-glyph) {
+  flex-grow: 1.6;
+  white-space: nowrap;
+}
+.speed-glyph {
+  margin-right: 3px;
+  vertical-align: -2px;
 }
 .speeds button[aria-pressed='true'],
 .speeds button[aria-pressed='true']:hover,

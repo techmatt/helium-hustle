@@ -30,7 +30,7 @@ The game's only battle view is the arrival's replay.
   (the engine already holds the wave's result: the replay is display).
 - **`battleDraw.ts`:** the starfield backdrop and each type's silhouette (`drawBackdrop`,
   `drawUnit`; `drawIcon` for the readouts' icons), for the arrival's picture and the Space
-  screen.
+  screen. Colors: `LOOK` in `battleData.ts` (the six ships in their track's hue: [rulings/art.md](../rulings/art.md)).
 
 ## The Space screen
 

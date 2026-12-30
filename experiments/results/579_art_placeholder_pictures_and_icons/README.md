@@ -1,8 +1,8 @@
 # 579: the last placeholder pictures and icons (picker `placeholders_r1`)
 
 Picker: `art/pickers/placeholders_r1/manifest.json` (the shared, uncommitted `art/` folder), 4 rows,
-19 options, nothing selected; each row's first option is what the game shows today. Nothing is
-wired: a later item ships Matt's picks.
+19 options, nothing selected; each row's first option is what the game showed then. 583 shipped Matt's picks
+(`slips`, `campus`, `streak`, `outline`), so `icons.mjs` now stops: the colors it swaps have moved.
 
 ## Recipe
 
